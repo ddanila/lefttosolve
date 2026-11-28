@@ -24,3 +24,9 @@ Executable cross-checks compare arithmetic substring semantics with ordinary
 string containment on 98,901 positive pairs. Lean sample witnesses include
 empty leading/trailing parts and zero-padded ending digits. These supplement,
 but do not replace, the semantic review above.
+
+The header's first ten terms match the archived OEIS table. Sequence authors
+and OEIS CC BY-SA 4.0 attribution are included. The stated cutoff is sharp:
+OEIS a(221) = 1650, while 100*a(205) = 1600. The PR draft
+explains the arithmetic encoding and distinguishes the finite string-search
+cross-check from a formal equivalence theorem.

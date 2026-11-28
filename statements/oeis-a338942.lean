@@ -4,7 +4,11 @@ import Mathlib.Data.Nat.Basic
 # A338942: Lexicographically earliest sequence of distinct positive terms such that a(n) is present in 3*a(n+1).
 
 Source: https://oeis.org/A338942 (Jason Yuen's conjecture, December 22, 2024).
+Sequence by Eric Angelini and Carole Dubois (November 17, 2020).
+OEIS text: OEIS Foundation, CC BY-SA 4.0.
 Credit: @ddanila
+
+The sequence begins 1, 4, 8, 6, 2, 7, 9, 3, 10, 34.
 
 "Present" means a contiguous substring of the usual decimal representation,
 without leading zeroes. The arithmetic decomposition below permits an empty

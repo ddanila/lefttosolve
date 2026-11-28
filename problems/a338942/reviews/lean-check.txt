@@ -1,2 +1,2 @@
-<isolated-check>/OMAStatements/S_oeis_a338942.lean:35:8: warning: declaration uses `sorry`
+<isolated-check>/OMAStatements/S_oeis_a338942.lean:39:8: warning: declaration uses `sorry`
 'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
