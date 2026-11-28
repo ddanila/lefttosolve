@@ -1,0 +1,12 @@
+{
+  "checked_date": "2026-11-28",
+  "repository": "lefttosolve2/open-math-agents",
+  "search_queries": [
+    "A047876 OR A047877 OR A047881",
+    "A049604"
+  ],
+  "matching_prs": [],
+  "all_unformalized": true,
+  "all_live_agents": 0,
+  "scope": "local audit; no external writes"
+}

@@ -1,5 +1,10 @@
 # OEIS cellular automata in Lean
 
+A047876, A047877 and A047881 were audited locally on 2026-11-28. The
+published 2020 generating-function decomposition of their common knight
+array implies the claims; see the [shared audit](problems/knight-sums-audit/README.md)
+for exact algebra, independent distance checks, and source limitations.
+
 A098894 was investigated locally on 2026-11-28. Its conjecture is a direct
 specialization of a published Sturmian-word theorem; see the
 [audit and one-million-symbol check](problems/a098894/README.md).

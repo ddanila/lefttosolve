@@ -18,6 +18,13 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are still open upstr
 
 ## Current work and next candidates
 
+- **A047876/A047877/A047881 — local audit complete (2026-11-28); recommend
+  skipping.** Chang's 2020 A049604 region/GF derivation specializes to the
+  first two and yields the third by square-boundary summation. Exact algebra
+  and independent quadrant BFS checks pass. See the
+  [shared audit and source limitations](problems/knight-sums-audit/README.md).
+  No Lean proof or submission was prepared.
+
 - **A098894 — local audit complete (2026-11-28); recommend skipping.** Its
   prefix-length conjecture is the constant-2 specialization of the published
   standard Sturmian prefix classification. The substitution bridge and
