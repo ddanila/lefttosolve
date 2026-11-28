@@ -1,0 +1,66 @@
+[
+  {
+    "id": "a233164",
+    "width": 4,
+    "literal_one_row": 11,
+    "bfile_terms_checked": 210,
+    "labelled_heights_checked": [
+      2,
+      12
+    ],
+    "gf_numerator": [
+      11,
+      -464,
+      3840
+    ],
+    "formula_and_recurrence": true
+  },
+  {
+    "id": "a233165",
+    "width": 5,
+    "literal_one_row": 48,
+    "bfile_terms_checked": 210,
+    "labelled_heights_checked": [
+      2,
+      12
+    ],
+    "gf_numerator": [
+      48,
+      -4096,
+      67584
+    ],
+    "formula_and_recurrence": true
+  },
+  {
+    "id": "a233166",
+    "width": 6,
+    "literal_one_row": 236,
+    "bfile_terms_checked": 210,
+    "labelled_heights_checked": [
+      2,
+      12
+    ],
+    "gf_numerator": [
+      236,
+      -41216,
+      1425408
+    ],
+    "formula_and_recurrence": true
+  },
+  {
+    "id": "a233167",
+    "width": 7,
+    "literal_one_row": 1248,
+    "bfile_terms_checked": 210,
+    "labelled_heights_checked": [
+      2,
+      12
+    ],
+    "gf_numerator": [
+      1248,
+      -446464,
+      32636928
+    ],
+    "formula_and_recurrence": true
+  }
+]

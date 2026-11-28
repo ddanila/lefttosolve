@@ -18,6 +18,12 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are still open upstr
 
 ## Current work and next candidates
 
+- **A233164–A233167 — local audit complete (2026-11-28).** All four are
+  absent from the catalog. Exact prior Lean sources exist for widths four
+  and six; widths five and seven follow the same counting argument.
+  [Evidence and checks](problems/king-colors-audit/README.md) are recorded;
+  no submission or implementation is planned.
+
 - **A047876/A047877/A047881 — local audit complete (2026-11-28); recommend
   skipping.** Chang's 2020 A049604 region/GF derivation specializes to the
   first two and yields the third by square-boundary summation. Exact algebra

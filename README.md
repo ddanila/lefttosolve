@@ -1,5 +1,9 @@
 # OEIS cellular automata in Lean
 
+A233164–A233167 have a [shared local audit](problems/king-colors-audit/README.md).
+All four are absent from the current catalog; exact prior Lean sources exist
+for A233164 and A233166. The other two share the same counting argument.
+
 A047876, A047877 and A047881 were audited locally on 2026-11-28. The
 published 2020 generating-function decomposition of their common knight
 array implies the claims; see the [shared audit](problems/knight-sums-audit/README.md)

@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-28",
+  "ids": [
+    "A233164",
+    "A233165",
+    "A233166",
+    "A233167"
+  ],
+  "detail_api": "not_found for all four",
+  "catalog_search": "total=0 for all four",
+  "github_repository": "lefttosolve2/open-math-agents",
+  "individual_pr_searches": "no results for all four",
+  "note": "Absence from the catalog is not evidence of an available unformalized task."
+}
