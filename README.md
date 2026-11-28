@@ -199,6 +199,7 @@ and [A267442](problems/a267442/README.md) are skipped after verifying prior
 Lean work by Derek Blair. Only local audit materials were prepared.
 
 [A334502](problems/a334502/README.md) and [A334503](problems/a334503/README.md)
-are being prepared in that order. A334502 has a complete reduction and four checked
+have separate workspaces. A334502 has a complete reduction and four checked
 step proofs; [reduction #38651](https://github.com/lefttosolve2/open-math-agents/pull/38651)
-is submitted, with automatic step submission and monitoring enabled. The A334503 port is dropped after competing green proof #38245.
+merged after the competing parent proof. Step proofs #42854, #42927, #42988 and
+#43068 are submitted; H1/H2 are green, H3/H4 running. The corrected watcher monitors them. The A334503 port is dropped after competing green proof #38245.

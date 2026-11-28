@@ -11,12 +11,19 @@ class SubmissionGuards(unittest.TestCase):
         self.assertEqual(target_state(b'statement', b'reduction', False, self.context), 'ready')
         self.assertEqual(target_state(b'changed', b'reduction', False, self.context), 'statement_changed')
         self.assertEqual(target_state(b'statement', b'changed', False, self.context), 'reduction_changed')
-        self.assertEqual(target_state(b'statement', b'reduction', True, self.context), 'competing_proof_merged')
+        self.assertEqual(target_state(b'statement', b'reduction', True, self.context), 'ready')
+        self.assertEqual(target_state(b'statement', None, True, self.context), 'competing_proof_merged')
+        self.assertEqual(target_state(b'statement', b'changed', True, self.context), 'reduction_changed')
+        self.assertEqual(target_state(b'changed', b'reduction', True, self.context), 'statement_changed')
 
     def test_merged_wins_over_stale_rejection(self):
         pr = dict(mergedAt='now', state='CLOSED', comments=[dict(author=dict(login='github-actions'), body='Not merged: duplicate')])
         self.assertEqual(verdict(pr), 'merged')
         pr.update(mergedAt=None, state='OPEN')
+        self.assertEqual(verdict(pr), 'needs_review')
+
+    def test_merger_rejection(self):
+        pr = dict(state='OPEN', comments=[dict(author=dict(login='lefttosolve-merger'), body='Not merged: rejected')])
         self.assertEqual(verdict(pr), 'needs_review')
 
     def test_ci_failure_and_pending(self):

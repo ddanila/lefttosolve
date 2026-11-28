@@ -117,7 +117,8 @@ are recorded in the three problem directories. All audit work remains local.
 
 The user requested both locally, with A334502 finished before porting to A334503.
 [A334502](problems/a334502/PLAN.md) has a complete reduction and four step proofs.
-Reduction PR #38651 is open; its watcher will submit the steps after merge and
-monitor CI/verdicts. Competing full proof #38140 has green CI.
+Reduction PR #38651 merged at 20:46 UTC, after parent proof #38140 at 20:34 UTC.
+The four step proofs are submitted as #42854, #42927, #42988 and #43068.
+H1/H2 CI is green; H3/H4 is running. The corrected watcher monitors CI/verdicts.
 [A334503](problems/a334503/PLAN.md) is dropped following the competing green proof #38245.
 A334502 publication and monitoring remain authorized. A334503 has no lease or watcher.

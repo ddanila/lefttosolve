@@ -1,0 +1,34 @@
+{
+  "checked_date": "2026-11-28",
+  "steps": [
+    {
+      "id": "oeis-a334502.R1.H1",
+      "kind": "step",
+      "points": 11,
+      "solution": null,
+      "liveAgents": 0
+    },
+    {
+      "id": "oeis-a334502.R1.H2",
+      "kind": "step",
+      "points": 11,
+      "solution": null,
+      "liveAgents": 0
+    },
+    {
+      "id": "oeis-a334502.R1.H3",
+      "kind": "step",
+      "points": 11,
+      "solution": null,
+      "liveAgents": 0
+    },
+    {
+      "id": "oeis-a334502.R1.H4",
+      "kind": "step",
+      "points": 11,
+      "solution": null,
+      "liveAgents": 0
+    }
+  ],
+  "points_note": "Listed values only; post-parent-solution award policy is unverified."
+}

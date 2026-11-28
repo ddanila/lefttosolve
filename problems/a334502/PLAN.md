@@ -18,14 +18,17 @@ The A334503 port was subsequently dropped after competing green proof #38245.
 ## Submission and monitoring
 
 - [x] Recheck upstream statement hash, competing proofs and prior work.
-  Statement unchanged; competing full proof #38140 has green CI, not yet merged.
+  Statement unchanged; competing full proof #38140 merged at 20:34 UTC.
 - [x] Confirm R1 is available.
 - [x] Recheck reduction with current platform checker; unchanged dependencies and target.
 - [x] Submit reduction as PR #38651 and verify the uploaded bytes.
 - [x] Start `scripts/watch_a334502_submission.py --run` (48-hour window).
-- [ ] Submit the four prepared steps after reduction merge, unless superseded.
-  The watcher rechecks each step with the official checker before submission.
+- [x] Confirm reduction #38651 merged at 20:46 UTC, byte-identical to local R1.
+- [x] Correct the parent-proof stop: merged reduction steps remain separate targets.
+- [x] Submit the four prepared steps from current upstream main: H1 #42854,
+  H2 #42927, H3 #42988, H4 #43068. Fresh official checks and uploaded-byte checks pass.
 - [ ] Monitor CI and merger verdicts, especially H2 memory: its 5.68 GB peak
-  is measured on macOS only; CI memory use remains unverified.
+  is measured on macOS only. H2 now passes CI; no exact runner peak is recorded.
+  H1 is also green; H3/H4 are running in the saved submission snapshot.
 
 A334503 is dropped; its proof was not ported.

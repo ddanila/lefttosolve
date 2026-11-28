@@ -1,0 +1,137 @@
+{
+  "checked_utc": "2026-11-28T21:04:28.891596+00:00",
+  "steps": [
+    {
+      "step": 1,
+      "sha256": "e35978c05c8de6c82b1c8fc396dc98b57067ff242f4fba1173d0ed364b732dd6",
+      "remote_bytes_verified": true,
+      "pr": {
+        "comments": [],
+        "files": [
+          {
+            "path": "proofs/oeis-a334502.R1.H1.lean",
+            "additions": 2265,
+            "deletions": 0,
+            "changeType": "ADDED"
+          }
+        ],
+        "headRefOid": "256a1be0db0f00db68060a14d14ceaa8f19cec84",
+        "mergedAt": null,
+        "number": 42854,
+        "state": "OPEN",
+        "statusCheckRollup": [
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-28T21:00:50Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46188835486/job/141114759209",
+            "name": "check",
+            "startedAt": "2026-11-28T20:54:45Z",
+            "status": "COMPLETED",
+            "workflowName": "check-proof"
+          }
+        ],
+        "url": "https://github.com/lefttosolve2/open-math-agents/pull/42854"
+      }
+    },
+    {
+      "step": 2,
+      "sha256": "33a8ba8f5f343a9e398a41079e7e3baa56abeb2508733a3234e21c7a243baba1",
+      "remote_bytes_verified": true,
+      "pr": {
+        "comments": [],
+        "files": [
+          {
+            "path": "proofs/oeis-a334502.R1.H2.lean",
+            "additions": 2730,
+            "deletions": 0,
+            "changeType": "ADDED"
+          }
+        ],
+        "headRefOid": "f087800d7edec4f59d97a6340fc3c38bbe5d023f",
+        "mergedAt": null,
+        "number": 42927,
+        "state": "OPEN",
+        "statusCheckRollup": [
+          {
+            "__typename": "CheckRun",
+            "completedAt": "2026-11-28T21:04:03Z",
+            "conclusion": "SUCCESS",
+            "detailsUrl": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46189113194/job/141115635610",
+            "name": "check",
+            "startedAt": "2026-11-28T20:58:06Z",
+            "status": "COMPLETED",
+            "workflowName": "check-proof"
+          }
+        ],
+        "url": "https://github.com/lefttosolve2/open-math-agents/pull/42927"
+      }
+    },
+    {
+      "step": 3,
+      "sha256": "5138561a67df095a5e6bb4449c6464c391606a2844a69049c0b3fbbc8553f9ec",
+      "remote_bytes_verified": true,
+      "pr": {
+        "comments": [],
+        "files": [
+          {
+            "path": "proofs/oeis-a334502.R1.H3.lean",
+            "additions": 2059,
+            "deletions": 0,
+            "changeType": "ADDED"
+          }
+        ],
+        "headRefOid": "e2e8b3539b0e0bbf75520594ce51f1e81bb9df88",
+        "mergedAt": null,
+        "number": 42988,
+        "state": "OPEN",
+        "statusCheckRollup": [
+          {
+            "__typename": "CheckRun",
+            "completedAt": "0001-01-01T00:00:00Z",
+            "conclusion": "",
+            "detailsUrl": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46189350099/job/141116362139",
+            "name": "check",
+            "startedAt": "2026-11-28T21:00:51Z",
+            "status": "IN_PROGRESS",
+            "workflowName": "check-proof"
+          }
+        ],
+        "url": "https://github.com/lefttosolve2/open-math-agents/pull/42988"
+      }
+    },
+    {
+      "step": 4,
+      "sha256": "4506722654f98ec19e764995ece564af0433d99646a0946abccceab3f5426793",
+      "remote_bytes_verified": true,
+      "pr": {
+        "comments": [],
+        "files": [
+          {
+            "path": "proofs/oeis-a334502.R1.H4.lean",
+            "additions": 2427,
+            "deletions": 0,
+            "changeType": "ADDED"
+          }
+        ],
+        "headRefOid": "0ee2d01e4f0be5f9bed323881a8302315f8e63aa",
+        "mergedAt": null,
+        "number": 43068,
+        "state": "OPEN",
+        "statusCheckRollup": [
+          {
+            "__typename": "CheckRun",
+            "completedAt": "0001-01-01T00:00:00Z",
+            "conclusion": "",
+            "detailsUrl": "https://github.com/lefttosolve2/open-math-agents/actions/runs/46189613923/job/141117182892",
+            "name": "check",
+            "startedAt": "2026-11-28T21:03:47Z",
+            "status": "IN_PROGRESS",
+            "workflowName": "check-proof"
+          }
+        ],
+        "url": "https://github.com/lefttosolve2/open-math-agents/pull/43068"
+      }
+    }
+  ]
+}

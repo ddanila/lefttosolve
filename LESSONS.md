@@ -296,3 +296,14 @@ to 5,553 while proving the exact merged target. Re-read the accepted definitions
 before optimizing tactics; the strongest intermediate theorem may be unnecessary.
 Merger rejection detection must include the `lefttosolve-merger` account as well
 as github-actions, and distinguish a superseded statement PR from its proof PR.
+
+
+## A solved parent does not close merged reduction steps
+
+A334502's direct proof merged before our reduction, but the reduction still merged
+and its four hypotheses remained open in the catalog. Treat each step as its own
+submission target. Once the exact reduction is on main, a parent proof must not
+stop step submission; check the step file, competing PRs and target hashes instead.
+Before the reduction merges, a competing parent proof can still justify a stop.
+The displayed step points do not establish whether points will actually be awarded
+after the parent is solved. Record that uncertainty separately from eligibility.

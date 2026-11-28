@@ -2,9 +2,26 @@
 
 The proof is complete: a reduction and four step proofs establish the exact merged
 statement. [Reduction PR #38651](https://github.com/lefttosolve2/open-math-agents/pull/38651)
-is open. The four step PRs wait for its merge; an authorized watcher will submit
-them automatically. Competing full-proof PR #38140 already has green CI, so this
-submission may be superseded. The A334503 port is dropped following competing green proof #38245.
+merged at 20:46 UTC on 2026-11-28, after competing full-proof PR #38140 merged
+at 20:34 UTC. The four reduction steps remain independently open. The watcher
+has been corrected and resumed; all four proofs are now submitted. The A334503 port is dropped following competing green proof #38245.
+
+
+| Step | Proof PR | CI at submission follow-up |
+| --- | --- | --- |
+| H1 | [#42854](https://github.com/lefttosolve2/open-math-agents/pull/42854) | Green |
+| H2 | [#42927](https://github.com/lefttosolve2/open-math-agents/pull/42927) | Green |
+| H3 | [#42988](https://github.com/lefttosolve2/open-math-agents/pull/42988) | Running |
+| H4 | [#43068](https://github.com/lefttosolve2/open-math-agents/pull/43068) | Running |
+
+All four remote files match the checked local bytes. Each PR changes only its
+own step proof and was based on current upstream main with R1 present. Fresh
+local official checks passed before upload. H2 passed CI, resolving the immediate
+runner-memory concern; no exact CI peak-memory measurement is recorded.
+The watcher monitors CI and merger verdicts every 60 seconds for up to 48 hours.
+See [submission evidence](reviews/step-submissions.json). The API listed each step
+as unsolved and worth 11 points; actual point awards after a parent solution
+remain unverified.
 
 ## Checked artifacts
 
@@ -56,8 +73,9 @@ the production artifacts linked above supersede its conditional reduction.
 record the prepared artifacts. The current official checker accepted the reduction
 after rechecking the unchanged statement, R1 availability and competing work.
 The watcher polls every 60 seconds for up to 48 hours and records status in
-`.oma/a334502-watch/status.json` at the project root. It stops on a competing merged
-proof, changed target, failed CI or merger rejection. It requires this machine to
+`.oma/a334502-watch/status.json` at the project root. A parent proof stops it only before the reduction exists on main. Once the exact
+reduction has merged, it checks the individual steps and stops on a changed
+target, failed CI or merger rejection. It requires this machine to
 remain running and connected. See [PLAN.md](PLAN.md).
 
 ## Prior-work audit
