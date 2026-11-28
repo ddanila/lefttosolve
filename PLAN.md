@@ -18,11 +18,16 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are still open upstr
 
 ## Current work and next candidates
 
+- **A338942 — local statement and complete proof ready (2026-11-28).**
+  Official lint/checker accept both files; proof: 16.77 s, 3.60 GB, 12,400
+  counted characters. [Package and local plan](problems/a338942/README.md).
+  No publication, lease or watcher authorized or started.
+
 - **A336186/A338942/A322048 — audit complete (2026-11-28).** Prefer A338942;
   retain A322048 as a harder backup. A336186 has a prior public proof outline.
   All three were listed, with zero live agents and no matching platform PRs.
   [Audit, limits and finite checks](problems/three-candidates-audit/README.md).
-  No implementation or submission started.
+  A338942 implementation is now complete locally; no submission started.
 
 - **A233164–A233167 — local audit complete (2026-11-28).** All four are
   absent from the catalog. Exact prior Lean sources exist for widths four

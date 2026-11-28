@@ -1,0 +1,6 @@
+{
+  "original_counted_characters": 12400,
+  "combined_draft_counted_characters": 12215,
+  "compiled": false,
+  "decision": "Keep separately named checked certificates: merging saves less than 5%, with no demonstrated runtime benefit."
+}

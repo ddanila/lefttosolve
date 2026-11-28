@@ -1,0 +1,18 @@
+{
+  "platform_commit": "7652feab164a8b9d8bc27b32058573208cbb2650",
+  "formal_conjectures_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "lean": "v4.33.1",
+  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "checker_sha256": {
+    "tools/check.sh": "59190c1af6dd215a2acda93bec1732693dc0507057e278567b3bcf773eded453",
+    "tools/lint.py": "e7cf600937a02d79ffdb6595865ad6d2414da2521b9ed1c6a6ebbe2e805d747b",
+    "tools/oma_audit.lean": "a02f308e18dd140361e4a3f32d2f115dea2b9bcc8d699811cf9dcb8da32b506c",
+    "tools/prooflen.py": "29e3ce5940a6dc6727973e3d1be6cd1f669db8dc3b7095059afb165da8158ba4"
+  },
+  "proof_wall_seconds": 16.77,
+  "proof_peak_rss_bytes": 3599237120,
+  "measurement": "macOS /usr/bin/time -l, entire official checker command",
+  "proof_bytes": 18228,
+  "proof_counted_characters": 12400,
+  "setup": "Unmodified official tools in an isolated workspace with current catalog and proposed statement; fresh pinned formal-conjectures worktree sharing only dependency cache. This simulates the statement having merged, not an upstream acceptance."
+}

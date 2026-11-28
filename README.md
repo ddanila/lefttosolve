@@ -1,7 +1,11 @@
 # OEIS cellular automata in Lean
 
+[A338942](problems/a338942/README.md) now has a complete local statement and
+proof, both accepted by the official checker (16.77 s, 3.60 GB for the proof).
+Submission drafts and source review are ready; nothing has been submitted.
+
 [A336186/A338942/A322048 audit](problems/three-candidates-audit/README.md):
-A338942 is the preferred next candidate, A322048 a harder backup; A336186
+A338942 was selected and proved locally, A322048 remains a harder backup; A336186
 has a prior public proof argument. All three were listed and inactive at audit time.
 
 A233164–A233167 have a [shared local audit](problems/king-colors-audit/README.md).
