@@ -1,0 +1,111 @@
+"""Finite audit checks, standard-library Python. Not a proof of the conjectures."""
+from collections import defaultdict
+from math import isqrt
+from pathlib import Path
+import json
+
+ROOT = Path(__file__).resolve().parent
+
+
+def bfile(seq):
+    return dict(tuple(map(int, line.split())) for line in
+                (ROOT/'sources'/f'{seq}-bfile.txt').read_text().splitlines()
+                if line.strip() and not line.startswith('#'))
+
+
+def next_digit_term(a, used):
+    # First find an unused witness by appending digits to a.
+    scale = 10
+    while True:
+        lo = a*scale
+        z = lo + (-lo) % 3
+        while z < lo+scale and z//3 in used:
+            z += 3
+        if z < lo+scale:
+            best = z//3
+            break
+        scale *= 10
+    # Every occurrence in 3*k has the form prefix*10^(d+s)+a*10^s+suffix.
+    # Enumerate all such intervals below our witness, in exact integers.
+    digits = 10**len(str(a))
+    suffix_scale = 1
+    while a*suffix_scale <= 3*best:
+        prefix = 0
+        while True:
+            lo = (prefix*digits+a)*suffix_scale
+            if lo > 3*best:
+                break
+            hi = min(lo+suffix_scale-1, 3*best)
+            z = lo + (-lo) % 3
+            while z <= hi and z//3 in used:
+                z += 3
+            if z <= hi:
+                best = min(best, z//3)
+            prefix += 1
+        suffix_scale *= 10
+    assert best not in used and str(a) in str(3*best)
+    return best
+
+
+def digit_check():
+    terms, used = [1], {1}
+    for _ in range(999):
+        nxt = next_digit_term(terms[-1], used)
+        # Independent brute-force comparison for the small initial steps.
+        if len(terms) < 40:
+            brute = next(k for k in range(1, nxt+1)
+                         if k not in used and str(terms[-1]) in str(3*k))
+            assert brute == nxt
+        terms.append(nxt)
+        used.add(nxt)
+    data = bfile('a338942')
+    assert all(terms[n-1] == value for n, value in data.items())
+    assert all(terms[n-1] == 100*terms[n-17] for n in range(222, 1001))
+    return dict(terms_checked=1000, bfile_terms=len(data),
+                recurrence_range=[222, 1000],
+                last_failure=max(n for n in range(17,1001)
+                                 if terms[n-1] != 100*terms[n-17]),
+                cycle_seed_206_to_221=terms[205:221])
+
+
+def knight_check():
+    moves = [(x,y) for x in (-2,-1,1,2) for y in (-2,-1,1,2)
+             if abs(x)+abs(y) == 3]
+    on, frontier, neighbors = {(0,0)}, {(0,0)}, defaultdict(int)
+    sampled = {}
+    for stage in range(2, 257):
+        affected = set()
+        for x,y in frontier:
+            for dx,dy in moves:
+                p = (x+dx,y+dy)
+                neighbors[p] += 1
+                affected.add(p)
+        frontier = {p for p in affected if p not in on and neighbors[p] == 1}
+        on.update(frontier)
+        if stage & (stage-1) == 0:
+            assert len(frontier) % 8 == 0
+            sampled[stage.bit_length()-1] = len(frontier)//8
+    data = bfile('a322048')
+    assert all(v == data[n] for n,v in sampled.items())
+    assert all(sampled[n] == 2*sampled[n-1]+11 for n in range(5,9))
+    assert all(data[n] == 2*data[n-1]+11 for n in data if n >= 5)
+    return dict(max_stage=256, sampled=sampled, bfile_terms=len(data),
+                note='Persistent ON cells; exactly one neighbor in the full ON set.')
+
+
+def pell_check():
+    valid = []
+    for m in range(1, 2_000_001):
+        s = (7*m**4+5*m*m)//12
+        x2 = 21*m*m+15
+        good = isqrt(s)**2 == s
+        assert good == (isqrt(x2)**2 == x2)
+        if good:
+            valid.append(m)
+    assert valid == [1,17,127,1871,13969,205793,1536463]
+    return dict(max_size=2_000_000, valid_sizes=valid,
+                note='Finite check only; prior public descent supplies the proof route.')
+
+
+print(json.dumps(dict(a336186=pell_check(), a338942=digit_check(),
+                      a322048=knight_check()), indent=2))

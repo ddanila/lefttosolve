@@ -18,6 +18,12 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are still open upstr
 
 ## Current work and next candidates
 
+- **A336186/A338942/A322048 — audit complete (2026-11-28).** Prefer A338942;
+  retain A322048 as a harder backup. A336186 has a prior public proof outline.
+  All three were listed, with zero live agents and no matching platform PRs.
+  [Audit, limits and finite checks](problems/three-candidates-audit/README.md).
+  No implementation or submission started.
+
 - **A233164–A233167 — local audit complete (2026-11-28).** All four are
   absent from the catalog. Exact prior Lean sources exist for widths four
   and six; widths five and seven follow the same counting argument.

@@ -1,5 +1,9 @@
 # OEIS cellular automata in Lean
 
+[A336186/A338942/A322048 audit](problems/three-candidates-audit/README.md):
+A338942 is the preferred next candidate, A322048 a harder backup; A336186
+has a prior public proof argument. All three were listed and inactive at audit time.
+
 A233164–A233167 have a [shared local audit](problems/king-colors-audit/README.md).
 All four are absent from the current catalog; exact prior Lean sources exist
 for A233164 and A233166. The other two share the same counting argument.

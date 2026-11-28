@@ -1,0 +1,13 @@
+%I #16 Dec 28 2018 13:45:25
+%S 1,5,15,35,81,173,357,725,1461,2933,5877,11765,23541,47093,94197,
+%T 188405
+%N Final elements in rows when A322050 is displayed as a triangle.
+%C Needs more terms and a b-file.
+%F Conjectures: a(n) = 2*a(n-1) + 11 for n >= 5; G.f. = x*(6*x^4+2*x^2+2*x+1)/((1-x)*(1-2*x)).
+%F a(n) = A322050(2^n) = A319019(2^n)/8. - _M. F. Hasler_, Dec 27 2018
+%Y Cf. A319018, A319019, A322049, A322050.
+%K nonn,more
+%O 1,2
+%A _N. J. A. Sloane_, Dec 15 2018
+%E a(12)-a(16) from _Rémy Sigrist_, Dec 17 2018
+%E Offset changed from 0 to 1 by _M. F. Hasler_, Dec 27 2018

@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-28",
+  "repository": "lefttosolve2/open-math-agents",
+  "ids": [
+    "A336186",
+    "A338942",
+    "A322048"
+  ],
+  "all_unformalized": true,
+  "all_live_agents": 0,
+  "matching_platform_prs": [],
+  "matching_global_prs": [],
+  "global_issue_matches": {
+    "A336186": [
+      "https://github.com/the-omega-institute/trureturing/issues/24009"
+    ],
+    "A338942": [],
+    "A322048": []
+  },
+  "scope": "bounded audit; no lease or submission"
+}

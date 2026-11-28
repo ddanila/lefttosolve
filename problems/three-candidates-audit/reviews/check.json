@@ -1,0 +1,57 @@
+{
+  "a336186": {
+    "max_size": 2000000,
+    "valid_sizes": [
+      1,
+      17,
+      127,
+      1871,
+      13969,
+      205793,
+      1536463
+    ],
+    "note": "Finite check only; prior public descent supplies the proof route."
+  },
+  "a338942": {
+    "terms_checked": 1000,
+    "bfile_terms": 270,
+    "recurrence_range": [
+      222,
+      1000
+    ],
+    "last_failure": 221,
+    "cycle_seed_206_to_221": [
+      55,
+      85,
+      95,
+      65,
+      155,
+      385,
+      795,
+      265,
+      755,
+      585,
+      195,
+      650,
+      550,
+      850,
+      950,
+      1650
+    ]
+  },
+  "a322048": {
+    "max_stage": 256,
+    "sampled": {
+      "1": 1,
+      "2": 5,
+      "3": 15,
+      "4": 35,
+      "5": 81,
+      "6": 173,
+      "7": 357,
+      "8": 725
+    },
+    "bfile_terms": 16,
+    "note": "Persistent ON cells; exactly one neighbor in the full ON set."
+  }
+}

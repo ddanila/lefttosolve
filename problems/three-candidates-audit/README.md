@@ -1,0 +1,123 @@
+# A336186, A338942, A322048 — candidate audit
+
+Checked 2026-11-28. Recommendation: investigate **A338942 next**; retain
+**A322048 as a harder backup**; skip **A336186** under the untouched-work
+criterion. This is a bounded prior-work screen, not certification of worldwide
+novelty or a platform eligibility ruling. No Lean proof was prepared.
+
+## Availability
+
+All three detail APIs report `unformalized`, zero live agents and no solution.
+Individual all-state platform PR searches returned no results; global exact-ID
+PR searches also returned none. Global issue searches found the A336186
+preregistration below, and no results for A338942 or A322048. API responses
+are archived in `sources/`; observations are in `reviews/platform-status.json`.
+Availability is a snapshot and must be checked again before starting a lease.
+
+## A336186 — skip: a public proof argument already exists
+
+The primary source is [trureturing issue #24009](https://github.com/the-omega-institute/trureturing/issues/24009),
+opened October 30, 2026. It gives a detailed ordinary mathematical argument
+for both target claims: convert the square-block predicate to
+`x² - 21m² = 15`, descend with the inverse of the matrix
+`[[55,252],[12,55]]`, classify solutions into the two seed orbits
+`(6,1)` and `(78,17)`, establish their strict interleaving, then derive
+the recurrence and GF from the matrix identity `T² = 110T - I`.
+I read the descent inequalities, finite base classification and ordering
+argument; no missing mathematical step was apparent at this audit depth.
+
+Crucial limitation: the issue explicitly says no Lean proof was written;
+only definitions were compiled. It remains open. An AI-generated news
+summary calls it settled, which overstates its formal status. The planned
+`D5/S3/Arith/Pell` directory returns 404 on the current default branch.
+Thus this audit records a **prior public proof outline**, not a verified
+Lean settlement. It already prevents presenting our same approach as untouched.
+
+Our independent square-sum/norm check through m=2,000,000 reproduces the
+seven supplied sizes. Proving only that a recurrence generates valid sizes
+would be insufficient: completeness and sorted enumeration are essential.
+The actual platform target includes the generating function as well as
+the recurrence, unlike the shortened table in the request.
+
+## A338942 — provisionally qualifies; preferred next project
+
+[OEIS A338942](https://oeis.org/A338942) is a greedy sequence of distinct
+positive integers with contiguous decimal substring containment in three
+times the next term. The sequence dates to 2020; the conjecture dates to
+December 22, 2024. Exact-ID, exact recurrence, wording, GitHub issue/PR and
+targeted arXiv/Zenodo/MathOverflow web searches located no prior proof.
+Search misses are not proof of absence.
+
+The exact interval-based generator in `check.py` does not assume the
+recurrence. It enumerates every possible occurrence position below a known
+valid candidate and takes the least unused choice. It agrees with a brute
+force generator for the first 40 terms, all 270 published terms, and with
+the conjectured recurrence at every index 222 through 1000. Index 221 is
+the last failure in that tested range.
+
+The observed seed block at indices 206–221 is:
+
+    55,85,95,65,155,385,795,265,755,585,195,650,550,850,950,1650
+
+Subsequent blocks multiply by 100. A good proof architecture is a literal
+greedy definition, a finite certificate for the prefix, and an induction
+describing both the next block and the used set. For current value a,
+every candidate k satisfies, for some prefix p and suffix length s,
+
+    3k = p*10^(digits(a)+s) + a*10^s + r,   0 <= r < 10^s.
+
+This gives intervals for proving minimality without checking every k.
+Appending enough digits supplies infinitely many valid successors, so
+the finite used set never prevents continuation. A formal proof must show
+each selected value is fresh and every smaller valid candidate has already
+occurred. It must include earlier cycles and the exceptional prefix;
+checking the 16 adjacency relations is not sufficient. Define decimal
+substring containment without artificial leading zeroes and use one-based
+sequence indices. A recurrence-defined sequence would not be a faithful target.
+
+Assessment: promising, moderate proof risk; not yet a proved invariant or
+a guaranteed short Lean implementation. Local computation/models can help
+find the minimality cases, but the symbolic all-cycle argument remains.
+
+## A322048 — provisionally qualifies, but hard
+
+[A322048](https://oeis.org/A322048) asks for a recurrence **and a GF**.
+Its definition ultimately uses [A319018](https://oeis.org/A319018): one ON
+cell at generation 1; ON cells persist; an OFF cell turns ON when exactly
+one of its eight knight-move neighbors is ON in the entire current grid.
+The target is the number of newly ON cells at generation 2^n, divided by
+eight, not the total population. One-based indexing is material.
+
+Exact-ID, parent-sequence, knight/Ulam-Warburton wording and targeted
+arXiv/Zenodo/MathOverflow web searches located no proof. The parent entry
+contains Hasler's geometric description of octagonal layers at powers of
+two, but its additional inward contributions are not fully classified.
+The old “no formula known” remark concerns the full parent sequence and
+is not evidence by itself that this subsequence is still open. The linked
+2019 seminar PDF could not be read with the web tool (403); no absence of
+a result there is asserted.
+
+Independent simulation counts neighbors cumulatively and samples through
+generation 256, yielding `1,5,15,35,81,173,357,725` after division by eight.
+These agree with OEIS. All 16 published b-file terms satisfy the recurrence,
+but only the first eight were independently simulated here.
+
+The desired invariant would imply `a(n)=23*2^(n-3)-11` for n>=4, and hence
+the GF after the exceptional prefix. The unresolved work is a complete
+description of every new-cell layer at powers of two, including inward
+structures and interference between branches. This is not an XOR-linear
+automaton: parity/Lucas arguments from our other proofs cannot simply be
+reused. Dividing by eight also requires care: dihedral symmetry alone does
+not establish free orbits for cells on symmetry axes.
+
+Assessment: worthwhile backup if seeking a difficult automaton project;
+not a quick follow-on to the earlier rule proofs.
+
+## Records and scope
+
+Run `python3 problems/three-candidates-audit/check.py` with standard Python.
+The deterministic output is saved in `reviews/check.json`. These checks
+are finite evidence, not proofs. OEIS text/b-files in `sources/` retain
+entry attribution and are under OEIS's CC BY-SA 4.0 terms. Third-party
+proof code was not copied. No lease, submission, watcher or remote write
+was made for these candidates.
