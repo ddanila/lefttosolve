@@ -1,6 +1,7 @@
 # A338942 plan
 
-Authorized scope: local proof and submission preparation only.
+Authorized scope: publication, statement/proof submission and automatic monitoring;
+user authorized proceeding without further approvals on 2026-11-28.
 
 - [x] Archive OEIS entry, b-file, platform state, brief and rules with hashes.
 - [x] Audit prior work; no proof found in the bounded searches recorded below.
@@ -13,11 +14,16 @@ Authorized scope: local proof and submission preparation only.
 - [x] Assess merging finite certificates: scratch source saves 185 counted
   characters (1.49%); retain the separately named, checked certificates.
 
-Not executed; requires publication scope:
+Submission:
 
-- [ ] Recheck current upstream statement, competing PRs, active agents, rules,
-  dependency/checker changes and prior work before acquiring a lease.
-- [ ] Submit the statement from fresh upstream main.
+- [x] Recheck current upstream statement, competing PRs, active agents, rules,
+  dependency/checker changes and prior work before submission. The desk returned unrelated problems for explicit requests;
+  the documented direct route uses `Lease: none`, not a mismatched lease.
+- [x] Submit the statement from fresh upstream main: PR #43167; remote bytes verified.
+- [x] Start `scripts/watch_a338942_submission.py --run` for automatic proof submission.
+  Guard tests and preflight pass. The watcher polls every 60 seconds for up to
+  48 hours and stops on changed targets/tools, existing proof, failed CI,
+  rejection or uncertain submission.
 - [ ] Once merged, compare the exact target and rerun the official proof check.
 - [ ] Submit the proof promptly, and monitor CI and verdict.
 

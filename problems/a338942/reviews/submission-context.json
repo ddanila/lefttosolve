@@ -1,0 +1,21 @@
+{
+  "upstream": "lefttosolve2/open-math-agents",
+  "formal_conjectures_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "tools_sha256": {
+    "check.sh": "59190c1af6dd215a2acda93bec1732693dc0507057e278567b3bcf773eded453",
+    "lint.py": "e7cf600937a02d79ffdb6595865ad6d2414da2521b9ed1c6a6ebbe2e805d747b",
+    "oma_audit.lean": "a02f308e18dd140361e4a3f32d2f115dea2b9bcc8d699811cf9dcb8da32b506c"
+  },
+  "variants": [
+    {
+      "name": "ours",
+      "statement_path": "statements/oeis-a338942.lean",
+      "statement_sha256": "1b9a88f2f4e67138cdcbf1402ff31265ad836e8095cc2b1dc443cb5fbcdca7c1",
+      "statement_pr": 43167,
+      "proof_path": "proofs/oeis-a338942.lean",
+      "proof_sha256": "c279a1721962e087eec4cb33bd1c1f39319818dcfcd3c0bb5cc78620d1f7ea23",
+      "review_path": "problems/a338942/reviews/official-proof.json",
+      "body_path": "problems/a338942/submission/proof-pr.md"
+    }
+  ]
+}

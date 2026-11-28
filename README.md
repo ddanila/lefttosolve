@@ -2,7 +2,8 @@
 
 [A338942](problems/a338942/README.md) now has a complete local statement and
 proof, both accepted by the official checker (16.77 s, 3.60 GB for the proof).
-Submission drafts and source review are ready; nothing has been submitted.
+Statement [#43167](https://github.com/lefttosolve2/open-math-agents/pull/43167)
+is submitted; automatic proof submission and CI/verdict monitoring are running.
 
 [A336186/A338942/A322048 audit](problems/three-candidates-audit/README.md):
 A338942 was selected and proved locally, A322048 remains a harder backup; A336186
