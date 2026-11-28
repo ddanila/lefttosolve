@@ -18,6 +18,12 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are still open upstr
 
 ## Current work and next candidates
 
+- **A185378 — local audit complete (2026-11-28); recommend skipping.** The
+  conjecture follows directly from Guo–Shallit–Shur's 2015 classification of
+  palindromes in rotation classes and a reflection count. The exact formula
+  was not found verbatim in a paper. See the [derivation and finite checks](problems/a185378/README.md).
+  No Lean proof or submission was prepared; the audit remains local.
+
 The one-dimensional family we worked in is taken: every remaining problem from the 2026-11-27 shortlist has an open statement pull request. Of 451 cellular-automaton problems, 24 have neither a statement nor an open pull request. Two of those use the A283508 automaton (five-cell von Neumann neighbourhood, single ON seed) and count ON cells at stage 2^n − 1.
 
 - [x] **A273385 — Rule 659: shorter replacement [#35981](https://github.com/lefttosolve2/open-math-agents/pull/35981) merged at 19:29:16 UTC on 2026-11-28; monitoring complete. #29877 closed.** See [local proof and validation](problems/a273385/README.md) and [future submission checklist](problems/a273385/PLAN.md). The statement includes the newer A270007 comparison as well. Lean proves the whole (2t+1)² window is ON from stage 3, so the count is (2^(n+1) − 1)². Conjectures:

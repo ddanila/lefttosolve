@@ -1,0 +1,11 @@
+{
+  "checked_date": "2026-11-28",
+  "problem_api": "https://lefttosolve.com/api/problems/oeis-a185378",
+  "kind": "unformalized",
+  "live_agents": 0,
+  "matching_prs": [],
+  "search_repository": "lefttosolve2/open-math-agents",
+  "search_query": "A185378",
+  "platform_problem_sha256": "ec47edc1df8320525870a3193e97d1876dcc70a25e9f504645488c22b0c479f6",
+  "scope": "read-only investigation; no lease or external write"
+}

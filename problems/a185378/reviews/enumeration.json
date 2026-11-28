@@ -1,0 +1,87 @@
+{
+  "method": "exhaustive rotation orbits of all binary words",
+  "maximum_beads": 18,
+  "rows": [
+    {
+      "n": 1,
+      "necklaces": 3,
+      "achiral": 3,
+      "with_palindrome": 2,
+      "single_palindrome": 2,
+      "two_palindromes": 0,
+      "a185378": 1
+    },
+    {
+      "n": 2,
+      "necklaces": 6,
+      "achiral": 6,
+      "with_palindrome": 3,
+      "single_palindrome": 2,
+      "two_palindromes": 1,
+      "a185378": 3
+    },
+    {
+      "n": 3,
+      "necklaces": 14,
+      "achiral": 12,
+      "with_palindrome": 6,
+      "single_palindrome": 4,
+      "two_palindromes": 2,
+      "a185378": 6
+    },
+    {
+      "n": 4,
+      "necklaces": 36,
+      "achiral": 24,
+      "with_palindrome": 9,
+      "single_palindrome": 2,
+      "two_palindromes": 7,
+      "a185378": 15
+    },
+    {
+      "n": 5,
+      "necklaces": 108,
+      "achiral": 48,
+      "with_palindrome": 20,
+      "single_palindrome": 8,
+      "two_palindromes": 12,
+      "a185378": 28
+    },
+    {
+      "n": 6,
+      "necklaces": 352,
+      "achiral": 96,
+      "with_palindrome": 34,
+      "single_palindrome": 4,
+      "two_palindromes": 30,
+      "a185378": 62
+    },
+    {
+      "n": 7,
+      "necklaces": 1182,
+      "achiral": 192,
+      "with_palindrome": 72,
+      "single_palindrome": 16,
+      "two_palindromes": 56,
+      "a185378": 120
+    },
+    {
+      "n": 8,
+      "necklaces": 4116,
+      "achiral": 384,
+      "with_palindrome": 129,
+      "single_palindrome": 2,
+      "two_palindromes": 127,
+      "a185378": 255
+    },
+    {
+      "n": 9,
+      "necklaces": 14602,
+      "achiral": 768,
+      "with_palindrome": 272,
+      "single_palindrome": 32,
+      "two_palindromes": 240,
+      "a185378": 496
+    }
+  ]
+}

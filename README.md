@@ -1,5 +1,9 @@
 # OEIS cellular automata in Lean
 
+A185378 was investigated locally on 2026-11-28. Its conjecture follows from
+published palindrome classification; we recommend skipping it as a new
+open-problem submission. See the [audit and reproducible checks](problems/a185378/README.md).
+
 Status checked on 2026-11-27 ([saved GitHub observations](reviews/submission-status.json)):
 
 | Problem | Status | Details |
