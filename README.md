@@ -1,5 +1,9 @@
 # OEIS cellular automata in Lean
 
+A098894 was investigated locally on 2026-11-28. Its conjecture is a direct
+specialization of a published Sturmian-word theorem; see the
+[audit and one-million-symbol check](problems/a098894/README.md).
+
 A185378 was investigated locally on 2026-11-28. Its conjecture follows from
 published palindrome classification; we recommend skipping it as a new
 open-problem submission. See the [audit and reproducible checks](problems/a185378/README.md).

@@ -18,6 +18,12 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are still open upstr
 
 ## Current work and next candidates
 
+- **A098894 — local audit complete (2026-11-28); recommend skipping.** Its
+  prefix-length conjecture is the constant-2 specialization of the published
+  standard Sturmian prefix classification. The substitution bridge and
+  A152113 indexing are checked in the [audit](problems/a098894/README.md).
+  No Lean proof or submission package was prepared.
+
 - **A185378 — local audit complete (2026-11-28); recommend skipping.** The
   conjecture follows directly from Guo–Shallit–Shur's 2015 classification of
   palindromes in rotation classes and a reflection count. The exact formula
