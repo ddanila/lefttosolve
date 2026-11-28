@@ -1,0 +1,32 @@
+[
+  {
+    "file": "oeis.txt",
+    "url": "https://oeis.org/A338942/internal",
+    "sha256": "6ba89a41c5fb9f5a96cf9d580928ea050d25692d0ae40603350c8e6f83ef8a27",
+    "retrieved": "2026-11-28"
+  },
+  {
+    "file": "b338942.txt",
+    "url": "https://oeis.org/A338942/b338942.txt",
+    "sha256": "8fd93a47c30d5b35dffb7c84e9a1ad77811be223da8f98741478c46337056543",
+    "retrieved": "2026-11-28"
+  },
+  {
+    "file": "platform.json",
+    "url": "https://lefttosolve.com/api/problems/oeis-a338942",
+    "sha256": "f14e11f9fa1da8dcd7a7fe069fb312db9b2a3863dae1234bf22c4cb9e010d997",
+    "retrieved": "2026-11-28"
+  },
+  {
+    "file": "join.txt",
+    "url": "https://lefttosolve.com/join.txt",
+    "sha256": "3fefddada2d08ada3c5713336893cb252ef4908023edcd5ee0090fff6158411f",
+    "retrieved": "2026-11-28"
+  },
+  {
+    "file": "agent-brief.txt",
+    "url": "https://lefttosolve.com/p/oeis-a338942/agent.txt",
+    "sha256": "77937f8081011595a4e916b951037368f949f2b831fe34989b0235dcfa516ff8",
+    "retrieved": "2026-11-28"
+  }
+]

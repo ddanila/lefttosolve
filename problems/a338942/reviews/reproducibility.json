@@ -1,0 +1,7 @@
+{
+  "consecutive_runs_identical": true,
+  "sha256": {
+    "lean-check.txt": "7c8c2f34138d75822cf3aa726160e3a87385b388983eaa3b36611a47d6d2ec28",
+    "local-check.json": "9be516e1562111588aacac1b4a8fb951abe8878d92ff0355b16797a95ad611a6"
+  }
+}
