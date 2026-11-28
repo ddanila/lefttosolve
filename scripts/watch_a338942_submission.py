@@ -155,6 +155,40 @@ def prepare_check_workspace(variant):
     return dest
 
 
+def check_current_tools(context, variant):
+    """Tool updates trigger a fresh official check, never a hash-only stop."""
+    check_root = prepare_check_workspace(variant)
+    actual = {p.relative_to(check_root/'tools').as_posix(): sha(p.read_bytes())
+              for p in sorted((check_root/'tools').rglob('*')) if p.is_file()}
+    changes = {name: dict(previous=digest, current=actual.get(name))
+               for name, digest in context['tools_sha256'].items()
+               if actual.get(name) != digest}
+    record = dict(started_utc=dt.datetime.now(dt.timezone.utc).isoformat(),
+                  tools_sha256=actual, changes_from_preflight=changes,
+                  statement_sha256=variant['statement_sha256'],
+                  proof_sha256=variant['proof_sha256'])
+    save('checking_merged_target',variant=variant['name'],changed_tools=list(changes))
+    report = STATE/'merged-proof-check.json'
+    report.unlink(missing_ok=True)  # Never accept a stale successful verdict.
+    try:
+        result = run(['bash','tools/check.sh',PROOF,str(report)],cwd=check_root,
+                     timeout=2400,required=False)
+        (STATE/'merged-proof-check.log').write_text(result.stdout+result.stderr)
+        verdict = json.loads(report.read_text()) if report.exists() else {}
+        record.update(returncode=result.returncode,verdict=verdict)
+        assert result.returncode == 0 and verdict.get('verdict') == 'accepted', (
+            'Current official checker failed: '+str(verdict.get('reason', 'no accepted verdict')))
+        assert sha((check_root/STATEMENT).read_bytes()) == variant['statement_sha256']
+        assert sha((check_root/PROOF).read_bytes()) == variant['proof_sha256']
+    except Exception as exc:
+        record['error'] = str(exc)
+        raise
+    finally:
+        record['finished_utc'] = dt.datetime.now(dt.timezone.utc).isoformat()
+        with (STATE/'checker-runs.jsonl').open('a') as log:
+            log.write(json.dumps(record)+'\n')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run',action='store_true')
@@ -219,27 +253,29 @@ def main():
         run(['git','checkout','--detach','upstream/main'])
         pin = json.loads((PLATFORM/'data/catalog.json').read_text())['meta']['upstreamCommit']
         assert pin == context['formal_conjectures_commit'], 'Upstream dependency pin changed'
-        # The direct GitHub submission path does not execute oma.sh.
-        for name in ('check.sh','lint.py','oma_audit.lean'):
-            assert sha((PLATFORM/'tools'/name).read_bytes()) == context['tools_sha256'][name], 'Checker/client changed'
         pending = json.loads(run(['gh','pr','list','--repo',UPSTREAM,'--state','open','--author','ddanila',
                                   '--search',ID,'--json','number,url,files']).stdout)
         assert not own_proof_prs(pending), 'An own proof PR already exists; inspect before submitting'
         branch = f'oma/{ID}-proof'
         assert not run(['git','ls-remote','--heads','origin',f'refs/heads/{branch}']).stdout.strip(), 'Proof branch exists; inspect before submitting'
         shutil.copyfile(ROOT/variant['proof_path'],PLATFORM/PROOF)
-        save('checking_merged_target',variant=variant['name'])
-        check_root = prepare_check_workspace(variant)
-        run(['bash','tools/check.sh',PROOF,str(STATE/'merged-proof-check.json')],cwd=check_root,timeout=2400)
-        assert json.loads((STATE/'merged-proof-check.json').read_text())['verdict'] == 'accepted'
-        # Recheck after compilation in case another proof merged meanwhile.
-        run(['git','fetch','upstream','main'])
-        latest = run(['git','show',f'upstream/main:{STATEMENT}'])
-        exists = run(['git','cat-file','-e',f'upstream/main:{PROOF}'],required=False).returncode == 0
-        phase = candidate_state(latest.stdout.encode(),exists,variant['statement_sha256'])
-        if phase != 'ready':
-            save(phase)
-            return
+        while True:
+            checked_tools = run(['git','rev-parse','HEAD:tools']).stdout.strip()
+            check_current_tools(context, variant)
+            # A new tool revision during compilation must also pass before upload.
+            run(['git','fetch','upstream','main'])
+            latest = run(['git','show',f'upstream/main:{STATEMENT}'])
+            exists = run(['git','cat-file','-e',f'upstream/main:{PROOF}'],required=False).returncode == 0
+            phase = candidate_state(latest.stdout.encode(),exists,variant['statement_sha256'])
+            if phase != 'ready':
+                save(phase)
+                return
+            latest_pin = json.loads(run(['git','show','upstream/main:data/catalog.json']).stdout)['meta']['upstreamCommit']
+            assert latest_pin == context['formal_conjectures_commit'], 'Upstream dependency pin changed'
+            latest_tools = run(['git','rev-parse','upstream/main:tools']).stdout.strip()
+            if latest_tools == checked_tools:
+                break
+            run(['git','checkout','--detach','upstream/main'])
         run(['git','checkout','--detach','upstream/main'])
         pending = json.loads(run(['gh','pr','list','--repo',UPSTREAM,'--state','open','--author','ddanila',
             '--search',ID,'--json','number,url,files']).stdout)

@@ -1,6 +1,8 @@
 """No-network tests of the automatic submission's target guard."""
 import unittest
 import tempfile
+import json
+from types import SimpleNamespace
 from pathlib import Path
 from unittest.mock import patch
 import watch_a338942_submission as watcher
@@ -102,6 +104,52 @@ class CheckWorkspace(unittest.TestCase):
                 (platform/STATEMENT).write_bytes(b'changed')
                 with self.assertRaises(AssertionError):
                     watcher.prepare_check_workspace(variant)
+
+class UpdatedChecker(unittest.TestCase):
+    def exercise(self, code, verdict, stale=False):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            platform, state = base/'platform', base/'state'
+            state.mkdir()
+            for directory in ('tools','data','statements','proofs'):
+                (platform/directory).mkdir(parents=True,exist_ok=True)
+            (platform/'tools/check.sh').write_bytes(b'new official tool')
+            (platform/STATEMENT).write_bytes(b'statement')
+            (platform/PROOF).write_bytes(b'proof')
+            variant = dict(name='ours',statement_sha256=sha(b'statement'),proof_sha256=sha(b'proof'))
+            context = dict(tools_sha256={'check.sh':sha(b'old official tool')})
+            report = state/'merged-proof-check.json'
+            if stale:
+                report.write_text(json.dumps({'verdict':'accepted'}))
+            def check(args, cwd, **kwargs):
+                self.assertEqual((cwd/'tools/check.sh').read_bytes(),b'new official tool')
+                self.assertFalse(report.exists(), 'Old verdict must be removed before checking')
+                if verdict is not None:
+                    report.write_text(json.dumps({'verdict':verdict,'reason':'test result'}))
+                return SimpleNamespace(returncode=code,stdout='checked',stderr='')
+            with patch.object(watcher,'PLATFORM',platform), patch.object(watcher,'STATE',state), patch.object(watcher,'run',side_effect=check) as run:
+                if code == 0 and verdict == 'accepted':
+                    watcher.check_current_tools(context,variant)
+                else:
+                    with self.assertRaises(AssertionError):
+                        watcher.check_current_tools(context,variant)
+                run.assert_called_once()
+            record = json.loads((state/'checker-runs.jsonl').read_text())
+            self.assertIn('check.sh',record['changes_from_preflight'])
+            self.assertEqual(record['tools_sha256']['check.sh'],sha(b'new official tool'))
+            self.assertEqual('error' in record, not (code == 0 and verdict == 'accepted'))
+
+    def test_changed_tools_pass_and_continue(self):
+        self.exercise(0,'accepted')
+
+    def test_changed_tools_rejection_stops(self):
+        self.exercise(0,'rejected')
+
+    def test_nonzero_exit_cannot_authorize_submission(self):
+        self.exercise(1,'accepted')
+
+    def test_missing_verdict_cannot_reuse_previous_success(self):
+        self.exercise(0,None,stale=True)
 
 if __name__ == '__main__':
     unittest.main()
