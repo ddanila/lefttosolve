@@ -307,3 +307,13 @@ stop step submission; check the step file, competing PRs and target hashes inste
 Before the reduction merges, a competing parent proof can still justify a stop.
 The displayed step points do not establish whether points will actually be awarded
 after the parent is solved. Record that uncertainty separately from eligibility.
+
+
+## Tool updates should trigger validation, not a silent submission stop
+
+For A338942, a changed official checker now triggers a fresh run with the current
+upstream tools. Submit only after a successful exit and a fresh accepted verdict;
+remove old verdict files before running. Record the actual tool hashes and result.
+If tools change during compilation, rerun before upload. Exact-target, dependency
+pin, duplicate-proof and uncertain-submission guards remain separate. Tool hashes
+provide provenance rather than a permanent barrier to unrelated upstream updates.

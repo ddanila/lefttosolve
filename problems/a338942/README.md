@@ -8,7 +8,11 @@ exact statement merges. Publication and monitoring are authorized.
 The watcher is `scripts/watch_a338942_submission.py --run`. It polls every
 60 seconds for up to 48 hours, then checks the proof using unchanged official
 tools, the current catalog and exact merged statement in an isolated workspace.
-It stops on changed targets/tools, an existing proof, failed CI, rejection or
+Tool changes trigger a fresh check with the current official tools instead of
+a halt. If tools change during compilation, the check repeats before upload.
+Tool hashes and verdicts are saved in `checker-runs.jsonl` in the watcher state
+directory; a stale successful verdict is never reused.
+It stops on changed targets or dependency pins, an existing proof, failed CI, rejection or
 an uncertain submission. Its state and PID are under `.oma/a338942-watch/`.
 It requires this machine to remain running and connected.
 

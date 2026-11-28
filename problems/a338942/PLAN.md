@@ -22,8 +22,10 @@ Submission:
 - [x] Submit the statement from fresh upstream main: PR #43167; remote bytes verified.
 - [x] Start `scripts/watch_a338942_submission.py --run` for automatic proof submission.
   Guard tests and preflight pass. The watcher polls every 60 seconds for up to
-  48 hours and stops on changed targets/tools, existing proof, failed CI,
+  48 hours and stops on changed targets or dependency pins, existing proof, failed CI,
   rejection or uncertain submission.
+- [x] Replace tool-hash stops with automatic checks using current official tools;
+  19 guard tests pass, including changed tools and stale-verdict rejection.
 - [ ] Once merged, compare the exact target and rerun the official proof check.
 - [ ] Submit the proof promptly, and monitor CI and verdict.
 
