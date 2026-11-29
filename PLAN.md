@@ -91,7 +91,7 @@ See the [audit](problems/a045999/README.md).
 **A125054 screened.** Statement #68637 is pending. The conjectured
 continued fraction follows from a bidiagonal factorization of the old
 Jacobi moment matrix, and the arithmetic check matches all 101 terms.
-Lean checks the moment factorization, walk contraction, and binomial transform of the derivative moments. The Entringer and power-series bridges remain open.
+Lean checks the moment factorization, walk contraction, binomial transform of the derivative moments, and stabilization of the truncated power series. The Entringer-to-derivative bridge remains open.
 See the [audit](problems/a125054/README.md).
 
 ## A265284 — proof PR #26856 submitted

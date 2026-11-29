@@ -65,10 +65,7 @@ Finally, `original_from_dyck` identifies the original moment at index
 (n) with one plus twice the sum of the preceding even walk moments.
 
 Lean 4.33.1 compiled this file. The last theorem uses only `propext`,
-`Classical.choice`, and `Quot.sound`. The pending statement still
-requires both the identification of the original moments with its
-Entringer binomial transform and the identification of the walk
-moments with the stabilized power-series coefficients.
+`Classical.choice`, and `Quot.sound`.
 
 `Moments.lean` also verifies the tangent derivative coefficient
 recurrence after removing the common factor (1+y^2). Rescaling
@@ -84,11 +81,18 @@ theorem is `original_binomial_derivative`. It uses only the
 standard checker axioms. The numerical checker now evaluates
 the candidate statement's Entringer recurrence independently
 and agrees with these moments on all 101 published terms.
-The general Entringer-to-derivative identification and the
-power-series interpretation of the walk counts remain.
+The general Entringer-to-derivative identification remains open.
+
+`Fraction.lean` proves that the coefficient at index (n) of the
+inverse denominator truncated at depth (d) counts weighted walks
+of length (2n) when (n ≤ d). The coefficient recurrence tracks the
+starting height and the number of pairs of steps beyond the net
+descent. The theorem `eventually_coeff_conjecturedSeries` identifies
+the coefficient of the full expression with the original Jacobi
+moment for every (d ≥ n-1). The proof uses only the standard checker axioms.
 
 The Mathlib check used Lean 4.33.1 and Mathlib revision
 `0df444a360eaa60ab8c11dca51a86af692955474`. Compile
 `Moments.lean` to `Moments.olean`, then compile
-`Binomial.lean` in the pinned Mathlib environment with
+`Binomial.lean` and `Fraction.lean` in the pinned Mathlib environment with
 the directory containing that object on `LEAN_PATH`.
