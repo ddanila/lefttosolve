@@ -18,15 +18,14 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
-- **A263613 — checked through 22-digit roots in base four.** The
+- **A263613 — checked through 23-digit roots in base four.** The
   conjectured recurrence follows if the known family exhausts all
   palindromic cubes. The exact prefix search found no exceptions,
   and any new root must involve carries. [Argument and check](problems/a263613/README.md).
 
-- **A402459 — checked through 419 ternary digits.** The platform has
+- **A402459 — checked through 500 ternary digits.** The platform has
   a Lean proof through 128 digits. An independent factor-pair search
-  with certified prime factorizations excludes lengths 129–419.
-  Targeted checks also exclude lengths 421–500. Length 420 is running.
+  with certified prime factorizations excludes lengths 129–500.
   The unrestricted H2 target remains open.
   [Reproducible check](problems/a402459/README.md).
 

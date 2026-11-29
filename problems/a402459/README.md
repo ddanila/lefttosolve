@@ -67,3 +67,11 @@ g++ -O3 -std=c++17 -shared -fPIC suffix_scan.cpp -o /tmp/lts-suffix-scan.so
 uv run --with python-flint python check.py /tmp/lts-cun-main.txt 421 437 --native /tmp/lts-suffix-scan.so
 uv run --with python-flint python check.py /tmp/lts-cun-main.txt 439 500 --factor 217536018992883276988362961 --native /tmp/lts-suffix-scan.so
 ```
+
+The native check also completed at length 420, filling the last gap
+in the verified range. The checks now cover all lengths through 500,
+including the platform Lean proof through 128.
+
+```sh
+uv run --with python-flint python check.py /tmp/lts-cun-main.txt 420 420 --native /tmp/lts-suffix-scan.so
+```

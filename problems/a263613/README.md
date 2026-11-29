@@ -53,9 +53,41 @@ gives exact integer bounds on the root, so only members of that
 single congruence class need a full reversal test.
 
 The prefix method matched direct enumeration at widths 1–8
-and found only the predicted roots through width 22, covering
-positive roots below 4^22. The unrestricted classification remains open.
+and found only the predicted roots through width 23, covering
+positive roots below 4^23. The unrestricted classification remains open.
 
 ```sh
-uv run --with python-flint python check.py 1 22
+uv run --with python-flint python check.py 1 23
+```
+
+## Palindromic roots with a longer cube
+
+For a palindromic root with k digits, any leading h digits p also
+specify the trailing h digits by reversal. Cubing that suffix
+modulo 4^h and reversing again fixes the cube's leading h digits,
+say q. Set D = 4^(h−1). If the cube has 3k−2+e digits, the
+normalized root lies in [p/D,(p+1)/D), and its normalized cube
+must lie in [q·4^e/D,(q+1)·4^e/D). Thus a prefix can only survive if
+q ≥ D and both strict integer inequalities hold:
+
+```text
+p^3 < (q+1)·4^e·D^2
+q·4^e·D^2 < (p+1)^3
+```
+
+The checker extends surviving prefixes one digit at a time. For
+e = 1 no compatible prefix survives at h = 24. This excludes all
+palindromic roots of width at least 24 with a one-digit extension.
+For smaller root widths the first ceil(k/2) digits determine the
+whole palindromic root, and direct reconstruction from the same
+prefix tree excludes all of them. Thus the one-digit extension
+case is ruled out at every width for palindromic roots.
+
+At e = 2 the tree remains nonempty. Reconstructing all roots through
+width 58 found no example in this case. Longer palindromic roots
+with a two-digit extension, and nonpalindromic roots beyond the
+general exhaustive range, are still unresolved.
+
+```sh
+uv run --with python-flint python check.py 1 58 --palindromic-roots
 ```
