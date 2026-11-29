@@ -382,12 +382,12 @@ through 7 and proves the next reset. The seed block is checked
 separately to start the induction.
 
 When `k=2^n−1≥15`, the seventh row of the block applies with
-`A_(k−15)` supported at `0,8,…,k−15`. The certificate gives
+`A_(k−15)` supported at `0,16,…,k−15`. The certificate gives
 support `{−2,−1,k+1,k+2}` together with the indices from
 0 through `k` congruent to 0 or 3 modulo four. Checking intervals
 through endpoint 64 suffices by the same locality argument as
 on the diagonal: longer windows see at most one endpoint, and
-translating by a multiple of eight preserves the interior pattern.
+translating by a multiple of sixteen preserves the interior pattern.
 The seed block gives the same formula at `k=7`.
 
 In the sector, minimum depth four on the vertical strip requires

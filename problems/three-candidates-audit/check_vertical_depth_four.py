@@ -43,6 +43,6 @@ if __name__ == '__main__':
     seed_rows = list(layers({0}, set(), set()))
     assert not seed_rows[-1]
     assert seed_rows[6] == power_row(7)
-    for endpoint in range(0, 65, 8):
-        assert block(set(range(0, endpoint + 1, 8)))[6] == power_row(endpoint + 15)
+    for endpoint in range(0, 65, 16):
+        assert block(set(range(0, endpoint + 1, 16)))[6] == power_row(endpoint + 15)
     print("Vertical depth-four power rows verified")
