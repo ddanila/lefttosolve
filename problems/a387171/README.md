@@ -242,3 +242,23 @@ The open statement PR had no comments or reviews when its head
 was refreshed for the merger on 2026-11-29 at 16:03 UTC. Commit
 `8d167bdcf2d30470f498a3178a340aef27cec7aa` has the exact same tree
 as the previously checked head. The proof is awaiting the statement merge.
+
+The statement merged in [#87484](https://github.com/lefttosolve2/open-math-agents/pull/87484)
+uses natural-number placements and counts the same tiling shape sets.
+`MergedStatement.lean` proves the equality of the counts and transfers
+all five results, using the injective map from integer to rational
+power series for the generating function. The packer includes the
+original model definitions without its conjecture and produces the
+verified submission against the merged statement.
+
+- Merged statement SHA-256 `9bf8a07047edfeabf1d59b491f126894ca2c059e83762360d69a288fe7e59f6e`
+- Packed proof SHA-256 `ccf4d468f1f8d1d195c24d5d789a11e9c94fce292b6daeb38e9b53fc75f55ab1`
+- Official check at platform commit `1b8cbaec19bfed4475937b771bd1530ee4e835da`: 130.61 seconds, 9,367,248 KiB peak RSS, standard axioms only
+
+Our superseded statement PR #86019 was closed.
+
+The verified proof was pushed as `afc092a1e4406c94a1b2717fecb5b3d19074b5da`
+and briefly opened in [#110679](https://github.com/lefttosolve2/open-math-agents/pull/110679).
+The platform length tool counts 124,764 characters in our proof
+and 92,453 in the earlier proof [#87493](https://github.com/lefttosolve2/open-math-agents/pull/87493).
+Our PR was closed after this comparison.

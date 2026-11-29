@@ -11,10 +11,8 @@ SOURCES = (
     "GeneratingFunction", "OrdinaryRecurrence", "FloorFormula", "FloorLimit",
 )
 
-SOLUTION = """theorem OMA.solution : type_of% @OMA.S_oeis_a387171.main :=
-  ⟨A387171.generating_function, A387171.ordinary_recurrence, A387171.sparse_recurrence,
-    A387171.floor_formula, A387171.leading_asymptotic_of_floor A387171.floor_formula⟩
-"""
+MERGED_NAMESPACE = "OMA.S_oeis_a387171"
+MODEL_NAMESPACE = "A387171Model"
 
 
 def main():
@@ -24,9 +22,20 @@ def main():
         {line for source in sources for line in source if line.startswith("import Mathlib.")}
     )
     print("import OMAStatements.S_oeis_a387171", *imports, sep="\n")
+    print("\n")
+    statement = (root / "Statement.lean").read_text()
+    model = statement[statement.index(f"namespace {MERGED_NAMESPACE}"):
+                      statement.index("\ntheorem main")]
+    print(model.replace(MERGED_NAMESPACE, MODEL_NAMESPACE))
+    print(f"end {MODEL_NAMESPACE}")
+    print()
     for source in sources:
-        print("\n".join(line for line in source if not line.startswith(("import ", "#print axioms"))))
-    print(SOLUTION)
+        body = "\n".join(
+            line for line in source if not line.startswith(("import ", "#print axioms"))
+        )
+        print(body.replace(MERGED_NAMESPACE, MODEL_NAMESPACE))
+    print()
+    print((root / "MergedStatement.lean").read_text())
 
 
 if __name__ == "__main__":
