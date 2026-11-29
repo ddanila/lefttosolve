@@ -335,4 +335,60 @@ theorem checkFaceCoverage_iff {n count : ℕ} {shape : Fin count → Shape}
       exact hne ((huniq i ((hcover d x y i).mpr hi)).trans
         (huniq j ((hcover d x y j).mpr hj)).symm)
 
+/-- An upper corner tile has its base on the vertical or diagonal side. -/
+theorem top_corner_placement {n b s : ℕ} (hs : 0 < s) (hb : s < b)
+    (turn : Fin 6) (shift : Point)
+    (hi : ∀ i, inBoard n (place turn shift (corners (b, s) i)))
+    (hc : covers (b, s) turn shift (1, 3 * ((n : ℤ) - 1) + 1)) :
+    (turn.val = 4 ∧ shift = (0, (n : ℤ))) ∨
+      (turn.val = 2 ∧ shift = ((b : ℤ), (n : ℤ) - b)) := by
+  obtain ⟨u, v⟩ := shift
+  have hvertex := (tile_vertices_inBoard_iff hb.le turn (u, v)).mp hi
+  have hface := (covers_iff_face_region hs hb turn (u, v) 0 0 (n - 1)).mp
+    (by simpa using hc)
+  fin_cases turn <;>
+    norm_num [tileFaceRegion, tileVertexRegion, IndexRegion.contains] at hvertex hface ⊢ <;>
+    omega
+
+/-- A lower-right corner tile has its base on the horizontal or diagonal side. -/
+theorem right_corner_placement {n b s : ℕ} (hs : 0 < s) (hb : s < b)
+    (turn : Fin 6) (shift : Point)
+    (hi : ∀ i, inBoard n (place turn shift (corners (b, s) i)))
+    (hc : covers (b, s) turn shift (3 * ((n : ℤ) - 1) + 1, 1)) :
+    (turn.val = 2 ∧ shift = ((n : ℤ), 0)) ∨
+      (turn.val = 0 ∧ shift = ((n : ℤ) - b, 0)) := by
+  obtain ⟨u, v⟩ := shift
+  have hvertex := (tile_vertices_inBoard_iff hb.le turn (u, v)).mp hi
+  have hface := (covers_iff_face_region hs hb turn (u, v) 0 (n - 1) 0).mp
+    (by simpa using hc)
+  fin_cases turn <;>
+    norm_num [tileFaceRegion, tileVertexRegion, IndexRegion.contains] at hvertex hface ⊢ <;>
+    omega
+
+/-- A tile shared by any two board corners spans a full side. -/
+theorem two_corner_faces_imply_full_base {n b s : ℕ} (hs : 0 < s) (hb : s < b)
+    (turn : Fin 6) (shift : Point)
+    (hi : ∀ i, inBoard n (place turn shift (corners (b, s) i)))
+    (hc :
+      let A := covers (b, s) turn shift (1, 1)
+      let B := covers (b, s) turn shift (3 * ((n : ℤ) - 1) + 1, 1)
+      let C := covers (b, s) turn shift (1, 3 * ((n : ℤ) - 1) + 1)
+      (A ∧ B) ∨ (B ∧ C) ∨ (C ∧ A)) :
+    b = n := by
+  let r := tileFaceRegion (b, s) turn shift 0
+  have hvertex := (tile_vertices_inBoard_iff hb.le turn shift).mp hi
+  have origin : covers (b, s) turn shift (1, 1) ↔ r.contains 0 0 := by
+    simpa using covers_iff_face_region hs hb turn shift 0 0 0
+  have right : covers (b, s) turn shift (3 * ((n : ℤ) - 1) + 1, 1) ↔
+      r.contains (n - 1) 0 := by
+    simpa using covers_iff_face_region hs hb turn shift 0 (n - 1) 0
+  have top : covers (b, s) turn shift (1, 3 * ((n : ℤ) - 1) + 1) ↔
+      r.contains 0 (n - 1) := by
+    simpa using covers_iff_face_region hs hb turn shift 0 0 (n - 1)
+  dsimp only at hc
+  rw [origin, right, top] at hc
+  fin_cases turn <;>
+    norm_num [r, tileFaceRegion, tileVertexRegion, IndexRegion.contains] at hvertex hc <;>
+    omega
+
 end A389392

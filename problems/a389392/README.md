@@ -215,3 +215,11 @@ python3 problems/a389392/check_classification.py
 Separately, Lean verifies that the full-side and split rational
 expressions sum to the conjectured generating function after
 clearing its denominator. [Algebra proof](Series.lean).
+
+The projected bounds give corresponding placement restrictions at
+the upper and lower-right board corners. Each corner tile has just
+two possible rotations, with its long base on an incident side and
+its translation fixed by the base length. Lean also proves directly
+that any tile covering two corner faces has long base n. Thus a
+tiling without a full-side piece must use three different tiles for
+the three corners.
