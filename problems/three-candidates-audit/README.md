@@ -1366,6 +1366,50 @@ The new reduction removes scale-dependent initialization for a
 prefix of length proportional to `t`. The later stages, where
 the branch meets the reflecting walls, still require analysis.
 
+### Two reflected seed pairs cover most of the transfer
+
+The [seed-pair verifier](check_knight_seed_pairs.py) starts after
+the eight vertex births, using the exact old shell and frozen-core
+mask. Write `h` for the number of subsequent steps. Occupancy
+and birth status depend only on the radius-`h` causal neighborhood
+of the queried cell on that initial layer. Persistence can
+leave the dependency at the same cell, and all other steps
+are knight moves. Thus a seed can influence a query only
+within `2h` in each coordinate and `3h` in the difference
+`x−y`.
+
+In the sector `x>y>0`, for `h<t` only three seeds can
+influence a query: the local seed `(2t,t)`, its axis
+reflection `(2t,−t)`, and its diagonal reflection `(t,2t)`.
+Each other seed is separated from the sector by at least
+`2t` in one coordinate or `3t` in the difference.
+The axis reflection requires `y≤2h−t` while the diagonal
+reflection requires `y≥2t−2h`, so before `4h=3t` they
+cannot both influence a target.
+
+The frozen-core mask extends this separation. A permitted
+target must satisfy `x≥2t−14` or `x+y≥3t−15`.
+If the axis seed can influence it, `y≤2h−t`.
+If the diagonal seed can also influence it, `x−y≤3h−t`.
+The first mask alternative would then require
+`5h≥4t−14`, and the second would require
+`7h≥6t−15`. Therefore whenever both of those latter
+inequalities fail, a permitted target sees at most one
+reflected seed. This covers asymptotically the first
+four fifths of the transfer.
+
+Evolve separately from the local seed plus its axis
+reflection and from the local seed plus its diagonal
+reflection, with the same old shell and mask in both
+evolutions. Use the axis model at `y≤2h−t` and the
+diagonal model elsewhere. The chosen pair omits no
+seed within the causal neighborhood of any permitted
+query in the separation range. This gives the exact
+birth layer throughout that range. The verifier compares
+every layer at the four sampled scales from 32 through
+256. The last portion, where both reflected seeds can
+influence the same target, remains to be analyzed.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
