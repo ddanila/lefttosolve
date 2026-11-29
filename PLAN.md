@@ -26,7 +26,9 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
   every possible nontrivial GCD along its Fibonacci trajectory.
   A separate Lean theorem excludes an eventually constant GCD
   for all positive seeds with an even coordinate. The GCD parity
-  cannot eventually repeat every two steps for those seeds.
+  cannot eventually repeat every two steps for those seeds. Every
+  odd seed returns to GCD one infinitely often, so any odd cycle
+  must contain a GCD-one transition.
   [Proof and checker](problems/a351871/README.md).
 
 - **A339987 — skip.** A 2026 paper proves the exact graph-count

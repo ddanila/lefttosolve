@@ -94,6 +94,17 @@ dividing two for seeds with an even coordinate. Both Lean
 theorems in `ConstantGcd.lean` compile against the merged
 statement and use only the standard Lean axioms.
 
+## GCD-one returns for odd seeds
+
+Every odd seed returns to GCD one infinitely often. An odd pair
+with equal terms a produces a + 2 next, and the following pair
+has GCD one. For distinct odd terms with GCD greater than one,
+the two quotients by the GCD are odd and differ by at least two.
+The same bound and two-step descent used for even tails therefore
+rule out an infinite odd trajectory with GCD greater than one
+throughout. In particular, any odd cycle would need a GCD-one
+transition. Lean checks this in `ConstantGcd.lean`.
+
 ## Exact finite search
 
 The C++ checker visits every ordered odd pair with coordinates
