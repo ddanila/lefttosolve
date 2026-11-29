@@ -5,9 +5,6 @@ from fractions import Fraction
 from itertools import combinations, product
 from math import isqrt
 
-import numpy as np
-from scipy.optimize import Bounds, LinearConstraint, linprog, milp
-
 
 def generator(prime):
     for b in range(1, isqrt(prime) + 1):
@@ -46,6 +43,9 @@ def grid_gap_columns(generators, powers):
 
 
 def semicircle_certificate(generators, powers):
+    import numpy as np
+    from scipy.optimize import Bounds, LinearConstraint, linprog, milp
+
     columns = grid_gap_columns(generators, powers)
     matrix = np.asarray(columns, dtype=int).T
     target = [0] * len(powers) + [1]
