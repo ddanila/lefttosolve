@@ -197,3 +197,16 @@ of the old third and fourth bits. This is the coefficient
 version of the polynomial update in the proof above.
 The audited four-step theorems depend only on `propext`.
 The symbolic epoch induction still needs formalization.
+
+`Epochs.lean` checks the doubling argument on Boolean coefficient
+streams indexed by integers. `twoShifts_power` proves the
+power-of-two cancellation. `growing_top` and `pausing_top`
+verify the respective block guards for their full symbolic
+durations, and `epoch_doubles` gives the coefficient identity
+from size (2^j) to size (2^{j+1}). All audited theorems use
+only `propext` and `Quot.sound`. Compile with
+`lean problems/a045999/Epochs.lean` under Lean 4.33.1.
+
+The remaining end-to-end formal step is to identify the coefficient
+streams with the compressed paired lists from `RunLengths.lean`
+and transport the epoch induction to the literal word lengths.
