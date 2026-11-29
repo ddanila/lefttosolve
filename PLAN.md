@@ -84,7 +84,8 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
   under that rule. The direct kernel search for the next extension
   case exceeded the platform memory limit. Lean now verifies the
   visibility locality, degree bounds, and an executable degree test
-  that accepts every prefix with a valid completion.
+  that accepts every prefix with a valid completion. The prefix-pruned
+  enumerator is complete, but its size-12 kernel run still hits the cap.
   [Proof and check](problems/a401614/README.md).
 
 - **A401735/A401736 — Lean reduction checked.** The full greedy

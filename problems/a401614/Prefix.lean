@@ -116,4 +116,74 @@ theorem prefixDegreeGuard_of_valid_completion {n length : ℕ} {h g : Fin n → 
     exact prefix_degree_bounds hg i length hle
   · rfl
 
+private def findCompletion {n : ℕ} (minimum : Fin n → ℕ) :
+    ℕ → ℕ → ℕ → (Fin n → ℕ) → Bool
+  | 0, _, _, _ => true
+  | remaining + 1, index, budget, h =>
+    if hi : index < n then
+      let i : Fin n := ⟨index, hi⟩
+      (List.range (budget + 1)).any fun extra =>
+        let next := Function.update h i (minimum i + extra)
+        prefixDegreeGuard next (index + 1) &&
+          findCompletion minimum remaining (index + 1) (budget - extra) next
+    else false
+
+/-- Search for a valid skyline with total excess above the per-position
+minimum at most the supplied budget. -/
+def findSkyline {n : ℕ} (minimum : Fin n → ℕ) (budget : ℕ) : Bool :=
+  findCompletion minimum n 0 budget minimum
+
+private theorem findCompletion_of_valid {n : ℕ} {minimum g : Fin n → ℕ}
+    (hg : Valid g) (hmin : ∀ i, minimum i ≤ g i)
+    (remaining index budget : ℕ) (h : Fin n → ℕ)
+    (hlen : index + remaining = n)
+    (heq : ∀ i : Fin n, i.val < index → h i = g i)
+    (hbudget : (∑ i : Fin n, if index ≤ i.val then g i - minimum i else 0) ≤ budget) :
+    findCompletion minimum remaining index budget h = true := by
+  induction remaining generalizing index budget h with
+  | zero => rfl
+  | succ remaining ih =>
+    have hi : index < n := by omega
+    let i : Fin n := ⟨index, hi⟩
+    let extra := g i - minimum i
+    let next := Function.update h i (minimum i + extra)
+    have hsplit :
+        (∑ j : Fin n, if index ≤ j.val then g j - minimum j else 0) =
+          extra + ∑ j : Fin n, if index + 1 ≤ j.val then g j - minimum j else 0 := by
+      have hextra : (∑ j : Fin n, if j = i then g j - minimum j else 0) = extra := by
+        simp [extra]
+      rw [← hextra, ← Finset.sum_add_distrib]
+      apply Finset.sum_congr rfl
+      intro j _
+      by_cases hji : j = i
+      · subst j
+        simp [i]
+      · have hne : j.val ≠ index := fun he => hji (Fin.ext he)
+        have hiff : index ≤ j.val ↔ index + 1 ≤ j.val := by omega
+        simp [hji, hiff]
+    have hnext : ∀ j : Fin n, j.val < index + 1 → next j = g j := by
+      intro j hj
+      by_cases hji : j = i
+      · subst j
+        simp [next, extra, Nat.add_sub_of_le (hmin i)]
+      · have hlt : j.val < index := by
+          have hne : j.val ≠ index := fun he => hji (Fin.ext he)
+          omega
+        simpa [next, Function.update_of_ne hji] using heq j hlt
+    rw [hsplit] at hbudget
+    unfold findCompletion
+    rw [dif_pos hi]
+    apply List.any_eq_true.mpr
+    refine ⟨extra, List.mem_range.mpr (by omega), Bool.and_eq_true_iff.mpr ⟨?_, ?_⟩⟩
+    · exact prefixDegreeGuard_of_valid_completion (by omega) hg hnext
+    · exact ih (index + 1) (budget - extra) next (by omega) hnext (by omega)
+
+/-- The search returns true whenever any valid skyline fits the budget. -/
+theorem findSkyline_of_valid {n : ℕ} {minimum g : Fin n → ℕ} {budget : ℕ}
+    (hg : Valid g) (hmin : ∀ i, minimum i ≤ g i)
+    (hbudget : (∑ i, (g i - minimum i)) ≤ budget) :
+    findSkyline minimum budget = true := by
+  apply findCompletion_of_valid hg hmin _ _ _ _ (by omega) (by simp)
+  simpa using hbudget
+
 end A401614

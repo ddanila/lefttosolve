@@ -96,3 +96,10 @@ of the heights assigned to unplaced positions. A kernel evaluation
 also checks that it rejects the prefix (1,4) in a size-three
 skyline. The budget enumerator still needs to call this test as
 it places each rooftop.
+
+The Lean budget search now applies the degree test after every
+placement. Its completeness theorem proves that any valid skyline
+within the budget keeps at least one search branch alive. Kernel
+evaluation of the size-12 rejection still exceeded a 6,500 MiB
+Lean memory cap. The current implementation recomputes all
+prefix visibility counts at each step.
