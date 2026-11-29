@@ -357,3 +357,26 @@ It verifies all scores as rational numbers. If their minimum is
 m, summing gives at most `(22/7) Q/m` sides in a full polygon of
 that field. The solver only proposes weights, and no floating-point
 result is used as an upper bound without exact verification.
+
+## A smaller odd Gaussian maximum
+
+An exact certificate at radius 20,119,349,125 has split primes
+(5,17,181) with exponents (3,3,2). In the same column convention
+as above, the integer weights are (91,48,142,153) and every gap
+scores at least 2. The attaining columns are (0,3,−1,0) × 50,
+(−2,−3,−2,4) × 39, (3,−2,2,−3) × 45, and (−3,3,2,−1) × 19.
+Their sum is (0,0,0,2), and the exact Gaussian maximum is 153.
+A scan of 29,271 two- and three-prime configurations with radii at
+most 10¹¹ found this certificate. It still needs a global bound
+on the non-Gaussian fields. The field checker includes this radius.
+
+The one-prime bound also applies to fields where the observed
+prime-ideal exponent vectors span at most one dimension, even
+if several primes split. In rank one the vectors generate a
+cyclic subgroup of the integer lattice. A product of the observed
+rotations with integer powers realizes a generator of that
+subgroup. All other rotations differ from powers of this
+generator only by field units. Each power is bounded in absolute
+value by the largest observed exponent coordinate, since the
+generator has at least one nonzero integer coordinate. This gives
+the same Farey bound and is checked before invoking the optimizer.

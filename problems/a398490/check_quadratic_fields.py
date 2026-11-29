@@ -100,18 +100,35 @@ def check_sqrt_minus_two_bound():
     return 2 * weights[-1]
 
 
-def balance_bound(d, primes, chords):
-    # The optimizer proposes weights. The certificate below verifies them exactly.
-    from scipy.optimize import linprog
-
+def prime_vectors(d, primes, chords):
     orientations = [next(iter(roots_prime_power(d, prime, 1)), 0) for prime in primes[1:]]
-    columns = []
     for chord, complement, denominator, powers in chords:
         vector = tuple(
             power if (chord + complement * root) % prime == 0 else -power
             for prime, root, power in zip(primes[1:], orientations, powers[1:])
         )
-        ratio = Fraction(chord, denominator)
+        yield vector, Fraction(chord, denominator)
+
+
+def rank_at_most_one(vectors):
+    direction = next((vector for vector, _ in vectors if any(vector)), None)
+    if direction is None:
+        return True
+    axis = next(index for index, value in enumerate(direction) if value)
+    return all(value * direction[axis] == component * vector[axis]
+               for vector, _ in vectors for value, component in zip(vector, direction))
+
+
+def balance_bound(d, primes, chords):
+    # The optimizer proposes weights. The certificate below verifies them exactly.
+    from scipy.optimize import linprog
+
+    vectors = list(prime_vectors(d, primes, chords))
+    if rank_at_most_one(vectors):
+        return 12 * max(1, *(abs(value) for vector, _ in vectors for value in vector))
+
+    columns = []
+    for vector, ratio in vectors:
         lower = ratio + ratio**3 / 6 + 3 * ratio**5 / 40
         columns.append((*vector, lower))
         columns.append((*(-value for value in vector), Fraction(3, 2)))
@@ -166,8 +183,12 @@ if __name__ == "__main__":
     parser.add_argument("--balance", action="store_true")
     args = parser.parse_args()
     fields = (2, 3, 5, 6, 7, 10, 11, 13, 15, 19, 23, 31, 43, 67, 163)
-    cases = (((2, 5, 41, 61), (1, 3, 4, 3)), ((2, 17, 89, 97), (1, 4, 4, 4)))
-    for (primes, powers), target in zip(cases, (277, 425)):
+    cases = (
+        ((2, 5, 17, 181), (1, 3, 3, 2), 153),
+        ((2, 5, 41, 61), (1, 3, 4, 3), 277),
+        ((2, 17, 89, 97), (1, 4, 4, 4), 425),
+    )
+    for primes, powers, target in cases:
         if args.limit is not None:
             tested, unresolved = scan_fields(primes, powers, target, args.limit, args.balance)
             print(f"{primes[1:]} {tested=} unresolved={len(unresolved)}")
