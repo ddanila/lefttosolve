@@ -16,7 +16,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
-| A394819 | Saturation of generalized Faro and concatenation on equal blocks | No matching PR, live agent or settled-elsewhere entry found. The program permits either operand length to divide the other, unlike the prose that restricts the right operand. Exact results agree with the program through five blocks. A uniform saturation proof is still needed |
+| A394819 | Saturation of generalized Faro and concatenation on equal blocks | Canonical enumeration refutes strict growth at nine and eleven blocks. The saturation formula holds in the tested range and still needs a uniform argument. See [audit](problems/a394819/README.md) |
 | A399147 | No triple proper crossing among midpoint-aligned regular polygons | No matching PR. Poonen and Rubinstein classify concurrent chords at rational angles. Needs a check of the classification under the side restrictions and a feasible formalization route |
 | A343017 | Improve the exponential upper bound for the subset-sum gap sequence | No matching PR. The source proves its existing bound using reflected gaps. The sharper claim gives no target rate, and an additional uniform gap estimate is needed |
 
