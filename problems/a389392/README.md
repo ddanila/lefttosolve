@@ -299,3 +299,18 @@ tiles down gives an exact cover of the smaller triangle. Lean
 verifies both vertex containment and unique face coverage after
 translation. Classifying the resulting three-tile covers remains
 open. [Lean proof](FullSide.lean).
+
+## Constraints on three-tile covers
+
+Lean proves that no trapezoid can cover all three corner faces.
+It also rules out two short corner tiles putting their long
+bases on the same side of a three-tile cover. Along the bottom,
+take the final upward face of the left base. Exact coverage forces
+the right base to start farther right. The downward face with
+the same indices lies beyond the left tile's slanted edge and
+before the right tile's base. The short top-corner tile cannot
+reach that row, so the face would be uncovered.
+
+Rotating this obstruction to all three sides will constrain
+the long-base directions of any short three-tile cover.
+[Lean proof](ThreeTiles.lean).
