@@ -23,6 +23,12 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
+- **A401314 — Lean reduction checked.** The accelerated map
+  preserves target reachability and reduces the remaining scaled
+  seeds to residues 3, 5 and 7 modulo eight. An exact orbit scan
+  verifies integer seeds through 100,000,000.
+  [Lean reduction and check](problems/a401314/README.md).
+
 - **A401001 — finite check and Lean lemmas.** The exact scan
   finds all 17 published exceptions and no more through 100,000,000.
   Lean verifies the exception at 1650 and admissible three-digit
