@@ -226,3 +226,9 @@ rows and certified its nine-block bucket contribution. The process
 peaked at 7,504,532 KiB RSS in 9.85 seconds, compared with a stopped
 string-decoder run above 12.5 million KiB. This is still above the
 nominal checker budget, and the full eight-block tables are unverified.
+
+`FaroFast.lean` proves that consuming the longer shuffle input
+sequentially agrees with the statement's indexed slices. The chunked
+enumerator now uses that equivalent operation. The same 64-word probe
+used 7,460,528 KiB RSS and 9.55 seconds, a small improvement over the
+original operation.

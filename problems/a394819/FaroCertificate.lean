@@ -1,4 +1,5 @@
 import FaroBatches
+import FaroFast
 
 namespace A394819
 
@@ -35,7 +36,7 @@ def chunkedCandidateGroups (rows : Array (List (List (List ℕ)))) (n : ℕ) :
     rows[i]!.flatMap fun leftChunk =>
       rows[j]!.map fun rightChunk =>
         leftChunk.flatMap fun left =>
-          rightChunk.flatMap fun right => joinPatterns i j left right
+          rightChunk.flatMap fun right => joinPatternsSequential i j left right
 
 theorem mem_chunkedCandidates (rows : Array (List (List (List ℕ)))) (n : ℕ)
     (word : List ℕ) :
@@ -44,7 +45,8 @@ theorem mem_chunkedCandidates (rows : Array (List (List (List ℕ)))) (n : ℕ)
   have hrow (k : ℕ) : (rows.map List.flatten)[k]! = rows[k]!.flatten := by
     simp only [getElem!_def, Array.getElem?_map]
     cases rows[k]? <;> rfl
-  simp only [chunkedCandidateGroups, tableCandidates, List.mem_flatten, List.mem_flatMap,
+  simp only [chunkedCandidateGroups, joinPatternsSequential_eq, tableCandidates,
+    List.mem_flatten, List.mem_flatMap,
     List.mem_map, List.mem_range, hrow]
   constructor
   · rintro ⟨_, ⟨k, hk, leftChunk, hl, rightChunk, hr, rfl⟩, hgroup⟩
