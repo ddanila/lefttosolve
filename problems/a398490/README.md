@@ -440,13 +440,13 @@ field. The exact bounds on the seven ordinary fields are
 
 | d | Upper bound on sides |
 | --- | --- |
-| 59 | 18 |
+| 59 | 20 |
 | 154 | 30 |
 | 219 | 50 |
 | 429 | 70 |
 | 1131 | 18 |
-| 2211 | 6 |
-| 2491 | 14 |
+| 2211 | 7 |
+| 2491 | 17 |
 
 If an ordinary field not on that list could reach 153/2 sides
 per quadrant in a rational angle block, its positive circuits
@@ -467,6 +467,10 @@ minor-arc polygon as shown above. These cases cannot exceed
 the 153-side Gaussian maximum. Hence the full maximum is
 **a(20,119,349,125) = 153**, contrary to the parity conjecture.
 
+The exact counterexample verifier uses the simpler lower bound
+`sin(θ) ≤ θ` for minor half-angles. The resulting bounds in the
+table still exclude all seven fields.
+
 The finite certificates can be reproduced without SciPy:
 
 ```sh
@@ -480,3 +484,10 @@ angles of 2π, exactly the half-angle formulation above.
 
 `Witness.lean` verifies the 153-side construction against the merged
 statement. It also derives the disproof from the remaining upper bound.
+
+
+`UpperBounds.lean` extracts half-angles from the merged predicate,
+proves the squarefree and primitive chord decompositions, and
+derives a side-count bound from verified scores and prime balance.
+The field-wise balance and finite completeness arguments still
+need Lean proofs.

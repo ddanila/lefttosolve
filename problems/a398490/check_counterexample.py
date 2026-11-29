@@ -57,7 +57,7 @@ def verify_fields(enumerator):
         scores = []
         for vector, ratio in prime_vectors(d, (2, *PRIMES), chords):
             prime_score = sum(a * b for a, b in zip(prime_weights, vector))
-            lower = ratio + ratio**3 / 6 + 3 * ratio**5 / 40
+            lower = ratio
             scores.append(prime_score + angle_weight * lower)
             scores.append(-prime_score + Fraction(3, 2) * angle_weight)
         assert angle_weight > 0 and min(scores) > 0
