@@ -460,8 +460,10 @@ Generate the submission with `python3 problems/a299898/pack.py rcsr.arc`
 and write its output to `proofs/oeis-a299898.lean` in a platform checkout.
 The generated file was 506,085 bytes and passed official lint. It uses
 declaration-scoped numeric limits and synchronous definitions for the
-kernel computations. The official proof check against the exact head of
-statement PR #78391 is running. That head uses the two targeted Mathlib
+kernel computations. The official checker accepted the proof against
+the exact head of statement PR #78391 in 1,579.27 seconds at
+4,420,688 KiB. The proof is ready for submission once the statement
+merges and its bytes are verified. That head uses the two targeted Mathlib
 imports, which the official statement checker accepted. The full
 solution also compiles against those exact statement bytes using the
 separately checked cutoff, optimized Bellman, rational-series, and
