@@ -80,3 +80,12 @@ rooftops) exceeded 8 GiB resident memory and was stopped. This
 approach would need stronger pruning to fit the platform limit.
 The independent exact search already gives minima 30 and 34 at
 sizes 11 and 12.
+
+Lean now verifies the prefix pruning used by the independent
+search. Visibility between two placed rooftops depends only
+on the placed prefix. In any valid completion the number of
+visible neighbors already placed is at most the rooftop height,
+and the shortfall is at most the number of unplaced positions.
+Both results were checked against the merged statement in
+[Prefix.lean](Prefix.lean). They provide the soundness conditions
+for adding the prefix test to the kernel search.
