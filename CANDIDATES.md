@@ -23,6 +23,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 | A401163 | Prime splitting reaches a terminal prime | The source also defines primes with no legal split, so the positive-length claim needs its domain specified. An exploratory search below 10,000 found no finite closed reachable set from a prime with a legal split |
 | A277623 | Every intrinsically possible odd term occurs | All nine digit-debt states occur at least twice at odd boundaries in the first 250 million terms. Infinitely many visits at those boundaries remain to be proved. See [audit](problems/a277623/README.md) |
 | A309387, A309389 | Odd prime fixed points for a sufficiently large triangular scaling prime | The two entries state the same conjecture. A deadline bound proves all eligible primes below 2p+3 are fixed and isolates the only possible blockers above that range. See [audit](problems/a309389/README.md) |
+| A324274 | Classify the infinite greedy pawn walks | The explicit family descending to square 2 is infinite. All other starts through 50,000 stop. Companion statement #105254 is open. A uniform termination argument for the remaining walks is needed. See [audit](problems/a324274/README.md) |
 | A359009 | Classify crossings and digons of the diameter-circle arrangement | The odd crossing assertion is already formalized in the merged A358782 statement. The digon counts require a separate face-classification argument |
 
 ## Dropped leads
@@ -61,3 +62,4 @@ Kept so they are not screened twice.
 | A367377, A356984 | Open PRs found during screening, #89011 and #100687 |
 | A385580, A382518, A379260, A376511, A375147, A357888, A304178, A392406 | Open PRs found during screening |
 | A383779, A383780 | The source reports a finite computed tree with more than three billion prime terms. An independent certificate for the empty frontier would need to fit the platform checker |
+| A324275, A332018 | Open PRs found during screening, #105254 and #93914 |
