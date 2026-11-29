@@ -67,3 +67,4 @@ Kept so they are not screened twice.
 | A401194 | Merged statement #79129 and active reduction [#111652](https://github.com/lefttosolve2/open-math-agents/pull/111652) for the composite-term characterization |
 | A396723, A396724, A396793, A396794, A396795, A396804, A396805, A396806, A397434, A397757, A400868, A400974, A401496 | Proof files verified on platform main during the recurrence and congruence screen |
 | A397445, A398603, A400474, A400701, A401168 | Open proofs or reductions found, including #113013, #65752, #111517, #98403, and #103432 |
+| A400414 | Merged statement #47234 and active reduction [#90542](https://github.com/lefttosolve2/open-math-agents/pull/90542). An exact sieve up to 2,000,000 confirms the stated 13-cycle and finds no other cycle contained in that range. Of 148,933 prime starts, 42,908 reach the cycle before leaving the range. The other 106,025 leave the range, so this scan gives no global convergence proof |
