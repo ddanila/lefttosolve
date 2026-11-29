@@ -61,3 +61,16 @@ therefore lie in [1,2). Lean also gives the closed-form ratio
 E/(2q+E) = ((q−1)/(q+1))^(2^k) at iteration k. This supplies
 a necessary window for a dip in terms of q and k alone.
 Whether dips occur infinitely often remains open.
+
+The final step gives a sharper bound. If the integer gap at a
+positive iteration is zero for root Q, the preceding integer
+gap is at most 1 + isqrt(2Q). The preceding real gap exceeds
+the integer gap by less than two. At this scale the real update
+contracts the difference more strongly than the global
+one-half bound. The real gap at the hit is strictly less than
+1 + (2·isqrt(2Q)+4)/Q.
+
+For a dip at q, use Q = q+1. The real gap at q is at least one
+and no greater than the one at q+1, so both must fit in this
+shrinking interval above one. Lean checks the bound without an
+asymptotic assumption.

@@ -29,7 +29,8 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
   14 listed dip indices. Lean also proves an exact backward
   threshold recurrence and reformulates dips as threshold crossings.
   A uniform rounding bound and a closed-form real iterate give a
-  necessary window for every dip. Infinitude remains open.
+  necessary window for every dip. The final step narrows the
+  window above one to width of order q^(-1/2). Infinitude remains open.
   [Lean reduction and check](problems/a400649/README.md).
 
 - **A401314 — Lean reduction checked.** The accelerated map

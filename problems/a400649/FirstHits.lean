@@ -410,4 +410,78 @@ theorem exact_real_gap_ratio (q k : ℕ) (hq : 0 < q) :
       ratio_square hq' (realGap_iterate_nonneg hq' (Nat.cast_nonneg _) k),
       ih, pow_succ (2 : ℕ) k, pow_mul]
 
+private theorem realGap_diff_le_square_diff {q a b : ℝ}
+    (hq : 0 < q) (ha : 0 ≤ a) (hab : a ≤ b) :
+    realGap q b - realGap q a ≤ (b - a) * (a + b) / (2 * q) := by
+  have hb := ha.trans hab
+  have hsmall : a ^ 2 / (2 * (q + b)) ≤ realGap q a := by
+    unfold realGap
+    apply div_le_div_of_nonneg_left (sq_nonneg a) (by positivity)
+    linarith
+  have hfactor : 0 ≤ (b - a) * (a + b) :=
+    mul_nonneg (sub_nonneg.mpr hab) (add_nonneg ha hb)
+  calc
+    realGap q b - realGap q a ≤ realGap q b - a ^ 2 / (2 * (q + b)) :=
+      sub_le_sub_left hsmall _
+    _ = (b - a) * (a + b) / (2 * (q + b)) := by
+      unfold realGap
+      rw [← sub_div]
+      congr 1
+      ring
+    _ ≤ (b - a) * (a + b) / (2 * q) := by
+      apply div_le_div_of_nonneg_left hfactor (by positivity)
+      linarith
+
+/-- If the integer orbit has hit the root at a positive iteration,
+the real gap is within one plus a term of order q^(-1/2) of zero. -/
+theorem real_gap_bound_at_hit {q k : ℕ} (hq : 0 < q) (hit : (step q)^[k + 1] (q ^ 2) = q) :
+    (realGap q)^[k + 1] (q ^ 2 - q : ℕ) <
+      1 + (2 * (Nat.sqrt (2 * q) : ℝ) + 4) / (q : ℝ) := by
+  let d := (gap q)^[k] (q ^ 2 - q)
+  let e := (realGap q)^[k] (q ^ 2 - q : ℕ)
+  have hq' : (0 : ℝ) < q := by exact_mod_cast hq
+  have hz := (firstHit_iff_gap q (k + 1) hq).mp hit
+  rw [Function.iterate_succ_apply'] at hz
+  change gap q d = 0 at hz
+  have hd : d ≤ 1 + Nat.sqrt (2 * q) := by
+    have h := (gap_le_iff q d 0 hq).mp (Nat.le_of_eq hz)
+    simpa [inverseGap, show 1 + 2 * q - 1 = 2 * q by omega] using h
+  have hd' : (d : ℝ) ≤ 1 + (Nat.sqrt (2 * q) : ℝ) := by exact_mod_cast hd
+  have hr := iterated_rounding_bound q k hq
+  change (d : ℝ) ≤ e ∧ e < (d : ℝ) + 2 at hr
+  have hround := (realGap_rounds q d hq).2
+  rw [hz, Nat.cast_zero, zero_add] at hround
+  have hdiff := realGap_diff_le_square_diff hq' (Nat.cast_nonneg d) hr.1
+  have hn : (d : ℝ) + e < 2 * (Nat.sqrt (2 * q) : ℝ) + 4 := by linarith [hr.2]
+  have hprod : (e - (d : ℝ)) * ((d : ℝ) + e) <
+      2 * (2 * (Nat.sqrt (2 * q) : ℝ) + 4) := by
+    have hn₀ : 0 ≤ (d : ℝ) + e := by
+      have := Nat.cast_nonneg (α := ℝ) d
+      linarith [hr.1]
+    have hle := mul_le_mul_of_nonneg_right (show e - (d : ℝ) ≤ 2 by linarith [hr.2]) hn₀
+    linarith
+  have hfrac : (e - (d : ℝ)) * ((d : ℝ) + e) / (2 * q) <
+      (2 * (Nat.sqrt (2 * q) : ℝ) + 4) / q := by
+    calc
+      _ < (2 * (2 * (Nat.sqrt (2 * q) : ℝ) + 4)) / (2 * q) :=
+        div_lt_div_of_pos_right hprod (by positivity)
+      _ = _ := by ring
+  rw [Function.iterate_succ_apply']
+  change realGap q e < _
+  linarith
+
+/-- A dip fits in a window above one whose width tends to zero. -/
+theorem dip_sharper_window {q k : ℕ} (hq : 0 < q) (hk : FirstHit q (k + 1))
+    (hl : FirstHit (q + 1) k) :
+    1 ≤ (realGap q)^[k] (q ^ 2 - q : ℕ) ∧
+      (realGap (q + 1 : ℕ))^[k] ((q + 1) ^ 2 - (q + 1) : ℕ) <
+        1 + (2 * (Nat.sqrt (2 * (q + 1)) : ℝ) + 4) / ((q + 1 : ℕ) : ℝ) := by
+  refine ⟨(dip_rounding_window hq hk hl).1, ?_⟩
+  cases k with
+  | zero =>
+    have hz := hl.1
+    change (q + 1) ^ 2 = q + 1 at hz
+    nlinarith
+  | succ k => exact real_gap_bound_at_hit (by omega) hl.1
+
 end A400649
