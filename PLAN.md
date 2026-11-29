@@ -23,6 +23,12 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
+- **A400171 — Lean partial result.** Quotient one forces the
+  least prime exponent to be one. Lean proves the exact target
+  for prime powers, and arithmetic verifies all 10,319 positive
+  indices in the A351087 b-file. The general target remains open.
+  [Proof and check](problems/a400171/README.md).
+
 - **A400940 — Lean reduction checked.** The halving walk
   eventually leaves every bounded interval. Surjectivity is
   equivalent to infinitely many visits to each odd dyadic chain.
