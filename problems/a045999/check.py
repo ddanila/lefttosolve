@@ -29,6 +29,25 @@ def binary_growth(limit):
         yield 2 * grows
 
 
+def check_epoch_states(epoch_count):
+    # At block 3 the right-indexed sites and ghost are 110011.
+    state, width = 0b110011, 5
+    for exponent in range(epoch_count):
+        half = 1 << exponent
+        # Reversed compressed polynomial (1 + x^2) * sum(x^(3i)).
+        compressed = sum(5 << (3 * i) for i in range(half))
+        bits = format(compressed, "b")
+        assert len(bits) * 2 == width + 1
+        assert state == int("".join(bit * 2 for bit in bits[::-1]), 2)
+        for step in range(4 * half):
+            expected = (True, True, False, False) if step < 3 * half else (False,) * 4
+            for grow in expected:
+                left = (state >> width) & 1
+                assert (left != (width % 2 == 0)) == grow
+                state = (state ^ (state << 1)) & ((1 << (width + 1)) - 1)
+                width += grow
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("bfile", type=Path, help="Downloaded OEIS b045999.txt")
@@ -49,6 +68,7 @@ if __name__ == "__main__":
     for exponent in range(4, 14):
         n = 2 ** exponent
         assert lengths[n] == 3 * n // 4 + 2
+    check_epoch_states(12)
     for n, increment in enumerate(binary_growth(131072)):
         assert increment == predicted_increment(n), n
     print(f"Matched {len(published)} OEIS lengths, 8192 literal increments, "

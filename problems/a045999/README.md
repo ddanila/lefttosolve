@@ -90,3 +90,68 @@ through 8192 updates. It also checks the inferred digit
 formula for 131072 increments. The remaining digit-formula
 proof can now work entirely with this XOR recurrence and
 its moving boundary.
+
+## Proof of the digit formula
+
+Work over the field with two elements. Put the ghost at degree
+zero and the (m) live sites at degrees (1,ldots,m) of a
+polynomial (P(z)). A step multiplies by (1+z), keeps the old
+degrees, and, if the width grows, appends a zero coefficient
+at the newly added degree. The literal computation up to word
+12 gives width 5 and (P) with coefficients `110011` in
+descending order.
+
+At four-step block boundaries, suppose the width is odd,
+(m=2d+1), and the coefficients are equal within pairs, so
+(P(z)=(1+z)Q(z^2)) with degree (Qle d).
+There are two cases needed for the induction.
+
+- If the top pair is `11`, the first step grows and drops
+  the would-be coefficient at degree (m+1). The new top is
+  zero, so the second step grows at even width. The third step
+  does not grow at odd width, and the fourth also does not grow:
+  the coefficient that could reach the top is the XOR of the
+  original top two coefficients, hence zero. Thus the four-step
+  update is ((1+z)^4P+(1+z)^3z^{m+1}), with width (m+2).
+- If the top two pairs are `0000`, the old top remains zero
+  through the four growth decisions, and no truncation drops a
+  nonzero coefficient. The result is ((1+z)^4P) with the same
+  width.
+
+Both updates preserve the paired representation. Define the
+reversed polynomial (R(x)=x^d Q(x^{-1})). Using
+((1+z)^4=1+z^4), the first update becomes
+(T(R)=(x+x^{-1})R+1+x^{-1}), with (d) increased by one.
+The other update is (S(R)=(1+x^{-2})R). The first is valid
+when (R) has constant term one. The second is valid when
+(x^2) divides (R).
+
+For (H=2^j), the epoch starts at block (4H-1) with
+[
+R=F(1+x^{3H}),qquad F=rac{1+x}{1+x+x^2}
+                      =rac{1+x^2}{1+x^3}.
+]
+For (H=1) this is (1+x^2), the compressed state of word 12.
+The rational function (F) is fixed by (T) and has constant
+term one. After (v) growing blocks the state is
+[
+Figl(1+x^{3H}(x+x^{-1})^vigr).
+]
+For (v<3H) the added term has strictly positive lowest
+degree, so the constant term remains one and the next growing
+block is valid. At (v=3H), squaring in characteristic two
+gives the state (F(x^{2H}+x^{4H}+x^{6H})). After (w<H)
+paused blocks the lowest degree is (2H-2wge2), so the
+next paused block is valid. At (w=H), their combined
+multiplier is (1+x^{-2H}), giving (F(1+x^{6H})).
+This is the start of the epoch with size (2H).
+
+The epochs therefore pause exactly at blocks
+(7H-1,ldots,8H-2), for (H=1,2,4,ldots). Block 2 is a
+separate initial pause, verified directly. The other blocks
+from block 3 onward grow on their first two steps only.
+This proves the digit formula stated above for the literal
+binary word rule. The checker verifies the compressed epoch
+states and block transitions for the first twelve epochs.
+The source question remains whether this is the formula
+conjectured in the 1999 reference.
