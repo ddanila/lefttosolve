@@ -533,3 +533,11 @@ to the modulus. A nonzero dot product still gives a strict
 determinant bound, which is why the Gaussian check permits a
 quarter-turn of the short vector. `BalancedField.lean` derives
 the side bound from signed charge cancellation in each field.
+
+`PrimeBalance.lean` proves simple-root lifting to arbitrary
+prime powers. It identifies the signed primitive charge with
+the valuation of the lifted numerator minus that of its
+denominator, and proves that a squared phase congruence forces
+those differences to sum to zero. The remaining link for the
+balance proof is to obtain that congruence from the complex
+phase identity in each squarefree field.
