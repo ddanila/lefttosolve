@@ -37,6 +37,7 @@ Each of these stopped at one named obstacle. Do not resume without a new idea fo
 
 | Problem | What exists | Obstacle |
 | --- | --- | --- |
+| [A401895 H3](problems/a401895/README.md) | Exact sixes search through factor length 850 | The two-ended prefix search has no finite cutoff or uniform exclusion |
 | [A400171](problems/a400171/README.md) | Lean partial result; b-file checked (10,319 indices) | A uniform argument for unrestricted factorizations |
 | [A400940](problems/a400940/README.md) | Lean reduction | Infinitely many visits to each odd dyadic chain |
 | [A400649](problems/a400649/README.md) | Lean reduction; first three dips scanned to root 30,000,000 | Infinitude of dips |
