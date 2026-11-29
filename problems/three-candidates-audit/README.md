@@ -194,6 +194,32 @@ nonmaximal move increments are 1, −1 and −3, giving depths at most −1
 in the preceding layer. Persistence would also require negative depth.
 The two same-depth inputs start empty and remain empty by induction.
 
+### The vertical depth-one strip
+
+At `x=2k−1`, index the eligible ordinates by `y=2j−k+1` and
+write `C_k(j)` for the ON bit. Any ON cell there must have just
+been born, by the previous horizontal bound. Since a knight move
+flips coordinate-sum parity, the other ordinates stay OFF.
+Writing `A_k(j)` for the outer Pascal row at `y=2j−k`, the four
+possible predecessor bits for `C_(k+1)(j)` are
+`C_k(j), C_k(j−1), A_k(j−1), A_k(j+1)`.
+The new bit is one exactly when their integer sum is one.
+
+All even `k` have `C_k=0`. Starting with `C_0=0`, an even row
+produces `C_(k+1)=(z+z^(-1))A_k` as a Laurent polynomial over
+the field of two elements, since its only two possible inputs
+combine by XOR. Also `A_(k+1)=(1+z)A_k`. The parity of the four
+inputs at the following update is therefore zero, since the polynomial of input parities is
+`(1+z)(z+z^(-1))A_k+(z+z^(-1))(1+z)A_k=0`.
+Thus no input count can be one and the next even row is empty.
+
+For `k=2^n−1`, the even row `A_(k−1)` has support
+`0,2,…,k−1`. The two translates cancel except at `j=−1,k`,
+giving precisely `y=±(k+1)` in the vertical strip. The positive
+endpoint lies on `x+y=3k`, and the negative endpoint is outside
+the chosen sector. As the diagonal depth-one strip is always
+empty, no cell has minimum depth one at a power of two.
+
 ### The diagonal depth-two strip
 
 Let `k=t−1` and index positions on each strip by `j=x−k`.
