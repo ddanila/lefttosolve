@@ -423,26 +423,77 @@ theorem chord_budget_lower_bound {n : ℕ} {h : Fin n → ℕ} (hn : 5 ≤ n) (h
   dsimp [m] at hcounts hs hsum
   omega
 
-private def excessVectors : (n : ℕ) → ℕ → List (Fin n → ℕ)
-  | 0, _ => [Fin.elim0]
-  | n + 1, b => (List.range (b + 1)).flatMap fun a =>
-      (excessVectors n (b - a)).map (Fin.cons a)
+private def pairGuard (n index left right : ℕ) : Bool :=
+  decide (index < 2 ∨ n ≤ index + 2 ∨ 0 < left + right)
 
-private theorem mem_excessVectors {n b : ℕ} (f : Fin n → ℕ) (hb : ∑ i, f i ≤ b) :
-    f ∈ excessVectors n b := by
-  induction n generalizing b with
+private def checkVectors (n : ℕ) :
+    (r : ℕ) → ℕ → ℕ → ℕ → ((Fin r → ℕ) → Bool) → Bool
+  | 0, _, _, _, test => test Fin.elim0
+  | r + 1, b, index, prev, test => (List.range (b + 1)).all fun a =>
+      if pairGuard n index prev a then
+        checkVectors n r (b - a) (index + 1) a (fun f => test (Fin.cons a f))
+      else true
+
+private def respectsPairs (n : ℕ) : (r : ℕ) → ℕ → ℕ → (Fin r → ℕ) → Prop
+  | 0, _, _, _ => True
+  | r + 1, index, prev, f =>
+      pairGuard n index prev (f 0) = true ∧
+        respectsPairs n r (index + 1) (f 0) (Fin.tail f)
+
+private theorem checkVectors_sound {n r b index prev : ℕ}
+    (f : Fin r → ℕ) (test : (Fin r → ℕ) → Bool)
+    (hb : ∑ i, f i ≤ b) (hp : respectsPairs n r index prev f)
+    (hc : checkVectors n r b index prev test = true) : test f = true := by
+  induction r generalizing b index prev with
   | zero =>
     have he : f = Fin.elim0 := funext fun i => Fin.elim0 i
-    simp [excessVectors, he]
-  | succ n ih =>
+    simpa only [he, checkVectors] using hc
+  | succ r ih =>
     rw [Fin.sum_univ_succ] at hb
     have hl : f 0 < b + 1 := by omega
-    have ht : ∑ i : Fin n, Fin.tail f i ≤ b - f 0 := by
-      change (∑ i : Fin n, f i.succ) ≤ b - f 0
+    have ht : ∑ i : Fin r, Fin.tail f i ≤ b - f 0 := by
+      change (∑ i : Fin r, f i.succ) ≤ b - f 0
       omega
-    unfold excessVectors
-    exact List.mem_flatMap.mpr ⟨f 0, List.mem_range.mpr hl,
-      List.mem_map.mpr ⟨Fin.tail f, ih _ ht, Fin.cons_self_tail f⟩⟩
+    obtain ⟨head, tail⟩ := hp
+    unfold checkVectors at hc
+    have hs := List.all_eq_true.mp hc (f 0) (List.mem_range.mpr hl)
+    rw [if_pos head] at hs
+    simpa only [Fin.cons_self_tail] using ih (Fin.tail f)
+      (fun g => test (Fin.cons (f 0) g)) ht tail hs
+
+private theorem respectsPairs_of_indexed {n r index prev : ℕ} (f : Fin r → ℕ)
+    (hp : ∀ i : Fin r, pairGuard n (index + i.val)
+      (if _hi : i.val = 0 then prev else f ⟨i.val - 1, by have := i.isLt; omega⟩)
+      (f i) = true) :
+    respectsPairs n r index prev f := by
+  induction r generalizing index prev with
+  | zero => trivial
+  | succ r ih =>
+    refine ⟨?_, ih (Fin.tail f) ?_⟩
+    · simpa using hp 0
+    · intro i
+      have hc := hp i.succ
+      have hi : i.succ.val ≠ 0 := by simp
+      rw [dif_neg hi] at hc
+      rw [show index + 1 + i.val = index + i.succ.val by change index + 1 + i.val = index + (i.val + 1); omega]
+      have he : (⟨i.succ.val - 1, by have := i.isLt; omega⟩ : Fin (r + 1)) = i.castSucc := by
+        apply Fin.ext
+        simp
+      rw [he] at hc
+      change pairGuard n (index + i.succ.val)
+        (if _hi : i.val = 0 then f 0 else f (⟨i.val - 1, _⟩ : Fin r).succ)
+        (f i.succ) = true
+      suffices he' : (if _hi : i.val = 0 then f 0 else f (⟨i.val - 1, _⟩ : Fin r).succ) =
+          f i.castSucc by rw [he']; exact hc
+      split
+      · rename_i hzero
+        congr
+        exact Fin.ext hzero.symm
+      · rename_i hpos
+        congr
+        apply Fin.ext
+        change i.val - 1 + 1 = i.val
+        omega
 
 private def baseline {n : ℕ} (i : Fin n) : ℕ :=
   if 0 < i.val ∧ i.val + 1 < n then 2 else 1
@@ -473,25 +524,9 @@ private theorem validBool_iff {n : ℕ} (h : Fin n → ℕ) :
   simp only [validBool, List.all_eq_true, List.mem_finRange, true_implies,
     decide_eq_true_eq, hcount, Valid]
 
-private def passesPairs {n : ℕ} (h : Fin n → ℕ) : Bool :=
-  (List.range n).all fun a =>
-    if ha : 0 < a ∧ a + 3 < n then
-      decide (5 ≤ h ⟨a, by omega⟩ + h ⟨a + 1, by omega⟩)
-    else true
-
-private theorem passesPairs_of_valid {n : ℕ} {h : Fin n → ℕ} (hv : Valid h) :
-    passesPairs h = true := by
-  apply List.all_eq_true.mpr
-  intro a _
-  by_cases ha : 0 < a ∧ a + 3 < n
-  · simp only [dif_pos ha, decide_eq_true_eq]
-    exact adjacent_interior_budget hv a ha.1 ha.2
-  · simp only [dif_neg ha]
-
 private def rejectsBudget (n b : ℕ) : Bool :=
-  (excessVectors n b).all fun f =>
-    let h : Fin n → ℕ := fun i => baseline i + f i
-    !(passesPairs h && validBool h)
+  checkVectors n n b 0 0 fun f =>
+    !(validBool fun i => baseline i + f i)
 
 private theorem exceeds_checked_budget {n b : ℕ} {h : Fin n → ℕ} (hn : 2 ≤ n)
     (hv : Valid h) (hcheck : rejectsBudget n b = true) :
@@ -505,13 +540,41 @@ private theorem exceeds_checked_budget {n b : ℕ} {h : Fin n → ℕ} (hn : 2 �
   have hsum := Finset.sum_add_distrib (s := (Finset.univ : Finset (Fin n)))
     (f := fun i => baseline i) (g := f)
   simp only [he] at hsum
-  have hmem := mem_excessVectors (b := b) f (by omega)
-  have hf := List.all_eq_true.mp hcheck f hmem
+  have hp : respectsPairs n n 0 0 f := by
+    apply respectsPairs_of_indexed
+    intro i
+    have hi := i.isLt
+    simp only [Nat.zero_add, pairGuard, decide_eq_true_eq]
+    by_cases hbdy : i.val < 2 ∨ n ≤ i.val + 2
+    · omega
+    · have h₁ : 0 < i.val - 1 := by omega
+      have h₂ : (i.val - 1) + 3 < n := by omega
+      have hpair := adjacent_interior_budget hv (i.val - 1) h₁ h₂
+      let j : Fin n := ⟨i.val - 1, by omega⟩
+      have hj : (⟨(i.val - 1) + 1, by omega⟩ : Fin n) = i := by
+        apply Fin.ext
+        change i.val - 1 + 1 = i.val
+        omega
+      rw [hj] at hpair
+      change 5 ≤ h j + h i at hpair
+      have hb_j : baseline j = 2 := by
+        unfold baseline
+        exact if_pos ⟨h₁, by change i.val - 1 + 1 < n; omega⟩
+      have hb_i : baseline i = 2 := by
+        unfold baseline
+        exact if_pos ⟨by omega, by omega⟩
+      have he_j := he j
+      have he_i := he i
+      rw [hb_j] at he_j
+      rw [hb_i] at he_i
+      rw [dif_neg (by omega)]
+      change i.val < 2 ∨ n ≤ i.val + 2 ∨ 0 < f j + f i
+      omega
+  have hf := checkVectors_sound f _ (by omega) hp hcheck
   have hvalid : validBool (fun i => baseline i + f i) = true := by
     apply (validBool_iff _).mpr
     simpa only [he] using hv
-  have hpair := passesPairs_of_valid ((validBool_iff _).mp hvalid)
-  simp [hvalid, hpair] at hf
+  simp [hvalid] at hf
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 5000000 in
@@ -539,12 +602,27 @@ theorem target_six_through_nine (n : ℕ) (hn : 6 ≤ n) (hn₉ : n ≤ 9)
     norm_num [Fin.sum_univ_succ, baseline] at hb hk ⊢
     omega
 
-/-- The exact platform inequality for all extension sizes up to nine. -/
-theorem target_through_nine (n : ℕ) (hn : 1 ≤ n) (hn₉ : n ≤ 9)
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 5000000 in
+/-- The extension from ten to eleven rooftops. -/
+theorem target_ten (s : Fin 11 → ℕ) (hv : Valid s) :
+    ∃ h : Fin 10 → ℕ, Valid h ∧ (∑ i, h i) + 2 ≤ ∑ i, s i := by
+  obtain ⟨k, hk⟩ := (even_budget_and_lower_bound hv).1
+  have hb := exceeds_checked_budget (b := 6) (by decide) hv (by decide +kernel)
+  refine ⟨![1, 3, 3, 2, 4, 4, 2, 3, 3, 1], (validBool_iff _).mp (by decide), ?_⟩
+  norm_num [Fin.sum_univ_succ, baseline] at hb hk ⊢
+  omega
+
+/-- The exact platform inequality for all extension sizes up to ten. -/
+theorem target_through_ten (n : ℕ) (hn : 1 ≤ n) (hn₁₀ : n ≤ 10)
     (s : Fin (n + 1) → ℕ) (hv : Valid s) :
     ∃ h : Fin n → ℕ, Valid h ∧ (∑ i, h i) + 2 ≤ ∑ i, s i := by
   by_cases hsmall : n ≤ 5
   · exact target_through_five n hn hsmall s hv
-  · exact target_six_through_nine n (by omega) hn₉ s hv
+  · by_cases hmid : n ≤ 9
+    · exact target_six_through_nine n (by omega) hmid s hv
+    · have he : n = 10 := by omega
+      subst n
+      exact target_ten s hv
 
 end A401614

@@ -25,7 +25,7 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 - **A401614 — partial result.** Lean verifies budget parity and
   the spanning-path lower bound, strengthens it to 2n from size
-  five, and proves the extension inequality for 1 ≤ n ≤ 9, using a
+  five, and proves the extension inequality for 1 ≤ n ≤ 10, using a
   kernel-checked search for n ≥ 6.
   Pairing interior rooftops improves the asymptotic lower bound
   to slope 5/2, and counting forced distance-two sightlines

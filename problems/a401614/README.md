@@ -23,10 +23,10 @@ edge. Lean therefore strengthens the lower bound to 2n for n ≥ 5.
 Together with explicit valid skylines of lengths one through five,
 this proves the exact extension inequality for 1 ≤ n ≤ 5.
 A kernel-checked finite search extends the inequality through
-n = 9. It starts from the adjacent-neighbor baseline and
-enumerates every excess-height vector within the rejected
-budget. The adjacent-pair bound prunes some vectors before
-the exact visibility-degree calculation. Budget parity then
+n = 10. It starts from the adjacent-neighbor baseline and
+checks excess-height vectors within the rejected budget. The
+adjacent-pair bound rejects infeasible prefixes during the search,
+before the exact visibility-degree calculation. Budget parity then
 turns each rejection into the lower bound needed by an explicit
 shorter skyline. The unrestricted inequality remains open.
 
