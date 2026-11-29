@@ -1,4 +1,4 @@
-import OMAStatements.S_oeis_a398490
+import ChordRoots
 
 namespace A398490
 
@@ -13,6 +13,26 @@ theorem splitTest_of_root {d p a : ℕ} (ha : a < p) (ha0 : a ≠ 0)
     (h : (a * a + d) % p = 0) : SplitTest d p = true := by
   unfold SplitTest
   exact List.any_eq_true.mpr ⟨a, List.mem_range.mpr ha, by simp [ha0, h]⟩
+
+/-- Every prime in a primitive denominator has a nonzero root of `-d`
+when the chord belongs to a squarefree class. -/
+theorem splitTest_of_primitive_denominator {a b d M p : ℕ}
+    (hd : Squarefree d) (hp : p.Prime) (hM : 0 < M) (hpM : p ∣ M)
+    (hcop : a.Coprime b) (hnorm : a^2 + d * b^2 = M^2) :
+    SplitTest d p = true := by
+  obtain ⟨r, _, hr, _⟩ := primitive_chord_root hM hcop hnorm
+  have hroot : M^2 ∣ r*r+d := Nat.dvd_of_mod_eq_zero hr
+  have hpow : p^2 ∣ M^2 := pow_dvd_pow_of_dvd hpM 2
+  have hr0 : r % p ≠ 0 := by
+    intro hz
+    have hrp : p ∣ r := Nat.dvd_of_mod_eq_zero hz
+    have hrr : p*p ∣ r*r := mul_dvd_mul hrp hrp
+    have hpd : p*p ∣ d := (Nat.dvd_add_iff_right hrr).mpr
+      (by simpa only [pow_two] using hpow.trans hroot)
+    exact (Nat.squarefree_iff_prime_squarefree.mp hd p hp) hpd
+  apply splitTest_of_root (Nat.mod_lt r hp.pos) hr0
+  have hrp : p ∣ r*r+d := (hpM.trans (dvd_pow_self M (by decide))).trans hroot
+  simpa only [Nat.add_mod, Nat.mul_mod, Nat.mod_mod] using Nat.mod_eq_zero_of_dvd hrp
 
 def candidateFields : Finset ℕ := {1, 59, 154, 219, 429, 1131, 2211, 2491}
 
