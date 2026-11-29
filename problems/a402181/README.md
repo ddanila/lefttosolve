@@ -33,3 +33,11 @@ statement with SHA-256
 Both main lemmas use only the standard Lean axioms.
 Run `python3 problems/a402181/check_digits.py` to reproduce
 the direct check through exponent 15,000.
+
+A second exact check verifies a decimal zero for every exponent
+from 87 through 100,000,000. It doubles the residue modulo
+10²⁵⁶ at each step and pads to 256 digits only when the full
+power reaches that modulus. Every exponent has a zero in the
+checked suffix, which excludes predicate disagreements across
+the entire range. This is an independent computational check.
+Run `python3 problems/a402181/check_zero_suffix.py` to reproduce it.

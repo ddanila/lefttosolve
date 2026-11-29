@@ -2,6 +2,11 @@
 
 Status checked against GitHub on 2026-11-29. Process notes are in `LESSONS.md`.
 
+The checks for #86019, #78391 and #81205 aged past the merger's
+two-hour rescan window. The fork heads were refreshed to
+`fc9080a2ca`, `e11335b5ef` and `b0b1de78d5`, respectively,
+using commits with identical trees. Fresh verdicts are pending.
+
 ## Finished problems
 
 Nothing is left to do on these five. All five statements are ours and merged; one proof is ours.
@@ -21,7 +26,9 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 - **A402181 — Lean reduction checked.** The shift is equivalent
   to agreement of the two digit predicates from exponent 85.
   The zero-free power bound implies that agreement. Direct checks
-  through exponent 15,000 agree. The zero-free tail remains open.
+  through exponent 15,000 agree. An exact suffix scan excludes
+  predicate disagreements through exponent 100,000,000. The
+  unbounded tail remains open.
   [Lean reduction and check](problems/a402181/README.md).
 
 - **A402173 — defer.** The four linear forms are admissible and
