@@ -50,6 +50,50 @@ def primitive_chords(d, primes, powers):
     return ratios
 
 
+def sqrt_minus_two_generator(prime):
+    for b in range(1, isqrt(prime // 2) + 1):
+        a = isqrt(prime - 2 * b * b)
+        if a * a + 2 * b * b == prime:
+            return a * a - 2 * b * b, 2 * a * b
+    raise ValueError(f"no norm-{prime} element in the order of square root of -2")
+
+
+def sqrt_minus_two_columns(primes, powers):
+    """Associate the chord ratios with their exact angle columns."""
+    generators = [sqrt_minus_two_generator(prime) for prime in primes]
+    for vector in product(*(range(-power, power + 1) for power in powers)):
+        if not any(vector):
+            continue
+        real, imag, offset, denominator = 1, 0, 0, 1
+        for prime, exponent, (a, b) in zip(primes, vector, generators):
+            if exponent < 0:
+                a = -a
+                offset -= exponent
+            for _ in range(abs(exponent)):
+                real, imag = real * a - 2 * imag * b, real * b + imag * a
+                denominator *= prime
+                if imag < 0:
+                    real, imag = -real, -imag
+                    offset -= 1
+        if real > 0 and imag > 0:
+            yield Fraction(real, denominator), (*(-exponent for exponent in vector), 1 - 2 * offset)
+
+
+def check_sqrt_minus_two_bound():
+    primes = (17, 89, 97)
+    powers = (4, 4, 4)
+    ratios_and_columns = list(sqrt_minus_two_columns(primes, powers))
+    ratios = {ratio for ratio, _ in ratios_and_columns}
+    assert len(ratios) == len(ratios_and_columns)
+    assert ratios == primitive_chords(2, (2, *primes), (1, *powers))
+    weights = (80, 32, 110, 83)
+    for _, column in ratios_and_columns:
+        score = sum(weight * entry for weight, entry in zip(weights, column))
+        # Replacing a minor angle by its major arc changes the score to 166-score.
+        assert 1 <= score <= 165
+    return 2 * weights[-1]
+
+
 if __name__ == "__main__":
     fields = (2, 3, 5, 6, 7, 10, 11, 13, 15, 19, 23, 31, 43, 67, 163)
     cases = (((2, 5, 41, 61), (1, 3, 4, 3)), ((2, 17, 89, 97), (1, 4, 4, 4)))
@@ -60,3 +104,4 @@ if __name__ == "__main__":
                 shortest = min(ratios)
                 upper = Fraction(22, 7) // shortest
                 print(f"{primes[1:]} {d=} {len(ratios)=} {shortest=} {upper=}")
+    print(f"Three-prime d=2 relation bound: {check_sqrt_minus_two_bound()} sides")

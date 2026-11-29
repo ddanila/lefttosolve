@@ -323,3 +323,16 @@ first radius has an inconclusive shortest-chord bound,
 but only one split prime divides R, so the previous bound
 already excludes it. These selected fields leave many
 possible d outside the check.
+
+The inconclusive d=2 field at the larger radius can also be
+excluded. For each p in (17,89,97) choose the upper-half-plane
+rotation (a+b√(−2))²/p from a²+2b²=p. Multiply its signed powers,
+reducing the argument modulo π by sign and tracking the resulting
+integer offset. The first-quadrant products recover all 364 chord
+ratios previously enumerated by modular roots, with one column
+per ratio. Complementing the argument gives the chord half-angle
+in quadrants. The integer score with weights (80,32,110,83) is
+at least 1 and at most 165 on every minor-arc column, and hence
+at least 1 on the corresponding major-arc columns as well.
+Its sum on a complete polygon is 166. The checker verifies all
+these inequalities and the equality of the two ratio sets exactly.
