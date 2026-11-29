@@ -33,6 +33,68 @@ private theorem charge_eq (i : Fin 8) (p e a b M : ℕ) (he : padicValInt p M = 
   change (if (a + b * scoreRoot i p) % p = 0 then (e : ℤ) else -(e : ℤ)) = _
   simp only [hd, valuationCharge, he]
 
+/-- A nondiameter chord gives primitive coordinates for the field bound. -/
+theorem primitive_data_of_chord {r side : ℕ} {angle : ℝ}
+    (hside : 0 < side) (hsmall : side < 2 * r)
+    (hs : (side : ℝ) = 2 * r * Real.sin angle) :
+    ∃ d a b M : ℕ, Squarefree d ∧ 0 < a ∧ 0 < b ∧ 0 < M ∧ M ∣ 2 * r ∧
+      a.Coprime b ∧ a^2 + d * b^2 = M^2 ∧
+      Real.sin angle = (a : ℝ) / (M : ℝ) := by
+  obtain ⟨d, y, hd, hy, hnorm, _⟩ := squarefree_chord hsmall hs
+  obtain ⟨g, a, b, M, hg, hcop, hdiv, ha, hb, hM, hprim⟩ :=
+    primitive_chord_data hside hnorm
+  have ha' : 0 < a := by
+    by_contra! h
+    simp [Nat.eq_zero_of_le_zero h] at ha
+    omega
+  have hb' : 0 < b := by
+    by_contra! h
+    simp [Nat.eq_zero_of_le_zero h] at hb
+    omega
+  have hM' : 0 < M := by
+    by_contra! h
+    simp [Nat.eq_zero_of_le_zero h] at hM
+    omega
+  refine ⟨d, a, b, M, hd, ha', hb', hM', hdiv, hcop, hprim, ?_⟩
+  have haR : (side : ℝ) = (g : ℝ) * (a : ℝ) := by exact_mod_cast ha
+  have hMR : 2 * (r : ℝ) = (g : ℝ) * (M : ℝ) := by exact_mod_cast hM
+  have hgR : (g : ℝ) ≠ 0 := by exact_mod_cast hg.ne'
+  apply (eq_div_iff (by exact_mod_cast hM'.ne')).2
+  apply mul_left_cancel₀ hgR
+  rw [haR, hMR] at hs
+  calc
+    (g : ℝ) * (Real.sin angle * M) = ((g : ℝ) * M) * Real.sin angle := by ring
+    _ = (g : ℝ) * a := hs.symm
+
+/-- The primitive norm equation determines the cosine with its geometric sign. -/
+theorem primitive_chord_cos {a b d M : ℕ} {angle : ℝ}
+    (hM : 0 < M) (hangle : 0 ≤ angle) (hupper : angle ≤ π)
+    (hnorm : a^2 + d * b^2 = M^2)
+    (hsin : Real.sin angle = (a : ℝ) / (M : ℝ)) :
+    (M : ℝ) * Real.cos angle =
+      (if angle ≤ π / 2 then (b : ℝ) else -(b : ℝ)) * Real.sqrt (d : ℝ) := by
+  have hm : 0 < (M : ℝ) := by exact_mod_cast hM
+  have hmul := (eq_div_iff hm.ne').mp hsin
+  have hnorm' : (a : ℝ)^2 + (d : ℝ) * (b : ℝ)^2 = (M : ℝ)^2 := by
+    exact_mod_cast hnorm
+  have hsq : ((M : ℝ) * Real.cos angle)^2 = ((b : ℝ) * Real.sqrt (d : ℝ))^2 := by
+    rw [mul_pow (b : ℝ), Real.sq_sqrt (by positivity)]
+    have htrig := congrArg (fun x : ℝ => (M : ℝ)^2 * x) (Real.sin_sq_add_cos_sq angle)
+    rw [mul_add, ← mul_pow, ← mul_pow, mul_comm (M : ℝ) (Real.sin angle), hmul] at htrig
+    nlinarith
+  have hb : 0 ≤ (b : ℝ) * Real.sqrt (d : ℝ) := by positivity
+  by_cases h : angle ≤ π / 2
+  · rw [if_pos h]
+    have hc := Real.cos_nonneg_of_neg_pi_div_two_le_of_le
+      (show -(π / 2) ≤ angle by linarith [Real.pi_pos]) h
+    have hmcos := mul_nonneg hm.le hc
+    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hsq with he | he <;> linarith
+  · rw [if_neg h, neg_mul]
+    have hc := Real.cos_nonpos_of_pi_div_two_le_of_le (le_of_not_ge h)
+      (show angle ≤ π + π / 2 by linarith [Real.pi_pos])
+    have hmcos := mul_nonpos_of_nonneg_of_nonpos hm.le hc
+    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hsq with he | he <;> linarith
+
 set_option maxRecDepth 4096 in
 /-- A block in a score field whose angles sum to a multiple of π/2
 satisfies that field's certified side-count bound. -/
@@ -44,11 +106,11 @@ theorem certified_field_bound {k : ℕ} (i : Fin 8) (a b M : Fin k → ℕ)
     (hnorm : ∀ j, (a j)^2 + scoreField i * (b j)^2 = (M j)^2)
     (hangle : ∀ j, 0 < angle j) (hle : ∑ j, angle j ≤ π)
     (hsum : ∑ j, angle j = (quarters : ℝ) * π / 2)
-    (hsin : ∀ j, Real.sin (angle j) = (a j : ℝ) / (M j : ℝ))
-    (hcos : ∀ j, (M j : ℝ) * Real.cos (angle j) =
-      (if angle j ≤ π / 2 then (b j : ℝ) else -(b j : ℝ)) *
-        Real.sqrt (scoreField i : ℝ)) :
+    (hsin : ∀ j, Real.sin (angle j) = (a j : ℝ) / (M j : ℝ)) :
     k < fieldTarget i := by
+  have hcos j := primitive_chord_cos (hM j) (hangle j).le
+    ((Finset.single_le_sum (fun l _ => (hangle l).le) (Finset.mem_univ j)).trans hle)
+    (hnorm j) (hsin j)
   apply field_bound_of_balance i a b M angle hM hdiv ha hb hcop hnorm hangle hle hsin
   intro e₂ e₅ e₁₇ e₁₈₁ hfactor
   have hd : 0 < scoreField i := by fin_cases i <;> decide
