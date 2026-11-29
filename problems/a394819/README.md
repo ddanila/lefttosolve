@@ -30,6 +30,61 @@ relabelings commute with both operations.
   whereas the program convention gives 36, matching the data field.
 
 The finite calculations refute strict growth under the program
-convention. The saturation threshold still agrees with the checked
-values through eleven blocks. A uniform proof or a counterexample for
-the threshold remains open in this audit.
+convention. At twelve blocks, sizes 11, 12, and 13 each give 5,816,775
+canonical outputs. The saturation threshold agrees with the
+checked sizes through twelve blocks. A uniform proof or a
+counterexample for the threshold remains open in this audit.
+
+## Eventual periodicity at fixed block count
+
+Fix $n$ and label the leaves by the original block labels.
+There are finitely many labeled trees. For one such tree, write
+$P(k,j)$ for the final zero-based position of card $j$ of a
+specified leaf, with $0\le j<k$. Compute it along the path from
+that leaf to the root, starting at $j$. At a concatenation, the
+right child adds the left child's block count times $k$, and
+the left child leaves the index unchanged. At a Faro node with
+length ratio $r$, a card in the longer child moves from index
+$i$ to $i+\lfloor i/r\rfloor+c$, where $c$ is 0 for the
+left child and 1 for the right. The shorter child uses
+$(r+1)i+c$, with $c=0$ for the left child and $c=r$ for the
+right. At equal lengths either convention gives the same maps.
+
+Take $D=(n-1)!$. Every product of Faro divisors on a leaf path
+divides $D$. Each divisor divides the corresponding longer
+child's size in blocks. For the floor operations along one
+path these longer children are the successive children on that
+path, with distinct sizes at most $n-1$. Thus their sizes form
+a subproduct of $D$.
+
+Fix residues $s,u\in\{0,\ldots,D-1\}$, and write $k=Dq+s$,
+$j=Dt+u$. On these residues every position map is affine in
+$q,t$ with integer coefficients. Inductively, at any point
+the variable coefficients are multiples of $D$ divided by
+the product of the divisors already applied. Before another
+floor operation, both coefficients are therefore divisible by
+its divisor, and only the constant term needs rounding.
+
+Two labeled trees agree exactly when the position maps agree
+for every leaf label and occurrence index. For each fixed
+$s,u$, the allowed values of $t$ run from 0 through $q$
+when $u<s$, and from 0 through $q-1$ otherwise. Once $q\ge2$
+both ranges contain 0 and 1. The difference of the affine maps
+vanishes on that range precisely when its coefficient of $t$
+vanishes and its value at $t=0$ is zero. The latter condition
+is a linear equation in $q$.
+
+For each fixed $s$ and tree pair, equality is consequently
+either permanent, impossible, or confined to one exceptional
+$q\ge2$. Taking the maximum of the finitely many exceptional
+values proves that the equality partition, and hence the count,
+is eventually periodic in $k$ with period dividing $D$.
+This gives a finite procedure for determining the entire tail at
+a fixed $n$ by solving the linear equations for each residue.
+Run `python3 check_tail.py n` to check the threshold for a fixed
+number of blocks. The script recovers each affine map from word
+evaluations and checks all residues and possible exceptional
+quotients. The factorial period and the number of labeled trees
+make this procedure practical only for small block counts.
+The exhaustive tail checks for one through five blocks give
+1, 4, 36, 552, and 10,320 outputs, respectively.
