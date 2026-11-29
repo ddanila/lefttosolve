@@ -213,11 +213,109 @@ theorem word_length_from_sites (n : Nat) :
   rw [← edgeState_word]
   simp [EdgeState.encode, emitSites, emit_length]
 
+def EdgeState.sitesWithGhost (s : EdgeState) : List Bool :=
+  s.first :: s.rest ++ [true]
+
+/-- XOR with the neighbor to the right, using zero beyond the list. -/
+def difference : List Bool → List Bool
+  | [] => []
+  | b :: bs => (b ^^ bs.headD false) :: difference bs
+
+theorem difference_ghost (current : Bool) (rest : List Bool) :
+    difference (current :: rest ++ [true]) = xorSites true current rest ++ [true] := by
+  induction rest generalizing current with
+  | nil => rfl
+  | cons next rest ih =>
+    change (current ^^ next) :: difference (next :: rest ++ [true]) =
+      (current ^^ next) :: (xorSites true next rest ++ [true])
+    rw [ih]
+
+theorem nextEdge_sites (s : EdgeState) :
+    (nextEdge s).sitesWithGhost =
+      if advances s.bit s.first then false :: difference s.sitesWithGhost
+      else difference s.sitesWithGhost := by
+  simp only [EdgeState.sitesWithGhost, difference_ghost, xorSites_split]
+  unfold nextEdge
+  split <;> rfl
+
+def fourSteps (s : EdgeState) : EdgeState :=
+  nextEdge (nextEdge (nextEdge (nextEdge s)))
+
+def fourDifferences (sites : List Bool) : List Bool :=
+  difference (difference (difference (difference sites)))
+
+theorem difference_getD (sites : List Bool) (i : Nat) :
+    (difference sites)[i]?.getD false =
+      (sites[i]?.getD false ^^ sites[i + 1]?.getD false) := by
+  induction sites generalizing i with
+  | nil => simp [difference]
+  | cons bit rest ih =>
+    cases i with
+    | zero => cases rest <;> rfl
+    | succ i => simpa [difference] using ih i
+
+theorem fourDifferences_getD (sites : List Bool) (i : Nat) :
+    (fourDifferences sites)[i]?.getD false =
+      (sites[i]?.getD false ^^ sites[i + 4]?.getD false) := by
+  simp only [fourDifferences, difference_getD, Nat.add_assoc, Nat.reduceAdd]
+  cases sites[i]?.getD false <;>
+    cases sites[i + 1]?.getD false <;>
+    cases sites[i + 2]?.getD false <;>
+    cases sites[i + 3]?.getD false <;>
+    cases sites[i + 4]?.getD false <;> rfl
+
+theorem pause_schedule (rest : List Bool) :
+    let s : EdgeState := ⟨true, false, false :: false :: false :: rest⟩
+    let a := nextEdge s
+    let b := nextEdge a
+    let c := nextEdge b
+    [advances s.bit s.first, advances a.bit a.first,
+     advances b.bit b.first, advances c.bit c.first] = [false, false, false, false] := by
+  rfl
+
+theorem grow_schedule (rest : List Bool) :
+    let s : EdgeState := ⟨true, true, true :: rest⟩
+    let a := nextEdge s
+    let b := nextEdge a
+    let c := nextEdge b
+    [advances s.bit s.first, advances a.bit a.first,
+     advances b.bit b.first, advances c.bit c.first] = [true, true, false, false] := by
+  rfl
+
+theorem pause_block (rest : List Bool) :
+    let s : EdgeState := ⟨true, false, false :: false :: false :: rest⟩
+    (fourSteps s).sitesWithGhost = fourDifferences s.sitesWithGhost := by
+  have schedule := pause_schedule rest
+  dsimp only at schedule ⊢
+  simp only [List.cons.injEq] at schedule
+  unfold fourSteps fourDifferences
+  rw [nextEdge_sites, if_neg (by simp [schedule.2.2.2]),
+      nextEdge_sites, if_neg (by simp [schedule.2.2.1]),
+      nextEdge_sites, if_neg (by simp [schedule.2.1]),
+      nextEdge_sites, if_neg (by simp [schedule.1])]
+
+theorem grow_block (a b : Bool) (rest : List Bool) :
+    let s : EdgeState := ⟨true, true, true :: a :: b :: rest⟩
+    (fourSteps s).sitesWithGhost =
+      (!a) :: (!b) :: fourDifferences s.sitesWithGhost := by
+  have schedule := grow_schedule (a :: b :: rest)
+  dsimp only at schedule ⊢
+  simp only [List.cons.injEq] at schedule
+  unfold fourSteps fourDifferences
+  rw [nextEdge_sites, if_neg (by simp [schedule.2.2.2]),
+      nextEdge_sites, if_neg (by simp [schedule.2.2.1]),
+      nextEdge_sites, if_pos schedule.2.1,
+      nextEdge_sites, if_pos schedule.1]
+  cases a <;> cases b <;> rfl
+
 example : (word 2) = [false, true] := by decide
 example : (word 12).length = 10 := by decide
 
 #print axioms word_growth
 #print axioms edgeState_word
 #print axioms advances_width
+#print axioms grow_block
+#print axioms pause_block
+#print axioms fourDifferences_getD
 
 end BinaryRunLengths

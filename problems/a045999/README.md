@@ -182,5 +182,18 @@ under the update and makes the right-hand ghost constant.
 and `word_length_from_sites` identifies the literal length
 with twice the live width. The encoding theorem depends only
 on `propext`. The width-parity theorem also uses `Quot.sound`.
-This leaves the four-step block and epoch argument as the
+This leaves the epoch argument as the
 remaining formal proof.
+
+The four-step updates are also kernel-checked.
+`grow_schedule` proves the two growths followed by two pauses
+from an odd-width state starting with `11`. `pause_schedule`
+proves four pauses from one starting with `0000`.
+The exact state formulas are `grow_block` and `pause_block`.
+Every old position becomes its XOR with the position four
+places to its right, treating positions beyond the ghost as
+zero. In a growing block the two new sites are the complements
+of the old third and fourth bits. This is the coefficient
+version of the polynomial update in the paper proof.
+The audited four-step theorems depend only on `propext`.
+The symbolic epoch induction still needs formalization.
