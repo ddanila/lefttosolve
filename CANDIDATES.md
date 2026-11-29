@@ -25,6 +25,9 @@ Kept so they are not screened twice.
 
 | Problem | Reason |
 | --- | --- |
+| A343328 | An answer linked from OEIS proves the recurrence using complementary subset-sum gaps |
+| A295089 | The referenced coloring sequence does not specify the equivalence or coloring restriction needed to recover its terms |
+| A354749, A354753, A353239, A359799, A379044 | Open proof or statement PRs found during screening |
 | A398542 | The fixed-bottom result has an external Lean proof in trureturing |
 | A328078, A328079 | McIlroy's Dartmouth report proves the underlying Conant gasket recurrences |
 | A307804 | Both claims have published proofs linked from OEIS |

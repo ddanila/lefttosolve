@@ -32,6 +32,8 @@ Tools: `python3 scripts/status.py` prints this table's live state, including riv
 
 - **A342158 — full proof accepted locally.** The kernel verified the unique lexicographically earliest sequence and its exact range in 4.10 seconds. Statement PR #113032 is open and the watcher is running. [Proof notes](problems/a342158/README.md).
 
+- **A339752 — in progress.** Screening passed. Exact interval search reproduces all 662 reported terms, and Lean verifies the tail inequality from the complete-block bound. The cumulative-count identity and finite certificate remain. Time box starts 2026-11-29. [Screen and proof](problems/a339752/README.md).
+
 A389392 is ready for an exact-byte recheck when the statement merges. The assembled proof passed the official checker against the statement PR head in 63.72 seconds at 6,464,376 KiB. [Screen and check](problems/a389392/README.md).
 
 
