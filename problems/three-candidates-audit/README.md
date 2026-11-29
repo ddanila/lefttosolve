@@ -829,6 +829,36 @@ its vertical depth. Together with the diagonal result and
 odd-depth parity this proves that both minimum depths are empty
 at powers of two from generation eight onward.
 
+### The diagonal depth-sixteen strip
+
+The [depth-sixteen certificate](check_diagonal_depth_sixteen.py)
+uses resets every 16 steps. Depth sixteen can have births at the
+eight-step midpoint, so the full test block is evolved without
+replacing any birth rows. To reconstruct the state at the reset,
+start from the outer row 32 steps earlier and use four eight-step
+blocks. At each step where a block ends, keep the retained cells
+and install the known birth rows through depth fourteen. The exact
+occupancy range extends through depths eight, eleven and fourteen
+after the first three blocks. The fourth block reconstructs the
+retained cells through depth sixteen, since they come from births
+at depth at most thirteen. At its final reset the inductively
+empty depth-sixteen birth row gives the complete state.
+
+The 48-step window is `[j−48,j+16]`, using the diagonal
+depth-dependent bound. The starting row is supported on multiples
+of 16, so all possible inputs over 16 output residues lie among
+−48, −32, −16, 0 and 16. The certificate checks these 32 assignments
+and the first seed resets. For power-of-two rows `k≥63`, the
+starting outer row at `k−47` has support pairs `64i,64i+16` for
+`0≤64i≤k−63`. The certificate checks endpoint intervals through
+384, covering all local windows in the 47-step calculation,
+and gives support `{−16,k}`. The seed gives the same support at
+`k=15,31`. The negative index is outside the sector and the
+positive index has vertical depth zero. At `k=7` the separate
+seed support also has no point in the sector. Thus the diagonal
+line adds no minimum-depth-sixteen births. The vertical case
+requires a different reset because its row at `k=16` is nonempty.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
