@@ -35,3 +35,11 @@ python3 problems/a389392/check.py /tmp/lts-a389392-bfile.txt
 
 The b-file checked here has SHA-256
 `71c2212e4edae8162e3509baae232a19a13b34257f25ef901c80520a1bf616dd`.
+
+The Lean statement counts lattice placements with each unit face
+covered exactly once. It counts shape sets independently of the
+number of realizations and expresses the generating function as an
+identity of integer formal power series. Official lint and the
+statement checker passed. The checked statement SHA-256 is
+`30075a472c7d96c9aca1c62304c0f1194b9b23b56158bbec52f6d37c4d9aad82`.
+[Statement PR #101688](https://github.com/lefttosolve2/open-math-agents/pull/101688).
