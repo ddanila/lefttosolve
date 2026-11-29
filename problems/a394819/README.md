@@ -163,3 +163,14 @@ The sort in this prototype uses well-founded recursion that blocks
 kernel reduction even for two blocks. The proof needs a reducible
 enumerator and a proof that its outputs exactly represent the classes
 counted by the statement.
+
+Using a balanced search tree removes the sorting opacity. Lean's kernel
+verified the counts for two and five blocks and checked that deduplication
+preserves membership and yields distinct words. The base-16 encoding
+round-trips label words of a fixed length, so its keys distinguish the
+words in the nine-block calculation.
+
+Both the plain and packed evaluators return 41,430 at widths six and seven.
+The unsliced kernel runs for width six were stopped after peak RSS exceeded
+20 million KiB in both representations. A full check within the platform
+limit needs smaller independent certificates or a cheaper enumeration.
