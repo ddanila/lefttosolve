@@ -360,3 +360,12 @@ Lean also checks that a computable chart search succeeds on this
 finite family and returns a chart with the specified face. The
 remaining counting step assigns positive multiplicities to the
 rays of each face and maps them to shell vertices.
+
+`FaceCoordinates.lean` proves that any chart for a face gives
+coordinates for every point on that face. The dual basis recovers
+the coordinates uniquely. Excess multiplicities on its active
+rays are equivalent to the supported coordinates. For a fixed
+quotient vertex, `faceShellEquiv` restricts this equivalence to
+the multiplicities whose weighted sum plus the representative
+distance is the target radius. Lean checks these results with
+only the standard platform axioms.
