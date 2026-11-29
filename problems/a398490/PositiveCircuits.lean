@@ -110,6 +110,29 @@ theorem minimal_dense_relation_mass_unique {ι τ : Type*} (v : ι → τ → �
     · apply negative_of_nonzero_zero_sum s _ hm
       simpa only [neg_ne_zero] using hne
 
+/-- Every balanced vector on a minimal dense support is a scalar
+multiple of its positive coefficients. -/
+theorem minimal_dense_relation_proportional {ι τ : Type*} (v : ι → τ → ℝ) (gain : ι → ℝ)
+    (s : Finset ι) (w : ι → ℝ) (hw : DenseRelation v gain s w)
+    (hmin : ∀ t ⊂ s, ¬ ∃ u : ι → ℝ, DenseRelation v gain t u)
+    (z : ι → ℝ) (hz : ∀ c, ∑ i ∈ s, z i * v i c = 0) :
+    ∃ q : ℝ, ∀ i ∈ s, z i = q*w i := by
+  have hnonempty : s.Nonempty := by
+    by_contra! h
+    have he := hw.2.2
+    simp [h] at he
+  have hmass : 0 < ∑ i ∈ s, w i := Finset.sum_pos hw.1 hnonempty
+  let q := (∑ i ∈ s, z i) / (∑ i ∈ s, w i)
+  let g := fun i => z i - q*w i
+  have hg (c : τ) : ∑ i ∈ s, g i * v i c = 0 := by
+    simp only [g, sub_mul, mul_assoc, Finset.sum_sub_distrib, ← Finset.mul_sum, hz c, hw.2.1 c,
+      mul_zero, sub_zero]
+  have hg0 : ∑ i ∈ s, g i = 0 := by
+    simp only [g, Finset.sum_sub_distrib, ← Finset.mul_sum, q,
+      div_mul_cancel₀ _ hmass.ne', sub_self]
+  refine ⟨q, fun i hi => ?_⟩
+  exact sub_eq_zero.mp (minimal_dense_relation_mass_unique v gain s w hw hmin g hg hg0 i hi)
+
 /-- There are at most one more supported coefficients than ambient
 coordinates in a minimal positive relation. -/
 theorem minimal_dense_relation_card {ι : Type*} {n : ℕ}
