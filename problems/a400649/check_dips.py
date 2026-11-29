@@ -26,6 +26,13 @@ def backward_first_hit(q):
     return count
 
 
+def gap_after(q, steps):
+    gap = q * q - q
+    for _ in range(steps):
+        gap = gap * gap // (2 * (q + gap))
+    return gap
+
+
 def main():
     listed = (1984, 45904, 29977903, 226862248179812039, 446296790519814655,
               1728559809418909171, 6701508294047630105, 101002758808388906869,
@@ -36,6 +43,11 @@ def main():
         assert first_hit(q) == backward_first_hit(q)
         assert first_hit(q + 1) == backward_first_hit(q + 1)
         assert backward_first_hit(q) == backward_first_hit(q + 1) + 1
+        threshold = 1 + isqrt(2 * q)
+        if threshold == 1 + isqrt(2 * (q + 1)):
+            penultimate = first_hit(q + 1) - 1
+            assert gap_after(q, penultimate) == threshold + 1
+            assert gap_after(q + 1, penultimate) == threshold
     observed = []
     previous = first_hit(1)
     # This short prefix includes the first two dips.

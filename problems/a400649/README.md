@@ -74,3 +74,23 @@ For a dip at q, use Q = q+1. The real gap at q is at least one
 and no greater than the one at q+1, so both must fit in this
 shrinking interval above one. Lean checks the bound without an
 asymptotic assumption.
+
+## Exact criterion when the final threshold stays fixed
+
+Write M(q) = 1 + isqrt(2q) for the largest gap that goes to
+zero in one step. When M(q+1) = M(q), Lean proves that a dip
+occurs exactly when the two trajectories simultaneously reach
+gaps M(q)+1 at q and M(q) at q+1. The coupling forces these
+adjacent gaps immediately before the earlier hit. Conversely
+that pair forces the adjacent first-hit times. Twelve of the
+first fourteen listed dips satisfy the threshold hypothesis,
+and the Python check verifies the exact gap pair at each.
+
+The C++ scan exhaustively verifies that the first three dips
+are at 1984, 45904 and 29977903, with no further dip between
+adjacent roots up to 30,000,000.
+
+```sh
+g++ -std=c++17 -O3 -Wall -Wextra -Werror problems/a400649/scan_prefix.cpp -o /tmp/lts-a400649-scan
+/tmp/lts-a400649-scan
+```

@@ -484,4 +484,60 @@ theorem dip_sharper_window {q k : ℕ} (hq : 0 < q) (hk : FirstHit q (k + 1))
     nlinarith
   | succ k => exact real_gap_bound_at_hit (by omega) hl.1
 
+/-- If the one-step zero threshold stays unchanged, a dip is exactly
+a visit to the two consecutive gaps straddling that threshold. -/
+theorem dip_iff_adjacent_penultimate_gaps {q : ℕ} (hq : 0 < q)
+    (hsame : inverseGap (q + 1) 0 = inverseGap q 0) :
+    (∃ k, FirstHit q (k + 1) ∧ FirstHit (q + 1) k) ↔
+      ∃ j, (gap q)^[j] (q ^ 2 - q) = inverseGap q 0 + 1 ∧
+        (gap (q + 1))^[j] ((q + 1) ^ 2 - (q + 1)) = inverseGap q 0 := by
+  let M := inverseGap q 0
+  constructor
+  · rintro ⟨k, hk, hl⟩
+    cases k with
+    | zero =>
+      have h := hl.1
+      change (q + 1) ^ 2 = q + 1 at h
+      nlinarith
+    | succ j =>
+      let a := (gap q)^[j] (q ^ 2 - q)
+      let b := (gap (q + 1))^[j] ((q + 1) ^ 2 - (q + 1))
+      have hcouple : a ≤ b + 1 := gaps_coupled q hq j
+      have hb := (firstHit_iff_gap (q + 1) (j + 1) (by omega)).mp hl.1
+      rw [Function.iterate_succ_apply'] at hb
+      change gap (q + 1) b = 0 at hb
+      have hbM := (gap_le_iff (q + 1) b 0 (by omega)).mp (Nat.le_of_eq hb)
+      rw [hsame] at hbM
+      change b ≤ M at hbM
+      have haM : M < a := by
+        by_contra! ha
+        have h := Nat.eq_zero_of_le_zero ((gap_le_iff q a 0 hq).mpr ha)
+        have hit : (step q)^[j + 1] (q ^ 2) = q := by
+          apply (firstHit_iff_gap q (j + 1) hq).mpr
+          rw [Function.iterate_succ_apply']
+          exact h
+        have := hk.2 hit
+        omega
+      exact ⟨j, by change a = M + 1; omega, by change b = M; omega⟩
+  · rintro ⟨j, ha, hb⟩
+    have hnot : (step q)^[j + 1] (q ^ 2) ≠ q := by
+      intro h
+      have hz := (firstHit_iff_gap q (j + 1) hq).mp h
+      rw [Function.iterate_succ_apply', ha] at hz
+      have := (gap_le_iff q (M + 1) 0 hq).mp (Nat.le_of_eq hz)
+      change M + 1 ≤ M at this
+      omega
+    have hh : (step (q + 1))^[j + 1] ((q + 1) ^ 2) = q + 1 := by
+      apply (firstHit_iff_gap (q + 1) (j + 1) (by omega)).mpr
+      rw [Function.iterate_succ_apply', hb]
+      exact Nat.eq_zero_of_le_zero ((gap_le_iff (q + 1) M 0 (by omega)).mpr hsame.ge)
+    obtain ⟨k, hk⟩ := firstHit_exists q hq
+    obtain ⟨l, hl⟩ := firstHit_exists (q + 1) (by omega)
+    have hk_gt : j + 1 < k := lt_of_not_ge fun hk_le =>
+      hnot (hit_after_first hq hk hk_le)
+    have hl_le : l ≤ j + 1 := hl.2 hh
+    have hd := firstHit_drop_le_one hq hk hl
+    have he : k = l + 1 := by omega
+    exact ⟨l, he ▸ hk, hl⟩
+
 end A400649
