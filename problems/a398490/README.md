@@ -511,5 +511,9 @@ chord lists from continued fractions.
 
 `ChordLattice.lean` proves the determinant test, primitive
 direction uniqueness, and completeness of lifting roots modulo
-prime powers. The fixed-denominator CRT and the finite score
-checks still need to be connected to these lemmas in Lean.
+prime powers. `ChordRoots.lean` proves that every primitive chord at the
+counterexample radius yields a modular root in a verified list.
+It covers all divisor exponents and combines their root lifts
+by the Chinese remainder theorem. The short-vector certificates
+and finite score checks still need to be connected to these
+lemmas in Lean.
