@@ -37,3 +37,12 @@ g++ -std=c++20 -O3 -march=native check.cpp -o /tmp/lts-toeplitz-audit
 /tmp/lts-toeplitz-audit 10 integers
 /tmp/lts-toeplitz-audit 10 primes
 ```
+
+For parallel enumeration, build with OpenMP. Each worker starts at its
+assigned lexicographic rank and writes a disjoint range of the result array.
+The overflow and collision rules are identical to the serial build.
+
+```sh
+g++ -std=c++20 -O3 -march=native -fopenmp check.cpp -o /tmp/lts-toeplitz-parallel
+OMP_NUM_THREADS=6 /tmp/lts-toeplitz-parallel 11 primes
+```
