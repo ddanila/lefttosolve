@@ -249,3 +249,18 @@ Generate the full finite proof with
 and the point map are inverse. It also proves that removing a ray
 has the stated translation and preserves positivity when its
 coordinate is at least two.
+
+The generated `all_grouped_pairs` theorem passed the Lean kernel for
+all 98 source rows. This covers every ordered cone pair and edge
+shift. The run took 367.41 seconds and peaked at 2,811,560 KiB.
+The theorem uses only the standard platform axioms. The generated
+file is reproducible from the script.
+
+`DistanceFormula.lean` checks that the archived cones assign
+the same cycle length whenever they share a ray. It proves that
+removing a large source coordinate translates its neighbor by the
+same vector, keeps the neighbor in its cone, and subtracts exactly
+the same cycle length from both proposed distances. This is the
+local hypothesis needed to transfer the Bellman recurrence.
+Proving complete cone coverage, agreement on shared faces, and
+the finite Bellman and counting computations remains.
