@@ -330,3 +330,11 @@ regions. If the diagonal cut is not at the sum of the other
 two cuts, a specific upward or downward face is uncovered.
 Applying that argument to the actual projected tile regions
 will finish the short three-tile classification.
+
+The central-junction proof is now connected to the actual
+projected regions for both cyclic orders. Lean proves the three
+legs sum to the board side, and the three corner tiles have
+exactly the shapes (h+k,h), (k+l,k), (l+h,l) in a suitable
+order. This classifies short three-tile covers indexed by their
+corners. The remaining reduction must rule out a full-side tile
+inside a three-tile cover and supply the indexing automatically.

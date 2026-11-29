@@ -297,6 +297,116 @@ theorem central_junction {n h k c : ℕ} (hh : 0 < h) (hhc : h < c) (hcn : c < n
     norm_num at h
     omega
 
+private theorem face_zero_bounds {b s : ℕ} (hs : 0 < s) (hb : s < b)
+    (u v x y : ℤ) (d : Fin 2)
+    (hc : covers (b, s) 0 (u, v) (3 * x + d.val + 1, 3 * y + d.val + 1)) :
+    u ≤ x ∧ y < v + s ∧ x + y ≤ u + v + b - d.val - 1 := by
+  have h := (covers_iff_face_region hs hb 0 (u, v) d x y).mp hc
+  exact ⟨h.1, by have hy := h.2.2.2.1; change y ≤ v + s - 1 at hy; omega, h.2.2.2.2.2⟩
+
+private theorem face_two_bounds {b s : ℕ} (hs : 0 < s) (hb : s < b)
+    (u v x y : ℤ) (d : Fin 2)
+    (hc : covers (b, s) 2 (u, v) (3 * x + d.val + 1, 3 * y + d.val + 1)) :
+    u - b ≤ x ∧ v ≤ y ∧ u + v - s - d.val ≤ x + y := by
+  have h := (covers_iff_face_region hs hb 2 (u, v) d x y).mp hc
+  exact ⟨h.1, h.2.2.1, h.2.2.2.2.1⟩
+
+private theorem face_four_bounds {b s : ℕ} (hs : 0 < s) (hb : s < b)
+    (u v x y : ℤ) (d : Fin 2)
+    (hc : covers (b, s) 4 (u, v) (3 * x + d.val + 1, 3 * y + d.val + 1)) :
+    v - b ≤ y ∧ x < u + s ∧ x + y ≤ u + v - d.val - 1 := by
+  have h := (covers_iff_face_region hs hb 4 (u, v) d x y).mp hc
+  exact ⟨h.2.2.1, by have hx := h.2.1; change x ≤ u + s - 1 at hx; omega, h.2.2.2.2.2⟩
+
+/-- The legs of the three corner pieces sum to the side. The side
+equations then express each base as a sum of two legs. -/
+theorem leg_sum {n : ℕ} (t : ThreeCornerCover n) :
+    (t.shape 0).2 + (t.shape 1).2 + (t.shape 2).2 = n := by
+  have ho := origin_face_placement (t.shortShape 0).1 (t.shortShape 0).2.1
+    _ _ (t.inside 0) t.origin
+  have hr := right_corner_placement (t.shortShape 1).1 (t.shortShape 1).2.1
+    _ _ (t.inside 1) t.right
+  have hp := top_corner_placement (t.shortShape 2).1 (t.shortShape 2).2.1
+    _ _ (t.inside 2) t.top
+  have face (d : Fin 2) (x y : ℤ) (hx : 0 ≤ x) (hy : 0 ≤ y)
+      (hsum : x + y ≤ (n : ℤ) - d.val - 1) :
+      ∃ j, covers (t.shape j) (t.turn j) (t.shift j)
+        (3 * x + d.val + 1, 3 * y + d.val + 1) := by
+    obtain ⟨j, hj, _⟩ := t.uniqueCover _ (boardFace_iff_index.mpr ⟨d, x, y, hx, hy, hsum, rfl⟩)
+    exact ⟨j, hj⟩
+  rcases t.cyclic_side_lengths with ⟨⟨a, b, c⟩, h₁, h₂, h₃⟩ | ⟨⟨a, b, c⟩, h₁, h₂, h₃⟩
+  · obtain ⟨_, so⟩ := ho.resolve_right (by simp [a])
+    obtain ⟨_, sr⟩ := hr.resolve_right (by simp [b])
+    obtain ⟨_, st⟩ := hp.resolve_right (by simp [c])
+    have hc : (t.shape 0).1 = (t.shape 0).2 + (t.shape 2).2 :=
+      central_junction (t.shortShape 0).1 (t.shortShape 0).2.1 (t.shortShape 0).2.2 (by
+        intro d x y hx hy hsum
+        obtain ⟨j, hj⟩ := face d y x hy hx (by omega)
+        fin_cases j
+        · change covers (t.shape 0) (t.turn 0) (t.shift 0) _ at hj
+          rw [a, so] at hj
+          have hf := face_zero_bounds (t.shortShape 0).1 (t.shortShape 0).2.1 _ _ _ _ _ hj
+          omega
+        · change covers (t.shape 1) (t.turn 1) (t.shift 1) _ at hj
+          rw [b, sr] at hj
+          have hf := face_two_bounds (t.shortShape 1).1 (t.shortShape 1).2.1 _ _ _ _ _ hj
+          omega
+        · change covers (t.shape 2) (t.turn 2) (t.shift 2) _ at hj
+          rw [c, st] at hj
+          have hf := face_four_bounds (t.shortShape 2).1 (t.shortShape 2).2.1 _ _ _ _ _ hj
+          omega)
+    omega
+  · obtain ⟨_, so⟩ := ho.resolve_left (by simp [a])
+    obtain ⟨_, sr⟩ := hr.resolve_left (by simp [b])
+    obtain ⟨_, st⟩ := hp.resolve_left (by simp [c])
+    have hc : (t.shape 0).1 = (t.shape 0).2 + (t.shape 1).2 :=
+      central_junction (t.shortShape 0).1 (t.shortShape 0).2.1 (t.shortShape 0).2.2 (by
+        intro d x y hx hy hsum
+        obtain ⟨j, hj⟩ := face d x y hx hy hsum
+        fin_cases j
+        · change covers (t.shape 0) (t.turn 0) (t.shift 0) _ at hj
+          rw [a, so] at hj
+          have hf := face_four_bounds (t.shortShape 0).1 (t.shortShape 0).2.1 _ _ _ _ _ hj
+          omega
+        · change covers (t.shape 1) (t.turn 1) (t.shift 1) _ at hj
+          rw [b, sr] at hj
+          have hf := face_zero_bounds (t.shortShape 1).1 (t.shortShape 1).2.1 _ _ _ _ _ hj
+          omega
+        · change covers (t.shape 2) (t.turn 2) (t.shift 2) _ at hj
+          rw [c, st] at hj
+          have hf := face_two_bounds (t.shortShape 2).1 (t.shortShape 2).2.1 _ _ _ _ _ hj
+          omega)
+    omega
+
+/-- A short three-tile cover has the shapes of the three-leg construction. -/
+theorem shape_family {n : ℕ} (t : ThreeCornerCover n) :
+    ∃ h k l : ℕ, 0 < h ∧ 0 < k ∧ 0 < l ∧ n = h + k + l ∧
+      Finset.univ.image t.shape = {(h + k, h), (k + l, k), (l + h, l)} := by
+  let h := (t.shape 0).2
+  let k := (t.shape 1).2
+  let l := (t.shape 2).2
+  have hsum : h + k + l = n := t.leg_sum
+  have hmem (s : Shape) : s ∈ Finset.univ.image t.shape ↔
+      s = t.shape 0 ∨ s = t.shape 1 ∨ s = t.shape 2 := by
+    simp [Fin.exists_fin_succ, eq_comm]
+  rcases t.cyclic_side_lengths with ⟨_, h₁, h₂, h₃⟩ | ⟨_, h₁, h₂, h₃⟩
+  · have h₀ : t.shape 0 = (h + l, h) := Prod.ext (by dsimp [h, k, l] at *; omega) rfl
+    have h₁' : t.shape 1 = (k + h, k) := Prod.ext (by dsimp [h, k, l] at *; omega) rfl
+    have h₂' : t.shape 2 = (l + k, l) := Prod.ext (by dsimp [h, k, l] at *; omega) rfl
+    refine ⟨h, l, k, (t.shortShape 0).1, (t.shortShape 2).1, (t.shortShape 1).1,
+      by omega, ?_⟩
+    ext s
+    rw [hmem, h₀, h₁', h₂']
+    simp; tauto
+  · have h₀ : t.shape 0 = (h + k, h) := Prod.ext (by dsimp [h, k, l] at *; omega) rfl
+    have h₁' : t.shape 1 = (k + l, k) := Prod.ext (by dsimp [h, k, l] at *; omega) rfl
+    have h₂' : t.shape 2 = (l + h, l) := Prod.ext (by dsimp [h, k, l] at *; omega) rfl
+    refine ⟨h, k, l, (t.shortShape 0).1, (t.shortShape 1).1, (t.shortShape 2).1,
+      hsum.symm, ?_⟩
+    ext s
+    rw [hmem, h₀, h₁', h₂']
+    simp
+
 end ThreeCornerCover
 
 end A389392
