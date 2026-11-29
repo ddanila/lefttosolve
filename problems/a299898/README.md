@@ -460,7 +460,11 @@ The generated file was 506,085 bytes and passed official lint. It uses
 declaration-scoped numeric limits and synchronous definitions for the
 kernel computations. The official proof check against the exact head of
 statement PR #78391 is running. That head uses the two targeted Mathlib
-imports, which the official statement checker accepted.
+imports, which the official statement checker accepted. The full
+solution also compiles against those exact statement bytes using the
+separately checked cutoff, original Bellman, rational-series, and
+recurrence modules. The final theorem uses only the standard platform
+axioms.
 
 - Statement PR head `f9563b2ae4671a0855d44708e48ef67bdd1e6c80`
 - Statement SHA-256 `06ad9f95d3133952dbc40c25923b5a7e5be1be9d6f08d8759f6b6b23d959816f`
