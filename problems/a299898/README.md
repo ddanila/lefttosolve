@@ -282,3 +282,13 @@ Regenerate the coverage table with
 `python3 problems/a299898/coverage_certificate.py rcsr.arc --lean`.
 The global Bellman recurrence and shell count still need to be
 assembled from the finite checks.
+
+`GlobalDistance.lean` defines the cone formula as a single function
+on graph vertices. An executable cone search agrees with it by the
+overlap theorem. Lean verifies that every archived edge has valid
+endpoints and one of the tested shifts. It also proves that checking
+the Bellman recurrence for vertices with cone coordinates at most
+three suffices for the whole graph, by induction on the proposed
+distance. The resulting shell characterization matches the
+statement's ball differences. The executable local checker is
+proved sound, and its concrete finite computation remains.
