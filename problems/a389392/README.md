@@ -364,3 +364,10 @@ The exclusion is formalized for normalized cyclic regions
 with the side-length conditions. Connecting those regions
 to a short four-tile cover and treating other boundary
 arrangements remain open. [Lean proof](InteriorGap.lean).
+
+If the fourth tile has no upward face on a board side, Lean
+proves that the incident corner tiles cover that side as a
+prefix and a suffix whose lengths sum to n. Rotating this
+identity gives all three side equations when the fourth tile
+meets no side. The proof shares the interval argument with
+the three-tile classification.

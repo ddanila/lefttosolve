@@ -1,5 +1,6 @@
 import Grid
 import Symmetry
+import ThreeTiles
 
 open OMA.S_oeis_a389392
 
@@ -224,6 +225,76 @@ theorem fourth_meets_at_most_one_side {n : ℕ} (t : CornerIndexedTiling n) :
   · rintro ⟨hd, hb⟩
     exact t.rotate.rotate.no_bottom_left
       ⟨left_to_bottom (diagonal_to_left hd), diagonal_to_left (bottom_to_diagonal hb)⟩
+
+private theorem rotate_bottom_iff_left {n : ℕ} (t : CornerIndexedTiling n) :
+    t.rotate.bottom ↔ t.left := by
+  constructor
+  · rintro ⟨x, hx⟩
+    refine ⟨(n : ℤ) - x - 1, (t.rotated_fourth 0 _).mp ?_⟩
+    simpa only [show (n : ℤ) - 0 - ((n : ℤ) - x - 1) - 1 = x by omega] using hx
+  · exact left_to_bottom
+
+private theorem rotate_left_iff_diagonal {n : ℕ} (t : CornerIndexedTiling n) :
+    t.rotate.left ↔ t.diagonal := by
+  constructor
+  · rintro ⟨x, hx⟩
+    refine ⟨x, (n : ℤ) - x - 1, by omega, (t.rotated_fourth x _).mp ?_⟩
+    simpa only [show (n : ℤ) - x - ((n : ℤ) - x - 1) - 1 = 0 by omega] using hx
+  · exact diagonal_to_left
+
+/-- If the fourth tile has no upward face on the bottom side, the
+incident corner pieces account for the entire side length. -/
+theorem bottom_length_of_no_fourth {n : ℕ} (t : CornerIndexedTiling n) (hfourth : ¬ t.bottom) :
+    (if t.turn 0 = 0 then (t.shape 0).1 else (t.shape 0).2) +
+      (if t.turn 1 = 0 then (t.shape 1).1 else (t.shape 1).2) = n := by
+  let left := if t.turn 0 = 0 then (t.shape 0).1 else (t.shape 0).2
+  let right := if t.turn 1 = 0 then (t.shape 1).1 else (t.shape 1).2
+  have hl : left < n := by
+    dsimp [left]
+    split <;> have := t.shortShape 0 <;> omega
+  have hr : 0 < right ∧ right ≤ n := by
+    dsimp [right]
+    split <;> have := t.shortShape 1 <;> omega
+  apply ThreeCornerCover.prefix_suffix_fill hl hr.1 hr.2
+  intro x hx hxn
+  have hp : BoardFace n (3 * x + 1, 1) :=
+    boardFace_iff_index.mpr ⟨0, x, 0, hx, by omega, by simp; omega, by simp⟩
+  have hc := t.uniqueCover _ hp
+  simp [ExistsUnique, Fin.exists_fin_succ, Fin.forall_fin_succ] at hc
+  have hleft := ThreeCornerCover.origin_bottom_exact (t.shortShape 0).1 (t.shortShape 0).2.1
+    _ _ (t.inside 0) (by simpa [upFace] using t.origin) x hx
+  have hright := ThreeCornerCover.right_bottom_exact (t.shortShape 1).1 (t.shortShape 1).2.1
+    _ _ (t.inside 1) (by simpa [upFace] using t.right) x hxn
+  have htop := (corner_tile_avoids_opposite_side (t.shortShape 2).1 (t.shortShape 2).2.1
+    (t.shortShape 2).2.2 _ _ (t.inside 2) x 0).2.2 (by simpa [upFace] using t.top)
+  have hnone : ¬ covers (t.shape 3) (t.turn 3) (t.shift 3) (3 * x + 1, 1) := by
+    intro h
+    exact hfourth ⟨x, by simpa [upFace] using h⟩
+  simp only [mul_zero, zero_add] at htop
+  change _ ↔ x < left at hleft
+  change _ ↔ (n : ℤ) - right ≤ x at hright
+  tauto
+
+/-- If the fourth tile meets no side, the three pairs of corner
+pieces account for all three side lengths. -/
+theorem side_lengths_of_interior_fourth {n : ℕ} (t : CornerIndexedTiling n)
+    (hb : ¬ t.bottom) (hl : ¬ t.left) (hd : ¬ t.diagonal) :
+    ((if t.turn 0 = 0 then (t.shape 0).1 else (t.shape 0).2) +
+      (if t.turn 1 = 0 then (t.shape 1).1 else (t.shape 1).2) = n) ∧
+    ((if t.turn 2 + 2 = 0 then (t.shape 2).1 else (t.shape 2).2) +
+      (if t.turn 0 + 2 = 0 then (t.shape 0).1 else (t.shape 0).2) = n) ∧
+    ((if t.turn 1 + 2 + 2 = 0 then (t.shape 1).1 else (t.shape 1).2) +
+      (if t.turn 2 + 2 + 2 = 0 then (t.shape 2).1 else (t.shape 2).2) = n) := by
+  have e₀ : cornerPermutation 0 = 2 := by decide
+  have e₁ : cornerPermutation 1 = 0 := by decide
+  have e₂ : cornerPermutation 2 = 1 := by decide
+  have hleft : ¬ t.rotate.bottom := fun h => hl ((t.rotate_bottom_iff_left).mp h)
+  have hdiag : ¬ t.rotate.rotate.bottom :=
+    fun h => hd ((t.rotate_left_iff_diagonal).mp ((t.rotate.rotate_bottom_iff_left).mp h))
+  refine ⟨t.bottom_length_of_no_fourth hb, ?_, ?_⟩
+  · simpa only [rotate, Function.comp_apply, e₀, e₁] using t.rotate.bottom_length_of_no_fourth hleft
+  · simpa only [rotate, Function.comp_apply, e₀, e₁, e₂] using
+      t.rotate.rotate.bottom_length_of_no_fourth hdiag
 
 end CornerIndexedTiling
 end A389392

@@ -258,7 +258,7 @@ theorem cyclic_turns {n : ℕ} (t : ThreeCornerCover n) :
       t.top).imp (fun h => Fin.ext h.1) (fun h => Fin.ext h.1)
   tauto
 
-private theorem origin_bottom_exact {n b s : ℕ} (hs : 0 < s) (hb : s < b)
+theorem origin_bottom_exact {n b s : ℕ} (hs : 0 < s) (hb : s < b)
     (r : Fin 6) (shift : Point)
     (hi : ∀ i, inBoard n (place r shift (corners (b, s) i)))
     (hc : covers (b, s) r shift (1, 1)) (x : ℤ) (hx : 0 ≤ x) :
@@ -273,7 +273,7 @@ private theorem origin_bottom_exact {n b s : ℕ} (hs : 0 < s) (hb : s < b)
   all_goals norm_num [tileFaceRegion, tileVertexRegion, IndexRegion.contains, Fin.ext_iff]
   all_goals omega
 
-private theorem right_bottom_exact {n b s : ℕ} (hs : 0 < s) (hb : s < b)
+theorem right_bottom_exact {n b s : ℕ} (hs : 0 < s) (hb : s < b)
     (r : Fin 6) (shift : Point)
     (hi : ∀ i, inBoard n (place r shift (corners (b, s) i)))
     (hc : covers (b, s) r shift (3 * ((n : ℤ) - 1) + 1, 1)) (x : ℤ) (hx : x < n) :
@@ -287,6 +287,18 @@ private theorem right_bottom_exact {n b s : ℕ} (hs : 0 < s) (hb : s < b)
   fin_cases r <;> norm_num [Fin.ext_iff] at h
   all_goals norm_num [tileFaceRegion, tileVertexRegion, IndexRegion.contains, Fin.ext_iff]
   all_goals omega
+
+/-- A prefix and a suffix covering the whole side exactly once have
+lengths that sum to the board side. -/
+theorem prefix_suffix_fill {n left right : ℕ} (hl : left < n) (hr : 0 < right)
+    (hrn : right ≤ n)
+    (side : ∀ (x : ℤ), 0 ≤ x → x < n →
+      (x < left ∧ ¬ (n : ℤ) - right ≤ x) ∨
+      ((n : ℤ) - right ≤ x ∧ ¬ x < left)) :
+    left + right = n := by
+  have hfirst := side left (by omega) (by omega)
+  have hsecond := side ((n : ℤ) - right) (by omega) (by omega)
+  omega
 
 private theorem bottom_length {n : ℕ} (t : ThreeCornerCover n) :
     (if t.turn 0 = 0 then (t.shape 0).1 else (t.shape 0).2) +
@@ -316,12 +328,10 @@ private theorem bottom_length {n : ℕ} (t : ThreeCornerCover n) :
     change _ ↔ x < left at hleft
     change _ ↔ (n : ℤ) - right ≤ x at hright
     tauto
-  have hfirst := side left (by omega) (by omega)
-  have hsecond := side ((n : ℤ) - right) (by omega) (by
-    have : 0 < right := by dsimp [right]; split <;> have := t.shortShape 1 <;> omega
-    omega)
-  change left + right = n
-  omega
+  have hrpos : 0 < right := by
+    dsimp [right]
+    split <;> have := t.shortShape 1 <;> omega
+  exact prefix_suffix_fill hl hrpos hr.le side
 
 /-- The three board sides give one base-plus-leg equation each. -/
 theorem cyclic_side_lengths {n : ℕ} (t : ThreeCornerCover n) :
