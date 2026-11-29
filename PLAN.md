@@ -18,6 +18,11 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
+- **A369831/A369833 — checked through size 10.** Both Toeplitz
+  permanent conjectures hold over all 3,628,800 applicable first rows
+  at size 10. Size 11 in the integer case is running.
+  [Candidate screen and reproducible check](problems/toeplitz-permanent-audit/README.md).
+
 - **A354775 — skip.** The published Binary Two-Up spectra imply the
   exact conjectured first-difference generating function. An independent
   greedy calculation checks all indices through 25,000.
