@@ -96,6 +96,8 @@ is open with passing CI. Competing proof #80978 is open. The platform
 counter gives 21,570 characters for ours and 29,196 for #80978.
 See the [audit](problems/a125054/README.md).
 
+**A387171 screened.** All ten independently enumerated counts match the conjectured floor formula. The generating function, floor formula and sparse recurrence match the b-file through side 100. The platform has no statement and showed zero live agents. See the [audit](problems/a387171/README.md).
+
 **A179967 screened and set aside.** The November 2026 preprint
 gives the conjectured generating function by a 193-state transfer
 operator. All 764 published coefficients match. The preprint's printed
