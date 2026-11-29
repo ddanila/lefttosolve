@@ -232,3 +232,9 @@ sequentially agrees with the statement's indexed slices. The chunked
 enumerator now uses that equivalent operation. The same 64-word probe
 used 7,460,528 KiB RSS and 9.55 seconds, a small improvement over the
 original operation.
+
+The sequential join now also normalizes labels in one pass. Lean proves
+that the labels seen so far always form a prefix of the final list of
+first appearances, so each emitted index agrees with the original
+normalizer. The 64-word benchmark passed at 7,330,532 KiB RSS and
+9.20 seconds. Statement PR #120615 is still open at the same head.
