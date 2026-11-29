@@ -87,35 +87,34 @@ def knight_strip_layers(moves, linear_form, max_depth, max_stage):
 
 
 def knight_interior_is_sealed(radius, moves, on, frontier, neighbors):
-    """Test whether any future birth chain can cross into depth greater than 20."""
+    """Check the local barrier separating the shallow and deep OFF cells."""
     def depth(position):
         x, y = map(abs, position)
         return min(2 * radius - max(x, y), 3 * radius - x - y)
 
     def passable(position):
-        return depth(position) >= 0 and position not in on and neighbors.get(position, 0) < 2
+        return position not in on and neighbors.get(position, 0) < 2
 
-    # Any step arriving from outside the octagon enters at depth at most six.
-    fringe = set()
+    def enters_deep(position):
+        x, y = position
+        for dx, dy in moves:
+            neighbor = (x + dx, y + dy)
+            if depth(neighbor) > 12 and passable(neighbor):
+                return True
+        return False
+
+    if any(enters_deep(position) for position in frontier):
+        return False
+
+    # A knight move changes fixed-octagon depth by at most three.
     edge = 2 * radius
     for x in range(edge + 1):
         top = min(edge, 3 * radius - x)
-        bottom = 0 if x >= edge - 6 else max(0, min(edge - 6, 3 * radius - x - 6))
+        bottom = 0 if x >= edge - 12 else max(0, min(edge - 12, 3 * radius - x - 12))
         for y in range(bottom, top + 1):
-            fringe.update((sign_x * x, sign_y * y)
-                          for sign_x in (-1, 1) for sign_y in (-1, 1))
-    fringe.update((x + dx, y + dy) for x, y in frontier for dx, dy in moves)
-    reached = {position for position in fringe if passable(position)}
-    pending = list(reached)
-    while pending:
-        x, y = pending.pop()
-        if depth((x, y)) > 20:
-            return False
-        for dx, dy in moves:
-            neighbor = (x + dx, y + dy)
-            if neighbor not in reached and passable(neighbor):
-                reached.add(neighbor)
-                pending.append(neighbor)
+            position = (x, y)
+            if depth(position) >= 10 and passable(position) and enters_deep(position):
+                return False
     return True
 
 

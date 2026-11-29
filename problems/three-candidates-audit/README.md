@@ -1042,26 +1042,37 @@ future births from the current birth layer to any later birth.
 Such a path cannot pass through an already ON cell after it leaves
 the current layer.
 
-Fix the current outer octagon. A path can enter it from outside only
-at depth at most six. Start a reachability search at all passable
-cells of depth at most six and all passable knight neighbors of the
-current birth layer. Restrict paths to passable cells in the octagon.
-If the search never reaches depth greater than twenty, no future
-birth can occur there. For a path that leaves and reenters the
-octagon, use its last entry as the start of the path segment in
-the search. This proves permanence even though passability
-ignores future collisions and overestimates which paths can occur.
+The sampled octagons have a stronger local barrier. Fix the
+current octagon and divide all cells, including exterior ones,
+at depth twelve. The audit checks two conditions:
 
-The audit tests this barrier at each sampled power of two from
-32 through 1024. For each passing sample, every cell deeper
-than twenty in the fixed octagon is already in its final state.
-The reachability test only needs shallow data if the current birth
-layer is known: any first crossing from depth at most twenty
-lands by depth 26, and its neighbor count can be read from the
-same generation's strips through depth 32. Thus one can try
-proving the barrier for all powers using strip data. The barrier
-at a preceding power would then remove its frozen core from
-the next power's interior problem, leaving an intervening
+1. No knight edge joins a passable cell of depth at most twelve
+   to a passable cell deeper than twelve.
+2. No knight neighbor of a cell in the current birth layer is
+   both passable and deeper than twelve.
+
+If a future birth occurs deeper than twelve, trace its birth
+path from the current layer. Its first step cannot enter that
+region by the second condition. A subsequent first entrance
+is impossible by the first condition. This keeps every cell
+deeper than twelve fixed for all future generations.
+
+A knight move changes fixed-octagon depth by at most three,
+since each defining inequality changes by at most three.
+Thus the first condition only needs source depths 10 to 12
+and targets through depth 15. Their neighbor counts can be
+computed from occupancy through depth 18. The audit reduces
+the source search to one quadrant by reflection symmetry,
+while taking all eight steps from each source.
+
+For the second condition, if the existing depth-twenty bound
+on the current frontier can be proved, target depths are at
+most 23 and neighbor counts need occupancy only through depth
+26. The audit verifies both local conditions using the full-grid
+state at each sampled power of two from 32 through 1024.
+This reduces the barrier part of an all-scale induction to
+fixed-width strip data. The old core could then be removed
+from the next power's interior problem, leaving an intervening
 annulus to analyze.
 
 The audit compares the full-grid and strip birth sets on both supporting
