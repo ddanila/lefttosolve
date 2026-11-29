@@ -33,9 +33,9 @@ def square_roots(d, primes, powers):
     return roots
 
 
-def primitive_chords(d, primes, powers):
+def primitive_chord_data(d, primes, powers):
     """Return all reduced chord ratios a/M with a²+d b²=M² and gcd(a,b)=1."""
-    ratios = set()
+    chords = set()
     for exponents in product(*(range(power + 1) for power in powers)):
         denominator = prod(prime ** power for prime, power in zip(primes, exponents))
         norm = denominator**2
@@ -46,9 +46,14 @@ def primitive_chords(d, primes, powers):
                     square, remainder = divmod(norm - chord**2, d)
                     complement = isqrt(square)
                     if not remainder and complement**2 == square and gcd(chord, complement) == 1:
-                        ratios.add(Fraction(chord, denominator))
+                        chords.add((chord, complement, denominator, exponents))
                 previous, chord = chord, previous % chord
-    return ratios
+    return chords
+
+
+def primitive_chords(d, primes, powers):
+    return {Fraction(chord, denominator)
+            for chord, _, denominator, _ in primitive_chord_data(d, primes, powers)}
 
 
 def sqrt_minus_two_generator(prime):
@@ -95,7 +100,41 @@ def check_sqrt_minus_two_bound():
     return 2 * weights[-1]
 
 
-def scan_fields(primes, powers, target, limit):
+def balance_bound(d, primes, chords):
+    # The optimizer proposes weights. The certificate below verifies them exactly.
+    from scipy.optimize import linprog
+
+    orientations = [next(iter(roots_prime_power(d, prime, 1)), 0) for prime in primes[1:]]
+    columns = []
+    for chord, complement, denominator, powers in chords:
+        vector = tuple(
+            power if (chord + complement * root) % prime == 0 else -power
+            for prime, root, power in zip(primes[1:], orientations, powers[1:])
+        )
+        ratio = Fraction(chord, denominator)
+        lower = ratio + ratio**3 / 6 + 3 * ratio**5 / 40
+        columns.append((*vector, lower))
+        columns.append((*(-value for value in vector), Fraction(3, 2)))
+
+    dimension = len(primes)
+    result = linprog(
+        [0] * (dimension - 1) + [1],
+        A_ub=[[-float(value) for value in column] for column in columns],
+        b_ub=[-1] * len(columns),
+        bounds=[(None, None)] * (dimension - 1) + [(0, None)],
+        method="highs",
+    )
+    if not result.success:
+        return None
+    weights = [Fraction(float(value)).limit_denominator(10_000) for value in result.x]
+    minimum = min(sum(weight * entry for weight, entry in zip(weights, column))
+                  for column in columns)
+    if minimum <= 0 or weights[-1] <= 0:
+        return None
+    return Fraction(22, 7) * weights[-1] / minimum
+
+
+def scan_fields(primes, powers, target, limit, use_balance):
     squarefree = bytearray(b"\1") * (limit + 1)
     for base in range(2, isqrt(limit) + 1):
         square = base**2
@@ -110,9 +149,13 @@ def scan_fields(primes, powers, target, limit):
         if split_count < 2:
             continue
         tested += 1
-        ratios = primitive_chords(d, primes, powers)
-        if ratios and Fraction(22, 7) // min(ratios) >= target:
-            unresolved.append(d)
+        chords = primitive_chord_data(d, primes, powers)
+        if chords:
+            shortest = min(Fraction(chord, denominator) for chord, _, denominator, _ in chords)
+            if Fraction(22, 7) // shortest >= target:
+                bound = balance_bound(d, primes, chords) if use_balance else None
+                if bound is None or bound >= target:
+                    unresolved.append(d)
         roots_prime_power.cache_clear()
     return tested, unresolved
 
@@ -120,12 +163,13 @@ def scan_fields(primes, powers, target, limit):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--balance", action="store_true")
     args = parser.parse_args()
     fields = (2, 3, 5, 6, 7, 10, 11, 13, 15, 19, 23, 31, 43, 67, 163)
     cases = (((2, 5, 41, 61), (1, 3, 4, 3)), ((2, 17, 89, 97), (1, 4, 4, 4)))
     for (primes, powers), target in zip(cases, (277, 425)):
         if args.limit is not None:
-            tested, unresolved = scan_fields(primes, powers, target, args.limit)
+            tested, unresolved = scan_fields(primes, powers, target, args.limit, args.balance)
             print(f"{primes[1:]} {tested=} unresolved={len(unresolved)}")
             print("Fields requiring an angle relation bound:", *unresolved)
             continue

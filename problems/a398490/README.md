@@ -343,3 +343,17 @@ least two split primes, excluding the separately checked d=2,
 the scan tests 2,753 fields at the smaller radius and 2,938
 at the larger radius. The shortest-chord bound leaves 127 and
 192 fields, respectively, for an angle-relation check.
+
+Adding `--balance` rules out all 319 previously unresolved fields
+in that scan. For each chord the code signs the exponent of each
+odd split prime according to which prime ideal divides its
+primitive rotation numerator. These signed exponents sum to zero
+in a rational angle block by unique ideal factorization. A major
+arc reverses those signs. The checker seeks a positive angular
+weight Q and prime weights whose score on each chord is positive.
+For minor angles it uses the rational lower bound
+`asin(s) ≥ s+s³/6+3s⁵/40`, and for major angles it uses 3/2.
+It verifies all scores as rational numbers. If their minimum is
+m, summing gives at most `(22/7) Q/m` sides in a full polygon of
+that field. The solver only proposes weights, and no floating-point
+result is used as an upper bound without exact verification.
