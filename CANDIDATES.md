@@ -21,7 +21,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 | A343017 | Improve the exponential upper bound for the subset-sum gap sequence | No matching PR. The source proves its existing bound using reflected gaps. The sharper claim gives no target rate, and an additional uniform gap estimate is needed |
 | A284516 | Every intrinsically possible number occurs in the digit-gap sequence | No competing PR found. The source shows that a locally legal choice may have no continuation. A uniform argument about lexicographic infinite extensions is needed |
 | A401163 | Prime splitting reaches a terminal prime | The source also defines primes with no legal split, so the positive-length claim needs its domain specified. An exploratory search below 10,000 found no finite closed reachable set from a prime with a legal split |
-| A359009 | Classify crossings and digons of the diameter-circle arrangement | The odd crossing assertion follows from the merged A358782 theorem. The digon counts require a separate face-classification argument |
+| A359009 | Classify crossings and digons of the diameter-circle arrangement | The odd crossing assertion is already formalized in the merged A358782 statement. The digon counts require a separate face-classification argument |
 
 ## Dropped leads
 
