@@ -48,4 +48,25 @@ theorem canonical_faro_join (left right : List ℕ) (hd : left.Disjoint right)
   rw [← hleft, ← hright, ← map_faro]
   exact (canonical_map_on _ _ hinj).symm
 
+theorem canonical_append_disjoint (left right : List ℕ) (hd : left.Disjoint right) :
+    canonical (left ++ right) =
+      canonical left ++ (canonical right).map (· + left.eraseDups.length) := by
+  have hremove : right.removeAll left = right := by
+    apply List.filter_eq_self.mpr
+    intro a ha
+    have hnot : a ∉ left := fun hl => hd hl ha
+    simp [hnot]
+  have hdedup : (left ++ right).eraseDups = left.eraseDups ++ right.eraseDups := by
+    rw [List.eraseDups_append, hremove]
+  simp only [canonical, hdedup, List.map_append, List.map_map]
+  congr 1
+  · apply List.map_congr_left
+    intro a ha
+    exact List.idxOf_append_of_mem (List.mem_eraseDups.mpr ha)
+  · apply List.map_congr_left
+    intro a ha
+    have hnot : a ∉ left.eraseDups := fun hl => hd (List.mem_eraseDups.mp hl) ha
+    rw [List.idxOf_append_of_notMem hnot]
+    exact Nat.add_comm _ _
+
 end A394819

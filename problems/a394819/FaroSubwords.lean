@@ -58,6 +58,18 @@ theorem canonical_full_subword {n width : ℕ} (hw : 0 < width) {word : List ℕ
   rw [← hi, canonical_count word ha]
   exact hh a ha
 
+theorem fullLabelWords_length {n width : ℕ} (hw : 0 < width) {word : List ℕ}
+    (h : word ∈ fullLabelWords n width) : word.length = n * width := by
+  obtain ⟨deck, hg, hword⟩ := lift_generated_labels hw h.1
+  have hp := (full_perm_iff_label_count hw hg).mpr (by rw [hword]; exact h.2)
+  rw [← hword, List.length_map, hp.length_eq, List.length_range]
+
+theorem subword_length {n width : ℕ} (hw : 0 < width) {word : List ℕ}
+    (hg : LabelGenerated n width word) (hh : ∀ a ∈ word, word.count a = width) :
+    word.length = word.eraseDups.length * width := by
+  have h := fullLabelWords_length hw (canonical_full_subword hw hg hh).1
+  simpa only [canonical, List.length_map] using h
+
 /-- An active label in a generated word has multiplicity divisible by the
 block width, even before imposing that all blocks occur once. -/
 theorem label_count_dvd {n width : ℕ} (hw : 0 < width) {word : List ℕ}
