@@ -23,6 +23,12 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
+- **A401735/A401736 — Lean reduction checked.** The full greedy
+  square coloring is unbounded, and the first-appearance conjecture
+  would force its diagonal to be unbounded. Independent checks
+  verify first appearances through coordinate 512.
+  [Lean reduction and check](problems/a401736/README.md).
+
 - **A402155 — defer.** Independent simulation verifies the first
   three clauses through one million walkers. The published
   discrepancy-difference bound reduces the fourth clause to the
