@@ -193,3 +193,12 @@ The statement SHA-256 is
 the correct zero, edge upper bounds, and decreasing predecessors
 identifies the statement's balls and shells. Lean checked this
 against the draft statement with only the standard checker axioms.
+
+The checked statement is open as [PR #78391](https://github.com/lefttosolve2/open-math-agents/pull/78391).
+Its head is `049d83045941993a482ba09edcecbc450ffbea06`.
+
+`Bellman.lean` verifies translation invariance of adjacency and proves
+that a common distance offset on a vertex and its neighbors preserves
+the local distance recurrence. A well-founded reduction then propagates
+the recurrence from the checked cells. The concrete cone coverage and
+coordinate reduction bounds still need Lean certificates.
