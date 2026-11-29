@@ -1075,6 +1075,71 @@ fixed-width strip data. The old core could then be removed
 from the next power's interior problem, leaving an intervening
 annulus to analyze.
 
+### The passable-edge cut at every power of two
+
+The [strip-only certificate](check_knight_edge_cut.py) establishes
+the first local barrier condition for every power of two from
+generation 32. It covers the sector `x≥y≥0` by symmetry and
+takes every knight step from each source. A source of minimum
+depth 10 through 12 lies on at least one of the following lines,
+with `d=10,11,12`:
+
+- `x=2k−d`, with `0≤y≤min(x,k+d−10)`.
+- `x=k+j, y=2k−d−j`, with `ceil((k−d)/2)≤j≤k−10`.
+
+Both passability tests use occupancy at most two moves from the
+source. In its chosen supporting form these queries have depth
+at most 18, so the exact depth-eighteen reconstructions suffice.
+The certificate evaluates both line families at
+`k=31,63,127,255,511,1023`. It uses direct strip evolution for
+the first three and the proved reset reconstruction for the
+last three.
+
+For larger powers, write `k_0=1023`. The difference
+`k−k_0` is a multiple of 1024. Each tested configuration reduces
+to one at `k_0` as follows.
+
+- For a vertical source with `y≤32`, keep the same ordinate.
+  For `y≥k−32`, keep the same difference `y−k`. Otherwise
+  choose a representative in `[33,k_0−33]` congruent to `y`
+  modulo 512. This reference interval contains every residue.
+  At all queried points, `x` remains the larger absolute
+  coordinate. Close to the corner `y≈k` both depth values
+  agree after translation. Away from the corner, the diagonal
+  depth exceeds 12 at the source and each one-step target, so
+  the cut test depends only on their vertical depths.
+- For a diagonal source with `j≥k−32`, keep the same
+  difference `j−k`. Otherwise choose a representative in
+  `[ceil((k_0−d)/2), k_0−33]` congruent to `j` modulo 64.
+  The corner translation preserves both depths for the source
+  and its targets. In the other range both absolute coordinates
+  stay far enough from the vertical supporting lines that
+  the cut test depends only on diagonal depth.
+
+These reductions preserve occupancy queries. In the vertical
+reconstruction a query at shifted ordinate `q` depends on
+initial indices in `[q−304,q+18]`. Every query lies within
+four ordinate units of the source. Thus its input window is
+past the left endpoint for `k≥1023`. Away from the corner,
+`y≤k−33` puts the right end of the window below the first
+missing base `2k+2`, leaving the same period-512 pattern.
+Near the corner, both the query and the right endpoint
+translate by `2(k−k_0)`, preserving the truncated pattern.
+For the diagonal reconstruction the window is
+`[j−63,j+18]` at the query index, which differs from the
+source by at most four. Again the left endpoint is out of
+range. For `j≤k−33` the right end stays below the first
+missing base `k+1`, leaving a period-64 pattern. Near the
+corner the query and right endpoint translate by `k−k_0`.
+The certified strip rules, including all reset substitutions,
+commute with these index translations. Thus the source and
+target tests have the same results as their representatives.
+
+The remaining barrier condition concerns successors of the
+current birth layer. The edge cut by itself prevents future
+birth paths from entering from the exterior, but paths starting
+at an interior birth still require a separate exclusion.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
