@@ -34,6 +34,14 @@ interiors at height at least two and the endpoints at least one
 gives the Lean-checked lower bound
 `2 * (n - 1) + (n - 3) / 2` for n ≥ 3, with natural division.
 
+A stronger bound counts all distance-two sightlines forced by
+height-two rooftops with two interior neighbors. These sightlines
+are distinct. If L of the n−4 eligible centers have height two,
+the budget above 2(n−1) is at least 2L by edge counting and at
+least n−4−L by counting taller centers. Combining the bounds
+gives 3B + 14 ≥ 8n for every valid budget B at n ≥ 5.
+Lean checks the sightline injection and the resulting inequality.
+
 The checker enumerates budgets in increasing order and extends
 each candidate left to right. A new rooftop is visible from an
 earlier one precisely when its slope is at least the greatest

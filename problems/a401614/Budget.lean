@@ -169,6 +169,15 @@ private theorem sees_next {n : ℕ} (h : Fin n → ℕ) {i j : Fin n}
     (hij : i.val + 1 = j.val ∨ j.val + 1 = i.val) : Sees h i j :=
   path_le_visibility h (SimpleGraph.pathGraph_adj.mpr hij)
 
+private theorem height_ge_one_of_neighbor {n : ℕ} {h : Fin n → ℕ} (hv : Valid h)
+    {i j : Fin n} (hij : i.val + 1 = j.val ∨ j.val + 1 = i.val) : 1 ≤ h i := by
+  have hh := height_ge_of_seen hv i {j} (by
+    intro k hk
+    simp at hk
+    subst k
+    exact sees_next h hij)
+  simpa using hh
+
 private theorem interior_height_ge_two {n : ℕ} {h : Fin n → ℕ} (hv : Valid h)
     (i : Fin n) (hl : 0 < i.val) (hr : i.val + 1 < n) : 2 ≤ h i := by
   let l : Fin n := ⟨i.val - 1, by omega⟩
@@ -185,6 +194,38 @@ private theorem interior_height_ge_two {n : ℕ} {h : Fin n → ℕ} (hv : Valid
     · exact sees_next h (Or.inr (by change i.val - 1 + 1 = i.val; omega))
     · exact sees_next h (Or.inl rfl))
   simpa [hne] using hb
+
+private theorem sees_across_two {n : ℕ} (h : Fin n → ℕ) (a : ℕ) (ha : a + 2 < n)
+    (hi : 2 ≤ h ⟨a, by omega⟩) (hj₂ : h ⟨a + 1, by omega⟩ = 2)
+    (hk : 2 ≤ h ⟨a + 2, ha⟩) :
+    Sees h ⟨a, by omega⟩ ⟨a + 2, ha⟩ := by
+  let i : Fin n := ⟨a, by omega⟩
+  let j : Fin n := ⟨a + 1, by omega⟩
+  let k : Fin n := ⟨a + 2, ha⟩
+  change Sees h i k
+  change 2 ≤ h i at hi
+  change h j = 2 at hj₂
+  change 2 ≤ h k at hk
+  refine ⟨?_, fun m hm => ?_⟩
+  · intro he
+    have heval := congrArg Fin.val he
+    change a = a + 2 at heval
+    omega
+  · have hmval : m.val = a + 1 := by
+      change a < m.val ∧ m.val < a + 2 ∨ a + 2 < m.val ∧ m.val < a at hm
+      omega
+    have he : m = j := Fin.ext hmval
+    subst m
+    rw [hj₂]
+    change (2 : ℤ) * |(↑(a + 2) : ℤ) - ↑a| ≤
+      (h i : ℤ) * |(↑(a + 2) : ℤ) - ↑(a + 1)| +
+      (h k : ℤ) * |(↑(a + 1) : ℤ) - ↑a|
+    push_cast
+    rw [show (a : ℤ) + 2 - a = 2 by omega,
+      show (a : ℤ) + 2 - (a + 1) = 1 by omega,
+      show (a : ℤ) + 1 - a = 1 by omega]
+    norm_num
+    omega
 
 /-- Two neighboring interior rooftops have total height at least five
 if a third interior rooftop follows them. -/
@@ -208,23 +249,7 @@ theorem adjacent_interior_budget {n : ℕ} {h : Fin n → ℕ} (hv : Valid h)
   have hl_j := hne (x := l) (y := j) (by change a - 1 < a + 1; omega)
   have hl_k := hne (x := l) (y := k) (by change a - 1 < a + 2; omega)
   have hj_k := hne (x := j) (y := k) (by change a + 1 < a + 2; omega)
-  have hsee : Sees h i k := by
-    refine ⟨hne (by change a < a + 2; omega), fun m hm => ?_⟩
-    have hmval : m.val = a + 1 := by
-      change a < m.val ∧ m.val < a + 2 ∨ a + 2 < m.val ∧ m.val < a at hm
-      omega
-    have he : m = j := Fin.ext hmval
-    subst m
-    rw [hj₂]
-    change (2 : ℤ) * |(↑(a + 2) : ℤ) - ↑a| ≤
-      (h i : ℤ) * |(↑(a + 2) : ℤ) - ↑(a + 1)| +
-      (h k : ℤ) * |(↑(a + 1) : ℤ) - ↑a|
-    push_cast
-    rw [show (a : ℤ) + 2 - a = 2 by omega,
-      show (a : ℤ) + 2 - (a + 1) = 1 by omega,
-      show (a : ℤ) + 1 - a = 1 by omega]
-    norm_num
-    omega
+  have hsee := sees_across_two h a (by omega) hi hj₂ hk
   have hb := height_ge_of_seen hv i {l, j, k} (by
     intro m hm
     simp at hm
@@ -243,12 +268,7 @@ theorem paired_budget_lower_bound {n : ℕ} {h : Fin n → ℕ} (hn : 3 ≤ n) (
   have f_one (a b : ℕ) (ha : a < n) (hb : b < n)
       (hab : a + 1 = b ∨ b + 1 = a) : 1 ≤ f a := by
     rw [hs a ha]
-    have hh := height_ge_of_seen hv ⟨a, ha⟩ {⟨b, hb⟩} (by
-      intro j hj
-      simp at hj
-      subst j
-      exact sees_next h hab)
-    simpa using hh
+    exact height_ge_one_of_neighbor hv (j := ⟨b, hb⟩) hab
   have hprefix (p : ℕ) (hp : p ≤ (n - 3) / 2) :
       5 * p + 1 ≤ ∑ a ∈ Finset.range (2 * p + 1), f a := by
     induction p with
@@ -287,6 +307,120 @@ theorem paired_budget_lower_bound {n : ℕ} {h : Fin n → ℕ} (hn : 3 ≤ n) (
   rw [hsum, show n = (n - 1) + 1 by omega, Finset.sum_range_succ]
   simp only [show n - 1 + 1 = n by omega]
   change 2 * (n - 1) + p ≤ _
+  omega
+
+/-- A height-two center forces a distinct edge joining its two neighbors.
+Counting these edges and the taller centers gives a lower bound of slope eight thirds. -/
+theorem chord_budget_lower_bound {n : ℕ} {h : Fin n → ℕ} (hn : 5 ≤ n) (hv : Valid h) :
+    8 * n ≤ 3 * (∑ i, h i) + 14 := by
+  classical
+  let m := n - 4
+  let center (i : Fin m) : Fin n := ⟨i.val + 2, by have := i.isLt; dsimp [m] at this; omega⟩
+  let low : Finset (Fin m) := Finset.univ.filter fun i => h (center i) = 2
+  let tall : Finset (Fin m) := Finset.univ.filter fun i => h (center i) ≠ 2
+  have hcounts : low.card + tall.card = m := by
+    simpa [low, tall] using
+      (Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin m)))
+        (p := fun i => h (center i) = 2))
+  let G := visibility h
+  let P := SimpleGraph.pathGraph n
+  let chord (i : Fin m) : Sym2 (Fin n) :=
+    s(⟨i.val + 1, by have := i.isLt; dsimp [m] at this; omega⟩,
+      ⟨i.val + 3, by have := i.isLt; dsimp [m] at this; omega⟩)
+  have hchord : Function.Injective chord := by
+    intro i j he
+    apply Fin.ext
+    change s((⟨i.val + 1, _⟩ : Fin n), ⟨i.val + 3, _⟩) =
+      s(⟨j.val + 1, _⟩, ⟨j.val + 3, _⟩) at he
+    rcases Sym2.eq_iff.mp he with ⟨he, _⟩ | ⟨he, he₂⟩
+    · have h₁ := congrArg Fin.val he
+      change i.val + 1 = j.val + 1 at h₁
+      omega
+    · have h₁ := congrArg Fin.val he
+      have h₂ := congrArg Fin.val he₂
+      change i.val + 1 = j.val + 3 at h₁
+      change i.val + 3 = j.val + 1 at h₂
+      omega
+  have hchords : low.image chord ⊆ G.edgeFinset \ P.edgeFinset := by
+    intro e he
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp he
+    have hn₄ : i.val + 4 < n := by have := i.isLt; dsimp [m] at this; omega
+    have hlow : h (center i) = 2 := (Finset.mem_filter.mp hi).2
+    have h₁ : 2 ≤ h ⟨i.val + 1, by omega⟩ := interior_height_ge_two hv _
+      (by change 0 < i.val + 1; omega) (by change i.val + 1 + 1 < n; omega)
+    have h₃ : 2 ≤ h ⟨i.val + 3, by omega⟩ := interior_height_ge_two hv _
+      (by change 0 < i.val + 3; omega) (by change i.val + 3 + 1 < n; omega)
+    refine Finset.mem_sdiff.mpr ⟨?_, ?_⟩
+    · rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]
+      exact sees_across_two h (i.val + 1) (by omega) h₁ hlow h₃
+    · rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet, SimpleGraph.pathGraph_adj]
+      change ¬ (i.val + 1 + 1 = i.val + 3 ∨ i.val + 3 + 1 = i.val + 1)
+      omega
+  have hlo := Finset.card_le_card hchords
+  rw [Finset.card_image_of_injective _ hchord, Finset.card_sdiff_of_subset
+    (SimpleGraph.edgeFinset_mono (path_le_visibility h))] at hlo
+  change low.card ≤ G.edgeFinset.card - P.edgeFinset.card at hlo
+  have hpath : n ≤ P.edgeFinset.card + 1 := by
+    have hc : P.Connected := by
+      dsimp [P]
+      cases n with
+      | zero => omega
+      | succ k => exact SimpleGraph.pathGraph_connected k
+    have hb := hc.card_vert_le_card_edgeSet_add_one
+    rw [Nat.card_fin, Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card] at hb
+    exact hb
+  have he := budget_eq_twice_edges hv
+  change (∑ i, h i) = 2 * Nat.card G.edgeSet at he
+  rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card] at he
+  let f (a : ℕ) := if ha : a < n then h ⟨a, ha⟩ else 0
+  have hf (a : ℕ) (ha : a < n) : f a = h ⟨a, ha⟩ := dif_pos ha
+  have f_one (a b : ℕ) (ha : a < n) (hb : b < n)
+      (hab : a + 1 = b ∨ b + 1 = a) : 1 ≤ f a := by
+    rw [hf a ha]
+    exact height_ge_one_of_neighbor hv (j := ⟨b, hb⟩) hab
+  have hs : tall.card + 2 * m ≤ ∑ i : Fin m, h (center i) := by
+    calc
+      tall.card + 2 * m = ∑ i : Fin m, ((if i ∈ tall then 1 else 0) + 2) := by
+        simp [Finset.sum_add_distrib, Nat.mul_comm]
+      _ ≤ _ := by
+        apply Finset.sum_le_sum
+        intro i _
+        have hi := i.isLt
+        dsimp [m] at hi
+        have hb := interior_height_ge_two hv (center i)
+          (by change 0 < i.val + 2; omega) (by change i.val + 2 + 1 < n; omega)
+        split
+        · rename_i ht
+          have hne : h (center i) ≠ 2 := (Finset.mem_filter.mp ht).2
+          omega
+        · omega
+  have hcenter : (∑ i : Fin m, h (center i)) = ∑ a ∈ Finset.range m, f (2 + a) := by
+    rw [← Fin.sum_univ_eq_sum_range]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [hf _ (by have := i.isLt; dsimp [m] at this; omega)]
+    congr 1
+    apply Fin.ext
+    simp [center, Nat.add_comm]
+  rw [hcenter] at hs
+  have h₀ := f_one 0 1 (by omega) (by omega) (Or.inl rfl)
+  have hlast := f_one (n - 1) (n - 2) (by omega) (by omega) (Or.inr (by omega))
+  have h₂ (a : ℕ) (ha : 0 < a) (hb : a + 1 < n) : 2 ≤ f a := by
+    rw [hf a (by omega)]
+    exact interior_height_ge_two hv _ ha hb
+  have hfirst := h₂ 1 (by decide) (by omega)
+  have hpen := h₂ (n - 2) (by omega) (by omega)
+  have hsum : (∑ i, h i) = ∑ a ∈ Finset.range n, f a := by
+    rw [← Fin.sum_univ_eq_sum_range]
+    exact Finset.sum_congr rfl fun i _ => (hf i.val i.isLt).symm
+  have hsplit : (∑ a ∈ Finset.range n, f a) =
+      f 0 + f 1 + (∑ a ∈ Finset.range m, f (2 + a)) + f (n - 2) + f (n - 1) := by
+    conv_lhs => rw [show n = n - 1 + 1 by omega, Finset.sum_range_succ]
+    rw [show n - 1 = n - 2 + 1 by omega, Finset.sum_range_succ,
+      show n - 2 = 2 + m by dsimp [m]; omega, Finset.sum_range_add]
+    simp [Finset.sum_range_succ, show 2 + m = n - 2 by dsimp [m]; omega]
+  rw [hsplit] at hsum
+  dsimp [m] at hcounts hs hsum
   omega
 
 end A401614
