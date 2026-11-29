@@ -1410,6 +1410,40 @@ every layer at the four sampled scales from 32 through
 256. The last portion, where both reflected seeds can
 influence the same target, remains to be analyzed.
 
+### The frozen core forces a corner crossing
+
+Seed-dependent differences can travel only through cells allowed
+to change. The frozen core has identical, constant occupancy
+in every seed model. The preceding separation bound can therefore
+be strengthened by using the old core as an obstacle along the
+causal path, as well as at its target.
+
+Put `X=2t−14`. Consider a path of at most `h<t` steps from
+the diagonal seed `(t,2t)` to a target with `x≥X`. At its
+first crossing of `x=X`, write `Y` for the ordinate of the
+first cell with `x≥X`. The preceding cell has `X−2≤x<X`
+and positive ordinate, since the path could not reach `y=0`
+in fewer than `t` steps. It lies outside the frozen core.
+Its ordinate must be at least `t`: either the ordinate is
+at least `X`, or its coordinate sum is at least `3t−15`,
+which gives `y≥t` from `x≤X−1`. Hence `Y≥t−2`.
+
+Reaching that crossing takes at least `(X−Y+t)/3` steps by
+the change in `x−y` from the diagonal seed. Reaching the target
+ordinate then takes at least `(Y−y)/2` more. Thus
+`h≥7t/6−5−y/2`. Combining this with the axis seed's bound
+`y≤2h−t` gives `12h≥10t−30`. For targets with `x<X`,
+the old diagonal support requires `x+y≥3t−15`, so the
+earlier necessary inequality `7h≥6t−15` still applies.
+
+The pair verifier now uses the larger of the old horizon and
+the one given by `12h<10t−30` and `7h<6t−15`. The new
+bound reaches five sixths of a transfer up to an additive
+constant. At the final layer it also narrows the possible
+mixed region on the vertical side to ordinates
+`y≥t/3−8`; below that, the diagonal seed cannot have a
+causal path around the old corner.
+
 ### Mixed reflection effects at the final layer
 
 For every sector cell through the final transfer step, only the

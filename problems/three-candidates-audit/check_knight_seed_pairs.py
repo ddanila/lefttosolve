@@ -22,7 +22,8 @@ def pair_layers(k, shell, seeds, steps):
 
 def pair_horizon(generation):
     geometric = min((4 * generation - 10) // 5, (6 * generation - 9) // 7)
-    return max(3 * generation // 4, geometric)
+    gated = min((10 * generation - 19) // 12, (6 * generation - 9) // 7)
+    return max(3 * generation // 4, geometric, gated)
 
 
 def paired_sector_layers(generation):
