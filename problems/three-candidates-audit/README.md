@@ -439,6 +439,45 @@ depths are 4, 2 and 0, respectively. Since diagonal depth five
 is impossible by parity, this proves no minimum-depth-five
 births at powers of two from generation eight onward.
 
+### The diagonal depth-six strip
+
+In diagonal coordinates `d=3k−x−y` and `j=x−k`, persistence
+sends `(d,j)` to `(d+3,j−1)`. The move `(dx,dy)` sends a neighbor
+contribution to `(d+3−dx−dy,j+dx−1)`. The [depth-six certificate](check_diagonal_depth_six.py)
+uses these rules, retaining occupancy through depth six.
+
+At a block start `r>0` divisible by four, the only positive-depth
+birth row not already known to vanish is depth six. To test its
+reset, assume it vanishes at `r`. Retained occupancy at `r` comes
+from births through depth three at `r−1` and the outer row at
+`r−2`. Depth three has no births by parity. Depth two and the
+outer row can be reconstructed from the outer row at `r−4`
+because the depth-two birth row at `r−4` is empty. Running the
+strip for four steps from that outer row alone therefore gives
+the correct retained occupancy. At `r` keep this occupancy and
+the new outer row before running the next block.
+
+An update can depend on indices from `j−1` to `j+3`. Thus
+the combined eight steps depend only on `[j−8,j+24]` of the
+initial outer row, supported at multiples of four. Over the four
+output residues, all possible inputs are among −8, −4, …, 24.
+The certificate exhausts their 512 assignments and gives a
+zero depth-six birth row at the next reset. The seed check starts
+the induction.
+
+At power-of-two generation `t=k+1≥8`, use the outer row at
+`k−7`, supported at `0,8,…,k−7`. The certificate gives the
+depth-six support `{−6,k} ∪ {j ∈ [0,k−6] : j ≡ 0,1 mod 4}`.
+Its interval checks through endpoint 64 cover the endpoint and
+interior cases by locality: the seven-step windows span at
+most 28 indices in difference, and translation by eight
+preserves both input and output periods. In the sector, to
+have minimum depth six one needs `(k−5)/2 ≤ j ≤ k−6`.
+Writing `t=8m` gives an interval from `4m−3` to `8m−7`,
+with exactly `2m−1=t/4−1` supported indices. This establishes
+the diagonal contribution. Additional contributions from the
+vertical depth-six line still need to be excluded.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
