@@ -110,3 +110,14 @@ The resulting coefficient counts agree with the constructive
 families through side 50 and with the conjectured total through
 side 200. The cardinality and collision lemmas in
 [Split.lean](Split.lean) use only standard axioms.
+
+## Verified three-tile construction
+
+For positive h, k and l, Lean checks the three placements
+inside the triangle of side h+k+l. The rotations are 4, 0
+and 2 in 60-degree units. Simplifying the edge tests gives
+regions separated by the lines x=h, y=k and x+y=h+k.
+No unit-face centroid lies on any of those lattice lines.
+Lean verifies that each board face falls in exactly one
+region and that all the tile vertices lie in the board.
+[Lean proof](Geometry.lean).
