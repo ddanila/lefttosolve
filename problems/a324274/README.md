@@ -212,3 +212,12 @@ for every affected start through label 50,000. The literature,
 settled-elsewhere and pinned-library searches found no existing
 proof of the classification. The companion statement remains
 open and has no matching proof PR.
+
+## Lean progress
+
+Lean checks the infinite top-row walk and agreement after a fresh
+arrival at square 2. It checks that every initial descent reaches
+a turning form, and that all left-edge and corner turns stop or
+lead to the known infinite walk. The exact possible visit histories
+at a top-edge turn are also proved. The remaining Lean work is to
+verify the continuations from those histories.

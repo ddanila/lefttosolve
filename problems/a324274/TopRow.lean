@@ -101,8 +101,9 @@ theorem square_two_infinite : Infinite (1, 0) := by
   rw [square_two_top]
   rfl
 
-theorem advance_history {s r : State} (h : advance s = some r) :
-    r.2 = insert r.1 s.2 ∧ r.1 ∉ s.2 := by
+theorem advance_spec {s r : State} (h : advance s = some r) :
+    r.2 = insert r.1 s.2 ∧
+      (label r.1 % 2 ≠ label s.1 % 2 ∧ r.1 ∉ s.2) := by
   unfold advance at h
   cases he : (destinations s.1).find? (fun q =>
       decide (label q % 2 ≠ label s.1 % 2 ∧ q ∉ s.2)) with
@@ -113,7 +114,7 @@ theorem advance_history {s r : State} (h : advance s = some r) :
     rw [he] at h
     simp only [Option.map_some, Option.some.injEq] at h
     subst r
-    exact ⟨rfl, hf.2⟩
+    exact ⟨rfl, hf⟩
 
 theorem run_visited {p q : Square} {s : State} {i t : ℕ}
     (ht : run p t = some s) (hi : squareAt p i = some q) (hit : i ≤ t) :
@@ -133,7 +134,7 @@ theorem run_visited {p q : Square} {s : State} {i t : ℕ}
     | none => simp [he] at ht
     | some v =>
       have ha : advance v = some s := by simpa [he] using ht
-      rw [(advance_history ha).1]
+      rw [(advance_spec ha).1]
       by_cases h : i = t + 1
       · subst i
         have hq : s.1 = q := by
@@ -154,7 +155,7 @@ theorem earlier_square_ne {p q : Square} {s : State} {i t : ℕ}
       have ha : advance v = some s := by simpa [he] using ht
       have hmem := run_visited he hi (by omega : i ≤ t)
       intro hq
-      exact (advance_history ha).2 (hq ▸ hmem)
+      exact (advance_spec ha).2.2 (hq ▸ hmem)
 
 theorem escape_from_topBlock {p : Square} {t : ℕ} {s : State}
     (ht : run p t = some s) (hs : TopBlock 0 s) :
