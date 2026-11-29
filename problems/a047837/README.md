@@ -161,3 +161,11 @@ rows by reflection and greedy completion, and checks every
 entry exactly. It succeeds for (m=1,ldots,8), through
 (n=25) in this residue class. A uniform signed selection
 and constructions for the other residue classes remain open.
+
+## Competing proof
+
+At 08:24 UTC on November 29, 2026, Matt Gaiser submitted
+[proof PR #74764](https://github.com/lefttosolve2/open-math-agents/pull/74764).
+Its proof uses a suffix induction with three modes, a finite transition
+table, and a large-parameter arithmetic certificate. CI was pending
+when checked. Our complementary-pair construction is set aside.

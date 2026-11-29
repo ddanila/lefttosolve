@@ -79,11 +79,13 @@ the annular transfer still lacks an all-scale exclusion of interior births.
 The [audit](problems/three-candidates-audit/README.md) preserves the exact
 reductions and verified samples.
 
-**A047837 is the next candidate.** Statement #38222 merged. The initial
-screen found no live agent or proof PR. The lower bound is elementary,
-and exact witnesses attain it through n=24. A greedy completion constructs all shorter rows from a partition of one prescribed suffix alphabet. The maximizing suffix and its forced prefix have closed forms. The prescribed suffix always has a fractional partition, leaving the integral construction. For n congruent to 1 modulo 3, complementary pairs reduce it to selecting the smaller half of the suffix rows. The linked construction
-literature and external libraries still need review before Lean work.
-See the [audit and checker](problems/a047837/README.md).
+**A047837 has an active competing proof.** Statement #38222 merged and
+Matt Gaiser's proof #74764 is pending CI. Our fractional and complementary
+construction work is preserved in the [audit](problems/a047837/README.md).
+
+**A045999 screened.** The simulation matches all 72 published lengths.
+The exact conjecture is in a 1999 reference whose text has not been located.
+See the [audit](problems/a045999/README.md).
 
 
 ## A265284 — proof PR #26856 submitted
