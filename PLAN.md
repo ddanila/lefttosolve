@@ -26,7 +26,9 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 - **A400649 — Lean reduction checked.** Consecutive Newton
   first-hit times differ by at most one, so every strict decrease
   counts toward the target. Exact arithmetic verifies the first
-  14 listed dip indices. Infinitude remains open.
+  14 listed dip indices. Lean also proves an exact backward
+  threshold recurrence and reformulates dips as threshold crossings.
+  Infinitude remains open.
   [Lean reduction and check](problems/a400649/README.md).
 
 - **A401314 — Lean reduction checked.** The accelerated map

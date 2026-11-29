@@ -32,3 +32,15 @@ by exhaustive search through q = 99,999 and checks the first
 14 published examples individually by exact arithmetic.
 
 Run `python3 problems/a400649/check_dips.py` to reproduce the check.
+
+## Backward thresholds
+
+Let L(q,k) be the largest initial gap that reaches zero in k
+steps. Lean verifies L(q,0) = 0 and the recurrence
+L(q,k+1) = t + isqrt(t² + 2qt − 1), where t = L(q,k) + 1.
+The subtraction of one comes from the strict inequality before
+taking the integer square root. The exact platform statement is
+equivalent to infinitely many q for which some k satisfies both
+q²−q > L(q,k) and (q+1)²−(q+1) ≤ L(q+1,k). The checker compares
+the backward recurrence with direct iteration throughout the
+tested prefix and at both indices of every listed dip.

@@ -161,4 +161,89 @@ theorem target_iff_infinitely_many_strict_decreases :
   change Set.Infinite _ ↔ Set.Infinite _
   rw [he]
 
+/-- The largest gap that one step sends to at most m. -/
+def inverseGap (q m : ℕ) : ℕ :=
+  let t := m + 1
+  t + Nat.sqrt (t ^ 2 + 2 * q * t - 1)
+
+private theorem gap_le_iff (q d m : ℕ) (hq : 0 < q) :
+    gap q d ≤ m ↔ d ≤ inverseGap q m := by
+  let t := m + 1
+  have ht : 0 < t := by dsimp [t]; omega
+  have hm : 1 ≤ t ^ 2 + 2 * q * t := by
+    have hpos : 0 < t ^ 2 + 2 * q * t := by positivity
+    omega
+  change d ^ 2 / (2 * (q + d)) ≤ m ↔ d ≤ t + Nat.sqrt (t ^ 2 + 2 * q * t - 1)
+  rw [← Nat.lt_succ_iff, Nat.div_lt_iff_lt_mul (by omega : 0 < 2 * (q + d))]
+  change d ^ 2 < t * (2 * (q + d)) ↔ d ≤ t + Nat.sqrt (t ^ 2 + 2 * q * t - 1)
+  by_cases hdt : d ≤ t
+  · have hprod := Nat.mul_le_mul_right d hdt
+    have hqt := Nat.mul_pos hq ht
+    constructor
+    · intro _
+      omega
+    · intro _
+      nlinarith
+  · have hle : t ≤ d := by omega
+    have he : d ≤ t + Nat.sqrt (t ^ 2 + 2 * q * t - 1) ↔
+        (d - t) * (d - t) ≤ t ^ 2 + 2 * q * t - 1 := by
+      rw [← Nat.le_sqrt]
+      omega
+    rw [he]
+    zify [hle, hm]
+    constructor <;> intro h <;> nlinarith
+
+/-- Largest gap that reaches zero after k steps. -/
+def limitGap (q : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | k + 1 => inverseGap q (limitGap q k)
+
+private theorem iterate_gap_zero_iff (q d k : ℕ) (hq : 0 < q) :
+    (gap q)^[k] d = 0 ↔ d ≤ limitGap q k := by
+  induction k generalizing d with
+  | zero => simp [limitGap]
+  | succ k ih =>
+    rw [Function.iterate_succ_apply, ih, limitGap]
+    exact gap_le_iff q d _ hq
+
+/-- Test whether the original Newton iteration has reached the square root
+by comparing its initial gap with the backward threshold. -/
+theorem hits_iff_limit (q k : ℕ) (hq : 0 < q) :
+    (step q)^[k] (q ^ 2) = q ↔ q ^ 2 - q ≤ limitGap q k :=
+  (firstHit_iff_gap q k hq).trans (iterate_gap_zero_iff q _ k hq)
+
+private theorem fixed_at_root (q : ℕ) (hq : 0 < q) : step q q = q := by
+  have he := step_eq_gap q 0 hq
+  simpa [gap] using he
+
+private theorem hit_after_first {q k l : ℕ} (hq : 0 < q)
+    (hk : FirstHit q k) (hle : k ≤ l) : (step q)^[l] (q ^ 2) = q := by
+  obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_le hle
+  rw [Nat.add_comm k a, Function.iterate_add_apply, hk.1]
+  exact Function.iterate_fixed (fixed_at_root q hq) a
+
+/-- The conjecture is equivalent to infinitely many strict crossings of
+the paired backward thresholds at a common iteration count. -/
+theorem target_iff_threshold_crossings :
+    (type_of% @OMA.S_oeis_a400649.main) ↔
+      {q : ℕ | 0 < q ∧ ∃ k, limitGap q k < q ^ 2 - q ∧
+        (q + 1) ^ 2 - (q + 1) ≤ limitGap (q + 1) k}.Infinite := by
+  rw [target_iff_infinitely_many_strict_decreases]
+  have he : {q : ℕ | 0 < q ∧ ∃ k l, FirstHit q k ∧ FirstHit (q + 1) l ∧ l < k} =
+      {q : ℕ | 0 < q ∧ ∃ k, limitGap q k < q ^ 2 - q ∧
+        (q + 1) ^ 2 - (q + 1) ≤ limitGap (q + 1) k} := by
+    ext q
+    constructor
+    · rintro ⟨hq, k, l, hk, hl, hlt⟩
+      refine ⟨hq, l, lt_of_not_ge (fun hb => ?_), (hits_iff_limit (q + 1) l (by omega)).mp hl.1⟩
+      exact hlt.not_ge (hk.2 ((hits_iff_limit q l hq).mpr hb))
+    · rintro ⟨hq, j, hj, hj'⟩
+      obtain ⟨k, hk⟩ := firstHit_exists q hq
+      obtain ⟨l, hl⟩ := firstHit_exists (q + 1) (by omega)
+      have hl_le : l ≤ j := hl.2 ((hits_iff_limit (q + 1) j (by omega)).mpr hj')
+      have hj_lt : j < k := lt_of_not_ge fun h =>
+        hj.not_ge ((hits_iff_limit q j hq).mp (hit_after_first hq hk h))
+      exact ⟨hq, k, l, hk, hl, hl_le.trans_lt hj_lt⟩
+  rw [he]
+
 end A400649
