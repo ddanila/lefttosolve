@@ -1,5 +1,5 @@
 """Finite audit checks, standard-library Python. Not a proof of the conjectures."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from math import isqrt
 from pathlib import Path
 import json
@@ -85,6 +85,24 @@ def knight_check():
         if stage & (stage-1) == 0:
             assert len(frontier) % 8 == 0
             sampled[stage.bit_length()-1] = len(frontier)//8
+            sector = [(x, y) for x, y in frontier if x >= y >= 0]
+            assert all(x > y > 0 for x, y in sector)
+            assert 8 * len(sector) == len(frontier)
+            if stage >= 32:
+                radius = stage - 1
+                depths = Counter(min(2 * radius - x, 3 * radius - x - y)
+                                 for x, y in sector)
+                assert depths == {
+                    0: stage - 1,
+                    2: stage // 2 - 1,
+                    3: 1,
+                    4: 3 * stage // 4 - 3,
+                    6: stage // 4 - 1,
+                    12: stage // 8 - 2,
+                    13: stage // 16 - 1,
+                    19: stage // 16 - 1,
+                    20: stage // 8 - 2,
+                }
     data = bfile('a322048')
     assert all(v == data[n] for n,v in sampled.items())
     assert all(sampled[n] == 2*sampled[n-1]+11 for n in range(5,11))

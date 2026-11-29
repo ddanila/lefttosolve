@@ -75,8 +75,8 @@ A093511, A263511 and A264797 were screened and already have accepted results
 (#49247, #49923 and #27761 respectively).
 
 A322048 remains a possible candidate. The numeric check now reaches generation
-1024, and the platform still shows no live agent or solution. The proof would
-have to explain the inward growth at powers of two. See the
+1024, and the platform still shows no live agent or solution. At the sampled powers of two from 32 onward, nine boundary depths account
+for the full observed layer. The general depth bound and counts remain open. See the
 [updated audit](problems/three-candidates-audit/README.md).
 
 

@@ -108,13 +108,44 @@ repository for A322048, A322049, A322050, A319018 or A319019. None of those
 identifiers matched the five `data/settled_elsewhere` files at platform
 commit `b77619f444acbf87c646a07456909f72b5ed5998`.
 
-The desired invariant would imply `a(n)=23*2^(n-3)-11` for n>=4, and hence
-the GF after the exceptional prefix. The unresolved work is a complete
-description of every new-cell layer at powers of two, including inward
-structures and interference between branches. This is not an XOR-linear
-automaton: parity/Lucas arguments from our other proofs cannot simply be
-reused. Dividing by eight also requires care: dihedral symmetry alone does
-not establish free orbits for cells on symmetry axes.
+At generation `t`, every ON cell satisfies `|x| ≤ 2(t−1)`, `|y| ≤ 2(t−1)`,
+and `|x|+|y| ≤ 3(t−1)` because each knight move increases these
+quantities by at most 2, 2, and 3 respectively. In the sector `x ≥ y ≥ 0`,
+define the depth as `min(2(t−1)−x, 3(t−1)−x−y)`. This is the smaller
+slack in the two relevant outer boundary inequalities.
+
+Every cell born at generation `t > 1` has a unique ON neighbor, and
+that neighbor was born at generation `t−1`. If it had been ON earlier,
+the cell would already have turned on, since ON neighbors accumulate and
+the cell has exactly one at generation `t−1`. A knight move flips the
+parity of `x+y`, so cells born together cannot be adjacent. It follows by
+induction that the knight graph induced by the ON cells is a tree rooted
+at the seed, with generation equal to one plus tree distance from the
+root. An OFF cell with two ON neighbors can be ruled out permanently.
+These facts give local conditions for certifying the boundary counts and
+eliminating proposed interior births.
+
+The simulator finds no newly ON cells on the axes or diagonals at the
+sampled powers of two. The strict sector `x > y > 0` thus counts one
+representative per dihedral orbit in these samples. For every sampled
+power of two from 32 through 1024, its depth histogram is:
+
+| Depth | Newly ON cells in the strict sector |
+| --- | --- |
+| 0 | t − 1 |
+| 2 | t/2 − 1 |
+| 3 | 1 |
+| 4 | 3t/4 − 3 |
+| 6 | t/4 − 1 |
+| 12 and 20 | t/8 − 2 at each depth |
+| 13 and 19 | t/16 − 1 at each depth |
+
+The counts sum to `23t/8 − 11`, giving a geometric explanation to aim for.
+A proof must rule out new cells deeper than 20 at powers of two, exclude
+new axis and diagonal cells, and count the cells at each depth. A proof of
+the boundary counts alone would leave open the possibility that a cell
+turns on in the interior. Generation 16 has count 35 and can be checked
+separately as the base for the recurrence at generation 32.
 
 Assessment: worthwhile backup if seeking a difficult automaton project;
 not a quick follow-on to the earlier rule proofs.
