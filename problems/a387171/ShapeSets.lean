@@ -1,5 +1,5 @@
 import RankLayout
-import Stretch
+import LayoutSymmetry
 
 namespace A387171
 
@@ -105,6 +105,48 @@ theorem mem_tilingShapeSets_iff {n : ℕ} {shapes : Finset (ℕ × ℕ)} :
     have same := hshape.trans eq.symm
     exact ⟨p, ⟨hf, same ▸ distinct, (exactCover_iff_card p).mp cover⟩, same⟩
 
-#print axioms mem_tilingShapeSets_iff
+theorem mem_tilingShapeSets_representatives {n : ℕ} {shapes : Finset (ℕ × ℕ)} :
+    shapes ∈ tilingShapeSets n ↔ shapes.card = 4 ∧
+      ∃ rep ∈ representatives, ∃ (xs : Axis n rep.1) (ys : Axis n rep.2.1),
+        shapes = (rep.2.2.map fun r => (stretchRectangle xs ys r).dimensions).toFinset := by
+  rw [mem_tilingShapeSets_iff]
+  constructor
+  · rintro ⟨card, w, h, wb, hb, xs, ys, layout, mem, eq⟩
+    have wp : 0 < w := by
+      by_contra! no
+      have zero : w = 0 := by omega
+      subst w
+      simp [compressedLayouts, board, enumerate] at mem
+    have hp : 0 < h := by
+      by_contra! no
+      have zero : h = 0 := by omega
+      subst h
+      have empty : board w 0 = [] := by simp [board, List.flatMap_eq_nil_iff]
+      simp [compressedLayouts, empty, enumerate] at mem
+    obtain ⟨rep, hrep, flipX, flipY, swap, hw, hh, same⟩ :=
+      layout_represented w h wp hp wb hb mem
+    subst w
+    subst h
+    obtain ⟨ax, ay, dims⟩ := variant_dimensions rep hrep flipX flipY swap xs ys
+    refine ⟨card, rep, hrep, ax, ay, eq.trans (Eq.trans ?_ dims)⟩
+    ext shape
+    simp only [List.mem_toFinset, List.mem_map]
+    constructor
+    · rintro ⟨r, hr, rfl⟩
+      refine ⟨r, ?_, rfl⟩
+      rw [← List.mem_toFinset, same, List.mem_toFinset]
+      exact hr
+    · rintro ⟨r, hr, rfl⟩
+      refine ⟨r, ?_, rfl⟩
+      rw [← List.mem_toFinset, ← same, List.mem_toFinset]
+      exact hr
+  · rintro ⟨card, ⟨w, h, layout⟩, member, xs, ys, eq⟩
+    have small : (w, h, layout) ∈ representatives → w ≤ 4 ∧ h ≤ 4 := by
+      simp [representatives]
+      grind
+    obtain ⟨wb, hb⟩ := small member
+    exact ⟨card, w, h, wb, hb, xs, ys, layout, representative_mem _ member, eq⟩
+
+#print axioms mem_tilingShapeSets_representatives
 
 end A387171

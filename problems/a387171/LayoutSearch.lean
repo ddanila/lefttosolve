@@ -1,5 +1,6 @@
 import Compression
 import Mathlib.Data.List.Range
+import Mathlib.Tactic.IntervalCases
 
 namespace A387171
 
@@ -177,81 +178,131 @@ theorem compressedLayouts_complete (w h : ℕ) (target : Finset Rectangle)
     have inLayout : r ∈ layout := by simpa [← eq] using hr
     exact List.any_eq_true.mpr ⟨r, inLayout, by simp [same]⟩
 
+def layoutTable : ℕ → ℕ → List (List Rectangle)
+  | 1, 4 => [[⟨0, 0, 1, 1⟩, ⟨0, 1, 1, 2⟩, ⟨0, 2, 1, 3⟩, ⟨0, 3, 1, 4⟩]]
+  | 2, 2 => [[⟨0, 0, 1, 1⟩, ⟨0, 1, 1, 2⟩, ⟨1, 0, 2, 1⟩, ⟨1, 1, 2, 2⟩]]
+  | 2, 3 => [[⟨0, 0, 1, 1⟩, ⟨0, 1, 1, 2⟩, ⟨0, 2, 1, 3⟩, ⟨1, 0, 2, 3⟩],
+    [⟨0, 0, 1, 1⟩, ⟨0, 1, 1, 2⟩, ⟨0, 2, 2, 3⟩, ⟨1, 0, 2, 2⟩],
+    [⟨0, 0, 1, 1⟩, ⟨0, 1, 1, 3⟩, ⟨1, 0, 2, 2⟩, ⟨1, 2, 2, 3⟩],
+    [⟨0, 0, 1, 1⟩, ⟨0, 1, 2, 2⟩, ⟨0, 2, 2, 3⟩, ⟨1, 0, 2, 1⟩],
+    [⟨0, 0, 1, 2⟩, ⟨0, 2, 1, 3⟩, ⟨1, 0, 2, 1⟩, ⟨1, 1, 2, 3⟩],
+    [⟨0, 0, 1, 2⟩, ⟨0, 2, 2, 3⟩, ⟨1, 0, 2, 1⟩, ⟨1, 1, 2, 2⟩],
+    [⟨0, 0, 1, 3⟩, ⟨1, 0, 2, 1⟩, ⟨1, 1, 2, 2⟩, ⟨1, 2, 2, 3⟩],
+    [⟨0, 0, 2, 1⟩, ⟨0, 1, 1, 2⟩, ⟨0, 2, 1, 3⟩, ⟨1, 1, 2, 3⟩],
+    [⟨0, 0, 2, 1⟩, ⟨0, 1, 1, 2⟩, ⟨0, 2, 2, 3⟩, ⟨1, 1, 2, 2⟩],
+    [⟨0, 0, 2, 1⟩, ⟨0, 1, 1, 3⟩, ⟨1, 1, 2, 2⟩, ⟨1, 2, 2, 3⟩],
+    [⟨0, 0, 2, 1⟩, ⟨0, 1, 2, 2⟩, ⟨0, 2, 1, 3⟩, ⟨1, 2, 2, 3⟩]]
+  | 3, 2 => [[⟨0, 0, 1, 1⟩, ⟨0, 1, 1, 2⟩, ⟨1, 0, 2, 2⟩, ⟨2, 0, 3, 2⟩],
+    [⟨0, 0, 1, 1⟩, ⟨0, 1, 2, 2⟩, ⟨1, 0, 2, 1⟩, ⟨2, 0, 3, 2⟩],
+    [⟨0, 0, 1, 1⟩, ⟨0, 1, 2, 2⟩, ⟨1, 0, 3, 1⟩, ⟨2, 1, 3, 2⟩],
+    [⟨0, 0, 1, 1⟩, ⟨0, 1, 3, 2⟩, ⟨1, 0, 2, 1⟩, ⟨2, 0, 3, 1⟩],
+    [⟨0, 0, 1, 2⟩, ⟨1, 0, 2, 1⟩, ⟨1, 1, 2, 2⟩, ⟨2, 0, 3, 2⟩],
+    [⟨0, 0, 1, 2⟩, ⟨1, 0, 2, 1⟩, ⟨1, 1, 3, 2⟩, ⟨2, 0, 3, 1⟩],
+    [⟨0, 0, 1, 2⟩, ⟨1, 0, 2, 2⟩, ⟨2, 0, 3, 1⟩, ⟨2, 1, 3, 2⟩],
+    [⟨0, 0, 1, 2⟩, ⟨1, 0, 3, 1⟩, ⟨1, 1, 2, 2⟩, ⟨2, 1, 3, 2⟩],
+    [⟨0, 0, 2, 1⟩, ⟨0, 1, 1, 2⟩, ⟨1, 1, 2, 2⟩, ⟨2, 0, 3, 2⟩],
+    [⟨0, 0, 2, 1⟩, ⟨0, 1, 1, 2⟩, ⟨1, 1, 3, 2⟩, ⟨2, 0, 3, 1⟩],
+    [⟨0, 0, 3, 1⟩, ⟨0, 1, 1, 2⟩, ⟨1, 1, 2, 2⟩, ⟨2, 1, 3, 2⟩]]
+  | 4, 1 => [[⟨0, 0, 1, 1⟩, ⟨1, 0, 2, 1⟩, ⟨2, 0, 3, 1⟩, ⟨3, 0, 4, 1⟩]]
+  | _, _ => []
+
 set_option maxHeartbeats 0 in
-private def count11 : (compressedLayouts 1 1).length = 0 := by
+private def table11 : compressedLayouts 1 1 = layoutTable 1 1 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
-private def count12 : (compressedLayouts 1 2).length = 0 := by
+private def table12 : compressedLayouts 1 2 = layoutTable 1 2 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
-private def count13 : (compressedLayouts 1 3).length = 0 := by
+private def table13 : compressedLayouts 1 3 = layoutTable 1 3 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
-private def count14 : (compressedLayouts 1 4).length = 1 := by
+private def table14 : compressedLayouts 1 4 = layoutTable 1 4 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
-private def count21 : (compressedLayouts 2 1).length = 0 := by
+private def table21 : compressedLayouts 2 1 = layoutTable 2 1 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
-private def count22 : (compressedLayouts 2 2).length = 1 := by
+private def table22 : compressedLayouts 2 2 = layoutTable 2 2 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
-private def count23 : (compressedLayouts 2 3).length = 11 := by
+private def table23 : compressedLayouts 2 3 = layoutTable 2 3 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
-private def count24 : (compressedLayouts 2 4).length = 0 := by
+private def table24 : compressedLayouts 2 4 = layoutTable 2 4 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
-private def count31 : (compressedLayouts 3 1).length = 0 := by
+private def table31 : compressedLayouts 3 1 = layoutTable 3 1 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
-private def count32 : (compressedLayouts 3 2).length = 11 := by
+private def table32 : compressedLayouts 3 2 = layoutTable 3 2 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
-private def count33 : (compressedLayouts 3 3).length = 0 := by
+private def table33 : compressedLayouts 3 3 = layoutTable 3 3 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
-private def count34 : (compressedLayouts 3 4).length = 0 := by
+private def table34 : compressedLayouts 3 4 = layoutTable 3 4 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
-private def count41 : (compressedLayouts 4 1).length = 1 := by
+private def table41 : compressedLayouts 4 1 = layoutTable 4 1 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
-private def count42 : (compressedLayouts 4 2).length = 0 := by
+private def table42 : compressedLayouts 4 2 = layoutTable 4 2 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
-private def count43 : (compressedLayouts 4 3).length = 0 := by
+private def table43 : compressedLayouts 4 3 = layoutTable 4 3 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
-private def count44 : (compressedLayouts 4 4).length = 0 := by
+private def table44 : compressedLayouts 4 4 = layoutTable 4 4 := by
   decide +kernel
+
+theorem compressedLayouts_eq_table (w h : ℕ) (wpos : 0 < w) (hpos : 0 < h)
+    (wb : w ≤ 4) (hb : h ≤ 4) : compressedLayouts w h = layoutTable w h := by
+  interval_cases w <;> interval_cases h
+  · exact table11
+  · exact table12
+  · exact table13
+  · exact table14
+  · exact table21
+  · exact table22
+  · exact table23
+  · exact table24
+  · exact table31
+  · exact table32
+  · exact table33
+  · exact table34
+  · exact table41
+  · exact table42
+  · exact table43
+  · exact table44
 
 theorem layout_count :
     ((board 4 4).map fun (w, h) => (compressedLayouts (w+1) (h+1)).length).sum = 25 := by
   simp only [board, show List.range 4 = [0, 1, 2, 3] by decide,
     List.flatMap_cons, List.flatMap_nil, List.map_cons, List.map_nil, List.nil_append,
     List.cons_append, List.sum_cons, List.sum_nil, Nat.reduceAdd,
-    count11, count12, count13, count14,
-    count21, count22, count23, count24,
-    count31, count32, count33, count34,
-    count41, count42, count43, count44]
+    table11, table12, table13, table14,
+    table21, table22, table23, table24,
+    table31, table32, table33, table34,
+    table41, table42, table43, table44]
+  decide +kernel
 
 #print axioms compressedLayouts_complete
+#print axioms compressedLayouts_eq_table
 #print axioms layout_count
 
 end A387171

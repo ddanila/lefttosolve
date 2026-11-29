@@ -139,3 +139,11 @@ three contributions sum to `4t³-t` at `n=2t+2` and
 `4t³-(9/2)t²+t/2` at `n=2t+1`. The passage from the checked
 layouts to the five families and their cardinality formulas still
 needs formal verification.
+
+The layout search now verifies the contents and length of the 25-entry
+table. `LayoutSymmetry.lean` checks that each table entry is a reflection
+or transposition of one of seven representatives, up to rectangle order.
+Lean proves that reflecting the cuts or swapping the two axes preserves
+the set of normalized dimensions. `mem_tilingShapeSets_representatives`
+therefore characterizes the counted sets using just those seven
+representatives, in both directions.
