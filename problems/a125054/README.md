@@ -52,3 +52,20 @@ Download the [b-file](https://oeis.org/A125054/b125054.txt) and run
 `python3 problems/a125054/check.py b125054.txt`. Independent exact
 tangent recurrence and moment computations agree on all 101 terms
 and verify the first-difference identity at all available indices.
+
+## Lean verification
+
+`Moments.lean` checks the two moment operators using natural-valued
+height vectors. The bidiagonal map `upper` intertwines the original
+and transformed operators and sends the origin vector to twice itself.
+The theorem `first_difference` uses this to prove the identity for
+every moment. The theorem `contract_two_steps` verifies the contraction
+of the proposed weighted up/down walk to the transformed operator.
+Finally, `original_from_dyck` identifies the original moment at index
+(n) with one plus twice the sum of the preceding even walk moments.
+
+Lean 4.33.1 compiled this file. The last theorem uses only `propext`,
+`Classical.choice`, and `Quot.sound`. The pending statement still
+requires both the identification of the original moments with its
+Entringer binomial transform and the identification of the walk
+moments with the stabilized power-series coefficients.
