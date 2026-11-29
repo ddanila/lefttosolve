@@ -169,7 +169,7 @@ toolchain.
 The paper search reached the digitized volume's catalog record
 but did not recover page 25. The local Lean work proves the
 first-pair theorem about the published sequence. The formal bridge
-to the XOR recurrence and doubling epochs still needs work, and
+to the XOR recurrence is proved below. The doubling epochs still need formalization, and
 the exact published conjecture remains unverified.
 
 The same Lean file now proves the moving-boundary bridge.
