@@ -445,3 +445,10 @@ of four distinct shapes in one of the two families. The families are
 disjoint because only the full-side family contains a tile with base
 equal to the board side. Lean verified that `a n` is the sum of the
 two family cardinalities.
+
+`SplitCount.lean` identifies the split shape sets bijectively with positive
+length tuples of the given sum. It excludes the five degeneracies and keeps
+the representative with the smaller first leg in each alternating pair.
+`FullCount.lean` shows that the three inner legs cannot all be equal and
+that cyclic rotation is the only source of duplicate full-side descriptions.
+Lean verified these counting reductions with the standard axioms.

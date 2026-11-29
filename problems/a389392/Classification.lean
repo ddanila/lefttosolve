@@ -1,12 +1,10 @@
 import Reflection
 import Geometry
+import Split
 
 open OMA.S_oeis_a389392
 
 namespace A389392
-
-def splitShapes (a b k l : ℕ) : Finset Shape :=
-  {(a + b + k, a), (b + k, b), (k + l, k), (l + a + b, l)}
 
 def fullShapes (n h k l t : ℕ) : Finset Shape :=
   {(n, t), (h + k, h), (k + l, k), (l + h, l)}
