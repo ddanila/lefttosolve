@@ -137,3 +137,15 @@ tiles cover each face once. Below it, the added trapezoid covers
 every face. The four vertices of each placement stay inside the
 larger triangle. This gives a tiling for every full-side family
 member with four distinct shapes.
+
+## Necessary placement at a board corner
+
+Lean proves that any admissible tile covering the origin unit
+face has an acute vertex at the origin and its long base along
+one of the two sides incident there. It considers all six
+orientations. The edge tests give a lower bound on either a
+coordinate or their sum, measured at the face centroid.
+Together with integer vertex coordinates and containment in the
+board, these bounds force the placements with rotation zero
+and shift (0,0), or rotation four and shift (0,b), where b
+is the long base. [Lean proof](Boundary.lean).

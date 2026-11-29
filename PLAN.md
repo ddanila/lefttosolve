@@ -33,7 +33,9 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
   through side 50. Lean classifies all split collisions and repeated
   shapes. The counting formula agrees through side 200. Lean verifies
   that every admissible shape set in either construction is a tiling.
-  Geometric exhaustiveness remains to prove.
+  Lean also restricts the tile covering the origin face to two
+  placements along the incident sides. Geometric exhaustiveness
+  remains to prove.
   [Statement PR #101688](https://github.com/lefttosolve2/open-math-agents/pull/101688).
   [Screen and check](problems/a389392/README.md).
 
