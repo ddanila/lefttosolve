@@ -1292,6 +1292,37 @@ transfers at **every generation** of the four verified intervals.
 The all-scale final depth bound can now be posed entirely as a
 one-seed problem in this sector with two reflecting boundaries.
 
+### A second barrier lets the old shell be discarded
+
+The [shell-retirement certificate](check_knight_shell_retirement.py)
+examines the transfer after `t/2+5` steps at the sampled scales
+`t=32,64,128,256,512`, with depth still measured in the old
+octagon. The frontier is then at depth at most −12. At that time
+there is no knight edge from a passable cell of depth below −8
+to a passable cell at depth at least −8, for the four samples
+from 64 onward. At 32 the analogous cut is at −6. Only strict
+sector representatives can be passable for this test: births
+on an axis or diagonal are impossible by the reflection lemma.
+
+The certificate checks both the depth of the current frontier
+and every candidate crossing edge. A knight move changes fixed
+depth by at most three, so only source depths within three of
+the cut need to be enumerated. The frontier cannot directly
+enter the cut region at the next step, and monotonicity of the
+neighbor counts prevents any later birth path from crossing
+the cut. The frozen region now contains the entire old shell.
+
+Beyond this point the exact evolution may discard all original
+ON cells from generation `t`, provided it forbids births in
+the newly frozen region. Every allowed target has negative
+depth at most −7, and hence no original ON cell, all of which
+have nonnegative depth, is its neighbor. Newer occupied cells
+within three of the allowed region must still be retained.
+This gives two phases for each verified transfer: the vertex
+branches first interact with the old shell and later evolve
+without using it. An all-scale proof still needs a description
+of the state at `t/2+5` and the remaining `t/2−5` steps.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
