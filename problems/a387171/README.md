@@ -165,3 +165,13 @@ disjoint from the parallel-strip family, accounts for the equal-width
 overlap, and proves the exact cardinality
 `(n-2) * sum((h-1)//2 for 1 ≤ h < n)`. The height sum is
 `t(t-1)` at `n=2t+1` and `t²` at `n=2t+2`.
+
+`CanonicalTwoFull.lean` verifies the two-full-side family. The two
+full-side widths determine the remaining column width. Sorting the
+full-side widths and choosing the smaller split height gives a unique
+parametrization. The number of admissible width pairs increases by
+`n-1` from side `n` to side `n+2`: pairs with smaller width above one
+are shifted copies of the old pairs, and the rest have smaller width
+one. This yields family counts `t²(t-1)` at `n=2t+1` and `t³` at
+`n=2t+2`. Lean also proves that every set in this family has exactly
+two full-side rectangles.
