@@ -18,6 +18,11 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
+- **A225114 — skip.** The published area series for parallelogram
+  polyominoes implies the exact skew-partition continued fraction.
+  Independent row counting verifies the first 31 coefficients.
+  [Derivation and check](problems/a225114/README.md).
+
 - **A263613 — checked through 24-digit roots in base four.** The
   conjectured recurrence follows if the known family exhausts all
   palindromic cubes. The exact prefix search found no exceptions,
