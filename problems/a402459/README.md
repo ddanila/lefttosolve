@@ -30,14 +30,25 @@ It then tests the exact ternary length and excludes any square
 containing digit 2. Lengths with incomplete factorization are listed
 as unresolved. [FLINT primality routine](https://flintlib.org/doc/fmpz/fmpz_is_prime.html).
 
-The checked range 129–400 had complete factorizations and no
+The checked range 129–419 had complete factorizations and no
 counterexample at any length. This verifies a finite part of H2
 outside Lean. The unrestricted H2 target remains open.
 
 ```sh
 curl -fsS https://homes.cerias.purdue.edu/~ssw/cun/pmain1126.txt -o /tmp/lts-cun-main.txt
-uv run --with python-flint python check.py /tmp/lts-cun-main.txt 129 400
+uv run --with python-flint python check.py /tmp/lts-cun-main.txt 129 419
 ```
 
 Input SHA-256 for this run was
 `79713e26f9dc3909c7bdc93922ca23b87a1d4c5dc47f197a36636222d7bb6921`.
+
+The Cunningham table leaves composite cofactors for 438 and 474.
+A targeted check supplied one known prime divisor for each cofactor,
+proved it and the recovered complementary factor prime with FLINT,
+then excluded both lengths. [FactorDB record for length 438](https://factordb.com/index.php?id=1100000000080574579)
+· [FactorDB record for length 474](https://factordb.com/index.php?id=1100000000018639599).
+
+```sh
+uv run --with python-flint python check.py /tmp/lts-cun-main.txt 438 438 --factor 91088487902952698797983939757
+uv run --with python-flint python check.py /tmp/lts-cun-main.txt 474 474 --factor 217536018992883276988362961
+```

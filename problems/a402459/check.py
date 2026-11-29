@@ -114,10 +114,16 @@ def main():
     parser.add_argument("table", type=Path)
     parser.add_argument("first", type=int)
     parser.add_argument("last", type=int)
+    parser.add_argument("--factor", action="append", default=[], type=int)
     args = parser.parse_args()
     if not 1 <= args.first <= args.last <= 900:
         parser.error("require 1 <= first <= last <= 900")
-    pool = supplement(table_factors(args.table), args.last)
+    pool = table_factors(args.table)
+    for factor in args.factor:
+        if factor < 2 or not proved_prime(factor):
+            parser.error("--factor must be a prime")
+        pool.add(factor)
+    pool = supplement(pool, args.last)
     gaps = []
     for length in range(args.first, args.last + 1):
         repunit = (3**length - 1) // 2
