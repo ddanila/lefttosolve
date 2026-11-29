@@ -47,3 +47,17 @@ On the admissible domain, k is therefore squarefree exactly
 when it is coprime to both the logarithm and the quotient.
 This gives a coprimality reformulation of the remaining
 obstruction between squarefreeness and quotient one.
+
+## Squarefree inputs with at most two prime factors
+
+For distinct primes p < r, the derivative of pr is p+r and
+its logarithm is primorial(p−1) + primorial(r−1). When r ≥ 7,
+the second term alone exceeds 2r. Lean proves the bound
+directly for 7 ≤ r ≤ 12. For r ≥ 13, Bertrand's postulate
+supplies a prime q strictly between r/2 and r. Its product
+with 2 and 3 divides primorial(r−1) and exceeds 2r.
+
+The finite cases leave 10 and 15 as the only squarefree
+semiprimes with integral quotients. Both quotients are one.
+Including single-prime inputs adds only 2. Lean verifies
+this classification against the merged definitions.

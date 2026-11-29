@@ -191,4 +191,127 @@ theorem target_prime_power {p e : ℕ} (hp : p.Prime) (he : 0 < e)
     have hlog : primorialLog p = 1 := Nat.dvd_one.mp (hderiv ▸ hdvd)
     simp [hderiv, hlog]
 
+private theorem twice_lt_primorial_before_prime {r : ℕ} (hr : r.Prime) (hr₇ : 7 ≤ r) :
+    2 * r < primorial (r - 1) := by
+  by_cases hsmall : r ≤ 12
+  · have hp : 30 ≤ primorial (r - 1) := by
+      have hm := primorial_mono (show 6 ≤ r - 1 by omega)
+      rwa [show primorial 6 = 30 by decide] at hm
+    omega
+  · have hpos : r / 2 ≠ 0 := by omega
+    obtain ⟨q, hq, hq_gt, hq_le⟩ := Nat.exists_prime_lt_and_le_two_mul (r / 2) hpos
+    have hr_odd : r % 2 = 1 := Nat.odd_iff.mp (hr.odd_of_ne_two (by omega))
+    have hq_dvd : q ∣ primorial (r - 1) := hq.dvd_primorial_iff.mpr (by omega)
+    have h6 : 6 ∣ primorial (r - 1) := by
+      have hd := primorial_dvd_primorial (show 3 ≤ r - 1 by omega)
+      rwa [show primorial 3 = 6 by decide] at hd
+    have hcop := Nat.coprime_of_lt_prime (n := 6) (by decide) (by omega) hq
+    have hprod := Nat.le_of_dvd (primorial_pos (r - 1)) (hcop.mul_dvd_of_dvd_of_dvd hq_dvd h6)
+    omega
+
+private theorem semiprime_formulas {p r : ℕ} (hp : p.Prime) (hr : r.Prime) (hlt : p < r) :
+    arithmeticDerivative (p * r) = p + r ∧
+      primorialLog (p * r) = primorial (p - 1) + primorial (r - 1) := by
+  have hf : (p * r).primeFactors = {p, r} := by
+    simp [Nat.primeFactors_mul hp.ne_zero hr.ne_zero, hp, hr]
+  have hfp : (p * r).factorization p = 1 := by
+    rw [Nat.factorization_mul hp.ne_zero hr.ne_zero, Finsupp.add_apply,
+      hp.factorization_self]
+    have hz : r.factorization p = 0 := by
+      simp [hr.factorization, hlt.ne]
+    rw [hz, add_zero]
+  have hfr : (p * r).factorization r = 1 := by
+    rw [Nat.factorization_mul hp.ne_zero hr.ne_zero, Finsupp.add_apply,
+      hr.factorization_self]
+    have hz : p.factorization r = 0 := by
+      simp [hp.factorization, hlt.ne.symm]
+    rw [hz, zero_add]
+  constructor
+  · unfold arithmeticDerivative
+    rw [hf, Finset.sum_pair hlt.ne, hfp, hfr, one_mul, one_mul,
+      Nat.mul_comm p r, Nat.mul_div_cancel _ hp.pos,
+      Nat.mul_comm r p, Nat.mul_div_cancel _ hr.pos, add_comm]
+  · unfold primorialLog
+    rw [hf, Finset.sum_pair hlt.ne, hfp, hfr, one_mul, one_mul]
+
+private theorem formulas_ten : arithmeticDerivative 10 = 7 ∧ primorialLog 10 = 7 := by
+  have h := semiprime_formulas (p := 2) (r := 5) (by decide) (by decide) (by decide)
+  simpa [show primorial 4 = 6 by decide] using h
+
+private theorem formulas_fifteen : arithmeticDerivative 15 = 8 ∧ primorialLog 15 = 8 := by
+  have h := semiprime_formulas (p := 3) (r := 5) (by decide) (by decide) (by decide)
+  simpa [show primorial 4 = 6 by decide] using h
+
+/-- Among products of two distinct primes, only 10 and 15 satisfy
+the exact divisibility premise. -/
+theorem semiprime_divisibility_classification {p r : ℕ} (hp : p.Prime) (hr : r.Prime)
+    (hlt : p < r) :
+    primorialLog (p * r) ∣ arithmeticDerivative (p * r) ↔ p * r = 10 ∨ p * r = 15 := by
+  constructor
+  · intro hd
+    have hf := semiprime_formulas hp hr hlt
+    rw [hf.1, hf.2] at hd
+    have hle := Nat.le_of_dvd (Nat.add_pos_left hp.pos r) hd
+    have hr₆ : r ≤ 6 := by
+      by_contra! hbig
+      have := twice_lt_primorial_before_prime hr hbig
+      omega
+    have hp₂ := hp.two_le
+    have hr₂ := hr.two_le
+    interval_cases r <;> interval_cases p <;> try contradiction
+    all_goals decide
+  · rintro (h | h)
+    · rw [h, formulas_ten.1, formulas_ten.2]
+    · rw [h, formulas_fifteen.1, formulas_fifteen.2]
+
+/-- The conjectured quotient is one throughout the squarefree semiprime domain. -/
+theorem semiprime_integral_quotient_one {p r : ℕ} (hp : p.Prime) (hr : r.Prime)
+    (hlt : p < r) (hd : primorialLog (p * r) ∣ arithmeticDerivative (p * r)) :
+    arithmeticDerivative (p * r) / primorialLog (p * r) = 1 := by
+  rcases (semiprime_divisibility_classification hp hr hlt).mp hd with h | h
+  · rw [h, formulas_ten.1, formulas_ten.2]
+  · rw [h, formulas_fifteen.1, formulas_fifteen.2]
+
+/-- For squarefree inputs with one or two prime factors, the only inputs
+with integral quotients are 2, 10 and 15. Each quotient is one. -/
+theorem squarefree_small_support {k : ℕ} (hk : 1 < k) (hs : Squarefree k)
+    (hcard : k.primeFactors.card ≤ 2) :
+    primorialLog k ∣ arithmeticDerivative k →
+      (k = 2 ∨ k = 10 ∨ k = 15) ∧ arithmeticDerivative k / primorialLog k = 1 := by
+  intro hd
+  have hprod := Nat.prod_primeFactors_of_squarefree hs
+  have hcard₁ : 1 ≤ k.primeFactors.card := by
+    by_contra! h
+    have hempty := Finset.card_eq_zero.mp (show k.primeFactors.card = 0 by omega)
+    rw [hempty, Finset.prod_empty] at hprod
+    omega
+  rcases show k.primeFactors.card = 1 ∨ k.primeFactors.card = 2 by omega with h₁ | h₂
+  · obtain ⟨p, hsingle⟩ := Finset.card_eq_one.mp h₁
+    have hp := Nat.prime_of_mem_primeFactors (show p ∈ k.primeFactors by simp [hsingle])
+    rw [hsingle, Finset.prod_singleton] at hprod
+    subst k
+    have hd₁ : arithmeticDerivative p = 1 := by
+      simp [arithmeticDerivative, hp, Nat.div_self hp.pos]
+    have hlog : primorialLog p = 1 := Nat.dvd_one.mp (hd₁ ▸ hd)
+    have hp₂ : p = 2 := by
+      by_contra! hne
+      have hle := primorial_mono (show 2 ≤ p - 1 by have := hp.two_le; omega)
+      simp [primorialLog, hp] at hlog
+      simp only [primorial_two] at hle
+      omega
+    exact ⟨Or.inl hp₂, by simp [hd₁, hlog]⟩
+  · obtain ⟨p, r, hne, hpair⟩ := Finset.card_eq_two.mp h₂
+    have hp := Nat.prime_of_mem_primeFactors (show p ∈ k.primeFactors by simp [hpair])
+    have hr := Nat.prime_of_mem_primeFactors (show r ∈ k.primeFactors by simp [hpair])
+    rw [hpair, Finset.prod_pair hne] at hprod
+    have order_case {a b : ℕ} (ha : a.Prime) (hb : b.Prime) (hab : a < b)
+        (h : a * b = k) : (k = 2 ∨ k = 10 ∨ k = 15) ∧
+          arithmeticDerivative k / primorialLog k = 1 := by
+      rw [← h] at hd ⊢
+      exact ⟨Or.inr ((semiprime_divisibility_classification ha hb hab).mp hd),
+        semiprime_integral_quotient_one ha hb hab hd⟩
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · exact order_case hp hr hlt hprod
+    · exact order_case hr hp hgt (by rwa [mul_comm])
+
 end A400171

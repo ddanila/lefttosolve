@@ -26,7 +26,9 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 - **A400171 — Lean partial result.** Quotient one forces the
   least prime exponent to be one. Lean proves the exact target
   for prime powers and computes every input-prime exponent of
-  the derivative exactly. Arithmetic verifies all 10,319 positive
+  the derivative exactly. For squarefree inputs with at most two
+  prime factors, only 2, 10 and 15 have integral quotients.
+  Arithmetic verifies all 10,319 positive
   indices in the A351087 b-file. The general target remains open.
   [Proof and check](problems/a400171/README.md).
 
