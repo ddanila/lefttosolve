@@ -268,7 +268,7 @@ for integer R. This excludes stride six.
 
 ## Stride eight
 
-The script `stride_eight.py` generates the affine candidates with exact
+The script `short_strides.py` generates the affine candidates with exact
 rational arithmetic. In the reset-free case it composes the branch
 pattern over one stride, solves for the starting slope and intercept,
 and imposes the phase-0 coprimality condition B = ±1 whenever that
@@ -316,3 +316,33 @@ by 8 each cycle, so it is divisible by 3 infinitely often.
 Those occurrences cannot add with input 3.
 
 This excludes stride eight for every R ≥ 4.
+
+## Stride ten
+
+Run `python3 short_strides.py` to reproduce the exact candidate
+enumeration and exclusions. The same affine closure equations used
+for stride eight apply at stride ten. The reset-spacing bound allows
+at most one reset and restricts a cycle with a reset to 4 ≤ R ≤ 8.
+
+There are ten reset-free candidates after imposing integral slopes
+and the phase-0 condition. Three have a nonintegral intercept for
+every integer R. Four fail because at a designated addition phase
+the determinant is divisible by 11 for every R. The phase index has
+slope 10, so a nonzero determinant yields an infinite congruence
+class of collisions modulo 11. A zero determinant gives a
+positive-slope input proportional to the index, which also fails
+the addition condition. The last three candidates have fixed R
+and fail an individual gcd check.
+
+The one-reset equations leave 30 candidates. Each fails a gcd
+check in an intervening phase. For a phase with integral affine
+coefficients, a gcd mismatch at one cycle k persists as a mismatch
+on an infinite congruence class. If the required gcd d does not
+divide one argument, take k modulo d. Otherwise the observed gcd
+g is a proper multiple of d, and taking k modulo g preserves the
+excess factor. Thus the script's finite witness search certifies
+each exclusion for eventual behavior. It would flag an unresolved
+candidate if the witness search found no failure.
+
+This excludes stride ten for every R ≥ 4. Even strides of twelve
+or more remain open.

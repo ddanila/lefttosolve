@@ -19,7 +19,7 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 ## Current work and next candidates
 
 - **A262922 — partial result.** Eventual affine behavior with any odd
-  stride or stride two, four, six or eight is impossible for offset R ≥ 4. Cycles
+  stride or stride two, four, six, eight or ten is impossible for offset R ≥ 4. Cycles
   consisting entirely of additions and resets are also impossible at
   every stride. Any two consecutive resets must be at least R+2
   indices apart. [Argument](problems/a262922/README.md).
