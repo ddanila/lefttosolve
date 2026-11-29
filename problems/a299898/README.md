@@ -168,4 +168,23 @@ length. The rational sum over 297 open cones then gives the published
 generating function for the actual graph metric.
 
 This is a Python-checked argument with a mathematical finite reduction.
-The platform statement and Lean proof remain to be prepared.
+The Lean statement is checked. The proof still requires formalization.
+
+## Lean statement
+
+`Statement.lean` defines the archived net by its 144 undirected edges
+and counts exact-distance shells as successive ball differences. The
+official statement checker accepted the draft. The Lean closed form
+matches all 128 published terms, and the Lean shell count was evaluated
+through radius 12. The statement includes the older gfun recurrence
+as well as both July 2026 formulas.
+
+Run `python3 problems/a299898/check_statement.py rcsr.arc` to compare
+the Lean edge table against the archived graph and verify the older
+recurrence after substituting the modular formula. On each positive
+residue class modulo 504, the recurrence then has degree at most five.
+Six exact evaluations per residue suffice to show it vanishes, and its
+coefficients are zero at index zero.
+
+The statement SHA-256 is
+`916394bb28f63cdabf02d83ef657308df867c8fe7849538bcc3f74e7a69f2e60`.
