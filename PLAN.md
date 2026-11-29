@@ -18,6 +18,7 @@ How to keep this file:
 | A389392 | statement [#101688](https://github.com/lefttosolve2/open-math-agents/pull/101688) | Open without checks. Unchanged statement tree refreshed as `03a7d8fba6` at 17:33 UTC | None | Recheck the assembled proof against the merged statement and submit at once |
 | A379819 | statement [#112313](https://github.com/lefttosolve2/open-math-agents/pull/112313) | Open at `49db78a083` | None found | Watcher rechecks and submits the proof when the exact statement merges |
 | A326169 | statement [#112446](https://github.com/lefttosolve2/open-math-agents/pull/112446) | Open at `fb475b45c0` | None found | Watcher rechecks and submits the proof when the exact statement merges |
+| A342158 | statement [#113032](https://github.com/lefttosolve2/open-math-agents/pull/113032) | Open at `82422dccd6` | None found | Watcher rechecks and submits the proof when the exact statement merges |
 
 **The proof merger resumed at 17:13 UTC.** The current A299898 and A389392 heads have refreshed for rescan, and the platform merged a competing A387171 statement.
 
@@ -29,7 +30,7 @@ Tools: `python3 scripts/status.py` prints this table's live state, including riv
 
 - **A379819 — full proof accepted locally.** The official checker verified all three conjectures and calibration uniqueness in 6.23 seconds under a 6 GiB cap. Statement PR #112313 is open and the watcher is running. The proof is ready for an exact-byte recheck after merge. [Proof notes](problems/a379819/README.md).
 
-- **A342158 — full proof accepted locally.** The kernel verified the unique lexicographically earliest sequence and its exact range in 4.10 seconds. Statement publication is in progress. [Proof notes](problems/a342158/README.md).
+- **A342158 — full proof accepted locally.** The kernel verified the unique lexicographically earliest sequence and its exact range in 4.10 seconds. Statement PR #113032 is open and the watcher is running. [Proof notes](problems/a342158/README.md).
 
 A389392 is ready for an exact-byte recheck when the statement merges. The assembled proof passed the official checker against the statement PR head in 63.72 seconds at 6,464,376 KiB. [Screen and check](problems/a389392/README.md).
 
