@@ -673,7 +673,41 @@ using pair intervals through endpoint 224. The seed verifies
 the same support at `k=7,15`. The negative indices lie outside
 the sector. The two other cells have vertical depths four
 and zero, so the diagonal strip adds no minimum-depth-ten births.
-The vertical depth-ten strip remains to be checked.
+The vertical strip is handled below.
+
+### Minimum depths ten and eleven
+
+The [vertical certificate](check_vertical_depth_ten.py) proves empty
+birth rows at depths ten and eleven at every multiple-of-eight reset.
+Apply the depth-eight two-phase reset rule, retaining the exact
+shallower births and installing an empty row for the depth under
+induction. Four reconstruction blocks recover exact occupancy through
+depths five, seven, nine and eleven in turn, since retention at a
+reset only uses births at least two depths shallower. The fifth
+block tests the next reset. First prove depth ten, then use its
+reset in the depth-eleven argument. The seed covers the first five
+resets.
+
+The five blocks use initial shifted ordinates in
+`[q−120,q+40]`. With 32 output residues and a possible starting
+pair offset of 16, the base positions are among −128, −96,
+−64, −32, 0, 32 and 64. The certificate checks both phases and
+all 128 assignments of these positions for each depth.
+
+For `k=2^n−1≥63` the outer row at `k−39` consists of groups
+`128i+{0,16,32,48}` in the shifted ordinate, for
+`0≤128i≤2(k−63)`. The certificate checks representative intervals
+through endpoint 768. The 39-step dependency span is at most 156,
+so longer intervals agree by translation near either endpoint
+and by residue modulo 128 in the interior. At depth `d=10,11`
+the ordinates are exactly the signed values
+`k+d−6, k+d−4, k+d−2, k+d`. The seed gives the same formulas
+at `k=15,31`. At `k=7` depth ten has no births, and depth eleven
+has only ordinates ±14. The positive ordinates at both depths
+have diagonal depth at most six. The diagonal depth-ten result
+and odd-depth parity therefore rule out minimum-depth-ten and
+minimum-depth-eleven births at every power of two from generation
+eight.
 
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence

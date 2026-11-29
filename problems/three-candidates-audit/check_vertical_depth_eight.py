@@ -12,9 +12,9 @@ def midpoint_births(outer):
     return {q - 8 for q in outer} ^ {q + 24 for q in outer}
 
 
-def block(outer, phase, max_depth=8):
+def block(outer, phase, max_depth=8, reconstruction_blocks=3):
     on = {(0, q) for q in outer}
-    for _ in range(3):
+    for _ in range(reconstruction_blocks):
         previous_outer = {q for depth, q in on if depth == 0}
         retained, births = list(rows(on, 8, max_depth=max_depth))[-1]
         phase = 8 - phase
