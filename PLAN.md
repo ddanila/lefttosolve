@@ -74,12 +74,16 @@ A273313 (Rule 643) also has a merged proof and a later shorter proof (#57522).
 A093511, A263511 and A264797 were screened and already have accepted results
 (#49247, #49923 and #27761 respectively).
 
-A322048 remains a possible candidate. The numeric check now reaches generation
-1024, and the platform still shows no live agent or solution. At the sampled powers of two from 32 onward, nine boundary depths account
-for the full observed layer. Pascal parity proves the outermost count. The
-moving-strip recurrence isolates the shallow counts from the interior. The exact vertical
-and diagonal strip formulas now prove the counts through depth twenty. The interior bound reduces to the preceding generation's support, which is verified numerically but remains open in general. The passable-edge cut at depth twelve is now proved at all powers from 32. Known boundary births have no deep successor at any of those powers. An exact strip-initialized annular transfer verifies four dyadic induction steps. The first transfer layer is exactly eight vertex births at every scale. An exact one-sector transfer starts from one vertex and accounts for reflected neighbors. A second barrier lets the old shell be discarded halfway through the sampled transfers. A single vertex model gives the first third of every large transfer. Separate reflected seed pairs give the first five sixths up to a constant margin. At the final layer, any mixed reflection effect is confined to minimum depth at least the starting generation. The all-scale final depth bound remains open. See the
-[updated audit](problems/three-candidates-audit/README.md).
+**A322048 is set aside.** The depth-twenty strip counts are proved, but
+the annular transfer still lacks an all-scale exclusion of interior births.
+The [audit](problems/three-candidates-audit/README.md) preserves the exact
+reductions and verified samples.
+
+**A047837 is the next candidate.** Statement #38222 merged. The initial
+screen found no live agent or proof PR. The lower bound is elementary,
+and exact witnesses attain it through n=8. The linked construction
+literature and external libraries still need review before Lean work.
+See the [audit and checker](problems/a047837/README.md).
 
 
 ## A265284 — proof PR #26856 submitted
