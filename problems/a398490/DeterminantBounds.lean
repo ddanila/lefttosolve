@@ -56,45 +56,30 @@ theorem charge_det_le (a b c : Fin 3 → ℤ)
     _ ≤ |det3 (corner c') (corner a') (corner b')| := hc'
     _ ≤ 72 := corner_max c' a' b'
 
-/-- A four-column circuit of length at least 77 has index at most three. -/
-theorem circuit_divisor_le_three (v : Fin 4 → Fin 3 → ℤ)
-    (hv : ∀ j i, |v j i| ≤ chargeLimit i)
-    (hlen : 77 ≤ ∑ j, primitiveCircuitWeight v j) : circuitDivisor v ≤ 3 := by
+/-- The circuit index times the primitive length is the sum of the
+absolute maximal minors, hence is at most 288. -/
+theorem circuit_scaled_length_le (v : Fin 4 → Fin 3 → ℤ)
+    (hv : ∀ j i, |v j i| ≤ chargeLimit i) :
+    circuitDivisor v * (∑ j, primitiveCircuitWeight v j) ≤ 288 := by
   have hminor (j : Fin 4) : (signedMinors v j).natAbs ≤ 72 := by
     have h : |signedMinors v j| ≤ 72 := by
       fin_cases j <;> simp [signedMinors, charge_det_le, hv]
     rw [← Int.natCast_natAbs] at h
     exact_mod_cast h
-  have h := Nat.mul_le_mul_left (circuitDivisor v) hlen
-  rw [Finset.mul_sum] at h
-  have hsum : (∑ j : Fin 4, circuitDivisor v * primitiveCircuitWeight v j) ≤ 288 := by
-    calc
-      _ ≤ ∑ _ : Fin 4, (72 : ℕ) := by
-        apply Finset.sum_le_sum
-        intro j _
-        rw [primitiveCircuitWeight, Nat.mul_comm, Nat.div_mul_cancel (circuitDivisor_dvd v j)]
-        exact hminor j
-      _ = 288 := by decide
-  omega
+  rw [Finset.mul_sum]
+  calc
+    _ ≤ ∑ _ : Fin 4, (72 : ℕ) := by
+      apply Finset.sum_le_sum
+      intro j _
+      rw [primitiveCircuitWeight, Nat.mul_comm, Nat.div_mul_cancel (circuitDivisor_dvd v j)]
+      exact hminor j
+    _ = 288 := by decide
 
-/-- A linear term is maximized at an endpoint even after restricting
-the coordinate to its original parity class. -/
-theorem parity_endpoint_ge (x B c : ℤ) (hB : 0 < B) (hx : |x| ≤ B) :
-    ∃ y : ℤ, y % 2 = x % 2 ∧ (|y| = B ∨ |y| = B-1) ∧ x*c ≤ y*c := by
-  let R := if x % 2 = B % 2 then B else B-1
-  have hR : 0 ≤ R ∧ R % 2 = x % 2 ∧ |x| ≤ R ∧ (R = B ∨ R = B-1) := by
-    unfold R
-    by_cases hx0 : 0 ≤ x
-    · rw [abs_of_nonneg hx0] at hx ⊢
-      split <;> omega
-    · rw [abs_of_neg (lt_of_not_ge hx0)] at hx ⊢
-      split <;> omega
-  obtain ⟨h0, hpar, hbound, hend⟩ := hR
-  by_cases hc : 0 ≤ c
-  · exact ⟨R, hpar, by simpa only [abs_of_nonneg h0] using hend,
-      mul_le_mul_of_nonneg_right ((le_abs_self x).trans hbound) hc⟩
-  · have hle : -R ≤ x := (abs_le.mp hbound).1
-    exact ⟨-R, by omega, by simpa only [abs_neg, abs_of_nonneg h0] using hend,
-      mul_le_mul_of_nonpos_right hle (le_of_not_ge hc)⟩
+/-- A four-column circuit of length at least 77 has index at most three. -/
+theorem circuit_divisor_le_three (v : Fin 4 → Fin 3 → ℤ)
+    (hv : ∀ j i, |v j i| ≤ chargeLimit i)
+    (hlen : 77 ≤ ∑ j, primitiveCircuitWeight v j) : circuitDivisor v ≤ 3 := by
+  have h := (Nat.mul_le_mul_left (circuitDivisor v) hlen).trans (circuit_scaled_length_le v hv)
+  omega
 
 end A398490
