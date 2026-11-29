@@ -81,7 +81,7 @@ reductions and verified samples.
 
 **A047837 is the next candidate.** Statement #38222 merged. The initial
 screen found no live agent or proof PR. The lower bound is elementary,
-and exact witnesses attain it through n=24. A greedy completion constructs all shorter rows from a partition of one prescribed suffix alphabet. The maximizing suffix and its forced prefix have closed forms. The linked construction
+and exact witnesses attain it through n=24. A greedy completion constructs all shorter rows from a partition of one prescribed suffix alphabet. The maximizing suffix and its forced prefix have closed forms. The prescribed suffix always has a fractional partition, leaving the integral construction. The linked construction
 literature and external libraries still need review before Lean work.
 See the [audit and checker](problems/a047837/README.md).
 

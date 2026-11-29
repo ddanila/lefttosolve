@@ -19,6 +19,16 @@ def lower_bound(n):
     return extremal_suffix(n)[2]
 
 
+def check_suffix_slack(n):
+    start, entries, total, slack = extremal_suffix(n)
+    missing = entries + 1 - slack
+    count = 0
+    for row in range(n, start - 1, -1):
+        count += row
+        smallest_sum = comb(count + 1, 2) + max(0, count + 1 - missing)
+        assert smallest_sum <= (n - row + 1) * total, (n, row)
+
+
 def shorter_rows(count, cutoff, total):
     rows = []
     reserved = set()
@@ -71,5 +81,6 @@ if __name__ == "__main__":
             for r in range(1, n)
         )
         assert lower_bound(n) == brute_bound, n
+        check_suffix_slack(n)
     for n in range(1, 25):
         print(n, witness(n), flush=True)

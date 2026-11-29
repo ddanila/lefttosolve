@@ -83,3 +83,48 @@ Run `python3 problems/a047837/check.py` with SciPy. The solver
 now searches only for the partition of the single prescribed
 suffix alphabet. The shorter rows are constructed by the
 greedy rule above and the entire witness is verified exactly for n=1 through 24.
+
+## The prescribed suffix always passes the slack test
+
+For any (j), the (j) largest prescribed rows have the
+largest combined cardinality among choices of (j) rows.
+It suffices to check that the smallest available entries of
+that cardinality sum to at most (jL). Taking complements
+also gives the upper bound by the largest available entries.
+This is the slack condition studied for interval partitions by
+[Hoory and Kotlar](https://arxiv.org/abs/2605.06071).
+
+For the canonical alphabet, let (P) be the number of entries
+in the omitted shortest rows, so the tail uses (M-P) entries.
+Their smallest possible sum is (T(M-P)) unless (P<δ).
+With no omitted rows the total is exactly (sL). With at least
+two omitted rows, (P≥2m+3>δ), so the ordinary maximizing
+suffix inequality suffices. The only exceptional case is
+omitting just the row of size (r=m+1), with (δ>r).
+Then the largest (r) entries of the alphabet are consecutive,
+ending at (B=M+1). Their sum is (rB-T(m)), which is at
+least (L): it exceeds or equals the unrounded bound
+((m+(u+1)/4)B), since (u≤2) and (B/4≥T(m)).
+Removing these entries leaves sum at most ((s-1)L).
+Thus every slack inequality holds exactly.
+
+These inequalities also prove feasibility of the fractional
+partition, for this alphabet as well as for intervals.
+Take the convex hull of the row-sum vectors obtained by assigning
+all entries to rows of the given sizes. For any linear functional
+on row sums, order the rows by coefficient. Assigning the largest
+entries to the largest coefficients maximizes the functional
+by exchanges. It simultaneously maximizes the total for each
+nested suffix in that order. The functional is the least
+coefficient times the fixed grand total plus nonnegative
+multiples of those suffix totals. The slack inequalities and
+their complements therefore bound its value at the target
+vector by this maximum. Separation gives membership in the
+convex hull, which is exactly a fractional assignment.
+
+The integral step remains. Hoory and Kotlar give counterexamples
+to slack sufficiency for general prescribed sizes, and their
+positive asymptotic result fixes the number of rows. Here the
+number of rows grows with the triangle size. The checker now
+verifies the canonical slack inequalities for every n through
+512 alongside the maximizing-suffix check.
