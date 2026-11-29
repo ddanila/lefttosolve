@@ -268,11 +268,13 @@ An odd inert or ramified prime cannot divide M. At a split prime
 p dividing M, the principal ideal of `a+b√(−d)` has all its
 p-exponents on one side of the conjugate pair. This follows
 from primitivity, since divisibility by both ideals would
-make a and b divisible by p. For these odd radii, the prime 2
-also cannot contribute a split component unless it splits in
-the field. [Huber, sections 5–6](https://oeis.org/A398490/a398490.pdf)
+make a and b divisible by p. If 2 splits, then d≡7 modulo 8.
+Here an even M must be twice an odd number, so M²≡4 modulo 8.
+The chord equation would force a and b both odd by primitivity
+and reduction modulo 4, giving a²+d b²≡0 modulo 8 instead.
+Thus 2 contributes no split component at these odd radii. [Huber, sections 5–6](https://oeis.org/A398490/a398490.pdf)
 
-A field with only one split prime among the divisors of 2R
+A field with only one split prime among the divisors of R
 cannot give a competing polygon in either candidate case.
 To see this, let e be the exponent of that prime in 2R and
 let h be the order of the ideal class of P/conjugate(P).
@@ -297,4 +299,4 @@ The zero-split-prime case has only unit angles and is smaller.
 Here e≤4, so these bounds are at most 48.
 
 A full counterexample certificate still needs bounds for
-the fields where at least two primes dividing 2R split.
+the fields where at least two primes dividing R split.
