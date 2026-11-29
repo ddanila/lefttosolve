@@ -15,6 +15,14 @@ spanning path. The handshaking identity then gives an even total
 budget of at least 2(n−1). Lean checks both facts against the
 merged statement in `Budget.lean`, using only the standard axioms.
 These facts give a cutoff and parity restriction for exact search.
+For at least five rooftops, the spanning-path budget is impossible.
+If the visibility graph consisted only of its path edges, the
+first three interior heights would all be two. The outer two of
+those three rooftops would see each other, supplying an extra
+edge. Lean therefore strengthens the lower bound to 2n for n ≥ 5.
+Together with explicit valid skylines of lengths one through five,
+this proves the exact extension inequality for 1 ≤ n ≤ 5.
+The unrestricted inequality remains open.
 
 The checker enumerates budgets in increasing order and extends
 each candidate left to right. A new rooftop is visible from an
