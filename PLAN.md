@@ -18,6 +18,12 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
+- **A402181 — Lean reduction checked.** The shift is equivalent
+  to agreement of the two digit predicates from exponent 85.
+  The zero-free power bound implies that agreement. Direct checks
+  through exponent 15,000 agree. The zero-free tail remains open.
+  [Lean reduction and check](problems/a402181/README.md).
+
 - **A402173 — defer.** The four linear forms are admissible and
   have the standard prime-quadruplet singular series. The exact
   sieve confirms the first seven counts. The asymptotic would
