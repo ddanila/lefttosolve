@@ -107,11 +107,11 @@ theorem certified_field_bound {k : ℕ} (i : Fin 8) (a b M : Fin k → ℕ)
     (hangle : ∀ j, 0 < angle j) (hle : ∑ j, angle j ≤ π)
     (hsum : ∑ j, angle j = (quarters : ℝ) * π / 2)
     (hsin : ∀ j, Real.sin (angle j) = (a j : ℝ) / (M j : ℝ)) :
-    k < fieldTarget i := by
+    (k : ℝ) ≤ 49 * ∑ j, angle j := by
   have hcos j := primitive_chord_cos (hM j) (hangle j).le
     ((Finset.single_le_sum (fun l _ => (hangle l).le) (Finset.mem_univ j)).trans hle)
     (hnorm j) (hsin j)
-  apply field_bound_of_balance i a b M angle hM hdiv ha hb hcop hnorm hangle hle hsin
+  apply field_bound_of_balance i a b M angle hM hdiv ha hb hcop hnorm hangle hsin
   intro e₂ e₅ e₁₇ e₁₈₁ hfactor
   have hd : 0 < scoreField i := by fin_cases i <;> decide
   let oriented (p : ℕ) (j : Fin k) : ℤ :=

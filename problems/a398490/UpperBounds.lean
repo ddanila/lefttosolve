@@ -17,23 +17,17 @@ theorem half_angle_lower {s angle : ℝ} (hpos : 0 < angle)
 
 /-- Summing a score cancels its ideal-exponent contributions. -/
 theorem bound_from_scores {k : ℕ} (charge lower angle : Fin k → ℝ)
-    (weight minimum target : ℝ) (hweight : 0 ≤ weight) (hminimum : 0 < minimum)
-    (hbalanced : ∑ i, charge i = 0) (htotal : ∑ i, angle i ≤ π)
+    (weight minimum : ℝ) (hweight : 0 ≤ weight)
+    (hbalanced : ∑ i, charge i = 0)
     (hlower : ∀ i, lower i ≤ angle i)
-    (hscores : ∀ i, minimum ≤ charge i + weight * lower i)
-    (hcertificate : (22 / 7 : ℝ) * weight < target * minimum) :
-    (k : ℝ) < target := by
+    (hscores : ∀ i, minimum ≤ charge i + weight * lower i) :
+    (k : ℝ) * minimum ≤ weight * ∑ i, angle i := by
   have hstep (i : Fin k) : minimum ≤ charge i + weight * angle i :=
     (hscores i).trans (add_le_add_right (mul_le_mul_of_nonneg_left (hlower i) hweight) _)
   have hsum := Finset.sum_le_sum (fun i (_ : i ∈ Finset.univ) => hstep i)
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
     Finset.sum_add_distrib, ← Finset.mul_sum, hbalanced, zero_add] at hsum
-  have hpi : π ≤ (22 / 7 : ℝ) := by linarith [Real.pi_lt_d20]
-  apply (lt_of_mul_lt_mul_right ?_ hminimum.le)
-  calc
-    (k : ℝ) * minimum ≤ weight * ∑ i, angle i := hsum
-    _ ≤ weight * (22 / 7 : ℝ) := mul_le_mul_of_nonneg_left (htotal.trans hpi) hweight
-    _ < target * minimum := by simpa [mul_comm weight] using hcertificate
+  exact hsum
 
 /-- Extract the half-angle parametrization of a polygon from the merged statement. -/
 theorem half_angles_of_inscribable {r k : ℕ} (h : Inscribable r k) :
@@ -127,21 +121,19 @@ theorem primitive_chord_data {x y d r : ℕ} (hx : 0 < x)
 /-- The integer inequalities used by the field tables imply the real
 per-chord bounds. Only the cancellation of the signed charges is external. -/
 theorem bound_from_integer_scores {k : ℕ} (a M : Fin k → ℕ) (angle : Fin k → ℝ)
-    (charge : Fin k → ℤ) (weight floor : ℤ) (target : ℕ)
-    (hw₀ : 0 ≤ weight) (hfloor : 0 < floor)
-    (hcertificate : (22 / 7 : ℝ) * (weight : ℝ) < (target : ℝ) * (floor : ℝ))
-    (hM : ∀ i, 0 < M i) (hangle : ∀ i, 0 < angle i) (hsum : ∑ i, angle i ≤ π)
+    (charge : Fin k → ℤ) (weight floor : ℤ)
+    (hw₀ : 0 ≤ weight)
+    (hM : ∀ i, 0 < M i) (hangle : ∀ i, 0 < angle i)
     (hsin : ∀ i, Real.sin (angle i) = (a i : ℝ) / (M i : ℝ))
     (hbalance : ∑ i, (if angle i ≤ π / 2 then charge i else -charge i) = 0)
     (hminor : ∀ i, floor * (M i : ℤ) ≤ charge i * (M i : ℤ) + weight * (a i : ℤ))
     (hmajor : ∀ i, 2 * floor ≤ -2 * charge i + 3 * weight) :
-    k < target := by
+    (k : ℝ) * (floor : ℝ) ≤ (weight : ℝ) * ∑ i, angle i := by
   classical
   let oriented : Fin k → ℝ := fun i =>
     ((if angle i ≤ π / 2 then charge i else -charge i : ℤ) : ℝ)
   let lower : Fin k → ℝ := fun i => if angle i ≤ π / 2 then (a i : ℝ) / (M i : ℝ) else 3/2
   have hw : 0 ≤ (weight : ℝ) := by exact_mod_cast hw₀
-  have hfloor' : 0 < (floor : ℝ) := by exact_mod_cast hfloor
   have hbal : ∑ i, oriented i = 0 := by
     unfold oriented
     exact_mod_cast hbalance
@@ -161,8 +153,6 @@ theorem bound_from_integer_scores {k : ℕ} (a M : Fin k → ℕ) (angle : Fin k
       have h : 2 * (floor : ℝ) ≤ -2 * (charge i : ℝ) + 3 * (weight : ℝ) := by
         exact_mod_cast hmajor i
       linarith
-  have hr := bound_from_scores oriented lower angle (weight : ℝ) (floor : ℝ) (target : ℝ) hw
-    hfloor' hbal hsum hlow hscore hcertificate
-  exact_mod_cast hr
+  exact bound_from_scores oriented lower angle (weight : ℝ) (floor : ℝ) hw hbal hlow hscore
 
 end A398490

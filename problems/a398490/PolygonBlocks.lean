@@ -98,4 +98,30 @@ theorem block_angle_half_or_full {k : ℕ} (d : Fin k → ℕ) (θ : Fin k → �
     norm_num at hm
     linarith
 
+/-- A common side-count bound per unit of half-angle adds over the partition. -/
+theorem polygon_bound_of_block_density {k : ℕ} (d : Fin k → ℕ) (θ : Fin k → ℝ)
+    (hangle : ∑ j, θ j = π)
+    (hdensity : ∀ t : Fin k, ((Finset.univ.filter fun j => d j = d t).card : ℝ) ≤
+      49 * ∑ j with d j = d t, θ j) :
+    k < 154 := by
+  classical
+  let s := Finset.univ.image d
+  let block (n : ℕ) := Finset.univ.filter fun j => d j = n
+  have hmaps (j : Fin k) (hj : j ∈ Finset.univ) : d j ∈ s :=
+    Finset.mem_image_of_mem d hj
+  have hsum : (∑ n ∈ s, ∑ j ∈ block n, θ j) = π :=
+    (Finset.sum_fiberwise_of_maps_to hmaps θ).trans hangle
+  have hcard : (∑ n ∈ s, ((block n).card : ℝ)) = (k : ℝ) := by
+    simpa only [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ, Fintype.card_fin]
+      using Finset.sum_fiberwise_of_maps_to hmaps (fun _ => (1 : ℝ))
+  have hbound (n : ℕ) (hn : n ∈ s) :
+      ((block n).card : ℝ) ≤ 49 * ∑ j ∈ block n, θ j := by
+    obtain ⟨t, _, rfl⟩ := Finset.mem_image.mp hn
+    exact hdensity t
+  have h := Finset.sum_le_sum hbound
+  rw [hcard, ← Finset.mul_sum, hsum] at h
+  have hπ : π < (22 / 7 : ℝ) := by linarith [Real.pi_lt_d20]
+  have hk : (k : ℝ) < 154 := by linarith
+  exact_mod_cast hk
+
 end A398490
