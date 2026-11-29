@@ -8,11 +8,11 @@ def restart(row):
     retained, born = row
     return retained | {p for p in born if p[0] == 0}
 
-def block(outer):
+def block(outer, max_depth=6):
     on = {(0,q) for q in outer}
     for _ in range(2):
-        on = restart(list(rows(on, 8, max_depth=6))[-1])
-    return list(rows(on, 8, max_depth=6))
+        on = restart(list(rows(on, 8, max_depth=max_depth))[-1])
+    return list(rows(on, 8, max_depth=max_depth))
 
 def sixth(row):
     return {q for d,q in row[1] if d == 6}

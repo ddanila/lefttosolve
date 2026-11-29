@@ -517,6 +517,34 @@ at index `j=k−6` in the diagonal calculation. The total
 minimum-depth-six count is therefore `t/4−1` for all powers
 of two from generation eight.
 
+### Minimum depth seven
+
+The [depth-seven certificate](check_vertical_depth_seven.py) extends
+the three-block calculation from depth six. After the first reset
+the reconstruction is exact through depth five, since retention
+at those depths uses only births through depth three, and all
+positive-depth births there are zero at a reset. After the second
+reset it is exact through depth seven, since retention there needs
+only the already reconstructed depths through five. This uses the
+induction assumption that the depth-seven birth row is empty at
+the reset being reconstructed. The seed rows give the first two
+resets, and the same seven-bit locality check proves the following
+reset for every admissible starting row.
+
+The power-of-two calculation uses the same paired Pascal support
+as depth six. The certificate checks the endpoint and interior
+patterns and gives exactly the ordinates `±(k+1), ±(k+3),
+±(k+5), ±(k+7)` at vertical depth seven, including the seed cases.
+Their positive ordinates have diagonal depths 6, 4, 2 and 0,
+respectively. Odd diagonal depths have no births by parity.
+Consequently minimum depth seven has no births at any power of
+two from generation eight.
+
+The eight-generation reset cannot be repeated unchanged at
+depth eight. For example, its vertical birth row at `k=8`
+contains ordinates ±16. An extension must account for these
+nonempty reset rows.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
