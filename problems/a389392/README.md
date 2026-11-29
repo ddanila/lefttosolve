@@ -452,3 +452,9 @@ the representative with the smaller first leg in each alternating pair.
 `FullCount.lean` shows that the three inner legs cannot all be equal and
 that cyclic rotation is the only source of duplicate full-side descriptions.
 Lean verified these counting reductions with the standard axioms.
+
+The full-side count now has a verified cardinality identity. Each valid
+shape set has exactly three ordered descriptions, and the discarded tuples
+with three equal inner legs are counted by `(n - 1) / 3`. Consequently
+three times the full-side count plus this correction equals the number of
+positive ordered compositions of the board side into four lengths.
