@@ -1,6 +1,6 @@
 # Plan
 
-Status checked against GitHub on 2026-11-29 at 17:14 UTC. The goal and operating rules are in [GOAL.md](GOAL.md); process notes are in [LESSONS.md](LESSONS.md).
+Status checked against GitHub on 2026-11-29 at 17:28 UTC. The goal and operating rules are in [GOAL.md](GOAL.md); process notes are in [LESSONS.md](LESSONS.md).
 
 How to keep this file:
 
@@ -12,18 +12,17 @@ How to keep this file:
 
 | Problem | Pull request | State | Rivals | Next action |
 | --- | --- | --- | --- | --- |
-| A299898 | proof [#101223](https://github.com/lefttosolve2/open-math-agents/pull/101223) | Open since 15:27 UTC, no CI result | None | Wait for CI and the verdict |
+| A299898 | proof [#101223](https://github.com/lefttosolve2/open-math-agents/pull/101223) | Open without a CI result. Unchanged proof tree pushed as `d6c3272426` for rescan at 17:28 UTC | None | Wait for the new head to appear and for the verdict |
 | A125054 | shorter proof [#81205](https://github.com/lefttosolve2/open-math-agents/pull/81205) | Declined at 15:48 UTC as "already on main"; head `3e8ed76283` (15:51 UTC) now modifies the merged file; no CI since | #92434 (@PrimordialAA), open | Wait for CI; it qualifies as 26% shorter (21,570 vs 29,196 counted characters) |
 | A387171 | statement [#86019](https://github.com/lefttosolve2/open-math-agents/pull/86019) | Open since 11:32 UTC, no CI result on the current head | #87484 and #87493 (@xor2k), opened 20 minutes after ours | When it merges, recheck the proof against the merged bytes and submit at once. The proof is ready (120 s, 5.0 GB) |
 | A389392 | statement [#101688](https://github.com/lefttosolve2/open-math-agents/pull/101688) | Open since 15:32 UTC, no CI result | None | Recheck the assembled proof against the merged statement and submit at once |
 
-**The proof merger resumed at 17:13 UTC.** It merged the A273312 proof in [#87213](https://github.com/lefttosolve2/open-math-agents/pull/87213), along with other proof and reduction PRs. Our four PRs still have no checks on their current heads. The oldest current head was pushed at 15:27 UTC, so none has crossed the two-hour rescan window.
+**The proof merger resumed at 17:13 UTC.** It merged the A273312 proof in [#87213](https://github.com/lefttosolve2/open-math-agents/pull/87213), along with other proof and reduction PRs. Our four PRs still have no checks on their current heads. A299898 crossed the two-hour window and was refreshed. The others are still inside it.
 
 ## In progress
 
 A389392 is ready for an exact-byte recheck when the statement merges. The assembled proof passed the official checker against the statement PR head in 63.72 seconds at 6,464,376 KiB. [Screen and check](problems/a389392/README.md).
 
-- **A131615 H1 — finite scan confirmed.** All 999,960,001 exponents have a 7 in the lowest 208 digits. The next step is a kernel-checkable certificate for the merged reduction's finite range. [Screen and check](problems/a131615/README.md).
 
 ### Candidates with active work
 
@@ -39,6 +38,7 @@ Each of these stopped at one named obstacle. Do not resume without a new idea fo
 
 | Problem | What exists | Obstacle |
 | --- | --- | --- |
+| [A131615 H1](problems/a131615/README.md) | Full finite scan and Lean soundness theorem for each checked block | Direct kernel evaluation is too slow for nearly one billion exponents |
 | [A401895 H3](problems/a401895/README.md) | Exact sixes search through factor length 850 | The two-ended prefix search has no finite cutoff or uniform exclusion |
 | [A400171](problems/a400171/README.md) | Lean partial result; b-file checked (10,319 indices) | A uniform argument for unrestricted factorizations |
 | [A400940](problems/a400940/README.md) | Lean reduction | Infinitely many visits to each odd dyadic chain |

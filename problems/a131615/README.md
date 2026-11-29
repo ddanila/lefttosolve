@@ -26,3 +26,12 @@ was at zero-based position 155.
 For the Lean proof, the next step is to connect a block checker
 to the registered digit predicate, then measure kernel reduction
 and design the number and size of blocks around that result.
+
+`Block.lean` proves that a successful modular scan supplies the
+digit witness for every exponent in its block. The theorem uses
+only the standard Lean axioms. In a standalone `decide +kernel`
+benchmark starting at 40,000, a block of 1,000 took 2.46 seconds
+including startup. The 10,000-step run was still computing when
+stopped after 133 seconds. This direct scalar scan falls far short
+of the platform's 30-minute budget for the whole range. A131615
+H1 is parked until there is a more compact certificate.
