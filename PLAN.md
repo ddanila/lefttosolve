@@ -28,7 +28,8 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
   counts toward the target. Exact arithmetic verifies the first
   14 listed dip indices. Lean also proves an exact backward
   threshold recurrence and reformulates dips as threshold crossings.
-  Infinitude remains open.
+  A uniform rounding bound and a closed-form real iterate give a
+  necessary window for every dip. Infinitude remains open.
   [Lean reduction and check](problems/a400649/README.md).
 
 - **A401314 — Lean reduction checked.** The accelerated map

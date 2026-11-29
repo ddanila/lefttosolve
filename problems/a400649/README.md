@@ -44,3 +44,20 @@ equivalent to infinitely many q for which some k satisfies both
 q²−q > L(q,k) and (q+1)²−(q+1) ≤ L(q+1,k). The checker compares
 the backward recurrence with direct iteration throughout the
 tested prefix and at both indices of every listed dip.
+
+## Rounding window for a dip
+
+Lean bounds the difference between the unrounded real gap E
+and the integer gap D by 0 ≤ E−D < 2 at every iteration.
+The real gap update is increasing and contracts differences
+by a factor at most one half, and each integer step rounds
+down by less than one. The real gap at the same iteration
+is nondecreasing in q, by scaling the initial gap and the
+update by q.
+
+At a dip's earlier first-hit time, the integer gap at q is
+positive and the one at q+1 is zero. Both real gaps must
+therefore lie in [1,2). Lean also gives the closed-form ratio
+E/(2q+E) = ((q−1)/(q+1))^(2^k) at iteration k. This supplies
+a necessary window for a dip in terms of q and k alone.
+Whether dips occur infinitely often remains open.

@@ -246,4 +246,168 @@ theorem target_iff_threshold_crossings :
       exact ⟨hq, k, l, hk, hl, hl_le.trans_lt hj_lt⟩
   rw [he]
 
+/-- The real-valued error update before rounding. -/
+noncomputable def realGap (q d : ℝ) : ℝ := d ^ 2 / (2 * (q + d))
+
+private theorem realGap_diff_bounds {q a b : ℝ} (hq : 0 < q) (ha : 0 ≤ a) (hab : a ≤ b) :
+    0 ≤ realGap q b - realGap q a ∧
+      realGap q b - realGap q a ≤ (b - a) / 2 := by
+  have hqa : 0 < q + a := by linarith
+  have hqb : 0 < q + b := by linarith
+  have hb : 0 ≤ b := ha.trans hab
+  have he : realGap q b - realGap q a =
+      (b - a) * (q * (a + b) + a * b) / (2 * (q + a) * (q + b)) := by
+    unfold realGap
+    field_simp
+    ring
+  have he' : realGap q b - realGap q a =
+      (b - a) / 2 - q ^ 2 * (b - a) / (2 * (q + a) * (q + b)) := by
+    rw [he]
+    field_simp
+    ring
+  constructor
+  · rw [he]
+    positivity
+  · rw [he']
+    exact sub_le_self _ (by positivity)
+
+private theorem realGap_rounds (q d : ℕ) (hq : 0 < q) :
+    (gap q d : ℝ) ≤ realGap q d ∧ realGap q d < (gap q d : ℝ) + 1 := by
+  have hd : 0 < 2 * (q + d) := by omega
+  have hd' : (0 : ℝ) < 2 * ((q : ℝ) + d) := by positivity
+  have hc : d ^ 2 < (gap q d + 1) * (2 * (q + d)) :=
+    (Nat.div_lt_iff_lt_mul hd).mp (Nat.lt_succ_self (gap q d))
+  constructor
+  · have hb := Nat.cast_div_le (α := ℝ) (m := d ^ 2) (n := 2 * (q + d))
+    change (gap q d : ℝ) ≤ (↑(d ^ 2) : ℝ) / ↑(2 * (q + d)) at hb
+    push_cast at hb
+    exact hb
+  · unfold realGap
+    apply (div_lt_iff₀ hd').mpr
+    exact_mod_cast hc
+
+/-- The exact real gap from the same initial value differs from the
+integer gap by less than two at every iteration. -/
+theorem iterated_rounding_bound (q k : ℕ) (hq : 0 < q) :
+    let D := (((gap q)^[k] (q ^ 2 - q) : ℕ) : ℝ)
+    let E := (realGap q)^[k] (q ^ 2 - q : ℕ)
+    D ≤ E ∧ E < D + 2 := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    dsimp only at ih ⊢
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+    let d := (gap q)^[k] (q ^ 2 - q)
+    let e := (realGap q)^[k] (q ^ 2 - q : ℕ)
+    have hround := realGap_rounds q d hq
+    have hq' : (0 : ℝ) < q := by exact_mod_cast hq
+    have hdiff := realGap_diff_bounds hq' (Nat.cast_nonneg d) ih.1
+    constructor <;> linarith [hround.1, hround.2, hdiff.1, hdiff.2, ih.2]
+
+private theorem realGap_scale {q : ℝ} (hq : 0 < q) (r : ℝ) (hr : 0 ≤ r) :
+    realGap q (q * r) = q * realGap 1 r := by
+  have hqr : 0 < q + q * r := by positivity
+  have h1r : 0 < 1 + r := by linarith
+  unfold realGap
+  field_simp
+
+private theorem realGap_iterate_nonneg {q r : ℝ} (hq : 0 < q) (hr : 0 ≤ r) (k : ℕ) :
+    0 ≤ (realGap q)^[k] r := by
+  induction k with
+  | zero => exact hr
+  | succ k ih =>
+    rw [Function.iterate_succ_apply']
+    unfold realGap
+    positivity
+
+private theorem realGap_iterate_scale (q k : ℕ) (hq : 0 < q) :
+    (realGap q)^[k] (q ^ 2 - q : ℕ) =
+      q * (realGap 1)^[k] ((q : ℝ) - 1) := by
+  have hq' : (0 : ℝ) < q := by exact_mod_cast hq
+  have hq₁ : (1 : ℝ) ≤ q := by exact_mod_cast hq
+  induction k with
+  | zero =>
+    simp only [Function.iterate_zero_apply]
+    have he := square_eq_add_gap q hq
+    rw [Nat.cast_sub (show q ≤ q ^ 2 by omega), Nat.cast_pow]
+    ring
+  | succ k ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
+    exact realGap_scale hq' _ (realGap_iterate_nonneg (by norm_num) (by linarith) k)
+
+private theorem realGap_iterate_mono_q (q k : ℕ) (hq : 0 < q) :
+    (realGap q)^[k] (q ^ 2 - q : ℕ) ≤
+      (realGap (q + 1 : ℕ))^[k] ((q + 1) ^ 2 - (q + 1) : ℕ) := by
+  rw [realGap_iterate_scale q k hq, realGap_iterate_scale (q + 1) k (by omega)]
+  have hq₁ : (1 : ℝ) ≤ q := by exact_mod_cast hq
+  have hbounds (j : ℕ) :
+      0 ≤ (realGap 1)^[j] ((q : ℝ) - 1) ∧
+        (realGap 1)^[j] ((q : ℝ) - 1) ≤
+          (realGap 1)^[j] (((q + 1 : ℕ) : ℝ) - 1) := by
+    induction j with
+    | zero => simp [hq₁]
+    | succ j ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+      constructor
+      · have ha := ih.1
+        unfold realGap
+        positivity
+      · have h := (realGap_diff_bounds (by norm_num : (0 : ℝ) < 1) ih.1 ih.2).1
+        linarith
+  exact mul_le_mul (by push_cast; linarith) (hbounds k).2 (hbounds k).1 (by positivity)
+
+/-- At the earlier first-hit time of a dip, both real gaps lie in [1, 2). -/
+theorem dip_rounding_window {q k : ℕ} (hq : 0 < q)
+    (hk : FirstHit q (k + 1)) (hl : FirstHit (q + 1) k) :
+    1 ≤ (realGap q)^[k] (q ^ 2 - q : ℕ) ∧
+      (realGap q)^[k] (q ^ 2 - q : ℕ) ≤
+        (realGap (q + 1 : ℕ))^[k] ((q + 1) ^ 2 - (q + 1) : ℕ) ∧
+      (realGap (q + 1 : ℕ))^[k] ((q + 1) ^ 2 - (q + 1) : ℕ) < 2 := by
+  have hlo : 1 ≤ (gap q)^[k] (q ^ 2 - q) := by
+    by_contra! h
+    have hz : (gap q)^[k] (q ^ 2 - q) = 0 := by omega
+    have hit := (firstHit_iff_gap q k hq).mpr hz
+    have := hk.2 hit
+    omega
+  have hhi := (firstHit_iff_gap (q + 1) k (by omega)).mp hl.1
+  have hb := iterated_rounding_bound q k hq
+  have hb' := iterated_rounding_bound (q + 1) k (by omega)
+  dsimp only at hb hb'
+  rw [hhi] at hb'
+  constructor
+  · exact (by exact_mod_cast hlo : (1 : ℝ) ≤ ((gap q)^[k] (q ^ 2 - q) : ℕ)).trans hb.1
+  · exact ⟨realGap_iterate_mono_q q k hq, by simpa using hb'.2⟩
+
+private noncomputable def ratio (q d : ℝ) : ℝ := d / (2 * q + d)
+
+private theorem ratio_square {q d : ℝ} (hq : 0 < q) (hd : 0 ≤ d) :
+    ratio q (realGap q d) = (ratio q d) ^ 2 := by
+  have hqd : 0 < q + d := by linarith
+  have hden : 0 < 2 * q + d := by linarith
+  unfold ratio realGap
+  field_simp
+  ring
+
+/-- The normalized error in the unrounded orbit is repeatedly squared. -/
+theorem exact_real_gap_ratio (q k : ℕ) (hq : 0 < q) :
+    ratio q ((realGap q)^[k] (q ^ 2 - q : ℕ)) =
+      (((q : ℝ) - 1) / ((q : ℝ) + 1)) ^ (2 ^ k) := by
+  have hq' : (0 : ℝ) < q := by exact_mod_cast hq
+  induction k with
+  | zero =>
+    simp only [Function.iterate_zero_apply, pow_zero, pow_one]
+    have he := square_eq_add_gap q hq
+    have hqle : q ≤ q ^ 2 := by omega
+    unfold ratio
+    rw [Nat.cast_sub hqle, Nat.cast_pow]
+    have hden : 0 < (q : ℝ) + 1 := by positivity
+    have hprod : 0 < (q : ℝ) * ((q : ℝ) + 1) := mul_pos hq' hden
+    have hs : 2 * (q : ℝ) + ((q : ℝ) ^ 2 - q) = q * ((q : ℝ) + 1) := by ring
+    rw [hs]
+    field_simp
+  | succ k ih =>
+    rw [Function.iterate_succ_apply',
+      ratio_square hq' (realGap_iterate_nonneg hq' (Nat.cast_nonneg _) k),
+      ih, pow_succ (2 : ℕ) k, pow_mul]
+
 end A400649
