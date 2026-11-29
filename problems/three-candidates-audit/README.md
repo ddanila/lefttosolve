@@ -316,6 +316,38 @@ For `n≥3` all three lie in the sector and exactly the first
 has minimum depth three. For `n=2` the last two fall outside
 the sector and the first remains, giving the same count.
 
+### The diagonal depth-four strip
+
+Keep the diagonal indexing `j=x−k` and write `F_k(j)` for the depth-four
+bit. Persistence would come from depth one, which is empty. The two
+moves of each diagonal increment 3, 1, and −1 yield six inputs, namely
+`F_k(j), F_k(j−1), B_k(j−1), B_k(j+2), A_k(j), A_k(j+3)`.
+The new bit is the exactly-one function of these inputs.
+
+The executable [locality certificate](check_diagonal_depth_four.py)
+starts a four-step block at `r≡0 mod 4`, with `B_r=F_r=0` and
+`A_r` supported on multiples of four. After four steps, an output at
+index `j` can only depend on input indices in `[j−4,j+12]`, since
+each dependency has offset between −1 and 3. Translation by four
+preserves the input constraint. To prove every depth-four output
+is zero, it suffices to check indices 0 through 3 and exhaust the bits
+at −4, 0, 4, 8 and 12. The certificate checks all 32 assignments.
+Since the initial strip is empty and the depth-two proof supplies
+`B_r=0` at every even row, this proves the reset for all such blocks.
+
+At a power of two with `k=t−1≥3`, let `r=k−3`. The outer input
+has support `0,4,…,r`. After three updates the certificate gives
+depth-four support `{−4,k} ∪ {−1,…,k−3}`. The checks for
+`r=0,4,…,32` suffice: each output uses just the window
+`[j−3,j+9]`. For `r>32`, windows near either endpoint agree with
+the corresponding endpoint windows at `r=32` after translation by
+a multiple of four. Strictly interior windows match by residue
+modulo four, and windows disjoint from the interval produce zero.
+The proposed support has the same endpoint and interior behavior.
+In the sector, the indices with minimum depth four range from
+`(k−3)/2` to `k−4`, giving `(k−3)/2` births for `k≥7`.
+The vertical part of the minimum-depth-four count remains to be proved.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
