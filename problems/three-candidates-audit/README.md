@@ -273,7 +273,7 @@ In the fourth update the polynomial of input parities is
 neighbor. This establishes the next block's zero row.
 
 For `k=2^n−1` with `n≥2`, take `r=k−3`. Squaring twice
-shows that `A_r) has support `0,4,…,r`. The translates in
+shows that `A_r` has support `0,4,…,r`. The translates in
 `Q A_r` cancel except at `−1,k`, so `D_k` has support
 `−1,0,k,k+1`, or ordinates `±k,±(k+2)`. In the sector,
 the upper endpoint has diagonal depth zero. The other positive
