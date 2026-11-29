@@ -2,8 +2,9 @@
 
 import argparse
 from bisect import bisect_right
+from ctypes import CDLL, POINTER, c_size_t, c_uint8, c_uint32
 from functools import cache
-from math import isqrt
+from math import isqrt, prod
 from pathlib import Path
 import re
 
@@ -75,32 +76,62 @@ def allowed_suffixes(remainder, modulus):
     return result
 
 
-def counterexample(length, repunit, factors):
+def native_scanner(path):
+    scan = CDLL(str(path.resolve())).surviving_indices
+    words = POINTER(c_uint32)
+    scan.argtypes = [
+        c_uint32, c_uint32, words, words, POINTER(c_uint8),
+        c_size_t, c_size_t, words,
+    ]
+    scan.restype = c_size_t
+    return scan
+
+
+def window_divisors(repunit, factors, scanner):
     cut = len(factors) // 2
     right = sorted(divisors(factors[cut:]))
-    modulus = 3**10
-    suffixes = allowed_suffixes(repunit % modulus, modulus)
-    right_residues = [b % modulus for b in right]
     lower = isqrt(repunit // 6)
     upper = isqrt((repunit - 1) // 4)
-    square_min = 3 ** (length - 1)
+    if scanner is None:
+        modulus = 3**10
+        suffixes = allowed_suffixes(repunit % modulus, modulus)
+        right_residues = [b % modulus for b in right]
+    else:
+        modulus = 3**20
+        right_product = prod(p**e for p, e in factors[cut:])
+        left_product = repunit // right_product
+        right_words = c_uint32 * len(right)
+        right_residues = right_words(*(b % modulus for b in right))
+        right_complements = right_words(*(right_product // b % modulus for b in right))
+        digit_ok = (c_uint8 * (3**10))(*(not has_digit_two(i) for i in range(3**10)))
+        matches = right_words()
     for a in divisors(factors[:cut]):
         a_residue = a % modulus
         first = bisect_right(right, lower // a)
         last = bisect_right(right, upper // a)
-        for i in range(first, last):
-            if not suffixes[a_residue * right_residues[i] % modulus]:
-                continue
-            d = a * right[i]
-            e = repunit // d
-            if (e - d) % 2:
-                continue
-            x = (e - d) // 2
-            square = x * x
-            if not square_min <= square < 3 * square_min:
-                continue
-            if not has_digit_two(square):
-                return x, (e + d) // 2
+        if scanner is None:
+            indices = (
+                i for i in range(first, last)
+                if suffixes[a_residue * right_residues[i] % modulus]
+            )
+        else:
+            count = scanner(a_residue, left_product // a % modulus, right_residues,
+                            right_complements, digit_ok, first, last, matches)
+            indices = (matches[j] for j in range(count))
+        for i in indices:
+            yield a * right[i]
+
+
+def counterexample(length, repunit, factors, scanner=None):
+    square_min = 3 ** (length - 1)
+    for d in window_divisors(repunit, factors, scanner):
+        e = repunit // d
+        if (e - d) % 2:
+            continue
+        x = (e - d) // 2
+        square = x * x
+        if square_min <= square < 3 * square_min and not has_digit_two(square):
+            return x, (e + d) // 2
     return None
 
 
@@ -115,6 +146,7 @@ def main():
     parser.add_argument("first", type=int)
     parser.add_argument("last", type=int)
     parser.add_argument("--factor", action="append", default=[], type=int)
+    parser.add_argument("--native", type=Path)
     args = parser.parse_args()
     if not 1 <= args.first <= args.last <= 900:
         parser.error("require 1 <= first <= last <= 900")
@@ -124,6 +156,7 @@ def main():
             parser.error("--factor must be a prime")
         pool.add(factor)
     pool = supplement(pool, args.last)
+    scanner = native_scanner(args.native) if args.native else None
     gaps = []
     for length in range(args.first, args.last + 1):
         repunit = (3**length - 1) // 2
@@ -131,7 +164,7 @@ def main():
         if factors is None or not all(proved_prime(p) for p, _ in factors):
             gaps.append(length)
             continue
-        witness = counterexample(length, repunit, factors)
+        witness = counterexample(length, repunit, factors, scanner)
         if witness is not None:
             raise SystemExit(f"Counterexample at length {length}, roots {witness}")
         if length % 25 == 0:

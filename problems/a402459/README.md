@@ -52,3 +52,16 @@ then excluded both lengths. [FactorDB record for length 438](https://factordb.co
 uv run --with python-flint python check.py /tmp/lts-cun-main.txt 438 438 --factor 91088487902952698797983939757
 uv run --with python-flint python check.py /tmp/lts-cun-main.txt 474 474 --factor 217536018992883276988362961
 ```
+
+An optional C++ scanner filters twenty ternary digits at once. For
+a split divisor d = ab, it uses the residues of a, b, and their
+complements in the two factor groups to recover d and e modulo
+3^20. The exact interval, parity, length and final digit check still
+use Python integers. Its returned divisor list agreed with a
+separate exact Python computation for lengths 129–160. It also
+excluded every length from 421 through 437.
+
+```sh
+g++ -O3 -std=c++17 -shared -fPIC suffix_scan.cpp -o /tmp/lts-suffix-scan.so
+uv run --with python-flint python check.py /tmp/lts-cun-main.txt 421 437 --native /tmp/lts-suffix-scan.so
+```
