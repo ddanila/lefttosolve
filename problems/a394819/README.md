@@ -31,8 +31,12 @@ relabelings commute with both operations.
 
 The finite calculations refute strict growth under the program
 convention. At twelve blocks, sizes 11, 12, and 13 each give 5,816,775
-canonical outputs. The saturation threshold agrees with the
-checked sizes through twelve blocks. A uniform proof or a
+canonical outputs. At thirteen blocks, sizes 12 and 13 both give
+24,995,138 canonical outputs (155,645,244,224,870,400 labeled
+permutations). Run `python3 check.py 13 12` and
+`python3 check.py 13 13` in separate processes to release the
+cache between sizes. The sampled counts agree at the conjectured
+threshold through thirteen blocks. A uniform proof or a
 counterexample for the threshold remains open in this audit.
 
 ## Eventual periodicity at fixed block count
