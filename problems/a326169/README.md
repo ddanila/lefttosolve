@@ -112,3 +112,17 @@ threads reached 8,737,216 KiB peak RSS before it was stopped. Testing all
 finite closure periods in the protected-occupancy model still first found
 an all-mating cycle at iteration 224. Shortening the finite prefix via
 a longer cycle in that model is therefore unavailable. [Batch workflow](https://github.com/lefttosolve2/open-math-agents/blob/a93fb5849699c08ccfcd3881964854587a1461d4/.github/workflows/batch-check.yml)
+
+The official checker accepted the corrected 40-block proof in 641.84 seconds
+at 14,860,372 KiB peak RSS. The axiom audit reports only `propext`,
+`Classical.choice`, and `Quot.sound`. The checked proof SHA-256 is
+`51076df64eae44e5e197c67b69693702c40bdaf2a9c4cb882fc1437fa43de6fe`.
+The separate statement check accepted SHA-256
+`6f0f371c261e11ed96ed1f4c8b26ef0bc2585fdb4d75e6bc57eadb7690187c80`.
+
+For the grouped certificate, each transition compares the three fields in
+one Boolean expression. One theorem then links the checkpoints, checks
+mating on each interval, and establishes the final periodic claim. This
+variant passed official lint and a compiled smoke test. It is undergoing
+kernel checks with four Lean threads, including a separate run in a 6 GiB
+memory scope with swap disabled.
