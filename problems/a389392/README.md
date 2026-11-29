@@ -407,3 +407,10 @@ forces the offsets to agree at each join, by testing the face
 just before each upward endpoint. These conditions give a
 four-case reduction once connected to the corner placements.
 [Lean proof](BottomJoin.lean).
+
+Lean applies the join tests to the actual four-tile cover.
+They determine both upward endpoints of the fourth tile
+and restrict the turns of the origin, fourth and right tiles
+to (4,0,2), (0,2,2), (0,3,0), or (4,4,0). The proof
+uses exact coverage of both face orientations and excludes
+the top corner tile from the entire bottom row.

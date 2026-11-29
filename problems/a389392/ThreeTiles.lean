@@ -17,7 +17,7 @@ private theorem bottom_row_tile {b s : ℕ} (hs : 0 < s) (hb : s < b)
   norm_num [tileVertexRegion, tileFaceRegion, IndexRegion.contains]
   omega
 
-private theorem top_corner_avoids_bottom_row {n b s : ℕ} (hs : 0 < s) (hb : s < b)
+theorem top_corner_avoids_bottom_row {n b s : ℕ} (hs : 0 < s) (hb : s < b)
     (hshort : b < n) (turn : Fin 6) (shift : Point)
     (hi : ∀ i, inBoard n (place turn shift (corners (b, s) i)))
     (hc : covers (b, s) turn shift (1, 3 * ((n : ℤ) - 1) + 1))
