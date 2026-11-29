@@ -175,3 +175,14 @@ are shifted copies of the old pairs, and the rest have smaller width
 one. This yields family counts `t²(t-1)` at `n=2t+1` and `t³` at
 `n=2t+2`. Lean also proves that every set in this family has exactly
 two full-side rectangles.
+
+`CanonicalStrips.lean` identifies the four-strip family with partitions
+of the side length into four distinct positive parts. It identifies the
+one-full-side parallel family with a choice of remaining height and a
+partition into three distinct positive parts. The maps are injective,
+both families produce valid tilings, and Lean proves that the parallel
+family is disjoint from the split-column family.
+`PartitionGaps.lean` verifies the bijections to nonnegative solutions
+of `6 + 3u + 2v + w = n` and `10 + 4u + 3v + 2w + x = n`. These
+give exact finite counts for both strip families. Their formal
+power-series expansions remain.
