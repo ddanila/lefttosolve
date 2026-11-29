@@ -223,3 +223,9 @@ its translation fixed by the base length. Lean also proves directly
 that any tile covering two corner faces has long base n. Thus a
 tiling without a full-side piece must use three different tiles for
 the three corners.
+
+A corner tile whose long base is shorter than the board side
+cannot cover a face along the opposite side. Lean proves this
+for all three corners from the projected integer bounds. In the
+case with no full-side tile, a gap between the two incident
+corner tiles on a side must therefore be filled by the fourth tile.

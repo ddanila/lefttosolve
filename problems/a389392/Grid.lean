@@ -391,4 +391,24 @@ theorem two_corner_faces_imply_full_base {n b s : ℕ} (hs : 0 < s) (hb : s < b)
     norm_num [r, tileFaceRegion, tileVertexRegion, IndexRegion.contains] at hvertex hc <;>
     omega
 
+/-- A corner tile with a shorter base cannot cover any unit face along
+the opposite board side. -/
+theorem corner_tile_avoids_opposite_side {n b s : ℕ} (hs : 0 < s) (hb : s < b)
+    (hshort : b < n) (turn : Fin 6) (shift : Point)
+    (hi : ∀ i, inBoard n (place turn shift (corners (b, s) i))) (x y : ℤ) :
+    let owns (u v : ℤ) := covers (b, s) turn shift (3 * u + 1, 3 * v + 1)
+    (owns 0 0 → x + y = (n : ℤ) - 1 → ¬ owns x y) ∧
+    (owns (n - 1) 0 → ¬ owns 0 y) ∧
+    (owns 0 (n - 1) → ¬ owns x 0) := by
+  let region := tileFaceRegion (b, s) turn shift 0
+  have owns_iff (u v : ℤ) :
+      covers (b, s) turn shift (3 * u + 1, 3 * v + 1) ↔ region.contains u v := by
+    simpa using covers_iff_face_region hs hb turn shift 0 u v
+  have hvertex := (tile_vertices_inBoard_iff hb.le turn shift).mp hi
+  dsimp only
+  simp only [owns_iff]
+  fin_cases turn <;>
+    norm_num [region, tileFaceRegion, tileVertexRegion, IndexRegion.contains] at hvertex ⊢ <;>
+    omega
+
 end A389392
