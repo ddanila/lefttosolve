@@ -60,3 +60,78 @@ with the published lengths and finds 209 starts on the infinite
 chain through label 50,000. Every other starting label in that
 range terminates in at most 945 visits. A uniform termination
 argument for walks outside the descending family remains open.
+
+## Termination after the initial descent
+
+During the initial strictly descending prefix, both coordinates
+are nonincreasing. Every label-decreasing legal step is still
+fresh. Unless the walk stops, it must eventually make an
+increasing move after reaching one of the following squares.
+
+### Left edge
+
+A left-edge even square with no backward move has the form
+(0,y) with y = 4k+3. If it was entered by descent, its previous
+square was (0,y+2). The odd square two columns to its right
+would have preferred to move up. Thus all earlier squares lie
+in rows at least y+2.
+
+From (0,y) the walk visits rows 4j+3, 4j+4, 4j+2, 4j+1 in
+column zero, for j = k down to zero. The parity and move order
+give those four steps, and the largest row is y+1. After (0,1)
+the remaining squares are
+
+```text
+(2,1), (1,1), (3,1), (3,0), (1,0), (0,0), (2,0)
+```
+
+The only remaining opposite-parity neighbor of (2,0) is (3,0),
+already visited. None of these steps can meet the previous
+descending prefix. There are y+8 visits from the turning square
+onward.
+
+### Corners
+
+An odd square with no backward move has both coordinates
+less than 2. The odd possibilities are (0,0), (0,1), and (1,1).
+
+The path from (0,1) follows the seven-square tail above.
+If entered from an earlier square, its predecessor is (0,2),
+so no prior visit can interfere. The path from (1,1) follows
+the same tail starting at (3,1). Its only possible descending
+predecessor is (2,1), which could itself have been reached from
+(2,3) or (4,1). Earlier squares then lie in rows at least 3 or
+columns at least 4, respectively. In either case (3,1) is fresh.
+
+Square (0,0) has just one descending predecessor, (1,0).
+If (1,0) was the first top-row visit, the walk is in the
+infinite family already described. Otherwise (1,0) was reached
+from (3,0). The next step from (0,0) goes to (2,0), which has
+smaller label than (3,0) and was skipped during this descent.
+It stops there because (3,0) is visited. The walk starting at
+(0,0) itself stops after the 20 visits given in A324273.
+
+### Top edge without earlier top-row visits
+
+A top-edge even square with no backward move has the form
+(a,0) with a = 4k+2. If this is the first top-row visit, every
+earlier square has row at least 2 and column at least a.
+
+The walk first covers columns 4j+2, 4j+3, 4j+1, 4j on the
+top row for j = k down to zero. It then visits (0,2), which
+is fresh by the column bound. On row 1 it visits columns
+4j, 4j+2, 4j+1, 4j+3 for j = 0 through k+1. At the last column
+in each block it prefers to move up, but the top square is
+already visited until column a+5. It then moves up and visits
+top columns a+5, a+3, a+2, a+4, where its only legal neighbor
+is visited. The continuation stays in rows 0 and 1 except for
+the one visit to (0,2), so the earlier descent has no effect.
+There are 2a+13 visits from the turning square onward.
+
+The boundary length formulas agree with exact walks for k
+from 0 through 99. For the remaining general case, a nonempty
+earlier top-row history must be one of the suffixes of
+(a+5, a+3, a+2) in that order. These are exactly the possible
+label-decreasing top-row routes to (a,0). The earlier visits
+change which moves are available when the walk returns to the
+top or adjacent rows.
