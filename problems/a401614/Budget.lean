@@ -153,4 +153,140 @@ theorem target_through_five (n : ℕ) (hn : 1 ≤ n) (hn₅ : n ≤ 5)
       simp [Fin.sum_univ_succ] at hs ⊢
       omega
 
+private theorem height_ge_of_seen {n : ℕ} {h : Fin n → ℕ} (hv : Valid h)
+    (i : Fin n) (s : Finset (Fin n)) (hs : ∀ j ∈ s, Sees h i j) :
+    s.card ≤ h i := by
+  classical
+  let G := visibility h
+  have hsub : s ⊆ G.neighborFinset i := fun j hj => (G.mem_neighborFinset i j).mpr (hs j hj)
+  have hb := Finset.card_le_card hsub
+  rw [G.card_neighborFinset_eq_degree, ← G.card_neighborSet_eq_degree,
+    ← Nat.card_eq_fintype_card] at hb
+  change s.card ≤ Nat.card {j : Fin n // Sees h i j} at hb
+  rwa [hv i] at hb
+
+private theorem sees_next {n : ℕ} (h : Fin n → ℕ) {i j : Fin n}
+    (hij : i.val + 1 = j.val ∨ j.val + 1 = i.val) : Sees h i j :=
+  path_le_visibility h (SimpleGraph.pathGraph_adj.mpr hij)
+
+private theorem interior_height_ge_two {n : ℕ} {h : Fin n → ℕ} (hv : Valid h)
+    (i : Fin n) (hl : 0 < i.val) (hr : i.val + 1 < n) : 2 ≤ h i := by
+  let l : Fin n := ⟨i.val - 1, by omega⟩
+  let r : Fin n := ⟨i.val + 1, hr⟩
+  have hne : l ≠ r := by
+    intro he
+    have hh := congrArg Fin.val he
+    change i.val - 1 = i.val + 1 at hh
+    omega
+  have hb := height_ge_of_seen hv i {l, r} (by
+    intro j hj
+    simp at hj
+    rcases hj with rfl | rfl
+    · exact sees_next h (Or.inr (by change i.val - 1 + 1 = i.val; omega))
+    · exact sees_next h (Or.inl rfl))
+  simpa [hne] using hb
+
+/-- Two neighboring interior rooftops have total height at least five
+if a third interior rooftop follows them. -/
+theorem adjacent_interior_budget {n : ℕ} {h : Fin n → ℕ} (hv : Valid h)
+    (a : ℕ) (ha : 0 < a) (hn : a + 3 < n) :
+    5 ≤ h ⟨a, by omega⟩ + h ⟨a + 1, by omega⟩ := by
+  let l : Fin n := ⟨a - 1, by omega⟩
+  let i : Fin n := ⟨a, by omega⟩
+  let j : Fin n := ⟨a + 1, by omega⟩
+  let k : Fin n := ⟨a + 2, by omega⟩
+  have hi := interior_height_ge_two hv i (by exact ha) (by change a + 1 < n; omega)
+  have hj := interior_height_ge_two hv j (by change 0 < a + 1; omega)
+    (by change a + 1 + 1 < n; omega)
+  have hk := interior_height_ge_two hv k (by change 0 < a + 2; omega) hn
+  change 5 ≤ h i + h j
+  by_contra! hlt
+  have hj₂ : h j = 2 := by omega
+  have hne {x y : Fin n} (hh : x.val < y.val) : x ≠ y := by
+    intro he
+    exact hh.ne (congrArg Fin.val he)
+  have hl_j := hne (x := l) (y := j) (by change a - 1 < a + 1; omega)
+  have hl_k := hne (x := l) (y := k) (by change a - 1 < a + 2; omega)
+  have hj_k := hne (x := j) (y := k) (by change a + 1 < a + 2; omega)
+  have hsee : Sees h i k := by
+    refine ⟨hne (by change a < a + 2; omega), fun m hm => ?_⟩
+    have hmval : m.val = a + 1 := by
+      change a < m.val ∧ m.val < a + 2 ∨ a + 2 < m.val ∧ m.val < a at hm
+      omega
+    have he : m = j := Fin.ext hmval
+    subst m
+    rw [hj₂]
+    change (2 : ℤ) * |(↑(a + 2) : ℤ) - ↑a| ≤
+      (h i : ℤ) * |(↑(a + 2) : ℤ) - ↑(a + 1)| +
+      (h k : ℤ) * |(↑(a + 1) : ℤ) - ↑a|
+    push_cast
+    rw [show (a : ℤ) + 2 - a = 2 by omega,
+      show (a : ℤ) + 2 - (a + 1) = 1 by omega,
+      show (a : ℤ) + 1 - a = 1 by omega]
+    norm_num
+    omega
+  have hb := height_ge_of_seen hv i {l, j, k} (by
+    intro m hm
+    simp at hm
+    rcases hm with rfl | rfl | rfl
+    · exact sees_next h (Or.inr (by change a - 1 + 1 = a; omega))
+    · exact sees_next h (Or.inl rfl)
+    · exact hsee)
+  have : 3 ≤ h i := by simpa [hl_j, hl_k, hj_k] using hb
+  omega
+
+/-- Pairing interior rooftops yields a lower bound with slope five halves. -/
+theorem paired_budget_lower_bound {n : ℕ} {h : Fin n → ℕ} (hn : 3 ≤ n) (hv : Valid h) :
+    2 * (n - 1) + (n - 3) / 2 ≤ ∑ i, h i := by
+  let f (a : ℕ) : ℕ := if ha : a < n then h ⟨a, ha⟩ else 0
+  have hs (a : ℕ) (ha : a < n) : f a = h ⟨a, ha⟩ := dif_pos ha
+  have f_one (a b : ℕ) (ha : a < n) (hb : b < n)
+      (hab : a + 1 = b ∨ b + 1 = a) : 1 ≤ f a := by
+    rw [hs a ha]
+    have hh := height_ge_of_seen hv ⟨a, ha⟩ {⟨b, hb⟩} (by
+      intro j hj
+      simp at hj
+      subst j
+      exact sees_next h hab)
+    simpa using hh
+  have hprefix (p : ℕ) (hp : p ≤ (n - 3) / 2) :
+      5 * p + 1 ≤ ∑ a ∈ Finset.range (2 * p + 1), f a := by
+    induction p with
+    | zero => simpa using f_one 0 1 (by omega) (by omega) (Or.inl rfl)
+    | succ p ih =>
+      have hprev := ih (by omega)
+      have hi : 2 * p + 1 + 3 < n := by omega
+      have hpair : 5 ≤ f (2 * p + 1) + f (2 * p + 2) := by
+        rw [hs _ (by omega), hs _ (by omega)]
+        exact adjacent_interior_budget hv (2 * p + 1) (by omega) hi
+      rw [show 2 * (p + 1) + 1 = (2 * p + 1 + 1) + 1 by omega,
+        Finset.sum_range_succ, Finset.sum_range_succ]
+      omega
+  let p := (n - 3) / 2
+  have hpart := hprefix p le_rfl
+  let r := n - 2 - 2 * p
+  have hsplit : 2 * p + 1 + r = n - 1 := by dsimp [r, p]; omega
+  have hremaining : 2 * r ≤ ∑ a ∈ Finset.range r, f (2 * p + 1 + a) := by
+    calc
+      2 * r = ∑ _a ∈ Finset.range r, (2 : ℕ) := by simp [Nat.mul_comm]
+      _ ≤ _ := by
+        apply Finset.sum_le_sum
+        intro a ha
+        have hlt := Finset.mem_range.mp ha
+        have hpos : 0 < 2 * p + 1 + a := by omega
+        have hr : 2 * p + 1 + a + 1 < n := by omega
+        rw [hs _ (by omega)]
+        exact interior_height_ge_two hv _ hpos hr
+  have hmiddle : 5 * p + 1 + 2 * r ≤ ∑ a ∈ Finset.range (n - 1), f a := by
+    rw [← hsplit, Finset.sum_range_add]
+    omega
+  have hlast := f_one (n - 1) (n - 2) (by omega) (by omega) (Or.inr (by omega))
+  have hsum : (∑ i, h i) = ∑ a ∈ Finset.range n, f a := by
+    rw [← Fin.sum_univ_eq_sum_range]
+    exact Finset.sum_congr rfl fun i _ => (hs i.val i.isLt).symm
+  rw [hsum, show n = (n - 1) + 1 by omega, Finset.sum_range_succ]
+  simp only [show n - 1 + 1 = n by omega]
+  change 2 * (n - 1) + p ≤ _
+  omega
+
 end A401614

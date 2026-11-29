@@ -25,7 +25,9 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 - **A401614 — partial result.** Lean verifies budget parity and
   the spanning-path lower bound, strengthens it to 2n from size
-  five, and proves the extension inequality for 1 ≤ n ≤ 5. Exact search reproduces minima
+  five, and proves the extension inequality for 1 ≤ n ≤ 5.
+  Pairing interior rooftops improves the asymptotic lower bound
+  to slope 5/2. Exact search reproduces minima
   through size 15 and finds a valid nonoptimal skyline defeating
   single deletion followed by degree recomputation.
   [Proof and check](problems/a401614/README.md).

@@ -24,6 +24,16 @@ Together with explicit valid skylines of lengths one through five,
 this proves the exact extension inequality for 1 ≤ n ≤ 5.
 The unrestricted inequality remains open.
 
+Pairing consecutive interior rooftops gives a stronger large-size
+bound. If both members of a pair have height two and a third
+interior rooftop follows them, the first sees that third rooftop
+over the second. It already sees both immediate neighbors, so
+its height would have to be at least three. Each such disjoint
+pair contributes at least five to the total. Counting the other
+interiors at height at least two and the endpoints at least one
+gives the Lean-checked lower bound
+`2 * (n - 1) + (n - 3) / 2` for n ≥ 3, with natural division.
+
 The checker enumerates budgets in increasing order and extends
 each candidate left to right. A new rooftop is visible from an
 earlier one precisely when its slope is at least the greatest
