@@ -255,3 +255,11 @@ distinct lengths and separately verifies the right corner's suffix
 on the bottom side. Extending the suffix argument to the other
 sides and connecting the partition hypotheses to an arbitrary
 tiling remain to be formalized.
+
+Lean verifies the 120-degree rotation of an indexed tiling.
+The rotation cycles the board corners and preserves the
+orientation of each unit face. It rotates each tile by two
+turns, transforms its shift, and preserves the vertex and
+exact-once coverage conditions. The corner argument can
+therefore be transported to the other two corners without
+altering any shape parameters. [Lean proof](Symmetry.lean).
