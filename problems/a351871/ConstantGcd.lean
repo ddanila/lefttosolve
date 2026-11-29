@@ -351,25 +351,27 @@ theorem no_eventually_even_gcd (x y N : ℕ) (hx : 0 < x) (hy : 0 < y)
     exact nextValue_le_max _ _ (hne n) hg₂ (Even.add (hgd n) hz)
   exact no_infinite_nonincreasing_run a hstep hne hbound
 
+private theorem odd_pair_at (x y : ℕ) (hx : Odd x) (hy : Odd y) (n : ℕ) :
+    Odd (st x y n).1 ∧ Odd (st x y n).2 := by
+  induction n with
+  | zero => exact ⟨hx, hy⟩
+  | succ n ih =>
+    let u := (st x y n).1
+    let v := (st x y n).2
+    let g := u.gcd v
+    have hg : Odd g := ih.1.of_dvd_nat (Nat.gcd_dvd_left u v)
+    have hd := Nat.dvd_add (Nat.gcd_dvd_left u v) (Nat.gcd_dvd_right u v)
+    have he : Even ((u + v) / g * g) := by
+      rw [Nat.div_mul_cancel hd]
+      exact ih.1.add_odd ih.2
+    exact ⟨ih.2, hg.add_even ((Nat.even_mul.mp he).resolve_right
+      (Nat.not_even_iff_odd.mpr hg))⟩
+
 /-- Every odd seed encounters gcd one arbitrarily late. -/
 theorem odd_gcd_one_returns (x y N : ℕ) (hx : Odd x) (hy : Odd y) :
     ∃ n ≥ N, gcdAt x y n = 1 := by
   by_contra! h
   let a := fun n => term x y (N + n)
-  have hodd (n : ℕ) : Odd (st x y n).1 ∧ Odd (st x y n).2 := by
-    induction n with
-    | zero => exact ⟨hx, hy⟩
-    | succ n ih =>
-      let u := (st x y n).1
-      let v := (st x y n).2
-      let g := u.gcd v
-      have hg : Odd g := ih.1.of_dvd_nat (Nat.gcd_dvd_left u v)
-      have hd := Nat.dvd_add (Nat.gcd_dvd_left u v) (Nat.gcd_dvd_right u v)
-      have he : Even ((u + v) / g * g) := by
-        rw [Nat.div_mul_cancel hd]
-        exact ih.1.add_odd ih.2
-      exact ⟨ih.2, hg.add_even ((Nat.even_mul.mp he).resolve_right
-        (Nat.not_even_iff_odd.mpr hg))⟩
   have hsecond (n : ℕ) : a (n + 1) = (st x y (N + n)).2 := by
     dsimp only [a]
     rw [show N + (n + 1) = (N + n) + 1 by omega]
@@ -384,7 +386,7 @@ theorem odd_gcd_one_returns (x y N : ℕ) (hx : Odd x) (hy : Odd y) :
     rfl
   have hne (n : ℕ) : a n ≠ a (n + 1) := by
     intro heq
-    have hn : Odd (a n) := (hodd (N + n)).1
+    have hn : Odd (a n) := (odd_pair_at x y hx hy (N + n)).1
     have ha : 0 < a n := hn.pos
     have hs := hstep n
     rw [← heq] at hs
@@ -402,8 +404,8 @@ theorem odd_gcd_one_returns (x y N : ℕ) (hx : Odd x) (hy : Odd y) :
   apply no_infinite_nonincreasing_run a hstep hne
   intro n
   rw [hstep]
-  have ha : Odd (a n) := (hodd (N + n)).1
-  have hz : Odd (nextValue (a n) (a (n + 1))) := hstep n ▸ (hodd (N + (n + 2))).1
+  have ha : Odd (a n) := (odd_pair_at x y hx hy (N + n)).1
+  have hz : Odd (nextValue (a n) (a (n + 1))) := hstep n ▸ (odd_pair_at x y hx hy (N + (n + 2))).1
   have hg : Odd ((a n).gcd (a (n + 1))) := ha.of_dvd_nat (Nat.gcd_dvd_left _ _)
   have hd : 2 ≤ (a n).gcd (a (n + 1)) := by
     have hh := h (N + n) (by omega)
@@ -417,5 +419,109 @@ theorem mixed_no_period_two_gcd_parity (x y N : ℕ) (hx : 0 < x) (hy : 0 < y)
     (h : Even x ∨ Even y)
     (hperiod : ∀ n ≥ N, Even (gcdAt x y (n + 2)) ↔ Even (gcdAt x y n)) : False :=
   no_eventually_even_gcd x y N hx hy (period_two_gcd_parity_implies_even x y N h hperiod)
+
+private theorem no_ordered_odd_triple (a b : ℕ) (ha : Odd a) (hb : Odd b)
+    (hab : a ≤ b)
+    (h₁ : nextValue b (1 + (a + b)) = a)
+    (h₂ : nextValue a (1 + (a + b)) = b) : False := by
+  let c := 1 + (a + b)
+  let g := b.gcd c
+  let h := a.gcd c
+  have hg : Odd g := hb.of_dvd_nat (Nat.gcd_dvd_left _ _)
+  have hh : Odd h := ha.of_dvd_nat (Nat.gcd_dvd_left _ _)
+  have eq₁ : a * g = g * g + (b + c) := by
+    change g + (b + c) / g = a at h₁
+    rw [← h₁, Nat.add_mul, Nat.div_mul_cancel
+      (Nat.dvd_add (Nat.gcd_dvd_left b c) (Nat.gcd_dvd_right b c))]
+  have eq₂ : b * h = h * h + (a + c) := by
+    change h + (a + c) / h = b at h₂
+    rw [← h₂, Nat.add_mul, Nat.div_mul_cancel
+      (Nat.dvd_add (Nat.gcd_dvd_left a c) (Nat.gcd_dvd_right a c))]
+  have hc : c = 1 + (a + b) := rfl
+  have hg₅ : 5 ≤ g := by
+    by_contra! hlt
+    rw [Nat.odd_iff] at hg ha hb
+    interval_cases g <;> omega
+  have hh₅ : 5 ≤ h := by
+    by_contra! hlt
+    rw [Nat.odd_iff] at hh ha hb
+    interval_cases h <;> omega
+  have ha_gt : g < a := by
+    by_contra! hle
+    have hm := Nat.mul_le_mul_right g hle
+    omega
+  have hb_lt : b < 3 * h := by
+    by_contra! hle
+    have hm := Nat.mul_le_mul (show 3 * h ≤ b by omega) (show 2 ≤ h - 3 by omega)
+    have hs : (h - 3) + 3 = h := by omega
+    have ht : b * (h - 3) + b * 3 = b * h := by rw [← Nat.mul_add, hs]
+    have hu : 3 * h * (h - 3) + 3 * h * 3 = 3 * h * h := by
+      rw [← Nat.mul_add, hs]
+    nlinarith
+  obtain ⟨k, hk⟩ := Nat.gcd_dvd_left a c
+  change a = h * k at hk
+  have hkodd := Nat.Odd.of_mul_right (show Odd (h * k) by exact hk ▸ ha)
+  have hka : k < 3 := by
+    by_contra! hle
+    have hm := Nat.mul_le_mul_left h hle
+    omega
+  have ha_eq : a = h := by
+    rw [Nat.odd_iff] at hkodd
+    have : k = 1 := by omega
+    simpa [this] using hk
+  have hh₆ : 6 ≤ h := by omega
+  obtain ⟨j, hj⟩ := Nat.gcd_dvd_right a c
+  have hj' : b + 1 = h * (j - 1) := by
+    change c = h * j at hj
+    have hjpos : 1 ≤ j := by by_contra! hjzero; simp [show j = 0 by omega] at hj; omega
+    have hm : h * (j - 1) + h = h * j := by
+      rw [← Nat.mul_succ, show (j - 1).succ = j by omega]
+    omega
+  have hb_ge : 2 * h ≤ b + 1 := by
+    have hbpos : 0 < b + 1 := by omega
+    have he : Even (h * (j - 1)) := by rw [← hj']; exact hb.add_odd odd_one
+    have hk_even := (Nat.even_mul.mp he).resolve_left (Nat.not_even_iff_odd.mpr hh)
+    rw [Nat.even_iff] at hk_even
+    have hkpos : 0 < j - 1 := by
+      by_contra! hn
+      simp [show j - 1 = 0 by omega] at hj'
+    have hm := Nat.mul_le_mul_left h (show 2 ≤ j - 1 by omega)
+    omega
+  zify at eq₂ ha_eq hh₆ hb_ge hc
+  have hm := mul_nonneg (show 0 ≤ (b : ℤ) + 1 - 2 * h by omega)
+    (show 0 ≤ (h : ℤ) - 1 by omega)
+  have hn := mul_pos (show 0 < (h : ℤ) by omega) (show 0 < (h : ℤ) - 5 by omega)
+  nlinarith
+
+/-- No pair of odd terms can return to its initial state in three steps. -/
+theorem odd_no_three_step_return (x y : ℕ) (hx : Odd x) (hy : Odd y) :
+    st x y 3 ≠ (x, y) := by
+  intro hcycle
+  have hperiod (n : ℕ) : st x y (n + 3) = st x y n := by
+    induction n with
+    | zero => exact hcycle
+    | succ n ih =>
+      exact congrArg (fun p : ℕ × ℕ => (p.2, nextValue p.1 p.2)) ih
+  obtain ⟨n, _, hg⟩ := odd_gcd_one_returns x y 0 hx hy
+  let a := (st x y n).1
+  let b := (st x y n).2
+  obtain ⟨ha, hb⟩ := odd_pair_at x y hx hy n
+  change Odd a at ha
+  change Odd b at hb
+  change a.gcd b = 1 at hg
+  have hc : nextValue a b = 1 + (a + b) := by simp [nextValue, hg]
+  have hp := hperiod n
+  change (nextValue b (nextValue a b),
+    nextValue (nextValue a b) (nextValue b (nextValue a b))) = (a, b) at hp
+  have h₁ := congrArg Prod.fst hp
+  have h₂ := congrArg Prod.snd hp
+  change nextValue b (nextValue a b) = a at h₁
+  change nextValue (nextValue a b) (nextValue b (nextValue a b)) = b at h₂
+  rw [h₁, nextValue_symm (nextValue a b) a, hc] at h₂
+  rw [hc] at h₁
+  rcases le_total a b with hab | hba
+  · exact no_ordered_odd_triple a b ha hb hab h₁ h₂
+  · rw [Nat.add_comm a b] at h₁ h₂
+    exact no_ordered_odd_triple b a hb ha hba h₂ h₁
 
 end A351871

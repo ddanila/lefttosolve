@@ -105,6 +105,20 @@ rule out an infinite odd trajectory with GCD greater than one
 throughout. In particular, any odd cycle would need a GCD-one
 transition. Lean checks this in `ConstantGcd.lean`.
 
+## No odd cycle of length three
+
+The GCD-one return lets us rotate a proposed three-step odd cycle
+so its first pair is coprime. Write those terms as a ≤ b and put
+c = a + b + 1. With g = gcd(b,c) and h = gcd(a,c), the other
+two transitions give ga = g² + b + c and hb = h² + a + c.
+Neither odd GCD can be one or three, by these equalities and the
+parities of a and b. The equations give g < a and b < 3h. Since
+a is an odd multiple of h, this forces a = h ≥ 7. Now b + 1 is
+a positive even multiple of h, so b ≥ 2h − 1. But substituting
+a = h into the second equality gives (h − 1)b = (h + 1)²,
+which contradicts that lower bound for h ≥ 7. The Lean theorem
+`odd_no_three_step_return` has no bound on the seed coordinates.
+
 ## Exact finite search
 
 The C++ checker visits every ordered odd pair with coordinates
