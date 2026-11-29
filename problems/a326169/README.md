@@ -91,3 +91,16 @@ The two-step transition from iteration 222 to 224 passed as separate
 checks of the ant list, colors and egg counts. The isolated check took
 56.84 seconds at 6,510,560 KiB peak RSS. The full chain has 21 blocks.
 The assembled proof and draft statement both pass official lint.
+
+The 21-block run verified every individual transition, mating check, and
+cycle entry. The final composition left the Boolean goal `(true && true) =
+true` after rewriting. The standalone run finished in 685.83 seconds at
+11,029,984 KiB peak RSS. The official checker rejected the same draft in
+726.41 seconds at 12,317,784 KiB peak RSS. The composition now adds reflexivity
+after rewriting.
+
+On the isolated 222–224 comparison, direct reflexivity passed at 7,255,808 KiB
+in 95.98 seconds. Comparing the fields by lawful Boolean equality passed at
+6,491,348 KiB in 58.27 seconds. The next full check uses three-step blocks up
+to iteration 198 and single-step blocks with Boolean field comparisons
+thereafter. The 247,061-byte assembled variant passed official lint.

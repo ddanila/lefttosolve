@@ -23,7 +23,7 @@ Tools: `python3 scripts/status.py` prints this table's live state, including riv
 
 ## In progress
 
-- **A326169 — finite invariant found.** The literal simulator matches all 54 published mating times. A verified eight-step subsystem from iteration 224 yields a mating event in every phase. Lean has verified the cycle and the count-to-index argument. The first 156 iterations and their 27 mating events are checked. The 68 remaining iterations and cycle entry are in the full checker run. [Screen and check](problems/a326169/README.md).
+- **A326169 — finite invariant found.** The literal simulator matches all 54 published mating times. A verified eight-step subsystem from iteration 224 yields a mating event in every phase. Lean has verified the cycle and the count-to-index argument. The first 156 iterations and their 27 mating events are checked. The full chain verified the remaining transitions and cycle entry, but the assembled check failed on the final Boolean rewrites and peaked at 12,317,784 KiB. The rewrites are corrected and a shorter-block certificate is in the official checker. [Screen and check](problems/a326169/README.md).
 
 A389392 is ready for an exact-byte recheck when the statement merges. The assembled proof passed the official checker against the statement PR head in 63.72 seconds at 6,464,376 KiB. [Screen and check](problems/a389392/README.md).
 
