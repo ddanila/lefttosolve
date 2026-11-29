@@ -202,3 +202,17 @@ that a common distance offset on a vertex and its neighbors preserves
 the local distance recurrence. A well-founded reduction then propagates
 the recurrence from the checked cells. The concrete cone coverage and
 coordinate reduction bounds still need Lean certificates.
+
+`Eliminate.lean` proves the soundness of a three-variable
+Fourier–Motzkin checker over integer affine inequalities. If a source
+coordinate is at least four, `large_coordinate_shared` turns an
+infeasibility certificate into a shared destination ray whose coordinate
+is at least two. This avoids formalizing the vertex-maximization argument
+used in the first Python verifier.
+
+Run `python3 problems/a299898/check_elimination.py rcsr.arc` to
+evaluate the same elimination on every source cone, destination cone,
+edge shift, and ray index. It refuted all 374,556 cases, which reduce
+to 91,704 distinct inequality systems. Lean checks the soundness
+and its application lemma. The concrete finite computation and
+its connection to the cone data still need a Lean proof.
