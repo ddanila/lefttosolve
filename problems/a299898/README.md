@@ -424,7 +424,9 @@ that their polynomial total represents the same face sum.
 eight representatives. Factoring each ray denominator as a
 shift and subtraction reduced the first group check from
 16.18 seconds to 5.13 seconds and kept it below 2.7 GB.
-The full batched polynomial proof is running.
+The complete batched proof of `rational_faceSum` passed Lean’s kernel
+in 183.82 seconds and peaked at 3,500,436 KiB. Its axiom audit listed
+only `propext`, `Classical.choice`, and `Quot.sound`.
 
 Regenerate the tables and the batched polynomial proof with
 `python3 problems/a299898/generate_face_table.py rcsr.arc` and
