@@ -134,3 +134,31 @@ maximum among polygons without diameters or major arcs is
 even for every radius with a single split prime, whatever
 its exponent. The only remaining case has at least two
 distinct split primes dividing the radius.
+
+## Exact checks for several split primes
+
+With one coordinate per split prime, let x be the vector of
+generating angles measured in quadrants. For each nonzero
+integer exponent vector v in the box |v_i| ≤ e_i, there is
+one minor half-angle v·x+k in (0,1). The offset k is computed
+exactly by multiplying Gaussian integer generators and
+counting quadrant crossings. Unique factorization makes
+1 and the coordinates of x linearly independent over the
+rationals. A multiset with column sum (0,…,0,w), for columns
+(v,k), therefore gives precisely w quadrants.
+
+A sufficient certificate consists of an exact rational weight
+vector assigning score at least 1 to every column, together
+with a nonnegative integer multiset of column sum (0,…,0,1)
+whose size equals the weight of the last coordinate. The
+weight bounds the complete polygon by twice that size, and
+duplicating the semicircle attains it. The search uses SciPy,
+but verifies both the inequalities and the integer multiset
+exactly before counting a certificate.
+
+Run `python3 check_gaussian.py` and
+`python3 check_gaussian.py --rank 3 --max-power 2`. All 594
+two-prime cases and 1,760 three-prime cases checked this way
+admit the certificate. The tested primes are the first twelve
+primes congruent to 1 modulo 4. A uniform existence theorem
+for the certificates remains open.
