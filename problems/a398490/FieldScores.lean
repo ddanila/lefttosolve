@@ -60,9 +60,6 @@ private def checkRoot (i : Fin 8) (M e₅ e₁₇ e₁₈₁ root : ℕ) : Bool 
     else true)
 
 section
-set_option maxRecDepth 8192
-set_option maxHeartbeats 0
-set_option Elab.async false
 
 private def rootsTable2 (i : Fin 8) (e : ℕ) : List ℕ :=
   ((![[[0], [1, 3]],
@@ -74,6 +71,8 @@ private def rootsTable2 (i : Fin 8) (e : ℕ) : List ℕ :=
      [[0], [1, 3]],
      [[0], []]] : Fin 8 → List (List ℕ)) i).getD e []
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem rootsTable2_eq : ∀ (i : Fin 8) (e : Fin 2),
     rootsTable2 i e.val = liftedRoots (scoreField i) 2 (2*e.val) := by
   decide +kernel
@@ -88,6 +87,8 @@ private def rootsTable5 (i : Fin 8) (e : ℕ) : List ℕ :=
      [[0], [22, 3], [622, 3], [5622, 10003]],
      [[0], [7, 18], [182, 443], [14557, 1068]]] : Fin 8 → List (List ℕ)) i).getD e []
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem rootsTable5_eq : ∀ (i : Fin 8) (e : Fin 4),
     rootsTable5 i e.val = liftedRoots (scoreField i) 5 (2*e.val) := by
   decide +kernel
@@ -102,6 +103,8 @@ private def rootsTable17 (i : Fin 8) (e : ℕ) : List ℕ :=
      [[0], [158, 131], [14608, 68913], [23400488, 737081]],
      [[0], [38, 251], [27493, 56028], [23747457, 390112]]] : Fin 8 → List (List ℕ)) i).getD e []
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem rootsTable17_eq : ∀ (i : Fin 8) (e : Fin 4),
     rootsTable17 i e.val = liftedRoots (scoreField i) 17 (2*e.val) := by
   decide +kernel
@@ -116,6 +119,8 @@ private def rootsTable181 (i : Fin 8) (e : ℕ) : List ℕ :=
      [[0], [14542, 18219], [888296296, 184986825]],
      [[0], [3458, 29303], [282599844, 790683277]]] : Fin 8 → List (List ℕ)) i).getD e []
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem rootsTable181_eq : ∀ (i : Fin 8) (e : Fin 3),
     rootsTable181 i e.val = liftedRoots (scoreField i) 181 (2*e.val) := by
   decide +kernel
@@ -132,24 +137,58 @@ private def checkSlice (i : Fin 8) (e₂ : ℕ) : Bool :=
     (List.range 4).all fun e₁₇ =>
       (List.range 3).all fun e₁₈₁ => checkDenominator i e₂ e₅ e₁₇ e₁₈₁
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem checked_0_0 : checkSlice 0 0 = true := by decide +kernel
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem checked_0_1 : checkSlice 0 1 = true := by decide +kernel
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem checked_1_0 : checkSlice 1 0 = true := by decide +kernel
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem checked_1_1 : checkSlice 1 1 = true := by decide +kernel
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem checked_2_0 : checkSlice 2 0 = true := by decide +kernel
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem checked_2_1 : checkSlice 2 1 = true := by decide +kernel
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem checked_3_0 : checkSlice 3 0 = true := by decide +kernel
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem checked_3_1 : checkSlice 3 1 = true := by decide +kernel
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem checked_4_0 : checkSlice 4 0 = true := by decide +kernel
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem checked_4_1 : checkSlice 4 1 = true := by decide +kernel
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem checked_5_0 : checkSlice 5 0 = true := by decide +kernel
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem checked_5_1 : checkSlice 5 1 = true := by decide +kernel
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem checked_6_0 : checkSlice 6 0 = true := by decide +kernel
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem checked_6_1 : checkSlice 6 1 = true := by decide +kernel
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem checked_7_0 : checkSlice 7 0 = true := by decide +kernel
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem checked_7_1 : checkSlice 7 1 = true := by decide +kernel
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem checkedSlice (i : Fin 8) (e₂ : Fin 2) : checkSlice i e₂.val = true := by
   fin_cases i <;> fin_cases e₂
   · exact checked_0_0
@@ -169,6 +208,8 @@ private theorem checkedSlice (i : Fin 8) (e₂ : Fin 2) : checkSlice i e₂.val 
   · exact checked_7_0
   · exact checked_7_1
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 private theorem checked (i : Fin 8) (e₂ : Fin 2) (e₅ e₁₇ : Fin 4) (e₁₈₁ : Fin 3) :
     checkDenominator i e₂.val e₅.val e₁₇.val e₁₈₁.val = true := by
   have h := checkedSlice i e₂
@@ -179,6 +220,8 @@ private theorem checked (i : Fin 8) (e₂ : Fin 2) (e₅ e₁₇ : Fin 4) (e₁�
 
 end
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 /-- Every primitive chord in a listed field satisfies both of the finite
 minor-arc and major-arc score inequalities. -/
 theorem primitive_chord_scores {i : Fin 8} {M a b : ℕ}

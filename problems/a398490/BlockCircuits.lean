@@ -52,12 +52,13 @@ theorem dense_support_reindex {ι : Type*} {r : ℕ} (v : ι → Fin r → ℝ) 
 
 namespace ChordFamily
 
-private theorem weighted_gain_length {d n : ℕ} (P : ChordFamily (Fin n) d)
-    (hd : Squarefree d) (hd1 : d ≠ 1) (hd3 : d ≠ 3) (m : Fin n → ℕ)
+private theorem weighted_gain_data {d n : ℕ} (P : ChordFamily (Fin n) d)
+    (m : Fin n → ℕ)
     (hw : DenseRelation (fun j (i : Fin 3) => (P.charge j i.succ : ℝ))
       (fun j => 1-49*P.angle j) Finset.univ (fun j => (m j : ℝ))) :
-    let k := ∑ j, m j
-    (77 ≤ k ∧ k % 2 = 1) ∨ 154 ≤ k := by
+    (∀ i, ∑ j, (m j : ℤ) * P.charge j i = 0) ∧
+      (0 < ∑ j, (m j : ℝ)*P.angle j) ∧
+      (49*(∑ j, (m j : ℝ)*P.angle j) < (↑(∑ j, m j) : ℝ)) := by
   have hzero (i : Fin 4) : ∑ j, (m j : ℤ) * P.charge j i = 0 := by
     refine Fin.cases ?_ (fun c => ?_) i
     · simp [charge]
@@ -76,6 +77,15 @@ private theorem weighted_gain_length {d n : ℕ} (P : ChordFamily (Fin n) d)
       mul_left_comm _ _ _
     simp only [mul_sub, mul_one, hmul, Finset.sum_sub_distrib, ← Finset.mul_sum] at hh
     exact sub_pos.mp hh
+  exact ⟨hzero, hangle, hdense⟩
+
+private theorem weighted_gain_length {d n : ℕ} (P : ChordFamily (Fin n) d)
+    (hd : Squarefree d) (hd1 : d ≠ 1) (hd3 : d ≠ 3) (m : Fin n → ℕ)
+    (hw : DenseRelation (fun j (i : Fin 3) => (P.charge j i.succ : ℝ))
+      (fun j => 1-49*P.angle j) Finset.univ (fun j => (m j : ℝ))) :
+    let k := ∑ j, m j
+    (77 ≤ k ∧ k % 2 = 1) ∨ 154 ≤ k := by
+  obtain ⟨hzero, hangle, hdense⟩ := P.weighted_gain_data m hw
   rcases P.weighted_angles hd hd1 m hzero with ⟨q, hq, hpar⟩ | ⟨h3, _⟩
   · exact competing_length_of_quadrants hangle hq hpar hdense
   · exact (hd3 h3).elim
@@ -122,7 +132,7 @@ theorem ordinary_dense_mem_candidates {d k : ℕ} (P : ChordFamily (Fin k) d)
   · obtain ⟨m, hm, hlen⟩ := small_circuit_weights V (gain ∘ f) w hw hmin
       (fun j i => (hQ j i).trans (by fin_cases i <;> decide)) hsmall
     have hh := Q.weighted_gain_length hd hd1 hd3 m hm
-    omega
+    split at hlen <;> omega
   have hn4 : n = 4 := by omega
   subst n
   have hminor := minimal_four_has_minor V (gain ∘ f) w hw hmin
@@ -161,6 +171,76 @@ theorem ordinary_dense_mem_candidates {d k : ℕ} (P : ChordFamily (Fin k) d)
     obtain ⟨j, hj⟩ := hrow
     exact split_of_nonzero_charge Q hd j i.succ (Fin.succ_ne_zero i) hj
   exact mem_candidateFields hM hbpos hd hab (hs 0) (hs 1) (hs 2)
+
+/-- In the Eisenstein class only the charge at 181 can be nonzero. -/
+theorem eisenstein_charge_zero {ι : Type*} (P : ChordFamily ι 3) (j : ι)
+    (i : Fin 4) (hi : i ≠ 3) : P.charge j i = 0 := by
+  have h5 : P.charge j 1 = 0 := by
+    by_contra! h
+    have hfalse := split_of_nonzero_charge P (by decide +kernel) j 1 (by decide) h
+    exact (by decide : SplitTest 3 (denominatorPrime 1) ≠ true) hfalse
+  have h17 : P.charge j 2 = 0 := by
+    by_contra! h
+    have hfalse := split_of_nonzero_charge P (by decide +kernel) j 2 (by decide) h
+    exact (by decide : SplitTest 3 (denominatorPrime 2) ≠ true) hfalse
+  fin_cases i
+  · simp [charge]
+  · exact h5
+  · exact h17
+  · exact (hi rfl).elim
+
+/-- Only one charge coordinate survives in an Eisenstein block. Its
+minimal dense circuit would have at most two chords and length at most six. -/
+theorem eisenstein_block_density {k : ℕ} (P : ChordFamily (Fin k) 3)
+    (hb : ∀ j, |P.charge j 3| ≤ 3) (q : ℤ) (hq : ∑ j, P.angle j = (q : ℝ)*π/2) :
+    (k : ℝ) ≤ 49*(∑ j, P.angle j) := by
+  by_contra! hdense
+  let gain (j : Fin k) : ℝ := 1-49*P.angle j
+  let v (j : Fin k) (_ : Fin 1) : ℝ := P.charge j 3
+  have hrel : DenseRelation v gain Finset.univ (fun _ => 1) := by
+    refine ⟨fun _ _ => zero_lt_one, fun c => ?_, ?_⟩
+    · have hc := P.charge_balance (by decide) q hq 3
+      simp only [v, one_mul]
+      exact_mod_cast hc
+    · simp only [gain, one_mul, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const,
+        Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
+      exact sub_pos.mpr hdense
+  obtain ⟨n, hn, f, w, hw, hmin⟩ := dense_support_reindex v gain Finset.univ (fun _ => 1) hrel
+  let Q := P.reindex f
+  let V (j : Fin n) (i : Fin 3) := Q.charge j i.succ
+  have hfull {s : Finset (Fin n)} {m : Fin n → ℝ}
+      (h : DenseRelation (v ∘ f) (gain ∘ f) s m) :
+      DenseRelation (fun j c => (V j c : ℝ)) (gain ∘ f) s m := by
+    refine ⟨h.1, ?_, h.2.2⟩
+    intro i
+    by_cases hi : i.succ = 3
+    · have h' : ∑ j ∈ s, m j * (Q.charge j 3 : ℝ) = 0 := h.2.1 0
+      simpa only [V, hi] using h'
+    · simp [V, Q.eisenstein_charge_zero _ _ hi]
+  have hminimal : ∀ s ⊂ (Finset.univ : Finset (Fin n)), ¬
+      ∃ z : Fin n → ℝ, DenseRelation (fun j i => (V j i : ℝ)) (gain ∘ f) s z := by
+    intro s hs h
+    obtain ⟨z, hz⟩ := h
+    apply hmin s hs
+    refine ⟨z, hz.1, fun _ => ?_, hz.2.2⟩
+    exact hz.2.1 2
+  have hbound (j : Fin n) (i : Fin 3) : |V j i| ≤ 3 := by
+    by_cases hi : i.succ = 3
+    · have h' : |Q.charge j 3| ≤ 3 := hb (f j)
+      simpa only [V, hi] using h'
+    · simp [V, Q.eisenstein_charge_zero _ _ hi]
+  obtain ⟨m, hm, hmLen⟩ := small_circuit_weights V (gain ∘ f) w (hfull hw) hminimal hbound
+    (by omega)
+  rw [if_pos hn] at hmLen
+  obtain ⟨hzero, hangle, hover⟩ := Q.weighted_gain_data m hm
+  have hquant : ∃ q : ℤ, (∑ j, (m j : ℝ) * Q.angle j) = (q : ℝ)*π/6 := by
+    rcases Q.weighted_angles (by decide +kernel) (by decide) m hzero with ⟨q, hq', _⟩ | ⟨_, h⟩
+    · refine ⟨3*q, ?_⟩
+      rw [hq']
+      push_cast
+      ring
+    · exact h
+  exact (not_lt_of_ge (eisenstein_small_circuit_bound hangle hquant hmLen)) hover
 
 end ChordFamily
 

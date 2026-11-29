@@ -478,25 +478,27 @@ g++ -Wall -Wextra -O3 -std=c++17 short_relation_norms.cpp -o /tmp/a398490-norms
 python3 check_counterexample.py /tmp/a398490-norms
 ```
 
-The argument and finite certificates are currently outside
-Lean. The platform statement uses a sum of positive central
-angles of 2π, exactly the half-angle formulation above.
-
-`Witness.lean` verifies the 153-side construction against the merged
-statement. It also derives the disproof from the remaining upper bound.
+The platform statement uses positive central angles summing to 2π.
+`Witness.lean` verifies the 153-side construction against that statement.
+`Counterexample.lean` proves the matching upper bound and combines it with
+the construction to disprove the conjecture.
 
 
 `UpperBounds.lean` extracts half-angles from the merged predicate,
 proves the squarefree and primitive chord decompositions, and
 derives a side-count bound from verified scores and prime balance.
-The field-wise balance and finite completeness arguments still
-need Lean proofs.
+`PolygonBlocks.lean` groups the polygon by squarefree class and establishes
+the quadrant sum for each nonempty block.
 
 `Fields.lean` verifies the eight-element field list in Lean.
 It checks all relevant bounded numerators and square factors
 from norms 5, 17, and 25, then applies the three modular
-splitting tests. The ideal argument forcing one of these
-three norms is still outside Lean.
+splitting tests. The formal proof uses the two denominators 5 and 25.
+The absolute determinant minors are bounded by 72, and a stronger bound
+for odd total determinant excludes index three. A competing circuit has
+index one or two, so its integer span contains that index times the
+first coordinate vector. The norm proof uses modular evaluations at
+the split primes and integer parity at 2.
 
 For the final seven fields, the counterexample verifier also
 checks chord completeness using short lattice vectors. For each
@@ -540,8 +542,22 @@ the valuation of the lifted numerator minus that of its
 denominator, and proves that a squared phase congruence forces
 those differences to sum to zero. `QuadraticPhase.lean` obtains that congruence from the complex phase
 identity by embedding the quadratic order into the complex numbers
-and evaluating it at a lifted root. `BlockBalance.lean` then verifies
+and evaluating it at a lifted root. `BlockBalance.lean` verifies
 cancellation for any integer-quadrant block in one field, with the
-major arc reversing its charge. The remaining connections are the
-existence of the field blocks and the identification of these
-valuation charges with the entries in the finite score tables.
+major arc reversing its charge. `CertifiedField.lean` connects those
+charges to the finite score tables. `PrimitiveBlockBounds.lean`
+combines the certified fields, the ordinary circuit bound, and the
+Eisenstein bound into a common bound of 49 sides per radian of
+half-angle sum.
+
+## Submission
+
+The single-file [disproof](../../proofs/oeis-a398490.lean) passed the
+official lint and kernel checker against platform commit
+`4ceead57641178dda142fbcf5ee3a5fb9fa1dc1b`. The check took 90.00 seconds.
+Lean reported only `propext`, `Classical.choice`, and `Quot.sound`.
+
+- Statement SHA-256 `eb05d22227fba0babdb541a9dcb355c1a76dfa8b54cae08c8a26308bbaba54b8`
+- Proof SHA-256 `7b107a4408cc5e46f4614211ed369537f1ca1c57fb24d25fedf6bef7138a36c8`
+
+[Proof pull request #124358](https://github.com/lefttosolve2/open-math-agents/pull/124358)

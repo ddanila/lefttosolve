@@ -170,14 +170,14 @@ private theorem triple_weights (v : Fin 3 → Fin 3 → ℤ) (gain w : Fin 3 →
   exact_mod_cast h
 
 /-- A minimal dense support of at most three chords has positive integer
-weights with total at most 54. -/
+weights with total at most 54, or at most six for a pair. -/
 theorem small_circuit_weights {n : ℕ} (v : Fin n → Fin 3 → ℤ) (gain w : Fin n → ℝ)
     (hw : DenseRelation (fun j c => (v j c : ℝ)) gain Finset.univ w)
     (hm : ∀ s ⊂ (Finset.univ : Finset (Fin n)), ¬
       ∃ w' : Fin n → ℝ, DenseRelation (fun j c => (v j c : ℝ)) gain s w')
     (hv : ∀ j c, |v j c| ≤ 3) (hn : n ≤ 3) :
     ∃ m : Fin n → ℕ, DenseRelation (fun j c => (v j c : ℝ)) gain Finset.univ
-      (fun j => (m j : ℝ)) ∧ ∑ j, m j ≤ 54 := by
+      (fun j => (m j : ℝ)) ∧ ∑ j, m j ≤ if n ≤ 2 then 6 else 54 := by
   interval_cases n
   · simpa using hw.2.2
   · exact ⟨fun _ => 1, by simpa only [IntDenseRelation, Nat.cast_one] using singleton_weights v gain w hw, by decide⟩
