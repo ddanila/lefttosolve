@@ -130,3 +130,8 @@ block size. Even before assigning labels, a mismatch of the two
 multisets of final occurrence slopes rules out all labelings in
 this range. The remaining pairs and all smaller sizes still need
 checking to establish saturation.
+
+The seven-block count was also reproduced by the earlier checker at
+commit `37b1ccb`, which directly enumerates all sizes below 1,440
+before applying the affine tail test. That run finished in 592.72
+seconds and returned 8,688,960.
