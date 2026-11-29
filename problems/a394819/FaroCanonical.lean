@@ -74,7 +74,7 @@ theorem canonical_label_lt {word : List ℕ} {i : ℕ} (hi : i ∈ canonical wor
   obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hi
   exact List.idxOf_lt_length_of_mem (by simpa using ha)
 
-private theorem normalization_injective (word : List ℕ) :
+theorem normalization_injective (word : List ℕ) :
     Set.InjOn word.eraseDups.idxOf {a | a ∈ word} := by
   intro a ha b hb h
   have ha' : a ∈ word.eraseDups := List.mem_eraseDups.mpr ha
