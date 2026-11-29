@@ -96,4 +96,32 @@ theorem mem_patternTable {width : ℕ} (hw : 0 < width) (n : ℕ) (hn : 0 < n)
               exact (ih j (by omega) hj right).mpr hr
             · rwa [hi', hj']
 
+theorem patternTable_last_nodup (width n : ℕ) :
+    ((patternTable width n)[n]!).Nodup := by
+  cases n with
+  | zero => simp [patternTable]
+  | succ n =>
+    cases n with
+    | zero => simp [patternTable]
+    | succ n =>
+      rw [patternTable_last]
+      exact distinctPatterns_nodup _
+
+theorem canonicalFullWords_encard_eq_patternCount {n width : ℕ}
+    (hw : 0 < width) (hn : 0 < n) :
+    (canonicalFullWords n width).encard = (patternCount n width : ℕ∞) := by
+  let words := (patternTable width n)[n]!
+  have he : (↑words.toFinset : Set (List ℕ)) = canonicalFullWords n width := by
+    ext word
+    rw [Finset.mem_coe, List.mem_toFinset]
+    exact mem_patternTable hw n hn word
+  rw [← he, Set.encard_coe_eq_coe_finsetCard,
+    List.toFinset_card_of_nodup (patternTable_last_nodup width n)]
+  rfl
+
+theorem permutationCount_eq_patternCount {n width : ℕ} (hw : 0 < width) (hn : 0 < n) :
+    OMA.S_oeis_a394819.permutationCount n width =
+      (patternCount n width : ℕ∞) * (n.factorial : ℕ∞) := by
+  rw [permutationCount_eq_factorial_mul hw, canonicalFullWords_encard_eq_patternCount hw hn]
+
 end A394819
