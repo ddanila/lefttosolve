@@ -317,14 +317,16 @@ def baseDistance (u : ℕ) (z : Vec) : ℕ :=
   decodeDistance u (packedBase z)
 
 /-- Factor a row into the common distance increment and its packed representative. -/
+def distanceRowForCone (z : Vec) (c : Cone) : ℕ × ℕ :=
+  let coordinates := fun k => (c.dual k).dot z
+  let representative := supportCoordinate coordinates
+  (packedBase (c.point representative),
+    ∑ k, (c.ray k).length * (coordinates k - representative k).toNat)
+
 def distanceRow (z : Vec) : ℕ × ℕ :=
   match cones.find? (containsCell z) with
   | none => (0, 0)
-  | some c =>
-    let coordinates := fun k => (c.dual k).dot z
-    let representative := supportCoordinate coordinates
-    (packedBase (c.point representative),
-      ∑ k, (c.ray k).length * (coordinates k - representative k).toNat)
+  | some c => distanceRowForCone z c
 
 def readDistanceRow (u : ℕ) (row : ℕ × ℕ) : ℕ :=
   decodeDistance u row.1 + row.2
@@ -332,7 +334,7 @@ def readDistanceRow (u : ℕ) (row : ℕ × ℕ) : ℕ :=
 theorem readDistanceRow_eq (v : Vertex) :
     readDistanceRow v.1 (distanceRow (cell v)) = executableDistance baseDistance v := by
   cases h : cones.find? (containsCell (cell v)) <;>
-    simp [distanceRow, executableDistance, h, readDistanceRow, decodeDistance,
+    simp [distanceRow, distanceRowForCone, executableDistance, h, readDistanceRow, decodeDistance,
       distanceInCone, baseDistance]
 
 theorem readDistanceRow_candidate (checked : PairsChecked) (v : Vertex) :

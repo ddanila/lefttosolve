@@ -318,3 +318,23 @@ every valid vertex in the cell. The kernel checked an eight-cell
 sample in 5.53 seconds at 2,944,344 KiB. The exhaustive distinct-cell
 computation still needs a certificate that fits alongside the cone
 cutoff and shell-count proofs.
+
+`HintedRows.lean` accelerates cone lookup for the reduced cells
+and their neighbors. Lean verifies that a suggested cone contains
+the cell before using it, and the checked overlap theorem makes
+the result independent of the selected cone. The original search
+is the fallback. The same eight-cell sample took 3.92 seconds
+with hints, down from 5.53 seconds. A 16-cell slice of the middle
+plane passed the kernel in 6.66 seconds at 3,245,100 KiB.
+
+`CellCoverage.lean` uses one bitmap per x coordinate. The kernel
+verified that all (98\cdot4^3) cone-coordinate triples are covered
+by the bitmaps, which contain 4,123 distinct cells. This count uses
+the uniform cutoff of three from Lean. The earlier 3,030-cell
+Python verification used smaller cutoffs for some cones. Lean
+also verifies that successful checks of the decoded planes
+suffice for the whole graph.
+
+Regenerate these tables with
+`python3 problems/a299898/generate_cone_hints.py rcsr.arc` and
+`python3 problems/a299898/generate_cell_planes.py rcsr.arc`.

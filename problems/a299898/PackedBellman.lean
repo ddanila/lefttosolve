@@ -104,26 +104,32 @@ theorem endpointsAt_eq (s : Vec) (hs : s ∈ shifts) :
     endpointsAt s.x s.y s.z = (arcsAt s).map fun e => (e.source, e.destination) :=
   of_decide_eq_true (List.all_eq_true.mp edge_groups_checked s hs)
 
-def evaluatedArcs (z : Vec) : List (ℕ × ℕ × ℕ) :=
-  let home := distanceRow z
+abbrev DistanceRows := Vec → ℕ × ℕ
+
+abbrev RowsRead (rows : DistanceRows) (distance : Vertex → ℕ) :=
+  ∀ u z, readDistanceRow u (rows z) = distance (atCell u z)
+
+def evaluatedArcs (rows : DistanceRows) (z : Vec) : List (ℕ × ℕ × ℕ) :=
+  let home := rows z
   shifts.flatMap fun s =>
-    let away := distanceRow (z.add s)
+    let away := rows (z.add s)
     (endpointsAt s.x s.y s.z).map fun (u, v) =>
       (u, readDistanceRow u home, readDistanceRow v away)
 
-theorem evaluatedArcs_spec (z : Vec) (u d e : ℕ) :
-    (u, d, e) ∈ evaluatedArcs z ↔
-      d = executableDistance baseDistance (atCell u z) ∧
-        ∃ v ∈ neighbors (atCell u z), e = executableDistance baseDistance v := by
+theorem evaluatedArcs_spec (rows : DistanceRows) (distance : Vertex → ℕ)
+    (reads : RowsRead rows distance) (z : Vec) (u d e : ℕ) :
+    (u, d, e) ∈ evaluatedArcs rows z ↔
+      d = distance (atCell u z) ∧
+        ∃ v ∈ neighbors (atCell u z), e = distance v := by
   change (_ ∈ shifts.flatMap _) ↔ _
   rw [List.mem_flatMap]
   have reduce (s : Vec) (hs : s ∈ shifts) :
       (u, d, e) ∈ (endpointsAt s.x s.y s.z).map
-        (fun (q, w) => (q, readDistanceRow q (distanceRow z),
-          readDistanceRow w (distanceRow (z.add s)))) ↔
+        (fun (q, w) => (q, readDistanceRow q (rows z),
+          readDistanceRow w (rows (z.add s)))) ↔
       ∃ arc ∈ directedArcs, arc.shift = s ∧ arc.source = u ∧
-        readDistanceRow arc.source (distanceRow z) = d ∧
-        readDistanceRow arc.destination (distanceRow (z.add s)) = e := by
+        readDistanceRow arc.source (rows z) = d ∧
+        readDistanceRow arc.destination (rows (z.add s)) = e := by
     rw [endpointsAt_eq s hs, List.map_map]
     simp [arcsAt, List.mem_map, List.mem_filter, Function.comp_def, and_assoc]
   constructor
@@ -132,35 +138,36 @@ theorem evaluatedArcs_spec (z : Vec) (u d e : ℕ) :
     subst u
     refine ⟨?_, atCell arc.destination (z.add arc.shift), ?_, ?_⟩
     · simpa [atCell, cell] using value.symm.trans
-        (readDistanceRow_eq (atCell arc.source z))
+        (reads arc.source z)
     · exact (neighbor_iff_arc _ _ _).mpr ⟨arc, member, rfl, rfl⟩
     · simpa [atCell, cell] using next.symm.trans
-        (readDistanceRow_eq (atCell arc.destination (z.add arc.shift)))
+        (reads arc.destination (z.add arc.shift))
   · rintro ⟨rfl, v, edge, rfl⟩
     obtain ⟨arc, member, source, rfl⟩ := (neighbor_iff_arc _ _ _).mp edge
     have memShift : arc.shift ∈ shifts :=
       of_decide_eq_true (List.all_eq_true.mp directed_shifts_checked arc member)
     refine ⟨arc.shift, memShift, (reduce arc.shift memShift).mpr ?_⟩
     refine ⟨arc, member, rfl, source, ?_, ?_⟩
-    · simpa [atCell, cell, source] using readDistanceRow_eq (atCell arc.source z)
-    · simpa [atCell, cell] using readDistanceRow_eq (atCell arc.destination (z.add arc.shift))
+    · simpa [atCell, cell, source] using reads arc.source z
+    · simpa [atCell, cell] using reads arc.destination (z.add arc.shift)
 
 def descendingSources (evaluations : List (ℕ × ℕ × ℕ)) : List ℕ :=
   evaluations.filterMap fun (u, d, e) => if d = e+1 then some u else none
 
-def checkPackedCell (z : Vec) : Bool :=
-  let evaluations := evaluatedArcs z
+def checkPackedCell (rows : DistanceRows) (z : Vec) : Bool :=
+  let evaluations := evaluatedArcs rows z
   let descending := descendingSources evaluations
-  let home := distanceRow z
+  let home := rows z
   evaluations.all (fun (_, d, e) => decide (d ≤ e+1)) &&
     (List.range 72).all fun k =>
       let v := atCell (k+1) z
       decide (readDistanceRow (k+1) home = 0 ↔ v = seed) &&
         (decide (v = seed) || descending.contains (k+1))
 
-theorem checkPackedCell_sound (z : Vec) (checked : checkPackedCell z = true)
+theorem checkPackedCell_sound (rows : DistanceRows) (distance : Vertex → ℕ)
+    (reads : RowsRead rows distance) (z : Vec) (checked : checkPackedCell rows z = true)
     (u : ℕ) (valid : 1 ≤ u ∧ u ≤ 72) :
-    BellmanAt (executableDistance baseDistance) (atCell u z) := by
+    BellmanAt distance (atCell u z) := by
   have both := Bool.and_eq_true_iff.mp checked
   have idx : u-1 ∈ List.range 72 := by simp only [List.mem_range]; omega
   have localCheck := Bool.and_eq_true_iff.mp (List.all_eq_true.mp both.2 (u-1) idx)
@@ -168,16 +175,15 @@ theorem checkPackedCell_sound (z : Vec) (checked : checkPackedCell z = true)
   simp only [index, decide_eq_true_eq] at localCheck
   have zero := localCheck.1
   set v := atCell u z with hv
-  let distance := executableDistance baseDistance
   refine ⟨?_, ?_, ?_⟩
-  · have e : readDistanceRow u (distanceRow z) = distance v := by
-      simpa only [distance, hv, cell_atCell, show (atCell u z).1 = u from rfl] using readDistanceRow_eq v
+  · have e : readDistanceRow u (rows z) = distance v := by
+      exact reads u z
     change distance v = 0 ↔ v = seed
     rw [← e]
     exact zero
   · intro w incoming
     have edge := neighbor_symm incoming
-    have mem := (evaluatedArcs_spec z u (distance v) (distance w)).2 ⟨rfl, w, edge, rfl⟩
+    have mem := (evaluatedArcs_spec rows distance reads z u (distance v) (distance w)).2 ⟨rfl, w, edge, rfl⟩
     exact of_decide_eq_true (List.all_eq_true.mp both.1 _ mem)
   · intro nonseed
     have descend := (Bool.or_eq_true_iff.mp localCheck.2).resolve_left (by simpa using nonseed)
@@ -187,28 +193,27 @@ theorem checkPackedCell_sound (z : Vec) (checked : checkPackedCell z = true)
     by_cases hd : d = e+1
     · have eqSource : source = u := Option.some.inj (by simpa only [if_pos hd] using eq)
       subst source
-      obtain ⟨same, w, edge, next⟩ := (evaluatedArcs_spec z u d e).mp member
+      obtain ⟨same, w, edge, next⟩ := (evaluatedArcs_spec rows distance reads z u d e).mp member
       exact ⟨w, neighbor_symm edge, same.symm.trans (hd.trans (congrArg (·+1) next))⟩
     · simp [hd] at eq
 
 def smallCells : List Vec :=
   cones.flatMap fun c => smallCoordinates.map c.point
 
-theorem finite_bellman_of_packed (pairs : PairsChecked)
-    (checked : ∀ z ∈ smallCells, checkPackedCell z = true) :
+theorem finite_bellman_of_packed (rows : DistanceRows)
+    (reads : RowsRead rows (candidateDistance baseDistance))
+    (checked : ∀ z ∈ smallCells, checkPackedCell rows z = true) :
     ∀ v, ArchivedVertex v → ConeSmall v → BellmanAt (candidateDistance baseDistance) v := by
   intro v valid small
   obtain ⟨c, member, coords, point, bounds⟩ := small
   have seen : cell v ∈ smallCells := List.mem_flatMap.mpr
     ⟨c, member, List.mem_map.mpr ⟨coords, smallCoordinates_complete coords bounds, point⟩⟩
-  have localPass := checkPackedCell_sound (cell v) (checked _ seen) v.1 valid
+  have localPass := checkPackedCell_sound rows _ reads (cell v) (checked _ seen) v.1 valid
   rw [atCell_cell] at localPass
-  have same : executableDistance baseDistance = candidateDistance baseDistance :=
-    funext (executableDistance_eq baseDistance pairs)
-  rwa [same] at localPass
+  exact localPass
 
 set_option maxHeartbeats 0 in
-theorem packed_origin_checked : checkPackedCell ⟨0, 0, 0⟩ = true := by
+theorem packed_origin_checked : checkPackedCell distanceRow ⟨0, 0, 0⟩ = true := by
   decide +kernel
 
 #print axioms finite_bellman_of_packed
