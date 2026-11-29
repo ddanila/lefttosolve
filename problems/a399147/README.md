@@ -34,3 +34,59 @@ the pair counts. The symbolic counting argument does not exclude
 three polygons meeting at one point. The no-triple-crossing
 conjecture is still needed to turn those pairwise counts into
 counts of distinct points for arbitrary n.
+
+## Excluding triple crossings
+
+Use Theorem 4 of [Poonen and Rubinstein](https://math.mit.edu/~poonen/papers/ngon.pdf).
+It classifies the six positive rational arc gaps of three
+concurrent chords with pairwise distinct endpoints. The alternating
+triples of gaps are its U,V,W and X,Y,Z, up to permutation of each
+triple and exchange of the two triples.
+
+The three minor arcs have lengths 1/m, 1/n, and 1/k for distinct
+integers at least 3. Their total is at most 47/60, so a cut outside
+all three gives linear intervals. Proper crossing implies that
+every two intervals overlap and neither contains the other. Thus
+the left endpoints appear in the same order as the right
+endpoints, and the third left endpoint lies before the first right
+endpoint. The span from the first left endpoint to the last right
+endpoint has length less than 7/12. Indeed it is the union of the
+first and last intervals, which overlap, and their lengths sum to
+at most 1/3 + 1/4. The exterior gap exceeds 5/12. Every other gap
+lies inside at least one interval, so is at most 1/3.
+
+The trivial solutions of Theorem 4 repeat each gap value in the
+two alternating triples. They cannot have a unique gap above 1/3.
+For the other cases, put the exterior gap last and consider every
+ordering of the alternating triples. The three minor arc lengths
+are the consecutive sums of three gaps starting at positions
+0, 1, and 2. They must be reciprocals of distinct integers.
+
+The four parametric families can be checked by rational arithmetic.
+First bound the parameter by requiring all gaps to be nonnegative,
+the exterior gap to be at least 5/12, and the three minor arc
+lengths to be at most 1/3. Each surviving parameter interval has
+a nonconstant minor arc length with a strictly positive minimum.
+Enumerating the reciprocal integers up to the inverse of that
+minimum determines every candidate parameter. After reinstating
+the strict inequalities and testing all three lengths, no family
+has a candidate.
+
+The 65 sporadic rows leave only a configuration with gap lengths
+1/10, 1/12, 1/15, 1/20, 13/60, 29/60, and its reflection. In the
+first configuration the chord orders are 4, 5, and 3. If the first
+left endpoint is at angle x, the square requires x = 1/8 modulo
+1/4. The pentagon starts 1/10 turns later and requires x = 0
+modulo 1/5. These congruences conflict since their residues differ
+by 1/8, which is not an integer multiple of 1/20. Reflection
+preserves the midpoint-alignment condition. Neither configuration
+can occur.
+
+This excludes every triple proper crossing and proves the distinct
+crossing count formula together with the pairwise argument above.
+To reproduce the classification check, convert the linked PDF with
+`pdftotext -layout ngon.pdf ngon.txt` and run
+`python3 check_concurrency.py ngon.txt`. The check relies on the
+published classification. The Lean libraries do not supply that
+classification in the screened sources, so this is a mathematical
+proof with an exact rational check rather than a platform submission.
