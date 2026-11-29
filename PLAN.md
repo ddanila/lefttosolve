@@ -21,7 +21,9 @@ How to keep this file:
 
 ## In progress
 
-No local proof is in progress. A389392 is ready for an exact-byte recheck when the statement merges. The assembled proof passed the official checker against the statement PR head in 63.72 seconds at 6,464,376 KiB. [Screen and check](problems/a389392/README.md).
+A389392 is ready for an exact-byte recheck when the statement merges. The assembled proof passed the official checker against the statement PR head in 63.72 seconds at 6,464,376 KiB. [Screen and check](problems/a389392/README.md).
+
+- **A131615 H1 — finite scan confirmed.** All 999,960,001 exponents have a 7 in the lowest 208 digits. The next step is a kernel-checkable certificate for the merged reduction's finite range. [Screen and check](problems/a131615/README.md).
 
 ### Candidates with active work
 
