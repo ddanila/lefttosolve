@@ -6,13 +6,13 @@ MOVES = [(dx, dy) for dx in (-2, -1, 1, 2) for dy in (-2, -1, 1, 2)
          if abs(dx) + abs(dy) == 3]
 
 
-def layers(on, steps):
+def layers(on, steps, max_depth=6):
     for _ in range(steps):
-        retained = {(depth + 3, j - 1) for depth, j in on if depth <= 3}
+        retained = {(depth + 3, j - 1) for depth, j in on if depth + 3 <= max_depth}
         neighbors = Counter(
             (depth + 3 - dx - dy, j + dx - 1)
             for depth, j in on for dx, dy in MOVES
-            if depth + 3 - dx - dy <= 6
+            if depth + 3 - dx - dy <= max_depth
         )
         births = {cell for cell, count in neighbors.items()
                   if count == 1 and cell not in retained}

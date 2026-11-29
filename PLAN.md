@@ -79,7 +79,8 @@ A322048 remains a possible candidate. The numeric check now reaches generation
 for the full observed layer. Pascal parity proves the outermost count. The
 moving-strip recurrence isolates the shallow counts from the interior. The exact vertical
 and diagonal strip formulas now prove the counts through depth seven.
-The general depth bound and counts at depths 8 and higher remain open. See the
+The diagonal strip adds no minimum-depth-eight births. The vertical
+depth-eight contribution, higher counts, and the general depth bound remain open. See the
 [updated audit](problems/three-candidates-audit/README.md).
 
 

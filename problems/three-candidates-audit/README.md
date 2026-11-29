@@ -545,6 +545,38 @@ depth eight. For example, its vertical birth row at `k=8`
 contains ordinates ±16. An extension must account for these
 nonempty reset rows.
 
+### The diagonal depth-eight strip
+
+The [diagonal depth-eight certificate](check_diagonal_depth_eight.py)
+uses the same occupancy update as depth six, with blocks of eight
+steps. At a multiple-of-eight reset `r`, the birth rows at depths
+two, four and six vanish, and odd depths have no births. Assume
+depth eight has no births either. Retained occupancy at depth at
+most eight at `r` comes from births through depth five at `r−1`
+or through depth two at `r−2`. Odd-depth birth rows vanish, and
+the recurrences through depth four depend only on the birth rows.
+They can therefore be reconstructed by starting from the outer
+row at `r−8` alone and evolving eight steps. Keep the resulting
+retained cells and the new outer row at `r` before testing the
+next reset.
+
+Over the two blocks the initial dependency window is
+`[j−16,j+48]`. The starting Pascal row is supported on multiples
+of eight, so across all eight output residues the possible inputs
+are at −16, −8, …, 48. The certificate exhausts their 512 assignments
+and proves the next empty depth-eight reset. The seed gives the
+initial reset.
+
+When `k=2^n−1≥15`, the input row `k−15` has support
+`0,16,…,k−15`. After 15 updates the depth-eight birth support
+is exactly `{−8,k}`. The interval checks through endpoint 128
+cover all windows by translation, since the dependency span is
+at most 60 and the input stride is 16. The seed gives the same
+support at `k=7`. The first cell is outside the sector and the
+second has vertical depth zero, so the diagonal strip contributes
+no minimum-depth-eight births. The vertical part still needs
+an argument that handles its nonempty eight-generation resets.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
