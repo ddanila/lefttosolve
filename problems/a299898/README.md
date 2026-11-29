@@ -453,3 +453,15 @@ Lean proves that each set bit is equivalent to membership in the
 previous list of descending sources. The same 16-cell benchmark
 took 4.08 seconds with the bitmask, down from 6.73 seconds.
 The complete optimized check is running.
+
+Generate the submission with `python3 problems/a299898/pack.py rcsr.arc`
+and write its output to `proofs/oeis-a299898.lean` in a platform checkout.
+The generated file was 506,085 bytes and passed official lint. It uses
+declaration-scoped numeric limits and synchronous definitions for the
+kernel computations. The official proof check against the exact head of
+statement PR #78391 is running. That head uses the two targeted Mathlib
+imports, which the official statement checker accepted.
+
+- Statement PR head `f9563b2ae4671a0855d44708e48ef67bdd1e6c80`
+- Statement SHA-256 `06ad9f95d3133952dbc40c25923b5a7e5be1be9d6f08d8759f6b6b23d959816f`
+- Packed proof SHA-256 `8461e529f94562de6ab6328a79078c8437a8fe98e7271db03104b362205b0199`
