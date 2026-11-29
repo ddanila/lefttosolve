@@ -342,7 +342,7 @@ Regenerate these tables with
 `generate_bellman_proof.py` emits the exhaustive finite proof
 in batches of at most 16 cells. Lean proves that the batches
 cover each decoded plane, and the end-plane sample passed.
-The full 4,123-cell check is running. Regenerate it with
+The original 4,123-cell check passed. Regenerate it with
 `python3 problems/a299898/generate_bellman_proof.py rcsr.arc`.
 
 `RaySeries.lean` proves the geometric factor for each ray and
@@ -439,3 +439,17 @@ platform axioms.
 Regenerate the tables and the batched polynomial proof with
 `python3 problems/a299898/generate_face_table.py rcsr.arc` and
 `python3 problems/a299898/generate_face_chunks.py rcsr.arc --lean`.
+
+`ClosedFormRecurrence.lean` substitutes the closed form into the
+published recurrence. On each positive residue class modulo 504
+the left side is a polynomial of degree at most five. Lean checks
+six integer-scaled values per residue and uses the polynomial root
+bound to extend the identity to all indices. At zero the recurrence
+weights vanish. The complete kernel check took 140.79 seconds and
+peaked at 3,019,312 KiB, with only the standard platform axioms.
+
+`PackedBellman.lean` now records descending edges in a bitmask.
+Lean proves that each set bit is equivalent to membership in the
+previous list of descending sources. The same 16-cell benchmark
+took 4.08 seconds with the bitmask, down from 6.73 seconds.
+The complete optimized check is running.

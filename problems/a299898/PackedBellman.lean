@@ -154,15 +154,35 @@ theorem evaluatedArcs_spec (rows : DistanceRows) (distance : Vertex → ℕ)
 def descendingSources (evaluations : List (ℕ × ℕ × ℕ)) : List ℕ :=
   evaluations.filterMap fun (u, d, e) => if d = e+1 then some u else none
 
+def descendingMask (evaluations : List (ℕ × ℕ × ℕ)) : ℕ :=
+  evaluations.foldl (fun mask (u, d, e) => if d = e+1 then mask ||| (1 <<< u) else mask) 0
+
+theorem descendingMask_testBit (evaluations : List (ℕ × ℕ × ℕ)) (k : ℕ) :
+    (descendingMask evaluations).testBit k = (descendingSources evaluations).contains k := by
+  have fold (initial : ℕ) : ((evaluations.foldl
+      (fun mask (u, d, e) => if d = e+1 then mask ||| (1 <<< u) else mask) initial).testBit k) =
+      (initial.testBit k || (descendingSources evaluations).contains k) := by
+    induction evaluations generalizing initial with
+    | nil => simp [descendingSources]
+    | cons arc arcs ih =>
+      obtain ⟨u, d, e⟩ := arc
+      by_cases h : d = e+1
+      · simp only [List.foldl_cons, if_pos h]
+        rw [ih]
+        simp [descendingSources, h, Nat.shiftLeft_eq, Nat.testBit_two_pow, Bool.or_assoc,
+          eq_comm, Bool.beq_eq_decide_eq]
+      · simp [List.foldl_cons, ih, descendingSources, h]
+  simpa [descendingMask] using fold 0
+
 def checkPackedCell (rows : DistanceRows) (z : Vec) : Bool :=
   let evaluations := evaluatedArcs rows z
-  let descending := descendingSources evaluations
+  let descending := descendingMask evaluations
   let home := rows z
   evaluations.all (fun (_, d, e) => decide (d ≤ e+1)) &&
     (List.range 72).all fun k =>
       let v := atCell (k+1) z
       decide (readDistanceRow (k+1) home = 0 ↔ v = seed) &&
-        (decide (v = seed) || descending.contains (k+1))
+        (decide (v = seed) || descending.testBit (k+1))
 
 theorem checkPackedCell_sound (rows : DistanceRows) (distance : Vertex → ℕ)
     (reads : RowsRead rows distance) (z : Vec) (checked : checkPackedCell rows z = true)
@@ -187,6 +207,7 @@ theorem checkPackedCell_sound (rows : DistanceRows) (distance : Vertex → ℕ)
     exact of_decide_eq_true (List.all_eq_true.mp both.1 _ mem)
   · intro nonseed
     have descend := (Bool.or_eq_true_iff.mp localCheck.2).resolve_left (by simpa using nonseed)
+    rw [descendingMask_testBit] at descend
     have m := List.contains_iff_mem.mp descend
     obtain ⟨⟨source, d, e⟩, member, eq⟩ := List.mem_filterMap.mp m
     change (if d = e+1 then some source else none) = some u at eq
