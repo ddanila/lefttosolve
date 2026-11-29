@@ -23,6 +23,11 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
+- **A401001 — finite check and Lean lemmas.** The exact scan
+  finds all 17 published exceptions and no more through 100,000,000.
+  Lean verifies the exception at 1650 and admissible three-digit
+  witness families. [Audit and check](problems/a401001/README.md).
+
 - **A401614 — partial result.** Lean verifies budget parity and
   the spanning-path lower bound, strengthens it to 2n from size
   five, and proves the extension inequality for 1 ≤ n ≤ 10, using a
