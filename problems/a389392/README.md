@@ -458,3 +458,9 @@ shape set has exactly three ordered descriptions, and the discarded tuples
 with three equal inner legs are counted by `(n - 1) / 3`. Consequently
 three times the full-side count plus this correction equals the number of
 positive ordered compositions of the board side into four lengths.
+
+`SplitCorrections.lean` verifies the split count coefficient by
+coefficient. It counts the five repeated-shape cases by weighted
+positive pairs, adds back the all-equal intersection, and removes
+the second description of each alternating shape set. This supplies
+the cardinality identity needed for the split generating function.
