@@ -18,6 +18,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 | --- | --- | --- |
 | A394819 | Saturation of generalized Faro and concatenation on equal blocks | No matching PR, live agent or settled-elsewhere entry found. The program permits either operand length to divide the other, unlike the prose that restricts the right operand. Exact results agree with the program through five blocks. A uniform saturation proof is still needed |
 | A399147 | No triple proper crossing among midpoint-aligned regular polygons | No matching PR. Poonen and Rubinstein classify concurrent chords at rational angles. Needs a check of the classification under the side restrictions and a feasible formalization route |
+| A343017 | Improve the exponential upper bound for the subset-sum gap sequence | No matching PR. The source proves its existing bound using reflected gaps. The sharper claim gives no target rate, and an additional uniform gap estimate is needed |
 
 ## Dropped leads
 
@@ -47,3 +48,4 @@ Kept so they are not screened twice.
 | A328982, A328983 | The negative range and its complement follow directly from the four first-difference formulas proved for sibling A328196 in merged PR #75744 |
 | A392107, A386477, A387031 | Open PRs found during screening, including #94663, #75979 and #113458 |
 | A399908 | The claimed identity is already stated as the second conjunct of the merged A399907 statement |
+| A354798, A354793, A354767, A328685, A344186, A335412 | Open PRs found during screening, including #107348, #113835, #106199, #98669, #103869 and #111220 |
