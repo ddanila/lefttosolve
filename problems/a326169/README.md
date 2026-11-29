@@ -59,3 +59,18 @@ The first kernel trial of a single mating event at iteration 249
 used more than 18 GiB RSS after about 82 seconds and was stopped.
 The literal list implementation needs a faster finite certificate
 before it can verify the concrete cycle and prefix on the platform.
+
+The revised simulator groups arrivals, egg counts and occupied cells
+with ordered maps and sets. Compiled Lean execution agrees with the
+three sibling sequences through iteration 399 and all published mating
+times. Its statement and protected-cycle induction still elaborate.
+`Cycle.lean` verifies the four explicit phases in the kernel, including
+the movement, coverage and mating checks. `Count.lean` proves the
+offset-one formula from three concrete checks: 27 events before 156,
+mating in the 93 subsequent iterations before 249, and cycle entry.
+
+The remaining obstacle is verifying those three checks within the
+checker limits. A whole-run ordered-map benchmark exceeded 14 million
+KiB RSS. A late nine-step block between packed explicit states also
+exceeded 13 million KiB before it was stopped. These measurements were
+from standalone kernel checks.

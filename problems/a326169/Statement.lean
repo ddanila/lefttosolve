@@ -1,5 +1,7 @@
 import Mathlib.Data.Nat.Nth
 import Mathlib.Data.Int.Basic
+import Std.Data.TreeMap
+import Std.Data.TreeSet
 
 /-!
 # OEIS A326169: mating times in Fröhlich's two-sex Langton ant
@@ -15,6 +17,7 @@ of the number of eggs laid in that iteration.
 namespace OMA.S_oeis_a326169
 
 abbrev Cell := ℤ × ℤ
+instance : Ord Cell := lexOrd
 
 structure Ant where
   cell : Cell
@@ -26,6 +29,7 @@ structure Colony where
   ants : List Ant
   black : List Cell
   eggs : List (Cell × ℕ)
+deriving DecidableEq
 
 def initial : Colony := ⟨[⟨(0, 0), 0, true⟩, ⟨(2, 0), 2, false⟩], [], []⟩
 
@@ -37,35 +41,43 @@ def direction (heading : Fin 4) : Cell :=
   | _ => (-1, 0)
 
 /-- All ants turn using the colors before any cell is flipped. -/
-def advance (black : List Cell) (ant : Ant) : Ant :=
-  let h := ant.heading + (if black.contains ant.cell then 3 else 1)
+def advanceFrom (isBlack : Cell → Bool) (ant : Ant) : Ant :=
+  let h := ant.heading + (if isBlack ant.cell then 3 else 1)
   let d := direction h
   ⟨(ant.cell.1 + d.1, ant.cell.2 + d.2), h, ant.male⟩
 
+def advance (black : List Cell) : Ant → Ant := advanceFrom black.contains
+
 /-- An occupied cell flips once even if several ants depart from it. -/
 def flipOccupied (black : List Cell) (ants : List Ant) : List Cell :=
-  let occupied := (ants.map Ant.cell).eraseDups
-  black.filter (fun c => !occupied.contains c) ++ occupied.filter (fun c => !black.contains c)
+  let occupied := Std.TreeSet.ofList (ants.map Ant.cell)
+  let board := Std.TreeSet.ofList black
+  black.filter (fun c => !occupied.contains c) ++
+    occupied.toList.filter (fun c => !board.contains c)
 
-def countAt (ants : List Ant) (cell : Cell) (male : Bool) : ℕ :=
-  (ants.filter (fun a => a.cell == cell && a.male == male)).length
+/-- Group arrivals by cell and sex. -/
+def arrivals (ants : List Ant) : Std.TreeMap Cell (ℕ × ℕ) :=
+  ants.foldl (fun groups a =>
+    let (m, f) := groups.getD a.cell (0, 0)
+    groups.insert a.cell (if a.male then (m + 1, f) else (m, f + 1))) ∅
 
 /-- Move simultaneously, hatch at most one existing egg per empty cell,
 then add one egg per disjoint opposite-sex pair at the new positions. -/
 def step (s : Colony) : Colony :=
-  let moved := s.ants.map (advance s.black)
+  let board := Std.TreeSet.ofList s.black
+  let moved := s.ants.map (advanceFrom board.contains)
   let black := flipOccupied s.black s.ants
-  let occupied := (moved.map Ant.cell).eraseDups
+  let newBoard := Std.TreeSet.ofList black
+  let occupied := arrivals moved
+  let oldEggs := Std.TreeMap.ofList s.eggs
   let hatched := s.eggs.filterMap fun (c, e) =>
-    if decide (0 < e) && !occupied.contains c then some ⟨c, 0, !black.contains c⟩ else none
+    if decide (0 < e) && !occupied.contains c then some ⟨c, 0, !newBoard.contains c⟩ else none
   let remaining := s.eggs.filterMap fun (c, e) =>
-    let left := if occupied.contains c then e else e - 1
-    if 0 < left then some (c, left) else none
-  let newEggs := occupied.filterMap fun c =>
-    let count := min (countAt moved c true) (countAt moved c false)
-    let oldCount := (remaining.lookup c).getD 0
-    if 0 < count + oldCount then some (c, count + oldCount) else none
-  ⟨moved ++ hatched, black, remaining.filter (fun p => !occupied.contains p.1) ++ newEggs⟩
+    if !occupied.contains c && decide (1 < e) then some (c, e - 1) else none
+  let newEggs := occupied.toList.filterMap fun (c, m, f) =>
+    let count := min m f + oldEggs.getD c 0
+    if 0 < count then some (c, count) else none
+  ⟨moved ++ hatched, black, remaining ++ newEggs⟩
 
 def colony : ℕ → Colony
   | 0 => initial

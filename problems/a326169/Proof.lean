@@ -7,6 +7,9 @@ open OMA.S_oeis_a326169
 
 theorem mem_step_of_mem {s : Colony} {a : Ant} (ha : a ∈ s.ants) :
     advance s.black a ∈ (step s).ants := by
+  have he : advanceFrom (Std.TreeSet.ofList s.black).contains a = advance s.black a := by
+    simp [advance, advanceFrom, Std.TreeSet.contains_ofList]
+  rw [← he]
   unfold step
   exact List.mem_append_left _ (List.mem_map_of_mem ha)
 
@@ -15,7 +18,7 @@ theorem flip_at_occupied {s : Colony} {a : Ant} (ha : a ∈ s.ants) :
   have ho : ∃ b ∈ s.ants, b.cell = a.cell := ⟨a, ha, rfl⟩
   change (flipOccupied s.black s.ants).contains a.cell = !s.black.contains a.cell
   by_cases hc : a.cell ∈ s.black <;>
-    simp [flipOccupied, ho, hc]
+    simp [flipOccupied, Std.TreeSet.mem_toList, Std.TreeSet.contains_ofList, ho, hc]
 
 theorem mating_monotone {a b : List Ant} (h : ∀ x ∈ a, x ∈ b)
     (hm : hasMating ⟨a, [], []⟩ = true) :
@@ -42,7 +45,7 @@ theorem tracks_step {ants next : List Ant} {black nextBlack : List Cell} {s : Co
     rw [← hm] at ha
     obtain ⟨b, hb, rfl⟩ := List.mem_map.mp ha
     have he : advance s.black b = advance black b := by
-      simp only [advance, h.2 b hb]
+      simp only [advance, advanceFrom, h.2 b hb]
     exact he ▸ mem_step_of_mem (h.1 b hb)
   · intro a ha
     obtain ⟨b, hb, he⟩ := ho a ha
