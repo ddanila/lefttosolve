@@ -1219,6 +1219,38 @@ must never leave a final birth deeper than twenty in the
 new octagon. The frozen core need not be computed or compared
 between scales.
 
+### The first annular layer consists of eight vertex births
+
+At a power of two `t≥32`, put `k=t−1`. If the frontier
+is contained in the known strips, the next generation has
+exactly the eight reflections and coordinate swaps of
+`(2k+2,k+1)`. In particular, there is no new cell along the
+interior of a straight face. The annular verifier computes
+the set exactly at the six scale representatives through
+generation 1024.
+
+For the extension to arbitrary scales, use the same source
+representatives and window bounds as in the boundary-successor
+certificate. That argument preserves all occupancy queries
+within two knight moves of a source in the sector. It now
+tests the exactly-one rule for candidate targets of old depth
+at most twelve. At these targets the queries are exact even
+though the input contains only old occupancy through depth
+fifteen: every candidate's neighbors lie at old depth at
+most fifteen. The preceding barrier theorem excludes targets
+deeper than twelve. Near a corner the same physical translation
+preserves the candidate's coordinates relative to the vertex.
+Away from the corner, both the original candidate and its
+representative are too far from any vertex to be one of the
+eight stated births. Reflection handles sources outside the
+chosen sector. This proves the same first layer at every scale.
+
+The remaining annular evolution can therefore start with
+eight new cells and fixed old obstacles in the shallow shell.
+The missing induction step must account for the subsequent
+propagation and interactions of these vertex branches through
+the next `t−1` steps.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of

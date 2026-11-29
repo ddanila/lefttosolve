@@ -28,21 +28,32 @@ def depth(k, position):
     return min(2 * k - max(x, y), 3 * k - x - y)
 
 
-def annulus_transfer(generation):
+def annulus_layers(generation, steps):
     k = generation - 1
     occupied, frontier = initial_shell(k)
     occupied = {p for p in occupied if depth(k, p) <= 15}
     neighbors = Counter((x + dx, y + dy) for x, y in occupied for dx, dy in MOVES)
-    for _ in range(generation):
+    for _ in range(steps):
         affected = {(x + dx, y + dy) for x, y in frontier for dx, dy in MOVES}
         frontier = {p for p in affected
                     if depth(k, p) <= 12 and p not in occupied and neighbors[p] == 1}
         occupied.update(frontier)
         neighbors.update((x + dx, y + dy) for x, y in frontier for dx, dy in MOVES)
+        yield frontier
+
+
+def annulus_transfer(generation):
+    for frontier in annulus_layers(generation, generation):
+        pass
     return frontier
 
 
 if __name__ == "__main__":
+    for generation in (32, 64, 128, 256, 512, 1024):
+        k = generation - 1
+        first = next(annulus_layers(generation, 1))
+        assert first == reflect_sector({(2 * k + 2, k + 1)}), generation
+    print("First annular layer is exactly the eight translated vertices")
     for generation in (32, 64, 128, 256):
         frontier = annulus_transfer(generation)
         _, expected = initial_shell(2 * generation - 1)
