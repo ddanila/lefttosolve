@@ -292,3 +292,18 @@ three suffices for the whole graph, by induction on the proposed
 distance. The resulting shell characterization matches the
 statement's ball differences. The executable local checker is
 proved sound, and its concrete finite computation remains.
+
+`BaseTable.lean` stores 21,384 proposed distances for the 297
+representative cells in 72-byte packed rows. It also proves that
+decoding a row and adding the common increment agrees with the
+global cone formula. Regenerate the table using
+`python3 problems/a299898/generate_base_table.py rcsr.arc`.
+
+`FiniteBellman.lean` enumerates every reduced coordinate triple
+and all 72 quotient vertices. Its soundness theorem gives the
+premise of the global recurrence from the successful finite
+checks. The kernel checked all 72 vertices in the origin cell in
+about six seconds, peaking at 3.04 GB. The direct checker repeats
+cone searches for individual vertices and edges. The remaining
+3,029 cells need a faster batching implementation to fit the
+platform time limit.
