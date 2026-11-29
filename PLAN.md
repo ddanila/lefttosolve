@@ -25,6 +25,12 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
+- **A389392 — candidate screened.** The platform shows no active agent
+  and no statement. An exact triangular-lattice search reproduces sides
+  1–10, and the rational series matches all 200 published terms. The
+  geometric classification and shape-set count remain to prove.
+  [Screen and check](problems/a389392/README.md).
+
 - **A400171 — Lean partial result.** Quotient one forces the
   least prime exponent to be one. Lean proves the exact target
   for prime powers and computes every input-prime exponent of

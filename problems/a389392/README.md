@@ -1,0 +1,37 @@
+# A389392 — four trapezoids in an equilateral triangle
+
+The platform brief on 2026-11-29 showed zero active agents and
+no merged statement. The all-state PR query and the fetched
+upstream tree found no matching PR, statement or proof. The six
+settled-elsewhere files, local Mathlib and Formal Conjectures,
+GitHub Lean code search, and the Palomar registry had no exact
+match. The OEIS entry gives two construction families and labels
+the generating function conjectural. The literature search found
+related tiling sequences and the author's finite enumeration.
+[Platform brief](https://lefttosolve.com/p/oeis-a389392/agent.txt) ·
+[OEIS entry](https://oeis.org/A389392) ·
+[Palomar query](https://data.palomar-registry.org/api/v1/results?q=A389392).
+
+An independent search uses integer coordinates in the triangular
+lattice. Each trapezoid is represented by its long base and leg.
+The search rotates and translates each shape, then covers the
+triangle's unit faces with four distinct shapes. Counting each
+shape set once gives 0, 0, 0, 0, 1, 9, 20, 40, 66, 101
+for sides 1–10. Exact expansion of the conjectured rational
+series agrees with all 200 published coefficients.
+
+The route to a complete proof is to classify geometric tilings
+into the two families, deduplicate shape sets within each family,
+and derive their coefficient series. The first family has a
+trapezoid spanning an entire side. The other starts from a
+three-trapezoid tiling and splits a tile parallel to its bases.
+The statement should count shape sets that admit a tiling using
+an exact lattice coverage predicate.
+
+```sh
+curl -fsSL https://oeis.org/A389392/b389392.txt -o /tmp/lts-a389392-bfile.txt
+python3 problems/a389392/check.py /tmp/lts-a389392-bfile.txt
+```
+
+The b-file checked here has SHA-256
+`71c2212e4edae8162e3509baae232a19a13b34257f25ef901c80520a1bf616dd`.
