@@ -63,3 +63,5 @@ Kept so they are not screened twice.
 | A383779, A383780 | The source reports a finite computed tree with more than three billion prime terms. An independent certificate for the empty frontier would need to fit the platform checker |
 | A324275, A332018 | Open PRs found during screening, #105254 and #93914 |
 | A401693 | The second conjunct of the merged A401694 theorem gives saturation of the same bounded transfer states at layer `n+1`. Reindexing to layer `n` gives the A401693 threshold and the open-mode exception at layer 2. [Merged proof #85873](https://github.com/lefttosolve2/open-math-agents/pull/85873) |
+| A400802 | Merged statement #71069 and active reduction [#117492](https://github.com/lefttosolve2/open-math-agents/pull/117492) for the almost-perfect-nonlinear power-map count |
+| A401194 | Merged statement #79129 and active reduction [#111652](https://github.com/lefttosolve2/open-math-agents/pull/111652) for the composite-term characterization |
