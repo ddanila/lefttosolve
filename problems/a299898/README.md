@@ -187,7 +187,7 @@ Six exact evaluations per residue suffice to show it vanishes, and its
 coefficients are zero at index zero.
 
 The statement SHA-256 is
-`916394bb28f63cdabf02d83ef657308df867c8fe7849538bcc3f74e7a69f2e60`.
+`06ad9f95d3133952dbc40c25923b5a7e5be1be9d6f08d8759f6b6b23d959816f`.
 
 `Ball.lean` proves that any natural-valued distance function with
 the correct zero, edge upper bounds, and decreasing predecessors
@@ -195,7 +195,7 @@ identifies the statement's balls and shells. Lean checked this
 against the draft statement with only the standard checker axioms.
 
 The checked statement is open as [PR #78391](https://github.com/lefttosolve2/open-math-agents/pull/78391).
-Its head is `049d83045941993a482ba09edcecbc450ffbea06`.
+Its head is `f9563b2ae4671a0855d44708e48ef67bdd1e6c80`.
 
 `Bellman.lean` verifies translation invariance of adjacency and proves
 that a common distance offset on a vertex and its neighbors preserves
@@ -232,3 +232,20 @@ Python result and does not establish a kernel theorem for all pairs.
 
 To reproduce the cone table, run
 `python3 problems/a299898/generate_cones.py rcsr.arc`.
+
+
+`GroupedCutoff.lean` checks a conservative box of destination
+coordinate offsets once for every cone pair and ray. If the box is
+too permissive, it falls back to checking against each of the 13
+edge shifts. Lean proves either successful check suffices. The
+statement PR now imports the needed Mathlib modules directly, with
+the graph definitions and conjectures unchanged. The official
+statement checker accepted these imports. The grouped check for
+four full source rows took 11.89 seconds and peaked at 2.79 GB.
+
+Generate the full finite proof with
+`python3 problems/a299898/generate_cutoff_proof.py`.
+`ConeCoordinates.lean` proves that the unimodular dual coordinates
+and the point map are inverse. It also proves that removing a ray
+has the stated translation and preserves positivity when its
+coordinate is at least two.

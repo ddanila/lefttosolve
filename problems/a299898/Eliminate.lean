@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Order.Ring.Int
+import Mathlib.Algebra.BigOperators.Fin
 
 namespace A299898
 
@@ -73,16 +75,21 @@ def Row.subFrom (r : Row) (c : ℤ) : Row :=
   simp only [subFrom, value, neg_mul, Finset.sum_neg_distrib]
   ring
 
-def violationRows (target : Fin 3 → Row) (i : Fin 3) (shared : Option (Fin 3)) : List Row :=
-  (List.finRange 3).map coordinate ++ (List.finRange 3).map target ++
+def boundedViolationRows (upper lower : Fin 3 → Row) (i : Fin 3) (shared : Option (Fin 3)) : List Row :=
+  (List.finRange 3).map coordinate ++ (List.finRange 3).map upper ++
     [⟨-4, (coordinate i).coefficient⟩] ++
-    (shared.map fun j => (target j).subFrom 1).toList
+    (shared.map fun j => (lower j).subFrom 1).toList
 
-theorem large_coordinate_shared
-    (target : Fin 3 → Row) (i : Fin 3) (shared : Option (Fin 3))
-    (certificate : refutes (violationRows target i shared) = true)
+def violationRows (target : Fin 3 → Row) := boundedViolationRows target target
+
+theorem bounded_large_coordinate_shared
+    (target upperRows lowerRows : Fin 3 → Row) (i : Fin 3) (shared : Option (Fin 3))
+    (certificate : refutes (boundedViolationRows upperRows lowerRows i shared) = true)
     (x : Fin 3 → ℤ) (sourceNonneg : ∀ k, 0 ≤ x k)
-    (targetNonneg : ∀ k, 0 ≤ (target k).value x) (large : 4 ≤ x i) :
+    (targetNonneg : ∀ k, 0 ≤ (target k).value x)
+    (hi : ∀ k, (target k).value x ≤ (upperRows k).value x)
+    (lo : ∀ k, (lowerRows k).value x ≤ (target k).value x)
+    (large : 4 ≤ x i) :
     ∃ j, shared = some j ∧ 2 ≤ (target j).value x := by
   by_contra failed
   apply refutes_sound _ certificate x
@@ -91,11 +98,11 @@ theorem large_coordinate_shared
     by_contra bad
     exact failed ⟨j, eq, by omega⟩
   intro r hr
-  simp only [violationRows, List.mem_append, List.mem_map, List.mem_finRange,
+  simp only [boundedViolationRows, List.mem_append, List.mem_map, List.mem_finRange,
     true_and, List.mem_singleton] at hr
   rcases hr with ((⟨j, rfl⟩ | ⟨j, rfl⟩) | rfl) | last
   · simpa using sourceNonneg j
-  · exact targetNonneg j
+  · exact (targetNonneg j).trans (hi j)
   · have eq := coordinate_value i x
     simp only [coordinate, Row.value, zero_add] at eq
     change 0 ≤ -4 + ∑ j, (if i = j then 1 else 0) * x j
@@ -105,7 +112,16 @@ theorem large_coordinate_shared
     | some j =>
       simp [eq] at last
       subst r
-      simpa using sub_nonneg.mpr (upper j eq)
+      simpa using sub_nonneg.mpr ((lo j).trans (upper j eq))
+
+theorem large_coordinate_shared
+    (target : Fin 3 → Row) (i : Fin 3) (shared : Option (Fin 3))
+    (certificate : refutes (violationRows target i shared) = true)
+    (x : Fin 3 → ℤ) (sourceNonneg : ∀ k, 0 ≤ x k)
+    (targetNonneg : ∀ k, 0 ≤ (target k).value x) (large : 4 ≤ x i) :
+    ∃ j, shared = some j ∧ 2 ≤ (target j).value x :=
+  bounded_large_coordinate_shared target target target i shared certificate x
+    sourceNonneg targetNonneg (fun _ => le_rfl) (fun _ => le_rfl) large
 
 #print axioms large_coordinate_shared
 #print axioms refutes_sound
