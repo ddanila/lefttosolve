@@ -1,5 +1,5 @@
 import argparse
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 
 DIRECTIONS = ((0, 1), (1, 0), (0, -1), (-1, 0))
@@ -43,54 +43,39 @@ def move(ant, black, time):
     return x + dx, y + dy, d, male
 
 
-def loops(ants, black):
-    on_cell = defaultdict(list)
-    for ant in ants:
-        on_cell[ant[:2]].append(ant)
-    for x, y in on_cell:
-        square = {(x + dx, y + dy) for dx in range(2) for dy in range(2)}
-        if not square <= on_cell.keys():
-            continue
-        loop = [set() for _ in range(4)]
-        for point in square:
-            for ant in on_cell[point]:
-                path = [ant]
-                for time in range(4):
-                    path.append(move(path[-1], black, time))
-                    if path[-1][:2] not in square:
-                        break
-                if len(path) == 5 and path[-1] == ant:
-                    for time in range(4):
-                        loop[time].add(path[time])
-        if all({ant[:2] for ant in phase} == square for phase in loop):
-            yield loop
-
-
 def mating_sites(ants):
     males = {ant[:2] for ant in ants if ant[3]}
     females = {ant[:2] for ant in ants if not ant[3]}
     return males & females
 
 
-def combine(cores):
-    return [set().union(*(core[phase] for core in cores)) for phase in range(4)]
+def protected_core(ants, black, period=8):
+    """Keep periodic ant paths supported by occupancy in every phase."""
+    occupied = {ant[:2] for ant in ants}
+    paths = []
+    for ant in ants:
+        path = [ant]
+        for time in range(period):
+            path.append(move(path[-1], black, time))
+            if path[-1][:2] not in occupied:
+                break
+        if len(path) == period + 1 and path[-1] == ant:
+            paths.append(path[:-1])
 
-
-def protected_core(ants, black):
-    cores = list(loops(ants, black))
-    if not all(mating_sites(phase) for phase in combine(cores)):
-        return None
-    for i in reversed(range(len(cores))):
-        smaller = cores[:i] + cores[i + 1:]
-        if all(mating_sites(phase) for phase in combine(smaller)):
-            cores = smaller
-    phases = combine(cores)
-    cells = {ant[:2] for ant in phases[0]}
-    for i, phase in enumerate(phases):
-        assert {ant[:2] for ant in phase} == cells
-        assert {move(ant, black, i) for ant in phase} == phases[(i + 1) % 4]
-        assert mating_sites(phase)
-    return phases
+    while paths:
+        phases = [{path[time] for path in paths} for time in range(period)]
+        cover = [{ant[:2] for ant in phase} for phase in phases]
+        always_occupied = set.intersection(*cover)
+        retained = [path for path in paths if all(ant[:2] in always_occupied for ant in path)]
+        if len(retained) == len(paths):
+            if not all(mating_sites(phase) for phase in phases):
+                return None
+            for time, phase in enumerate(phases):
+                assert cover[time] == always_occupied
+                assert {move(ant, black, time) for ant in phase} == phases[(time + 1) % period]
+            return phases
+        paths = retained
+    return None
 
 
 def check(data_dir):
@@ -107,10 +92,10 @@ def check(data_dir):
             assert value == data[n][time], (n, time, value, data[n][time])
         if time >= 156:
             assert mating, time
-        if time == 249:
+        if time == 224:
             phases = protected_core(ants, black)
             assert phases is not None
-            print("protected ants at iteration 249:", sorted(phases[0]))
+            print("protected ants at iteration 224:", sorted(phases[0]))
             print("mating sites by phase:", [sorted(mating_sites(p)) for p in phases])
     assert mating_times[:len(data[326169])] == data[326169]
     assert mating_times[27] == 156
@@ -118,6 +103,6 @@ def check(data_dir):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description="Verify the mating sequence and its four-step invariant.")
+    parser = argparse.ArgumentParser(description="Verify the mating sequence and its eight-step invariant.")
     parser.add_argument('data_dir', type=Path, help='directory containing the four OEIS b-files')
     check(parser.parse_args().data_dir)

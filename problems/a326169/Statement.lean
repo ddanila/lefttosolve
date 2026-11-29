@@ -1,7 +1,5 @@
 import Mathlib.Data.Nat.Nth
 import Mathlib.Data.Int.Basic
-import Std.Data.TreeMap
-import Std.Data.TreeSet
 
 /-!
 # OEIS A326169: mating times in Fröhlich's two-sex Langton ant

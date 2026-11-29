@@ -5,37 +5,101 @@ namespace A326169
 
 open OMA.S_oeis_a326169
 
-private def phase : Fin 4 → List Ant := ![
-  [⟨((-7), 10), 3, true⟩, ⟨((-7), 11), 2, false⟩, ⟨((-7), 11), 3, true⟩, ⟨((-7), 12), 0, true⟩,
-   ⟨((-6), 10), 1, false⟩, ⟨((-6), 11), 1, true⟩, ⟨((-6), 11), 2, true⟩, ⟨((-6), 12), 0, false⟩,
-   ⟨(3, 12), 3, true⟩, ⟨(3, 13), 3, false⟩, ⟨(4, 12), 1, false⟩, ⟨(4, 12), 2, false⟩,
-   ⟨(4, 13), 0, true⟩, ⟨(4, 13), 1, true⟩, ⟨(5, 12), 2, false⟩, ⟨(5, 13), 0, false⟩],
-  [⟨((-7), 11), 0, true⟩, ⟨((-6), 11), 1, false⟩, ⟨((-7), 10), 2, true⟩, ⟨((-6), 12), 1, true⟩,
-   ⟨((-6), 11), 0, false⟩, ⟨((-6), 10), 2, true⟩, ⟨((-7), 11), 3, true⟩, ⟨((-7), 12), 3, false⟩,
-   ⟨(3, 13), 0, true⟩, ⟨(3, 12), 2, false⟩, ⟨(4, 13), 0, false⟩, ⟨(5, 12), 1, false⟩,
-   ⟨(5, 13), 1, true⟩, ⟨(4, 12), 2, true⟩, ⟨(4, 12), 3, false⟩, ⟨(4, 13), 3, false⟩],
-  [⟨((-6), 11), 1, true⟩, ⟨((-6), 12), 0, false⟩, ⟨((-6), 10), 1, true⟩, ⟨((-6), 11), 2, true⟩,
-   ⟨((-7), 11), 3, false⟩, ⟨((-7), 10), 3, true⟩, ⟨((-7), 12), 0, true⟩, ⟨((-7), 11), 2, false⟩,
-   ⟨(4, 13), 1, true⟩, ⟨(4, 12), 1, false⟩, ⟨(3, 13), 3, false⟩, ⟨(5, 13), 0, false⟩,
-   ⟨(5, 12), 2, true⟩, ⟨(3, 12), 3, true⟩, ⟨(4, 13), 0, false⟩, ⟨(4, 12), 2, false⟩],
-  [⟨((-6), 10), 2, true⟩, ⟨((-7), 12), 3, false⟩, ⟨((-6), 11), 0, true⟩, ⟨((-7), 11), 3, true⟩,
-   ⟨((-7), 10), 2, false⟩, ⟨((-7), 11), 0, true⟩, ⟨((-6), 12), 1, true⟩, ⟨((-6), 11), 1, false⟩,
-   ⟨(4, 12), 2, true⟩, ⟨(4, 13), 0, false⟩, ⟨(3, 12), 2, false⟩, ⟨(4, 13), 3, false⟩,
-   ⟨(4, 12), 3, true⟩, ⟨(3, 13), 0, true⟩, ⟨(5, 13), 1, false⟩, ⟨(5, 12), 1, false⟩]]
+private def phase : Fin 8 → List Ant := ![
+  [⟨(-7, 2), 3, true⟩, ⟨(-7, 3), 3, false⟩, ⟨(-6, 2), 1, false⟩, ⟨(-6, 3), 1, true⟩,
+   ⟨(-5, 4), 3, true⟩, ⟨(-5, 5), 3, false⟩, ⟨(-4, 4), 1, false⟩, ⟨(-4, 5), 1, true⟩,
+   ⟨(-3, 0), 2, false⟩, ⟨(-3, 1), 0, true⟩, ⟨(-2, 0), 2, true⟩, ⟨(-2, 1), 0, false⟩,
+   ⟨(-2, 1), 2, true⟩, ⟨(-2, 2), 0, true⟩, ⟨(-1, 0), 2, true⟩, ⟨(-1, 1), 0, false⟩,
+   ⟨(-1, 1), 2, true⟩, ⟨(-1, 2), 0, false⟩, ⟨(-1, 8), 2, true⟩, ⟨(-1, 9), 0, true⟩,
+   ⟨(0, 0), 2, false⟩, ⟨(0, 1), 0, false⟩, ⟨(0, 8), 2, true⟩, ⟨(0, 9), 0, true⟩,
+   ⟨(0, 11), 2, false⟩, ⟨(0, 12), 0, false⟩, ⟨(1, 11), 2, true⟩, ⟨(1, 12), 0, true⟩,
+   ⟨(2, 4), 3, false⟩, ⟨(2, 5), 2, false⟩, ⟨(2, 5), 3, false⟩, ⟨(2, 6), 0, true⟩,
+   ⟨(3, 4), 1, false⟩, ⟨(3, 5), 1, true⟩, ⟨(3, 5), 2, true⟩, ⟨(3, 6), 0, false⟩,
+   ⟨(6, 3), 3, true⟩, ⟨(6, 4), 3, false⟩, ⟨(7, 3), 1, false⟩, ⟨(7, 4), 1, true⟩],
+  [⟨(-7, 3), 0, true⟩, ⟨(-7, 2), 2, false⟩, ⟨(-6, 3), 0, false⟩, ⟨(-6, 2), 2, true⟩,
+   ⟨(-5, 5), 0, true⟩, ⟨(-5, 4), 2, false⟩, ⟨(-4, 5), 0, false⟩, ⟨(-4, 4), 2, true⟩,
+   ⟨(-2, 0), 1, false⟩, ⟨(-2, 1), 1, true⟩, ⟨(-3, 0), 3, true⟩, ⟨(-1, 1), 1, false⟩,
+   ⟨(-3, 1), 3, true⟩, ⟨(-1, 2), 1, true⟩, ⟨(0, 0), 1, true⟩, ⟨(0, 1), 1, false⟩,
+   ⟨(-2, 1), 3, true⟩, ⟨(-2, 2), 3, false⟩, ⟨(0, 8), 1, true⟩, ⟨(0, 9), 1, true⟩,
+   ⟨(-1, 0), 3, false⟩, ⟨(-1, 1), 3, false⟩, ⟨(-1, 8), 3, true⟩, ⟨(-1, 9), 3, true⟩,
+   ⟨(1, 11), 1, false⟩, ⟨(1, 12), 1, false⟩, ⟨(0, 11), 3, true⟩, ⟨(0, 12), 3, true⟩,
+   ⟨(2, 5), 0, false⟩, ⟨(3, 5), 1, false⟩, ⟨(2, 4), 2, false⟩, ⟨(3, 6), 1, true⟩,
+   ⟨(3, 5), 0, false⟩, ⟨(3, 4), 2, true⟩, ⟨(2, 5), 3, true⟩, ⟨(2, 6), 3, false⟩,
+   ⟨(6, 4), 0, true⟩, ⟨(6, 3), 2, false⟩, ⟨(7, 4), 0, false⟩, ⟨(7, 3), 2, true⟩],
+  [⟨(-6, 3), 1, true⟩, ⟨(-6, 2), 1, false⟩, ⟨(-7, 3), 3, false⟩, ⟨(-7, 2), 3, true⟩,
+   ⟨(-4, 5), 1, true⟩, ⟨(-4, 4), 1, false⟩, ⟨(-5, 5), 3, false⟩, ⟨(-5, 4), 3, true⟩,
+   ⟨(-2, 1), 0, false⟩, ⟨(-2, 2), 0, true⟩, ⟨(-3, 1), 0, true⟩, ⟨(-1, 2), 0, false⟩,
+   ⟨(-3, 0), 2, true⟩, ⟨(-1, 1), 2, true⟩, ⟨(0, 1), 0, true⟩, ⟨(0, 0), 2, false⟩,
+   ⟨(-2, 0), 2, true⟩, ⟨(-2, 1), 2, false⟩, ⟨(0, 9), 0, true⟩, ⟨(0, 8), 2, true⟩,
+   ⟨(-1, 1), 0, false⟩, ⟨(-1, 0), 2, false⟩, ⟨(-1, 9), 0, true⟩, ⟨(-1, 8), 2, true⟩,
+   ⟨(1, 12), 0, false⟩, ⟨(1, 11), 2, false⟩, ⟨(0, 12), 0, true⟩, ⟨(0, 11), 2, true⟩,
+   ⟨(3, 5), 1, false⟩, ⟨(3, 6), 0, false⟩, ⟨(3, 4), 1, false⟩, ⟨(3, 5), 2, true⟩,
+   ⟨(2, 5), 3, false⟩, ⟨(2, 4), 3, true⟩, ⟨(2, 6), 0, true⟩, ⟨(2, 5), 2, false⟩,
+   ⟨(7, 4), 1, true⟩, ⟨(7, 3), 1, false⟩, ⟨(6, 4), 3, false⟩, ⟨(6, 3), 3, true⟩],
+  [⟨(-6, 2), 2, true⟩, ⟨(-6, 3), 0, false⟩, ⟨(-7, 2), 2, false⟩, ⟨(-7, 3), 0, true⟩,
+   ⟨(-4, 4), 2, true⟩, ⟨(-4, 5), 0, false⟩, ⟨(-5, 4), 2, false⟩, ⟨(-5, 5), 0, true⟩,
+   ⟨(-1, 1), 1, false⟩, ⟨(-1, 2), 1, true⟩, ⟨(-2, 1), 1, true⟩, ⟨(-2, 2), 3, false⟩,
+   ⟨(-2, 0), 1, true⟩, ⟨(-2, 1), 3, true⟩, ⟨(-1, 1), 3, true⟩, ⟨(-1, 0), 3, false⟩,
+   ⟨(-3, 0), 3, true⟩, ⟨(-3, 1), 3, false⟩, ⟨(-1, 9), 3, true⟩, ⟨(-1, 8), 3, true⟩,
+   ⟨(0, 1), 1, false⟩, ⟨(0, 0), 1, false⟩, ⟨(0, 9), 1, true⟩, ⟨(0, 8), 1, true⟩,
+   ⟨(0, 12), 3, false⟩, ⟨(0, 11), 3, false⟩, ⟨(1, 12), 1, true⟩, ⟨(1, 11), 1, true⟩,
+   ⟨(3, 4), 2, false⟩, ⟨(2, 6), 3, false⟩, ⟨(3, 5), 0, false⟩, ⟨(2, 5), 3, true⟩,
+   ⟨(2, 4), 2, false⟩, ⟨(2, 5), 0, true⟩, ⟨(3, 6), 1, true⟩, ⟨(3, 5), 1, false⟩,
+   ⟨(7, 3), 2, true⟩, ⟨(7, 4), 0, false⟩, ⟨(6, 3), 2, false⟩, ⟨(6, 4), 0, true⟩],
+  [⟨(-7, 2), 3, true⟩, ⟨(-7, 3), 3, false⟩, ⟨(-6, 2), 1, false⟩, ⟨(-6, 3), 1, true⟩,
+   ⟨(-5, 4), 3, true⟩, ⟨(-5, 5), 3, false⟩, ⟨(-4, 4), 1, false⟩, ⟨(-4, 5), 1, true⟩,
+   ⟨(-1, 2), 0, false⟩, ⟨(-1, 1), 2, true⟩, ⟨(-2, 2), 0, true⟩, ⟨(-2, 1), 2, false⟩,
+   ⟨(-2, 1), 0, true⟩, ⟨(-2, 0), 2, true⟩, ⟨(-1, 0), 2, true⟩, ⟨(-1, 1), 0, false⟩,
+   ⟨(-3, 1), 0, true⟩, ⟨(-3, 0), 2, false⟩, ⟨(-1, 8), 2, true⟩, ⟨(-1, 9), 0, true⟩,
+   ⟨(0, 0), 2, false⟩, ⟨(0, 1), 0, false⟩, ⟨(0, 8), 2, true⟩, ⟨(0, 9), 0, true⟩,
+   ⟨(0, 11), 2, false⟩, ⟨(0, 12), 0, false⟩, ⟨(1, 11), 2, true⟩, ⟨(1, 12), 0, true⟩,
+   ⟨(2, 4), 3, false⟩, ⟨(2, 5), 2, false⟩, ⟨(2, 5), 3, false⟩, ⟨(2, 6), 0, true⟩,
+   ⟨(3, 4), 1, false⟩, ⟨(3, 5), 1, true⟩, ⟨(3, 5), 2, true⟩, ⟨(3, 6), 0, false⟩,
+   ⟨(6, 3), 3, true⟩, ⟨(6, 4), 3, false⟩, ⟨(7, 3), 1, false⟩, ⟨(7, 4), 1, true⟩],
+  [⟨(-7, 3), 0, true⟩, ⟨(-7, 2), 2, false⟩, ⟨(-6, 3), 0, false⟩, ⟨(-6, 2), 2, true⟩,
+   ⟨(-5, 5), 0, true⟩, ⟨(-5, 4), 2, false⟩, ⟨(-4, 5), 0, false⟩, ⟨(-4, 4), 2, true⟩,
+   ⟨(-2, 2), 3, false⟩, ⟨(-2, 1), 3, true⟩, ⟨(-1, 2), 1, true⟩, ⟨(-3, 1), 3, false⟩,
+   ⟨(-1, 1), 1, true⟩, ⟨(-3, 0), 3, true⟩, ⟨(0, 0), 1, true⟩, ⟨(0, 1), 1, false⟩,
+   ⟨(-2, 1), 1, true⟩, ⟨(-2, 0), 1, false⟩, ⟨(0, 8), 1, true⟩, ⟨(0, 9), 1, true⟩,
+   ⟨(-1, 0), 3, false⟩, ⟨(-1, 1), 3, false⟩, ⟨(-1, 8), 3, true⟩, ⟨(-1, 9), 3, true⟩,
+   ⟨(1, 11), 1, false⟩, ⟨(1, 12), 1, false⟩, ⟨(0, 11), 3, true⟩, ⟨(0, 12), 3, true⟩,
+   ⟨(2, 5), 0, false⟩, ⟨(3, 5), 1, false⟩, ⟨(2, 4), 2, false⟩, ⟨(3, 6), 1, true⟩,
+   ⟨(3, 5), 0, false⟩, ⟨(3, 4), 2, true⟩, ⟨(2, 5), 3, true⟩, ⟨(2, 6), 3, false⟩,
+   ⟨(6, 4), 0, true⟩, ⟨(6, 3), 2, false⟩, ⟨(7, 4), 0, false⟩, ⟨(7, 3), 2, true⟩],
+  [⟨(-6, 3), 1, true⟩, ⟨(-6, 2), 1, false⟩, ⟨(-7, 3), 3, false⟩, ⟨(-7, 2), 3, true⟩,
+   ⟨(-4, 5), 1, true⟩, ⟨(-4, 4), 1, false⟩, ⟨(-5, 5), 3, false⟩, ⟨(-5, 4), 3, true⟩,
+   ⟨(-2, 1), 2, false⟩, ⟨(-2, 0), 2, true⟩, ⟨(-1, 1), 2, true⟩, ⟨(-3, 0), 2, false⟩,
+   ⟨(-1, 2), 0, true⟩, ⟨(-3, 1), 0, true⟩, ⟨(0, 1), 0, true⟩, ⟨(0, 0), 2, false⟩,
+   ⟨(-2, 2), 0, true⟩, ⟨(-2, 1), 0, false⟩, ⟨(0, 9), 0, true⟩, ⟨(0, 8), 2, true⟩,
+   ⟨(-1, 1), 0, false⟩, ⟨(-1, 0), 2, false⟩, ⟨(-1, 9), 0, true⟩, ⟨(-1, 8), 2, true⟩,
+   ⟨(1, 12), 0, false⟩, ⟨(1, 11), 2, false⟩, ⟨(0, 12), 0, true⟩, ⟨(0, 11), 2, true⟩,
+   ⟨(3, 5), 1, false⟩, ⟨(3, 6), 0, false⟩, ⟨(3, 4), 1, false⟩, ⟨(3, 5), 2, true⟩,
+   ⟨(2, 5), 3, false⟩, ⟨(2, 4), 3, true⟩, ⟨(2, 6), 0, true⟩, ⟨(2, 5), 2, false⟩,
+   ⟨(7, 4), 1, true⟩, ⟨(7, 3), 1, false⟩, ⟨(6, 4), 3, false⟩, ⟨(6, 3), 3, true⟩],
+  [⟨(-6, 2), 2, true⟩, ⟨(-6, 3), 0, false⟩, ⟨(-7, 2), 2, false⟩, ⟨(-7, 3), 0, true⟩,
+   ⟨(-4, 4), 2, true⟩, ⟨(-4, 5), 0, false⟩, ⟨(-5, 4), 2, false⟩, ⟨(-5, 5), 0, true⟩,
+   ⟨(-3, 1), 3, false⟩, ⟨(-3, 0), 3, true⟩, ⟨(-2, 1), 3, true⟩, ⟨(-2, 0), 1, false⟩,
+   ⟨(-2, 2), 3, true⟩, ⟨(-2, 1), 1, true⟩, ⟨(-1, 1), 3, true⟩, ⟨(-1, 0), 3, false⟩,
+   ⟨(-1, 2), 1, true⟩, ⟨(-1, 1), 1, false⟩, ⟨(-1, 9), 3, true⟩, ⟨(-1, 8), 3, true⟩,
+   ⟨(0, 1), 1, false⟩, ⟨(0, 0), 1, false⟩, ⟨(0, 9), 1, true⟩, ⟨(0, 8), 1, true⟩,
+   ⟨(0, 12), 3, false⟩, ⟨(0, 11), 3, false⟩, ⟨(1, 12), 1, true⟩, ⟨(1, 11), 1, true⟩,
+   ⟨(3, 4), 2, false⟩, ⟨(2, 6), 3, false⟩, ⟨(3, 5), 0, false⟩, ⟨(2, 5), 3, true⟩,
+   ⟨(2, 4), 2, false⟩, ⟨(2, 5), 0, true⟩, ⟨(3, 6), 1, true⟩, ⟨(3, 5), 1, false⟩,
+   ⟨(7, 3), 2, true⟩, ⟨(7, 4), 0, false⟩, ⟨(6, 3), 2, false⟩, ⟨(6, 4), 0, true⟩]]
 
-private def colors (i : Fin 4) : List Cell :=
-  if i.val % 2 = 0 then [((-7), 11), ((-6), 10), ((-6), 12), (3, 13), (4, 12), (5, 13)]
-  else [((-7), 10), ((-7), 12), ((-6), 11), (3, 12), (4, 13), (5, 12)]
+private def colors (i : Fin 8) : List Cell :=
+  if i.val % 2 = 0 then [(-7, 3), (-6, 2), (-5, 5), (-4, 4), (-3, 0), (-1, 0), (-1, 2), (-1, 8), (0, 1), (0, 9), (0, 11), (1, 12), (2, 5), (3, 4), (3, 6), (6, 4), (7, 3)]
+  else [(-7, 2), (-6, 3), (-5, 4), (-4, 5), (-3, 1), (-2, 0), (-2, 1), (-2, 2), (-1, 1), (-1, 9), (0, 0), (0, 8), (0, 12), (1, 11), (2, 4), (2, 6), (3, 5), (6, 3), (7, 4)]
 
-private theorem motion_cert : ∀ i : Fin 4, (phase i).map (advance (colors i)) = phase (i + 1) := by
+private theorem motion_cert : ∀ i : Fin 8, (phase i).map (advance (colors i)) = phase (i + 1) := by
   decide +kernel
 
-private theorem occupancy_cert : ∀ i : Fin 4,
+private theorem occupancy_cert : ∀ i : Fin 8,
     (phase (i + 1)).all (fun a => (phase i).any (fun b => b.cell == a.cell) &&
       ((colors (i + 1)).contains a.cell == !(colors i).contains a.cell)) = true := by
   decide +kernel
 
-private theorem mating_cert : ∀ i : Fin 4, hasMating ⟨phase i, [], []⟩ = true := by
+private theorem mating_cert : ∀ i : Fin 8, hasMating ⟨phase i, [], []⟩ = true := by
   decide +kernel
 
 def startsCycle (s : Colony) : Bool :=
@@ -52,9 +116,9 @@ theorem cycle_start_iff (s : Colony) :
   · intro h a ha
     exact ⟨⟨a, h.1 a ha, rfl⟩, h.2 a ha⟩
 
-/-- It suffices to check the tracked ants and their colors at iteration 249. -/
-theorem mating_from_249 (h : startsCycle (colony 249) = true) :
-    ∀ t, 249 ≤ t → matesAt t := by
+/-- It suffices to check the tracked ants and their colors at iteration 224. -/
+theorem mating_from_224 (h : startsCycle (colony 224) = true) :
+    ∀ t, 224 ≤ t → matesAt t := by
   apply mating_after_cycle phase colors motion_cert ?_ ?_ mating_cert ((cycle_start_iff _).mp h)
   · intro i a ha
     have hc := (List.all_eq_true.mp (occupancy_cert i)) a ha

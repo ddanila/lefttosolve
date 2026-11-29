@@ -51,7 +51,8 @@ theorem tracks_step {ants next : List Ant} {black nextBlack : List Cell} {s : Co
     rw [← he, flip_at_occupied (h.1 b hb), h.2 b hb, he, hc a ha]
 
 /-- A finite cycle of tracked ants guarantees mating forever after it is entered. -/
-theorem mating_after_cycle (phase : Fin 4 → List Ant) (colors : Fin 4 → List Cell)
+theorem mating_after_cycle {period : ℕ} [NeZero period]
+    (phase : Fin period → List Ant) (colors : Fin period → List Cell)
     (hm : ∀ i, (phase i).map (advance (colors i)) = phase (i + 1))
     (ho : ∀ i, ∀ a ∈ phase (i + 1), ∃ b ∈ phase i, b.cell = a.cell)
     (hc : ∀ i, ∀ a ∈ phase (i + 1), (colors (i + 1)).contains a.cell = !(colors i).contains a.cell)

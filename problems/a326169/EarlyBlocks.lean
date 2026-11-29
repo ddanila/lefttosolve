@@ -8,16 +8,14 @@ def advanceBy : ℕ → Colony → Colony
   | 0, s => s
   | k+1, s => advanceBy k (step s)
 
-/-- Encode each centered coordinate in seven bits. -/
 private def unpackCell (n : ℕ) : Cell :=
   ((n % 128 : ℕ) - (64 : ℤ), (n / 128 % 128 : ℕ) - (64 : ℤ))
 
-private def unpackColony (ants black eggs : Array ℕ) : Colony :=
+def unpackColony (ants black eggs : Array ℕ) : Colony :=
   ⟨ants.toList.map (fun n => ⟨unpackCell (n / 8), ⟨n / 2 % 4, Nat.mod_lt _ (by decide)⟩, n % 2 == 1⟩),
    black.toList.map unpackCell,
    eggs.toList.map (fun n => (unpackCell n, n / 16384))⟩
 
-/-- Checkpoints in the first 156 iterations, checked below in blocks. -/
 private def state0 : Colony := initial
 
 private def state16 : Colony := unpackColony

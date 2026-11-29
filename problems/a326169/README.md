@@ -27,29 +27,27 @@ times and the three sibling counts through iteration 399. It
 checks exactly 27 mating times before iteration 156 and a
 mating event at every iteration from 156 through 399.
 
-## Four-step invariant
+## Eight-step invariant
 
-At iteration 249, sixteen ants in four overlapping unit squares
-form a closed periodic subsystem. In each phase the subsystem
-occupies exactly the same set of cells and contains an opposite-sex
-pair. There are no assumptions on the remaining ants or eggs.
-At each occupied cell the global rule flips the color once,
-irrespective of how many additional ants arrive or depart. The
-chosen ants therefore see the same colors as in the isolated
-four-step calculation and move to the next phase. The fourth
-step restores both the chosen ant states and the local colors.
+At iteration 224, forty ants form a closed periodic subsystem.
+In each phase the subsystem occupies exactly the same set of cells
+and contains an opposite-sex pair. There are no assumptions on the
+remaining ants or eggs. Every occupied cell flips once, regardless
+of how many additional ants depart. The chosen ants therefore see
+the colors from the isolated eight-step calculation and move to the
+next phase. The eighth step restores both the chosen ant states
+and the local colors.
 
-The checker prints the initial chosen ants and the four mating
-sites and verifies movement, occupancy and mating for all phases.
-Induction gives mating forever from iteration 249. The finite
-prefix supplies the events from iteration 156 through 248 and
-the number of earlier events. This proves the proposed route
-for the literal simulator, with no unbounded simulation needed.
-The remaining work is to formalize the simulator and this
-invariant and run the official checker.
+The checker finds the subsystem by tracing candidate periodic paths
+with alternating colors and repeatedly discarding paths through cells
+that would be unoccupied in any phase. It prints the chosen ants
+and mating sites and verifies movement, occupancy and mating in all
+phases. Induction gives mating forever from iteration 224. The finite
+prefix supplies the events from 156 through 223 and the number of
+earlier events.
 
 The Lean draft states the conjecture using `Nat.nth` of the
-mating predicate. `Proof.lean` verifies the four-phase induction
+mating predicate. `Proof.lean` verifies the periodic induction
 for arbitrary tracked ants and colors. Its proof uses the fact
 that every tracked cell is occupied in the preceding phase, so
 additional ants and eggs cannot interfere with the tracked state.
@@ -64,10 +62,10 @@ The revised simulator groups arrivals, egg counts and occupied cells
 with ordered maps and sets. Compiled Lean execution agrees with the
 three sibling sequences through iteration 399 and all published mating
 times. Its statement and protected-cycle induction still elaborate.
-`Cycle.lean` verifies the four explicit phases in the kernel, including
+`Cycle.lean` verifies the eight explicit phases in the kernel, including
 the movement, coverage and mating checks. `Count.lean` proves the
 offset-one formula from three concrete checks: 27 events before 156,
-mating in the 93 subsequent iterations before 249, and cycle entry.
+mating in the 68 subsequent iterations before 224, and cycle entry.
 
 The remaining obstacle is verifying those three checks within the
 checker limits. A whole-run ordered-map benchmark exceeded 14 million
@@ -88,3 +86,8 @@ reduces the data to 285,736 bytes, but the longer blocks still need
 a memory benchmark. A character-string encoding raised memory use
 in the late single-step benchmark. The simpler array encoding is
 used for the verified prefix.
+
+The two-step transition from iteration 222 to 224 passed as separate
+checks of the ant list, colors and egg counts. The isolated check took
+56.84 seconds at 6,510,560 KiB peak RSS. The full chain has 21 blocks.
+The assembled proof and draft statement both pass official lint.

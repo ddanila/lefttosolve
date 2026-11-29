@@ -61,15 +61,15 @@ theorem nth_of_prefix_and_tail
 /-- Three concrete checks suffice for the full offset-one claim. -/
 theorem finish
     (hcount : prefixCount 156 initial = 27)
-    (hgap : allMating 93 (colony 156) = true)
-    (hentry : startsCycle (colony 249) = true) :
+    (hgap : allMating 68 (colony 156) = true)
+    (hentry : startsCycle (colony 224) = true) :
     ∀ n, 28 ≤ n → Nat.nth matesAt (n - 1) = n + 128 := by
   apply nth_of_prefix_and_tail hcount
   intro t ht
-  by_cases h : 249 ≤ t
-  · exact mating_from_249 hentry t h
+  by_cases h : 224 ≤ t
+  · exact mating_from_224 hentry t h
   · have he : t = 156 + (t - 156) := by omega
     rw [he]
-    exact allMating_sound 93 156 hgap _ (by omega)
+    exact allMating_sound 68 156 hgap _ (by omega)
 
 end A326169
