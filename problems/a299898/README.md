@@ -307,3 +307,14 @@ about six seconds, peaking at 3.04 GB. The direct checker repeats
 cone searches for individual vertices and edges. The remaining
 3,029 cells need a faster batching implementation to fit the
 platform time limit.
+
+`PackedBellman.lean` checks a cell's 72 vertices together. It
+groups both orientations of the archived edges by translation, reads
+one packed candidate distance row for the cell and each adjoining
+cell, and validates all edge inequalities and descending witnesses.
+Lean checks the grouped edge table against the statement and proves
+that a successful batch implies the local Bellman recurrence for
+every valid vertex in the cell. The kernel checked an eight-cell
+sample in 5.53 seconds at 2,944,344 KiB. The exhaustive distinct-cell
+computation still needs a certificate that fits alongside the cone
+cutoff and shell-count proofs.
