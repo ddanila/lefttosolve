@@ -21,6 +21,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 | A343017 | Improve the exponential upper bound for the subset-sum gap sequence | No matching PR. The source proves its existing bound using reflected gaps. The sharper claim gives no target rate, and an additional uniform gap estimate is needed |
 | A284516 | Every intrinsically possible number occurs in the digit-gap sequence | No competing PR found. The source shows that a locally legal choice may have no continuation. A uniform argument about lexicographic infinite extensions is needed |
 | A401163 | Prime splitting reaches a terminal prime | The source also defines primes with no legal split, so the positive-length claim needs its domain specified. An exploratory search below 10,000 found no finite closed reachable set from a prime with a legal split |
+| A359009 | Classify crossings and digons of the diameter-circle arrangement | The odd crossing assertion follows from the merged A358782 theorem. The digon counts require a separate face-classification argument |
 
 ## Dropped leads
 
@@ -55,3 +56,4 @@ Kept so they are not screened twice.
 | A288530 | Both conjectures follow by shifting indices and values in the merged A288531 theorem, PR #84922 |
 | A355760 | Direct consequence of Gelfond–Schneider. An irrational algebraic radius would give a transcendental exponential of (2\pi i r), but the lattice coordinates divided by the radius make it algebraic. A rational radius is integral because its square is an integer |
 | A399926, A399306, A399308 | Open PRs found during screening, including #115300, #89015 and #111110 |
+| A367377, A356984 | Open PRs found during screening, #89011 and #100687 |

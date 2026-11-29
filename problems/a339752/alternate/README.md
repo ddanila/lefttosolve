@@ -18,3 +18,8 @@ The compiler verified these two modules against the exact rival head.
 The remaining check is to evaluate the finite scan and compare the
 sorted, deduplicated output with the target list. The submission
 watcher continues to monitor our existing statement.
+
+The first assembled exact-list proof hit the 6 GiB memory limit.
+[Competing proof PR #115575](https://github.com/lefttosolve2/open-math-agents/pull/115575)
+uses a cutoff of one trillion and separately checks that every
+listed term is a hit and every finite scan hit is listed.
