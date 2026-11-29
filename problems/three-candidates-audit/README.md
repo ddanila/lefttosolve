@@ -1323,6 +1323,49 @@ branches first interact with the old shell and later evolve
 without using it. An all-scale proof still needs a description
 of the state at `t/2+5` and the remaining `t/2−5` steps.
 
+### One common vertex evolution for the first third
+
+The [corner verifier](check_knight_corner_prefix.py) gives a single
+initial condition for the early part of every transfer with
+`t≥1024`, conditional on the depth-twenty input bound. Translate
+the old vertex `(2k,k)`, where `k=t−1`, to the origin. The new
+seed is then `(2,1)`. In this coordinate system the relevant
+old depth is `min(−x,−x−y)` as long as the queries stay in
+the sector. The frozen-core mask and the rule for initial
+occupancy through depth fifteen are therefore scale independent.
+
+Use half-infinite strip inputs anchored at the old vertex.
+For the vertical reconstruction, subtract `2k` from the shifted
+ordinate. The outer input then has bases `−510−512m` with
+offsets 0, 32, 128 and 160. For the diagonal reconstruction,
+subtract `k` from the diagonal index. Its bases are
+`−63−64m`. In both cases `m` ranges over nonnegative integers.
+These are the exact finite-strip inputs extended to the left
+with the same periodic patterns.
+
+Take `h=floor(t/3)−2`. During the first `h` transfer steps,
+each position or neighbor query is within `2h` in each
+coordinate of the new seed. It cannot reach a sector wall:
+the initial wall distances in `y` and `x−y` are both `t`,
+and these coordinates change by at most two and three per move.
+For all such coordinates the vertical input window
+`[q−370,q+20]` stays beyond the original left endpoint
+`−2k` in the translated coordinates. The diagonal window
+`[j−63,j+20]` stays beyond its original left endpoint `−k`.
+Indeed, `2h+370<2k` and `2h+63<k` for `t≥1024`.
+The half-infinite extensions therefore preserve every initial
+occupancy query. The right endpoints are unchanged after
+translation. The finite verifier cuts the extensions far enough
+to the left that neither reconstruction can observe the cut.
+
+It follows that the first `h` layers, with the vertex translated
+to the origin, are exactly the ordinary one-seed evolution with
+these common static obstacles. The checker compares every layer
+of this prefix to the sector solver at generations 1024 and 2048.
+The new reduction removes scale-dependent initialization for a
+prefix of length proportional to `t`. The later stages, where
+the branch meets the reflecting walls, still require analysis.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
