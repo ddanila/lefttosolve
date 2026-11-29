@@ -26,7 +26,7 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 - **A400940 — Lean reduction checked.** The halving walk
   eventually leaves every bounded interval. Surjectivity is
   equivalent to infinitely many visits to each odd dyadic chain.
-  A million-term check reproduces the early holdout records.
+  Both halving and addition occur infinitely often. A million-term check reproduces the early holdout records.
   [Lean reduction and check](problems/a400940/README.md).
 
 - **A400649 — Lean reduction checked.** Consecutive Newton

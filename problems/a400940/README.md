@@ -32,3 +32,21 @@ Run `python3 problems/a400940/check_holdouts.py` for an exact
 million-term simulation. It reproduces the first four listed
 first-occurrence records and leaves 51 as the least missing
 positive integer at that cutoff.
+
+## Both branches occur infinitely often
+
+An all-halving tail would stay bounded, contradicting the
+escape lemma. An all-addition tail would have the exact form
+2·position(k) = k(k+3) + constant. Arbitrarily far into
+such a tail, there are adjacent even positions at transition
+indices 2u and 2u+1. Their halves differ by u+1, and both
+halves must already have appeared because otherwise the
+walk would halve. For large u the first half is above every
+position before the tail and above position(u). Its earlier
+occurrence must therefore have index j > u. The second half
+must occur later than j, but the next addition already
+increases the position by j+2 > u+1, a contradiction.
+
+Lean checks both infinitude statements against the exact
+platform recurrence. They do not decide whether every odd
+dyadic chain is visited infinitely often.
