@@ -47,3 +47,15 @@ the number of earlier events. This proves the proposed route
 for the literal simulator, with no unbounded simulation needed.
 The remaining work is to formalize the simulator and this
 invariant and run the official checker.
+
+The Lean draft states the conjecture using `Nat.nth` of the
+mating predicate. `Proof.lean` verifies the four-phase induction
+for arbitrary tracked ants and colors. Its proof uses the fact
+that every tracked cell is occupied in the preceding phase, so
+additional ants and eggs cannot interfere with the tracked state.
+The theorem uses only `propext` and `Quot.sound`.
+
+The first kernel trial of a single mating event at iteration 249
+used more than 18 GiB RSS after about 82 seconds and was stopped.
+The literal list implementation needs a faster finite certificate
+before it can verify the concrete cycle and prefix on the platform.
