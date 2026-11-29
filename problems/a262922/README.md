@@ -202,3 +202,66 @@ violate this at its multiples k. Thus R = 4, giving a(4k) = 4k+1,
 which makes the phase-1 addition impossible.
 
 This rules out stride four for every R ≥ 4.
+
+## Stride six
+
+The reset-spacing bound permits a reset only at R = 4, with exactly
+one reset phase. Let n be its index. The preceding reset at n−6
+outputs a positive constant c. The only addition that can reduce
+the constant coefficient relative to n is the first step, at n−5,
+which adds n−1. Thus the first step must add and c must equal 1.
+All steps from n−3 to n−1 must divide because their additions
+have strictly positive constant coefficients.
+
+The input to the second step at n−4 is n. A division there would
+have constant gcd larger than 1 dividing 4 and the stride 6,
+so it would be 2. But as n advances by 6, even n takes both
+residues 0 and 2 modulo 4, and gcd(n,n−4) cannot stay 2.
+The second step therefore adds, requiring odd n and outputting 2n.
+The three remaining constant-gcd divisions require all three
+indices n−3, n−2, n−1 to be noncoprime to 6. For odd n this
+forces n ≡ 5 mod 6. The division at n−3 must then be by 2,
+leaving n. But gcd(n,n−2) = 1, so the next step cannot divide.
+
+For the reset-free case, represent phases 1 through 6 by the
+tuple of divisors, using 1 for addition. Each divisor divides the
+gcd of its phase and 6. Compose the six affine updates starting
+from a(6k) = A k + B, and equate the result to A(k+1)+B.
+Rejecting the all-addition pattern and the nonintegral slopes
+leaves the following finite list.
+
+| Tuple | A | B |
+| --- | ---: | ---: |
+| 111112 | 30 | 5R−45 |
+| 111113 | 15 | (5R−30)/2 |
+| 111116 | 6 | R−21/5 |
+| 111211 | 42 | 7R−56 |
+| 111212 | 10 | (5R−24)/3 |
+| 111213 | 6 | R−4 |
+| 113111 | 33 | (11R−51)/2 |
+| 113113 | 6 | R−3 |
+| 121111 | 54 | 9R−71 |
+| 121112 | 14 | (7R−31)/3 |
+| 121211 | 22 | (11R−37)/3 |
+| 121212 | 6 | R−3 |
+
+If the final step divides by d, then gcd(Ak+B,6k/d) must
+eventually be 1, forcing B = ±1. This eliminates 111112,
+111113, 111116 and 111212. It forces R = 5 for 111213 and
+R = 4 for 113113 and 121212. In all three cases phase 1 has
+input equal to its index, so cannot add. For 121112 the condition
+forces R = 4 and B = −1. At phase 2, the input is 20k+4 and
+the index is 6k+2. Both are divisible by 4 when k is odd, so
+their gcd cannot stay 2.
+
+Of the four patterns ending in addition, 111211, 113111 and
+121111 fail modulo 7 at phases 1, 5 and 5 respectively. In
+each specified phase the input is identically zero modulo 7
+where it is integral, and the index also hits zero modulo 7.
+For 121211, the integrality of B gives R ≡ 2 mod 3. At the
+phase-2 division the gcd after removing the required factor 2
+is gcd(14k+(7R−17)/3,3k+1), which must stay 1. The determinant
+is 31−7R, nonzero modulo 3. If it has any prime factor, the
+two affine arguments have a common root modulo that prime,
+contradicting gcd 1. Therefore 31−7R must be ±1, impossible
+for integer R. This excludes stride six.
