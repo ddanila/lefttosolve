@@ -16,7 +16,8 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
-| *(empty)* | | |
+| A394819 | Saturation of generalized Faro and concatenation on equal blocks | No matching PR, live agent or settled-elsewhere entry found. The program permits either operand length to divide the other, unlike the prose that restricts the right operand. Exact results agree with the program through five blocks. A uniform saturation proof is still needed |
+| A399147 | No triple proper crossing among midpoint-aligned regular polygons | No matching PR. Poonen and Rubinstein classify concurrent chords at rational angles. Needs a check of the classification under the side restrictions and a feasible formalization route |
 
 ## Dropped leads
 
@@ -24,6 +25,11 @@ Kept so they are not screened twice.
 
 | Problem | Reason |
 | --- | --- |
+| A398542 | The fixed-bottom result has an external Lean proof in trureturing |
+| A328078, A328079 | McIlroy's Dartmouth report proves the underlying Conant gasket recurrences |
+| A307804 | Both claims have published proofs linked from OEIS |
+| A330411 | Running-modulus termination has no identified uniform route |
+| A397209 | Surjectivity concerns counts of simultaneous prime representations with no known uniform construction |
 | A318946, A318947, A322108, A178113, A286183, A297180, A297181 | Proof files already on platform main at `1d02a9901d` |
 | A400814 | Open PRs #88917 and #88888 |
 | A354774 | Open PRs #107472 and #107355. The main binary two-up theorem is published |

@@ -29,6 +29,8 @@ Tools: `python3 scripts/status.py` prints this table's live state, including riv
 
 - **A379819 — full proof accepted locally.** The official checker verified all three conjectures and calibration uniqueness in 6.23 seconds under a 6 GiB cap. Statement PR #112313 is open and the watcher is running. The proof is ready for an exact-byte recheck after merge. [Proof notes](problems/a379819/README.md).
 
+- **A342158 — in progress.** All six screens pass. All 5,000 published terms match. Lean verifies that the range contains every allowed number under the greedy rule after multidigit terms. The source rule and existence still need to be linked. Time box starts 2026-11-29. [Screen and proof](problems/a342158/README.md).
+
 A389392 is ready for an exact-byte recheck when the statement merges. The assembled proof passed the official checker against the statement PR head in 63.72 seconds at 6,464,376 KiB. [Screen and check](problems/a389392/README.md).
 
 
