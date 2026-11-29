@@ -73,3 +73,40 @@ even number of chords.
 Thus the unresolved case is a polygon with no major arc whose
 chords all have Gaussian rotation elements and no diameter.
 A diameter was covered by the semicircle decomposition above.
+
+## Radii with one split prime and a small generating angle
+
+Suppose the only prime congruent to 1 modulo 4 dividing R is p,
+with exponent e. Factor the rational unit rotation `exp(iθ)`
+for a Gaussian half-angle in the Gaussian integers. If
+`p = π_p conjugate(π_p)`, every such rotation is a fourth root
+of unity times `(π_p/conjugate(π_p))^j`, where `|j| ≤ e`.
+Indeed, write the rational point in lowest terms using an integer
+denominator dividing 2R. Its primitive Pythagorean hypotenuse is
+odd. An inert prime cannot divide the denominator, since it
+would divide both coordinates. For a split prime, all Gaussian
+factors in the numerator above that prime lie on the same side
+of the conjugate pair, again by primitivity. The norm equation
+then gives the displayed quotient with denominator `p^|j|`.
+
+Choose the sign of the generator and a fourth root of unity to
+give a half-angle α strictly between 0 and π/4. Then α/π is
+irrational, since the generator has nonzero Gaussian valuations
+above p and cannot be a root of unity. If eα < π/2, the Gaussian
+minor half-angles other than the diameter are exactly jα and
+π/2−jα for 1 ≤ j ≤ e. Call these the two types.
+
+The sum of the half-angles being π forces exactly two chords of
+the second type, by irrationality. It also forces the sum of the
+indices of the first type to equal the sum of the two indices of
+the second type. There can therefore be at most 2e first-type
+chords. This bound is attained by 2e copies of α and two copies
+of π/2−eα, an even-sided polygon. Together with the preceding
+reductions, this proves evenness of the global maximum for these
+radii. In particular the angle condition is automatic for e=1
+and e=2. When no split prime divides R, the same factorization
+excludes the unresolved Gaussian case altogether.
+
+For several split primes, or when eα ≥ π/2, the reduced angles
+can wrap around the quadrant. The argument above does not bound
+the number of chords of each type in those cases.
