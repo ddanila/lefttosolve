@@ -477,3 +477,6 @@ python3 check_counterexample.py /tmp/a398490-norms
 The argument and finite certificates are currently outside
 Lean. The platform statement uses a sum of positive central
 angles of 2π, exactly the half-angle formulation above.
+
+`Witness.lean` verifies the 153-side construction against the merged
+statement. It also derives the disproof from the remaining upper bound.
