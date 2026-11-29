@@ -249,6 +249,38 @@ the diagonal strip alone. Indeed, the sector imposes
 `j≤k−2`. The positional formula matched independent strip evolution at every
 generation through 512.
 
+### The vertical depth-two strip
+
+Write `D_k(j)` for the birth bit at `(2k−2,2j−k)`.
+Any cells that persist into this strip from the previous generation
+come from the outer vertical edge and have the opposite parity of
+`x+y` from the births. They therefore neither block a target of
+birth parity nor contribute as neighbors at the preceding depth two
+when computing the next births. The inputs for `D_(k+1)(j)` are
+`D_k(j), D_k(j−1), C_k(j), C_k(j−2)`, with the same exactly-one
+rule. These are the only possible inputs because the horizontal move
+must advance by one or two to reach a target at depth two.
+
+Let `Q=z^(-1)+z^3=(1+z²)(z+z^(-1))) over the field of two elements.
+Starting from the seed, for every multiple `r` of four,
+`D_r=D_(r+1)=0`, `D_(r+2)=Q A_r`, and
+`D_(r+3)=(1+z)Q A_r`. Indeed, with `D_r=0` the next row is
+empty because `C_r=0`. The following two updates each have at most
+two possible inputs, so they reduce to XOR. The first uses
+`C_(r+1)=(z+z^(-1))A_r` and the second has `C_(r+2)=0`.
+In the fourth update the polynomial of input parities is
+`(1+z)² Q A_r+Q A_(r+2)=0`, so no target can have exactly one
+neighbor. This establishes the next block's zero row.
+
+For `k=2^n−1` with `n≥2`, take `r=k−3`. Squaring twice
+shows that `A_r) has support `0,4,…,r`. The translates in
+`Q A_r` cancel except at `−1,k`, so `D_k` has support
+`−1,0,k,k+1`, or ordinates `±k,±(k+2)`. In the sector,
+the upper endpoint has diagonal depth zero. The other positive
+endpoint has diagonal depth two and is already included in the
+diagonal count. Thus the total minimum-depth-two count is exactly
+`t/2−1` for power-of-two generations `t≥4`.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
