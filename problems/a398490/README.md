@@ -162,3 +162,29 @@ two-prime cases and 1,760 three-prime cases checked this way
 admit the certificate. The tested primes are the first twelve
 primes congruent to 1 modulo 4. A uniform existence theorem
 for the certificates remains open.
+
+## A general construction from the exponent grid
+
+Let M = ∏(e_i+1), and order the M vectors in the grid
+0 ≤ u_i ≤ e_i by the fractional parts of u·x. The parts are
+distinct by rational independence. The gaps between successive
+parts, including the gap around the end of the unit interval,
+are available Gaussian angles. Each uses the difference of two
+grid vectors, which lies in the allowed exponent box. The gaps
+give M chords in one semicircle and hence 2M in a full polygon.
+
+This construction is optimal in the Gaussian minor-arc case
+whenever there is an integer vector a such that y=a/M has the
+same signs and integer parts as x on every nonzero difference
+vector v in the box. Then M(v·y+k) is a positive integer for
+every available chord, and the sum over the full polygon is
+2M. One sufficient situation, after ordering the coordinates,
+is that each x_i exceeds the sum of e_j x_j over j<i and that
+the sum of e_i x_i over all i is below 1. Then the sign of
+v·x is the sign of its last nonzero coordinate and |v·x|<1.
+The mixed-radix vector a_i=∏_{j<i}(e_j+1) has precisely those
+same two properties after division by M.
+
+For other exponent boxes the grid construction remains a lower
+bound. The extremal Farey construction for a single prime
+already shows why it need not attain the maximum.
