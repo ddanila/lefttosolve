@@ -147,3 +147,11 @@ Lean proves that reflecting the cuts or swapping the two axes preserves
 the set of normalized dimensions. `mem_tilingShapeSets_representatives`
 therefore characterizes the counted sets using just those seven
 representatives, in both directions.
+
+`ShapeFormulas.lean` translates the seven representatives into five
+explicit formulas in their integer cuts and reconstructs a valid
+representative from each formula. Lean proves that these formulas,
+with the four-distinct-shapes condition, generate precisely the shape
+sets in the statement. It also verifies the overlap when the split
+column width equals the remaining height, and proves that otherwise
+distinctness is equivalent to unequal split heights.
