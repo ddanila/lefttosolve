@@ -121,3 +121,10 @@ No unit-face centroid lies on any of those lattice lines.
 Lean verifies that each board face falls in exactly one
 region and that all the tile vertices lie in the board.
 [Lean proof](Geometry.lean).
+
+Lean also verifies the split construction itself. Cutting at
+x=a divides the original first trapezoid into the two expected
+shapes. No unit-face centroid lies on the cut. All four
+placements satisfy the board and unique-coverage conditions.
+When their shapes are distinct, Lean packages the placements
+as a tiling under the statement's exact shape-set predicate.
