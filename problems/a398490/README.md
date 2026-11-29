@@ -300,3 +300,26 @@ Here e≤4, so these bounds are at most 48.
 
 A full counterexample certificate still needs bounds for
 the fields where at least two primes dividing R split.
+
+For a specified squarefree d, all primitive chord ratios can
+be enumerated without scanning the side lengths. If a²+d b²=M²
+and gcd(a,b)=1, then b is invertible modulo M² and
+r=a/b modulo M² satisfies r²=−d. With k=(rb−a)/M², the
+reduced fraction k/b approximates r/M² with error
+a/(M²b)<1/(2b²), since 2ab<M² for d≥2. By the continued
+fraction convergent criterion, a occurs as a remainder in
+the Euclidean algorithm for M² and r. Enumerate M among the
+divisors of 2R, lift the roots modulo its prime powers,
+combine them using CRT, and check the remainders directly.
+
+`python3 check_quadratic_fields.py` implements this enumeration.
+For each tested field it gives the upper bound ⌊22/(7s)⌋,
+where s is the smallest chord ratio a/M, because each
+half-angle is at least s and their sum is π. The two-prime
+and higher-rank fields in the tested list are all below the
+candidate maxima except d=2 at the second radius, which
+needs a bound using angle relations. Field d=13 at the
+first radius has an inconclusive shortest-chord bound,
+but only one split prime divides R, so the previous bound
+already excludes it. These selected fields leave infinitely
+many possible d outside the check.
