@@ -90,3 +90,52 @@ shape sets counted by the statement as the four-element sets
 obtained by stretching the compressed layouts. It uses only the
 standard platform axioms. Counting that union for arbitrary sides
 remains.
+
+## Disjoint counting families
+
+The 25 layouts have seven classes under square symmetries. Their
+stretched shape sets can be counted in five families. Write
+`t = (n-1)//2` and let `P_k(n)` count partitions of `n` into
+`k` distinct positive parts.
+
+| Family | Count |
+| --- | --- |
+| Four full-side strips | `P_4(n)` |
+| One full side, three parallel strips in the remainder | `(n-1) P_3(n)` |
+| One full side, split column in the remainder | `(n-2) sum((h-1)//2 for 1 ≤ h < n)` |
+| Two full sides and one split column | `t² ((n-2)//2)` |
+| Two split columns | `t³-t` for even `n`, `t³-t-binomial(t,2)` for odd `n` |
+
+In the one-full-side cases, that tile identifies the remaining
+height `h`. If the split column has width `h`, all three remaining
+shapes contain `h` and can be arranged as parallel strips. Otherwise
+exactly one contains `h`. That rectangle determines the unsplit
+column, so the split is recovered from the other two rectangles.
+The two-full-side case is determined by its unordered full-height
+widths and the smaller of the two split heights.
+
+For the last family, view a shape as an unordered pair of lengths
+and pair the four shapes by column. Within a pair, the common length
+is uniquely determined because the shapes are distinct. If an
+alternative pairing mixes the old columns, each new pair contains
+one shape from each old column. With equal old widths the other
+lengths cannot agree across columns, since that would repeat a shape.
+With unequal old widths, using either old width as a new width forces
+the other complementary old width as well. Both old columns would
+then contain the shape made from those two widths, again a repeat.
+Thus a genuinely different pairing uses the two split heights as
+widths, and both old columns must have used the same split. An
+ordering between the smaller width and smaller split height removes
+exactly this duplication. Equal old widths are allowed only at even
+`n`, and the two distinct splits are then taken in increasing order.
+
+`families.py` checks that these parametrizations are disjoint and
+duplicate-free and that their union equals the stretched shape sets
+through side 35. It checks the five separate counts as well.
+`FamilySeries.lean` verifies the rational-function identity for the
+resulting candidate series. The partition contributions are obtained
+from the positive differences between successive parts. The other
+three contributions sum to `4t³-t` at `n=2t+2` and
+`4t³-(9/2)t²+t/2` at `n=2t+1`. The passage from the checked
+layouts to the five families and their cardinality formulas still
+needs formal verification.
