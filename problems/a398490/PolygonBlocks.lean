@@ -98,6 +98,27 @@ theorem block_angle_half_or_full {k : ℕ} (d : Fin k → ℕ) (θ : Fin k → �
     norm_num at hm
     linarith
 
+/-- Apply the field certificate to an actual block of chord indices. -/
+theorem certified_block_density {ι : Type*} (s : Finset ι) (i : Fin 8)
+    (a b M : ι → ℕ) (θ : ι → ℝ) (q : ℤ)
+    (hM : ∀ j ∈ s, 0 < M j) (hdiv : ∀ j ∈ s, M j ∣ 2 * 20119349125)
+    (ha : ∀ j ∈ s, 0 < a j) (hcop : ∀ j ∈ s, (a j).Coprime (b j))
+    (hnorm : ∀ j ∈ s, (a j)^2 + scoreField i * (b j)^2 = (M j)^2)
+    (hθ : ∀ j ∈ s, 0 < θ j) (hle : ∑ j ∈ s, θ j ≤ π)
+    (hquad : ∑ j ∈ s, θ j = (q : ℝ) * π / 2)
+    (hsin : ∀ j ∈ s, Real.sin (θ j) = (a j : ℝ) / (M j : ℝ)) :
+    (s.card : ℝ) ≤ 49 * ∑ j ∈ s, θ j := by
+  classical
+  let e := (Fintype.equivFin (↥s)).symm
+  have he : (∑ j, θ (e j)) = ∑ j ∈ s, θ j :=
+    (e.sum_comp (fun j => θ j)).trans (Finset.sum_coe_sort s θ)
+  have h := certified_field_bound i (fun j => a (e j)) (fun j => b (e j)) (fun j => M (e j))
+    (fun j => θ (e j)) q (fun j => hM _ (e j).property) (fun j => hdiv _ (e j).property)
+    (fun j => ha _ (e j).property) (fun j => hcop _ (e j).property)
+    (fun j => hnorm _ (e j).property) (fun j => hθ _ (e j).property)
+    (he.trans_le hle) (he.trans hquad) (fun j => hsin _ (e j).property)
+  simpa only [he, Fintype.card_coe] using h
+
 /-- A common side-count bound per unit of half-angle adds over the partition. -/
 theorem polygon_bound_of_block_density {k : ℕ} (d : Fin k → ℕ) (θ : Fin k → ℝ)
     (hangle : ∑ j, θ j = π)

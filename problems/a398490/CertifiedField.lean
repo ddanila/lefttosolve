@@ -101,7 +101,7 @@ satisfies that field's certified side-count bound. -/
 theorem certified_field_bound {k : ℕ} (i : Fin 8) (a b M : Fin k → ℕ)
     (angle : Fin k → ℝ) (quarters : ℤ)
     (hM : ∀ j, 0 < M j) (hdiv : ∀ j, M j ∣ 2 * 20119349125)
-    (ha : ∀ j, 0 < a j) (hb : ∀ j, 0 < b j)
+    (ha : ∀ j, 0 < a j)
     (hcop : ∀ j, (a j).Coprime (b j))
     (hnorm : ∀ j, (a j)^2 + scoreField i * (b j)^2 = (M j)^2)
     (hangle : ∀ j, 0 < angle j) (hle : ∑ j, angle j ≤ π)
@@ -111,7 +111,7 @@ theorem certified_field_bound {k : ℕ} (i : Fin 8) (a b M : Fin k → ℕ)
   have hcos j := primitive_chord_cos (hM j) (hangle j).le
     ((Finset.single_le_sum (fun l _ => (hangle l).le) (Finset.mem_univ j)).trans hle)
     (hnorm j) (hsin j)
-  apply field_bound_of_balance i a b M angle hM hdiv ha hb hcop hnorm hangle hsin
+  apply field_bound_of_balance i a b M angle hM hdiv ha hcop hnorm hangle hsin
   intro e₂ e₅ e₁₇ e₁₈₁ hfactor
   have hd : 0 < scoreField i := by fin_cases i <;> decide
   let oriented (p : ℕ) (j : Fin k) : ℤ :=
