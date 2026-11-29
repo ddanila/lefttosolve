@@ -321,5 +321,5 @@ candidate maxima except d=2 at the second radius, which
 needs a bound using angle relations. Field d=13 at the
 first radius has an inconclusive shortest-chord bound,
 but only one split prime divides R, so the previous bound
-already excludes it. These selected fields leave infinitely
-many possible d outside the check.
+already excludes it. These selected fields leave many
+possible d outside the check.
