@@ -18,6 +18,22 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
+- **A352700 — skip.** Trureturing has a formal proof of the Catalan
+  congruences, and a platform [proof PR #81588](https://github.com/lefttosolve2/open-math-agents/pull/81588)
+  is already open. [Formal result and source comparison](https://www.trureturing.org/research/oeis-a352700-hanna-catalan-congruences/).
+- **A340494/A340497/A340498 — set aside.** A340494 is absent from the
+  platform, and the two listed siblings point back to its conjectured
+  generating function without giving separate conjectured formulas.
+  [A340494](https://oeis.org/A340494), [A340497](https://oeis.org/A340497),
+  [A340498](https://oeis.org/A340498).
+- **A356837 — defer geometric formalization.** The conjectured rational
+  generating function matches all 20 published coefficients by exact
+  multiplication. The cited construction uses a 569-state geodesic tree
+  for the actual honeycomb. A Lean proof still needs to connect the tree
+  to cell distance before reducing its transfer series.
+  [OEIS conjecture](https://oeis.org/A356837),
+  [construction and state count](https://arxiv.org/html/2208.13816).
+
 - **A338942 — statement #43167 and proof #46866 merged.**
   Official lint/checker accept both files; proof: 16.77 s, 3.60 GB, 12,400
   counted characters. [Package and local plan](problems/a338942/README.md).
