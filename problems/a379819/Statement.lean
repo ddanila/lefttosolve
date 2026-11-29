@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Combinatorics.Enumerative.Stirling
+import Mathlib.Data.Fintype.Fin
+import Mathlib.NumberTheory.Padics.PadicVal.Defs
 
 /-!
 # OEIS A379819: the interpolated triangle from A379818

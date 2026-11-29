@@ -1,4 +1,7 @@
 import Statement
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
 -- Copyright 2026 Guillaume Baud and the Left to Solve contributors.
 -- Upstream proof commit 8b6ea510eb. This version uses the A379819 namespace
 -- and adds a cast to rational coefficients.

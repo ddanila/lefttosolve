@@ -56,3 +56,13 @@ coefficient-vector form. `Statement.lean` defines all three claims.
 `Binary.lean` adapts @agchua's A379818 proof and transports its integral
 binomial identity to the rational coefficients used here. The adapted
 statement recursion and proof use the accompanying Apache-2.0 license.
+
+`Rows.lean` proves the source recurrence by binary induction, including
+the complementary column index and vanishing above the row width.
+`Solution.lean` verifies the exact statement. The packed proof and
+statement passed the platform lint, kernel, and axiom checks. With a
+6 GiB memory cap and swap disabled, the proof took 6.23 seconds
+and 2,138,884 KiB peak RSS.
+
+- [Checked statement](../../statements/oeis-a379819.lean), SHA-256 `2fa58e5516dd1ece2af1813c534dd12bcfb903506222ecc1d519b61fdf8a5595`
+- [Checked proof](../../proofs/oeis-a379819.lean), SHA-256 `70ade03dbb1176ec8082a4fe18ff096579884176c522f63ec45b9834ec50b119`

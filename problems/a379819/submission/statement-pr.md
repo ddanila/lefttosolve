@@ -1,0 +1,3 @@
+States all three conjectures from [OEIS A379819](https://oeis.org/A379819) about the interpolation normalization, the Stirling-number diagonal, and the binary row recurrence. The calibration equations use rational coefficients. Using zero-based indices for the coefficient vector preserves the exponents in the source. The statement also includes uniqueness and existence of that vector.
+
+The A379818 input recursion is adapted from @agchua's formalization. An independent calculation matched all 72 published terms. The full proof passed the official checker locally before this statement submission.
