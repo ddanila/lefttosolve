@@ -102,6 +102,32 @@ theorem corner_reindex {n : ℕ} {shape : Fin 4 → Shape}
       hc, hchoice 0, hchoice 1, hchoice 2⟩
   exact ⟨e, t, rfl, rfl, rfl⟩
 
+/-- A shape-set tiling can be indexed by its cardinality. -/
+theorem shape_set_indexed {n count : ℕ} {shapes : Finset Shape}
+    (hcard : shapes.card = count) (htile : tiles n shapes) :
+    ∃ (shape : Fin count → Shape) (turn : Fin count → Fin 6) (shift : Fin count → Point),
+      Finset.univ.image shape = shapes ∧
+      (∀ j i, inBoard n (place (turn j) (shift j) (corners (shape j) i))) ∧
+      ∀ p, BoardFace n p → ∃! j, covers (shape j) (turn j) (shift j) p := by
+  classical
+  obtain ⟨turn, shift, hin, hcover⟩ := htile
+  let label : Fin count ≃ shapes :=
+    (Fintype.equivFinOfCardEq (by simpa using hcard)).symm
+  let shape (j : Fin count) := (label j).val
+  refine ⟨shape, turn ∘ label, shift ∘ label, ?_, fun j i => hin (label j) i, ?_⟩
+  · ext s
+    rw [Finset.mem_image]
+    constructor
+    · rintro ⟨j, _, rfl⟩
+      exact (label j).property
+    · intro hs
+      exact ⟨label.symm ⟨s, hs⟩, Finset.mem_univ _, by simp [shape]⟩
+  · intro p hp
+    obtain ⟨s, hs, hu⟩ := hcover p hp
+    refine ⟨label.symm s, ?_, fun j hj => label.injective ?_⟩
+    · simpa only [shape, Function.comp_apply, Equiv.apply_symm_apply] using hs
+    · simpa only [Equiv.apply_symm_apply] using hu (label j) hj
+
 /-- The statement's short-base shape-set tilings admit a corner indexing. -/
 theorem short_shape_set_corner_indexed {n : ℕ} {shapes : Finset Shape}
     (hcard : shapes.card = 4)
@@ -109,31 +135,17 @@ theorem short_shape_set_corner_indexed {n : ℕ} {shapes : Finset Shape}
     (htile : tiles n shapes) :
     ∃ t : CornerIndexedTiling n, Finset.univ.image t.shape = shapes := by
   classical
-  obtain ⟨turn, shift, hin, hcover⟩ := htile
-  let label : Fin 4 ≃ shapes :=
-    (Fintype.equivFinOfCardEq (by simpa using hcard)).symm
-  let shape (j : Fin 4) := (label j).val
-  have hbound (j : Fin 4) : 0 < (shape j).2 ∧ (shape j).2 < (shape j).1 ∧ (shape j).1 < n :=
-    hshape _ (label j).property
-  have hon (p : Point) (hp : BoardFace n p) :
-      ∃! j, covers (shape j) (turn (label j)) (shift (label j)) p := by
-    obtain ⟨s, hs, hu⟩ := hcover p hp
-    refine ⟨label.symm s, ?_, fun j hj => ?_⟩
-    · simpa only [shape, Equiv.apply_symm_apply] using hs
-    · apply label.injective
-      simpa only [Equiv.apply_symm_apply] using hu (label j) hj
-  obtain ⟨e, t, ht, _, _⟩ := corner_reindex hbound (fun j i => hin (label j) i) hon
+  obtain ⟨shape, turn, shift, himage, hin, hon⟩ := shape_set_indexed hcard htile
+  have hbound (j : Fin 4) : 0 < (shape j).2 ∧ (shape j).2 < (shape j).1 ∧ (shape j).1 < n := by
+    apply hshape
+    rw [← himage]
+    exact Finset.mem_image_of_mem _ (Finset.mem_univ _)
+  obtain ⟨e, t, ht, _, _⟩ := corner_reindex hbound hin hon
   refine ⟨t, ?_⟩
+  rw [ht, ← himage]
   ext s
-  rw [Finset.mem_image]
-  constructor
-  · rintro ⟨j, _, rfl⟩
-    rw [ht]
-    exact (label (e j)).property
-  · intro hs
-    let j := e.symm (label.symm ⟨s, hs⟩)
-    refine ⟨j, Finset.mem_univ _, ?_⟩
-    simp [ht, shape, j]
+  simp only [Finset.mem_image, Finset.mem_univ, true_and, Function.comp_apply]
+  exact ⟨fun ⟨j, hj⟩ => ⟨e j, hj⟩, fun ⟨j, hj⟩ => ⟨e.symm j, by simpa using hj⟩⟩
 
 namespace CornerIndexedTiling
 

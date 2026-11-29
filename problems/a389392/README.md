@@ -438,3 +438,10 @@ reduces the reflected bottom join to the verified `(4,4,0)` pattern. Rotation
 then moves any side touched by the fourth tile to the bottom, so
 `CornerIndexedTiling.split_family` classifies every short-base cover.
 Lean verified the theorem with `propext`, `Classical.choice`, and `Quot.sound`.
+
+`Classification.lean` connects the geometric classification to the
+statement's filtered powerset. Membership is equivalent to being a set
+of four distinct shapes in one of the two families. The families are
+disjoint because only the full-side family contains a tile with base
+equal to the board side. Lean verified that `a n` is the sum of the
+two family cardinalities.
