@@ -18,6 +18,11 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
+- **A354775 — skip.** The published Binary Two-Up spectra imply the
+  exact conjectured first-difference generating function. An independent
+  greedy calculation checks all indices through 25,000.
+  [Derivation and check](problems/a354775/README.md).
+
 - **A188288 — skip.** Applegate, LeBrun and Sloane proved the exact
   generating function in 2011, Theorem 18. Exhaustive checks agree
   by cofactor width through n = 18. [Audit and check](problems/a188288/README.md).
