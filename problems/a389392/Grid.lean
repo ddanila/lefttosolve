@@ -411,4 +411,56 @@ theorem corner_tile_avoids_opposite_side {n b s : ℕ} (hs : 0 < s) (hb : s < b)
     norm_num [region, tileFaceRegion, tileVertexRegion, IndexRegion.contains] at hvertex ⊢ <;>
     omega
 
+/-- A tile covering both incident sides and missing their common corner
+cuts off identical face intervals on those sides. -/
+theorem two_incident_side_contacts {n b s : ℕ} (hs : 0 < s) (hb : s < b)
+    (turn : Fin 6) (shift : Point)
+    (hi : ∀ i, inBoard n (place turn shift (corners (b, s) i)))
+    (hcorner : ¬ covers (b, s) turn shift (1, 1))
+    (x y : ℤ) (hx : covers (b, s) turn shift (3 * x + 1, 1))
+    (hy : covers (b, s) turn shift (1, 3 * y + 1)) :
+    turn.val = 2 ∧ shift = ((b : ℤ), 0) ∧
+      ∀ z : ℤ,
+        (covers (b, s) turn shift (3 * z + 1, 1) ↔ (b : ℤ) - s ≤ z ∧ z < b) ∧
+        (covers (b, s) turn shift (1, 3 * z + 1) ↔ (b : ℤ) - s ≤ z ∧ z < b) := by
+  obtain ⟨u, v⟩ := shift
+  let region := tileFaceRegion (b, s) turn (u, v) 0
+  have owns (a c : ℤ) :
+      covers (b, s) turn (u, v) (3 * a + 1, 3 * c + 1) ↔ region.contains a c := by
+    simpa using covers_iff_face_region hs hb turn (u, v) 0 a c
+  have hvertex := (tile_vertices_inBoard_iff hb.le turn (u, v)).mp hi
+  have hzero : ¬ region.contains 0 0 := by simpa [← owns] using hcorner
+  have hleft : region.contains 0 y := by simpa [← owns] using hy
+  have hbottom : region.contains x 0 := by simpa [← owns] using hx
+  have hbottom_iff (z : ℤ) :
+      covers (b, s) turn (u, v) (3 * z + 1, 1) ↔ region.contains z 0 := by
+    simpa using owns z 0
+  have hleft_iff (z : ℤ) :
+      covers (b, s) turn (u, v) (1, 3 * z + 1) ↔ region.contains 0 z := by
+    simpa using owns 0 z
+  simp only [hbottom_iff, hleft_iff]
+  fin_cases turn <;>
+    norm_num [region, tileFaceRegion, tileVertexRegion, IndexRegion.contains]
+      at hvertex hzero hleft hbottom ⊢
+  all_goals first | exact False.elim (by omega) | skip
+  refine ⟨⟨by omega, by omega⟩, fun z => ⟨?_, ?_⟩⟩ <;> omega
+
+/-- In a disjoint, exhaustive cover of a side by a prefix, a nonempty
+middle interval and a suffix, the middle starts at the prefix length. -/
+theorem middle_interval_starts_after_prefix (n prefixEnd suffixStart lo hi : ℤ)
+    (hprefixNonneg : 0 ≤ prefixEnd) (hlo : 0 ≤ lo) (hhi : lo < hi) (hn : hi ≤ n)
+    (hcover : ∀ x : ℤ, 0 ≤ x → x < n →
+      let A := x < prefixEnd
+      let B := lo ≤ x ∧ x < hi
+      let C := suffixStart ≤ x
+      (A ∧ ¬ B ∧ ¬ C) ∨ (B ∧ ¬ A ∧ ¬ C) ∨ (C ∧ ¬ A ∧ ¬ B)) :
+    lo = prefixEnd := by
+  have hstart := hcover lo hlo (by omega)
+  dsimp only at hstart
+  have hp : prefixEnd ≤ lo := by omega
+  have hs : lo < suffixStart := by omega
+  have hprefix := hcover prefixEnd (by omega) (by omega)
+  dsimp only at hprefix
+  omega
+
 end A389392

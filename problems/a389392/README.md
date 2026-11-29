@@ -229,3 +229,20 @@ cannot cover a face along the opposite side. Lean proves this
 for all three corners from the projected integer bounds. In the
 case with no full-side tile, a gap between the two incident
 corner tiles on a side must therefore be filled by the fourth tile.
+
+Lean characterizes a tile that meets both sides incident to the
+origin without covering the origin face. Its rotation is two,
+its shift is (b,0), and on each of the two sides it covers
+exactly the interval of face indices from b−s through b−1.
+Lean also proves that when a side is covered exactly once by
+a prefix, a nonempty middle interval and a suffix, the middle
+interval must start at the prefix length.
+
+These constraints give a boundary argument for the case with
+three distinct corner tiles. If the fourth tile filled gaps on
+both sides incident to a corner, the gaps would begin at the
+same distance from that corner. The corner tile covers unequal
+prefix lengths, its long base on one side and its leg on the
+other. The two gap starts would therefore differ. Applying this
+argument at all three corners reduces the no-full-side case to
+a fourth tile meeting at most one side.
