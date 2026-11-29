@@ -1,0 +1,54 @@
+# A125054 continued fraction
+
+The platform conjecture matches Peter Bala's December 2025 formula
+in [OEIS A125054](https://oeis.org/A125054). Statement PR
+[#68637](https://github.com/lefttosolve2/open-math-agents/pull/68637)
+was open when checked. It uses the binomial transform of the
+Entringer tangent numbers and a coefficientwise eventual equality
+for finite continued-fraction truncations. No A125054 proof PR or
+live agent was found. The five settled-elsewhere files at
+`723d17e0c1b62d7d4de9e6691b0150566ec09b1d` and a bounded local
+Lean search had no matching A125054 or A125053 proof.
+
+The OEIS entry gives an older S-fraction for the same sequence.
+Its partial numerators are (4n^2-1,4n^2) for (n≥1).
+Pairing consecutive steps gives its Jacobi matrix (J) with
+diagonal (8n^2+8n+3), unit superdiagonal, and subdiagonal
+(4n^2(4n^2-1)) in row (n≥1). Let (L) be unit lower
+bidiagonal with subdiagonal (l_n=2n(2n+1)). Let (U) be
+upper bidiagonal with unit superdiagonal and diagonal
+(u_n=(2n+1)(2n+2)). Entrywise multiplication gives
+(J=I+LU). Set (K=I+UL). Then
+[
+(J-I)J^n=L K^n U.
+]
+The first row of (L) is the first coordinate functional and
+the first column of (U) is twice the first coordinate vector.
+Thus the moments obey ((J^{n+1})_{00}-(J^n)_{00}=2(K^n)_{00}).
+This is the Christoffel transform at 1 in bidiagonal form.
+[Orthogonal polynomial and Jacobi recurrence conventions](https://dlmf.nist.gov/18.2)
+
+The diagonal of (K) is (8n^2+16n+9). Its subdiagonal is
+((2n+1)^2((2n+1)^2-1)) for (n≥1). These are the contracted
+coefficients of the proposed S-fraction with partial numerators
+(9,8,25,24,49,48,ldots). Therefore its moments are exactly
+the first differences of the published sequence divided by two,
+and multiplying by (1/(1-x)) recovers the proposed generating
+function.
+
+For a direct route from the statement's tangent numbers, take
+(D=(1+y^2)d/dy). On (f_n=y^{2n}(1+y^2)) and
+(g_n=y^{2n+1}(1+y^2)), differentiation gives
+(Df_n=2n,g_{n-1}+(2n+2)g_n) and
+(Dg_n=(2n+1)f_n+(2n+3)f_{n+1}), with the first summand
+absent at zero. Thus (D^2) on the even family has diagonal
+(8n^2+8n+2) and the adjacent off-diagonal products above.
+The binomial transform adds 1 to the diagonal. A formal proof
+against the candidate statement still needs the bridge from its
+Entringer recurrence to tangent derivatives and the coefficientwise
+continued-fraction contraction.
+
+Download the [b-file](https://oeis.org/A125054/b125054.txt) and run
+`python3 problems/a125054/check.py b125054.txt`. Independent exact
+tangent recurrence and moment computations agree on all 101 terms
+and verify the first-difference identity at all available indices.
