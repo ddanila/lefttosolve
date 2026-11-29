@@ -107,6 +107,14 @@ def knight_check():
             radius = stage - 1
             assert next(vertical) == {p for p in frontier if p[0] >= 2 * radius - 20}
             assert next(diagonal) == {p for p in frontier if sum(p) >= 3 * radius - 20}
+        next_stage = stage + 1
+        if next_stage >= 32 and next_stage & (next_stage - 1) == 0:
+            radius = stage - 1
+            for x, y in frontier:
+                abs_x, abs_y = abs(x), abs(y)
+                vertical_depth = 2 * radius - max(abs_x, abs_y)
+                diagonal_depth = 3 * radius - abs_x - abs_y
+                assert vertical_depth <= 16 or diagonal_depth == 0
         if stage & (stage-1) == 0:
             assert len(frontier) % 8 == 0
             sampled[stage.bit_length()-1] = len(frontier)//8

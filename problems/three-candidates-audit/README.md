@@ -996,6 +996,42 @@ The remaining geometric step is to prove that every birth at
 those powers has minimum depth at most twenty across the whole
 sector, including its axes and diagonal.
 
+### Reduction of the interior bound to the preceding generation
+
+Write `V_k(p)=2k−max(|x|,|y|)` and
+`D_k(p)=3k−|x|−|y|` for `p=(x,y)`. A birth at row `k+1`
+has a parent born at row `k` in the same knight tree. For every
+knight move `v`, the triangle inequality gives
+`V_(k+1)(p+v)≤V_k(p)+4` and
+`D_(k+1)(p+v)≤D_k(p)+6`. This works without sector restrictions
+and covers moves across an axis or diagonal. Thus it suffices
+to put all parents of power-of-two births in the preceding
+generation's union `V≤16` or `D≤14`. This argument rules out
+even candidate targets beyond depth twenty if the parent bound
+holds, irrespective of their older-neighbor counts.
+
+The full-grid simulation checks a stronger condition at the
+generation immediately preceding each sampled power of two
+from 32 through 1024: every birth has `V≤16` or `D=0`.
+In particular, none of the candidates obtained by taking a
+knight step from that layer can be deeper than twenty at the
+next generation. A proof that the preceding birth layers have
+this support would close the remaining geometric gap.
+
+The same parent-distance argument cannot simply be repeated
+one step earlier with narrower strips. For example, row 61
+(two steps before row 63, generation 64) already has births
+at minimum depth 30. Those branches must be shown to stop or
+to lose their interior candidates before row 62. For a candidate
+still OFF after row `k`, its neighbor count at row `k−1` cannot
+be one, since that would have turned it ON at row `k`. Thus for
+interior targets of row-`k` parents, it suffices to show each target
+is already ON, has at least two older neighbors, or is hit by at
+least two row-`k` parents. At the generation-256 sample there are
+592, 8,840 and 2,036 such targets respectively, grouping already
+ON cells first. Both kinds of multiple arrivals matter. The
+moving-strip recurrences do not cover these deeper branches.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
