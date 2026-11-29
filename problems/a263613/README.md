@@ -53,11 +53,11 @@ gives exact integer bounds on the root, so only members of that
 single congruence class need a full reversal test.
 
 The prefix method matched direct enumeration at widths 1–8
-and found only the predicted roots through width 23, covering
-positive roots below 4^23. The unrestricted classification remains open.
+and found only the predicted roots through width 24, covering
+positive roots below 4^24. The unrestricted classification remains open.
 
 ```sh
-uv run --with python-flint python check.py 1 23
+uv run --with python-flint python check.py 1 24
 ```
 
 ## Palindromic roots with a longer cube
@@ -90,4 +90,29 @@ general exhaustive range, are still unresolved.
 
 ```sh
 uv run --with python-flint python check.py 1 58 --palindromic-roots
+```
+
+## Roots with two separated blocks
+
+Consider x = a·4^g+b with positive a,b ≤ 1,000,000 and g ≥ 62.
+The ordinary binomial expansion of x³ gives four disjoint blocks
+with values b³, 3ab², 3a²b and a³, in that order from least to most
+significant. Each block occupies at most 31 base-four digits.
+Let w be the actual width of a³. If a block had a nonzero digit
+at offset t ≥ w, its reflection across the full cube's digit
+string would fall outside every block. In fact the reflected offset
+in the preceding block would be g+w−1−t ≥ 31. A palindrome therefore
+requires every block to fit in w digits, and the four padded blocks
+must match by reversal.
+
+The highest block fixes the lowest block and hence the only possible
+integer b. The checker enumerates a, extracts the exact cube root
+of its reversed terminal block, and checks the middle-block reversal.
+It finds 55 terminal pairs and 10 pairs satisfying the middle
+condition. All ten have b = 1 and a a power of 4, so they give only
+the original family for every gap g ≥ 62. This covers an unbounded
+set of root widths with the stated coefficient bounds.
+
+```sh
+uv run --with python-flint python check_separated.py
 ```

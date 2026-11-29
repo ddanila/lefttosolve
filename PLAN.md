@@ -18,7 +18,7 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
-- **A263613 — checked through 23-digit roots in base four.** The
+- **A263613 — checked through 24-digit roots in base four.** The
   conjectured recurrence follows if the known family exhausts all
   palindromic cubes. The exact prefix search found no exceptions,
   and any new root must involve carries. [Argument and check](problems/a263613/README.md).
