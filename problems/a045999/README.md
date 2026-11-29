@@ -235,3 +235,20 @@ LEAN_PATH="$scratch" lean problems/a045999/Transfer.lean
 The local result is an exact formula for the published sequence.
 The text of the 1999 reference is still needed to compare its
 conjecture to this formula.
+
+`word_length_formula` is the direct statement form with no
+existential epoch parameters. For an index (n≥12), its
+computable right-hand side chooses (H=2^{lfloorlog_2((n+4)/16)floor}),
+then divides the offset from (16H-4) by four to obtain
+the block and phase. The theorem `length_at_power_of_two`
+also gives the closed power-of-two corollary directly.
+Both are kernel checked.
+
+For a packaging check the three modules were concatenated in
+dependency order with one core Lean import. The resulting
+34,965-byte file compiled with no local module path, and its
+formula theorem passed the same axiom audit. This is a local
+standalone compilation. The platform's statement policy calls
+for an exact translation of the source, and page 25 of the 1999
+volume is still unavailable in the records consulted.
+[Statement requirements](https://lefttosolve.com/join.txt)

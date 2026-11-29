@@ -84,7 +84,7 @@ Matt Gaiser's proof #74764 is pending CI. Our fractional and complementary
 construction work is preserved in the [audit](problems/a047837/README.md).
 
 **A045999 screened.** The simulation matches all 72 published lengths.
-An exact first-pair rule reduces growth to a leading-bit question. The inferred digit formula is now proved by a four-step XOR recurrence and doubling epochs. Lean now proves the epoch length formula for every index of the literal word sequence. The 1999 conjecture has not been verified against the source.
+An exact first-pair rule reduces growth to a leading-bit question. The inferred digit formula is now proved by a four-step XOR recurrence and doubling epochs. Lean now proves a direct computable length formula for every index of the literal word sequence, and the standalone proof compiles. The 1999 conjecture has not been verified against the source.
 See the [audit](problems/a045999/README.md).
 
 

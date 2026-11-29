@@ -29,6 +29,17 @@ def word : Nat → List Bool
   | 0 => [true]
   | n + 1 => step (word n)
 
+/-- The exact length formula, using the dyadic epoch containing the index. -/
+def closedLength (n : Nat) : Nat :=
+  if n < 12 then
+    [1, 2, 2, 4, 6, 6, 6, 8, 10, 10, 10, 10][n]?.getD 0
+  else
+    let h := 2 ^ Nat.log2 ((n + 4) / 16)
+    let offset := n - (16 * h - 4)
+    let block := offset / 4
+    let phase := offset % 4
+    12 * h - 2 + if block < 3 * h then 4 * block + 2 * min phase 2 else 12 * h
+
 def leadingGap : List Bool → Nat
   | a :: b :: _ => gap a b
   | _ => 0

@@ -360,11 +360,43 @@ theorem length_in_epoch (n : Nat) (hn : 12 ≤ n) :
 theorem initial_lengths : (List.range 12).map (fun n => (word n).length) =
     [1, 2, 2, 4, 6, 6, 6, 8, 10, 10, 10, 10] := by decide
 
+theorem word_length_formula (n : Nat) : (word n).length = closedLength n := by
+  by_cases small : n < 12
+  · have casesN : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨
+        n = 6 ∨ n = 7 ∨ n = 8 ∨ n = 9 ∨ n = 10 ∨ n = 11 := by omega
+    rcases casesN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      decide
+  · obtain ⟨j, v, r, hv, hr, index, len⟩ := length_in_epoch n (by omega)
+    have hpos : 0 < 2^j := Nat.two_pow_pos j
+    have nonzero : (n+4)/16 ≠ 0 := by omega
+    have logEq : Nat.log2 ((n+4)/16) = j := by
+      apply (Nat.log2_eq_iff nonzero).mpr
+      rw [Nat.pow_succ]
+      omega
+    unfold closedLength
+    simp only [if_neg small, logEq]
+    have off : n - (16*2^j-4) = 4*v+r := by omega
+    have block : (4*v+r)/4 = v := by omega
+    have phase : (4*v+r)%4 = r := by omega
+    rw [off, block, phase, len]
+
+theorem length_at_power_of_two (j : Nat) :
+    (word (2^(j+4))).length = 3*2^(j+2)+2 := by
+  have hp : 0 < 2^j := Nat.two_pow_pos j
+  have h := epoch_word_length j 1 0 (by omega) (by decide)
+  rw [if_pos (by omega : 1 < 3*2^j)] at h
+  rw [Nat.pow_add, Nat.pow_add]
+  rw [show (2 : Nat)^4 = 16 by decide, show (2 : Nat)^2 = 4 by decide]
+  rw [show 2^j * 16 = 16 * 2^j - 4 + 4 * 1 + 0 by omega, h]
+  omega
+
 #print axioms transfer_pause
 #print axioms transfer_grow
 #print axioms transfer_epoch
 #print axioms epoch_start_length
 #print axioms epoch_word_length
 #print axioms length_in_epoch
+#print axioms word_length_formula
+#print axioms length_at_power_of_two
 
 end BinaryRunLengths
