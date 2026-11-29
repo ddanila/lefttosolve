@@ -16,11 +16,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
-| A318946, A318947 | Columns of triangle A318945: rational g.f. and recurrence | Pull-request search did not answer on 2026-11-29 (GitHub errors); untouched on 2026-11-28. Needs the triangle's definition checked for a transfer-matrix route |
-| A322108 | Alternating rectangular spiral distance: g.f. and closed form | Search did not answer on 2026-11-29; untouched on 2026-11-28. Likely a direct case split on n mod 4 |
-| A178113 | a(2n) = A005773(n+1), a(2n+1) = 2a(2n) | Search did not answer on 2026-11-29; untouched on 2026-11-28. Literature search not done; Motzkin-type identities are often published |
-| A286183 | Connected induced subgraphs of the antiprism graph: recurrence and closed forms | Search did not answer on 2026-11-29. Siblings A286182 and A286185 were proved by @ppleskov (#42468, #42689), so expect competition and an adaptable method |
-| A297180, A297181 | Smallest integer of given length: g.f. and recurrence | Search did not answer on 2026-11-29. Sibling A297182 is proved (#46279). Probably fails the novelty screen (Nathanson) |
+| *(empty)* | | |
 
 ## Dropped leads
 
@@ -28,6 +24,12 @@ Kept so they are not screened twice.
 
 | Problem | Reason |
 | --- | --- |
+| A318946, A318947, A322108, A178113, A286183, A297180, A297181 | Proof files already on platform main at `1d02a9901d` |
+| A400814 | Open PRs #88917 and #88888 |
+| A354774 | Open PRs #107472 and #107355. The main binary two-up theorem is published |
+| A358631, A376971, A385525 | Open PRs #93041, #92304 and #92413 respectively |
+| A359568 | The physical folding rules require a precise model and an upper bound for arbitrary fold histories |
+| A371823 | The result depends on the conjectured sustained behavior of a greedy pattern-density maximizer. No uniform proof route identified |
 | A297182 | Proved by @marcusbuffett, #46279 |
 | A286182, A286185 | Proved by @ppleskov, #42468 and #42689 |
 | A389302 | Statement merged (#57273); proof #100959 by @alireza-karimi opened 2026-11-29 |
