@@ -60,6 +60,56 @@ def rotation_images(blocks):
         yield pair
 
 
+def split_context_images():
+    """Extend the width-six eight-block rotation by one constant block."""
+    for pair in rotation_images(8):
+        alternatives = []
+        for width, words in zip((6, 7), pair, strict=True):
+            extra = bytes([8]) * width
+            alternatives.append(tuple(
+                (canonical(extra + word), canonical(word + extra),
+                 canonical(faro(extra, word)), canonical(faro(word, extra)))
+                for word in words
+            ))
+        for index in range(4):
+            yield tuple(tuple(outputs[index] for outputs in words) for words in alternatives)
+
+
+def nested_rotation_images():
+    """Move a constant block across two consecutive single-block shuffles."""
+    shift = bytes((label + 3) % 256 for label in range(256))
+    for middle in tree_images(5):
+        pair = []
+        for width, word in zip((6, 7), middle, strict=True):
+            first, outer, inner, last = (bytes([label]) * width for label in (0, 1, 2, 8))
+            body = word.translate(shift)
+            prepend = first + faro(outer, faro(inner, body + last))
+            append = faro(faro(first + body, inner), outer) + last
+            if width == 6:
+                assert prepend == faro(faro(first + body, outer), inner) + last
+            pair.append((canonical(prepend), canonical(append)))
+        yield pair
+
+
+def verify_splits(forward):
+    expected = {word: others for word, others in forward.items() if len(others) > 1}
+
+    def check_family(images):
+        observed = set()
+        for (left, right), (split_left, split_right) in images:
+            assert left == right
+            assert split_left != split_right
+            assert expected[left] == {split_left, split_right}
+            observed.add(left)
+        return observed
+
+    context = check_family(split_context_images())
+    nested = check_family(nested_rotation_images())
+    assert context.isdisjoint(nested)
+    assert context | nested == expected.keys()
+    return len(context), len(nested)
+
+
 def compare(blocks):
     forward, backward = defaultdict(set), defaultdict(set)
     for left, right in tree_images(blocks):
@@ -81,10 +131,13 @@ def compare(blocks):
         rotation[a].update((c, d))
     assert dict(rotation) == {word: others for word, others in collisions.items()
                               if len(others) > 1}
-    return component_sizes(forward, backward), len(rotation)
+    splits = verify_splits(forward) if blocks == 9 else None
+    return component_sizes(forward, backward), len(rotation), splits
 
 
 if __name__ == "__main__":
     for blocks in (8, 9):
-        components, rotations = compare(blocks)
+        components, rotations, splits = compare(blocks)
         print(blocks, sorted(components.items()), "rotation collisions", rotations)
+        if splits is not None:
+            print("nine-block splits from extensions and nested rotations", splits)

@@ -266,3 +266,12 @@ word. It applies at width `w` when the inner word has length
 for the observed eight-block width-six and nine-block width-seven
 collisions. Exhaustiveness and the balance of the other collisions
 still require a proof.
+
+The nine-block width-six split family separates into five disjoint
+sets of 86 classes. Four come from adding a constant block on either
+side of the eight-block rotation, by concatenation or by shuffle.
+The fifth comes from moving a constant block across two nested
+shuffles. The enumeration verifies that these families cover every
+width-six split, with no overlap. In the nested case, swapping the
+two singleton shuffle labels on one side gives literal word equality
+at width six. This provides a second identity to formalize.
