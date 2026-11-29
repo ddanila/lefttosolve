@@ -122,3 +122,42 @@ The search permits both types of division and detects phasewise
 coprimality by testing simultaneous roots modulo each prime
 dividing the affine determinant. It allows arbitrary affine
 intercepts, including eventual cycles reached after a preperiod.
+
+## Extension to every odd stride
+
+Suppose T is odd. Every phase occurs at both index parities infinitely
+often. A nonreset division has a constant odd gcd because its divisor
+divides T. Therefore every even-index nonreset step must have odd input:
+an even input at an even index would give an even gcd. An odd division
+preserves the input parity.
+
+If R is odd, an even-index addition flips its odd input to even. If
+the following odd step is a nonreset, it preserves parity, whether it
+adds the even number n+R or divides by an odd gcd. The step two indices
+after the original addition is even and cannot then be a nonreset.
+Since every addition phase occurs at even indices, each addition
+phase is followed by a reset within two steps.
+
+If R is even, consider an addition phase at an odd index. If the
+preceding even step is a nonreset, that step preserves its required
+odd input, so the addition has odd input. If the preceding step is a
+reset, its output is a phasewise constant. This constant must be odd
+because the same addition phase also occurs at even indices.
+In either case the odd-index addition flips its odd input to even,
+so the next even step must be a reset. Thus for even R every addition
+phase immediately precedes a reset.
+
+Consequently an odd-stride cycle without resets could only divide,
+which cannot sustain positive values. In a cycle with resets,
+consider the steps between two consecutive resets and let n denote
+the index of the second one. The first reset gives a positive
+constant. Each intervening addition occurs at n−h with 1 ≤ h ≤ 2,
+so writes a term n+(R−h) with strictly positive constant part.
+Each constant-gcd division scales both the slope and constant part
+by a positive factor. The resulting affine input to the second
+reset, expressed as a function of n, has strictly positive constant
+part. This contradicts the necessary proportionality for a reset.
+
+Thus all odd strides are impossible. The prime-stride argument also
+covers the even prime 2. The remaining case consists of even
+composite strides with a constant-gcd division.
