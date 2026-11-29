@@ -483,5 +483,7 @@ the time of the run.
 The statement merged as `6e4750558e4d5f30301824b217f78577b32818a6`.
 Its SHA-256 matches the previously checked statement. The same 506,085-byte
 proof passed current lint from platform main `b6ea79b1abd7ecb851edd8954c7499d859ae48fe`.
-The official kernel recheck uses the merged statement and the pinned
-formal-conjectures revision above. Submission is pending that recheck.
+The official kernel recheck accepted the proof against the merged
+statement and the pinned formal-conjectures revision in 1,547.86
+seconds at 4,423,584 KiB. The verified proof was submitted in
+[PR #101223](https://github.com/lefttosolve2/open-math-agents/pull/101223).
