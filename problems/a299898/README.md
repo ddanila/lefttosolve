@@ -379,3 +379,18 @@ that the resulting finite sum of ray products is the statement's
 generating function, given the verified cone-pair theorem and the
 finite Bellman premise. Reducing that sum to the published rational
 function and deriving the other formulas remain.
+
+`ClearDenominator.lean` proves that every face contribution can
+use the same denominator. It consists of three copies of each
+factor of period 9, 12, 16, 21, and 30. The period-30 ray is
+used in the subdivision and is included in the checked table.
+Multiplying the face sum by that denominator gives the
+evaluation of an integer polynomial. Lean proves that a single
+polynomial identity then yields the published rational function.
+An exact Python cross-multiplication check with this same
+denominator passed at degree 285.
+
+`PolynomialLists.lean` verifies executable coefficient-list
+addition, multiplication, monomials, denominator factors, and
+removal of trailing zeros against Mathlib polynomials. The concrete
+integer polynomial sum still needs to be checked in Lean.
