@@ -16,6 +16,19 @@ def predicted_increment(n):
     return 2 if phase < 2 and not pauses else 0
 
 
+def binary_growth(limit):
+    """Yield increments using the right-indexed XOR rule, with a fixed ghost bit."""
+    yield 1
+    width = 1
+    state = 1  # Low bit is the ghost; the first live site starts at zero.
+    for _ in range(1, limit):
+        left = (state >> width) & 1
+        grows = left != (width % 2 == 0)
+        state = (state ^ (state << 1)) & ((1 << (width + 1)) - 1)
+        width += grows
+        yield 2 * grows
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("bfile", type=Path, help="Downloaded OEIS b045999.txt")
@@ -24,16 +37,19 @@ if __name__ == "__main__":
                  if line.strip() and not line.startswith("#")]
     word = "1"
     lengths = [len(word)]
-    for n in range(8192):
+    for n, fast_increment in enumerate(binary_growth(8192)):
         after = next_word(word)
         increment = len(after) - len(word)
         if n > 0:
             assert increment == 2 * (word[0] != word[1])
-        assert increment == predicted_increment(n), n
+        assert increment == fast_increment == predicted_increment(n), n
         lengths.append(len(after))
         word = after
     assert all(lengths[n] == length for n, length in published)
     for exponent in range(4, 14):
         n = 2 ** exponent
         assert lengths[n] == 3 * n // 4 + 2
-    print(f"Matched {len(published)} OEIS terms and checked increments through index 8192")
+    for n, increment in enumerate(binary_growth(131072)):
+        assert increment == predicted_increment(n), n
+    print(f"Matched {len(published)} OEIS lengths, 8192 literal increments, "
+          "and 131072 XOR increments")
