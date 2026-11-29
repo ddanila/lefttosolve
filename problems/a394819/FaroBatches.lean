@@ -13,9 +13,26 @@ def finalCandidates (width n : ℕ) : List (List ℕ) :=
 def wordBucket (modulus : ℕ) (word : List ℕ) : ℕ :=
   word.foldl (fun hash label => (hash * 31 + label) % modulus) 0
 
+/-- Insert accepted candidates directly as each split is traversed. -/
+def streamedBatch (width n modulus bucket : ℕ) : Std.TreeSet (List ℕ) :=
+  let previous := patternTable width (n+1)
+  (List.range (n+1)).foldl (fun seen k =>
+    let i := k+1
+    let j := n+2-i
+    previous[i]!.foldl (fun seen left =>
+      previous[j]!.foldl (fun seen right =>
+        (joinPatterns i j left right).foldl (fun (seen : Std.TreeSet (List ℕ)) word =>
+          if wordBucket modulus word == bucket then seen.insert word else seen) seen) seen) seen) {}
+
 def batchCount (width n modulus bucket : ℕ) : ℕ :=
-  (distinctPatterns ((finalCandidates width n).filter fun word =>
-    wordBucket modulus word == bucket)).length
+  (streamedBatch width n modulus bucket).toList.length
+
+theorem batchCount_eq_filtered (width n modulus bucket : ℕ) :
+    batchCount width n modulus bucket =
+      (distinctPatterns ((finalCandidates width n).filter fun word =>
+        wordBucket modulus word == bucket)).length := by
+  simp only [batchCount, streamedBatch, distinctPatterns, List.foldl_filter,
+    finalCandidates, List.foldl_flatMap]
 
 theorem distinctPatterns_filter_perm (words : List (List ℕ)) (p : List ℕ → Bool) :
     (distinctPatterns (words.filter p)).Perm ((distinctPatterns words).filter p) := by
@@ -41,7 +58,7 @@ private theorem sum_filter_lengths (words : List (List ℕ)) (f : List ℕ → �
 
 theorem patternCount_eq_sum_batches (width n modulus : ℕ) (hm : 0 < modulus) :
     patternCount (n+2) width = ∑ b ∈ Finset.range modulus, batchCount width n modulus b := by
-  simp only [batchCount, (distinctPatterns_filter_perm _ _).length_eq]
+  simp only [batchCount_eq_filtered, (distinctPatterns_filter_perm _ _).length_eq]
   rw [sum_filter_lengths]
   · exact patternTable_last width n ▸ rfl
   · intro word
