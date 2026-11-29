@@ -380,3 +380,44 @@ generator only by field units. Each power is bounded in absolute
 value by the largest observed exponent coordinate, since the
 generator has at least one nonzero integer coordinate. This gives
 the same Farey bound and is checked before invoking the optimizer.
+
+## Finite list for the 153-side candidate
+
+At radius 5³·17³·181², consider an ordinary non-Gaussian field
+with units ±1. Assign each chord the signed prime-ideal vector
+of its complementary half-angle rotation, reversing the vector
+for a major arc. Any collection in that field with rational
+half-angle sum has total vector zero. The d=3 field has only
+one split prime here and was already excluded.
+
+Decompose a nonnegative zero-sum multiplicity vector over
+the reals into positive circuits. This follows by choosing a
+minimal support, subtracting the largest allowed multiple of
+its positive dependence, and iterating. Each circuit can be
+scaled to primitive positive integer multiplicities and uses
+at most four vector types. Its complementary rotations multiply
+to a unit, so its half-angle sum in quadrants is a positive
+integer W congruent to its length m modulo two. To reach
+density 153/2, some circuit must have odd m≥77 or even m≥154.
+Circuits of rank at most two cannot qualify. Their primitive
+multiplicities are at most 18 by the two-by-two minor bound
+for coordinates bounded by 3,3,2, so m≤54. Rank-one circuits
+are smaller still.
+
+For every qualifying rank-three circuit,
+`short_relation_norms.cpp` finds a nonzero integer combination
+v of its four types, testing coefficients −1,0,1. The product
+of the corresponding complementary rotations has ideal
+exponents v. Multiplying it by M=5^|v₁|·17^|v₂|·181^|v₃|
+clears all ideal denominators. The result is an algebraic
+integer of norm M² with nonzero imaginary part. Writing its
+coordinates with denominator two gives
+a²+d b²=4M², with b≠0. Hence d is the squarefree part of
+4M²−a² for one of these M and 0≤a<2M.
+
+Compile with `g++ -O3 -std=c++17 short_relation_norms.cpp`.
+The exhaustive circuit enumeration finds 375,488 qualifying
+circuits, all represented by 33 distinct M no larger than
+265,625. Enumerating their squarefree parts and checking the
+resulting fields would exhaust the non-Gaussian competitors
+at this particular radius.
