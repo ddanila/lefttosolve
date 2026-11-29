@@ -140,6 +140,42 @@ def IndexRegion.contains (region : IndexRegion) (x y : ℤ) : Prop :=
   region.lx ≤ x ∧ x ≤ region.ux ∧ region.ly ≤ y ∧ y ≤ region.uy ∧
     region.lsum ≤ x + y ∧ x + y ≤ region.usum
 
+/-- The projected vertex minima and maxima along the three lattice axes. -/
+def tileVertexRegion (shape : Shape) (turn : Fin 6) (shift : Point) : IndexRegion :=
+  let u := shift.1
+  let v := shift.2
+  let b : ℤ := shape.1
+  let s : ℤ := shape.2
+  ![⟨u, u + b, v, v + s, u + v, u + v + b⟩,
+    ⟨u - s, u, v, v + b, u + v, u + v + b⟩,
+    ⟨u - b, u, v, v + b, u + v - s, u + v⟩,
+    ⟨u - b, u, v - s, v, u + v - b, u + v⟩,
+    ⟨u, u + s, v - b, v, u + v - b, u + v⟩,
+    ⟨u, u + b, v - b, v, u + v, u + v + s⟩] turn
+
+theorem tile_vertices_inBoard_iff {n b s : ℕ} (hb : s ≤ b)
+    (turn : Fin 6) (shift : Point) :
+    (∀ i, inBoard n (place turn shift (corners (b, s) i))) ↔
+      let r := tileVertexRegion (b, s) turn shift
+      0 ≤ r.lx ∧ 0 ≤ r.ly ∧ r.usum ≤ n := by
+  fin_cases turn <;>
+    norm_num [tileVertexRegion, Fin.forall_fin_succ, inBoard, place, corners, rotate,
+      Function.iterate_succ_apply'] <;> omega
+
+def tileFaceRegion (shape : Shape) (turn : Fin 6) (shift : Point) (d : Fin 2) :
+    IndexRegion :=
+  let r := tileVertexRegion shape turn shift
+  ⟨r.lx, r.ux - 1, r.ly, r.uy - 1, r.lsum - d.val, r.usum - d.val - 1⟩
+
+theorem covers_iff_face_region {b s : ℕ} (hs : 0 < s) (hb : s < b)
+    (turn : Fin 6) (shift : Point) (d : Fin 2) (x y : ℤ) :
+    covers (b, s) turn shift (3 * x + d.val + 1, 3 * y + d.val + 1) ↔
+      (tileFaceRegion (b, s) turn shift d).contains x y := by
+  rw [covers_iff_index_bounds hs hb]
+  fin_cases turn <;>
+    norm_num [tileFaceRegion, tileVertexRegion, tileIndexBounds, IndexRegion.contains,
+      List.forall_mem_cons, IndexBound.holds] <;> omega
+
 def IndexRegion.tighten (region : IndexRegion) : IndexBound → IndexRegion
   | .lowerX k => { region with lx := max region.lx k }
   | .upperX k => { region with ux := min region.ux k }

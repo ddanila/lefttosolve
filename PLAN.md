@@ -37,8 +37,9 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
   placements along the incident sides and proves a linear test for
   nonempty lattice regions. A verified Boolean test checks exact-once
   face coverage with at most 256 uncovered patterns per orientation
-  and a separate intersection check for each pair of tiles. Geometric
-  exhaustiveness remains to prove.
+  and a separate intersection check for each pair of tiles. The same
+  projection bounds also characterize containment of all vertices.
+  Geometric exhaustiveness remains to prove.
   [Statement PR #101688](https://github.com/lefttosolve2/open-math-agents/pull/101688).
   [Screen and check](problems/a389392/README.md).
 

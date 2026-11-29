@@ -181,3 +181,11 @@ It compares coverage on the board. Vertex containment is a
 separate condition in the statement. Executable checks accept
 the side-five full-side construction and reject it after shifting
 the full-side tile one unit to the right.
+
+Lean also verifies a six-bound representation of every tile
+using the projected vertex ranges. Converting those ranges
+to face indices preserves the exact coverage predicate.
+Containment of all four vertices is equivalent to three
+inequalities on the projected minima and maximum. Together,
+these give linear integer constraints for both parts of the
+tiling definition.
