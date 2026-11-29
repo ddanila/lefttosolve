@@ -80,9 +80,144 @@ theorem word_growth (n : Nat) :
   | nil => rfl
   | cons bit bs => exact step_emit_length bit (paritiesFrom bit true bs)
 
+/-- A site's value is the complement of the corresponding run parity. -/
+def emitSites (bit : Bool) (sites : List Bool) : List Bool :=
+  emit bit (sites.map (!·))
+
+def phaseAfter (bit : Bool) : Nat → Bool
+  | 0 => bit
+  | n + 1 => phaseAfter (!bit) n
+
+def xorSites (ghost current : Bool) : List Bool → List Bool
+  | [] => [current ^^ ghost]
+  | next :: rest => (current ^^ next) :: xorSites ghost next rest
+
+theorem xorSites_length (ghost current : Bool) (rest : List Bool) :
+    (xorSites ghost current rest).length = rest.length + 1 := by
+  induction rest generalizing current with
+  | nil => rfl
+  | cons next rest ih => simp [xorSites, ih]
+
+theorem regular_runs (bit current : Bool) (rest : List Bool) :
+    paritiesFrom bit ((!current) ^^ bit) (emitSites (!bit) rest) =
+    (xorSites (phaseAfter bit rest.length) current rest).map (!·) := by
+  induction rest generalizing bit current with
+  | nil =>
+    cases bit <;> cases current <;> rfl
+  | cons next rest ih =>
+    have nextRun := ih (!bit) next
+    cases bit <;> cases current <;> cases next <;>
+      simp [emitSites, emit, paritiesFrom, phaseAfter, xorSites] at nextRun ⊢ <;>
+      exact nextRun
+
+/-- The leading run either inserts a zero site or leaves the width alone. -/
+def advances (bit site : Bool) : Bool := (!site) ^^ bit
+
+theorem step_sites (bit current : Bool) (rest : List Bool) :
+    step (emitSites bit (current :: rest)) =
+      if advances bit current then
+        emitSites (!bit) (false :: xorSites (phaseAfter bit rest.length) current rest)
+      else
+        emitSites bit (xorSites (phaseAfter bit rest.length) current rest) := by
+  have runs := regular_runs bit current rest
+  cases bit <;> cases current <;>
+    simp [emitSites, emit, step, paritiesFrom, advances] at runs ⊢ <;>
+    rw [runs]
+
+structure EdgeState where
+  bit : Bool
+  first : Bool
+  rest : List Bool
+
+def EdgeState.encode (s : EdgeState) : List Bool :=
+  emitSites s.bit (s.first :: s.rest)
+
+def EdgeState.endBit (s : EdgeState) : Bool :=
+  phaseAfter s.bit s.rest.length
+
+def xorTail : List Bool → List Bool
+  | [] => []
+  | b :: bs => xorSites true b bs
+
+theorem xorTail_length (rest : List Bool) : (xorTail rest).length = rest.length := by
+  cases rest with
+  | nil => rfl
+  | cons b bs => simp [xorTail, xorSites_length]
+
+theorem xorSites_split (first : Bool) (rest : List Bool) :
+    xorSites true first rest = (first ^^ rest.headD true) :: xorTail rest := by
+  cases rest <;> rfl
+
+def nextEdge (s : EdgeState) : EdgeState :=
+  let updated := s.first ^^ s.rest.headD true
+  if advances s.bit s.first then
+    ⟨!s.bit, false, updated :: xorTail s.rest⟩
+  else
+    ⟨s.bit, updated, xorTail s.rest⟩
+
+theorem nextEdge_endBit (s : EdgeState) : (nextEdge s).endBit = s.endBit := by
+  unfold nextEdge
+  split <;> simp [EdgeState.endBit, xorTail_length, phaseAfter]
+
+theorem nextEdge_encode (s : EdgeState) (h : s.endBit = true) :
+    (nextEdge s).encode = step s.encode := by
+  simp only [EdgeState.encode]
+  rw [step_sites]
+  rw [show phaseAfter s.bit s.rest.length = true from h, xorSites_split]
+  unfold nextEdge
+  split <;> rfl
+
+def edgeState : Nat → EdgeState
+  | 0 => ⟨true, false, []⟩
+  | n + 1 => nextEdge (edgeState n)
+
+theorem edgeState_endBit (n : Nat) : (edgeState n).endBit = true := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simpa only [edgeState, nextEdge_endBit] using ih
+
+theorem edgeState_word (n : Nat) : (edgeState n).encode = word (n + 1) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [edgeState, nextEdge_encode _ (edgeState_endBit n), ih]
+    rfl
+
+theorem phaseAfter_parity (bit : Bool) (n : Nat) :
+    phaseAfter bit n = if n % 2 = 0 then bit else !bit := by
+  induction n generalizing bit with
+  | zero => simp [phaseAfter]
+  | succ n ih =>
+    by_cases h : n % 2 = 0
+    · have h' : (n + 1) % 2 ≠ 0 := by omega
+      simp [phaseAfter, ih, h, h']
+    · have h' : (n + 1) % 2 = 0 := by omega
+      simp [phaseAfter, ih, h, h']
+
+theorem advances_width (s : EdgeState) (h : s.endBit = true) :
+    advances s.bit s.first = (s.first ^^ decide ((s.rest.length + 1) % 2 = 0)) := by
+  cases s with
+  | mk bit first rest =>
+    by_cases hp : rest.length % 2 = 0
+    · have h' : (rest.length + 1) % 2 ≠ 0 := by omega
+      simp [EdgeState.endBit, phaseAfter_parity, hp] at h
+      subst bit
+      cases first <;> simp [advances, h']
+    · have h' : (rest.length + 1) % 2 = 0 := by omega
+      simp [EdgeState.endBit, phaseAfter_parity, hp] at h
+      subst bit
+      cases first <;> simp [advances, h']
+
+theorem word_length_from_sites (n : Nat) :
+    (word (n + 1)).length = 2 * ((edgeState n).rest.length + 1) := by
+  rw [← edgeState_word]
+  simp [EdgeState.encode, emitSites, emit_length]
+
 example : (word 2) = [false, true] := by decide
 example : (word 12).length = 10 := by decide
 
 #print axioms word_growth
+#print axioms edgeState_word
+#print axioms advances_width
 
 end BinaryRunLengths

@@ -171,3 +171,16 @@ but did not recover page 25. The local Lean work proves the
 first-pair theorem about the published sequence. The formal bridge
 to the XOR recurrence and doubling epochs still needs work, and
 the exact published conjecture remains unverified.
+
+The same Lean file now proves the moving-boundary bridge.
+`BinaryRunLengths.edgeState_word` identifies the XOR state at
+index n with the literal word at index n+1. The state stores
+the complement of each run parity in left-to-right order.
+The alternating second bits end at one, which is invariant
+under the update and makes the right-hand ghost constant.
+`advances_width` gives the exact width-parity growth test,
+and `word_length_from_sites` identifies the literal length
+with twice the live width. The encoding theorem depends only
+on `propext`. The width-parity theorem also uses `Quot.sound`.
+This leaves the four-step block and epoch argument as the
+remaining formal proof.

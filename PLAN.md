@@ -84,7 +84,7 @@ Matt Gaiser's proof #74764 is pending CI. Our fractional and complementary
 construction work is preserved in the [audit](problems/a047837/README.md).
 
 **A045999 screened.** The simulation matches all 72 published lengths.
-An exact first-pair rule reduces growth to a leading-bit question. The inferred digit formula is now proved by a four-step XOR recurrence and doubling epochs. Lean now checks the literal word model and first-pair growth theorem. The 1999 conjecture has not been verified against the source.
+An exact first-pair rule reduces growth to a leading-bit question. The inferred digit formula is now proved by a four-step XOR recurrence and doubling epochs. Lean now checks the literal word model, first-pair growth theorem, and exact moving-boundary XOR bridge. The 1999 conjecture has not been verified against the source.
 See the [audit](problems/a045999/README.md).
 
 
