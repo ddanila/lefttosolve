@@ -88,8 +88,14 @@ def knight_check():
             sector = [(x, y) for x, y in frontier if x >= y >= 0]
             assert all(x > y > 0 for x, y in sector)
             assert 8 * len(sector) == len(frontier)
+            radius = stage - 1
+            vertical_edge = {(2 * radius, y) for y in range(1, radius + 1, 2)}
+            diagonal_edge = {(x, 3 * radius - x)
+                             for x in range((3 * radius + 1) // 2, 2 * radius + 1)}
+            assert {p for p in sector
+                    if p[0] == 2 * radius or sum(p) == 3 * radius} == (
+                        vertical_edge | diagonal_edge)
             if stage >= 32:
-                radius = stage - 1
                 depths = Counter(min(2 * radius - x, 3 * radius - x - y)
                                  for x, y in sector)
                 assert depths == {

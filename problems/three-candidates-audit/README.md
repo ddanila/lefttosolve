@@ -140,6 +140,25 @@ power of two from 32 through 1024, its depth histogram is:
 | 12 and 20 | t/8 − 2 at each depth |
 | 13 and 19 | t/16 − 1 at each depth |
 
+The depth-zero count holds at every power of two. Write `k=t−1`.
+On the vertical edge `x=2k`, the only possible ON neighbors at the previous
+generation are `(2k−2,y−1)` and `(2k−2,y+1)` by the bound on `x`. Both
+are on the previous edge, and neither could be ON before that generation.
+The target likewise could not have been ON earlier. Its birth condition is
+therefore XOR of those two predecessor bits. Starting from the seed, this
+is Pascal's triangle modulo two: the bit at `(2k,2j−k)` equals
+`binom(k,j) mod 2` for `0 ≤ j ≤ k`. Positions outside that row have bit zero.
+
+On the diagonal edge `x+y=3k`, the only possible predecessors are obtained
+by subtracting `(1,2)` or `(2,1)`. The same argument gives the same Pascal
+row at positions `(k+j,2k−j)`. When `k=2^n−1` all coefficients are odd,
+since over the field of two elements
+`(1+z)^(2^n) = 1+z^(2^n)` and hence
+`(1+z)^(2^n−1) = 1+z+…+z^(2^n−1)`.
+Each edge has `(k+1)/2` positions in the sector `x ≥ y ≥ 0`, and both
+include the corner `(2k,k)`. Their union therefore has `k=t−1` cells.
+The simulator checks the exact positions at each sampled power of two.
+
 The counts sum to `23t/8 − 11`, giving a geometric explanation to aim for.
 A proof must rule out new cells deeper than 20 at powers of two, exclude
 new axis and diagonal cells, and count the cells at each depth. A proof of
