@@ -18,6 +18,12 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
+- **A351871 — Lean reduction checked.** Every orbit escapes to infinity
+  or eventually cycles. The exact target reduces to excluding odd
+  cycles and proving bounded returns for seeds with an even coordinate.
+  The finite search excludes odd cycles contained in 1–32,767.
+  [Proof and checker](problems/a351871/README.md).
+
 - **A339987 — skip.** A 2026 paper proves the exact graph-count
   recurrence, and configuration-model asymptotics give the specified
   constant. Independent graph counting checks recurrence indices
