@@ -69,3 +69,26 @@ Lean 4.33.1 compiled this file. The last theorem uses only `propext`,
 requires both the identification of the original moments with its
 Entringer binomial transform and the identification of the walk
 moments with the stabilized power-series coefficients.
+
+`Moments.lean` also verifies the tangent derivative coefficient
+recurrence after removing the common factor (1+y^2). Rescaling
+the even coefficients by the recursion for ((2n)!) contracts
+two derivative steps to (LU). Its theorem `tangent_moments`
+identifies the even derivative moments with the unshifted
+Jacobi moments.
+
+`Binomial.lean` uses Mathlib's binomial theorem for commuting
+endomorphisms to identify the binomial transform of these
+derivative moments with the moments of (I+LU). The checked
+theorem is `original_binomial_derivative`. It uses only the
+standard checker axioms. The numerical checker now evaluates
+the candidate statement's Entringer recurrence independently
+and agrees with these moments on all 101 published terms.
+The general Entringer-to-derivative identification and the
+power-series interpretation of the walk counts remain.
+
+The Mathlib check used Lean 4.33.1 and Mathlib revision
+`0df444a360eaa60ab8c11dca51a86af692955474`. Compile
+`Moments.lean` to `Moments.olean`, then compile
+`Binomial.lean` in the pinned Mathlib environment with
+the directory containing that object on `LEAN_PATH`.

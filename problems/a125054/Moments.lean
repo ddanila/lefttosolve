@@ -180,11 +180,64 @@ theorem original_from_dyck (n : Nat) :
     simp only [accumulatedDyck, Nat.mul_add]
     omega
 
+/-- Coefficients of D applied to (1+y²) times a polynomial, with
+D = (1+y²) d/dy. The vector stores the coefficients after removing
+the common factor (1+y²). -/
+def derivativeStep (v : Vector) : Vector
+  | 0 => v 1
+  | n+1 => (n+2) * (v n + v (n+2))
+
+def tangentOperator (v : Vector) : Vector := lower (upper v)
+
+def evenScale : Nat → Nat
+  | 0 => 1
+  | n+1 => upperWeight n * evenScale n
+
+def scaledEven (v : Vector) : Vector := fun n => evenScale n * v (2*n)
+
+theorem derivative_square_scaled (v : Vector) :
+    scaledEven (derivativeStep (derivativeStep v)) =
+      tangentOperator (scaledEven v) := by
+  funext n
+  cases n with
+  | zero =>
+    simp [scaledEven, derivativeStep, tangentOperator, lower, upper, evenScale, upperWeight,
+      Nat.mul_add]
+  | succ n =>
+    unfold scaledEven tangentOperator
+    rw [show 2*(n+1) = (2*n+1)+1 by omega]
+    simp only [derivativeStep, lower, upper, evenScale,
+      show 2*n+1+2 = (2*n+2)+1 by omega]
+    unfold lowerWeight upperWeight
+    grind
+
+theorem derivative_iterate_scaled (n : Nat) (v : Vector) :
+    scaledEven (iterate derivativeStep (2*n) v) =
+      iterate tangentOperator n (scaledEven v) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [show 2*(n+1) = (2*n+1)+1 by omega]
+    change scaledEven (derivativeStep (derivativeStep (iterate derivativeStep (2*n) v))) = _
+    rw [derivative_square_scaled, ih]
+    rfl
+
+theorem scaledEven_origin : scaledEven origin = origin := by
+  funext n
+  cases n with
+  | zero => rfl
+  | succ n => simp [scaledEven, origin]
+
+theorem tangent_moments (n : Nat) : moment derivativeStep (2*n) = moment tangentOperator n := by
+  have h := congrFun (derivative_iterate_scaled n origin) 0
+  simpa [moment, scaledEven, evenScale, scaledEven_origin] using h
+
 #print axioms first_difference
 #print axioms original_row
 #print axioms transformed_row
 #print axioms transformed_row_contract
 #print axioms contracted_moments
 #print axioms original_from_dyck
+#print axioms tangent_moments
 
 end A125054
