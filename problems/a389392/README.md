@@ -385,3 +385,25 @@ Combining this with the at-most-one-side theorem proves that in
 every short-base four-tile cover the fourth tile meets exactly
 one side. Its placement along that side still needs to be
 classified. [Lean proof](CyclicGap.lean).
+
+## Joins along the fourth tile's side
+
+For a tile meeting the bottom side, Lean verifies the upward
+face interval and its endpoint offsets for downward faces.
+Turns one and five cannot meet the side. For the remaining
+turns, the two offsets describe how far the downward interval
+starts and ends to the left of the upward interval.
+
+| Turn | Downward start offset | Downward end offset |
+| --- | ---: | ---: |
+| 0 | 0 | 1 |
+| 2 | 1 | 1 |
+| 3 | 1 | 0 |
+| 4 | 0 | 0 |
+
+Lean also proves that exact upward coverage fixes both endpoints
+of the fourth tile's interval. Exact downward coverage then
+forces the offsets to agree at each join, by testing the face
+just before each upward endpoint. These conditions give a
+four-case reduction once connected to the corner placements.
+[Lean proof](BottomJoin.lean).
