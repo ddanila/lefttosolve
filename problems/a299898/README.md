@@ -226,6 +226,9 @@ into the shared-ray reduction. The kernel checked one ordered cone
 pair, covering all shifts and three coordinates. Checking a whole
 source cone directly peaked at 11.6 GB, above the platform limit,
 so the complete reflected check still needs a more compact certificate.
+Lean's executable evaluation of the full Boolean check returned
+`true` in about 77 seconds. That execution is a cross-check of the
+Python result and does not establish a kernel theorem for all pairs.
 
 To reproduce the cone table, run
 `python3 problems/a299898/generate_cones.py rcsr.arc`.
