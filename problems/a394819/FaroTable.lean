@@ -41,7 +41,7 @@ private theorem patternTable_entry (width n j : ℕ) (hj : j ≤ n) :
     · have hle : j ≤ n := by omega
       rw [patternTable_prefix width n j hle, ih hle]
 
-private theorem patternTable_last (width n : ℕ) :
+theorem patternTable_last (width n : ℕ) :
     (patternTable width (n+2))[n+2]! =
       distinctPatterns ((List.range (n+1)).flatMap fun k =>
         (patternTable width (n+1))[k+1]!.flatMap fun left =>
