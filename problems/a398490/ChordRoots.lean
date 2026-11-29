@@ -66,18 +66,22 @@ private theorem coprime₂₅₁₇₁₈₁ (a b c e : ℕ) :
   ((Nat.Coprime.pow a e (by decide)).mul_left (Nat.Coprime.pow b e (by decide))).mul_left
     (Nat.Coprime.pow c e (by decide))
 
-/-- All square roots for the denominator with these prime exponents. -/
-def denominatorRoots (d a b c e : ℕ) : List ℕ :=
+/-- Combine four root lists for these powers of the fixed primes. -/
+def combineDenominatorRoots (a b c e : ℕ) (roots₂ roots₅ roots₁₇ roots₁₈₁ : List ℕ) : List ℕ :=
   combineRoots (coprime₂₅₁₇₁₈₁ a b c e)
     (combineRoots (coprime₂₅₁₇ a b c)
-      (combineRoots (coprime₂₅ a b) (liftedRoots d 2 a) (liftedRoots d 5 b))
-      (liftedRoots d 17 c))
-    (liftedRoots d 181 e)
+      (combineRoots (coprime₂₅ a b) roots₂ roots₅) roots₁₇) roots₁₈₁
+
+/-- All square roots for the denominator with these prime exponents. -/
+def denominatorRoots (d a b c e : ℕ) : List ℕ :=
+  combineDenominatorRoots a b c e
+    (liftedRoots d 2 a) (liftedRoots d 5 b) (liftedRoots d 17 c) (liftedRoots d 181 e)
 
 theorem mem_denominatorRoots {d a b c e r : ℕ}
     (hlt : r < 2^a * 5^b * 17^c * 181^e)
     (hroot : (r*r+d) % (2^a * 5^b * 17^c * 181^e) = 0) :
     r ∈ denominatorRoots d a b c e := by
+  unfold denominatorRoots combineDenominatorRoots
   apply complete_combine (by positivity) (by positivity)
   · apply complete_combine (by positivity) (by positivity)
     · apply complete_combine (by positivity) (by positivity)

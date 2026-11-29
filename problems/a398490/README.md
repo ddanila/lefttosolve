@@ -514,6 +514,10 @@ direction uniqueness, and completeness of lifting roots modulo
 prime powers. `ChordRoots.lean` proves that every primitive chord at the
 counterexample radius yields a modular root in a verified list.
 It covers all divisor exponents and combines their root lifts
-by the Chinese remainder theorem. The short-vector certificates
-and finite score checks still need to be connected to these
-lemmas in Lean.
+by the Chinese remainder theorem. `FieldScores.lean` applies
+the short-vector test to every enumerated root and verifies
+the integer minor-arc and major-arc score inequalities for every
+primitive chord in the seven fields. The root lifts are checked
+once and reused by the denominator checks. `UpperBounds.lean`
+converts these integer inequalities to the upper bound below 153,
+given cancellation of the signed prime charges.
