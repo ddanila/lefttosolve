@@ -491,3 +491,9 @@ proves the squarefree and primitive chord decompositions, and
 derives a side-count bound from verified scores and prime balance.
 The field-wise balance and finite completeness arguments still
 need Lean proofs.
+
+`Fields.lean` verifies the eight-element field list in Lean.
+It checks all relevant bounded numerators and square factors
+from norms 5, 17, and 25, then applies the three modular
+splitting tests. The ideal argument forcing one of these
+three norms is still outside Lean.
