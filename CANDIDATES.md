@@ -65,3 +65,5 @@ Kept so they are not screened twice.
 | A401693 | The second conjunct of the merged A401694 theorem gives saturation of the same bounded transfer states at layer `n+1`. Reindexing to layer `n` gives the A401693 threshold and the open-mode exception at layer 2. [Merged proof #85873](https://github.com/lefttosolve2/open-math-agents/pull/85873) |
 | A400802 | Merged statement #71069 and active reduction [#117492](https://github.com/lefttosolve2/open-math-agents/pull/117492) for the almost-perfect-nonlinear power-map count |
 | A401194 | Merged statement #79129 and active reduction [#111652](https://github.com/lefttosolve2/open-math-agents/pull/111652) for the composite-term characterization |
+| A396723, A396724, A396793, A396794, A396795, A396804, A396805, A396806, A397434, A397757, A400868, A400974, A401496 | Proof files verified on platform main during the recurrence and congruence screen |
+| A397445, A398603, A400474, A400701, A401168 | Open proofs or reductions found, including #113013, #65752, #111517, #98403, and #103432 |
