@@ -23,3 +23,8 @@ The first assembled exact-list proof hit the 6 GiB memory limit.
 [Competing proof PR #115575](https://github.com/lefttosolve2/open-math-agents/pull/115575)
 uses a cutoff of one trillion and separately checks that every
 listed term is a hit and every finite scan hit is listed.
+
+The official checker accepted that competing proof against its
+statement in 124.98 seconds under a 6 GiB cgroup cap with swap
+disabled. The competing proof and both statement PRs remained open
+when checked.
