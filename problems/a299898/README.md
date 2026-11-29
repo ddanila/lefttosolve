@@ -394,3 +394,18 @@ denominator passed at degree 285.
 addition, multiplication, monomials, denominator factors, and
 removal of trailing zeros against Mathlib polynomials. The concrete
 integer polynomial sum still needs to be checked in Lean.
+
+`PolynomialCertificate.lean` connects the actual cone charts,
+representative distances, and weights to executable integer
+coefficient lists. Lean's executable evaluation of the complete
+cross multiplication returned `true` in about four seconds.
+The direct kernel computation exceeded the platform memory
+limit. Even deduplicating the face list in the kernel peaked
+at 8,505,724 KiB. Lean now proves that a face is identified by
+its representative cell, which can be used to verify a smaller
+table of face representatives and check the algebra in batches.
+
+`ClosedFormPeriod.lean` separates the modular expression into
+its quadratic part, a correction of period 504, and the term
+at zero. Lean verifies reduction of the correction to the
+residue modulo 504.
