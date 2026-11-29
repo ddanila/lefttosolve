@@ -102,13 +102,13 @@ closed form has a coefficient discrepancy documented in the
 [screen](problems/a179967/README.md). A321032, A188350, and A370097
 already have merged proofs.
 
-**A299898 and A185726 screened.** For A299898, an independent search of
-the archived ftu graph matches all 128 shells, and the two proposed
-formulas agree at every index. Exact edge potentials certify the
-96-facet growth polytope and its volume (11/1512). The all-distance
-shell count still needs a proof. A185726 has no confirmed array definition and its literal
-numerator claim conflicts with the first row. See the
-[screen](problems/a299898/README.md).
+**A299898 verified by finite reduction.** Exact arithmetic checks the
+graph distance recurrence on 218,160 vertex lifts. The unimodular cone
+reduction extends the check to every translation, and the resulting
+rational sum matches the published generating function. The platform
+statement and Lean proof remain to be prepared. A185726 is set aside
+because the array definition is unknown and the literal numerator
+claim conflicts with the first row. See the [audit](problems/a299898/README.md).
 
 ## A265284 — proof PR #26856 submitted
 
