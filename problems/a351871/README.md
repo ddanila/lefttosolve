@@ -76,6 +76,24 @@ Both results compile against the merged statement and use
 only the standard Lean axioms. They leave the question of
 nonconstant GCD trajectories open.
 
+## GCD parity for seeds with an even coordinate
+
+After an even GCD, any run of odd GCDs has length exactly two.
+An eventually even GCD would force all terms on the tail to be
+even. Equal adjacent terms would then produce an odd term two
+steps later. For distinct adjacent terms, write the smaller and
+larger as gu and gv, with g their even GCD. Evenness of the next
+term forces u and v to have the same parity, so u + 2 ≤ v and
+the next term g + u + v is at most gv. Equality with the older
+term would give equal adjacent terms one step later, by symmetry
+of the recurrence. Hence the pair maximum decreases strictly
+every two steps, which rules out an all-even GCD tail.
+
+Together these facts exclude eventual GCD parity of period
+dividing two for seeds with an even coordinate. Both Lean
+theorems in `ConstantGcd.lean` compile against the merged
+statement and use only the standard Lean axioms.
+
 ## Exact finite search
 
 The C++ checker visits every ordered odd pair with coordinates

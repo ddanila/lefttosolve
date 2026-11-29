@@ -121,21 +121,80 @@ theorem no_eventually_constant_gcd_ge_two (x y N d : ℕ) (hd : 2 ≤ d)
     rw [heq] at hn
     nlinarith
 
+private theorem next_even_of_odd_sum (a b : ℕ) (hs : Odd (a + b)) :
+    Even (a.gcd b + (a + b) / a.gcd b) := by
+  have hd := Nat.dvd_add (Nat.gcd_dvd_left a b) (Nat.gcd_dvd_right a b)
+  have hp : Odd ((a + b) / a.gcd b * a.gcd b) := (Nat.div_mul_cancel hd).symm ▸ hs
+  exact (Nat.Odd.of_mul_right hp).add_odd (Nat.Odd.of_mul_left hp)
+
 private theorem mixed_state (x y : ℕ) (h : Even x ∨ Even y) (n : ℕ) :
     Even (st x y n).1 ∨ Even (st x y n).2 := by
   induction n with
   | zero => exact h
   | succ n ih =>
-    let a := (st x y n).1
-    let b := (st x y n).2
-    let g := a.gcd b
-    by_cases hb : Even b
+    by_cases hb : Even (st x y n).2
     · exact Or.inl hb
-    · have ha : Even a := ih.resolve_right hb
-      have hs := ha.add_odd (Nat.not_even_iff_odd.mp hb)
-      have hd : g ∣ a + b := Nat.dvd_add (Nat.gcd_dvd_left a b) (Nat.gcd_dvd_right a b)
-      have hp : Odd ((a + b) / g * g) := (Nat.div_mul_cancel hd).symm ▸ hs
-      exact Or.inr ((Nat.Odd.of_mul_right hp).add_odd (Nat.Odd.of_mul_left hp))
+    · exact Or.inr (next_even_of_odd_sum _ _
+        ((ih.resolve_right hb).add_odd (Nat.not_even_iff_odd.mp hb)))
+
+/-- The gcd of the pair at iteration n. -/
+def gcdAt (x y n : ℕ) : ℕ := (st x y n).1.gcd (st x y n).2
+
+private theorem gcd_even_iff (x y n : ℕ) :
+    Even (gcdAt x y n) ↔ Even (st x y n).1 ∧ Even (st x y n).2 := by
+  simp only [gcdAt, even_iff_two_dvd, Nat.dvd_gcd_iff]
+
+private theorem next_of_odd_even (x y n : ℕ)
+    (ha : Odd (st x y n).1) (hb : Even (st x y n).2) :
+    Even (gcdAt x y (n + 1)) :=
+  (gcd_even_iff x y (n + 1)).2
+    ⟨hb, next_even_of_odd_sum _ _ (ha.add_even hb)⟩
+
+private theorem next_of_even_odd (x y n : ℕ)
+    (ha : Even (st x y n).1) (hb : Odd (st x y n).2) :
+    (Odd (st x y (n + 1)).1 ∧ Even (st x y (n + 1)).2) := by
+  exact ⟨hb, next_even_of_odd_sum _ _ (ha.add_odd hb)⟩
+
+/-- For a mixed-parity orbit, two odd gcds must be followed by an even gcd. -/
+theorem odd_pair_gcd_then_even (x y n : ℕ) (h : Even x ∨ Even y)
+    (h₀ : Odd (gcdAt x y n)) (h₁ : Odd (gcdAt x y (n + 1))) :
+    Even (gcdAt x y (n + 2)) := by
+  have hne : ¬(Even (st x y n).1 ∧ Even (st x y n).2) :=
+    fun hh => (Nat.not_even_iff_odd.mpr h₀) ((gcd_even_iff x y n).mpr hh)
+  have hb : ¬Even (st x y n).2 := by
+    intro hb
+    have ha := Nat.not_even_iff_odd.mp (fun ha => hne ⟨ha, hb⟩)
+    exact (Nat.not_even_iff_odd.mpr h₁) (next_of_odd_even x y n ha hb)
+  obtain ⟨hodd, heven⟩ := next_of_even_odd x y n
+    ((mixed_state x y h n).resolve_right hb) (Nat.not_even_iff_odd.mp hb)
+  exact next_of_odd_even x y (n + 1) hodd heven
+
+/-- Leaving an even-gcd state for an odd-gcd state gives exactly two odd gcds. -/
+theorem odd_gcd_run_after_even (x y n : ℕ)
+    (h₀ : Even (gcdAt x y n)) (h₁ : Odd (gcdAt x y (n + 1))) :
+    Odd (gcdAt x y (n + 2)) ∧ Even (gcdAt x y (n + 3)) := by
+  have ha : Even (st x y (n + 1)).1 := ((gcd_even_iff x y n).mp h₀).2
+  have hb : Odd (st x y (n + 1)).2 :=
+    Nat.not_even_iff_odd.mp (fun hb =>
+      (Nat.not_even_iff_odd.mpr h₁) ((gcd_even_iff x y (n + 1)).mpr ⟨ha, hb⟩))
+  obtain ⟨hodd, heven⟩ := next_of_even_odd x y (n + 1) ha hb
+  exact ⟨Nat.not_even_iff_odd.mp (fun hg =>
+      (Nat.not_even_iff_odd.mpr hodd) ((gcd_even_iff x y (n + 2)).mp hg).1),
+    next_of_odd_even x y (n + 2) hodd heven⟩
+
+/-- Eventual period two in gcd parity forces the entire tail to be even. -/
+theorem period_two_gcd_parity_implies_even (x y N : ℕ) (h : Even x ∨ Even y)
+    (hperiod : ∀ n ≥ N, Even (gcdAt x y (n + 2)) ↔ Even (gcdAt x y n)) :
+    ∀ n ≥ N, Even (gcdAt x y n) := by
+  intro n hn
+  by_contra h₀
+  have h₂ : ¬Even (gcdAt x y (n + 2)) := fun he => h₀ ((hperiod n hn).mp he)
+  by_cases h₁ : Even (gcdAt x y (n + 1))
+  · have hr := odd_gcd_run_after_even x y (n + 1) h₁ (Nat.not_even_iff_odd.mp h₂)
+    have h₃ := (hperiod (n + 1) (by omega)).mpr h₁
+    exact (Nat.not_even_iff_odd.mpr hr.1) h₃
+  · exact h₂ (odd_pair_gcd_then_even x y n h
+      (Nat.not_even_iff_odd.mp h₀) (Nat.not_even_iff_odd.mp h₁))
 
 /-- A seed with an even coordinate cannot have an eventually constant positive gcd. -/
 theorem mixed_gcd_not_eventually_constant (x y N d : ℕ) (h : Even x ∨ Even y)
@@ -144,21 +203,144 @@ theorem mixed_gcd_not_eventually_constant (x y N d : ℕ) (h : Even x ∨ Even y
   · exact no_eventually_constant_gcd_ge_two x y N d hlarge hconst
   have heq : d = 1 := by omega
   subst d
-  have hstep (n : ℕ) (hn : N ≤ n) :
-      st x y (n + 1) = ((st x y n).2, 1 + (st x y n).1 + (st x y n).2) := by
-    simp [st, hconst n hn, add_assoc]
-  have hne (n : ℕ) (hn : N ≤ n) : ¬(Even (st x y n).1 ∧ Even (st x y n).2) := by
-    rintro ⟨ha, hb⟩
-    have hh := Nat.dvd_gcd (even_iff_two_dvd.mp ha) (even_iff_two_dvd.mp hb)
-    rw [hconst n hn] at hh
-    exact (by decide : ¬2 ∣ 1) hh
-  have hN := mixed_state x y h N
-  have h₀ := hne N (by omega)
-  have h₁ := hne (N + 1) (by omega)
-  have h₂ := hne ((N + 1) + 1) (by omega)
-  rw [hstep N (by omega)] at h₁
-  rw [hstep (N + 1) (by omega), hstep N (by omega)] at h₂
-  simp only [Nat.even_iff] at hN h₀ h₁ h₂
+  change ∀ n ≥ N, gcdAt x y n = 1 at hconst
+  have h₀ : Odd (gcdAt x y N) := by rw [hconst N le_rfl]; exact odd_one
+  have h₁ : Odd (gcdAt x y (N + 1)) := by rw [hconst (N + 1) (by omega)]; exact odd_one
+  have h₂ := odd_pair_gcd_then_even x y N h h₀ h₁
+  rw [hconst (N + 2) (by omega)] at h₂
+  exact (by decide : ¬Even (1 : ℕ)) h₂
+
+
+private def nextValue (a b : ℕ) : ℕ := a.gcd b + (a + b) / a.gcd b
+
+private theorem nextValue_symm (a b : ℕ) : nextValue a b = nextValue b a := by
+  simp [nextValue, Nat.gcd_comm, Nat.add_comm]
+
+private theorem nextValue_le_of_lt (a b : ℕ) (hab : a < b)
+    (hg : Even (a.gcd b)) (hz : Even (nextValue a b)) : nextValue a b ≤ b := by
+  let g := a.gcd b
+  let u := a / g
+  let v := b / g
+  have hpos : 0 < g := Nat.gcd_pos_of_pos_right a (by omega)
+  have hg₂ : 2 ≤ g := by
+    change Even g at hg
+    rw [Nat.even_iff] at hg
+    omega
+  have hu : u * g = a := Nat.div_mul_cancel (Nat.gcd_dvd_left a b)
+  have hv : v * g = b := Nat.div_mul_cancel (Nat.gcd_dvd_right a b)
+  have huv : u < v := by
+    by_contra! he
+    have hm := Nat.mul_le_mul_right g he
+    omega
+  change Even (g + (a + b) / g) at hz
+  rw [Nat.add_div_of_dvd_right (Nat.gcd_dvd_left a b)] at hz
+  change Even (g + (u + v)) at hz
+  have hu₂ : u + 2 ≤ v := by
+    rw [Nat.even_iff] at hz hg
+    change g % 2 = 0 at hg
+    omega
+  change g + (a + b) / g ≤ b
+  rw [Nat.add_div_of_dvd_right (Nat.gcd_dvd_left a b)]
+  change g + (u + v) ≤ b
+  have hvpos : 1 ≤ v := Nat.div_gcd_pos_of_pos_right a (by omega)
+  zify at hu₂ hv hg₂ hvpos ⊢
+  have hprod := mul_nonneg (show 0 ≤ (g : ℤ) - 2 by omega)
+    (show 0 ≤ (v : ℤ) - 1 by omega)
+  nlinarith
+
+private theorem nextValue_le_max (a b : ℕ) (hne : a ≠ b)
+    (hg : Even (a.gcd b)) (hz : Even (nextValue a b)) :
+    nextValue a b ≤ max a b := by
+  rcases lt_or_gt_of_ne hne with h | h
+  · exact (nextValue_le_of_lt a b h hg hz).trans (le_max_right _ _)
+  · rw [nextValue_symm a b] at hz ⊢
+    rw [Nat.gcd_comm a b] at hg
+    exact (nextValue_le_of_lt b a h hg hz).trans (le_max_left _ _)
+
+private theorem equal_even_then_odd (a : ℕ) (ha : 0 < a) (he : Even a) :
+    ¬Even (nextValue a (nextValue a a)) := by
+  have hself : nextValue a a = a + 2 := by
+    simp only [nextValue, Nat.gcd_self]
+    rw [show a + a = 2 * a by omega, Nat.mul_div_cancel _ ha]
+  have hg : a.gcd (a + 2) = 2 := by
+    rw [Nat.add_comm a 2, Nat.gcd_add_self_right]
+    exact Nat.gcd_eq_right (even_iff_two_dvd.mp he)
+  rw [hself]
+  unfold nextValue
+  rw [hg]
+  rw [Nat.even_iff]
+  simp only [Nat.even_iff] at he
   omega
+
+/-- Positive trajectories cannot have an all-even gcd tail. -/
+theorem no_eventually_even_gcd (x y N : ℕ) (hx : 0 < x) (hy : 0 < y)
+    (he : ∀ n ≥ N, Even (gcdAt x y n)) : False := by
+  let a := fun n => term x y (N + n)
+  have hpositive (n : ℕ) : 0 < (st x y n).1 ∧ 0 < (st x y n).2 := by
+    induction n with
+    | zero => exact ⟨hx, hy⟩
+    | succ n ih =>
+      exact ⟨ih.2, Nat.add_pos_left (Nat.gcd_pos_of_pos_left _ ih.1) _⟩
+  have hsecond (n : ℕ) : a (n + 1) = (st x y (N + n)).2 := by
+    dsimp only [a]
+    rw [show N + (n + 1) = (N + n) + 1 by omega]
+    rfl
+  have hstep (n : ℕ) : a (n + 2) = nextValue (a n) (a (n + 1)) := by
+    rw [hsecond n]
+    dsimp only [a]
+    rw [show N + (n + 2) = (N + n) + 2 by omega]
+    rfl
+  have ha (n : ℕ) : Even (a n) := ((gcd_even_iff x y (N + n)).mp (he _ (by omega))).1
+  have hgd (n : ℕ) : Even ((a n).gcd (a (n + 1))) := by
+    rw [hsecond n]
+    exact he _ (by omega)
+  have hne (n : ℕ) : a n ≠ a (n + 1) := by
+    intro hsame
+    have hs := hstep n
+    rw [← hsame] at hs
+    have hs' : a (n + 3) = nextValue (a (n + 1)) (a (n + 2)) := hstep (n + 1)
+    rw [← hsame, hs] at hs'
+    have hp : 0 < a n := (hpositive (N + n)).1
+    apply equal_even_then_odd _ hp (ha n)
+    rw [← hs']
+    exact ha (n + 3)
+  have hbound (n : ℕ) : a (n + 2) ≤ max (a n) (a (n + 1)) := by
+    have hz := ha (n + 2)
+    rw [hstep n] at hz ⊢
+    exact nextValue_le_max _ _ (hne n) (hgd n) hz
+  have hstrict (n : ℕ) (h : a (n + 1) < a n) : a (n + 2) < a n := by
+    have hb := hbound n
+    rw [max_eq_left h.le] at hb
+    by_contra! hc
+    have heq := le_antisymm hb hc
+    have hs : a (n + 3) = nextValue (a (n + 1)) (a (n + 2)) := hstep (n + 1)
+    rw [heq, nextValue_symm (a (n + 1)) (a n), ← hstep n] at hs
+    exact hne (n + 2) hs.symm
+  let mass := fun n => max (a n) (a (n + 1))
+  have hdrop (n : ℕ) : mass (n + 2) < mass n := by
+    rcases lt_or_gt_of_ne (hne n) with h | h
+    · have hb := hbound n
+      rw [max_eq_right h.le] at hb
+      have hc := lt_of_le_of_ne hb (Ne.symm (hne (n + 1)))
+      have hd := hstrict (n + 1) hc
+      exact (max_lt hc hd).trans_le (le_max_right _ _)
+    · have hc := hstrict n h
+      have hd : a (n + 3) ≤ max (a (n + 1)) (a (n + 2)) := hbound (n + 1)
+      exact (max_lt hc (hd.trans_lt (max_lt h hc))).trans_le (le_max_left _ _)
+  have hdown (k : ℕ) : mass (2 * k) + k ≤ mass 0 := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have hd := hdrop (2 * k)
+      rw [show 2 * (k + 1) = 2 * k + 2 by omega]
+      omega
+  have := hdown (mass 0 + 1)
+  omega
+
+/-- Positive mixed-parity seeds cannot have eventually period-two gcd parity. -/
+theorem mixed_no_period_two_gcd_parity (x y N : ℕ) (hx : 0 < x) (hy : 0 < y)
+    (h : Even x ∨ Even y)
+    (hperiod : ∀ n ≥ N, Even (gcdAt x y (n + 2)) ↔ Even (gcdAt x y n)) : False :=
+  no_eventually_even_gcd x y N hx hy (period_two_gcd_parity_implies_even x y N h hperiod)
 
 end A351871
