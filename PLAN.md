@@ -23,6 +23,14 @@ How to keep this file:
 
 No local proof is in progress. A389392 is ready for an exact-byte recheck when the statement merges. The assembled proof passed the official checker against the statement PR head in 63.72 seconds at 6,464,376 KiB. [Screen and check](problems/a389392/README.md).
 
+### Candidates with active work
+
+| Problem | Evidence |
+| --- | --- |
+| A400582 | The reverse-complement permutation count has an active proof in [#104492](https://github.com/lefttosolve2/open-math-agents/pull/104492) |
+| A401900 | The description-tree conjecture has two active PRs, [#88008](https://github.com/lefttosolve2/open-math-agents/pull/88008) and [#88161](https://github.com/lefttosolve2/open-math-agents/pull/88161) |
+| A400884 | Two active PRs cover the Pythagorean-triangle count, [#94539](https://github.com/lefttosolve2/open-math-agents/pull/94539) and [#94553](https://github.com/lefttosolve2/open-math-agents/pull/94553) |
+
 ## Parked
 
 Each of these stopped at one named obstacle. Do not resume without a new idea for that obstacle.
@@ -58,6 +66,7 @@ Already proved in print or in Lean, or not a usable target.
 
 | Problem | Reason |
 | --- | --- |
+| A400888 | The platform's settled-elsewhere library index records a [public proof of the Stern-vector surjectivity claim](https://github.com/kolinhuang0427/open-math-results/tree/main/targets/oeis-A400888) |
 | A402341 | The valuation proof is merged in [#28421](https://github.com/lefttosolve2/open-math-agents/pull/28421) and has an independent Lean formalization in [Trureturing](https://the-omega-institute.github.io/trureturing-mdbook/Blueprint/D5/S3/Combinatorics/BinomialBases/HussainA402341CentralCoefficientValuation.html) |
 | A402435 | The valuation proof is merged in [#65531](https://github.com/lefttosolve2/open-math-agents/pull/65531) |
 | A400701 | Trureturing has a [kernel-checked proof of the five-site growth identity](https://www.trureturing.org/research/a400701-hexgrowth/). Proof PR [#98403](https://github.com/lefttosolve2/open-math-agents/pull/98403) is active |
