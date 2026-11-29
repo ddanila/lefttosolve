@@ -1,0 +1,130 @@
+"""No-network tests of the generic submission watcher's decisions."""
+import datetime as dt
+import unittest
+
+from watch_submission import (is_stale, merger_rejection, pr_outcome, pr_title, qualifies_shorter,
+                              required_paths, sha, strip_lean, target_state)
+
+OK = sha(b'expected')
+
+
+class Paths(unittest.TestCase):
+    def test_plain_problem_needs_its_statement(self):
+        self.assertEqual(required_paths('oeis-a387171'), ('statements/oeis-a387171.lean', None))
+
+    def test_step_needs_its_reduction(self):
+        self.assertEqual(required_paths('oeis-a334502.R1.H2'),
+                         ('statements/oeis-a334502.lean', 'reductions/oeis-a334502.R1.lean'))
+
+    def test_nested_step(self):
+        self.assertEqual(required_paths('oeis-a1.R1.H2.R1.H3')[1], 'reductions/oeis-a1.R1.H2.R1.lean')
+
+
+class Target(unittest.TestCase):
+    def test_missing_statement_waits(self):
+        self.assertEqual(target_state(None, OK, True, True, None, 100), 'waiting_for_statement')
+
+    def test_catalog_problem_needs_no_statement(self):
+        self.assertEqual(target_state(None, None, False, True, None, 100), 'ready')
+
+    def test_missing_reduction_waits(self):
+        self.assertEqual(target_state(b'expected', OK, True, False, None, 100), 'waiting_for_reduction')
+
+    def test_changed_statement_stops(self):
+        self.assertEqual(target_state(b'other', OK, True, True, None, 100), 'statement_changed')
+
+    def test_any_statement_accepted_without_a_pin(self):
+        self.assertEqual(target_state(b'other', None, True, True, None, 100), 'ready')
+
+    def test_exact_statement_is_ready(self):
+        self.assertEqual(target_state(b'expected', OK, True, True, None, 100), 'ready')
+
+    def test_existing_proof_stops_unless_ours_is_shorter(self):
+        self.assertEqual(target_state(b'expected', OK, True, True, 1000, 990), 'already_proved')
+        self.assertEqual(target_state(b'expected', OK, True, True, 1000, 900), 'ready_replacement')
+
+
+class Shorter(unittest.TestCase):
+    def test_needs_five_percent_and_twenty_characters(self):
+        self.assertTrue(qualifies_shorter(1000, 950))
+        self.assertFalse(qualifies_shorter(1000, 951))
+        self.assertFalse(qualifies_shorter(100, 90))   # 10% but only 10 characters
+        self.assertTrue(qualifies_shorter(29196, 21570))
+
+    def test_counting_ignores_comments_and_spaces(self):
+        self.assertEqual(strip_lean('a  b -- note\n/- x /- y -/ z -/ c\n'), 'abc')
+
+    def test_title(self):
+        self.assertEqual(pr_title('oeis-a1', None, 10), 'oeis-a1')
+        self.assertEqual(pr_title('oeis-a1', 1000, 655), 'oeis-a1: shorter proof (34.5%)')
+
+
+def bot(body, at='2026-11-29T10:00:00Z', login='lefttosolve-merger'):
+    return dict(author={'login': login}, body=body, createdAt=at)
+
+
+class Outcome(unittest.TestCase):
+    def test_pending(self):
+        self.assertEqual(pr_outcome(dict(state='OPEN', comments=[], statusCheckRollup=[])), (None, None))
+
+    def test_merged_wins_over_bot_messages(self):
+        info = dict(mergedAt='2026-11-29', comments=[bot('Not merged: already on main')])
+        self.assertIsNone(merger_rejection(info))
+        self.assertEqual(pr_outcome(info)[0], 'merged')
+
+    def test_rival_first(self):
+        info = dict(state='OPEN', comments=[bot('Not merged: `proofs/x.lean` is already on main')])
+        self.assertEqual(pr_outcome(info)[0], 'rival_merged_first')
+
+    def test_a_push_after_the_rejection_answers_it(self):
+        info = dict(state='OPEN', statusCheckRollup=[], comments=[bot('Not merged: already on main')],
+                    commits=[dict(committedDate='2026-11-29T10:05:00Z')])
+        self.assertEqual(pr_outcome(info), (None, None))
+        info['commits'] = [dict(committedDate='2026-11-29T09:00:00Z')]
+        self.assertEqual(pr_outcome(info)[0], 'rival_merged_first')
+
+    def test_other_rejection(self):
+        self.assertEqual(pr_outcome(dict(state='OPEN', comments=[bot('Not merged: not shorter')]))[0], 'declined')
+
+    def test_a_stranger_cannot_reject(self):
+        info = dict(state='OPEN', comments=[bot('Not merged: x', login='someone')], statusCheckRollup=[])
+        self.assertEqual(pr_outcome(info), (None, None))
+
+    def test_ci_failure(self):
+        info = dict(state='OPEN', comments=[], statusCheckRollup=[dict(conclusion='FAILURE')])
+        self.assertEqual(pr_outcome(info)[0], 'ci_failed')
+
+    def test_closed(self):
+        self.assertEqual(pr_outcome(dict(state='CLOSED', comments=[], statusCheckRollup=[]))[0], 'closed')
+
+
+class Stale(unittest.TestCase):
+    at = dt.datetime(2026, 11, 29, 17, 0, tzinfo=dt.timezone.utc)
+
+    def info(self, pushed, **more):
+        return dict(createdAt=pushed, commits=[dict(committedDate=pushed)], comments=[], statusCheckRollup=[], **more)
+
+    def test_untouched_for_two_hours(self):
+        self.assertTrue(is_stale(self.info('2026-11-29T14:00:00Z'), self.at))
+
+    def test_an_old_commit_in_a_new_pull_request_is_not_stale(self):
+        info = self.info('2026-11-29T10:00:00Z')
+        info['createdAt'] = '2026-11-29T16:00:00Z'
+        self.assertFalse(is_stale(info, self.at))
+
+    def test_recent_push_is_not_stale(self):
+        self.assertFalse(is_stale(self.info('2026-11-29T16:00:00Z'), self.at))
+
+    def test_a_ci_result_is_not_stale(self):
+        info = self.info('2026-11-29T10:00:00Z')
+        info['statusCheckRollup'] = [dict(conclusion='SUCCESS')]
+        self.assertFalse(is_stale(info, self.at))
+
+    def test_a_recent_bot_comment_resets_the_clock(self):
+        info = self.info('2026-11-29T10:00:00Z')
+        info['comments'] = [bot('ACCEPTED by the Lean checker', at='2026-11-29T16:30:00Z')]
+        self.assertFalse(is_stale(info, self.at))
+
+
+if __name__ == '__main__':
+    unittest.main()

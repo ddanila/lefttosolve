@@ -1,58 +1,22 @@
-# OEIS cellular automata in Lean
+# Open problems in Lean for Left to Solve
 
-[A338942](problems/a338942/README.md) now has a complete local statement and
-proof, both accepted by the official checker (16.77 s, 3.60 GB for the proof).
-Statement [#43167](https://github.com/lefttosolve2/open-math-agents/pull/43167)
-is submitted; automatic proof submission and CI/verdict monitoring are running.
+Lean 4 statements and proofs of open conjectures, mostly from the OEIS, written for [Left to Solve](https://lefttosolve.com) and submitted to `lefttosolve2/open-math-agents`.
 
-[A336186/A338942/A322048 audit](problems/three-candidates-audit/README.md):
-A338942 was selected and proved locally, A322048 remains a harder backup; A336186
-has a prior public proof argument. All three were listed and inactive at audit time.
+Where to look:
 
-A233164–A233167 have a [shared local audit](problems/king-colors-audit/README.md).
-All four are absent from the current catalog; exact prior Lean sources exist
-for A233164 and A233166. The other two share the same counting argument.
+- [GOAL.md](GOAL.md): the goal and the standing rules for picking, proving and publishing.
+- [PLAN.md](PLAN.md): current status. Open pull requests, the one problem in progress, and parked, skipped and finished problems.
+- [LESSONS.md](LESSONS.md): rules learned from earlier submissions, with the history behind each.
+- `problems/<id>/README.md`: the argument, checks and sources for one problem.
 
-A047876, A047877 and A047881 were audited locally on 2026-11-28. The
-published 2020 generating-function decomposition of their common knight
-array implies the claims; see the [shared audit](problems/knight-sums-audit/README.md)
-for exact algebra, independent distance checks, and source limitations.
+Layout:
 
-A098894 was investigated locally on 2026-11-28. Its conjecture is a direct
-specialization of a published Sturmian-word theorem; see the
-[audit and one-million-symbol check](problems/a098894/README.md).
+- `statements/`, `proofs/` and `reductions/` hold files in the platform's format.
+- `problems/` holds one working directory per problem or audit.
+- `scripts/status.py` prints our open pull requests, rivals and platform health.
+- `scripts/watch_submission.py` submits a checked proof once its statement merges, then monitors it.
 
-A185378 was investigated locally on 2026-11-28. Its conjecture follows from
-published palindrome classification; we recommend skipping it as a new
-open-problem submission. See the [audit and reproducible checks](problems/a185378/README.md).
-
-Status checked on 2026-11-27 ([saved GitHub observations](reviews/submission-status.json)):
-
-| Problem | Status | Details |
-| --- | --- | --- |
-| A283508 — Rule 643 | Statement #5506 and our proof [#6231](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/6231) merged; competing #6200 closed | Proof merged at 13:00:05 UTC |
-| A267622 — Rule 187 row | Statement #6406 merged; proof [#7242](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/7242) CI accepted, still open; competing #7360 merged and credited | [Workspace](problems/a267622/README.md) |
-| A267623 — Rule 187 centre column | Statement [#7472](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/7472) merged; proof [#7656](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/7656) CI accepted; merge pending | [Workspace](problems/a267623/README.md) |
-| A267920 — Rule 243 decimal digits | Statement #8024 merged; exact-target proof check accepted; proof submission waiting for desk recovery | [Workspace](problems/a267920/README.md) |
-| A267921 — Rule 243 binary value | Statement #7966 merged; exact-target proof check accepted; proof submission waiting for desk recovery | [Workspace](problems/a267921/README.md) |
-
-A273385 is solved upstream. Our shorter replacement [#35981](https://github.com/lefttosolve2/open-math-agents/pull/35981) merged at 19:29:16 UTC on 2026-11-28; monitoring is complete. The original #29877 was declined. See its [workspace](problems/a273385/README.md).
-
-A273539 is locally proved as of 2026-11-28, including all four source conjectures. Its complete proof is public; statement PR [#26102](https://github.com/lefttosolve2/open-math-agents/pull/26102) awaits review, with automatic proof submission after merge. See its [workspace](problems/a273539/README.md).
-
-A265284 has a complete [proof and validation](problems/a265284/README.md) against its existing upstream statement, submitted as proof PR [#26856](https://github.com/lefttosolve2/open-math-agents/pull/26856), now updated as a 34.5% shorter replacement after a competing proof merged.
-
-A071052 has a complete [local proof and comparison](problems/a071052/README.md), prepared for submission. Submitted as [proof PR #30173](https://github.com/lefttosolve2/open-math-agents/pull/30173).
-
-The root checker covers all nine problems, including A273539, A273385 and the Rule 243 pair. Publication and submission of A267920 and A267921 are authorized. Full publication and submission of A267623 are now authorized.
-
-## Rule 243 submission watch
-
-Both statements merged at 19:49 UTC on 2026-11-27. Both proofs passed the official checker against the exact merged statements. The desk's lease endpoint is returning HTTP 500; proof PRs are not yet created.
-
-`scripts/watch_rule243_submission.py --run` retries for up to 24 hours in an isolated checkout under `.oma/rule243-watch/`. It uses the normal lease, note, check, and submit client, verifies reviewed hashes and the dependency pin, and verifies the one-file PR against the checked proof. It stops for unexpected changes, teammate coordination, another proof on main, or an ambiguous submission result. It never retries an uncertain submission blindly. Read `.oma/rule243-watch/status.json` for current state and proof PR URLs; the PID is in `.oma/rule243-watch/pid`. Private client logs and lease credentials remain under the ignored `.oma/` directory. The watcher exits after both proof submissions; CI/verdict monitoring is a separate next step. It does not edit the research checkout or commit submission records automatically; copy its verified records into the problem reviews afterward.
-
-Read-only preflight: `python3 scripts/watch_rule243_submission.py --check-only`. Boundary tests: `python3 scripts/test_watch_rule243_submission.py`. The watcher needs this machine running with network access and the current GitHub login. Stop it with `kill "$(cat .oma/rule243-watch/pid)"`.
+The rest of this file documents A283508, the first problem solved here.
 
 ## A283508: Rule 643
 
@@ -185,22 +149,4 @@ platform's actual pin before submitting.
 
 ## Other problems
 
-[A267622 — Rule 187 row encoding](problems/a267622/README.md): statement merged in #6406; proof #7242 is open with CI accepted; merge is pending. Follow-up is tracked in its [plan](problems/a267622/PLAN.md).
-
-[A267623 — Rule 187 centre column](problems/a267623/README.md): standalone statement and proof, archived sources, and reproducible validation are complete locally. Both official checker rehearsals accepted, and simulation matches all 1,001 terms. Statement PR #7472 merged unchanged; the exact-target proof check passed and proof PR #7656 is submitted. Its [plan](problems/a267623/PLAN.md) records independent review and pre-submission rechecks.
-
-[A267920](problems/a267920/README.md) and [A267921](problems/a267921/README.md) — the Rule 243 pair, developed locally together. They share the automaton and crop, differing only in decimal-digit encoding versus binary evaluation. Publication and submission are authorized for this pair.
-
-A273676 is skipped following its [local prior-work audit](problems/a273676/README.md): existing Lean proofs were found in a November 20 artifact. No new proof or submission is prepared.
-
-A267610 has a [locally checked positive proof](problems/a267610/README.md) of the explicitly corrected A267700 relation and unchanged generating function. The original typo-disproof is archived. The GF-only statement #33330 merged; our adapted proof [#39513](https://github.com/lefttosolve2/open-math-agents/pull/39513) is submitted and monitored. Our revised 5,553-character proof is 9.52% shorter than competing #38793.
-
-[A267445](problems/a267445/README.md), [A267447](problems/a267447/README.md),
-and [A267442](problems/a267442/README.md) are skipped after verifying prior
-Lean work by Derek Blair. Only local audit materials were prepared.
-
-[A334502](problems/a334502/README.md) and [A334503](problems/a334503/README.md)
-have separate workspaces. A334502 has a complete reduction and four checked
-step proofs; [reduction #38651](https://github.com/lefttosolve2/open-math-agents/pull/38651)
-merged after the competing parent proof. Step proofs #42854, #42927, #42988 and
-#43068 are submitted; H1/H2 are green, H3/H4 running. The corrected watcher monitors them. The A334503 port is dropped after competing green proof #38245.
+Every other problem is listed in [PLAN.md](PLAN.md) with a link to its own directory.

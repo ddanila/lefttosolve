@@ -1,6 +1,44 @@
 # Lessons from submissions
 
-Two sections: the A283508 submission, then the A267622 proof race.
+## Rules in short
+
+The standing rules are in [GOAL.md](GOAL.md). These are the lessons behind them; each links to the history below.
+
+**Before starting a problem**
+
+- Check pull requests in every state, not only open ones. Closed and declined ones reveal earlier proofs. ([closed PRs](#check-closed-prs-before-starting-a-related-family))
+- If a conjecture fails numerically, first check for an index typo in the source before writing a disproof. ([A267610](#a267610-check-whether-a-counterexample-only-exposes-an-index-typo))
+- Do not commit unlicensed third-party sources or papers. Keep links and hashes. ([audits](#keep-unlicensed-prior-work-audits-as-references))
+
+**While proving**
+
+- Budget a generated proof as the complete Lean file: size, time and peak memory of the whole thing. ([budget](#budget-generated-proofs-as-complete-lean-files))
+- Shorten against the definitions in the accepted statement, not an earlier target. ([shortening](#shorten-against-the-accepted-definitions-not-an-earlier-target))
+- Commit and push finished work promptly, with hashes and checker results, so provenance is on record. ([A283508](#a283508-submission))
+
+**Submitting**
+
+- Prepare everything during the wait, so only the final actions remain when the statement merges. ([A283508](#a283508-submission))
+- Being first with a green check is not enough; the merger decides, and it processes pull requests in order. ([A267622](#a267622-proof-race), [verdicts](#merger-verdicts-can-disagree-with-green-ci))
+- Expect competing translations of the same statement and be ready to adapt the proof to the one that merges. ([translations](#prepare-for-competing-translations-and-shorter-proof-replacements))
+- A lease coordinates work; it does not reserve the problem. ([A283508](#a283508-submission))
+
+**After submitting**
+
+- A platform tool update must trigger a fresh official check, never a silent stop. This cost us A267610 and delayed A273385. ([watcher stop](#a273385-watcher-stop-and-a265284-shorter-proof-follow-up), [tool updates](#tool-updates-should-trigger-validation-not-a-silent-submission-stop))
+- Watcher health is part of monitoring: a started watcher is not a submitted proof. ([watcher stop](#a273385-watcher-stop-and-a265284-shorter-proof-follow-up), [stops](#resolve-watcher-stops-promptly-and-pin-only-executed-tools))
+- When a rival merges first, measure with `tools/prooflen.py` before giving up. At least 5% and 20 counted characters shorter qualifies as a replacement, submitted by modifying the merged file in the same pull request. ([A265284](#a273385-watcher-stop-and-a265284-shorter-proof-follow-up))
+- A solved parent does not close merged reduction steps. ([steps](#a-solved-parent-does-not-close-merged-reduction-steps))
+- Before refreshing a pull request that passed the two-hour rescan window, check that the platform is merging anything. On 2026-11-29 it was not, and refreshes achieved nothing.
+
+**Picking (2026-11-29)**
+
+- Twenty problems were parked in one day against four submitted. Most stopped at an unbounded claim that finite checks cannot reach. Ask that question during screening, and set a time box. ([GOAL.md](GOAL.md))
+- Learn from what top contributors publish. ([notes](#what-the-top-contributors-publish))
+
+## History
+
+Sections below are in the order they were recorded.
 
 # A283508 submission
 

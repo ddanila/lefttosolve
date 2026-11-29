@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""One-command status: our open pull requests, rivals, watchers and platform health.
+
+  python3 scripts/status.py            # human-readable
+  python3 scripts/status.py --json     # the same data for scripts
+
+Read-only. Run it at the start of each session and whenever a problem is finished (GOAL.md).
+"""
+import argparse
+import datetime as dt
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from watch_submission import BOTS, ROOT, UPSTREAM, is_stale, last_push, parse_time, pr_outcome  # noqa: E402
+
+PR_FIELDS = 'number,title,url,state,createdAt,mergedAt,files,statusCheckRollup,comments,commits'
+
+
+def gh(*args):
+    """Parsed JSON from gh, or None when GitHub does not answer."""
+    for attempt in range(3):
+        try:
+            p = subprocess.run(['gh', *args], capture_output=True, text=True, timeout=90)
+        except subprocess.TimeoutExpired:
+            continue
+        if p.returncode == 0:
+            return json.loads(p.stdout)
+        time.sleep(3*(attempt+1))
+    return None
+
+
+def age(text, at):
+    minutes = int((at-parse_time(text)).total_seconds()//60)
+    return f'{minutes//60}h{minutes % 60:02d}m' if minutes >= 60 else f'{minutes}m'
+
+
+def problem_id(pr):
+    """The platform id is the file name of the single statement, proof or reduction."""
+    paths = [f['path'] for f in pr.get('files', [])]
+    return Path(paths[0]).stem if paths else pr['title'].split(':')[0]
+
+
+def kind(pr):
+    paths = [f['path'] for f in pr.get('files', [])]
+    return paths[0].split('/')[0].rstrip('s') if paths else '?'
+
+
+def pr_modifies(pr):
+    """True when our pull request already edits a file that exists on main (a replacement, not an addition)."""
+    return any(f.get('deletions', 0) > 0 for f in pr.get('files', []))
+
+
+def ci_summary(pr):
+    checks = pr.get('statusCheckRollup', [])
+    if not checks:
+        return 'no CI result'
+    return ', '.join(sorted({(c.get('conclusion') or c.get('status') or '?').lower() for c in checks}))
+
+
+def last_verdict(pr):
+    pushed = last_push(pr)
+    for comment in reversed(pr.get('comments', [])):
+        if comment.get('author', {}).get('login') in BOTS:
+            old = pushed and comment.get('createdAt') and parse_time(comment['createdAt']) < pushed
+            return ('(before the latest push) ' if old else '')+re.sub(r'\s+', ' ', comment['body'])[:110]
+    return None
+
+
+def advice(pr, rivals, merging, at):
+    phase, _ = pr_outcome(pr)
+    if phase == 'rival_merged_first':
+        return 'Rival merged first: measure with tools/prooflen.py; rebase as a modification if 5% and 20 characters shorter, else close'
+    if phase == 'declined':
+        return 'Declined by the merger: read the comment; close if it cannot merge'
+    if phase == 'ci_failed':
+        return 'CI failed: fix and push'
+    if is_stale(pr, at):
+        return ('Untouched for over two hours: refresh the head' if merging
+                else 'Untouched for over two hours, but the platform is not merging: wait')
+    if kind(pr) == 'statement':
+        note = 'Waiting for review; submit the proof the moment it merges'
+        return note+(' (rival statements exist)' if rivals else '')
+    return 'Waiting for CI and the verdict'
+
+
+def collect():
+    at = dt.datetime.now(dt.timezone.utc)
+    data = dict(checked_utc=at.isoformat(timespec='seconds'))
+    # Sorted by update time: the default order is by creation, which hides a late merge of an old pull request.
+    merged = gh('pr', 'list', '--repo', UPSTREAM, '--search', 'is:merged sort:updated-desc', '--state', 'merged',
+                '--limit', '5', '--json', 'number,mergedAt')
+    if merged:
+        merged.sort(key=lambda m: m['mergedAt'], reverse=True)
+    runs = gh('run', 'list', '--repo', UPSTREAM, '--limit', '20', '--json', 'conclusion,status')
+    health = dict(reachable=merged is not None)
+    if merged:
+        health.update(last_merge=merged[0]['mergedAt'], last_merge_age=age(merged[0]['mergedAt'], at),
+                      merging=(at-parse_time(merged[0]['mergedAt'])).total_seconds() < 1800)
+    if runs:
+        done = [r['conclusion'] for r in runs if r.get('conclusion')]
+        health['startup_failures_in_last_20_runs'] = done.count('startup_failure')
+    data['platform'] = health
+    merging = health.get('merging', False)
+
+    # One light listing, then one request per pull request: a single heavy query times out when GitHub is slow.
+    numbers = gh('pr', 'list', '--repo', UPSTREAM, '--author', '@me', '--state', 'open', '--limit', '100', '--json', 'number')
+    prs = None
+    if numbers is not None:
+        answers = [(n['number'], gh('pr', 'view', str(n['number']), '--repo', UPSTREAM, '--json', PR_FIELDS))
+                   for n in numbers]
+        prs = [pr for _, pr in answers if pr is not None]
+        data['open_unreadable'] = [number for number, pr in answers if pr is None]
+    data['open'] = []
+    me = (gh('api', 'user') or {}).get('login')
+    for pr in prs or []:
+        pid = problem_id(pr)
+        others = gh('pr', 'list', '--repo', UPSTREAM, '--search', pid.split('.R')[0], '--state', 'all', '--limit', '30',
+                    '--json', 'number,state,author,createdAt,title,files') or []
+        rivals = [dict(number=o['number'], author=o['author']['login'], state=o['state'].lower(),
+                       what=', '.join(f['path'].split('/')[0].rstrip('s') for f in o.get('files', [])[:2]))
+                  for o in others if o['author']['login'] != me and not o['author'].get('is_bot')
+                  and o['state'] != 'CLOSED']
+        same = [r for r in rivals if r['state'] == 'merged' and r['what'] == kind(pr)]
+        data['open'].append(dict(number=pr['number'], id=pid, kind=kind(pr), age=age(pr['createdAt'], at),
+                                 ci=ci_summary(pr), verdict=last_verdict(pr), stale=is_stale(pr, at),
+                                 rivals=rivals, url=pr['url'],
+                                 next=(f'LOST: #{same[0]["number"]} by @{same[0]["author"]} merged the same {kind(pr)} file. '
+                                       +('Adapt the proof to the merged statement and close this one'
+                                         if kind(pr) == 'statement' else
+                                         'Measure with tools/prooflen.py; rebase as a modification if 5% and 20 characters shorter, else close')
+                                       if same and not pr_modifies(pr) else advice(pr, rivals, merging, at))))
+    data['open_reachable'] = prs is not None
+
+    recent = gh('pr', 'list', '--repo', UPSTREAM, '--author', '@me', '--state', 'merged', '--limit', '10',
+                '--json', 'number,title,mergedAt') or []
+    data['merged_last_24h'] = [dict(number=p['number'], title=p['title'], merged=p['mergedAt']) for p in recent
+                               if (at-parse_time(p['mergedAt'])).total_seconds() < 86400]
+
+    data['watchers'] = []
+    for status in sorted(ROOT.glob('.oma/watch/*/status.json')):
+        info = json.loads(status.read_text())
+        try:
+            os.kill(info.get('pid', -1), 0)
+            alive = True
+        except (OSError, TypeError):
+            alive = False
+        data['watchers'].append(dict(id=info.get('id', status.parent.name), phase=info['phase'], running=alive,
+                                     updated=age(info['updated_utc'], at)+' ago', reason=info.get('reason'),
+                                     url=info.get('url')))
+    return data
+
+
+def show(data):
+    health = data['platform']
+    print(f'Status at {data["checked_utc"]} UTC\n')
+    if not health['reachable']:
+        print('PLATFORM: GitHub did not answer. Try again in a few minutes.\n')
+    else:
+        state = 'merging' if health['merging'] else 'NOT MERGING'
+        print(f'PLATFORM: {state}; last merge {health["last_merge_age"]} ago; '
+              f'{health.get("startup_failures_in_last_20_runs", "?")} of the last 20 workflow runs failed to start\n')
+    print(f'OPEN PULL REQUESTS ({len(data["open"])})' if data['open_reachable'] else 'OPEN PULL REQUESTS: not reachable')
+    for pr in data['open']:
+        print(f'  #{pr["number"]} {pr["id"]} [{pr["kind"]}] open {pr["age"]}; CI: {pr["ci"]}')
+        if pr['verdict']:
+            print(f'      bot: {pr["verdict"]}')
+        if pr['rivals']:
+            print('      rivals: '+', '.join(f'#{r["number"]} @{r["author"]} ({r["what"]}, {r["state"]})' for r in pr['rivals']))
+        print(f'      next: {pr["next"]}')
+    for number in data.get('open_unreadable', []):
+        print(f'  #{number}: GitHub did not answer for this one; run again')
+    print(f'\nMERGED IN THE LAST 24 HOURS ({len(data["merged_last_24h"])})')
+    for pr in data['merged_last_24h']:
+        print(f'  #{pr["number"]} {pr["title"]} at {pr["merged"]}')
+    print(f'\nWATCHERS ({len(data["watchers"])})')
+    for w in data['watchers']:
+        flag = 'running' if w['running'] else 'NOT RUNNING'
+        waiting = w['phase'].startswith('waiting') or w['phase'] in ('checking', 'proof_submitted')
+        alarm = '  <-- restart it' if waiting and not w['running'] else ''
+        print(f'  {w["id"]}: {w["phase"]} ({flag}, updated {w["updated"]}){alarm}')
+        if w['reason']:
+            print(f'      reason: {w["reason"][:160]}')
+    waiting_statements = [p for p in data['open'] if p['kind'] == 'statement']
+    watched = {w['id'] for w in data['watchers'] if w['running']}
+    for pr in waiting_statements:
+        if pr['id'] not in watched:
+            print(f'  no watcher is running for {pr["id"]}: start scripts/watch_submission.py once its proof is checked')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--json', action='store_true')
+    options = parser.parse_args()
+    result = collect()
+    print(json.dumps(result, indent=2)) if options.json else show(result)

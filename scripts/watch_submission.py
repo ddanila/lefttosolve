@@ -1,0 +1,492 @@
+#!/usr/bin/env python3
+"""Submit a checked proof when its target reaches upstream main, then monitor it.
+
+One watcher for every problem; it replaces the per-problem copies.
+
+  python3 scripts/watch_submission.py oeis-a387171 --proof proofs/oeis-a387171.lean \\
+      --statement statements/oeis-a387171.lean --body problems/a387171/submission/proof-pr.md --run
+
+  --check-only   run the current official checker on the proof against upstream main; submit nothing
+  --run          wait for the statement, check, open the proof pull request, monitor for 48 hours
+
+Rules it follows (GOAL.md, LESSONS.md):
+- A platform tool update triggers a fresh official check. It never stops the watcher.
+- With --statement, only that exact statement is accepted; other bytes on main stop the watcher.
+- A proof already on main stops the watcher unless ours qualifies as a shorter replacement
+  (platform tools/prooflen.py); then ours is submitted as a modification of that file.
+- It refreshes a stale pull request only with --refresh-stale, and only while the platform is merging.
+- Every stop writes its reason to .oma/watch/<id>/status.json, shown by scripts/status.py.
+"""
+import argparse
+import base64
+import datetime as dt
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+UPSTREAM = 'lefttosolve2/open-math-agents'
+FORK_NAME = 'open-math-agents'
+BOTS = ('github-actions', 'github-actions[bot]', 'lefttosolve-merger', 'lefttosolve-merger[bot]')
+BAD_CI = ('FAILURE', 'CANCELLED', 'TIMED_OUT')
+# Phases after which a restart must not submit again without a person looking.
+UNCERTAIN = ('submitting',)
+STALE_SECONDS = 2*3600
+MAX_REFRESHES = 3
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def now():
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def parse_time(text):
+    return dt.datetime.fromisoformat(text.replace('Z', '+00:00'))
+
+
+# ---- pure decisions (covered by scripts/test_watch_submission.py) ----
+
+def required_paths(problem_id):
+    """Platform files a proof of this id imports: (statement, reduction or None)."""
+    base = problem_id.split('.R', 1)[0]
+    step = re.fullmatch(r'(.+\.R\d+)\.H\d+', problem_id)
+    return f'statements/{base}.lean', (f'reductions/{step.group(1)}.lean' if step else None)
+
+
+def strip_lean(src):
+    """Same counting rule as the platform's tools/prooflen.py; used only when that file is unavailable."""
+    out, i, depth, n = [], 0, 0, len(src)
+    while i < n:
+        if src.startswith('/-', i):
+            depth += 1; i += 2; continue
+        if depth:
+            if src.startswith('-/', i):
+                depth -= 1; i += 2
+            else:
+                i += 1
+            continue
+        if src.startswith('--', i):
+            j = src.find('\n', i); i = n if j < 0 else j; continue
+        if src[i] == chr(34):  # a string literal is kept whole
+            j = i+1
+            while j < n and src[j] != chr(34):
+                j += 2 if src[j] == chr(92) else 1
+            out.append(src[i:j+1]); i = j+1; continue
+        out.append(src[i]); i += 1
+    return re.sub(r'\s+', '', ''.join(out))
+
+
+def qualifies_shorter(old, new):
+    return new <= old*0.95 and old-new >= 20
+
+
+def target_state(statement, expected_sha, needs_statement, reduction_ok, main_len, our_len):
+    """Decide what to do from what is on upstream main.
+
+    statement: merged statement bytes or None; main_len: counted length of the proof on main or None.
+    """
+    if not reduction_ok:
+        return 'waiting_for_reduction'
+    if needs_statement and statement is None:
+        return 'waiting_for_statement'
+    if expected_sha and statement is not None and sha(statement) != expected_sha:
+        return 'statement_changed'
+    if main_len is not None:
+        return 'ready_replacement' if qualifies_shorter(main_len, our_len) else 'already_proved'
+    return 'ready'
+
+
+def last_push(info):
+    """Time of the newest commit on the pull request, or None."""
+    dates = [c['committedDate'] for c in info.get('commits', []) if c.get('committedDate')]
+    return max(parse_time(d) for d in dates) if dates else None
+
+
+def merger_rejection(info):
+    """The merger's refusal of the current head, or None.
+
+    A merged pull request wins over any bot message posted around the merge. A refusal older than
+    the newest commit is answered by that commit (for example a rebase into a shorter replacement).
+    """
+    if info.get('mergedAt'):
+        return None
+    pushed = last_push(info)
+    for comment in reversed(info.get('comments', [])):
+        if comment.get('author', {}).get('login') in BOTS and 'Not merged:' in comment.get('body', ''):
+            made = comment.get('createdAt')
+            if pushed and made and parse_time(made) < pushed:
+                return None
+            return comment['body']
+    return None
+
+
+def pr_outcome(info):
+    """(phase, reason) for a terminal state of our pull request, or (None, None) while it is pending."""
+    if info.get('mergedAt'):
+        return 'merged', None
+    rejection = merger_rejection(info)
+    if rejection:
+        return ('rival_merged_first' if 'already on main' in rejection else 'declined'), rejection
+    if info.get('state') == 'CLOSED':
+        return 'closed', None
+    if any(c.get('conclusion') in BAD_CI for c in info.get('statusCheckRollup', [])):
+        return 'ci_failed', 'Proof CI failed; read the check log'
+    return None, None
+
+
+def is_stale(info, at):
+    """No CI result and no bot verdict for two hours after the last push."""
+    if info.get('statusCheckRollup') or merger_rejection(info):
+        return False
+    # A commit can be older than the pull request that carries it, so the opening time counts too.
+    marks = [c['committedDate'] for c in info.get('commits', []) if c.get('committedDate')]
+    marks += [c['createdAt'] for c in info.get('comments', [])
+              if c.get('author', {}).get('login') in BOTS and c.get('createdAt')]
+    marks += [info['createdAt']] if info.get('createdAt') else []
+    if not marks:
+        return False
+    last = max(parse_time(m) for m in marks)
+    return (at-last).total_seconds() > STALE_SECONDS
+
+
+def pr_title(problem_id, main_len, our_len):
+    if main_len is None:
+        return problem_id
+    return f'{problem_id}: shorter proof ({100*(main_len-our_len)/main_len:.1f}%)'
+
+
+# ---- side effects ----
+
+class Watcher:
+    def __init__(self, args):
+        self.id = args.id
+        self.proof_src = (ROOT/args.proof).resolve()
+        self.statement_src = (ROOT/args.statement).resolve() if args.statement else None
+        self.body_src = (ROOT/args.body).resolve() if args.body else None
+        self.catalog_problem = args.catalog_problem
+        self.refresh_stale = args.refresh_stale
+        self.proof = f'proofs/{self.id}.lean'
+        self.statement, self.reduction = required_paths(self.id)
+        self.state = ROOT/'.oma/watch'/self.id
+        self.platform = self.state/'platform'
+        fc = Path(args.fc).resolve() if args.fc else ROOT/'.oma/formal-conjectures'
+        self.env = {**os.environ, 'OMA_FC': str(fc),
+                    'OMA_AGENT': os.environ.get('OMA_AGENT', 'codex'),
+                    'OMA_MODEL': os.environ.get('OMA_MODEL', 'gpt-6'),
+                    'PATH': str(Path.home()/'.elan/bin')+':/opt/homebrew/opt/coreutils/libexec/gnubin:'+os.environ['PATH']}
+        self.env.pop('OMA_CHECK', None)
+        self.fc = fc
+        self.login = None
+
+    def run(self, args, cwd=None, required=True, timeout=300):
+        p = subprocess.run(args, cwd=cwd or self.platform, env=self.env, capture_output=True, text=True, timeout=timeout)
+        if required and p.returncode:
+            (self.state/'last-command-private.log').write_text(p.stdout+p.stderr)
+            raise RuntimeError(f'{" ".join(args[:3])} failed with exit {p.returncode}; see last-command-private.log')
+        return p
+
+    def save(self, phase, **fields):
+        data = dict(id=self.id, phase=phase, updated_utc=now().isoformat(), pid=os.getpid(), **fields)
+        temp = self.state/'status.tmp'
+        temp.write_text(json.dumps(data, indent=2)+'\n')
+        temp.replace(self.state/'status.json')
+        print(f'{data["updated_utc"][:19]} {self.id} {phase} {fields.get("reason", "")}'.rstrip(), flush=True)
+
+    def stop(self, phase, **fields):
+        """A terminal state: record it and tell the person at the machine."""
+        self.save(phase, **fields)
+        text = f'{self.id}: {phase}'.replace('"', '')
+        subprocess.run(['osascript', '-e', f'display notification "{text}" with title "Left to Solve watcher"'],
+                       capture_output=True)
+
+    def git_show(self, path):
+        p = self.run(['git', 'show', f'upstream/main:{path}'], required=False)
+        return p.stdout.encode() if p.returncode == 0 else None
+
+    def setup(self):
+        self.state.mkdir(parents=True, exist_ok=True)
+        assert self.proof_src.is_file(), f'No proof at {self.proof_src}'
+        user = json.loads(self.run(['gh', 'api', 'user'], cwd=ROOT).stdout)
+        self.login = user['login']
+        if not (self.platform/'.git').exists():
+            # A local clone is fast; any earlier platform checkout serves as the source of objects.
+            sources = [ROOT/'.oma/platform']+sorted(ROOT.glob('.oma/*-submit'))+sorted(ROOT.glob('.oma/watch/*/platform'))
+            source = next((str(s) for s in sources if (s/'.git').exists()), f'https://github.com/{UPSTREAM}.git')
+            self.run(['git', 'clone', '--no-hardlinks', '--no-checkout', source, str(self.platform)], cwd=ROOT, timeout=3600)
+            self.run(['git', 'sparse-checkout', 'set', '--no-cone', '/tools/', '/data/', '/'+self.proof])
+        self.run(['git', 'remote', 'remove', 'origin'], required=False)
+        self.run(['git', 'remote', 'remove', 'upstream'], required=False)
+        self.run(['git', 'remote', 'add', 'origin', f'https://github.com/{self.login}/{FORK_NAME}.git'])
+        self.run(['git', 'remote', 'add', 'upstream', f'https://github.com/{UPSTREAM}.git'])
+        self.run(['git', 'config', 'user.email', f'{user["id"]}+{self.login}@users.noreply.github.com'])
+        self.run(['git', 'config', 'user.name', user.get('name') or self.login])
+
+    def fetch(self):
+        return self.run(['git', 'fetch', 'upstream', 'main'], required=False, timeout=900).returncode == 0
+
+    def our_len(self):
+        return self.counted(self.proof_src.read_text(encoding='utf-8', errors='replace'))
+
+    def counted(self, text):
+        tool = self.git_show('tools/prooflen.py')
+        if tool is None:
+            return len(strip_lean(text))
+        tool_path, sample = self.state/'prooflen.py', self.state/'prooflen-input.lean'
+        tool_path.write_bytes(tool)
+        sample.write_text(text, encoding='utf-8')
+        return int(self.run([sys.executable, '-I', str(tool_path), str(sample)], cwd=self.state).stdout.strip())
+
+    def observe(self):
+        """Read upstream main once and decide; returns (phase, details)."""
+        statement = self.git_show(self.statement)
+        reduction_ok = self.reduction is None or self.git_show(self.reduction) is not None
+        main_proof = self.git_show(self.proof)
+        if main_proof is not None and sha(main_proof) == sha(self.proof_src.read_bytes()):
+            return 'identical_on_main', {}
+        main_len = self.counted(main_proof.decode('utf-8', 'replace')) if main_proof is not None else None
+        ours = self.our_len()
+        expected = sha(self.statement_src.read_bytes()) if self.statement_src else None
+        phase = target_state(statement, expected, not self.catalog_problem, reduction_ok, main_len, ours)
+        return phase, dict(main_len=main_len, our_len=ours,
+                           statement_sha256=sha(statement) if statement else None)
+
+    def check_workspace(self):
+        """Unchanged current tools and data, plus only the files this proof imports."""
+        dest = self.state/'check-platform'
+        if dest.exists():
+            shutil.rmtree(dest)
+        dest.mkdir()
+        self.run(['git', 'checkout', '--detach', 'upstream/main'])
+        for directory in ('tools', 'data'):
+            shutil.copytree(self.platform/directory, dest/directory)
+        for path in (self.statement, self.reduction):
+            data = self.git_show(path) if path else None
+            if data is not None:
+                (dest/path).parent.mkdir(exist_ok=True)
+                (dest/path).write_bytes(data)
+        if self.reduction:
+            # A step's reduction may import earlier reductions of the same problem.
+            base = self.id.split('.R', 1)[0]
+            names = self.run(['git', 'ls-tree', '--name-only', 'upstream/main', 'reductions/']).stdout.split()
+            for name in names:
+                if Path(name).name.startswith(base+'.'):
+                    (dest/name).write_bytes(self.git_show(name))
+        (dest/self.proof).parent.mkdir(exist_ok=True)
+        shutil.copyfile(self.proof_src, dest/self.proof)
+        return dest
+
+    def official_check(self):
+        """Run the current official checker. Returns (accepted, verdict)."""
+        dest = self.check_workspace()
+        pin = json.loads((dest/'data/catalog.json').read_text())['meta']['upstreamCommit']
+        have = self.run(['git', 'rev-parse', 'HEAD'], cwd=self.fc, required=False).stdout.strip()
+        assert have == pin, f'formal-conjectures checkout at {self.fc} is at {have or "nothing"}, the platform pins {pin}'
+        report = self.state/'proof-check.json'
+        report.unlink(missing_ok=True)  # never accept a stale verdict
+        started = now()
+        result = self.run(['bash', 'tools/check.sh', self.proof, str(report)], cwd=dest, timeout=3900, required=False)
+        (self.state/'proof-check.log').write_text(result.stdout+result.stderr)
+        verdict = json.loads(report.read_text()) if report.exists() else {}
+        record = dict(started_utc=started.isoformat(), finished_utc=now().isoformat(), returncode=result.returncode,
+                      tools_tree=self.run(['git', 'rev-parse', 'upstream/main:tools']).stdout.strip(),
+                      proof_sha256=sha(self.proof_src.read_bytes()),
+                      verdict=verdict.get('verdict'), reason=verdict.get('reason'))
+        with (self.state/'checker-runs.jsonl').open('a') as log:
+            log.write(json.dumps(record)+'\n')
+        return result.returncode == 0 and verdict.get('verdict') == 'accepted', verdict
+
+    def own_open_prs(self):
+        prs = json.loads(self.run(['gh', 'pr', 'list', '--repo', UPSTREAM, '--state', 'open', '--author', '@me',
+                                   '--search', self.id, '--json', 'number,url,files']).stdout)
+        return [p for p in prs if any(f['path'] == self.proof for f in p.get('files', []))]
+
+    def body(self, details):
+        text = ''
+        if self.body_src:
+            text = self.body_src.read_text()
+            if text.startswith('#'):
+                text = text.split('\n', 1)[1].lstrip()
+        note = '\n\nChecked against the exact file on main with the current official checker.\n'
+        if details.get('main_len'):
+            note += (f'\nShorter replacement: {details["our_len"]} counted characters against '
+                     f'{details["main_len"]} on main (tools/prooflen.py).\n')
+        return (f'Lease: none\nAgent: {self.env["OMA_AGENT"]}\nModel: {self.env["OMA_MODEL"]}\n\n'
+                f'Problem: https://lefttosolve.com/p/{self.id}\n\n'+text.rstrip()+note)
+
+    def submit(self, details):
+        existing = self.own_open_prs()
+        if existing:
+            return existing[0]['url']
+        branch = f'oma/{self.id}-proof'
+        if self.run(['git', 'ls-remote', '--heads', 'origin', f'refs/heads/{branch}']).stdout.strip():
+            branch += now().strftime('-%m%d%H%M')
+        self.run(['git', 'checkout', '--detach', 'upstream/main'])
+        (self.platform/self.proof).parent.mkdir(exist_ok=True)
+        shutil.copyfile(self.proof_src, self.platform/self.proof)
+        self.run(['git', 'add', '--sparse', '--', self.proof])
+        title = pr_title(self.id, details.get('main_len'), details['our_len'])
+        self.run(['git', 'commit', '-m', ('proof: '+title), '--', self.proof])
+        changed = self.run(['git', 'diff', '--name-only', 'upstream/main', 'HEAD']).stdout.split()
+        assert changed == [self.proof], f'Commit touches {changed}, expected only {self.proof}'
+        body_path = self.state/'proof-pr-body.txt'
+        body_path.write_text(self.body(details))
+        self.save('submitting', branch=branch)
+        self.run(['git', 'push', 'origin', f'HEAD:refs/heads/{branch}'], timeout=900)
+        result = self.run(['gh', 'pr', 'create', '--repo', UPSTREAM, '--head', f'{self.login}:{branch}',
+                           '--title', title, '--body-file', str(body_path)], required=False)
+        (self.state/'submit-private.log').write_text(result.stdout+result.stderr)
+        urls = re.findall(r'https://github.com/[\w.-]+/'+FORK_NAME+r'/pull/(\d+)\b', result.stdout)
+        assert result.returncode == 0 and urls, 'Submission outcome uncertain; inspect before retrying'
+        url = f'https://github.com/{UPSTREAM}/pull/{urls[-1]}'
+        pr = json.loads(self.run(['gh', 'pr', 'view', url, '--json', 'number,url,files,author,headRefOid']).stdout)
+        assert [f['path'] for f in pr['files']] == [self.proof], 'Pull request does not contain exactly the proof file'
+        blob = json.loads(self.run(['gh', 'api', f'repos/{UPSTREAM}/contents/{self.proof}?ref={pr["headRefOid"]}']).stdout)
+        assert sha(base64.b64decode(blob['content'])) == sha(self.proof_src.read_bytes()), 'Submitted bytes differ'
+        (self.state/'proof-submission.json').write_text(json.dumps(dict(pr, branch=branch), indent=2)+'\n')
+        return url
+
+    def platform_merging(self):
+        """True if the platform merged anything in the last 30 minutes."""
+        p = self.run(['gh', 'pr', 'list', '--repo', UPSTREAM, '--search', 'is:merged sort:updated-desc',
+                      '--state', 'merged', '--limit', '5', '--json', 'mergedAt'], required=False)
+        try:
+            latest = max(parse_time(m['mergedAt']) for m in json.loads(p.stdout))
+            return (now()-latest).total_seconds() < 1800
+        except Exception:
+            return False
+
+    def refresh(self, url):
+        """Push an empty commit so the merger rescans an untouched pull request."""
+        info = json.loads(self.run(['gh', 'pr', 'view', url, '--json', 'headRefName,headRefOid']).stdout)
+        self.run(['git', 'fetch', 'origin', info['headRefName']], timeout=900)
+        self.run(['git', 'checkout', '--detach', info['headRefOid']])
+        self.run(['git', 'commit', '--allow-empty', '-m', 'Refresh for the merger rescan (no content change)'])
+        self.run(['git', 'push', 'origin', f'HEAD:refs/heads/{info["headRefName"]}'], timeout=900)
+
+    def monitor(self, url, deadline, refreshes=0):
+        fields = 'state,mergedAt,createdAt,statusCheckRollup,comments,commits'
+        while time.time() < deadline:
+            result = self.run(['gh', 'pr', 'view', url, '--json', fields], required=False)
+            if result.returncode:
+                time.sleep(120)
+                continue
+            info = json.loads(result.stdout)
+            checks = [{k: c.get(k) for k in ('name', 'status', 'conclusion')} for c in info['statusCheckRollup']]
+            phase, reason = pr_outcome(info)
+            if phase:
+                extra = {}
+                if phase == 'rival_merged_first' and self.fetch():
+                    extra = self.observe()[1]
+                    extra['qualifies_as_replacement'] = bool(
+                        extra.get('main_len') and qualifies_shorter(extra['main_len'], extra['our_len']))
+                self.stop(phase, url=url, reason=reason, checks=checks, **extra)
+                return
+            stale = is_stale(info, now())
+            if stale and self.refresh_stale and refreshes < MAX_REFRESHES and self.platform_merging():
+                self.refresh(url)
+                refreshes += 1
+                stale = False
+            self.save('proof_submitted', url=url, checks=checks, stale=stale, refreshes=refreshes)
+            time.sleep(120)
+        self.stop('monitoring_expired', url=url)
+
+    def check_only(self):
+        self.setup()
+        assert self.fetch(), 'Could not fetch upstream main'
+        phase, details = self.observe()
+        accepted, verdict = self.official_check()
+        print(json.dumps(dict(id=self.id, target=phase, **details, accepted=accepted,
+                              reason=verdict.get('reason')), indent=2))
+        return 0 if accepted else 1
+
+    def watch(self):
+        self.setup()
+        lock = (self.state/'lock').open('w')
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        deadline = time.time()+48*3600
+        status = self.state/'status.json'
+        if status.exists():
+            old = json.loads(status.read_text())
+            if old['phase'] in UNCERTAIN:
+                raise RuntimeError('A submission was interrupted midway; check GitHub for the pull request, '
+                                   'then delete status.json to restart')
+            if old.get('url') and old['phase'] == 'proof_submitted':
+                self.monitor(old['url'], deadline, old.get('refreshes', 0))
+                return
+        while time.time() < deadline:
+            if not self.fetch():
+                self.save('waiting_for_network')
+                time.sleep(120)
+                continue
+            phase, details = self.observe()
+            if phase.startswith('waiting'):
+                self.save(phase, **details)
+                time.sleep(60)
+                continue
+            if not phase.startswith('ready'):
+                self.stop(phase, **details)
+                return
+            # Check with the tools on main now; if they change during the check, check again.
+            while True:
+                tools = self.run(['git', 'rev-parse', 'upstream/main:tools']).stdout.strip()
+                self.save('checking', **details)
+                accepted, verdict = self.official_check()
+                if not accepted:
+                    self.stop('check_failed', reason=str(verdict.get('reason', 'no verdict')), **details)
+                    return
+                assert self.fetch(), 'Could not fetch upstream main after the check'
+                phase, details = self.observe()
+                if not phase.startswith('ready'):
+                    self.stop(phase, **details)
+                    return
+                if self.run(['git', 'rev-parse', 'upstream/main:tools']).stdout.strip() == tools:
+                    break
+            url = self.submit(details)
+            self.save('proof_submitted', url=url, **details)
+            self.monitor(url, deadline)
+            return
+        self.stop('waiting_expired')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('id', help='platform id, for example oeis-a387171 or oeis-a334502.R1.H2')
+    parser.add_argument('--proof', required=True, help='local proof file, relative to the repository root')
+    parser.add_argument('--statement', help='local statement; if given, only these exact bytes are accepted on main')
+    parser.add_argument('--body', help='pull request text (a leading Markdown heading is dropped)')
+    parser.add_argument('--fc', help='formal-conjectures checkout at the pinned commit (default .oma/formal-conjectures)')
+    parser.add_argument('--catalog-problem', action='store_true',
+                        help='the statement lives in formal-conjectures, so no statements/ file is needed')
+    parser.add_argument('--refresh-stale', action='store_true',
+                        help='push an empty commit when the pull request is untouched for two hours (at most three times)')
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--run', action='store_true')
+    mode.add_argument('--check-only', action='store_true')
+    args = parser.parse_args()
+    watcher = Watcher(args)
+    if args.check_only:
+        sys.exit(watcher.check_only())
+    try:
+        watcher.watch()
+    except BlockingIOError:
+        sys.exit(f'A watcher for {args.id} is already running')
+    except Exception as exc:
+        status = watcher.state/'status.json'
+        midway = status.exists() and json.loads(status.read_text()).get('phase') in UNCERTAIN
+        # An error during the upload itself stays marked as uncertain, so a restart cannot submit twice.
+        watcher.stop('submitting' if midway else 'needs_review', reason=str(exc))
+        raise
+
+
+if __name__ == '__main__':
+    main()
