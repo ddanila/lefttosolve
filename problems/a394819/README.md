@@ -201,3 +201,12 @@ Lean checked the complete workflow on four blocks of width two using
 three independently evaluated buckets. The nine-block case needs
 checkpoints for the eight-block rows, which contain 8,926 words at
 width six and 9,012 at width seven.
+
+`generate_checkpoint.py` emits sorted table rows in independently
+decodable chunks. Each word shares a prefix with the preceding word in
+its chunk, and two labels fit in one printable character. The two
+eight-block checkpoint sources total 425,759 bytes before proofs.
+Lean verified the generated checkpoint for four blocks at width two.
+A monolithic width-six decode exceeded 14.5 million KiB RSS while
+checking just the eight-block row length, so the large checks need to
+consume independently decoded chunks.
