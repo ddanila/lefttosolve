@@ -29,9 +29,9 @@ mode through size 11, n! · n^n is below 2^64, so repeated residues
 would already certify equal permanents.
 
 Both size-9 checks found 362,880 distinct values. Both size-10 checks
-found 3,628,800 distinct values. The size-11 prime check found
-39,916,800 distinct residues, so all of its integer permanents are
-distinct. These finite checks leave the unrestricted claims open.
+found 3,628,800 distinct values. Both size-11 checks found 39,916,800
+distinct residues, certifying the same numbers of distinct integer
+permanents. These finite checks leave the unrestricted claims open.
 
 ```sh
 g++ -std=c++20 -O3 -march=native check.cpp -o /tmp/lts-toeplitz-audit

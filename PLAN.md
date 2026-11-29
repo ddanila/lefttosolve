@@ -18,10 +18,13 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
+- **A262922 — partial result.** Eventual affine behavior with stride
+  one or two is impossible for the gcd recurrence with offset R ≥ 4.
+  Higher strides remain open. [Argument](problems/a262922/README.md).
+
 - **A369831/A369833 — checked at sizes 10 and 11.** Both Toeplitz
   permanent conjectures hold over all 3,628,800 applicable first rows
-  at size 10. The prime case also holds over 39,916,800 rows at size 11.
-  The size-11 integer run is still active.
+  at size 10 and all 39,916,800 at size 11.
   [Candidate screen and reproducible check](problems/toeplitz-permanent-audit/README.md).
 
 - **A354775 — skip.** The published Binary Two-Up spectra imply the
