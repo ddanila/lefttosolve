@@ -469,3 +469,10 @@ axioms.
 - Statement PR head `f9563b2ae4671a0855d44708e48ef67bdd1e6c80`
 - Statement SHA-256 `06ad9f95d3133952dbc40c25923b5a7e5be1be9d6f08d8759f6b6b23d959816f`
 - Packed proof SHA-256 `8461e529f94562de6ab6328a79078c8437a8fe98e7271db03104b362205b0199`
+- Pinned formal-conjectures revision `9097e2f90e66d2f6244209cb1c07f7120d17ec53`
+- Checker Git blob `321fb7631c85086e832f78b9c58a6f35fd3ed45a`
+- Linter Git blob `5d966bfa5eff457abc9d52061748ba92e5b8c6ac`
+
+A second run of the packer reproduced the checker input byte for byte.
+The checker and linter blobs matched the platform's `main` branch at
+the time of the run.
