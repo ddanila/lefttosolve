@@ -1140,6 +1140,51 @@ current birth layer. The edge cut by itself prevents future
 birth paths from entering from the exterior, but paths starting
 at an interior birth still require a separate exclusion.
 
+### No deep successor of a known boundary birth
+
+The [boundary-successor certificate](check_knight_boundary_successors.py)
+establishes the second barrier condition for every current birth of
+minimum depth at most twenty, at every power of two from generation 32.
+It uses just the union of the two certified depth-twenty strips.
+For each such birth in the sector, every neighbor deeper than twelve
+is already ON in these strips or has at least two ON neighbors in
+them. The finite check uses only known ON cells as witnesses, so
+additional deeper occupancy cannot invalidate it.
+
+The same six scale representatives and translations as for the edge
+cut suffice. The sources now lie on the vertical or diagonal lines
+at depths 0 through 20. In the sector, the vertical lines require
+`0≤y≤k+d`, and the diagonal lines require
+`ceil((k−d)/2)≤j≤k`. For `k≥1023`, the reflections and
+corner translations preserve these source restrictions. For points
+within two moves, either strip can supply an occupancy witness.
+Away from the corner, the other supporting form has depth at least
+29, so it contributes no witness to the union. Near the corner,
+both forms are preserved by the same physical translation
+`(x,y) → (x−2(k−k_0),y−(k−k_0))`, with `k_0=1023`.
+
+The vertical input has pair-of-pairs offsets `0,32,128,160`
+in period 512. Its 175-step window for a queried ordinate
+`q` is contained in `[q−370,q+20]`. For `k≥1023` this
+is past the left endpoint, and away from the corner its right
+end is below the first missing base `2k+2`. The diagonal
+input window is contained in `[j−63,j+20]`, with period
+64 and first missing base `k+1`. It too is past the left
+endpoint and below the first missing base away from the corner.
+At the corner both endpoint truncations translate with their
+queries. These bounds include the at-most-four-unit offsets
+of the actual queries from the source. Consequently every
+test reduces to a representative at `k_0`.
+
+Together with the edge cut, this proves permanent freezing
+beyond depth twelve at a power of two **if** the existing
+birth layer lies wholly within depth twenty. More generally,
+a future path that reaches that deep region must descend
+from an unclassified birth outside those strips at the
+chosen power of two. The missing step is still to rule out
+such births in the first place, for example by analyzing
+the annulus beyond the previous frozen core.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
