@@ -37,7 +37,8 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
   A direct search through largest prime factor 10,000 finds only
   2, 10, 15 and 5005 among squarefree inputs with integral quotients.
   Arithmetic verifies all 10,319 positive
-  indices in the A351087 b-file. The general target remains open.
+  indices in the A351087 b-file. Set aside pending a uniform argument
+  for unrestricted factorizations.
   [Proof and check](problems/a400171/README.md).
 
 - **A400940 — Lean reduction checked.** The halving walk
@@ -78,7 +79,10 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
   to slope 5/2, and counting forced distance-two sightlines
   raises it to 8/3. Exact search reproduces minima
   through size 15 and finds a valid nonoptimal skyline defeating
-  single deletion followed by degree recomputation.
+  single deletion followed by degree recomputation. At size ten,
+  the unique optimum requires deleting a central height-four rooftop
+  under that rule. The direct kernel search for the next extension
+  case exceeded the platform memory limit.
   [Proof and check](problems/a401614/README.md).
 
 - **A401735/A401736 — Lean reduction checked.** The full greedy

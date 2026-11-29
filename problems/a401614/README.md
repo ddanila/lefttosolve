@@ -65,3 +65,18 @@ skylines checked through size 15 did admit such a deletion, so
 the approach restricted to optimal skylines remains open.
 
 Run `python3 problems/a401614/check_skylines.py` from the repository root.
+
+Deleting an endpoint, or restricting deletion to rooftops of height
+at most two, also fails on an optimal skyline. The exact search finds
+a unique optimum at size ten, (1,3,3,2,4,4,2,3,3,1), with budget 26.
+Only either of its two central height-four rooftops can be deleted
+with a single degree recomputation while preserving validity and
+saving at least two budget units. Both deletions leave budget 24.
+The endpoint restriction already fails on the size-six optimum
+(2,2,3,3,2,2), where only the central height-three rooftops work.
+
+The direct Lean search for the next extension case (11 to 12
+rooftops) exceeded 8 GiB resident memory and was stopped. This
+approach would need stronger pruning to fit the platform limit.
+The independent exact search already gives minima 30 and 34 at
+sizes 11 and 12.
