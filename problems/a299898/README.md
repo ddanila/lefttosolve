@@ -216,3 +216,16 @@ edge shift, and ray index. It refuted all 374,556 cases, which reduce
 to 91,704 distinct inequality systems. Lean checks the soundness
 and its application lemma. The concrete finite computation and
 its connection to the cone data still need a Lean proof.
+
+`ConeCutoff.lean` now contains the 98 generated cones. The kernel checks
+that every basis has determinant (1) or (-1), that every cycle
+length is positive, and that the 13 tested shifts cover the statement's
+edge table. The file also proves that the affine rows evaluate to the
+destination cone's dual coordinates and turns a passing pair check
+into the shared-ray reduction. The kernel checked one ordered cone
+pair, covering all shifts and three coordinates. Checking a whole
+source cone directly peaked at 11.6 GB, above the platform limit,
+so the complete reflected check still needs a more compact certificate.
+
+To reproduce the cone table, run
+`python3 problems/a299898/generate_cones.py rcsr.arc`.

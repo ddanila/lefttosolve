@@ -106,7 +106,7 @@ already have merged proofs.
 graph distance recurrence on 218,160 vertex lifts. The unimodular cone
 reduction extends the check to every translation, and the resulting
 rational sum matches the published generating function. The platform
-statement passed the official checker and is in [PR #78391](https://github.com/lefttosolve2/open-math-agents/pull/78391). Lean checks the generic translation and induction steps for the distance proof. Lean also checks the soundness of the inequality elimination. The Python evaluation refutes all 374,556 cone-cutoff violations. The concrete certificate still needs to run in Lean. A185726 is set aside
+statement passed the official checker and is in [PR #78391](https://github.com/lefttosolve2/open-math-agents/pull/78391). Lean checks the generic translation and induction steps for the distance proof. Lean also checks the soundness of the inequality elimination. The Python evaluation refutes all 374,556 cone-cutoff violations. The cone data, archived shift coverage, and one ordered pair are kernel-checked. The full finite check still needs to fit the platform memory limit. A185726 is set aside
 because the array definition is unknown and the literal numerator
 claim conflicts with the first row. See the [audit](problems/a299898/README.md).
 
