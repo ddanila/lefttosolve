@@ -108,3 +108,13 @@ quotient conjecture remains open.
 Lean checked [FixedSupport.lean](FixedSupport.lean) against the
 merged statement definitions. Both theorems use only the standard
 axioms propext, Classical.choice and Quot.sound.
+
+## Parity for odd inputs
+
+Lean proves that an odd input with an integral quotient has an
+even number of prime factors counted with multiplicity. Every
+prime dividing an odd input exceeds two, so its primorial term
+is even. Each quotient k/p in the derivative is odd, so the
+derivative has the same parity as the sum of the prime exponents.
+In particular, odd squarefree inputs with an odd number of prime
+factors can be excluded at any size.

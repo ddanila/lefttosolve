@@ -33,6 +33,7 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
   With four distinct primes, only 5005 does, and its quotient is one.
   Lean proves finiteness of integral-quotient inputs under fixed
   bounds on the number of distinct prime factors and their exponents.
+  Odd inputs with integral quotients have even total prime exponent.
   Arithmetic verifies all 10,319 positive
   indices in the A351087 b-file. The general target remains open.
   [Proof and check](problems/a400171/README.md).

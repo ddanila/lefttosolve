@@ -119,4 +119,40 @@ theorem finite_squarefree_fixed_support (m : ℕ) :
   obtain ⟨hk₁, hsf, hcard, hdvd⟩ := hk
   exact ⟨hk₁, (Nat.squarefree_iff_factorization_le_one hsf.ne_zero).mp hsf, hcard, hdvd⟩
 
+/-- An odd input with an integral quotient has an even number of prime
+factors counted with multiplicity. -/
+theorem even_total_exponent_of_odd_of_log_dvd {k : ℕ} (hk : Odd k)
+    (hdvd : primorialLog k ∣ arithmeticDerivative k) :
+    Even (∑ p ∈ k.primeFactors, k.factorization p) := by
+  have hlog : 2 ∣ primorialLog k := by
+    apply Finset.dvd_sum
+    intro p hp
+    have hprime := Nat.prime_of_mem_primeFactors hp
+    have hodd := hk.of_dvd_nat (Nat.dvd_of_mem_primeFactors hp)
+    have hlt : 2 < p := by
+      have := hprime.two_le
+      have := Nat.odd_iff.mp hodd
+      omega
+    exact dvd_mul_of_dvd_right (Nat.prime_two.dvd_primorial_iff.mpr (by omega)) _
+  have hmod : (arithmeticDerivative k) % 2 =
+      (∑ p ∈ k.primeFactors, k.factorization p) % 2 := by
+    unfold arithmeticDerivative
+    suffices ∀ s : Finset ℕ, s ⊆ k.primeFactors →
+        (∑ p ∈ s, k.factorization p * (k / p)) % 2 =
+          (∑ p ∈ s, k.factorization p) % 2 from this _ (by rfl)
+    intro s
+    induction s using Finset.induction_on with
+    | empty => simp
+    | @insert p s hps ih =>
+      intro hs
+      have hp : p ∈ k.primeFactors := hs (Finset.mem_insert_self _ _)
+      have hsub : s ⊆ k.primeFactors := fun q hq => hs (Finset.mem_insert_of_mem hq)
+      have hquot : (k / p) % 2 = 1 :=
+        Nat.odd_iff.mp (hk.of_dvd_nat ⟨p, by
+          rw [mul_comm, Nat.mul_div_cancel' (Nat.dvd_of_mem_primeFactors hp)]⟩)
+      simp only [Finset.sum_insert hps]
+      rw [Nat.add_mod, Nat.mul_mod, hquot, mul_one, Nat.mod_mod, ih hsub,
+        ← Nat.add_mod]
+  exact Nat.even_iff.mpr (hmod ▸ Nat.dvd_iff_mod_eq_zero.mp (hlog.trans hdvd))
+
 end A400171
