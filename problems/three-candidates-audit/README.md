@@ -1185,6 +1185,40 @@ chosen power of two. The missing step is still to rule out
 such births in the first place, for example by analyzing
 the annulus beyond the previous frozen core.
 
+### Exact transfer between successive powers of two
+
+The two barrier results give an induction with a single remaining
+annular condition. Suppose the birth layer at generation `t`
+has no cells beyond depth twenty. Fix its octagon and its depth
+function for the rest of the transfer. The barrier then says
+there can be no later births at old depth greater than twelve.
+To evolve the automaton outside that frozen core, retain only
+the initial ON cells at old depth at most fifteen, together
+with the known birth layer at generation `t`. No omitted ON
+cell can be a neighbor of a target at old depth at most twelve:
+a knight move changes that depth by at most three.
+
+The [annular transfer](check_knight_annulus.py) evolves these
+data for exactly `t` steps while allowing births only at old
+depth at most twelve. At each step only neighbors of the
+preceding births can turn ON. On the permitted region, the
+initial neighbor counts are exact by the depth bound, and
+every later neighbor contribution is exact by induction.
+Thus the output is the full birth layer at generation `2t`,
+conditional only on the input power satisfying the existing
+depth-twenty bound. All input occupancy and births used by
+the transfer come from the certified strips.
+
+At generation 32 the full-grid audit supplies the induction
+base. The standalone transfer then verifies the steps
+32→64, 64→128, 128→256 and 256→512 using strip data only.
+In each case the output exactly equals the known strip births
+at the next power. For an all-scale proof it remains to show
+this equality for arbitrary `t`. Equivalently, the transfer
+must never leave a final birth deeper than twenty in the
+new octagon. The frozen core need not be computed or compared
+between scales.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
