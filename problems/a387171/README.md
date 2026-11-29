@@ -31,3 +31,34 @@ A possible proof route is to classify four-rectangle layouts by their
 full cuts, then count each shape set using a canonical representation.
 The numeric check uses placements directly, so it provides a comparison
 for the layout classification and duplicate handling.
+
+## Coordinate compression
+
+Every vertical tile edge at a coordinate below the right boundary is
+the left edge of a tile. For a right edge, take a cell immediately
+across it in any row spanned by the first tile. The tile covering that
+cell must start there, since extending left would overlap the first
+tile. The same argument works for horizontal edges. Each axis therefore
+has at most four coordinate intervals. Replacing each set of edge
+coordinates by its increasing ranks preserves coverage and disjointness.
+Conversely, stretching the compressed intervals by positive integer
+lengths restores a tiling.
+
+`layouts.py` enumerates the four-tile layouts on each compressed grid
+and keeps those in which every coordinate is an edge. It finds 25
+layouts, with width-plus-height at most five. Stretching them and
+deduplicating the resulting shape sets agrees with the floor formula
+through side 35 and with the independent placement enumeration
+through side 10. The remaining counting step must account for the
+same shape set arising from different stretches or layouts.
+
+`Statement.lean` counts shape sets obtained by covering every unit
+cell exactly once with four fitting rectangles. It translates all
+five source assertions. The ordinary recurrence starts at 14, the
+first index beyond the degree-13 numerator, and the sparse
+recurrence starts at one. The local official checker accepted the
+statement.
+
+The statement was submitted as [PR #86019](https://github.com/lefttosolve2/open-math-agents/pull/86019).
+Its head is `a56fa350d7af908520ebbf1f4e1bef408c69c98c` and the
+statement SHA-256 is `aae75bd637209e4301b00b9acf53dbe281367e2896f1117c40cb9cead235335b`.
