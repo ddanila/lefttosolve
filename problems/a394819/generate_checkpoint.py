@@ -35,10 +35,9 @@ def emit_checkpoint(width, blocks, chunk_size):
             encoded = encode_chunk(words[start : start + chunk_size])
             print(f"def {name} := decodeFaroChunk {block_count * width} {encoded}")
             chunks.append(name)
-        row = f"row{block_count}"
-        print(f"def {row} := List.flatten [{', '.join(chunks)}]")
-        rows.append(row)
-    print(f"def checkpoint : Array (List (List Nat)) := #[{', '.join(rows)}]")
+        rows.append(f"[{', '.join(chunks)}]")
+    print(f"def chunks : Array (List (List (List Nat))) := #[{', '.join(rows)}]")
+    print("def checkpoint := chunks.map List.flatten")
     print(f"end FaroCheckpoint{width}")
 
 

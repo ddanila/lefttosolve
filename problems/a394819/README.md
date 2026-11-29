@@ -210,3 +210,10 @@ Lean verified the generated checkpoint for four blocks at width two.
 A monolithic width-six decode exceeded 14.5 million KiB RSS while
 checking just the eight-block row length, so the large checks need to
 consume independently decoded chunks.
+
+Lean verified that joining independently decoded input chunks preserves
+candidate membership and the bucket counts, including deduplication
+across chunks. The chunked workflow certified all 22 patterns for four
+blocks of width two. A width-six nine-block probe for one 64-word
+input chunk exceeded 10.75 million KiB RSS, so this chunk size still
+exceeds the checker budget even before verifying the eight-block data.
