@@ -1,6 +1,6 @@
 # Plan
 
-Status checked against GitHub on 2026-11-29 at 17:15 UTC. The goal and operating rules are in [GOAL.md](GOAL.md); process notes are in [LESSONS.md](LESSONS.md).
+Status checked against GitHub on 2026-11-29 at 17:14 UTC. The goal and operating rules are in [GOAL.md](GOAL.md); process notes are in [LESSONS.md](LESSONS.md).
 
 How to keep this file:
 
@@ -17,13 +17,11 @@ How to keep this file:
 | A387171 | statement [#86019](https://github.com/lefttosolve2/open-math-agents/pull/86019) | Open since 11:32 UTC, no CI result on the current head | #87484 and #87493 (@xor2k), opened 20 minutes after ours | When it merges, recheck the proof against the merged bytes and submit at once. The proof is ready (120 s, 5.0 GB) |
 | A389392 | statement [#101688](https://github.com/lefttosolve2/open-math-agents/pull/101688) | Open since 15:32 UTC, no CI result | None | Recheck the assembled proof against the merged statement and submit at once |
 
-**The platform looked stalled at 17:10 UTC.** None of the four pull requests shows a CI check, recent workflow runs end in `startup_failure`, and the last merge visible was at 15:23 UTC. GitHub's API was also returning 502 errors. Before refreshing a head because the two-hour rescan window passed, check that the platform is merging anything at all; if it is not, a refresh achieves nothing.
+**The proof merger resumed at 17:13 UTC.** It merged the A273312 proof in [#87213](https://github.com/lefttosolve2/open-math-agents/pull/87213), along with other proof and reduction PRs. Our four PRs still have no checks on their current heads. The oldest current head was pushed at 15:27 UTC, so none has crossed the two-hour rescan window.
 
 ## In progress
 
-Exactly one problem at a time.
-
-- **A389392 — proof checked, awaiting statement merge.** Lean verified the two geometric families, their counts, and the exact generating function. Official lint and the checker accepted the assembled proof against the statement PR head in 63.72 seconds at 6,464,376 KiB. [Screen and check](problems/a389392/README.md).
+No local proof is in progress. A389392 is ready for an exact-byte recheck when the statement merges. The assembled proof passed the official checker against the statement PR head in 63.72 seconds at 6,464,376 KiB. [Screen and check](problems/a389392/README.md).
 
 ## Parked
 
