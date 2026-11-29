@@ -84,7 +84,7 @@ Matt Gaiser's proof #74764 is pending CI. Our fractional and complementary
 construction work is preserved in the [audit](problems/a047837/README.md).
 
 **A045999 screened.** The simulation matches all 72 published lengths.
-The exact conjecture is in a 1999 reference whose text has not been located.
+An exact first-pair rule reduces growth to a leading-bit question. A candidate binary digit formula matches all increments through index 8192. The 1999 conjecture has not been verified against the source.
 See the [audit](problems/a045999/README.md).
 
 
