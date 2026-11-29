@@ -281,6 +281,41 @@ endpoint has diagonal depth two and is already included in the
 diagonal count. Thus the total minimum-depth-two count is exactly
 `t/2−1` for power-of-two generations `t≥4`.
 
+### Minimum depth three
+
+A birth at generation `k+1` has coordinate-sum parity `k`, so
+no birth can have odd diagonal depth. For the vertical strip,
+let `E_k(j)` be the birth bit at `(2k−3,2j−k+1)`.
+Persistence comes from vertical depth one and has the wrong parity.
+The preceding neighbor bits are `E_k(j), E_k(j−1)` and the
+bits of both `D_k` and `A_k` at `j−1,j+1`. The outer edge
+can now contribute because a move with horizontal increment −1
+reaches the target.
+
+Write `H=z+z^(-1)`. All even rows have `E_k=0`, and for even
+`k` the next row is `E_(k+1)=H(A_k+D_k)` over the field of
+two elements. Induct from `E_0=0`. When `k≡0 mod 4`,
+`D_k=0` and the two inputs combine by XOR. When `k≡2 mod 4`,
+`A_k` is supported on even indices and `D_k` is supported
+on indices congruent to 3 modulo 4. The two shifts of `D_k`
+are supported on disjoint even residue classes. The shifts of
+`A_k` are supported on odd indices. Every index thus receives
+at most two inputs, so XOR still gives exactly the birth bit.
+Furthermore both `A_k` and `D_k` multiply by `1+z` from the
+even row to the following odd row. At the next update the parity
+of the input count is zero, since it is the coefficient in
+`(1+z)H(A_k+D_k)+H(1+z)(A_k+D_k)=0`. This proves the
+even row is empty.
+
+For `k=2^n−1` with `n≥2`, the preceding `A_(k−1)` has full
+even support from 0 through `k−1`. The preceding `D_(k−1)`
+has just the indices `−1,k`. The two shifted polynomials give
+`E_k` support `{−2,−1,0,k−1,k,k+1}`. The three positive
+ordinates are `k−1,k+1,k+3`, with diagonal depths 4, 2 and 0.
+For `n≥3` all three lie in the sector and exactly the first
+has minimum depth three. For `n=2` the last two fall outside
+the sector and the first remains, giving the same count.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
