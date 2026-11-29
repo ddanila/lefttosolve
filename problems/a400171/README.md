@@ -118,3 +118,21 @@ is even. Each quotient k/p in the derivative is odd, so the
 derivative has the same parity as the sum of the prime exponents.
 In particular, odd squarefree inputs with an odd number of prime
 factors can be excluded at any size.
+
+## Direct squarefree search
+
+An exact search over squarefree inputs with largest prime factor
+at most 10,000 finds only 2, 10, 15 and 5005 with an integral
+quotient. Each quotient is one. For each largest prime r, the
+search starts with the product of all primes through r and
+enumerates omissions of smaller primes. Removing p changes the
+derivative from D to (D − k/p)/p, where k is the current input.
+The logarithm remains at least primorial(r−1). Once the derivative
+falls below that bound, every further omission also fails.
+This leaves 6,411,824 candidates to test for exact divisibility.
+A separate exhaustive enumeration of all 262,143 nonempty prime
+subsets through 61 gives the same solutions.
+
+```sh
+python3 problems/a400171/check_squarefree.py 10000
+```
