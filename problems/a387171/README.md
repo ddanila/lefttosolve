@@ -196,3 +196,16 @@ sets contribute `t(t²-t)`, `binomial(t,2)`, and an additional
 `binomial(t,2)` for positive even sides. The family is a subset of
 the shape sets counted by the statement, and every raw two-column
 layout with four distinct shapes has a canonical representative.
+
+`FamilyCount.lean` proves the five families form a disjoint union
+equal to the statement's shape sets. The number of full-side
+rectangles separates all but the two one-full-side families;
+their disjointness follows from the split-column classification.
+Lean derives the exact total as the two weighted-gap counts plus
+the other three contributions. Those three sum to `4t³-t` at side
+`2t+2) and `4t³-(9/2)t²+t/2` at side `2t+1`.
+
+`GapSeries.lean` connects both weighted-gap counts to coefficients
+of shifted geometric products. It reuses the weighted-assignment
+argument from A299898. The shifts are 6 and 10 and the geometric
+steps are `[3,2,1]` and `[4,3,2,1]` respectively.
