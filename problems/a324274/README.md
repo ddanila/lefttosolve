@@ -221,3 +221,5 @@ a turning form, and that all left-edge and corner turns stop or
 lead to the known infinite walk. The exact possible visit histories
 at a top-edge turn are also proved. The remaining Lean work is to
 verify the continuations from those histories.
+
+The packaged statement and proof passed the platform checker at `e9edef033a23a00b746560ac2552da3fd75a72a6`. The proof audit found only `propext`, `Classical.choice`, and `Quot.sound`.

@@ -38,7 +38,7 @@ Tools: `python3 scripts/status.py` prints this table's live state, including riv
 - **A339752 — full proof accepted locally.** The kernel verified the last decimal digit coincidence in 10.74 seconds. Statement PR #113754 is open. [Proof notes](problems/a339752/README.md).
 - **A378421 — full proof accepted locally.** The checker verified both first-appearance claims in 30.69 seconds. Statement PR #114715 is open. [Proof notes](problems/a378421/README.md).
 - **A336035 — disproof accepted locally.** Ten trailing zeros exclude 10,000,000,000 from every infinite admissible sequence. Statement PR #115423 is open. [Proof notes](problems/a336035/README.md).
-- **A324274 — Complete proof accepted by the official checker.** Preparing the statement pull request. [Proof notes](problems/a324274/README.md).
+- **A324274 — Complete proof accepted by the official checker.** Statement [#118410](https://github.com/lefttosolve2/open-math-agents/pull/118410) is open. The watcher will recheck and submit the proof after the statement merges. [Proof notes](problems/a324274/README.md).
 
 A389392 is ready for an exact-byte recheck when the statement merges. The assembled proof passed the official checker against the statement PR head in 63.72 seconds at 6,464,376 KiB. [Screen and check](problems/a389392/README.md).
 
