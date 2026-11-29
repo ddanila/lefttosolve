@@ -32,5 +32,13 @@ of each unit digit per block. Accordingly C_d(n) is at least
 n ≥ 20,000,000,000,000. Applied at n-1, it excludes all terms above that
 cutoff.
 
-The remaining formal work is to verify the digit counter against the
-source's cumulative count and check the interval exclusions in Lean.
+`Counter.lean` proves the block recurrence agrees with the semantic
+count by checking its consecutive differences. `Certificate.lean`
+proves the interval verifier sound and checks its certificate for each
+digit from 100,559,404,367 through 20,000,000,000,000 by kernel reduction.
+The theorem also verifies that the zero coincidence occurs at the
+claimed last term.
+
+The official lint and checker accepted the statement and proof. The
+proof ran in 10.74 seconds at 2,048,384 KiB peak RSS under a 6 GiB cap
+with swap disabled.
