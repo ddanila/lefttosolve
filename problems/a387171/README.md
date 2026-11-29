@@ -79,3 +79,14 @@ The check took 21.82 seconds and peaked at 4,881,384 KiB.
 placements. Every tiling from the statement has its rank rectangles
 in the checked search output. Both theorems use only the standard
 platform axioms.
+
+`LayoutSound.lean` verifies that every returned layout has four
+rectangles, fits the compressed board, and covers each cell exactly
+once. `Stretch.lean` proves that increasing integer cuts preserve
+coverage and constructs placements in the statement's original
+grid. `ShapeSets.lean` proves the converse reconstruction from
+ranked edges. Its final equivalence characterizes precisely the
+shape sets counted by the statement as the four-element sets
+obtained by stretching the compressed layouts. It uses only the
+standard platform axioms. Counting that union for arbitrary sides
+remains.
