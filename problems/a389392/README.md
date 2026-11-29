@@ -263,3 +263,10 @@ turns, transforms its shift, and preserves the vertex and
 exact-once coverage conditions. The corner argument can
 therefore be transported to the other two corners without
 altering any shape parameters. [Lean proof](Symmetry.lean).
+
+Lean now derives the origin-side partitions from the exact-once
+coverage premise. Once the first three tile indices are assigned
+to the three corners and all bases are shorter than the board
+side, it proves that the fourth tile cannot cover faces on both
+the bottom and left sides. The proof uses both far-corner suffixes
+and excludes the opposite corner tile from each side.

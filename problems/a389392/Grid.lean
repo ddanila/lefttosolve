@@ -552,4 +552,70 @@ theorem right_corner_bottom_suffix {n b s : ℕ} (hs : 0 < s) (hb : s < b)
       (covers_iff_face_region hs hb 0 ((n : ℤ) - b, 0) 0 z 0).trans
         (by norm_num [tileFaceRegion, tileVertexRegion, IndexRegion.contains]; omega)
 
+/-- Top-corner coverage of the left side is a suffix. -/
+theorem top_corner_left_suffix {n b s : ℕ} (hs : 0 < s) (hb : s < b)
+    (turn : Fin 6) (shift : Point)
+    (hi : ∀ i, inBoard n (place turn shift (corners (b, s) i)))
+    (hc : covers (b, s) turn shift (1, 3 * ((n : ℤ) - 1) + 1)) :
+    ∃ start : ℤ, ∀ z : ℤ, z < n →
+      (covers (b, s) turn shift (1, 3 * z + 1) ↔ start ≤ z) := by
+  let region := tileFaceRegion (b, s) turn shift 0
+  have hleft (z : ℤ) :
+      covers (b, s) turn shift (1, 3 * z + 1) ↔ region.contains 0 z := by
+    simpa using covers_iff_face_region hs hb turn shift 0 0 z
+  have hcorner := (hleft (n - 1)).mp hc
+  have hvertex := (tile_vertices_inBoard_iff hb.le turn shift).mp hi
+  simp only [hleft]
+  fin_cases turn <;>
+    norm_num [region, tileFaceRegion, tileVertexRegion, IndexRegion.contains] at hcorner hvertex ⊢
+  all_goals first | exact False.elim (by omega) | skip
+  · exact ⟨(n : ℤ) - s, fun z hz => by omega⟩
+  · exact ⟨(n : ℤ) - b, fun z hz => by omega⟩
+
+private theorem boundary_unique_of_four {P : Fin 4 → Prop} (hex : ∃! j, P j) :
+    (¬ P 2 → exactlyOneOfThree (P 0) (P 3) (P 1)) ∧
+    (¬ P 1 → exactlyOneOfThree (P 0) (P 3) (P 2)) := by
+  simp [ExistsUnique, Fin.exists_fin_succ, Fin.forall_fin_succ] at hex
+  unfold exactlyOneOfThree
+  tauto
+
+/-- For any exact four-tile cover with no full-side tile, index the
+three corner tiles first. The fourth cannot meet both origin sides. -/
+theorem indexed_no_two_origin_sides {n : ℕ} {shape : Fin 4 → Shape}
+    {turn : Fin 4 → Fin 6} {shift : Fin 4 → Point}
+    (hshape : ∀ j, 0 < (shape j).2 ∧ (shape j).2 < (shape j).1 ∧ (shape j).1 < n)
+    (hin : ∀ j i, inBoard n (place (turn j) (shift j) (corners (shape j) i)))
+    (hcover : ∀ p, BoardFace n p → ∃! j, covers (shape j) (turn j) (shift j) p)
+    (hzero : covers (shape 0) (turn 0) (shift 0) (1, 1))
+    (hright : covers (shape 1) (turn 1) (shift 1) (3 * ((n : ℤ) - 1) + 1, 1))
+    (htop : covers (shape 2) (turn 2) (shift 2) (1, 3 * ((n : ℤ) - 1) + 1)) :
+    ¬ ((∃ x : ℤ, covers (shape 3) (turn 3) (shift 3) (3 * x + 1, 1)) ∧
+       (∃ y : ℤ, covers (shape 3) (turn 3) (shift 3) (1, 3 * y + 1))) := by
+  have bottomFace (z : ℤ) (hz : 0 ≤ z) (hn : z < n) : BoardFace n (3 * z + 1, 1) :=
+    boardFace_iff_index.mpr ⟨0, z, 0, hz, by omega, by simp; omega, by simp⟩
+  have leftFace (z : ℤ) (hz : 0 ≤ z) (hn : z < n) : BoardFace n (1, 3 * z + 1) :=
+    boardFace_iff_index.mpr ⟨0, 0, z, by omega, hz, by simp; omega, by simp⟩
+  have hn : (0 : ℤ) < n := by have := (hshape 0).2.2; omega
+  have hnot : ¬ covers (shape 3) (turn 3) (shift 3) (1, 1) := by
+    intro h
+    obtain ⟨j, _, hj⟩ := hcover _ (bottomFace 0 (by omega) hn)
+    exact (by decide : (0 : Fin 4) ≠ 3) ((hj 0 hzero).trans (hj 3 h).symm)
+  obtain ⟨bottom, hb⟩ :=
+    right_corner_bottom_suffix (hshape 1).1 (hshape 1).2.1 (turn 1) (shift 1) (hin 1) hright
+  obtain ⟨left, hl⟩ :=
+    top_corner_left_suffix (hshape 2).1 (hshape 2).2.1 (turn 2) (shift 2) (hin 2) htop
+  apply origin_two_gaps_impossible (hshape 0).1 (hshape 0).2.1 (hshape 3).1 (hshape 3).2.1
+    (hshape 3).2.2.le (turn 0) (turn 3) (shift 0) (shift 3) (hin 0) (hin 3)
+    hzero hnot bottom left
+  · intro z hz hn
+    have haway := (corner_tile_avoids_opposite_side (hshape 2).1 (hshape 2).2.1
+      (hshape 2).2.2 (turn 2) (shift 2) (hin 2) z 0).2.2 (by simpa using htop)
+    simpa only [← hb z hn] using
+      (boundary_unique_of_four (hcover _ (bottomFace z hz hn))).1 (by simpa using haway)
+  · intro z hz hn
+    have haway := (corner_tile_avoids_opposite_side (hshape 1).1 (hshape 1).2.1
+      (hshape 1).2.2 (turn 1) (shift 1) (hin 1) 0 z).2.1 (by simpa using hright)
+    simpa only [← hl z hn] using
+      (boundary_unique_of_four (hcover _ (leftFace z hz hn))).2 (by simpa using haway)
+
 end A389392
