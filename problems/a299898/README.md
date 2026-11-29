@@ -409,3 +409,23 @@ table of face representatives and check the algebra in batches.
 its quadratic part, a correction of period 504, and the term
 at zero. Lean verifies reduction of the correction to the
 residue modulo 504.
+
+The full generated Bellman proof passed Lean's kernel. The
+`finite_bellman` theorem uses only the standard platform axioms.
+Checking all 4,123 cells took 1,504.29 seconds and peaked at
+3,423,736 KiB. This run and the cutoff run together exceed the
+platform's 30-minute limit, so the submission needs a faster
+combined certificate even though both arguments check locally.
+
+`FaceTable.lean` uses 297 indexed representatives, with kernel
+checks for valid charts, coverage and uniqueness. Lean proves
+that their polynomial total represents the same face sum.
+`FaceChunks.lean` assembles independently checked groups of
+eight representatives. Factoring each ray denominator as a
+shift and subtraction reduced the first group check from
+16.18 seconds to 5.13 seconds and kept it below 2.7 GB.
+The full batched polynomial proof is running.
+
+Regenerate the tables and the batched polynomial proof with
+`python3 problems/a299898/generate_face_table.py rcsr.arc` and
+`python3 problems/a299898/generate_face_chunks.py rcsr.arc --lean`.

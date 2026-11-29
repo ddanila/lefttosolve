@@ -68,6 +68,29 @@ noncomputable def denote : Code → IntPoly
   | cons d ds ih =>
     simp [factors, periodPoly, ih, denote, sub_eq_add_neg]
 
+def shift (d : ℕ) (p : Code) : Code := List.replicate d 0 ++ p
+
+@[simp] theorem denote_shift (d : ℕ) (p : Code) :
+    denote (shift d p) = Polynomial.X^d * denote p := by
+  induction d with
+  | zero => simp [shift]
+  | succ d ih =>
+    have h : shift (d+1) p = 0 :: shift d p := by rfl
+    rw [h, denote, ih, map_zero, zero_add, pow_succ']
+    ring
+
+def applyFactors : List ℕ → Code → Code
+  | [], p => p
+  | d :: ds, p => applyFactors ds (add p (shift d (scale (-1) p)))
+
+@[simp] theorem denote_applyFactors (ds : List ℕ) (p : Code) :
+    denote (applyFactors ds p) = denote p * periodPoly ds := by
+  induction ds generalizing p with
+  | nil => simp [applyFactors, periodPoly]
+  | cons d ds ih =>
+    simp only [applyFactors, periodPoly, ih, denote_add, denote_shift, denote_scale, map_neg, map_one]
+    ring
+
 def truncateZeros : Code → Code
   | [] => []
   | a :: p =>

@@ -129,8 +129,9 @@ noncomputable def denominatorPoly : IntPoly :=
 @[simp] theorem evaluate_denominatorPoly : evaluate denominatorPoly = denominator := by
   simp only [denominatorPoly, denominator, map_mul, map_pow, map_add, map_one, map_sub, evaluate_X]
 
-theorem rational_of_polynomial_identity
-    (identity : denominatorPoly * clearedSum = numeratorPoly * periodPoly commonPeriods) :
+theorem rational_of_cleared_polynomial (p : IntPoly)
+    (cleared : rayDenominator commonPeriods * faceSum = evaluate p)
+    (identity : denominatorPoly * p = numeratorPoly * periodPoly commonPeriods) :
     denominator * faceSum = numerator := by
   have good : ∀ d ∈ commonPeriods, 0 < d := by
     intro d h
@@ -139,7 +140,7 @@ theorem rational_of_polynomial_identity
   have inverse := rayProduct_cancel commonPeriods good
   have eq := congrArg evaluate identity
   simp only [map_mul, evaluate_numeratorPoly, evaluate_denominatorPoly, evaluate_periodPoly,
-    ← clear_faceSum] at eq
+    ← cleared] at eq
   calc
     denominator * faceSum =
         (denominator * (rayDenominator commonPeriods * faceSum)) * rayProduct commonPeriods := by
@@ -148,6 +149,11 @@ theorem rational_of_polynomial_identity
           rw [inverse, mul_one]
         _ = _ := by ring
     _ = numerator := by rw [eq, mul_assoc, inverse, mul_one]
+
+theorem rational_of_polynomial_identity
+    (identity : denominatorPoly * clearedSum = numeratorPoly * periodPoly commonPeriods) :
+    denominator * faceSum = numerator :=
+  rational_of_cleared_polynomial clearedSum clear_faceSum identity
 
 #print axioms rational_of_polynomial_identity
 

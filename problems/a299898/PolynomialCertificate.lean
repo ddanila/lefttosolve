@@ -18,15 +18,14 @@ theorem denote_sumCodes (ps : List Code) :
 
 def polynomialForChart (chart : FaceChart) : Code :=
   let representative := chart.1.point (supportCoordinate chart.2)
-  multiply (sumCodes ((List.range' 1 72).map fun u =>
-    monomial (baseDistance u representative)))
-    (factors (commonPeriods.diff (chartPeriods chart.1 chart.2)))
+  applyFactors (commonPeriods.diff (chartPeriods chart.1 chart.2))
+    (sumCodes ((List.range' 1 72).map fun u => monomial (baseDistance u representative)))
 
 theorem denote_polynomialForChart (chart : FaceChart) :
     denote (polynomialForChart chart) =
       ∑ u ∈ quotientIndices, clearedChart u chart.1 chart.2 := by
-  simp only [polynomialForChart, denote_multiply, denote_sumCodes, List.map_map,
-    Function.comp_def, denote_monomial, denote_factors, clearedChart, ← Finset.sum_mul]
+  simp only [polynomialForChart, denote_applyFactors, denote_sumCodes, List.map_map,
+    Function.comp_def, denote_monomial, clearedChart, ← Finset.sum_mul]
   congr 1
 
 def polynomialForFace (f : Finset Ray) : Code :=
