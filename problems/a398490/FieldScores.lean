@@ -9,11 +9,11 @@ def angleWeight : Fin 8 → ℤ := ![5732, 9549, 15915, 22282, 5730, 1932, 4463,
 
 def scoreFloor : Fin 8 → ℤ := ![500, 500, 500, 500, 500, 500, 500, 9990]
 
-private def weight₅ : Fin 8 → ℤ := ![-6, -74, 304, -122, -113, -170, 366, 3393]
-private def weight₁₇ : Fin 8 → ℤ := ![267, -119, -43, -145, -154, 218, 413, 1384]
-private def weight₁₈₁ : Fin 8 → ℤ := ![661, 456, 97, -192, 56, -41, 145, 3782]
+def weight₅ : Fin 8 → ℤ := ![-6, -74, 304, -122, -113, -170, 366, 3393]
+def weight₁₇ : Fin 8 → ℤ := ![267, -119, -43, -145, -154, 218, 413, 1384]
+def weight₁₈₁ : Fin 8 → ℤ := ![661, 456, 97, -192, 56, -41, 145, 3782]
 
-private def signedPower (d p e a b : ℕ) : ℤ :=
+def signedPower (d p e a b : ℕ) : ℤ :=
   let root := (liftedRoots d p 1).headD 0
   if (a + b*root) % p = 0 then e else -(e : ℤ)
 
