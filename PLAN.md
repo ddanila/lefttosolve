@@ -80,7 +80,7 @@ The [audit](problems/three-candidates-audit/README.md) preserves the exact
 reductions and verified samples.
 
 **A047837 has an active competing proof.** Statement #38222 merged and
-Matt Gaiser's proof #74764 is pending CI. Our fractional and complementary
+Matt Gaiser's proof #74764 passed CI and awaits review. Our fractional and complementary
 construction work is preserved in the [audit](problems/a047837/README.md).
 
 **A045999 screened.** The simulation matches all 72 published lengths.
@@ -94,6 +94,13 @@ The official OMA checker accepted the packed proof with the exact draft
 bytes of statement #68637 staged locally. Recheck against the merged
 statement before submission.
 See the [audit](problems/a125054/README.md).
+
+**A179967 screened and set aside.** The November 2026 preprint
+gives the conjectured generating function by a 193-state transfer
+operator. All 764 published coefficients match. The preprint's printed
+closed form has a coefficient discrepancy documented in the
+[screen](problems/a179967/README.md). A321032, A188350, and A370097
+already have merged proofs.
 
 ## A265284 — proof PR #26856 submitted
 
