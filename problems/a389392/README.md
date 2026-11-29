@@ -471,3 +471,21 @@ its weight. The product of two such series counts weighted positive
 pairs, and two pairs account for every positive composition into four
 lengths. Lean verifies the full-side and split series identities and
 their sum as the series of the stated counting function.
+
+`Solution.lean` combines the count identities in the fraction field
+of the integer power series ring. Injectivity brings the cleared
+identity back to the exact statement. The assembled proof is
+[archived in this repository](../../proofs/oeis-a389392.lean).
+
+Official lint and the kernel accepted the assembled file against
+statement PR head `bf6dbc942d43aa38bc406242c45448881edef1a8` using the
+checker from platform commit `7c419733813e101cf89a8f9872b0daa1ecb6e208`.
+The check took 63.72 seconds with peak RSS of 6,464,376 KiB and reported
+only `propext`, `Classical.choice`, and `Quot.sound`.
+The proof is 199,343 bytes and 134,287 counted characters.
+Its SHA-256 is
+`0a7b0a6a4eb0753cc1e446bea891faa564bb3c817edcfecf43c2d854cb5fcf47`.
+The statement SHA-256 is
+`30075a472c7d96c9aca1c62304c0f1194b9b23b56158bbec52f6d37c4d9aad82`.
+The proof submission is pending statement merge and an exact-byte
+check against the merged version.

@@ -15,7 +15,7 @@ How to keep this file:
 | A299898 | proof [#101223](https://github.com/lefttosolve2/open-math-agents/pull/101223) | Open since 15:27 UTC, no CI result | None | Wait for CI and the verdict |
 | A125054 | shorter proof [#81205](https://github.com/lefttosolve2/open-math-agents/pull/81205) | Declined at 15:48 UTC as "already on main"; head `3e8ed76283` (15:51 UTC) now modifies the merged file; no CI since | #92434 (@PrimordialAA), open | Wait for CI; it qualifies as 26% shorter (21,570 vs 29,196 counted characters) |
 | A387171 | statement [#86019](https://github.com/lefttosolve2/open-math-agents/pull/86019) | Open since 11:32 UTC, no CI result on the current head | #87484 and #87493 (@xor2k), opened 20 minutes after ours | When it merges, recheck the proof against the merged bytes and submit at once. The proof is ready (120 s, 5.0 GB) |
-| A389392 | statement [#101688](https://github.com/lefttosolve2/open-math-agents/pull/101688) | Open since 15:32 UTC, no CI result | None | Finish the proof (see below) |
+| A389392 | statement [#101688](https://github.com/lefttosolve2/open-math-agents/pull/101688) | Open since 15:32 UTC, no CI result | None | Recheck the assembled proof against the merged statement and submit at once |
 
 **The platform looked stalled at 17:10 UTC.** None of the four pull requests shows a CI check, recent workflow runs end in `startup_failure`, and the last merge visible was at 15:23 UTC. GitHub's API was also returning 502 errors. Before refreshing a head because the two-hour rescan window passed, check that the platform is merging anything at all; if it is not, a refresh achieves nothing.
 
@@ -23,7 +23,7 @@ How to keep this file:
 
 Exactly one problem at a time.
 
-- **A389392 — proof incomplete.** Lean classifies every three-tile cover and proves the converse for four-tile covers containing a full-side tile. Still open: the short-base converse and the formal count. [Screen and check](problems/a389392/README.md).
+- **A389392 — proof checked, awaiting statement merge.** Lean verified the two geometric families, their counts, and the exact generating function. Official lint and the checker accepted the assembled proof against the statement PR head in 63.72 seconds at 6,464,376 KiB. [Screen and check](problems/a389392/README.md).
 
 ## Parked
 

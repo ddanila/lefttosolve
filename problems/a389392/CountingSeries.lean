@@ -56,8 +56,7 @@ theorem positiveSeries_mul_denominator {R : Type*} [CommRing R] {w : ℕ} (hw : 
         exact hn (he ▸ Nat.le_mul_of_pos_right w hk)
       simp [hn, hp, h]
 
-attribute [local instance] Classical.propDecidable
-
+open scoped Classical in
 private theorem weightedPairs_image {u v n : ℕ} (hu : 0 < u) (hv : 0 < v) :
     (weightedPairs u v n).image (fun (a, b) => (u * a, v * b)) =
       (antidiagonal n).filter (fun (i, j) =>
