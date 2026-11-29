@@ -396,6 +396,49 @@ belong to the support. The last index `j=k` is already counted
 on the diagonal at depth four. Adding the two strip counts and
 subtracting this overlap gives `3t/4−3` for powers of two `t≥8`.
 
+### Minimum depth five
+
+The [depth-five certificate](check_vertical_depth_five.py) uses
+vertical depth `d=2k−x` and shifted ordinate `q=y+k`. A knight
+move `(dx,dy)` sends a neighbor contribution to
+`(d+2−dx,q+1+dy)` on the following row. An older cell persists
+at `(d+2,q+1)`. These formulas implement the exact moving strip
+including its older ON cells.
+
+At a block start `r>0` divisible by eight, the first four
+positive-depth birth rows are empty by the preceding results.
+Assume depth five also has no births. The retained cells at
+depth at most five can only come from depths at most three
+on row `r−1` or at most one on row `r−2`. Those births can
+be reconstructed by starting with the outer row `A_(r−8)`
+alone and running eight steps. The proved birth recurrences
+at depths 0 through 3 use only those birth rows, whose
+positive-depth parts are zero at `r−8`. Any earlier ON cell
+moves at least 16 depths inward over eight steps, so it
+cannot contribute to retention. At row `r` the certificate
+keeps the reconstructed older cells and the new outer row.
+
+A single step can depend on ordinates from `q−3` through `q+1`,
+so the two eight-step blocks together can depend only on
+`[q−48,q+16]`. The initial outer support is on multiples of
+16 in `q`. Over residues 0 through 15, all possible inputs
+lie at −48, −32, −16, 0 and 16. Exhausting these five bits
+shows that depth five has no births at the next reset.
+The certificate also checks the first eight rows from the seed.
+
+At `k=t−1=2^n−1≥15`, the initial outer support in `q` is
+`0,32,…,2(k−15)`. After 15 steps the depth-five births have
+`j=(q−1)/2` in `{−3,−2,−1,k,k+1,k+2}`. The certificate
+checks endpoint intervals through 128, which covers all local
+windows because their span is at most 60. Longer intervals
+have identical local windows near either end and are periodic
+by residue modulo 32 in the interior. The seed check gives
+the same support at `k=7).
+The positive ordinates are `k+1,k+3,k+5`, whose diagonal
+depths are 4, 2 and 0, respectively. Since diagonal depth five
+is impossible by parity, this proves no minimum-depth-five
+births at powers of two from generation eight onward.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
