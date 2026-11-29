@@ -33,6 +33,24 @@ with SHA-256
 Its theorems depend only on the standard Lean axioms. Both
 hypotheses remain open.
 
+## One odd seed with certified divergence
+
+For the initial pair (5,17), adding one to each term would give
+the Fibonacci iteration starting from (6,18) if every GCD were one.
+Under (u,v) ↦ (v,u+v), the invariant u²+uv−v² changes sign.
+Its absolute value for (6,18) is 180. If a prime divides both
+u−1 and v−1, then the invariant is 1 modulo that prime, so the
+prime must divide 179 or 181.
+
+Modulo 179 the pair returns to (6,18) after 178 steps. Modulo 181
+it returns after 90 steps. Neither finite orbit contains (1,1).
+Thus the GCD stays one indefinitely and the trajectory increases
+strictly to infinity. `SeedFiveSeventeen.lean` proves this against
+the merged statement, including the finite residue checks with
+kernel-checked `decide`. The axiom audit reports only the standard
+Lean axioms. This proves divergence for (5,17) and every seed on its
+tail, leaving the general odd and mixed-parity branches open.
+
 ## Exact finite search
 
 The C++ checker visits every ordered odd pair with coordinates
