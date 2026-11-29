@@ -19,37 +19,48 @@ def lower_bound(n):
     return extremal_suffix(n)[2]
 
 
+def shorter_rows(count, cutoff, total):
+    rows = []
+    reserved = set()
+    first_unused = cutoff + 1
+    for size in range(count, 0, -1):
+        row = []
+        while len(row) < size - 1:
+            if first_unused not in reserved:
+                row.append(first_unused)
+            first_unused += 1
+        remainder = total - sum(row)
+        assert remainder >= first_unused and remainder not in reserved
+        reserved.add(remainder)
+        rows.append(row + [remainder])
+    return rows[::-1]
+
+
 def witness(n):
     start, entries, total, slack = extremal_suffix(n)
-    constraints = lil_matrix((2 * n + total, n * total))
-    for row in range(n):
-        for value in range(1, total + 1):
-            column = row * total + value - 1
+    values = [v for v in range(1, entries + 2) if v != entries - slack + 1]
+    sizes = list(range(start, n + 1))
+    row_count = len(sizes)
+    variables = row_count * entries
+    constraints = lil_matrix((2 * row_count + entries, variables))
+    for row in range(row_count):
+        for index, value in enumerate(values):
+            column = row * entries + index
             constraints[row, column] = 1
-            constraints[n + row, column] = value
-            constraints[2 * n + value - 1, column] = 1
-    # The longest rows must contain the forced prefix, and cannot exceed
-    # the largest possible entry of a sorted suffix with this slack.
-    upper = np.ones(n * total)
-    for i in range(n):
-        for value in range(1, total + 1):
-            if ((i < start - 1 and value <= entries - slack)
-                    or (i >= start - 1 and value > entries + slack)):
-                upper[i * total + value - 1] = 0
-    exact = list(range(1, n + 1)) + [total] * n
-    result = milp(np.zeros(n * total), integrality=np.ones(n * total),
-                  bounds=Bounds(0, upper),
-                  constraints=LinearConstraint(constraints.tocsc(), exact + [0] * total,
-                                               exact + [1] * total),
+            constraints[row_count + row, column] = value
+            constraints[2 * row_count + index, column] = 1
+    exact = sizes + [total] * row_count + [1] * entries
+    result = milp(np.zeros(variables), integrality=np.ones(variables),
+                  bounds=Bounds(0, 1),
+                  constraints=LinearConstraint(constraints.tocsc(), exact, exact),
                   options={"time_limit": 15})
     assert result.x is not None, (n, result.message)
-    rows = [[v for v in range(1, total + 1) if result.x[i * total + v - 1] > 0.5]
-            for i in range(n)]
+    suffix = [[v for j, v in enumerate(values) if result.x[i * entries + j] > 0.5]
+              for i in range(row_count)]
+    rows = shorter_rows(start - 1, entries + 1, total) + suffix
     assert all(len(row) == i and sum(row) == total for i, row in enumerate(rows, 1))
     assert len(set().union(*map(set, rows))) == comb(n + 1, 2)
-    suffix = set().union(*map(set, rows[start - 1:]))
-    assert set(range(1, entries - slack + 1)) <= suffix
-    assert max(suffix) <= entries + slack
+    assert set().union(*map(set, suffix)) == set(values)
     return total, rows
 
 
@@ -60,5 +71,5 @@ if __name__ == "__main__":
             for r in range(1, n)
         )
         assert lower_bound(n) == brute_bound, n
-    for n in range(1, 17):
+    for n in range(1, 25):
         print(n, witness(n), flush=True)

@@ -46,9 +46,40 @@ number from 1 through `M−δ`, and its largest entry is at most
 an almost fixed set into the prescribed equal-sum rows, with
 the shorter rows using remaining integers.
 
-Run `python3 problems/a047837/check.py` with SciPy. It compares
-the closed-form maximizing suffix to exhaustive maximization
-through n=512 and finds witnesses at the bound for n=1 through
-16. The binary constraints assign each positive integer at
-most once and fix each row size and sum. The checker verifies
-the witnesses and forced prefix using integer arithmetic.
+## A sufficient partition of the tight suffix
+
+A particular suffix alphabet with the required total is
+`{1,…,M+1} ∖ {M+1−δ}`. This is the contiguous interval
+`1,…,M` when `δ=0`. A partition of this alphabet into
+equal-sum rows of sizes `r,…,n` suffices for the conjecture.
+The remaining rows can always be filled above `B=M+1`,
+without using the missing value in that alphabet.
+
+Put `m=r−1=floor(n/3)`. If `m=0` there are no remaining rows.
+Otherwise, writing `n=3m+u`, the suffix has
+`M≥4m²+m` and `L≥(M+1)(4m+u+1)/4` by the formula above.
+In particular `L≥mB+T(m)`, since `B/4≥T(m)).
+Construct the shorter rows in descending order of size
+`k=m,…,1`. Take the `k−1` smallest unused integers above
+`B` and complete the row with the remainder `L` minus their
+sum. In the first row the bound on `L` puts this remainder
+strictly above the last selected small integer.
+
+For the inductive step, let `b` be the largest of the
+`k−1` selected small integers. There were only `m−k`
+earlier remainders to skip, so every selected small integer
+is at least `b−m+2`. The next row's `k−2` small integers
+are all at most `b+m−1`, since there are now at most
+`m−k+1` remainders to skip. The small-integer sum drops by
+at least
+`b−(k−1)(m−2)−(k−2)(m−1)`, which exceeds `m−1`
+by `b≥M+2≥4m²+m+2`. Accordingly the new remainder is
+greater than every earlier remainder and every newly chosen
+small integer. This also covers the final singleton, whose
+small-integer sum is zero. The construction uses distinct
+integers, all greater than the suffix alphabet.
+
+Run `python3 problems/a047837/check.py` with SciPy. The solver
+now searches only for the partition of the single prescribed
+suffix alphabet. The shorter rows are constructed by the
+greedy rule above and the entire witness is verified exactly for n=1 through 24.
