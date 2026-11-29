@@ -90,10 +90,13 @@ under relabeling by a sorted tuple of leaf signatures. Any collision
 between different generic signatures requires two distinct leaf
 signatures to agree at an exceptional quotient. The checker enumerates
 those candidates and evaluates the counts at each one, as well as at
-every size below the cross-group cutoff.
+every size below the cutoff. For two trees from different groups,
+the occurrence indices zero and their pair period suffice to rule
+out equality. For trees within a group, the cutoff still leaves
+two occurrences of each index residue for the affine check.
 
-The exhaustive tail checks for one through six blocks give
-1, 4, 36, 552, 10,320, and 309,600 outputs, respectively.
+The exhaustive tail checks for one through seven blocks give
+1, 4, 36, 552, 10,320, 309,600, and 8,688,960 outputs, respectively.
 
 ### Smaller periods for comparing two trees
 

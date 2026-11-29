@@ -119,13 +119,24 @@ def verify_saturation(blocks):
         periods[tree] = lcm(*(period for _, _, period in leaves))
     # Beyond this cutoff, trees from different slope groups cannot coincide.
     common_period = lcm(*periods.values())
-    cutoff = 2 * common_period
+    cutoff = 1
+    earlier_periods = set()
+    grouped_periods = []
+    for group in groups.values():
+        tree_periods = {periods[tree] for tree in group}
+        group_period = lcm(*tree_periods)
+        grouped_periods.append((group, group_period))
+        # The indices 0 and the pair period already distinguish different slopes.
+        cutoff = max(cutoff, 2 * group_period)
+        for left in earlier_periods:
+            for right in tree_periods:
+                cutoff = max(cutoff, 1 + lcm(left, right))
+        earlier_periods.update(tree_periods)
     threshold = 2 if blocks == 2 else max(1, blocks - 1)
     expected = len(patterns(blocks, threshold))
     exceptions = set(range(threshold, cutoff))
     generic_by_group = []
-    for group in groups.values():
-        period = lcm(*(periods[tree] for tree in group))
+    for group, period in grouped_periods:
         counts = []
         for residue in range(period):
             count, collisions = tail_signatures(blocks, group, period, residue)
