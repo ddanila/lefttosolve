@@ -7,17 +7,17 @@ open OMA.S_oeis_a389392
 namespace A389392
 namespace CornerIndexedTiling
 
-private theorem zero_footprint (shape : Shape) (u v x y : ℤ) (d : Fin 2) :
+theorem zero_footprint (shape : Shape) (u v x y : ℤ) (d : Fin 2) :
     (tileFaceRegion shape 0 (u, v) d).contains x y ↔
       u ≤ x ∧ x ≤ u + shape.1 - 1 ∧ v ≤ y ∧ y ≤ v + shape.2 - 1 ∧
       u + v - d.val ≤ x + y ∧ x + y ≤ u + v + shape.1 - d.val - 1 := Iff.rfl
 
-private theorem two_footprint (shape : Shape) (u v x y : ℤ) (d : Fin 2) :
+theorem two_footprint (shape : Shape) (u v x y : ℤ) (d : Fin 2) :
     (tileFaceRegion shape 2 (u, v) d).contains x y ↔
       u - shape.1 ≤ x ∧ x ≤ u - 1 ∧ v ≤ y ∧ y ≤ v + shape.1 - 1 ∧
       u + v - shape.2 - d.val ≤ x + y ∧ x + y ≤ u + v - d.val - 1 := Iff.rfl
 
-private theorem four_footprint (shape : Shape) (u v x y : ℤ) (d : Fin 2) :
+theorem four_footprint (shape : Shape) (u v x y : ℤ) (d : Fin 2) :
     (tileFaceRegion shape 4 (u, v) d).contains x y ↔
       u ≤ x ∧ x ≤ u + shape.2 - 1 ∧ v - shape.1 ≤ y ∧ y ≤ v - 1 ∧
       u + v - shape.1 - d.val ≤ x + y ∧ x + y ≤ u + v - d.val - 1 := Iff.rfl

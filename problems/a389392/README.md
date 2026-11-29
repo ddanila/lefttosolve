@@ -422,3 +422,12 @@ other side's bottom row after rotation, but two long bases meet
 on one of those sides and leave a downward face uncovered.
 The remaining patterns are (4,4,0) and its reflection (0,2,2).
 The final junction equations must recover the split parameters.
+
+For the (4,4,0) join pattern, Lean recovers the split shape
+set. The other two side-length equations fix the top tile's
+orientation and the horizontal junction. Four test faces
+at that junction force the two diagonal cuts to coincide
+at the sum of the first three leg lengths. This gives the
+four shapes (a+b+k,a), (b+k,b), (k+l,k), (l+a+b,l), where
+a+b+k+l=n. The reflected pattern remains to be reduced to
+this case. [Lean proof](SplitConverse.lean).

@@ -194,6 +194,14 @@ theorem rotated_corner_turns {n : ℕ} (t : CornerIndexedTiling n) :
   have e₂ : cornerPermutation 2 = 1 := by decide
   simp [rotate, e₀, e₁, e₂]
 
+theorem rotated_corner_shapes {n : ℕ} (t : CornerIndexedTiling n) :
+    t.rotate.shape 0 = t.shape 2 ∧ t.rotate.shape 1 = t.shape 0 ∧
+    t.rotate.shape 2 = t.shape 1 := by
+  have e₀ : cornerPermutation 0 = 2 := by decide
+  have e₁ : cornerPermutation 1 = 0 := by decide
+  have e₂ : cornerPermutation 2 = 1 := by decide
+  simp [rotate, e₀, e₁, e₂]
+
 theorem rotate_fourth_data {n : ℕ} (t : CornerIndexedTiling n) :
     t.rotate.shape 3 = t.shape 3 ∧
     t.rotate.turn 3 = t.turn 3 + 2 ∧
