@@ -3,10 +3,11 @@
 import argparse
 import subprocess
 from fractions import Fraction
-from math import isqrt
+from itertools import product
+from math import gcd, isqrt, prod
 
 from check_gaussian import generator, grid_gap_columns
-from check_quadratic_fields import primitive_chord_data, prime_vectors
+from check_quadratic_fields import primitive_chord_data, prime_vectors, square_roots
 
 PRIMES = (5, 17, 181)
 POWERS = (3, 3, 2)
@@ -32,6 +33,32 @@ def verify_gaussian():
                  for i in range(4)) == (0, 0, 0, 2)
 
 
+def short_lattice_chords(d):
+    primes, bounds = (2, *PRIMES), (1, *POWERS)
+    chords = set()
+    checked = 0
+    for exponents in product(*(range(power + 1) for power in bounds)):
+        denominator = prod(prime**power for prime, power in zip(primes, exponents))
+        modulus = denominator**2
+        for root in square_roots(d, primes, exponents):
+            previous, vector = (modulus, 0), (root, 1)
+            candidates = [previous, vector]
+            while vector[0]:
+                quotient, remainder = divmod(previous[0], vector[0])
+                previous, vector = vector, (remainder, previous[1] - quotient * vector[1])
+                candidates.append(vector)
+            u, v = min(candidates, key=lambda pair: pair[0]**2 + d * pair[1]**2)
+            assert (u - root * v) % modulus == 0
+            assert 0 < u**2 + d * v**2 < d * modulus
+            checked += 1
+            if u * v > 0:
+                common = gcd(u, v)
+                a, b = abs(u) // common, abs(v) // common
+                if a**2 + d * b**2 == modulus:
+                    chords.add((a, b, denominator, exponents))
+    return checked, chords
+
+
 def verify_fields(enumerator):
     output = subprocess.check_output([enumerator], text=True)
     norms = tuple(map(int, output.splitlines()[-1].split()))
@@ -53,7 +80,8 @@ def verify_fields(enumerator):
     assert fields == weights.keys()
     for d in sorted(fields):
         *prime_weights, angle_weight = weights[d]
-        chords = primitive_chord_data(d, (2, *PRIMES), (1, *POWERS))
+        checked, chords = short_lattice_chords(d)
+        assert chords == primitive_chord_data(d, (2, *PRIMES), (1, *POWERS))
         scores = []
         for vector, ratio in prime_vectors(d, (2, *PRIMES), chords):
             prime_score = sum(a * b for a, b in zip(prime_weights, vector))
@@ -63,7 +91,7 @@ def verify_fields(enumerator):
         assert angle_weight > 0 and min(scores) > 0
         upper = Fraction(22, 7) * angle_weight / min(scores)
         assert upper < 153
-        print(f"d={d} has at most {int(upper)} sides")
+        print(f"d={d} has at most {int(upper)} sides ({checked} lattice checks)")
 
 
 if __name__ == "__main__":

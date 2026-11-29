@@ -497,3 +497,19 @@ It checks all relevant bounded numerators and square factors
 from norms 5, 17, and 25, then applies the three modular
 splitting tests. The ideal argument forcing one of these
 three norms is still outside Lean.
+
+For the final seven fields, the counterexample verifier also
+checks chord completeness using short lattice vectors. For each
+root r modulo M², it finds a nonzero pair (u,v) with
+u≡rv modulo M² and u²+d v²<d M². If (a,b) is a chord in
+the same root class, then ub−va is divisible by M². The
+weighted two-dimensional determinant identity bounds its
+square strictly below M⁴, so the determinant is zero.
+Primitivity fixes the unique positive direction, if any.
+All 4,165 short-vector checks pass and recover exactly the
+chord lists from continued fractions.
+
+`ChordLattice.lean` proves the determinant test, primitive
+direction uniqueness, and completeness of lifting roots modulo
+prime powers. The fixed-denominator CRT and the finite score
+checks still need to be connected to these lemmas in Lean.
