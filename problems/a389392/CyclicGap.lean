@@ -70,16 +70,16 @@ theorem no_interior_fourth_402 {n : ℕ} (t : CornerIndexedTiling n)
   dsimp [h, k, c]
   omega
 
-private def transposeTurn (turn : Fin 6) : Fin 6 := ![4, 3, 2, 1, 0, 5] turn
+def transposeTurn (turn : Fin 6) : Fin 6 := ![4, 3, 2, 1, 0, 5] turn
 
-private def transposeShift (shape : Shape) (turn : Fin 6) (shift : Point) : Point :=
+def transposeShift (shape : Shape) (turn : Fin 6) (shift : Point) : Point :=
   let p := place turn shift (shape.1, 0)
   (p.2, p.1)
 
 private theorem vec_six_last {α : Type*} (a b c d e f : α) :
     (![a, b, c, d, e, f] : Fin 6 → α) 5 = f := rfl
 
-private theorem transpose_face_region (shape : Shape) (turn : Fin 6) (shift : Point)
+theorem transpose_face_region (shape : Shape) (turn : Fin 6) (shift : Point)
     (d : Fin 2) (x y : ℤ) :
     (tileFaceRegion shape (transposeTurn turn) (transposeShift shape turn shift) d).contains x y ↔
       (tileFaceRegion shape turn shift d).contains y x := by

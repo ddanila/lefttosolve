@@ -431,3 +431,10 @@ at the sum of the first three leg lengths. This gives the
 four shapes (a+b+k,a), (b+k,b), (k+l,k), (l+a+b,l), where
 a+b+k+l=n. The reflected pattern remains to be reduced to
 this case. [Lean proof](SplitConverse.lean).
+
+`Reflection.lean` proves that reflection across the coordinate swap preserves
+exact face coverage and the set of shapes. Following it by a board rotation
+reduces the reflected bottom join to the verified `(4,4,0)` pattern. Rotation
+then moves any side touched by the fourth tile to the bottom, so
+`CornerIndexedTiling.split_family` classifies every short-base cover.
+Lean verified the theorem with `propext`, `Classical.choice`, and `Quot.sound`.
