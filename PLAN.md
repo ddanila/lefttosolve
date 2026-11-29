@@ -18,6 +18,18 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
+- **A188288 — skip.** Applegate, LeBrun and Sloane proved the exact
+  generating function in 2011, Theorem 18. Exhaustive checks agree
+  by cofactor width through n = 18. [Audit and check](problems/a188288/README.md).
+- **A185726 — set aside.** OEIS says the array lacks a definition.
+  Multiplying the displayed first row by `(1-x)^4` gives an
+  x coefficient of −1, whereas the conjectured numerator has
+  x coefficient 0. [OEIS source and table](https://oeis.org/A185726/internal).
+- **A181402 — defer.** A minimum-cube dynamic program verifies the
+  four counts 1, 10, 73 and 121 through the cutoff at 10,000.
+  The all-cutoffs claim includes the classical six-cubes problem.
+  [A181402](https://oeis.org/A181402), [seven-cube exceptions](https://oeis.org/A018890).
+
 - **A352700 — skip.** Trureturing has a formal proof of the Catalan
   congruences, and a platform [proof PR #81588](https://github.com/lefttosolve2/open-math-agents/pull/81588)
   is already open. [Formal result and source comparison](https://www.trureturing.org/research/oeis-a352700-hanna-catalan-congruences/).
