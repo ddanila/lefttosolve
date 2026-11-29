@@ -617,6 +617,31 @@ ordinates have diagonal depth at most four. Combined with
 the diagonal calculation, this rules out minimum-depth-eight
 births at every power of two from generation eight.
 
+### Minimum depth nine
+
+The [depth-nine certificate](check_vertical_depth_nine.py) extends
+the two-phase vertical calculation by one strip. At each
+multiple-of-eight reset, the known birth rows through depth
+eight are installed as before, and depth nine is assumed empty
+by induction. The first reconstruction block recovers occupancy
+through depth five, the second through depth seven, and the
+third through depth nine. Indeed, to retain a cell at depth nine
+at a block boundary, its birth must have occurred at depth at
+most seven. The fourth block therefore tests the next reset
+from an exact state. The same five-bit input window suffices in
+both phases because depth does not change the possible ordinate
+shifts. All tested assignments yield an empty depth-nine reset,
+and the seed confirms the first four resets.
+
+The power-row calculation gives just
+`±(k+5), ±(k+7), ±(k+9)` at vertical depth nine for powers of two
+with `k≥15`. It uses the same endpoint windows and stride as
+depth eight. The seed row at `k=7` has only ±14.
+Every positive ordinate in these supports has diagonal depth
+at most four. Since no birth can have odd diagonal depth, the
+minimum-depth-nine count is zero at every power of two from
+generation eight.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of

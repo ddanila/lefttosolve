@@ -12,16 +12,16 @@ def midpoint_births(outer):
     return {q - 8 for q in outer} ^ {q + 24 for q in outer}
 
 
-def block(outer, phase):
+def block(outer, phase, max_depth=8):
     on = {(0, q) for q in outer}
     for _ in range(3):
         previous_outer = {q for depth, q in on if depth == 0}
-        retained, births = list(rows(on, 8, max_depth=8))[-1]
+        retained, births = list(rows(on, 8, max_depth=max_depth))[-1]
         phase = 8 - phase
         on = retained | {cell for cell in births if cell[0] == 0}
         if phase == 8:
             on.update((8, q) for q in midpoint_births(previous_outer))
-    return list(rows(on, 8, max_depth=8)), {q for depth, q in on if depth == 0}
+    return list(rows(on, 8, max_depth=max_depth)), {q for depth, q in on if depth == 0}
 
 
 def expected_power_row(k):
