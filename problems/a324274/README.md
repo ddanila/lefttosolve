@@ -135,3 +135,80 @@ earlier top-row history must be one of the suffixes of
 label-decreasing top-row routes to (a,0). The earlier visits
 change which moves are available when the walk returns to the
 top or adjacent rows.
+
+### Top edge with earlier top-row visits
+
+Write the turning column as a = 4k+2. Looking backward from a,
+the only possible decreasing top-row history is a suffix of
+a+5, a+3, a+2. Descent on the top row is leftward, and an
+arrival from another row cannot be preceded by a top-row visit
+during the initial descent. If the earliest top square is a+2,
+the walk started there. If it is a+3, the walk either started
+there or entered from (a+3,2). If it is a+5, the walk either
+started there or entered from (a+5,1). These predecessor claims
+follow from the even-square move rule and the priority of up
+over left at an odd square. Any prefix outside the top row
+has nonincreasing coordinates and therefore stays above the
+indicated lower bounds on row and column before that arrival.
+
+In every case the continuation from a first sweeps the top
+row down to (0,0), then moves to (0,2), both fresh for the same
+reason as in the first-visit case. It then begins the same
+row-1 sweep. The following table gives the final top-row tail
+when that sweep can continue past column a+3.
+
+| Earlier top-row columns | Final top-row columns |
+| --- | --- |
+| a+2 | a+5, a+3 |
+| a+3, a+2 | a+5, a+7, a+6, a+4 |
+| a+5, a+3, a+2, with start at (a+5,0) | a+9, a+7, a+6, a+4 |
+
+For the first two rows, the sweep ends at a+5. For the last
+row that top square is already visited, so the first ascent
+is at a+9. Parity and the visited positions determine the
+listed top tails. In the first row the last square can move
+only left or down, and both are visited. In the other rows
+the last square can move only right to a+5, already visited.
+Preceding off-row squares in the second case have row at
+least 2 and column at least a+3, so do not affect the sweep.
+
+If the first top visit at a+5 came from (a+5,1), the earlier
+descending prefix outside the top row has column at least a+5.
+At (a+3,1) in the row-1 sweep, the left and right destinations
+are both visited. The walk therefore takes this detour:
+
+```text
+(a+3,3), (a+3,2), (a+1,2), (a,2)
+```
+
+It then visits columns 4j, 4j+1, 4j−1, 4j−2 in row 2 for j
+from k down to 1. The even squares in the blocks move right
+or left as indicated, and the odd squares prefer a fresh
+leftward move because their upward destinations are on the
+already visited top row. Every new column is at most a+3,
+so the earlier off-row prefix cannot interfere.
+
+At (2,2), the upward and leftward destinations are visited.
+If k = 0, the walk takes the rightward move to (4,2). Its
+upward and rightward destinations are then visited and it
+stops. If k is positive, (4,2) is already visited, so the
+walk moves down and follows the fixed tail
+
+```text
+(2,4), (2,3), (0,3), (0,4), (0,6), (0,5),
+(2,5), (1,5), (1,3), (1,2), (1,4)
+```
+
+At (1,4) the two parity-eligible destinations (0,4) and
+(1,5) have both been visited. The tail uses columns at most 2,
+so the earlier off-row prefix cannot interfere. The move
+rule verifies this short tail directly.
+
+This finishes the mathematical classification. A walk either
+stops, or first reaches the top row at square 2 and continues
+as the walk from that square. The exact checker also compares
+the complete predicted top-edge continuation with the simulator
+for every affected start through label 50,000. The literature,
+settled-elsewhere and pinned-library searches found no existing
+proof of the classification. The companion statement remains
+open and has no matching proof PR.

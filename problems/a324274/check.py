@@ -46,6 +46,45 @@ def predicted_starts(limit):
     return starts
 
 
+def top_continuation(a, previous):
+    """Predict the walk from the first top-row turning square."""
+    k = (a - 2) // 4
+    top_history = tuple(x for x, y in previous if y == 0)
+    trace = [(x, 0) for j in range(k, -1, -1)
+             for x in (4 * j + 2, 4 * j + 3, 4 * j + 1, 4 * j)]
+    trace.append((0, 2))
+    if top_history == (a + 5, a + 3, a + 2) and (a + 5, 1) in previous:
+        trace.extend((x, 1) for j in range(k + 1)
+                     for x in (4 * j, 4 * j + 2, 4 * j + 1, 4 * j + 3))
+        trace.extend(((a + 2, 1), (a + 4, 1), (a + 3, 1), (a + 3, 3),
+                      (a + 3, 2), (a + 1, 2), (a, 2)))
+        for j in range(k, 0, -1):
+            trace.extend((x, 2) for x in (4 * j, 4 * j + 1, 4 * j - 1, 4 * j - 2))
+        if k == 0:
+            trace.append((4, 2))
+        else:
+            trace.extend(((2, 4), (2, 3), (0, 3), (0, 4), (0, 6), (0, 5),
+                          (2, 5), (1, 5), (1, 3), (1, 2), (1, 4)))
+        return trace
+
+    last_block = k + 2 if top_history == (a + 5, a + 3, a + 2) else k + 1
+    trace.extend((x, 1) for j in range(last_block + 1)
+                 for x in (4 * j, 4 * j + 2, 4 * j + 1, 4 * j + 3))
+    match top_history:
+        case ():
+            tail = (a + 5, a + 3, a + 2, a + 4)
+        case (_,):
+            tail = (a + 5, a + 3)
+        case (_, _):
+            tail = (a + 5, a + 7, a + 6, a + 4)
+        case (_, _, _):
+            tail = (a + 9, a + 7, a + 6, a + 4)
+        case _:
+            raise ValueError(f"unexpected top-row history {top_history}")
+    trace.extend((x, 0) for x in tail)
+    return trace
+
+
 def verify(bfile, limit, cap):
     known = {}
     for line in bfile.read_text().splitlines():
@@ -65,6 +104,12 @@ def verify(bfile, limit, cap):
             if len(trace) == cap:
                 raise ValueError(f"walk from {n} has not terminated at the cap")
             length = len(trace)
+            for i, (current, following) in enumerate(zip(trace, trace[1:])):
+                if label(*current) < label(*following):
+                    a, y = current
+                    if y == 0 and a % 4 == 2 and trace[i:] != top_continuation(a, trace[:i]):
+                        raise ValueError(f"top-row continuation mismatch at {n}")
+                    break
         if n in known and length != known[n]:
             raise ValueError(f"length mismatch at {n}: {length} versus {known[n]}")
         maximum = max(maximum, (length, n))
