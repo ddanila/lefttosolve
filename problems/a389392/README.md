@@ -320,3 +320,13 @@ side of a short three-tile cover. Lean concludes that the
 three long bases follow one of the two cyclic orders around
 the triangle. The side lengths and center junction still
 need to be used to recover the construction parameters.
+
+For either cyclic order, Lean proves that each side length is
+the sum of the base of one corner tile and the leg of the other.
+It derives the bottom equation from disjoint prefix and suffix
+coverage and obtains the other two by rotation. Lean also
+verifies the central-junction argument for the three normalized
+regions. If the diagonal cut is not at the sum of the other
+two cuts, a specific upward or downward face is uncovered.
+Applying that argument to the actual projected tile regions
+will finish the short three-tile classification.

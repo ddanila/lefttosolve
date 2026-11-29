@@ -192,6 +192,111 @@ theorem cyclic_turns {n : ℕ} (t : ThreeCornerCover n) :
       t.top).imp (fun h => Fin.ext h.1) (fun h => Fin.ext h.1)
   tauto
 
+private theorem origin_bottom_exact {n b s : ℕ} (hs : 0 < s) (hb : s < b)
+    (r : Fin 6) (shift : Point)
+    (hi : ∀ i, inBoard n (place r shift (corners (b, s) i)))
+    (hc : covers (b, s) r shift (1, 1)) (x : ℤ) (hx : 0 ≤ x) :
+    covers (b, s) r shift (3 * x + 1, 1) ↔ x < (if r = 0 then b else s : ℕ) := by
+  have h := origin_face_placement hs hb r shift hi hc
+  have hregion :
+      covers (b, s) r shift (3 * x + 1, 1) ↔ (tileFaceRegion (b, s) r shift 0).contains x 0 := by
+    simpa using covers_iff_face_region hs hb r shift 0 x 0
+  rw [hregion]
+  obtain ⟨u, v⟩ := shift
+  fin_cases r <;> norm_num [Fin.ext_iff] at h
+  all_goals norm_num [tileFaceRegion, tileVertexRegion, IndexRegion.contains, Fin.ext_iff]
+  all_goals omega
+
+private theorem right_bottom_exact {n b s : ℕ} (hs : 0 < s) (hb : s < b)
+    (r : Fin 6) (shift : Point)
+    (hi : ∀ i, inBoard n (place r shift (corners (b, s) i)))
+    (hc : covers (b, s) r shift (3 * ((n : ℤ) - 1) + 1, 1)) (x : ℤ) (hx : x < n) :
+    covers (b, s) r shift (3 * x + 1, 1) ↔ (n : ℤ) - (if r = 0 then b else s : ℕ) ≤ x := by
+  have h := right_corner_placement hs hb r shift hi hc
+  have hregion :
+      covers (b, s) r shift (3 * x + 1, 1) ↔ (tileFaceRegion (b, s) r shift 0).contains x 0 := by
+    simpa using covers_iff_face_region hs hb r shift 0 x 0
+  rw [hregion]
+  obtain ⟨u, v⟩ := shift
+  fin_cases r <;> norm_num [Fin.ext_iff] at h
+  all_goals norm_num [tileFaceRegion, tileVertexRegion, IndexRegion.contains, Fin.ext_iff]
+  all_goals omega
+
+private theorem bottom_length {n : ℕ} (t : ThreeCornerCover n) :
+    (if t.turn 0 = 0 then (t.shape 0).1 else (t.shape 0).2) +
+      (if t.turn 1 = 0 then (t.shape 1).1 else (t.shape 1).2) = n := by
+  let left := if t.turn 0 = 0 then (t.shape 0).1 else (t.shape 0).2
+  let right := if t.turn 1 = 0 then (t.shape 1).1 else (t.shape 1).2
+  have hl : left < n := by
+    dsimp [left]
+    split <;> have := t.shortShape 0 <;> omega
+  have hr : right < n := by
+    dsimp [right]
+    split <;> have := t.shortShape 1 <;> omega
+  have side (x : ℤ) (hx : 0 ≤ x) (hxn : x < n) :
+      (x < left ∧ ¬ (n : ℤ) - right ≤ x) ∨
+      ((n : ℤ) - right ≤ x ∧ ¬ x < left) := by
+    have hp : BoardFace n (3 * x + 1, 1) :=
+      boardFace_iff_index.mpr ⟨0, x, 0, hx, by omega, by simp; omega, by simp⟩
+    have hc := t.uniqueCover _ hp
+    simp [ExistsUnique, Fin.exists_fin_succ, Fin.forall_fin_succ] at hc
+    have hleft := origin_bottom_exact (t.shortShape 0).1 (t.shortShape 0).2.1
+      _ _ (t.inside 0) t.origin x hx
+    have hright := right_bottom_exact (t.shortShape 1).1 (t.shortShape 1).2.1
+      _ _ (t.inside 1) t.right x hxn
+    have haway := top_corner_avoids_bottom_row (t.shortShape 2).1 (t.shortShape 2).2.1
+      (t.shortShape 2).2.2 _ _ (t.inside 2) t.top x 0
+    simp only [Fin.val_zero, Nat.cast_zero, add_zero, zero_add] at haway
+    change _ ↔ x < left at hleft
+    change _ ↔ (n : ℤ) - right ≤ x at hright
+    tauto
+  have hfirst := side left (by omega) (by omega)
+  have hsecond := side ((n : ℤ) - right) (by omega) (by
+    have : 0 < right := by dsimp [right]; split <;> have := t.shortShape 1 <;> omega
+    omega)
+  change left + right = n
+  omega
+
+/-- The three board sides give one base-plus-leg equation each. -/
+theorem cyclic_side_lengths {n : ℕ} (t : ThreeCornerCover n) :
+    ((t.turn 0 = 0 ∧ t.turn 1 = 2 ∧ t.turn 2 = 4) ∧
+      (t.shape 0).1 + (t.shape 1).2 = n ∧ (t.shape 2).1 + (t.shape 0).2 = n ∧
+      (t.shape 1).1 + (t.shape 2).2 = n) ∨
+    ((t.turn 0 = 4 ∧ t.turn 1 = 0 ∧ t.turn 2 = 2) ∧
+      (t.shape 0).2 + (t.shape 1).1 = n ∧ (t.shape 2).2 + (t.shape 0).1 = n ∧
+      (t.shape 1).2 + (t.shape 2).1 = n) := by
+  have e₀ : permutation 0 = 2 := by decide
+  have e₁ : permutation 1 = 0 := by decide
+  have e₂ : permutation 2 = 1 := by decide
+  have h₁ := t.bottom_length
+  have h₂ := t.rotated.bottom_length
+  have h₃ := t.rotated.rotated.bottom_length
+  simp only [rotated, Function.comp_apply, e₀, e₁, e₂] at h₂ h₃
+  rcases t.cyclic_turns with ⟨a, b, c⟩ | ⟨a, b, c⟩
+  · exact Or.inl ⟨⟨a, b, c⟩, by simpa [a, b, c] using h₁,
+      by simpa [a, b, c] using h₂, by simpa [a, b, c] using h₃⟩
+  · exact Or.inr ⟨⟨a, b, c⟩, by simpa [a, b, c] using h₁,
+      by simpa [a, b, c] using h₂, by simpa [a, b, c] using h₃⟩
+
+/-- The central junction of three cyclic regions is forced. A strict
+inequality in either direction leaves a face in one orientation uncovered. -/
+theorem central_junction {n h k c : ℕ} (hh : 0 < h) (hhc : h < c) (hcn : c < n)
+    (hcover : ∀ (d : Fin 2) (x y : ℤ), 0 ≤ x → 0 ≤ y →
+      x + y ≤ (n : ℤ) - d.val - 1 →
+      (x < h ∧ x + y ≤ (c : ℤ) - d.val - 1) ∨
+      ((h : ℤ) ≤ x ∧ y < k) ∨
+      ((k : ℤ) ≤ y ∧ (c : ℤ) - d.val ≤ x + y)) :
+    c = h + k := by
+  rcases lt_trichotomy c (h + k) with hlt | heq | hgt
+  · have h := hcover 1 ((h : ℤ) - 1) ((c : ℤ) - h)
+      (by omega) (by omega) (by norm_num; omega)
+    norm_num at h
+    omega
+  · exact heq
+  · have h := hcover 0 h k (by omega) (by omega) (by norm_num; omega)
+    norm_num at h
+    omega
+
 end ThreeCornerCover
 
 end A389392
