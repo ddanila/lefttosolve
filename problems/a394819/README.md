@@ -174,3 +174,15 @@ Both the plain and packed evaluators return 41,430 at widths six and seven.
 The unsliced kernel runs for width six were stopped after peak RSS exceeded
 20 million KiB in both representations. A full check within the platform
 limit needs smaller independent certificates or a cheaper enumeration.
+
+The Lean proof now identifies the duplicate-free pattern table with the
+canonical words and proves that each canonical word accounts for (n!)
+labeled permutations. It also proves that the bucket counts sum to the
+same table length. A separate Python enumeration distributes the 41,430
+words across 17 buckets at each width, with at most 2,525 words per bucket.
+
+Checking bucket zero at width six still took more than 10.5 million KiB
+of RSS before the run was stopped. A trivial proof with the same imports
+used about 6.78 million KiB. The current bucket code computes the entire
+candidate stream before filtering, so the next experiment should split
+the generation work as well as the deduplication.
