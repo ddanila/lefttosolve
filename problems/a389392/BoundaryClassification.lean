@@ -19,6 +19,121 @@ structure CornerIndexedTiling (n : ℕ) where
   right : covers (shape 1) (turn 1) (shift 1) (upFace ((n : ℤ) - 1) 0)
   top : covers (shape 2) (turn 2) (shift 2) (upFace 0 ((n : ℤ) - 1))
 
+private def cornerFace (n : ℕ) (j : Fin 3) : Point :=
+  if j.val = 0 then upFace 0 0 else
+    if j.val = 1 then upFace ((n : ℤ) - 1) 0 else upFace 0 ((n : ℤ) - 1)
+
+private theorem cornerFace_inBoard {n : ℕ} (hn : 0 < n) (j : Fin 3) :
+    BoardFace n (cornerFace n j) := by
+  fin_cases j
+  · exact boardFace_iff_index.mpr ⟨0, 0, 0, by omega, by omega, by simp; omega, rfl⟩
+  · exact boardFace_iff_index.mpr ⟨0, (n : ℤ) - 1, 0, by omega, by omega, by simp, by norm_num [cornerFace, upFace]⟩
+  · exact boardFace_iff_index.mpr ⟨0, 0, (n : ℤ) - 1, by omega, by omega, by simp, by norm_num [cornerFace, upFace]⟩
+
+/-- Every indexed four-tile cover with short bases admits a reindexing
+that places the three corner tiles first. -/
+theorem corner_reindex {n : ℕ} {shape : Fin 4 → Shape}
+    {turn : Fin 4 → Fin 6} {shift : Fin 4 → Point}
+    (hshape : ∀ j, 0 < (shape j).2 ∧ (shape j).2 < (shape j).1 ∧ (shape j).1 < n)
+    (hin : ∀ j i, inBoard n (place (turn j) (shift j) (corners (shape j) i)))
+    (hcover : ∀ p, BoardFace n p → ∃! j, covers (shape j) (turn j) (shift j) p) :
+    ∃ (e : Fin 4 ≃ Fin 4) (t : CornerIndexedTiling n),
+      t.shape = shape ∘ e ∧ t.turn = turn ∘ e ∧ t.shift = shift ∘ e := by
+  classical
+  have hn : 0 < n := by have := (hshape 0).2.2; omega
+  let choice (i : Fin 3) := Classical.choose (hcover _ (cornerFace_inBoard hn i))
+  have hchoice (i : Fin 3) : covers (shape (choice i)) (turn (choice i))
+      (shift (choice i)) (cornerFace n i) :=
+    (Classical.choose_spec (hcover _ (cornerFace_inBoard hn i))).1
+  have hinj : Function.Injective choice := by
+    intro i j he
+    by_contra hne
+    have hi := hchoice i
+    have hj := hchoice j
+    rw [← he] at hj
+    let a := choice i
+    change covers (shape a) (turn a) (shift a) (cornerFace n i) at hi
+    change covers (shape a) (turn a) (shift a) (cornerFace n j) at hj
+    have hpair :
+        let A := covers (shape a) (turn a) (shift a) (1, 1)
+        let B := covers (shape a) (turn a) (shift a) (3 * ((n : ℤ) - 1) + 1, 1)
+        let C := covers (shape a) (turn a) (shift a) (1, 3 * ((n : ℤ) - 1) + 1)
+        (A ∧ B) ∨ (B ∧ C) ∨ (C ∧ A) := by
+      dsimp only
+      fin_cases i <;> fin_cases j
+      all_goals try contradiction
+      all_goals norm_num [cornerFace, upFace] at hi hj
+      all_goals tauto
+    exact (hshape a).2.2.ne
+      (two_corner_faces_imply_full_base (hshape a).1 (hshape a).2.1 _ _ (hin a) hpair)
+  have hcard : (Finset.univ.image choice).card < (Finset.univ : Finset (Fin 4)).card := by
+    rw [Finset.card_image_of_injective _ hinj]
+    decide
+  obtain ⟨last, _, hlast⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
+  have hrest (i : Fin 3) : choice i ≠ last := by
+    intro he
+    exact hlast (Finset.mem_image.mpr ⟨i, Finset.mem_univ _, he⟩)
+  let reorder := Fin.snoc (α := fun _ => Fin 4) choice last
+  have hreorder : Function.Injective reorder := by
+    intro i j he
+    induction i using Fin.lastCases <;> induction j using Fin.lastCases
+    · rfl
+    · change Fin.snoc (α := fun _ => Fin 4) choice last (Fin.last 3) =
+        Fin.snoc (α := fun _ => Fin 4) choice last (Fin.castSucc _) at he
+      rw [Fin.snoc_last, Fin.snoc_castSucc] at he
+      exact (hrest _ he.symm).elim
+    · change Fin.snoc (α := fun _ => Fin 4) choice last (Fin.castSucc _) =
+        Fin.snoc (α := fun _ => Fin 4) choice last (Fin.last 3) at he
+      rw [Fin.snoc_castSucc, Fin.snoc_last] at he
+      exact (hrest _ he).elim
+    · exact congrArg Fin.castSucc (hinj (by simpa [reorder] using he))
+  let e := Equiv.ofBijective reorder ((Fintype.bijective_iff_injective_and_card reorder).mpr
+    ⟨hreorder, rfl⟩)
+  have hc (p : Point) (hp : BoardFace n p) :
+      ∃! j, covers (shape (e j)) (turn (e j)) (shift (e j)) p := by
+    obtain ⟨j, hj, hu⟩ := hcover p hp
+    refine ⟨e.symm j, ?_, fun k hk => ?_⟩
+    · simpa only [Equiv.apply_symm_apply] using hj
+    · apply e.injective
+      simpa only [Equiv.apply_symm_apply] using hu (e k) hk
+  let t : CornerIndexedTiling n :=
+    ⟨shape ∘ e, turn ∘ e, shift ∘ e, fun j => hshape (e j), fun j i => hin (e j) i,
+      hc, hchoice 0, hchoice 1, hchoice 2⟩
+  exact ⟨e, t, rfl, rfl, rfl⟩
+
+/-- The statement's short-base shape-set tilings admit a corner indexing. -/
+theorem short_shape_set_corner_indexed {n : ℕ} {shapes : Finset Shape}
+    (hcard : shapes.card = 4)
+    (hshape : ∀ s ∈ shapes, 0 < s.2 ∧ s.2 < s.1 ∧ s.1 < n)
+    (htile : tiles n shapes) :
+    ∃ t : CornerIndexedTiling n, Finset.univ.image t.shape = shapes := by
+  classical
+  obtain ⟨turn, shift, hin, hcover⟩ := htile
+  let label : Fin 4 ≃ shapes :=
+    (Fintype.equivFinOfCardEq (by simpa using hcard)).symm
+  let shape (j : Fin 4) := (label j).val
+  have hbound (j : Fin 4) : 0 < (shape j).2 ∧ (shape j).2 < (shape j).1 ∧ (shape j).1 < n :=
+    hshape _ (label j).property
+  have hon (p : Point) (hp : BoardFace n p) :
+      ∃! j, covers (shape j) (turn (label j)) (shift (label j)) p := by
+    obtain ⟨s, hs, hu⟩ := hcover p hp
+    refine ⟨label.symm s, ?_, fun j hj => ?_⟩
+    · simpa only [shape, Equiv.apply_symm_apply] using hs
+    · apply label.injective
+      simpa only [Equiv.apply_symm_apply] using hu (label j) hj
+  obtain ⟨e, t, ht, _, _⟩ := corner_reindex hbound (fun j i => hin (label j) i) hon
+  refine ⟨t, ?_⟩
+  ext s
+  rw [Finset.mem_image]
+  constructor
+  · rintro ⟨j, _, rfl⟩
+    rw [ht]
+    exact (label (e j)).property
+  · intro hs
+    let j := e.symm (label.symm ⟨s, hs⟩)
+    refine ⟨j, Finset.mem_univ _, ?_⟩
+    simp [ht, shape, j]
+
 namespace CornerIndexedTiling
 
 def bottom {n : ℕ} (t : CornerIndexedTiling n) : Prop :=

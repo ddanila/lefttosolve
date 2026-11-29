@@ -276,3 +276,11 @@ sides. The rotation cycles both the boundary face indices and
 the three corner-tile indices, leaving the fourth tile's index
 fixed. Thus the fourth tile in a corner-indexed cover with short
 bases can meet at most one side. [Lean proof](BoundaryClassification.lean).
+
+Every four-shape tiling in the statement with all long bases
+shorter than the board side admits this indexing. Lean chooses
+the unique tile covering each corner face, proves these tiles
+distinct using the full-base criterion, and assigns the
+remaining tile to the fourth position. The reindexing
+preserves the shape set and exact-once coverage, so the
+at-most-one-side result applies to the original tiling.
