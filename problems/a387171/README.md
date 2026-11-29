@@ -209,3 +209,13 @@ the other three contributions. Those three sum to `4t³-t` at side
 of shifted geometric products. It reuses the weighted-assignment
 argument from A299898. The shifts are 6 and 10 and the geometric
 steps are `[3,2,1]` and `[4,3,2,1]` respectively.
+
+`WeightedSeries.lean` derives the formal-series decomposition from
+the exact counts. The formal derivative supplies the factor `n-1`
+for the three-part partitions and the linear, quadratic, and cubic
+coefficients in the split families. `GeneratingFunction.lean`
+proves the stated rational identity by embedding the power series
+in their fraction field and clearing denominators.
+`OrdinaryRecurrence.lean` extracts the degree-13 recurrence at
+every index from 14 onward. Both final theorems use only the
+standard platform axioms.
