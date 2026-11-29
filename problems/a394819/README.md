@@ -186,3 +186,11 @@ of RSS before the run was stopped. A trivial proof with the same imports
 used about 6.78 million KiB. The current bucket code computes the entire
 candidate stream before filtering, so the next experiment should split
 the generation work as well as the deduplication.
+
+`FaroBatches.lean` now proves that streaming candidates directly into a
+bucket's search tree gives the same count as filtering the full list.
+The streamed width-six bucket reached 10,871,056 KiB RSS after 16 seconds
+and was stopped. Both versions still evaluate the entire eight-block
+table inside each bucket check. The next certificate should separate
+the intermediate table from the final joins so the kernel can verify
+and reuse its entries independently.
