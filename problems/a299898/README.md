@@ -264,3 +264,21 @@ the same cycle length from both proposed distances. This is the
 local hypothesis needed to transfer the Bellman recurrence.
 Proving complete cone coverage, agreement on shared faces, and
 the finite Bellman and counting computations remains.
+
+`ConeOverlap.lean` uses the already checked zero-shift instances
+to prove that two cone representations of a lattice point have the
+same positive rays with the same coefficients. It then proves that
+the proposed distance is independent of the cone on shared faces.
+
+`Coverage.lean` proves that every lattice point belongs to at least
+one cone. Take a facet normal maximizing its dot product with the
+point. Each dual-coordinate inequality of the chosen cone is a
+positive multiple of a comparison with another normal, or of the
+signed diagonal used to split one of the two quadrilateral facets.
+The kernel checked all 294 coordinate witnesses. The coverage theorem
+uses only the standard platform axioms.
+
+Regenerate the coverage table with
+`python3 problems/a299898/coverage_certificate.py rcsr.arc --lean`.
+The global Bellman recurrence and shell count still need to be
+assembled from the finite checks.
