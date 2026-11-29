@@ -81,7 +81,14 @@ theorem is `original_binomial_derivative`. It uses only the
 standard checker axioms. The numerical checker now evaluates
 the candidate statement's Entringer recurrence independently
 and agrees with these moments on all 101 published terms.
-The general Entringer-to-derivative identification remains open.
+`Entringer.lean` proves that applying two forward differences to
+row (n+2) gives minus row (n) within the triangle. Newton's forward
+formula then gives a signed binomial recurrence for the row endpoints.
+The theorem `endpoint_unique` shows that this recurrence determines
+every endpoint. The remaining step is to show that the sequence of
+tangent derivatives at odd orders and secant derivatives at even orders
+satisfies it. The corresponding exponential generating function
+identity is ((1-\sin x)(\sec x+\tan x)=\cos x).
 
 `Fraction.lean` proves that the coefficient at index (n) of the
 inverse denominator truncated at depth (d) counts weighted walks
@@ -95,4 +102,5 @@ The Mathlib check used Lean 4.33.1 and Mathlib revision
 `0df444a360eaa60ab8c11dca51a86af692955474`. Compile
 `Moments.lean` to `Moments.olean`, then compile
 `Binomial.lean` and `Fraction.lean` in the pinned Mathlib environment with
-the directory containing that object on `LEAN_PATH`.
+the directory containing that object on `LEAN_PATH`. Compile
+`Entringer.lean` independently in the same Mathlib environment.
