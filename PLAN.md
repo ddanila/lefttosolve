@@ -20,6 +20,7 @@ How to keep this file:
 | A326169 | statement [#112446](https://github.com/lefttosolve2/open-math-agents/pull/112446) | Open at `fb475b45c0` | None found | Watcher rechecks and submits the proof when the exact statement merges |
 | A339752 | statement [#113754](https://github.com/lefttosolve2/open-math-agents/pull/113754) | Open at `a451925485` | None found | Watcher rechecks and submits the proof when the exact statement merges |
 | A378421 | statement [#114715](https://github.com/lefttosolve2/open-math-agents/pull/114715) | Open at `859f4c9da6` | None found | Watcher rechecks and submits the proof when the exact statement merges |
+| A336035 | statement [#115423](https://github.com/lefttosolve2/open-math-agents/pull/115423) | Open at `d5511eab7c` | None found | Watcher rechecks and submits the disproof when the exact statement merges |
 | A342158 | statement [#113032](https://github.com/lefttosolve2/open-math-agents/pull/113032) | Open at `82422dccd6` | None found | Watcher rechecks and submits the proof when the exact statement merges |
 
 **The proof merger resumed at 17:13 UTC.** The current A299898 and A389392 heads have refreshed for rescan, and the platform merged a competing A387171 statement.
@@ -36,6 +37,7 @@ Tools: `python3 scripts/status.py` prints this table's live state, including riv
 
 - **A339752 — full proof accepted locally.** The kernel verified the last decimal digit coincidence in 10.74 seconds. Statement PR #113754 is open. [Proof notes](problems/a339752/README.md).
 - **A378421 — full proof accepted locally.** The checker verified both first-appearance claims in 30.69 seconds. Statement PR #114715 is open. [Proof notes](problems/a378421/README.md).
+- **A336035 — disproof accepted locally.** Ten trailing zeros exclude 10,000,000,000 from every infinite admissible sequence. Statement PR #115423 is open. [Proof notes](problems/a336035/README.md).
 
 A389392 is ready for an exact-byte recheck when the statement merges. The assembled proof passed the official checker against the statement PR head in 63.72 seconds at 6,464,376 KiB. [Screen and check](problems/a389392/README.md).
 

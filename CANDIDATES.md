@@ -49,3 +49,6 @@ Kept so they are not screened twice.
 | A392107, A386477, A387031 | Open PRs found during screening, including #94663, #75979 and #113458 |
 | A399908 | The claimed identity is already stated as the second conjunct of the merged A399907 statement |
 | A354798, A354793, A354767, A328685, A344186, A335412 | Open PRs found during screening, including #107348, #113835, #106199, #98669, #103869 and #111220 |
+| A395970, A346778, A339827, A338451 | Open PRs found during screening, including #89299, #114284, #113483 and #112041 |
+| A288530 | Both conjectures follow by shifting indices and values in the merged A288531 theorem, PR #84922 |
+| A355760 | Direct consequence of Gelfond–Schneider. An irrational algebraic radius would give a transcendental exponential of (2\pi i r), but the lattice coordinates divided by the radius make it algebraic. A rational radius is integral because its square is an integer |
