@@ -173,6 +173,17 @@ are available Gaussian angles. Each uses the difference of two
 grid vectors, which lies in the allowed exponent box. The gaps
 give M chords in one semicircle and hence 2M in a full polygon.
 
+Every Gaussian minor angle is also a sum of consecutive gaps in
+this same circular grid. Given its exponent vector v, choose
+grid vectors u,w with w−u=v by taking the negative and positive
+parts of v. The forward gap from u to w, taken modulo 1, is
+exactly the chord angle. Splitting that arc at the intervening
+grid points expresses its column as a sum of consecutive gap
+columns. Thus the maximum can be found using only consecutive
+gaps. An upper certificate for those gaps automatically bounds
+every original chord. The checker now uses this smaller matrix
+and sorts the grid points by exact rational slopes.
+
 This construction is optimal in the Gaussian minor-arc case
 whenever there is an integer vector a such that y=a/M has the
 same signs and integer parts as x on every nonzero difference

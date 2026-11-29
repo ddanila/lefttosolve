@@ -17,24 +17,36 @@ def generator(prime):
     raise ValueError(f"no first-quadrant generator for {prime}")
 
 
-def chord_column(exponents, generators):
+def quadrant_rotation(exponents, generators):
     real, imag, offset = 1, 0, 0
     for exponent, (a, b) in zip(exponents, generators):
-        if exponent < 0:
-            a, b = b, a
-            offset -= exponent
-        for _ in range(abs(exponent)):
+        for _ in range(exponent):
             real, imag = real * a - imag * b, real * b + imag * a
             if real <= 0:
                 real, imag = imag, -real
                 offset -= 1
-    assert real > 0 and imag > 0
-    return (*exponents, offset)
+    assert real > 0 and imag >= 0
+    return Fraction(imag, real), offset
+
+
+def grid_gap_columns(generators, powers):
+    """Return the normalized angle columns for consecutive grid points."""
+    points = []
+    for vector in product(*(range(power + 1) for power in powers)):
+        slope, offset = quadrant_rotation(vector, generators)
+        points.append((slope, offset, vector))
+    points.sort()
+    assert all(a[0] < b[0] for a, b in zip(points, points[1:]))
+    columns = []
+    for index, (_, offset, vector) in enumerate(points):
+        _, next_offset, next_vector = points[(index + 1) % len(points)]
+        difference = tuple(b - a for a, b in zip(vector, next_vector))
+        columns.append((*difference, next_offset - offset + (index + 1 == len(points))))
+    return list(dict.fromkeys(columns))
 
 
 def semicircle_certificate(generators, powers):
-    vectors = product(*(range(-power, power + 1) for power in powers))
-    columns = [chord_column(v, generators) for v in vectors if any(v)]
+    columns = grid_gap_columns(generators, powers)
     matrix = np.asarray(columns, dtype=int).T
     target = [0] * len(powers) + [1]
     objective = -np.ones(len(columns))
