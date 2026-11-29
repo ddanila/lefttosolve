@@ -1,14 +1,12 @@
+import Statement
 import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Order.Filter.Cofinite
 
 namespace A342158
 
-open Filter
+open OMA.S_oeis_a342158
 
-/-- Decimal prefix with arbitrarily many trailing digits. -/
-def Prefix (q r x : ℕ) : Prop :=
-  0 < q ∧ q < 10 ∧ r < 10 ∧
-    ∃ e m : ℕ, m < 10 ^ e ∧ x = (10 * q + r) * 10 ^ e + m
+open Filter
 
 theorem prefix_large (q r d s B : ℕ) (hq : 0 < q) (hq' : q < 10) (hr : r < 10)
     (hd : 0 < d) (hs : s < d) :
@@ -33,15 +31,6 @@ theorem prefix_large (q r d s B : ℕ) (hq : 0 < q) (hq' : q < 10) (hr : r < 10)
     rw [Nat.mul_comm (base / d + 1) d, Nat.mul_add, Nat.mul_one]
     omega
   rw [he, Nat.mul_comm (base / d + 1) d, Nat.mul_add_mod, Nat.mod_eq_of_lt hs]
-
-/-- The two ways a candidate may follow the previous term. A one-digit
-candidate creates a requirement on the first digit of the following term. -/
-def Admissible (previous x : ℕ) : Prop :=
-  (0 < x ∧ x < 10 ∧ 0 < previous % x) ∨
-    ∃ d r, Prefix d r x ∧ previous % d = r
-
-def Allowed (x : ℕ) : Prop :=
-  (0 < x ∧ x < 10) ∨ ∃ d r, Prefix d r x ∧ r < d
 
 theorem prefix_ten_admissible (previous x : ℕ) (hx : Prefix 1 0 x) :
     Admissible previous x :=

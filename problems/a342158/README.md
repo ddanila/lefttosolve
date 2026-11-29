@@ -29,7 +29,9 @@ positive digit at arbitrarily late indices. Any allowed multidigit term
 then becomes eligible infinitely often. A single digit greater than 1 is
 eligible after a current term of remainder 1, and the sequence starts at 1.
 
-`Range.lean` proves this argument. The remaining formal work is to
-connect its minimal-choice hypothesis to the source's lexicographically
-earliest rule, which can be done by extending any legal choice with an
-unused multidigit term at each subsequent step.
+`Range.lean` proves this argument.  `Greedy.lean` constructs an infinite valid sequence by
+least choice, proves that this sequence is lexicographically earliest,
+and proves the exact range in both directions. The official checker
+accepted the exact [proof](../../proofs/oeis-a342158.lean) with
+[statement](../../statements/oeis-a342158.lean) in 4.10 seconds
+at 1,736,504 KiB peak RSS under the 6 GiB cap.
