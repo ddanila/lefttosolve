@@ -298,6 +298,12 @@ four brought the maximum measured official local check to 5.68 GB and 76 seconds
 Check the platform's reduction arity and allowed declarations before choosing the
 partition; the reduction itself must establish the exact original target.
 
+For A326169, independent top-level proofs of checkpoint fields peaked at
+14,860,372 KiB. Combining the fields into one lawful Boolean equality per
+transition and linking the checkpoints inside one theorem brought the peak
+to 5,884,352 KiB in the four-thread benchmark. Check the batch workflow for its
+separate memory cap.
+
 Keep discovery separate from certification: SMT can prune a candidate model, while
 Lean independently proves its seed, recurrence and final certificate. Large match
 tables can make simp build expensive splitters; use controlled lookup equations or

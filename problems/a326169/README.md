@@ -126,3 +126,10 @@ mating on each interval, and establishes the final periodic claim. This
 variant passed official lint and a compiled smoke test. It is undergoing
 kernel checks with four Lean threads, including a separate run in a 6 GiB
 memory scope with swap disabled.
+
+The grouped proof passed the checker with four Lean threads in 431.66
+seconds at 5,884,352 KiB peak RSS. Its SHA-256 is
+`0927997f89e8f3bddff070179f50c11b36efb9e3aa9da187164fddbbd4cfccbd`.
+The accepted bytes are saved as [the packed proof](../../proofs/oeis-a326169.lean)
+and [the statement](../../statements/oeis-a326169.lean). The separate
+6 GiB scope check is still running.

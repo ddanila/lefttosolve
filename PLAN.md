@@ -23,7 +23,7 @@ Tools: `python3 scripts/status.py` prints this table's live state, including riv
 
 ## In progress
 
-- **A326169 — kernel accepted.** The official checker accepted the full checkpoint and eight-step-cycle proof in 641.84 seconds at 14,860,372 KiB. The batch checker sets a 6 GiB limit. A grouped certificate is in both an uncapped benchmark with four Lean threads and a 6 GiB scope. [Proof notes](problems/a326169/README.md).
+- **A326169 — checked and staged.** The grouped proof passed the checker in 431.66 seconds at 5,884,352 KiB peak RSS with four Lean threads. The exact statement is on the fork branch `oma/oeis-a326169-statement`. GitHub returned 502 when opening the pull request. The watcher is active. [Proof notes](problems/a326169/README.md).
 
 A389392 is ready for an exact-byte recheck when the statement merges. The assembled proof passed the official checker against the statement PR head in 63.72 seconds at 6,464,376 KiB. [Screen and check](problems/a389392/README.md).
 
