@@ -538,6 +538,10 @@ the side bound from signed charge cancellation in each field.
 prime powers. It identifies the signed primitive charge with
 the valuation of the lifted numerator minus that of its
 denominator, and proves that a squared phase congruence forces
-those differences to sum to zero. The remaining link for the
-balance proof is to obtain that congruence from the complex
-phase identity in each squarefree field.
+those differences to sum to zero. `QuadraticPhase.lean` obtains that congruence from the complex phase
+identity by embedding the quadratic order into the complex numbers
+and evaluating it at a lifted root. `BlockBalance.lean` then verifies
+cancellation for any integer-quadrant block in one field, with the
+major arc reversing its charge. The remaining connections are the
+existence of the field blocks and the identification of these
+valuation charges with the entries in the finite score tables.
