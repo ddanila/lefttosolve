@@ -275,3 +275,9 @@ shuffles. The enumeration verifies that these families cover every
 width-six split, with no overlap. In the nested case, swapping the
 two singleton shuffle labels on one side gives literal word equality
 at width six. This provides a second identity to formalize.
+
+Lean also proves the nested rotation, with the two short labels
+exchanged on the right. The proof groups each inner chunk and its
+short label into one outer chunk. It applies to any inner word of
+length `(w - 1) * w`, so it verifies the equality underlying the
+remaining 86 observed width-six collisions.

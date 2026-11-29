@@ -1,4 +1,4 @@
-import FaroWords
+import FaroPermutation
 
 namespace A394819
 
@@ -102,6 +102,115 @@ theorem faro_rotate_constant_blocks (pieces first short last : ℕ) (hp : 0 < pi
   simp only [hfirst ▸ @List.take_append_length _ (List.replicate (pieces+1) first) inner,
     hfirst ▸ @List.drop_append_length _ (List.replicate (pieces+1) first) inner,
     Bool.false_eq_true, if_false, List.take_replicate, min_self, List.append_assoc, List.cons_append]
+
+private theorem weave_prefix (ratio : ℕ) (shortFirst : Bool) (card : ℕ)
+    (short piece long : List ℕ) (hp : piece.length = ratio) :
+    weaveSequential ratio shortFirst (card :: short) (piece ++ long) =
+      (if shortFirst then card :: piece else piece ++ [card]) ++
+        weaveSequential ratio shortFirst short long := by
+  rw [weaveSequential]
+  rw [← hp, List.take_append_length, List.drop_append_length, hp]
+  cases shortFirst <;> simp [List.append_assoc]
+
+private theorem weave_twice_prefix (ratio : ℕ) (shortFirst : Bool) (a b : ℕ)
+    (outer inner piece long : List ℕ) (hp : piece.length = ratio) :
+    weaveSequential (ratio+1) shortFirst (a :: outer)
+        (weaveSequential ratio shortFirst (b :: inner) (piece ++ long)) =
+      (if shortFirst then a :: b :: piece else piece ++ [b, a]) ++
+        weaveSequential (ratio+1) shortFirst outer
+          (weaveSequential ratio shortFirst inner long) := by
+  rw [weave_prefix _ _ _ _ _ _ hp]
+  rw [weave_prefix _ _ _ _ _ _ (by cases shortFirst <;> simp [hp])]
+  cases shortFirst <;> simp [List.append_assoc]
+
+private theorem weave_rotate_twice (ratio pieces a b : ℕ)
+    (first inner last : List ℕ) (hf : first.length = ratio)
+    (hi : inner.length = pieces * ratio) (hl : last.length = ratio) :
+    first ++ weaveSequential (ratio+1) true (List.replicate (pieces+1) a)
+        (weaveSequential ratio true (List.replicate (pieces+1) b) (inner ++ last)) =
+      weaveSequential (ratio+1) false (List.replicate (pieces+1) b)
+        (weaveSequential ratio false (List.replicate (pieces+1) a) (first ++ inner)) ++ last := by
+  induction pieces generalizing first inner with
+  | zero =>
+    have he : inner = [] := List.length_eq_zero_iff.mp (by simpa using hi)
+    subst inner
+    simp only [List.replicate_succ, List.replicate_zero, List.nil_append, List.append_nil]
+    have he_last : last = last ++ [] := (List.append_nil last).symm
+    have he_first : first = first ++ [] := (List.append_nil first).symm
+    conv_lhs => rw [he_last, weave_twice_prefix _ _ _ _ _ _ _ _ hl]
+    conv_rhs => rw [he_first, weave_twice_prefix _ _ _ _ _ _ _ _ hf]
+    simp [weaveSequential, List.append_assoc]
+  | succ pieces ih =>
+    let chunk := inner.take ratio
+    let rest := inner.drop ratio
+    have hle : ratio ≤ inner.length := by
+      rw [hi, Nat.succ_mul]
+      omega
+    have hc : chunk.length = ratio := List.length_take_of_le hle
+    have hr : rest.length = pieces * ratio := by
+      rw [List.length_drop, hi, Nat.succ_mul]
+      omega
+    have hsplit : chunk ++ rest = inner := List.take_append_drop _ _
+    have htail := ih chunk rest hc hr
+    rw [hsplit] at htail
+    have hinput : inner ++ last = chunk ++ (rest ++ last) := by
+      rw [← List.append_assoc, hsplit]
+    simp only [List.replicate_succ (n := pieces+1)]
+    rw [hinput, weave_twice_prefix _ _ _ _ _ _ _ _ hc,
+      weave_twice_prefix _ _ _ _ _ _ _ _ hf]
+    simpa only [if_true, Bool.false_eq_true, if_false, List.cons_append, List.append_assoc, List.nil_append]
+      using congrArg (fun tail => first ++ a :: b :: tail) htail
+
+/-- Rotating through two nested shuffles also exchanges their singleton inputs. -/
+theorem faro_rotate_nested (pieces first a b last : ℕ) (hp : 0 < pieces)
+    (inner : List ℕ) (hlen : inner.length = pieces * (pieces+1)) :
+    List.replicate (pieces+1) first ++
+      faro (List.replicate (pieces+1) a)
+        (faro (List.replicate (pieces+1) b) (inner ++ List.replicate (pieces+1) last)) =
+      faro (faro (List.replicate (pieces+1) first ++ inner) (List.replicate (pieces+1) a))
+        (List.replicate (pieces+1) b) ++ List.replicate (pieces+1) last := by
+  let width := pieces+1
+  let fst := List.replicate width first
+  let sa := List.replicate width a
+  let sb := List.replicate width b
+  let lst := List.replicate width last
+  have hw : 0 < width := by omega
+  have hf : fst.length = width := List.length_replicate
+  have ha : sa.length = width := List.length_replicate
+  have hb : sb.length = width := List.length_replicate
+  have hl : lst.length = width := List.length_replicate
+  have hi : inner.length + width = width * width := by
+    rw [hlen]
+    exact (Nat.succ_mul pieces width).symm
+  have hL : (inner ++ lst).length = width * width := by
+    rw [List.length_append, hl, hi]
+  have hR : (fst ++ inner).length = width * width := by
+    rw [List.length_append, hf, Nat.add_comm, hi]
+  have hshort : width < width * width := by
+    rw [← hi, hlen]
+    exact Nat.lt_add_of_pos_left (Nat.mul_pos hp hw)
+  have hinnerL : (faro sb (inner ++ lst)).length = (width+1)*width := by
+    have h := (faro_perm sb (inner ++ lst) (by omega) (by omega)
+      (Or.inl (by rw [hb, hL]; exact dvd_mul_left _ _))).length_eq
+    simpa only [List.length_append, hb, hL, Nat.add_mul, Nat.one_mul, Nat.add_comm] using h
+  have hinnerR : (faro (fst ++ inner) sa).length = (width+1)*width := by
+    have h := (faro_perm (fst ++ inner) sa (by omega) (by omega)
+      (Or.inr (by rw [ha, hR]; exact dvd_mul_left _ _))).length_eq
+    simpa only [List.length_append, ha, hR, Nat.add_mul, Nat.one_mul] using h
+  have houter : width < (width+1)*width := by
+    rw [Nat.add_mul, Nat.one_mul]
+    omega
+  have hd : width * width / width = width := Nat.mul_div_cancel _ hw
+  have hd' : (width+1)*width / width = width+1 := Nat.mul_div_cancel _ hw
+  change fst ++ faro sa (faro sb (inner ++ lst)) =
+    faro (faro (fst ++ inner) sa) sb ++ lst
+  rw [← faroSequential_eq sa _, ← faroSequential_eq _ sb]
+  simp only [faroSequential, ha, hb, hinnerL, hinnerR, if_pos houter.le,
+    if_neg (Nat.not_le_of_lt houter), hd']
+  rw [← faroSequential_eq sb (inner ++ lst), ← faroSequential_eq (fst ++ inner) sa]
+  simp only [faroSequential, ha, hb, hL, hR, if_pos hshort.le,
+    if_neg (Nat.not_le_of_lt hshort), hd]
+  exact weave_rotate_twice width pieces a b fst inner lst hf hlen hl
 
 private def canonicalFrom (seen : List ℕ) : List ℕ → List ℕ
   | [] => []
