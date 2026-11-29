@@ -709,6 +709,56 @@ and odd-depth parity therefore rule out minimum-depth-ten and
 minimum-depth-eleven births at every power of two from generation
 eight.
 
+### Minimum depth twelve
+
+The [depth-twelve certificate](check_depth_twelve.py) proves an empty
+depth-twelve birth row at each multiple-of-eight reset. The diagonal
+argument uses three reconstruction blocks and one test block. Each
+reconstruction extends the exact retained range by three depths, so
+the first block recovers through depth eight and the next two reach
+depth twelve. The 32-step window is `[j−32,j+12]` by the depth bound
+on backward index shifts. The seven eligible multiples of eight
+over the output residues are −32 through 16. For powers of two,
+the 31-step calculation starts from the outer row at `k−31`,
+supported on multiples of 32. It gives diagonal depth-twelve
+support `{−12,−8,k−4,k}` for `k≥7`, with the two small rows
+checked at the seed. Neither negative index lies in the sector.
+The other two positions have vertical depths four and zero.
+
+The vertical argument uses five reconstruction blocks and one
+test block with the existing two-phase rule. The reconstructed
+ranges extend through depths five, seven, nine, eleven and
+thirteen. For a forward update with depth increase `a=2−dx`,
+the change in `q` lies between `−a` and `2+a`, by
+`|dy|≤1+a`. Persistence obeys the same bounds. A prescribed
+eight-step midpoint insertion from depth zero to eight shifts
+`q` by −8 or 24, also within these bounds over eight steps.
+Along a dependency path the depth increases sum to at most 12.
+Thus after 48 steps the backward window is
+`[q−108,q+12]`. Over the 32 output residues and allowing
+the starting pair offset of 16, only the base multiples
+−96, −64, −32, 0 and 32 can contribute. The certificate checks
+all assignments in both phases.
+
+For powers of two with `k≥63), the vertical calculation starts
+from the outer row at `k−47`, whose shifted ordinates are
+`128i,128i+32` up to the last base `2(k−63)`. After 47
+steps the support has, up to reflection, ordinates
+`k+8,k+10,k+12`, the two ordinates 1 and 3, and groups
+`c−3,c−1,c+1,c+3` at positive multiples `c` of 32 below
+`k`. As before the checks for representative intervals cover
+all windows by translation, with dependency span at most 118.
+The seed verifies the formula at `k=31` and just the first
+three ordinates at `k=15). At `k=7` there are no vertical
+births at this depth.
+
+At vertical depth twelve, the minimum-depth criterion requires
+`y≤k`. This excludes the three outer endpoint ordinates and
+keeps the others. Writing `t=32m` gives `2+4(m−1)=t/8−2`
+cells in the sector, with count zero at generation 16.
+Thus the full minimum-depth-twelve formula holds at powers
+of two from generation 16.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of

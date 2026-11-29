@@ -4,12 +4,12 @@ from itertools import product
 from check_diagonal_depth_six import layers
 
 
-def block(outer):
+def block(outer, max_depth=10, reconstruction_blocks=2):
     on = {(0, j) for j in outer}
-    for _ in range(2):
-        retained, births = list(layers(on, 8, max_depth=10))[-1]
+    for _ in range(reconstruction_blocks):
+        retained, births = list(layers(on, 8, max_depth=max_depth))[-1]
         on = retained | {cell for cell in births if cell[0] == 0}
-    return list(layers(on, 8, max_depth=10))
+    return list(layers(on, 8, max_depth=max_depth))
 
 
 def tenth(row):
