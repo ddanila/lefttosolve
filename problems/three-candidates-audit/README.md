@@ -1410,6 +1410,33 @@ every layer at the four sampled scales from 32 through
 256. The last portion, where both reflected seeds can
 influence the same target, remains to be analyzed.
 
+### Mixed reflection effects at the final layer
+
+For every sector cell through the final transfer step, only the
+local seed and its axis and diagonal reflections can belong to
+its causal neighborhood. The other five are out of range while
+the elapsed time from seeding is at most `t−1`. Thus evolving with
+these three seeds on the same shell and mask gives the exact
+final sector layer.
+
+At the final step, a cell influenced by both reflections must
+have `x≤3t−2` by propagation from the diagonal seed, whose first
+coordinate is `t`. Its sum `x+y≤4t−3` by propagation from the
+axis seed, whose coordinate sum is `t`. In the new octagon this
+gives vertical depth at least `t` and diagonal depth at least
+`2t`. Consequently the two-model stitch remains exact outside
+minimum depth `t` even at the last step. Any difference due to
+combining both reflections is confined to that deep region.
+
+The [overlap check](check_knight_final_overlap.py) compares the
+three-seed layer to the exact sector layer, and compares both
+with the stitched two-seed layers. At all four sampled scales
+from 32 through 256, the three outputs agree with the stitch,
+including inside the possible overlap. This isolates two remaining
+claims for a proof: the pair outputs must have no final births
+beyond depth twenty, and the possible deep overlap must contribute
+no additional births.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
