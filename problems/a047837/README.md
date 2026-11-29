@@ -128,3 +128,36 @@ positive asymptotic result fixes the number of rows. Here the
 number of rows grows with the triangle size. The checker now
 verifies the canonical slack inequalities for every n through
 512 alongside the maximizing-suffix check.
+
+## Complement pairing when (n=3m+1)
+
+In this residue class the suffix has (2m+1) rows and
+(M=(2m+1)^2) entries. Put (C=(M+1)/2) and (h=2m+1).
+Then (L=hC) and (δ=0). The alphabet consists of the center
+(C) and (C-1) complementary pairs ({v,2C-v}).
+
+It suffices to construct just the rows of sizes (m+1,ldots,2m)
+with sum (hC), using at most one member of each complementary
+pair across all these rows. A row of size (p) and its reflected
+entries already use (p) full pairs. Give its companion row the
+reflected entries and another (h-p) unused full pairs. The
+companion then has size (2h-p) and sum
+(2pC-hC+2(h-p)C=hC). There are (m) such row pairs, using
+(mh) complementary pairs altogether. The remaining (m)
+pairs and the center form the row of size (h). The previously
+proved greedy completion fills all rows shorter than the suffix.
+
+Equivalently, the remaining small-row problem asks for disjoint
+sets of signed magnitudes in (1,ldots,C-1), of sizes
+(p=m+1,ldots,2m), whose signed sums are ((h-p)C).
+A restriction to positive signs fails for (m≥5): the two
+rows of sizes (2m-1) and (2m) would use (4m-1) distinct
+positive magnitudes, whose sum is at least (T(4m-1)>3C),
+while their prescribed sums total only (3C).
+
+Run `python3 problems/a047837/check_complement_pairs.py`.
+It solves just the small-row selection, completes the other
+rows by reflection and greedy completion, and checks every
+entry exactly. It succeeds for (m=1,ldots,8), through
+(n=25) in this residue class. A uniform signed selection
+and constructions for the other residue classes remain open.
