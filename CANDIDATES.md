@@ -16,7 +16,6 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
-| A326169 | Langton's ant variant: a(n) = n + 128 for n ≥ 28 | No pull request in any state at 17:35 UTC on 2026-11-29. Reach question open: needs a periodic-highway argument, which may be a finite certificate plus induction |
 | A318946, A318947 | Columns of triangle A318945: rational g.f. and recurrence | Pull-request search did not answer on 2026-11-29 (GitHub errors); untouched on 2026-11-28. Needs the triangle's definition checked for a transfer-matrix route |
 | A322108 | Alternating rectangular spiral distance: g.f. and closed form | Search did not answer on 2026-11-29; untouched on 2026-11-28. Likely a direct case split on n mod 4 |
 | A178113 | a(2n) = A005773(n+1), a(2n+1) = 2a(2n) | Search did not answer on 2026-11-29; untouched on 2026-11-28. Literature search not done; Motzkin-type identities are often published |

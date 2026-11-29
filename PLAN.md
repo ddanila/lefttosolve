@@ -23,6 +23,8 @@ Tools: `python3 scripts/status.py` prints this table's live state, including riv
 
 ## In progress
 
+- **A326169 — finite invariant found.** The literal simulator matches all 54 published mating times. A verified four-step subsystem from iteration 249 yields a mating event in every phase. Formalize the simulator and induction. [Screen and check](problems/a326169/README.md).
+
 A389392 is ready for an exact-byte recheck when the statement merges. The assembled proof passed the official checker against the statement PR head in 63.72 seconds at 6,464,376 KiB. [Screen and check](problems/a389392/README.md).
 
 
