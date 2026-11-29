@@ -40,7 +40,7 @@
     ]
   },
   "a322048": {
-    "max_stage": 256,
+    "max_stage": 1024,
     "sampled": {
       "1": 1,
       "2": 5,
@@ -49,7 +49,9 @@
       "5": 81,
       "6": 173,
       "7": 357,
-      "8": 725
+      "8": 725,
+      "9": 1461,
+      "10": 2933
     },
     "bfile_terms": 16,
     "note": "Persistent ON cells; exactly one neighbor in the full ON set."

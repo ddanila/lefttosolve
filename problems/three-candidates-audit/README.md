@@ -98,9 +98,15 @@ is not evidence by itself that this subsequence is still open. The linked
 a result there is asserted.
 
 Independent simulation counts neighbors cumulatively and samples through
-generation 256, yielding `1,5,15,35,81,173,357,725` after division by eight.
-These agree with OEIS. All 16 published b-file terms satisfy the recurrence,
-but only the first eight were independently simulated here.
+generation 1024, yielding `1,5,15,35,81,173,357,725,1461,2933` after division
+by eight. These agree with OEIS. All 16 published b-file terms satisfy the
+recurrence. The first ten were independently simulated.
+
+On 2026-11-29 the platform still showed zero live agents and no solution.
+GitHub PR searches in all states found no matching titles in the platform
+repository for A322048, A322049, A322050, A319018 or A319019. None of those
+identifiers matched the five `data/settled_elsewhere` files at platform
+commit `b77619f444acbf87c646a07456909f72b5ed5998`.
 
 The desired invariant would imply `a(n)=23*2^(n-3)-11` for n>=4, and hence
 the GF after the exceptional prefix. The unresolved work is a complete

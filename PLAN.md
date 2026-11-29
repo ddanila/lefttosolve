@@ -69,7 +69,15 @@ The one-dimensional family we worked in is taken: every remaining problem from t
   - g.f. (1 − 2x + 16x²) / ((1−x)(1−2x)(1−4x));
   - rules 795, 843 and 859 generate the same sequence.
 
-A third free problem of the same kind, A272706 (Rule 515), is a fallback. The sibling A273313 (Rule 643 itself) is already claimed by an open pull request.
+A272706 (Rule 515) is resolved. Statement #22253 and proof #31069 merged.
+A273313 (Rule 643) also has a merged proof and a later shorter proof (#57522).
+A093511, A263511 and A264797 were screened and already have accepted results
+(#49247, #49923 and #27761 respectively).
+
+A322048 remains a possible candidate. The numeric check now reaches generation
+1024, and the platform still shows no live agent or solution. The proof would
+have to explain the inward growth at powers of two. See the
+[updated audit](problems/three-candidates-audit/README.md).
 
 
 ## A265284 — proof PR #26856 submitted

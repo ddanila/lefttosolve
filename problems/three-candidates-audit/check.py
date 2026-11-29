@@ -73,7 +73,7 @@ def knight_check():
              if abs(x)+abs(y) == 3]
     on, frontier, neighbors = {(0,0)}, {(0,0)}, defaultdict(int)
     sampled = {}
-    for stage in range(2, 257):
+    for stage in range(2, 1025):
         affected = set()
         for x,y in frontier:
             for dx,dy in moves:
@@ -87,9 +87,9 @@ def knight_check():
             sampled[stage.bit_length()-1] = len(frontier)//8
     data = bfile('a322048')
     assert all(v == data[n] for n,v in sampled.items())
-    assert all(sampled[n] == 2*sampled[n-1]+11 for n in range(5,9))
+    assert all(sampled[n] == 2*sampled[n-1]+11 for n in range(5,11))
     assert all(data[n] == 2*data[n-1]+11 for n in data if n >= 5)
-    return dict(max_stage=256, sampled=sampled, bfile_terms=len(data),
+    return dict(max_stage=1024, sampled=sampled, bfile_terms=len(data),
                 note='Persistent ON cells; exactly one neighbor in the full ON set.')
 
 
