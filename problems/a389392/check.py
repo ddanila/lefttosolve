@@ -10,7 +10,7 @@ def rotations(vertices):
         vertices = tuple((-y, x + y) for x, y in vertices)
 
 
-def tiling_count(side):
+def exact_shape_sets(side):
     cells = [
         (3 * x + offset, 3 * y + offset)
         for x in range(side)
@@ -58,7 +58,7 @@ def tiling_count(side):
                 cover(uncovered ^ mask, (*shapes, shape))
 
     cover((1 << len(cells)) - 1, ())
-    return len(solutions)
+    return solutions
 
 
 def coefficients(limit):
@@ -87,7 +87,7 @@ def main():
     series = coefficients(max(expected))
     assert all(series[index] == value for index, value in expected.items())
     for side in range(1, 11):
-        assert tiling_count(side) == expected[side]
+        assert len(exact_shape_sets(side)) == expected[side]
     print(f"Matched {len(expected)} coefficients and independently enumerated sides 1–10.")
 
 

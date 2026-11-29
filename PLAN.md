@@ -28,7 +28,10 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 - **A389392 — statement submitted.** Official lint and the statement
   checker passed. The exact triangular-lattice search reproduces sides
   1–10, and the rational series matches all 200 published terms. The
-  geometric classification and shape-set count remain to prove.
+  full-side construction has an orbit-count formula. Both families
+  agree with the exact shape sets through side 10 and with the series
+  through side 50. Geometric exhaustiveness and split deduplication
+  remain to prove.
   [Statement PR #101688](https://github.com/lefttosolve2/open-math-agents/pull/101688).
   [Screen and check](problems/a389392/README.md).
 

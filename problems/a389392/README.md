@@ -43,3 +43,34 @@ identity of integer formal power series. Official lint and the
 statement checker passed. The checked statement SHA-256 is
 `30075a472c7d96c9aca1c62304c0f1194b9b23b56158bbec52f6d37c4d9aad82`.
 [Statement PR #101688](https://github.com/lefttosolve2/open-math-agents/pull/101688).
+
+## Counting the two constructions
+
+Write the three positive legs as h, k, l with h+k+l=m.
+The three shapes are (h+k,h), (k+l,k), (l+h,l). They are
+distinct unless h=k=l. The shape set determines the leg triple
+up to cyclic rotation. Choose the smallest leg value occurring
+once. The shape with this leg determines the next leg by
+subtracting its leg from its base, and the third follows from m.
+Every admissible cyclic orbit has three elements.
+
+For a full-side extension to side n, append (n,n−m). This is
+the unique shape with base n, so it recovers m and cannot cause
+duplicates between inner sizes. The full-side count is consequently
+the sum over 3 ≤ m < n of
+`(binom(m−1,2) − [3 divides m]) / 3`.
+Its generating function is
+`x/(3(1−x)) · (x³/(1−x)³ − x³/(1−x³))`.
+
+For the split construction, cyclically label the split tile
+first and write h=a+b with a,b positive. The four resulting
+shapes are (a+b+k,a), (b+k,b), (k+l,k), and (l+a+b,l).
+The checker constructs these sets directly and compares their
+union with the exact geometry search through side 10. It checks
+the family counts against the conjectured series through side 50.
+The geometric exhaustiveness of the constructions and the
+general duplicate count for the split family remain open.
+
+```sh
+python3 problems/a389392/check_families.py 50
+```
