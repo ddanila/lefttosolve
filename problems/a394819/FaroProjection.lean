@@ -57,7 +57,7 @@ private theorem all_block_cards (n width : ℕ) :
     rw [ih, List.append_nil, List.range_eq_range', List.range_eq_range']
     simpa [Nat.succ_mul] using (List.range'_append_1 (s := 0) (m := n*width) (n := width))
 
-private theorem label_count_blocks {n width : ℕ} (hw : 0 < width) (labels : List (Fin n))
+theorem label_count_blocks {n width : ℕ} (hw : 0 < width) (labels : List (Fin n))
     (i : Fin n) :
     ((labels.flatMap (blockCards width)).map (fun card => card / width)).count i.val =
       labels.count i * width := by
