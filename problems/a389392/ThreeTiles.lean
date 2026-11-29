@@ -1,6 +1,7 @@
 import Grid
 import Boundary
 import Symmetry
+import FullSide
 
 open OMA.S_oeis_a389392
 
@@ -96,6 +97,71 @@ theorem tile_cannot_cover_three_corners {n b s : ℕ} (hs : 0 < s) (hb : s < b)
   fin_cases turn <;>
     norm_num [region, tileVertexRegion, tileFaceRegion, IndexRegion.contains] at hz hr ht hv <;>
     omega
+
+private theorem board_corner_faces {n : ℕ} (hn : 0 < n) :
+    BoardFace n (1, 1) ∧
+    BoardFace n (3 * ((n : ℤ) - 1) + 1, 1) ∧
+    BoardFace n (1, 3 * ((n : ℤ) - 1) + 1) := by
+  refine ⟨?_, ?_, ?_⟩
+  · exact boardFace_iff_index.mpr ⟨0, 0, 0, by omega, by omega, by simp; omega, by simp⟩
+  · exact boardFace_iff_index.mpr ⟨0, (n : ℤ) - 1, 0, by omega, by omega, by simp, by simp⟩
+  · exact boardFace_iff_index.mpr ⟨0, 0, (n : ℤ) - 1, by omega, by omega, by simp, by simp⟩
+
+private theorem no_one_tile_cover {n : ℕ} (hn : 0 < n)
+    {shape : Fin 1 → Shape} {turn : Fin 1 → Fin 6} {shift : Fin 1 → Point}
+    (hshape : ∀ j, 0 < (shape j).2 ∧ (shape j).2 < (shape j).1)
+    (hin : ∀ j i, inBoard n (place (turn j) (shift j) (corners (shape j) i)))
+    (hcover : ∀ p, BoardFace n p → ∃! j, covers (shape j) (turn j) (shift j) p) : False := by
+  have h (p : Point) (hp : BoardFace n p) : covers (shape 0) (turn 0) (shift 0) p := by
+    obtain ⟨j, hj, _⟩ := hcover p hp
+    simpa only [Subsingleton.elim j (0 : Fin 1)] using hj
+  obtain ⟨hzero, hright, htop⟩ := board_corner_faces hn
+  exact tile_cannot_cover_three_corners (hshape 0).1 (hshape 0).2 _ _ (hin 0)
+    (h _ hzero) (h _ hright) (h _ htop)
+
+/-- No two admissible trapezoids can tile a positive-side triangle. -/
+theorem no_two_tile_cover {n : ℕ} (hn : 0 < n)
+    {shape : Fin 2 → Shape} {turn : Fin 2 → Fin 6} {shift : Fin 2 → Point}
+    (hshape : ∀ j, 0 < (shape j).2 ∧ (shape j).2 < (shape j).1)
+    (hin : ∀ j i, inBoard n (place (turn j) (shift j) (corners (shape j) i)))
+    (hcover : ∀ p, BoardFace n p → ∃! j, covers (shape j) (turn j) (shift j) p) : False := by
+  by_cases hfull : ∃ i, (shape i).1 = n
+  · obtain ⟨i, hi⟩ := hfull
+    obtain ⟨_, _, hinside, hcovered⟩ := remove_full_tile hshape hin hcover i hi
+    have ht := (hshape i).2
+    exact no_one_tile_cover (by omega) (fun j => hshape (i.succAbove j)) hinside hcovered
+  · obtain ⟨hzero, hright, htop⟩ := board_corner_faces hn
+    obtain ⟨i, hi, _⟩ := hcover _ hzero
+    obtain ⟨j, hj, _⟩ := hcover _ hright
+    obtain ⟨k, hk, _⟩ := hcover _ htop
+    have neq (a : Fin 2) (h : (shape a).1 = n) := hfull ⟨a, h⟩
+    have hij : i ≠ j := by
+      rintro rfl
+      exact neq i (two_corner_faces_imply_full_base (hshape i).1 (hshape i).2 _ _ (hin i)
+        (Or.inl ⟨hi, hj⟩))
+    have hjk : j ≠ k := by
+      rintro rfl
+      exact neq j (two_corner_faces_imply_full_base (hshape j).1 (hshape j).2 _ _ (hin j)
+        (Or.inr (Or.inl ⟨hj, hk⟩)))
+    have hki : k ≠ i := by
+      rintro rfl
+      exact neq k (two_corner_faces_imply_full_base (hshape k).1 (hshape k).2 _ _ (hin k)
+        (Or.inr (Or.inr ⟨hk, hi⟩)))
+    omega
+
+/-- Every tile in a positive-side three-tile cover has a short base. -/
+theorem three_tile_bases_short {n : ℕ}
+    {shape : Fin 3 → Shape} {turn : Fin 3 → Fin 6} {shift : Fin 3 → Point}
+    (hshape : ∀ j, 0 < (shape j).2 ∧ (shape j).2 < (shape j).1)
+    (hin : ∀ j i, inBoard n (place (turn j) (shift j) (corners (shape j) i)))
+    (hcover : ∀ p, BoardFace n p → ∃! j, covers (shape j) (turn j) (shift j) p)
+    (j : Fin 3) : (shape j).1 < n := by
+  have hle := tile_base_le_board (hshape j).2.le _ _ (hin j)
+  by_contra! hc
+  have hfull : (shape j).1 = n := by omega
+  obtain ⟨_, _, hinside, hcovered⟩ := remove_full_tile hshape hin hcover j hfull
+  have ht := (hshape j).2
+  exact no_two_tile_cover (by omega) (fun k => hshape (j.succAbove k)) hinside hcovered
 
 /-- A short three-tile cover indexed by its corner tiles. -/
 structure ThreeCornerCover (n : ℕ) where
@@ -408,5 +474,92 @@ theorem shape_family {n : ℕ} (t : ThreeCornerCover n) :
     simp
 
 end ThreeCornerCover
+
+/-- Every exact three-tile cover is a three-leg construction. -/
+theorem any_three_tile_shape_family {n : ℕ} {shape : Fin 3 → Shape}
+    {turn : Fin 3 → Fin 6} {shift : Fin 3 → Point}
+    (hshape : ∀ j, 0 < (shape j).2 ∧ (shape j).2 < (shape j).1)
+    (hin : ∀ j i, inBoard n (place (turn j) (shift j) (corners (shape j) i)))
+    (hcover : ∀ p, BoardFace n p → ∃! j, covers (shape j) (turn j) (shift j) p) :
+    ∃ h k l : ℕ, 0 < h ∧ 0 < k ∧ 0 < l ∧ n = h + k + l ∧
+      Finset.univ.image shape = {(h + k, h), (k + l, k), (l + h, l)} := by
+  classical
+  have hshort a := three_tile_bases_short hshape hin hcover a
+  have hn : 0 < n := Nat.zero_lt_of_lt (hshort 0)
+  obtain ⟨hzero, hright, htop⟩ := board_corner_faces hn
+  obtain ⟨i, hi, _⟩ := hcover _ hzero
+  obtain ⟨j, hj, _⟩ := hcover _ hright
+  obtain ⟨k, hk, _⟩ := hcover _ htop
+  have htwo (a : Fin 3) := two_corner_faces_imply_full_base
+    (hshape a).1 (hshape a).2 (turn a) (shift a) (hin a)
+  have hij : i ≠ j := by
+    rintro rfl
+    exact (hshort i).ne (htwo i (Or.inl ⟨hi, hj⟩))
+  have hjk : j ≠ k := by
+    rintro rfl
+    exact (hshort j).ne (htwo j (Or.inr (Or.inl ⟨hj, hk⟩)))
+  have hki : k ≠ i := by
+    rintro rfl
+    exact (hshort k).ne (htwo k (Or.inr (Or.inr ⟨hk, hi⟩)))
+  let reorder : Fin 3 → Fin 3 := ![i, j, k]
+  have hreorder : Function.Injective reorder := by
+    intro a b he
+    fin_cases a <;> fin_cases b <;> norm_num [reorder] at he ⊢
+    all_goals first
+      | exact (hij he).elim
+      | exact (hij he.symm).elim
+      | exact (hjk he).elim
+      | exact (hjk he.symm).elim
+      | exact (hki he).elim
+      | exact (hki he.symm).elim
+  let e := Equiv.ofBijective reorder ((Fintype.bijective_iff_injective_and_card reorder).mpr
+    ⟨hreorder, rfl⟩)
+  have hc (p : Point) (hp : BoardFace n p) :
+      ∃! a, covers (shape (e a)) (turn (e a)) (shift (e a)) p := by
+    obtain ⟨a, ha, hu⟩ := hcover p hp
+    refine ⟨e.symm a, ?_, fun b hb => ?_⟩
+    · simpa only [Equiv.apply_symm_apply] using ha
+    · apply e.injective
+      simpa only [Equiv.apply_symm_apply] using hu (e b) hb
+  let t : ThreeCornerCover n :=
+    ⟨shape ∘ e, turn ∘ e, shift ∘ e, fun a => ⟨(hshape _).1, (hshape _).2, hshort _⟩,
+      fun a b => hin (e a) b, hc, hi, hj, hk⟩
+  obtain ⟨a, b, c, ha, hb, hc, hn', hfamily⟩ := t.shape_family
+  refine ⟨a, b, c, ha, hb, hc, hn', ?_⟩
+  rw [← hfamily]
+  ext s
+  simp only [Finset.mem_image, Finset.mem_univ, true_and, t, Function.comp_apply]
+  exact ⟨fun ⟨a, ha⟩ => ⟨e.symm a, by simpa using ha⟩, fun ⟨a, ha⟩ => ⟨e a, ha⟩⟩
+
+/-- A four-tile cover containing a full-side tile has the full-side
+construction's shape set. -/
+theorem full_side_shape_family {n : ℕ} {shape : Fin 4 → Shape}
+    {turn : Fin 4 → Fin 6} {shift : Fin 4 → Point}
+    (hshape : ∀ j, 0 < (shape j).2 ∧ (shape j).2 < (shape j).1)
+    (hin : ∀ j i, inBoard n (place (turn j) (shift j) (corners (shape j) i)))
+    (hcover : ∀ p, BoardFace n p → ∃! j, covers (shape j) (turn j) (shift j) p)
+    (pivot : Fin 4) (hfull : (shape pivot).1 = n) :
+    ∃ h k l t : ℕ, 0 < h ∧ 0 < k ∧ 0 < l ∧ 0 < t ∧ n = t + (h + k + l) ∧
+      Finset.univ.image shape = {(n, t), (h + k, h), (k + l, k), (l + h, l)} := by
+  obtain ⟨_, _, hi, hc⟩ := remove_full_tile hshape hin hcover pivot hfull
+  obtain ⟨h, k, l, hh, hk, hl, hsum, hfamily⟩ :=
+    any_three_tile_shape_family (fun j => hshape (pivot.succAbove j)) hi hc
+  let t := (shape pivot).2
+  have ht : 0 < t := (hshape pivot).1
+  have htn : t < n := hfull ▸ (hshape pivot).2
+  have htile : shape pivot = (n, t) := Prod.ext hfull rfl
+  refine ⟨h, k, l, t, hh, hk, hl, ht, by omega, ?_⟩
+  rw [← hfamily, ← htile]
+  ext s
+  simp only [Finset.mem_insert, Finset.mem_image, Finset.mem_univ, true_and]
+  constructor
+  · rintro ⟨j, rfl⟩
+    by_cases he : j = pivot
+    · exact Or.inl (congrArg shape he)
+    · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq he
+      exact Or.inr ⟨k, rfl⟩
+  · rintro (he | ⟨j, he⟩)
+    · exact ⟨pivot, he.symm⟩
+    · exact ⟨pivot.succAbove j, he⟩
 
 end A389392

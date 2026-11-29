@@ -1,4 +1,5 @@
 import Grid
+import Symmetry
 
 open OMA.S_oeis_a389392
 
@@ -144,5 +145,69 @@ theorem remove_full_bottom {n t count : ℕ} (ht : 0 < t) (htn : t < n)
     rcases hexact _ hlarge with ⟨hfull, _⟩ | ⟨_, hrest⟩
     · exact (hnot hfull).elim
     · exact hrest
+
+/-- The long base of every contained tile is at most the board side. -/
+theorem tile_base_le_board {n b s : ℕ} (hb : s ≤ b) (r : Fin 6) (shift : Point)
+    (hin : ∀ i, inBoard n (place r shift (corners (b, s) i))) : b ≤ n := by
+  have h := (tile_vertices_inBoard_iff hb r shift).mp hin
+  fin_cases r <;> norm_num [tileVertexRegion] at h <;> omega
+
+/-- Any full-side tile can be moved to the bottom and removed. The
+remaining tile shapes keep their original indices apart from the removed tile. -/
+theorem remove_full_tile {n count : ℕ} {shape : Fin (count + 1) → Shape}
+    {turn : Fin (count + 1) → Fin 6} {shift : Fin (count + 1) → Point}
+    (hshape : ∀ j, 0 < (shape j).2 ∧ (shape j).2 < (shape j).1)
+    (hin : ∀ j i, inBoard n (place (turn j) (shift j) (corners (shape j) i)))
+    (hcover : ∀ p, BoardFace n p → ∃! j, covers (shape j) (turn j) (shift j) p)
+    (pivot : Fin (count + 1)) (hfull : (shape pivot).1 = n) :
+    ∃ (newTurn : Fin count → Fin 6) (newShift : Fin count → Point),
+      (∀ j i, inBoard (n - (shape pivot).2)
+        (place (newTurn j) (newShift j) (corners (shape (pivot.succAbove j)) i))) ∧
+      ∀ p, BoardFace (n - (shape pivot).2) p →
+        ∃! j, covers (shape (pivot.succAbove j)) (newTurn j) (newShift j) p := by
+  let t := (shape pivot).2
+  have htile : shape pivot = (n, t) := Prod.ext hfull rfl
+  have ht : 0 < t := (hshape pivot).1
+  have htn : t < n := hfull ▸ (hshape pivot).2
+  have remove (r : Fin (count + 1) → Fin 6) (s : Fin (count + 1) → Point)
+      (hi : ∀ j i, inBoard n (place (r j) (s j) (corners (shape j) i)))
+      (hc : ∀ p, BoardFace n p → ∃! j, covers (shape j) (r j) (s j) p)
+      (hr : r pivot = 0) (hs : s pivot = (0, 0)) :
+      ∃ (newTurn : Fin count → Fin 6) (newShift : Fin count → Point),
+        (∀ j i, inBoard (n - t)
+          (place (newTurn j) (newShift j) (corners (shape (pivot.succAbove j)) i))) ∧
+        ∀ p, BoardFace (n - t) p →
+          ∃! j, covers (shape (pivot.succAbove j)) (newTurn j) (newShift j) p := by
+    have hexact (p : Point) (hp : BoardFace n p) :
+        (covers (n, t) 0 (0, 0) p ∧
+          ∀ j, ¬ covers (shape (pivot.succAbove j)) (r (pivot.succAbove j)) (s (pivot.succAbove j)) p) ∨
+        (¬ covers (n, t) 0 (0, 0) p ∧
+          ∃! j, covers (shape (pivot.succAbove j)) (r (pivot.succAbove j)) (s (pivot.succAbove j)) p) := by
+      obtain ⟨j, hj, hu⟩ := hc p hp
+      by_cases he : j = pivot
+      · subst j
+        left
+        refine ⟨by simpa only [htile, hr, hs] using hj, fun k hk => ?_⟩
+        exact Fin.succAbove_ne _ _ (hu _ hk)
+      · right
+        refine ⟨fun hpivot => he (hu _ (by simpa only [htile, hr, hs] using hpivot)).symm, ?_⟩
+        obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq he
+        exact ⟨k, hj, fun l hl => Fin.succAbove_right_injective (hu _ hl)⟩
+    obtain ⟨hinside, hcovered⟩ := remove_full_bottom ht htn
+      (fun j => hshape (pivot.succAbove j)) (fun j i => hi (pivot.succAbove j) i) hexact
+    exact ⟨fun j => r (pivot.succAbove j),
+      fun j => ((s (pivot.succAbove j)).1, (s (pivot.succAbove j)).2 - t),
+      hinside, hcovered⟩
+  have hplace := full_base_placement ht htn (turn pivot) (shift pivot)
+    (fun i => by simpa [htile] using hin pivot i)
+  rcases hplace with ⟨hr, hs⟩ | ⟨hr, hs⟩ | ⟨hr, hs⟩
+  · exact remove turn shift hin hcover (Fin.ext hr) hs
+  · obtain ⟨hi, hc⟩ := rotate_indexed_tiling hin hcover
+    obtain ⟨hi', hc'⟩ := rotate_indexed_tiling hi hc
+    have hturn : turn pivot = 2 := Fin.ext hr
+    exact remove _ _ hi' hc' (by rw [hturn]; decide) (by simp [hs, rotateBoard])
+  · obtain ⟨hi, hc⟩ := rotate_indexed_tiling hin hcover
+    have hturn : turn pivot = 4 := Fin.ext hr
+    exact remove _ _ hi hc (by rw [hturn]; decide) (by simp [hs, rotateBoard])
 
 end A389392

@@ -338,3 +338,16 @@ exactly the shapes (h+k,h), (k+l,k), (l+h,l) in a suitable
 order. This classifies short three-tile covers indexed by their
 corners. The remaining reduction must rule out a full-side tile
 inside a three-tile cover and supply the indexing automatically.
+
+Lean now removes a full-side piece from an arbitrary tile
+index, using a board rotation to move the piece to the bottom.
+A positive triangle has no one- or two-tile trapezoid cover:
+a full-side tile can be removed, and two short tiles cannot
+cover all three corners. It follows that a three-tile cover
+uses only short bases and has three distinct corner tiles.
+
+Lean applies the three-leg classification after reindexing
+the corner tiles. In particular, every four-tile cover with
+a full-side tile has exactly the full-side construction's
+shape set. The converse for covers with no full-side tile
+and the final formal count remain open.
