@@ -46,14 +46,35 @@ def full_side_count(side):
     return total
 
 
+def positive_pairs(side, first_weight, second_weight):
+    return sum(
+        (side - first_weight * first) % second_weight == 0
+        for first in range(1, (side - second_weight) // first_weight + 1)
+    )
+
+
+def split_count(side):
+    degenerate = (
+        2 * positive_pairs(side, 2, 3)
+        + 2 * positive_pairs(side, 1, 3)
+        + positive_pairs(side, 3, 3)
+        - (side % 4 == 0)
+    )
+    repeated = positive_pairs(side, 4, 2)
+    return comb(side - 1, 3) - degenerate - repeated
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("limit", type=int, nargs="?", default=50)
     args = parser.parse_args()
-    expected = coefficients(args.limit)
+    expected = coefficients(max(args.limit, 200))
+    for side in range(1, len(expected)):
+        assert full_side_count(side) + split_count(side) == expected[side], side
     for side in range(1, args.limit + 1):
         full_side, split = full_side_family(side), split_family(side)
         assert len(full_side) == full_side_count(side), side
+        assert len(split) == split_count(side), side
         assert full_side.isdisjoint(split), side
         assert len(full_side) + len(split) == expected[side], side
         if side <= 10:

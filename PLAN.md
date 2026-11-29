@@ -30,8 +30,9 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
   1–10, and the rational series matches all 200 published terms. The
   full-side construction has an orbit-count formula. Both families
   agree with the exact shape sets through side 10 and with the series
-  through side 50. Geometric exhaustiveness and split deduplication
-  remain to prove.
+  through side 50. Lean classifies all split collisions and repeated
+  shapes. The counting formula agrees through side 200. Geometric
+  exhaustiveness remains to prove.
   [Statement PR #101688](https://github.com/lefttosolve2/open-math-agents/pull/101688).
   [Screen and check](problems/a389392/README.md).
 

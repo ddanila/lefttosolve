@@ -68,9 +68,45 @@ shapes are (a+b+k,a), (b+k,b), (k+l,k), and (l+a+b,l).
 The checker constructs these sets directly and compares their
 union with the exact geometry search through side 10. It checks
 the family counts against the conjectured series through side 50.
-The geometric exhaustiveness of the constructions and the
-general duplicate count for the split family remain open.
+The geometric exhaustiveness of the constructions remains open.
 
 ```sh
 python3 problems/a389392/check_families.py 50
 ```
+
+
+## Split duplicates and exclusions
+
+Lean proves that a positive split description produces fewer
+than four distinct shapes exactly in these five cases:
+
+| Conditions | Weight of the free positive parameters |
+| --- | --- |
+| c=a, d=a+b | 3a+2b |
+| c=d=a | 3a+b |
+| c=d=b | a+3b |
+| d=b, c=a+b | 2a+3b |
+| c=d=a+b | 3a+3b |
+
+The second and third cases intersect when all parameters are
+equal, with weight 4a. All other pairs are disjoint by positivity.
+Lean also proves that different admissible descriptions of the
+same side and shape set must be (a,b,a,b) and (b,a,b,a).
+The converse equality holds. With a<b, putting b=a+t counts
+each duplicate once, with weight 4a+2t.
+
+Starting with all positive quadruples, subtract the five
+excluded families, add back their one intersection, and
+subtract the alternating duplicates. This gives the split
+generating function
+
+```text
+x^4/(1-x)^4 - 2*x^5/((1-x^2)*(1-x^3))
+- 2*x^4/((1-x)*(1-x^3)) - x^6/(1-x^3)^2
++ x^4/(1-x^4) - x^6/((1-x^4)*(1-x^2)).
+```
+
+The resulting coefficient counts agree with the constructive
+families through side 50 and with the conjectured total through
+side 200. The cardinality and collision lemmas in
+[Split.lean](Split.lean) use only standard axioms.
