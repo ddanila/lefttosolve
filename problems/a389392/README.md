@@ -149,3 +149,16 @@ Together with integer vertex coordinates and containment in the
 board, these bounds force the placements with rotation zero
 and shift (0,0), or rotation four and shift (0,b), where b
 is the long base. [Lean proof](Boundary.lean).
+
+## Linear bounds for arbitrary placements
+
+Lean reduces the edge tests for every rotation and translation
+to four linear bounds in the tile's local coordinates. It also
+identifies the two orientations of board faces with two ranges
+of integer lattice indices. For either orientation, intersections
+of tile and board constraints reduce to bounds on x, y and x+y.
+Such an intersection contains an integer point exactly when
+both coordinate intervals are nonempty and the sum interval
+meets the sums attainable by those coordinates. This gives a
+finite test for intersection regions without scanning the board
+face by face. [Lean proof](Grid.lean).
