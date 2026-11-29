@@ -31,8 +31,8 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
   prime factors, only 2, 10 and 15 have integral quotients.
   No product of three distinct primes has an integral quotient.
   With four distinct primes, only 5005 does, and its quotient is one.
-  For each fixed number of prime factors, Lean proves that only
-  finitely many squarefree inputs have an integral quotient.
+  Lean proves finiteness of integral-quotient inputs under fixed
+  bounds on the number of distinct prime factors and their exponents.
   Arithmetic verifies all 10,319 positive
   indices in the A351087 b-file. The general target remains open.
   [Proof and check](problems/a400171/README.md).

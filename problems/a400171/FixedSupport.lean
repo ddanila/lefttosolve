@@ -46,64 +46,77 @@ theorem primorial_exceeds_monomial (d C : ℕ) :
         exact Nat.mul_le_mul_right _ hpn
       _ ≤ primorial (r - 1) := hlarge
 
-/-- At a fixed number of distinct factors, only finitely many squarefree
-inputs can satisfy the logarithm divisibility premise. -/
-theorem finite_squarefree_fixed_support (m : ℕ) :
-    {k : ℕ | 1 < k ∧ Squarefree k ∧ k.primeFactors.card = m ∧
+/-- Bounded exponents and a fixed number of distinct prime factors give
+only finitely many inputs with an integral quotient. -/
+theorem finite_fixed_support_bounded_exponents (m E : ℕ) :
+    {k : ℕ | 1 < k ∧ (∀ p, k.factorization p ≤ E) ∧ k.primeFactors.card = m ∧
       primorialLog k ∣ arithmeticDerivative k}.Finite := by
-  obtain ⟨N, hN⟩ := primorial_exceeds_monomial m m
-  refine (Set.finite_Iic (N ^ m)).subset ?_
+  obtain ⟨N, hN⟩ := primorial_exceeds_monomial (E * m) (m * E)
+  refine (Set.finite_Iic (N ^ (E * m))).subset ?_
   intro k hk
-  obtain ⟨hk₁, hsf, hcard, hdvd⟩ := hk
+  obtain ⟨hk₁, hfact, hcard, hdvd⟩ := hk
+  have hk₀ : k ≠ 0 := by omega
+  have hprod : ∏ p ∈ k.primeFactors, p ^ k.factorization p = k := by
+    rw [← Nat.prod_factorization_eq_prod_primeFactors (· ^ ·)]
+    exact Nat.prod_factorization_pow_eq_self hk₀
   have hnonempty : k.primeFactors.Nonempty := by
     by_contra! h
-    have hp := Nat.prod_primeFactors_of_squarefree hsf
-    rw [h, Finset.prod_empty] at hp
+    rw [h, Finset.prod_empty] at hprod
     omega
   let r := k.primeFactors.max' hnonempty
   have hrmem : r ∈ k.primeFactors := Finset.max'_mem _ _
   have hrprime := Nat.prime_of_mem_primeFactors hrmem
-  have hfact (p : ℕ) : k.factorization p ≤ 1 :=
-    (Nat.squarefree_iff_factorization_le_one hsf.ne_zero).mp hsf p
-  have hrone : k.factorization r = 1 := by
-    have hpos := hrprime.factorization_pos_of_dvd hsf.ne_zero (Nat.dvd_of_mem_primeFactors hrmem)
-    have := hfact r
-    omega
-  have hk_r : k ≤ r ^ m := by
+  have hrpos : 0 < k.factorization r :=
+    hrprime.factorization_pos_of_dvd hk₀ (Nat.dvd_of_mem_primeFactors hrmem)
+  have hk_r : k ≤ r ^ (E * m) := by
     calc
-      k = ∏ p ∈ k.primeFactors, p := (Nat.prod_primeFactors_of_squarefree hsf).symm
-      _ ≤ ∏ _p ∈ k.primeFactors, r :=
-        Finset.prod_le_prod' fun p hp => Finset.le_max' _ p hp
-      _ = r ^ m := by simp [hcard]
-  have hderiv : arithmeticDerivative k ≤ m * r ^ m := by
+      k = ∏ p ∈ k.primeFactors, p ^ k.factorization p := hprod.symm
+      _ ≤ ∏ _p ∈ k.primeFactors, r ^ E := by
+        apply Finset.prod_le_prod'
+        intro p hp
+        exact (Nat.pow_le_pow_left (Finset.le_max' _ p hp) _).trans
+          (Nat.pow_le_pow_right hrprime.pos (hfact p))
+      _ = r ^ (E * m) := by simp [hcard, pow_mul]
+  have hderiv : arithmeticDerivative k ≤ m * E * r ^ (E * m) := by
     unfold arithmeticDerivative
     calc
-      _ ≤ ∑ _p ∈ k.primeFactors, r ^ m := by
+      _ ≤ ∑ _p ∈ k.primeFactors, E * r ^ (E * m) := by
         apply Finset.sum_le_sum
         intro p _
         calc
-          k.factorization p * (k / p) ≤ 1 * k :=
+          k.factorization p * (k / p) ≤ E * k :=
             Nat.mul_le_mul (hfact p) (Nat.div_le_self _ _)
-          _ = k := one_mul _
-          _ ≤ r ^ m := hk_r
-      _ = m * r ^ m := by simp [hcard]
+          _ ≤ E * r ^ (E * m) := Nat.mul_le_mul_left E hk_r
+      _ = m * E * r ^ (E * m) := by simp [hcard, mul_assoc]
   have hlog : primorial (r - 1) ≤ primorialLog k := by
     unfold primorialLog
     have hsingle := Finset.single_le_sum (s := k.primeFactors)
       (f := fun p => k.factorization p * primorial (p - 1))
       (fun p _ => Nat.zero_le _) hrmem
-    simpa [hrone] using hsingle
+    have hterm : primorial (r - 1) ≤ k.factorization r * primorial (r - 1) := by
+      simpa using Nat.mul_le_mul_right (primorial (r - 1)) hrpos
+    exact hterm.trans hsingle
   have hDpos : 0 < arithmeticDerivative k := by
     unfold arithmeticDerivative
     have hsingle := Finset.single_le_sum (s := k.primeFactors)
       (f := fun p => k.factorization p * (k / p)) (fun p _ => Nat.zero_le _) hrmem
     have hdiv : 0 < k / r := Nat.div_pos
       (Nat.le_of_dvd (by omega) (Nat.dvd_of_mem_primeFactors hrmem)) hrprime.pos
-    exact (by simpa [hrone] using hdiv : 0 < k.factorization r * (k / r)).trans_le hsingle
+    exact (Nat.mul_pos hrpos hdiv).trans_le hsingle
   have hrN : r < N := by
     by_contra! hrbig
     have hlarge := hN r hrbig
     exact hlarge.not_ge (hlog.trans ((Nat.le_of_dvd hDpos hdvd).trans hderiv))
-  exact hk_r.trans (Nat.pow_le_pow_left hrN.le m)
+  exact hk_r.trans (Nat.pow_le_pow_left hrN.le (E * m))
+
+/-- At a fixed number of distinct factors, only finitely many squarefree
+inputs can satisfy the logarithm divisibility premise. -/
+theorem finite_squarefree_fixed_support (m : ℕ) :
+    {k : ℕ | 1 < k ∧ Squarefree k ∧ k.primeFactors.card = m ∧
+      primorialLog k ∣ arithmeticDerivative k}.Finite := by
+  refine (finite_fixed_support_bounded_exponents m 1).subset ?_
+  intro k hk
+  obtain ⟨hk₁, hsf, hcard, hdvd⟩ := hk
+  exact ⟨hk₁, (Nat.squarefree_iff_factorization_le_one hsf.ne_zero).mp hsf, hcard, hdvd⟩
 
 end A400171

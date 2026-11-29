@@ -89,19 +89,22 @@ and checks the four-prime products below that cutoff.
 The argument applies to squarefree inputs with four prime
 factors. The general quotient conjecture remains open.
 
-## Finiteness at a fixed number of prime factors
+## Finiteness with bounded factorization
 
-For every fixed m, Lean proves that only finitely many squarefree
-inputs greater than one with m prime factors have an integral
-quotient. With largest prime factor r, the derivative is positive
-and at most m·r^m, while the logarithm is at least primorial(r−1).
+Lean proves that for each fixed count m of distinct prime factors
+and each exponent bound E, only finitely many inputs greater than
+one have an integral quotient. With largest prime factor r, the
+input is at most r^(E·m), the derivative is positive and at most
+m·E·r^(E·m), and the logarithm is at least primorial(r−1).
 By induction on the degree, Bertrand's postulate supplies a new
 prime factor in the upper half of the primorial range, proving
 that the primorial eventually exceeds each fixed monomial.
-Divisibility therefore bounds r, which bounds the input by
-squarefreeness. The finiteness theorem leaves the general quotient
-conjecture open.
+Divisibility bounds r and therefore bounds the input.
+
+Taking E = 1 gives the squarefree case. A finite union over
+factor counts also allows m to be an upper bound. The general
+quotient conjecture remains open.
 
 Lean checked [FixedSupport.lean](FixedSupport.lean) against the
-merged statement definitions. The theorem uses only the standard
+merged statement definitions. Both theorems use only the standard
 axioms propext, Classical.choice and Quot.sound.
