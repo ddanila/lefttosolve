@@ -642,6 +642,39 @@ at most four. Since no birth can have odd diagonal depth, the
 minimum-depth-nine count is zero at every power of two from
 generation eight.
 
+### The diagonal depth-ten strip
+
+The [depth-ten certificate](check_diagonal_depth_ten.py) reconstructs
+two eight-step blocks from the outer row alone. As in the depth-eight
+argument, the first reset gives exact occupancy through depth eight.
+In the second reset, retention through depth ten only needs births
+through depth seven, so the reconstructed occupancy is exact through
+depth ten once the known reset births are installed. At multiples of
+eight all positive-depth birth rows through depth eight vanish, and
+depth nine has no births by parity. Inductively assuming depth ten
+also vanishes at the current reset, the third block tests the next one.
+
+The dependency window can be tightened by tracking depth. Each
+backward update decreases the index by at most one. Any positive
+index increment is at most the decrease in depth. For a move this
+follows from `1−dx ≤ 3−dx−dy` since `dy≤2`; for persistence
+the index increases by one while depth decreases by three. Thus
+the 24-step depth-ten output only depends on initial indices
+in `[j−24,j+10]`. For the eight output residues, the multiples
+of eight in this window lie among −24, −16, −8, 0, 8 and 16.
+The certificate checks all 64 assignments and the two initial
+resets from the seed.
+
+For power-of-two rows `k≥31`, the outer row at `k−23` has
+indices in pairs `32i,32i+8` with `0≤32i≤k−31`.
+After 23 steps, the depth-ten support is `{−10,−6,k−4,k}`.
+The certificate verifies the endpoint and interior windows
+using pair intervals through endpoint 224. The seed verifies
+the same support at `k=7,15`. The negative indices lie outside
+the sector. The two other cells have vertical depths four
+and zero, so the diagonal strip adds no minimum-depth-ten births.
+The vertical depth-ten strip remains to be checked.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
