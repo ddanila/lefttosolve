@@ -88,3 +88,20 @@ the same primorial bound for primes from 17 through 95,
 and checks the four-prime products below that cutoff.
 The argument applies to squarefree inputs with four prime
 factors. The general quotient conjecture remains open.
+
+## Finiteness at a fixed number of prime factors
+
+For every fixed m, Lean proves that only finitely many squarefree
+inputs greater than one with m prime factors have an integral
+quotient. With largest prime factor r, the derivative is positive
+and at most m·r^m, while the logarithm is at least primorial(r−1).
+By induction on the degree, Bertrand's postulate supplies a new
+prime factor in the upper half of the primorial range, proving
+that the primorial eventually exceeds each fixed monomial.
+Divisibility therefore bounds r, which bounds the input by
+squarefreeness. The finiteness theorem leaves the general quotient
+conjecture open.
+
+Lean checked [FixedSupport.lean](FixedSupport.lean) against the
+merged statement definitions. The theorem uses only the standard
+axioms propext, Classical.choice and Quot.sound.
