@@ -238,3 +238,24 @@ that the labels seen so far always form a prefix of the final list of
 first appearances, so each emitted index agrees with the original
 normalizer. The 64-word benchmark passed at 7,330,532 KiB RSS and
 9.20 seconds. Statement PR #120615 is still open at the same head.
+
+The expression classes at widths six and seven differ even though the
+nine-block counts agree. `check_width_classes.py` joins two classes when
+the same ordered tree realizes them. For nine blocks it finds 40,140
+one-to-one components, 430 splits, and 430 merges. For eight blocks
+it finds 8,840 one-to-one components and 86 splits.
+
+The enumeration identifies every nine-block merge with the same
+shuffle identity. For constant blocks `first`, `short`, and `last` and
+a six-block word `inner`, it compares
+
+```text
+first ++ faro short (inner ++ last)
+faro (first ++ inner) short ++ last
+```
+
+At width seven the two words coincide, and at width six they represent
+different classes. The same identity accounts for all eight-block
+splits with a five-block inner word and the widths reversed. These
+are computational findings. A structural disproof still needs to
+prove that the full split and merge families balance.
