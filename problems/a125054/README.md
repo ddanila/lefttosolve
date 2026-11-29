@@ -85,10 +85,12 @@ and agrees with these moments on all 101 published terms.
 row (n+2) gives minus row (n) within the triangle. Newton's forward
 formula then gives a signed binomial recurrence for the row endpoints.
 The theorem `endpoint_unique` shows that this recurrence determines
-every endpoint. The remaining step is to show that the sequence of
-tangent derivatives at odd orders and secant derivatives at even orders
-satisfies it. The corresponding exponential generating function
-identity is ((1-\sin x)(\sec x+\tan x)=\cos x).
+every endpoint. `Trigonometric.lean` applies the higher product rule
+to the identity ((1-\sin x)(\sec x+\tan x)=\cos x)
+near zero and proves that these endpoints are the derivatives of
+secant plus tangent at zero. Odd secant derivatives vanish. The tangent
+derivative polynomials identify the remaining odd derivatives with
+the moments of `derivativeStep`.
 
 `Fraction.lean` proves that the coefficient at index (n) of the
 inverse denominator truncated at depth (d) counts weighted walks
@@ -104,3 +106,21 @@ The Mathlib check used Lean 4.33.1 and Mathlib revision
 `Binomial.lean` and `Fraction.lean` in the pinned Mathlib environment with
 the directory containing that object on `LEAN_PATH`. Compile
 `Entringer.lean` independently in the same Mathlib environment.
+
+
+## Draft submission
+
+`Submission.lean` connects the proof to the definitions in PR #68637.
+Run `python3 problems/a125054/pack.py > proofs/oeis-a125054.lean` with
+the output path in the OMA checkout to produce the single-file proof.
+OMA lint passed with the draft statement staged locally. Lean checked
+the packed proof and the official checker's root-qualified type guard
+against the draft declarations with targeted Mathlib imports. The
+solution uses only `propext`, `Classical.choice`, and `Quot.sound`.
+
+- Statement PR head: `62b02eb983b641f2909b5e1bf939de2141abcab1`
+- Draft statement SHA-256: `c42a811e6c6528ecefc8bea1dd4d27c93a975c2a073ffd1a5a36981254a9735f`
+- Packed proof SHA-256: `25e235f7590288136162f7d475003eb9b33307912013b9b7084f7f4e415007d8`
+
+After the statement merges, run the official checker against the
+merged file before submitting the proof PR.
