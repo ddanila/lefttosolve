@@ -1,6 +1,7 @@
 """Reproduce the published binary run-length data without stripping zeros."""
+from argparse import ArgumentParser
 from itertools import groupby
-from urllib.request import urlopen
+from pathlib import Path
 
 
 def next_word(word):
@@ -8,9 +9,11 @@ def next_word(word):
 
 
 if __name__ == "__main__":
-    with urlopen("https://oeis.org/A045999/b045999.txt", timeout=20) as response:
-        published = [tuple(map(int, line.split())) for line in response.read().decode().splitlines()
-                     if line.strip() and not line.startswith("#")]
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("bfile", type=Path, help="Downloaded OEIS b045999.txt")
+    path = parser.parse_args().bfile
+    published = [tuple(map(int, line.split())) for line in path.read_text().splitlines()
+                 if line.strip() and not line.startswith("#")]
     word = "1"
     lengths = []
     for _ in range(4097):

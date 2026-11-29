@@ -18,7 +18,7 @@ or title term. A bounded local Lean search found no matching proof.
 The state is a word. For each maximal run, emit its length modulo two
 and its bit. Keep leading zeros for the next iteration. This yields
 `01` at index 2, so the length is two even though A045998 displays
-the integer 1 there. Run `python3 problems/a045999/check.py` to
+the integer 1 there. Download the linked b-file and run `python3 problems/a045999/check.py b045999.txt` to
 compare the simulation with all 72 OEIS lengths. It also checks the
 observed identity `length(2^p)=3·2^(p−2)+2` for p=4 through 12.
 The identity is a local observation. Publication of a statement
