@@ -74,7 +74,7 @@ Thus the unresolved case is a polygon with no major arc whose
 chords all have Gaussian rotation elements and no diameter.
 A diameter was covered by the semicircle decomposition above.
 
-## Radii with one split prime and a small generating angle
+## Radii with one split prime
 
 Suppose the only prime congruent to 1 modulo 4 dividing R is p,
 with exponent e. Factor the rational unit rotation `exp(iθ)`
@@ -107,6 +107,30 @@ radii. In particular the angle condition is automatic for e=1
 and e=2. When no split prime divides R, the same factorization
 excludes the unresolved Gaussian case altogether.
 
-For several split primes, or when eα ≥ π/2, the reduced angles
-can wrap around the quadrant. The argument above does not bound
-the number of chords of each type in those cases.
+The restriction eα < π/2 can be removed using Farey neighbors.
+Normalize the quadrant to length 1, so x = 2α/π is irrational.
+Every available non-diameter angle is jx+k in (0,1), with
+0 < |j| ≤ e and k an integer. Take the consecutive fractions
+a/b < x < c/d of the Farey sequence of order e. They have
+bc−ad = 1. The mediant y = (a+c)/(b+d) lies in the same open
+interval. Since no fraction of denominator at most e is
+between the neighbors, jy+k is positive whenever jx+k is
+positive for an available angle. Thus the integer score
+
+```text
+j(a+c) + k(b+d)
+```
+
+is at least 1 for each chord. In a complete polygon the
+normalized angles sum to 2, so irrationality gives sums
+of the j's and k's equal to 0 and 2, respectively. The
+total score is 2(b+d), which bounds the number of sides.
+
+The available normalized angles bx−a and c−dx have sum 1
+when taken with multiplicities d and b, respectively.
+This gives a semicircle of b+d chords. Duplicating it
+attains the bound 2(b+d). Consequently the Gaussian
+maximum among polygons without diameters or major arcs is
+even for every radius with a single split prime, whatever
+its exponent. The only remaining case has at least two
+distinct split primes dividing the radius.
