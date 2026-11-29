@@ -369,3 +369,13 @@ quotient vertex, `faceShellEquiv` restricts this equivalence to
 the multiplicities whose weighted sum plus the representative
 distance is the target radius. Lean checks these results with
 only the standard platform axioms.
+
+`FaceSeries.lean` orders the active rays of each chart, proves
+that functions on those rays correspond to the weighted lists in
+`RaySeries.lean`, and identifies each coefficient with the
+corresponding face sphere's cardinality. `ShellSeries.lean` sums
+these cardinalities by quotient vertex and face. Lean proves
+that the resulting finite sum of ray products is the statement's
+generating function, given the verified cone-pair theorem and the
+finite Bellman premise. Reducing that sum to the published rational
+function and deriving the other formulas remain.
