@@ -155,3 +155,19 @@ binary word rule. The checker verifies the compressed epoch
 states and block transitions for the first twelve epochs.
 The source question remains whether this is the formula
 conjectured in the 1999 reference.
+
+## Lean verification
+
+`RunLengths.lean` models the literal words with leading zeros and
+proves the first-pair growth rule for every step after the seed.
+Lean 4.33.1 accepted it using only the core library. The theorem
+`BinaryRunLengths.word_growth` uses the axioms `propext` and
+`Quot.sound`. Evaluating the Lean model reproduced all 72 published
+lengths. Run `lean problems/a045999/RunLengths.lean` with the pinned
+toolchain.
+
+The paper search reached the digitized volume's catalog record
+but did not recover page 25. The local Lean work proves the
+first-pair theorem about the published sequence. The formal bridge
+to the XOR recurrence and doubling epochs still needs work, and
+the exact published conjecture remains unverified.
