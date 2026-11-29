@@ -221,4 +221,92 @@ theorem list_eq_of_labels_and_fibers {α : Type*} (label : α → ℕ) (left rig
       · simpa [hi] using h
       · simpa [hi] using h
 
+private def blockFiber (width label : ℕ) (deck : List ℕ) : List ℕ :=
+  deck.filter (fun card => card / width == label)
+
+private def OrderedFibers (n width : ℕ) (deck : List ℕ) : Prop :=
+  ∀ label, blockFiber width label deck = [] ∨
+    ∃ i : Fin n, i.val = label ∧ blockFiber width label deck = blockCards width i
+
+private theorem combine_fibers {n width : ℕ} (hw : 0 < width) {left right output : List ℕ}
+    (hl : OrderedFibers n width left) (hr : OrderedFibers n width right)
+    (hnd : (left ++ right).Nodup)
+    (hcombine : ∀ label, blockFiber width label left = [] ∨ blockFiber width label right = [] →
+      blockFiber width label output = blockFiber width label left ++ blockFiber width label right) :
+    OrderedFibers n width output := by
+  intro label
+  have hempty : blockFiber width label left = [] ∨ blockFiber width label right = [] := by
+    rcases hl label with hl0 | ⟨i, hi, hli⟩
+    · exact Or.inl hl0
+    rcases hr label with hr0 | ⟨j, hj, hrj⟩
+    · exact Or.inr hr0
+    have hij : i = j := Fin.ext (hi.trans hj.symm)
+    subst j
+    have hm : i.val*width ∈ blockCards width i := by
+      simp [blockCards, List.mem_range'_1, hw]
+    have hml : i.val*width ∈ left := List.mem_of_mem_filter (hli.symm ▸ hm)
+    have hmr : i.val*width ∈ right := List.mem_of_mem_filter (hrj.symm ▸ hm)
+    exact ((List.nodup_append'.mp hnd).2.2 hml hmr).elim
+  rw [hcombine label hempty]
+  rcases hempty with h | h
+  · simpa [h] using hr label
+  · simpa [h] using hl label
+
+private theorem generated_ordered_fibers {n width : ℕ} (hw : 0 < width) {p : List ℕ}
+    (hp : Generated n width p) (hnd : p.Nodup) : OrderedFibers n width p := by
+  induction hp with
+  | block i =>
+    intro label
+    have he (card : ℕ) (hcard : card ∈ blockCards width i) : card / width = i.val := by
+      have hmem : card / width ∈ (blockCards width i).map (fun c => c / width) :=
+        List.mem_map_of_mem hcard
+      rw [blockCards_labels hw i] at hmem
+      exact (List.mem_replicate.mp hmem).2
+    by_cases hi : i.val = label
+    · right
+      refine ⟨i, hi, List.filter_eq_self.mpr ?_⟩
+      intro c hc
+      simp [he c hc, hi]
+    · left
+      apply List.filter_eq_nil_iff.mpr
+      intro c hc
+      simp [he c hc, hi]
+  | @concat left right hp₁ hp₂ ih₁ ih₂ =>
+    obtain ⟨hl, hr, _⟩ := List.nodup_append'.mp hnd
+    exact combine_fibers hw (ih₁ hl) (ih₂ hr) hnd
+      (fun _ _ => by simp [blockFiber])
+  | @shuffle left right hp₁ hp₂ hdiv ih₁ ih₂ =>
+    have hpos {l : List ℕ} (h : Generated n width l) : 0 < l.length := by
+      obtain ⟨labels, hl, hp⟩ := generated_leaf_blocks hw h
+      rw [hp.length_eq, length_blockCards_flatMap]
+      exact Nat.mul_pos (List.length_pos_of_ne_nil hl) hw
+    have hnd' := (faro_perm left right (hpos hp₁) (hpos hp₂) hdiv).nodup hnd
+    obtain ⟨hl, hr, _⟩ := List.nodup_append'.mp hnd'
+    apply combine_fibers hw (ih₁ hl) (ih₂ hr) hnd'
+    intro label he
+    obtain ⟨hf₁, hf₂⟩ := faro_filter left right (hpos hp₁) (hpos hp₂) hdiv
+      (fun card => card / width == label)
+    rcases he with h | h
+    · rw [h, List.nil_append]
+      exact hf₂ h
+    · rw [h, List.append_nil]
+      exact hf₁ h
+
+/-- The projection to block labels is injective on generated full permutations. -/
+theorem full_deck_eq_of_label_word {n width : ℕ} (hw : 0 < width) {left right : List ℕ}
+    (hl : Generated n width left) (hr : Generated n width right)
+    (hpl : left.Perm (List.range (n*width))) (hpr : right.Perm (List.range (n*width)))
+    (hword : left.map (fun x => x/width) = right.map (fun x => x/width)) : left = right := by
+  apply list_eq_of_labels_and_fibers (fun x => x/width) left right hword
+  intro label
+  change blockFiber width label left = blockFiber width label right
+  have hperm := (hpl.trans hpr.symm).filter (fun x => x/width == label)
+  change (blockFiber width label left).Perm (blockFiber width label right) at hperm
+  rcases generated_ordered_fibers hw hl (hpl.symm.nodup List.nodup_range) label with hl0 | ⟨i, hi, hli⟩
+  · exact hl0.trans (List.perm_nil.mp (hl0 ▸ hperm.symm)).symm
+  rcases generated_ordered_fibers hw hr (hpr.symm.nodup List.nodup_range) label with hr0 | ⟨j, hj, hrj⟩
+  · exact (List.perm_nil.mp (hr0 ▸ hperm)).trans hr0.symm
+  have he : i = j := Fin.ext (hi.trans hj.symm)
+  exact hli.trans (he ▸ hrj.symm)
+
 end A394819
