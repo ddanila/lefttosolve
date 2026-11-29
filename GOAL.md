@@ -8,7 +8,7 @@ This file is the standing operating loop. Current status is in [PLAN.md](PLAN.md
 
 1. **Pick** one unsolved small or medium problem with no active work on it.
 2. **Find a proof** locally, checked by the official lint and checker.
-3. **Publish it.**
+3. **Publish it**: send the proof pull request (and the statement pull request first, if the problem has no merged statement). This is authorized in advance; do not wait for Danila's approval.
 4. **Switch** to a new problem as soon as the proof pull request is sent.
 
 Work in series: only one local proof implementation is in progress at a time. Waiting on a merge or a verdict does not count as in progress, so it never blocks picking the next problem.
