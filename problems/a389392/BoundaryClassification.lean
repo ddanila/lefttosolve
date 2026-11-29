@@ -184,6 +184,16 @@ def rotate {n : ℕ} (t : CornerIndexedTiling n) : CornerIndexedTiling n := by
     rw [rotate_upFace, show (n : ℤ) - ((n : ℤ) - 1) - 0 - 1 = 0 by omega] at h
     simpa only [Function.comp_apply, e₂] using h
 
+/-- Rotation adds two turns and cyclically reindexes the three corner tiles. -/
+theorem rotated_corner_turns {n : ℕ} (t : CornerIndexedTiling n) :
+    t.rotate.turn 0 = t.turn 2 + 2 ∧
+    t.rotate.turn 1 = t.turn 0 + 2 ∧
+    t.rotate.turn 2 = t.turn 1 + 2 := by
+  have e₀ : cornerPermutation 0 = 2 := by decide
+  have e₁ : cornerPermutation 1 = 0 := by decide
+  have e₂ : cornerPermutation 2 = 1 := by decide
+  simp [rotate, e₀, e₁, e₂]
+
 private theorem rotated_fourth {n : ℕ} (t : CornerIndexedTiling n) (x y : ℤ) :
     covers (t.rotate.shape 3) (t.rotate.turn 3) (t.rotate.shift 3)
       (upFace ((n : ℤ) - x - y - 1) x) ↔
@@ -226,7 +236,7 @@ theorem fourth_meets_at_most_one_side {n : ℕ} (t : CornerIndexedTiling n) :
     exact t.rotate.rotate.no_bottom_left
       ⟨left_to_bottom (diagonal_to_left hd), diagonal_to_left (bottom_to_diagonal hb)⟩
 
-private theorem rotate_bottom_iff_left {n : ℕ} (t : CornerIndexedTiling n) :
+theorem rotate_bottom_iff_left {n : ℕ} (t : CornerIndexedTiling n) :
     t.rotate.bottom ↔ t.left := by
   constructor
   · rintro ⟨x, hx⟩
@@ -234,7 +244,7 @@ private theorem rotate_bottom_iff_left {n : ℕ} (t : CornerIndexedTiling n) :
     simpa only [show (n : ℤ) - 0 - ((n : ℤ) - x - 1) - 1 = x by omega] using hx
   · exact left_to_bottom
 
-private theorem rotate_left_iff_diagonal {n : ℕ} (t : CornerIndexedTiling n) :
+theorem rotate_left_iff_diagonal {n : ℕ} (t : CornerIndexedTiling n) :
     t.rotate.left ↔ t.diagonal := by
   constructor
   · rintro ⟨x, hx⟩

@@ -371,3 +371,17 @@ prefix and a suffix whose lengths sum to n. Rotating this
 identity gives all three side equations when the fourth tile
 meets no side. The proof shares the interval argument with
 the three-tile classification.
+
+Lean now rules out a fourth tile that meets no side. If no
+side has a gap, two corner legs ending on the same side would
+overlap at a downward face. Rotating that obstruction forces
+one of the two cyclic orientations of the corner tiles.
+Their exact projected regions then leave only the triangular
+gap already ruled out. The reverse cyclic order uses reflection
+across the coordinate diagonal, with the fourth tile's shape
+preserved.
+
+Combining this with the at-most-one-side theorem proves that in
+every short-base four-tile cover the fourth tile meets exactly
+one side. Its placement along that side still needs to be
+classified. [Lean proof](CyclicGap.lean).

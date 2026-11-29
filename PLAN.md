@@ -46,7 +46,7 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
   Lean restricts each corner to two placements and proves that a tile
   covering two corners must have a full-length base. For a cover with
   shorter bases and three distinct corner tiles, Lean proves the fourth
-  meets at most one side. Lean classifies every three-tile cover and
+  meets exactly one side. Lean classifies every three-tile cover and
   proves the converse for four-tile covers containing a full-side tile.
   The short-base converse and formal count remain open.
   [Statement PR #101688](https://github.com/lefttosolve2/open-math-agents/pull/101688).
