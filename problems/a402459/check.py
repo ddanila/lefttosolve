@@ -13,6 +13,7 @@ from flint import fmpz
 def table_factors(path):
     source = path.read_text(encoding="latin1")
     table = source[source.index("    Table 3- "):source.index("    Table 5- ")]
+    table = re.sub(r"\\\n[ \t]+", "", table)
     table = re.sub(r"\([^)]*\)", "", table)
     table = re.sub(r"^\s*[0-9]+\s+", "", table, flags=re.M)
     candidates = set(map(int, re.findall(r"(?<![A-Za-z0-9])[0-9]{2,}(?![A-Za-z0-9])", table)))
@@ -22,7 +23,7 @@ def table_factors(path):
 def split(value, pool):
     factors = []
     for p in pool:
-        if p * p > value:
+        if p > value:
             break
         multiplicity = 0
         while value % p == 0:
@@ -55,17 +56,42 @@ def divisors(factors):
     return result
 
 
+def has_digit_two(value):
+    while value:
+        if value % 3 == 2:
+            return True
+        value //= 3
+    return False
+
+
+@cache
+def allowed_suffixes(remainder, modulus):
+    inverse_two = pow(2, -1, modulus)
+    result = bytearray(modulus)
+    for d in range(1, modulus):
+        if d % 3:
+            x = (remainder * pow(d, -1, modulus) - d) * inverse_two % modulus
+            result[d] = not has_digit_two(x * x % modulus)
+    return result
+
+
 def counterexample(length, repunit, factors):
     cut = len(factors) // 2
     right = sorted(divisors(factors[cut:]))
+    modulus = 3**10
+    suffixes = allowed_suffixes(repunit % modulus, modulus)
+    right_residues = [b % modulus for b in right]
     lower = isqrt(repunit // 6)
     upper = isqrt((repunit - 1) // 4)
     square_min = 3 ** (length - 1)
     for a in divisors(factors[:cut]):
+        a_residue = a % modulus
         first = bisect_right(right, lower // a)
         last = bisect_right(right, upper // a)
-        for b in right[first:last]:
-            d = a * b
+        for i in range(first, last):
+            if not suffixes[a_residue * right_residues[i] % modulus]:
+                continue
+            d = a * right[i]
             e = repunit // d
             if (e - d) % 2:
                 continue
@@ -73,10 +99,7 @@ def counterexample(length, repunit, factors):
             square = x * x
             if not square_min <= square < 3 * square_min:
                 continue
-            digits = square
-            while digits and digits % 3 != 2:
-                digits //= 3
-            if not digits:
+            if not has_digit_two(square):
                 return x, (e + d) // 2
     return None
 

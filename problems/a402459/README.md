@@ -21,17 +21,22 @@ as a pool of candidate factors. It reconstructs each factorization by
 exact division and proves primality of every used factor with FLINT
 before claiming an exclusion. It enumerates divisors in the narrow
 window by pairing the divisor lists of two disjoint factor groups.
+Before reconstructing a candidate square, it checks the ten lowest
+ternary digits using the divisor residue modulo 3^10. All repunit
+divisors are units modulo 3^10. The complementary divisor is therefore
+R times the inverse of d, and the square suffix follows by dividing
+their difference by 2 modulo 3^10.
 It then tests the exact ternary length and excludes any square
 containing digit 2. Lengths with incomplete factorization are listed
 as unresolved. [FLINT primality routine](https://flintlib.org/doc/fmpz/fmpz_is_prime.html).
 
-The checked range 129–300 had complete factorizations and no
+The checked range 129–400 had complete factorizations and no
 counterexample at any length. This verifies a finite part of H2
 outside Lean. The unrestricted H2 target remains open.
 
 ```sh
 curl -fsS https://homes.cerias.purdue.edu/~ssw/cun/pmain1126.txt -o /tmp/lts-cun-main.txt
-uv run --with python-flint python check.py /tmp/lts-cun-main.txt 129 300
+uv run --with python-flint python check.py /tmp/lts-cun-main.txt 129 400
 ```
 
 Input SHA-256 for this run was

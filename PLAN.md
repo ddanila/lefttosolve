@@ -18,9 +18,9 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
-- **A402459 — checked through 300 ternary digits.** The platform has
+- **A402459 — checked through 400 ternary digits.** The platform has
   a Lean proof through 128 digits. An independent factor-pair search
-  with certified prime factorizations excludes lengths 129–300.
+  with certified prime factorizations excludes lengths 129–400.
   The unrestricted H2 target remains open.
   [Reproducible check](problems/a402459/README.md).
 
