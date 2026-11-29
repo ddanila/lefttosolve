@@ -166,6 +166,40 @@ the boundary counts alone would leave open the possibility that a cell
 turns on in the interior. Generation 16 has count 35 and can be checked
 separately as the base for the recurrence at generation 32.
 
+### Exact computation in a moving boundary strip
+
+For either supporting form `L(x,y)=x` or `L(x,y)=x+y`, let `c` be
+its maximum increment under a knight move (2 or 3). At generation `t`,
+the depth of `q` relative to that supporting line is
+`d=c(t−1)−L(q)`. If `q` is in the strip through depth `D`, its
+predecessor `q−v` at generation `t−1` has depth `d−c+L(v) ≤ d`.
+Its own previous state has depth `d−c ≤ d` as well. A negative depth
+is outside the attainable region. Consequently the full strip
+evolves exactly from the previous strip, and dropping old cells
+beyond the moving cutoff cannot affect any later strip update.
+
+This recurrence is triangular in the depth. At a given depth, exactly
+two moves attain `L(v)=c`. All other contributions, including
+persistence of an existing ON cell, come from strictly smaller depths.
+The depth-zero Pascal recurrence is the homogeneous first case. For
+positive depth, a previously ON target stays ON. For a previously OFF
+target, if the shallower neighbor count is zero the two same-depth bits
+combine by XOR, if it is one they must both be zero, and if it is at
+least two there is no birth. The two supporting strips can be evolved
+independently and their union in the sector gives the births through
+depth `D` without double-counting their overlap.
+
+For the diagonal form, depth 1 is empty at every generation. The
+nonmaximal move increments are 1, −1 and −3, giving depths at most −1
+in the preceding layer. Persistence would also require negative depth.
+The two same-depth inputs start empty and remain empty by induction.
+
+The audit compares the full-grid and strip birth sets on both supporting
+lines through depth 20 at every generation through 128. This recurrence
+reduces the proof of the observed shallow counts to a fixed number of
+depths. A separate argument must still eliminate births in the region
+outside both strips at powers of two.
+
 Assessment: worthwhile backup if seeking a difficult automaton project;
 not a quick follow-on to the earlier rule proofs.
 

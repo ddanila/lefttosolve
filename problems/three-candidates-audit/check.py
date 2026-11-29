@@ -68,11 +68,32 @@ def digit_check():
                 cycle_seed_206_to_221=terms[205:221])
 
 
+def knight_strip_layers(moves, linear_form, max_depth, max_stage):
+    """Yield births in a moving strip along one supporting line."""
+    speed = max(linear_form(dx, dy) for dx, dy in moves)
+    on = {(0, 0)}
+    for stage in range(2, max_stage + 1):
+        boundary = speed * (stage - 1)
+        cutoff = boundary - max_depth
+        neighbors = Counter()
+        for x, y in on:
+            for dx, dy in moves:
+                position = (x + dx, y + dy)
+                if linear_form(*position) >= cutoff:
+                    neighbors[position] += 1
+        births = {p for p, count in neighbors.items() if count == 1 and p not in on}
+        on = {p for p in on if linear_form(*p) >= cutoff} | births
+        yield births
+
+
 def knight_check():
     moves = [(x,y) for x in (-2,-1,1,2) for y in (-2,-1,1,2)
              if abs(x)+abs(y) == 3]
     on, frontier, neighbors = {(0,0)}, {(0,0)}, defaultdict(int)
     sampled = {}
+    strip_limit = 128
+    vertical = knight_strip_layers(moves, lambda x, y: x, 20, strip_limit)
+    diagonal = knight_strip_layers(moves, lambda x, y: x + y, 20, strip_limit)
     for stage in range(2, 1025):
         affected = set()
         for x,y in frontier:
@@ -82,6 +103,10 @@ def knight_check():
                 affected.add(p)
         frontier = {p for p in affected if p not in on and neighbors[p] == 1}
         on.update(frontier)
+        if stage <= strip_limit:
+            radius = stage - 1
+            assert next(vertical) == {p for p in frontier if p[0] >= 2 * radius - 20}
+            assert next(diagonal) == {p for p in frontier if sum(p) >= 3 * radius - 20}
         if stage & (stage-1) == 0:
             assert len(frontier) % 8 == 0
             sampled[stage.bit_length()-1] = len(frontier)//8
