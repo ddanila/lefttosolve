@@ -194,6 +194,6 @@ Every old position becomes its XOR with the position four
 places to its right, treating positions beyond the ghost as
 zero. In a growing block the two new sites are the complements
 of the old third and fourth bits. This is the coefficient
-version of the polynomial update in the paper proof.
+version of the polynomial update in the proof above.
 The audited four-step theorems depend only on `propext`.
 The symbolic epoch induction still needs formalization.
