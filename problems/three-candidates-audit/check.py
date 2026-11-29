@@ -86,6 +86,39 @@ def knight_strip_layers(moves, linear_form, max_depth, max_stage):
         yield births
 
 
+def knight_interior_is_sealed(radius, moves, on, frontier, neighbors):
+    """Test whether any future birth chain can cross into depth greater than 20."""
+    def depth(position):
+        x, y = map(abs, position)
+        return min(2 * radius - max(x, y), 3 * radius - x - y)
+
+    def passable(position):
+        return depth(position) >= 0 and position not in on and neighbors.get(position, 0) < 2
+
+    # Any step arriving from outside the octagon enters at depth at most six.
+    fringe = set()
+    edge = 2 * radius
+    for x in range(edge + 1):
+        top = min(edge, 3 * radius - x)
+        bottom = 0 if x >= edge - 6 else max(0, min(edge - 6, 3 * radius - x - 6))
+        for y in range(bottom, top + 1):
+            fringe.update((sign_x * x, sign_y * y)
+                          for sign_x in (-1, 1) for sign_y in (-1, 1))
+    fringe.update((x + dx, y + dy) for x, y in frontier for dx, dy in moves)
+    reached = {position for position in fringe if passable(position)}
+    pending = list(reached)
+    while pending:
+        x, y = pending.pop()
+        if depth((x, y)) > 20:
+            return False
+        for dx, dy in moves:
+            neighbor = (x + dx, y + dy)
+            if neighbor not in reached and passable(neighbor):
+                reached.add(neighbor)
+                pending.append(neighbor)
+    return True
+
+
 def knight_check():
     moves = [(x,y) for x in (-2,-1,1,2) for y in (-2,-1,1,2)
              if abs(x)+abs(y) == 3]
@@ -129,6 +162,7 @@ def knight_check():
                     if p[0] == 2 * radius or sum(p) == 3 * radius} == (
                         vertical_edge | diagonal_edge)
             if stage >= 32:
+                assert knight_interior_is_sealed(radius, moves, on, frontier, neighbors)
                 depths = Counter(min(2 * radius - x, 3 * radius - x - y)
                                  for x, y in sector)
                 assert depths == {

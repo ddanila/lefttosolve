@@ -1032,6 +1032,38 @@ least two row-`k` parents. At the generation-256 sample there are
 ON cells first. Both kinds of multiple arrivals matter. The
 moving-strip recurrences do not cover these deeper branches.
 
+### A permanent barrier around the sampled interiors
+
+At a fixed generation, call a currently OFF cell passable if
+it has at most one ON neighbor. Every future birth must be
+passable at that fixed generation, because its neighbor count
+never decreases. The unique-parent argument gives a path of
+future births from the current birth layer to any later birth.
+Such a path cannot pass through an already ON cell after it leaves
+the current layer.
+
+Fix the current outer octagon. A path can enter it from outside only
+at depth at most six. Start a reachability search at all passable
+cells of depth at most six and all passable knight neighbors of the
+current birth layer. Restrict paths to passable cells in the octagon.
+If the search never reaches depth greater than twenty, no future
+birth can occur there. For a path that leaves and reenters the
+octagon, use its last entry as the start of the path segment in
+the search. This proves permanence even though passability
+ignores future collisions and overestimates which paths can occur.
+
+The audit tests this barrier at each sampled power of two from
+32 through 1024. For each passing sample, every cell deeper
+than twenty in the fixed octagon is already in its final state.
+The reachability test only needs shallow data if the current birth
+layer is known: any first crossing from depth at most twenty
+lands by depth 26, and its neighbor count can be read from the
+same generation's strips through depth 32. Thus one can try
+proving the barrier for all powers using strip data. The barrier
+at a preceding power would then remove its frozen core from
+the next power's interior problem, leaving an intervening
+annulus to analyze.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
