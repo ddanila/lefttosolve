@@ -88,3 +88,32 @@ quotients. The factorial period and the number of labeled trees
 make this procedure practical only for small block counts.
 The exhaustive tail checks for one through five blocks give
 1, 4, 36, 552, and 10,320 outputs, respectively.
+
+### Smaller periods for comparing two trees
+
+A pair comparison can use a smaller period than the common factorial
+period. For each leaf, start with the rational coefficient pair
+`(A,B) = (0,1)` for the position displacement under changes in block
+size and occurrence index. A concatenation adds the left child's
+block count to `A` on the right child and leaves the pair unchanged
+on the left. A Faro step from a child with `m` blocks to a parent with
+`s` blocks multiplies both coefficients by `s/m`. Record the least
+common multiple of the denominators of both coefficients at every
+intermediate node, over all leaves of the tree.
+
+If `D` is a multiple of this tree period, changing either input by
+`D` shifts the output by exactly `AD` or `BD`. For a longer Faro
+child with ratio `r`, the incoming displacement `d` and outgoing
+displacement `(r+1)d/r` are both integers, so `r` divides `d`.
+This makes the shift commute with the floor operation. The shorter
+child has an integer multiplier and needs no floor argument.
+
+Two trees may therefore be compared at the least common multiple of
+their own periods. If a block size is at least twice that period,
+each occurrence-index residue has two consecutive quotient values
+available. A mismatch of occurrence slopes for the same label then
+rules out equality at that size, before checking residues of the
+block size. Even before assigning labels, a mismatch of the two
+multisets of final occurrence slopes rules out all labelings in
+this range. The remaining pairs and all smaller sizes still need
+checking to establish saturation.
