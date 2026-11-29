@@ -76,3 +76,30 @@ gives (11/7), the quadratic coefficient in the conjectured shell
 formula. This calculation certifies the polytope and its volume.
 An exact shell count still needs the graph-distance corrections
 inside and along the cones over its faces.
+
+## All-distance bounds
+
+The 98 triangles used to subdivide the facets give 98 unimodular
+cones. For each triangle, the three displacements of its exhibited
+closed walks have determinant (1) or (-1). Every lattice displacement
+in the cone is therefore a nonnegative integer combination of those
+three displacements. Repeating the corresponding walks costs exactly
+the polytope gauge of the displacement. To realize the walk from
+seed 3, visit the three cycle anchors and retrace the connecting paths
+after inserting the cycles. Then follow a path to the desired quotient
+vertex in the translated cell.
+
+Run `python3 problems/a299898/distance_bounds.py rcsr.arc`. The
+quotient and lifted searches certify only the connecting paths.
+The unimodular decomposition makes their distance bound apply to
+every lift. If (g(z)) is the gauge of translation (z), then the
+distance from seed 3 to any vertex in cell (z) lies between
+(g(z)-7) and (g(z)+25).
+
+For a facet attaining (g(z)), subtract its translation contribution
+and potential change from the length of each edge. This gives a
+nonnegative integer slack. Every shortest path to the target has
+total slack at most 29 in that facet. Consequently an exact path
+calculation can use the quotient vertex and a slack budget from 0
+through 29, while retaining the displacement labels. Counting the
+distinct reachable displacements at each smallest slack remains open.

@@ -27,7 +27,7 @@ def difference(a, b):
 
 def closed_walk_velocities(graph, radius):
     """Find exhibited closed quotient walks, retaining integral scaled velocities."""
-    points = {(0, 0, 0)}
+    points = {(0, 0, 0): None}
     for seed in graph:
         frontier = {(seed, 0, 0, 0)}
         seen = frontier.copy()
@@ -40,7 +40,8 @@ def closed_walk_velocities(graph, radius):
             seen.update(frontier)
             for v, x, y, z in frontier:
                 if v == seed and all(SCALE*j % length == 0 for j in (x, y, z)):
-                    points.add(tuple(SCALE*j // length for j in (x, y, z)))
+                    points.setdefault(tuple(SCALE*j // length for j in (x, y, z)),
+                                      (seed, length, (x, y, z)))
     return points
 
 
@@ -65,7 +66,7 @@ def supporting_planes(points):
 
 
 def plane_witness(graph, normal, bound, scale):
-    """Return a potential, or the velocity of a walk violating the bound."""
+    """Return a potential, or a closed walk violating the bound."""
     edges = [
         (u, v, (x, y, z), bound - scale*dot(normal, (x, y, z)))
         for u, neighbors in graph.items()
@@ -92,25 +93,26 @@ def plane_witness(graph, normal, bound, scale):
     while not shifts or vertex != start:
         vertex, shift = previous[vertex]
         shifts.append(shift)
-    velocity = tuple(Fraction(sum(axis), len(shifts)) for axis in zip(*shifts))
-    assert scale*dot(normal, velocity) > bound
-    return None, velocity
+    displacement = tuple(map(sum, zip(*shifts)))
+    assert scale*dot(normal, displacement) > bound*len(shifts)
+    return None, (start, len(shifts), displacement)
 
 
 def growth_polytope(graph):
     initial = closed_walk_velocities(graph, 12)
     assert all(tuple(-v for v in p) in initial for p in initial)
-    assert {(4, 0, 0), (0, 4, 0), (0, 0, 4)} <= initial
-    velocities = {tuple(Fraction(v, SCALE) for v in p) for p in initial}
+    assert {(4, 0, 0), (0, 4, 0), (0, 0, 4)} <= initial.keys()
+    velocities = {tuple(Fraction(v, SCALE) for v in p): walk for p, walk in initial.items()}
     while True:
         scale = lcm(*(v.denominator for p in velocities for v in p))
-        points = {tuple(int(v*scale) for v in p) for p in velocities}
+        points = {tuple(int(v*scale) for v in p): walk for p, walk in velocities.items()}
         planes = supporting_planes(points)
         witnesses = {}
         for normal, bound in planes:
             potential, missing = plane_witness(graph, normal, bound, scale)
             if missing is not None:
-                velocities.add(missing)
+                _, length, displacement = missing
+                velocities[tuple(Fraction(x, length) for x in displacement)] = missing
                 break
             witnesses[normal, bound] = potential
         else:
