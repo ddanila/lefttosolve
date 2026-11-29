@@ -219,3 +219,21 @@ in their fraction field and clearing denominators.
 `OrdinaryRecurrence.lean` extracts the degree-13 recurrence at
 every index from 14 onward. Both final theorems use only the
 standard platform axioms.
+
+`FloorFormula.lean` checks the floor formula on the first 13 positive
+indices and verifies the ordinary recurrence on each residue class
+modulo 12. Strong induction then gives the formula at every positive
+index. The same residue-class calculation yields the sparse recurrence.
+`FloorLimit.lean` proves the leading asymptotic by normalizing the
+formula by `(85/144)n³` and taking the limit of each floor ratio.
+
+`python3 problems/a387171/pack.py` generates the single-file proof for
+`proofs/oeis-a387171.lean`. The official checker accepted the 164,857-byte
+file against the exact statement in PR #86019 in 120.01 seconds at
+5,004,364 KiB. The assembled solution uses only the three standard
+platform axioms. The proof is ready once the statement merges.
+
+- Packed proof SHA-256 `cd99bf0d07fb89bfd62e4523756a4a079b54ab59e8c4e5a239ad577d97dd93ea`
+- Pinned formal-conjectures revision `9097e2f90e66d2f6244209cb1c07f7120d17ec53`
+- Checker Git blob `321fb7631c85086e832f78b9c58a6f35fd3ed45a`
+- Linter Git blob `5d966bfa5eff457abc9d52061748ba92e5b8c6ac`
