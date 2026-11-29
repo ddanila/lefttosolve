@@ -452,7 +452,9 @@ peaked at 3,019,312 KiB, with only the standard platform axioms.
 Lean proves that each set bit is equivalent to membership in the
 previous list of descending sources. The same 16-cell benchmark
 took 4.08 seconds with the bitmask, down from 6.73 seconds.
-The complete optimized check is running.
+The complete optimized check passed in 834.41 seconds at
+2,835,280 KiB. It covers all 4,123 cells and uses only the standard
+platform axioms. The original run took 1,504.29 seconds.
 
 Generate the submission with `python3 problems/a299898/pack.py rcsr.arc`
 and write its output to `proofs/oeis-a299898.lean` in a platform checkout.
@@ -462,7 +464,7 @@ kernel computations. The official proof check against the exact head of
 statement PR #78391 is running. That head uses the two targeted Mathlib
 imports, which the official statement checker accepted. The full
 solution also compiles against those exact statement bytes using the
-separately checked cutoff, original Bellman, rational-series, and
+separately checked cutoff, optimized Bellman, rational-series, and
 recurrence modules. The final theorem uses only the standard platform
 axioms.
 
