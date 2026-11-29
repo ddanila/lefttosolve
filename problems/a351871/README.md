@@ -105,6 +105,16 @@ rule out an infinite odd trajectory with GCD greater than one
 throughout. In particular, any odd cycle would need a GCD-one
 transition. Lean checks this in `ConstantGcd.lean`.
 
+## Minimum positive cycle length
+
+A one-step return must have equal coordinates, but an equal
+positive pair (a,a) produces a + 2 next. A two-step return would
+force both ordered pairs (a,b) and (b,a) to produce different
+next terms unless a = b. The recurrence is symmetric, so a = b
+and the same contradiction applies. The pair (27,32) returns
+in three steps through (32,60) and (60,27). Lean checks the two
+exclusions and the example in `ConstantGcd.lean`.
+
 ## No odd cycle of length three
 
 The GCD-one return lets us rotate a proposed three-step odd cycle

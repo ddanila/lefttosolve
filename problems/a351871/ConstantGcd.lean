@@ -259,15 +259,16 @@ private theorem nextValue_le_max (a b : ℕ) (hne : a ≠ b)
     rw [Nat.gcd_comm a b] at hg
     exact (nextValue_le_of_lt b a h hg hp).trans (le_max_left _ _)
 
+private theorem nextValue_self (a : ℕ) (ha : 0 < a) : nextValue a a = a + 2 := by
+  simp only [nextValue, Nat.gcd_self]
+  rw [show a + a = 2 * a by omega, Nat.mul_div_cancel _ ha]
+
 private theorem equal_even_then_odd (a : ℕ) (ha : 0 < a) (he : Even a) :
     ¬Even (nextValue a (nextValue a a)) := by
-  have hself : nextValue a a = a + 2 := by
-    simp only [nextValue, Nat.gcd_self]
-    rw [show a + a = 2 * a by omega, Nat.mul_div_cancel _ ha]
   have hg : a.gcd (a + 2) = 2 := by
     rw [Nat.add_comm a 2, Nat.gcd_add_self_right]
     exact Nat.gcd_eq_right (even_iff_two_dvd.mp he)
-  rw [hself]
+  rw [nextValue_self a ha]
   unfold nextValue
   rw [hg]
   rw [Nat.even_iff]
@@ -390,8 +391,7 @@ theorem odd_gcd_one_returns (x y N : ℕ) (hx : Odd x) (hy : Odd y) :
     have ha : 0 < a n := hn.pos
     have hs := hstep n
     rw [← heq] at hs
-    simp only [nextValue, Nat.gcd_self] at hs
-    rw [show a n + a n = 2 * a n by omega, Nat.mul_div_cancel _ ha] at hs
+    rw [nextValue_self (a n) ha] at hs
     have hg := hgd (n + 1)
     rw [← heq, hs, Nat.add_comm (a n) 2, Nat.gcd_add_self_right] at hg
     have hone : (a n).gcd 2 = 1 := by
@@ -523,5 +523,27 @@ theorem odd_no_three_step_return (x y : ℕ) (hx : Odd x) (hy : Odd y) :
   · exact no_ordered_odd_triple a b ha hb hab h₁ h₂
   · rw [Nat.add_comm a b] at h₁ h₂
     exact no_ordered_odd_triple b a hb ha hba h₂ h₁
+
+/-- A positive first coordinate rules out a one-step return. -/
+theorem no_one_step_return (x y : ℕ) (hx : 0 < x) : st x y 1 ≠ (x, y) := by
+  intro h
+  have hxy : y = x := congrArg Prod.fst h
+  subst y
+  have hz : nextValue x x = x := congrArg Prod.snd h
+  rw [nextValue_self x hx] at hz
+  omega
+
+/-- A positive first coordinate rules out a two-step return. -/
+theorem no_two_step_return (x y : ℕ) (hx : 0 < x) : st x y 2 ≠ (x, y) := by
+  intro h
+  have h₁ : nextValue x y = x := congrArg Prod.fst h
+  have h₂ : nextValue y (nextValue x y) = y := congrArg Prod.snd h
+  rw [h₁, nextValue_symm y x, h₁] at h₂
+  subst y
+  rw [nextValue_self x hx] at h₁
+  omega
+
+/-- Three is the shortest possible cycle length among positive seeds. -/
+theorem three_step_return_example : st 27 32 3 = (27, 32) := by decide
 
 end A351871
