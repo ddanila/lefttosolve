@@ -346,7 +346,55 @@ modulo four, and windows disjoint from the interval produce zero.
 The proposed support has the same endpoint and interior behavior.
 In the sector, the indices with minimum depth four range from
 `(k−3)/2` to `k−4`, giving `(k−3)/2` births for `k≥7`.
-The vertical part of the minimum-depth-four count remains to be proved.
+The vertical count is handled by a separate eight-step calculation.
+
+### The vertical depth-four strip
+
+Write `V_k(j)` for the birth bit at `(2k−4,2j−k)`. To compute
+`V_(k+1)(j)`, first exclude a cell that persisted from the outer
+row `A_(k−1)(j−1)`. A cell born in the intervening row has the
+wrong parity. At each of the two previous depth-four neighbor
+positions, the ON bit can come either from its birth bit or from
+a cell on the outer row two steps earlier. These alternatives are
+disjoint: the same cell can only turn ON once. The full inputs
+are the following eight current-row bits and two older ones:
+
+- `V_k(j), V_k(j−1)`
+- `E_k(j), E_k(j−2), C_k(j), C_k(j−2)`
+- `A_k(j), A_k(j−1)`
+- `A_(k−2)(j−1), A_(k−2)(j−2)`
+
+The [vertical certificate](check_vertical_depth_four.py) computes
+their exactly-one recurrence and compares it with the excluded
+positions. The recurrence also agrees with independent strip
+evolution through generation 128.
+
+At a block start `r>0` divisible by eight, the shallower birth
+rows `C_r,D_r,E_r` vanish. The three outer rows at `r−2,r−1,r`
+can be reconstructed from `A_(r−8)` by multiplying by
+`(1+z)^6,(1+z)^7,(1+z)^8`, respectively. Suppose `V_r=0`.
+Every dependency in an update uses an index from `j−2` through
+`j+1`. Including the shifts reconstructing the starting rows,
+an eight-step output uses only indices in `[j−24,j+8]` of
+`A_(r−8)`. Its support is on multiples of eight. The certificate
+checks every assignment in this window for output residues 0
+through 7 and proves the next reset. The seed block is checked
+separately to start the induction.
+
+When `k=2^n−1≥15`, the seventh row of the block applies with
+`A_(k−15)` supported at `0,8,…,k−15`. The certificate gives
+support `{−2,−1,k+1,k+2}` together with the indices from
+0 through `k` congruent to 0 or 3 modulo four. Checking intervals
+through endpoint 64 suffices by the same locality argument as
+on the diagonal: longer windows see at most one endpoint, and
+translating by a multiple of eight preserves the interior pattern.
+The seed block gives the same formula at `k=7`.
+
+In the sector, minimum depth four on the vertical strip requires
+`(k+1)/2 ≤ j ≤ k`. Exactly `(k+1)/4` indices in this interval
+belong to the support. The last index `j=k` is already counted
+on the diagonal at depth four. Adding the two strip counts and
+subtracting this overlap gives `3t/4−3` for powers of two `t≥8`.
 
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
