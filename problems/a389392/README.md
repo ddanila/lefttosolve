@@ -464,3 +464,10 @@ coefficient. It counts the five repeated-shape cases by weighted
 positive pairs, adds back the all-equal intersection, and removes
 the second description of each alternating shape set. This supplies
 the cardinality identity needed for the split generating function.
+
+`CountingSeries.lean` proves the formal series identities behind both
+counts. A positive geometric series records the positive multiples of
+its weight. The product of two such series counts weighted positive
+pairs, and two pairs account for every positive composition into four
+lengths. Lean verifies the full-side and split series identities and
+their sum as the series of the stated counting function.
