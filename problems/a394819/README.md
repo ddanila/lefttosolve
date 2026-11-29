@@ -194,3 +194,10 @@ and was stopped. Both versions still evaluate the entire eight-block
 table inside each bucket check. The next certificate should separate
 the intermediate table from the final joins so the kernel can verify
 and reuse its entries independently.
+
+The checkpoint theorem lets the final bucket proofs take a concrete
+table with a separately verified equality to the recursive table.
+Lean checked the complete workflow on four blocks of width two using
+three independently evaluated buckets. The nine-block case needs
+checkpoints for the eight-block rows, which contain 8,926 words at
+width six and 9,012 at width seven.
