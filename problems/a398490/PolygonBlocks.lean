@@ -95,6 +95,7 @@ theorem block_angle_half_or_full {k : ℕ} (d : Fin k → ℕ) (θ : Fin k → �
   · left
     simpa using hm
   · right
-    convert hm using 1 <;> push_cast <;> ring
+    norm_num at hm
+    linarith
 
 end A398490
