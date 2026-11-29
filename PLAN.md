@@ -58,6 +58,10 @@ Already proved in print or in Lean, or not a usable target.
 
 | Problem | Reason |
 | --- | --- |
+| A402341 | The valuation proof is merged in [#28421](https://github.com/lefttosolve2/open-math-agents/pull/28421) and has an independent Lean formalization in [Trureturing](https://the-omega-institute.github.io/trureturing-mdbook/Blueprint/D5/S3/Combinatorics/BinomialBases/HussainA402341CentralCoefficientValuation.html) |
+| A402435 | The valuation proof is merged in [#65531](https://github.com/lefttosolve2/open-math-agents/pull/65531) |
+| A400701 | Trureturing has a [kernel-checked proof of the five-site growth identity](https://www.trureturing.org/research/a400701-hexgrowth/). Proof PR [#98403](https://github.com/lefttosolve2/open-math-agents/pull/98403) is active |
+| A401524 | Cerdá Bennassar published the [exact factor complexity formula](https://doi.org/10.5281/zenodo.23722394) |
 | [A401899](problems/a401899/README.md) | Das proves the exact Fibonacci spectrum family |
 | [A339987](problems/a339987/README.md) | A 2026 paper proves the recurrence; the constant follows from configuration-model asymptotics |
 | [A225114](problems/a225114/README.md) | Follows from the published area series for parallelogram polyominoes |
