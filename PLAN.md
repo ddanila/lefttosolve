@@ -23,6 +23,11 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
+- **A402155 — defer.** Independent simulation verifies the first
+  three clauses through one million walkers. The published
+  discrepancy-difference bound reduces the fourth clause to the
+  origin, where boundedness is open. [Audit and check](problems/a402155/README.md).
+
 - **A402181 — Lean reduction checked.** The shift is equivalent
   to agreement of the two digit predicates from exponent 85.
   The zero-free power bound implies that agreement. Direct checks
