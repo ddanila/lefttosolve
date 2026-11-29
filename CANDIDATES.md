@@ -43,3 +43,5 @@ Kept so they are not screened twice.
 | A286182, A286185 | Proved by @ppleskov, #42468 and #42689 |
 | A389302 | Statement merged (#57273); proof #100959 by @alireza-karimi opened 2026-11-29 |
 | A328005, A320907, A221082, A221121, A251743 | Taken by others on 2026-11-28 |
+| A372916, A374334, A389364, A387201 | Open PRs found during screening, including #111678, #113378, #113732 and #103552 |
+| A328982, A328983 | The negative range and its complement follow directly from the four first-difference formulas proved for sibling A328196 in merged PR #75744 |
