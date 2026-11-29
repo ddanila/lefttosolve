@@ -351,3 +351,16 @@ the corner tiles. In particular, every four-tile cover with
 a full-side tile has exactly the full-side construction's
 shape set. The converse for covers with no full-side tile
 and the final formal count remain open.
+
+## Interior gap in a cyclic arrangement
+
+The complement of the three cyclic regions is either empty
+or exactly the faces of an upright or inverted triangle.
+Lean checks both coordinate changes. It also proves that
+tile face containment implies vertex containment, using
+actual faces that reach the three extremal board bounds.
+Consequently no single trapezoid can match the gap exactly.
+The exclusion is formalized for normalized cyclic regions
+with the side-length conditions. Connecting those regions
+to a short four-tile cover and treating other boundary
+arrangements remain open. [Lean proof](InteriorGap.lean).
