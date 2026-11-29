@@ -162,3 +162,13 @@ both coordinate intervals are nonempty and the sum interval
 meets the sums attainable by those coordinates. This gives a
 finite test for intersection regions without scanning the board
 face by face. [Lean proof](Grid.lean).
+
+The six explicit rotation formulas turn each tile into four
+integer half-plane bounds. Lean verifies the formulas for both
+face orientations. It also verifies an executable uncovered-face
+test. The test picks one violated bound from each tile, intersects
+those complementary bounds with the board, and checks whether that
+region contains an integer point. There are at most 256 selections
+for four tiles per face orientation, independent of side length.
+For overlap, the same intersection test applies to the eight
+bounds from a pair of tiles.
