@@ -84,10 +84,16 @@ a fixed $n$ by solving the linear equations for each residue.
 Run `python3 check_tail.py n` to check the threshold for a fixed
 number of blocks. The script recovers each affine map from word
 evaluations and checks all residues and possible exceptional
-quotients. The factorial period and the number of labeled trees
-make this procedure practical only for small block counts.
-The exhaustive tail checks for one through five blocks give
-1, 4, 36, 552, and 10,320 outputs, respectively.
+quotients. The checker groups trees by their multisets of final occurrence slopes,
+uses the common period within each group, and represents each orbit
+under relabeling by a sorted tuple of leaf signatures. Any collision
+between different generic signatures requires two distinct leaf
+signatures to agree at an exceptional quotient. The checker enumerates
+those candidates and evaluates the counts at each one, as well as at
+every size below the cross-group cutoff.
+
+The exhaustive tail checks for one through six blocks give
+1, 4, 36, 552, 10,320, and 309,600 outputs, respectively.
 
 ### Smaller periods for comparing two trees
 

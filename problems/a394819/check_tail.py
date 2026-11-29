@@ -2,8 +2,9 @@
 import argparse
 from collections import defaultdict
 from functools import cache
-from itertools import combinations, permutations
-from math import factorial
+from fractions import Fraction
+from itertools import combinations
+from math import factorial, lcm
 
 from check import patterns
 
@@ -61,47 +62,86 @@ def exceptional_quotient(left, right):
     return None if offset is None else offset + 2
 
 
-def tail_signatures(blocks, period, residue):
-    groups = defaultdict(set)
-    labels = tuple(bytes(p) for p in permutations(range(blocks)))
-    for tree in trees(blocks):
-        for labeling in labels:
-            low = positions(tree, labeling, 2 * period + residue)
-            high = positions(tree, labeling, 3 * period + residue)
-            slopes = tuple(row[u + period] - row[u] for row in low for u in range(period))
-            bases = tuple(value for row in low for value in row[:period])
-            rates = tuple(upper[u] - lower[u] for upper, lower in zip(high, low) for u in range(period))
-            groups[slopes].add((rates, bases))
+@cache
+def coefficients(tree, blocks):
+    """Return (size slope, index slope, period) for each leaf."""
+    if tree is None:
+        return ((Fraction(0), Fraction(1), 1),)
+    shuffle, split, left, right = tree
+    leaves = []
+    for child, size, shift in ((left, split, 0), (right, blocks - split, split)):
+        for size_slope, index_slope, period in coefficients(child, size):
+            if shuffle:
+                factor = Fraction(blocks, size)
+                size_slope *= factor
+                index_slope *= factor
+                period = lcm(period, size_slope.denominator, index_slope.denominator)
+            else:
+                size_slope += shift
+            leaves.append((size_slope, index_slope, period))
+    return tuple(leaves)
+
+
+def tail_signatures(blocks, group, period, residue):
+    """Count generic patterns and find sizes where two leaf signatures can meet."""
+    patterns = set()
+    leaves_by_slope = defaultdict(set)
+    labels = bytes(range(blocks))
+    for tree in group:
+        low = positions(tree, labels, 2 * period + residue)
+        high = positions(tree, labels, 3 * period + residue)
+        signature = []
+        for row, upper in zip(low, high):
+            slopes = tuple(row[u + period] - row[u] for u in range(period))
+            bases = tuple(row[:period])
+            rates = tuple(y - x for x, y in zip(bases, upper))
+            leaf = (rates, bases)
+            leaves_by_slope[slopes].add(leaf)
+            signature.append((slopes, leaf))
+        # Sorting forgets the original label without discarding any leaf.
+        patterns.add(tuple(sorted(signature)))
     exceptions = set()
-    for signatures in groups.values():
-        for left, right in combinations(signatures, 2):
+    for leaves in leaves_by_slope.values():
+        for left, right in combinations(leaves, 2):
             quotient = exceptional_quotient(left, right)
             if quotient is not None:
-                exceptions.add(quotient)
-    return sum(map(len, groups.values())), exceptions
+                exceptions.add(period * quotient + residue)
+    return len(patterns), exceptions
 
 
 def verify_saturation(blocks):
-    period = factorial(blocks - 1)
-    labelings = factorial(blocks)
+    groups = defaultdict(list)
+    periods = {}
+    for tree in trees(blocks):
+        leaves = coefficients(tree, blocks)
+        slopes = tuple(sorted(index for _, index, _ in leaves))
+        groups[slopes].append(tree)
+        periods[tree] = lcm(*(period for _, _, period in leaves))
+    # Beyond this cutoff, trees from different slope groups cannot coincide.
+    common_period = lcm(*periods.values())
+    cutoff = 2 * common_period
     threshold = 2 if blocks == 2 else max(1, blocks - 1)
-    expected = len(patterns(blocks, threshold)) * labelings
-    for size in range(threshold, 2 * period):
-        count = len(patterns(blocks, size)) * labelings
+    expected = len(patterns(blocks, threshold))
+    exceptions = set(range(threshold, cutoff))
+    generic_by_group = []
+    for group in groups.values():
+        period = lcm(*(periods[tree] for tree in group))
+        counts = []
+        for residue in range(period):
+            count, collisions = tail_signatures(blocks, group, period, residue)
+            counts.append(count)
+            exceptions.update(collisions)
+        generic_by_group.append(counts)
+    for residue in range(common_period):
+        generic_total = sum(counts[residue % len(counts)] for counts in generic_by_group)
+        if generic_total != expected:
+            raise ValueError(f"residue {residue} has {generic_total} tail outputs, expected {expected}")
+    for size in sorted(size for size in exceptions if size >= threshold):
+        count = len(patterns(blocks, size))
         if count != expected:
-            raise ValueError(f"size {size} has {count} outputs, expected {expected}")
+            raise ValueError(f"size {size} has {count} canonical outputs, expected {expected}")
         patterns.cache_clear()
-    for residue in range(period):
-        generic_count, exceptions = tail_signatures(blocks, period, residue)
-        if generic_count != expected:
-            raise ValueError(f"residue {residue} has {generic_count} tail outputs, expected {expected}")
-        for quotient in exceptions:
-            size = period * quotient + residue
-            count = len(patterns(blocks, size)) * labelings
-            if count != expected:
-                raise ValueError(f"size {size} has {count} outputs, expected {expected}")
-            patterns.cache_clear()
-    return expected
+    return expected * factorial(blocks)
 
 
 if __name__ == "__main__":
