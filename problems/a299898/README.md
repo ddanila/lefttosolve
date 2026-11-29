@@ -428,6 +428,14 @@ The complete batched proof of `rational_faceSum` passed Lean’s kernel
 in 183.82 seconds and peaked at 3,500,436 KiB. Its axiom audit listed
 only `propext`, `Classical.choice`, and `Quot.sound`.
 
+`ClosedFormSeries.lean` derives the stated closed form from the
+rational generating function. The kernel checks 544 coefficients
+using a recursive list convolution. Three vanishing moments of the
+denominator cancel the quadratic part for larger indices. The
+remaining convolution repeats with period 504, so the checked
+coefficients cover every index. The proof uses only the standard
+platform axioms.
+
 Regenerate the tables and the batched polynomial proof with
 `python3 problems/a299898/generate_face_table.py rcsr.arc` and
 `python3 problems/a299898/generate_face_chunks.py rcsr.arc --lean`.
