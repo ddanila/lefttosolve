@@ -445,22 +445,111 @@ theorem two_incident_side_contacts {n b s : ℕ} (hs : 0 < s) (hb : s < b)
   all_goals first | exact False.elim (by omega) | skip
   refine ⟨⟨by omega, by omega⟩, fun z => ⟨?_, ?_⟩⟩ <;> omega
 
+def exactlyOneOfThree (A B C : Prop) : Prop :=
+  (A ∧ ¬ B ∧ ¬ C) ∨ (B ∧ ¬ A ∧ ¬ C) ∨ (C ∧ ¬ A ∧ ¬ B)
+
 /-- In a disjoint, exhaustive cover of a side by a prefix, a nonempty
 middle interval and a suffix, the middle starts at the prefix length. -/
 theorem middle_interval_starts_after_prefix (n prefixEnd suffixStart lo hi : ℤ)
     (hprefixNonneg : 0 ≤ prefixEnd) (hlo : 0 ≤ lo) (hhi : lo < hi) (hn : hi ≤ n)
     (hcover : ∀ x : ℤ, 0 ≤ x → x < n →
-      let A := x < prefixEnd
-      let B := lo ≤ x ∧ x < hi
-      let C := suffixStart ≤ x
-      (A ∧ ¬ B ∧ ¬ C) ∨ (B ∧ ¬ A ∧ ¬ C) ∨ (C ∧ ¬ A ∧ ¬ B)) :
+      exactlyOneOfThree (x < prefixEnd) (lo ≤ x ∧ x < hi) (suffixStart ≤ x)) :
     lo = prefixEnd := by
   have hstart := hcover lo hlo (by omega)
-  dsimp only at hstart
+  unfold exactlyOneOfThree at hstart
   have hp : prefixEnd ≤ lo := by omega
   have hs : lo < suffixStart := by omega
   have hprefix := hcover prefixEnd (by omega) (by omega)
-  dsimp only at hprefix
+  unfold exactlyOneOfThree at hprefix
   omega
+
+/-- An origin tile covers unequal prefixes along the two incident sides. -/
+theorem origin_tile_prefixes {n b s : ℕ} (hs : 0 < s) (hb : s < b)
+    (turn : Fin 6) (shift : Point)
+    (hi : ∀ i, inBoard n (place turn shift (corners (b, s) i)))
+    (hcorner : covers (b, s) turn shift (1, 1)) :
+    ∃ bottom left : ℕ, bottom ≠ left ∧
+      ∀ z : ℤ, 0 ≤ z →
+        (covers (b, s) turn shift (3 * z + 1, 1) ↔ z < bottom) ∧
+        (covers (b, s) turn shift (1, 3 * z + 1) ↔ z < left) := by
+  let region := tileFaceRegion (b, s) turn shift 0
+  have hvertex := (tile_vertices_inBoard_iff hb.le turn shift).mp hi
+  have hface (x y : ℤ) :
+      covers (b, s) turn shift (3 * x + 1, 3 * y + 1) ↔ region.contains x y := by
+    simpa using covers_iff_face_region hs hb turn shift 0 x y
+  have hzero : region.contains 0 0 := (hface 0 0).mp (by simpa using hcorner)
+  have hbottom (z : ℤ) : covers (b, s) turn shift (3 * z + 1, 1) ↔
+      region.contains z 0 := by simpa using hface z 0
+  have hleft (z : ℤ) : covers (b, s) turn shift (1, 3 * z + 1) ↔
+      region.contains 0 z := by simpa using hface 0 z
+  simp only [hbottom, hleft]
+  fin_cases turn <;>
+    norm_num [region, tileFaceRegion, tileVertexRegion, IndexRegion.contains] at hvertex hzero ⊢
+  all_goals first | exact False.elim (by omega) | skip
+  · refine ⟨b, s, by omega, fun z hz => ⟨?_, ?_⟩⟩ <;> omega
+  · refine ⟨s, b, by omega, fun z hz => ⟨?_, ?_⟩⟩ <;> omega
+
+/-- In a cover where the tiles at the other two corners give suffixes,
+a fourth tile cannot fill gaps on both sides incident to the origin. -/
+theorem origin_two_gaps_impossible {n b s B S : ℕ}
+    (hs : 0 < s) (hb : s < b) (hS : 0 < S) (hB : S < B) (hBn : B ≤ n)
+    (turn fourthTurn : Fin 6) (shift fourthShift : Point)
+    (hi : ∀ i, inBoard n (place turn shift (corners (b, s) i)))
+    (hfourth : ∀ i, inBoard n (place fourthTurn fourthShift (corners (B, S) i)))
+    (hcorner : covers (b, s) turn shift (1, 1))
+    (hnot : ¬ covers (B, S) fourthTurn fourthShift (1, 1))
+    (bottomSuffix leftSuffix : ℤ)
+    (hbottom : ∀ z : ℤ, 0 ≤ z → z < n → exactlyOneOfThree
+      (covers (b, s) turn shift (3 * z + 1, 1))
+      (covers (B, S) fourthTurn fourthShift (3 * z + 1, 1))
+      (bottomSuffix ≤ z))
+    (hleft : ∀ z : ℤ, 0 ≤ z → z < n → exactlyOneOfThree
+      (covers (b, s) turn shift (1, 3 * z + 1))
+      (covers (B, S) fourthTurn fourthShift (1, 3 * z + 1))
+      (leftSuffix ≤ z)) :
+    ¬ ((∃ x : ℤ, covers (B, S) fourthTurn fourthShift (3 * x + 1, 1)) ∧
+       (∃ y : ℤ, covers (B, S) fourthTurn fourthShift (1, 3 * y + 1))) := by
+  rintro ⟨⟨x, hx⟩, ⟨y, hy⟩⟩
+  obtain ⟨bottom, left, hne, hprefix⟩ := origin_tile_prefixes hs hb turn shift hi hcorner
+  obtain ⟨_, _, hgap⟩ :=
+    two_incident_side_contacts hS hB fourthTurn fourthShift hfourth hnot x y hx hy
+  have hstartBottom := middle_interval_starts_after_prefix n bottom bottomSuffix
+    ((B : ℤ) - S) B (by positivity) (by omega) (by omega) (by omega) (by
+      intro z hz hn
+      simpa only [← (hprefix z hz).1, ← (hgap z).1] using hbottom z hz hn)
+  have hstartLeft := middle_interval_starts_after_prefix n left leftSuffix
+    ((B : ℤ) - S) B (by positivity) (by omega) (by omega) (by omega) (by
+      intro z hz hn
+      simpa only [← (hprefix z hz).2, ← (hgap z).2] using hleft z hz hn)
+  exact hne (by omega)
+
+/-- Right-corner coverage of the bottom side is a suffix whose length
+is either the long base or the leg. -/
+theorem right_corner_bottom_suffix {n b s : ℕ} (hs : 0 < s) (hb : s < b)
+    (turn : Fin 6) (shift : Point)
+    (hi : ∀ i, inBoard n (place turn shift (corners (b, s) i)))
+    (hc : covers (b, s) turn shift (3 * ((n : ℤ) - 1) + 1, 1)) :
+    ∃ start : ℤ, ∀ z : ℤ, z < n →
+      (covers (b, s) turn shift (3 * z + 1, 1) ↔ start ≤ z) := by
+  rcases right_corner_placement hs hb turn shift hi hc with ⟨hr, rfl⟩ | ⟨hr, rfl⟩
+  · have he : turn = 2 := Fin.ext hr
+    subst turn
+    refine ⟨(n : ℤ) - s, fun z hz => ?_⟩
+    simpa only [mul_zero, zero_add, Fin.val_zero, Nat.cast_zero, add_zero] using
+      (covers_iff_face_region hs hb 2 (n, 0) 0 z 0).trans
+        (by
+          have hreg : tileFaceRegion (b, s) 2 (n, 0) 0 =
+              ⟨(n : ℤ) - b, (n : ℤ) - 1, 0, 0 + (b : ℤ) - 1,
+                (n : ℤ) + 0 - s - (0 : Fin 2).val, (n : ℤ) + 0 - (0 : Fin 2).val - 1⟩ := rfl
+          rw [hreg]
+          unfold IndexRegion.contains
+          norm_num
+          omega)
+  · have he : turn = 0 := Fin.ext hr
+    subst turn
+    refine ⟨(n : ℤ) - b, fun z hz => ?_⟩
+    simpa only [mul_zero, zero_add, Fin.val_zero, Nat.cast_zero, add_zero] using
+      (covers_iff_face_region hs hb 0 ((n : ℤ) - b, 0) 0 z 0).trans
+        (by norm_num [tileFaceRegion, tileVertexRegion, IndexRegion.contains]; omega)
 
 end A389392

@@ -246,3 +246,12 @@ prefix lengths, its long base on one side and its leg on the
 other. The two gap starts would therefore differ. Applying this
 argument at all three corners reduces the no-full-side case to
 a fourth tile meeting at most one side.
+
+Lean combines the boundary constraints at the origin. If both
+incident sides are partitioned into the origin tile's prefix, the
+fourth tile's interval and the far corner's suffix, the fourth tile
+cannot meet both sides. Lean verifies the origin prefixes have
+distinct lengths and separately verifies the right corner's suffix
+on the bottom side. Extending the suffix argument to the other
+sides and connecting the partition hypotheses to an arbitrary
+tiling remain to be formalized.
