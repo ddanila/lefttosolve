@@ -14,27 +14,92 @@ private theorem factorization_not_dvd {k p : ℕ} (hk : k ≠ 0) (hp : p ∈ k.p
     Nat.lt_of_not_ge fun hl => hpow ((hprime.pow_dvd_iff_le_factorization hk).mpr hl)
   exact fun hd => hlt.not_ge (Nat.le_of_dvd hpos hd)
 
+private theorem power_dvd_derivative_bounded {k p j : ℕ} (hk : k ≠ 0)
+    (hp : p ∈ k.primeFactors) (hpow : ¬ p ^ p ∣ k) (hj : j ≤ k.factorization p) :
+    p ^ j ∣ arithmeticDerivative k ↔ j < k.factorization p := by
+  have hprime := Nat.prime_of_mem_primeFactors hp
+  have hpdvd := Nat.dvd_of_mem_primeFactors hp
+  have hpk : p ^ j ∣ k := (hprime.pow_dvd_iff_le_factorization hk).mpr hj
+  let f := fun r : ℕ => k.factorization r * (k / r)
+  have hsum : p ^ j ∣ ∑ r ∈ k.primeFactors.erase p, f r := by
+    apply Finset.dvd_sum
+    intro r hr
+    obtain ⟨hne, hr⟩ := Finset.mem_erase.mp hr
+    have hrdvd := Nat.dvd_of_mem_primeFactors hr
+    have hc := (Nat.coprime_primes hprime (Nat.prime_of_mem_primeFactors hr)).mpr hne.symm
+    have hprod : p ^ j ∣ (k / r) * r := by rwa [Nat.div_mul_cancel hrdvd]
+    exact dvd_mul_of_dvd_right ((hc.pow_left j).dvd_of_dvd_mul_right hprod) _
+  change p ^ j ∣ ∑ r ∈ k.primeFactors, f r ↔ j < k.factorization p
+  rw [← Finset.sum_erase_add _ f hp, ← Nat.dvd_add_iff_right hsum]
+  change p ^ j ∣ k.factorization p * (k / p) ↔ j < k.factorization p
+  have hc : (p ^ j).Coprime (k.factorization p) :=
+    (hprime.coprime_pow_of_not_dvd (factorization_not_dvd hk hp hpow)).symm
+  have hcancel : p ^ j ∣ k.factorization p * (k / p) ↔ p ^ j ∣ k / p :=
+    ⟨hc.dvd_of_dvd_mul_left, fun h => dvd_mul_of_dvd_right h _⟩
+  rw [hcancel, Nat.dvd_div_iff_mul_dvd hpdvd, mul_comm p, ← pow_succ,
+    hprime.pow_dvd_iff_le_factorization hk]
+  omega
+
+/-- Each prime factor with exponent below itself loses exactly one exponent
+under arithmetic differentiation. -/
+theorem derivative_factorization_of_small_exponent {k p : ℕ} (hk : k ≠ 0)
+    (hp : p ∈ k.primeFactors) (hpow : ¬ p ^ p ∣ k) :
+    (arithmeticDerivative k).factorization p = k.factorization p - 1 := by
+  have hprime := Nat.prime_of_mem_primeFactors hp
+  have hpos := (hprime.dvd_iff_one_le_factorization hk).mp (Nat.dvd_of_mem_primeFactors hp)
+  have hnot : ¬ p ^ k.factorization p ∣ arithmeticDerivative k := by
+    rw [power_dvd_derivative_bounded hk hp hpow le_rfl]
+    exact lt_irrefl _
+  have hn : arithmeticDerivative k ≠ 0 := fun he => hnot (he.symm ▸ dvd_zero _)
+  have hlow : p ^ (k.factorization p - 1) ∣ arithmeticDerivative k :=
+    (power_dvd_derivative_bounded hk hp hpow (by omega)).mpr (by omega)
+  rw [hprime.pow_dvd_iff_le_factorization hn] at hnot hlow
+  omega
+
 /-- For an exponent strictly below its prime, the derivative is divisible
 by that prime exactly when the input is divisible by its square. -/
 theorem prime_dvd_derivative_iff_square_dvd {k p : ℕ} (hk : k ≠ 0)
     (hp : p ∈ k.primeFactors) (hpow : ¬ p ^ p ∣ k) :
     p ∣ arithmeticDerivative k ↔ p ^ 2 ∣ k := by
   have hprime := Nat.prime_of_mem_primeFactors hp
-  have hpdvd := Nat.dvd_of_mem_primeFactors hp
-  let f := fun r : ℕ => k.factorization r * (k / r)
-  have hsum : p ∣ ∑ r ∈ k.primeFactors.erase p, f r := by
-    apply Finset.dvd_sum
-    intro r hr
-    obtain ⟨hne, hr⟩ := Finset.mem_erase.mp hr
-    have hrdvd := Nat.dvd_of_mem_primeFactors hr
-    have hc := (Nat.coprime_primes hprime (Nat.prime_of_mem_primeFactors hr)).mpr hne.symm
-    have hprod : p ∣ (k / r) * r := by rwa [Nat.div_mul_cancel hrdvd]
-    exact dvd_mul_of_dvd_right (hc.dvd_of_dvd_mul_right hprod) _
-  change p ∣ ∑ r ∈ k.primeFactors, f r ↔ p ^ 2 ∣ k
-  rw [← Finset.sum_erase_add _ f hp, ← Nat.dvd_add_iff_right hsum]
-  change p ∣ k.factorization p * (k / p) ↔ p ^ 2 ∣ k
-  rw [hprime.dvd_mul, or_iff_right (factorization_not_dvd hk hp hpow),
-    Nat.dvd_div_iff_mul_dvd hpdvd, pow_two]
+  have hpos := (hprime.dvd_iff_one_le_factorization hk).mp (Nat.dvd_of_mem_primeFactors hp)
+  simpa [pow_one, hprime.pow_dvd_iff_le_factorization hk,
+    show 1 < k.factorization p ↔ 2 ≤ k.factorization p by omega] using
+    (power_dvd_derivative_bounded hk hp hpow hpos)
+
+/-- On the entire admissible domain, squarefreeness is equivalent to
+coprimality of the input and its arithmetic derivative. -/
+theorem squarefree_iff_coprime_derivative {k : ℕ} (hk : k ≠ 0)
+    (hpow : ∀ p : ℕ, p.Prime → ¬ p ^ p ∣ k) :
+    Squarefree k ↔ k.Coprime (arithmeticDerivative k) := by
+  rw [Nat.squarefree_iff_prime_squarefree]
+  constructor
+  · intro hs
+    by_contra hn
+    obtain ⟨p, hp, hpk, hpd⟩ := Nat.Prime.not_coprime_iff_dvd.mp hn
+    have hm := Nat.mem_primeFactors.mpr ⟨hp, hpk, hk⟩
+    have hd := (prime_dvd_derivative_iff_square_dvd hk hm (hpow p hp)).mp hpd
+    exact hs p hp (by simpa only [pow_two] using hd)
+  · intro hc p hp hs
+    have hpk : p ∣ k := (dvd_mul_right p p).trans hs
+    have hm := Nat.mem_primeFactors.mpr ⟨hp, hpk, hk⟩
+    have hpd := (prime_dvd_derivative_iff_square_dvd hk hm (hpow p hp)).mpr
+      (by simpa only [pow_two] using hs)
+    exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨p, hp, hpk, hpd⟩) hc
+
+/-- Squarefreeness is equivalent to coprimality with both factors
+of the arithmetic derivative in the platform premise. -/
+theorem squarefree_iff_coprime_quotient_and_log {k : ℕ} (hk : k ≠ 0)
+    (hpow : ∀ p : ℕ, p.Prime → ¬ p ^ p ∣ k)
+    (hdvd : primorialLog k ∣ arithmeticDerivative k) :
+    Squarefree k ↔ k.Coprime (arithmeticDerivative k / primorialLog k) ∧
+      k.Coprime (primorialLog k) := by
+  calc
+    Squarefree k ↔ k.Coprime (arithmeticDerivative k) :=
+      squarefree_iff_coprime_derivative hk hpow
+    _ ↔ k.Coprime (arithmeticDerivative k / primorialLog k * primorialLog k) :=
+      iff_of_eq (congrArg (k.Coprime ·) (Nat.div_mul_cancel hdvd).symm)
+    _ ↔ _ := Nat.coprime_mul_iff_right
 
 /-- The least prime factor, if its exponent is smaller than itself,
 does not divide the primorial logarithm. -/
@@ -70,6 +135,25 @@ theorem least_prime_dvd_quotient_iff_square_dvd {k p : ℕ} (hk : k ≠ 0)
     nth_rw 1 [← he]
     rw [hp'.dvd_mul, or_iff_left hlog]
   exact hd.symm.trans (prime_dvd_derivative_iff_square_dvd hk hp hpow)
+
+/-- Under exact divisibility, the logarithm and quotient split the
+derivative's prime exponent at every prime dividing the input. -/
+theorem quotient_factorization_add_log {k p : ℕ} (hk : k ≠ 0)
+    (hp : p ∈ k.primeFactors) (hpow : ¬ p ^ p ∣ k)
+    (hdvd : primorialLog k ∣ arithmeticDerivative k) :
+    (arithmeticDerivative k / primorialLog k).factorization p +
+      (primorialLog k).factorization p = k.factorization p - 1 := by
+  have hnot : ¬ p ^ k.factorization p ∣ arithmeticDerivative k := by
+    rw [power_dvd_derivative_bounded hk hp hpow le_rfl]
+    exact lt_irrefl _
+  have hn : arithmeticDerivative k ≠ 0 := fun he => hnot (he.symm ▸ dvd_zero _)
+  have he := Nat.div_mul_cancel hdvd
+  have hprod : arithmeticDerivative k / primorialLog k * primorialLog k ≠ 0 :=
+    he.symm ▸ hn
+  have hs := congrArg (fun n : ℕ => n.factorization p) he
+  rw [Nat.factorization_mul (left_ne_zero_of_mul hprod) (right_ne_zero_of_mul hprod),
+    Finsupp.add_apply, derivative_factorization_of_small_exponent hk hp hpow] at hs
+  exact hs
 
 /-- A quotient of one forces the least prime exponent to be one. -/
 theorem quotient_one_least_prime_exponent {k p : ℕ} (hk : k ≠ 0)

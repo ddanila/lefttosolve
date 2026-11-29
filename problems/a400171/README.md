@@ -32,3 +32,18 @@ SHA-256
 curl -fsSL https://oeis.org/A351087/b351087.txt -o /tmp/lts-a400171-b351087.txt
 python3 problems/a400171/check_primorial.py /tmp/lts-a400171-b351087.txt
 ```
+
+## Exact prime exponents
+
+The derivative calculation extends to higher powers. If p
+occurs in k to exponent e with 1 ≤ e < p, all other summands
+are divisible by p^e. The p-summand has exactly e−1 factors
+of p because e itself is coprime to p. Lean proves that the
+derivative has precisely that exponent. Under exact divisibility,
+the exponent e−1 is the sum of the exponents of p in the
+primorial logarithm and the quotient.
+
+On the admissible domain, k is therefore squarefree exactly
+when it is coprime to both the logarithm and the quotient.
+This gives a coprimality reformulation of the remaining
+obstruction between squarefreeness and quotient one.
