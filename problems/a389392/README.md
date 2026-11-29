@@ -284,3 +284,18 @@ distinct using the full-base criterion, and assigns the
 remaining tile to the fourth position. The reindexing
 preserves the shape set and exact-once coverage, so the
 at-most-one-side result applies to the original tiling.
+
+## Removing a full-side tile
+
+Lean proves that a tile with long base n can only be placed along
+one of the board's three sides. For a placement on the bottom,
+its covered faces are exactly those below the upper edge. Every
+other tile covers at least one board face in the row of its
+lowest vertex. Disjointness therefore forces all remaining
+vertices above or on the full-side tile's upper edge.
+
+Removing the full bottom tile and translating the remaining
+tiles down gives an exact cover of the smaller triangle. Lean
+verifies both vertex containment and unique face coverage after
+translation. Classifying the resulting three-tile covers remains
+open. [Lean proof](FullSide.lean).
