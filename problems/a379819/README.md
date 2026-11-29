@@ -50,3 +50,9 @@ monic residual polynomial of degree (k) is the unique polynomial
 whose image under (O) is ((k+1)D_k B_k). In particular the residual
 at (n=2^k-1) is exactly ((k+1)D_k=(k+1)mathrm{A130032}(k+1)).
 Dividing by it identifies the original triangle with (E_k(n)).
+
+`Coefficients.lean` verifies the equivalent system in the source's
+coefficient-vector form. `Statement.lean` defines all three claims.
+`Binary.lean` adapts @agchua's A379818 proof and transports its integral
+binomial identity to the rational coefficients used here. The adapted
+statement recursion and proof use the accompanying Apache-2.0 license.
