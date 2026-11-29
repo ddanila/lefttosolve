@@ -74,3 +74,17 @@ checker limits. A whole-run ordered-map benchmark exceeded 14 million
 KiB RSS. A late nine-step block between packed explicit states also
 exceeded 13 million KiB before it was stopped. These measurements were
 from standalone kernel checks.
+
+`EarlyBlocks.lean` checks the first 156 iterations by splitting them
+into ten blocks. The kernel verifies both the state transition and
+mating count in each block. The verified total is 27, and the verified
+state at iteration 156 is available for the remaining simulation.
+The standalone check took 41.54 seconds at 6,270,740 KiB peak RSS.
+
+A single late transition between packed array checkpoints passed in
+36.28 seconds at 7,943,472 KiB. Saving every late state as decimal
+arrays takes 548,225 bytes before adding the proof. A stride of two
+reduces the data to 285,736 bytes, but the longer blocks still need
+a memory benchmark. A character-string encoding raised memory use
+in the late single-step benchmark. The simpler array encoding is
+used for the verified prefix.

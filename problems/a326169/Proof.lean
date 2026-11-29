@@ -1,5 +1,4 @@
 import Statement
-import Mathlib.Tactic
 
 namespace A326169
 

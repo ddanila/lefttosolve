@@ -1,4 +1,5 @@
 import Proof
+import Mathlib.Data.Fin.VecNotation
 
 namespace A326169
 
@@ -29,10 +30,10 @@ private def colors (i : Fin 4) : List Cell :=
 private theorem motion_cert : ∀ i : Fin 4, (phase i).map (advance (colors i)) = phase (i + 1) := by
   decide +kernel
 
-private theorem occupancy_cert (i : Fin 4) :
+private theorem occupancy_cert : ∀ i : Fin 4,
     (phase (i + 1)).all (fun a => (phase i).any (fun b => b.cell == a.cell) &&
       ((colors (i + 1)).contains a.cell == !(colors i).contains a.cell)) = true := by
-  fin_cases i <;> decide +kernel
+  decide +kernel
 
 private theorem mating_cert : ∀ i : Fin 4, hasMating ⟨phase i, [], []⟩ = true := by
   decide +kernel
@@ -44,7 +45,12 @@ def startsCycle (s : Colony) : Bool :=
 theorem cycle_start_iff (s : Colony) :
     startsCycle s = true ↔ Tracks (phase 0) (colors 0) s := by
   simp only [startsCycle, Tracks, List.all_eq_true, Bool.and_eq_true, List.any_eq_true, decide_eq_true_eq, beq_iff_eq]
-  aesop
+  constructor
+  · intro h
+    exact ⟨fun a ha => by obtain ⟨b, hb, rfl⟩ := (h a ha).1; exact hb,
+      fun a ha => (h a ha).2⟩
+  · intro h a ha
+    exact ⟨⟨a, h.1 a ha, rfl⟩, h.2 a ha⟩
 
 /-- It suffices to check the tracked ants and their colors at iteration 249. -/
 theorem mating_from_249 (h : startsCycle (colony 249) = true) :
