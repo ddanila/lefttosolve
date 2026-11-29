@@ -423,4 +423,128 @@ theorem chord_budget_lower_bound {n : ℕ} {h : Fin n → ℕ} (hn : 5 ≤ n) (h
   dsimp [m] at hcounts hs hsum
   omega
 
+private def excessVectors : (n : ℕ) → ℕ → List (Fin n → ℕ)
+  | 0, _ => [Fin.elim0]
+  | n + 1, b => (List.range (b + 1)).flatMap fun a =>
+      (excessVectors n (b - a)).map (Fin.cons a)
+
+private theorem mem_excessVectors {n b : ℕ} (f : Fin n → ℕ) (hb : ∑ i, f i ≤ b) :
+    f ∈ excessVectors n b := by
+  induction n generalizing b with
+  | zero =>
+    have he : f = Fin.elim0 := funext fun i => Fin.elim0 i
+    simp [excessVectors, he]
+  | succ n ih =>
+    rw [Fin.sum_univ_succ] at hb
+    have hl : f 0 < b + 1 := by omega
+    have ht : ∑ i : Fin n, Fin.tail f i ≤ b - f 0 := by
+      change (∑ i : Fin n, f i.succ) ≤ b - f 0
+      omega
+    unfold excessVectors
+    exact List.mem_flatMap.mpr ⟨f 0, List.mem_range.mpr hl,
+      List.mem_map.mpr ⟨Fin.tail f, ih _ ht, Fin.cons_self_tail f⟩⟩
+
+private def baseline {n : ℕ} (i : Fin n) : ℕ :=
+  if 0 < i.val ∧ i.val + 1 < n then 2 else 1
+
+private theorem baseline_le {n : ℕ} {h : Fin n → ℕ} (hn : 2 ≤ n) (hv : Valid h)
+    (i : Fin n) : baseline i ≤ h i := by
+  unfold baseline
+  split
+  · exact interior_height_ge_two hv i (by omega) (by omega)
+  · by_cases hi : i.val + 1 < n
+    · exact height_ge_one_of_neighbor hv (j := ⟨i.val + 1, hi⟩) (Or.inl rfl)
+    · have hip : 0 < i.val := by have := i.isLt; omega
+      exact height_ge_one_of_neighbor hv (j := ⟨i.val - 1, by have := i.isLt; omega⟩)
+        (Or.inr (by change i.val - 1 + 1 = i.val; omega))
+
+private def validBool {n : ℕ} (h : Fin n → ℕ) : Bool :=
+  (List.finRange n).all fun i =>
+    decide ((List.finRange n).countP (fun j => decide (Sees h i j)) = h i)
+
+private theorem validBool_iff {n : ℕ} (h : Fin n → ℕ) :
+    validBool h = true ↔ Valid h := by
+  have hcount (i : Fin n) : (List.finRange n).countP (fun j => decide (Sees h i j)) =
+      Nat.card {j : Fin n // Sees h i j} := by
+    rw [Nat.card_eq_fintype_card, Fintype.card_subtype, ← (List.nodup_finRange n).card_eq_countP]
+    congr 1
+    ext j
+    simp
+  simp only [validBool, List.all_eq_true, List.mem_finRange, true_implies,
+    decide_eq_true_eq, hcount, Valid]
+
+private def passesPairs {n : ℕ} (h : Fin n → ℕ) : Bool :=
+  (List.range n).all fun a =>
+    if ha : 0 < a ∧ a + 3 < n then
+      decide (5 ≤ h ⟨a, by omega⟩ + h ⟨a + 1, by omega⟩)
+    else true
+
+private theorem passesPairs_of_valid {n : ℕ} {h : Fin n → ℕ} (hv : Valid h) :
+    passesPairs h = true := by
+  apply List.all_eq_true.mpr
+  intro a _
+  by_cases ha : 0 < a ∧ a + 3 < n
+  · simp only [dif_pos ha, decide_eq_true_eq]
+    exact adjacent_interior_budget hv a ha.1 ha.2
+  · simp only [dif_neg ha]
+
+private def rejectsBudget (n b : ℕ) : Bool :=
+  (excessVectors n b).all fun f =>
+    let h : Fin n → ℕ := fun i => baseline i + f i
+    !(passesPairs h && validBool h)
+
+private theorem exceeds_checked_budget {n b : ℕ} {h : Fin n → ℕ} (hn : 2 ≤ n)
+    (hv : Valid h) (hcheck : rejectsBudget n b = true) :
+    (∑ i : Fin n, baseline i) + b < ∑ i, h i := by
+  by_contra! hb
+  let f (i : Fin n) := h i - baseline i
+  have he (i : Fin n) : baseline i + f i = h i := by
+    have := baseline_le hn hv i
+    dsimp [f]
+    omega
+  have hsum := Finset.sum_add_distrib (s := (Finset.univ : Finset (Fin n)))
+    (f := fun i => baseline i) (g := f)
+  simp only [he] at hsum
+  have hmem := mem_excessVectors (b := b) f (by omega)
+  have hf := List.all_eq_true.mp hcheck f hmem
+  have hvalid : validBool (fun i => baseline i + f i) = true := by
+    apply (validBool_iff _).mpr
+    simpa only [he] using hv
+  have hpair := passesPairs_of_valid ((validBool_iff _).mp hvalid)
+  simp [hvalid, hpair] at hf
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 5000000 in
+/-- The exact extension inequality for the next four sizes. -/
+theorem target_six_through_nine (n : ℕ) (hn : 6 ≤ n) (hn₉ : n ≤ 9)
+    (s : Fin (n + 1) → ℕ) (hv : Valid s) :
+    ∃ h : Fin n → ℕ, Valid h ∧ (∑ i, h i) + 2 ≤ ∑ i, s i := by
+  have he := (even_budget_and_lower_bound hv).1
+  obtain ⟨k, hk⟩ := he
+  interval_cases n
+  · have hb := exceeds_checked_budget (b := 2) (by decide) hv (by decide +kernel)
+    refine ⟨![1, 3, 2, 4, 2, 2], (validBool_iff _).mp (by decide), ?_⟩
+    norm_num [Fin.sum_univ_succ, baseline] at hb hk ⊢
+    omega
+  · have hb := exceeds_checked_budget (b := 2) (by decide) hv (by decide +kernel)
+    refine ⟨![1, 3, 2, 4, 2, 3, 1], (validBool_iff _).mp (by decide), ?_⟩
+    norm_num [Fin.sum_univ_succ, baseline] at hb hk ⊢
+    omega
+  · have hb := exceeds_checked_budget (b := 4) (by decide) hv (by decide +kernel)
+    refine ⟨![1, 3, 2, 4, 2, 4, 2, 2], (validBool_iff _).mp (by decide), ?_⟩
+    norm_num [Fin.sum_univ_succ, baseline] at hb hk ⊢
+    omega
+  · have hb := exceeds_checked_budget (b := 4) (by decide) hv (by decide +kernel)
+    refine ⟨![1, 3, 2, 4, 2, 4, 2, 3, 1], (validBool_iff _).mp (by decide), ?_⟩
+    norm_num [Fin.sum_univ_succ, baseline] at hb hk ⊢
+    omega
+
+/-- The exact platform inequality for all extension sizes up to nine. -/
+theorem target_through_nine (n : ℕ) (hn : 1 ≤ n) (hn₉ : n ≤ 9)
+    (s : Fin (n + 1) → ℕ) (hv : Valid s) :
+    ∃ h : Fin n → ℕ, Valid h ∧ (∑ i, h i) + 2 ≤ ∑ i, s i := by
+  by_cases hsmall : n ≤ 5
+  · exact target_through_five n hn hsmall s hv
+  · exact target_six_through_nine n (by omega) hn₉ s hv
+
 end A401614
