@@ -104,8 +104,9 @@ already have merged proofs.
 
 **A299898 and A185726 screened.** For A299898, an independent search of
 the archived ftu graph matches all 128 shells, and the two proposed
-formulas agree at every index. The all-distance shell count still needs
-a proof. A185726 has no confirmed array definition and its literal
+formulas agree at every index. Exact edge potentials certify the
+96-facet growth polytope and its volume (11/1512). The all-distance
+shell count still needs a proof. A185726 has no confirmed array definition and its literal
 numerator claim conflicts with the first row. See the
 [screen](problems/a299898/README.md).
 

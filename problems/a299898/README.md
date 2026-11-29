@@ -52,3 +52,27 @@ the listed prefix by ((1-x)^4) starts with (1+x^3), which rules out
 (1-x^4) as the literal numerator over that denominator. The recurrence
 may be intended to start after a row-dependent initial segment.
 Set aside until the definition and the intended numerator are clear.
+
+## Certified growth polytope
+
+Run `python3 problems/a299898/polytope.py rcsr.arc`. This uses
+integer and rational arithmetic to compute the convex hull of
+translation per step over all closed quotient walks. Each point
+added to the hull comes from an exhibited walk. For each tentative
+facet with normal (a) and bound (b/s), the checker either finds
+a violating closed walk or verifies a potential (h) satisfying
+[
+s,amathbin{cdot}delta + h(v)-h(u) le b
+]
+on each directed edge (u	o v) of translation (delta). The
+potential terms telescope on every closed walk, which certifies
+the facet for walks of unrestricted length. The same inequalities
+supply distance lower bounds between nonidentical quotient vertices.
+
+The exact hull has 96 facets. Triangulating their faces from the
+origin gives volume (11/1512) in the archive's translation-lattice
+coordinates. Multiplying by three and by the 72 quotient vertices
+gives (11/7), the quadratic coefficient in the conjectured shell
+formula. This calculation certifies the polytope and its volume.
+An exact shell count still needs the graph-distance corrections
+inside and along the cones over its faces.
