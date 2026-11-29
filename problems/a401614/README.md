@@ -89,3 +89,10 @@ and the shortfall is at most the number of unplaced positions.
 Both results were checked against the merged statement in
 [Prefix.lean](Prefix.lean). They provide the soundness conditions
 for adding the prefix test to the kernel search.
+
+The prefix degree test is executable in Lean. Lean proves
+that it accepts every prefix with a valid completion, regardless
+of the heights assigned to unplaced positions. A kernel evaluation
+also checks that it rejects the prefix (1,4) in a size-three
+skyline. The budget enumerator still needs to call this test as
+it places each rooftop.

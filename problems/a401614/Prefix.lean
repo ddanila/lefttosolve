@@ -60,4 +60,60 @@ theorem prefix_degree_bounds {n : ℕ} {h : Fin n → ℕ} (hv : Valid h)
     have hcount := Finset.card_union_add_card_inter allSeen inPrefix
     omega
 
+private def seesDecidable {n : ℕ} (h : Fin n → ℕ) (i j : Fin n) : Decidable (Sees h i j) := by
+  unfold Sees
+  infer_instance
+
+private def seesBool {n : ℕ} (h : Fin n → ℕ) (i j : Fin n) : Bool :=
+  @decide (Sees h i j) (seesDecidable h i j)
+
+private theorem seesBool_iff {n : ℕ} (h : Fin n → ℕ) (i j : Fin n) :
+    seesBool h i j = true ↔ Sees h i j := by
+  unfold seesBool
+  exact @decide_eq_true_iff (Sees h i j) (seesDecidable h i j)
+
+private def seenInPrefix {n : ℕ} (h : Fin n → ℕ) (length : ℕ) (i : Fin n) : ℕ :=
+  (List.finRange n).countP fun j => decide (j.val < length) && seesBool h i j
+
+/-- Check that each placed rooftop can still meet its required degree. -/
+def prefixDegreeGuard {n : ℕ} (h : Fin n → ℕ) (length : ℕ) : Bool :=
+  (List.finRange n).all fun i =>
+    if i.val < length then
+      let seen := seenInPrefix h length i
+      decide (seen ≤ h i ∧ h i ≤ seen + (n - length))
+    else true
+
+private theorem seenInPrefix_eq_card {n : ℕ} (h : Fin n → ℕ) (length : ℕ)
+    (i : Fin n) :
+    seenInPrefix h length i =
+      (Finset.univ.filter fun j : Fin n => j.val < length ∧ Sees h i j).card := by
+  classical
+  have heq : (Finset.univ.filter fun j : Fin n => j.val < length ∧ Sees h i j) =
+      ((List.finRange n).filter fun j => decide (j.val < length) && seesBool h i j).toFinset := by
+    ext j
+    simp [seesBool_iff]
+  rw [heq, List.toFinset_card_of_nodup ((List.nodup_finRange n).filter _)]
+  simp only [seenInPrefix, List.countP_eq_length_filter]
+
+/-- Every prefix admitting a valid completion passes the degree guard. -/
+theorem prefixDegreeGuard_of_valid_completion {n length : ℕ} {h g : Fin n → ℕ}
+    (hle : length ≤ n) (hg : Valid g)
+    (heq : ∀ i : Fin n, i.val < length → h i = g i) :
+    prefixDegreeGuard h length = true := by
+  unfold prefixDegreeGuard
+  apply List.all_eq_true.mpr
+  intro i _
+  split
+  · rename_i hi
+    apply decide_eq_true
+    have hseen : seenInPrefix h length i = seenInPrefix g length i := by
+      rw [seenInPrefix_eq_card, seenInPrefix_eq_card]
+      congr 1
+      ext j
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      exact and_congr_right fun hj => sees_iff_of_eq_on_prefix heq hi hj
+    rw [hseen, heq i hi, seenInPrefix_eq_card]
+    exact prefix_degree_bounds hg i length hle
+  · rfl
+
 end A401614

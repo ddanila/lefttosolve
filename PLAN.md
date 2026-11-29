@@ -83,7 +83,8 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
   the unique optimum requires deleting a central height-four rooftop
   under that rule. The direct kernel search for the next extension
   case exceeded the platform memory limit. Lean now verifies the
-  visibility locality and degree bounds needed for prefix pruning.
+  visibility locality, degree bounds, and an executable degree test
+  that accepts every prefix with a valid completion.
   [Proof and check](problems/a401614/README.md).
 
 - **A401735/A401736 — Lean reduction checked.** The full greedy
