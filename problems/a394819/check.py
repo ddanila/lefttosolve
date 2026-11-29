@@ -4,9 +4,29 @@ from functools import cache
 from math import factorial
 
 
+BYTE_IDENTITY = bytes(range(256))
+
+
 def canonical(word):
-    labels = {}
-    return bytes(labels.setdefault(symbol, len(labels)) for symbol in word)
+    labels = dict.fromkeys(word)
+    translation = bytearray(BYTE_IDENTITY)
+    for index, symbol in enumerate(labels):
+        translation[symbol] = index
+    return word.translate(translation)
+
+
+def faro(left, right):
+    """Interleave one card from the shorter side with a group from the longer side."""
+    left_shorter = len(left) <= len(right)
+    short, long = (left, right) if left_shorter else (right, left)
+    ratio = len(long) // len(short)
+    width = ratio + 1
+    result = bytearray(len(left) + len(right))
+    result[0 if left_shorter else ratio::width] = short
+    start = int(left_shorter)
+    for offset in range(ratio):
+        result[start + offset::width] = long[offset::ratio]
+    return bytes(result)
 
 
 @cache
@@ -21,20 +41,8 @@ def patterns(blocks, size, symmetric=True):
             for right_word in patterns(right_size, size, symmetric):
                 right = right_word.translate(translate)
                 result.add(left + right)
-                if symmetric and right_size % left_size == 0:
-                    ratio = right_size // left_size
-                    shuffled = b"".join(
-                        left[i:i + 1] + right[ratio * i:ratio * (i + 1)]
-                        for i in range(len(left))
-                    )
-                    result.add(canonical(shuffled))
-                elif left_size % right_size == 0:
-                    ratio = left_size // right_size
-                    shuffled = b"".join(
-                        left[ratio * i:ratio * (i + 1)] + right[i:i + 1]
-                        for i in range(len(right))
-                    )
-                    result.add(canonical(shuffled))
+                if (symmetric and right_size % left_size == 0) or left_size % right_size == 0:
+                    result.add(canonical(faro(left, right)))
     return result
 
 

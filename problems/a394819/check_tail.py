@@ -6,7 +6,7 @@ from fractions import Fraction
 from itertools import combinations
 from math import factorial, lcm
 
-from check import patterns
+from check import faro, patterns
 
 
 @cache
@@ -31,11 +31,7 @@ def evaluate(tree, labels, size):
     right = evaluate(right_tree, labels[split:], size)
     if not shuffle:
         return left + right
-    if len(left) <= len(right):
-        ratio = len(right) // len(left)
-        return b"".join(left[i:i + 1] + right[ratio * i:ratio * (i + 1)] for i in range(len(left)))
-    ratio = len(left) // len(right)
-    return b"".join(left[ratio * i:ratio * (i + 1)] + right[i:i + 1] for i in range(len(right)))
+    return faro(left, right)
 
 
 def positions(tree, labels, size):
