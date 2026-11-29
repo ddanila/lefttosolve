@@ -475,8 +475,47 @@ preserves both input and output periods. In the sector, to
 have minimum depth six one needs `(k−5)/2 ≤ j ≤ k−6`.
 Writing `t=8m` gives an interval from `4m−3` to `8m−7`,
 with exactly `2m−1=t/4−1` supported indices. This establishes
-the diagonal contribution. Additional contributions from the
-vertical depth-six line still need to be excluded.
+the diagonal contribution.
+
+### The vertical depth-six strip
+
+The [vertical depth-six certificate](check_vertical_depth_six.py)
+uses the occupancy recurrence in `(d,q)` from depth five.
+At a multiple-of-eight reset the five shallower birth rows
+vanish. Assume the depth-six births vanish as well. At a reset
+`r≥16`, reconstruct the state from the outer row at `r−16`
+using two eight-step blocks. At each block boundary discard
+positive-depth births while keeping the retained cells and the
+outer row. The omitted initial occupancy through depth three
+does not affect births there, by the recurrences already proved.
+After the first block the reconstruction is exact through depth
+four: retained cells there come from births at depth at most two
+on earlier rows, and the imposed reset fixes the birth rows.
+After the second block the same argument extends to depth six.
+An error above depth four in the first reset cannot affect
+retained cells at depth six in the second reset, because the
+latter came from births at depth at most four.
+
+The three blocks together use initial ordinates in
+`[q−72,q+24]`. The outer input is supported on multiples
+of 16 in `q`. Over 16 output residues the possible multiples
+run from −64 through 32, so the certificate exhausts seven
+bits and shows that the third block ends with no depth-six
+births. The seed simulation covers resets 8 and 16.
+
+For `k=2^n−1≥31`, the starting row `k−23` has its outer
+support in pairs `q=64i,64i+16` for `0≤64i≤2(k−31)`.
+The 23-step calculation gives ordinates
+`±k, ±(k+2), ±(k+4), ±(k+6)` at vertical depth six.
+Local windows span at most 92 ordinate units, so checking
+pair intervals through endpoint 256 covers every endpoint and
+interior pattern by translation by 64. The seed calculation
+gives the same formula at `k=7,15`.
+The positive ordinates have diagonal depths 6, 4, 2 and 0.
+The only one at minimum depth six is `y=k`, already included
+at index `j=k−6` in the diagonal calculation. The total
+minimum-depth-six count is therefore `t/4−1` for all powers
+of two from generation eight.
 
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
