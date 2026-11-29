@@ -759,6 +759,32 @@ cells in the sector, with count zero at generation 16.
 Thus the full minimum-depth-twelve formula holds at powers
 of two from generation 16.
 
+### Minimum depth thirteen
+
+The same [certificate](check_depth_twelve.py) proves the vertical
+depth-thirteen reset. The five reconstruction blocks already
+recover exact occupancy through depth thirteen once the known
+reset birth rows through depth twelve and the inductively empty
+depth-thirteen row are installed. The backward window after 48
+steps is now `[q−109,q+13]`, which still meets only the same
+five eligible base multiples of 32 in either starting phase.
+All assignments give a zero birth row at the next reset.
+
+At a power of two with `k≥63`, the same paired Pascal support
+and endpoint windows give the following positive ordinates:
+`k+9,k+11,k+13`, the ordinate 4, and each pair `c−4,c+4`
+at positive multiples `c` of 32 below `k`. The 47-step window
+spans at most 120 units, so translation by 128 reduces the
+longer intervals to the checked cases. The seed gives this
+formula at `k=31`, only the upper three ordinates at `k=15`,
+and ordinates 10 and 14 at `k=7`. Negative ordinates are their
+reflections.
+
+The minimum-depth criterion keeps only the positive ordinates
+through `k`, and there are no odd-depth diagonal births. For
+`t=32m` the count is therefore `1+2(m−1)=t/16−1`. At generation
+16 the count is zero, as the same formula predicts.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
