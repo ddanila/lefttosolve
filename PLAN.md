@@ -106,7 +106,7 @@ already have merged proofs.
 graph distance recurrence on 218,160 vertex lifts. The unimodular cone
 reduction extends the check to every translation, and the resulting
 rational sum matches the published generating function. The platform
-statement and Lean proof remain to be prepared. A185726 is set aside
+statement passed the official checker. The proof needs Lean formalization. A185726 is set aside
 because the array definition is unknown and the literal numerator
 claim conflicts with the first row. See the [audit](problems/a299898/README.md).
 

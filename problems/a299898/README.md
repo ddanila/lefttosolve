@@ -188,3 +188,8 @@ coefficients are zero at index zero.
 
 The statement SHA-256 is
 `916394bb28f63cdabf02d83ef657308df867c8fe7849538bcc3f74e7a69f2e60`.
+
+`Ball.lean` proves that any natural-valued distance function with
+the correct zero, edge upper bounds, and decreasing predecessors
+identifies the statement's balls and shells. Lean checked this
+against the draft statement with only the standard checker axioms.
