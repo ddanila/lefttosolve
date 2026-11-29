@@ -259,3 +259,42 @@ To disprove the original conjecture at either radius, it remains
 to bound the polygon sizes that can be achieved with non-Gaussian
 chords. A larger even polygon would preserve the conjecture at
 that radius.
+
+## Pruning fields at the candidate counterexample radii
+
+The source's ideal factorization reduces the next check. Write a
+primitive chord equation as `a²+d b²=M²`, where M divides 2R.
+An odd inert or ramified prime cannot divide M. At a split prime
+p dividing M, the principal ideal of `a+b√(−d)` has all its
+p-exponents on one side of the conjugate pair. This follows
+from primitivity, since divisibility by both ideals would
+make a and b divisible by p. For these odd radii, the prime 2
+also cannot contribute a split component unless it splits in
+the field. [Huber, sections 5–6](https://oeis.org/A398490/a398490.pdf)
+
+A field with only one split prime among the divisors of 2R
+cannot give a competing polygon in either candidate case.
+To see this, let e be the exponent of that prime in 2R and
+let h be the order of the ideal class of P/conjugate(P).
+The primitive unit-norm rotation `(a+b√(−d))/M` has ideal
+`(P/conjugate(P))^j`, so h divides j. Choose a generator of
+the principal fractional ideal `(P/conjugate(P))^h`.
+Every rotation is a power of that generator, with exponent
+of absolute value at most e, times a field unit.
+
+In a non-Gaussian field with units ±1, normalize the chord
+half-angles in units of π/2. In the Eisenstein field use
+units of π/6, which accommodates both the field units and
+the complementary angle. In each case all positive angles
+have the form jx+k with bounded |j| ≤ e and integer k.
+If e≥1, the order-e Farey interval for the fractional part
+of x gives a mediant denominator at most 2e. Replacing x
+by the mediant plus its original integer part preserves
+the positivity of every such angle, including major arcs.
+The resulting positive integer scores bound the side count
+by 4e in the ordinary case and 12e in the Eisenstein case.
+The zero-split-prime case has only unit angles and is smaller.
+Here e≤4, so these bounds are at most 48.
+
+A full counterexample certificate still needs bounds for
+the fields where at least two primes dividing 2R split.
