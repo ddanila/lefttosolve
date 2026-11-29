@@ -155,3 +155,13 @@ with the four-distinct-shapes condition, generate precisely the shape
 sets in the statement. It also verifies the overlap when the split
 column width equals the remaining height, and proves that otherwise
 distinctness is equivalent to unequal split heights.
+
+`CanonicalSplit.lean` gives a unique parametrization for one-full-side
+tilings with a split column whose width differs from the remaining
+height. The full-side tile determines that height, and the only other
+shape containing the height determines the unsplit column. The smaller
+split height fixes the last parameter. Lean proves this family is
+disjoint from the parallel-strip family, accounts for the equal-width
+overlap, and proves the exact cardinality
+`(n-2) * sum((h-1)//2 for 1 ≤ h < n)`. The height sum is
+`t(t-1)` at `n=2t+1` and `t²` at `n=2t+2`.
