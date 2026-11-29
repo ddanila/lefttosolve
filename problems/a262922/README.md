@@ -161,3 +161,44 @@ part. This contradicts the necessary proportionality for a reset.
 Thus all odd strides are impossible. The prime-stride argument also
 covers the even prime 2. The remaining case consists of even
 composite strides with a constant-gcd division.
+
+## Stride four and a bound on reset spacing
+
+In any cycle with resets, consider a pair of consecutive resets.
+Writing every intermediate value as an affine function of the
+second reset index n starts with a positive constant. Each addition
+at n−h adds n+(R−h). Each constant-gcd division scales both
+coefficients by the same positive factor. If the two resets were
+at most R+1 indices apart then every addition would have h ≤ R,
+leaving the constant coefficient positive. A reset requires
+proportionality to n. Thus consecutive resets must be at least
+R+2 indices apart. In particular, stride four has no resets.
+
+For a reset-free stride-four cycle let a(4k) = A k + B. At phases
+1 and 3 only addition is possible. At phase 2 the possibilities
+are addition and division by 2. At phase 0 they are addition
+and division by 2 or 4. All additions would produce quadratic
+growth. The remaining patterns give the following coefficients
+by composing the four updates and equating the result to
+A(k+1)+B.
+
+| Phase 2 | Phase 0 | A | B |
+| --- | --- | ---: | ---: |
+| Add | Divide by 2 | 12 | 3R−18 |
+| Add | Divide by 4 | 4 | R−10/3 |
+| Divide by 2 | Add | 20 | 5R−25 |
+| Divide by 2 | Divide by 2 | 4 | R−3 |
+| Divide by 2 | Divide by 4 | 12/7 | — |
+
+The second and fifth rows require a nonintegral coefficient.
+The first row makes a(4k) divisible by 3. For arbitrarily large
+multiples of 3 among k, the phase-0 input 2a(4k) and the index 4k
+are both divisible by 6, contradicting gcd 2. In the third row,
+phase 1 has input 20k+5R−25, divisible by 5. The index 4k+1 is
+also divisible by 5 when k ≡ 1 mod 5, contradicting addition.
+In the fourth row, the phase-0 condition requires
+gcd(4k+R−3,2k) = 1 eventually. Any prime factor of R−3 would
+violate this at its multiples k. Thus R = 4, giving a(4k) = 4k+1,
+which makes the phase-1 addition impossible.
+
+This rules out stride four for every R ≥ 4.
