@@ -62,3 +62,4 @@ Kept so they are not screened twice.
 | A385580, A382518, A379260, A376511, A375147, A357888, A304178, A392406 | Open PRs found during screening |
 | A383779, A383780 | The source reports a finite computed tree with more than three billion prime terms. An independent certificate for the empty frontier would need to fit the platform checker |
 | A324275, A332018 | Open PRs found during screening, #105254 and #93914 |
+| A401693 | The second conjunct of the merged A401694 theorem gives saturation of the same bounded transfer states at layer `n+1`. Reindexing to layer `n` gives the A401693 threshold and the open-mode exception at layer 2. [Merged proof #85873](https://github.com/lefttosolve2/open-math-agents/pull/85873) |
