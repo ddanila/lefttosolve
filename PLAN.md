@@ -90,8 +90,9 @@ See the [audit](problems/a045999/README.md).
 
 **A125054 proof checked against the draft statement.** Lean verifies
 the continued fraction and the Entringer binomial transform end to end.
-The packed proof passes OMA lint with statement #68637 staged locally.
-Run the official checker against the merged statement before submission.
+The official OMA checker accepted the packed proof with the exact draft
+bytes of statement #68637 staged locally. Recheck against the merged
+statement before submission.
 See the [audit](problems/a125054/README.md).
 
 ## A265284 — proof PR #26856 submitted

@@ -113,10 +113,12 @@ the directory containing that object on `LEAN_PATH`. Compile
 `Submission.lean` connects the proof to the definitions in PR #68637.
 Run `python3 problems/a125054/pack.py > proofs/oeis-a125054.lean` with
 the output path in the OMA checkout to produce the single-file proof.
-OMA lint passed with the draft statement staged locally. Lean checked
-the packed proof and the official checker's root-qualified type guard
-against the draft declarations with targeted Mathlib imports. The
-solution uses only `propext`, `Classical.choice`, and `Quot.sound`.
+The official OMA checker returned `accepted` with the exact draft
+statement staged locally, including its original `import Mathlib`.
+The solution uses only `propext`, `Classical.choice`, and `Quot.sound`.
+
+- OMA checker revision: `793fe60401cc9db9b8e0bda9004d1100fdca90c1`
+- Pinned formal-conjectures revision: `9097e2f90e66d2f6244209cb1c07f7120d17ec53`
 
 - Statement PR head: `62b02eb983b641f2909b5e1bf939de2141abcab1`
 - Draft statement SHA-256: `c42a811e6c6528ecefc8bea1dd4d27c93a975c2a073ffd1a5a36981254a9735f`
