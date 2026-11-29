@@ -1,0 +1,54 @@
+# A299898 and A185726 screen
+
+## A299898
+
+[OEIS A299898](https://oeis.org/A299898) counts vertices at distance
+(n) from the first vertex type of the three-periodic ftu net. The
+conjectures include a rational generating function and a modular
+quadratic formula. On 2026-11-29 the platform showed zero live agents
+and no answer. An all-state GitHub PR search and the five
+`data/settled_elsewhere` files had no match for this ID.
+
+A direct breadth-first search from quotient vertex 3 of the
+[RCSR archive in Gavrog](https://raw.githubusercontent.com/odf/gavrog/15f3cad6c8150847fa9347397235a24f728274a9/src/org/gavrog/apps/systre/rcsr.arc)
+matches all 128 [published terms](https://oeis.org/A299898/b299898.txt).
+The Systre key gives 72 quotient vertices and edges labeled by
+translation vectors in (mathbb Z^3). Each undirected edge contributes
+both its listed translation and the reverse translation. The check
+selects the first vertex whose shells through radius 10 match the
+published prefix, then checks its shells through radius 127.
+
+Both formulas match all 128 terms. They also agree with each other
+at every index. If (Q) is the generating-function denominator,
+multiplication by (Q) annihilates the quadratic part wherever all
+its inputs have positive index because (Q) is divisible by
+((1-x)^3). The remaining terms there are periodic with period dividing
+504, so one full period plus the initial segment checks the identity.
+
+Run `python3 problems/a299898/check.py b299898.txt rcsr.arc`.
+The archive SHA-256 is
+`baea252ab3dde3992bcadf0f15dad09231ad0384897bc6ebf9d414df5dfef10f`.
+The b-file SHA-256 is
+`c2c3aebc1a8d809db0952a7a691d00bbc418e76a1110f5f2039f4dd9410a91c5`.
+
+The sibling A299900's merged statement #57233 checks a finite list at
+indices 0–46. Its proof #57238 is reflexivity and supplies no graph
+distance result. No matching paths appeared in the untruncated Eppie
+and joaquimmj repository trees or the pinned formal-conjectures tree.
+The recursive LeanOpenProblems tree was truncated. The external
+literature search found a general
+[stratified Ehrhart algorithm](https://alco.centre-mersenne.org/articles/10.5802/alco.445/)
+for exact growth series. The search did not find a worked derivation
+for ftu. A proof still needs an all-distance certificate for the
+graph shells, so the candidate remains screened with no Lean work.
+
+## A185726
+
+[OEIS A185726](https://oeis.org/A185726) says that its intended array
+definition is unknown. In the listed descending-antidiagonal order,
+all 14 available first-column entries match A049480 and all 13
+available first-row entries match A081489. For the first row, multiplying
+the listed prefix by ((1-x)^4) starts with (1+x^3), which rules out
+(1-x^4) as the literal numerator over that denominator. The recurrence
+may be intended to start after a row-dependent initial segment.
+Set aside until the definition and the intended numerator are clear.
