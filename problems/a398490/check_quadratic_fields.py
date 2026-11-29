@@ -1,5 +1,6 @@
 """Enumerate primitive chords in selected non-Gaussian fields."""
 
+import argparse
 from fractions import Fraction
 from functools import cache
 from itertools import product
@@ -94,10 +95,40 @@ def check_sqrt_minus_two_bound():
     return 2 * weights[-1]
 
 
+def scan_fields(primes, powers, target, limit):
+    squarefree = bytearray(b"\1") * (limit + 1)
+    for base in range(2, isqrt(limit) + 1):
+        square = base**2
+        squarefree[square::square] = bytes(limit // square)
+    tested = 0
+    unresolved = []
+    for d in range(2, limit + 1):
+        if not squarefree[d] or d == 2:
+            continue
+        split_count = sum(pow(-d % prime, (prime - 1) // 2, prime) == 1
+                          for prime in primes[1:])
+        if split_count < 2:
+            continue
+        tested += 1
+        ratios = primitive_chords(d, primes, powers)
+        if ratios and Fraction(22, 7) // min(ratios) >= target:
+            unresolved.append(d)
+        roots_prime_power.cache_clear()
+    return tested, unresolved
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--limit", type=int)
+    args = parser.parse_args()
     fields = (2, 3, 5, 6, 7, 10, 11, 13, 15, 19, 23, 31, 43, 67, 163)
     cases = (((2, 5, 41, 61), (1, 3, 4, 3)), ((2, 17, 89, 97), (1, 4, 4, 4)))
-    for primes, powers in cases:
+    for (primes, powers), target in zip(cases, (277, 425)):
+        if args.limit is not None:
+            tested, unresolved = scan_fields(primes, powers, target, args.limit)
+            print(f"{primes[1:]} {tested=} unresolved={len(unresolved)}")
+            print("Fields requiring an angle relation bound:", *unresolved)
+            continue
         for d in fields:
             ratios = primitive_chords(d, primes, powers)
             if ratios:

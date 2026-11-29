@@ -336,3 +336,10 @@ at least 1 and at most 165 on every minor-arc column, and hence
 at least 1 on the corresponding major-arc columns as well.
 Its sum on a complete polygon is 166. The checker verifies all
 these inequalities and the equality of the two ratio sets exactly.
+
+Run `python3 check_quadratic_fields.py --limit 10000` for the
+expanded field scan. Among the squarefree d up to 10,000 with at
+least two split primes, excluding the separately checked d=2,
+the scan tests 2,753 fields at the smaller radius and 2,938
+at the larger radius. The shortest-chord bound leaves 127 and
+192 fields, respectively, for an angle-relation check.
