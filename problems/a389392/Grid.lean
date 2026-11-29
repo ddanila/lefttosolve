@@ -213,4 +213,90 @@ theorem hasUncoveredIndex_iff (board : IndexRegion) (tiles : List (List IndexBou
   · rintro ⟨x, y, hxy, pattern, hp, hpat⟩
     exact ⟨pattern, hp, x, y, hxy, hpat⟩
 
+def boardIndexRegion (n : ℕ) (d : Fin 2) : IndexRegion :=
+  ⟨0, n, 0, n, 0, (n : ℤ) - d.val - 1⟩
+
+theorem boardIndexRegion_contains (n : ℕ) (d : Fin 2) (x y : ℤ) :
+    (boardIndexRegion n d).contains x y ↔
+      0 ≤ x ∧ 0 ≤ y ∧ x + y ≤ (n : ℤ) - d.val - 1 := by
+  unfold boardIndexRegion IndexRegion.contains
+  dsimp
+  omega
+
+def hasOverlapIndex {count : ℕ} (board : IndexRegion)
+    (bounds : Fin count → List IndexBound) : Bool :=
+  (List.finRange count).any fun i =>
+    (List.finRange count).any fun j =>
+      decide (i ≠ j) && ((bounds i ++ bounds j).foldl IndexRegion.tighten board).nonempty
+
+private theorem fold_bounds_contains (board : IndexRegion) (bounds : List IndexBound)
+    (x y : ℤ) :
+    (bounds.foldl IndexRegion.tighten board).contains x y ↔
+      board.contains x y ∧ ∀ b ∈ bounds, b.holds x y := by
+  induction bounds generalizing board with
+  | nil => simp
+  | cons b rest ih =>
+      simp only [List.foldl_cons, ih, IndexRegion.tighten_iff, List.forall_mem_cons, and_assoc]
+
+theorem hasOverlapIndex_iff {count : ℕ} (board : IndexRegion)
+    (bounds : Fin count → List IndexBound) :
+    hasOverlapIndex board bounds = true ↔
+      ∃ i j : Fin count, i ≠ j ∧ ∃ x y : ℤ, board.contains x y ∧
+        (∀ b ∈ bounds i, b.holds x y) ∧ (∀ b ∈ bounds j, b.holds x y) := by
+  simp [hasOverlapIndex, List.any_eq_true, index_constraints_feasible, fold_bounds_contains, and_assoc]
+
+def checkFaceCoverage {count : ℕ} (n : ℕ) (shape : Fin count → Shape)
+    (turn : Fin count → Fin 6) (shift : Fin count → Point) : Bool :=
+  (List.finRange 2).all fun d =>
+    let board := boardIndexRegion n d
+    let bounds := fun i => tileIndexBounds (shape i) (turn i) (shift i) d
+    !hasUncoveredIndex board ((List.finRange count).map bounds) &&
+      !hasOverlapIndex board bounds
+
+/-- The finite test is equivalent to exact-once face coverage. -/
+theorem checkFaceCoverage_iff {n count : ℕ} {shape : Fin count → Shape}
+    {turn : Fin count → Fin 6} {shift : Fin count → Point}
+    (hshape : ∀ i, 0 < (shape i).2 ∧ (shape i).2 < (shape i).1) :
+    checkFaceCoverage n shape turn shift = true ↔
+      ∀ p, BoardFace n p → ∃! i, covers (shape i) (turn i) (shift i) p := by
+  classical
+  let bounded (d : Fin 2) (x y : ℤ) (i : Fin count) :=
+    ∀ b ∈ tileIndexBounds (shape i) (turn i) (shift i) d, b.holds x y
+  have hcover (d : Fin 2) (x y : ℤ) (i : Fin count) :
+      covers (shape i) (turn i) (shift i) (3 * x + d.val + 1, 3 * y + d.val + 1) ↔
+        bounded d x y i :=
+    covers_iff_index_bounds (hshape i).1 (hshape i).2 _ _ _ _ _
+  have htest : checkFaceCoverage n shape turn shift = true ↔
+      ∀ d : Fin 2,
+        (¬ ∃ x y : ℤ, (boardIndexRegion n d).contains x y ∧ ∀ i, ¬ bounded d x y i) ∧
+        (¬ ∃ i j : Fin count, i ≠ j ∧ ∃ x y : ℤ, (boardIndexRegion n d).contains x y ∧
+          bounded d x y i ∧ bounded d x y j) := by
+    simp [checkFaceCoverage, List.all_eq_true,
+      ← Bool.not_eq_true, hasUncoveredIndex_iff, hasOverlapIndex_iff, bounded]
+  rw [htest]
+  constructor
+  · intro h p hp
+    obtain ⟨d, x, y, hx, hy, hsum, rfl⟩ := boardFace_iff_index.mp hp
+    have hboard := (boardIndexRegion_contains n d x y).mpr ⟨hx, hy, hsum⟩
+    obtain ⟨i, hi⟩ : ∃ i, bounded d x y i := by
+      by_contra! he
+      exact (h d).1 ⟨x, y, hboard, he⟩
+    refine ⟨i, (hcover d x y i).mpr hi, ?_⟩
+    intro j hj
+    by_contra hne
+    exact (h d).2 ⟨j, i, hne, x, y, hboard, (hcover d x y j).mp hj, hi⟩
+  · intro h d
+    have hb (x y : ℤ) (hxy : (boardIndexRegion n d).contains x y) :
+        BoardFace n (3 * x + d.val + 1, 3 * y + d.val + 1) := by
+      obtain ⟨hx, hy, hsum⟩ := (boardIndexRegion_contains n d x y).mp hxy
+      exact boardFace_iff_index.mpr ⟨d, x, y, hx, hy, hsum, rfl⟩
+    constructor
+    · rintro ⟨x, y, hxy, hnone⟩
+      obtain ⟨i, hi, _⟩ := h _ (hb x y hxy)
+      exact hnone i ((hcover d x y i).mp hi)
+    · rintro ⟨i, j, hne, x, y, hxy, hi, hj⟩
+      obtain ⟨k, _, huniq⟩ := h _ (hb x y hxy)
+      exact hne ((huniq i ((hcover d x y i).mpr hi)).trans
+        (huniq j ((hcover d x y j).mpr hj)).symm)
+
 end A389392

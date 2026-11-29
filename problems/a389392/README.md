@@ -172,3 +172,12 @@ region contains an integer point. There are at most 256 selections
 for four tiles per face orientation, independent of side length.
 For overlap, the same intersection test applies to the eight
 bounds from a pair of tiles.
+
+Lean now verifies a single Boolean test for exact-once face
+coverage, combining the uncovered-face search with an intersection
+test for each pair of distinct tile indices. The theorem works
+for arbitrary admissible shapes, rotations and translations.
+It compares coverage on the board. Vertex containment is a
+separate condition in the statement. Executable checks accept
+the side-five full-side construction and reject it after shifting
+the full-side tile one unit to the right.
