@@ -77,7 +77,7 @@ def semicircle_certificate(generators, powers):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rank", type=int, choices=(2, 3), default=2)
+    parser.add_argument("--rank", type=int, choices=(2, 3, 4), default=2)
     parser.add_argument("--max-power", type=int, choices=range(1, 5), default=3)
     args = parser.parse_args()
     certified = 0

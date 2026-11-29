@@ -229,3 +229,33 @@ vector (−e₁,−e₂) and offset 1, which represents the complementary
 angle and also has score 1. This gives Q chords in one semicircle.
 Duplicating it attains the upper bound of 2Q. Thus this part of
 the two-prime case has an even maximum.
+
+## Odd Gaussian maxima
+
+Extending the three-prime scan to exponents 1 through 4 gives
+14,078 semicircle certificates in 14,080 cases. The two remaining
+cases have an odd Gaussian maximum for two quadrants. The following
+integer weights assign score at least 2 to every grid gap. In each
+case the indicated columns, with the given multiplicities, have
+sum (0,0,0,2) and attain the resulting upper bound exactly.
+
+| Split primes and exponents | Integer weights | Attaining columns and multiplicities | Gaussian maximum |
+| --- | --- | --- | --- |
+| (5,41,61), (3,4,3) | (164,238,245,277) | (3,3,3,−7) × 37, (3,0,−2,0) × 84, (−2,−3,2,2) × 105, (−3,4,−3,1) × 51 | 277 |
+| (17,89,97), (4,4,4) | (134,303,226,425) | (−1,4,−1,−2) × 196, (−4,−3,−3,5) × 83, (−4,3,4,−3) × 7, (4,−4,3,0) × 139 | 425 |
+
+The radii are 80,174,257,192,625 and 463,919,522,954,068,436,641.
+For verifying the weights, the generator convention is the
+first-quadrant square of a Gaussian prime with real part larger
+than its positive imaginary part, divided by its norm. The
+weights and witnesses were checked with integer arithmetic.
+
+The four-prime scan with exponents 1 and 2 found semicircle
+certificates in all 7,920 cases. Run
+`python3 check_gaussian.py --rank 4 --max-power 2` to reproduce it.
+
+The odd Gaussian maxima rule out a uniform semicircle certificate.
+To disprove the original conjecture at either radius, it remains
+to bound the polygon sizes that can be achieved with non-Gaussian
+chords. A larger even polygon would preserve the conjecture at
+that radius.
