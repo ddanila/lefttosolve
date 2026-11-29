@@ -188,3 +188,33 @@ same two properties after division by M.
 For other exponent boxes the grid construction remains a lower
 bound. The extremal Farey construction for a single prime
 already shows why it need not attain the maximum.
+
+## Two split primes without quadrant wrapping
+
+For two split primes, write x₁,x₂ for the positive generating
+angles in quadrants and e₁,e₂ for their exponents. Suppose
+e₁x₁+e₂x₂<1. Take the Stern–Brocot neighbors a/b < x₁/x₂ < c/d
+obtained by stopping just before inserting a mediant whose
+numerator or denominator would exceed e₂ or e₁, respectively.
+Start from 0/1 and 1/0. Both endpoints stay within the bounds
+and bc−ad=1 throughout. Every fraction strictly between the
+final endpoints has a numerator-denominator vector that is a
+positive integer combination of the two endpoint vectors.
+It therefore exceeds at least one bound. Consequently the
+ratio A/B=(a+c)/(b+d) gives the same sign as x₁/x₂ on every
+nonzero bounded linear form.
+
+Put Q=e₁A+e₂B+1. Since all bounded forms in x have magnitude less
+than 1, and the same is true of the forms in (A/Q,B/Q), all their
+integer parts agree. The integer score A v₁+B v₂+Qk is therefore
+positive for every chord column (v₁,v₂,k). It gives an upper bound
+of 2Q chords for a full polygon.
+
+The two difference vectors (b,−a) and (−d,c) are allowed and both
+have score 1 with offset zero. Take them with multiplicities
+c e₁+d e₂ and a e₁+b e₂. Their sum is (e₁,e₂), and their combined
+score and number of chords are both Q−1. Append the column with
+vector (−e₁,−e₂) and offset 1, which represents the complementary
+angle and also has score 1. This gives Q chords in one semicircle.
+Duplicating it attains the upper bound of 2Q. Thus this part of
+the two-prime case has an even maximum.
