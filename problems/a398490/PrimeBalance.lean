@@ -154,7 +154,7 @@ theorem signed_primitive_valuation {p a b M : ℕ} (hp : p.Prime) (hM : M ≠ 0)
     rw [padicValInt.eq_zero_of_not_dvd hplus]
     simp
 
-private theorem valuation_product {p : ℕ} [Fact p.Prime] {ι : Type*}
+theorem valuation_product {p : ℕ} [Fact p.Prime] {ι : Type*}
     (set : Finset ι) (f : ι → ℤ) (hf : ∀ i ∈ set, f i ≠ 0) :
     padicValInt p (∏ i ∈ set, f i) = ∑ i ∈ set, padicValInt p (f i) := by
   classical
