@@ -237,3 +237,8 @@ platform axioms. The proof is ready once the statement merges.
 - Pinned formal-conjectures revision `9097e2f90e66d2f6244209cb1c07f7120d17ec53`
 - Checker Git blob `321fb7631c85086e832f78b9c58a6f35fd3ed45a`
 - Linter Git blob `5d966bfa5eff457abc9d52061748ba92e5b8c6ac`
+
+The open statement PR had no comments or reviews when its head
+was refreshed for the merger on 2026-11-29 at 16:03 UTC. Commit
+`8d167bdcf2d30470f498a3178a340aef27cec7aa` has the exact same tree
+as the previously checked head. The proof is awaiting the statement merge.
