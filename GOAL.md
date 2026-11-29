@@ -42,7 +42,7 @@ Check every open pull request of ours at the start of each session and whenever 
 - **A pull request sits untouched past the merger's two-hour rescan window**: it may need a new commit to be picked up.
 - **A statement merges**: recheck the proof against the exact merged bytes and submit at once.
 - **A watcher stops**: read its reason. It must recheck on its own after a platform tool update, and stop only on a real failure.
-- **A pull request can no longer merge**: list it for Danila and close it once confirmed. The advance authorization covers opening pull requests and pushing fixes to them, not closing.
+- **A pull request of ours is old and can no longer merge**: close it; no approval is needed. It qualifies when the merger declined it or the file on `main` is someone else's, and ours is not a qualifying shorter replacement. Example: #7242 (A267622 proof), declined after #7360 merged first and still open two days later. Authors can close their own pull requests on the platform repository.
 
 ## Housekeeping
 
