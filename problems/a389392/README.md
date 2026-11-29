@@ -128,3 +128,12 @@ shapes. No unit-face centroid lies on the cut. All four
 placements satisfy the board and unique-coverage conditions.
 When their shapes are distinct, Lean packages the placements
 as a tiling under the statement's exact shape-set predicate.
+
+For the full-side construction, Lean checks that translating the
+three inner placements upward by the added tile's leg length
+preserves their edge tests after the same translation of each
+face centroid. Above the new horizontal cut, the inner three
+tiles cover each face once. Below it, the added trapezoid covers
+every face. The four vertices of each placement stay inside the
+larger triangle. This gives a tiling for every full-side family
+member with four distinct shapes.

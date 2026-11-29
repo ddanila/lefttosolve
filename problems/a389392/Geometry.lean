@@ -154,4 +154,78 @@ theorem split_family_tiles {a b c d : ℕ}
     simp [shape, turn, shift, ExistsUnique, Fin.exists_fin_succ, Fin.forall_fin_succ]
     tauto
 
+private theorem covers_translate_up (shape : Shape) (turn : Fin 6)
+    (x y t : ℤ) (p : Point) :
+    covers shape turn (x, y + t) p ↔ covers shape turn (x, y) (p.1, p.2 - 3 * t) := by
+  unfold covers
+  apply forall_congr'
+  intro i
+  simp only [place, leftOf]
+  ring_nf
+
+/-- Adding a bottom trapezoid and translating the three inner tiles
+covers the larger board exactly once. -/
+theorem full_side_tiles {h k l t : ℕ}
+    (hh : 0 < h) (hk : 0 < k) (hl : 0 < l) (ht : 0 < t)
+    (p : Point) (hp : BoardFace (t + (h + k + l)) p) :
+    let A := covers (h + k, h) 4 (0, (h : ℤ) + k + t) p
+    let B := covers (k + l, k) 0 (h, t) p
+    let C := covers (l + h, l) 2 ((l : ℤ) + h, (k : ℤ) + t) p
+    let D := covers (t + (h + k + l), t) 0 (0, 0) p
+    (A ∧ ¬ B ∧ ¬ C ∧ ¬ D) ∨ (B ∧ ¬ A ∧ ¬ C ∧ ¬ D) ∨
+      (C ∧ ¬ A ∧ ¬ B ∧ ¬ D) ∨ (D ∧ ¬ A ∧ ¬ B ∧ ¬ C) := by
+  dsimp only
+  have hm : 0 < h + k + l := by omega
+  have hbase := cover_zero (h := 0) ht hm p
+  simp only [Nat.cast_zero] at hbase
+  have hbottom := covers_translate_up (k + l, k) 0 h 0 t p
+  simp only [zero_add] at hbottom
+  rw [covers_translate_up (h + k, h) 4 0 ((h : ℤ) + k) t p, hbottom,
+    covers_translate_up (l + h, l) 2 ((l : ℤ) + h) k t p,
+    cover_four hh hk, cover_zero hk hl, cover_two hh hl, hbase]
+  obtain ⟨x, y, e, rfl, hx, hy, hsum⟩ := hp
+  fin_cases e <;> norm_num at hx hy hsum ⊢ <;> omega
+
+private theorem full_side_inBoard (h k l t : ℕ) (i : Fin 4) :
+    inBoard (t + (h + k + l))
+      (place 4 (0, (h : ℤ) + k + t) (corners (h + k, h) i)) ∧
+    inBoard (t + (h + k + l))
+      (place 0 (h, t) (corners (k + l, k) i)) ∧
+    inBoard (t + (h + k + l))
+      (place 2 ((l : ℤ) + h, (k : ℤ) + t) (corners (l + h, l) i)) ∧
+    inBoard (t + (h + k + l))
+      (place 0 (0, 0) (corners (t + (h + k + l), t) i)) := by
+  fin_cases i <;>
+    norm_num [inBoard, place, corners, rotate, Function.iterate_succ_apply'] <;> omega
+
+/-- The full-side family gives a tiling in the exact shape-set definition. -/
+theorem full_side_family_tiles {h k l t : ℕ}
+    (hh : 0 < h) (hk : 0 < k) (hl : 0 < l) (ht : 0 < t)
+    (hcard : ({(h + k, h), (k + l, k), (l + h, l), (t + (h + k + l), t)} :
+      Finset Shape).card = 4) :
+    tiles (t + (h + k + l)) {(h + k, h), (k + l, k), (l + h, l), (t + (h + k + l), t)} := by
+  let shape : Fin 4 → Shape := ![(h + k, h), (k + l, k), (l + h, l), (t + (h + k + l), t)]
+  let turn : Fin 4 → Fin 6 := ![4, 0, 2, 0]
+  let shift : Fin 4 → Point := ![(0, (h : ℤ) + k + t), (h, t),
+    ((l : ℤ) + h, (k : ℤ) + t), (0, 0)]
+  have himage : Finset.univ.image shape =
+      {(h + k, h), (k + l, k), (l + h, l), (t + (h + k + l), t)} := by
+    ext s
+    simp [shape, Fin.exists_fin_succ, eq_comm]
+  have hinj : Function.Injective shape := by
+    have h : (Finset.univ.image shape).card = (Finset.univ : Finset (Fin 4)).card := by
+      simpa only [himage, Finset.card_univ, Fintype.card_fin] using hcard
+    intro i j hij
+    exact (Finset.card_image_iff.mp h) (by simp) (by simp) hij
+  rw [← himage]
+  apply tiles_of_indexed shape turn shift hinj
+  · intro j i
+    have h := full_side_inBoard h k l t i
+    fin_cases j <;> norm_num [shape, turn, shift] <;> tauto
+  · intro p hp
+    have h := full_side_tiles hh hk hl ht p hp
+    dsimp only at h
+    simp [shape, turn, shift, ExistsUnique, Fin.exists_fin_succ, Fin.forall_fin_succ]
+    tauto
+
 end A389392
