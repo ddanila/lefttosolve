@@ -93,10 +93,11 @@ checks of the ant list, colors and egg counts. The isolated check took
 The assembled proof and draft statement both pass official lint.
 
 The 21-block run verified every individual transition, mating check, and
-cycle entry. The final composition left the Boolean goal `(true && true) =
+cycle entry. The assembled draft also had a duplicate private name for the checkpoint at
+iteration 156. The final composition left the Boolean goal `(true && true) =
 true` after rewriting. The standalone run finished in 685.83 seconds at
 11,029,984 KiB peak RSS. The official checker rejected the same draft in
-726.41 seconds at 12,317,784 KiB peak RSS. The composition now adds reflexivity
+726.41 seconds at 12,317,784 KiB peak RSS. The joined proof uses one name for each declaration and adds reflexivity
 after rewriting.
 
 On the isolated 222–224 comparison, direct reflexivity passed at 7,255,808 KiB
@@ -104,3 +105,10 @@ in 95.98 seconds. Comparing the fields by lawful Boolean equality passed at
 6,491,348 KiB in 58.27 seconds. The next full check uses three-step blocks up
 to iteration 198 and single-step blocks with Boolean field comparisons
 thereafter. The 247,061-byte assembled variant passed official lint.
+
+The batch workflow sets `CHECK_MEM=6G` and applies it where a systemd
+memory scope is available. A benchmark of the 40-block proof with four Lean
+threads reached 8,737,216 KiB peak RSS before it was stopped. Testing all
+finite closure periods in the protected-occupancy model still first found
+an all-mating cycle at iteration 224. Shortening the finite prefix via
+a longer cycle in that model is therefore unavailable. [Batch workflow](https://github.com/lefttosolve2/open-math-agents/blob/a93fb5849699c08ccfcd3881964854587a1461d4/.github/workflows/batch-check.yml)
