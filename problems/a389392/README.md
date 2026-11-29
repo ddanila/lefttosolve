@@ -189,3 +189,29 @@ Containment of all four vertices is equivalent to three
 inequalities on the projected minima and maximum. Together,
 these give linear integer constraints for both parts of the
 tiling definition.
+
+## Unbounded classification search
+
+The integer model leaves the side length, tile shapes, rotations
+and translations symbolic. It requires distinct shapes, board
+containment and pairwise disjoint face regions. It excludes all
+labelings in either construction family. Whenever the solver finds
+a model, the checker searches for an uncovered face. A gap supplies
+one violated bound per tile and a face orientation. Adding the
+condition that this intersection is empty rules out the same gap
+pattern for all parameter values.
+
+Z3 5.4.1 returned unsatisfiable after 360 gap conditions, with
+no restriction on the side length. The projected face formulas
+also agreed with 104,040 independent polygon-edge tests. The Z3
+result supplies evidence for geometric exhaustiveness. A Lean
+certificate for the solver result is still needed.
+
+```sh
+python3 -m pip install z3-solver==5.4.1.0
+python3 problems/a389392/check_classification.py
+```
+
+Separately, Lean verifies that the full-side and split rational
+expressions sum to the conjectured generating function after
+clearing its denominator. [Algebra proof](Series.lean).
