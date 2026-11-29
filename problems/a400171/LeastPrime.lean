@@ -314,4 +314,101 @@ theorem squarefree_small_support {k : ℕ} (hk : 1 < k) (hs : Squarefree k)
     · exact order_case hp hr hlt hprod
     · exact order_case hr hp hgt (by rwa [mul_comm])
 
+private theorem square_bound_primorial_before_prime {r : ℕ} (hr : r.Prime)
+    (hr₂₃ : 23 ≤ r) : 3 * r ^ 2 < primorial (r - 1) := by
+  obtain ⟨a, ha, ha_gt, ha_le⟩ := Nat.exists_prime_lt_and_le_two_mul (r / 2) (by omega)
+  obtain ⟨b, hb, hb_gt, hb_le⟩ := Nat.exists_prime_lt_and_le_two_mul (r / 4) (by omega)
+  have hodd : r % 2 = 1 := Nat.odd_iff.mp (hr.odd_of_ne_two (by omega))
+  have hba : b < a := by omega
+  have hb₅ : 5 < b := by omega
+  have ha₅ : 5 < a := hb₅.trans hba
+  have hmem : ({2, 3, 5, a, b} : Finset ℕ) ⊆ Nat.primesLE (r - 1) := by
+    intro x hx
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+    rw [Nat.mem_primesLE]
+    rcases hx with rfl | rfl | rfl | rfl | rfl
+    · exact ⟨by omega, by decide⟩
+    · exact ⟨by omega, by decide⟩
+    · exact ⟨by omega, by decide⟩
+    · exact ⟨by omega, ha⟩
+    · exact ⟨by omega, hb⟩
+  have hd := Finset.prod_dvd_prod_of_subset _ _ id hmem
+  simp only [id_eq] at hd
+  rw [← primorial_eq_prod_primesLE] at hd
+  have hbnd := Nat.le_of_dvd (primorial_pos (r - 1)) hd
+  have ha₂ : 2 ≠ a := by omega
+  have ha₃ : 3 ≠ a := by omega
+  have ha₅' : 5 ≠ a := ha₅.ne
+  have hb₂ : 2 ≠ b := by omega
+  have hb₃ : 3 ≠ b := by omega
+  have hb₅' : 5 ≠ b := hb₅.ne
+  simp [Finset.prod_insert, ha₂, ha₃, ha₅', hb₂, hb₃, hb₅', hba.ne.symm] at hbnd
+  have hsq : r * r < (2 * a) * (4 * b) := by
+    calc
+      r * r < (2 * a) * r := Nat.mul_lt_mul_of_pos_right (by omega) hr.pos
+      _ ≤ (2 * a) * (4 * b) := Nat.mul_le_mul_left _ (by omega)
+  nlinarith
+
+private theorem triple_prime_formulas {p q r : ℕ} (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
+    (hpq : p < q) (hqr : q < r) :
+    arithmeticDerivative (p * q * r) = p * q + p * r + q * r ∧
+      primorialLog (p * q * r) =
+        primorial (p - 1) + primorial (q - 1) + primorial (r - 1) := by
+  have hpr := hpq.trans hqr
+  have hpqr : p.Coprime q := (Nat.coprime_primes hp hq).mpr hpq.ne
+  have hps : p.Coprime r := (Nat.coprime_primes hp hr).mpr hpr.ne
+  have hqs : q.Coprime r := (Nat.coprime_primes hq hr).mpr hqr.ne
+  have hsq : Squarefree (p * q * r) :=
+    (Nat.squarefree_mul (hps.mul_left hqs)).mpr
+      ⟨(Nat.squarefree_mul hpqr).mpr ⟨hp.squarefree, hq.squarefree⟩, hr.squarefree⟩
+  have hne : p * q * r ≠ 0 := mul_ne_zero (mul_ne_zero hp.ne_zero hq.ne_zero) hr.ne_zero
+  have hf : (p * q * r).primeFactors = {p, q, r} := by
+    simp [Nat.primeFactors_mul hp.ne_zero hq.ne_zero,
+      Nat.primeFactors_mul (mul_ne_zero hp.ne_zero hq.ne_zero) hr.ne_zero, hp, hq, hr]
+  have he (s : ℕ) (hm : s ∈ (p * q * r).primeFactors) :
+      (p * q * r).factorization s = 1 := by
+    have hle := (Nat.squarefree_iff_factorization_le_one hne).mp hsq s
+    have hge := (Nat.prime_of_mem_primeFactors hm).factorization_pos_of_dvd hne
+      (Nat.dvd_of_mem_primeFactors hm)
+    omega
+  have hep := he p (by simp [hf])
+  have heq := he q (by simp [hf])
+  have her := he r (by simp [hf])
+  constructor
+  · have hd₁ : p * q * r / p = q * r := by
+      rw [show p * q * r = q * r * p by ring, Nat.mul_div_cancel _ hp.pos]
+    have hd₂ : p * q * r / q = p * r := by
+      rw [show p * q * r = p * r * q by ring, Nat.mul_div_cancel _ hq.pos]
+    have hd₃ : p * q * r / r = p * q := Nat.mul_div_cancel _ hr.pos
+    simp [arithmeticDerivative, hf, Finset.sum_insert, hpq.ne, hqr.ne, hpr.ne, hep, heq, her,
+      hd₁, hd₂, hd₃]
+    omega
+  · simp [primorialLog, hf, Finset.sum_insert, hpq.ne, hqr.ne, hpr.ne, hep, heq, her]
+    omega
+
+set_option maxRecDepth 10000 in
+private theorem small_triple_quotient_rejected :
+    ∀ p q r : Fin 23, Nat.Prime p.val → Nat.Prime q.val → Nat.Prime r.val →
+      p.val < q.val → q.val < r.val →
+    ¬ primorial (p.val - 1) + primorial (q.val - 1) + primorial (r.val - 1) ∣
+      p.val * q.val + p.val * r.val + q.val * r.val := by
+  decide +kernel
+
+/-- No product of three distinct primes satisfies the divisibility premise. -/
+theorem triple_prime_log_not_dvd {p q r : ℕ} (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
+    (hpq : p < q) (hqr : q < r) : ¬ primorialLog (p * q * r) ∣ arithmeticDerivative (p * q * r) := by
+  rw [(triple_prime_formulas hp hq hr hpq hqr).1, (triple_prime_formulas hp hq hr hpq hqr).2]
+  by_cases hbig : 23 ≤ r
+  · intro hd
+    have hp_le := hpq.le.trans hqr.le
+    have h₁ := Nat.mul_le_mul hp_le hqr.le
+    have h₂ := Nat.mul_le_mul_right r hp_le
+    have h₃ := Nat.mul_le_mul_right r hqr.le
+    have hlim := square_bound_primorial_before_prime hr hbig
+    have hpos := Nat.add_pos_left (Nat.add_pos_left (Nat.mul_pos hp.pos hq.pos) (p * r)) (q * r)
+    have hle := Nat.le_of_dvd hpos hd
+    nlinarith
+  · exact small_triple_quotient_rejected ⟨p, by omega⟩ ⟨q, by omega⟩ ⟨r, by omega⟩
+      hp hq hr hpq hqr
+
 end A400171

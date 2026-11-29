@@ -61,3 +61,14 @@ The finite cases leave 10 and 15 as the only squarefree
 semiprimes with integral quotients. Both quotients are one.
 Including single-prime inputs adds only 2. Lean verifies
 this classification against the merged definitions.
+
+## Products of three distinct primes
+
+Lean proves that no product of three distinct primes has an
+integral quotient. With p < q < r, the derivative is
+pq+pr+qr, which is at most 3r². For r ≥ 23, two applications
+of Bertrand's postulate find distinct primes in the ranges
+(r/2,r) and (r/4,r/2]. Both exceed five, so their product
+times 2·3·5 divides primorial(r−1) and exceeds 3r².
+Thus the logarithm exceeds the derivative. A kernel-checked
+enumeration excludes every ordered prime triple with r < 23.
