@@ -44,6 +44,20 @@ theorem canonical_generated_subword {n width : ℕ} (hw : 0 < width) {word : Lis
   intro a ha
   exact List.idxOf_lt_length_of_mem (List.mem_eraseDups.mpr ha)
 
+/-- A subword using each active label once per card is full on its smaller
+canonical label set. -/
+theorem canonical_full_subword {n width : ℕ} (hw : 0 < width) {word : List ℕ}
+    (hg : LabelGenerated n width word) (hh : ∀ a ∈ word, word.count a = width) :
+    canonical word ∈ canonicalFullWords word.eraseDups.length width := by
+  refine ⟨⟨canonical_generated_subword hw hg, ?_⟩, canonical_idempotent word⟩
+  intro i
+  let a := word.eraseDups[i.val]
+  have hm : a ∈ word.eraseDups := List.getElem_mem _
+  have ha : a ∈ word := List.mem_eraseDups.mp hm
+  have hi : word.eraseDups.idxOf a = i.val := (eraseDups_nodup word).idxOf_getElem i.val i.isLt
+  rw [← hi, canonical_count word ha]
+  exact hh a ha
+
 /-- An active label in a generated word has multiplicity divisible by the
 block width, even before imposing that all blocks occur once. -/
 theorem label_count_dvd {n width : ℕ} (hw : 0 < width) {word : List ℕ}
