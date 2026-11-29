@@ -44,3 +44,36 @@ Consequently the conjecture is equivalent to each class from
 0 through 8 occurring at infinitely many odd boundaries. The prefix
 certifies some class visits, while a uniform recurrence argument
 is still needed for all nine classes.
+
+## Extended computation
+
+`extend.cpp` finds the least eligible term with a decimal digit
+search instead of testing every integer. For a word containing an
+odd digit, the incoming debt must equal its number of leading even
+digits. Therefore such words can be tracked by a separate increasing
+cursor for each parity and debt. All-even words may be eligible at
+several debts, so the program tracks those explicitly.
+
+```sh
+g++ -std=c++17 -O3 -Wall -Wextra -Werror extend.cpp -o /tmp/a277623
+/tmp/a277623 461 --all
+/tmp/a277623 250000000
+```
+
+The first command prints every term with its incoming digit debt as
+a third column. The first two columns match the b-file. The second
+command prints only odd terms. Through 250 million terms, the counts
+of odd boundaries after the initial term in states 0 through 8 are
+35, 10, 102, 8, 7, 3, 2, 2, and 2. State 8 first occurs at index
+22,472,627 with odd term 200,000,001. The extended output has
+SHA-256 `1d56fc134b15f2f22bdddc57893f270ec3a982c959a4744fd3f65158a6eae199`.
+
+All nine states do recur infinitely often immediately after even
+terms, without restricting their position in an even run. There
+are infinitely many even terms, so at least one incoming debt
+occurs infinitely often at even-term steps. Every fixed, admissible
+even word for that debt must eventually be selected. Otherwise
+each such step would select a distinct smaller number. The
+construction above supplies infinitely many such words for each
+desired outgoing debt. This leaves the question of which of these
+visits occur at the final even term of a run.
