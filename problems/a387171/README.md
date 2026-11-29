@@ -186,3 +186,13 @@ family is disjoint from the split-column family.
 of `6 + 3u + 2v + w = n` and `10 + 4u + 3v + 2w + x = n`. These
 give exact finite counts for both strip families. Their formal
 power-series expansions remain.
+
+`CanonicalColumns.lean` completes the duplicate removal and count
+for two split columns. Lean proves that two distinct smaller widths
+can represent the same shape set only when their common split heights
+exchange roles with the widths. The canonical ordering eliminates
+that ambiguity. With `t = (n-1)//2`, the three disjoint parameter
+sets contribute `t(t²-t)`, `binomial(t,2)`, and an additional
+`binomial(t,2)` for positive even sides. The family is a subset of
+the shape sets counted by the statement, and every raw two-column
+layout with four distinct shapes has a canonical representative.
