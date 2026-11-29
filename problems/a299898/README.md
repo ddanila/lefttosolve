@@ -194,7 +194,7 @@ the correct zero, edge upper bounds, and decreasing predecessors
 identifies the statement's balls and shells. Lean checked this
 against the draft statement with only the standard checker axioms.
 
-The checked statement is open as [PR #78391](https://github.com/lefttosolve2/open-math-agents/pull/78391).
+The checked statement merged in [PR #78391](https://github.com/lefttosolve2/open-math-agents/pull/78391).
 Its head is `f9563b2ae4671a0855d44708e48ef67bdd1e6c80`.
 
 `Bellman.lean` verifies translation invariance of adjacency and proves
@@ -462,8 +462,7 @@ The generated file was 506,085 bytes and passed official lint. It uses
 declaration-scoped numeric limits and synchronous definitions for the
 kernel computations. The official checker accepted the proof against
 the exact head of statement PR #78391 in 1,579.27 seconds at
-4,420,688 KiB. The proof is ready for submission once the statement
-merges and its bytes are verified. That head uses the two targeted Mathlib
+4,420,688 KiB. That head uses the two targeted Mathlib
 imports, which the official statement checker accepted. The full
 solution also compiles against those exact statement bytes using the
 separately checked cutoff, optimized Bellman, rational-series, and
@@ -480,3 +479,9 @@ axioms.
 A second run of the packer reproduced the checker input byte for byte.
 The checker and linter blobs matched the platform's `main` branch at
 the time of the run.
+
+The statement merged as `6e4750558e4d5f30301824b217f78577b32818a6`.
+Its SHA-256 matches the previously checked statement. The same 506,085-byte
+proof passed current lint from platform main `b6ea79b1abd7ecb851edd8954c7499d859ae48fe`.
+The official kernel recheck uses the merged statement and the pinned
+formal-conjectures revision above. Submission is pending that recheck.

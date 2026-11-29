@@ -317,3 +317,8 @@ remove old verdict files before running. Record the actual tool hashes and resul
 If tools change during compilation, rerun before upload. Exact-target, dependency
 pin, duplicate-proof and uncertain-submission guards remain separate. Tool hashes
 provide provenance rather than a permanent barrier to unrelated upstream updates.
+
+- Use a sparse worktree when rechecking proofs against a large platform
+  checkout. The local checker uses `data`, `reductions`, `statements`
+  and `tools`, plus the one submitted proof file. A full temporary
+  checkout can exhaust filesystem capacity before the checker starts.
