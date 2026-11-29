@@ -18,6 +18,11 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
+- **A401899 — skip.** Das proves the exact infinite Fibonacci
+  spectrum family, and the accompanying exact scan covers the finite
+  clause. An independent transfer-matrix check agrees at sizes 3
+  through 400 and at size 576. [Audit and check](problems/a401899/README.md).
+
 - **A351871 — set aside after Lean reductions.** Every orbit escapes to infinity
   or eventually cycles. The exact target reduces to excluding odd
   cycles and proving bounded returns for seeds with an even coordinate.
