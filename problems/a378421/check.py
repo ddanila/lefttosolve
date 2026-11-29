@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-def phase(n):
+def phase_certificate(n):
     def val(x,p):
         count=0
         while x%p==0:
@@ -37,18 +37,25 @@ def phase(n):
         x,y=mod(h,a,0),mod(h,0,b)
         return x+two*((y-x)*pow(two,-1,five)%five)
 
-    digits=[]
+    certificate=[]
     for h in range(start,start+4):
         m=8
         while True:
-            delta=(mod(h,m,m)-mod(h+1,m,m)) % 10**m
+            delta=(mod(h+1,m,m)-mod(h,m,m)) % 10**m
             if delta:
+                shift=0
                 while delta%10==0:
                     delta//=10
-                digits.append(delta%10)
+                    shift+=1
+                certificate.append((shift, delta%10))
                 break
             m*=2
     mod.cache_clear()
+    return start, certificate
+
+def phase(n):
+    _, certificate=phase_certificate(n)
+    digits=[(-digit)%10 for _, digit in certificate]
     if digits[:2]==digits[2:]:
         digits=digits[:1] if digits[0]==digits[1] else digits[:2]
     return int(''.join(map(str,digits)))

@@ -45,3 +45,10 @@ supply 1. Reading the fallback as A377124, the source formula gives
 1 at base 10 and 6 at base 20, matching the platform's displayed
 order. The statement must name the intended fallback explicitly and
 capture both claims.
+
+Lean verified both first-appearance lists. The proof uses repeated
+squaring, Euler reduction and capped nonunit exponents to certify
+the four phase digits for each of the small bases and all witnesses.
+The finite residue table handles the unbounded equal-valuation case.
+Both files passed official lint and the proof passed the official
+axiom audit in 30.69 seconds under a 6 GiB cgroup cap with swap disabled.

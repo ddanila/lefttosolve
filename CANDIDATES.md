@@ -8,7 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| A378421 | Exact first-appearance order of tetration phase shifts | 2026-11-29 | Merged A376446 range classification, least representatives of 16 residue classes, and exact checks through base 52 | Medium |
+| *(empty)* | | | | |
 
 ## Leads to screen
 
