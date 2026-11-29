@@ -18,6 +18,11 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
+- **A402173 — defer.** The four linear forms are admissible and
+  have the standard prime-quadruplet singular series. The exact
+  sieve confirms the first seven counts. The asymptotic would
+  imply infinitely many twin primes. [Audit and check](problems/a402173/README.md).
+
 - **A401899 — skip.** Das proves the exact infinite Fibonacci
   spectrum family, and the accompanying exact scan covers the finite
   clause. An independent transfer-matrix check agrees at sizes 3
