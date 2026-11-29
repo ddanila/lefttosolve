@@ -1,5 +1,6 @@
 import Mathlib.Algebra.Polynomial.Inductions
 import Mathlib.Algebra.Polynomial.Eval.Coeff
+import Mathlib.Combinatorics.Enumerative.Stirling
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
 
@@ -63,6 +64,13 @@ noncomputable def oddNumerator (F : ℚ[X]) : ℚ[X] :=
 theorem oddNumerator_basis_zero : oddNumerator (basis 0) = X * basis 0 := by
   simp [oddNumerator, basis_zero]
 
+theorem basis_eval_one_succ (k : ℕ) : (basis (k + 1)).eval 1 = 0 := by
+  have h (j : ℕ) : (falling (j + 1)).eval 1 = 0 := by
+    induction j with
+    | zero => simp [falling]
+    | succ j ih => rw [falling, eval_mul, ih, mul_zero]
+  simp [basis, h]
+
 theorem oddNumerator_basis_succ (k : ℕ) :
     oddNumerator (basis (k + 1)) =
       X * (basis k + C ((k : ℚ) + 2) * basis (k + 1)) := by
@@ -73,13 +81,7 @@ theorem oddNumerator_basis_succ (k : ℕ) :
   have h₂ : (basis (k + 1)).comp (X + 1) =
       C ((d * scale k)⁻¹) * (X * falling k) := by
     rw [basis, mul_comp, C_comp, falling_shift, scale]
-  have h₃ : (basis (k + 1)).eval 1 = 0 := by
-    have h (j : ℕ) : (falling (j + 1)).eval 1 = 0 := by
-      induction j with
-      | zero => simp [falling]
-      | succ j ih => rw [falling, eval_mul, ih, mul_zero]
-    simp [basis, h]
-  rw [oddNumerator, h₂, h₃, map_zero, sub_zero, h₁, basis, falling, scale]
+  rw [oddNumerator, h₂, basis_eval_one_succ, map_zero, sub_zero, h₁, basis, falling, scale]
   change _ = X * (C d * C ((d * scale k)⁻¹) * falling k +
     C ((k : ℚ) + 2) * (C ((d * scale k)⁻¹) * ((X - C ((k : ℚ) + 1)) * falling k)))
   dsimp [d]
@@ -120,5 +122,142 @@ theorem oddTransform_C_mul (a : ℚ) (F : ℚ[X]) :
   rw [mul_left_comm X, oddTransform_spec, oddTransform_spec]
   simp only [oddNumerator, mul_comp, C_comp, eval_mul, eval_C, map_mul]
   ring
+
+private theorem oddNumerator_X_pow (m : ℕ) :
+    oddNumerator (X ^ m) =
+      (X + 1) ^ (m + 2) - 1 - X ^ (m + 2) - X * (X + 1) ^ m := by
+  simp only [oddNumerator, pow_comp, X_comp, eval_pow, eval_X, one_pow, C_1, pow_add]
+  ring
+
+private theorem oddTransform_coeff (m j : ℕ) :
+    (oddTransform (X ^ m)).coeff j =
+      (Nat.choose (m + 2) (j + 1) : ℚ) -
+        (if j = m + 1 then 1 else 0) - (Nat.choose m j : ℚ) := by
+  rw [oddTransform, coeff_divX, oddNumerator_X_pow]
+  simp [coeff_sub, coeff_X_add_one_pow, coeff_X_mul, coeff_one, coeff_X_pow]
+
+theorem oddTransform_X_pow (m : ℕ) :
+    oddTransform (X ^ m) = ∑ j ∈ Finset.range (m + 1),
+      C ((Nat.choose (m + 2) (j + 1) : ℚ) - (Nat.choose m j : ℚ)) * X ^ j := by
+  ext j
+  rw [oddTransform_coeff, finsetSum_coeff]
+  simp only [coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero]
+  rw [Finset.sum_ite_eq]
+  by_cases hj : j < m + 1
+  · have hne : j ≠ m + 1 := by omega
+    simp [hj, hne]
+  · have hb : Nat.choose m j = 0 := Nat.choose_eq_zero_of_lt (by omega)
+    by_cases he : j = m + 1
+    · subst j
+      simp
+    · have ha : Nat.choose (m + 2) (j + 1) = 0 := Nat.choose_eq_zero_of_lt (by omega)
+      simp [hj, hb, he, ha]
+
+/-- The linear functional sending `X^j` to the sequence at `2^j * n`. -/
+noncomputable def seqEval (b : ℕ → ℚ) (n : ℕ) : ℚ[X] →ₗ[ℚ] ℚ :=
+  Polynomial.lsum fun j =>
+    { toFun := fun a => a * b (2 ^ j * n)
+      map_add' := fun a c => add_mul a c _
+      map_smul' := by
+        intro a c
+        simp [smul_eq_mul, mul_assoc] }
+
+theorem seqEval_C_mul_X_pow (b : ℕ → ℚ) (n m : ℕ) (a : ℚ) :
+    seqEval b n (C a * X ^ m) = a * b (2 ^ m * n) := by
+  rw [C_mul_X_pow_eq_monomial]
+  change (monomial m a).sum (fun j x => x * b (2 ^ j * n)) = _
+  rw [sum_monomial_index]
+  simp
+
+private theorem seqEval_C_mul (b : ℕ → ℚ) (n : ℕ) (a : ℚ) (F : ℚ[X]) :
+    seqEval b n (C a * F) = a * seqEval b n F := by
+  rw [← Polynomial.smul_eq_C_mul, map_smul]
+  rfl
+
+theorem seqEval_even (b : ℕ → ℚ) (n : ℕ) (F : ℚ[X]) :
+    seqEval b (2 * n) F = seqEval b n (X * F) := by
+  induction F using Polynomial.induction_on' with
+  | add F G hF hG => simp only [mul_add, map_add, hF, hG]
+  | monomial m a =>
+    rw [← C_mul_X_pow_eq_monomial, seqEval_C_mul_X_pow,
+      show X * (C a * X ^ m) = C a * X ^ (m + 1) by rw [pow_succ]; ring,
+      seqEval_C_mul_X_pow]
+    rw [pow_succ, mul_assoc]
+
+theorem seqEval_odd (b : ℕ → ℚ)
+    (hb : ∀ m n, b (2 ^ m * (2 * n + 1)) = ∑ j ∈ Finset.range (m + 1),
+      ((Nat.choose (m + 2) (j + 1) : ℚ) - (Nat.choose m j : ℚ)) * b (2 ^ j * n))
+    (n : ℕ) (F : ℚ[X]) :
+    seqEval b (2 * n + 1) F = seqEval b n (oddTransform F) := by
+  induction F using Polynomial.induction_on' with
+  | add F G hF hG => simp only [oddTransform_add, map_add, hF, hG]
+  | monomial m a =>
+    rw [← C_mul_X_pow_eq_monomial, seqEval_C_mul_X_pow, oddTransform_C_mul,
+      seqEval_C_mul, oddTransform_X_pow, map_sum, hb]
+    simp only [seqEval_C_mul_X_pow]
+
+noncomputable def entry (b : ℕ → ℚ) (n k : ℕ) : ℚ :=
+  seqEval b n (basis k)
+
+theorem seqEval_zero (b : ℕ → ℚ) (F : ℚ[X]) :
+    seqEval b 0 F = b 0 * F.eval 1 := by
+  induction F using Polynomial.induction_on' with
+  | add F G hF hG => simp only [map_add, eval_add, mul_add, hF, hG]
+  | monomial m a =>
+    rw [← C_mul_X_pow_eq_monomial, seqEval_C_mul_X_pow]
+    simp only [Nat.mul_zero, eval_mul, eval_C, eval_pow, eval_X, one_pow, mul_one]
+    exact mul_comm _ _
+
+theorem entry_zero (b : ℕ → ℚ) (k : ℕ) :
+    entry b 0 k = if k = 0 then b 0 else 0 := by
+  rw [entry, seqEval_zero]
+  cases k with
+  | zero => simp [basis_zero]
+  | succ k => simp [basis_eval_one_succ]
+
+theorem entry_even (b : ℕ → ℚ) (n k : ℕ) :
+    entry b (2 * n) k = ((k : ℚ) + 1) * entry b n k +
+      (((k : ℚ) + 1) * ((k : ℚ) + 2) + 1) * entry b n (k + 1) := by
+  unfold entry
+  rw [seqEval_even, basis_mul_X, map_add, seqEval_C_mul, seqEval_C_mul]
+
+section Odd
+
+variable {b : ℕ → ℚ}
+variable (hb : ∀ m n, b (2 ^ m * (2 * n + 1)) = ∑ j ∈ Finset.range (m + 1),
+  ((Nat.choose (m + 2) (j + 1) : ℚ) - (Nat.choose m j : ℚ)) * b (2 ^ j * n))
+
+include hb in
+theorem entry_odd_zero (n : ℕ) : entry b (2 * n + 1) 0 = entry b n 0 := by
+  unfold entry
+  rw [seqEval_odd b hb, oddTransform_basis_zero]
+
+include hb in
+theorem entry_odd_succ (n k : ℕ) :
+    entry b (2 * n + 1) (k + 1) = entry b n k + ((k : ℚ) + 2) * entry b n (k + 1) := by
+  unfold entry
+  rw [seqEval_odd b hb, oddTransform_basis_succ, map_add, seqEval_C_mul]
+
+include hb in
+theorem entry_stirling (hzero : b 0 = 1) (n k : ℕ) :
+    entry b (2 ^ n - 1) k = Nat.stirlingSecond (n + 1) (k + 1) := by
+  induction n generalizing k with
+  | zero =>
+    rw [pow_zero, Nat.sub_self, entry_zero, hzero]
+    cases k with
+    | zero => simp [Nat.stirlingSecond_self]
+    | succ k => simp [Nat.stirlingSecond_eq_zero_of_lt (by omega : 1 < k + 1 + 1)]
+  | succ n ih =>
+    have hpow : 0 < 2 ^ n := Nat.two_pow_pos _
+    rw [show 2 ^ (n + 1) - 1 = 2 * (2 ^ n - 1) + 1 by rw [pow_succ]; omega]
+    cases k with
+    | zero => rw [entry_odd_zero hb, ih, Nat.stirlingSecond_one_right,
+        Nat.stirlingSecond_one_right]
+    | succ k =>
+      rw [entry_odd_succ hb, ih, ih, Nat.stirlingSecond_succ_succ (n + 1) (k + 1)]
+      push_cast
+      ring
+
+end Odd
 
 end A379819
