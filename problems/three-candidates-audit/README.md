@@ -859,6 +859,46 @@ seed support also has no point in the sector. Thus the diagonal
 line adds no minimum-depth-sixteen births. The vertical case
 requires a different reset because its row at `k=16` is nonempty.
 
+### Minimum depths sixteen and seventeen
+
+The [vertical certificate](check_vertical_depth_sixteen.py) uses
+resets every 32 steps. To reconstruct the state at a reset `r`,
+start at `r−80` and evolve six eight-step blocks, applying the
+known resets through depth thirteen. The first five reconstruct
+occupancy through depth thirteen. The sixth reconstructs retained
+cells through depth fifteen, and ends at a multiple of 16, where
+the positive-depth birth rows through fifteen are empty. Two
+further 16-step blocks extend the correct retained ranges through
+depths seventeen and nineteen. The first of those blocks can
+discard a nonempty depth-sixteen birth row because it cannot
+affect retention through depth seventeen in the second block.
+At the second block's end, the inductively empty birth rows at
+depths sixteen and seventeen complete the reconstructed state.
+The following 32 steps test the next reset without replacing
+any birth rows. The seed covers the first three resets.
+
+The 112-step computation uses initial shifted ordinates in
+`[q−241,q+17]` by the depth-dependent bound. The starting row
+is congruent to 16 modulo 32, so the support consists of pairs
+at offsets 0 and 32 from multiples of 64. Across 64 output
+residues, the possible bases range from −256 through 64. All
+64 assignments give empty resets at both depths.
+
+For a power-of-two row `k≥127`, the starting row is `k−111`,
+whose support consists of pairs `256i,256i+32` for
+`0≤256i≤2(k−127)`. The certificate covers the endpoint and
+interior windows with representative intervals through endpoint
+1280; the 111-step window spans at most 256 units. At either
+depth `d=16,17`, the only ordinates are the signed values
+`k+d−4,k+d−2,k+d`, also checked at `k=31,63) from the seed.
+At `k=15` their positive ordinates are 27 and 30, respectively.
+At `k=7` there is no vertical depth-sixteen birth, and the
+depth-seventeen ordinates are ±14. Every such point in the
+sector has diagonal depth below its vertical depth. With the
+diagonal depth-sixteen calculation and parity at depth seventeen,
+this proves neither minimum depth has births at powers of two
+from generation eight.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
