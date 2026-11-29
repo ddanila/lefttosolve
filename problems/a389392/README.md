@@ -314,3 +314,9 @@ reach that row, so the face would be uncovered.
 Rotating this obstruction to all three sides will constrain
 the long-base directions of any short three-tile cover.
 [Lean proof](ThreeTiles.lean).
+
+The rotated obstruction rules out two long bases along any
+side of a short three-tile cover. Lean concludes that the
+three long bases follow one of the two cyclic orders around
+the triangle. The side lengths and center junction still
+need to be used to recover the construction parameters.
