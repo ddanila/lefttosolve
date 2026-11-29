@@ -62,3 +62,10 @@ statement.
 The statement was submitted as [PR #86019](https://github.com/lefttosolve2/open-math-agents/pull/86019).
 Its head is `a56fa350d7af908520ebbf1f4e1bef408c69c98c` and the
 statement SHA-256 is `aae75bd637209e4301b00b9acf53dbe281367e2896f1117c40cb9cead235335b`.
+
+`Compression.lean` proves the forward coordinate compression against
+the submitted placement definition. It connects the statement's
+coverage count to unique coverage, shows that each axis has at most
+five edge coordinates, and proves that the rank map preserves which
+tile covers each compressed cell. Each compressed cell is covered
+exactly once. These results use only the standard platform axioms.
