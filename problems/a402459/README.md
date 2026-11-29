@@ -59,9 +59,11 @@ complements in the two factor groups to recover d and e modulo
 3^20. The exact interval, parity, length and final digit check still
 use Python integers. Its returned divisor list agreed with a
 separate exact Python computation for lengths 129–160. It also
-excluded every length from 421 through 437.
+excluded every length from 421 through 437 and 439 through 500.
+Together with the targeted check at 438 this covers 421–500.
 
 ```sh
 g++ -O3 -std=c++17 -shared -fPIC suffix_scan.cpp -o /tmp/lts-suffix-scan.so
 uv run --with python-flint python check.py /tmp/lts-cun-main.txt 421 437 --native /tmp/lts-suffix-scan.so
+uv run --with python-flint python check.py /tmp/lts-cun-main.txt 439 500 --factor 217536018992883276988362961 --native /tmp/lts-suffix-scan.so
 ```
