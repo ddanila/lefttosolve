@@ -577,6 +577,46 @@ second has vertical depth zero, so the diagonal strip contributes
 no minimum-depth-eight births. The vertical part still needs
 an argument that handles its nonempty eight-generation resets.
 
+### The vertical depth-eight strip
+
+The [vertical depth-eight certificate](check_vertical_depth_eight.py)
+proves a reset rule with two phases. At row `r≡0 mod 16` there
+are no depth-eight births. At row `r≡8 mod 16`, their shifted
+ordinates `q=y+r` are the symmetric difference of the preceding
+reset's outer support shifted by −8 and by 24. Those shifts
+match the extreme changes in `q` over eight moves.
+
+The seed simulation verifies the first four resets. For the
+induction, start from the outer row 24 steps before the reset
+whose state is needed. Reconstruct three successive eight-step
+blocks. After each block, keep retained cells and the current
+outer support, and install the proved birth rows for that reset.
+The depth-eight rule is used only for earlier resets in this
+reconstruction. Retained cells need strictly shallower births,
+so after the first, second and third blocks the reconstruction
+is exact through depths five, seven and eight, respectively.
+The fourth block then tests the next reset.
+
+The 32-step calculation and the substituted shifts use only
+initial ordinates in `[q−96,q+32]`. For phase zero the starting
+outer support is on multiples of 32. For phase eight it consists
+of pairs at offsets 0 and 16 from multiples of 32, by Pascal
+parity. For the 32 output residues, the only possible base
+positions in either case are −96, −64, −32, 0 and 32. The
+certificate checks all assignments in both phases.
+
+At a power-of-two row `k=t−1≥31`, the reconstruction starts
+from row `k−31`, with outer support `0,64,…,2(k−31)` in
+shifted ordinates. The 31-step output gives just the ordinates
+`±(k+4), ±(k+6), ±(k+8)` at vertical depth eight. Interval
+checks through endpoint 320 cover every local window by
+translation by 64, since the dependency span is at most 124.
+The seed check gives the same support at `k=15`; at `k=7`
+the only ordinates are ±11. In all cases the positive
+ordinates have diagonal depth at most four. Combined with
+the diagonal calculation, this rules out minimum-depth-eight
+births at every power of two from generation eight.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
