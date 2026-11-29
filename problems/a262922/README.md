@@ -265,3 +265,54 @@ is 31−7R, nonzero modulo 3. If it has any prime factor, the
 two affine arguments have a common root modulo that prime,
 contradicting gcd 1. Therefore 31−7R must be ±1, impossible
 for integer R. This excludes stride six.
+
+## Stride eight
+
+The script `stride_eight.py` generates the affine candidates with exact
+rational arithmetic. In the reset-free case it composes the branch
+pattern over one stride, solves for the starting slope and intercept,
+and imposes the phase-0 coprimality condition B = ±1 whenever that
+phase divides. As above, a tuple entry of 1 denotes addition.
+
+For the five patterns whose last phase adds, the table gives an
+addition phase and the determinant of its affine input with its
+index 8k+j. The determinant convention is slope times j minus
+eight times the intercept.
+
+| Tuple | Phase j | Determinant |
+| --- | ---: | ---: |
+| 11111211 | 7 | 56(13−R) |
+| 11121111 | 5 | 56(13−R) |
+| 12111111 | 3 | 56(13−R) |
+| 12111211 | 1 | 40(6−R) |
+| 12141111 | 1 | 40(4−R) |
+
+If the determinant is nonzero, its fixed odd prime factor
+(7 or 5) gives a common root modulo that prime, since the
+index slope 8 is invertible there. If the determinant is zero,
+the input has positive slope and is proportional to the index,
+so its gcd grows. Neither case permits addition.
+
+The remaining reset-free candidates are 11111214 with R = 4 or
+6 and 12121212 with R = 4. In the R = 6 case and in 12121212,
+the phase-1 input equals its index, contradicting addition.
+For 11111214 with R = 4 the phase-1 output is 16k+4, so the
+phase-2 input and index are both even, also contradicting addition.
+
+By the reset-spacing bound, a stride-eight cycle with resets has
+exactly one reset phase and 4 ≤ R ≤ 6. Let n be its index. After the
+previous reset, the value starts at a positive constant c. For each
+possible pattern in the seven intervening steps, compose the affine
+updates in n. The resulting input to the next reset is
+`S n + W c + S R − H`, where S is the total surviving weight of
+additions, W is the weight of the initial constant and H is the
+weighted sum of the distances of the additions from n. Reset
+requires S > 0 and W c + S R − H = 0. When this holds, the reset
+outputs the numerator of S in lowest terms, so that numerator
+must equal c. These are the exact conditions checked in
+`reset_candidates`. All seven surviving patterns have R = 4,
+c = 3 and first step addition. At that step the index advances
+by 8 each cycle, so it is divisible by 3 infinitely often.
+Those occurrences cannot add with input 3.
+
+This excludes stride eight for every R ≥ 4.
