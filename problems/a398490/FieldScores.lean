@@ -2,20 +2,22 @@ import ChordRoots
 
 namespace A398490
 
-/-- The seven non-Gaussian fields remaining after the short-norm check. -/
-def scoreField : Fin 7 → ℕ := ![59, 154, 219, 429, 1131, 2211, 2491]
+/-- The seven ordinary fields and the Gaussian field remaining after the short-norm check. -/
+def scoreField : Fin 8 → ℕ := ![59, 154, 219, 429, 1131, 2211, 2491, 1]
 
-def angleWeight : Fin 7 → ℤ := ![5732, 9549, 15915, 22282, 5730, 1932, 4463]
+def angleWeight : Fin 8 → ℤ := ![5732, 9549, 15915, 22282, 5730, 1932, 4463, 487100]
 
-private def weight₅ : Fin 7 → ℤ := ![-6, -74, 304, -122, -113, -170, 366]
-private def weight₁₇ : Fin 7 → ℤ := ![267, -119, -43, -145, -154, 218, 413]
-private def weight₁₈₁ : Fin 7 → ℤ := ![661, 456, 97, -192, 56, -41, 145]
+def scoreFloor : Fin 8 → ℤ := ![500, 500, 500, 500, 500, 500, 500, 9990]
+
+private def weight₅ : Fin 8 → ℤ := ![-6, -74, 304, -122, -113, -170, 366, 3393]
+private def weight₁₇ : Fin 8 → ℤ := ![267, -119, -43, -145, -154, 218, 413, 1384]
+private def weight₁₈₁ : Fin 8 → ℤ := ![661, 456, 97, -192, 56, -41, 145, 3782]
 
 private def signedPower (d p e a b : ℕ) : ℤ :=
   let root := (liftedRoots d p 1).headD 0
   if (a + b*root) % p = 0 then e else -(e : ℤ)
 
-def primeCharge (i : Fin 7) (e₅ e₁₇ e₁₈₁ a b : ℕ) : ℤ :=
+def primeCharge (i : Fin 8) (e₅ e₁₇ e₁₈₁ a b : ℕ) : ℤ :=
   weight₅ i * signedPower (scoreField i) 5 e₅ a b +
     weight₁₇ i * signedPower (scoreField i) 17 e₁₇ a b +
     weight₁₈₁ i * signedPower (scoreField i) 181 e₁₈₁ a b
@@ -35,21 +37,23 @@ private def euclidShort (d : ℕ) : ℕ → LatticeVector → LatticeVector → 
     else shorter d a (euclidShort d fuel b (a.1 % b.1, a.2 - (a.1 / b.1 : ℕ)*b.2))
 
 private def shortVector (d M root : ℕ) : LatticeVector :=
-  euclidShort d 256 (M^2, 0) (root, 1)
+  let (u,v) := euclidShort d 256 (M^2, 0) (root, 1)
+  if d = 1 ∧ v < 0 then (v.natAbs, u) else (u,v)
 
-private def checkChord (i : Fin 7) (M e₅ e₁₇ e₁₈₁ a b : ℕ) : Bool :=
+private def checkChord (i : Fin 8) (M e₅ e₁₇ e₁₈₁ a b : ℕ) : Bool :=
   if 0 < a ∧ 0 < b ∧ a^2 + scoreField i*b^2 = M^2 then
     let charge := primeCharge i e₅ e₁₇ e₁₈₁ a b
-    decide (500 * (M : ℤ) ≤ charge * (M : ℤ) + angleWeight i * (a : ℤ)) &&
-      decide (1000 ≤ -2 * charge + 3 * angleWeight i)
+    decide (scoreFloor i * (M : ℤ) ≤ charge * (M : ℤ) + angleWeight i * (a : ℤ)) &&
+      decide (2 * scoreFloor i ≤ -2 * charge + 3 * angleWeight i)
   else true
 
-private def checkRoot (i : Fin 7) (M e₅ e₁₇ e₁₈₁ root : ℕ) : Bool :=
+private def checkRoot (i : Fin 8) (M e₅ e₁₇ e₁₈₁ root : ℕ) : Bool :=
   let d := scoreField i
   let (u,v) := shortVector d M root
   decide ((M : ℤ)^2 ∣ (u : ℤ) - (root : ℤ)*v) &&
     decide (0 < weightedNorm d (u,v)) &&
-    decide (weightedNorm d (u,v) < (d : ℤ)*(M : ℤ)^2) &&
+    decide (weightedNorm d (u,v) ≤ (d : ℤ)*(M : ℤ)^2) &&
+    decide (weightedNorm d (u,v) < (d : ℤ)*(M : ℤ)^2 ∨ 0 ≤ v) &&
     (if 0 < v then
       let g := Nat.gcd u v.natAbs
       checkChord i M e₅ e₁₇ e₁₈₁ (u/g) (v.natAbs/g)
@@ -60,66 +64,70 @@ set_option maxRecDepth 8192
 set_option maxHeartbeats 0
 set_option Elab.async false
 
-private def rootsTable2 (i : Fin 7) (e : ℕ) : List ℕ :=
+private def rootsTable2 (i : Fin 8) (e : ℕ) : List ℕ :=
   ((![[[0], [1, 3]],
      [[0], []],
      [[0], [1, 3]],
      [[0], []],
      [[0], [1, 3]],
      [[0], [1, 3]],
-     [[0], [1, 3]]] : Fin 7 → List (List ℕ)) i).getD e []
+     [[0], [1, 3]],
+     [[0], []]] : Fin 8 → List (List ℕ)) i).getD e []
 
-private theorem rootsTable2_eq : ∀ (i : Fin 7) (e : Fin 2),
+private theorem rootsTable2_eq : ∀ (i : Fin 8) (e : Fin 2),
     rootsTable2 i e.val = liftedRoots (scoreField i) 2 (2*e.val) := by
   decide +kernel
 
-private def rootsTable5 (i : Fin 7) (e : ℕ) : List ℕ :=
+private def rootsTable5 (i : Fin 8) (e : ℕ) : List ℕ :=
   ((![[[0], [21, 4], [396, 229], [14146, 1479]],
      [[0], [11, 14], [311, 314], [6561, 9064]],
      [[0], [16, 9], [216, 409], [216, 15409]],
      [[0], [11, 14], [611, 14], [10611, 5014]],
      [[0], [12, 13], [37, 588], [2537, 13088]],
      [[0], [17, 8], [17, 608], [11892, 3733]],
-     [[0], [22, 3], [622, 3], [5622, 10003]]] : Fin 7 → List (List ℕ)) i).getD e []
+     [[0], [22, 3], [622, 3], [5622, 10003]],
+     [[0], [7, 18], [182, 443], [14557, 1068]]] : Fin 8 → List (List ℕ)) i).getD e []
 
-private theorem rootsTable5_eq : ∀ (i : Fin 7) (e : Fin 4),
+private theorem rootsTable5_eq : ∀ (i : Fin 8) (e : Fin 4),
     rootsTable5 i e.val = liftedRoots (scoreField i) 5 (2*e.val) := by
   decide +kernel
 
-private def rootsTable17 (i : Fin 7) (e : ℕ) : List ℕ :=
+private def rootsTable17 (i : Fin 8) (e : ℕ) : List ℕ :=
   ((![[[0], [88, 201], [35635, 47886], [24089683, 47886]],
      [[0], [55, 234], [75195, 8326], [3750119, 20387450]],
      [[0], [57, 232], [43985, 39536], [14409597, 9727972]],
      [[0], [212, 77], [35759, 47762], [16489396, 7648173]],
      [[0], [5, 284], [50002, 33519], [3474363, 20663206]],
      [[0], [123, 166], [10238, 73283], [10867968, 13269601]],
-     [[0], [158, 131], [14608, 68913], [23400488, 737081]]] : Fin 7 → List (List ℕ)) i).getD e []
+     [[0], [158, 131], [14608, 68913], [23400488, 737081]],
+     [[0], [38, 251], [27493, 56028], [23747457, 390112]]] : Fin 8 → List (List ℕ)) i).getD e []
 
-private theorem rootsTable17_eq : ∀ (i : Fin 7) (e : Fin 4),
+private theorem rootsTable17_eq : ∀ (i : Fin 8) (e : Fin 4),
     rootsTable17 i e.val = liftedRoots (scoreField i) 17 (2*e.val) := by
   decide +kernel
 
-private def rootsTable181 (i : Fin 7) (e : ℕ) : List ℕ :=
+private def rootsTable181 (i : Fin 8) (e : ℕ) : List ℕ :=
   ((![[[0], [20113, 12648], [789724018, 283559103]],
      [[0], [23612, 9149], [952975580, 120307541]],
      [[0], [2733, 30028], [90717942, 982565179]],
      [[0], [21784, 10977], [777604119, 295679002]],
      [[0], [9321, 23440], [246994500, 826288621]],
      [[0], [2079, 30682], [34073519, 1039209602]],
-     [[0], [14542, 18219], [888296296, 184986825]]] : Fin 7 → List (List ℕ)) i).getD e []
+     [[0], [14542, 18219], [888296296, 184986825]],
+     [[0], [3458, 29303], [282599844, 790683277]]] : Fin 8 → List (List ℕ)) i).getD e []
 
-private theorem rootsTable181_eq : ∀ (i : Fin 7) (e : Fin 3),
+private theorem rootsTable181_eq : ∀ (i : Fin 8) (e : Fin 3),
     rootsTable181 i e.val = liftedRoots (scoreField i) 181 (2*e.val) := by
   decide +kernel
 
-private def checkDenominator (i : Fin 7) (e₂ e₅ e₁₇ e₁₈₁ : ℕ) : Bool :=
+private def checkDenominator (i : Fin 8) (e₂ e₅ e₁₇ e₁₈₁ : ℕ) : Bool :=
   let M := 2^e₂ * 5^e₅ * 17^e₁₇ * 181^e₁₈₁
   (combineDenominatorRoots (2*e₂) (2*e₅) (2*e₁₇) (2*e₁₈₁)
     (rootsTable2 i e₂) (rootsTable5 i e₅) (rootsTable17 i e₁₇) (rootsTable181 i e₁₈₁)).all
     (checkRoot i M e₅ e₁₇ e₁₈₁)
 
 
-private def checkSlice (i : Fin 7) (e₂ : ℕ) : Bool :=
+private def checkSlice (i : Fin 8) (e₂ : ℕ) : Bool :=
   (List.range 4).all fun e₅ =>
     (List.range 4).all fun e₁₇ =>
       (List.range 3).all fun e₁₈₁ => checkDenominator i e₂ e₅ e₁₇ e₁₈₁
@@ -139,7 +147,10 @@ private theorem checked_5_1 : checkSlice 5 1 = true := by decide +kernel
 private theorem checked_6_0 : checkSlice 6 0 = true := by decide +kernel
 private theorem checked_6_1 : checkSlice 6 1 = true := by decide +kernel
 
-private theorem checkedSlice (i : Fin 7) (e₂ : Fin 2) : checkSlice i e₂.val = true := by
+private theorem checked_7_0 : checkSlice 7 0 = true := by decide +kernel
+private theorem checked_7_1 : checkSlice 7 1 = true := by decide +kernel
+
+private theorem checkedSlice (i : Fin 8) (e₂ : Fin 2) : checkSlice i e₂.val = true := by
   fin_cases i <;> fin_cases e₂
   · exact checked_0_0
   · exact checked_0_1
@@ -155,8 +166,10 @@ private theorem checkedSlice (i : Fin 7) (e₂ : Fin 2) : checkSlice i e₂.val 
   · exact checked_5_1
   · exact checked_6_0
   · exact checked_6_1
+  · exact checked_7_0
+  · exact checked_7_1
 
-private theorem checked (i : Fin 7) (e₂ : Fin 2) (e₅ e₁₇ : Fin 4) (e₁₈₁ : Fin 3) :
+private theorem checked (i : Fin 8) (e₂ : Fin 2) (e₅ e₁₇ : Fin 4) (e₁₈₁ : Fin 3) :
     checkDenominator i e₂.val e₅.val e₁₇.val e₁₈₁.val = true := by
   have h := checkedSlice i e₂
   unfold checkSlice at h
@@ -168,16 +181,16 @@ end
 
 /-- Every primitive chord in a listed field satisfies both of the finite
 minor-arc and major-arc score inequalities. -/
-theorem primitive_chord_scores {i : Fin 7} {M a b : ℕ}
+theorem primitive_chord_scores {i : Fin 8} {M a b : ℕ}
     (hM : 0 < M) (hdiv : M ∣ 2 * 20119349125)
     (ha : 0 < a) (hb : 0 < b) (hab : a.Coprime b)
     (hnorm : a^2 + scoreField i*b^2 = M^2) :
     ∃ e₂ e₅ e₁₇ e₁₈₁ : ℕ,
       e₂ ≤ 1 ∧ e₅ ≤ 3 ∧ e₁₇ ≤ 3 ∧ e₁₈₁ ≤ 2 ∧
       M = 2^e₂ * 5^e₅ * 17^e₁₇ * 181^e₁₈₁ ∧
-      500 * (M : ℤ) ≤ primeCharge i e₅ e₁₇ e₁₈₁ a b * (M : ℤ) +
+      scoreFloor i * (M : ℤ) ≤ primeCharge i e₅ e₁₇ e₁₈₁ a b * (M : ℤ) +
         angleWeight i * (a : ℤ) ∧
-      1000 ≤ -2 * primeCharge i e₅ e₁₇ e₁₈₁ a b + 3 * angleWeight i := by
+      2 * scoreFloor i ≤ -2 * primeCharge i e₅ e₁₇ e₁₈₁ a b + 3 * angleWeight i := by
   obtain ⟨e₂, e₅, e₁₇, e₁₈₁, r, h₂, h₅, h₁₇, h₁₈₁, he, hr, hc⟩ :=
     chord_root_in_enumeration hM hdiv hab hnorm
   have hslice := checked i ⟨e₂, by omega⟩ ⟨e₅, by omega⟩ ⟨e₁₇, by omega⟩ ⟨e₁₈₁, by omega⟩
@@ -194,19 +207,35 @@ theorem primitive_chord_scores {i : Fin 7} {M a b : ℕ}
   have hparts :
       ((M : ℤ)^2 ∣ (u : ℤ) - (r : ℤ)*v) ∧
       0 < weightedNorm (scoreField i) (u,v) ∧
-      weightedNorm (scoreField i) (u,v) < (scoreField i : ℤ)*(M : ℤ)^2 ∧
+      weightedNorm (scoreField i) (u,v) ≤ (scoreField i : ℤ)*(M : ℤ)^2 ∧
+      (weightedNorm (scoreField i) (u,v) < (scoreField i : ℤ)*(M : ℤ)^2 ∨ 0 ≤ v) ∧
       (if 0 < v then
         let g := Nat.gcd u v.natAbs
         checkChord i M e₅ e₁₇ e₁₈₁ (u/g) (v.natAbs/g)
       else true) = true := by
     simpa only [checkRoot, huv, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using hroot
-  obtain ⟨hvd, hp, hsmall, htest⟩ := hparts
+  obtain ⟨hvd, hp, hbound, hsmall, htest⟩ := hparts
   have hd : 0 < (scoreField i : ℤ) := by fin_cases i <;> decide
-  have hdir := chord_lattice_collinear hd (by exact_mod_cast hM)
-    (by exact_mod_cast hnorm) (by simpa [weightedNorm] using hsmall) hc hvd
   have har : 0 < (a : ℤ) := by exact_mod_cast ha
   have hbr : 0 < (b : ℤ) := by exact_mod_cast hb
   have hur : 0 ≤ (u : ℤ) := by positivity
+  have hsufficient : (u : ℤ)^2 + (scoreField i : ℤ)*v^2 < (scoreField i : ℤ)*(M : ℤ)^2 ∨
+      (u : ℤ)*(a : ℤ) + (scoreField i : ℤ)*v*(b : ℤ) ≠ 0 := by
+    rcases hsmall with hlt | hv
+    · exact Or.inl hlt
+    · apply Or.inr
+      have hnonzero : 0 < (u : ℤ) ∨ 0 < v := by
+        by_contra! hz
+        have hu0 : u = 0 := by omega
+        have hv0 : v = 0 := by omega
+        simp [weightedNorm, hu0, hv0] at hp
+      rcases hnonzero with hu | hv'
+      · have hpositive : 0 < (u : ℤ)*(a : ℤ) + (scoreField i : ℤ)*v*(b : ℤ) := by positivity
+        exact hpositive.ne'
+      · have hpositive : 0 < (u : ℤ)*(a : ℤ) + (scoreField i : ℤ)*v*(b : ℤ) := by positivity
+        exact hpositive.ne'
+  have hdir := chord_lattice_collinear hd (by exact_mod_cast hM)
+    (by exact_mod_cast hnorm) hbound hsufficient hc hvd
   have hv : 0 < v := by
     by_contra! hv
     have hprod := mul_nonneg hur hbr.le

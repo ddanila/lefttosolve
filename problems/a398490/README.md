@@ -521,3 +521,15 @@ primitive chord in the seven fields. The root lifts are checked
 once and reused by the denominator checks. `UpperBounds.lean`
 converts these integer inequalities to the upper bound below 153,
 given cancellation of the signed prime charges.
+
+
+The Gaussian field also admits the same integer score method.
+Its weights are (3393,1384,3782,487100), and the verified
+minor and major scores are at least 9990. With π<22/7 this
+bounds the number of sides strictly below 154. `FieldScores.lean`
+checks every primitive Gaussian chord as well as the seven
+ordinary fields. For d=1 the short vector may have norm equal
+to the modulus. A nonzero dot product still gives a strict
+determinant bound, which is why the Gaussian check permits a
+quarter-turn of the short vector. `BalancedField.lean` derives
+the side bound from signed charge cancellation in each field.

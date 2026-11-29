@@ -124,43 +124,45 @@ theorem primitive_chord_data {x y d r : ℕ} (hx : 0 < x)
   · apply Nat.mul_left_cancel (pow_pos hg 2)
     rw [he, ← hM, mul_pow]
 
-/-- The integer inequalities used by the seven field tables imply the real
+/-- The integer inequalities used by the field tables imply the real
 per-chord bounds. Only the cancellation of the signed charges is external. -/
 theorem bound_from_integer_scores {k : ℕ} (a M : Fin k → ℕ) (angle : Fin k → ℝ)
-    (charge : Fin k → ℤ) (weight : ℤ) (hw₀ : 0 ≤ weight) (hw₁ : weight ≤ 22282)
+    (charge : Fin k → ℤ) (weight floor : ℤ) (target : ℕ)
+    (hw₀ : 0 ≤ weight) (hfloor : 0 < floor)
+    (hcertificate : (22 / 7 : ℝ) * (weight : ℝ) < (target : ℝ) * (floor : ℝ))
     (hM : ∀ i, 0 < M i) (hangle : ∀ i, 0 < angle i) (hsum : ∑ i, angle i ≤ π)
     (hsin : ∀ i, Real.sin (angle i) = (a i : ℝ) / (M i : ℝ))
     (hbalance : ∑ i, (if angle i ≤ π / 2 then charge i else -charge i) = 0)
-    (hminor : ∀ i, 500 * (M i : ℤ) ≤ charge i * (M i : ℤ) + weight * (a i : ℤ))
-    (hmajor : ∀ i, 1000 ≤ -2 * charge i + 3 * weight) :
-    k < 153 := by
+    (hminor : ∀ i, floor * (M i : ℤ) ≤ charge i * (M i : ℤ) + weight * (a i : ℤ))
+    (hmajor : ∀ i, 2 * floor ≤ -2 * charge i + 3 * weight) :
+    k < target := by
   classical
   let oriented : Fin k → ℝ := fun i =>
     ((if angle i ≤ π / 2 then charge i else -charge i : ℤ) : ℝ)
   let lower : Fin k → ℝ := fun i => if angle i ≤ π / 2 then (a i : ℝ) / (M i : ℝ) else 3/2
   have hw : 0 ≤ (weight : ℝ) := by exact_mod_cast hw₀
-  have hw' : (weight : ℝ) ≤ 22282 := by exact_mod_cast hw₁
+  have hfloor' : 0 < (floor : ℝ) := by exact_mod_cast hfloor
   have hbal : ∑ i, oriented i = 0 := by
     unfold oriented
     exact_mod_cast hbalance
   have hlow (i : Fin k) : lower i ≤ angle i := half_angle_lower (hangle i) (hsin i)
-  have hscore (i : Fin k) : 500 ≤ oriented i + (weight : ℝ) * lower i := by
+  have hscore (i : Fin k) : (floor : ℝ) ≤ oriented i + (weight : ℝ) * lower i := by
     by_cases hi : angle i ≤ π / 2
     · simp only [oriented, lower, hi, ↓reduceIte]
-      have h : 500 * (M i : ℝ) ≤ (charge i : ℝ) * (M i : ℝ) + (weight : ℝ) * (a i : ℝ) := by
+      have h : (floor : ℝ) * (M i : ℝ) ≤ (charge i : ℝ) * (M i : ℝ) + (weight : ℝ) * (a i : ℝ) := by
         exact_mod_cast hminor i
       calc
-        (500 : ℝ) ≤ ((charge i : ℝ) * (M i : ℝ) + (weight : ℝ)*(a i : ℝ)) / (M i : ℝ) :=
+        (floor : ℝ) ≤ ((charge i : ℝ) * (M i : ℝ) + (weight : ℝ)*(a i : ℝ)) / (M i : ℝ) :=
           (le_div_iff₀ (by exact_mod_cast hM i)).mpr h
         _ = _ := by
           have hm : (M i : ℝ) ≠ 0 := by exact_mod_cast (hM i).ne'
           field_simp [hm]
     · simp only [oriented, lower, hi, ↓reduceIte, Int.cast_neg]
-      have h : (1000 : ℝ) ≤ -2 * (charge i : ℝ) + 3 * (weight : ℝ) := by
+      have h : 2 * (floor : ℝ) ≤ -2 * (charge i : ℝ) + 3 * (weight : ℝ) := by
         exact_mod_cast hmajor i
       linarith
-  have hr := bound_from_scores oriented lower angle (weight : ℝ) 500 153 hw
-    (by norm_num) hbal hsum hlow hscore (by linarith)
+  have hr := bound_from_scores oriented lower angle (weight : ℝ) (floor : ℝ) (target : ℝ) hw
+    hfloor' hbal hsum hlow hscore hcertificate
   exact_mod_cast hr
 
 end A398490

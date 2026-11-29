@@ -7,7 +7,8 @@ same modular root. -/
 theorem chord_lattice_collinear {d M a b u v r : ℤ}
     (hd : 0 < d) (hM : 0 < M)
     (hnorm : a^2 + d * b^2 = M^2)
-    (hsmall : u^2 + d * v^2 < d * M^2)
+    (hbound : u^2 + d * v^2 ≤ d * M^2)
+    (hstrict : u^2 + d * v^2 < d * M^2 ∨ u*a + d*v*b ≠ 0)
     (hchord : M^2 ∣ a - r*b) (hvector : M^2 ∣ u - r*v) :
     u*b = v*a := by
   obtain ⟨c, hc⟩ := hchord
@@ -21,9 +22,12 @@ theorem chord_lattice_collinear {d M a b u v r : ℤ}
         (u^2 + d*v^2) * (a^2 + d*b^2) := by ring
   have hpos : 0 < M^2 := by positivity
   have hlt : d * (u*b - v*a)^2 < d * M^2 * M^2 := by
-    have hlt' := mul_lt_mul_of_pos_right hsmall hpos
     rw [hnorm] at hidentity
-    linarith [sq_nonneg (u*a + d*v*b)]
+    rcases hstrict with hsmall | hdot
+    · have hlt' := mul_lt_mul_of_pos_right hsmall hpos
+      linarith [sq_nonneg (u*a + d*v*b)]
+    · have hle := mul_le_mul_of_nonneg_right hbound hpos.le
+      linarith [sq_pos_of_ne_zero hdot]
   by_contra hne
   have hk : e*b - v*c ≠ 0 := by
     intro hz
