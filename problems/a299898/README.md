@@ -338,3 +338,16 @@ suffice for the whole graph.
 Regenerate these tables with
 `python3 problems/a299898/generate_cone_hints.py rcsr.arc` and
 `python3 problems/a299898/generate_cell_planes.py rcsr.arc`.
+
+`generate_bellman_proof.py` emits the exhaustive finite proof
+in batches of at most 16 cells. Lean proves that the batches
+cover each decoded plane, and the end-plane sample passed.
+The full 4,123-cell check is running. Regenerate it with
+`python3 problems/a299898/generate_bellman_proof.py rcsr.arc`.
+
+`RaySeries.lean` proves the geometric factor for each ray and
+identifies the coefficients of a shifted product with the
+cardinality of the finite set of nonnegative ray multiplicities
+of the specified weight. The remaining count must identify these
+multiplicities with actual shell vertices across the open cones
+and reduce their sum to the stated rational function.
