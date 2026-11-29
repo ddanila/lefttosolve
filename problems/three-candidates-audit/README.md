@@ -220,8 +220,8 @@ from 0 through `k−1`, by Pascal parity and squaring the row for
 `(k−1)/2=t/2−1` births of minimum depth two in the sector from
 the diagonal strip alone. Indeed, the sector imposes
 `j≥(k−1)/2`, and minimum depth two on this line imposes
-`j≤k−2`. The computation below verifies this positional
-formula against independent strip evolution.
+`j≤k−2`. The positional formula matched independent strip evolution at every
+generation through 512.
 
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence

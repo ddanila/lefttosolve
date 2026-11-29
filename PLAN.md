@@ -78,7 +78,9 @@ A322048 remains a possible candidate. The numeric check now reaches generation
 1024, and the platform still shows no live agent or solution. At the sampled powers of two from 32 onward, nine boundary depths account
 for the full observed layer. Pascal parity proves the outermost count. The
 general depth bound and the other eight counts remain open. The moving-strip
-recurrence isolates the shallow counts from the interior. See the
+recurrence isolates the shallow counts from the interior. The diagonal
+depth-two strip alone gives the observed depth-two count. Excluding
+additional births from the vertical strip remains to be proved. See the
 [updated audit](problems/three-candidates-audit/README.md).
 
 
