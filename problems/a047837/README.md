@@ -21,9 +21,34 @@ at least T(m), so the common row sum is at least
 ceil(T(m)/(n−r+1)). Taking the maximum gives the proposed lower bound.
 The missing direction is a construction attaining that maximum.
 
-Run `python3 problems/a047837/check.py` with SciPy to find witnesses
-independently for n = 1 through 8. The binary constraints assign each
-positive integer at most once and fix each row size and sum. The
-script verifies the resulting witnesses using integer arithmetic.
-It obtains 1, 3, 8, 15, 27, 43, 65, 94, proving optimality at these
-eight sizes by the lower bound above.
+## The maximizing suffix and its forced entries
+
+The maximum is attained at `r=floor(n/3)+1` for every `n≥2`.
+For `n=2` the only candidate is `r=1`. In general, write
+`z=n+r`; eight times the unrounded lower bound for a suffix is
+`F(z)=(2n+1)z²−z³+2z`. Its successive difference is
+`−3z²+(4n−1)z+2n+2`, strictly decreasing for `z≥n+1`.
+Write `n=3m+i` with `i=0,1,2`. At `r=m` the difference
+is respectively `2m+2,6m+4,10m+8`. At `r=m+1` it is
+`−10m−2,−6m−2,−2m`. For `m≥1` these signs give the
+claimed maximum, and rounding up preserves a maximizer.
+
+For that suffix let `s=n−r+1`, `M=T(n)−T(r−1)`,
+`L=ceil(T(M)/s)` and `δ=sL−T(M)`. Since `0≤δ<s`,
+a triangle at the bound has a nearly forced suffix. If its
+suffix entries are sorted as `b_1,…,b_M`, then the integers
+`b_i−i` are nonnegative and nondecreasing and sum to `δ`.
+Any positive difference at `i≤M−δ` would force at least
+`δ+1` positive differences. Hence the suffix contains every
+number from 1 through `M−δ`, and its largest entry is at most
+`M+δ`. When `δ=0`, the suffix entries are exactly
+`1,…,M`. This reduces the construction to a partition of
+an almost fixed set into the prescribed equal-sum rows, with
+the shorter rows using remaining integers.
+
+Run `python3 problems/a047837/check.py` with SciPy. It compares
+the closed-form maximizing suffix to exhaustive maximization
+through n=512 and finds witnesses at the bound for n=1 through
+16. The binary constraints assign each positive integer at
+most once and fix each row size and sum. The checker verifies
+the witnesses and forced prefix using integer arithmetic.
