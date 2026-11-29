@@ -103,4 +103,30 @@ theorem cancel_product_prime {ι : Type*} {p n : ℕ} {d r : ℤ}
   · omega
   · omega
 
+/-- If one evaluated numerator has more prime factors than the product
+denominator, the original quadratic product cannot be real. -/
+theorem product_nonreal_of_excess_valuation {ι : Type*} {p : ℕ} {d r den : ℤ}
+    (s : Finset ι) (a b : ι → ℤ) (hp : p.Prime) (hden : den ≠ 0)
+    (hroot : (p : ℤ)^(padicValInt p den + 1) ∣ r^2+d)
+    (hprod : (p : ℤ)^(padicValInt p den + 1) ∣ ∏ j ∈ s, (a j + r*b j))
+    (hnorm : let u := ∏ j ∈ s, (⟨a j,b j⟩ : Zsqrtd (-d))
+      u.re^2 + d*u.im^2 = den^2) :
+    (∏ j ∈ s, (⟨a j,b j⟩ : Zsqrtd (-d))).im ≠ 0 := by
+  let : Fact p.Prime := ⟨hp⟩
+  let u := ∏ j ∈ s, (⟨a j,b j⟩ : Zsqrtd (-d))
+  change u.im ≠ 0
+  change u.re^2 + d*u.im^2 = den^2 at hnorm
+  intro him
+  have hbad : (p : ℤ)^(padicValInt p den + 1) ∣ den := by
+    have hv : (p : ℤ)^(padicValInt p den + 1) ∣ u.re + r*u.im :=
+      product_evaluation_dvd s a b hroot hprod
+    simp only [him, mul_zero, add_zero] at hv
+    simp only [him, zero_pow (by decide : 2 ≠ 0), mul_zero, add_zero] at hnorm
+    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hnorm with he | he
+    · exact he ▸ hv
+    · exact dvd_neg.mp (he ▸ hv)
+  rcases (padicValInt_dvd_iff _ _).mp hbad with h | h
+  · exact hden h
+  · omega
+
 end A398490
