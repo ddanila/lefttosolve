@@ -103,3 +103,29 @@ total slack at most 29 in that facet. Consequently an exact path
 calculation can use the quotient vertex and a slack budget from 0
 through 29, while retaining the displacement labels. Counting the
 distinct reachable displacements at each smallest slack remains open.
+
+## Candidate exact distance formula
+
+Write a translation in one of the unimodular cones as a nonnegative
+integer combination of its three rays. Let its representative be the
+sum of the rays with positive coefficient. The proposed distance to
+quotient vertex (u) is the measured distance to (u) in the
+representative cell, plus the gauge difference between the two cells.
+Breadth-first search checked this rule for all 296,856 vertex lifts
+whose translations occur with cone coordinates in ({0,1,2,3}).
+
+Run `python3 problems/a299898/clamped_distances.py rcsr.arc`. The
+script also sums the proposed distances over the 297 relative
+interiors of cones, including the origin. A ray of cycle length
+(ell) contributes a factor (1/(1-x^ell)) for copies beyond its
+first. Exact polynomial cross multiplication gives the published
+rational function. This identity proves what the proposed distance
+formula would count if it holds everywhere.
+
+The remaining verification is the graph distance recurrence for the
+formula. Every edge must change the proposed distance by at most one,
+and every non-seed vertex must have a neighbor of distance one less.
+On each cone, the representative depends only on which coordinates
+are positive. Cone membership and these edge conditions can therefore
+be expressed as integer linear inequalities, including where an
+edge crosses into a different cone.

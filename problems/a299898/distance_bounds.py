@@ -24,9 +24,9 @@ def quotient_distances(graph, seed):
     return distance
 
 
-def zero_lift_distances(graph):
-    """Find shortest paths from the seed to all vertices in the zero cell."""
-    remaining = {(u, 0, 0, 0) for u in graph}
+def lift_distances(graph, translations):
+    """Find shortest paths from the seed to all vertices in the requested cells."""
+    remaining = {(u, *delta) for u in graph for delta in translations}
     dist = {}
     frontier = {(SEED, 0, 0, 0)}
     seen = frontier.copy()
@@ -34,7 +34,7 @@ def zero_lift_distances(graph):
     while remaining:
         assert frontier
         reached = frontier & remaining
-        dist.update({vertex[0]: length for vertex in reached})
+        dist.update(dict.fromkeys(reached, length))
         remaining -= reached
         if remaining:
             frontier = {
@@ -67,7 +67,8 @@ def main(path):
             # inserting the closed walks to cancel the translation.
             separate = sum(quotient[SEED][anchor] for anchor in anchors)
             cones.append((normal, 2*min(detour, separate)))
-    distances = zero_lift_distances(graph)
+    lifted = lift_distances(graph, [(0, 0, 0)])
+    distances = {u: lifted[u, 0, 0, 0] for u in graph}
     upper_error = max(detour for _, detour in cones) + max(distances.values())
     assert all(h % scale == 0 for p in witnesses.values() for h in p.values())
     lower_error = max(
