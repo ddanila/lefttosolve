@@ -194,6 +194,35 @@ nonmaximal move increments are 1, −1 and −3, giving depths at most −1
 in the preceding layer. Persistence would also require negative depth.
 The two same-depth inputs start empty and remain empty by induction.
 
+### The diagonal depth-two strip
+
+Let `k=t−1` and index positions on each strip by `j=x−k`.
+Write `A_k(j)=binom(k,j) mod 2` on the outer diagonal and `B_k(j)`
+for the ON bit at diagonal depth two. Persistence cannot reach depth
+two because the diagonal boundary advances by three. Therefore
+`B_(k+1)(j)` is one exactly when one of
+`B_k(j), B_k(j−1), A_k(j−1), A_k(j+2)` is one.
+
+For even `k`, `B_k=0`. For odd `k`, set `P=A_(k−1)`; then
+`B_k(j)=P(j−1)+P(j+2)`, as an integer sum. To prove both claims,
+start at `B_0=0`. At an even row the Pascal polynomial has only
+even powers, so the two terms contributing to the next row cannot
+both be one. In the resulting odd row `A_k(j)=P(j)+P(j−1)`.
+For even `j` the four inputs to the next update are
+`P(j+2), P(j−2), P(j−2), P(j+2)`. For odd `j` they are
+`P(j−1), P(j+1), P(j−1), P(j+1)`. Their sum is even in both cases,
+so the next even row is empty.
+
+At `k=2^n−1`, the support of `A_(k−1)` is all even indices
+from 0 through `k−1`, by Pascal parity and squaring the row for
+`2^(n−1)−1`. The depth-two support is therefore
+`{-2, k} ∪ {0, …, k−2}`. For `n≥2`, this gives exactly
+`(k−1)/2=t/2−1` births of minimum depth two in the sector from
+the diagonal strip alone. Indeed, the sector imposes
+`j≥(k−1)/2`, and minimum depth two on this line imposes
+`j≤k−2`. The computation below verifies this positional
+formula against independent strip evolution.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
