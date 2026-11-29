@@ -1,0 +1,36 @@
+# Prime fixed points in the triangular-divisor sequence
+
+For an odd prime p, start with a(1) = 1. At index n choose the
+least unused positive divisor of p n(n−1)/2. The scaled triangular
+numbers are strictly increasing for n ≥ 2, so the entire triangular
+number is always an available choice. In particular, a(2) = p.
+The conjecture asserts that for sufficiently large p, every odd
+prime q other than p satisfies a(q) = q.
+[OEIS A309389](https://oeis.org/A309389) ·
+[Navarrete and Orellana, Conjecture 6.1](https://arxiv.org/abs/1907.10023)
+
+Every positive integer d occurs by index 2d, independently of p.
+For d = 1 this is the initial term. Inductively, all smaller values
+occur by 2d−2. At index 2d, the number d divides p d(2d−1).
+If it has not already been selected, it is the least unused divisor.
+
+For an odd prime q distinct from p, q is unused before index q.
+Otherwise it would divide p n(n−1) for some n < q with n ≥ 2,
+which is impossible. At index q it is an eligible divisor.
+All potential competitors at most (q−1)/2 are already used
+by the deadline bound. Any larger competitor less than q must
+be a multiple p k with k dividing (q−1)/2, because the only
+factor q in the triangular number is too large. The case k = 1
+is already used at index 2. Thus q fails to be a fixed point
+precisely when there is an unused p k with k ≥ 2 and
+q = 2 k t + 1 for an integer t between (p+1)/2 and p−1.
+These bounds are equivalent to (q−1)/2 < p k < q.
+In particular every eligible q below 2p+3 is a fixed point.
+
+The remaining question is whether the possible blocking multiples
+are used in time for every sufficiently large p. Run
+`python3 check.py 60000 7 11 97 541 547 1009 2003 5003 10007 20011 29989`.
+The first misses for p = 7, 11, and 97 occur at q = 41, 433,
+and 6,529 with selected values 28, 396, and 6,208. No misses
+were found in the other eight runs through 60,000. This finite
+check does not settle the conjectured uniform threshold.
