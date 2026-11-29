@@ -785,6 +785,50 @@ through `k`, and there are no odd-depth diagonal births. For
 `t=32m` the count is therefore `1+2(m−1)=t/16−1`. At generation
 16 the count is zero, as the same formula predicts.
 
+### Minimum depths fourteen and fifteen
+
+The [certificate](check_depth_fourteen.py) uses the depth-twelve
+diagonal construction through depth fourteen. The three reconstructed
+ranges reach depths eight, eleven and fourteen, and the 32-step
+window `[j−32,j+14]` still uses the same seven input positions.
+The depth-fourteen birth row resets to zero at multiples of eight.
+At powers of two from generation eight, the support is `{−14,k}`
+using the same stride-32 outer row as at depth twelve, with the
+first two powers checked at the seed. The first point is outside
+the sector and the second has vertical depth zero.
+
+For the vertical strip, depth fourteen can have births at the
+eight-step midpoint. The induction uses resets every 16 steps for
+depths fourteen and fifteen. To reconstruct a state at a reset,
+start from the outer row 48 steps earlier and apply six blocks of
+eight with the known birth rows through depth thirteen installed.
+Retention in each block needs births at least two depths shallower.
+Thus the reconstruction is exact through depths five, seven, nine,
+eleven and thirteen after the first five blocks. After the sixth
+it gives the correct retained cells through depth fifteen, and
+at that reset the two empty birth rows are supplied by induction.
+Intermediate depths fourteen and fifteen need not be reconstructed.
+The next 16 steps run without replacement and test the following
+reset. The seed verifies the first four multiples of 16.
+
+The depth-dependent bound gives a backward window at most
+`[q−143,q+15]` for 64 steps. The starting row is aligned
+to multiples of 32, so over the 32 output residues the eligible
+inputs are −128 through 32, a total of six bits. Both reset
+claims pass all assignments. At a power-of-two row `k≥63`,
+the 63-step calculation starts from the outer support
+`0,128,…,2(k−63)` in shifted ordinates. The representative
+intervals through endpoint 640 cover the endpoint and interior
+windows, whose span is at most 156. At each depth `d=14,15` the
+positive ordinates are `k+d−6,k+d−4,k+d−2,k+d`, and the
+negative ordinates are their reflections. The seed gives the
+same formula at `k=15,31`. At `k=7) depth fourteen has no
+vertical births and depth fifteen has just ordinates ±10, ±14.
+In every case no positive ordinate has minimum depth equal to
+its vertical depth. Together with the diagonal result and
+odd-depth parity this proves that both minimum depths are empty
+at powers of two from generation eight onward.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
