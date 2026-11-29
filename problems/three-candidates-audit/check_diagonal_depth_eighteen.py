@@ -5,11 +5,11 @@ from check_diagonal_depth_six import layers
 from check_diagonal_depth_sixteen import reconstructed
 
 
-def block(outer):
-    on = reconstructed(outer, 18)
-    retained, births = list(layers(on, 16, max_depth=18))[-1]
+def block(outer, max_depth=18):
+    on = reconstructed(outer, max_depth)
+    retained, births = list(layers(on, 16, max_depth=max_depth))[-1]
     on = retained | {cell for cell in births if cell[0] == 0}
-    return list(layers(on, 16, max_depth=18))
+    return list(layers(on, 16, max_depth=max_depth))
 
 
 def support(row):

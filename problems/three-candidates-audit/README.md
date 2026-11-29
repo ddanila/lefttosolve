@@ -949,6 +949,53 @@ Parity excludes additional diagonal births. This gives `t/16−1`
 per sector at powers of two from generation 16, including count
 zero at generation 16 itself.
 
+### Minimum depth twenty
+
+The [depth-twenty certificate](check_depth_twenty.py) extends the
+depth-eighteen diagonal construction to depth twenty. The first
+32 steps reconstruct through depth seventeen at a multiple of 16,
+and another 16 steps reconstruct retained occupancy through depth
+twenty. The known reset birth rows and the inductively empty
+depth-twenty row complete the state for the final 16-step test.
+The window `[j−64,j+20]` still meets only the same seven multiples
+of 16 over the output residues. At power-of-two rows `k≥63`,
+the outer row at `k−63` is supported at multiples of 64.
+The 63-step calculation gives depth-twenty support
+`{−20,−16,k−4,k}`, also checked at `k=15,31`. The negative
+indices are outside the sector and the two other positions have
+vertical depths four and zero. At `k=7` the separate seed support
+is outside the sector because the coordinate sum is only one.
+
+The vertical construction starts 144 steps before the desired reset.
+The depth-seventeen reconstruction uses the first 80 steps. Two
+32-step blocks extend the exact retained range through depths
+nineteen and twenty, installing the already proved birth rows and
+the inductively empty depth-twenty row at the reset. The next 32
+steps test the following reset. The 176-step window is
+`[q−372,q+20]`. The starting outer support has pair offsets 0
+and 32 from multiples of 64. Over the 64 output residues the
+eight eligible base positions are −384 through 64.
+
+For power-of-two rows `k≥255`, the starting outer row is
+`k−175`, with shifted ordinates in groups based at multiples
+of 512, using offsets `0,32,128,160` and last base
+`2(k−255)`. Representative intervals through endpoint 2560
+cover the end and interior windows of the 175-step calculation.
+The positive vertical ordinates are `k+16,k+18,k+20`, the
+ordinates 1 and 3, and each group `c−3,c−1,c+1,c+3` at positive
+multiples `c` of 32 below `k). Negative ordinates are their
+reflections. The seed checks the formula at `k=31,63,127`,
+no vertical births at `k=15`, and just ordinates ±11 at
+`k=7`. The upper ordinates have smaller diagonal depth.
+The total at minimum depth twenty is consequently `t/8−2`
+for powers of two from generation 16.
+
+This completes the counts through minimum depth twenty. For
+powers of two `t≥32` their sum is `23t/8−11` per sector.
+The remaining geometric step is to prove that every birth at
+those powers has minimum depth at most twenty across the whole
+sector, including its axes and diagonal.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
