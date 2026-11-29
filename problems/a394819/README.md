@@ -281,3 +281,10 @@ exchanged on the right. The proof groups each inner chunk and its
 short label into one outer chunk. It applies to any inner word of
 length `(w - 1) * w`, so it verifies the equality underlying the
 remaining 86 observed width-six collisions.
+
+`FaroPaired.lean` defines the shared-expression relation by applying
+the same branch of the join rule at each width. Lean verifies that
+both projections are exactly the corresponding canonical word sets.
+In particular, every vertex has at least one neighbor. Applying the
+balance theorem now requires an upper bound of two on the degrees
+and an exact classification of the vertices with two neighbors.
