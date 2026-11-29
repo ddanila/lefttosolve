@@ -411,4 +411,171 @@ theorem triple_prime_log_not_dvd {p q r : ℕ} (hp : p.Prime) (hq : q.Prime) (hr
   · exact small_triple_quotient_rejected ⟨p, by omega⟩ ⟨q, by omega⟩ ⟨r, by omega⟩
       hp hq hr hpq hqr
 
+private theorem cube_bound_primorial_before_prime {r : ℕ} (hr : r.Prime)
+    (hr₁₇ : 17 ≤ r) : 4 * r ^ 3 < primorial (r - 1) := by
+  by_cases hsmall : r < 96
+  · have hcheck : ∀ j : Fin 96, j.val.Prime → 17 ≤ j.val →
+        4 * j.val ^ 3 < primorial (j.val - 1) := by decide +kernel
+    exact hcheck ⟨r, hsmall⟩ hr hr₁₇
+  · obtain ⟨a, ha, ha_gt, ha_le⟩ := Nat.exists_prime_lt_and_le_two_mul (r / 2) (by omega)
+    obtain ⟨b, hb, hb_gt, hb_le⟩ := Nat.exists_prime_lt_and_le_two_mul (r / 4) (by omega)
+    obtain ⟨c, hc, hc_gt, hc_le⟩ := Nat.exists_prime_lt_and_le_two_mul (r / 8) (by omega)
+    have hodd : r % 2 = 1 := Nat.odd_iff.mp (hr.odd_of_ne_two (by omega))
+    have hab : b < a := by omega
+    have hbc : c < b := by omega
+    have hca : c < a := hbc.trans hab
+    have hc₁₁ : 11 < c := by omega
+    let extra : Finset ℕ := {a, b, c}
+    have hdisj : Disjoint (Nat.primesLE 11) extra := by
+      apply Finset.disjoint_left.mpr
+      intro x hx he
+      have hx₁ := (Nat.mem_primesLE.mp hx).1
+      simp only [extra, Finset.mem_insert, Finset.mem_singleton] at he
+      rcases he with rfl | rfl | rfl <;> omega
+    have hsub : Nat.primesLE 11 ∪ extra ⊆ Nat.primesLE (r - 1) := by
+      apply Finset.union_subset
+      · intro x hx
+        obtain ⟨hle, hp⟩ := Nat.mem_primesLE.mp hx
+        exact Nat.mem_primesLE.mpr ⟨by omega, hp⟩
+      · intro x hx
+        simp only [extra, Finset.mem_insert, Finset.mem_singleton] at hx
+        rw [Nat.mem_primesLE]
+        rcases hx with rfl | rfl | rfl
+        · exact ⟨by omega, ha⟩
+        · exact ⟨by omega, hb⟩
+        · exact ⟨by omega, hc⟩
+    have hd := Finset.prod_dvd_prod_of_subset _ _ id hsub
+    simp only [id_eq] at hd
+    rw [Finset.prod_union hdisj, ← primorial_eq_prod_primesLE,
+      ← primorial_eq_prod_primesLE, show primorial 11 = 2310 by decide] at hd
+    have hprod := Nat.le_of_dvd (primorial_pos (r - 1)) hd
+    simp [extra, Finset.prod_insert, hab.ne.symm, hbc.ne.symm, hca.ne.symm] at hprod
+    have h₁ : r * r < (2 * a) * (4 * b) := by
+      calc
+        r * r < (2 * a) * r := Nat.mul_lt_mul_of_pos_right (by omega) hr.pos
+        _ ≤ (2 * a) * (4 * b) := Nat.mul_le_mul_left _ (by omega)
+    have h₂ : r * r * r < (2 * a) * (4 * b) * (8 * c) := by
+      calc
+        r * r * r < ((2 * a) * (4 * b)) * r := Nat.mul_lt_mul_of_pos_right h₁ hr.pos
+        _ ≤ ((2 * a) * (4 * b)) * (8 * c) := Nat.mul_le_mul_left _ (by omega)
+    nlinarith
+
+private theorem quad_prime_formulas {p q r s : ℕ}
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hs : s.Prime)
+    (hpq : p < q) (hqr : q < r) (hrs : r < s) :
+    arithmeticDerivative (p * q * r * s) = p * q * r + p * q * s + p * r * s + q * r * s ∧
+      primorialLog (p * q * r * s) =
+        primorial (p - 1) + primorial (q - 1) + primorial (r - 1) + primorial (s - 1) := by
+  have hpr := hpq.trans hqr
+  have hps := hpr.trans hrs
+  have hqs := hqr.trans hrs
+  have hc {a b : ℕ} (ha : a.Prime) (hb : b.Prime) (hab : a < b) : a.Coprime b :=
+    (Nat.coprime_primes ha hb).mpr hab.ne
+  have hqf : Squarefree (p * q) :=
+    (Nat.squarefree_mul (hc hp hq hpq)).mpr ⟨hp.squarefree, hq.squarefree⟩
+  have hrf : Squarefree (p * q * r) :=
+    (Nat.squarefree_mul ((hc hp hr hpr).mul_left (hc hq hr hqr))).mpr ⟨hqf, hr.squarefree⟩
+  have hsf : Squarefree (p * q * r * s) :=
+    (Nat.squarefree_mul (((hc hp hs hps).mul_left (hc hq hs hqs)).mul_left (hc hr hs hrs))).mpr
+      ⟨hrf, hs.squarefree⟩
+  have hf : (p * q * r * s).primeFactors = {p, q, r, s} := by
+    simp [Nat.primeFactors_mul hp.ne_zero hq.ne_zero,
+      Nat.primeFactors_mul hqf.ne_zero hr.ne_zero,
+      Nat.primeFactors_mul hrf.ne_zero hs.ne_zero, hp, hq, hr, hs]
+  have he (a : ℕ) (hm : a ∈ (p * q * r * s).primeFactors) :
+      (p * q * r * s).factorization a = 1 := by
+    have hle := (Nat.squarefree_iff_factorization_le_one hsf.ne_zero).mp hsf a
+    have hge := (Nat.prime_of_mem_primeFactors hm).factorization_pos_of_dvd hsf.ne_zero
+      (Nat.dvd_of_mem_primeFactors hm)
+    omega
+  have hep := he p (by simp [hf])
+  have heq := he q (by simp [hf])
+  have her := he r (by simp [hf])
+  have hes := he s (by simp [hf])
+  constructor
+  · have hd₁ : p * q * r * s / p = q * r * s := by
+      rw [show p * q * r * s = q * r * s * p by ring, Nat.mul_div_cancel _ hp.pos]
+    have hd₂ : p * q * r * s / q = p * r * s := by
+      rw [show p * q * r * s = p * r * s * q by ring, Nat.mul_div_cancel _ hq.pos]
+    have hd₃ : p * q * r * s / r = p * q * s := by
+      rw [show p * q * r * s = p * q * s * r by ring, Nat.mul_div_cancel _ hr.pos]
+    have hd₄ : p * q * r * s / s = p * q * r := Nat.mul_div_cancel _ hs.pos
+    simp [arithmeticDerivative, hf, Finset.sum_insert, hpq.ne, hqr.ne, hrs.ne,
+      hpr.ne, hps.ne, hqs.ne, hep, heq, her, hes, hd₁, hd₂, hd₃, hd₄]
+    omega
+  · simp [primorialLog, hf, Finset.sum_insert, hpq.ne, hqr.ne, hrs.ne,
+      hpr.ne, hps.ne, hqs.ne, hep, heq, her, hes]
+    omega
+
+private def primeBelow17 : Fin 6 → ℕ := ![2, 3, 5, 7, 11, 13]
+
+private theorem primeBelow17_complete :
+    ∀ p : Fin 17, p.val.Prime → ∃ i : Fin 6, primeBelow17 i = p.val := by
+  decide
+
+set_option maxRecDepth 10000 in
+private theorem small_quad_quotient_classification :
+    ∀ i j k l : Fin 6,
+      let p := primeBelow17 i
+      let q := primeBelow17 j
+      let r := primeBelow17 k
+      let s := primeBelow17 l
+      p < q → q < r → r < s →
+      (primorial (p - 1) + primorial (q - 1) + primorial (r - 1) + primorial (s - 1) ∣
+        p * q * r + p * q * s + p * r * s + q * r * s) →
+      p * q * r * s = 5005 := by
+  decide +kernel
+
+private theorem formulas_5005 :
+    arithmeticDerivative 5005 = 2556 ∧ primorialLog 5005 = 2556 := by
+  have hf := quad_prime_formulas (p := 5) (q := 7) (r := 11) (s := 13)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  exact ⟨hf.1.trans (by decide), hf.2.trans (by decide)⟩
+
+/-- The only product of four distinct primes with an integral quotient is 5005. -/
+theorem quad_prime_classification {p q r s : ℕ}
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hs : s.Prime)
+    (hpq : p < q) (hqr : q < r) (hrs : r < s) :
+    (primorialLog (p * q * r * s) ∣ arithmeticDerivative (p * q * r * s)) ↔
+      p * q * r * s = 5005 := by
+  constructor
+  · intro hd
+    have hf := quad_prime_formulas hp hq hr hs hpq hqr hrs
+    rw [hf.1, hf.2] at hd
+    by_cases hbig : 17 ≤ s
+    · have hps := (hpq.trans (hqr.trans hrs)).le
+      have hqs := (hqr.trans hrs).le
+      have h₁ := Nat.mul_le_mul (Nat.mul_le_mul hps hqs) hrs.le
+      have h₂ := Nat.mul_le_mul_right s (Nat.mul_le_mul hps hqs)
+      have h₃ := Nat.mul_le_mul_right s (Nat.mul_le_mul hps hrs.le)
+      have h₄ := Nat.mul_le_mul_right s (Nat.mul_le_mul hqs hrs.le)
+      have hlim := cube_bound_primorial_before_prime hs hbig
+      have hpos : 0 < p * q * r + p * q * s + p * r * s + q * r * s := by
+        have h := Nat.mul_pos (Nat.mul_pos hp.pos hq.pos) hr.pos
+        omega
+      have hle := Nat.le_of_dvd hpos hd
+      exfalso
+      nlinarith
+    · obtain ⟨i, hi⟩ := primeBelow17_complete ⟨p, by omega⟩ hp
+      obtain ⟨j, hj⟩ := primeBelow17_complete ⟨q, by omega⟩ hq
+      obtain ⟨k, hk⟩ := primeBelow17_complete ⟨r, by omega⟩ hr
+      obtain ⟨l, hl⟩ := primeBelow17_complete ⟨s, by omega⟩ hs
+      have checker := small_quad_quotient_classification i j k l
+      have hcheck : p < q → q < r → r < s →
+          (primorial (p - 1) + primorial (q - 1) + primorial (r - 1) + primorial (s - 1) ∣
+            p * q * r + p * q * s + p * r * s + q * r * s) → p * q * r * s = 5005 := by
+        simpa only [hi, hj, hk, hl] using checker
+      exact hcheck hpq hqr hrs hd
+  · intro he
+    rw [he, formulas_5005.1, formulas_5005.2]
+
+/-- The unique integral quotient for four distinct prime factors is one. -/
+theorem quad_prime_integral_quotient_one {p q r s : ℕ}
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hs : s.Prime)
+    (hpq : p < q) (hqr : q < r) (hrs : r < s)
+    (hd : primorialLog (p * q * r * s) ∣ arithmeticDerivative (p * q * r * s)) :
+    arithmeticDerivative (p * q * r * s) / primorialLog (p * q * r * s) = 1 := by
+  rw [(quad_prime_classification hp hq hr hs hpq hqr hrs).mp hd,
+    formulas_5005.1, formulas_5005.2]
+
 end A400171

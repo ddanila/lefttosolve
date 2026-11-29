@@ -72,3 +72,19 @@ of Bertrand's postulate find distinct primes in the ranges
 times 2·3·5 divides primorial(r−1) and exceeds 3r².
 Thus the logarithm exceeds the derivative. A kernel-checked
 enumeration excludes every ordered prime triple with r < 23.
+
+## Products of four distinct primes
+
+Lean classifies 5005 = 5·7·11·13 as the unique product of
+four distinct primes with an integral quotient. Its derivative
+and logarithm are both 2556.
+
+If s is the largest prime, the derivative is at most 4s³.
+For s ≥ 96, three applications of Bertrand's postulate give
+distinct primes above s/2, s/4 and s/8, respectively, all
+below s and above 11. Their product times primorial(11) = 2310
+exceeds 4s³ and divides primorial(s−1). The kernel verifies
+the same primorial bound for primes from 17 through 95,
+and checks the four-prime products below that cutoff.
+The argument applies to squarefree inputs with four prime
+factors. The general quotient conjecture remains open.
