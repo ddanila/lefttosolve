@@ -1251,6 +1251,47 @@ The missing induction step must account for the subsequent
 propagation and interactions of these vertex branches through
 the next `t−1` steps.
 
+### Exact reduction to a single symmetry sector
+
+At every generation after the seed, no birth lies on a symmetry
+axis or diagonal. If a birth did, reflection in that line would
+fix the cell and preserve its set of ON neighbors. Its unique
+ON neighbor would therefore lie on the same line. Two points
+on such a line cannot differ by a knight move. This also proves
+that every new cell after the seed belongs to an orbit of size
+eight, irrespective of the unproved depth bound.
+
+The [sector transfer](check_knight_sector.py) represents a
+position by sorting its absolute coordinates. At each step it
+generates candidate orbits from the current birth representatives.
+For each candidate it counts the eight physical neighbor positions
+by looking up their representatives in the ON set. The sum counts
+physical positions, including two distinct positions which have
+the same representative. This preserves the exactly-one rule even
+when contributions cross a symmetry line. The frozen-core mask
+and the initial shell both respect the same symmetry. The sector
+transfer is consequently exact, and after the first step it
+starts from the single representative `(2t,t)`.
+
+Translating this representative to the origin gives strict
+sector walls at relative coordinates `y=−t` and `x−y=−t`.
+Before a path can approach either wall, its birth steps can
+change those coordinates by at most two and three per step,
+respectively. For example, if `3(h+2)<t`, every coordinate
+query within the first `h` steps stays in the original
+sector, so ordinary single-seed evolution with the fixed
+old obstacles suffices in that window. Reflected contributions
+must be retained later. In the exact generation-128 transfer,
+birth ancestry shows that the branch from `(128,256)` already
+enters the sector of `(256,128)` at step 44 of the transfer.
+Thus evolving eight independent branches for the entire
+annulus would miss real interactions.
+
+The executable check compares the sector and full annular
+transfers at **every generation** of the four verified intervals.
+The all-scale final depth bound can now be posed entirely as a
+one-seed problem in this sector with two reflecting boundaries.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
