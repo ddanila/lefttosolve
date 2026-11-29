@@ -6,12 +6,16 @@ from check_vertical_depth_five import rows
 from check_vertical_depth_six import restart
 
 
-def test_block(outer, depth):
+def reconstructed(outer, depth):
     first_blocks, _ = block(outer, 0, max_depth=depth, reconstruction_blocks=5)
     on = restart(first_blocks[-1])
     for _ in range(2):
         on = restart(list(rows(on, 16, max_depth=depth))[-1])
-    return list(rows(on, 32, max_depth=depth))
+    return on
+
+
+def test_block(outer, depth):
+    return list(rows(reconstructed(outer, depth), 32, max_depth=depth))
 
 
 def support(row, depth):

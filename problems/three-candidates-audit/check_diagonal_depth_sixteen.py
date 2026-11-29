@@ -4,12 +4,16 @@ from itertools import product
 from check_diagonal_depth_six import layers
 
 
-def block(outer):
+def reconstructed(outer, max_depth):
     on = {(0, j) for j in outer}
     for _ in range(4):
-        retained, births = list(layers(on, 8, max_depth=16))[-1]
+        retained, births = list(layers(on, 8, max_depth=max_depth))[-1]
         on = retained | {cell for cell in births if cell[0] == 0}
-    return list(layers(on, 16, max_depth=16))
+    return on
+
+
+def block(outer):
+    return list(layers(reconstructed(outer, 16), 16, max_depth=16))
 
 
 def support(row):

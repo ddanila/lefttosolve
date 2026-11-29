@@ -899,6 +899,56 @@ diagonal depth-sixteen calculation and parity at depth seventeen,
 this proves neither minimum depth has births at powers of two
 from generation eight.
 
+### Minimum depths eighteen and nineteen
+
+The [diagonal depth-eighteen certificate](check_diagonal_depth_eighteen.py)
+adds a 16-step reconstruction after the depth-sixteen reconstruction.
+The latter is exact through depth sixteen, and hence through depth
+seventeen because no depth-seventeen births occur and retention there
+uses shallower births. Retention in the added block then reaches depth
+eighteen. At the reset the known shallower birth rows and the inductively
+empty depth-eighteen row give the exact state for the 16-step test.
+The 64-step dependency window is `[j−64,j+18]`, which requires only
+seven multiples of 16 over all output residues. The seed and every
+local reset assignment pass. At power-of-two rows `k≥63`, the outer
+row at `k−63` is supported on multiples of 64, and the checked endpoint
+and interior windows give depth-eighteen support
+`{−18,−14,k−4,k}`. The same support holds at `k=15,31`.
+The two negative indices are outside the sector and the two other
+points have vertical depths four and zero. The separate seed support
+at `k=7` is outside the sector because the coordinate sum is only three.
+
+The [vertical certificate](check_vertical_depth_eighteen.py)
+adds one 32-step reconstruction block to the depth-seventeen
+construction. Its retained cells are exact through depth nineteen.
+Installing the reset birth rows, including the empty rows of depths
+eighteen and nineteen by induction, gives the exact state for the
+next 32 steps. The starting row is 112 steps before that reset
+and is congruent to 16 modulo 32. Over 144 steps the backward
+ordinate window is at most `[q−307,q+19]`. With the possible pair
+offset of 32 and 64 output residues, this gives seven base multiples
+of 64 from −320 through 64. All assignments and the seed resets are
+checked for both depths.
+
+At powers of two with `k≥255`, the starting outer row `k−143`
+has shifted ordinates in groups based at multiples of 512, with
+offsets `0,32,…,224` and last base `2(k−255)`. Representative
+intervals through endpoint 2560 cover the 143-step windows, of span
+at most 324. The resulting upper ordinates at depth `d=18,19`
+are `k+d−6,k+d−4,k+d−2,k+d`. At depth nineteen there is also
+the positive ordinate 4 and the pairs `c−4,c+4` at positive multiples
+`c` of 32 below `k`. Reflect these supports for the negative
+ordinates. The seed gives the same formulas at `k=31,63,127`.
+At `k=7,15` depth eighteen has no vertical births, and depth nineteen
+has just ordinates ±14 and ±30 respectively.
+
+The upper ordinates all have diagonal depth below their vertical
+depth, so minimum depth eighteen is empty. At minimum depth nineteen,
+only the ordinate 4 and the pairs around multiples of 32 remain.
+Parity excludes additional diagonal births. This gives `t/16−1`
+per sector at powers of two from generation 16, including count
+zero at generation 16 itself.
+
 The audit compares the full-grid and strip birth sets on both supporting
 lines through depth 20 at every generation through 128. This recurrence
 reduces the proof of the observed shallow counts to a fixed number of
