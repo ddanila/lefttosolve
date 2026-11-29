@@ -270,3 +270,9 @@ to the three corners and all bases are shorter than the board
 side, it proves that the fourth tile cannot cover faces on both
 the bottom and left sides. The proof uses both far-corner suffixes
 and excludes the opposite corner tile from each side.
+
+Lean applies the origin-side exclusion to every pair of board
+sides. The rotation cycles both the boundary face indices and
+the three corner-tile indices, leaving the fourth tile's index
+fixed. Thus the fourth tile in a corner-indexed cover with short
+bases can meet at most one side. [Lean proof](BoundaryClassification.lean).
