@@ -217,3 +217,12 @@ across chunks. The chunked workflow certified all 22 patterns for four
 blocks of width two. A width-six nine-block probe for one 64-word
 input chunk exceeded 10.75 million KiB RSS, so this chunk size still
 exceeds the checker budget even before verifying the eight-block data.
+
+Profiling isolated the string decoder as a major cost. A replacement
+stores each chunk in one integer and predicts each suffix label from the
+preceding word. The two generated sources total 489,765 bytes before
+proofs. Lean checked the decoded 64-word width-six chunk against literal
+rows and certified its nine-block bucket contribution. The process
+peaked at 7,504,532 KiB RSS in 9.85 seconds, compared with a stopped
+string-decoder run above 12.5 million KiB. This is still above the
+nominal checker budget, and the full eight-block tables are unverified.

@@ -1,25 +1,29 @@
 """Emit a sorted Faro table for validation by the Lean checkpoint proofs."""
 
 import argparse
-import json
 from itertools import pairwise
 
 from check import patterns
 
 
 def encode_chunk(words):
-    records = []
+    payload = 0
+    offset = 0
     for previous, word in pairwise([b"", *words]):
         shared = next(
             (i for i, (a, b) in enumerate(zip(previous, word)) if a != b),
             len(previous),
         )
-        suffix = word[shared:]
-        if len(suffix) % 2:
-            suffix += b"\0"
-        pairs = "".join(chr(33 + a * 8 + b) for a, b in zip(suffix[::2], suffix[1::2]))
-        records.append(chr(33 + shared) + pairs)
-    return json.dumps("|".join(records))
+        payload |= shared << offset
+        offset += 6
+        prediction = previous or bytes(len(word))
+        for label, prior in zip(word[shared:], prediction[shared:]):
+            if label == prior:
+                offset += 1
+            else:
+                payload |= (2 * label + 1) << offset
+                offset += 4
+    return f"{payload:#x}"
 
 
 def emit_checkpoint(width, blocks, chunk_size):
@@ -32,8 +36,9 @@ def emit_checkpoint(width, blocks, chunk_size):
         chunks = []
         for start in range(0, len(words), chunk_size):
             name = f"row{block_count}Chunk{start // chunk_size}"
-            encoded = encode_chunk(words[start : start + chunk_size])
-            print(f"def {name} := decodeFaroChunk {block_count * width} {encoded}")
+            chunk = words[start : start + chunk_size]
+            encoded = encode_chunk(chunk)
+            print(f"def {name} := decodeFaroChunk {block_count * width} {len(chunk)} {encoded}")
             chunks.append(name)
         rows.append(f"[{', '.join(chunks)}]")
     print(f"def chunks : Array (List (List (List Nat))) := #[{', '.join(rows)}]")
@@ -47,6 +52,6 @@ if __name__ == "__main__":
     parser.add_argument("blocks", type=int, choices=range(1, 9))
     parser.add_argument("--chunk-size", type=int, default=64)
     args = parser.parse_args()
-    if args.width < 1 or args.width * args.blocks > 91 or args.chunk_size < 1:
-        parser.error("require positive arguments and a word length of at most 91")
+    if args.width < 1 or args.width * args.blocks > 64 or args.chunk_size < 1:
+        parser.error("require positive arguments and a word length of at most 64")
     emit_checkpoint(args.width, args.blocks, args.chunk_size)

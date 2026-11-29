@@ -4,20 +4,27 @@ namespace A394819
 
 open scoped BigOperators
 
-/-- Each record contains the shared prefix length (offset by 33),
-followed by pairs of base-eight labels packed into printable characters. -/
-def decodeFaroChunk (width : ℕ) (encoded : String) : List (List ℕ) :=
-  let records := List.splitOnPTR (· == '|') encoded.toList
-  let (_, reversed) := records.foldl (fun (previous, words) record =>
-    match record with
-    | [] => (previous, words)
-    | first :: suffix =>
-      let labels := suffix.flatMap (fun c =>
-        let pair := c.toNat - 33
-        [pair / 8, pair % 8])
-      let word := (previous.take (first.toNat - 33) ++ labels).take width
-      (word, word :: words)) (([] : List ℕ), ([] : List (List ℕ)))
-  reversed.reverse
+private def unpackSuffix : ℕ → ℕ → List ℕ → List ℕ × ℕ
+  | 0, payload, _ => ([], payload)
+  | count+1, payload, previous =>
+    let literal := payload % 2 == 1
+    let label := if literal then (payload / 2) % 8 else previous.headD 0
+    let next := if literal then payload / 16 else payload / 2
+    let (tail, remainder) := unpackSuffix count next previous.tail
+    (label :: tail, remainder)
+
+/-- Each record starts with six bits for the shared prefix length. A suffix
+bit copies the preceding word's label or introduces a three-bit literal. -/
+private def decodePackedRows (length : ℕ) : ℕ → ℕ → List ℕ → List (List ℕ)
+  | 0, _, _ => []
+  | count+1, payload, previous =>
+    let shared := payload % 64
+    let (suffix, remainder) := unpackSuffix (length - shared) (payload / 64) (previous.drop shared)
+    let word := previous.take shared ++ suffix
+    word :: decodePackedRows length count remainder word
+
+def decodeFaroChunk (length count payload : ℕ) : List (List ℕ) :=
+  decodePackedRows length count payload []
 
 /-- Each group joins one pair of input chunks at one split. -/
 def chunkedCandidateGroups (rows : Array (List (List (List ℕ)))) (n : ℕ) :
