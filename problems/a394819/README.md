@@ -259,3 +259,10 @@ different classes. The same identity accounts for all eight-block
 splits with a five-block inner word and the widths reversed. These
 are computational findings. A structural disproof still needs to
 prove that the full split and merge families balance.
+
+Lean now proves the shuffle rotation identity for an arbitrary inner
+word. It applies at width `w` when the inner word has length
+`(w - 1) * w`, with `w ≥ 2`. This verifies the common algebraic step
+for the observed eight-block width-six and nine-block width-seven
+collisions. Exhaustiveness and the balance of the other collisions
+still require a proof.
