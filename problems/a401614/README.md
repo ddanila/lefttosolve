@@ -103,3 +103,11 @@ within the budget keeps at least one search branch alive. Kernel
 evaluation of the size-12 rejection still exceeded a 6,500 MiB
 Lean memory cap. The current implementation recomputes all
 prefix visibility counts at each step.
+
+The visibility test now visits only the intervening rooftops,
+with a Lean proof that it implements the merged definition.
+A compiled evaluation rejects all nine first-height branches for
+size 12 at excess budget eight. The kernel run for even the first
+branch exceeded the platform memory ceiling, including with the
+restricted visibility test. Splitting by the first height alone
+therefore leaves the size-12 rejection uncertified.

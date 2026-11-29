@@ -60,17 +60,39 @@ theorem prefix_degree_bounds {n : ℕ} {h : Fin n → ℕ} (hv : Valid h)
     have hcount := Finset.card_union_add_card_inter allSeen inPrefix
     omega
 
-private def seesDecidable {n : ℕ} (h : Fin n → ℕ) (i j : Fin n) : Decidable (Sees h i j) := by
-  unfold Sees
-  infer_instance
+private def intervening {n : ℕ} (i j : Fin n) : List ℕ :=
+  List.range' (min i.val j.val + 1) (max i.val j.val - min i.val j.val - 1)
+
+private theorem mem_intervening {n : ℕ} (i j k : Fin n) :
+    k.val ∈ intervening i j ↔ (i < k ∧ k < j ∨ j < k ∧ k < i) := by
+  unfold intervening
+  rw [List.mem_range'_1]
+  change _ ↔ (i.val < k.val ∧ k.val < j.val ∨ j.val < k.val ∧ k.val < i.val)
+  omega
 
 private def seesBool {n : ℕ} (h : Fin n → ℕ) (i j : Fin n) : Bool :=
-  @decide (Sees h i j) (seesDecidable h i j)
+  decide (i ≠ j) && (intervening i j).all fun a =>
+    if ha : a < n then
+      let k : Fin n := ⟨a, ha⟩
+      decide ((h k : ℤ) * |(j : ℤ) - i| ≤
+        (h i : ℤ) * |(j : ℤ) - k| + (h j : ℤ) * |(k : ℤ) - i|)
+    else true
 
 private theorem seesBool_iff {n : ℕ} (h : Fin n → ℕ) (i j : Fin n) :
     seesBool h i j = true ↔ Sees h i j := by
-  unfold seesBool
-  exact @decide_eq_true_iff (Sees h i j) (seesDecidable h i j)
+  unfold seesBool Sees
+  rw [Bool.and_eq_true_iff, decide_eq_true_eq, List.all_eq_true]
+  apply and_congr_right
+  intro _
+  constructor
+  · intro hall k hk
+    have ht := hall k.val ((mem_intervening i j k).mpr hk)
+    simpa [k.isLt] using ht
+  · intro hall a hamem
+    split
+    · rename_i ha
+      exact decide_eq_true (hall ⟨a, ha⟩ ((mem_intervening i j ⟨a, ha⟩).mp hamem))
+    · rfl
 
 private def seenInPrefix {n : ℕ} (h : Fin n → ℕ) (length : ℕ) (i : Fin n) : ℕ :=
   (List.finRange n).countP fun j => decide (j.val < length) && seesBool h i j
