@@ -138,7 +138,7 @@ theorem no_interior_fourth_024 {n : ℕ} (t : CornerIndexedTiling n)
 
 /-- Two short legs meeting along the bottom overlap on the downward
 face at their join. -/
-private theorem no_two_bottom_legs {n : ℕ} (t : CornerIndexedTiling n)
+theorem no_two_bottom_legs {n : ℕ} (t : CornerIndexedTiling n)
     (hbottom : ¬ t.bottom) : ¬ (t.turn 0 = 4 ∧ t.turn 1 = 2) := by
   rintro ⟨h₀, h₁⟩
   have hlen := t.bottom_length_of_no_fourth hbottom

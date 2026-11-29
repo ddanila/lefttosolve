@@ -414,3 +414,11 @@ and restrict the turns of the origin, fourth and right tiles
 to (4,0,2), (0,2,2), (0,3,0), or (4,4,0). The proof
 uses exact coverage of both face orientations and excludes
 the top corner tile from the entire bottom row.
+
+Lean rules out two of the four join patterns. In the (0,3,0)
+case, two short legs meet on one of the other sides, causing
+overlap. In the (4,0,2) case, the fourth tile cannot reach either
+other side's bottom row after rotation, but two long bases meet
+on one of those sides and leave a downward face uncovered.
+The remaining patterns are (4,4,0) and its reflection (0,2,2).
+The final junction equations must recover the split parameters.

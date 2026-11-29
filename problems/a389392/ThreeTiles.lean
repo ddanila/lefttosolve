@@ -7,7 +7,7 @@ open OMA.S_oeis_a389392
 
 namespace A389392
 
-private theorem bottom_row_tile {b s : ℕ} (hs : 0 < s) (hb : s < b)
+theorem bottom_row_tile {b s : ℕ} (hs : 0 < s) (hb : s < b)
     (u x : ℤ) (d : Fin 2) :
     covers (b, s) 0 (u, 0) (3 * x + d.val + 1, d.val + 1) ↔
       u ≤ x ∧ x ≤ u + b - d.val - 1 := by

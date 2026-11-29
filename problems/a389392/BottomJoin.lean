@@ -1,4 +1,5 @@
 import Grid
+import CyclicGap
 import Boundary
 import BoundaryClassification
 import ThreeTiles
@@ -182,6 +183,129 @@ theorem bottom_joins {n : ℕ} (t : CornerIndexedTiling n) (hbottom : t.bottom) 
   rcases turn0 with h₀ | h₀ <;> rcases turn1 with h₁ | h₁ <;>
     rcases turn3 with h₃ | h₃ | h₃ | h₃ <;>
     simp [h₀, h₁, h₃] at join ⊢
+
+private theorem long_bottom_bases_require_fourth {n : ℕ} (t : CornerIndexedTiling n)
+    (h₀ : t.turn 0 = 0) (h₁ : t.turn 1 = 0) :
+    ∃ x : ℤ, covers (t.shape 3) (t.turn 3) (t.shift 3) (3 * x + 2, 2) := by
+  have hshort0 := t.shortShape 0
+  have hshort1 := t.shortShape 1
+  obtain ⟨_, hs₀⟩ := (origin_face_placement hshort0.1 hshort0.2.1 _ _ (t.inside 0)
+    (by simpa [upFace] using t.origin)).resolve_right (by simp [h₀])
+  obtain ⟨_, hs₁⟩ := (right_corner_placement hshort1.1 hshort1.2.1 _ _ (t.inside 1)
+    (by simpa [upFace] using t.right)).resolve_left (by simp [h₁])
+  let x : ℤ := ((t.shape 0).1 : ℤ) - 1
+  have hx : 0 ≤ x := by dsimp [x]; omega
+  have hsmall (d : Fin 2) : x + 0 ≤ (n : ℤ) - d.val - 1 := by dsimp [x]; omega
+  have hface (d : Fin 2) : BoardFace n (3 * x + d.val + 1, d.val + 1) :=
+    boardFace_iff_index.mpr ⟨d, x, 0, hx, by omega, hsmall d, by simp⟩
+  have hA (d : Fin 2) :
+      covers (t.shape 0) (t.turn 0) (t.shift 0) (3 * x + d.val + 1, d.val + 1) ↔
+        0 ≤ x ∧ x ≤ (t.shape 0).1 - (d.val : ℤ) - 1 := by
+    rw [h₀, hs₀]
+    simpa only [zero_add] using bottom_row_tile hshort0.1 hshort0.2.1 0 x d
+  have hB (d : Fin 2) :
+      covers (t.shape 1) (t.turn 1) (t.shift 1) (3 * x + d.val + 1, d.val + 1) ↔
+        (n : ℤ) - (t.shape 1).1 ≤ x ∧ x ≤ n - (d.val : ℤ) - 1 := by
+    rw [h₁, hs₁, bottom_row_tile hshort1.1 hshort1.2.1]
+    omega
+  obtain ⟨i, _, hu⟩ := t.uniqueCover _ (hface 0)
+  have hgap : x < (n : ℤ) - (t.shape 1).1 := by
+    by_contra! hc
+    have hfirst := (hA 0).mpr ⟨hx, by simp [x]⟩
+    have hsecond := (hB 0).mpr ⟨hc, by simpa using hsmall 0⟩
+    exact (by decide : (0 : Fin 4) ≠ 1) ((hu 0 hfirst).trans (hu 1 hsecond).symm)
+  obtain ⟨j, hj, _⟩ := t.uniqueCover _ (hface 1)
+  fin_cases j
+  · have hf := (hA 1).mp hj
+    norm_num [x] at hf
+  · exact (hgap.not_ge ((hB 1).mp hj).1).elim
+  · exact (top_corner_avoids_bottom_row (t.shortShape 2).1 (t.shortShape 2).2.1
+      (t.shortShape 2).2.2 _ _ (t.inside 2) (by simpa [upFace] using t.top) x 1 hj).elim
+  · change covers (t.shape 3) (t.turn 3) (t.shift 3) _ at hj
+    exact ⟨x, by simpa [add_assoc] using hj⟩
+
+private theorem fourth_bottom_absent_of_positive_min {n : ℕ} (t : CornerIndexedTiling n)
+    (hmin : 0 < (tileVertexRegion (t.shape 3) (t.turn 3) (t.shift 3)).ly)
+    (x : ℤ) : ¬ covers (t.shape 3) (t.turn 3) (t.shift 3) (3 * x + 2, 2) := by
+  intro h
+  have hh := (covers_iff_face_region (t.shortShape 3).1 (t.shortShape 3).2.1 _ _ 1 x 0).mp
+    (by simpa [add_assoc] using h)
+  exact hmin.not_ge hh.2.2.1
+
+private theorem zero_fourth_interior_other_rows {n : ℕ} (t : CornerIndexedTiling n)
+    (hbottom : t.bottom) (h₀ : t.turn 0 = 4) (h₁ : t.turn 1 = 2) (h₃ : t.turn 3 = 0) :
+    (0 < (tileVertexRegion (t.rotate.shape 3) (t.rotate.turn 3) (t.rotate.shift 3)).ly) ∧
+    (0 < (tileVertexRegion (t.rotate.rotate.shape 3) (t.rotate.rotate.turn 3)
+      (t.rotate.rotate.shift 3)).ly) := by
+  have hjoin := t.bottom_joins hbottom
+  dsimp only at hjoin
+  obtain ⟨_, _, hstart, hend⟩ := hjoin.1
+  have hshort0 := t.shortShape 0
+  have hshort1 := t.shortShape 1
+  obtain ⟨_, hs₀⟩ := (origin_face_placement hshort0.1 hshort0.2.1 _ _ (t.inside 0)
+    (by simpa [upFace] using t.origin)).resolve_left (by simp [h₀])
+  obtain ⟨_, hs₁⟩ := (right_corner_placement hshort1.1 hshort1.2.1 _ _ (t.inside 1)
+    (by simpa [upFace] using t.right)).resolve_right (by simp [h₁])
+  rw [h₃, h₀, hs₀] at hstart
+  rw [h₃, h₁, hs₁] at hend
+  change (t.shift 3).1 = 0 + (t.shape 0).2 at hstart
+  change (t.shift 3).1 + (t.shape 3).1 = (n : ℤ) - (t.shape 1).2 at hend
+  obtain ⟨x, hx⟩ := hbottom
+  have hregion := (covers_iff_face_region (t.shortShape 3).1 (t.shortShape 3).2.1 _ _ 0 x 0).mp
+    (by simpa [upFace] using hx)
+  have hy := (bottom_contact_footprint (t.shortShape 3).1 (t.shortShape 3).2.1
+    _ _ (t.inside 3) x hregion).1
+  simp [h₃] at hy
+  simp only [t.rotate_fourth_data.1, t.rotate_fourth_data.2.1, t.rotate_fourth_data.2.2,
+    t.rotate.rotate_fourth_data.1, t.rotate.rotate_fourth_data.2.1,
+    t.rotate.rotate_fourth_data.2.2, h₃]
+  change (0 : ℤ) < (rotateBoard n (t.shift 3)).2 ∧
+    (0 : ℤ) < (rotateBoard n (rotateBoard n (t.shift 3))).2 - (t.shape 3).1
+  simp only [rotateBoard]
+  omega
+
+/-- If the fourth tile meets the bottom, the two surviving join patterns
+are the split construction and its reflection. -/
+theorem split_bottom_turns {n : ℕ} (t : CornerIndexedTiling n) (hbottom : t.bottom) :
+    (t.turn 0 = 0 ∧ t.turn 3 = 2 ∧ t.turn 1 = 2) ∨
+    (t.turn 0 = 4 ∧ t.turn 3 = 4 ∧ t.turn 1 = 0) := by
+  have hh := t.bottom_joins hbottom
+  dsimp only at hh
+  have htop : t.turn 2 = 4 ∨ t.turn 2 = 2 :=
+    (top_corner_placement (t.shortShape 2).1 (t.shortShape 2).2.1
+      _ _ (t.inside 2) (by simpa [upFace] using t.top)).imp
+        (fun h => Fin.ext h.1) (fun h => Fin.ext h.1)
+  have hmost := t.fourth_meets_at_most_one_side
+  have hleft : ¬ t.rotate.bottom := fun h =>
+    hmost.1 ⟨hbottom, t.rotate_bottom_iff_left.mp h⟩
+  have hdiag : ¬ t.rotate.rotate.bottom := fun h =>
+    hmost.2.2 ⟨t.rotate_left_iff_diagonal.mp (t.rotate.rotate_bottom_iff_left.mp h), hbottom⟩
+  rcases hh.2 with ⟨a, b, c⟩ | h | ⟨a, b, c⟩ | h
+  · obtain ⟨hmin₁, hmin₂⟩ := t.zero_fourth_interior_other_rows hbottom a c b
+    rcases htop with hd | hd
+    · have ht₀ : t.rotate.turn 0 = 0 := by rw [t.rotated_corner_turns.1, hd]; decide
+      have ht₁ : t.rotate.turn 1 = 0 := by rw [t.rotated_corner_turns.2.1, a]; decide
+      obtain ⟨x, hx⟩ := t.rotate.long_bottom_bases_require_fourth ht₀ ht₁
+      exact (t.rotate.fourth_bottom_absent_of_positive_min hmin₁ x hx).elim
+    · have ht₀ : t.rotate.rotate.turn 0 = 0 := by
+        rw [t.rotate.rotated_corner_turns.1, t.rotated_corner_turns.2.2, c]
+        decide
+      have ht₁ : t.rotate.rotate.turn 1 = 0 := by
+        rw [t.rotate.rotated_corner_turns.2.1, t.rotated_corner_turns.1, hd]
+        decide
+      obtain ⟨x, hx⟩ := t.rotate.rotate.long_bottom_bases_require_fourth ht₀ ht₁
+      exact (t.rotate.rotate.fourth_bottom_absent_of_positive_min hmin₂ x hx).elim
+  · exact Or.inl h
+  · exfalso
+    rcases htop with hd | hd
+    · apply t.rotate.rotate.no_two_bottom_legs hdiag
+      rw [t.rotate.rotated_corner_turns.1, t.rotate.rotated_corner_turns.2.1,
+        t.rotated_corner_turns.2.2, t.rotated_corner_turns.1, c, hd]
+      decide
+    · apply t.rotate.no_two_bottom_legs hleft
+      rw [t.rotated_corner_turns.1, t.rotated_corner_turns.2.1, hd, a]
+      decide
+  · exact Or.inr h
 
 end CornerIndexedTiling
 
