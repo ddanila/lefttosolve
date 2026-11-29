@@ -1,6 +1,6 @@
 # Plan
 
-Status checked against GitHub on 2026-11-28, 06:45 UTC. Process notes are in `LESSONS.md`.
+Status checked against GitHub on 2026-11-29. Process notes are in `LESSONS.md`.
 
 ## Finished problems
 
@@ -14,15 +14,14 @@ Nothing is left to do on these five. All five statements are ours and merged; on
 | A267920 — Rule 243, decimal digits | [#8024](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/8024) | @rpinho, #11172 |
 | A267921 — Rule 243, binary value | [#7966](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/7966) | @treybeathard-jpg, #11159, then shortened by @DavidHallgren, #12167 |
 
-Our proof pull requests #7242 (A267622) and #7656 (A267623) are still open upstream and can no longer merge. Closing them is optional housekeeping and needs Danila's confirmation.
+Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
-- **A338942 — statement #43167 submitted; proof ready (2026-11-28).**
+- **A338942 — statement #43167 and proof #46866 merged.**
   Official lint/checker accept both files; proof: 16.77 s, 3.60 GB, 12,400
   counted characters. [Package and local plan](problems/a338942/README.md).
-  Publication is authorized. The watcher will submit the proof after the exact
-  statement merges, then monitor CI/verdicts.
+  The proof merged on 2026-11-29 at 00:55 UTC.
 
 - **A336186/A338942/A322048 — audit complete (2026-11-28).** Prefer A338942;
   retain A322048 as a harder backup. A336186 has a prior public proof outline.
@@ -64,7 +63,7 @@ The one-dimensional family we worked in is taken: every remaining problem from t
   - eleven other rules (667, 723, 731, 931, 939, 947, 955, 995, 1003, 1011, 1019) generate the same sequence.
 
   This is the closest to A283508 and simpler: no exceptional cells. The multi-rule conjecture is the extra work.
-- [x] **A273539 — Rule 779: proved and published; statement PR #26102 open, automatic proof submission running.** See [proof and checks](problems/a273539/README.md) and [submission preflight](problems/a273539/PLAN.md). A kernel-checked finite machine and a coordinate bridge prove that OFF cells at stages 2^n − 1 are exactly a diamond boundary. All four conjectures are covered:
+- [x] **A273539 — Rule 779: statement #26102 and proof #30114 merged.** See [proof and checks](problems/a273539/README.md) and [submission preflight](problems/a273539/PLAN.md). A kernel-checked finite machine and a coordinate bridge prove that OFF cells at stages 2^n − 1 are exactly a diamond boundary. All four conjectures are covered:
   - a(n) = 5 − 2^(n+3) + 4^(n+1);
   - a(n) = 7a(n−1) − 14a(n−2) + 8a(n−3) for n > 2;
   - g.f. (1 − 2x + 16x²) / ((1−x)(1−2x)(1−4x));
@@ -72,7 +71,6 @@ The one-dimensional family we worked in is taken: every remaining problem from t
 
 A third free problem of the same kind, A272706 (Rule 515), is a fallback. The sibling A273313 (Rule 643 itself) is already claimed by an open pull request.
 
-A273539 publication is authorized; live preflight found no merged statement or open competing PR. Submit the statement, then automatically submit the checked proof after merge. A273385 publication and automatic submission remain separately authorized.
 
 ## A265284 — proof PR #26856 submitted
 
@@ -80,7 +78,7 @@ All five conjectures are proved against the existing statement by @ecirak42.
 See [workspace and checks](problems/a265284/README.md) and [local plan](problems/a265284/PLAN.md).
 All eight problems pass the root checker. Proof PR [#26856](https://github.com/lefttosolve2/open-math-agents/pull/26856)
 is now a 34.5% shorter replacement after #10573 merged. It passed a fresh local
-official check; new CI and a verdict are pending. It needs no statement-waiting watcher.
+official check; it merged. It needs no statement-waiting watcher.
 
 ## A071052 — proof PR #30173 submitted
 
@@ -88,7 +86,7 @@ The exact merged statement is proved via two-step XOR cancellation. The proof
 is 32.5% shorter than pending #21850, but that file targets a different proposed
 statement. See [validation and comparison](problems/a071052/README.md).
 Submitted from current upstream main: [#30173](https://github.com/lefttosolve2/open-math-agents/pull/30173). Local checker and
-exact submitted-byte audit pass; CI and platform verdict remain pending.
+exact submitted-byte audit passed, and the proof merged.
 
 ## A273676 — skipped (prior work)
 
@@ -103,7 +101,7 @@ relation and unchanged generating function. The original typo-disproof is
 archived. Official checks pass at 1.99 GB peak RSS. See [the plan](problems/a267610/PLAN.md).
 @ppleskov’s statement #33330 merged. Our adapted proof is submitted as
 [#39513](https://github.com/lefttosolve2/open-math-agents/pull/39513), after reviewing
-the watcher stop and passing the current official checker. Monitoring is active.
+the watcher stop and passing the current official checker. The merger closed #39513 after a competing proof landed.
 Our updated proof has 5,553 counted characters, 9.52% shorter than competing #38793
 (6,137), so it qualifies as a shorter replacement against that version.
 
@@ -119,7 +117,6 @@ are recorded in the three problem directories. All audit work remains local.
 The user requested both locally, with A334502 finished before porting to A334503.
 [A334502](problems/a334502/PLAN.md) has a complete reduction and four step proofs.
 Reduction PR #38651 merged at 20:46 UTC, after parent proof #38140 at 20:34 UTC.
-The four step proofs are submitted as #42854, #42927, #42988 and #43068.
-H1/H2 CI is green; H3/H4 is running. The corrected watcher monitors CI/verdicts.
+All four step proofs merged (#42854, #42927, #42988 and #43068).
 [A334503](problems/a334503/PLAN.md) is dropped following the competing green proof #38245.
 A334502 publication and monitoring remain authorized. A334503 has no lease or watcher.
