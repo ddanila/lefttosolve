@@ -351,3 +351,12 @@ cardinality of the finite set of nonnegative ray multiplicities
 of the specified weight. The remaining count must identify these
 multiplicities with actual shell vertices across the open cones
 and reduce their sum to the stated rational function.
+
+
+`OpenFaces.lean` proves that the positive rays of a lattice point
+form a single face independent of the chosen cone representation.
+Every such face occurs among the support masks of the 98 cones.
+Lean also checks that a computable chart search succeeds on this
+finite family and returns a chart with the specified face. The
+remaining counting step assigns positive multiplicities to the
+rays of each face and maps them to shell vertices.

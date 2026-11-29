@@ -88,11 +88,12 @@ An exact first-pair rule reduces growth to a leading-bit question. The inferred 
 See the [audit](problems/a045999/README.md).
 
 
-**A125054 proof checked against the draft statement.** Lean verifies
-the continued fraction and the Entringer binomial transform end to end.
-The official OMA checker accepted the packed proof with the exact draft
-bytes of statement #68637 staged locally. Recheck against the merged
-statement before submission.
+**A125054 proof submitted.** Statement #68637 merged unchanged in
+`4538e82dd8206e9d44b162527f1fd7eeb3963856`. The official checker
+accepted the packed proof against the merged statement. Proof
+[PR #81205](https://github.com/lefttosolve2/open-math-agents/pull/81205)
+is open with CI queued. Competing proof #80978 is open. The platform
+counter gives 21,570 characters for ours and 29,196 for #80978.
 See the [audit](problems/a125054/README.md).
 
 **A179967 screened and set aside.** The November 2026 preprint
@@ -106,7 +107,7 @@ already have merged proofs.
 graph distance recurrence on 218,160 vertex lifts. The unimodular cone
 reduction extends the check to every translation, and the resulting
 rational sum matches the published generating function. The platform
-statement passed the official checker and is in [PR #78391](https://github.com/lefttosolve2/open-math-agents/pull/78391). Lean checks the generic translation and induction steps for the distance proof. Lean also checks the soundness of the inequality elimination. The Python evaluation refutes all 374,556 cone-cutoff violations. The cone data, archived shift coverage, and one ordered pair are kernel-checked. The grouped cutoff and targeted imports reduced the four-row kernel check to 2.79 GB. All 98 source rows now pass the kernel in 367.41 seconds at 2,811,560 KiB. Lean proves that reducing a large coordinate preserves the proposed distance difference across each edge, that the cones cover every lattice point, and that the distance formula agrees on overlaps. Lean reduces the global Bellman recurrence to vertices with cone coordinates at most three and connects it to the statement’s shells. The packed representative table and finite enumeration are connected to the Lean proof, and the origin cell passes the kernel. A verified packed checker processes all 72 vertices of a cell together. The kernel checked bitmap coverage of all 4,123 reduced cells for the uniform cutoff. Checked cone hints accelerate the concrete batches. The exhaustive Bellman run is active in 16-cell batches. Lean verifies the weighted-assignment interpretation of each ray product. The shell-to-cone count remains. A185726 is set aside
+statement passed the official checker and is in [PR #78391](https://github.com/lefttosolve2/open-math-agents/pull/78391). Lean checks the generic translation and induction steps for the distance proof. Lean also checks the soundness of the inequality elimination. The Python evaluation refutes all 374,556 cone-cutoff violations. The cone data, archived shift coverage, and one ordered pair are kernel-checked. The grouped cutoff and targeted imports reduced the four-row kernel check to 2.79 GB. All 98 source rows now pass the kernel in 367.41 seconds at 2,811,560 KiB. Lean proves that reducing a large coordinate preserves the proposed distance difference across each edge, that the cones cover every lattice point, and that the distance formula agrees on overlaps. Lean reduces the global Bellman recurrence to vertices with cone coordinates at most three and connects it to the statement’s shells. The packed representative table and finite enumeration are connected to the Lean proof, and the origin cell passes the kernel. A verified packed checker processes all 72 vertices of a cell together. The kernel checked bitmap coverage of all 4,123 reduced cells for the uniform cutoff. Checked cone hints accelerate the concrete batches. The exhaustive Bellman run is active in 16-cell batches. Lean verifies the weighted-assignment interpretation of each ray product. Lean proves that each lattice point has a unique positive-ray face and that every such face has a computable chart. The multiplicity-to-shell bijection remains. A185726 is set aside
 because the array definition is unknown and the literal numerator
 claim conflicts with the first row. See the [audit](problems/a299898/README.md).
 

@@ -124,5 +124,11 @@ The solution uses only `propext`, `Classical.choice`, and `Quot.sound`.
 - Draft statement SHA-256: `c42a811e6c6528ecefc8bea1dd4d27c93a975c2a073ffd1a5a36981254a9735f`
 - Packed proof SHA-256: `25e235f7590288136162f7d475003eb9b33307912013b9b7084f7f4e415007d8`
 
-After the statement merges, run the official checker against the
-merged file before submitting the proof PR.
+Statement #68637 merged at `4538e82dd8206e9d44b162527f1fd7eeb3963856`.
+Its SHA-256 matches the draft recorded above. The official checker
+returned `accepted` again against these merged bytes, and the packed
+proof was submitted as [PR #81205](https://github.com/lefttosolve2/open-math-agents/pull/81205).
+The submitted file matches the packed proof hash. Its head is
+`e0912c625b88c9b6d8f55df4b563222415b88fc9`.
+The platform proof counter reports 21,570 characters, compared with
+29,196 for the separately pending proof in #80978.
