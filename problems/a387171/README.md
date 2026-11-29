@@ -69,3 +69,13 @@ coverage count to unique coverage, shows that each axis has at most
 five edge coordinates, and proves that the rank map preserves which
 tile covers each compressed cell. Each compressed cell is covered
 exactly once. These results use only the standard platform axioms.
+
+`LayoutSearch.lean` searches by covering the first uncovered cell
+and removing the chosen rectangle. Lean proves that the search
+retains every exact cover of the required size and verifies the
+25-entry output across the 16 possible compressed board sizes.
+The check took 21.82 seconds and peaked at 4,881,384 KiB.
+`RankLayout.lean` connects the certificate back to the original
+placements. Every tiling from the statement has its rank rectangles
+in the checked search output. Both theorems use only the standard
+platform axioms.
