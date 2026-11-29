@@ -130,5 +130,11 @@ returned `accepted` again against these merged bytes, and the packed
 proof was submitted as [PR #81205](https://github.com/lefttosolve2/open-math-agents/pull/81205).
 The submitted file matches the packed proof hash. Its head is
 `e0912c625b88c9b6d8f55df4b563222415b88fc9`.
-The platform proof counter reports 21,570 characters, compared with
-29,196 for the separately pending proof in #80978.
+Competing [proof #80978](https://github.com/lefttosolve2/open-math-agents/pull/80978)
+merged first at 15:46 UTC on 2026-11-29. The platform proof counter
+reports 21,570 characters for ours and 29,196 for the merged proof.
+The replacement is about 26% shorter and saves 7,626 characters.
+The exact proof bytes passed current lint and the official checker
+against the unchanged merged statement in 11.79 seconds, with peak
+RSS 6,911,812 KiB. PR #81205 now modifies the merged proof from
+head `3e8ed762832d4f8a390ada785188a9e1a88a8872`.

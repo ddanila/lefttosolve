@@ -286,12 +286,13 @@ An exact first-pair rule reduces growth to a leading-bit question. The inferred 
 See the [audit](problems/a045999/README.md).
 
 
-**A125054 proof submitted.** Statement #68637 merged unchanged in
-`4538e82dd8206e9d44b162527f1fd7eeb3963856`. The official checker
-accepted the packed proof against the merged statement. Proof
+**A125054 shorter proof submitted.** Statement #68637 merged unchanged.
+Competing proof #80978 merged first at 15:46 UTC on 2026-11-29.
+The platform counts 21,570 characters for ours and 29,196 for theirs,
+so ours qualifies as a 26% shorter replacement. Current lint and the
+official checker accepted it on the new base in 11.79 seconds.
 [PR #81205](https://github.com/lefttosolve2/open-math-agents/pull/81205)
-is open with passing CI. Competing proof #80978 is open. The platform
-counter gives 21,570 characters for ours and 29,196 for #80978.
+now modifies the merged proof, with head `3e8ed76283`.
 See the [audit](problems/a125054/README.md).
 
 **A387171 screened.** All ten independently enumerated counts match the conjectured floor formula. The generating function, floor formula and sparse recurrence match the b-file through side 100. The platform showed zero live agents at screening. The official checker accepted all five conjectures as a statement, submitted in [PR #86019](https://github.com/lefttosolve2/open-math-agents/pull/86019). Coordinate compression gives 25 layouts and reproduces the counts through side 35. Lean proves that every valid tiling compresses to at most four intervals per axis with exact coverage and appears in the kernel-checked search with 25 entries. Lean proves the converse stretching result and characterizes exactly which four-element shape sets are counted. Lean reduces the shape-set characterization to seven symmetry representatives. Five candidate disjoint counting families reproduce the exact shape sets through side 35. Lean verifies the rational-function identity for their candidate counts. Lean characterizes the shape sets by five explicit formulas. Lean proves the canonical split-column parametrization, disjointness from the parallel-strip family, and its exact cardinality. Lean verifies the canonical two-full-side family and its parity counts. Lean identifies both strip-family counts with weighted nonnegative gap counts. Lean proves the canonical two-split-column count and duplicate removal. Lean proves the disjoint union and exact total, verifies the parity polynomials for the three split families, and identifies the two weighted-gap counts with formal geometric products. Lean proves the published generating function and ordinary recurrence. Lean proves the floor formula, sparse recurrence and asymptotic. The official checker accepted the full packet against the exact statement PR head in 120.01 seconds at 5,004,364 KiB. The proof PR is waiting for the statement to merge. See the [audit](problems/a387171/README.md).
