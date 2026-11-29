@@ -29,6 +29,8 @@ Tools: `python3 scripts/status.py` prints this table's live state, including riv
 
 ## In progress
 
+- **A394819 — testing a finite counterexample.** The pending statement [#120615](https://github.com/lefttosolve2/open-math-agents/pull/120615) includes strict growth and saturation. Nine blocks give equal counts at widths six and seven. Lean verifies that relabeling commutes with the proposed Faro operation, and its evaluator reproduces the counts. The finite enumeration still needs kernel verification and a completeness proof. Time box starts 2026-11-29 at 23:04 UTC. [Proof notes](problems/a394819/README.md).
+
 - **A326169 — checked and staged.** The grouped proof passed the checker in 429.24 seconds in a 6 GiB scope with four Lean threads. Statement PR #112446 is open and the watcher is running. [Proof notes](problems/a326169/README.md).
 
 - **A379819 — full proof accepted locally.** The official checker verified all three conjectures and calibration uniqueness in 6.23 seconds under a 6 GiB cap. Statement PR #112313 is open and the watcher is running. The proof is ready for an exact-byte recheck after merge. [Proof notes](problems/a379819/README.md).

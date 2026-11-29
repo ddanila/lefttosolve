@@ -16,7 +16,6 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
-| A394819 | Saturation of generalized Faro and concatenation on equal blocks | Strict growth fails at nine and eleven blocks. Affine position maps prove eventual periodicity and verify the full tail through five blocks. Sampled sizes agree with saturation through thirteen blocks. See [audit](problems/a394819/README.md) |
 | A399147 | No triple proper crossing among midpoint-aligned regular polygons | The Poonen–Rubinstein classification and an exact rational check prove the conjecture. Statement PR #115106 is open. A Lean proof still needs the published classification formalized. See [proof](problems/a399147/README.md) |
 | A343017 | Improve the exponential upper bound for the subset-sum gap sequence | No matching PR. The source proves its existing bound using reflected gaps. [The source proof](https://oeis.org/A343017/a343017_3.txt) gives 2n−3 distinct reflected gaps below S(n)−a(n−2). The (n+1)st is therefore at most S(n)−a(n−2)−(n−3). This additive improvement leaves the exponential base unchanged. A uniform proportional improvement is still needed |
 | A284516 | Every intrinsically possible number occurs in the digit-gap sequence | No competing PR found. The source shows that a locally legal choice may have no continuation. A uniform argument about lexicographic infinite extensions is needed |
