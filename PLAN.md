@@ -18,6 +18,11 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 
 ## Current work and next candidates
 
+- **A339987 — skip.** A 2026 paper proves the exact graph-count
+  recurrence, and configuration-model asymptotics give the specified
+  constant. Independent graph counting checks recurrence indices
+  1–35. [Derivation and check](problems/a339987/README.md).
+
 - **A225114 — skip.** The published area series for parallelogram
   polyominoes implies the exact skew-partition continued fraction.
   Independent row counting verifies the first 31 coefficients.
