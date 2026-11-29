@@ -87,9 +87,8 @@ at width one and site value zero.
 The executable bit recurrence uses one integer for the
 sites and ghost. It agrees with the literal word rule
 through 8192 updates. It also checks the inferred digit
-formula for 131072 increments. The remaining digit-formula
-proof can now work entirely with this XOR recurrence and
-its moving boundary.
+formula for 131072 increments. The proof below uses this
+XOR recurrence and its moving boundary.
 
 ## Proof of the digit formula
 
@@ -169,8 +168,8 @@ toolchain.
 The paper search reached the digitized volume's catalog record
 but did not recover page 25. The local Lean work proves the
 first-pair theorem about the published sequence. The formal bridge
-to the XOR recurrence is proved below. The doubling epochs still need formalization, and
-the exact published conjecture remains unverified.
+to the XOR recurrence and the doubling epochs are described below.
+The exact published conjecture remains unverified.
 
 The same Lean file now proves the moving-boundary bridge.
 `BinaryRunLengths.edgeState_word` identifies the XOR state at
@@ -182,8 +181,6 @@ under the update and makes the right-hand ghost constant.
 and `word_length_from_sites` identifies the literal length
 with twice the live width. The encoding theorem depends only
 on `propext`. The width-parity theorem also uses `Quot.sound`.
-This leaves the epoch argument as the
-remaining formal proof.
 
 The four-step updates are also kernel-checked.
 `grow_schedule` proves the two growths followed by two pauses
@@ -196,7 +193,6 @@ zero. In a growing block the two new sites are the complements
 of the old third and fourth bits. This is the coefficient
 version of the polynomial update in the proof above.
 The audited four-step theorems depend only on `propext`.
-The symbolic epoch induction still needs formalization.
 
 `Epochs.lean` checks the doubling argument on Boolean coefficient
 streams indexed by integers. `twoShifts_power` proves the
@@ -207,6 +203,35 @@ from size (2^j) to size (2^{j+1}). All audited theorems use
 only `propext` and `Quot.sound`. Compile with
 `lean problems/a045999/Epochs.lean` under Lean 4.33.1.
 
-The remaining end-to-end formal step is to identify the coefficient
-streams with the compressed paired lists from `RunLengths.lean`
-and transport the epoch induction to the literal word lengths.
+
+`Transfer.lean` connects each coefficient to the two corresponding
+bits of the finite list, including the ghost. It preserves the
+representation under each valid four-step block, tracks the
+width, and transports the symbolic epoch induction to the
+literal words. The theorem `length_in_epoch` covers every
+index (n≥12). Writing (H=2^j), (n=16H-4+4v+r),
+(0≤v<4H) and (0≤r<4), the word length is
+[
+12H-2+
+\begin{cases}
+4v+2\min(r,2) & v<3H,\\
+12H & v≥3H.
+\end{cases}
+]
+The theorem `initial_lengths` verifies the twelve smaller
+indices. The final theorem uses `propext`,
+`Classical.choice`, and `Quot.sound`.
+
+To compile the complete local proof from the repository root
+with Lean 4.33.1:
+
+```sh
+scratch=$(mktemp -d)
+lean -o "$scratch/RunLengths.olean" problems/a045999/RunLengths.lean
+lean -o "$scratch/Epochs.olean" problems/a045999/Epochs.lean
+LEAN_PATH="$scratch" lean problems/a045999/Transfer.lean
+```
+
+The local result is an exact formula for the published sequence.
+The text of the 1999 reference is still needed to compare its
+conjecture to this formula.
