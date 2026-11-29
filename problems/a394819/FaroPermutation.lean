@@ -185,4 +185,40 @@ theorem generated_complete_leaf_order {n width : ℕ} (hw : 0 < width) {p : List
   refine ⟨labels, hnodup, fun i => ?_, hl⟩
   exact List.mem_toFinset.mp (hs.symm ▸ Finset.mem_univ i)
 
+/-- The label word of one ordered block is a constant word. -/
+theorem blockCards_labels {n width : ℕ} (hw : 0 < width) (i : Fin n) :
+    (blockCards width i).map (fun card => card / width) = List.replicate width i.val := by
+  apply List.ext_getElem
+  · simp [blockCards]
+  · intro j hj _
+    have hj' : j < width := by simpa [blockCards] using hj
+    simp only [blockCards, List.getElem_map, List.getElem_range', List.getElem_replicate,
+      Nat.one_mul]
+    rw [Nat.mul_comm i.val width, Nat.mul_add_div hw, Nat.div_eq_of_lt hj', Nat.add_zero]
+
+/-- A list is recovered from its labels and the ordered list in each label fiber. -/
+theorem list_eq_of_labels_and_fibers {α : Type*} (label : α → ℕ) (left right : List α)
+    (hlabels : left.map label = right.map label)
+    (hfibers : ∀ i, left.filter (fun a => label a == i) =
+      right.filter (fun a => label a == i)) :
+    left = right := by
+  induction left generalizing right with
+  | nil => simpa using hlabels.symm
+  | cons a left ih =>
+    cases right with
+    | nil => simp at hlabels
+    | cons b right =>
+      have hl := List.cons.inj hlabels
+      have hhead : a = b := by
+        have h := hfibers (label a)
+        simpa [hl.1] using congrArg List.head? h
+      subst b
+      congr 1
+      apply ih right hl.2
+      intro i
+      have h := hfibers i
+      by_cases hi : label a = i
+      · simpa [hi] using h
+      · simpa [hi] using h
+
 end A394819
