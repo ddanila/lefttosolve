@@ -51,6 +51,31 @@ kernel-checked `decide`. The axiom audit reports only the standard
 Lean axioms. This proves divergence for (5,17) and every seed on its
 tail, leaving the general odd and mixed-parity branches open.
 
+## Eventually constant GCDs
+
+`ConstantGcd.lean` rules out every eventually constant GCD d ≥ 2.
+On a constant-GCD tail the exact equality is
+d·a(n+2) = d²+a(n)+a(n+1). For d ≥ 3, subtracting the fixed
+point in integer coordinates gives
+b(n) = (d−2)·a(n)−d² and d·b(n+2) = b(n)+b(n+1).
+The maximum absolute value in a consecutive pair decreases
+strictly in two steps whenever it is positive. Hence a pair
+eventually has b = 0 in both coordinates. Its original terms
+are equal and have GCD d, which would force both to be d.
+But d does not satisfy the fixed-point equation.
+
+For d = 2, the integer C(n) = 3·(a(n+1)−a(n))−4 satisfies
+2 C(n+1) = −C(n). Its absolute value would decrease strictly
+forever, because C(n) cannot be zero modulo 3.
+
+The same file excludes an eventually constant GCD of one when
+the seed has an even coordinate. Such states retain an even
+coordinate, and three consecutive states of the gcd-one update
+would include an even-even pair. That pair has an even GCD.
+Both results compile against the merged statement and use
+only the standard Lean axioms. They leave the question of
+nonconstant GCD trajectories open.
+
 ## Exact finite search
 
 The C++ checker visits every ordered odd pair with coordinates
