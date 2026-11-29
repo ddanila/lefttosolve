@@ -8,7 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| *(empty)* | | | | |
+| A378421 | Exact first-appearance order of tetration phase shifts | 2026-11-29 | Merged A376446 range classification, least representatives of 16 residue classes, and exact checks through base 52 | Medium |
 
 ## Leads to screen
 
@@ -45,3 +45,5 @@ Kept so they are not screened twice.
 | A328005, A320907, A221082, A221121, A251743 | Taken by others on 2026-11-28 |
 | A372916, A374334, A389364, A387201 | Open PRs found during screening, including #111678, #113378, #113732 and #103552 |
 | A328982, A328983 | The negative range and its complement follow directly from the four first-difference formulas proved for sibling A328196 in merged PR #75744 |
+| A392107, A386477, A387031 | Open PRs found during screening, including #94663, #75979 and #113458 |
+| A399908 | The claimed identity is already stated as the second conjunct of the merged A399907 statement |
