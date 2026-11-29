@@ -21,6 +21,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 | A343017 | Improve the exponential upper bound for the subset-sum gap sequence | No matching PR. The source proves its existing bound using reflected gaps. The sharper claim gives no target rate, and an additional uniform gap estimate is needed |
 | A284516 | Every intrinsically possible number occurs in the digit-gap sequence | No competing PR found. The source shows that a locally legal choice may have no continuation. A uniform argument about lexicographic infinite extensions is needed |
 | A401163 | Prime splitting reaches a terminal prime | The source also defines primes with no legal split, so the positive-length claim needs its domain specified. An exploratory search below 10,000 found no finite closed reachable set from a prime with a legal split |
+| A277623 | Every intrinsically possible odd term occurs | All 461 published terms match exact digit and term gaps. The conjecture reduces to recurrence of nine digit-debt states at odd-term boundaries. See [audit](problems/a277623/README.md) |
 | A359009 | Classify crossings and digons of the diameter-circle arrangement | The odd crossing assertion is already formalized in the merged A358782 statement. The digon counts require a separate face-classification argument |
 
 ## Dropped leads
@@ -57,3 +58,5 @@ Kept so they are not screened twice.
 | A355760 | Direct consequence of Gelfond–Schneider. An irrational algebraic radius would give a transcendental exponential of (2\pi i r), but the lattice coordinates divided by the radius make it algebraic. A rational radius is integral because its square is an integer |
 | A399926, A399306, A399308 | Open PRs found during screening, including #115300, #89015 and #111110 |
 | A367377, A356984 | Open PRs found during screening, #89011 and #100687 |
+| A385580, A382518, A379260, A376511, A375147, A357888, A304178, A392406 | Open PRs found during screening |
+| A383779, A383780 | The source reports a finite computed tree with more than three billion prime terms. An independent certificate for the empty frontier would need to fit the platform checker |

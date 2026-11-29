@@ -489,3 +489,6 @@ The statement SHA-256 is
 `30075a472c7d96c9aca1c62304c0f1194b9b23b56158bbec52f6d37c4d9aad82`.
 The proof submission is pending statement merge and an exact-byte
 check against the merged version.
+
+A repeat of the official check on the packed proof passed in
+61.93 seconds under a 6 GiB cgroup cap with swap disabled.
