@@ -19,8 +19,10 @@ Our proof pull requests #7242 (A267622) and #7656 (A267623) are closed upstream.
 ## Current work and next candidates
 
 - **A262922 — partial result.** Eventual affine behavior with stride
-  one or two is impossible for the gcd recurrence with offset R ≥ 4.
-  Higher strides remain open. [Argument](problems/a262922/README.md).
+  one or any prime stride is impossible for offset R ≥ 4. Cycles
+  consisting entirely of additions and resets are also impossible at
+  every stride. Composite strides with a constant-gcd division remain
+  open. [Argument](problems/a262922/README.md).
 
 - **A369831/A369833 — checked at sizes 10 and 11.** Both Toeplitz
   permanent conjectures hold over all 3,628,800 applicable first rows

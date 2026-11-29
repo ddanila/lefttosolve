@@ -50,3 +50,75 @@ A numerical screen of R = 4 through 500 and initial values 1 through
 last 256 terms through original index 1600. This is exploratory.
 The proof above covers strides 1 and 2 for every positive initial
 value. Higher strides remain open.
+
+## Extension to every prime stride
+
+For a putative positive stride T, express each phase as A k + B at
+index Tk + j. The additions and divisions are eventually fixed by
+phase, since the sign of each affine increment is eventually constant.
+At a division, if the quotient has positive slope, the integer gcd
+converges and is eventually a constant d ≥ 2. If both input and
+quotient are constant, the gcd is constant as well. A constant d
+divides both T and j. The remaining possibility is a division with
+positive input slope and constant output. Call this a reset. The
+input must be proportional to Tk+j. Otherwise its gcd with the
+index divides a nonzero fixed determinant and cannot grow.
+
+### Cycles using only additions and resets
+
+If a reset outputs c and j additions follow before the next reset
+at index n, the value before that reset is
+`j n + c + jR − j(j+1)/2`. Here j ≥ 1, since a reset has positive
+input slope. Proportionality forces
+`c = f(j) = j((j+1)/2 − R)`, and the next reset outputs j.
+Positivity gives j ≥ 2R. The function f is strictly increasing on
+that range. Around the finite cycle, each addition count is f of
+the next count. A strictly increasing map has no nonconstant finite
+cycles, so all the counts are equal and solve f(j) = j. Hence
+j = 2R+1. The first step after each reset then has input j, and its
+index advances by j+1 between resets. These indices meet zero
+modulo j, when the claimed addition would instead divide.
+This rules out cycles without a constant-gcd division at every stride.
+
+### Prime stride p with a constant-gcd division
+
+There is exactly one constant-gcd division phase, at index pk, and
+its divisor must be p. If there are no resets, all the other p−1
+phases add. Writing the output at pk as A k + B and comparing across
+one cycle gives
+
+```text
+A = p
+B = R − p/2 − 1 − 1/(p−1).
+```
+
+For odd p > 3, B is not integral. For p = 2 or 3, B = R−3, and
+the division condition is gcd(R−3,k) = 1 for every sufficiently
+large k. It forces R = 4. The next step then has input and index
+both equal to pk+1, so it cannot add.
+
+Now suppose there is at least one reset. Let j additions separate
+the previous reset from the division at pk, and let l additions
+separate that division from the next reset. These counts satisfy
+j+l ≤ p−2. If j = 0, the previous reset outputs the constant input
+to the division. This value would have to be p, since
+gcd(c,pk) = p for all sufficiently large k forces c = p.
+If the previous reset was reached from another reset by additions
+alone, it outputs their count, which is less than p. If the cycle
+has only one reset, it similarly outputs l, because the division
+in this case has constant output. Both contradict c = p.
+
+If j > 0, the value just after the division at pk has slope j in k
+and an integer intercept. The positive-slope input to the next reset
+at pk+l+1 therefore has slope j+lp and an integer intercept B'.
+Proportionality gives `p B' = (j+lp)(l+1)`. Reducing modulo p
+requires p to divide j(l+1), impossible since both factors lie
+strictly between 0 and p. Thus no prime stride is possible.
+
+The remaining case is composite stride with at least one
+constant-gcd division. An exact finite search over phases found
+no cycle for strides 2 through 10 and offsets R = 4 through 500.
+The search permits both types of division and detects phasewise
+coprimality by testing simultaneous roots modulo each prime
+dividing the affine determinant. It allows arbitrary affine
+intercepts, including eventual cycles reached after a preperiod.
