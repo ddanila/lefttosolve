@@ -1097,3 +1097,10 @@ verified exactly 897 survivors for the 4-by-5 root and 1,032 for
 the 5-by-4 root at both widths. Each local module uses certified
 rows through five blocks and connects the scan to the full root
 contribution.
+
+Lean verifies that suffix cuts can also filter candidates before
+checking any remaining shuffle competitors. For the 6-by-3
+concatenation, this leaves three of the six right children and only
+the 6-by-3 shuffle to test. The resulting 1,290 candidate checks
+at each width are staged. Enumeration gives 1,198 survivors at each
+width, with identical counts in all nine batches.
