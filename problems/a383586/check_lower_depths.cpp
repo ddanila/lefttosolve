@@ -1,0 +1,83 @@
+#include <algorithm>
+#include <array>
+#include <cassert>
+#include <cstdint>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+using State = std::array<unsigned,4>;
+struct Depths {
+  unsigned safe = 0;
+  unsigned empty = 7;
+};
+std::unordered_map<uint64_t, Depths> memo;
+
+bool canEmpty(State s, unsigned depth) {
+  std::sort(s.begin(), s.end());
+  if (s[0] == 0) return true;
+  if (depth == 0) return false;
+  if (s[0] == s[1] || s[1] == s[2] || s[2] == s[3]) return true;
+  auto key = (uint64_t(s[0]) << 48) | (uint64_t(s[1]) << 32) | (uint64_t(s[2]) << 16) | s[3];
+  const auto saved = memo.find(key);
+  if (saved != memo.end()) {
+    if (depth <= saved->second.safe) return false;
+    if (depth >= saved->second.empty) return true;
+  }
+  for (unsigned i=0; i<4; ++i) for (unsigned j=i+1; j<4; ++j) {
+    auto newState = s;
+    newState[i] *= 2;
+    newState[j] -= s[i];
+    if (canEmpty(newState, depth-1)) {
+      memo[key].empty = depth;
+      return true;
+    }
+  }
+  memo[key].safe = depth;
+  return false;
+}
+
+int main(int argc, char** argv) {
+  if (argc != 2) return 2;
+  std::ifstream input(argv[1]);
+  if (!input) return 2;
+  constexpr std::array<unsigned,7> maxima{3,9,19,39,86,204,472};
+  constexpr std::array<unsigned,7> tails{3,43,69,315,676,2204,7597};
+  std::vector<State> witnesses(tails.back()+1);
+  std::string line;
+  while (std::getline(input,line)) {
+    if (line.empty() || line[0] < '0' || line[0] > '9') continue;
+    const auto semi = line.find(';');
+    const unsigned total = std::stoul(line.substr(0,semi));
+    if (total >= witnesses.size()) break;
+    const auto start = line.find('(');
+    if (start == std::string::npos) return 2;
+    for (auto& ch : line) if (ch=='(' || ch==')' || ch==',') ch=' ';
+    std::istringstream coords(line.substr(start));
+    auto& w = witnesses[total];
+    if (!(coords >> w[0] >> w[1] >> w[2] >> w[3])) return 2;
+    assert(w[0]+w[1]+w[2]+w[3] == total);
+  }
+  for (unsigned depth=1; depth<maxima.size(); ++depth) {
+    const auto total = maxima[depth];
+    memo.clear();
+    assert(!canEmpty(witnesses[total],depth-1));
+    unsigned count=0;
+    for (unsigned a=0; 4*a<=total; ++a)
+      for (unsigned b=a; a+3*b<=total; ++b)
+        for (unsigned c=b; a+b+2*c<=total; ++c) {
+          const State s{a,b,c,total-a-b-c};
+          assert(canEmpty(s,depth));
+          ++count;
+        }
+    for (unsigned sum=total+1; sum<=tails[depth]; ++sum) {
+      memo.clear();
+      assert(!canEmpty(witnesses[sum],depth));
+    }
+    std::cout << "Depth " << depth << ": checked " << count << " states at " << total
+              << " and witnesses through " << tails[depth] << std::endl;
+  }
+}

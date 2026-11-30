@@ -23,8 +23,16 @@ def survives(depth, state):
 
 
 if __name__ == "__main__":
-    triple = (1871, 3563, 3623)
-    depth = 10
-    assert survives(depth, triple)
-    bound = sum(triple[:2]) + (2**depth) * triple[-1]
-    print(f"The depth-{depth} certificate covers every total above {bound:,}.")
+    certificates = {
+        1: ((7, 10, 13), 43),
+        2: ((7, 10, 13), 69),
+        3: ((4, 7, 38), 315),
+        4: ((31, 37, 38), 676),
+        5: ((41, 51, 66), 2204),
+        6: ((74, 99, 116), 7597),
+        10: ((1871, 3563, 3623), 3715386),
+    }
+    for depth, (triple, bound) in certificates.items():
+        assert survives(depth, triple)
+        assert bound == sum(triple[:2]) + (2**depth) * triple[-1]
+        print(f"The depth-{depth} certificate covers every total above {bound:,}.")

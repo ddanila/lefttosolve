@@ -13,3 +13,9 @@ The interval computation tracks the legal move paths for both fixed triples, the
 Run the included C++ verifier with the arguments first and second. It prints the marked totals in increasing order for each family. In the interval from 17,497 to 3,715,386 inclusive, the two lists have 102,620 and 98,920 entries, with 69,207 entries in common. The largest common entry is 469,297. Each total in that interval outside the intersection has a state requiring more than ten moves. The auxiliary certificate for the first family covers all larger totals. Thus every total above 469,297 admits a state requiring more than ten moves.
 
 The 69,207 remaining totals need other witnesses or a different argument. The computations have yet to be formalized.
+
+## Complete checks for depths zero through six
+
+For depth zero, a sum at most three forces a zero coordinate, while every larger sum permits a state with four positive coordinates. For each depth one through six, the auxiliary certificates give cutoffs 43, 69, 315, 676, 2,204, and 7,597, respectively. Below each cutoff the [C++ verifier](check_lower_depths.cpp) independently checks the witnesses from the published table. At the proposed maximum it also enumerates every sorted quadruple, so it checks the upper and lower bounds on the diameter there. For depth six this covers 753,680 quadruples at sum 472.
+
+Compile the verifier with assertions enabled and pass the published table as its only argument. The resulting exact maxima for depths zero through six are 3, 9, 19, 39, 86, 204, and 472. [Published witness table](https://oeis.org/A383586/a383586_1.txt)
