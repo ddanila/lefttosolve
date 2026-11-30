@@ -1,8 +1,50 @@
+import FaroCutGeneration
 import FaroRootPrune
 import FaroRootCheckpoint
 import FaroSmallCounts
 
 namespace A394819
+
+/-- A generated split of a concatenation's right child gives a later root. -/
+theorem concatRoot_mem_of_right_split {width i j k : ℕ} (hw : 0 < width)
+    (hi : 0 < i) (hj : 0 < j) (hk : 0 < k) {left right : List ℕ}
+    (hl : left ∈ canonicalFullWords i width)
+    (hr : right ∈ rootWords width j k false) :
+    canonicalRootOutput i false left right ∈ rootWords width (i+j) k false := by
+  obtain ⟨middle, hm, last, ht, rfl⟩ := (mem_rootWords hw hj hk false right).mp hr
+  have hprefix : canonicalRootOutput i false left middle ∈ canonicalFullWords (i+j) width := by
+    apply joinPatterns_canonicalFullWords hw hl hm
+    unfold joinPatterns canonicalRootOutput
+    split <;> simp
+  refine (mem_rootWords hw (by omega) hk false _).mpr
+    ⟨_, hprefix, last, ht, ?_⟩
+  simp [canonicalRootOutput, List.map_append, List.map_map, Function.comp_def,
+    List.append_assoc, Nat.add_assoc, Nat.add_comm i j]
+
+/-- A separating cut in a small right child certifies a later concatenation root. -/
+theorem concatRoot_mem_of_small_right_cut {width i n cut : ℕ}
+    (hw : width = 6 ∨ width = 7) (hi : 0 < i) (hn : n ≤ width)
+    (hc : 0 < cut) (hcn : cut < n) {left right : List ℕ}
+    (hl : left ∈ canonicalFullWords i width) (hr : right ∈ canonicalFullWords n width)
+    (hd : (right.take (cut*width)).Disjoint (right.drop (cut*width))) :
+    canonicalRootOutput i false left right ∈ rootWords width (i+cut) (n-cut) false := by
+  have hwp : 0 < width := by omega
+  obtain ⟨hp, hq⟩ := canonicalFullWords_small_cut hw hn hc hcn hr hd
+  let pre := right.take (cut*width)
+  let suffix := right.drop (cut*width)
+  have hsize : pre.eraseDups.length = cut := by
+    rw [← canonical_eraseDups_length]
+    apply Nat.eq_of_mul_eq_mul_right hwp
+    rw [← subword_length hwp hp.1.1
+      (fun a ha => hp.1.2 ⟨a, generated_label_lt hwp hp.1.1 ha⟩)]
+    exact fullLabelWords_length hwp hp.1
+  have he : right = canonicalRootOutput cut false (canonical pre) (canonical suffix) := calc
+    right = canonical right := hr.2.symm
+    _ = canonical (pre ++ suffix) := congrArg canonical (List.take_append_drop _ _).symm
+    _ = _ := by rw [canonical_append_disjoint _ _ hd, hsize]; rfl
+  apply concatRoot_mem_of_right_split hwp hi hc (by omega) hl
+  exact (mem_rootWords hwp hc (by omega) false _).mpr
+    ⟨canonical pre, hp, canonical suffix, hq, he⟩
 
 /-- Count the candidates in one rectangle of child rows that survive all later roots. -/
 def rootContributionOn (width : ℕ) (row : ℕ → List (List ℕ)) (root : RootChoice)

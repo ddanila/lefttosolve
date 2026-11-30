@@ -924,3 +924,13 @@ For the 2-by-7 concatenation, the mask filter leaves only the six
 later concatenations. The proposed packed batches give 1,412
 survivors at width six and 1,498 at width seven. Lean checks of
 these batches are in progress.
+
+Lean proves that a generated cut of a right child gives a later
+concatenation root after adding the left child. When the right child
+has at most as many blocks as the width, a separating cut suffices.
+Enumeration finds 975 seven-block suffixes with generated cuts at
+each width. At width six there are 86 additional rejections for a
+two-block concatenation on the left. All are accepted by the 8-by-1
+root and have no generated cut in the original seven-block suffix.
+The two-block shuffle on the left has no such additional rejections.
+The numeric exception count still needs a kernel certificate.
