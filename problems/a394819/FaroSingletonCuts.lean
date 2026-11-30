@@ -217,4 +217,106 @@ theorem singletonShuffle_cut_constant_end {n width cut label : ℕ}
     rw [faro_singleton_last hwp hratio hwidth hlenLong] at ha
     exact ⟨a, ha⟩
 
+private def squareSingletonMask (width : ℕ) (shortFirst : Bool) : List ℕ :=
+  let short := List.replicate width 0
+  let long := List.replicate (width*width) 1
+  if shortFirst then faro short long else faro long short
+
+private theorem squareSingletonMask_markers (width : ℕ) (hw : width = 6 ∨ width = 7)
+    (shortFirst : Bool) :
+    let mask := squareSingletonMask width shortFirst
+    if shortFirst then mask[0]? = some 0 ∧ mask[width*width-1]? = some 0
+    else mask[width]? = some 0 ∧ mask[(width+1)*width-1]? = some 0 := by
+  rcases hw with rfl | rfl <;> cases shortFirst <;> decide +kernel
+
+/-- At the first size allowing a singleton cut, the long side of the cut
+begins and ends with the same short label. -/
+theorem squareSingleton_endpoints {width label : ℕ} (hw : width = 6 ∨ width = 7)
+    (shortFirst : Bool) {long : List ℕ} (hlen : long.length = width*width)
+    (hfresh : label ∉ long) :
+    let raw := if shortFirst then faro (List.replicate width label) long
+      else faro long (List.replicate width label)
+    if shortFirst then raw[0]? = some label ∧ raw[width*width-1]? = some label
+    else raw[width]? = some label ∧ raw[(width+1)*width-1]? = some label := by
+  let raw := if shortFirst then faro (List.replicate width label) long
+    else faro long (List.replicate width label)
+  let tag (a : ℕ) : ℕ := if a = label then 0 else 1
+  have hlong : long.map tag = List.replicate (width*width) 1 := by
+    rw [← hlen]
+    exact List.map_eq_replicate_iff.mpr (fun a ha => if_neg (fun (he : a = label) => hfresh (he ▸ ha)))
+  have hshort : (List.replicate width label).map tag = List.replicate width 0 := by
+    simp [tag]
+  have hmap : raw.map tag = squareSingletonMask width shortFirst := by
+    cases shortFirst <;> simp [raw, squareSingletonMask, map_faro, hlong, hshort]
+  have marker (k : ℕ) (h : (squareSingletonMask width shortFirst)[k]? = some 0) :
+      raw[k]? = some label := by
+    rw [← hmap, List.getElem?_map] at h
+    cases he : raw[k]? with
+    | none => simp [he] at h
+    | some a =>
+      simp only [he, Option.map_some, Option.some.injEq] at h
+      have heq : a = label := by
+        by_contra hn
+        simp [tag, hn] at h
+      rw [heq]
+  have hp := squareSingletonMask_markers width hw shortFirst
+  change if shortFirst then raw[0]? = some label ∧ raw[width*width-1]? = some label
+    else raw[width]? = some label ∧ raw[(width+1)*width-1]? = some label
+  cases shortFirst
+  · exact ⟨marker _ hp.1, marker _ hp.2⟩
+  · exact ⟨marker _ hp.1, marker _ hp.2⟩
+
+private theorem canonical_preserves_positional_eq {word : List ℕ} {i j : ℕ}
+    (he : word[i]? = word[j]?) : (canonical word)[i]? = (canonical word)[j]? := by
+  simp only [canonical, List.getElem?_map, he]
+
+/-- With one more block than the width, a singleton-root shuffle cannot also
+be a concatenation of two generated full slices. -/
+theorem squareSingleton_no_generated_cut {width cut label : ℕ}
+    (hw : width = 6 ∨ width = 7) (hc : 0 < cut) (hc' : cut < width+1)
+    (shortFirst : Bool) {long : List ℕ} (hlen : long.length = width*width) (hfresh : label ∉ long)
+    (hword : canonical (if shortFirst then faro (List.replicate width label) long
+      else faro long (List.replicate width label)) ∈ canonicalFullWords (width+1) width)
+    (hcut :
+      let word := canonical (if shortFirst then faro (List.replicate width label) long
+        else faro long (List.replicate width label))
+      (word.take (cut*width)).Disjoint (word.drop (cut*width))) :
+    let word := canonical (if shortFirst then faro (List.replicate width label) long
+      else faro long (List.replicate width label))
+    ¬ (canonical (word.take (cut*width)) ∈ canonicalFullWords cut width ∧
+      canonical (word.drop (cut*width)) ∈ canonicalFullWords (width+1-cut) width) := by
+  let raw := if shortFirst then faro (List.replicate width label) long
+    else faro long (List.replicate width label)
+  let word := canonical raw
+  have hlen' : long.length = (width+1-1)*width := by simpa using hlen
+  have hpos := singletonShuffle_cut_constant_end hw (by omega : 2 ≤ width+1)
+    (by omega : width+1 ≤ 9) hc hc' shortFirst hlen' hfresh hword hcut
+  have hmark := squareSingleton_endpoints hw shortFirst hlen hfresh
+  have hwlt : 1 < width := by omega
+  have hmax : width ≤ 9 := by omega
+  have hwpos : 0 < width*width := Nat.mul_pos (by omega) (by omega)
+  change ¬ (canonical (word.take (cut*width)) ∈ canonicalFullWords cut width ∧
+    canonical (word.drop (cut*width)) ∈ canonicalFullWords (width+1-cut) width)
+  intro ⟨hfirst, hlast⟩
+  cases shortFirst
+  · have hcutEq : cut = 1 := hpos.1
+    have hraw : raw[width]? = raw[(width+1)*width-1]? := hmark.1.trans hmark.2.symm
+    have he : word[width]? = word[(width+1)*width-1]? := canonical_preserves_positional_eq hraw
+    have he' : (word.drop width)[0]? = (word.drop width)[width*width-1]? := by
+      rw [List.getElem?_drop, List.getElem?_drop, Nat.add_zero,
+        show width + (width*width-1) = (width+1)*width-1 by rw [Nat.add_mul, Nat.one_mul]; omega]
+      exact he
+    rw [hcutEq, Nat.one_mul, Nat.add_sub_cancel] at hlast
+    exact canonicalFullWords_distinct_endpoints hw hwlt hmax hlast
+      (canonical_preserves_positional_eq he')
+  · have hcutEq : cut = width := hpos.1
+    have hraw : raw[0]? = raw[width*width-1]? := hmark.1.trans hmark.2.symm
+    have he : word[0]? = word[width*width-1]? := canonical_preserves_positional_eq hraw
+    have he' : (word.take (width*width))[0]? = (word.take (width*width))[width*width-1]? := by
+      rw [List.getElem?_take_of_lt hwpos, List.getElem?_take_of_lt (by omega)]
+      exact he
+    rw [hcutEq] at hfirst
+    exact canonicalFullWords_distinct_endpoints hw hwlt hmax hfirst
+      (canonical_preserves_positional_eq he')
+
 end A394819

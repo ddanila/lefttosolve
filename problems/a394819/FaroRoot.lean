@@ -225,7 +225,8 @@ theorem canonical_join_rootMask {leftCount rightCount width : ℕ} {left right :
 theorem canonicalFullWords_has_rootMask {n width : ℕ} (hw : 0 < width) (hn : 1 < n)
     {word : List ℕ} (hword : word ∈ canonicalFullWords n width) :
     ∃ i j : ℕ, 0 < i ∧ 0 < j ∧ i+j = n ∧
-      ∃ shuffle : Bool, ∃ tag : ℕ → ℕ, word.map tag = rootMask i j width shuffle := by
+      ∃ shuffle : Bool, (shuffle = true → i ∣ j ∨ j ∣ i) ∧
+        ∃ tag : ℕ → ℕ, word.map tag = rootMask i j width shuffle := by
   rcases canonicalFullWords_decompose hw hword with ⟨he, _⟩ |
     ⟨i, j, hi, hj, hij, left, hl, right, hr, hm⟩
   · omega
@@ -246,34 +247,46 @@ theorem canonicalFullWords_has_rootMask {n width : ℕ} (hw : 0 < width) (hn : 1
   by_cases hd : i ∣ j ∨ j ∣ i
   · simp only [joinPatterns, if_pos hd, List.mem_cons, List.not_mem_nil, or_false] at hm
     rcases hm with he | he
-    · exact ⟨false, hconcat he⟩
-    · refine ⟨true, ?_⟩
+    · exact ⟨false, by simp, hconcat he⟩
+    · refine ⟨true, fun _ => hd, ?_⟩
       have ht := canonical_join_rootMask hleft hright hdisj true
       rw [he]
       simpa only [if_true] using ht
   · have he : word = left ++ shifted := by simpa [joinPatterns, hd] using hm
-    exact ⟨false, hconcat he⟩
+    exact ⟨false, by simp, hconcat he⟩
 
-private theorem sixBlock_rootMask_endpoints (i : Fin 6) (hi : 0 < i.val) (shuffle : Bool) :
-    (rootMask i.val (6-i.val) 6 shuffle)[0]? ≠
-      (rootMask i.val (6-i.val) 6 shuffle)[35]? := by
-  have h : ∀ i : Fin 6, 0 < i.val → ∀ shuffle : Bool,
-      (rootMask i.val (6-i.val) 6 shuffle)[0]? ≠
-        (rootMask i.val (6-i.val) 6 shuffle)[35]? := by
-    decide +kernel
-  exact h i hi shuffle
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private theorem rootMask_endpoints_check :
+    ∀ (widthIndex : Fin 2) (n i : Fin 10) (shuffle : Bool),
+      1 < n.val → 0 < i.val → i.val < n.val →
+      (shuffle = true → i.val ∣ n.val-i.val ∨ n.val-i.val ∣ i.val) →
+      (rootMask i.val (n.val-i.val) (widthIndex.val+6) shuffle)[0]? ≠
+        (rootMask i.val (n.val-i.val) (widthIndex.val+6) shuffle)[n.val*(widthIndex.val+6)-1]? := by
+  decide +kernel
+
+/-- In the supported range, the two endpoints of a full word have distinct labels. -/
+theorem canonicalFullWords_distinct_endpoints {n width : ℕ}
+    (hw : width = 6 ∨ width = 7) (hn : 1 < n) (hn' : n ≤ 9)
+    {word : List ℕ} (hword : word ∈ canonicalFullWords n width) :
+    word[0]? ≠ word[n*width-1]? := by
+  obtain ⟨i, j, hi, hj, hij, shuffle, hdiv, tag, htag⟩ :=
+    canonicalFullWords_has_rootMask (by omega) hn hword
+  have hj' : j = n-i := by omega
+  subst j
+  have hwi : width-6 < 2 := by omega
+  have hwe : width-6+6 = width := by omega
+  have ht := rootMask_endpoints_check ⟨width-6, hwi⟩ ⟨n, by omega⟩ ⟨i, by omega⟩
+    shuffle hn hi (show i < n by omega) hdiv
+  change (rootMask i (n-i) (width-6+6) shuffle)[0]? ≠
+    (rootMask i (n-i) (width-6+6) shuffle)[n*(width-6+6)-1]? at ht
+  rw [hwe, ← htag, List.getElem?_map, List.getElem?_map] at ht
+  intro he
+  exact ht (congrArg (Option.map tag) he)
 
 theorem sixBlock_widthSix_distinct_endpoints {word : List ℕ}
-    (hword : word ∈ canonicalFullWords 6 6) : word[0]? ≠ word[35]? := by
-  obtain ⟨i, j, hi, hj, hij, shuffle, tag, htag⟩ :=
-    canonicalFullWords_has_rootMask (by decide) (by decide) hword
-  have hj' : j = 6-i := by omega
-  subst j
-  have ht := sixBlock_rootMask_endpoints ⟨i, by omega⟩ hi shuffle
-  change (rootMask i (6-i) 6 shuffle)[0]? ≠ (rootMask i (6-i) 6 shuffle)[35]? at ht
-  intro he
-  apply ht
-  rw [← htag, List.getElem?_map, List.getElem?_map, he]
+    (hword : word ∈ canonicalFullWords 6 6) : word[0]? ≠ word[35]? :=
+  canonicalFullWords_distinct_endpoints (Or.inl rfl) (by decide) (by decide) hword
 
 def rotationWord (width first short last : ℕ) (body : List ℕ) (turned : Bool) :
     List ℕ :=

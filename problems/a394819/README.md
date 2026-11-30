@@ -474,3 +474,11 @@ Their canonical forms belong to the full-word sets for the exact
 numbers of blocks on each side. The proof excludes singleton
 shuffle cuts in this range and uses aligned cuts in the other
 shuffle roots.
+
+Lean now verifies that every full generated word of two through
+nine blocks has distinct endpoint labels at widths six and seven.
+At exactly one more block than the width, a singleton shuffle can
+have a label-disjoint cut. Its larger slice begins and ends with
+the same short label, which rules out that slice being a generated
+full word. This excludes all singleton-shuffle versus concatenation
+collisions at that size.
