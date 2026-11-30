@@ -1981,6 +1981,10 @@ The child and root checks together took 9 min 19 s and peaked at
 with checker revision `f024264068e6f41c7ab5c7060d0bc9ce5be4a977`
 and proof SHA-256
 `3349301cc87c0c0c2d7c49ee43f7933c497f02e23f4e9408e75d0bff2b5d6382`.
+The standalone process was killed at the 6 GiB cap after about
+15 min 36 s of Lean elapsed time. A diagnostic copy records
+durable phase markers for the width-six child and root checks
+and width-seven root and coverage checks.
 
 The capped timing diagnostic recorded 22 min 15 s for width-six
 ordering. It entered width-seven ordering before the diagnostic
