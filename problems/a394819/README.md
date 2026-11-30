@@ -788,3 +788,19 @@ at 6.80 GiB. The two checks over all 509 buckets reached
 eight-block count.
 The split-safety check for the first reconstructed reverse bucket
 passed in 24.83 s at 8.11 GiB.
+
+`--dictionary-keys` compresses a paired checkpoint using
+shared fragments at fixed positions in the two words. The
+generator interleaves the width-six and width-seven positions
+when choosing fragments, then Lean decodes each fragment back
+into its two packed keys. Existing coverage and split checks
+still verify the decoded data. With reindexing and slot witnesses,
+the emitted eight-block source is 488,637 bytes with 97 buckets
+or 504,511 bytes with 509 buckets, before Lean support code.
+The four-block certificate passed with dictionary keys. Decoding
+a complete 24-entry eight-block bucket was stopped above 17 GiB.
+The compression reduces source size, but kernel memory remains
+above the checker target.
+The kernel verified the first two decoded entries of that bucket
+against their literal packed keys. The four-block end-to-end
+check took 26.38 s at 7.97 GiB.

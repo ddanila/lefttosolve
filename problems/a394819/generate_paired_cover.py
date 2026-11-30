@@ -7,6 +7,7 @@ from check import canonical, faro, patterns
 from check_width_classes import tree_images
 from generate_checkpoint import encode_chunk
 from generate_rectangle_checkpoint import pack
+from pair_dictionary import base64_nat, emit_dictionary_row
 
 
 def emit_pair_bucket(name, pairs, literal_keys):
@@ -44,7 +45,7 @@ def encode_slots(radix, slots):
     return payload
 
 
-def emit_cover(bound, modulus, literal_keys, reverse, split_checks, rotation_splits, witness_slots, reindex_rotation):
+def emit_cover(bound, modulus, literal_keys, reverse, split_checks, rotation_splits, witness_slots, reindex_rotation, dictionary_keys):
     width, right_width = (7, 6) if reverse else (6, 7)
     namespace = f"FaroCover{width}To{right_width}N{bound}"
     if reindex_rotation:
@@ -53,6 +54,8 @@ def emit_cover(bound, modulus, literal_keys, reverse, split_checks, rotation_spl
         print("import FaroEightSplitBuckets" if rotation_splits else "import FaroPackedPairCoverage")
     if witness_slots or reindex_rotation:
         print("import FaroPackedPairWitness")
+    if dictionary_keys or reindex_rotation:
+        print("import FaroPairDictionary")
     rows = [[]]
     print(f"import FaroPackedCheckpoint\nopen A394819\nnamespace {namespace}")
     for n in range(1, bound + 1):
@@ -62,17 +65,20 @@ def emit_cover(bound, modulus, literal_keys, reverse, split_checks, rotation_spl
                 left, right = right, left
             pair = canonical(left), canonical(right)
             buckets[pack(pair[1]) % modulus].add(pair)
-        names = []
-        ordered_buckets = []
-        for b, pairs in enumerate(buckets):
-            name = f"bucket{n}_{b}" if pairs else "[]"
-            ordered = sorted(pairs, key=lambda pair: (pack(pair[1]), pack(pair[0])))
-            ordered_buckets.append(ordered)
-            if ordered:
-                emit_pair_bucket(name, ordered, literal_keys)
-            names.append(name)
+        ordered_buckets = [
+            sorted(pairs, key=lambda pair: (pack(pair[1]), pack(pair[0]))) for pairs in buckets
+        ]
         rows.append(ordered_buckets)
-        print(f"private def buckets{n} : Array (List PackedPair) := #[{', '.join(names)}]")
+        if dictionary_keys:
+            emit_dictionary_row(n, ordered_buckets)
+        else:
+            names = []
+            for b, ordered in enumerate(ordered_buckets):
+                name = f"bucket{n}_{b}" if ordered else "[]"
+                if ordered:
+                    emit_pair_bucket(name, ordered, literal_keys)
+                names.append(name)
+            print(f"private def buckets{n} : Array (List PackedPair) := #[{', '.join(names)}]")
 
     print("private def buckets : Nat → Array (List PackedPair)")
     for n in range(1, bound + 1):
@@ -93,8 +99,9 @@ set_option maxHeartbeats 0
       chunks (buckets {blocks}) = true :=""")
                 if witness_slots:
                     radix, count, payload = split_slots(i, j, rows)
+                    value = f'pairBase64Nat "{base64_nat(payload)}"' if dictionary_keys else f"{payload:#x}"
                     print(f"""  pairSplitCovered_of_slots {width} {right_width} {i} {j} {modulus}
-    chunks (buckets {blocks}) (decodePairSlots {radix} {count} {payload:#x}) (by decide +kernel)""")
+    chunks (buckets {blocks}) (decodePairSlots {radix} {count} ({value})) (by decide +kernel)""")
                 else:
                     print("  by decide +kernel")
     print(f"""private theorem covered (n : Nat) (hn : n+2 ≤ {bound}) :
@@ -161,15 +168,11 @@ def emit_reindex_rotation(forward, modulus):
     for source, pairs in enumerate(forward):
         for slot, (left, _) in enumerate(pairs):
             refs[pack(left) % modulus].append(stride * source + slot)
-    names = []
-    for bucket, row in enumerate(refs):
-        name = f"refs{bucket}" if row else "[]"
-        if row:
-            payload = encode_slots(radix, row)
-            print(f"private def {name} := decodePairSlots {radix} {len(row)} {payload:#x}")
-        names.append(name)
+    specs = [f'({len(row)}, "{base64_nat(encode_slots(radix, row))}")' for row in refs]
     print(f"""
-private def references : Array (List Nat) := #[{", ".join(names)}]
+private def references : Array (List Nat) :=
+  (#[{", ".join(specs)}] : Array (Nat × String)).map fun spec =>
+    decodePairSlots {radix} spec.1 (pairBase64Nat spec.2)
 private def reversedBuckets := reindexedPairBuckets {stride} buckets8 references
 """)
     emit_rotation_keys()
@@ -200,7 +203,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("blocks", type=int, choices=range(2, 9))
     parser.add_argument("--modulus", type=int, default=17)
-    parser.add_argument("--literal-keys", action="store_true")
+    encoding = parser.add_mutually_exclusive_group()
+    encoding.add_argument("--literal-keys", action="store_true")
+    encoding.add_argument("--dictionary-keys", action="store_true")
     parser.add_argument("--reverse", action="store_true", help="certify uniqueness over width six")
     parser.add_argument("--split-checks", action="store_true")
     parser.add_argument("--rotation-splits", action="store_true",
@@ -217,4 +222,4 @@ if __name__ == "__main__":
     if args.reindex_rotation and (args.blocks != 8 or args.reverse):
         parser.error("reindexed rotation checks require eight blocks and forward order")
     emit_cover(args.blocks, args.modulus, args.literal_keys, args.reverse,
-               args.split_checks or args.witness_slots, args.rotation_splits, args.witness_slots, args.reindex_rotation)
+               args.split_checks or args.witness_slots, args.rotation_splits, args.witness_slots, args.reindex_rotation, args.dictionary_keys)
