@@ -397,3 +397,9 @@ Recorded 2026-11-30 at 08:00 UTC, after a night in which eight complete proofs w
 7. **Expect results days after the work.** Keep picking and filing; review outcomes when the frontier reaches them.
 
 Evidence: platform `tools/merger_loop.sh`, `tools/backlog_pass.sh`, `tools/merger_priority.txt` and `.github/workflows/check-proof.yml` at upstream `main` on 2026-11-30; pull requests #87484, #87493, #132179, #133643.
+
+- A394819 passed individual kernel checks long before the standalone checker
+  could handle the full certificate. Separate batch theorems exhausted memory.
+  One serial theorem per width reduced the memory peak, but the two-cache
+  draft still timed out at 30 minutes. Use a full capped checker run to validate
+  scheduling changes. A passing slice measures only that slice.

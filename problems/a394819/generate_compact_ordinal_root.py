@@ -21,7 +21,7 @@ def duplicate_chunks(duplicates):
         yield f"dupChunk {first} {last - first + 1} {len(batch)} {targets:#x}"
 
 
-def emit(width, use_cache):
+def emit(width, use_cache, sections):
     children = f"FaroNineRecursiveChildrenW{width}"
     namespace = f"FaroCompactRootGroupsW{width}"
     count, reps, duplicates = ordinal_certificate(9, width)
@@ -57,12 +57,19 @@ def emit(width, use_cache):
         groups.append(name)
         chunk_terms = ",\n  ".join(entries[start:start + group_size])
         print(f"def {name} := [\n  {chunk_terms}]")
-    print(f"\ndef groups := [{', '.join(groups)}]")
+    if sections == 1:
+        print(f"\ndef groups := [{', '.join(groups)}]")
+    else:
+        size = (len(groups) + sections - 1) // sections
+        for index, start in enumerate(range(0, len(groups), size)):
+            print(f"def part{index} := [{', '.join(groups[start:start + size])}]")
+        parts = " ++ ".join(f"part{index}" for index in range(sections))
+        print(f"def groups := {parts}")
     print("def chunks := groups.flatten")
     print(f"\nend {namespace}")
 
 
-def emit_checks(width, use_cache):
+def emit_checks(width, use_cache, sections):
     namespace = f"FaroCompactRootVerifyW{width}"
     print(f"import FaroCompactRootGroupsW{width}")
     print("import FaroOrdinalBridge")
@@ -79,10 +86,20 @@ def emit_checks(width, use_cache):
     else:
         print("def valid := checkRecursiveJoinDuplicates 7 9 fields")
 
-    print("""theorem all_groups_checked : groups.all (fun group => group.all valid) = true := by
+    if sections == 1:
+        print("""theorem all_groups_checked : groups.all (fun group => group.all valid) = true := by
   simp only [groups, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-  repeat' first | apply And.intro | decide +kernel
-theorem group_checked : ∀ group ∈ groups, group.all valid = true :=
+  repeat' first | apply And.intro | decide +kernel""")
+    else:
+        for index in range(sections):
+            print(f"""theorem part{index}_checked : part{index}.all (fun group => group.all valid) = true := by
+  simp only [part{index}, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  repeat' first | apply And.intro | decide +kernel""")
+        print("""theorem all_groups_checked : groups.all (fun group => group.all valid) = true := by
+  simp only [groups, List.all_append, Bool.and_eq_true]""")
+        checks = " | ".join(f"exact part{index}_checked" for index in range(sections))
+        print(f"  repeat' first | {checks} | apply And.intro")
+    print("""theorem group_checked : ∀ group ∈ groups, group.all valid = true :=
   List.all_eq_true.mp all_groups_checked
 theorem chunk_checked : ∀ chunk ∈ chunks, valid chunk = true := by
   intro chunk member
@@ -121,5 +138,7 @@ if __name__ == "__main__":
     parser.add_argument("width", type=int, choices=(6, 7))
     parser.add_argument("--checks", action="store_true", help="emit the verification module")
     parser.add_argument("--cache", action="store_true", help="use the verified child cache")
+    parser.add_argument("--sections", type=int, choices=(1, 4), default=1,
+                        help="split root verification into this many sections")
     args = parser.parse_args()
-    (emit_checks if args.checks else emit)(args.width, args.cache)
+    (emit_checks if args.checks else emit)(args.width, args.cache, args.sections)

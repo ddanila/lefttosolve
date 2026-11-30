@@ -1876,3 +1876,8 @@ when generating the verification module, to reproduce the
 root checks used by the two-cache draft. Its source is
 499,029 bytes. Using the width-seven cache cut the mixed
 duplicate benchmark from 20.72 s to 16.01 s.
+
+The two-cache serial draft peaked at 5.6 GiB and timed out at
+30 minutes. The draft with four verification sections per
+width is 501,485 bytes and passes lint. Pass `--sections 4`
+with `--cache` to regenerate its root modules.
