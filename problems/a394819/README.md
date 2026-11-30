@@ -1906,3 +1906,23 @@ Pass `6 --checks --cache --fast-order` to
 `generate_compact_ordinal_root.py` to reproduce the optimized
 ordering verifier. The final distinctness proof applies
 `List.Nodup.of_map` to the generated `reversedPacked54` key.
+
+### Ordering by the root operation
+
+Run `python3 problems/a394819/check_order_shortcuts.py` to classify the
+adjacent width-six representative pairs. Of the 41,429 nine-block
+pairs, 19,320 are concatenations whose child indices advance at the
+same split, and 17,032 are shuffles at the same split that advance one
+child index while keeping the other fixed. This leaves 5,077 pairs for
+direct evaluation. Applying the same classification recursively leaves
+7,048 direct pairs over all rows through nine blocks.
+
+For concatenation, child order determines the parent order
+lexicographically. For a shuffle with one child fixed, the first
+difference occurs at the first differing symbol of the variable child.
+The shared prefix determines the relabeling for previously seen
+symbols. Previously seen labels preserve their relative order within
+each child, and a fresh label receives the next global label. These
+properties suggest that the comparison can be certified from the
+child indices. The shortcut lemmas and their resource cost still
+need Lean verification.
