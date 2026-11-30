@@ -1756,3 +1756,9 @@ that the lookup only reads smaller child rows and that the
 result is independent of recursion fuel once fuel reaches the
 block count. The compact recursive rows still need a full
 membership certificate.
+
+The recursive evaluator and its fuel proof now live in the
+shared ordinal module. Lean also proves that each recursive
+row above the base case is the decoded ordinal list mapped
+through the join evaluator. The width-six nine-block ordering
+samples passed with the shared implementation in 9.11 s.

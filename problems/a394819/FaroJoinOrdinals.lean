@@ -373,6 +373,87 @@ def decodeOrdinalDeltas : Nat → Nat → Nat → List Nat
         (value, payload >>> 20)
     value :: decodeOrdinalDeltas count value rest
 
+/-- Each stored row contains its count, field width, and packed ordinals. -/
+def ordinalEncodedRowSize (fields : Array (Nat × Nat × Nat)) (blocks : Nat) : Nat :=
+  fields[blocks]!.1
+
+/-- Evaluate compressed child rows recursively, with a smaller fuel allowance
+at each join. The only nonempty base row is the one-block row. -/
+def ordinalEncodedKeyAt (width : Nat) (fields : Array (Nat × Nat × Nat)) :
+    Nat → Nat → Nat → Nat
+  | 0, _, _ => 0
+  | fuel + 1, blocks, index =>
+    let (count, bits, payload) := fields[blocks]!
+    if blocks ≤ 1 || index ≥ count then 0
+    else
+      packedJoinAtOrdinalWith width blocks (ordinalEncodedRowSize fields)
+        (ordinalEncodedKeyAt width fields fuel) ((payload >>> (bits*index)) % (2^bits))
+
+theorem ordinalEncodedKeyAt_fuel_irrelevant (width : Nat) (fields : Array (Nat × Nat × Nat))
+    (blocks : Nat) :
+    ∀ first second, blocks ≤ first → blocks ≤ second → ∀ index,
+      ordinalEncodedKeyAt width fields first blocks index =
+        ordinalEncodedKeyAt width fields second blocks index := by
+  induction blocks using Nat.strong_induction_on with
+  | h blocks ih =>
+    intro first second hfirst hsecond index
+    cases first with
+    | zero =>
+      have hz : blocks = 0 := by omega
+      subst blocks
+      cases second <;> simp [ordinalEncodedKeyAt]
+    | succ first =>
+      cases second with
+      | zero =>
+        have hz : blocks = 0 := by omega
+        subst blocks
+        simp [ordinalEncodedKeyAt]
+      | succ second =>
+        simp only [ordinalEncodedKeyAt]
+        split
+        · rfl
+        · apply packedJoinAtOrdinalWith_key_congr
+          intro child _ smaller i
+          exact ih child smaller first second (by omega) (by omega) i
+
+def ordinalEncodedRow (width : Nat) (fields : Array (Nat × Nat × Nat)) (blocks : Nat) :
+    List Nat :=
+  (List.range (ordinalEncodedRowSize fields blocks)).map (ordinalEncodedKeyAt width fields blocks blocks)
+
+theorem length_decodeOrdinalFields (bits count payload : Nat) :
+    (decodeOrdinalFields bits count payload).length = count := by
+  induction count generalizing payload with
+  | zero => rfl
+  | succ count ih => simp [decodeOrdinalFields, ih]
+
+theorem ordinalEncodedRow_eq (width : Nat) (fields : Array (Nat × Nat × Nat))
+    (blocks : Nat) (positive : 1 < blocks) (count bits payload : Nat)
+    (data : fields[blocks]! = (count, bits, payload)) :
+    ordinalEncodedRow width fields blocks =
+      (decodeOrdinalFields bits count payload).map
+        (packedJoinAtOrdinalWith width blocks (ordinalEncodedRowSize fields)
+          (ordinalEncodedKeyAt width fields (blocks-1))) := by
+  have hsize : ordinalEncodedRowSize fields blocks = count := by simp [ordinalEncodedRowSize, data]
+  have step : blocks = blocks-1+1 := by omega
+  apply List.ext_getElem (by simp [ordinalEncodedRow, hsize, length_decodeOrdinalFields])
+  intro index leftBound rightBound
+  have inside : index < count := by
+    simpa [ordinalEncodedRow, hsize] using leftBound
+  let evaluate := packedJoinAtOrdinalWith width blocks (ordinalEncodedRowSize fields)
+    (ordinalEncodedKeyAt width fields (blocks-1))
+  have target : ((decodeOrdinalFields bits count payload).map evaluate)[index]! =
+      evaluate ((payload >>> (index*bits)) % (2^bits)) :=
+    getElem!_map_decodeOrdinalFields evaluate bits count payload index inside
+  rw [getElem!_pos ((decodeOrdinalFields bits count payload).map evaluate) index rightBound, Nat.mul_comm index bits] at target
+  change (ordinalEncodedRow width fields blocks)[index] =
+      ((decodeOrdinalFields bits count payload).map evaluate)[index]
+  rw [target]
+  simp only [ordinalEncodedRow, List.getElem_map, List.getElem_range]
+  conv_lhs => rw [show ordinalEncodedKeyAt width fields blocks blocks index =
+      ordinalEncodedKeyAt width fields (blocks-1+1) blocks index from
+        congrArg (fun fuel => ordinalEncodedKeyAt width fields fuel blocks index) step]
+  simp [ordinalEncodedKeyAt, data, Nat.not_le.mpr positive, Nat.not_le.mpr inside, evaluate]
+
 /-- Match each generated key to a supplied row position. Checks can be divided
 into chunks because each key has its own witness. -/
 def checkJoinCoverage (row : Array Nat) : List Nat → List Nat → Bool
