@@ -603,3 +603,10 @@ split-eight concatenation, split-two concatenation, and split-one
 shuffle. The split-one concatenation loses 344. Certifying these
 contributions or their differences within the official resource
 limits remains open.
+
+The sum can skip root pairs whose two masks disagree on the
+number of whole labels in their common zero positions. Lean
+proves that filtering out these later roots preserves every
+contribution. At each width, the kernel verifies that this
+removes 26 of the 66 possible later-root tests for nine blocks,
+leaving 40.
