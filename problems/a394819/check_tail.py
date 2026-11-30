@@ -49,11 +49,12 @@ def exceptional_quotient(left, right):
         return None
     difference = right_bases[0] - left_bases[0]
     offset, remainder = divmod(difference, left_rate - right_rate)
-    if remainder or offset < 0:
+    # Bases use quotient one, and the affine tail only covers quotient two onward.
+    if remainder or offset < 1:
         return None
     if any(y - x != difference for x, y in zip(left_bases, right_bases)):
         return None
-    return offset + 2
+    return offset + 1
 
 
 @cache
@@ -76,20 +77,27 @@ def coefficients(tree, blocks):
     return tuple(leaves)
 
 
+@cache
+def period_displacements(tree, blocks, period):
+    """Scale each leaf slope to an integer displacement over one period."""
+    return tuple(
+        (int(size_slope * period), int(index_slope * period))
+        for size_slope, index_slope, _ in coefficients(tree, blocks)
+    )
+
+
 def tail_signatures(blocks, group, period, residue):
     """Count generic patterns and find sizes where two leaf signatures can meet."""
     patterns = set()
     leaves_by_slope = defaultdict(set)
     labels = bytes(range(blocks))
     for tree in group:
-        low = positions(tree, labels, 2 * period + residue)
+        low = positions(tree, labels, period + residue)
         signature = []
         # The common period clears every intermediate denominator. Its
         # displacement therefore commutes with each Faro floor operation.
-        for row, (size_slope, index_slope, _) in zip(low, coefficients(tree, blocks)):
-            stride = int(index_slope * period)
+        for row, (rate, stride) in zip(low, period_displacements(tree, blocks, period)):
             bases = tuple(row[:period])
-            rate = int(size_slope * period)
             leaf = (rate, bases)
             leaves_by_slope[stride].add(leaf)
             signature.append((stride, leaf))
