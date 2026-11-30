@@ -442,3 +442,11 @@ Evidence: upstream commit `9f67fe6b58`; `tools/verdict_one.sh` (filed_before_pre
 4. **After any platform outage, list every pull request filed or pushed during it** and confirm each head has a check.
 
 Evidence: pull requests #81205, #101223, #101688 (commit times and merge times); `tools/merger_loop.sh` upstream ("gives every finished check-proof run its verdict").
+
+- On 30 November the local proof checker passed lint but could not
+  build the A343017 statement because the shared Formal Conjectures
+  build directory was on a quota-limited tmpfs. Moving that checkout's
+  `.lake` directory to disk-backed storage kept the dependency links
+  and checker unchanged. The A343017 proof passed against the migrated
+  checkout, which is also the one used by the pending A324274 and
+  A394819 watchers.
