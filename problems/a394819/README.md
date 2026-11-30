@@ -718,3 +718,14 @@ words on each side, but the direct kernel check was stopped at
 15.76 GiB. Lean also verifies that a certificate can establish
 uniqueness by covering the generated candidates with a table
 of unique right keys, without first deduplicating the candidates.
+
+`python3 generate_paired_cover.py 7 --modulus 73 --literal-keys`
+emits a local certificate that each seven-block width-seven word
+has a unique width-six counterpart. Lean checks each candidate's
+packed keys against the bucket selected by its right key, and
+verifies that the right keys in each bucket increase strictly.
+The 235,530-byte file passed locally in 89.00 s at 14.98 GiB.
+The compressed-key run was stopped above 17 GiB. The same
+certificate generator passed through four blocks with compressed
+keys. The seven-block result still exceeds the official memory
+target, and eight-block uniqueness remains open.
