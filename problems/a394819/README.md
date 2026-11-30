@@ -2061,3 +2061,10 @@ bitmaps and indexed duplicate-group checks passed official lint at
 `e59930611fa40f2f84e9273601b7bc369180867284d0ca680acd013becad1e3f`.
 The full official check started under the 6 GiB cap in
 `lts-a394819-standalone-indexed.service`.
+
+The indexed standalone process was killed at the 6 GiB cap.
+The width-seven root duplicate verifier is now being checked
+as a separate Lean module under the same cap, using the identical
+generated groups from the indexed standalone assembly. This
+isolates its duplicate checks from width-six ordering and the
+remaining parts of the standalone proof.
