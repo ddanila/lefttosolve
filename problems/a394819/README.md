@@ -1785,3 +1785,10 @@ to the corresponding representative row. The recursive evaluator
 also verified equality for the first 96 eight-block duplicate
 pairs. The full equality check covers 4,241 pairs across the
 child rows.
+
+The chunked count proof now verifies 41,430 nine-block patterns
+at both widths. Lean combines those counts into a refutation of
+the pending statement, with only the three standard axioms.
+The compact recursive evaluator also passed a 20-slice
+width-six ordering batch in 21.01 s in a scope capped at
+6 GiB with swap disabled. The full standalone check remains open.
