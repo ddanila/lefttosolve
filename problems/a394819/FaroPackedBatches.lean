@@ -54,7 +54,7 @@ def packedBatchSet (previous : Array (List ℕ)) (width n modulus bucket : ℕ) 
 def packedBatchSize (previous : Array (List ℕ)) (width n modulus bucket : ℕ) : ℕ :=
   (packedBatchSet previous width n modulus bucket).size
 
-private theorem packedBatchSet_eq_collect (previous : Array (List ℕ))
+theorem packedBatchSet_eq_collect (previous : Array (List ℕ))
     (width n modulus bucket : ℕ) :
     packedBatchSet previous width n modulus bucket =
       collectKeys ((packedCandidates previous n width).filter (fun key => key % modulus == bucket)) := by

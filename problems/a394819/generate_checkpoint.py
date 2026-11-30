@@ -26,7 +26,37 @@ def encode_chunk(words):
     return f"{payload:#x}"
 
 
-def emit_checkpoint(width, blocks, chunk_size, packed=False):
+def emit_membership_certificate(width, blocks, modulus):
+    for k in range(blocks - 1):
+        for bucket in range(modulus):
+            print(f"""set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private theorem certificate_{k}_{bucket} :
+    (packedBatchSet checkpoint {width} {k} {modulus} {bucket}).toList =
+      checkpointBucket checkpoint[{k + 2}]! {modulus} {bucket} := by
+  decide +kernel""")
+    if blocks > 1:
+        print(f"""private theorem checkedBuckets (k : Fin {blocks - 1}) (b : Fin {modulus}) :
+    (packedBatchSet checkpoint {width} k.val {modulus} b.val).toList =
+      checkpointBucket checkpoint[k.val+2]! {modulus} b.val := by
+  fin_cases k <;> fin_cases b""")
+        for k in range(blocks - 1):
+            for bucket in range(modulus):
+                print(f"  · exact certificate_{k}_{bucket}")
+    print(f"""theorem certifiedRows : ∀ i key : Nat,
+    key ∈ (packedJoinTable {width} {blocks})[i]! ↔ key ∈ checkpoint[i]! := by
+  apply packedCheckpoint_valid {width} {blocks} checkpoint (by decide +kernel) (by decide +kernel)
+    (fun _ => by decide +kernel)
+  intro k hk""")
+    if blocks == 1:
+        print("  omega")
+    else:
+        print(f"""  apply checkpointRow_of_buckets checkpoint checkpoint[k+2]! {width} k {modulus} (by decide)
+  intro b hb
+  exact checkedBuckets ⟨k, by omega⟩ ⟨b, hb⟩""")
+
+
+def emit_checkpoint(width, blocks, chunk_size, packed=False, modulus=None):
     module = "FaroPackedCheckpoint" if packed else "FaroCertificate"
     decoder = "decodePackedKeyChunk" if packed else "decodeFaroChunk"
     word_type = "Nat" if packed else "List Nat"
@@ -46,6 +76,8 @@ def emit_checkpoint(width, blocks, chunk_size, packed=False):
         rows.append(f"[{', '.join(chunks)}]")
     print(f"def chunks : Array (List (List ({word_type}))) := #[{', '.join(rows)}]")
     print("def checkpoint := chunks.map List.flatten")
+    if modulus is not None:
+        emit_membership_certificate(width, blocks, modulus)
     print(f"end FaroCheckpoint{width}")
 
 
@@ -55,7 +87,10 @@ if __name__ == "__main__":
     parser.add_argument("blocks", type=int, choices=range(1, 9))
     parser.add_argument("--chunk-size", type=int, default=64)
     parser.add_argument("--packed", action="store_true")
+    parser.add_argument("--certify-modulus", type=int)
     args = parser.parse_args()
     if args.width < 1 or args.width * args.blocks > 64 or args.chunk_size < 1:
         parser.error("require positive arguments and a word length of at most 64")
-    emit_checkpoint(args.width, args.blocks, args.chunk_size, args.packed)
+    if args.certify_modulus is not None and (not args.packed or args.certify_modulus < 1):
+        parser.error("--certify-modulus requires --packed and a positive modulus")
+    emit_checkpoint(args.width, args.blocks, args.chunk_size, args.packed, args.certify_modulus)

@@ -3,7 +3,7 @@ import FaroTable
 
 namespace A394819
 
-private theorem packedJoinTable_size (width n : ℕ) : (packedJoinTable width n).size = n+1 := by
+theorem packedJoinTable_size (width n : ℕ) : (packedJoinTable width n).size = n+1 := by
   induction n with
   | zero => rfl
   | succ n ih =>
@@ -13,7 +13,7 @@ private theorem packedJoinTable_size (width n : ℕ) : (packedJoinTable width n)
       change (packedJoinTable width (n+2)).size = n+2+1
       rw [packedJoinTable, Array.size_push, ih]
 
-private theorem packedJoinTable_entry (width n j : ℕ) (hj : j ≤ n) :
+theorem packedJoinTable_entry (width n j : ℕ) (hj : j ≤ n) :
     (packedJoinTable width n)[j]! = (packedJoinTable width j)[j]! := by
   induction n with
   | zero =>

@@ -416,3 +416,13 @@ source files total 491,570 bytes before adding proofs. Lean checked
 one decoded 64-key chunk against literal keys and certified its
 nine-block bucket contribution in 13.26 seconds at 7,182,824 KiB RSS.
 The full checkpoint still needs a row-by-row membership certificate.
+
+The checkpoint checker now validates each row by comparing the
+expected and computed key sets in every residue bucket. An induction
+then certifies membership of every row, including checks that use
+the compressed data in a different order. The generator can emit
+these proofs with `--packed --certify-modulus 3`. Lean certified a
+four-row checkpoint and used it to prove the next count is 81.
+It also certified all six rows at width six in 42.54 seconds at
+9,321,300 KiB peak RSS. The larger rows need finer checks to fit the
+platform budget.
