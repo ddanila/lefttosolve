@@ -1485,3 +1485,13 @@ On the same 120 late width-six duplicate pairs, direct slicing took
 18.59 s at 7,237,996 KiB RSS, compared with 20.95 s at 7,318,728 KiB
 when decoding and dropping the earlier fields. Both benchmarks
 used synchronous elaboration and the same imported child rows.
+
+Comparing the packed ordinal data across widths found that the
+six-block representative lists and duplicate pairs are identical.
+The seven-block duplicate pairs are identical too, and the
+representative lists contain the same ordinals in different
+orders. At eight blocks, removing 86 width-seven ordinals
+reconstructs the exact width-six order. The two eight-block
+certificates share 2,966 duplicate pairs. These Python comparisons
+identify data that can be shared in a combined file. A Lean check
+of the eight-block filter is running.
