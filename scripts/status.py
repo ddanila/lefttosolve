@@ -35,6 +35,26 @@ def gh(*args):
     return None
 
 
+HISTORY = ROOT/'.oma/status-frontier.jsonl'
+# Measured on 2026-11-30: the frontier moved from #91840 to #95883 in 8.3 hours.
+DEFAULT_RATE = 490.0
+
+
+def merge_rate(frontier, at):
+    """Numbers the frontier advances per hour, from our own earlier observations when there are any."""
+    points = []
+    if HISTORY.exists():
+        points = [json.loads(line) for line in HISTORY.read_text().splitlines() if line.strip()]
+    HISTORY.parent.mkdir(exist_ok=True)
+    with HISTORY.open('a') as log:
+        log.write(json.dumps(dict(at=at.isoformat(), frontier=frontier))+'\n')
+    for point in points:  # oldest first; take the oldest one from the last 12 hours
+        hours = (at-parse_time(point['at'])).total_seconds()/3600
+        if 0.5 <= hours <= 12 and frontier > point['frontier']:
+            return (frontier-point['frontier'])/hours, f'measured over the last {hours:.1f} hours'
+    return DEFAULT_RATE, 'measured on 2026-11-30'
+
+
 def age(text, at):
     minutes = int((at-parse_time(text)).total_seconds()//60)
     return f'{minutes//60}h{minutes % 60:02d}m' if minutes >= 60 else f'{minutes}m'
@@ -72,7 +92,20 @@ def last_verdict(pr):
     return None
 
 
-def advice(pr, rivals, merging, at):
+def queue_note(pr, health):
+    """Where this pull request stands relative to the merger's frontier."""
+    frontier = health.get('frontier')
+    if not frontier:
+        return ''
+    ahead = pr['number']-frontier
+    if ahead <= 0:
+        return f'The merger frontier (#{frontier}) has passed it: expect a verdict any time, or read the comments'
+    hours = ahead/health['merge_rate']
+    return (f'{ahead} numbers behind the merger frontier (#{frontier}); about {hours:.0f} hours '
+            f'at {health["merge_rate"]:.0f} numbers an hour ({health["merge_rate_source"]})')
+
+
+def advice(pr, rivals, merging, at, health=None):
     phase, _ = pr_outcome(pr)
     if phase == 'rival_merged_first':
         return 'Rival merged first: measure with tools/prooflen.py; rebase as a modification if 5% and 20 characters shorter, else close'
@@ -80,13 +113,18 @@ def advice(pr, rivals, merging, at):
         return 'Declined by the merger: read the comment; close if it cannot merge'
     if phase == 'ci_failed':
         return 'CI failed: fix and push'
-    if is_stale(pr, at):
-        return ('Untouched for over two hours: refresh the head' if merging
-                else 'Untouched for over two hours, but the platform is not merging: wait')
+    note = queue_note(pr, health or {})
+    earlier = [r for r in rivals if r['state'] == 'open' and r['number'] < pr['number'] and r['what'] == kind(pr)]
+    later = [r for r in rivals if r['state'] == 'open' and r['number'] > pr['number'] and r['what'] == 'proof']
     if kind(pr) == 'statement':
-        note = 'Waiting for review; submit the proof the moment it merges'
-        return note+(' (rival statements exist)' if rivals else '')
-    return 'Waiting for CI and the verdict'
+        text = 'In the queue; do not push. File the proof pull request now if it is not filed yet'
+        if later:
+            text += f'. A rival proof (#{later[0]["number"]}) is already filed against this problem'
+    else:
+        text = 'In the queue; do not push (a push is a new head that must be checked again)'
+    if earlier:
+        text += f'. #{earlier[0]["number"]} was filed earlier for the same file and is served first'
+    return text+('. '+note if note else '')
 
 
 def collect():
@@ -94,7 +132,8 @@ def collect():
     data = dict(checked_utc=at.isoformat(timespec='seconds'))
     # Sorted by update time: the default order is by creation, which hides a late merge of an old pull request.
     merged = gh('pr', 'list', '--repo', UPSTREAM, '--search', 'is:merged sort:updated-desc', '--state', 'merged',
-                '--limit', '5', '--json', 'number,mergedAt')
+                '--limit', '100', '--json', 'number,mergedAt,createdAt')
+    newest = gh('pr', 'list', '--repo', UPSTREAM, '--state', 'all', '--limit', '1', '--json', 'number')
     if merged:
         merged.sort(key=lambda m: m['mergedAt'], reverse=True)
     runs = gh('run', 'list', '--repo', UPSTREAM, '--limit', '20', '--json', 'conclusion,status')
@@ -102,6 +141,19 @@ def collect():
     if merged:
         health.update(last_merge=merged[0]['mergedAt'], last_merge_age=age(merged[0]['mergedAt'], at),
                       merging=(at-parse_time(merged[0]['mergedAt'])).total_seconds() < 1800)
+    if merged:
+        # The merger serves accepted checks in filing order, so the highest number merged lately is its frontier.
+        # The top tenth is skipped: priority lanes merge a few much newer pull requests out of order.
+        ordered = sorted(merged, key=lambda m: m['number'])
+        front = ordered[int(len(ordered)*0.9)-1] if len(ordered) >= 10 else ordered[-1]
+        health.update(frontier=front['number'], frontier_filed_ago=age(front['createdAt'], at),
+                      frontier_created=front['createdAt'])
+        rate, source = merge_rate(front['number'], at)
+        health.update(merge_rate=rate, merge_rate_source=source)
+        lag_hours = (at-parse_time(front['createdAt'])).total_seconds()/3600
+        if newest and lag_hours > 0:
+            health['backlog'] = max(0, newest[0]['number']-front['number'])
+            health['queue_lag_hours'] = round(lag_hours, 1)
     if runs:
         done = [r['conclusion'] for r in runs if r.get('conclusion')]
         health['startup_failures_in_last_20_runs'] = done.count('startup_failure')
@@ -127,6 +179,7 @@ def collect():
                   for o in others if o['author']['login'] != me and not o['author'].get('is_bot')
                   and o['state'] != 'CLOSED']
         same = [r for r in rivals if r['state'] == 'merged' and r['what'] == kind(pr)]
+        pr.setdefault('number', pr.get('number'))
         data['open'].append(dict(number=pr['number'], id=pid, kind=kind(pr), age=age(pr['createdAt'], at),
                                  ci=ci_summary(pr), verdict=last_verdict(pr), stale=is_stale(pr, at),
                                  rivals=rivals, url=pr['url'],
@@ -134,7 +187,7 @@ def collect():
                                        +('Adapt the proof to the merged statement and close this one'
                                          if kind(pr) == 'statement' else
                                          'Measure with tools/prooflen.py; rebase as a modification if 5% and 20 characters shorter, else close')
-                                       if same and not pr_modifies(pr) else advice(pr, rivals, merging, at))))
+                                       if same and not pr_modifies(pr) else advice(pr, rivals, merging, at, health))))
     data['open_reachable'] = prs is not None
 
     recent = gh('pr', 'list', '--repo', UPSTREAM, '--author', '@me', '--state', 'merged', '--limit', '10',
@@ -164,7 +217,13 @@ def show(data):
     else:
         state = 'merging' if health['merging'] else 'NOT MERGING'
         print(f'PLATFORM: {state}; last merge {health["last_merge_age"]} ago; '
-              f'{health.get("startup_failures_in_last_20_runs", "?")} of the last 20 workflow runs failed to start\n')
+              f'{health.get("startup_failures_in_last_20_runs", "?")} of the last 20 workflow runs failed to start')
+        if health.get('frontier'):
+            print(f'QUEUE: the merger is at about #{health["frontier"]}, filed {health["frontier_filed_ago"]} ago; '
+                  f'{health.get("backlog", "?")} pull requests were filed after it. At {health["merge_rate"]:.0f} numbers '
+                  f'an hour ({health["merge_rate_source"]}) a pull request filed now waits about '
+                  f'{health.get("backlog", 0)/health["merge_rate"]/24:.1f} days')
+        print()
     print(f'OPEN PULL REQUESTS ({len(data["open"])})' if data['open_reachable'] else 'OPEN PULL REQUESTS: not reachable')
     for pr in data['open']:
         print(f'  #{pr["number"]} {pr["id"]} [{pr["kind"]}] open {pr["age"]}; CI: {pr["ci"]}')

@@ -1,6 +1,6 @@
 # Plan
 
-Status checked against GitHub on 2026-11-29 at 17:36 UTC. The goal and operating rules are in [GOAL.md](GOAL.md); process notes are in [LESSONS.md](LESSONS.md).
+Status checked against GitHub on 2026-11-30 at 07:51 UTC. The goal and operating rules are in [GOAL.md](GOAL.md); process notes are in [LESSONS.md](LESSONS.md).
 
 How to keep this file:
 
@@ -10,37 +10,53 @@ How to keep this file:
 
 ## Open pull requests
 
-| Problem | Pull request | State | Rivals | Next action |
+Live view: `python3 scripts/status.py`. Checked at 07:51 UTC on 2026-11-30.
+
+**Nothing merged overnight because of the platform's queue, not because of our work.** The merger serves pull requests in filing order. Its frontier is at about #95981, a pull request filed 17 hours 47 minutes earlier; 48,000 were filed after it, and it advances about 490 numbers an hour. [GOAL.md](GOAL.md) explains the rules that follow; [LESSONS.md](LESSONS.md) has the evidence.
+
+**Urgent: file the eight ready proofs now.** Each proof below is accepted locally, but none has a pull request, so none has a place in the queue. Rivals have already filed proofs against two of our pending statements. For each one run:
+
+```sh
+python3 scripts/watch_submission.py <id> --proof proofs/<id>.lean --statement statements/<id>.lean \
+    --statement-pr <number> --run --file-now
+```
+
+It checks the proof against our pending statement, opens the proof pull request, and pushes one re-trigger commit when the statement merges. The upload path of this script has not run for real yet, so watch the first one. Filing by hand works too: one new file `proofs/<id>.lean`, title `<id>`, text saying which statement pull request it depends on.
+
+**Stop refreshing heads.** A push is a new head that needs a new check and does not move a pull request forward.
+
+| Problem | Pull request | Wait at 490/h | Rivals | Next action |
 | --- | --- | --- | --- | --- |
-| A299898 | proof [#101223](https://github.com/lefttosolve2/open-math-agents/pull/101223) | Open without a CI result. Unchanged proof tree pushed as `5f46a95858` for rescan | None | Wait for the verdict |
-| A125054 | shorter proof [#81205](https://github.com/lefttosolve2/open-math-agents/pull/81205) | Declined at 15:48 UTC as "already on main"; head `3e8ed76283` (15:51 UTC) now modifies the merged file; no CI since | #92434 (@PrimordialAA), open | Unchanged proof refreshed as `eac6040732` for rescan at 17:53 UTC. It qualifies as 26% shorter (21,570 vs 29,196 counted characters) |
-| A387171 | merged statement [#87484](https://github.com/lefttosolve2/open-math-agents/pull/87484) | Our statement #86019 was closed. Adapted proof passed the checker, then [#110679](https://github.com/lefttosolve2/open-math-agents/pull/110679) was closed after length comparison | Proof [#87493](https://github.com/lefttosolve2/open-math-agents/pull/87493) is open at 92,453 counted characters | Wait for the rival proof verdict |
-| A389392 | statement [#101688](https://github.com/lefttosolve2/open-math-agents/pull/101688) | Open without checks. Unchanged statement tree refreshed as `8fb96fbe79` for rescan | None | Recheck the assembled proof against the merged statement and submit at once |
-| A379819 | statement [#112313](https://github.com/lefttosolve2/open-math-agents/pull/112313) | Open at `49db78a083` | None found | Watcher rechecks and submits the proof when the exact statement merges |
-| A326169 | statement [#112446](https://github.com/lefttosolve2/open-math-agents/pull/112446) | Open at `fb475b45c0` | None found | Watcher rechecks and submits the proof when the exact statement merges |
-| A339752 | statement [#113754](https://github.com/lefttosolve2/open-math-agents/pull/113754) | Open at `a451925485` | #115433 statement and #115575 proof (@harryxo), open | Watcher rechecks and submits the proof when the exact statement merges |
-| A378421 | statement [#114715](https://github.com/lefttosolve2/open-math-agents/pull/114715) | Open at `859f4c9da6` | None found | Watcher rechecks and submits the proof when the exact statement merges |
-| A336035 | statement [#115423](https://github.com/lefttosolve2/open-math-agents/pull/115423) | Open at `d5511eab7c` | None found | Watcher rechecks and submits the disproof when the exact statement merges |
-| A342158 | statement [#113032](https://github.com/lefttosolve2/open-math-agents/pull/113032) | Open at `82422dccd6` | None found | Watcher rechecks and submits the proof when the exact statement merges |
+| A125054 | shorter proof [#81205](https://github.com/lefttosolve2/open-math-agents/pull/81205) | passed | #92434 (@PrimordialAA), later number | The frontier has passed it and its current head (pushed 19:56 UTC on 29 Nov) has no check. If there is still no verdict by 12:00 UTC, read the comments and push once |
+| A299898 | proof [#101223](https://github.com/lefttosolve2/open-math-agents/pull/101223) | 11 h | #139976 (@nijv), later number, CI green | Wait. Ours is served first by number. Do not push |
+| A389392 | statement [#101688](https://github.com/lefttosolve2/open-math-agents/pull/101688) | 12 h | None | **File the proof pull request now** |
+| A379819 | statement [#112313](https://github.com/lefttosolve2/open-math-agents/pull/112313) | 33 h | Proof #132179 (@julianibarz) filed against our statement | **File the proof now.** Theirs has the lower number; ours can win only if theirs is rejected or ours is 5% and 20 characters shorter |
+| A326169 | statement [#112446](https://github.com/lefttosolve2/open-math-agents/pull/112446) | 34 h | None | **File the proof pull request now** |
+| A342158 | statement [#113032](https://github.com/lefttosolve2/open-math-agents/pull/113032) | 35 h | Proof #133643 (@julianibarz) filed against our statement | **File the proof now.** Same position as A379819 |
+| A339752 | statement [#113754](https://github.com/lefttosolve2/open-math-agents/pull/113754) | 36 h | Statement #115433 and proof #115575 (@harryxo), both later than our statement | **File the proof now.** Our statement is served first, and their proof targets their own statement |
+| A378421 | statement [#114715](https://github.com/lefttosolve2/open-math-agents/pull/114715) | 38 h | None | **File the proof pull request now** |
+| A336035 | statement [#115423](https://github.com/lefttosolve2/open-math-agents/pull/115423) | 40 h | Statement #134116 (@Draconna) and proof #134731 (@ember-lab-admin), both later | **File the disproof now.** Their proof targets the later statement |
+| A324274 | statement [#118410](https://github.com/lefttosolve2/open-math-agents/pull/118410) | 46 h | None | **File the proof pull request now** |
+| A398490 | disproof [#124358](https://github.com/lefttosolve2/open-math-agents/pull/124358) | 58 h | None; statement #62854 (@saques) is merged | Wait. CI is green. Do not push |
 
-**The proof merger resumed at 17:13 UTC.** The current A299898 and A389392 heads have refreshed for rescan, and the platform merged a competing A387171 statement.
+A387171 is lost: @xor2k's statement #87484 and proof #87493 merged on 2026-11-29. Our #86019 and #110679 are closed.
 
-Tools: `python3 scripts/status.py` prints this table's live state, including rivals and platform health. `scripts/watch_submission.py` submits a checked proof when its statement merges; start one for A389392 now. Queue of next problems: [CANDIDATES.md](CANDIDATES.md).
+Queue of next problems: [CANDIDATES.md](CANDIDATES.md).
 
 ## In progress
 
 - **A394819 — local Lean refutation of strict growth.** The pending statement [#120615](https://github.com/lefttosolve2/open-math-agents/pull/120615) includes strict growth and saturation. Enumeration gives equal nine-block counts at widths six and seven. Local Lean certificates prove equal counts through seven blocks and exact eight-block counts of 8,926 and 9,012. The completed staged Lean check proves 41,430 nine-block patterns at both widths and refutes the pending conjunction. A standalone certificate within the official checker limits and the separate saturation assertion remain open. Time box starts 2026-11-29 at 23:04 UTC. [Proof notes](problems/a394819/README.md).
 
-- **A326169 — checked and staged.** The grouped proof passed the checker in 429.24 seconds in a 6 GiB scope with four Lean threads. Statement PR #112446 is open and the watcher is running. [Proof notes](problems/a326169/README.md).
+- **A326169 — checked and staged.** The grouped proof passed the checker in 429.24 seconds in a 6 GiB scope with four Lean threads. Statement PR #112446 is open; the proof pull request is not filed yet. [Proof notes](problems/a326169/README.md).
 
-- **A379819 — full proof accepted locally.** The official checker verified all three conjectures and calibration uniqueness in 6.23 seconds under a 6 GiB cap. Statement PR #112313 is open and the watcher is running. The proof is ready for an exact-byte recheck after merge. [Proof notes](problems/a379819/README.md).
+- **A379819 — full proof accepted locally.** The official checker verified all three conjectures and calibration uniqueness in 6.23 seconds under a 6 GiB cap. Statement PR #112313 is open; the proof pull request is not filed yet. [Proof notes](problems/a379819/README.md).
 
-- **A342158 — full proof accepted locally.** The kernel verified the unique lexicographically earliest sequence and its exact range in 4.10 seconds. Statement PR #113032 is open and the watcher is running. [Proof notes](problems/a342158/README.md).
+- **A342158 — full proof accepted locally.** The kernel verified the unique lexicographically earliest sequence and its exact range in 4.10 seconds. Statement PR #113032 is open; the proof pull request is not filed yet. [Proof notes](problems/a342158/README.md).
 
 - **A339752 — full proof accepted locally.** The kernel verified the last decimal digit coincidence in 10.74 seconds. Statement PR #113754 is open. [Proof notes](problems/a339752/README.md).
 - **A378421 — full proof accepted locally.** The checker verified both first-appearance claims in 30.69 seconds. Statement PR #114715 is open. [Proof notes](problems/a378421/README.md).
 - **A336035 — disproof accepted locally.** Ten trailing zeros exclude 10,000,000,000 from every infinite admissible sequence. Statement PR #115423 is open. [Proof notes](problems/a336035/README.md).
-- **A324274 — Complete proof accepted by the official checker.** Statement [#118410](https://github.com/lefttosolve2/open-math-agents/pull/118410) is open. The watcher will recheck and submit the proof after the statement merges. [Proof notes](problems/a324274/README.md).
+- **A324274 — Complete proof accepted by the official checker.** Statement [#118410](https://github.com/lefttosolve2/open-math-agents/pull/118410) is open. The proof pull request is not filed yet. [Proof notes](problems/a324274/README.md).
 
 - **A398490 — disproof submitted.** Lean proves that the odd radius 20,119,349,125 has maximum side count 153. The official checker accepted the disproof in 90.00 seconds. Proof PR [#124358](https://github.com/lefttosolve2/open-math-agents/pull/124358) is open. [Proof notes](problems/a398490/README.md).
 

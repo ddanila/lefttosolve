@@ -29,7 +29,13 @@ The standing rules are in [GOAL.md](GOAL.md). These are the lessons behind them;
 - Watcher health is part of monitoring: a started watcher is not a submitted proof. ([watcher stop](#a273385-watcher-stop-and-a265284-shorter-proof-follow-up), [stops](#resolve-watcher-stops-promptly-and-pin-only-executed-tools))
 - When a rival merges first, measure with `tools/prooflen.py` before giving up. At least 5% and 20 counted characters shorter qualifies as a replacement, submitted by modifying the merged file in the same pull request. ([A265284](#a273385-watcher-stop-and-a265284-shorter-proof-follow-up))
 - A solved parent does not close merged reduction steps. ([steps](#a-solved-parent-does-not-close-merged-reduction-steps))
-- Before refreshing a pull request that passed the two-hour rescan window, check that the platform is merging anything. On 2026-11-29 it was not, and refreshes achieved nothing.
+
+**The queue (2026-11-30)**
+
+- The merger serves accepted pull requests in filing order, and filing order decides first-solve credit. With about 48,000 pull requests waiting and 490 served an hour, a new one waited four days. ([queue](#2026-11-30-the-queue-decides-not-the-proof))
+- File the proof pull request seconds after the statement pull request, then re-trigger it once when the statement merges. Waiting for the statement before filing the proof cost us A387171.
+- Do not refresh a waiting pull request. A push is a new head that needs a new check; it does not move the pull request forward.
+- No merges for a day is the normal state now, not a sign of a problem on our side.
 
 **Picking (2026-11-29)**
 
@@ -366,3 +372,28 @@ provide provenance rather than a permanent barrier to unrelated upstream updates
   checkout. The local checker uses `data`, `reductions`, `statements`
   and `tools`, plus the one submitted proof file. A full temporary
   checkout can exhaust filesystem capacity before the checker starts.
+
+# 2026-11-30: the queue decides, not the proof
+
+Recorded 2026-11-30 at 08:00 UTC, after a night in which eight complete proofs were prepared and nothing merged.
+
+## What happened
+
+- Between 17:00 UTC on 29 November and 08:00 UTC on 30 November we filed eight statements with locally accepted proofs (A389392, A379819, A326169, A339752, A378421, A336035, A342158, A324274) and one disproof (A398490, #124358). Only statement #78391 merged in that time.
+- The cause was not on our side. The merger's frontier was at about #95981, a pull request filed 17 hours 47 minutes earlier, with 48,000 pull requests filed after it. From 23:23 to 07:41 UTC the frontier advanced from #91840 to #95883, about 490 numbers an hour, while new pull requests arrived at about 2,300 an hour (#120000 at 21:14 UTC, #140000 at 05:55 UTC).
+- The platform's `tools/merger_loop.sh` says so directly: verdicts go "oldest pull request first (the filing order decides who solves a problem first)". A batch checker (`.github/workflows/batch-check.yml`) now answers pull requests by head commit, so most of ours show no per-pull-request CI run. That is expected.
+- We refreshed heads several times with empty commits because of the old two-hour rescan rule. Under the batch checker a new head only needs a new check. It cannot move a pull request forward.
+- **How we lost A387171.** @xor2k filed statement #87484 and proof #87493 six seconds apart at 11:52 UTC on 29 November, twenty minutes after our statement #86019. Their statement merged at 17:21 UTC; they pushed a commit titled "Re-trigger CI check ... after statement merged" at 19:35 UTC and the proof merged at 21:29 UTC, two hours later, because #87493 was far behind the frontier and was served at once. We waited for a statement to merge before filing a proof; our adapted proof was #110679, tens of thousands of numbers later.
+- **Rivals prove pending statements.** @julianibarz filed proofs #132179 and #133643 whose text says "statement pending in #112313" and "#113032", which are our statements, about seven hours after we filed them. Our proofs for those problems were complete at the time but not filed, so theirs have the lower numbers.
+
+## Changes to our workflow
+
+1. **File statement and proof back to back.** The proof's first check fails because the statement is not on `main`; when the statement merges, push one re-trigger commit. `scripts/watch_submission.py --run --file-now --statement-pr N` does this.
+2. **Never push to a waiting pull request** except to change its content or for that one re-trigger.
+3. **Measure the queue, not the silence.** `scripts/status.py` prints the frontier, the backlog and each pull request's distance from the frontier. Act on a pull request only when the frontier has passed it without a verdict.
+4. **Any open rival proof is ahead of us**, however old, as long as it can still be accepted. The 8-hour "no active work" rule is replaced in GOAL.md.
+5. **If a different statement merges, push the adapted proof to the existing proof pull request** to keep its number.
+6. **Local checking is the only fast feedback.** Use the exact official checker and limits before filing; a rejection is found out days later.
+7. **Expect results days after the work.** Keep picking and filing; review outcomes when the frontier reaches them.
+
+Evidence: platform `tools/merger_loop.sh`, `tools/backlog_pass.sh`, `tools/merger_priority.txt` and `.github/workflows/check-proof.yml` at upstream `main` on 2026-11-30; pull requests #87484, #87493, #132179, #133643.

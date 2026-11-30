@@ -7,14 +7,19 @@ One watcher for every problem; it replaces the per-problem copies.
       --statement statements/oeis-a387171.lean --body problems/a387171/submission/proof-pr.md --run
 
   --check-only   run the current official checker on the proof against upstream main; submit nothing
-  --run          wait for the statement, check, open the proof pull request, monitor for 48 hours
+  --run          wait for the statement, check, open the proof pull request, monitor
+  --run --file-now --statement-pr N
+                 open the proof pull request at once, while our statement N is still pending, so the proof
+                 keeps an early place in the merger's filing-order queue; when the statement merges, recheck
+                 against the merged bytes and push one re-trigger commit. This is the normal way to publish.
 
 Rules it follows (GOAL.md, LESSONS.md):
 - A platform tool update triggers a fresh official check. It never stops the watcher.
 - With --statement, only that exact statement is accepted; other bytes on main stop the watcher.
 - A proof already on main stops the watcher unless ours qualifies as a shorter replacement
   (platform tools/prooflen.py); then ours is submitted as a modification of that file.
-- It refreshes a stale pull request only with --refresh-stale, and only while the platform is merging.
+- It never pushes to an open pull request except the single re-trigger after the statement merges:
+  every push is a new head that the platform must check again. --refresh-stale exists but is off.
 - Every stop writes its reason to .oma/watch/<id>/status.json, shown by scripts/status.py.
 """
 import argparse
@@ -175,6 +180,9 @@ class Watcher:
         self.body_src = (ROOT/args.body).resolve() if args.body else None
         self.catalog_problem = args.catalog_problem
         self.refresh_stale = args.refresh_stale
+        self.file_now = args.file_now
+        self.days = args.days
+        self.statement_pr = args.statement_pr
         self.proof = f'proofs/{self.id}.lean'
         self.statement, self.reduction = required_paths(self.id)
         self.state = ROOT/'.oma/watch'/self.id
@@ -271,6 +279,8 @@ class Watcher:
             shutil.copytree(self.platform/directory, dest/directory)
         for path in (self.statement, self.reduction):
             data = self.git_show(path) if path else None
+            if data is None and path == self.statement and self.statement_src and self.file_now:
+                data = self.statement_src.read_bytes()  # our statement is still pending
             if data is not None:
                 (dest/path).parent.mkdir(exist_ok=True)
                 (dest/path).write_bytes(data)
@@ -317,6 +327,10 @@ class Watcher:
             if text.startswith('#'):
                 text = text.split('\n', 1)[1].lstrip()
         note = '\n\nChecked against the exact file on main with the current official checker.\n'
+        if details.get('pending'):
+            note = (f'\n\nStatement pending in #{self.statement_pr}. Filed alongside it and checked locally against '
+                    'those exact bytes with the current official checker; the check will be re-triggered when the '
+                    'statement merges.\n')
         if details.get('main_len'):
             note += (f'\nShorter replacement: {details["our_len"]} counted characters against '
                      f'{details["main_len"]} on main (tools/prooflen.py).\n')
@@ -365,12 +379,39 @@ class Watcher:
         except Exception:
             return False
 
-    def refresh(self, url):
-        """Push an empty commit so the merger rescans an untouched pull request."""
+    def await_statement(self, url, deadline):
+        """Our proof is filed early. When the statement merges: recheck, then push one re-trigger commit."""
+        expected = sha(self.statement_src.read_bytes())
+        while time.time() < deadline:
+            info = self.run(['gh', 'pr', 'view', url, '--json', 'state,mergedAt'], required=False)
+            if info.returncode == 0 and json.loads(info.stdout)['state'] != 'OPEN':
+                self.stop('closed', url=url, reason='Our early proof pull request is no longer open')
+                return False
+            if self.fetch():
+                statement = self.git_show(self.statement)
+                if statement is not None and sha(statement) != expected:
+                    self.stop('statement_changed', url=url, reason='A different statement merged. Adapt the proof and '
+                              'push it to the same branch: that keeps this pull request and its place in the queue')
+                    return False
+                if statement is not None:
+                    self.save('checking', url=url)
+                    accepted, verdict = self.official_check()
+                    if not accepted:
+                        self.stop('check_failed', url=url, reason=str(verdict.get('reason', 'no verdict')))
+                        return False
+                    self.refresh(url, 'Re-trigger the check now that the statement is on main (no content change)')
+                    return True
+            self.save('filed_waiting_for_statement', url=url)
+            time.sleep(120)
+        self.stop('waiting_expired', url=url)
+        return False
+
+    def refresh(self, url, message='Refresh for the merger rescan (no content change)'):
+        """Push an empty commit: a new head, which the platform checks again."""
         info = json.loads(self.run(['gh', 'pr', 'view', url, '--json', 'headRefName,headRefOid']).stdout)
         self.run(['git', 'fetch', 'origin', info['headRefName']], timeout=900)
         self.run(['git', 'checkout', '--detach', info['headRefOid']])
-        self.run(['git', 'commit', '--allow-empty', '-m', 'Refresh for the merger rescan (no content change)'])
+        self.run(['git', 'commit', '--allow-empty', '-m', message])
         self.run(['git', 'push', 'origin', f'HEAD:refs/heads/{info["headRefName"]}'], timeout=900)
 
     def monitor(self, url, deadline, refreshes=0):
@@ -413,7 +454,7 @@ class Watcher:
         self.setup()
         lock = (self.state/'lock').open('w')
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        deadline = time.time()+48*3600
+        deadline = time.time()+self.days*86400
         status = self.state/'status.json'
         if status.exists():
             old = json.loads(status.read_text())
@@ -423,12 +464,28 @@ class Watcher:
             if old.get('url') and old['phase'] == 'proof_submitted':
                 self.monitor(old['url'], deadline, old.get('refreshes', 0))
                 return
+            if old.get('url') and old['phase'] == 'filed_waiting_for_statement':
+                if self.await_statement(old['url'], deadline):
+                    self.monitor(old['url'], deadline)
+                return
         while time.time() < deadline:
             if not self.fetch():
                 self.save('waiting_for_network')
                 time.sleep(120)
                 continue
             phase, details = self.observe()
+            if phase == 'waiting_for_statement' and self.file_now:
+                assert self.statement_src and self.statement_pr, '--file-now needs --statement and --statement-pr'
+                self.save('checking', **details)
+                accepted, verdict = self.official_check()
+                if not accepted:
+                    self.stop('check_failed', reason=str(verdict.get('reason', 'no verdict')), **details)
+                    return
+                url = self.submit(dict(details, pending=True))
+                self.save('filed_waiting_for_statement', url=url, **details)
+                if self.await_statement(url, deadline):
+                    self.monitor(url, deadline)
+                return
             if phase.startswith('waiting'):
                 self.save(phase, **details)
                 time.sleep(60)
@@ -469,6 +526,10 @@ def main():
                         help='the statement lives in formal-conjectures, so no statements/ file is needed')
     parser.add_argument('--refresh-stale', action='store_true',
                         help='push an empty commit when the pull request is untouched for two hours (at most three times)')
+    parser.add_argument('--file-now', action='store_true',
+                        help='open the proof pull request now, before our pending statement merges')
+    parser.add_argument('--statement-pr', type=int, help='number of our pending statement pull request')
+    parser.add_argument('--days', type=float, default=7, help='how long to keep watching (the queue can take days)')
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--run', action='store_true')
     mode.add_argument('--check-only', action='store_true')

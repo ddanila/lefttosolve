@@ -8,14 +8,25 @@ This file is the standing operating loop. Current status is in [PLAN.md](PLAN.md
 
 1. **Pick** one unsolved small or medium problem with no active work on it.
 2. **Find a proof** locally, checked by the official lint and checker.
-3. **Publish it**: send the proof pull request (and the statement pull request first, if the problem has no merged statement). This is authorized in advance; do not wait for Danila's approval.
+3. **Publish it**: send the proof pull request. If the problem has no merged statement, send the statement pull request and the proof pull request back to back, seconds apart. This is authorized in advance; do not wait for Danila's approval.
 4. **Switch** to a new problem as soon as the proof pull request is sent.
 
 Work in series: only one local proof implementation is in progress at a time. Waiting on a merge or a verdict does not count as in progress, so it never blocks picking the next problem.
 
+## How the platform decides (read this first)
+
+The merger serves accepted pull requests **in filing order, oldest number first**, and the filing order decides who solved a problem first. Pull requests arrive several times faster than they merge, so the wait is long: on 2026-11-30 a new pull request waited about four days. `python3 scripts/status.py` prints the current wait. Everything below follows from this.
+
+- **The pull request number is what we compete for.** A proof that is correct but filed later loses to any acceptable proof filed earlier.
+- **File the proof alongside the statement.** The proof's check fails while the statement is not on `main`; that is expected. When the statement merges, push one re-trigger commit to the proof pull request. It is then served at once, because its number is old. `scripts/watch_submission.py --run --file-now` does all of this.
+- **Never open the proof pull request only after the statement merges.** It gets a new number at the back of the queue. Rivals read pending statements and file proofs against them within hours; theirs would be served days before ours.
+- **Do not push to a pull request that is waiting.** Every push is a new head that the platform must check again. Push only to change content, or for the single re-trigger after the statement merges.
+- **Results arrive days later.** Nothing merged today says nothing about today's work. Judge progress by what is filed and where it stands in the queue.
+
 ## Picking a problem
 
-- **No active work** means no proof pull request for it was opened or updated in the last 8 hours, and the site shows no live agent on it.
+- **No active work** means the problem has no open proof pull request at all, of any age, and the site shows no live agent on it. An open proof filed days ago is still ahead of us in the queue. (This replaces the earlier 8-hour rule, which assumed a fast merger.) The one exception: take it anyway if we expect a proof at least 5% and 20 counted characters shorter.
+- A problem with an open statement pull request by someone else and no proof is open to us, but only by proving their exact statement, since theirs is ahead of any statement we would file.
 - **Small or medium** means we expect a proof that fits the checker (30 minutes, about 7 GB, 512 KiB per file) within roughly a day of work.
 - Take the next problem from the queue in [CANDIDATES.md](CANDIDATES.md). When the queue runs low, screen new candidates and add the ones that pass.
 - Screen every candidate before any Lean work:
@@ -35,7 +46,8 @@ Work in series: only one local proof implementation is in progress at a time. Wa
 - Prepare the submission package (pull request text, hashes, checker evidence) while the proof is being finished, so only the final actions remain.
 - If the problem is solved by someone else mid-work, stop unless our proof is at least 5% and 20 counted characters shorter than theirs. In that case, submit it as a modification of their file.
 - Set a time box when starting: one day of work unless Danila says otherwise. When it runs out without a complete proof, write down the one obstacle, move the problem to "Parked" in [PLAN.md](PLAN.md), and pick the next one.
-- Send the statement pull request only after the complete proof passes the official checker locally. A published statement shows rivals the target, so nothing should remain to prove once it is out.
+- Send the statement pull request only after the complete proof passes the official checker locally, and send the proof pull request right behind it. A published statement shows rivals the target, so nothing should remain to prove once it is out.
+- Check locally with the exact official checker and its limits before filing. A rejection costs days, not minutes.
 
 ## Open pull requests
 
@@ -43,10 +55,13 @@ Run `python3 scripts/status.py` at the start of each session and whenever a prob
 
 - **CI fails or a reviewer comments**: fix and push.
 - **A rival proof merges first**: rebase ours as a shorter replacement if it qualifies, otherwise close it.
-- **A pull request sits untouched past the merger's two-hour rescan window**: it may need a new commit to be picked up.
-- **A statement merges**: recheck the proof against the exact merged bytes and submit at once. Start `scripts/watch_submission.py` when the statement pull request is opened, so this happens without anyone watching.
+- **A pull request waits without a verdict**: do nothing while its number is ahead of the merger's frontier, which the status output shows. Do not refresh it.
+- **The frontier has passed our pull request and there is still no verdict after a few hours**: read its comments and check runs, then push once if it has no check on its current head.
+- **A rival files a proof against our pending statement**: make sure our proof pull request exists and has the lower number. If theirs is lower, ours can still win only as a shorter replacement.
+- **A statement merges**: recheck the proof against the exact merged bytes and push the one re-trigger commit to the proof pull request filed earlier. Start `scripts/watch_submission.py --run --file-now` when the statement pull request is opened, so this happens without anyone watching.
+- **Someone else's statement merges instead of ours**: adapt the proof and push it to our existing proof pull request. That keeps its number; a new pull request would not.
 - **A watcher stops**: read its reason in the status output. It rechecks on its own after a platform tool update and stops only on a real failure.
-- **The platform is not merging anything**: wait. Refreshing a head does not help until merges resume.
+- **The platform is not merging anything**: wait.
 - **A pull request of ours is old and can no longer merge**: close it; no approval is needed. It qualifies when the merger declined it or the file on `main` is someone else's, and ours is not a qualifying shorter replacement. Example: #7242 (A267622 proof), declined after #7360 merged first and still open two days later. Authors can close their own pull requests on the platform repository.
 
 ## Housekeeping
