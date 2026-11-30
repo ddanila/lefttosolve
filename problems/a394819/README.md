@@ -1986,6 +1986,13 @@ The standalone process was killed at the 6 GiB cap after about
 durable phase markers for the width-six child and root checks
 and width-seven root and coverage checks.
 
+Use `generate_compact_ordinal_root.py 7 --cache --delta-targets`
+to encode duplicate targets as successive differences. Lean's
+evaluator reconstructed the same 15,790 source-target pairs in
+the same chunks. The generated width-seven module shrank from
+89,061 to 53,458 bytes. The capped diagnostic still uses the
+earlier fixed-width targets.
+
 The capped timing diagnostic recorded 22 min 15 s for width-six
 ordering. It entered width-seven ordering before the diagnostic
 timeout. Its timings come from the instrumented Lean run rather

@@ -11,16 +11,21 @@ def representative_chunks(representatives, chunk_size=24):
         yield f"repChunk {first} {len(rest)} {encode_deltas(rest, first):#x}"
 
 
-def duplicate_chunks(duplicates):
+def duplicate_chunks(duplicates, delta_targets=False):
     size = 48
     for start in range(0, len(duplicates), size):
         batch = duplicates[start:start + size]
         first, last = batch[0][0], batch[-1][0]
-        targets = sum(target << (16 * index) for index, (_, target) in enumerate(batch))
-        yield f"dupChunk {first} {last - first + 1} {len(batch)} {targets:#x}"
+        if delta_targets:
+            first_target, *rest = [target for _, target in batch]
+            payload = encode_deltas(rest, first_target)
+            yield f"dupChunk {first} {last - first + 1} {len(batch)} {first_target} {payload:#x}"
+        else:
+            targets = sum(target << (16 * index) for index, (_, target) in enumerate(batch))
+            yield f"dupChunk {first} {last - first + 1} {len(batch)} {targets:#x}"
 
 
-def emit(width, use_cache, sections, rep_chunk_size=24):
+def emit(width, use_cache, sections, rep_chunk_size=24, delta_targets=False):
     children = f"FaroNineRecursiveChildrenW{width}"
     namespace = f"FaroCompactRootGroupsW{width}"
     count, reps, duplicates = ordinal_certificate(9, width)
@@ -40,14 +45,19 @@ def emit(width, use_cache, sections, rep_chunk_size=24):
         entries = list(representative_chunks(reps, rep_chunk_size))
         group_size = 5
     else:
-        if count > 2**16:
+        if not delta_targets and count > 2**16:
             raise ValueError("duplicate target does not fit its 16-bit field")
         mask = sum(1 << ordinal for ordinal, _ in duplicates)
         print(f"def sourceMask : Nat := {mask:#x}\n")
-        print("def dupChunk (first span count payload : Nat) : List (Nat × Nat) :=")
-        print("  (((List.range span).map (· + first)).filter sourceMask.testBit).zip")
-        print("    (decodeOrdinalFields 16 count payload)\n")
-        entries = list(duplicate_chunks(duplicates))
+        if delta_targets:
+            print("def dupChunk (first span count firstTarget payload : Nat) : List (Nat × Nat) :=")
+            print("  (((List.range span).map (· + first)).filter sourceMask.testBit).zip")
+            print("    (firstTarget :: decodeOrdinalDeltas (count - 1) firstTarget payload)\n")
+        else:
+            print("def dupChunk (first span count payload : Nat) : List (Nat × Nat) :=")
+            print("  (((List.range span).map (· + first)).filter sourceMask.testBit).zip")
+            print("    (decodeOrdinalFields 16 count payload)\n")
+        entries = list(duplicate_chunks(duplicates, delta_targets))
         group_size = 4
 
     groups = []
@@ -184,6 +194,8 @@ if __name__ == "__main__":
                           help="use the certified width-six child ordering shortcut")
     parser.add_argument("--rep-chunk-size", type=int, default=24,
                         help="adjacent comparisons per width-six representative chunk")
+    parser.add_argument("--delta-targets", action="store_true",
+                        help="encode width-seven duplicate targets as first differences")
     args = parser.parse_args()
     if args.fast_order and (not args.checks or args.width != 6):
         parser.error("--fast-order requires width 6 and --checks")
@@ -191,7 +203,9 @@ if __name__ == "__main__":
         parser.error("--shortcut-order requires width 6, --checks and --cache")
     if args.rep_chunk_size < 1 or (args.rep_chunk_size != 24 and (args.checks or args.width != 6)):
         parser.error("a positive --rep-chunk-size other than 24 requires width-six data output")
+    if args.delta_targets and (args.checks or args.width != 7):
+        parser.error("--delta-targets requires width-seven data output")
     if args.checks:
         emit_checks(args.width, args.cache, args.sections, args.fast_order, args.shortcut_order)
     else:
-        emit(args.width, args.cache, args.sections, args.rep_chunk_size)
+        emit(args.width, args.cache, args.sections, args.rep_chunk_size, args.delta_targets)
