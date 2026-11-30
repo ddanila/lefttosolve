@@ -568,6 +568,41 @@ theorem checkOrdinalOrder_sound_of_packed_rows {width blocks : ℕ}
   · rw [firstLength, nextLength, ← firstEq, ← nextEq]
     exact childOrder size first next positive smaller ordered inside
 
+/-- Instantiate an ordinal comparison from certified encoded child rows. -/
+theorem checkOrdinalOrder_sound_of_encoded_rows {width blocks : ℕ}
+    (hw : 0 < width) (blocksBound : blocks ≤ 16) (fields : Array (ℕ × ℕ × ℕ))
+    (keyAt : ℕ → ℕ → ℕ)
+    (matching : ∀ size index, 0 < size → size < blocks →
+      keyAt size index = ordinalEncodedKeyAt width fields size size index)
+    (sound : ∀ size, 0 < size → size < blocks →
+      ((ordinalEncodedRows width fields)[size]!).toList ⊆ (packedJoinTable width size)[size]!)
+    (orderedRows : ∀ size, 0 < size → size < blocks →
+      ((ordinalEncodedRow width fields size).map (packedLexKey (size * width))).IsChain (· < ·))
+    {a b : ℕ}
+    (checked : checkOrdinalOrder width blocks (ordinalEncodedRowSize fields) keyAt a b = true) :
+    packedLexKey (blocks * width)
+        (packedJoinAtOrdinalWith width blocks (ordinalEncodedRowSize fields) keyAt a) <
+      packedLexKey (blocks * width)
+        (packedJoinAtOrdinalWith width blocks (ordinalEncodedRowSize fields) keyAt b) := by
+  apply checkOrdinalOrder_sound_of_packed_rows hw blocksBound
+    (ordinalEncodedRowSize fields) keyAt _ _ checked
+  · intro size index pos smaller inside
+    rw [matching size index pos smaller]
+    apply sound size pos smaller
+    rw [ordinalEncodedRows_entry, List.toList_toArray]
+    exact List.mem_map_of_mem (List.mem_range.mpr inside)
+  · intro size first next pos smaller ordered inside
+    rw [matching size first pos smaller, matching size next pos smaller]
+    have pairwise := List.isChain_iff_pairwise.mp (orderedRows size pos smaller)
+    have firstBound : first < ((ordinalEncodedRow width fields size).map
+        (packedLexKey (size * width))).length := by
+      simpa [ordinalEncodedRow] using ordered.trans inside
+    have nextBound : next < ((ordinalEncodedRow width fields size).map
+        (packedLexKey (size * width))).length := by
+      simpa [ordinalEncodedRow] using inside
+    have order := List.pairwise_iff_getElem.mp pairwise first next firstBound nextBound ordered
+    simpa only [ordinalEncodedRow, List.getElem_map, List.getElem_range] using order
+
 /-- Check each encoded row with structural comparisons justified by
 the checks on its smaller rows. The evaluator can use a proven cache. -/
 theorem ordinalEncodedRows_ordered {width limit : ℕ}
@@ -607,25 +642,9 @@ theorem ordinalEncodedRows_ordered {width limit : ℕ}
       ← evaluateEq, List.map_map]
     apply checkOrdinalOrder_chain_sound _ (checks blocks nonbase bounded)
     intro a b checked
-    apply checkOrdinalOrder_sound_of_packed_rows hw (bounded.trans limitBound)
-      (ordinalEncodedRowSize fields) (evalKey blocks) _ _ checked
-    · intro size index pos smaller inside
-      rw [matching blocks size index pos smaller]
-      apply sound size pos (by omega)
-      rw [ordinalEncodedRows_entry, List.toList_toArray]
-      exact List.mem_map_of_mem (List.mem_range.mpr inside)
-    · intro size first next pos smaller ordered inside
-      rw [matching blocks size first pos smaller, matching blocks size next pos smaller]
-      have chain := ih size smaller pos (by omega)
-      have pairwise := List.isChain_iff_pairwise.mp chain
-      have firstBound : first < ((ordinalEncodedRow width fields size).map
-          (packedLexKey (size * width))).length := by
-        simpa [ordinalEncodedRow] using ordered.trans inside
-      have nextBound : next < ((ordinalEncodedRow width fields size).map
-          (packedLexKey (size * width))).length := by
-        simpa [ordinalEncodedRow] using inside
-      have order := List.pairwise_iff_getElem.mp pairwise first next firstBound nextBound ordered
-      simpa only [ordinalEncodedRow, List.getElem_map, List.getElem_range] using order
+    exact checkOrdinalOrder_sound_of_encoded_rows hw (bounded.trans limitBound) fields (evalKey blocks)
+      (matching blocks) (fun size pos smaller => sound size pos (by omega))
+      (fun size pos smaller => ih size smaller pos (by omega)) checked
 
 /-- Check adjacent fields in a batch without decoding the rest of the row. -/
 def checkEncodedOrdinalOrderBatch (width blocks : ℕ) (fields : Array (ℕ × ℕ × ℕ))

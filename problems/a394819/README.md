@@ -1952,8 +1952,11 @@ The recursive ordering theorem now uses those membership and order
 facts to justify the checks on the next row, and supports a proven
 key cache. The batched verifier reads adjacent fixed-width fields
 directly and Lean proves coverage of every comparison, including
-the final partial batch. The concrete width-six checks through eight
-blocks are running with 96 comparisons per batch.
+the final partial batch. The first concrete check evaluated all
+the batches for a row together and hit the 6 GiB memory cap. A
+retry checks 96 comparisons at a time with synchronous elaboration.
+One theorem now instantiates both the recursive row checks and
+nine-block root comparisons from encoded child membership and order.
 
 The capped timing diagnostic recorded 22 min 15 s for width-six
 ordering. It entered width-seven ordering before the diagnostic
