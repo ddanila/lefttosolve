@@ -358,3 +358,12 @@ the final canonical word. Lean uses this compatibility to identify
 the four one-block extensions with their disjoint raw templates.
 It now certifies at least `4 * 86 = 344` distinct nine-block
 width-six words with two width-seven neighbors.
+
+Lean verifies the nested split in the shared-expression relation.
+Its two branches coincide at width six and disagree at width seven
+on whether positions 0 and 6 hold the same label. The five split
+templates are injective on their parameters and pairwise disjoint,
+so the certified lower bound at width six is now `5 * 86 = 430`.
+The two widths each have at least 430 vertices of degree at least
+two. The remaining obligation is to bound the degrees and exclude
+any other split or merge.

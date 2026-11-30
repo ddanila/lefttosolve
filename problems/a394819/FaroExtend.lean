@@ -4,13 +4,39 @@ namespace A394819
 
 open OMA.S_oeis_a394819
 
-/-- Place a fresh constant block on either side, then concatenate or shuffle. -/
-def extendWord (n width : ℕ) (prepend shuffle : Bool) (body : List ℕ) : List ℕ :=
-  let fresh := List.replicate width n
-  canonical (if prepend then
-    if shuffle then faro fresh body else fresh ++ body
+/-- Place a constant block on either side, then concatenate or shuffle. -/
+def rawExtendWord (label width : ℕ) (prepend shuffle : Bool) (body : List ℕ) : List ℕ :=
+  let block := List.replicate width label
+  if prepend then
+    if shuffle then faro block body else block ++ body
   else
-    if shuffle then faro body fresh else body ++ fresh)
+    if shuffle then faro body block else body ++ block
+
+def extendWord (n width : ℕ) (prepend shuffle : Bool) (body : List ℕ) : List ℕ :=
+  canonical (rawExtendWord n width prepend shuffle body)
+
+theorem PairedPatterns.extendRawBlock {w w' n : ℕ}
+    (hw : 0 < w) (hw' : 0 < w') (hn : 0 < n)
+    {body body' : List ℕ} (h : PairedPatterns w w' n (canonical body, canonical body'))
+    (label : ℕ) (hf : label ∉ body) (hf' : label ∉ body')
+    (prepend shuffle : Bool) :
+    PairedPatterns w w' (n+1)
+      (canonical (rawExtendWord label w prepend shuffle body),
+       canonical (rawExtendWord label w' prepend shuffle body')) := by
+  have hdisj {width : ℕ} {word : List ℕ} (he : label ∉ word) :
+      (List.replicate width label).Disjoint word := by
+    intro a ha hb
+    exact he (List.eq_of_mem_replicate ha ▸ hb)
+  have hd := hdisj (width := w) hf
+  have hd' := hdisj (width := w') hf'
+  have hb := PairedPatterns.blockRaw w w' label label
+  cases prepend <;> cases shuffle
+  · exact h.concatRaw hw hw' hb hd.symm hd'.symm
+  · exact h.shuffleRaw hw hw' hn (by decide) hb hd.symm hd'.symm (Or.inr (one_dvd _))
+  · simpa only [rawExtendWord, if_true, Bool.false_eq_true, if_false, Nat.add_comm 1 n] using
+      hb.concatRaw hw hw' h hd hd'
+  · simpa only [rawExtendWord, if_true, Nat.add_comm 1 n] using
+      hb.shuffleRaw hw hw' (by decide) hn h hd hd' (Or.inl (one_dvd _))
 
 theorem PairedPatterns.extendBlock {w w' n : ℕ}
     (hw : 0 < w) (hw' : 0 < w') (hn : 0 < n)
@@ -21,22 +47,31 @@ theorem PairedPatterns.extendBlock {w w' n : ℕ}
   obtain ⟨hl, hr⟩ := h.full hw hw'
   have hbase : PairedPatterns w w' n (canonical body, canonical body') := by
     rwa [hl.2, hr.2]
-  have hdisj {width : ℕ} (hp : 0 < width) {word : List ℕ}
-      (hg : word ∈ canonicalFullWords n width) :
-      (List.replicate width n).Disjoint word := by
-    intro a ha hb
-    have he := List.eq_of_mem_replicate ha
-    have hlt := generated_label_lt hp hg.1.1 hb
-    omega
-  have hd := hdisj hw hl
-  have hd' := hdisj hw' hr
-  have hb := PairedPatterns.blockRaw w w' n n
+  have hf : n ∉ body := fun hm => (Nat.lt_irrefl n) (generated_label_lt hw hl.1.1 hm)
+  have hf' : n ∉ body' := fun hm => (Nat.lt_irrefl n) (generated_label_lt hw' hr.1.1 hm)
+  exact hbase.extendRawBlock hw hw' hn n hf hf' prepend shuffle
+
+theorem rawExtendWord_mem {width n label a : ℕ} (hw : 0 < width) (hn : 0 < n)
+    {body : List ℕ} (hlen : body.length = n*width)
+    (prepend shuffle : Bool) (ha : a ∈ rawExtendWord label width prepend shuffle body) :
+    a = label ∨ a ∈ body := by
+  let block := List.replicate width label
+  have hp : 0 < body.length := hlen ▸ Nat.mul_pos hn hw
+  have hb : 0 < block.length := by simpa [block] using hw
+  have hd : block.length ∣ body.length := by
+    simp only [block, List.length_replicate, hlen]
+    exact dvd_mul_left _ _
+  have leftMem (hm : a ∈ block ++ body) : a = label ∨ a ∈ body := by
+    rcases List.mem_append.mp hm with h | h
+    · exact Or.inl (List.eq_of_mem_replicate h)
+    · exact Or.inr h
+  have rightMem (hm : a ∈ body ++ block) : a = label ∨ a ∈ body :=
+    leftMem (List.perm_append_comm.mem_iff.mp hm)
   cases prepend <;> cases shuffle
-  · exact hbase.concatRaw hw hw' hb hd.symm hd'.symm
-  · exact hbase.shuffleRaw hw hw' hn (by decide) hb hd.symm hd'.symm (Or.inr (one_dvd _))
-  · simpa only [extendWord, if_true, Bool.false_eq_true, if_false, Nat.add_comm 1 n] using hb.concatRaw hw hw' hbase hd hd'
-  · simpa only [extendWord, if_true, Bool.false_eq_true, if_false, Nat.add_comm 1 n] using
-      hb.shuffleRaw hw hw' (by decide) hn hbase hd hd' (Or.inl (one_dvd _))
+  · exact rightMem ha
+  · exact rightMem ((faro_perm body block hp hb (Or.inr hd)).mem_iff.mp ha)
+  · exact leftMem ha
+  · exact leftMem ((faro_perm block body hb hp (Or.inl hd)).mem_iff.mp ha)
 
 theorem extendWord_injOn {n width : ℕ} (hw : 0 < width) (hn : 0 < n)
     (prepend shuffle : Bool) :

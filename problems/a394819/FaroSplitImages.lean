@@ -164,6 +164,37 @@ private theorem splitExtension_family_eq {i j : Fin 4} {left right : List ℕ}
   · exact splitTemplate_canonical_ne (show i.castSucc < j.castSucc from h) hleft hright hb hb' he
   · exact splitTemplate_canonical_ne (show j.castSucc < i.castSucc from h) hright hleft hb' hb he.symm
 
+theorem splitTemplate_extension_two_neighbors (family : Fin 4) {body : List ℕ}
+    (hb : body ∈ canonicalFullWords 5 6) :
+    ∃ first second : List ℕ, first ≠ second ∧
+      PairedPatterns 6 7 9 (canonical (splitTemplate family.castSucc body 5 6 7 8), first) ∧
+      PairedPatterns 6 7 9 (canonical (splitTemplate family.castSucc body 5 6 7 8), second) := by
+  rw [splitTemplate_extension family hb]
+  exact widthSixExtension_two_neighbors _ _ hb
+
+theorem splitTemplate_injOn (family : Fin 5) :
+    Set.InjOn (fun body => canonical (splitTemplate family body 5 6 7 8))
+      (canonicalFullWords 5 6) := by
+  intro left hl right hr he
+  change canonical (splitTemplate family left 5 6 7 8) =
+    canonical (splitTemplate family right 5 6 7 8) at he
+  by_cases h : family.val < 4
+  · let i : Fin 4 := ⟨family.val, h⟩
+    have hf : i.castSucc = family := Fin.ext rfl
+    rw [← hf, splitTemplate_extension i hl, splitTemplate_extension i hr] at he
+    obtain ⟨first, _, _, hp, _⟩ := widthSixEightBlockRotation_two_neighbors hl
+    obtain ⟨second, _, _, hq, _⟩ := widthSixEightBlockRotation_two_neighbors hr
+    have he' := extendWord_injOn (by decide) (by decide) (extendsAtFront i) (extendsByShuffle i)
+      (hp.full (by decide) (by decide)).1 (hq.full (by decide) (by decide)).1 he
+    exact rotation_injOn_canonicalFullWords (by decide) 5 6 7 hl hr he'
+  · have hf : family = (4 : Fin 5) := by
+      apply Fin.ext
+      have := family.isLt
+      change family.val = 4
+      omega
+    rw [hf] at he
+    exact nested_rotation_injOn_canonicalFullWords (by decide) 5 6 7 8 hl hr he
+
 theorem widthSixFourExtensions_twoNeighbor_lowerBound :
     4 * (canonicalFullWords 5 6).encard ≤
       {word | ∃ first second : List ℕ, first ≠ second ∧
@@ -176,14 +207,7 @@ theorem widthSixFourExtensions_twoNeighbor_lowerBound :
     have hi := splitExtension_family_eq hl.2 hr.2 he
     change i = j at hi
     subst j
-    change canonical (splitTemplate i.castSucc left 5 6 7 8) =
-      canonical (splitTemplate i.castSucc right 5 6 7 8) at he
-    rw [splitTemplate_extension i hl.2, splitTemplate_extension i hr.2] at he
-    obtain ⟨first, _, _, hp, _⟩ := widthSixEightBlockRotation_two_neighbors hl.2
-    obtain ⟨second, _, _, hq, _⟩ := widthSixEightBlockRotation_two_neighbors hr.2
-    have he' := extendWord_injOn (by decide) (by decide) (extendsAtFront i) (extendsByShuffle i)
-      (hp.full (by decide) (by decide)).1 (hq.full (by decide) (by decide)).1 he
-    exact Prod.ext rfl (rotation_injOn_canonicalFullWords (by decide) 5 6 7 hl.2 hr.2 he')
+    exact Prod.ext rfl (splitTemplate_injOn i.castSucc hl.2 hr.2 he)
   have hcard : parameters.encard = 4 * (canonicalFullWords 5 6).encard := by
     simp [parameters, Set.encard_prod, Set.encard_univ, ENat.card_eq_coe_fintype_card]
   rw [← hcard, ← hinj.encard_image]
