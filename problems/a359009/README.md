@@ -114,3 +114,17 @@ For a noncentral diameter with center cos(m) exp(iφ), rotate coordinates so tha
 From any point strictly inside the unit disk, the map from a unit-circle point to its ray direction about P is a continuous orientation-preserving bijection. Each ray meets the unit circle at exactly one point, and the orientation follows by moving P continuously to the origin. Consequently a minor arc strictly containing another with disjoint endpoints must have strictly larger directed angular span. They cannot both have span π/2. Hence diameter circles with nested minor arcs have no intersections strictly inside the unit circle.
 
 Together with the exterior restriction, this gives disjoint minor arcs for the remaining interior digon cases and nested minor arcs for the remaining exterior cases.
+
+## Exactly one orbit supported by two circles through the origin
+
+Let n ≥ 8 be divisible by four. For two distinct centers c,d of circles through the origin, let γ be their smaller angular separation. An opposite pair is tangent and gives no digon. Otherwise their second intersection is P = c+d with |P| = √2 cos(γ/2). If γ < π/2, P is outside the unit disk while the origin is inside. Each arc between them on a supporting circle must pass a polygon vertex. If γ = π/2, P is a polygon vertex and the two diameters share that endpoint. The earlier shared-endpoint restriction excludes this pair, since quarter-turn diameters are not neighboring sides for n ≥ 8.
+
+Suppose π/2 < γ ≤ π−4t. Relative to the bisector, the two centers point at angles −γ/2 and γ/2. Choose the next center e beyond d, at γ/2+2t ≤ π/2. There is a unit direction u along the bisector or arbitrarily close on the d side for which
+
+    0 < e·u < min(c·u,d·u).
+
+Indeed at the bisector the two right-hand projections are equal and strictly larger than e·u. If e·u is zero there, a sufficiently small turn towards e makes it positive and preserves the strict upper bounds. The point 2(e·u)u is then on the circle centered at e and strictly inside the lens of c,d.
+
+The lens lies within radius |P| < 1, so a polygon endpoint on the circle centered at e is outside it. Removing the origin leaves that circle connected. The point P is also off the circle centered at e, because along the bisector the radial intersection of that circle is strictly nearer the origin than P. Thus the circle centered at e must cross an open boundary arc of the lens. Since P and the origin are both interior to the unit disk, the lens arcs are the only arcs between them that avoid polygon endpoints. This rules out the pair.
+
+The only remaining separation is γ = π−2t, already shown to give a digon. There are exactly n unordered pairs with this separation, so precisely n digons have two supporting circles through the origin.
