@@ -5,10 +5,9 @@ import argparse
 from generate_ordinal_certificate import encode_deltas, ordinal_certificate
 
 
-def representative_chunks(representatives):
-    size = 24
-    for start in range(0, len(representatives) - 1, size):
-        first, *rest = representatives[start:start + size + 1]
+def representative_chunks(representatives, chunk_size=24):
+    for start in range(0, len(representatives) - 1, chunk_size):
+        first, *rest = representatives[start:start + chunk_size + 1]
         yield f"repChunk {first} {len(rest)} {encode_deltas(rest, first):#x}"
 
 
@@ -21,7 +20,7 @@ def duplicate_chunks(duplicates):
         yield f"dupChunk {first} {last - first + 1} {len(batch)} {targets:#x}"
 
 
-def emit(width, use_cache, sections):
+def emit(width, use_cache, sections, rep_chunk_size=24):
     children = f"FaroNineRecursiveChildrenW{width}"
     namespace = f"FaroCompactRootGroupsW{width}"
     count, reps, duplicates = ordinal_certificate(9, width)
@@ -38,7 +37,7 @@ def emit(width, use_cache, sections):
     if width == 6:
         print("def repChunk (first count payload : Nat) : List Nat :=")
         print("  first :: decodeOrdinalDeltas count first payload\n")
-        entries = list(representative_chunks(reps))
+        entries = list(representative_chunks(reps, rep_chunk_size))
         group_size = 5
     else:
         if count > 2**16:
@@ -157,10 +156,14 @@ if __name__ == "__main__":
                         help="split root verification into this many sections")
     parser.add_argument("--fast-order", action="store_true",
                         help="reverse the packed width-six keys with fixed masks")
+    parser.add_argument("--rep-chunk-size", type=int, default=24,
+                        help="adjacent comparisons per width-six representative chunk")
     args = parser.parse_args()
     if args.fast_order and (not args.checks or args.width != 6):
         parser.error("--fast-order requires width 6 and --checks")
+    if args.rep_chunk_size < 1 or (args.rep_chunk_size != 24 and (args.checks or args.width != 6)):
+        parser.error("a positive --rep-chunk-size other than 24 requires width-six data output")
     if args.checks:
         emit_checks(args.width, args.cache, args.sections, args.fast_order)
     else:
-        emit(args.width, args.cache, args.sections)
+        emit(args.width, args.cache, args.sections, args.rep_chunk_size)

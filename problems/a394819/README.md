@@ -1943,3 +1943,12 @@ The packed-join theorem now derives the actual comparison of the two
 packed root keys from the order of their child words. The ordinal
 address checks and child-row ordering certificates still need to use
 that theorem.
+
+The capped timing diagnostic recorded 22 min 15 s for width-six
+ordering. It entered width-seven ordering before the diagnostic
+timeout. Its timings come from the instrumented Lean run rather
+than the official checker. Generate width-six root data with
+`6 --cache --rep-chunk-size 72` to keep the same representative
+order in larger overlapping chunks. The generated module shrank
+from 81,462 to 48,525 bytes. The larger chunks still need a full
+timing and memory check once the shortcut is integrated.
