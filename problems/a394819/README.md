@@ -1645,3 +1645,12 @@ eight-block chunk arrays passed the shape check. Lean used that
 result to prove equality of the indexed and flattened nine-block
 evaluators for every ordinal at both widths. The comparison
 modules took about six seconds each.
+
+`generate_ordinal_certificate.py 9 6` and the width-seven command
+emit the full representative and duplicate data. The two
+generated sources total 318,233 bytes with explicit source and
+target ordinals in each duplicate record. Lean verified the
+first 192 duplicate witnesses and 192 adjacent representative
+comparisons per width with indexed lookups. Both sample modules
+took about eight seconds. The complete checks are queued in
+174 modules.
