@@ -296,6 +296,25 @@ theorem rootCountsOn_drop (width : ℕ) (row : ℕ → List (List ℕ))
     | nil => simp [rootCountsOn]
     | cons root rest => exact ih rest
 
+/-- Assemble a prefix of the count list from independently checked roots. -/
+theorem rootCountsOn_prefix_of_checked (width : ℕ) (row : ℕ → List (List ℕ))
+    (roots : List RootChoice) (values : List ℕ)
+    (hcheck : ∀ i < values.length, ∃ root rest, roots.drop i = root :: rest ∧
+      rootContributionOn width row root (rest.filter (rootPairCompatible width root))
+        (row root.left) (row root.right) = values[i]!) :
+    (rootCountsOn width row roots).take values.length = values := by
+  apply List.ext_getElem?
+  intro i
+  rw [List.getElem?_take]
+  split
+  · rename_i hi
+    obtain ⟨root, rest, hdrop, hvalue⟩ := hcheck i hi
+    rw [← List.head?_drop, rootCountsOn_drop, hdrop]
+    simp only [rootCountsOn, List.head?_cons, hvalue, getElem!_pos values i hi,
+      List.getElem?_eq_getElem hi]
+  · rename_i hi
+    exact (List.getElem?_eq_none (Nat.le_of_not_lt hi)).symm
+
 section
 
 local instance : DecidableEq RootChoice := fun ⟨i,j,s⟩ ⟨a,b,t⟩ =>

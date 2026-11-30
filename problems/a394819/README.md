@@ -1042,3 +1042,10 @@ widths. Lean verifies that the full proposed split-one right-child
 lists decode to permutations of the actual eight-block rows.
 The split-one counts are still running. Packed batches for the
 other eight roots in the first-ten comparison are also staged.
+
+Lean now has an assembly lemma for the first-ten prefix from
+individual checked counts. It also verifies a direct packed lookup
+for a concatenation root. That check splits the word and subtracts
+the label offset from the tail, then checks both children and the
+tail round trip. A split-one sample is comparing this evaluator
+with the existing canonicalizing lookup.

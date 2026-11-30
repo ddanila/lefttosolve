@@ -237,4 +237,37 @@ theorem rootAcceptedPackedOn_eq {width i j modulus : ℕ} (hw : 0 < width)
     packedChildContains_spec hw hi hib lefts hl, packedChildContains_spec hw hj hjb rights hr,
     List.contains_iff_mem, mem_patternTable hw i hi, mem_patternTable hw j hj]
 
+/-- A concatenation can extract its children by slicing and subtracting the label shift. -/
+def concatAcceptedPackedOn (width i j modulus : ℕ)
+    (lefts rights : Array (List ℕ)) (word : List ℕ) : Bool :=
+  let left := word.take (i*width)
+  let tail := word.drop (i*width)
+  let right := tail.map (· - i)
+  packedChildContains width i modulus lefts left &&
+    packedChildContains width j modulus rights right &&
+    (right.map (· + i) == tail)
+
+theorem concatAcceptedPackedOn_eq {width i j modulus : ℕ} (hw : 0 < width)
+    (hi : 0 < i) (hj : 0 < j) (hib : i ≤ 16) (hjb : j ≤ 16)
+    (lefts rights : Array (List ℕ))
+    (hl : ∀ key, key ∈ lefts[key % modulus]! ↔ key ∈ (packedJoinTable width i)[i]!)
+    (hr : ∀ key, key ∈ rights[key % modulus]! ↔ key ∈ (packedJoinTable width j)[j]!)
+    (word : List ℕ) :
+    concatAcceptedPackedOn width i j modulus lefts rights word =
+      rootAccepted width i j false word := by
+  apply Bool.eq_iff_iff.mpr
+  simp only [concatAcceptedPackedOn, Bool.and_eq_true, beq_iff_eq,
+    packedChildContains_spec hw hi hib lefts hl, packedChildContains_spec hw hj hjb rights hr,
+    rootAccepted_spec hw hi hj, Bool.false_eq_true, false_implies, true_and]
+  constructor
+  · rintro ⟨⟨hleft, hright⟩, he⟩
+    refine ⟨_, hleft, _, hright, ?_⟩
+    simp only [canonicalRootOutput, Bool.false_eq_true, if_false, he, List.take_append_drop]
+  · rintro ⟨left, hleft, right, hright, rfl⟩
+    have hlen := fullLabelWords_length hw hleft.1
+    simp only [canonicalRootOutput, Bool.false_eq_true, if_false, ← hlen,
+      List.take_append_length, List.drop_append_length, List.map_map, Function.comp_def,
+      Nat.add_sub_cancel, and_true]
+    exact ⟨hleft, by simpa using hright⟩
+
 end A394819
