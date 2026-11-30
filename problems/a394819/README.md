@@ -1220,3 +1220,12 @@ fixed-width binary keys and the decision text separately gives
 certificates for the other roots. The staged Lean build still needs
 a way to check the decoded certificates within the platform's
 standalone memory limit.
+
+A kernel-checked width-six batch reuses its certified candidate
+keys and stores only the decisions. Each decision occupies a
+73-bit slot in a hexadecimal natural literal. Survivors store six
+12-bit conflict positions and use the fixed split order 3, 6, 8.
+Rejections store the split and four 12-bit witness positions.
+This reduced the 192-candidate module from 22,782 to 6,661 bytes.
+Lean checked the packed module in 10.63 s at 7,669,872 KiB peak
+RSS. The measurement still exceeds the standalone memory target.
