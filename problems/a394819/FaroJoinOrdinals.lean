@@ -276,6 +276,49 @@ theorem duplicateJoinOrdinal_mem (join : Nat → Nat) (duplicates : List (Nat ×
     {row : List Nat} (covered : join representative ∈ row) : join ordinal ∈ row :=
   duplicateJoinOrdinal_eq join duplicates checked member ▸ covered
 
+/-- Project the duplicate pairs carrying the selected width bit. -/
+def duplicateJoinPairsFor (widthBit : Nat) (tagged : List (Nat × (Nat × Nat))) :
+    List (Nat × Nat) :=
+  tagged.filterMap fun (mask, pair) => if mask.testBit widthBit then some pair else none
+
+/-- Check a shared stream, evaluating each pair at the widths indicated by its two bits. -/
+def checkTaggedDuplicateJoins (first second : Nat → Nat)
+    (tagged : List (Nat × (Nat × Nat))) : Bool :=
+  tagged.all fun (mask, ordinal, representative) =>
+    (!mask.testBit 0 || first ordinal == first representative) &&
+    (!mask.testBit 1 || second ordinal == second representative)
+
+theorem checkTaggedDuplicateJoins_project (first second : Nat → Nat)
+    (tagged : List (Nat × (Nat × Nat)))
+    (checked : checkTaggedDuplicateJoins first second tagged = true) :
+    checkDuplicateJoinOrdinals first (duplicateJoinPairsFor 0 tagged) = true ∧
+      checkDuplicateJoinOrdinals second (duplicateJoinPairsFor 1 tagged) = true := by
+  unfold checkTaggedDuplicateJoins at checked
+  have follows (bit : Nat) (join : Nat → Nat)
+      (holds : ∀ mask ordinal target, (mask, ordinal, target) ∈ tagged →
+        mask.testBit bit = true → (join ordinal == join target) = true) :
+      checkDuplicateJoinOrdinals join (duplicateJoinPairsFor bit tagged) = true := by
+    apply List.all_eq_true.mpr
+    rintro ⟨ordinal, target⟩ member
+    obtain ⟨⟨mask, pair⟩, entry, selected⟩ := List.mem_filterMap.mp member
+    change (if mask.testBit bit then some pair else none) = some (ordinal, target) at selected
+    by_cases chosen : mask.testBit bit = true
+    · simp only [chosen, if_true, Option.some.injEq] at selected
+      subst pair
+      exact holds mask ordinal target entry chosen
+    · simp [chosen] at selected
+  constructor
+  · apply follows 0 first
+    intro mask ordinal target member chosen
+    have both := List.all_eq_true.mp checked _ member
+    simp only [Bool.and_eq_true] at both
+    simpa [chosen] using both.1
+  · apply follows 1 second
+    intro mask ordinal target member chosen
+    have both := List.all_eq_true.mp checked _ member
+    simp only [Bool.and_eq_true] at both
+    simpa [chosen] using both.2
+
 /-- A row of representative keys covers a range of joins if every ordinal is
 a representative or a checked duplicate whose target is a representative. -/
 theorem joinOrdinalRange_subset (join : Nat → Nat) (count : Nat)

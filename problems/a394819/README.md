@@ -1504,3 +1504,15 @@ original streams in 6.39 s at 6,890,060 KiB. Sharing the
 representatives and using a two-bit width tag on each duplicate
 pair saves about 49,728 hexadecimal characters across the
 eight-block certificates.
+
+Lean proves that the tagged duplicate checker implies the original
+check at each width. Three 48-record samples passed, but checking
+both widths together peaked at 12,266,808 KiB RSS. The shared
+encoding can still save source bytes when each projection is
+checked independently.
+
+The longer synchronous width-six single-file run completed in
+387.56 s at 7,865,644 KiB peak RSS. It proves the exact eight-block
+row with the three standard Lean axioms, while still importing
+local support modules and exceeding 7 GiB. The direct-seek
+variant remains in progress.
