@@ -1449,3 +1449,11 @@ stayed below 7 GiB at assembly. Both final theorems use only
 the three standard Lean axioms. The small-row checks and the
 full standalone verification remain above or outside the
 measured resource target.
+
+The six-block ordinal certificate passed at both widths. It covers
+600 joins with 430 representatives and 170 verified duplicates.
+The duplicate and bitmap checks peaked below 7 GiB. Combining
+ordered slice comparisons with direct enumeration through five
+blocks verified exact membership in row six. Those modules used
+7,513,808 and 7,844,500 KiB RSS, reducing the earlier peaks for
+direct certification through row six by about 1 GiB.
