@@ -154,3 +154,9 @@ A floating-point screen put the two candidate intersections on each supporting c
 No exterior pair passed the grid in these odd orders or in the sampled even orders 18, 20, 26, 30, 40, 42, and 50. This is numerical evidence for investigating an exterior exclusion using just the grid.
 
 The [order-151 blocker verifier](check_order151_blockers.py) now certifies those four interruptions with outward-rounded rational intervals. Machin's identity brackets π, the Taylor remainder and a derivative bound enclose the vertex coordinates, and integer square roots enclose the circle intersections. In each record the blocker's power has strictly opposite signs at the two intersections, so it cuts both proposed boundary arcs. Run the file directly with Python 3 and assertions enabled. The grid scan that identified the four records remains floating-point.
+
+## Exhaustive verification at n = 151
+
+The [order-151 grid verifier](check_order151_grid.py) checks every disjoint noncrossing pair after rotating one diameter to (0,j) for 1 ≤ j ≤ 75. Of the 551,300 records, 292,600 have a strictly negative circle-intersection discriminant. For 258,696 records, two marked vertices on one supporting circle lie strictly on opposite sides of its radical axis with the other support, so both arcs between any support intersections are interrupted. The remaining four records have the independently certified blocking circles above.
+
+The script uses floating point to select which certificate to try. Every exclusion is tested with rational intervals and the script fails if a certificate cannot be verified. Run it directly with Python 3 and assertions enabled. Together with the geometric exclusions for shared endpoints and crossing chords, this certifies T(151,2) = 0.
