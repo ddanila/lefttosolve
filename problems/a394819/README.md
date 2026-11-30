@@ -1805,3 +1805,12 @@ A generated standalone draft weighs 521,710 bytes, below the
 catalogue entry for the exact pending statement. The statement
 is still pending, so that catalogue entry is for testing only.
 The first full compilation under a 6 GiB cap is running.
+
+Run `python3 problems/a394819/generate_compact_ordinal_root.py 6`
+or pass `7` to reproduce the grouped nine-block data definitions.
+The output imports the corresponding generated recursive child
+module. Both outputs match the data supplied to the standalone
+checker. The current draft uses 469,459 bytes. Its statement
+matches the pending pull request byte for byte, and the platform
+checker is running against a local catalogue entry on the
+configured formal-conjectures commit.
