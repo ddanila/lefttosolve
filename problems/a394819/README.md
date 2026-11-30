@@ -1560,3 +1560,14 @@ width-six data from 114,481 bytes to 45,106 bytes and the width-seven
 data from 132,584 to 51,350 bytes, including the generated
 declarations. The duplicate check with the compressed width-six
 arrays is running.
+
+The 120-pair check with prefix-compressed width-six children
+passed, taking 80.56 s and 8,870,364 KiB peak RSS. The same
+pairs with literal children took about 18 s in the local
+checker-style run. Prefix decoding saves source at a substantial
+evaluation cost in this use.
+
+Moving the eight-block duplicate checks inside one theorem
+reduced the width-six coverage file from 309,071 to 233,979
+bytes. The grouped variant still hit the local 6 GiB cgroup cap
+under default elaboration.
