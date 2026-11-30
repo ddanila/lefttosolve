@@ -1673,3 +1673,12 @@ representative chunk and one checked duplicate list in 5.89 s
 at 6,853,040 KiB. Lean combines the duplicate checks via
 `List.all_flatten`. The same assembly is queued for each of the
 174 certificate modules.
+
+The full width-six nine-block bitmap check passed. Lean verified
+coverage of all 56,876 join ordinals, that each duplicate target
+is a representative, and that the representative list has 41,430
+entries. The run took 47.53 s and charged 6,373,875,712 bytes to a
+local 6 GiB cgroup with preloaded imports. The width-seven
+counterpart is running. Lean also proves that merging overlapping
+chunks preserves their bitmap and that a flattened bitmap can be
+assembled by taking the union of the chunk bitmaps.

@@ -666,4 +666,63 @@ theorem chain_mergeOverlappingJoinChunks (key : Nat → Nat) (chunks : List (Lis
       simpa only [List.append_assoc, List.singleton_append] using
         hfirst.append_overlap tailChain (by simp)
 
+theorem mem_mergeOverlappingJoinChunks (chunks : List (List Nat))
+    (sizes : ∀ chunk ∈ chunks, 1 < chunk.length)
+    (overlap : chunks.IsChain (fun first next => first.getLast? = next.head?))
+    (ordinal : Nat) :
+    ordinal ∈ mergeOverlappingJoinChunks chunks ↔ ordinal ∈ chunks.flatten := by
+  induction chunks with
+  | nil => simp [mergeOverlappingJoinChunks]
+  | cons first rest ih =>
+    cases rest with
+    | nil => simp [mergeOverlappingJoinChunks]
+    | cons second tail =>
+      have firstExists : first ≠ [] := by
+        have length := sizes first (by simp)
+        intro empty
+        simp [empty] at length
+      let shared := first.getLast firstExists
+      have firstSplit : first.dropLast ++ [shared] = first :=
+        List.dropLast_concat_getLast firstExists
+      have nextHead : second.head? = some shared := by
+        rw [← overlap.rel, ← firstSplit]
+        simp
+      obtain ⟨suffix, suffixEq⟩ := List.head?_eq_some_iff.mp nextHead
+      have sharedInRest : shared ∈ (second :: tail).flatten := by
+        simp [suffixEq]
+      rw [mergeOverlappingJoinChunks, List.mem_append,
+        ih (fun chunk member => sizes chunk (List.mem_cons_of_mem _ member)) overlap.tail]
+      conv_rhs => rw [List.flatten_cons, ← firstSplit]
+      simp only [List.mem_append, List.mem_singleton]
+      constructor
+      · rintro (early | later)
+        · exact Or.inl (Or.inl early)
+        · exact Or.inr later
+      · rintro ((early | rfl) | later)
+        · exact Or.inl early
+        · exact Or.inr sharedInRest
+        · exact Or.inr later
+
+theorem joinOrdinalMask_mergeOverlappingJoinChunks (chunks : List (List Nat))
+    (sizes : ∀ chunk ∈ chunks, 1 < chunk.length)
+    (overlap : chunks.IsChain (fun first next => first.getLast? = next.head?)) :
+    joinOrdinalMask (mergeOverlappingJoinChunks chunks) = joinOrdinalMask chunks.flatten := by
+  apply Nat.eq_of_testBit_eq
+  intro ordinal
+  apply Bool.eq_iff_iff.mpr
+  simpa only [testBit_joinOrdinalMask] using mem_mergeOverlappingJoinChunks chunks sizes overlap ordinal
+
+theorem joinOrdinalMask_append (left right : List Nat) :
+    joinOrdinalMask (left ++ right) = joinOrdinalMask left ||| joinOrdinalMask right := by
+  induction left with
+  | nil => simp [joinOrdinalMask]
+  | cons head tail ih => simp [joinOrdinalMask, ih, Nat.or_assoc]
+
+theorem joinOrdinalMask_flatten (chunks : List (List Nat)) :
+    joinOrdinalMask chunks.flatten =
+      chunks.foldr (fun chunk mask => joinOrdinalMask chunk ||| mask) 0 := by
+  induction chunks with
+  | nil => rfl
+  | cons head tail ih => rw [List.flatten_cons, joinOrdinalMask_append, ih, List.foldr_cons]
+
 end A394819
