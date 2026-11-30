@@ -1150,3 +1150,11 @@ root contributions in the nine-block prefix are the 3-by-6 and
 rejection result on both sides of all 9,012 paired eight-block keys.
 All 86 width-six keys with two neighbors survive. This cross-check
 does not yet have a Lean certificate.
+
+Lean verifies two packed checks for the remaining 1-by-8 shuffle.
+A supplied pair of child slots certifies rejection when its shuffle
+reproduces the candidate key. Two equal labels assigned to opposite
+sides of a competing shuffle mask rule out that competitor.
+Enumeration finds that at either width only 150 surviving
+candidates need a test beyond mask conflicts, with 153 such
+tests in total. The full shuffle certificate remains open.

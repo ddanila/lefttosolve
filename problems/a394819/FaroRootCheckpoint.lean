@@ -345,6 +345,49 @@ theorem packedCutConflict_not_concat {width i j key leftPos rightPos : ℕ}
   rw [hdec, List.getElem?_append_right (by omega : left.length ≤ rightPos), ← hc.2] at h₂
   exact hsep (List.mem_of_getElem? h₁) (List.mem_of_getElem? h₂)
 
+/-- Check two equal labels assigned to opposite sides of a root mask. -/
+def packedMaskConflict (mask : List ℕ) (key leftPos rightPos : ℕ) : Bool :=
+  (mask[leftPos]? == some 0) && (mask[rightPos]? == some 1) &&
+    (key / 16^leftPos % 16 == key / 16^rightPos % 16)
+
+theorem packedMaskConflict_not_root {width i j key leftPos rightPos : ℕ} (hw : 0 < width)
+    (hi : 0 < i) (hj : 0 < j) (hb : i+j ≤ 16) (shuffle : Bool)
+    (hd : shuffle = true → i ∣ j ∨ j ∣ i)
+    (hc : packedMaskConflict (rootMask i j width shuffle) key leftPos rightPos = true) :
+    ¬ ∃ word ∈ rootWords width i j shuffle, packWord word = key := by
+  simp only [packedMaskConflict, Bool.and_eq_true, beq_iff_eq] at hc
+  obtain ⟨⟨hleft, hright⟩, heq⟩ := hc
+  rintro ⟨word, hm, rfl⟩
+  obtain ⟨left, hl, right, hr, rfl⟩ := (mem_rootWords hw hi hj shuffle word).mp hm
+  let result := canonicalRootOutput i shuffle left right
+  have hresult : result ∈ canonicalFullWords (i+j) width := by
+    apply joinPatterns_canonicalFullWords hw hl hr
+    cases shuffle with
+    | false => unfold result canonicalRootOutput joinPatterns; split <;> simp
+    | true =>
+      have he := (canonicalRootOutput_data hw true hd hl hr).2.2.2
+      simpa [result, joinPatterns, hd rfl] using
+        (show canonicalRootOutput i true left right ∈
+          [left ++ right.map (· + i),
+            canonical (OMA.S_oeis_a394819.faro left (right.map (· + i)))] from by
+            simp [he])
+  obtain ⟨tag, htag⟩ := canonicalRootOutput_has_mask hw shuffle hd hl hr
+  change result.map tag = _ at htag
+  change packWord result / 16^leftPos % 16 = packWord result / 16^rightPos % 16 at heq
+  have hp : leftPos < result.length := by
+    simpa only [← htag, List.length_map] using (List.getElem?_eq_some_iff.mp hleft).1
+  have hq : rightPos < result.length := by
+    simpa only [← htag, List.length_map] using (List.getElem?_eq_some_iff.mp hright).1
+  have hdec : unpackWord result.length (packWord result) = result :=
+    unpack_pack (fun _ ha => (generated_label_lt hw hresult.1.1 ha).trans_le hb)
+  have ha := unpackWord_getElem?_digit result.length (packWord result) leftPos hp
+  have hb' := unpackWord_getElem?_digit result.length (packWord result) rightPos hq
+  rw [hdec] at ha hb'
+  rw [← htag, List.getElem?_map, ha] at hleft
+  rw [← htag, List.getElem?_map, hb', ← heq] at hright
+  simp only [Option.map_some, Option.some.injEq] at hleft hright
+  exact (by decide : (0 : ℕ) ≠ 1) (hleft.symm.trans hright)
+
 theorem packedConcatWitness_sound {width i j key : ℕ} (hw : 0 < width)
     (hi : 0 < i) (hj : 0 < j) (hib : i ≤ 16) (hjb : j ≤ 16)
     (lefts rights : Array (List ℕ))
@@ -368,6 +411,45 @@ theorem packedConcatWitness_sound {width i j key : ℕ} (hw : 0 < width)
         (mem_rootWords hw hi hj false _).mpr ⟨left, hleft, right, hright, rfl⟩, ?_⟩
       exact (packedConcatKey_eq width i j left right
         (fullLabelWords_length hw hleft.1) (fullLabelWords_length hw hright.1)).symm.trans h
+
+/-- Verify that a given pair of child slots produces a packed shuffle key. -/
+def packedShuffleWitness (width i j key : ℕ) (lefts rights : Array (List ℕ))
+    (leftPos rightPos : ℕ × ℕ) : Bool :=
+  match (lefts[leftPos.1]!)[leftPos.2]?, (rights[rightPos.1]!)[rightPos.2]? with
+  | some a, some b => (packedJoin width i j a b)[1]? == some key
+  | _, _ => false
+
+theorem packedShuffleWitness_sound {width i j key : ℕ} (hw : 0 < width)
+    (hi : 0 < i) (hj : 0 < j) (hb : i+j ≤ 16) (hd : i ∣ j ∨ j ∣ i)
+    (lefts rights : Array (List ℕ))
+    (hl : ∀ bucket key : ℕ, key ∈ lefts[bucket]! → key ∈ (packedJoinTable width i)[i]!)
+    (hr : ∀ bucket key : ℕ, key ∈ rights[bucket]! → key ∈ (packedJoinTable width j)[j]!)
+    (leftPos rightPos : ℕ × ℕ)
+    (h : packedShuffleWitness width i j key lefts rights leftPos rightPos = true) :
+    ∃ word ∈ rootWords width i j true, packWord word = key := by
+  cases ha : (lefts[leftPos.1]!)[leftPos.2]? with
+  | none => simp [packedShuffleWitness, ha] at h
+  | some a =>
+    cases hc : (rights[rightPos.1]!)[rightPos.2]? with
+    | none => simp [packedShuffleWitness, ha, hc] at h
+    | some b =>
+      simp only [packedShuffleWitness, ha, hc, beq_iff_eq] at h
+      obtain ⟨left, hleft, rfl⟩ := (mem_packedJoinTable hw i hi (by omega) a).mp
+        (hl _ _ (List.mem_of_getElem? ha))
+      obtain ⟨right, hright, rfl⟩ := (mem_packedJoinTable hw j hj (by omega) b).mp
+        (hr _ _ (List.mem_of_getElem? hc))
+      have hlb : ∀ x ∈ left, x < 16 := fun _ hx =>
+        (generated_label_lt hw hleft.1.1 hx).trans_le (by omega)
+      have hrb : ∀ x ∈ right, x+i < 16 := by
+        intro x hx
+        have := generated_label_lt hw hright.1.1 hx
+        omega
+      rw [packedJoin_eq width i j hw hi hj left right (fullLabelWords_length hw hleft.1)
+        (fullLabelWords_length hw hright.1) hlb hrb] at h
+      have he := (canonicalRootOutput_data hw true (fun _ => hd) hleft hright).2.2.2
+      refine ⟨canonicalRootOutput i true left right,
+        (mem_rootWords hw hi hj true _).mpr ⟨left, hleft, right, hright, rfl⟩, ?_⟩
+      simpa [joinPatterns, hd, he] using h
 
 theorem packedConcatAccepted_spec {width i j modulus : ℕ} (hw : 0 < width)
     (hi : 0 < i) (hj : 0 < j) (hib : i ≤ 16) (hjb : j ≤ 16)
