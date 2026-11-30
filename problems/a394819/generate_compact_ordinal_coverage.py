@@ -1,5 +1,7 @@
 """Emit the compact width-seven child-row witnesses and mask checks."""
 
+import argparse
+
 from generate_ordinal_certificate import encode_pairs, ordinal_certificate
 
 
@@ -37,5 +39,44 @@ def emit():
     print("end FaroRecursiveWidthSevenData")
 
 
+def emit_cached_batch(blocks, start):
+    _, _, duplicates = ordinal_certificate(blocks, 7)
+    if start < 0 or start % 96 or start >= len(duplicates):
+        raise ValueError("batch offset must identify a generated duplicate batch")
+    namespace = f"FaroRecursiveWidthSevenB{blocks}C{start}"
+    print(f"""import FaroRecursiveWidthSevenData
+import FaroConcatFactors
+import FaroWidthSevenCache
+
+open A394819 FaroNineRecursiveChildrenW7 FaroRecursiveWidthSevenData
+namespace {namespace}
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem checked :
+    checkDuplicateJoinOrdinals
+      (packedJoinAtOrdinalWith 7 {blocks} (ordinalEncodedRowSize fields)
+        (ordinalEncodedKeyAt 7 fields {blocks-1})) pairs{blocks}_{start} = true := by
+  have equal := funext (FaroWidthSevenCache.join_eq {blocks})
+  rw [← equal]
+  exact checkOrdinalJoinDuplicatesWith_sound 7 {blocks} fields _ (FaroWidthSevenCache.join_eq {blocks})
+    pairs{blocks}_{start} (by decide +kernel)
+
+end {namespace}""")
+
+
 if __name__ == "__main__":
-    emit()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cached-batch", type=int, nargs=2, metavar=("BLOCKS", "OFFSET"),
+                        help="emit the verification proof for one width-seven batch")
+    args = parser.parse_args()
+    if args.cached_batch is None:
+        emit()
+    else:
+        blocks, start = args.cached_batch
+        if not 3 <= blocks <= 8:
+            parser.error("batch block count must be between 3 and 8")
+        try:
+            emit_cached_batch(blocks, start)
+        except ValueError as error:
+            parser.error(str(error))

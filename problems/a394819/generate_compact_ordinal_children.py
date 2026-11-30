@@ -50,14 +50,25 @@ theorem checked (b i : Nat) (positive : 1 < b) (small : b ≤ 6)
     interval_cases blocks <;> decide +kernel
   exact beq_iff_eq.mp (List.all_eq_true.mp (test b positive small) i (List.mem_range.mpr valid))
 
+def join (blocks : Nat) : Nat → Nat :=
+  packedJoinAtOrdinalWith {width} blocks (ordinalEncodedRowSize fields)
+    (ordinalEncodedKeyAtCached {width} 6 fields key (blocks-1))
+
+theorem join_eq (blocks ordinal : Nat) :
+    join blocks ordinal =
+      packedJoinAtOrdinalWith {width} blocks (ordinalEncodedRowSize fields)
+        (ordinalEncodedKeyAt {width} fields (blocks-1)) ordinal := by
+  unfold join
+  apply packedJoinAtOrdinalWith_key_congr
+  intro b _ hb i
+  exact ordinalEncodedKeyAtCached_eq {width} 6 fields key checked (blocks-1) b i (by omega)
+
 theorem eval_eq (ordinal : Nat) :
     packedJoinAtOrdinalWith {width} 9 (ordinalEncodedRowSize fields)
       (ordinalEncodedKeyAtCached {width} 6 fields key 8) ordinal =
     packedJoinAtOrdinalWith {width} 9 (ordinalEncodedRowSize fields)
-      (ordinalEncodedKeyAt {width} fields 8) ordinal := by
-  apply packedJoinAtOrdinalWith_key_congr
-  intro b _ hb i
-  exact ordinalEncodedKeyAtCached_eq {width} 6 fields key checked 8 b i (by omega)
+      (ordinalEncodedKeyAt {width} fields 8) ordinal :=
+  join_eq 9 ordinal
 
 end {namespace}""")
 

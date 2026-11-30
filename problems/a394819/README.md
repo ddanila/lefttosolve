@@ -1881,3 +1881,10 @@ The two-cache serial draft peaked at 5.6 GiB and timed out at
 30 minutes. The draft with four verification sections per
 width is 501,485 bytes and passes lint. Pass `--sections 4`
 with `--cache` to regenerate its root modules.
+
+The four-section draft exceeded 6 GiB after 56 s. The latest
+serial draft extends the width-seven cache to the child-row
+duplicate checks. Use `--cached-batch BLOCKS OFFSET` on the
+coverage generator to reproduce any of its 48 batch modules.
+The 504,474-byte draft passed lint and its structural check.
+The full capped check is running.
