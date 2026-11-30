@@ -516,3 +516,9 @@ shuffle in the opposite order. Its six-block long child has the
 original short label at both endpoints, contradicting generation.
 Together the checked cases exclude every singleton-shuffle versus
 concatenation collision at widths six and seven through nine blocks.
+
+Lean verifies an exact test for any proposed root of a canonical
+word. The root mask determines the two children up to relabeling.
+The test canonicalizes those children, checks them against the
+generated tables, and reconstructs the word. This lets us check for
+an alternate root without enumerating pairs of expressions.

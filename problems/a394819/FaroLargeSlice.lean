@@ -164,7 +164,7 @@ theorem selectByMask_map (word mask : List ℕ) (marker : ℕ) (f : ℕ → ℕ)
       unfold selectByMask at htail
       by_cases h : tag = marker <;> simp [selectByMask, h] <;> exact htail
 
-private theorem selectByMask_labelMap (word : List ℕ) (tag : ℕ → ℕ) (marker : ℕ) :
+theorem selectByMask_labelMap (word : List ℕ) (tag : ℕ → ℕ) (marker : ℕ) :
     selectByMask word (word.map tag) marker = word.filter (fun a => tag a == marker) := by
   induction word with
   | nil => rfl
