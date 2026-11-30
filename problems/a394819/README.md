@@ -2165,3 +2165,12 @@ and 9,272. The 524,282-byte standalone trial uses the direct
 source and target checks to stay within the 512 KiB source
 limit. Its SHA-256 is
 `43a7ed658c41f8473fe87a4ce4e28fcf7990858ecda1fd4c57b520addc4c4c32`.
+
+The standalone retained-count trial hit the 6 GiB cap after
+21 min 15 s without a checker verdict. The next assembly uses
+proof-valued definitions for the 102 declarations from the
+concrete width-six ordering through the final width-seven
+bounds. Those definitions elaborate synchronously under the
+standard checker settings. The public disproof is still a
+theorem. The 523,874-byte trial has SHA-256
+`4d9e273bd9ff3e38ca70a17e66ab0ff8a4fe2894ed9f5e816e35434909197f8a`.
