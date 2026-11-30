@@ -1134,3 +1134,10 @@ The final local assemblies took 5.24 s and 5.35 s. Six of the seven
 concatenation contributions in the first-ten prefix are now verified,
 leaving 3-by-6. The other remaining checks are the three shuffle
 contributions in that prefix.
+
+Lean verified 2,438 survivors for the 6-by-3 shuffle at width
+six. The width-seven assembly is queued behind its remaining
+batches. For the 3-by-6 concatenation, Lean can reorder the later
+roots and apply the suffix filter before checking the two shuffle
+competitors. The reduced computation tests 1,440 pairs at each
+width. Enumeration proposes 1,279 survivors.

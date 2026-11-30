@@ -98,6 +98,20 @@ def rootContributionOn (width : ℕ) (row : ℕ → List (List ℕ)) (root : Roo
       rootAcceptedFrom width root.left other.left other.right root.shuffle other.shuffle
         (row other.left) (row other.right) left right)).sum
 
+theorem rootContributionOn_later_perm (width : ℕ) (row : ℕ → List (List ℕ))
+    (root : RootChoice) {later later' : List RootChoice} (hp : later.Perm later')
+    (lefts rights : List (List ℕ)) :
+    rootContributionOn width row root later lefts rights =
+      rootContributionOn width row root later' lefts rights := by
+  unfold rootContributionOn
+  congr 1
+  apply List.map_congr_left
+  intro left _
+  apply List.countP_congr
+  intro right _
+  refine Bool.eq_iff_iff.mp (congrArg Bool.not (Bool.eq_iff_iff.mpr ?_))
+  simp only [List.any_eq_true, hp.mem_iff]
+
 private theorem smallSuffix_laterConcat_acceptance {width i n : ℕ}
     (hw : width = 6 ∨ width = 7) (hi : 0 < i) (hn : n ≤ width)
     (row : ℕ → List (List ℕ)) (hrow : ∀ j, (row j).Perm (patternTable width j)[j]!)
