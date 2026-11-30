@@ -271,6 +271,66 @@ theorem faro_append_aligned {ratio : ℕ} (hr : 0 < ratio)
       faro_long_first_of_ratio hs₂ hr' h₂]
     exact weaveSequential_append_aligned ratio false _ _ _ _ h₁
 
+/-- The two sides of an aligned output cut contain exactly the
+corresponding slices of the two input words. -/
+theorem faro_aligned_cut_perm {ratio k : ℕ} (hr : 0 < ratio)
+    (shortFirst : Bool) (horder : shortFirst = false → 1 < ratio)
+    {short long : List ℕ} (hk : 0 < k) (hk' : k < short.length)
+    (hlen : long.length = short.length * ratio) :
+    let output := if shortFirst then faro short long else faro long short
+    (output.take (k*(ratio+1))).Perm (short.take k ++ long.take (k*ratio)) ∧
+      (output.drop (k*(ratio+1))).Perm (short.drop k ++ long.drop (k*ratio)) := by
+  let join (s l : List ℕ) := if shortFirst then faro s l else faro l s
+  let s₁ := short.take k
+  let s₂ := short.drop k
+  let l₁ := long.take (k*ratio)
+  let l₂ := long.drop (k*ratio)
+  have hs₁ : s₁.length = k := List.length_take_of_le hk'.le
+  have hs₂ : s₂.length = short.length-k := List.length_drop
+  have hbound : k*ratio ≤ long.length := by
+    rw [hlen]
+    exact Nat.mul_le_mul_right ratio hk'.le
+  have hl₁ : l₁.length = s₁.length*ratio := by
+    rw [List.length_take_of_le hbound, hs₁]
+  have hl₂ : l₂.length = s₂.length*ratio := by
+    rw [List.length_drop, hlen, hs₂, Nat.sub_mul]
+  have hfirst : 0 < s₁.length := hs₁ ▸ hk
+  have hsecond : 0 < s₂.length := by omega
+  have perm (s l : List ℕ) (hp : 0 < s.length) (hlen : l.length = s.length*ratio) :
+      (join s l).Perm (s ++ l) := by
+    have hl : 0 < l.length := hlen ▸ Nat.mul_pos hp hr
+    have hd : s.length ∣ l.length := hlen ▸ dvd_mul_right s.length ratio
+    cases shortFirst
+    · exact (faro_perm l s hl hp (Or.inr hd)).trans List.perm_append_comm
+    · exact faro_perm s l hp hl (Or.inl hd)
+  have hp₁ := perm s₁ l₁ hfirst hl₁
+  have hp₂ := perm s₂ l₂ hsecond hl₂
+  have happ : join short long = join s₁ l₁ ++ join s₂ l₂ := by
+    have h : join (s₁ ++ s₂) (l₁ ++ l₂) = join s₁ l₁ ++ join s₂ l₂ := by
+      have he := faro_append_aligned hr hfirst hsecond hl₁ hl₂
+      cases shortFirst
+      · exact he.2 (horder rfl)
+      · exact he.1
+    simpa only [s₁, s₂, l₁, l₂, List.take_append_drop] using h
+  have hcut : (join s₁ l₁).length = k*(ratio+1) := by
+    rw [hp₁.length_eq, List.length_append, hl₁, hs₁, Nat.mul_add, Nat.mul_one, Nat.add_comm]
+  change ((join short long).take (k*(ratio+1))).Perm (s₁ ++ l₁) ∧
+    ((join short long).drop (k*(ratio+1))).Perm (s₂ ++ l₂)
+  rw [happ, ← hcut, List.take_append_length, List.drop_append_length]
+  exact ⟨hp₁, hp₂⟩
+
+theorem faro_aligned_cut_disjoint {ratio k : ℕ} (hr : 0 < ratio)
+    (shortFirst : Bool) (horder : shortFirst = false → 1 < ratio)
+    {short long : List ℕ} (hk : 0 < k) (hk' : k < short.length)
+    (hlen : long.length = short.length * ratio) :
+    let output := if shortFirst then faro short long else faro long short
+    (output.take (k*(ratio+1))).Disjoint (output.drop (k*(ratio+1))) ↔
+      (short.take k ++ long.take (k*ratio)).Disjoint
+        (short.drop k ++ long.drop (k*ratio)) := by
+  obtain ⟨hp₁, hp₂⟩ := faro_aligned_cut_perm hr shortFirst horder hk hk' hlen
+  dsimp only
+  rw [hp₁.disjoint_left, hp₂.disjoint_right]
+
 private theorem weaveSequential_inputs (ratio : ℕ) (shortFirst : Bool)
     {short long short' long' : List ℕ} (hs : short.length = short'.length)
     (hl : long.length = short.length * ratio) (hl' : long'.length = short'.length * ratio)

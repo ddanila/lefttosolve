@@ -442,3 +442,11 @@ fall between complete groups of blocks. At nine blocks the only
 possible shuffle splits and cut sizes are three and six. Lean
 also proves that shuffling across such an aligned cut is exactly
 the concatenation of the two smaller shuffles.
+
+Lean now proves the two output slices at an aligned shuffle cut
+are permutations of the corresponding input slices. It follows
+that an aligned cut separates all labels exactly when the
+corresponding input cuts do. Canonical relabeling preserves the
+condition. This is an inheritance result for disjoint cuts.
+Whether the slices are themselves generated remains a separate
+question.

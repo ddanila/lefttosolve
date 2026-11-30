@@ -155,6 +155,33 @@ theorem nested_rotation_injOn_canonicalFullWords {n width : ℕ} (hw : 0 < width
   simpa only [hi.2, hi'.2] using
     canonical_nested_rotation_eq_inner hw (hl.trans hr.symm) hd he
 
+/-- Renumbering labels preserves whether a cut separates their occurrences. -/
+theorem canonical_cut_disjoint (word : List ℕ) (cut : ℕ) :
+    ((canonical word).take cut).Disjoint ((canonical word).drop cut) ↔
+      (word.take cut).Disjoint (word.drop cut) := by
+  simp only [canonical, ← List.map_take, ← List.map_drop, List.disjoint_left]
+  constructor
+  · intro h a ha hb
+    exact h (List.mem_map_of_mem ha) (List.mem_map_of_mem hb)
+  · intro h i hi hj
+    obtain ⟨a, ha, ea⟩ := List.mem_map.mp hi
+    obtain ⟨b, hb, eb⟩ := List.mem_map.mp hj
+    have hab := normalization_injective word (List.mem_of_mem_take ha) (List.mem_of_mem_drop hb)
+      (ea.trans eb.symm)
+    exact h ha (hab.symm ▸ hb)
+
+/-- A label-disjoint cut of the canonical shuffle pulls back to the input slices. -/
+theorem canonical_faro_aligned_cut_disjoint {ratio k : ℕ} (hr : 0 < ratio)
+    (shortFirst : Bool) (horder : shortFirst = false → 1 < ratio) {short long : List ℕ}
+    (hk : 0 < k) (hk' : k < short.length) (hlen : long.length = short.length*ratio) :
+    let output := canonical (if shortFirst then faro short long else faro long short)
+    (output.take (k*(ratio+1))).Disjoint (output.drop (k*(ratio+1))) ↔
+      (short.take k ++ long.take (k*ratio)).Disjoint
+        (short.drop k ++ long.drop (k*ratio)) := by
+  dsimp only
+  rw [canonical_cut_disjoint]
+  exact faro_aligned_cut_disjoint hr shortFirst horder hk hk' hlen
+
 /-- Label masks for disjoint children compose through either root operation. -/
 theorem canonical_join_mask {left right leftMask rightMask : List ℕ}
     (hdisj : left.Disjoint right) (shuffle : Bool)
