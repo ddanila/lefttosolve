@@ -217,6 +217,16 @@ theorem rootContributionOn_eq_countP {width : ℕ} (hw : 0 < width)
     exact exists_congr fun other => and_congr_right fun hm => by rw [he other hm]
   simp only [hany]
 
+theorem rootContributionOn_perm {width : ℕ} (hw : 0 < width)
+    (first second : ℕ → List (List ℕ)) (root : RootChoice) (later : List RootChoice)
+    (hlegal : ∀ other ∈ later, other.legal)
+    (hfirst : ∀ n, (first n).Perm (patternTable width n)[n]!)
+    (hsecond : ∀ n, (second n).Perm (patternTable width n)[n]!) :
+    rootContributionOn width first root later (first root.left) (first root.right) =
+      rootContributionOn width second root later (second root.left) (second root.right) :=
+  (rootContributionOn_eq_countP hw first root later hlegal hfirst).trans
+    (rootContributionOn_eq_countP hw second root later hlegal hsecond).symm
+
 /-- Each child rectangle can be partitioned into any list of smaller rectangles. -/
 theorem rootContributionOn_flatten (width : ℕ) (row : ℕ → List (List ℕ))
     (root : RootChoice) (later : List RootChoice) (lefts rights : List (List (List ℕ))) :

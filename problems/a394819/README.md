@@ -1036,3 +1036,9 @@ packed keys for more than one block are nonzero, so the default
 zero of an invalid slot cannot pass as a genuine key. Coverage and
 the exact row length then imply that the decoded candidates are a
 permutation of the actual row. The slot reference checks are running.
+
+The references and final candidate-row proofs passed at both
+widths. Lean verifies that the full proposed split-one right-child
+lists decode to permutations of the actual eight-block rows.
+The split-one counts are still running. Packed batches for the
+other eight roots in the first-ten comparison are also staged.
