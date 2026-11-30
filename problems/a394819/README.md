@@ -1975,6 +1975,13 @@ structure with the expensive decisions abstracted locally. The
 official check of the exact submission bytes is queued behind
 the capped staged run.
 
+Both generated width-six verifiers completed in the staged run.
+The child and root checks together took 9 min 19 s and peaked at
+4 GiB charged memory. The official standalone check then started
+with checker revision `f024264068e6f41c7ab5c7060d0bc9ce5be4a977`
+and proof SHA-256
+`3349301cc87c0c0c2d7c49ee43f7933c497f02e23f4e9408e75d0bff2b5d6382`.
+
 The capped timing diagnostic recorded 22 min 15 s for width-six
 ordering. It entered width-seven ordering before the diagnostic
 timeout. Its timings come from the instrumented Lean run rather
