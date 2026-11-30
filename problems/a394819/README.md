@@ -1637,3 +1637,11 @@ their existing 96-entry chunks cut the same nine-block
 lexicographic samples to 5.74 and 6.26 s, with peaks of 6,900,112
 and 6,965,720 KiB. The concrete lookup equivalence and full
 nine-block run remain open.
+
+Lean proves that quotient and remainder indexing into uniform
+chunks gives the same results as the flattened list, including
+a short final chunk and out-of-range indices. Both concrete
+eight-block chunk arrays passed the shape check. Lean used that
+result to prove equality of the indexed and flattened nine-block
+evaluators for every ordinal at both widths. The comparison
+modules took about six seconds each.

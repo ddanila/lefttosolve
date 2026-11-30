@@ -65,6 +65,53 @@ private def findPackedJoinWith (width blocks : Nat) (rowSize : Nat → Nat)
     else
       findPackedJoinWith width blocks rowSize keyAt (leftSize + 1) remaining (rank - count)
 
+/-- Every chunk has the configured length except the final chunk, which
+may be shorter. -/
+def uniformJoinChunks (size : Nat) : List (List Nat) → Bool
+  | [] => true
+  | [last] => decide (last.length ≤ size)
+  | first :: second :: tail =>
+    (first.length == size) && uniformJoinChunks size (second :: tail)
+
+theorem getElem_flatten_uniformJoinChunks (size : Nat) (positive : 0 < size)
+    (chunks : List (List Nat)) (uniform : uniformJoinChunks size chunks = true) (index : Nat) :
+    chunks.flatten[index]! = (chunks[index / size]!)[index % size]! := by
+  induction chunks generalizing index with
+  | nil => simp [show (default : List Nat) = [] from rfl]
+  | cons first rest ih =>
+    cases rest with
+    | nil =>
+      have small : first.length ≤ size := by simpa [uniformJoinChunks] using uniform
+      by_cases within : index < size
+      · simp [Nat.div_eq_of_lt within, Nat.mod_eq_of_lt within]
+      · have outer : ¬ index / size < ([first] : List (List Nat)).length := by
+          change ¬ index / size < 1
+          rwa [Nat.div_lt_iff_lt_mul positive, Nat.one_mul]
+        have inner : ¬ index < first.length := by omega
+        rw [getElem!_neg [first] _ outer]
+        simp only [List.flatten_cons, List.flatten_nil, List.append_nil,
+          getElem!_neg first index inner]
+        rfl
+    | cons second tail =>
+      simp only [uniformJoinChunks, Bool.and_eq_true, beq_iff_eq] at uniform
+      obtain ⟨full, remaining⟩ := uniform
+      rw [List.flatten_cons]
+      by_cases within : index < size
+      · have inFirst : index < first.length := by rwa [full]
+        rw [Nat.div_eq_of_lt within, Nat.mod_eq_of_lt within, List.getElem!_cons_zero]
+        simp only [getElem!_def, List.getElem?_append_left inFirst]
+      · have past : first.length ≤ index := by omega
+        have address : index = first.length + (index - first.length) := by omega
+        have quotient : index / size = (index - first.length) / size + 1 := by
+          conv_lhs => rw [address, full]
+          simpa only [full] using Nat.add_div_left (index - size) positive
+        have remainder : index % size = (index - first.length) % size := by
+          conv_lhs => rw [address, full]
+          simpa only [full] using Nat.add_mod_left size (index - size)
+        rw [quotient, remainder, List.getElem!_cons_succ]
+        simp only [getElem!_def, List.getElem?_append_right past]
+        simpa only [getElem!_def] using ih remaining (index - first.length)
+
 /-- Decode a join ordinal using indexed access to the child rows. -/
 def packedJoinAtOrdinalWith (width blocks : Nat) (rowSize : Nat → Nat)
     (keyAt : Nat → Nat → Nat) (ordinal : Nat) : Nat :=
