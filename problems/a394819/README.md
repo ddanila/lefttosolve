@@ -2074,3 +2074,10 @@ service reached a peak of 6 GiB charged memory. A second
 isolated run uses the same data and checks the groups by walking
 the membership proof with `List.mem_cons`, avoiding the numeric
 index case split. It started after the indexed run finished.
+
+The direct membership verifier passed in isolation in 11 min
+41.84 s of Lean elapsed time, with a 6 GiB service peak. The
+521,285-byte standalone proof passed official lint and its
+full check started under the 6 GiB cap after the isolated run.
+Its SHA-256 is
+`94eca95efe3380555cb8d176be52167d89c6f64735a9841c1d3b17d4e773c0d9`.
