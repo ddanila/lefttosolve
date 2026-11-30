@@ -457,3 +457,12 @@ times the width. A side exactly one block wide must therefore be
 constant. Lean combines this with the singleton-shuffle constraints:
 any compatible cut exposes a constant first or last block in the
 long input itself.
+
+`FaroCutGeneration.lean` proves the recursive steps for generation
+across cuts. A single constant block has no proper label-disjoint
+cut. Concatenation preserves the property that all such cuts give
+generated slices. At an aligned shuffle cut, each output slice is
+exactly the shuffle of the corresponding input slices. The mask
+theorem also gives the exact number of groups before a compatible
+cut in a balanced root. These facts support induction when
+singleton-shuffle cuts are excluded.

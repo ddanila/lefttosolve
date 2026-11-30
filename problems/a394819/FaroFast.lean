@@ -271,14 +271,17 @@ theorem faro_append_aligned {ratio : ℕ} (hr : 0 < ratio)
       faro_long_first_of_ratio hs₂ hr' h₂]
     exact weaveSequential_append_aligned ratio false _ _ _ _ h₁
 
-/-- The two sides of an aligned output cut contain exactly the
-corresponding slices of the two input words. -/
-theorem faro_aligned_cut_perm {ratio k : ℕ} (hr : 0 < ratio)
+/-- Each slice at an aligned cut is the shuffle of its input slices,
+and contains exactly their labels with multiplicity. -/
+theorem faro_aligned_cut_slices {ratio k : ℕ} (hr : 0 < ratio)
     (shortFirst : Bool) (horder : shortFirst = false → 1 < ratio)
     {short long : List ℕ} (hk : 0 < k) (hk' : k < short.length)
     (hlen : long.length = short.length * ratio) :
-    let output := if shortFirst then faro short long else faro long short
-    (output.take (k*(ratio+1))).Perm (short.take k ++ long.take (k*ratio)) ∧
+    let join (s l : List ℕ) := if shortFirst then faro s l else faro l s
+    let output := join short long
+    output.take (k*(ratio+1)) = join (short.take k) (long.take (k*ratio)) ∧
+      output.drop (k*(ratio+1)) = join (short.drop k) (long.drop (k*ratio)) ∧
+      (output.take (k*(ratio+1))).Perm (short.take k ++ long.take (k*ratio)) ∧
       (output.drop (k*(ratio+1))).Perm (short.drop k ++ long.drop (k*ratio)) := by
   let join (s l : List ℕ) := if shortFirst then faro s l else faro l s
   let s₁ := short.take k
@@ -314,10 +317,12 @@ theorem faro_aligned_cut_perm {ratio k : ℕ} (hr : 0 < ratio)
     simpa only [s₁, s₂, l₁, l₂, List.take_append_drop] using h
   have hcut : (join s₁ l₁).length = k*(ratio+1) := by
     rw [hp₁.length_eq, List.length_append, hl₁, hs₁, Nat.mul_add, Nat.mul_one, Nat.add_comm]
-  change ((join short long).take (k*(ratio+1))).Perm (s₁ ++ l₁) ∧
+  change (join short long).take (k*(ratio+1)) = join s₁ l₁ ∧
+    (join short long).drop (k*(ratio+1)) = join s₂ l₂ ∧
+    ((join short long).take (k*(ratio+1))).Perm (s₁ ++ l₁) ∧
     ((join short long).drop (k*(ratio+1))).Perm (s₂ ++ l₂)
   rw [happ, ← hcut, List.take_append_length, List.drop_append_length]
-  exact ⟨hp₁, hp₂⟩
+  exact ⟨rfl, rfl, hp₁, hp₂⟩
 
 theorem faro_aligned_cut_disjoint {ratio k : ℕ} (hr : 0 < ratio)
     (shortFirst : Bool) (horder : shortFirst = false → 1 < ratio)
@@ -327,7 +332,7 @@ theorem faro_aligned_cut_disjoint {ratio k : ℕ} (hr : 0 < ratio)
     (output.take (k*(ratio+1))).Disjoint (output.drop (k*(ratio+1))) ↔
       (short.take k ++ long.take (k*ratio)).Disjoint
         (short.drop k ++ long.drop (k*ratio)) := by
-  obtain ⟨hp₁, hp₂⟩ := faro_aligned_cut_perm hr shortFirst horder hk hk' hlen
+  obtain ⟨_, _, hp₁, hp₂⟩ := faro_aligned_cut_slices hr shortFirst horder hk hk' hlen
   dsimp only
   rw [hp₁.disjoint_left, hp₂.disjoint_right]
 
