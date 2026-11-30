@@ -16,7 +16,7 @@ Live view of this table: `python3 scripts/status.py`. Table checked at 07:51 UTC
 
 **Nothing merged overnight because of the platform's queue, not because of our work.** The merger serves pull requests in filing order. Its frontier is at about #95981, a pull request filed 17 hours 47 minutes earlier; 48,000 were filed after it, and it advances about 490 numbers an hour. [GOAL.md](GOAL.md) explains the rules that follow; [LESSONS.md](LESSONS.md) has the evidence.
 
-**Urgent: file the eight ready proofs now.** Each proof below is accepted locally, but none has a pull request, so none has a place in the queue. Rivals have already filed proofs against two of our pending statements. For each one run:
+**Urgent: file the remaining seven ready proofs.** A389392 was filed as #147503 after the official checker accepted it against the exact pending statement. The seven proofs marked for filing below are accepted locally and still need pull requests. Rivals have already filed proofs against two of our pending statements. For each one run:
 
 ```sh
 python3 scripts/watch_submission.py <id> --proof proofs/<id>.lean --statement statements/<id>.lean \
@@ -31,7 +31,7 @@ It checks the proof against our pending statement, opens the proof pull request,
 | --- | --- | --- | --- | --- |
 | A125054 | shorter proof [#81205](https://github.com/lefttosolve2/open-math-agents/pull/81205) | passed | #92434 (@PrimordialAA), later number | The frontier has passed it and its current head (pushed 19:56 UTC on 29 Nov) has no check. If there is still no verdict by 12:00 UTC, read the comments and push once |
 | A299898 | proof [#101223](https://github.com/lefttosolve2/open-math-agents/pull/101223) | 11 h | #139976 (@nijv), later number, CI green | Wait. Ours is served first by number. Do not push |
-| A389392 | statement [#101688](https://github.com/lefttosolve2/open-math-agents/pull/101688) | 12 h | None | **File the proof pull request now** |
+| A389392 | proof [#147503](https://github.com/lefttosolve2/open-math-agents/pull/147503), statement [#101688](https://github.com/lefttosolve2/open-math-agents/pull/101688) | queued | None | Re-trigger the proof once the exact statement merges |
 | A379819 | statement [#112313](https://github.com/lefttosolve2/open-math-agents/pull/112313) | 33 h | Proof #132179 (@julianibarz) filed against our statement | **File the proof now.** Theirs has the lower number; ours can win only if theirs is rejected or ours is 5% and 20 characters shorter |
 | A326169 | statement [#112446](https://github.com/lefttosolve2/open-math-agents/pull/112446) | 34 h | None | **File the proof pull request now** |
 | A342158 | statement [#113032](https://github.com/lefttosolve2/open-math-agents/pull/113032) | 35 h | Proof #133643 (@julianibarz) filed against our statement | **File the proof now.** Same position as A379819 |
