@@ -2102,3 +2102,12 @@ In a matched kernel check of four width-seven groups, replacing
 modulo by a bitmask in concatenation lookup took 17.89 s versus
 17.92 s and had nearly identical reported peak RSS. That
 sample gives no reason to adopt the bitmask change.
+
+Checking four width-seven groups with separate kernel decisions
+took 17.84 s and reported 7,522,780 KiB peak RSS, compared with
+17.92 s and 9,479,152 KiB for one combined decision. The split
+run's systemd peak was 1.5 GiB. The standalone variant splits
+each width-seven group into its constituent chunks before
+running the kernel decisions. It passed official lint at
+522,247 bytes and is running under the 6 GiB cap. Its SHA-256 is
+`1622af9e89d3ae9d61a3aa793b4fd8a03df46e8e0d991c373dff00b7a142f20b`.
