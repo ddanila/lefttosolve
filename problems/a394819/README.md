@@ -873,3 +873,5 @@ of 86, the first ten roots have 172 more candidates at width seven.
 Their rejected candidates must increase by 344 to give the needed
 contribution difference. Enumeration gives rejection totals of 15,446
 and 15,790. The theorem leaves that difference as a certificate obligation.
+Combining the existing seven-block paired certificates with the small
+counts now verifies the equal row lengths through seven blocks locally.

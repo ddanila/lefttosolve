@@ -1,5 +1,6 @@
 import FaroRootPrune
 import FaroRootCheckpoint
+import FaroSmallCounts
 
 namespace A394819
 
@@ -238,6 +239,24 @@ theorem nineBlock_candidatePrefix_difference (six seven : ℕ → ℕ)
     ← hsmall 4 (by decide), ← hsmall 5 (by decide), ← hsmall 6 (by decide),
     ← hsmall 7 (by decide), hone, height]
   omega
+
+theorem contributionRowLengths_eq_through_seven
+    (six seven : ℕ → List (List ℕ))
+    (hsix : ∀ n, (six n).Perm (patternTable 6 n)[n]!)
+    (hseven : ∀ n, (seven n).Perm (patternTable 7 n)[n]!)
+    (hsevenCount : patternCount 7 6 = patternCount 7 7)
+    (n : ℕ) (hn : n ≤ 7) : (six n).length = (seven n).length := by
+  have hcounts : patternCount n 6 = patternCount n 7 := by
+    interval_cases n
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · exact patternCount_five_six.trans patternCount_five_seven.symm
+    · exact patternCount_six_six.trans patternCount_six_seven.symm
+    · exact hsevenCount
+  exact (hsix n).length_eq.trans (hcounts.trans (hseven n).length_eq.symm)
 
 /-- Recover the first-ten contribution difference from the candidate and rejection differences. -/
 theorem refute_pending_statement_rootRejections
