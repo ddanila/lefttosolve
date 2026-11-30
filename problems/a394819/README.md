@@ -367,3 +367,12 @@ so the certified lower bound at width six is now `5 * 86 = 430`.
 The two widths each have at least 430 vertices of degree at least
 two. The remaining obligation is to bound the degrees and exclude
 any other split or merge.
+
+`FaroPairedTable.lean` verifies an executable, duplicate-free
+enumeration of the shared-expression relation. Its distinct
+projections have exactly the two canonical pattern counts.
+Lean's evaluator finds 41,860 different pairs and 41,430 words
+in each projection, with a peak of 7,027,308 KiB RSS. This matches
+the independent classification. The evaluator run is evidence
+for the expected result, and a kernel certificate for the full
+row or for the degree upper bounds is still needed.
