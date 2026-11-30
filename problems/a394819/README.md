@@ -750,3 +750,17 @@ the five-block parameter set. Independent enumeration found
 8,840 singleton and 86 double fibers on the left, and 9,012
 singleton fibers on the right. The three hypotheses still
 need kernel certificates.
+
+The packed bucket cover can now certify all three hypotheses of
+the eight-block split formula. Forward buckets need unique right
+keys. Reverse buckets permit at most two entries per right key
+and allow double entries only for verified rotation keys.
+`generate_paired_cover.py 8 --reverse --rotation-splits` emits
+the reverse checks. With 509 literal-key buckets, Lean checked
+all proposed reverse buckets and the equality of the 86-key
+allowlist to the rotation image in 41.31 s at 7.58 GiB. This
+checks the proposed data. Coverage of the native candidate rows
+remains the expensive step, and the reverse source is over 1 MB
+even with compressed keys.
+The matching forward data also passed the uniqueness check in
+all 509 buckets.

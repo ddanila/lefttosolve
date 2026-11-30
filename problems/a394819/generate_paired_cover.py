@@ -2,7 +2,7 @@
 
 import argparse
 
-from check import canonical
+from check import canonical, faro, patterns
 from check_width_classes import tree_images
 from generate_checkpoint import encode_chunk
 from generate_rectangle_checkpoint import pack
@@ -20,10 +20,11 @@ def emit_pair_bucket(name, pairs, literal_keys):
         print(f"  (decodePackedKeyChunk {len(words[0])} {len(words)} {encode_chunk(words)}){dot}")
 
 
-def emit_cover(bound, modulus, literal_keys, reverse, split_checks):
+def emit_cover(bound, modulus, literal_keys, reverse, split_checks, rotation_splits):
     width, right_width = (7, 6) if reverse else (6, 7)
     namespace = f"FaroCover{width}To{right_width}N{bound}"
-    print(f"import FaroPackedPairCoverage\nimport FaroPackedCheckpoint\nopen A394819\nnamespace {namespace}")
+    print("import FaroEightSplitBuckets" if rotation_splits else "import FaroPackedPairCoverage")
+    print(f"import FaroPackedCheckpoint\nopen A394819\nnamespace {namespace}")
     for n in range(1, bound + 1):
         buckets = [set() for _ in range(modulus)]
         for left, right in tree_images(n):
@@ -74,13 +75,39 @@ private theorem certified : ∀ i ≤ {bound}, ∀ key ∈ (packedPairTable {wid
     (fun i hi key hm => mem_pairBucketChunks {bound} i hi buckets _ key hm)
     (fun n hn => (pairRowCovered_spec {width} {right_width} n {modulus} chunks (buckets (n+2))).mp (covered n hn))
 
-theorem rightUnique : PairedRightUnique {width} {right_width} {bound} := by
+""")
+    if rotation_splits:
+        emit_split_conditions(modulus)
+    else:
+        print(f"""theorem rightUnique : PairedRightUnique {width} {right_width} {bound} := by
   apply packedPairTable_rightUnique_of_buckets (by decide) (by decide) (by decide) (by decide)
     (modulus := {modulus}) (by decide) (buckets {bound}) _ (certified {bound} (by decide))
   intro b hb
+  interval_cases b <;> decide +kernel""")
+    print(f"\nend {namespace}")
+
+
+def emit_split_conditions(modulus):
+    first, short, last = (bytes([label]) * 6 for label in (5, 6, 7))
+    rotation_keys = [
+        pack(canonical(first + faro(short, body + last)))
+        for body in sorted(patterns(5, 6))
+    ]
+    literals = ", ".join(f"{key:#x}" for key in rotation_keys)
+    print(f"""private def allowed : List Nat := [{literals}]
+
+private theorem allowed_ok : allowed = eightRotationKeys := by decide +kernel
+
+private theorem buckets_safe (b : Nat) (hb : b < {modulus}) :
+    pairBucketSplitsSafe allowed buckets8[b]! = true := by
   interval_cases b <;> decide +kernel
 
-end {namespace}""")
+theorem splitConditions :
+    (∀ a, (pairedNeighbors 6 7 8 a).length ≤ 2) ∧
+    (∀ a b c, b ≠ c → PairedPatterns 6 7 8 (a,b) →
+      PairedPatterns 6 7 8 (a,c) → a ∈ eightBlockRotationImage) :=
+  eightBlock_splitConditions_of_buckets (modulus := {modulus}) (by decide)
+    buckets8 allowed allowed_ok buckets_safe (certified 8 (by decide))""")
 
 
 if __name__ == "__main__":
@@ -90,7 +117,12 @@ if __name__ == "__main__":
     parser.add_argument("--literal-keys", action="store_true")
     parser.add_argument("--reverse", action="store_true", help="certify uniqueness over width six")
     parser.add_argument("--split-checks", action="store_true")
+    parser.add_argument("--rotation-splits", action="store_true",
+                        help="check the eight-block rotation splits over width six")
     args = parser.parse_args()
     if args.modulus < 1:
         parser.error("modulus must be positive")
-    emit_cover(args.blocks, args.modulus, args.literal_keys, args.reverse, args.split_checks)
+    if args.rotation_splits and (args.blocks != 8 or not args.reverse):
+        parser.error("rotation splits require eight blocks and --reverse")
+    emit_cover(args.blocks, args.modulus, args.literal_keys, args.reverse,
+               args.split_checks, args.rotation_splits)
