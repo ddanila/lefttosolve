@@ -78,7 +78,7 @@ Each of these stopped at one named obstacle. Do not resume without a new idea fo
 
 | Problem | What exists | Obstacle |
 | --- | --- | --- |
-| [MO 308588](problems/mo-308588/README.md) | Mathematical proof that five distinct products imply four for arbitrary groups | Lean formalization needs substitutes or developments for Hall's exponent-six theorem and Burnside's two-prime solvability theorem |
+| [MO 308588](problems/mo-308588/README.md) | Mathematical proof that five distinct products imply four for arbitrary groups | The elementary argument is ready to formalize, including Bolker's subgroup dichotomy and the product-count lemmas |
 | [A131615 H1](problems/a131615/README.md) | Full finite scan and Lean soundness theorem for each checked block | Direct kernel evaluation is too slow for nearly one billion exponents |
 | [A401895 H3](problems/a401895/README.md) | Exact sixes search through factor length 850 | The two-ended prefix search has no finite cutoff or uniform exclusion |
 | [A400171](problems/a400171/README.md) | Lean partial result; b-file checked (10,319 indices) | A uniform argument for unrestricted factorizations |
