@@ -29,7 +29,7 @@ Tools: `python3 scripts/status.py` prints this table's live state, including riv
 
 ## In progress
 
-- **A394819 — testing a finite counterexample.** The pending statement [#120615](https://github.com/lefttosolve2/open-math-agents/pull/120615) includes strict growth and saturation. Enumeration gives equal nine-block counts at widths six and seven. Local Lean certificates prove equal counts through seven blocks and an eight-block difference of 86. The nine-block rejection difference and standalone checker limits remain open. Time box starts 2026-11-29 at 23:04 UTC. [Proof notes](problems/a394819/README.md).
+- **A394819 — testing a finite counterexample.** The pending statement [#120615](https://github.com/lefttosolve2/open-math-agents/pull/120615) includes strict growth and saturation. Enumeration gives equal nine-block counts at widths six and seven. Local Lean certificates prove equal counts through seven blocks and exact eight-block counts of 8,926 and 9,012. The nine-block rejection difference and standalone checker limits remain open. Time box starts 2026-11-29 at 23:04 UTC. [Proof notes](problems/a394819/README.md).
 
 - **A326169 — checked and staged.** The grouped proof passed the checker in 429.24 seconds in a 6 GiB scope with four Lean threads. Statement PR #112446 is open and the watcher is running. [Proof notes](problems/a326169/README.md).
 

@@ -122,6 +122,31 @@ theorem packedChildBucket_mem {width n modulus : ℕ} (hm : 0 < modulus)
   rw [hbuckets _ (Nat.mod_lt _ hm)]
   simp only [checkpointBucket, mem_collectKeys, List.mem_filter, beq_self_eq_true, and_true, hrow]
 
+/-- A bucket cover with the exact total size contains only genuine child keys. -/
+theorem packedChildBuckets_exact_of_length {width n modulus : ℕ}
+    (buckets : Array (List ℕ))
+    (hcover : ∀ key ∈ (packedJoinTable width n)[n]!, key ∈ buckets[key % modulus]!)
+    (hlen : buckets.toList.flatten.length = packedJoinCount n width) (key : ℕ) :
+    key ∈ buckets[key % modulus]! ↔ key ∈ (packedJoinTable width n)[n]! := by
+  let original := (packedJoinTable width n)[n]!
+  let stored := buckets.toList.flatten
+  have hin (k : ℕ) (hk : k ∈ buckets[k % modulus]!) : k ∈ stored := by
+    by_cases hb : k % modulus < buckets.size
+    · apply List.mem_flatten.mpr
+      exact ⟨_, Array.getElem_mem_toList hb, getElem!_pos buckets (k % modulus) hb ▸ hk⟩
+    · rw [getElem!_neg buckets (k % modulus) hb] at hk
+      exact (List.not_mem_nil (show k ∈ ([] : List ℕ) from hk)).elim
+  have hs : original.toFinset ⊆ stored.toFinset := by
+    intro k hk
+    exact List.mem_toFinset.mpr (hin k (hcover k (List.mem_toFinset.mp hk)))
+  have hc : stored.toFinset.card ≤ original.toFinset.card := by
+    rw [List.toFinset_card_of_nodup (packedJoinTable_nodup width n)]
+    exact (List.toFinset_card_le stored).trans_eq hlen
+  have he := Finset.eq_of_subset_of_card_le hs hc
+  refine ⟨fun hk => List.mem_toFinset.mp ?_, hcover key⟩
+  rw [he]
+  exact List.mem_toFinset.mpr (hin key hk)
+
 theorem packedChildContains_spec {width n modulus : ℕ} (hw : 0 < width) (hn : 0 < n)
     (hb : n ≤ 16) (buckets : Array (List ℕ))
     (hmem : ∀ key, key ∈ buckets[key % modulus]! ↔ key ∈ (packedJoinTable width n)[n]!)

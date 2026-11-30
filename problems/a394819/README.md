@@ -997,3 +997,12 @@ replacement check uses the sorted merge of the verified rectangles.
 Lean proves that this merge has exactly the candidate keys, so the
 numeric check only needs the merged length. The wider-chunk prefix
 was certified separately after comparing the two encodings timed out.
+
+The sorted merge passed locally in 91.74 s at 21.02 GiB. Lean
+verified the exact width-six eight-block row, counts of 8,926 and
+9,012 at widths six and seven, and exact membership of the
+width-seven projection. The axiom audit found only the standard
+Lean axioms. These are staged local certificates above the official
+memory target. To reuse the earlier nine-block batches, Lean now
+proves that a bucket cover with the correct total length suffices
+for exact lookup membership.
