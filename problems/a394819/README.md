@@ -435,3 +435,10 @@ first or last block, on the long-input end. The kernel checked
 the finite root-mask calculation in 5.89 seconds at 6,969,740
 KiB RSS. Separate general lemmas prove that the shuffle preserves
 the long input's first or last block-width segment in these cases.
+
+For a shuffle with at least two blocks on each side, the verified
+root-mask check now forces any compatible concatenation cut to
+fall between complete groups of blocks. At nine blocks the only
+possible shuffle splits and cut sizes are three and six. Lean
+also proves that shuffling across such an aligned cut is exactly
+the concatenation of the two smaller shuffles.

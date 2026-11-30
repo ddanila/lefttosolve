@@ -201,6 +201,76 @@ private theorem weave_prefix (ratio : ℕ) (shortFirst : Bool) (card : ℕ)
   rw [← hp, List.take_append_length, List.drop_append_length, hp]
   cases shortFirst <;> simp [List.append_assoc]
 
+private theorem weaveSequential_append_aligned (ratio : ℕ) (shortFirst : Bool)
+    (short₁ short₂ long₁ long₂ : List ℕ) (h : long₁.length = short₁.length * ratio) :
+    weaveSequential ratio shortFirst (short₁ ++ short₂) (long₁ ++ long₂) =
+      weaveSequential ratio shortFirst short₁ long₁ ++
+        weaveSequential ratio shortFirst short₂ long₂ := by
+  induction short₁ generalizing long₁ with
+  | nil =>
+    have he : long₁ = [] := List.length_eq_zero_iff.mp (by simpa using h)
+    subst long₁
+    rfl
+  | cons a short₁ ih =>
+    have hlen : long₁.length = short₁.length * ratio + ratio := by
+      simpa only [List.length_cons, Nat.succ_mul] using h
+    let chunk := long₁.take ratio
+    let rest := long₁.drop ratio
+    have hc : chunk.length = ratio := List.length_take_of_le (by omega)
+    have hr : rest.length = short₁.length * ratio := by
+      rw [List.length_drop, hlen]
+      omega
+    have hs : chunk ++ rest = long₁ := List.take_append_drop _ _
+    rw [← hs]
+    simp only [List.cons_append, List.append_assoc]
+    rw [weave_prefix _ _ _ _ _ _ hc, weave_prefix _ _ _ _ _ _ hc, ih _ hr, List.append_assoc]
+
+private theorem faro_short_first_of_ratio {short long : List ℕ} {ratio : ℕ}
+    (hs : 0 < short.length) (hr : 0 < ratio)
+    (hlen : long.length = short.length * ratio) :
+    faro short long = weaveSequential ratio true short long := by
+  have hle : short.length ≤ long.length := by
+    rw [hlen]
+    exact Nat.le_mul_of_pos_right _ hr
+  have hd : long.length / short.length = ratio := by
+    rw [hlen, Nat.mul_comm, Nat.mul_div_cancel _ hs]
+  simp only [← faroSequential_eq, faroSequential, if_pos hle, hd]
+
+private theorem faro_long_first_of_ratio {short long : List ℕ} {ratio : ℕ}
+    (hs : 0 < short.length) (hr : 1 < ratio)
+    (hlen : long.length = short.length * ratio) :
+    faro long short = weaveSequential ratio false short long := by
+  have hlt : short.length < long.length := by
+    rw [hlen]
+    simpa only [Nat.mul_one] using Nat.mul_lt_mul_of_pos_left hr hs
+  have hd : long.length / short.length = ratio := by
+    rw [hlen, Nat.mul_comm, Nat.mul_div_cancel _ hs]
+  simp only [← faroSequential_eq, faroSequential, if_neg (Nat.not_le_of_lt hlt), hd]
+
+/-- A cut between complete shuffle groups distributes over concatenation
+when the two pieces retain the same ratio and operand order. -/
+theorem faro_append_aligned {ratio : ℕ} (hr : 0 < ratio)
+    {short₁ short₂ long₁ long₂ : List ℕ}
+    (hs₁ : 0 < short₁.length) (hs₂ : 0 < short₂.length)
+    (h₁ : long₁.length = short₁.length * ratio)
+    (h₂ : long₂.length = short₂.length * ratio) :
+    faro (short₁ ++ short₂) (long₁ ++ long₂) = faro short₁ long₁ ++ faro short₂ long₂ ∧
+      (1 < ratio →
+        faro (long₁ ++ long₂) (short₁ ++ short₂) = faro long₁ short₁ ++ faro long₂ short₂) := by
+  have hshort : 0 < (short₁ ++ short₂).length := by
+    rw [List.length_append]
+    omega
+  have hsum : (long₁ ++ long₂).length = (short₁ ++ short₂).length * ratio := by
+    simp only [List.length_append, h₁, h₂, Nat.add_mul]
+  constructor
+  · rw [faro_short_first_of_ratio hshort hr hsum, faro_short_first_of_ratio hs₁ hr h₁,
+      faro_short_first_of_ratio hs₂ hr h₂]
+    exact weaveSequential_append_aligned ratio true _ _ _ _ h₁
+  · intro hr'
+    rw [faro_long_first_of_ratio hshort hr' hsum, faro_long_first_of_ratio hs₁ hr' h₁,
+      faro_long_first_of_ratio hs₂ hr' h₂]
+    exact weaveSequential_append_aligned ratio false _ _ _ _ h₁
+
 private theorem weaveSequential_inputs (ratio : ℕ) (shortFirst : Bool)
     {short long short' long' : List ℕ} (hs : short.length = short'.length)
     (hl : long.length = short.length * ratio) (hl' : long'.length = short'.length * ratio)
