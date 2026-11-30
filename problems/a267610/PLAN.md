@@ -1,5 +1,9 @@
 # A267610 local preparation — positive proof of the corrected target
 
+## Merged result
+
+The [1,984-character proof](../../proofs/oeis-a267610.lean) from [PR #44546](https://github.com/lefttosolve2/open-math-agents/pull/44546) merged at 23:48:53 UTC on 2026-11-28. The archived bytes match merge commit `32707c13e8cf4fd90b0a96038fbd35deb45693d0` and upstream main. The notes below document the earlier submission.
+
 Scope: statement submission and automatic proof submission authorized on
 2026-11-28. Publish the proof only after the accepted statement merges and
 the exact-target check passes.

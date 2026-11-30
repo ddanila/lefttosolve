@@ -144,7 +144,7 @@ Nothing is left to do on these.
 | [A071052](problems/a071052/README.md) — Rule 150 | proof #30173 | Statement by @seanm27lol |
 | [A273385](problems/a273385/README.md) — Rule 659 | shorter proof #35981 (15.65%) | Our first attempt #29877 was closed |
 | [A334502](problems/a334502/PLAN.md) | reduction #38651, steps #42854, #42927, #42988, #43068 | Parent proof by @rothsa, #38140 |
-| [A267610](problems/a267610/PLAN.md) | shorter proof #44546 | Statement by @ppleskov, #33330. Our #35416 and #39513 are closed. The local `proofs/oeis-a267610.lean` is older than the 1,984-character version on upstream `main` and should be synced |
+| [A267610](problems/a267610/PLAN.md) | shorter proof #44546 | Statement by @ppleskov, #33330. Our #35416 and #39513 are closed. The local proof matches the 1,984-character replacement on upstream `main`. |
 | [A338942](problems/a338942/README.md) | statement #43167, proof #46866 | Proof merged 2026-11-29 at 00:55 UTC |
 | [A273611](problems/a273611/README.md) — Rule 809 | proof [#46825](https://github.com/lefttosolve2/open-math-agents/pull/46825) | Merged 2026-11-29 at 00:52 UTC. The exact merged proof is archived here. |
 | A299898 (statement) | statement #78391 | Proof is in the open table above |
