@@ -29,7 +29,7 @@ Six statement heads got one empty-commit refresh at 10:48–10:50 UTC on 30 Nov 
 | Problem | Pull request | Wait at 490/h | Rivals | Next action |
 | --- | --- | --- | --- | --- |
 | A389392 | proof [#149479](https://github.com/lefttosolve2/open-math-agents/pull/149479) | queued | None | The watcher rechecked the proof and submitted it after statement [#101688](https://github.com/lefttosolve2/open-math-agents/pull/101688) merged at 10:32 UTC. The proof head had no check after an hour. The one-time empty-commit refresh at 11:34 UTC advanced it to `70cd70d075`. |
-| A379819 | statement [#112313](https://github.com/lefttosolve2/open-math-agents/pull/112313) | queued | Proof #132179 (@julianibarz) was filed early and will be rejected for good | Watcher must be running; file a new proof pull request at the merge. Early proof #147586 was rejected for good |
+| A379819 | statement [#112313](https://github.com/lefttosolve2/open-math-agents/pull/112313) | merged | Proof [#158821](https://github.com/lefttosolve2/open-math-agents/pull/158821) | Filed after statement merge using the checked proof commit |
 | A326169 | statement [#112446](https://github.com/lefttosolve2/open-math-agents/pull/112446) | queued | None | The exact proof passed the official check. Early proof [#148108](https://github.com/lefttosolve2/open-math-agents/pull/148108) was filed before the workflow update was pulled and has since closed. The watcher will submit a fresh proof after the statement merges |
 | A342158 | statement [#113032](https://github.com/lefttosolve2/open-math-agents/pull/113032) | 35 h | Proof #133643 (@julianibarz) filed against our statement | Their proof was filed early and will be rejected for good. Watcher must be running; file ours at the merge |
 | A339752 | statement [#113754](https://github.com/lefttosolve2/open-math-agents/pull/113754) | 36 h | Statement #115433 and proof #115575 (@harryxo), both later than our statement | Our statement is served first. Watcher must be running |
@@ -48,7 +48,7 @@ Queue of next problems: [CANDIDATES.md](CANDIDATES.md).
 
 - **A326169 — checked and staged.** The grouped proof passed the checker in 429.24 seconds in a 6 GiB scope with four Lean threads. Statement PR #112446 is open; the proof pull request is not filed yet. [Proof notes](problems/a326169/README.md).
 
-- **A379819 — full proof accepted locally.** The official checker verified all three conjectures and calibration uniqueness in 6.23 seconds under a 6 GiB cap. Statement PR #112313 is open; the proof pull request is not filed yet. [Proof notes](problems/a379819/README.md).
+- **A379819 — full proof accepted locally.** The official checker verified all three conjectures and calibration uniqueness in 6.23 seconds under a 6 GiB cap. Statement PR #112313 merged at 15:18:26 UTC. The watcher checked the merged statement bytes. After its first fork push failed, the same proof commit was pushed and filed as #158821. [Proof notes](problems/a379819/README.md).
 
 - **A342158 — full proof accepted locally.** The kernel verified the unique lexicographically earliest sequence and its exact range in 4.10 seconds. Statement PR #113032 is open; the proof pull request is not filed yet. [Proof notes](problems/a342158/README.md).
 

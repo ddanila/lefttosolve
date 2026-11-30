@@ -214,6 +214,8 @@ class Watcher:
         """A terminal state: record it and tell the person at the machine."""
         self.save(phase, **fields)
         text = f'{self.id}: {phase}'.replace('"', '')
+        if not shutil.which('osascript'):
+            return
         subprocess.run(['osascript', '-e', f'display notification "{text}" with title "Left to Solve watcher"'],
                        capture_output=True)
 
