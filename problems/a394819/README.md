@@ -1378,3 +1378,10 @@ the coverage direction. The converse and concrete child-row
 identification remain open. A temporary-filesystem quota prevented
 six width-seven batch artifacts from being written. Those batches
 were queued again with outputs on the workspace filesystem.
+
+Lean proves the reverse enumeration bridge as well. Each in-range
+ordinal selects two actual child keys and an allowed operation.
+With membership equivalence for the supplied child rows, the
+ordinal range and `packedCandidates` have identical key sets.
+The concrete smaller rows still need to be linked to the
+compressed eight-block certificate.

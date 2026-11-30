@@ -133,6 +133,66 @@ theorem packedJoinAtOrdinal_contains (width blocks : Nat) (rows : Array (Array N
   · rw [packedJoinAtOrdinal_split width blocks rows skipped rank available valid]
     exact packedJoinAtSplitOrdinal_encode _ _ _ left right i j op hj hop
 
+private theorem findPackedJoinSplit_mem (width blocks : Nat) (rows : Array (Array Nat))
+    (first remaining rank : Nat)
+    (valid : rank < packedJoinSplitOffset blocks rows first remaining) :
+    ∃ k < remaining, ∃ left ∈ (rows[first+k]!).toList,
+      ∃ right ∈ (rows[blocks-(first+k)]!).toList,
+        findPackedJoinSplit width blocks rows first remaining rank ∈
+          packedJoin width (first+k) (blocks-(first+k)) left right := by
+  induction remaining generalizing first rank with
+  | zero => simp [packedJoinSplitOffset] at valid
+  | succ remaining ih =>
+    rw [findPackedJoinSplit]
+    by_cases here : rank < packedJoinSplitSize blocks rows first
+    · rw [if_pos here]
+      let left := rows[first]!
+      let right := rows[blocks-first]!
+      let stride := packedJoinStride first (blocks-first)
+      let pair := rank / stride
+      change rank < left.size * right.size * stride at here
+      have stridePos : 0 < stride := by
+        dsimp [stride, packedJoinStride]
+        split <;> decide
+      have rightPos : 0 < right.size := by
+        by_contra! h
+        simp [Nat.eq_zero_of_le_zero h] at here
+      have hi : pair / right.size < left.size :=
+        (Nat.div_lt_iff_lt_mul rightPos).2 ((Nat.div_lt_iff_lt_mul stridePos).2 here)
+      have hj : pair % right.size < right.size := Nat.mod_lt _ rightPos
+      have hl : left[pair / right.size]! ∈ left.toList := by
+        rw [getElem!_pos left (pair / right.size) hi]
+        exact Array.getElem_mem_toList hi
+      have hr : right[pair % right.size]! ∈ right.toList := by
+        rw [getElem!_pos right (pair % right.size) hj]
+        exact Array.getElem_mem_toList hj
+      have hop : rank % stride <
+          (packedJoin width first (blocks-first) left[pair / right.size]!
+            right[pair % right.size]!).length := by
+        rw [packedJoin_length_eq_stride]
+        exact Nat.mod_lt _ stridePos
+      refine ⟨0, Nat.zero_lt_succ _, _, by simpa using hl, _, by simpa using hr, ?_⟩
+      let outputs := packedJoin width first (blocks-first) left[pair / right.size]!
+        right[pair % right.size]!
+      change outputs[rank % stride]! ∈ outputs
+      rw [getElem!_pos outputs (rank % stride) hop]
+      exact List.getElem_mem hop
+    · rw [if_neg here]
+      rw [packedJoinSplitOffset] at valid
+      have later : rank - packedJoinSplitSize blocks rows first <
+          packedJoinSplitOffset blocks rows (first+1) remaining := by omega
+      obtain ⟨k, hk, left, hl, right, hr, member⟩ := ih (first+1) _ later
+      refine ⟨k+1, by omega, left, ?_, right, ?_, ?_⟩
+      all_goals simpa only [show first + (k+1) = first+1+k by omega] using ‹_›
+
+theorem packedJoinAtOrdinal_mem (width blocks : Nat) (rows : Array (Array Nat)) (rank : Nat)
+    (valid : rank < packedJoinSplitOffset blocks rows 1 (blocks-1)) :
+    ∃ k < blocks-1, ∃ left ∈ (rows[1+k]!).toList,
+      ∃ right ∈ (rows[blocks-(1+k)]!).toList,
+        packedJoinAtOrdinal width blocks rows rank ∈
+          packedJoin width (1+k) (blocks-(1+k)) left right :=
+  findPackedJoinSplit_mem width blocks rows 1 (blocks-1) rank valid
+
 /-- Decode the least significant ordinal first, using a fixed number of bits
 per entry. Child keys must use the same row order as the encoder. -/
 def decodeJoinOrdinals (width blocks bits count payload : Nat)

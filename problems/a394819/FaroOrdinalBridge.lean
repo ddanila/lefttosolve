@@ -31,4 +31,21 @@ theorem packedCandidates_subset_ordinals (previous : Array (List Nat))
   rw [same, Nat.add_comm 1 k, left_eq, right_eq, getElem!_pos _ _]
   · exact hkey
 
+theorem mem_packedCandidates_iff_ordinals (previous : Array (List Nat))
+    (rows : Array (Array Nat)) (n width : Nat)
+    (sameRows : ∀ b key : Nat, key ∈ previous[b]! ↔ key ∈ (rows[b]!).toList)
+    (key : Nat) :
+    key ∈ packedCandidates previous n width ↔
+      key ∈ (List.range (packedJoinSplitOffset (n+2) rows 1 (n+1))).map
+        (packedJoinAtOrdinal width (n+2) rows) := by
+  refine ⟨fun member => packedCandidates_subset_ordinals previous rows n width
+    (fun b _ h => (sameRows b _).mp h) member, ?_⟩
+  intro member
+  obtain ⟨rank, hRank, rfl⟩ := List.mem_map.mp member
+  obtain ⟨k, hk, left, hl, right, hr, hjoin⟩ :=
+    packedJoinAtOrdinal_mem width (n+2) rows rank (by simpa using List.mem_range.mp hRank)
+  simp only [packedCandidates, List.mem_flatMap, List.mem_range]
+  rw [Nat.add_comm 1 k] at hl hr hjoin
+  exact ⟨k, by omega, left, (sameRows _ _).mpr hl, right, (sameRows _ _).mpr hr, hjoin⟩
+
 end A394819
