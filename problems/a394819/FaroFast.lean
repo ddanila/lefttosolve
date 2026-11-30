@@ -103,6 +103,33 @@ theorem faro_rotate_constant_blocks (pieces first short last : ℕ) (hp : 0 < pi
     hfirst ▸ @List.drop_append_length _ (List.replicate (pieces+1) first) inner,
     Bool.false_eq_true, if_false, List.take_replicate, min_self, List.append_assoc, List.cons_append]
 
+/-- Deleting the three distinguished labels recovers the inner word of a rotation. -/
+theorem faro_rotation_filter (width pieces first short last : ℕ) (hw : 0 < width)
+    (inner : List ℕ) (hlen : inner.length = pieces * width)
+    (hlabels : ∀ a ∈ inner, a ≠ first ∧ a ≠ short ∧ a ≠ last) :
+    ((List.replicate width first) ++
+      faro (List.replicate width short) (inner ++ List.replicate width last)).filter
+        (fun a => a != first && a != short && a != last) = inner := by
+  let keep (a : ℕ) := a != first && a != short && a != last
+  let s := List.replicate width short
+  let l := inner ++ List.replicate width last
+  have hs : s.length = width := List.length_replicate
+  have hl : l.length = (pieces+1)*width := by
+    simp [l, hlen, Nat.succ_mul]
+  have hd : s.length ∣ l.length := by
+    rw [hs, hl]
+    exact dvd_mul_left _ _
+  have hshort : s.filter keep = [] := by simp [s, keep]
+  have hinner : inner.filter keep = inner := by
+    apply List.filter_eq_self.mpr
+    intro a ha
+    rcases hlabels a ha with ⟨hf, hs, hl⟩
+    simp [keep, hf, hs, hl]
+  change (List.replicate width first ++ faro s l).filter keep = inner
+  have h := (faro_filter s l (by rw [hs]; exact hw) (by rw [hl]; exact Nat.mul_pos (by omega) hw) (Or.inl hd) keep).2 hshort
+  rw [List.filter_append, h]
+  simp [keep, l, List.filter_append, hinner]
+
 private theorem weave_prefix (ratio : ℕ) (shortFirst : Bool) (card : ℕ)
     (short piece long : List ℕ) (hp : piece.length = ratio) :
     weaveSequential ratio shortFirst (card :: short) (piece ++ long) =

@@ -305,3 +305,11 @@ At depth three the filter leaves 7,157 and 7,137 mask pairs,
 respectively. This reduces the surviving root pairs at width seven
 from 12 to 10. These refinement counts are computational evidence
 from `check_root_refinements.py`.
+
+`FaroSmallCounts.lean` certifies 86 five-block and 430 six-block
+canonical words at both widths. The four numerical checks took
+29.40 seconds and peaked at 9,434,112 KiB RSS locally. The count of
+a collision family still requires a proof that its construction is
+injective on canonical classes. Lean now verifies the first recovery
+step for the single rotation. Filtering the three distinguished
+labels from its output recovers the original inner word.
