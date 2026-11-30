@@ -53,3 +53,21 @@ Of six fixed triples tested from published even-total witnesses, three reduced t
 The smallest residual total is 22,688. A targeted search used each published witness at totals 22,500 through 22,687. For each of its six pairs of coordinates, it added `d` to the first coordinate and `22,688 − S − d` to the second, where `S` is the published total and `d` ranges from `−12` through `22,688 − S + 12`. It discarded nonpositive coordinates. The exact forward search found an empty vessel within ten moves for all 134,769 candidates tested, including repetitions. Resolving this total requires a witness outside those shifts or an upper bound covering all states at that total.
 
 An independent affine check fixed two entries and ranged over every positive split of the remainder at total 22,688. The pairs `(1031, 6059)`, `(328, 2035)`, and `(3881, 4229)` gave 7,799, 10,162, and 7,289 unordered splits respectively. In all 25,250 pair-and-split cases, at least one path reaches an empty vessel in at most ten moves.
+
+At total 17,496, the published state `(4079, 4242, 4259, 4916)` requires exactly ten moves. Compile the lower-depth verifier with assertions enabled and run it with the sole argument `10-boundary-witness` to reproduce this individual check. The independent forward search rejected every path of length at most nine. One shortest path, sorting the four entries after each move, is
+
+```text
+4079 4242 4259 4916
+163 4259 4916 8158
+326 4096 4916 8158
+652 3770 4916 8158
+1304 3770 4264 8158
+2466 2608 4264 8158
+2608 4264 4932 5692
+3084 4264 4932 5216
+2132 4264 4932 6168
+2800 4264 4264 6168
+0 2800 6168 8528
+```
+
+This proves the diameter lower bound of ten at the claimed boundary. The packed run is checking the matching upper bound over all sorted states.

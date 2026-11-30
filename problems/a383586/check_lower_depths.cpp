@@ -53,6 +53,14 @@ bool canEmpty(State s, unsigned depth) {
 }
 
 int main(int argc, char** argv) {
+  if (argc == 2 && std::string_view(argv[1]) == "10-boundary-witness") {
+    constexpr State witness{4079, 4242, 4259, 4916};
+    static_assert(witness[0] + witness[1] + witness[2] + witness[3] == 17496);
+    assert(!canEmpty(witness, 9));
+    assert(canEmpty(witness, 10));
+    std::cout << "The witness at total 17496 needs exactly ten moves.\n";
+    return 0;
+  }
   if (argc < 2 || argc > 3) return 2;
   const std::string_view witnessMode = argc == 3 ? argv[2] : "";
   if (argc == 3 && witnessMode != "8" && witnessMode != "9" && witnessMode != "9-residual" && witnessMode != "10") return 2;
