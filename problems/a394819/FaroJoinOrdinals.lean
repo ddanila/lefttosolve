@@ -117,6 +117,79 @@ def packedJoinAtOrdinalWith (width blocks : Nat) (rowSize : Nat → Nat)
     (keyAt : Nat → Nat → Nat) (ordinal : Nat) : Nat :=
   findPackedJoinWith width blocks rowSize keyAt 1 (blocks - 1) ordinal
 
+/-- The two child row positions and operation selected by a join ordinal. -/
+structure PackedJoinAddress where
+  leftSize : Nat
+  rightSize : Nat
+  leftIndex : Nat
+  rightIndex : Nat
+  operation : Nat
+
+private def findPackedJoinAddress (blocks : Nat) (rowSize : Nat → Nat) :
+    Nat → Nat → Nat → Option PackedJoinAddress
+  | _, 0, _ => none
+  | leftSize, remaining + 1, rank =>
+    let rightSize := blocks - leftSize
+    let stride := packedJoinStride leftSize rightSize
+    let count := rowSize leftSize * rowSize rightSize * stride
+    if rank < count then
+      let pair := rank / stride
+      some ⟨leftSize, rightSize, pair / rowSize rightSize, pair % rowSize rightSize, rank % stride⟩
+    else
+      findPackedJoinAddress blocks rowSize (leftSize + 1) remaining (rank - count)
+
+/-- Decode an ordinal without evaluating either child row key. -/
+def packedJoinAddress (blocks : Nat) (rowSize : Nat → Nat) (ordinal : Nat) :
+    Option PackedJoinAddress :=
+  findPackedJoinAddress blocks rowSize 1 (blocks - 1) ordinal
+
+theorem packedJoinAddress_sizes (blocks : Nat) (rowSize : Nat → Nat) (ordinal : Nat)
+    (address : PackedJoinAddress) (found : packedJoinAddress blocks rowSize ordinal = some address) :
+    0 < address.leftSize ∧ 0 < address.rightSize ∧ address.leftSize + address.rightSize = blocks := by
+  have step (first remaining rank : Nat) (positive : 0 < first)
+      (bounded : first + remaining ≤ max blocks 1)
+      (h : findPackedJoinAddress blocks rowSize first remaining rank = some address) :
+      0 < address.leftSize ∧ 0 < address.rightSize ∧ address.leftSize + address.rightSize = blocks := by
+    induction remaining generalizing first rank with
+    | zero => simp [findPackedJoinAddress] at h
+    | succ remaining ih =>
+      simp only [findPackedJoinAddress] at h
+      split at h
+      · injection h with equal
+        subst address
+        simp only
+        omega
+      · exact ih _ _ (by omega) (by omega) h
+  exact step 1 (blocks-1) ordinal (by omega) (by omega) found
+
+def PackedJoinAddress.eval (address : PackedJoinAddress) (width : Nat)
+    (keyAt : Nat → Nat → Nat) : Nat :=
+  (packedJoin width address.leftSize address.rightSize
+    (keyAt address.leftSize address.leftIndex)
+    (keyAt address.rightSize address.rightIndex))[address.operation]!
+
+theorem packedJoinAtOrdinalWith_eq_address (width blocks : Nat) (rowSize : Nat → Nat)
+    (keyAt : Nat → Nat → Nat) (ordinal : Nat) :
+    packedJoinAtOrdinalWith width blocks rowSize keyAt ordinal =
+      ((packedJoinAddress blocks rowSize ordinal).map (·.eval width keyAt)).getD 0 := by
+  have step (first remaining rank : Nat) :
+      findPackedJoinWith width blocks rowSize keyAt first remaining rank =
+        ((findPackedJoinAddress blocks rowSize first remaining rank).map (·.eval width keyAt)).getD 0 := by
+    induction remaining generalizing first rank with
+    | zero => rfl
+    | succ remaining ih =>
+      simp only [findPackedJoinWith, findPackedJoinAddress]
+      split <;> first | rfl | exact ih _ _
+  exact step 1 (blocks-1) ordinal
+
+theorem PackedJoinAddress.eval_concat (address : PackedJoinAddress) (width : Nat)
+    (keyAt : Nat → Nat → Nat) (concat : address.operation = 0) :
+    address.eval width keyAt =
+      packedConcatKey width address.leftSize address.rightSize
+        (keyAt address.leftSize address.leftIndex) (keyAt address.rightSize address.rightIndex) := by
+  simp only [PackedJoinAddress.eval, concat, packedJoin]
+  split <;> rfl
+
 theorem packedJoinAtOrdinalWith_eq (width blocks : Nat) (rows : Array (Array Nat))
     (rowSize : Nat → Nat) (keyAt : Nat → Nat → Nat)
     (sizes : ∀ b, rowSize b = rows[b]!.size)
