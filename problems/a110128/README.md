@@ -7,7 +7,7 @@ published terms, at starting indices 1 through 576.
 [Statement](https://github.com/lefttosolve2/open-math-agents/pull/117346) ·
 [OEIS data](https://oeis.org/A110128/b110128.txt)
 
-For an exact finite sum, let (H_n(\lambda)) count pairs of ordered
+For an exact finite sum, let \(H_n(\lambda)\) count pairs of ordered
 compositions of `ceil(n/2)` and `floor(n/2)` whose combined multiset
 of parts is \(\lambda\). Use the empty composition for zero.
 Write \(c_s\) for the multiplicity of size \(s\).
