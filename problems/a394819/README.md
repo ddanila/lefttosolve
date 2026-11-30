@@ -2152,3 +2152,7 @@ passed in 14.46 s with a 2.6 GiB charged peak on the same data.
 The resulting 523,810-byte standalone version passed official
 lint and is running under the 6 GiB cap. Its SHA-256 is
 `fe0fdf8525ff6198e5bf2ada30352f252b17d4eab218caea70ca8414b8d7a5fb`.
+
+The standalone version that folds the chunk source masks
+was killed at the 6 GiB cap after 20 min 55 s. The official
+checker did not produce a verdict.
