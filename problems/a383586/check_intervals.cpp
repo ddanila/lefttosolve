@@ -65,18 +65,21 @@ int main(int argc, char** argv) {
   if (argc != 2) return 2;
   const std::string_view choice = argv[1];
   const bool depthEight = choice == "8-first" || choice == "8-second" || choice == "8-third";
-  if (!depthEight && choice != "first" && choice != "second") return 2;
-  minimum = depthEight ? 22688 : 17497;
-  const Integer maximum = depthEight ? 165318 : 3715386;
+  const bool depthNine = choice == "9-first" || choice == "9-second" || choice == "9-third";
+  if (!depthEight && !depthNine && choice != "first" && choice != "second") return 2;
+  const unsigned depth = depthEight ? 8 : depthNine ? 9 : 10;
+  minimum = depth == 10 ? 17497 : 22688;
+  const Integer maximum = depthEight ? 165318 : depthNine ? 634125 : 3715386;
   differences.resize(maximum - minimum + 2);
   std::array<Integer, 3> triple;
   if (choice == "8-first") triple = {607, 615, 641};
   else if (choice == "8-second") triple = {248, 497, 801};
   else if (choice == "8-third") triple = {344, 380, 911};
-  else if (choice == "first") triple = {1871, 3563, 3623};
+  else if (choice == "9-first") triple = {1135, 1182, 1234};
+  else if (choice == "first" || choice == "9-second") triple = {1871, 3563, 3623};
   else triple = {2427, 2703, 3316};
   const auto [a, b, c] = triple;
-  explore({{{0,a},{0,b},{0,c},{1,-a-b-c}}}, depthEight ? 8 : 10, minimum, maximum);
+  explore({{{0,a},{0,b},{0,c},{1,-a-b-c}}}, depth, minimum, maximum);
   Integer count = 0, active = 0, last = 0, maxRun = 0, run = 0;
   for (Integer s = minimum; s <= maximum; ++s) {
     active += differences[s - minimum];

@@ -13,7 +13,7 @@
 using State = std::array<unsigned,4>;
 struct Depths {
   unsigned safe = 0;
-  unsigned empty = 9;
+  unsigned empty = 10;
 };
 std::unordered_map<uint64_t, Depths> memo;
 
@@ -54,8 +54,8 @@ bool canEmpty(State s, unsigned depth) {
 
 int main(int argc, char** argv) {
   if (argc < 2 || argc > 3) return 2;
-  const bool depthEight = argc == 3 && std::string_view(argv[2]) == "8";
-  if (argc == 3 && !depthEight) return 2;
+  const std::string_view witnessMode = argc == 3 ? argv[2] : "";
+  if (argc == 3 && witnessMode != "8" && witnessMode != "9") return 2;
   std::ifstream input(argv[1]);
   if (!input) return 2;
   constexpr std::array<unsigned,8> maxima{3,9,19,39,86,204,472,1180};
@@ -75,16 +75,19 @@ int main(int argc, char** argv) {
     if (!(coords >> w[0] >> w[1] >> w[2] >> w[3])) return 2;
     assert(w[0]+w[1]+w[2]+w[3] == total);
   }
-  if (depthEight) {
-    memo.clear();
-    assert(!canEmpty({23,886,948,29984-1857},8));
-    std::cout << "Checked the remaining total 29,984." << std::endl;
-    for (unsigned total=2877; total<=22687; ++total) {
+  if (!witnessMode.empty()) {
+    const unsigned depth = witnessMode == "8" ? 8 : 9;
+    if (depth == 8) {
       memo.clear();
-      assert(witnesses[total][0] != 0 && !canEmpty(witnesses[total],8));
+      assert(!canEmpty({23,886,948,29984-1857},8));
+    }
+    const unsigned first = depth == 8 ? 2877 : 6881;
+    for (unsigned total=first; total<=22687; ++total) {
+      memo.clear();
+      assert(witnesses[total][0] != 0 && !canEmpty(witnesses[total],depth));
       if (total % 1000 == 0) std::cout << "Checked through " << total << std::endl;
     }
-    std::cout << "Depth-eight witnesses verified through the published range and at 29,984." << std::endl;
+    std::cout << "Depth " << depth << ": witnesses checked from " << first << " through 22687.\n";
     return 0;
   }
   for (unsigned depth=1; depth<maxima.size(); ++depth) {

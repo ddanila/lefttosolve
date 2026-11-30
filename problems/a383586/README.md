@@ -31,3 +31,7 @@ The verifier independently confirms the depth-seven boundary. At total 2,876, la
 ## Completion of the depth-eight check
 
 The auxiliary triple (607, 615, 641) gives cutoff 165,318. The lower-depth verifier accepts an optional second argument `8`, which checks the published witnesses directly for all totals from 2,877 to 22,687. In the gap from 22,688 to 165,318 the interval verifier takes the arguments `8-first`, `8-second`, and `8-third`. The intersection of its three exception lists is the singleton 29,984. At that total, the lower-depth verifier checks the additional witness (23, 886, 948, 28,127). Thus every total above 2,876 has a state requiring more than eight moves, completing the depth-eight maximum.
+
+## Depth-nine witness coverage
+
+The auxiliary triple (1135, 1182, 1234) gives cutoff 634,125. The lower-depth verifier's optional argument `9` checks a published witness for each total from 6,881 through 22,687. For the gap from 22,688 through the cutoff, the interval verifier's modes `9-first`, `9-second`, and `9-third` leave 10,673 common exceptions. A positive integer scaling preserves the outcome of every move word, including its legality and whether it reaches zero. Scaling the checked published witnesses covers 7,969 of those exceptions. Searches for the 2,704 remaining witnesses and the boundary check at 6,880 are running.
