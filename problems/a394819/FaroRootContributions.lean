@@ -98,6 +98,47 @@ def rootContributionOn (width : ℕ) (row : ℕ → List (List ℕ)) (root : Roo
       rootAcceptedFrom width root.left other.left other.right root.shuffle other.shuffle
         (row other.left) (row other.right) left right)).sum
 
+/-- After an initial concatenation, count each small suffix by its separating cuts. -/
+theorem concatRoot_contribution_eq_suffix_scan {width i n : ℕ}
+    (hw : width = 6 ∨ width = 7) (hi : 0 < i) (hn : n ≤ width)
+    (row : ℕ → List (List ℕ)) (hrow : ∀ j, (row j).Perm (patternTable width j)[j]!)
+    (lefts rights : List (List ℕ))
+    (hl : ∀ word ∈ lefts, word ∈ canonicalFullWords i width)
+    (hr : ∀ word ∈ rights, word ∈ canonicalFullWords n width) :
+    rootContributionOn width row ⟨i,n,false⟩
+      ((List.range (n-1)).map fun j => ⟨i+(j+1),n-(j+1),false⟩) lefts rights =
+      lefts.length * rights.countP (fun right =>
+        !(List.range (n-1)).any (fun j => separatesAt ((j+1)*width) right)) := by
+  have hwp : 0 < width := by omega
+  unfold rootContributionOn
+  trans (lefts.map fun _ => rights.countP (fun right =>
+    !(List.range (n-1)).any (fun j => separatesAt ((j+1)*width) right))).sum
+  swap
+  · simp
+  congr 1
+  apply List.map_congr_left
+  intro left hleft
+  apply List.countP_congr
+  intro right hright
+  refine Bool.eq_iff_iff.mp (congrArg Bool.not (Bool.eq_iff_iff.mpr ?_))
+  simp only [List.any_map, Function.comp_def, List.any_eq_true]
+  apply exists_congr
+  intro j
+  apply and_congr_right
+  intro hj
+  have hjn := List.mem_range.mp hj
+  have hj' : j+1 < n := by omega
+  have hfirst : 0 < i+(j+1) := by omega
+  have hlast : 0 < n-(j+1) := by omega
+  have hmem (k : ℕ) (hk : 0 < k) (word : List ℕ) :=
+    (hrow k).mem_iff.trans (mem_patternTable hwp k hk word)
+  rw [rootAcceptedFrom_eq hwp hfirst hlast false false (hmem _ hfirst) (hmem _ hlast),
+    rootAcceptedOn_congr width _ _ false (hrow _) (hrow _)]
+  exact (RootChoice.accepts_iff hwp
+    (root := ⟨i+(j+1),n-(j+1),false⟩) ⟨hfirst, hlast, by simp⟩ _).trans
+    ((concatRoot_mem_iff_small_right_cut hw hi hn (by omega) hj' (hl _ hleft) (hr _ hright)).trans
+      (separatesAt_spec _ _).symm)
+
 /-- Count a child rectangle using packed buckets for each later root's children. -/
 def rootContributionPacked (width modulus : ℕ) (buckets : ℕ → Array (List ℕ))
     (root : RootChoice) (later : List RootChoice) (lefts rights : List (List ℕ)) : ℕ :=

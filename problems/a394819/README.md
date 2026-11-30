@@ -941,3 +941,8 @@ separating cut in the original right child. For the width-seven
 to scanning the seven-block suffix for a separating cut. The scan
 does not need the eight-block child table. Lean verifies the Boolean
 separation test, and a local scan of the proposed suffix row is running.
+The contribution theorem now multiplies the surviving suffix count
+by the number of left children. It applies to the full width-seven
+2-by-7 contribution once the proposed suffix row is certified.
+A local rectangle checkpoint through seven blocks at width seven is
+running alongside the scan.
