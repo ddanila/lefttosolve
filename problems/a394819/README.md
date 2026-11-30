@@ -1440,3 +1440,12 @@ direct comparison with a seven-block checkpoint from the proof
 chain. The staged assemblies took 7.19 s and 7.61 s and both
 stayed below 7 GiB. They still import the smaller checkpoints
 and staged ordinal data.
+
+Direct packed enumeration certified the literal child rows
+through six blocks at both widths. The checks peaked at
+8,672,704 and 8,857,864 KiB RSS. With those results, the chains
+through eight blocks compiled without checkpoint imports and
+stayed below 7 GiB at assembly. Both final theorems use only
+the three standard Lean axioms. The small-row checks and the
+full standalone verification remain above or outside the
+measured resource target.
