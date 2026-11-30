@@ -2014,6 +2014,13 @@ every ordinal, including when the evaluator falls back on a
 cache miss. The generated module is 33,962 bytes. The running
 compressed check uses the earlier cache.
 
+Pass `--sparse-cache` to both width-seven root generator modes
+to use the verified partial cache. The assembled proof with
+compressed targets and that cache passes lint at 521,415 bytes.
+Lean verified its structure with the expensive decisions
+abstracted locally. An official check of these bytes is queued
+in case the compressed draft with the earlier cache fails.
+
 The capped timing diagnostic recorded 22 min 15 s for width-six
 ordering. It entered width-seven ordering before the diagnostic
 timeout. Its timings come from the instrumented Lean run rather

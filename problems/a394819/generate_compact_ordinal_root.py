@@ -25,19 +25,24 @@ def duplicate_chunks(duplicates, delta_targets=False):
             yield f"dupChunk {first} {last - first + 1} {len(batch)} {targets:#x}"
 
 
-def emit(width, use_cache, sections, rep_chunk_size=24, delta_targets=False):
+def emit(width, use_cache, sections, rep_chunk_size=24, delta_targets=False, sparse_cache=False):
     children = f"FaroNineRecursiveChildrenW{width}"
     namespace = f"FaroCompactRootGroupsW{width}"
     count, reps, duplicates = ordinal_certificate(9, width)
     print(f"import {children}")
     cache = f"FaroWidth{'Six' if width == 6 else 'Seven'}Cache"
-    if use_cache:
+    if sparse_cache:
+        print("import FaroWidthSevenSparseCache")
+    elif use_cache:
         print(f"import {cache}")
     print(f"\nopen A394819 {children}\nnamespace {namespace}\n")
-    print(f"def eval := packedJoinAtOrdinalWith {width} 9 (ordinalEncodedRowSize fields)")
-    lookup = (f"ordinalEncodedKeyAtCached {width} 6 fields {cache}.key 8"
-              if use_cache else f"ordinalEncodedKeyAt {width} fields 8")
-    print(f"  ({lookup})\n")
+    if sparse_cache:
+        print("def eval := FaroWidthSevenSparseCache.join 9\n")
+    else:
+        print(f"def eval := packedJoinAtOrdinalWith {width} 9 (ordinalEncodedRowSize fields)")
+        lookup = (f"ordinalEncodedKeyAtCached {width} 6 fields {cache}.key 8"
+                  if use_cache else f"ordinalEncodedKeyAt {width} fields 8")
+        print(f"  ({lookup})\n")
 
     if width == 6:
         print("def repChunk (first count payload : Nat) : List Nat :=")
@@ -89,7 +94,7 @@ def emit_reversed_packed_54():
     print("  key >>> 40")
 
 
-def emit_checks(width, use_cache, sections, fast_order=False, shortcut_order=False):
+def emit_checks(width, use_cache, sections, fast_order=False, shortcut_order=False, sparse_cache=False):
     namespace = f"FaroCompactRootVerifyW{width}"
     print(f"import FaroCompactRootGroupsW{width}")
     print("import FaroOrdinalBridge")
@@ -170,7 +175,8 @@ theorem ordered{sound_parameter} :{ordered_break}(representatives.map (fun o => 
 theorem checked : checkDuplicateJoinOrdinals eval duplicates = true :=
   checkDuplicateJoinOrdinals_flatten _ _ (fun chunk member =>""")
         if use_cache:
-            print("""    checkOrdinalJoinDuplicatesWith_sound 7 9 fields eval FaroWidthSevenCache.eval_eq chunk
+            agreement = "(FaroWidthSevenSparseCache.join_eq 9)" if sparse_cache else "FaroWidthSevenCache.eval_eq"
+            print(f"""    checkOrdinalJoinDuplicatesWith_sound 7 9 fields eval {agreement} chunk
       (chunk_checked chunk member))""")
         else:
             print("    checkRecursiveJoinDuplicates_sound 7 9 fields chunk (chunk_checked chunk member))")
@@ -196,6 +202,8 @@ if __name__ == "__main__":
                         help="adjacent comparisons per width-six representative chunk")
     parser.add_argument("--delta-targets", action="store_true",
                         help="encode width-seven duplicate targets as first differences")
+    parser.add_argument("--sparse-cache", action="store_true",
+                        help="read width-seven keys from the verified partial cache")
     args = parser.parse_args()
     if args.fast_order and (not args.checks or args.width != 6):
         parser.error("--fast-order requires width 6 and --checks")
@@ -205,7 +213,9 @@ if __name__ == "__main__":
         parser.error("a positive --rep-chunk-size other than 24 requires width-six data output")
     if args.delta_targets and (args.checks or args.width != 7):
         parser.error("--delta-targets requires width-seven data output")
+    if args.sparse_cache and (not args.cache or args.width != 7):
+        parser.error("--sparse-cache requires width 7 and --cache")
     if args.checks:
-        emit_checks(args.width, args.cache, args.sections, args.fast_order, args.shortcut_order)
+        emit_checks(args.width, args.cache, args.sections, args.fast_order, args.shortcut_order, args.sparse_cache)
     else:
-        emit(args.width, args.cache, args.sections, args.rep_chunk_size, args.delta_targets)
+        emit(args.width, args.cache, args.sections, args.rep_chunk_size, args.delta_targets, args.sparse_cache)
