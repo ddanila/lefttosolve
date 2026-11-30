@@ -43,19 +43,17 @@ def positions(tree, labels, size):
 
 def exceptional_quotient(left, right):
     """Return the only possible meeting point of two distinct signatures."""
-    left_rates, left_bases = left
-    right_rates, right_bases = right
-    offset = None
-    for a, b, x, y in zip(left_rates, right_rates, left_bases, right_bases):
-        if a == b:
-            if x != y:
-                return None
-            continue
-        candidate, remainder = divmod(y - x, a - b)
-        if remainder or candidate < 0 or (offset is not None and offset != candidate):
-            return None
-        offset = candidate
-    return None if offset is None else offset + 2
+    left_rate, left_bases = left
+    right_rate, right_bases = right
+    if left_rate == right_rate:
+        return None
+    difference = right_bases[0] - left_bases[0]
+    offset, remainder = divmod(difference, left_rate - right_rate)
+    if remainder or offset < 0:
+        return None
+    if any(y - x != difference for x, y in zip(left_bases, right_bases)):
+        return None
+    return offset + 2
 
 
 @cache
@@ -85,15 +83,16 @@ def tail_signatures(blocks, group, period, residue):
     labels = bytes(range(blocks))
     for tree in group:
         low = positions(tree, labels, 2 * period + residue)
-        high = positions(tree, labels, 3 * period + residue)
         signature = []
-        for row, upper in zip(low, high):
-            slopes = tuple(row[u + period] - row[u] for u in range(period))
+        # The common period clears every intermediate denominator. Its
+        # displacement therefore commutes with each Faro floor operation.
+        for row, (size_slope, index_slope, _) in zip(low, coefficients(tree, blocks)):
+            stride = int(index_slope * period)
             bases = tuple(row[:period])
-            rates = tuple(y - x for x, y in zip(bases, upper))
-            leaf = (rates, bases)
-            leaves_by_slope[slopes].add(leaf)
-            signature.append((slopes, leaf))
+            rate = int(size_slope * period)
+            leaf = (rate, bases)
+            leaves_by_slope[stride].add(leaf)
+            signature.append((stride, leaf))
         # Sorting forgets the original label without discarding any leaf.
         patterns.add(tuple(sorted(signature)))
     exceptions = set()

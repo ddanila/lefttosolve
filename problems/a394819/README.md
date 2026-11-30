@@ -86,8 +86,9 @@ is eventually periodic in $k$ with period dividing $D$.
 This gives a finite procedure for determining the entire tail at
 a fixed $n$ by solving the linear equations for each residue.
 Run `python3 check_tail.py n` to check the threshold for a fixed
-number of blocks. The script recovers each affine map from word
-evaluations and checks all residues and possible exceptional
+number of blocks. The script computes exact slopes from the tree
+and recovers the base positions from one word evaluation per tree
+and residue. It checks all residues and possible exceptional
 quotients. The checker groups trees by their multisets of final occurrence slopes,
 uses the common period within each group, and represents each orbit
 under relabeling by a sorted tuple of leaf signatures. Any collision
