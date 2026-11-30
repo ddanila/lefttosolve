@@ -588,3 +588,18 @@ has exactly 216 words at each width. Width six took 141.60 s at
 12.87 GiB and width seven took 160.83 s at 12.98 GiB, above the
 official checker memory target. These certificates cover one
 root pair in the full nine-block count.
+
+Lean now verifies the full count as a sum over legal roots. Fix
+the order by left child size, with concatenation before shuffle at
+a given split. Count a word only for the last root that generates
+it. This accounts for words with any number of roots without
+inclusion-exclusion or a single table of all nine-block outputs.
+There are 12 legal roots at nine blocks.
+
+Independent enumeration assigns 41,430 words at each width.
+Seven root contributions match. In the other five, going from
+width six to seven adds 86 words each at the split-eight shuffle,
+split-eight concatenation, split-two concatenation, and split-one
+shuffle. The split-one concatenation loses 344. Certifying these
+contributions or their differences within the official resource
+limits remains open.
