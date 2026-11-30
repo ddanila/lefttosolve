@@ -616,3 +616,11 @@ concatenation pair at widths six and seven through nine blocks.
 Lean connects the earlier no-generated-cut theorem to the two root
 lists by recovering the concatenation's slices. This eliminates
 two additional tests at nine blocks, leaving 38 of 66.
+
+The contribution counter can now take certified packed child
+rows for every root it tests. Each contribution splits into
+rectangles of left and right child batches. Lean proves that
+summing all rectangles gives the original contribution, and
+that equality of the two nine-block sums refutes the strict
+growth clause in the pending statement. The full batch values
+still need kernel verification.
