@@ -1888,3 +1888,8 @@ duplicate checks. Use `--cached-batch BLOCKS OFFSET` on the
 coverage generator to reproduce any of its 48 batch modules.
 The 504,474-byte draft passed lint and its structural check.
 The full capped check is running.
+
+The serial draft with the extended child-row cache timed out at
+30 minutes, at a 5.9 GiB memory peak. The longer diagnostic for
+the earlier factor-based draft was killed at the 6 GiB cap
+after 48 minutes. The staged refutation remains verified.
