@@ -1847,3 +1847,12 @@ uses the structural comparison before full evaluation. The
 first and last eight-block witness batches passed with the
 same comparison enabled. The resulting standalone draft is
 452,871 bytes and its capped platform check is running.
+
+Both serial drafts completed the memory stress test but hit
+the platform's 30-minute timeout. The direct evaluator peaked
+at 3.7 GiB and the factor-based evaluator at 3.3 GiB. On the
+same width-six sample, the Boolean and binary-search ordering
+variants took 67.85 s and 74.89 s, compared with 37.47 s for
+the existing ordering check. A separate diagnostic run keeps
+the 6 GiB cap and extends the time limit to measure the
+factor-based draft's full cost.
