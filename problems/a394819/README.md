@@ -891,3 +891,16 @@ children. Lean proves the same acceptance criterion for certified rows.
 A width-six sample checked 23 overlaps between the 1-by-5 and 5-by-1
 concatenations. The local check went from 9.90 s at 7.04 GiB to
 9.02 s at 6.87 GiB.
+
+The full projected reverse safety check passed locally in 172.57 s
+at 7.19 GiB. The staged assembly then proved
+`patternCount 8 7 = patternCount 8 6 + 86` in 5.23 s at 6.52 GiB.
+This uses generated literal tables and local support modules. The
+standalone checker limits and the nine-block rejection difference
+remain open.
+
+Lean verifies a packed lookup for alternate-root children using one
+residue bucket and a round-trip check on the packed key. On the same
+1-by-5 versus 5-by-1 sample with literal child rows, the packed and
+decoded variants both certified 23 overlaps. The packed variant took
+7.48 s at 6.69 GiB and the decoded variant took 8.38 s at 6.73 GiB.

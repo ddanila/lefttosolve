@@ -108,4 +108,51 @@ theorem checkpoint_decode_perm {width n : ℕ} (hw : 0 < width) (hn : 0 < n)
     exact ⟨packWord word, (hmem _).mpr ((mem_packedJoinTable hw n hn hb _).mpr
       ⟨word, hm, rfl⟩), hdecode word hm⟩
 
+/-- Check a child against one residue bucket of packed words. -/
+def packedChildContains (width n modulus : ℕ) (buckets : Array (List ℕ)) (word : List ℕ) : Bool :=
+  let key := packWord word
+  (buckets[key % modulus]!).contains key && (unpackWord (n * width) key == word)
+
+theorem packedChildContains_spec {width n modulus : ℕ} (hw : 0 < width) (hn : 0 < n)
+    (hb : n ≤ 16) (buckets : Array (List ℕ))
+    (hmem : ∀ key, key ∈ buckets[key % modulus]! ↔ key ∈ (packedJoinTable width n)[n]!)
+    (word : List ℕ) :
+    packedChildContains width n modulus buckets word = true ↔ word ∈ canonicalFullWords n width := by
+  simp only [packedChildContains, Bool.and_eq_true, List.contains_iff_mem, beq_iff_eq, hmem,
+    mem_packedJoinTable hw n hn hb]
+  have hdecode (child : List ℕ) (hc : child ∈ canonicalFullWords n width) :
+      unpackWord (n * width) (packWord child) = child := by
+    rw [← fullLabelWords_length hw hc.1]
+    exact unpack_pack (fun _ h => (generated_label_lt hw hc.1.1 h).trans_le hb)
+  constructor
+  · rintro ⟨⟨child, hc, he⟩, hword⟩
+    rw [← he, hdecode child hc] at hword
+    exact hword ▸ hc
+  · intro hword
+    exact ⟨⟨word, hword, rfl⟩, hdecode word hword⟩
+
+/-- The alternate root lookup uses packed buckets in place of decoded child rows. -/
+def rootAcceptedPackedOn (width i j modulus : ℕ) (shuffle : Bool)
+    (lefts rights : Array (List ℕ)) (word : List ℕ) : Bool :=
+  let mask := rootMask i j width shuffle
+  let left := canonicalSequential (selectByMask word mask 0)
+  let right := canonicalSequential (selectByMask word mask 1)
+  decide (shuffle = true → i ∣ j ∨ j ∣ i) &&
+    (word == canonicalRootOutput i shuffle left right) &&
+    packedChildContains width i modulus lefts left &&
+    packedChildContains width j modulus rights right
+
+theorem rootAcceptedPackedOn_eq {width i j modulus : ℕ} (hw : 0 < width)
+    (hi : 0 < i) (hj : 0 < j) (hib : i ≤ 16) (hjb : j ≤ 16) (shuffle : Bool)
+    (lefts rights : Array (List ℕ))
+    (hl : ∀ key, key ∈ lefts[key % modulus]! ↔ key ∈ (packedJoinTable width i)[i]!)
+    (hr : ∀ key, key ∈ rights[key % modulus]! ↔ key ∈ (packedJoinTable width j)[j]!)
+    (word : List ℕ) :
+    rootAcceptedPackedOn width i j modulus shuffle lefts rights word =
+      rootAccepted width i j shuffle word := by
+  apply Bool.eq_iff_iff.mpr
+  simp only [rootAcceptedPackedOn, rootAccepted, rootAcceptedOn, Bool.and_eq_true,
+    packedChildContains_spec hw hi hib lefts hl, packedChildContains_spec hw hj hjb rights hr,
+    List.contains_iff_mem, mem_patternTable hw i hi, mem_patternTable hw j hj]
+
 end A394819
