@@ -410,6 +410,24 @@ def rootRejectionsOn (width : ℕ) (row : ℕ → List (List ℕ)) : List RootCh
       rootContributionOn width row root (rest.filter (rootPairCompatible width root))
         (row root.left) (row root.right)) :: rootRejectionsOn width row rest
 
+theorem rootRejectionsOn_drop (width : ℕ) (row : ℕ → List (List ℕ))
+    (roots : List RootChoice) (n : ℕ) :
+    (rootRejectionsOn width row roots).drop n = rootRejectionsOn width row (roots.drop n) := by
+  induction n generalizing roots with
+  | zero => rfl
+  | succ n ih =>
+    cases roots with
+    | nil => simp [rootRejectionsOn]
+    | cons root rest => exact ih rest
+
+theorem nineBlock_splitTwo_rejections (width : ℕ) (row : ℕ → List (List ℕ)) :
+    ((rootRejectionsOn width row (rootsFor 9)).drop 2).head! =
+      (row 2).length * (row 7).length - rootContributionOn width row ⟨2,7,false⟩
+        (((rootsFor 9).drop 3).filter (rootPairCompatible width ⟨2,7,false⟩))
+        (row 2) (row 7) := by
+  rw [rootRejectionsOn_drop]
+  rfl
+
 theorem rootContributionOn_le (width : ℕ) (row : ℕ → List (List ℕ))
     (root : RootChoice) (later : List RootChoice) (lefts rights : List (List ℕ)) :
     rootContributionOn width row root later lefts rights ≤ lefts.length * rights.length := by

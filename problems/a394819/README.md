@@ -1015,3 +1015,10 @@ the certified checkpoint chunks. The assembly took 5.51 s at
 membership plus exact length suffices to decode a checkpoint as
 a permutation of the original row, which will connect the checked
 split-two candidate batches to that row.
+
+The width-six split-two assembly passed in 13.55 s at 7.70 GiB,
+establishing 1,412 surviving candidates against certified rows.
+Lean verifies 2,036 rejections at width six and 1,950 at width seven
+for this root. Both certificates use only the standard Lean axioms.
+The remaining first-ten roots and the standalone checker limits
+still need verification.
