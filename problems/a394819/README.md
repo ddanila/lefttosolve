@@ -2068,3 +2068,9 @@ as a separate Lean module under the same cap, using the identical
 generated groups from the indexed standalone assembly. This
 isolates its duplicate checks from width-six ordering and the
 remaining parts of the standalone proof.
+
+The isolated indexed verifier passed in 12 min 48.80 s. The
+service reached a peak of 6 GiB charged memory. A second
+isolated run uses the same data and checks the groups by walking
+the membership proof with `List.mem_cons`, avoiding the numeric
+index case split. It started after the indexed run finished.
