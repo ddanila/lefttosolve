@@ -1580,3 +1580,12 @@ synchronous elaboration, close to the existing direct-seek
 benchmark of 18.59 s at 7,237,996 KiB. The experiment did not
 establish equivalence of the two evaluators, and the coverage
 proof continues to use the verified evaluator.
+
+Using `rfl` for the Boolean duplicate checks passed the
+120-pair width-six sample with default asynchronous elaboration.
+It took 33.58 s at 7,242,620 KiB peak RSS. The earlier
+`decide +kernel` run under default elaboration took 18.04 s at
+7,663,888 KiB. The grouped width-six comparison with `rfl` is
+running under the local 6 GiB cgroup cap. The optimized
+eight-block saturation checker is also testing the direct widths
+below the affine cutoff.
