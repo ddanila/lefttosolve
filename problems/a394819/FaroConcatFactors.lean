@@ -58,4 +58,110 @@ def ordinalConcatFactors (fields : Array (Nat × Nat × Nat)) : Nat → Nat → 
             ordinalConcatFactors fields fuel address.rightSize address.rightIndex
         else [(blocks, index)]
 
+/-- Give each row exactly enough fuel to evaluate its key. -/
+def ordinalFactorKey (width : Nat) (fields : Array (Nat × Nat × Nat))
+    (blocks index : Nat) : Nat :=
+  ordinalEncodedKeyAt width fields blocks blocks index
+
+theorem ordinalConcatFactors_product (width : Nat) (fields : Array (Nat × Nat × Nat))
+    (fuel blocks index : Nat) :
+    packedFactorProduct width (ordinalFactorKey width fields)
+      (ordinalConcatFactors fields fuel blocks index) =
+    (blocks, ordinalFactorKey width fields blocks index) := by
+  induction fuel generalizing blocks index with
+  | zero => simp [ordinalConcatFactors, packedFactorProduct_singleton, packedFactorValue]
+  | succ fuel ih =>
+    rw [ordinalConcatFactors]
+    generalize field : fields[blocks]! = row
+    rcases row with ⟨count, bits, payload⟩
+    dsimp only
+    split
+    · simp [packedFactorProduct_singleton, packedFactorValue]
+    rename_i active
+    split
+    · simp [packedFactorProduct_singleton, packedFactorValue]
+    rename_i address found
+    split
+    · rename_i concat
+      obtain ⟨leftPos, rightPos, sizeEq⟩ := packedJoinAddress_sizes _ _ _ _ found
+      rw [packedFactorProduct_append, ih, ih]
+      simp only
+      have keyEq : ordinalFactorKey width fields blocks index =
+          packedConcatKey width address.leftSize address.rightSize
+            (ordinalFactorKey width fields address.leftSize address.leftIndex)
+            (ordinalFactorKey width fields address.rightSize address.rightIndex) := by
+        cases blocks with
+        | zero => omega
+        | succ blocks =>
+          simp only [ordinalFactorKey, ordinalEncodedKeyAt, field, active]
+          rw [packedJoinAtOrdinalWith_eq_address, found]
+          simp only [Option.map_some, Option.getD_some]
+          rw [address.eval_concat _ _ concat]
+          rw [ordinalEncodedKeyAt_fuel_irrelevant width fields address.leftSize blocks
+            address.leftSize (by omega) (by omega) address.leftIndex,
+            ordinalEncodedKeyAt_fuel_irrelevant width fields address.rightSize blocks
+              address.rightSize (by omega) (by omega) address.rightIndex]
+          rfl
+      rw [sizeEq, keyEq]
+    · simp [packedFactorProduct_singleton, packedFactorValue]
+
+/-- Only concatenations can use the comparison on factor indices. -/
+def ordinalJoinConcatFactors (fields : Array (Nat × Nat × Nat)) (blocks ordinal : Nat) :
+    Option (List (Nat × Nat)) :=
+  match packedJoinAddress blocks (ordinalEncodedRowSize fields) ordinal with
+  | none => none
+  | some address =>
+    if address.operation = 0 then
+      some (ordinalConcatFactors fields blocks address.leftSize address.leftIndex ++
+        ordinalConcatFactors fields blocks address.rightSize address.rightIndex)
+    else none
+
+theorem ordinalJoinConcatFactors_eval (width : Nat) (fields : Array (Nat × Nat × Nat))
+    (blocks ordinal : Nat) (factors : List (Nat × Nat))
+    (found : ordinalJoinConcatFactors fields blocks ordinal = some factors) :
+    packedJoinAtOrdinalWith width blocks (ordinalEncodedRowSize fields)
+      (ordinalEncodedKeyAt width fields (blocks-1)) ordinal =
+      (packedFactorProduct width (ordinalFactorKey width fields) factors).2 := by
+  simp only [ordinalJoinConcatFactors] at found
+  split at found
+  · contradiction
+  rename_i address decoded
+  split at found
+  · rename_i concat
+    injection found with equal
+    subst factors
+    obtain ⟨leftPos, rightPos, sizeEq⟩ := packedJoinAddress_sizes _ _ _ _ decoded
+    rw [packedJoinAtOrdinalWith_eq_address, decoded, packedFactorProduct_append,
+      ordinalConcatFactors_product, ordinalConcatFactors_product]
+    simp only [Option.map_some, Option.getD_some]
+    rw [address.eval_concat _ _ concat]
+    simp only [ordinalFactorKey]
+    rw [ordinalEncodedKeyAt_fuel_irrelevant width fields address.leftSize (blocks-1)
+      address.leftSize (by omega) (by omega) address.leftIndex,
+      ordinalEncodedKeyAt_fuel_irrelevant width fields address.rightSize (blocks-1)
+      address.rightSize (by omega) (by omega) address.rightIndex]
+  · contradiction
+
+/-- Compare the factor indices before falling back to full packed evaluation. -/
+def checkOrdinalConcatPair (fields : Array (Nat × Nat × Nat)) (blocks : Nat)
+    (pair : Nat × Nat) : Bool :=
+  match ordinalJoinConcatFactors fields blocks pair.1,
+      ordinalJoinConcatFactors fields blocks pair.2 with
+  | some source, some target => source == target
+  | _, _ => false
+
+theorem checkOrdinalConcatPair_sound (width : Nat) (fields : Array (Nat × Nat × Nat))
+    (blocks : Nat) (pair : Nat × Nat) (checked : checkOrdinalConcatPair fields blocks pair = true) :
+    packedJoinAtOrdinalWith width blocks (ordinalEncodedRowSize fields)
+        (ordinalEncodedKeyAt width fields (blocks-1)) pair.1 =
+      packedJoinAtOrdinalWith width blocks (ordinalEncodedRowSize fields)
+        (ordinalEncodedKeyAt width fields (blocks-1)) pair.2 := by
+  simp only [checkOrdinalConcatPair] at checked
+  split at checked
+  · rename_i source target sourceFound targetFound
+    rw [ordinalJoinConcatFactors_eval width fields blocks pair.1 source sourceFound,
+      ordinalJoinConcatFactors_eval width fields blocks pair.2 target targetFound,
+      beq_iff_eq.mp checked]
+  · contradiction
+
 end A394819
