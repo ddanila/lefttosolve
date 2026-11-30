@@ -69,7 +69,18 @@ def emit(width, use_cache, sections):
     print(f"\nend {namespace}")
 
 
-def emit_checks(width, use_cache, sections):
+def emit_reversed_packed_54():
+    print("def reversedPacked54 (key : Nat) : Nat :=")
+    # Reverse 64 nibbles by exchanging adjacent groups, then drop the ten padding nibbles.
+    for stage in range(6):
+        group_size = 1 << stage
+        shift = 4 * group_size
+        mask = sum(15 << (4 * index) for index in range(64) if index & group_size == 0)
+        print(f"  let key := ((key &&& {mask:#x}) <<< {shift}) ||| ((key >>> {shift}) &&& {mask:#x})")
+    print("  key >>> 40")
+
+
+def emit_checks(width, use_cache, sections, fast_order=False):
     namespace = f"FaroCompactRootVerifyW{width}"
     print(f"import FaroCompactRootGroupsW{width}")
     print("import FaroOrdinalBridge")
@@ -79,8 +90,12 @@ def emit_checks(width, use_cache, sections):
     print("set_option maxRecDepth 100000")
     print("set_option maxHeartbeats 0")
     if width == 6:
+        comparison_key = "packedLexKey 54"
+        if fast_order:
+            emit_reversed_packed_54()
+            comparison_key = "reversedPacked54"
         print("def valid := fun (chunk : List Nat) => decide "
-              "((chunk.map (fun o => packedLexKey 54 (eval o))).IsChain (· < ·))")
+              f"((chunk.map (fun o => {comparison_key} (eval o))).IsChain (· < ·))")
     elif use_cache:
         print("def valid := checkOrdinalJoinDuplicatesWith fields 9 eval")
     else:
@@ -106,11 +121,11 @@ theorem chunk_checked : ∀ chunk ∈ chunks, valid chunk = true := by
   obtain ⟨group, inGroups, inGroup⟩ := List.mem_flatten.mp member
   exact List.all_eq_true.mp (group_checked group inGroups) chunk inGroup""")
     if width == 6:
-        print("""def representatives := mergeOverlappingJoinChunks chunks
+        print(f"""def representatives := mergeOverlappingJoinChunks chunks
 theorem length_checked : representatives.length = 41430 := by decide +kernel
 theorem overlap : chunks.IsChain (fun a b => a.getLast? = b.head?) := by decide +kernel
 theorem bounds : representatives.all (fun o => decide (o < 56876)) = true := by decide +kernel
-theorem ordered : (representatives.map (fun o => packedLexKey 54 (eval o))).IsChain (· < ·) := by
+theorem ordered : (representatives.map (fun o => {comparison_key} (eval o))).IsChain (· < ·) := by
   apply chain_mergeOverlappingJoinChunks _ chunks
   · intro chunk member
     have sizes : chunks.all (fun c => decide (1 < c.length)) = true := by decide +kernel
@@ -140,5 +155,12 @@ if __name__ == "__main__":
     parser.add_argument("--cache", action="store_true", help="use the verified child cache")
     parser.add_argument("--sections", type=int, choices=(1, 4), default=1,
                         help="split root verification into this many sections")
+    parser.add_argument("--fast-order", action="store_true",
+                        help="reverse the packed width-six keys with fixed masks")
     args = parser.parse_args()
-    (emit_checks if args.checks else emit)(args.width, args.cache, args.sections)
+    if args.fast_order and (not args.checks or args.width != 6):
+        parser.error("--fast-order requires width 6 and --checks")
+    if args.checks:
+        emit_checks(args.width, args.cache, args.sections, args.fast_order)
+    else:
+        emit(args.width, args.cache, args.sections)
