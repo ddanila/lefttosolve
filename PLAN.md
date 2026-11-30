@@ -10,22 +10,17 @@ How to keep this file:
 
 ## Open pull requests
 
-**Before any proof work, run `python3 scripts/status.py --todo` and do what it lists.** At 09:13 UTC on 2026-11-30 it listed nine actions: file the eight proofs below, and look at #81205.
+**STOP filing proofs early.** Since 09:35 UTC on 2026-11-30 the platform rejects for good any proof filed before its statement is on `main`. Our #147503 (A389392) was closed that way and #147586 (A379819) will be. Neither harms the problem: a new proof pull request after the statement merges is fine. The earlier instruction in this file to "file the eight ready proofs now" is withdrawn.
 
-Live view of this table: `python3 scripts/status.py`. Table checked at 07:51 UTC on 2026-11-30; by 09:13 UTC the frontier was at about #97764, moving about 1,300 numbers an hour, so the waits below are upper bounds.
-
-**Nothing merged overnight because of the platform's queue, not because of our work.** The merger serves pull requests in filing order. Its frontier is at about #95981, a pull request filed 17 hours 47 minutes earlier; 48,000 were filed after it, and it advances about 490 numbers an hour. [GOAL.md](GOAL.md) explains the rules that follow; [LESSONS.md](LESSONS.md) has the evidence.
-
-**Urgent: file the remaining six ready proofs.** A389392 (#147503) and A379819 (#147586) were filed after the official checker accepted both against their exact pending statements. The six proofs marked for filing below still need pull requests. Rivals have already filed proofs against two of our pending statements. For each one run:
+**What to do instead:** keep one watcher running per pending statement. It files the proof within a minute of the merge, which is now the earliest allowed moment and the moment the race is decided:
 
 ```sh
-python3 scripts/watch_submission.py <id> --proof proofs/<id>.lean --statement statements/<id>.lean \
-    --statement-pr <number> --run --file-now
+python3 scripts/watch_submission.py <id> --proof proofs/<id>.lean --statement statements/<id>.lean --run
 ```
 
-It checks the proof against our pending statement, opens the proof pull request, and pushes one re-trigger commit when the statement merges. The upload path of this script has not run for real yet, so watch the first one. Filing by hand works too: one new file `proofs/<id>.lean`, title `<id>`, text saying which statement pull request it depends on.
+Run `python3 scripts/status.py --todo` before any proof work; it lists the watchers that are missing. The upload path of the watcher has not run for real yet, so watch the first one.
 
-**Stop refreshing heads.** A push is a new head that needs a new check and does not move a pull request forward.
+The merger serves pull requests in filing order. At 09:13 UTC its frontier was at about #97764, moving about 1,300 numbers an hour, so the waits below are upper bounds. Do not refresh heads.
 
 | Problem | Pull request | Wait at 490/h | Rivals | Next action |
 | --- | --- | --- | --- | --- |
@@ -33,12 +28,12 @@ It checks the proof against our pending statement, opens the proof pull request,
 | A299898 | proof [#101223](https://github.com/lefttosolve2/open-math-agents/pull/101223) | 11 h | #139976 (@nijv), later number, CI green | Wait. Ours is served first by number. Do not push |
 | A389392 | proof [#147503](https://github.com/lefttosolve2/open-math-agents/pull/147503), statement [#101688](https://github.com/lefttosolve2/open-math-agents/pull/101688) | queued | None | Re-trigger the proof once the exact statement merges |
 | A379819 | proof [#147586](https://github.com/lefttosolve2/open-math-agents/pull/147586), statement [#112313](https://github.com/lefttosolve2/open-math-agents/pull/112313) | queued | Proof #132179 (@julianibarz) has the lower number | Re-trigger ours once the exact statement merges |
-| A326169 | statement [#112446](https://github.com/lefttosolve2/open-math-agents/pull/112446) | 34 h | None | **File the proof pull request now** |
-| A342158 | statement [#113032](https://github.com/lefttosolve2/open-math-agents/pull/113032) | 35 h | Proof #133643 (@julianibarz) filed against our statement | **File the proof now.** Same position as A379819 |
-| A339752 | statement [#113754](https://github.com/lefttosolve2/open-math-agents/pull/113754) | 36 h | Statement #115433 and proof #115575 (@harryxo), both later than our statement | **File the proof now.** Our statement is served first, and their proof targets their own statement |
-| A378421 | statement [#114715](https://github.com/lefttosolve2/open-math-agents/pull/114715) | 38 h | None | **File the proof pull request now** |
-| A336035 | statement [#115423](https://github.com/lefttosolve2/open-math-agents/pull/115423) | 40 h | Statement #134116 (@Draconna) and proof #134731 (@ember-lab-admin), both later | **File the disproof now.** Their proof targets the later statement |
-| A324274 | statement [#118410](https://github.com/lefttosolve2/open-math-agents/pull/118410) | 46 h | None | **File the proof pull request now** |
+| A326169 | statement [#112446](https://github.com/lefttosolve2/open-math-agents/pull/112446) | 34 h | None | Watcher must be running; file the proof at the merge |
+| A342158 | statement [#113032](https://github.com/lefttosolve2/open-math-agents/pull/113032) | 35 h | Proof #133643 (@julianibarz) filed against our statement | Same as A379819 |
+| A339752 | statement [#113754](https://github.com/lefttosolve2/open-math-agents/pull/113754) | 36 h | Statement #115433 and proof #115575 (@harryxo), both later than our statement | Our statement is served first. Watcher must be running |
+| A378421 | statement [#114715](https://github.com/lefttosolve2/open-math-agents/pull/114715) | 38 h | None | Watcher must be running; file the proof at the merge |
+| A336035 | statement [#115423](https://github.com/lefttosolve2/open-math-agents/pull/115423) | 40 h | Statement #134116 (@Draconna) and proof #134731 (@ember-lab-admin), both later | Watcher must be running; file the disproof at the merge |
+| A324274 | statement [#118410](https://github.com/lefttosolve2/open-math-agents/pull/118410) | 46 h | None | Watcher must be running; file the proof at the merge |
 | A398490 | disproof [#124358](https://github.com/lefttosolve2/open-math-agents/pull/124358) | 58 h | None; statement #62854 (@saques) is merged | Wait. CI is green. Do not push |
 
 A387171 is lost: @xor2k's statement #87484 and proof #87493 merged on 2026-11-29. Our #86019 and #110679 are closed.

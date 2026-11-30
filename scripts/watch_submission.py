@@ -8,10 +8,10 @@ One watcher for every problem; it replaces the per-problem copies.
 
   --check-only   run the current official checker on the proof against upstream main; submit nothing
   --run          wait for the statement, check, open the proof pull request, monitor
-  --run --file-now --statement-pr N
-                 open the proof pull request at once, while our statement N is still pending, so the proof
-                 keeps an early place in the merger's filing-order queue; when the statement merges, recheck
-                 against the merged bytes and push one re-trigger commit. This is the normal way to publish.
+
+A proof is never filed before its statement or reduction is on main. Since 2026-11-30 09:35 UTC the platform
+rejects such a pull request for good and closes it (label filed-early); a later push does not reopen it.
+The watcher therefore files within a minute of the merge, which is the earliest allowed moment.
 
 Rules it follows (GOAL.md, LESSONS.md):
 - A platform tool update triggers a fresh official check. It never stops the watcher.
@@ -534,6 +534,9 @@ def main():
     mode.add_argument('--run', action='store_true')
     mode.add_argument('--check-only', action='store_true')
     args = parser.parse_args()
+    if args.file_now:
+        parser.error('--file-now is disabled: since 2026-11-30 the platform rejects for good any proof filed '
+                     'before its statement or reduction is on main. Use --run alone.')
     watcher = Watcher(args)
     if args.check_only:
         sys.exit(watcher.check_only())

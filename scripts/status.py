@@ -134,9 +134,9 @@ def advice(pr, rivals, merging, at, health=None):
     earlier = [r for r in rivals if r['state'] == 'open' and r['number'] < pr['number'] and r['what'] == kind(pr)]
     later = [r for r in rivals if r['state'] == 'open' and r['number'] > pr['number'] and r['what'] == 'proof']
     if kind(pr) == 'statement':
-        text = 'In the queue; do not push. File the proof pull request now if it is not filed yet'
+        text = 'In the queue; do not push. Do not file the proof before this merges; keep a watcher running'
         if later:
-            text += f'. A rival proof (#{later[0]["number"]}) is already filed against this problem'
+            text += f'. A rival proof (#{later[0]["number"]}) was filed early and will be rejected for good'
     else:
         text = 'In the queue; do not push (a push is a new head that must be checked again)'
     if earlier:
@@ -144,7 +144,7 @@ def advice(pr, rivals, merging, at, health=None):
     return text+('. '+note if note else '')
 
 
-def do_now(open_prs, health):
+def do_now(open_prs, health, watched=()):
     """Actions that must not wait for the current proof work, most urgent first."""
     actions = []
     proofs_filed = {pr['id'] for pr in open_prs if pr['kind'] == 'proof'}
@@ -153,10 +153,11 @@ def do_now(open_prs, health):
         if pr['id'] in proofs_filed:
             continue
         if (ROOT/'proofs'/f'{pr["id"]}.lean').is_file():
-            actions.append(f'FILE THE PROOF for {pr["id"]}: it is in proofs/ but has no pull request, and its statement '
-                           f'#{pr["number"]} is in the queue. Run: python3 scripts/watch_submission.py {pr["id"]} '
-                           f'--proof proofs/{pr["id"]}.lean --statement statements/{pr["id"]}.lean '
-                           f'--statement-pr {pr["number"]} --run --file-now')
+            if pr['id'] not in watched:
+                actions.append(f'START A WATCHER for {pr["id"]}: its statement #{pr["number"]} is in the queue and the proof '
+                               'must be filed within minutes of the merge, never before it (a proof filed early is '
+                               f'rejected for good). Run in the background: python3 scripts/watch_submission.py {pr["id"]} '
+                               f'--proof proofs/{pr["id"]}.lean --statement statements/{pr["id"]}.lean --run')
         else:
             actions.append(f'{pr["id"]}: statement #{pr["number"]} is filed without a proof in proofs/. '
                            'Finish and file the proof before any new problem')
@@ -229,7 +230,6 @@ def collect():
                                          'Measure with tools/prooflen.py; rebase as a modification if 5% and 20 characters shorter, else close')
                                        if same and not pr_modifies(pr) else advice(pr, rivals, merging, at, health))))
     data['open_reachable'] = prs is not None
-    data['do_now'] = do_now(data['open'], health)
 
     recent = gh('pr', 'list', '--repo', UPSTREAM, '--author', '@me', '--state', 'merged', '--limit', '10',
                 '--json', 'number,title,mergedAt') or []
@@ -247,6 +247,7 @@ def collect():
         data['watchers'].append(dict(id=info.get('id', status.parent.name), phase=info['phase'], running=alive,
                                      updated=age(info['updated_utc'], at)+' ago', reason=info.get('reason'),
                                      url=info.get('url')))
+    data['do_now'] = do_now(data['open'], health, {w['id'] for w in data['watchers'] if w['running']})
     return data
 
 
@@ -297,7 +298,7 @@ def show(data, todo_only=False):
     watched = {w['id'] for w in data['watchers'] if w['running']}
     for pr in waiting_statements:
         if pr['id'] not in watched:
-            print(f'  no watcher is running for {pr["id"]}: start scripts/watch_submission.py once its proof is checked')
+            print(f'  no watcher is running for {pr["id"]}')
 
 
 if __name__ == '__main__':

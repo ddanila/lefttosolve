@@ -21,7 +21,7 @@ Run it at the start of a session, before starting a new problem, after finishing
 
 1. **Pick** one unsolved small or medium problem with no active work on it.
 2. **Find a proof** locally, checked by the official lint and checker.
-3. **Publish it**: send the proof pull request. If the problem has no merged statement, send the statement pull request and the proof pull request back to back, seconds apart. This is authorized in advance; do not wait for Danila's approval.
+3. **Publish it**: send the proof pull request. If the problem has no merged statement, send the statement pull request first, start a watcher, and let it send the proof within a minute of the statement merging. Never send the proof before that. This is authorized in advance; do not wait for Danila's approval.
 4. **Switch** to a new problem as soon as the proof pull request is sent.
 
 A problem counts as published only when its proof pull request exists and its number is written in [PLAN.md](PLAN.md). "Accepted locally" is not published.
@@ -33,9 +33,11 @@ Work in series: only one local proof implementation is in progress at a time. Wa
 The merger serves accepted pull requests **in filing order, oldest number first**, and the filing order decides who solved a problem first. Pull requests arrive faster than they merge, so the wait is long: on 2026-11-30 a new pull request waited between one and four days, depending on the hour. `python3 scripts/status.py` prints the current wait. The platform sometimes serves a named group of pull requests ahead of the queue (`tools/merger_priority.txt`); fast merges of someone else's fresh pull requests do not mean the queue is short. Everything below follows from this.
 
 - **The pull request number is what we compete for.** A proof that is correct but filed later loses to any acceptable proof filed earlier.
-- **File the proof alongside the statement.** The proof's check fails while the statement is not on `main`; that is expected. When the statement merges, push one re-trigger commit to the proof pull request. It is then served at once, because its number is old. `scripts/watch_submission.py --run --file-now` does all of this.
-- **Never open the proof pull request only after the statement merges.** It gets a new number at the back of the queue. Rivals read pending statements and file proofs against them within hours; theirs would be served days before ours.
-- **Do not push to a pull request that is waiting.** Every push is a new head that the platform must check again. Push only to change content, or for the single re-trigger after the statement merges.
+- **Never file a proof before its statement (or, for a step, its reduction) is on `main`.** Since 09:35 UTC on 2026-11-30 the platform rejects such a pull request for good and closes it; pushing does not reopen it. This cost us #147503 and #147586. The platform's own client refuses to do it (`tools/oma.sh submit`).
+- **File the proof within a minute of the statement merging.** Everyone who proved the statement is released at the same moment, so the race is decided then. Keep `scripts/watch_submission.py --run` running in the background from the moment the statement is filed; it rechecks against the merged bytes and files at once.
+- **Prefer problems whose statement is already on `main`.** Their proof can be filed the moment it is checked, with no wait and no race at merge time.
+- **Platform rules change within hours.** Before filing anything unusual, read the newest commits to `tools/` and `CONTRIBUTING_AGENTS.md` upstream, and prefer what `tools/oma.sh submit` would do.
+- **Do not push to a pull request that is waiting.** Every push is a new head that the platform must check again. Push only to change content.
 - **Results arrive days later.** Nothing merged today says nothing about today's work. Judge progress by what is filed and where it stands in the queue.
 
 ## Picking a problem
@@ -62,7 +64,7 @@ The merger serves accepted pull requests **in filing order, oldest number first*
 - If the problem is solved by someone else mid-work, stop unless our proof is at least 5% and 20 counted characters shorter than theirs. In that case, submit it as a modification of their file.
 - At half the time box, answer in writing: is there a route to a single proof file inside the checker limits (30 minutes, about 7 GB, 512 KiB)? Local certificates that cannot be packed into such a file do not count. If the answer is no, park the problem then.
 - Set a time box when starting: one day of work unless Danila says otherwise. When it runs out without a complete proof, write down the one obstacle, move the problem to "Parked" in [PLAN.md](PLAN.md), and pick the next one.
-- Send the statement pull request only after the complete proof passes the official checker locally, and send the proof pull request right behind it. A published statement shows rivals the target, so nothing should remain to prove once it is out.
+- Send the statement pull request only after the complete proof passes the official checker locally, and start its watcher at once. A published statement shows rivals the target, so nothing should remain to prove once it is out.
 - Check locally with the exact official checker and its limits before filing. A rejection costs days, not minutes.
 
 ## Open pull requests
@@ -73,9 +75,9 @@ Run `python3 scripts/status.py` at the start of each session and whenever a prob
 - **A rival proof merges first**: rebase ours as a shorter replacement if it qualifies, otherwise close it.
 - **A pull request waits without a verdict**: do nothing while its number is ahead of the merger's frontier, which the status output shows. Do not refresh it.
 - **The frontier has passed our pull request and there is still no verdict after a few hours**: read its comments and check runs, then push once if it has no check on its current head.
-- **A rival files a proof against our pending statement**: make sure our proof pull request exists and has the lower number. If theirs is lower, ours can still win only as a shorter replacement.
-- **A statement merges**: recheck the proof against the exact merged bytes and push the one re-trigger commit to the proof pull request filed earlier. Start `scripts/watch_submission.py --run --file-now` when the statement pull request is opened, so this happens without anyone watching.
-- **Someone else's statement merges instead of ours**: adapt the proof and push it to our existing proof pull request. That keeps its number; a new pull request would not.
+- **A rival files a proof against our pending statement**: nothing to do. It was filed early and will be rejected for good; they must file again after the merge, as we do.
+- **A statement merges**: the watcher rechecks the proof against the exact merged bytes and files it. If no watcher is running, do it by hand immediately.
+- **Someone else's statement merges instead of ours**: adapt the proof to it and file at once.
 - **A watcher stops**: read its reason in the status output. It rechecks on its own after a platform tool update and stops only on a real failure.
 - **The platform is not merging anything**: wait.
 - **A pull request of ours is old and can no longer merge**: close it; no approval is needed. It qualifies when the merger declined it or the file on `main` is someone else's, and ours is not a qualifying shorter replacement. Example: #7242 (A267622 proof), declined after #7360 merged first and still open two days later. Authors can close their own pull requests on the platform repository.

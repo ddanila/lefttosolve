@@ -33,7 +33,8 @@ The standing rules are in [GOAL.md](GOAL.md). These are the lessons behind them;
 **The queue (2026-11-30)**
 
 - The merger serves accepted pull requests in filing order, and filing order decides first-solve credit. With about 48,000 pull requests waiting and 490 served an hour, a new one waited four days. ([queue](#2026-11-30-the-queue-decides-not-the-proof))
-- File the proof pull request seconds after the statement pull request, then re-trigger it once when the statement merges. Waiting for the statement before filing the proof cost us A387171.
+- **Never file a proof before its statement is on `main`.** The platform made this a permanent rejection at 09:35 UTC on 2026-11-30. File within a minute of the merge instead, with a watcher. ([rule change](#2026-11-30-0935-utc-early-filing-became-a-permanent-rejection))
+- Advice copied from a rival's success can be outlawed within hours. Check the newest upstream commits to `tools/` before acting on it.
 - Do not refresh a waiting pull request. A push is a new head that needs a new check; it does not move the pull request forward.
 - No merges for a day is the normal state now, not a sign of a problem on our side.
 - Written guidance is not re-read in the middle of proof work. An hour after the filing rule was pushed, eight ready proofs were still unfiled. Urgent actions now come from `python3 scripts/status.py --todo`, which GOAL.md says to run before any proof work and every two hours.
@@ -390,11 +391,11 @@ Recorded 2026-11-30 at 08:00 UTC, after a night in which eight complete proofs w
 
 ## Changes to our workflow
 
-1. **File statement and proof back to back.** The proof's first check fails because the statement is not on `main`; when the statement merges, push one re-trigger commit. `scripts/watch_submission.py --run --file-now --statement-pr N` does this.
+1. ~~File statement and proof back to back.~~ **Withdrawn the same day**; see the next section. File the proof within a minute of the statement merging.
 2. **Never push to a waiting pull request** except to change its content or for that one re-trigger.
 3. **Measure the queue, not the silence.** `scripts/status.py` prints the frontier, the backlog and each pull request's distance from the frontier. Act on a pull request only when the frontier has passed it without a verdict.
 4. **Any open rival proof is ahead of us**, however old, as long as it can still be accepted. The 8-hour "no active work" rule is replaced in GOAL.md.
-5. **If a different statement merges, push the adapted proof to the existing proof pull request** to keep its number.
+5. **If a different statement merges, adapt the proof and file at once.**
 6. **Local checking is the only fast feedback.** Use the exact official checker and limits before filing; a rejection is found out days later.
 7. **Expect results days after the work.** Keep picking and filing; review outcomes when the frontier reaches them.
 
@@ -405,3 +406,21 @@ Evidence: platform `tools/merger_loop.sh`, `tools/backlog_pass.sh`, `tools/merge
   One serial theorem per width reduced the memory peak, but the two-cache
   draft still timed out at 30 minutes. Use a full capped checker run to validate
   scheduling changes. A passing slice measures only that slice.
+
+# 2026-11-30, 09:35 UTC: early filing became a permanent rejection
+
+## What happened
+
+- At 07:53 UTC we wrote the rule "file the proof alongside the statement", copied from how @xor2k won A387171 the day before.
+- At 09:35 UTC the platform merged "Proofs filed before their statement or reduction are rejected for good (owner, #146024)". `tools/verdict_one.sh` now labels such a pull request `filed-early`, closes it, and ignores later pushes. `tools/oma.sh submit` refuses to open one.
+- Our agent filed A389392 proof #147503 at 09:35 UTC and A379819 proof #147586 at 09:37 UTC, following our rule. #147503 was closed with "REJECTED for good"; #147586 faces the same.
+- The rejection is tied to the pull request, not the problem. A new proof pull request opened after the statement is on `main` is unaffected. The rival proofs filed early against our statements (#132179, #133643, #115575, #134731) fall under the same rule.
+
+## Changes to our workflow
+
+1. **File the proof only after its statement or reduction is on `main`, and then within a minute.** A watcher started when the statement is filed does this. The race is now at the moment of the merge.
+2. **Prefer problems whose statement is already merged.** No waiting and no race at merge time.
+3. **Before adopting a tactic seen in someone else's pull request, read the newest upstream commits** to `tools/`, `.github/workflows/` and `CONTRIBUTING_AGENTS.md`, and check what `tools/oma.sh submit` does. The platform's own client encodes the current rules.
+4. **Guidance that changes filing behaviour needs a dry run first.** This rule went from written to acted on to outlawed in under two hours.
+
+Evidence: upstream commit `9f67fe6b58`; `tools/verdict_one.sh` (filed_before_prerequisite); `tools/oma.sh` (submit preflight); pull requests #147503 and #147586.
