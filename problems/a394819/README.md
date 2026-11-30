@@ -1924,5 +1924,6 @@ The shared prefix determines the relabeling for previously seen
 symbols. Previously seen labels preserve their relative order within
 each child, and a fresh label receives the next global label. These
 properties suggest that the comparison can be certified from the
-child indices. The shortcut lemmas and their resource cost still
-need Lean verification.
+child indices. `FaroRootOrder.lean` proves the concatenation case for
+the canonical root output. The shuffle case and the bridge from
+lexicographic order to the packed comparison still need Lean proofs.
