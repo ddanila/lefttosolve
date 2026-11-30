@@ -1966,6 +1966,15 @@ Lean checked their assembly with the expensive decisions abstracted
 locally. A staged run of both generated verifiers with all decisions
 enabled is running under the 6 GiB cap.
 
+The standalone assembly uses the 72-comparison root chunks and
+the split child checks. The submission linter disallows the
+`Elab.async` override used in the split diagnostic, so the
+submission uses the default elaborator settings. The assembled
+proof passes lint at 523,146 bytes. Lean checks the assembled
+structure with the expensive decisions abstracted locally. The
+official check of the exact submission bytes is queued behind
+the capped staged run.
+
 The capped timing diagnostic recorded 22 min 15 s for width-six
 ordering. It entered width-seven ordering before the diagnostic
 timeout. Its timings come from the instrumented Lean run rather

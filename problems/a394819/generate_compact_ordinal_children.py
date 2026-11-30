@@ -92,8 +92,7 @@ theorem matching (blocks size index : Nat) (_ : 0 < size) (smaller : size < bloc
     (blocks-1) size index (by omega)]
   exact ordinalEncodedKeyAt_fuel_irrelevant 6 fields size (blocks-1) size (by omega) (by omega) index
 """)
-    print(f"""set_option Elab.async false in
-set_option maxRecDepth 100000 in
+    print(f"""set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem batchChecked (blocks batch : Nat) (lo : 1 < blocks) (hi : blocks ≤ 8)
     (inside : batch * {batch_size} + 1 < (fields[blocks]!).1) :
