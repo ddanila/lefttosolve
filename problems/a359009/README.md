@@ -146,3 +146,9 @@ For even n the two angle grids coincide. The first grid lacks only jθ and the s
 For odd n the grids are offset by θ/2. Their union has spacing θ/2 and at most two missing positions, so every open edge spans at most 3θ/2. If the two missing positions are nonconsecutive the bound improves to θ. These are upper bounds since intersections with other circles can add marks.
 
 In particular, for a disjoint pair with supporting radii r and s, the distance between its two circle intersections must be at most 2r sin(g/2) and 2s sin(g'/2), where g and g' are the respective angle bounds. Any pair failing these inequalities cannot support a digon, regardless of which other arrangement circles meet its boundary.
+
+## Screening the angular gaps
+
+A floating-point screen put the two candidate intersections on each supporting circle's endpoint grid and required one of the intervening arcs to contain no grid point. One diameter was rotated to (0,j) with j < n/2. For the sampled odd orders 15, 25, 41, 51, 61, 75, 81, 91, 99, 101, and 121, the grid removed every disjoint pair. At n = 151, however, four records passed. They are the pairs (0,23) with (27,53) or (121,147), and (0,26) with (30,53) or (124,147). In that order, the circles on (8,103), (2,32), (3,93), and (2,35) cut the short arc on each support in a subsequent numerical intersection calculation. Thus the endpoint-grid approach alone leaves cases requiring additional circles, even for odd n.
+
+No exterior pair passed the grid in these odd orders or in the sampled even orders 18, 20, 26, 30, 40, 42, and 50. This is numerical evidence for investigating an exterior exclusion using just the grid.
