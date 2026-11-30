@@ -1401,3 +1401,12 @@ proved the full row equalities. Width six used 7,466,940 KiB peak
 RSS in 14.16 s, a decrease from the whole-row comparison. Width
 seven used 8,237,440 KiB in 15.04 s, an increase. Slicing the
 imported comparisons alone does not meet the 7 GiB target.
+
+The seven-block ordinal coverage certificates passed at both
+widths. Each covers 2,340 joins with 1,724 representatives and
+616 checked duplicates. These checks use only the lower arrays,
+the ordinal evaluator, and the bitmap proof. The duplicate
+modules peaked at 8,896,880 and 9,039,236 KiB RSS. The coverage
+assemblies stayed below 7 GiB. The decoded representatives still
+need to replace the literal seven-block inputs in the eight-block
+check.
