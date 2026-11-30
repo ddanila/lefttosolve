@@ -138,6 +138,30 @@ theorem packedCanonical_eq (word : List ℕ) (h : ∀ a ∈ word, a < 16) :
 def packedConcatKey (width i j left right : ℕ) : ℕ :=
   left + 16^(i*width) * (right + i*packedOnes (j*width))
 
+/-- The packed 1-by-8 shuffle before canonical relabeling. -/
+def packedFirstShuffleRaw (width right : ℕ) : ℕ :=
+  packedFaro width (8*width) 0 (right + packedOnes (8*width))
+
+theorem packedFirstShuffleRaw_eq {width : ℕ} (hw : 0 < width)
+    {right : List ℕ} (hrlen : right.length = 8*width) (hbound : ∀ a ∈ right, a < 8) :
+    packedFirstShuffleRaw width (packWord right) =
+      packWord (faro (List.replicate width 0) (right.map (· + 1))) := by
+  have hlen : (right.map (· + 1)).length = 8*width := by simpa using hrlen
+  have hdiv : width ∣ 8*width := ⟨8, Nat.mul_comm _ _⟩
+  have h := packedFaro_eq (left := List.replicate width 0) (right := right.map (· + 1))
+    (by simpa) (by rw [hlen]; omega) (Or.inl (by simp [hlen, hdiv]))
+    (by simp) (by
+      intro a ha
+      obtain ⟨b, hb, rfl⟩ := List.mem_map.mp ha
+      have := hbound b hb
+      omega)
+  have hz (length : ℕ) : packWord (List.replicate length 0) = 0 := by
+    induction length with
+    | zero => rfl
+    | succ length ih => simp [List.replicate_succ, packWord, ih]
+  simpa only [List.length_replicate, hlen, hz, packWord_shift, hrlen,
+    Nat.one_mul, packedFirstShuffleRaw] using h
+
 theorem packedConcatKey_eq (width i j : ℕ) (left right : List ℕ)
     (hl : left.length = i*width) (hr : right.length = j*width) :
     packedConcatKey width i j (packWord left) (packWord right) =

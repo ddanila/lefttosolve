@@ -350,6 +350,31 @@ def packedMaskConflict (mask : List ℕ) (key leftPos rightPos : ℕ) : Bool :=
   (mask[leftPos]? == some 0) && (mask[rightPos]? == some 1) &&
     (key / 16^leftPos % 16 == key / 16^rightPos % 16)
 
+theorem packedMaskConflict_map (mask raw : List ℕ) (rename : ℕ → ℕ)
+    (hlen : mask.length = raw.length)
+    (hraw : ∀ a ∈ raw, a < 16) (hrenamed : ∀ a ∈ raw.map rename, a < 16)
+    (leftPos rightPos : ℕ)
+    (hc : packedMaskConflict mask (packWord raw) leftPos rightPos = true) :
+    packedMaskConflict mask (packWord (raw.map rename)) leftPos rightPos = true := by
+  simp only [packedMaskConflict, Bool.and_eq_true, beq_iff_eq] at hc ⊢
+  obtain ⟨⟨hleft, hright⟩, heq⟩ := hc
+  refine ⟨⟨hleft, hright⟩, ?_⟩
+  have digits (pos : ℕ) (hp : pos < raw.length) :
+      (raw.map rename)[pos]? = some (packWord (raw.map rename) / 16^pos % 16) := by
+    have h := unpackWord_getElem?_digit (raw.map rename).length
+      (packWord (raw.map rename)) pos (by simpa using hp)
+    rwa [unpack_pack hrenamed] at h
+  have rawDigits (pos : ℕ) (hp : pos < raw.length) :
+      raw[pos]? = some (packWord raw / 16^pos % 16) := by
+    have h := unpackWord_getElem?_digit raw.length (packWord raw) pos hp
+    rwa [unpack_pack hraw] at h
+  have ha : leftPos < raw.length := hlen ▸ (List.getElem?_eq_some_iff.mp hleft).1
+  have hb : rightPos < raw.length := hlen ▸ (List.getElem?_eq_some_iff.mp hright).1
+  have hsame : raw[leftPos]? = raw[rightPos]? :=
+    (rawDigits _ ha).trans (congrArg some heq |>.trans (rawDigits _ hb).symm)
+  apply Option.some.inj
+  rw [← digits _ ha, ← digits _ hb, List.getElem?_map, List.getElem?_map, hsame]
+
 theorem packedMaskConflict_not_root {width i j key leftPos rightPos : ℕ} (hw : 0 < width)
     (hi : 0 < i) (hj : 0 < j) (hb : i+j ≤ 16) (shuffle : Bool)
     (hd : shuffle = true → i ∣ j ∨ j ∣ i)

@@ -1183,3 +1183,10 @@ output key against its eight-block candidate before using the key
 in the decision checks. This separates key computation from repeated
 mask tests. Comparisons against the original batch format are running.
 The platform statement is still open at the same head.
+
+The supplied-key format took 46.35 s on the width-seven sample,
+compared with 42.93 s for the original check. The full run keeps
+the original format. Lean now proves that a packed mask conflict
+survives relabeling, and that the packed raw 1-by-8 output equals
+the ordinary shuffle before canonicalization. A benchmark is testing
+whether checking conflicts on raw keys saves time.
