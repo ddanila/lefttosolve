@@ -1158,3 +1158,9 @@ sides of a competing shuffle mask rule out that competitor.
 Enumeration finds that at either width only 150 surviving
 candidates need a test beyond mask conflicts, with 153 such
 tests in total. The full shuffle certificate remains open.
+
+Lean verified the 3-by-6 shuffle contribution of 2,209 at both
+widths. The 1-by-8 shuffle is the only remaining root comparison.
+Its batch checker now combines the shuffle witnesses, mask
+conflicts, and fallback child lookups. Lean proves the checker
+sound for genuine packed keys. Sample batches are running.

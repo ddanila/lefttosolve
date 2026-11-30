@@ -604,4 +604,92 @@ theorem checkConcatDecisions_count {width n modulus : ℕ} (hw : 0 < width) (hn 
   rw [checkConcatDecision_sound hw hn buckets splits hs hmem hsound _
     p.2 (List.all_eq_true.mp h p hp)]
 
+def packedShuffleSurvives (width n modulus : ℕ)
+    (buckets : ℕ → Array (List ℕ)) (splits : List ℕ) (key : ℕ) : Bool :=
+  let word := unpackWord (n*width) key
+  !(splits.any fun i =>
+    rootAcceptedPackedOn width i (n-i) modulus true (buckets i) (buckets (n-i)) word)
+
+def checkShuffleDecision (width n modulus : ℕ)
+    (buckets : ℕ → Array (List ℕ)) (splits : List ℕ) (key : ℕ) : ConcatDecision → Bool
+  | .rejected i leftPos rightPos =>
+    splits.contains i &&
+      packedShuffleWitness width i (n-i) key (buckets i) (buckets (n-i)) leftPos rightPos
+  | .survives conflicts =>
+    splits.all fun i =>
+      (conflicts.any fun (j,l,r) => j == i &&
+        packedMaskConflict (rootMask i (n-i) width true) key l r) ||
+      !(rootAcceptedPackedOn width i (n-i) modulus true (buckets i) (buckets (n-i))
+        (unpackWord (n*width) key))
+
+theorem checkShuffleDecision_sound {width n modulus : ℕ} (hw : 0 < width) (hn : n ≤ 16)
+    (buckets : ℕ → Array (List ℕ)) (splits : List ℕ)
+    (hs : ∀ i ∈ splits, 0 < i ∧ i < n ∧ (i ∣ n-i ∨ n-i ∣ i))
+    (hmem : ∀ i, 0 < i → i < n → ∀ key,
+      key ∈ (buckets i)[key % modulus]! ↔ key ∈ (packedJoinTable width i)[i]!)
+    (hsound : ∀ i, 0 < i → i < n → ∀ b key : ℕ,
+      key ∈ (buckets i)[b]! → key ∈ (packedJoinTable width i)[i]!)
+    (key : ℕ) (cert : ConcatDecision) (hkey : key ∈ (packedJoinTable width n)[n]!)
+    (h : checkShuffleDecision width n modulus buckets splits key cert = true) :
+    cert.survivesLater = packedShuffleSurvives width n modulus buckets splits key := by
+  have hspec (i : ℕ) (hi : i ∈ splits) :
+      rootAcceptedPackedOn width i (n-i) modulus true (buckets i) (buckets (n-i))
+        (unpackWord (n*width) key) = true ↔
+        ∃ word ∈ rootWords width i (n-i) true, packWord word = key := by
+    obtain ⟨hip, hib, hdiv⟩ := hs i hi
+    have hj : 0 < n-i := by omega
+    rw [rootAcceptedPackedOn_eq hw hip hj (by omega) (by omega) _ _ _
+      (hmem i hip hib) (hmem _ hj (by omega)), rootAccepted_spec hw hip hj]
+    simp only [true_implies, hdiv, true_and]
+    obtain ⟨original, horiginal, rfl⟩ :=
+      (mem_packedJoinTable hw n (by omega) hn key).mp hkey
+    have hdec : unpackWord (n*width) (packWord original) = original := by
+      rw [← fullLabelWords_length hw horiginal.1]
+      exact unpack_pack (fun _ ha => (generated_label_lt hw horiginal.1.1 ha).trans_le hn)
+    rw [hdec]
+    constructor
+    · rintro ⟨left, hl, right, hr, rfl⟩
+      exact ⟨_, (mem_rootWords hw hip hj true _).mpr ⟨left, hl, right, hr, rfl⟩, rfl⟩
+    · rintro ⟨word, hm, he⟩
+      obtain ⟨left, hl, right, hr, rfl⟩ := (mem_rootWords hw hip hj true word).mp hm
+      have hw' : canonicalRootOutput i true left right ∈ canonicalFullWords (i+(n-i)) width := by
+        apply joinPatterns_canonicalFullWords hw hl hr
+        have hab := (canonicalRootOutput_data hw true (fun _ => hdiv) hl hr).2.2.2
+        simp only [joinPatterns, if_pos hdiv, hab, if_true]
+        simp
+      refine ⟨left, hl, right, hr, ?_⟩
+      have hsum : i+(n-i) = n := by omega
+      rw [hsum] at hw'
+      exact packWord_injective_of_length
+        (fun _ ha => (generated_label_lt hw horiginal.1.1 ha).trans_le hn)
+        (fun _ ha => (generated_label_lt hw hw'.1.1 ha).trans_le hn)
+        ((fullLabelWords_length hw horiginal.1).trans (fullLabelWords_length hw hw'.1).symm) he.symm
+  let accepts := fun i => rootAcceptedPackedOn width i (n-i) modulus true
+    (buckets i) (buckets (n-i)) (unpackWord (n*width) key)
+  change cert.survivesLater = !(splits.any accepts)
+  cases cert with
+  | rejected i leftPos rightPos =>
+    simp only [checkShuffleDecision, Bool.and_eq_true, List.contains_iff_mem] at h
+    obtain ⟨hi, hwitness⟩ := h
+    obtain ⟨hp, hlt, hd⟩ := hs i hi
+    have ha : accepts i = true := (hspec i hi).mpr
+      (packedShuffleWitness_sound hw hp (by omega) (by omega) hd _ _
+        (hsound i hp hlt) (hsound (n-i) (by omega) (by omega)) _ _ hwitness)
+    have hit : splits.any accepts = true := List.any_eq_true.mpr ⟨i, hi, ha⟩
+    simp [ConcatDecision.survivesLater, hit]
+  | survives conflicts =>
+    have hnone : splits.any accepts = false := by
+      apply Bool.eq_false_iff.mpr
+      intro hit
+      obtain ⟨i, hi, ha⟩ := List.any_eq_true.mp hit
+      have hc := List.all_eq_true.mp h i hi
+      change (_ || !accepts i) = true at hc
+      simp only [ha, Bool.not_true, Bool.or_false, List.any_eq_true] at hc
+      obtain ⟨⟨j,l,r⟩, _, hcross⟩ := hc
+      simp only [Bool.and_eq_true] at hcross
+      obtain ⟨hp, hlt, hd⟩ := hs i hi
+      exact packedMaskConflict_not_root hw hp (by omega) (by omega) true (fun _ => hd)
+        hcross.2 ((hspec i hi).mp ha)
+    simp [ConcatDecision.survivesLater, hnone]
+
 end A394819
