@@ -946,3 +946,12 @@ by the number of left children. It applies to the full width-seven
 2-by-7 contribution once the proposed suffix row is certified.
 A local rectangle checkpoint through seven blocks at width seven is
 running alongside the scan.
+
+The width-seven checkpoint passed locally in 115.51 s at 18.75 GiB.
+Lean also verified the split-two assembly step conditional on a
+certified suffix row of length 1,724 with 975 separating suffixes.
+It gives 1,498 surviving candidates. The two certificates still need
+to be connected to establish those exact inputs. At width six all 18
+packed rectangles for the concatenated two-block left child passed
+locally in 341.36 s at 8.55 GiB, checking 663 survivors against the
+proposed literal lookup tables.
