@@ -1,15 +1,15 @@
-"""Check every disjoint noncrossing diameter pair at order 151."""
+"""Check every disjoint noncrossing diameter pair at orders 26 and 151."""
 
 from bisect import bisect_left
 from cmath import exp, phase
 from functools import cache
 from itertools import combinations
 from math import pi
+from sys import argv
 
 from check_order151_blockers import PI, Interval, Q, check, trig
 
-ORDER = 151
-BLOCKERS = {
+ORDER151_BLOCKERS = {
     (23, 27, 53): (8, 103),
     (23, 121, 147): (2, 32),
     (26, 30, 53): (3, 93),
@@ -17,8 +17,16 @@ BLOCKERS = {
 }
 
 
-def verify():
-    n = ORDER
+def order26_blockers():
+    blockers = {(6, 9, 15): (2, 20), (6, 17, 23): (4, 12)}
+    for j in range(1, 13):
+        first, second = (7 + j, 20) if j <= 6 else (25, j - 1)
+        blockers[j, 6 + j, 19] = first, second
+        blockers[j, j + 7, 20] = (j - first) % 26, (j - second) % 26
+    return blockers
+
+
+def verify(n, blockers, expected):
     step = 2 * pi / n
     vertices = [exp(1j * k * step) for k in range(n)]
 
@@ -69,6 +77,8 @@ def verify():
 
     data = []
     for a, b in combinations(range(1, n), 2):
+        if 2 * (b - a) == n:
+            continue  # The antipodal diameters give the unit circle.
         center = (vertices[a] + vertices[b]) / 2
         data.append((a, b, center, vertices[a] - center, grids[b - a]))
     examined = nonintersecting = grid = 0
@@ -118,14 +128,18 @@ def verify():
                 grid += 1
                 break
             else:
-                check(j, a, b, BLOCKERS[j, a, b])
+                check(j, a, b, blockers[j, a, b], n)
                 survivors.append((j, a, b))
         if j % 5 == 0:
             print("Checked primary endpoint through", j, flush=True)
     print(examined, nonintersecting, grid, len(survivors))
-    assert set(survivors) == BLOCKERS.keys()
-    assert examined == nonintersecting + grid + len(survivors) == 551300
+    assert set(survivors) == blockers.keys()
+    assert examined == nonintersecting + grid + len(survivors) == expected
 
 
 if __name__ == "__main__":
-    verify()
+    if argv[1:] == ["26"]:
+        verify(26, order26_blockers(), 2168)
+    else:
+        assert not argv[1:]
+        verify(151, ORDER151_BLOCKERS, 551300)

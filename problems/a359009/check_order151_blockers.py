@@ -56,18 +56,18 @@ def trig(angle, starting_degree):
     return Interval(partial-error, partial+error)
 
 
-def circle(i, j):
-    a, b = [PI * Interval(Q(2*k, 151)) for k in (i, j)]
+def circle(i, j, order):
+    a, b = [PI * Interval(Q(2*k, order)) for k in (i, j)]
     x1, y1 = trig(a, 0), trig(a, 1)
     x2, y2 = trig(b, 0), trig(b, 1)
     dx, dy = x1-x2, y1-y2
     return (x1+x2)/Interval(2), (y1+y2)/Interval(2), (dx*dx+dy*dy)/Interval(4)
 
 
-def check(second_index, third_index, fourth_index, blocker):
-    x, y, r2 = circle(0, second_index)
-    u, v, s2 = circle(third_index, fourth_index)
-    a, b, t2 = circle(*blocker)
+def check(second_index, third_index, fourth_index, blocker, order=151):
+    x, y, r2 = circle(0, second_index, order)
+    u, v, s2 = circle(third_index, fourth_index, order)
+    a, b, t2 = circle(*blocker, order)
     dx, dy = u-x, v-y
     distance2 = dx*dx + dy*dy
     projection = (distance2+r2-s2)/Interval(2)
