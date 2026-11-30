@@ -118,6 +118,22 @@ theorem rootContributionOn_flatten (width : ℕ) (row : ℕ → List (List ℕ))
       simp only [rootContributionOn, List.map_flatten, List.sum_flatten, List.map_map, Function.comp_def]
     _ = _ := by simp only [hright]
 
+/-- Independently checked packed rectangles add up to the full decoded contribution. -/
+theorem rootContributionOn_eq_packedBatches {width modulus bound : ℕ} (hw : 0 < width)
+    (hb : bound ≤ 16) (row : ℕ → List (List ℕ)) (buckets : ℕ → Array (List ℕ))
+    (hrow : ∀ n, (row n).Perm (patternTable width n)[n]!)
+    (hkeys : ∀ n, 0 < n → n ≤ bound → ∀ key,
+      key ∈ (buckets n)[key % modulus]! ↔ key ∈ (packedJoinTable width n)[n]!)
+    (root : RootChoice) (later : List RootChoice)
+    (hlegal : ∀ other ∈ later, other.legal ∧ other.left ≤ bound ∧ other.right ≤ bound)
+    (lefts rights : List (List (List ℕ)))
+    (hl : lefts.flatten = row root.left) (hr : rights.flatten = row root.right) :
+    rootContributionOn width row root later (row root.left) (row root.right) =
+      (lefts.map fun lb =>
+        (rights.map fun rb => rootContributionPacked width modulus buckets root later lb rb).sum).sum := by
+  rw [← hl, ← hr, rootContributionOn_flatten]
+  simp only [rootContributionPacked_eq hw hb row buckets hrow hkeys root later hlegal]
+
 /-- Compute each pruned contribution using previously certified child rows. -/
 def rootCountsOn (width : ℕ) (row : ℕ → List (List ℕ)) : List RootChoice → List ℕ
   | [] => []

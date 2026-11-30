@@ -911,3 +911,7 @@ as with certified decoded child rows. A width-six sample compared the
 3-by-6 and 6-by-3 shuffle roots using 32 candidate pairs, with 16
 accepted by the later root. The decoded check took 16.08 s at 6.93 GiB.
 The packed check took 7.29 s at 6.51 GiB and gave the same count.
+Lean now also verifies that packed rectangle counts sum to a full
+root contribution when the input batches flatten to the certified
+child rows. Bucket equality against a certified checkpoint row gives
+the packed lookup membership property used by this proof.

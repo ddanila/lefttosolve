@@ -113,6 +113,15 @@ def packedChildContains (width n modulus : ℕ) (buckets : Array (List ℕ)) (wo
   let key := packWord word
   (buckets[key % modulus]!).contains key && (unpackWord (n * width) key == word)
 
+theorem packedChildBucket_mem {width n modulus : ℕ} (hm : 0 < modulus)
+    (buckets : Array (List ℕ)) (row : List ℕ)
+    (hrow : ∀ key, key ∈ row ↔ key ∈ (packedJoinTable width n)[n]!)
+    (hbuckets : ∀ b < modulus, buckets[b]! = checkpointBucket row modulus b)
+    (key : ℕ) :
+    key ∈ buckets[key % modulus]! ↔ key ∈ (packedJoinTable width n)[n]! := by
+  rw [hbuckets _ (Nat.mod_lt _ hm)]
+  simp only [checkpointBucket, mem_collectKeys, List.mem_filter, beq_self_eq_true, and_true, hrow]
+
 theorem packedChildContains_spec {width n modulus : ℕ} (hw : 0 < width) (hn : 0 < n)
     (hb : n ≤ 16) (buckets : Array (List ℕ))
     (hmem : ∀ key, key ∈ buckets[key % modulus]! ↔ key ∈ (packedJoinTable width n)[n]!)
