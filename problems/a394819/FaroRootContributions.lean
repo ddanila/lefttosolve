@@ -391,7 +391,31 @@ theorem nineBlock_splitSeven_later {width : ℕ} (hw : width = 6 ∨ width = 7) 
       [⟨8,1,false⟩] := by
   rcases hw with rfl | rfl <;> decide +kernel
 
+theorem nineBlock_middleConcat_later {width i : ℕ} (hw : width = 6 ∨ width = 7)
+    (hi : i = 4 ∨ i = 5) :
+    ((rootsFor 9).drop (i+2)).filter (rootPairCompatible width ⟨i,9-i,false⟩) =
+      (List.range (8-i)).map (fun j => ⟨i+(j+1),9-i-(j+1),false⟩) := by
+  rcases hw with rfl | rfl <;> rcases hi with rfl | rfl <;> decide +kernel
+
 end
+
+theorem nineBlock_middleConcat_contribution {width i : ℕ} (hw : width = 6 ∨ width = 7)
+    (hi : i = 4 ∨ i = 5) (row : ℕ → List (List ℕ))
+    (hrow : ∀ n, (row n).Perm (patternTable width n)[n]!) :
+    rootContributionOn width row ⟨i,9-i,false⟩
+      (((rootsFor 9).drop (i+2)).filter (rootPairCompatible width ⟨i,9-i,false⟩))
+      (row i) (row (9-i)) =
+      (row i).length * (row (9-i)).countP (fun suffix =>
+        !(List.range (8-i)).any (fun j => separatesAt ((j+1)*width) suffix)) := by
+  have hwp : 0 < width := by omega
+  have hmem (n : ℕ) (hn : 0 < n) (word : List ℕ) :=
+    (hrow n).mem_iff.trans (mem_patternTable hwp n hn word)
+  rw [nineBlock_middleConcat_later hw hi]
+  have he : 9-i-1 = 8-i := by omega
+  simpa only [he] using concatRoot_contribution_eq_suffix_scan (i := i) (n := 9-i)
+    hw (by omega) (by omega) row hrow (row i) (row (9-i))
+    (fun word hm => (hmem i (by omega) word).mp hm)
+    (fun word hm => (hmem (9-i) (by omega) word).mp hm)
 
 theorem nineBlock_splitSeven_contribution {width : ℕ} (hw : width = 6 ∨ width = 7)
     (row : ℕ → List (List ℕ)) (hrow : ∀ n, (row n).Perm (patternTable width n)[n]!) :

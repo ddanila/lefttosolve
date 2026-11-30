@@ -1091,3 +1091,9 @@ to the original root contribution at both widths. It also linked
 the first completed decision module to the certified candidate
 list. The remaining tally modules and final sums are queued behind
 their batch checks.
+
+The middle concatenation roots need only small suffix scans. Lean
+verified exactly 897 survivors for the 4-by-5 root and 1,032 for
+the 5-by-4 root at both widths. Each local module uses certified
+rows through five blocks and connects the scan to the full root
+contribution.
