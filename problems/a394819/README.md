@@ -1737,3 +1737,12 @@ is retained, and verified that the source bitmap leaves exactly
 bytes to the scope. Lean also proves the source bitmap identity
 from the filtered range and target-list length, so that identity
 can be checked without rebuilding the bitmap from the pairs.
+
+The bound proofs now accept one-sided child-row membership.
+For the lower bound, each supplied child key must be a genuine
+packed output. For the upper bound, the supplied child rows
+must cover the packed outputs. Lean verified that all compact
+width-six eight-block representatives give genuine outputs by
+checking their ordinal bounds and using the smaller rows.
+This step requires neither eight-block duplicate witnesses
+nor a distinctness check at eight blocks.
