@@ -3,11 +3,10 @@
 #include <bit>
 #include <cstdint>
 #include <iostream>
+#include <string_view>
 #include <vector>
 
 using State = std::array<unsigned,4>;
-constexpr unsigned sum = 6880;
-constexpr unsigned depthLimit = 9;
 
 void sortState(State& s) {
   if (s[1] < s[0]) std::swap(s[1],s[0]);
@@ -17,7 +16,8 @@ void sortState(State& s) {
   if (s[2] < s[1]) std::swap(s[2],s[1]);
 }
 
-int main() {
+template <unsigned sum, unsigned depthLimit>
+int verify() {
   std::vector<std::vector<uint64_t>> offsets(sum/4+1, std::vector<uint64_t>(sum/3+1));
   uint64_t count=0;
   for (unsigned a=0; 4*a<=sum; ++a)
@@ -74,4 +74,13 @@ int main() {
     frontier.swap(next);
   }
   return 1;
+}
+
+
+int main(int argc, char** argv) {
+  if (argc != 2) return 2;
+  const std::string_view depth = argv[1];
+  if (depth == "9") return verify<6880, 9>();
+  if (depth == "10") return verify<17496, 10>();
+  return 2;
 }
