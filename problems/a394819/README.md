@@ -2031,6 +2031,14 @@ to test whether declaration order affects peak memory. It passes
 lint at 521,415 bytes and is running through the official checker
 at SHA-256 `eb0fd38083d050e4ed0c26a02d8276655d3fbf79164e62d89402c7c062d11186`.
 
+With `--delta-targets --local-source-bits`, the width-seven
+generator extracts each chunk's source bitmap before testing
+individual bits. Lean's evaluator reproduced every original
+chunk. On the first and last duplicate groups with the partial
+cache, the global mask took 15.69 s and the local slices took
+15.57 s. Peak RSS fell by about 64 MiB on that sample. The
+width-seven-first run still uses the global mask.
+
 The capped timing diagnostic recorded 22 min 15 s for width-six
 ordering. It entered width-seven ordering before the diagnostic
 timeout. Its timings come from the instrumented Lean run rather

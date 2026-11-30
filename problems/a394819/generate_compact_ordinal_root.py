@@ -25,7 +25,8 @@ def duplicate_chunks(duplicates, delta_targets=False):
             yield f"dupChunk {first} {last - first + 1} {len(batch)} {targets:#x}"
 
 
-def emit(width, use_cache, sections, rep_chunk_size=24, delta_targets=False, sparse_cache=False):
+def emit(width, use_cache, sections, rep_chunk_size=24, delta_targets=False, sparse_cache=False,
+         local_source_bits=False):
     children = f"FaroNineRecursiveChildrenW{width}"
     namespace = f"FaroCompactRootGroupsW{width}"
     count, reps, duplicates = ordinal_certificate(9, width)
@@ -56,7 +57,11 @@ def emit(width, use_cache, sections, rep_chunk_size=24, delta_targets=False, spa
         print(f"def sourceMask : Nat := {mask:#x}\n")
         if delta_targets:
             print("def dupChunk (first span count firstTarget payload : Nat) : List (Nat × Nat) :=")
-            print("  (((List.range span).map (· + first)).filter sourceMask.testBit).zip")
+            if local_source_bits:
+                print("  let mask := (sourceMask >>> first) % 2^span")
+                print("  (((List.range span).filter mask.testBit).map (· + first)).zip")
+            else:
+                print("  (((List.range span).map (· + first)).filter sourceMask.testBit).zip")
             print("    (firstTarget :: decodeOrdinalDeltas (count - 1) firstTarget payload)\n")
         else:
             print("def dupChunk (first span count payload : Nat) : List (Nat × Nat) :=")
@@ -204,6 +209,8 @@ if __name__ == "__main__":
                         help="encode width-seven duplicate targets as first differences")
     parser.add_argument("--sparse-cache", action="store_true",
                         help="read width-seven keys from the verified partial cache")
+    parser.add_argument("--local-source-bits", action="store_true",
+                        help="decode width-seven source ordinals using a local mask slice")
     args = parser.parse_args()
     if args.fast_order and (not args.checks or args.width != 6):
         parser.error("--fast-order requires width 6 and --checks")
@@ -215,7 +222,10 @@ if __name__ == "__main__":
         parser.error("--delta-targets requires width-seven data output")
     if args.sparse_cache and (not args.cache or args.width != 7):
         parser.error("--sparse-cache requires width 7 and --cache")
+    if args.local_source_bits and not args.delta_targets:
+        parser.error("--local-source-bits requires --delta-targets")
     if args.checks:
         emit_checks(args.width, args.cache, args.sections, args.fast_order, args.shortcut_order, args.sparse_cache)
     else:
-        emit(args.width, args.cache, args.sections, args.rep_chunk_size, args.delta_targets, args.sparse_cache)
+        emit(args.width, args.cache, args.sections, args.rep_chunk_size, args.delta_targets,
+             args.sparse_cache, args.local_source_bits)
