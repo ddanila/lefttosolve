@@ -1530,3 +1530,13 @@ block count where the scan fails, at widths six and seven. The
 eight-block saturation checker is a separate run. Its affine
 analysis groups 41,088 ordered trees into 346 slope groups, with
 common period 5,040 and direct-check cutoff 1,681.
+
+The upstream batch workflow configures a 6G cgroup cap where
+the runner can enable it. Earlier 7 GiB RSS comparisons in these
+notes are experimental targets, not evidence of platform
+acceptance. The lint permits only scoped numeric resource options
+and rejects `set_option Elab.async false`. No large-proof
+exception is listed for A394819. The synchronous runs therefore
+measure the local proof and do not reproduce the official checker.
+[Batch configuration](https://github.com/lefttosolve2/open-math-agents/blob/main/tools/batch_check_yml.py)
+· [Lint rules](https://github.com/lefttosolve2/open-math-agents/blob/main/tools/lint.py)
