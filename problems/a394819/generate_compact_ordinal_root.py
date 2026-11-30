@@ -99,7 +99,8 @@ def emit_reversed_packed_54():
     print("  key >>> 40")
 
 
-def emit_checks(width, use_cache, sections, fast_order=False, shortcut_order=False, sparse_cache=False):
+def emit_checks(width, use_cache, sections, fast_order=False, shortcut_order=False, sparse_cache=False,
+                indexed_groups=False):
     namespace = f"FaroCompactRootVerifyW{width}"
     print(f"import FaroCompactRootGroupsW{width}")
     print("import FaroOrdinalBridge")
@@ -126,7 +127,18 @@ def emit_checks(width, use_cache, sections, fast_order=False, shortcut_order=Fal
     else:
         print("def valid := checkRecursiveJoinDuplicates 7 9 fields")
 
-    if sections == 1:
+    if indexed_groups:
+        _, _, witnesses = ordinal_certificate(9, width)
+        group_count = (len(witnesses) + 191) // 192
+        print(f"""theorem group_index_checked (index : Nat) (inside : index < groups.length) :
+    groups[index]!.all valid = true := by
+  change index < {group_count} at inside
+  interval_cases index <;> decide +kernel
+theorem group_checked : ∀ group ∈ groups, group.all valid = true := by
+  intro group member
+  obtain ⟨index, inside, rfl⟩ := List.mem_iff_getElem.mp member
+  simpa only [getElem!_pos groups index inside] using group_index_checked index inside""")
+    elif sections == 1:
         print("""theorem all_groups_checked : groups.all (fun group => group.all valid) = true := by
   simp only [groups, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
   repeat' first | apply And.intro | decide +kernel""")
@@ -139,9 +151,10 @@ def emit_checks(width, use_cache, sections, fast_order=False, shortcut_order=Fal
   simp only [groups, List.all_append, Bool.and_eq_true]""")
         checks = " | ".join(f"exact part{index}_checked" for index in range(sections))
         print(f"  repeat' first | {checks} | apply And.intro")
-    print("""theorem group_checked : ∀ group ∈ groups, group.all valid = true :=
-  List.all_eq_true.mp all_groups_checked
-theorem chunk_checked : ∀ chunk ∈ chunks, valid chunk = true := by
+    if not indexed_groups:
+        print("""theorem group_checked : ∀ group ∈ groups, group.all valid = true :=
+  List.all_eq_true.mp all_groups_checked""")
+    print("""theorem chunk_checked : ∀ chunk ∈ chunks, valid chunk = true := by
   intro chunk member
   obtain ⟨group, inGroups, inGroup⟩ := List.mem_flatten.mp member
   exact List.all_eq_true.mp (group_checked group inGroups) chunk inGroup""")
@@ -211,6 +224,8 @@ if __name__ == "__main__":
                         help="read width-seven keys from the verified partial cache")
     parser.add_argument("--local-source-bits", action="store_true",
                         help="decode width-seven source ordinals using a local mask slice")
+    parser.add_argument("--indexed-groups", action="store_true",
+                        help="check width-seven groups by index")
     args = parser.parse_args()
     if args.fast_order and (not args.checks or args.width != 6):
         parser.error("--fast-order requires width 6 and --checks")
@@ -224,8 +239,11 @@ if __name__ == "__main__":
         parser.error("--sparse-cache requires width 7 and --cache")
     if args.local_source_bits and not args.delta_targets:
         parser.error("--local-source-bits requires --delta-targets")
+    if args.indexed_groups and (not args.checks or args.width != 7 or args.sections != 1):
+        parser.error("--indexed-groups requires width-seven checks in one section")
     if args.checks:
-        emit_checks(args.width, args.cache, args.sections, args.fast_order, args.shortcut_order, args.sparse_cache)
+        emit_checks(args.width, args.cache, args.sections, args.fast_order, args.shortcut_order,
+                    args.sparse_cache, args.indexed_groups)
     else:
         emit(args.width, args.cache, args.sections, args.rep_chunk_size, args.delta_targets,
              args.sparse_cache, args.local_source_bits)

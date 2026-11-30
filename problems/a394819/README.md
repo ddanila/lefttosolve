@@ -2039,6 +2039,12 @@ cache, the global mask took 15.69 s and the local slices took
 15.57 s. Peak RSS fell by about 64 MiB on that sample. The
 width-seven-first run still uses the global mask.
 
+The width-seven verifier can also check each duplicate group
+by index with `--checks --indexed-groups`. This avoids first
+expanding all the checks into one conjunction. Lean verified the
+assembly with the expensive decisions abstracted locally. The
+indexed variant still needs a capped run with all decisions enabled.
+
 The capped timing diagnostic recorded 22 min 15 s for width-six
 ordering. It entered width-seven ordering before the diagnostic
 timeout. Its timings come from the instrumented Lean run rather
