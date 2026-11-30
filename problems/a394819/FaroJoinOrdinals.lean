@@ -50,6 +50,49 @@ of child keys, with the left size increasing from one to `blocks - 1`. -/
 def packedJoinAtOrdinal (width blocks : Nat) (rows : Array (Array Nat)) (ordinal : Nat) : Nat :=
   findPackedJoinSplit width blocks rows 1 (blocks - 1) ordinal
 
+private def findPackedJoinWith (width blocks : Nat) (rowSize : Nat → Nat)
+    (keyAt : Nat → Nat → Nat) : Nat → Nat → Nat → Nat
+  | _, 0, _ => 0
+  | leftSize, remaining + 1, rank =>
+    let rightSize := blocks - leftSize
+    let stride := packedJoinStride leftSize rightSize
+    let count := rowSize leftSize * rowSize rightSize * stride
+    if rank < count then
+      let pair := rank / stride
+      (packedJoin width leftSize rightSize
+        (keyAt leftSize (pair / rowSize rightSize))
+        (keyAt rightSize (pair % rowSize rightSize)))[rank % stride]!
+    else
+      findPackedJoinWith width blocks rowSize keyAt (leftSize + 1) remaining (rank - count)
+
+/-- Decode a join ordinal using indexed access to the child rows. -/
+def packedJoinAtOrdinalWith (width blocks : Nat) (rowSize : Nat → Nat)
+    (keyAt : Nat → Nat → Nat) (ordinal : Nat) : Nat :=
+  findPackedJoinWith width blocks rowSize keyAt 1 (blocks - 1) ordinal
+
+theorem packedJoinAtOrdinalWith_eq (width blocks : Nat) (rows : Array (Array Nat))
+    (rowSize : Nat → Nat) (keyAt : Nat → Nat → Nat)
+    (sizes : ∀ b, rowSize b = rows[b]!.size)
+    (lookup : ∀ b index, keyAt b index = (rows[b]!)[index]!) (ordinal : Nat) :
+    packedJoinAtOrdinalWith width blocks rowSize keyAt ordinal =
+      packedJoinAtOrdinal width blocks rows ordinal := by
+  have sizesEq : rowSize = fun b => rows[b]!.size := funext sizes
+  have lookupEq : keyAt = fun b index => (rows[b]!)[index]! :=
+    funext fun b => funext (lookup b)
+  subst rowSize
+  subst keyAt
+  have step (first remaining rank : Nat) :
+      findPackedJoinWith width blocks (fun b => rows[b]!.size)
+        (fun b index => (rows[b]!)[index]!) first remaining rank =
+        findPackedJoinSplit width blocks rows first remaining rank := by
+    induction remaining generalizing first rank with
+    | zero => rfl
+    | succ remaining ih =>
+      simp only [findPackedJoinWith, findPackedJoinSplit, packedJoinSplitSize,
+        packedJoinAtSplitOrdinal, ih]
+      rfl
+  exact step 1 (blocks-1) ordinal
+
 def packedJoinSplitOffset (blocks : Nat) (rows : Array (Array Nat)) : Nat → Nat → Nat
   | _, 0 => 0
   | first, skipped + 1 =>

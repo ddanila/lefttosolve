@@ -1629,3 +1629,11 @@ row passed against the imported eight-block candidates. The
 sample modules used 8,496,816 and 8,521,844 KiB peak RSS. This
 connects the compact representative order to the distinctness
 criterion. The full checks and their resource use remain open.
+
+The ordinal evaluator can now read child keys through an indexed
+interface. Lean proves agreement with the array evaluator when the
+row sizes and lookups agree. Reading eight-block candidates from
+their existing 96-entry chunks cut the same nine-block
+lexicographic samples to 5.74 and 6.26 s, with peaks of 6,900,112
+and 6,965,720 KiB. The concrete lookup equivalence and full
+nine-block run remain open.
