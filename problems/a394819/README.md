@@ -2111,3 +2111,8 @@ each width-seven group into its constituent chunks before
 running the kernel decisions. It passed official lint at
 522,247 bytes and is running under the 6 GiB cap. Its SHA-256 is
 `1622af9e89d3ae9d61a3aa793b4fd8a03df46e8e0d991c373dff00b7a142f20b`.
+
+The standalone split-check variant ran for about 22 minutes
+before the official checker was killed at the 6 GiB cap. The
+sample's lower reported peak RSS did not bring the full proof
+within the charged memory limit.
