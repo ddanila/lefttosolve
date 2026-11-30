@@ -968,3 +968,9 @@ heartbeat limit. At width six the 18 remaining packed 2-by-7
 rectangles passed in 319.22 s at 8.51 GiB. Both width-six left-child
 checks together give 1,412 survivors against the proposed lookup
 tables. The eight-block lookup row still needs a membership certificate.
+
+Lean summed the staged width-seven batch counts to 975 in 5.14 s
+at 6.51 GiB after preventing the assembly tactic from unfolding the
+individual tally computations. The width-six checkpoint through
+seven blocks also compiled as a reusable module in 102.02 s at
+18.29 GiB. The width-seven final contribution assembly is in progress.
