@@ -1523,3 +1523,10 @@ RSS. The synchronous baseline took 387.56 s and peaked at
 7,865,644 KiB. Both runs use local supporting imports and
 exceed 7 GiB. An exhaustive eight-block saturation check using
 the affine-tail enumerator is also running.
+
+The numeric strict-growth scan agrees with the claim at every
+required width for three through eight blocks. Nine is the first
+block count where the scan fails, at widths six and seven. The
+eight-block saturation checker is a separate run. Its affine
+analysis groups 41,088 ordered trees into 346 slope groups, with
+common period 5,040 and direct-check cutoff 1,681.
