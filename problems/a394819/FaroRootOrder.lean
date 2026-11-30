@@ -627,4 +627,52 @@ theorem ordinalEncodedRows_ordered {width limit : ℕ}
       have order := List.pairwise_iff_getElem.mp pairwise first next firstBound nextBound ordered
       simpa only [ordinalEncodedRow, List.getElem_map, List.getElem_range] using order
 
+/-- Check adjacent fields in a batch without decoding the rest of the row. -/
+def checkEncodedOrdinalOrderBatch (width blocks : ℕ) (fields : Array (ℕ × ℕ × ℕ))
+    (keyAt : ℕ → ℕ → ℕ) (offset batchSize : ℕ) : Bool :=
+  let row := fields[blocks]!
+  let readField (index : ℕ) := (row.2.2 >>> (index * row.2.1)) % (2^row.2.1)
+  (List.range (min batchSize (row.1 - 1 - offset))).all fun i =>
+    checkOrdinalOrder width blocks (ordinalEncodedRowSize fields) keyAt
+      (readField (offset + i)) (readField (offset + i + 1))
+
+theorem encodedOrdinalOrder_of_batches (width blocks : ℕ) (fields : Array (ℕ × ℕ × ℕ))
+    (keyAt : ℕ → ℕ → ℕ) (batchSize : ℕ) (positive : 0 < batchSize)
+    (checks : ∀ batch, batch * batchSize + 1 < (fields[blocks]!).1 →
+      checkEncodedOrdinalOrderBatch width blocks fields keyAt (batch * batchSize) batchSize = true) :
+    (decodeOrdinalFields (fields[blocks]!).2.1 (fields[blocks]!).1 (fields[blocks]!).2.2).IsChain
+      (fun a b => checkOrdinalOrder width blocks (ordinalEncodedRowSize fields) keyAt a b = true) := by
+  let count := (fields[blocks]!).1
+  let bits := (fields[blocks]!).2.1
+  let payload := (fields[blocks]!).2.2
+  let ordinals := decodeOrdinalFields bits count payload
+  have lengthEq : ordinals.length = count := length_decodeOrdinalFields bits count payload
+  have read (index : ℕ) (inside : index < ordinals.length) :
+      ordinals[index] = (payload >>> (index * bits)) % (2^bits) := by
+    have result := getElem!_map_decodeOrdinalFields id bits count payload index (lengthEq ▸ inside)
+    rw [List.map_id] at result
+    change ordinals[index]! = _ at result
+    simpa only [id_eq, getElem!_pos ordinals index inside] using result
+  apply List.isChain_iff_getElem.mpr
+  intro index inside
+  change index + 1 < ordinals.length at inside
+  have split : index / batchSize * batchSize + index % batchSize = index := by
+    rw [Nat.mul_comm (index / batchSize), Nat.div_add_mod]
+  have lower : index / batchSize * batchSize + 1 < count := by omega
+  have localIndex : index % batchSize <
+      min batchSize (count - 1 - index / batchSize * batchSize) := by
+    apply Nat.lt_min.mpr
+    exact ⟨Nat.mod_lt _ positive, by omega⟩
+  have checked := checks (index / batchSize) lower
+  change (List.range (min batchSize (count - 1 - index / batchSize * batchSize))).all _ = true at checked
+  have pair := List.all_eq_true.mp checked (index % batchSize) (List.mem_range.mpr localIndex)
+  change checkOrdinalOrder width blocks (ordinalEncodedRowSize fields) keyAt
+    ((payload >>> ((index / batchSize * batchSize + index % batchSize) * bits)) % (2^bits))
+    ((payload >>> ((index / batchSize * batchSize + index % batchSize + 1) * bits)) % (2^bits)) = true at pair
+  rw [split] at pair
+  have prior : index < ordinals.length := by omega
+  change checkOrdinalOrder width blocks (ordinalEncodedRowSize fields) keyAt
+    (getElem ordinals index prior) (getElem ordinals (index + 1) inside) = true
+  rwa [read index prior, read (index + 1) inside]
+
 end A394819

@@ -1950,7 +1950,10 @@ for direct comparisons with fixed-mask reversal. Lean can also
 recover the canonical child word from a genuine packed row key.
 The recursive ordering theorem now uses those membership and order
 facts to justify the checks on the next row, and supports a proven
-key cache. It still needs concrete checks for the width-six rows.
+key cache. The batched verifier reads adjacent fixed-width fields
+directly and Lean proves coverage of every comparison, including
+the final partial batch. The concrete width-six checks through eight
+blocks are running with 96 comparisons per batch.
 
 The capped timing diagnostic recorded 22 min 15 s for width-six
 ordering. It entered width-seven ordering before the diagnostic
