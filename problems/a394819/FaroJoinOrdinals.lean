@@ -602,4 +602,60 @@ theorem nodup_joinOrdinal_keys_of_lex_slices (length : Nat) (join : Nat → Nat)
   rw [List.map_map]
   exact nodup_joinOrdinal_keys_of_chain_slices _ ordinals size positive checked
 
+/-- Each non-final chunk contributes all but its shared last entry. -/
+def mergeOverlappingJoinChunks : List (List Nat) → List Nat
+  | [] => []
+  | [last] => last
+  | first :: second :: rest => first.dropLast ++ mergeOverlappingJoinChunks (second :: rest)
+
+private theorem mergeOverlappingJoinChunks_head (first : List Nat) (rest : List (List Nat))
+    (longEnough : 1 < first.length) :
+    (mergeOverlappingJoinChunks (first :: rest)).head? = first.head? := by
+  cases rest with
+  | nil => rfl
+  | cons second tail =>
+    cases first with
+    | nil => simp at longEnough
+    | cons head firstTail =>
+      cases firstTail with
+      | nil => simp at longEnough
+      | cons next more => rfl
+
+/-- Merge increasing representative chunks after checking that their
+overlapping entries agree. -/
+theorem chain_mergeOverlappingJoinChunks (key : Nat → Nat) (chunks : List (List Nat))
+    (sizes : ∀ chunk ∈ chunks, 1 < chunk.length)
+    (each : ∀ chunk ∈ chunks, (chunk.map key).IsChain (· < ·))
+    (overlap : chunks.IsChain (fun first next => first.getLast? = next.head?)) :
+    ((mergeOverlappingJoinChunks chunks).map key).IsChain (· < ·) := by
+  induction chunks with
+  | nil => simp [mergeOverlappingJoinChunks]
+  | cons first rest ih =>
+    cases rest with
+    | nil => exact each first (by simp)
+    | cons second tail =>
+      have firstLong := sizes first (by simp)
+      have secondLong := sizes second (by simp)
+      have hfirst := each first (by simp)
+      have tailChain := ih
+        (fun chunk member => sizes chunk (List.mem_cons_of_mem _ member))
+        (fun chunk member => each chunk (List.mem_cons_of_mem _ member)) overlap.tail
+      have firstExists : first ≠ [] := by
+        intro empty
+        simp [empty] at firstLong
+      let shared := first.getLast firstExists
+      have firstSplit : first.dropLast ++ [shared] = first :=
+        List.dropLast_concat_getLast firstExists
+      have tailHead : (mergeOverlappingJoinChunks (second :: tail)).head? = some shared := by
+        rw [mergeOverlappingJoinChunks_head second tail secondLong, ← overlap.rel]
+        rw [← firstSplit]
+        simp
+      obtain ⟨suffix, suffixEq⟩ := List.head?_eq_some_iff.mp tailHead
+      rw [mergeOverlappingJoinChunks, suffixEq]
+      rw [suffixEq] at tailChain
+      rw [← firstSplit, List.map_append] at hfirst
+      simp only [List.map_append, List.map_cons, List.map_nil] at hfirst ⊢
+      simpa only [List.append_assoc, List.singleton_append] using
+        hfirst.append_overlap tailChain (by simp)
+
 end A394819

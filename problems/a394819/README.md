@@ -1654,3 +1654,10 @@ first 192 duplicate witnesses and 192 adjacent representative
 comparisons per width with indexed lookups. Both sample modules
 took about eight seconds. The complete checks are queued in
 174 modules.
+
+Lean can now merge ordered chunks that share one endpoint. It
+checks that adjacent chunks agree on the shared ordinal and
+retains that ordinal once. The first eight width-six chunks
+assembled into one distinct representative prefix in 6.37 s at
+6,846,904 KiB. This avoids decoding and dropping a prefix of
+the full representative list for each ordering check.
