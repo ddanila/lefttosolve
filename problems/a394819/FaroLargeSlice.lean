@@ -338,6 +338,51 @@ theorem singletonShuffle_canonical_long {n width label : ℕ} (hw : 0 < width) (
     · exact (faro_perm short long hp hp' (Or.inl hd)).mem_iff.mpr (List.mem_append_right _ ha)
   exact canonical_map_on f long (fun a ha b hb h => hinj (hmem a ha) (hmem b hb) h)
 
+/-- Recover the full long child of a canonical singleton root. -/
+theorem singletonLong_full_of_root {width n : ℕ} (hw : 0 < width) (hn : 1 < n)
+    (shortFirst : Bool) {word left right : List ℕ}
+    (hleft : left ∈ canonicalFullWords (if shortFirst then 1 else n-1) width)
+    (hright : right ∈ canonicalFullWords (n-(if shortFirst then 1 else n-1)) width)
+    (he : canonical word = canonical (faro left (right.map (· + (if shortFirst then 1 else n-1))))) :
+    canonical (selectByMask word (singletonShuffleMask n width shortFirst)
+      (if shortFirst then 1 else 0)) ∈ canonicalFullWords (n-1) width := by
+  cases shortFirst
+  · have hs : n-(n-1) = 1 := by omega
+    change right ∈ canonicalFullWords (n-(n-1)) width at hright
+    rw [hs] at hright
+    have hr := oneBlock_word_eq hw hright
+    have hlen : left.length = (n-1)*width := fullLabelWords_length hw hleft.1
+    have hfresh : n-1 ∉ left := by
+      intro hm
+      have ht := generated_label_lt hw hleft.1.1 hm
+      change n-1 < n-1 at ht
+      exact (Nat.lt_irrefl _) ht
+    have heq : canonical word = canonical (faro left (List.replicate width (n-1))) := by
+      change canonical word = canonical (faro left (right.map (· + (n-1)))) at he
+      simpa only [hr, List.map_replicate, Nat.zero_add] using he
+    have hlong := singletonShuffle_canonical_long hw hn false hlen hfresh heq
+    rw [hlong, hleft.2]
+    exact hleft
+  · change left ∈ canonicalFullWords 1 width at hleft
+    change right ∈ canonicalFullWords (n-1) width at hright
+    let shifted := right.map (· + 1)
+    have hl := oneBlock_word_eq hw hleft
+    have hlen : shifted.length = (n-1)*width := by
+      simpa only [shifted, List.length_map] using fullLabelWords_length hw hright.1
+    have hfresh : 0 ∉ shifted := by
+      intro hm
+      obtain ⟨b, _, he⟩ := List.mem_map.mp hm
+      omega
+    have heq : canonical word = canonical (faro (List.replicate width 0) shifted) := by
+      change canonical word = canonical (faro left shifted) at he
+      simpa only [hl] using he
+    have hlong := singletonShuffle_canonical_long hw hn true hlen hfresh heq
+    rw [hlong]
+    have hcanon : canonical shifted = canonical right := canonical_map (· + 1)
+      (fun _ _ h => Nat.add_right_cancel h) right
+    rw [hcanon, hright.2]
+    exact hright
+
 /-- The generated long child of the forced root can be read from the raw slice. -/
 theorem singletonLargeSlice_long_full {n width label : ℕ}
     (hw : width = 6 ∨ width = 7) (hn : width+2 ≤ n) (hn' : n ≤ 9)
@@ -352,55 +397,13 @@ theorem singletonLargeSlice_long_full {n width label : ℕ}
     let larger := singletonLargeSlice n width shortFirst raw
     canonical (selectByMask larger (singletonShuffleMask (n-1) width (!shortFirst))
       (if shortFirst then 0 else 1)) ∈ canonicalFullWords (n-2) width := by
-  let raw := if shortFirst then faro (List.replicate width label) long
-    else faro long (List.replicate width label)
-  let larger := singletonLargeSlice n width shortFirst raw
-  have hwpos : 0 < width := by omega
-  have hnpos : 1 < n-1 := by omega
   obtain ⟨left, hleft, right, hright, he⟩ :=
     singletonLargeSlice_generated_children hw hn hn' shortFirst hlen hfresh hbig
+  have hwpos : 0 < width := by omega
+  have hnpos : 1 < n-1 := by omega
   cases shortFirst
-  · change left ∈ canonicalFullWords 1 width at hleft
-    change right ∈ canonicalFullWords (n-1-1) width at hright
-    let shifted := right.map (· + 1)
-    have hl := oneBlock_word_eq hwpos hleft
-    have hrightLen : shifted.length = (n-1-1)*width := by
-      simpa only [shifted, List.length_map] using fullLabelWords_length hwpos hright.1
-    have hzero : 0 ∉ shifted := by
-      intro hm
-      obtain ⟨b, _, h⟩ := List.mem_map.mp hm
-      omega
-    have heq : canonical larger = canonical (faro (List.replicate width 0) shifted) := by
-      change canonical larger = canonical (faro left shifted) at he
-      simpa only [hl] using he
-    change canonical (selectByMask larger (singletonShuffleMask (n-1) width true) 1) ∈ _
-    have hw := singletonShuffle_canonical_long hwpos hnpos true hrightLen hzero heq
-    simp only [if_true] at hw
-    rw [hw]
-    have hcanon : canonical shifted = canonical right := canonical_map (· + 1)
-      (fun _ _ h => Nat.add_right_cancel h) right
-    rw [hcanon, hright.2]
-    exact hright
-  · have hb : n-1-(n-2) = 1 := by omega
-    change right ∈ canonicalFullWords (n-1-(n-2)) width at hright
-    rw [hb] at hright
-    have hr := oneBlock_word_eq hwpos hright
-    have hleftLen : left.length = (n-1-1)*width := by
-      have h := fullLabelWords_length hwpos hleft.1
-      rwa [show n-1-1 = n-2 by omega]
-    have hmarker : n-2 ∉ left := by
-      intro hm
-      have ht := generated_label_lt hwpos hleft.1.1 hm
-      change n-2 < n-2 at ht
-      exact (Nat.lt_irrefl _) ht
-    have heq : canonical larger = canonical (faro left (List.replicate width (n-2))) := by
-      change canonical larger = canonical (faro left (right.map (· + (n-2)))) at he
-      simpa only [hr, List.map_replicate, Nat.zero_add] using he
-    change canonical (selectByMask larger (singletonShuffleMask (n-1) width false) 0) ∈ _
-    have hw := singletonShuffle_canonical_long hwpos hnpos false hleftLen hmarker heq
-    simp only [Bool.false_eq_true, if_false] at hw
-    rw [hw, hleft.2]
-    exact hleft
+  · exact singletonLong_full_of_root hwpos hnpos true hleft hright he
+  · exact singletonLong_full_of_root hwpos hnpos false hleft hright he
 
 /-- The positions of the long child of the opposite singleton root. -/
 def singletonInnerLong (n width : ℕ) (shortFirst : Bool) (raw : List ℕ) : List ℕ :=
@@ -461,5 +464,188 @@ theorem widthPlusTwo_singletonLargeSlice_not_full {width label : ℕ}
   have h1 : child[width*width-1]? = some label := singletonTag_at (hmap ▸ hlast)
   apply canonicalFullWords_distinct_endpoints hw (by omega) (by omega) hfull
   simp only [canonical, List.getElem?_map, h0, h1]
+
+private def nineBlockChildMask (shortFirst : Bool) : List ℕ :=
+  singletonInnerLong 9 6 shortFirst (singletonShuffleMask 9 6 shortFirst)
+
+private def nineBlockChildOverlap (i : ℕ) (shortFirst shuffle : Bool) : ℕ :=
+  (List.zipWith (fun x y => x == (if shortFirst then 0 else 1) && y == 0)
+    (nineBlockChildMask shortFirst) (rootMask i (7-i) 6 shuffle)).count true
+
+set_option maxHeartbeats 0 in
+private theorem nineBlockChild_root_check :
+    ∀ (i : Fin 7) (shortFirst shuffle : Bool), 0 < i.val →
+      (shuffle = true → i.val ∣ 7-i.val ∨ 7-i.val ∣ i.val) →
+      nineBlockChildOverlap i.val shortFirst shuffle % 6 = 0 →
+      shuffle = true ∧ i.val = (if shortFirst then 6 else 1) := by
+  decide +kernel
+
+private def nineBlockSecondChild (shortFirst : Bool) (word : List ℕ) : List ℕ :=
+  selectByMask word (singletonShuffleMask 7 6 (!shortFirst)) (if shortFirst then 0 else 1)
+
+private theorem nineBlockSecondChild_full (shortFirst : Bool) {word : List ℕ}
+    (hword : canonical word ∈ canonicalFullWords 7 6)
+    (hmask : ∃ tag : ℕ → ℕ, (canonical word).map tag = nineBlockChildMask shortFirst) :
+    canonical (nineBlockSecondChild shortFirst word) ∈ canonicalFullWords 6 6 := by
+  have hwp : 0 < (6 : ℕ) := by decide
+  rcases canonicalFullWords_decompose hwp hword with ⟨he, _⟩ |
+    ⟨i, j, hi, hj, hij, left, hl, right, hr, hm⟩
+  · omega
+  have hj' : j = 7-i := by omega
+  subst j
+  let shifted := right.map (· + i)
+  have hleft := fullLabelWords_length hwp hl.1
+  have hright : shifted.length = (7-i)*6 := by
+    simpa only [shifted, List.length_map] using fullLabelWords_length hwp hr.1
+  have hd : left.Disjoint shifted := by
+    intro a ha hb
+    obtain ⟨b, _, rfl⟩ := List.mem_map.mp hb
+    have := generated_label_lt hwp hl.1.1 ha
+    omega
+  have forced (shuffle : Bool) (hdiv : shuffle = true → i ∣ 7-i ∨ 7-i ∣ i)
+      (htag : ∃ tag : ℕ → ℕ, (canonical word).map tag = rootMask i (7-i) 6 shuffle) :
+      shuffle = true ∧ i = (if shortFirst then 6 else 1) := by
+    have hdvd : 6 ∣ nineBlockChildOverlap i shortFirst shuffle :=
+      rootMask_intersection_dvd hwp hword.1 hmask htag (if shortFirst then 0 else 1) 0
+    exact nineBlockChild_root_check ⟨i, by omega⟩ shortFirst shuffle hi hdiv
+      (Nat.mod_eq_zero_of_dvd hdvd)
+  have notConcat (he : canonical word = left ++ shifted) : False := by
+    have hc : canonical (left ++ shifted) = canonical word := by
+      rw [← he, canonical_idempotent]
+    have hm := canonical_join_rootMask hleft hright hd false
+    have htag : ∃ tag : ℕ → ℕ, (canonical word).map tag = rootMask i (7-i) 6 false := by
+      simpa only [Bool.false_eq_true, if_false, hc] using hm
+    have hfalse := (forced false (by simp) htag).1
+    contradiction
+  by_cases hdiv : i ∣ 7-i ∨ 7-i ∣ i
+  · simp only [joinPatterns, if_pos hdiv, List.mem_cons, List.not_mem_nil, or_false] at hm
+    rcases hm with he | he
+    · exact (notConcat he).elim
+    · have hm := canonical_join_rootMask hleft hright hd true
+      have htag : ∃ tag : ℕ → ℕ, (canonical word).map tag = rootMask i (7-i) 6 true := by
+        rw [he]
+        simpa only [if_true] using hm
+      have hi' := (forced true (fun _ => hdiv) htag).2
+      cases shortFirst
+      · change i = 1 at hi'
+        subst i
+        exact singletonLong_full_of_root hwp (by decide : 1 < 7) true hl hr he
+      · change i = 6 at hi'
+        subst i
+        exact singletonLong_full_of_root hwp (by decide : 1 < 7) false hl hr he
+  · simp only [joinPatterns, if_neg hdiv, List.mem_singleton] at hm
+    exact (notConcat hm).elim
+
+private theorem nineBlockSecondChild_endpoints (shortFirst : Bool) :
+    let routed := nineBlockSecondChild shortFirst (nineBlockChildMask shortFirst)
+    let marker : ℕ := if shortFirst then 0 else 1
+    routed[0]? = some marker ∧ routed[35]? = some marker := by
+  cases shortFirst <;> decide +kernel
+
+/-- With nine blocks of width six, one further forced singleton root
+gives a six-block child whose endpoints carry the original short label. -/
+theorem nineBlock_widthSix_singletonLargeSlice_not_full {label : ℕ}
+    (shortFirst : Bool) {long : List ℕ} (hlen : long.length = 48) (hfresh : label ∉ long) :
+    let raw := if shortFirst then faro (List.replicate 6 label) long
+      else faro long (List.replicate 6 label)
+    canonical (singletonLargeSlice 9 6 shortFirst raw) ∉ canonicalFullWords 8 6 := by
+  let raw := if shortFirst then faro (List.replicate 6 label) long
+    else faro long (List.replicate 6 label)
+  let child := singletonInnerLong 9 6 shortFirst raw
+  let grand := nineBlockSecondChild shortFirst child
+  change canonical (singletonLargeSlice 9 6 shortFirst raw) ∉ canonicalFullWords 8 6
+  intro hbig
+  have hfull : canonical child ∈ canonicalFullWords 7 6 :=
+    singletonLargeSlice_long_full (n := 9) (Or.inl rfl) (by decide) (by decide) shortFirst hlen hfresh hbig
+  have hmap : child.map (singletonTag shortFirst label) = nineBlockChildMask shortFirst := by
+    change (singletonInnerLong 9 6 shortFirst raw).map _ = _
+    rw [← singletonInnerLong_map, singletonShuffle_labelMask shortFirst (n := 9) hlen hfresh]
+    rfl
+  have hmask : ∃ tag : ℕ → ℕ, (canonical child).map tag = nineBlockChildMask shortFirst := by
+    refine ⟨singletonTag shortFirst label ∘ (fun i => child.eraseDups[i]!), ?_⟩
+    rw [← List.map_map, canonical_decode, hmap]
+  have hgrand : canonical grand ∈ canonicalFullWords 6 6 :=
+    nineBlockSecondChild_full shortFirst hfull hmask
+  have hgrandMap : grand.map (singletonTag shortFirst label) =
+      nineBlockSecondChild shortFirst (nineBlockChildMask shortFirst) := by
+    unfold grand nineBlockSecondChild
+    rw [← selectByMask_map, hmap]
+  obtain ⟨hfirst, hlast⟩ := nineBlockSecondChild_endpoints shortFirst
+  have h0 : grand[0]? = some label := singletonTag_at (hgrandMap ▸ hfirst)
+  have h1 : grand[35]? = some label := singletonTag_at (hgrandMap ▸ hlast)
+  apply sixBlock_widthSix_distinct_endpoints hgrand
+  simp only [canonical, List.getElem?_map, h0, h1]
+
+private theorem singletonLargeSlice_canonical (n width : ℕ) (shortFirst : Bool) (raw : List ℕ) :
+    canonical (singletonLargeSlice n width shortFirst (canonical raw)) =
+      canonical (singletonLargeSlice n width shortFirst raw) := by
+  cases shortFirst
+  · change canonical ((canonical raw).drop width) = canonical (raw.drop width)
+    change canonical ((raw.map raw.eraseDups.idxOf).drop width) = _
+    rw [← List.map_drop]
+    exact canonical_map_on _ _ (fun _ ha _ hb h =>
+      normalization_injective raw (List.mem_of_mem_drop ha) (List.mem_of_mem_drop hb) h)
+  · change canonical ((canonical raw).take ((n-1)*width)) =
+      canonical (raw.take ((n-1)*width))
+    change canonical ((raw.map raw.eraseDups.idxOf).take ((n-1)*width)) = _
+    rw [← List.map_take]
+    exact canonical_map_on _ _ (fun _ ha _ hb h =>
+      normalization_injective raw (List.mem_of_mem_take ha) (List.mem_of_mem_take hb) h)
+
+/-- At the two comparison widths and through nine blocks, a singleton
+shuffle has no proper cut into two generated full slices. -/
+theorem singletonShuffle_no_generated_cut {n width cut label : ℕ}
+    (hw : width = 6 ∨ width = 7) (hn : 2 ≤ n) (hn' : n ≤ 9)
+    (hc : 0 < cut) (hc' : cut < n) (shortFirst : Bool) {long : List ℕ}
+    (hlen : long.length = (n-1)*width) (hfresh : label ∉ long)
+    (hfull :
+      let raw := if shortFirst then faro (List.replicate width label) long
+        else faro long (List.replicate width label)
+      canonical raw ∈ canonicalFullWords n width)
+    (hdisj :
+      let word := canonical (if shortFirst then faro (List.replicate width label) long
+        else faro long (List.replicate width label))
+      (word.take (cut*width)).Disjoint (word.drop (cut*width))) :
+    let word := canonical (if shortFirst then faro (List.replicate width label) long
+      else faro long (List.replicate width label))
+    ¬ (canonical (word.take (cut*width)) ∈ canonicalFullWords cut width ∧
+      canonical (word.drop (cut*width)) ∈ canonicalFullWords (n-cut) width) := by
+  let raw := if shortFirst then faro (List.replicate width label) long
+    else faro long (List.replicate width label)
+  let word := canonical raw
+  change word ∈ canonicalFullWords n width at hfull
+  change (word.take (cut*width)).Disjoint (word.drop (cut*width)) at hdisj
+  change ¬ (canonical (word.take (cut*width)) ∈ canonicalFullWords cut width ∧
+    canonical (word.drop (cut*width)) ∈ canonicalFullWords (n-cut) width)
+  have hmask : ∃ tag : ℕ → ℕ, word.map tag = singletonShuffleMask n width shortFirst := by
+    refine ⟨singletonTag shortFirst label ∘ (fun i => raw.eraseDups[i]!), ?_⟩
+    change (canonical raw).map _ = _
+    rw [← List.map_map, canonical_decode]
+    exact singletonShuffle_labelMask shortFirst hlen hfresh
+  have hconcat := canonical_concatCut_mask (by omega : 0 < width) hc'.le hfull hdisj
+  obtain ⟨hwn, hcut⟩ := singletonShuffle_concat_cut hw hn hn' hc hc' shortFirst
+    hfull.1 hmask hconcat
+  by_cases he : n = width+1
+  · subst n
+    exact squareSingleton_no_generated_cut hw hc hc' shortFirst (by simpa using hlen)
+      hfresh hfull hdisj
+  intro ⟨hfirst, hlast⟩
+  have hbig : canonical (singletonLargeSlice n width shortFirst raw) ∈
+      canonicalFullWords (n-1) width := by
+    rw [← singletonLargeSlice_canonical]
+    change canonical (singletonLargeSlice n width shortFirst word) ∈ _
+    cases shortFirst
+    · change cut = 1 at hcut
+      rw [hcut, Nat.one_mul] at hlast
+      exact hlast
+    · change cut = n-1 at hcut
+      rw [hcut] at hfirst
+      exact hfirst
+  by_cases he' : n = width+2
+  · subst n
+    exact widthPlusTwo_singletonLargeSlice_not_full hw shortFirst hlen hfresh hbig
+  have hwn' : width = 6 ∧ n = 9 := by omega
+  obtain ⟨rfl, rfl⟩ := hwn'
+  exact nineBlock_widthSix_singletonLargeSlice_not_full shortFirst hlen hfresh hbig
 
 end A394819

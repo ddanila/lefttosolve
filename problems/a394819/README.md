@@ -509,3 +509,10 @@ short label, contradicting distinct endpoints for generated full
 words. This excludes singleton-shuffle versus concatenation
 collisions at both sizes. Nine blocks of width six still requires
 one more level of the same position analysis.
+
+The nine-block width-six case now follows the forced root one
+level deeper. The seven-block child must again be a singleton
+shuffle in the opposite order. Its six-block long child has the
+original short label at both endpoints, contradicting generation.
+Together the checked cases exclude every singleton-shuffle versus
+concatenation collision at widths six and seven through nine blocks.
