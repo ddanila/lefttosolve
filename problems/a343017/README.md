@@ -24,7 +24,14 @@ Induction from any finite prefix then gives $a(n)=O(r^n)$.
 The second-largest-gap condition remains unproved.
 
 Exact subset-sum bitmaps for the published terms checked the
-reflection bound and the proposed condition for $6\le n\le30$.
+reflection bound and the proposed condition for $6\le n\le40$, covering every published term needed through $a(41)$.
 The smallest observed $g_n/a(n-1)$ was $10/13$, at $n=6$.
-The reflection bound was attained at $n=29$ and $n=30$.
+The reflection bound was attained at $n=7,9,12,14,15,16,17,18,21,29,30,34,39,40$.
 [OEIS data](https://oeis.org/A343017/b343017.txt)
+
+Equality in the reflection bound holds precisely when every integer
+in the middle interval $[a(n),S_n-a(n)]$ is a subset sum. The
+endpoints are represented by the term $a(n)$ and its complement.
+All gaps above the interval are reflections of gaps below $a(n)$,
+so their $(n+1)$-st entry is $S_n-g_n$. A gap in the middle would
+come before all of them and make the bound strict.
