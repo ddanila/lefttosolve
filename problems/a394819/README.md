@@ -385,3 +385,10 @@ certified both six-block counts with this implementation, and the
 evaluator returned 41,430 at both widths for nine blocks. The combined
 run used 8,956,700 KiB peak RSS and took 31.95 seconds. The nine-block
 counts still require an official-size kernel certificate.
+
+The packed enumerator now shuffles the base-16 keys directly and
+decodes only the result for canonical renumbering. Lean proves
+that its quotient and remainder operations give the same chunks
+as the original Faro operation. The repeat benchmark certified
+both six-block counts and evaluated both nine-block counts in
+29.94 seconds at 8,688,612 KiB peak RSS.

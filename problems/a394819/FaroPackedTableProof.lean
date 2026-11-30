@@ -74,15 +74,16 @@ private theorem packWord_replicate_zero (width : ℕ) : packWord (List.replicate
   | zero => rfl
   | succ n ih => simp [List.replicate_succ, packWord, ih]
 
-private theorem packedJoin_of_full {i j width : ℕ} (hw : 0 < width) (hi : i ≤ 16) (hj : j ≤ 16)
+private theorem packedJoin_of_full {i j width : ℕ} (hw : 0 < width)
+    (hi : 0 < i) (hj : 0 < j) (hb : i+j ≤ 16)
     {left right : List ℕ} (hl : left ∈ canonicalFullWords i width)
     (hr : right ∈ canonicalFullWords j width) :
     packedJoin width i j (packWord left) (packWord right) =
       (joinPatterns i j left right).map packWord :=
-  packedJoin_eq width i j left right (fullLabelWords_length hw hl.1)
+  packedJoin_eq width i j hw hi hj left right (fullLabelWords_length hw hl.1)
     (fullLabelWords_length hw hr.1)
-    (fun _ ha => Nat.lt_of_lt_of_le (generated_label_lt hw hl.1.1 ha) hi)
-    (fun _ ha => Nat.lt_of_lt_of_le (generated_label_lt hw hr.1.1 ha) hj)
+    (fun _ ha => by have := generated_label_lt hw hl.1.1 ha; omega)
+    (fun _ ha => by have := generated_label_lt hw hr.1.1 ha; omega)
 
 theorem mem_packedJoinTable {width : ℕ} (hw : 0 < width) (n : ℕ) (hn : 0 < n) (hb : n ≤ 16)
     (key : ℕ) :
@@ -123,7 +124,7 @@ theorem mem_packedJoinTable {width : ℕ} (hw : 0 < width) (n : ℕ) (hn : 0 < n
           rw [packedJoinTable_entry width (n+1) j (by omega)] at hr
           obtain ⟨left, hleft, rfl⟩ := (ih i (by omega) hi (by omega) lkey).mp hl
           obtain ⟨right, hright, rfl⟩ := (ih j (by omega) hj (by omega) rkey).mp hr
-          rw [packedJoin_of_full hw (by omega) (by omega) hleft hright] at hp
+          rw [packedJoin_of_full hw hi hj (by omega) hleft hright] at hp
           obtain ⟨word, hword, rfl⟩ := List.mem_map.mp hp
           exact ⟨word, he ▸ joinPatterns_canonicalFullWords hw hleft hright hword, rfl⟩
         · rintro ⟨word, hword, rfl⟩
@@ -137,7 +138,7 @@ theorem mem_packedJoinTable {width : ℕ} (hw : 0 < width) (n : ℕ) (hn : 0 < n
               exact (ih i (by omega) hi (by omega) _).mpr ⟨left, hl, rfl⟩
             · rw [hi', hj', packedJoinTable_entry width (n+1) j (by omega)]
               exact (ih j (by omega) hj (by omega) _).mpr ⟨right, hr, rfl⟩
-            · rw [hi', hj', packedJoin_of_full hw (by omega) (by omega) hl hr]
+            · rw [hi', hj', packedJoin_of_full hw hi hj (by omega) hl hr]
               exact List.mem_map_of_mem hm
 
 private theorem packedJoinTable_nodup (width n : ℕ) :

@@ -2,6 +2,8 @@ import FaroFast
 
 namespace A394819
 
+open OMA.S_oeis_a394819
+
 private def packedOnes : ℕ → ℕ
   | 0 => 0
   | n+1 => 1 + 16 * packedOnes n
@@ -22,30 +24,135 @@ private theorem packWord_shift (word : List ℕ) (offset : ℕ) :
     simp only [List.map_cons, packWord, List.length_cons, packedOnes, ih]
     ring
 
-/-- Concatenate packed label words arithmetically and decode them only
-when the split also permits a shuffle. -/
+private theorem packWord_bound {word : List ℕ} (h : ∀ a ∈ word, a < 16) :
+    packWord word < 16^word.length := by
+  induction word with
+  | nil => decide
+  | cons a tail ih =>
+    have ha := h a (List.mem_cons_self ..)
+    have ht := ih (fun b hb => h b (List.mem_cons_of_mem _ hb))
+    simp only [packWord, List.length_cons, pow_succ']
+    omega
+
+private theorem packWord_split {word : List ℕ} (h : ∀ a ∈ word, a < 16)
+    (k : ℕ) (hk : k ≤ word.length) :
+    packWord (word.take k) = packWord word % 16^k ∧
+      packWord (word.drop k) = packWord word / 16^k := by
+  have ht : (word.take k).length = k := List.length_take_of_le hk
+  have hbound := packWord_bound (word := word.take k) (fun a ha => h a (List.mem_of_mem_take ha))
+  rw [ht] at hbound
+  have hsplit := congrArg packWord (List.take_append_drop k word)
+  rw [packWord_append, ht] at hsplit
+  constructor
+  · rw [← hsplit, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hbound]
+  · rw [← hsplit, Nat.add_mul_div_left _ _ (by positivity), Nat.div_eq_of_lt hbound,
+      Nat.zero_add]
+
+/-- Process packed digits in the same order as the sequential shuffle. -/
+def packedWeave (ratio : ℕ) (shortFirst : Bool) : ℕ → ℕ → ℕ → ℕ
+  | 0, _, _ => 0
+  | count+1, short, long =>
+    let base := 16^ratio
+    let card := short % 16
+    let chunk := long % base
+    let chunkKey := if shortFirst then card + 16*chunk else chunk + base*card
+    chunkKey + (16*base) * packedWeave ratio shortFirst count (short/16) (long/base)
+
+private theorem packedWeave_eq (ratio : ℕ) (shortFirst : Bool)
+    {short long : List ℕ} (hlen : long.length = short.length * ratio)
+    (hshort : ∀ a ∈ short, a < 16) (hlong : ∀ a ∈ long, a < 16) :
+    packedWeave ratio shortFirst short.length (packWord short) (packWord long) =
+      packWord (weaveSequential ratio shortFirst short long) := by
+  induction short generalizing long with
+  | nil => rfl
+  | cons a tail ih =>
+    have ha := hshort a (List.mem_cons_self ..)
+    have htail (b : ℕ) (hb : b ∈ tail) : b < 16 := hshort b (List.mem_cons_of_mem _ hb)
+    have hlen' : long.length = tail.length*ratio + ratio := by
+      simpa only [List.length_cons, Nat.succ_mul] using hlen
+    have hle : ratio ≤ long.length := by omega
+    have hd : (long.drop ratio).length = tail.length*ratio := by
+      rw [List.length_drop, hlen']
+      omega
+    obtain ⟨hmod, hdiv⟩ := packWord_split hlong ratio hle
+    have hrest := ih hd htail (fun b hb => hlong b (List.mem_of_mem_drop hb))
+    have ht : (long.take ratio).length = ratio := List.length_take_of_le hle
+    simp only [List.length_cons, packedWeave, packWord, Nat.add_mul_mod_self_left,
+      Nat.mod_eq_of_lt ha, Nat.add_mul_div_left _ _ (by decide : 0 < 16),
+      Nat.div_eq_of_lt ha, Nat.zero_add, ← hmod, ← hdiv, hrest]
+    rw [weaveSequential]
+    cases shortFirst <;> simp [packWord, packWord_append, ht] <;> ring
+
+def packedFaro (leftLength rightLength left right : ℕ) : ℕ :=
+  if leftLength ≤ rightLength then
+    packedWeave (rightLength/leftLength) true leftLength left right
+  else
+    packedWeave (leftLength/rightLength) false rightLength right left
+
+theorem packedFaro_eq {left right : List ℕ} (hl : 0 < left.length) (hr : 0 < right.length)
+    (hdiv : left.length ∣ right.length ∨ right.length ∣ left.length)
+    (hleft : ∀ a ∈ left, a < 16) (hright : ∀ a ∈ right, a < 16) :
+    packedFaro left.length right.length (packWord left) (packWord right) =
+      packWord (faro left right) := by
+  rw [← faroSequential_eq]
+  by_cases h : left.length ≤ right.length
+  · have hd : left.length ∣ right.length := by
+      rcases hdiv with hd | hd
+      · exact hd
+      · rw [le_antisymm h (Nat.le_of_dvd hl hd)]
+    simp only [packedFaro, faroSequential, if_pos h]
+    exact packedWeave_eq _ true (Nat.mul_div_cancel' hd).symm hleft hright
+  · have hd : right.length ∣ left.length :=
+      hdiv.resolve_left fun hd => h (Nat.le_of_dvd hr hd)
+    simp only [packedFaro, faroSequential, if_neg h]
+    exact packedWeave_eq _ false (Nat.mul_div_cancel' hd).symm hright hleft
+
+/-- Join packed words directly. Only the shuffled output needs decoding
+to renumber its labels by first occurrence. -/
 def packedJoin (width i j left right : ℕ) : List ℕ :=
   let leftLength := i*width
   let rightLength := j*width
-  let appendKey := left + 16^leftLength * (right + i*packedOnes rightLength)
+  let shifted := right + i*packedOnes rightLength
+  let appendKey := left + 16^leftLength * shifted
   if i ∣ j ∨ j ∣ i then
-    let l := unpackWord leftLength left
-    let r := (unpackWord rightLength right).map (· + i)
-    [appendKey, packWord (canonicalSequential (faroSequential l r))]
+    let shuffled := packedFaro leftLength rightLength left shifted
+    let word := unpackWord (leftLength+rightLength) shuffled
+    [appendKey, packWord (canonicalSequential word)]
   else [appendKey]
 
-theorem packedJoin_eq (width i j : ℕ) (left right : List ℕ)
-    (hl : left.length = i*width) (hr : right.length = j*width)
-    (hleft : ∀ a ∈ left, a < 16) (hright : ∀ a ∈ right, a < 16) :
+theorem packedJoin_eq (width i j : ℕ) (hw : 0 < width) (hi : 0 < i) (hj : 0 < j)
+    (left right : List ℕ) (hl : left.length = i*width) (hr : right.length = j*width)
+    (hleft : ∀ a ∈ left, a < 16) (hright : ∀ a ∈ right, a+i < 16) :
     packedJoin width i j (packWord left) (packWord right) =
       (joinPatterns i j left right).map packWord := by
-  have hul := unpack_pack hleft
-  have hur := unpack_pack hright
-  rw [hl] at hul
-  rw [hr] at hur
-  by_cases hd : i ∣ j ∨ j ∣ i <;>
-    simp [packedJoin, joinPatterns, hd, hul, hur, packWord_append,
-      packWord_shift, canonicalSequential_eq, faroSequential_eq, hl, hr]
+  let shifted := right.map (· + i)
+  have hs : shifted.length = j*width := by simpa [shifted] using hr
+  have hkey : packWord shifted = packWord right + i*packedOnes (j*width) := by
+    change packWord (right.map (· + i)) = _
+    rw [packWord_shift, hr]
+  by_cases hd : i ∣ j ∨ j ∣ i
+  · have hdiv : left.length ∣ shifted.length ∨ shifted.length ∣ left.length := by
+      rwa [hl, hs, Nat.mul_dvd_mul_iff_right hw, Nat.mul_dvd_mul_iff_right hw]
+    have hp : 0 < left.length := hl ▸ Nat.mul_pos hi hw
+    have hp' : 0 < shifted.length := hs ▸ Nat.mul_pos hj hw
+    have hlabels : ∀ a ∈ shifted, a < 16 := by
+      intro a ha
+      obtain ⟨b, hb, rfl⟩ := List.mem_map.mp ha
+      exact hright b hb
+    have hpack := packedFaro_eq hp hp' hdiv hleft hlabels
+    rw [hl, hs, hkey] at hpack
+    have hperm := faro_perm left shifted hp hp' hdiv
+    have hunpack := unpack_pack (word := faro left shifted) fun a ha => by
+      rcases List.mem_append.mp (hperm.mem_iff.mp ha) with ha | ha
+      · exact hleft a ha
+      · exact hlabels a ha
+    have hlen : (faro left shifted).length = i*width+j*width := by
+      rw [hperm.length_eq, List.length_append, hl, hs]
+    rw [hlen] at hunpack
+    simp only [packedJoin, joinPatterns, if_pos hd, hpack, hunpack, canonicalSequential_eq,
+      List.map_cons, List.map_nil, packWord_append, hl, packWord_shift, hr]
+    rfl
+  · simp [packedJoin, joinPatterns, hd, packWord_append, hl, packWord_shift, hr]
 
 /-- Bottom-up enumeration with a packed concatenation path. -/
 def packedJoinTable (width : ℕ) : ℕ → Array (List ℕ)

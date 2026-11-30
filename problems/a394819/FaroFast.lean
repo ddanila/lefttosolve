@@ -4,7 +4,7 @@ namespace A394819
 
 open OMA.S_oeis_a394819
 
-private def weaveSequential (ratio : ℕ) (shortFirst : Bool) :
+def weaveSequential (ratio : ℕ) (shortFirst : Bool) :
     List ℕ → List ℕ → List ℕ
   | [], _ => []
   | card :: tail, long =>
