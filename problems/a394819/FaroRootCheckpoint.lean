@@ -15,8 +15,7 @@ theorem rootAcceptedOn_congr (width i j : ℕ) (shuffle : Bool)
 def rootOverlapOn (width i k l : ℕ) (first second : Bool)
     (lefts rights nextLefts nextRights : List (List ℕ)) : ℕ :=
   (lefts.map fun left => rights.countP fun right =>
-    rootAcceptedOn width k l second nextLefts nextRights
-      (canonicalRootOutput i first left right)).sum
+    rootAcceptedFrom width i k l first second nextLefts nextRights left right).sum
 
 theorem rootOverlapOn_append_lefts (width i k l : ℕ) (first second : Bool)
     (lefts more rights nextLefts nextRights : List (List ℕ)) :
@@ -38,6 +37,7 @@ theorem rootOverlapOn_append_rights (width i k l : ℕ) (first second : Bool)
     ac_rfl
 
 theorem rootOverlapOn_eq_length (width i j k l : ℕ) (first second : Bool)
+    (hw : 0 < width) (hkpos : 0 < k) (hlpos : 0 < l)
     {lefts rights nextLefts nextRights : List (List ℕ)}
     (hi : lefts.Perm (patternTable width i)[i]!)
     (hj : rights.Perm (patternTable width j)[j]!)
@@ -52,7 +52,12 @@ theorem rootOverlapOn_eq_length (width i j k l : ℕ) (first second : Bool)
   apply List.map_congr_left
   intro left _
   unfold rootOverlapRow rootAccepted
-  simp only [rootAcceptedOn_congr width k l second hk hl]
+  have hmleft (word : List ℕ) : word ∈ nextLefts ↔ word ∈ canonicalFullWords k width :=
+    hk.mem_iff.trans (mem_patternTable hw k hkpos word)
+  have hmright (word : List ℕ) : word ∈ nextRights ↔ word ∈ canonicalFullWords l width :=
+    hl.mem_iff.trans (mem_patternTable hw l hlpos word)
+  simp only [rootAcceptedFrom_eq hw hkpos hlpos first second hmleft hmright,
+    rootAcceptedOn_congr width k l second hk hl]
   exact hj.countP_eq _
 
 /-- Unpacking a certified duplicate-free key row gives a permutation of the word row. -/

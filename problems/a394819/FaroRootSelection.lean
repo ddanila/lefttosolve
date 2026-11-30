@@ -178,14 +178,38 @@ private theorem labelBits_testBit (word : List ℕ) (label : ℕ) :
 def maskSeparates (word mask : List ℕ) : Bool :=
   (labelBits (selectByMask word mask 0) &&& labelBits (selectByMask word mask 1)) == 0
 
+theorem maskSeparates_iff (word mask : List ℕ) :
+    maskSeparates word mask = true ↔
+      (selectByMask word mask 0).Disjoint (selectByMask word mask 1) := by
+  constructor
+  · intro h label hl hr
+    have hz := congrArg (fun bits : ℕ => bits.testBit label) (beq_iff_eq.mp h)
+    simp [Nat.testBit_and, labelBits_testBit, hl, hr] at hz
+  · intro h
+    apply beq_iff_eq.mpr
+    apply Nat.eq_of_testBit_eq
+    intro label
+    simp only [Nat.testBit_and, labelBits_testBit, Nat.zero_testBit, Bool.and_eq_false_iff,
+      decide_eq_false_iff_not]
+    by_cases hm : label ∈ selectByMask word mask 0
+    · exact Or.inr (h hm)
+    · exact Or.inl hm
+
 theorem maskSeparates_of_tag (word : List ℕ) (tag : ℕ → ℕ) :
     maskSeparates word (word.map tag) = true := by
-  apply beq_iff_eq.mpr
-  apply Nat.eq_of_testBit_eq
-  intro a
-  simp only [Nat.testBit_and, labelBits_testBit, selectByMask_labelMap, List.mem_filter,
-    Nat.zero_testBit, Bool.and_eq_false_iff, decide_eq_false_iff_not]
-  by_cases h : tag a = 0 <;> simp [h]
+  rw [maskSeparates_iff]
+  simp only [selectByMask_labelMap]
+  intro label hl hr
+  have hzero : tag label = 0 := beq_iff_eq.mp (List.mem_filter.mp hl).2
+  have hone : tag label = 1 := beq_iff_eq.mp (List.mem_filter.mp hr).2
+  omega
+
+theorem maskSeparates_of_map (f : ℕ → ℕ) (word mask : List ℕ)
+    (h : maskSeparates (word.map f) mask = true) : maskSeparates word mask = true := by
+  rw [maskSeparates_iff, selectByMask_map, selectByMask_map] at h
+  apply (maskSeparates_iff _ _).mpr
+  intro label hl hr
+  exact h (List.mem_map_of_mem hl) (List.mem_map_of_mem hr)
 
 /-- Check a root by extracting its two children and reconstructing the word. -/
 def rootAcceptedOn (width i j : ℕ) (shuffle : Bool) (lefts rights : List (List ℕ))
@@ -216,5 +240,50 @@ theorem rootAccepted_spec {width i j : ℕ} (hw : 0 < width) (hi : 0 < i) (hj : 
   dsimp only at h
   rw [h]
   exact ⟨fun ⟨he, hl, hr⟩ => ⟨hl, hr, he⟩, fun ⟨hl, hr, he⟩ => ⟨he, hl, hr⟩⟩
+
+/-- Check the alternate mask before canonicalizing an output of a shuffle. -/
+def rootAcceptedFrom (width i k l : ℕ) (first second : Bool)
+    (nextLefts nextRights : List (List ℕ)) (left right : List ℕ) : Bool :=
+  if first then
+    let raw := faroSequential left (right.map (· + i))
+    maskSeparates raw (rootMask k l width second) &&
+      rootAcceptedOn width k l second nextLefts nextRights (canonicalSequential raw)
+  else
+    rootAcceptedOn width k l second nextLefts nextRights
+      (canonicalRootOutput i first left right)
+
+theorem rootAcceptedFrom_eq {width i k l : ℕ} (hw : 0 < width)
+    (hk : 0 < k) (hl : 0 < l) (first second : Bool)
+    {nextLefts nextRights : List (List ℕ)}
+    (hleft : ∀ word, word ∈ nextLefts ↔ word ∈ canonicalFullWords k width)
+    (hright : ∀ word, word ∈ nextRights ↔ word ∈ canonicalFullWords l width)
+    (left right : List ℕ) :
+    rootAcceptedFrom width i k l first second nextLefts nextRights left right =
+      rootAcceptedOn width k l second nextLefts nextRights
+        (canonicalRootOutput i first left right) := by
+  cases first with
+  | false => rfl
+  | true =>
+    simp only [rootAcceptedFrom, canonicalRootOutput, if_true]
+    let raw := faroSequential left (right.map (· + i))
+    let word := canonicalSequential raw
+    change (maskSeparates raw (rootMask k l width second) &&
+      rootAcceptedOn width k l second nextLefts nextRights word) =
+        rootAcceptedOn width k l second nextLefts nextRights word
+    cases h : rootAcceptedOn width k l second nextLefts nextRights word
+    · simp
+    · simp only [Bool.and_true]
+      have htable : rootAccepted width k l second word = true := by
+        simp only [rootAcceptedOn, rootAccepted, Bool.and_eq_true, List.contains_iff_mem,
+          hleft, hright, mem_patternTable hw k hk, mem_patternTable hw l hl] at h ⊢
+        exact h
+      obtain ⟨hd, a, ha, b, hb, he⟩ := (rootAccepted_spec hw hk hl second word).mp htable
+      obtain ⟨tag, htag⟩ := canonicalRootOutput_has_mask hw second hd ha hb
+      rw [← he] at htag
+      apply maskSeparates_of_map raw.eraseDups.idxOf
+      change maskSeparates (canonical raw) _ = true
+      rw [← canonicalSequential_eq, ← htag]
+      exact maskSeparates_of_tag _ _
+
 
 end A394819

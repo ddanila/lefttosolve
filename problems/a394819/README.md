@@ -558,3 +558,10 @@ it after normalization increased the same 64-entry checkpoint
 batch from 10.29 s and 7.55 GiB to 10.73 s and 7.61 GiB, so the
 default checker keeps its previous order. Both runs certified 18
 overlaps. A list-based separation test was slower still.
+
+The checkpoint evaluator now tests the alternate root's mask on
+the raw shuffle. Lean proves that a label conflict survives every
+relabeling, so this early rejection preserves the exact count for
+certified child rows. The same 64-entry sample passed in 9.81 s
+at 7.43 GiB. A 32-entry sample certified six overlaps in 7.34 s at
+6.92 GiB. These are local kernel checks.
