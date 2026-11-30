@@ -23,7 +23,6 @@ Rules it follows (GOAL.md, LESSONS.md):
 - Every stop writes its reason to .oma/watch/<id>/status.json, shown by scripts/status.py.
 """
 import argparse
-import base64
 import datetime as dt
 import fcntl
 import hashlib
@@ -375,6 +374,9 @@ class Watcher:
         body_path.write_text(self.body(details))
         self.save('submitting', branch=branch)
         head = self.run(['git', 'rev-parse', 'HEAD']).stdout.strip()
+        committed = self.run(['git', 'rev-parse', f'{head}:{self.proof}']).stdout.strip()
+        expected = self.run(['git', 'hash-object', '--no-filters', str(self.proof_src)]).stdout.strip()
+        assert committed == expected, 'Committed proof bytes differ from the checked source'
         self.run(['git', 'push', 'origin', f'HEAD:refs/heads/{branch}'], timeout=900)
         result = self.run(['gh', 'pr', 'create', '--repo', UPSTREAM, '--base', 'main',
                            '--head', f'{self.login}:{branch}',
@@ -387,9 +389,6 @@ class Watcher:
         pr = json.loads(self.run(['gh', 'pr', 'view', url, '--json', 'number,url,files,author,headRefOid']).stdout)
         assert pr['headRefOid'] == head, 'Pull request head differs from the submitted commit'
         assert [f['path'] for f in pr['files']] == [self.proof], 'Pull request does not contain exactly the proof file'
-        blob = json.loads(self.run(['gh', 'api',
-                                    f'repos/{self.login}/{FORK_NAME}/contents/{self.proof}?ref={head}']).stdout)
-        assert sha(base64.b64decode(blob['content'])) == sha(self.proof_src.read_bytes()), 'Submitted bytes differ'
         (self.state/'proof-submission.json').write_text(json.dumps(dict(pr, branch=branch), indent=2)+'\n')
         return url
 
