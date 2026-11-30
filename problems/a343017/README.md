@@ -1,0 +1,30 @@
+# A343017 growth bound
+
+Let $S_n$ be the sum of the first $n$ terms and $g_n$ the
+second largest positive gap below $a(n-1)$ among their subset
+sums. For $n\ge6$ there are exactly $n-1$ gaps between
+$a(n-1)$ and $a(n)$. All gaps below $a(n)$ are permanent,
+since later terms are larger. Thus $g_n$ is the $(n+1)$-st
+largest gap below $a(n)$. The reflected gaps lie above $a(n)$
+by the published $a(n)<S_n/2$ bound. Reflection maps the
+$n+1$ largest such gaps to $n+1$ gaps at most $S_n-g_n$, so
+$a(n+1)\le S_n-g_n$.
+[Maas's subset-sum gap proof](https://oeis.org/A343017/a343017_3.txt)
+
+A sufficient condition for improving the published exponential base
+is $g_n\ge(2/3)a(n-1)$ eventually. Under this condition,
+
+```text
+a(n+1) <= a(n) + a(n-1)/3 + a(n-2) + ... + a(1).
+```
+
+For $r=37/20$, the sum of the coefficients weighted by their
+powers of $r^{-1}$ is bounded by $r/(r-1)-(2/3)/r<r$.
+Induction from any finite prefix then gives $a(n)=O(r^n)$.
+The second-largest-gap condition remains unproved.
+
+Exact subset-sum bitmaps for the published terms checked the
+reflection bound and the proposed condition for $6\le n\le30$.
+The smallest observed $g_n/a(n-1)$ was $10/13$, at $n=6$.
+The reflection bound was attained at $n=29$ and $n=30$.
+[OEIS data](https://oeis.org/A343017/b343017.txt)
