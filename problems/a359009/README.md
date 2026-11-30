@@ -94,3 +94,15 @@ where J rotates a vector counterclockwise by π/2. This follows by fixing the pr
 The floating-point screen initially returned 50 shared endpoint pairs, four more than the 46 neighboring-side digons. The extra pairs are rotations and reflections of the circles on diameters (1,31) and (3,29). Both centers lie on the same ray. In coordinates along that ray, write a = cos(16π/46), b = cos(20π/46). The centers are (a,0) and (b,0), and the squared radii are 1−a² and 1−b². Subtracting their circle equations gives x = a+b at either intersection, and substitution gives y² = 1−a²−b². Both a and b are less than 1/2, so the two intersections are separated by more than √2. The screen's purported endpoints for each extra candidate were less than 10⁻⁷ apart, both near the same intersection. They cannot represent the two vertices of a digon on those circles.
 
 A second numerical check matched each candidate's endpoints to the two intersections of its actual supporting circles and required distinct matches. At n = 46 it retained exactly the 46 neighboring-side pairs. This checks the source of the spurious candidates, while a general exclusion of disjoint supports at orders congruent to two modulo four is still needed.
+
+## Nested diameters with a common bisector
+
+Two noncentral diameters with the same minor-arc bisector and disjoint endpoints cannot support a digon. Rotate the bisector to angle zero and write their endpoint angles as ±a and ±b, where 0 < a < b < π/2. Their intersection points, if distinct and real, have x = cos a+cos b and y = ±h, with h² = 1−cos²a−cos²b. In particular h² > 0.
+
+Use the additional circle on endpoints of angles a and −b. At the two intersections of the original circles its power is
+
+    A ± B,   A = h²+cos(a+b),   B = (sin b−sin a)h.
+
+Put Σ = (a+b)/2, δ = (b−a)/2, and U = −cos(a+b). Then h² = U cos(2δ), so U > 0, A = −2U sin²δ, and B = 2 cos Σ sin δ √(U cos(2δ)). The inequality B² > A² reduces to cos²Σ cos(2δ) > U sin²δ. Since U = 1−2cos²Σ, this is equivalent to cos²Σ > sin²δ, which follows from Σ+δ = b < π/2.
+
+The powers therefore have opposite signs at the two intersections. Every arc between those points on either original circle contains a zero of the power of the additional circle. Hence both potential digon boundaries are interrupted. The argument applies to arbitrary unit-circle endpoints with that symmetry.
