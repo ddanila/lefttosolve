@@ -3,6 +3,8 @@ import FaroJoinOrdinals
 
 namespace A394819
 
+open OMA.S_oeis_a394819
+
 private theorem lex_append_of_eq_length {left nextLeft : List ℕ}
     (ordered : List.Lex (· < ·) left nextLeft) (sameLength : left.length = nextLeft.length)
     (right nextRight : List ℕ) :
@@ -188,5 +190,78 @@ theorem canonicalSequential_interleaving_lex (keep : ℕ → Bool)
     interleaving_first_difference keep tags fixed projectLeft projectRight
   apply canonicalSequential_lex_at_filtered_difference keep pre rest nextRest keepB
   simpa only [projectedPre] using ordered
+
+/-- The shuffle positions depend on the lengths and operand tags only. -/
+theorem faro_map_tags_eq (keep : ℕ → Bool) (left right nextLeft nextRight : List ℕ)
+    (leftTags : left.map keep = nextLeft.map keep)
+    (rightTags : right.map keep = nextRight.map keep) :
+    (faro left right).map keep = (faro nextLeft nextRight).map keep := by
+  let encode (tag : Bool) : ℕ := if tag then 1 else 0
+  have mapped (word : List ℕ) :
+      ((word.map (encode ∘ keep)).map (· == 1)) = word.map keep := by
+    simp only [List.map_map]
+    apply List.map_congr_left
+    intro a _
+    cases h : keep a <;> simp [encode, h]
+  rw [← mapped (faro left right), ← mapped (faro nextLeft nextRight),
+    map_faro (encode ∘ keep) left right, map_faro (encode ∘ keep) nextLeft nextRight]
+  simp only [← List.map_map, leftTags, rightTags]
+
+/-- Filtering a Faro shuffle by a tag that separates the inputs
+recovers both operands in order. -/
+theorem faro_filter_operands (keep : ℕ → Bool) (left right : List ℕ)
+    (leftPos : 0 < left.length) (rightPos : 0 < right.length)
+    (divides : left.length ∣ right.length ∨ right.length ∣ left.length)
+    (leftKeep : ∀ a ∈ left, keep a = true)
+    (rightDrop : ∀ a ∈ right, keep a = false) :
+    (faro left right).filter keep = left ∧
+      (faro left right).filter (fun a => !keep a) = right := by
+  constructor
+  · rw [(faro_filter left right leftPos rightPos divides keep).1
+      (List.filter_eq_nil_iff.mpr (fun a ha => by simp [rightDrop a ha]))]
+    exact List.filter_eq_self.mpr leftKeep
+  · let drop (a : ℕ) := !keep a
+    have leftDrop : left.filter drop = [] := List.filter_eq_nil_iff.mpr
+      (fun a ha => by simp [drop, leftKeep a ha])
+    rw [(faro_filter left right leftPos rightPos divides drop).2 leftDrop]
+    exact List.filter_eq_self.mpr (fun a ha => by simp [drop, rightDrop a ha])
+
+private theorem lex_first_difference {left right : List ℕ}
+    (ordered : List.Lex (· < ·) left right) (sameLength : left.length = right.length) :
+    ∃ pre a b rest nextRest, left = pre ++ a :: rest ∧
+      right = pre ++ b :: nextRest ∧ a < b := by
+  induction ordered with
+  | nil => simp at sameLength
+  | @rel a left b right h => exact ⟨[], a, b, left, right, rfl, rfl, h⟩
+  | @cons a left right _ ih =>
+    obtain ⟨pre, x, y, rest, nextRest, hl, hr, h⟩ := ih (Nat.succ.inj sameLength)
+    exact ⟨a :: pre, x, y, rest, nextRest, congrArg (a :: ·) hl, congrArg (a :: ·) hr, h⟩
+
+/-- With the right operand fixed, Faro and normalization preserve
+strict lexicographic order on equal-length canonical left operands. -/
+theorem canonical_faro_left_lex (keep : ℕ → Bool) {left nextLeft right : List ℕ}
+    (leftPos : 0 < left.length) (rightPos : 0 < right.length)
+    (divides : left.length ∣ right.length ∨ right.length ∣ left.length)
+    (sameLength : left.length = nextLeft.length)
+    (leftKeep : ∀ a ∈ left, keep a = true)
+    (nextLeftKeep : ∀ a ∈ nextLeft, keep a = true)
+    (rightDrop : ∀ a ∈ right, keep a = false)
+    (leftCanonical : canonical left = left) (nextCanonical : canonical nextLeft = nextLeft)
+    (ordered : List.Lex (· < ·) left nextLeft) :
+    List.Lex (· < ·) (canonical (faro left right)) (canonical (faro nextLeft right)) := by
+  have leftTags : left.map keep = nextLeft.map keep := by
+    rw [List.map_eq_replicate_iff.mpr leftKeep, List.map_eq_replicate_iff.mpr nextLeftKeep, sameLength]
+  have tags := faro_map_tags_eq keep left right nextLeft right leftTags rfl
+  obtain ⟨projectLeft, fixedLeft⟩ :=
+    faro_filter_operands keep left right leftPos rightPos divides leftKeep rightDrop
+  obtain ⟨projectNext, fixedNext⟩ :=
+    faro_filter_operands keep nextLeft right (sameLength ▸ leftPos) rightPos
+      (sameLength ▸ divides) nextLeftKeep rightDrop
+  obtain ⟨pre, a, b, rest, nextRest, hl, hn, smaller⟩ := lex_first_difference ordered sameLength
+  have ra := canonical_next_eq_prefix_idxOf pre rest a (hl ▸ leftCanonical)
+  have rb := canonical_next_eq_prefix_idxOf pre nextRest b (hn ▸ nextCanonical)
+  simp only [← canonicalSequential_eq]
+  exact canonicalSequential_interleaving_lex keep tags (fixedLeft.trans fixedNext.symm)
+    (projectLeft.trans hl) (projectNext.trans hn) (by simpa only [ra, rb] using smaller)
 
 end A394819

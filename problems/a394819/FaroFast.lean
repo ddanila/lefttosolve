@@ -577,6 +577,18 @@ theorem canonicalSequential_lex_at_difference (pre suffix nextSuffix : List ℕ)
   apply List.Lex.append_left
   exact List.Lex.rel ordered
 
+/-- In an already canonical word, a label equals its first-appearance
+index relative to the preceding word, with the next index for a fresh label. -/
+theorem canonical_next_eq_prefix_idxOf (pre suffix : List ℕ) (a : ℕ)
+    (fixed : canonical (pre ++ a :: suffix) = pre ++ a :: suffix) :
+    pre.eraseDups.idxOf a = a := by
+  rw [← canonicalSequential_eq, canonicalSequential, canonicalFrom_append] at fixed
+  have lengths : (canonicalFrom [] pre).length = pre.length := by
+    rw [canonicalFrom_eq, List.length_map]
+  have tails := List.append_inj_right fixed lengths
+  change pre.eraseDups.idxOf a :: _ = a :: suffix at tails
+  exact (List.cons.inj tails).1
+
 private theorem finalLabels_filter (keep : ℕ → Bool) (seen word : List ℕ) :
     (finalLabels seen word).filter keep = finalLabels (seen.filter keep) (word.filter keep) := by
   induction word generalizing seen with

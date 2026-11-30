@@ -1933,6 +1933,7 @@ when the larger label is fresh. The normalization lemma now uses the
 filtered common prefix to decide the order at the first differing
 output position. Lean now lifts that difference from the variable
 operand to the full interleaving when the operand tags agree and the
-complementary operand is fixed. The remaining shuffle step is to
-derive these hypotheses for the two Faro outputs and their canonical
-input words.
+complementary operand is fixed. Lean now derives the tag and
+projection hypotheses for Faro and proves the ordering shortcut when
+the left operand varies and the right operand is fixed. The reversed
+case still needs to account for the right operand's label offset.
