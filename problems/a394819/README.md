@@ -1276,3 +1276,15 @@ Lean source overhead. Lean verified a 192-candidate batch at each
 width, including its survivor tallies. Width six took 6.88 s at
 7,084,788 KiB peak RSS and width seven took 6.92 s at 7,123,188 KiB.
 Both checks imported the existing candidate rows.
+
+The existing prefix codec needs 377,109 hexadecimal digits for the
+two eight-block candidate rows in their certified order. A smaller
+encoding uses the ordinal of one generating join for each word. For
+a fixed block count, enumerate the splits, then the lexicographically
+ordered child pairs, emitting concatenation before any allowed
+shuffle. Both widths have 12,426 possible joins at eight blocks,
+so one representative fits in four hex digits. Python reconstructed
+every row through eight blocks from these ordinals. The full rows at
+both widths use 85,128 hexadecimal digits, before Lean source and
+coverage certificates. The Lean ordinal decoder and the proof that
+the stored representatives cover all joins remain open.
