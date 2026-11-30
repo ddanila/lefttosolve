@@ -11,6 +11,17 @@ def has_published_divisor(total):
                for factor in range(2, isqrt(total) + 1))
 
 
+def remove_scaled_witnesses(remaining):
+    for total in sorted(remaining):
+        for factor in range(2, isqrt(total) + 1):
+            if total % factor == 0 and any(
+                divisor >= 17497 and divisor not in remaining
+                for divisor in (factor, total // factor)
+            ):
+                remaining.remove(total)
+                break
+
+
 def main(filenames):
     first, second, extra, *near = [set(map(int, Path(name).read_text().split())) for name in filenames]
     common = first & second
@@ -20,29 +31,29 @@ def main(filenames):
     assert len(remaining) == 48842
     remaining.intersection_update(extra)
     assert len(remaining) == 43735 and max(remaining) == 265316
-    assert len(near) in (0, 4, 10)
+    assert len(near) in (0, 4, 10, 13)
     for exceptions, (size, last) in zip(near[:4], ((16202, 171250), (12631, 126736),
                                                    (12065, 110672), (10485, 108136))):
         remaining.intersection_update(exceptions)
         assert len(remaining) == size and max(remaining) == last
 
-    if len(near) == 10:
-        for total in sorted(remaining):
-            for factor in range(2, isqrt(total) + 1):
-                if total % factor == 0 and any(
-                    divisor >= 17497 and divisor not in remaining
-                    for divisor in (factor, total // factor)
-                ):
-                    remaining.remove(total)
-                    break
+    if len(near) >= 10:
+        remove_scaled_witnesses(remaining)
         assert len(remaining) == 10359 and max(remaining) == 107872
-        for exceptions, (size, last) in zip(near[4:], ((9886, 107872), (9724, 107872),
+        for exceptions, (size, last) in zip(near[4:10], ((9886, 107872), (9724, 107872),
                                                        (9217, 106112), (8418, 103776),
                                                        (7388, 66376), (7365, 66376))):
             remaining.intersection_update(exceptions)
             assert len(remaining) == size and max(remaining) == last
-    print(f"Depth-ten coverage leaves {len(remaining):,} totals, all at most {max(remaining):,}.")
+    if len(near) == 13:
+        for exceptions, (size, last) in zip(near[10:], ((7294, 65528), (6777, 65528),
+                                                        (6773, 65528))):
+            remaining.intersection_update(exceptions)
+            assert len(remaining) == size and max(remaining) == last
+        remove_scaled_witnesses(remaining)
+        assert len(remaining) == 6771 and max(remaining) == 65528
 
+    print(f"Depth-ten coverage leaves {len(remaining):,} totals, all at most {max(remaining):,}.")
 
 
 if __name__ == "__main__":

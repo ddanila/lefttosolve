@@ -45,3 +45,5 @@ The same packed boundary verifier in mode `10` checks the claimed total 17,496. 
 Shifting one entry of a published witness produced new checked witnesses near 22,687. These shifted witnesses suggested four more affine families with three fixed entries. The interval modes `10-near-a` through `10-near-d` verify these families exactly on the remaining ranges. Pass their outputs in that order after the first three lists to the coverage script. The successive residual counts are 16,202, 12,631, 12,065, and 10,485. The largest uncovered total is now 108,136.
 
 Scaling witnesses already supplied by those families removes another 126 totals. Six further interval modes, `10-follow-a` through `10-follow-f`, use triples taken from checked shifts of published witnesses. Add their outputs after the four near lists. The remaining set has 7,365 totals and its largest member is 66,376.
+
+Three more shifted witness families, `10-front-a` through `10-front-c`, reduce the residual counts to 7,294, 6,777, and 6,773. Pass their outputs after the six follow lists. A further pass of integer scaling removes two totals, leaving 6,771 uncovered from 22,688 through 65,528.
