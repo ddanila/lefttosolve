@@ -11,8 +11,8 @@ struct Linear {
   Integer constant;
 };
 using State = std::array<Linear, 4>;
-constexpr Integer minimum = 17497, maximum = 3715386;
-std::vector<Integer> differences(maximum - minimum + 2);
+Integer minimum;
+std::vector<Integer> differences;
 Integer nodes = 0;
 
 Integer floorDiv(Integer numerator, Integer denominator) {
@@ -64,11 +64,19 @@ void explore(const State& state, unsigned remaining, Integer low, Integer high) 
 int main(int argc, char** argv) {
   if (argc != 2) return 2;
   const std::string_view choice = argv[1];
-  if (choice != "first" && choice != "second") return 2;
-  const auto [a, b, c] = choice == "first"
-    ? std::array<Integer, 3>{1871, 3563, 3623}
-    : std::array<Integer, 3>{2427, 2703, 3316};
-  explore({{{0,a},{0,b},{0,c},{1,-a-b-c}}}, 10, minimum, maximum);
+  const bool depthEight = choice == "8-first" || choice == "8-second" || choice == "8-third";
+  if (!depthEight && choice != "first" && choice != "second") return 2;
+  minimum = depthEight ? 22688 : 17497;
+  const Integer maximum = depthEight ? 165318 : 3715386;
+  differences.resize(maximum - minimum + 2);
+  std::array<Integer, 3> triple;
+  if (choice == "8-first") triple = {607, 615, 641};
+  else if (choice == "8-second") triple = {248, 497, 801};
+  else if (choice == "8-third") triple = {344, 380, 911};
+  else if (choice == "first") triple = {1871, 3563, 3623};
+  else triple = {2427, 2703, 3316};
+  const auto [a, b, c] = triple;
+  explore({{{0,a},{0,b},{0,c},{1,-a-b-c}}}, depthEight ? 8 : 10, minimum, maximum);
   Integer count = 0, active = 0, last = 0, maxRun = 0, run = 0;
   for (Integer s = minimum; s <= maximum; ++s) {
     active += differences[s - minimum];

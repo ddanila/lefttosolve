@@ -6,13 +6,14 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
 using State = std::array<unsigned,4>;
 struct Depths {
   unsigned safe = 0;
-  unsigned empty = 8;
+  unsigned empty = 9;
 };
 std::unordered_map<uint64_t, Depths> memo;
 
@@ -21,6 +22,17 @@ bool canEmpty(State s, unsigned depth) {
   if (s[0] == 0) return true;
   if (depth == 0) return false;
   if (s[0] == s[1] || s[1] == s[2] || s[2] == s[3]) return true;
+  if (depth == 1) return false;
+  if (depth == 2) {
+    for (unsigned i=0; i<4; ++i) for (unsigned j=i+1; j<4; ++j) {
+      const auto doubled = 2*s[i];
+      const auto leftover = s[j]-s[i];
+      if (doubled == leftover) return true;
+      for (unsigned k=0; k<4; ++k)
+        if (k != i && k != j && (s[k] == doubled || s[k] == leftover)) return true;
+    }
+    return false;
+  }
   auto key = (uint64_t(s[0]) << 48) | (uint64_t(s[1]) << 32) | (uint64_t(s[2]) << 16) | s[3];
   const auto saved = memo.find(key);
   if (saved != memo.end()) {
@@ -41,7 +53,9 @@ bool canEmpty(State s, unsigned depth) {
 }
 
 int main(int argc, char** argv) {
-  if (argc != 2) return 2;
+  if (argc < 2 || argc > 3) return 2;
+  const bool depthEight = argc == 3 && std::string_view(argv[2]) == "8";
+  if (argc == 3 && !depthEight) return 2;
   std::ifstream input(argv[1]);
   if (!input) return 2;
   constexpr std::array<unsigned,8> maxima{3,9,19,39,86,204,472,1180};
@@ -60,6 +74,18 @@ int main(int argc, char** argv) {
     auto& w = witnesses[total];
     if (!(coords >> w[0] >> w[1] >> w[2] >> w[3])) return 2;
     assert(w[0]+w[1]+w[2]+w[3] == total);
+  }
+  if (depthEight) {
+    memo.clear();
+    assert(!canEmpty({23,886,948,29984-1857},8));
+    std::cout << "Checked the remaining total 29,984." << std::endl;
+    for (unsigned total=2877; total<=22687; ++total) {
+      memo.clear();
+      assert(witnesses[total][0] != 0 && !canEmpty(witnesses[total],8));
+      if (total % 1000 == 0) std::cout << "Checked through " << total << std::endl;
+    }
+    std::cout << "Depth-eight witnesses verified through the published range and at 29,984." << std::endl;
+    return 0;
   }
   for (unsigned depth=1; depth<maxima.size(); ++depth) {
     const auto total = maxima[depth];

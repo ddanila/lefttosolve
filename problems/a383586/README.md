@@ -26,4 +26,8 @@ The auxiliary certificate (155, 184, 190) gives a depth-seven cutoff of 24,659. 
 
 The [reverse-layer verifier](check_boundary_layers.cpp) checks the diameter at a single total. It starts with the states containing a zero and generates predecessors of each newly reached layer. If the receiver contains an even number 2a after a move, the predecessor replaces that entry with a and adds a to the donor, guaranteeing the original move was legal. Sorted representations quotient out relabeling. A packed visited array records each state at its first reached layer.
 
-The verifier independently confirms the depth-seven boundary. At total 2,876, layer seven reaches 165,577,386 of 166,060,800 states, and layer eight reaches all of them. Thus 2,876 has diameter exactly eight. Excluding that diameter at all larger totals remains open.
+The verifier independently confirms the depth-seven boundary. At total 2,876, layer seven reaches 165,577,386 of 166,060,800 states, and layer eight reaches all of them. Thus 2,876 has diameter exactly eight. The witness verification below excludes diameter eight at all larger totals.
+
+## Completion of the depth-eight check
+
+The auxiliary triple (607, 615, 641) gives cutoff 165,318. The lower-depth verifier accepts an optional second argument `8`, which checks the published witnesses directly for all totals from 2,877 to 22,687. In the gap from 22,688 to 165,318 the interval verifier takes the arguments `8-first`, `8-second`, and `8-third`. The intersection of its three exception lists is the singleton 29,984. At that total, the lower-depth verifier checks the additional witness (23, 886, 948, 28,127). Thus every total above 2,876 has a state requiring more than eight moves, completing the depth-eight maximum.
