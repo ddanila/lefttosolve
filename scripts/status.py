@@ -8,6 +8,7 @@
 Read-only. Run it at the start of each session and whenever a problem is finished (GOAL.md).
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import datetime as dt
 import json
 import os
@@ -236,19 +237,26 @@ def collect():
     numbers = gh('pr', 'list', '--repo', UPSTREAM, '--author', '@me', '--state', 'open', '--limit', '100', '--json', 'number')
     prs = None
     if numbers is not None:
-        answers = [(n['number'], gh('pr', 'view', str(n['number']), '--repo', UPSTREAM, '--json', PR_FIELDS))
-                   for n in numbers]
-        prs = [pr for _, pr in answers if pr is not None]
-        data['open_unreadable'] = [number for number, pr in answers if pr is None]
+        with ThreadPoolExecutor(max_workers=3) as queries:
+            answers = list(queries.map(
+                lambda n: gh('pr', 'view', str(n['number']), '--repo', UPSTREAM, '--json', PR_FIELDS),
+                numbers,
+            ))
+        prs = [pr for pr in answers if pr is not None]
+        data['open_unreadable'] = [n['number'] for n, pr in zip(numbers, answers) if pr is None]
     data['open'] = []
     me = (gh('api', 'user') or {}).get('login')
-    for pr in prs or []:
+    with ThreadPoolExecutor(max_workers=3) as queries:
+        rival_answers = list(queries.map(
+            lambda pr: gh('pr', 'list', '--repo', UPSTREAM, '--search', problem_id(pr).split('.R')[0],
+                          '--state', 'all', '--limit', '30', '--json', 'number,state,author,createdAt,title,files'),
+            prs or [],
+        ))
+    for pr, others in zip(prs or [], rival_answers):
         pid = problem_id(pr)
-        others = gh('pr', 'list', '--repo', UPSTREAM, '--search', pid.split('.R')[0], '--state', 'all', '--limit', '30',
-                    '--json', 'number,state,author,createdAt,title,files') or []
         rivals = [dict(number=o['number'], author=o['author']['login'], state=o['state'].lower(),
                        what=', '.join(f['path'].split('/')[0].rstrip('s') for f in o.get('files', [])[:2]))
-                  for o in others if o['author']['login'] != me and not o['author'].get('is_bot')
+                  for o in (others or []) if o['author']['login'] != me and not o['author'].get('is_bot')
                   and o['state'] != 'CLOSED']
         same = [r for r in rivals if r['state'] == 'merged' and r['what'] == kind(pr)]
         commits = pr.get('commits') or []
