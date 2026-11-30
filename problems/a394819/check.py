@@ -7,8 +7,12 @@ from math import factorial
 BYTE_IDENTITY = bytes(range(256))
 
 
-def canonical(word):
-    labels = dict.fromkeys(word)
+def canonical(word, label_count=None):
+    if label_count is None:
+        labels = dict.fromkeys(word)
+    else:
+        # Join operands have disjoint labels covering this entire range.
+        labels = sorted(range(label_count), key=word.find)
     translation = bytearray(BYTE_IDENTITY)
     for index, symbol in enumerate(labels):
         translation[symbol] = index
@@ -42,7 +46,7 @@ def patterns(blocks, size, symmetric=True):
                 right = right_word.translate(translate)
                 result.add(left + right)
                 if (symmetric and right_size % left_size == 0) or left_size % right_size == 0:
-                    result.add(canonical(faro(left, right)))
+                    result.add(canonical(faro(left, right), blocks))
     return result
 
 
