@@ -1832,3 +1832,11 @@ passed in 37.47 s with 1.9 GiB peak charged memory. The serial
 variant combines the existing per-group kernel checks inside
 one theorem per width. It passes the platform linter at 437,181
 bytes and is now running under the same 6 GiB cap.
+
+Lean proves that packed concatenation can be reassociated
+without evaluating any child key. Of the 15,790 width-seven
+nine-block duplicate pairs, 11,796 have identical sequences of
+child row indices after flattening both concatenation trees at
+their concatenation nodes. This numerical check used the
+existing recursive ordinal metadata. The formal index-based
+verifier for those pairs is still in development.

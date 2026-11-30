@@ -138,6 +138,21 @@ theorem packedCanonical_eq (word : List ℕ) (h : ∀ a ∈ word, a < 16) :
 def packedConcatKey (width i j left right : ℕ) : ℕ :=
   left + 16^(i*width) * (right + i*packedOnes (j*width))
 
+private theorem packedOnes_add (a b : Nat) :
+    packedOnes (a + b) = packedOnes a + 16^a * packedOnes b := by
+  induction a with
+  | zero => simp [packedOnes]
+  | succ a ih =>
+    rw [Nat.succ_add, packedOnes, ih, packedOnes, pow_succ]
+    ring
+
+/-- Reassociate packed concatenation without expanding any of the child keys. -/
+theorem packedConcatKey_assoc (width a b c x y z : Nat) :
+    packedConcatKey width (a+b) c (packedConcatKey width a b x y) z =
+      packedConcatKey width a (b+c) x (packedConcatKey width b c y z) := by
+  simp only [packedConcatKey, Nat.add_mul, pow_add, packedOnes_add]
+  ring
+
 /-- The packed 1-by-8 shuffle before canonical relabeling. -/
 def packedFirstShuffleRaw (width right : ℕ) : ℕ :=
   packedFaro width (8*width) 0 (right + packedOnes (8*width))
