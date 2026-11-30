@@ -201,3 +201,21 @@ stage with at least two middle gaps. The reflection lemma
 identifies the exact finite set of reflected gaps and preserves
 its cardinality. The strengthened theorem depends only on
 `propext`, `Classical.choice`, and `Quot.sound`.
+
+Lean also verifies the complementary update with a stronger
+hypothesis than the two-stage argument above requires. If
+stage `j >= 7` has at most one middle gap, then
+`a(j+3) < S(j+2) - (a(j) + a(j-2))`. The proof first finds
+two early gaps by reflection at stage `j-1`. They remove two
+possible preimages from the lower cutoff at stage `j`, whatever
+the middle gap count at stage `j-1` happens to be. The exact
+rank then supplies two gaps above the cutoff. The complementary
+theorem uses only the standard three axioms.
+
+For the block proof this leaves two possibilities. From the
+first stage of an eight-step block, either the middle-gap
+update applies immediately or the complementary update applies
+at step two, counting from zero. With the vector and base above,
+both eight-step products pass the exact rational check with
+every component strictly below the corresponding component of
+`r^8 * v`. The worst component ratio is about 0.996864.

@@ -312,4 +312,151 @@ theorem improved_update_of_middle {n : ℕ} (hn : 6 ≤ n)
   rw [Finset.card_union_of_disjoint hd, hu] at hc
   exact next_lt_of_card_gaps (by omega)
 
+theorem zero_mem_subsetSums (xs : List ℕ) : 0 ∈ subsetSums xs := by
+  induction xs with
+  | nil => simp [subsetSums]
+  | cons x xs ih => exact mem_subsetSums_cons.mpr (Or.inl ih)
+
+theorem a_mem_subsetSums_succ (n : ℕ) : a (n + 1) ∈ subsetSums (initialSegment (n + 1)) := by
+  rw [initialSegment, a_succ_eq_nextTerm, mem_subsetSums_append_singleton]
+  exact Or.inr ⟨0, zero_mem_subsetSums _, by simp⟩
+
+theorem middle_endpoint_mem {n : ℕ} (hn : 0 < n) :
+    prefixSum n - a n ∈ subsetSums (initialSegment n) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+  exact subsetSums_reflect (a_mem_subsetSums_succ k)
+
+theorem gaps_mono_upper {n lo x y : ℕ} (h : x ≤ y) :
+    gaps n lo x ⊆ gaps n lo y := by
+  intro m hm
+  obtain ⟨hl, hu, hg⟩ := mem_gaps.mp hm
+  exact mem_gaps.mpr ⟨hl, hu.trans_le h, hg⟩
+
+theorem card_gaps_previous (n : ℕ) (hn : 0 < n) :
+    (gaps n (a (n - 1)) (a n)).card = n - 1 := by
+  have he : n - 1 + 1 = n := by omega
+  have hstable := gaps_succ_of_le (n := n - 1) (lo := a (n - 1)) (hi := a n)
+    (by rw [he])
+  rw [he] at hstable
+  rw [hstable]
+  simpa only [he] using card_gaps_consecutive (n - 1)
+
+theorem two_early_gaps {n : ℕ} (hn : 7 ≤ n) :
+    2 ≤ (gaps n (a (n - 1))
+      (min (prefixSum (n - 1) - a (n - 2)) (a n))).card := by
+  have he : n - 1 + 1 = n := by omega
+  have he' : n - 1 - 1 = n - 2 := by omega
+  rw [show gaps n (a (n - 1)) (min (prefixSum (n - 1) - a (n - 2)) (a n)) =
+    gaps (n - 1) (a (n - 1)) (min (prefixSum (n - 1) - a (n - 2)) (a n)) by
+      have hh := gaps_succ_of_le (n := n - 1) (lo := a (n - 1))
+        (hi := min (prefixSum (n - 1) - a (n - 2)) (a n))
+        (by rw [he]; exact min_le_right _ _)
+      simpa only [he] using hh]
+  rcases le_total (prefixSum (n - 1) - a (n - 2)) (a n) with h | h
+  · rw [min_eq_left h]
+    have hc := reflected_card_le (n := n - 1) (c := a (n - 2))
+      (short_stage (n - 1) (by omega))
+    have hbase := card_gaps_previous (n - 1) (by omega)
+    rw [he'] at hbase
+    rw [hbase] at hc
+    omega
+  · rw [min_eq_right h]
+    have hc := card_gaps_consecutive (n - 1)
+    rw [he] at hc
+    omega
+
+theorem early_cutoff_card {n : ℕ} (hn : 7 ≤ n) (hmid : (middleGaps n).card ≤ 1) :
+    (gaps n (a n) (a n + a (n - 2) + 1)).card + 2 ≤ n := by
+  let cutoff := a n + a (n - 2)
+  let threshold := prefixSum (n - 1) - a (n - 2)
+  let early := gaps n (a (n - 1)) (min threshold (a n))
+  let all := gaps n (a (n - 1)) (a n)
+  let low := gaps n (a n) (cutoff + 1)
+  have hshort := short_stage n (by omega)
+  have hlts : a (n - 2) < a n := a_strictMono (by omega)
+  have hsum : prefixSum n = prefixSum (n - 1) + a n := by
+    have h := prefixSum_succ (n - 1)
+    rwa [show n - 1 + 1 = n by omega] at h
+  have hcut : cutoff < prefixSum n := by dsimp [cutoff]; omega
+  have hthreshold : prefixSum n - cutoff = threshold := by
+    dsimp [cutoff, threshold]
+    omega
+  have hearly : 2 ≤ early.card := two_early_gaps hn
+  have hearly_sub : early ⊆ all := gaps_mono_upper (min_le_right _ _)
+  have ht : a (n - 1) < threshold := by
+    have he : early.Nonempty := Finset.card_pos.mp (by omega)
+    obtain ⟨x, hx⟩ := he
+    obtain ⟨hl, hu, _⟩ := mem_gaps.mp hx
+    exact hl.trans (hu.trans_le (min_le_left _ _))
+  have hsub : low ⊆ middleGaps n ∪ (all \ early).image (prefixSum n - ·) := by
+    intro x hx
+    obtain ⟨hl, hu, hg⟩ := mem_gaps.mp hx
+    apply Finset.mem_union.mpr
+    rcases lt_trichotomy x (prefixSum n - a n) with h | h | h
+    · exact Or.inl (mem_gaps.mpr ⟨hl, h, hg⟩)
+    · exact False.elim (hg (h ▸ middle_endpoint_mem (by omega)))
+    · right
+      have hxs : x ≤ prefixSum n := by omega
+      have hreflect : threshold ≤ prefixSum n - x := by omega
+      refine Finset.mem_image.mpr ⟨prefixSum n - x, Finset.mem_sdiff.mpr ⟨?_, ?_⟩, by omega⟩
+      · exact mem_gaps.mpr ⟨ht.trans_le hreflect, by omega,
+          fun hm => hg ((mem_subsetSums_reflect_iff hxs).mp hm)⟩
+      · intro hm
+        exact (not_lt_of_ge hreflect) ((mem_gaps.mp hm).2.1.trans_le (min_le_left _ _))
+  have hunion := Finset.card_le_card hsub
+  have hadd := Finset.card_union_le (middleGaps n) ((all \ early).image (prefixSum n - ·))
+  have himage := Finset.card_image_le (s := all \ early) (f := (prefixSum n - ·))
+  have hall : all.card = n - 1 := card_gaps_previous n (by omega)
+  have hdiff := Finset.card_sdiff_of_subset hearly_sub
+  change low.card + 2 ≤ n
+  omega
+
+theorem improved_update_of_earlier {j : ℕ} (hj : 7 ≤ j)
+    (hmid : (middleGaps j).card ≤ 1) :
+    a (j + 3) < prefixSum (j + 2) - (a j + a (j - 2)) := by
+  let cutoff := a j + a (j - 2)
+  let lower := gaps (j + 2) cutoff (a (j + 1))
+  let upper := gaps (j + 2) (a (j + 1)) (a (j + 2))
+  have hlo : 2 ≤ lower.card := by
+    dsimp only [lower]
+    rw [gaps_succ_of_le (le_of_lt (a_strictMono (Nat.lt_succ_self (j + 1)))),
+      gaps_succ_of_le le_rfl]
+    have hsub : gaps j (a j) (a (j + 1)) ⊆
+        gaps j (a j) (cutoff + 1) ∪ gaps j cutoff (a (j + 1)) := by
+      intro x hx
+      obtain ⟨hl, hu, hm⟩ := mem_gaps.mp hx
+      apply Finset.mem_union.mpr
+      by_cases he : x ≤ cutoff
+      · exact Or.inl (mem_gaps.mpr ⟨hl, by omega, hm⟩)
+      · exact Or.inr (mem_gaps.mpr ⟨by omega, hu, hm⟩)
+    have hc := Finset.card_le_card hsub
+    rw [card_gaps_consecutive] at hc
+    have hsum := Finset.card_union_le (gaps j (a j) (cutoff + 1))
+      (gaps j cutoff (a (j + 1)))
+    have hlow := early_cutoff_card hj hmid
+    change (gaps j (a j) (cutoff + 1)).card + 2 ≤ j at hlow
+    omega
+  have hcut : cutoff < a (j + 1) := by
+    obtain ⟨x, hx⟩ := Finset.card_pos.mp (by omega : 0 < lower.card)
+    obtain ⟨hl, hu, _⟩ := mem_gaps.mp hx
+    exact hl.trans hu
+  have hup : upper.card = j + 1 := by
+    dsimp only [upper]
+    rw [gaps_succ_of_le le_rfl, card_gaps_consecutive]
+  have hdis : Disjoint lower upper := by
+    apply Finset.disjoint_left.mpr
+    intro x hl hu
+    exact (not_lt_of_ge (mem_gaps.mp hl).2.1.le) (mem_gaps.mp hu).1
+  have hsub : lower ∪ upper ⊆ gaps (j + 2) cutoff (a (j + 2)) := by
+    intro x hx
+    rcases Finset.mem_union.mp hx with hx | hx
+    · obtain ⟨hl, hu, hm⟩ := mem_gaps.mp hx
+      exact mem_gaps.mpr ⟨hl, hu.trans (a_strictMono (Nat.lt_succ_self _)), hm⟩
+    · obtain ⟨hl, hu, hm⟩ := mem_gaps.mp hx
+      exact mem_gaps.mpr ⟨hcut.trans hl, hu, hm⟩
+  have hc := Finset.card_le_card hsub
+  rw [Finset.card_union_of_disjoint hdis, hup] at hc
+  change a (j + 3) < prefixSum (j + 2) - cutoff
+  exact reflected_next_lt (short_stage (j + 2) (by omega)) (by omega)
+
 end A343017
