@@ -1431,3 +1431,12 @@ use the proved ordered equality to replace array entry seven.
 Both staged assemblies took about 5.3 s, peaked below 7 GiB, and
 use only the three standard Lean axioms. Their verification still
 imports the literal reference arrays and the comparison proofs.
+
+The enumerator bridge now needs matching child rows only for the
+sizes a join actually reads. Lean used it to certify row seven
+from the ordinal partition and the certified rows through six,
+then certified row eight from that result. This removes the
+direct comparison with a seven-block checkpoint from the proof
+chain. The staged assemblies took 7.19 s and 7.61 s and both
+stayed below 7 GiB. They still import the smaller checkpoints
+and staged ordinal data.
