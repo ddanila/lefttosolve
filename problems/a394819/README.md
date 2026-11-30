@@ -1288,3 +1288,10 @@ every row through eight blocks from these ordinals. The full rows at
 both widths use 85,128 hexadecimal digits, before Lean source and
 coverage certificates. The Lean ordinal decoder and the proof that
 the stored representatives cover all joins remain open.
+
+The Lean decoder in `FaroJoinOrdinals.lean` reconstructed rows
+through six blocks at both widths. For each row from two to six
+blocks, Lean checked equality of the decoded key set and the
+existing packed enumerator by kernel reduction. The combined
+benchmark took 41.49 s at 10,210,696 KiB peak RSS. Rows seven and
+eight and a lower-memory coverage check remain open.
