@@ -1863,3 +1863,10 @@ adds 19,253 bytes of source in that benchmark. Lean proves that
 a checked cache preserves every recursive join result. The
 concrete cache validation and the full certificate rerun remain
 open.
+
+Pass `--cache` to the child generator to reproduce the checked
+packed key cache through six blocks. Lean verified all 547
+non-base entries for each width and proved that the cached
+evaluator agrees at every nine-block join ordinal. The
+474,987-byte standalone draft uses the width-six cache and
+passes lint. Its platform check is running.
