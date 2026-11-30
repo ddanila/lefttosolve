@@ -13,7 +13,7 @@
 using State = std::array<unsigned,4>;
 struct Depths {
   unsigned safe = 0;
-  unsigned empty = 10;
+  unsigned empty = 11;
 };
 std::unordered_map<uint64_t, Depths> memo;
 
@@ -33,7 +33,7 @@ bool canEmpty(State s, unsigned depth) {
     }
     return false;
   }
-  auto key = (uint64_t(s[0]) << 48) | (uint64_t(s[1]) << 32) | (uint64_t(s[2]) << 16) | s[3];
+  auto key = (uint64_t(s[0]) << 40) | (uint64_t(s[1]) << 20) | s[2];
   const auto saved = memo.find(key);
   if (saved != memo.end()) {
     if (depth <= saved->second.safe) return false;
@@ -55,9 +55,25 @@ bool canEmpty(State s, unsigned depth) {
 int main(int argc, char** argv) {
   if (argc < 2 || argc > 3) return 2;
   const std::string_view witnessMode = argc == 3 ? argv[2] : "";
-  if (argc == 3 && witnessMode != "8" && witnessMode != "9") return 2;
+  if (argc == 3 && witnessMode != "8" && witnessMode != "9" && witnessMode != "9-residual" && witnessMode != "10") return 2;
   std::ifstream input(argv[1]);
   if (!input) return 2;
+  if (witnessMode == "9-residual") {
+    unsigned total;
+    State witness;
+    unsigned count = 0;
+    while (input >> total) {
+      if (!(input >> witness[0] >> witness[1] >> witness[2] >> witness[3])) return 2;
+      if (total >= (1U << 20)) return 2;
+      assert(witness[0]+witness[1]+witness[2]+witness[3] == total);
+      memo.clear();
+      assert(!canEmpty(witness,9));
+      ++count;
+    }
+    assert(input.eof() && count == 2704);
+    std::cout << "Checked all " << count << " depth-nine residual witnesses.\n";
+    return 0;
+  }
   constexpr std::array<unsigned,8> maxima{3,9,19,39,86,204,472,1180};
   constexpr std::array<unsigned,8> tails{3,43,69,315,676,2204,7597,24659};
   std::vector<State> witnesses(tails.back()+1);
@@ -76,12 +92,12 @@ int main(int argc, char** argv) {
     assert(w[0]+w[1]+w[2]+w[3] == total);
   }
   if (!witnessMode.empty()) {
-    const unsigned depth = witnessMode == "8" ? 8 : 9;
+    const unsigned depth = witnessMode == "8" ? 8 : witnessMode == "9" ? 9 : 10;
     if (depth == 8) {
       memo.clear();
       assert(!canEmpty({23,886,948,29984-1857},8));
     }
-    const unsigned first = depth == 8 ? 2877 : 6881;
+    const unsigned first = depth == 8 ? 2877 : depth == 9 ? 6881 : 17497;
     for (unsigned total=first; total<=22687; ++total) {
       memo.clear();
       assert(witnesses[total][0] != 0 && !canEmpty(witnesses[total],depth));
