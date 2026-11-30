@@ -47,3 +47,28 @@ criterion as well as the bound. The minimum gap ratio remains
 ```sh
 python3 problems/a343017/check_intervals.py 300 --b-file b343017.txt
 ```
+
+## Middle gaps and the next term
+
+Write $H_n$ for the permanent positive gaps below $a(n)$ and
+$D_n=S_{n-1}-a(n)$. The middle interval after appending $a(n)$
+is $[a(n),S_{n-1}]$. A point $a(n)+t$ in that interval is a
+subset sum exactly when $t$ or $D_n-t$ is a subset sum of the
+first $n-1$ terms. The first alternative takes the new term.
+The second follows by reflecting the old subset sums about their
+total $S_{n-1}$.
+
+Consequently, if $0\le D_n<a(n-1)$, the number $C_n$ of
+middle gaps is the number of ordered pairs $u,v\in H_{n-1}$
+with $u+v=D_n$. When $C_n\le n$, the next term lies above
+$S_{n-1}$, and $D_{n+1}$ is exactly the $(n+1-C_n)$-th largest
+member of $H_n$. In particular $0\le D_{n+1}<a(n)$,
+so the pair-count formula continues to apply. This reduces
+propagation of the short middle interval to bounding a single
+additive representation count at each step.
+
+Exact computations through $n=200$ confirmed the short middle
+interval and checked the pair counts independently against the
+union of represented intervals. The largest observed $C_n/n$
+for $7\le n\le200$ was $1/2$, at $n=8$. A uniform bound on
+these representation counts and the growth bound remain open.
