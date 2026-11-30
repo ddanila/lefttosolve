@@ -1516,3 +1516,10 @@ The longer synchronous width-six single-file run completed in
 row with the three standard Lean axioms, while still importing
 local support modules and exceeding 7 GiB. The direct-seek
 variant remains in progress.
+
+The synchronous direct-seek width-six file passed the exact
+eight-block coverage check in 330.56 s at 7,803,864 KiB peak
+RSS. The synchronous baseline took 387.56 s and peaked at
+7,865,644 KiB. Both runs use local supporting imports and
+exceed 7 GiB. An exhaustive eight-block saturation check using
+the affine-tail enumerator is also running.
