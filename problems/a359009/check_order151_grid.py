@@ -1,4 +1,4 @@
-"""Check every disjoint noncrossing diameter pair at orders 26 and 151."""
+"""Check every disjoint noncrossing diameter pair at orders 26, 150, and 151."""
 
 from bisect import bisect_left
 from cmath import exp, phase
@@ -17,12 +17,14 @@ ORDER151_BLOCKERS = {
 }
 
 
-def order26_blockers():
-    blockers = {(6, 9, 15): (2, 20), (6, 17, 23): (4, 12)}
-    for j in range(1, 13):
-        first, second = (7 + j, 20) if j <= 6 else (25, j - 1)
-        blockers[j, 6 + j, 19] = first, second
-        blockers[j, j + 7, 20] = (j - first) % 26, (j - second) % 26
+def complementary_blockers(n):
+    k = (n - 2) // 4
+    blockers = {}
+    for j in range(1, n // 2):
+        a, b = k + j, 3 * k + 1
+        first, second = (a + 1, b + 1) if j <= k else (n - 1, j - 1)
+        blockers[j, a, b] = first, second
+        blockers[j, a + 1, b + 1] = (j - first) % n, (j - second) % n
     return blockers
 
 
@@ -139,7 +141,20 @@ def verify(n, blockers, expected):
 
 if __name__ == "__main__":
     if argv[1:] == ["26"]:
-        verify(26, order26_blockers(), 2168)
+        blockers = complementary_blockers(26)
+        blockers.update({(6, 9, 15): (2, 20), (6, 17, 23): (4, 12)})
+        verify(26, blockers, 2168)
+    elif argv[1:] == ["150"]:
+        blockers = complementary_blockers(150)
+        blockers.update(
+            {
+                (16, 43, 101): (68, 126),
+                (16, 65, 123): (40, 98),
+                (58, 85, 101): (125, 33),
+                (58, 107, 123): (25, 83),
+            }
+        )
+        verify(150, blockers, 534872)
     else:
         assert not argv[1:]
         verify(151, ORDER151_BLOCKERS, 551300)

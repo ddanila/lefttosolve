@@ -194,3 +194,7 @@ The radial test has a division-free certificate. For the two supporting centers 
     r²s² > |Ku−sc|².
 
 This test uses only signs of expressions in the original vertex coordinates and involves no intersection square roots. At n = 150 the four noncomplementary records left by the endpoint grid are (j,a,b) = (16,43,101), (16,65,123), (58,85,101), and (58,107,123), with supports (0,j) and (a,b). Rational interval evaluation verifies the inequality at grid angles 19t, 13t, 33t, and 83t respectively, with s bounded away from zero in each case.
+
+## Exhaustive verification at n = 150
+
+Run the grid verifier with argument `150`. It checks 534,872 disjoint noncrossing pair records, excluding antipodal diameters. It proves 286,005 discriminants negative and excludes 248,715 more records using the endpoint grids. Of the 152 remaining records, 148 are complementary-gap pairs and four are the noncomplementary records above. The verifier certifies opposite powers for a blocking circle in each record. The geometric exclusions and the 150 neighboring-side faces then give T(150,2) = 150.
