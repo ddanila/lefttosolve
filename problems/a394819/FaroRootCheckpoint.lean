@@ -429,4 +429,91 @@ theorem packedConcatAccepted_eq_rootAccepted {width i j modulus : ℕ} (hw : 0 <
   · rintro ⟨left, hleft, right, hright, rfl⟩
     exact ⟨_, (mem_rootWords hw hi hj false _).mpr ⟨left, hleft, right, hright, rfl⟩, rfl⟩
 
+inductive ConcatDecision where
+  | rejected (split : ℕ) (leftPos rightPos : ℕ × ℕ)
+  | survives (conflicts : List (ℕ × ℕ × ℕ))
+
+def ConcatDecision.survivesLater : ConcatDecision → Bool
+  | .rejected .. => false
+  | .survives _ => true
+
+def packedConcatSurvives (width n modulus : ℕ)
+    (buckets : ℕ → Array (List ℕ)) (splits : List ℕ) (key : ℕ) : Bool :=
+  !(splits.any fun i =>
+    packedConcatAccepted width i (n-i) modulus (buckets i) (buckets (n-i)) key)
+
+def checkConcatDecision (width n modulus : ℕ)
+    (buckets : ℕ → Array (List ℕ)) (splits : List ℕ) (key : ℕ) : ConcatDecision → Bool
+  | .rejected i leftPos rightPos =>
+    splits.contains i &&
+      packedConcatWitness width i (n-i) key (buckets i) (buckets (n-i)) leftPos rightPos
+  | .survives conflicts =>
+    splits.all fun i =>
+      (conflicts.any fun (j,l,r) => j == i && packedCutConflict (n*width) (i*width) key l r) ||
+      !(packedConcatAccepted width i (n-i) modulus (buckets i) (buckets (n-i)) key)
+
+theorem checkConcatDecision_sound {width n modulus : ℕ} (hw : 0 < width) (hn : n ≤ 16)
+    (buckets : ℕ → Array (List ℕ)) (splits : List ℕ)
+    (hs : ∀ i ∈ splits, 0 < i ∧ i < n)
+    (hmem : ∀ i, 0 < i → i < n → ∀ key,
+      key ∈ (buckets i)[key % modulus]! ↔ key ∈ (packedJoinTable width i)[i]!)
+    (hsound : ∀ i, 0 < i → i < n → ∀ b key : ℕ,
+      key ∈ (buckets i)[b]! → key ∈ (packedJoinTable width i)[i]!)
+    (key : ℕ) (cert : ConcatDecision)
+    (h : checkConcatDecision width n modulus buckets splits key cert = true) :
+    cert.survivesLater = packedConcatSurvives width n modulus buckets splits key := by
+  have spec (i : ℕ) (hi : i ∈ splits) :
+      packedConcatAccepted width i (n-i) modulus (buckets i) (buckets (n-i)) key = true ↔
+        ∃ word ∈ rootWords width i (n-i) false, packWord word = key := by
+    obtain ⟨hp, hlt⟩ := hs i hi
+    exact packedConcatAccepted_spec hw hp (by omega) (by omega) (by omega)
+      _ _ (hmem i hp hlt) (hmem (n-i) (by omega) (by omega)) key
+  cases cert with
+  | rejected i leftPos rightPos =>
+    simp only [checkConcatDecision, Bool.and_eq_true] at h
+    obtain ⟨hi, hwitness⟩ := h
+    have him := List.contains_iff_mem.mp hi
+    obtain ⟨hp, hlt⟩ := hs i him
+    have ha := (spec i him).mpr (packedConcatWitness_sound hw hp (by omega) (by omega) (by omega)
+      _ _ (hsound i hp hlt) (hsound (n-i) (by omega) (by omega)) _ _ hwitness)
+    have hhit : (splits.any fun x =>
+        packedConcatAccepted width x (n-x) modulus (buckets x) (buckets (n-x)) key) = true :=
+      List.any_eq_true.mpr ⟨i, him, ha⟩
+    simp [ConcatDecision.survivesLater, packedConcatSurvives, hhit]
+  | survives conflicts =>
+    have hnone : (splits.any fun i =>
+        packedConcatAccepted width i (n-i) modulus (buckets i) (buckets (n-i)) key) = false := by
+      apply Bool.eq_false_iff.mpr
+      intro ha
+      obtain ⟨i, hi, hit⟩ := List.any_eq_true.mp ha
+      have hopt := List.all_eq_true.mp h i hi
+      simp only [hit, Bool.not_true, Bool.or_false] at hopt
+      obtain ⟨⟨j,l,r⟩, _, hconflict⟩ := List.any_eq_true.mp hopt
+      simp only [Bool.and_eq_true] at hconflict
+      obtain ⟨_, hc⟩ := hconflict
+      obtain ⟨hp, hlt⟩ := hs i hi
+      have hn' : i + (n-i) = n := by omega
+      rw [← hn'] at hc
+      exact packedCutConflict_not_concat hw hp (by omega) (by omega) hc ((spec i hi).mp hit)
+    simp [ConcatDecision.survivesLater, packedConcatSurvives, hnone]
+
+theorem checkConcatDecisions_count {width n modulus : ℕ} (hw : 0 < width) (hn : n ≤ 16)
+    (buckets : ℕ → Array (List ℕ)) (splits : List ℕ)
+    (hs : ∀ i ∈ splits, 0 < i ∧ i < n)
+    (hmem : ∀ i, 0 < i → i < n → ∀ key,
+      key ∈ (buckets i)[key % modulus]! ↔ key ∈ (packedJoinTable width i)[i]!)
+    (hsound : ∀ i, 0 < i → i < n → ∀ b key : ℕ,
+      key ∈ (buckets i)[b]! → key ∈ (packedJoinTable width i)[i]!)
+    (encode : ℕ → ℕ) (batch : List (ℕ × ConcatDecision))
+    (h : batch.all (fun p => checkConcatDecision width n modulus buckets splits
+      (encode p.1) p.2) = true) :
+    batch.countP (fun p => p.2.survivesLater) =
+      (batch.map Prod.fst).countP (fun key =>
+        packedConcatSurvives width n modulus buckets splits (encode key)) := by
+  simp only [List.countP_map, Function.comp_def]
+  apply List.countP_congr
+  intro p hp
+  rw [checkConcatDecision_sound hw hn buckets splits hs hmem hsound _
+    p.2 (List.all_eq_true.mp h p hp)]
+
 end A394819

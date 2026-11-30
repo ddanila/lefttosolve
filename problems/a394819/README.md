@@ -1078,3 +1078,10 @@ only those two packed digits. The 96-candidate sample checked conflicts
 at all seven later concatenation cuts in 12.94 s at 6.54 GiB. A
 separating cut that still fails to give a later root needs a child
 lookup check instead.
+
+The combined certificate verifies both outcomes. It checks one
+supplied child pair for a rejection. For a survivor it checks every
+later cut, using a label conflict when available and a packed lookup
+otherwise. Lean checked a mixed batch of 96 candidates with 76
+survivors in 13.88 s at 6.62 GiB. The full split-one run is now using
+these certificates in place of the slower direct evaluator.
