@@ -219,3 +219,16 @@ at step two, counting from zero. With the vector and base above,
 both eight-step products pass the exact rational check with
 every component strictly below the corresponding component of
 `r^8 * v`. The worst component ratio is about 0.996864.
+
+`Growth.lean` verifies both rational block certificates, their
+real counterparts, the eight-step comparison, and the final
+big-O theorem. The assembled `proofs/oeis-a343017.lean` passed
+the official checker in 15 seconds with a 1 GiB peak. Its
+SHA-256 is
+`05c81f949ca4165c37543c48a20220b67212a550c1727ce93909e9731348ae38`.
+A disk quota prevented the initial checker from building the
+statement. The accepted retry used the same checker and pinned
+dependency commit with a separate writable build directory.
+
+The watcher will recheck the proof against the merged statement
+before filing the proof PR.

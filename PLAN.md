@@ -44,7 +44,7 @@ Queue of next problems: [CANDIDATES.md](CANDIDATES.md).
 
 ## In progress
 
-- **A343017 — Lean formalization in progress.** The local proof gives the unconditional base 1.863. The exact target is the earlier open [statement #124734](https://github.com/lefttosolve2/open-math-agents/pull/124734) at `8605912702`; the other matching PR changes only the statement. The subset-sum and rank lemmas compile. Time box starts 2026-11-30 at 18:14 UTC. [Proof notes](problems/a343017/README.md).
+- **A343017 — standalone growth proof accepted locally.** The official checker accepted $a(n)=O(1.863^n)$ in 15 seconds under the 6 GiB cap. The proof is staged and its watcher is waiting for the earlier open [statement #124734](https://github.com/lefttosolve2/open-math-agents/pull/124734) at `8605912702`. [Proof notes](problems/a343017/README.md).
 
 - **A394819 — standalone disproof accepted locally.** The official checker accepted the strict-growth counterexample in 21 min 59 s with a 4.4 GiB peak. The exact proof is staged and the watcher is waiting for statement [#120615](https://github.com/lefttosolve2/open-math-agents/pull/120615) to merge before rechecking and filing. The separate saturation assertion remains open. [Proof notes](problems/a394819/README.md).
 
