@@ -60,4 +60,21 @@ theorem checkJoinCoverage_subset (row : Array Nat) (keys indices : List Nat)
         · simp [getElem?_neg row index valid] at checked
       · exact ih indices checked.2 member
 
+/-- Verify that the two ordinals in each pair yield the same key. -/
+def checkDuplicateJoinOrdinals (join : Nat → Nat) (duplicates : List (Nat × Nat)) : Bool :=
+  duplicates.all fun (ordinal, representative) => join ordinal == join representative
+
+theorem duplicateJoinOrdinal_eq (join : Nat → Nat) (duplicates : List (Nat × Nat))
+    (checked : checkDuplicateJoinOrdinals join duplicates = true)
+    {ordinal representative : Nat} (member : (ordinal, representative) ∈ duplicates) :
+    join ordinal = join representative :=
+  beq_iff_eq.mp (List.all_eq_true.mp checked (ordinal, representative) member)
+
+/-- A checked duplicate inherits membership from the chosen representative. -/
+theorem duplicateJoinOrdinal_mem (join : Nat → Nat) (duplicates : List (Nat × Nat))
+    (checked : checkDuplicateJoinOrdinals join duplicates = true)
+    {ordinal representative : Nat} (member : (ordinal, representative) ∈ duplicates)
+    {row : List Nat} (covered : join representative ∈ row) : join ordinal ∈ row :=
+  duplicateJoinOrdinal_eq join duplicates checked member ▸ covered
+
 end A394819

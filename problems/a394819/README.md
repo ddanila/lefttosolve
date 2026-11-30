@@ -1313,3 +1313,11 @@ one 14-bit representative ordinal per duplicate would add 30,413
 hexadecimal digits across both widths before source overhead.
 Integrating those witnesses into a complete Lean coverage check
 remains open.
+
+Lean now checks duplicate join ordinals directly and proves that a
+checked duplicate belongs to every row containing its representative.
+Three groups of 12 duplicates from the eight-block enumeration
+passed at each width. Peak RSS was 6,896,012 KiB at width six and
+6,861,228 KiB at width seven. The samples use literal smaller rows.
+A full certificate still needs to show that each ordinal is either
+a stored representative or a checked duplicate of one.
