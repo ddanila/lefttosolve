@@ -1236,3 +1236,13 @@ Checking each 96-entry list as four groups of 24 reduced the
 checks that their concatenation is the original list by `rfl`.
 That is about 461 MiB less peak RSS than the unsplit packed
 benchmark. The measurement is for one imported batch.
+
+A Python round trip recovered all 17,938 shuffle decisions from
+width-specific survivor dictionaries and packed rejection records.
+The dictionaries contain 469 and 471 distinct witnesses. A survivor
+uses a 10-bit dictionary reference. The 2,099 split-eight
+rejections per width with a zero right position use 20 bits each.
+Other rejections use 40 bits. Both widths use 65,493 hexadecimal
+digits in total, including the dictionaries, before Lean source
+overhead. The decoder and its kernel memory use remain to be tested
+in Lean.
