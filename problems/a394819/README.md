@@ -1457,3 +1457,10 @@ ordered slice comparisons with direct enumeration through five
 blocks verified exact membership in row six. Those modules used
 7,513,808 and 7,844,500 KiB RSS, reducing the earlier peaks for
 direct certification through row six by about 1 GiB.
+
+Separating the row-six slice comparisons from the direct checks
+through row five kept every stage below 7 GiB at width six.
+At width seven, splitting the 18 slice comparisons into two
+modules brought their peaks down to 7,195,756 and 7,278,012 KiB.
+Both eight-block chains also compiled using the ordinal
+certificate at row six. These are per-module measurements.
