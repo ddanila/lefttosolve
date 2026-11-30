@@ -1792,3 +1792,10 @@ the pending statement, with only the three standard axioms.
 The compact recursive evaluator also passed a 20-slice
 width-six ordering batch in 21.01 s in a scope capped at
 6 GiB with swap disabled. The full standalone check remains open.
+
+The 48 recursive width-seven duplicate batches all passed.
+Lean assembled their 4,241 equalities with the mask checks to
+prove that the encoded rows cover every canonical child key
+through eight blocks. The assembled proof uses only the three
+standard axioms. A width-seven nine-block sample of 480
+duplicate checks passed in 35.89 s under the 6 GiB scope.
