@@ -1824,3 +1824,11 @@ Run `python3 problems/a394819/generate_compact_ordinal_coverage.py`
 to reproduce the width-seven child duplicate witnesses. The
 generated module matches every original witness and mask, and
 Lean verified all seven mask theorems again from the output.
+
+The full checker hit the 6 GiB memory cap in two drafts that
+elaborated separate batch theorems, after 9 min 33 s and
+5 min 55 s. A serial proof of the first eight width-six groups
+passed in 37.47 s with 1.9 GiB peak charged memory. The serial
+variant combines the existing per-group kernel checks inside
+one theorem per width. It passes the platform linter at 437,181
+bytes and is now running under the same 6 GiB cap.
