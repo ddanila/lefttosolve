@@ -1540,3 +1540,11 @@ exception is listed for A394819. The synchronous runs therefore
 measure the local proof and do not reproduce the official checker.
 [Batch configuration](https://github.com/lefttosolve2/open-math-agents/blob/main/tools/batch_check_yml.py)
 · [Lint rules](https://github.com/lefttosolve2/open-math-agents/blob/main/tools/lint.py)
+
+A local systemd scope with `MemoryMax=6G` and zero swap passed the
+120-pair benchmark with default asynchronous elaboration. It
+reported 7,663,888 KiB peak RSS and 1,724,088,320 bytes charged
+to the scope, with no memory-limit events. The preloaded Lean
+imports live on local tmpfs, so this does not establish what a
+cold platform runner would charge. The full width-six coverage
+benchmark is running under the same local cap.
