@@ -311,7 +311,7 @@ theorem faro_rotate_nested (pieces first a b last : ℕ) (hp : 0 < pieces)
     if_neg (Nat.not_le_of_lt hshort), hd]
   exact weave_rotate_twice width pieces a b fst inner lst hf hlen hl
 
-private def canonicalFrom (seen : List ℕ) : List ℕ → List ℕ
+def canonicalFrom (seen : List ℕ) : List ℕ → List ℕ
   | [] => []
   | a :: rest =>
     let i := seen.idxOf a

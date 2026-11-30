@@ -392,3 +392,11 @@ that its quotient and remainder operations give the same chunks
 as the original Faro operation. The repeat benchmark certified
 both six-block counts and evaluated both nine-block counts in
 29.94 seconds at 8,688,612 KiB peak RSS.
+
+Canonical renumbering now also operates directly on packed digits.
+Lean proves that it agrees with list normalization and that equality
+of the two packed nine-block counts refutes the exact pending
+statement. A direct width-six kernel check reached 13,561,344 KiB
+RSS after 27 seconds and was stopped. Packing reduces intermediate
+data but still requires a decomposed numerical certificate at nine
+blocks.

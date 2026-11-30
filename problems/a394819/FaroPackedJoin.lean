@@ -107,8 +107,34 @@ theorem packedFaro_eq {left right : List ℕ} (hl : 0 < left.length) (hr : 0 < r
     simp only [packedFaro, faroSequential, if_neg h]
     exact packedWeave_eq _ false (Nat.mul_div_cancel' hd).symm hright hleft
 
-/-- Join packed words directly. Only the shuffled output needs decoding
-to renumber its labels by first occurrence. -/
+/-- Normalize packed digits without building the full input or output list. -/
+private def packedCanonicalFrom (seen : List ℕ) : ℕ → ℕ → ℕ
+  | 0, _ => 0
+  | length+1, value =>
+    let label := value % 16
+    let index := seen.idxOf label
+    let next := if index = seen.length then seen ++ [label] else seen
+    index + 16 * packedCanonicalFrom next length (value / 16)
+
+def packedCanonical (length value : ℕ) : ℕ := packedCanonicalFrom [] length value
+
+private theorem packedCanonicalFrom_eq (seen word : List ℕ) (h : ∀ a ∈ word, a < 16) :
+    packedCanonicalFrom seen word.length (packWord word) = packWord (canonicalFrom seen word) := by
+  induction word generalizing seen with
+  | nil => rfl
+  | cons a tail ih =>
+    have ha := h a (List.mem_cons_self ..)
+    have ht (b : ℕ) (hb : b ∈ tail) : b < 16 := h b (List.mem_cons_of_mem _ hb)
+    simp only [List.length_cons, packedCanonicalFrom, packWord, Nat.add_mul_mod_self_left,
+      Nat.mod_eq_of_lt ha, Nat.add_mul_div_left _ _ (by decide : 0 < 16),
+      Nat.div_eq_of_lt ha, Nat.zero_add, canonicalFrom, ih _ ht]
+
+theorem packedCanonical_eq (word : List ℕ) (h : ∀ a ∈ word, a < 16) :
+    packedCanonical word.length (packWord word) = packWord (canonical word) := by
+  rw [← canonicalSequential_eq]
+  exact packedCanonicalFrom_eq [] word h
+
+/-- Both concatenation and shuffle operate directly on packed keys. -/
 def packedJoin (width i j left right : ℕ) : List ℕ :=
   let leftLength := i*width
   let rightLength := j*width
@@ -116,8 +142,7 @@ def packedJoin (width i j left right : ℕ) : List ℕ :=
   let appendKey := left + 16^leftLength * shifted
   if i ∣ j ∨ j ∣ i then
     let shuffled := packedFaro leftLength rightLength left shifted
-    let word := unpackWord (leftLength+rightLength) shuffled
-    [appendKey, packWord (canonicalSequential word)]
+    [appendKey, packedCanonical (leftLength+rightLength) shuffled]
   else [appendKey]
 
 theorem packedJoin_eq (width i j : ℕ) (hw : 0 < width) (hi : 0 < i) (hj : 0 < j)
@@ -142,14 +167,14 @@ theorem packedJoin_eq (width i j : ℕ) (hw : 0 < width) (hi : 0 < i) (hj : 0 < 
     have hpack := packedFaro_eq hp hp' hdiv hleft hlabels
     rw [hl, hs, hkey] at hpack
     have hperm := faro_perm left shifted hp hp' hdiv
-    have hunpack := unpack_pack (word := faro left shifted) fun a ha => by
+    have hcanon := packedCanonical_eq (faro left shifted) fun a ha => by
       rcases List.mem_append.mp (hperm.mem_iff.mp ha) with ha | ha
       · exact hleft a ha
       · exact hlabels a ha
     have hlen : (faro left shifted).length = i*width+j*width := by
       rw [hperm.length_eq, List.length_append, hl, hs]
-    rw [hlen] at hunpack
-    simp only [packedJoin, joinPatterns, if_pos hd, hpack, hunpack, canonicalSequential_eq,
+    rw [hlen] at hcanon
+    simp only [packedJoin, joinPatterns, if_pos hd, hpack, hcanon,
       List.map_cons, List.map_nil, packWord_append, hl, packWord_shift, hr]
     rfl
   · simp [packedJoin, joinPatterns, hd, packWord_append, hl, packWord_shift, hr]

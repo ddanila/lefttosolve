@@ -175,4 +175,21 @@ theorem packedJoinCount_eq_patternCount {n width : ℕ}
   rw [List.length_map] at he
   exact he
 
+/-- Equality of the two concrete packed counts contradicts strict growth
+in the proposed statement. -/
+theorem refute_pending_statement (he : packedJoinCount 9 6 = packedJoinCount 9 7) :
+    ¬ (type_of% @OMA.S_oeis_a394819.main) := by
+  have h6 : packedJoinCount 9 6 = patternCount 9 6 :=
+    packedJoinCount_eq_patternCount (by decide) (by decide) (by decide)
+  have h7 : packedJoinCount 9 7 = patternCount 9 7 :=
+    packedJoinCount_eq_patternCount (by decide) (by decide) (by decide)
+  have hc : OMA.S_oeis_a394819.permutationCount 9 6 =
+      OMA.S_oeis_a394819.permutationCount 9 7 := by
+    rw [permutationCount_eq_patternCount (by decide) (by decide),
+      permutationCount_eq_patternCount (by decide) (by decide), ← h6, ← h7, he]
+  intro h
+  have hlt := h.1 9 6 (by decide) (by decide)
+  apply lt_irrefl (OMA.S_oeis_a394819.permutationCount 9 7)
+  simpa only [show (6 : ℕ) + 1 = 7 by decide, hc] using hlt
+
 end A394819
