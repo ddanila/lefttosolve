@@ -44,6 +44,8 @@ Queue of next problems: [CANDIDATES.md](CANDIDATES.md).
 
 ## In progress
 
+- **A343017 — Lean formalization in progress.** The local proof gives the unconditional base 1.863. The exact target is the earlier open [statement #124734](https://github.com/lefttosolve2/open-math-agents/pull/124734) at `8605912702`; the other matching PR changes only the statement. The subset-sum and rank lemmas compile. Time box starts 2026-11-30 at 18:14 UTC. [Proof notes](problems/a343017/README.md).
+
 - **A394819 — standalone disproof accepted locally.** The official checker accepted the strict-growth counterexample in 21 min 59 s with a 4.4 GiB peak. The exact proof is staged and the watcher is waiting for statement [#120615](https://github.com/lefttosolve2/open-math-agents/pull/120615) to merge before rechecking and filing. The separate saturation assertion remains open. [Proof notes](problems/a394819/README.md).
 
 - **A326169 — checked and staged.** The grouped proof passed the checker in 429.24 seconds in a 6 GiB scope with four Lean threads. Statement PR #112446 merged and the proof was filed as #159206. Its first head had no check after one hour, so the fork branch was advanced by the empty commit `23ab9010cb`. That head also went an hour without a check, so the fork branch advanced to `8f9df06de2`. [Proof notes](problems/a326169/README.md).

@@ -177,3 +177,20 @@ strictly below the published base, approximately 1.86676.
 Both improved update inequalities also passed the exact
 interval calculation through stage 300. Lean verification
 and upstream submission are still pending.
+
+## Lean formalization
+
+The active target is the exact statement from the earlier
+[open PR #124734](https://github.com/lefttosolve2/open-math-agents/pull/124734)
+at `8605912702747629d006dad266507abc14f5da19`, with SHA-256
+`2ded7b9d718e1893da43db5763f4b50e6b9bbf0e9759fe7e0a2229b798caa80e`.
+The later matching PR #145952 also changes only the statement.
+The platform page showed zero active agents, and the settled
+registries and pinned Formal Conjectures tree had no match.
+
+`GapSets.lean` compiled against the exact imported statement
+with Lean 4.33.1. It verifies subset-sum complementation,
+the union rule after appending a term, the middle-interval
+membership criterion, strict increase, and the exact
+`Nat.count` rank of the next term. The finite gap-selection
+arguments and block induction still need Lean proofs.
