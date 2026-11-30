@@ -286,6 +286,36 @@ theorem rootCountsOn_drop (width : ℕ) (row : ℕ → List (List ℕ))
     | nil => simp [rootCountsOn]
     | cons root rest => exact ih rest
 
+section
+
+local instance : DecidableEq RootChoice := fun ⟨i,j,s⟩ ⟨a,b,t⟩ =>
+  if h : i = a ∧ j = b ∧ s = t then isTrue (by obtain ⟨rfl, rfl, rfl⟩ := h; rfl)
+  else isFalse (by intro he; cases he; simp at h)
+
+/-- At widths six and seven, only later concatenations can reject the 2-by-7 root. -/
+theorem nineBlock_splitTwo_later {width : ℕ} (hw : width = 6 ∨ width = 7) :
+    ((rootsFor 9).drop 3).filter (rootPairCompatible width ⟨2,7,false⟩) =
+      (List.range 6).map (fun j => ⟨2+(j+1),7-(j+1),false⟩) := by
+  rcases hw with rfl | rfl <;> decide +kernel
+
+end
+
+theorem nineBlock_splitTwo_widthSeven (row : ℕ → List (List ℕ))
+    (hrow : ∀ n, (row n).Perm (patternTable 7 n)[n]!) :
+    rootContributionOn 7 row ⟨2,7,false⟩
+      (((rootsFor 9).drop 3).filter (rootPairCompatible 7 ⟨2,7,false⟩)) (row 2) (row 7) =
+      2 * (row 7).countP (fun suffix =>
+        !(List.range 6).any (fun j => separatesAt ((j+1)*7) suffix)) := by
+  have hmem (n : ℕ) (hn : 0 < n) (word : List ℕ) :=
+    (hrow n).mem_iff.trans (mem_patternTable (by decide : 0 < 7) n hn word)
+  have hleft : (row 2).length = 2 := (hrow 2).length_eq
+  rw [nineBlock_splitTwo_later (Or.inr rfl)]
+  have hscan := concatRoot_contribution_eq_suffix_scan (width := 7) (i := 2) (n := 7)
+    (Or.inr rfl) (by decide) (by decide) row hrow (row 2) (row 7)
+    (fun word hm => (hmem 2 (by decide) word).mp hm)
+    (fun word hm => (hmem 7 (by decide) word).mp hm)
+  exact hscan.trans (congrArg (· * _) hleft)
+
 /-- The last two nine-block roots have no compatible later root. -/
 theorem nineBlock_terminalRootCounts {width : ℕ} (hw : width = 6 ∨ width = 7)
     (row : ℕ → List (List ℕ)) (hrow : ∀ n, (row n).Perm (patternTable width n)[n]!) :

@@ -955,3 +955,9 @@ to be connected to establish those exact inputs. At width six all 18
 packed rectangles for the concatenated two-block left child passed
 locally in 341.36 s at 8.55 GiB, checking 663 survivors against the
 proposed literal lookup tables.
+
+The tracked Lean proof now checks that the 2-by-7 root has only
+concatenation competitors at both widths. At width seven its
+contribution is twice the surviving suffix count. The full packed
+width-seven count timed out after 540 s. The staged suffix scan has
+passed its first four modules and avoids the eight-block lookup.
