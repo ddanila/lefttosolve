@@ -1,4 +1,5 @@
 import FaroRootSelection
+import FaroJoinOrdinals
 
 namespace A394819
 
@@ -29,5 +30,61 @@ theorem canonicalRootOutput_concat_lex {i : ℕ} {left nextLeft right nextRight 
   rcases ordered with hl | ⟨rfl, hr⟩
   · exact lex_append_of_eq_length hl sameLength _ _
   · exact List.Lex.append_left _ (lex_map_add hr i) _
+
+private theorem reversePackedWord (word : List ℕ) (digits : ∀ x ∈ word, x < 16)
+    (acc : ℕ) :
+    packedLexKey.reverse word.length (packWord word) acc =
+      acc * 16^word.length + packWord word.reverse := by
+  induction word generalizing acc with
+  | nil => simp [packedLexKey.reverse, packWord]
+  | cons a tail ih =>
+    have ha := digits a (by simp)
+    have ht : ∀ x ∈ tail, x < 16 := fun x hx => digits x (by simp [hx])
+    have shift : (packWord (a :: tail) >>> 4) = packWord tail := by
+      rw [Nat.shiftRight_eq_div_pow]
+      change (a + 16 * packWord tail) / 16 = packWord tail
+      omega
+    have low : packWord (a :: tail) % 16 = a := by
+      change (a + 16 * packWord tail) % 16 = a
+      omega
+    rw [List.length_cons, packedLexKey.reverse, shift, low, ih ht,
+      List.reverse_cons, packWord_append, List.length_reverse, pow_succ]
+    simp only [packWord, Nat.mul_zero, Nat.add_zero]
+    ring
+
+private theorem packReverse_lt_of_lex {left right : List ℕ}
+    (ordered : List.Lex (· < ·) left right) (sameLength : left.length = right.length)
+    (digits : ∀ x ∈ left, x < 16) :
+    packWord left.reverse < packWord right.reverse := by
+  induction ordered with
+  | nil => simp at sameLength
+  | @rel a left b right h =>
+    have lengths : left.length = right.length := Nat.succ.inj sameLength
+    have bound := packWord_bound (word := left.reverse)
+      (fun x hx => digits x (List.mem_cons_of_mem _ (List.mem_reverse.mp hx)))
+    rw [List.length_reverse] at bound
+    have next : (a + 1) * 16^left.length ≤ b * 16^left.length :=
+      Nat.mul_le_mul_right _ h
+    simp only [List.reverse_cons, packWord_append, List.length_reverse,
+      packWord, Nat.mul_zero, Nat.add_zero] at *
+    rw [← lengths]
+    rw [Nat.add_mul, Nat.one_mul] at next
+    rw [Nat.mul_comm (16^left.length) a, Nat.mul_comm (16^left.length) b]
+    omega
+  | @cons a left right _ ih =>
+    have lengths : left.length = right.length := Nat.succ.inj sameLength
+    have smaller := ih lengths (fun x hx => digits x (by simp [hx]))
+    simp only [List.reverse_cons, packWord_append, List.length_reverse,
+      packWord, Nat.mul_zero, Nat.add_zero] at *
+    rw [← lengths]
+    exact Nat.add_lt_add_right smaller _
+
+/-- Reversing fixed-width base-16 digits turns lexicographic order into numeric order. -/
+theorem packedLexKey_lt_of_lex {left right : List ℕ}
+    (ordered : List.Lex (· < ·) left right) (sameLength : left.length = right.length)
+    (leftDigits : ∀ x ∈ left, x < 16) (rightDigits : ∀ x ∈ right, x < 16) :
+    packedLexKey left.length (packWord left) < packedLexKey right.length (packWord right) := by
+  simpa only [packedLexKey, reversePackedWord _ leftDigits, reversePackedWord _ rightDigits,
+    Nat.zero_mul, Nat.zero_add] using packReverse_lt_of_lex ordered sameLength leftDigits
 
 end A394819

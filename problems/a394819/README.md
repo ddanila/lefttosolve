@@ -1925,5 +1925,7 @@ symbols. Previously seen labels preserve their relative order within
 each child, and a fresh label receives the next global label. These
 properties suggest that the comparison can be certified from the
 child indices. `FaroRootOrder.lean` proves the concatenation case for
-the canonical root output. The shuffle case and the bridge from
-lexicographic order to the packed comparison still need Lean proofs.
+the canonical root output and proves that the original digit-reversal
+key preserves strict lexicographic order for equally long base-16
+words. The shuffle case and integration into the standalone
+certificate remain open.
