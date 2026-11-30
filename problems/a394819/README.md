@@ -494,3 +494,10 @@ Lean verifies that selecting those positions from the original,
 unrenumbered slice returns exactly one repeated label. The
 selection proof commutes with relabeling and preserves the
 order of the selected positions.
+
+Lean traces the new singleton positions back into the original
+long input and combines their constant label with the constant
+end block. At eight blocks of width six and nine blocks of width
+seven, the long input must be a generated concatenation at that
+end. At nine blocks of width six, only the two end concatenations
+and one singleton shuffle orientation survive the root-mask check.
