@@ -1690,3 +1690,13 @@ representative and duplicate chunks. A three-batch smoke check
 compiled with the global bitmap conditions as hypotheses. The
 full assemblies will verify those conditions on the same
 chunks consumed by the count theorem.
+
+The nine-block evaluator can reconstruct a requested eight-block
+child key by reading one 14-bit join ordinal and evaluating it.
+All six lexicographic sample slices passed with this lookup.
+Each width used about 32 KB of generated source for the samples
+and eight-block ordinal data, and checked in about 8.7 s at
+roughly 7.2 million KiB peak RSS. Lean proves that shifting
+directly to a fixed-width field gives the same mapped key as
+the corresponding entry in the decoded list. The compact child
+rows still need to be integrated with the full count proof.

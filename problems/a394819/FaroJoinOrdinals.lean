@@ -323,6 +323,18 @@ theorem take_decodeOrdinalFields (bits count payload limit : Nat) :
     | zero => simp [decodeOrdinalFields]
     | succ count => simp [decodeOrdinalFields, Nat.succ_min_succ, ih]
 
+theorem getElem!_map_decodeOrdinalFields (f : Nat → Nat) (bits count payload index : Nat)
+    (bounded : index < count) :
+    ((decodeOrdinalFields bits count payload).map f)[index]! =
+      f ((payload >>> (index * bits)) % (2^bits)) := by
+  have atHead : ((decodeOrdinalFields bits count payload).map f)[index]! =
+      (((decodeOrdinalFields bits count payload).map f).drop index)[0]! := by
+    simp only [getElem!_def, List.getElem?_drop, Nat.add_zero]
+  rw [atHead, ← List.map_drop, drop_decodeOrdinalFields]
+  cases h : count - index with
+  | zero => omega
+  | succ rest => simp [decodeOrdinalFields]
+
 /-- Decode first differences of representative ordinals. The three common
 positive differences use one, two, or three bits. The remaining differences
 use a three-bit escape followed by a signed 17-bit field. -/
