@@ -1716,3 +1716,15 @@ comparisons at both widths are queued in 38 modules, with each
 kernel check covering at most 96 entries. Successful assembly
 would transfer the existing nine-block checks to the compact
 lookup without repeating their join comparisons.
+
+Lean proves that a lower bound at width six and an upper bound
+at width seven suffice to refute the pending strict-growth
+claim. The lower bound only needs in-range distinct
+representatives. The upper bound only needs checked duplicate
+pairs whose targets remain in range after removing their sources.
+Python verified that the width-seven source bitmap leaves
+exactly 41,430 ranks and retains every target. A width-six
+representative stream, width-seven source bitmap, and
+width-seven target stream would use about 112,552 hexadecimal
+characters before source overhead. This is a smaller route to
+the refutation. The full equality checks are still running.

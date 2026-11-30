@@ -125,4 +125,101 @@ theorem packedJoinCount_of_ordinal_chunks
     exact (List.isChain_iff_pairwise.mp
       (chain_mergeOverlappingJoinChunks _ reps sizes ordered overlap)).nodup
 
+theorem le_packedJoinCount_of_distinct_ordinals
+    (rows : Array (Array Nat)) (n width : Nat)
+    (sameRows : ∀ b key : Nat, 0 < b → b ≤ n+1 →
+      (key ∈ (packedJoinTable width (n+1))[b]! ↔ key ∈ (rows[b]!).toList))
+    (representatives : List Nat)
+    (bounded : representatives ⊆ List.range (packedJoinSplitOffset (n+2) rows 1 (n+1)))
+    (distinct : (representatives.map (packedJoinAtOrdinal width (n+2) rows)).Nodup) :
+    representatives.length ≤ packedJoinCount (n+2) width := by
+  rw [← List.length_map (packedJoinAtOrdinal width (n+2) rows), packedJoinCount, packedJoinTable_last]
+  apply distinct.length_le_of_subset
+  intro key member
+  obtain ⟨ordinal, selected, rfl⟩ := List.mem_map.mp member
+  rw [mem_collectKeys, mem_packedCandidates_iff_ordinals_of_childRows _ rows n width sameRows]
+  exact List.mem_map_of_mem (bounded selected)
+
+private theorem packedJoinCount_le_of_ordinal_partition
+    (rows : Array (Array Nat)) (n width : Nat)
+    (sameRows : ∀ b key : Nat, 0 < b → b ≤ n+1 →
+      (key ∈ (packedJoinTable width (n+1))[b]! ↔ key ∈ (rows[b]!).toList))
+    (representatives : List Nat) (duplicates : List (Nat × Nat))
+    (checked : checkDuplicateJoinOrdinals (packedJoinAtOrdinal width (n+2) rows) duplicates = true)
+    (partition : List.range (packedJoinSplitOffset (n+2) rows 1 (n+1)) ⊆
+      representatives ++ duplicates.map Prod.fst)
+    (targets : duplicates.map Prod.snd ⊆ representatives) :
+    packedJoinCount (n+2) width ≤ representatives.length := by
+  let count := packedJoinSplitOffset (n+2) rows 1 (n+1)
+  let join := packedJoinAtOrdinal width (n+2) rows
+  rw [← List.length_map join, packedJoinCount, packedJoinTable_last]
+  have unique : (collectKeys (packedCandidates (packedJoinTable width (n+1)) n width)).toList.Nodup :=
+    Std.TreeSet.distinct_toList.imp (fun h he => h (by simp [he]))
+  apply unique.length_le_of_subset
+  intro key member
+  rw [mem_collectKeys, mem_packedCandidates_iff_ordinals_of_childRows _ rows n width sameRows] at member
+  exact joinOrdinalRange_subset join count representatives duplicates checked partition targets member
+
+theorem packedJoinCount_le_of_ordinal_cover
+    (rows : Array (Array Nat)) (n width : Nat)
+    (sameRows : ∀ b key : Nat, 0 < b → b ≤ n+1 →
+      (key ∈ (packedJoinTable width (n+1))[b]! ↔ key ∈ (rows[b]!).toList))
+    (representatives : List Nat) (duplicates : List (Nat × Nat))
+    (checked : checkDuplicateJoinOrdinals (packedJoinAtOrdinal width (n+2) rows) duplicates = true)
+    (complete : (joinOrdinalMask representatives ||| joinOrdinalMask (duplicates.map Prod.fst)) =
+      2^(packedJoinSplitOffset (n+2) rows 1 (n+1)) - 1)
+    (closed : (joinOrdinalMask representatives ||| joinOrdinalMask (duplicates.map Prod.snd)) =
+      joinOrdinalMask representatives) :
+    packedJoinCount (n+2) width ≤ representatives.length := by
+  let count := packedJoinSplitOffset (n+2) rows 1 (n+1)
+  obtain ⟨partition, targets, _⟩ :=
+    joinOrdinalPartition_of_masks count representatives duplicates complete closed
+  exact packedJoinCount_le_of_ordinal_partition rows n width sameRows
+    representatives duplicates checked partition targets
+
+/-- Removing checked duplicate sources leaves a cover if every target
+is in range and is itself retained. -/
+theorem packedJoinCount_le_of_duplicate_targets
+    (rows : Array (Array Nat)) (n width mask : Nat)
+    (sameRows : ∀ b key : Nat, 0 < b → b ≤ n+1 →
+      (key ∈ (packedJoinTable width (n+1))[b]! ↔ key ∈ (rows[b]!).toList))
+    (duplicates : List (Nat × Nat))
+    (checked : checkDuplicateJoinOrdinals (packedJoinAtOrdinal width (n+2) rows) duplicates = true)
+    (sources : joinOrdinalMask (duplicates.map Prod.fst) = mask)
+    (targets : ∀ target ∈ duplicates.map Prod.snd,
+      target < packedJoinSplitOffset (n+2) rows 1 (n+1) ∧ mask.testBit target = false) :
+    packedJoinCount (n+2) width ≤
+      ((List.range (packedJoinSplitOffset (n+2) rows 1 (n+1))).filter
+        (fun ordinal => !mask.testBit ordinal)).length := by
+  let count := packedJoinSplitOffset (n+2) rows 1 (n+1)
+  let reps := (List.range count).filter (fun ordinal => !mask.testBit ordinal)
+  have cover : List.range count ⊆ reps ++ duplicates.map Prod.fst := by
+    intro ordinal inRange
+    rw [List.mem_append]
+    cases h : mask.testBit ordinal with
+    | false => exact Or.inl (List.mem_filter.mpr ⟨inRange, by simp [h]⟩)
+    | true =>
+      exact Or.inr ((testBit_joinOrdinalMask _ ordinal).mp (sources.symm ▸ h))
+  have retained : duplicates.map Prod.snd ⊆ reps := by
+    intro target member
+    obtain ⟨bounded, available⟩ := targets target member
+    exact List.mem_filter.mpr ⟨List.mem_range.mpr bounded, by simp [available]⟩
+  exact packedJoinCount_le_of_ordinal_partition rows n width sameRows
+    reps duplicates checked cover retained
+
+/-- Non-increase across widths six and seven already refutes the proposed conjunction. -/
+theorem refute_pending_statement_of_le (hle : packedJoinCount 9 7 ≤ packedJoinCount 9 6) :
+    ¬ (type_of% @OMA.S_oeis_a394819.main) := by
+  have h6 : packedJoinCount 9 6 = patternCount 9 6 :=
+    packedJoinCount_eq_patternCount (by decide) (by decide) (by decide)
+  have h7 : packedJoinCount 9 7 = patternCount 9 7 :=
+    packedJoinCount_eq_patternCount (by decide) (by decide) (by decide)
+  have counts : OMA.S_oeis_a394819.permutationCount 9 7 ≤
+      OMA.S_oeis_a394819.permutationCount 9 6 := by
+    rw [permutationCount_eq_patternCount (by decide) (by decide),
+      permutationCount_eq_patternCount (by decide) (by decide), ← h6, ← h7]
+    gcongr
+  intro statement
+  exact (not_lt_of_ge counts) (statement.1 9 6 (by decide) (by decide))
+
 end A394819
