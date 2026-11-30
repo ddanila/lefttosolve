@@ -420,4 +420,65 @@ theorem packedJoin_root_lt_of_children {width i j : ℕ}
   simpa only [beforeLength, afterLength] using
     packedLexKey_lt_of_lex lex (beforeLength.trans afterLength.symm) beforeDigits afterDigits
 
+/-- Recognize two addresses whose ordering follows from ordered child rows. -/
+def PackedJoinAddress.orderShortcut (rowSize : ℕ → ℕ)
+    (first next : PackedJoinAddress) : Bool :=
+  decide (first.leftSize = next.leftSize ∧ first.rightSize = next.rightSize ∧
+    first.operation = next.operation ∧
+    (first.operation = 0 ∨ first.operation = 1 ∧
+      (first.leftSize ∣ first.rightSize ∨ first.rightSize ∣ first.leftSize)) ∧
+    first.leftIndex < rowSize first.leftSize ∧ first.rightIndex < rowSize first.rightSize ∧
+    next.leftIndex < rowSize next.leftSize ∧ next.rightIndex < rowSize next.rightSize ∧
+    ((first.leftIndex < next.leftIndex ∧
+        (first.operation = 0 ∨ first.rightIndex = next.rightIndex)) ∨
+      (first.leftIndex = next.leftIndex ∧ first.rightIndex < next.rightIndex)))
+
+/-- The address check certifies a packed comparison without computing either root key. -/
+theorem packedJoinAtOrdinal_orderShortcut_sound {width blocks : ℕ}
+    (hw : 0 < width) (blocksBound : blocks ≤ 16) (rowSize : ℕ → ℕ)
+    (keyAt : ℕ → ℕ → ℕ) (wordAt : ℕ → ℕ → List ℕ)
+    (childValid : ∀ size index, 0 < size → size < blocks → index < rowSize size →
+      wordAt size index ∈ canonicalFullWords size width ∧
+        keyAt size index = packWord (wordAt size index))
+    (childOrder : ∀ size first next, 0 < size → size < blocks →
+      first < next → next < rowSize size →
+      List.Lex (· < ·) (wordAt size first) (wordAt size next))
+    {a b : ℕ} {first next : PackedJoinAddress}
+    (firstAddress : packedJoinAddress blocks rowSize a = some first)
+    (nextAddress : packedJoinAddress blocks rowSize b = some next)
+    (checked : first.orderShortcut rowSize next = true) :
+    packedLexKey (blocks * width) (packedJoinAtOrdinalWith width blocks rowSize keyAt a) <
+      packedLexKey (blocks * width) (packedJoinAtOrdinalWith width blocks rowSize keyAt b) := by
+  obtain ⟨leftPos, rightPos, total⟩ := packedJoinAddress_sizes blocks rowSize a first firstAddress
+  rw [packedJoinAtOrdinalWith_eq_address, packedJoinAtOrdinalWith_eq_address,
+    firstAddress, nextAddress, Option.map_some, Option.map_some, Option.getD_some, Option.getD_some]
+  cases first with
+  | mk i j left right op =>
+    cases next with
+    | mk nextI nextJ nextLeft nextRight nextOp =>
+      simp only [PackedJoinAddress.orderShortcut, decide_eq_true_eq] at checked
+      obtain ⟨rfl, rfl, rfl, operation, li, ri, nli, nri, compared⟩ := checked
+      change 0 < i at leftPos
+      change 0 < j at rightPos
+      change i + j = blocks at total
+      have iSmall : i < blocks := by omega
+      have jSmall : j < blocks := by omega
+      have bound : i + j ≤ 16 := total ▸ blocksBound
+      obtain ⟨hl, kl⟩ := childValid i left leftPos iSmall li
+      obtain ⟨hr, kr⟩ := childValid j right rightPos jSmall ri
+      obtain ⟨hnl, knl⟩ := childValid i nextLeft leftPos iSmall nli
+      obtain ⟨hnr, knr⟩ := childValid j nextRight rightPos jSmall nri
+      simp only [PackedJoinAddress.eval, kl, kr, knl, knr]
+      rw [← total]
+      rcases operation with rfl | ⟨rfl, divides⟩
+      · apply packedJoin_root_lt_of_children hw leftPos rightPos bound false (by simp) hl hnl hr hnr
+        rcases compared with ⟨h, _⟩ | ⟨rfl, h⟩
+        · exact Or.inl ⟨childOrder i left nextLeft leftPos iSmall h nli, Or.inl rfl⟩
+        · exact Or.inr ⟨rfl, childOrder j right nextRight rightPos jSmall h nri⟩
+      · apply packedJoin_root_lt_of_children hw leftPos rightPos bound true (fun _ => divides) hl hnl hr hnr
+        rcases compared with ⟨h, impossible | rfl⟩ | ⟨rfl, h⟩
+        · contradiction
+        · exact Or.inl ⟨childOrder i left nextLeft leftPos iSmall h nli, Or.inr rfl⟩
+        · exact Or.inr ⟨rfl, childOrder j right nextRight rightPos jSmall h nri⟩
+
 end A394819

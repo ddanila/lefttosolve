@@ -1941,8 +1941,9 @@ combines the concatenation and shuffle cases, and Lean verifies both
 directions between packed and lexicographic order at equal lengths.
 The packed-join theorem now derives the actual comparison of the two
 packed root keys from the order of their child words. The ordinal
-address checks and child-row ordering certificates still need to use
-that theorem.
+checker now verifies that its inexpensive address test is sound,
+conditional on canonical child keys and ordered child rows. The next
+step is to certify those rows and use the test in the root batches.
 
 The capped timing diagnostic recorded 22 min 15 s for width-six
 ordering. It entered width-seven ordering before the diagnostic
