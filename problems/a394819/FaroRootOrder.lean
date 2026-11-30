@@ -264,4 +264,48 @@ theorem canonical_faro_left_lex (keep : ℕ → Bool) {left nextLeft right : Lis
   exact canonicalSequential_interleaving_lex keep tags (fixedLeft.trans fixedNext.symm)
     (projectLeft.trans hl) (projectNext.trans hn) (by simpa only [ra, rb] using smaller)
 
+/-- With the left operand fixed, Faro and normalization preserve
+the order of canonical right operands after shifting their labels. -/
+theorem canonical_faro_right_shift_lex {i : ℕ} {left right nextRight : List ℕ}
+    (leftPos : 0 < left.length) (rightPos : 0 < right.length)
+    (divides : left.length ∣ right.length ∨ right.length ∣ left.length)
+    (sameLength : right.length = nextRight.length)
+    (leftBound : ∀ a ∈ left, a < i)
+    (rightCanonical : canonical right = right) (nextCanonical : canonical nextRight = nextRight)
+    (ordered : List.Lex (· < ·) right nextRight) :
+    List.Lex (· < ·) (canonical (faro left (right.map (· + i))))
+      (canonical (faro left (nextRight.map (· + i)))) := by
+  let shift (a : ℕ) := a + i
+  let leftTag (a : ℕ) := decide (a < i)
+  have leftKeep (a) (ha : a ∈ left) : leftTag a = true :=
+    decide_eq_true (leftBound a ha)
+  have shiftedDrop (word : List ℕ) (a) (ha : a ∈ word.map shift) : leftTag a = false := by
+    obtain ⟨b, _, rfl⟩ := List.mem_map.mp ha
+    exact decide_eq_false (show ¬ b + i < i by omega)
+  have shiftedLengths : (right.map shift).length = (nextRight.map shift).length := by
+    simpa using sameLength
+  have shiftedTags (word : List ℕ) :
+      (word.map shift).map (fun a => !leftTag a) =
+        List.replicate (word.map shift).length true := by
+    exact List.map_eq_replicate_iff.mpr (fun a ha => by simp [shiftedDrop word a ha])
+  have tags : (faro left (right.map shift)).map (fun a => !leftTag a) =
+      (faro left (nextRight.map shift)).map (fun a => !leftTag a) := by
+    apply faro_map_tags_eq _ _ _ _ _ rfl
+    rw [shiftedTags right, shiftedTags nextRight, shiftedLengths]
+  obtain ⟨fixed, project⟩ := faro_filter_operands leftTag left (right.map shift)
+    leftPos (by simpa using rightPos) (by simpa using divides) leftKeep (shiftedDrop right)
+  obtain ⟨fixedNext, projectNext⟩ := faro_filter_operands leftTag left (nextRight.map shift)
+    leftPos (by simpa [← sameLength] using rightPos)
+    (by simpa [← sameLength] using divides) leftKeep (shiftedDrop nextRight)
+  obtain ⟨pre, a, b, rest, nextRest, hr, hn, smaller⟩ := lex_first_difference ordered sameLength
+  have ra := canonical_next_eq_prefix_idxOf pre rest a (hr ▸ rightCanonical)
+  have rb := canonical_next_eq_prefix_idxOf pre nextRest b (hn ▸ nextCanonical)
+  have shiftInj : Function.Injective shift := fun _ _ h => Nat.add_right_cancel h
+  simp only [← canonicalSequential_eq]
+  apply canonicalSequential_interleaving_lex (fun x => !leftTag x) tags
+    (by simpa using fixed.trans fixedNext.symm)
+    (by simpa only [hr, List.map_append, List.map_cons] using project)
+    (by simpa only [hn, List.map_append, List.map_cons] using projectNext)
+  simpa only [eraseDups_idxOf_map shift shiftInj, ra, rb] using smaller
+
 end A394819

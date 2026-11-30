@@ -1934,6 +1934,8 @@ filtered common prefix to decide the order at the first differing
 output position. Lean now lifts that difference from the variable
 operand to the full interleaving when the operand tags agree and the
 complementary operand is fixed. Lean now derives the tag and
-projection hypotheses for Faro and proves the ordering shortcut when
-the left operand varies and the right operand is fixed. The reversed
-case still needs to account for the right operand's label offset.
+projection hypotheses for Faro and proves the ordering shortcut with
+either operand fixed. The right-operand proof checks that shifting
+its labels preserves first-appearance indices. These word-level
+lemmas still need to be connected to the ordinal evaluator and the
+child-row ordering certificates.

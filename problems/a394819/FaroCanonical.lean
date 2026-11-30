@@ -55,6 +55,14 @@ theorem canonical_map (f : ℕ → ℕ) (hf : Function.Injective f) (word : List
     canonical (word.map f) = canonical word :=
   canonical_map_on f word hf.injOn
 
+/-- Injectively relabeling a prefix preserves the index of the next
+label, including when it has yet to appear. -/
+theorem eraseDups_idxOf_map (f : ℕ → ℕ) (hf : Function.Injective f)
+    (word : List ℕ) (label : ℕ) :
+    (word.map f).eraseDups.idxOf (f label) = word.eraseDups.idxOf label := by
+  rw [eraseDups_map_on f word hf.injOn]
+  exact idxOf_map_on f word.eraseDups label (fun _ _ eq => hf eq)
+
 /-- First appearances record enough information to undo normalization. -/
 theorem canonical_decode (word : List ℕ) :
     (canonical word).map (fun i => word.eraseDups[i]!) = word := by
