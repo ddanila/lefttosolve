@@ -242,8 +242,13 @@ def collect():
                 lambda n: gh('pr', 'view', str(n['number']), '--repo', UPSTREAM, '--json', PR_FIELDS),
                 numbers,
             ))
-        prs = [pr for pr in answers if pr is not None]
-        data['open_unreadable'] = [n['number'] for n, pr in zip(numbers, answers) if pr is None]
+        prs = []
+        data['open_unreadable'] = []
+        for number, pr in zip(numbers, answers):
+            if not isinstance(pr, dict) or not isinstance(pr.get('files'), list):
+                data['open_unreadable'].append(number['number'])
+                continue
+            prs.append(pr)
     data['open'] = []
     me = (gh('api', 'user') or {}).get('login')
     with ThreadPoolExecutor(max_workers=3) as queries:
