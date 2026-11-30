@@ -488,3 +488,9 @@ larger slice whenever that slice is itself generated. It must be a
 singleton shuffle in the opposite input order, with both children
 full on their respective block sets. The proof uses the occurrences
 of the original short label to rule out every other legal root.
+
+The forced root identifies the larger slice's new short group.
+Lean verifies that selecting those positions from the original,
+unrenumbered slice returns exactly one repeated label. The
+selection proof commutes with relabeling and preserves the
+order of the selected positions.
