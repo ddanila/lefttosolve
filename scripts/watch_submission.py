@@ -232,10 +232,17 @@ class Watcher:
             source = next((str(s) for s in sources if (s/'.git').exists()), f'https://github.com/{UPSTREAM}.git')
             self.run(['git', 'clone', '--no-hardlinks', '--no-checkout', source, str(self.platform)], cwd=ROOT, timeout=3600)
             self.run(['git', 'sparse-checkout', 'set', '--no-cone', '/tools/', '/data/', '/'+self.proof])
-        self.run(['git', 'remote', 'remove', 'origin'], required=False)
-        self.run(['git', 'remote', 'remove', 'upstream'], required=False)
-        self.run(['git', 'remote', 'add', 'origin', f'https://github.com/{self.login}/{FORK_NAME}.git'])
-        self.run(['git', 'remote', 'add', 'upstream', f'https://github.com/{UPSTREAM}.git'])
+        remotes = {
+            'origin': f'https://github.com/{self.login}/{FORK_NAME}.git',
+            'upstream': f'https://github.com/{UPSTREAM}.git',
+        }
+        for name, url in remotes.items():
+            current = self.run(['git', 'remote', 'get-url', name], required=False)
+            if current.returncode:
+                self.run(['git', 'remote', 'add', name, url])
+            elif current.stdout.strip() != url:
+                self.run(['git', 'remote', 'set-url', name, url])
+        self.run(['git', 'remote', 'set-url', '--push', 'origin', remotes['origin']])
         self.run(['git', 'config', 'user.email', f'{user["id"]}+{self.login}@users.noreply.github.com'])
         self.run(['git', 'config', 'user.name', user.get('name') or self.login])
 
