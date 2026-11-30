@@ -1621,3 +1621,11 @@ is still needed for the ordered distinctness check.
 
 The alternative grouped width-six coverage run using `rfl`
 also hit the 6 GiB local cgroup cap.
+
+Lean verifies that strict order of the digit-reversed comparison
+keys in overlapping slices proves distinctness of the original
+representative keys. Three lexicographic slices of each nine-block
+row passed against the imported eight-block candidates. The
+sample modules used 8,496,816 and 8,521,844 KiB peak RSS. This
+connects the compact representative order to the distinctness
+criterion. The full checks and their resource use remain open.

@@ -492,4 +492,24 @@ theorem nodup_joinOrdinal_keys_of_chain_slices (join : Nat → Nat) (ordinals : 
   simpa only [slice, List.getElem_map, List.getElem_take, List.getElem_drop,
     ← Nat.add_assoc offset position 1, location] using comparison
 
+/-- Reverse the order of the packed digits so numeric comparison starts
+with the first label in the word. -/
+def packedLexKey (length key : Nat) : Nat :=
+  let rec reverse : Nat → Nat → Nat → Nat
+    | 0, _, reversed => reversed
+    | remaining + 1, value, reversed =>
+      reverse remaining (value >>> 4) (16 * reversed + value % 16)
+  reverse length key 0
+
+/-- Distinct comparison keys certify distinct original keys. -/
+theorem nodup_joinOrdinal_keys_of_lex_slices (length : Nat) (join : Nat → Nat)
+    (ordinals : List Nat) (size : Nat) (positive : 0 < size)
+    (checked : ∀ k, k * size < ordinals.length →
+      (((ordinals.drop (k * size)).take (size+1)).map
+        (fun ordinal => packedLexKey length (join ordinal))).IsChain (· < ·)) :
+    (ordinals.map join).Nodup := by
+  apply List.Nodup.of_map (packedLexKey length)
+  rw [List.map_map]
+  exact nodup_joinOrdinal_keys_of_chain_slices _ ordinals size positive checked
+
 end A394819
