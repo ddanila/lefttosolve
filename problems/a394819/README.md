@@ -833,3 +833,11 @@ The literal-key 5-by-3 and 2-by-6 splits also passed locally.
 These checks, together with the earlier 4-by-4 proof, cover four
 of the seven forward splits. Complete forward coverage and the
 official checker limits remain open.
+
+For local builds, run `python3 stage_paired_cover.py GENERATED.lean MODULE_DIR`
+on a certificate generated with `--split-checks` or `--witness-slots`.
+Compile the emitted modules in the order printed by the script. The
+assembly imports the checked splits and exposes `certified`. The
+four-block rectangle certificate compiled through assembly. At eight
+blocks the staged literal data, the prefix through six blocks, and the
+6-by-2 split compiled locally.
