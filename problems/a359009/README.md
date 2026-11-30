@@ -76,3 +76,15 @@ Let a noncentral diameter have endpoints at arguments φ−m and φ+m, with 0 < 
 The strict inequality follows because the difference of the numerators is r²+cos(2m)−2r cos²m = (r−1)(r−cos(2m)) > 0. Thus the direction γ lies strictly in the shorter unit-circle arc between the diameter endpoints.
 
 Two circles whose minor arcs are disjoint therefore cannot meet outside the unit circle. For disjoint endpoints and noncrossing chords, two intersecting minor arcs must be nested. After excluding the unit circle as a digon support, this leaves only nested minor arcs for any exterior digon with disjoint endpoints. Interior digons are not subject to this restriction.
+
+## Exact test for an interruption
+
+An arc between the two intersections of circles with centers c,d and radii r,s lies on one strict side of their radical axis. Use the affine function
+
+    f(z) = 2(d−c)·z + |c|²−|d|²−r²+s²
+
+to identify the side. Suppose a third circle has center e and radius h. For e ≠ c put v = e−c, D = |v|², K = (D+r²−h²)/2, and H = r²D−K². Its intersections with the first circle are absent if H < 0. Otherwise they are
+
+    z± = c + (Kv ± √H Jv)/D,
+
+where J rotates a vector counterclockwise by π/2. This follows by fixing the projection onto v with the radical-axis equation and using |z−c|² = r². If e = c, distinct circles do not meet. The sign of f(z±) tells whether the third circle interrupts the chosen open arc. This includes tangencies (H = 0), while f(z±) = 0 corresponds to an existing endpoint. The sign is that of an expression A ± B√H and can be decided by comparing signs and the squares A² and B²H. Thus an exact intersection test can work with the real algebraic vertex coordinates and avoids computing angles or sorting floating-point intersection points.
