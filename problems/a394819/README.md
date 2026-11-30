@@ -1472,3 +1472,9 @@ interpreter memory limit after 30.83 s at 9,217,116 KiB peak RSS.
 This experiment covers the eight-block chain alone. It shows that
 the memory figures from separately compiled modules do not carry
 over to a single file.
+
+Disabling asynchronous elaboration changed the single-process
+memory profile. The same width-six file ran for 115 s until the
+benchmark timeout. Live RSS was 7,191,716 KiB at 57 s and
+7,400,740 KiB at 107 s. These are samples rather than a peak
+measurement. A longer synchronous run is in progress.
