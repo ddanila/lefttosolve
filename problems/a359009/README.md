@@ -160,3 +160,21 @@ The [order-151 blocker verifier](check_order151_blockers.py) now certifies those
 The [order-151 grid verifier](check_order151_grid.py) checks every disjoint noncrossing pair after rotating one diameter to (0,j) for 1 ≤ j ≤ 75. Of the 551,300 records, 292,600 have a strictly negative circle-intersection discriminant. For 258,696 records, two marked vertices on one supporting circle lie strictly on opposite sides of its radical axis with the other support, so both arcs between any support intersections are interrupted. The remaining four records have the independently certified blocking circles above.
 
 The script uses floating point to select which certificate to try. Every exclusion is tested with rational intervals and the script fails if a certificate cannot be verified. Run it directly with Python 3 and assertions enabled. Together with the geometric exclusions for shared endpoints and crossing chords, this certifies T(151,2) = 0.
+
+## Complementary diameter gaps for orders congruent to two modulo four
+
+For n = 4k+2 consider the disjoint pair (0,j) and (k+j,3k+1), with 1 ≤ j < n/2. Their minor half-angles a = jt and b = π/2−a are complementary. The two centers make an angle π−t. These pairs and their reflections recur among the candidates left by the endpoint grid.
+
+Rotate the first center to the positive real axis. Write c = cos a and s = sin a. The first circle has center (c,0) and radius s. The second has center (−s cos t,s sin t) and radius c. Rotating the second circle through 2t reflects its center across the real axis. The powers of a point on the unrotated second circle with respect to the rotated one therefore have signs determined by the sign of its y-coordinate.
+
+The radical axis of the original pair crosses the real axis at
+
+    x = (c²−s²)/(c+s cos t).
+
+For a < π/4, this point is strictly inside the first disk. Indeed its distance from the first center is
+
+    c−x = s (s+c cos t)/(c+s cos t) < s,
+
+because c > s and cos t < 1. Hence the radical axis cuts the first circle at two points with opposite y signs. They are the two intersections of the supporting circles, and the rotated second circle has opposite powers there. It cuts all arcs between them. For a > π/4, swap the circles and reflect the coordinate system, applying the same argument with b < π/4. This uses the first supporting circle rotated through −2t as the blocker. Equality a = π/4 cannot occur when n = 4k+2.
+
+Thus this whole complementary-gap family fails to produce a digon for every such order. The endpoint-grid screen also leaves other families at some orders, so excluding this family does not alone give the general count.
