@@ -2156,3 +2156,12 @@ lint and is running under the 6 GiB cap. Its SHA-256 is
 The standalone version that folds the chunk source masks
 was killed at the 6 GiB cap after 20 min 55 s. The official
 checker did not produce a verdict.
+
+The retained-ordinal count now has an isolated kernel check in
+four ranges of 14,305 ordinals. The proof follows from
+`List.countP_append` and checks each range using a shifted,
+truncated bitmap. The four counts are 14,305, 10,111, 7,742,
+and 9,272. The 524,282-byte standalone trial uses the direct
+source and target checks to stay within the 512 KiB source
+limit. Its SHA-256 is
+`43a7ed658c41f8473fe87a4ce4e28fcf7990858ecda1fd4c57b520addc4c4c32`.
