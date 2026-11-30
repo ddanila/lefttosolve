@@ -121,10 +121,10 @@ theorem checkpoint_decode_perm_of_length {width n : ℕ} (hw : 0 < width) (hn : 
   rw [hset, List.toFinset_card_of_nodup (packedJoinTable_nodup width n)]
   exact hlen.symm
 
-theorem checkpoint_decode_perm_of_cover {width n : ℕ} (hw : 0 < width) (hn : 0 < n)
-    (hb : n ≤ 16) (keys : List ℕ) (hlen : keys.length = packedJoinCount n width)
+theorem checkpoint_mem_exact_of_cover_length {width n : ℕ}
+    (keys : List ℕ) (hlen : keys.length = packedJoinCount n width)
     (hcover : ∀ key ∈ (packedJoinTable width n)[n]!, key ∈ keys) :
-    (keys.map (unpackWord (n*width))).Perm (patternTable width n)[n]! := by
+    ∀ key : ℕ, key ∈ keys ↔ key ∈ (packedJoinTable width n)[n]! := by
   let native := (packedJoinTable width n)[n]!
   have hs : native.toFinset ⊆ keys.toFinset := by
     intro k hk
@@ -133,10 +133,16 @@ theorem checkpoint_decode_perm_of_cover {width n : ℕ} (hw : 0 < width) (hn : 0
     rw [List.toFinset_card_of_nodup (packedJoinTable_nodup width n)]
     exact (List.toFinset_card_le keys).trans_eq hlen
   have he := Finset.eq_of_subset_of_card_le hs hc
-  apply checkpoint_decode_perm_of_length hw hn hb keys hlen
   intro k
   exact ⟨fun hk => List.mem_toFinset.mp (he.symm ▸ List.mem_toFinset.mpr hk),
     hcover k⟩
+
+theorem checkpoint_decode_perm_of_cover {width n : ℕ} (hw : 0 < width) (hn : 0 < n)
+    (hb : n ≤ 16) (keys : List ℕ) (hlen : keys.length = packedJoinCount n width)
+    (hcover : ∀ key ∈ (packedJoinTable width n)[n]!, key ∈ keys) :
+    (keys.map (unpackWord (n*width))).Perm (patternTable width n)[n]! :=
+  checkpoint_decode_perm_of_length hw hn hb keys hlen
+    (checkpoint_mem_exact_of_cover_length keys hlen hcover)
 
 theorem packedJoin_key_ne_zero {width n : ℕ} (hw : 0 < width) (hn : 1 < n)
     (hb : n ≤ 16) {key : ℕ} (hm : key ∈ (packedJoinTable width n)[n]!) : key ≠ 0 := by

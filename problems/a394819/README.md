@@ -1085,3 +1085,9 @@ later cut, using a label conflict when available and a packed lookup
 otherwise. Lean checked a mixed batch of 96 candidates with 76
 survivors in 13.88 s at 6.62 GiB. The full split-one run is now using
 these certificates in place of the slower direct evaluator.
+
+Lean verified the bridge from the packed split-one survivor count
+to the original root contribution at both widths. It also linked
+the first completed decision module to the certified candidate
+list. The remaining tally modules and final sums are queued behind
+their batch checks.

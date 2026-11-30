@@ -227,6 +227,60 @@ theorem rootContributionOn_perm {width : ℕ} (hw : 0 < width)
   (rootContributionOn_eq_countP hw first root later hlegal hfirst).trans
     (rootContributionOn_eq_countP hw second root later hlegal hsecond).symm
 
+theorem splitOne_contribution_eq_packedSurvivors {width modulus : ℕ} (hw : 0 < width)
+    (row : ℕ → List (List ℕ)) (hrow : ∀ n, (row n).Perm (patternTable width n)[n]!)
+    (buckets : ℕ → Array (List ℕ))
+    (hmem : ∀ i, 0 < i → i ≤ 8 → ∀ key,
+      key ∈ (buckets i)[key % modulus]! ↔ key ∈ (packedJoinTable width i)[i]!)
+    (splits : List ℕ) (hs : ∀ i ∈ splits, 0 < i ∧ i < 9)
+    (keys : List ℕ) (hkeys : ∀ key ∈ keys, key ∈ (packedJoinTable width 8)[8]!)
+    (hleft : row 1 = [List.replicate width 0])
+    (hright : row 8 = keys.map (unpackWord (8*width))) :
+    rootContributionOn width row ⟨1,8,false⟩
+      (splits.map fun i => ⟨i,9-i,false⟩) (row 1) (row 8) =
+      keys.countP (fun key =>
+        packedConcatSurvives width 9 modulus buckets splits (packedConcatKey width 1 8 0 key)) := by
+  unfold rootContributionOn
+  rw [hleft, hright]
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero,
+    List.countP_map, Function.comp_def, List.any_map]
+  apply List.countP_congr
+  intro key hk
+  obtain ⟨right, hr, rfl⟩ := (mem_packedJoinTable hw 8 (by decide) (by decide) key).mp (hkeys key hk)
+  have hdecode : unpackWord (8*width) (packWord right) = right := by
+    rw [← fullLabelWords_length hw hr.1]
+    exact unpack_pack (fun _ ha => (generated_label_lt hw hr.1.1 ha).trans_le (by decide))
+  let left := List.replicate width 0
+  have hl : left ∈ canonicalFullWords 1 width := singleBlock_canonicalFullWords width
+  have hword : canonicalRootOutput 1 false left right ∈ canonicalFullWords 9 width := by
+    apply joinPatterns_canonicalFullWords hw hl hr
+    unfold joinPatterns canonicalRootOutput
+    split <;> simp
+  have hpack : packedConcatKey width 1 8 0 (packWord right) =
+      packWord (canonicalRootOutput 1 false left right) := by
+    have he := packedConcatKey_eq width 1 8 left right
+      (fullLabelWords_length hw hl.1) (fullLabelWords_length hw hr.1)
+    simpa only [left, packWord_replicate_zero, canonicalRootOutput, Bool.false_eq_true,
+      if_false] using he
+  rw [hdecode, hpack]
+  unfold packedConcatSurvives
+  refine Bool.eq_iff_iff.mp (congrArg Bool.not (Bool.eq_iff_iff.mpr ?_))
+  simp only [List.any_eq_true]
+  apply exists_congr
+  intro i
+  apply and_congr_right
+  intro hi
+  obtain ⟨hp, hn⟩ := hs i hi
+  have hj : 0 < 9-i := by omega
+  have hm (n : ℕ) (hn : 0 < n) (word : List ℕ) :=
+    (hrow n).mem_iff.trans (mem_patternTable hw n hn word)
+  rw [rootAcceptedFrom_eq hw hp hj false false (hm i hp) (hm _ hj),
+    rootAcceptedOn_congr width i (9-i) false (hrow _) (hrow _)]
+  have hall : i + (9-i) = 9 := by omega
+  rw [packedConcatAccepted_eq_rootAccepted hw hp hj (by omega) _ _
+    (hmem i hp (by omega)) (hmem (9-i) hj (by omega)) (hall.symm ▸ hword)]
+  rfl
+
 /-- Each child rectangle can be partitioned into any list of smaller rectangles. -/
 theorem rootContributionOn_flatten (width : ℕ) (row : ℕ → List (List ℕ))
     (root : RootChoice) (later : List RootChoice) (lefts rights : List (List (List ℕ))) :
