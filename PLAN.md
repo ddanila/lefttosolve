@@ -95,7 +95,7 @@ Each of these stopped at one named obstacle. Do not resume without a new idea fo
 | [A045999](problems/a045999/README.md) | Lean length formula for every index; standalone proof compiles | The 1999 conjecture has not been checked against the source |
 | [A047837](problems/a047837/README.md) | Fractional and complementary construction work | Competing proof #74764 (@MattGaiser) passed CI and awaits review |
 | A356837 | G.f. matches all 20 published coefficients | Connecting the 569-state geodesic tree to cell distance in Lean ([construction](https://arxiv.org/html/2208.13816)) |
-| [A402155](problems/a402155/README.md) | First three clauses simulated to one million walkers | Fourth clause needs boundedness at the origin, which is open |
+| [A402155](problems/a402155/README.md) | First three clauses simulated to one million walkers. [Reduction #117629](https://github.com/lefttosolve2/open-math-agents/pull/117629) merged and exposes the four clauses as separate goals | The sharp symmetry and first-appearance bounds need proofs. The fourth clause reduces to boundedness at the origin |
 | [A402173](problems/a402173/README.md) | First seven counts confirmed | The asymptotic would imply infinitely many twin primes |
 | A181402 | Four counts verified to cutoff 10,000 | The all-cutoffs claim includes the classical six-cubes problem |
 

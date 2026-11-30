@@ -40,3 +40,13 @@ both have appeared. After walker 17, the counts of −1 and +1 are
 g++ -std=c++20 -O3 -Wall -Wextra -Werror problems/a402155/check_rotors.cpp -o /tmp/lts-a402155-check
 /tmp/lts-a402155-check
 ```
+
+## Merged reduction
+
+The upstream reduction exposes the four clauses separately as
+`oeis-a402155.R1.H1` through `oeis-a402155.R1.H4`. Its Lean
+theorem reassembles their conjunction. The reduction supplies
+no proofs of the individual clauses. This makes it possible to
+file a checked proof of a single clause without waiting for the
+discrepancy bound at the origin.
+[Reduction PR #117629](https://github.com/lefttosolve2/open-math-agents/pull/117629)
