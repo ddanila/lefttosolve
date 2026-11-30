@@ -2053,3 +2053,11 @@ than the official checker. Generate width-six root data with
 order in larger overlapping chunks. The generated module shrank
 from 81,462 to 48,525 bytes. The larger chunks still need a full
 timing and memory check once the shortcut is integrated.
+
+The reordered standalone run also reached the 6 GiB cap and was
+killed. The width-six-first assembly with local width-seven source
+bitmaps and indexed duplicate-group checks passed official lint at
+521,566 bytes. Its exact SHA-256 is
+`e59930611fa40f2f84e9273601b7bc369180867284d0ca680acd013becad1e3f`.
+The full official check started under the 6 GiB cap in
+`lts-a394819-standalone-indexed.service`.
