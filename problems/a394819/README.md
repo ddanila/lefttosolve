@@ -875,3 +875,10 @@ contribution difference. Enumeration gives rejection totals of 15,446
 and 15,790. The theorem leaves that difference as a certificate obligation.
 Combining the existing seven-block paired certificates with the small
 counts now verifies the equal row lengths through seven blocks locally.
+
+The reverse safety check now projects the selected bucket before
+evaluating it. Lean checked the first 32 of 509 buckets in 16.13 s
+at 6.63 GiB with literal references. The same 32-bucket check had
+already run over 97 s using the full array map. The generator emits
+literal reverse references with `--literal-keys` and retains encoded
+references by default.

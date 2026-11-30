@@ -170,7 +170,7 @@ private theorem certified : ∀ i ≤ {bound}, ∀ key ∈ (packedPairTable {wid
 
 """)
     if reindex_rotation:
-        emit_reindex_rotation(rows[8], modulus)
+        emit_reindex_rotation(rows[8], modulus, literal_keys)
     elif rotation_splits:
         emit_split_conditions(modulus)
     else:
@@ -207,18 +207,21 @@ theorem splitConditions :
     buckets8 allowed allowed_ok buckets_safe (certified 8 (by decide))""")
 
 
-def emit_reindex_rotation(forward, modulus):
+def emit_reindex_rotation(forward, modulus, literal_keys):
     stride = max(map(len, forward))
     radix = max(2, stride * modulus)
     refs = [[] for _ in forward]
     for source, pairs in enumerate(forward):
         for slot, (left, _) in enumerate(pairs):
             refs[pack(left) % modulus].append(stride * source + slot)
-    specs = [f'({len(row)}, "{base64_nat(encode_slots(radix, row))}")' for row in refs]
+    if literal_keys:
+        references = f"#[{', '.join(map(str, refs))}]"
+    else:
+        specs = [f'({len(row)}, "{base64_nat(encode_slots(radix, row))}")' for row in refs]
+        references = (f"(#[{', '.join(specs)}] : Array (Nat × String)).map fun spec =>\n"
+                      f"    decodePairSlots {radix} spec.1 (pairBase64Nat spec.2)")
     print(f"""
-private def references : Array (List Nat) :=
-  (#[{", ".join(specs)}] : Array (Nat × String)).map fun spec =>
-    decodePairSlots {radix} spec.1 (pairBase64Nat spec.2)
+private def references : Array (List Nat) := {references}
 private def reversedBuckets := reindexedPairBuckets {stride} buckets8 references
 """)
     emit_rotation_keys()
@@ -236,6 +239,7 @@ private theorem forward_sorted (b : Nat) (hb : b < {modulus}) :
 
 private theorem reverse_safe (b : Nat) (hb : b < {modulus}) :
     pairBucketSplitsSafe allowed reversedBuckets[b]! = true := by
+  rw [reversedBuckets, reindexedPairBuckets_entry]
   interval_cases b <;> decide +kernel
 
 theorem countDifference : patternCount 8 7 = patternCount 8 6 + 86 :=
