@@ -72,3 +72,39 @@ interval and checked the pair counts independently against the
 union of represented intervals. The largest observed $C_n/n$
 for $7\le n\le200$ was $1/2$, at $n=8$. A uniform bound on
 these representation counts and the growth bound remain open.
+
+## A density criterion for improving the growth rate
+
+A stage with at least two middle gaps gives
+$a(n+1)\le S_n-a(n-1)$. Indeed, there are $n-1$ permanent gaps
+between $a(n-1)$ and $a(n)$, so the two middle gaps and these
+$n-1$ reflected gaps give enough gaps before $S_n-a(n-1)$.
+If the middle already contains $n+1$ gaps, the same bound
+follows directly from $S_{n-1}<S_n-a(n-1)$.
+
+Positive lower density of stages with at least two middle gaps
+would suffice to improve the exponential base. To see this,
+use the nonnegative vector
+$(a(n),a(n-1),a(n-2),S_{n-3})$. The published bound gives
+the componentwise update matrix
+
+```text
+M = [1 1 0 1; 1 0 0 0; 0 1 0 0; 0 0 1 1].
+```
+
+At a stage with at least two middle gaps, the first row may
+instead be taken as `[1 0 1 1]`. For the published base $r$,
+the positive vector $v=(1,r^{-1},r^{-2},1/(r^2(r-1)))$
+satisfies $Mv=rv$. The alternative first row yields a strict
+deficit of $r^{-1}-r^{-2}$ in coordinate one. Three subsequent
+applications of $M$ propagate that deficit to every coordinate
+because $M^3e_1=(3,2,1,1)$. Thus each four-step block beginning
+at such a stage improves the common bound by a fixed factor
+$\rho<1$ compared with $r^4$. Choosing disjoint blocks greedily
+retains at least a quarter of the qualifying starting positions,
+up to a final incomplete block. Positive lower density therefore
+gives a strictly smaller exponential base.
+
+Among stages $7$ through $300$, 205 had at least two middle gaps.
+The longest run without such a stage had length five. Establishing
+positive lower density for the full sequence remains open.
