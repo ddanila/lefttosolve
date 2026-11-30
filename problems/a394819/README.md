@@ -1071,3 +1071,10 @@ concatenation equals the candidate. Lean proves that a bucket with
 complete coverage and the exact total row size is sound at every
 position. A complementary certificate for surviving candidates
 is still needed.
+
+Lean now verifies a surviving candidate at a given cut when two
+supplied positions on opposite sides carry the same label. It reads
+only those two packed digits. The 96-candidate sample checked conflicts
+at all seven later concatenation cuts in 12.94 s at 6.54 GiB. A
+separating cut that still fails to give a later root needs a child
+lookup check instead.

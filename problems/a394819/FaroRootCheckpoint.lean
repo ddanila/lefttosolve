@@ -292,6 +292,53 @@ def packedConcatWitness (width i j key : ℕ) (lefts rights : Array (List ℕ))
   | some a, some b => packedConcatKey width i j a b == key
   | _, _ => false
 
+/-- Test two positions with the same label on opposite sides of a cut. -/
+def packedCutConflict (length cut key leftPos rightPos : ℕ) : Bool :=
+  decide (leftPos < cut ∧ cut ≤ rightPos ∧ rightPos < length) &&
+    (key / 16^leftPos % 16 == key / 16^rightPos % 16)
+
+private theorem unpackWord_getElem?_digit (length key pos : ℕ) (hp : pos < length) :
+    (unpackWord length key)[pos]? = some (key / 16^pos % 16) := by
+  induction pos generalizing length key with
+  | zero =>
+    cases length with
+    | zero => omega
+    | succ length => simp [unpackWord]
+  | succ pos ih =>
+    cases length with
+    | zero => omega
+    | succ length =>
+      simp only [unpackWord, List.getElem?_cons_succ, ih length (key/16) (by omega),
+        Nat.div_div_eq_div_mul, pow_succ']
+
+theorem packedCutConflict_not_concat {width i j key leftPos rightPos : ℕ}
+    (hw : 0 < width) (hi : 0 < i) (hj : 0 < j) (hb : i+j ≤ 16)
+    (hc : packedCutConflict ((i+j)*width) (i*width) key leftPos rightPos = true) :
+    ¬ ∃ word ∈ rootWords width i j false, packWord word = key := by
+  simp only [packedCutConflict, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hc
+  rintro ⟨word, hm, rfl⟩
+  obtain ⟨left, hl, right, hr, rfl⟩ := (mem_rootWords hw hi hj false word).mp hm
+  obtain ⟨hleft, hright, hsep, _⟩ := canonicalRootOutput_data hw false (by simp) hl hr
+  let tail := right.map (· + i)
+  change _ ∧ packWord (left ++ tail) / 16^leftPos % 16 =
+      packWord (left ++ tail) / 16^rightPos % 16 at hc
+  have hlen : (left ++ tail).length = (i+j)*width := by
+    rw [List.length_append, hleft, hright, Nat.add_mul]
+  have hdec : unpackWord ((i+j)*width) (packWord (left ++ tail)) = left ++ tail := by
+    rw [← hlen]
+    apply unpack_pack
+    intro a ha
+    rcases List.mem_append.mp ha with hl' | hr'
+    · exact (generated_label_lt hw hl.1.1 hl').trans_le (by omega)
+    · obtain ⟨b, hb', rfl⟩ := List.mem_map.mp hr'
+      have := generated_label_lt hw hr.1.1 hb'
+      omega
+  have h₁ := unpackWord_getElem?_digit ((i+j)*width) (packWord (left ++ tail)) leftPos (by omega)
+  have h₂ := unpackWord_getElem?_digit ((i+j)*width) (packWord (left ++ tail)) rightPos hc.1.2.2
+  rw [hdec, List.getElem?_append_left (by omega : leftPos < left.length)] at h₁
+  rw [hdec, List.getElem?_append_right (by omega : left.length ≤ rightPos), ← hc.2] at h₂
+  exact hsep (List.mem_of_getElem? h₁) (List.mem_of_getElem? h₂)
+
 theorem packedConcatWitness_sound {width i j key : ℕ} (hw : 0 < width)
     (hi : 0 < i) (hj : 0 < j) (hib : i ≤ 16) (hjb : j ≤ 16)
     (lefts rights : Array (List ℕ))
