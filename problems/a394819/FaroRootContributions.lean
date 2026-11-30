@@ -332,7 +332,33 @@ theorem nineBlock_splitTwo_later {width : ℕ} (hw : width = 6 ∨ width = 7) :
       (List.range 6).map (fun j => ⟨2+(j+1),7-(j+1),false⟩) := by
   rcases hw with rfl | rfl <;> decide +kernel
 
+theorem nineBlock_splitSeven_later {width : ℕ} (hw : width = 6 ∨ width = 7) :
+    ((rootsFor 9).drop 10).filter (rootPairCompatible width ⟨7,2,false⟩) =
+      [⟨8,1,false⟩] := by
+  rcases hw with rfl | rfl <;> decide +kernel
+
 end
+
+theorem nineBlock_splitSeven_contribution {width : ℕ} (hw : width = 6 ∨ width = 7)
+    (row : ℕ → List (List ℕ)) (hrow : ∀ n, (row n).Perm (patternTable width n)[n]!) :
+    rootContributionOn width row ⟨7,2,false⟩
+      (((rootsFor 9).drop 10).filter (rootPairCompatible width ⟨7,2,false⟩))
+      (row 7) (row 2) = (row 7).length := by
+  have hwp : 0 < width := by omega
+  have hmem (n : ℕ) (hn : 0 < n) (word : List ℕ) :=
+    (hrow n).mem_iff.trans (mem_patternTable hwp n hn word)
+  have hscan := concatRoot_contribution_eq_suffix_scan (i := 7) (n := 2)
+    hw (by decide) (by omega) row hrow (row 7) (row 2)
+    (fun word hm => (hmem 7 (by decide) word).mp hm)
+    (fun word hm => (hmem 2 (by decide) word).mp hm)
+  have hc : (row 2).countP (fun right =>
+      !(List.range 1).any (fun j => separatesAt ((j+1)*width) right)) = 1 := by
+    rw [(hrow 2).countP_eq]
+    rcases hw with rfl | rfl <;> decide +kernel
+  rw [nineBlock_splitSeven_later hw]
+  have he : (List.range (2-1)).map (fun j => (⟨7+(j+1),2-(j+1),false⟩ : RootChoice)) =
+      [⟨8,1,false⟩] := rfl
+  rw [← he, hscan, hc, Nat.mul_one]
 
 theorem nineBlock_splitTwo_widthSeven (row : ℕ → List (List ℕ))
     (hrow : ∀ n, (row n).Perm (patternTable 7 n)[n]!) :

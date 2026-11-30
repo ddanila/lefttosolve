@@ -1056,3 +1056,10 @@ third version that cuts the packed integer at a base-16 boundary,
 removes the tail offset, and checks the two packed child keys. Its
 correctness proof connects the result to root acceptance for genuine
 Faro words. The same 96-candidate check is running with this version.
+
+The packed-only 96-candidate check also timed out after 120 s.
+Lean verifies the 7-by-2 concatenation contribution without
+enumerating the pairs. The only later competitor is the 8-by-1
+concatenation, and exactly one of the two right children survives its
+cut test. The contribution therefore equals the seven-block count
+at both widths, which the local checkpoint certificates give as 1,724.
