@@ -2081,3 +2081,10 @@ The direct membership verifier passed in isolation in 11 min
 full check started under the 6 GiB cap after the isolated run.
 Its SHA-256 is
 `94eca95efe3380555cb8d176be52167d89c6f64735a9841c1d3b17d4e773c0d9`.
+
+The full official direct-membership check was killed at the
+6 GiB cap about 16 min 26 s after the isolated run handed off
+to it. The same proof is now running locally with sequential
+elaboration under that cap to measure whether overlapping Lean
+work contributes to the peak. The diagnostic option is outside
+the submission linter's allowlist.
