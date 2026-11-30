@@ -54,6 +54,43 @@ theorem pairSplitCovered_of_slots (width width' i j modulus : ℕ)
   simp only [pairSplitCandidates, List.mem_flatMap, List.mem_flatten]
   exact ⟨left, ⟨lefts, hls, hl⟩, right, ⟨rights, hrs, hr⟩, hm⟩
 
+/-- A fixed-size interval of a child row, usable independently of other intervals. -/
+def pairRowBlock (row : List PackedPair) (size index : ℕ) : List PackedPair :=
+  (row.drop (size*index)).take size
+
+private theorem mem_pairRowBlock {row : List PackedPair} {key : PackedPair} {size count : ℕ}
+    (hs : 0 < size) (hlen : row.length ≤ size*count) (hm : key ∈ row) :
+    ∃ index < count, key ∈ pairRowBlock row size index := by
+  obtain ⟨offset, hoff, he⟩ := List.mem_iff_getElem.mp hm
+  have hindex : offset / size < count := Nat.div_lt_of_lt_mul (hoff.trans_le hlen)
+  have hrem : offset % size < size := Nat.mod_lt _ hs
+  have hsplit := Nat.div_add_mod offset size
+  refine ⟨offset / size, hindex, List.mem_iff_getElem.mpr ⟨offset % size, ?_, ?_⟩⟩
+  · simp only [pairRowBlock, List.length_take, List.length_drop, Nat.lt_min]
+    exact ⟨hrem, by omega⟩
+  · simpa only [pairRowBlock, List.getElem_take, List.getElem_drop, hsplit] using he
+
+/-- Cover a full split by checking the rectangles of two independent child partitions. -/
+theorem pairSplitCovered_of_rectangles (width width' i j modulus : ℕ)
+    (chunks : Array (List (List PackedPair))) (buckets : Array (List PackedPair))
+    (leftSize rightSize leftCount rightCount : ℕ)
+    (hlpos : 0 < leftSize) (hrpos : 0 < rightSize)
+    (hllen : (chunks[i]!).flatten.length ≤ leftSize*leftCount)
+    (hrlen : (chunks[j]!).flatten.length ≤ rightSize*rightCount)
+    (hchecks : ∀ li < leftCount, ∀ ri < rightCount,
+      pairChunkCovered width width' i j modulus
+        (pairRowBlock (chunks[i]!).flatten leftSize li)
+        (pairRowBlock (chunks[j]!).flatten rightSize ri) buckets = true) :
+    pairSplitCovered width width' i j modulus chunks buckets = true := by
+  simp only [pairSplitCovered, List.all_eq_true]
+  intro lefts hls rights hrs
+  apply (pairChunkCovered_spec width width' i j modulus lefts rights buckets).mpr
+  intro left hl right hr key hm
+  obtain ⟨li, hli, hleft⟩ := mem_pairRowBlock hlpos hllen (List.mem_flatten.mpr ⟨lefts, hls, hl⟩)
+  obtain ⟨ri, hri, hright⟩ := mem_pairRowBlock hrpos hrlen (List.mem_flatten.mpr ⟨rights, hrs, hr⟩)
+  exact (pairChunkCovered_spec width width' i j modulus _ _ buckets).mp
+    (hchecks li hli ri hri) left hleft right hright key hm
+
 /-- Decode little-endian slot indices using the radix selected by the generator. -/
 def decodePairSlots (radix : ℕ) : ℕ → ℕ → List ℕ
   | 0, _ => []

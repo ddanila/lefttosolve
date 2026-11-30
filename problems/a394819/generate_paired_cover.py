@@ -23,10 +23,13 @@ def emit_pair_bucket(name, pairs, literal_keys):
 
 
 def split_slots(i, j, rows):
-    targets = rows[i + j]
-    positions = {pair: slot for bucket in targets for slot, pair in enumerate(bucket)}
     lefts = [pair for bucket in rows[i] for pair in bucket]
     rights = [pair for bucket in rows[j] for pair in bucket]
+    return rectangle_slots(i, j, lefts, rights, rows[i + j])
+
+
+def rectangle_slots(i, j, lefts, rights, targets):
+    positions = {pair: slot for bucket in targets for slot, pair in enumerate(bucket)}
     can_shuffle = i % j == 0 or j % i == 0
     slots = []
     for left, right in product(lefts, rights):
@@ -45,7 +48,47 @@ def encode_slots(radix, slots):
     return payload
 
 
-def emit_cover(bound, modulus, literal_keys, reverse, split_checks, rotation_splits, witness_slots, reindex_rotation, dictionary_keys):
+def emit_rectangle_split(width, right_width, i, j, rows, modulus, size, dictionary_keys):
+    blocks = i + j
+    lefts = [pair for bucket in rows[i] for pair in bucket]
+    rights = [pair for bucket in rows[j] for pair in bucket]
+    if len(lefts) <= len(rights):
+        left_size = min(size, len(lefts))
+        right_size = min(size * size // left_size, len(rights))
+    else:
+        right_size = min(size, len(rights))
+        left_size = min(size * size // right_size, len(lefts))
+    left_count = (len(lefts) + left_size - 1) // left_size
+    right_count = (len(rights) + right_size - 1) // right_size
+    payloads = []
+    for l, r in product(range(left_count), range(right_count)):
+        radix, count, payload = rectangle_slots(
+            i, j, lefts[l*left_size:(l+1)*left_size],
+            rights[r*right_size:(r+1)*right_size], rows[blocks]
+        )
+        encoded = f'"{base64_nat(payload)}"' if dictionary_keys else f"{payload:#x}"
+        payloads.append(f"({count}, {encoded})")
+    payload_type = "String" if dictionary_keys else "Nat"
+    number = "pairBase64Nat spec.2" if dictionary_keys else "spec.2"
+    name = f"slots_{blocks}_{i}"
+    print(f"""private def {name} : Array (List Nat) :=
+  (#[{", ".join(payloads)}] : Array (Nat × {payload_type})).map fun spec =>
+    decodePairSlots {radix} spec.1 ({number})
+
+private theorem split_{blocks}_{i} :
+    pairSplitCovered {width} {right_width} {i} {j} {modulus} chunks (buckets {blocks}) = true := by
+  apply pairSplitCovered_of_rectangles {width} {right_width} {i} {j} {modulus}
+    chunks (buckets {blocks}) {left_size} {right_size} {left_count} {right_count}
+    (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+  intro li hli ri hri
+  apply pairChunkCovered_of_slots {width} {right_width} {i} {j} {modulus}
+    _ _ _ {name}[li*{right_count}+ri]!
+  interval_cases li
+  all_goals interval_cases ri
+  all_goals decide +kernel""")
+
+
+def emit_cover(bound, modulus, literal_keys, reverse, split_checks, rotation_splits, witness_slots, reindex_rotation, dictionary_keys, rectangle_size):
     width, right_width = (7, 6) if reverse else (6, 7)
     namespace = f"FaroCover{width}To{right_width}N{bound}"
     if reindex_rotation:
@@ -93,6 +136,10 @@ set_option maxHeartbeats 0
         for blocks in range(2, bound + 1):
             for i in range(1, blocks):
                 j = blocks - i
+                if rectangle_size and blocks == bound:
+                    emit_rectangle_split(width, right_width, i, j, rows, modulus,
+                                         rectangle_size, dictionary_keys)
+                    continue
                 print(f"""private theorem split_{blocks}_{i} :
     pairSplitCovered {width} {right_width} {i} {j} {modulus}
       chunks (buckets {blocks}) = true :=""")
@@ -213,6 +260,8 @@ if __name__ == "__main__":
                         help="check each split using proposed bucket positions")
     parser.add_argument("--reindex-rotation", action="store_true",
                         help="derive the reverse eight-block cover using forward-table references")
+    parser.add_argument("--rectangle-size", type=int,
+                        help="check final splits in rectangles of at most this size squared child pairs")
     args = parser.parse_args()
     if args.modulus < 1:
         parser.error("modulus must be positive")
@@ -220,5 +269,9 @@ if __name__ == "__main__":
         parser.error("rotation splits require eight blocks and --reverse")
     if args.reindex_rotation and (args.blocks != 8 or args.reverse):
         parser.error("reindexed rotation checks require eight blocks and forward order")
+    if args.rectangle_size is not None and args.rectangle_size < 1:
+        parser.error("rectangle size must be positive")
+    use_witnesses = args.witness_slots or args.rectangle_size is not None
     emit_cover(args.blocks, args.modulus, args.literal_keys, args.reverse,
-               args.split_checks or args.witness_slots, args.rotation_splits, args.witness_slots, args.reindex_rotation, args.dictionary_keys)
+               args.split_checks or use_witnesses, args.rotation_splits, use_witnesses,
+               args.reindex_rotation, args.dictionary_keys, args.rectangle_size)

@@ -817,3 +817,19 @@ The complete six-block dictionary certificate passed in 99.27 s
 at 9.64 GiB. The 32-candidate eight-block coverage sample passed
 against the compressed table in 24.27 s at 9.13 GiB. The
 full eight-block cover and official resource checks remain open.
+
+`--rectangle-size` partitions the final split's two child rows
+and verifies one witness block per rectangle. Lean proves the
+partitions cover every candidate. The generator limits each
+rectangle to the square of the requested size in child pairs
+and uses longer blocks on the long side of narrow splits.
+The four-block compressed certificate passed end to end.
+At eight blocks the compressed 3-by-5 and 4-by-4 runs reached
+their 180-second timeouts. The literal-key 3-by-5 split passed
+locally in 30.28 s at 7.37 GiB. With rectangle size eight and
+97 buckets, the emitted compressed source is 514,862 bytes
+before Lean support code.
+The literal-key 5-by-3 and 2-by-6 splits also passed locally.
+These checks, together with the earlier 4-by-4 proof, cover four
+of the seven forward splits. Complete forward coverage and the
+official checker limits remain open.
