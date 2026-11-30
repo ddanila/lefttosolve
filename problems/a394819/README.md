@@ -1121,3 +1121,9 @@ batches for the 6-by-3 shuffle to those rows. The filtered 6-by-3
 concatenation row and tally modules passed separately. Their final
 assembly timed out, so a version using explicit equality composition
 is running.
+
+The 6-by-3 concatenation assembly passed at both widths. Lean
+verified exactly 1,198 survivors, using the certified three-block
+suffixes and the checked shuffle tests. The staged assemblies took
+5.73 s and 5.87 s. The split-one sum is also being assembled in
+groups of eight checked tallies to keep its proof terms small.
