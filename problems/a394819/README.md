@@ -1589,3 +1589,12 @@ It took 33.58 s at 7,242,620 KiB peak RSS. The earlier
 running under the local 6 GiB cgroup cap. The optimized
 eight-block saturation checker is also testing the direct widths
 below the affine cutoff.
+
+The full nine-block enumeration has 56,876 join ordinals at
+width six and 57,220 at width seven. Of these, 15,446 and 15,790
+are duplicate joins. A bit per ordinal and one 16-bit
+representative target per duplicate would use about 153,468
+hexadecimal characters across both widths. Lean proves that
+complete ordinal coverage with distinct representative keys
+gives the packed row count directly. The nine-block duplicate
+checks and representative distinctness still need certificates.

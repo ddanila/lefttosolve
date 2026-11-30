@@ -67,4 +67,33 @@ theorem mem_packedCandidates_iff_ordinals (previous : Array (List Nat))
   mem_packedCandidates_iff_ordinals_of_childRows previous rows n width
     (fun b value _ _ => sameRows b value) key
 
+/-- Count a full packed row from a complete ordinal certificate whose
+representatives generate distinct keys. -/
+theorem packedJoinCount_of_ordinal_certificate
+    (rows : Array (Array Nat)) (n width : Nat)
+    (sameRows : ∀ b key : Nat, 0 < b → b ≤ n+1 →
+      (key ∈ (packedJoinTable width (n+1))[b]! ↔ key ∈ (rows[b]!).toList))
+    (representatives : List Nat) (duplicates : List (Nat × Nat))
+    (checked : checkDuplicateJoinOrdinals (packedJoinAtOrdinal width (n+2) rows) duplicates = true)
+    (complete : (joinOrdinalMask representatives ||| joinOrdinalMask (duplicates.map Prod.fst)) =
+      2^(packedJoinSplitOffset (n+2) rows 1 (n+1)) - 1)
+    (closed : (joinOrdinalMask representatives ||| joinOrdinalMask (duplicates.map Prod.snd)) =
+      joinOrdinalMask representatives)
+    (distinct : (representatives.map (packedJoinAtOrdinal width (n+2) rows)).Nodup) :
+    packedJoinCount (n+2) width = representatives.length := by
+  let count := packedJoinSplitOffset (n+2) rows 1 (n+1)
+  let join := packedJoinAtOrdinal width (n+2) rows
+  obtain ⟨partition, targets, bounded⟩ :=
+    joinOrdinalPartition_of_masks count representatives duplicates complete closed
+  rw [packedJoinCount, packedJoinTable_last]
+  have unique : (collectKeys (packedCandidates (packedJoinTable width (n+1)) n width)).toList.Nodup :=
+    Std.TreeSet.distinct_toList.imp (fun h he => h (by simp [he]))
+  have perm : (collectKeys (packedCandidates (packedJoinTable width (n+1)) n width)).toList.Perm
+      (representatives.map join) := by
+    apply (List.perm_ext_iff_of_nodup unique distinct).mpr
+    intro key
+    rw [mem_collectKeys, mem_packedCandidates_iff_ordinals_of_childRows _ rows n width sameRows]
+    exact mem_joinOrdinalRange_iff join count representatives duplicates checked partition targets bounded key
+  exact perm.length_eq.trans (List.length_map join)
+
 end A394819
