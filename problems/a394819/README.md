@@ -1416,3 +1416,11 @@ imply equality of the complete decoded row and the supplied key
 list. The first and last width-seven slices passed in a module
 that peaked at 7,041,976 KiB. All slices at both widths are
 queued against the literal seven-block input used at eight blocks.
+
+All 144 ordered slices passed. Lean proved that the decoded
+seven-block representative lists are exactly the literal inputs
+used by the eight-block certificates, including their order.
+The final assemblies peaked at 6,842,352 and 6,858,840 KiB and
+used only `propext` and `Quot.sound`. This equality permits
+substitution of the decoded lists in the staged proof. Running
+the resulting chain as a single standalone file remains open.
