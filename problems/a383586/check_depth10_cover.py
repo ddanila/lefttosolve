@@ -12,7 +12,7 @@ def has_published_divisor(total):
 
 
 def main(filenames):
-    first, second, extra = [set(map(int, Path(name).read_text().split())) for name in filenames]
+    first, second, extra, *near = [set(map(int, Path(name).read_text().split())) for name in filenames]
     common = first & second
     assert len(common) == 69207 and max(common) == 469297
     remaining = {total for total in common if total > 22687 and
@@ -20,7 +20,13 @@ def main(filenames):
     assert len(remaining) == 48842
     remaining.intersection_update(extra)
     assert len(remaining) == 43735 and max(remaining) == 265316
-    print("Depth-ten coverage leaves 43,735 totals, all at most 265,316.")
+    assert len(near) in (0, 4)
+    for exceptions, (size, last) in zip(near, ((16202, 171250), (12631, 126736),
+                                               (12065, 110672), (10485, 108136))):
+        remaining.intersection_update(exceptions)
+        assert len(remaining) == size and max(remaining) == last
+    print(f"Depth-ten coverage leaves {len(remaining):,} totals, all at most {max(remaining):,}.")
+
 
 
 if __name__ == "__main__":

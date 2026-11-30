@@ -64,24 +64,36 @@ void explore(const State& state, unsigned remaining, Integer low, Integer high) 
 int main(int argc, char** argv) {
   if (argc != 2) return 2;
   const std::string_view choice = argv[1];
-  const bool depthEight = choice == "8-first" || choice == "8-second" || choice == "8-third";
-  const bool depthNine = choice == "9-first" || choice == "9-second" || choice == "9-third";
-  const bool extraTen = choice == "10-extra";
-  if (!depthEight && !depthNine && !extraTen && choice != "first" && choice != "second") return 2;
-  const unsigned depth = depthEight ? 8 : depthNine ? 9 : 10;
-  minimum = depth == 10 && !extraTen ? 17497 : 22688;
-  const Integer maximum = depthEight ? 165318 : depthNine ? 634125 : extraTen ? 469297 : 3715386;
+  struct Experiment {
+    std::string_view name;
+    unsigned depth;
+    Integer lower;
+    Integer upper;
+    std::array<Integer, 3> triple;
+  };
+  constexpr Experiment experiments[] = {
+    {"first", 10, 17497, 3715386, {1871, 3563, 3623}},
+    {"second", 10, 17497, 3715386, {2427, 2703, 3316}},
+    {"8-first", 8, 22688, 165318, {607, 615, 641}},
+    {"8-second", 8, 22688, 165318, {248, 497, 801}},
+    {"8-third", 8, 22688, 165318, {344, 380, 911}},
+    {"9-first", 9, 22688, 634125, {1135, 1182, 1234}},
+    {"9-second", 9, 22688, 634125, {1871, 3563, 3623}},
+    {"9-third", 9, 22688, 634125, {2427, 2703, 3316}},
+    {"10-extra", 10, 22688, 469297, {1031, 6059, 6144}},
+    {"10-near-a", 10, 22688, 265316, {228, 328, 2035}},
+    {"10-near-b", 10, 22688, 171250, {304, 404, 3357}},
+    {"10-near-c", 10, 22688, 171250, {561, 770, 8095}},
+    {"10-near-d", 10, 22688, 171250, {224, 412, 3353}},
+  };
+  const auto experiment = std::find_if(std::begin(experiments), std::end(experiments),
+    [choice](const Experiment& candidate) { return candidate.name == choice; });
+  if (experiment == std::end(experiments)) return 2;
+  minimum = experiment->lower;
+  const Integer maximum = experiment->upper;
   differences.resize(maximum - minimum + 2);
-  std::array<Integer, 3> triple;
-  if (choice == "8-first") triple = {607, 615, 641};
-  else if (choice == "8-second") triple = {248, 497, 801};
-  else if (choice == "8-third") triple = {344, 380, 911};
-  else if (choice == "9-first") triple = {1135, 1182, 1234};
-  else if (extraTen) triple = {1031, 6059, 6144};
-  else if (choice == "first" || choice == "9-second") triple = {1871, 3563, 3623};
-  else triple = {2427, 2703, 3316};
-  const auto [a, b, c] = triple;
-  explore({{{0,a},{0,b},{0,c},{1,-a-b-c}}}, depth, minimum, maximum);
+  const auto [a, b, c] = experiment->triple;
+  explore({{{0,a},{0,b},{0,c},{1,-a-b-c}}}, experiment->depth, minimum, maximum);
   Integer count = 0, active = 0, last = 0, maxRun = 0, run = 0;
   for (Integer s = minimum; s <= maximum; ++s) {
     active += differences[s - minimum];
