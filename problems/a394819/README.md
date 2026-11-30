@@ -352,3 +352,9 @@ preserves the distinction. The four extensions normalize their
 eight-block child before adding the last block, so one more
 compatibility lemma is needed to identify those images with
 these raw templates.
+
+Normalizing a child before adding a fresh constant block preserves
+the final canonical word. Lean uses this compatibility to identify
+the four one-block extensions with their disjoint raw templates.
+It now certifies at least `4 * 86 = 344` distinct nine-block
+width-six words with two width-seven neighbors.

@@ -124,4 +124,75 @@ theorem splitTemplate_canonical_ne {i j : Fin 5} (h : i < j) {left right : List 
   · exact separatesAt_ne hs hl hr hb'
   · exact Ne.symm (separatesAt_ne hs hr hl hb)
 
+private def extendsAtFront (family : Fin 4) : Bool := decide (2 ≤ family.val)
+private def extendsByShuffle (family : Fin 4) : Bool := decide (family.val % 2 = 1)
+
+private theorem splitTemplate_extension (family : Fin 4) {body : List ℕ}
+    (hb : body ∈ canonicalFullWords 5 6) :
+    canonical (splitTemplate family.castSucc body 5 6 7 8) =
+      extendWord 8 6 (extendsAtFront family) (extendsByShuffle family)
+        (canonical (rotationWord 6 5 6 7 body false)) := by
+  obtain ⟨first, _, _, hp, _⟩ := widthSixEightBlockRotation_two_neighbors hb
+  have hcanonical := (hp.full (by decide) (by decide)).1
+  have hlen : body.length = 30 := fullLabelWords_length (by decide) hb.1
+  have hbody : 8 ∉ body := fun hm => by
+    have := generated_label_lt (by decide) hb.1.1 hm
+    omega
+  have hnot : 8 ∉ rotationWord 6 5 6 7 body false := by
+    change 8 ∉ List.replicate 6 5 ++ faro (List.replicate 6 6) (body ++ List.replicate 6 7)
+    intro hm
+    have hp := faro_perm (List.replicate 6 6) (body ++ List.replicate 6 7)
+      (by decide) (by simp [hlen])
+      (Or.inl (by simp [hlen]))
+    rcases List.mem_append.mp hm with hm | hm
+    · simp at hm
+    · have hm' := hp.mem_iff.mp hm
+      simp [hbody] at hm'
+  rw [extendWord_canonical (by decide) (by decide) hcanonical hnot]
+  fin_cases family <;> rfl
+
+private theorem splitExtension_family_eq {i j : Fin 4} {left right : List ℕ}
+    (hl : left ∈ canonicalFullWords 5 6) (hr : right ∈ canonicalFullWords 5 6)
+    (he : canonical (splitTemplate i.castSucc left 5 6 7 8) =
+      canonical (splitTemplate j.castSucc right 5 6 7 8)) : i = j := by
+  have hleft : left.length = 30 := fullLabelWords_length (by decide) hl.1
+  have hright : right.length = 30 := fullLabelWords_length (by decide) hr.1
+  have hb (a : ℕ) (ha : a ∈ left) : a < 5 := generated_label_lt (by decide) hl.1.1 ha
+  have hb' (a : ℕ) (ha : a ∈ right) : a < 5 := generated_label_lt (by decide) hr.1.1 ha
+  by_contra h
+  rcases lt_or_gt_of_ne h with h | h
+  · exact splitTemplate_canonical_ne (show i.castSucc < j.castSucc from h) hleft hright hb hb' he
+  · exact splitTemplate_canonical_ne (show j.castSucc < i.castSucc from h) hright hleft hb' hb he.symm
+
+theorem widthSixFourExtensions_twoNeighbor_lowerBound :
+    4 * (canonicalFullWords 5 6).encard ≤
+      {word | ∃ first second : List ℕ, first ≠ second ∧
+        PairedPatterns 6 7 9 (word, first) ∧ PairedPatterns 6 7 9 (word, second)}.encard := by
+  let parameters := (Set.univ : Set (Fin 4)) ×ˢ canonicalFullWords 5 6
+  let build (param : Fin 4 × List ℕ) :=
+    canonical (splitTemplate param.1.castSucc param.2 5 6 7 8)
+  have hinj : Set.InjOn build parameters := by
+    rintro ⟨i, left⟩ hl ⟨j, right⟩ hr he
+    have hi := splitExtension_family_eq hl.2 hr.2 he
+    change i = j at hi
+    subst j
+    change canonical (splitTemplate i.castSucc left 5 6 7 8) =
+      canonical (splitTemplate i.castSucc right 5 6 7 8) at he
+    rw [splitTemplate_extension i hl.2, splitTemplate_extension i hr.2] at he
+    obtain ⟨first, _, _, hp, _⟩ := widthSixEightBlockRotation_two_neighbors hl.2
+    obtain ⟨second, _, _, hq, _⟩ := widthSixEightBlockRotation_two_neighbors hr.2
+    have he' := extendWord_injOn (by decide) (by decide) (extendsAtFront i) (extendsByShuffle i)
+      (hp.full (by decide) (by decide)).1 (hq.full (by decide) (by decide)).1 he
+    exact Prod.ext rfl (rotation_injOn_canonicalFullWords (by decide) 5 6 7 hl.2 hr.2 he')
+  have hcard : parameters.encard = 4 * (canonicalFullWords 5 6).encard := by
+    simp [parameters, Set.encard_prod, Set.encard_univ, ENat.card_eq_coe_fintype_card]
+  rw [← hcard, ← hinj.encard_image]
+  apply Set.encard_mono
+  rintro _ ⟨⟨i, body⟩, hb, rfl⟩
+  change ∃ first second : List ℕ, first ≠ second ∧
+    PairedPatterns 6 7 9 (canonical (splitTemplate i.castSucc body 5 6 7 8), first) ∧
+    PairedPatterns 6 7 9 (canonical (splitTemplate i.castSucc body 5 6 7 8), second)
+  rw [splitTemplate_extension i hb.2]
+  exact widthSixExtension_two_neighbors _ _ hb.2
+
 end A394819

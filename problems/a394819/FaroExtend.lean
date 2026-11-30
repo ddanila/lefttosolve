@@ -58,6 +58,62 @@ theorem extendWord_injOn {n width : ℕ} (hw : 0 < width) (hn : 0 < n)
     · exact (canonical_faro_eq_inputs hb hp rfl heLen (Or.inl hd) he).2
   simpa only [hl.2, hr.2] using hc
 
+/-- Normalizing the child before extending it leaves the canonical result unchanged. -/
+theorem extendWord_canonical {n width : ℕ} (hw : 0 < width) (hn : 0 < n)
+    {body : List ℕ} (hf : canonical body ∈ canonicalFullWords n width) (hfresh : n ∉ body)
+    (prepend shuffle : Bool) :
+    extendWord n width prepend shuffle (canonical body) = extendWord n width prepend shuffle body := by
+  let fresh := List.replicate width n
+  have hraw : fresh.Disjoint body := by
+    intro a ha hb
+    exact hfresh (List.eq_of_mem_replicate ha ▸ hb)
+  have hcanon : fresh.Disjoint (canonical body) := by
+    intro a ha hb
+    have he := List.eq_of_mem_replicate ha
+    have hlt := generated_label_lt hw hf.1.1 hb
+    omega
+  have hlen := fullLabelWords_length hw hf.1
+  have hlenRaw : body.length = n * width := by
+    simpa only [canonical, List.length_map] using hlen
+  have hp : 0 < body.length := hlenRaw ▸ Nat.mul_pos hn hw
+  have hp' : 0 < (canonical body).length := hlen ▸ Nat.mul_pos hn hw
+  have hpos : 0 < fresh.length := by simpa [fresh] using hw
+  have hd : fresh.length ∣ body.length := by
+    simp only [fresh, List.length_replicate, hlenRaw]
+    exact dvd_mul_left _ _
+  have hd' : fresh.length ∣ (canonical body).length := by
+    simp only [fresh, List.length_replicate, hlen]
+    exact dvd_mul_left _ _
+  cases prepend <;> cases shuffle
+  · change canonical (canonical body ++ fresh) = canonical (body ++ fresh)
+    rw [canonical_append_disjoint _ _ hcanon.symm, canonical_append_disjoint _ _ hraw.symm,
+      canonical_eraseDups_length, canonical_idempotent]
+  · change canonical (faro (canonical body) fresh) = canonical (faro body fresh)
+    rw [canonical_faro_join _ _ hcanon.symm hp' hpos (Or.inr hd'),
+      canonical_faro_join _ _ hraw.symm hp hpos (Or.inr hd),
+      canonical_eraseDups_length, canonical_idempotent]
+  · change canonical (fresh ++ canonical body) = canonical (fresh ++ body)
+    rw [canonical_append_disjoint _ _ hcanon, canonical_append_disjoint _ _ hraw,
+      canonical_idempotent]
+  · change canonical (faro fresh (canonical body)) = canonical (faro fresh body)
+    rw [canonical_faro_join _ _ hcanon hpos hp' (Or.inl hd'),
+      canonical_faro_join _ _ hraw hpos hp (Or.inl hd), canonical_idempotent]
+
+/-- Each one-block extension carries a split to a split. -/
+theorem widthSixExtension_two_neighbors (prepend shuffle : Bool) {body : List ℕ}
+    (hb : body ∈ canonicalFullWords 5 6) :
+    ∃ first second : List ℕ, first ≠ second ∧
+      PairedPatterns 6 7 9
+        (extendWord 8 6 prepend shuffle (canonical (rotationWord 6 5 6 7 body false)), first) ∧
+      PairedPatterns 6 7 9
+        (extendWord 8 6 prepend shuffle (canonical (rotationWord 6 5 6 7 body false)), second) := by
+  obtain ⟨first, second, hne, hp, hq⟩ := widthSixEightBlockRotation_two_neighbors hb
+  refine ⟨_, _, ?_, hp.extendBlock (by decide) (by decide) (by decide) prepend shuffle,
+    hq.extendBlock (by decide) (by decide) (by decide) prepend shuffle⟩
+  intro h
+  exact hne (extendWord_injOn (by decide) (by decide) prepend shuffle
+    (hp.full (by decide) (by decide)).2 (hq.full (by decide) (by decide)).2 h)
+
 /-- Each of the four one-block extensions carries the eight-block splits
 to distinct nine-block splits. -/
 theorem widthSixExtension_twoNeighbor_lowerBound (prepend shuffle : Bool) :
@@ -77,11 +133,6 @@ theorem widthSixExtension_twoNeighbor_lowerBound (prepend shuffle : Bool) :
   rw [← hinj.encard_image]
   apply Set.encard_mono
   rintro _ ⟨body, hb, rfl⟩
-  obtain ⟨first, second, hne, hp, hq⟩ := widthSixEightBlockRotation_two_neighbors hb
-  refine ⟨_, _, ?_, hp.extendBlock (by decide) (by decide) (by decide) prepend shuffle,
-    hq.extendBlock (by decide) (by decide) (by decide) prepend shuffle⟩
-  intro h
-  exact hne (extendWord_injOn (by decide) (by decide) prepend shuffle
-    (hp.full (by decide) (by decide)).2 (hq.full (by decide) (by decide)).2 h)
+  exact widthSixExtension_two_neighbors prepend shuffle hb
 
 end A394819
