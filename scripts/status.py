@@ -31,7 +31,10 @@ def gh(*args):
         except subprocess.TimeoutExpired:
             continue
         if p.returncode == 0:
-            return json.loads(p.stdout)
+            try:
+                return json.loads(p.stdout)
+            except json.JSONDecodeError:
+                pass
         time.sleep(3*(attempt+1))
     return None
 
@@ -269,7 +272,7 @@ def show(data, todo_only=False):
     print(f'Status at {data["checked_utc"]} UTC\n')
     if not health['reachable']:
         print('PLATFORM: GitHub did not answer. Try again in a few minutes.\n')
-    else:
+    elif 'last_merge' in health:
         state = 'merging' if health['merging'] else 'NOT MERGING'
         print(f'PLATFORM: {state}; last merge {health["last_merge_age"]} ago; '
               f'{health.get("startup_failures_in_last_20_runs", "?")} of the last 20 workflow runs failed to start')
@@ -279,8 +282,20 @@ def show(data, todo_only=False):
                   f'an hour ({health["merge_rate_source"]}) a pull request filed now waits about '
                   f'{health.get("backlog", 0)/health["merge_rate"]/24:.1f} days')
         print()
-    print(f'DO NOW ({len(data.get("do_now", []))}): these come before any proof work' if data.get('do_now')
-          else 'DO NOW: nothing. Carry on with the problem in progress')
+    else:
+        print('PLATFORM: no merge data returned.\n')
+    unreadable = data.get('open_unreadable', [])
+    if not data['open_reachable']:
+        print('PR QUEUE: GitHub did not return the open pull request list.')
+    elif unreadable:
+        print('PR QUEUE: unable to read '+', '.join(f'#{number}' for number in unreadable)+'.')
+    actions = data.get('do_now', [])
+    if actions:
+        print(f'DO NOW ({len(actions)}): these come before any proof work')
+    elif not data['open_reachable'] or unreadable:
+        print('DO NOW: unknown for the unreadable pull requests')
+    else:
+        print('DO NOW: nothing. Carry on with the problem in progress')
     for number, action in enumerate(data.get('do_now', []), 1):
         print(f'  {number}. {action}')
     print()
@@ -321,5 +336,7 @@ if __name__ == '__main__':
     options = parser.parse_args()
     result = collect()
     print(json.dumps(result, indent=2)) if options.json else show(result, options.todo)
-    # Exit status 3 when something must be done now, so a loop or a hook can stop on it.
-    sys.exit(3 if result.get('do_now') else 0)
+    if result.get('do_now'):
+        sys.exit(3)
+    if not result['open_reachable'] or result.get('open_unreadable'):
+        sys.exit(2)
