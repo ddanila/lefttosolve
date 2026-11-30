@@ -841,3 +841,26 @@ assembly imports the checked splits and exposes `certified`. The
 four-block rectangle certificate compiled through assembly. At eight
 blocks the staged literal data, the prefix through six blocks, and the
 6-by-2 split compiled locally.
+
+The staged prefix through seven blocks also passed locally in 104.97 s
+at 13.39 GiB. The 1-by-7 and 7-by-1 terminal splits passed separately
+in about 178 s each. These measurements exceed the official memory target.
+
+An independent enumeration by root operation gives the following
+partition. A word is classified by all root operations that generate it.
+
+| Blocks | Width | Concatenation only | Shuffle only | Both |
+| --- | --- | --- | --- | --- |
+| 8 | 6 | 3,921 | 4,861 | 144 |
+| 8 | 7 | 4,007 | 4,861 | 144 |
+| 9 | 6 | 21,159 | 19,934 | 337 |
+| 9 | 7 | 20,987 | 20,106 | 337 |
+
+At nine blocks the widths differ in the two exclusive classes by 172
+in opposite directions. Every first-ten root has the same number of
+outputs rejected by later roots at both widths except the split-one and
+split-two concatenations. The split-one rejection count rises by 430
+when going from width six to seven, and split two falls by 86. The
+split-one shuffle has exactly 2,312 rejected outputs at both widths, so
+its assigned contribution changes by exactly the eight-block difference.
+These are numerical checks and the corresponding Lean certificates remain open.
