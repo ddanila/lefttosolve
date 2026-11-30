@@ -123,16 +123,100 @@ theorem ordered
 end FaroWidthSixOrderedRows""")
 
 
+def emit_sparse_cache():
+    page_size = 64
+    key_bits = 4 * 7 * 7
+    words = sorted(patterns(7, 7))
+    # The ten busiest pages during the full width-seven root duplicate check.
+    pages = (0, 1, 2, 3, 4, 5, 6, 10, 11, 19)
+    page_count = (len(words) + page_size - 1) // page_size
+    slots = {page: index + 1 for index, page in enumerate(pages)}
+    print("""import FaroWidthSevenCache
+
+open A394819 FaroNineRecursiveChildrenW7
+
+namespace FaroWidthSevenSparseCache
+""")
+    print(f"private def slots : Array Nat := #[{', '.join(str(slots.get(p, 0)) for p in range(page_count))}]")
+    print("private def payloads : Array Nat := #[0,")
+    for page in pages:
+        group = words[page * page_size:(page + 1) * page_size]
+        assert len(group) == page_size
+        keys = [sum(label << (4 * index) for index, label in enumerate(word)) for word in group]
+        payload = sum(key << (key_bits * index) for index, key in enumerate(keys))
+        print(f"  {payload:#x}" + ("]" if page == pages[-1] else ","))
+    print(f"""
+private def pageKey (page offset : Nat) : Nat :=
+  (payloads[slots[page]!]! >>> ({key_bits} * offset)) % 2^{key_bits}
+
+private def fallback :=
+  ordinalEncodedKeyAtCached 7 6 fields FaroWidthSevenCache.key 7 7
+
+def key (blocks index : Nat) : Nat :=
+  if blocks ≤ 6 then FaroWidthSevenCache.key blocks index
+  else if slots[index / {page_size}]! = 0 then fallback index
+  else pageKey (index / {page_size}) (index % {page_size})
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem pageChecked (page : Nat) (bound : page < {page_count}) (hit : slots[page]! ≠ 0) :
+    (List.range {page_size}).all (fun offset =>
+      pageKey page offset == fallback (page * {page_size} + offset)) = true := by
+  interval_cases page <;> first | exact (hit (by decide)).elim | decide +kernel
+
+theorem checked (blocks index : Nat) (positive : 1 < blocks) (small : blocks ≤ 7)
+    (inside : index < (fields[blocks]!).1) :
+    key blocks index = ordinalEncodedKeyAt 7 fields blocks blocks index := by
+  by_cases h : blocks ≤ 6
+  · exact (if_pos h).trans (FaroWidthSevenCache.checked blocks index positive h inside)
+  have eq : blocks = 7 := by omega
+  subst blocks
+  have fallbackEq : fallback index = ordinalEncodedKeyAt 7 fields 7 7 index :=
+    ordinalEncodedKeyAtCached_eq 7 6 fields FaroWidthSevenCache.key FaroWidthSevenCache.checked
+      7 7 index (by decide)
+  change index < {len(words)} at inside
+  unfold key
+  rw [if_neg (by decide : ¬ 7 ≤ 6)]
+  split
+  · exact fallbackEq
+  · rename_i hit
+    have eq := beq_iff_eq.mp (List.all_eq_true.mp
+      (pageChecked (index / {page_size}) (by omega) hit) (index % {page_size})
+      (List.mem_range.mpr (Nat.mod_lt _ (by decide))))
+    rw [Nat.mul_comm (index / {page_size}), Nat.div_add_mod] at eq
+    exact eq.trans fallbackEq
+
+def join (blocks : Nat) : Nat → Nat :=
+  packedJoinAtOrdinalWith 7 blocks (ordinalEncodedRowSize fields)
+    (ordinalEncodedKeyAtCached 7 7 fields key (blocks-1))
+
+theorem join_eq (blocks ordinal : Nat) :
+    join blocks ordinal =
+      packedJoinAtOrdinalWith 7 blocks (ordinalEncodedRowSize fields)
+        (ordinalEncodedKeyAt 7 fields (blocks-1)) ordinal := by
+  unfold join
+  apply packedJoinAtOrdinalWith_key_congr
+  intro size _ smaller index
+  exact ordinalEncodedKeyAtCached_eq 7 7 fields key checked (blocks-1) size index (by omega)
+
+end FaroWidthSevenSparseCache""")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("width", type=int, choices=(6, 7))
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--cache", action="store_true", help="emit a checked cache through six blocks")
     mode.add_argument("--order-checks", action="store_true", help="emit width-six child ordering checks")
+    mode.add_argument("--sparse-cache", action="store_true", help="emit hot width-seven child cache pages")
     args = parser.parse_args()
     if args.order_checks:
         if args.width != 6:
             parser.error("--order-checks requires width 6")
         emit_order_checks()
+    elif args.sparse_cache:
+        if args.width != 7:
+            parser.error("--sparse-cache requires width 7")
+        emit_sparse_cache()
     else:
         (emit_cache if args.cache else emit)(args.width)

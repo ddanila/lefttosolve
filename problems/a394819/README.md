@@ -2007,6 +2007,13 @@ most frequently read 64-entry pages account for 2,223 accesses.
 This gives a candidate for a partial cache within the space freed
 by the compressed target data. Its resource cost is unmeasured.
 
+Run `generate_compact_ordinal_children.py 7 --sparse-cache`
+to reproduce the ten pages. Lean verified every cached key
+and proved that the partial cache gives the same join result at
+every ordinal, including when the evaluator falls back on a
+cache miss. The generated module is 33,962 bytes. The running
+compressed check uses the earlier cache.
+
 The capped timing diagnostic recorded 22 min 15 s for width-six
 ordering. It entered width-seven ordering before the diagnostic
 timeout. Its timings come from the instrumented Lean run rather
