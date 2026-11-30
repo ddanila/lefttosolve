@@ -1661,3 +1661,9 @@ retains that ordinal once. The first eight width-six chunks
 assembled into one distinct representative prefix in 6.37 s at
 6,846,904 KiB. This avoids decoding and dropping a prefix of
 the full representative list for each ordering check.
+
+Lean verified membership of all concrete nine-block child inputs
+against the packed enumerator at both widths. It also checked the
+global ordinal bounds of 56,876 and 57,220. These staged modules
+use the earlier child-row certificates and take about 7.5 s each,
+with only the three standard Lean axioms.
