@@ -539,3 +539,15 @@ roots was stopped at about 17.4 GiB even with this ordering. A
 kernel in 27.33 seconds and peaked at 11.3 GiB. It generated its
 own six-block tables. Batching needs separately certified child data to
 avoid paying that table-generation cost in every batch.
+
+A packed checkpoint now supplies the four child rows. Lean proves
+that decoding a certified duplicate-free key row gives precisely
+the original word row up to permutation, and that permuting any
+of the four rows preserves the overlap count. It also verifies
+additivity over batches on either input side. At width six the
+kernel checked a 16-entry batch with two overlaps in 6.41 seconds,
+peaking at 6.8 GiB. The evaluator returned 216 for the full balanced
+overlap. That full count still needs a kernel certificate.
+The end-to-end width-six check of the decoded rows and their
+connection to the original overlap passed locally in 44.71
+seconds at 9.5 GiB.
