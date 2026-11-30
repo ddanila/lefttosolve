@@ -1799,3 +1799,9 @@ prove that the encoded rows cover every canonical child key
 through eight blocks. The assembled proof uses only the three
 standard axioms. A width-seven nine-block sample of 480
 duplicate checks passed in 35.89 s under the 6 GiB scope.
+
+A generated standalone draft weighs 521,710 bytes, below the
+512 KiB limit. It passes the platform lint script with a local
+catalogue entry for the exact pending statement. The statement
+is still pending, so that catalogue entry is for testing only.
+The first full compilation under a 6 GiB cap is running.
