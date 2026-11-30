@@ -44,7 +44,7 @@ Queue of next problems: [CANDIDATES.md](CANDIDATES.md).
 
 ## In progress
 
-- **A330744 — disproof in progress.** Started 30 Nov at 19:45 UTC with a one-day time box. Independent exact enumerations found the missing divisor count 7,680. Lean checked all three numeric facts and the deduction in separate kernel runs under memory caps. The official checker accepted the complete disproof in 100 seconds with only the allowed axioms. The fork submission is in progress. [Counterexample notes](problems/a330744/README.md).
+- **A330744 — disproof in progress.** Started 30 Nov at 19:45 UTC with a one-day time box. Independent exact enumerations found the missing divisor count 7,680. Lean checked all three numeric facts and the deduction in separate kernel runs under memory caps. The official checker accepted the complete disproof in 100 seconds with only the allowed axioms. The checked fork branch is at `d6b51c6ee2`. GitHub returned errors on PR creation, and another author filed the same disproof as [#163086](https://github.com/lefttosolve2/open-math-agents/pull/163086). The length comparison is pending. [Counterexample notes](problems/a330744/README.md).
 
 - **MO 235236 — full proof accepted by the platform checker.** Both conjuncts passed against the exact merged [statement #117803](https://github.com/lefttosolve2/open-math-agents/pull/117803), with only the allowed axioms. The verified fork commit `1d9af164b1` was filed as [proof PR #163028](https://github.com/lefttosolve2/open-math-agents/pull/163028). [Proof notes](problems/mo-235236/README.md).
 
