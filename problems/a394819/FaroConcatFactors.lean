@@ -165,24 +165,38 @@ theorem checkOrdinalConcatPair_sound (width : Nat) (fields : Array (Nat × Nat �
   · contradiction
 
 /-- Check duplicates structurally when possible and evaluate the remaining pairs. -/
-def checkRecursiveJoinDuplicates (width blocks : Nat) (fields : Array (Nat × Nat × Nat))
-    (pairs : List (Nat × Nat)) : Bool :=
-  let join := packedJoinAtOrdinalWith width blocks (ordinalEncodedRowSize fields)
-    (ordinalEncodedKeyAt width fields (blocks-1))
+def checkOrdinalJoinDuplicatesWith (fields : Array (Nat × Nat × Nat)) (blocks : Nat)
+    (join : Nat → Nat) (pairs : List (Nat × Nat)) : Bool :=
   pairs.all fun pair => checkOrdinalConcatPair fields blocks pair ||
     (join pair.1 == join pair.2)
 
-theorem checkRecursiveJoinDuplicates_sound (width blocks : Nat)
-    (fields : Array (Nat × Nat × Nat)) (pairs : List (Nat × Nat))
-    (checked : checkRecursiveJoinDuplicates width blocks fields pairs = true) :
-    checkDuplicateJoinOrdinals (packedJoinAtOrdinalWith width blocks (ordinalEncodedRowSize fields)
-      (ordinalEncodedKeyAt width fields (blocks-1))) pairs = true := by
+theorem checkOrdinalJoinDuplicatesWith_sound (width blocks : Nat)
+    (fields : Array (Nat × Nat × Nat)) (join : Nat → Nat)
+    (agree : ∀ ordinal, join ordinal = packedJoinAtOrdinalWith width blocks (ordinalEncodedRowSize fields)
+      (ordinalEncodedKeyAt width fields (blocks-1)) ordinal)
+    (pairs : List (Nat × Nat)) (checked : checkOrdinalJoinDuplicatesWith fields blocks join pairs = true) :
+    checkDuplicateJoinOrdinals join pairs = true := by
   apply List.all_eq_true.mpr
   intro pair member
   have valid := List.all_eq_true.mp checked pair member
   simp only [Bool.or_eq_true] at valid
   rcases valid with structural | evaluated
-  · exact beq_iff_eq.mpr (checkOrdinalConcatPair_sound width fields blocks pair structural)
+  · apply beq_iff_eq.mpr
+    rw [agree, agree]
+    exact checkOrdinalConcatPair_sound width fields blocks pair structural
   · exact evaluated
+
+def checkRecursiveJoinDuplicates (width blocks : Nat) (fields : Array (Nat × Nat × Nat))
+    (pairs : List (Nat × Nat)) : Bool :=
+  checkOrdinalJoinDuplicatesWith fields blocks
+    (packedJoinAtOrdinalWith width blocks (ordinalEncodedRowSize fields)
+      (ordinalEncodedKeyAt width fields (blocks-1))) pairs
+
+theorem checkRecursiveJoinDuplicates_sound (width blocks : Nat)
+    (fields : Array (Nat × Nat × Nat)) (pairs : List (Nat × Nat))
+    (checked : checkRecursiveJoinDuplicates width blocks fields pairs = true) :
+    checkDuplicateJoinOrdinals (packedJoinAtOrdinalWith width blocks (ordinalEncodedRowSize fields)
+      (ordinalEncodedKeyAt width fields (blocks-1))) pairs = true :=
+  checkOrdinalJoinDuplicatesWith_sound width blocks fields _ (fun _ => rfl) pairs checked
 
 end A394819
