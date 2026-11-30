@@ -1700,3 +1700,12 @@ roughly 7.2 million KiB peak RSS. Lean proves that shifting
 directly to a fixed-width field gives the same mapped key as
 the corresponding entry in the decoded list. The compact child
 rows still need to be integrated with the full count proof.
+
+Lean certified exact membership of the compact eight-block
+child rows at both widths by comparing representative ordinal
+bitmaps. It also proved that each on-demand child lookup agrees
+with the corresponding decoded array entry, and that the
+nine-block evaluator agrees for every ordinal. The staged
+modules took 8.87 s and 8.84 s and use only the three standard
+Lean axioms. The running nine-block batches still use the
+original candidate chunks.
