@@ -1870,3 +1870,9 @@ non-base entries for each width and proved that the cached
 evaluator agrees at every nine-block join ordinal. The
 474,987-byte standalone draft uses the width-six cache and
 passes lint. Its platform check is running.
+
+Pass `--cache` to the root generator, along with `--checks`
+when generating the verification module, to reproduce the
+root checks used by the two-cache draft. Its source is
+499,029 bytes. Using the width-seven cache cut the mixed
+duplicate benchmark from 20.72 s to 16.01 s.

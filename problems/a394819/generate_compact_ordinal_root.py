@@ -21,13 +21,19 @@ def duplicate_chunks(duplicates):
         yield f"dupChunk {first} {last - first + 1} {len(batch)} {targets:#x}"
 
 
-def emit(width):
+def emit(width, use_cache):
     children = f"FaroNineRecursiveChildrenW{width}"
     namespace = f"FaroCompactRootGroupsW{width}"
     count, reps, duplicates = ordinal_certificate(9, width)
-    print(f"import {children}\n\nopen A394819 {children}\nnamespace {namespace}\n")
+    print(f"import {children}")
+    cache = f"FaroWidth{'Six' if width == 6 else 'Seven'}Cache"
+    if use_cache:
+        print(f"import {cache}")
+    print(f"\nopen A394819 {children}\nnamespace {namespace}\n")
     print(f"def eval := packedJoinAtOrdinalWith {width} 9 (ordinalEncodedRowSize fields)")
-    print(f"  (ordinalEncodedKeyAt {width} fields 8)\n")
+    lookup = (f"ordinalEncodedKeyAtCached {width} 6 fields {cache}.key 8"
+              if use_cache else f"ordinalEncodedKeyAt {width} fields 8")
+    print(f"  ({lookup})\n")
 
     if width == 6:
         print("def repChunk (first count payload : Nat) : List Nat :=")
@@ -56,7 +62,7 @@ def emit(width):
     print(f"\nend {namespace}")
 
 
-def emit_checks(width):
+def emit_checks(width, use_cache):
     namespace = f"FaroCompactRootVerifyW{width}"
     print(f"import FaroCompactRootGroupsW{width}")
     print("import FaroOrdinalBridge")
@@ -68,6 +74,8 @@ def emit_checks(width):
     if width == 6:
         print("def valid := fun (chunk : List Nat) => decide "
               "((chunk.map (fun o => packedLexKey 54 (eval o))).IsChain (· < ·))")
+    elif use_cache:
+        print("def valid := checkOrdinalJoinDuplicatesWith fields 9 eval")
     else:
         print("def valid := checkRecursiveJoinDuplicates 7 9 fields")
 
@@ -96,9 +104,13 @@ theorem ordered : (representatives.map (fun o => packedLexKey 54 (eval o))).IsCh
     else:
         print("""def duplicates := chunks.flatten
 theorem checked : checkDuplicateJoinOrdinals eval duplicates = true :=
-  checkDuplicateJoinOrdinals_flatten _ _ (fun chunk member =>
-    checkRecursiveJoinDuplicates_sound 7 9 fields chunk (chunk_checked chunk member))
-theorem sources : joinOrdinalMask (duplicates.map Prod.fst) = sourceMask := by decide +kernel
+  checkDuplicateJoinOrdinals_flatten _ _ (fun chunk member =>""")
+        if use_cache:
+            print("""    checkOrdinalJoinDuplicatesWith_sound 7 9 fields eval FaroWidthSevenCache.eval_eq chunk
+      (chunk_checked chunk member))""")
+        else:
+            print("    checkRecursiveJoinDuplicates_sound 7 9 fields chunk (chunk_checked chunk member))")
+        print("""theorem sources : joinOrdinalMask (duplicates.map Prod.fst) = sourceMask := by decide +kernel
 theorem targets : duplicates.all (fun p => decide (p.2 < 57220) && !sourceMask.testBit p.2) = true := by decide +kernel
 theorem retained : ((List.range 57220).filter (fun o => !sourceMask.testBit o)).length = 41430 := by decide +kernel""")
     print(f"end {namespace}")
@@ -108,5 +120,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("width", type=int, choices=(6, 7))
     parser.add_argument("--checks", action="store_true", help="emit the verification module")
+    parser.add_argument("--cache", action="store_true", help="use the verified child cache")
     args = parser.parse_args()
-    (emit_checks if args.checks else emit)(args.width)
+    (emit_checks if args.checks else emit)(args.width, args.cache)
