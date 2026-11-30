@@ -982,3 +982,10 @@ The width-six eight-block row is being checked by split. Lean
 verifies that the candidate membership test depends only on the
 certified smaller rows, so the eight-block proof can repartition
 those rows without repeating their certification.
+
+All seven width-six eight-block rectangle splits passed locally,
+and Lean assembled their 49 output lists. The union check is still
+running. To reuse the paired certificate for width seven, Lean now
+proves that a list covering the right projection is exact when its
+length equals the true count. The eight-block count difference can
+supply that length once the width-six row is certified.

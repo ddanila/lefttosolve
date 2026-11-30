@@ -161,4 +161,30 @@ theorem packedPairTable_rightUnique_of_buckets {width width' n modulus : ℕ}
     (fun _ h => (generated_label_lt hw hy.1.1 h).trans_le hb)
     ((fullLabelWords_length hw hx.1).trans (fullLabelWords_length hw hy.1).symm) he
 
+/-- A cover of the paired outputs covers the right projection. Its size can certify exactness. -/
+theorem packedJoin_rightProjection_exact {width width' n modulus : ℕ}
+    (hw : 0 < width) (hw' : 0 < width') (hn : 0 < n) (hb : n ≤ 16)
+    (buckets : Array (List PackedPair)) (row : List ℕ)
+    (hcover : ∀ pair ∈ (packedPairTable width width' n)[n]!,
+      pair ∈ buckets[pair.2 % modulus]!)
+    (hproj : ∀ key, ∀ pair ∈ buckets[key % modulus]!, pair.2 = key → key ∈ row)
+    (hlen : row.length = packedJoinCount n width') :
+    ∀ key, key ∈ (packedJoinTable width' n)[n]! ↔ key ∈ row := by
+  let original := (packedJoinTable width' n)[n]!
+  have hsubset : original.toFinset ⊆ row.toFinset := by
+    intro key hm
+    obtain ⟨word, hwmem, rfl⟩ :=
+      (mem_packedJoinTable hw' n hn hb key).mp (List.mem_toFinset.mp hm)
+    obtain ⟨other, hp⟩ := (pairedPatterns_right hw hw' word).mpr hwmem
+    let pair := packPair (other,word)
+    have hpair : pair ∈ (packedPairTable width width' n)[n]! :=
+      (mem_packedPairTable hw hw' n hn hb pair).mpr ⟨_, hp, rfl⟩
+    exact List.mem_toFinset.mpr (hproj _ pair (hcover pair hpair) rfl)
+  have hcard : row.toFinset.card ≤ original.toFinset.card := by
+    rw [List.toFinset_card_of_nodup (packedJoinTable_nodup width' n)]
+    exact (List.toFinset_card_le row).trans_eq hlen
+  have he := Finset.eq_of_subset_of_card_le hsubset hcard
+  intro key
+  simpa only [List.mem_toFinset] using Iff.of_eq (congrArg (fun s : Finset ℕ => key ∈ s) he)
+
 end A394819
