@@ -12,6 +12,47 @@ def rootContributionOn (width : ℕ) (row : ℕ → List (List ℕ)) (root : Roo
       rootAcceptedFrom width root.left other.left other.right root.shuffle other.shuffle
         (row other.left) (row other.right) left right)).sum
 
+/-- Count a child rectangle using packed buckets for each later root's children. -/
+def rootContributionPacked (width modulus : ℕ) (buckets : ℕ → Array (List ℕ))
+    (root : RootChoice) (later : List RootChoice) (lefts rights : List (List ℕ)) : ℕ :=
+  (lefts.map fun left => rights.countP fun right =>
+    !(later.any fun other =>
+      rootAcceptedFromUsing width root.left other.left other.right root.shuffle other.shuffle
+        (rootAcceptedPackedOn width other.left other.right modulus other.shuffle
+          (buckets other.left) (buckets other.right)) left right)).sum
+
+theorem rootContributionPacked_eq {width modulus bound : ℕ} (hw : 0 < width) (hb : bound ≤ 16)
+    (row : ℕ → List (List ℕ)) (buckets : ℕ → Array (List ℕ))
+    (hrow : ∀ n, (row n).Perm (patternTable width n)[n]!)
+    (hkeys : ∀ n, 0 < n → n ≤ bound → ∀ key,
+      key ∈ (buckets n)[key % modulus]! ↔ key ∈ (packedJoinTable width n)[n]!)
+    (root : RootChoice) (later : List RootChoice)
+    (hlegal : ∀ other ∈ later, other.legal ∧ other.left ≤ bound ∧ other.right ≤ bound)
+    (lefts rights : List (List ℕ)) :
+    rootContributionPacked width modulus buckets root later lefts rights =
+      rootContributionOn width row root later lefts rights := by
+  unfold rootContributionPacked rootContributionOn
+  congr 1
+  apply List.map_congr_left
+  intro left _
+  apply List.countP_congr
+  intro right _
+  refine Bool.eq_iff_iff.mp (congrArg Bool.not (Bool.eq_iff_iff.mpr ?_))
+  simp only [List.any_eq_true]
+  apply exists_congr
+  intro other
+  apply and_congr_right
+  intro hm
+  obtain ⟨⟨hl, hr, _⟩, hlb, hrb⟩ := hlegal other hm
+  have hlookup : rootAcceptedPackedOn width other.left other.right modulus other.shuffle
+      (buckets other.left) (buckets other.right) =
+      rootAcceptedOn width other.left other.right other.shuffle (row other.left) (row other.right) := by
+    funext word
+    rw [rootAcceptedPackedOn_eq hw hl hr (hlb.trans hb) (hrb.trans hb) _ _ _
+      (hkeys _ hl hlb) (hkeys _ hr hrb), rootAccepted,
+      rootAcceptedOn_congr width other.left other.right other.shuffle (hrow _) (hrow _)]
+  rw [rootAcceptedFrom, hlookup]
+
 theorem rootContributionOn_eq_countP {width : ℕ} (hw : 0 < width)
     (row : ℕ → List (List ℕ)) (root : RootChoice) (later : List RootChoice)
     (hlegal : ∀ other ∈ later, other.legal)

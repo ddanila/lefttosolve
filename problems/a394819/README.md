@@ -904,3 +904,10 @@ residue bucket and a round-trip check on the packed key. On the same
 1-by-5 versus 5-by-1 sample with literal child rows, the packed and
 decoded variants both certified 23 overlaps. The packed variant took
 7.48 s at 6.69 GiB and the decoded variant took 8.38 s at 6.73 GiB.
+
+The nine-block rectangle counter can now use those packed lookups
+while retaining the early mask test. Lean proves the same contribution
+as with certified decoded child rows. A width-six sample compared the
+3-by-6 and 6-by-3 shuffle roots using 32 candidate pairs, with 16
+accepted by the later root. The decoded check took 16.08 s at 6.93 GiB.
+The packed check took 7.29 s at 6.51 GiB and gave the same count.

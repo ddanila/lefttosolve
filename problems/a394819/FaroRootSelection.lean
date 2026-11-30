@@ -280,13 +280,17 @@ theorem rootAccepted_spec {width i j : ℕ} (hw : 0 < width) (hi : 0 < i) (hj : 
   exact ⟨fun ⟨he, hl, hr⟩ => ⟨hl, hr, he⟩, fun ⟨hl, hr, he⟩ => ⟨he, hl, hr⟩⟩
 
 /-- Reject a candidate whose labels cross the alternate root mask before checking its children. -/
-def rootAcceptedFrom (width i k l : ℕ) (first second : Bool)
-    (nextLefts nextRights : List (List ℕ)) (left right : List ℕ) : Bool :=
+def rootAcceptedFromUsing (width i k l : ℕ) (first second : Bool)
+    (accepts : List ℕ → Bool) (left right : List ℕ) : Bool :=
   let raw := if first then faroSequential left (right.map (· + i))
     else canonicalRootOutput i false left right
   maskSeparates raw (rootMask k l width second) &&
-    rootAcceptedOn width k l second nextLefts nextRights
-      (if first then canonicalSequential raw else raw)
+    accepts (if first then canonicalSequential raw else raw)
+
+def rootAcceptedFrom (width i k l : ℕ) (first second : Bool)
+    (nextLefts nextRights : List (List ℕ)) (left right : List ℕ) : Bool :=
+  rootAcceptedFromUsing width i k l first second
+    (rootAcceptedOn width k l second nextLefts nextRights) left right
 
 theorem rootAcceptedFrom_eq {width i k l : ℕ} (hw : 0 < width)
     (hk : 0 < k) (hl : 0 < l) (first second : Bool)
@@ -311,13 +315,13 @@ theorem rootAcceptedFrom_eq {width i k l : ℕ} (hw : 0 < width)
     exact maskSeparates_of_tag _ _
   cases first with
   | false =>
-    simp only [rootAcceptedFrom, Bool.false_eq_true, if_false]
+    simp only [rootAcceptedFrom, rootAcceptedFromUsing, Bool.false_eq_true, if_false]
     cases h : rootAcceptedOn width k l second nextLefts nextRights
         (canonicalRootOutput i false left right)
     · simp
     · simpa only [Bool.and_true] using hmask _ h
   | true =>
-    simp only [rootAcceptedFrom, canonicalRootOutput, if_true]
+    simp only [rootAcceptedFrom, rootAcceptedFromUsing, canonicalRootOutput, if_true]
     let raw := faroSequential left (right.map (· + i))
     let word := canonicalSequential raw
     change (maskSeparates raw (rootMask k l width second) &&
