@@ -1931,5 +1931,8 @@ words. Lean also verifies that strict order among one operand's
 first-appearance indices lifts to the shared index list, including
 when the larger label is fresh. The normalization lemma now uses the
 filtered common prefix to decide the order at the first differing
-output position. The remaining shuffle step is to identify that
-position and its filtered prefix from the two input words.
+output position. Lean now lifts that difference from the variable
+operand to the full interleaving when the operand tags agree and the
+complementary operand is fixed. The remaining shuffle step is to
+derive these hypotheses for the two Faro outputs and their canonical
+input words.

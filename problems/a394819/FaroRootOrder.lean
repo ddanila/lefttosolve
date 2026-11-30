@@ -126,4 +126,67 @@ theorem canonicalSequential_lex_at_filtered_difference (keep : ℕ → Bool)
   apply idxOf_lt_of_filter_idxOf_lt keep keepB
   simpa only [eraseDups_filter_labels] using ordered
 
+/-- Equal operand tags and a fixed complementary operand lift a common
+prefix with two next labels to the two full interleavings. -/
+theorem interleaving_first_difference (keep : ℕ → Bool)
+    {left right operandPre tail nextTail : List ℕ} {a b : ℕ}
+    (tags : left.map keep = right.map keep)
+    (fixed : left.filter (fun x => !keep x) = right.filter (fun x => !keep x))
+    (projectLeft : left.filter keep = operandPre ++ a :: tail)
+    (projectRight : right.filter keep = operandPre ++ b :: nextTail) :
+    ∃ pre rest nextRest, left = pre ++ a :: rest ∧ right = pre ++ b :: nextRest ∧
+      pre.filter keep = operandPre ∧ keep b = true := by
+  induction left generalizing right operandPre with
+  | nil =>
+    have lengthEq := congrArg List.length projectLeft
+    simp at lengthEq
+  | cons x xs ih =>
+    cases right with
+    | nil => simp at tags
+    | cons y ys =>
+      simp only [List.map_cons, List.cons.injEq] at tags
+      obtain ⟨sameTag, sameTags⟩ := tags
+      cases hx : keep x with
+      | false =>
+        have hy : keep y = false := sameTag.symm.trans hx
+        simp only [List.filter_cons, hx, hy, Bool.not_false, if_true, List.cons.injEq] at fixed
+        obtain ⟨rfl, sameFixed⟩ := fixed
+        simp only [List.filter_cons, hx, Bool.false_eq_true, if_false] at projectLeft projectRight
+        obtain ⟨pre, rest, nextRest, hl, hr, hp, hb⟩ :=
+          ih sameTags sameFixed projectLeft projectRight
+        exact ⟨x :: pre, rest, nextRest, congrArg (x :: ·) hl, congrArg (x :: ·) hr,
+          by simp [hx, hp], hb⟩
+      | true =>
+        have hy : keep y = true := sameTag.symm.trans hx
+        simp only [List.filter_cons, hx, hy, Bool.not_true, Bool.false_eq_true, if_false] at fixed
+        simp only [List.filter_cons, hx, hy, if_true] at projectLeft projectRight
+        cases operandPre with
+        | nil =>
+          simp only [List.nil_append, List.cons.injEq] at projectLeft projectRight
+          obtain ⟨rfl, _⟩ := projectLeft
+          obtain ⟨rfl, _⟩ := projectRight
+          exact ⟨[], xs, ys, rfl, rfl, rfl, hy⟩
+        | cons z zs =>
+          simp only [List.cons_append, List.cons.injEq] at projectLeft projectRight
+          obtain ⟨rfl, pl⟩ := projectLeft
+          obtain ⟨rfl, pr⟩ := projectRight
+          obtain ⟨pre, rest, nextRest, hl, hr, hp, hb⟩ := ih sameTags fixed pl pr
+          exact ⟨y :: pre, rest, nextRest, congrArg (y :: ·) hl, congrArg (y :: ·) hr,
+            by simp [hy, hp], hb⟩
+
+/-- Normalized interleavings can be ordered by the first differing
+label of one operand when the other operand is fixed. -/
+theorem canonicalSequential_interleaving_lex (keep : ℕ → Bool)
+    {left right operandPre tail nextTail : List ℕ} {a b : ℕ}
+    (tags : left.map keep = right.map keep)
+    (fixed : left.filter (fun x => !keep x) = right.filter (fun x => !keep x))
+    (projectLeft : left.filter keep = operandPre ++ a :: tail)
+    (projectRight : right.filter keep = operandPre ++ b :: nextTail)
+    (ordered : operandPre.eraseDups.idxOf a < operandPre.eraseDups.idxOf b) :
+    List.Lex (· < ·) (canonicalSequential left) (canonicalSequential right) := by
+  obtain ⟨pre, rest, nextRest, rfl, rfl, projectedPre, keepB⟩ :=
+    interleaving_first_difference keep tags fixed projectLeft projectRight
+  apply canonicalSequential_lex_at_filtered_difference keep pre rest nextRest keepB
+  simpa only [projectedPre] using ordered
+
 end A394819
