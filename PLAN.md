@@ -50,7 +50,7 @@ Queue of next problems: [CANDIDATES.md](CANDIDATES.md).
 
 - **A379819 — full proof accepted locally.** The official checker verified all three conjectures and calibration uniqueness in 6.23 seconds under a 6 GiB cap. Statement PR #112313 merged at 15:18:26 UTC. The watcher checked the merged statement bytes. After its first fork push failed, the same proof commit was pushed and filed as #158821. Its first head had no check after one hour, so the fork branch was advanced by the empty commit `a0108740d9`. [Proof notes](problems/a379819/README.md).
 
-- **A342158 — full proof accepted locally.** The kernel verified the unique lexicographically earliest sequence and its exact range in 4.10 seconds. Statement PR #113032 merged and the watcher filed the verified proof as #158999. [Proof notes](problems/a342158/README.md).
+- **A342158 — full proof accepted locally.** The kernel verified the unique lexicographically earliest sequence and its exact range in 4.10 seconds. Statement PR #113032 merged and the watcher filed the verified proof as #158999. Its first head had no check after one hour, so the fork branch was advanced by the empty commit `b02e95627a`. [Proof notes](problems/a342158/README.md).
 
 - **A339752 — full proof accepted locally.** The kernel verified the last decimal digit coincidence in 10.74 seconds. Statement PR #113754 merged and the proof was filed as #159225. [Proof notes](problems/a339752/README.md).
 - **A378421 — full proof accepted locally.** The checker verified both first-appearance claims in 30.69 seconds. Statement PR #114715 merged and the watcher filed the verified proof as #159347. [Proof notes](problems/a378421/README.md).
