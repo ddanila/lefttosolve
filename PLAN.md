@@ -24,7 +24,7 @@ Run `python3 scripts/status.py --todo` before any proof work; it lists the watch
 
 The merger serves pull requests in filing order. Use `python3 scripts/status.py --todo` for the current frontier and for heads eligible for a one-time refresh.
 
-Six statement heads got one empty-commit refresh at 10:48–10:50 UTC on 30 Nov after verifying that their previous heads had no checks. The new heads are A336035 `f8d871476c`, A378421 `23caf06c6a`, A339752 `8577c0c80d`, A342158 `8ad185a0b2`, A326169 `0cd4f10dcd`, and A379819 `64296e1e5d`. Their statement files are unchanged and their proof watchers are running.
+Six statement heads got one empty-commit refresh at 10:48–10:50 UTC on 30 Nov after verifying that their previous heads had no checks. The new heads are A336035 `f8d871476c`, A378421 `23caf06c6a`, A339752 `8577c0c80d`, A342158 `8ad185a0b2`, A326169 `0cd4f10dcd`, and A379819 `64296e1e5d`. Their statement files are unchanged and their proof watchers are running. At 11:52 UTC, three of those heads were over an hour old and still had no checks. They advanced without file changes to A378421 `5049b86bf2`, A326169 `42c7f75175`, and A379819 `8ea55b80d1`.
 
 | Problem | Pull request | Wait at 490/h | Rivals | Next action |
 | --- | --- | --- | --- | --- |
