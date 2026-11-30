@@ -624,3 +624,11 @@ summing all rectangles gives the original contribution, and
 that equality of the two nine-block sums refutes the strict
 growth clause in the pending statement. The full batch values
 still need kernel verification.
+
+Lean reduces the final two root contributions to two copies of
+the eight-block count. Neither requires scanning nine-block
+outputs. Independent enumeration gives 8,926 and 9,012 words at
+widths six and seven, respectively. The remaining ten roots
+give 23,578 and 23,406. The proof now reduces strict-growth
+refutation to certifying the eight-block difference of 86 and
+the opposite difference of 172 in the first ten contributions.

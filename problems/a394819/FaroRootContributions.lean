@@ -83,6 +83,46 @@ def rootCountsOn (width : ℕ) (row : ℕ → List (List ℕ)) : List RootChoice
     rootContributionOn width row root (rest.filter (rootPairCompatible width root))
       (row root.left) (row root.right) :: rootCountsOn width row rest
 
+theorem rootContributionOn_no_later (width : ℕ) (row : ℕ → List (List ℕ))
+    (root : RootChoice) (lefts rights : List (List ℕ)) :
+    rootContributionOn width row root [] lefts rights = lefts.length * rights.length := by
+  simp only [rootContributionOn, List.any_nil, Bool.not_false, List.countP_true]
+  change (lefts.map (Function.const _ rights.length)).sum = _
+  rw [List.map_const, List.sum_replicate]
+  rfl
+
+theorem rootCountsOn_drop (width : ℕ) (row : ℕ → List (List ℕ))
+    (roots : List RootChoice) (n : ℕ) :
+    (rootCountsOn width row roots).drop n = rootCountsOn width row (roots.drop n) := by
+  induction n generalizing roots with
+  | zero => rfl
+  | succ n ih =>
+    cases roots with
+    | nil => simp [rootCountsOn]
+    | cons root rest => exact ih rest
+
+/-- The last two nine-block roots have no compatible later root. -/
+theorem nineBlock_terminalRootCounts {width : ℕ} (hw : width = 6 ∨ width = 7)
+    (row : ℕ → List (List ℕ)) (hrow : ∀ n, (row n).Perm (patternTable width n)[n]!) :
+    (rootCountsOn width row (rootsFor 9)).drop 10 =
+      [patternCount 8 width, patternCount 8 width] := by
+  have hroots : (rootsFor 9).drop 10 = [⟨8,1,false⟩, ⟨8,1,true⟩] := rfl
+  have hno : rootPairCompatible width ⟨8,1,false⟩ ⟨8,1,true⟩ = false := by
+    rcases hw with rfl | rfl <;> decide +kernel
+  have hright : (row 1).length = 1 := (hrow 1).length_eq
+  have hleft : (row 8).length = patternCount 8 width := (hrow 8).length_eq
+  rw [rootCountsOn_drop, hroots]
+  simp [rootCountsOn, hno, rootContributionOn_no_later, hright, hleft]
+
+theorem nineBlock_count_eq_firstTen_add_terminal {width : ℕ} (hw : width = 6 ∨ width = 7)
+    (row : ℕ → List (List ℕ)) (hrow : ∀ n, (row n).Perm (patternTable width n)[n]!) :
+    (rootCountsOn width row (rootsFor 9)).sum =
+      ((rootCountsOn width row (rootsFor 9)).take 10).sum + 2 * patternCount 8 width := by
+  have hsplit := congrArg List.sum (List.take_append_drop 10 (rootCountsOn width row (rootsFor 9)))
+  simp only [List.sum_append, nineBlock_terminalRootCounts hw row hrow, List.sum_cons,
+    List.sum_nil, Nat.add_zero] at hsplit
+  rw [← hsplit, two_mul]
+
 theorem rootCountsOn_eq {width : ℕ} (hw : 0 < width) (row : ℕ → List (List ℕ))
     (hrow : ∀ n, (row n).Perm (patternTable width n)[n]!)
     (roots : List RootChoice) (hlegal : ∀ root ∈ roots, root.legal) :
@@ -132,5 +172,19 @@ theorem refute_pending_statement_rootCounts
     packedJoinCount_eq_patternCount (by decide) (by decide) (by decide)]
   exact (patternCount_eq_rootCountsOn (by decide) (by decide) six hsix).trans
     (he.trans (patternCount_eq_rootCountsOn (by decide) (by decide) seven hseven).symm)
+
+/-- Once the eight-block difference is certified, only the first ten roots need comparison. -/
+theorem refute_pending_statement_rootPrefix
+    (six seven : ℕ → List (List ℕ))
+    (hsix : ∀ n, (six n).Perm (patternTable 6 n)[n]!)
+    (hseven : ∀ n, (seven n).Perm (patternTable 7 n)[n]!)
+    (height : patternCount 8 7 = patternCount 8 6 + 86)
+    (hprefix : ((rootCountsOn 6 six (rootsFor 9)).take 10).sum =
+      ((rootCountsOn 7 seven (rootsFor 9)).take 10).sum + 172) :
+    ¬ (type_of% @OMA.S_oeis_a394819.main) := by
+  apply refute_pending_statement_rootCounts six seven hsix hseven
+  rw [nineBlock_count_eq_firstTen_add_terminal (Or.inl rfl) six hsix,
+    nineBlock_count_eq_firstTen_add_terminal (Or.inr rfl) seven hseven]
+  omega
 
 end A394819
