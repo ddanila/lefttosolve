@@ -1170,3 +1170,10 @@ at 7.24 GiB. The full batch run has started. Lean now also proves
 that a packed 1-by-8 output comes from the genuine eight-block
 candidate, that checked shuffle decisions give the packed survivor
 count, and that this is the original root contribution.
+
+Lean verified the final nine-block assembly at each width with only
+the 1-by-8 shuffle count as an input. The results are 41,430 at both
+widths if those inputs are 6,614 and 6,700, respectively. The first
+width-six shuffle decision module passed in 173.20 s. A width-seven
+tally module also passed, linking its decisions to the certified row.
+The remaining tallies and direct strict-growth refutation are queued.
