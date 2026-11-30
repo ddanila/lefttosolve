@@ -108,3 +108,72 @@ gives a strictly smaller exponential base.
 Among stages $7$ through $300$, 205 had at least two middle gaps.
 The longest run without such a stage had length five. Establishing
 positive lower density for the full sequence remains open.
+
+## Unconditional bound with base 1.863
+
+For $n\ge9$, consider the two earlier stages $n-2$ and $n-3$.
+If either has at least two middle gaps, that stage already gives
+the improved update above. Otherwise each has at most one middle
+gap, and the current stage satisfies the other improved update
+
+```text
+a(n+1) <= S_n - a(n-2) - a(n-4).
+```
+
+To prove this, the second-largest gap $g_n$ below $a(n-1)$ is
+the $(n-3)$-rd gap strictly above $a(n-2)$ at stage $n-2$.
+There are exactly $n-2$ gaps before $a(n-1)$ in that range,
+and appending the subsequent terms cannot fill them. At most
+one middle gap precedes the reflected gaps, so $g_n$ is
+$S_{n-2}-m$, where $m$ is either the first or the second gap
+strictly above $a(n-3)$. This uses the $n-3$ permanent gaps
+between $a(n-3)$ and $a(n-2)$, in reverse order under reflection.
+The same ordering at stage $n-3$ shows that even its second
+gap above $a(n-3)$ is at most $S_{n-3}-a(n-4)$. With zero
+middle gaps it is reflected from the second-largest permanent
+gap, and with one middle gap it is reflected from the largest.
+Both permanent gaps are above $a(n-4)$. Therefore
+$g_n\ge a(n-2)+a(n-4)$, and the reflection bound gives the update.
+This argument uses the ordering of the middle and reflected
+gaps for $a(j)<S_j/2$ and does not assume the empirically
+observed bound on additive representation counts.
+
+Track $(a(n),a(n-1),a(n-2),a(n-3),a(n-4),S_{n-5})$.
+Use the published update at every stage except one of the
+first four stages of each nine-stage block. Such an improvement
+exists by applying the dichotomy above to the fourth stage.
+All three update matrices have nonnegative entries. For
+$r=1863/1000$ and
+$v=(1,r^{-1},r^{-2},r^{-3},r^{-4},1/(r^4(r-1)))$,
+each of the eight possible block products sends $v$ to
+at most $r^9v$ componentwise. The following exact rational
+check verifies those inequalities.
+
+```python
+from fractions import Fraction
+
+r = Fraction(1863, 1000)
+v = tuple(r ** -i for i in range(5)) + (1 / (r**4 * (r - 1)),)
+
+def update(vector, mode):
+    a, b, c, d, e, total = vector
+    first = a + (c if mode == 1 else b) + d + (0 if mode == 2 else e) + total
+    return first, a, b, c, d, e + total
+
+for position in range(4):
+    for mode in (1, 2):
+        result = v
+        for step in range(9):
+            result = update(result, mode if step == position else 0)
+        assert all(x < r**9 * y for x, y in zip(result, v))
+```
+
+An initial vector is bounded by some positive multiple of
+$v$. Block induction then bounds every ninth vector by that
+multiple times $r$ to the appropriate power. The nonnegative
+published update bounds the eight intervening vectors by
+fixed multiples as well. Hence $a(n)=O(1.863^n)$. This is
+strictly below the published base, approximately 1.86676.
+Both improved update inequalities also passed the exact
+interval calculation through stage 300. Lean verification
+and upstream submission are still pending.
