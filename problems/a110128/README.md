@@ -78,3 +78,14 @@ This follows by expanding `(1-t)^k (1+t)^(-k)`. The expression
 gives a fixed-dimensional factorial and binomial sum for each
 parity of `n`, which is a target for creative telescoping.
 An annihilating certificate for the stated operator is still needed.
+
+## Operator degree
+
+The paper's postscript reports degree 40. Its accompanying
+`ResPermsRM.txt` help for `Ope22KKv` reports degree 64, which
+agrees with the merged statement. The statement's 25 coefficient
+polynomials have no common nonconstant factor over the rationals.
+Reducing them modulo 1,000,000,007 preserves every leading
+coefficient and gives a polynomial gcd of degree zero. This
+rules out lowering the degree by canceling a common scalar
+polynomial. [Maple package](https://sites.math.rutgers.edu/~zeilberg/tokhniot/ResPermsRM.txt)
