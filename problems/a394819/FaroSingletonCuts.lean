@@ -2,6 +2,9 @@ import FaroRoot
 
 namespace A394819
 
+open scoped BigOperators
+open OMA.S_oeis_a394819
+
 /-- Root positions of a shuffle between one block and all remaining blocks. -/
 def singletonShuffleMask (n width : ℕ) (shortFirst : Bool) : List ℕ :=
   if shortFirst then rootMask 1 (n-1) width true else rootMask (n-1) 1 width true
@@ -98,5 +101,120 @@ theorem nineBlock_balancedShuffle_concat_cut {width split cut : ℕ} (hw : width
   have hmod : cut % 3 = 0 := by
     rcases hsplit with rfl | rfl <;> exact h
   omega
+
+/-- A cut separating all labels preserves their multiplicities on both sides. -/
+theorem disjoint_cut_counts {word : List ℕ} {cut width : ℕ}
+    (hcount : ∀ a ∈ word, word.count a = width)
+    (hd : (word.take cut).Disjoint (word.drop cut)) :
+    (∀ a ∈ word.take cut, (word.take cut).count a = width) ∧
+      (∀ a ∈ word.drop cut, (word.drop cut).count a = width) := by
+  have hsum (a : ℕ) (ha : a ∈ word) :
+      (word.take cut).count a + (word.drop cut).count a = width := by
+    rw [← List.count_append, List.take_append_drop, hcount a ha]
+  constructor
+  · intro a ha
+    have h := hsum a (List.mem_of_mem_take ha)
+    rwa [List.count_eq_zero_of_not_mem (fun hb => hd ha hb), Nat.add_zero] at h
+  · intro a ha
+    have h := hsum a (List.mem_of_mem_drop ha)
+    rwa [List.count_eq_zero_of_not_mem (fun hb => hd hb ha), Nat.zero_add] at h
+
+theorem length_eq_distinct_count_mul {word : List ℕ} {width : ℕ}
+    (hcount : ∀ a ∈ word, word.count a = width) :
+    word.length = word.toFinset.card * width := by
+  calc
+    word.length = ∑ a ∈ word.toFinset, word.count a :=
+      (List.sum_toFinset_count_eq_length word).symm
+    _ = ∑ _ ∈ word.toFinset, width := Finset.sum_congr rfl fun a ha =>
+      hcount a (List.mem_toFinset.mp ha)
+    _ = _ := by simp [Finset.sum_const]
+
+theorem constant_of_full_counts {word : List ℕ} {width : ℕ} (hw : 0 < width)
+    (hlen : word.length = width) (hcount : ∀ a ∈ word, word.count a = width) :
+    ∃ a : ℕ, word = List.replicate width a := by
+  cases word with
+  | nil => simp at hlen; omega
+  | cons a tail =>
+    have hc := hcount a (List.mem_cons_self ..)
+    exact ⟨a, (List.replicate_count_eq_of_count_eq_length (hc.trans hlen.symm)).symm.trans
+      (congrArg (fun length => List.replicate length a) hc)⟩
+
+theorem canonical_concatCut_mask {n width cut : ℕ} (hw : 0 < width) (hc : cut ≤ n)
+    {word : List ℕ} (hword : word ∈ canonicalFullWords n width)
+    (hd : (word.take (cut*width)).Disjoint (word.drop (cut*width))) :
+    ∃ tag : ℕ → ℕ, word.map tag = rootMask cut (n-cut) width false := by
+  have hlen := fullLabelWords_length hw hword.1
+  have ht : (word.take (cut*width)).length = cut*width :=
+    List.length_take_of_le (hlen ▸ Nat.mul_le_mul_right width hc)
+  have hp : (word.drop (cut*width)).length = (n-cut)*width := by
+    rw [List.length_drop, hlen, Nat.sub_mul]
+  have h := canonical_join_rootMask ht hp hd false
+  simpa only [Bool.false_eq_true, if_false, List.take_append_drop, hword.2] using h
+
+/-- A compatible cut in a singleton shuffle exposes a constant end block
+in the long input itself. -/
+theorem singletonShuffle_cut_constant_end {n width cut label : ℕ}
+    (hw : width = 6 ∨ width = 7) (hn : 2 ≤ n) (hn' : n ≤ 9)
+    (hc : 0 < cut) (hc' : cut < n) (shortFirst : Bool)
+    {long : List ℕ} (hlong : long.length = (n-1)*width) (hfresh : label ∉ long)
+    (hword : canonical (if shortFirst then faro (List.replicate width label) long
+      else faro long (List.replicate width label)) ∈ canonicalFullWords n width)
+    (hcut :
+      let output := canonical (if shortFirst then faro (List.replicate width label) long
+        else faro long (List.replicate width label))
+      (output.take (cut*width)).Disjoint (output.drop (cut*width))) :
+    if shortFirst then cut = n-1 ∧ ∃ a, long.drop (long.length-width) = List.replicate width a
+    else cut = 1 ∧ ∃ a, long.take width = List.replicate width a := by
+  let short := List.replicate width label
+  let raw := if shortFirst then faro short long else faro long short
+  change canonical raw ∈ canonicalFullWords n width at hword
+  have hwp : 0 < width := by omega
+  have hshort : short.length = 1*width := by simp [short]
+  have hd : short.Disjoint long := by
+    intro a ha hb
+    exact hfresh (List.eq_of_mem_replicate ha ▸ hb)
+  have hmask : ∃ tag : ℕ → ℕ, (canonical raw).map tag =
+      singletonShuffleMask n width shortFirst := by
+    cases shortFirst
+    · simpa only [raw, Bool.false_eq_true, if_false, if_true, singletonShuffleMask] using
+        canonical_join_rootMask hlong hshort hd.symm true
+    · simpa only [raw, if_true, singletonShuffleMask] using
+        canonical_join_rootMask hshort hlong hd true
+  have hconcat := canonical_concatCut_mask hwp hc'.le hword hcut
+  obtain ⟨hwn, hpos⟩ := singletonShuffle_concat_cut hw hn hn' hc hc' shortFirst hword.1 hmask hconcat
+  have hlen : raw.length = n*width := by
+    simpa only [canonical, List.length_map] using fullLabelWords_length hwp hword.1
+  have hrawCount (a : ℕ) (ha : a ∈ raw) : raw.count a = width := by
+    have hm : raw.eraseDups.idxOf a ∈ canonical raw := List.mem_map_of_mem ha
+    rw [← canonical_count raw ha]
+    exact hword.1.2 ⟨_, generated_label_lt hwp hword.1.1 hm⟩
+  have hraw := disjoint_cut_counts hrawCount ((canonical_cut_disjoint raw (cut*width)).mp hcut)
+  have hratio : 1 < n-1 := by omega
+  have hwidth : width ≤ n-1 := by omega
+  have hlenLong : long.length = width*(n-1) := by rwa [Nat.mul_comm]
+  cases shortFirst
+  · change cut = 1 at hpos
+    simp only [Bool.false_eq_true, if_false]
+    refine ⟨hpos, ?_⟩
+    have hr : (raw.take (cut*width)).length = width := by
+      rw [List.length_take_of_le (by rw [hlen]; exact Nat.mul_le_mul_right width hc'.le),
+        hpos, Nat.one_mul]
+    obtain ⟨a, ha⟩ := constant_of_full_counts hwp hr hraw.1
+    change (faro long short).take (cut*width) = _ at ha
+    rw [hpos, Nat.one_mul, faro_singleton_first hwp hratio hwidth hlenLong] at ha
+    exact ⟨a, ha⟩
+  · change cut = n-1 at hpos
+    simp only [if_true]
+    refine ⟨hpos, ?_⟩
+    have hr : (raw.drop (cut*width)).length = width := by
+      rw [List.length_drop, hlen, hpos, ← Nat.sub_mul,
+        show n-(n-1) = 1 by omega, Nat.one_mul]
+    obtain ⟨a, ha⟩ := constant_of_full_counts hwp hr hraw.2
+    have hindex : cut*width = raw.length-width := by
+      rw [hpos, hlen, Nat.sub_mul, Nat.one_mul]
+    rw [hindex] at ha
+    change (faro short long).drop ((faro short long).length-width) = _ at ha
+    rw [faro_singleton_last hwp hratio hwidth hlenLong] at ha
+    exact ⟨a, ha⟩
 
 end A394819

@@ -450,3 +450,10 @@ corresponding input cuts do. Canonical relabeling preserves the
 condition. This is an inheritance result for disjoint cuts.
 Whether the slices are themselves generated remains a separate
 question.
+
+A label-disjoint cut preserves each label's full multiplicity on its
+own side, so each side has length equal to its distinct-label count
+times the width. A side exactly one block wide must therefore be
+constant. Lean combines this with the singleton-shuffle constraints:
+any compatible cut exposes a constant first or last block in the
+long input itself.
