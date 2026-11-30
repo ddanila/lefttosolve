@@ -747,4 +747,21 @@ theorem checkShuffleDecisions_count {width n modulus : ℕ} (hw : 0 < width) (hn
   rw [checkShuffleDecision_sound hw hn buckets splits hs hmem hsound _
     p.2 (hkeys p hp) (List.all_eq_true.mp h p hp)]
 
+/-- Verify supplied output keys separately so decision checks can use literal keys. -/
+theorem checkShuffleDecisions_of_cached (width n modulus : ℕ)
+    (buckets : ℕ → Array (List ℕ)) (splits : List ℕ) (encode : ℕ → ℕ)
+    (entries : List ((ℕ × ConcatDecision) × ℕ))
+    (hkeys : entries.all (fun p => encode p.1.1 == p.2) = true)
+    (hchecks : entries.all (fun p =>
+      checkShuffleDecision width n modulus buckets splits p.2 p.1.2) = true) :
+    (entries.map Prod.fst).all (fun p =>
+      checkShuffleDecision width n modulus buckets splits (encode p.1) p.2) = true := by
+  apply List.all_eq_true.mpr
+  intro p hp
+  obtain ⟨entry, hm, rfl⟩ := List.mem_map.mp hp
+  have he : encode entry.1.1 = entry.2 :=
+    beq_iff_eq.mp (List.all_eq_true.mp hkeys entry hm)
+  rw [he]
+  exact List.all_eq_true.mp hchecks entry hm
+
 end A394819

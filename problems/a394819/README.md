@@ -1177,3 +1177,9 @@ widths if those inputs are 6,614 and 6,700, respectively. The first
 width-six shuffle decision module passed in 173.20 s. A width-seven
 tally module also passed, linking its decisions to the certified row.
 The remaining tallies and direct strict-growth refutation are queued.
+
+Lean verifies an alternative batch format that checks each supplied
+output key against its eight-block candidate before using the key
+in the decision checks. This separates key computation from repeated
+mask tests. Comparisons against the original batch format are running.
+The platform statement is still open at the same head.
