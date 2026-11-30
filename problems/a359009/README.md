@@ -136,3 +136,13 @@ Disjoint diameters with opposite minor-arc bisectors also cannot support a digon
 On the additional circle with endpoints at angles a and π−b, the powers of those two intersections are A ± B, where A = h²−cos(a+b) and B = (sin a+sin b)h. Put Σ = (a+b)/2, δ = (b−a)/2, and U = −cos(a+b). Then h² = U cos(2δ), A = 2U cos²δ, and B = 2 sin Σ cos δ √(U cos(2δ)). The inequality B² > A² reduces to sin²Σ cos(2δ) > U cos²δ. Since U = 2 sin²Σ−1, this is equivalent to cos²δ > sin²Σ. It holds because Σ+|δ| = max(a,b) < π/2.
 
 Thus the additional circle has opposite powers at the two intersections. Every arc between those intersections on either support meets that circle, so the pair cannot bound a digon.
+
+## An angular bound from circles sharing a diameter endpoint
+
+Fix a noncentral supporting circle on V_0,V_j. Measure central angles on it from V_0 in the positive direction. For k different from 0 and j, the circle on V_0,V_k meets it again at central angle kθ, by the radical-axis calculation in the shared-endpoint argument. The same calculation with V_j as the base vertex gives intersections at angles π+(k−j)θ for k different from 0 and j. Either formula can land at a polygon vertex, which is already a marked point. Include V_0 and V_j themselves.
+
+For even n the two angle grids coincide. The first grid lacks only jθ and the second only π−jθ after including the endpoints. Hence the full grid of spacing θ is marked, except possibly one position when 2jθ ≡ π modulo 2π. This exception is precisely a quarter-turn diameter, whose circle passes through the origin. Every open edge on an even-order supporting circle therefore spans at most θ, or at most 2θ for a quarter-turn diameter.
+
+For odd n the grids are offset by θ/2. Their union has spacing θ/2 and at most two missing positions, so every open edge spans at most 3θ/2. If the two missing positions are nonconsecutive the bound improves to θ. These are upper bounds since intersections with other circles can add marks.
+
+In particular, for a disjoint pair with supporting radii r and s, the distance between its two circle intersections must be at most 2r sin(g/2) and 2s sin(g'/2), where g and g' are the respective angle bounds. Any pair failing these inequalities cannot support a digon, regardless of which other arrangement circles meet its boundary.
