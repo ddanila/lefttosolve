@@ -370,6 +370,14 @@ theorem checkJoinCoverage_subset (row : Array Nat) (keys indices : List Nat)
 def checkDuplicateJoinOrdinals (join : Nat → Nat) (duplicates : List (Nat × Nat)) : Bool :=
   duplicates.all fun (ordinal, representative) => join ordinal == join representative
 
+theorem checkDuplicateJoinOrdinals_flatten (join : Nat → Nat)
+    (chunks : List (List (Nat × Nat)))
+    (checked : ∀ chunk ∈ chunks, checkDuplicateJoinOrdinals join chunk = true) :
+    checkDuplicateJoinOrdinals join chunks.flatten = true := by
+  simp only [checkDuplicateJoinOrdinals, List.all_flatten, List.all_eq_true] at *
+  intro chunk member
+  exact checked chunk member
+
 theorem duplicateJoinOrdinal_eq (join : Nat → Nat) (duplicates : List (Nat × Nat))
     (checked : checkDuplicateJoinOrdinals join duplicates = true)
     {ordinal representative : Nat} (member : (ordinal, representative) ∈ duplicates) :

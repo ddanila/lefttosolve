@@ -1667,3 +1667,9 @@ against the packed enumerator at both widths. It also checked the
 global ordinal bounds of 56,876 and 57,220. These staged modules
 use the earlier child-row certificates and take about 7.5 s each,
 with only the three standard Lean axioms.
+
+The first 480-entry width-six batch assembled into one ordered
+representative chunk and one checked duplicate list in 5.89 s
+at 6,853,040 KiB. Lean combines the duplicate checks via
+`List.all_flatten`. The same assembly is queued for each of the
+174 certificate modules.
