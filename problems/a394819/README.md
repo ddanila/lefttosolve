@@ -804,3 +804,16 @@ above the checker target.
 The kernel verified the first two decoded entries of that bucket
 against their literal packed keys. The four-block end-to-end
 check took 26.38 s at 7.97 GiB.
+
+The dictionary decoder now reads ASCII bytes directly, separates
+row boundaries from column decoding, and stores two rows per
+text payload. Lean matched all 24 decoded entries in the same
+eight-block bucket against their literal keys in 15.78 s at
+7.98 GiB. The earlier whole-text attempt had been stopped near
+19 GiB. Supplying that payload as a numeric literal gives 5.48 s
+at 6.55 GiB, but increases the source size. The generated
+97-bucket source is now 511,283 bytes before support code.
+The complete six-block dictionary certificate passed in 99.27 s
+at 9.64 GiB. The 32-candidate eight-block coverage sample passed
+against the compressed table in 24.27 s at 9.13 GiB. The
+full eight-block cover and official resource checks remain open.

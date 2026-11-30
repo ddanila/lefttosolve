@@ -78,20 +78,23 @@ def emit_dictionary_row(n, buckets):
     print("  " + ",\n  ".join(columns) + "]")
     specs = []
     for bucket in words:
-        payload, offset = 0, 0
-        for word in bucket:
-            for start, end, bits, indices in metadata:
-                payload |= indices[word[start:end]] << offset
-                offset += bits
-        specs.append((len(bucket), base64_nat(payload)))
+        blocks = []
+        for index in range(0, len(bucket), 2):
+            payload, offset = 0, 0
+            for word in bucket[index:index+2]:
+                for start, end, bits, indices in metadata:
+                    payload |= indices[word[start:end]] << offset
+                    offset += bits
+            blocks.append(f'"{base64_nat(payload)}"')
+        specs.append((len(bucket), "[" + ", ".join(blocks) + "]"))
     print(f"private def buckets{n} : Array (List PackedPair) :=")
     print("  (([")
     runs = []
     for empty, group in groupby(specs, key=lambda spec: spec[0] == 0):
         members = list(group)
         if empty:
-            runs.append(f'List.replicate {len(members)} (0, "")')
+            runs.append(f'List.replicate {len(members)} (0, [])')
         else:
-            runs.append("[" + ", ".join(f'({count}, "{data}")' for count, data in members) + "]")
-    print("    " + ",\n    ".join(runs) + "] : List (List (Nat × String))).flatten.toArray).map fun spec =>")
-    print(f"    decodePairDictionary dictionary{n} spec.1 spec.2")
+            runs.append("[" + ", ".join(f"({count}, {data})" for count, data in members) + "]")
+    print("    " + ",\n    ".join(runs) + "] : List (List (Nat × List String))).flatten.toArray).map fun spec =>")
+    print(f"    decodePairDictionaryBlocks dictionary{n} spec.1 spec.2")

@@ -57,7 +57,7 @@ def emit_cover(bound, modulus, literal_keys, reverse, split_checks, rotation_spl
     if dictionary_keys or reindex_rotation:
         print("import FaroPairDictionary")
     rows = [[]]
-    print(f"import FaroPackedCheckpoint\nopen A394819\nnamespace {namespace}")
+    print(f"import FaroPackedCheckpoint\nopen A394819\nnamespace {namespace}\nset_option maxRecDepth 100000")
     for n in range(1, bound + 1):
         buckets = [set() for _ in range(modulus)]
         for left, right in tree_images(n):
@@ -86,7 +86,6 @@ def emit_cover(bound, modulus, literal_keys, reverse, split_checks, rotation_spl
     print(f"""  | _ => #[]
 
 private def chunks := pairBucketChunks {bound} buckets
-set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
 """)
