@@ -138,3 +138,7 @@ The exact proof bytes passed current lint and the official checker
 against the unchanged merged statement in 11.79 seconds, with peak
 RSS 6,911,812 KiB. PR #81205 now modifies the merged proof from
 head `3e8ed762832d4f8a390ada785188a9e1a88a8872`.
+
+The shorter replacement merged at 10:32:13 UTC on 2026-11-30
+from PR head `ac35f92d4ee9bb75b5c9e3fa55b6b32d4ca9d350`. The merge
+commit is `418f80d6849e78df621a3930601d9d0a17b9d880`.

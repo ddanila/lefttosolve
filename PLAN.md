@@ -24,9 +24,8 @@ The merger serves pull requests in filing order. At 09:13 UTC its frontier was a
 
 | Problem | Pull request | Wait at 490/h | Rivals | Next action |
 | --- | --- | --- | --- | --- |
-| A125054 | shorter proof [#81205](https://github.com/lefttosolve2/open-math-agents/pull/81205) | passed by the frontier, no check | #92434 (@PrimordialAA), later number | The frontier passed it at about 10:15 UTC on 30 Nov with no verdict, because its head has no check at all: the head was pushed on 29 Nov during the outage, when pushes did not start `check-proof`. Today pushes do start it within minutes (#147586 was checked three minutes after filing). One empty-commit refresh was pushed on 30 Nov at 10:20 UTC (`ac35f92d4e`). Await the current head’s verdict. |
 | A299898 | proof [#101223](https://github.com/lefttosolve2/open-math-agents/pull/101223) | passed by the frontier, no check | #139976 (@nijv), later number, CI green | The frontier passed it at about 10:15 UTC on 30 Nov with no verdict, because its head has no check at all: the head was pushed on 29 Nov during the outage, when pushes did not start `check-proof`. Today pushes do start it within minutes (#147586 was checked three minutes after filing). One empty-commit refresh was pushed on 30 Nov at 10:20 UTC (`2acb0e22d1`). Await the current head’s verdict. Rival #139976 already has a green check, so this one matters most. Its local check took 1,548 s against a 1,800 s limit, so a slower runner may time out. |
-| A389392 | statement [#101688](https://github.com/lefttosolve2/open-math-agents/pull/101688) | passed by the frontier, no check | None | The frontier passed it at about 10:15 UTC on 30 Nov with no verdict, because its head has no check at all: the head was pushed on 29 Nov during the outage, when pushes did not start `check-proof`. Today pushes do start it within minutes (#147586 was checked three minutes after filing). One empty-commit refresh was pushed on 30 Nov at 10:20 UTC (`6052cef8d5`). Await the current head’s verdict. Keep a watcher running for the proof; early proof #147503 was rejected for good. |
+| A389392 | proof [#149479](https://github.com/lefttosolve2/open-math-agents/pull/149479) | queued | None | The watcher rechecked the proof and submitted it after statement [#101688](https://github.com/lefttosolve2/open-math-agents/pull/101688) merged at 10:32 UTC. |
 | A379819 | statement [#112313](https://github.com/lefttosolve2/open-math-agents/pull/112313) | queued | Proof #132179 (@julianibarz) was filed early and will be rejected for good | Watcher must be running; file a new proof pull request at the merge. Early proof #147586 was rejected for good |
 | A326169 | statement [#112446](https://github.com/lefttosolve2/open-math-agents/pull/112446) | queued | None | The exact proof passed the official check. Early proof [#148108](https://github.com/lefttosolve2/open-math-agents/pull/148108) was filed before the workflow update was pulled and has since closed. The watcher will submit a fresh proof after the statement merges |
 | A342158 | statement [#113032](https://github.com/lefttosolve2/open-math-agents/pull/113032) | 35 h | Proof #133643 (@julianibarz) filed against our statement | Their proof was filed early and will be rejected for good. Watcher must be running; file ours at the merge |
@@ -57,7 +56,7 @@ Queue of next problems: [CANDIDATES.md](CANDIDATES.md).
 
 - **A398490 — disproof submitted.** Lean proves that the odd radius 20,119,349,125 has maximum side count 153. The official checker accepted the disproof in 90.00 seconds. Proof PR [#124358](https://github.com/lefttosolve2/open-math-agents/pull/124358) is open. [Proof notes](problems/a398490/README.md).
 
-A389392 is ready for an exact-byte recheck when the statement merges. The assembled proof passed the official checker against the statement PR head in 63.72 seconds at 6,464,376 KiB. [Screen and check](problems/a389392/README.md).
+A389392 passed the official recheck against the merged statement in 65.10 seconds. Proof [#149479](https://github.com/lefttosolve2/open-math-agents/pull/149479) is open. [Screen and check](problems/a389392/README.md).
 
 
 ### Candidates with active work
@@ -149,3 +148,4 @@ Nothing is left to do on these.
 | [A338942](problems/a338942/README.md) | statement #43167, proof #46866 | Proof merged 2026-11-29 at 00:55 UTC |
 | A273611 | proof #46825 | Merged 2026-11-29 at 00:52 UTC. This repo has no record of it; add the proof file and a short README |
 | A299898 (statement) | statement #78391 | Proof is in the open table above |
+| [A125054](problems/a125054/README.md) | statement [#68637](https://github.com/lefttosolve2/open-math-agents/pull/68637), shorter proof [#81205](https://github.com/lefttosolve2/open-math-agents/pull/81205) | The 21,570-character replacement merged at 10:32 UTC on 2026-11-30, shortening #80978 by about 26%. |
