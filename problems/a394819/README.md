@@ -1321,3 +1321,11 @@ passed at each width. Peak RSS was 6,896,012 KiB at width six and
 6,861,228 KiB at width seven. The samples use literal smaller rows.
 A full certificate still needs to show that each ordinal is either
 a stored representative or a checked duplicate of one.
+
+Lean now proves that a checked ordinal partition preserves the
+generated key set. Each join ordinal must appear either in the
+representative list or as the source of a verified duplicate pair.
+Every duplicate target must be a representative, and every
+representative must be in range. These conditions give both
+membership inclusions. The concrete eight-block partitions and
+the link to the packed enumerator still need checking.

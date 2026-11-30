@@ -77,4 +77,34 @@ theorem duplicateJoinOrdinal_mem (join : Nat → Nat) (duplicates : List (Nat ×
     {row : List Nat} (covered : join representative ∈ row) : join ordinal ∈ row :=
   duplicateJoinOrdinal_eq join duplicates checked member ▸ covered
 
+/-- A row of representative keys covers a range of joins if every ordinal is
+a representative or a checked duplicate whose target is a representative. -/
+theorem joinOrdinalRange_subset (join : Nat → Nat) (count : Nat)
+    (representatives : List Nat) (duplicates : List (Nat × Nat))
+    (checked : checkDuplicateJoinOrdinals join duplicates = true)
+    (partition : List.range count ⊆ representatives ++ duplicates.map Prod.fst)
+    (targets : duplicates.map Prod.snd ⊆ representatives) :
+    (List.range count).map join ⊆ representatives.map join := by
+  intro key member
+  obtain ⟨ordinal, inRange, rfl⟩ := List.mem_map.mp member
+  rcases List.mem_append.mp (partition inRange) with chosen | duplicate
+  · exact List.mem_map_of_mem chosen
+  · obtain ⟨⟨source, target⟩, pair, same⟩ := List.mem_map.mp duplicate
+    change source = ordinal at same
+    subst source
+    exact duplicateJoinOrdinal_mem join duplicates checked pair
+      (List.mem_map_of_mem (targets (List.mem_map_of_mem pair)))
+
+theorem mem_joinOrdinalRange_iff (join : Nat → Nat) (count : Nat)
+    (representatives : List Nat) (duplicates : List (Nat × Nat))
+    (checked : checkDuplicateJoinOrdinals join duplicates = true)
+    (partition : List.range count ⊆ representatives ++ duplicates.map Prod.fst)
+    (targets : duplicates.map Prod.snd ⊆ representatives)
+    (bounded : representatives ⊆ List.range count) (key : Nat) :
+    key ∈ (List.range count).map join ↔ key ∈ representatives.map join := by
+  refine ⟨fun member => joinOrdinalRange_subset join count representatives duplicates checked partition targets member, ?_⟩
+  intro member
+  obtain ⟨ordinal, selected, rfl⟩ := List.mem_map.mp member
+  exact List.mem_map_of_mem (bounded selected)
+
 end A394819
