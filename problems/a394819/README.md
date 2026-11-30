@@ -1478,3 +1478,10 @@ memory profile. The same width-six file ran for 115 s until the
 benchmark timeout. Live RSS was 7,191,716 KiB at 57 s and
 7,400,740 KiB at 107 s. These are samples rather than a peak
 measurement. A longer synchronous run is in progress.
+
+The fixed-width decoder now has Lean proofs for skipping a prefix
+by shifting the payload and for decoding only the requested slice.
+On the same 120 late width-six duplicate pairs, direct slicing took
+18.59 s at 7,237,996 KiB RSS, compared with 20.95 s at 7,318,728 KiB
+when decoding and dropping the earlier fields. Both benchmarks
+used synchronous elaboration and the same imported child rows.

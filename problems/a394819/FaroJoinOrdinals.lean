@@ -204,6 +204,35 @@ def decodeJoinOrdinals (width blocks bits count payload : Nat)
         decode remaining (rest >>> bits)
   decode count payload
 
+/-- Read the requested number of fixed-width fields, least significant first. -/
+def decodeOrdinalFields (bits : Nat) : Nat → Nat → List Nat
+  | 0, _ => []
+  | count + 1, payload =>
+    payload % (2^bits) :: decodeOrdinalFields bits count (payload >>> bits)
+
+theorem drop_decodeOrdinalFields (bits count payload offset : Nat) :
+    (decodeOrdinalFields bits count payload).drop offset =
+      decodeOrdinalFields bits (count - offset) (payload >>> (offset * bits)) := by
+  induction offset generalizing count payload with
+  | zero => simp
+  | succ offset ih =>
+    cases count with
+    | zero => simp [decodeOrdinalFields]
+    | succ count =>
+      simp only [decodeOrdinalFields, List.drop_succ_cons, ih, Nat.succ_sub_succ_eq_sub,
+        Nat.succ_mul]
+      rw [Nat.add_comm (offset * bits) bits, Nat.shiftRight_add]
+
+theorem take_decodeOrdinalFields (bits count payload limit : Nat) :
+    (decodeOrdinalFields bits count payload).take limit =
+      decodeOrdinalFields bits (min limit count) payload := by
+  induction limit generalizing count payload with
+  | zero => simp [decodeOrdinalFields]
+  | succ limit ih =>
+    cases count with
+    | zero => simp [decodeOrdinalFields]
+    | succ count => simp [decodeOrdinalFields, Nat.succ_min_succ, ih]
+
 /-- Match each generated key to a supplied row position. Checks can be divided
 into chunks because each key has its own witness. -/
 def checkJoinCoverage (row : Array Nat) : List Nat → List Nat → Bool
