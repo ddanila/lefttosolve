@@ -487,3 +487,9 @@ The official kernel recheck accepted the proof against the merged
 statement and the pinned formal-conjectures revision in 1,547.86
 seconds at 4,423,584 KiB. The verified proof was submitted in
 [PR #101223](https://github.com/lefttosolve2/open-math-agents/pull/101223).
+
+The proof merged at 11:00:31 UTC on 2026-11-30 from head
+`2acb0e22d17546617340d993d2547ca0eb623ab1` as
+`15eb45ac41b8b0facf6f379ee7d32fa330bd1e95`. The proof on upstream
+main has Git blob `95633a0c6865ad0e5a09f236bb58f2dbee3ca0bc` and
+matches the checked SHA-256 above.
