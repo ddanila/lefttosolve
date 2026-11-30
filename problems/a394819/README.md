@@ -690,3 +690,13 @@ With 128-key chunks, the emitted eight-block sources shrank to
 The combined width-six run of all 143 rectangle partitions and
 bucket counts reached its 180-second timeout at over 14 GiB.
 The eight-block count remains uncertified.
+
+The shared-expression relation now has a Lean decomposition
+by root. If two expressions agree at the second width and use
+the same root, recovery forces their two children to agree at
+that width. Lean uses that fact inductively to reduce uniqueness
+at the first width to pairs of distinct compatible roots. The
+reduction passed a kernel check through two blocks. At eight
+blocks and width seven, 36 unordered root pairs survive the
+compatibility tests. Their behavior, and exhaustiveness of the
+86 known splits, still require proof.

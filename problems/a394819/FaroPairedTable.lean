@@ -88,7 +88,7 @@ private theorem pairedTable_last (w w' n : ℕ) :
   rw [pairedTable.eq_3]
   simp only [getElem!_def, Array.getElem?_push, pairedTable_size, if_true]
 
-private theorem PairedPatterns.positive {w w' n : ℕ} {pair : WordPair}
+theorem PairedPatterns.positive {w w' n : ℕ} {pair : WordPair}
     (h : PairedPatterns w w' n pair) : 0 < n := by
   induction h with
   | block => decide
