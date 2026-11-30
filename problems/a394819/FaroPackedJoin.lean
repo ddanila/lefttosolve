@@ -24,7 +24,7 @@ private theorem packWord_shift (word : List ℕ) (offset : ℕ) :
     simp only [List.map_cons, packWord, List.length_cons, packedOnes, ih]
     ring
 
-private theorem packWord_bound {word : List ℕ} (h : ∀ a ∈ word, a < 16) :
+theorem packWord_bound {word : List ℕ} (h : ∀ a ∈ word, a < 16) :
     packWord word < 16^word.length := by
   induction word with
   | nil => decide
@@ -133,6 +133,44 @@ theorem packedCanonical_eq (word : List ℕ) (h : ∀ a ∈ word, a < 16) :
     packedCanonical word.length (packWord word) = packWord (canonical word) := by
   rw [← canonicalSequential_eq]
   exact packedCanonicalFrom_eq [] word h
+
+/-- Pack a concatenation of two child keys with disjoint label ranges. -/
+def packedConcatKey (width i j left right : ℕ) : ℕ :=
+  left + 16^(i*width) * (right + i*packedOnes (j*width))
+
+theorem packedConcatKey_eq (width i j : ℕ) (left right : List ℕ)
+    (hl : left.length = i*width) (hr : right.length = j*width) :
+    packedConcatKey width i j (packWord left) (packWord right) =
+      packWord (left ++ right.map (· + i)) := by
+  rw [packWord_append, packWord_shift, hl, hr]
+  rfl
+
+/-- Extract the packed child keys when the tail has room for the label shift. -/
+def packedConcatChildren (width i j key : ℕ) : Option (ℕ × ℕ) :=
+  let base := 16^(i*width)
+  let upper := key / base
+  let offset := i*packedOnes (j*width)
+  if offset ≤ upper then some (key % base, upper - offset) else none
+
+theorem packedConcatChildren_spec {width i j key left right : ℕ}
+    (hl : left < 16^(i*width)) :
+    packedConcatChildren width i j key = some (left,right) ↔
+      key = packedConcatKey width i j left right := by
+  constructor
+  · intro h
+    dsimp only [packedConcatChildren] at h
+    split at h
+    · rename_i hoff
+      obtain ⟨hleft, hright⟩ := Prod.mk.inj (Option.some.inj h)
+      unfold packedConcatKey
+      rw [← hleft, ← hright, Nat.sub_add_cancel hoff, Nat.mod_add_div]
+    · contradiction
+  · rintro rfl
+    have hp : 0 < 16^(i*width) := by positivity
+    dsimp only [packedConcatChildren, packedConcatKey]
+    rw [Nat.add_mul_div_left _ _ hp, Nat.div_eq_of_lt hl, Nat.zero_add,
+      Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hl, Nat.add_sub_cancel]
+    simp
 
 /-- Both concatenation and shuffle operate directly on packed keys. -/
 def packedJoin (width i j left right : ℕ) : List ℕ :=

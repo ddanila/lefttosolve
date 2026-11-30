@@ -1049,3 +1049,10 @@ for a concatenation root. That check splits the word and subtracts
 the label offset from the tail, then checks both children and the
 tail round trip. A split-one sample is comparing this evaluator
 with the existing canonicalizing lookup.
+
+Neither decoded lookup finished the first 96 split-one candidates
+within its benchmark limit of 120 or 150 s. Lean now verifies a
+third version that cuts the packed integer at a base-16 boundary,
+removes the tail offset, and checks the two packed child keys. Its
+correctness proof connects the result to root acceptance for genuine
+Faro words. The same 96-candidate check is running with this version.

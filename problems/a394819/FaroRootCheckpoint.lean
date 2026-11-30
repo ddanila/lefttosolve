@@ -270,4 +270,78 @@ theorem concatAcceptedPackedOn_eq {width i j modulus : ℕ} (hw : 0 < width)
       Nat.add_sub_cancel, and_true]
     exact ⟨hleft, by simpa using hright⟩
 
+/-- Test a concatenation using only packed keys and bucket lookups. -/
+def packedConcatAccepted (width i j modulus : ℕ)
+    (lefts rights : Array (List ℕ)) (key : ℕ) : Bool :=
+  match packedConcatChildren width i j key with
+  | none => false
+  | some (left, right) =>
+    (lefts[left % modulus]!).contains left && (rights[right % modulus]!).contains right
+
+theorem packedConcatAccepted_spec {width i j modulus : ℕ} (hw : 0 < width)
+    (hi : 0 < i) (hj : 0 < j) (hib : i ≤ 16) (hjb : j ≤ 16)
+    (lefts rights : Array (List ℕ))
+    (hl : ∀ key, key ∈ lefts[key % modulus]! ↔ key ∈ (packedJoinTable width i)[i]!)
+    (hr : ∀ key, key ∈ rights[key % modulus]! ↔ key ∈ (packedJoinTable width j)[j]!)
+    (key : ℕ) :
+    packedConcatAccepted width i j modulus lefts rights key = true ↔
+      ∃ word ∈ rootWords width i j false, packWord word = key := by
+  have hbound (left : List ℕ) (hm : left ∈ canonicalFullWords i width) :
+      packWord left < 16^(i*width) := by
+    rw [← fullLabelWords_length hw hm.1]
+    exact packWord_bound (fun _ ha => (generated_label_lt hw hm.1.1 ha).trans_le hib)
+  constructor
+  · intro h
+    cases he : packedConcatChildren width i j key with
+    | none => simp [packedConcatAccepted, he] at h
+    | some pair =>
+      obtain ⟨a, b⟩ := pair
+      simp only [packedConcatAccepted, he, Bool.and_eq_true, List.contains_iff_mem, hl, hr,
+        mem_packedJoinTable hw i hi hib, mem_packedJoinTable hw j hj hjb] at h
+      obtain ⟨⟨left, hleft, rfl⟩, right, hright, rfl⟩ := h
+      refine ⟨canonicalRootOutput i false left right,
+        (mem_rootWords hw hi hj false _).mpr ⟨left, hleft, right, hright, rfl⟩, ?_⟩
+      have hk := (packedConcatChildren_spec (hbound _ hleft)).mp he
+      exact (packedConcatKey_eq width i j left right
+        (fullLabelWords_length hw hleft.1) (fullLabelWords_length hw hright.1)).symm.trans hk.symm
+  · rintro ⟨word, hm, rfl⟩
+    obtain ⟨left, hleft, right, hright, rfl⟩ := (mem_rootWords hw hi hj false word).mp hm
+    have hk : packedConcatChildren width i j (packWord (canonicalRootOutput i false left right)) =
+        some (packWord left, packWord right) :=
+      (packedConcatChildren_spec (hbound _ hleft)).mpr
+        (packedConcatKey_eq width i j left right
+          (fullLabelWords_length hw hleft.1) (fullLabelWords_length hw hright.1)).symm
+    unfold packedConcatAccepted
+    rw [hk]
+    simp only [Bool.and_eq_true, List.contains_iff_mem, hl, hr,
+      mem_packedJoinTable hw i hi hib, mem_packedJoinTable hw j hj hjb]
+    exact ⟨⟨left, hleft, rfl⟩, right, hright, rfl⟩
+
+theorem packedConcatAccepted_eq_rootAccepted {width i j modulus : ℕ} (hw : 0 < width)
+    (hi : 0 < i) (hj : 0 < j) (hb : i+j ≤ 16) (lefts rights : Array (List ℕ))
+    (hl : ∀ key, key ∈ lefts[key % modulus]! ↔ key ∈ (packedJoinTable width i)[i]!)
+    (hr : ∀ key, key ∈ rights[key % modulus]! ↔ key ∈ (packedJoinTable width j)[j]!)
+    {word : List ℕ} (hword : word ∈ canonicalFullWords (i+j) width) :
+    packedConcatAccepted width i j modulus lefts rights (packWord word) =
+      rootAccepted width i j false word := by
+  apply Bool.eq_iff_iff.mpr
+  rw [packedConcatAccepted_spec hw hi hj (by omega) (by omega) lefts rights hl hr,
+    rootAccepted_spec hw hi hj]
+  simp only [Bool.false_eq_true, false_implies, true_and]
+  constructor
+  · rintro ⟨other, hm, he⟩
+    obtain ⟨left, hleft, right, hright, rfl⟩ := (mem_rootWords hw hi hj false other).mp hm
+    have hother : canonicalRootOutput i false left right ∈ canonicalFullWords (i+j) width := by
+      apply joinPatterns_canonicalFullWords hw hleft hright
+      unfold joinPatterns canonicalRootOutput
+      split <;> simp
+    refine ⟨left, hleft, right, hright, ?_⟩
+    exact packWord_injective_of_length
+      (fun _ ha => (generated_label_lt hw hword.1.1 ha).trans_le hb)
+      (fun _ ha => (generated_label_lt hw hother.1.1 ha).trans_le hb)
+      ((fullLabelWords_length hw hword.1).trans (fullLabelWords_length hw hother.1).symm)
+      he.symm
+  · rintro ⟨left, hleft, right, hright, rfl⟩
+    exact ⟨_, (mem_rootWords hw hi hj false _).mpr ⟨left, hleft, right, hright, rfl⟩, rfl⟩
+
 end A394819
