@@ -5,6 +5,10 @@ namespace A343017
 open OMA.S_oeis_a343017
 open scoped Classical
 
+instance eligibleDecidable (xs : List ℕ) : DecidablePred (eligible xs) :=
+  fun m => inferInstanceAs
+    (Decidable (xs.getLastD 0 < m ∧ m ∉ subsetSums xs))
+
 theorem mem_subsetSums_cons {x m : ℕ} {xs : List ℕ} :
     m ∈ subsetSums (x :: xs) ↔ m ∈ subsetSums xs ∨
       ∃ t ∈ subsetSums xs, x + t = m := by
@@ -107,5 +111,154 @@ theorem a_strictMono : StrictMono a := by
 theorem a_succ_count (n : ℕ) : Nat.count (eligible (initialSegment n)) (a (n + 1)) = n := by
   rw [a_succ_eq_nextTerm, nextTerm,
     Nat.count_nth_of_infinite (infinite_eligible _), initialSegment_length]
+
+noncomputable def prefixSum (n : ℕ) : ℕ := (initialSegment n).sum
+
+noncomputable def gaps (n lo hi : ℕ) : Finset ℕ :=
+  (Finset.Ioo lo hi).filter fun m => m ∉ subsetSums (initialSegment n)
+
+@[simp] theorem mem_gaps {n lo hi m : ℕ} :
+    m ∈ gaps n lo hi ↔ lo < m ∧ m < hi ∧ m ∉ subsetSums (initialSegment n) := by
+  simp [gaps, and_assoc]
+
+theorem prefixSum_succ (n : ℕ) : prefixSum (n + 1) = prefixSum n + a (n + 1) := by
+  simp [prefixSum, initialSegment, a_succ_eq_nextTerm]
+
+theorem gaps_before_next (n : ℕ) (b : ℕ) :
+    (gaps n (a n) b).card = Nat.count (eligible (initialSegment n)) b := by
+  rw [Nat.count_eq_card_filter_range]
+  congr 1
+  ext m
+  rw [Finset.mem_filter, Finset.mem_range, mem_gaps]
+  unfold eligible a
+  tauto
+
+theorem card_gaps_consecutive (n : ℕ) :
+    (gaps n (a n) (a (n + 1))).card = n := by
+  rw [gaps_before_next, a_succ_count]
+
+theorem gaps_succ_of_le {n lo hi : ℕ} (h : hi ≤ a (n + 1)) :
+    gaps (n + 1) lo hi = gaps n lo hi := by
+  ext m
+  simp only [mem_gaps]
+  constructor <;> rintro ⟨hl, hu, hm⟩ <;> refine ⟨hl, hu, ?_⟩ <;>
+    simpa only [initialSegment, mem_subsetSums_append_of_lt
+      (lt_of_lt_of_le hu (h.trans_eq (a_succ_eq_nextTerm n)))] using hm
+
+theorem next_lt_of_card_gaps {n b : ℕ} (h : n < (gaps n (a n) b).card) :
+    a (n + 1) < b := by
+  by_contra! hle
+  rw [gaps_before_next] at h
+  have hm := Nat.count_monotone (p := eligible (initialSegment n)) hle
+  rw [a_succ_count] at hm
+  omega
+
+theorem reflected_card_le {n c : ℕ} (hshort : 2 * a n < prefixSum n) :
+    (gaps n c (a n)).card ≤ (gaps n (a n) (prefixSum n - c)).card := by
+  let reflected := (gaps n c (a n)).image (prefixSum n - ·)
+  have hinj : Set.InjOn (prefixSum n - ·) ↑(gaps n c (a n)) := by
+    intro x hx y hy he
+    have hx' := (mem_gaps.mp (Finset.mem_coe.mp hx)).2.1
+    have hy' := (mem_gaps.mp (Finset.mem_coe.mp hy)).2.1
+    change prefixSum n - x = prefixSum n - y at he
+    omega
+  have hc : reflected.card = (gaps n c (a n)).card := Finset.card_image_of_injOn hinj
+  rw [← hc]
+  apply Finset.card_le_card
+  intro m hm
+  obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hm
+  obtain ⟨hlo, hhi, hmiss⟩ := mem_gaps.mp ht
+  have hsum : t ≤ prefixSum n := by omega
+  exact mem_gaps.mpr ⟨by omega, by omega,
+    fun h => hmiss ((mem_subsetSums_reflect_iff hsum).mp h)⟩
+
+theorem reflected_next_lt {n c : ℕ} (hshort : 2 * a n < prefixSum n)
+    (hc : n < (gaps n c (a n)).card) : a (n + 1) < prefixSum n - c :=
+  next_lt_of_card_gaps (lt_of_lt_of_le hc (reflected_card_le hshort))
+
+theorem baseline_update_of_short {n : ℕ} (hn : 2 ≤ n)
+    (hshort : 2 * a (n + 2) < prefixSum (n + 2)) :
+    a (n + 3) < prefixSum (n + 2) - a n := by
+  let lower := gaps (n + 2) (a n) (a (n + 1))
+  let upper := gaps (n + 2) (a (n + 1)) (a (n + 2))
+  have hcLower : lower.card = n := by
+    dsimp only [lower]
+    rw [gaps_succ_of_le (le_of_lt (a_strictMono (Nat.lt_succ_self (n + 1)))),
+      gaps_succ_of_le le_rfl, card_gaps_consecutive]
+  have hcUpper : upper.card = n + 1 := by
+    dsimp only [upper]
+    rw [gaps_succ_of_le le_rfl, card_gaps_consecutive]
+  have hd : Disjoint lower upper := by
+    apply Finset.disjoint_left.mpr
+    intro x hl hu
+    exact (not_lt_of_ge (mem_gaps.mp hl).2.1.le) (mem_gaps.mp hu).1
+  have hsub : lower ∪ upper ⊆ gaps (n + 2) (a n) (a (n + 2)) := by
+    intro x hx
+    rcases Finset.mem_union.mp hx with h | h
+    · obtain ⟨hl, hu, hm⟩ := mem_gaps.mp h
+      exact mem_gaps.mpr ⟨hl, hu.trans (a_strictMono (Nat.lt_succ_self _)), hm⟩
+    · obtain ⟨hl, hu, hm⟩ := mem_gaps.mp h
+      exact mem_gaps.mpr ⟨(a_strictMono (Nat.lt_succ_self _)).trans hl, hu, hm⟩
+  have hc := Finset.card_le_card hsub
+  rw [Finset.card_union_of_disjoint hd, hcLower, hcUpper] at hc
+  exact reflected_next_lt hshort (by omega)
+
+theorem nextTerm_eq_of_count {xs : List ℕ} {m : ℕ}
+    (hm : eligible xs m) (hc : Nat.count (eligible xs) m = xs.length) :
+    nextTerm xs = m := by
+  rw [nextTerm, ← hc, Nat.nth_count hm]
+
+theorem initialSegment_six : initialSegment 6 = [1, 3, 7, 14, 26, 39] := by
+  have h0 : initialSegment 0 = [] := rfl
+  have h1 : initialSegment 1 = [1] := by
+    change initialSegment 0 ++ [nextTerm (initialSegment 0)] = _
+    rw [h0, nextTerm_eq_of_count (by decide +kernel : eligible [] 1)
+      (by decide +kernel)]
+    rfl
+  have h2 : initialSegment 2 = [1, 3] := by
+    change initialSegment 1 ++ [nextTerm (initialSegment 1)] = _
+    rw [h1, nextTerm_eq_of_count (by decide +kernel : eligible [1] 3)
+      (by decide +kernel)]
+    rfl
+  have h3 : initialSegment 3 = [1, 3, 7] := by
+    change initialSegment 2 ++ [nextTerm (initialSegment 2)] = _
+    rw [h2, nextTerm_eq_of_count (by decide +kernel : eligible [1, 3] 7)
+      (by decide +kernel)]
+    rfl
+  have h4 : initialSegment 4 = [1, 3, 7, 14] := by
+    change initialSegment 3 ++ [nextTerm (initialSegment 3)] = _
+    rw [h3, nextTerm_eq_of_count (by decide +kernel : eligible [1, 3, 7] 14)
+      (by decide +kernel)]
+    rfl
+  have h5 : initialSegment 5 = [1, 3, 7, 14, 26] := by
+    change initialSegment 4 ++ [nextTerm (initialSegment 4)] = _
+    rw [h4, nextTerm_eq_of_count (by decide +kernel : eligible [1, 3, 7, 14] 26)
+      (by decide +kernel)]
+    rfl
+  have h6 : initialSegment 6 = [1, 3, 7, 14, 26, 39] := by
+    change initialSegment 5 ++ [nextTerm (initialSegment 5)] = _
+    rw [h5, nextTerm_eq_of_count (by decide +kernel : eligible [1, 3, 7, 14, 26] 39)
+      (by decide +kernel)]
+    rfl
+  exact h6
+
+theorem short_stage (n : ℕ) (hn : 6 ≤ n) : 2 * a n < prefixSum n := by
+  induction n, hn using Nat.le_induction with
+  | base =>
+    unfold a prefixSum
+    rw [initialSegment_six]
+    decide +kernel
+  | succ n hn ih =>
+    have h := baseline_update_of_short (n := n - 2) (by omega)
+    rw [show n - 2 + 2 = n by omega, show n - 2 + 3 = n + 1 by omega] at h
+    have bound := h ih
+    rw [prefixSum_succ]
+    omega
+
+theorem baseline_update (n : ℕ) (hn : 6 ≤ n) :
+    a (n + 1) < prefixSum n - a (n - 2) := by
+  have h := baseline_update_of_short (n := n - 2) (by omega)
+  rw [show n - 2 + 2 = n by omega, show n - 2 + 3 = n + 1 by omega] at h
+  exact h (short_stage n hn)
 
 end A343017
