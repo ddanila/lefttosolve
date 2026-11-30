@@ -450,3 +450,9 @@ Evidence: pull requests #81205, #101223, #101688 (commit times and merge times);
   and checker unchanged. The A343017 proof passed against the migrated
   checkout, which is also the one used by the pending A324274 and
   A394819 watchers.
+
+## Submitting from a current platform commit when the fork is behind
+
+The initial MO 235236 push sent roughly 100 MB and stalled waiting for the server. The fork's Git API could already read the checked upstream base commit, so I stopped the stalled push, verified the branch was absent, and created the fork ref at that exact base through the API. The next Git push fast-forwarded the ref by the single checked proof commit.
+
+GitHub then returned HTTP 502 on PR creation even though the PR had been created. Recheck the head branch and target before retrying a failed creation. The duplicate-branch response yielded [PR #163028](https://github.com/lefttosolve2/open-math-agents/pull/163028), whose head and sole changed file matched the checked proof.
