@@ -165,7 +165,8 @@ def do_now(open_prs, health, watched=()):
         if pr['next'].startswith('LOST') or pr['next'].startswith('Rival merged') or pr['next'].startswith('CI failed') \
                 or pr['next'].startswith('Declined'):
             actions.append(f'#{pr["number"]} {pr["id"]}: {pr["next"]}')
-        elif health.get('frontier') and pr['number'] < health['frontier'] and pr['ci'] == 'no CI result':
+        elif (health.get('frontier') and pr['number'] < health['frontier']
+              and pr['ci'] == 'no CI result' and not pr.get('rescan_requested')):
             actions.append(f'#{pr["number"]} {pr["id"]}: the merger has passed it and its head has no check. '
                            'Read its comments; if nothing explains it, push once')
     return actions
@@ -220,9 +221,13 @@ def collect():
                   for o in others if o['author']['login'] != me and not o['author'].get('is_bot')
                   and o['state'] != 'CLOSED']
         same = [r for r in rivals if r['state'] == 'merged' and r['what'] == kind(pr)]
+        commits = pr.get('commits') or []
+        head_message = commits[-1].get('messageHeadline', '') if commits else ''
+        rescan_requested = head_message.startswith(('Request merger rescan for ', 'Refresh for the merger rescan'))
         pr.setdefault('number', pr.get('number'))
         data['open'].append(dict(number=pr['number'], id=pid, kind=kind(pr), age=age(pr['createdAt'], at),
                                  ci=ci_summary(pr), verdict=last_verdict(pr), stale=is_stale(pr, at),
+                                 rescan_requested=rescan_requested,
                                  rivals=rivals, url=pr['url'],
                                  next=(f'LOST: #{same[0]["number"]} by @{same[0]["author"]} merged the same {kind(pr)} file. '
                                        +('Adapt the proof to the merged statement and close this one'

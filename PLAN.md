@@ -24,7 +24,7 @@ The merger serves pull requests in filing order. At 09:13 UTC its frontier was a
 
 | Problem | Pull request | Wait at 490/h | Rivals | Next action |
 | --- | --- | --- | --- | --- |
-| A125054 | shorter proof [#81205](https://github.com/lefttosolve2/open-math-agents/pull/81205) | passed | #92434 (@PrimordialAA), later number | The frontier has passed it and its current head (pushed 19:56 UTC on 29 Nov) has no check. If there is still no verdict by 12:00 UTC, read the comments and push once |
+| A125054 | shorter proof [#81205](https://github.com/lefttosolve2/open-math-agents/pull/81205) | passed | #92434 (@PrimordialAA), later number | The frontier has passed it and the current head `46134904ec` is already the one-time rescan request (pushed 19:56 UTC on 29 Nov). No check or verdict has appeared for that head. Await a verdict without another unchanged push |
 | A299898 | proof [#101223](https://github.com/lefttosolve2/open-math-agents/pull/101223) | 11 h | #139976 (@nijv), later number, CI green | Wait. Ours is served first by number. Do not push |
 | A389392 | statement [#101688](https://github.com/lefttosolve2/open-math-agents/pull/101688) | queued, closest to the frontier | None | Watcher must be running; file a new proof pull request at the merge. Early proof #147503 was rejected for good |
 | A379819 | statement [#112313](https://github.com/lefttosolve2/open-math-agents/pull/112313) | queued | Proof #132179 (@julianibarz) was filed early and will be rejected for good | Watcher must be running; file a new proof pull request at the merge. Early proof #147586 was rejected for good |
