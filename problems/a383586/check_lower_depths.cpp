@@ -12,7 +12,7 @@
 using State = std::array<unsigned,4>;
 struct Depths {
   unsigned safe = 0;
-  unsigned empty = 7;
+  unsigned empty = 8;
 };
 std::unordered_map<uint64_t, Depths> memo;
 
@@ -44,8 +44,8 @@ int main(int argc, char** argv) {
   if (argc != 2) return 2;
   std::ifstream input(argv[1]);
   if (!input) return 2;
-  constexpr std::array<unsigned,7> maxima{3,9,19,39,86,204,472};
-  constexpr std::array<unsigned,7> tails{3,43,69,315,676,2204,7597};
+  constexpr std::array<unsigned,8> maxima{3,9,19,39,86,204,472,1180};
+  constexpr std::array<unsigned,8> tails{3,43,69,315,676,2204,7597,24659};
   std::vector<State> witnesses(tails.back()+1);
   std::string line;
   while (std::getline(input,line)) {
@@ -75,7 +75,17 @@ int main(int argc, char** argv) {
         }
     for (unsigned sum=total+1; sum<=tails[depth]; ++sum) {
       memo.clear();
-      assert(!canEmpty(witnesses[sum],depth));
+      if (witnesses[sum][0] != 0) {
+        assert(!canEmpty(witnesses[sum],depth));
+      } else {
+        if (depth != 7 || sum <= 22687) return 2;
+        const State first{155,184,190,sum-529};
+        const State second{147,228,268,sum-643};
+        if (canEmpty(first,depth) && canEmpty(second,depth)) {
+          std::cerr << "Need another witness at " << sum << std::endl;
+          return 1;
+        }
+      }
     }
     std::cout << "Depth " << depth << ": checked " << count << " states at " << total
               << " and witnesses through " << tails[depth] << std::endl;

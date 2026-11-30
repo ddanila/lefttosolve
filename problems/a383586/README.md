@@ -20,4 +20,10 @@ For depth zero, a sum at most three forces a zero coordinate, while every larger
 
 Compile the verifier with assertions enabled and pass the published table as its only argument. The resulting exact maxima for depths zero through six are 3, 9, 19, 39, 86, 204, and 472. [Published witness table](https://oeis.org/A383586/a383586_1.txt)
 
-The auxiliary certificate (155, 184, 190) also gives a depth-seven cutoff of 24,659. The check of the remaining finite interval and the claimed maximum at 1,180 is running.
+## Depth seven and the depth-eight boundary
+
+The auxiliary certificate (155, 184, 190) gives a depth-seven cutoff of 24,659. The same lower-depth verifier checks all 11,555,577 sorted states at 1,180 and a witness for each intervening total through 24,659. Above the end of the published table it tries the two triples (155, 184, 190) and (147, 228, 268) with the remaining total in the fourth vessel. This completes the exact check of 1,180 as the last total with diameter seven.
+
+The [reverse-layer verifier](check_boundary_layers.cpp) checks the diameter at a single total. It starts with the states containing a zero and generates predecessors of each newly reached layer. If the receiver contains an even number 2a after a move, the predecessor replaces that entry with a and adds a to the donor, guaranteeing the original move was legal. Sorted representations quotient out relabeling. A packed visited array records each state at its first reached layer.
+
+The verifier independently confirms the depth-seven boundary. At total 2,876, layer seven reaches 165,577,386 of 166,060,800 states, and layer eight reaches all of them. Thus 2,876 has diameter exactly eight. Excluding that diameter at all larger totals remains open.
