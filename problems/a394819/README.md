@@ -664,3 +664,16 @@ eight-block union timed out after 80 s, and one eight-block bucket
 still exceeded 15 GiB because it decoded the rectangle data for
 all residues. The remaining work includes moving partitioning
 before that decoding step.
+
+`--partition-count` certifies each residue directly inside its
+child rectangle. Lean proves that this gives precisely the
+filtered sorted runs the count needs. Once those runs are checked,
+the final merge for a bucket decodes only that bucket's keys.
+The generated four-block certificate passed end to end. The
+width-six eight-block bucket 3 modulo 7 had 1,040 keys in an
+isolated merge, checked in 14.80 s at 7.59 GiB. Generating more
+theorems costs source space. With 128-key chunks, the two
+eight-block files are 548,572 and 626,081 bytes before support code.
+Checking all 143 source rectangles for that bucket in one
+process exceeded 13 GiB and reached the 160-second timeout.
+The isolated merge timing excludes those source checks.

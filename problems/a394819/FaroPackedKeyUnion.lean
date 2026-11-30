@@ -206,4 +206,59 @@ theorem packedJoinCount_eq_sortedRectangleBuckets (chunks : Array (List (List �
   intro bucket _
   exact (sortedRectangleBucket_length rectangles hs modulus bucket).symm
 
+/-- Emit just one residue class of a rectangle, in sorted key order. -/
+def packedRectangleResidue (width i j modulus bucket : ℕ) (left right : List ℕ) : List ℕ :=
+  (insertPackedBatch width i j modulus bucket left right {}).toList
+
+theorem packedRectangleResidue_eq_filter (width i j modulus bucket : ℕ)
+    (left right : List ℕ) :
+    packedRectangleResidue width i j modulus bucket left right =
+      (packedRectangle width i j left right).filter (fun key => key % modulus == bucket) := by
+  have sorted (s : Std.TreeSet ℕ) : s.toList.Pairwise (· < ·) :=
+    (Std.TreeSet.ordered_toList (t := s)).imp fun h => Nat.compare_eq_lt.mp h
+  have ha := sorted (insertPackedBatch width i j modulus bucket left right {})
+  have hb := (sorted (insertPackedBatch width i j 1 0 left right {})).filter (fun key => key % modulus == bucket)
+  apply List.Perm.eq_of_pairwise' ha hb
+  apply (List.perm_ext_iff_of_nodup ha.sortedLT.nodup hb.sortedLT.nodup).mpr
+  intro key
+  change key ∈ (insertPackedBatch width i j modulus bucket left right {}).toList ↔
+    key ∈ (packedRectangle width i j left right).filter (fun key => key % modulus == bucket)
+  rw [Std.TreeSet.mem_toList, mem_insertPackedBatch,
+    List.mem_filter, mem_packedRectangle]
+  simp only [Std.TreeSet.not_mem_emptyc, false_or, beq_iff_eq]
+  constructor
+  · rintro ⟨l, hl, r, hr, hm, hmod⟩
+    exact ⟨⟨l,hl,r,hr,hm⟩, hmod⟩
+  · rintro ⟨⟨l,hl,r,hr,hm⟩, hmod⟩
+    exact ⟨l,hl,r,hr,hm,hmod⟩
+
+def packedRectanglesResidue (chunks : Array (List (List ℕ)))
+    (n width modulus bucket : ℕ) : List (List ℕ) :=
+  (List.range (n+1)).flatMap fun k =>
+    let i := k+1
+    let j := n+2-i
+    chunks[i]!.flatMap fun left =>
+      chunks[j]!.map fun right => packedRectangleResidue width i j modulus bucket left right
+
+theorem packedRectanglesResidue_eq (chunks : Array (List (List ℕ)))
+    (n width modulus bucket : ℕ) :
+    packedRectanglesResidue chunks n width modulus bucket =
+      (packedRectangles chunks n width).map (List.filter fun key => key % modulus == bucket) := by
+  simp only [packedRectanglesResidue, packedRectangles, packedRectangleResidue_eq_filter,
+    List.map_flatMap, List.map_map, Function.comp_def]
+
+theorem packedJoinCount_eq_certifiedResidues (chunks : Array (List (List ℕ)))
+    (width n modulus : ℕ) (hm : 0 < modulus) (previous : Array (List ℕ))
+    (hprevious : ∀ i : ℕ, (chunks[i]!).flatten = previous[i]!)
+    (hrows : ∀ i key : ℕ, key ∈ (packedJoinTable width (n+1))[i]! ↔ key ∈ previous[i]!)
+    (residues : ℕ → List (List ℕ))
+    (hres : ∀ bucket < modulus, packedRectanglesResidue chunks n width modulus bucket = residues bucket) :
+    packedJoinCount (n+2) width =
+      ∑ bucket ∈ Finset.range modulus, (sortedRectangleUnion (residues bucket)).length := by
+  rw [packedJoinCount_eq_sortedRectangleBuckets chunks width n modulus hm previous hprevious
+    hrows (packedRectangles chunks n width) rfl]
+  apply Finset.sum_congr rfl
+  intro bucket hbucket
+  rw [← hres bucket (Finset.mem_range.mp hbucket), packedRectanglesResidue_eq, sortedRectangleBucket]
+
 end A394819

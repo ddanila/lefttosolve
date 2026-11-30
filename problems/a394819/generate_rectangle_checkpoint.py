@@ -22,21 +22,25 @@ def rectangle_words(i, j, lefts, rights):
     return sorted(output, key=pack)
 
 
-def emit_rectangles(width, blocks, rows):
-    n = blocks - 2
-    inputs, outputs, checks = [], [], []
+def rectangle_data(blocks, rows):
     for i in range(1, blocks):
         j = blocks - i
         for (l, lefts), (r, rights) in product(enumerate(rows[i]), enumerate(rows[j])):
-            name = f"rect_{blocks}_{i}_{l}_{r}"
-            expr = f"packedRectangle {width} {i} {j} row{i}Chunk{l} row{j}Chunk{r}"
-            words = rectangle_words(i, j, lefts, rights)
-            print(f"private def {name} := decodePackedKeyChunk "
-                  f"{blocks * width} {len(words)} {encode_chunk(words)}")
-            print(f"private theorem check_{name} : {expr} = {name} := by decide +kernel")
-            inputs.append(expr)
-            outputs.append(name)
-            checks.append(f"check_{name}")
+            yield i, j, l, r, rectangle_words(i, j, lefts, rights)
+
+
+def emit_rectangles(width, blocks, rows):
+    n = blocks - 2
+    inputs, outputs, checks = [], [], []
+    for i, j, l, r, words in rectangle_data(blocks, rows):
+        name = f"rect_{blocks}_{i}_{l}_{r}"
+        expr = f"packedRectangle {width} {i} {j} row{i}Chunk{l} row{j}Chunk{r}"
+        print(f"private def {name} := decodePackedKeyChunk "
+              f"{blocks * width} {len(words)} {encode_chunk(words)}")
+        print(f"private theorem check_{name} : {expr} = {name} := by decide +kernel")
+        inputs.append(expr)
+        outputs.append(name)
+        checks.append(f"check_{name}")
 
     print(f"private def rectangles{blocks} : List (List Nat) := [{', '.join(outputs)}]")
     print(f"""private theorem rectangles{blocks}_checked :
@@ -70,13 +74,13 @@ def emit_row(width, blocks, rows, modulus):
     print("  exact checked ⟨b, hb⟩")
 
 
-def emit(width, blocks, chunk_size, modulus, count_only, merge_count):
+def emit(width, blocks, chunk_size, modulus, count_only, merge_count, partition_count):
     bound = blocks - 1 if count_only else blocks
     rows = [[]]
     for n in range(1, bound + 1):
         words = sorted(patterns(n, width))
         rows.append([words[i:i + chunk_size] for i in range(0, len(words), chunk_size)])
-    print("import FaroPackedKeyUnion" if merge_count else "import FaroPackedRectangles")
+    print("import FaroPackedKeyUnion" if merge_count or partition_count else "import FaroPackedRectangles")
     emit_checkpoint(width, bound, chunk_size, packed=True)
     print(f"""
 namespace FaroCheckpoint{width}
@@ -101,7 +105,9 @@ private theorem coverage (i : Nat) : (chunks[i]!).flatten = checkpoint[i]! := by
     for block_count in range(2, bound + 1):
         print(f"    · exact row{block_count}_checked")
     print("  exact checked ⟨k, by omega⟩")
-    if count_only:
+    if partition_count:
+        emit_partition_count(width, blocks, rows, modulus)
+    elif count_only:
         emit_count(width, blocks, rows, modulus, merge_count)
     print(f"end FaroCheckpoint{width}")
 
@@ -141,6 +147,58 @@ theorem packedCount : packedJoinCount {blocks} {width} = {len(words)} :=
 """)
 
 
+def emit_residue(width, blocks, rectangles, modulus, bucket):
+    inputs, outputs, checks = [], [], []
+    for i, j, l, r, words in rectangles:
+        keys = [word for word in words if pack(word) % modulus == bucket]
+        expr = f"packedRectangleResidue {width} {i} {j} {modulus} {bucket} row{i}Chunk{l} row{j}Chunk{r}"
+        if keys:
+            name = f"res_{bucket}_{i}_{l}_{r}"
+            value = f"decodePackedKeyChunk {blocks * width} {len(keys)} {encode_chunk(keys)}"
+            print(f"private def {name} := {value}")
+        else:
+            name = "[]"
+        check = f"check_res_{bucket}_{i}_{l}_{r}"
+        print(f"private theorem {check} : {expr} = {name} := by decide +kernel")
+        inputs.append(expr)
+        outputs.append(name)
+        checks.append(check)
+    print(f"""private def residue{bucket} : List (List Nat) := [{", ".join(outputs)}]
+
+private theorem residue{bucket}_checked :
+    packedRectanglesResidue chunks {blocks-2} {width} {modulus} {bucket} = residue{bucket} := by
+  change [{", ".join(inputs)}] = _
+  simp only [{", ".join(checks)}]
+  rfl""")
+
+
+def emit_partition_count(width, blocks, rows, modulus):
+    rectangles = list(rectangle_data(blocks, rows))
+    words = patterns(blocks, width)
+    for bucket in range(modulus):
+        emit_residue(width, blocks, rectangles, modulus, bucket)
+        count = sum(pack(word) % modulus == bucket for word in words)
+        print(f"""private theorem count_{bucket} :
+    (sortedRectangleUnion residue{bucket}).length = {count} := by decide +kernel""")
+    residues = ", ".join(f"residue{i}" for i in range(modulus))
+    print(f"""private def residues (b : Nat) : List (List Nat) := [{residues}][b]!
+
+private theorem residues_checked (b : Nat) (hb : b < {modulus}) :
+    packedRectanglesResidue chunks {blocks-2} {width} {modulus} b = residues b := by
+  have checked (i : Fin {modulus}) :
+      packedRectanglesResidue chunks {blocks-2} {width} {modulus} i.val = residues i.val := by
+    fin_cases i""")
+    for bucket in range(modulus):
+        print(f"    · exact residue{bucket}_checked")
+    print(f"""  exact checked ⟨b, hb⟩
+
+theorem packedCount : packedJoinCount {blocks} {width} = {len(words)} := by
+  refine (packedJoinCount_eq_certifiedResidues chunks {width} {blocks-2} {modulus}
+    (by decide) checkpoint coverage rectangleCertifiedRows residues residues_checked).trans ?_
+  norm_num [Finset.sum_range_succ, residues, {", ".join(f"count_{i}" for i in range(modulus))}]
+""")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("width", type=int, choices=(6, 7))
@@ -150,10 +208,11 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--count-only", action="store_true")
     mode.add_argument("--merge-count", action="store_true")
+    mode.add_argument("--partition-count", action="store_true")
     args = parser.parse_args()
     if args.chunk_size < 1 or args.modulus < 1:
         parser.error("chunk size and modulus must be positive")
-    count_only = args.count_only or args.merge_count
+    count_only = args.count_only or args.merge_count or args.partition_count
     if count_only and args.blocks < 3:
         parser.error("count mode requires at least three blocks")
-    emit(args.width, args.blocks, args.chunk_size, args.modulus, count_only, args.merge_count)
+    emit(args.width, args.blocks, args.chunk_size, args.modulus, count_only, args.merge_count, args.partition_count)
