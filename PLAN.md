@@ -22,7 +22,9 @@ Run `python3 scripts/status.py --todo` before any proof work; it lists the watch
 
 **Push once to six statements now** (10:45 UTC on 2026-11-30): #112313, #112446, #113032, #113754, #114715 and #115423 were filed during the 29 November outage and their heads have no check, so the merger has nothing to give a verdict to. One empty commit each starts the check. The same push got #101688 and #81205 merged in 11 minutes. Only one machine should push.
 
-The merger serves pull requests in filing order. At 09:13 UTC its frontier was at about #97764, moving about 1,300 numbers an hour, so the waits below are upper bounds. Do not refresh heads.
+The merger serves pull requests in filing order. Use `python3 scripts/status.py --todo` for the current frontier and for heads eligible for a one-time refresh.
+
+Six statement heads got one empty-commit refresh at 10:48–10:50 UTC on 30 Nov after verifying that their previous heads had no checks. The new heads are A336035 `f8d871476c`, A378421 `23caf06c6a`, A339752 `8577c0c80d`, A342158 `8ad185a0b2`, A326169 `0cd4f10dcd`, and A379819 `64296e1e5d`. Their statement files are unchanged and their proof watchers are running.
 
 | Problem | Pull request | Wait at 490/h | Rivals | Next action |
 | --- | --- | --- | --- | --- |
