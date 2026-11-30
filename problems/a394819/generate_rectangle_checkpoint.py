@@ -70,13 +70,13 @@ def emit_row(width, blocks, rows, modulus):
     print("  exact checked ⟨b, hb⟩")
 
 
-def emit(width, blocks, chunk_size, modulus, count_only):
+def emit(width, blocks, chunk_size, modulus, count_only, merge_count):
     bound = blocks - 1 if count_only else blocks
     rows = [[]]
     for n in range(1, bound + 1):
         words = sorted(patterns(n, width))
         rows.append([words[i:i + chunk_size] for i in range(0, len(words), chunk_size)])
-    print("import FaroPackedRectangles")
+    print("import FaroPackedKeyUnion" if merge_count else "import FaroPackedRectangles")
     emit_checkpoint(width, bound, chunk_size, packed=True)
     print(f"""
 namespace FaroCheckpoint{width}
@@ -102,23 +102,39 @@ private theorem coverage (i : Nat) : (chunks[i]!).flatten = checkpoint[i]! := by
         print(f"    · exact row{block_count}_checked")
     print("  exact checked ⟨k, by omega⟩")
     if count_only:
-        emit_count(width, blocks, rows, modulus)
+        emit_count(width, blocks, rows, modulus, merge_count)
     print(f"end FaroCheckpoint{width}")
 
 
-def emit_count(width, blocks, rows, modulus):
+def emit_count(width, blocks, rows, modulus, merge_count):
     emit_rectangles(width, blocks, rows)
     words = patterns(blocks, width)
+    if merge_count and modulus == 1:
+        print(f"""private theorem countMerged :
+    (sortedRectangleUnion rectangles{blocks}).length = {len(words)} := by
+  decide +kernel
+
+theorem packedCount : packedJoinCount {blocks} {width} = {len(words)} :=
+  (packedJoinCount_eq_sortedRectangles chunks {width} {blocks - 2} checkpoint
+    coverage rectangleCertifiedRows rectangles{blocks} rectangles{blocks}_checked).trans countMerged
+""")
+        return
     counts = [0] * modulus
     for word in words:
         counts[pack(word) % modulus] += 1
+    if merge_count:
+        bucket_expr = f"sortedRectangleBucket rectangles{blocks}"
+        count_theorem = "packedJoinCount_eq_sortedRectangleBuckets"
+    else:
+        bucket_expr = f"checkpointBucket rectangles{blocks}.flatten"
+        count_theorem = "packedJoinCount_eq_rectangleBuckets"
     for bucket, count in enumerate(counts):
         print(f"""private theorem count_{bucket} :
-    (checkpointBucket rectangles{blocks}.flatten {modulus} {bucket}).length = {count} := by
+    ({bucket_expr} {modulus} {bucket}).length = {count} := by
   decide +kernel""")
     checks = ", ".join(f"count_{i}" for i in range(modulus))
     print(f"""theorem packedCount : packedJoinCount {blocks} {width} = {len(words)} := by
-  have hc := packedJoinCount_eq_rectangleBuckets chunks {width} {blocks - 2} {modulus}
+  have hc := {count_theorem} chunks {width} {blocks - 2} {modulus}
     (by decide) checkpoint coverage rectangleCertifiedRows rectangles{blocks} rectangles{blocks}_checked
   refine hc.trans ?_
   norm_num [Finset.sum_range_succ, {checks}]
@@ -131,10 +147,13 @@ if __name__ == "__main__":
     parser.add_argument("blocks", type=int, choices=range(2, 9))
     parser.add_argument("--chunk-size", type=int, default=32)
     parser.add_argument("--modulus", type=int, default=7)
-    parser.add_argument("--count-only", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--count-only", action="store_true")
+    mode.add_argument("--merge-count", action="store_true")
     args = parser.parse_args()
     if args.chunk_size < 1 or args.modulus < 1:
         parser.error("chunk size and modulus must be positive")
-    if args.count_only and args.blocks < 3:
-        parser.error("count-only requires at least three blocks")
-    emit(args.width, args.blocks, args.chunk_size, args.modulus, args.count_only)
+    count_only = args.count_only or args.merge_count
+    if count_only and args.blocks < 3:
+        parser.error("count mode requires at least three blocks")
+    emit(args.width, args.blocks, args.chunk_size, args.modulus, count_only, args.merge_count)

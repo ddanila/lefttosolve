@@ -653,3 +653,14 @@ Both modes passed four-block end-to-end checks. With 128-key chunks,
 the count-only eight-block files are 452,924 bytes at width six
 and 519,114 bytes at width seven before the Lean support code.
 The eight-block numerical certificate still needs to pass.
+
+`--merge-count` merges the sorted rectangle outputs and removes
+adjacent duplicates. Lean proves that the merged result has the
+same distinct-key count as the tree-based union. The seven-block
+union alone improved from 27.05 s and 10.63 GiB to 18.67 s and
+8.78 GiB. The mode can merge residue buckets separately, and both
+merged variants passed four-block end-to-end tests. The full
+eight-block union timed out after 80 s, and one eight-block bucket
+still exceeded 15 GiB because it decoded the rectangle data for
+all residues. The remaining work includes moving partitioning
+before that decoding step.
