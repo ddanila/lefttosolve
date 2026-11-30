@@ -1063,3 +1063,11 @@ enumerating the pairs. The only later competitor is the 8-by-1
 concatenation, and exactly one of the two right children survives its
 cut test. The contribution therefore equals the seven-block count
 at both widths, which the local checkpoint certificates give as 1,724.
+
+The supplied-position checker verified rejections for the first
+96 split-one candidates in 12.28 s at 6.67 GiB. It reads two child
+keys from certified bucket positions and checks that their packed
+concatenation equals the candidate. Lean proves that a bucket with
+complete coverage and the exact total row size is sound at every
+position. A complementary certificate for surviving candidates
+is still needed.

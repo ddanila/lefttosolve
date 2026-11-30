@@ -171,29 +171,36 @@ theorem packedChildBucket_mem {width n modulus : ℕ} (hm : 0 < modulus)
   simp only [checkpointBucket, mem_collectKeys, List.mem_filter, beq_self_eq_true, and_true, hrow]
 
 /-- A bucket cover with the exact total size contains only genuine child keys. -/
-theorem packedChildBuckets_exact_of_length {width n modulus : ℕ}
+theorem packedChildBuckets_sound_of_length {width n modulus : ℕ}
     (buckets : Array (List ℕ))
     (hcover : ∀ key ∈ (packedJoinTable width n)[n]!, key ∈ buckets[key % modulus]!)
-    (hlen : buckets.toList.flatten.length = packedJoinCount n width) (key : ℕ) :
-    key ∈ buckets[key % modulus]! ↔ key ∈ (packedJoinTable width n)[n]! := by
+    (hlen : buckets.toList.flatten.length = packedJoinCount n width) (b key : ℕ)
+    (hkey : key ∈ buckets[b]!) : key ∈ (packedJoinTable width n)[n]! := by
   let original := (packedJoinTable width n)[n]!
   let stored := buckets.toList.flatten
-  have hin (k : ℕ) (hk : k ∈ buckets[k % modulus]!) : k ∈ stored := by
-    by_cases hb : k % modulus < buckets.size
+  have hin (index k : ℕ) (hk : k ∈ buckets[index]!) : k ∈ stored := by
+    by_cases hb : index < buckets.size
     · apply List.mem_flatten.mpr
-      exact ⟨_, Array.getElem_mem_toList hb, getElem!_pos buckets (k % modulus) hb ▸ hk⟩
-    · rw [getElem!_neg buckets (k % modulus) hb] at hk
+      exact ⟨_, Array.getElem_mem_toList hb, getElem!_pos buckets index hb ▸ hk⟩
+    · rw [getElem!_neg buckets index hb] at hk
       exact (List.not_mem_nil (show k ∈ ([] : List ℕ) from hk)).elim
   have hs : original.toFinset ⊆ stored.toFinset := by
     intro k hk
-    exact List.mem_toFinset.mpr (hin k (hcover k (List.mem_toFinset.mp hk)))
+    exact List.mem_toFinset.mpr (hin (k % modulus) k (hcover k (List.mem_toFinset.mp hk)))
   have hc : stored.toFinset.card ≤ original.toFinset.card := by
     rw [List.toFinset_card_of_nodup (packedJoinTable_nodup width n)]
     exact (List.toFinset_card_le stored).trans_eq hlen
   have he := Finset.eq_of_subset_of_card_le hs hc
-  refine ⟨fun hk => List.mem_toFinset.mp ?_, hcover key⟩
+  apply List.mem_toFinset.mp
   rw [he]
-  exact List.mem_toFinset.mpr (hin key hk)
+  exact List.mem_toFinset.mpr (hin b key hkey)
+
+theorem packedChildBuckets_exact_of_length {width n modulus : ℕ}
+    (buckets : Array (List ℕ))
+    (hcover : ∀ key ∈ (packedJoinTable width n)[n]!, key ∈ buckets[key % modulus]!)
+    (hlen : buckets.toList.flatten.length = packedJoinCount n width) (key : ℕ) :
+    key ∈ buckets[key % modulus]! ↔ key ∈ (packedJoinTable width n)[n]! :=
+  ⟨packedChildBuckets_sound_of_length buckets hcover hlen (key % modulus) key, hcover key⟩
 
 theorem packedChildContains_spec {width n modulus : ℕ} (hw : 0 < width) (hn : 0 < n)
     (hb : n ≤ 16) (buckets : Array (List ℕ))
@@ -277,6 +284,37 @@ def packedConcatAccepted (width i j modulus : ℕ)
   | none => false
   | some (left, right) =>
     (lefts[left % modulus]!).contains left && (rights[right % modulus]!).contains right
+
+/-- Check two supplied bucket positions as witnesses for a packed concatenation. -/
+def packedConcatWitness (width i j key : ℕ) (lefts rights : Array (List ℕ))
+    (leftPos rightPos : ℕ × ℕ) : Bool :=
+  match (lefts[leftPos.1]!)[leftPos.2]?, (rights[rightPos.1]!)[rightPos.2]? with
+  | some a, some b => packedConcatKey width i j a b == key
+  | _, _ => false
+
+theorem packedConcatWitness_sound {width i j key : ℕ} (hw : 0 < width)
+    (hi : 0 < i) (hj : 0 < j) (hib : i ≤ 16) (hjb : j ≤ 16)
+    (lefts rights : Array (List ℕ))
+    (hl : ∀ bucket key : ℕ, key ∈ lefts[bucket]! → key ∈ (packedJoinTable width i)[i]!)
+    (hr : ∀ bucket key : ℕ, key ∈ rights[bucket]! → key ∈ (packedJoinTable width j)[j]!)
+    (leftPos rightPos : ℕ × ℕ)
+    (h : packedConcatWitness width i j key lefts rights leftPos rightPos = true) :
+    ∃ word ∈ rootWords width i j false, packWord word = key := by
+  cases ha : (lefts[leftPos.1]!)[leftPos.2]? with
+  | none => simp [packedConcatWitness, ha] at h
+  | some a =>
+    cases hb : (rights[rightPos.1]!)[rightPos.2]? with
+    | none => simp [packedConcatWitness, ha, hb] at h
+    | some b =>
+      simp only [packedConcatWitness, ha, hb, beq_iff_eq] at h
+      obtain ⟨left, hleft, rfl⟩ := (mem_packedJoinTable hw i hi hib a).mp
+        (hl _ _ (List.mem_of_getElem? ha))
+      obtain ⟨right, hright, rfl⟩ := (mem_packedJoinTable hw j hj hjb b).mp
+        (hr _ _ (List.mem_of_getElem? hb))
+      refine ⟨canonicalRootOutput i false left right,
+        (mem_rootWords hw hi hj false _).mpr ⟨left, hleft, right, hright, rfl⟩, ?_⟩
+      exact (packedConcatKey_eq width i j left right
+        (fullLabelWords_length hw hleft.1) (fullLabelWords_length hw hright.1)).symm.trans h
 
 theorem packedConcatAccepted_spec {width i j modulus : ℕ} (hw : 0 < width)
     (hi : 0 < i) (hj : 0 < j) (hib : i ≤ 16) (hjb : j ≤ 16)
