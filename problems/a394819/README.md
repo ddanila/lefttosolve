@@ -1495,3 +1495,12 @@ reconstructs the exact width-six order. The two eight-block
 certificates share 2,966 duplicate pairs. These Python comparisons
 identify data that can be shared in a combined file. A Lean check
 of the eight-block filter is running.
+
+Lean verified the full eight-block representative filter in
+63.29 s at 7,516,864 KiB peak RSS. A tagged union of the duplicate
+streams has 3,948 pairs. Python recovered both complete streams
+in order, and Lean verified three sampled chunks against both
+original streams in 6.39 s at 6,890,060 KiB. Sharing the
+representatives and using a two-bit width tag on each duplicate
+pair saves about 49,728 hexadecimal characters across the
+eight-block certificates.
