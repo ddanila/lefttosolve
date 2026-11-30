@@ -54,6 +54,107 @@ theorem canonical_faro_eq_inputs {left right left' right' : List ℕ}
         (hp.mem_iff.mpr (List.mem_append_right _ hb)) h
 
 
+/-- Canonical inputs to a concatenation are determined by its split. -/
+theorem canonical_append_eq_inputs {left right left' right' : List ℕ}
+    (hlen : left.length = left'.length)
+    (he : canonical (left ++ right) = canonical (left' ++ right')) :
+    canonical left = canonical left' ∧ canonical right = canonical right' := by
+  obtain ⟨f, hf, hinj⟩ := canonical_eq_relabel he
+  rw [List.map_append] at hf
+  obtain ⟨hl, hr⟩ := List.append_inj hf (by simpa using hlen)
+  constructor
+  · rw [← hl]
+    symm
+    exact canonical_map_on f left fun _ ha _ hb h =>
+      hinj (List.mem_append_left _ ha) (List.mem_append_left _ hb) h
+  · rw [← hr]
+    symm
+    exact canonical_map_on f right fun _ ha _ hb h =>
+      hinj (List.mem_append_right _ ha) (List.mem_append_right _ hb) h
+
+private theorem canonical_faro_replicate_eq_right {width short : ℕ} (hw : 0 < width)
+    {right right' : List ℕ} (hr : 0 < right.length)
+    (hlen : right.length = right'.length) (hd : width ∣ right.length)
+    (he : canonical (faro (List.replicate width short) right) =
+      canonical (faro (List.replicate width short) right')) :
+    canonical right = canonical right' :=
+  (canonical_faro_eq_inputs (by simpa using hw) hr rfl hlen (Or.inl (by simpa using hd)) he).2
+
+/-- A rotation output determines the canonical inner word at a fixed size. -/
+theorem canonical_rotation_eq_inner {width first short last : ℕ} (hw : 0 < width)
+    {inner inner' : List ℕ} (hlen : inner.length = inner'.length)
+    (hd : width ∣ inner.length)
+    (he :
+      canonical (List.replicate width first ++
+        faro (List.replicate width short) (inner ++ List.replicate width last)) =
+      canonical (List.replicate width first ++
+        faro (List.replicate width short) (inner' ++ List.replicate width last))) :
+    canonical inner = canonical inner' := by
+  have hm := (canonical_append_eq_inputs rfl he).2
+  have hright : 0 < (inner ++ List.replicate width last).length := by
+    simp [List.length_append, hw]
+  have hd' : width ∣ (inner ++ List.replicate width last).length := by
+    simpa only [List.length_append, List.length_replicate] using dvd_add hd (dvd_refl width)
+  have hlong := canonical_faro_replicate_eq_right hw hright (by simp [hlen]) hd' hm
+  exact (canonical_append_eq_inputs hlen hlong).1
+
+/-- A nested rotation output also determines its canonical inner word. -/
+theorem canonical_nested_rotation_eq_inner {width first outer short last : ℕ} (hw : 0 < width)
+    {inner inner' : List ℕ} (hlen : inner.length = inner'.length)
+    (hd : width ∣ inner.length)
+    (he : canonical (List.replicate width first ++ faro (List.replicate width outer)
+        (faro (List.replicate width short) (inner ++ List.replicate width last))) =
+      canonical (List.replicate width first ++ faro (List.replicate width outer)
+        (faro (List.replicate width short) (inner' ++ List.replicate width last)))) :
+    canonical inner = canonical inner' := by
+  let stem (word : List ℕ) := word ++ List.replicate width last
+  let shuffle (word : List ℕ) := faro (List.replicate width short) (stem word)
+  have hs : (List.replicate width short).length = width := List.length_replicate
+  have hp (word : List ℕ) : 0 < (stem word).length := by simp [stem, hw]
+  have hd' (word : List ℕ) (h : width ∣ word.length) : width ∣ (stem word).length := by
+    simpa only [stem, List.length_append, List.length_replicate] using dvd_add h (dvd_refl width)
+  have hshuffle (word : List ℕ) (h : width ∣ word.length) :
+      (shuffle word).length = width + (stem word).length := by
+    have hperm := faro_perm _ (stem word) (by rwa [hs]) (hp word)
+      (Or.inl (by rw [hs]; exact hd' word h))
+    simpa only [List.length_append, hs] using hperm.length_eq
+  have hl := hshuffle inner hd
+  have hr := hshuffle inner' (hlen ▸ hd)
+  have hm := (canonical_append_eq_inputs rfl he).2
+  have hright : 0 < (shuffle inner).length := by omega
+  have hdiv : width ∣ (shuffle inner).length := hl ▸ dvd_add (dvd_refl width) (hd' inner hd)
+  have hlen' : (shuffle inner).length = (shuffle inner').length := by
+    simp [hl, hr, stem, hlen]
+  have hlong := canonical_faro_replicate_eq_right hw hright hlen' hdiv hm
+  have hstem := canonical_faro_replicate_eq_right hw (hp inner) (by simp [stem, hlen])
+    (hd' inner hd) hlong
+  exact (canonical_append_eq_inputs hlen hstem).1
+
+theorem rotation_injOn_canonicalFullWords {n width : ℕ} (hw : 0 < width)
+    (first short last : ℕ) :
+    Set.InjOn
+      (fun inner => canonical (List.replicate width first ++
+        faro (List.replicate width short) (inner ++ List.replicate width last)))
+      (canonicalFullWords n width) := by
+  intro inner hi inner' hi' he
+  have hl := fullLabelWords_length hw hi.1
+  have hr := fullLabelWords_length hw hi'.1
+  have hd : width ∣ inner.length := hl ▸ dvd_mul_left width n
+  simpa only [hi.2, hi'.2] using canonical_rotation_eq_inner hw (hl.trans hr.symm) hd he
+
+theorem nested_rotation_injOn_canonicalFullWords {n width : ℕ} (hw : 0 < width)
+    (first outer short last : ℕ) :
+    Set.InjOn
+      (fun inner => canonical (List.replicate width first ++ faro (List.replicate width outer)
+        (faro (List.replicate width short) (inner ++ List.replicate width last))))
+      (canonicalFullWords n width) := by
+  intro inner hi inner' hi' he
+  have hl := fullLabelWords_length hw hi.1
+  have hr := fullLabelWords_length hw hi'.1
+  have hd : width ∣ inner.length := hl ▸ dvd_mul_left width n
+  simpa only [hi.2, hi'.2] using
+    canonical_nested_rotation_eq_inner hw (hl.trans hr.symm) hd he
+
 /-- Label masks for disjoint children compose through either root operation. -/
 theorem canonical_join_mask {left right leftMask rightMask : List ℕ}
     (hdisj : left.Disjoint right) (shuffle : Bool)

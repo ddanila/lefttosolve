@@ -313,3 +313,9 @@ a collision family still requires a proof that its construction is
 injective on canonical classes. Lean now verifies the first recovery
 step for the single rotation. Filtering the three distinguished
 labels from its output recovers the original inner word.
+
+Lean verifies that the canonical output of either rotation determines
+its canonical inner word. The proof recovers the children at each
+known concatenation or shuffle split, so it does not need to guess
+the renamed singleton labels. Both constructions are consequently
+injective on the canonical parameter sets.
