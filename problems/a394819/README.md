@@ -1598,3 +1598,14 @@ hexadecimal characters across both widths. Lean proves that
 complete ordinal coverage with distinct representative keys
 gives the packed row count directly. The nine-block duplicate
 checks and representative distinctness still need certificates.
+
+Both exhaustive eight-block saturation runs returned 363,363,840
+labeled permutations for every width from seven onward. The
+optimized checker completed in 246.30 s, compared with 1,021.12 s
+for the earlier implementation. This is a numerical and affine
+check for fixed block count eight.
+
+Lean now proves that increasing representative keys on overlapping
+slices imply distinctness for the full ordinal list. Three slices
+from the width-six nine-block row passed in 8.89 s. The full
+nine-block ordered certificate remains open.

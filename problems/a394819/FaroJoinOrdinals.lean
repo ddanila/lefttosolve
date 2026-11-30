@@ -446,4 +446,33 @@ theorem map_eq_of_joinOrdinal_slices (join : Nat → Nat) (ordinals keys : List 
     getElem?_pos ((keys.drop offset).take size) position insideRight, Option.some.injEq] at atPosition
   simpa only [List.getElem_map, List.getElem_take, List.getElem_drop, location] using atPosition
 
+/-- A one-entry overlap between checked slices covers every adjacent pair. -/
+theorem nodup_joinOrdinal_keys_of_chain_slices (join : Nat → Nat) (ordinals : List Nat)
+    (size : Nat) (positive : 0 < size)
+    (checked : ∀ k, k * size < ordinals.length →
+      (((ordinals.drop (k * size)).take (size+1)).map join).IsChain (· < ·)) :
+    (ordinals.map join).Nodup := by
+  apply List.Pairwise.nodup (r := (· < ·))
+  apply List.isChain_iff_pairwise.mp
+  apply List.isChain_iff_getElem.mpr
+  intro index nextBound
+  have bounded : index + 1 < ordinals.length := by simpa using nextBound
+  have split := Nat.mod_add_div index size
+  let offset := index / size * size
+  let position := index % size
+  have location : offset + position = index := by
+    dsimp [offset, position]
+    rw [Nat.mul_comm]
+    omega
+  have start : offset < ordinals.length := by omega
+  have inside : position + 1 < (((ordinals.drop offset).take (size+1)).map join).length := by
+    simp only [List.length_map, List.length_take, List.length_drop, Nat.lt_min]
+    exact ⟨by have hp := Nat.mod_lt index positive; omega, by omega⟩
+  have comparison := List.isChain_iff_getElem.mp (checked (index / size) start) position inside
+  let slice := ((ordinals.drop offset).take (size+1)).map join
+  have insideFirst : position < slice.length := Nat.lt_trans (Nat.lt_succ_self _) inside
+  change slice[position]'insideFirst < slice[position+1]'inside at comparison
+  simpa only [slice, List.getElem_map, List.getElem_take, List.getElem_drop,
+    ← Nat.add_assoc offset position 1, location] using comparison
+
 end A394819
