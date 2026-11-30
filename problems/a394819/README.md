@@ -295,3 +295,13 @@ of a label in the same intersection of their position groups. Each
 intersection therefore has size divisible by the block width. The
 kernel certifies that this rules out 26 of the 66 unordered pairs
 of distinct nine-block root choices at each width.
+
+The mask theorem now composes through either root operation, so it
+also applies after exposing child splits. The refinement experiment
+covers pairs of distinct roots involving at least one shuffle.
+At depth two there are 25,296 mask pairs to test. Whole-block
+intersections leave 890 at width six and 884 at width seven.
+At depth three the filter leaves 7,157 and 7,137 mask pairs,
+respectively. This reduces the surviving root pairs at width seven
+from 12 to 10. These refinement counts are computational evidence
+from `check_root_refinements.py`.

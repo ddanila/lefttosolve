@@ -54,6 +54,29 @@ theorem canonical_faro_eq_inputs {left right left' right' : List ℕ}
         (hp.mem_iff.mpr (List.mem_append_right _ hb)) h
 
 
+/-- Label masks for disjoint children compose through either root operation. -/
+theorem canonical_join_mask {left right leftMask rightMask : List ℕ}
+    (hdisj : left.Disjoint right) (shuffle : Bool)
+    (hl : ∃ f : ℕ → ℕ, left.map f = leftMask)
+    (hr : ∃ f : ℕ → ℕ, right.map f = rightMask) :
+    ∃ tag : ℕ → ℕ,
+      (canonical (if shuffle then faro left right else left ++ right)).map tag =
+        (if shuffle then faro leftMask rightMask else leftMask ++ rightMask) := by
+  obtain ⟨f, hf⟩ := hl
+  obtain ⟨g, hg⟩ := hr
+  let labelTag (a : ℕ) : ℕ := if a ∈ left then f a else g a
+  let output := if shuffle then faro left right else left ++ right
+  have hleft : left.map labelTag = leftMask := by
+    rw [← hf]
+    exact List.map_congr_left fun a ha => if_pos ha
+  have hright : right.map labelTag = rightMask := by
+    rw [← hg]
+    exact List.map_congr_left fun a ha => if_neg (fun h => hdisj h ha)
+  refine ⟨labelTag ∘ (fun i => output.eraseDups[i]!), ?_⟩
+  change (canonical output).map _ = _
+  rw [← List.map_map, canonical_decode]
+  cases shuffle <;> simp [output, List.map_append, map_faro, hleft, hright]
+
 /-- A root mask identifies the output positions belonging to each child. -/
 def rootMask (leftCount rightCount width : ℕ) (shuffle : Bool) : List ℕ :=
   let left := List.replicate (leftCount * width) 0
@@ -66,18 +89,9 @@ theorem canonical_join_rootMask {leftCount rightCount width : ℕ} {left right :
     ∃ tag : ℕ → ℕ,
       (canonical (if shuffle then faro left right else left ++ right)).map tag =
         rootMask leftCount rightCount width shuffle := by
-  let labelTag (a : ℕ) : ℕ := if a ∈ left then 0 else 1
-  let output := if shuffle then faro left right else left ++ right
-  have hl : left.map labelTag = List.replicate (leftCount * width) 0 := by
-    rw [← hlen]
-    exact List.map_eq_replicate_iff.mpr (fun a ha => if_pos ha)
-  have hr : right.map labelTag = List.replicate (rightCount * width) 1 := by
-    rw [← hren]
-    exact List.map_eq_replicate_iff.mpr (fun a ha => if_neg (fun h => hdisj h ha))
-  refine ⟨labelTag ∘ (fun i => output.eraseDups[i]!), ?_⟩
-  change (canonical output).map _ = _
-  rw [← List.map_map, canonical_decode]
-  cases shuffle <;> simp [output, rootMask, List.map_append, map_faro, hl, hr]
+  exact canonical_join_mask hdisj shuffle
+    ⟨fun _ => 0, by rw [List.map_const', hlen]⟩
+    ⟨fun _ => 1, by rw [List.map_const', hren]⟩
 
 /-- A label-compatible pair of root masks has intersections of whole blocks. -/
 theorem rootMask_intersection_dvd {n width : ℕ} (hw : 0 < width)
