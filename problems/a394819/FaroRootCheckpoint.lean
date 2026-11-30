@@ -610,6 +610,41 @@ def packedShuffleSurvives (width n modulus : ℕ)
   !(splits.any fun i =>
     rootAcceptedPackedOn width i (n-i) modulus true (buckets i) (buckets (n-i)) word)
 
+theorem packedFirstShuffleKey_eq {width : ℕ} (hw : 0 < width)
+    {right : List ℕ} (hr : right ∈ canonicalFullWords 8 width) :
+    (packedJoin width 1 8 0 (packWord right))[1]! =
+      packWord (canonicalRootOutput 1 true (List.replicate width 0) right) := by
+  let left := List.replicate width 0
+  have hl : left ∈ canonicalFullWords 1 width := singleBlock_canonicalFullWords width
+  have hd : 1 ∣ 8 ∨ 8 ∣ 1 := Or.inl (one_dvd _)
+  have hlb : ∀ x ∈ left, x < 16 := fun _ hx =>
+    (generated_label_lt hw hl.1.1 hx).trans_le (by decide)
+  have hrb : ∀ x ∈ right, x+1 < 16 := by
+    intro x hx
+    have := generated_label_lt hw hr.1.1 hx
+    omega
+  have hp : packWord left = 0 := packWord_replicate_zero width
+  change (packedJoin width 1 8 0 (packWord right))[1]! =
+    packWord (canonicalRootOutput 1 true left right)
+  nth_rw 1 [← hp]
+  rw [packedJoin_eq width 1 8 hw (by decide) (by decide) left right
+    (fullLabelWords_length hw hl.1) (fullLabelWords_length hw hr.1) hlb hrb]
+  have he := (canonicalRootOutput_data hw true (fun _ => hd) hl hr).2.2.2
+  simp only [joinPatterns, if_pos hd, he, if_true]
+  rfl
+
+theorem packedFirstShuffleKey_mem {width key : ℕ} (hw : 0 < width)
+    (hkey : key ∈ (packedJoinTable width 8)[8]!) :
+    (packedJoin width 1 8 0 key)[1]! ∈ (packedJoinTable width 9)[9]! := by
+  obtain ⟨right, hr, rfl⟩ := (mem_packedJoinTable hw 8 (by decide) (by decide) key).mp hkey
+  rw [packedFirstShuffleKey_eq hw hr]
+  have hl : List.replicate width 0 ∈ canonicalFullWords 1 width :=
+    singleBlock_canonicalFullWords width
+  refine (mem_packedJoinTable hw 9 (by decide) (by decide) _).mpr ⟨_, ?_, rfl⟩
+  apply joinPatterns_canonicalFullWords hw hl hr
+  have he := (canonicalRootOutput_data hw true (fun _ => Or.inl (one_dvd _)) hl hr).2.2.2
+  simp [joinPatterns, he]
+
 def checkShuffleDecision (width n modulus : ℕ)
     (buckets : ℕ → Array (List ℕ)) (splits : List ℕ) (key : ℕ) : ConcatDecision → Bool
   | .rejected i leftPos rightPos =>
@@ -691,5 +726,25 @@ theorem checkShuffleDecision_sound {width n modulus : ℕ} (hw : 0 < width) (hn 
       exact packedMaskConflict_not_root hw hp (by omega) (by omega) true (fun _ => hd)
         hcross.2 ((hspec i hi).mp ha)
     simp [ConcatDecision.survivesLater, hnone]
+
+theorem checkShuffleDecisions_count {width n modulus : ℕ} (hw : 0 < width) (hn : n ≤ 16)
+    (buckets : ℕ → Array (List ℕ)) (splits : List ℕ)
+    (hs : ∀ i ∈ splits, 0 < i ∧ i < n ∧ (i ∣ n-i ∨ n-i ∣ i))
+    (hmem : ∀ i, 0 < i → i < n → ∀ key,
+      key ∈ (buckets i)[key % modulus]! ↔ key ∈ (packedJoinTable width i)[i]!)
+    (hsound : ∀ i, 0 < i → i < n → ∀ b key : ℕ,
+      key ∈ (buckets i)[b]! → key ∈ (packedJoinTable width i)[i]!)
+    (encode : ℕ → ℕ) (batch : List (ℕ × ConcatDecision))
+    (hkeys : ∀ p ∈ batch, encode p.1 ∈ (packedJoinTable width n)[n]!)
+    (h : batch.all (fun p => checkShuffleDecision width n modulus buckets splits
+      (encode p.1) p.2) = true) :
+    batch.countP (fun p => p.2.survivesLater) =
+      (batch.map Prod.fst).countP (fun key =>
+        packedShuffleSurvives width n modulus buckets splits (encode key)) := by
+  simp only [List.countP_map, Function.comp_def]
+  apply List.countP_congr
+  intro p hp
+  rw [checkShuffleDecision_sound hw hn buckets splits hs hmem hsound _
+    p.2 (hkeys p hp) (List.all_eq_true.mp h p hp)]
 
 end A394819

@@ -1164,3 +1164,9 @@ widths. The 1-by-8 shuffle is the only remaining root comparison.
 Its batch checker now combines the shuffle witnesses, mask
 conflicts, and fallback child lookups. Lean proves the checker
 sound for genuine packed keys. Sample batches are running.
+
+One 192-candidate width-seven shuffle module passed in 42.93 s
+at 7.24 GiB. The full batch run has started. Lean now also proves
+that a packed 1-by-8 output comes from the genuine eight-block
+candidate, that checked shuffle decisions give the packed survivor
+count, and that this is the original root contribution.
