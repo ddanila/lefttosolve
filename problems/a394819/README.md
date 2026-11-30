@@ -864,3 +864,12 @@ when going from width six to seven, and split two falls by 86. The
 split-one shuffle has exactly 2,312 rejected outputs at both widths, so
 its assigned contribution changes by exactly the eight-block difference.
 These are numerical checks and the corresponding Lean certificates remain open.
+
+Lean verifies the complete staged eight-block forward cover and its
+key order. The reverse certificate remains in progress. Lean also
+proves that the first ten roots suffice via rejected candidates. With
+equal row lengths through seven blocks and the eight-block difference
+of 86, the first ten roots have 172 more candidates at width seven.
+Their rejected candidates must increase by 344 to give the needed
+contribution difference. Enumeration gives rejection totals of 15,446
+and 15,790. The theorem leaves that difference as a certificate obligation.

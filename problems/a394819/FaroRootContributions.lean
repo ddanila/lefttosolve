@@ -187,4 +187,76 @@ theorem refute_pending_statement_rootPrefix
     nineBlock_count_eq_firstTen_add_terminal (Or.inr rfl) seven hseven]
   omega
 
+/-- Count the rejected candidates using the same root order and pruning as `rootCountsOn`. -/
+def rootRejectionsOn (width : ℕ) (row : ℕ → List (List ℕ)) : List RootChoice → List ℕ
+  | [] => []
+  | root :: rest =>
+    ((row root.left).length * (row root.right).length -
+      rootContributionOn width row root (rest.filter (rootPairCompatible width root))
+        (row root.left) (row root.right)) :: rootRejectionsOn width row rest
+
+theorem rootContributionOn_le (width : ℕ) (row : ℕ → List (List ℕ))
+    (root : RootChoice) (later : List RootChoice) (lefts rights : List (List ℕ)) :
+    rootContributionOn width row root later lefts rights ≤ lefts.length * rights.length := by
+  unfold rootContributionOn
+  calc
+    _ ≤ (lefts.map (Function.const _ rights.length)).sum :=
+      List.sum_le_sum fun _ _ => List.countP_le_length
+    _ = _ := by simp
+
+theorem rootCountsOn_add_rejections (width : ℕ) (row : ℕ → List (List ℕ))
+    (roots : List RootChoice) (n : ℕ) :
+    ((rootCountsOn width row roots).take n).sum + ((rootRejectionsOn width row roots).take n).sum =
+      ((roots.take n).map fun root => (row root.left).length * (row root.right).length).sum := by
+  induction n generalizing roots with
+  | zero => simp
+  | succ n ih =>
+    cases roots with
+    | nil => simp [rootCountsOn, rootRejectionsOn]
+    | cons root rest =>
+      simp only [rootCountsOn, rootRejectionsOn, List.take_succ_cons, List.map_cons, List.sum_cons]
+      have h := rootContributionOn_le width row root
+        (rest.filter (rootPairCompatible width root)) (row root.left) (row root.right)
+      have ht := ih rest
+      omega
+
+private theorem rootPrefix_arithmetic {s t rs rt cs ct : ℕ} (hs : s + rs = cs)
+    (ht : t + rt = ct) (hc : ct = cs + 172) (hr : rt = rs + 344) : s = t + 172 := by
+  omega
+
+theorem nineBlock_candidatePrefix_difference (six seven : ℕ → ℕ)
+    (hone : six 1 = 1) (hsmall : ∀ n, n ≤ 7 → six n = seven n)
+    (height : seven 8 = six 8 + 86) :
+    (((rootsFor 9).take 10).map fun root => seven root.left * seven root.right).sum =
+    (((rootsFor 9).take 10).map fun root => six root.left * six root.right).sum + 172 := by
+  let counts (size : ℕ → ℕ) :=
+    [size 1 * size 8, size 1 * size 8, size 2 * size 7, size 3 * size 6, size 3 * size 6,
+      size 4 * size 5, size 5 * size 4, size 6 * size 3, size 6 * size 3, size 7 * size 2]
+  change (counts seven).sum = (counts six).sum + 172
+  simp only [counts, List.sum_cons, List.sum_nil]
+  rw [← hsmall 1 (by decide), ← hsmall 2 (by decide), ← hsmall 3 (by decide),
+    ← hsmall 4 (by decide), ← hsmall 5 (by decide), ← hsmall 6 (by decide),
+    ← hsmall 7 (by decide), hone, height]
+  omega
+
+/-- Recover the first-ten contribution difference from the candidate and rejection differences. -/
+theorem refute_pending_statement_rootRejections
+    (six seven : ℕ → List (List ℕ))
+    (hsix : ∀ n, (six n).Perm (patternTable 6 n)[n]!)
+    (hseven : ∀ n, (seven n).Perm (patternTable 7 n)[n]!)
+    (height : patternCount 8 7 = patternCount 8 6 + 86)
+    (hsmall : ∀ n, n ≤ 7 → (six n).length = (seven n).length)
+    (hrejected : ((rootRejectionsOn 7 seven (rootsFor 9)).take 10).sum =
+      ((rootRejectionsOn 6 six (rootsFor 9)).take 10).sum + 344) :
+    ¬ (type_of% @OMA.S_oeis_a394819.main) := by
+  have hlenEight : (seven 8).length = (six 8).length + 86 := calc
+    _ = patternCount 8 7 := (hseven 8).length_eq
+    _ = patternCount 8 6 + 86 := height
+    _ = _ := congrArg (· + 86) (hsix 8).length_eq.symm
+  have hcandidates := nineBlock_candidatePrefix_difference (fun n => (six n).length)
+    (fun n => (seven n).length) (hsix 1).length_eq hsmall hlenEight
+  exact refute_pending_statement_rootPrefix six seven hsix hseven height
+    (rootPrefix_arithmetic (rootCountsOn_add_rejections 6 six (rootsFor 9) 10)
+      (rootCountsOn_add_rejections 7 seven (rootsFor 9) 10) hcandidates hrejected)
+
 end A394819
