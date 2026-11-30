@@ -466,3 +466,11 @@ exactly the shuffle of the corresponding input slices. The mask
 theorem also gives the exact number of groups before a compatible
 cut in a balanced root. These facts support induction when
 singleton-shuffle cuts are excluded.
+
+The induction for small generated words is complete. At widths
+six and seven, if the number of blocks is at most the width, every
+proper cut that separates all labels produces two generated slices.
+Their canonical forms belong to the full-word sets for the exact
+numbers of blocks on each side. The proof excludes singleton
+shuffle cuts in this range and uses aligned cuts in the other
+shuffle roots.
