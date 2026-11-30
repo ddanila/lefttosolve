@@ -482,3 +482,9 @@ have a label-disjoint cut. Its larger slice begins and ends with
 the same short label, which rules out that slice being a generated
 full word. This excludes all singleton-shuffle versus concatenation
 collisions at that size.
+
+For the remaining exceptional sizes, Lean verifies the root of the
+larger slice whenever that slice is itself generated. It must be a
+singleton shuffle in the opposite input order, with both children
+full on their respective block sets. The proof uses the occurrences
+of the original short label to rule out every other legal root.
