@@ -36,6 +36,8 @@ The standing rules are in [GOAL.md](GOAL.md). These are the lessons behind them;
 - File the proof pull request seconds after the statement pull request, then re-trigger it once when the statement merges. Waiting for the statement before filing the proof cost us A387171.
 - Do not refresh a waiting pull request. A push is a new head that needs a new check; it does not move the pull request forward.
 - No merges for a day is the normal state now, not a sign of a problem on our side.
+- Written guidance is not re-read in the middle of proof work. An hour after the filing rule was pushed, eight ready proofs were still unfiled. Urgent actions now come from `python3 scripts/status.py --todo`, which GOAL.md says to run before any proof work and every two hours.
+- Do not read the queue's speed from the newest merges. On 2026-11-30 a priority lane merged pull requests under an hour old while the ordinary queue was 18 hours behind.
 
 **Picking (2026-11-29)**
 

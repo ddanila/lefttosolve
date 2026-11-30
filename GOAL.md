@@ -4,6 +4,19 @@
 
 This file is the standing operating loop. Current status is in [PLAN.md](PLAN.md); what we learned along the way is in [LESSONS.md](LESSONS.md).
 
+## Order of work
+
+Run this first, every time:
+
+```sh
+python3 scripts/status.py --todo
+```
+
+1. **Do everything it lists under DO NOW**, in order, before any proof work. These are actions with a clock on them: a finished proof without a pull request, a merged statement, a failed check.
+2. **Then** continue the one problem in progress.
+
+Run it at the start of a session, before starting a new problem, after finishing one, and at least every two hours during proof work. It exits with status 3 while DO NOW is not empty. Proof work feels like progress, but a finished proof that is not filed earns nothing and loses its place every hour.
+
 ## The loop
 
 1. **Pick** one unsolved small or medium problem with no active work on it.
@@ -11,11 +24,13 @@ This file is the standing operating loop. Current status is in [PLAN.md](PLAN.md
 3. **Publish it**: send the proof pull request. If the problem has no merged statement, send the statement pull request and the proof pull request back to back, seconds apart. This is authorized in advance; do not wait for Danila's approval.
 4. **Switch** to a new problem as soon as the proof pull request is sent.
 
+A problem counts as published only when its proof pull request exists and its number is written in [PLAN.md](PLAN.md). "Accepted locally" is not published.
+
 Work in series: only one local proof implementation is in progress at a time. Waiting on a merge or a verdict does not count as in progress, so it never blocks picking the next problem.
 
 ## How the platform decides (read this first)
 
-The merger serves accepted pull requests **in filing order, oldest number first**, and the filing order decides who solved a problem first. Pull requests arrive several times faster than they merge, so the wait is long: on 2026-11-30 a new pull request waited about four days. `python3 scripts/status.py` prints the current wait. Everything below follows from this.
+The merger serves accepted pull requests **in filing order, oldest number first**, and the filing order decides who solved a problem first. Pull requests arrive faster than they merge, so the wait is long: on 2026-11-30 a new pull request waited between one and four days, depending on the hour. `python3 scripts/status.py` prints the current wait. The platform sometimes serves a named group of pull requests ahead of the queue (`tools/merger_priority.txt`); fast merges of someone else's fresh pull requests do not mean the queue is short. Everything below follows from this.
 
 - **The pull request number is what we compete for.** A proof that is correct but filed later loses to any acceptable proof filed earlier.
 - **File the proof alongside the statement.** The proof's check fails while the statement is not on `main`; that is expected. When the statement merges, push one re-trigger commit to the proof pull request. It is then served at once, because its number is old. `scripts/watch_submission.py --run --file-now` does all of this.
@@ -45,6 +60,7 @@ The merger serves accepted pull requests **in filing order, oldest number first*
 - The statement comes first. If we write it, review it for fidelity to the source before anything else, since a wrong statement wastes the proof.
 - Prepare the submission package (pull request text, hashes, checker evidence) while the proof is being finished, so only the final actions remain.
 - If the problem is solved by someone else mid-work, stop unless our proof is at least 5% and 20 counted characters shorter than theirs. In that case, submit it as a modification of their file.
+- At half the time box, answer in writing: is there a route to a single proof file inside the checker limits (30 minutes, about 7 GB, 512 KiB)? Local certificates that cannot be packed into such a file do not count. If the answer is no, park the problem then.
 - Set a time box when starting: one day of work unless Danila says otherwise. When it runs out without a complete proof, write down the one obstacle, move the problem to "Parked" in [PLAN.md](PLAN.md), and pick the next one.
 - Send the statement pull request only after the complete proof passes the official checker locally, and send the proof pull request right behind it. A published statement shows rivals the target, so nothing should remain to prove once it is out.
 - Check locally with the exact official checker and its limits before filing. A rejection costs days, not minutes.

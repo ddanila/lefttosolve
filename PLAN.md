@@ -10,7 +10,9 @@ How to keep this file:
 
 ## Open pull requests
 
-Live view: `python3 scripts/status.py`. Checked at 07:51 UTC on 2026-11-30.
+**Before any proof work, run `python3 scripts/status.py --todo` and do what it lists.** At 09:13 UTC on 2026-11-30 it listed nine actions: file the eight proofs below, and look at #81205.
+
+Live view of this table: `python3 scripts/status.py`. Table checked at 07:51 UTC on 2026-11-30; by 09:13 UTC the frontier was at about #97764, moving about 1,300 numbers an hour, so the waits below are upper bounds.
 
 **Nothing merged overnight because of the platform's queue, not because of our work.** The merger serves pull requests in filing order. Its frontier is at about #95981, a pull request filed 17 hours 47 minutes earlier; 48,000 were filed after it, and it advances about 490 numbers an hour. [GOAL.md](GOAL.md) explains the rules that follow; [LESSONS.md](LESSONS.md) has the evidence.
 

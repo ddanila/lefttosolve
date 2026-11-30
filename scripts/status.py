@@ -2,6 +2,7 @@
 """One-command status: our open pull requests, rivals, watchers and platform health.
 
   python3 scripts/status.py            # human-readable
+  python3 scripts/status.py --todo     # only the DO NOW list; exit status 3 when it is not empty
   python3 scripts/status.py --json     # the same data for scripts
 
 Read-only. Run it at the start of each session and whenever a problem is finished (GOAL.md).
@@ -50,9 +51,25 @@ def merge_rate(frontier, at):
         log.write(json.dumps(dict(at=at.isoformat(), frontier=frontier))+'\n')
     for point in points:  # oldest first; take the oldest one from the last 12 hours
         hours = (at-parse_time(point['at'])).total_seconds()/3600
-        if 0.5 <= hours <= 12 and frontier > point['frontier']:
+        if 0.5 <= hours <= 12 and 0 < frontier-point['frontier'] < 5000*hours:
             return (frontier-point['frontier'])/hours, f'measured over the last {hours:.1f} hours'
     return DEFAULT_RATE, 'measured on 2026-11-30'
+
+
+def frontier_of(merged):
+    """The ordinary queue's position among recently merged pull requests.
+
+    The merger serves the ordinary queue in filing order, so its merges form one dense run of numbers.
+    Two other groups appear in the same sample and are not the frontier: a few old stragglers below it,
+    and a priority lane far above it (tools/merger_priority.txt, for example the BSD event on 2026-11-30,
+    which merged pull requests under an hour old while the ordinary queue was 18 hours behind).
+    Take the run that contains the lower quartile and return its top.
+    """
+    ordered = sorted(merged, key=lambda m: m['number'])
+    index = len(ordered)//4
+    while index+1 < len(ordered) and ordered[index+1]['number']-ordered[index]['number'] < 3000:
+        index += 1
+    return ordered[index]
 
 
 def age(text, at):
@@ -127,6 +144,32 @@ def advice(pr, rivals, merging, at, health=None):
     return text+('. '+note if note else '')
 
 
+def do_now(open_prs, health):
+    """Actions that must not wait for the current proof work, most urgent first."""
+    actions = []
+    proofs_filed = {pr['id'] for pr in open_prs if pr['kind'] == 'proof'}
+    statements = sorted((pr for pr in open_prs if pr['kind'] == 'statement'), key=lambda pr: pr['number'])
+    for pr in statements:
+        if pr['id'] in proofs_filed:
+            continue
+        if (ROOT/'proofs'/f'{pr["id"]}.lean').is_file():
+            actions.append(f'FILE THE PROOF for {pr["id"]}: it is in proofs/ but has no pull request, and its statement '
+                           f'#{pr["number"]} is in the queue. Run: python3 scripts/watch_submission.py {pr["id"]} '
+                           f'--proof proofs/{pr["id"]}.lean --statement statements/{pr["id"]}.lean '
+                           f'--statement-pr {pr["number"]} --run --file-now')
+        else:
+            actions.append(f'{pr["id"]}: statement #{pr["number"]} is filed without a proof in proofs/. '
+                           'Finish and file the proof before any new problem')
+    for pr in open_prs:
+        if pr['next'].startswith('LOST') or pr['next'].startswith('Rival merged') or pr['next'].startswith('CI failed') \
+                or pr['next'].startswith('Declined'):
+            actions.append(f'#{pr["number"]} {pr["id"]}: {pr["next"]}')
+        elif health.get('frontier') and pr['number'] < health['frontier'] and pr['ci'] == 'no CI result':
+            actions.append(f'#{pr["number"]} {pr["id"]}: the merger has passed it and its head has no check. '
+                           'Read its comments; if nothing explains it, push once')
+    return actions
+
+
 def collect():
     at = dt.datetime.now(dt.timezone.utc)
     data = dict(checked_utc=at.isoformat(timespec='seconds'))
@@ -142,10 +185,7 @@ def collect():
         health.update(last_merge=merged[0]['mergedAt'], last_merge_age=age(merged[0]['mergedAt'], at),
                       merging=(at-parse_time(merged[0]['mergedAt'])).total_seconds() < 1800)
     if merged:
-        # The merger serves accepted checks in filing order, so the highest number merged lately is its frontier.
-        # The top tenth is skipped: priority lanes merge a few much newer pull requests out of order.
-        ordered = sorted(merged, key=lambda m: m['number'])
-        front = ordered[int(len(ordered)*0.9)-1] if len(ordered) >= 10 else ordered[-1]
+        front = frontier_of(merged)
         health.update(frontier=front['number'], frontier_filed_ago=age(front['createdAt'], at),
                       frontier_created=front['createdAt'])
         rate, source = merge_rate(front['number'], at)
@@ -189,6 +229,7 @@ def collect():
                                          'Measure with tools/prooflen.py; rebase as a modification if 5% and 20 characters shorter, else close')
                                        if same and not pr_modifies(pr) else advice(pr, rivals, merging, at, health))))
     data['open_reachable'] = prs is not None
+    data['do_now'] = do_now(data['open'], health)
 
     recent = gh('pr', 'list', '--repo', UPSTREAM, '--author', '@me', '--state', 'merged', '--limit', '10',
                 '--json', 'number,title,mergedAt') or []
@@ -209,7 +250,7 @@ def collect():
     return data
 
 
-def show(data):
+def show(data, todo_only=False):
     health = data['platform']
     print(f'Status at {data["checked_utc"]} UTC\n')
     if not health['reachable']:
@@ -224,6 +265,13 @@ def show(data):
                   f'an hour ({health["merge_rate_source"]}) a pull request filed now waits about '
                   f'{health.get("backlog", 0)/health["merge_rate"]/24:.1f} days')
         print()
+    print(f'DO NOW ({len(data.get("do_now", []))}): these come before any proof work' if data.get('do_now')
+          else 'DO NOW: nothing. Carry on with the problem in progress')
+    for number, action in enumerate(data.get('do_now', []), 1):
+        print(f'  {number}. {action}')
+    print()
+    if todo_only:
+        return
     print(f'OPEN PULL REQUESTS ({len(data["open"])})' if data['open_reachable'] else 'OPEN PULL REQUESTS: not reachable')
     for pr in data['open']:
         print(f'  #{pr["number"]} {pr["id"]} [{pr["kind"]}] open {pr["age"]}; CI: {pr["ci"]}')
@@ -255,6 +303,9 @@ def show(data):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--json', action='store_true')
+    parser.add_argument('--todo', action='store_true', help='print only the platform line and the DO NOW list')
     options = parser.parse_args()
     result = collect()
-    print(json.dumps(result, indent=2)) if options.json else show(result)
+    print(json.dumps(result, indent=2)) if options.json else show(result, options.todo)
+    # Exit status 3 when something must be done now, so a loop or a hook can stop on it.
+    sys.exit(3 if result.get('do_now') else 0)
