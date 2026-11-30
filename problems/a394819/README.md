@@ -729,3 +729,13 @@ The compressed-key run was stopped above 17 GiB. The same
 certificate generator passed through four blocks with compressed
 keys. The seven-block result still exceeds the official memory
 target, and eight-block uniqueness remains open.
+
+The reverse seven-block certificate also passed locally in
+90.23 s at 15.14 GiB. Lean combines the two uniqueness
+directions to prove that the seven-block canonical counts are
+equal. The generator accepts `--reverse` and `--split-checks`.
+Checking the forward certificate one split at a time used
+11.28 GiB in 88.30 s, down from 14.98 GiB. The eight-block
+balanced 4-by-4 split was stopped at 16.71 GiB, and its
+literal-key file alone was 1,343,628 bytes. Eight-block
+uniqueness still needs a more compact check.

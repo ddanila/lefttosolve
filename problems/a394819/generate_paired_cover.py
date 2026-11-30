@@ -20,11 +20,15 @@ def emit_pair_bucket(name, pairs, literal_keys):
         print(f"  (decodePackedKeyChunk {len(words[0])} {len(words)} {encode_chunk(words)}){dot}")
 
 
-def emit_cover(bound, modulus, literal_keys):
-    print("import FaroPackedPairCoverage\nimport FaroPackedCheckpoint\nopen A394819")
+def emit_cover(bound, modulus, literal_keys, reverse, split_checks):
+    width, right_width = (7, 6) if reverse else (6, 7)
+    namespace = f"FaroCover{width}To{right_width}N{bound}"
+    print(f"import FaroPackedPairCoverage\nimport FaroPackedCheckpoint\nopen A394819\nnamespace {namespace}")
     for n in range(1, bound + 1):
         buckets = [set() for _ in range(modulus)]
         for left, right in tree_images(n):
+            if reverse:
+                left, right = right, left
             pair = canonical(left), canonical(right)
             buckets[pack(pair[1]) % modulus].add(pair)
         names = []
@@ -45,22 +49,38 @@ private def chunks := pairBucketChunks {bound} buckets
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
-private theorem covered (n : Nat) (hn : n+2 ≤ {bound}) :
-    pairRowCovered 6 7 n {modulus} chunks (buckets (n+2)) = true := by
-  have h : n ≤ {bound-2} := by omega
-  interval_cases n <;> decide +kernel
-
-private theorem certified : ∀ i ≤ {bound}, ∀ key ∈ (packedPairTable 6 7 i)[i]!,
+""")
+    if split_checks:
+        for blocks in range(2, bound + 1):
+            for i in range(1, blocks):
+                print(f"""private theorem split_{blocks}_{i} :
+    pairSplitCovered {width} {right_width} {i} {blocks-i} {modulus}
+      chunks (buckets {blocks}) = true := by decide +kernel""")
+    print(f"""private theorem covered (n : Nat) (hn : n+2 ≤ {bound}) :
+    pairRowCovered {width} {right_width} n {modulus} chunks (buckets (n+2)) = true := by
+  have h : n ≤ {bound-2} := by omega""")
+    if split_checks:
+        print("  apply pairRowCovered_of_splits\n  intro k hk\n  interval_cases n")
+        for blocks in range(2, bound + 1):
+            print("  · interval_cases k")
+            for i in range(1, blocks):
+                print(f"    · exact split_{blocks}_{i}")
+    else:
+        print("  interval_cases n <;> decide +kernel")
+    print(f"""
+private theorem certified : ∀ i ≤ {bound}, ∀ key ∈ (packedPairTable {width} {right_width} i)[i]!,
     key ∈ (buckets i)[key.2 % {modulus}]! :=
-  packedPairTable_bucket_checkpoint 6 7 {modulus} {bound} chunks buckets (by decide +kernel)
+  packedPairTable_bucket_checkpoint {width} {right_width} {modulus} {bound} chunks buckets (by decide +kernel)
     (fun i hi key hm => mem_pairBucketChunks {bound} i hi buckets _ key hm)
-    (fun n hn => (pairRowCovered_spec 6 7 n {modulus} chunks (buckets (n+2))).mp (covered n hn))
+    (fun n hn => (pairRowCovered_spec {width} {right_width} n {modulus} chunks (buckets (n+2))).mp (covered n hn))
 
-theorem rightUnique : PairedRightUnique 6 7 {bound} := by
+theorem rightUnique : PairedRightUnique {width} {right_width} {bound} := by
   apply packedPairTable_rightUnique_of_buckets (by decide) (by decide) (by decide) (by decide)
     (modulus := {modulus}) (by decide) (buckets {bound}) _ (certified {bound} (by decide))
   intro b hb
-  interval_cases b <;> decide +kernel""")
+  interval_cases b <;> decide +kernel
+
+end {namespace}""")
 
 
 if __name__ == "__main__":
@@ -68,7 +88,9 @@ if __name__ == "__main__":
     parser.add_argument("blocks", type=int, choices=range(2, 9))
     parser.add_argument("--modulus", type=int, default=17)
     parser.add_argument("--literal-keys", action="store_true")
+    parser.add_argument("--reverse", action="store_true", help="certify uniqueness over width six")
+    parser.add_argument("--split-checks", action="store_true")
     args = parser.parse_args()
     if args.modulus < 1:
         parser.error("modulus must be positive")
-    emit_cover(args.blocks, args.modulus, args.literal_keys)
+    emit_cover(args.blocks, args.modulus, args.literal_keys, args.reverse, args.split_checks)

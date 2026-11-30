@@ -75,20 +75,30 @@ theorem mem_pairBucketChunks (bound i : ℕ) (hi : i ≤ bound)
   refine ⟨(buckets i)[b], List.mem_filter.mpr ⟨Array.getElem_mem_toList hp, ?_⟩, hm⟩
   simpa using (List.ne_nil_of_mem hm)
 
+def pairSplitCovered (width width' i j modulus : ℕ) (chunks : Array (List (List PackedPair)))
+    (buckets : Array (List PackedPair)) : Bool :=
+  (chunks[i]!).all fun lefts => (chunks[j]!).all fun rights =>
+    pairChunkCovered width width' i j modulus lefts rights buckets
+
 def pairRowCovered (width width' n modulus : ℕ) (chunks : Array (List (List PackedPair)))
     (buckets : Array (List PackedPair)) : Bool :=
   (List.range (n+1)).all fun k =>
-    let i := k+1
-    let j := n+2-i
-    (chunks[i]!).all fun lefts => (chunks[j]!).all fun rights =>
-      pairChunkCovered width width' i j modulus lefts rights buckets
+    pairSplitCovered width width' (k+1) (n+2-(k+1)) modulus chunks buckets
+
+theorem pairRowCovered_of_splits (width width' n modulus : ℕ)
+    (chunks : Array (List (List PackedPair))) (buckets : Array (List PackedPair))
+    (h : ∀ k < n+1,
+      pairSplitCovered width width' (k+1) (n+2-(k+1)) modulus chunks buckets = true) :
+    pairRowCovered width width' n modulus chunks buckets = true := by
+  simp only [pairRowCovered, List.all_eq_true, List.mem_range]
+  exact h
 
 theorem pairRowCovered_spec (width width' n modulus : ℕ)
     (chunks : Array (List (List PackedPair))) (buckets : Array (List PackedPair)) :
     pairRowCovered width width' n modulus chunks buckets = true ↔
       ∀ k < n+1, ∀ lefts ∈ chunks[k+1]!, ∀ rights ∈ chunks[n+2-(k+1)]!,
         pairChunkCovered width width' (k+1) (n+2-(k+1)) modulus lefts rights buckets = true := by
-  simp only [pairRowCovered, List.all_eq_true, List.mem_range]
+  simp only [pairRowCovered, pairSplitCovered, List.all_eq_true, List.mem_range]
 
 /-- Certify a prefix by checking each row against its own proposed buckets. -/
 theorem packedPairTable_bucket_checkpoint (width width' modulus bound : ℕ)
