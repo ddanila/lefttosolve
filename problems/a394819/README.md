@@ -1362,3 +1362,10 @@ split, adding the lengths of the preceding splits makes the global
 decoder return that split's key. The width-six duplicate assembly
 also passed, proving that the representative keys cover the full
 12,426-ordinal range. Assembly took 8.43 s at 6,898,552 KiB.
+
+Lean proves that every in-bounds child pair and allowed operation
+has a global ordinal below the total number of joins. The proof
+combines the within-split formula with the preceding-split offset.
+It applies to arbitrary supplied child arrays. The remaining bridge
+must connect those arrays and their ordinals to the packed
+enumerator's candidate lists.

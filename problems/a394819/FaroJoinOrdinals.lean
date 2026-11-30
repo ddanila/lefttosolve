@@ -87,6 +87,52 @@ theorem packedJoinAtOrdinal_split (width blocks : Nat) (rows : Array (Array Nat)
   rw [show blocks - 1 = skipped + (blocks - 2 - skipped + 1) by omega]
   exact findPackedJoinSplit_at_offset width blocks rows 1 skipped (blocks - 2 - skipped) rank valid
 
+private theorem packedJoinSplitOffset_rank_lt (blocks : Nat) (rows : Array (Array Nat))
+    (first skipped remaining rank : Nat)
+    (valid : rank < packedJoinSplitSize blocks rows (first + skipped)) :
+    packedJoinSplitOffset blocks rows first skipped + rank <
+      packedJoinSplitOffset blocks rows first (skipped + (remaining + 1)) := by
+  induction skipped generalizing first with
+  | zero =>
+    simp only [Nat.add_zero, Nat.zero_add, packedJoinSplitOffset] at valid ⊢
+    omega
+  | succ skipped ih =>
+    have hskip : skipped + 1 + (remaining + 1) = skipped + (remaining + 1) + 1 := by omega
+    have hindex : first + (skipped + 1) = first + 1 + skipped := by omega
+    rw [hskip, packedJoinSplitOffset, packedJoinSplitOffset]
+    rw [hindex] at valid
+    have h := ih (first + 1) valid
+    omega
+
+theorem packedJoinAtOrdinal_contains (width blocks : Nat) (rows : Array (Array Nat))
+    (skipped i j op : Nat) (available : skipped < blocks - 1)
+    (hi : i < rows[1 + skipped]!.size) (hj : j < rows[blocks - (1 + skipped)]!.size)
+    (hop : op < packedJoinStride (1 + skipped) (blocks - (1 + skipped))) :
+    ∃ ordinal < packedJoinSplitOffset blocks rows 1 (blocks - 1),
+      packedJoinAtOrdinal width blocks rows ordinal =
+        (packedJoin width (1 + skipped) (blocks - (1 + skipped))
+          (rows[1 + skipped]!)[i]! (rows[blocks - (1 + skipped)]!)[j]!)[op]! := by
+  let left := rows[1 + skipped]!
+  let right := rows[blocks - (1 + skipped)]!
+  let stride := packedJoinStride (1 + skipped) (blocks - (1 + skipped))
+  let rank := stride * (right.size * i + j) + op
+  have hp : right.size * i + j < left.size * right.size := by
+    have hmul := Nat.mul_le_mul_left right.size (show i + 1 ≤ left.size by exact hi)
+    rw [Nat.mul_add, Nat.mul_one, Nat.mul_comm right.size left.size] at hmul
+    change j < right.size at hj
+    omega
+  have valid : rank < packedJoinSplitSize blocks rows (1 + skipped) := by
+    have hmul := Nat.mul_le_mul_left stride (show right.size * i + j + 1 ≤ _ from hp)
+    rw [Nat.mul_add, Nat.mul_one, Nat.mul_comm stride (left.size * right.size)] at hmul
+    change op < stride at hop
+    change stride * (right.size * i + j) + op < left.size * right.size * stride
+    omega
+  refine ⟨packedJoinSplitOffset blocks rows 1 skipped + rank, ?_, ?_⟩
+  · rw [show blocks - 1 = skipped + (blocks - 2 - skipped + 1) by omega]
+    exact packedJoinSplitOffset_rank_lt blocks rows 1 skipped (blocks - 2 - skipped) rank valid
+  · rw [packedJoinAtOrdinal_split width blocks rows skipped rank available valid]
+    exact packedJoinAtSplitOrdinal_encode _ _ _ left right i j op hj hop
+
 /-- Decode the least significant ordinal first, using a fixed number of bits
 per entry. Child keys must use the same row order as the encoder. -/
 def decodeJoinOrdinals (width blocks bits count payload : Nat)
