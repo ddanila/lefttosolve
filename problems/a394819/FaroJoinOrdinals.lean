@@ -490,6 +490,23 @@ theorem testBit_joinOrdinalMask (ordinals : List Nat) (ordinal : Nat) :
       decide_eq_true_eq, ih, List.mem_cons]
     exact or_congr eq_comm Iff.rfl
 
+/-- A bitmap records exactly the source ordinals when every set bit
+is paired with a target. -/
+theorem joinOrdinalMask_zip_sources (count mask : Nat) (targets : List Nat)
+    (bounded : mask < 2^count)
+    (enough : ((List.range count).filter mask.testBit).length ≤ targets.length) :
+    joinOrdinalMask ((((List.range count).filter mask.testBit).zip targets).map Prod.fst) = mask := by
+  rw [List.map_fst_zip enough]
+  apply Nat.eq_of_testBit_eq
+  intro ordinal
+  apply Bool.eq_iff_iff.mpr
+  simp only [testBit_joinOrdinalMask, List.mem_filter, List.mem_range]
+  refine ⟨And.right, fun selected => ⟨?_, selected⟩⟩
+  by_contra! outside
+  have small : mask < 2^ordinal := bounded.trans_le (Nat.pow_le_pow_right (by decide) outside)
+  rw [Nat.testBit_lt_two_pow small] at selected
+  contradiction
+
 /-- Bitmap equality certifies the ordinal partition and checks duplicate targets. -/
 theorem joinOrdinalPartition_of_masks (count : Nat)
     (representatives : List Nat) (duplicates : List (Nat × Nat))

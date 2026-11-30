@@ -1728,3 +1728,12 @@ representative stream, width-seven source bitmap, and
 width-seven target stream would use about 112,552 hexadecimal
 characters before source overhead. This is a smaller route to
 the refutation. The full equality checks are still running.
+
+The compact width-seven upper-bound data passed the full
+structural check under the local 6 GiB cap. Lean recovered the
+same 15,790 ordered duplicate pairs, checked that every target
+is retained, and verified that the source bitmap leaves exactly
+41,430 ordinals. The run took 71.55 s and charged 5,135,060,992
+bytes to the scope. Lean also proves the source bitmap identity
+from the filtered range and target-list length, so that identity
+can be checked without rebuilding the bitmap from the pairs.
