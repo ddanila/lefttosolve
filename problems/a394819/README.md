@@ -2025,6 +2025,11 @@ The compressed draft with the earlier cache was killed at the
 6 GiB memory cap at 12:10 UTC. The official run with the partial
 cache started automatically on proof SHA-256
 `c9ec1051a11a447d7852216e99cbe218cfa9b208816977cff6f5e709e0312a46`.
+That run was killed at the 6 GiB cap at 12:25 UTC. A reordered
+assembly with the same data and lemmas checks width seven first
+to test whether declaration order affects peak memory. It passes
+lint at 521,415 bytes and is running through the official checker
+at SHA-256 `eb0fd38083d050e4ed0c26a02d8276655d3fbf79164e62d89402c7c062d11186`.
 
 The capped timing diagnostic recorded 22 min 15 s for width-six
 ordering. It entered width-seven ordering before the diagnostic
