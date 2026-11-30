@@ -261,6 +261,37 @@ private theorem rotationWord_map (width first short last : ℕ)
       rotationWord width (f first) (f short) (f last) (body.map f) turned := by
   cases turned <;> simp [rotationWord, map_faro, List.map_append]
 
+private def rotationDecode (size first short last : ℕ) (body : List ℕ) (i : ℕ) : ℕ :=
+  if i < size then body[i]! else
+    if i = size then first else if i = size+1 then short else last
+
+private theorem rotationWord_index_map (width size first short last : ℕ)
+    (body : List ℕ) (hb : body.length = size) (turned : Bool) :
+    (rotationWord width size (size+1) (size+2) (List.range size) turned).map
+        (rotationDecode size first short last body) =
+      rotationWord width first short last body turned := by
+  let decode := rotationDecode size first short last body
+  have hbody : (List.range size).map decode = body := by
+    apply List.ext_getElem?
+    intro i
+    by_cases h : i < size
+    · rw [List.getElem?_map, List.getElem?_range h, getElem?_pos body i (by omega)]
+      simp only [Option.map_some, decode, rotationDecode, if_pos h,
+        getElem!_pos body i (by omega)]
+    · have hi : (List.range size).length ≤ i := by simpa using (Nat.le_of_not_gt h)
+      rw [List.getElem?_map, List.getElem?_eq_none hi, List.getElem?_eq_none (by omega)]
+      rfl
+  change (rotationWord width size (size+1) (size+2) (List.range size) turned).map decode = _
+  rw [rotationWord_map, hbody]
+  have h0 : ¬ size < size := Nat.lt_irrefl _
+  have h1 : ¬ size+1 < size := by omega
+  have h2 : ¬ size+2 < size := by omega
+  have hn1 : size+1 ≠ size := by omega
+  have hn2 : size+2 ≠ size := by omega
+  have hn3 : size+2 ≠ size+1 := by omega
+  simp only [decode, rotationDecode, if_neg h0, if_neg h1, if_neg h2, if_true,
+    if_neg hn1, if_neg hn2, if_neg hn3]
+
 private theorem widthSixRotation_positions (body : List ℕ) (hb : body.length = 36)
     (first short last : ℕ) :
     (rotationWord 6 first short last body false)[7]? = body[0]? ∧
@@ -268,22 +299,10 @@ private theorem widthSixRotation_positions (body : List ℕ) (hb : body.length =
     (rotationWord 6 first short last body true)[7]? =
       (rotationWord 6 first short last body true)[47]? := by
   let indices := List.range 36
-  let decode (i : ℕ) := if i < 36 then body[i]! else
-    if i = 36 then first else if i = 37 then short else last
-  have hbody : indices.map decode = body := by
-    apply List.ext_getElem?
-    intro i
-    by_cases h : i < 36
-    · rw [List.getElem?_map, List.getElem?_range h, getElem?_pos body i (by omega)]
-      simp only [Option.map_some, decode, if_pos h, getElem!_pos body i (by omega)]
-    · have hi : indices.length ≤ i := by simp [indices]; omega
-      rw [List.getElem?_map, List.getElem?_eq_none hi, List.getElem?_eq_none (by omega)]
-      rfl
   have hmap (turned : Bool) :
-      (rotationWord 6 36 37 38 indices turned).map decode =
-        rotationWord 6 first short last body turned := by
-    rw [rotationWord_map, hbody]
-    rfl
+      (rotationWord 6 36 37 38 indices turned).map (rotationDecode 36 first short last body) =
+        rotationWord 6 first short last body turned :=
+    rotationWord_index_map 6 36 first short last body hb turned
   have h₀ : (rotationWord 6 36 37 38 indices false)[7]? = some 0 := by decide +kernel
   have h₁ : (rotationWord 6 36 37 38 indices false)[47]? = some 35 := by decide +kernel
   have h₂ : (rotationWord 6 36 37 38 indices true)[7]? =
@@ -291,8 +310,8 @@ private theorem widthSixRotation_positions (body : List ℕ) (hb : body.length =
   rw [← hmap false, ← hmap true]
   simp only [List.getElem?_map, h₀, h₁, h₂, Option.map_some, and_true]
   constructor
-  · simp [decode, getElem?_pos body 0 (by omega)]
-  · simp [decode, getElem?_pos body 35 (by omega)]
+  · simp [rotationDecode, getElem?_pos body 0 (by omega)]
+  · simp [rotationDecode, getElem?_pos body 35 (by omega)]
 
 /-- The width-six branches of the nine-block rotation have disjoint canonical images. -/
 theorem widthSixRotation_distinct (first short last : ℕ) {body other : List ℕ}
@@ -315,6 +334,35 @@ theorem widthSixRotation_distinct (first short last : ℕ) {body other : List �
   apply sixBlock_widthSix_distinct_endpoints hb
   rw [getElem?_pos body 0 h₀, getElem?_pos body 35 h₁]
   exact congrArg some (hinj hmem₀ hmem₁ (Option.some.inj hsame))
+
+private theorem widthSevenEightBlock_positions (body : List ℕ) (hb : body.length = 35)
+    (first short last : ℕ) :
+    (rotationWord 7 first short last body false)[0]? =
+      (rotationWord 7 first short last body false)[6]? ∧
+    (rotationWord 7 first short last body true)[0]? = some first ∧
+    (rotationWord 7 first short last body true)[6]? = some short := by
+  rw [← rotationWord_index_map 7 35 first short last body hb false,
+    ← rotationWord_index_map 7 35 first short last body hb true]
+  have ha : (rotationWord 7 35 36 37 (List.range 35) false)[0]? =
+      (rotationWord 7 35 36 37 (List.range 35) false)[6]? := by decide +kernel
+  have hb : (rotationWord 7 35 36 37 (List.range 35) true)[0]? = some 35 := by decide +kernel
+  have hc : (rotationWord 7 35 36 37 (List.range 35) true)[6]? = some 36 := by decide +kernel
+  simp [List.getElem?_map, ha, hb, hc, rotationDecode]
+
+/-- At width seven, the eight-block rotation branches give distinct canonical words. -/
+theorem widthSevenEightBlockRotation_distinct (first short last : ℕ) (hlabels : first ≠ short)
+    {body other : List ℕ} (hb : body.length = 35) (ho : other.length = 35) :
+    canonical (rotationWord 7 first short last body false) ≠
+      canonical (rotationWord 7 first short last other true) := by
+  intro he
+  obtain ⟨f, hf, _⟩ := canonical_eq_relabel he
+  have ha := (widthSevenEightBlock_positions body hb first short last).1
+  have ⟨h₀, h₆⟩ := (widthSevenEightBlock_positions other ho first short last).2
+  have heq : (rotationWord 7 first short last other true)[0]? =
+      (rotationWord 7 first short last other true)[6]? := by
+    rw [← hf, List.getElem?_map, List.getElem?_map, ha]
+  rw [h₀, h₆] at heq
+  exact hlabels (Option.some.inj heq)
 
 /-- A label-compatible pair of root masks has intersections of whole blocks. -/
 theorem rootMask_intersection_dvd {n width : ℕ} (hw : 0 < width)

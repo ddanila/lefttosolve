@@ -334,3 +334,11 @@ coincide. At width six their images are disjoint. Together with
 injectivity on the six-block parameter set, this gives a certified
 lower bound of 430 distinct width-seven words with at least two
 width-six neighbors.
+
+Lean verifies the eight-block width-six split family, with one
+distinct split per five-block parameter. At width seven its two
+branches disagree on whether positions 0 and 6 are equal.
+`FaroExtend.lean` proves that each of the four one-block extensions
+preserves the paired relation and is injective. Each extension
+therefore gives at least 86 nine-block splits. Counting their union
+requires proving that the four images are disjoint.

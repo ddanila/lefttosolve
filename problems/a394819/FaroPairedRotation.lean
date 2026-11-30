@@ -213,4 +213,34 @@ theorem widthSeven_twoNeighbor_lowerBound :
   rintro _ ⟨body, hb, rfl⟩
   exact widthSevenRotation_two_neighbors hb
 
+/-- Each five-block parameter supplies the eight-block split at width six. -/
+theorem widthSixEightBlockRotation_two_neighbors {body : List ℕ}
+    (hbody : body ∈ canonicalFullWords 5 6) :
+    ∃ first second : List ℕ, first ≠ second ∧
+      PairedPatterns 6 7 8 (canonical (rotationWord 6 5 6 7 body false), first) ∧
+      PairedPatterns 6 7 8 (canonical (rotationWord 6 5 6 7 body false), second) := by
+  obtain ⟨other, hpair⟩ := (pairedPatterns_left (by decide : 0 < 6)
+    (by decide : 0 < 7) body).mpr hbody
+  have ho := (hpair.full (by decide) (by decide)).2
+  have hlen := fullLabelWords_length (by decide) hbody.1
+  have hoLen := fullLabelWords_length (by decide) ho.1
+  have hrot : rotationWord 6 5 6 7 body false = rotationWord 6 5 6 7 body true :=
+    faro_rotate_constant_blocks 5 5 6 7 (by decide) body hlen
+  refine ⟨_, _, widthSevenEightBlockRotation_distinct 5 6 7 (by decide) hoLen hoLen,
+    hpair.rotationPrepend (by decide) (by decide), ?_⟩
+  rw [hrot]
+  exact hpair.rotationAppend (by decide) (by decide)
+
+theorem widthSixEightBlock_twoNeighbor_lowerBound :
+    (canonicalFullWords 5 6).encard ≤
+      {word | ∃ first second : List ℕ, first ≠ second ∧
+        PairedPatterns 6 7 8 (word, first) ∧ PairedPatterns 6 7 8 (word, second)}.encard := by
+  let build (body : List ℕ) := canonical (rotationWord 6 5 6 7 body false)
+  have hinj : Set.InjOn build (canonicalFullWords 5 6) :=
+    rotation_injOn_canonicalFullWords (by decide) 5 6 7
+  rw [← hinj.encard_image]
+  apply Set.encard_mono
+  rintro _ ⟨body, hb, rfl⟩
+  exact widthSixEightBlockRotation_two_neighbors hb
+
 end A394819
