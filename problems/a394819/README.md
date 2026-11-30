@@ -1856,3 +1856,10 @@ variants took 67.85 s and 74.89 s, compared with 37.47 s for
 the existing ordering check. A separate diagnostic run keeps
 the 6 GiB cap and extends the time limit to measure the
 factor-based draft's full cost.
+
+Caching the packed child keys through six blocks reduced the
+width-six ordering benchmark from 37.47 s to 15.74 s. The cache
+adds 19,253 bytes of source in that benchmark. Lean proves that
+a checked cache preserves every recursive join result. The
+concrete cache validation and the full certificate rerun remain
+open.
