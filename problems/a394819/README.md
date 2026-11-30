@@ -1141,3 +1141,12 @@ batches. For the 3-by-6 concatenation, Lean can reorder the later
 roots and apply the suffix filter before checking the two shuffle
 competitors. The reduced computation tests 1,440 pairs at each
 width. Enumeration proposes 1,279 survivors.
+
+Both reduced 3-by-6 concatenation certificates passed, verifying
+1,279 survivors at each width. The width-seven 6-by-3 shuffle also
+passed with 2,438 survivors, matching width six. The only unchecked
+root contributions in the nine-block prefix are the 3-by-6 and
+1-by-8 shuffles. For the 1-by-8 shuffle, enumeration finds the same
+rejection result on both sides of all 9,012 paired eight-block keys.
+All 86 width-six keys with two neighbors survive. This cross-check
+does not yet have a Lean certificate.
