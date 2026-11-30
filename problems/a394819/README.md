@@ -1259,3 +1259,11 @@ entries peaked at 7,627,204 KiB RSS in 38.11 s. Checks of 12
 entries peaked at 7,376,752 KiB in 34.12 s. The latter is about
 36 MiB above 7 GiB. These measurements include the imported
 candidate rows and cover one root at one width.
+
+The transitive source inventory for the verified nine-block
+refutation contains 699 local Lean modules and 13,041,861 bytes,
+excluding the platform statement import. The existing staged source
+is about 25 times the standalone file cap. The 1-by-8 shuffle
+dictionary replaces one data family. The other large families
+are the 1-by-8 concatenation decisions, the 2-by-7 split
+certificates, and the paired eight-block rows.
