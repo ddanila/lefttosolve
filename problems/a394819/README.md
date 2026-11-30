@@ -1029,3 +1029,10 @@ checks. Lean also verifies that only the seven later concatenations
 can reject a 1-by-8 concatenation at either width. The packed batch
 checks for that root are running. Enumeration proposes 4,775
 survivors at width six and 4,431 at width seven.
+
+The candidate-row check assigns each certified lookup key a slot
+in the proposed split-one batches. Lean verifies that genuine
+packed keys for more than one block are nonzero, so the default
+zero of an invalid slot cannot pass as a genuine key. Coverage and
+the exact row length then imply that the decoded candidates are a
+permutation of the actual row. The slot reference checks are running.

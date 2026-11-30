@@ -121,6 +121,41 @@ theorem checkpoint_decode_perm_of_length {width n : ℕ} (hw : 0 < width) (hn : 
   rw [hset, List.toFinset_card_of_nodup (packedJoinTable_nodup width n)]
   exact hlen.symm
 
+theorem checkpoint_decode_perm_of_cover {width n : ℕ} (hw : 0 < width) (hn : 0 < n)
+    (hb : n ≤ 16) (keys : List ℕ) (hlen : keys.length = packedJoinCount n width)
+    (hcover : ∀ key ∈ (packedJoinTable width n)[n]!, key ∈ keys) :
+    (keys.map (unpackWord (n*width))).Perm (patternTable width n)[n]! := by
+  let native := (packedJoinTable width n)[n]!
+  have hs : native.toFinset ⊆ keys.toFinset := by
+    intro k hk
+    exact List.mem_toFinset.mpr (hcover k (List.mem_toFinset.mp hk))
+  have hc : keys.toFinset.card ≤ native.toFinset.card := by
+    rw [List.toFinset_card_of_nodup (packedJoinTable_nodup width n)]
+    exact (List.toFinset_card_le keys).trans_eq hlen
+  have he := Finset.eq_of_subset_of_card_le hs hc
+  apply checkpoint_decode_perm_of_length hw hn hb keys hlen
+  intro k
+  exact ⟨fun hk => List.mem_toFinset.mp (he.symm ▸ List.mem_toFinset.mpr hk),
+    hcover k⟩
+
+theorem packedJoin_key_ne_zero {width n : ℕ} (hw : 0 < width) (hn : 1 < n)
+    (hb : n ≤ 16) {key : ℕ} (hm : key ∈ (packedJoinTable width n)[n]!) : key ≠ 0 := by
+  intro hz
+  obtain ⟨word, hword, he⟩ := (mem_packedJoinTable hw n (by omega) hb key).mp hm
+  have hdecode : unpackWord (n * width) (packWord word) = word := by
+    rw [← fullLabelWords_length hw hword.1]
+    exact unpack_pack (fun _ h => (generated_label_lt hw hword.1.1 h).trans_le hb)
+  have hzero (length : ℕ) : unpackWord length 0 = List.replicate length 0 := by
+    induction length with
+    | zero => rfl
+    | succ length ih => simp [unpackWord, List.replicate_succ, ih]
+  have hcount := hword.1.2 (⟨1, hn⟩ : Fin n)
+  change word.count 1 = width at hcount
+  rw [he, hz, hzero] at hdecode
+  rw [← hdecode] at hcount
+  simp [List.count_replicate] at hcount
+  omega
+
 /-- Check a child against one residue bucket of packed words. -/
 def packedChildContains (width n modulus : ℕ) (buckets : Array (List ℕ)) (word : List ℕ) : Bool :=
   let key := packWord word
