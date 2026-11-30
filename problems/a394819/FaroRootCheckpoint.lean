@@ -789,4 +789,91 @@ theorem checkShuffleDecisions_of_cached (width n modulus : ℕ)
   rw [he]
   exact List.all_eq_true.mp hchecks entry hm
 
+/-- Use the raw 1-by-8 key for mask conflicts and the canonical key for lookups. -/
+def checkFirstShuffleDecision (width modulus : ℕ)
+    (buckets : ℕ → Array (List ℕ)) (splits : List ℕ) (child : ℕ) : ConcatDecision → Bool
+  | .rejected i leftPos rightPos =>
+    checkShuffleDecision width 9 modulus buckets splits (packedJoin width 1 8 0 child)[1]!
+      (.rejected i leftPos rightPos)
+  | .survives conflicts =>
+    splits.all fun i =>
+      (conflicts.any fun (j,l,r) => j == i &&
+        packedMaskConflict (rootMask i (9-i) width true) (packedFirstShuffleRaw width child) l r) ||
+      !(rootAcceptedPackedOn width i (9-i) modulus true (buckets i) (buckets (9-i))
+        (unpackWord (9*width) (packedJoin width 1 8 0 child)[1]!))
+
+theorem checkFirstShuffleDecision_implies {width modulus child : ℕ} (hw : 0 < width)
+    (buckets : ℕ → Array (List ℕ)) (splits : List ℕ)
+    (hmask : ∀ i ∈ splits, (rootMask i (9-i) width true).length = 9*width)
+    (hchild : child ∈ (packedJoinTable width 8)[8]!) (cert : ConcatDecision)
+    (h : checkFirstShuffleDecision width modulus buckets splits child cert = true) :
+    checkShuffleDecision width 9 modulus buckets splits (packedJoin width 1 8 0 child)[1]! cert =
+      true := by
+  cases cert with
+  | rejected i l r => exact h
+  | survives conflicts =>
+    obtain ⟨right, hr, rfl⟩ := (mem_packedJoinTable hw 8 (by decide) (by decide) child).mp hchild
+    let left := List.replicate width 0
+    let tail := right.map (· + 1)
+    let raw := OMA.S_oeis_a394819.faro left tail
+    have hl : left ∈ canonicalFullWords 1 width := singleBlock_canonicalFullWords width
+    have ht : tail.length = 8*width := by
+      simp only [tail, List.length_map, fullLabelWords_length hw hr.1]
+    have hlen : left.length = width := List.length_replicate
+    have hdiv : left.length ∣ tail.length ∨ tail.length ∣ left.length := by
+      rw [hlen, ht]
+      exact Or.inl ⟨8, Nat.mul_comm _ _⟩
+    have hperm := faro_perm left tail (hlen ▸ hw) (by rw [ht]; omega) hdiv
+    have hrawLen : raw.length = 9*width := by
+      have he := hperm.length_eq
+      change raw.length = (left ++ tail).length at he
+      rw [he, List.length_append, hlen, ht]
+      omega
+    have hraw (a : ℕ) (ha : a ∈ raw) : a < 16 := by
+      rcases List.mem_append.mp (hperm.mem_iff.mp ha) with ha | ha
+      · exact (generated_label_lt hw hl.1.1 ha).trans_le (by decide)
+      · obtain ⟨b, hb, rfl⟩ := List.mem_map.mp ha
+        have := generated_label_lt hw hr.1.1 hb
+        omega
+    have hcanon : canonical raw ∈ canonicalFullWords 9 width := by
+      apply joinPatterns_canonicalFullWords hw hl hr
+      simp [raw, tail, joinPatterns]
+    have hs : packedFirstShuffleRaw width (packWord right) = packWord raw :=
+      packedFirstShuffleRaw_eq hw (fullLabelWords_length hw hr.1)
+        (fun _ ha => generated_label_lt hw hr.1.1 ha)
+    have hc : (packedJoin width 1 8 0 (packWord right))[1]! = packWord (canonical raw) := by
+      rw [packedFirstShuffleKey_eq hw hr]
+      exact congrArg packWord (by simpa only [if_true] using
+        (canonicalRootOutput_data hw true (fun _ => Or.inl (one_dvd _)) hl hr).2.2.2)
+    apply List.all_eq_true.mpr
+    intro i hi
+    have he := List.all_eq_true.mp h i hi
+    simp only [Bool.or_eq_true] at he ⊢
+    rcases he with he | hf
+    · left
+      obtain ⟨⟨j,l,r⟩, hm, hj⟩ := List.any_eq_true.mp he
+      simp only [Bool.and_eq_true] at hj
+      refine List.any_eq_true.mpr ⟨(j,l,r), hm, ?_⟩
+      simp only [Bool.and_eq_true]
+      refine ⟨hj.1, ?_⟩
+      rw [hc]
+      have hmask' := (hmask i hi).trans hrawLen.symm
+      exact packedMaskConflict_map _ raw _ hmask' hraw
+        (fun _ ha => (generated_label_lt hw hcanon.1.1 ha).trans_le (by decide))
+        l r (hs ▸ hj.2)
+    · exact Or.inr hf
+
+theorem checkFirstShuffleDecisions_implies {width modulus : ℕ} (hw : 0 < width)
+    (buckets : ℕ → Array (List ℕ)) (splits : List ℕ)
+    (hmask : ∀ i ∈ splits, (rootMask i (9-i) width true).length = 9*width)
+    (batch : List (ℕ × ConcatDecision))
+    (hkeys : ∀ p ∈ batch, p.1 ∈ (packedJoinTable width 8)[8]!)
+    (h : batch.all (fun p => checkFirstShuffleDecision width modulus buckets splits p.1 p.2) = true) :
+    batch.all (fun p => checkShuffleDecision width 9 modulus buckets splits
+      (packedJoin width 1 8 0 p.1)[1]! p.2) = true := by
+  apply List.all_eq_true.mpr
+  intro p hp
+  exact checkFirstShuffleDecision_implies hw buckets splits hmask (hkeys p hp) _
+    (List.all_eq_true.mp h p hp)
+
 end A394819

@@ -1190,3 +1190,10 @@ the original format. Lean now proves that a packed mask conflict
 survives relabeling, and that the packed raw 1-by-8 output equals
 the ordinary shuffle before canonicalization. A benchmark is testing
 whether checking conflicts on raw keys saves time.
+
+Lean verifies that checking shuffle conflicts on raw keys implies
+the original decision for every certified eight-block candidate.
+The raw-key benchmark passed 192 survivor decisions in 15.88 s.
+A full width-seven module with 192 mixed decisions also passed
+using the new checker. The queued modules from group 21 onward
+use that checker and retain the same theorem consumed by the tallies.
