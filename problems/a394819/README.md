@@ -551,3 +551,10 @@ overlap. That full count still needs a kernel certificate.
 The end-to-end width-six check of the decoded rows and their
 connection to the original overlap passed locally in 44.71
 seconds at 9.5 GiB.
+
+Lean proves that a legal root's mask separates its labels. The
+bitset form can test this before normalizing a candidate. Applying
+it after normalization increased the same 64-entry checkpoint
+batch from 10.29 s and 7.55 GiB to 10.73 s and 7.61 GiB, so the
+default checker keeps its previous order. Both runs certified 18
+overlaps. A list-based separation test was slower still.

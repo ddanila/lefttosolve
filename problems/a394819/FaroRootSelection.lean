@@ -79,15 +79,14 @@ def canonicalRootOutput (i : ℕ) (shuffle : Bool) (left right : List ℕ) : Lis
   let shifted := right.map (· + i)
   if shuffle then canonicalSequential (faroSequential left shifted) else left ++ shifted
 
-/-- The recovered children agree with the inputs used to build the root. -/
-theorem canonicalRoot_children {width i j : ℕ} (hw : 0 < width) (hi : 0 < i) (hj : 0 < j)
+private theorem canonicalRootOutput_data {width i j : ℕ} (hw : 0 < width)
     (shuffle : Bool) (hd : shuffle = true → i ∣ j ∨ j ∣ i)
     {left right : List ℕ} (hl : left ∈ canonicalFullWords i width)
     (hr : right ∈ canonicalFullWords j width) :
-    let word := canonicalRootOutput i shuffle left right
-    let mask := rootMask i j width shuffle
-    canonical (selectByMask word mask 0) = left ∧
-      canonical (selectByMask word mask 1) = right := by
+    let shifted := right.map (· + i)
+    left.length = i*width ∧ shifted.length = j*width ∧ left.Disjoint shifted ∧
+      canonicalRootOutput i shuffle left right =
+        canonical (if shuffle then faro left shifted else left ++ shifted) := by
   let shifted := right.map (· + i)
   have hllen := fullLabelWords_length hw hl.1
   have hrlen : shifted.length = j*width := by
@@ -110,6 +109,29 @@ theorem canonicalRoot_children {width i j : ℕ} (hw : 0 < width) (hi : 0 < i) (
     cases shuffle
     · exact hfull.2.symm.trans (congrArg canonical he)
     · simp [word, canonicalRootOutput, canonicalSequential_eq, faroSequential_eq, shifted]
+  exact ⟨hllen, hrlen, hdisj, hraw⟩
+
+theorem canonicalRootOutput_has_mask {width i j : ℕ} (hw : 0 < width)
+    (shuffle : Bool) (hd : shuffle = true → i ∣ j ∨ j ∣ i)
+    {left right : List ℕ} (hl : left ∈ canonicalFullWords i width)
+    (hr : right ∈ canonicalFullWords j width) :
+    ∃ tag : ℕ → ℕ, (canonicalRootOutput i shuffle left right).map tag =
+      rootMask i j width shuffle := by
+  obtain ⟨hllen, hrlen, hdisj, hraw⟩ := canonicalRootOutput_data hw shuffle hd hl hr
+  rw [hraw]
+  exact canonical_join_rootMask hllen hrlen hdisj shuffle
+
+/-- The recovered children agree with the inputs used to build the root. -/
+theorem canonicalRoot_children {width i j : ℕ} (hw : 0 < width) (hi : 0 < i) (hj : 0 < j)
+    (shuffle : Bool) (hd : shuffle = true → i ∣ j ∨ j ∣ i)
+    {left right : List ℕ} (hl : left ∈ canonicalFullWords i width)
+    (hr : right ∈ canonicalFullWords j width) :
+    let word := canonicalRootOutput i shuffle left right
+    let mask := rootMask i j width shuffle
+    canonical (selectByMask word mask 0) = left ∧
+      canonical (selectByMask word mask 1) = right := by
+  let shifted := right.map (· + i)
+  obtain ⟨hllen, hrlen, hdisj, hraw⟩ := canonicalRootOutput_data hw shuffle hd hl hr
   have hdiv (hs : shuffle = true) : left.length ∣ shifted.length ∨ shifted.length ∣ left.length := by
     rw [hllen, hrlen, Nat.mul_dvd_mul_iff_right hw, Nat.mul_dvd_mul_iff_right hw]
     exact hd hs
@@ -139,6 +161,31 @@ theorem canonicalRoot_recoverable {width i j : ℕ} (hw : 0 < width) (hi : 0 < i
     exact ⟨hl, hr, rfl⟩
   · rintro ⟨hl, hr, he⟩
     exact ⟨_, hl, _, hr, he⟩
+
+private def labelBits : List ℕ → ℕ
+  | [] => 0
+  | label :: tail => 2^label ||| labelBits tail
+
+private theorem labelBits_testBit (word : List ℕ) (label : ℕ) :
+    (labelBits word).testBit label = decide (label ∈ word) := by
+  induction word with
+  | nil => simp [labelBits]
+  | cons a tail ih =>
+    simp only [labelBits, Nat.testBit_or, Nat.testBit_two_pow, ih, List.mem_cons]
+    by_cases h : label = a <;> simp [h, eq_comm (a := a)]
+
+/-- A label occurring on both sides of the mask rules out the root. -/
+def maskSeparates (word mask : List ℕ) : Bool :=
+  (labelBits (selectByMask word mask 0) &&& labelBits (selectByMask word mask 1)) == 0
+
+theorem maskSeparates_of_tag (word : List ℕ) (tag : ℕ → ℕ) :
+    maskSeparates word (word.map tag) = true := by
+  apply beq_iff_eq.mpr
+  apply Nat.eq_of_testBit_eq
+  intro a
+  simp only [Nat.testBit_and, labelBits_testBit, selectByMask_labelMap, List.mem_filter,
+    Nat.zero_testBit, Bool.and_eq_false_iff, decide_eq_false_iff_not]
+  by_cases h : tag a = 0 <;> simp [h]
 
 /-- Check a root by extracting its two children and reconstructing the word. -/
 def rootAcceptedOn (width i j : ℕ) (shuffle : Bool) (lefts rights : List (List ℕ))
