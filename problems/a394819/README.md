@@ -1329,3 +1329,10 @@ Every duplicate target must be a representative, and every
 representative must be in range. These conditions give both
 membership inclusions. The concrete eight-block partitions and
 the link to the packed enumerator still need checking.
+
+Lean proves that two set equalities suffice for the structural
+conditions on an ordinal partition. The width-six benchmark
+constructed the sets from 8,926 representatives and 3,500
+duplicate pairs. I stopped the monolithic kernel check after its
+RSS exceeded 21 GiB. The structural check needs smaller
+independent groups or a more compact set representation.

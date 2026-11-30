@@ -1,4 +1,4 @@
-import FaroPackedJoin
+import FaroPackedTableProof
 
 namespace A394819
 
@@ -106,5 +106,27 @@ theorem mem_joinOrdinalRange_iff (join : Nat → Nat) (count : Nat)
   intro member
   obtain ⟨ordinal, selected, rfl⟩ := List.mem_map.mp member
   exact List.mem_map_of_mem (bounded selected)
+
+/-- Set equality checks the structural conditions independently of join evaluation. -/
+theorem joinOrdinalPartition_of_sets (count : Nat)
+    (representatives : List Nat) (duplicates : List (Nat × Nat))
+    (complete : (collectKeys (representatives ++ duplicates.map Prod.fst)).toList =
+      List.range count)
+    (closed : (collectKeys (duplicates.map Prod.snd ++ representatives)).toList =
+      (collectKeys representatives).toList) :
+    (List.range count ⊆ representatives ++ duplicates.map Prod.fst) ∧
+    (duplicates.map Prod.snd ⊆ representatives) ∧
+    (representatives ⊆ List.range count) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro ordinal member
+    rw [← complete, mem_collectKeys] at member
+    exact member
+  · intro ordinal member
+    apply (mem_collectKeys representatives ordinal).mp
+    rw [← closed, mem_collectKeys]
+    exact List.mem_append_left _ member
+  · intro ordinal member
+    rw [← complete, mem_collectKeys]
+    exact List.mem_append_left _ member
 
 end A394819
