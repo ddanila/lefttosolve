@@ -632,3 +632,13 @@ widths six and seven, respectively. The remaining ten roots
 give 23,578 and 23,406. The proof now reduces strict-growth
 refutation to certifying the eight-block difference of 86 and
 the opposite difference of 172 in the first ten contributions.
+
+A direct kernel check of the width-six eight-block count was
+stopped after reaching 21.4 GiB. Lean now verifies a checkpoint
+extension from independently checked rectangles of child keys.
+Their union can also be checked in residue buckets using the
+rectangle outputs, avoiding repeated shuffle generation. A
+32-child eight-block rectangle at width six produced 64 keys
+in a local kernel check that took 6.22 s and peaked at 6.38 GiB.
+A four-block check exercised the full checkpoint-extension proof.
+The complete eight-block count still needs these certificates.

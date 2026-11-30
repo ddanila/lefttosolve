@@ -86,4 +86,37 @@ theorem packedCheckpoint_valid (width bound : ℕ) (rows : Array (List ℕ))
     have hlt₂ : ¬ i < rows.size := by rw [hsize]; omega
     rw [getElem!_neg (packedJoinTable width bound) i hlt₁, getElem!_neg rows i hlt₂]
 
+/-- Certify one more checkpoint row using an already verified prefix. -/
+theorem packedCheckpoint_extend (width n : ℕ) (rows : Array (List ℕ)) (next : List ℕ)
+    (hsize : rows.size = n+2)
+    (hrows : ∀ i key : ℕ, key ∈ (packedJoinTable width (n+1))[i]! ↔ key ∈ rows[i]!)
+    (hnext : ∀ key : ℕ, key ∈ packedCandidates rows n width ↔ key ∈ next) :
+    ∀ i key : ℕ, key ∈ (packedJoinTable width (n+2))[i]! ↔ key ∈ (rows.push next)[i]! := by
+  intro i key
+  rcases lt_trichotomy i (n+2) with hi | rfl | hi
+  · rw [packedJoinTable_entry width (n+2) i (by omega),
+      ← packedJoinTable_entry width (n+1) i (by omega), hrows]
+    have hlt : i < rows.size := by omega
+    simp only [getElem!_def, Array.getElem?_push_lt hlt, getElem?_pos rows i hlt]
+  · have he : (rows.push next)[n+2]! = next := by
+      simp only [getElem!_def, Array.getElem?_push, hsize, if_true]
+    rw [packedJoinTable_last, mem_collectKeys, he, ← hnext]
+    simp only [packedCandidates, List.mem_flatMap, List.mem_range]
+    constructor
+    · rintro ⟨k, hk, left, hl, right, hr, hm⟩
+      exact ⟨k, hk, left, (hrows _ _).mp hl, right, (hrows _ _).mp hr, hm⟩
+    · rintro ⟨k, hk, left, hl, right, hr, hm⟩
+      exact ⟨k, hk, left, (hrows _ _).mpr hl, right, (hrows _ _).mpr hr, hm⟩
+  · have hlt₁ : ¬ i < (packedJoinTable width (n+2)).size := by
+      rw [packedJoinTable_size]
+      omega
+    have hlt₂ : ¬ i < (rows.push next).size := by rw [Array.size_push, hsize]; omega
+    rw [getElem!_neg _ i hlt₁, getElem!_neg _ i hlt₂]
+
+theorem packedJoinCount_eq_checkpoint_length {width blocks : ℕ} (rows : Array (List ℕ))
+    (hrows : ∀ key : ℕ, key ∈ (packedJoinTable width blocks)[blocks]! ↔ key ∈ rows[blocks]!)
+    (hnd : (rows[blocks]!).Nodup) :
+    packedJoinCount blocks width = (rows[blocks]!).length :=
+  ((List.perm_ext_iff_of_nodup (packedJoinTable_nodup width blocks) hnd).mpr hrows).length_eq
+
 end A394819
