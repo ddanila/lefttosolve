@@ -115,4 +115,15 @@ theorem idxOf_lt_of_filter_idxOf_lt (keep : ℕ → Bool) {a b : ℕ}
     | true =>
       simpa [List.filter_cons, kept, List.idxOf_cons_ne _ ha, List.idxOf_cons_ne _ hb] using ordered
 
+/-- The first difference can be checked using only its operand's part
+of the shared interleaved prefix. -/
+theorem canonicalSequential_lex_at_filtered_difference (keep : ℕ → Bool)
+    (pre suffix nextSuffix : List ℕ) {a b : ℕ} (keepB : keep b = true)
+    (ordered : (pre.filter keep).eraseDups.idxOf a < (pre.filter keep).eraseDups.idxOf b) :
+    List.Lex (· < ·) (canonicalSequential (pre ++ a :: suffix))
+      (canonicalSequential (pre ++ b :: nextSuffix)) := by
+  apply canonicalSequential_lex_at_difference
+  apply idxOf_lt_of_filter_idxOf_lt keep keepB
+  simpa only [eraseDups_filter_labels] using ordered
+
 end A394819

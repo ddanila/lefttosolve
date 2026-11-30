@@ -558,6 +558,43 @@ theorem canonicalSequential_eq (word : List ℕ) :
     canonicalSequential word = canonical word :=
   canonicalFrom_eq [] word
 
+private theorem canonicalFrom_append (seen pre suffix : List ℕ) :
+    canonicalFrom seen (pre ++ suffix) =
+      canonicalFrom seen pre ++ canonicalFrom (finalLabels seen pre) suffix := by
+  induction pre generalizing seen with
+  | nil => simp [canonicalFrom, finalLabels, List.eraseDupsBy.loop]
+  | cons a tail ih =>
+    rw [List.cons_append, canonicalFrom, canonicalFrom, List.cons_append, finalLabels_cons]
+    simp only [List.idxOf_eq_length_iff, ite_not, ih]
+
+/-- Normalizing two words with a common prefix compares the next labels
+by their ranks among the labels already seen in that prefix. -/
+theorem canonicalSequential_lex_at_difference (pre suffix nextSuffix : List ℕ)
+    {a b : ℕ} (ordered : pre.eraseDups.idxOf a < pre.eraseDups.idxOf b) :
+    List.Lex (· < ·) (canonicalSequential (pre ++ a :: suffix))
+      (canonicalSequential (pre ++ b :: nextSuffix)) := by
+  simp only [canonicalSequential, canonicalFrom_append]
+  apply List.Lex.append_left
+  exact List.Lex.rel ordered
+
+private theorem finalLabels_filter (keep : ℕ → Bool) (seen word : List ℕ) :
+    (finalLabels seen word).filter keep = finalLabels (seen.filter keep) (word.filter keep) := by
+  induction word generalizing seen with
+  | nil => simp [finalLabels, List.eraseDupsBy.loop]
+  | cons a rest ih =>
+    rw [finalLabels_cons, ih]
+    by_cases hk : keep a = true
+    · simp only [List.filter_cons, hk, if_true, finalLabels_cons]
+      simp only [List.mem_filter, hk, and_true]
+      split <;> simp [List.filter_append, hk]
+    · rw [List.filter_cons, if_neg hk]
+      congr 1
+      split <;> simp [List.filter_append, hk]
+
+theorem eraseDups_filter_labels (keep : ℕ → Bool) (word : List ℕ) :
+    word.eraseDups.filter keep = (word.filter keep).eraseDups :=
+  finalLabels_filter keep [] word
+
 def joinPatternsSequential (leftCount rightCount : ℕ) (left right : List ℕ) : List (List ℕ) :=
   let shifted := right.map (· + leftCount)
   if leftCount ∣ rightCount ∨ rightCount ∣ leftCount then

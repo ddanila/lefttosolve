@@ -1929,5 +1929,7 @@ the canonical root output and proves that the original digit-reversal
 key preserves strict lexicographic order for equally long base-16
 words. Lean also verifies that strict order among one operand's
 first-appearance indices lifts to the shared index list, including
-when the larger label is fresh. The shuffle proof must still connect
-that index list to the common interleaved prefix.
+when the larger label is fresh. The normalization lemma now uses the
+filtered common prefix to decide the order at the first differing
+output position. The remaining shuffle step is to identify that
+position and its filtered prefix from the two input words.
