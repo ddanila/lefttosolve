@@ -279,16 +279,14 @@ theorem rootAccepted_spec {width i j : ℕ} (hw : 0 < width) (hi : 0 < i) (hj : 
   rw [h]
   exact ⟨fun ⟨he, hl, hr⟩ => ⟨hl, hr, he⟩, fun ⟨hl, hr, he⟩ => ⟨he, hl, hr⟩⟩
 
-/-- Check the alternate mask before canonicalizing an output of a shuffle. -/
+/-- Reject a candidate whose labels cross the alternate root mask before checking its children. -/
 def rootAcceptedFrom (width i k l : ℕ) (first second : Bool)
     (nextLefts nextRights : List (List ℕ)) (left right : List ℕ) : Bool :=
-  if first then
-    let raw := faroSequential left (right.map (· + i))
-    maskSeparates raw (rootMask k l width second) &&
-      rootAcceptedOn width k l second nextLefts nextRights (canonicalSequential raw)
-  else
+  let raw := if first then faroSequential left (right.map (· + i))
+    else canonicalRootOutput i false left right
+  maskSeparates raw (rootMask k l width second) &&
     rootAcceptedOn width k l second nextLefts nextRights
-      (canonicalRootOutput i first left right)
+      (if first then canonicalSequential raw else raw)
 
 theorem rootAcceptedFrom_eq {width i k l : ℕ} (hw : 0 < width)
     (hk : 0 < k) (hl : 0 < l) (first second : Bool)
@@ -299,8 +297,25 @@ theorem rootAcceptedFrom_eq {width i k l : ℕ} (hw : 0 < width)
     rootAcceptedFrom width i k l first second nextLefts nextRights left right =
       rootAcceptedOn width k l second nextLefts nextRights
         (canonicalRootOutput i first left right) := by
+  have hmask (word : List ℕ)
+      (h : rootAcceptedOn width k l second nextLefts nextRights word = true) :
+      maskSeparates word (rootMask k l width second) = true := by
+    have htable : rootAccepted width k l second word = true := by
+      simp only [rootAcceptedOn, rootAccepted, Bool.and_eq_true, List.contains_iff_mem,
+        hleft, hright, mem_patternTable hw k hk, mem_patternTable hw l hl] at h ⊢
+      exact h
+    obtain ⟨hd, a, ha, b, hb, he⟩ := (rootAccepted_spec hw hk hl second word).mp htable
+    obtain ⟨tag, htag⟩ := canonicalRootOutput_has_mask hw second hd ha hb
+    rw [← he] at htag
+    rw [← htag]
+    exact maskSeparates_of_tag _ _
   cases first with
-  | false => rfl
+  | false =>
+    simp only [rootAcceptedFrom, Bool.false_eq_true, if_false]
+    cases h : rootAcceptedOn width k l second nextLefts nextRights
+        (canonicalRootOutput i false left right)
+    · simp
+    · simpa only [Bool.and_true] using hmask _ h
   | true =>
     simp only [rootAcceptedFrom, canonicalRootOutput, if_true]
     let raw := faroSequential left (right.map (· + i))
@@ -311,17 +326,9 @@ theorem rootAcceptedFrom_eq {width i k l : ℕ} (hw : 0 < width)
     cases h : rootAcceptedOn width k l second nextLefts nextRights word
     · simp
     · simp only [Bool.and_true]
-      have htable : rootAccepted width k l second word = true := by
-        simp only [rootAcceptedOn, rootAccepted, Bool.and_eq_true, List.contains_iff_mem,
-          hleft, hright, mem_patternTable hw k hk, mem_patternTable hw l hl] at h ⊢
-        exact h
-      obtain ⟨hd, a, ha, b, hb, he⟩ := (rootAccepted_spec hw hk hl second word).mp htable
-      obtain ⟨tag, htag⟩ := canonicalRootOutput_has_mask hw second hd ha hb
-      rw [← he] at htag
       apply maskSeparates_of_map raw.eraseDups.idxOf
       change maskSeparates (canonical raw) _ = true
-      rw [← canonicalSequential_eq, ← htag]
-      exact maskSeparates_of_tag _ _
-
+      rw [← canonicalSequential_eq]
+      exact hmask word h
 
 end A394819

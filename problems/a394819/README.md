@@ -882,3 +882,12 @@ at 6.63 GiB with literal references. The same 32-bucket check had
 already run over 97 s using the full array map. The generator emits
 literal reverse references with `--literal-keys` and retains encoded
 references by default.
+Lean verified all 509 reverse reference buckets and their stride
+bounds with literal references in 175.88 s at 6.69 GiB.
+
+The root evaluator now applies the label separation test to
+concatenation candidates too, before looking up the alternate root's
+children. Lean proves the same acceptance criterion for certified rows.
+A width-six sample checked 23 overlaps between the 1-by-5 and 5-by-1
+concatenations. The local check went from 9.90 s at 7.04 GiB to
+9.02 s at 6.87 GiB.
