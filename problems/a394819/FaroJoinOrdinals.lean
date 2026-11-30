@@ -2,6 +2,34 @@ import FaroPackedJoin
 
 namespace A394819
 
+def packedJoinStride (leftSize rightSize : Nat) : Nat :=
+  if leftSize ∣ rightSize ∨ rightSize ∣ leftSize then 2 else 1
+
+theorem packedJoin_length_eq_stride (width leftSize rightSize left right : Nat) :
+    (packedJoin width leftSize rightSize left right).length =
+      packedJoinStride leftSize rightSize := by
+  by_cases allowed : leftSize ∣ rightSize ∨ rightSize ∣ leftSize <;>
+    simp [packedJoin, packedJoinStride, allowed]
+
+/-- Decode the row-major pair index and the operation within that pair. -/
+def packedJoinAtSplitOrdinal (width leftSize rightSize : Nat)
+    (left right : Array Nat) (rank : Nat) : Nat :=
+  let stride := packedJoinStride leftSize rightSize
+  let pair := rank / stride
+  (packedJoin width leftSize rightSize left[pair / right.size]! right[pair % right.size]!)[rank % stride]!
+
+theorem packedJoinAtSplitOrdinal_encode (width leftSize rightSize : Nat)
+    (left right : Array Nat) (i j op : Nat) (hj : j < right.size)
+    (hop : op < packedJoinStride leftSize rightSize) :
+    packedJoinAtSplitOrdinal width leftSize rightSize left right
+      (packedJoinStride leftSize rightSize * (right.size * i + j) + op) =
+      (packedJoin width leftSize rightSize left[i]! right[j]!)[op]! := by
+  have stridePos : 0 < packedJoinStride leftSize rightSize := by omega
+  have rightPos : 0 < right.size := by omega
+  simp only [packedJoinAtSplitOrdinal, Nat.mul_add_div stridePos,
+    Nat.div_eq_of_lt hop, Nat.add_zero, Nat.mul_add_div rightPos, Nat.div_eq_of_lt hj,
+    Nat.mul_add_mod, Nat.mod_eq_of_lt hop, Nat.mod_eq_of_lt hj]
+
 /-- Evaluate an ordinal in the concatenation-then-shuffle order for each pair
 of child keys, with the left size increasing from one to `blocks - 1`. -/
 def packedJoinAtOrdinal (width blocks : Nat) (rows : Array (Array Nat)) (ordinal : Nat) :
@@ -12,13 +40,10 @@ def packedJoinAtOrdinal (width blocks : Nat) (rows : Array (Array Nat)) (ordinal
       let rightSize := blocks - leftSize
       let left := rows[leftSize]!
       let right := rows[rightSize]!
-      let stride := if leftSize ∣ rightSize ∨ rightSize ∣ leftSize then 2 else 1
+      let stride := packedJoinStride leftSize rightSize
       let count := left.size * right.size * stride
       if rank < count then
-        let pair := rank / stride
-        let l := left[pair / right.size]!
-        let r := right[pair % right.size]!
-        (packedJoin width leftSize rightSize l r)[rank % stride]!
+        packedJoinAtSplitOrdinal width leftSize rightSize left right rank
       else
         findSplit (leftSize + 1) remaining (rank - count)
   findSplit 1 (blocks - 1) ordinal

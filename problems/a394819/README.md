@@ -1350,3 +1350,9 @@ duplicate pairs, including a shorter final slice. The first 120
 width-six pairs passed against the packed partition data in 8.06 s
 at 7,259,752 KiB. The full checks are queued in 59 modules using
 12 pairs per kernel reduction.
+
+Lean proves the within-split ordinal formula. It recovers the two
+child indices and the operation index by quotient and remainder,
+and the stride equals the number of operations emitted by
+`packedJoin`. The remaining enumeration bridge must account for
+the offsets of the preceding splits.
