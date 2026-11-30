@@ -73,9 +73,67 @@ theorem eval_eq (ordinal : Nat) :
 end {namespace}""")
 
 
+def emit_order_checks():
+    batch_size = 96
+    print("""import FaroRootOrder
+import FaroWidthSixCache
+
+open A394819 FaroNineRecursiveChildrenW6
+
+namespace FaroWidthSixOrderedRows
+
+def childKey (blocks : Nat) :=
+  ordinalEncodedKeyAtCached 6 6 fields FaroWidthSixCache.key (blocks-1)
+
+theorem matching (blocks size index : Nat) (_ : 0 < size) (smaller : size < blocks) :
+    childKey blocks size index = ordinalEncodedKeyAt 6 fields size size index := by
+  unfold childKey
+  rw [ordinalEncodedKeyAtCached_eq 6 6 fields FaroWidthSixCache.key FaroWidthSixCache.checked
+    (blocks-1) size index (by omega)]
+  exact ordinalEncodedKeyAt_fuel_irrelevant 6 fields size (blocks-1) size (by omega) (by omega) index
+""")
+    print(f"""set_option Elab.async false in
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem batchChecked (blocks batch : Nat) (lo : 1 < blocks) (hi : blocks ≤ 8)
+    (inside : batch * {batch_size} + 1 < (fields[blocks]!).1) :
+    checkEncodedOrdinalOrderBatch 6 blocks fields (childKey blocks) (batch * {batch_size}) {batch_size} = true := by
+  interval_cases blocks""")
+    for blocks in range(2, 9):
+        row_size = len(patterns(blocks, 6))
+        batch_count = (row_size - 2 + batch_size) // batch_size
+        print(f"  · change batch * {batch_size} + 1 < {row_size} at inside")
+        print(f"    have upper : batch < {batch_count} := by omega")
+        print("    interval_cases batch <;> decide +kernel")
+    print(f"""
+theorem checks (blocks : Nat) (lo : 1 < blocks) (hi : blocks ≤ 8) :
+    (decodeOrdinalFields (fields[blocks]!).2.1 (fields[blocks]!).1 (fields[blocks]!).2.2).IsChain
+      (fun a b => checkOrdinalOrder 6 blocks (ordinalEncodedRowSize fields)
+        (childKey blocks) a b = true) := by
+  apply encodedOrdinalOrder_of_batches 6 blocks fields (childKey blocks) {batch_size} (by decide)
+  intro batch inside
+  exact batchChecked blocks batch lo hi inside
+
+theorem ordered
+    (sound : ∀ size, 0 < size → size ≤ 8 →
+      ((ordinalEncodedRows 6 fields)[size]!).toList ⊆ (packedJoinTable 6 size)[size]!) :
+    ∀ blocks, 0 < blocks → blocks ≤ 8 →
+      ((ordinalEncodedRow 6 fields blocks).map (packedLexKey (blocks * 6))).IsChain (· < ·) :=
+  ordinalEncodedRows_ordered (by decide) (by decide) fields childKey matching (by decide) sound checks
+
+end FaroWidthSixOrderedRows""")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("width", type=int, choices=(6, 7))
-    parser.add_argument("--cache", action="store_true", help="emit a checked cache through six blocks")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--cache", action="store_true", help="emit a checked cache through six blocks")
+    mode.add_argument("--order-checks", action="store_true", help="emit width-six child ordering checks")
     args = parser.parse_args()
-    (emit_cache if args.cache else emit)(args.width)
+    if args.order_checks:
+        if args.width != 6:
+            parser.error("--order-checks requires width 6")
+        emit_order_checks()
+    else:
+        (emit_cache if args.cache else emit)(args.width)

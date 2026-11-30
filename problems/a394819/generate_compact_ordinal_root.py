@@ -79,11 +79,13 @@ def emit_reversed_packed_54():
     print("  key >>> 40")
 
 
-def emit_checks(width, use_cache, sections, fast_order=False):
+def emit_checks(width, use_cache, sections, fast_order=False, shortcut_order=False):
     namespace = f"FaroCompactRootVerifyW{width}"
     print(f"import FaroCompactRootGroupsW{width}")
     print("import FaroOrdinalBridge")
     print("import FaroConcatFactors")
+    if shortcut_order:
+        print("import FaroWidthSixOrderedRows")
     print(f"open A394819 FaroCompactRootGroupsW{width} FaroNineRecursiveChildrenW{width}")
     print(f"namespace {namespace}")
     print("set_option maxRecDepth 100000")
@@ -93,8 +95,12 @@ def emit_checks(width, use_cache, sections, fast_order=False):
         if fast_order:
             emit_reversed_packed_54()
             comparison_key = "reversedPacked54"
-        print("def valid := fun (chunk : List Nat) => decide "
-              f"((chunk.map (fun o => {comparison_key} (eval o))).IsChain (· < ·))")
+        if shortcut_order:
+            print("""def valid := fun (chunk : List Nat) => decide (chunk.IsChain (fun a b =>
+  checkOrdinalOrder 6 9 (ordinalEncodedRowSize fields) (FaroWidthSixOrderedRows.childKey 9) a b = true))""")
+        else:
+            print("def valid := fun (chunk : List Nat) => decide "
+                  f"((chunk.map (fun o => {comparison_key} (eval o))).IsChain (· < ·))")
     elif use_cache:
         print("def valid := checkOrdinalJoinDuplicatesWith fields 9 eval")
     else:
@@ -120,17 +126,34 @@ theorem chunk_checked : ∀ chunk ∈ chunks, valid chunk = true := by
   obtain ⟨group, inGroups, inGroup⟩ := List.mem_flatten.mp member
   exact List.all_eq_true.mp (group_checked group inGroups) chunk inGroup""")
     if width == 6:
+        sound_parameter = """
+    (sound : ∀ size, 0 < size → size ≤ 8 →
+      ((ordinalEncodedRows 6 fields)[size]!).toList ⊆ (packedJoinTable 6 size)[size]!)""" if shortcut_order else ""
+        sound_proof = """    let key := FaroWidthSixOrderedRows.childKey 9
+    have chain : chunk.IsChain (fun a b =>
+        checkOrdinalOrder 6 9 (ordinalEncodedRowSize fields) key a b = true) :=
+      of_decide_eq_true (chunk_checked chunk member)
+    change (chunk.map (fun o => packedLexKey (9 * 6)
+      (packedJoinAtOrdinalWith 6 9 (ordinalEncodedRowSize fields) key o))).IsChain (· < ·)
+    exact checkOrdinalOrder_chain_sound
+      (fun _ _ checked => checkOrdinalOrder_sound_of_encoded_rows (by decide) (by decide) fields
+        key (FaroWidthSixOrderedRows.matching 9)
+        (fun size pos smaller => sound size pos (by omega))
+        (fun size pos smaller => FaroWidthSixOrderedRows.ordered sound size pos (by omega)) checked)
+      chain""" if shortcut_order else \
+            "    exact of_decide_eq_true (chunk_checked chunk member)"
+        ordered_break = "\n    " if shortcut_order else " "
         print(f"""def representatives := mergeOverlappingJoinChunks chunks
 theorem length_checked : representatives.length = 41430 := by decide +kernel
 theorem overlap : chunks.IsChain (fun a b => a.getLast? = b.head?) := by decide +kernel
 theorem bounds : representatives.all (fun o => decide (o < 56876)) = true := by decide +kernel
-theorem ordered : (representatives.map (fun o => {comparison_key} (eval o))).IsChain (· < ·) := by
+theorem ordered{sound_parameter} :{ordered_break}(representatives.map (fun o => {comparison_key} (eval o))).IsChain (· < ·) := by
   apply chain_mergeOverlappingJoinChunks _ chunks
   · intro chunk member
     have sizes : chunks.all (fun c => decide (1 < c.length)) = true := by decide +kernel
     exact of_decide_eq_true (List.all_eq_true.mp sizes chunk member)
   · intro chunk member
-    exact of_decide_eq_true (chunk_checked chunk member)
+{sound_proof}
   · exact overlap""")
     else:
         print("""def duplicates := chunks.flatten
@@ -154,16 +177,21 @@ if __name__ == "__main__":
     parser.add_argument("--cache", action="store_true", help="use the verified child cache")
     parser.add_argument("--sections", type=int, choices=(1, 4), default=1,
                         help="split root verification into this many sections")
-    parser.add_argument("--fast-order", action="store_true",
-                        help="reverse the packed width-six keys with fixed masks")
+    ordering = parser.add_mutually_exclusive_group()
+    ordering.add_argument("--fast-order", action="store_true",
+                          help="reverse the packed width-six keys with fixed masks")
+    ordering.add_argument("--shortcut-order", action="store_true",
+                          help="use the certified width-six child ordering shortcut")
     parser.add_argument("--rep-chunk-size", type=int, default=24,
                         help="adjacent comparisons per width-six representative chunk")
     args = parser.parse_args()
     if args.fast_order and (not args.checks or args.width != 6):
         parser.error("--fast-order requires width 6 and --checks")
+    if args.shortcut_order and (not args.checks or not args.cache or args.width != 6):
+        parser.error("--shortcut-order requires width 6, --checks and --cache")
     if args.rep_chunk_size < 1 or (args.rep_chunk_size != 24 and (args.checks or args.width != 6)):
         parser.error("a positive --rep-chunk-size other than 24 requires width-six data output")
     if args.checks:
-        emit_checks(args.width, args.cache, args.sections, args.fast_order)
+        emit_checks(args.width, args.cache, args.sections, args.fast_order, args.shortcut_order)
     else:
         emit(args.width, args.cache, args.sections, args.rep_chunk_size)

@@ -1957,6 +1957,14 @@ the batches for a row together and hit the 6 GiB memory cap. A
 retry checks 96 comparisons at a time with synchronous elaboration.
 One theorem now instantiates both the recursive row checks and
 nine-block root comparisons from encoded child membership and order.
+The split width-six child checks through eight blocks passed in
+1 min 49 s, peaking at 1.4 GiB charged memory. Regenerate the linked
+child verifier with `generate_compact_ordinal_children.py 6 --order-checks`
+and the root verifier with
+`generate_compact_ordinal_root.py 6 --cache --checks --shortcut-order`.
+Lean checked their assembly with the expensive decisions abstracted
+locally. A staged run of both generated verifiers with all decisions
+enabled is running under the 6 GiB cap.
 
 The capped timing diagnostic recorded 22 min 15 s for width-six
 ordering. It entered width-seven ordering before the diagnostic
