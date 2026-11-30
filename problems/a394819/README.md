@@ -408,3 +408,11 @@ Lean checked the full checkpoint-to-total workflow at four blocks
 and one 64-key width-six chunk at nine blocks. The latter used
 7,134,348 KiB RSS in 14.85 seconds. The large checkpoint and the
 assembly of all nine-block chunks remain uncertified.
+
+Packed checkpoint rows can now be checked by membership, so the
+certificate may use any row order. The generator's packed mode
+decodes compact chunks directly to base-16 keys. The two generated
+source files total 491,570 bytes before adding proofs. Lean checked
+one decoded 64-key chunk against literal keys and certified its
+nine-block bucket contribution in 13.26 seconds at 7,182,824 KiB RSS.
+The full checkpoint still needs a row-by-row membership certificate.

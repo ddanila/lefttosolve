@@ -26,8 +26,11 @@ def encode_chunk(words):
     return f"{payload:#x}"
 
 
-def emit_checkpoint(width, blocks, chunk_size):
-    print("import FaroCertificate")
+def emit_checkpoint(width, blocks, chunk_size, packed=False):
+    module = "FaroPackedCheckpoint" if packed else "FaroCertificate"
+    decoder = "decodePackedKeyChunk" if packed else "decodeFaroChunk"
+    word_type = "Nat" if packed else "List Nat"
+    print(f"import {module}")
     print("open A394819")
     print(f"namespace FaroCheckpoint{width}")
     rows = ["[]"]
@@ -38,10 +41,10 @@ def emit_checkpoint(width, blocks, chunk_size):
             name = f"row{block_count}Chunk{start // chunk_size}"
             chunk = words[start : start + chunk_size]
             encoded = encode_chunk(chunk)
-            print(f"def {name} := decodeFaroChunk {block_count * width} {len(chunk)} {encoded}")
+            print(f"def {name} := {decoder} {block_count * width} {len(chunk)} {encoded}")
             chunks.append(name)
         rows.append(f"[{', '.join(chunks)}]")
-    print(f"def chunks : Array (List (List (List Nat))) := #[{', '.join(rows)}]")
+    print(f"def chunks : Array (List (List ({word_type}))) := #[{', '.join(rows)}]")
     print("def checkpoint := chunks.map List.flatten")
     print(f"end FaroCheckpoint{width}")
 
@@ -51,7 +54,8 @@ if __name__ == "__main__":
     parser.add_argument("width", type=int)
     parser.add_argument("blocks", type=int, choices=range(1, 9))
     parser.add_argument("--chunk-size", type=int, default=64)
+    parser.add_argument("--packed", action="store_true")
     args = parser.parse_args()
     if args.width < 1 or args.width * args.blocks > 64 or args.chunk_size < 1:
         parser.error("require positive arguments and a word length of at most 64")
-    emit_checkpoint(args.width, args.blocks, args.chunk_size)
+    emit_checkpoint(args.width, args.blocks, args.chunk_size, args.packed)

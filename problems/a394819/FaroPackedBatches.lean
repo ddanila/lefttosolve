@@ -69,6 +69,24 @@ private theorem collectKeys_filter_perm (keys : List ℕ) (p : ℕ → Bool) :
   intro key
   simp only [mem_collectKeys, List.mem_filter]
 
+theorem packedBatchSize_eq_of_row_membership {prev other : Array (List ℕ)}
+    (width n modulus bucket : ℕ)
+    (hrows : ∀ i key : ℕ, key ∈ prev[i]! ↔ key ∈ other[i]!) :
+    packedBatchSize prev width n modulus bucket =
+      packedBatchSize other width n modulus bucket := by
+  simp only [packedBatchSize, packedBatchSet_eq_collect, ← Std.TreeSet.length_toList]
+  have hnodup (keys : List ℕ) : (collectKeys keys).toList.Nodup :=
+    Std.TreeSet.distinct_toList.imp (fun h he => h (by simp [he]))
+  apply List.Perm.length_eq
+  apply (List.perm_ext_iff_of_nodup (hnodup _) (hnodup _)).mpr
+  intro key
+  simp only [mem_collectKeys, List.mem_filter, packedCandidates, List.mem_flatMap]
+  constructor
+  · rintro ⟨⟨k, hk, l, hl, r, hr, he⟩, hb⟩
+    exact ⟨⟨k, hk, l, (hrows _ _).mp hl, r, (hrows _ _).mp hr, he⟩, hb⟩
+  · rintro ⟨⟨k, hk, l, hl, r, hr, he⟩, hb⟩
+    exact ⟨⟨k, hk, l, (hrows _ _).mpr hl, r, (hrows _ _).mpr hr, he⟩, hb⟩
+
 /-- Count the final row in disjoint residue classes using a certified checkpoint. -/
 theorem packedJoinCount_eq_sum_batches (width n modulus : ℕ) (hm : 0 < modulus)
     (previous : Array (List ℕ)) (hprevious : packedJoinTable width (n+1) = previous) :
@@ -81,5 +99,16 @@ theorem packedJoinCount_eq_sum_batches (width n modulus : ℕ) (hm : 0 < modulus
   simp only [packedBatchSize, packedBatchSet_eq_collect, ← Std.TreeSet.length_toList,
     (collectKeys_filter_perm _ _).length_eq]
   exact (sum_filter_lengths _ (fun key => key % modulus) (fun _ => Nat.mod_lt _ hm)).symm
+
+/-- Checkpoint rows may be stored in any order, provided their membership is certified. -/
+theorem packedJoinCount_eq_sum_batches_of_rows (width n modulus : ℕ) (hm : 0 < modulus)
+    (previous : Array (List ℕ))
+    (hrows : ∀ i key : ℕ, key ∈ (packedJoinTable width (n+1))[i]! ↔ key ∈ previous[i]!) :
+    packedJoinCount (n+2) width =
+      ∑ bucket ∈ Finset.range modulus, packedBatchSize previous width n modulus bucket := by
+  rw [packedJoinCount_eq_sum_batches width n modulus hm _ rfl]
+  apply Finset.sum_congr rfl
+  intro bucket _
+  exact packedBatchSize_eq_of_row_membership width n modulus bucket hrows
 
 end A394819
