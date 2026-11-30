@@ -677,3 +677,16 @@ eight-block files are 548,572 and 626,081 bytes before support code.
 Checking all 143 source rectangles for that bucket in one
 process exceeded 13 GiB and reached the 160-second timeout.
 The isolated merge timing excludes those source checks.
+
+The partition generator now verifies all residues of a source
+rectangle in one check. A verified column-selection theorem
+then supplies the inputs for each residue merge. The generated
+four-block certificate passed, and one eight-block source
+rectangle with 32 children passed all seven residues in
+6.88 s at 6.73 GiB. The isolated 1,040-key merge through the
+column-selection interface passed in 18.23 s at 7.68 GiB.
+With 128-key chunks, the emitted eight-block sources shrank to
+502,459 and 579,968 bytes before Lean support code.
+The combined width-six run of all 143 rectangle partitions and
+bucket counts reached its 180-second timeout at over 14 GiB.
+The eight-block count remains uncertified.

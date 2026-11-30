@@ -261,4 +261,23 @@ theorem packedJoinCount_eq_certifiedResidues (chunks : Array (List (List ℕ)))
   intro bucket hbucket
   rw [← hres bucket (Finset.mem_range.mp hbucket), packedRectanglesResidue_eq, sortedRectangleBucket]
 
+/-- Decode or generate a rectangle once, then partition its output keys. -/
+def splitKeyResidues (modulus : ℕ) (keys : List ℕ) : List (List ℕ) :=
+  (List.range modulus).map fun bucket => keys.filter fun key => key % modulus == bucket
+
+theorem splitKeyResidues_entry (modulus bucket : ℕ) (hb : bucket < modulus) (keys : List ℕ) :
+    (splitKeyResidues modulus keys)[bucket]! = keys.filter (fun key => key % modulus == bucket) := by
+  have hi : bucket < (splitKeyResidues modulus keys).length := by
+    simpa [splitKeyResidues] using hb
+  simp only [getElem!_def, getElem?_pos (splitKeyResidues modulus keys) bucket hi]
+  simp [splitKeyResidues]
+
+/-- Selecting one column of verified partitions gives precisely that residue's runs. -/
+theorem packedRectanglesResidue_of_splits (chunks : Array (List (List ℕ)))
+    (width n modulus bucket : ℕ) (hb : bucket < modulus) (parts : List (List (List ℕ)))
+    (hparts : (packedRectangles chunks n width).map (splitKeyResidues modulus) = parts) :
+    packedRectanglesResidue chunks n width modulus bucket = parts.map (fun runs => runs[bucket]!) := by
+  rw [packedRectanglesResidue_eq, ← hparts, List.map_map]
+  simp only [Function.comp_def, splitKeyResidues_entry modulus bucket hb]
+
 end A394819

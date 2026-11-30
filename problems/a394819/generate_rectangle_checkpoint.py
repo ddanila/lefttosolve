@@ -147,55 +147,52 @@ theorem packedCount : packedJoinCount {blocks} {width} = {len(words)} :=
 """)
 
 
-def emit_residue(width, blocks, rectangles, modulus, bucket):
-    inputs, outputs, checks = [], [], []
-    for i, j, l, r, words in rectangles:
-        keys = [word for word in words if pack(word) % modulus == bucket]
-        expr = f"packedRectangleResidue {width} {i} {j} {modulus} {bucket} row{i}Chunk{l} row{j}Chunk{r}"
-        if keys:
-            name = f"res_{bucket}_{i}_{l}_{r}"
-            value = f"decodePackedKeyChunk {blocks * width} {len(keys)} {encode_chunk(keys)}"
-            print(f"private def {name} := {value}")
-        else:
-            name = "[]"
-        check = f"check_res_{bucket}_{i}_{l}_{r}"
-        print(f"private theorem {check} : {expr} = {name} := by decide +kernel")
-        inputs.append(expr)
-        outputs.append(name)
-        checks.append(check)
-    print(f"""private def residue{bucket} : List (List Nat) := [{", ".join(outputs)}]
-
-private theorem residue{bucket}_checked :
-    packedRectanglesResidue chunks {blocks-2} {width} {modulus} {bucket} = residue{bucket} := by
-  change [{", ".join(inputs)}] = _
-  simp only [{", ".join(checks)}]
-  rfl""")
-
-
 def emit_partition_count(width, blocks, rows, modulus):
-    rectangles = list(rectangle_data(blocks, rows))
-    words = patterns(blocks, width)
-    for bucket in range(modulus):
-        emit_residue(width, blocks, rectangles, modulus, bucket)
-        count = sum(pack(word) % modulus == bucket for word in words)
-        print(f"""private theorem count_{bucket} :
-    (sortedRectangleUnion residue{bucket}).length = {count} := by decide +kernel""")
-    residues = ", ".join(f"residue{i}" for i in range(modulus))
-    print(f"""private def residues (b : Nat) : List (List Nat) := [{residues}][b]!
+    inputs, splits, checks = [], [], []
+    for i, j, l, r, words in rectangle_data(blocks, rows):
+        names = []
+        keys_by_residue = [[] for _ in range(modulus)]
+        for word in words:
+            keys_by_residue[pack(word) % modulus].append(word)
+        for bucket, keys in enumerate(keys_by_residue):
+            name = f"res_{bucket}_{i}_{l}_{r}" if keys else "[]"
+            if keys:
+                value = f"decodePackedKeyChunk {blocks * width} {len(keys)} {encode_chunk(keys)}"
+                print(f"private def {name} := {value}")
+            names.append(name)
+        split = f"split_{i}_{l}_{r}"
+        expr = f"packedRectangle {width} {i} {j} row{i}Chunk{l} row{j}Chunk{r}"
+        print(f"private def {split} : List (List Nat) := [{', '.join(names)}]")
+        print(f"""private theorem check_{split} :
+    splitKeyResidues {modulus} ({expr}) = {split} := by decide +kernel""")
+        inputs.append(expr)
+        splits.append(split)
+        checks.append(f"check_{split}")
+
+    n = blocks - 2
+    print(f"""private def parts : List (List (List Nat)) := [{", ".join(splits)}]
+
+private theorem parts_checked :
+    (packedRectangles chunks {n} {width}).map (splitKeyResidues {modulus}) = parts := by
+  change [{", ".join(inputs)}].map (splitKeyResidues {modulus}) = _
+  simp only [List.map_cons, List.map_nil, {", ".join(checks)}]
+  rfl
+
+private def residues (b : Nat) : List (List Nat) := parts.map fun runs => runs[b]!
 
 private theorem residues_checked (b : Nat) (hb : b < {modulus}) :
-    packedRectanglesResidue chunks {blocks-2} {width} {modulus} b = residues b := by
-  have checked (i : Fin {modulus}) :
-      packedRectanglesResidue chunks {blocks-2} {width} {modulus} i.val = residues i.val := by
-    fin_cases i""")
+    packedRectanglesResidue chunks {n} {width} {modulus} b = residues b :=
+  packedRectanglesResidue_of_splits chunks {width} {n} {modulus} b hb parts parts_checked
+""")
+    words = patterns(blocks, width)
     for bucket in range(modulus):
-        print(f"    · exact residue{bucket}_checked")
-    print(f"""  exact checked ⟨b, hb⟩
-
-theorem packedCount : packedJoinCount {blocks} {width} = {len(words)} := by
-  refine (packedJoinCount_eq_certifiedResidues chunks {width} {blocks-2} {modulus}
+        count = sum(pack(word) % modulus == bucket for word in words)
+        print(f"""private theorem count_{bucket} :
+    (sortedRectangleUnion (residues {bucket})).length = {count} := by decide +kernel""")
+    print(f"""theorem packedCount : packedJoinCount {blocks} {width} = {len(words)} := by
+  refine (packedJoinCount_eq_certifiedResidues chunks {width} {n} {modulus}
     (by decide) checkpoint coverage rectangleCertifiedRows residues residues_checked).trans ?_
-  norm_num [Finset.sum_range_succ, residues, {", ".join(f"count_{i}" for i in range(modulus))}]
+  norm_num [Finset.sum_range_succ, {", ".join(f"count_{i}" for i in range(modulus))}]
 """)
 
 
