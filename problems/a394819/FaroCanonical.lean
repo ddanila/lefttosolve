@@ -83,6 +83,11 @@ theorem normalization_injective (word : List ℕ) :
   rw [List.getElem?_idxOf ha', List.getElem?_idxOf hb'] at he
   exact Option.some.inj he
 
+theorem canonical_eraseDups_length (word : List ℕ) :
+    (canonical word).eraseDups.length = word.eraseDups.length := by
+  unfold canonical
+  rw [eraseDups_map_on _ _ (normalization_injective word), List.length_map]
+
 theorem canonical_idempotent (word : List ℕ) : canonical (canonical word) = canonical word :=
   canonical_map_on word.eraseDups.idxOf word (normalization_injective word)
 

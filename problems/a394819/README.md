@@ -327,3 +327,10 @@ Every six-block full word has distinct endpoints, as its root mask
 places them in different children. In the other branch, both
 positions hold the short label. Canonical relabeling preserves
 these equalities and inequalities.
+
+`FaroPairedRotation.lean` proves that both single-rotation branches
+give edges of the shared-expression relation. At width seven they
+coincide. At width six their images are disjoint. Together with
+injectivity on the six-block parameter set, this gives a certified
+lower bound of 430 distinct width-seven words with at least two
+width-six neighbors.
