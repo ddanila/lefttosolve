@@ -1252,3 +1252,10 @@ passed the width-six 192-candidate batch with 24-entry checks.
 It took 14.94 s and peaked at 7,183,304 KiB RSS. The decoder
 feeds the same verified decision checker and survivor tally.
 These measurements cover one batch with imported dependencies.
+
+Four consecutive dictionary batches (768 width-six candidates,
+groups 21–24) also checked in a single module. Checks of 24
+entries peaked at 7,627,204 KiB RSS in 38.11 s. Checks of 12
+entries peaked at 7,376,752 KiB in 34.12 s. The latter is about
+36 MiB above 7 GiB. These measurements include the imported
+candidate rows and cover one root at one width.
