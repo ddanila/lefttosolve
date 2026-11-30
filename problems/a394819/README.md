@@ -1113,3 +1113,11 @@ contained no tally theorems. All 94 decision modules were valid.
 The corrected generator checks that it emitted 93 and 94 distinct
 tally declarations at the two widths. Its first module compiled
 with both expected theorems, and the full tally run restarted.
+
+All 94 corrected split-one tally modules compiled. The final
+sum checks are running. Lean also verified common candidate rows
+through eight blocks at both widths and matched the candidate
+batches for the 6-by-3 shuffle to those rows. The filtered 6-by-3
+concatenation row and tally modules passed separately. Their final
+assembly timed out, so a version using explicit equality composition
+is running.
