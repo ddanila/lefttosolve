@@ -1,4 +1,4 @@
-import FaroPackedTableProof
+import FaroPackedJoin
 
 namespace A394819
 
@@ -107,26 +107,45 @@ theorem mem_joinOrdinalRange_iff (join : Nat → Nat) (count : Nat)
   obtain ⟨ordinal, selected, rfl⟩ := List.mem_map.mp member
   exact List.mem_map_of_mem (bounded selected)
 
-/-- Set equality checks the structural conditions independently of join evaluation. -/
-theorem joinOrdinalPartition_of_sets (count : Nat)
+/-- Set exactly the bits indexed by the supplied ordinals. -/
+def joinOrdinalMask : List Nat → Nat
+  | [] => 0
+  | ordinal :: rest => 2^ordinal ||| joinOrdinalMask rest
+
+theorem testBit_joinOrdinalMask (ordinals : List Nat) (ordinal : Nat) :
+    (joinOrdinalMask ordinals).testBit ordinal = true ↔ ordinal ∈ ordinals := by
+  induction ordinals with
+  | nil => simp [joinOrdinalMask]
+  | cons head tail ih =>
+    simp only [joinOrdinalMask, Nat.testBit_or, Nat.testBit_two_pow, Bool.or_eq_true,
+      decide_eq_true_eq, ih, List.mem_cons]
+    exact or_congr eq_comm Iff.rfl
+
+/-- Bitmap equality certifies the ordinal partition and checks duplicate targets. -/
+theorem joinOrdinalPartition_of_masks (count : Nat)
     (representatives : List Nat) (duplicates : List (Nat × Nat))
-    (complete : (collectKeys (representatives ++ duplicates.map Prod.fst)).toList =
-      List.range count)
-    (closed : (collectKeys (duplicates.map Prod.snd ++ representatives)).toList =
-      (collectKeys representatives).toList) :
+    (complete : (joinOrdinalMask representatives ||| joinOrdinalMask (duplicates.map Prod.fst)) =
+      2^count - 1)
+    (closed : (joinOrdinalMask representatives ||| joinOrdinalMask (duplicates.map Prod.snd)) =
+      joinOrdinalMask representatives) :
     (List.range count ⊆ representatives ++ duplicates.map Prod.fst) ∧
     (duplicates.map Prod.snd ⊆ representatives) ∧
     (representatives ⊆ List.range count) := by
+  have allOrdinals (ordinal : Nat) :
+      ordinal ∈ representatives ∨ ordinal ∈ duplicates.map Prod.fst ↔ ordinal < count := by
+    have bits := congrArg (fun mask => Nat.testBit mask ordinal) complete
+    simp only [Nat.testBit_or, Nat.testBit_two_pow_sub_one] at bits
+    rw [← testBit_joinOrdinalMask, ← testBit_joinOrdinalMask (duplicates.map Prod.fst),
+      ← Bool.or_eq_true, bits, decide_eq_true_eq]
   refine ⟨?_, ?_, ?_⟩
   · intro ordinal member
-    rw [← complete, mem_collectKeys] at member
-    exact member
+    exact List.mem_append.mpr ((allOrdinals ordinal).mpr (List.mem_range.mp member))
   · intro ordinal member
-    apply (mem_collectKeys representatives ordinal).mp
-    rw [← closed, mem_collectKeys]
-    exact List.mem_append_left _ member
+    have bits := congrArg (fun mask => Nat.testBit mask ordinal) closed
+    simp only [Nat.testBit_or, (testBit_joinOrdinalMask _ _).mpr member,
+      Bool.or_true] at bits
+    exact (testBit_joinOrdinalMask _ _).mp bits.symm
   · intro ordinal member
-    rw [← complete, mem_collectKeys]
-    exact List.mem_append_left _ member
+    exact List.mem_range.mpr ((allOrdinals ordinal).mp (Or.inl member))
 
 end A394819

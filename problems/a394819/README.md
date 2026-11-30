@@ -1336,3 +1336,11 @@ constructed the sets from 8,926 representatives and 3,500
 duplicate pairs. I stopped the monolithic kernel check after its
 RSS exceeded 21 GiB. The structural check needs smaller
 independent groups or a more compact set representation.
+
+The bitmap partition check passed at both widths. Lean checked that
+the representatives and duplicate sources cover all 12,426 ordinals
+and that every duplicate target is a representative. Width six took
+8.46 s at 7,058,564 KiB peak RSS and width seven took 8.55 s at
+7,039,456 KiB. The bitmap theorem replaces the tree-set criterion.
+Checking all duplicate key equalities and linking the ordinal range
+to the packed enumerator remain open.
