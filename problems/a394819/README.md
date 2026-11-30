@@ -2095,3 +2095,10 @@ time cap if the proof can be structured to avoid resource overlap
 under the official checker settings. The diagnostic itself is
 outside the official linter's option allowlist. The matched
 bitmask and modulo benchmark started after the diagnostic exited.
+
+Changing the two grouped checks from theorems to definitions
+passed lint, then the official checker was killed at 6 GiB.
+In a matched kernel check of four width-seven groups, replacing
+modulo by a bitmask in concatenation lookup took 17.89 s versus
+17.92 s and had nearly identical reported peak RSS. That
+sample gives no reason to adopt the bitmask change.
