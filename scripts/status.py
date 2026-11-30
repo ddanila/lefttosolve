@@ -175,9 +175,13 @@ def do_now(open_prs, health, watched=()):
 def collect():
     at = dt.datetime.now(dt.timezone.utc)
     data = dict(checked_utc=at.isoformat(timespec='seconds'))
-    # Sorted by update time: the default order is by creation, which hides a late merge of an old pull request.
-    merged = gh('pr', 'list', '--repo', UPSTREAM, '--search', 'is:merged sort:updated-desc', '--state', 'merged',
-                '--limit', '100', '--json', 'number,mergedAt,createdAt')
+    # Query by merge time first. Unrelated updates to old PRs can crowd recent merges out of the results.
+    recent_since = (at-dt.timedelta(hours=1)).isoformat(timespec='seconds').replace('+00:00', 'Z')
+    merge_list = ('pr', 'list', '--repo', UPSTREAM, '--state', 'merged',
+                  '--limit', '100', '--json', 'number,mergedAt,createdAt')
+    merged = gh(*merge_list, '--search', f'merged:>={recent_since} sort:updated-desc')
+    if not merged:
+        merged = gh(*merge_list, '--search', 'is:merged sort:updated-desc')
     newest = gh('pr', 'list', '--repo', UPSTREAM, '--state', 'all', '--limit', '1', '--json', 'number')
     if merged:
         merged.sort(key=lambda m: m['mergedAt'], reverse=True)
