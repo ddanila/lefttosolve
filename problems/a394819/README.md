@@ -501,3 +501,11 @@ end block. At eight blocks of width six and nine blocks of width
 seven, the long input must be a generated concatenation at that
 end. At nine blocks of width six, only the two end concatenations
 and one singleton shuffle orientation survive the root-mask check.
+
+At eight blocks of width six and nine blocks of width seven, Lean
+rules out the larger singleton-cut slice being generated. The
+forced shuffle's long child begins and ends with the original
+short label, contradicting distinct endpoints for generated full
+words. This excludes singleton-shuffle versus concatenation
+collisions at both sizes. Nine blocks of width six still requires
+one more level of the same position analysis.
