@@ -1746,3 +1746,13 @@ width-six eight-block representatives give genuine outputs by
 checking their ordinal bounds and using the smaller rows.
 This step requires neither eight-block duplicate witnesses
 nor a distinctness check at eight blocks.
+
+The recursive indexed evaluator reconstructs every child key
+from packed join ordinals down to the one-block base row. Both
+widths together use 78,181 bytes of generated data and sample
+code. All six nine-block ordering slices pass in 8.58 s and
+9.06 s per width at about 7 million KiB peak RSS. Lean proves
+that the lookup only reads smaller child rows and that the
+result is independent of recursion fuel once fuel reaches the
+block count. The compact recursive rows still need a full
+membership certificate.

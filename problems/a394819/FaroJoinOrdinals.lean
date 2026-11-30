@@ -140,6 +140,27 @@ theorem packedJoinAtOrdinalWith_eq (width blocks : Nat) (rows : Array (Array Nat
       rfl
   exact step 1 (blocks-1) ordinal
 
+/-- An ordinal lookup only reads rows with strictly fewer blocks. -/
+theorem packedJoinAtOrdinalWith_key_congr (width blocks : Nat) (rowSize : Nat → Nat)
+    (firstKey secondKey : Nat → Nat → Nat)
+    (same : ∀ b, 0 < b → b < blocks → ∀ i, firstKey b i = secondKey b i)
+    (ordinal : Nat) :
+    packedJoinAtOrdinalWith width blocks rowSize firstKey ordinal =
+      packedJoinAtOrdinalWith width blocks rowSize secondKey ordinal := by
+  have go (first remaining rank : Nat) (positive : 0 < first)
+      (bounded : first + remaining ≤ max blocks 1) :
+      findPackedJoinWith width blocks rowSize firstKey first remaining rank =
+        findPackedJoinWith width blocks rowSize secondKey first remaining rank := by
+    induction remaining generalizing first rank with
+    | zero => rfl
+    | succ remaining ih =>
+      have leftLt : first < blocks := by omega
+      have rightPos : 0 < blocks-first := by omega
+      have rightLt : blocks-first < blocks := by omega
+      simp only [findPackedJoinWith, same first positive leftLt,
+        same (blocks-first) rightPos rightLt, ih (first+1) _ (by omega) (by omega)]
+  exact go 1 (blocks-1) ordinal (by decide) (by omega)
+
 def packedJoinSplitOffset (blocks : Nat) (rows : Array (Array Nat)) : Nat → Nat → Nat
   | _, 0 => 0
   | first, skipped + 1 =>
