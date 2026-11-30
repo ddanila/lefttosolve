@@ -700,3 +700,11 @@ reduction passed a kernel check through two blocks. At eight
 blocks and width seven, 36 unordered root pairs survive the
 compatibility tests. Their behavior, and exhaustiveness of the
 86 known splits, still require proof.
+
+Lean now certifies that the shared-expression relation is
+one-to-one in both directions through six blocks. For six blocks
+it checks the 430 paired entries once, uses the verified
+single-width counts, and proves that swapping widths preserves
+the paired-row length. The combined local module check took
+29.13 s and peaked at 10.02 GiB. Only sizes seven and eight
+remain for the eight-block uniqueness reduction.
