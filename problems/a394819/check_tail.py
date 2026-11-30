@@ -42,17 +42,14 @@ def positions(tree, labels, size):
 
 
 def exceptional_quotient(left, right):
-    """Return the only possible meeting point of two distinct signatures."""
-    left_rate, left_bases = left
-    right_rate, right_bases = right
+    """Return the only possible meeting point of two affine position lines."""
+    left_rate, left_base = left
+    right_rate, right_base = right
     if left_rate == right_rate:
         return None
-    difference = right_bases[0] - left_bases[0]
-    offset, remainder = divmod(difference, left_rate - right_rate)
+    offset, remainder = divmod(right_base - left_base, left_rate - right_rate)
     # Bases use quotient one, and the affine tail only covers quotient two onward.
     if remainder or offset < 1:
-        return None
-    if any(y - x != difference for x, y in zip(left_bases, right_bases)):
         return None
     return offset + 1
 
@@ -105,10 +102,18 @@ def tail_signatures(blocks, group, period, residue):
         patterns.add(tuple(sorted(signature)))
     exceptions = set()
     for leaves in leaves_by_slope.values():
-        for left, right in combinations(leaves, 2):
-            quotient = exceptional_quotient(left, right)
-            if quotient is not None:
-                exceptions.add(period * quotient + residue)
+        # A width shift moves all residues by the same rate, so
+        # differences from the first residue stay fixed.
+        by_relative_positions = defaultdict(list)
+        for rate, bases in leaves:
+            origin = bases[0]
+            profile = tuple(base - origin for base in bases[1:])
+            by_relative_positions[profile].append((rate, origin))
+        for lines in by_relative_positions.values():
+            for left, right in combinations(lines, 2):
+                quotient = exceptional_quotient(left, right)
+                if quotient is not None:
+                    exceptions.add(period * quotient + residue)
     return len(patterns), exceptions
 
 
