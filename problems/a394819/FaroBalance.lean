@@ -20,15 +20,13 @@ private theorem sumDegrees {γ : Type*} (s : Finset γ) (degree : γ → ℕ)
 
 /-- When every vertex has degree one or two, each degree-two vertex
 contributes one extra edge to the count on its side. -/
-theorem card_eq_of_balanced_degrees {α β : Type*} (left : Finset α) (right : Finset β)
+theorem card_add_eq_of_degrees {α β : Type*} (left : Finset α) (right : Finset β)
     (edge : α → β → Prop) [DecidableRel edge]
     (hleft : ∀ a ∈ left, (right.filter (edge a)).card = 1 ∨ (right.filter (edge a)).card = 2)
     (hright : ∀ b ∈ right,
-      (left.filter fun a => edge a b).card = 1 ∨ (left.filter fun a => edge a b).card = 2)
-    (hbalance :
-      (left.filter fun a => (right.filter (edge a)).card = 2).card =
-        (right.filter fun b => (left.filter fun a => edge a b).card = 2).card) :
-    left.card = right.card := by
+      (left.filter fun a => edge a b).card = 1 ∨ (left.filter fun a => edge a b).card = 2) :
+    left.card + (left.filter fun a => (right.filter (edge a)).card = 2).card =
+      right.card + (right.filter fun b => (left.filter fun a => edge a b).card = 2).card := by
   let dL (a : α) := (right.filter (edge a)).card
   let dR (b : β) := (left.filter fun a => edge a b).card
   have equalSum : (∑ a ∈ left, dL a) = ∑ b ∈ right, dR b := by
@@ -43,7 +41,19 @@ theorem card_eq_of_balanced_degrees {α β : Type*} (left : Finset α) (right : 
         intro b _
         exact Finset.sum_boole (fun a => edge a b) left
   rw [sumDegrees left dL hleft, sumDegrees right dR hright] at equalSum
-  exact Nat.add_right_cancel (equalSum.trans (congrArg (right.card + ·) hbalance.symm))
+  exact equalSum
+
+theorem card_eq_of_balanced_degrees {α β : Type*} (left : Finset α) (right : Finset β)
+    (edge : α → β → Prop) [DecidableRel edge]
+    (hleft : ∀ a ∈ left, (right.filter (edge a)).card = 1 ∨ (right.filter (edge a)).card = 2)
+    (hright : ∀ b ∈ right,
+      (left.filter fun a => edge a b).card = 1 ∨ (left.filter fun a => edge a b).card = 2)
+    (hbalance :
+      (left.filter fun a => (right.filter (edge a)).card = 2).card =
+        (right.filter fun b => (left.filter fun a => edge a b).card = 2).card) :
+    left.card = right.card := by
+  have he := card_add_eq_of_degrees left right edge hleft hright
+  exact Nat.add_right_cancel (he.trans (congrArg (right.card + ·) hbalance.symm))
 
 /-- A verified split and merge balance on table entries proves equality
 of the labeled-deck counts at the two widths. -/

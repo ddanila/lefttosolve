@@ -739,3 +739,14 @@ Checking the forward certificate one split at a time used
 balanced 4-by-4 split was stopped at 16.71 GiB, and its
 literal-key file alone was 1,343,628 bytes. Eight-block
 uniqueness still needs a more compact check.
+
+Lean proves the exact count formula for the eight-block split
+approach. If every width-seven word has a unique counterpart,
+every width-six word has at most two neighbors, and every
+two-neighbor word belongs to the proved rotation image, the
+width-seven count is the width-six count plus 86. The image
+has exactly 86 elements, since the rotation is injective on
+the five-block parameter set. Independent enumeration found
+8,840 singleton and 86 double fibers on the left, and 9,012
+singleton fibers on the right. The three hypotheses still
+need kernel certificates.
