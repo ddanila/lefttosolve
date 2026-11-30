@@ -575,3 +575,16 @@ A local kernel run split the first width-six left child against
 all 430 right children into 14 batches. It checked their complete
 coverage and certified 36 overlaps in 17.53 s at 7.52 GiB. Five
 left-child rows remain for this balanced-root pair at width six.
+
+`python3 generate_balanced_overlap.py 6` and
+`python3 generate_balanced_overlap.py 7` emit standalone research
+certificates for the intersection of the two balanced shuffle
+roots. The generator proposes one count for each child batch.
+The emitted Lean code checks those counts, verifies both packed
+child rows, and relates the resulting sum to the intersection
+cardinality.
+Both emitted files passed the local Lean kernel. The intersection
+has exactly 216 words at each width. Width six took 141.60 s at
+12.87 GiB and width seven took 160.83 s at 12.98 GiB, above the
+official checker memory target. These certificates cover one
+root pair in the full nine-block count.

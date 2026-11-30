@@ -36,6 +36,17 @@ theorem rootOverlapOn_append_rights (width i k l : ℕ) (first second : Bool)
     rw [ih]
     ac_rfl
 
+theorem rootOverlapOn_flatten_lefts (width i k l : ℕ) (first second : Bool)
+    (rights nextLefts nextRights : List (List ℕ)) (batches : List (List (List ℕ))) :
+    rootOverlapOn width i k l first second batches.flatten rights nextLefts nextRights =
+      (batches.map fun lefts =>
+        rootOverlapOn width i k l first second lefts rights nextLefts nextRights).sum := by
+  induction batches with
+  | nil => rfl
+  | cons lefts batches ih =>
+    simp only [List.flatten_cons, List.map_cons, List.sum_cons,
+      rootOverlapOn_append_lefts, ih]
+
 theorem rootOverlapOn_flatten_rights (width i k l : ℕ) (first second : Bool)
     (lefts nextLefts nextRights : List (List ℕ)) (batches : List (List (List ℕ))) :
     rootOverlapOn width i k l first second lefts batches.flatten nextLefts nextRights =
