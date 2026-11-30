@@ -58,4 +58,33 @@ theorem checkpointRow_of_rectangle_buckets (chunks : Array (List (List ℕ))) (n
   rw [← he, ← hrect]
   exact (mem_packedRectangles chunks n width key previous hprevious).symm
 
+theorem packedBatchSize_eq_rectangleBucket (chunks : Array (List (List ℕ)))
+    (width n modulus bucket : ℕ) (previous : Array (List ℕ))
+    (hprevious : ∀ i : ℕ, (chunks[i]!).flatten = previous[i]!)
+    (rectangles : List (List ℕ)) (hrect : packedRectangles chunks n width = rectangles) :
+    packedBatchSize previous width n modulus bucket =
+      (checkpointBucket rectangles.flatten modulus bucket).length := by
+  simp only [packedBatchSize, packedBatchSet_eq_collect, ← Std.TreeSet.length_toList,
+    checkpointBucket, ← hrect]
+  have hnodup (keys : List ℕ) : (collectKeys keys).toList.Nodup :=
+    Std.TreeSet.distinct_toList.imp (fun h he => h (by simp [he]))
+  apply List.Perm.length_eq
+  apply (List.perm_ext_iff_of_nodup (hnodup _) (hnodup _)).mpr
+  intro key
+  simp only [mem_collectKeys, List.mem_filter,
+    mem_packedRectangles chunks n width key previous hprevious]
+
+theorem packedJoinCount_eq_rectangleBuckets (chunks : Array (List (List ℕ)))
+    (width n modulus : ℕ) (hm : 0 < modulus) (previous : Array (List ℕ))
+    (hprevious : ∀ i : ℕ, (chunks[i]!).flatten = previous[i]!)
+    (hrows : ∀ i key : ℕ, key ∈ (packedJoinTable width (n+1))[i]! ↔ key ∈ previous[i]!)
+    (rectangles : List (List ℕ)) (hrect : packedRectangles chunks n width = rectangles) :
+    packedJoinCount (n+2) width =
+      ∑ bucket ∈ Finset.range modulus, (checkpointBucket rectangles.flatten modulus bucket).length := by
+  rw [packedJoinCount_eq_sum_batches_of_rows width n modulus hm previous hrows]
+  apply Finset.sum_congr rfl
+  intro bucket _
+  exact packedBatchSize_eq_rectangleBucket chunks width n modulus bucket previous hprevious
+    rectangles hrect
+
 end A394819

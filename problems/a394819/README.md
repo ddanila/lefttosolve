@@ -642,3 +642,14 @@ rectangle outputs, avoiding repeated shuffle generation. A
 in a local kernel check that took 6.22 s and peaked at 6.38 GiB.
 A four-block check exercised the full checkpoint-extension proof.
 The complete eight-block count still needs these certificates.
+
+`python3 generate_rectangle_checkpoint.py 6 7 --modulus 1` emits
+a complete width-six checkpoint through seven blocks. The emitted
+Lean file passed locally in 101.11 s and peaked at 18.33 GiB. The
+seven-bucket variant reached its 120-second benchmark timeout.
+The generator also has a `--count-only` mode, which checks the
+final row's bucket sizes without emitting a copy of the whole row.
+Both modes passed four-block end-to-end checks. With 128-key chunks,
+the count-only eight-block files are 452,924 bytes at width six
+and 519,114 bytes at width seven before the Lean support code.
+The eight-block numerical certificate still needs to pass.
