@@ -96,4 +96,33 @@ theorem packedJoinCount_of_ordinal_certificate
     exact mem_joinOrdinalRange_iff join count representatives duplicates checked partition targets bounded key
   exact perm.length_eq.trans (List.length_map join)
 
+/-- Count a row from checked chunks of representatives and duplicate witnesses. -/
+theorem packedJoinCount_of_ordinal_chunks
+    (rows : Array (Array Nat)) (n width : Nat)
+    (sameRows : ∀ b key : Nat, 0 < b → b ≤ n+1 →
+      (key ∈ (packedJoinTable width (n+1))[b]! ↔ key ∈ (rows[b]!).toList))
+    (eval : Nat → Nat) (evalEq : ∀ ordinal, eval ordinal = packedJoinAtOrdinal width (n+2) rows ordinal)
+    (reps : List (List Nat)) (duplicates : List (List (Nat × Nat)))
+    (sizes : ∀ chunk ∈ reps, 1 < chunk.length)
+    (ordered : ∀ chunk ∈ reps,
+      (chunk.map (fun ordinal => packedLexKey ((n+2)*width) (eval ordinal))).IsChain (· < ·))
+    (overlap : reps.IsChain (fun first next => first.getLast? = next.head?))
+    (checked : ∀ chunk ∈ duplicates, checkDuplicateJoinOrdinals eval chunk = true)
+    (complete : (joinOrdinalMask reps.flatten ||| joinOrdinalMask (duplicates.flatten.map Prod.fst)) =
+      2^(packedJoinSplitOffset (n+2) rows 1 (n+1)) - 1)
+    (closed : (joinOrdinalMask reps.flatten ||| joinOrdinalMask (duplicates.flatten.map Prod.snd)) =
+      joinOrdinalMask reps.flatten) :
+    packedJoinCount (n+2) width = (mergeOverlappingJoinChunks reps).length := by
+  have evalEq' : eval = packedJoinAtOrdinal width (n+2) rows := funext evalEq
+  subst eval
+  apply packedJoinCount_of_ordinal_certificate rows n width sameRows
+    (mergeOverlappingJoinChunks reps) duplicates.flatten
+  · exact checkDuplicateJoinOrdinals_flatten _ _ checked
+  · simpa only [joinOrdinalMask_mergeOverlappingJoinChunks reps sizes overlap] using complete
+  · simpa only [joinOrdinalMask_mergeOverlappingJoinChunks reps sizes overlap] using closed
+  · apply List.Nodup.of_map (packedLexKey ((n+2)*width))
+    rw [List.map_map]
+    exact (List.isChain_iff_pairwise.mp
+      (chain_mergeOverlappingJoinChunks _ reps sizes ordered overlap)).nodup
+
 end A394819

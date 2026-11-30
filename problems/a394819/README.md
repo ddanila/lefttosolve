@@ -1682,3 +1682,11 @@ local 6 GiB cgroup with preloaded imports. The width-seven
 counterpart is running. Lean also proves that merging overlapping
 chunks preserves their bitmap and that a flattened bitmap can be
 assembled by taking the union of the chunk bitmaps.
+
+The width-seven global bitmap benchmark also passed under the
+local 6 GiB cap, charging 6,405,857,280 bytes in 46.01 s.
+Lean now connects the count theorem directly to the assembled
+representative and duplicate chunks. A three-batch smoke check
+compiled with the global bitmap conditions as hypotheses. The
+full assemblies will verify those conditions on the same
+chunks consumed by the count theorem.
