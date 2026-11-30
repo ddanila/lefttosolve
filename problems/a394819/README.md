@@ -1211,3 +1211,12 @@ Its axiom audit lists only `propext`, `Classical.choice`, and
 `Quot.sound`. The assembly ran locally as a staged build. A
 standalone certificate within the official checker limits and the
 separate saturation assertion remain open.
+
+The generated 1-by-8 shuffle decision sources alone occupy about
+2.3 MiB on disk. As a size estimate, applying zlib and Base64 to the
+fixed-width binary keys and the decision text separately gives
+257,580 bytes for both widths combined. This estimate covers
+17,938 candidate entries. It excludes the Lean decoder, proofs, and
+certificates for the other roots. The staged Lean build still needs
+a way to check the decoded certificates within the platform's
+standalone memory limit.
