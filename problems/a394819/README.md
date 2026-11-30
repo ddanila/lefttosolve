@@ -989,3 +989,11 @@ running. To reuse the paired certificate for width seven, Lean now
 proves that a list covering the right projection is exact when its
 length equals the true count. The eight-block count difference can
 supply that length once the width-six row is certified.
+
+The width-seven projection compiled with length 9,012 and a proof
+of exact membership conditional on the width-six count of 8,926.
+The width-six tree-set union was killed at about 28.33 GiB. The
+replacement check uses the sorted merge of the verified rectangles.
+Lean proves that this merge has exactly the candidate keys, so the
+numeric check only needs the merged length. The wider-chunk prefix
+was certified separately after comparing the two encodings timed out.

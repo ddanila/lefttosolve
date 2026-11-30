@@ -125,6 +125,15 @@ theorem mem_sortedRectangleUnion (rows : List (List ℕ)) (key : ℕ) :
     rw [hs] at he
     exact (mem_destutter_ne tail).trans he
 
+theorem mem_sortedRectangleUnion_of_checked
+    (chunks : Array (List (List ℕ))) (n width : ℕ)
+    (previous : Array (List ℕ)) (hprevious : ∀ i : ℕ, (chunks[i]!).flatten = previous[i]!)
+    (rectangles : List (List ℕ)) (hrect : packedRectangles chunks n width = rectangles)
+    (key : ℕ) :
+    key ∈ sortedRectangleUnion rectangles ↔ key ∈ packedCandidates previous n width := by
+  rw [mem_sortedRectangleUnion, ← hrect]
+  exact mem_packedRectangles chunks n width key previous hprevious
+
 private theorem chain_lt_of_le_ne {keys : List ℕ} (hle : keys.IsChain (· ≤ ·))
     (hne : keys.IsChain (· ≠ ·)) : keys.IsChain (· < ·) := by
   induction keys with
