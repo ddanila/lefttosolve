@@ -2174,3 +2174,11 @@ bounds. Those definitions elaborate synchronously under the
 standard checker settings. The public disproof is still a
 theorem. The 523,874-byte trial has SHA-256
 `4d9e273bd9ff3e38ca70a17e66ab0ff8a4fe2894ed9f5e816e35434909197f8a`.
+
+The unmodified official checker accepted this standalone
+disproof in 21 min 59 s under the 6 GiB cap. The service
+reported a 4.4 GiB peak. The checker confirmed that its axioms
+are within `propext`, `Classical.choice`, and `Quot.sound`.
+The exact proof is staged in `proofs/oeis-a394819.lean`. The
+watcher will recheck it against the merged statement before
+filing the proof pull request.
