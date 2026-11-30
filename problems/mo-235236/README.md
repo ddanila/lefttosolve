@@ -21,3 +21,7 @@ For \(x\in X\) define a contraction \(A_x\) by setting \(A_xe_j=u_{j,x_j}\) if \
 The nonzero columns are orthonormal, so this prescription gives a contraction on the span and extends to the full Hilbert space. For fixed \(j\), the map \(x\mapsto A_xe_j\) is weakly continuous because the coordinates \(x_j\) are continuous and \(u_{j,n}\) tends weakly to zero. Thus all scalar matrix coefficients with a finite linear combination of basis vectors as their first input are continuous. For general first input, approximate it by such linear combinations. The bound \(\lVert A_x\rVert\le1\) makes the approximation uniform over \(X\), so every matrix coefficient is continuous. This gives a continuous map from \(X\) to the weak operator topology.
 
 The inverse image of \(E\) is exactly \(X\setminus D\), which is not Borel. Hence \(E\) is not weak-operator Borel.
+
+## Verification
+
+The official checker accepted the complete Lean proof against the merged statement at platform main 7d5a867a1b. It reported only propext, Classical.choice, and Quot.sound. The checked proof SHA-256 is `100c1f311007a925a8af2f8f4defdc2dc2c8aa28bdc949cdbc9bf33c3723e2aa`.

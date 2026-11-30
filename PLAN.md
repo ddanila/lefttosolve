@@ -44,7 +44,7 @@ Queue of next problems: [CANDIDATES.md](CANDIDATES.md).
 
 ## In progress
 
-- **MO 235236 — Lean implementation in progress.** Started 30 Nov at 19:20 UTC with a one-day time box. The first conjunct, strong-operator openness, is kernel checked. The product-space non-Borel lemma is kernel checked using nested finite-coordinate cylinders. The contraction family and every weak matrix coefficient are kernel checked. The combined local proof passes, and the platform check against the merged statement is running. The exact [statement #117803](https://github.com/lefttosolve2/open-math-agents/pull/117803) is merged. [Proof notes](problems/mo-235236/README.md).
+- **MO 235236 — full proof accepted by the platform checker.** Both conjuncts passed against the exact merged [statement #117803](https://github.com/lefttosolve2/open-math-agents/pull/117803), with only the allowed axioms. The fork push is in progress. [Proof notes](problems/mo-235236/README.md).
 
 - **A343017 — standalone growth proof accepted locally.** The official checker accepted $a(n)=O(1.863^n)$ in 15 seconds under the 6 GiB cap. The proof is staged and its watcher is waiting for the earlier open [statement #124734](https://github.com/lefttosolve2/open-math-agents/pull/124734) at `8605912702`. [Proof notes](problems/a343017/README.md).
 
