@@ -454,6 +454,55 @@ theorem ordinalEncodedRow_eq (width : Nat) (fields : Array (Nat × Nat × Nat))
         congrArg (fun fuel => ordinalEncodedKeyAt width fields fuel blocks index) step]
   simp [ordinalEncodedKeyAt, data, Nat.not_le.mpr positive, Nat.not_le.mpr inside, evaluate]
 
+def ordinalEncodedRows (width : Nat) (fields : Array (Nat × Nat × Nat)) :
+    Array (Array Nat) :=
+  fields.mapIdx fun blocks _ => (ordinalEncodedRow width fields blocks).toArray
+
+theorem ordinalEncodedRows_entry (width : Nat) (fields : Array (Nat × Nat × Nat)) (blocks : Nat) :
+    (ordinalEncodedRows width fields)[blocks]! = (ordinalEncodedRow width fields blocks).toArray := by
+  by_cases inside : blocks < fields.size
+  · simp only [ordinalEncodedRows, getElem!_def, Array.getElem?_mapIdx,
+      getElem?_pos fields blocks inside, Option.map_some]
+  · have outside : ¬ blocks < (ordinalEncodedRows width fields).size := by
+      simpa [ordinalEncodedRows] using inside
+    have empty : fields[blocks]! = (0, 0, 0) := by
+      rw [getElem!_neg fields blocks inside]
+      rfl
+    rw [getElem!_neg (ordinalEncodedRows width fields) blocks outside]
+    simp [ordinalEncodedRow, ordinalEncodedRowSize, empty]
+    rfl
+
+theorem ordinalEncodedRow_getElem! (width : Nat) (fields : Array (Nat × Nat × Nat))
+    (blocks index : Nat) :
+    (ordinalEncodedRow width fields blocks)[index]! =
+      ordinalEncodedKeyAt width fields blocks blocks index := by
+  by_cases inside : index < ordinalEncodedRowSize fields blocks
+  · simp [ordinalEncodedRow, inside]
+  · have outside : ¬ index < (ordinalEncodedRow width fields blocks).length := by
+      simpa [ordinalEncodedRow] using inside
+    rw [getElem!_neg (ordinalEncodedRow width fields blocks) index outside]
+    cases blocks with
+    | zero => rfl
+    | succ blocks =>
+      have unbounded : (fields[blocks+1]!).1 ≤ index := Nat.le_of_not_lt inside
+      simp [ordinalEncodedKeyAt, unbounded]
+
+theorem packedJoinAtOrdinalWith_encodedRows (width blocks fuel ordinal : Nat)
+    (fields : Array (Nat × Nat × Nat)) (enough : blocks ≤ fuel+1) :
+    packedJoinAtOrdinalWith width blocks (ordinalEncodedRowSize fields)
+        (ordinalEncodedKeyAt width fields fuel) ordinal =
+      packedJoinAtOrdinal width blocks (ordinalEncodedRows width fields) ordinal := by
+  trans packedJoinAtOrdinalWith width blocks (ordinalEncodedRowSize fields)
+    (fun b index => ordinalEncodedKeyAt width fields b b index) ordinal
+  · apply packedJoinAtOrdinalWith_key_congr
+    intro b _ smaller index
+    exact ordinalEncodedKeyAt_fuel_irrelevant width fields b fuel b (by omega) (by omega) index
+  · apply packedJoinAtOrdinalWith_eq
+    · intro b
+      simp [ordinalEncodedRows_entry, ordinalEncodedRow]
+    · intro b index
+      rw [ordinalEncodedRows_entry, List.getElem!_toArray, ordinalEncodedRow_getElem!]
+
 /-- Match each generated key to a supplied row position. Checks can be divided
 into chunks because each key has its own witness. -/
 def checkJoinCoverage (row : Array Nat) : List Nat → List Nat → Bool

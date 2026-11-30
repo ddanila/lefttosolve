@@ -1762,3 +1762,11 @@ shared ordinal module. Lean also proves that each recursive
 row above the base case is the decoded ordinal list mapped
 through the join evaluator. The width-six nine-block ordering
 samples passed with the shared implementation in 9.11 s.
+
+Lean proves that the recursive lookup agrees with the array-based
+join evaluator for every ordinal. The width-six certificate also
+checks that every recursively decoded child key through eight
+blocks belongs to the corresponding packed row. Separate
+width-six and width-seven checks establish equality of the
+nine-block evaluator with compact eight-block inputs and the
+evaluator with literal child inputs, for every join ordinal.

@@ -148,6 +148,44 @@ theorem ordinalRepresentatives_subset_packedRow
   rw [packedJoinTable_last, mem_collectKeys]
   exact ordinals_subset_packedCandidates _ rows n width sound (List.mem_map_of_mem (bounded selected))
 
+/-- In-range ordinals certify that every recursively decoded key is genuine. -/
+theorem ordinalEncodedRows_sound (width limit : Nat) (fields : Array (Nat × Nat × Nat))
+    (base : ordinalEncodedRowSize fields 1 = 1)
+    (valid : ∀ blocks, 1 < blocks → blocks ≤ limit →
+      decodeOrdinalFields (fields[blocks]!).2.1 (fields[blocks]!).1 (fields[blocks]!).2.2 ⊆
+        List.range (packedJoinSplitOffset blocks (ordinalEncodedRows width fields) 1 (blocks-1))) :
+    ∀ blocks, 0 < blocks → blocks ≤ limit →
+      ((ordinalEncodedRows width fields)[blocks]!).toList ⊆ (packedJoinTable width blocks)[blocks]! := by
+  intro blocks
+  induction blocks using Nat.strong_induction_on with
+  | h blocks ih =>
+    intro positive bounded
+    rw [ordinalEncodedRows_entry, List.toList_toArray]
+    cases blocks with
+    | zero => omega
+    | succ blocks =>
+      cases blocks with
+      | zero =>
+        simp [ordinalEncodedRow, ordinalEncodedKeyAt, base, packedJoinTable]
+      | succ n =>
+        let row := fields[n+2]!
+        have decodeEq := ordinalEncodedRow_eq width fields (n+2) (by omega)
+          row.1 row.2.1 row.2.2 (by rfl)
+        rw [decodeEq]
+        have evaluate :
+            packedJoinAtOrdinalWith width (n+2) (ordinalEncodedRowSize fields)
+              (ordinalEncodedKeyAt width fields (n+2-1)) =
+              packedJoinAtOrdinal width (n+2) (ordinalEncodedRows width fields) := by
+          funext ordinal
+          exact packedJoinAtOrdinalWith_encodedRows _ _ _ ordinal fields (by omega)
+        rw [evaluate]
+        apply ordinalRepresentatives_subset_packedRow _ n width
+        · intro child hlo hhi key member
+          have childBound : child ≤ limit := by omega
+          rw [packedJoinTable_entry width (n+1) child hhi]
+          exact ih child (by omega) hlo childBound member
+        · simpa only [row, show n+2-1 = n+1 by omega] using valid (n+2) (by omega) bounded
+
 theorem le_packedJoinCount_of_sound_ordinals
     (rows : Array (Array Nat)) (n width : Nat)
     (sound : ∀ b : Nat, 0 < b → b ≤ n+1 →
