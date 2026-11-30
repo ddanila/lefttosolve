@@ -35,3 +35,15 @@ endpoints are represented by the term $a(n)$ and its complement.
 All gaps above the interval are reflections of gaps below $a(n)$,
 so their $(n+1)$-st entry is $S_n-g_n$. A gap in the middle would
 come before all of them and make the bound strict.
+
+The interval checker extends the exact calculation through
+`n = 300` without a bitmap indexed by the maximum sum. When a
+term is appended, it unions the disjoint intervals of existing
+subset sums with a translated copy and merges adjacent runs.
+It reproduces all 41 published terms and checks the equality
+criterion as well as the bound. The minimum gap ratio remains
+10/13 at n = 6 throughout the computed prefix.
+
+```sh
+python3 problems/a343017/check_intervals.py 300 --b-file b343017.txt
+```
