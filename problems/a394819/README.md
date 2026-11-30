@@ -565,3 +565,13 @@ relabeling, so this early rejection preserves the exact count for
 certified child rows. The same 64-entry sample passed in 9.81 s
 at 7.43 GiB. A 32-entry sample certified six overlaps in 7.34 s at
 6.92 GiB. These are local kernel checks.
+
+The mask check now scans word and mask together, maintaining one
+bitset per side and stopping at the first shared label. Lean proves
+this is exactly the same separation test. The 64-entry sample
+still certified 18 overlaps in 8.83 s at 7.24 GiB. An additivity
+lemma combines any list of right-child batches into one row count.
+A local kernel run split the first width-six left child against
+all 430 right children into 14 batches. It checked their complete
+coverage and certified 36 overlaps in 17.53 s at 7.52 GiB. Five
+left-child rows remain for this balanced-root pair at width six.

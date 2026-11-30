@@ -174,26 +174,64 @@ private theorem labelBits_testBit (word : List ℕ) (label : ℕ) :
     simp only [labelBits, Nat.testBit_or, Nat.testBit_two_pow, ih, List.mem_cons]
     by_cases h : label = a <;> simp [h, eq_comm (a := a)]
 
-/-- A label occurring on both sides of the mask rules out the root. -/
-def maskSeparates (word mask : List ℕ) : Bool :=
-  (labelBits (selectByMask word mask 0) &&& labelBits (selectByMask word mask 1)) == 0
+private def scanMask (seenLeft seenRight : ℕ) : List ℕ → List ℕ → Bool
+  | label :: word, side :: mask =>
+    if side == 0 then
+      !seenRight.testBit label && scanMask (2^label ||| seenLeft) seenRight word mask
+    else if side == 1 then
+      !seenLeft.testBit label && scanMask seenLeft (2^label ||| seenRight) word mask
+    else
+      scanMask seenLeft seenRight word mask
+  | _, _ => (seenLeft &&& seenRight) == 0
 
-theorem maskSeparates_iff (word mask : List ℕ) :
-    maskSeparates word mask = true ↔
-      (selectByMask word mask 0).Disjoint (selectByMask word mask 1) := by
+private theorem labelBits_disjoint (left right : List ℕ) :
+    (labelBits left &&& labelBits right) = 0 ↔ left.Disjoint right := by
   constructor
   · intro h label hl hr
-    have hz := congrArg (fun bits : ℕ => bits.testBit label) (beq_iff_eq.mp h)
+    have hz := congrArg (fun bits : ℕ => bits.testBit label) h
     simp [Nat.testBit_and, labelBits_testBit, hl, hr] at hz
   · intro h
-    apply beq_iff_eq.mpr
     apply Nat.eq_of_testBit_eq
     intro label
     simp only [Nat.testBit_and, labelBits_testBit, Nat.zero_testBit, Bool.and_eq_false_iff,
       decide_eq_false_iff_not]
-    by_cases hm : label ∈ selectByMask word mask 0
+    by_cases hm : label ∈ left
     · exact Or.inr (h hm)
     · exact Or.inl hm
+
+private theorem scanMask_spec (word mask left right : List ℕ) :
+    scanMask (labelBits left) (labelBits right) word mask = true ↔
+      (left ++ selectByMask word mask 0).Disjoint (right ++ selectByMask word mask 1) := by
+  induction word generalizing mask left right with
+  | nil => simp [scanMask, selectByMask, labelBits_disjoint]
+  | cons label word ih =>
+    cases mask with
+    | nil => simp [scanMask, selectByMask, labelBits_disjoint]
+    | cons side mask =>
+      by_cases hzero : side = 0
+      · subst side
+        simp only [scanMask, beq_self_eq_true, labelBits_testBit, Bool.and_eq_true,
+          Bool.not_eq_true', decide_eq_false_iff_not, ← labelBits.eq_2, ih, selectByMask,
+          List.zipWith_cons_cons, ↓reduceIte, Nat.zero_ne_one, List.filterMap_cons,
+          List.disjoint_left, List.mem_append, List.mem_cons]
+        grind
+      · by_cases hone : side = 1
+        · subst side
+          simp only [scanMask, beq_iff_eq, Nat.one_ne_zero, labelBits_testBit,
+            Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, ← labelBits.eq_2, ih,
+            selectByMask, List.zipWith_cons_cons, ↓reduceIte, List.filterMap_cons,
+            List.disjoint_left, List.mem_append, List.mem_cons]
+          grind
+        · simpa [scanMask, selectByMask, hzero, hone] using ih mask left right
+
+/-- A label occurring on both sides of the mask rules out the root. -/
+def maskSeparates (word mask : List ℕ) : Bool :=
+  scanMask 0 0 word mask
+
+theorem maskSeparates_iff (word mask : List ℕ) :
+    maskSeparates word mask = true ↔
+      (selectByMask word mask 0).Disjoint (selectByMask word mask 1) := by
+  simpa [maskSeparates, labelBits] using scanMask_spec word mask [] []
 
 theorem maskSeparates_of_tag (word : List ℕ) (tag : ℕ → ℕ) :
     maskSeparates word (word.map tag) = true := by
