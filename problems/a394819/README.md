@@ -528,3 +528,13 @@ children contributes a distinct word. Filtering that list with a
 second root test therefore counts the intersection exactly. As a
 kernel check, the two singleton shuffle roots at three blocks share
 one word at each width.
+
+The overlap computation now checks reconstruction before searching
+the child tables and uses the verified sequential shuffle and
+normalization. Lean verifies that the resulting count splits into
+rows by left child and that each right-child row can be split at
+any index. A direct nine-block kernel check of the two balanced
+roots was stopped at about 17.4 GiB even with this ordering. A
+16-entry row check that generated its own six-block tables crossed
+11 GiB. Batching needs to reuse separately certified child data to
+avoid paying that table-generation cost in every batch.

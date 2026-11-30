@@ -77,7 +77,7 @@ theorem canonical_root_select {width i j : ℕ} {left right : List ℕ}
 
 def canonicalRootOutput (i : ℕ) (shuffle : Bool) (left right : List ℕ) : List ℕ :=
   let shifted := right.map (· + i)
-  if shuffle then canonical (faro left shifted) else left ++ shifted
+  if shuffle then canonicalSequential (faroSequential left shifted) else left ++ shifted
 
 /-- The recovered children agree with the inputs used to build the root. -/
 theorem canonicalRoot_children {width i j : ℕ} (hw : 0 < width) (hi : 0 < i) (hj : 0 < j)
@@ -104,12 +104,12 @@ theorem canonicalRoot_children {width i j : ℕ} (hw : 0 < width) (hi : 0 < i) (
     cases shuffle
     · by_cases h : i ∣ j ∨ j ∣ i <;> simp [canonicalRootOutput, joinPatterns, h]
     · have h := hd rfl
-      simp [canonicalRootOutput, joinPatterns, h]
+      simp [canonicalRootOutput, canonicalSequential_eq, faroSequential_eq, joinPatterns, h]
   have hfull := joinPatterns_canonicalFullWords hw hl hr hmem
   have hraw : word = canonical (if shuffle then faro left shifted else left ++ shifted) := by
     cases shuffle
     · exact hfull.2.symm.trans (congrArg canonical he)
-    · exact he
+    · simp [word, canonicalRootOutput, canonicalSequential_eq, faroSequential_eq, shifted]
   have hdiv (hs : shuffle = true) : left.length ∣ shifted.length ∨ shifted.length ∣ left.length := by
     rw [hllen, hrlen, Nat.mul_dvd_mul_iff_right hw, Nat.mul_dvd_mul_iff_right hw]
     exact hd hs
@@ -143,11 +143,12 @@ theorem canonicalRoot_recoverable {width i j : ℕ} (hw : 0 < width) (hi : 0 < i
 /-- Check a root by extracting its two children and reconstructing the word. -/
 def rootAccepted (width i j : ℕ) (shuffle : Bool) (word : List ℕ) : Bool :=
   let mask := rootMask i j width shuffle
-  let left := canonical (selectByMask word mask 0)
-  let right := canonical (selectByMask word mask 1)
-  decide ((shuffle = true → i ∣ j ∨ j ∣ i) ∧
-    left ∈ (patternTable width i)[i]! ∧ right ∈ (patternTable width j)[j]! ∧
-    word = canonicalRootOutput i shuffle left right)
+  let left := canonicalSequential (selectByMask word mask 0)
+  let right := canonicalSequential (selectByMask word mask 1)
+  decide (shuffle = true → i ∣ j ∨ j ∣ i) &&
+    (word == canonicalRootOutput i shuffle left right) &&
+    ((patternTable width i)[i]!).contains left &&
+    ((patternTable width j)[j]!).contains right
 
 theorem rootAccepted_spec {width i j : ℕ} (hw : 0 < width) (hi : 0 < i) (hj : 0 < j)
     (shuffle : Bool) (word : List ℕ) :
@@ -155,7 +156,15 @@ theorem rootAccepted_spec {width i j : ℕ} (hw : 0 < width) (hi : 0 < i) (hj : 
       (shuffle = true → i ∣ j ∨ j ∣ i) ∧
         ∃ left ∈ canonicalFullWords i width, ∃ right ∈ canonicalFullWords j width,
           word = canonicalRootOutput i shuffle left right := by
-  simp only [rootAccepted, decide_eq_true_eq, mem_patternTable hw i hi, mem_patternTable hw j hj]
-  exact and_congr_right (fun hd => (canonicalRoot_recoverable hw hi hj shuffle hd word).symm)
+  simp only [rootAccepted, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq,
+    List.contains_iff_mem, canonicalSequential_eq, mem_patternTable hw i hi,
+    mem_patternTable hw j hj]
+  rw [and_assoc, and_assoc]
+  apply and_congr_right
+  intro hd
+  have h := canonicalRoot_recoverable hw hi hj shuffle hd word
+  dsimp only at h
+  rw [h]
+  exact ⟨fun ⟨he, hl, hr⟩ => ⟨hl, hr, he⟩, fun ⟨hl, hr, he⟩ => ⟨he, hl, hr⟩⟩
 
 end A394819

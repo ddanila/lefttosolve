@@ -45,6 +45,28 @@ theorem rootWords_nodup {width i j : ℕ} (hw : 0 < width) (hi : 0 < i) (hj : 0 
 def rootOverlap (width i j k l : ℕ) (first second : Bool) : List (List ℕ) :=
   (rootWords width i j first).filter (rootAccepted width k l second)
 
+/-- Count overlap contributions from just one list of right children. -/
+def rootOverlapRow (width i k l : ℕ) (first second : Bool) (left : List ℕ)
+    (rights : List (List ℕ)) : ℕ :=
+  rights.countP fun right =>
+    rootAccepted width k l second (canonicalRootOutput i first left right)
+
+theorem rootOverlap_length_rows (width i j k l : ℕ) (first second : Bool) :
+    (rootOverlap width i j k l first second).length =
+      (((patternTable width i)[i]!).map fun left =>
+        rootOverlapRow width i k l first second left ((patternTable width j)[j]!)).sum := by
+  simp only [rootOverlap, rootWords, rootOverlapRow, List.product, List.map_flatMap,
+    List.filter_flatMap, List.length_flatMap, List.map_map, Function.comp_def,
+    List.countP_eq_length_filter, List.filter_map, List.length_map]
+
+theorem rootOverlapRow_split (width i k l : ℕ) (first second : Bool) (left : List ℕ)
+    (rights : List (List ℕ)) (n : ℕ) :
+    rootOverlapRow width i k l first second left rights =
+      rootOverlapRow width i k l first second left (rights.take n) +
+        rootOverlapRow width i k l first second left (rights.drop n) := by
+  conv_lhs => rw [← List.take_append_drop n rights]
+  exact List.countP_append
+
 theorem rootOverlap_length {width i j k l : ℕ} (hw : 0 < width)
     (hi : 0 < i) (hj : 0 < j) (hk : 0 < k) (hl : 0 < l)
     (first second : Bool) (hfirst : first = true → i ∣ j ∨ j ∣ i)
