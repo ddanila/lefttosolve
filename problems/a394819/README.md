@@ -708,3 +708,13 @@ single-width counts, and proves that swapping widths preserves
 the paired-row length. The combined local module check took
 29.13 s and peaked at 10.02 GiB. Only sizes seven and eight
 remain for the eight-block uniqueness reduction.
+
+The paired evaluator can now store two packed numeric keys
+instead of two word lists. Lean verifies that its rows represent
+exactly the shared-expression relation. The six-block
+right-uniqueness check passed in 20.71 s at 9.63 GiB. The
+seven-block evaluator returned 1,724 pairs and 1,724 distinct
+words on each side, but the direct kernel check was stopped at
+15.76 GiB. Lean also verifies that a certificate can establish
+uniqueness by covering the generated candidates with a table
+of unique right keys, without first deduplicating the candidates.

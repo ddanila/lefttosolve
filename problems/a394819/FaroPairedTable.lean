@@ -94,7 +94,7 @@ theorem PairedPatterns.positive {w w' n : ℕ} {pair : WordPair}
   | block => decide
   | join _ _ _ hl hr => omega
 
-private theorem PairedPatterns.decompose {w w' n : ℕ} {pair : WordPair}
+theorem PairedPatterns.decompose {w w' n : ℕ} {pair : WordPair}
     (h : PairedPatterns w w' n pair) :
     (n = 1 ∧ pair = (List.replicate w 0, List.replicate w' 0)) ∨
       ∃ i j, 0 < i ∧ 0 < j ∧ i+j = n ∧ ∃ left right,

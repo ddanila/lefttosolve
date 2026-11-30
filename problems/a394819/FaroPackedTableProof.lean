@@ -69,12 +69,12 @@ theorem mem_collectKeys (keys : List ℕ) (key : ℕ) :
       aesop
   simpa [collectKeys] using h keys {}
 
-private theorem packWord_replicate_zero (width : ℕ) : packWord (List.replicate width 0) = 0 := by
+theorem packWord_replicate_zero (width : ℕ) : packWord (List.replicate width 0) = 0 := by
   induction width with
   | zero => rfl
   | succ n ih => simp [List.replicate_succ, packWord, ih]
 
-private theorem packedJoin_of_full {i j width : ℕ} (hw : 0 < width)
+theorem packedJoin_of_full {i j width : ℕ} (hw : 0 < width)
     (hi : 0 < i) (hj : 0 < j) (hb : i+j ≤ 16)
     {left right : List ℕ} (hl : left ∈ canonicalFullWords i width)
     (hr : right ∈ canonicalFullWords j width) :
