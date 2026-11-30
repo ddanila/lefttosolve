@@ -66,3 +66,13 @@ Suppose two noncentral diameter circles have disjoint endpoints and their two st
 Each of the two arcs of the second diameter circle from C to D therefore contains an intersection with the first diameter circle. Two distinct circles have at most two intersections, so there is exactly one on each arc. Consequently both arcs joining those intersections on the second circle contain a polygon vertex. Neither arc can be a single edge of a digon. This excludes every pair with crossing straight diameters.
 
 For the remaining disjoint pairs, both putative digon vertices must be strictly inside the unit disk or both strictly outside. In fact, the arcs of either supporting circle between its own polygon endpoints each lie wholly on one side of the unit circle. A digon edge must avoid those endpoints and therefore stay on one of those arcs.
+
+## Exterior intersections require nested minor arcs
+
+Let a noncentral diameter have endpoints at arguments φ−m and φ+m, with 0 < m < π/2. Its disk has center cos(m) exp(iφ) and radius sin m. If z = r exp(iγ) is in this closed disk and r > 1, the disk inequality gives
+
+    cos(γ−φ) ≥ (r²+cos(2m))/(2r cos m) > cos m.
+
+The strict inequality follows because the difference of the numerators is r²+cos(2m)−2r cos²m = (r−1)(r−cos(2m)) > 0. Thus the direction γ lies strictly in the shorter unit-circle arc between the diameter endpoints.
+
+Two circles whose minor arcs are disjoint therefore cannot meet outside the unit circle. For disjoint endpoints and noncrossing chords, two intersecting minor arcs must be nested. After excluding the unit circle as a digon support, this leaves only nested minor arcs for any exterior digon with disjoint endpoints. Interior digons are not subject to this restriction.
