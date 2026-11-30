@@ -2133,3 +2133,8 @@ freed 9,427 bytes and let the directly encoded 24-pair chunks
 fit. The resulting 522,523-byte proof passed official lint and
 is running under the same cap. Its SHA-256 is
 `deb6db48f3e81a1a1a95cb13d478498f966795cc393f2747d68647fd2a8de00c`.
+
+The directly encoded 24-pair version was killed at the 6 GiB
+cap with width-six checks first. The width-seven-first
+assembly also hit the cap, after 15 min 32 s. Its SHA-256 is
+`2c009c1029d2c716c6d745bd48c8144ac874379d90d36d14274a95f86282e566`.
