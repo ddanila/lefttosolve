@@ -1022,3 +1022,10 @@ Lean verifies 2,036 rejections at width six and 1,950 at width seven
 for this root. Both certificates use only the standard Lean axioms.
 The remaining first-ten roots and the standalone checker limits
 still need verification.
+
+The width-seven lookup table is now certified through eight blocks.
+Its assembly took 5.76 s at 6.57 GiB after the independent bucket
+checks. Lean also verifies that only the seven later concatenations
+can reject a 1-by-8 concatenation at either width. The packed batch
+checks for that root are running. Enumeration proposes 4,775
+survivors at width six and 4,431 at width seven.

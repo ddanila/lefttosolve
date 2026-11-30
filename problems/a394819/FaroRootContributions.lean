@@ -292,6 +292,11 @@ local instance : DecidableEq RootChoice := fun ⟨i,j,s⟩ ⟨a,b,t⟩ =>
   if h : i = a ∧ j = b ∧ s = t then isTrue (by obtain ⟨rfl, rfl, rfl⟩ := h; rfl)
   else isFalse (by intro he; cases he; simp at h)
 
+theorem nineBlock_splitOneConcat_later {width : ℕ} (hw : width = 6 ∨ width = 7) :
+    ((rootsFor 9).drop 1).filter (rootPairCompatible width ⟨1,8,false⟩) =
+      (List.range 7).map (fun j => ⟨j+2,7-j,false⟩) := by
+  rcases hw with rfl | rfl <;> decide +kernel
+
 /-- At widths six and seven, only later concatenations can reject the 2-by-7 root. -/
 theorem nineBlock_splitTwo_later {width : ℕ} (hw : width = 6 ∨ width = 7) :
     ((rootsFor 9).drop 3).filter (rootPairCompatible width ⟨2,7,false⟩) =
