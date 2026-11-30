@@ -362,4 +362,62 @@ theorem canonicalRootOutput_lex_of_children {width i j : ℕ}
     · exact canonical_faro_right_shift_lex leftPos rightPos divides
         (rightLength.trans nextRightLength.symm) leftBound hr.2 hnr.2 lex
 
+/-- Decode the packed join entry for the same root operation used by
+the word-level ordering shortcut. -/
+theorem packedJoin_root_entry_eq {width i j : ℕ}
+    (hw : 0 < width) (hi : 0 < i) (hj : 0 < j) (blocksBound : i + j ≤ 16)
+    (shuffle : Bool) (allowed : shuffle = true → i ∣ j ∨ j ∣ i)
+    {left right : List ℕ}
+    (hl : left ∈ canonicalFullWords i width) (hr : right ∈ canonicalFullWords j width) :
+    (packedJoin width i j (packWord left) (packWord right))[if shuffle then 1 else 0]! =
+      packWord (canonicalRootOutput i shuffle left right) := by
+  have leftDigits (a) (ha : a ∈ left) : a < 16 := by
+    have h := generated_label_lt hw hl.1.1 ha
+    omega
+  have shiftedDigits (a) (ha : a ∈ right) : a + i < 16 := by
+    have h := generated_label_lt hw hr.1.1 ha
+    omega
+  rw [packedJoin_eq width i j hw hi hj left right (fullLabelWords_length hw hl.1)
+    (fullLabelWords_length hw hr.1) leftDigits shiftedDigits]
+  cases shuffle
+  · by_cases hd : i ∣ j ∨ j ∣ i <;> simp [joinPatterns, canonicalRootOutput, hd]
+  · simp [joinPatterns, canonicalRootOutput, allowed rfl, canonicalSequential_eq, faroSequential_eq]
+
+private theorem canonicalRootOutput_mem {width i j : ℕ} (hw : 0 < width)
+    (shuffle : Bool) (allowed : shuffle = true → i ∣ j ∨ j ∣ i)
+    {left right : List ℕ} (hl : left ∈ canonicalFullWords i width)
+    (hr : right ∈ canonicalFullWords j width) :
+    canonicalRootOutput i shuffle left right ∈ canonicalFullWords (i + j) width := by
+  apply joinPatterns_canonicalFullWords hw hl hr
+  cases shuffle
+  · by_cases hd : i ∣ j ∨ j ∣ i <;> simp [canonicalRootOutput, joinPatterns, hd]
+  · simp [canonicalRootOutput, joinPatterns, allowed rfl, canonicalSequential_eq, faroSequential_eq]
+
+/-- The child-order shortcut certifies the comparison used for packed root keys. -/
+theorem packedJoin_root_lt_of_children {width i j : ℕ}
+    (hw : 0 < width) (hi : 0 < i) (hj : 0 < j) (blocksBound : i + j ≤ 16)
+    (shuffle : Bool) (allowed : shuffle = true → i ∣ j ∨ j ∣ i)
+    {left nextLeft right nextRight : List ℕ}
+    (hl : left ∈ canonicalFullWords i width) (hnl : nextLeft ∈ canonicalFullWords i width)
+    (hr : right ∈ canonicalFullWords j width) (hnr : nextRight ∈ canonicalFullWords j width)
+    (ordered : (List.Lex (· < ·) left nextLeft ∧ (shuffle = false ∨ right = nextRight)) ∨
+      (left = nextLeft ∧ List.Lex (· < ·) right nextRight)) :
+    packedLexKey ((i + j) * width)
+        (packedJoin width i j (packWord left) (packWord right))[if shuffle then 1 else 0]! <
+      packedLexKey ((i + j) * width)
+        (packedJoin width i j (packWord nextLeft) (packWord nextRight))[if shuffle then 1 else 0]! := by
+  rw [packedJoin_root_entry_eq hw hi hj blocksBound shuffle allowed hl hr,
+    packedJoin_root_entry_eq hw hi hj blocksBound shuffle allowed hnl hnr]
+  have before := canonicalRootOutput_mem hw shuffle allowed hl hr
+  have after := canonicalRootOutput_mem hw shuffle allowed hnl hnr
+  have beforeLength := fullLabelWords_length hw before.1
+  have afterLength := fullLabelWords_length hw after.1
+  have beforeDigits (x) (hx : x ∈ canonicalRootOutput i shuffle left right) : x < 16 :=
+    (generated_label_lt hw before.1.1 hx).trans_le blocksBound
+  have afterDigits (x) (hx : x ∈ canonicalRootOutput i shuffle nextLeft nextRight) : x < 16 :=
+    (generated_label_lt hw after.1.1 hx).trans_le blocksBound
+  have lex := canonicalRootOutput_lex_of_children hw hi hj shuffle allowed hl hnl hr hnr ordered
+  simpa only [beforeLength, afterLength] using
+    packedLexKey_lt_of_lex lex (beforeLength.trans afterLength.symm) beforeDigits afterDigits
+
 end A394819

@@ -1939,5 +1939,7 @@ either operand fixed. The right-operand proof checks that shifting
 its labels preserves first-appearance indices. The root-output lemma
 combines the concatenation and shuffle cases, and Lean verifies both
 directions between packed and lexicographic order at equal lengths.
-The ordinal evaluator and child-row ordering certificates still need
-to use those lemmas.
+The packed-join theorem now derives the actual comparison of the two
+packed root keys from the order of their child words. The ordinal
+address checks and child-row ordering certificates still need to use
+that theorem.
