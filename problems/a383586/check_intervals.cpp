@@ -85,6 +85,12 @@ int main(int argc, char** argv) {
     {"10-near-b", 10, 22688, 171250, {304, 404, 3357}},
     {"10-near-c", 10, 22688, 171250, {561, 770, 8095}},
     {"10-near-d", 10, 22688, 171250, {224, 412, 3353}},
+    {"10-follow-a", 10, 22688, 107872, {159, 222, 6601}},
+    {"10-follow-b", 10, 22688, 107872, {4, 1917, 7537}},
+    {"10-follow-c", 10, 22688, 107872, {128, 904, 3749}},
+    {"10-follow-d", 10, 22688, 107872, {208, 668, 2825}},
+    {"10-follow-e", 10, 22688, 107872, {224, 380, 2187}},
+    {"10-follow-f", 10, 22688, 107872, {561, 770, 13267}},
   };
   const auto experiment = std::find_if(std::begin(experiments), std::end(experiments),
     [choice](const Experiment& candidate) { return candidate.name == choice; });
