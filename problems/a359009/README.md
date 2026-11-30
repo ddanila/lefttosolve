@@ -106,3 +106,11 @@ Use the additional circle on endpoints of angles a and −b. At the two intersec
 Put Σ = (a+b)/2, δ = (b−a)/2, and U = −cos(a+b). Then h² = U cos(2δ), so U > 0, A = −2U sin²δ, and B = 2 cos Σ sin δ √(U cos(2δ)). The inequality B² > A² reduces to cos²Σ cos(2δ) > U sin²δ. Since U = 1−2cos²Σ, this is equivalent to cos²Σ > sin²δ, which follows from Σ+δ = b < π/2.
 
 The powers therefore have opposite signs at the two intersections. Every arc between those points on either original circle contains a zero of the power of the additional circle. Hence both potential digon boundaries are interrupted. The argument applies to arbitrary unit-circle endpoints with that symmetry.
+
+## Nested minor arcs cannot yield interior intersections
+
+For a noncentral diameter with center cos(m) exp(iφ), rotate coordinates so that φ = 0. Its straight chord lies on x = cos m. On its diameter circle the power identity is |z|² = 2 cos(m) x−cos(2m). In particular a point P of the diameter circle strictly inside the unit disk satisfies x < cos m. All points of the minor unit-circle arc lie on the other side of that chord. Thus the rays from P to the points of the minor arc stay in one open half-plane of directions. Its directed angular span is π/2, because its endpoint rays are perpendicular and the span is less than π.
+
+From any point strictly inside the unit disk, the map from a unit-circle point to its ray direction about P is a continuous orientation-preserving bijection. Each ray meets the unit circle at exactly one point, and the orientation follows by moving P continuously to the origin. Consequently a minor arc strictly containing another with disjoint endpoints must have strictly larger directed angular span. They cannot both have span π/2. Hence diameter circles with nested minor arcs have no intersections strictly inside the unit circle.
+
+Together with the exterior restriction, this gives disjoint minor arcs for the remaining interior digon cases and nested minor arcs for the remaining exterior cases.
