@@ -343,4 +343,35 @@ theorem checkDuplicateJoinOrdinals_of_batches (join : Nat → Nat)
     simpa only [position] using same
   exact List.all_eq_true.mp (checked _ start) pair inBatch
 
+theorem map_eq_of_joinOrdinal_slices (join : Nat → Nat) (ordinals keys : List Nat)
+    (size : Nat) (positive : 0 < size) (sameLength : ordinals.length = keys.length)
+    (checked : ∀ k, k * size < ordinals.length →
+      (((ordinals.drop (k * size)).take size).map join) =
+        (keys.drop (k * size)).take size) :
+    ordinals.map join = keys := by
+  apply List.ext_getElem (by simpa using sameLength)
+  intro index leftBound rightBound
+  have bounded : index < ordinals.length := by simpa using leftBound
+  have split := Nat.mod_add_div index size
+  let offset := index / size * size
+  let position := index % size
+  have location : offset + position = index := by
+    dsimp [offset, position]
+    rw [Nat.mul_comm]
+    omega
+  have start : offset < ordinals.length := by omega
+  have insideLeft : position < (((ordinals.drop offset).take size).map join).length := by
+    simp only [List.length_map, List.length_take, List.length_drop, Nat.lt_min]
+    exact ⟨Nat.mod_lt _ positive, by omega⟩
+  have insideRight : position < ((keys.drop offset).take size).length := by
+    simp only [List.length_take, List.length_drop, Nat.lt_min]
+    exact ⟨Nat.mod_lt _ positive, by omega⟩
+  have equal := checked (index / size) start
+  have atPosition := congrArg (fun seq : List Nat => seq[position]?) equal
+  change (((ordinals.drop offset).take size).map join)[position]? =
+    ((keys.drop offset).take size)[position]? at atPosition
+  rw [getElem?_pos (((ordinals.drop offset).take size).map join) position insideLeft,
+    getElem?_pos ((keys.drop offset).take size) position insideRight, Option.some.injEq] at atPosition
+  simpa only [List.getElem_map, List.getElem_take, List.getElem_drop, location] using atPosition
+
 end A394819

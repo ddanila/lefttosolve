@@ -1410,3 +1410,9 @@ modules peaked at 8,896,880 and 9,039,236 KiB RSS. The coverage
 assemblies stayed below 7 GiB. The decoded representatives still
 need to replace the literal seven-block inputs in the eight-block
 check.
+
+Lean proves that exact ordered comparisons on fixed-size slices
+imply equality of the complete decoded row and the supplied key
+list. The first and last width-seven slices passed in a module
+that peaked at 7,041,976 KiB. All slices at both widths are
+queued against the literal seven-block input used at eight blocks.
