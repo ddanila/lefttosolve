@@ -2116,3 +2116,13 @@ The standalone split-check variant ran for about 22 minutes
 before the official checker was killed at the 6 GiB cap. The
 sample's lower reported peak RSS did not bring the full proof
 within the charged memory limit.
+
+Encoding the width-seven witnesses directly in 24-pair chunks
+grew the standalone proof to 531,950 bytes. Keeping the
+48-pair encoding and proving the two halves with
+`List.take_append_drop` avoids that growth. On the same four
+groups, the half-chunk checks passed in 16.27 s with a charged
+memory peak of 873 MiB. The 522,648-byte standalone proof
+passed official lint and is running under the 6 GiB cap.
+Its SHA-256 is
+`75b706a7be7bac3d4ca433c54f3f6deea043fe56b58acb069e3f9fc08b7a2a27`.
