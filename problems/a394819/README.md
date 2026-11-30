@@ -288,3 +288,10 @@ both projections are exactly the corresponding canonical word sets.
 In particular, every vertex has at least one neighbor. Applying the
 balance theorem now requires an upper bound of two on the degrees
 and an exact classification of the vertices with two neighbors.
+
+`FaroRoot.lean` now rules out incompatible root choices using position
+masks. Any two root decompositions of a word must put every occurrence
+of a label in the same intersection of their position groups. Each
+intersection therefore has size divisible by the block width. The
+kernel certifies that this rules out 26 of the 66 unordered pairs
+of distinct nine-block root choices at each width.
