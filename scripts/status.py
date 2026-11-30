@@ -20,7 +20,8 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from watch_submission import BOTS, ROOT, UPSTREAM, is_stale, last_push, parse_time, pr_outcome  # noqa: E402
 
-PR_FIELDS = 'number,title,url,state,createdAt,mergedAt,files,statusCheckRollup,comments,commits'
+PR_FIELDS = ('number,title,url,state,createdAt,mergedAt,files,statusCheckRollup,comments,commits,'
+             'headRefOid,headRefName,headRepository,headRepositoryOwner')
 
 
 def gh(*args):
@@ -125,6 +126,25 @@ def queue_note(pr, health):
             f'at {health["merge_rate"]:.0f} numbers an hour ({health["merge_rate_source"]})')
 
 
+def fork_head(pr):
+    owner = (pr.get('headRepositoryOwner') or {}).get('login')
+    repo = (pr.get('headRepository') or {}).get('name')
+    branch = pr.get('headRefName')
+    if not all((owner, repo, branch)):
+        return None
+    try:
+        ref = f'refs/heads/{branch}'
+        result = subprocess.run(
+            ['git', 'ls-remote', '--exit-code', f'https://github.com/{owner}/{repo}.git', ref],
+            capture_output=True, text=True, timeout=15,
+            env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'},
+        )
+    except subprocess.TimeoutExpired:
+        return None
+    fields = result.stdout.split()
+    return fields[0] if result.returncode == 0 and len(fields) == 2 and fields[1] == ref else None
+
+
 def advice(pr, rivals, merging, at, health=None):
     phase, _ = pr_outcome(pr)
     if phase == 'rival_merged_first':
@@ -168,7 +188,7 @@ def do_now(open_prs, health, watched=()):
         if pr['next'].startswith('LOST') or pr['next'].startswith('Rival merged') or pr['next'].startswith('CI failed') \
                 or pr['next'].startswith('Declined'):
             actions.append(f'#{pr["number"]} {pr["id"]}: {pr["next"]}')
-        elif pr['ci'] == 'no CI result' and pr.get('head_age_minutes', 0) > 60:
+        elif pr['ci'] == 'no CI result' and pr.get('head_age_minutes', 0) > 60 and not pr.get('head_warning'):
             # The merger gives a verdict only to a finished check. A head with no check an hour after it was
             # pushed will not get one by waiting (2026-11-30: #101688 and #81205 merged 11 minutes after one push).
             actions.append(f'PUSH ONCE to #{pr["number"]} {pr["id"]}: its head is {pr["head_age_minutes"]//60}h old and '
@@ -245,6 +265,13 @@ def collect():
                                          if kind(pr) == 'statement' else
                                          'Measure with tools/prooflen.py; rebase as a modification if 5% and 20 characters shorter, else close')
                                        if same and not pr_modifies(pr) else advice(pr, rivals, merging, at, health))))
+        entry = data['open'][-1]
+        if entry['ci'] == 'no CI result' and entry['head_age_minutes'] > 60:
+            fork_sha = fork_head(pr)
+            if not fork_sha:
+                entry['head_warning'] = 'could not verify the fork branch'
+            elif fork_sha != pr.get('headRefOid'):
+                entry['head_warning'] = f'PR head has not caught up to fork commit {fork_sha[:10]}'
     data['open_reachable'] = prs is not None
 
     recent = gh('pr', 'list', '--repo', UPSTREAM, '--author', '@me', '--state', 'merged', '--limit', '10',
@@ -289,11 +316,14 @@ def show(data, todo_only=False):
         print('PR QUEUE: GitHub did not return the open pull request list.')
     elif unreadable:
         print('PR QUEUE: unable to read '+', '.join(f'#{number}' for number in unreadable)+'.')
+    head_warnings = [pr for pr in data.get('open', []) if pr.get('head_warning')]
+    for pr in head_warnings:
+        print(f'PR QUEUE: #{pr["number"]} {pr["head_warning"]}.')
     actions = data.get('do_now', [])
     if actions:
         print(f'DO NOW ({len(actions)}): these come before any proof work')
-    elif not data['open_reachable'] or unreadable:
-        print('DO NOW: unknown for the unreadable pull requests')
+    elif not data['open_reachable'] or unreadable or head_warnings:
+        print('DO NOW: queue check incomplete')
     else:
         print('DO NOW: nothing. Carry on with the problem in progress')
     for number, action in enumerate(data.get('do_now', []), 1):
@@ -338,5 +368,7 @@ if __name__ == '__main__':
     print(json.dumps(result, indent=2)) if options.json else show(result, options.todo)
     if result.get('do_now'):
         sys.exit(3)
-    if not result['open_reachable'] or result.get('open_unreadable'):
+    if not result['open_reachable'] or result.get('open_unreadable') or any(
+        pr.get('head_warning') for pr in result['open']
+    ):
         sys.exit(2)
