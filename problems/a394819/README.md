@@ -1344,3 +1344,9 @@ and that every duplicate target is a representative. Width six took
 7,039,456 KiB. The bitmap theorem replaces the tree-set criterion.
 Checking all duplicate key equalities and linking the ordinal range
 to the packed enumerator remain open.
+
+Lean proves that checked fixed-size slices cover the whole list of
+duplicate pairs, including a shorter final slice. The first 120
+width-six pairs passed against the packed partition data in 8.06 s
+at 7,259,752 KiB. The full checks are queued in 59 modules using
+12 pairs per kernel reduction.

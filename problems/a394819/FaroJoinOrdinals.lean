@@ -148,4 +148,29 @@ theorem joinOrdinalPartition_of_masks (count : Nat)
   · intro ordinal member
     exact List.mem_range.mpr ((allOrdinals ordinal).mp (Or.inl member))
 
+theorem checkDuplicateJoinOrdinals_of_batches (join : Nat → Nat)
+    (duplicates : List (Nat × Nat)) (size : Nat) (positive : 0 < size)
+    (checked : ∀ k, k * size < duplicates.length →
+      checkDuplicateJoinOrdinals join ((duplicates.drop (k * size)).take size) = true) :
+    checkDuplicateJoinOrdinals join duplicates = true := by
+  apply List.all_eq_true.mpr
+  intro pair member
+  obtain ⟨index, bounded, same⟩ := List.mem_iff_getElem.mp member
+  have split := Nat.mod_add_div index size
+  have start : index / size * size < duplicates.length := by
+    rw [Nat.mul_comm]
+    omega
+  have inside : index % size < ((duplicates.drop (index / size * size)).take size).length := by
+    rw [List.length_take, List.length_drop, Nat.lt_min, Nat.mul_comm]
+    exact ⟨Nat.mod_lt _ positive, by omega⟩
+  have inBatch : pair ∈ (duplicates.drop (index / size * size)).take size := by
+    apply List.mem_iff_getElem.mpr
+    refine ⟨index % size, inside, ?_⟩
+    rw [List.getElem_take, List.getElem_drop]
+    have position : index / size * size + index % size = index := by
+      rw [Nat.mul_comm]
+      omega
+    simpa only [position] using same
+  exact List.all_eq_true.mp (checked _ start) pair inBatch
+
 end A394819
