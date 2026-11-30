@@ -233,6 +233,23 @@ theorem take_decodeOrdinalFields (bits count payload limit : Nat) :
     | zero => simp [decodeOrdinalFields]
     | succ count => simp [decodeOrdinalFields, Nat.succ_min_succ, ih]
 
+/-- Decode first differences of representative ordinals. The three common
+positive differences use one, two, or three bits. The remaining differences
+use a three-bit escape followed by a signed 17-bit field. -/
+def decodeOrdinalDeltas : Nat → Nat → Nat → List Nat
+  | 0, _, _ => []
+  | count + 1, previous, payload =>
+    let (value, rest) :=
+      if payload % 2 == 0 then (previous + 2, payload >>> 1)
+      else if payload % 4 == 1 then (previous + 1, payload >>> 2)
+      else if payload % 8 == 3 then (previous + 12, payload >>> 3)
+      else
+        let code := (payload >>> 3) % (2^17)
+        let value := if code % 2 == 0 then previous + code/2
+          else previous - (code/2 + 1)
+        (value, payload >>> 20)
+    value :: decodeOrdinalDeltas count value rest
+
 /-- Match each generated key to a supplied row position. Checks can be divided
 into chunks because each key has its own witness. -/
 def checkJoinCoverage (row : Array Nat) : List Nat → List Nat → Bool

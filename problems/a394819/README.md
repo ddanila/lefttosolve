@@ -1609,3 +1609,15 @@ Lean now proves that increasing representative keys on overlapping
 slices imply distinctness for the full ordinal list. Three slices
 from the width-six nine-block row passed in 8.89 s. The full
 nine-block ordered certificate remains open.
+
+A first-difference codec reduced the two nine-block
+lexicographically ordered representative lists from 331,440
+to 67,924 hexadecimal characters. Differences 2, 1, and 12
+use one, two, and three bits, respectively. Other differences
+use a three-bit escape and a signed 17-bit field. Python
+round-tripped all 82,860 ordinals, and Lean checked six
+128-entry slices. A verified lexicographic key comparator
+is still needed for the ordered distinctness check.
+
+The alternative grouped width-six coverage run using `rfl`
+also hit the 6 GiB local cgroup cap.
