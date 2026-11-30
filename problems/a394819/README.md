@@ -1104,3 +1104,12 @@ concatenation, this leaves three of the six right children and only
 the 6-by-3 shuffle to test. The resulting 1,290 candidate checks
 at each width are staged. Enumeration gives 1,198 survivors at each
 width, with identical counts in all nine batches.
+
+All 18 filtered 6-by-3 batch computations passed. Their row and
+total proofs are being assembled. The split-one total exposed an
+error in the tally generator. Its declaration matcher missed the
+line break before each count, so the earlier compiled tally files
+contained no tally theorems. All 94 decision modules were valid.
+The corrected generator checks that it emitted 93 and 94 distinct
+tally declarations at the two widths. Its first module compiled
+with both expected theorems, and the full tally run restarted.
