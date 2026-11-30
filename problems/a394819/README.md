@@ -1295,3 +1295,11 @@ blocks, Lean checked equality of the decoded key set and the
 existing packed enumerator by kernel reduction. The combined
 benchmark took 41.49 s at 10,210,696 KiB peak RSS. Rows seven and
 eight and a lower-memory coverage check remain open.
+
+At eight blocks, Lean verified that the ordinal decoder reproduces
+the first, middle, and near-final 96-entry candidate chunks exactly
+at both widths. The check used literal arrays for the smaller rows
+and 14-bit join ordinals for the eight-block candidates. Peak RSS
+was 8,858,076 KiB at width six and 8,707,204 KiB at width seven.
+The sampled chunks preserve the candidate order used by the
+existing decision certificates. Full coverage remains open.
