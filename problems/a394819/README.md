@@ -2126,3 +2126,10 @@ memory peak of 873 MiB. The 522,648-byte standalone proof
 passed official lint and is running under the 6 GiB cap.
 Its SHA-256 is
 `75b706a7be7bac3d4ca433c54f3f6deea043fe56b58acb069e3f9fc08b7a2a27`.
+
+The standalone take/drop variant was killed at the 6 GiB cap.
+Reducing the width-seven sparse cache from ten pages to seven
+freed 9,427 bytes and let the directly encoded 24-pair chunks
+fit. The resulting 522,523-byte proof passed official lint and
+is running under the same cap. Its SHA-256 is
+`deb6db48f3e81a1a1a95cb13d478498f966795cc393f2747d68647fd2a8de00c`.
