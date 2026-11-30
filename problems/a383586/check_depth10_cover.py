@@ -31,7 +31,7 @@ def main(filenames):
     assert len(remaining) == 48842
     remaining.intersection_update(extra)
     assert len(remaining) == 43735 and max(remaining) == 265316
-    assert len(near) in (0, 4, 10, 13)
+    assert len(near) in (0, 4, 10, 13, 16)
     for exceptions, (size, last) in zip(near[:4], ((16202, 171250), (12631, 126736),
                                                    (12065, 110672), (10485, 108136))):
         remaining.intersection_update(exceptions)
@@ -45,13 +45,19 @@ def main(filenames):
                                                        (7388, 66376), (7365, 66376))):
             remaining.intersection_update(exceptions)
             assert len(remaining) == size and max(remaining) == last
-    if len(near) == 13:
-        for exceptions, (size, last) in zip(near[10:], ((7294, 65528), (6777, 65528),
+    if len(near) >= 13:
+        for exceptions, (size, last) in zip(near[10:13], ((7294, 65528), (6777, 65528),
                                                         (6773, 65528))):
             remaining.intersection_update(exceptions)
             assert len(remaining) == size and max(remaining) == last
         remove_scaled_witnesses(remaining)
         assert len(remaining) == 6771 and max(remaining) == 65528
+
+    if len(near) == 16:
+        for exceptions, (size, last) in zip(near[13:], ((6751, 65528), (6721, 65528),
+                                                        (6664, 64640))):
+            remaining.intersection_update(exceptions)
+            assert len(remaining) == size and max(remaining) == last
 
     print(f"Depth-ten coverage leaves {len(remaining):,} totals, all at most {max(remaining):,}.")
 

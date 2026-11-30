@@ -47,3 +47,5 @@ Shifting one entry of a published witness produced new checked witnesses near 22
 Scaling witnesses already supplied by those families removes another 126 totals. Six further interval modes, `10-follow-a` through `10-follow-f`, use triples taken from checked shifts of published witnesses. Add their outputs after the four near lists. The remaining set has 7,365 totals and its largest member is 66,376.
 
 Three more shifted witness families, `10-front-a` through `10-front-c`, reduce the residual counts to 7,294, 6,777, and 6,773. Pass their outputs after the six follow lists. A further pass of integer scaling removes two totals, leaving 6,771 uncovered from 22,688 through 65,528.
+
+Of six fixed triples tested from published even-total witnesses, three reduced the gap. Pass the outputs from modes `10-even-a` through `10-even-c` after the three front lists. The successive residual counts are 6,751, 6,721, and 6,664. The largest uncovered total is now 64,640.

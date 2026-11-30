@@ -94,6 +94,9 @@ int main(int argc, char** argv) {
     {"10-front-a", 10, 22688, 66376, {64, 532, 7239}},
     {"10-front-b", 10, 22688, 66376, {148, 800, 2609}},
     {"10-front-c", 10, 22688, 66376, {184, 1495, 11538}},
+    {"10-even-a", 10, 22688, 65528, {703, 1031, 6649}},
+    {"10-even-b", 10, 22688, 65528, {949, 2041, 2831}},
+    {"10-even-c", 10, 22688, 65528, {917, 1245, 3515}},
   };
   const auto experiment = std::find_if(std::begin(experiments), std::end(experiments),
     [choice](const Experiment& candidate) { return candidate.name == choice; });
