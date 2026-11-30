@@ -1900,7 +1900,8 @@ as its comparison key. Strict ordering of the mapped keys implies
 the original representatives are distinct. On the same eight-group
 cached sample, the kernel check took 13.09 s versus 15.74 s for the
 digit-by-digit reversal. The 505,539-byte standalone draft passed
-lint and is running through the official checker under the 6 GiB cap.
+lint. The official checker rejected it at the 30-minute timeout,
+with a 6 GiB peak.
 Pass `6 --checks --cache --fast-order` to
 `generate_compact_ordinal_root.py` to reproduce the optimized
 ordering verifier. The final distinctness proof applies
