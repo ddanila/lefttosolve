@@ -915,3 +915,12 @@ Lean now also verifies that packed rectangle counts sum to a full
 root contribution when the input batches flatten to the certified
 child rows. Bucket equality against a certified checkpoint row gives
 the packed lookup membership property used by this proof.
+
+The local packed run checked all 2,580 width-six candidates for
+3-by-6 versus 6-by-3 shuffle in 30 rectangles. It verified 2,364
+survivors, or 216 overlaps, in 42.14 s at 8.38 GiB. This run used
+literal child tables and exceeded the official memory target.
+For the 2-by-7 concatenation, the mask filter leaves only the six
+later concatenations. The proposed packed batches give 1,412
+survivors at width six and 1,498 at width seven. Lean checks of
+these batches are in progress.
