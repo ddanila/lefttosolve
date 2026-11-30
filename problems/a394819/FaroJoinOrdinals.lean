@@ -34,4 +34,30 @@ def decodeJoinOrdinals (width blocks bits count payload : Nat)
         decode remaining (rest >>> bits)
   decode count payload
 
+/-- Match each generated key to a supplied row position. Checks can be divided
+into chunks because each key has its own witness. -/
+def checkJoinCoverage (row : Array Nat) : List Nat → List Nat → Bool
+  | [], [] => true
+  | key :: keys, index :: indices =>
+    (row[index]? == some key) && checkJoinCoverage row keys indices
+  | _, _ => false
+
+theorem checkJoinCoverage_subset (row : Array Nat) (keys indices : List Nat)
+    (checked : checkJoinCoverage row keys indices = true) : keys ⊆ row.toList := by
+  induction keys generalizing indices with
+  | nil => simp
+  | cons key keys ih =>
+    cases indices with
+    | nil => simp [checkJoinCoverage] at checked
+    | cons index indices =>
+      simp only [checkJoinCoverage, Bool.and_eq_true, beq_iff_eq] at checked
+      intro entry member
+      simp only [List.mem_cons] at member
+      rcases member with rfl | member
+      · by_cases valid : index < row.size
+        · rw [getElem?_pos row index valid, Option.some.injEq] at checked
+          exact checked.1 ▸ Array.getElem_mem_toList valid
+        · simp [getElem?_neg row index valid] at checked
+      · exact ih indices checked.2 member
+
 end A394819

@@ -1303,3 +1303,13 @@ and 14-bit join ordinals for the eight-block candidates. Peak RSS
 was 8,858,076 KiB at width six and 8,707,204 KiB at width seven.
 The sampled chunks preserve the candidate order used by the
 existing decision certificates. Full coverage remains open.
+
+Lean proves that the indexed coverage checker in
+`FaroJoinOrdinals.lean` places every checked key in the supplied
+row. It checks each index and rejects unequal list lengths.
+Enumerating the eight-block joins gives 3,500 duplicate ordinals at
+width six and 3,414 at width seven. A duplicate bit per join and
+one 14-bit representative ordinal per duplicate would add 30,413
+hexadecimal digits across both widths before source overhead.
+Integrating those witnesses into a complete Lean coverage check
+remains open.
