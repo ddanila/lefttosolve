@@ -1356,3 +1356,9 @@ child indices and the operation index by quotient and remainder,
 and the stride equals the number of operations emitted by
 `packedJoin`. The remaining enumeration bridge must account for
 the offsets of the preceding splits.
+
+Lean verifies the split-offset formula: if a rank is within a
+split, adding the lengths of the preceding splits makes the global
+decoder return that split's key. The width-six duplicate assembly
+also passed, proving that the representative keys cover the full
+12,426-ordinal range. Assembly took 8.43 s at 6,898,552 KiB.

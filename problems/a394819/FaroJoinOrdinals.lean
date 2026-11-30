@@ -30,23 +30,62 @@ theorem packedJoinAtSplitOrdinal_encode (width leftSize rightSize : Nat)
     Nat.div_eq_of_lt hop, Nat.add_zero, Nat.mul_add_div rightPos, Nat.div_eq_of_lt hj,
     Nat.mul_add_mod, Nat.mod_eq_of_lt hop, Nat.mod_eq_of_lt hj]
 
+def packedJoinSplitSize (blocks : Nat) (rows : Array (Array Nat)) (leftSize : Nat) : Nat :=
+  let rightSize := blocks - leftSize
+  rows[leftSize]!.size * rows[rightSize]!.size * packedJoinStride leftSize rightSize
+
+private def findPackedJoinSplit (width blocks : Nat) (rows : Array (Array Nat)) :
+    Nat → Nat → Nat → Nat
+  | _, 0, _ => 0
+  | leftSize, remaining + 1, rank =>
+    let count := packedJoinSplitSize blocks rows leftSize
+    if rank < count then
+      let rightSize := blocks - leftSize
+      packedJoinAtSplitOrdinal width leftSize rightSize rows[leftSize]! rows[rightSize]! rank
+    else
+      findPackedJoinSplit width blocks rows (leftSize + 1) remaining (rank - count)
+
 /-- Evaluate an ordinal in the concatenation-then-shuffle order for each pair
 of child keys, with the left size increasing from one to `blocks - 1`. -/
-def packedJoinAtOrdinal (width blocks : Nat) (rows : Array (Array Nat)) (ordinal : Nat) :
-    Nat :=
-  let rec findSplit (leftSize : Nat) : Nat → Nat → Nat
-    | 0, _ => 0
-    | remaining + 1, rank =>
-      let rightSize := blocks - leftSize
-      let left := rows[leftSize]!
-      let right := rows[rightSize]!
-      let stride := packedJoinStride leftSize rightSize
-      let count := left.size * right.size * stride
-      if rank < count then
-        packedJoinAtSplitOrdinal width leftSize rightSize left right rank
-      else
-        findSplit (leftSize + 1) remaining (rank - count)
-  findSplit 1 (blocks - 1) ordinal
+def packedJoinAtOrdinal (width blocks : Nat) (rows : Array (Array Nat)) (ordinal : Nat) : Nat :=
+  findPackedJoinSplit width blocks rows 1 (blocks - 1) ordinal
+
+def packedJoinSplitOffset (blocks : Nat) (rows : Array (Array Nat)) : Nat → Nat → Nat
+  | _, 0 => 0
+  | first, skipped + 1 =>
+    packedJoinSplitSize blocks rows first + packedJoinSplitOffset blocks rows (first + 1) skipped
+
+private theorem findPackedJoinSplit_at_offset (width blocks : Nat) (rows : Array (Array Nat))
+    (first skipped remaining rank : Nat)
+    (valid : rank < packedJoinSplitSize blocks rows (first + skipped)) :
+    findPackedJoinSplit width blocks rows first (skipped + (remaining + 1))
+      (packedJoinSplitOffset blocks rows first skipped + rank) =
+    packedJoinAtSplitOrdinal width (first + skipped) (blocks - (first + skipped))
+      rows[first + skipped]! rows[blocks - (first + skipped)]! rank := by
+  induction skipped generalizing first with
+  | zero =>
+    simp only [Nat.add_zero, Nat.zero_add, packedJoinSplitOffset] at valid ⊢
+    rw [findPackedJoinSplit, if_pos valid]
+  | succ skipped ih =>
+    have hskip : skipped + 1 + (remaining + 1) = skipped + (remaining + 1) + 1 := by omega
+    rw [hskip, packedJoinSplitOffset, findPackedJoinSplit]
+    rw [if_neg (by omega), show
+      packedJoinSplitSize blocks rows first + packedJoinSplitOffset blocks rows (first + 1) skipped + rank -
+        packedJoinSplitSize blocks rows first = packedJoinSplitOffset blocks rows (first + 1) skipped + rank
+      by omega]
+    have hindex : first + (skipped + 1) = first + 1 + skipped := by omega
+    rw [hindex] at valid ⊢
+    exact ih (first + 1) valid
+
+theorem packedJoinAtOrdinal_split (width blocks : Nat) (rows : Array (Array Nat))
+    (skipped rank : Nat) (available : skipped < blocks - 1)
+    (valid : rank < packedJoinSplitSize blocks rows (1 + skipped)) :
+    packedJoinAtOrdinal width blocks rows (packedJoinSplitOffset blocks rows 1 skipped + rank) =
+      packedJoinAtSplitOrdinal width (1 + skipped) (blocks - (1 + skipped))
+        rows[1 + skipped]! rows[blocks - (1 + skipped)]! rank := by
+  unfold packedJoinAtOrdinal
+  rw [show blocks - 1 = skipped + (blocks - 2 - skipped + 1) by omega]
+  exact findPackedJoinSplit_at_offset width blocks rows 1 skipped (blocks - 2 - skipped) rank valid
 
 /-- Decode the least significant ordinal first, using a fixed number of bits
 per entry. Child keys must use the same row order as the encoder. -/
