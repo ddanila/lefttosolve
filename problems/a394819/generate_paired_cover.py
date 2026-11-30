@@ -34,17 +34,24 @@ def split_slots(i, j, rows):
         if can_shuffle:
             slots.append(positions[tuple(canonical(faro(a, b)) for a, b in zip(left, shifted, strict=True))])
     radix = max(2, max(map(len, targets)))
+    return radix, len(slots), encode_slots(radix, slots)
+
+
+def encode_slots(radix, slots):
     payload = 0
     for slot in reversed(slots):
         payload = payload * radix + slot
-    return radix, len(slots), payload
+    return payload
 
 
-def emit_cover(bound, modulus, literal_keys, reverse, split_checks, rotation_splits, witness_slots):
+def emit_cover(bound, modulus, literal_keys, reverse, split_checks, rotation_splits, witness_slots, reindex_rotation):
     width, right_width = (7, 6) if reverse else (6, 7)
     namespace = f"FaroCover{width}To{right_width}N{bound}"
-    print("import FaroEightSplitBuckets" if rotation_splits else "import FaroPackedPairCoverage")
-    if witness_slots:
+    if reindex_rotation:
+        print("import FaroPackedPairReindex")
+    else:
+        print("import FaroEightSplitBuckets" if rotation_splits else "import FaroPackedPairCoverage")
+    if witness_slots or reindex_rotation:
         print("import FaroPackedPairWitness")
     rows = [[]]
     print(f"import FaroPackedCheckpoint\nopen A394819\nnamespace {namespace}")
@@ -109,7 +116,9 @@ private theorem certified : ∀ i ≤ {bound}, ∀ key ∈ (packedPairTable {wid
     (fun n hn => (pairRowCovered_spec {width} {right_width} n {modulus} chunks (buckets (n+2))).mp (covered n hn))
 
 """)
-    if rotation_splits:
+    if reindex_rotation:
+        emit_reindex_rotation(rows[8], modulus)
+    elif rotation_splits:
         emit_split_conditions(modulus)
     else:
         print(f"""theorem rightUnique : PairedRightUnique {width} {right_width} {bound} := by
@@ -120,7 +129,7 @@ private theorem certified : ∀ i ≤ {bound}, ∀ key ∈ (packedPairTable {wid
     print(f"\nend {namespace}")
 
 
-def emit_split_conditions(modulus):
+def emit_rotation_keys():
     first, short, last = (bytes([label]) * 6 for label in (5, 6, 7))
     rotation_keys = [
         pack(canonical(first + faro(short, body + last)))
@@ -129,9 +138,11 @@ def emit_split_conditions(modulus):
     literals = ", ".join(f"{key:#x}" for key in rotation_keys)
     print(f"""private def allowed : List Nat := [{literals}]
 
-private theorem allowed_ok : allowed = eightRotationKeys := by decide +kernel
+private theorem allowed_ok : allowed = eightRotationKeys := by decide +kernel""")
 
-private theorem buckets_safe (b : Nat) (hb : b < {modulus}) :
+def emit_split_conditions(modulus):
+    emit_rotation_keys()
+    print(f"""private theorem buckets_safe (b : Nat) (hb : b < {modulus}) :
     pairBucketSplitsSafe allowed buckets8[b]! = true := by
   interval_cases b <;> decide +kernel
 
@@ -141,6 +152,48 @@ theorem splitConditions :
       PairedPatterns 6 7 8 (a,c) → a ∈ eightBlockRotationImage) :=
   eightBlock_splitConditions_of_buckets (modulus := {modulus}) (by decide)
     buckets8 allowed allowed_ok buckets_safe (certified 8 (by decide))""")
+
+
+def emit_reindex_rotation(forward, modulus):
+    stride = max(map(len, forward))
+    radix = max(2, stride * modulus)
+    refs = [[] for _ in forward]
+    for source, pairs in enumerate(forward):
+        for slot, (left, _) in enumerate(pairs):
+            refs[pack(left) % modulus].append(stride * source + slot)
+    names = []
+    for bucket, row in enumerate(refs):
+        name = f"refs{bucket}" if row else "[]"
+        if row:
+            payload = encode_slots(radix, row)
+            print(f"private def {name} := decodePairSlots {radix} {len(row)} {payload:#x}")
+        names.append(name)
+    print(f"""
+private def references : Array (List Nat) := #[{", ".join(names)}]
+private def reversedBuckets := reindexedPairBuckets {stride} buckets8 references
+""")
+    emit_rotation_keys()
+    print(f"""private theorem lengths_ok (b : Nat) (hb : b < {modulus}) :
+    buckets8[b]!.length ≤ {stride} := by
+  interval_cases b <;> decide +kernel
+
+private theorem reindex_ok (b : Nat) (hb : b < {modulus}) :
+    pairReindexCovered {modulus} {stride} b buckets8 references = true := by
+  interval_cases b <;> decide +kernel
+
+private theorem forward_sorted (b : Nat) (hb : b < {modulus}) :
+    rightKeysIncreasing buckets8[b]! = true := by
+  interval_cases b <;> decide +kernel
+
+private theorem reverse_safe (b : Nat) (hb : b < {modulus}) :
+    pairBucketSplitsSafe allowed reversedBuckets[b]! = true := by
+  interval_cases b <;> decide +kernel
+
+theorem countDifference : patternCount 8 7 = patternCount 8 6 + 86 :=
+  eightBlock_count_difference_of_reindex (modulus := {modulus}) (stride := {stride})
+    (by decide) (by decide) buckets8 references allowed allowed_ok lengths_ok
+    reindex_ok forward_sorted reverse_safe (certified 8 (by decide))
+""")
 
 
 if __name__ == "__main__":
@@ -154,10 +207,14 @@ if __name__ == "__main__":
                         help="check the eight-block rotation splits over width six")
     parser.add_argument("--witness-slots", action="store_true",
                         help="check each split using proposed bucket positions")
+    parser.add_argument("--reindex-rotation", action="store_true",
+                        help="derive the reverse eight-block cover using forward-table references")
     args = parser.parse_args()
     if args.modulus < 1:
         parser.error("modulus must be positive")
     if args.rotation_splits and (args.blocks != 8 or not args.reverse):
         parser.error("rotation splits require eight blocks and --reverse")
+    if args.reindex_rotation and (args.blocks != 8 or args.reverse):
+        parser.error("reindexed rotation checks require eight blocks and forward order")
     emit_cover(args.blocks, args.modulus, args.literal_keys, args.reverse,
-               args.split_checks or args.witness_slots, args.rotation_splits, args.witness_slots)
+               args.split_checks or args.witness_slots, args.rotation_splits, args.witness_slots, args.reindex_rotation)

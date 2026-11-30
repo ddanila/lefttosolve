@@ -774,3 +774,17 @@ locally in 67.28 s at 16.66 GiB. A 32-candidate rectangle from the
 same split passed in 22.22 s at 7.34 GiB, including the large
 target table. The complete eight-block cover still needs the
 other splits and the reverse direction.
+
+`--reindex-rotation` emits the forward eight-block table and
+references to its entries for the reverse buckets. Lean proves
+that checked references transfer forward coverage to reverse
+coverage by symmetry. An end-to-end four-block check derived
+reverse uniqueness this way. At eight blocks, the literal-key
+source shrinks to about 1.44 MB from roughly 2.72 MB for two
+separate tables, and the compressed source is about 1.17 MB.
+The first 16 source-bucket reference checks passed in 21.47 s
+at 6.80 GiB. The two checks over all 509 buckets reached
+130-second timeouts, so this does not yet certify the full
+eight-block count.
+The split-safety check for the first reconstructed reverse bucket
+passed in 24.83 s at 8.11 GiB.
