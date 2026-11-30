@@ -35,7 +35,7 @@ The standing rules are in [GOAL.md](GOAL.md). These are the lessons behind them;
 - The merger serves accepted pull requests in filing order, and filing order decides first-solve credit. With about 48,000 pull requests waiting and 490 served an hour, a new one waited four days. ([queue](#2026-11-30-the-queue-decides-not-the-proof))
 - **Never file a proof before its statement is on `main`.** The platform made this a permanent rejection at 09:35 UTC on 2026-11-30. File within a minute of the merge instead, with a watcher. ([rule change](#2026-11-30-0935-utc-early-filing-became-a-permanent-rejection))
 - Advice copied from a rival's success can be outlawed within hours. Check the newest upstream commits to `tools/` before acting on it.
-- Do not refresh a waiting pull request. A push is a new head that needs a new check; it does not move the pull request forward.
+- A verdict needs a finished check on the current head. If the head has a check, do not push. If it has none an hour after the push, push one empty commit. ([no check, no verdict](#2026-11-30-1032-utc-no-check-no-verdict))
 - No merges for a day is the normal state now, not a sign of a problem on our side.
 - Written guidance is not re-read in the middle of proof work. An hour after the filing rule was pushed, eight ready proofs were still unfiled. Urgent actions now come from `python3 scripts/status.py --todo`, which GOAL.md says to run before any proof work and every two hours.
 - Do not read the queue's speed from the newest merges. On 2026-11-30 a priority lane merged pull requests under an hour old while the ordinary queue was 18 hours behind.
@@ -424,3 +424,21 @@ Evidence: platform `tools/merger_loop.sh`, `tools/backlog_pass.sh`, `tools/merge
 4. **Guidance that changes filing behaviour needs a dry run first.** This rule went from written to acted on to outlawed in under two hours.
 
 Evidence: upstream commit `9f67fe6b58`; `tools/verdict_one.sh` (filed_before_prerequisite); `tools/oma.sh` (submit preflight); pull requests #147503 and #147586.
+
+# 2026-11-30, 10:32 UTC: no check, no verdict
+
+## What happened
+
+- Three of our pull requests (#81205, #101223, #101688) had heads pushed between 19:40 and 19:56 UTC on 29 November, during the platform outage. Pushes in that window did not start `check-proof`, so those heads had no check run at all.
+- We then waited, on the rule "do not push to a waiting pull request". The merger's frontier passed all three at about 10:15 UTC on 30 November without a verdict: the merger only gives a verdict to a finished check.
+- At about 10:21 UTC one empty commit was pushed to each. Checks started within minutes. #101688 (A389392 statement) and #81205 (A125054 shorter proof) merged at 10:32 UTC, 11 minutes later, because their numbers were already behind the frontier. The A389392 proof #149479 was filed at 10:34 UTC, two minutes after its statement merged.
+- Six later statements (#112313, #112446, #113032, #113754, #114715, #115423) were filed in the same outage window and also had no check.
+
+## Changes to our workflow
+
+1. **"Do not push" applies only to a head that has a check.** A head with no check an hour after it was pushed gets one empty commit.
+2. **Look at the check, not only the queue position.** `scripts/status.py` lists such pull requests under DO NOW as PUSH ONCE, wherever they stand in the queue, so the check is finished before the frontier arrives.
+3. **One machine pushes.** A second push cancels the running check.
+4. **After any platform outage, list every pull request filed or pushed during it** and confirm each head has a check.
+
+Evidence: pull requests #81205, #101223, #101688 (commit times and merge times); `tools/merger_loop.sh` upstream ("gives every finished check-proof run its verdict").

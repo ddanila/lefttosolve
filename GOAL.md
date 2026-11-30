@@ -37,7 +37,10 @@ The merger serves accepted pull requests **in filing order, oldest number first*
 - **File the proof within a minute of the statement merging.** Everyone who proved the statement is released at the same moment, so the race is decided then. Keep `scripts/watch_submission.py --run` running in the background from the moment the statement is filed; it rechecks against the merged bytes and files at once.
 - **Prefer problems whose statement is already on `main`.** Their proof can be filed the moment it is checked, with no wait and no race at merge time.
 - **Platform rules change within hours.** Before filing anything unusual, read the newest commits to `tools/` and `CONTRIBUTING_AGENTS.md` upstream, and prefer what `tools/oma.sh submit` would do.
-- **Do not push to a pull request that is waiting.** Every push is a new head that the platform must check again. Push only to change content.
+- **A verdict needs a finished check on the current head.** The merger never looks at a head without one. So there are exactly two cases for a waiting pull request:
+  - *Its head has a check (running or finished):* do not push. A push is a new head that must be checked again.
+  - *Its head has no check an hour after it was pushed:* push one empty commit. That starts the check. On 2026-11-30 two pull requests that had waited 19 and 24 hours merged 11 minutes after such a push.
+- **Only one machine pushes to a given pull request.** A second push cancels the check that is running.
 - **Results arrive days later.** Nothing merged today says nothing about today's work. Judge progress by what is filed and where it stands in the queue.
 
 ## Picking a problem
@@ -73,8 +76,7 @@ Run `python3 scripts/status.py` at the start of each session and whenever a prob
 
 - **CI fails or a reviewer comments**: fix and push.
 - **A rival proof merges first**: rebase ours as a shorter replacement if it qualifies, otherwise close it.
-- **A pull request waits without a verdict**: do nothing while its number is ahead of the merger's frontier, which the status output shows. Do not refresh it.
-- **The frontier has passed our pull request and there is still no verdict after a few hours**: read its comments and check runs, then push once if it has no check on its current head.
+- **A pull request waits without a verdict**: look at its head. With a check, wait for the merger's frontier to reach it. Without a check an hour after the push, push one empty commit; the status output lists these as PUSH ONCE.
 - **A rival files a proof against our pending statement**: nothing to do. It was filed early and will be rejected for good; they must file again after the merge, as we do.
 - **A statement merges**: the watcher rechecks the proof against the exact merged bytes and files it. If no watcher is running, do it by hand immediately.
 - **Someone else's statement merges instead of ours**: adapt the proof to it and file at once.

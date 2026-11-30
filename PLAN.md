@@ -20,6 +20,8 @@ python3 scripts/watch_submission.py <id> --proof proofs/<id>.lean --statement st
 
 Run `python3 scripts/status.py --todo` before any proof work; it lists the watchers that are missing. The upload path of the watcher has not run for real yet, so watch the first one.
 
+**Push once to six statements now** (10:45 UTC on 2026-11-30): #112313, #112446, #113032, #113754, #114715 and #115423 were filed during the 29 November outage and their heads have no check, so the merger has nothing to give a verdict to. One empty commit each starts the check. The same push got #101688 and #81205 merged in 11 minutes. Only one machine should push.
+
 The merger serves pull requests in filing order. At 09:13 UTC its frontier was at about #97764, moving about 1,300 numbers an hour, so the waits below are upper bounds. Do not refresh heads.
 
 | Problem | Pull request | Wait at 490/h | Rivals | Next action |

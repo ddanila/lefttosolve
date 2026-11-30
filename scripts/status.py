@@ -138,7 +138,7 @@ def advice(pr, rivals, merging, at, health=None):
         if later:
             text += f'. A rival proof (#{later[0]["number"]}) was filed early and will be rejected for good'
     else:
-        text = 'In the queue; do not push (a push is a new head that must be checked again)'
+        text = 'In the queue; do not push while its head has a check (a push is a new head that must be checked again)'
     if earlier:
         text += f'. #{earlier[0]["number"]} was filed earlier for the same file and is served first'
     return text+('. '+note if note else '')
@@ -165,11 +165,14 @@ def do_now(open_prs, health, watched=()):
         if pr['next'].startswith('LOST') or pr['next'].startswith('Rival merged') or pr['next'].startswith('CI failed') \
                 or pr['next'].startswith('Declined'):
             actions.append(f'#{pr["number"]} {pr["id"]}: {pr["next"]}')
-        elif (health.get('frontier') and pr['number'] < health['frontier']
-              and pr['ci'] == 'no CI result' and not pr.get('rescan_requested')):
-            actions.append(f'#{pr["number"]} {pr["id"]}: the merger has passed it and its head has no check. '
-                           'Read its comments; if nothing explains it, push once')
-    return actions
+        elif pr['ci'] == 'no CI result' and pr.get('head_age_minutes', 0) > 60:
+            # The merger gives a verdict only to a finished check. A head with no check an hour after it was
+            # pushed will not get one by waiting (2026-11-30: #101688 and #81205 merged 11 minutes after one push).
+            actions.append(f'PUSH ONCE to #{pr["number"]} {pr["id"]}: its head is {pr["head_age_minutes"]//60}h old and '
+                           'has no check, so the merger has nothing to give a verdict to. One empty commit starts the '
+                           'check. Only one machine should push; a second push cancels the running check')
+    # Pushes first: each one takes a minute and starts a check that needs time before the merger arrives.
+    return sorted(actions, key=lambda text: not text.startswith('PUSH ONCE'))
 
 
 def collect():
@@ -231,6 +234,7 @@ def collect():
         pr.setdefault('number', pr.get('number'))
         data['open'].append(dict(number=pr['number'], id=pid, kind=kind(pr), age=age(pr['createdAt'], at),
                                  ci=ci_summary(pr), verdict=last_verdict(pr), stale=is_stale(pr, at),
+                                 head_age_minutes=int((at-(last_push(pr) or parse_time(pr['createdAt']))).total_seconds()//60),
                                  rescan_requested=rescan_requested,
                                  rivals=rivals, url=pr['url'],
                                  next=(f'LOST: #{same[0]["number"]} by @{same[0]["author"]} merged the same {kind(pr)} file. '
