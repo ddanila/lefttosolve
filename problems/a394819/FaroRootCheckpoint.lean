@@ -108,6 +108,19 @@ theorem checkpoint_decode_perm {width n : ℕ} (hw : 0 < width) (hn : 0 < n)
     exact ⟨packWord word, (hmem _).mpr ((mem_packedJoinTable hw n hn hb _).mpr
       ⟨word, hm, rfl⟩), hdecode word hm⟩
 
+theorem checkpoint_decode_perm_of_length {width n : ℕ} (hw : 0 < width) (hn : 0 < n)
+    (hb : n ≤ 16) (keys : List ℕ) (hlen : keys.length = packedJoinCount n width)
+    (hmem : ∀ key, key ∈ keys ↔ key ∈ (packedJoinTable width n)[n]!) :
+    (keys.map (unpackWord (n*width))).Perm (patternTable width n)[n]! := by
+  apply checkpoint_decode_perm hw hn hb keys _ hmem
+  apply (Multiset.toFinset_card_eq_card_iff_nodup (m := (keys : Multiset ℕ))).mp
+  change keys.toFinset.card = keys.length
+  have hset : keys.toFinset = ((packedJoinTable width n)[n]!).toFinset := by
+    ext key
+    simpa only [List.mem_toFinset] using hmem key
+  rw [hset, List.toFinset_card_of_nodup (packedJoinTable_nodup width n)]
+  exact hlen.symm
+
 /-- Check a child against one residue bucket of packed words. -/
 def packedChildContains (width n modulus : ℕ) (buckets : Array (List ℕ)) (word : List ℕ) : Bool :=
   let key := packWord word

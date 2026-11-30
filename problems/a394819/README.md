@@ -1006,3 +1006,12 @@ Lean axioms. These are staged local certificates above the official
 memory target. To reuse the earlier nine-block batches, Lean now
 proves that a bucket cover with the correct total length suffices
 for exact lookup membership.
+
+Lean linked all 257 lookup buckets to the actual width-six child
+keys for every size from one through eight. The eight-block check
+uses the 49 verified rectangle outputs. For smaller rows it uses
+the certified checkpoint chunks. The assembly took 5.51 s at
+6.55 GiB after the independent checks. Lean also verifies that
+membership plus exact length suffices to decode a checkpoint as
+a permutation of the original row, which will connect the checked
+split-two candidate batches to that row.
