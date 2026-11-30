@@ -426,3 +426,12 @@ four-row checkpoint and used it to prove the next count is 81.
 It also certified all six rows at width six in 42.54 seconds at
 9,321,300 KiB peak RSS. The larger rows need finer checks to fit the
 platform budget.
+
+For at most nine blocks at widths six and seven, Lean now
+certifies a necessary condition for a word to admit both a
+singleton shuffle and a concatenation cut. The shuffle ratio
+must be at least the block width, and the cut must isolate the
+first or last block, on the long-input end. The kernel checked
+the finite root-mask calculation in 5.89 seconds at 6,969,740
+KiB RSS. Separate general lemmas prove that the shuffle preserves
+the long input's first or last block-width segment in these cases.

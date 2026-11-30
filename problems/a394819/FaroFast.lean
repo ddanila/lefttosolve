@@ -66,6 +66,68 @@ private theorem weave_append_last (ratio pieces short : ℕ) (inner last : List 
     rw [List.take_append_of_le_length hle, List.drop_append_of_le_length hle, ih _ hrest]
     simp [List.append_assoc]
 
+private theorem drop_final_of_append (width : ℕ) (first last : List ℕ) (h : width ≤ last.length) :
+    (first ++ last).drop ((first ++ last).length-width) = last.drop (last.length-width) := by
+  have he : first.length + last.length - width = first.length + (last.length-width) := by omega
+  rw [List.length_append, he, List.drop_append]
+  simp
+
+/-- A long-first singleton shuffle leaves the first block-width entries
+unchanged when its long chunk is at least that wide. -/
+theorem faro_singleton_first {width ratio short : ℕ} (hw : 0 < width)
+    (hr : 1 < ratio) (hle : width ≤ ratio) {long : List ℕ}
+    (hlen : long.length = width*ratio) :
+    (faro long (List.replicate width short)).take width = long.take width := by
+  have hlt : width < long.length := by
+    rw [hlen]
+    simpa only [Nat.mul_one] using (Nat.mul_lt_mul_of_pos_left hr hw)
+  have hdiv : long.length / width = ratio := by rw [hlen, Nat.mul_comm, Nat.mul_div_cancel _ hw]
+  have htake : width ≤ (long.take ratio).length := by
+    rw [List.length_take_of_le]
+    · exact hle
+    · rw [hlen]
+      exact Nat.le_mul_of_pos_left _ hw
+  rw [← faroSequential_eq]
+  simp only [faroSequential, List.length_replicate, if_neg (Nat.not_le_of_lt hlt), hdiv]
+  obtain ⟨pieces, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hw.ne'
+  rw [List.replicate_succ, weaveSequential]
+  simp only [Bool.false_eq_true, if_false]
+  rw [List.take_append_of_le_length htake, List.take_take, min_eq_left hle]
+
+/-- A short-first singleton shuffle leaves the final block-width entries
+unchanged when its long chunk is at least that wide. -/
+theorem faro_singleton_last {width ratio short : ℕ} (hw : 0 < width)
+    (hr : 1 < ratio) (hle : width ≤ ratio) {long : List ℕ}
+    (hlen : long.length = width*ratio) :
+    (faro (List.replicate width short) long).drop
+        ((faro (List.replicate width short) long).length-width) =
+      long.drop (long.length-width) := by
+  let start := long.take (long.length-ratio)
+  let tail := long.drop (long.length-ratio)
+  have hratio : ratio ≤ long.length := by
+    rw [hlen]
+    exact Nat.le_mul_of_pos_left _ hw
+  have hprefix : start.length = (width-1)*ratio := by
+    rw [List.length_take_of_le (by omega), hlen]
+    have e : width = (width-1)+1 := by omega
+    conv_lhs => rw [e, Nat.add_mul, Nat.one_mul, Nat.add_sub_cancel]
+  have htail : tail.length = ratio := by rw [List.length_drop]; omega
+  have hcut : start ++ tail = long := List.take_append_drop _ _
+  have hsucc : width-1+1 = width := by omega
+  have hweave := weave_append_last ratio (width-1) short start tail hprefix
+  rw [hsucc, hcut, List.take_of_length_le (by omega : tail.length ≤ ratio)] at hweave
+  have hdiv : long.length / width = ratio := by rw [hlen, Nat.mul_comm, Nat.mul_div_cancel _ hw]
+  have hlt : width < long.length := by
+    rw [hlen]
+    simpa only [Nat.mul_one] using (Nat.mul_lt_mul_of_pos_left hr hw)
+  have hresult : faro (List.replicate width short) long =
+      (short :: weaveSequential ratio false (List.replicate (width-1) short) start) ++ tail := by
+    rw [← faroSequential_eq]
+    simpa only [faroSequential, List.length_replicate, if_pos hlt.le, hdiv,
+      List.cons_append] using hweave
+  rw [hresult, drop_final_of_append _ _ _ (htail.symm ▸ hle)]
+  conv_rhs => rw [← hcut, drop_final_of_append _ _ _ (htail.symm ▸ hle)]
+
 /-- If each long-input chunk is a whole block wide, moving the first
 constant block inside the shuffle moves the last one outside it. -/
 theorem faro_rotate_constant_blocks (pieces first short last : ℕ) (hp : 0 < pieces)
