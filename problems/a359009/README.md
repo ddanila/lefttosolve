@@ -128,3 +128,11 @@ Indeed at the bisector the two right-hand projections are equal and strictly lar
 The lens lies within radius |P| < 1, so a polygon endpoint on the circle centered at e is outside it. Removing the origin leaves that circle connected. The point P is also off the circle centered at e, because along the bisector the radial intersection of that circle is strictly nearer the origin than P. Thus the circle centered at e must cross an open boundary arc of the lens. Since P and the origin are both interior to the unit disk, the lens arcs are the only arcs between them that avoid polygon endpoints. This rules out the pair.
 
 The only remaining separation is γ = π−2t, already shown to give a digon. There are exactly n unordered pairs with this separation, so precisely n digons have two supporting circles through the origin.
+
+## Opposite minor-arc bisectors
+
+Disjoint diameters with opposite minor-arc bisectors also cannot support a digon. Rotate them to endpoint angles ±a and π±b, with 0 < a,b < π/2. Their centers have first coordinates cos a and −cos b. If the circles meet at two distinct points, subtracting their equations gives x = cos a−cos b and y = ±h, with h² = 1−cos²a−cos²b > 0.
+
+On the additional circle with endpoints at angles a and π−b, the powers of those two intersections are A ± B, where A = h²−cos(a+b) and B = (sin a+sin b)h. Put Σ = (a+b)/2, δ = (b−a)/2, and U = −cos(a+b). Then h² = U cos(2δ), A = 2U cos²δ, and B = 2 sin Σ cos δ √(U cos(2δ)). The inequality B² > A² reduces to sin²Σ cos(2δ) > U cos²δ. Since U = 2 sin²Σ−1, this is equivalent to cos²δ > sin²Σ. It holds because Σ+|δ| = max(a,b) < π/2.
+
+Thus the additional circle has opposite powers at the two intersections. Every arc between those intersections on either support meets that circle, so the pair cannot bound a digon.
