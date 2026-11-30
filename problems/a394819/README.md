@@ -1893,3 +1893,11 @@ The serial draft with the extended child-row cache timed out at
 30 minutes, at a 5.9 GiB memory peak. The longer diagnostic for
 the earlier factor-based draft was killed at the 6 GiB cap
 after 48 minutes. The staged refutation remains verified.
+
+The width-six ordering check can reverse the 54 packed label digits
+with six fixed mask-and-shift stages. The ordering proof uses this
+as its comparison key. Strict ordering of the mapped keys implies
+the original representatives are distinct. On the same eight-group
+cached sample, the kernel check took 13.09 s versus 15.74 s for the
+digit-by-digit reversal. The 505,539-byte standalone draft passed
+lint and is running through the official checker under the 6 GiB cap.
