@@ -2021,6 +2021,11 @@ Lean verified its structure with the expensive decisions
 abstracted locally. An official check of these bytes is queued
 in case the compressed draft with the earlier cache fails.
 
+The compressed draft with the earlier cache was killed at the
+6 GiB memory cap at 12:10 UTC. The official run with the partial
+cache started automatically on proof SHA-256
+`c9ec1051a11a447d7852216e99cbe218cfa9b208816977cff6f5e709e0312a46`.
+
 The capped timing diagnostic recorded 22 min 15 s for width-six
 ordering. It entered width-seven ordering before the diagnostic
 timeout. Its timings come from the instrumented Lean run rather
