@@ -110,14 +110,14 @@ The rival proof is a different argument from ours (a closed-form identity for th
 
 - **Merge order is not submission order.** The merger gives a verdict when it notices a finished check. In normal operation that is within a minute, so the first finished check wins. After a stall it rescans the last two hours of checks, and the log shows it working from the newest downward.
 - **The merger was overloaded.** Upstream had about 3,000 open pull requests, and every job shares one API budget. Both checks finished while the merger was stalled, so both fell into the catch-up scan, where the later one came first.
-- **The rescan window is two hours.** A check older than that is never looked at again unless a new commit re-runs it.
+- *(Superseded on 2026-11-30: the batch checker and the filing-order queue replaced the two-hour window. Do not refresh a waiting pull request; see "Rules in short".)* **The rescan window is two hours.** A check older than that is never looked at again unless a new commit re-runs it.
 - **A merged statement is open to everyone.** The rival needed 13 minutes from our statement merge to a proof pull request. Our 2.6 minutes was fast enough; the queue decided the rest.
 
 ## Changes to our workflow
 
 1. **Check merger health before starting a statement-then-proof sequence.** Look at the newest `backlog` workflow run and at how recently `main` received merges. If nothing has merged for ten minutes or the log shows `rate budget low`, the outcome is a lottery; wait for a healthy merger when there is no other pressure.
 2. **Watch for the verdict comment, not only CI success.** An accepted check with no merger comment after 15 minutes, while newer pull requests are getting verdicts, means ours was passed over.
-3. **Read the merger's comment before re-triggering.** Pushing any new commit re-runs the check, but it also discards the current accepted check and any re-run the merger queued itself. Decide from what the pull request shows:
+3. *(Superseded on 2026-11-30 as far as it advises pushing to re-run a check; reading the merger's comment first still holds.)* **Read the merger's comment before re-triggering.** Pushing any new commit re-runs the check, but it also discards the current accepted check and any re-run the merger queued itself. Decide from what the pull request shows:
    - **No merger comment, and the check is nearing two hours old:** push a commit. The merger rescans only the last two hours, so an older check is never looked at again.
    - **No merger comment, but the merger just restarted:** wait. A fresh merger scans the last three hours and finishes that scan before it looks at new checks, so a commit would not jump the queue.
    - **Comment says the merge was refused and it is "retrying automatically":** do nothing. The merger has re-run the check itself and tracks it outside the two-hour window. On 2026-11-27 our A267623 proof #7656 got this at 16:03 UTC, from an upstream bug that refused about two in three merges (fixed upstream at 16:23).
@@ -392,7 +392,7 @@ Recorded 2026-11-30 at 08:00 UTC, after a night in which eight complete proofs w
 ## Changes to our workflow
 
 1. ~~File statement and proof back to back.~~ **Withdrawn the same day**; see the next section. File the proof within a minute of the statement merging.
-2. **Never push to a waiting pull request** except to change its content or for that one re-trigger.
+2. **Never push to a waiting pull request** except to change its content.
 3. **Measure the queue, not the silence.** `scripts/status.py` prints the frontier, the backlog and each pull request's distance from the frontier. Act on a pull request only when the frontier has passed it without a verdict.
 4. **Any open rival proof is ahead of us**, however old, as long as it can still be accepted. The 8-hour "no active work" rule is replaced in GOAL.md.
 5. **If a different statement merges, adapt the proof and file at once.**
