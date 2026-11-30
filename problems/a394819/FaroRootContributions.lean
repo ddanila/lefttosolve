@@ -46,6 +46,50 @@ theorem concatRoot_mem_of_small_right_cut {width i n cut : ℕ}
   exact (mem_rootWords hwp hc (by omega) false _).mpr
     ⟨canonical pre, hp, canonical suffix, hq, he⟩
 
+theorem right_cut_disjoint_of_concatRoot_mem {width i n cut : ℕ}
+    (hw : 0 < width) (hi : 0 < i) (hcn : cut < n) {left right : List ℕ}
+    (hl : left ∈ canonicalFullWords i width) (hr : right ∈ canonicalFullWords n width)
+    (hm : canonicalRootOutput i false left right ∈ rootWords width (i+cut) (n-cut) false) :
+    (right.take (cut*width)).Disjoint (right.drop (cut*width)) := by
+  let word := canonicalRootOutput i false left right
+  obtain ⟨first, hf, last, ht, he⟩ := (mem_rootWords hw (by omega) (by omega) false word).mp hm
+  obtain ⟨hlen, _, hdisjoint, _⟩ :=
+    canonicalRootOutput_data hw false (by simp) hf ht
+  have hsep : (word.take ((i+cut)*width)).Disjoint (word.drop ((i+cut)*width)) := by
+    rw [he, ← hlen]
+    simpa [canonicalRootOutput, List.take_append_length, List.drop_append_length] using hdisjoint
+  let shifted := fun a : ℕ => a+i
+  let start := left ++ (right.take (cut*width)).map shifted
+  let tail := (right.drop (cut*width)).map shifted
+  have hstart : start.length = (i+cut)*width := by
+    have htake : cut*width ≤ right.length :=
+      (Nat.mul_le_mul_right width hcn.le).trans_eq (fullLabelWords_length hw hr.1).symm
+    simp [start, fullLabelWords_length hw hl.1, Nat.add_mul, htake]
+  have hword : word = start ++ tail := by
+    simp [word, start, tail, shifted, canonicalRootOutput, List.append_assoc]
+  rw [hword, ← hstart, List.take_append_length, List.drop_append_length] at hsep
+  intro a h₁ h₂
+  exact hsep (List.mem_append_right _ (List.mem_map_of_mem h₁)) (List.mem_map_of_mem h₂)
+
+theorem concatRoot_mem_iff_small_right_cut {width i n cut : ℕ}
+    (hw : width = 6 ∨ width = 7) (hi : 0 < i) (hn : n ≤ width)
+    (hc : 0 < cut) (hcn : cut < n) {left right : List ℕ}
+    (hl : left ∈ canonicalFullWords i width) (hr : right ∈ canonicalFullWords n width) :
+    canonicalRootOutput i false left right ∈ rootWords width (i+cut) (n-cut) false ↔
+      (right.take (cut*width)).Disjoint (right.drop (cut*width)) :=
+  ⟨right_cut_disjoint_of_concatRoot_mem (by omega) hi hcn hl hr,
+    concatRoot_mem_of_small_right_cut hw hi hn hc hcn hl hr⟩
+
+def separatesAt (position : ℕ) (word : List ℕ) : Bool :=
+  let suffix := word.drop position
+  !(word.take position).any suffix.contains
+
+theorem separatesAt_spec (position : ℕ) (word : List ℕ) :
+    separatesAt position word = true ↔ (word.take position).Disjoint (word.drop position) := by
+  simp only [separatesAt, Bool.not_eq_true', ← Bool.not_eq_true, List.any_eq_true,
+    List.contains_iff_mem, List.disjoint_left]
+  aesop
+
 /-- Count the candidates in one rectangle of child rows that survive all later roots. -/
 def rootContributionOn (width : ℕ) (row : ℕ → List (List ℕ)) (root : RootChoice)
     (later : List RootChoice) (lefts rights : List (List ℕ)) : ℕ :=

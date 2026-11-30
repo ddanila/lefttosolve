@@ -934,3 +934,10 @@ two-block concatenation on the left. All are accepted by the 8-by-1
 root and have no generated cut in the original seven-block suffix.
 The two-block shuffle on the left has no such additional rejections.
 The numeric exception count still needs a kernel certificate.
+
+Lean also proves the converse. Any later concatenation requires a
+separating cut in the original right child. For the width-seven
+2-by-7 root, this makes the six later concatenation tests equivalent
+to scanning the seven-block suffix for a separating cut. The scan
+does not need the eight-block child table. Lean verifies the Boolean
+separation test, and a local scan of the proposed suffix row is running.
