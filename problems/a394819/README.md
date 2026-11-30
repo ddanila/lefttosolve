@@ -1814,3 +1814,8 @@ checker. The current draft uses 469,459 bytes. Its statement
 matches the pending pull request byte for byte, and the platform
 checker is running against a local catalogue entry on the
 configured formal-conjectures commit.
+
+Run `python3 problems/a394819/generate_compact_ordinal_children.py 6`
+or pass `7` to generate the imported child module. For both
+widths, every encoded field matches the original certificate,
+and Lean compiled both regenerated modules.
