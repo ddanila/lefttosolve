@@ -1993,6 +1993,11 @@ the same chunks. The generated width-seven module shrank from
 89,061 to 53,458 bytes. The capped diagnostic still uses the
 earlier fixed-width targets.
 
+The revised standalone proof passes lint at 487,543 bytes with
+SHA-256 `78379bb97bc4167abb202be1f2995b4288e3f5b964c11da70255228f334ac656`.
+The official check is queued to start after the phase diagnostic
+releases the capped Lean process.
+
 The capped timing diagnostic recorded 22 min 15 s for width-six
 ordering. It entered width-seven ordering before the diagnostic
 timeout. Its timings come from the instrumented Lean run rather
