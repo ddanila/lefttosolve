@@ -1,5 +1,6 @@
 import FaroRootSelection
 import FaroJoinOrdinals
+import FaroPackedTableProof
 
 namespace A394819
 
@@ -480,5 +481,59 @@ theorem packedJoinAtOrdinal_orderShortcut_sound {width blocks : ℕ}
         · contradiction
         · exact Or.inl ⟨childOrder i left nextLeft leftPos iSmall h nli, Or.inr rfl⟩
         · exact Or.inr ⟨rfl, childOrder j right nextRight rightPos jSmall h nri⟩
+
+private def ordinalOrderShortcut (blocks : ℕ) (rowSize : ℕ → ℕ) (a b : ℕ) : Bool :=
+  match packedJoinAddress blocks rowSize a, packedJoinAddress blocks rowSize b with
+  | some first, some next => first.orderShortcut rowSize next
+  | _, _ => false
+
+/-- Evaluate packed keys only when the addresses do not certify their order. -/
+def checkOrdinalOrder (width blocks : ℕ) (rowSize : ℕ → ℕ)
+    (keyAt : ℕ → ℕ → ℕ) (a b : ℕ) : Bool :=
+  ordinalOrderShortcut blocks rowSize a b || decide (
+    packedLexKey (blocks * width) (packedJoinAtOrdinalWith width blocks rowSize keyAt a) <
+    packedLexKey (blocks * width) (packedJoinAtOrdinalWith width blocks rowSize keyAt b))
+
+theorem checkOrdinalOrder_sound {width blocks : ℕ} (hw : 0 < width) (blocksBound : blocks ≤ 16)
+    (rowSize : ℕ → ℕ) (keyAt : ℕ → ℕ → ℕ) (wordAt : ℕ → ℕ → List ℕ)
+    (childValid : ∀ size index, 0 < size → size < blocks → index < rowSize size →
+      wordAt size index ∈ canonicalFullWords size width ∧
+        keyAt size index = packWord (wordAt size index))
+    (childOrder : ∀ size first next, 0 < size → size < blocks →
+      first < next → next < rowSize size →
+      List.Lex (· < ·) (wordAt size first) (wordAt size next))
+    {a b : ℕ} (checked : checkOrdinalOrder width blocks rowSize keyAt a b = true) :
+    packedLexKey (blocks * width) (packedJoinAtOrdinalWith width blocks rowSize keyAt a) <
+      packedLexKey (blocks * width) (packedJoinAtOrdinalWith width blocks rowSize keyAt b) := by
+  simp only [checkOrdinalOrder, Bool.or_eq_true] at checked
+  rcases checked with shortcut | direct
+  · unfold ordinalOrderShortcut at shortcut
+    split at shortcut
+    · exact packedJoinAtOrdinal_orderShortcut_sound hw blocksBound rowSize keyAt wordAt
+        childValid childOrder (by assumption) (by assumption) shortcut
+    · contradiction
+  · exact of_decide_eq_true direct
+
+theorem checkOrdinalOrder_chain_sound {width blocks : ℕ}
+    {rowSize : ℕ → ℕ} {keyAt : ℕ → ℕ → ℕ} {ordinals : List ℕ}
+    (sound : ∀ a b, checkOrdinalOrder width blocks rowSize keyAt a b = true →
+      packedLexKey (blocks * width) (packedJoinAtOrdinalWith width blocks rowSize keyAt a) <
+        packedLexKey (blocks * width) (packedJoinAtOrdinalWith width blocks rowSize keyAt b))
+    (checked : ordinals.IsChain (fun a b => checkOrdinalOrder width blocks rowSize keyAt a b = true)) :
+    (ordinals.map (fun a =>
+      packedLexKey (blocks * width) (packedJoinAtOrdinalWith width blocks rowSize keyAt a))).IsChain
+      (· < ·) :=
+  List.isChain_map_of_isChain _ sound checked
+
+/-- A genuine child key decodes to its canonical child word. -/
+theorem unpack_packedJoinTable_key {width blocks key : ℕ} (hw : 0 < width)
+    (hn : 0 < blocks) (bound : blocks ≤ 16)
+    (member : key ∈ (packedJoinTable width blocks)[blocks]!) :
+    unpackWord (blocks * width) key ∈ canonicalFullWords blocks width ∧
+      key = packWord (unpackWord (blocks * width) key) := by
+  obtain ⟨word, valid, rfl⟩ := (mem_packedJoinTable hw blocks hn bound key).mp member
+  rw [← fullLabelWords_length hw valid.1,
+    unpack_pack (fun a ha => (generated_label_lt hw valid.1.1 ha).trans_le bound)]
+  exact ⟨valid, rfl⟩
 
 end A394819

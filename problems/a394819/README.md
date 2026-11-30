@@ -1942,8 +1942,13 @@ directions between packed and lexicographic order at equal lengths.
 The packed-join theorem now derives the actual comparison of the two
 packed root keys from the order of their child words. The ordinal
 checker now verifies that its inexpensive address test is sound,
-conditional on canonical child keys and ordered child rows. The next
-step is to certify those rows and use the test in the root batches.
+conditional on canonical child keys and ordered child rows. It uses
+direct packed comparisons for the remaining pairs, and Lean proves
+that a checked batch is increasing. The eight-group cached sample
+took 6.49 seconds under the 6 GiB cap, compared with 13.09 seconds
+for direct comparisons with fixed-mask reversal. Lean can also
+recover the canonical child word from a genuine packed row key.
+The recursive child-row ordering certificate remains open.
 
 The capped timing diagnostic recorded 22 min 15 s for width-six
 ordering. It entered width-seven ordering before the diagnostic
