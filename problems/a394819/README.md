@@ -1770,3 +1770,10 @@ blocks belongs to the corresponding packed row. Separate
 width-six and width-seven checks establish equality of the
 nine-block evaluator with compact eight-block inputs and the
 evaluator with literal child inputs, for every join ordinal.
+
+Lean also proves the converse coverage criterion for recursive
+rows. For each row, checked duplicate pairs must cover every
+omitted ordinal and point to retained representatives. This
+reduces width-seven child coverage to checks on the encoded data.
+The chunked width-six count independently passed at 41,430 with
+only the three standard Lean axioms.

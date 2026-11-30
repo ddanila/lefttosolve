@@ -209,6 +209,22 @@ theorem le_packedJoinCount_of_distinct_ordinals
   le_packedJoinCount_of_sound_ordinals rows n width
     (fun b lo hi key member => (sameRows b key lo hi).mpr member) representatives bounded distinct
 
+theorem packedRow_subset_ordinalRepresentatives
+    (rows : Array (Array Nat)) (n width : Nat)
+    (included : ∀ b : Nat, 0 < b → b ≤ n+1 →
+      (packedJoinTable width (n+1))[b]! ⊆ (rows[b]!).toList)
+    (representatives : List Nat) (duplicates : List (Nat × Nat))
+    (checked : checkDuplicateJoinOrdinals (packedJoinAtOrdinal width (n+2) rows) duplicates = true)
+    (partition : List.range (packedJoinSplitOffset (n+2) rows 1 (n+1)) ⊆
+      representatives ++ duplicates.map Prod.fst)
+    (targets : duplicates.map Prod.snd ⊆ representatives) :
+    (packedJoinTable width (n+2))[n+2]! ⊆
+      representatives.map (packedJoinAtOrdinal width (n+2) rows) := by
+  intro key member
+  rw [packedJoinTable_last, mem_collectKeys] at member
+  exact joinOrdinalRange_subset _ _ representatives duplicates checked partition targets
+    (packedCandidates_subset_ordinals_of_childRows _ rows n width included member)
+
 private theorem packedJoinCount_le_of_ordinal_partition
     (rows : Array (Array Nat)) (n width : Nat)
     (included : ∀ b : Nat, 0 < b → b ≤ n+1 →
@@ -219,16 +235,57 @@ private theorem packedJoinCount_le_of_ordinal_partition
       representatives ++ duplicates.map Prod.fst)
     (targets : duplicates.map Prod.snd ⊆ representatives) :
     packedJoinCount (n+2) width ≤ representatives.length := by
-  let count := packedJoinSplitOffset (n+2) rows 1 (n+1)
-  let join := packedJoinAtOrdinal width (n+2) rows
-  rw [← List.length_map join, packedJoinCount, packedJoinTable_last]
-  have unique : (collectKeys (packedCandidates (packedJoinTable width (n+1)) n width)).toList.Nodup :=
-    Std.TreeSet.distinct_toList.imp (fun h he => h (by simp [he]))
-  apply unique.length_le_of_subset
-  intro key member
-  rw [mem_collectKeys] at member
-  exact joinOrdinalRange_subset join count representatives duplicates checked partition targets
-    (packedCandidates_subset_ordinals_of_childRows _ rows n width included member)
+  rw [← List.length_map (packedJoinAtOrdinal width (n+2) rows), packedJoinCount]
+  apply (packedJoinTable_nodup width (n+2)).length_le_of_subset
+  exact packedRow_subset_ordinalRepresentatives rows n width included
+    representatives duplicates checked partition targets
+
+/-- A checked duplicate partition at each row certifies recursive coverage. -/
+theorem ordinalEncodedRows_cover (width limit : Nat) (fields : Array (Nat × Nat × Nat))
+    (base : ordinalEncodedRowSize fields 1 = 1)
+    (duplicates : Nat → List (Nat × Nat))
+    (checked : ∀ blocks, 1 < blocks → blocks ≤ limit →
+      checkDuplicateJoinOrdinals
+        (packedJoinAtOrdinal width blocks (ordinalEncodedRows width fields)) (duplicates blocks) = true)
+    (partition : ∀ blocks, 1 < blocks → blocks ≤ limit →
+      List.range (packedJoinSplitOffset blocks (ordinalEncodedRows width fields) 1 (blocks-1)) ⊆
+        decodeOrdinalFields (fields[blocks]!).2.1 (fields[blocks]!).1 (fields[blocks]!).2.2 ++
+          (duplicates blocks).map Prod.fst)
+    (targets : ∀ blocks, 1 < blocks → blocks ≤ limit →
+      (duplicates blocks).map Prod.snd ⊆
+        decodeOrdinalFields (fields[blocks]!).2.1 (fields[blocks]!).1 (fields[blocks]!).2.2) :
+    ∀ blocks, 0 < blocks → blocks ≤ limit →
+      (packedJoinTable width blocks)[blocks]! ⊆ ((ordinalEncodedRows width fields)[blocks]!).toList := by
+  intro blocks
+  induction blocks using Nat.strong_induction_on with
+  | h blocks ih =>
+    intro positive bounded
+    rw [ordinalEncodedRows_entry, List.toList_toArray]
+    cases blocks with
+    | zero => omega
+    | succ blocks =>
+      cases blocks with
+      | zero =>
+        simp [ordinalEncodedRow, ordinalEncodedKeyAt, base, packedJoinTable]
+      | succ n =>
+        let row := fields[n+2]!
+        rw [ordinalEncodedRow_eq width fields (n+2) (by omega)
+          row.1 row.2.1 row.2.2 (by rfl)]
+        have evaluate :
+            packedJoinAtOrdinalWith width (n+2) (ordinalEncodedRowSize fields)
+              (ordinalEncodedKeyAt width fields (n+2-1)) =
+              packedJoinAtOrdinal width (n+2) (ordinalEncodedRows width fields) := by
+          funext ordinal
+          exact packedJoinAtOrdinalWith_encodedRows _ _ _ ordinal fields (by omega)
+        rw [evaluate]
+        refine packedRow_subset_ordinalRepresentatives _ n width ?_ _ (duplicates (n+2)) ?_ ?_ ?_
+        · intro child hlo hhi key member
+          have childBound : child ≤ limit := by omega
+          rw [packedJoinTable_entry width (n+1) child hhi] at member
+          exact ih child (by omega) hlo childBound member
+        · exact checked (n+2) (by omega) bounded
+        · simpa only [row, show n+2-1 = n+1 by omega] using partition (n+2) (by omega) bounded
+        · exact targets (n+2) (by omega) bounded
 
 theorem packedJoinCount_le_of_ordinal_cover
     (rows : Array (Array Nat)) (n width : Nat)
