@@ -44,7 +44,7 @@ Queue of next problems: [CANDIDATES.md](CANDIDATES.md).
 
 ## In progress
 
-- **MO 235236 — full proof accepted by the platform checker.** Both conjuncts passed against the exact merged [statement #117803](https://github.com/lefttosolve2/open-math-agents/pull/117803), with only the allowed axioms. The fork push is in progress. [Proof notes](problems/mo-235236/README.md).
+- **MO 235236 — full proof accepted by the platform checker.** Both conjuncts passed against the exact merged [statement #117803](https://github.com/lefttosolve2/open-math-agents/pull/117803), with only the allowed axioms. The verified fork commit `1d9af164b1` was filed as [proof PR #163028](https://github.com/lefttosolve2/open-math-agents/pull/163028). [Proof notes](problems/mo-235236/README.md).
 
 - **A343017 — standalone growth proof accepted locally.** The official checker accepted $a(n)=O(1.863^n)$ in 15 seconds under the 6 GiB cap. The proof is staged and its watcher is waiting for the earlier open [statement #124734](https://github.com/lefttosolve2/open-math-agents/pull/124734) at `8605912702`. [Proof notes](problems/a343017/README.md).
 
