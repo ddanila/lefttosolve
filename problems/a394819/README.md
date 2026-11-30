@@ -2138,3 +2138,9 @@ The directly encoded 24-pair version was killed at the 6 GiB
 cap with width-six checks first. The width-seven-first
 assembly also hit the cap, after 15 min 32 s. Its SHA-256 is
 `2c009c1029d2c716c6d745bd48c8144ac874379d90d36d14274a95f86282e566`.
+
+Validating duplicate targets group by group passed official
+lint with the same 24-pair certificate data. The full checker
+was killed at the 6 GiB cap after 20 min 58 s. The source-mask
+equality still uses one kernel decision over all duplicate
+pairs.
