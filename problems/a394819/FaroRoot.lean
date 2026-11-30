@@ -13,7 +13,7 @@ private theorem map_decoded_canonical {word other : List ℕ}
   change (canonical word).map _ = other
   rw [he, canonical_decode]
 
-private theorem canonical_eq_relabel {word other : List ℕ} (he : canonical word = canonical other) :
+theorem canonical_eq_relabel {word other : List ℕ} (he : canonical word = canonical other) :
     ∃ f : ℕ → ℕ, word.map f = other ∧ Set.InjOn f {a | a ∈ word} := by
   let f (a : ℕ) := other.eraseDups[word.eraseDups.idxOf a]!
   let g (a : ℕ) := word.eraseDups[other.eraseDups.idxOf a]!

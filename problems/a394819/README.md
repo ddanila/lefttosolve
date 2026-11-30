@@ -342,3 +342,13 @@ branches disagree on whether positions 0 and 6 are equal.
 preserves the paired relation and is injective. Each extension
 therefore gives at least 86 nine-block splits. Counting their union
 requires proving that the four images are disjoint.
+
+`FaroSplitImages.lean` proves the five raw split templates have
+pairwise disjoint canonical images. Each pair has two fixed
+positions that agree in one template and disagree in the other,
+regardless of the five-block parameter. Lean checks the positions
+in symbolic templates and proves that decoding any parameter
+preserves the distinction. The four extensions normalize their
+eight-block child before adding the last block, so one more
+compatibility lemma is needed to identify those images with
+these raw templates.

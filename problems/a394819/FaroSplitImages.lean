@@ -1,0 +1,127 @@
+import FaroExtend
+
+namespace A394819
+
+open OMA.S_oeis_a394819
+
+/-- The four extensions of the single rotation and the nested rotation. -/
+def splitTemplate (family : Fin 5) (body : List ℕ) (first short last fresh : ℕ) : List ℕ :=
+  let a := List.replicate 6 first
+  let b := List.replicate 6 short
+  let c := List.replicate 6 last
+  let d := List.replicate 6 fresh
+  let rotated := a ++ faro b (body ++ c)
+  match family.val with
+  | 0 => rotated ++ d
+  | 1 => faro rotated d
+  | 2 => d ++ rotated
+  | 3 => faro d rotated
+  | _ => a ++ faro b (faro c (body ++ d))
+
+private theorem splitTemplate_map (family : Fin 5) (body : List ℕ)
+    (first short last fresh : ℕ) (f : ℕ → ℕ) :
+    (splitTemplate family body first short last fresh).map f =
+      splitTemplate family (body.map f) (f first) (f short) (f last) (f fresh) := by
+  fin_cases family <;> simp [splitTemplate, List.map_append, map_faro]
+
+private def placement (family : Fin 5) : List ℕ := splitTemplate family (List.range 30) 30 31 32 33
+
+private def decodePlacement (body : List ℕ) (i : ℕ) : ℕ :=
+  if i < 30 then body[i]! else i-25
+
+private theorem placement_map (family : Fin 5) (body : List ℕ) (hlen : body.length = 30) :
+    (placement family).map (decodePlacement body) = splitTemplate family body 5 6 7 8 := by
+  have hbody : (List.range 30).map (decodePlacement body) = body := by
+    apply List.ext_getElem?
+    intro i
+    by_cases h : i < 30
+    · rw [List.getElem?_map, List.getElem?_range h, getElem?_pos body i (by omega)]
+      simp only [Option.map_some, decodePlacement, if_pos h, getElem!_pos body i (by omega)]
+    · have hi : (List.range 30).length ≤ i := by simpa using Nat.le_of_not_gt h
+      rw [List.getElem?_map, List.getElem?_eq_none hi, List.getElem?_eq_none (by omega)]
+      rfl
+  rw [placement, splitTemplate_map, hbody]
+  rfl
+
+private theorem decodePlacement_distinct (body : List ℕ) (hlen : body.length = 30)
+    (hbound : ∀ x ∈ body, x < 5) {a b : ℕ} (h : a ≠ b)
+    (hm : 30 ≤ a ∨ 30 ≤ b) : decodePlacement body a ≠ decodePlacement body b := by
+  have small (i : ℕ) (hi : i < 30) : decodePlacement body i < 5 := by
+    rw [decodePlacement, if_pos hi, getElem!_pos body i (by omega)]
+    exact hbound _ (List.getElem_mem _)
+  by_cases ha : a < 30
+  · have hb : ¬ b < 30 := by omega
+    have hlt := small a ha
+    rw [show decodePlacement body b = b-25 by simp [decodePlacement, hb]]
+    omega
+  · by_cases hb : b < 30
+    · have hlt := small b hb
+      rw [show decodePlacement body a = a-25 by simp [decodePlacement, ha]]
+      omega
+    · simp only [decodePlacement, if_neg ha, if_neg hb]
+      omega
+
+/-- The selected two positions distinguish each ordered pair of families. -/
+private def probe (i j : Fin 5) : ℕ × ℕ :=
+  match i.val, j.val with
+  | 0, 1 => (6, 13)
+  | 0, 2 => (6, 7)
+  | 0, 3 => (0, 1)
+  | 0, 4 => (6, 13)
+  | 1, 2 => (6, 7)
+  | 1, 3 => (0, 1)
+  | 1, 4 => (7, 47)
+  | 2, 3 => (0, 1)
+  | 2, 4 => (6, 7)
+  | _, _ => (0, 1)
+
+private def separatesAt (i j : Fin 5) (p q : ℕ) : Bool :=
+  match (placement i)[p]?, (placement i)[q]?, (placement j)[p]?, (placement j)[q]? with
+  | some a, some a', some b, some c => a == a' && b != c && (30 ≤ b || 30 ≤ c)
+  | _, _, _, _ => false
+
+private theorem probeDistinguishes (i j : Fin 5) (h : i < j) :
+    let (p, q) := probe i j
+    separatesAt i j p q ∨ separatesAt j i p q := by
+  have hcheck : ∀ i j : Fin 5, i < j →
+      let (p, q) := probe i j
+      separatesAt i j p q ∨ separatesAt j i p q := by
+    decide +kernel
+  exact hcheck i j h
+
+private theorem separatesAt_ne {i j : Fin 5} {p q : ℕ}
+    (hs : separatesAt i j p q) {left right : List ℕ}
+    (hl : left.length = 30) (hr : right.length = 30)
+    (hb : ∀ a ∈ right, a < 5) :
+    canonical (splitTemplate i left 5 6 7 8) ≠ canonical (splitTemplate j right 5 6 7 8) := by
+  unfold separatesAt at hs
+  split at hs
+  · rename_i a a' b c hp hq hu hv
+    simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, bne_iff_ne,
+      decide_eq_true_eq] at hs
+    obtain ⟨⟨heq, hne⟩, hmark⟩ := hs
+    subst a'
+    have hleft : (splitTemplate i left 5 6 7 8)[p]? =
+        (splitTemplate i left 5 6 7 8)[q]? := by
+      rw [← placement_map i left hl, List.getElem?_map, List.getElem?_map, hp, hq]
+    have hright : (splitTemplate j right 5 6 7 8)[p]? ≠
+        (splitTemplate j right 5 6 7 8)[q]? := by
+      rw [← placement_map j right hr, List.getElem?_map, List.getElem?_map, hu, hv]
+      exact fun he => decodePlacement_distinct right hr hb hne hmark (Option.some.inj he)
+    intro he
+    obtain ⟨f, hf, _⟩ := canonical_eq_relabel he
+    apply hright
+    rw [← hf, List.getElem?_map, List.getElem?_map, hleft]
+  · contradiction
+theorem splitTemplate_canonical_ne {i j : Fin 5} (h : i < j) {left right : List ℕ}
+    (hl : left.length = 30) (hr : right.length = 30)
+    (hb : ∀ a ∈ left, a < 5) (hb' : ∀ a ∈ right, a < 5) :
+    canonical (splitTemplate i left 5 6 7 8) ≠ canonical (splitTemplate j right 5 6 7 8) := by
+  have hs := probeDistinguishes i j h
+  change separatesAt i j (probe i j).1 (probe i j).2 ∨
+    separatesAt j i (probe i j).1 (probe i j).2 at hs
+  rcases hs with hs | hs
+  · exact separatesAt_ne hs hl hr hb'
+  · exact Ne.symm (separatesAt_ne hs hr hl hb)
+
+end A394819
