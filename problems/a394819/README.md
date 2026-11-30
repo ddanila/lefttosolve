@@ -2144,3 +2144,11 @@ lint with the same 24-pair certificate data. The full checker
 was killed at the 6 GiB cap after 20 min 58 s. The source-mask
 equality still uses one kernel decision over all duplicate
 pairs.
+
+The isolated width-seven source-mask equality passed in
+13.89 s with a 2.4 GiB charged peak when it composed the
+chunk masks with a fold. The direct flattened calculation
+passed in 14.46 s with a 2.6 GiB charged peak on the same data.
+The resulting 523,810-byte standalone version passed official
+lint and is running under the 6 GiB cap. Its SHA-256 is
+`fe0fdf8525ff6198e5bf2ada30352f252b17d4eab218caea70ca8414b8d7a5fb`.
