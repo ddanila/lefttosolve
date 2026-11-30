@@ -1,6 +1,7 @@
 """Emit a Lean cover certificate for the paired Faro table at widths six and seven."""
 
 import argparse
+from itertools import product
 
 from check import canonical, faro, patterns
 from check_width_classes import tree_images
@@ -20,10 +21,32 @@ def emit_pair_bucket(name, pairs, literal_keys):
         print(f"  (decodePackedKeyChunk {len(words[0])} {len(words)} {encode_chunk(words)}){dot}")
 
 
-def emit_cover(bound, modulus, literal_keys, reverse, split_checks, rotation_splits):
+def split_slots(i, j, rows):
+    targets = rows[i + j]
+    positions = {pair: slot for bucket in targets for slot, pair in enumerate(bucket)}
+    lefts = [pair for bucket in rows[i] for pair in bucket]
+    rights = [pair for bucket in rows[j] for pair in bucket]
+    can_shuffle = i % j == 0 or j % i == 0
+    slots = []
+    for left, right in product(lefts, rights):
+        shifted = tuple(bytes(label + i for label in word) for word in right)
+        slots.append(positions[tuple(a + b for a, b in zip(left, shifted, strict=True))])
+        if can_shuffle:
+            slots.append(positions[tuple(canonical(faro(a, b)) for a, b in zip(left, shifted, strict=True))])
+    radix = max(2, max(map(len, targets)))
+    payload = 0
+    for slot in reversed(slots):
+        payload = payload * radix + slot
+    return radix, len(slots), payload
+
+
+def emit_cover(bound, modulus, literal_keys, reverse, split_checks, rotation_splits, witness_slots):
     width, right_width = (7, 6) if reverse else (6, 7)
     namespace = f"FaroCover{width}To{right_width}N{bound}"
     print("import FaroEightSplitBuckets" if rotation_splits else "import FaroPackedPairCoverage")
+    if witness_slots:
+        print("import FaroPackedPairWitness")
+    rows = [[]]
     print(f"import FaroPackedCheckpoint\nopen A394819\nnamespace {namespace}")
     for n in range(1, bound + 1):
         buckets = [set() for _ in range(modulus)]
@@ -33,12 +56,15 @@ def emit_cover(bound, modulus, literal_keys, reverse, split_checks, rotation_spl
             pair = canonical(left), canonical(right)
             buckets[pack(pair[1]) % modulus].add(pair)
         names = []
+        ordered_buckets = []
         for b, pairs in enumerate(buckets):
             name = f"bucket{n}_{b}" if pairs else "[]"
-            if pairs:
-                ordered = sorted(pairs, key=lambda pair: (pack(pair[1]), pack(pair[0])))
+            ordered = sorted(pairs, key=lambda pair: (pack(pair[1]), pack(pair[0])))
+            ordered_buckets.append(ordered)
+            if ordered:
                 emit_pair_bucket(name, ordered, literal_keys)
             names.append(name)
+        rows.append(ordered_buckets)
         print(f"private def buckets{n} : Array (List PackedPair) := #[{', '.join(names)}]")
 
     print("private def buckets : Nat → Array (List PackedPair)")
@@ -54,9 +80,16 @@ set_option maxHeartbeats 0
     if split_checks:
         for blocks in range(2, bound + 1):
             for i in range(1, blocks):
+                j = blocks - i
                 print(f"""private theorem split_{blocks}_{i} :
-    pairSplitCovered {width} {right_width} {i} {blocks-i} {modulus}
-      chunks (buckets {blocks}) = true := by decide +kernel""")
+    pairSplitCovered {width} {right_width} {i} {j} {modulus}
+      chunks (buckets {blocks}) = true :=""")
+                if witness_slots:
+                    radix, count, payload = split_slots(i, j, rows)
+                    print(f"""  pairSplitCovered_of_slots {width} {right_width} {i} {j} {modulus}
+    chunks (buckets {blocks}) (decodePairSlots {radix} {count} {payload:#x}) (by decide +kernel)""")
+                else:
+                    print("  by decide +kernel")
     print(f"""private theorem covered (n : Nat) (hn : n+2 ≤ {bound}) :
     pairRowCovered {width} {right_width} n {modulus} chunks (buckets (n+2)) = true := by
   have h : n ≤ {bound-2} := by omega""")
@@ -119,10 +152,12 @@ if __name__ == "__main__":
     parser.add_argument("--split-checks", action="store_true")
     parser.add_argument("--rotation-splits", action="store_true",
                         help="check the eight-block rotation splits over width six")
+    parser.add_argument("--witness-slots", action="store_true",
+                        help="check each split using proposed bucket positions")
     args = parser.parse_args()
     if args.modulus < 1:
         parser.error("modulus must be positive")
     if args.rotation_splits and (args.blocks != 8 or not args.reverse):
         parser.error("rotation splits require eight blocks and --reverse")
     emit_cover(args.blocks, args.modulus, args.literal_keys, args.reverse,
-               args.split_checks, args.rotation_splits)
+               args.split_checks or args.witness_slots, args.rotation_splits, args.witness_slots)

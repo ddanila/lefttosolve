@@ -764,3 +764,13 @@ remains the expensive step, and the reverse source is over 1 MB
 even with compressed keys.
 The matching forward data also passed the uniqueness check in
 all 509 buckets.
+
+`--witness-slots` emits a packed position for each candidate's
+entry in its target bucket. Lean checks that the position exists
+and contains the exact pair, and that the witness list covers all
+candidates. The four-block certificate passed end to end. The
+full 1,058-candidate forward 4-by-4 split at eight blocks passed
+locally in 67.28 s at 16.66 GiB. A 32-candidate rectangle from the
+same split passed in 22.22 s at 7.34 GiB, including the large
+target table. The complete eight-block cover still needs the
+other splits and the reverse direction.
