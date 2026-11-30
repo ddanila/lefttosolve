@@ -1709,3 +1709,10 @@ nine-block evaluator agrees for every ordinal. The staged
 modules took 8.87 s and 8.84 s and use only the three standard
 Lean axioms. The running nine-block batches still use the
 original candidate chunks.
+
+The first 480 index-by-index comparisons between compact and
+literal width-six child keys passed in 14.72 s. The remaining
+comparisons at both widths are queued in 38 modules, with each
+kernel check covering at most 96 entries. Successful assembly
+would transfer the existing nine-block checks to the compact
+lookup without repeating their join comparisons.
