@@ -1369,3 +1369,12 @@ combines the within-split formula with the preceding-split offset.
 It applies to arbitrary supplied child arrays. The remaining bridge
 must connect those arrays and their ordinals to the packed
 enumerator's candidate lists.
+
+Lean verifies that the output of `packedCandidates` is contained
+in the global ordinal range when every packed child row is
+contained in the corresponding ordinal decoder array. This
+connects the ordinary enumerator to the ordinal certificate in
+the coverage direction. The converse and concrete child-row
+identification remain open. A temporary-filesystem quota prevented
+six width-seven batch artifacts from being written. Those batches
+were queued again with outputs on the workspace filesystem.
