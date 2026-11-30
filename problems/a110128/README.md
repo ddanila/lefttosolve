@@ -89,3 +89,8 @@ Reducing them modulo 1,000,000,007 preserves every leading
 coefficient and gives a polynomial gcd of degree zero. This
 rules out lowering the degree by canceling a common scalar
 polynomial. [Maple package](https://sites.math.rutgers.edu/~zeilberg/tokhniot/ResPermsRM.txt)
+
+Parsing the Maple operator by shift and power of `n` gives an
+exact match for all 25 coefficient lists in the merged statement.
+The degree discrepancy in the postscript therefore does not
+identify a second operator in the accompanying package.
