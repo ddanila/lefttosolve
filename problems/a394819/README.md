@@ -974,3 +974,11 @@ at 6.51 GiB after preventing the assembly tactic from unfolding the
 individual tally computations. The width-six checkpoint through
 seven blocks also compiled as a reusable module in 102.02 s at
 18.29 GiB. The width-seven final contribution assembly is in progress.
+
+The local assembly verified the exact width-seven 2-by-7
+contribution of 1,498 in 5.57 s at 6.51 GiB. It links the suffix
+tally to the certified row and applies the separating-cut criterion.
+The width-six eight-block row is being checked by split. Lean
+verifies that the candidate membership test depends only on the
+certified smaller rows, so the eight-block proof can repartition
+those rows without repeating their certification.

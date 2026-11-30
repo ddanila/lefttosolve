@@ -33,6 +33,22 @@ theorem mem_packedRectangles (chunks : Array (List (List ℕ))) (n width key : �
     exact ⟨_, ⟨k,hk,lb,hlb,rb,hrb,rfl⟩,
       (mem_packedRectangle _ _ _ _ _ _).mpr ⟨left,hl,right,hr,hj⟩⟩
 
+/-- A rectangle check can use a different partition of the certified prefix rows. -/
+theorem packedCandidates_mem_congr {width n : ℕ} (rows other : Array (List ℕ))
+    (hrows : ∀ i, 0 < i → i ≤ n+1 → ∀ key, key ∈ rows[i]! ↔ key ∈ other[i]!)
+    (key : ℕ) :
+    key ∈ packedCandidates rows n width ↔ key ∈ packedCandidates other n width := by
+  simp only [packedCandidates, List.mem_flatMap, List.mem_range]
+  apply exists_congr
+  intro k
+  apply and_congr_right
+  intro hk
+  have hi : 0 < k+1 := by omega
+  have hib : k+1 ≤ n+1 := by omega
+  have hj : 0 < n+2-(k+1) := by omega
+  have hjb : n+2-(k+1) ≤ n+1 := by omega
+  simp only [hrows _ hi hib, hrows _ hj hjb]
+
 /-- Certify the next row from the union of the checked rectangles. -/
 theorem checkpointRow_of_rectangles (chunks : Array (List (List ℕ))) (n width : ℕ)
     (previous : Array (List ℕ)) (hprevious : ∀ i : ℕ, (chunks[i]!).flatten = previous[i]!)
