@@ -400,3 +400,11 @@ statement. A direct width-six kernel check reached 13,561,344 KiB
 RSS after 27 seconds and was stopped. Packing reduces intermediate
 data but still requires a decomposed numerical certificate at nine
 blocks.
+
+`FaroPackedBatches.lean` proves that the packed count is the sum
+of residue-bucket sizes computed from a certified checkpoint.
+It also proves membership for separately inserted input chunks.
+Lean checked the full checkpoint-to-total workflow at four blocks
+and one 64-key width-six chunk at nine blocks. The latter used
+7,134,348 KiB RSS in 14.85 seconds. The large checkpoint and the
+assembly of all nine-block chunks remain uncertified.

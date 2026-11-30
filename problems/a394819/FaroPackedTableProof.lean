@@ -40,24 +40,24 @@ private theorem packedJoinTable_entry (width n j : ℕ) (hj : j ≤ n) :
         rw [packedJoinTable.eq_3, Array.getElem?_push_lt hlt]
         rw [getElem?_pos (packedJoinTable width (n+1)) j hlt]
 
-private def packedCandidates (previous : Array (List ℕ)) (n width : ℕ) : List ℕ :=
+def packedCandidates (previous : Array (List ℕ)) (n width : ℕ) : List ℕ :=
   (List.range (n+1)).flatMap fun k =>
     let i := k+1
     let j := n+2-i
     previous[i]!.flatMap fun left =>
       previous[j]!.flatMap fun right => packedJoin width i j left right
 
-private def collectKeys (keys : List ℕ) : Std.TreeSet ℕ :=
+def collectKeys (keys : List ℕ) : Std.TreeSet ℕ :=
   keys.foldl (fun seen key => seen.insert key) {}
 
-private theorem packedJoinTable_last (width n : ℕ) :
+theorem packedJoinTable_last (width n : ℕ) :
     (packedJoinTable width (n+2))[n+2]! =
       (collectKeys (packedCandidates (packedJoinTable width (n+1)) n width)).toList := by
   rw [packedJoinTable.eq_3]
   simp only [getElem!_def, Array.getElem?_push, packedJoinTable_size, if_true,
     collectKeys, packedCandidates, List.foldl_flatMap]
 
-private theorem mem_collectKeys (keys : List ℕ) (key : ℕ) :
+theorem mem_collectKeys (keys : List ℕ) (key : ℕ) :
     key ∈ (collectKeys keys).toList ↔ key ∈ keys := by
   have h (rest : List ℕ) (seen : Std.TreeSet ℕ) :
       key ∈ rest.foldl (fun s k => s.insert k) seen ↔ key ∈ seen ∨ key ∈ rest := by
@@ -141,7 +141,7 @@ theorem mem_packedJoinTable {width : ℕ} (hw : 0 < width) (n : ℕ) (hn : 0 < n
             · rw [hi', hj', packedJoin_of_full hw hi hj (by omega) hl hr]
               exact List.mem_map_of_mem hm
 
-private theorem packedJoinTable_nodup (width n : ℕ) :
+theorem packedJoinTable_nodup (width n : ℕ) :
     ((packedJoinTable width n)[n]!).Nodup := by
   cases n with
   | zero => simp [packedJoinTable]

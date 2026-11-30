@@ -51,7 +51,7 @@ theorem distinctPatterns_filter_perm (words : List (List ℕ)) (p : List ℕ →
   intro word
   simp only [List.mem_filter, mem_distinctPatterns]
 
-private theorem sum_filter_lengths (words : List (List ℕ)) (f : List ℕ → ℕ)
+theorem sum_filter_lengths {α : Type*} (words : List α) (f : α → ℕ)
     {modulus : ℕ} (hf : ∀ word, f word < modulus) :
     (∑ b ∈ Finset.range modulus, (words.filter fun w => f w == b).length) =
       words.length := by
