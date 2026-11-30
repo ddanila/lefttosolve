@@ -1777,3 +1777,11 @@ omitted ordinal and point to retained representatives. This
 reduces width-seven child coverage to checks on the encoded data.
 The chunked width-six count independently passed at 41,430 with
 only the three standard Lean axioms.
+
+For the compact width-seven child certificate, Lean checked the
+representative and duplicate-source masks through eight blocks.
+They cover every join ordinal, and every duplicate target belongs
+to the corresponding representative row. The recursive evaluator
+also verified equality for the first 96 eight-block duplicate
+pairs. The full equality check covers 4,241 pairs across the
+child rows.
