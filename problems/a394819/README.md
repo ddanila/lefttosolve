@@ -522,3 +522,9 @@ word. The root mask determines the two children up to relabeling.
 The test canonicalizes those children, checks them against the
 generated tables, and reconstructs the word. This lets us check for
 an alternate root without enumerating pairs of expressions.
+
+For a fixed legal root, Lean proves that every pair of canonical
+children contributes a distinct word. Filtering that list with a
+second root test therefore counts the intersection exactly. As a
+kernel check, the two singleton shuffle roots at three blocks share
+one word at each width.

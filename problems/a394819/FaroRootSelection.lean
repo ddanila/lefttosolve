@@ -79,6 +79,48 @@ def canonicalRootOutput (i : ℕ) (shuffle : Bool) (left right : List ℕ) : Lis
   let shifted := right.map (· + i)
   if shuffle then canonical (faro left shifted) else left ++ shifted
 
+/-- The recovered children agree with the inputs used to build the root. -/
+theorem canonicalRoot_children {width i j : ℕ} (hw : 0 < width) (hi : 0 < i) (hj : 0 < j)
+    (shuffle : Bool) (hd : shuffle = true → i ∣ j ∨ j ∣ i)
+    {left right : List ℕ} (hl : left ∈ canonicalFullWords i width)
+    (hr : right ∈ canonicalFullWords j width) :
+    let word := canonicalRootOutput i shuffle left right
+    let mask := rootMask i j width shuffle
+    canonical (selectByMask word mask 0) = left ∧
+      canonical (selectByMask word mask 1) = right := by
+  let shifted := right.map (· + i)
+  have hllen := fullLabelWords_length hw hl.1
+  have hrlen : shifted.length = j*width := by
+    simpa only [shifted, List.length_map] using fullLabelWords_length hw hr.1
+  have hdisj : left.Disjoint shifted := by
+    intro a ha hb
+    obtain ⟨b, _, rfl⟩ := List.mem_map.mp hb
+    have := generated_label_lt hw hl.1.1 ha
+    omega
+  let word := canonicalRootOutput i shuffle left right
+  have he : word = canonicalRootOutput i shuffle left right := rfl
+  have hmem : word ∈ joinPatterns i j left right := by
+    rw [he]
+    cases shuffle
+    · by_cases h : i ∣ j ∨ j ∣ i <;> simp [canonicalRootOutput, joinPatterns, h]
+    · have h := hd rfl
+      simp [canonicalRootOutput, joinPatterns, h]
+  have hfull := joinPatterns_canonicalFullWords hw hl hr hmem
+  have hraw : word = canonical (if shuffle then faro left shifted else left ++ shifted) := by
+    cases shuffle
+    · exact hfull.2.symm.trans (congrArg canonical he)
+    · exact he
+  have hdiv (hs : shuffle = true) : left.length ∣ shifted.length ∨ shifted.length ∣ left.length := by
+    rw [hllen, hrlen, Nat.mul_dvd_mul_iff_right hw, Nat.mul_dvd_mul_iff_right hw]
+    exact hd hs
+  have hrec := canonical_root_select hllen hrlen
+    (hllen ▸ Nat.mul_pos hi hw) (hrlen ▸ Nat.mul_pos hj hw) hdisj shuffle hdiv
+  dsimp only at hrec
+  rw [← hraw] at hrec
+  have hright : canonical shifted = right := by
+    exact (canonical_map (· + i) (fun _ _ h => Nat.add_right_cancel h) right).trans hr.2
+  exact ⟨hrec.1.trans hl.2, hrec.2.trans hright⟩
+
 /-- A proposed root can be verified using just its two extracted words. -/
 theorem canonicalRoot_recoverable {width i j : ℕ} (hw : 0 < width) (hi : 0 < i) (hj : 0 < j)
     (shuffle : Bool) (hd : shuffle = true → i ∣ j ∨ j ∣ i) (word : List ℕ) :
@@ -92,37 +134,9 @@ theorem canonicalRoot_recoverable {width i j : ℕ} (hw : 0 < width) (hi : 0 < i
   dsimp only
   constructor
   · rintro ⟨left, hl, right, hr, he⟩
-    let shifted := right.map (· + i)
-    have hllen := fullLabelWords_length hw hl.1
-    have hrlen : shifted.length = j*width := by
-      simpa only [shifted, List.length_map] using fullLabelWords_length hw hr.1
-    have hdisj : left.Disjoint shifted := by
-      intro a ha hb
-      obtain ⟨b, _, rfl⟩ := List.mem_map.mp hb
-      have := generated_label_lt hw hl.1.1 ha
-      omega
-    have hmem : word ∈ joinPatterns i j left right := by
-      rw [he]
-      cases shuffle
-      · by_cases h : i ∣ j ∨ j ∣ i <;> simp [canonicalRootOutput, joinPatterns, h]
-      · have h := hd rfl
-        simp [canonicalRootOutput, joinPatterns, h]
-    have hfull := joinPatterns_canonicalFullWords hw hl hr hmem
-    have hraw : word = canonical (if shuffle then faro left shifted else left ++ shifted) := by
-      cases shuffle
-      · exact hfull.2.symm.trans (congrArg canonical he)
-      · exact he
-    have hdiv (hs : shuffle = true) : left.length ∣ shifted.length ∨ shifted.length ∣ left.length := by
-      rw [hllen, hrlen, Nat.mul_dvd_mul_iff_right hw, Nat.mul_dvd_mul_iff_right hw]
-      exact hd hs
-    have hrec := canonical_root_select hllen hrlen
-      (hllen ▸ Nat.mul_pos hi hw) (hrlen ▸ Nat.mul_pos hj hw) hdisj shuffle hdiv
-    dsimp only at hrec
-    rw [← hraw] at hrec
-    have hright : canonical shifted = right := by
-      exact (canonical_map (· + i) (fun _ _ h => Nat.add_right_cancel h) right).trans hr.2
-    rw [hrec.1, hrec.2, hl.2, hright]
-    exact ⟨hl, hr, he⟩
+    have hrec := canonicalRoot_children hw hi hj shuffle hd hl hr
+    rw [he, hrec.1, hrec.2]
+    exact ⟨hl, hr, rfl⟩
   · rintro ⟨hl, hr, he⟩
     exact ⟨_, hl, _, hr, he⟩
 
