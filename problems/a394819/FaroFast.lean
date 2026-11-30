@@ -112,6 +112,78 @@ private theorem weave_prefix (ratio : ℕ) (shortFirst : Bool) (card : ℕ)
   rw [← hp, List.take_append_length, List.drop_append_length, hp]
   cases shortFirst <;> simp [List.append_assoc]
 
+private theorem weaveSequential_inputs (ratio : ℕ) (shortFirst : Bool)
+    {short long short' long' : List ℕ} (hs : short.length = short'.length)
+    (hl : long.length = short.length * ratio) (hl' : long'.length = short'.length * ratio)
+    (he : weaveSequential ratio shortFirst short long =
+      weaveSequential ratio shortFirst short' long') :
+    short = short' ∧ long = long' := by
+  induction short generalizing short' long long' with
+  | nil =>
+    have hs' : short' = [] := List.length_eq_zero_iff.mp (by simpa using hs.symm)
+    subst short'
+    exact ⟨rfl, (List.length_eq_zero_iff.mp (by simpa using hl)).trans
+      (List.length_eq_zero_iff.mp (by simpa using hl')).symm⟩
+  | cons a short ih =>
+    cases short' with
+    | nil => simp at hs
+    | cons a' short' =>
+      have ht : short.length = short'.length := by simpa using hs
+      have hlen : long.length = short.length * ratio + ratio := by
+        simpa only [List.length_cons, Nat.succ_mul] using hl
+      have hlen' : long'.length = short'.length * ratio + ratio := by
+        simpa only [List.length_cons, Nat.succ_mul] using hl'
+      have htake : (long.take ratio).length = ratio := List.length_take_of_le (by omega)
+      have htake' : (long'.take ratio).length = ratio := List.length_take_of_le (by omega)
+      have hdrop : (long.drop ratio).length = short.length * ratio := by
+        rw [List.length_drop, hlen]
+        omega
+      have hdrop' : (long'.drop ratio).length = short'.length * ratio := by
+        rw [List.length_drop, hlen']
+        omega
+      have hsplit := List.take_append_drop ratio long
+      have hsplit' := List.take_append_drop ratio long'
+      rw [← hsplit, ← hsplit', weave_prefix _ _ _ _ _ _ htake,
+        weave_prefix _ _ _ _ _ _ htake'] at he
+      have hprefixLen :
+          (if shortFirst then a :: long.take ratio else long.take ratio ++ [a]).length =
+            (if shortFirst then a' :: long'.take ratio else long'.take ratio ++ [a']).length := by
+        cases shortFirst <;> simp [htake, htake']
+      obtain ⟨hprefix, htail⟩ := List.append_inj he hprefixLen
+      obtain ⟨hc, hchunk⟩ : a = a' ∧ long.take ratio = long'.take ratio := by
+        cases shortFirst with
+        | false =>
+          simp only [Bool.false_eq_true, if_false] at hprefix
+          obtain ⟨hchunk, hcard⟩ := List.append_inj hprefix (htake.trans htake'.symm)
+          exact ⟨List.singleton_inj.mp hcard, hchunk⟩
+        | true => exact List.cons.inj hprefix
+      obtain ⟨hst, hlt⟩ := ih ht hdrop hdrop' htail
+      exact ⟨by rw [hc, hst], hsplit.symm.trans ((congrArg₂ (· ++ ·) hchunk hlt).trans hsplit')⟩
+
+/-- At fixed positive divisible lengths, the shuffle determines both inputs. -/
+theorem faro_eq_inputs {left right left' right' : List ℕ}
+    (hl : 0 < left.length) (hr : 0 < right.length)
+    (hle : left.length = left'.length) (hre : right.length = right'.length)
+    (hd : left.length ∣ right.length ∨ right.length ∣ left.length)
+    (he : faro left right = faro left' right') : left = left' ∧ right = right' := by
+  rw [← faroSequential_eq, ← faroSequential_eq] at he
+  by_cases h : left.length ≤ right.length
+  · have hd' : left.length ∣ right.length := by
+      rcases hd with hd | hd
+      · exact hd
+      · rw [le_antisymm h (Nat.le_of_dvd hl hd)]
+    have hlen := (Nat.mul_div_cancel' hd').symm
+    have hlen' : right'.length = left'.length * (right.length / left.length) := by
+      rwa [← hle, ← hre]
+    simp only [faroSequential, if_pos h, ← hle, ← hre] at he
+    exact weaveSequential_inputs _ true hle hlen hlen' he
+  · have hd' : right.length ∣ left.length := hd.resolve_left (fun hd => h (Nat.le_of_dvd hr hd))
+    have hlen := (Nat.mul_div_cancel' hd').symm
+    have hlen' : left'.length = right'.length * (left.length / right.length) := by
+      rwa [← hle, ← hre]
+    simp only [faroSequential, if_neg h, ← hle, ← hre] at he
+    exact (weaveSequential_inputs _ false hre hlen hlen' he).symm
+
 private theorem weave_twice_prefix (ratio : ℕ) (shortFirst : Bool) (a b : ℕ)
     (outer inner piece long : List ℕ) (hp : piece.length = ratio) :
     weaveSequential (ratio+1) shortFirst (a :: outer)
