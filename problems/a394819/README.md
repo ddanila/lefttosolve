@@ -1246,3 +1246,9 @@ Other rejections use 40 bits. Both widths use 65,493 hexadecimal
 digits in total, including the dictionaries, before Lean source
 overhead. The decoder and its kernel memory use remain to be tested
 in Lean.
+
+The shared Lean decoder in `FaroShuffleDecisionEncoding.lean`
+passed the width-six 192-candidate batch with 24-entry checks.
+It took 14.94 s and peaked at 7,183,304 KiB RSS. The decoder
+feeds the same verified decision checker and survivor tally.
+These measurements cover one batch with imported dependencies.
