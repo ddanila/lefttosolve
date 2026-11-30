@@ -153,24 +153,42 @@ theorem next_lt_of_card_gaps {n b : ℕ} (h : n < (gaps n (a n) b).card) :
   rw [a_succ_count] at hm
   omega
 
+theorem reflected_gaps {n lo hi : ℕ} (hhi : hi ≤ prefixSum n) :
+    (gaps n lo hi).image (prefixSum n - ·) =
+      gaps n (prefixSum n - hi) (prefixSum n - lo) := by
+  ext x
+  constructor
+  · intro hx
+    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨hl, hu, hg⟩ := mem_gaps.mp hy
+    have hs : y ≤ prefixSum n := by omega
+    exact mem_gaps.mpr ⟨by omega, by omega,
+      fun hm => hg ((mem_subsetSums_reflect_iff hs).mp hm)⟩
+  · intro hx
+    obtain ⟨hl, hu, hg⟩ := mem_gaps.mp hx
+    have hs : x ≤ prefixSum n := by omega
+    refine Finset.mem_image.mpr ⟨prefixSum n - x, ?_, by omega⟩
+    exact mem_gaps.mpr ⟨by omega, by omega,
+      fun hm => hg ((mem_subsetSums_reflect_iff hs).mp hm)⟩
+
+theorem reflected_gaps_card {n lo hi : ℕ} (hhi : hi ≤ prefixSum n) :
+    (gaps n (prefixSum n - hi) (prefixSum n - lo)).card =
+      (gaps n lo hi).card := by
+  rw [← reflected_gaps hhi]
+  apply Finset.card_image_of_injOn
+  intro x hx y hy hxy
+  have hx' := (mem_gaps.mp (Finset.mem_coe.mp hx)).2.1
+  have hy' := (mem_gaps.mp (Finset.mem_coe.mp hy)).2.1
+  change prefixSum n - x = prefixSum n - y at hxy
+  omega
+
 theorem reflected_card_le {n c : ℕ} (hshort : 2 * a n < prefixSum n) :
     (gaps n c (a n)).card ≤ (gaps n (a n) (prefixSum n - c)).card := by
-  let reflected := (gaps n c (a n)).image (prefixSum n - ·)
-  have hinj : Set.InjOn (prefixSum n - ·) ↑(gaps n c (a n)) := by
-    intro x hx y hy he
-    have hx' := (mem_gaps.mp (Finset.mem_coe.mp hx)).2.1
-    have hy' := (mem_gaps.mp (Finset.mem_coe.mp hy)).2.1
-    change prefixSum n - x = prefixSum n - y at he
-    omega
-  have hc : reflected.card = (gaps n c (a n)).card := Finset.card_image_of_injOn hinj
-  rw [← hc]
+  rw [← reflected_gaps_card (by omega : a n ≤ prefixSum n)]
   apply Finset.card_le_card
   intro m hm
-  obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hm
-  obtain ⟨hlo, hhi, hmiss⟩ := mem_gaps.mp ht
-  have hsum : t ≤ prefixSum n := by omega
-  exact mem_gaps.mpr ⟨by omega, by omega,
-    fun h => hmiss ((mem_subsetSums_reflect_iff hsum).mp h)⟩
+  obtain ⟨hlo, hhi, hmiss⟩ := mem_gaps.mp hm
+  exact mem_gaps.mpr ⟨by omega, hhi, hmiss⟩
 
 theorem reflected_next_lt {n c : ℕ} (hshort : 2 * a n < prefixSum n)
     (hc : n < (gaps n c (a n)).card) : a (n + 1) < prefixSum n - c :=
@@ -260,5 +278,38 @@ theorem baseline_update (n : ℕ) (hn : 6 ≤ n) :
   have h := baseline_update_of_short (n := n - 2) (by omega)
   rw [show n - 2 + 2 = n by omega, show n - 2 + 3 = n + 1 by omega] at h
   exact h (short_stage n hn)
+
+noncomputable def middleGaps (n : ℕ) : Finset ℕ :=
+  gaps n (a n) (prefixSum n - a n)
+
+theorem improved_update_of_middle {n : ℕ} (hn : 6 ≤ n)
+    (hmid : 2 ≤ (middleGaps n).card) :
+    a (n + 1) < prefixSum n - a (n - 1) := by
+  have hs := short_stage n hn
+  have hmono : a (n - 1) < a n := a_strictMono (by omega)
+  let upper := gaps n (prefixSum n - a n) (prefixSum n - a (n - 1))
+  have hu : upper.card = n - 1 := by
+    dsimp only [upper]
+    rw [reflected_gaps_card (by omega : a n ≤ prefixSum n)]
+    have he : n - 1 + 1 = n := by omega
+    have hstable := gaps_succ_of_le (n := n - 1) (lo := a (n - 1)) (hi := a n)
+      (by rw [he])
+    rw [he] at hstable
+    rw [hstable]
+    simpa only [he] using card_gaps_consecutive (n - 1)
+  have hd : Disjoint (middleGaps n) upper := by
+    apply Finset.disjoint_left.mpr
+    intro x hx hy
+    exact (not_lt_of_ge (mem_gaps.mp hx).2.1.le) (mem_gaps.mp hy).1
+  have hsub : middleGaps n ∪ upper ⊆ gaps n (a n) (prefixSum n - a (n - 1)) := by
+    intro x hx
+    rcases Finset.mem_union.mp hx with hx | hx
+    · obtain ⟨hl, hu, hg⟩ := mem_gaps.mp hx
+      exact mem_gaps.mpr ⟨hl, by omega, hg⟩
+    · obtain ⟨hl, hu, hg⟩ := mem_gaps.mp hx
+      exact mem_gaps.mpr ⟨by omega, hu, hg⟩
+  have hc := Finset.card_le_card hsub
+  rw [Finset.card_union_of_disjoint hd, hu] at hc
+  exact next_lt_of_card_gaps (by omega)
 
 end A343017

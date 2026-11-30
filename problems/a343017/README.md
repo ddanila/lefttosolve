@@ -194,3 +194,10 @@ the union rule after appending a term, the middle-interval
 membership criterion, strict increase, and the exact
 `Nat.count` rank of the next term. The finite gap-selection
 arguments and block induction still need Lean proofs.
+
+Lean now verifies the published reflection bound, including
+the six-term base case, and the strengthened update at any
+stage with at least two middle gaps. The reflection lemma
+identifies the exact finite set of reflected gaps and preserves
+its cardinality. The strengthened theorem depends only on
+`propext`, `Classical.choice`, and `Quot.sound`.
