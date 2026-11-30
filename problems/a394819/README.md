@@ -1819,3 +1819,8 @@ Run `python3 problems/a394819/generate_compact_ordinal_children.py 6`
 or pass `7` to generate the imported child module. For both
 widths, every encoded field matches the original certificate,
 and Lean compiled both regenerated modules.
+
+Run `python3 problems/a394819/generate_compact_ordinal_coverage.py`
+to reproduce the width-seven child duplicate witnesses. The
+generated module matches every original witness and mask, and
+Lean verified all seven mask theorems again from the output.
