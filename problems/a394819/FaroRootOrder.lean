@@ -536,4 +536,95 @@ theorem unpack_packedJoinTable_key {width blocks key : ℕ} (hw : 0 < width)
     unpack_pack (fun a ha => (generated_label_lt hw valid.1.1 ha).trans_le bound)]
   exact ⟨valid, rfl⟩
 
+/-- Membership and packed comparisons suffice to instantiate the
+word-level child hypotheses of the ordering checker. -/
+theorem checkOrdinalOrder_sound_of_packed_rows {width blocks : ℕ}
+    (hw : 0 < width) (blocksBound : blocks ≤ 16)
+    (rowSize : ℕ → ℕ) (keyAt : ℕ → ℕ → ℕ)
+    (childMember : ∀ size index, 0 < size → size < blocks → index < rowSize size →
+      keyAt size index ∈ (packedJoinTable width size)[size]!)
+    (childOrder : ∀ size first next, 0 < size → size < blocks →
+      first < next → next < rowSize size →
+      packedLexKey (size * width) (keyAt size first) <
+        packedLexKey (size * width) (keyAt size next))
+    {a b : ℕ} (checked : checkOrdinalOrder width blocks rowSize keyAt a b = true) :
+    packedLexKey (blocks * width) (packedJoinAtOrdinalWith width blocks rowSize keyAt a) <
+      packedLexKey (blocks * width) (packedJoinAtOrdinalWith width blocks rowSize keyAt b) := by
+  let wordAt (size index : ℕ) := unpackWord (size * width) (keyAt size index)
+  have valid (size index : ℕ) (positive : 0 < size) (smaller : size < blocks)
+      (inside : index < rowSize size) :
+      wordAt size index ∈ canonicalFullWords size width ∧
+        keyAt size index = packWord (wordAt size index) :=
+    unpack_packedJoinTable_key hw positive (by omega) (childMember size index positive smaller inside)
+  apply checkOrdinalOrder_sound hw blocksBound rowSize keyAt wordAt valid _ checked
+  intro size first next positive smaller ordered inside
+  obtain ⟨firstValid, firstEq⟩ := valid size first positive smaller (ordered.trans inside)
+  obtain ⟨nextValid, nextEq⟩ := valid size next positive smaller inside
+  have firstLength := fullLabelWords_length hw firstValid.1
+  have nextLength := fullLabelWords_length hw nextValid.1
+  apply lex_of_packedLexKey_lt (firstLength.trans nextLength.symm)
+  · exact fun x hx => (generated_label_lt hw firstValid.1.1 hx).trans_le (by omega)
+  · exact fun x hx => (generated_label_lt hw nextValid.1.1 hx).trans_le (by omega)
+  · rw [firstLength, nextLength, ← firstEq, ← nextEq]
+    exact childOrder size first next positive smaller ordered inside
+
+/-- Check each encoded row with structural comparisons justified by
+the checks on its smaller rows. The evaluator can use a proven cache. -/
+theorem ordinalEncodedRows_ordered {width limit : ℕ}
+    (hw : 0 < width) (limitBound : limit ≤ 16) (fields : Array (ℕ × ℕ × ℕ))
+    (evalKey : ℕ → ℕ → ℕ → ℕ)
+    (matching : ∀ blocks size index, 0 < size → size < blocks →
+      evalKey blocks size index = ordinalEncodedKeyAt width fields size size index)
+    (base : ordinalEncodedRowSize fields 1 = 1)
+    (sound : ∀ size, 0 < size → size ≤ limit →
+      ((ordinalEncodedRows width fields)[size]!).toList ⊆ (packedJoinTable width size)[size]!)
+    (checks : ∀ blocks, 1 < blocks → blocks ≤ limit →
+      (decodeOrdinalFields (fields[blocks]!).2.1 (fields[blocks]!).1 (fields[blocks]!).2.2).IsChain
+        (fun a b => checkOrdinalOrder width blocks (ordinalEncodedRowSize fields)
+          (evalKey blocks) a b = true)) :
+    ∀ blocks, 0 < blocks → blocks ≤ limit →
+      ((ordinalEncodedRow width fields blocks).map (packedLexKey (blocks * width))).IsChain (· < ·) := by
+  intro blocks
+  induction blocks using Nat.strong_induction_on with
+  | h blocks ih =>
+    intro positive bounded
+    by_cases small : blocks = 1
+    · subst blocks
+      simp [ordinalEncodedRow, base]
+    have nonbase : 1 < blocks := by omega
+    have evaluateEq :
+        packedJoinAtOrdinalWith width blocks (ordinalEncodedRowSize fields) (evalKey blocks) =
+          packedJoinAtOrdinalWith width blocks (ordinalEncodedRowSize fields)
+            (ordinalEncodedKeyAt width fields (blocks-1)) := by
+      funext ordinal
+      apply packedJoinAtOrdinalWith_key_congr
+      intro size pos smaller index
+      rw [matching blocks size index pos smaller]
+      exact ordinalEncodedKeyAt_fuel_irrelevant width fields size size (blocks-1)
+        (by omega) (by omega) index
+    let row := fields[blocks]!
+    rw [ordinalEncodedRow_eq width fields blocks nonbase row.1 row.2.1 row.2.2 rfl,
+      ← evaluateEq, List.map_map]
+    apply checkOrdinalOrder_chain_sound _ (checks blocks nonbase bounded)
+    intro a b checked
+    apply checkOrdinalOrder_sound_of_packed_rows hw (bounded.trans limitBound)
+      (ordinalEncodedRowSize fields) (evalKey blocks) _ _ checked
+    · intro size index pos smaller inside
+      rw [matching blocks size index pos smaller]
+      apply sound size pos (by omega)
+      rw [ordinalEncodedRows_entry, List.toList_toArray]
+      exact List.mem_map_of_mem (List.mem_range.mpr inside)
+    · intro size first next pos smaller ordered inside
+      rw [matching blocks size first pos smaller, matching blocks size next pos smaller]
+      have chain := ih size smaller pos (by omega)
+      have pairwise := List.isChain_iff_pairwise.mp chain
+      have firstBound : first < ((ordinalEncodedRow width fields size).map
+          (packedLexKey (size * width))).length := by
+        simpa [ordinalEncodedRow] using ordered.trans inside
+      have nextBound : next < ((ordinalEncodedRow width fields size).map
+          (packedLexKey (size * width))).length := by
+        simpa [ordinalEncodedRow] using inside
+      have order := List.pairwise_iff_getElem.mp pairwise first next firstBound nextBound ordered
+      simpa only [ordinalEncodedRow, List.getElem_map, List.getElem_range] using order
+
 end A394819

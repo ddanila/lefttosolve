@@ -1948,7 +1948,9 @@ that a checked batch is increasing. The eight-group cached sample
 took 6.49 seconds under the 6 GiB cap, compared with 13.09 seconds
 for direct comparisons with fixed-mask reversal. Lean can also
 recover the canonical child word from a genuine packed row key.
-The recursive child-row ordering certificate remains open.
+The recursive ordering theorem now uses those membership and order
+facts to justify the checks on the next row, and supports a proven
+key cache. It still needs concrete checks for the width-six rows.
 
 The capped timing diagnostic recorded 22 min 15 s for width-six
 ordering. It entered width-seven ordering before the diagnostic
