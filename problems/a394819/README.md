@@ -1464,3 +1464,11 @@ At width seven, splitting the 18 slice comparisons into two
 modules brought their peaks down to 7,195,756 and 7,278,012 KiB.
 Both eight-block chains also compiled using the ordinal
 certificate at row six. These are per-module measurements.
+
+Inlining the 48 generated stages of the width-six eight-block
+coverage chain produced a 296,014-byte Lean file with three local
+support imports. The single-process run reached Lean's 9,000 MB
+interpreter memory limit after 30.83 s at 9,217,116 KiB peak RSS.
+This experiment covers the eight-block chain alone. It shows that
+the memory figures from separately compiled modules do not carry
+over to a single file.
