@@ -1229,3 +1229,10 @@ Rejections store the split and four 12-bit witness positions.
 This reduced the 192-candidate module from 22,782 to 6,661 bytes.
 Lean checked the packed module in 10.63 s at 7,669,872 KiB peak
 RSS. The measurement still exceeds the standalone memory target.
+
+Checking each 96-entry list as four groups of 24 reduced the
+192-candidate packed benchmark to 7,198,176 KiB peak RSS in
+10.72 s. Lean combines the groups with `List.all_append` and
+checks that their concatenation is the original list by `rfl`.
+That is about 461 MiB less peak RSS than the unsplit packed
+benchmark. The measurement is for one imported batch.
