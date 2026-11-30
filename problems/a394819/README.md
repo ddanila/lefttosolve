@@ -1199,3 +1199,15 @@ timeout.
 A full width-seven module with 192 mixed decisions also passed
 using the new checker. The queued modules from group 21 onward
 use that checker and retain the same theorem consumed by the tallies.
+
+The complete staged Lean check passed. All 94 decision batches and
+94 tally batches verified. The exact 1-by-8 shuffle contributions
+are 6,614 and 6,700 at widths six and seven, respectively. The
+final assembly proves `patternCount 9 6 = 41430` and
+`patternCount 9 7 = 41430`, then derives
+`¬ (type_of% @OMA.S_oeis_a394819.main)` for the pending statement
+at head `5a82ffaddbd80cd3b2fe86bcea9b89e3eb23e941`.
+Its axiom audit lists only `propext`, `Classical.choice`, and
+`Quot.sound`. The assembly ran locally as a staged build. A
+standalone certificate within the official checker limits and the
+separate saturation assertion remain open.
