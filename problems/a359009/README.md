@@ -188,3 +188,9 @@ If the two support intersections P,Q lie strictly on opposite sides of one of th
 ## Exhaustive verification at n = 26
 
 Run the grid verifier with argument `26` to check the 2,168 disjoint noncrossing pair records, excluding antipodal diameters. It certifies 1,180 negative intersection discriminants and 962 exclusions by marked vertices on opposite sides of a radical axis. The other 26 records each have a blocker with opposite powers at the two circle intersections. Of those, 24 come from the complementary-gap family and the other two are a reflected pair. The geometric restrictions on shared endpoints, crossing chords, and the unit circle cover the omitted supports. The 26 neighboring-side digons therefore exhaust the faces with two edges at this order.
+
+The radial test has a division-free certificate. For the two supporting centers c,d, write K = |d|²−|c|², and let u be a unit direction of a radial grid line. With s = (d−c)·u, the point where that line meets the supports' radical axis is (K/s)u when s ≠ 0. The grid line strictly separates the intersection points if this point lies strictly inside the first support disk. Equivalently,
+
+    r²s² > |Ku−sc|².
+
+This test uses only signs of expressions in the original vertex coordinates and involves no intersection square roots. At n = 150 the four noncomplementary records left by the endpoint grid are (j,a,b) = (16,43,101), (16,65,123), (58,85,101), and (58,107,123), with supports (0,j) and (a,b). Rational interval evaluation verifies the inequality at grid angles 19t, 13t, 33t, and 83t respectively, with s bounded away from zero in each case.
