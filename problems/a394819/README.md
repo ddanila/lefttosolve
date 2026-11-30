@@ -1571,3 +1571,11 @@ Moving the eight-block duplicate checks inside one theorem
 reduced the width-six coverage file from 309,071 to 233,979
 bytes. The grouped variant still hit the local 6 GiB cgroup cap
 under default elaboration.
+
+An experimental kernel evaluator replaced the list search in
+canonicalization with a packed five-bit label map. The same
+120 duplicate checks passed in 18.34 s at 7,239,436 KiB under
+synchronous elaboration, close to the existing direct-seek
+benchmark of 18.59 s at 7,237,996 KiB. The experiment did not
+establish equivalence of the two evaluators, and the coverage
+proof continues to use the verified evaluator.
