@@ -961,3 +961,10 @@ concatenation competitors at both widths. At width seven its
 contribution is twice the surviving suffix count. The full packed
 width-seven count timed out after 540 s. The staged suffix scan has
 passed its first four modules and avoids the eight-block lookup.
+
+All seven staged suffix modules have now passed. The arithmetic
+assembly needed a separate check after Lean reached its default
+heartbeat limit. At width six the 18 remaining packed 2-by-7
+rectangles passed in 319.22 s at 8.51 GiB. Both width-six left-child
+checks together give 1,412 survivors against the proposed lookup
+tables. The eight-block lookup row still needs a membership certificate.
