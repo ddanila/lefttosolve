@@ -2088,3 +2088,10 @@ to it. The same proof is now running locally with sequential
 elaboration under that cap to measure whether overlapping Lean
 work contributes to the peak. The diagnostic option is outside
 the submission linter's allowlist.
+
+The sequential diagnostic compiled the full proof in 23 min
+31 s with a 6 GiB service peak. This leaves a route within the
+time cap if the proof can be structured to avoid resource overlap
+under the official checker settings. The diagnostic itself is
+outside the official linter's option allowlist. The matched
+bitmask and modulo benchmark started after the diagnostic exited.
