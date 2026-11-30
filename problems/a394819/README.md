@@ -1548,3 +1548,15 @@ to the scope, with no memory-limit events. The preloaded Lean
 imports live on local tmpfs, so this does not establish what a
 cold platform runner would charge. The full width-six coverage
 benchmark is running under the same local cap.
+
+The full width-six file under default asynchronous elaboration
+hit the local 6 GiB cgroup cap after about 61 seconds. Systemd
+reported an OOM kill and a peak of exactly 6 GiB charged to the
+scope. This reproduces a memory failure even with the local
+preloaded imports.
+
+Encoding the child arrays with the prefix decoder reduced the
+width-six data from 114,481 bytes to 45,106 bytes and the width-seven
+data from 132,584 to 51,350 bytes, including the generated
+declarations. The duplicate check with the compressed width-six
+arrays is running.
