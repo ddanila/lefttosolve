@@ -1127,3 +1127,10 @@ verified exactly 1,198 survivors, using the certified three-block
 suffixes and the checked shuffle tests. The staged assemblies took
 5.73 s and 5.87 s. The split-one sum is also being assembled in
 groups of eight checked tallies to keep its proof terms small.
+
+Both grouped split-one sums passed. Lean proved 4,775 survivors
+at width six and 4,431 at width seven for the 1-by-8 concatenation.
+The final local assemblies took 5.24 s and 5.35 s. Six of the seven
+concatenation contributions in the first-ten prefix are now verified,
+leaving 3-by-6. The other remaining checks are the three shuffle
+contributions in that prefix.
