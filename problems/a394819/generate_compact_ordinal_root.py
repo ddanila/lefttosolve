@@ -33,7 +33,7 @@ def emit(width):
         print("def repChunk (first count payload : Nat) : List Nat :=")
         print("  first :: decodeOrdinalDeltas count first payload\n")
         entries = list(representative_chunks(reps))
-        group_size = 10
+        group_size = 5
     else:
         if count > 2**16:
             raise ValueError("duplicate target does not fit its 16-bit field")
@@ -43,7 +43,7 @@ def emit(width):
         print("  (((List.range span).map (· + first)).filter sourceMask.testBit).zip")
         print("    (decodeOrdinalFields 16 count payload)\n")
         entries = list(duplicate_chunks(duplicates))
-        group_size = 5
+        group_size = 4
 
     groups = []
     for start in range(0, len(entries), group_size):
@@ -56,7 +56,57 @@ def emit(width):
     print(f"\nend {namespace}")
 
 
+def emit_checks(width):
+    namespace = f"FaroCompactRootVerifyW{width}"
+    print(f"import FaroCompactRootGroupsW{width}")
+    print("import FaroOrdinalBridge")
+    print("import FaroConcatFactors")
+    print(f"open A394819 FaroCompactRootGroupsW{width} FaroNineRecursiveChildrenW{width}")
+    print(f"namespace {namespace}")
+    print("set_option maxRecDepth 100000")
+    print("set_option maxHeartbeats 0")
+    if width == 6:
+        print("def valid := fun (chunk : List Nat) => decide "
+              "((chunk.map (fun o => packedLexKey 54 (eval o))).IsChain (· < ·))")
+    else:
+        print("def valid := checkRecursiveJoinDuplicates 7 9 fields")
+
+    print("""theorem all_groups_checked : groups.all (fun group => group.all valid) = true := by
+  simp only [groups, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  repeat' first | apply And.intro | decide +kernel
+theorem group_checked : ∀ group ∈ groups, group.all valid = true :=
+  List.all_eq_true.mp all_groups_checked
+theorem chunk_checked : ∀ chunk ∈ chunks, valid chunk = true := by
+  intro chunk member
+  obtain ⟨group, inGroups, inGroup⟩ := List.mem_flatten.mp member
+  exact List.all_eq_true.mp (group_checked group inGroups) chunk inGroup""")
+    if width == 6:
+        print("""def representatives := mergeOverlappingJoinChunks chunks
+theorem length_checked : representatives.length = 41430 := by decide +kernel
+theorem overlap : chunks.IsChain (fun a b => a.getLast? = b.head?) := by decide +kernel
+theorem bounds : representatives.all (fun o => decide (o < 56876)) = true := by decide +kernel
+theorem ordered : (representatives.map (fun o => packedLexKey 54 (eval o))).IsChain (· < ·) := by
+  apply chain_mergeOverlappingJoinChunks _ chunks
+  · intro chunk member
+    have sizes : chunks.all (fun c => decide (1 < c.length)) = true := by decide +kernel
+    exact of_decide_eq_true (List.all_eq_true.mp sizes chunk member)
+  · intro chunk member
+    exact of_decide_eq_true (chunk_checked chunk member)
+  · exact overlap""")
+    else:
+        print("""def duplicates := chunks.flatten
+theorem checked : checkDuplicateJoinOrdinals eval duplicates = true :=
+  checkDuplicateJoinOrdinals_flatten _ _ (fun chunk member =>
+    checkRecursiveJoinDuplicates_sound 7 9 fields chunk (chunk_checked chunk member))
+theorem sources : joinOrdinalMask (duplicates.map Prod.fst) = sourceMask := by decide +kernel
+theorem targets : duplicates.all (fun p => decide (p.2 < 57220) && !sourceMask.testBit p.2) = true := by decide +kernel
+theorem retained : ((List.range 57220).filter (fun o => !sourceMask.testBit o)).length = 41430 := by decide +kernel""")
+    print(f"end {namespace}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("width", type=int, choices=(6, 7))
-    emit(parser.parse_args().width)
+    parser.add_argument("--checks", action="store_true", help="emit the verification module")
+    args = parser.parse_args()
+    (emit_checks if args.checks else emit)(args.width)

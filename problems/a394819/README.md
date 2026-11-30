@@ -1840,3 +1840,10 @@ child row indices after flattening both concatenation trees at
 their concatenation nodes. This numerical check used the
 existing recursive ordinal metadata. The formal index-based
 verifier for those pairs is still in development.
+
+Pass `--checks` to the root generator to reproduce the serial
+verification module for either width. The width-seven module
+uses the structural comparison before full evaluation. The
+first and last eight-block witness batches passed with the
+same comparison enabled. The resulting standalone draft is
+452,871 bytes and its capped platform check is running.
