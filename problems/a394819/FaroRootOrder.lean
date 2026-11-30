@@ -87,4 +87,32 @@ theorem packedLexKey_lt_of_lex {left right : List ℕ}
   simpa only [packedLexKey, reversePackedWord _ leftDigits, reversePackedWord _ rightDigits,
     Nat.zero_mul, Nat.zero_add] using packReverse_lt_of_lex ordered sameLength leftDigits
 
+/-- Keeping one operand's labels preserves their order of first appearance,
+including a comparison with a label that has yet to appear. -/
+theorem idxOf_lt_of_filter_idxOf_lt (keep : ℕ → Bool) {a b : ℕ}
+    (keepB : keep b = true) (seen : List ℕ)
+    (ordered : (seen.filter keep).idxOf a < (seen.filter keep).idxOf b) :
+    seen.idxOf a < seen.idxOf b := by
+  induction seen with
+  | nil => simp at ordered
+  | cons head tail ih =>
+    have different : a ≠ b := by
+      intro same
+      subst b
+      exact (Nat.lt_irrefl _) ordered
+    by_cases ha : head = a
+    · subst head
+      rw [List.idxOf_cons_self, List.idxOf_cons_ne _ different]
+      exact Nat.zero_lt_succ _
+    by_cases hb : head = b
+    · subst head
+      simp [keepB] at ordered
+    rw [List.idxOf_cons_ne _ ha, List.idxOf_cons_ne _ hb]
+    apply Nat.succ_lt_succ
+    apply ih
+    cases kept : keep head with
+    | false => simpa [List.filter_cons, kept] using ordered
+    | true =>
+      simpa [List.filter_cons, kept, List.idxOf_cons_ne _ ha, List.idxOf_cons_ne _ hb] using ordered
+
 end A394819

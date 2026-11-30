@@ -1927,5 +1927,7 @@ properties suggest that the comparison can be certified from the
 child indices. `FaroRootOrder.lean` proves the concatenation case for
 the canonical root output and proves that the original digit-reversal
 key preserves strict lexicographic order for equally long base-16
-words. The shuffle case and integration into the standalone
-certificate remain open.
+words. Lean also verifies that strict order among one operand's
+first-appearance indices lifts to the shared index list, including
+when the larger label is fresh. The shuffle proof must still connect
+that index list to the common interleaved prefix.
