@@ -79,7 +79,7 @@ def canonicalRootOutput (i : ℕ) (shuffle : Bool) (left right : List ℕ) : Lis
   let shifted := right.map (· + i)
   if shuffle then canonicalSequential (faroSequential left shifted) else left ++ shifted
 
-private theorem canonicalRootOutput_data {width i j : ℕ} (hw : 0 < width)
+theorem canonicalRootOutput_data {width i j : ℕ} (hw : 0 < width)
     (shuffle : Bool) (hd : shuffle = true → i ∣ j ∨ j ∣ i)
     {left right : List ℕ} (hl : left ∈ canonicalFullWords i width)
     (hr : right ∈ canonicalFullWords j width) :

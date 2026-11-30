@@ -610,3 +610,9 @@ proves that filtering out these later roots preserves every
 contribution. At each width, the kernel verifies that this
 removes 26 of the 66 possible later-root tests for nine blocks,
 leaving 40.
+
+The counter also skips every singleton-shuffle versus
+concatenation pair at widths six and seven through nine blocks.
+Lean connects the earlier no-generated-cut theorem to the two root
+lists by recovering the concatenation's slices. This eliminates
+two additional tests at nine blocks, leaving 38 of 66.
