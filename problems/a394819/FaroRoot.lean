@@ -194,6 +194,128 @@ theorem canonical_join_rootMask {leftCount rightCount width : ℕ} {left right :
     ⟨fun _ => 0, by rw [List.map_const', hlen]⟩
     ⟨fun _ => 1, by rw [List.map_const', hren]⟩
 
+/-- A nontrivial canonical full word admits a root mask at a positive split. -/
+theorem canonicalFullWords_has_rootMask {n width : ℕ} (hw : 0 < width) (hn : 1 < n)
+    {word : List ℕ} (hword : word ∈ canonicalFullWords n width) :
+    ∃ i j : ℕ, 0 < i ∧ 0 < j ∧ i+j = n ∧
+      ∃ shuffle : Bool, ∃ tag : ℕ → ℕ, word.map tag = rootMask i j width shuffle := by
+  rcases canonicalFullWords_decompose hw hword with ⟨he, _⟩ |
+    ⟨i, j, hi, hj, hij, left, hl, right, hr, hm⟩
+  · omega
+  let shifted := right.map (· + i)
+  have hleft := fullLabelWords_length hw hl.1
+  have hright : shifted.length = j * width := by
+    simpa only [shifted, List.length_map] using fullLabelWords_length hw hr.1
+  have hdisj : left.Disjoint shifted := List.disjoint_left.mpr fun a ha hb => by
+    obtain ⟨b, _, rfl⟩ := List.mem_map.mp hb
+    have := generated_label_lt hw hl.1.1 ha
+    omega
+  have hconcat (he : word = left ++ shifted) :
+      ∃ tag : ℕ → ℕ, word.map tag = rootMask i j width false := by
+    have ht := canonical_join_rootMask hleft hright hdisj false
+    have hc : canonical (left ++ shifted) = word := by rw [← he, hword.2]
+    simpa only [if_false, Bool.false_eq_true, hc] using ht
+  refine ⟨i, j, hi, hj, hij, ?_⟩
+  by_cases hd : i ∣ j ∨ j ∣ i
+  · simp only [joinPatterns, if_pos hd, List.mem_cons, List.not_mem_nil, or_false] at hm
+    rcases hm with he | he
+    · exact ⟨false, hconcat he⟩
+    · refine ⟨true, ?_⟩
+      have ht := canonical_join_rootMask hleft hright hdisj true
+      rw [he]
+      simpa only [if_true] using ht
+  · have he : word = left ++ shifted := by simpa [joinPatterns, hd] using hm
+    exact ⟨false, hconcat he⟩
+
+private theorem sixBlock_rootMask_endpoints (i : Fin 6) (hi : 0 < i.val) (shuffle : Bool) :
+    (rootMask i.val (6-i.val) 6 shuffle)[0]? ≠
+      (rootMask i.val (6-i.val) 6 shuffle)[35]? := by
+  have h : ∀ i : Fin 6, 0 < i.val → ∀ shuffle : Bool,
+      (rootMask i.val (6-i.val) 6 shuffle)[0]? ≠
+        (rootMask i.val (6-i.val) 6 shuffle)[35]? := by
+    decide +kernel
+  exact h i hi shuffle
+
+theorem sixBlock_widthSix_distinct_endpoints {word : List ℕ}
+    (hword : word ∈ canonicalFullWords 6 6) : word[0]? ≠ word[35]? := by
+  obtain ⟨i, j, hi, hj, hij, shuffle, tag, htag⟩ :=
+    canonicalFullWords_has_rootMask (by decide) (by decide) hword
+  have hj' : j = 6-i := by omega
+  subst j
+  have ht := sixBlock_rootMask_endpoints ⟨i, by omega⟩ hi shuffle
+  change (rootMask i (6-i) 6 shuffle)[0]? ≠ (rootMask i (6-i) 6 shuffle)[35]? at ht
+  intro he
+  apply ht
+  rw [← htag, List.getElem?_map, List.getElem?_map, he]
+
+def rotationWord (width first short last : ℕ) (body : List ℕ) (turned : Bool) :
+    List ℕ :=
+  let a := List.replicate width first
+  let b := List.replicate width short
+  let c := List.replicate width last
+  if turned then faro (a ++ body) b ++ c else a ++ faro b (body ++ c)
+
+private theorem rotationWord_map (width first short last : ℕ)
+    (body : List ℕ) (turned : Bool) (f : ℕ → ℕ) :
+    (rotationWord width first short last body turned).map f =
+      rotationWord width (f first) (f short) (f last) (body.map f) turned := by
+  cases turned <;> simp [rotationWord, map_faro, List.map_append]
+
+private theorem widthSixRotation_positions (body : List ℕ) (hb : body.length = 36)
+    (first short last : ℕ) :
+    (rotationWord 6 first short last body false)[7]? = body[0]? ∧
+    (rotationWord 6 first short last body false)[47]? = body[35]? ∧
+    (rotationWord 6 first short last body true)[7]? =
+      (rotationWord 6 first short last body true)[47]? := by
+  let indices := List.range 36
+  let decode (i : ℕ) := if i < 36 then body[i]! else
+    if i = 36 then first else if i = 37 then short else last
+  have hbody : indices.map decode = body := by
+    apply List.ext_getElem?
+    intro i
+    by_cases h : i < 36
+    · rw [List.getElem?_map, List.getElem?_range h, getElem?_pos body i (by omega)]
+      simp only [Option.map_some, decode, if_pos h, getElem!_pos body i (by omega)]
+    · have hi : indices.length ≤ i := by simp [indices]; omega
+      rw [List.getElem?_map, List.getElem?_eq_none hi, List.getElem?_eq_none (by omega)]
+      rfl
+  have hmap (turned : Bool) :
+      (rotationWord 6 36 37 38 indices turned).map decode =
+        rotationWord 6 first short last body turned := by
+    rw [rotationWord_map, hbody]
+    rfl
+  have h₀ : (rotationWord 6 36 37 38 indices false)[7]? = some 0 := by decide +kernel
+  have h₁ : (rotationWord 6 36 37 38 indices false)[47]? = some 35 := by decide +kernel
+  have h₂ : (rotationWord 6 36 37 38 indices true)[7]? =
+      (rotationWord 6 36 37 38 indices true)[47]? := by decide +kernel
+  rw [← hmap false, ← hmap true]
+  simp only [List.getElem?_map, h₀, h₁, h₂, Option.map_some, and_true]
+  constructor
+  · simp [decode, getElem?_pos body 0 (by omega)]
+  · simp [decode, getElem?_pos body 35 (by omega)]
+
+/-- The width-six branches of the nine-block rotation have disjoint canonical images. -/
+theorem widthSixRotation_distinct (first short last : ℕ) {body other : List ℕ}
+    (hb : body ∈ canonicalFullWords 6 6) (ho : other.length = 36) :
+    canonical (rotationWord 6 first short last body false) ≠
+      canonical (rotationWord 6 first short last other true) := by
+  intro he
+  obtain ⟨f, hf, hinj⟩ := canonical_eq_relabel he
+  have hbody : body.length = 36 := fullLabelWords_length (by decide) hb.1
+  obtain ⟨hfirst, hlast, _⟩ := widthSixRotation_positions body hbody first short last
+  obtain ⟨_, _, hsame⟩ := widthSixRotation_positions other ho first short last
+  rw [← hf, List.getElem?_map, List.getElem?_map, hfirst, hlast] at hsame
+  have h₀ : 0 < body.length := by omega
+  have h₁ : 35 < body.length := by omega
+  rw [getElem?_pos body 0 h₀, getElem?_pos body 35 h₁] at hsame
+  have hmem₀ : body[0] ∈ rotationWord 6 first short last body false :=
+    List.mem_of_getElem? (hfirst.trans (getElem?_pos body 0 h₀))
+  have hmem₁ : body[35] ∈ rotationWord 6 first short last body false :=
+    List.mem_of_getElem? (hlast.trans (getElem?_pos body 35 h₁))
+  apply sixBlock_widthSix_distinct_endpoints hb
+  rw [getElem?_pos body 0 h₀, getElem?_pos body 35 h₁]
+  exact congrArg some (hinj hmem₀ hmem₁ (Option.some.inj hsame))
+
 /-- A label-compatible pair of root masks has intersections of whole blocks. -/
 theorem rootMask_intersection_dvd {n width : ℕ} (hw : 0 < width)
     {word leftMask rightMask : List ℕ} (hword : word ∈ fullLabelWords n width)

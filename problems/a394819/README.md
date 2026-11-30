@@ -319,3 +319,11 @@ its canonical inner word. The proof recovers the children at each
 known concatenation or shuffle split, so it does not need to guess
 the renamed singleton labels. Both constructions are consequently
 injective on the canonical parameter sets.
+
+Lean now proves that the two branches of the nine-block single
+rotation have disjoint canonical images at width six. In one branch,
+positions 7 and 47 (zero-based) hold the inner word's endpoints.
+Every six-block full word has distinct endpoints, as its root mask
+places them in different children. In the other branch, both
+positions hold the short label. Canonical relabeling preserves
+these equalities and inequalities.
