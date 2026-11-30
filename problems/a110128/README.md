@@ -35,3 +35,46 @@ counts through size 8 and with OEIS through size 18. A proof of the
 specific recurrence for this sum is still needed. The published
 finite-sum approach likewise leaves the recurrence conjectural.
 [Spahn–Zeilberger](https://ecajournal.haifa.ac.il/Volume2023/ECA2023_S2A10.pdf)
+
+## Fixed-dimensional coefficient sum
+
+The partition sum can also be expressed using five integer summation
+indices. Let `a = ceil(n/2)`, `b = floor(n/2)` and define
+
+```text
+W(t) = t(1-t)/(1+t).
+```
+
+The coefficient of `t^s` in `W` records the sign and orientation
+choices of one matched pair of runs of size `s`. For a table with
+cells `i,j,k,l` in row-major order, the rows give the source parity
+paths and the columns give the target parity paths. Its contribution
+is
+
+```text
+(i+j)! (k+l)! (i+k)! (j+l)! / (i! j! k! l!)
+  * sum_d [t^d] W(t)^i * [t^(a-d)] W(t)^j
+          * [t^(a-d)] W(t)^k * [t^(b-a+d)] W(t)^l.
+```
+
+Sum over nonnegative cells with row and column margins bounded by
+`(a,b)`, and over `0 <= d <= a`. A coefficient with negative
+index is zero. To count the arrangements, temporarily distinguish
+the matched run pairs within each cell. Order them on each of the
+four paths independently, then divide by the factorials for
+relabeling within cells. The exponent constraints enforce the
+length of each path. This counts the same signed triples of
+source subsets, target subsets, and isomorphisms as the partition
+sum. It agrees with exhaustive counts through size 8.
+
+For positive `k`, the coefficient of `t^m` in `W(t)^k` is
+zero for `m < k). For `m >= k` it is
+
+```text
+(-1)^(m-k) * sum_{u=0}^{min(k,m-k)} binom(k,u) binom(m-u-1,k-1).
+```
+
+This follows by expanding `(1-t)^k (1+t)^(-k)`. The expression
+gives a fixed-dimensional factorial and binomial sum for each
+parity of `n`, which is a target for creative telescoping.
+An annihilating certificate for the stated operator is still needed.
