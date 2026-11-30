@@ -1267,3 +1267,12 @@ is about 25 times the standalone file cap. The 1-by-8 shuffle
 dictionary replaces one data family. The other large families
 are the 1-by-8 concatenation decisions, the 2-by-7 split
 certificates, and the paired eight-block rows.
+
+The 1-by-8 concatenation decisions also round-trip through a
+survivor dictionary and split-specific rejection fields. The
+17,938 decisions use 95,703 hexadecimal digits across both widths,
+including the dictionaries and excluding the certified keys and
+Lean source overhead. Lean verified a 192-candidate batch at each
+width, including its survivor tallies. Width six took 6.88 s at
+7,084,788 KiB peak RSS and width seven took 6.92 s at 7,123,188 KiB.
+Both checks imported the existing candidate rows.
