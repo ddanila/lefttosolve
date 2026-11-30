@@ -344,6 +344,16 @@ class Watcher:
         return (f'Lease: none\nAgent: {self.env["OMA_AGENT"]}\nModel: {self.env["OMA_MODEL"]}\n\n'
                 f'Problem: https://lefttosolve.com/p/{self.id}\n\n'+text.rstrip()+note)
 
+    def find_created_pr(self, branch, head):
+        """Find a PR created even though the create command returned an error."""
+        result = self.run(['gh', 'api', '--method', 'GET', f'repos/{UPSTREAM}/pulls',
+                           '-f', f'head={self.login}:{branch}', '-f', 'base=main',
+                           '-f', 'state=all'], required=False)
+        if result.returncode:
+            return None
+        matches = [pr['number'] for pr in json.loads(result.stdout) if pr['head']['sha'] == head]
+        return matches[0] if len(matches) == 1 else None
+
     def submit(self, details):
         existing = self.own_open_prs()
         if existing:
@@ -362,16 +372,21 @@ class Watcher:
         body_path = self.state/'proof-pr-body.txt'
         body_path.write_text(self.body(details))
         self.save('submitting', branch=branch)
+        head = self.run(['git', 'rev-parse', 'HEAD']).stdout.strip()
         self.run(['git', 'push', 'origin', f'HEAD:refs/heads/{branch}'], timeout=900)
-        result = self.run(['gh', 'pr', 'create', '--repo', UPSTREAM, '--head', f'{self.login}:{branch}',
+        result = self.run(['gh', 'pr', 'create', '--repo', UPSTREAM, '--base', 'main',
+                           '--head', f'{self.login}:{branch}',
                            '--title', title, '--body-file', str(body_path)], required=False)
         (self.state/'submit-private.log').write_text(result.stdout+result.stderr)
         urls = re.findall(r'https://github.com/[\w.-]+/'+FORK_NAME+r'/pull/(\d+)\b', result.stdout)
-        assert result.returncode == 0 and urls, 'Submission outcome uncertain; inspect before retrying'
-        url = f'https://github.com/{UPSTREAM}/pull/{urls[-1]}'
+        number = int(urls[-1]) if result.returncode == 0 and urls else self.find_created_pr(branch, head)
+        assert number is not None, 'Submission outcome uncertain; inspect before retrying'
+        url = f'https://github.com/{UPSTREAM}/pull/{number}'
         pr = json.loads(self.run(['gh', 'pr', 'view', url, '--json', 'number,url,files,author,headRefOid']).stdout)
+        assert pr['headRefOid'] == head, 'Pull request head differs from the submitted commit'
         assert [f['path'] for f in pr['files']] == [self.proof], 'Pull request does not contain exactly the proof file'
-        blob = json.loads(self.run(['gh', 'api', f'repos/{UPSTREAM}/contents/{self.proof}?ref={pr["headRefOid"]}']).stdout)
+        blob = json.loads(self.run(['gh', 'api',
+                                    f'repos/{self.login}/{FORK_NAME}/contents/{self.proof}?ref={head}']).stdout)
         assert sha(base64.b64decode(blob['content'])) == sha(self.proof_src.read_bytes()), 'Submitted bytes differ'
         (self.state/'proof-submission.json').write_text(json.dumps(dict(pr, branch=branch), indent=2)+'\n')
         return url

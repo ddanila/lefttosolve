@@ -1,12 +1,27 @@
 """No-network tests of the generic submission watcher's decisions."""
 import datetime as dt
+import json
+import subprocess
 import unittest
+from unittest.mock import Mock
 
-from watch_submission import (is_stale, merger_rejection, pr_outcome, pr_title, qualifies_shorter,
+from watch_submission import (Watcher, is_stale, merger_rejection, pr_outcome, pr_title, qualifies_shorter,
                               required_paths, sha, strip_lean, target_state)
 
 OK = sha(b'expected')
 
+
+class SubmissionRecovery(unittest.TestCase):
+    def test_only_a_pull_request_with_the_pushed_head_is_recovered(self):
+        watcher = Watcher.__new__(Watcher)
+        watcher.login = 'owner'
+        entries = [dict(number=11, head=dict(sha='old')), dict(number=12, head=dict(sha='new'))]
+        watcher.run = Mock(return_value=subprocess.CompletedProcess([], 0, json.dumps(entries)))
+        self.assertEqual(watcher.find_created_pr('oma/proof', 'new'), 12)
+        self.assertIsNone(watcher.find_created_pr('oma/proof', 'missing'))
+        args = watcher.run.call_args.args[0]
+        self.assertIn('head=owner:oma/proof', args)
+        self.assertIn('base=main', args)
 
 class Paths(unittest.TestCase):
     def test_plain_problem_needs_its_statement(self):
