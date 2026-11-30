@@ -1385,3 +1385,13 @@ With membership equivalence for the supplied child rows, the
 ordinal range and `packedCandidates` have identical key sets.
 The concrete smaller rows still need to be linked to the
 compressed eight-block certificate.
+
+The complete ordinal coverage certificate passed for both
+eight-block rows. Lean matched each supplied child array through
+seven blocks to the certified checkpoint. It then proved
+membership equivalence between the packed eight-block row and the
+decoded representative keys. Both final proofs use only
+`propext`, `Classical.choice`, and `Quot.sound`. The child
+comparisons peaked at 7,687,224 and 7,851,328 KiB RSS, while the
+final assemblies stayed below 7 GiB. This staged check still uses
+literal child arrays and imported checkpoints.
