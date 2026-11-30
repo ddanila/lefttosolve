@@ -1936,6 +1936,8 @@ operand to the full interleaving when the operand tags agree and the
 complementary operand is fixed. Lean now derives the tag and
 projection hypotheses for Faro and proves the ordering shortcut with
 either operand fixed. The right-operand proof checks that shifting
-its labels preserves first-appearance indices. These word-level
-lemmas still need to be connected to the ordinal evaluator and the
-child-row ordering certificates.
+its labels preserves first-appearance indices. The root-output lemma
+combines the concatenation and shuffle cases, and Lean verifies both
+directions between packed and lexicographic order at equal lengths.
+The ordinal evaluator and child-row ordering certificates still need
+to use those lemmas.

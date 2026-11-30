@@ -89,6 +89,20 @@ theorem packedLexKey_lt_of_lex {left right : List ℕ}
   simpa only [packedLexKey, reversePackedWord _ leftDigits, reversePackedWord _ rightDigits,
     Nat.zero_mul, Nat.zero_add] using packReverse_lt_of_lex ordered sameLength leftDigits
 
+/-- A checked comparison of equally long packed words also gives
+lexicographic order of the decoded words. -/
+theorem lex_of_packedLexKey_lt {left right : List ℕ}
+    (sameLength : left.length = right.length)
+    (leftDigits : ∀ x ∈ left, x < 16) (rightDigits : ∀ x ∈ right, x < 16)
+    (ordered : packedLexKey left.length (packWord left) <
+      packedLexKey right.length (packWord right)) :
+    List.Lex (· < ·) left right := by
+  by_contra notOrdered
+  have notReverse : ¬ List.Lex (· < ·) right left := fun h =>
+    (Nat.not_lt_of_ge ordered.le) (packedLexKey_lt_of_lex h sameLength.symm rightDigits leftDigits)
+  obtain rfl := Std.Trichotomous.trichotomous left right notOrdered notReverse
+  exact (Nat.lt_irrefl _) ordered
+
 /-- Keeping one operand's labels preserves their order of first appearance,
 including a comparison with a label that has yet to appear. -/
 theorem idxOf_lt_of_filter_idxOf_lt (keep : ℕ → Bool) {a b : ℕ}
@@ -307,5 +321,45 @@ theorem canonical_faro_right_shift_lex {i : ℕ} {left right nextRight : List �
     (by simpa only [hr, List.map_append, List.map_cons] using project)
     (by simpa only [hn, List.map_append, List.map_cons] using projectNext)
   simpa only [eraseDups_idxOf_map shift shiftInj, ra, rb] using smaller
+
+/-- A root comparison can use child order at a common split. A shuffle
+requires one unchanged operand, while concatenation compares left first. -/
+theorem canonicalRootOutput_lex_of_children {width i j : ℕ}
+    (hw : 0 < width) (hi : 0 < i) (hj : 0 < j)
+    (shuffle : Bool) (allowed : shuffle = true → i ∣ j ∨ j ∣ i)
+    {left nextLeft right nextRight : List ℕ}
+    (hl : left ∈ canonicalFullWords i width) (hnl : nextLeft ∈ canonicalFullWords i width)
+    (hr : right ∈ canonicalFullWords j width) (hnr : nextRight ∈ canonicalFullWords j width)
+    (ordered : (List.Lex (· < ·) left nextLeft ∧ (shuffle = false ∨ right = nextRight)) ∨
+      (left = nextLeft ∧ List.Lex (· < ·) right nextRight)) :
+    List.Lex (· < ·) (canonicalRootOutput i shuffle left right)
+      (canonicalRootOutput i shuffle nextLeft nextRight) := by
+  have leftLength := fullLabelWords_length hw hl.1
+  have nextLeftLength := fullLabelWords_length hw hnl.1
+  have rightLength := fullLabelWords_length hw hr.1
+  have nextRightLength := fullLabelWords_length hw hnr.1
+  cases shuffle
+  · exact canonicalRootOutput_concat_lex (leftLength.trans nextLeftLength.symm)
+      (ordered.imp And.left id)
+  · have divides : left.length ∣ right.length ∨ right.length ∣ left.length := by
+      rw [leftLength, rightLength, Nat.mul_dvd_mul_iff_right hw, Nat.mul_dvd_mul_iff_right hw]
+      exact allowed rfl
+    have leftPos := leftLength ▸ (Nat.mul_pos hi hw : 0 < i * width)
+    have rightPos := rightLength ▸ (Nat.mul_pos hj hw : 0 < j * width)
+    have leftBound : ∀ a ∈ left, a < i := fun a ha => generated_label_lt hw hl.1.1 ha
+    simp only [canonicalRootOutput, if_true, canonicalSequential_eq, faroSequential_eq]
+    rcases ordered with ⟨lex, h | rfl⟩ | ⟨rfl, lex⟩
+    · contradiction
+    · let keep (a : ℕ) := decide (a < i)
+      have shiftedDrop (a) (ha : a ∈ right.map (· + i)) : keep a = false := by
+        obtain ⟨b, _, rfl⟩ := List.mem_map.mp ha
+        exact decide_eq_false (show ¬ b + i < i by omega)
+      exact canonical_faro_left_lex keep leftPos (by simpa using rightPos)
+        (by simpa using divides) (leftLength.trans nextLeftLength.symm)
+        (fun a ha => decide_eq_true (leftBound a ha))
+        (fun a ha => decide_eq_true (generated_label_lt hw hnl.1.1 ha))
+        shiftedDrop hl.2 hnl.2 lex
+    · exact canonical_faro_right_shift_lex leftPos rightPos divides
+        (rightLength.trans nextRightLength.symm) leftBound hr.2 hnr.2 lex
 
 end A394819
