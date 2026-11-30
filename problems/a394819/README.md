@@ -1194,6 +1194,8 @@ whether checking conflicts on raw keys saves time.
 Lean verifies that checking shuffle conflicts on raw keys implies
 the original decision for every certified eight-block candidate.
 The raw-key benchmark passed 192 survivor decisions in 15.88 s.
+The canonical-key benchmark on the same cases reached its 180 s
+timeout.
 A full width-seven module with 192 mixed decisions also passed
 using the new checker. The queued modules from group 21 onward
 use that checker and retain the same theorem consumed by the tallies.
