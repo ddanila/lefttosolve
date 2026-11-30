@@ -88,3 +88,9 @@ to identify the side. Suppose a third circle has center e and radius h. For e �
     z± = c + (Kv ± √H Jv)/D,
 
 where J rotates a vector counterclockwise by π/2. This follows by fixing the projection onto v with the radical-axis equation and using |z−c|² = r². If e = c, distinct circles do not meet. The sign of f(z±) tells whether the third circle interrupts the chosen open arc. This includes tangencies (H = 0), while f(z±) = 0 corresponds to an existing endpoint. The sign is that of an expression A ± B√H and can be decided by comparing signs and the squares A² and B²H. Thus an exact intersection test can work with the real algebraic vertex coordinates and avoids computing angles or sorting floating-point intersection points.
+
+## The apparent extra candidates at n = 46
+
+The floating-point screen initially returned 50 shared endpoint pairs, four more than the 46 neighboring-side digons. The extra pairs are rotations and reflections of the circles on diameters (1,31) and (3,29). Both centers lie on the same ray. In coordinates along that ray, write a = cos(16π/46), b = cos(20π/46). The centers are (a,0) and (b,0), and the squared radii are 1−a² and 1−b². Subtracting their circle equations gives x = a+b at either intersection, and substitution gives y² = 1−a²−b². Both a and b are less than 1/2, so the two intersections are separated by more than √2. The screen's purported endpoints for each extra candidate were less than 10⁻⁷ apart, both near the same intersection. They cannot represent the two vertices of a digon on those circles.
+
+A second numerical check matched each candidate's endpoints to the two intersections of its actual supporting circles and required distinct matches. At n = 46 it retained exactly the 46 neighboring-side pairs. This checks the source of the spurious candidates, while a general exclusion of disjoint supports at orders congruent to two modulo four is still needed.
