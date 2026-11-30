@@ -1424,3 +1424,10 @@ The final assemblies peaked at 6,842,352 and 6,858,840 KiB and
 used only `propext` and `Quot.sound`. This equality permits
 substitution of the decoded lists in the staged proof. Running
 the resulting chain as a single standalone file remains open.
+
+Lean substituted the decoded seven-block lists into the exact
+eight-block coverage theorems at both widths. The substitutions
+use the proved ordered equality to replace array entry seven.
+Both staged assemblies took about 5.3 s, peaked below 7 GiB, and
+use only the three standard Lean axioms. Their verification still
+imports the literal reference arrays and the comparison proofs.
