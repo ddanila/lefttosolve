@@ -1395,3 +1395,9 @@ decoded representative keys. Both final proofs use only
 comparisons peaked at 7,687,224 and 7,851,328 KiB RSS, while the
 final assemblies stayed below 7 GiB. This staged check still uses
 literal child arrays and imported checkpoints.
+
+Checking the seven-block child rows by checkpoint slices also
+proved the full row equalities. Width six used 7,466,940 KiB peak
+RSS in 14.16 s, a decrease from the whole-row comparison. Width
+seven used 8,237,440 KiB in 15.04 s, an increase. Slicing the
+imported comparisons alone does not meet the 7 GiB target.
