@@ -376,3 +376,12 @@ in each projection, with a peak of 7,027,308 KiB RSS. This matches
 the independent classification. The evaluator run is evidence
 for the expected result, and a kernel certificate for the full
 row or for the degree upper bounds is still needed.
+
+`FaroPackedJoin.lean` computes concatenations directly on base-16
+keys and decodes inputs only for legal shuffles.
+`FaroPackedTableProof.lean` proves that the resulting table counts
+exactly the same canonical words for up to 16 blocks. Lean's kernel
+certified both six-block counts with this implementation, and the
+evaluator returned 41,430 at both widths for nine blocks. The combined
+run used 8,956,700 KiB peak RSS and took 31.95 seconds. The nine-block
+counts still require an official-size kernel certificate.
