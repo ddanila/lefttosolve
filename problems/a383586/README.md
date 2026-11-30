@@ -19,3 +19,5 @@ The 69,207 remaining totals need other witnesses or a different argument. The co
 For depth zero, a sum at most three forces a zero coordinate, while every larger sum permits a state with four positive coordinates. For each depth one through six, the auxiliary certificates give cutoffs 43, 69, 315, 676, 2,204, and 7,597, respectively. Below each cutoff the [C++ verifier](check_lower_depths.cpp) independently checks the witnesses from the published table. At the proposed maximum it also enumerates every sorted quadruple, so it checks the upper and lower bounds on the diameter there. For depth six this covers 753,680 quadruples at sum 472.
 
 Compile the verifier with assertions enabled and pass the published table as its only argument. The resulting exact maxima for depths zero through six are 3, 9, 19, 39, 86, 204, and 472. [Published witness table](https://oeis.org/A383586/a383586_1.txt)
+
+The auxiliary certificate (155, 184, 190) also gives a depth-seven cutoff of 24,659. The check of the remaining finite interval and the claimed maximum at 1,180 is running.
