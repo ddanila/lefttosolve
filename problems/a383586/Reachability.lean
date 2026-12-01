@@ -563,4 +563,46 @@ theorem mem_sortedPredecessors_iff (a b : State) :
   · rintro ⟨i, j, distinct, even, rfl⟩
     exact ⟨i, j, if_pos ⟨distinct, even⟩⟩
 
+def boundaryZeroStates (S : ℕ) : List State :=
+  (List.range (S / 3 + 1)).flatMap fun b =>
+    (List.range' b (boundaryRowWidth S 0 b)).map fun c => ![0, b, c, S - b - c]
+
+theorem mem_boundaryZeroStates_iff (S : ℕ) (a : State) :
+    a ∈ boundaryZeroStates S ↔ Monotone a ∧ total a = S ∧ hasZero a := by
+  simp only [boundaryZeroStates, List.mem_flatMap, List.mem_range, List.mem_map,
+    List.mem_range'_1, boundaryRowWidth, Nat.sub_zero]
+  constructor
+  · rintro ⟨b, hb, c, ⟨hbc, hc⟩, rfl⟩
+    refine ⟨?_, ?_, ⟨0, rfl⟩⟩
+    · intro i j hij
+      fin_cases i <;> fin_cases j <;> simp_all <;> omega
+    · simp [total, Fin.sum_univ_succ]
+      omega
+  · rintro ⟨hsort, hsum, i, hi⟩
+    have hz : a 0 = 0 := by
+      have := hsort (Fin.zero_le i)
+      omega
+    have hbc := hsort (show (1 : Fin 4) ≤ 2 by decide)
+    have hcd := hsort (show (2 : Fin 4) ≤ 3 by decide)
+    have hs : a 1 + a 2 + a 3 = S := by
+      simpa [total, Fin.sum_univ_four, hz, add_assoc] using hsum
+    refine ⟨a 1, by omega, a 2, ⟨hbc, by omega⟩, ?_⟩
+    funext j
+    fin_cases j <;> simp [hz]
+    omega
+
+def reverseStates (S : ℕ) : ℕ → List State
+  | 0 => boundaryZeroStates S
+  | d + 1 =>
+    let reached := reverseStates S d
+    reached ++ reached.flatMap sortedPredecessors
+
+theorem mem_reverseStates_iff (S d : ℕ) (a : State) :
+    a ∈ reverseStates S d ↔ a ∈ sortedReverseLayer S d := by
+  induction d generalizing a with
+  | zero => exact mem_boundaryZeroStates_iff S a
+  | succ d ih =>
+    simp only [reverseStates, List.mem_append, List.mem_flatMap,
+      ih, mem_sortedPredecessors_iff, sortedReverseLayer, Set.mem_union, Set.mem_ofPred_eq]
+
 end OMA.S_oeis_a383586
