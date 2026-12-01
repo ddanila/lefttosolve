@@ -1832,7 +1832,8 @@ Lean 4.33.1 checked `lastDiameterFive` end to end using the proof at commit
 The focused proof with the scaling optimization also passed end to end.
 Lean took 1,609 seconds and reached about 11.2 GiB peak RSS. The axiom
 audit reported the same three axioms. The focused run meets the
-30-minute time limit, and its peak memory exceeds the checker budget.
+30-minute time limit, and its peak memory exceeds the checker budget. The same focused proof
+using the tuple checker passed in 860 seconds at about 9.8 GiB peak RSS.
 
 [DepthSixBoundary.lean](DepthSixBoundary.lean) contains verified packed
 interval certificates for total 472 when the smallest vessel contains
@@ -1929,3 +1930,8 @@ checker to seven moves. Lean verified that every state at total 1,180 with
 smallest vessel 1 and second-smallest vessel from 1 through 128 can be
 emptied within seven pours. Append
 the fragment after [Reachability.lean](Reachability.lean).
+
+[DepthSevenReplay.lean](DepthSevenReplay.lean) checks a packed pour path
+for each state in a row. Lean verified the sample at total 1,180 with
+smallest vessel 1 and second-smallest vessel 129–132 in 12.3 seconds
+at 7.5 GiB peak RSS. Append it after [Reachability.lean](Reachability.lean).
