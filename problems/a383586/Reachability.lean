@@ -1270,4 +1270,56 @@ theorem depthFourGap (S : ℕ) (hlo : 87 ≤ S) (hhi : S ≤ 315) :
   · exact depthFourRange_sound 303 8 S depthFourRange_303 (by omega) h
   exact depthFourRange_sound 311 5 S depthFourRange_311 (by omega) (by omega)
 
+set_option maxHeartbeats 0 in
+private theorem depthSixBranch0 : auxiliarySafe 3 5 ![54, 19, 53, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide)
+
+set_option maxHeartbeats 0 in
+private theorem depthSixBranch1 : auxiliarySafe 3 5 ![54, 46, 26, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide)
+
+set_option maxHeartbeats 0 in
+private theorem depthSixBranch2 : auxiliarySafe 3 5 ![54, 46, 53, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide)
+
+set_option maxHeartbeats 0 in
+private theorem depthSixBranch3 : auxiliarySafe 3 5 ![27, 92, 7, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide)
+
+set_option maxHeartbeats 0 in
+private theorem depthSixBranch4 : auxiliarySafe 3 5 ![27, 92, 53, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide)
+
+set_option maxHeartbeats 0 in
+private theorem depthSixBranch5 : auxiliarySafe 3 5 ![27, 46, 106, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide)
+
+theorem depthSixAuxSafe : auxiliarySafe 3 6 ![27, 46, 53, 0] := by
+  constructor
+  · intro i hi
+    fin_cases i <;> simp_all
+  · intro i j hi distinct legal
+    fin_cases i <;> fin_cases j <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthSixBranch0
+      intro k hk
+      fin_cases k <;> simp_all [Function.update_apply]
+    · apply auxiliarySafe_congr 3 5 _ depthSixBranch1
+      intro k hk
+      fin_cases k <;> simp_all [Function.update_apply]
+    · apply auxiliarySafe_congr 3 5 _ depthSixBranch2
+      intro k hk
+      fin_cases k <;> simp_all [Function.update_apply]
+    · apply auxiliarySafe_congr 3 5 _ depthSixBranch3
+      intro k hk
+      fin_cases k <;> simp_all [Function.update_apply]
+    · apply auxiliarySafe_congr 3 5 _ depthSixBranch4
+      intro k hk
+      fin_cases k <;> simp_all [Function.update_apply]
+    · apply auxiliarySafe_congr 3 5 _ depthSixBranch5
+      intro k hk
+      fin_cases k <;> simp_all [Function.update_apply]
+
+theorem depthSixTail (S : ℕ) (hs : 3465 < S) : ¬ diameterAtMost S 6 :=
+  auxiliaryTail 6 27 46 53 S 53 (by decide) (by decide) (by decide) hs depthSixAuxSafe
+
 end OMA.S_oeis_a383586
