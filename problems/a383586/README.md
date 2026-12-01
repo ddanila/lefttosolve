@@ -188,3 +188,7 @@ The next round tested 210,139 distinct positive completions of previously
 unused triples from the 27 latest witnesses. It certified 215 additional
 totals. The 397 recorded witnesses and interval lists leave 5,904
 uncovered totals, all at most 49,560.
+
+An interim check of unused triples from the 215 latest witnesses certified
+45 additional totals. The 442 recorded witnesses and interval lists leave
+5,859 uncovered totals, all at most 49,560.
