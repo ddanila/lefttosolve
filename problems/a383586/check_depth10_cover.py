@@ -66,6 +66,9 @@ def main(filenames, witnesses=None, high_families=()):
         remaining.difference_update(totals)
         assert len(remaining) == 2971
 
+    if high_families:
+        assert min(remaining) >= 22688 and max(remaining) <= 58448
+
     for filename in high_families:
         remaining.intersection_update(map(int, filename.read_text().split()))
     if high_families:

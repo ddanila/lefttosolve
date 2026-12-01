@@ -131,6 +131,36 @@ verified residual witnesses. Generate one exception list per mode and pass the
 `--verified-witnesses` and the original 19 exception lists. This removes
 another 363 totals, leaving 6,227 uncovered, all at most 58,448.
 
+To regenerate the depth-ten exception lists and verify the current
+checkpoint, run this Bash block from this directory. The two verifiers
+check the individual witness states and then compute the residual totals.
+
+```bash
+(
+  set -e
+  build=$(mktemp -d)
+  g++ -O3 -std=c++17 check_intervals.cpp -o "$build/check_intervals"
+  g++ -O3 -std=c++17 check_lower_depths.cpp -o "$build/check_lower_depths"
+  "$build/check_lower_depths" depth10_witnesses.txt 10-residual
+
+  modes=(first second 10-extra 10-near-{a,b,c,d} 10-follow-{a,b,c,d,e,f}
+         10-front-{a,b,c} 10-even-{a,b,c})
+  exceptions=()
+  high_families=()
+  for mode in "${modes[@]}"; do
+    "$build/check_intervals" "$mode" > "$build/$mode.txt"
+    exceptions+=("$build/$mode.txt")
+  done
+  for i in {0..11}; do
+    "$build/check_intervals" "10-high-$i" > "$build/10-high-$i.txt"
+    high_families+=("$build/10-high-$i.txt")
+  done
+  python3 check_depth10_cover.py "${exceptions[@]}" \
+    --verified-witnesses depth10_witnesses.txt \
+    --high-families "${high_families[@]}"
+)
+```
+
 A bounded search of the 160 smallest totals still uncovered found one
 additional witness at 22,867. The state `(23, 3677, 5601, 13566)` requires
 exactly eleven moves, as checked by a separate forward search at depths ten
