@@ -5992,3 +5992,29 @@ theorem depthSevenLower : ¬ diameterAtMost 1180 6 := by
   contradiction
 
 end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+def sevenWitnessCheck (n : ℕ) (a b c : ℕ) : Bool :=
+  decide (a + b + c ≤ n) && !canEmptyCheckFast 7 ![a, b, c, n - a - b - c]
+
+theorem sevenWitnessCheck_sound {n a b c : ℕ} (h : sevenWitnessCheck n a b c = true) :
+    ¬ diameterAtMost n 7 := by
+  intro upper
+  have check : decide (a + b + c ≤ n) = true ∧
+      (!canEmptyCheckFast 7 ![a, b, c, n - a - b - c]) = true := by
+    simpa only [sevenWitnessCheck, Bool.and_eq_true] using h
+  have bound : a + b + c ≤ n := of_decide_eq_true check.1
+  let state : State := ![a, b, c, n - a - b - c]
+  have sum : total state = n := by
+    simp [state, total, Fin.sum_univ_four]
+    omega
+  have rejected : Bool.not (canEmptyCheckFast 7 state) = true := check.2
+  simp [(canEmptyCheckFast_spec 7 state).mpr (upper state sum)] at rejected
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthSeven1181 : ¬ diameterAtMost 1181 7 :=
+  sevenWitnessCheck_sound (n := 1181) (a := 164) (b := 167) (c := 228) (by decide +kernel)
+
+end OMA.S_oeis_a383586
