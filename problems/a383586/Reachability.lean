@@ -1080,6 +1080,12 @@ theorem depthFiveLower : ¬ diameterAtMost 204 4 := by
   exact (by decide : canEmptyCheckFast 4 ![1, 16, 36, 151] ≠ true)
     ((canEmptyCheckFast_spec _ _).mpr reached)
 
+theorem depthSixLower : ¬ diameterAtMost 472 5 := by
+  intro upper
+  have reached := upper ![31, 37, 133, 271] (by decide)
+  exact (by decide +kernel : canEmptyCheckFast 5 ![31, 37, 133, 271] ≠ true)
+    ((canEmptyCheckFast_spec _ _).mpr reached)
+
 def depthFourWitness (S : ℕ) : State :=
   let families : Array (ℕ × ℕ × ℕ) := #[(7, 19, 29), (1, 17, 29), (7, 11, 27), (1, 18, 29), (1, 22, 30), (1, 22, 31), (1, 18, 26), (1, 19, 31), (1, 20, 32), (2, 13, 34), (1, 20, 35), (1, 21, 34), (1, 16, 36)]
   let familyIndices : Array ℕ := #[
