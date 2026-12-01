@@ -968,4 +968,26 @@ theorem lastDiameter_three :
   · exact depthThreeShortTail S tail h.1
   · exact depthThreeGap S (by omega) (by omega) h.1
 
+theorem auxiliaryTail (d x y z S m : ℕ) (hx : x ≤ m) (hy : y ≤ m) (hz : z ≤ m)
+    (reserve : x + y + z + reserveFactor d * m < S)
+    (safe : auxiliarySafe 3 d ![x, y, z, 0]) : ¬ diameterAtMost S d := by
+  intro upper
+  let a : State := ![x, y, z, S - x - y - z]
+  have sum_eq : total a = S := by
+    simp [a, total, Fin.sum_univ_four]
+    omega
+  have ha : auxiliarySafe 3 d a := by
+    apply auxiliarySafe_congr 3 d _ safe
+    intro i hi
+    fin_cases i <;> simp_all [a]
+  apply auxiliarySafe_blocks 3 d m a _ _ ha (upper a sum_eq)
+  · intro i hi
+    fin_cases i <;> simp_all [a]
+  · change reserveFactor d * m < S - x - y - z
+    omega
+
+theorem depthFourTail (S : ℕ) (hs : 315 < S) : ¬ diameterAtMost S 4 :=
+  auxiliaryTail 4 10 17 18 S 18 (by decide) (by decide) (by decide) hs
+    ((auxiliaryCheck_spec 3 4 _).mp (by decide))
+
 end OMA.S_oeis_a383586
