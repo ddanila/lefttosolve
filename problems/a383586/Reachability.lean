@@ -309,4 +309,42 @@ def boundaryRowEquiv (S a b : ℕ) (hrow : a + 3 * b ≤ S) :
     change b + i.val - b = i.val
     omega
 
+/-- Offset of a row in a packed array, given the widths of earlier rows. -/
+def boundaryOffset (width : ℕ → ℕ) : ℕ → ℕ
+  | 0 => 0
+  | r + 1 => boundaryOffset width r + width r
+
+theorem boundaryOffset_mono (width : ℕ → ℕ) : Monotone (boundaryOffset width) :=
+  monotone_nat_of_le_succ fun r => Nat.le_add_right (boundaryOffset width r) (width r)
+
+theorem boundaryRank_lt {width : ℕ → ℕ} {r n j : ℕ}
+    (hr : r < n) (hj : j < width r) :
+    boundaryOffset width r + j < boundaryOffset width n := by
+  have h := boundaryOffset_mono width (show r + 1 ≤ n from hr)
+  rw [boundaryOffset] at h
+  omega
+
+theorem boundaryRank_unique {width : ℕ → ℕ} {r s j k : ℕ}
+    (hj : j < width r) (hk : k < width s)
+    (h : boundaryOffset width r + j = boundaryOffset width s + k) :
+    r = s ∧ j = k := by
+  rcases lt_trichotomy r s with hrs | rfl | hsr
+  · have := boundaryRank_lt hrs hj
+    omega
+  · exact ⟨rfl, by omega⟩
+  · have := boundaryRank_lt hsr hk
+    omega
+
+theorem boundaryRank_exists (width : ℕ → ℕ) (n k : ℕ)
+    (hk : k < boundaryOffset width n) :
+    ∃ r < n, ∃ j < width r, boundaryOffset width r + j = k := by
+  induction n with
+  | zero => simp [boundaryOffset] at hk
+  | succ n ih =>
+    by_cases h : k < boundaryOffset width n
+    · obtain ⟨r, hr, j, hj, he⟩ := ih h
+      exact ⟨r, by omega, j, hj, he⟩
+    · rw [boundaryOffset] at hk
+      exact ⟨n, by omega, k - boundaryOffset width n, by omega, by omega⟩
+
 end OMA.S_oeis_a383586
