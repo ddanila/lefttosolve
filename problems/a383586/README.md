@@ -205,3 +205,6 @@ the recorded total to 529 and leave 5,772 uncovered totals, all at most 48,184.
 
 The first checkpoint from the 132-source search added 41 verified totals.
 The combined checker leaves 5,731 uncovered totals, all at most 48,184.
+
+The next checkpoint added 65 verified totals and leaves 5,666
+uncovered totals, all at most 48,184.
