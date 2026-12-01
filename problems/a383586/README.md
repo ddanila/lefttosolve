@@ -1827,7 +1827,7 @@ At total 22,704, the state `(31, 189, 7895, 14589)` stays positive after every l
 [Reachability.lean](Reachability.lean) adds a Boolean checker for labeled moves. Its specification proves equivalence to the platform’s `canEmptyWithin` by induction on depth. To check the fragment, append it after the namespace closure of the merged statement with its placeholder `main` theorem removed. Lean 4.33.1 checked the combined file. The fragment supplies the reachability bridge for individual witnesses. The boundary enumeration and interval coverage still need formal certificates within the platform limits.
 
 [DepthSixBoundary.lean](DepthSixBoundary.lean) contains the packed interval
-certificates for total 472 when the smallest vessel contains 15–20 or 47–56 units. Append
+certificates for total 472 when the smallest vessel contains 15–21 or 47–61 units. Append
 this fragment after [Reachability.lean](Reachability.lean) in the combined Lean
 file described above. Lean 4.33.1 verified each certificate against the same
 definitions in separate modules. The theorems are
@@ -1837,9 +1837,11 @@ definitions in separate modules. The theorems are
 `OMA.S_oeis_a383586.depth472Range18_18_covered`,
 `OMA.S_oeis_a383586.depth472Range19_19_covered`,
 `OMA.S_oeis_a383586.depth472Range20_20_covered`,
+`OMA.S_oeis_a383586.depth472Range21_21_covered`,
 `OMA.S_oeis_a383586.depth472Range47_49_covered`,
-`OMA.S_oeis_a383586.depth472Range50_52_covered`, and
-`OMA.S_oeis_a383586.depth472Range53_56_covered`.
+`OMA.S_oeis_a383586.depth472Range50_52_covered`,
+`OMA.S_oeis_a383586.depth472Range53_56_covered`, and
+`OMA.S_oeis_a383586.depth472Range57_61_covered`.
 
 [DepthSixObstructions.lean](DepthSixObstructions.lean) gives direct Lean
 obstructions to six pours at totals 551, 564, 573, 576, 594, and 608,
@@ -1847,3 +1849,8 @@ and extends them to positive multiples by scaling. Append it after
 [Reachability.lean](Reachability.lean) in the combined Lean file. The theorem
 `OMA.S_oeis_a383586.depthSixVerifiedMultiples_obstruct` covers 34 totals in
 the finite interval from 473 through 3,465.
+
+The same obstruction fragment certifies 998 additional totals using the
+family `(27, 46, 53, S - 126)`. Lean 4.33.1 checked the symbolic mask by
+first-pour branch. The theorem is
+`OMA.S_oeis_a383586.depthSixFirstFamily`.
