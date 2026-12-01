@@ -1837,6 +1837,8 @@ using the tuple checker passed in 860 seconds at about 9.8 GiB peak RSS.
 Separate verification measured 684 seconds and 3.6 GiB for the upper
 bound, and 674 seconds and 10.3 GiB for the original obstruction checker.
 The tuple-based obstruction check alone took 178 seconds at 7.7 GiB peak RSS.
+Splitting the auxiliary tail into six branches lowered the peak to 7.3 GiB
+and took 173 seconds.
 
 [DepthSixBoundary.lean](DepthSixBoundary.lean) contains verified packed
 interval certificates for total 472 when the smallest vessel contains
@@ -1968,3 +1970,8 @@ loop with `proof_dir` set to `$PWD/problems/a383586/depth-six-complete`.
 total 1,180 with smallest vessel 2 and second-smallest vessel from 2
 through 73. Its blocks use the checker in
 [DepthSevenReplay.lean](DepthSevenReplay.lean).
+
+[DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean) proves that replay
+with four explicit amounts agrees with the original packed replay for every
+depth and input. The identical four-row sample took 10.0 seconds at about
+7.0 GiB peak RSS. Append it after [DepthSevenReplay.lean](DepthSevenReplay.lean).
