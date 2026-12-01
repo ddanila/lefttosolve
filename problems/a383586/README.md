@@ -1982,3 +1982,7 @@ with four explicit amounts agrees with the original packed replay for every
 depth and input. The identical four-row sample took 10.0 seconds at about
 7.0 GiB peak RSS. Append it after [DepthSevenReplay.lean](DepthSevenReplay.lean).
 The same checker now verifies blocks of rows at any minimum for total 1,180.
+
+[DepthSevenReplayThree.lean](DepthSevenReplayThree.lean) covers the states at
+total 1,180 with smallest vessel 3 and second-smallest vessel from 3
+through 22. Its blocks use [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
