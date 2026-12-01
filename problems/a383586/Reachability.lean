@@ -236,4 +236,53 @@ theorem mem_reverseLayerAt_iff (S d : ℕ) (a : State) :
       · exact Or.inr ⟨b, ⟨(total_eq_of_pour move).trans hs, reach⟩,
           (pour_iff_predecessor a b).mp move⟩
 
+def sortedReverseLayer (S : ℕ) : ℕ → Set State
+  | 0 => {a | Monotone a ∧ total a = S ∧ hasZero a}
+  | d + 1 => sortedReverseLayer S d ∪
+      {a | ∃ b ∈ sortedReverseLayer S d, ∃ i j : Fin 4,
+        i ≠ j ∧ b i % 2 = 0 ∧
+          a = predecessor b i j ∘ Tuple.sort (predecessor b i j)}
+
+theorem predecessor_relabel (b : State) (e : Equiv.Perm (Fin 4)) (i j : Fin 4) :
+    predecessor (b ∘ e) (e.symm i) (e.symm j) = predecessor b i j ∘ e := by
+  have update_relabel (s : State) (k : Fin 4) (v : ℕ) :
+      Function.update (s ∘ e) (e.symm k) v = Function.update s k v ∘ e := by
+    funext l
+    by_cases h : l = e.symm k
+    · subst l
+      simp [Function.comp_def]
+    · have hne : e l ≠ k := fun he => h (by simpa using congrArg e.symm he)
+      simp [Function.comp_def, Function.update_of_ne h, Function.update_of_ne hne]
+  simp only [predecessor, Function.comp_apply, Equiv.apply_symm_apply, update_relabel]
+
+theorem mem_sortedReverseLayer_iff (S d : ℕ) (a : State) :
+    a ∈ sortedReverseLayer S d ↔ Monotone a ∧ total a = S ∧ canEmptyWithin d a := by
+  induction d generalizing a with
+  | zero => rfl
+  | succ d ih =>
+    simp only [sortedReverseLayer, Set.mem_union, Set.mem_ofPred_eq, ih]
+    constructor
+    · rintro (⟨hsort, hsum, reach⟩ | ⟨b, ⟨_, hsum, reach⟩, i, j, hne, heven, rfl⟩)
+      · exact ⟨hsort, hsum, canEmptyWithin_succ reach⟩
+      · have hp : pour (predecessor b i j) b :=
+          (pour_iff_predecessor _ _).mpr ⟨i, j, hne, heven, rfl⟩
+        refine ⟨Tuple.monotone_sort _, ?_, canEmptyWithin_relabel _ _ _ (Or.inr ⟨b, hp, reach⟩)⟩
+        simpa [total, Function.comp_def, Equiv.sum_comp] using (total_eq_of_pour hp).symm.trans hsum
+    · rintro ⟨hsort, hsum, hz | ⟨b, hp, reach⟩⟩
+      · left
+        refine ⟨hsort, hsum, ?_⟩
+        cases d with
+        | zero => exact hz
+        | succ d => exact Or.inl hz
+      · obtain ⟨i, j, hne, heven, hpre⟩ := (pour_iff_predecessor a b).mp hp
+        let e := Tuple.sort b
+        right
+        refine ⟨b ∘ e, ⟨Tuple.monotone_sort b, ?_, canEmptyWithin_relabel d b e reach⟩,
+          e.symm i, e.symm j, fun he => hne (e.symm.injective he), ?_, ?_⟩
+        · simpa [total, Function.comp_def, Equiv.sum_comp] using (total_eq_of_pour hp).trans hsum
+        · simpa [Function.comp_def] using heven
+        · rw [predecessor_relabel, ← hpre, Tuple.comp_perm_comp_sort_eq_comp_sort,
+            (Tuple.sort_eq_refl_iff_monotone).mpr hsort]
+          rfl
+
 end OMA.S_oeis_a383586
