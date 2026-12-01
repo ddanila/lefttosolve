@@ -1479,4 +1479,19 @@ theorem lastDiameter_four :
   · exact depthFourTail S tail h.1
   · exact depthFourGap S (by omega) (by omega) h.1
 
+def replayPours (a : State) : List (Fin 4 × Fin 4) → Bool
+  | [] => decide (∃ i : Fin 4, a i = 0)
+  | (i, j) :: moves =>
+    decide (i ≠ j ∧ a i ≤ a j) &&
+      replayPours (Function.update (Function.update a i (2 * a i)) j (a j - a i)) moves
+
+theorem replayPours_sound (a : State) (moves : List (Fin 4 × Fin 4))
+    (checked : replayPours a moves = true) : canEmptyWithin moves.length a := by
+  induction moves generalizing a with
+  | nil => simpa [replayPours, canEmptyWithin, hasZero] using checked
+  | cons move moves ih =>
+    obtain ⟨i, j⟩ := move
+    simp only [replayPours, Bool.and_eq_true, decide_eq_true_eq] at checked
+    exact Or.inr ⟨_, ⟨i, j, checked.1.1, checked.1.2, rfl⟩, ih _ checked.2⟩
+
 end OMA.S_oeis_a383586
