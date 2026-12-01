@@ -77,3 +77,22 @@ This independently verifies the lower bound of ten at the claimed boundary. The 
 Mode `22688` of the packed verifier checks 81,154,619,295 sorted states. The two bit arrays use about 18.90 GiB, plus the offset table. Each state is marked unseen, previously expanded, in the current layer, or discovered for the next layer. Discoveries are never expanded until the next iteration. If states remain unreached after ten layers, the program prints one as a witness. If all states are reached for the first time at depth ten, this total refutes the proposed maximum of 17,496.
 
 Mode `7` reproduced the earlier boundary result at 1,180 with the same two-bit representation.
+
+At total 50,020, the state `(29, 13626, 15793, 20572)` requires exactly eleven moves. An independent forward search tried all six vessel pairs at each step, sorting after each move and memoizing by state and remaining depth. It found no path of length at most ten and returned this path at depth eleven.
+
+```text
+29 13626 15793 20572
+58 13597 15793 20572
+116 13539 15793 20572
+232 13539 15793 20456
+464 13307 15793 20456
+928 12843 15793 20456
+928 7613 15793 25686
+928 8180 15226 25686
+928 8180 10460 30452
+928 8180 19992 20920
+1856 8180 19992 19992
+0 1856 8180 39984
+```
+
+This gives a lower bound of 50,020 for the largest total admitting a state that requires more than ten moves.
