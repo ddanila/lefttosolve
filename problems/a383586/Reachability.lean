@@ -5562,10 +5562,37 @@ theorem rowIntervalCover_sound (S a b fuel : ℕ) (certs : List RowIntervalSeque
 end OMA.S_oeis_a383586
 namespace OMA.S_oeis_a383586
 
+private def restrictAffineNonneg (bounds : ℤ × ℤ) (f : AffineAmount) : ℤ × ℤ :=
+  if 0 < f.1 then (max bounds.1 (-(f.2 / f.1)), bounds.2)
+  else if f.1 < 0 then (bounds.1, min bounds.2 (f.2 / (-f.1)))
+  else if f.2 < 0 then (1, 0)
+  else bounds
+
+def inferRowInterval (S a b fuel packed : ℕ) (emptyVessel : Fin 4) :
+    Option RowIntervalSequence := do
+  let moves := unpackPourMoves fuel packed
+  let (gaps, last) ← affinePourConstraints (boundaryAffineAmounts S a b) emptyVessel moves
+  let upper : ℕ := (S - a - b) / 2
+  let (lo, hi) := (last :: (-last.1, -last.2) :: gaps).foldl restrictAffineNonneg
+    ((b : ℤ), (upper : ℤ))
+  if (b : ℤ) ≤ lo ∧ lo ≤ hi ∧ hi ≤ (upper : ℤ) then
+    some ⟨(lo - b).toNat, (hi - b).toNat, packed, emptyVessel⟩
+  else none
+
+def inferredRowCover (S a b fuel : ℕ) (paths : List (ℕ × Fin 4)) : Bool :=
+  rowIntervalCover S a b fuel (paths.filterMap fun (packed, emptyVessel) =>
+    inferRowInterval S a b fuel packed emptyVessel)
+
+theorem inferredRowCover_sound (S a b fuel : ℕ) (paths : List (ℕ × Fin 4))
+    (row : (a, b) ∈ boundaryRows S) (index : Fin (boundaryRowWidth S a b))
+    (checked : inferredRowCover S a b fuel paths = true) :
+    canEmptyWithin fuel ![a, b, b + index.val, S - a - b - (b + index.val)] :=
+  rowIntervalCover_sound S a b fuel _ row index checked
+
 theorem depthSixRow_one_156 (index : Fin (boundaryRowWidth 472 1 156)) :
     canEmptyWithin 6 ![1, 156, 156 + index.val, 472 - 1 - 156 - (156 + index.val)] := by
-  exact rowIntervalCover_sound 472 1 156 6
-    [⟨0, 0, 0x6, 2⟩, ⟨1, 1, 0x62, 2⟩] (by decide) index (by decide)
+  exact inferredRowCover_sound 472 1 156 6 [(0x6, 2), (0x62, 2)]
+    (by decide) index (by decide)
 
 end OMA.S_oeis_a383586
 namespace OMA.S_oeis_a383586
