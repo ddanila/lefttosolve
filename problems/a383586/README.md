@@ -1965,5 +1965,5 @@ loop with `proof_dir` set to `$PWD/problems/a383586/depth-six-complete`.
 
 [DepthSevenReplayTwo.lean](DepthSevenReplayTwo.lean) covers the states at
 total 1,180 with smallest vessel 2 and second-smallest vessel from 2
-through 33. Its blocks use the checker in
+through 41. Its blocks use the checker in
 [DepthSevenReplay.lean](DepthSevenReplay.lean).
