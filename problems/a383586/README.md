@@ -1836,6 +1836,7 @@ audit reported the same three axioms. The focused run meets the
 using the tuple checker passed in 860 seconds at about 9.8 GiB peak RSS.
 Separate verification measured 684 seconds and 3.6 GiB for the upper
 bound, and 674 seconds and 10.3 GiB for the original obstruction checker.
+The tuple-based obstruction check alone took 178 seconds at 7.7 GiB peak RSS.
 
 [DepthSixBoundary.lean](DepthSixBoundary.lean) contains verified packed
 interval certificates for total 472 when the smallest vessel contains
@@ -1925,6 +1926,7 @@ obstructions at totals 1,181–1,188. Append it after
 witnesses in 85 seconds at about 3.5 GiB peak RSS. Six additional batches cover
 1,189–1,284, taking about three minutes and 4 GiB each.
 Another batch covers 16 selected totals from 1,285 through 1,301.
+The next batch covers 16 selected totals from 1302 through 1317.
 
 [DepthSevenObstructionAssembly.lean](DepthSevenObstructionAssembly.lean)
 combines the seven-pour scaling theorem with four sets of witness totals
