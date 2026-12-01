@@ -120,3 +120,7 @@ above 50,020. Run `check_lower_depths` with `depth10_witnesses.txt 10-residual`
 and assertions enabled to verify that each listed state requires more than ten
 moves. The verified totals include 64,640 and leave 6,590 totals uncovered by
 the combined certificates. The other 86 searches give no upper bound.
+
+After verifying the witness file, rerun the coverage script with the same
+19 interval lists and add `--verified-witnesses depth10_witnesses.txt`.
+The largest remaining uncovered total is 58,448.

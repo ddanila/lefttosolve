@@ -2,7 +2,7 @@
 
 from math import isqrt
 from pathlib import Path
-import sys
+import argparse
 
 
 def has_published_divisor(total):
@@ -22,7 +22,7 @@ def remove_scaled_witnesses(remaining):
                 break
 
 
-def main(filenames):
+def main(filenames, witnesses=None):
     first, second, extra, *near = [set(map(int, Path(name).read_text().split())) for name in filenames]
     common = first & second
     assert len(common) == 69207 and max(common) == 469297
@@ -59,8 +59,21 @@ def main(filenames):
             remaining.intersection_update(exceptions)
             assert len(remaining) == size and max(remaining) == last
 
+    if witnesses is not None:
+        totals = [int(line.split()[0]) for line in witnesses.read_text().splitlines()]
+        assert len(totals) == len(set(totals)) == 74
+        assert set(totals) <= remaining
+        remaining.difference_update(totals)
+        assert len(remaining) == 6590
+
     print(f"Depth-ten coverage leaves {len(remaining):,} totals, all at most {max(remaining):,}.")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("exceptions", nargs="+")
+    parser.add_argument("--verified-witnesses", type=Path)
+    args = parser.parse_args()
+    if args.verified_witnesses and len(args.exceptions) != 19:
+        parser.error("--verified-witnesses requires all 19 interval exception lists")
+    main(args.exceptions, args.verified_witnesses)
