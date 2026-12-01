@@ -1056,4 +1056,8 @@ theorem canEmptyCheckFast_spec (d : ℕ) (a : State) :
         · exact Or.inl zero
         · exact Or.inr ⟨i, j, ⟨distinct, ordered⟩, reachable⟩
 
+theorem depthFiveTail (S : ℕ) (hs : 900 < S) : ¬ diameterAtMost S 5 :=
+  auxiliaryTail 5 13 23 27 S 27 (by decide) (by decide) (by decide) hs
+    ((auxiliaryCheck_spec 3 5 _).mp (by decide))
+
 end OMA.S_oeis_a383586
