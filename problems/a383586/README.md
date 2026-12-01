@@ -1896,3 +1896,11 @@ while IFS= read -r module; do
   lean -j1 --root="$proof_dir" -o "$proof_dir/$module.olean" "$proof_dir/$module.lean" || exit
 done < "$proof_dir/modules.txt"
 ```
+
+[TupleReachability.lean](TupleReachability.lean) replaces repeated function
+updates with explicit four-coordinate recursion and proves equality with
+`canEmptyCheckFast` for every depth and state. Append it after
+[Reachability.lean](Reachability.lean). The Lean check for the seven-pour
+obstruction at 1,181 took about 13 seconds at 3.2 GiB peak RSS with this
+checker. The earlier checker took about 87 seconds at 9.7 GiB for the
+same witness.
