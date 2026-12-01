@@ -518,4 +518,26 @@ theorem packedNextLow_spec (low high : Array (BitVec 64)) (discoveries : List �
   simp only [packedNextLow, Array.getElem_zipWith, BitVec.getLsbD_or]
   rw [hi]
 
+theorem sortedReverseLayer_succ_succ (S d : ℕ) :
+    sortedReverseLayer S (d + 1 + 1) =
+      sortedReverseLayer S (d + 1) ∪
+        {a | ∃ b ∈ sortedReverseLayer S (d + 1) \ sortedReverseLayer S d,
+          ∃ i j : Fin 4, i ≠ j ∧ b i % 2 = 0 ∧
+            a = predecessor b i j ∘ Tuple.sort (predecessor b i j)} := by
+  ext a
+  change
+    (a ∈ sortedReverseLayer S (d + 1) ∨ ∃ b ∈ sortedReverseLayer S (d + 1),
+      ∃ i j : Fin 4, i ≠ j ∧ b i % 2 = 0 ∧
+        a = predecessor b i j ∘ Tuple.sort (predecessor b i j)) ↔ _
+  simp only [Set.mem_union, Set.mem_ofPred_eq, Set.mem_sdiff]
+  constructor
+  · rintro (ha | ⟨b, hb, i, j, distinct, even, he⟩)
+    · exact Or.inl ha
+    · by_cases older : b ∈ sortedReverseLayer S d
+      · exact Or.inl (Or.inr ⟨b, older, i, j, distinct, even, he⟩)
+      · exact Or.inr ⟨b, ⟨hb, older⟩, i, j, distinct, even, he⟩
+  · rintro (ha | ⟨b, ⟨hb, _⟩, i, j, distinct, even, he⟩)
+    · exact Or.inl ha
+    · exact Or.inr ⟨b, hb, i, j, distinct, even, he⟩
+
 end OMA.S_oeis_a383586
