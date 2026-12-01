@@ -61,10 +61,10 @@ def main(filenames, witnesses=None, high_families=()):
 
     if witnesses is not None:
         totals = [int(line.split()[0]) for line in witnesses.read_text().splitlines()]
-        assert len(totals) == len(set(totals)) == 6285
+        assert len(totals) == len(set(totals)) == 6288
         assert set(totals) <= remaining
         remaining.difference_update(totals)
-        assert len(remaining) == 379
+        assert len(remaining) == 376
 
     if high_families:
         assert min(remaining) >= 22688 and max(remaining) <= 58448
@@ -72,7 +72,7 @@ def main(filenames, witnesses=None, high_families=()):
     for filename in high_families:
         remaining.intersection_update(map(int, filename.read_text().split()))
     if high_families:
-        assert len(remaining) == 16 and max(remaining) == 24080
+        assert len(remaining) == 13 and max(remaining) == 24080
 
     print(f"Depth-ten coverage leaves {len(remaining):,} totals from {min(remaining):,} through {max(remaining):,}.")
 
