@@ -1258,3 +1258,6 @@ The exhaustive run at 22,694 reached 81,219,005,047 of 81,219,007,847
 states through depth ten, leaving 2,800 unreached. It reported
 `(1, 1029, 3987, 17677)`. The forward verifier independently confirmed
 that the state cannot reach a zero coordinate within ten moves.
+
+This checkpoint added 7 verified totals and leaves 1,113
+uncovered totals, all at most 24,824.
