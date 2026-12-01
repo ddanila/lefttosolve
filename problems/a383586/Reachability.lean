@@ -1495,3 +1495,759 @@ theorem replayPours_sound (a : State) (moves : List (Fin 4 × Fin 4))
     exact Or.inr ⟨_, ⟨i, j, checked.1.1, checked.1.2, rfl⟩, ih _ checked.2⟩
 
 end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+def depthFiveWitness (S : ℕ) : State :=
+  let families : Array (ℕ × ℕ × ℕ) := #[(1, 42, 68), (1, 34, 59), (1, 41, 58), (7, 57, 69), (9, 34, 67), (1, 35, 57), (1, 43, 68), (1, 35, 61), (1, 43, 77), (1, 53, 70), (1, 32, 72), (1, 32, 73), (1, 37, 58), (1, 33, 74), (1, 45, 71), (1, 55, 73), (1, 32, 76), (1, 32, 77), (1, 33, 76), (1, 34, 78), (1, 39, 63), (1, 32, 82), (1, 33, 83), (1, 34, 83), (1, 33, 75), (1, 37, 88), (1, 34, 80), (1, 39, 69), (1, 40, 71), (1, 33, 53), (1, 39, 62)]
+  let familyIndices : Array ℕ := #[
+    0, 1, 2, 3, 1, 4, 5, 5, 5, 6, 7, 8, 9, 10, 11, 12, 7, 11, 13, 14, 11, 15, 1, 16,
+    1, 17, 1, 18, 1, 19, 5, 20, 17, 7, 7, 21, 7, 22, 18, 2, 10, 2, 2, 2, 20, 23, 6, 10,
+    0, 24, 0, 0, 6, 20, 8, 8, 14, 25, 24, 19, 14, 2, 15, 26, 8, 27, 8, 5, 27, 28, 5, 23,
+    5, 0, 1, 0, 1, 10, 1, 1, 3, 12, 5, 7, 2, 2, 1, 3, 2, 8, 8, 29, 8, 8, 2, 2,
+    8, 2, 20, 30, 8, 26, 5, 5, 1, 1, 2, 18, 18, 21, 4, 1, 1, 17, 2, 2, 5, 13, 0, 0,
+    2, 6, 0, 1, 6, 5, 0, 0, 2, 4, 11, 6, 28, 7, 6, 0, 0, 0, 1, 0, 1, 1, 1, 5,
+    0, 2, 3, 2, 0, 7, 1, 3, 10, 3, 1, 1, 10, 1, 1, 1, 1, 1, 0, 0, 0, 2, 1, 2,
+    4, 3, 0, 1, 1, 1, 0, 0, 0, 0, 0, 3, 1, 1, 1, 3, 5, 7, 2, 2, 0, 0, 0, 1,
+    1, 4, 1, 1, 0, 2, 1, 10, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
+    0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 2, 1, 2, 1, 0, 0,
+    0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 4, 0, 0,
+    0, 2, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
+    1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0,
+    3, 2, 0, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 3, 1, 0, 0,
+    0, 1, 2, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1,
+    2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 3, 1, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+    1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0,
+    0, 1, 0, 0, 0, 1, 0, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  let (a, b, c) := families[familyIndices[S - 205]!]!
+  ![a, b, c, S - a - b - c]
+
+end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch205 : (List.range' 205 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch213 : (List.range' 213 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch221 : (List.range' 221 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch229 : (List.range' 229 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch237 : (List.range' 237 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch245 : (List.range' 245 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch253 : (List.range' 253 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch261 : (List.range' 261 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch269 : (List.range' 269 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch277 : (List.range' 277 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch285 : (List.range' 285 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch293 : (List.range' 293 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch301 : (List.range' 301 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch309 : (List.range' 309 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch317 : (List.range' 317 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch325 : (List.range' 325 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch333 : (List.range' 333 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch341 : (List.range' 341 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch349 : (List.range' 349 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch357 : (List.range' 357 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch365 : (List.range' 365 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch373 : (List.range' 373 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch381 : (List.range' 381 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch389 : (List.range' 389 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch397 : (List.range' 397 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch405 : (List.range' 405 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch413 : (List.range' 413 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch421 : (List.range' 421 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch429 : (List.range' 429 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch437 : (List.range' 437 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch445 : (List.range' 445 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch453 : (List.range' 453 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch461 : (List.range' 461 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch469 : (List.range' 469 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch477 : (List.range' 477 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch485 : (List.range' 485 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch493 : (List.range' 493 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch501 : (List.range' 501 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch509 : (List.range' 509 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch517 : (List.range' 517 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch525 : (List.range' 525 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch533 : (List.range' 533 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch541 : (List.range' 541 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch549 : (List.range' 549 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch557 : (List.range' 557 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch565 : (List.range' 565 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch573 : (List.range' 573 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch581 : (List.range' 581 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch589 : (List.range' 589 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch597 : (List.range' 597 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch605 : (List.range' 605 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch613 : (List.range' 613 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch621 : (List.range' 621 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch629 : (List.range' 629 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch637 : (List.range' 637 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch645 : (List.range' 645 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch653 : (List.range' 653 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch661 : (List.range' 661 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch669 : (List.range' 669 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch677 : (List.range' 677 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch685 : (List.range' 685 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch693 : (List.range' 693 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch701 : (List.range' 701 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch709 : (List.range' 709 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch717 : (List.range' 717 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch725 : (List.range' 725 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch733 : (List.range' 733 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch741 : (List.range' 741 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch749 : (List.range' 749 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch757 : (List.range' 757 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch765 : (List.range' 765 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch773 : (List.range' 773 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch781 : (List.range' 781 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch789 : (List.range' 789 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch797 : (List.range' 797 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch805 : (List.range' 805 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch813 : (List.range' 813 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch821 : (List.range' 821 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch829 : (List.range' 829 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch837 : (List.range' 837 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch845 : (List.range' 845 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch853 : (List.range' 853 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch861 : (List.range' 861 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch869 : (List.range' 869 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch877 : (List.range' 877 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch885 : (List.range' 885 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthFiveBatch893 : (List.range' 893 8).all (fun k =>
+    decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) =
+    true := by decide
+
+end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+private theorem depthFiveBatch_sound (start length S : ℕ)
+    (checked : (List.range' start length).all (fun k =>
+      decide (total (depthFiveWitness k) = k) && !canEmptyCheckFast 5 (depthFiveWitness k)) = true)
+    (lo : start ≤ S) (hi : S < start + length) : ¬ diameterAtMost S 5 := by
+  have result := List.all_eq_true.mp checked S (List.mem_range'_1.mpr ⟨lo, hi⟩)
+  simp at result
+  intro upper
+  have reach := (canEmptyCheckFast_spec 5 _).mpr (upper _ result.1)
+  simp [result.2] at reach
+
+set_option maxHeartbeats 2000000 in
+theorem depthFiveGap (S : ℕ) (hlo : 205 ≤ S) (hhi : S ≤ 900) :
+    ¬ diameterAtMost S 5 := by
+  by_cases h549 : S < 549
+  · by_cases h373 : S < 373
+    · by_cases h285 : S < 285
+      · by_cases h245 : S < 245
+        · by_cases h221 : S < 221
+          · by_cases h213 : S < 213
+            · exact depthFiveBatch_sound 205 8 S depthFiveBatch205 (by omega) (by omega)
+            · exact depthFiveBatch_sound 213 8 S depthFiveBatch213 (by omega) (by omega)
+          · by_cases h229 : S < 229
+            · exact depthFiveBatch_sound 221 8 S depthFiveBatch221 (by omega) (by omega)
+            · by_cases h237 : S < 237
+              · exact depthFiveBatch_sound 229 8 S depthFiveBatch229 (by omega) (by omega)
+              · exact depthFiveBatch_sound 237 8 S depthFiveBatch237 (by omega) (by omega)
+        · by_cases h261 : S < 261
+          · by_cases h253 : S < 253
+            · exact depthFiveBatch_sound 245 8 S depthFiveBatch245 (by omega) (by omega)
+            · exact depthFiveBatch_sound 253 8 S depthFiveBatch253 (by omega) (by omega)
+          · by_cases h269 : S < 269
+            · exact depthFiveBatch_sound 261 8 S depthFiveBatch261 (by omega) (by omega)
+            · by_cases h277 : S < 277
+              · exact depthFiveBatch_sound 269 8 S depthFiveBatch269 (by omega) (by omega)
+              · exact depthFiveBatch_sound 277 8 S depthFiveBatch277 (by omega) (by omega)
+      · by_cases h325 : S < 325
+        · by_cases h301 : S < 301
+          · by_cases h293 : S < 293
+            · exact depthFiveBatch_sound 285 8 S depthFiveBatch285 (by omega) (by omega)
+            · exact depthFiveBatch_sound 293 8 S depthFiveBatch293 (by omega) (by omega)
+          · by_cases h309 : S < 309
+            · exact depthFiveBatch_sound 301 8 S depthFiveBatch301 (by omega) (by omega)
+            · by_cases h317 : S < 317
+              · exact depthFiveBatch_sound 309 8 S depthFiveBatch309 (by omega) (by omega)
+              · exact depthFiveBatch_sound 317 8 S depthFiveBatch317 (by omega) (by omega)
+        · by_cases h349 : S < 349
+          · by_cases h333 : S < 333
+            · exact depthFiveBatch_sound 325 8 S depthFiveBatch325 (by omega) (by omega)
+            · by_cases h341 : S < 341
+              · exact depthFiveBatch_sound 333 8 S depthFiveBatch333 (by omega) (by omega)
+              · exact depthFiveBatch_sound 341 8 S depthFiveBatch341 (by omega) (by omega)
+          · by_cases h357 : S < 357
+            · exact depthFiveBatch_sound 349 8 S depthFiveBatch349 (by omega) (by omega)
+            · by_cases h365 : S < 365
+              · exact depthFiveBatch_sound 357 8 S depthFiveBatch357 (by omega) (by omega)
+              · exact depthFiveBatch_sound 365 8 S depthFiveBatch365 (by omega) (by omega)
+    · by_cases h461 : S < 461
+      · by_cases h413 : S < 413
+        · by_cases h389 : S < 389
+          · by_cases h381 : S < 381
+            · exact depthFiveBatch_sound 373 8 S depthFiveBatch373 (by omega) (by omega)
+            · exact depthFiveBatch_sound 381 8 S depthFiveBatch381 (by omega) (by omega)
+          · by_cases h397 : S < 397
+            · exact depthFiveBatch_sound 389 8 S depthFiveBatch389 (by omega) (by omega)
+            · by_cases h405 : S < 405
+              · exact depthFiveBatch_sound 397 8 S depthFiveBatch397 (by omega) (by omega)
+              · exact depthFiveBatch_sound 405 8 S depthFiveBatch405 (by omega) (by omega)
+        · by_cases h437 : S < 437
+          · by_cases h421 : S < 421
+            · exact depthFiveBatch_sound 413 8 S depthFiveBatch413 (by omega) (by omega)
+            · by_cases h429 : S < 429
+              · exact depthFiveBatch_sound 421 8 S depthFiveBatch421 (by omega) (by omega)
+              · exact depthFiveBatch_sound 429 8 S depthFiveBatch429 (by omega) (by omega)
+          · by_cases h445 : S < 445
+            · exact depthFiveBatch_sound 437 8 S depthFiveBatch437 (by omega) (by omega)
+            · by_cases h453 : S < 453
+              · exact depthFiveBatch_sound 445 8 S depthFiveBatch445 (by omega) (by omega)
+              · exact depthFiveBatch_sound 453 8 S depthFiveBatch453 (by omega) (by omega)
+      · by_cases h501 : S < 501
+        · by_cases h477 : S < 477
+          · by_cases h469 : S < 469
+            · exact depthFiveBatch_sound 461 8 S depthFiveBatch461 (by omega) (by omega)
+            · exact depthFiveBatch_sound 469 8 S depthFiveBatch469 (by omega) (by omega)
+          · by_cases h485 : S < 485
+            · exact depthFiveBatch_sound 477 8 S depthFiveBatch477 (by omega) (by omega)
+            · by_cases h493 : S < 493
+              · exact depthFiveBatch_sound 485 8 S depthFiveBatch485 (by omega) (by omega)
+              · exact depthFiveBatch_sound 493 8 S depthFiveBatch493 (by omega) (by omega)
+        · by_cases h525 : S < 525
+          · by_cases h509 : S < 509
+            · exact depthFiveBatch_sound 501 8 S depthFiveBatch501 (by omega) (by omega)
+            · by_cases h517 : S < 517
+              · exact depthFiveBatch_sound 509 8 S depthFiveBatch509 (by omega) (by omega)
+              · exact depthFiveBatch_sound 517 8 S depthFiveBatch517 (by omega) (by omega)
+          · by_cases h533 : S < 533
+            · exact depthFiveBatch_sound 525 8 S depthFiveBatch525 (by omega) (by omega)
+            · by_cases h541 : S < 541
+              · exact depthFiveBatch_sound 533 8 S depthFiveBatch533 (by omega) (by omega)
+              · exact depthFiveBatch_sound 541 8 S depthFiveBatch541 (by omega) (by omega)
+  · by_cases h725 : S < 725
+    · by_cases h637 : S < 637
+      · by_cases h589 : S < 589
+        · by_cases h565 : S < 565
+          · by_cases h557 : S < 557
+            · exact depthFiveBatch_sound 549 8 S depthFiveBatch549 (by omega) (by omega)
+            · exact depthFiveBatch_sound 557 8 S depthFiveBatch557 (by omega) (by omega)
+          · by_cases h573 : S < 573
+            · exact depthFiveBatch_sound 565 8 S depthFiveBatch565 (by omega) (by omega)
+            · by_cases h581 : S < 581
+              · exact depthFiveBatch_sound 573 8 S depthFiveBatch573 (by omega) (by omega)
+              · exact depthFiveBatch_sound 581 8 S depthFiveBatch581 (by omega) (by omega)
+        · by_cases h613 : S < 613
+          · by_cases h597 : S < 597
+            · exact depthFiveBatch_sound 589 8 S depthFiveBatch589 (by omega) (by omega)
+            · by_cases h605 : S < 605
+              · exact depthFiveBatch_sound 597 8 S depthFiveBatch597 (by omega) (by omega)
+              · exact depthFiveBatch_sound 605 8 S depthFiveBatch605 (by omega) (by omega)
+          · by_cases h621 : S < 621
+            · exact depthFiveBatch_sound 613 8 S depthFiveBatch613 (by omega) (by omega)
+            · by_cases h629 : S < 629
+              · exact depthFiveBatch_sound 621 8 S depthFiveBatch621 (by omega) (by omega)
+              · exact depthFiveBatch_sound 629 8 S depthFiveBatch629 (by omega) (by omega)
+      · by_cases h677 : S < 677
+        · by_cases h653 : S < 653
+          · by_cases h645 : S < 645
+            · exact depthFiveBatch_sound 637 8 S depthFiveBatch637 (by omega) (by omega)
+            · exact depthFiveBatch_sound 645 8 S depthFiveBatch645 (by omega) (by omega)
+          · by_cases h661 : S < 661
+            · exact depthFiveBatch_sound 653 8 S depthFiveBatch653 (by omega) (by omega)
+            · by_cases h669 : S < 669
+              · exact depthFiveBatch_sound 661 8 S depthFiveBatch661 (by omega) (by omega)
+              · exact depthFiveBatch_sound 669 8 S depthFiveBatch669 (by omega) (by omega)
+        · by_cases h701 : S < 701
+          · by_cases h685 : S < 685
+            · exact depthFiveBatch_sound 677 8 S depthFiveBatch677 (by omega) (by omega)
+            · by_cases h693 : S < 693
+              · exact depthFiveBatch_sound 685 8 S depthFiveBatch685 (by omega) (by omega)
+              · exact depthFiveBatch_sound 693 8 S depthFiveBatch693 (by omega) (by omega)
+          · by_cases h709 : S < 709
+            · exact depthFiveBatch_sound 701 8 S depthFiveBatch701 (by omega) (by omega)
+            · by_cases h717 : S < 717
+              · exact depthFiveBatch_sound 709 8 S depthFiveBatch709 (by omega) (by omega)
+              · exact depthFiveBatch_sound 717 8 S depthFiveBatch717 (by omega) (by omega)
+    · by_cases h813 : S < 813
+      · by_cases h765 : S < 765
+        · by_cases h741 : S < 741
+          · by_cases h733 : S < 733
+            · exact depthFiveBatch_sound 725 8 S depthFiveBatch725 (by omega) (by omega)
+            · exact depthFiveBatch_sound 733 8 S depthFiveBatch733 (by omega) (by omega)
+          · by_cases h749 : S < 749
+            · exact depthFiveBatch_sound 741 8 S depthFiveBatch741 (by omega) (by omega)
+            · by_cases h757 : S < 757
+              · exact depthFiveBatch_sound 749 8 S depthFiveBatch749 (by omega) (by omega)
+              · exact depthFiveBatch_sound 757 8 S depthFiveBatch757 (by omega) (by omega)
+        · by_cases h789 : S < 789
+          · by_cases h773 : S < 773
+            · exact depthFiveBatch_sound 765 8 S depthFiveBatch765 (by omega) (by omega)
+            · by_cases h781 : S < 781
+              · exact depthFiveBatch_sound 773 8 S depthFiveBatch773 (by omega) (by omega)
+              · exact depthFiveBatch_sound 781 8 S depthFiveBatch781 (by omega) (by omega)
+          · by_cases h797 : S < 797
+            · exact depthFiveBatch_sound 789 8 S depthFiveBatch789 (by omega) (by omega)
+            · by_cases h805 : S < 805
+              · exact depthFiveBatch_sound 797 8 S depthFiveBatch797 (by omega) (by omega)
+              · exact depthFiveBatch_sound 805 8 S depthFiveBatch805 (by omega) (by omega)
+      · by_cases h853 : S < 853
+        · by_cases h829 : S < 829
+          · by_cases h821 : S < 821
+            · exact depthFiveBatch_sound 813 8 S depthFiveBatch813 (by omega) (by omega)
+            · exact depthFiveBatch_sound 821 8 S depthFiveBatch821 (by omega) (by omega)
+          · by_cases h837 : S < 837
+            · exact depthFiveBatch_sound 829 8 S depthFiveBatch829 (by omega) (by omega)
+            · by_cases h845 : S < 845
+              · exact depthFiveBatch_sound 837 8 S depthFiveBatch837 (by omega) (by omega)
+              · exact depthFiveBatch_sound 845 8 S depthFiveBatch845 (by omega) (by omega)
+        · by_cases h877 : S < 877
+          · by_cases h861 : S < 861
+            · exact depthFiveBatch_sound 853 8 S depthFiveBatch853 (by omega) (by omega)
+            · by_cases h869 : S < 869
+              · exact depthFiveBatch_sound 861 8 S depthFiveBatch861 (by omega) (by omega)
+              · exact depthFiveBatch_sound 869 8 S depthFiveBatch869 (by omega) (by omega)
+          · by_cases h885 : S < 885
+            · exact depthFiveBatch_sound 877 8 S depthFiveBatch877 (by omega) (by omega)
+            · by_cases h893 : S < 893
+              · exact depthFiveBatch_sound 885 8 S depthFiveBatch885 (by omega) (by omega)
+              · exact depthFiveBatch_sound 893 8 S depthFiveBatch893 (by omega) (by omega)
+
+end OMA.S_oeis_a383586
