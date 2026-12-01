@@ -1939,6 +1939,7 @@ Another 16 selected totals are covered from 1384 through 1399.
 The next checked batch covers 16 selected totals from 1400 through 1416.
 Another 16 selected totals are covered from 1,417 through 1,434.
 The next checked batch covers 16 selected totals from 1,435 through 1,450.
+Another 16 selected totals are covered from 1,451 through 1,470.
 
 [DepthSevenObstructionAssembly.lean](DepthSevenObstructionAssembly.lean)
 combines the seven-pour scaling theorem with four sets of witness totals
@@ -1995,3 +1996,7 @@ The [second seven-pour witness family](depth-seven-family-one/DepthSevenFamily1C
 uses the fixed triple `(147, 228, 268)` and the remainder in the fourth
 vessel. Lean checked all 884 packed nodes and the assembly for 237
 selected totals. The same module list rechecks both families.
+
+[DepthSevenReplayFour.lean](DepthSevenReplayFour.lean) covers the states at
+total 1,180 with smallest vessel 4 and second-smallest vessel from 4
+through 19. Its blocks use [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
