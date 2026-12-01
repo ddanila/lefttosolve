@@ -189,7 +189,8 @@ def do_now(open_prs, health, watched=()):
         if pr['next'].startswith('LOST') or pr['next'].startswith('Rival merged') or pr['next'].startswith('CI failed') \
                 or pr['next'].startswith('Declined'):
             actions.append(f'#{pr["number"]} {pr["id"]}: {pr["next"]}')
-        elif pr['ci'] == 'no CI result' and pr.get('head_age_minutes', 0) > 60 and not pr.get('head_warning'):
+        elif (pr['ci'] == 'no CI result' and pr.get('head_age_minutes', 0) > 60
+              and not pr.get('head_warning') and not pr.get('rescan_requested')):
             # The merger gives a verdict only to a finished check. A head with no check an hour after it was
             # pushed will not get one by waiting (2026-11-30: #101688 and #81205 merged 11 minutes after one push).
             actions.append(f'PUSH ONCE to #{pr["number"]} {pr["id"]}: its head is {pr["head_age_minutes"]//60}h old and '
