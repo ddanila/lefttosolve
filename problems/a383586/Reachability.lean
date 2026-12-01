@@ -5513,3 +5513,58 @@ theorem intervalCoverMask_complete (width i : ℕ) (intervals : List (ℕ × ℕ
   simp [checked, index]
 
 end OMA.S_oeis_a383586
+namespace OMA.S_oeis_a383586
+
+structure RowIntervalSequence where
+  low : ℕ
+  high : ℕ
+  packed : ℕ
+  emptyVessel : Fin 4
+
+def rowIntervalSequenceCheck (S a b fuel : ℕ) (cert : RowIntervalSequence) : Bool :=
+  affineReplayIntervalCheck (boundaryAffineAmounts S a b) cert.emptyVessel
+    (unpackPourMoves fuel cert.packed) ((b + cert.low : ℕ) : ℤ)
+    ((b + cert.high : ℕ) : ℤ)
+
+def rowIntervalCover (S a b fuel : ℕ) (certs : List RowIntervalSequence) : Bool :=
+  let intervals := (certs.filter (rowIntervalSequenceCheck S a b fuel)).map
+    fun cert => (cert.low, cert.high)
+  let width := boundaryRowWidth S a b
+  decide (intervalCoverMask width intervals = BitVec.allOnes width)
+
+theorem rowIntervalCover_sound (S a b fuel : ℕ) (certs : List RowIntervalSequence)
+    (row : (a, b) ∈ boundaryRows S) (index : Fin (boundaryRowWidth S a b))
+    (checked : rowIntervalCover S a b fuel certs = true) :
+    canEmptyWithin fuel ![a, b, b + index.val, S - a - b - (b + index.val)] := by
+  let intervals := (certs.filter (rowIntervalSequenceCheck S a b fuel)).map
+    fun cert => (cert.low, cert.high)
+  have covers : intervalCoverMask (boundaryRowWidth S a b) intervals =
+      BitVec.allOnes (boundaryRowWidth S a b) := of_decide_eq_true checked
+  obtain ⟨pair, member, _, _, lo, hi⟩ :=
+    intervalCoverMask_complete _ index.val intervals covers index.isLt
+  obtain ⟨cert, selected, rfl⟩ := List.mem_map.mp member
+  have valid := (List.mem_filter.mp selected).2
+  obtain ⟨_, rowBound⟩ := (mem_boundaryRows_iff S a b).mp row
+  have colBound := ((boundaryRowEquiv S a b rowBound).symm index).property.2
+  change a + b + 2 * (b + index.val) ≤ S at colBound
+  let moves := unpackPourMoves fuel cert.packed
+  have reached := boundaryAffineInterval_sound S a b (b + index.val)
+    (b + cert.low) (b + cert.high) cert.emptyVessel moves valid (by omega) (by omega) (by omega)
+  have lengthBound : moves.length ≤ fuel := unpackPourMoves_length fuel cert.packed
+  have larger (n : ℕ) : canEmptyWithin (moves.length + n)
+      ![a, b, b + index.val, S - a - b - (b + index.val)] := by
+    induction n with
+    | zero => exact reached
+    | succ n ih => exact canEmptyWithin_succ ih
+  have full := larger (fuel - moves.length)
+  rwa [Nat.add_sub_of_le lengthBound] at full
+
+end OMA.S_oeis_a383586
+namespace OMA.S_oeis_a383586
+
+theorem depthSixRow_one_156 (index : Fin (boundaryRowWidth 472 1 156)) :
+    canEmptyWithin 6 ![1, 156, 156 + index.val, 472 - 1 - 156 - (156 + index.val)] := by
+  exact rowIntervalCover_sound 472 1 156 6
+    [⟨0, 0, 0x6, 2⟩, ⟨1, 1, 0x62, 2⟩] (by decide) index (by decide)
+
+end OMA.S_oeis_a383586
