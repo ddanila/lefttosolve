@@ -1839,6 +1839,8 @@ bound, and 674 seconds and 10.3 GiB for the original obstruction checker.
 The tuple-based obstruction check alone took 178 seconds at 7.7 GiB peak RSS.
 Splitting the auxiliary tail into six branches lowered the peak to 7.3 GiB
 and took 173 seconds.
+Joining the checked batches directly also took 173 seconds at 7.3 GiB;
+the split-tail version had the lower measured peak.
 
 [DepthSixBoundary.lean](DepthSixBoundary.lean) contains verified packed
 interval certificates for total 472 when the smallest vessel contains
@@ -1969,7 +1971,7 @@ loop with `proof_dir` set to `$PWD/problems/a383586/depth-six-complete`.
 
 [DepthSevenReplayTwo.lean](DepthSevenReplayTwo.lean) covers the states at
 total 1,180 with smallest vessel 2 and second-smallest vessel from 2
-through 157. Its blocks use the checker in
+through 165. Its blocks use the checker in
 [DepthSevenReplay.lean](DepthSevenReplay.lean).
 
 [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean) proves that replay
