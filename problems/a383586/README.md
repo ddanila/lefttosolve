@@ -208,3 +208,6 @@ The combined checker leaves 5,731 uncovered totals, all at most 48,184.
 
 The next checkpoint added 65 verified totals and leaves 5,666
 uncovered totals, all at most 48,184.
+
+The next checkpoint added 118 verified totals and leaves 5,548
+uncovered totals, all at most 48,184.
