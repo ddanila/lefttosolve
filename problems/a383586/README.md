@@ -141,3 +141,8 @@ The four triples from the witness at 22,867 give one additional residual
 witness, `(23, 3677, 5601, 16278)` at total 25,579. The forward verifier
 confirms that it requires more than ten moves. The file now has 76 rows
 and the combined coverage leaves 6,225 totals.
+
+Changing one entry of the witness at 25,579 gave 2,379 positive candidate
+states among uncovered totals within 512. The only new witness was
+`(23, 3961, 5601, 16278)` at 25,863. The 77 checked rows and all interval
+lists now leave 6,224 uncovered totals.
