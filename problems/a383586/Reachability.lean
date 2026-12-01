@@ -1060,4 +1060,10 @@ theorem depthFiveTail (S : ℕ) (hs : 900 < S) : ¬ diameterAtMost S 5 :=
   auxiliaryTail 5 13 23 27 S 27 (by decide) (by decide) (by decide) hs
     ((auxiliaryCheck_spec 3 5 _).mp (by decide))
 
+theorem depthFiveLower : ¬ diameterAtMost 204 4 := by
+  intro upper
+  have reached := upper ![1, 16, 36, 151] (by decide)
+  exact (by decide : canEmptyCheckFast 4 ![1, 16, 36, 151] ≠ true)
+    ((canEmptyCheckFast_spec _ _).mpr reached)
+
 end OMA.S_oeis_a383586
