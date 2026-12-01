@@ -130,3 +130,9 @@ verified residual witnesses. Generate one exception list per mode and pass the
 12 lists in numerical order with `--high-families`, alongside
 `--verified-witnesses` and the original 19 exception lists. This removes
 another 363 totals, leaving 6,227 uncovered, all at most 58,448.
+
+A bounded search of the 160 smallest totals still uncovered found one
+additional witness at 22,867. The state `(23, 3677, 5601, 13566)` requires
+exactly eleven moves, as checked by a separate forward search at depths ten
+and eleven. The witness file now has 75 rows. With that file, the coverage
+script leaves 6,589 totals before the 12 high family lists and 6,226 after them.
