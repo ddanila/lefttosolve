@@ -1834,10 +1834,12 @@ Lean took 1,609 seconds and reached about 11.2 GiB peak RSS. The axiom
 audit reported the same three axioms. The focused run meets the
 30-minute time limit, and its peak memory exceeds the checker budget. The same focused proof
 using the tuple checker passed in 860 seconds at about 9.8 GiB peak RSS.
+Separate verification measured 684 seconds and 3.6 GiB for the upper
+bound, and 674 seconds and 10.3 GiB for the original obstruction checker.
 
 [DepthSixBoundary.lean](DepthSixBoundary.lean) contains verified packed
 interval certificates for total 472 when the smallest vessel contains
-1–11 or 15–118 units. Append this fragment after [Reachability.lean](Reachability.lean)
+1–12 or 15–118 units. Append this fragment after [Reachability.lean](Reachability.lean)
 in the combined Lean file described above. Lean 4.33.1 verified the individual
 certificates and combined the ranges as
 `OMA.S_oeis_a383586.depth472Range1_2_covered`,
@@ -1848,6 +1850,7 @@ certificates and combined the ranges as
 `OMA.S_oeis_a383586.depth472Range9_9_covered`,
 `OMA.S_oeis_a383586.depth472Range10_10_covered`,
 `OMA.S_oeis_a383586.depth472Range11_11_covered`,
+`OMA.S_oeis_a383586.depth472Range12_12_covered`,
 `OMA.S_oeis_a383586.depth472Range15_28_covered`,
 `OMA.S_oeis_a383586.depth472Range29_30_covered`,
 `OMA.S_oeis_a383586.depth472Range31_32_covered`,
