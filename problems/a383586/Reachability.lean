@@ -5963,3 +5963,18 @@ theorem depthSixRow_one_156 (index : Fin (boundaryRowWidth 472 1 156)) :
     (by decide) index (by decide)
 
 end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem depthSix594_checked : canEmptyCheckFast 6 ![99, 137, 143, 215] = false := by decide +kernel
+
+theorem depthSix594_direct : ¬ diameterAtMost 594 6 := by
+  intro upper
+  have reached := upper ![99, 137, 143, 215] (by decide)
+  have accepts := (canEmptyCheckFast_spec _ _).mpr reached
+  rw [depthSix594_checked] at accepts
+  contradiction
+
+end OMA.S_oeis_a383586
