@@ -170,3 +170,7 @@ This leaves 6,211 uncovered totals.
 Fixing three entries at a time from the witness at 51,344 yielded 20
 additional witnesses. Each has a positive fourth entry and passes the
 forward verifier. The combined check now leaves 6,191 uncovered totals.
+
+Single-entry shifts within 512 of those 20 source totals gave 16,684
+distinct positive candidates and three new verified witnesses. The 113
+recorded witnesses and the interval lists leave 6,188 uncovered totals.
