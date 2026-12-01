@@ -144,3 +144,23 @@ set_option maxRecDepth 8192 in
 theorem sevenTupleReplaySample : sevenTupleReplaySampleCheck firstOneTupleReplayRows = true := by decide +kernel
 
 end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+def sevenTupleReplayBlockCheck (a start : ℕ) (rows : Array ℕ) : Bool :=
+  (List.range' start rows.size).all fun b =>
+    let packed := rows[b - start]!
+    (List.finRange (boundaryRowWidth 1180 a b)).all fun j =>
+      replaySevenTuple 7 a b (b + j.val) (1180 - a - b - (b + j.val))
+        ((packed >>> (28 * j.val)) % 268435456)
+
+theorem sevenTupleReplayBlock_sound (a b start : ℕ) (rows : Array ℕ)
+    (j : Fin (boundaryRowWidth 1180 a b)) (lo : start ≤ b) (hi : b < start + rows.size)
+    (checked : sevenTupleReplayBlockCheck a start rows = true) :
+    canEmptyWithin 7 ![a, b, b + j.val, 1180 - a - b - (b + j.val)] := by
+  have hb : b ∈ List.range' start rows.size := List.mem_range'_1.mpr ⟨lo, hi⟩
+  have checkedRow := List.all_eq_true.mp checked b hb
+  have found := List.all_eq_true.mp checkedRow j (List.mem_finRange j)
+  exact replaySevenPackedPours_sound _ _ _ (by simpa only [replaySevenTuple_eq] using found)
+
+end OMA.S_oeis_a383586

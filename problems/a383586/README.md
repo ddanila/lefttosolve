@@ -1981,3 +1981,4 @@ through 392. Lean verified `depthSevenBoundaryFirstTwo` for all 391 rows. Its bl
 with four explicit amounts agrees with the original packed replay for every
 depth and input. The identical four-row sample took 10.0 seconds at about
 7.0 GiB peak RSS. Append it after [DepthSevenReplay.lean](DepthSevenReplay.lean).
+The same checker now verifies blocks of rows at any minimum for total 1,180.
