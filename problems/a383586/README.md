@@ -1924,6 +1924,6 @@ the corresponding witness proofs as hypotheses.
 
 [DepthSevenBoundary.lean](DepthSevenBoundary.lean) extends the packed row
 checker to seven moves. Lean verified that every state at total 1,180 with
-smallest vessel 1 and second-smallest vessel from 1 through 16 can be
-emptied within seven pours. Each of these 16 rows uses one path. Append
+smallest vessel 1 and second-smallest vessel from 1 through 48 can be
+emptied within seven pours. Append
 the fragment after [Reachability.lean](Reachability.lean).
