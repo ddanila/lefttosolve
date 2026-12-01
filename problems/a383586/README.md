@@ -1826,6 +1826,12 @@ At total 22,704, the state `(31, 189, 7895, 14589)` stays positive after every l
 
 [Reachability.lean](Reachability.lean) adds a Boolean checker for labeled moves. Its specification proves equivalence to the platform’s `canEmptyWithin` by induction on depth. To check the fragment, append it after the namespace closure of the merged statement with its placeholder `main` theorem removed. Lean 4.33.1 checked the combined file. The fragment supplies the reachability bridge for individual witnesses. The boundary enumeration and interval coverage still need formal certificates within the platform limits.
 
+Lean 4.33.1 checked `lastDiameterFive` end to end using the proof at commit
+`e53c5e1`. Its axiom audit reported `propext`, `Classical.choice`, and
+`Quot.sound`. That combined run took 4,503 seconds at about 10.3 GB peak RSS.
+The later scaling optimization has been checked in batches. The combined
+depth-five proof still needs verification under the platform limits.
+
 [DepthSixBoundary.lean](DepthSixBoundary.lean) contains verified packed
 interval certificates for total 472 when the smallest vessel contains
 15–28 or 47–118 units. Append this fragment after [Reachability.lean](Reachability.lean)
