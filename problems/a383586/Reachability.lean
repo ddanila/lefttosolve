@@ -786,4 +786,21 @@ theorem dominant_pour {a b : State} (large : Fin 4)
     · exact Or.inl (by simp [Function.update_of_ne (Ne.symm hj),
         Function.update_of_ne (Ne.symm hi)])
 
+theorem dominant_pour_budget {a b : State} (large : Fin 4) (m budget : ℕ)
+    (small : ∀ i, i ≠ large → a i ≤ m)
+    (reserve : (2 * budget + 1) * m < a large) (move : pour a b) :
+    (∀ i, i ≠ large → b i ≤ 2 * m) ∧ budget * (2 * m) < b large := by
+  have reserve' : budget * (2 * m) + m < a large := by
+    convert reserve using 1
+    ring
+  have dominates (i : Fin 4) (hi : i ≠ large) : a i < a large := by
+    have := small i hi
+    omega
+  obtain ⟨_, growth, stays | ⟨i, hi, donates, _⟩⟩ :=
+    dominant_pour large dominates (by omega) move
+  · exact ⟨fun i hi => (growth i hi).trans (Nat.mul_le_mul_left 2 (small i hi)),
+      by omega⟩
+  · exact ⟨fun j hj => (growth j hj).trans (Nat.mul_le_mul_left 2 (small j hj)),
+      by have := small i hi; omega⟩
+
 end OMA.S_oeis_a383586
