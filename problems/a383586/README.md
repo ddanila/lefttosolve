@@ -1879,3 +1879,17 @@ scaling theorem and all 23,479 totals. The resulting
 24,659 has a state requiring more than seven pours. Append this fragment
 after [Reachability.lean](Reachability.lean). Lean checked the auxiliary
 certificate in 983 seconds at about 7.9 GiB peak RSS.
+
+The [finite six-pour proof](depth-six-finite/SymbolicAllCheckpoint.lean)
+rules out diameter at most six for each total from 473 through 3,465.
+Lean 4.33.1 verified the 105 witness families and their assembly. To
+recheck the modules, run the following in a Lean 4.33.1 Mathlib environment
+from the repository root.
+
+```sh
+proof_dir="$PWD/problems/a383586/depth-six-finite"
+export LEAN_PATH="$proof_dir:$LEAN_PATH"
+while IFS= read -r module; do
+  lean -j1 --root="$proof_dir" -o "$proof_dir/$module.olean" "$proof_dir/$module.lean" || exit
+done < "$proof_dir/modules.txt"
+```
