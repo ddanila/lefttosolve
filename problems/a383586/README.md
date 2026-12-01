@@ -136,3 +136,8 @@ additional witness at 22,867. The state `(23, 3677, 5601, 13566)` requires
 exactly eleven moves, as checked by a separate forward search at depths ten
 and eleven. The witness file now has 75 rows. With that file, the coverage
 script leaves 6,589 totals before the 12 high family lists and 6,226 after them.
+
+The four triples from the witness at 22,867 give one additional residual
+witness, `(23, 3677, 5601, 16278)` at total 25,579. The forward verifier
+confirms that it requires more than ten moves. The file now has 76 rows
+and the combined coverage leaves 6,225 totals.
