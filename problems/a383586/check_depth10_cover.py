@@ -74,7 +74,7 @@ def main(filenames, witnesses=None, high_families=()):
     if high_families:
         assert len(remaining) == 2326 and max(remaining) == 29900
 
-    print(f"Depth-ten coverage leaves {len(remaining):,} totals, all at most {max(remaining):,}.")
+    print(f"Depth-ten coverage leaves {len(remaining):,} totals from {min(remaining):,} through {max(remaining):,}.")
 
 
 if __name__ == "__main__":
