@@ -1866,3 +1866,10 @@ checking 3,398 shared symbolic states. Append it after
 With targeted imports, the standalone check took about 193 seconds at
 9.8 GB peak RSS. The same certificate checked in 14 modules used at most
 2.7 GB RSS per module.
+
+[DepthSevenScaling.lean](DepthSevenScaling.lean) checks that each total from
+1,181 through 24,659 is a positive multiple of a selected base total. Append
+this fragment after [Reachability.lean](Reachability.lean). Lean checked the
+scaling theorem and all 23,479 totals. The resulting
+`depthSevenFinite_of_base` theorem takes the seven-pour obstructions at the
+6,466 selected base totals as a hypothesis.
