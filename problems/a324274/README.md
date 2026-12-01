@@ -224,4 +224,5 @@ those histories, including the fixed detour through row 2.
 The packaged statement and proof passed the platform checker at `e9edef033a23a00b746560ac2552da3fd75a72a6`. The proof audit found only `propext`, `Classical.choice`, and `Quot.sound`.
 
 The checked proof is pushed on [the fork branch](https://github.com/ddanila/open-math-agents/tree/oma/oeis-a324274-proof)
-at commit `addced7c90`. Proof PR [#166568](https://github.com/lefttosolve2/open-math-agents/pull/166568) is open against upstream `main` at that exact head.
+at commit `addced7c90`. Proof PR [#166568](https://github.com/lefttosolve2/open-math-agents/pull/166568) is open against upstream `main` at the empty rescan commit
+`0b6f5ae5c80`, with the checked proof unchanged.

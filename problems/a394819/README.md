@@ -2182,4 +2182,5 @@ are within `propext`, `Classical.choice`, and `Quot.sound`.
 After statement [#120615](https://github.com/lefttosolve2/open-math-agents/pull/120615)
 merged, the watcher rechecked `proofs/oeis-a394819.lean`.
 Disproof PR [#167922](https://github.com/lefttosolve2/open-math-agents/pull/167922)
-is open at the verified fork commit `4dff187221`.
+is open at the empty rescan commit `c91302b633`, with the same proof
+bytes as verified commit `4dff187221`.
