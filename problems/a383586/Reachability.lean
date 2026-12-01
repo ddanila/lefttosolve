@@ -380,4 +380,33 @@ theorem diameterAtMost_iff_boundaryRows (S d : ℕ) :
     change canEmptyWithin d ![a, b, b + (c - b), S - a - b - (b + (c - b))] at reach
     rwa [Nat.add_sub_of_le hbc] at reach
 
+/-- A word of the frontier contains precisely the current-layer states. -/
+theorem packed_frontier_bit (low high : BitVec 64) (i : Fin 64) :
+    (low &&& ~~~high).getLsbD i.val = true ↔
+      low.getLsbD i.val = true ∧ high.getLsbD i.val = false := by
+  simp [i.isLt, Bool.and_eq_true]
+
+/-- Setting a high bit for an unseen state leaves the current frontier unchanged. -/
+theorem packed_discover_frontier (low high mask : BitVec 64)
+    (fresh : low &&& mask = 0) : low &&& ~~~(high ||| mask) = low &&& ~~~high := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  have hf := congrArg (fun w : BitVec 64 => w.getLsbD i) fresh
+  simp only [BitVec.getLsbD_and] at hf
+  simp only [BitVec.getLsbD_and, BitVec.getLsbD_not, BitVec.getLsbD_or,
+    hi, decide_true, Bool.true_and]
+  cases hl : low.getLsbD i <;> cases hh : high.getLsbD i <;> cases hm : mask.getLsbD i <;>
+    simp [hl, hm] at hf ⊢
+
+/-- The layer transition keeps the reached set and makes the old next layer current. -/
+theorem packed_promote (low high : BitVec 64) :
+    ((low ||| high) ||| low = low ||| high) ∧
+      ((low ||| high) &&& ~~~low = high &&& ~~~low) := by
+  constructor <;> apply BitVec.eq_of_getLsbD_eq <;> intro i hi
+  · simp only [BitVec.getLsbD_or]
+    cases low.getLsbD i <;> cases high.getLsbD i <;> decide
+  · simp only [BitVec.getLsbD_and, BitVec.getLsbD_not, BitVec.getLsbD_or,
+      hi, decide_true, Bool.true_and]
+    cases low.getLsbD i <;> cases high.getLsbD i <;> decide
+
 end OMA.S_oeis_a383586
