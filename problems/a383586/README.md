@@ -1938,3 +1938,10 @@ for each state in a row. Lean verified the sample at total 1,180 with
 smallest vessel 1 and second-smallest vessel 129–132 in 12.3 seconds
 at 7.5 GiB peak RSS. Append it after [Reachability.lean](Reachability.lean).
 Additional checked replay blocks extend this range through 204.
+
+The [first seven-pour witness family](depth-seven-family-one/DepthSevenFamily0Complete.lean)
+uses the fixed triple `(155, 184, 190)` and the remainder in the fourth
+vessel. Lean checked all 800 packed certificate nodes and the assembly
+theorem for its 4,787 selected totals. To recheck this proof, use the
+same loop as for the finite six-pour proof with `proof_dir` set to
+`$PWD/problems/a383586/depth-seven-family-one`.
