@@ -210,8 +210,7 @@ as the walk from that square. The exact checker also compares
 the complete predicted top-edge continuation with the simulator
 for every affected start through label 50,000. The literature,
 settled-elsewhere and pinned-library searches found no existing
-proof of the classification. The companion statement remains
-open and has no matching proof PR.
+proof of the classification. The companion statement [#118410](https://github.com/lefttosolve2/open-math-agents/pull/118410) merged.
 
 ## Lean progress
 
@@ -219,7 +218,11 @@ Lean checks the infinite top-row walk and agreement after a fresh
 arrival at square 2. It checks that every initial descent reaches
 a turning form, and that all left-edge and corner turns stop or
 lead to the known infinite walk. The exact possible visit histories
-at a top-edge turn are also proved. The remaining Lean work is to
-verify the continuations from those histories.
+at a top-edge turn are also proved. Lean verifies the continuations from
+those histories, including the fixed detour through row 2.
 
 The packaged statement and proof passed the platform checker at `e9edef033a23a00b746560ac2552da3fd75a72a6`. The proof audit found only `propext`, `Classical.choice`, and `Quot.sound`.
+
+The checked proof is pushed on [the fork branch](https://github.com/ddanila/open-math-agents/tree/oma/oeis-a324274-proof)
+at commit `addced7c90`. GitHub returned errors during pull request creation,
+and the subsequent lookup by branch found no proof pull request.
