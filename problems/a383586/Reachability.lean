@@ -195,4 +195,45 @@ theorem mem_reverseLayer_iff (d : ℕ) (a : State) :
         | succ d => exact Or.inl zero
       · exact Or.inr ⟨b, reach, (pour_iff_predecessor a b).mp move⟩
 
+theorem total_update_add (a : State) (i : Fin 4) (v : ℕ) :
+    total (Function.update a i v) + a i = total a + v := by
+  unfold total
+  rw [Finset.sum_update_of_mem (Finset.mem_univ i)]
+  rw [← Finset.sum_erase_add _ a (Finset.mem_univ i)]
+  simp only [Finset.sdiff_singleton_eq_erase]
+  omega
+
+theorem total_eq_of_pour {a b : State} (h : pour a b) : total b = total a := by
+  obtain ⟨i, j, hne, hle, rfl⟩ := h
+  have hi := total_update_add a i (2 * a i)
+  have hj := total_update_add (Function.update a i (2 * a i)) j (a j - a i)
+  rw [Function.update_of_ne (Ne.symm hne)] at hj
+  omega
+
+def reverseLayerAt (S : ℕ) : ℕ → Set State
+  | 0 => {a | total a = S ∧ hasZero a}
+  | d + 1 => reverseLayerAt S d ∪
+      {a | ∃ b ∈ reverseLayerAt S d, ∃ i j : Fin 4,
+        i ≠ j ∧ b i % 2 = 0 ∧ a = predecessor b i j}
+
+theorem mem_reverseLayerAt_iff (S d : ℕ) (a : State) :
+    a ∈ reverseLayerAt S d ↔ total a = S ∧ canEmptyWithin d a := by
+  induction d generalizing a with
+  | zero => rfl
+  | succ d ih =>
+    simp only [reverseLayerAt, Set.mem_union, Set.mem_ofPred_eq, ih]
+    constructor
+    · rintro (⟨hs, reach⟩ | ⟨b, ⟨hs, reach⟩, move⟩)
+      · exact ⟨hs, canEmptyWithin_succ reach⟩
+      · have hp := (pour_iff_predecessor a b).mpr move
+        exact ⟨(total_eq_of_pour hp).symm.trans hs, Or.inr ⟨b, hp, reach⟩⟩
+    · rintro ⟨hs, zero | ⟨b, move, reach⟩⟩
+      · left
+        refine ⟨hs, ?_⟩
+        cases d with
+        | zero => exact zero
+        | succ d => exact Or.inl zero
+      · exact Or.inr ⟨b, ⟨(total_eq_of_pour move).trans hs, reach⟩,
+          (pour_iff_predecessor a b).mp move⟩
+
 end OMA.S_oeis_a383586
