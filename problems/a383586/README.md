@@ -96,3 +96,21 @@ At total 50,020, the state `(29, 13626, 15793, 20572)` requires exactly eleven m
 ```
 
 This gives a lower bound of 50,020 for the largest total admitting a state that requires more than ten moves.
+
+The same independent search verified a larger total, 55,696. The state
+`(5, 586, 17687, 37418)` also requires exactly eleven moves. A shortest path is
+
+```text
+5 586 17687 37418
+10 581 17687 37418
+20 571 17687 37418
+40 551 17687 37418
+80 511 17687 37418
+80 1022 17176 37418
+80 2044 17176 36396
+80 4088 17176 34352
+80 8176 13088 34352
+80 13088 16352 26176
+80 3264 26176 26176
+0 80 3264 52352
+```
