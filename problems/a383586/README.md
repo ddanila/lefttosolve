@@ -1912,7 +1912,8 @@ same witness.
 [DepthSevenWitnesses.lean](DepthSevenWitnesses.lean) checks eight individual
 obstructions at totals 1,181–1,188. Append it after
 [TupleReachability.lean](TupleReachability.lean). Lean checked the eight
-witnesses in 85 seconds at about 3.5 GiB peak RSS.
+witnesses in 85 seconds at about 3.5 GiB peak RSS. Three additional batches cover
+1,189–1,236, taking about three minutes and 4 GiB each.
 
 [DepthSevenObstructionAssembly.lean](DepthSevenObstructionAssembly.lean)
 combines the seven-pour scaling theorem with four sets of witness totals
@@ -1920,9 +1921,6 @@ and the tail above 24,659. Append it after
 [DepthSevenScaling.lean](DepthSevenScaling.lean). Lean checked that the
 four sets cover the selected base totals. The assembly theorem takes
 the corresponding witness proofs as hypotheses.
-Two additional batches cover 1,189–1,220. Lean checked each 16-witness batch
-in about three minutes
-at about 4 GiB peak RSS.
 
 [DepthSevenBoundary.lean](DepthSevenBoundary.lean) extends the packed row
 checker to seven moves. Lean verified that every state at total 1,180 with
