@@ -605,4 +605,40 @@ theorem mem_reverseStates_iff (S d : ℕ) (a : State) :
     simp only [reverseStates, List.mem_append, List.mem_flatMap,
       ih, mem_sortedPredecessors_iff, sortedReverseLayer, Set.mem_union, Set.mem_ofPred_eq]
 
+def boundaryCheck (S d : ℕ) : Bool :=
+  (boundaryRows S).all fun (a, b) =>
+    (List.finRange (boundaryRowWidth S a b)).all fun j =>
+      canEmptyCheck d ![a, b, b + j.val, S - a - b - (b + j.val)]
+
+theorem boundaryCheck_spec (S d : ℕ) :
+    boundaryCheck S d = true ↔ diameterAtMost S d := by
+  rw [diameterAtMost_iff_boundaryRows]
+  simp [boundaryCheck, List.all_eq_true, canEmptyCheck_spec]
+
+theorem exactBoundary (S d : ℕ) (upper : diameterAtMost S (d + 1))
+    (lower : ¬ diameterAtMost S d) : hasDiameter S (d + 1) := by
+  refine ⟨upper, fun e he h => lower ?_⟩
+  intro a ha
+  have grow (n : ℕ) : canEmptyWithin (e + n) a := by
+    induction n with
+    | zero => exact h a ha
+    | succ n ih => exact canEmptyWithin_succ ih
+  simpa [Nat.add_sub_of_le (show e ≤ d by omega)] using grow (d - e)
+
+theorem diameter_nine_one : hasDiameter 9 1 := by
+  apply exactBoundary
+  · exact (boundaryCheck_spec 9 1).mp (by decide)
+  · intro h
+    have reach := h ![1, 2, 3, 3] (by decide)
+    exact (by decide : canEmptyCheck 0 ![1, 2, 3, 3] ≠ true)
+      ((canEmptyCheck_spec _ _).mpr reach)
+
+theorem diameter_nineteen_two : hasDiameter 19 2 := by
+  apply exactBoundary
+  · exact (boundaryCheck_spec 19 2).mp (by decide)
+  · intro h
+    have reach := h ![1, 2, 4, 12] (by decide)
+    exact (by decide : canEmptyCheck 1 ![1, 2, 4, 12] ≠ true)
+      ((canEmptyCheck_spec _ _).mpr reach)
+
 end OMA.S_oeis_a383586
