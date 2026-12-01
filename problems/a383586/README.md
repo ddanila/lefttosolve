@@ -1839,7 +1839,7 @@ bound, and 674 seconds and 10.3 GiB for the original obstruction checker.
 
 [DepthSixBoundary.lean](DepthSixBoundary.lean) contains verified packed
 interval certificates for total 472 when the smallest vessel contains
-1–13 or 15–118 units. Append this fragment after [Reachability.lean](Reachability.lean)
+1–118 units. Append this fragment after [Reachability.lean](Reachability.lean)
 in the combined Lean file described above. Lean 4.33.1 verified the individual
 certificates and combined the ranges as
 `OMA.S_oeis_a383586.depth472Range1_2_covered`,
@@ -1852,6 +1852,7 @@ certificates and combined the ranges as
 `OMA.S_oeis_a383586.depth472Range11_11_covered`,
 `OMA.S_oeis_a383586.depth472Range12_12_covered`,
 `OMA.S_oeis_a383586.depth472Range13_13_covered`,
+`OMA.S_oeis_a383586.depth472Range14_14_covered`,
 `OMA.S_oeis_a383586.depth472Range15_28_covered`,
 `OMA.S_oeis_a383586.depth472Range29_30_covered`,
 `OMA.S_oeis_a383586.depth472Range31_32_covered`,
@@ -1923,6 +1924,7 @@ obstructions at totals 1,181–1,188. Append it after
 [TupleReachability.lean](TupleReachability.lean). Lean checked the eight
 witnesses in 85 seconds at about 3.5 GiB peak RSS. Six additional batches cover
 1,189–1,284, taking about three minutes and 4 GiB each.
+Another batch covers 16 selected totals from 1,285 through 1,301.
 
 [DepthSevenObstructionAssembly.lean](DepthSevenObstructionAssembly.lean)
 combines the seven-pour scaling theorem with four sets of witness totals
