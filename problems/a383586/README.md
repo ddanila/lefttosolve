@@ -1261,3 +1261,6 @@ that the state cannot reach a zero coordinate within ten moves.
 
 This checkpoint added 7 verified totals and leaves 1,113
 uncovered totals, all at most 24,824.
+
+This checkpoint added 1 verified totals and leaves 1,112
+uncovered totals, all at most 24,824.
