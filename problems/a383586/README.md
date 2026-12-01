@@ -202,3 +202,6 @@ The next checkpoint added 23 verified totals. The combined checker leaves
 The completed search tested 1,786,003 distinct candidate states and certified
 132 totals, including the earlier checkpoints. Its final 27 witnesses bring
 the recorded total to 529 and leave 5,772 uncovered totals, all at most 48,184.
+
+The first checkpoint from the 132-source search added 41 verified totals.
+The combined checker leaves 5,731 uncovered totals, all at most 48,184.
