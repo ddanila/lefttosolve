@@ -94,4 +94,15 @@ theorem canEmptyWithin_relabel_iff (d : ℕ) (a : State) (e : Equiv.Perm (Fin 4)
     simpa [Function.comp_def] using canEmptyWithin_relabel d (a ∘ e) e.symm h
   · exact canEmptyWithin_relabel d a e
 
+theorem diameterAtMost_iff_sorted (S d : ℕ) :
+    diameterAtMost S d ↔
+      ∀ a : State, Monotone a → total a = S → canEmptyWithin d a := by
+  constructor
+  · intro h a _ ha
+    exact h a ha
+  · intro h a ha
+    apply (canEmptyWithin_relabel_iff d a (Tuple.sort a)).mp
+    apply h _ (Tuple.monotone_sort a)
+    simpa [total, Function.comp_def, Equiv.sum_comp] using ha
+
 end OMA.S_oeis_a383586
