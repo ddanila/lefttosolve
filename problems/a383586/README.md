@@ -166,3 +166,7 @@ Two-entry shifts of the four latest witnesses, within 1,024 of their source
 totals, gave 2,541 distinct positive candidates. Eight witnesses covered one
 new total, 51,344. The file retains `(31, 4033, 4967, 42313)` for that total.
 This leaves 6,211 uncovered totals.
+
+Fixing three entries at a time from the witness at 51,344 yielded 20
+additional witnesses. Each has a positive fourth entry and passes the
+forward verifier. The combined check now leaves 6,191 uncovered totals.
