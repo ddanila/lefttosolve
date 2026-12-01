@@ -1474,3 +1474,6 @@ uncovered totals, all at most 24,080.
 
 This checkpoint added 1 verified totals and leaves 526
 uncovered totals, all at most 24,080.
+
+This checkpoint added 7 verified totals and leaves 519
+uncovered totals, all at most 24,080.
