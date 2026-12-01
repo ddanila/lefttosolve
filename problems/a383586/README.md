@@ -1829,8 +1829,10 @@ At total 22,704, the state `(31, 189, 7895, 14589)` stays positive after every l
 Lean 4.33.1 checked `lastDiameterFive` end to end using the proof at commit
 `e53c5e1`. Its axiom audit reported `propext`, `Classical.choice`, and
 `Quot.sound`. That combined run took 4,503 seconds at about 10.3 GB peak RSS.
-The later scaling optimization has been checked in batches. The combined
-depth-five proof still needs verification under the platform limits.
+The focused proof with the scaling optimization also passed end to end.
+Lean took 1,609 seconds and reached about 11.2 GiB peak RSS. The axiom
+audit reported the same three axioms. The focused run meets the
+30-minute time limit, and its peak memory exceeds the checker budget.
 
 [DepthSixBoundary.lean](DepthSixBoundary.lean) contains verified packed
 interval certificates for total 472 when the smallest vessel contains
