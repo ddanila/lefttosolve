@@ -738,4 +738,17 @@ theorem lastDiameter_two :
   | exact obstruct ![1, 4, 6, 20] (by decide) (by decide)
   | exact obstruct ![1, 4, 6, 21] (by decide) (by decide)
   | exact obstruct ![1, 4, 6, 22] (by decide) (by decide)
+theorem not_diameterAtMost_of_check (S d : ℕ) (a : State)
+    (hs : total a = S) (hn : canEmptyCheck d a = false) : ¬ diameterAtMost S d := by
+  intro upper
+  have reach := (canEmptyCheck_spec d a).mpr (upper a hs)
+  simp [hn] at reach
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 2000000 in
+theorem diameter_thirtyNine_three : hasDiameter 39 3 := by
+  apply exactBoundary
+  · exact (boundaryCheck_spec 39 3).mp (by decide)
+  · exact not_diameterAtMost_of_check 39 2 ![1, 4, 6, 28] (by decide) (by decide)
+
 end OMA.S_oeis_a383586
