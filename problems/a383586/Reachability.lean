@@ -460,4 +460,40 @@ theorem packedBit_insert (words : Array (BitVec 64)) (rank query : ℕ)
     unfold packedBit packedInsert
     simp [Array.getElem_set, Ne.symm hw, hn]
 
+def packedInsertMany (words : Array (BitVec 64)) : List ℕ → Array (BitVec 64)
+  | [] => words
+  | rank :: rest =>
+    if h : rank / 64 < words.size then
+      packedInsertMany (packedInsert words rank h) rest
+    else
+      packedInsertMany words rest
+
+@[simp] theorem packedInsertMany_size (words : Array (BitVec 64)) (ranks : List ℕ) :
+    (packedInsertMany words ranks).size = words.size := by
+  induction ranks generalizing words with
+  | nil => rfl
+  | cons rank rest ih =>
+    unfold packedInsertMany
+    split <;> simp [ih]
+
+theorem packedBit_insertMany (words : Array (BitVec 64)) (ranks : List ℕ) (query : ℕ)
+    (hq : query / 64 < words.size) :
+    packedBit (packedInsertMany words ranks) query (by simpa using hq) =
+      (packedBit words query hq || decide (query ∈ ranks)) := by
+  induction ranks generalizing words with
+  | nil => simp [packedInsertMany]
+  | cons rank rest ih =>
+    unfold packedInsertMany
+    split
+    · rename_i h
+      rw [ih (packedInsert words rank h) (by simpa using hq), packedBit_insert words rank query h hq]
+      simp [List.mem_cons, Bool.or_assoc]
+    · rename_i h
+      have hne : query ≠ rank := by
+        intro he
+        subst rank
+        exact h hq
+      rw [ih words hq]
+      simp [hne]
+
 end OMA.S_oeis_a383586
