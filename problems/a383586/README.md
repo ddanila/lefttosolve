@@ -183,3 +183,8 @@ The 155 recorded witnesses and interval lists leave 6,146 uncovered totals, all 
 Testing previously unused fixed triples from the 42 new witnesses gave
 203,544 distinct positive candidates and covered another 27 totals.
 The 182 recorded witnesses and interval lists leave 6,119 uncovered totals.
+
+The next round tested 210,139 distinct positive completions of previously
+unused triples from the 27 latest witnesses. It certified 215 additional
+totals. The 397 recorded witnesses and interval lists leave 5,904
+uncovered totals, all at most 49,560.
