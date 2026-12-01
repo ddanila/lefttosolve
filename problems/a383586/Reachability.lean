@@ -163,4 +163,36 @@ theorem pour_iff_predecessor (a b : State) :
           simp [predecessor, Function.update_of_ne distinct]
         · simp [predecessor, Function.update_of_ne ki, Function.update_of_ne kj]
 
+def reverseLayer : ℕ → Set State
+  | 0 => {a | hasZero a}
+  | d + 1 => reverseLayer d ∪
+      {a | ∃ b ∈ reverseLayer d, ∃ i j : Fin 4,
+        i ≠ j ∧ b i % 2 = 0 ∧ a = predecessor b i j}
+
+theorem canEmptyWithin_succ {d : ℕ} {a : State} (h : canEmptyWithin d a) :
+    canEmptyWithin (d + 1) a := by
+  induction d generalizing a with
+  | zero => exact Or.inl h
+  | succ d ih =>
+    obtain zero | ⟨b, move, reach⟩ := h
+    · exact Or.inl zero
+    · exact Or.inr ⟨b, move, ih reach⟩
+
+theorem mem_reverseLayer_iff (d : ℕ) (a : State) :
+    a ∈ reverseLayer d ↔ canEmptyWithin d a := by
+  induction d generalizing a with
+  | zero => rfl
+  | succ d ih =>
+    simp only [reverseLayer, Set.mem_union, Set.mem_ofPred_eq, ih]
+    constructor
+    · rintro (reach | ⟨b, reach, move⟩)
+      · exact canEmptyWithin_succ reach
+      · exact Or.inr ⟨b, (pour_iff_predecessor a b).mpr move, reach⟩
+    · rintro (zero | ⟨b, move, reach⟩)
+      · left
+        cases d with
+        | zero => exact zero
+        | succ d => exact Or.inl zero
+      · exact Or.inr ⟨b, reach, (pour_iff_predecessor a b).mp move⟩
+
 end OMA.S_oeis_a383586
