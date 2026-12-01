@@ -430,4 +430,34 @@ theorem packed_row_address (base width word bit : ℕ) (hb : bit < 64)
       (base + (64 * word + bit - base)) % 64 = bit := by
   omega
 
+def packedBit (words : Array (BitVec 64)) (rank : ℕ) (h : rank / 64 < words.size) : Bool :=
+  words[rank / 64].getLsbD (rank % 64)
+
+def packedInsert (words : Array (BitVec 64)) (rank : ℕ) (h : rank / 64 < words.size) :
+    Array (BitVec 64) :=
+  words.set (rank / 64) (words[rank / 64] ||| (1#64 <<< (rank % 64))) h
+
+@[simp] theorem packedInsert_size (words : Array (BitVec 64)) (rank : ℕ)
+    (h : rank / 64 < words.size) : (packedInsert words rank h).size = words.size := by
+  simp [packedInsert]
+
+theorem packedBit_insert (words : Array (BitVec 64)) (rank query : ℕ)
+    (hr : rank / 64 < words.size) (hq : query / 64 < words.size) :
+    packedBit (packedInsert words rank hr) query (by simpa using hq) =
+      (packedBit words query hq || decide (query = rank)) := by
+  by_cases hw : query / 64 = rank / 64
+  · have hm : (1#64 <<< (rank % 64)).getLsbD (query % 64) =
+        decide (query % 64 = rank % 64) := by
+      by_cases h : query % 64 = rank % 64
+      · simp [h, Nat.mod_lt]
+      · simp [Nat.mod_lt, h]
+        omega
+    have he : (query % 64 = rank % 64) ↔ query = rank := by
+      simpa [hw] using packed_address_eq_iff query rank
+    unfold packedBit packedInsert
+    simp [hw, hm, he]
+  · have hn : query ≠ rank := fun h => hw (congrArg (· / 64) h)
+    unfold packedBit packedInsert
+    simp [Array.getElem_set, Ne.symm hw, hn]
+
 end OMA.S_oeis_a383586
