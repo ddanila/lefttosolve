@@ -26,4 +26,41 @@ theorem canEmptyCheck_spec (d : ℕ) (a : State) :
       · exact Or.inl zero
       · exact Or.inr ⟨i, j, ⟨distinct, ordered⟩, reachable⟩
 
+theorem canEmptyWithin_scale (d k : ℕ) (hk : 0 < k) (a : State) :
+    canEmptyWithin d (fun i => k * a i) ↔ canEmptyWithin d a := by
+  have zero_iff (s : State) : hasZero (fun i => k * s i) ↔ hasZero s := by
+    simp [hasZero, Nat.ne_of_gt hk]
+  have scale_update (s : State) (i : Fin 4) (v : ℕ) :
+      Function.update (fun j => k * s j) i (k * v) =
+        fun j => k * Function.update s i v j := by
+    funext j
+    by_cases h : j = i
+    · subst j
+      simp
+    · simp [Function.update_of_ne h]
+  induction d generalizing a with
+  | zero => exact zero_iff a
+  | succ d ih =>
+    simp only [canEmptyWithin, zero_iff, pour]
+    constructor
+    · rintro (zero | ⟨b, ⟨i, j, distinct, ordered, rfl⟩, reachable⟩)
+      · exact Or.inl zero
+      · rw [mul_left_comm 2 k, ← Nat.mul_sub, scale_update, scale_update] at reachable
+        exact Or.inr ⟨_, ⟨i, j, distinct, (Nat.mul_le_mul_left_iff hk).mp ordered, rfl⟩,
+          (ih _).mp reachable⟩
+    · rintro (zero | ⟨b, ⟨i, j, distinct, ordered, rfl⟩, reachable⟩)
+      · exact Or.inl zero
+      · refine Or.inr ⟨_, ⟨i, j, distinct, Nat.mul_le_mul_left k ordered, rfl⟩, ?_⟩
+        rw [mul_left_comm 2 k, ← Nat.mul_sub, scale_update, scale_update]
+        exact (ih _).mpr reachable
+
+theorem not_diameterAtMost_scale (S d k : ℕ) (hk : 0 < k)
+    (h : ¬ diameterAtMost S d) : ¬ diameterAtMost (k * S) d := by
+  intro scaled
+  apply h
+  intro a ha
+  apply (canEmptyWithin_scale d k hk a).mp
+  apply scaled
+  simpa [total, Finset.mul_sum] using congrArg (k * ·) ha
+
 end OMA.S_oeis_a383586
