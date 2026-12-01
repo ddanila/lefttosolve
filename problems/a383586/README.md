@@ -1837,3 +1837,10 @@ definitions in separate modules. The theorems are
 `OMA.S_oeis_a383586.depth472Range18_18_covered`,
 `OMA.S_oeis_a383586.depth472Range47_49_covered`, and
 `OMA.S_oeis_a383586.depth472Range50_52_covered`.
+
+[DepthSixObstructions.lean](DepthSixObstructions.lean) gives direct Lean
+obstructions to six pours at totals 551, 564, 573, 576, 594, and 608,
+and extends them to positive multiples by scaling. Append it after
+[Reachability.lean](Reachability.lean) in the combined Lean file. The theorem
+`OMA.S_oeis_a383586.depthSixVerifiedMultiples_obstruct` covers 34 totals in
+the finite interval from 473 through 3,465.
