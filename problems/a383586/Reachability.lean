@@ -680,4 +680,62 @@ theorem lastDiameter_one :
       · simp [Function.update_of_ne hkj, Function.update_of_ne hki,
           Nat.ne_of_gt (positive k)] at hk
 
+theorem one_move_obstruction (a : State) (positive : ∀ i, 0 < a i)
+    (distinct : Function.Injective a) : ¬ canEmptyWithin 1 a := by
+  rintro (⟨i, hi⟩ | ⟨b, ⟨i, j, hne, hle, rfl⟩, k, hk⟩)
+  · exact (Nat.ne_of_gt (positive i)) hi
+  · by_cases hkj : k = j
+    · subst k
+      simp at hk
+      exact hne (distinct (by omega))
+    · by_cases hki : k = i
+      · subst k
+        simp [Function.update_of_ne hkj, Nat.ne_of_gt (positive i)] at hk
+      · simp [Function.update_of_ne hkj, Function.update_of_ne hki,
+          Nat.ne_of_gt (positive k)] at hk
+
+set_option maxHeartbeats 1500000 in
+theorem depthTwoTail (S : ℕ) (hs : 33 < S) : ¬ diameterAtMost S 2 := by
+  intro upper
+  let a : State := ![1, 4, 7, S - 12]
+  have hsum : total a = S := by
+    simp [a, total, Fin.sum_univ_four]
+    omega
+  obtain ⟨k, hk⟩ | ⟨b, ⟨i, j, distinct, ordered, rfl⟩, reach⟩ := upper a hsum
+  · fin_cases k <;> simp [a] at hk
+    omega
+  · apply one_move_obstruction _ _ _ reach
+    all_goals clear reach upper hsum
+    · intro k
+      fin_cases i <;> fin_cases j <;> fin_cases k <;>
+        simp_all [a] <;> omega
+    · intro k l he
+      fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
+        simp_all [a] <;> omega
+
+theorem lastDiameter_two :
+    hasDiameter 19 2 ∧ ∀ S : ℕ, 19 < S → ¬ hasDiameter S 2 := by
+  refine ⟨diameter_nineteen_two, ?_⟩
+  intro S hs h
+  by_cases tail : 33 < S
+  · exact depthTwoTail S tail h.1
+  have obstruct (a : State) (hsum : total a = S) (hn : canEmptyCheck 2 a = false) : False := by
+    have reach := (canEmptyCheck_spec 2 a).mpr (h.1 a hsum)
+    simp [hn] at reach
+  interval_cases S <;> first
+  | exact obstruct ![1, 4, 6, 9] (by decide) (by decide)
+  | exact obstruct ![1, 4, 7, 9] (by decide) (by decide)
+  | exact obstruct ![1, 4, 6, 11] (by decide) (by decide)
+  | exact obstruct ![2, 3, 7, 11] (by decide) (by decide)
+  | exact obstruct ![1, 4, 6, 13] (by decide) (by decide)
+  | exact obstruct ![1, 4, 6, 14] (by decide) (by decide)
+  | exact obstruct ![1, 4, 6, 15] (by decide) (by decide)
+  | exact obstruct ![1, 4, 6, 16] (by decide) (by decide)
+
+  | exact obstruct ![1, 4, 6, 17] (by decide) (by decide)
+  | exact obstruct ![1, 4, 7, 17] (by decide) (by decide)
+  | exact obstruct ![1, 4, 6, 19] (by decide) (by decide)
+  | exact obstruct ![1, 4, 6, 20] (by decide) (by decide)
+  | exact obstruct ![1, 4, 6, 21] (by decide) (by decide)
+  | exact obstruct ![1, 4, 6, 22] (by decide) (by decide)
 end OMA.S_oeis_a383586
