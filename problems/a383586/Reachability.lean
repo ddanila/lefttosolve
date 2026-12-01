@@ -908,4 +908,64 @@ theorem depthThreeTail (S : ℕ) (hs : 315 < S) : ¬ diameterAtMost S 3 := by
   · change 266 < S - 49
     omega
 
+theorem depthThreeShortTail (S : ℕ) (hs : 95 < S) : ¬ diameterAtMost S 3 := by
+  intro upper
+  let a : State := ![7, 8, 10, S - 25]
+  have sum_eq : total a = S := by
+    simp [a, total, Fin.sum_univ_four]
+    omega
+  have safe : auxiliarySafe 3 3 a := by
+    apply auxiliarySafe_congr 3 3 (a := ![7, 8, 10, 0])
+    · intro i hi
+      fin_cases i <;> simp_all [a]
+    · exact (auxiliaryCheck_spec 3 3 _).mp (by decide)
+  apply auxiliarySafe_blocks 3 3 10 a _ _ safe (upper a sum_eq)
+  · intro i hi
+    fin_cases i <;> simp_all [a]
+  · change 70 < S - 25
+    omega
+
+def depthThreeWitness (S : ℕ) : State :=
+  let (a, b, c) := match S with
+    | 42 => (5, 9, 11)
+    | 43 => (1, 9, 13)
+    | 44 => (1, 9, 14)
+    | 45 => (1, 9, 14)
+    | 46 => (1, 11, 15)
+    | 47 => (1, 10, 14)
+    | 51 => (1, 11, 15)
+    | 53 => (1, 9, 14)
+    | 56 => (1, 9, 13)
+    | 58 => (1, 9, 14)
+    | 59 => (5, 9, 11)
+    | 60 => (1, 9, 13)
+    | 61 => (5, 9, 11)
+    | 62 => (5, 9, 11)
+    | 69 => (5, 9, 11)
+    | 70 => (5, 9, 11)
+    | 78 => (5, 9, 11)
+    | _ => (1, 8, 13)
+  ![a, b, c, S - a - b - c]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 12000000 in
+theorem depthThreeGap (S : ℕ) (hlo : 40 ≤ S) (hhi : S ≤ 95) :
+    ¬ diameterAtMost S 3 := by
+  have checked :
+      (List.range' 40 56).all (fun n =>
+        decide (total (depthThreeWitness n) = n) && !canEmptyCheck 3 (depthThreeWitness n)) =
+        true := by decide
+  have hmem : S ∈ List.range' 40 56 := List.mem_range'_1.mpr ⟨hlo, by omega⟩
+  have result := List.all_eq_true.mp checked S hmem
+  simp at result
+  exact not_diameterAtMost_of_check S 3 _ result.1 result.2
+
+theorem lastDiameter_three :
+    hasDiameter 39 3 ∧ ∀ S : ℕ, 39 < S → ¬ hasDiameter S 3 := by
+  refine ⟨diameter_thirtyNine_three, ?_⟩
+  intro S hs h
+  by_cases tail : 95 < S
+  · exact depthThreeShortTail S tail h.1
+  · exact depthThreeGap S (by omega) (by omega) h.1
+
 end OMA.S_oeis_a383586
