@@ -1,0 +1,1 @@
+../depth-six-finite/SymbolicFamily27.lean

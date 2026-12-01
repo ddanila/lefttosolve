@@ -1951,3 +1951,10 @@ vessel. Lean checked all 800 packed certificate nodes and the assembly
 theorem for its 4,787 selected totals. To recheck this proof, use the
 same loop as for the finite six-pour proof with `proof_dir` set to
 `$PWD/problems/a383586/depth-seven-family-one`.
+
+The [complete six-pour theorem](depth-six-complete/DepthSixCompleteCheckpoint.lean)
+proves that 472 has diameter six and every larger total has a different
+diameter. Lean checked it against the boundary certificates, finite
+obstructions, and unbounded tail. Its axiom audit reported `propext`,
+`Classical.choice`, and `Quot.sound`. Recheck it using the same dependency
+loop with `proof_dir` set to `$PWD/problems/a383586/depth-six-complete`.
