@@ -1302,22 +1302,22 @@ theorem depthSixAuxSafe : auxiliarySafe 3 6 ![27, 46, 53, 0] := by
     fin_cases i <;> fin_cases j <;> simp_all
     · apply auxiliarySafe_congr 3 5 _ depthSixBranch0
       intro k hk
-      fin_cases k <;> simp_all [Function.update_apply]
+      fin_cases k <;> simp_all
     · apply auxiliarySafe_congr 3 5 _ depthSixBranch1
       intro k hk
-      fin_cases k <;> simp_all [Function.update_apply]
+      fin_cases k <;> simp_all
     · apply auxiliarySafe_congr 3 5 _ depthSixBranch2
       intro k hk
-      fin_cases k <;> simp_all [Function.update_apply]
+      fin_cases k <;> simp_all
     · apply auxiliarySafe_congr 3 5 _ depthSixBranch3
       intro k hk
-      fin_cases k <;> simp_all [Function.update_apply]
+      fin_cases k <;> simp_all
     · apply auxiliarySafe_congr 3 5 _ depthSixBranch4
       intro k hk
-      fin_cases k <;> simp_all [Function.update_apply]
+      fin_cases k <;> simp_all
     · apply auxiliarySafe_congr 3 5 _ depthSixBranch5
       intro k hk
-      fin_cases k <;> simp_all [Function.update_apply]
+      fin_cases k <;> simp_all
 
 theorem depthSixTail (S : ℕ) (hs : 3465 < S) : ¬ diameterAtMost S 6 :=
   auxiliaryTail 6 27 46 53 S 53 (by decide) (by decide) (by decide) hs depthSixAuxSafe
