@@ -44,7 +44,7 @@ Queue of next problems: [CANDIDATES.md](CANDIDATES.md).
 
 ## In progress
 
-- **A383586 — depth-ten coverage.** The combined certificate leaves 2,615 totals uncovered from 22,688 through 34,876. The exhaustive run at 22,688 has completed depth eight. [Verification notes](problems/a383586/README.md).
+- **A383586 — depth-ten coverage.** The combined certificate leaves 2,612 totals uncovered from 22,688 through 34,876. The exhaustive run at 22,688 has completed depth eight. [Verification notes](problems/a383586/README.md).
 
 - **A330744 — full disproof accepted by the platform checker.** The count 7,680 occurs on the left and is skipped on the right. [Our proof PR #163104](https://github.com/lefttosolve2/open-math-agents/pull/163104) was verified open at fork head `d6b51c6ee2` despite GitHub returning errors during creation. That file counts 8,477 characters. The revised file counts 7,229 characters against 8,626 for [#163086](https://github.com/lefttosolve2/open-math-agents/pull/163086), a 16.2% reduction. It passed the official checker in 99 seconds and was pushed to the PR branch as `b338cc1152`. [Counterexample notes](problems/a330744/README.md).
 
