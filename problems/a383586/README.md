@@ -1987,4 +1987,4 @@ The same checker now verifies blocks of rows at any minimum for total 1,180.
 
 [DepthSevenReplayThree.lean](DepthSevenReplayThree.lean) covers the states at
 total 1,180 with smallest vessel 3 and second-smallest vessel from 3
-through 182. Its blocks use [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
+through 198. Its blocks use [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
