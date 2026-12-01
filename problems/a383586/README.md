@@ -40,7 +40,7 @@ The auxiliary triple (1135, 1182, 1234) gives cutoff 634,125. The lower-depth ve
 
 The lower-depth verifier in mode `10` checks the published witnesses from 17,497 through 22,687. The [coverage script](check_depth10_cover.py) removes those totals and all positive integer multiples of those certified witnesses from the common exceptions of the two depth-ten families. The third interval mode `10-extra` uses fixed entries (1031, 6059, 6144), leaving 43,735 totals and lowering the largest uncovered total to 265,316.
 
-The same packed boundary verifier in mode `10` checks the claimed total 17,496. It ranks 37,224,262,153 sorted states and uses three bitsets for the reached set and consecutive layers. The current run is capped at 16 GiB. Search for new witnesses at the uncovered totals is separate from this boundary check.
+The same packed boundary verifier in mode `10` checks the claimed total 17,496. It ranks 37,224,262,153 sorted states and uses three bitsets for the reached set and consecutive layers. The completed run used a 16 GiB cap. It reached 35,055,851,148 states by depth eight and 37,217,733,468 by depth nine. At depth ten it reached all 37,224,262,153 states, establishing the diameter exactly at this total. The larger uncovered totals are a separate part of the conjecture.
 
 Shifting one entry of a published witness produced new checked witnesses near 22,687. These shifted witnesses suggested four more affine families with three fixed entries. The interval modes `10-near-a` through `10-near-d` verify these families exactly on the remaining ranges. Pass their outputs in that order after the first three lists to the coverage script. The successive residual counts are 16,202, 12,631, 12,065, and 10,485. The largest uncovered total is now 108,136.
 
@@ -70,4 +70,4 @@ At total 17,496, the published state `(4079, 4242, 4259, 4916)` requires exactly
 0 2800 6168 8528
 ```
 
-This proves the diameter lower bound of ten at the claimed boundary. The packed run is checking the matching upper bound over all sorted states.
+This independently verifies the lower bound of ten at the claimed boundary. The completed packed run supplies the matching upper bound over all sorted states.
