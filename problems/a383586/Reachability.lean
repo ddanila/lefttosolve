@@ -496,4 +496,26 @@ theorem packedBit_insertMany (words : Array (BitVec 64)) (ranks : List ℕ) (que
       rw [ih words hq]
       simp [hne]
 
+/-- Apply the discoveries from a snapshot of the frontier and promote the next layer. -/
+def packedNextLow (low high : Array (BitVec 64)) (discoveries : List ℕ) :
+    Array (BitVec 64) :=
+  low.zipWith (· ||| ·) (packedInsertMany high discoveries)
+
+theorem packedNextLow_size (low high : Array (BitVec 64)) (discoveries : List ℕ)
+    (hsize : low.size = high.size) :
+    (packedNextLow low high discoveries).size = low.size := by
+  simp [packedNextLow, hsize]
+
+theorem packedNextLow_spec (low high : Array (BitVec 64)) (discoveries : List ℕ)
+    (hsize : low.size = high.size) (rank : ℕ) (hr : rank / 64 < low.size) :
+    packedBit (packedNextLow low high discoveries) rank
+        (by rwa [packedNextLow_size low high discoveries hsize]) =
+      (packedBit low rank hr ||
+        (packedBit high rank (by rwa [← hsize]) || decide (rank ∈ discoveries))) := by
+  have hh : rank / 64 < high.size := by rwa [← hsize]
+  have hi := packedBit_insertMany high discoveries rank hh
+  unfold packedBit at hi ⊢
+  simp only [packedNextLow, Array.getElem_zipWith, BitVec.getLsbD_or]
+  rw [hi]
+
 end OMA.S_oeis_a383586
