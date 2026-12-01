@@ -1941,7 +1941,7 @@ the fragment after [Reachability.lean](Reachability.lean).
 for each state in a row. Lean verified the sample at total 1,180 with
 smallest vessel 1 and second-smallest vessel 129–132 in 12.3 seconds
 at 7.5 GiB peak RSS. Append it after [Reachability.lean](Reachability.lean).
-Additional checked replay blocks extend this range through 304.
+Additional checked replay blocks extend this range through 352.
 
 The [first seven-pour witness family](depth-seven-family-one/DepthSevenFamily0Complete.lean)
 uses the fixed triple `(155, 184, 190)` and the remainder in the fourth
