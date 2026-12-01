@@ -4570,4 +4570,128 @@ theorem lastDiameterFive :
   · exact depthFiveTail S tail h.1
   · exact depthFiveGap S (by omega) (by omega) h.1
 
+def replayIntPours (a : Fin 4 → ℤ) : List (Fin 4 × Fin 4) → Bool
+  | [] => decide (∃ i : Fin 4, a i = 0)
+  | (i, j) :: moves =>
+    decide (i ≠ j ∧ a i ≤ a j) &&
+      replayIntPours (Function.update (Function.update a i (2 * a i)) j (a j - a i)) moves
+
+theorem replayIntPours_sound (a : State) (moves : List (Fin 4 × Fin 4))
+    (checked : replayIntPours (fun k => (a k : ℤ)) moves = true) :
+    canEmptyWithin moves.length a := by
+  induction moves generalizing a with
+  | nil => simpa [replayIntPours, canEmptyWithin, hasZero] using checked
+  | cons move moves ih =>
+    obtain ⟨i, j⟩ := move
+    simp only [replayIntPours, Bool.and_eq_true, decide_eq_true_eq, Int.ofNat_le] at checked
+    let b := Function.update (Function.update a i (2 * a i)) j (a j - a i)
+    have cast : (fun k => (b k : ℤ)) =
+        Function.update (Function.update (fun k => (a k : ℤ)) i (2 * a i)) j
+          ((a j : ℤ) - a i) := by
+      funext k
+      by_cases hj : k = j
+      · subst k
+        simp [b, Int.ofNat_sub checked.1.2]
+      · by_cases hi : k = i
+        · subst k
+          simp [b, hj]
+        · simp [b, hi, hj]
+    exact Or.inr ⟨b, ⟨i, j, checked.1.1, checked.1.2, rfl⟩, ih b (by simpa only [cast] using checked.2)⟩
+
+abbrev AffineAmount := ℤ × ℤ
+
+def affineAmountAt (x : ℤ) (f : AffineAmount) : ℤ := f.1 * x + f.2
+
+def affinePourConstraints (a : Fin 4 → AffineAmount) (zero : Fin 4) :
+    List (Fin 4 × Fin 4) → Option (List AffineAmount × AffineAmount)
+  | [] => some ([], a zero)
+  | (i, j) :: moves =>
+    if i = j then none
+    else
+      let r := a i
+      let s := a j
+      let gap := (s.1 - r.1, s.2 - r.2)
+      let doubled := (2 * r.1, 2 * r.2)
+      (affinePourConstraints (Function.update (Function.update a i doubled) j gap) zero moves).map
+        (fun (gaps, last) => (gap :: gaps, last))
+
+theorem affinePourConstraints_sound (x : ℤ) (a : Fin 4 → AffineAmount)
+    (zero : Fin 4) (moves : List (Fin 4 × Fin 4)) (gaps : List AffineAmount)
+    (last : AffineAmount) (constraints : affinePourConstraints a zero moves = some (gaps, last))
+    (legal : ∀ f ∈ gaps, 0 ≤ affineAmountAt x f) (empty : affineAmountAt x last = 0) :
+    replayIntPours (fun k => affineAmountAt x (a k)) moves = true := by
+  induction moves generalizing a gaps last with
+  | nil =>
+    simp [affinePourConstraints] at constraints
+    apply decide_eq_true
+    refine ⟨zero, ?_⟩
+    change affineAmountAt x (a zero) = 0
+    rwa [constraints.2]
+  | cons move moves ih =>
+    obtain ⟨i, j⟩ := move
+    by_cases distinct : i = j
+    · simp [affinePourConstraints, distinct] at constraints
+    let gap : AffineAmount := ((a j).1 - (a i).1, (a j).2 - (a i).2)
+    let doubled : AffineAmount := (2 * (a i).1, 2 * (a i).2)
+    let next := Function.update (Function.update a i doubled) j gap
+    rw [affinePourConstraints, if_neg distinct] at constraints
+    change (affinePourConstraints next zero moves).map _ = some (gaps, last) at constraints
+    cases h : affinePourConstraints next zero moves with
+    | none => simp [h] at constraints
+    | some result =>
+      obtain ⟨rest, final⟩ := result
+      simp only [h, Option.map_some, Option.some.injEq, Prod.mk.injEq] at constraints
+      obtain ⟨rfl, rfl⟩ := constraints
+      have ordered : affineAmountAt x (a i) ≤ affineAmountAt x (a j) := by
+        have nonneg := legal gap (List.mem_cons_self)
+        simp only [gap, affineAmountAt, sub_mul] at nonneg ⊢
+        omega
+      have update :
+          (fun k => affineAmountAt x (next k)) =
+            Function.update (Function.update (fun k => affineAmountAt x (a k)) i
+              (2 * affineAmountAt x (a i))) j (affineAmountAt x (a j) - affineAmountAt x (a i)) := by
+        funext k
+        by_cases hj : k = j
+        · subst k
+          simp [next, gap, affineAmountAt]
+          ring
+        · by_cases hi : k = i
+          · subst k
+            simp [next, doubled, hj, affineAmountAt]
+            ring
+          · simp [next, hi, hj]
+      simp only [replayIntPours, Bool.and_eq_true, decide_eq_true_eq]
+      exact ⟨⟨distinct, ordered⟩, update ▸ ih next rest final h
+        (fun f hf => legal f (List.mem_cons_of_mem _ hf)) empty⟩
+
+theorem affineAmount_nonneg_between (f : AffineAmount) {l x h : ℤ}
+    (lx : l ≤ x) (xh : x ≤ h) (atLeft : 0 ≤ affineAmountAt l f)
+    (atRight : 0 ≤ affineAmountAt h f) : 0 ≤ affineAmountAt x f := by
+  by_cases positive : 0 ≤ f.1
+  · apply atLeft.trans
+    simpa [affineAmountAt, add_comm] using add_le_add_right (mul_le_mul_of_nonneg_left lx positive) f.2
+  · apply atRight.trans
+    simpa [affineAmountAt, add_comm] using
+      add_le_add_right (mul_le_mul_of_nonpos_left xh (le_of_not_ge positive)) f.2
+
+theorem affinePourConstraints_interval (a : Fin 4 → AffineAmount)
+    (zero : Fin 4) (moves : List (Fin 4 × Fin 4)) (gaps : List AffineAmount)
+    (last : AffineAmount) (constraints : affinePourConstraints a zero moves = some (gaps, last))
+    {l x h : ℤ} (lx : l ≤ x) (xh : x ≤ h)
+    (left : ∀ f ∈ gaps, 0 ≤ affineAmountAt l f)
+    (right : ∀ f ∈ gaps, 0 ≤ affineAmountAt h f)
+    (zeroLeft : affineAmountAt l last = 0) (zeroRight : affineAmountAt h last = 0) :
+    replayIntPours (fun k => affineAmountAt x (a k)) moves = true := by
+  apply affinePourConstraints_sound x a zero moves gaps last constraints
+  · exact fun f hf => affineAmount_nonneg_between f lx xh (left f hf) (right f hf)
+  · have nonneg := affineAmount_nonneg_between last lx xh
+      (le_of_eq zeroLeft.symm) (le_of_eq zeroRight.symm)
+    have nonpos : affineAmountAt x last ≤ 0 := by
+      have negated := affineAmount_nonneg_between (-last.1, -last.2) lx xh
+        (by simp only [affineAmountAt, neg_mul] at zeroLeft ⊢; omega)
+        (by simp only [affineAmountAt, neg_mul] at zeroRight ⊢; omega)
+      simp only [affineAmountAt, neg_mul] at negated ⊢
+      omega
+    exact le_antisymm nonpos nonneg
+
 end OMA.S_oeis_a383586
