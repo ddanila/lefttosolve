@@ -1819,3 +1819,7 @@ uncovered totals, all at most 22,756.
 
 This checkpoint added 1 verified totals and leaves 1
 uncovered totals, all at most 22,704.
+
+## Complete depth-ten coverage
+
+At total 22,704, the state `(31, 189, 7895, 14589)` stays positive after every legal sequence of at most ten moves. The forward verifier checks this witness along with the other 6,300 residual witnesses. The combined coverage check leaves no uncovered totals, so every total above 17,496 has diameter greater than ten. The packed boundary check establishes diameter ten at 17,496, making it the last total with diameter ten. This is a computational certificate. Lean formalization remains.
