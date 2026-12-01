@@ -1999,4 +1999,4 @@ selected totals. The same module list rechecks both families.
 
 [DepthSevenReplayFour.lean](DepthSevenReplayFour.lean) covers the states at
 total 1,180 with smallest vessel 4 and second-smallest vessel from 4
-through 87. Its blocks use [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
+through 155. Its blocks use [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
