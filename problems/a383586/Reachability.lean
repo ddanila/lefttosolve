@@ -347,4 +347,37 @@ theorem boundaryRank_exists (width : ℕ → ℕ) (n k : ℕ)
     · rw [boundaryOffset] at hk
       exact ⟨n, by omega, k - boundaryOffset width n, by omega, by omega⟩
 
+/-- The nonempty rows in the packed boundary check, in lexicographic order. -/
+def boundaryRows (S : ℕ) : List (ℕ × ℕ) :=
+  (List.range (S / 4 + 1)).flatMap fun a =>
+    (List.range' a ((S - a) / 3 + 1 - a)).map fun b => (a, b)
+
+theorem mem_boundaryRows_iff (S a b : ℕ) :
+    (a, b) ∈ boundaryRows S ↔ a ≤ b ∧ a + 3 * b ≤ S := by
+  simp only [boundaryRows, List.mem_flatMap, List.mem_range, List.mem_map, List.mem_range'_1,
+    Prod.mk.injEq]
+  constructor
+  · rintro ⟨x, hx, y, ⟨hxy, hy⟩, rfl, rfl⟩
+    constructor <;> omega
+  · rintro ⟨hab, hsum⟩
+    exact ⟨a, by omega, b, ⟨hab, by omega⟩, rfl, rfl⟩
+
+theorem diameterAtMost_iff_boundaryRows (S d : ℕ) :
+    diameterAtMost S d ↔
+      ∀ a b : ℕ, (a, b) ∈ boundaryRows S →
+        ∀ j : Fin (boundaryRowWidth S a b),
+          canEmptyWithin d ![a, b, b + j.val, S - a - b - (b + j.val)] := by
+  rw [diameterAtMost_iff_triples]
+  constructor
+  · intro h a b hrow j
+    obtain ⟨hab, hsum⟩ := (mem_boundaryRows_iff S a b).mp hrow
+    exact h a b _ hab ((boundaryRowEquiv S a b hsum).symm j).property.1
+      ((boundaryRowEquiv S a b hsum).symm j).property.2
+  · intro h a b c hab hbc hsum
+    let row := boundaryRowEquiv S a b (by omega)
+    have reach := h a b ((mem_boundaryRows_iff S a b).mpr ⟨hab, by omega⟩)
+      (row ⟨c, hbc, hsum⟩)
+    change canEmptyWithin d ![a, b, b + (c - b), S - a - b - (b + (c - b))] at reach
+    rwa [Nat.add_sub_of_le hbc] at reach
+
 end OMA.S_oeis_a383586
