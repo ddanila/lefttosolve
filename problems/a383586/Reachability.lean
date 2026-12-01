@@ -105,4 +105,29 @@ theorem diameterAtMost_iff_sorted (S d : ℕ) :
     apply h _ (Tuple.monotone_sort a)
     simpa [total, Function.comp_def, Equiv.sum_comp] using ha
 
+theorem diameterAtMost_iff_triples (S d : ℕ) :
+    diameterAtMost S d ↔
+      ∀ a b c : ℕ, a ≤ b → b ≤ c → a + b + 2 * c ≤ S →
+        canEmptyWithin d ![a, b, c, S - a - b - c] := by
+  rw [diameterAtMost_iff_sorted]
+  constructor
+  · intro h a b c hab hbc hsum
+    apply h
+    · intro i j hij
+      fin_cases i <;> fin_cases j <;> simp_all <;> omega
+    · simp [total, Fin.sum_univ_succ]
+      omega
+  · intro h a hsorted htotal
+    have hab := hsorted (show (0 : Fin 4) ≤ 1 by decide)
+    have hbc := hsorted (show (1 : Fin 4) ≤ 2 by decide)
+    have hcd := hsorted (show (2 : Fin 4) ≤ 3 by decide)
+    have hsum : a 0 + a 1 + a 2 + a 3 = S := by
+      simpa [total, Fin.sum_univ_four, add_assoc] using htotal
+    have heq : ![a 0, a 1, a 2, S - a 0 - a 1 - a 2] = a := by
+      funext i
+      fin_cases i <;> simp
+      omega
+    rw [← heq]
+    exact h _ _ _ hab hbc (by omega)
+
 end OMA.S_oeis_a383586
