@@ -22,7 +22,7 @@ def remove_scaled_witnesses(remaining):
                 break
 
 
-def main(filenames, witnesses=None):
+def main(filenames, witnesses=None, high_families=()):
     first, second, extra, *near = [set(map(int, Path(name).read_text().split())) for name in filenames]
     common = first & second
     assert len(common) == 69207 and max(common) == 469297
@@ -66,6 +66,11 @@ def main(filenames, witnesses=None):
         remaining.difference_update(totals)
         assert len(remaining) == 6590
 
+    for filename in high_families:
+        remaining.intersection_update(map(int, filename.read_text().split()))
+    if high_families:
+        assert len(remaining) == 6227 and max(remaining) == 58448
+
     print(f"Depth-ten coverage leaves {len(remaining):,} totals, all at most {max(remaining):,}.")
 
 
@@ -73,7 +78,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("exceptions", nargs="+")
     parser.add_argument("--verified-witnesses", type=Path)
+    parser.add_argument("--high-families", type=Path, nargs=12)
     args = parser.parse_args()
     if args.verified_witnesses and len(args.exceptions) != 19:
         parser.error("--verified-witnesses requires all 19 interval exception lists")
-    main(args.exceptions, args.verified_witnesses)
+    if args.high_families and not args.verified_witnesses:
+        parser.error("--high-families requires --verified-witnesses")
+    main(args.exceptions, args.verified_witnesses, args.high_families or ())

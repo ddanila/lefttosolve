@@ -124,3 +124,9 @@ the combined certificates. The other 86 searches give no upper bound.
 After verifying the witness file, rerun the coverage script with the same
 19 interval lists and add `--verified-witnesses depth10_witnesses.txt`.
 The largest remaining uncovered total is 58,448.
+
+The interval modes `10-high-0` through `10-high-11` use triples from the
+verified residual witnesses. Generate one exception list per mode and pass the
+12 lists in numerical order with `--high-families`, alongside
+`--verified-witnesses` and the original 19 exception lists. This removes
+another 363 totals, leaving 6,227 uncovered, all at most 58,448.
