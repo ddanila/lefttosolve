@@ -1823,3 +1823,5 @@ uncovered totals, all at most 22,704.
 ## Complete depth-ten coverage
 
 At total 22,704, the state `(31, 189, 7895, 14589)` stays positive after every legal sequence of at most ten moves. The forward verifier checks this witness along with the other 6,300 residual witnesses. The combined coverage check leaves no uncovered totals, so every total above 17,496 has diameter greater than ten. The packed boundary check establishes diameter ten at 17,496, making it the last total with diameter ten. This is a computational certificate. Lean formalization remains.
+
+[Reachability.lean](Reachability.lean) adds a Boolean checker for labeled moves. Its specification proves equivalence to the platform’s `canEmptyWithin` by induction on depth. To check the fragment, append it after the namespace closure of the merged statement with its placeholder `main` theorem removed. Lean 4.33.1 checked the combined file. The fragment supplies the reachability bridge for individual witnesses. The boundary enumeration and interval coverage still need formal certificates within the platform limits.
