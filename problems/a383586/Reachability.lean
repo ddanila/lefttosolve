@@ -641,4 +641,43 @@ theorem diameter_nineteen_two : hasDiameter 19 2 := by
     exact (by decide : canEmptyCheck 1 ![1, 2, 4, 12] ≠ true)
       ((canEmptyCheck_spec _ _).mpr reach)
 
+theorem lastDiameter_zero :
+    hasDiameter 3 0 ∧ ∀ S : ℕ, 3 < S → ¬ hasDiameter S 0 := by
+  constructor
+  · exact ⟨(boundaryCheck_spec 3 0).mp (by decide), fun e he => by omega⟩
+  · intro S hs h
+    let a : State := ![1, 1, 1, S - 3]
+    have hsum : total a = S := by
+      simp [a, total, Fin.sum_univ_four]
+      omega
+    obtain ⟨i, hi⟩ := h.1 a hsum
+    fin_cases i <;> simp [a] at hi
+    omega
+
+theorem lastDiameter_one :
+    hasDiameter 9 1 ∧ ∀ S : ℕ, 9 < S → ¬ hasDiameter S 1 := by
+  refine ⟨diameter_nine_one, ?_⟩
+  intro S hs h
+  let a : State := ![1, 2, 3, S - 6]
+  have hsum : total a = S := by
+    simp [a, total, Fin.sum_univ_four]
+    omega
+  have positive (i : Fin 4) : 0 < a i := by
+    fin_cases i <;> simp [a]
+    omega
+  have distinct : Function.Injective a := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp [a] at hij ⊢ <;> omega
+  obtain ⟨i, hi⟩ | ⟨b, ⟨i, j, hne, hle, rfl⟩, k, hk⟩ := h.1 a hsum
+  · exact (Nat.ne_of_gt (positive i)) hi
+  · by_cases hkj : k = j
+    · subst k
+      simp at hk
+      exact hne (distinct (by omega))
+    · by_cases hki : k = i
+      · subst k
+        simp [Function.update_of_ne hkj, Nat.ne_of_gt (positive i)] at hk
+      · simp [Function.update_of_ne hkj, Function.update_of_ne hki,
+          Nat.ne_of_gt (positive k)] at hk
+
 end OMA.S_oeis_a383586
