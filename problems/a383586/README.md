@@ -1836,12 +1836,13 @@ audit reported the same three axioms. The focused run meets the
 
 [DepthSixBoundary.lean](DepthSixBoundary.lean) contains verified packed
 interval certificates for total 472 when the smallest vessel contains
-1–6 or 15–118 units. Append this fragment after [Reachability.lean](Reachability.lean)
+1–7 or 15–118 units. Append this fragment after [Reachability.lean](Reachability.lean)
 in the combined Lean file described above. Lean 4.33.1 verified the individual
 certificates and combined the ranges as
 `OMA.S_oeis_a383586.depth472Range1_2_covered`,
 `OMA.S_oeis_a383586.depth472Range3_4_covered`,
 `OMA.S_oeis_a383586.depth472Range5_6_covered`,
+`OMA.S_oeis_a383586.depth472Range7_7_covered`,
 `OMA.S_oeis_a383586.depth472Range15_28_covered`,
 `OMA.S_oeis_a383586.depth472Range29_30_covered`,
 `OMA.S_oeis_a383586.depth472Range31_32_covered`,
