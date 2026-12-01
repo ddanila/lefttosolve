@@ -161,3 +161,8 @@ Wider two-entry shifts around the seven new states checked 4,463
 distinct positive candidates. They yielded 18 witnesses across four
 additional totals, 51,568, 51,692, 54,776, and 55,328. The combined
 coverage now leaves 6,212 totals.
+
+Two-entry shifts of the four latest witnesses, within 1,024 of their source
+totals, gave 2,541 distinct positive candidates. Eight witnesses covered one
+new total, 51,344. The file retains `(31, 4033, 4967, 42313)` for that total.
+This leaves 6,211 uncovered totals.
