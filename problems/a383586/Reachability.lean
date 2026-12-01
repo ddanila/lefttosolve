@@ -1066,4 +1066,208 @@ theorem depthFiveLower : ¬ diameterAtMost 204 4 := by
   exact (by decide : canEmptyCheckFast 4 ![1, 16, 36, 151] ≠ true)
     ((canEmptyCheckFast_spec _ _).mpr reached)
 
+def depthFourWitness (S : ℕ) : State :=
+  let families : Array (ℕ × ℕ × ℕ) := #[(7, 19, 29), (1, 17, 29), (7, 11, 27), (1, 18, 29), (1, 22, 30), (1, 22, 31), (1, 18, 26), (1, 19, 31), (1, 20, 32), (2, 13, 34), (1, 20, 35), (1, 21, 34), (1, 16, 36)]
+  let familyIndices : Array ℕ := #[
+    0, 1, 2, 3, 3, 4, 5, 0, 6, 7, 7, 8, 9, 8, 9, 1, 1, 1, 10, 1, 11, 9, 2, 2,
+    0, 1, 9, 7, 1, 7, 2, 8, 3, 3, 3, 8, 2, 2, 2, 12, 3, 2, 11, 1, 0, 5, 5, 2,
+    2, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 2, 0, 3, 6, 0, 0, 0, 1, 1, 0, 2, 0, 0,
+    3, 1, 2, 1, 2, 0, 0, 0, 2, 2, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0,
+    0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 3, 0, 1, 0, 0, 0, 0, 0,
+    0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0,
+    0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  let (a, b, c) := families[familyIndices[S - 87]!]!
+  ![a, b, c, S - a - b - c]
+
+def depthFourRangeCheck (start length : ℕ) : Bool :=
+  (List.range' start length).all fun n =>
+    decide (total (depthFourWitness n) = n) && !canEmptyCheckFast 4 (depthFourWitness n)
+
+theorem depthFourRange_sound (start length S : ℕ) (checked : depthFourRangeCheck start length = true)
+    (lo : start ≤ S) (hi : S < start + length) : ¬ diameterAtMost S 4 := by
+  have result := List.all_eq_true.mp checked S (List.mem_range'_1.mpr ⟨lo, hi⟩)
+  simp at result
+  intro upper
+  have reach := (canEmptyCheckFast_spec 4 _).mpr (upper _ result.1)
+  simp [result.2] at reach
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_87 : depthFourRangeCheck 87 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_95 : depthFourRangeCheck 95 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_103 : depthFourRangeCheck 103 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_111 : depthFourRangeCheck 111 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_119 : depthFourRangeCheck 119 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_127 : depthFourRangeCheck 127 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_135 : depthFourRangeCheck 135 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_143 : depthFourRangeCheck 143 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_151 : depthFourRangeCheck 151 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_159 : depthFourRangeCheck 159 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_167 : depthFourRangeCheck 167 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_175 : depthFourRangeCheck 175 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_183 : depthFourRangeCheck 183 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_191 : depthFourRangeCheck 191 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_199 : depthFourRangeCheck 199 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_207 : depthFourRangeCheck 207 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_215 : depthFourRangeCheck 215 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_223 : depthFourRangeCheck 223 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_231 : depthFourRangeCheck 231 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_239 : depthFourRangeCheck 239 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_247 : depthFourRangeCheck 247 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_255 : depthFourRangeCheck 255 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_263 : depthFourRangeCheck 263 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_271 : depthFourRangeCheck 271 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_279 : depthFourRangeCheck 279 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_287 : depthFourRangeCheck 287 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_295 : depthFourRangeCheck 295 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_303 : depthFourRangeCheck 303 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourRange_311 : depthFourRangeCheck 311 5 = true := by decide
+
+theorem depthFourGap (S : ℕ) (hlo : 87 ≤ S) (hhi : S ≤ 315) :
+    ¬ diameterAtMost S 4 := by
+  by_cases h : S < 95
+  · exact depthFourRange_sound 87 8 S depthFourRange_87 (by omega) h
+  by_cases h : S < 103
+  · exact depthFourRange_sound 95 8 S depthFourRange_95 (by omega) h
+  by_cases h : S < 111
+  · exact depthFourRange_sound 103 8 S depthFourRange_103 (by omega) h
+  by_cases h : S < 119
+  · exact depthFourRange_sound 111 8 S depthFourRange_111 (by omega) h
+  by_cases h : S < 127
+  · exact depthFourRange_sound 119 8 S depthFourRange_119 (by omega) h
+  by_cases h : S < 135
+  · exact depthFourRange_sound 127 8 S depthFourRange_127 (by omega) h
+  by_cases h : S < 143
+  · exact depthFourRange_sound 135 8 S depthFourRange_135 (by omega) h
+  by_cases h : S < 151
+  · exact depthFourRange_sound 143 8 S depthFourRange_143 (by omega) h
+  by_cases h : S < 159
+  · exact depthFourRange_sound 151 8 S depthFourRange_151 (by omega) h
+  by_cases h : S < 167
+  · exact depthFourRange_sound 159 8 S depthFourRange_159 (by omega) h
+  by_cases h : S < 175
+  · exact depthFourRange_sound 167 8 S depthFourRange_167 (by omega) h
+  by_cases h : S < 183
+  · exact depthFourRange_sound 175 8 S depthFourRange_175 (by omega) h
+  by_cases h : S < 191
+  · exact depthFourRange_sound 183 8 S depthFourRange_183 (by omega) h
+  by_cases h : S < 199
+  · exact depthFourRange_sound 191 8 S depthFourRange_191 (by omega) h
+  by_cases h : S < 207
+  · exact depthFourRange_sound 199 8 S depthFourRange_199 (by omega) h
+  by_cases h : S < 215
+  · exact depthFourRange_sound 207 8 S depthFourRange_207 (by omega) h
+  by_cases h : S < 223
+  · exact depthFourRange_sound 215 8 S depthFourRange_215 (by omega) h
+  by_cases h : S < 231
+  · exact depthFourRange_sound 223 8 S depthFourRange_223 (by omega) h
+  by_cases h : S < 239
+  · exact depthFourRange_sound 231 8 S depthFourRange_231 (by omega) h
+  by_cases h : S < 247
+  · exact depthFourRange_sound 239 8 S depthFourRange_239 (by omega) h
+  by_cases h : S < 255
+  · exact depthFourRange_sound 247 8 S depthFourRange_247 (by omega) h
+  by_cases h : S < 263
+  · exact depthFourRange_sound 255 8 S depthFourRange_255 (by omega) h
+  by_cases h : S < 271
+  · exact depthFourRange_sound 263 8 S depthFourRange_263 (by omega) h
+  by_cases h : S < 279
+  · exact depthFourRange_sound 271 8 S depthFourRange_271 (by omega) h
+  by_cases h : S < 287
+  · exact depthFourRange_sound 279 8 S depthFourRange_279 (by omega) h
+  by_cases h : S < 295
+  · exact depthFourRange_sound 287 8 S depthFourRange_287 (by omega) h
+  by_cases h : S < 303
+  · exact depthFourRange_sound 295 8 S depthFourRange_295 (by omega) h
+  by_cases h : S < 311
+  · exact depthFourRange_sound 303 8 S depthFourRange_303 (by omega) h
+  exact depthFourRange_sound 311 5 S depthFourRange_311 (by omega) (by omega)
+
 end OMA.S_oeis_a383586
