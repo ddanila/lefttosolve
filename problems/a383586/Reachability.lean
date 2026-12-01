@@ -409,4 +409,25 @@ theorem packed_promote (low high : BitVec 64) :
       hi, decide_true, Bool.true_and]
     cases low.getLsbD i <;> cases high.getLsbD i <;> decide
 
+/-- A rank below the state count fits into the allocated 64-bit words. -/
+theorem packed_address (rank count : ℕ) (h : rank < count) :
+    rank / 64 < (count + 63) / 64 ∧ rank % 64 < 64 ∧
+      64 * (rank / 64) + rank % 64 = rank := by
+  omega
+
+theorem packed_address_eq_iff (r s : ℕ) :
+    r / 64 = s / 64 ∧ r % 64 = s % 64 ↔ r = s := by
+  constructor
+  · omega
+  · intro h
+    subst s
+    exact ⟨rfl, rfl⟩
+
+theorem packed_row_address (base width word bit : ℕ) (hb : bit < 64)
+    (hfirst : base ≤ 64 * word + bit) (hlast : 64 * word + bit < base + width) :
+    (64 * word + bit - base) < width ∧
+      (base + (64 * word + bit - base)) / 64 = word ∧
+      (base + (64 * word + bit - base)) % 64 = bit := by
+  omega
+
 end OMA.S_oeis_a383586
