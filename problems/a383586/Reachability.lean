@@ -873,4 +873,39 @@ theorem auxiliarySafe_congr (large : Fin 4) (d : ℕ) {a b : State}
         simp [Function.update_of_ne distinct, same i hi]
       · simp [Function.update_of_ne kj, Function.update_of_ne ki, same k hk]
 
+def auxiliaryCheck (large : Fin 4) : ℕ → State → Bool
+  | 0, a => (List.finRange 4).all fun i => decide (i ≠ large → 0 < a i)
+  | d + 1, a =>
+    ((List.finRange 4).all fun i => decide (i ≠ large → 0 < a i)) &&
+      (List.finRange 4).all fun i => (List.finRange 4).all fun j =>
+        if i ≠ large ∧ i ≠ j ∧ (j = large ∨ a i ≤ a j) then
+          auxiliaryCheck large d
+            (Function.update (Function.update a i (2 * a i)) j (a j - a i))
+        else true
+
+theorem auxiliaryCheck_spec (large : Fin 4) (d : ℕ) (a : State) :
+    auxiliaryCheck large d a = true ↔ auxiliarySafe large d a := by
+  induction d generalizing a with
+  | zero => simp [auxiliaryCheck, auxiliarySafe, List.all_eq_true]; grind
+  | succ d ih =>
+    simp [auxiliaryCheck, auxiliarySafe, List.all_eq_true, ih]
+    grind
+
+theorem depthThreeTail (S : ℕ) (hs : 315 < S) : ¬ diameterAtMost S 3 := by
+  intro upper
+  let a : State := ![4, 7, 38, S - 49]
+  have sum_eq : total a = S := by
+    simp [a, total, Fin.sum_univ_four]
+    omega
+  have safe : auxiliarySafe 3 3 a := by
+    apply auxiliarySafe_congr 3 3 (a := ![4, 7, 38, 0])
+    · intro i hi
+      fin_cases i <;> simp_all [a]
+    · exact (auxiliaryCheck_spec 3 3 _).mp (by decide)
+  apply auxiliarySafe_blocks 3 3 38 a _ _ safe (upper a sum_eq)
+  · intro i hi
+    fin_cases i <;> simp_all [a]
+  · change 266 < S - 49
+    omega
+
 end OMA.S_oeis_a383586
