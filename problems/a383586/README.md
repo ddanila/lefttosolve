@@ -151,3 +151,8 @@ Single-entry shifts within 512 of all 77 witnesses gave 6,686 distinct
 positive candidate states at uncovered totals. The verifier found one
 additional witness, `(53, 648, 21295, 30148)` at 52,144, leaving 6,223
 uncovered totals.
+
+Two-entry shifts of the 78 witnesses gave 95,416 distinct positive
+candidate states within 256 of their source totals. The verifier found
+21 witnesses across seven new totals. The file retains one per total.
+The combined coverage now leaves 6,216 totals.
