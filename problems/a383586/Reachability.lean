@@ -990,4 +990,7 @@ theorem depthFourTail (S : ℕ) (hs : 315 < S) : ¬ diameterAtMost S 4 :=
   auxiliaryTail 4 10 17 18 S 18 (by decide) (by decide) (by decide) hs
     ((auxiliaryCheck_spec 3 4 _).mp (by decide))
 
+theorem depthFourLower : ¬ diameterAtMost 86 3 :=
+  not_diameterAtMost_of_check 86 3 ![1, 8, 13, 64] (by decide) (by decide)
+
 end OMA.S_oeis_a383586
