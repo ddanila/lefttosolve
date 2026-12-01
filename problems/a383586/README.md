@@ -1834,7 +1834,7 @@ depth-five proof still needs verification under the platform limits.
 
 [DepthSixBoundary.lean](DepthSixBoundary.lean) contains verified packed
 interval certificates for total 472 when the smallest vessel contains
-15–42 or 47–118 units. Append this fragment after [Reachability.lean](Reachability.lean)
+15–44 or 47–118 units. Append this fragment after [Reachability.lean](Reachability.lean)
 in the combined Lean file described above. Lean 4.33.1 verified the individual
 certificates and combined the ranges as
 `OMA.S_oeis_a383586.depth472Range15_28_covered`,
@@ -1844,7 +1844,8 @@ certificates and combined the ranges as
 `OMA.S_oeis_a383586.depth472Range35_36_covered`,
 `OMA.S_oeis_a383586.depth472Range37_38_covered`,
 `OMA.S_oeis_a383586.depth472Range39_40_covered`,
-`OMA.S_oeis_a383586.depth472Range41_42_covered`, and
+`OMA.S_oeis_a383586.depth472Range41_42_covered`,
+`OMA.S_oeis_a383586.depth472Range43_44_covered`, and
 `OMA.S_oeis_a383586.depth472Range47_118_covered`.
 
 [DepthSixObstructions.lean](DepthSixObstructions.lean) gives direct Lean
