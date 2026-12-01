@@ -1322,4 +1322,147 @@ theorem depthSixAuxSafe : auxiliarySafe 3 6 ![27, 46, 53, 0] := by
 theorem depthSixTail (S : ℕ) (hs : 3465 < S) : ¬ diameterAtMost S 6 :=
   auxiliaryTail 6 27 46 53 S 53 (by decide) (by decide) (by decide) hs depthSixAuxSafe
 
+def boundaryCheckFirst (S d a : ℕ) : Bool :=
+  (List.range' a ((S - a) / 3 + 1 - a)).all fun b =>
+    (List.finRange (boundaryRowWidth S a b)).all fun j =>
+      canEmptyCheckFast d ![a, b, b + j.val, S - a - b - (b + j.val)]
+
+theorem boundaryCheckFirst_sound (S d a b : ℕ)
+    (checked : boundaryCheckFirst S d a = true) (row : (a, b) ∈ boundaryRows S)
+    (j : Fin (boundaryRowWidth S a b)) :
+    canEmptyWithin d ![a, b, b + j.val, S - a - b - (b + j.val)] := by
+  obtain ⟨hab, hsum⟩ := (mem_boundaryRows_iff S a b).mp row
+  have hb : b ∈ List.range' a ((S - a) / 3 + 1 - a) := by
+    exact List.mem_range'_1.mpr ⟨hab, by omega⟩
+  have checkedRow := List.all_eq_true.mp checked b hb
+  exact (canEmptyCheckFast_spec _ _).mp
+    (List.all_eq_true.mp checkedRow j (List.mem_finRange j))
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_0 : boundaryCheckFirst 86 4 0 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_1 : boundaryCheckFirst 86 4 1 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_2 : boundaryCheckFirst 86 4 2 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_3 : boundaryCheckFirst 86 4 3 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_4 : boundaryCheckFirst 86 4 4 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_5 : boundaryCheckFirst 86 4 5 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_6 : boundaryCheckFirst 86 4 6 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_7 : boundaryCheckFirst 86 4 7 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_8 : boundaryCheckFirst 86 4 8 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_9 : boundaryCheckFirst 86 4 9 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_10 : boundaryCheckFirst 86 4 10 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_11 : boundaryCheckFirst 86 4 11 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_12 : boundaryCheckFirst 86 4 12 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_13 : boundaryCheckFirst 86 4 13 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_14 : boundaryCheckFirst 86 4 14 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_15 : boundaryCheckFirst 86 4 15 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_16 : boundaryCheckFirst 86 4 16 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_17 : boundaryCheckFirst 86 4 17 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_18 : boundaryCheckFirst 86 4 18 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_19 : boundaryCheckFirst 86 4 19 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_20 : boundaryCheckFirst 86 4 20 = true := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem depthFourFirst_21 : boundaryCheckFirst 86 4 21 = true := by decide
+
+set_option maxHeartbeats 1000000 in
+theorem depthFourUpperPartition : diameterAtMost 86 4 := by
+  rw [diameterAtMost_iff_boundaryRows]
+  intro a b row j
+  have bounds := (mem_boundaryRows_iff 86 a b).mp row
+  have ha : a ≤ 21 := by omega
+  apply boundaryCheckFirst_sound 86 4 a b _ row j
+  interval_cases a
+  · exact depthFourFirst_0
+  · exact depthFourFirst_1
+  · exact depthFourFirst_2
+  · exact depthFourFirst_3
+  · exact depthFourFirst_4
+  · exact depthFourFirst_5
+  · exact depthFourFirst_6
+  · exact depthFourFirst_7
+  · exact depthFourFirst_8
+  · exact depthFourFirst_9
+  · exact depthFourFirst_10
+  · exact depthFourFirst_11
+  · exact depthFourFirst_12
+  · exact depthFourFirst_13
+  · exact depthFourFirst_14
+  · exact depthFourFirst_15
+  · exact depthFourFirst_16
+  · exact depthFourFirst_17
+  · exact depthFourFirst_18
+  · exact depthFourFirst_19
+  · exact depthFourFirst_20
+  · exact depthFourFirst_21
+
+theorem lastDiameter_four :
+    hasDiameter 86 4 ∧ ∀ S : ℕ, 86 < S → ¬ hasDiameter S 4 := by
+  refine ⟨exactBoundary 86 3 depthFourUpperPartition depthFourLower, ?_⟩
+  intro S hs h
+  by_cases tail : 315 < S
+  · exact depthFourTail S tail h.1
+  · exact depthFourGap S (by omega) (by omega) h.1
+
 end OMA.S_oeis_a383586
