@@ -118,3 +118,43 @@ theorem sevenFirstOneRows33 (b : ℕ) (lo : 33 ≤ b) (hi : b < 49)
     firstSevenRows33 row index lo (by change b < 49; exact hi) firstSevenChecked33
 
 end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+private def firstSevenDictionary49 : Array (Array ℕ) := #[
+  #[0x10112221, 0x10112212, 0x10112211, 0x10112122, 0x10112121, 0x10112112, 0x10112111, 0x10111222, 0x10111221, 0x10111212, 0x10111211, 0x10111122, 0x10111121, 0x10111112, 0x10111111, 0x11222222],
+]
+
+private def firstSevenRows49 : Array (ℕ × ℕ) := #[
+  (1, 0x0),
+  (1, 0x1),
+  (1, 0x2),
+  (1, 0x3),
+  (1, 0x4),
+  (1, 0x5),
+  (1, 0x6),
+  (1, 0x7),
+  (1, 0x8),
+  (1, 0x9),
+  (1, 0xa),
+  (1, 0xb),
+  (1, 0xc),
+  (1, 0xd),
+  (1, 0xe),
+  (1, 0xf),
+]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem firstSevenChecked49 :
+    sevenInferredBlockCheck 1180 1 7 49 firstSevenDictionary49
+      firstSevenRows49 = true := by decide +kernel
+
+
+theorem sevenFirstOneRows49 (b : ℕ) (lo : 49 ≤ b) (hi : b < 65)
+    (row : (1, b) ∈ boundaryRows 1180) (index : Fin (boundaryRowWidth 1180 1 b)) :
+    canEmptyWithin 7 ![1, b, b + index.val, 1180 - 1 - b - (b + index.val)] :=
+  sevenInferredBlock_sound 1180 1 b 7 49 firstSevenDictionary49
+    firstSevenRows49 row index lo (by change b < 65; exact hi) firstSevenChecked49
+
+end OMA.S_oeis_a383586
