@@ -1988,7 +1988,8 @@ The same checker now verifies blocks of rows at any minimum for total 1,180.
 
 [DepthSevenReplayThree.lean](DepthSevenReplayThree.lean) covers the states at
 total 1,180 with smallest vessel 3 and second-smallest vessel from 3
-through 358. Its blocks use [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
+through 392. Lean verified `depthSevenBoundaryMinimum3` for all 390 rows.
+Its blocks use [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
 
 The [second seven-pour witness family](depth-seven-family-one/DepthSevenFamily1Complete.lean)
 uses the fixed triple `(147, 228, 268)` and the remainder in the fourth

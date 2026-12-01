@@ -1777,3 +1777,387 @@ theorem sevenTupleReplayMinimum3Rows355 (b : ℕ) (lo : 355 ≤ b) (hi : b < 359
   sevenTupleReplayBlock_sound 3 b 355 replayThreeRows355 index lo (by change b < 359; exact hi) replayThreeChecked355
 
 end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+private def replayThreeRows359 : Array ℕ := #[
+  0xb0003cb1003c2b10000b3103cb111003cb31000b31103cb3210062223000b33100bee73006222100b311103cb331006223300b332100b3ed7006223100b33110337221006221300b3331033722200622110b3111107ddb1100623330b33221033371200062220b33211033732100062230b33121073332200062210b3311100286220006233028621100286230000622028296200286210000623000286200289620000062000286300002860000006,
+  0x1111222111122211112221111222111122211112221111222111122211112221111222111122211112221111222111122211112221111222111122211112221111222111122211112221111222111122211112221111222111122211112221111222111122211112221111222111122211112221111222111122211112221111222111122211112221111222111122211112221111222111122211112221111222111122211112221111222,
+  0xb0003cb100622220000b3103cb111003cb31000b31103cb3210062221000b33103cb311006223300b311103cb331006223100b33210332711006221300b33110332712006221100b3331033722100623330b31111033722200062220b33221033371100062230b33211033371200062210b3312100286220006233028621100286230000622028296200286210000623000286200289620000062000286300002860000006,
+  0x3cb00000b30003cb3003cb320000b3303371110062221000b33203cb3120062233000b3330337121006223100b33220337122006221300b33120332711006221100b333200be3d7006233300b3333033722100062220b33222007d3db00062230286231033371100062210b3312200286220006233028621100286230000622028296200286210000623000286200289620000062000286300002860000006,
+]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem replayThreeChecked359 : sevenTupleReplayBlockCheck 3 359 replayThreeRows359 = true := by decide +kernel
+
+theorem sevenTupleReplayMinimum3Rows359 (b : ℕ) (lo : 359 ≤ b) (hi : b < 363)
+    (index : Fin (boundaryRowWidth 1180 3 b)) :
+    canEmptyWithin 7 ![3, b, b + index.val, 1180 - 3 - b - (b + index.val)] :=
+  sevenTupleReplayBlock_sound 3 b 359 replayThreeRows359 index lo (by change b < 363; exact hi) replayThreeChecked359
+
+end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+private def replayThreeRows363 : Array ℕ := #[
+  0x111122111112211111221111122111112211111221111122111112211111221111122111112211111221111122111112211111221111122111112211111221111122111112211111221111122111112211111221111122111112211111221111122111112211111221111122111112211111221111122111112211111221111122111112211111221111122111112211111221111122111112211111221,
+  0x3cb00000b30003cb300622210000b3303cb3220062233000b33203371110062231000b33303cb332006221300b33220337121006221100b33120337122006233300b33320332711000622200b3333033271200062230286231033722100062210b3321200286220006233028621100286230000622028296200286210000623000286200289620000062000286300002860000006,
+  0xb0003cb100622210000b310073333003cb31000b31103cb3210062231000b33103cb311006221300b311103cb331006221100b332100be3e7006233300b33110337122000622200b3331033271100062230286231033271200062210b3322100286220006233028621100286230000622028296200286210000623000286200289620000062000286300002860000006,
+  0x3cb00000b30003cb300622330000b3300733330062231000b33203cb3120062213000b3330337111006221100b33220bbbb61006233300b33120337121000622200b33320337122000622300b33330332711000622107ddb1100286220006233028621100286230000622028296200286210000623000286200289620000062000286300002860000006,
+]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem replayThreeChecked363 : sevenTupleReplayBlockCheck 3 363 replayThreeRows363 = true := by decide +kernel
+
+theorem sevenTupleReplayMinimum3Rows363 (b : ℕ) (lo : 363 ≤ b) (hi : b < 367)
+    (index : Fin (boundaryRowWidth 1180 3 b)) :
+    canEmptyWithin 7 ![3, b, b + index.val, 1180 - 3 - b - (b + index.val)] :=
+  sevenTupleReplayBlock_sound 3 b 363 replayThreeRows363 index lo (by change b < 367; exact hi) replayThreeChecked363
+
+end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+private def replayThreeRows367 : Array ℕ := #[
+  0xb0003cb100622330000b3100733320062231000b31100733330062213000b33103cb311006221100b311103cb331006233300b33210337112000622200b33110337121000622300b3331033712200062210b3111100286220006233028621100286230000622028296200286210000623000286200289620000062000286300002860000006,
+  0x3cb00000b30003cb300622310000b3300733320062213000b33200733330062211000b33303cb332006233300b33220337111000622200b33120337112000622300b33320337121000622100b3333002862200062330286211002862300006220282962002862100006230002862002896277d386177d386177d386177d3861,
+  0x111121111112111111211111121111112111111211111121111112111111211111121111112111111211111121111112111111211111121111112111111211111121111112111111211111121111112111111211111121111112111111211111121111112111111211111121111112111111211111121111112111111211,
+  0x3cb00000b30003cb300622130000b3300333710062211000b33200733320062333000b3330073333000622200b33220317222000622300b33120337111000622100b33320028622000623300b333300286230000622028296200286210000623000286200289620000062000286300002860000006,
+]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem replayThreeChecked367 : sevenTupleReplayBlockCheck 3 367 replayThreeRows367 = true := by decide +kernel
+
+theorem sevenTupleReplayMinimum3Rows367 (b : ℕ) (lo : 367 ≤ b) (hi : b < 371)
+    (index : Fin (boundaryRowWidth 1180 3 b)) :
+    canEmptyWithin 7 ![3, b, b + index.val, 1180 - 3 - b - (b + index.val)] :=
+  sevenTupleReplayBlock_sound 3 b 367 replayThreeRows367 index lo (by change b < 371; exact hi) replayThreeChecked367
+
+end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+private def replayThreeRows371 : Array ℕ := #[
+  0xb0003cb100622130000b3100337220062211000b31100333710062333000b3310073332000622200b31110073333000622300b33210317222000622100b33110028622000623300b333100286230000622028296200286210000623000286200289620000062000286300002860000006,
+  0x1111122111112211111221111122111112211111221111122111112211111221111122111112211111221111122111112211111221111122111112211111221111122111112211111221111122111112211111221111122111112211111221111122111112211111221111122,
+  0xb0003cb100622110000b3100332710062333000b31100337220006222000b3310033371000622300b31110073332000622100b33210028622000623300b33110028623000062200b333100286210000623000286200289620000062000286300002860000006,
+  0x3cb00000b30003cb300623330000b3300332710006222000b33200337220006223000b3330033371000622100b33220028622000623300b33120028623000062200b333200286210000623000286200289620000062000286300002860000006,
+]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem replayThreeChecked371 : sevenTupleReplayBlockCheck 3 371 replayThreeRows371 = true := by decide +kernel
+
+theorem sevenTupleReplayMinimum3Rows371 (b : ℕ) (lo : 371 ≤ b) (hi : b < 375)
+    (index : Fin (boundaryRowWidth 1180 3 b)) :
+    canEmptyWithin 7 ![3, b, b + index.val, 1180 - 3 - b - (b + index.val)] :=
+  sevenTupleReplayBlock_sound 3 b 371 replayThreeRows371 index lo (by change b < 375; exact hi) replayThreeChecked371
+
+end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+private def replayThreeRows375 : Array ℕ := #[
+  0x111112111111211111121111112111111211111121111112111111211111121111112111111211111121111112111111211111121111112111111211111121111112111111211111121111112111111211111121111112111111211111121,
+  0x3cb00000b30003cb300062220000b3300337120006223000b33200332710006221000b3330028622000623300b33220028623000062200b331200286210000623000286200289620000062000286300002860000006,
+  0xb0003cb100062220000b3100337110006223000b31100337120006221000b3310028622000623300b31110028623000062200b332100286210000623000286200289620000062000286300002860000006,
+  0x1111112111111211111121111112111111211111121111112111111211111121111112111111211111121111112111111211111121111112111111211111121111112111111211111121111112,
+]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem replayThreeChecked375 : sevenTupleReplayBlockCheck 3 375 replayThreeRows375 = true := by decide +kernel
+
+theorem sevenTupleReplayMinimum3Rows375 (b : ℕ) (lo : 375 ≤ b) (hi : b < 379)
+    (index : Fin (boundaryRowWidth 1180 3 b)) :
+    canEmptyWithin 7 ![3, b, b + index.val, 1180 - 3 - b - (b + index.val)] :=
+  sevenTupleReplayBlock_sound 3 b 375 replayThreeRows375 index lo (by change b < 379; exact hi) replayThreeChecked375
+
+end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+private def replayThreeRows379 : Array ℕ := #[
+  0xb0003cb100062230000b3100317220006221000b31100286220006233000b3310028623000062200b311100286210000623000286200289620000062000286300002860000006,
+  0x622300000b30003cb300062210000b3300286220006233000b33200286230000622000b33300286210000623000286200289620000062000286300002860000006,
+  0x111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111,
+  0x622100000b30003cb300062330000b3300286230000622000b33200286210000623000286200289620000062000286300002860000006,
+]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem replayThreeChecked379 : sevenTupleReplayBlockCheck 3 379 replayThreeRows379 = true := by decide +kernel
+
+theorem sevenTupleReplayMinimum3Rows379 (b : ℕ) (lo : 379 ≤ b) (hi : b < 383)
+    (index : Fin (boundaryRowWidth 1180 3 b)) :
+    canEmptyWithin 7 ![3, b, b + index.val, 1180 - 3 - b - (b + index.val)] :=
+  sevenTupleReplayBlock_sound 3 b 379 replayThreeRows379 index lo (by change b < 383; exact hi) replayThreeChecked379
+
+end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+private def replayThreeRows383 : Array ℕ := #[
+  0xb0003cb100062330000b3100286230000622000b31100286210000623000286200289620000062000286300002860000006,
+  0x623300000b30003cb300006220000b3300286210000623000286200289620000062000286300002860000006,
+  0xb0003cb100006220000b3100033710000623000286200289620000062000286300002860000006,
+  0x62200000b30003cb300006230000b3300289620000062000286300002860000006,
+]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem replayThreeChecked383 : sevenTupleReplayBlockCheck 3 383 replayThreeRows383 = true := by decide +kernel
+
+theorem sevenTupleReplayMinimum3Rows383 (b : ℕ) (lo : 383 ≤ b) (hi : b < 387)
+    (index : Fin (boundaryRowWidth 1180 3 b)) :
+    canEmptyWithin 7 ![3, b, b + index.val, 1180 - 3 - b - (b + index.val)] :=
+  sevenTupleReplayBlock_sound 3 b 383 replayThreeRows383 index lo (by change b < 387; exact hi) replayThreeChecked383
+
+end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+private def replayThreeRows387 : Array ℕ := #[
+  0xb0003cb100006230000b3100289620000062000286300002860000006,
+  0x62300000b3002896200000620000b3300002860000006,
+  0xb0003cb100000620000b3100002860000006,
+  0x6200000b300002860000006,
+]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem replayThreeChecked387 : sevenTupleReplayBlockCheck 3 387 replayThreeRows387 = true := by decide +kernel
+
+theorem sevenTupleReplayMinimum3Rows387 (b : ℕ) (lo : 387 ≤ b) (hi : b < 391)
+    (index : Fin (boundaryRowWidth 1180 3 b)) :
+    canEmptyWithin 7 ![3, b, b + index.val, 1180 - 3 - b - (b + index.val)] :=
+  sevenTupleReplayBlock_sound 3 b 387 replayThreeRows387 index lo (by change b < 391; exact hi) replayThreeChecked387
+
+end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+private def replayThreeRows391 : Array ℕ := #[
+  0xb00002860000006,
+  0x6,
+]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem replayThreeChecked391 : sevenTupleReplayBlockCheck 3 391 replayThreeRows391 = true := by decide +kernel
+
+theorem sevenTupleReplayMinimum3Rows391 (b : ℕ) (lo : 391 ≤ b) (hi : b < 393)
+    (index : Fin (boundaryRowWidth 1180 3 b)) :
+    canEmptyWithin 7 ![3, b, b + index.val, 1180 - 3 - b - (b + index.val)] :=
+  sevenTupleReplayBlock_sound 3 b 391 replayThreeRows391 index lo (by change b < 393; exact hi) replayThreeChecked391
+
+end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+set_option maxHeartbeats 0 in
+theorem depthSevenBoundaryMinimum3 : boundaryRowsCovered 1180 7 3 3 := by
+  intro x b lo hi row index
+  have first : x = 3 := by omega
+  subst x
+  obtain ⟨ordered, bound⟩ := (mem_boundaryRows_iff 1180 3 b).mp row
+  by_cases cut3 : b < 7
+  · exact sevenTupleReplayMinimum3Rows3 b (by omega) cut3 index
+  by_cases cut7 : b < 11
+  · exact sevenTupleReplayMinimum3Rows7 b (by omega) cut7 index
+  by_cases cut11 : b < 15
+  · exact sevenTupleReplayMinimum3Rows11 b (by omega) cut11 index
+  by_cases cut15 : b < 19
+  · exact sevenTupleReplayMinimum3Rows15 b (by omega) cut15 index
+  by_cases cut19 : b < 23
+  · exact sevenTupleReplayMinimum3Rows19 b (by omega) cut19 index
+  by_cases cut23 : b < 27
+  · exact sevenTupleReplayMinimum3Rows23 b (by omega) cut23 index
+  by_cases cut27 : b < 31
+  · exact sevenTupleReplayMinimum3Rows27 b (by omega) cut27 index
+  by_cases cut31 : b < 35
+  · exact sevenTupleReplayMinimum3Rows31 b (by omega) cut31 index
+  by_cases cut35 : b < 39
+  · exact sevenTupleReplayMinimum3Rows35 b (by omega) cut35 index
+  by_cases cut39 : b < 43
+  · exact sevenTupleReplayMinimum3Rows39 b (by omega) cut39 index
+  by_cases cut43 : b < 47
+  · exact sevenTupleReplayMinimum3Rows43 b (by omega) cut43 index
+  by_cases cut47 : b < 51
+  · exact sevenTupleReplayMinimum3Rows47 b (by omega) cut47 index
+  by_cases cut51 : b < 55
+  · exact sevenTupleReplayMinimum3Rows51 b (by omega) cut51 index
+  by_cases cut55 : b < 59
+  · exact sevenTupleReplayMinimum3Rows55 b (by omega) cut55 index
+  by_cases cut59 : b < 63
+  · exact sevenTupleReplayMinimum3Rows59 b (by omega) cut59 index
+  by_cases cut63 : b < 67
+  · exact sevenTupleReplayMinimum3Rows63 b (by omega) cut63 index
+  by_cases cut67 : b < 71
+  · exact sevenTupleReplayMinimum3Rows67 b (by omega) cut67 index
+  by_cases cut71 : b < 75
+  · exact sevenTupleReplayMinimum3Rows71 b (by omega) cut71 index
+  by_cases cut75 : b < 79
+  · exact sevenTupleReplayMinimum3Rows75 b (by omega) cut75 index
+  by_cases cut79 : b < 83
+  · exact sevenTupleReplayMinimum3Rows79 b (by omega) cut79 index
+  by_cases cut83 : b < 87
+  · exact sevenTupleReplayMinimum3Rows83 b (by omega) cut83 index
+  by_cases cut87 : b < 91
+  · exact sevenTupleReplayMinimum3Rows87 b (by omega) cut87 index
+  by_cases cut91 : b < 95
+  · exact sevenTupleReplayMinimum3Rows91 b (by omega) cut91 index
+  by_cases cut95 : b < 99
+  · exact sevenTupleReplayMinimum3Rows95 b (by omega) cut95 index
+  by_cases cut99 : b < 103
+  · exact sevenTupleReplayMinimum3Rows99 b (by omega) cut99 index
+  by_cases cut103 : b < 107
+  · exact sevenTupleReplayMinimum3Rows103 b (by omega) cut103 index
+  by_cases cut107 : b < 111
+  · exact sevenTupleReplayMinimum3Rows107 b (by omega) cut107 index
+  by_cases cut111 : b < 115
+  · exact sevenTupleReplayMinimum3Rows111 b (by omega) cut111 index
+  by_cases cut115 : b < 119
+  · exact sevenTupleReplayMinimum3Rows115 b (by omega) cut115 index
+  by_cases cut119 : b < 123
+  · exact sevenTupleReplayMinimum3Rows119 b (by omega) cut119 index
+  by_cases cut123 : b < 127
+  · exact sevenTupleReplayMinimum3Rows123 b (by omega) cut123 index
+  by_cases cut127 : b < 131
+  · exact sevenTupleReplayMinimum3Rows127 b (by omega) cut127 index
+  by_cases cut131 : b < 135
+  · exact sevenTupleReplayMinimum3Rows131 b (by omega) cut131 index
+  by_cases cut135 : b < 139
+  · exact sevenTupleReplayMinimum3Rows135 b (by omega) cut135 index
+  by_cases cut139 : b < 143
+  · exact sevenTupleReplayMinimum3Rows139 b (by omega) cut139 index
+  by_cases cut143 : b < 147
+  · exact sevenTupleReplayMinimum3Rows143 b (by omega) cut143 index
+  by_cases cut147 : b < 151
+  · exact sevenTupleReplayMinimum3Rows147 b (by omega) cut147 index
+  by_cases cut151 : b < 155
+  · exact sevenTupleReplayMinimum3Rows151 b (by omega) cut151 index
+  by_cases cut155 : b < 159
+  · exact sevenTupleReplayMinimum3Rows155 b (by omega) cut155 index
+  by_cases cut159 : b < 163
+  · exact sevenTupleReplayMinimum3Rows159 b (by omega) cut159 index
+  by_cases cut163 : b < 167
+  · exact sevenTupleReplayMinimum3Rows163 b (by omega) cut163 index
+  by_cases cut167 : b < 171
+  · exact sevenTupleReplayMinimum3Rows167 b (by omega) cut167 index
+  by_cases cut171 : b < 175
+  · exact sevenTupleReplayMinimum3Rows171 b (by omega) cut171 index
+  by_cases cut175 : b < 179
+  · exact sevenTupleReplayMinimum3Rows175 b (by omega) cut175 index
+  by_cases cut179 : b < 183
+  · exact sevenTupleReplayMinimum3Rows179 b (by omega) cut179 index
+  by_cases cut183 : b < 187
+  · exact sevenTupleReplayMinimum3Rows183 b (by omega) cut183 index
+  by_cases cut187 : b < 191
+  · exact sevenTupleReplayMinimum3Rows187 b (by omega) cut187 index
+  by_cases cut191 : b < 195
+  · exact sevenTupleReplayMinimum3Rows191 b (by omega) cut191 index
+  by_cases cut195 : b < 199
+  · exact sevenTupleReplayMinimum3Rows195 b (by omega) cut195 index
+  by_cases cut199 : b < 203
+  · exact sevenTupleReplayMinimum3Rows199 b (by omega) cut199 index
+  by_cases cut203 : b < 207
+  · exact sevenTupleReplayMinimum3Rows203 b (by omega) cut203 index
+  by_cases cut207 : b < 211
+  · exact sevenTupleReplayMinimum3Rows207 b (by omega) cut207 index
+  by_cases cut211 : b < 215
+  · exact sevenTupleReplayMinimum3Rows211 b (by omega) cut211 index
+  by_cases cut215 : b < 219
+  · exact sevenTupleReplayMinimum3Rows215 b (by omega) cut215 index
+  by_cases cut219 : b < 223
+  · exact sevenTupleReplayMinimum3Rows219 b (by omega) cut219 index
+  by_cases cut223 : b < 227
+  · exact sevenTupleReplayMinimum3Rows223 b (by omega) cut223 index
+  by_cases cut227 : b < 231
+  · exact sevenTupleReplayMinimum3Rows227 b (by omega) cut227 index
+  by_cases cut231 : b < 235
+  · exact sevenTupleReplayMinimum3Rows231 b (by omega) cut231 index
+  by_cases cut235 : b < 239
+  · exact sevenTupleReplayMinimum3Rows235 b (by omega) cut235 index
+  by_cases cut239 : b < 243
+  · exact sevenTupleReplayMinimum3Rows239 b (by omega) cut239 index
+  by_cases cut243 : b < 247
+  · exact sevenTupleReplayMinimum3Rows243 b (by omega) cut243 index
+  by_cases cut247 : b < 251
+  · exact sevenTupleReplayMinimum3Rows247 b (by omega) cut247 index
+  by_cases cut251 : b < 255
+  · exact sevenTupleReplayMinimum3Rows251 b (by omega) cut251 index
+  by_cases cut255 : b < 259
+  · exact sevenTupleReplayMinimum3Rows255 b (by omega) cut255 index
+  by_cases cut259 : b < 263
+  · exact sevenTupleReplayMinimum3Rows259 b (by omega) cut259 index
+  by_cases cut263 : b < 267
+  · exact sevenTupleReplayMinimum3Rows263 b (by omega) cut263 index
+  by_cases cut267 : b < 271
+  · exact sevenTupleReplayMinimum3Rows267 b (by omega) cut267 index
+  by_cases cut271 : b < 275
+  · exact sevenTupleReplayMinimum3Rows271 b (by omega) cut271 index
+  by_cases cut275 : b < 279
+  · exact sevenTupleReplayMinimum3Rows275 b (by omega) cut275 index
+  by_cases cut279 : b < 283
+  · exact sevenTupleReplayMinimum3Rows279 b (by omega) cut279 index
+  by_cases cut283 : b < 287
+  · exact sevenTupleReplayMinimum3Rows283 b (by omega) cut283 index
+  by_cases cut287 : b < 291
+  · exact sevenTupleReplayMinimum3Rows287 b (by omega) cut287 index
+  by_cases cut291 : b < 295
+  · exact sevenTupleReplayMinimum3Rows291 b (by omega) cut291 index
+  by_cases cut295 : b < 299
+  · exact sevenTupleReplayMinimum3Rows295 b (by omega) cut295 index
+  by_cases cut299 : b < 303
+  · exact sevenTupleReplayMinimum3Rows299 b (by omega) cut299 index
+  by_cases cut303 : b < 307
+  · exact sevenTupleReplayMinimum3Rows303 b (by omega) cut303 index
+  by_cases cut307 : b < 311
+  · exact sevenTupleReplayMinimum3Rows307 b (by omega) cut307 index
+  by_cases cut311 : b < 315
+  · exact sevenTupleReplayMinimum3Rows311 b (by omega) cut311 index
+  by_cases cut315 : b < 319
+  · exact sevenTupleReplayMinimum3Rows315 b (by omega) cut315 index
+  by_cases cut319 : b < 323
+  · exact sevenTupleReplayMinimum3Rows319 b (by omega) cut319 index
+  by_cases cut323 : b < 327
+  · exact sevenTupleReplayMinimum3Rows323 b (by omega) cut323 index
+  by_cases cut327 : b < 331
+  · exact sevenTupleReplayMinimum3Rows327 b (by omega) cut327 index
+  by_cases cut331 : b < 335
+  · exact sevenTupleReplayMinimum3Rows331 b (by omega) cut331 index
+  by_cases cut335 : b < 339
+  · exact sevenTupleReplayMinimum3Rows335 b (by omega) cut335 index
+  by_cases cut339 : b < 343
+  · exact sevenTupleReplayMinimum3Rows339 b (by omega) cut339 index
+  by_cases cut343 : b < 347
+  · exact sevenTupleReplayMinimum3Rows343 b (by omega) cut343 index
+  by_cases cut347 : b < 351
+  · exact sevenTupleReplayMinimum3Rows347 b (by omega) cut347 index
+  by_cases cut351 : b < 355
+  · exact sevenTupleReplayMinimum3Rows351 b (by omega) cut351 index
+  by_cases cut355 : b < 359
+  · exact sevenTupleReplayMinimum3Rows355 b (by omega) cut355 index
+  by_cases cut359 : b < 363
+  · exact sevenTupleReplayMinimum3Rows359 b (by omega) cut359 index
+  by_cases cut363 : b < 367
+  · exact sevenTupleReplayMinimum3Rows363 b (by omega) cut363 index
+  by_cases cut367 : b < 371
+  · exact sevenTupleReplayMinimum3Rows367 b (by omega) cut367 index
+  by_cases cut371 : b < 375
+  · exact sevenTupleReplayMinimum3Rows371 b (by omega) cut371 index
+  by_cases cut375 : b < 379
+  · exact sevenTupleReplayMinimum3Rows375 b (by omega) cut375 index
+  by_cases cut379 : b < 383
+  · exact sevenTupleReplayMinimum3Rows379 b (by omega) cut379 index
+  by_cases cut383 : b < 387
+  · exact sevenTupleReplayMinimum3Rows383 b (by omega) cut383 index
+  by_cases cut387 : b < 391
+  · exact sevenTupleReplayMinimum3Rows387 b (by omega) cut387 index
+  exact sevenTupleReplayMinimum3Rows391 b (by omega) (by omega) index
+
+end OMA.S_oeis_a383586
