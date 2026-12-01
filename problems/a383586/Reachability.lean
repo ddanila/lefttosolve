@@ -1012,4 +1012,48 @@ theorem canEmptyWithin_one_iff (a : State) :
     · refine Or.inr ⟨_, ⟨i, j, distinct, le_of_eq eq, rfl⟩, j, ?_⟩
       simp [eq]
 
+def canEmptyCheckFast : ℕ → State → Bool
+  | 0, a => decide (∃ i : Fin 4, a i = 0)
+  | 1, a => decide (∃ i : Fin 4, a i = 0) ||
+      (List.finRange 4).any fun i =>
+        (List.finRange 4).any fun j => decide (i < j ∧ a i = a j)
+  | d + 2, a =>
+    decide (∃ i : Fin 4, a i = 0) ||
+      (List.finRange 4).any fun i =>
+        (List.finRange 4).any fun j =>
+          decide (i ≠ j ∧ a i ≤ a j) &&
+            canEmptyCheckFast (d + 1)
+              (Function.update (Function.update a i (2 * a i)) j (a j - a i))
+
+theorem canEmptyCheckFast_spec (d : ℕ) (a : State) :
+    canEmptyCheckFast d a = true ↔ canEmptyWithin d a := by
+  induction d generalizing a with
+  | zero => simp [canEmptyCheckFast, canEmptyWithin, hasZero]
+  | succ d ih =>
+    cases d with
+    | zero =>
+      rw [canEmptyWithin_one_iff]
+      simp only [canEmptyCheckFast, Bool.or_eq_true, decide_eq_true_eq,
+        List.any_eq_true, List.mem_finRange, true_and, hasZero]
+      constructor
+      · rintro (zero | ⟨i, j, ordered, eq⟩)
+        · exact Or.inl zero
+        · exact Or.inr ⟨i, j, ne_of_lt ordered, eq⟩
+      · rintro (zero | ⟨i, j, distinct, eq⟩)
+        · exact Or.inl zero
+        · rcases lt_or_gt_of_ne distinct with h | h
+          · exact Or.inr ⟨i, j, h, eq⟩
+          · exact Or.inr ⟨j, i, h, eq.symm⟩
+    | succ d =>
+      simp only [canEmptyCheckFast, canEmptyWithin, hasZero, Bool.or_eq_true,
+        decide_eq_true_eq, List.any_eq_true, List.mem_finRange, true_and,
+        Bool.and_eq_true, ih, pour]
+      constructor
+      · rintro (zero | ⟨i, j, legal, reachable⟩)
+        · exact Or.inl zero
+        · exact Or.inr ⟨_, ⟨i, j, legal.1, legal.2, rfl⟩, reachable⟩
+      · rintro (zero | ⟨b, ⟨i, j, distinct, ordered, rfl⟩, reachable⟩)
+        · exact Or.inl zero
+        · exact Or.inr ⟨i, j, ⟨distinct, ordered⟩, reachable⟩
+
 end OMA.S_oeis_a383586
