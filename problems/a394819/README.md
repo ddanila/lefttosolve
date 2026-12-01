@@ -2179,6 +2179,7 @@ The unmodified official checker accepted this standalone
 disproof in 21 min 59 s under the 6 GiB cap. The service
 reported a 4.4 GiB peak. The checker confirmed that its axioms
 are within `propext`, `Classical.choice`, and `Quot.sound`.
-The exact proof is staged in `proofs/oeis-a394819.lean`. The
-watcher will recheck it against the merged statement before
-filing the proof pull request.
+After statement [#120615](https://github.com/lefttosolve2/open-math-agents/pull/120615)
+merged, the watcher rechecked `proofs/oeis-a394819.lean`.
+Disproof PR [#167922](https://github.com/lefttosolve2/open-math-agents/pull/167922)
+is open at the verified fork commit `4dff187221`.
