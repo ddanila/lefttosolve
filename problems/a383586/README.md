@@ -1918,3 +1918,5 @@ and the tail above 24,659. Append it after
 [DepthSevenScaling.lean](DepthSevenScaling.lean). Lean checked that the
 four sets cover the selected base totals. The assembly theorem takes
 the corresponding witness proofs as hypotheses.
+A second batch adds 16 more selected totals. Lean checked it in 177 seconds
+at about 4.1 GiB peak RSS.
