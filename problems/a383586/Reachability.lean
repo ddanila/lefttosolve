@@ -1012,11 +1012,37 @@ theorem canEmptyWithin_one_iff (a : State) :
     · refine Or.inr ⟨_, ⟨i, j, distinct, le_of_eq eq, rfl⟩, j, ?_⟩
       simp [eq]
 
+def oneMoveCheck (a : State) : Bool :=
+  let w := a 0
+  let x := a 1
+  let y := a 2
+  let z := a 3
+  (w == 0) || (x == 0) || (y == 0) || (z == 0) ||
+    (w == x) || (w == y) || (w == z) || (x == y) || (x == z) || (y == z)
+
+theorem oneMoveCheck_spec (a : State) : oneMoveCheck a = true ↔ canEmptyWithin 1 a := by
+  rw [canEmptyWithin_one_iff]
+  simp only [oneMoveCheck, Bool.or_eq_true, beq_iff_eq, hasZero]
+  constructor
+  · intro h
+    rcases h with ((((((((h | h) | h) | h) | h) | h) | h) | h) | h) | h
+    · exact Or.inl ⟨0, h⟩
+    · exact Or.inl ⟨1, h⟩
+    · exact Or.inl ⟨2, h⟩
+    · exact Or.inl ⟨3, h⟩
+    · exact Or.inr ⟨0, 1, by decide, h⟩
+    · exact Or.inr ⟨0, 2, by decide, h⟩
+    · exact Or.inr ⟨0, 3, by decide, h⟩
+    · exact Or.inr ⟨1, 2, by decide, h⟩
+    · exact Or.inr ⟨1, 3, by decide, h⟩
+    · exact Or.inr ⟨2, 3, by decide, h⟩
+  · rintro (⟨i, h⟩ | ⟨i, j, distinct, h⟩)
+    · fin_cases i <;> tauto
+    · fin_cases i <;> fin_cases j <;> simp_all
+
 def canEmptyCheckFast : ℕ → State → Bool
   | 0, a => decide (∃ i : Fin 4, a i = 0)
-  | 1, a => decide (∃ i : Fin 4, a i = 0) ||
-      (List.finRange 4).any fun i =>
-        (List.finRange 4).any fun j => decide (i < j ∧ a i = a j)
+  | 1, a => oneMoveCheck a
   | d + 2, a =>
     decide (∃ i : Fin 4, a i = 0) ||
       (List.finRange 4).any fun i =>
@@ -1031,19 +1057,7 @@ theorem canEmptyCheckFast_spec (d : ℕ) (a : State) :
   | zero => simp [canEmptyCheckFast, canEmptyWithin, hasZero]
   | succ d ih =>
     cases d with
-    | zero =>
-      rw [canEmptyWithin_one_iff]
-      simp only [canEmptyCheckFast, Bool.or_eq_true, decide_eq_true_eq,
-        List.any_eq_true, List.mem_finRange, true_and, hasZero]
-      constructor
-      · rintro (zero | ⟨i, j, ordered, eq⟩)
-        · exact Or.inl zero
-        · exact Or.inr ⟨i, j, ne_of_lt ordered, eq⟩
-      · rintro (zero | ⟨i, j, distinct, eq⟩)
-        · exact Or.inl zero
-        · rcases lt_or_gt_of_ne distinct with h | h
-          · exact Or.inr ⟨i, j, h, eq⟩
-          · exact Or.inr ⟨j, i, h, eq.symm⟩
+    | zero => exact oneMoveCheck_spec a
     | succ d =>
       simp only [canEmptyCheckFast, canEmptyWithin, hasZero, Bool.or_eq_true,
         decide_eq_true_eq, List.any_eq_true, List.mem_finRange, true_and,
