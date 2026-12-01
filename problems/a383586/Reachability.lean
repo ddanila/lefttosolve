@@ -5978,3 +5978,17 @@ theorem depthSix594_direct : ¬ diameterAtMost 594 6 := by
   contradiction
 
 end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthSevenLower : ¬ diameterAtMost 1180 6 := by
+  intro upper
+  have reached := upper ![278, 282, 301, 319] (by decide)
+  have rejected : canEmptyCheckFast 6 ![278, 282, 301, 319] = false := by decide +kernel
+  have accepted := (canEmptyCheckFast_spec _ _).mpr reached
+  rw [rejected] at accepted
+  contradiction
+
+end OMA.S_oeis_a383586
