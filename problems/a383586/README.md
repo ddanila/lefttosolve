@@ -1836,10 +1836,11 @@ audit reported the same three axioms. The focused run meets the
 
 [DepthSixBoundary.lean](DepthSixBoundary.lean) contains verified packed
 interval certificates for total 472 when the smallest vessel contains
-1–2 or 15–118 units. Append this fragment after [Reachability.lean](Reachability.lean)
+1–4 or 15–118 units. Append this fragment after [Reachability.lean](Reachability.lean)
 in the combined Lean file described above. Lean 4.33.1 verified the individual
 certificates and combined the ranges as
 `OMA.S_oeis_a383586.depth472Range1_2_covered`,
+`OMA.S_oeis_a383586.depth472Range3_4_covered`,
 `OMA.S_oeis_a383586.depth472Range15_28_covered`,
 `OMA.S_oeis_a383586.depth472Range29_30_covered`,
 `OMA.S_oeis_a383586.depth472Range31_32_covered`,
@@ -1910,3 +1911,10 @@ same witness.
 obstructions at totals 1,181–1,188. Append it after
 [TupleReachability.lean](TupleReachability.lean). Lean checked the eight
 witnesses in 85 seconds at about 3.5 GiB peak RSS.
+
+[DepthSevenObstructionAssembly.lean](DepthSevenObstructionAssembly.lean)
+combines the seven-pour scaling theorem with four sets of witness totals
+and the tail above 24,659. Append it after
+[DepthSevenScaling.lean](DepthSevenScaling.lean). Lean checked that the
+four sets cover the selected base totals. The assembly theorem takes
+the corresponding witness proofs as hypotheses.
