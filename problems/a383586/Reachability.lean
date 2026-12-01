@@ -847,4 +847,30 @@ theorem auxiliarySafe_blocks (large : Fin 4) (d m : ℕ) (a : State)
         omega
       exact ih (2 * m) _ growth remaining (safe.2 i j hi distinct (Or.inr ordered)) reach
 
+theorem auxiliarySafe_congr (large : Fin 4) (d : ℕ) {a b : State}
+    (same : ∀ i, i ≠ large → a i = b i) :
+    auxiliarySafe large d a → auxiliarySafe large d b := by
+  induction d generalizing a b with
+  | zero =>
+    intro safe i hi
+    rw [← same i hi]
+    exact safe i hi
+  | succ d ih =>
+    intro safe
+    refine ⟨fun i hi => (same i hi) ▸ safe.1 i hi, ?_⟩
+    intro i j hi distinct legal
+    have allowed : j = large ∨ a i ≤ a j := by
+      by_cases hj : j = large
+      · exact Or.inl hj
+      · simpa [hj, same i hi, same j hj] using legal
+    apply ih _ (safe.2 i j hi distinct allowed)
+    intro k hk
+    by_cases kj : k = j
+    · subst k
+      simp [same i hi, same j hk]
+    · by_cases ki : k = i
+      · subst k
+        simp [Function.update_of_ne distinct, same i hi]
+      · simp [Function.update_of_ne kj, Function.update_of_ne ki, same k hk]
+
 end OMA.S_oeis_a383586
