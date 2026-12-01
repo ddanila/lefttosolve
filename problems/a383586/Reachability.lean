@@ -63,4 +63,35 @@ theorem not_diameterAtMost_scale (S d k : ℕ) (hk : 0 < k)
   apply scaled
   simpa [total, Finset.mul_sum] using congrArg (k * ·) ha
 
+theorem canEmptyWithin_relabel (d : ℕ) (a : State) (e : Equiv.Perm (Fin 4))
+    (h : canEmptyWithin d a) : canEmptyWithin d (a ∘ e) := by
+  have zero_relabel (s : State) (hz : hasZero s) : hasZero (s ∘ e) := by
+    obtain ⟨i, hi⟩ := hz
+    exact ⟨e.symm i, by simpa [Function.comp_def] using hi⟩
+  have update_relabel (s : State) (i : Fin 4) (v : ℕ) :
+      Function.update s i v ∘ e = Function.update (s ∘ e) (e.symm i) v := by
+    funext j
+    by_cases hj : j = e.symm i
+    · subst j
+      simp [Function.comp_def]
+    · have hne : e j ≠ i := fun he => hj (by simpa using congrArg e.symm he)
+      simp [Function.comp_def, Function.update_of_ne hj, Function.update_of_ne hne]
+  induction d generalizing a with
+  | zero => exact zero_relabel a h
+  | succ d ih =>
+    rw [canEmptyWithin] at h ⊢
+    obtain zero | ⟨b, ⟨i, j, distinct, ordered, rfl⟩, reachable⟩ := h
+    · exact Or.inl (zero_relabel a zero)
+    · refine Or.inr ⟨_ ∘ e, ⟨e.symm i, e.symm j, fun he => distinct (e.symm.injective he),
+        ?_, ?_⟩, ih _ reachable⟩
+      · simpa [Function.comp_def] using ordered
+      · simp [update_relabel, Function.comp_def]
+
+theorem canEmptyWithin_relabel_iff (d : ℕ) (a : State) (e : Equiv.Perm (Fin 4)) :
+    canEmptyWithin d (a ∘ e) ↔ canEmptyWithin d a := by
+  constructor
+  · intro h
+    simpa [Function.comp_def] using canEmptyWithin_relabel d (a ∘ e) e.symm h
+  · exact canEmptyWithin_relabel d a e
+
 end OMA.S_oeis_a383586
