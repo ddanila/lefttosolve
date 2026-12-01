@@ -1916,8 +1916,8 @@ same witness.
 [DepthSevenWitnesses.lean](DepthSevenWitnesses.lean) checks eight individual
 obstructions at totals 1,181–1,188. Append it after
 [TupleReachability.lean](TupleReachability.lean). Lean checked the eight
-witnesses in 85 seconds at about 3.5 GiB peak RSS. Four additional batches cover
-1,189–1,252, taking about three minutes and 4 GiB each.
+witnesses in 85 seconds at about 3.5 GiB peak RSS. Five additional batches cover
+1,189–1,268, taking about three minutes and 4 GiB each.
 
 [DepthSevenObstructionAssembly.lean](DepthSevenObstructionAssembly.lean)
 combines the seven-pour scaling theorem with four sets of witness totals
@@ -1936,4 +1936,4 @@ the fragment after [Reachability.lean](Reachability.lean).
 for each state in a row. Lean verified the sample at total 1,180 with
 smallest vessel 1 and second-smallest vessel 129–132 in 12.3 seconds
 at 7.5 GiB peak RSS. Append it after [Reachability.lean](Reachability.lean).
-Additional checked replay blocks extend this range through 152.
+Additional checked replay blocks extend this range through 176.
