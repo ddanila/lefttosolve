@@ -78,6 +78,11 @@ Mode `22688` of the packed verifier checks 81,154,619,295 sorted states. The two
 
 The targeted search subsequently found `(31, 297, 7455, 14905)` at total 22,688. The forward verifier confirmed that it requires more than ten moves. It also checked witnesses at 22,690 and 22,692, leaving 22,694 as the first uncovered total at this checkpoint.
 
+The completed run reached 81,094,882,404 states by depth nine and
+81,154,618,641 by depth ten, leaving 654 states unreached. It printed
+`(1, 1069, 8628, 12990)` as one of them. The independent forward search
+also found that this state requires more than ten moves.
+
 Mode `7` reproduced the earlier boundary result at 1,180 with the same two-bit representation.
 
 At total 50,020, the state `(29, 13626, 15793, 20572)` requires exactly eleven moves. An independent forward search tried all six vessel pairs at each step, sorting after each move and memoizing by state and remaining depth. It found no path of length at most ten and returned this path at depth eleven.
@@ -725,4 +730,7 @@ This checkpoint added 9 verified totals and leaves 2,116
 uncovered totals, all at most 28,228.
 
 This checkpoint added 6 verified totals and leaves 2,110
+uncovered totals, all at most 28,228.
+
+This checkpoint added 5 verified totals and leaves 2,105
 uncovered totals, all at most 28,228.
