@@ -1873,3 +1873,8 @@ this fragment after [Reachability.lean](Reachability.lean). Lean checked the
 scaling theorem and all 23,479 totals. The resulting
 `depthSevenFinite_of_base` theorem takes the seven-pour obstructions at the
 6,466 selected base totals as a hypothesis.
+
+[DepthSevenTail.lean](DepthSevenTail.lean) proves that each total above
+24,659 has a state requiring more than seven pours. Append this fragment
+after [Reachability.lean](Reachability.lean). Lean checked the auxiliary
+certificate in 983 seconds at about 7.9 GiB peak RSS.
