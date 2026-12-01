@@ -540,4 +540,27 @@ theorem sortedReverseLayer_succ_succ (S d : ℕ) :
     · exact Or.inl ha
     · exact Or.inr ⟨b, hb, i, j, distinct, even, he⟩
 
+def sortedPredecessors (b : State) : List State :=
+  (List.finRange 4).flatMap fun i =>
+    (List.finRange 4).filterMap fun j =>
+      if i ≠ j ∧ b i % 2 = 0 then
+        let a := predecessor b i j
+        some (a ∘ Tuple.sort a)
+      else none
+
+theorem mem_sortedPredecessors_iff (a b : State) :
+    a ∈ sortedPredecessors b ↔ ∃ i j : Fin 4,
+      i ≠ j ∧ b i % 2 = 0 ∧
+        a = predecessor b i j ∘ Tuple.sort (predecessor b i j) := by
+  simp only [sortedPredecessors, List.mem_flatMap, List.mem_filterMap,
+    List.mem_finRange, true_and]
+  constructor
+  · rintro ⟨i, j, hj⟩
+    split at hj
+    · rename_i h
+      exact ⟨i, j, h.1, h.2, (Option.some.inj hj).symm⟩
+    · contradiction
+  · rintro ⟨i, j, distinct, even, rfl⟩
+    exact ⟨i, j, if_pos ⟨distinct, even⟩⟩
+
 end OMA.S_oeis_a383586
