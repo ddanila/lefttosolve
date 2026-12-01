@@ -27,20 +27,19 @@ int verify() {
     }
   const uint64_t zeroCount=offsets[1][1];
   const auto words=(count+63)/64;
-  std::vector<uint64_t> seen(words), frontier(words), next(words);
-  for (uint64_t rank=0; rank<zeroCount; ++rank) seen[rank/64] |= 1ULL<<(rank%64);
-  frontier=seen;
+  // The bitplanes encode unseen 00, old 11, current 01, and next 10.
+  std::vector<uint64_t> low(words), high(words);
+  for (uint64_t rank=0; rank<zeroCount; ++rank) low[rank/64] |= 1ULL<<(rank%64);
   uint64_t reached=zeroCount;
   std::cout << "Depth 0: " << reached << " / " << count << std::endl;
   for (unsigned depth=1; depth<=depthLimit; ++depth) {
-    std::fill(next.begin(),next.end(),0);
     uint64_t added=0;
     for (unsigned a=0; 4*a<=sum; ++a) {
       for (unsigned b=a; a+3*b<=sum; ++b) {
         const auto base=offsets[a][b];
         const auto end=base+(sum-a-b)/2-b+1;
         for (auto word=base/64; word<=(end-1)/64; ++word) {
-          auto bits=frontier[word];
+          auto bits=low[word]&~high[word];
           if (word==base/64) bits &= ~0ULL<<(base%64);
           if (word==(end-1)/64 && end%64) bits &= (1ULL<<(end%64))-1;
           while (bits) {
@@ -56,11 +55,10 @@ int verify() {
                 parent[donor]+=parent[receiver];
                 sortState(parent);
                 const auto rank=offsets[parent[0]][parent[1]]+parent[2]-parent[1];
-                auto& known=seen[rank/64];
+                const auto block=rank/64;
                 const uint64_t bit=1ULL<<(rank%64);
-                if (known&bit) continue;
-                known|=bit;
-                next[rank/64]|=bit;
+                if ((low[block]|high[block])&bit) continue;
+                high[block]|=bit;
                 ++added;
               }
             }
@@ -71,7 +69,24 @@ int verify() {
     reached+=added;
     std::cout << "Depth " << depth << ": " << reached << " / " << count << std::endl;
     if (reached==count) return depth==depthLimit ? 0 : 1;
-    frontier.swap(next);
+    // Retire the current layer and promote the newly discovered states.
+    for (uint64_t word=0; word<words; ++word) {
+      const auto oldLow=low[word];
+      low[word]|=high[word];
+      high[word]=oldLow;
+    }
+  }
+  // At this point any remaining 00 state needs more than depthLimit moves.
+  for (unsigned a=0; 4*a<=sum; ++a) {
+    for (unsigned b=a; a+3*b<=sum; ++b) {
+      for (unsigned c=b; a+b+2*c<=sum; ++c) {
+        const auto rank=offsets[a][b]+c-b;
+        if ((low[rank/64]|high[rank/64])&(1ULL<<(rank%64))) continue;
+        std::cout << "Unreached: " << a << ' ' << b << ' ' << c << ' '
+                  << sum-a-b-c << std::endl;
+        return 1;
+      }
+    }
   }
   return 1;
 }
@@ -80,7 +95,9 @@ int verify() {
 int main(int argc, char** argv) {
   if (argc != 2) return 2;
   const std::string_view depth = argv[1];
+  if (depth == "7") return verify<1180, 7>();
   if (depth == "9") return verify<6880, 9>();
+  if (depth == "22688") return verify<22688, 10>();
   if (depth == "10") return verify<17496, 10>();
   return 2;
 }

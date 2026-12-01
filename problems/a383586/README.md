@@ -71,3 +71,9 @@ At total 17,496, the published state `(4079, 4242, 4259, 4916)` requires exactly
 ```
 
 This independently verifies the lower bound of ten at the claimed boundary. The completed packed run supplies the matching upper bound over all sorted states.
+
+## Exhaustive test at the first uncovered total
+
+Mode `22688` of the packed verifier checks 81,154,619,295 sorted states. The two bit arrays use about 18.90 GiB, plus the offset table. Each state is marked unseen, previously expanded, in the current layer, or discovered for the next layer. Discoveries are never expanded until the next iteration. If states remain unreached after ten layers, the program prints one as a witness. If all states are reached for the first time at depth ten, this total refutes the proposed maximum of 17,496.
+
+Mode `7` reproduced the earlier boundary result at 1,180 with the same two-bit representation.
