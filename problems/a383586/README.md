@@ -1999,9 +1999,10 @@ vessel. Lean checked all 884 packed nodes and the assembly for 237
 selected totals. The same module list rechecks both families.
 
 [DepthSevenReplayFour.lean](DepthSevenReplayFour.lean) covers the states at
-total 1,180 with smallest vessel 4 and second-smallest vessel from 4
-through 367. Its blocks use [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
+total 1,180 with smallest vessel 4. Lean checked all 389 rows and the
+assembly theorem `depthSevenBoundaryMinimum4`. Its blocks use
+[DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
 
 [DepthSevenReplayFive.lean](DepthSevenReplayFive.lean) covers the states at
 total 1,180 with smallest vessel 5 and second-smallest vessel from 5
-through 152. Its blocks use [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
+through 184. Its blocks use [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
