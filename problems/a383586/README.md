@@ -1828,10 +1828,11 @@ At total 22,704, the state `(31, 189, 7895, 14589)` stays positive after every l
 
 [DepthSixBoundary.lean](DepthSixBoundary.lean) contains verified packed
 interval certificates for total 472 when the smallest vessel contains
-15–28 or 47–104 units. Append this fragment after [Reachability.lean](Reachability.lean)
+15–28 or 47–118 units. Append this fragment after [Reachability.lean](Reachability.lean)
 in the combined Lean file described above. Lean 4.33.1 verified the individual
-certificates and combined the first range as
-`OMA.S_oeis_a383586.depth472Range15_28_covered`.
+certificates and combined the ranges as
+`OMA.S_oeis_a383586.depth472Range15_28_covered` and
+`OMA.S_oeis_a383586.depth472Range47_118_covered`.
 
 [DepthSixObstructions.lean](DepthSixObstructions.lean) gives direct Lean
 obstructions to six pours at totals 551, 564, 573, 576, 594, and 608,
