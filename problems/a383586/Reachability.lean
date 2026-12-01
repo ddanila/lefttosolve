@@ -5469,3 +5469,47 @@ theorem depth472PackedRows3200_checked : packedFullRowsCheck 472 6 depth472RowDi
     4 depth472PackedRows3200 = true := by decide +kernel
 
 end OMA.S_oeis_a383586
+namespace OMA.S_oeis_a383586
+
+def intervalMask (width lo hi : ℕ) : BitVec width :=
+  if lo ≤ hi ∧ hi < width then
+    (BitVec.allOnes width >>> (width - (hi - lo + 1))) <<< lo
+  else 0
+
+theorem intervalMask_bit (width lo hi i : ℕ) :
+    (intervalMask width lo hi).getLsbD i = true ↔ lo ≤ hi ∧ hi < width ∧ lo ≤ i ∧ i ≤ hi := by
+  by_cases bounds : lo ≤ hi ∧ hi < width
+  · rw [intervalMask, if_pos bounds]
+    simp only [BitVec.getLsbD_shiftLeft, BitVec.getLsbD_ushiftRight, BitVec.getLsbD_allOnes,
+      Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq, decide_eq_false_iff_not]
+    omega
+  · simp [intervalMask, bounds, ← and_assoc]
+
+def intervalCoverMask (width : ℕ) : List (ℕ × ℕ) → BitVec width
+  | [] => 0
+  | (lo, hi) :: rest => intervalMask width lo hi ||| intervalCoverMask width rest
+
+theorem intervalCoverMask_bit (width i : ℕ) (intervals : List (ℕ × ℕ)) :
+    (intervalCoverMask width intervals).getLsbD i = true ↔
+      ∃ p ∈ intervals, p.1 ≤ p.2 ∧ p.2 < width ∧ p.1 ≤ i ∧ i ≤ p.2 := by
+  induction intervals with
+  | nil => simp [intervalCoverMask]
+  | cons pair tail ih =>
+    obtain ⟨lo, hi⟩ := pair
+    simp only [intervalCoverMask, BitVec.getLsbD_or, Bool.or_eq_true, intervalMask_bit, ih,
+      List.mem_cons]
+    constructor
+    · rintro (inside | ⟨p, hp, inside⟩)
+      · exact ⟨(lo, hi), Or.inl rfl, inside⟩
+      · exact ⟨p, Or.inr hp, inside⟩
+    · rintro ⟨p, (rfl | hp), inside⟩
+      · exact Or.inl inside
+      · exact Or.inr ⟨p, hp, inside⟩
+
+theorem intervalCoverMask_complete (width i : ℕ) (intervals : List (ℕ × ℕ))
+    (checked : intervalCoverMask width intervals = BitVec.allOnes width) (index : i < width) :
+      ∃ p ∈ intervals, p.1 ≤ p.2 ∧ p.2 < width ∧ p.1 ≤ i ∧ i ≤ p.2 := by
+  apply (intervalCoverMask_bit width i intervals).mp
+  simp [checked, index]
+
+end OMA.S_oeis_a383586
