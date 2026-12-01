@@ -803,4 +803,48 @@ theorem dominant_pour_budget {a b : State} (large : Fin 4) (m budget : ℕ)
   · exact ⟨fun j hj => (growth j hj).trans (Nat.mul_le_mul_left 2 (small j hj)),
       by have := small i hi; omega⟩
 
+/-- In the auxiliary game, a designated donor can supply any smaller vessel. -/
+def auxiliarySafe (large : Fin 4) : ℕ → State → Prop
+  | 0, a => ∀ i, i ≠ large → 0 < a i
+  | d + 1, a => (∀ i, i ≠ large → 0 < a i) ∧
+      ∀ i j : Fin 4, i ≠ large → i ≠ j → (j = large ∨ a i ≤ a j) →
+        auxiliarySafe large d
+          (Function.update (Function.update a i (2 * a i)) j (a j - a i))
+
+def reserveFactor : ℕ → ℕ
+  | 0 => 0
+  | d + 1 => 2 * reserveFactor d + 1
+
+theorem auxiliarySafe_blocks (large : Fin 4) (d m : ℕ) (a : State)
+    (small : ∀ i, i ≠ large → a i ≤ m)
+    (reserve : reserveFactor d * m < a large)
+    (safe : auxiliarySafe large d a) : ¬ canEmptyWithin d a := by
+  induction d generalizing a m with
+  | zero =>
+    rintro ⟨i, hi⟩
+    by_cases h : i = large
+    · subst i
+      omega
+    · exact (Nat.ne_of_gt (safe i h)) hi
+  | succ d ih =>
+    rw [reserveFactor] at reserve
+    rintro (⟨i, hi⟩ | ⟨b, move, reach⟩)
+    · by_cases h : i = large
+      · subst i
+        omega
+      · exact (Nat.ne_of_gt (safe.1 i h)) hi
+    · obtain ⟨growth, remaining⟩ := dominant_pour_budget large m (reserveFactor d)
+        small reserve move
+      obtain ⟨i, j, distinct, ordered, rfl⟩ := move
+      have hi : i ≠ large := by
+        intro he
+        subst i
+        have := small j (Ne.symm distinct)
+        have hm : m ≤ (2 * reserveFactor d + 1) * m := by
+          calc
+            m = 1 * m := by simp
+            _ ≤ _ := Nat.mul_le_mul_right m (by omega)
+        omega
+      exact ih (2 * m) _ growth remaining (safe.2 i j hi distinct (Or.inr ordered)) reach
+
 end OMA.S_oeis_a383586
