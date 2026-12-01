@@ -1905,3 +1905,8 @@ updates with explicit four-coordinate recursion and proves equality with
 obstruction at 1,181 took about 13 seconds at 3.2 GiB peak RSS with this
 checker. The earlier checker took about 87 seconds at 9.7 GiB for the
 same witness.
+
+[DepthSevenWitnesses.lean](DepthSevenWitnesses.lean) checks eight individual
+obstructions at totals 1,181–1,188. Append it after
+[TupleReachability.lean](TupleReachability.lean). Lean checked the eight
+witnesses in 85 seconds at about 3.5 GiB peak RSS.
