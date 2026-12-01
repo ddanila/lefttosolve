@@ -174,3 +174,8 @@ forward verifier. The combined check now leaves 6,191 uncovered totals.
 Single-entry shifts within 512 of those 20 source totals gave 16,684
 distinct positive candidates and three new verified witnesses. The 113
 recorded witnesses and the interval lists leave 6,188 uncovered totals.
+
+Fixing three entries from each of the latest three witnesses and testing
+every positive completion at the uncovered totals gave 19,318 distinct
+candidate states. Forward verification covered 42 additional totals.
+The 155 recorded witnesses and interval lists leave 6,146 uncovered totals, all at most 57,544.
