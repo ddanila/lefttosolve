@@ -130,4 +130,37 @@ theorem diameterAtMost_iff_triples (S d : ℕ) :
     rw [← heq]
     exact h _ _ _ hab hbc (by omega)
 
+def predecessor (b : State) (i j : Fin 4) : State :=
+  Function.update (Function.update b i (b i / 2)) j (b j + b i / 2)
+
+theorem pour_iff_predecessor (a b : State) :
+    pour a b ↔ ∃ i j : Fin 4, i ≠ j ∧ b i % 2 = 0 ∧ a = predecessor b i j := by
+  constructor
+  · rintro ⟨i, j, distinct, ordered, rfl⟩
+    have hji : j ≠ i := Ne.symm distinct
+    refine ⟨i, j, distinct, ?_, ?_⟩
+    · simp [Function.update_of_ne distinct]
+    · funext k
+      by_cases ki : k = i
+      · subst k
+        simp [predecessor, Function.update_of_ne distinct]
+      · by_cases kj : k = j
+        · subst k
+          simp [predecessor, Function.update_of_ne distinct]
+          omega
+        · simp [predecessor, Function.update_of_ne ki, Function.update_of_ne kj]
+  · rintro ⟨i, j, distinct, even, rfl⟩
+    have hji : j ≠ i := Ne.symm distinct
+    refine ⟨i, j, distinct, ?_, ?_⟩
+    · simp [predecessor, Function.update_of_ne distinct]
+    · funext k
+      by_cases ki : k = i
+      · subst k
+        simp [predecessor, Function.update_of_ne distinct]
+        omega
+      · by_cases kj : k = j
+        · subst k
+          simp [predecessor, Function.update_of_ne distinct]
+        · simp [predecessor, Function.update_of_ne ki, Function.update_of_ne kj]
+
 end OMA.S_oeis_a383586
