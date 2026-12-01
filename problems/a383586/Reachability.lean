@@ -751,4 +751,39 @@ theorem diameter_thirtyNine_three : hasDiameter 39 3 := by
   · exact (boundaryCheck_spec 39 3).mp (by decide)
   · exact not_diameterAtMost_of_check 39 2 ![1, 4, 6, 28] (by decide) (by decide)
 
+/-- A strictly largest vessel can only be a donor in a move that touches it.
+It remains positive, and each other vessel grows by at most a factor of two. -/
+theorem dominant_pour {a b : State} (large : Fin 4)
+    (dominates : ∀ i, i ≠ large → a i < a large)
+    (positive : 0 < a large) (move : pour a b) :
+    0 < b large ∧ (∀ i, i ≠ large → b i ≤ 2 * a i) ∧
+      (b large = a large ∨ ∃ i, i ≠ large ∧
+        b large = a large - a i ∧ b i = 2 * a i) := by
+  obtain ⟨i, j, distinct, ordered, rfl⟩ := move
+  have hi : i ≠ large := by
+    intro he
+    subst i
+    exact (Nat.not_lt_of_ge ordered) (dominates j (Ne.symm distinct))
+  refine ⟨?_, ?_, ?_⟩
+  · by_cases hj : j = large
+    · subst j
+      simpa using Nat.sub_pos_of_lt (dominates i distinct)
+    · simpa [Function.update_of_ne (Ne.symm hj), Function.update_of_ne (Ne.symm hi)]
+        using positive
+  · intro k _
+    by_cases hj : k = j
+    · subst k
+      simp
+      omega
+    · by_cases hk : k = i
+      · subst k
+        simp [Function.update_of_ne hj]
+      · simp [Function.update_of_ne hj, Function.update_of_ne hk]
+        omega
+  · by_cases hj : j = large
+    · subst j
+      exact Or.inr ⟨i, hi, by simp, by simp [Function.update_of_ne distinct]⟩
+    · exact Or.inl (by simp [Function.update_of_ne (Ne.symm hj),
+        Function.update_of_ne (Ne.symm hi)])
+
 end OMA.S_oeis_a383586
