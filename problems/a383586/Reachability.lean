@@ -4742,3 +4742,730 @@ theorem depthSixRow_three_four (c : ℕ) (lower : 4 ≤ c) (upper : c ≤ 232) :
     [(0, 1), (1, 2), (1, 0), (0, 1)] (by decide) lower upper (by omega)
 
 end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+def unpackPourMoves : ℕ → ℕ → List (Fin 4 × Fin 4)
+  | 0, _ => []
+  | fuel + 1, packed =>
+    if packed = 0 then []
+    else
+      let code := packed % 16
+      (Fin.ofNat 4 (code / 4), Fin.ofNat 4 code) :: unpackPourMoves fuel (packed >>> 4)
+
+theorem unpackPourMoves_length (fuel packed : ℕ) :
+    (unpackPourMoves fuel packed).length ≤ fuel := by
+  induction fuel generalizing packed with
+  | zero => simp [unpackPourMoves]
+  | succ fuel ih =>
+    by_cases empty : packed = 0
+    · simp [unpackPourMoves, empty]
+    · simpa [unpackPourMoves, empty] using Nat.succ_le_succ (ih (packed >>> 4))
+
+structure FullRowCertificate where
+  first : ℕ
+  second : ℕ
+  packed : ℕ
+  emptyVessel : Fin 4
+
+def fullRowCertificateCheck (S fuel : ℕ) (cert : FullRowCertificate) : Bool :=
+  affineReplayIntervalCheck (boundaryAffineAmounts S cert.first cert.second)
+    cert.emptyVessel (unpackPourMoves fuel cert.packed)
+    cert.second (((S - cert.first - cert.second) / 2 : ℕ) : ℤ)
+
+theorem fullRowCertificate_sound (S fuel : ℕ) (cert : FullRowCertificate)
+    (checked : fullRowCertificateCheck S fuel cert = true)
+    (c : ℕ) (ordered : cert.second ≤ c) (bound : cert.first + cert.second + 2*c ≤ S) :
+    canEmptyWithin fuel ![cert.first, cert.second, c, S - cert.first - cert.second - c] := by
+  let moves := unpackPourMoves fuel cert.packed
+  have reached := boundaryAffineInterval_sound S cert.first cert.second c cert.second
+    ((S - cert.first - cert.second) / 2) cert.emptyVessel moves checked ordered (by omega) (by omega)
+  have lengthBound : moves.length ≤ fuel := unpackPourMoves_length fuel cert.packed
+  have larger (n : ℕ) : canEmptyWithin (moves.length + n)
+      ![cert.first, cert.second, c, S - cert.first - cert.second - c] := by
+    induction n with
+    | zero => exact reached
+    | succ n ih => exact canEmptyWithin_succ ih
+  have full := larger (fuel - moves.length)
+  rwa [Nat.add_sub_of_le lengthBound] at full
+
+end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+def decodeFullRowCertificate (dictionary : Array (Array ℕ)) (code : ℕ) : FullRowCertificate :=
+  let index := code / 65536
+  let entry := (dictionary[index / 32]!)[index % 32]!
+  ⟨code % 256, code / 256 % 256, entry % 16777216, Fin.ofNat 4 (entry / 16777216)⟩
+
+def packedFullRowsCheck (S fuel : ℕ) (dictionary : Array (Array ℕ))
+    (count packed : ℕ) : Bool :=
+  (List.range count).all fun i =>
+    fullRowCertificateCheck S fuel
+      (decodeFullRowCertificate dictionary ((packed >>> (25 * i)) % 33554432))
+
+theorem packedFullRows_sound (S fuel : ℕ) (dictionary : Array (Array ℕ))
+    (count packed i c : ℕ) (index : i < count)
+    (checked : packedFullRowsCheck S fuel dictionary count packed = true) :
+    let cert := decodeFullRowCertificate dictionary ((packed >>> (25 * i)) % 33554432)
+    cert.second ≤ c → cert.first + cert.second + 2*c ≤ S →
+      canEmptyWithin fuel ![cert.first, cert.second, c, S - cert.first - cert.second - c] := by
+  exact fullRowCertificate_sound S fuel _ (List.all_eq_true.mp checked i (List.mem_range.mpr index)) c
+
+end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+private def depth472RowMoves0 : Array ℕ := #[
+  0x1000001, 0x1000012, 0x1000011, 0x1000122, 0x1000121, 0x1000112, 0x1000111, 0x1001222, 0x1001221, 0x1001212, 0x1001211, 0x1001122, 0x1001121, 0x1001112, 0x1001111, 0x1012222, 0x1012221, 0x1012212, 0x1012211, 0x1012122, 0x1012121, 0x1012112, 0x1012111, 0x1011222, 0x1011221, 0x1011212, 0x1011211, 0x1011122, 0x1011121, 0x1011112, 0x1011111, 0x1122222
+]
+
+private def depth472RowMoves1 : Array ℕ := #[
+  0x1122221, 0x1122212, 0x1122211, 0x1122122, 0x1122121, 0x1122112, 0x1122111, 0x1121222, 0x1121221, 0x1121212, 0x1121211, 0x1121122, 0x1121121, 0x1121112, 0x1121111, 0x1112222, 0x1112221, 0x1112212, 0x1112211, 0x1112122, 0x1112121, 0x1112112, 0x1112111, 0x1111221, 0x1111212, 0x3079176, 0x3791761, 0x1111121, 0x1111112, 0x1111111, 0x3797222, 0x3079722
+]
+
+private def depth472RowMoves2 : Array ℕ := #[
+  0x3007196, 0x3079161, 0x3079611, 0x3791611, 0x3796112, 0x3796111, 0x2000006, 0x1000116, 0x1001316, 0x1001116, 0x1013316, 0x1013116, 0x1011316, 0x1011116, 0x3797611, 0x3317972, 0x3007972, 0x3007961, 0x3712961, 0x1001461, 0x1000141, 0x1001421, 0x1014161, 0x1001412, 0x1014611, 0x1001411, 0x1014312, 0x1141161, 0x1014211, 0x1141611, 0x1014122, 0x1146112
+]
+
+private def depth472RowMoves3 : Array ℕ := #[
+  0x1014121, 0x1146111, 0x1014112, 0x1014111, 0x1142121, 0x1142112, 0x1142111, 0x1141222, 0x1141221, 0x1141212, 0x1141211, 0x1141122, 0x1141121, 0x1141111, 0x303c796, 0x33c7961, 0x1017661, 0x1011176, 0x1141241, 0x1111241, 0x3797761, 0x3797722, 0x3079772, 0x3797721, 0x3079761, 0x3797161, 0x3031796, 0x3000796, 0x1013d96, 0x116d961, 0x1001142, 0x1001641
+]
+
+private def depth472RowMoves4 : Array ℕ := #[
+  0x1011461, 0x1016431, 0x1001141, 0x1011432, 0x1016412, 0x1114161, 0x1011421, 0x1016411, 0x1114611, 0x1011412, 0x1174211, 0x1114322, 0x1011411, 0x1164121, 0x1114212, 0x1164112, 0x1114211, 0x1164111, 0x1114122, 0x1114121, 0x1114112, 0x1014661, 0x1141761, 0x1014116, 0x1014d96, 0x1014461, 0x1001441, 0x1013142, 0x1014431, 0x1131461, 0x1011641, 0x1144321
+]
+
+private def depth472RowMoves5 : Array ℕ := #[
+  0x1144161, 0x1012141, 0x1014412, 0x1112241, 0x1144611, 0x1014411, 0x1144211, 0x1116411, 0x1121412, 0x1144122, 0x1121411, 0x1144121, 0x1144112, 0x1144111, 0x1176661, 0x3079776, 0x3007976, 0x3079716, 0x303d796, 0x1017d96, 0x1176461, 0x1017641, 0x1011142, 0x1111461, 0x1121741, 0x1011141, 0x1111422, 0x1166411, 0x1111421, 0x1111412, 0x1111411, 0x1011416
+]
+
+private def depth472RowMoves6 : Array ℕ := #[
+  0x1114661, 0x3383222, 0x1164461, 0x1016441, 0x1111742, 0x1141461, 0x1112441, 0x1014141, 0x1122141, 0x1141421, 0x1164411, 0x1141411, 0x3383221, 0x3383212, 0x3337922, 0x3383211, 0x1146661, 0x3379221, 0x1146461, 0x1014641, 0x1114461, 0x1146431, 0x1011441, 0x1142141, 0x1146412, 0x1121141, 0x1146411, 0x1114411, 0x3383121, 0x3382112, 0x3382111, 0x1144661
+]
+
+private def depth472RowMoves7 : Array ℕ := #[
+  0x3379222, 0x3381222, 0x3383161, 0x1144461, 0x1014441, 0x1144431, 0x1112142, 0x1144412, 0x1112141, 0x1144411, 0x1141641, 0x1164141, 0x1111141, 0x3794221, 0x3383611, 0x1141142, 0x1121441, 0x1141141, 0x3383361, 0x1114142, 0x1164641, 0x1114141, 0x3038322, 0x3038321, 0x3037922, 0x1164441, 0x1114641, 0x1144141, 0x1146641, 0x1111441, 0x3038332, 0x3038312
+]
+
+private def depth472RowMoves8 : Array ℕ := #[
+  0x3038211, 0x3038316, 0x1146441, 0x1141441, 0x3797421, 0x3796411, 0x3038311, 0x3038122, 0x1144641, 0x1114441, 0x3038331, 0x3763821, 0x3383412, 0x3038361, 0x1144441, 0x3797242, 0x3797241, 0x3079422, 0x3794161, 0x3797142, 0x3797141, 0x3382411, 0x3763812, 0x3079742, 0x3797461, 0x3079741, 0x3383421, 0x3743821, 0x33c3792, 0x3383241, 0x3743812, 0x3038116
+]
+
+private def depth472RowMoves9 : Array ℕ := #[
+  0x3797641, 0x37e3821, 0x3003832, 0x37d3821, 0x3376831, 0x3796141, 0x3003821, 0x3003792, 0x37e9782, 0x37d3831, 0x3797661, 0x1112461, 0x111c821, 0x307d386, 0x3003831, 0x3382141, 0x3797441, 0x3079641, 0x112c821, 0x3003812, 0x3038431, 0x3034821, 0x3383441, 0x3383461, 0x3038341, 0x3738661, 0x33e8392, 0x33c7942, 0x3381241, 0x3346831, 0x3079416, 0x3794661
+]
+
+private def depth472RowMoves10 : Array ℕ := #[
+  0x3007942, 0x3079461, 0x2286d31, 0x3038241, 0x3381641, 0x3003816, 0x3736861, 0x3383242, 0x307e382, 0x3736681, 0x307d382, 0x3776381, 0x3743861, 0x3038342, 0x3382441, 0x307c382, 0x303c792, 0x3000382, 0x3796441, 0x3038142, 0x1011c82, 0x1013c82
+]
+
+private def depth472RowDictionary : Array (Array ℕ) := #[depth472RowMoves0, depth472RowMoves1, depth472RowMoves2, depth472RowMoves3, depth472RowMoves4, depth472RowMoves5, depth472RowMoves6, depth472RowMoves7, depth472RowMoves8, depth472RowMoves9, depth472RowMoves10]
+
+private def depth472PackedRows0 : ℕ := 0xf90008787c043a3c021c1d010d8e008686c043234021819010b8c008585c042a2c02141501098a008484c042224021011010788008383c041a1c020c0d010586008282c041214020809010384008181c040a0c020405010182008080c04020402000101
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows0_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows0 = true := by decide +kernel
+
+private def depth472PackedRows32 : ℕ := 0x1fba808f9d0047a7e023c3e011d9e808e8f004727602383a011b9c808d8dc046a6c02343501199a008c8cc046264023031011798008b8bc045a5c022c2d011596008a8ac045254022829011394008989c044a4c022425011192008888c04424402202101
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows32_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows32 = true := by decide +kernel
+
+private def depth472PackedRows64 : ℕ := 0x8920104088081e40040e1e02068e0103068081630040a1602048a0102048080e20044d0f0203070113034080a18044b0b020205011282408061004490702010301120140802080447030200010111a74048af602447a0121bc80909e00482ee02407601
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows64_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows64 = true := by decide +kernel
+
+private def depth472PackedRows96 : ℕ := 0x17b0010b978085ab8042c5a0215ac010a9580852a80428520213a80109938084a9804244a0211a4010891808428804204202272001078f808747a041d3c021c9d81070e8083670041a36020c9a01060c8082e6004162e020a9601050a808265004122602
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows96_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows96 = true := by decide +kernel
+
+private def depth472PackedRows128 : ℕ := 0x20781968380cb21a06030c032c058195c280c0412065608032a8381804180ca80a0653040300018191600087afc04437c02213d01149e40882f004517702203b01141d4087ee8044f73021f39010d9b8086ad804346a0219b4010c9980862c804306202
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows128_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows128 = true := by decide +kernel
+
+private def depth472PackedRows160 : ℕ := 0x91c819b0dc0c226c066b34030819819a8c40c1e6006692e030716819a0ac0c1a5406672803061381998940c1648066522030510819907c0c123c06631d03040d81988680cc23206071803300b8197c580c0c2a065e14032e8981814480cb822065b1003
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows160_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows160 = true := by decide +kernel
+
+private def depth472PackedRows192 : ℕ := 0x14bf01909f00c50f60641790313bc019bddc0c80ec066e75031fb981895c80c7ce006246f0311b601889a40c42cc062063030fb001879740c3ab4061c57030daa01869440c329c06184b030ba401859140c2a8406143f031d1f019b4f40c267806393b03
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows192_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows192 = true := by decide +kernel
+
+private def depth472PackedRows224 : ℕ := 0x3900213478100c38084c1a04028c0212c58100828084a12040188021243810041808730b042405021c824100210087107042383021c01410000808469c03194c818c6580c6126062f90031746818b6280c590e0645850315c201912080c550206437f03
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows224_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows224 = true := by decide +kernel
+
+private def depth472PackedRows256 : ℕ := 0x3d39820fdc81036e0083e6e040d3602065a01030c8081760040b2e02055601028a80813500409260204520109c8a081044043ca08203d0010747e08783e043b9e82038f010727608763a043a9c82034e0101868080b3004051602024a010104808742104
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows256_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows256 = true := by decide +kernel
+
+private def depth472PackedRows288 : ℕ := 0x430882a144014041e0a840e05418602a082c1402140a8109054004029fc1c14fc0c0a000505234e020966010492808239004114602116281043100844860410420210e08103f0008427e040f3e02105e810faf2085178043e3b82101d810f6ea08507404
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows288_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows288 = true := by decide +kernel
+
+private def depth472PackedRows320 : ℕ := 0x92f82845681420aa0a0f5005072582835181418820a3a4005059e028e4ec14146e0a943605049902a4cc414105a0a922c0548958281ca015204e0a8f2605031182a3888151a420a051e05460d82810641516300a8a1705448b02a20541406280a871305
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows320_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows320 = true := by decide +kernel
+
+private def depth472PackedRows352 : ℕ := 0x109031584018901e0c550e064b868300430192c160c540a0623848314c20192a0e0c0006060f4d82876581439220a458f050dc6029122814350e0a4385050cc10290a001430fa0a417b050bbc02901d8142ce60a3f71050ab7028f9b01428d20a136405
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows352_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows352 = true := by decide +kernel
+
+private def depth472PackedRows384 : ℕ := 0x5a4031e5101814840c3a4106321f03024f01872760c633a063a9c03020d818c4680c613206039803180b8189a5a0c5f2c06031503178a018984e0c5d2606029203170881896420c5b2006020f03168701894360c591a06018c031605818922a0c571406
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows384_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows384 = true := by decide +kernel
+
+private def depth472PackedRows416 : ℕ := 0x22470305a281887100c158406214103149fc1828fc0c417c0636bd03145e41826f00c4076064c3a831b9d018a0e60c1272061fb8031b1b8189eda0c116c061f35031ada01820cc0c6a620607b0031a570181cb40c68560606aa0319d4018189c0c4e4a06
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows416_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows416 = true := by decide +kernel
+
+private def depth472PackedRows448 : ℕ := 0x39c03ab0c81c0c620eab2b07029503aa8a41d52480e042307541103a9c841d4c3a0e031c07528c83a905c1c042a0ea31307510903a84441d40200e9f0f07008703a78341d3a180e9c0b074d8503a68241d32100e000707234d8306258188b280c179006
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows448_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows448 = true := by decide +kernel
+
+private def depth472PackedRows480 : ℕ := 0x88041c438208e1810700a0857048400020208d360e159a0722cc838524c1c89240e138c0721c58384a141c85080e117e0720be83841dc1c80ec0e0f70071fb783839a41c7cd00e0d6207062d8382d501c149a0e0946071d2103820fc1c72760ead3907
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows480_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows480 = true := by decide +kernel
+
+private def depth472PackedRows512 : ℕ := 0x27b504031a0207ccc100b6008052c0402540209c9e100848083ca3840e90c20f082100740083b9f842c4f4209a7810393b08581d041d8e4200c7010753708261a04014c02096581004280825120400c80215e3a10491c08010c041cc5820902810721208
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows512_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows512 = true := by decide +kernel
+
+private def depth472PackedRows544 : ℕ := 0x10d849586025722e125515095c098480448256e2012540f095b070494c30256a1612b40a0900048484a6020892c1011900821c7040422020850c1052820807c004105f820faf810517a08073c04101d82166ea107b7408593984141c8201ae0103f6e08
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows544_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows544 = true := by decide +kernel
+
+private def depth472PackedRows576 : ℕ := 0x5b60499598247cc8120a6309322e848256824c6ae120851093127049852c240e90126045091d220497d08240c7e125e3c091c9d84974e4257c6e120536092e198496cc0257a5c12042d092d15049649c25784a120324092c1084aec7c24ae3c12ba1c09
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows576_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows576 = true := by decide +kernel
+
+private def depth472PackedRows608 : ℕ := 0x10f05210702890321483180a410b05004502902241480100a2387851fc3829801a147e0c0a5f858500028288d341210990935498490e44241f2012698a0921440483a1c24d10212417f0906bf049bde424cef012407609063a849b9cc24ccde123f6d09
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows608_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows608 = true := by decide +kernel
+
+private def depth472PackedRows640 : ℕ := 0x4b2050f9882810b41492580a48ab0513950280ea014904e0a47a6051352c28f2941406460a1d228523910291a84144c410a3ba005014f0287276144b370a461b05010c8291660148a2e0a251685224b02910541403280a4393051248c290c441485200a
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows640_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows640 = true := by decide +kernel
+
+private def depth472PackedRows672 : ℕ := 0x1c9d85810dc2d966a16032c0b651285808842d923e16c81d0b008b05b1c542d8c2216c5100b620705b0c342d841816000b0b234d0530660281d2c1443940a06c60510a2828a50a140c820a20c005145ec2816f01440760a283885029b8287ed8144f670a
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows672_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows672 = true := by decide +kernel
+
+private def depth472PackedRows704 : ℕ := 0x390d8625c683002301896160c388a8615050308e241853100c3807862543831a01a18000c0c67cc8590e5c2d9d28160c8f0b66c70590a302c170816cc830b20c085829e42d82f01640760b04b7058fdac2c10c6163e600b03ac05819342c748c1605420b
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows704_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows704 = true := by decide +kernel
+
+private def depth472PackedRows736 : ℕ := 0x1f2f0618170309ab4184e590c2fac060195030bca0184c4e0c3ca68617530300a90183a470c2e220612d0830ee82185b400c589f06010f03072761876380c251b061d4d430b2681803300c2c1606124a830ae501802240c3990861588030903c18551c0c
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows736_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows736 = true := by decide +kernel
+
+private def depth472PackedRows768 : ℕ := 0x8d06b584c35aa221ad4100d698786b483834001a1a46990c68cc0619a5030172018428e0c67460614a203015081841820c3ebf86145f030def4187c790c04bc06101d830c6e8187b730c373906141c030f4da18086c0c1fb506189a030c2c81807600c
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows768_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows768 = true := by decide +kernel
+
+private def depth472PackedRows800 : ℕ := 0x4c880737c3c38001c1c46990d6f4986b46443485201a0a8f0d6ec306b3a103483061a09820d6e3c86901d83410ea1a3f690d03b406b3d7c347cb81a065b0d66a906815383474901a04410d1c9d8680cd035b6661ada2b0d011386b648c35b03c1ad71b0d
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows800_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows800 = true := by decide +kernel
+
+private def depth472PackedRows832 : ℕ := 0x55ab07015503954a41c79500e25a6870e9243952901c04460e54220729d0838947e1c393b0e531d0700ce038ea681ca5320e249887290b83804541ca3260e5112071208c3942441ca0200e4f8f0700470393c341c9d180e4e0b0711c543936281c9a120e
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows832_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows832 = true := by decide +kernel
+
+private def depth472PackedRows864 : ℕ := 0x730d07950643d00301e7f150f298a07b944c3cfc241ee4110f7188078003c3dc5301c42920e04c60714a2c39a3141ce1880e20c207021f838a2fa1ce07c0e6f3d07101d8395ae41c07700e283787135a4387ed01cac640e03310713d84389cbc1c4c5b0e
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows864_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows864 = true := by decide +kernel
+
+private def depth472PackedRows896 : ℕ := 0x46b1879757c3c0ab41e5c550f46288796d403c08961e3a4a0f45a407969183d148a1e89420f2ca087a20fc3c06781e393b0f439c87960dc3d0c661e57320f749887a14c03c045a1e842a0f741487958a03d06481e55230f739107a08843c023c1e811b0f
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows896_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows896 = true := by decide +kernel
+
+private def depth472PackedRows928 : ℕ := 0x90081c470408e302070141057090800040408d301e09960f214a07a4e4c3dc5241e63910f044387906143d25081ed1830f314107a46043cc2fa1e6f7b0f03bc07901d83d20ea1ee0740f303987a3dc83cdce21e5f6e0f0334878fd9c3d1ccc1e5e640f
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows928_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows928 = true := by decide +kernel
+
+private def depth472PackedRows960 : ℕ := 0x68be081f1e8409af02040761059ba081edc8400ce020506e103d3508131a0407ecc204e631002b00813d784096b0207953100228080e92c409490207847103ba18800d0041627e20393b10581c88124e040ec6e207533100118081ccb040905020722410
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows960_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows960 = true := by decide +kernel
+
+private def depth472PackedRows992 : ℕ := 0x4a8a892d05048002424ee971103c4089061c45c50c22ed8111033b88901d845a2ea220566111fb28881154447498220344111c9d88808cc45d85e22012211758f88ba86c44002222469810214b080224040a51c20e28c1020c3081f608400f0020517e10
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows992_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows992 = true := by decide +kernel
+
+private def depth472PackedRows1024 : ℕ := 0x5eae0913d6c4808b4247956122d2a091294448b29c243a4d125e250900d2048ee8824584212249f892ecf848ae7824393b125d1c09008d848ac6024b92e12241689154a8492e4e24b8261200920925884496e4024541e125b0e0911c6c48a63024b51612
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1024_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1024 = true := by decide +kernel
+
+private def depth472PackedRows1056 : ℕ := 0x789689804984de03a26ef1a1300098991a5c48c32c24ee921229488901e4048c1142441881226c38917e1049c50024517f12033f091bdf048bcf024407612263a89261cc48bae4246e701268b709141b4480ad8244e68122e33090fd904896c6245b6012
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1056_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1056 = true := by decide +kernel
+
+private def depth472PackedRows1088 : ℕ := 0x399b8a1d8d8509064288330143a178a1c8b45104582801281440920a1c48c51004028471e143f8e0a3006850e032287e18145f8b0a00050508d2e26ee8d1320c48981a144dc4f42640761302b909bc99c4c7ec626045f131d270980d304c727626023913
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1088_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1088 = true := by decide +kernel
+
+private def depth472PackedRows1120 : ℕ := 0x46c20a1320850a30028ed7c143e3d8a015e05080ec28e274143db88a12db8509cda28506c143d338a01190507ec428f26014452e0a1296850f2b228895814442a0a00d4050749e28874c143c250a1251850ee8a2886441458a00a008f050727628843814
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1120_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1120 = true := by decide +kernel
+
+private def depth472PackedRows1152 : ℕ := 0x2c268aa952c54ae8c2aa44515011f8a8e4ec5546722a563815511b0aa84cc54aa622aa030154f968abd4ac5402542a9e27154e920a9508c5538422a9b1e15298e0aa686c5532302af41715798b0a80054549b2c2852941403460a1062851dd10287d8514
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1152_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1152 = true := by decide +kernel
+
+private def depth472PackedRows1184 : ℕ := 0x62900b310705986342cc21816000b0b11a58540d262a5e8c1520c58abda2054bb0a2aee831555c08a815f854defa2aaa7b152e3b8a901d854b6e02a6e6f1571370aaa5b05408d22aa8661553b18a96988547ec22a595b15792c8aa995c5406a82a3a5015
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1184_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1184 = true := by decide +kernel
+
+private def depth472PackedRows1216 : ℕ := 0x26478b3de385883182c05841628c08b3b9f85896f22cf67816203b0b139c85808dc2c506b1665b50b389a05894c62c3f60163cae0b00d6059e4a42c3a511624a68b3292858ee8c2c024216649f0b0e4ec5990742c48371600960b31ca8598c442c472116
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1216_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1216 = true := by decide +kernel
+
+private def depth472PackedRows1248 : ℕ := 0x4b160c1c4a860a8503047241829900c1c078612a3830ae1b18680d0c0006061f1202e418d1702c50bbddfc5ddcf22e40761702398bbd9a05dc4c42e3f5f1701ae0b8e9485de4962e0245171c9d8b804b85df6522efa1d177c8c8b8005c5c8d2c2cf89416
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1248_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1248 = true := by decide +kernel
+
+private def depth472PackedRows1280 : ℕ := 0x773a0c2cdcc6130e4307b701837370c2c9b46094d830506a182cb40c1e9906006c030795f181faf0c3897060b0b0304954181d298c15d4060f09a300248183ba38c3c91060e68430b141182b200c120f060727630553818391b0c1d8d4612e6830013018
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1280_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1280 = true := by decide +kernel
+
+private def depth472PackedRows1312 : ℕ := 0x712b0ca19546474a83285501901258cbf92065088c32f23d19419e0c8e4ec65046e3201321940968ca00a065fa4e327f23193f0f0cbf06c6400323246951802c80c1063861f118305c881825c20c1460860b700306f7e183e3e0c011e0609cee30407618
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1312_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1312 = true := by decide +kernel
+
+private def depth472PackedRows1344 : ℕ := 0x3ba40d3651868908234d83c1a1c9d8d3f8e069ae6c3401341a23938d3589869aa4434d4201a698f0d348706800343446951980498c9063c65f110328c8719023e8cbfde86516f03240761945398cbb9bc6512dc3288691901b20cbdd84650ebe323f5d19
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1344_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1344 = true := by decide +kernel
+
+private def depth472PackedRows1376 : ℕ := 0x2a168dad8a86dfc503703251b29920dad4846d683c37021d1b000d8dc0644688320344b8f1a80430d3e21068a3063404821a273e0d101d86894ea34ff6c1a77350d141a46806d034db661a3cb10d0fd706892b634da561a1d2a8d3dd4869c4a034024e1a
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1376_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1376 = true := by decide +kernel
+
+private def depth472PackedRows1408 : ℕ := 0x5ec50d8121c6e0b0a36f8801b37bf8d969f86e00f23640761b2cba8daf1bc6cdcda36036c1b77328d9618c6dfebc36bb5d1b1fad8d95d686c74ac36ba541b01288dc113c6dc4943656481b5ca28dbdd0c6caa7e36393b1b5c1c8d804d86d6e6036f22f1b
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1408_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1408 = true := by decide +kernel
+
+private def depth472PackedRows1440 : ℕ := 0x522e0e0fd687074ae3802541c3c280e1cd347146983877491c51240e1211871428838b1421c50200e1c8fc713e7838393b1c009c0e1d0d8713c683871311c4e980e270b0708e54389b281c4d120e1c08c71324038df1e1c000e0e11a506c8322365b901b
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1440_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1440 = true := by decide +kernel
+
+private def depth472PackedRows1472 : ℕ := 0x12b8ebfd0875c47c3a393b1d009d0ec28947612463af2211d840f8e80074748d283841921c54c80e0123070fb1639018a1c83c40e14610709d02387c7d1c7c3e0e101d8714ce83803701c3db78e419b070a0d03879651c52b20e1258870f4c238ee601c
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1472_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1472 = true := by decide +kernel
+
+private def depth472PackedRows1504 : ℕ := 0x41210f25d047a18803c013c1e1c9d8f258dc79026c3ce6341e2a190f200c0788e5a3c7f2a1e29940f3009c79ca4c3c7e241e4a918f39088797e423ce3201e000f0f1064c7409223b077c1d7c3c0e901d87406e83b0b6d1d832f8ebb96c747eb23a3a581d
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1504_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1504 = true := by decide +kernel
+
+private def depth472PackedRows1536 : ℕ := 0x45450f13a1878a30a3c89841e80c18f1660878df003c887e1e01bc0f101d879f0e83c87721e4c388f161b878dcd83c49691e3cb40f1419c790ccc3c57641e74b10f215807804b43c3a591e422a0f3a14878aca03c484b1e3ba50f20d2078aa8c3ce7441e
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1536_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1536 = true := by decide +kernel
+
+private def depth472PackedRows1568 : ℕ := 0x3924102c50c80028041133c201c9d901c4e081606e407633202398101c0a0815c484000202023498fc363c7c06f83f12781f203b0fc45d07df0e03e025d1f1d2d0fc41647e18943e013e1f1c9d8fc3ce87e1c423e001f1f23498f436487917203c5a8c1e
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1568_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1568 = true := by decide +kernel
+
+private def depth472PackedRows1600 : ℕ := 0x299610b10a885864e42c224210010909f638821b18404e8b208b441014618800700407c7e2080be10101d8822ae840b3722024b8101edb881f0d840796b2059351042da080a0cc400260203d2f10451708074b640735820862a101e14c8090a040774b20
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1600_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1600 = true := by decide +kernel
+
+private def depth472PackedRows1632 : ℕ := 0x879c113a8d8888e66440022222349109663c861b124203842137c090c55fc84b0f24240762165379095db884dcd642f86821013190c31788592ba423a5c218cad90959608590ae42554d2100a110b1cfc86307c42393b218b9d10950dc858c6642c53021
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1632_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1632 = true := by decide +kernel
+
+private def depth472PackedRows1664 : ℕ := 0x4e1b91a6cc88cfe62469a2d233f1511a64a08c004646469222274811456288807104451872286c311449f08892ee4440762280ba91445c088f2dc450c68220133111419489d8bc443a5d22882d11121548a08a444774c228d23110051089d67c44393b22
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1664_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1664 = true := by decide +kernel
+
+private def depth472PackedRows1696 : ℕ := 0x5a14123409c90004848a6912301c611c5a188d0f0a470d832352be91a19dc8c80ec46a47323863911a15c08c04d2471b6323423111a8d7c8c74bc46a25a2350aa91a0d508d40a0471a4f23412691a7d2c8c028c469e4123409f91a74f08c727646803823
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1696_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1696 = true := by decide +kernel
+
+private def depth472PackedRows1728 : ℕ := 0x3db692009b090dcd44850642439b192159809074be48b95c243d2d92121689234b0487856242aaa121c944912e9c48774d245c261200520916288489642245ba0121c4fc90e87a48543c241c9d922d8e0908e6c487632242998121c0b4916a5848952a24
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1728_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1728 = true := by decide +kernel
+
+private def depth472PackedRows1760 : ℕ := 0x779a1300098988d224b0c8625894012c35f49480ec4a026f258a3192c69849474c04b105b2500a512c4cf89472764b1d392500129291a44900720491c8c2428c4121621090df04490d80243e3f92125f89176f848577824203b121e5c49130e049016e24
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1760_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1760 = true := by decide +kernel
+
+private def depth472PackedRows1792 : ℕ := 0x6ba893805389ca8824e393b276b1c9394cd09daa664ed43027699693b48a89c004e4f0c90268fc6931462498930a4d1e842686bd13101d898f2e84c0272268d35134059c98a0c64c3a6126242f9346d7899e2b44c774e2600a6130e4ec99e0744c473926
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1792_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1792 = true := by decide +kernel
+
+private def depth472PackedRows1824 : ℕ := 0xa81420520a0e28c50b145288ea21420100a08e7850393b283f9c142c0d8a18068507032283b18941f8c0a15c5a50bf2c2800141411a409cb11e4f1c842737c19395e089db5024f0d7727203b13809d49e34e64e6e69272b34138e9889caab64ed85a27
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1824_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1824 = true := by decide +kernel
+
+private def depth472PackedRows1856 : ℕ := 0x86b8948e990a636b25304552900a914c810ca472765200292923481412630a0a3145086882889421421600a234f8500278283cbb94101d8a21ae850b371284238141cdb8a0f6d850b267282432140e98ca0a0c451016028882e141c968a0f0b250825828
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1856_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1856 = true := by decide +kernel
+
+private def depth472PackedRows1888 : ℕ := 0x50b3150e994a8aac45450612a50301525d6ca93eb45501592a7aab1500550a93c9c54964d2a4ea41515118a938845513402a239f9526cf0a872765453382a4d1b15254c4a9326054f42e2a6f96953ccb0a80054552189298d4294c7a08a404f652407629
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1888_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1888 = true := by decide +kernel
+
+private def depth472PackedRows1920 : ℕ := 0x91c595c4a20ac05025722802b203b15c35acac74cc57105d2b00ab15c753cac727656002b2b23479546a38a8af1854518b2a52451548a20a8df08551f832a013f15471f0a8f2f45440762a51b915159c0a930de550d6e2a513615451a8a890d2546e682a
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1920_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1920 = true := by decide +kernel
+
+private def depth472PackedRows1952 : ℕ := 0x3e409647a00b23efc58797d2c64be161cde4b244f05840762c643a16121b8b0f6d6590d682c1d33961c98cb0a0c058785c2c00ac161e954b18ea85901522c38a6962c518b18c885847422c62a0160e4ecb188705870372c619a161d8c0b0005858468f2b
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1952_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1952 = true := by decide +kernel
+
+private def depth472PackedRows1984 : ℕ := 0x203b16c71d0b572e65b22702d41b616955a4b474d05a6e672d73b316c3594b504c65ab85f2d00ad16a0544b56ea05ae64e2d2a2596a0120b56c8c5a7f3f2d299e168e4ecb5ca725ab5372d3f1b16b90ccb568645ae3302d00169694630b2470c5802842c
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows1984_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows1984 = true := by decide +kernel
+
+private def depth472PackedRows2016 : ℕ := 0x179791a38b8a31a5d128c2e0145171e600ba46f85d1f792e203b17121ccb874d25d22682e86b1171417cba20bc5c015c2e8ead173ed48ba02965c47452e1c9d973e8e8b9f2645c002e2e234716aea30b4050e5a6f852d91c096a11f8b5d0f65a56782d
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2016_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2016 = true := by decide +kernel
+
+private def depth472PackedRows2048 : ℕ := 0x86ae1848960c0e2a8607a52302a281811d20c1628e6101443029a0181c0f0c0727660953830571b182c0d4c1a06860003030014697c79f8be46ee5e40762f92b897c85bcbc74d45f19652f913017c357cbc02bc5f244f2f8c2517c4d08bc72765f17362f
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2048_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2048 = true := by decide +kernel
+
+private def depth472PackedRows2080 : ℕ := 0x86ac98a7550c644a0629c4d314da318a68fcc472766299383100189891a34c24f186126883037c3181ce10c0f306607c82302b4018121e0c080ec611f743091b918155c0c130dc60726c301d35981eda8c12ed0606e663059321800580c0f0be60505e30
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2080_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2080 = true := by decide +kernel
+
+private def depth472PackedRows2112 : ℕ := 0x91b41900590c8a0ba64815a3286ab1920140c9fa9c64474b3292251948920c8fe8c64c04132809e991f8f0c8727664bf37327e1b19000c8c88d1a63278a3151c298c9a04c544fc62a17731203b18a81c0c646da623a6c318eb29880588c620be629e5b31
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2112_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2112 = true := by decide +kernel
+
+private def depth472PackedRows2144 : ℕ := 0x809b1a000d0d08d186656883337c399c9e18ccaaee664076339339998e9b8cc02cc666e653394b199bad74cca8aa670d533375289994d10ce448066393b33001999a1230ca4f1064798632243e994a1f0ca4cf464837832203b1947dbcc904dc643a6d32
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2144_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2144 = true := by decide +kernel
+
+private def depth472PackedRows2176 : ℕ := 0x96c51a1e624d25910692784343e419a12208d24af068407634393a9a475c0d074de69266c348fb51a1eda4d002d06878623488301a4a578d0a0b8692b5b3486a81a1e93cd08e9c68d64c3495259a2c520d22688687041346a201a34cf0d0727669223834
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2176_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2176 = true := by decide +kernel
+
+private def depth472PackedRows2208 : ℕ := 0x37321b2598cd96ec06d2e5e36282d9b15168d96ca86d30523623a89b46140da1a946c5348365aa11b254fcd968786c393b36811d1b000d8da4f046b2c7d35943d1a901d8d474e06b2f6b3500b51acb994d652b26b0d4d3592229a8e4ecd4006a6a468c34
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2208_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2208 = true := by decide +kernel
+
+private def depth472PackedRows2240 : ℕ := 0xb71bb1da4dd02c66f106137402c1bcb95cdd8caa6ec5503794a79b9fd34de1a8e6ec446373f211bb0d04dd84786e393b37001b9b91a2cd973146c6f883624439b4ca18da4f006c557e36203b1b25dd4da58e46c3a71364c369b005b0da62d46d1f6536
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2240_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2240 = true := by decide +kernel
+
+private def depth472PackedRows2272 : ℕ := 0x943c1c101d8e074e67001703859b79c1eda0e0f0ca712b623859309c47d80e0a0b4709c583823aa1c4b940e0f49871294a3858a49c26920e0e08c710d44384ca01c2b8fce1be7870393b38001c1c11a2cdd07086f277e378ebd9ba09e4dc80ec6e3a7237
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2272_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2272 = true := by decide +kernel
+
+private def depth472PackedRows2304 : ℕ := 0x97211d4a500ea1a7c74393b3a001d1d11a28e4df1272f187392ac29ccce08e64afe73277a39203b1c8e9d0e402e4726e63392a2f9cbc15ce5de9c72534c3997249cc4d18e6528a730d41391c9d9c800e4e54310712d87383e421c28200e0e4fc71277c38
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2304_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2304 = true := by decide +kernel
+
+private def depth472PackedRows2336 : ℕ := 0x9a269dcd130ee689677344a3b9a249dcd120ee688e7734463b9a229dcd110ee68867734423b9a209dcd100ee687e77343e3b9a1e9dcd0f0ec007676468a3a8ec31d4bdf8ea66f87527783a203b1d0e9d4e802e87510623a8fad9d14164e88eae7509463a
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2336_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2336 = true := by decide +kernel
+
+private def depth472PackedRows2368 : ℕ := 0x9a369dcd1b0ee68d677346a3b9a349dcd1a0ee68ce7734663b9a329dcd190ee68c67734623b9a309dcd180ee68be77345e3b9a2e9dcd170ee68b677345a3b9a2c9dcd160ee68ae7734563b9a2a9dcd150ee68a67734523b9a289dcd140ee689e77344e3b
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2368_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2368 = true := by decide +kernel
+
+private def depth472PackedRows2400 : ℕ := 0x9c201e4dcf8f26c7a78003c3c9ac49dcd620ee6b0e7735863b9ac29dcd610ee6b067735823b9ac09dcd600ee6afe77357e3b9abe9dcd5f0ee6af677357a3b9abc9dcd5e0ee6aee7601763b9a3a9dcd1d0ee68e67734723b9a389dcd1c0ee68de77346e3b
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2400_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2400 = true := by decide +kernel
+
+private def depth472PackedRows2432 : ℕ := 0x4bc11e4f1e8f002f0783a773c203b1e4edd4f24ee8793a703c4b371e261b0f256d27878683c3db39e15190f0dcc47880603c23ad1e4e564f0a0b0787f543c95291e14d40f1809c78e54c3c38259e2c528f0f492787e483c4aa31e39110f17e8478d0413c
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2432_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2432 = true := by decide +kernel
+
+private def depth472PackedRows2464 : ℕ := 0x9fad9f4e568fa7cb27c50573e9eab1f4e128fa26907d37443e87211f4d904f8007c7c46893d9e3f1e805e8f474f07a40763d9dba1ec9dc8f662de7b3a6a3d88319ec6158f67a9a7b38453d9ba09ecd8fcf4007a7a46893c73c41e1ca1cf0f90a7882843c
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2464_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2464 = true := by decide +kernel
+
+private def depth472PackedRows2496 : ℕ := 0x5bb81fc9db8fd3ad87e54693f4e319fad988fcdcc27f3d5f3f9d2f1fa6d68fca6a87e9a513f9c279fad534fd32907f37473f5a231fbd114fe6c867ef3423f001f9fc9618fa79047c017c3e1d3c9f505e0f880ec7d40743e9db99f49dc0fa74c87c475d3e
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2496_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2496 = true := by decide +kernel
+
+private def depth472PackedRows2528 : ℕ := 0xc0200e9ed0080ec813b714095b8202cdb9024ed880786b409eb4201ed990220c880476040592f204e56d00a0ac813854403828202c52d026e9480ae48403d23204d9150000808046883f9e431fd0a0cfdeb027e017e3f1d3d1f901d8fd3cea7f3b723f
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2528_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2528 = true := by decide +kernel
+
+private def depth472PackedRows2560 : ℕ := 0x282aa14dd4109869c84954d429b24a13092108008484d7874100c1208e9f10682f48240764140baa0d01c9067ae2833b704193b520a01a105acbe827f5b419c2ca0b555505a8a0827e4e419ba6a0b4d2d066c8e82d246410020a091a2100f90c812d8140
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2560_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2560 = true := by decide +kernel
+
+private def depth472PackedRows2592 : ℕ := 0x222211a1d0c030c873d83431d3f21901d90e76dc872766438832a1ce18d0e60ba873753439b25a1c4d290c00868646874200c22131df90874fa853d7a424b3ca1101d90a76de84546e424c35a149da1098ccc844763423730214e1790a72b884535842
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2592_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2592 = true := by decide +kernel
+
+private def depth472PackedRows2624 : ℕ := 0x29ae22cdd6515f4ae8b364f457ca5a280115168b0c894484441d3fa24b5f91282f8892b7744203b224c5d11280e088786e449db6a23a9b11286d0884766443db2a249d91127ec089395d448c2e224f9691254b289375644382aa214151126c9a88b14c44
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2624_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2624 = true := by decide +kernel
+
+private def depth472PackedRows2656 : ℕ := 0xa1b923201c11938dc8d476c469db5a311da51a8ccc8c9b64463fb12349d811a72bc8d375c46602da32696918fca88c5053469b28a326541197e9a8cdf4b4600232311a191475008b447f457dbda2d09e51480ec8a547345a1b6a2cedb1164ec48a6e5f45
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2656_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2656 = true := by decide +kernel
+
+private def depth472PackedRows2688 : ℕ := 0x592da41c169216ab0913655484aaa2414149215ca290b450486827242c535222698900048481d4123d05f91e86ee8e407647a23aa3d01b91e76d48f375f4793af23c81751e6ca68e0047472343235160d193d048c3a8146a44023511e9193af08c407646
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2688_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2688 = true := by decide +kernel
+
+private def depth472PackedRows2720 : ℕ := 0xa43c24901d9268ee893496d49a235a4ceda1268cce9337654993ad24cd95d240092924685484b42240ea0d228b00912b7e48a1be244b5ed20a8f0904076483c38a42d9c12166da90476c484c35244eda520f6c89137624829b0244e57d20dcbc91275c48
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2720_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2720 = true := by decide +kernel
+
+private def depth472PackedRows2752 : ℕ := 0x9bb5a59fda52e76cc9653644b8c3125b957d2cdcba97365b4b3f2d25c9d592dc8aa96fc514b71a8258012d2e95089541804aa2bea5101d9288ede95406c4a9bb4254ed9d2a7eca9539604a9f2da54d9652a4eb09450514a00252511a1524750893438149
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2752_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2752 = true := by decide +kernel
+
+private def depth472PackedRows2784 : ℕ := 0x89a72680135348d08994a7e4ca3be26515e9325af09840764c3c3a2611dc93290e099376e4ca634264ed953296c8987b634c9cb0a64a98130e0be99365d4c93aa261414131629c98004c4c234225b9a092e950296547d4b98bca5a01e12c80ec96fd754b
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2784_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2784 = true := by decide +kernel
+
+private def depth472PackedRows2816 : ℕ := 0x23baa74ddd139ace49d496e4e4c34a714da13a76c69d39624e9b30a73518138dcb89c955b4e69ad27349513a4ea09c504f4e002727506093694f69ac6774d203b26cddc5358ae09a9b6e4da03526ced913534c69b365f4d61ada6a65613584a89b27524d
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2816_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2816 = true := by decide +kernel
+
+private def depth472PackedRows2848 : ℕ := 0xa2ba28529c940fee0a0b36c509fb528501a1429ccaa07064509cb1a81ed894276c2a07e60509f2e282b969417eb0a14d545000282811a0d3e6eee9e40764fa53aa7d31a53e9ed09f4e634f9db127d35413c009e9e46834e2a4127529e13a8aee9c40764e
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2848_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2848 = true := by decide +kernel
+
+private def depth472PackedRows2880 : ℕ := 0x203b29515c54a94d8a54c6a52a734a9461a14a72c8a54f60529dafa9535714800a4a4468251a84028ad9f9466efaa2407651a537a894db1469ccea2b563519db0289b96d4568b4a34d5851812ba880145450100a1377a5023bc281e1dd4080eca12d7550
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2880_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2880 = true := by decide +kernel
+
+private def depth472PackedRows2912 : ℕ := 0x29b82a515b9529cdaa89a6c543834aa261a15254cea94a66549cb2aa53591512ac4a87b61544cb02a4ed7551e8b8a8d05b54372d2a3cd615000a8a8407653a4b7a9d39ad4e94d2a74b6753a03329d35814e76bca60053532341294de014a62fca4477b52
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2912_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2912 = true := by decide +kernel
+
+private def depth472PackedRows2944 : ℕ := 0x2babd46015880ecad4e71569fb7ab535b15a8ad6ad206a569cb32b501915a94c0ad3e5d569dadab00159588d02aa7f7755203b2ad39bd5698d6ab4d68553f332ad298d5676b8ab4f5855002aaa91a05508efca9507c543c3d2a26de15080eca92d7254
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2944_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2944 = true := by decide +kernel
+
+private def depth472PackedRows2976 : ℕ := 0x8c372cd01896400b2b24680583c3eac545e16080ecb14e7558a6ba2c525c1625adeb0706e58a6362c2cdad6186d0b13967585731ac1ed816294b4b13b5958002c2c11a015ea2f8af507857203b2b94dd15e9ce6af4d705784b4abd29755e76b4ae6e5957
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows2976_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows2976 = true := by decide +kernel
+
+private def depth472PackedRows3008 : ℕ := 0x6a382dd31b56ea2d8b6d3695b4cb42db49896c00b6b6467f5a3fbf2d535f16a9cf2b453785a203b2d301d56aa0e8b551705a5ab72d1f9b16a96d4b495695a9cb42d2619d69c8ccb545655a5a322d2fd8d69c6c0b4005a5aa6bc2cd39dd6480ecb3517459
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows3008_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows3008 = true := by decide +kernel
+
+private def depth472PackedRows3040 : ℕ := 0xa6372f4e5a97aa2c0bd455f5e002f2f119f974a6f8ba40765da939aed25c576a0e0bb51645d8731ae80175769cfab840765c7d3a2e1c1cd7254dcb92d6c5c9cb4ae545a171f2c8b945625ca0302e1ed7d727cbcb8005c5c233fadd39ed6c80ecb69a755b
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows3040_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows3040 = true := by decide +kernel
+
+private def depth472PackedRows3072 : ℕ := 0xaa3c31101d98aa6e8c54972624cb8314e5b189bed2c4006262233eb0901d98698dec3536e61a5b6b080185848cfac0707860203b30461d1812ae0c1506c609cb5b02cda9825ad2c15368604c3330001818080ecbe7e725fa9b12f8017d7c8cfcbc40765e
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows3072_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows3072 = true := by decide +kernel
+
+private def depth472PackedRows3104 : ℕ := 0xa638b38019d9c8cf6cc957766203b334e5b99800cccd207765203b32d51999400caca467c643f3c32101d99254eac94c70645fb7324e5b592a8d8c92d6664003232119f18ea6f4c6b57963203b31b0dd58ea8e4c6b46e63613631d41a18c00c6c73f7962
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows3104_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows3104 = true := by decide +kernel
+
+private def depth472PackedRows3136 : ℕ := 0x203b36341d5b204e8d939716c003636101d9ac00d6d6467a6a203b35531c9aa72e0d4006a6a233d34a65e1a5c8eed24076697a39b4b8dc1a5e6dcd200696969bc34101d9a15cead0d270689cb7b42cda5a000d0d0467b678c3d33d55e19c80eccf497367
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows3136_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows3136 = true := by decide +kernel
+
+private def depth472PackedRows3168 : ℕ := 0x9cbaba001d1d08ceee6407673a63ab9801cdcc8ceee44076729cba39001c9c880ece34975710038b8919e1c080ece14c74709cb9b8001c1c08cf0de40766fa5b9b7801bdbd84f0dc40766e9cb937001b9b88cf2da40766da639b6801b5b48cf2d8b4786c
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows3168_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    32 depth472PackedRows3168 = true := by decide +kernel
+
+private def depth472PackedRows3200 : ℕ := 0x3b3b119d9d400eaea407674
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depth472PackedRows3200_checked : packedFullRowsCheck 472 6 depth472RowDictionary
+    4 depth472PackedRows3200 = true := by decide +kernel
+
+end OMA.S_oeis_a383586
