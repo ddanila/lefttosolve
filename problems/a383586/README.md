@@ -1845,3 +1845,11 @@ The same obstruction fragment certifies 998 additional totals using the
 family `(27, 46, 53, S - 126)`. Lean 4.33.1 checked the symbolic mask by
 first-pour branch. The theorem is
 `OMA.S_oeis_a383586.depthSixFirstFamily`.
+
+[DepthSixPacked.lean](DepthSixPacked.lean) verifies the same 998 totals by
+checking 3,398 shared symbolic states. Append it after
+[DepthSixObstructions.lean](DepthSixObstructions.lean). The theorem
+`depthSixFirstFamilyPacked` uses only Lean's standard foundational axioms.
+With targeted imports, the standalone check took about 193 seconds at
+9.8 GB peak RSS. The same certificate checked in 14 modules used at most
+2.7 GB RSS per module.
