@@ -1837,7 +1837,7 @@ using the tuple checker passed in 860 seconds at about 9.8 GiB peak RSS.
 
 [DepthSixBoundary.lean](DepthSixBoundary.lean) contains verified packed
 interval certificates for total 472 when the smallest vessel contains
-1–9 or 15–118 units. Append this fragment after [Reachability.lean](Reachability.lean)
+1–10 or 15–118 units. Append this fragment after [Reachability.lean](Reachability.lean)
 in the combined Lean file described above. Lean 4.33.1 verified the individual
 certificates and combined the ranges as
 `OMA.S_oeis_a383586.depth472Range1_2_covered`,
@@ -1846,6 +1846,7 @@ certificates and combined the ranges as
 `OMA.S_oeis_a383586.depth472Range7_7_covered`,
 `OMA.S_oeis_a383586.depth472Range8_8_covered`,
 `OMA.S_oeis_a383586.depth472Range9_9_covered`,
+`OMA.S_oeis_a383586.depth472Range10_10_covered`,
 `OMA.S_oeis_a383586.depth472Range15_28_covered`,
 `OMA.S_oeis_a383586.depth472Range29_30_covered`,
 `OMA.S_oeis_a383586.depth472Range31_32_covered`,
@@ -1935,3 +1936,4 @@ the fragment after [Reachability.lean](Reachability.lean).
 for each state in a row. Lean verified the sample at total 1,180 with
 smallest vessel 1 and second-smallest vessel 129–132 in 12.3 seconds
 at 7.5 GiB peak RSS. Append it after [Reachability.lean](Reachability.lean).
+Additional checked replay blocks extend this range through 152.
