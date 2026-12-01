@@ -1920,3 +1920,9 @@ four sets cover the selected base totals. The assembly theorem takes
 the corresponding witness proofs as hypotheses.
 A second batch adds 16 more selected totals. Lean checked it in 177 seconds
 at about 4.1 GiB peak RSS.
+
+[DepthSevenBoundary.lean](DepthSevenBoundary.lean) extends the packed row
+checker to seven moves. Lean verified that every state at total 1,180 with
+smallest vessel 1 and second-smallest vessel from 1 through 16 can be
+emptied within seven pours. Each of these 16 rows uses one path. Append
+the fragment after [Reachability.lean](Reachability.lean).
