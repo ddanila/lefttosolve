@@ -1927,6 +1927,7 @@ witnesses in 85 seconds at about 3.5 GiB peak RSS. Six additional batches cover
 1,189–1,284, taking about three minutes and 4 GiB each.
 Another batch covers 16 selected totals from 1,285 through 1,301.
 The next batch covers 16 selected totals from 1302 through 1317.
+Another batch covers 16 selected totals from 1,318 through 1,334.
 
 [DepthSevenObstructionAssembly.lean](DepthSevenObstructionAssembly.lean)
 combines the seven-pour scaling theorem with four sets of witness totals
@@ -1965,5 +1966,5 @@ loop with `proof_dir` set to `$PWD/problems/a383586/depth-six-complete`.
 
 [DepthSevenReplayTwo.lean](DepthSevenReplayTwo.lean) covers the states at
 total 1,180 with smallest vessel 2 and second-smallest vessel from 2
-through 41. Its blocks use the checker in
+through 73. Its blocks use the checker in
 [DepthSevenReplay.lean](DepthSevenReplay.lean).
