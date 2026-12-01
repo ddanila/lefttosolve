@@ -285,4 +285,28 @@ theorem mem_sortedReverseLayer_iff (S d : ℕ) (a : State) :
             (Tuple.sort_eq_refl_iff_monotone).mpr hsort]
           rfl
 
+def boundaryRowWidth (S a b : ℕ) : ℕ := (S - a - b) / 2 - b + 1
+
+/-- Within a fixed pair of smallest amounts, the third amount is indexed from zero. -/
+def boundaryRowEquiv (S a b : ℕ) (hrow : a + 3 * b ≤ S) :
+    {c : ℕ // b ≤ c ∧ a + b + 2 * c ≤ S} ≃ Fin (boundaryRowWidth S a b) where
+  toFun c := ⟨c.val - b, by
+    have := c.property.1
+    have := c.property.2
+    unfold boundaryRowWidth
+    omega⟩
+  invFun i := ⟨b + i.val, by
+    have := i.isLt
+    unfold boundaryRowWidth at this
+    constructor <;> omega⟩
+  left_inv c := by
+    apply Subtype.ext
+    have := c.property.1
+    change b + (c.val - b) = c.val
+    omega
+  right_inv i := by
+    apply Fin.ext
+    change b + i.val - b = i.val
+    omega
+
 end OMA.S_oeis_a383586
