@@ -993,4 +993,23 @@ theorem depthFourTail (S : ℕ) (hs : 315 < S) : ¬ diameterAtMost S 4 :=
 theorem depthFourLower : ¬ diameterAtMost 86 3 :=
   not_diameterAtMost_of_check 86 3 ![1, 8, 13, 64] (by decide) (by decide)
 
+theorem canEmptyWithin_one_iff (a : State) :
+    canEmptyWithin 1 a ↔ hasZero a ∨ ∃ i j : Fin 4, i ≠ j ∧ a i = a j := by
+  constructor
+  · intro reach
+    by_cases hz : hasZero a
+    · exact Or.inl hz
+    · right
+      by_contra he
+      apply one_move_obstruction a _ _ reach
+      · intro i
+        exact Nat.pos_of_ne_zero fun eq => hz ⟨i, eq⟩
+      · intro i j eq
+        by_contra hne
+        exact he ⟨i, j, hne, eq⟩
+  · rintro (zero | ⟨i, j, distinct, eq⟩)
+    · exact Or.inl zero
+    · refine Or.inr ⟨_, ⟨i, j, distinct, le_of_eq eq, rfl⟩, j, ?_⟩
+      simp [eq]
+
 end OMA.S_oeis_a383586
