@@ -179,3 +179,7 @@ Fixing three entries from each of the latest three witnesses and testing
 every positive completion at the uncovered totals gave 19,318 distinct
 candidate states. Forward verification covered 42 additional totals.
 The 155 recorded witnesses and interval lists leave 6,146 uncovered totals, all at most 57,544.
+
+Testing previously unused fixed triples from the 42 new witnesses gave
+203,544 distinct positive candidates and covered another 27 totals.
+The 182 recorded witnesses and interval lists leave 6,119 uncovered totals.
