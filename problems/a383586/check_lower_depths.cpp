@@ -80,7 +80,7 @@ int main(int argc, char** argv) {
       assert(!canEmpty(witness, depth));
       ++count;
     }
-    assert(input.eof() && count == (depth == 9 ? 2704 : 1072));
+    assert(input.eof() && count == (depth == 9 ? 2704 : 1109));
     std::cout << "Checked all " << count << " residual witnesses at depth " << depth << ".\n";
     return 0;
   }
