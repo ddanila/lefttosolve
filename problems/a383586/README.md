@@ -1826,31 +1826,12 @@ At total 22,704, the state `(31, 189, 7895, 14589)` stays positive after every l
 
 [Reachability.lean](Reachability.lean) adds a Boolean checker for labeled moves. Its specification proves equivalence to the platform’s `canEmptyWithin` by induction on depth. To check the fragment, append it after the namespace closure of the merged statement with its placeholder `main` theorem removed. Lean 4.33.1 checked the combined file. The fragment supplies the reachability bridge for individual witnesses. The boundary enumeration and interval coverage still need formal certificates within the platform limits.
 
-[DepthSixBoundary.lean](DepthSixBoundary.lean) contains the packed interval
-certificates for total 472 when the smallest vessel contains 15–27 or 47–81 units. Append
-this fragment after [Reachability.lean](Reachability.lean) in the combined Lean
-file described above. Lean 4.33.1 verified each certificate against the same
-definitions in separate modules. The theorems are
-`OMA.S_oeis_a383586.depth472Range15_15_covered`,
-`OMA.S_oeis_a383586.depth472Range16_16_covered`,
-`OMA.S_oeis_a383586.depth472Range17_17_covered`,
-`OMA.S_oeis_a383586.depth472Range18_18_covered`,
-`OMA.S_oeis_a383586.depth472Range19_19_covered`,
-`OMA.S_oeis_a383586.depth472Range20_20_covered`,
-`OMA.S_oeis_a383586.depth472Range21_21_covered`,
-`OMA.S_oeis_a383586.depth472Range22_22_covered`,
-`OMA.S_oeis_a383586.depth472Range23_23_covered`,
-`OMA.S_oeis_a383586.depth472Range24_24_covered`,
-`OMA.S_oeis_a383586.depth472Range25_25_covered`,
-`OMA.S_oeis_a383586.depth472Range26_26_covered`,
-`OMA.S_oeis_a383586.depth472Range27_27_covered`,
-`OMA.S_oeis_a383586.depth472Range47_49_covered`,
-`OMA.S_oeis_a383586.depth472Range50_52_covered`,
-`OMA.S_oeis_a383586.depth472Range53_56_covered`,
-`OMA.S_oeis_a383586.depth472Range57_61_covered`,
-`OMA.S_oeis_a383586.depth472Range62_66_covered`,
-`OMA.S_oeis_a383586.depth472Range67_72_covered`, and
-`OMA.S_oeis_a383586.depth472Range73_81_covered`.
+[DepthSixBoundary.lean](DepthSixBoundary.lean) contains verified packed
+interval certificates for total 472 when the smallest vessel contains
+15–28 or 47–81 units. Append this fragment after [Reachability.lean](Reachability.lean)
+in the combined Lean file described above. Lean 4.33.1 verified the individual
+certificates and combined the first range as
+`OMA.S_oeis_a383586.depth472Range15_28_covered`.
 
 [DepthSixObstructions.lean](DepthSixObstructions.lean) gives direct Lean
 obstructions to six pours at totals 551, 564, 573, 576, 594, and 608,
