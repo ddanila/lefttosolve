@@ -4694,4 +4694,51 @@ theorem affinePourConstraints_interval (a : Fin 4 → AffineAmount)
       omega
     exact le_antisymm nonpos nonneg
 
+def affineReplayIntervalCheck (a : Fin 4 → AffineAmount) (zero : Fin 4)
+    (moves : List (Fin 4 × Fin 4)) (lo hi : ℤ) : Bool :=
+  match affinePourConstraints a zero moves with
+  | none => false
+  | some (gaps, last) =>
+    gaps.all (fun f => decide (0 ≤ affineAmountAt lo f ∧ 0 ≤ affineAmountAt hi f)) &&
+      decide (affineAmountAt lo last = 0 ∧ affineAmountAt hi last = 0)
+
+theorem affineReplayIntervalCheck_sound (a : Fin 4 → AffineAmount) (zero : Fin 4)
+    (moves : List (Fin 4 × Fin 4)) {lo x hi : ℤ}
+    (checked : affineReplayIntervalCheck a zero moves lo hi = true)
+    (lower : lo ≤ x) (upper : x ≤ hi) :
+    replayIntPours (fun k => affineAmountAt x (a k)) moves = true := by
+  cases h : affinePourConstraints a zero moves with
+  | none => simp [affineReplayIntervalCheck, h] at checked
+  | some result =>
+    obtain ⟨gaps, last⟩ := result
+    simp only [affineReplayIntervalCheck, h, Bool.and_eq_true, decide_eq_true_eq] at checked
+    have endpoints (f : AffineAmount) (hf : f ∈ gaps) :=
+      of_decide_eq_true (List.all_eq_true.mp checked.1 f hf)
+    exact affinePourConstraints_interval a zero moves gaps last h lower upper
+      (fun f hf => (endpoints f hf).1) (fun f hf => (endpoints f hf).2) checked.2.1 checked.2.2
+
+def boundaryAffineAmounts (S a b : ℕ) : Fin 4 → AffineAmount :=
+  ![(0, a), (0, b), (1, 0), (-1, (S : ℤ) - a - b)]
+
+theorem boundaryAffineInterval_sound (S a b c lo hi : ℕ) (zero : Fin 4)
+    (moves : List (Fin 4 × Fin 4))
+    (checked : affineReplayIntervalCheck (boundaryAffineAmounts S a b) zero moves lo hi = true)
+    (lower : lo ≤ c) (upper : c ≤ hi) (sumBound : a + b + c ≤ S) :
+    canEmptyWithin moves.length ![a, b, c, S - a - b - c] := by
+  apply replayIntPours_sound _ moves
+  have amounts : (fun k => affineAmountAt c (boundaryAffineAmounts S a b k)) =
+      (fun k => (![a, b, c, S - a - b - c] k : ℤ)) := by
+    funext k
+    fin_cases k <;> simp [boundaryAffineAmounts, affineAmountAt]
+    rw [Int.ofNat_sub (by omega), Int.ofNat_sub (by omega), Int.ofNat_sub (by omega)]
+    ring
+  rw [← amounts]
+  exact affineReplayIntervalCheck_sound _ zero moves checked (by exact_mod_cast lower)
+    (by exact_mod_cast upper)
+
+theorem depthSixRow_three_four (c : ℕ) (lower : 4 ≤ c) (upper : c ≤ 232) :
+    canEmptyWithin 4 ![3, 4, c, 472 - 3 - 4 - c] := by
+  exact boundaryAffineInterval_sound 472 3 4 c 4 232 1
+    [(0, 1), (1, 2), (1, 0), (0, 1)] (by decide) lower upper (by omega)
+
 end OMA.S_oeis_a383586
