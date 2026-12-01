@@ -63,10 +63,11 @@ int main(int argc, char** argv) {
   }
   if (argc < 2 || argc > 3) return 2;
   const std::string_view witnessMode = argc == 3 ? argv[2] : "";
-  if (argc == 3 && witnessMode != "8" && witnessMode != "9" && witnessMode != "9-residual" && witnessMode != "10") return 2;
+  if (argc == 3 && witnessMode != "8" && witnessMode != "9" && witnessMode != "9-residual" && witnessMode != "10-residual" && witnessMode != "10") return 2;
   std::ifstream input(argv[1]);
   if (!input) return 2;
-  if (witnessMode == "9-residual") {
+  if (witnessMode == "9-residual" || witnessMode == "10-residual") {
+    const unsigned depth = witnessMode == "9-residual" ? 9 : 10;
     unsigned total;
     State witness;
     unsigned count = 0;
@@ -75,11 +76,12 @@ int main(int argc, char** argv) {
       if (total >= (1U << 20)) return 2;
       assert(witness[0]+witness[1]+witness[2]+witness[3] == total);
       memo.clear();
-      assert(!canEmpty(witness,9));
+      assert(*std::min_element(witness.begin(), witness.end()) > 0);
+      assert(!canEmpty(witness, depth));
       ++count;
     }
-    assert(input.eof() && count == 2704);
-    std::cout << "Checked all " << count << " depth-nine residual witnesses.\n";
+    assert(input.eof() && count == (depth == 9 ? 2704 : 74));
+    std::cout << "Checked all " << count << " residual witnesses at depth " << depth << ".\n";
     return 0;
   }
   constexpr std::array<unsigned,8> maxima{3,9,19,39,86,204,472,1180};

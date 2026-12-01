@@ -114,3 +114,9 @@ The same independent search verified a larger total, 55,696. The state
 80 3264 26176 26176
 0 80 3264 52352
 ```
+
+The bounded search found witnesses for 74 of the 160 residual totals at or
+above 50,020. Run `check_lower_depths` with `depth10_witnesses.txt 10-residual`
+and assertions enabled to verify that each listed state requires more than ten
+moves. The verified totals include 64,640 and leave 6,590 totals uncovered by
+the combined certificates. The other 86 searches give no upper bound.
