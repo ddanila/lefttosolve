@@ -5589,11 +5589,6 @@ theorem inferredRowCover_sound (S a b fuel : ℕ) (paths : List (ℕ × Fin 4))
     canEmptyWithin fuel ![a, b, b + index.val, S - a - b - (b + index.val)] :=
   rowIntervalCover_sound S a b fuel _ row index checked
 
-theorem depthSixRow_one_156 (index : Fin (boundaryRowWidth 472 1 156)) :
-    canEmptyWithin 6 ![1, 156, 156 + index.val, 472 - 1 - 156 - (156 + index.val)] := by
-  exact inferredRowCover_sound 472 1 156 6 [(0x6, 2), (0x62, 2)]
-    (by decide) index (by decide)
-
 end OMA.S_oeis_a383586
 namespace OMA.S_oeis_a383586
 
@@ -5888,5 +5883,83 @@ def depth472ShortRows216 : List (ℕ × ℕ × List RowIntervalSequence) := [
 set_option maxHeartbeats 0 in
 theorem depth472ShortRows216_checked :
     depth472ShortRows216.all (fun (a, b, intervals) => rowIntervalCover 472 a b 6 intervals) = true := by decide +kernel
+
+end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+def affineEndpointsCheck (gaps : List AffineAmount) (last : AffineAmount) (lo hi : ℤ) : Bool :=
+  gaps.all (fun f => decide (0 ≤ affineAmountAt lo f ∧ 0 ≤ affineAmountAt hi f)) &&
+    decide (affineAmountAt lo last = 0 ∧ affineAmountAt hi last = 0)
+
+def inferCheckedRowInterval (S a b fuel packed : ℕ) (emptyVessel : Fin 4) :
+    Option RowIntervalSequence :=
+  match affinePourConstraints (boundaryAffineAmounts S a b) emptyVessel
+      (unpackPourMoves fuel packed) with
+  | none => none
+  | some (gaps, last) =>
+    let upper : ℕ := (S - a - b) / 2
+    let (lo, hi) := (last :: (-last.1, -last.2) :: gaps).foldl restrictAffineNonneg
+      ((b : ℤ), (upper : ℤ))
+    if (b : ℤ) ≤ lo ∧ lo ≤ hi ∧ hi ≤ (upper : ℤ) then
+      let low := (lo - b).toNat
+      let high := (hi - b).toNat
+      if affineEndpointsCheck gaps last ((b + low : ℕ) : ℤ) ((b + high : ℕ) : ℤ) then
+        some ⟨low, high, packed, emptyVessel⟩
+      else none
+    else none
+
+theorem inferCheckedRowInterval_valid (S a b fuel packed : ℕ) (emptyVessel : Fin 4)
+    (cert : RowIntervalSequence)
+    (found : inferCheckedRowInterval S a b fuel packed emptyVessel = some cert) :
+    rowIntervalSequenceCheck S a b fuel cert = true := by
+  unfold inferCheckedRowInterval at found
+  cases h : affinePourConstraints (boundaryAffineAmounts S a b) emptyVessel
+      (unpackPourMoves fuel packed) with
+  | none => simp [h] at found
+  | some result =>
+    obtain ⟨gaps, last⟩ := result
+    simp only [h] at found
+    split at found
+    · split at found
+      · rename_i checked
+        have eq := Option.some.inj found
+        subst cert
+        simpa [rowIntervalSequenceCheck, affineReplayIntervalCheck, affineEndpointsCheck, h] using checked
+      · contradiction
+    · contradiction
+
+
+def inferredRowCoverVerified (S a b fuel : ℕ) (paths : List (ℕ × Fin 4)) : Bool :=
+  let certs := paths.filterMap fun (packed, emptyVessel) =>
+    inferCheckedRowInterval S a b fuel packed emptyVessel
+  let width := boundaryRowWidth S a b
+  decide (intervalCoverMask width (certs.map fun cert => (cert.low, cert.high)) =
+    BitVec.allOnes width)
+
+theorem inferredRowCoverVerified_sound (S a b fuel : ℕ) (paths : List (ℕ × Fin 4))
+    (row : (a, b) ∈ boundaryRows S) (index : Fin (boundaryRowWidth S a b))
+    (checked : inferredRowCoverVerified S a b fuel paths = true) :
+    canEmptyWithin fuel ![a, b, b + index.val, S - a - b - (b + index.val)] := by
+  let certs := paths.filterMap fun (packed, emptyVessel) =>
+    inferCheckedRowInterval S a b fuel packed emptyVessel
+  apply rowIntervalCover_sound S a b fuel certs row index
+  have valid : certs.filter (rowIntervalSequenceCheck S a b fuel) = certs := by
+    apply List.filter_eq_self.mpr
+    intro cert member
+    obtain ⟨⟨packed, emptyVessel⟩, _, found⟩ := List.mem_filterMap.mp member
+    exact inferCheckedRowInterval_valid S a b fuel packed emptyVessel cert found
+  unfold rowIntervalCover
+  rw [valid]
+  exact checked
+
+end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+theorem depthSixRow_one_156 (index : Fin (boundaryRowWidth 472 1 156)) :
+    canEmptyWithin 6 ![1, 156, 156 + index.val, 472 - 1 - 156 - (156 + index.val)] := by
+  exact inferredRowCoverVerified_sound 472 1 156 6 [(0x6, 2), (0x62, 2)]
+    (by decide) index (by decide)
 
 end OMA.S_oeis_a383586
