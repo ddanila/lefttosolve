@@ -195,3 +195,6 @@ An interim check of unused triples from the 215 latest witnesses certified
 
 The same search certified another 37 totals. The 479 recorded witnesses
 and interval lists leave 5,822 uncovered totals, all at most 49,560.
+
+The next checkpoint added 23 verified totals. The combined checker leaves
+5,799 uncovered totals, all at most 49,560.
