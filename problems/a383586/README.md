@@ -1935,6 +1935,7 @@ Another batch covers 16 selected totals from 1,318 through 1,334.
 A further batch covers 16 selected totals from 1335 through 1351.
 Another 16 selected totals are covered from 1352 through 1367.
 The next checked batch covers 16 selected totals from 1368 through 1383.
+Another 16 selected totals are covered from 1384 through 1399.
 
 [DepthSevenObstructionAssembly.lean](DepthSevenObstructionAssembly.lean)
 combines the seven-pour scaling theorem with four sets of witness totals
@@ -1973,7 +1974,7 @@ loop with `proof_dir` set to `$PWD/problems/a383586/depth-six-complete`.
 
 [DepthSevenReplayTwo.lean](DepthSevenReplayTwo.lean) covers the states at
 total 1,180 with smallest vessel 2 and second-smallest vessel from 2
-through 321. Its blocks use the checker in
+through 392. Lean verified `depthSevenBoundaryFirstTwo` for all 391 rows. Its blocks use the checker in
 [DepthSevenReplay.lean](DepthSevenReplay.lean).
 
 [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean) proves that replay
