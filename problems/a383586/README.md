@@ -2223,7 +2223,7 @@ which covers the common exception left by the three computational interval
 checks. Append the fragment after the tuple checker and its soundness proof.
 
 [DepthEightFiniteStart.lean](DepthEightFiniteStart.lean) checks the published
-obstructions at totals 2,877–2,883. Its soundness lemma applies to any
+obstructions at totals 2,877–2,887. Its soundness lemma applies to any
 four-vessel witness rejected by the eight-pour tuple checker.
 
 [DepthEightScaling.lean](DepthEightScaling.lean) reduces the finite
