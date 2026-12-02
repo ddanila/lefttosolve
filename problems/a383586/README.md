@@ -2609,7 +2609,9 @@ Lean checked the conditional assemblies for the
 lower-range families. They verify the root data and show that the masks
 lie within 4,215–22,637 and 4,905–21,857, respectively. Their obstruction
 theorems require the lists of 3,850 and 3,611 node checks.
-Lean has verified the first 3,840 nodes of the second lower-range family.
+Lean verified all 3,850 nodes of the second lower-range family and its
+[assembled theorem](depth-seven-family-one/DepthEightLowFamily1Complete.lean).
+The axiom audit reports only `propext`, `Classical.choice`, and `Quot.sound`.
 
 [DepthEightResidual2928.lean](DepthEightResidual2928.lean) certifies a
 residual witness at total 2,928. Splitting the first two pours leaves
