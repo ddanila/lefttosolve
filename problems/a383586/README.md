@@ -2198,9 +2198,9 @@ Append this fragment after [DepthSevenWitnesses.lean](DepthSevenWitnesses.lean).
 Lean reported only `propext`, `Classical.choice`, and `Quot.sound`.
 
 [DepthEightExactAssembly.lean](DepthEightExactAssembly.lean) uses the checked
-obstruction at 2,876. Lean verified that the eight-pour upper bound at 2,876,
-the finite obstructions through 165,318, and the tail above 165,318 together
-establish 2,876 as the last total with diameter eight.
+obstruction at 2,876 and the verified tail above 165,318.
+The upper bound at 2,876 and the finite obstructions through 165,318
+are the remaining hypotheses.
 
 [DepthEightUpperAssembly.lean](DepthEightUpperAssembly.lean) reduces the
 upper bound at 2,876 to sorted configurations whose smallest vessel
