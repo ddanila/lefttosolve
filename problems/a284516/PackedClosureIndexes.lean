@@ -121,4 +121,53 @@ def decodePrefix (lengths : List Nat) (tree : PrefixTree)
     (chunks : List (Nat × Nat)) : Option (Array PairIndex) :=
   decodeBytes lengths (chunks.flatMap fun (size, bits) => readPrefixChunk tree size bits [])
 
+/-- The identifiers are stored in digit order, with depths descending
+from ten to zero for each digit. Missing entries give empty indexes. -/
+def scheduled (indexes : Array PairIndex) (ids : Array Nat)
+    (chosen : Fin 10) (depth : Nat) : PairIndex :=
+  (indexes[ids[11 * chosen.val + (10 - depth)]?.getD indexes.size]?).getD #[]
+
+def checkDigit (tables : Tables) (root : Nat) (chosen : Fin 10)
+    (index : Nat → PairIndex) : Bool :=
+  (index 10).contains root root &&
+    (index 0).pairs.all (fun (a, b) => a != 1 || b == 1) &&
+    (List.range 10).all fun k =>
+      tables.checkPairLayer tables (digitFieldMap chosen) (index k).contains k (index (k + 1)).pairs
+
+def check (tables : Tables) (root : Nat) (indexes : Array PairIndex) (ids : Array Nat) : Bool :=
+  (List.finRange 10).all fun chosen => checkDigit tables root chosen (scheduled indexes ids chosen)
+
+theorem checkDigit_sound (tables : Tables) (root : Nat) (chosen : Fin 10)
+    (index : Nat → PairIndex) (accepted : checkDigit tables root chosen index = true)
+    (source dest : Fields digitWidth 10) (step : move (digitFieldMap chosen) source = some dest)
+    (member : tables.eval root source = true) : tables.eval root dest = true := by
+  simp only [checkDigit, Bool.and_eq_true] at accepted
+  exact tables.eval_imp_of_pair_index tables (digitFieldMap chosen) index accepted.1.2
+    10 root root accepted.1.1
+    (fun k bound => (List.all_eq_true.mp accepted.2) k (List.mem_range.mpr bound))
+    source dest step member
+
+theorem check_sound (tables : Tables) (root : Nat) (indexes : Array PairIndex) (ids : Array Nat)
+    (accepted : check tables root indexes ids = true)
+    (chosen : Fin 10) (source dest : Fields digitWidth 10)
+    (step : move (digitFieldMap chosen) source = some dest)
+    (member : tables.eval root source = true) : tables.eval root dest = true := by
+  exact checkDigit_sound tables root chosen (scheduled indexes ids chosen)
+    ((List.all_eq_true.mp accepted) chosen (List.mem_finRange chosen)) source dest step member
+
+def checkDecoded (tables : Tables) (root : Nat) (decoded : Option (Array PairIndex))
+    (schedule : Array Nat) : Bool :=
+  match decoded with
+  | none => false
+  | some indexes => check tables root indexes schedule
+
+theorem checkDecoded_sound (tables : Tables) (root : Nat) (decoded : Option (Array PairIndex))
+    (schedule : Array Nat) (accepted : checkDecoded tables root decoded schedule = true)
+    (chosen : Fin 10) (source dest : Fields digitWidth 10)
+    (step : move (digitFieldMap chosen) source = some dest)
+    (member : tables.eval root source = true) : tables.eval root dest = true := by
+  cases decoded with
+  | none => contradiction
+  | some indexes => exact check_sound tables root indexes schedule accepted chosen source dest step member
+
 end PackedClosureIndexes

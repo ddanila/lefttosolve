@@ -1276,3 +1276,16 @@ independent 64-slot block in 17.61 seconds at 1,523,208 KiB peak RSS.
 The shared stream leaves only a small source margin once the pair
 checker is included. Kernel decoding of that stream and semantic
 verification of the closure remain open.
+
+The packed index checker now verifies the root pair, terminal pairs,
+and child obligations at all ten depths for each digit. Its soundness
+theorem applies to any decoded indexes, so the decoder and generator
+can remain untrusted. Compiled Lean accepted the complete concrete
+schedule and rejected a missing root index.
+
+Passing `--packed --closure-indexes` to the assembler emits the
+concrete closure check and its conditional theorem alongside the
+table and coverage proof. That assembly is 522,269 bytes and checked
+in 51.43 seconds at 3,339,080 KiB peak RSS. The closure theorem uses
+only `propext` and `Quot.sound`. The output still needs a kernel proof
+of the concrete Boolean result and a kernel proof of reset inclusion.

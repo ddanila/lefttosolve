@@ -6,6 +6,7 @@ from io import StringIO
 from pathlib import Path
 
 from export_lean_tables import decode, emit
+from pack_closure_indexes import closure_indexes, pack_indexes, prefix_pack
 
 
 SOURCE = Path(__file__).resolve().parent
@@ -52,14 +53,30 @@ EXCLUDED = {
     ],
 }
 
-def assemble(certificate, *, packed=False):
+def remove_sections(text, sections):
+    for start, end in sections:
+        first = text.index(start)
+        last = text.index(end, first)
+        text = text[:first] + text[last:]
+    return text
+
+
+def assemble(certificate, *, packed=False, closure=False):
     parts = ["\n".join(f"import {name}" for name in IMPORTS), "open scoped BigOperators"]
     for name in MODULES:
         text = (SOURCE / f"{name}.lean").read_text()
-        for start, end in EXCLUDED.get(name, []):
-            first = text.index(start)
-            last = text.index(end, first)
-            text = text[:first] + text[last:]
+        sections = EXCLUDED.get(name, [])
+        if closure and name == "DiagramPreimage":
+            sections = [
+                ("/-- Characterize a preimage computed", "/-- A relation on references"),
+                ("private theorem mem_eraseReps", "def digitWidth"),
+                *sections[1:],
+            ]
+        elif closure and name == "ResetCriterion":
+            sections = [("/-- A rank on dead states", "theorem path_of_resetLevels")]
+        elif closure and name == "CertificateReset":
+            sections = [("theorem verified_of_ranks", "theorem reset_of_verified"), *sections]
+        text = remove_sections(text, sections)
         if name == "DiagramPreimage":
             text = text.replace(
                 "theorem TablesGrow.pullMeaning",
@@ -71,11 +88,47 @@ def assemble(certificate, *, packed=False):
             )
         parts.append(strip_imports(text))
 
+    layers, root = decode(certificate.read_bytes())
     exported = StringIO()
     with redirect_stdout(exported):
-        emit(*decode(certificate.read_bytes()), packed=packed)
+        emit(layers, root, packed=packed)
     parts.append(strip_imports(exported.getvalue()))
+    if closure:
+        parts.append(closure_source(layers, root))
     return "\n\n".join(parts) + "\n"
+
+
+def closure_source(layers, root):
+    source = remove_sections((SOURCE / "PackedClosureIndexes.lean").read_text(), [
+        ("private def sextet", "private def varint"),
+        ("/-- Decode one stream", "inductive PrefixTree"),
+    ])
+    data = prefix_pack(pack_indexes(closure_indexes(layers, root)))
+    counts = ",".join(map(str, data["lengths"]))
+    ids = ",".join(map(str, data["index_ids"]))
+    payload = ",".join(f"({count},{literal})" for count, literal in data["blocks"])
+    return strip_imports(source) + f"""
+
+namespace A284516Certificate
+open DiagramPreimage PackedClosureIndexes
+
+private def decoded : Option (Array PairIndex) := do
+  let (tree, _) ← decodePrefixTree 32 {data["tree_bits"]}
+  decodePrefix [{counts}] tree [{payload}]
+
+private def schedule : Array Nat := #[{ids}]
+
+def closureCheck : Bool :=
+  checkDecoded tables root decoded schedule
+
+theorem closure_of_check (accepted : closureCheck = true)
+    (chosen : Fin 10) (source dest : Fields digitWidth 10)
+    (step : move (digitFieldMap chosen) source = some dest)
+    (member : tables.eval root source = true) : tables.eval root dest = true :=
+  checkDecoded_sound tables root decoded schedule accepted chosen source dest step member
+
+end A284516Certificate
+"""
 
 
 def strip_imports(text):
@@ -89,5 +142,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("certificate", type=Path)
     parser.add_argument("--packed", action="store_true")
+    parser.add_argument("--closure-indexes", action="store_true")
     args = parser.parse_args()
-    print(assemble(args.certificate, packed=args.packed), end="")
+    print(assemble(args.certificate, packed=args.packed, closure=args.closure_indexes), end="")
