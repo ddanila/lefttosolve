@@ -923,3 +923,12 @@ The concrete reset path likewise visits reference one at each depth.
 Direct Lean reduction of its array lookups hit the recursion or
 heartbeat limit on the larger layers, so reset membership still
 needs a checked lookup proof.
+
+The exporter now also proves reset membership for the concrete
+certificate. It checks each of the ten child lookups separately.
+For the larger layers, the array append lookup theorem reduces
+the first-row lookup to the first 64-row chunk. The 264,312-byte
+generated file checked both child bounds and reset membership in
+25.72 seconds with 1,867,372 KiB peak RSS, using only standard
+axioms. The concrete closure and bounded reset inclusion still
+need kernel proofs.

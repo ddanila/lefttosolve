@@ -29,6 +29,49 @@ def decode(data):
     return layers, root
 
 
+def emit_reset_membership(layers, root):
+    # The exported reachable diagram has its reset path in the first
+    # row of every layer. Other layouts still get the child-bound proof.
+    if root != 1 or any(not rows or rows[0][int(layer == 0)] != 1
+                        for layer, rows in enumerate(layers)):
+        return
+
+    print("""
+private theorem child_of_first_row (tables : Tables) (layer field : Nat)
+    (rows : Array Row) (row : Row)
+    (layerRead : tables[layer]? = some rows) (rowRead : rows[0]? = some row) :
+    tables.child layer 1 field = row[field]?.getD 0 := by
+  simp [Tables.child, layerRead, rowRead]
+""")
+    path = "root"
+    child_facts = []
+    for layer in reversed(range(10)):
+        field = int(layer == 0)
+        name = f"layer{layer}"
+        row = "#[" + ",".join(map(str, layers[layer][0])) + "]"
+        fact = f"reset_child_{layer}"
+        child_facts.append(fact)
+        print(f"private theorem {fact} : tables.child {layer} 1 {field} = 1 := by")
+        print(f"  have layerRead : tables[{layer}]? = some {name} := rfl")
+        print(f"  have rowRead : {name}[0]? = some {row} := by")
+        if len(layers[layer]) > 64:
+            print(f"    have nonempty : 0 < {name}Part0.size := by decide")
+            print(f"    unfold {name}")
+            steps = (len(layers[layer]) - 1) // 64
+            proof = "rfl"
+            for _ in range(steps):
+                proof = "(Array.getElem?_append_left (by (try simp only [Array.size_append]); omega)).trans (\n      " + proof + ")"
+            print("    exact " + proof)
+        else:
+            print("    rfl")
+        print(f"  exact (child_of_first_row tables {layer} {field} {name} {row} layerRead rowRead).trans rfl")
+        path = f"tables.child {layer} ({path}) {field}"
+    print("\ntheorem reset_member : tables.eval root (zeroFields 10) = true := by")
+    print(f"  change ({path} == 1) = true")
+    print("  rw [root, " + ", ".join(child_facts) + "]")
+    print("  rfl")
+
+
 def emit(layers, root):
     print("import DiagramPreimage\n\nnamespace A284516Certificate")
     print("open DiagramPreimage DiagramPreimage.Replay")
@@ -77,6 +120,7 @@ def emit(layers, root):
             print(f"    rw [layer{layer - 1}_size]")
         print(f"    exact layer{layer}_checked")
     print("\ntheorem closed : tables.Closed digitWidth := closedCheck_sound tables checked")
+    emit_reset_membership(layers, root)
     print("\nend A284516Certificate")
 
 
