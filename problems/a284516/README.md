@@ -820,3 +820,11 @@ nonzero-leading route to reset, a fresh positive candidate can
 replace the next term after the initial one. The proof removes the
 ten zero padding digits and preserves all earlier terms. Lean
 checked the theorem with only standard axioms.
+
+[PackedCoverage.lean](PackedCoverage.lean) connects the earliest
+sequence's lexicographic condition to the packed greedy rule after
+the initial term. It proves that each actual term follows its
+recorded run and that infinitely many long accepted values with a
+nonzero-leading route from their common destination yield the
+`ManyTerms` hypothesis used for recurrence. Lean checked these
+bridges with only standard axioms.
