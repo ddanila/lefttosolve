@@ -1450,3 +1450,19 @@ peak RSS. Lean now also proves that prefetching selected blocks
 preserves each positive lookup. A run with those ten lower blocks
 prefetched is in progress. Shorter generated index names leave
 room for the prefetch probe under the source limit.
+
+Prefetching the ten lower blocks did not improve the packed
+middle-layer probe. It took 147.80 seconds at 8,158,048 KiB RSS,
+compared with 142.85 seconds at 6,159,536 KiB for direct lookup.
+
+`ResetBoxes.lean` verifies an alternative to replaying all 25 reset
+levels. A fixed reset word's preimage is a product of independent
+field constraints. A cover of the live set by such products,
+with each word at most 25 digits, implies `ResetWords` and hence
+the existing coverage conclusion. Lean checked the implication
+using only `propext` and `Quot.sound`. The new compiled
+`--measure-reset-words` mode found 59,435 lexicographically first
+shortest words for the 2,703,421 resettable contexts, and their
+products were all distinct. A compact cover or a proof of product
+subsumption is still needed. The compiled symbolic verifier
+continued to accept the original certificate.

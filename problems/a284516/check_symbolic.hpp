@@ -3,6 +3,19 @@
 #include <fstream>
 #include <map>
 
+// A negative result means the chosen digit is illegal for this field.
+inline int field_image(int layer, int field, int chosen) {
+    const int radius = layer + 1;
+    const bool pending = field > radius;
+    const int age = pending ? field - radius : field;
+    if (layer == chosen) {
+        if (age == 0) return radius + 1;
+        return age == radius ? 1 : -1;
+    }
+    if (age == radius && pending) return -1;
+    return (age > 0 && age < radius) ? field + 1 : 0;
+}
+
 struct Diagram {
     // Node identifiers are local to a layer. Zero denotes the empty set.
     using Id = std::uint32_t;
@@ -62,16 +75,8 @@ struct Diagram {
         for (int x = 0; x <= 2 * radius; ++x) {
             const Id source = child(d, domain, x);
             if (!source) continue;
-            const int age = x > radius ? x - radius : x;
-            const bool pending = x > radius;
-            int y;
-            if (d == chosen) {
-                if (age && age != radius) continue;
-                y = age ? 1 : radius + 1;
-            } else {
-                if (age == radius && pending) continue;
-                y = (age > 0 && age < radius) ? x + 1 : 0;
-            }
+            const int y = field_image(d, x, chosen);
+            if (y < 0) continue;
             row[x] = pull(d - 1, source, child(d, target, y), chosen);
         }
         const Id result = intern(d, row);

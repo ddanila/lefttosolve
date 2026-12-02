@@ -1,0 +1,78 @@
+import CertificateReset
+
+namespace ResetBoxes
+
+open DiagramPreimage DiagramPreimage.Replay
+
+abbrev Box := ∀ n, Fin (digitWidth n) → Bool
+
+def accepts (box : Box) : {n : Nat} → Fields digitWidth n → Bool
+  | 0, _ => true
+  | n + 1, state => box n state.1 && accepts box state.2
+
+def pull (digit : Fin 10) (box : Box) : Box := fun n input =>
+  ((digitFieldMap digit n input).map (box n)).getD false
+
+theorem accepts_pull (digit : Fin 10) (box : Box) {n : Nat} (state : Fields digitWidth n) :
+    accepts (pull digit box) state =
+      ((move (digitFieldMap digit) state).map (accepts box)).getD false := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    obtain ⟨head, tail⟩ := state
+    simp only [accepts, pull, move]
+    cases transition : digitFieldMap digit n head with
+    | none => simp
+    | some next =>
+      rw [ih]
+      cases move (digitFieldMap digit) tail <;> first | rfl | simp
+
+def zeroBox : Box := fun n input => input.val == (if n = 0 then 1 else 0)
+
+theorem accepts_zero (n : Nat) (state : Fields digitWidth n) :
+    accepts zeroBox state = true ↔ state = zeroFields n := by
+  have meaning : accepts zeroBox state = seedMeaning true n state := by
+    induction n with
+    | zero => rfl
+    | succ n ih =>
+      obtain ⟨head, tail⟩ := state
+      simp only [accepts, zeroBox, seedMeaning, Bool.not_true, Bool.false_or, ih]
+  rw [meaning]
+  exact seedMeaning_reset n state
+
+def forWord : List (Fin 10) → Box
+  | [] => zeroBox
+  | digit :: tail => pull digit (forWord tail)
+
+/-- One word's reset preimage is a product of independent constraints on its fields. -/
+theorem accepts_forWord (word : List (Fin 10)) (state : Context) :
+    accepts (forWord word) state = true ↔
+      CertificateReset.follow word state = some (zeroFields 10) := by
+  induction word generalizing state with
+  | nil => simpa [forWord, CertificateReset.follow] using accepts_zero 10 state
+  | cons digit rest ih =>
+    rw [forWord, accepts_pull]
+    cases step : move (digitFieldMap digit) state with
+    | none => simp [CertificateReset.follow, step]
+    | some next => simpa [CertificateReset.follow, step] using ih next
+
+/-- A cover of the live set by bounded reset words suffices for greedy coverage. -/
+theorem resetWords_of_cover (domain : Set Context) (words : List (List (Fin 10)))
+    (initial : zeroFields 10 ∈ domain)
+    (closed : ∀ s t, s ∈ domain → CertificateReset.Step s t → t ∈ domain)
+    (bounds : ∀ word ∈ words, word.length ≤ 25)
+    (cover : ∀ s ∈ ResetCriterion.exactLevels CertificateReset.Step domain 10,
+      ∃ word ∈ words, accepts (forWord word) s = true) :
+    CertificateReset.ResetWords := by
+  intro walk start legal i
+  have membership (j : Nat) : walk j ∈ domain := by
+    induction j with
+    | zero => rw [start]; exact initial
+    | succ j ih => exact closed _ _ ih (legal j)
+  have path := ResetCriterion.path_of_walk CertificateReset.Step walk legal i 10
+  have live := (ResetCriterion.exactLevels_iff CertificateReset.Step domain closed 10
+    (walk i) (membership i)).mpr ⟨_, path⟩
+  obtain ⟨word, present, accepted⟩ := cover _ live
+  exact ⟨word, bounds word present, (accepts_forWord word _).mp accepted⟩
+
+end ResetBoxes

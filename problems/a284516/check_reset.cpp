@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
+#include <set>
 #include <string_view>
 #include <unordered_map>
 #include <vector>
@@ -200,13 +201,58 @@ struct RankDiagram {
     }
 };
 
+void measure_reset_words(const std::vector<State> &states,
+                         const std::unordered_map<State, std::uint32_t> &index,
+                         const std::vector<std::uint32_t> &rank,
+                         const std::vector<std::uint32_t> &returning) {
+    // A word is identified by its first digit and the already interned suffix.
+    // The reverse search lists resettable states in increasing distance order.
+    std::vector<std::uint32_t> word(states.size());
+    std::unordered_map<State, std::uint32_t> suffixes;
+    using Box = std::array<unsigned, count>;
+    std::vector<Box> boxes(1);
+    boxes[0].fill(1);
+    boxes[0][0] = 2;
+    for (auto source : returning) {
+        if (source == 0) continue;
+        const auto edge = edges(states[source]);
+        for (int digit = 0; digit < count; ++digit) {
+            if (!(edge.allowed & (1u << digit))) continue;
+            const auto dest = index.at(append(edge, digit));
+            if (rank[dest] + 1 != rank[source] || (dest != 0 && word[dest] == 0)) continue;
+            const State key = (State(word[dest]) << 4) | unsigned(digit);
+            auto [entry, fresh] = suffixes.emplace(key, suffixes.size() + 1);
+            word[source] = entry->second;
+            if (fresh) {
+                Box permitted{};
+                const auto &tail = boxes[word[dest]];
+                for (int layer = 0; layer < count; ++layer) {
+                    for (int field = 0; field <= 2 * (layer + 1); ++field) {
+                        const int image = field_image(layer, field, digit);
+                        if (image >= 0 && (tail[layer] & (1u << image)))
+                            permitted[layer] |= 1u << field;
+                    }
+                }
+                boxes.push_back(permitted);
+            }
+            break;
+        }
+    }
+    const auto assigned = std::count_if(word.begin(), word.end(), [](auto id) { return id != 0; });
+    std::printf("distinct lexicographic shortest reset words: %zu, covered contexts: %zu\n",
+                suffixes.size() + 1, std::size_t(assigned) + 1);
+    const std::set<Box> unique(boxes.begin(), boxes.end());
+    std::printf("distinct product sets of initial fields: %zu\n", unique.size());
+}
+
 int main(int argc, char **argv) {
     const bool measure = argc == 2 && std::string_view(argv[1]) == "--measure-diagrams";
+    const bool measure_words = argc == 2 && std::string_view(argv[1]) == "--measure-reset-words";
     const bool symbolic = argc == 2 && std::string_view(argv[1]) == "--symbolic";
     const bool exporting = argc == 3 && std::string_view(argv[1]) == "--export-certificate";
     const bool replay = argc == 3 && std::string_view(argv[1]) == "--check-certificate";
-    if (argc != 1 && !measure && !symbolic && !exporting && !replay) {
-        std::fputs("usage: check_reset [--measure-diagrams | --symbolic | "
+    if (argc != 1 && !measure && !measure_words && !symbolic && !exporting && !replay) {
+        std::fputs("usage: check_reset [--measure-diagrams | --measure-reset-words | --symbolic | "
                    "--export-certificate FILE | --check-certificate FILE]\n", stderr);
         return 2;
     }
@@ -298,6 +344,7 @@ int main(int argc, char **argv) {
         }
     }
     // The complement is closed under successors. Repeatedly remove its sinks.
+    if (measure_words) measure_reset_words(states, index, rank, queue);
     const auto returning = queue.size();
     const auto longest_reset = *std::max_element(rank.begin(), rank.end());
     queue.clear();
