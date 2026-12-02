@@ -40,3 +40,38 @@ third term is therefore 13.
 
 The construction guarantees an earliest sequence. Showing it chooses
 every intrinsically possible integer still requires a coverage argument.
+
+## The proposed statement admits words that cannot be whole terms
+
+In PR #149826, `PossibleTerm` only asks for the decimal word to occur in
+a legal stream. The periodic witness above contains `20` at zero-based
+position 4. But `20` cannot be a term of any admissible sequence. Its
+last digit would be a zero with a nonzero digit on the left and a
+nonzero digit on the right, since the next positive term starts with a
+nonzero digit. A zero needs another zero at distance 1. This gives a
+counterexample to the proposed Lean statement.
+
+A precise repair is to require that the occurrence in `PossibleTerm`
+be followed by a nonzero digit. Necessity follows from the term
+boundary. For sufficiency, take a legal witness stream with that
+boundary. Prepend sufficiently many copies of `1213200300` and at least
+ten zeros, then keep the entire witness stream. The zeros separate the
+two streams' nonzero digits beyond the radius of the nearest-copy
+rule. They form a legal zero run. Start the sequence with `1`, make
+the digits up to the beginning of the target word one long second
+term starting with `2`, and take the target word as the third term.
+If the target is 1, it already occurs as the initial term. Otherwise
+choose the prepended prefix long enough that the second term is
+different from the target.
+
+The suffix starts with a nonzero digit. If it has only finitely many
+nonzero digits, keep at least ten trailing zeros after the last and
+restart the periodic block. With infinitely many nonzero digits
+available, split at nonzero positions sufficiently far apart that
+the remaining term lengths strictly increase and exceed all three
+initial lengths. This preserves legality and injectivity. Thus the
+repaired local criterion characterizes terms possible in some
+admissible sequence. Coverage by the earliest sequence remains open.
+
+The published b-file through index 10,001 contains no term ending in
+a single zero preceded by a nonzero digit.
