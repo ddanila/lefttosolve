@@ -114,6 +114,10 @@ private def readFields (base : Nat) : Nat → Nat → Nat → List Nat → List 
     let (tail, rest) := readFields base width (mask / 2) next prior.tail
     (value :: tail, rest)
 
+"""]
+    if indexed:
+        return "\n".join(declarations + [indexed_domain_source(layers, root, block_rows)])
+    declarations.append("""
 private def readRows (width base : Nat) : Nat → Nat → List Nat → Array Row → Array Row
   | 0, _, _, rows => rows
   | count + 1, data, prior, rows =>
@@ -122,7 +126,7 @@ private def readRows (width base : Nat) : Nat → Nat → List Nat → Array Row
       (if data % 2 = 1 then prior else [])
     readRows width base count rest row (rows.push row.toArray)
 
-"""]
+""")
     if numeric:
         declarations.append("""
 private def readBlock (width bits count data : Nat) : Array Row :=
@@ -134,8 +138,6 @@ private def readBlock (width bits count : Nat) (payload : String) : Option (Arra
   let data ← PackedClosureIndexes.decodeLittleEndian payload
   return readRows width (2 ^ bits) count data [] #[]
 """)
-    if indexed:
-        return "\n".join(declarations + [indexed_domain_source(layers, root, block_rows)])
     previous_count = 1
     for depth, layer in enumerate(layers):
         width = 2 * depth + 3
@@ -177,9 +179,17 @@ def domain : Option (Tables × Nat) := do
 
 def indexed_domain_source(layers, root, block_rows):
     declarations = ["""
+private def readRowAt (width base : Nat) (index data : Nat) (prior : List Nat) : Row :=
+  let marker := 2 ^ width
+  let (row, rest) := readFields base width ((data / 2) % marker) (data / (2 * marker))
+    (if data % 2 = 1 then prior else [])
+  match index with
+  | 0 => row.toArray
+  | next + 1 => readRowAt width base next rest row
+
 def readIndexedRow (width bits rows : Nat) (packets : Array Nat) (index : Nat) : Row :=
-  let data := packets[index / rows]?.getD 0
-  (readBlock width bits rows data)[index % rows]?.getD #[]
+  if rows = 0 then #[] else
+    readRowAt width (2 ^ bits) (index % rows) (packets[index / rows]?.getD 0) []
 """]
     previous_count = 1
     for depth, layer in enumerate(layers):

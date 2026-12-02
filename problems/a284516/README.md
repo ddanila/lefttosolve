@@ -2306,3 +2306,12 @@ natural number per context. Lean proves key injectivity by
 recovering each field by remainder and the remaining fields by
 division. The full traversal with this cache and the indexed
 policy reader is running.
+
+The indexed domain reader now stops at the requested row and
+converts only that row to an array. Executable Lean matched
+all 5,110 domain rows against the binary certificate with
+block sizes one and four. The one-row variant of the packed
+reset-only assembly with targeted Mathlib imports is 514,951
+bytes. Its kernel run is in progress. The earlier full Mathlib
+import run was stopped at a 6.9 GiB cgroup peak while the same
+four-row proof with targeted imports continued.
