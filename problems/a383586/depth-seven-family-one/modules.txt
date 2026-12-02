@@ -583,3 +583,4 @@ DepthEightLowFamily2Batch20
 DepthEightLowFamily2Batch21
 DepthEightLowFamily2Batch22
 DepthEightLowFamily2Batch23
+DepthEightLowFamily2Batch24
