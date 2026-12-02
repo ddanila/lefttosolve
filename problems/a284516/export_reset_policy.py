@@ -278,7 +278,9 @@ private def readBlock (digit : Fin 10) (bits count data : Nat) :
                 names.append(name)
                 print(f"def {name} (_ : Unit) := readBlock {digit} {bits} {len(block)} {packed:#x}")
         if indexed and packets:
-            names.append(f"⟨{digit}, {bits}, {len(rows)}, #[{', '.join(packets)}]⟩")
+            groups = [f"(fun _ => #[{', '.join(packets[start:start + 16])}])"
+                      for start in range(0, len(packets), 16)]
+            names.append(f"⟨{digit}, {bits}, {len(rows)}, #[{', '.join(groups)}]⟩")
     if indexed:
         emit_indexed_root(names, refs[root], has_default, chunk_rows)
     else:
@@ -291,13 +293,15 @@ def emit_indexed_root(layers, root, has_default, chunk_rows):
   digit : Fin 10
   bits : Nat
   count : Nat
-  packets : Array Nat
+  packets : Array (Unit → Array Nat)
 
 private def readLayer : List IndexedLayer → Nat → Option PolicyRow
   | [], _ => none
   | layer :: rest, index =>
     if index < layer.count then
-      let data := layer.packets[index / {chunk_rows}]?.getD 0
+      let packet := index / {chunk_rows}
+      let group := layer.packets[packet / 16]?.getD (fun _ => #[])
+      let data := (group ())[packet % 16]?.getD 0
       some (readRowAt layer.digit (2 ^ layer.bits) layer.bits (index % {chunk_rows}) data [])
     else readLayer rest (index - layer.count)
 

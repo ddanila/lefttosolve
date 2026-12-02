@@ -2400,3 +2400,15 @@ With the revised decoder, Lean proved coverage of the same
 peak. The coverage theorem uses only standard axioms.
 The next probe covers the fixed-prefix subtree of 464
 contexts.
+The depth-five subtree reached the 7 GiB cap in
+`lean -j1 Branch464.lean` after 31.04 seconds with the
+64-row policy packets.
+
+The indexed policy exporter now groups its packets behind
+thunks as well. A grouped 16-row export reproduced every
+policy row and the root. The same 85-context kernel check
+took 11.05 seconds, compared with 18.64 seconds for the
+ungrouped 64-row export. The 464-context run still reached
+7 GiB. Substituting the grouped 16-row policy into the
+existing reset-only draft gives 524,226 bytes, 62 bytes
+below the source limit before adding the remaining proof.
