@@ -310,6 +310,43 @@ theorem Tables.checkRemap_sound (old new : Tables) (maps : Array (Array (Option 
     simpa [refs, childGood] using child
   · simpa [refs, valid] using retained
 
+structure CompactedTables where
+  tables : Tables
+  maps : Array (Array (Option ℕ))
+
+/-- Copy the rows reachable from one reference, visiting children before
+assigning a new reference to the parent. Shared children are copied once. -/
+def Tables.copyReachable (width : ℕ → ℕ) (old : Tables) :
+    ℕ → ℕ → CompactedTables → ℕ × CompactedTables
+  | 0, id, result => (id, result)
+  | depth + 1, id, result =>
+    if id = 0 ∨ old.maxRef (depth + 1) < id then (0, result) else
+      match Tables.remapRef result.maps (depth + 1) id with
+      | some found => (found, result)
+      | none =>
+        let (row, next) := (List.range (width depth)).foldl
+          (fun (row, current) field =>
+            let (child, updated) := old.copyReachable width depth
+              (old.child depth id field) current
+            (row.push child, updated))
+          (#[], result)
+        let rows := (next.tables[depth]?).getD #[]
+        let map := (next.maps[depth]?).getD #[]
+        let fresh := rows.size + 1
+        (fresh, ⟨next.tables.set! depth (rows.push row),
+          next.maps.set! depth (map.set! (id - 1) (some fresh))⟩)
+
+/-- Generate a compact table and partial renumbering for roots at one depth. -/
+def Tables.compact (width : ℕ → ℕ) (old : Tables) (depth : ℕ)
+    (roots : List ℕ) : List ℕ × CompactedTables :=
+  let initial : CompactedTables :=
+    ⟨Array.replicate depth #[], (List.range depth).toArray.map fun layer =>
+      Array.replicate (old.maxRef (layer + 1)) none⟩
+  let (reverseRoots, result) := roots.foldl (fun (reverseRoots, current) root =>
+    let (fresh, updated) := old.copyReachable width depth root current
+    (fresh :: reverseRoots, updated)) ([], initial)
+  (reverseRoots.reverse, result)
+
 /-- Characterize a preimage computed while restricting the source.
 The relation describes the entries of a memo table for the selected move. -/
 theorem Tables.eval_restricted_pull (input output : Tables) (fields : FieldMap width)

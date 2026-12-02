@@ -1084,3 +1084,16 @@ are in bounds. Kernel examples accepted a map that drops and
 renumbers rows, rejected an altered child, and rejected a retained
 row with a dropped child. The full compact reset replay has yet to
 supply and check the maps at each round.
+
+`Tables.compact` now generates a table and partial renumbering by
+copying exactly the rows reachable from the supplied roots. It visits
+children first and copies shared references only once. The existing
+remap checker accepted the generated maps in compiled Lean evaluation
+for the full 5,110-row certificate and for a depth-nine subroot with
+2,049 retained rows. Lean's kernel also accepted a depth-three
+subroot with ten retained rows when given the three relevant layers
+alone, in 1.31 seconds and 868,756 KiB peak RSS. The same subroot
+check with the full table literal ran out of heartbeats after 39.60
+seconds. Small kernel checks also covered a repeated shared root
+and the empty reference. Full replay still needs to connect this
+compaction to the restricted predecessor computation.
