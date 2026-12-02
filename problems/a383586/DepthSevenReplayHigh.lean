@@ -144589,9 +144589,29 @@ end OMA.S_oeis_a383586
 
 namespace OMA.S_oeis_a383586
 
-theorem depthSevenBoundaryHigh : boundaryRowsCovered 1180 7 51 295 := by
+theorem depthSevenBoundaryHigh : boundaryRowsCovered 1180 7 31 295 := by
   intro a b lo hi row index
   interval_cases a
+  · exact depthSevenBoundaryMinimum31 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum32 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum33 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum34 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum35 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum36 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum37 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum38 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum39 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum40 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum41 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum42 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum43 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum44 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum45 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum46 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum47 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum48 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum49 _ b (by decide) (by decide) row index
+  · exact depthSevenBoundaryMinimum50 _ b (by decide) (by decide) row index
   · exact depthSevenBoundaryMinimum51 _ b (by decide) (by decide) row index
   · exact depthSevenBoundaryMinimum52 _ b (by decide) (by decide) row index
   · exact depthSevenBoundaryMinimum53 _ b (by decide) (by decide) row index
