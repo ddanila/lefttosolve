@@ -55,6 +55,54 @@ def numeric_slots(index):
     return {"bits": bits, "packets": packets}
 
 
+def pack_slot_dictionaries(indexes):
+    """Share target words between indexes with the same target width."""
+    groups = defaultdict(list)
+    for index, identifier in indexes.items():
+        data = numeric_slots(index)
+        groups[data["bits"]].append((identifier, data["packets"]))
+    dictionaries = {}
+    references = {}
+    for bits, entries in groups.items():
+        counts = Counter(word for _, words in entries for word in words)
+        ranked = [word for word, _ in counts.most_common()]
+        # Reorder within each code width to keep neighboring words similar in size.
+        ordered = ranked[:1] + sorted(ranked[1:256], key=int.bit_length)
+        ordered += sorted(ranked[256:], key=int.bit_length)
+        ids = {word: i for i, word in enumerate(ordered)}
+        ref_bits = max(1, (len(ordered) - 1).bit_length())
+        short_bits = min(ref_bits, 8)
+        blocks = []
+        for start in range(0, len(ordered), 16):
+            block = ordered[start:start + 16]
+            width = max(1, max(block).bit_length())
+            blocks.append((width, sum(word << (i * width) for i, word in enumerate(block))))
+        dictionaries[bits] = blocks
+        for identifier, words in entries:
+            packets = []
+            for start in range(0, len(words), 32):
+                short = []
+                long = []
+                short_mask = long_mask = 0
+                for position, word in enumerate(words[start:start + 32]):
+                    ref = ids[word]
+                    if not ref:
+                        continue
+                    if ref < 1 << short_bits:
+                        short_mask |= 1 << position
+                        short.append(ref)
+                    else:
+                        long_mask |= 1 << position
+                        long.append(ref)
+                packed = short_mask | (long_mask << 32) | (len(short) << 64)
+                packed |= sum(ref << (70 + i * short_bits) for i, ref in enumerate(short))
+                long_start = 70 + len(short) * short_bits
+                packed |= sum(ref << (long_start + i * ref_bits) for i, ref in enumerate(long))
+                packets.append(packed)
+            references[identifier] = (bits, len(words), ref_bits, packets)
+    return dictionaries, references
+
+
 def put_varint(output, value):
     while value >= 128:
         output.append(128 + value % 128)

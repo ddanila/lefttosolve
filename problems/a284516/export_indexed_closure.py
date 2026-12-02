@@ -5,7 +5,7 @@ from pathlib import Path
 
 from assemble_policy import SOURCE, bit_domain_source
 from export_lean_tables import decode
-from pack_closure_indexes import closure_indexes, numeric_slots
+from pack_closure_indexes import closure_indexes, numeric_slots, pack_slot_dictionaries
 
 
 def cases_for_digits(indexes, digits):
@@ -22,7 +22,7 @@ def cases_for_digits(indexes, digits):
     return unique, schedules
 
 
-def emit_data(layers, root, block_rows, identifiers):
+def emit_data(layers, root, block_rows, identifiers, packed_slots):
     parts = [
         """import IndexedClosure
 
@@ -31,10 +31,22 @@ open DiagramPreimage DiagramPreimage.Replay IndexedClosure
 """,
         bit_domain_source(layers, root, block_rows, numeric=True, indexed=True),
     ]
-    for slots, identifier in identifiers.items():
-        data = numeric_slots(slots)
-        packets = ", ".join(hex(value) if value else "0" for value in data["packets"])
-        parts.append(f'def slots{identifier} : PairSlots := ⟨{data["bits"]}, #[{packets}]⟩')
+    if packed_slots:
+        dictionaries, references = pack_slot_dictionaries(identifiers)
+        for bits, blocks in dictionaries.items():
+            data = ", ".join(f"({width}, {value:#x})" for width, value in blocks)
+            parts.append(f"private def words{bits} : Array (Nat × Nat) := #[{data}]")
+        for identifier, (bits, count, ref_bits, packets) in references.items():
+            data = ", ".join(hex(value) if value else "0" for value in packets)
+            parts.append(
+                f"def slots{identifier} : PairSlots := "
+                f"PairSlots.packed {bits} {count} {ref_bits} words{bits} #[{data}]"
+            )
+    else:
+        for slots, identifier in identifiers.items():
+            data = numeric_slots(slots)
+            packets = ", ".join(hex(value) if value else "0" for value in data["packets"])
+            parts.append(f'def slots{identifier} : PairSlots := PairSlots.literal {data["bits"]} #[{packets}]')
     reads = "\n".join(
         f"  | {depth}, id => if id = 0 ∨ {len(layer)} ≤ id - 1 then #[] else readLayer{depth} (id - 1)"
         for depth, layer in enumerate(layers)
@@ -127,12 +139,12 @@ open DiagramPreimage DiagramPreimage.Replay IndexedClosure
                 )
         sections.append(f"""def frontier{digit} : Nat → PairSlots
 {entries}
-  | _ => ⟨1, #[]⟩
+  | _ => PairSlots.literal 1 #[]
 
 set_option maxRecDepth 8192 in
 theorem passes{digit} (depth : Nat) (inside : depth < 10) :
     checkPart (digitFieldMap {digit}) depth (read depth) (frontier{digit} (depth + 1))
-      (frontier{digit} depth) 0 (frontier{digit} (depth + 1)).packets.size = true := by
+      (frontier{digit} depth) 0 (frontier{digit} (depth + 1)).size = true := by
   have cases : {cases} := by omega
   rcases cases with {branches}
 {chr(10).join(proofs)}
@@ -189,7 +201,7 @@ def emit_standalone(output, modules):
     (output / "A284516ClosureStandalone.lean").write_text("\n\n".join(parts) + "\n")
 
 
-def export_bundle(certificate, output, digits, block_rows, part_slots, standalone=False):
+def export_bundle(certificate, output, digits, block_rows, part_slots, standalone=False, packed_slots=False):
     layers, root = decode(certificate.read_bytes())
     unique, schedules = cases_for_digits(closure_indexes(layers, root), digits)
     identifiers = {}
@@ -197,7 +209,9 @@ def export_bundle(certificate, output, digits, block_rows, part_slots, standalon
         for slots in frontier:
             identifiers.setdefault(slots, len(identifiers))
     output.mkdir(parents=True, exist_ok=True)
-    (output / "A284516ClosureData.lean").write_text(emit_data(layers, root, block_rows, identifiers))
+    (output / "A284516ClosureData.lean").write_text(
+        emit_data(layers, root, block_rows, identifiers, packed_slots)
+    )
     modules = []
     for (depth, _, source, target), (identifier, digit) in unique.items():
         name = f"A284516ClosureCheck{identifier}"
@@ -222,10 +236,11 @@ if __name__ == "__main__":
     parser.add_argument("--block-rows", type=int, default=4)
     parser.add_argument("--part-slots", type=int, default=64)
     parser.add_argument("--standalone", action="store_true", help="also emit a single-file closure assembly")
+    parser.add_argument("--packed-slots", action="store_true", help="share compressed target slot dictionaries")
     args = parser.parse_args()
     if args.block_rows < 1 or args.part_slots < 1:
         parser.error("block and part sizes must be positive")
     digits = list(dict.fromkeys(args.digit)) if args.digit else list(range(10))
     checks, indexes = export_bundle(args.certificate, args.output, digits, args.block_rows, args.part_slots,
-                                    standalone=args.standalone)
+                                    standalone=args.standalone, packed_slots=args.packed_slots)
     print(f"{checks} layer checks, {indexes} frontier indexes")

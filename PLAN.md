@@ -35,7 +35,7 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 
 ## In progress
 
-**A284516.** A numeric assembly under 512 KiB proves coverage conditional on closure and policy success. Executable Lean passes on the full domain. The kernel checks the table bounds, initial state and closure under digit nine. The other nine closure checks and concrete policy success remain open. Started: 2026-12-02 14:20 UTC. Box ends: 2026-12-03 14:20 UTC. [Notes](problems/a284516/README.md).
+**A284516.** The kernel checks literal-slot closure for all ten digits across separate modules. The packed reset-only draft fits under 512 KiB. Single-file verification of the packed closure and concrete policy coverage remains open. Started: 2026-12-02 14:20 UTC. Box ends: 2026-12-03 14:20 UTC. [Notes](problems/a284516/README.md).
 
 Use this form for the one problem in progress:
 

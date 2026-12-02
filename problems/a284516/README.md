@@ -2270,3 +2270,25 @@ The directly indexed policy with 64 rows per block occupies
 160,477 source bytes. Substituting it into the combined
 closure and deadline-filter draft reduces the draft to
 576,947 bytes before any compression of the closure slots.
+
+The `lean -j1 -o A284516ClosureStandalone.olean
+A284516ClosureStandalone.lean` retry of the 32-slot digit-nine
+file was OOM-killed after 16 minutes 38.73 seconds at a 7 GiB
+cgroup peak. The separate layer modules remain the verified
+kernel route for this digit.
+
+The literal-slot modular closure now checks all ten digits. For
+layer check 5, splitting its sixteen 128-slot proofs across four
+modules reduced the peak of any individual Lean invocation to
+4,382,188 KiB RSS. The combined closure theorem reports only
+`propext`, `Classical.choice`, and `Quot.sound`.
+
+The exporter's `--packed-slots` mode groups words by target width
+and stores each distinct word once. Two bit masks per reference
+packet distinguish short and long references. Python and compiled
+Lean independently matched all 26,283 decoded words across 42
+frontier indexes against the literal export. The reset-only
+combined draft measures 507,512 bytes, down from 576,947. Lean
+checks its conditional reset theorem with closure supplied as an
+input. Kernel verification of the full packed closure and the
+concrete policy coverage remains open.

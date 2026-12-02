@@ -7,7 +7,42 @@ open DiagramPreimage DiagramPreimage.Replay
 /-- A nonzero digit in a slot records one target reference plus one. -/
 structure PairSlots where
   bits : Nat
-  packets : Array Nat
+  size : Nat
+  readWord : Nat → Nat
+
+def PairSlots.literal (bits : Nat) (words : Array Nat) : PairSlots :=
+  ⟨bits, words.size, fun index => words[index]?.getD 0⟩
+
+private def readDictionary (blocks : Array (Nat × Nat)) (index : Nat) : Nat :=
+  let (bits, data) := blocks[index / 16]?.getD (1, 0)
+  data / (2 ^ (bits * (index % 16))) % (2 ^ bits)
+
+private def ones32 (mask : UInt32) : Nat :=
+  let x : UInt32 := mask - ((mask >>> 1) &&& (0x55555555 : UInt32))
+  let x : UInt32 := (x &&& (0x33333333 : UInt32)) + ((x >>> 2) &&& (0x33333333 : UInt32))
+  let x : UInt32 := (x + (x >>> 4)) &&& (0x0f0f0f0f : UInt32)
+  ((x * (0x01010101 : UInt32)) >>> 24).toNat
+
+private def readRef (shortBits fullBits index data : Nat) : Nat :=
+  let shortMask := UInt32.ofNat data
+  let longMask := UInt32.ofNat (data / 2 ^ 32)
+  let before := UInt32.ofNat (2 ^ index - 1)
+  if shortMask.toNat.testBit index then
+    data / 2 ^ (70 + shortBits * ones32 (shortMask &&& before)) % 2 ^ shortBits
+  else if longMask.toNat.testBit index then
+    let shortCount := data / 2 ^ 64 % 64
+    data / 2 ^ (70 + shortBits * shortCount + fullBits * ones32 (longMask &&& before)) %
+      2 ^ fullBits
+  else 0
+
+/-- Store shared slot words in fixed-width dictionary blocks. Each reference
+packet uses bit masks to index its short and long references independently. -/
+def PairSlots.packed (bits size refBits : Nat) (dictionary : Array (Nat × Nat))
+    (packets : Array Nat) : PairSlots :=
+  ⟨bits, size, fun index =>
+    let data := packets[index / 32]?.getD 0
+    let ref := readRef (min refBits 8) refBits (index % 32) data
+    readDictionary dictionary ref⟩
 
 private def targetsFrom (base : Nat) : Nat → Nat → List Nat
   | 0, _ => []
@@ -16,10 +51,10 @@ private def targetsFrom (base : Nat) : Nat → Nat → List Nat
     else (data % base - 1) :: targetsFrom base fuel (data / base)
 
 def PairSlots.targets (slots : PairSlots) (source : Nat) : List Nat :=
-  targetsFrom (2 ^ slots.bits) 16 (slots.packets[source]?.getD 0)
+  if source < slots.size then targetsFrom (2 ^ slots.bits) 16 (slots.readWord source) else []
 
 def PairSlots.Has (slots : PairSlots) (source target : Nat) : Prop :=
-  source < slots.packets.size ∧ target ∈ slots.targets source
+  source < slots.size ∧ target ∈ slots.targets source
 
 def checkPart (fields : FieldMap digitWidth) (depth : Nat) (read : Nat → Row)
     (source target : PairSlots) (start count : Nat) : Bool :=
@@ -106,7 +141,7 @@ theorem closed_of_parts (tables : Tables) (root : Nat) (fields : FieldMap digitW
     (start : (slots 10).Has root root)
     (finish : checkTerminal (slots 0) = true)
     (passes : ∀ depth < 10, checkPart fields depth (read depth) (slots (depth + 1))
-      (slots depth) 0 (slots (depth + 1)).packets.size = true)
+      (slots depth) 0 (slots (depth + 1)).size = true)
     (source dest : Fields digitWidth 10) (edge : move fields source = some dest)
     (member : tables.eval root source = true) : tables.eval root dest = true := by
   let related (depth left right : Nat) := depth ≤ 10 ∧ (slots depth).Has left right
@@ -117,7 +152,7 @@ theorem closed_of_parts (tables : Tables) (root : Nat) (fields : FieldMap digitW
     exact beq_iff_eq.mp (List.all_eq_true.mp finish b pair.2.2)
   · intro depth a b pair input output taken
     have low : depth < 10 := pair.1
-    have inRange : a ∈ List.range' 0 (slots (depth + 1)).packets.size :=
+    have inRange : a ∈ List.range' 0 (slots (depth + 1)).size :=
       List.mem_range'_1.mpr ⟨Nat.zero_le _, by simpa using pair.2.1⟩
     have checked := List.all_eq_true.mp (passes depth low) a inRange
     have listed := pair.2.2
@@ -133,9 +168,8 @@ theorem closed_of_parts (tables : Tables) (root : Nat) (fields : FieldMap digitW
     rcases atInput with empty | found
     · exact Or.inl empty
     · refine Or.inr ⟨Nat.le_of_lt low, ?_, found⟩
-      by_cases inside : tables.child depth a input.val < (slots depth).packets.size
+      by_cases inside : tables.child depth a input.val < (slots depth).size
       · exact inside
-      · have missing := Array.getElem?_eq_none_iff.mpr (Nat.le_of_not_gt inside)
-        simp [PairSlots.targets, missing, targetsFrom] at found
+      · simp [PairSlots.targets, inside] at found
 
 end IndexedClosure
