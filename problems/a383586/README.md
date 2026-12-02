@@ -2308,7 +2308,7 @@ proves the obstruction for each selected total in 22,717–156,041.
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 3,712 retained nodes of the first
+Lean verified each root check and the first 3,744 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
@@ -2564,3 +2564,8 @@ hypothesis is the base case for totals below 22,688 with no proper
 divisor above 2,876. Lean checked the assembly and its axiom audit.
 Append it after DepthEightFiniteAssembly.lean, the two complete
 family modules, and DepthEightTailBranches.lean.
+
+The same assembly now takes the three lower-range family soundness
+theorems and a witness for each of the 3,998 residual totals directly.
+Lean checked this form as well. Include DepthEightLowCoverage.lean
+and DepthEightResidualMask.lean before the assembly.

@@ -9,3 +9,17 @@ theorem depthEightObstructionOfLow
   · exact depthEightTail n (by omega)
 
 end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+theorem depthEightObstructionOfMasks
+    (first : ∀ n : ℕ, eightLowTarget0.getLsbD n = true → ¬ diameterAtMost n 8)
+    (second : ∀ n : ℕ, eightLowTarget1.getLsbD n = true → ¬ diameterAtMost n 8)
+    (third : ∀ n : ℕ, eightLowTarget2.getLsbD n = true → ¬ diameterAtMost n 8)
+    (residual : ∀ n : ℕ, n ∈ eightLowResidualTotals → ¬ diameterAtMost n 8)
+    (n : ℕ) (above : 2876 < n) :
+    ¬ diameterAtMost n 8 :=
+  depthEightObstructionOfLow
+    (depthEightLow_of_families first second third (eightLowResidual_sound residual)) n above
+
+end OMA.S_oeis_a383586
