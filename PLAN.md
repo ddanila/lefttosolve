@@ -24,7 +24,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [MO 235236](problems/mo-235236/README.md) | proof [#163028](https://github.com/lefttosolve2/open-math-agents/pull/163028) | `4a1e2d9da9` | 1 | None recorded | Wait |
 | [A330744](problems/a330744/README.md) | disproof [#163104](https://github.com/lefttosolve2/open-math-agents/pull/163104) | `d6b51c6ee2c` (fork `b338cc1152`) | 0 | Disproof [#163086](https://github.com/lefttosolve2/open-math-agents/pull/163086) is 18 numbers earlier; ours counts 7,229 characters against its 8,626 (16.2% shorter) | Wait for the PR head to catch up with the fork before considering a refresh. If #163086 merges first, recheck the shorter replacement against the merged file |
 | [A324274](problems/a324274/README.md) | proof [#166568](https://github.com/lefttosolve2/open-math-agents/pull/166568) | `0b6f5ae5c80` | 1 | None | Wait |
-| [A394819](problems/a394819/README.md) | disproof [#167922](https://github.com/lefttosolve2/open-math-agents/pull/167922) | `7858183a01` | 1 | None recorded | Wait. The separate saturation assertion remains open |
+| [A394819](problems/a394819/README.md) | disproof [#167922](https://github.com/lefttosolve2/open-math-agents/pull/167922) | `7858183a01` | 1 | None recorded | [Head check passed](https://github.com/lefttosolve2/open-math-agents/actions/runs/46842489263). Await the merger verdict. The separate saturation assertion remains open |
 
 Staged proofs whose watcher files them at the merge. `status.py --todo` lists missing watchers:
 
