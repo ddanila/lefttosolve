@@ -2221,9 +2221,10 @@ coverage for minima 1 through 709.
 709. Append it after the high-range fragment. The remaining coverage is
 minima 1 through 699.
 
-Append [DepthEightReplay690.lean](DepthEightReplay690.lean) and then
-[DepthEightReplay680.lean](DepthEightReplay680.lean) to cover minima 680–699.
-The remaining coverage is minima 1 through 679.
+Append [DepthEightReplay690.lean](DepthEightReplay690.lean) followed by
+[DepthEightReplay680.lean](DepthEightReplay680.lean) and
+[DepthEightReplay670.lean](DepthEightReplay670.lean) to cover minima 670–699.
+The remaining coverage is minima 1 through 669.
 
 [DepthEightGapWitness.lean](DepthEightGapWitness.lean) rules out diameter at
 most eight at total 29,984. Lean checked the witness `(23, 886, 948, 28127)`,
@@ -2231,7 +2232,7 @@ which covers the common exception left by the three computational interval
 checks. Append the fragment after the tuple checker and its soundness proof.
 
 [DepthEightFiniteStart.lean](DepthEightFiniteStart.lean) checks the published
-obstructions at totals 2,877–2,903. Its soundness lemma applies to any
+obstructions at totals 2,877–2,907. Its soundness lemma applies to any
 four-vessel witness rejected by the eight-pour tuple checker.
 
 [DepthEightScaling.lean](DepthEightScaling.lean) reduces the finite
