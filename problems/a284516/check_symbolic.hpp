@@ -22,15 +22,12 @@ struct Diagram {
         return id ? table[d][id - 1][x] : 0;
     }
 
-    enum Op { unite, intersect, subtract };
+    enum Op { unite, subtract };
 
     Id combine(int d, Id a, Id b, Op op) {
         if (op == unite) {
             if (!a) return b;
             if (!b || a == b) return a;
-        } else if (op == intersect) {
-            if (!a || !b) return 0;
-            if (a == b) return a;
         } else {
             if (!a || a == b) return 0;
             if (!b) return a;
@@ -52,36 +49,42 @@ struct Diagram {
         return combine(9,a,b,op);
     }
 
-    // Preimage under one chosen digit. Each field transforms independently.
-    Id pull(int d, Id id, int chosen, std::array<std::unordered_map<Id,Id>,10> &memo) {
-        if (!id || d < 0) return id;
-        auto i = memo[d].find(id);
-        if (i != memo[d].end()) return i->second;
+    // Pull back one digit while restricting the source to the given domain.
+    Id pull(int d, Id domain, Id target, int chosen) {
+        if (!domain || !target) return 0;
+        if (d < 0) return 1;
+        const State key = (State(domain) << 32) | target;
+        auto &memo = pairs[d];
+        auto i = memo.find(key);
+        if (i != memo.end()) return i->second;
         Row row{};
         const int radius = d + 1;
-        for (int x = 0;x <= 2 * radius;++x) {
-            int age=x > radius ? x - radius : x;
-            bool pending=x > radius;
+        for (int x = 0; x <= 2 * radius; ++x) {
+            const Id source = child(d, domain, x);
+            if (!source) continue;
+            const int age = x > radius ? x - radius : x;
+            const bool pending = x > radius;
             int y;
             if (d == chosen) {
                 if (age && age != radius) continue;
-                y=age ? 1 : radius + 1;
+                y = age ? 1 : radius + 1;
             } else {
                 if (age == radius && pending) continue;
-                y=(age > 0 && age < radius) ? x + 1 : 0;
+                y = (age > 0 && age < radius) ? x + 1 : 0;
             }
-            row[x]=pull(d-1,child(d,id,y),chosen,memo);
+            row[x] = pull(d - 1, source, child(d, target, y), chosen);
         }
-        Id result=intern(d,row);
-        memo[d].emplace(id,result);
+        const Id result = intern(d, row);
+        memo.emplace(key, result);
         return result;
     }
 
-    Id pre(Id set) {
-        Id result=0;
-        for (int chosen = 0; chosen < 10;++chosen) {
-            std::array<std::unordered_map<Id,Id>,10> memo;
-            result = apply(result, pull(9, set, chosen, memo), unite);
+    Id pre(Id domain, Id target) {
+        Id result = 0;
+        for (int chosen = 0; chosen < count; ++chosen) {
+            for (auto &memo : pairs) memo.clear();
+            const auto part = pull(count - 1, domain, target, chosen);
+            result = apply(result, part, unite);
         }
         return result;
     }
@@ -96,6 +99,27 @@ struct Diagram {
             a=mid;
         }
         return intern(d,row);
+    }
+
+    void compact(Id &domain, Id &live, Id &reset) {
+        Diagram kept;
+        std::array<std::vector<Id>, count> remap;
+        for (int digit = 0; digit < count; ++digit)
+            remap[digit].resize(table[digit].size() + 1);
+        auto copy = [&](auto &&recurse, int digit, Id id) -> Id {
+            if (!id || digit < 0) return id;
+            Id &mapped = remap[digit][id];
+            if (mapped) return mapped;
+            Row row{};
+            for (int field = 0; field <= 2 * (digit + 1); ++field)
+                row[field] = recurse(recurse, digit - 1, child(digit, id, field));
+            mapped = kept.intern(digit, row);
+            return mapped;
+        };
+        domain = copy(copy, count - 1, domain);
+        live = copy(copy, count - 1, live);
+        reset = copy(copy, count - 1, reset);
+        *this = std::move(kept);
     }
 
     std::size_t nodes() const {
@@ -137,19 +161,25 @@ bool check_symbolic(Diagram &diagram, Diagram::Id reachable) {
     auto reset = diagram.build(9, &zero, &zero + 1);
     if (diagram.apply(reset, reachable, Diagram::subtract)) return false;
     const auto outside = diagram.apply(universe, reachable, Diagram::subtract);
-    if (diagram.apply(reachable, diagram.pre(outside), Diagram::intersect)) return false;
+    if (diagram.pre(reachable, outside)) return false;
     std::printf("symbolic closure verified, total nodes %zu\n", diagram.nodes());
 
     auto live = reachable;
+    auto peak = diagram.nodes();
+    diagram.compact(reachable, live, reset);
     for (int length = 1; length <= 25; ++length) {
         if (length <= 10)
-            live = diagram.apply(reachable, diagram.pre(live), Diagram::intersect);
-        const auto one_step_closer =
-            diagram.apply(reachable, diagram.pre(reset), Diagram::intersect);
+            live = diagram.pre(reachable, live);
+        const auto one_step_closer = diagram.pre(reachable, reset);
         reset = diagram.apply(reset, one_step_closer, Diagram::unite);
+        peak = std::max(peak, diagram.nodes());
+        diagram.compact(reachable, live, reset);
     }
-    std::printf("total nodes after 25 rounds: %zu\n", diagram.nodes());
-    return diagram.apply(live, reset, Diagram::subtract) == 0;
+    const bool included = diagram.apply(live, reset, Diagram::subtract) == 0;
+    peak = std::max(peak, diagram.nodes());
+    std::printf("nodes after 25 rounds and inclusion test: %zu, peak rows: %zu\n",
+                diagram.nodes(), peak);
+    return included;
 }
 
 

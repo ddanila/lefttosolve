@@ -1052,3 +1052,16 @@ the 512 KiB submission limit before encoding as Lean source or adding the
 domain and transition checks. This rules out carrying that explicit rank
 table in the tested format. The existing reachable-set certificate
 continued to pass the compiled symbolic reset check.
+
+The compiled symbolic replay now restricts each single-digit preimage
+during traversal, reusing a memo table indexed by source and target
+rows. This avoids constructing unrestricted preimages that would be
+discarded by intersection. After verifying closure, and after each
+subsequent round, it keeps only the rows reachable from the domain,
+live, and reset roots. The replay on the existing certificate passed
+with a peak of 220,710 rows and 39,945 rows at the end, in 5.10 seconds
+and 69,816 KiB peak RSS. The original replay retained 707,567 rows
+before the final inclusion. The certificate bytes and the Lean replay
+are unchanged. Porting these operations to Lean requires proving that
+row renumbering preserves evaluation and that the restricted preimage
+has the same semantics as pulling back and intersecting.
