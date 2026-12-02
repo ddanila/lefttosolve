@@ -191,6 +191,34 @@ theorem checkSlotsWith_eq (tables : Tables) (lookup : Nat → Nat → Nat) (chos
     rw [agree i target member (offset + i.val) (Or.inl rfl),
       agree i target member target (Or.inr rfl)]
 
+theorem checkSlotsWith_lower_congr (lookup : Nat → Nat → Nat) (chosen : Fin 10)
+    (left right : Nat → Nat → Bool) (depth offset : Nat) (slots : PairIndex)
+    (agree : ∀ (i : Fin slots.size), slots[i] ≠ [] →
+      ∀ (input output : Fin (digitWidth depth)),
+        digitFieldMap chosen depth input = some output →
+        lookup (offset + i.val) input.val ≠ 0 →
+        ∀ target, left (lookup (offset + i.val) input.val) target =
+          right (lookup (offset + i.val) input.val) target) :
+    checkSlotsWith lookup chosen left depth offset slots =
+      checkSlotsWith lookup chosen right depth offset slots := by
+  unfold checkSlotsWith
+  apply List.all_congr rfl
+  intro i
+  apply all_congr_members
+  intro target member
+  apply List.all_congr rfl
+  intro input
+  cases step : digitFieldMap chosen depth input with
+  | none => rfl
+  | some output =>
+    dsimp only
+    by_cases zero : lookup (offset + i.val) input.val = 0
+    · simp [zero]
+    · have nonempty : slots[i] ≠ [] := by
+        intro empty
+        simp [empty] at member
+      rw [agree i nonempty input output step zero]
+
 /-- Store the length separately so lookup can skip a block without loading its rows. -/
 structure RowBlock where
   size : Nat
@@ -300,6 +328,39 @@ def containsChunk (chunks : List PairIndex) (source target : Nat) : Bool :=
 theorem containsChunk_eq (chunks : List PairIndex) (source target : Nat) :
     containsChunk chunks source target = PairIndex.contains (chunks.foldr (· ++ ·) #[]) source target := by
   simp only [containsChunk, chunkedRow_eq, PairIndex.contains]
+
+theorem chunkedRow_at {α : Type} (before after : List (Array α)) (block : Array α)
+    (slot : Nat) (inside : slot < block.size) :
+    chunkedRow (before ++ block :: after) ((before.map Array.size).sum + slot) =
+      block[slot]? := by
+  induction before with
+  | nil => simp [chunkedRow, inside]
+  | cons earlier rest ih =>
+    have index : ((earlier :: rest).map Array.size).sum + slot =
+        earlier.size + ((rest.map Array.size).sum + slot) := by
+      simp only [List.map_cons, List.sum_cons]
+      omega
+    rw [index]
+    simp only [List.cons_append, chunkedRow,
+      if_neg (show ¬earlier.size + ((rest.map Array.size).sum + slot) < earlier.size by omega)]
+    rw [show earlier.size + ((rest.map Array.size).sum + slot) - earlier.size =
+      (rest.map Array.size).sum + slot by omega]
+    exact ih
+
+/-- Compare only the target lists a fragment reads from one lower block. -/
+def checkLowerAgreement (lookup : Nat → List Nat) (base : Nat)
+    (block : PairIndex) (slots : List Nat) : Bool :=
+  slots.all fun slot => lookup (base + slot) == (block[slot]?.getD [])
+
+theorem checkLowerAgreement_sound (before after : List PairIndex) (block : PairIndex)
+    (lookup : Nat → List Nat) (slots : List Nat)
+    (accepted : checkLowerAgreement lookup (before.map Array.size).sum block slots = true)
+    (slot target : Nat) (member : slot ∈ slots) (inside : slot < block.size) :
+    (lookup ((before.map Array.size).sum + slot)).contains target =
+      containsChunk (before ++ block :: after) ((before.map Array.size).sum + slot) target := by
+  have row := beq_iff_eq.mp ((List.all_eq_true.mp accepted) slot member)
+  rw [row]
+  simp only [containsChunk, chunkedRow_at before after block slot inside]
 
 def checkChunks (tables : Tables) (chosen : Fin 10) (lower : Nat → Nat → Bool)
     (depth : Nat) : Nat → List PairIndex → Bool

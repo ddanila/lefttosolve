@@ -1332,3 +1332,12 @@ joined layer. The fragment uses 21 original blocks. The combined
 Lean run checked all 21 transfers through the actual layer-five
 table in 32.68 seconds at 1,893,284 KiB peak RSS. The separate
 agreement for the 268 lower-index slots remains to be verified.
+
+The same 64-slot middle-layer fragment now has concrete agreement
+proofs for all 268 lower-index lookups. The kernel checked the
+referenced target lists in 11 of the 22 lower blocks and transferred
+membership to the joined index, in 6.97 seconds at 930,632 KiB peak
+RSS. `checkSlotsWith_lower_congr` shows that agreement is needed only
+for nonzero children reached by legal field moves from nonempty
+source slots. The fragment still needs the glue identifying its
+actual queries with these checked row and lower-index slots.
