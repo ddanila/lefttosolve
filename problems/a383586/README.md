@@ -2257,10 +2257,9 @@ soundness proofs and obstructions for totals below 22,688 with no proper
 divisor above 2,876.
 
 [DepthEightTailBranches.lean](DepthEightTailBranches.lean) contains the
-first five Lean-verified branches for the eight-pour tail. They cover
-each initial pour into the vessels with 607 and 615 units. The initial
-pour from the largest vessel into the vessel with 641 units remains
-to be checked.
+six Lean-verified initial-pour branches and their assembly. The theorem
+`depthEightTail` proves that every total above 165,318 has a configuration
+requiring more than eight pours.
 
 The eight-pour entries in the [symbolic certificate build list](depth-seven-family-one/modules.txt)
 include both checked root nodes and the first 896 checked nodes of the
