@@ -812,3 +812,11 @@ replacement at any term boundary after the initial one. An unused
 positive candidate with a compatible legal witness, a nonzero
 following digit, and arbitrarily late nonzero digits extends to an
 admissible sequence agreeing with the earlier terms.
+
+The packed candidate replacement theorem now connects finite
+automaton runs directly to admissible term sequences. If the
+candidate's decimal word is accepted and its destination has a
+nonzero-leading route to reset, a fresh positive candidate can
+replace the next term after the initial one. The proof removes the
+ten zero padding digits and preserves all earlier terms. Lean
+checked the theorem with only standard axioms.

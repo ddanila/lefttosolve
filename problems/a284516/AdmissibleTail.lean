@@ -146,4 +146,86 @@ theorem complete_candidate (terms : ℕ → ℕ) (admissible : Admissible terms)
       subst i
       rwa [atN]
 
+theorem boundary_mono (terms : ℕ → ℕ) : Monotone (boundary terms) :=
+  monotone_nat_of_le_succ (fun i => by rw [boundary_succ]; omega)
+
+theorem boundary_positive (terms : ℕ → ℕ) (first : terms 0 = 1) {n : ℕ} (hn : 0 < n) :
+    0 < boundary terms n := by
+  have one : boundary terms 1 = 1 := by simp [boundary, decimal, first]
+  have bound := boundary_mono terms (show 1 ≤ n by omega)
+  omega
+
+/-- A padded digit witness with the original prefix, candidate digits,
+and a nonzero continuation gives an admissible replacement. -/
+theorem complete_padded_candidate (terms : ℕ → ℕ) (admissible : Admissible terms)
+    (n candidate : ℕ) (afterFirst : 0 < n) (positive : 0 < candidate)
+    (fresh : ∀ i < n, terms i ≠ candidate)
+    (original : ℕ → ℕ) (originalWords : ∀ i, WordAt original (boundary terms i) (decimal (terms i)))
+    (extended : ℕ → ℕ) (legal : LocalDigits.LeastCopy extended)
+    (kept : ∀ i < 10 + boundary terms n, extended i = prependZeros original 10 i)
+    (candidateAt : WordAt extended (10 + boundary terms n) (decimal candidate))
+    (next : extended (10 + boundary terms n + (decimal candidate).length) ≠ 0)
+    (frequent : ∀ bound, ∃ i ≥ bound, extended i ≠ 0) :
+    ∃ extension, Admissible extension ∧ (∀ i < n, extension i = terms i) ∧
+      extension n = candidate := by
+  let digits (i : ℕ) := extended (10 + i)
+  have originalFirst : original 0 = 1 := by
+    have starts := originalWords 0
+    rw [admissible.1] at starts
+    exact starts ⟨0, by decide⟩
+  have agrees (i : ℕ) (hi : i < boundary terms n) : digits i = original i := by
+    have keep := kept (10 + i) (by omega)
+    have after : ¬ 10 + i < 10 := by omega
+    simpa [digits, prependZeros, after] using keep
+  have keptZeros (i : ℕ) (hi : i < 10) : extended i = 0 :=
+    (kept i (by omega)).trans (if_pos hi)
+  have first : extended 10 ≠ 0 := by
+    have equal := agrees 0 (boundary_positive terms admissible.1 afterFirst)
+    change extended 10 = original 0 at equal
+    omega
+  apply complete_candidate terms admissible n candidate afterFirst positive fresh digits
+    (dropZeros_legal extended 10 legal keptZeros first)
+  · intro j before index
+    have endBefore := boundary_mono terms (show j + 1 ≤ n by omega)
+    rw [boundary_succ] at endBefore
+    exact (agrees _ (by have := index.isLt; omega)).trans (originalWords j index)
+  · intro index
+    have written := candidateAt index
+    simpa only [digits, Nat.add_assoc] using written
+  · simpa only [digits, Nat.add_assoc] using next
+  · intro bound
+    obtain ⟨i, later, nz⟩ := frequent (10 + bound)
+    exact ⟨i - 10, by omega, by simpa [digits, show 10 + (i - 10) = i by omega] using nz⟩
+
+theorem complete_packed_candidate (terms : ℕ → ℕ) (admissible : Admissible terms)
+    (n candidate : ℕ) (afterFirst : 0 < n) (positive : 0 < candidate)
+    (fresh : ∀ i < n, terms i ≠ candidate)
+    (original : ℕ → ℕ) (legal : LocalDigits.LeastCopy original)
+    (originalWords : ∀ i, WordAt original (boundary terms i) (decimal (terms i)))
+    (word : List (Fin 10)) (representation : word.map Fin.val = decimal candidate)
+    (next : Fin 10) (tail : List (Fin 10)) (destination : DiagramPreimage.Replay.Context)
+    (nonzero : next.val ≠ 0)
+    (reads : CertificateReset.follow word (PackedPrefix.context (prependZeros original 10)
+      (10 + boundary terms n)) = some destination)
+    (resets : CertificateReset.follow (next :: tail) destination = some (DiagramPreimage.zeroFields 10)) :
+    ∃ extension, Admissible extension ∧ (∀ i < n, extension i = terms i) ∧
+      extension n = candidate := by
+  let padded := prependZeros original 10
+  have checks := (LocalDigits.leastCopy_iff_checksAt padded).mp
+    (prependZeros_legal original 10 (by decide) legal)
+  obtain ⟨extended, extendedLegal, kept, wordAt, following, frequent⟩ :=
+    whole_word_of_reset_route padded (10 + boundary terms n) word next tail destination
+      (fun i _ => checks i) nonzero reads resets
+  apply complete_padded_candidate terms admissible n candidate afterFirst positive fresh
+    original originalWords extended extendedLegal kept _ _ frequent
+  · rw [← representation]
+    intro i
+    have inside : i.val < word.length := by simpa using i.isLt
+    change extended (10 + boundary terms n + i.val) = (word.map Fin.val)[i.val]
+    rw [List.getElem_map]
+    exact wordAt i.val inside
+  · have length : word.length = (decimal candidate).length := by
+      simpa using congrArg List.length representation
+    simpa only [length] using following
+
 end AdmissibleTail
