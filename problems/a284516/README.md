@@ -626,3 +626,11 @@ heartbeats was killed (exit 137, peak RSS unavailable). Making
 the recursive operations locally irreducible avoided the eager
 unfolding and let the proof pass at the default heartbeat limit.
 The outer verifier still needs a soundness proof.
+
+The verifier builds its two initial diagrams with a common recursive
+constructor. Lean proves the universal diagram accepts every packed
+context and the reset diagram accepts exactly the all-zero-stream
+context. Both constructions preserve valid references and the store
+invariants. The full compiled replay passed in 12.27 seconds with
+215,672 KiB peak RSS. The closure and bounded-reachability tests
+still need to be connected to the reset criterion.

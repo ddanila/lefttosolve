@@ -1374,13 +1374,89 @@ theorem pre_sound (target : ℕ) (store : Store)
         (fun chosen => pullMeaning chosen store.tables 10 target state))
         (Tables.eval_zero cleared.tables 10 state))⟩
 
+def seedRow (reset : Bool) (depth id : ℕ) : Row :=
+  Array.ofFn fun field : Fin (digitWidth depth) =>
+    if !reset || field.val == (if depth = 0 then 1 else 0) then id else 0
+
+def seed (reset : Bool) : ℕ → StateM Store ℕ
+  | 0 => pure 1
+  | depth + 1 => do
+    let id ← seed reset depth
+    intern depth (seedRow reset depth id)
+
+def seedMeaning (reset : Bool) : (n : ℕ) → Fields digitWidth n → Bool
+  | 0, _ => true
+  | depth + 1, state =>
+    (!reset || state.1.val == (if depth = 0 then 1 else 0)) &&
+      seedMeaning reset depth state.2
+
+theorem seedMeaning_all (n : ℕ) (state : Fields digitWidth n) :
+    seedMeaning false n state = true := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simpa [seedMeaning] using ih state.2
+
+theorem seedMeaning_reset (n : ℕ) (state : Fields digitWidth n) :
+    seedMeaning true n state = true ↔ state = zeroFields n := by
+  induction n with
+  | zero => cases state; exact iff_of_true rfl rfl
+  | succ n ih =>
+    obtain ⟨head, tail⟩ := state
+    simp only [seedMeaning, zeroFields, Bool.not_true, Bool.false_or, Bool.and_eq_true, beq_iff_eq, ih]
+    change _ ↔ ((head, tail) : Fin (digitWidth n) × Fields digitWidth n) = _
+    rw [Prod.mk.injEq, Fin.ext_iff]
+
+theorem seed_sound (reset : Bool) (n : ℕ) (store : Store)
+    (bound : n ≤ 10) (ready : store.Ready SetOp.union.memoSpec) :
+    ResultSound store SetOp.union.memoSpec n (seedMeaning reset n) ((seed reset n).run store) := by
+  induction n with
+  | zero => exact ⟨ready, TablesGrow.refl _, Nat.le_refl _, fun _ => rfl⟩
+  | succ depth ih =>
+    let lower := (seed reset depth).run store
+    have previous := ih (by omega)
+    let row := seedRow reset depth lower.1
+    have layers : depth < lower.2.tables.size := Nat.lt_of_lt_of_le bound previous.ready.layers
+    have indices : depth < lower.2.ids.size := Nat.lt_of_lt_of_le bound previous.ready.indices
+    have read (i : Fin (digitWidth depth)) :
+        row[i.val]?.getD 0 =
+          if !reset || i.val == (if depth = 0 then 1 else 0) then lower.1 else 0 := by
+      simp [row, seedRow]
+    have children (i : Fin (digitWidth depth)) :
+        row[i.val]?.getD 0 ≤ lower.2.tables.maxRef depth := by
+      rw [read i]
+      by_cases accept : (!reset || i.val == (if depth = 0 then 1 else 0)) = true
+      · rw [if_pos accept]
+        exact previous.valid
+      · rw [if_neg accept]
+        exact Nat.zero_le _
+    let result := (intern depth row).run lower.2
+    have shape := intern_shape lower.2 depth row layers indices
+    have index := intern_index_sound lower.2 depth row layers indices previous.ready.indexSound
+    have closed := intern_closed lower.2 depth row layers indices previous.ready.indexSound
+      previous.ready.closed children
+    have memo := intern_combine_memo_sound lower.2 .union depth row layers indices
+      previous.ready.indexSound previous.ready.closed previous.ready.memoSound
+    have grows := previous.growth.trans
+      (intern_grows lower.2 depth row layers indices previous.ready.indexSound)
+    have valid := (intern_ref_bounds lower.2 depth row layers indices previous.ready.indexSound).1
+    change ResultSound store SetOp.union.memoSpec (depth + 1) _ result
+    refine ⟨⟨shape.1.symm ▸ previous.ready.layers, shape.2.1.symm ▸ previous.ready.indices,
+      index, closed, memo⟩, grows, valid, fun state => ?_⟩
+    refine (intern_eval lower.2 depth row layers indices previous.ready.indexSound
+      previous.ready.closed children state).trans ?_
+    obtain ⟨head, tail⟩ := state
+    change lower.2.tables.eval (row[head.val]?.getD 0) tail =
+      ((!reset || head.val == (if depth = 0 then 1 else 0)) && seedMeaning reset depth tail)
+    rw [read head]
+    cases accept : (!reset || head.val == (if depth = 0 then 1 else 0)) with
+    | true => simpa only [accept, if_true, Bool.true_and] using previous.eval tail
+    | false =>
+      simp only [Bool.false_eq_true, if_false, Bool.false_and]
+      exact Tables.eval_zero _ _ tail
+
 def verify (reachable : ℕ) : StateM Store Bool := do
-  let mut allStates := 1
-  let mut reset := 1
-  for digit in [:10] do
-    allStates ← intern digit (Array.replicate (digitWidth digit) allStates)
-    let field := if digit = 0 then 1 else 0
-    reset ← intern digit ((Array.replicate (digitWidth digit) 0).set! field reset)
+  let allStates ← seed false 10
+  let mut reset ← seed true 10
   if (← apply .difference reset reachable) != 0 then return false
   let outside ← apply .difference allStates reachable
   if (← apply .intersection reachable (← pre outside)) != 0 then return false
