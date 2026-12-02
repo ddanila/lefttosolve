@@ -1,5 +1,6 @@
 // Exhaust the reachable digit contexts and rule out live states without a reset.
 #include <algorithm>
+#include <bit>
 #include <cstdint>
 #include <cstdio>
 #include <set>
@@ -201,7 +202,7 @@ struct RankDiagram {
     }
 };
 
-void measure_reset_words(const std::vector<State> &states,
+bool measure_reset_words(const std::vector<State> &states,
                          const std::unordered_map<State, std::uint32_t> &index,
                          const std::vector<std::uint32_t> &rank,
                          const std::vector<std::uint32_t> &returning) {
@@ -243,6 +244,53 @@ void measure_reset_words(const std::vector<State> &states,
                 suffixes.size() + 1, std::size_t(assigned) + 1);
     const std::set<Box> unique(boxes.begin(), boxes.end());
     std::printf("distinct product sets of initial fields: %zu\n", unique.size());
+    std::vector<std::pair<std::uint64_t, Box>> by_volume;
+    for (const auto &box : unique) {
+        std::uint64_t volume = 1;
+        for (auto mask : box) volume *= std::popcount(mask);
+        by_volume.emplace_back(volume, box);
+    }
+    std::sort(by_volume.rbegin(), by_volume.rend());
+    std::vector<Box> maximal;
+    for (const auto &[volume, box] : by_volume) {
+        const auto covered = std::any_of(maximal.begin(), maximal.end(), [&](const Box &other) {
+            for (int layer = count - 1; layer >= 0; --layer)
+                if (box[layer] & ~other[layer]) return false;
+            return true;
+        });
+        if (!covered) maximal.push_back(box);
+    }
+    std::printf("maximal product sets: %zu\n", maximal.size());
+    Diagram products;
+    auto domain = reachable_diagram(products, states);
+    auto live = domain;
+    Diagram::Id reset_union = 0;
+    for (int step = 0; step < 10; ++step) {
+        live = products.pre(domain, live);
+        products.compact(domain, live, reset_union);
+    }
+
+    // Retain only the part of the word cover that is relevant to the domain.
+    auto restrict_box = [&](auto &&recurse, int layer, Diagram::Id ref, const Box &box) -> Diagram::Id {
+        if (layer < 0 || !ref) return ref;
+        Diagram::Row row{};
+        for (int field = 0; field <= 2 * (layer + 1); ++field)
+            if (box[layer] & (1u << field))
+                row[field] = recurse(recurse, layer - 1, products.child(layer, ref, field), box);
+        return products.intern(layer, row);
+    };
+    for (std::size_t i = 0; i < maximal.size(); ++i) {
+        const auto covered = restrict_box(restrict_box, count - 1, domain, maximal[i]);
+        reset_union = products.apply(reset_union, covered, Diagram::unite);
+        if (i % 256 == 255) products.compact(domain, live, reset_union);
+    }
+    products.compact(domain, live, reset_union);
+    const auto nodes = products.nodes();
+    const bool included = products.apply(live, reset_union, Diagram::subtract) == 0;
+    std::printf("product cover of the live set: %s (%zu retained diagram rows)\n",
+                included ? "verified" : "failed", nodes);
+    return included;
+
 }
 
 int main(int argc, char **argv) {
@@ -344,7 +392,7 @@ int main(int argc, char **argv) {
         }
     }
     // The complement is closed under successors. Repeatedly remove its sinks.
-    if (measure_words) measure_reset_words(states, index, rank, queue);
+    if (measure_words && !measure_reset_words(states, index, rank, queue)) return 1;
     const auto returning = queue.size();
     const auto longest_reset = *std::max_element(rank.begin(), rank.end());
     queue.clear();

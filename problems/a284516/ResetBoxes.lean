@@ -56,6 +56,35 @@ theorem accepts_forWord (word : List (Fin 10)) (state : Context) :
     | none => simp [CertificateReset.follow, step]
     | some next => simpa [CertificateReset.follow, step] using ih next
 
+/-- Test product containment one field at a time. -/
+def contains (outer inner : Box) : Nat → Bool
+  | 0 => true
+  | n + 1 => contains outer inner n &&
+    (List.finRange (digitWidth n)).all fun field => !inner n field || outer n field
+
+theorem accepts_of_contains (outer inner : Box) (n : Nat)
+    (contained : contains outer inner n = true) (state : Fields digitWidth n)
+    (accepted : accepts inner state = true) : accepts outer state = true := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    obtain ⟨head, tail⟩ := state
+    simp only [contains, Bool.and_eq_true] at contained
+    simp only [accepts, Bool.and_eq_true] at accepted ⊢
+    have field := (List.all_eq_true.mp contained.2) head (List.mem_finRange head)
+    simp only [accepted.1, Bool.not_true, Bool.false_or] at field
+    exact ⟨field, ih contained.1 tail accepted.2⟩
+
+theorem cover_of_contains (states : Context → Prop) (words kept : List (List (Fin 10)))
+    (cover : ∀ s, states s → ∃ word ∈ words, accepts (forWord word) s = true)
+    (subsumed : ∀ word ∈ words, ∃ replacement ∈ kept,
+      contains (forWord replacement) (forWord word) 10 = true) :
+    ∀ s, states s → ∃ word ∈ kept, accepts (forWord word) s = true := by
+  intro state member
+  obtain ⟨word, present, acceptsWord⟩ := cover state member
+  obtain ⟨replacement, retained, contained⟩ := subsumed word present
+  exact ⟨replacement, retained, accepts_of_contains _ _ 10 contained state acceptsWord⟩
+
 /-- A cover of the live set by bounded reset words suffices for greedy coverage. -/
 theorem resetWords_of_cover (domain : Set Context) (words : List (List (Fin 10)))
     (initial : zeroFields 10 ∈ domain)

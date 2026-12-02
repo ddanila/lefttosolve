@@ -1466,3 +1466,14 @@ shortest words for the 2,703,421 resettable contexts, and their
 products were all distinct. A compact cover or a proof of product
 subsumption is still needed. The compiled symbolic verifier
 continued to accept the original certificate.
+
+Coordinate-wise subsumption reduces the 59,435 shortest-word
+products to 49,709 maximal products. Lean proves that replacing a
+word by one with a containing product preserves the cover, and
+checks the field-wise containment rule with only `propext` and
+`Quot.sound`. The compiled check intersected all maximal products
+with the reachable domain and verified that their union covers the
+10-step live set. The combined diagram retained 39,945 rows, the
+same count as the compact reset replay. This run took 22.59 seconds
+at 678,108 KiB peak RSS. The product cover remains too large to
+submit directly and its concrete inclusion still needs a Lean proof.
