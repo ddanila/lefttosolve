@@ -2247,8 +2247,9 @@ Append the replay fragments in descending order for minima
 [650](DepthEightReplay650.lean), [640](DepthEightReplay640.lean),
 [630](DepthEightReplay630.lean), [620](DepthEightReplay620.lean),
 [610](DepthEightReplay610.lean), [600](DepthEightReplay600.lean),
-[590](DepthEightReplay590.lean), and [580](DepthEightReplay580.lean).
-These cover minima 580–699, leaving minima 1 through 579.
+[590](DepthEightReplay590.lean), [580](DepthEightReplay580.lean), and
+[570](DepthEightReplay570.lean). These cover minima 570–699, leaving
+minima 1 through 569.
 
 [DepthEightGapWitness.lean](DepthEightGapWitness.lean) rules out diameter at
 most eight at total 29,984. Lean checked the witness `(23, 886, 948, 28127)`,
@@ -2300,7 +2301,7 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 800 nodes of the second upper-range family also passed Lean.
+The first 832 nodes of the second upper-range family also passed Lean.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
@@ -2351,3 +2352,7 @@ for each bit. The streaming decoder consumes each packed word in order
 and keeps the current word in its state. Lean checked the checksum of
 the first 1,024 keys in 2.50 seconds with a peak RSS of 698,536 KiB.
 Coverage of the boundary remains to be verified.
+
+The streaming kernel check also verified the first 4,096 keys in 5.34
+seconds at 1,171,816 KiB peak RSS. The first 8,192 keys exhausted the
+same 6 GiB virtual-memory limit.
