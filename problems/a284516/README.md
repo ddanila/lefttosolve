@@ -1818,3 +1818,10 @@ caching. The run stayed under the 7 GiB cgroup cap. Its process
 RSS peaked at 7,622,572 KiB, including shared mappings. Full kernel
 verification and proof that the supplied diagram contains all
 10-step live states remain open.
+
+`buildLiveDiagram` reuses the verified restricted round engine
+for ten live rounds with an empty reset root. Lean proves that
+the resulting live root accepts exactly the 10-step live set of
+the original domain. This gives the policy verifier a way to
+derive its live input from the domain certificate. The concrete
+derivation still needs to pass within the platform limits.

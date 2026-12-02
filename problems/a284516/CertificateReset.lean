@@ -577,6 +577,27 @@ theorem checkCachedPolicy_sound (tables : Tables) (root : Nat) (policy : PolicyD
         exact ⟨verified, policySucceeds_mono policy.choose s within success⟩
     exact (foldDiagramStates_sound tables 10 root visit _ _ check {} finish initial run).2 state member
 
+/-- Compute the ten live levels with no reset seed. -/
+def buildLiveDiagram (domain : Nat) : StateM Store (Option (Nat × Nat × Nat)) :=
+  restrictedRounds (List.replicate 10 true) domain domain 0
+
+theorem buildLiveDiagram_sound (store : Store) (domain d l r : Nat)
+    (ready : store.Ready SetOp.union.memoSpec) (valid : domain ≤ store.tables.maxRef 10)
+    (pass : ((buildLiveDiagram domain).run store).1 = some (d, l, r))
+    (state : Context) :
+    ((buildLiveDiagram domain).run store).2.tables.eval l state = true ↔
+      state ∈ ResetCriterion.exactLevels Step {s | store.tables.eval domain s = true} 10 := by
+  unfold buildLiveDiagram at pass ⊢
+  let reachable : Context → Prop := fun s => store.tables.eval domain s = true
+  have start : LevelsAt store domain domain 0 reachable reachable (fun _ => False) :=
+    ⟨ready, valid, valid, Nat.zero_le _, fun _ => Iff.rfl, fun _ => Iff.rfl,
+      fun s => by rw [store.tables.eval_zero 10 s]; simp⟩
+  have final := restrictedRounds_sound (List.replicate 10 true) store domain domain 0 d l r
+    0 0 start pass
+  have count : 0 + (List.replicate 10 true).count true = 10 := by decide
+  rw [count] at final
+  exact (final.liveEval state).trans (live_iff reachable 10 state)
+
 theorem resetWords_of_policyDiagram (domain : Set Context) (policy : PolicyDiagram)
     (liveTables : Tables) (liveRoot : Nat)
     (initial : zeroFields 10 ∈ domain)
