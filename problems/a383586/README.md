@@ -2052,5 +2052,6 @@ assembly theorem `depthSevenBoundaryMinimum10`. Its blocks use
 [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
 
 [DepthSevenReplayEleven.lean](DepthSevenReplayEleven.lean) covers the states at
-total 1,180 with smallest vessel 11 and second-smallest vessel from 11
-through 294. Its blocks use [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
+total 1,180 with smallest vessel 11. Lean checked all 379 rows and the
+assembly theorem `depthSevenBoundaryMinimum11`. Its blocks use
+[DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
