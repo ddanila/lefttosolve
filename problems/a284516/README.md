@@ -2115,3 +2115,20 @@ seconds. It checked the first three digit-nine simulation
 layers in 12.69 seconds. The largest of those frontier steps
 needed a scratch `cbv.maxSteps` allowance above the default.
 The remaining layers and concrete policy check are open.
+
+Sized chunk lookups use verified row counts to skip other
+blocks without decoding them. On the same eight digit-nine
+pairs at layer six, they reduced the check from 24.60 seconds
+and 2,681,772 KiB peak RSS to 10.20 seconds and 1,560,600 KiB.
+A separate 32-pair check passed in 21.07 seconds. These probes
+used a two-million-step scratch `cbv` allowance.
+
+Splitting the entire digit-nine layer-six frontier into ten
+fragments checked the output equations for all 298 input
+pairs in 65.63 seconds at 3,607,624 KiB peak RSS. An independent
+union of the outputs matched the next frontier's 1,272 pairs.
+`Tables.mem_nextPairs_flatten` proves that these fragment
+results cover exactly the children of the concatenated input.
+The literal examples add 32,015 source bytes on that layer
+alone, so the complete assembly still needs a more compact
+way to express and check the frontiers.

@@ -643,24 +643,69 @@ theorem Tables.child_of_chunks (tables : Tables) (depth id field : ℕ)
   · simp only [Tables.child, chunkedRowForRef, if_neg zero, layerRead, Option.getD_some,
       chunkedRow_eq_foldl]
 
-/-- Compute a layer from chunked tables, loading each pair's two rows once. -/
-def nextPairsFromChunks {width : ℕ → ℕ} (fields : FieldMap width) (depth : ℕ)
-    (source target : List (Array (Array ℕ))) (pairs : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
+private def nextPairsByRows {width : ℕ → ℕ} (fields : FieldMap width) (depth : ℕ)
+    (source target : ℕ → Array ℕ) (pairs : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
   dedupPairs (pairs.flatMap fun (a, b) =>
-    let left := chunkedRowForRef source a
-    let right := chunkedRowForRef target b
+    let left := source a
+    let right := target b
     (List.finRange (width depth)).filterMap fun input => do
       let output ← fields depth input
       let child := left[input.val]?.getD 0
       if child = 0 then none else some (child, right[output.val]?.getD 0))
+
+/-- Compute a layer from chunked tables, loading each pair's two rows once. -/
+def nextPairsFromChunks {width : ℕ → ℕ} (fields : FieldMap width) (depth : ℕ)
+    (source target : List (Array (Array ℕ))) (pairs : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
+  nextPairsByRows fields depth (chunkedRowForRef source) (chunkedRowForRef target) pairs
 
 theorem Tables.nextPairs_of_chunks {width : ℕ → ℕ} (source target : Tables) (fields : FieldMap width)
     (depth : ℕ) (pairs : List (ℕ × ℕ)) (left right : List (Array (Array ℕ)))
     (sourceLayer : source[depth]? = some (left.foldl (· ++ ·) #[]))
     (targetLayer : target[depth]? = some (right.foldl (· ++ ·) #[])) :
     source.nextPairs target fields depth pairs = nextPairsFromChunks fields depth left right pairs := by
-  simp only [Tables.nextPairs, nextPairsFromChunks, source.child_of_chunks depth _ _ left sourceLayer,
+  simp only [Tables.nextPairs, nextPairsFromChunks, nextPairsByRows, source.child_of_chunks depth _ _ left sourceLayer,
     target.child_of_chunks depth _ _ right targetLayer]
+
+/-- Skip a block using its recorded row count without decoding its rows. -/
+def chunkedRowSized {α : Type} : List (ℕ × (Unit → Array α)) → ℕ → Option α
+  | [], _ => none
+  | (size, read) :: rest, index =>
+    if index < size then (read ())[index]?
+    else chunkedRowSized rest (index - size)
+
+theorem chunkedRowSized_eq {α : Type} (chunks : List (ℕ × (Unit → Array α))) (index : ℕ)
+    (sizes : ∀ block ∈ chunks, (block.2 ()).size = block.1) :
+    chunkedRowSized chunks index = chunkedRow (chunks.map fun block => block.2 ()) index := by
+  induction chunks generalizing index with
+  | nil => rfl
+  | cons block rest ih =>
+    obtain ⟨size, read⟩ := block
+    have same := sizes (size, read) (List.mem_cons_self ..)
+    simp only [chunkedRowSized, List.map_cons, chunkedRow, same]
+    split
+    · rfl
+    · exact ih _ (fun block found => sizes block (List.mem_cons_of_mem _ found))
+
+private def rowForSizedRef (chunks : List (ℕ × (Unit → Array (Array ℕ)))) (id : ℕ) : Array ℕ :=
+  if id = 0 then #[] else (chunkedRowSized chunks (id - 1)).getD #[]
+
+def nextPairsFromSizedChunks {width : ℕ → ℕ} (fields : FieldMap width) (depth : ℕ)
+    (source target : List (ℕ × (Unit → Array (Array ℕ)))) (pairs : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
+  nextPairsByRows fields depth (rowForSizedRef source) (rowForSizedRef target) pairs
+
+theorem Tables.nextPairs_of_sized_chunks {width : ℕ → ℕ}
+    (source target : Tables) (fields : FieldMap width) (depth : ℕ) (pairs : List (ℕ × ℕ))
+    (left right : List (ℕ × (Unit → Array (Array ℕ))))
+    (leftSizes : ∀ block ∈ left, (block.2 ()).size = block.1)
+    (rightSizes : ∀ block ∈ right, (block.2 ()).size = block.1)
+    (sourceLayer : source[depth]? = some ((left.map fun block => block.2 ()).foldl (· ++ ·) #[]))
+    (targetLayer : target[depth]? = some ((right.map fun block => block.2 ()).foldl (· ++ ·) #[])) :
+    source.nextPairs target fields depth pairs = nextPairsFromSizedChunks fields depth left right pairs := by
+  rw [source.nextPairs_of_chunks target fields depth pairs _ _ sourceLayer targetLayer]
+  have leftEq (i : ℕ) := chunkedRowSized_eq left i leftSizes
+  have rightEq (i : ℕ) := chunkedRowSized_eq right i rightSizes
+  simp only [nextPairsFromChunks, nextPairsFromSizedChunks]
+  congr 1 <;> funext id <;> simp only [rowForSizedRef, chunkedRowForRef, leftEq, rightEq]
 
 /-- One step reads only the selected source and target layer. -/
 theorem Tables.nextPairs_congr_layers {width : ℕ → ℕ}
@@ -712,6 +757,18 @@ theorem Tables.mem_nextPairs {width : ℕ → ℕ} (source target : Tables) (fie
   apply List.mem_flatMap.mpr
   refine ⟨(a, b), pair, List.mem_filterMap.mpr ⟨input, List.mem_finRange input, ?_⟩⟩
   simp [edge, nonzero]
+
+/-- Fragment results jointly cover the children of the concatenated frontier. -/
+theorem Tables.mem_nextPairs_flatten {width : ℕ → ℕ} (source target : Tables)
+    (fields : FieldMap width) (depth : ℕ) (parts : List (List (ℕ × ℕ))) (child : ℕ × ℕ) :
+    child ∈ source.nextPairs target fields depth parts.flatten ↔
+      ∃ part ∈ parts, child ∈ source.nextPairs target fields depth part := by
+  simp only [Tables.nextPairs, mem_dedupPairs, List.mem_flatMap, List.mem_flatten]
+  constructor
+  · rintro ⟨pair, ⟨part, inParts, inPart⟩, found⟩
+    exact ⟨part, inParts, pair, inPart, found⟩
+  · rintro ⟨part, inParts, pair, inPart, found⟩
+    exact ⟨pair, ⟨part, inParts, inPart⟩, found⟩
 
 /-- A layer can be checked in fragments. Each fragment's generated
 children need only be included in the certified layer below it. -/
