@@ -2374,3 +2374,7 @@ The dictionary also exposes 50 independently seekable blocks with at
 most 4,096 keys each. A compiled Lean comparison checked that
 concatenating all decoded blocks gives exactly the same ordered list
 as decoding the full stream from the start.
+
+The compiled dictionary coverage checker also passed for minima 1
+and 300 in 196.56 seconds at 2,128,936 KiB peak RSS. These runs do not
+supply kernel proofs of those two bands.
