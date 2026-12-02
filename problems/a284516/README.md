@@ -2063,3 +2063,11 @@ attributes replaced by targeted proof steps compiled at
 theorem still takes the concrete Boolean result as a
 hypothesis. The conditional assembly has yet to be packaged
 and run through the official submission checker.
+
+Appending `example : A284516PolicyAssembly.check = true := by decide +kernel`
+with recursion depth 8,192 and no heartbeat cap exceeded the
+7 GiB checker memory cap. The capped `lean PolicyDeltaKernel.lean`
+scope reported an OOM kill after 42.72 seconds at a 7 GiB peak.
+The next kernel check needs to split the Boolean into smaller
+proof obligations so it does not reduce the entire checker
+in one expression.
