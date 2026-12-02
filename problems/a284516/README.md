@@ -1557,3 +1557,16 @@ box still has a reset-word witness. The kernel replayed the first
 four exported steps on their five input words, with references
 remapped to the restricted array. It returned nine boxes in
 5.57 seconds at 6,755,060 KiB peak RSS.
+
+The kernel also replayed the first 128 exported steps on their
+220 input words using the same index remapping. With
+`cbv.maxSteps = 2000000`, it returned 348 boxes in 64.42 seconds
+under the 7 GiB cgroup cap. Process peak RSS was 9,185,636 KiB,
+which includes shared mappings. At that batch rate, processing
+237 batches would take about four hours. The full trace needs a
+faster check to fit the 30-minute limit.
+
+`resetWords_of_merge_cover` connects the replay result to the
+bounded reset criterion. It takes closure of the domain and
+coverage of its 10-step live set by the replayed boxes as inputs.
+Those concrete checks are still required.

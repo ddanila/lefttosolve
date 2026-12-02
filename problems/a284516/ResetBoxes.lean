@@ -252,6 +252,21 @@ theorem resetWords_of_cover (domain : Set Context) (words : List (List (Fin 10))
   obtain ⟨word, present, accepted⟩ := cover _ live
   exact ⟨word, bounds word present, (accepts_forWord word _).mp accepted⟩
 
+/-- The final inclusion check can use merged boxes in place of individual words. -/
+theorem resetWords_of_merge_cover (domain : Set Context) (words : List (List (Fin 10)))
+    (steps : List MergeStep) (boxes : Array Box)
+    (initial : zeroFields 10 ∈ domain)
+    (closed : ∀ s t, s ∈ domain → CertificateReset.Step s t → t ∈ domain)
+    (bounds : ∀ word ∈ words, word.length ≤ 25)
+    (replay : replayMerges words steps = some boxes)
+    (cover : ∀ s ∈ ResetCriterion.exactLevels CertificateReset.Step domain 10,
+      ∃ box ∈ boxes, accepts box s = true) :
+    CertificateReset.ResetWords := by
+  apply resetWords_of_cover domain words initial closed bounds
+  intro state live
+  obtain ⟨box, recorded, accepted⟩ := cover state live
+  exact replayMerges_sound words steps boxes replay box recorded state accepted
+
 /-- A token gives the number of suffix levels to pop, a digit to prepend,
 and whether to retain the resulting word. -/
 private def decodeSuffixes : List Nat → List (Fin 10) → Option (List (List (Fin 10)))
