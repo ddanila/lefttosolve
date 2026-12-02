@@ -198,4 +198,41 @@ theorem coverage_of_check (bytes : ByteArray) (accepted : check bytes = true)
       resets access value ⟨possible, initial⟩
     exact ⟨i + 1, occurs⟩
 
+theorem earliest_exists : ∃ terms, IsEarliest terms := by
+  classical
+  let Family := { a : ℕ → ℕ // Admissible a }
+  let choices (n : ℕ) (prior : Family) (value : ℕ) :=
+    ∃ other : Family, (∀ i < n, other.val i = prior.val i) ∧ other.val n = value
+  have inhabited (n : ℕ) (prior : Family) : ∃ value, choices n prior value :=
+    ⟨prior.val n, prior, fun _ _ => rfl, rfl⟩
+  let next (n : ℕ) (prior : Family) : Family :=
+    Classical.choose (Nat.find_spec (inhabited n prior))
+  have nextSpec (n : ℕ) (prior : Family) :
+      (∀ i < n, (next n prior).val i = prior.val i) ∧
+        (next n prior).val n = Nat.find (inhabited n prior) :=
+    Classical.choose_spec (Nat.find_spec (inhabited n prior))
+  let seed : Family := ⟨Classical.choose admissible_exists, Classical.choose_spec admissible_exists⟩
+  let stage : ℕ → Family := fun n => Nat.rec seed next n
+  let terms (i : ℕ) := (stage (i + 1)).val i
+  have stable (n : ℕ) : ∀ i < n, terms i = (stage n).val i := by
+    induction n with
+    | zero => intro i hi; omega
+    | succ n ih =>
+      intro i hi
+      by_cases last : i = n
+      · subst i; rfl
+      · have early : i < n := by omega
+        exact (ih i early).trans ((nextSpec n (stage n)).1 i early).symm
+  have admissible := admissible_of_prefixes terms (fun n => ⟨(stage n).val, (stage n).property, stable n⟩)
+  refine ⟨terms, admissible, ?_⟩
+  intro other legal n agrees
+  have allowed : choices n (stage n) (other n) :=
+    ⟨⟨other, legal⟩, fun i hi => (agrees i hi).symm.trans (stable n i hi), rfl⟩
+  exact ((nextSpec n (stage n)).2).trans_le (Nat.find_min' (inhabited n (stage n)) allowed)
+
+theorem corrected_main_of_check (bytes : ByteArray) (accepted : check bytes = true) :
+    ∃ terms, IsEarliest terms ∧ ∀ value, PossibleTerm value → value ∈ Set.range terms := by
+  obtain ⟨terms, earliest⟩ := earliest_exists
+  exact ⟨terms, earliest, coverage_of_check bytes accepted terms earliest⟩
+
 end PackedCoverage

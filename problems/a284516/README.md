@@ -844,3 +844,12 @@ to reset. Repeating the reset loop afterward provides infinitely
 many nonzero cut positions. Removing the leading padding and
 splitting after the initial term one gives the required witness.
 The next existence step is the limit of least extendible choices.
+
+The earliest admissible sequence now exists by a checked
+least-choice construction. Every finite chosen prefix has an
+admissible extension. Positivity, injectivity, and the local digit
+checks therefore hold for the limit, whose digit stream is obtained
+from the concatenation boundaries. The theorem
+`PackedCoverage.corrected_main_of_check` now proves the full
+corrected conclusion conditional only on certificate acceptance.
+Lean checked it with only standard axioms.

@@ -269,4 +269,111 @@ theorem admissible_exists : ∃ terms, Admissible terms := by
     firstWord (by decide) frequent
   exact ⟨terms, admit⟩
 
+theorem boundary_strict (terms : ℕ → ℕ) (positive : ∀ i, 0 < terms i) :
+    StrictMono (boundary terms) := strictMono_nat_of_lt_succ fun i => by
+  rw [boundary_succ]
+  have len : 0 < (Nat.digits 10 (terms i)).length :=
+    List.length_pos_iff.mpr (Nat.digits_ne_nil_iff_ne_zero.mpr (positive i).ne')
+  simpa [decimal] using len
+
+/-- Admissibility is determined by finite term prefixes. -/
+theorem admissible_of_prefixes (terms : ℕ → ℕ)
+    (extendible : ∀ n, ∃ other, Admissible other ∧ ∀ i < n, terms i = other i) :
+    Admissible terms := by
+  classical
+  have positive (i : ℕ) : 0 < terms i := by
+    obtain ⟨other, admit, agree⟩ := extendible (i + 1)
+    rw [agree i (by omega)]
+    exact admit.2.1 i
+  have first : terms 0 = 1 := by
+    obtain ⟨other, admit, agree⟩ := extendible 1
+    exact (agree 0 (by decide)).trans admit.1
+  have injective : Function.Injective terms := by
+    intro i j eq
+    obtain ⟨other, admit, agree⟩ := extendible (max i j + 1)
+    exact admit.2.2.1 ((agree i (by omega)).symm.trans (eq.trans (agree j (by omega))))
+  have increasing := boundary_strict terms positive
+  have grows (i : ℕ) : i ≤ boundary terms i := by
+    induction i with
+    | zero => omega
+    | succ i ih =>
+      have lt : boundary terms i < boundary terms (i + 1) := increasing (Nat.lt_succ_self i)
+      omega
+  have existsTerm (position : ℕ) : ∃ n, position < boundary terms (n + 1) :=
+    ⟨position, Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (grows _)⟩
+  let termIndex (position : ℕ) := Nat.find (existsTerm position)
+  let digits (position : ℕ) :=
+    ((decimal (terms (termIndex position)))[position - boundary terms (termIndex position)]?).getD 0
+  have located (position : ℕ) : boundary terms (termIndex position) ≤ position ∧
+      position < boundary terms (termIndex position + 1) := by
+    refine ⟨?_, Nat.find_spec (existsTerm position)⟩
+    cases index : termIndex position with
+    | zero => simp [boundary]
+    | succ k =>
+      have minimal : ¬ position < boundary terms (k + 1) := by
+        apply Nat.find_min (existsTerm position)
+        change k < termIndex position
+        omega
+      exact Nat.le_of_not_gt minimal
+  have written (n : ℕ) : WordAt digits (boundary terms n) (decimal (terms n)) := by
+    intro i
+    let pos := boundary terms n + i.val
+    have low : boundary terms n ≤ pos := by omega
+    have high : pos < boundary terms (n + 1) := by
+      rw [boundary_succ]
+      have := i.isLt
+      dsimp [pos]
+      omega
+    have equal : termIndex pos = n := by
+      have atPos := located pos
+      rcases lt_trichotomy (termIndex pos) n with lt | eq | gt
+      · have tooLow := increasing.monotone (show termIndex pos + 1 ≤ n by omega)
+        omega
+      · exact eq
+      · have tooHigh := increasing.monotone (show n + 1 ≤ termIndex pos by omega)
+        omega
+    change digits pos = _
+    have offset : pos - boundary terms n = i.val := by dsimp [pos]; omega
+    simp [digits, equal, offset]
+  have agreesBefore (other witness : ℕ → ℕ) (n : ℕ)
+      (agree : ∀ j < n, terms j = other j)
+      (witnessWords : ∀ j, WordAt witness (boundary other j) (decimal (other j))) :
+      ∀ p < boundary terms n, digits p = witness p := by
+    intro p before
+    let j := termIndex p
+    have atPos : boundary terms j ≤ p ∧ p < boundary terms (j + 1) := located p
+    have inPrefix : j < n := by
+      by_contra later
+      have bound := increasing.monotone (Nat.le_of_not_gt later)
+      omega
+    have same := agree j inPrefix
+    have sameBoundary := boundary_congr terms other j (fun k hk => agree k (by omega))
+    have index : p - boundary terms j < (decimal (terms j)).length := by
+      have finish := atPos.2
+      rw [boundary_succ] at finish
+      omega
+    have read := written j ⟨p - boundary terms j, index⟩
+    have otherIndex : p - boundary terms j < (decimal (other j)).length := by simpa [same] using index
+    have otherRead := witnessWords j ⟨p - boundary terms j, otherIndex⟩
+    change digits (boundary terms j + (p - boundary terms j)) =
+      (decimal (terms j))[p - boundary terms j] at read
+    change witness (boundary other j + (p - boundary terms j)) =
+      (decimal (other j))[p - boundary terms j] at otherRead
+    rw [show boundary terms j + (p - boundary terms j) = p by omega] at read
+    rw [← sameBoundary, show boundary terms j + (p - boundary terms j) = p by omega] at otherRead
+    exact read.trans (by simpa [same] using otherRead.symm)
+  have legal : LocalDigits.LeastCopy digits := by
+    apply (LocalDigits.leastCopy_iff_checksAt digits).mpr
+    intro i
+    obtain ⟨other, admit, agree⟩ := extendible (i + 1)
+    obtain ⟨witness, witnessLegal, witnessWords⟩ := admit.2.2.2
+    have before : i < boundary terms (i + 1) := Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (grows _)
+    have agreeDigits (j : ℕ) (hi : j ≤ i) :=
+      agreesBefore other witness (i + 1) agree witnessWords j (Nat.lt_of_le_of_lt hi before)
+    apply (LocalDigits.checksAt_congr witness digits i (fun j _ => (witnessLegal j).1)
+      (fun j hj => (agreeDigits j hj.le).symm ▸ (witnessLegal j).1)
+      (fun j hj _ => (agreeDigits j hj).symm)).mp
+    exact (LocalDigits.leastCopy_iff_checksAt witness).mp witnessLegal i
+  exact ⟨first, positive, injective, digits, legal, written⟩
+
 end AdmissibleTail
