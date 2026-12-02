@@ -123,6 +123,7 @@ structure PolicyRow where
 structure PolicyDiagram where
   root : Nat
   rows : Array PolicyRow
+  smallestFirst : Bool := false
 
 private def readPolicyChildren (bound : Nat) :
     Nat → Nat → List Nat → Array Nat → Option (Array Nat × List Nat)
@@ -153,12 +154,13 @@ private def readPolicyRows (bound : Nat) :
   | _ + 1, [], _ => none
 
 /-- Read the native sparse policy format after unsigned-varint decoding. -/
-def decodePolicy : List Nat → Option PolicyDiagram
+def decodePolicy (tokens : List Nat) (smallestFirst : Bool := false) : Option PolicyDiagram :=
+  match tokens with
   | 11 :: root :: count :: tokens => do
     let bound := 11 + count
     if 0 < root && root ≤ bound then
       let rows ← readPolicyRows bound count tokens #[]
-      return ⟨root, rows⟩
+      return ⟨root, rows, smallestFirst⟩
     else none
   | _ => none
 
@@ -177,8 +179,31 @@ def PolicyDiagram.labelFrom (policy : PolicyDiagram) :
           policy.labelFrom ref state.2
         else 0
 
+private def policyFields : {depth : Nat} → Fields digitWidth depth → Array Nat
+  | 0, _ => #[]
+  | _ + 1, state => (policyFields state.2).push state.1.val
+
+private def PolicyDiagram.labelAscendingFrom (policy : PolicyDiagram) (fields : Array Nat) :
+    Nat → Nat → Nat → Nat
+  | 0, _, ref => if ref ≤ 11 then ref else 0
+  | fuel + 1, minimum, ref =>
+    if ref ≤ 11 then ref
+    else match policy.rows[ref - 12]? with
+      | none => 0
+      | some row =>
+        if minimum ≤ row.digit.val then
+          match fields[row.digit.val]? with
+          | none => 0
+          | some field => policy.labelAscendingFrom fields fuel (row.digit.val + 1)
+              (row.children[field]?.getD 0)
+        else 0
+
+def PolicyDiagram.label (policy : PolicyDiagram) (state : Context) : Nat :=
+  if policy.smallestFirst then policy.labelAscendingFrom (policyFields state) 10 0 policy.root
+  else policy.labelFrom policy.root state
+
 def PolicyDiagram.choose (policy : PolicyDiagram) (state : Context) : Option (Fin 10) :=
-  let label := policy.labelFrom policy.root state
+  let label := policy.label state
   if lower : 2 ≤ label then
     if upper : label ≤ 11 then some ⟨label - 2, by omega⟩ else none
   else none

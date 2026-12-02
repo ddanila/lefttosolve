@@ -1866,3 +1866,18 @@ the policy had 12,263 nodes and 181,747 sparse bytes, down from
 all 2,703,421 starts under this ordering, with the same maximum
 of 25 moves. This ordering needs a corresponding Lean
 evaluator and has not yet been packaged.
+
+The combined executable Lean check built the live diagram from
+the original reachable-domain file and accepted the original
+policy in 438.21 seconds under the 7 GiB cgroup cap. Process RSS
+peaked at 7,624,656 KiB including shared mappings. This is an
+executable result for the policy and live construction. Domain
+closure and the concrete Boolean result still need kernel checks.
+
+Lean's policy evaluator now also supports smallest-field-first
+diagrams. The kernel accepted examples of both orders and
+rejected a cycle and a mismatch between the diagram and the
+selected order. Executable Lean decoded the 181,752-byte
+ascending export and confirmed that it reset a sampled nonzero
+context in one move. Its SHA-256 is
+`f0fd92250a0dbe4d74f80202df44d29f6eed9fc59020b6ab1155aaec5067e268`.
