@@ -2590,3 +2590,8 @@ two proves that total 17,496 does not have diameter at most nine.
 Lean checked the branches and assembly under the 6 GiB cap. Append
 the fragment after TupleReachability.lean with its usual dependencies.
 The upper bound at 17,496 remains open in Lean.
+
+[DepthEightLowFamily0Prefix3840.lean](depth-seven-family-one/DepthEightLowFamily0Prefix3840.lean)
+combines the verified first 3,840 nodes of the lower-range family
+into one Lean theorem. The final assembly can use this theorem and
+the checks for nodes 3,840 through 4,258.
