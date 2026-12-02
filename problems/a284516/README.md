@@ -828,3 +828,12 @@ recorded run and that infinitely many long accepted values with a
 nonzero-leading route from their common destination yield the
 `ManyTerms` hypothesis used for recurrence. Lean checked these
 bridges with only standard axioms.
+
+The corrected-domain coverage theorem now passes in Lean,
+conditional on certificate acceptance and an earliest admissible
+sequence. Repeated term boundaries supply infinitely many candidates
+that reach reset. Pumping at reset then makes each possible term's
+witness boundary recur, where the greedy rule forces the term to
+appear. The initial value one is covered directly. The remaining
+proof obligations are existence of an earliest admissible sequence
+and kernel evaluation of the concrete certificate.
