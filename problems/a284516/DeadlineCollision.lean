@@ -146,38 +146,67 @@ private def visitViable (fuel : Nat) (choose : Context → Option (Fin 10)) (sta
   if viable fuel state then (cachedPolicyRun choose 25 state cache).map Prod.snd
   else some cache
 
-/-- Check reset success only for contexts with a collision-free continuation. -/
-def checkViableChoice (tables : Tables) (root fuel : Nat) (choose : Context → Option (Fin 10)) : Bool :=
-  (foldDiagramStates tables 10 root (visitViable fuel choose) {}).isSome
+/-- Check a subtree whose remaining fields complete the fixed prefix. -/
+def checkViableBranch (child : Nat → Nat → Nat → Nat) (depth root fuel : Nat) (choose : Context → Option (Fin 10))
+    (complete : Fields digitWidth depth → Context) : Bool :=
+  (foldDiagramStatesWith child depth root (fun state => visitViable fuel choose (complete state)) {}).isSome
 
-theorem checkViableChoice_sound (tables : Tables) (root fuel : Nat) (choose : Context → Option (Fin 10))
-    (accepted : checkViableChoice tables root fuel choose = true)
-    (state : Context) (member : tables.eval root state = true)
-    (eligible : viable fuel state = true) : policySucceeds choose 25 state = true := by
-  let visit := visitViable fuel choose
-  change (foldDiagramStates tables 10 root visit {}).isSome = true at accepted
-  cases run : foldDiagramStates tables 10 root visit {} with
+theorem checkViableBranch_sound (tables : Tables) (depth root fuel : Nat)
+    (child : Nat → Nat → Nat → Nat)
+    (agrees : ∀ layer < depth, ∀ id field, child layer id field = tables.child layer id field)
+    (choose : Context → Option (Fin 10)) (complete : Fields digitWidth depth → Context)
+    (accepted : checkViableBranch child depth root fuel choose complete = true)
+    (state : Fields digitWidth depth) (member : tables.eval root state = true)
+    (eligible : viable fuel (complete state) = true) :
+    policySucceeds choose 25 (complete state) = true := by
+  let visit s := visitViable fuel choose (complete s)
+  change (foldDiagramStatesWith child depth root visit {}).isSome = true at accepted
+  cases run : foldDiagramStatesWith child depth root visit {} with
   | none => simp [run] at accepted
   | some finish =>
     have initial : ({} : PolicyCache).Verified choose := by
       intro source distance found
       simp [PolicyCache.lookup] at found
     have step s before after (ready : before.Verified choose) (passed : visit s before = some after) :
-        after.Verified choose ∧ (viable fuel s = true → policySucceeds choose 25 s = true) := by
-      by_cases good : viable fuel s = true
-      · cases result : cachedPolicyRun choose 25 s before with
+        after.Verified choose ∧
+          (viable fuel (complete s) = true → policySucceeds choose 25 (complete s) = true) := by
+      by_cases good : viable fuel (complete s) = true
+      · cases result : cachedPolicyRun choose 25 (complete s) before with
         | none => simp [visit, visitViable, good, result] at passed
         | some found =>
           obtain ⟨distance, updated⟩ := found
           have same : updated = after := by simpa [visit, visitViable, good, result] using passed
           subst after
           obtain ⟨within, success, verified⟩ :=
-            cachedPolicyRun_sound choose 25 s before updated distance ready result
-          exact ⟨verified, fun _ => policySucceeds_mono choose s within success⟩
+            cachedPolicyRun_sound choose 25 (complete s) before updated distance ready result
+          exact ⟨verified, fun _ => policySucceeds_mono choose (complete s) within success⟩
       · have same : before = after := by simpa [visit, visitViable, good] using passed
         subst after
         exact ⟨ready, fun h => (good h).elim⟩
-    exact (foldDiagramStates_sound tables 10 root visit _ _ step {} finish initial run).2 state member eligible
+    exact (foldDiagramStatesWith_sound tables child depth root agrees visit _ _ step {} finish initial run).2
+      state member eligible
+
+/-- Coverage of each child gives coverage of the parent without sharing their caches. -/
+theorem policyCoverage_of_children (tables : Tables) (depth root fuel : Nat)
+    (choose : Context → Option (Fin 10)) (complete : Fields digitWidth (depth + 1) → Context)
+    (verified : ∀ (field : Fin (digitWidth depth)) (tail : Fields digitWidth depth),
+      tables.eval (tables.child depth root field.val) tail = true →
+      viable fuel (complete (field, tail)) = true → policySucceeds choose 25 (complete (field, tail)) = true)
+    (state : Fields digitWidth (depth + 1)) (member : tables.eval root state = true)
+    (eligible : viable fuel (complete state) = true) :
+    policySucceeds choose 25 (complete state) = true :=
+  verified state.1 state.2 member eligible
+
+/-- Check reset success only for contexts with a collision-free continuation. -/
+def checkViableChoice (tables : Tables) (root fuel : Nat) (choose : Context → Option (Fin 10)) : Bool :=
+  checkViableBranch tables.child 10 root fuel choose id
+
+theorem checkViableChoice_sound (tables : Tables) (root fuel : Nat) (choose : Context → Option (Fin 10))
+    (accepted : checkViableChoice tables root fuel choose = true)
+    (state : Context) (member : tables.eval root state = true)
+    (eligible : viable fuel state = true) : policySucceeds choose 25 state = true :=
+  checkViableBranch_sound tables 10 root fuel tables.child (fun _ _ _ _ => rfl)
+    choose id accepted state member eligible
 
 def checkViablePolicy (tables : Tables) (root fuel : Nat) (policy : PolicyDiagram) : Bool :=
   checkViableChoice tables root fuel policy.choose

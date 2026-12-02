@@ -2350,3 +2350,22 @@ bytes, so those packets keep their simple array. The
 518,287-byte assembly with grouped domain and dictionary
 packets is running with an axiom audit after the closure
 proof.
+
+The grouped-domain assembly with the old flat slot dictionary
+was OOM-killed after 3 minutes 28.40 seconds at 7 GiB. The
+first kernel check of a policy subtree used the array-based
+table traversal and was OOM-killed after 22.73 seconds at 7 GiB
+even though the subtree had just one accepted context.
+After replacing the array traversal with indexed child
+lookups, `lean -j1 BranchProbe.lean` still reached the 7 GiB
+cap in the three-context subtree with `decide +kernel`.
+The branch soundness and composition lemmas compiled.
+The capped `lean -j1 PackedCollisionResetGroupedDictionary.lean`
+run was OOM-killed after 3 minutes 34.42 seconds at 7 GiB,
+before reaching the axiom audit.
+The branch verifier can start at any residual root with a
+fixed prefix. Its soundness proof relates direct child
+lookups to the original tables, and the child coverage
+lemma combines independently checked branches without
+sharing caches. Lean kernel-checked the reset-state branch
+and audited the two lemmas with standard axioms only.

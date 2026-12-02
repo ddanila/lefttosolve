@@ -556,14 +556,17 @@ theorem checkDiagramStates_sound (tables : Tables) (depth root : Nat)
     exact ih _ _ child tail member
 
 /-- Visit accepted contexts, threading the successful visitor's state. -/
-def foldDiagramStates (tables : Tables) {α : Type} :
+def foldDiagramStatesWith (child : Nat → Nat → Nat → Nat) {α : Type} :
     (depth : Nat) → Nat → (Fields digitWidth depth → α → Option α) → α → Option α
   | 0, root, visit, acc => if root = 1 then visit PUnit.unit acc else some acc
   | depth + 1, root, visit, acc =>
     if root = 0 then some acc else
       (List.finRange (digitWidth depth)).foldlM (fun current field =>
-        foldDiagramStates tables depth (tables.child depth root field.val)
+        foldDiagramStatesWith child depth (child depth root field.val)
           (fun tail => visit (field, tail)) current) acc
+
+def foldDiagramStates (tables : Tables) {α : Type} :=
+  foldDiagramStatesWith (α := α) tables.child
 
 private theorem foldVisits_sound {α β : Type} (fields : List β)
     (visit : α → β → Option α) (inv : α → Prop) (valid : β → Prop)
@@ -588,42 +591,57 @@ private theorem foldVisits_sound {α β : Type} (fields : List β)
       · exact checked.2
       · exact lower.2 current inRest
 
+theorem foldDiagramStatesWith_sound (tables : Tables) (child : Nat → Nat → Nat → Nat)
+    {α : Type} (depth root : Nat)
+    (agrees : ∀ layer < depth, ∀ id field, child layer id field = tables.child layer id field)
+    (visit : Fields digitWidth depth → α → Option α) (inv : α → Prop)
+    (valid : Fields digitWidth depth → Prop)
+    (step : ∀ s a b, inv a → visit s a = some b → inv b ∧ valid s)
+    (start finish : α) (initial : inv start)
+    (pass : foldDiagramStatesWith child depth root visit start = some finish) :
+    inv finish ∧ ∀ s, tables.eval root s = true → valid s := by
+  induction depth generalizing root start finish with
+  | zero =>
+    by_cases active : root = 1
+    · have checked := step PUnit.unit start finish initial
+        (by simpa [foldDiagramStatesWith, active] using pass)
+      refine ⟨checked.1, ?_⟩
+      intro state _
+      cases state
+      exact checked.2
+    · have same : start = finish := by simpa [foldDiagramStatesWith, active] using pass
+      subst finish
+      exact ⟨initial, fun _ member => (active (beq_iff_eq.mp member)).elim⟩
+  | succ depth ih =>
+    by_cases empty : root = 0
+    · have same : start = finish := by simpa [foldDiagramStatesWith, empty] using pass
+      subst finish
+      refine ⟨initial, ?_⟩
+      intro state member
+      rw [empty, tables.eval_zero (depth + 1) state] at member
+      contradiction
+    rw [foldDiagramStatesWith, if_neg empty] at pass
+    simp only [agrees depth (Nat.lt_succ_self _)] at pass
+    have checked := foldVisits_sound _ _ inv
+      (fun field => ∀ tail, tables.eval (tables.child depth root field.val) tail = true →
+        valid (field, tail))
+      (fun a field b ready passed =>
+        ih _ (fun layer low => agrees layer (Nat.lt_succ_of_lt low)) _ _
+          (fun s x y => step (field, s) x y) a b ready passed)
+      start finish initial pass
+    refine ⟨checked.1, ?_⟩
+    rintro ⟨head, tail⟩ member
+    exact checked.2 head (List.mem_finRange head) tail member
+
 theorem foldDiagramStates_sound (tables : Tables) {α : Type} (depth root : Nat)
     (visit : Fields digitWidth depth → α → Option α) (inv : α → Prop)
     (valid : Fields digitWidth depth → Prop)
     (step : ∀ s a b, inv a → visit s a = some b → inv b ∧ valid s)
     (start finish : α) (initial : inv start)
     (pass : foldDiagramStates tables depth root visit start = some finish) :
-    inv finish ∧ ∀ s, tables.eval root s = true → valid s := by
-  induction depth generalizing root start finish with
-  | zero =>
-    by_cases active : root = 1
-    · have checked := step PUnit.unit start finish initial
-        (by simpa [foldDiagramStates, active] using pass)
-      refine ⟨checked.1, ?_⟩
-      intro state _
-      cases state
-      exact checked.2
-    · have same : start = finish := by simpa [foldDiagramStates, active] using pass
-      subst finish
-      exact ⟨initial, fun _ member => (active (beq_iff_eq.mp member)).elim⟩
-  | succ depth ih =>
-    by_cases empty : root = 0
-    · have same : start = finish := by simpa [foldDiagramStates, empty] using pass
-      subst finish
-      refine ⟨initial, ?_⟩
-      intro state member
-      rw [empty, tables.eval_zero (depth + 1) state] at member
-      contradiction
-    rw [foldDiagramStates, if_neg empty] at pass
-    have checked := foldVisits_sound _ _ inv
-      (fun field => ∀ tail, tables.eval (tables.child depth root field.val) tail = true →
-        valid (field, tail))
-      (fun a field b ready passed => ih _ _ _ (fun s x y => step (field, s) x y) a b ready passed)
-      start finish initial pass
-    refine ⟨checked.1, ?_⟩
-    rintro ⟨head, tail⟩ member
-    exact checked.2 head (List.mem_finRange head) tail member
+    inv finish ∧ ∀ s, tables.eval root s = true → valid s :=
+  foldDiagramStatesWith_sound tables tables.child depth root (fun _ _ _ _ => rfl)
+    visit inv valid step start finish initial pass
 
 def checkCachedPolicy (tables : Tables) (root : Nat) (policy : PolicyDiagram) : Bool :=
   (foldDiagramStates tables 10 root
