@@ -1312,3 +1312,14 @@ the sorted local data let all three checks finish in 12.75 seconds
 at 1,402,812 KiB peak RSS. The concrete local lookups were generated
 from the table and indexes. Proving all their agreements with the
 full data and packaging the remaining fragments are still required.
+
+`RowBlock.lookup` records each row block's size separately so a
+lookup can skip blocks without loading their rows. Lean proves
+agreement with the full table from the block lengths and the
+equation joining the blocks into the layer. The concrete instance
+covers every reference and field of layer five, using its 31 blocks
+and 1,939 original rows. It checked in 19.64 seconds at 1,629,160 KiB
+peak RSS. The kernel run that used these blocks directly for the
+middle-layer fragment checks was terminated without a result.
+The faster sparse lookup from the preceding experiment still needs
+concrete agreement proofs, as do the lower-index lookups.

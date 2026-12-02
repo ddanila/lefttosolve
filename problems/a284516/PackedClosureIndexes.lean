@@ -191,6 +191,52 @@ theorem checkSlotsWith_eq (tables : Tables) (lookup : Nat → Nat → Nat) (chos
     rw [agree i target member (offset + i.val) (Or.inl rfl),
       agree i target member target (Or.inr rfl)]
 
+/-- Store the length separately so lookup can skip a block without loading its rows. -/
+structure RowBlock where
+  size : Nat
+  load : Unit → Array (Array Nat)
+
+def RowBlock.lookup : List RowBlock → Nat → Option (Array Nat)
+  | [], _ => none
+  | block :: rest, index =>
+    if index < block.size then (block.load ())[index]?
+    else RowBlock.lookup rest (index - block.size)
+
+theorem RowBlock.lookup_eq (blocks : List RowBlock) (index : Nat)
+    (sizes : ∀ b ∈ blocks, (b.load ()).size = b.size) :
+    RowBlock.lookup blocks index = chunkedRow (blocks.map fun b => b.load ()) index := by
+  induction blocks generalizing index with
+  | nil => rfl
+  | cons block rest ih =>
+    have size := sizes block (List.mem_cons_self ..)
+    simp only [RowBlock.lookup, List.map_cons, chunkedRow, size]
+    split
+    · rfl
+    · exact ih _ (fun b member => sizes b (List.mem_cons_of_mem _ member))
+
+def RowBlock.child (blocks : List RowBlock) (ref field : Nat) : Nat :=
+  if ref = 0 then 0 else
+    ((RowBlock.lookup blocks (ref - 1)).getD #[])[field]?.getD 0
+
+theorem RowBlock.child_eq (tables : Tables) (depth : Nat) (blocks : List RowBlock)
+    (sizes : ∀ b ∈ blocks, (b.load ()).size = b.size)
+    (layerRead : tables[depth]? = some ((blocks.map fun b => b.load ()).foldl (· ++ ·) #[]))
+    (ref field : Nat) :
+    RowBlock.child blocks ref field = tables.child depth ref field := by
+  rw [Tables.child_of_chunks tables depth ref field _ layerRead]
+  by_cases zero : ref = 0
+  · simp [RowBlock.child, chunkedRowForRef, zero]
+  · simp [RowBlock.child, chunkedRowForRef, zero, RowBlock.lookup_eq blocks _ sizes]
+
+theorem checkSlots_blocks (tables : Tables) (chosen : Fin 10) (lower : Nat → Nat → Bool)
+    (depth offset : Nat) (slots : PairIndex) (blocks : List RowBlock)
+    (sizes : ∀ b ∈ blocks, (b.load ()).size = b.size)
+    (layerRead : tables[depth]? = some ((blocks.map fun b => b.load ()).foldl (· ++ ·) #[])) :
+    checkSlotsWith (RowBlock.child blocks) chosen lower depth offset slots =
+      checkSlots tables chosen lower depth offset slots :=
+  checkSlotsWith_eq tables _ chosen lower depth offset slots
+    (fun _ _ _ ref _ => RowBlock.child_eq tables depth blocks sizes layerRead ref)
+
 theorem checkSlots_sound (tables : Tables) (chosen : Fin 10) (lower : Nat → Nat → Bool)
     (depth offset : Nat) (slots : PairIndex) (pass : checkSlots tables chosen lower depth offset slots = true)
     (i : Fin slots.size) (target : Nat) (member : target ∈ slots[i]) :
