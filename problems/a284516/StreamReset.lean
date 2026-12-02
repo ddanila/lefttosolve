@@ -387,4 +387,20 @@ theorem loop_of_equal_context (digits : ℕ → ℕ) (legal : LeastCopy digits)
     rw [show start + (finish - start) = finish by omega, same] at result
     exact result
 
+/-- A long word accepted at two checked prefixes ends in the same context. -/
+theorem long_word_destination (word : List (Fin 10)) (long : 20 ≤ word.length)
+    (left right : ℕ → ℕ) (n m : ℕ)
+    (checkedLeft : ∀ i < n, ChecksAt left i) (checkedRight : ∀ i < m, ChecksAt right i)
+    (destLeft destRight : Context)
+    (acceptedLeft : CertificateReset.follow word (context left n) = some destLeft)
+    (acceptedRight : CertificateReset.follow word (context right m) = some destRight) :
+    destLeft = destRight := by
+  rw [← (writeWord_checked left n word destLeft checkedLeft acceptedLeft).2,
+    ← (writeWord_checked right m word destRight checkedRight acceptedRight).2]
+  apply context_last_twenty _ _ _ _ (by omega) (by omega)
+  intro age positive bounded
+  have leftIndex : n + word.length - age = n + (word.length - age) := by omega
+  have rightIndex : m + word.length - age = m + (word.length - age) := by omega
+  simp [writeWord, leftIndex, rightIndex]
+
 end StreamReset

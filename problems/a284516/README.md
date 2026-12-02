@@ -759,3 +759,10 @@ many such values from a repeated term-boundary context to reset.
 Lean checked these results with only standard axioms. The next
 coverage step is to show that a sufficiently long word has the same
 destination from every context that accepts it.
+
+The packed context depends only on the last twenty available
+digits, even at boundaries in streams of different lengths.
+Consequently, a word of at least twenty digits that is accepted
+at two checked prefixes reaches exactly the same packed context
+at both. Lean verified the suffix and destination theorems
+with only standard axioms.
