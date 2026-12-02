@@ -389,3 +389,12 @@ union of predecessor diagrams for a list of choices accepts a
 state exactly when some choice leads to an accepted target.
 Lean 4.33.1 checked these theorems with only the standard axioms
 `propext`, `Classical.choice`, and `Quot.sound`.
+
+The Lean file also reads the exported certificate's ten layers and
+proves that direct row lookup agrees with expanding the shared
+diagram into a tree. A local Lean evaluation decoded the actual
+5,110-row certificate with root 1 and rejected both truncation and
+trailing bytes. Lean 4.33.1 checked the lookup equivalence using
+only `propext`, `Classical.choice`, and `Quot.sound`. The decoder
+evaluation checks the binary format. It does not certify the
+finite set inclusion in the kernel.

@@ -118,4 +118,63 @@ theorem Diagram.eval_pre_iff {n : ℕ} (target : Diagram width n)
       · exact Or.inl path
       · exact Or.inr ⟨choice, member, path⟩
 
+
+abbrev Tables := Array (Array (Array ℕ))
+
+/-- References are one-based within a layer. Zero denotes the empty set. -/
+def Tables.child (tables : Tables) (layer id field : ℕ) : ℕ :=
+  if id = 0 then 0 else
+    let rows := tables[layer]?.getD #[]
+    let row := rows[id - 1]?.getD #[]
+    row[field]?.getD 0
+
+def Tables.eval {width : ℕ → ℕ} (tables : Tables) :
+    {n : ℕ} → ℕ → Fields width n → Bool
+  | 0, id, _ => id == 1
+  | n + 1, id, state =>
+    tables.eval (tables.child n id state.1.val) state.2
+
+def Tables.expand (width : ℕ → ℕ) (tables : Tables) : (n : ℕ) → ℕ → Diagram width n
+  | 0, id => if id == 1 then .accept else .empty
+  | n + 1, id => .branch fun field => tables.expand width n (tables.child n id field.val)
+
+theorem Tables.eval_expand (tables : Tables) (n id : ℕ) (state : Fields width n) :
+    (tables.expand width n id).eval state = tables.eval id state := by
+  induction n generalizing id with
+  | zero =>
+    simp only [Tables.expand, Tables.eval]
+    split <;> simp_all [Diagram.eval]
+  | succ n ih =>
+    obtain ⟨head, tail⟩ := state
+    simp only [Tables.expand, Tables.eval, Diagram.eval]
+    exact ih _ _
+
+def word16 (bytes : ByteArray) (offset : ℕ) : Option ℕ := do
+  let low ← bytes[offset]?
+  let high ← bytes[offset + 1]?
+  pure (low.toNat + 256 * high.toNat)
+
+/-- Decode the ten-layer little-endian certificate emitted by check_reset. -/
+def decodeCertificate (bytes : ByteArray) : Option (Tables × ℕ) := do
+  let mut offset := 0
+  let mut tables := #[]
+  let mut previousRows := 1
+  for layer in [:10] do
+    let count ← word16 bytes offset
+    offset := offset + 2
+    let mut rows := #[]
+    for _ in [:count] do
+      let mut children := #[]
+      for _ in [:2 * layer + 3] do
+        let child ← word16 bytes offset
+        guard (child ≤ previousRows)
+        children := children.push child
+        offset := offset + 2
+      rows := rows.push children
+    tables := tables.push rows
+    previousRows := count
+  let root ← word16 bytes offset
+  guard (0 < root ∧ root ≤ previousRows ∧ offset + 2 = bytes.size)
+  pure (tables, root)
+
 end DiagramPreimage
