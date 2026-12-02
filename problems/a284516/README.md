@@ -1525,5 +1525,8 @@ kernel checked a concrete merge for two reset words at coordinate
 nine. Iterating this transformation in the compiled verifier
 reduced the 49,709 maximal products to 19,490, and the resulting
 union still covered the 10-step live set. The run took 19.30 seconds
-at 675,304 KiB peak RSS. The merged products still need a compact
-Lean certificate for the merge sequence and final inclusion.
+at 675,304 KiB peak RSS. The verifier now records 30,219 merges
+in suffix-tree leaf order. Encoding their coordinates and backward
+references takes 193,385 varint bytes. Lean proves that every box
+accepted by the replay checker is covered by the original word boxes.
+The full merge sequence and final inclusion still need kernel checks.

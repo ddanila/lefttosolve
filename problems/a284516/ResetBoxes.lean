@@ -106,6 +106,79 @@ theorem checkMerge_sound (coordinate : Nat) (left right : Box) (n : Nat)
   simp only [Bool.or_eq_true, beq_iff_eq, other, false_or] at layer
   exact beq_iff_eq.mp ((List.all_eq_true.mp layer) field (List.mem_finRange field))
 
+structure MergeStep where
+  coordinate : Nat
+  left : Nat
+  right : Nat
+
+def MergeStep.run (step : MergeStep) (boxes : Array Box) : Option (Array Box) := do
+  let left ← boxes[step.left]?
+  let right ← boxes[step.right]?
+  if checkMerge step.coordinate left right 10 then
+    some (boxes.push (mergeAt step.coordinate left right))
+  else none
+
+def HasWitness (words : List (List (Fin 10))) (box : Box) : Prop :=
+  ∀ state : Context, accepts box state = true →
+    ∃ word ∈ words, accepts (forWord word) state = true
+
+private theorem MergeStep.run_sound (step : MergeStep) (boxes result : Array Box)
+    (words : List (List (Fin 10)))
+    (initial : ∀ box ∈ boxes, HasWitness words box)
+    (pass : step.run boxes = some result) :
+    ∀ box ∈ result, HasWitness words box := by
+  unfold MergeStep.run at pass
+  cases hl : boxes[step.left]? with
+  | none => simp [hl] at pass
+  | some left =>
+    cases hr : boxes[step.right]? with
+    | none => simp [hl, hr] at pass
+    | some right =>
+      simp only [hl, hr] at pass
+      by_cases good : checkMerge step.coordinate left right 10 = true
+      · have resultEq : some (boxes.push (mergeAt step.coordinate left right)) = some result := by
+          simpa [good] using pass
+        cases resultEq
+        intro box member
+        rw [Array.mem_push] at member
+        rcases member with old | rfl
+        · exact initial box old
+        · intro state accepted
+          rw [checkMerge_sound step.coordinate left right 10 good state, Bool.or_eq_true] at accepted
+          rcases accepted with acceptsLeft | acceptsRight
+          · exact initial left (Array.mem_iff_getElem?.mpr ⟨step.left, hl⟩) state acceptsLeft
+          · exact initial right (Array.mem_iff_getElem?.mpr ⟨step.right, hr⟩) state acceptsRight
+      · simp [good] at pass
+
+private def runMerges (steps : List MergeStep) (boxes : Array Box) : Option (Array Box) :=
+  steps.foldlM (fun current step => step.run current) boxes
+
+def replayMerges (words : List (List (Fin 10))) (steps : List MergeStep) : Option (Array Box) :=
+  runMerges steps (words.toArray.map forWord)
+
+theorem replayMerges_sound (words : List (List (Fin 10))) (steps : List MergeStep)
+    (result : Array Box) (pass : replayMerges words steps = some result) :
+    ∀ box ∈ result, HasWitness words box := by
+  have invariant (steps : List MergeStep) (start : Array Box)
+      (witnesses : ∀ box ∈ start, HasWitness words box)
+      (ok : runMerges steps start = some result) : ∀ box ∈ result, HasWitness words box := by
+    induction steps generalizing start with
+    | nil =>
+      change some start = some result at ok
+      cases ok
+      exact witnesses
+    | cons step rest ih =>
+      change (step.run start >>= runMerges rest) = some result at ok
+      cases transition : step.run start with
+      | none => simp [transition] at ok
+      | some next =>
+        rw [transition] at ok
+        exact ih next (step.run_sound start next words witnesses transition) ok
+  apply invariant steps _ _ pass
+  intro box member state accepted
+  obtain ⟨word, present, rfl⟩ := Array.mem_map.mp member
+  exact ⟨word, List.mem_toArray.mp present, accepted⟩
+
 /-- Test product containment one field at a time. -/
 def contains (outer inner : Box) : Nat → Bool
   | 0 => true

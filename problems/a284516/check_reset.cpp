@@ -203,7 +203,8 @@ struct RankDiagram {
 };
 
 std::vector<unsigned> encode_reset_words(const std::vector<State> &steps,
-                                         const std::vector<bool> &selected) {
+                                         const std::vector<bool> &selected,
+                                         std::vector<std::uint32_t> &leaves) {
     auto keep = selected;
     std::vector<std::array<std::uint32_t, count>> children(steps.size());
     for (std::size_t id = steps.size(); --id > 0;) {
@@ -215,6 +216,7 @@ std::vector<unsigned> encode_reset_words(const std::vector<State> &steps,
     }
 
     std::vector<unsigned> tokens;
+    if (selected[0]) leaves.push_back(0);
     unsigned previous_depth = 0;
     auto visit = [&](auto &&recurse, std::uint32_t parent, unsigned depth) -> void {
         for (unsigned digit = 0; digit < count; ++digit) {
@@ -222,6 +224,7 @@ std::vector<unsigned> encode_reset_words(const std::vector<State> &steps,
             if (!child) continue;
             const auto popped = previous_depth + 1 - depth;
             tokens.push_back(20 * popped + 2 * digit + unsigned(selected[child]));
+            if (selected[child]) leaves.push_back(child);
             previous_depth = depth;
             recurse(recurse, child, depth + 1);
         }
@@ -309,33 +312,59 @@ bool measure_reset_words(const std::vector<State> &states,
     std::vector<bool> selected;
     selected.reserve(boxes.size());
     for (const auto &box : boxes) selected.push_back(retained.contains(box));
-    const auto tokens = encode_reset_words(steps, selected);
+    std::vector<std::uint32_t> leaves;
+    const auto tokens = encode_reset_words(steps, selected, leaves);
     std::size_t bytes = 0;
     for (auto token : tokens) bytes += 1 + (token >= 128);
     std::printf("shared suffix tree: %zu nonempty nodes, %zu varint bytes\n",
                 tokens.size(), bytes);
-    auto merged = maximal;
+    using Product = std::pair<Box, std::uint32_t>;
+    std::vector<Product> merged;
+    for (auto leaf : leaves) merged.emplace_back(boxes[leaf], merged.size());
+    std::vector<std::array<unsigned, 3>> merges;
+    auto next_id = static_cast<std::uint32_t>(merged.size());
     bool changed;
     do {
         changed = false;
         for (int layer = count - 1; layer >= 0; --layer) {
-            std::map<Box, unsigned> groups;
-            for (auto box : merged) {
+            std::map<Box, std::pair<unsigned, std::uint32_t>> groups;
+            for (auto [box, id] : merged) {
                 const auto mask = box[layer];
                 box[layer] = 0;
-                groups[box] |= mask;
+                auto [entry, fresh] = groups.try_emplace(box, mask, id);
+                if (fresh) continue;
+                auto &[current, previous] = entry->second;
+                if ((current | mask) == current) continue;
+                if ((current | mask) == mask) {
+                    current = mask;
+                    previous = id;
+                    continue;
+                }
+                merges.push_back({unsigned(layer), next_id - previous, next_id - id});
+                current |= mask;
+                previous = next_id++;
             }
             if (groups.size() == merged.size()) continue;
             changed = true;
             merged.clear();
-            for (const auto &[key, mask] : groups) {
+            for (const auto &[key, value] : groups) {
                 auto box = key;
-                box[layer] = mask;
-                merged.push_back(box);
+                box[layer] = value.first;
+                merged.emplace_back(box, value.second);
             }
         }
     } while (changed);
+    std::size_t merge_bytes = 0;
+    for (const auto &step : merges)
+        for (auto value : step) {
+            do {
+                ++merge_bytes;
+                value >>= 7;
+            } while (value);
+        }
     std::printf("products after merging one field at a time: %zu\n", merged.size());
+    std::printf("merge steps: %zu, %zu varint bytes with backwards references\n",
+                merges.size(), merge_bytes);
     Diagram products;
     auto domain = reachable_diagram(products, states);
     auto live = domain;
@@ -355,7 +384,7 @@ bool measure_reset_words(const std::vector<State> &states,
         return products.intern(layer, row);
     };
     for (std::size_t i = 0; i < merged.size(); ++i) {
-        const auto covered = restrict_box(restrict_box, count - 1, domain, merged[i]);
+        const auto covered = restrict_box(restrict_box, count - 1, domain, merged[i].first);
         reset_union = products.apply(reset_union, covered, Diagram::unite);
         if (i % 256 == 255) products.compact(domain, live, reset_union);
     }
