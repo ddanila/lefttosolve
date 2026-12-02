@@ -338,3 +338,26 @@ The symbolic C++ run passed, producing 707,567 diagram nodes
 across the intermediate operations. Only the starting diagram
 would need to be embedded as certificate data. A Lean
 implementation and its resource measurements are still pending.
+
+## Certificate export and replay
+
+```sh
+./check_reset --export-certificate reachable.bin
+./check_reset --check-certificate reachable.bin
+```
+
+The first command builds the graph and writes the starting layered
+diagram. The second runs the symbolic check from that file without
+reconstructing the graph. The binary format uses little-endian
+16-bit words. Each of the ten layers, in increasing digit order,
+starts with its row count. A row for digit `d` has `2d+3` children.
+Child zero means the empty set, and positive children index
+the preceding layer, except at the bottom where 1 is the true
+terminal. One final word gives the root at layer 9.
+
+The generated file is 128,830 bytes and has SHA-256
+`367a0bc2b6d458975f056f05c64579d11a4d419e977ed1a644eab3979f2fbf88`.
+It would occupy 171,776 bytes in Base64 before surrounding Lean
+source. The replay passed in 4.34 seconds at 158,044 KiB RSS.
+The reader rejected both a truncated file and a file with trailing
+data. The C++ replay leaves the kernel implementation outstanding.

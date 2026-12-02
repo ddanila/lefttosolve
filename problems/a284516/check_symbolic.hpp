@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <fstream>
 #include <map>
 
 struct Diagram {
@@ -104,8 +105,7 @@ struct Diagram {
     }
 };
 
-bool check_symbolic(const std::vector<State> &states) {
-    Diagram diagram;
+Diagram::Id reachable_diagram(Diagram &diagram, const std::vector<State> &states) {
     std::vector<State> grouped_states;
     grouped_states.reserve(states.size());
     for (auto state : states) {
@@ -118,7 +118,10 @@ bool check_symbolic(const std::vector<State> &states) {
         grouped_states.push_back(grouped);
     }
     std::sort(grouped_states.begin(), grouped_states.end());
-    const auto reachable = diagram.build(9, grouped_states.begin(), grouped_states.end());
+    return diagram.build(9, grouped_states.begin(), grouped_states.end());
+}
+
+bool check_symbolic(Diagram &diagram, Diagram::Id reachable) {
     std::printf("reachable nodes %zu\n", diagram.nodes());
 
     Diagram::Id universe = 1;
@@ -145,4 +148,59 @@ bool check_symbolic(const std::vector<State> &states) {
     }
     std::printf("total nodes after 25 rounds: %zu\n", diagram.nodes());
     return diagram.apply(live, reset, Diagram::subtract) == 0;
+}
+
+
+// The certificate stores each layer's row count and children, then the root.
+// Every integer is an unsigned little-endian 16-bit word.
+bool write_certificate(const char *path, const Diagram &diagram, Diagram::Id root) {
+    for (const auto &layer : diagram.table)
+        if (layer.size() > 65535) return false;
+
+    std::ofstream out(path, std::ios::binary);
+    auto write_word = [&](unsigned value) {
+        const unsigned char bytes[] = {
+            static_cast<unsigned char>(value),
+            static_cast<unsigned char>(value >> 8)
+        };
+        out.write(reinterpret_cast<const char *>(bytes), sizeof(bytes));
+    };
+    for (int digit = 0; digit < 10; ++digit) {
+        const auto &layer = diagram.table[digit];
+        write_word(layer.size());
+        for (const auto &row : layer)
+            for (int field = 0; field <= 2 * (digit + 1); ++field)
+                write_word(row[field]);
+    }
+    write_word(root);
+    out.close();
+    return bool(out);
+}
+
+bool read_certificate(const char *path, Diagram &diagram, Diagram::Id &root) {
+    std::ifstream in(path, std::ios::binary);
+    auto read_word = [&]() {
+        const int low = in.get();
+        const int high = in.get();
+        return low < 0 || high < 0 ? -1 : low + 256 * high;
+    };
+    for (int digit = 0; digit < 10; ++digit) {
+        const int rows = read_word();
+        const int previous = digit ? diagram.table[digit - 1].size() : 1;
+        if (rows < 0) return false;
+        for (int index = 1; index <= rows; ++index) {
+            Diagram::Row row{};
+            for (int field = 0; field <= 2 * (digit + 1); ++field) {
+                const int child = read_word();
+                if (child < 0 || child > previous) return false;
+                row[field] = child;
+            }
+            if (diagram.intern(digit, row) != static_cast<Diagram::Id>(index)) return false;
+        }
+    }
+    const int id = read_word();
+    if (id <= 0 || static_cast<std::size_t>(id) > diagram.table.back().size()
+        || in.peek() != std::char_traits<char>::eof()) return false;
+    root = id;
+    return true;
 }

@@ -80,9 +80,23 @@ State grouped(State state, bool flip) {
 int main(int argc, char **argv) {
     const bool measure = argc == 2 && std::string_view(argv[1]) == "--measure-diagrams";
     const bool symbolic = argc == 2 && std::string_view(argv[1]) == "--symbolic";
-    if (argc != 1 && !measure && !symbolic) {
-        std::fputs("usage: check_reset [--measure-diagrams | --symbolic]\n", stderr);
+    const bool exporting = argc == 3 && std::string_view(argv[1]) == "--export-certificate";
+    const bool replay = argc == 3 && std::string_view(argv[1]) == "--check-certificate";
+    if (argc != 1 && !measure && !symbolic && !exporting && !replay) {
+        std::fputs("usage: check_reset [--measure-diagrams | --symbolic | "
+                   "--export-certificate FILE | --check-certificate FILE]\n", stderr);
         return 2;
+    }
+    if (replay) {
+        Diagram diagram;
+        Diagram::Id root;
+        if (!read_certificate(argv[2], diagram, root)) {
+            std::fputs("invalid certificate\n", stderr);
+            return 2;
+        }
+        const bool passed = check_symbolic(diagram, root);
+        std::puts(passed ? "symbolic bounded reset check passed" : "symbolic check failed");
+        return passed ? 0 : 1;
     }
     constexpr std::size_t limit = 10000000;
     std::unordered_map<State, std::uint32_t> index;
@@ -103,8 +117,14 @@ int main(int argc, char **argv) {
             }
         }
     }
-    if (symbolic) {
-        const bool passed = check_symbolic(states);
+    if (symbolic || exporting) {
+        Diagram diagram;
+        const auto root = reachable_diagram(diagram, states);
+        if (exporting && !write_certificate(argv[2], diagram, root)) {
+            std::fputs("could not write certificate\n", stderr);
+            return 2;
+        }
+        const bool passed = check_symbolic(diagram, root);
         std::puts(passed ? "symbolic bounded reset check passed" : "symbolic check failed");
         return passed ? 0 : 1;
     }
