@@ -131,6 +131,29 @@ def BoxRows.row (rows : BoxRows) (index : Nat) : Array Bool := rows[index]?.getD
 def BoxRows.view (rows : BoxRows) : Box := fun i field =>
   ((rows.row i)[field.val]?).getD false
 
+/-- Forget coordinates already read by a cover traversal. -/
+def BoxRows.project (rows : BoxRows) (depth : Nat) : BoxRows :=
+  rows.extract 0 depth
+
+theorem BoxRows.project_accepts (rows : BoxRows) (depth : Nat)
+    (state : Fields digitWidth depth) :
+    accepts (rows.project depth).view state = accepts rows.view state := by
+  apply accepts_congr_below
+  intro i within field
+  by_cases inRows : i < rows.size <;>
+    simp [BoxRows.project, BoxRows.view, BoxRows.row, within, inRows]
+
+theorem project_cover_iff (boxes : List BoxRows) (depth : Nat) (state : Fields digitWidth depth) :
+    (∃ box ∈ boxes.map (·.project depth), accepts box.view state = true) ↔
+      ∃ box ∈ boxes, accepts box.view state = true := by
+  constructor
+  · rintro ⟨projected, member, accepted⟩
+    obtain ⟨box, recorded, rfl⟩ := List.mem_map.mp member
+    exact ⟨box, recorded, (box.project_accepts depth state) ▸ accepted⟩
+  · rintro ⟨box, recorded, accepted⟩
+    exact ⟨box.project depth, List.mem_map.mpr ⟨box, recorded, rfl⟩,
+      (box.project_accepts depth state).trans accepted⟩
+
 def materialize (box : Box) : BoxRows :=
   Array.ofFn fun i : Fin 10 => Array.ofFn fun field => box i field
 

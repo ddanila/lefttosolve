@@ -1628,3 +1628,13 @@ complete native verifier with the extra traversal took 21.04
 seconds at 676,320 KiB peak RSS. The full Lean runtime is
 unmeasured, but the operation count calls for sharing repeated
 subproblems before attempting the platform check.
+
+Lean proves that dropping already read coordinates preserves
+whether any candidate box covers the remaining state. In a native
+trial, memoizing by diagram reference and the deduplicated set of
+projected boxes gave 456,945 distinct subproblems, 1,054,594 cache
+hits and 82,821,585 field tests. The distinct subproblems still
+contained 15,758,570 candidate IDs in total. Testing whether one box
+contains every field value in a subtree saved about one million
+field tests but added nearly 16 million mask tests. Neither trial
+yet gives a compact concrete inclusion certificate.
