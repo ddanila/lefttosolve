@@ -1148,3 +1148,13 @@ also carries forward the new store and its three root bounds. Lean
 checked the result using only `propext`, `Classical.choice`, and
 `Quot.sound`. The round still needs to be composed into the full
 certificate theorem.
+
+`Replay.restrictedRounds_sound` now composes the checked compacted
+rounds. It advances the live horizon once per true entry in the schedule
+and expands the reset set once per entry. The concrete schedule has ten
+live advances and 25 reset expansions. `Replay.restrictedRounds_inclusion`
+then turns an empty final difference into the required bounded reset
+inclusion, given the correctly initialized roots. Lean checked it with
+only `propext`, `Classical.choice`, and `Quot.sound`. The start
+checks still need to be joined to this theorem, followed by kernel
+checking the concrete certificate.

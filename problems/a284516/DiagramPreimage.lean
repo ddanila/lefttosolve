@@ -2948,6 +2948,100 @@ theorem restrictedRound_sound (store : Store) (advanceLive : Bool)
       (List.any_congr rfl fun chosen =>
         liveSound.growth.pullMeaning ready.closed 10 reset resetValid chosen s)
 
+def restrictedRounds : List Bool → ℕ → ℕ → ℕ →
+    StateM Store (Option (ℕ × ℕ × ℕ))
+  | [], domain, live, reset => pure (some (domain, live, reset))
+  | advanceLive :: rest, domain, live, reset => fun store =>
+    let step := (restrictedRound advanceLive domain live reset).run store
+    match step.1 with
+    | none => (none, step.2)
+    | some (d, l, r) => (restrictedRounds rest d l r).run step.2
+
+structure LevelsAt (store : Store) (domain live reset : ℕ)
+    (reachable liveSet resetSet : Context → Prop) : Prop where
+  ready : store.Ready SetOp.union.memoSpec
+  domainValid : domain ≤ store.tables.maxRef 10
+  liveValid : live ≤ store.tables.maxRef 10
+  resetValid : reset ≤ store.tables.maxRef 10
+  domainEval : ∀ s : Context, store.tables.eval domain s = true ↔ reachable s
+  liveEval : ∀ s : Context, store.tables.eval live s = true ↔ liveSet s
+  resetEval : ∀ s : Context, store.tables.eval reset s = true ↔ resetSet s
+
+attribute [local irreducible] restrictedRound
+
+theorem restrictedRounds_sound (rounds : List Bool) (store : Store)
+    (domain live reset d l r : ℕ) {reachable liveBase resetBase : Context → Prop}
+    (m n : ℕ)
+    (start : LevelsAt store domain live reset reachable
+      (levelMeaning false reachable liveBase m) (levelMeaning true reachable resetBase n))
+    (pass : ((restrictedRounds rounds domain live reset).run store).1 = some (d, l, r)) :
+    LevelsAt ((restrictedRounds rounds domain live reset).run store).2 d l r reachable
+      (levelMeaning false reachable liveBase (m + rounds.count true))
+      (levelMeaning true reachable resetBase (n + rounds.length)) := by
+  induction rounds generalizing store domain live reset m n with
+  | nil =>
+    change some (domain, live, reset) = some (d, l, r) at pass
+    simp only [Option.some.injEq, Prod.mk.injEq] at pass
+    obtain ⟨rfl, rfl, rfl⟩ := pass
+    have same : ((restrictedRounds [] domain live reset).run store).2 = store := rfl
+    rw [same]
+    simpa only [List.count_nil, List.length_nil, Nat.add_zero] using start
+  | cons advanceLive rest ih =>
+    simp only [restrictedRounds, StateT.run] at pass ⊢
+    have sound := restrictedRound_sound store advanceLive domain live reset
+    simp only [StateT.run] at sound
+    generalize (restrictedRound advanceLive domain live reset) store = step at pass ⊢ sound
+    obtain ⟨outcome, next⟩ := step
+    cases outcome with
+    | none => contradiction
+    | some roots =>
+      obtain ⟨d', l', r'⟩ := roots
+      obtain ⟨ready, dValid, lValid, rValid, dEval, lEval, rEval⟩ :=
+        sound d' l' r' start.ready start.domainValid start.liveValid start.resetValid rfl
+      let m' := if advanceLive then m + 1 else m
+      have middle : LevelsAt next d' l' r' reachable
+          (levelMeaning false reachable liveBase m') (levelMeaning true reachable resetBase (n + 1)) := by
+        refine ⟨ready, dValid, lValid, rValid, fun s => ?_, fun s => ?_, fun s => ?_⟩
+        · rw [dEval s]; exact start.domainEval s
+        · rw [lEval s]
+          cases advanceLive
+          · exact start.liveEval s
+          · rw [if_pos rfl, predecessorMeaning_iff]
+            simp only [m', if_pos rfl, levelMeaning, Bool.false_eq_true, false_and, false_or,
+              start.domainEval, start.liveEval]
+        · rw [rEval s, resetStepMeaning_iff]
+          simp only [levelMeaning, true_and, start.domainEval, start.resetEval]
+      have result := ih next d' l' r' m' (n + 1) middle pass
+      have liveLength : m' + rest.count true = m + (advanceLive :: rest).count true := by
+        cases advanceLive <;> simp [m'] <;> omega
+      have resetLength : n + 1 + rest.length = n + (advanceLive :: rest).length := by simp; omega
+      simp only [liveLength, resetLength] at result
+      exact result
+
+attribute [local irreducible] restrictedRounds
+
+theorem restrictedRounds_inclusion (store : Store) (domain live reset d l r : ℕ)
+    {reachable : Context → Prop}
+    (start : LevelsAt store domain live reset reachable reachable (· = zeroFields 10))
+    (pass : ((restrictedRounds (List.replicate 10 true ++ List.replicate 15 false)
+      domain live reset).run store).1 = some (d, l, r))
+    (empty : ((apply .difference l r).run
+      ((restrictedRounds (List.replicate 10 true ++ List.replicate 15 false)
+        domain live reset).run store).2).1 = 0) :
+    ∀ state, levelMeaning false reachable reachable 10 state →
+      levelMeaning true reachable (· = zeroFields 10) 25 state := by
+  let schedule := List.replicate 10 true ++ List.replicate 15 false
+  let result := (restrictedRounds schedule domain live reset).run store
+  have final := restrictedRounds_sound schedule store domain live reset d l r 0 0 start pass
+  have count : 0 + schedule.count true = 10 := by decide
+  have length : 0 + schedule.length = 25 := by decide
+  rw [count, length] at final
+  have diff := apply_sound .difference l r result.2 final.ready.layers final.ready.indices
+    final.ready.indexSound final.ready.closed final.liveValid final.resetValid
+  intro state member
+  exact (final.resetEval state).mp (difference_zero_imp diff empty state
+    ((final.liveEval state).mpr member))
+
 /-- Trial replay that uses restricted preimages and compacts after each round. -/
 def verifyRestricted (domain : Nat) : StateM Store Bool := do
   let initialReset ← seed true 10
@@ -2956,14 +3050,8 @@ def verifyRestricted (domain : Nat) : StateM Store Bool := do
   let outside ← apply .difference all domain
   if (← preRestricted domain outside) != 0 then return false
   let some (domain', live', reset') ← compactRound domain domain initialReset | return false
-  let mut domain := domain'
-  let mut live := live'
-  let mut reset := reset'
-  for length in List.range 25 do
-    let some (d, l, r) ← restrictedRound (length < 10) domain live reset | return false
-    domain := d
-    live := l
-    reset := r
+  let some (_, live, reset) ← restrictedRounds
+    (List.replicate 10 true ++ List.replicate 15 false) domain' live' reset' | return false
   return (← apply .difference live reset) == 0
 
 def checkTables (tables : Tables) (root : ℕ) : Bool :=
