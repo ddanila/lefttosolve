@@ -1825,3 +1825,11 @@ the resulting live root accepts exactly the 10-step live set of
 the original domain. This gives the policy verifier a way to
 derive its live input from the domain certificate. The concrete
 derivation still needs to pass within the platform limits.
+
+`checkDerivedPolicy` builds the live diagram and checks the
+cached policy on that result. Its soundness theorem derives
+`ResetWords` from acceptance, the verified domain table, zero
+membership, and domain closure. The checker no longer needs a
+separately supplied live diagram. Executable Lean accepted the
+zero-only domain in a smoke test. The complete concrete check
+and its kernel reduction remain open.

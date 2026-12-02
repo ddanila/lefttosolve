@@ -598,6 +598,31 @@ theorem buildLiveDiagram_sound (store : Store) (domain d l r : Nat)
   rw [count] at final
   exact (final.liveEval state).trans (live_iff reachable 10 state)
 
+/-- Derive the live set from the domain before checking the policy. -/
+def checkDerivedPolicy (store : Store) (domain : Nat) (policy : PolicyDiagram) : Bool :=
+  let live := (buildLiveDiagram domain).run store
+  match live.1 with
+  | none => false
+  | some (_, root, _) => checkCachedPolicy live.2.tables root policy
+
+theorem checkDerivedPolicy_sound (store : Store) (domain : Nat) (policy : PolicyDiagram)
+    (ready : store.Ready SetOp.union.memoSpec) (valid : domain ≤ store.tables.maxRef 10)
+    (initial : store.tables.eval domain (zeroFields 10) = true)
+    (closed : ∀ s t : Context, store.tables.eval domain s = true → Step s t →
+      store.tables.eval domain t = true)
+    (pass : checkDerivedPolicy store domain policy = true) : ResetWords := by
+  apply resetWords_of_policy {s | store.tables.eval domain s = true} policy.choose initial closed
+  intro state member
+  unfold checkDerivedPolicy at pass
+  cases run : ((buildLiveDiagram domain).run store).1 with
+  | none => simp [run] at pass
+  | some roots =>
+    obtain ⟨d, l, r⟩ := roots
+    have accepted : checkCachedPolicy ((buildLiveDiagram domain).run store).2.tables l policy =
+        true := by simpa [run] using pass
+    have live := (buildLiveDiagram_sound store domain d l r ready valid run state).mpr member
+    exact checkCachedPolicy_sound _ l policy accepted state live
+
 theorem resetWords_of_policyDiagram (domain : Set Context) (policy : PolicyDiagram)
     (liveTables : Tables) (liveRoot : Nat)
     (initial : zeroFields 10 ∈ domain)
