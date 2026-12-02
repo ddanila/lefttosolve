@@ -1579,6 +1579,12 @@ on all ten fields. The same 128-step kernel benchmark took
 the field-by-field implementation. The full trace still needs
 a larger speedup to fit the checker.
 
+Packing each row into a natural-number bit mask preserved the
+merge semantics in Lean, but the same 128-step benchmark was
+still running after 104 seconds under the 7 GiB cap. That trial
+was stopped and discarded. Direct reflexivity also failed on
+the benchmark with the Boolean rows.
+
 `resetWords_of_merge_cover` connects the replay result to the
 bounded reset criterion. It takes closure of the domain and
 coverage of its 10-step live set by the replayed boxes as inputs.
