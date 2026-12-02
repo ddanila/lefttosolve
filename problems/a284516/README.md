@@ -1743,3 +1743,14 @@ mask wider than its field. Executable Lean decoded the complete
 export to root 24,208 and 24,197 rows in 4.28 seconds. The
 466,181-byte probe includes base64 data and imports. Full
 kernel decoding, evaluation, and live-set termination are open.
+
+`PolicyDiagram.labelFrom` evaluates decoded rows by descending
+field depth. It handles skipped fields and forward references,
+and rejects a row whose digit is above the remaining depth.
+Kernel examples accepted a diagram with a valid forward
+reference and rejected a cycle. On the full export, executable
+Lean read terminal 1 at the zero context and chose digit 0 for
+the context with field nine set to 10 and all other fields at
+their reset values. That choice reset the sampled context in
+one move. This checks the decoding and evaluation interface on
+the real data. Termination on the full live set remains open.

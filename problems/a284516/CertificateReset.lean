@@ -162,6 +162,27 @@ def decodePolicy : List Nat → Option PolicyDiagram
     else none
   | _ => none
 
+/-- Evaluate by decreasing field depth, even when node IDs are not topological. -/
+def PolicyDiagram.labelFrom (policy : PolicyDiagram) :
+    {depth : Nat} → Nat → Fields digitWidth depth → Nat
+  | 0, ref, _ => if ref ≤ 11 then ref else 0
+  | depth + 1, ref, state =>
+    if ref ≤ 11 then ref
+    else match policy.rows[ref - 12]? with
+      | none => 0
+      | some row =>
+        if row.digit.val = depth then
+          policy.labelFrom (row.children[state.1.val]?.getD 0) state.2
+        else if row.digit.val < depth then
+          policy.labelFrom ref state.2
+        else 0
+
+def PolicyDiagram.choose (policy : PolicyDiagram) (state : Context) : Option (Fin 10) :=
+  let label := policy.labelFrom policy.root state
+  if lower : 2 ≤ label then
+    if upper : label ≤ 11 then some ⟨label - 2, by omega⟩ else none
+  else none
+
 /-- Follow a deterministic digit policy for at most the given number of moves. -/
 def policySucceeds (choose : Context → Option (Fin 10)) : Nat → Context → Bool
   | 0, state => seedMeaning true 10 state
