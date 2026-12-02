@@ -2384,3 +2384,14 @@ proved its coverage against the original domain table in
 18.79 seconds at a 3.7 GiB cgroup peak. The resulting
 coverage theorem uses only `propext`, `Classical.choice`,
 and `Quot.sound`.
+The depth-four subtree with 85 contexts reached the 7 GiB
+limit after 27.52 seconds in `lean -j1 Branch85.lean`
+with the original indexed policy decoder.
+
+The indexed reset policy reader now stops at the requested
+row instead of decoding all 64 rows in its packet. Executable
+Lean compared every one of the 9,276 rows, its root, and the
+first out-of-range lookup with the previous reader. The
+64-row export is 160,403 bytes. The full executable coverage
+check is also running with the rows decoded once into an
+array, so it avoids decoding the same packets on every move.

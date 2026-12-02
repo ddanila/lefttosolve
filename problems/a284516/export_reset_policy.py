@@ -231,16 +231,25 @@ private def readChildren (base bits : Nat) :
         (if offset % 2 = 0 then previous + offset / 2 else previous - (offset + 1) / 2, tail)
     let (children, tail) := readChildren base bits width rest prior.tail
     (value :: children, tail)
-
+''')
+    if indexed:
+        print('''private def readRowAt (digit : Fin 10) (base bits : Nat)
+    (index data : Nat) (prior : List Nat) : PolicyRow :=
+  let (children, rest) := readChildren base bits (digitWidth digit.val) data prior
+  match index with
+  | 0 => ⟨digit, children.toArray⟩
+  | next + 1 => readRowAt digit base bits next rest children
+''')
+    else:
+        print('''
 private def readRows (digit : Fin 10) (base bits : Nat) :
     Nat → Nat → List Nat → Array PolicyRow → Array PolicyRow
   | 0, _, _, rows => rows
   | count + 1, data, prior, rows =>
     let (children, rest) := readChildren base bits (digitWidth digit.val) data prior
     readRows digit base bits count rest children (rows.push ⟨digit, children.toArray⟩)
-''')
-    if not indexed:
-        print('''private def readBlock (digit : Fin 10) (bits count data : Nat) :
+
+private def readBlock (digit : Fin 10) (bits count data : Nat) :
     Option (Array PolicyRow) :=
   some (readRows digit (2 ^ bits) bits count data [] #[])
 ''')
@@ -289,8 +298,7 @@ private def readLayer : List IndexedLayer → Nat → Option PolicyRow
   | layer :: rest, index =>
     if index < layer.count then
       let data := layer.packets[index / {chunk_rows}]?.getD 0
-      let block := readRows layer.digit (2 ^ layer.bits) layer.bits {chunk_rows} data [] #[]
-      block[index % {chunk_rows}]?
+      some (readRowAt layer.digit (2 ^ layer.bits) layer.bits (index % {chunk_rows}) data [])
     else readLayer rest (index - layer.count)
 
 private def layers : List IndexedLayer := [{", ".join(layers)}]
