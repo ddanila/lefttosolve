@@ -1620,4 +1620,11 @@ diagram edge and filtering the candidate boxes by that edge's field.
 Lean proves that each accepted diagram state then has a covering box.
 Kernel examples accepted a diagram covered by two boxes and rejected
 one with an uncovered live edge. This direct traversal is a baseline
-for inclusion. Its runtime on the full live diagram is unmeasured.
+for inclusion. It skips empty children before filtering, which
+Lean proves sound using the empty-reference semantics. An
+instrumented native traversal covered all 2,703,421 live leaves
+and still performed 194,625,939 field membership tests. The
+complete native verifier with the extra traversal took 21.04
+seconds at 676,320 KiB peak RSS. The full Lean runtime is
+unmeasured, but the operation count calls for sharing repeated
+subproblems before attempting the platform check.

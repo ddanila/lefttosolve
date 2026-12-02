@@ -314,8 +314,9 @@ def checkDiagramCover (tables : Tables) : Nat → Nat → List BoxRows → Bool
   | 0, root, boxes => root != 1 || !boxes.isEmpty
   | depth + 1, root, boxes =>
     root == 0 || (List.finRange (digitWidth depth)).all fun field =>
-      checkDiagramCover tables depth (tables.child depth root field.val)
-        (boxes.filter fun box => box.view depth field)
+      let next := tables.child depth root field.val
+      if next = 0 then true
+      else checkDiagramCover tables depth next (boxes.filter fun box => box.view depth field)
 
 theorem checkDiagramCover_sound (tables : Tables) (depth root : Nat) (boxes : List BoxRows)
     (pass : checkDiagramCover tables depth root boxes = true)
@@ -336,8 +337,17 @@ theorem checkDiagramCover_sound (tables : Tables) (depth root : Nat) (boxes : Li
       contradiction
     rw [checkDiagramCover, Bool.or_eq_true] at pass
     have allFields := pass.resolve_left fun empty => nonempty (beq_iff_eq.mp empty)
-    have child := List.all_eq_true.mp allFields head (List.mem_finRange head)
-    obtain ⟨box, member, lower⟩ := ih _ _ child tail live
+    have tested := List.all_eq_true.mp allFields head (List.mem_finRange head)
+    let next := tables.child depth root head.val
+    change tables.eval next tail = true at live
+    have childNonempty : next ≠ 0 := by
+      intro empty
+      rw [empty, tables.eval_zero depth tail] at live
+      contradiction
+    change (if next = 0 then true else
+      checkDiagramCover tables depth next (boxes.filter fun box => box.view depth head)) = true at tested
+    rw [if_neg childNonempty] at tested
+    obtain ⟨box, member, lower⟩ := ih _ _ tested tail live
     have accepted := List.mem_filter.mp member
     refine ⟨box, accepted.1, ?_⟩
     change (box.view depth head && accepts box.view tail) = true
