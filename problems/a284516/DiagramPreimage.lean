@@ -2374,6 +2374,96 @@ theorem predecessorMeaning_iff (tables : Tables) (domain target : ℕ)
     exact ⟨member, chosen, List.mem_finRange chosen,
       (pullMeaning_true_iff chosen tables 10 target state).mpr path⟩
 
+theorem preRestrictedList_sound (domain target : ℕ) (digits : List (Fin 10)) (initial : ℕ) (store : Store)
+    (ready : store.Ready SetOp.union.memoSpec)
+    (domainValid : domain ≤ store.tables.maxRef 10)
+    (targetValid : target ≤ store.tables.maxRef 10)
+    (initialValid : initial ≤ store.tables.maxRef 10) :
+    ResultSound store SetOp.union.memoSpec 10
+      (fun state => store.tables.eval initial state ||
+        digits.any (fun chosen => restrictedPullMeaning chosen store.tables 10 domain target state))
+      ((preRestrictedList domain target digits initial).run store) := by
+  induction digits generalizing store initial with
+  | nil =>
+    exact ⟨ready, TablesGrow.refl _, initialValid, fun state => (Bool.or_false _).symm⟩
+  | cons chosen rest ih =>
+    let cleared : Store := { store with memo := {} }
+    let single := (pullRestricted chosen 10 domain target).run cleared
+    have singleSound := pullRestricted_sound chosen 10 domain target cleared (Nat.le_refl _)
+      ⟨ready.layers, ready.indices, ready.indexSound, ready.closed,
+        Store.memo_empty store (restrictedPullMemoSpec chosen)⟩ domainValid targetValid
+    let united := (apply .union initial single.1).run single.2
+    have initialInSingle := Nat.le_trans initialValid (singleSound.growth.bounds 10)
+    have unionSound := apply_sound .union initial single.1 single.2 singleSound.ready.layers
+      singleSound.ready.indices singleSound.ready.indexSound singleSound.ready.closed
+      initialInSingle singleSound.valid
+    have growth : TablesGrow store.tables united.2.tables := singleSound.growth.trans unionSound.growth
+    have final := ih united.1 united.2 unionSound.ready
+      (Nat.le_trans domainValid (growth.bounds 10))
+      (Nat.le_trans targetValid (growth.bounds 10)) unionSound.valid
+    refine ⟨final.ready, growth.trans final.growth, final.valid, fun state => ?_⟩
+    refine (final.eval state).trans ?_
+    have unionEval : united.2.tables.eval united.1 state =
+        (store.tables.eval initial state || restrictedPullMeaning chosen store.tables 10 domain target state) := by
+      refine (unionSound.eval state).trans ?_
+      unfold combineMeaning SetOp.eval
+      rw [singleSound.growth.eval ready.closed _ initial initialValid state, singleSound.eval state]
+    have preserved (digit : Fin 10) :
+        restrictedPullMeaning digit united.2.tables 10 domain target state =
+          restrictedPullMeaning digit store.tables 10 domain target state := by
+      unfold restrictedPullMeaning
+      rw [growth.eval ready.closed 10 domain domainValid state,
+        growth.pullMeaning ready.closed 10 target targetValid digit state]
+    exact (congrArg (fun x => x || rest.any (fun digit =>
+      restrictedPullMeaning digit united.2.tables 10 domain target state)) unionEval).trans
+      ((congrArg (fun x => (store.tables.eval initial state ||
+        restrictedPullMeaning chosen store.tables 10 domain target state) || x)
+        (List.any_congr rfl preserved)).trans (Bool.or_assoc _ _ _))
+
+private theorem any_and_left {α : Type} (xs : List α) (a : Bool) (p : α → Bool) :
+    (xs.any fun x => a && p x) = (a && xs.any p) := by
+  cases a <;> induction xs <;> simp_all
+
+attribute [local irreducible] preRestrictedList
+
+theorem preRestricted_sound (domain target : ℕ) (store : Store)
+    (ready : store.Ready SetOp.union.memoSpec)
+    (domainValid : domain ≤ store.tables.maxRef 10)
+    (targetValid : target ≤ store.tables.maxRef 10) :
+    ResultSound store SetOp.union.memoSpec 10 (predecessorMeaning store.tables domain target)
+      ((preRestricted domain target).run store) := by
+  have sound := preRestrictedList_sound domain target (List.finRange 10) 0 store
+    ready domainValid targetValid (Nat.zero_le _)
+  refine ⟨sound.ready, sound.growth, sound.valid, fun state => (sound.eval state).trans ?_⟩
+  simp only [Tables.eval_zero, Bool.false_or, predecessorMeaning, restrictedPullMeaning,
+    any_and_left]
+
+theorem closed_of_restricted_escape (store : Store) (domain outside : ℕ)
+    (complement : ∀ state : Fields digitWidth 10,
+      store.tables.eval outside state = !store.tables.eval domain state)
+    (ready : store.Ready SetOp.union.memoSpec)
+    (domainValid : domain ≤ store.tables.maxRef 10)
+    (outsideValid : outside ≤ store.tables.maxRef 10)
+    (empty : ((preRestricted domain outside).run store).1 = 0)
+    (chosen : Fin 10) (source dest : Fields digitWidth 10)
+    (step : move (digitFieldMap chosen) source = some dest)
+    (member : store.tables.eval domain source = true) :
+    store.tables.eval domain dest = true := by
+  cases destIn : store.tables.eval domain dest with
+  | true => rfl
+  | false =>
+    let result := (preRestricted domain outside).run store
+    have sound := preRestricted_sound domain outside store ready domainValid outsideValid
+    have outsideTrue : store.tables.eval outside dest = true := by
+      simp only [complement dest, destIn, Bool.not_false]
+    have escape := (predecessorMeaning_iff store.tables domain outside source).mpr
+      ⟨member, chosen, dest, step, outsideTrue⟩
+    have accepts : result.2.tables.eval result.1 source = true :=
+      (sound.eval source).trans escape
+    change result.1 = 0 at empty
+    rw [empty, Tables.eval_zero] at accepts
+    contradiction
+
 def advance (domain target : ℕ) : StateM Store ℕ := fun store =>
   let previous := (pre target).run store
   (apply .intersection domain previous.1).run previous.2

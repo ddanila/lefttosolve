@@ -1126,3 +1126,11 @@ the bounds and semantics of cached entries as the tables grow.
 Lean checked it with only `propext`, `Classical.choice`, and
 `Quot.sound`. The union across digits and the loop over compacted
 rounds remain to be verified.
+
+`Replay.preRestricted_sound` now verifies the union across all ten
+digits, including the memo resets between operations. The computed
+diagram accepts precisely the domain states with a legal digit move
+into the target set. `Replay.closed_of_restricted_escape` then proves
+that an empty restricted preimage of the domain complement implies
+closure under every legal move. Lean checked both theorems with only
+`propext`, `Classical.choice`, and `Quot.sound`.
