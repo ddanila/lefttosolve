@@ -289,3 +289,5 @@ DepthEightLowFamily0Batch68
 DepthEightFamily1Batch15
 DepthEightLowFamily0Batch69
 DepthEightFamily1Batch16
+DepthEightFamily1Batch17
+DepthEightLowFamily0Batch70

@@ -2300,12 +2300,12 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 544 nodes of the second upper-range family also passed Lean.
+The first 576 nodes of the second upper-range family also passed Lean.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 2,240 retained nodes of the first
+Lean verified each root check and the first 2,272 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
@@ -2327,3 +2327,11 @@ with the fast checker and its soundness proof in scope.
 [DepthSevenUpstreamTailWitness.lean](DepthSevenUpstreamTailWitness.lean)
 checks the fixed depth-seven witness in the same reduction. Append it after
 [TupleReachability.lean](TupleReachability.lean) with the same setup.
+
+For the upper bound at 2,876, the computationally selected dictionary
+contains 200,868 distinct pairs of packed moves and a zero-vessel index.
+Sorting by that pair, packing the index into two low bits, and encoding
+successive differences as unsigned base-128 integers takes 282,068 bytes
+or 376,092 base64 characters. This measures the dictionary alone. A Lean
+checker still needs to recover the legal intervals from the paths and
+verify coverage within the platform's time and memory limits.
