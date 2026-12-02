@@ -2096,3 +2096,22 @@ with `decide +kernel`, recursion depth 8,192 and no heartbeat cap)
 then reached the 7 GiB limit and was OOM-killed after 43.10 seconds.
 A store replacement alone therefore leaves the concrete closure
 check over budget. The main checker keeps the existing store.
+
+`policyTables_of_scans` now connects ten digit-specific
+simulations to the reset-policy soundness theorem. It needs
+only the initial state's membership and the policy check in
+addition to the simulations and structural table bounds.
+A scan over the full decoded numeric tables still reached the
+7 GiB cap in the combined initial-state and digit-nine probe
+(`lean NumericDigitClosure.lean`, 22.21 seconds).
+
+`assemble_policy.py --domain-rows 32 --domain-hex --policy-delta-rows 32`
+reproduces both numeric payloads. Its unpruned conditional
+assembly compiles at 543,917 bytes in 20.06 seconds. The
+hexadecimal domain decoder exposes the ten layers separately.
+Using only the relevant layer in each proof, Lean checked all
+ten zero-state child lookups and their composition in 2.56
+seconds. It checked the first three digit-nine simulation
+layers in 12.69 seconds. The largest of those frontier steps
+needed a scratch `cbv.maxSteps` allowance above the default.
+The remaining layers and concrete policy check are open.

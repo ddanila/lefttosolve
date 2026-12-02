@@ -676,6 +676,29 @@ def checkPolicyTables (tables : Tables) (root : Nat) (policy : PolicyDiagram) : 
       checkDerivedPolicy store root policy
   else false
 
+private theorem policyStore_ready (tables : Tables) (layers : tables.size = 10)
+    (rowsValid : tables.Closed digitWidth) :
+    (Store.ofTables tables).Ready SetOp.union.memoSpec := by
+  refine ⟨?_, ?_, Store.ofTables_index_sound tables, rowsValid, ?_⟩
+  · exact Nat.le_of_eq layers.symm
+  · simp [Store.ofTables, layers]
+  · intro depth left right result hit
+    simp [Store.ofTables] at hit
+
+/-- Use one simulation per digit to establish closure for the policy proof. -/
+theorem policyTables_of_scans (tables : Tables) (root : Nat) (policy : PolicyDiagram)
+    (layers : tables.size = 10) (rootValid : root ≤ tables.maxRef 10)
+    (rowsValid : tables.Closed digitWidth)
+    (initial : tables.eval root (zeroFields 10) = true)
+    (passes : ∀ digit : Fin 10, tables.scanPairs tables (digitFieldMap digit) 10
+      [(root, root)] = true)
+    (succeeds : checkDerivedPolicy (Store.ofTables tables) root policy = true) : ResetWords := by
+  apply checkDerivedPolicy_sound (Store.ofTables tables) root policy
+    (policyStore_ready tables layers rowsValid) rootValid initial _ succeeds
+  intro source dest member ⟨digit, edge⟩
+  exact tables.scanPairs_sound tables (digitFieldMap digit) 10 [(root, root)]
+    (passes digit) root root (by simp) source dest edge member
+
 /-- Use separate proofs of row validity, closure and policy success. -/
 theorem policyTables_of_checks (tables : Tables) (root : Nat) (policy : PolicyDiagram)
     (layers : tables.size = 10) (rootValid : root ≤ tables.maxRef 10)
@@ -683,12 +706,7 @@ theorem policyTables_of_checks (tables : Tables) (root : Nat) (policy : PolicyDi
     (started : ((verifyRestrictedStart root).run (Store.ofTables tables)).1.isSome = true)
     (succeeds : checkDerivedPolicy (Store.ofTables tables) root policy = true) : ResetWords := by
   let store := Store.ofTables tables
-  have ready : store.Ready SetOp.union.memoSpec := by
-    refine ⟨?_, ?_, Store.ofTables_index_sound tables, rowsValid, ?_⟩
-    · exact Nat.le_of_eq layers.symm
-    · simp [store, Store.ofTables, layers]
-    · intro depth left right result hit
-      simp [store, Store.ofTables] at hit
+  have ready := policyStore_ready tables layers rowsValid
   change ((verifyRestrictedStart root).run store).1.isSome = true at started
   cases setup : ((verifyRestrictedStart root).run store).1 with
   | none => simp [setup] at started
