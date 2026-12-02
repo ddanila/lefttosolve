@@ -668,3 +668,12 @@ The executable predecessor step also has its pointwise soundness
 theorem. The full Lean file checked in 7.04 seconds with 913,756 KiB
 peak RSS and only standard axioms for both theorems. The remaining
 outer proof is the bounded iteration and final inclusion test.
+
+The two bounded passes now share a verified iteration. The live
+pass takes domain-restricted predecessors exactly ten times. The
+reset pass takes a predecessor union twenty-five times, keeping
+states already in the reset set. Lean proves every level matches
+the corresponding inductive predicate and preserves the store
+invariants. The full compiled replay passed in 12.00 seconds
+with 217,760 KiB peak RSS. The full verifier proof still needs
+to combine these results with the final difference check.

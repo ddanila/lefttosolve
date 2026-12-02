@@ -1707,15 +1707,124 @@ theorem verifyStart_sound (store : Store) (reachable resetId : ℕ)
       (closed chosen source dest step
         ((throughMissing.eval ready.closed _ _ rootValid source).trans member))
 
+def resetStep (domain target : ℕ) : StateM Store ℕ := fun store =>
+  let closer := (advance domain target).run store
+  (apply .union target closer.1).run closer.2
+
+def resetStepMeaning (tables : Tables) (domain target : ℕ) (state : Fields digitWidth 10) : Bool :=
+  tables.eval target state || predecessorMeaning tables domain target state
+
+theorem resetStep_result_sound (store : Store) (domain target : ℕ)
+    (closer result : ℕ × Store) (closed : store.tables.Closed digitWidth)
+    (targetValid : target ≤ store.tables.maxRef 10)
+    (advanceResult : ResultSound store SetOp.intersection.memoSpec 10
+      (predecessorMeaning store.tables domain target) closer)
+    (unionResult : ResultSound closer.2 SetOp.union.memoSpec 10
+      (combineMeaning .union closer.2.tables 10 target closer.1) result) :
+    ResultSound store SetOp.union.memoSpec 10 (resetStepMeaning store.tables domain target) result := by
+  refine ⟨unionResult.ready, advanceResult.growth.trans unionResult.growth, unionResult.valid,
+    fun state => (unionResult.eval state).trans ?_⟩
+  unfold combineMeaning SetOp.eval resetStepMeaning
+  exact (congrArg (fun x => x || closer.2.tables.eval closer.1 state)
+    (advanceResult.growth.eval closed 10 target targetValid state)).trans
+    (congrArg (fun x => store.tables.eval target state || x) (advanceResult.eval state))
+
+theorem resetStep_sound (store : Store) (domain target : ℕ)
+    (layers : 10 ≤ store.tables.size) (indices : 10 ≤ store.ids.size)
+    (index : store.IndexSound) (closed : store.tables.Closed digitWidth)
+    (domainValid : domain ≤ store.tables.maxRef 10) (targetValid : target ≤ store.tables.maxRef 10) :
+    ResultSound store SetOp.union.memoSpec 10 (resetStepMeaning store.tables domain target)
+      ((resetStep domain target).run store) := by
+  have moved := advance_sound store domain target layers indices index closed domainValid targetValid
+  change ResultSound store SetOp.union.memoSpec 10 (resetStepMeaning store.tables domain target)
+    ((apply .union target ((advance domain target).run store).1).run
+      ((advance domain target).run store).2)
+  generalize (advance domain target).run store = closer at moved ⊢
+  have union := apply_sound .union target closer.1 closer.2
+    moved.ready.layers moved.ready.indices moved.ready.indexSound moved.ready.closed
+    (Nat.le_trans targetValid (moved.growth.bounds 10)) moved.valid
+  exact resetStep_result_sound store domain target closer _ closed targetValid moved union
+
+theorem resetStepMeaning_iff (tables : Tables) (domain target : ℕ)
+    (state : Fields digitWidth 10) :
+    resetStepMeaning tables domain target state = true ↔ tables.eval target state = true ∨
+      (tables.eval domain state = true ∧ ∃ (chosen : Fin 10) (dest : Fields digitWidth 10),
+        move (digitFieldMap chosen) state = some dest ∧ tables.eval target dest = true) := by
+  unfold resetStepMeaning
+  rw [Bool.or_eq_true, predecessorMeaning_iff]
+
+abbrev Context := Fields digitWidth 10
+
+def levelMeaning (reset : Bool) (domain base : Context → Prop) : ℕ → Context → Prop
+  | 0, state => base state
+  | n + 1, state =>
+    (reset = true ∧ levelMeaning reset domain base n state) ∨
+      (domain state ∧ ∃ (chosen : Fin 10) (dest : Context),
+        move (digitFieldMap chosen) state = some dest ∧ levelMeaning reset domain base n dest)
+
+def levels (reset : Bool) (domain base : ℕ) : ℕ → StateM Store ℕ
+  | 0 => pure base
+  | n + 1 => do
+    let target ← levels reset domain base n
+    if reset then resetStep domain target else advance domain target
+
+structure LevelsSound (store : Store) (meaning : Context → Prop) (result : ℕ × Store) : Prop where
+  layers : 10 ≤ result.2.tables.size
+  indices : 10 ≤ result.2.ids.size
+  indexSound : result.2.IndexSound
+  closed : result.2.tables.Closed digitWidth
+  growth : TablesGrow store.tables result.2.tables
+  valid : result.1 ≤ result.2.tables.maxRef 10
+  eval : ∀ state, result.2.tables.eval result.1 state = true ↔ meaning state
+
+attribute [local irreducible] advance resetStep
+
+theorem levels_sound (store : Store) (reset : Bool) (domain base : ℕ) (n : ℕ)
+    (layers : 10 ≤ store.tables.size) (indices : 10 ≤ store.ids.size)
+    (index : store.IndexSound) (closed : store.tables.Closed digitWidth)
+    (domainValid : domain ≤ store.tables.maxRef 10) (baseValid : base ≤ store.tables.maxRef 10) :
+    LevelsSound store
+      (levelMeaning reset (fun state => store.tables.eval domain state = true)
+        (fun state => store.tables.eval base state = true) n)
+      ((levels reset domain base n).run store) := by
+  induction n with
+  | zero =>
+    exact ⟨layers, indices, index, closed, TablesGrow.refl _, baseValid, fun _ => Iff.rfl⟩
+  | succ n ih =>
+    change LevelsSound store _ ((if reset then
+      resetStep domain ((levels reset domain base n).run store).1
+      else advance domain ((levels reset domain base n).run store).1).run
+      ((levels reset domain base n).run store).2)
+    generalize (levels reset domain base n).run store = prior at ih ⊢
+    have inBounds := Nat.le_trans domainValid (ih.growth.bounds 10)
+    have agree (state : Context) := ih.growth.eval closed 10 domain domainValid state
+    cases reset with
+    | false =>
+      have next := advance_sound prior.2 domain prior.1 ih.layers ih.indices ih.indexSound
+        ih.closed inBounds ih.valid
+      change LevelsSound store _ ((advance domain prior.1).run prior.2)
+      generalize (advance domain prior.1).run prior.2 = result at next ⊢
+      refine ⟨next.ready.layers, next.ready.indices, next.ready.indexSound, next.ready.closed,
+        ih.growth.trans next.growth, next.valid, fun state => ?_⟩
+      have meaning := (Iff.of_eq (congrArg (· = true) (next.eval state))).trans
+        (predecessorMeaning_iff prior.2.tables domain prior.1 state)
+      exact meaning.trans (by simp only [levelMeaning, Bool.false_eq_true, false_and,
+        false_or, agree, ih.eval])
+    | true =>
+      have next := resetStep_sound prior.2 domain prior.1 ih.layers ih.indices ih.indexSound
+        ih.closed inBounds ih.valid
+      change LevelsSound store _ ((resetStep domain prior.1).run prior.2)
+      generalize (resetStep domain prior.1).run prior.2 = result at next ⊢
+      refine ⟨next.ready.layers, next.ready.indices, next.ready.indexSound, next.ready.closed,
+        ih.growth.trans next.growth, next.valid, fun state => ?_⟩
+      have meaning := (Iff.of_eq (congrArg (· = true) (next.eval state))).trans
+        (resetStepMeaning_iff prior.2.tables domain prior.1 state)
+      exact meaning.trans (by simp only [levelMeaning, true_and, agree, ih.eval])
+
 def verify (reachable : ℕ) : StateM Store Bool := do
   let some initialReset ← verifyStart reachable | return false
-  let mut reset := initialReset
-  let mut live := reachable
-  for round in [:25] do
-    if round < 10 then
-      live ← advance reachable live
-    let closer ← advance reachable reset
-    reset ← apply .union reset closer
+  let live ← levels false reachable reachable 10
+  let reset ← levels true reachable initialReset 25
   return (← apply .difference live reset) == 0
 
 def check (bytes : ByteArray) : Bool :=
