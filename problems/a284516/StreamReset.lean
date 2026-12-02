@@ -273,4 +273,59 @@ theorem writeWord_legal_of_reset (digits : ℕ → ℕ) (start : ℕ) (word : Li
   intro i
   exact (legalThrough (i + 1)).1 i (by omega)
 
+theorem follow_append (first second : List (Fin 10)) (source : Context) :
+    CertificateReset.follow (first ++ second) source =
+      (CertificateReset.follow first source).bind (CertificateReset.follow second) := by
+  induction first generalizing source with
+  | nil => rfl
+  | cons digit rest ih =>
+    cases h : move (digitFieldMap digit) source with
+    | none => simp [CertificateReset.follow, h]
+    | some next => simpa [CertificateReset.follow, h] using ih next
+
+/-- A segment of an infinite legal stream after a reset boundary
+can be followed by a reset word of length at most twenty-five. -/
+theorem segment_can_reset (bytes : ByteArray) (accepted : check bytes = true)
+    (digits : ℕ → ℕ) (legal : LeastCopy digits)
+    (start : ℕ) (room : 10 ≤ start) (zeros : ∀ i < 10, digits (start - (i + 1)) = 0)
+    (offset length : ℕ) :
+    ∃ tail, tail.length ≤ 25 ∧
+      CertificateReset.follow (segment digits (fun i => (legal i).1) (start + offset) length ++ tail)
+        (context digits (start + offset)) = some (zeroFields 10) := by
+  obtain ⟨tail, bound, reset⟩ :=
+    reset_word_of_stream bytes accepted digits legal start room zeros (offset + length)
+  have checks := (leastCopy_iff_checksAt digits).mp legal
+  have segmentRun := follow_segment_eq digits (fun i => (legal i).1) (start + offset) length
+    (fun j _ => checks j)
+  refine ⟨tail, bound, ?_⟩
+  rw [follow_append, segmentRun]
+  change CertificateReset.follow tail (context digits ((start + offset) + length)) = _
+  rw [Nat.add_assoc]
+  exact reset
+
+/-- A checked prefix with the same packed context admits the segment
+from the witness and an infinite legal continuation. -/
+theorem transplant_segment (bytes : ByteArray) (accepted : check bytes = true)
+    (witness : ℕ → ℕ) (legal : LeastCopy witness)
+    (start : ℕ) (room : 10 ≤ start) (zeros : ∀ i < 10, witness (start - (i + 1)) = 0)
+    (offset length : ℕ) (digits : ℕ → ℕ) (boundary : ℕ)
+    (checked : ∀ i < boundary, ChecksAt digits i)
+    (same : context digits boundary = context witness (start + offset)) :
+    ∃ extended : ℕ → ℕ, LeastCopy extended ∧ (∀ i < boundary, extended i = digits i) ∧
+      ∀ i < length, extended (boundary + i) = witness (start + offset + i) := by
+  let word := segment witness (fun i => (legal i).1) (start + offset) length
+  obtain ⟨tail, _, reset⟩ := segment_can_reset bytes accepted witness legal start room zeros offset length
+  have resetFromPrefix : CertificateReset.follow (word ++ tail) (context digits boundary) =
+      some (zeroFields 10) := same.symm ▸ reset
+  refine ⟨writeWord digits boundary (word ++ tail),
+    writeWord_legal_of_reset digits boundary (word ++ tail) checked resetFromPrefix,
+    fun i hi => if_pos hi, ?_⟩
+  intro i hi
+  have inWord : i < word.length := by simpa [word, segment_length] using hi
+  have inAppended : i < (word ++ tail).length := by simp; omega
+  have after : ¬boundary + i < boundary := by omega
+  rw [writeWord, if_neg after, Nat.add_sub_cancel_left, List.getElem?_eq_getElem inAppended]
+  simp only [Option.getD_some, List.getElem_append_left inWord]
+  exact segment_get witness (fun i => (legal i).1) (start + offset) length i inWord
+
 end StreamReset

@@ -736,3 +736,9 @@ The extended prefix passes every local check and realizes the
 automaton's output context. When the word reaches reset, the all-zero
 tail remains legal forever, giving an infinite nearest-copy witness.
 Lean checked both splicing results with only standard axioms.
+
+Every finite segment after a reset boundary on an infinite legal
+stream can be followed by a reset word of at most twenty-five digits,
+assuming certificate acceptance. Lean proves that the segment can
+also be copied into any checked prefix with the same packed context,
+preserving the preceding digits and giving a legal infinite tail.
