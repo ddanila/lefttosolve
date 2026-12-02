@@ -988,3 +988,12 @@ for the scan. The mixed run took 61.54 seconds and 3,209,700 KiB
 peak RSS. Lean now proves that a fragment can use only the table
 rows named by its input pairs and that checked fragments combine
 when their children all belong to the certified layer below.
+
+Lean now verifies a concrete middle-layer fragment for digit nine.
+At layer five, source and target references `(8, 2)` generate
+eleven child pairs. The proof checks the two row lookups using
+array-append lemmas and then reduces the pair calculation on
+those rows alone. The assembly with the table and reset-path
+proofs checked in 25.33 seconds with 1,949,040 KiB peak RSS and
+only standard axioms. The full layer needs a way to share those
+lookup proofs across all input pairs.

@@ -430,6 +430,28 @@ def Tables.nextPairs {width : ℕ → ℕ} (source target : Tables) (fields : Fi
       let child := source.child depth a input.val
       if child = 0 then none else some (child, target.child depth b output.val))
 
+/-- Generate a singleton fragment from its two concrete rows. -/
+def nextPairsOfRows {width : ℕ → ℕ} (fields : FieldMap width)
+    (depth : ℕ) (source target : Array ℕ) : List (ℕ × ℕ) :=
+  dedupPairs ((List.finRange (width depth)).filterMap fun input => do
+    let output ← fields depth input
+    let child := source[input.val]?.getD 0
+    if child = 0 then none else some (child, target[output.val]?.getD 0))
+
+theorem Tables.child_of_row {tables : Tables} {depth id : ℕ} {rows : Array (Array ℕ)} {row : Array ℕ}
+    (nonzero : id ≠ 0) (layerRead : tables[depth]? = some rows) (rowRead : rows[id - 1]? = some row)
+    (field : ℕ) : tables.child depth id field = row[field]?.getD 0 := by
+  simp [Tables.child, nonzero, layerRead, rowRead]
+
+theorem Tables.nextPairs_singleton_of_rows {width : ℕ → ℕ}
+    (source target : Tables) (fields : FieldMap width) (depth a b : ℕ)
+    (left right : Array ℕ)
+    (leftRead : ∀ i, source.child depth a i = left[i]?.getD 0)
+    (rightRead : ∀ i, target.child depth b i = right[i]?.getD 0) :
+    source.nextPairs target fields depth [(a, b)] = nextPairsOfRows fields depth left right := by
+  simp only [Tables.nextPairs, nextPairsOfRows, List.flatMap_cons, List.flatMap_nil,
+    List.append_nil, leftRead, rightRead]
+
 /-- One step reads only the selected source and target layer. -/
 theorem Tables.nextPairs_congr_layers {width : ℕ → ℕ}
     (source target smallSource smallTarget : Tables) (fields : FieldMap width)
