@@ -704,3 +704,10 @@ a word of at most twenty-five decimal digits that returns it there.
 Lean 4.33.1 checked the result with only standard axioms. The module
 imports `DiagramPreimage` and `ResetCriterion`; build their object
 files and add them to Lean's module search path before checking it.
+
+[StreamReset.lean](StreamReset.lean) connects the bounded reset theorem
+to legal decimal streams. Ten trailing zeros force the packed reset
+context at a boundary. If the certificate is accepted, every later
+boundary on that legal stream admits a packed reset word of at most
+twenty-five digits. Lean checked the result with only standard axioms.
+The module imports `CertificateReset` and `PackedPrefix`.
