@@ -77,3 +77,20 @@ case the selected divisor was `896p`.
 No miss occurred through this cutoff for the 17 primes from 293
 through 397. Reproduce the scan with
 `python3 check.py 350000 251 257 263 269 271 277 281 283 293 307 311 313 317 331 337 347 349 353 359 367 373 379 383 389 397`.
+
+## Infinitely many fixed primes for every scaling prime
+
+Fix an odd prime `p` and let `L = lcm((p+1)/2, …, p−1)`.
+If an odd prime `q ≠ p` satisfies `q ≡ −1 mod 2L`, then
+`(q−1)/2 ≡ −1 mod L`. None of the possible blocker parameters
+`t ∈ [(p+1)/2, p−1]` divides `(q−1)/2`, since each divides
+`L` and is greater than 1. The blocker criterion then gives
+`a(q)=q`. Dirichlet's theorem supplies infinitely many such primes.
+
+More generally, all reduced residue classes modulo `2L` that
+are not 1 modulo any `2t` give fixed primes, apart from the
+possible exception `q=p`. This yields a positive lower relative
+density among primes by the prime number theorem for arithmetic
+progressions. In the exact scan through 20,000, the criterion
+certified 1,135, 1,061, 1,047, 1,266, and 1,147 fixed primes for
+scaling primes 3, 7, 11, 97, and 211, respectively.
