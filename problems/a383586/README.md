@@ -2623,3 +2623,5 @@ extends the split verification to four more residual totals. This local
 check took 212.62 seconds and peaked at 17,020,196 KiB for 118 distinct
 six-pour leaves. The same layout exceeds the submission memory limit.
 Append the fragment after TupleReachability.lean.
+
+Lean has verified the first 32 nodes of the third lower-range family.
