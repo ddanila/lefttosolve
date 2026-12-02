@@ -711,3 +711,10 @@ context at a boundary. If the certificate is accepted, every later
 boundary on that legal stream admits a packed reset word of at most
 twenty-five digits. Lean checked the result with only standard axioms.
 The module imports `CertificateReset` and `PackedPrefix`.
+
+Prepending at least two zeros preserves the nearest-copy rule for
+any legal stream. Every added zero has an adjacent zero and every
+original witness shifts by the padding length. The certificate
+theorem therefore applies at every boundary of the stream with
+ten leading zeros, including its original starting boundary.
+Lean checked both statements with only standard axioms.

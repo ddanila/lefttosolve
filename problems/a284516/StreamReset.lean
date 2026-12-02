@@ -60,4 +60,62 @@ theorem reset_word_of_stream (bytes : ByteArray) (accepted : check bytes = true)
     (fun i => ⟨⟨digits (start + i), (checks _).1⟩,
       move_eq_next digits (start + i) (fun j _ => checks j) (checks _)⟩) offset
 
+def prependZeros (digits : ℕ → ℕ) (count index : ℕ) : ℕ :=
+  if index < count then 0 else digits (index - count)
+
+theorem prependZeros_legal (digits : ℕ → ℕ) (count : ℕ) (enough : 2 ≤ count)
+    (legal : LeastCopy digits) :
+    LeastCopy (prependZeros digits count) := by
+  intro i
+  by_cases before : i < count
+  · have atZero : prependZeros digits count i = 0 := if_pos before
+    rw [atZero]
+    refine ⟨by decide, ⟨?_, ?_⟩⟩
+    · let j := if i = 0 then 1 else i - 1
+      have inside : j < count := by dsimp [j]; split <;> omega
+      have distinct : j ≠ i := by dsimp [j]; split <;> omega
+      refine ⟨j, distinct, if_pos inside, ?_⟩
+      unfold Nat.dist
+      dsimp [j]
+      split <;> omega
+    · rintro distance ⟨j, distinct, _, rfl⟩
+      unfold Nat.dist
+      omega
+  · let old := i - count
+    have oldIndex : i = count + old := by dsimp [old]; omega
+    have digit : prependZeros digits count i = digits old := if_neg before
+    rw [digit]
+    refine ⟨(legal old).1, ⟨?_, ?_⟩⟩
+    · obtain ⟨j, distinct, equal, exactDist⟩ := (legal old).2.1
+      have index : ¬ count + j < count := by omega
+      have value : prependZeros digits count (count + j) = digits j := by
+        simp [prependZeros, index]
+      refine ⟨count + j, by omega, value.trans equal, ?_⟩
+      rw [oldIndex]
+      simp only [Nat.dist, Nat.add_sub_add_left]
+      exact exactDist
+    · rintro distance ⟨j, distinct, equal, rfl⟩
+      by_cases inside : j < count
+      · have zero : digits old = 0 := equal.symm.trans (if_pos inside)
+        rw [zero]
+        unfold Nat.dist
+        omega
+      · have value : prependZeros digits count j = digits (j - count) := if_neg inside
+        have different : j - count ≠ old := by omega
+        have bound := (legal old).2.2
+          ⟨j - count, different, value.symm.trans equal, rfl⟩
+        simp only [Nat.dist] at bound ⊢
+        omega
+
+/-- Prepending ten zeros puts the original start at a reset boundary. -/
+theorem reset_word_of_padded_stream (bytes : ByteArray) (accepted : check bytes = true)
+    (digits : ℕ → ℕ) (legal : LeastCopy digits) (n : ℕ) :
+    ∃ word, word.length ≤ 25 ∧
+      CertificateReset.follow word (context (prependZeros digits 10) (10 + n)) =
+        some (zeroFields 10) := by
+  apply reset_word_of_stream bytes accepted _ (prependZeros_legal digits 10 (by decide) legal)
+    10 (by decide) _ n
+  intro i inside
+  exact if_pos (by omega)
+
 end StreamReset
