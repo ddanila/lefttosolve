@@ -75,3 +75,11 @@ admissible sequence. Coverage by the earliest sequence remains open.
 
 The published b-file through index 10,001 contains no term ending in
 a single zero preceded by a nonzero digit.
+
+The [statement patch](statement-correction.patch) applies with
+`git apply --unidiff-zero` to the statement in PR #149826 at head
+`f6aa14a14ff2256faaa61c62ffcc3dce5a1fbc9d`. The original file's
+Git blob is `14caf57089ee5ae41f777f13a1c76f7072a49a44`.
+Lean 4.33.1 elaborated the patched statement and checked the local
+obstruction: a zero between two nonzero digits contradicts
+`LegalDigits`. The coverage theorem keeps its proof placeholder.

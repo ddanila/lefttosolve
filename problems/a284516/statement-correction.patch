@@ -1,0 +1,11 @@
+--- a/statements/oeis-a284516.lean
++++ b/statements/oeis-a284516.lean
+@@ -29,2 +29,2 @@
+-/-- Intrinsic possibility means that the number's own digits can occur in some
+-legal surrounding digit stream, independently of the previously chosen terms. -/
++/-- A positive decimal word can be a whole term only when its occurrence in
++a legal digit stream is followed by a nonzero digit starting the next term. -/
+@@ -32 +32,2 @@
+-  0 < x ∧ ∃ digits k, LegalDigits digits ∧ WordAt digits k (decimal x)
++  0 < x ∧ ∃ digits k, LegalDigits digits ∧ WordAt digits k (decimal x) ∧
++    0 < digits (k + (decimal x).length)
