@@ -1,0 +1,645 @@
+namespace OMA.S_oeis_a383586
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch0Branch0 : auxiliarySafe 3 5 ![4856, 8, 641, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch0Branch1 : auxiliarySafe 3 5 ![2420, 16, 641, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch0Branch2 : auxiliarySafe 3 5 ![2428, 16, 633, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch0Branch3 : auxiliarySafe 3 5 ![2428, 16, 641, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch0Branch4 : auxiliarySafe 3 5 ![1787, 8, 1282, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch0Branch5 : auxiliarySafe 3 5 ![2428, 8, 1282, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+theorem depthEightTailBranch0Branch0 : auxiliarySafe 3 6 ![2428, 8, 641, 0] := by
+  constructor
+  · intro i hi
+    fin_cases i <;> simp_all
+  · intro i j hi distinct legal
+    fin_cases i <;> fin_cases j <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch0Branch0
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch0Branch1
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch0Branch2
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch0Branch3
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch0Branch4
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch0Branch5
+      intro k hk
+      fin_cases k <;> simp_all
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch1Branch0 : auxiliarySafe 3 5 ![2412, 16, 641, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch1Branch1 : auxiliarySafe 3 5 ![1190, 32, 641, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch1Branch2 : auxiliarySafe 3 5 ![1206, 32, 625, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch1Branch3 : auxiliarySafe 3 5 ![1206, 32, 641, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch1Branch4 : auxiliarySafe 3 5 ![565, 16, 1282, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch1Branch5 : auxiliarySafe 3 5 ![1206, 16, 1282, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+theorem depthEightTailBranch0Branch1 : auxiliarySafe 3 6 ![1206, 16, 641, 0] := by
+  constructor
+  · intro i hi
+    fin_cases i <;> simp_all
+  · intro i j hi distinct legal
+    fin_cases i <;> fin_cases j <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch1Branch0
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch1Branch1
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch1Branch2
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch1Branch3
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch1Branch4
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch1Branch5
+      intro k hk
+      fin_cases k <;> simp_all
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch2Branch0 : auxiliarySafe 3 5 ![2428, 16, 633, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch2Branch1 : auxiliarySafe 3 5 ![1198, 32, 633, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch2Branch2 : auxiliarySafe 3 5 ![1214, 32, 617, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch2Branch3 : auxiliarySafe 3 5 ![1214, 32, 633, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch2Branch4 : auxiliarySafe 3 5 ![581, 16, 1266, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch2Branch5 : auxiliarySafe 3 5 ![1214, 16, 1266, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+theorem depthEightTailBranch0Branch2 : auxiliarySafe 3 6 ![1214, 16, 633, 0] := by
+  constructor
+  · intro i hi
+    fin_cases i <;> simp_all
+  · intro i j hi distinct legal
+    fin_cases i <;> fin_cases j <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch2Branch0
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch2Branch1
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch2Branch2
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch2Branch3
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch2Branch4
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch2Branch5
+      intro k hk
+      fin_cases k <;> simp_all
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch3Branch0 : auxiliarySafe 3 5 ![2428, 16, 641, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch3Branch1 : auxiliarySafe 3 5 ![1198, 32, 641, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch3Branch2 : auxiliarySafe 3 5 ![1214, 32, 625, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch3Branch3 : auxiliarySafe 3 5 ![1214, 32, 641, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch3Branch4 : auxiliarySafe 3 5 ![573, 16, 1282, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch3Branch5 : auxiliarySafe 3 5 ![1214, 16, 1282, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+theorem depthEightTailBranch0Branch3 : auxiliarySafe 3 6 ![1214, 16, 641, 0] := by
+  constructor
+  · intro i hi
+    fin_cases i <;> simp_all
+  · intro i j hi distinct legal
+    fin_cases i <;> fin_cases j <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch3Branch0
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch3Branch1
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch3Branch2
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch3Branch3
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch3Branch4
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch3Branch5
+      intro k hk
+      fin_cases k <;> simp_all
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch4Branch0 : auxiliarySafe 3 5 ![1146, 8, 709, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch4Branch1 : auxiliarySafe 3 5 ![1146, 8, 1282, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch4Branch2 : auxiliarySafe 3 5 ![565, 16, 1282, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch4Branch3 : auxiliarySafe 3 5 ![573, 16, 1274, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch4Branch4 : auxiliarySafe 3 5 ![573, 16, 1282, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch4Branch5 : auxiliarySafe 3 5 ![573, 8, 2564, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+theorem depthEightTailBranch0Branch4 : auxiliarySafe 3 6 ![573, 8, 1282, 0] := by
+  constructor
+  · intro i hi
+    fin_cases i <;> simp_all
+  · intro i j hi distinct legal
+    fin_cases i <;> fin_cases j <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch4Branch0
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch4Branch1
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch4Branch2
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch4Branch3
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch4Branch4
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch4Branch5
+      intro k hk
+      fin_cases k <;> simp_all
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch5Branch0 : auxiliarySafe 3 5 ![2428, 8, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch5Branch1 : auxiliarySafe 3 5 ![2428, 8, 1282, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch5Branch2 : auxiliarySafe 3 5 ![1206, 16, 1282, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch5Branch3 : auxiliarySafe 3 5 ![1214, 16, 1274, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch5Branch4 : auxiliarySafe 3 5 ![1214, 16, 1282, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch0Branch5Branch5 : auxiliarySafe 3 5 ![1214, 8, 2564, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+theorem depthEightTailBranch0Branch5 : auxiliarySafe 3 6 ![1214, 8, 1282, 0] := by
+  constructor
+  · intro i hi
+    fin_cases i <;> simp_all
+  · intro i j hi distinct legal
+    fin_cases i <;> fin_cases j <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch5Branch0
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch5Branch1
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch5Branch2
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch5Branch3
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch5Branch4
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch0Branch5Branch5
+      intro k hk
+      fin_cases k <;> simp_all
+
+theorem depthEightTailBranch0 : auxiliarySafe 3 7 ![1214, 8, 641, 0] := by
+  constructor
+  · intro i hi
+    fin_cases i <;> simp_all
+  · intro i j hi distinct legal
+    fin_cases i <;> fin_cases j <;> simp_all
+    · apply auxiliarySafe_congr 3 6 _ depthEightTailBranch0Branch0
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 6 _ depthEightTailBranch0Branch1
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 6 _ depthEightTailBranch0Branch2
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 6 _ depthEightTailBranch0Branch3
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 6 _ depthEightTailBranch0Branch4
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 6 _ depthEightTailBranch0Branch5
+      intro k hk
+      fin_cases k <;> simp_all
+
+end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch0Branch0 : auxiliarySafe 3 5 ![4856, 615, 34, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch0Branch1 : auxiliarySafe 3 5 ![1813, 1230, 34, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch0Branch2 : auxiliarySafe 3 5 ![2428, 1230, 34, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch0Branch3 : auxiliarySafe 3 5 ![2394, 615, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch0Branch4 : auxiliarySafe 3 5 ![2428, 581, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch0Branch5 : auxiliarySafe 3 5 ![2428, 615, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+theorem depthEightTailBranch1Branch0 : auxiliarySafe 3 6 ![2428, 615, 34, 0] := by
+  constructor
+  · intro i hi
+    fin_cases i <;> simp_all
+  · intro i j hi distinct legal
+    fin_cases i <;> fin_cases j <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch0Branch0
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch0Branch1
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch0Branch2
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch0Branch3
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch0Branch4
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch0Branch5
+      intro k hk
+      fin_cases k <;> simp_all
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch1Branch0 : auxiliarySafe 3 5 ![1198, 631, 34, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch1Branch1 : auxiliarySafe 3 5 ![1198, 1230, 34, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch1Branch2 : auxiliarySafe 3 5 ![599, 2460, 34, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch1Branch3 : auxiliarySafe 3 5 ![565, 1230, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch1Branch4 : auxiliarySafe 3 5 ![599, 1196, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch1Branch5 : auxiliarySafe 3 5 ![599, 1230, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+theorem depthEightTailBranch1Branch1 : auxiliarySafe 3 6 ![599, 1230, 34, 0] := by
+  constructor
+  · intro i hi
+    fin_cases i <;> simp_all
+  · intro i j hi distinct legal
+    fin_cases i <;> fin_cases j <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch1Branch0
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch1Branch1
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch1Branch2
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch1Branch3
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch1Branch4
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch1Branch5
+      intro k hk
+      fin_cases k <;> simp_all
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch2Branch0 : auxiliarySafe 3 5 ![2428, 16, 34, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch2Branch1 : auxiliarySafe 3 5 ![2428, 1230, 34, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch2Branch2 : auxiliarySafe 3 5 ![1214, 2460, 34, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch2Branch3 : auxiliarySafe 3 5 ![1180, 1230, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch2Branch4 : auxiliarySafe 3 5 ![1214, 1196, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch2Branch5 : auxiliarySafe 3 5 ![1214, 1230, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+theorem depthEightTailBranch1Branch2 : auxiliarySafe 3 6 ![1214, 1230, 34, 0] := by
+  constructor
+  · intro i hi
+    fin_cases i <;> simp_all
+  · intro i j hi distinct legal
+    fin_cases i <;> fin_cases j <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch2Branch0
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch2Branch1
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch2Branch2
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch2Branch3
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch2Branch4
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch2Branch5
+      intro k hk
+      fin_cases k <;> simp_all
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch3Branch0 : auxiliarySafe 3 5 ![2360, 615, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch3Branch1 : auxiliarySafe 3 5 ![565, 1230, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch3Branch2 : auxiliarySafe 3 5 ![1180, 1230, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch3Branch3 : auxiliarySafe 3 5 ![1112, 615, 136, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch3Branch4 : auxiliarySafe 3 5 ![1180, 547, 136, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch3Branch5 : auxiliarySafe 3 5 ![1180, 615, 136, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+theorem depthEightTailBranch1Branch3 : auxiliarySafe 3 6 ![1180, 615, 68, 0] := by
+  constructor
+  · intro i hi
+    fin_cases i <;> simp_all
+  · intro i j hi distinct legal
+    fin_cases i <;> fin_cases j <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch3Branch0
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch3Branch1
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch3Branch2
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch3Branch3
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch3Branch4
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch3Branch5
+      intro k hk
+      fin_cases k <;> simp_all
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch4Branch0 : auxiliarySafe 3 5 ![2428, 581, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch4Branch1 : auxiliarySafe 3 5 ![633, 1162, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch4Branch2 : auxiliarySafe 3 5 ![1214, 1162, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch4Branch3 : auxiliarySafe 3 5 ![1146, 581, 136, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch4Branch4 : auxiliarySafe 3 5 ![1214, 513, 136, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch4Branch5 : auxiliarySafe 3 5 ![1214, 581, 136, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+theorem depthEightTailBranch1Branch4 : auxiliarySafe 3 6 ![1214, 581, 68, 0] := by
+  constructor
+  · intro i hi
+    fin_cases i <;> simp_all
+  · intro i j hi distinct legal
+    fin_cases i <;> fin_cases j <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch4Branch0
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch4Branch1
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch4Branch2
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch4Branch3
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch4Branch4
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch4Branch5
+      intro k hk
+      fin_cases k <;> simp_all
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch5Branch0 : auxiliarySafe 3 5 ![2428, 615, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch5Branch1 : auxiliarySafe 3 5 ![599, 1230, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch5Branch2 : auxiliarySafe 3 5 ![1214, 1230, 68, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch5Branch3 : auxiliarySafe 3 5 ![1146, 615, 136, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch5Branch4 : auxiliarySafe 3 5 ![1214, 547, 136, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+theorem depthEightTailBranch1Branch5Branch5 : auxiliarySafe 3 5 ![1214, 615, 136, 0] :=
+  (auxiliaryCheck_spec 3 5 _).mp (by decide +kernel)
+
+theorem depthEightTailBranch1Branch5 : auxiliarySafe 3 6 ![1214, 615, 68, 0] := by
+  constructor
+  · intro i hi
+    fin_cases i <;> simp_all
+  · intro i j hi distinct legal
+    fin_cases i <;> fin_cases j <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch5Branch0
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch5Branch1
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch5Branch2
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch5Branch3
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch5Branch4
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 5 _ depthEightTailBranch1Branch5Branch5
+      intro k hk
+      fin_cases k <;> simp_all
+
+theorem depthEightTailBranch1 : auxiliarySafe 3 7 ![1214, 615, 34, 0] := by
+  constructor
+  · intro i hi
+    fin_cases i <;> simp_all
+  · intro i j hi distinct legal
+    fin_cases i <;> fin_cases j <;> simp_all
+    · apply auxiliarySafe_congr 3 6 _ depthEightTailBranch1Branch0
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 6 _ depthEightTailBranch1Branch1
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 6 _ depthEightTailBranch1Branch2
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 6 _ depthEightTailBranch1Branch3
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 6 _ depthEightTailBranch1Branch4
+      intro k hk
+      fin_cases k <;> simp_all
+    · apply auxiliarySafe_congr 3 6 _ depthEightTailBranch1Branch5
+      intro k hk
+      fin_cases k <;> simp_all
+
+end OMA.S_oeis_a383586

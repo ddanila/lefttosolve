@@ -2254,3 +2254,8 @@ family masks to their checked interval bounds and combines the finite gap
 classification with scaling. Its remaining hypotheses are the two family
 soundness proofs and obstructions for totals below 22,688 with no proper
 divisor above 2,876.
+
+[DepthEightTailBranches.lean](DepthEightTailBranches.lean) contains the
+first two Lean-verified branches for the eight-pour tail. They cover
+initial pours into the vessel with 607 units from the vessels with
+615 and 641 units. Four other initial pours remain to be checked.
