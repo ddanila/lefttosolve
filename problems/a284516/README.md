@@ -2071,3 +2071,23 @@ scope reported an OOM kill after 42.72 seconds at a 7 GiB peak.
 The next kernel check needs to split the Boolean into smaller
 proof obligations so it does not reduce the entire checker
 in one expression.
+
+The numeric domain decoder's `isSome` check passed in the
+kernel in 22.15 seconds at 2,115,056 KiB peak RSS. The separate
+`closedCheck` row-bound scan (`lean PolicyDeltaRowsKernel.lean`)
+was OOM-killed after 43.19 seconds at the 7 GiB cap.
+
+`boundRows` caps each decoded reference at the preceding
+layer's maximum, so its general Lean proof discharges every
+row bound without a concrete scan. An independent scan of the
+native file confirmed that the cap leaves every reference in
+this domain unchanged. `policyTables_of_checks` accepts that
+proof and separates domain closure from policy success. The
+bounded numeric assembly fits in 516,341 bytes and its
+kernel checks for the layer count and root bound pass.
+
+A separate kernel `decide` on closure got stuck with the
+hash-map store. Even a single insert and lookup got stuck
+with a custom transparent hash. The same array and triple
+lookups both reduced with `Std.TreeMap`, and the corresponding
+store and its soundness proofs compiled in a scratch module.

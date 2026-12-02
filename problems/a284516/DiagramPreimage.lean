@@ -2921,6 +2921,43 @@ theorem verify_sound (store : Store) (reachable : ℕ)
           (initialEval s)))).trans (seedMeaning_reset 10 s)
     exact (levelMeaning_congr true liveDomain liveBase 25 state).mp ((resetSound.eval state).mp resetTrue)
 
+/-- Bound every child reference by the size of its destination layer. -/
+def boundRows (tables : Tables) : Tables :=
+  Array.ofFn fun layer : Fin tables.size =>
+    tables[layer].map fun row => row.map fun ref => min ref (tables.maxRef layer.val)
+
+theorem boundRows_size (tables : Tables) : (boundRows tables).size = tables.size := by
+  simp [boundRows]
+
+theorem boundRows_maxRef (tables : Tables) (depth : Nat) :
+    (boundRows tables).maxRef depth = tables.maxRef depth := by
+  cases depth with
+  | zero => rfl
+  | succ depth =>
+    rw [Tables.maxRef, Tables.maxRef]
+    simp only [boundRows, Array.getElem?_ofFn]
+    split <;> rename_i inside
+    · simp [Array.getElem?_eq_getElem inside]
+    · simp [Array.getElem?_eq_none_iff.mpr (Nat.le_of_not_gt inside)]
+
+theorem boundRows_closed (tables : Tables) : (boundRows tables).Closed digitWidth := by
+  intro depth id field _
+  rw [boundRows_maxRef]
+  unfold Tables.child
+  by_cases zero : id = 0
+  · simp [zero]
+  simp only [zero, if_false, boundRows, Array.getElem?_ofFn]
+  split <;> rename_i inside
+  · simp only [Option.getD_some, Array.getElem?_map]
+    cases rowLookup : tables[depth][id - 1]? with
+    | none => simp
+    | some row =>
+      simp only [Option.map_some, Option.getD_some, Array.getElem?_map]
+      cases childLookup : row[field.val]? with
+      | none => simp
+      | some ref => exact Nat.min_le_right _ _
+  · simp
+
 /-- Verify child bounds by scanning each stored row once. -/
 def closedCheck (tables : Tables) : Bool :=
   (List.finRange tables.size).all fun layer =>

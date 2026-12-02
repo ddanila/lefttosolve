@@ -676,26 +676,35 @@ def checkPolicyTables (tables : Tables) (root : Nat) (policy : PolicyDiagram) : 
       checkDerivedPolicy store root policy
   else false
 
+/-- Use separate proofs of row validity, closure and policy success. -/
+theorem policyTables_of_checks (tables : Tables) (root : Nat) (policy : PolicyDiagram)
+    (layers : tables.size = 10) (rootValid : root ≤ tables.maxRef 10)
+    (rowsValid : tables.Closed digitWidth)
+    (started : ((verifyRestrictedStart root).run (Store.ofTables tables)).1.isSome = true)
+    (succeeds : checkDerivedPolicy (Store.ofTables tables) root policy = true) : ResetWords := by
+  let store := Store.ofTables tables
+  have ready : store.Ready SetOp.union.memoSpec := by
+    refine ⟨?_, ?_, Store.ofTables_index_sound tables, rowsValid, ?_⟩
+    · exact Nat.le_of_eq layers.symm
+    · simp [store, Store.ofTables, layers]
+    · intro depth left right result hit
+      simp [store, Store.ofTables] at hit
+  change ((verifyRestrictedStart root).run store).1.isSome = true at started
+  cases setup : ((verifyRestrictedStart root).run store).1 with
+  | none => simp [setup] at started
+  | some reset =>
+    have verified := verifyRestrictedStart_sound store root reset ready rootValid setup
+    apply checkDerivedPolicy_sound store root policy ready rootValid verified.2.2.2.2.2.1 _ succeeds
+    intro s t member ⟨digit, edge⟩
+    exact verified.2.2.2.2.2.2 digit s t edge member
+
 theorem checkPolicyTables_sound (tables : Tables) (root : Nat) (policy : PolicyDiagram)
     (pass : checkPolicyTables tables root policy = true) : ResetWords := by
   unfold checkPolicyTables at pass
   by_cases valid : tables.size = 10 ∧ root ≤ tables.maxRef 10
   · simp only [if_pos valid, Bool.and_eq_true] at pass
-    let store := Store.ofTables tables
-    have ready : store.Ready SetOp.union.memoSpec := by
-      refine ⟨?_, ?_, Store.ofTables_index_sound tables, closedCheck_sound tables pass.1.1, ?_⟩
-      · exact Nat.le_of_eq valid.1.symm
-      · simp [store, Store.ofTables, valid.1]
-      · intro depth left right result hit
-        simp [store, Store.ofTables] at hit
-    have started : ((verifyRestrictedStart root).run store).1.isSome = true := pass.1.2
-    cases setup : ((verifyRestrictedStart root).run store).1 with
-    | none => simp [setup] at started
-    | some reset =>
-      have verified := verifyRestrictedStart_sound store root reset ready valid.2 setup
-      apply checkDerivedPolicy_sound store root policy ready valid.2 verified.2.2.2.2.2.1 _ pass.2
-      intro s t member ⟨digit, edge⟩
-      exact verified.2.2.2.2.2.2 digit s t edge member
+    exact policyTables_of_checks tables root policy valid.1 valid.2
+      (closedCheck_sound tables pass.1.1) pass.1.2 pass.2
   · simp [valid] at pass
 
 theorem resetWords_of_policyDiagram (domain : Set Context) (policy : PolicyDiagram)
