@@ -2631,5 +2631,5 @@ The axiom audit reports only `propext`, `Classical.choice`, and `Quot.sound`.
 For 53 residual totals, the fixed triple `(89, 211, 817)` gives a shared
 affine certificate. Checking the last two pours directly leaves 3,334
 stored nodes. Lean verified the [node data and conditional assembly](depth-seven-family-one/DepthEightResidualCutoffTwoAssembly.lean).
-The first 1,056 node checks passed under the 6 GiB cap with swap disabled.
+The first 1,088 node checks passed under the 6 GiB cap with swap disabled.
 The obstruction theorem for these totals requires the remaining checks.
