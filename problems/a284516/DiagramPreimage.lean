@@ -241,6 +241,65 @@ theorem Tables.eval_preserved (old new : Tables)
     rw [same n id head valid]
     exact ih _ (closed n id head valid) tail
 
+/-- A relation on references that is closed under paired child lookups
+certifies inclusion after applying the selected field map. -/
+theorem Tables.eval_imp_of_simulation {width : ℕ → ℕ} (source target : Tables)
+    (fields : FieldMap width) (related : ℕ → ℕ → ℕ → Prop)
+    (terminal : ∀ a b, related 0 a b → a = 1 → b = 1)
+    (children : ∀ n a b, related (n + 1) a b →
+      ∀ input output, fields n input = some output →
+        source.child n a input.val = 0 ∨
+          related n (source.child n a input.val) (target.child n b output.val))
+    (n a b : ℕ) (root : related n a b) (state dest : Fields width n)
+    (edge : move fields state = some dest) (member : source.eval a state = true) :
+    target.eval b dest = true := by
+  induction n generalizing a b with
+  | zero =>
+    exact beq_iff_eq.mpr (terminal a b root (beq_iff_eq.mp member))
+  | succ n ih =>
+    obtain ⟨input, tail⟩ := state
+    obtain ⟨output, rest⟩ := dest
+    cases head : fields n input with
+    | none => simp [move, head] at edge
+    | some next =>
+      cases suffix : move fields tail with
+      | none => simp [move, head, suffix] at edge
+      | some nextTail =>
+        have pair : (some ((next, nextTail) : Fields width (n + 1))) = some (output, rest) := by
+          simp only [move, head, suffix] at edge
+          exact edge
+        have same := Prod.mk.inj (Option.some.inj pair)
+        obtain ⟨rfl, rfl⟩ := same
+        rcases children n a b root input next head with empty | relatedChild
+        · change source.eval (source.child n a input.val) tail = true at member
+          rw [empty, Tables.eval_zero] at member
+          contradiction
+        · exact ih _ _ relatedChild tail nextTail suffix member
+
+/-- The diagonal field map turns the same certificate into ordinary
+pointwise inclusion between two layered tables. -/
+theorem Tables.eval_imp_of_inclusion {width : ℕ → ℕ} (source target : Tables)
+    (related : ℕ → ℕ → ℕ → Prop)
+    (terminal : ∀ a b, related 0 a b → a = 1 → b = 1)
+    (children : ∀ n a b, related (n + 1) a b → ∀ field : Fin (width n),
+      source.child n a field.val = 0 ∨
+        related n (source.child n a field.val) (target.child n b field.val))
+    (n a b : ℕ) (root : related n a b) (state : Fields width n)
+    (member : source.eval a state = true) : target.eval b state = true := by
+  let identity : FieldMap width := fun _ field => some field
+  have unchanged (n : ℕ) (state : Fields width n) : move identity state = some state := by
+    induction n with
+    | zero => rfl
+    | succ n ih =>
+      obtain ⟨field, tail⟩ := state
+      simp [move, identity, ih tail]
+  apply source.eval_imp_of_simulation target identity related terminal _ n a b root
+    state state (unchanged n state) member
+  intro depth left right pair input output equal
+  have same : input = output := Option.some.inj equal
+  subst output
+  exact children depth left right pair input
+
 def Tables.expand (width : ℕ → ℕ) (tables : Tables) : (n : ℕ) → ℕ → Diagram width n
   | 0, id => if id == 1 then .accept else .empty
   | n + 1, id => .branch fun field => tables.expand width n (tables.child n id field.val)

@@ -909,3 +909,17 @@ checked in 20.95 seconds with 1,700,332 KiB peak RSS, using only
 `propext` and `Quot.sound`. The separate initial replay still
 exhausted two million `cbv` steps in 49.38 seconds and 2,708,116
 KiB peak RSS, so the executable replay remains the open obligation.
+
+Lean now proves a direct inclusion criterion for diagram references:
+a relation preserved by paired child lookups and respecting terminal
+acceptance suffices. The field-map version also checks closure under
+a chosen digit, and empty source children can be skipped. An external
+enumeration found between 5,272 and 10,896 pairs per chosen digit and
+20,899 distinct pairs across all choices for the reachable diagram.
+The enumeration reached only `(1, 1)` at depth zero. This measures a
+possible certificate for closure, which has yet to be checked in Lean.
+
+The concrete reset path likewise visits reference one at each depth.
+Direct Lean reduction of its array lookups hit the recursion or
+heartbeat limit on the larger layers, so reset membership still
+needs a checked lookup proof.
