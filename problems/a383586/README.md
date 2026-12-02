@@ -2301,12 +2301,12 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 1,824 nodes of the second upper-range family also passed Lean.
+The first 1,888 nodes of the second upper-range family also passed Lean.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 2,976 retained nodes of the first
+Lean verified each root check and the first 3,008 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
@@ -2432,3 +2432,9 @@ verifies the exact nine-pour witness `(236, 752, 1775, 1411894)`.
 Lean checked 29 seven-pour branches and their assembly. The theorem
 depends only on `propext`, `Classical.choice`, and `Quot.sound`.
 Append the fragment after DepthTailTriple.lean.
+
+[DepthUpstreamTailAssembly.lean](DepthUpstreamTailAssembly.lean) checks
+the exact witness list from H3 of reduction #168638. It assembles
+the six verified witnesses and takes the remaining depth-ten witness
+as a hypothesis. Append it after the witness fragments for depths
+four through nine.
