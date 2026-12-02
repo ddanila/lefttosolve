@@ -2378,3 +2378,9 @@ as decoding the full stream from the start.
 The compiled dictionary coverage checker also passed for minima 1
 and 300 in 196.56 seconds at 2,128,936 KiB peak RSS. These runs do not
 supply kernel proofs of those two bands.
+
+[DepthEightUpstreamTailWitness.lean](DepthEightUpstreamTailWitness.lean)
+checks the exact depth-eight witness `(32, 132, 485, 165496)` from the
+proposed upstream reduction. Append the fragment after Reachability.lean.
+Lean verified six initial-pour branches and their assembly. The final
+theorem uses only `propext`, `Classical.choice`, and `Quot.sound`.
