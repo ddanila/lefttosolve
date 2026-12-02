@@ -2451,3 +2451,9 @@ with Mathlib as its only import. This run took 75.04 seconds and used
 run showed that about 4.1 GiB was anonymous memory. Much of the higher
 RSS was shared file-backed memory, so a run under the checker's actual
 memory enforcement is needed to determine whether the proof fits.
+
+[DepthEightUpstreamTailFast.lean](DepthEightUpstreamTailFast.lean)
+proves the same depth-eight witness via six uses of the three-vessel
+checker. Append it after DepthTailTripleTwo.lean. This smaller proof
+compiled in 16.84 seconds under a 6 GiB cgroup memory cap with swap
+disabled, the configuration used by the platform batch checker.
