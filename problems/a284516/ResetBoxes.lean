@@ -56,6 +56,56 @@ theorem accepts_forWord (word : List (Fin 10)) (state : Context) :
     | none => simp [CertificateReset.follow, step]
     | some next => simpa [CertificateReset.follow, step] using ih next
 
+theorem accepts_congr_below (left right : Box) (n : Nat)
+    (agree : ∀ i < n, ∀ field, left i field = right i field)
+    (state : Fields digitWidth n) :
+    accepts left state = accepts right state := by
+  induction n with
+  | zero => rfl
+  | succ depth ih =>
+    obtain ⟨head, tail⟩ := state
+    simp only [accepts]
+    rw [agree depth (Nat.lt_succ_self _) head, ih (fun i hi => agree i (by omega)) tail]
+
+/-- Merge products that agree away from a single coordinate. -/
+def mergeAt (coordinate : Nat) (left right : Box) : Box := fun n field =>
+  if n = coordinate then left n field || right n field else left n field
+
+theorem accepts_mergeAt (coordinate : Nat) (left right : Box) (n : Nat)
+    (agree : ∀ i < n, i ≠ coordinate → ∀ field, left i field = right i field)
+    (state : Fields digitWidth n) :
+    accepts (mergeAt coordinate left right) state =
+      (accepts left state || accepts right state) := by
+  induction n with
+  | zero => rfl
+  | succ depth ih =>
+    obtain ⟨head, tail⟩ := state
+    simp only [accepts]
+    by_cases atCoordinate : depth = coordinate
+    · have children := accepts_congr_below left right depth
+        (fun i hi => agree i (by omega) (by omega)) tail
+      have merged := accepts_congr_below (mergeAt coordinate left right) left depth
+        (fun i hi field => if_neg (by omega)) tail
+      simp only [mergeAt, if_pos atCoordinate, merged, ← children]
+      exact Bool.and_or_distrib_right _ _ _
+    · have same := agree depth (Nat.lt_succ_self _) atCoordinate head
+      simp only [mergeAt, if_neg atCoordinate, ← same, ih (fun i hi => agree i (by omega)) tail]
+      exact Bool.and_or_distrib_left _ _ _
+
+def checkMerge (coordinate : Nat) (left right : Box) (n : Nat) : Bool :=
+  (List.range n).all fun i => i == coordinate ||
+    (List.finRange (digitWidth i)).all fun field => left i field == right i field
+
+theorem checkMerge_sound (coordinate : Nat) (left right : Box) (n : Nat)
+    (pass : checkMerge coordinate left right n = true) (state : Fields digitWidth n) :
+    accepts (mergeAt coordinate left right) state =
+      (accepts left state || accepts right state) := by
+  apply accepts_mergeAt
+  intro i within other field
+  have layer := (List.all_eq_true.mp pass) i (List.mem_range.mpr within)
+  simp only [Bool.or_eq_true, beq_iff_eq, other, false_or] at layer
+  exact beq_iff_eq.mp ((List.all_eq_true.mp layer) field (List.mem_finRange field))
+
 /-- Test product containment one field at a time. -/
 def contains (outer inner : Box) : Nat → Bool
   | 0 => true

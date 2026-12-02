@@ -314,6 +314,28 @@ bool measure_reset_words(const std::vector<State> &states,
     for (auto token : tokens) bytes += 1 + (token >= 128);
     std::printf("shared suffix tree: %zu nonempty nodes, %zu varint bytes\n",
                 tokens.size(), bytes);
+    auto merged = maximal;
+    bool changed;
+    do {
+        changed = false;
+        for (int layer = count - 1; layer >= 0; --layer) {
+            std::map<Box, unsigned> groups;
+            for (auto box : merged) {
+                const auto mask = box[layer];
+                box[layer] = 0;
+                groups[box] |= mask;
+            }
+            if (groups.size() == merged.size()) continue;
+            changed = true;
+            merged.clear();
+            for (const auto &[key, mask] : groups) {
+                auto box = key;
+                box[layer] = mask;
+                merged.push_back(box);
+            }
+        }
+    } while (changed);
+    std::printf("products after merging one field at a time: %zu\n", merged.size());
     Diagram products;
     auto domain = reachable_diagram(products, states);
     auto live = domain;
@@ -332,8 +354,8 @@ bool measure_reset_words(const std::vector<State> &states,
                 row[field] = recurse(recurse, layer - 1, products.child(layer, ref, field), box);
         return products.intern(layer, row);
     };
-    for (std::size_t i = 0; i < maximal.size(); ++i) {
-        const auto covered = restrict_box(restrict_box, count - 1, domain, maximal[i]);
+    for (std::size_t i = 0; i < merged.size(); ++i) {
+        const auto covered = restrict_box(restrict_box, count - 1, domain, merged[i]);
         reset_union = products.apply(reset_union, covered, Diagram::unite);
         if (i % 256 == 255) products.compact(domain, live, reset_union);
     }

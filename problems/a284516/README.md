@@ -1511,3 +1511,19 @@ from the module and verified its 97-word count and first word.
 That check took 11.10 seconds and peaked at 7,318,936 KiB,
 just under 7 GiB. The live-set inclusion still needs a proof
 that uses the decoded chunks without reducing the full list at once.
+
+Partitioning the reachable diagram by its highest fields gave
+4,423 distinct continuation cases after three fields, with 404
+candidate words in the median nonempty case. After five fields
+there were 221,625 cases. Explicit prefix partitioning therefore
+duplicates a large share of the word cover.
+
+A smaller union comes from merging products that agree in every
+field except one. Lean proves that replacing the two masks on
+that coordinate by their union preserves the accepted set. The
+kernel checked a concrete merge for two reset words at coordinate
+nine. Iterating this transformation in the compiled verifier
+reduced the 49,709 maximal products to 19,490, and the resulting
+union still covered the 10-step live set. The run took 19.30 seconds
+at 675,304 KiB peak RSS. The merged products still need a compact
+Lean certificate for the merge sequence and final inclusion.
