@@ -1244,3 +1244,13 @@ bytes. One stream leaves more space for decoding and proofs, while
 the blocks offer smaller kernel reductions. Neither measurement
 includes a kernel check of the reconstructed indexes or the reset
 inclusion.
+
+`PackedClosureIndexes.decode` reconstructs the compressed pair
+indexes in Lean. The evaluated 42 distinct indexes matched the
+generator slot for slot, which covers all 110 scheduled references
+through their shared IDs. Kernel examples decoded the concrete
+two-slot root index and rejected invalid alphabet and copy entries.
+The largest 256-slot block, encoded in 2,924 characters, exceeded
+the recursion limit even when checking only its decoded size.
+The pair checker can validate reconstructed indexes directly, but
+large-block kernel decoding and verification remain open.

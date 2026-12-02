@@ -1,0 +1,79 @@
+import DiagramPreimage
+
+namespace PackedClosureIndexes
+
+open DiagramPreimage
+
+private def sextet (c : Char) : Option Nat :=
+  let n := c.toNat
+  if 65 ≤ n && n ≤ 90 then some (n - 65)
+  else if 97 ≤ n && n ≤ 122 then some (n - 97 + 26)
+  else if 48 ≤ n && n ≤ 57 then some (n - 48 + 52)
+  else if c = '+' then some 62
+  else if c = '/' then some 63
+  else none
+
+private def base64 : List Char → List Nat → Option (List Nat)
+  | [], bytes => some bytes.reverse
+  | a :: b :: '=' :: '=' :: [], bytes => do
+    let x ← sextet a
+    let y ← sextet b
+    if y % 16 != 0 then none else some ((x * 4 + y / 16) :: bytes).reverse
+  | a :: b :: c :: '=' :: [], bytes => do
+    let x ← sextet a
+    let y ← sextet b
+    let z ← sextet c
+    if z % 4 != 0 then none
+    else some ((y % 16 * 16 + z / 4) :: (x * 4 + y / 16) :: bytes).reverse
+  | a :: b :: c :: d :: rest, bytes => do
+    let x ← sextet a
+    let y ← sextet b
+    let z ← sextet c
+    let w ← sextet d
+    base64 rest ((z % 4 * 64 + w) :: (y % 16 * 16 + z / 4) ::
+      (x * 4 + y / 16) :: bytes)
+  | _, _ => none
+
+private def varint : List Nat → Nat → Nat → Option (Nat × List Nat)
+  | [], _, _ => none
+  | byte :: rest, value, factor =>
+    let next := value + byte % 128 * factor
+    if byte < 128 then some (next, rest) else varint rest next (factor * 128)
+
+private def copy (distance : Nat) : Nat → Array Nat → Array Nat
+  | 0, words => words
+  | remaining + 1, words =>
+    copy distance remaining (words.push (words[words.size - distance]?.getD 0))
+
+/-- Expand the source-index token stream. Copies can overlap their output. -/
+private def expand : Nat → List Nat → Array Nat → Option (Array Nat)
+  | _, [], words => some words
+  | 0, _ :: _, _ => none
+  | fuel + 1, bytes, words => do
+    let (tag, rest) ← varint bytes 0 1
+    if tag = 1 then
+      let (length, rest) ← varint rest 0 1
+      let (distance, rest) ← varint rest 0 1
+      if length = 0 || 4096 < length || distance = 0 || words.size < distance then none
+      else expand fuel rest (copy distance length words)
+    else if tag = 0 then none
+    else expand fuel rest (words.push (tag - 2))
+
+private def readSlots : Nat → List Nat → PairIndex → Option (PairIndex × List Nat)
+  | 0, words, slots => some (slots, words)
+  | _ + 1, [], _ => none
+  | count + 1, length :: words, slots =>
+    let (targets, rest) := words.splitAt length
+    if targets.length = length then readSlots count rest (slots.push targets) else none
+
+/-- Decode one stream containing any number of consecutive indexes. A block
+can be decoded on its own by passing a singleton list of slot counts. -/
+def decode (lengths : List Nat) (payload : String) : Option (Array PairIndex) := do
+  let bytes ← base64 payload.toList []
+  let words ← expand bytes.length bytes #[]
+  let (indexes, remaining) ← lengths.foldlM (fun (indexes, remaining) size => do
+    let (slots, rest) ← readSlots size remaining #[]
+    return (indexes.push slots, rest)) (#[], words.toList)
+  if remaining.isEmpty then some indexes else none
+
+end PackedClosureIndexes
