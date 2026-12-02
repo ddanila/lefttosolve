@@ -86,4 +86,95 @@ theorem checksAt_congr (left right : ℕ → ℕ) (n : ℕ)
   exact ⟨transfer left right rightDigits agree,
     transfer right left leftDigits (fun i hi hnear => (agree i hi hnear).symm)⟩
 
+
+def PriorCopy (digits : ℕ → ℕ) (n digit age : ℕ) : Prop :=
+  0 < age ∧ age ≤ digit + 1 ∧ age ≤ n ∧ digits (n - age) = digit
+
+/-- Zero means there is no relevant earlier copy. -/
+noncomputable def recentAge (digits : ℕ → ℕ) (n digit : ℕ) : ℕ := by
+  classical
+  exact if found : ∃ age, PriorCopy digits n digit age then Nat.find found else 0
+
+theorem recentAge_spec (digits : ℕ → ℕ) (n digit : ℕ) :
+    (recentAge digits n digit = 0 ∧ ¬ ∃ age, PriorCopy digits n digit age) ∨
+      (PriorCopy digits n digit (recentAge digits n digit) ∧
+        ∀ age, PriorCopy digits n digit age → recentAge digits n digit ≤ age) := by
+  classical
+  unfold recentAge
+  split
+  · rename_i found
+    exact Or.inr ⟨Nat.find_spec found, fun _ prior => Nat.find_min' found prior⟩
+  · rename_i missing
+    exact Or.inl ⟨rfl, missing⟩
+
+theorem due_copy_is_latest (digits : ℕ → ℕ) (n i : ℕ)
+    (earlier : i < n) (deadline : i + (digits i + 1) = n)
+    (prefixLegal : ∀ j < n, ChecksAt digits j) :
+    recentAge digits n (digits i) = digits i + 1 := by
+  have due : PriorCopy digits n (digits i) (digits i + 1) := by
+    refine ⟨by omega, le_rfl, by omega, ?_⟩
+    rw [show n - (digits i + 1) = i by omega]
+  rcases recentAge_spec digits n (digits i) with ⟨_, missing⟩ | ⟨latest, minimum⟩
+  · exact (missing ⟨_, due⟩).elim
+  · have atMost := minimum _ due
+    rcases latest with ⟨positive, bounded, inRange, same⟩
+    by_contra unequal
+    have later : i < n - recentAge digits n (digits i) := by omega
+    have beforeNow : n - recentAge digits n (digits i) < n := by omega
+    have separation := (prefixLegal _ beforeNow).2.1 i later same.symm
+    rw [same] at separation
+    omega
+
+/-- The selected digit must clear its cooldown. Every other digit whose
+latest copy is due now must already have a left partner. -/
+def LatestChecks (digits : ℕ → ℕ) (n : ℕ) : Prop :=
+  digits n < 10 ∧
+    (recentAge digits n (digits n) = 0 ∨ recentAge digits n (digits n) = digits n + 1) ∧
+    ∀ digit, digit ≠ digits n → recentAge digits n digit = digit + 1 →
+      digit + 1 ≤ n - (digit + 1) ∧ digits (n - (digit + 1) - (digit + 1)) = digit
+
+theorem checksAt_iff_latest (digits : ℕ → ℕ) (n : ℕ)
+    (prefixLegal : ∀ i < n, ChecksAt digits i) :
+    ChecksAt digits n ↔ LatestChecks digits n := by
+  constructor
+  · intro checks
+    refine ⟨checks.1, ?_, ?_⟩
+    · rcases recentAge_spec digits n (digits n) with ⟨zero, _⟩ | ⟨latest, _⟩
+      · exact Or.inl zero
+      · rcases latest with ⟨positive, bounded, inRange, same⟩
+        have separation := checks.2.1 _ (by omega) same
+        exact Or.inr (by omega)
+    · intro digit notChosen due
+      rcases recentAge_spec digits n digit with ⟨zero, _⟩ | ⟨latest, _⟩
+      · omega
+      · rw [due] at latest
+        rcases latest with ⟨_, _, inRange, same⟩
+        have earlier : n - (digit + 1) < n := by omega
+        have deadline : n - (digit + 1) + (digits (n - (digit + 1)) + 1) = n := by
+          rw [same]
+          omega
+        rcases checks.2.2 _ earlier deadline with chosen | ⟨room, partner⟩
+        · exact (notChosen (same.symm.trans chosen.symm)).elim
+        · simpa [same] using And.intro room partner
+  · intro latest
+    refine ⟨latest.1, ?_, ?_⟩
+    · intro i earlier same
+      by_contra tooClose
+      have prior : PriorCopy digits n (digits n) (n - i) := by
+        refine ⟨by omega, by omega, by omega, ?_⟩
+        rw [show n - (n - i) = i by omega]
+        exact same
+      rcases recentAge_spec digits n (digits n) with ⟨_, missing⟩ | ⟨copy, minimum⟩
+      · exact missing ⟨_, prior⟩
+      · have positive := copy.1
+        have bound := minimum _ prior
+        rcases latest.2.1 with zero | atDeadline <;> omega
+    · intro i earlier deadline
+      by_cases chosen : digits n = digits i
+      · exact Or.inl chosen
+      · have due := due_copy_is_latest digits n i earlier deadline prefixLegal
+        have partner := latest.2.2 (digits i) (Ne.symm chosen) due
+        rw [show n - (digits i + 1) = i by omega] at partner
+        exact Or.inr partner
+
 end LocalDigits

@@ -479,3 +479,13 @@ the twenty preceding positions suffice when earlier digits are
 decimal. Lean 4.33.1 checked both theorems with no placeholders.
 The correspondence between this local predicate and the packed
 digit-field transitions remains to be verified.
+
+The local legality file now proves that, after a legal prefix, the
+check can use only the latest relevant copy of each digit. Any
+earlier copy whose deadline falls now must be the latest one:
+otherwise its successor copy would have violated the minimum
+distance. The equivalent test checks the selected digit's age
+and requires a left partner for every unselected digit due now.
+Lean 4.33.1 checked the equivalence with only the standard axioms.
+The next correspondence is that the packed field updates preserve
+those ages and partner flags as the stream advances.
