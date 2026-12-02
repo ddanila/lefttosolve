@@ -1638,3 +1638,11 @@ contained 15,758,570 candidate IDs in total. Testing whether one box
 contains every field value in a subtree saved about one million
 field tests but added nearly 16 million mask tests. Neither trial
 yet gives a compact concrete inclusion certificate.
+
+The native restricted union and the 10-step live diagram both
+have root 2 after compaction in the same interned table. The
+domain has root 1. This gives another route that avoids a
+separate inclusion traversal: verify the live diagram and the
+restricted union construction, then compare their root indices
+in a shared table. The native equality does not certify the
+union's construction in Lean.
