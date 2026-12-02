@@ -2277,3 +2277,8 @@ classification for all 19,811 totals from 2,877 through 22,687. Each total
 belongs to one of the three lower-range families, is one of 3,998 residual
 totals, or scales from a smaller obstruction above 2,876. The soundness
 proofs for the families and the residual witnesses remain in progress.
+
+[DepthEightResidualMask.lean](DepthEightResidualMask.lean) lists the 3,998
+residual totals and verifies that the list generates the residual mask.
+The soundness theorem reduces the residual obstruction proof to one
+checked witness for each listed total.
