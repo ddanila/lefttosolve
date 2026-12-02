@@ -132,3 +132,28 @@ contexts can reach a cycle. On 100 sampled contexts, the ordered
 candidate lists matched exhaustive integer enumeration through
 1,000. An independent checker that rescanned full digit prefixes
 also agreed on 1,000 sampled digit transitions.
+
+## Possible terms that the published prefix has not selected
+
+The periodic witness gives whole-term occurrences of `200300`,
+`213200`, and `300121` starting at positions 4, 1, and 7 respectively
+in the repeated block. Each word ends immediately before a nonzero
+digit. None appears in the verified 10,001-term prefix.
+
+For each unused target, the checker can test its compatibility at a
+boundary by appending its digits to the current context and checking
+for an admissible continuation. Results for indices 2 through 10,001:
+
+| Target | Locally legal at the boundary | Admits a continuation | First preemption |
+| --- | ---: | ---: | --- |
+| 200300 | 191 | 170 | Index 4 chose 24 |
+| 213200 | 335 | 311 | Index 2 chose 2 |
+| 300121 | 133 | 110 | Index 18 chose 21 |
+
+Every compatible boundary that passes over an unused target consumes
+a distinct smaller term. Thus a target that remains unused can have
+only finitely many compatible boundaries. In particular every term
+admitted by a context that occurs infinitely often at term boundaries
+will occur. The three examples are already compatible in many
+contexts, so their absence within the published prefix comes from
+smaller choices rather than a complete lack of compatible boundaries.
