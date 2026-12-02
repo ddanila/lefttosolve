@@ -2419,3 +2419,10 @@ checker. Append it after DepthTailTriple.lean. With the proof imports,
 the representative seven-pour check took 6.79 seconds and used
 7,050,464 KiB peak RSS with this last-pour test, compared with 12.81
 seconds and 7,834,212 KiB for the original test.
+
+[DepthTailTripleTwo.lean](DepthTailTripleTwo.lean) checks the last two
+pours directly. It excludes zero amounts, equal amounts, ratios of two
+or three between two amounts, and an amount equal to the sum of the
+other two. Lean proved equivalence with the recursive test. Append it
+after DepthTailTripleOne.lean. The representative seven-pour check
+passed in 5.88 seconds with 6,913,944 KiB peak RSS.
