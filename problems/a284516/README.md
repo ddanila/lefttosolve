@@ -1289,3 +1289,15 @@ table and coverage proof. That assembly is 522,269 bytes and checked
 in 51.43 seconds at 3,339,080 KiB peak RSS. The closure theorem uses
 only `propext` and `Quot.sound`. The output still needs a kernel proof
 of the concrete Boolean result and a kernel proof of reset inclusion.
+
+The monolithic kernel check of the assembled closure certificate
+exhausted two million reduction steps in 73.13 seconds at
+3,678,240 KiB peak RSS. The closure checker now has a proved
+chunk-wise alternative. It checks each contiguous group of source
+slots at its own offset and can look up target membership directly
+in the lower layer's chunks. `checkDigit_of_chunks` combines these
+checks into acceptance of a digit's full index. The kernel accepted
+the concrete top-layer obligations for all ten digits using the
+isolated top row and lower index fragments, in 0.93 seconds at
+819,704 KiB peak RSS. The middle layers and a complete chunked
+certificate within the source budget remain open.

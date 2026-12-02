@@ -102,6 +102,7 @@ def closure_source(layers, root):
     source = remove_sections((SOURCE / "PackedClosureIndexes.lean").read_text(), [
         ("private def sextet", "private def varint"),
         ("/-- Decode one stream", "inductive PrefixTree"),
+        ("/-- Check the outgoing obligations", "theorem checkDigit_sound"),
     ])
     data = prefix_pack(pack_indexes(closure_indexes(layers, root)))
     counts = ",".join(map(str, data["lengths"]))

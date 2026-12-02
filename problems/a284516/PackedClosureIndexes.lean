@@ -137,6 +137,84 @@ def checkDigit (tables : Tables) (root : Nat) (chosen : Fin 10)
 def check (tables : Tables) (root : Nat) (indexes : Array PairIndex) (ids : Array Nat) : Bool :=
   (List.finRange 10).all fun chosen => checkDigit tables root chosen (scheduled indexes ids chosen)
 
+/-- Check the outgoing obligations for a contiguous group of source slots.
+The next layer can provide its lookup from a separate block. -/
+def checkSlots (tables : Tables) (chosen : Fin 10) (lower : Nat → Nat → Bool)
+    (depth offset : Nat) (slots : PairIndex) : Bool :=
+  (List.finRange slots.size).all fun i =>
+    slots[i].all fun target =>
+      tables.checkPair tables (digitFieldMap chosen) lower depth (offset + i.val) target
+
+theorem checkSlots_sound (tables : Tables) (chosen : Fin 10) (lower : Nat → Nat → Bool)
+    (depth offset : Nat) (slots : PairIndex) (pass : checkSlots tables chosen lower depth offset slots = true)
+    (i : Fin slots.size) (target : Nat) (member : target ∈ slots[i]) :
+    tables.checkPair tables (digitFieldMap chosen) lower depth (offset + i.val) target = true := by
+  have row := (List.all_eq_true.mp pass) i (List.mem_finRange i)
+  exact (List.all_eq_true.mp row) target member
+
+theorem checkDigit_of_rows (tables : Tables) (root : Nat) (chosen : Fin 10)
+    (index : Nat → PairIndex) (rootHit : (index 10).contains root root = true)
+    (terminal : (index 0).pairs.all (fun (a, b) => a != 1 || b == 1) = true)
+    (rows : ∀ k < 10, ∀ source target, (index (k + 1)).contains source target = true →
+      tables.checkPair tables (digitFieldMap chosen) (index k).contains k source target = true) :
+    checkDigit tables root chosen index = true := by
+  simp only [checkDigit, Bool.and_eq_true]
+  refine ⟨⟨rootHit, terminal⟩, List.all_eq_true.mpr (fun k hk => ?_)⟩
+  apply List.all_eq_true.mpr
+  rintro ⟨a, b⟩ edge
+  exact rows k (List.mem_range.mp hk) a b (((index (k + 1)).contains_iff a b).mpr edge)
+
+def containsChunk (chunks : List PairIndex) (source target : Nat) : Bool :=
+  ((chunkedRow chunks source).getD []).contains target
+
+theorem containsChunk_eq (chunks : List PairIndex) (source target : Nat) :
+    containsChunk chunks source target = PairIndex.contains (chunks.foldr (· ++ ·) #[]) source target := by
+  simp only [containsChunk, chunkedRow_eq, PairIndex.contains]
+
+def checkChunks (tables : Tables) (chosen : Fin 10) (lower : Nat → Nat → Bool)
+    (depth : Nat) : Nat → List PairIndex → Bool
+  | _, [] => true
+  | offset, slots :: rest =>
+    checkSlots tables chosen lower depth offset slots &&
+      checkChunks tables chosen lower depth (offset + slots.size) rest
+
+theorem checkChunks_sound (tables : Tables) (chosen : Fin 10) (lower : Nat → Nat → Bool)
+    (depth : Nat) (chunks : List PairIndex) (offset source target : Nat)
+    (pass : checkChunks tables chosen lower depth offset chunks = true)
+    (hit : containsChunk chunks source target = true) :
+    tables.checkPair tables (digitFieldMap chosen) lower depth (offset + source) target = true := by
+  induction chunks generalizing offset source with
+  | nil => simp [containsChunk, chunkedRow] at hit
+  | cons slots rest ih =>
+    simp only [checkChunks, Bool.and_eq_true] at pass
+    by_cases inside : source < slots.size
+    · have h : target ∈ slots[source] := by
+        simpa [containsChunk, chunkedRow, inside, Array.getElem?_eq_getElem inside] using hit
+      exact checkSlots_sound tables chosen lower depth offset slots pass.1 ⟨source, inside⟩ target h
+    · have nextHit : containsChunk rest (source - slots.size) target = true := by
+        simpa [containsChunk, chunkedRow, inside] using hit
+      have proof := ih (offset + slots.size) (source - slots.size) pass.2 nextHit
+      have eq : offset + slots.size + (source - slots.size) = offset + source := by omega
+      rwa [eq] at proof
+
+theorem checkDigit_of_chunks (tables : Tables) (root : Nat) (chosen : Fin 10)
+    (chunks : Nat → List PairIndex)
+    (rootHit : containsChunk (chunks 10) root root = true)
+    (terminal : (PairIndex.pairs ((chunks 0).foldr (· ++ ·) #[])).all
+      (fun (a, b) => a != 1 || b == 1) = true)
+    (layers : ∀ k < 10, checkChunks tables chosen (containsChunk (chunks k))
+      k 0 (chunks (k + 1)) = true) :
+    checkDigit tables root chosen (fun depth => (chunks depth).foldr (· ++ ·) #[]) = true := by
+  apply checkDigit_of_rows tables root chosen _ ((containsChunk_eq _ _ _) ▸ rootHit) terminal
+  intro k bound source target hit
+  have proof := checkChunks_sound tables chosen (containsChunk (chunks k)) k (chunks (k + 1))
+    0 source target (layers k bound) ((containsChunk_eq _ _ _).symm ▸ hit)
+  have same : containsChunk (chunks k) =
+      PairIndex.contains ((chunks k).foldr (· ++ ·) #[]) :=
+    funext fun a => funext fun b => containsChunk_eq (chunks k) a b
+  rw [same, Nat.zero_add] at proof
+  exact proof
+
 theorem checkDigit_sound (tables : Tables) (root : Nat) (chosen : Fin 10)
     (index : Nat → PairIndex) (accepted : checkDigit tables root chosen index = true)
     (source dest : Fields digitWidth 10) (step : move (digitFieldMap chosen) source = some dest)
