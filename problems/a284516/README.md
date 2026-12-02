@@ -718,3 +718,9 @@ original witness shifts by the padding length. The certificate
 theorem therefore applies at every boundary of the stream with
 ten leading zeros, including its original starting boundary.
 Lean checked both statements with only standard axioms.
+
+For any finite segment appended to a checked prefix, the packed
+automaton accepts exactly when all local checks of the extended
+prefix pass. Lean also verifies that the accepted result is the
+packed context at the new boundary. These two segment lemmas use
+only standard axioms.

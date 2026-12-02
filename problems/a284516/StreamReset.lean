@@ -118,4 +118,57 @@ theorem reset_word_of_padded_stream (bytes : ByteArray) (accepted : check bytes 
   intro i inside
   exact if_pos (by omega)
 
+/-- The decimal word occupying the given interval of a stream. -/
+def segment (digits : ℕ → ℕ) (decimal : ∀ i, digits i < 10) :
+    (start length : ℕ) → List (Fin 10)
+  | _, 0 => []
+  | start, length + 1 => ⟨digits start, decimal start⟩ :: segment digits decimal (start + 1) length
+
+theorem segment_length (digits : ℕ → ℕ) (decimal : ∀ i, digits i < 10) (start length : ℕ) :
+    (segment digits decimal start length).length = length := by
+  induction length generalizing start with
+  | zero => rfl
+  | succ length ih => simp [segment, ih]
+
+/-- The packed automaton accepts a finite segment exactly when the
+whole extended prefix passes the local checks. -/
+theorem follow_segment (digits : ℕ → ℕ) (decimal : ∀ i, digits i < 10)
+    (start length : ℕ) (prefixLegal : ∀ j < start, ChecksAt digits j) :
+    (CertificateReset.follow (segment digits decimal start length) (context digits start)).isSome =
+        true ↔ ∀ j < start + length, ChecksAt digits j := by
+  induction length generalizing start with
+  | zero => simpa [segment, CertificateReset.follow] using prefixLegal
+  | succ length ih =>
+    by_cases nextLegal : ChecksAt digits start
+    · have extended : ∀ j < start + 1, ChecksAt digits j := by
+        intro j lt
+        by_cases same : j = start
+        · simpa [same] using nextLegal
+        · exact prefixLegal j (by omega)
+      have next := move_eq_next digits start prefixLegal nextLegal
+      have index : start + 1 + length = start + (length + 1) := by omega
+      rw [segment, CertificateReset.follow, next, ← index]
+      exact ih (start + 1) extended
+    · have noMove : move (digitFieldMap ⟨digits start, decimal start⟩) (context digits start) = none := by
+        have rejects := (move_isSome_iff digits start (decimal start) prefixLegal).not.mpr nextLegal
+        cases step : move (digitFieldMap ⟨digits start, decimal start⟩) (context digits start) with
+        | none => rfl
+        | some dest => exact (rejects (by simp [step])).elim
+      constructor
+      · simp [segment, CertificateReset.follow, noMove]
+      · intro accepts
+        exact (nextLegal (accepts start (by omega))).elim
+
+theorem follow_segment_eq (digits : ℕ → ℕ) (decimal : ∀ i, digits i < 10)
+    (start length : ℕ) (legal : ∀ j < start + length, ChecksAt digits j) :
+    CertificateReset.follow (segment digits decimal start length) (context digits start) =
+      some (context digits (start + length)) := by
+  induction length generalizing start with
+  | zero => rfl
+  | succ length ih =>
+    have next := move_eq_next digits start (fun j lt => legal j (by omega)) (legal start (by omega))
+    have index : start + 1 + length = start + (length + 1) := by omega
+    rw [segment, CertificateReset.follow, next, ← index]
+    exact ih (start + 1) (fun j lt => legal j (by omega))
+
 end StreamReset
