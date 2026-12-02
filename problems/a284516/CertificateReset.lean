@@ -211,8 +211,15 @@ def PolicyDiagram.label (policy : PolicyDiagram) (state : Context) : Nat :=
 /-- Prefer the least legal digit that is already present in the context. -/
 def defaultPolicyDigit (state : Context) : Option (Fin 10) :=
   let fields := policyFields state
-  let legal := (List.finRange 10).filter fun digit => (move (digitFieldMap digit) state).isSome
-  (legal.find? fun digit => fields[digit.val]?.getD 0 != 0).orElse fun _ => legal.head?
+  let field := fun digit : Fin 10 => fields[digit.val]?.getD 0
+  let digits := List.finRange 10
+  -- An overdue pending copy forces its digit. Two such copies conflict.
+  match digits.filter (fun digit => field digit == 2 * (digit.val + 1)) with
+  | [digit] => some digit
+  | [] =>
+    (digits.find? fun digit => field digit == digit.val + 1).orElse fun _ =>
+      digits.find? fun digit => field digit == 0
+  | _ => none
 
 def PolicyDiagram.choose (policy : PolicyDiagram) (state : Context) : Option (Fin 10) :=
   let label := policy.label state

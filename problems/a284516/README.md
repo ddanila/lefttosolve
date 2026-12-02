@@ -1945,3 +1945,11 @@ executable Lean. With blocks of 16 rows, the module is 208,471
 bytes and the kernel decoded its final 12-row block in 6.09
 seconds under the memory cap. The full kernel reduction remains
 open.
+
+The Lean default move now reads the context fields directly.
+One due pending copy forces its digit. Two conflict. With no
+forced digit, the evaluator takes the least due paired digit
+or the least absent digit. The policy checker still validates
+the chosen move with the semantic transition function. Kernel
+tests covered a forced digit, conflicting obligations, and
+selection of the least legal active digit.
