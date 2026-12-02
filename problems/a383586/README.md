@@ -2191,3 +2191,8 @@ of second-smallest vessels, 29 through 383.
 [DepthSevenReplayMinimum30.lean](DepthSevenReplayMinimum30.lean) covers all
 94,164 sorted states at total 1,180 with smallest vessel 30. It completes
 the upper bound across all possible smallest vessels.
+
+[DepthEightLower.lean](DepthEightLower.lean) checks that the state
+`(1, 128, 290, 2457)` at total 2,876 requires at least eight pours.
+Append this fragment after [DepthSevenWitnesses.lean](DepthSevenWitnesses.lean).
+Lean reported only `propext`, `Classical.choice`, and `Quot.sound`.
