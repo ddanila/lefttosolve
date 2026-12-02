@@ -407,3 +407,11 @@ certificate accepts the all-zero context. These checks cover the
 field encoding. Showing that the model exactly tracks a legal
 decimal stream and checking the full diagram inclusion in the
 kernel remain separate tasks.
+
+The Lean file now contains an executable symbolic replay, including
+memoized predecessor substitution and set operations on shared rows.
+It elaborates with Lean 4.33.1. Local smoke tests rejected both an
+empty file and a well-formed singleton containing only the all-zero
+state, which fails closure. The full runtime replay is being measured.
+The executable still needs a proof that its shared operations implement
+the tree semantics, and a kernel-checked evaluation of the result.

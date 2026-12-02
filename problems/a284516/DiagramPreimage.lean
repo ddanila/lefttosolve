@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Data.Fin.Basic
+import Std.Data.HashMap
 
 namespace DiagramPreimage
 
@@ -206,4 +207,114 @@ def zeroFields : (n : ℕ) → Fields digitWidth n
 def decimalChoices : List (FieldMap digitWidth) :=
   List.ofFn digitFieldMap
 
+
+namespace Replay
+
+abbrev Row := Array ℕ
+
+structure Store where
+  tables : Tables
+  ids : Array (Std.HashMap Row ℕ)
+  memo : Std.HashMap (ℕ × ℕ × ℕ) ℕ := {}
+
+def Store.ofTables (tables : Tables) : Store := Id.run do
+  let mut ids := #[]
+  for rows in tables do
+    let mut index := {}
+    for i in [:rows.size] do
+      index := index.insert rows[i]! (i + 1)
+    ids := ids.push index
+  return { tables, ids }
+
+def intern (depth : ℕ) (row : Row) : StateM Store ℕ := do
+  if row.all (· == 0) then return 0
+  modifyGet fun store =>
+    let (index, ids) := store.ids.swapAt! depth {}
+    match index[row]? with
+    | some id => (id, { store with ids := ids.set! depth index })
+    | none =>
+      let (rows, tables) := store.tables.swapAt! depth #[]
+      let id := rows.size + 1
+      (id, { store with
+        ids := ids.set! depth (index.insert row id)
+        tables := tables.set! depth (rows.push row) })
+
+inductive SetOp
+  | union | intersection | difference
+
+def SetOp.shortcut (op : SetOp) (left right : ℕ) : Option ℕ :=
+  match op with
+  | .union => if left = 0 then some right else if right = 0 ∨ left = right then some left else none
+  | .intersection =>
+    if left = 0 ∨ right = 0 then some 0 else if left = right then some left else none
+  | .difference => if left = 0 ∨ left = right then some 0 else if right = 0 then some left else none
+
+def combine (op : SetOp) : (depth left right : ℕ) → StateM Store ℕ
+  | 0, left, right => pure ((op.shortcut left right).getD 0)
+  | depth + 1, left, right => do
+    if let some result := op.shortcut left right then return result
+    let key := (depth, left, right)
+    if let some result := (← get).memo[key]? then return result
+    let mut row := #[]
+    for field in [:digitWidth depth] do
+      let leftChild := (← get).tables.child depth left field
+      let rightChild := (← get).tables.child depth right field
+      row := row.push (← combine op depth leftChild rightChild)
+    let id ← intern depth row
+    modify fun store => { store with memo := store.memo.insert key id }
+    return id
+
+def apply (op : SetOp) (left right : ℕ) : StateM Store ℕ := do
+  modify fun store => { store with memo := {} }
+  combine op 10 left right
+
+def pull (chosen : Fin 10) : (depth id : ℕ) → StateM Store ℕ
+  | 0, id => pure id
+  | depth + 1, id => do
+    if id = 0 then return 0
+    let key := (depth, id, 0)
+    if let some result := (← get).memo[key]? then return result
+    let mut row := #[]
+    for field in List.finRange (digitWidth depth) do
+      let child ← match digitFieldMap chosen depth field with
+        | none => pure 0
+        | some output => pull chosen depth ((← get).tables.child depth id output.val)
+      row := row.push child
+    let result ← intern depth row
+    modify fun store => { store with memo := store.memo.insert key result }
+    return result
+
+def pre (target : ℕ) : StateM Store ℕ := do
+  let mut result := 0
+  for chosen in List.finRange 10 do
+    modify fun store => { store with memo := {} }
+    let choice ← pull chosen 10 target
+    result ← apply .union result choice
+  return result
+
+def verify (reachable : ℕ) : StateM Store Bool := do
+  let mut allStates := 1
+  let mut reset := 1
+  for digit in [:10] do
+    allStates ← intern digit (Array.replicate (digitWidth digit) allStates)
+    let field := if digit = 0 then 1 else 0
+    reset ← intern digit ((Array.replicate (digitWidth digit) 0).set! field reset)
+  if (← apply .difference reset reachable) != 0 then return false
+  let outside ← apply .difference allStates reachable
+  if (← apply .intersection reachable (← pre outside)) != 0 then return false
+
+  let mut live := reachable
+  for round in [:25] do
+    if round < 10 then
+      live ← apply .intersection reachable (← pre live)
+    let closer ← apply .intersection reachable (← pre reset)
+    reset ← apply .union reset closer
+  return (← apply .difference live reset) == 0
+
+def check (bytes : ByteArray) : Bool :=
+  match decodeCertificate bytes with
+  | none => false
+  | some (tables, root) => ((verify root).run (Store.ofTables tables)).1
+
+end Replay
 end DiagramPreimage
