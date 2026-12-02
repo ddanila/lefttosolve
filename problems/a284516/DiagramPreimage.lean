@@ -568,6 +568,76 @@ theorem intern_index_sound (store : Store) (depth : ℕ) (row : Row)
         rw [Array.getElem_set_ne layers oldTables (Ne.symm sameLayer)]
         exact sound layer oldTables oldIndex key id hit
 
+theorem intern_child (store : Store) (depth : ℕ) (row : Row)
+    (layers : depth < store.tables.size) (indices : depth < store.ids.size)
+    (sound : store.IndexSound) (field : ℕ) :
+    let (id, next) := (intern depth row).run store
+    next.tables.child depth id field = row[field]?.getD 0 := by
+  cases zero : row.all (· == 0) with
+  | false =>
+    have h := intern_row store depth row layers indices sound zero
+    cases run : (intern depth row).run store with
+    | mk id next =>
+      rw [run] at h
+      simp [Tables.child, Nat.ne_of_gt h.1, h.2]
+  | true =>
+    have run : (intern depth row).run store = (0, store) := by
+      rw [intern_run store depth row layers indices, if_pos zero]
+    rw [run]
+    simp only [Tables.child, ↓reduceIte]
+    by_cases inside : field < row.size
+    · have value := (Array.all_eq_true.mp zero) field inside
+      simpa [Array.getElem?_eq_getElem inside] using (beq_iff_eq.mp value).symm
+    · simp [Array.getElem?_eq_none_iff.mpr (Nat.le_of_not_gt inside)]
+
+theorem intern_old_child (store : Store) (depth : ℕ) (row : Row)
+    (layers : depth < store.tables.size) (indices : depth < store.ids.size)
+    (layer id field : ℕ) (valid : id ≤ store.tables.maxRef (layer + 1)) :
+    (((intern depth row).run store).2.tables).child layer id field =
+      store.tables.child layer id field := by
+  by_cases zero : id = 0
+  · simp [Tables.child, zero]
+  · have inRows : id - 1 < (store.tables[layer]?.getD #[]).size := by
+      change id ≤ (store.tables[layer]?.getD #[]).size at valid
+      omega
+    let old := (store.tables[layer]?.getD #[])[id - 1]
+    have found : (store.tables[layer]?.getD #[])[id - 1]? = some old :=
+      Array.getElem?_eq_getElem inRows
+    have retained := intern_old_row store depth row layers indices layer (id - 1) old found
+    simp [Tables.child, zero, found, retained]
+
+theorem intern_ref_bounds (store : Store) (depth : ℕ) (row : Row)
+    (layers : depth < store.tables.size) (indices : depth < store.ids.size)
+    (sound : store.IndexSound) :
+    let result := (intern depth row).run store
+    result.1 ≤ result.2.tables.maxRef (depth + 1) ∧
+      ∀ n, store.tables.maxRef n ≤ result.2.tables.maxRef n := by
+  dsimp only
+  rw [intern_run store depth row layers indices]
+  split
+  · simp
+  · dsimp only
+    cases hit : store.ids[depth][row]? with
+    | some id =>
+      obtain ⟨positive, found⟩ := sound depth layers indices row id hit
+      obtain ⟨inside, _⟩ := Array.getElem?_eq_some_iff.mp found
+      constructor
+      · simp [Tables.maxRef, Array.getElem?_eq_getElem layers]
+        omega
+      · intro n
+        exact Nat.le_refl _
+    | none =>
+      constructor
+      · simp [Tables.maxRef]
+      · intro n
+        cases n with
+        | zero => simp [Tables.maxRef]
+        | succ layer =>
+          by_cases same : layer = depth
+          · subst layer
+            simp [Tables.maxRef, Array.getElem?_eq_getElem layers]
+          · simp [Tables.maxRef, Array.getElem?_set_ne layers (Ne.symm same)]
+
 inductive SetOp
   | union | intersection | difference
 

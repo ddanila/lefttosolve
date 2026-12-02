@@ -554,3 +554,9 @@ this establishes index soundness from initialization through each
 insertion. The native Lean replay passed on the full certificate
 in 15.51 seconds with 217,196 KiB peak RSS. The soundness proof
 for memoized diagram operations remains open.
+
+Interning now has a pointwise child lookup theorem, including for
+all-zero rows represented by reference zero. It also preserves
+child lookups at every old valid reference, keeps those references
+in bounds, and returns an in-bounds reference at the updated
+layer. Lean 4.33.1 checked these facts with only standard axioms.
