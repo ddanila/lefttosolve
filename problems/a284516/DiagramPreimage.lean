@@ -404,14 +404,11 @@ structure Store where
   ids : Array (Std.HashMap Row ℕ)
   memo : Std.HashMap (ℕ × ℕ × ℕ) ℕ := {}
 
-def Store.ofTables (tables : Tables) : Store := Id.run do
-  let mut ids := #[]
-  for rows in tables do
-    let mut index := {}
-    for i in [:rows.size] do
-      index := index.insert rows[i]! (i + 1)
-    ids := ids.push index
-  return { tables, ids }
+private def rowIndex (rows : Array Row) : Std.HashMap Row ℕ :=
+  (List.finRange rows.size).foldl (fun index i => index.insert rows[i] (i.val + 1)) {}
+
+def Store.ofTables (tables : Tables) : Store :=
+  { tables, ids := tables.map rowIndex }
 
 def intern (depth : ℕ) (row : Row) : StateM Store ℕ := do
   if row.all (· == 0) then return 0
@@ -464,6 +461,37 @@ def Store.IndexSound (store : Store) : Prop :=
   ∀ depth (inTables : depth < store.tables.size) (inIndex : depth < store.ids.size)
     (row : Row) (id : ℕ), store.ids[depth][row]? = some id →
     0 < id ∧ store.tables[depth][id - 1]? = some row
+
+private theorem rowIndex_sound (rows : Array Row)
+    (key : Row) (id : ℕ) (hit : (rowIndex rows)[key]? = some id) :
+    0 < id ∧ rows[id - 1]? = some key := by
+  let step (index : Std.HashMap Row ℕ) (i : Fin rows.size) :=
+    index.insert rows[i] (i.val + 1)
+  have fold_sound (positions : List (Fin rows.size)) (index : Std.HashMap Row ℕ)
+      (initial : ∀ value, index[key]? = some value →
+        0 < value ∧ rows[value - 1]? = some key) :
+      ∀ value, (positions.foldl step index)[key]? = some value →
+        0 < value ∧ rows[value - 1]? = some key := by
+    induction positions generalizing index with
+    | nil => exact initial
+    | cons i rest ih =>
+      rw [List.foldl_cons]
+      apply ih
+      intro value found
+      simp only [step, Std.HashMap.getElem?_insert, beq_iff_eq] at found
+      split at found
+      · rename_i same
+        simp only [Option.some.injEq] at found
+        subst value
+        exact ⟨by omega, by simpa [Array.getElem?_eq_getElem i.isLt] using same⟩
+      · exact initial value found
+  exact fold_sound _ {} (by simp) id hit
+
+theorem Store.ofTables_index_sound (tables : Tables) :
+    (Store.ofTables tables).IndexSound := by
+  intro depth _ _ row id hit
+  simp only [Store.ofTables, Array.getElem_map] at hit
+  exact rowIndex_sound _ row id hit
 
 theorem intern_old_row (store : Store) (depth : ℕ) (row : Row)
     (layers : depth < store.tables.size) (indices : depth < store.ids.size)

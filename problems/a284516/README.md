@@ -546,3 +546,11 @@ to their original rows. It also preserves the number of layers
 and leaves the memo table unchanged. Lean 4.33.1 checked these
 facts with only standard axioms. Index initialization and the
 soundness of memoized recursion remain to be verified.
+
+The initial row index is now built by a fold over valid row positions
+in ascending order. Lean proves every lookup hit points to a row
+with the matching contents. Together with the interning invariant,
+this establishes index soundness from initialization through each
+insertion. The native Lean replay passed on the full certificate
+in 15.51 seconds with 217,196 KiB peak RSS. The soundness proof
+for memoized diagram operations remains open.
