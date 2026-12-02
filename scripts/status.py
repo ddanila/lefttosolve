@@ -20,6 +20,7 @@ import re
 import subprocess
 import sys
 import time
+from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from watch_submission import BOTS, ROOT, UPSTREAM, is_stale, last_push, parse_time, pr_outcome  # noqa: E402
@@ -130,23 +131,53 @@ def queue_note(pr, health):
             f'at {health["merge_rate"]:.0f} numbers an hour ({health["merge_rate_source"]})')
 
 
-def fork_head(pr):
-    owner = (pr.get('headRepositoryOwner') or {}).get('login')
-    repo = (pr.get('headRepository') or {}).get('name')
-    branch = pr.get('headRefName')
-    if not all((owner, repo, branch)):
-        return None
-    try:
-        ref = f'refs/heads/{branch}'
-        result = subprocess.run(
-            ['git', 'ls-remote', '--exit-code', f'https://github.com/{owner}/{repo}.git', ref],
-            capture_output=True, text=True, timeout=15,
-            env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'},
-        )
-    except subprocess.TimeoutExpired:
-        return None
-    fields = result.stdout.split()
-    return fields[0] if result.returncode == 0 and len(fields) == 2 and fields[1] == ref else None
+def fork_heads(prs):
+    """Verify live fork tips, with one Git query per repository."""
+    groups = {}
+    for pr in prs:
+        owner = (pr.get('headRepositoryOwner') or {}).get('login')
+        repo = (pr.get('headRepository') or {}).get('name')
+        branch = pr.get('headRefName')
+        if all((owner, repo, branch)):
+            refs = groups.setdefault(f'{owner}/{repo}', {})
+            refs.setdefault(f'refs/heads/{branch}', []).append(pr['number'])
+
+    verified = {}
+    missing = []
+    for repository, refs in groups.items():
+        try:
+            result = subprocess.run(
+                ['git', 'ls-remote', '--exit-code', f'https://github.com/{repository}.git', *refs],
+                capture_output=True, text=True, timeout=15,
+                env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'},
+            )
+        except subprocess.TimeoutExpired:
+            result = None
+        tips = {}
+        if result is not None and result.returncode == 0:
+            for line in result.stdout.splitlines():
+                fields = line.split()
+                if len(fields) == 2:
+                    tips[fields[1]] = fields[0]
+        for ref, numbers in refs.items():
+            if ref in tips:
+                verified.update((number, tips[ref]) for number in numbers)
+            else:
+                missing.append((repository, ref, numbers))
+
+    def api_tip(item):
+        repository, ref, numbers = item
+        path = quote(ref.removeprefix('refs/'), safe='/')
+        response = gh('api', f'repos/{repository}/git/ref/{path}')
+        if isinstance(response, dict) and response.get('ref') == ref:
+            return numbers, (response.get('object') or {}).get('sha')
+        return numbers, None
+
+    with ThreadPoolExecutor(max_workers=3) as queries:
+        for numbers, sha in queries.map(api_tip, missing):
+            if sha:
+                verified.update((number, sha) for number in numbers)
+    return verified
 
 
 def refresh_count(number):
@@ -396,6 +427,7 @@ def collect():
                 continue
             prs.append(pr)
     data['open'] = []
+    unchecked = []
     me = (gh('api', 'user') or {}).get('login')
     with ThreadPoolExecutor(max_workers=3) as queries:
         rival_answers = list(queries.map(
@@ -430,8 +462,14 @@ def collect():
                                        if same and not pr_modifies(pr) else advice(pr, rivals, merging, at, health))))
         entry = data['open'][-1]
         if entry['ci'] == 'no CI result' and entry['head_age_minutes'] > 60:
-            entry['refreshes'] = refresh_count(pr['number'])
-            fork_sha = fork_head(pr)
+            unchecked.append((pr, entry))
+    heads = fork_heads(pr for pr, _ in unchecked)
+    with ThreadPoolExecutor(max_workers=3) as queries:
+        refreshes = queries.map(refresh_count, (pr['number'] for pr, _ in unchecked))
+        for (pr, entry), count in zip(unchecked, refreshes):
+            number = pr['number']
+            entry['refreshes'] = count
+            fork_sha = heads.get(number)
             if not fork_sha:
                 entry['head_warning'] = 'could not verify the fork branch'
             elif fork_sha != pr.get('headRefOid'):
