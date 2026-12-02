@@ -32,6 +32,78 @@ def move (fields : FieldMap width) : {n : ℕ} → Fields width n → Option (Fi
     let tail ← move fields state.2
     pure (head, tail)
 
+/-- Assemble the layered tuple from digit fields indexed in ascending order. -/
+def Fields.ofFn : (n : ℕ) → (∀ i : Fin n, Fin (width i.val)) → Fields width n
+  | 0, _ => PUnit.unit
+  | n + 1, fn =>
+    (fn ⟨n, Nat.lt_succ_self n⟩, Fields.ofFn n (fun i => fn i.castSucc))
+
+/-- The move succeeds with the specified output exactly when every
+individual field move succeeds with its specified output. -/
+theorem move_ofFn_iff (fields : FieldMap width) (n : ℕ)
+    (input output : ∀ i : Fin n, Fin (width i.val)) :
+    move fields (Fields.ofFn n input) = some (Fields.ofFn n output) ↔
+      ∀ i : Fin n, fields i.val (input i) = some (output i) := by
+  induction n with
+  | zero =>
+    simp [move, Fields.ofFn]
+  | succ n ih =>
+    let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
+    have splitIndex :
+        (∀ i : Fin (n + 1), fields i.val (input i) = some (output i)) ↔
+          fields n (input top) = some (output top) ∧
+            (∀ i : Fin n, fields i.val (input i.castSucc) = some (output i.castSucc)) := by
+      constructor
+      · intro all
+        exact ⟨all top, fun i => all i.castSucc⟩
+      · rintro ⟨atTop, below⟩ i
+        by_cases hi : i.val < n
+        · exact below ⟨i.val, hi⟩
+        · have eq : i = top := Fin.ext (by change i.val = n; have := i.isLt; omega)
+          subst i
+          exact atTop
+    rw [splitIndex, ← ih]
+    change (do
+      let head ← fields n (input top)
+      let tail ← move fields (Fields.ofFn n (fun i => input i.castSucc))
+      pure (head, tail)) = some (output top, Fields.ofFn n (fun i => output i.castSucc)) ↔ _
+    cases fields n (input top) <;>
+      cases move fields (Fields.ofFn n (fun i => input i.castSucc)) <;> simp
+
+theorem move_ofFn_isSome_iff (fields : FieldMap width) (n : ℕ)
+    (input : ∀ i : Fin n, Fin (width i.val)) :
+    (move fields (Fields.ofFn n input)).isSome = true ↔
+      ∀ i : Fin n, (fields i.val (input i)).isSome = true := by
+  constructor
+  · intro success
+    induction n with
+    | zero => intro i; exact Fin.elim0 i
+    | succ n ih =>
+      let top : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
+      change ((do
+        let head ← fields n (input top)
+        let tail ← move fields (Fields.ofFn n (fun i => input i.castSucc))
+        pure (head, tail) : Option (Fields width (n + 1)))).isSome = true at success
+      cases head : fields n (input top) with
+      | none => simp [head] at success
+      | some value =>
+        have tail : (move fields (Fields.ofFn n (fun i => input i.castSucc))).isSome = true := by
+          cases h : move fields (Fields.ofFn n (fun i => input i.castSucc)) <;>
+            simp_all
+        intro i
+        by_cases hi : i.val < n
+        · exact ih _ tail ⟨i.val, hi⟩
+        · have eq : i = top := Fin.ext (by change i.val = n; have := i.isLt; omega)
+          subst i
+          change (fields n (input top)).isSome = true
+          simp [head]
+  · intro all
+    let output (i : Fin n) : Fin (width i.val) := (fields i.val (input i)).get (all i)
+    have each (i : Fin n) : fields i.val (input i) = some (output i) := by
+      exact Option.eq_some_of_isSome (all i)
+    rw [(move_ofFn_iff fields n input output).mpr each]
+    rfl
+
 def Diagram.pull (fields : FieldMap width) : {n : ℕ} → Diagram width n → Diagram width n
   | _, .empty => .empty
   | _, .accept => .accept
@@ -246,6 +318,39 @@ theorem digitFieldMap_other (chosen : Fin 10) (digit age : ℕ) (pending : Bool)
       simp [digitFieldMap, packDigit, other, exceeds, overdue]
       split <;> simp_all [Nat.add_right_comm]
       split <;> simp_all
+
+/-- A packed context accepts precisely the chosen digit's cooldown test
+and every other digit's pending-deadline test. -/
+theorem decimal_move_isSome_iff (chosen : Fin 10)
+    (age : Fin 10 → ℕ) (pending : Fin 10 → Bool)
+    (bound : ∀ i, age i ≤ i.val + 1)
+    (absent : ∀ i, age i = 0 → pending i = false) :
+    (move (digitFieldMap chosen)
+      (Fields.ofFn 10 (fun i => packDigit i.val (age i) (pending i) (bound i)))).isSome = true ↔
+      (age chosen = 0 ∨ age chosen = chosen.val + 1) ∧
+        ∀ i : Fin 10, i ≠ chosen → age i = i.val + 1 → pending i = false := by
+  rw [move_ofFn_isSome_iff]
+  have selected :
+      (digitFieldMap chosen chosen.val
+        (packDigit chosen.val (age chosen) (pending chosen) (bound chosen))).isSome = true ↔
+        age chosen = 0 ∨ age chosen = chosen.val + 1 := by
+    rw [digitFieldMap_chosen chosen _ _ _ (absent chosen)]
+    split <;> simp_all
+  have other (i : Fin 10) (diff : i ≠ chosen) :
+      (digitFieldMap chosen i.val
+        (packDigit i.val (age i) (pending i) (bound i))).isSome = true ↔
+        (age i = i.val + 1 → pending i = false) := by
+    rw [digitFieldMap_other chosen _ _ _ (fun h => diff (Fin.ext h)) _ (absent i)]
+    by_cases due : age i = i.val + 1 <;> cases pending i <;>
+      simp [due] <;> split <;> rfl
+  constructor
+  · intro all
+    exact ⟨selected.mp (all chosen), fun i diff => (other i diff).mp (all i)⟩
+  · rintro ⟨cooldown, deadlines⟩ i
+    by_cases eq : i = chosen
+    · subst i
+      exact selected.mpr cooldown
+    · exact (other i eq).mpr (deadlines i eq)
 
 def zeroFields : (n : ℕ) → Fields digitWidth n
   | 0 => PUnit.unit

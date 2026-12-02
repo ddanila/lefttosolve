@@ -508,3 +508,10 @@ gets a left partner exactly when the previous copy was due. Lean
 4.33.1 checked these lemmas with only the standard axioms. The next
 step is to lift this correspondence to a whole context and connect
 the resulting transition to the certificate replay.
+
+The layered tuple now has a pointwise move theorem. A whole-context
+move returns a specified tuple exactly when each field returns its
+specified value. For the ten decimal fields, the move succeeds
+exactly when the selected digit clears its cooldown and no
+unselected due copy still needs a partner. Lean 4.33.1 checked
+both results with only the standard axioms.
