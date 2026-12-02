@@ -876,3 +876,14 @@ steps after 24.05 seconds and 2,065,432 KiB peak RSS. The same setup
 also exhausted the step budget when checking only the reconstructed
 array's size, before any diagram replay. This identifies the input
 representation as the first obstacle in that experiment.
+
+The checker and coverage proof now accept decoded diagram tables
+directly. The byte checker uses the same table checker after decoding,
+and both entry points have Lean soundness theorems with only standard
+axioms. Exporting the concrete tables as arrays in chunks of at most
+64 rows produced 221,304 bytes of Lean source. Lean proved their
+outer size by reflexivity. Full table checking with `cbv` exhausted
+two million steps in 46.64 seconds with 2,711,480 KiB peak RSS.
+Checking only the child bounds exhausted the same budget in 46.17
+seconds with 2,705,660 KiB peak RSS. The remaining bottleneck can
+therefore be investigated without the binary decoder or the replay.

@@ -94,4 +94,19 @@ theorem reset_word_of_check (bytes : ByteArray) (accepted : check bytes = true)
   obtain ⟨word, length, result⟩ := (path_iff_word n _ _).mp path
   exact ⟨word, length ▸ bound, result⟩
 
+/-- The reset property used by the coverage proof. -/
+def ResetWords : Prop :=
+  ∀ (walk : ℕ → Context), walk 0 = zeroFields 10 →
+    (∀ i, Step (walk i) (walk (i + 1))) → ∀ i,
+      ∃ word, word.length ≤ 25 ∧ follow word (walk i) = some (zeroFields 10)
+
+theorem reset_words_of_tables (tables : Tables) (root : ℕ)
+    (accepted : checkTables tables root = true) : ResetWords := by
+  intro walk initial legal i
+  have verified := checkTables_sound tables root accepted
+  obtain ⟨n, bound, path⟩ :=
+    reset_of_verified {state | tables.eval root state = true} verified walk initial legal i
+  obtain ⟨word, length, result⟩ := (path_iff_word n _ _).mp path
+  exact ⟨word, length ▸ bound, result⟩
+
 end CertificateReset

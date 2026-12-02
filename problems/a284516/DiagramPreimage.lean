@@ -1927,13 +1927,30 @@ theorem closedCheck_sound (tables : Tables) (pass : closedCheck tables = true) :
     have same : id - 1 + 1 = id := by omega
     simpa [layer, slot, same] using bound
 
+def checkTables (tables : Tables) (root : ℕ) : Bool :=
+  if tables.size = 10 ∧ root ≤ tables.maxRef 10 then
+    closedCheck tables && ((verify root).run (Store.ofTables tables)).1
+  else false
+
+theorem checkTables_sound (tables : Tables) (root : ℕ) (pass : checkTables tables root = true) :
+    VerifiedReset (fun state => tables.eval root state = true) := by
+  unfold checkTables at pass
+  by_cases valid : tables.size = 10 ∧ root ≤ tables.maxRef 10
+  · simp only [if_pos valid, Bool.and_eq_true] at pass
+    let store := Store.ofTables tables
+    have ready : store.Ready SetOp.union.memoSpec := by
+      refine ⟨?_, ?_, Store.ofTables_index_sound tables, closedCheck_sound tables pass.1, ?_⟩
+      · exact Nat.le_of_eq valid.1.symm
+      · simp [store, Store.ofTables, valid.1]
+      · intro depth left right result hit
+        simp [store, Store.ofTables] at hit
+    exact verify_sound store root ready valid.2 pass.2
+  · simp [valid] at pass
+
 def check (bytes : ByteArray) : Bool :=
   match decodeCertificate bytes with
   | none => false
-  | some (tables, root) =>
-    if tables.size = 10 ∧ root ≤ tables.maxRef 10 then
-      closedCheck tables && ((verify root).run (Store.ofTables tables)).1
-    else false
+  | some (tables, root) => checkTables tables root
 
 theorem check_sound (bytes : ByteArray) (pass : check bytes = true) :
     ∃ tables root, decodeCertificate bytes = some (tables, root) ∧
@@ -1944,17 +1961,7 @@ theorem check_sound (bytes : ByteArray) (pass : check bytes = true) :
   | some pair =>
     obtain ⟨tables, root⟩ := pair
     rw [decoded] at pass
-    by_cases valid : tables.size = 10 ∧ root ≤ tables.maxRef 10
-    · simp only [if_pos valid, Bool.and_eq_true] at pass
-      let store := Store.ofTables tables
-      have ready : store.Ready SetOp.union.memoSpec := by
-        refine ⟨?_, ?_, Store.ofTables_index_sound tables, closedCheck_sound tables pass.1, ?_⟩
-        · exact Nat.le_of_eq valid.1.symm
-        · simp [store, Store.ofTables, valid.1]
-        · intro depth left right result hit
-          simp [store, Store.ofTables] at hit
-      exact ⟨tables, root, rfl, verify_sound store root ready valid.2 pass.2⟩
-    · simp [valid] at pass
+    exact ⟨tables, root, rfl, checkTables_sound tables root pass⟩
 
 end Replay
 end DiagramPreimage

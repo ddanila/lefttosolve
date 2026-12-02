@@ -49,13 +49,13 @@ theorem context_eq_zero (digits : ℕ → ℕ) (n : ℕ) (room : 10 ≤ n)
         exact (zero (same.symm.trans atZero)).elim
     simp [field, packDigit, zero, absent, pending_absent digits n i.val absent]
 
-theorem reset_word_of_stream (bytes : ByteArray) (accepted : check bytes = true)
+theorem reset_word_of_stream (resetWords : CertificateReset.ResetWords)
     (digits : ℕ → ℕ) (legal : LeastCopy digits) (start : ℕ) (room : 10 ≤ start)
     (zeros : ∀ i < 10, digits (start - (i + 1)) = 0) (offset : ℕ) :
     ∃ word, word.length ≤ 25 ∧
       CertificateReset.follow word (context digits (start + offset)) = some (zeroFields 10) := by
   have checks := (leastCopy_iff_checksAt digits).mp legal
-  exact CertificateReset.reset_word_of_check bytes accepted (fun i => context digits (start + i))
+  exact resetWords (fun i => context digits (start + i))
     (by simpa using context_eq_zero digits start room zeros)
     (fun i => ⟨⟨digits (start + i), (checks _).1⟩,
       move_eq_next digits (start + i) (fun j _ => checks j) (checks _)⟩) offset
@@ -136,12 +136,12 @@ theorem dropZeros_legal (digits : ℕ → ℕ) (count : ℕ)
     simpa [Nat.dist, Nat.add_sub_add_left] using bound
 
 /-- Prepending ten zeros puts the original start at a reset boundary. -/
-theorem reset_word_of_padded_stream (bytes : ByteArray) (accepted : check bytes = true)
+theorem reset_word_of_padded_stream (resetWords : CertificateReset.ResetWords)
     (digits : ℕ → ℕ) (legal : LeastCopy digits) (n : ℕ) :
     ∃ word, word.length ≤ 25 ∧
       CertificateReset.follow word (context (prependZeros digits 10) (10 + n)) =
         some (zeroFields 10) := by
-  apply reset_word_of_stream bytes accepted _ (prependZeros_legal digits 10 (by decide) legal)
+  apply reset_word_of_stream resetWords _ (prependZeros_legal digits 10 (by decide) legal)
     10 (by decide) _ n
   intro i inside
   exact if_pos (by omega)
@@ -313,7 +313,7 @@ theorem follow_append (first second : List (Fin 10)) (source : Context) :
 
 /-- A segment of an infinite legal stream after a reset boundary
 can be followed by a reset word of length at most twenty-five. -/
-theorem segment_can_reset (bytes : ByteArray) (accepted : check bytes = true)
+theorem segment_can_reset (resetWords : CertificateReset.ResetWords)
     (digits : ℕ → ℕ) (legal : LeastCopy digits)
     (start : ℕ) (room : 10 ≤ start) (zeros : ∀ i < 10, digits (start - (i + 1)) = 0)
     (offset length : ℕ) :
@@ -321,7 +321,7 @@ theorem segment_can_reset (bytes : ByteArray) (accepted : check bytes = true)
       CertificateReset.follow (segment digits (fun i => (legal i).1) (start + offset) length ++ tail)
         (context digits (start + offset)) = some (zeroFields 10) := by
   obtain ⟨tail, bound, reset⟩ :=
-    reset_word_of_stream bytes accepted digits legal start room zeros (offset + length)
+    reset_word_of_stream resetWords digits legal start room zeros (offset + length)
   have checks := (leastCopy_iff_checksAt digits).mp legal
   have segmentRun := follow_segment_eq digits (fun i => (legal i).1) (start + offset) length
     (fun j _ => checks j)
@@ -333,7 +333,7 @@ theorem segment_can_reset (bytes : ByteArray) (accepted : check bytes = true)
 
 /-- A checked prefix with the same packed context admits the segment
 from the witness and an infinite legal continuation. -/
-theorem transplant_segment (bytes : ByteArray) (accepted : check bytes = true)
+theorem transplant_segment (resetWords : CertificateReset.ResetWords)
     (witness : ℕ → ℕ) (legal : LeastCopy witness)
     (start : ℕ) (room : 10 ≤ start) (zeros : ∀ i < 10, witness (start - (i + 1)) = 0)
     (offset length : ℕ) (digits : ℕ → ℕ) (boundary : ℕ)
@@ -342,7 +342,7 @@ theorem transplant_segment (bytes : ByteArray) (accepted : check bytes = true)
     ∃ extended : ℕ → ℕ, LeastCopy extended ∧ (∀ i < boundary, extended i = digits i) ∧
       ∀ i < length, extended (boundary + i) = witness (start + offset + i) := by
   let word := segment witness (fun i => (legal i).1) (start + offset) length
-  obtain ⟨tail, _, reset⟩ := segment_can_reset bytes accepted witness legal start room zeros offset length
+  obtain ⟨tail, _, reset⟩ := segment_can_reset resetWords witness legal start room zeros offset length
   have resetFromPrefix : CertificateReset.follow (word ++ tail) (context digits boundary) =
       some (zeroFields 10) := same.symm ▸ reset
   refine ⟨writeWord digits boundary (word ++ tail),
@@ -383,13 +383,13 @@ theorem padded_segment_from_reset (digits : ℕ → ℕ) (legal : LeastCopy digi
     have after : ¬ 10 + i < 10 := by omega
     simpa [padded, prependZeros, after] using read
 
-theorem reach_padded_context (bytes : ByteArray) (accepted : check bytes = true)
+theorem reach_padded_context (resetWords : CertificateReset.ResetWords)
     (source : ℕ → ℕ) (sourceLegal : LeastCopy source) (i : ℕ)
     (witness : ℕ → ℕ) (witnessLegal : LeastCopy witness) (j : ℕ) :
     ∃ word : List (Fin 10), word.length ≤ 25 + j ∧
       CertificateReset.follow word (context (prependZeros source 10) (10 + i)) =
         some (context (prependZeros witness 10) (10 + j)) := by
-  obtain ⟨reset, short, reachesReset⟩ := reset_word_of_padded_stream bytes accepted source sourceLegal i
+  obtain ⟨reset, short, reachesReset⟩ := reset_word_of_padded_stream resetWords source sourceLegal i
   obtain ⟨route, length, reachesWitness, _⟩ := padded_segment_from_reset witness witnessLegal j
   refine ⟨reset ++ route, by simp only [List.length_append, length]; omega, ?_⟩
   rw [follow_append, reachesReset]
@@ -542,7 +542,7 @@ theorem whole_word_of_reset (digits : ℕ → ℕ) (boundary : ℕ) (word : List
 
 /-- A witness boundary with a nonzero next digit supplies an
 admissible continuation for any accepted word reaching that boundary. -/
-theorem whole_word_at_witness (bytes : ByteArray) (accepted : check bytes = true)
+theorem whole_word_at_witness (resetWords : CertificateReset.ResetWords)
     (witness : ℕ → ℕ) (legal : LeastCopy witness) (offset : ℕ)
     (nonzero : witness offset ≠ 0)
     (digits : ℕ → ℕ) (boundary : ℕ) (word : List (Fin 10))
@@ -557,7 +557,7 @@ theorem whole_word_at_witness (bytes : ByteArray) (accepted : check bytes = true
   have paddedLegal := prependZeros_legal witness 10 (by decide) legal
   have zeros (i : ℕ) (hi : i < 10) : padded (10 - (i + 1)) = 0 := if_pos (by omega)
   obtain ⟨tail, _, resets⟩ :=
-    segment_can_reset bytes accepted padded paddedLegal 10 (by decide) zeros offset 1
+    segment_can_reset resetWords padded paddedLegal 10 (by decide) zeros offset 1
   let next : Fin 10 := ⟨padded (10 + offset), (paddedLegal _).1⟩
   have atNext : next.val = witness offset := by
     have after : ¬ 10 + offset < 10 := by omega

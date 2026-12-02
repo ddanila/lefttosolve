@@ -57,7 +57,7 @@ theorem infinitelyMany_to_witness (digits : ℕ → ℕ) (legal : LocalDigits.Le
   obtain ⟨tail, _, reaches, _⟩ := StreamReset.padded_segment_from_reset digits legal boundary
   exact infinitelyMany_from_reset _ tail reaches minLength
 
-theorem infinitelyMany_to_reset (bytes : ByteArray) (accepted : check bytes = true)
+theorem infinitelyMany_to_reset (resetWords : CertificateReset.ResetWords)
     (digits : ℕ → ℕ) (legal : LocalDigits.LeastCopy digits)
     (firstBoundary laterBoundary minLength : ℕ)
     (later : firstBoundary < laterBoundary) (leading : digits firstBoundary ≠ 0)
@@ -75,7 +75,7 @@ theorem infinitelyMany_to_reset (bytes : ByteArray) (accepted : check bytes = tr
     StreamReset.loop_of_equal_context padded paddedLegal (10 + firstBoundary) (10 + laterBoundary)
       (by omega) starts same
   obtain ⟨tail, _, reaches⟩ :=
-    StreamReset.reset_word_of_padded_stream bytes accepted digits legal firstBoundary
+    StreamReset.reset_word_of_padded_stream resetWords digits legal firstBoundary
   cases loop with
   | nil => simp at nonempty
   | cons digit rest =>
