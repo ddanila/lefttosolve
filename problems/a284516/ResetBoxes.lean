@@ -420,6 +420,35 @@ theorem checkRestrictedBox_sound (tables : Tables) (box : BoxRows) (depth domain
         simpa [accepted] using child
       simpa [accepted] using ih source next checked tail
 
+/-- Check one union row using a table of previously checked child unions. -/
+def checkUnionRow (tables : Tables) (depth left right result : Nat)
+    (lower : Nat → Nat → Nat → Bool) : Bool :=
+  match SetOp.union.shortcut left right with
+  | some expected => result == expected
+  | none => (List.finRange (digitWidth depth)).all fun field =>
+      lower (tables.child depth left field.val) (tables.child depth right field.val)
+        (tables.child depth result field.val)
+
+theorem checkUnionRow_sound (tables : Tables) (depth left right result : Nat)
+    (lower : Nat → Nat → Nat → Bool)
+    (verified : ∀ a b c, lower a b c = true → ∀ state : Fields digitWidth depth,
+      tables.eval c state = (tables.eval a state || tables.eval b state))
+    (pass : checkUnionRow tables depth left right result lower = true)
+    (state : Fields digitWidth (depth + 1)) :
+    tables.eval result state = (tables.eval left state || tables.eval right state) := by
+  unfold checkUnionRow at pass
+  cases shortcut : SetOp.union.shortcut left right with
+  | some expected =>
+    have same : result = expected := beq_iff_eq.mp (by simpa [shortcut] using pass)
+    subst result
+    exact SetOp.shortcut_sound .union left right expected (fun id => tables.eval id state)
+      (tables.eval_zero (depth + 1) state) shortcut
+  | none =>
+    simp only [shortcut] at pass
+    obtain ⟨head, tail⟩ := state
+    have child := List.all_eq_true.mp pass head (List.mem_finRange head)
+    exact verified _ _ _ child tail
+
 /-- Test product containment one field at a time. -/
 def contains (outer inner : Box) : Nat → Bool
   | 0 => true

@@ -1655,3 +1655,13 @@ benchmark, combining restricted roots in pairs reduced nontrivial
 union pair checks from 6,537,013 to 2,774,673. Keeping every
 intermediate row before compaction used 2,258,262 rows, so this
 construction still needs a smaller certificate.
+
+Keeping one memo across the balanced construction in the
+original order reduced the count to 2,352,305 distinct union
+pairs. Sorting boxes by highest fields first increased that
+count to 3,364,755 and used 2,933,781 rows. Both runs recovered
+the live root. Lean's `checkUnionRow` verifies one output row
+from checked child unions and handles empty or identical inputs
+with the existing diagram shortcuts. Kernel examples accepted a
+correct row and rejected one missing an edge. A complete packed
+table of these checks is still needed.
