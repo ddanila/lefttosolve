@@ -469,3 +469,13 @@ from the source and end there at any other context that accepts
 them. Lean 4.33.1 checked this for any window size and any local
 validity test. The decimal legality test itself remains to be
 connected to the compressed certificate fields.
+
+[LocalDigits.lean](LocalDigits.lean) connects the statement's
+`IsLeast` nearest-copy rule to the local transition test. It proves
+that the infinite rule is equivalent to checking each newly read
+digit for too-close copies and verifying every deadline that falls
+at that position. A second theorem shows that the current digit and
+the twenty preceding positions suffice when earlier digits are
+decimal. Lean 4.33.1 checked both theorems with no placeholders.
+The correspondence between this local predicate and the packed
+digit-field transitions remains to be verified.
