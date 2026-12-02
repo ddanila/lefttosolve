@@ -4836,4 +4836,14 @@ set_option maxRecDepth 8192 in
 theorem tupleDepthSeven3175 : ¬ diameterAtMost 3175 7 :=
   tupleObstruction 3175 482 592 635 1466 (by decide) (by decide +kernel)
 
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem tupleDepthSeven3683 : ¬ diameterAtMost 3683 7 :=
+  tupleObstruction 3683 475 1058 1074 1076 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem tupleDepthSeven4259 : ¬ diameterAtMost 4259 7 :=
+  tupleObstruction 4259 734 757 758 2010 (by decide) (by decide +kernel)
+
 end OMA.S_oeis_a383586
