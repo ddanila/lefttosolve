@@ -330,11 +330,11 @@ def Tables.copyReachable (width : ℕ → ℕ) (old : Tables) :
               (old.child depth id field) current
             (row.push child, updated))
           (#[], result)
-        let rows := (next.tables[depth]?).getD #[]
-        let map := (next.maps[depth]?).getD #[]
+        let (rows, tables) := next.tables.swapAt! depth #[]
+        let (map, maps) := next.maps.swapAt! depth #[]
         let fresh := rows.size + 1
-        (fresh, ⟨next.tables.set! depth (rows.push row),
-          next.maps.set! depth (map.set! (id - 1) (some fresh))⟩)
+        (fresh, ⟨tables.set! depth (rows.push row),
+          maps.set! depth (map.set! (id - 1) (some fresh))⟩)
 
 /-- Generate a compact table and partial renumbering for roots at one depth. -/
 def Tables.compact (width : ℕ → ℕ) (old : Tables) (depth : ℕ)
@@ -1803,6 +1803,41 @@ def pull (chosen : Fin 10) : (depth id : ℕ) → StateM Store ℕ
         modify fun next => { next with memo := next.memo.insert key result }
         return result : StateM Store ℕ).run store
 
+/-- Compute the part of one digit's preimage that lies in the source domain.
+The memo belongs to this digit alone; clear it before the first call. -/
+def pullRestricted (chosen : Fin 10) : (depth domain target : ℕ) → StateM Store ℕ
+  | 0, domain, target => pure (if domain == 1 && target == 1 then 1 else 0)
+  | depth + 1, domain, target => fun store =>
+    if domain == 0 || target == 0 then (0, store)
+    else
+      let key := (depth, domain, target)
+      match store.memo[key]? with
+      | some result => (result, store)
+      | none => (do
+        let row ← buildRow (fun field => do
+          if inside : field < digitWidth depth then
+            match digitFieldMap chosen depth ⟨field, inside⟩ with
+            | none => return 0
+            | some next =>
+              let tables := (← get).tables
+              pullRestricted chosen depth (tables.child depth domain field)
+                (tables.child depth target next.val)
+          else return 0) (digitWidth depth) #[]
+        let result ← intern depth row
+        modify fun next => { next with memo := next.memo.insert key result }
+        return result : StateM Store ℕ).run store
+
+def preRestrictedList (domain target : ℕ) : List (Fin 10) → ℕ → StateM Store ℕ
+  | [], result => pure result
+  | chosen :: rest, result => do
+    modify fun store => { store with memo := {} }
+    let choice ← pullRestricted chosen 10 domain target
+    let union ← apply .union result choice
+    preRestrictedList domain target rest union
+
+def preRestricted (domain target : ℕ) : StateM Store ℕ :=
+  preRestrictedList domain target (List.finRange 10) 0
+
 theorem pull_sound (chosen : Fin 10) (n input : ℕ) (store : Store)
     (depthBound : n ≤ 10) (ready : store.Ready (pullMemoSpec chosen))
     (valid : input ≤ store.tables.maxRef n) :
@@ -2395,6 +2430,38 @@ theorem levels_sound (store : Store) (reset : Bool) (domain base : ℕ) (n : ℕ
       have meaning := (Iff.of_eq (congrArg (· = true) (next.eval state))).trans
         (resetStepMeaning_iff prior.2.tables domain prior.1 state)
       exact meaning.trans (by simp only [levelMeaning, true_and, agree, ih.eval])
+
+/-- Trial replay that uses restricted preimages and compacts after each round. -/
+def compactRound (domain live reset : Nat) : StateM Store (Option (Nat × Nat × Nat)) := do
+  let old ← get
+  let (_, pack) := old.tables.compact digitWidth 10 [domain, live, reset]
+  if old.tables.checkRemap digitWidth pack.tables pack.maps 10 then
+    let some d := Tables.remapRef pack.maps 10 domain | return none
+    let some l := Tables.remapRef pack.maps 10 live | return none
+    let some r := Tables.remapRef pack.maps 10 reset | return none
+    set (Store.ofTables pack.tables)
+    return some (d, l, r)
+  else return none
+
+def verifyRestricted (domain : Nat) : StateM Store Bool := do
+  let initialReset ← seed true 10
+  if (← apply .difference initialReset domain) != 0 then return false
+  let all ← seed false 10
+  let outside ← apply .difference all domain
+  if (← preRestricted domain outside) != 0 then return false
+  let some (domain', live', reset') ← compactRound domain domain initialReset | return false
+  let mut domain := domain'
+  let mut live := live'
+  let mut reset := reset'
+  for length in List.range 25 do
+    if length < 10 then live ← preRestricted domain live
+    let previous ← preRestricted domain reset
+    reset ← apply .union reset previous
+    let some (d, l, r) ← compactRound domain live reset | return false
+    domain := d
+    live := l
+    reset := r
+  return (← apply .difference live reset) == 0
 
 def verify (reachable : ℕ) : StateM Store Bool := fun store =>
   let start := (verifyStart reachable).run store

@@ -1097,3 +1097,14 @@ check with the full table literal ran out of heartbeats after 39.60
 seconds. Small kernel checks also covered a repeated shared root
 and the empty reference. Full replay still needs to connect this
 compaction to the restricted predecessor computation.
+
+The Lean trial replay now traverses single-digit preimages with the
+domain and target references together, sharing the existing store and
+row interner. After closure and after each round, it generates a compact
+table, checks the partial renumbering, and carries the three remapped
+roots into the next round. A kernel check compared the single-digit
+result with the separate pull and intersection on every field of a
+one-layer test table for all ten digits. The established soundness
+theorem still applies to the original replay. Using the trial replay in
+the coverage proof requires a soundness proof for its memoized
+traversal and the composition of its compacted rounds.
