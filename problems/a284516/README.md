@@ -2091,3 +2091,8 @@ hash-map store. Even a single insert and lookup got stuck
 with a custom transparent hash. The same array and triple
 lookups both reduced with `Std.TreeMap`, and the corresponding
 store and its soundness proofs compiled in a scratch module.
+The tree-map closure probe (`lean PolicyDeltaTreeClosureKernel.lean`
+with `decide +kernel`, recursion depth 8,192 and no heartbeat cap)
+then reached the 7 GiB limit and was OOM-killed after 43.10 seconds.
+A store replacement alone therefore leaves the concrete closure
+check over budget. The main checker keeps the existing store.
