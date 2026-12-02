@@ -497,3 +497,14 @@ legal append, the new copy has a left partner exactly when its previous
 copy was due. Lean 4.33.1 checked these facts with only the standard
 axioms. The packed transition still needs to be shown to implement
 these updates.
+
+[DiagramPreimage.lean](DiagramPreimage.lean) now proves the packed
+field's selected and unselected cases in terms of an explicit age and
+pending flag. The unselected case rejects an expiring copy whose flag
+is still pending, preserves the flag for a retained copy, and clears an
+expired paired copy. The local digit model also proves that retaining
+a copy preserves its left-partner status, and that a selected copy
+gets a left partner exactly when the previous copy was due. Lean
+4.33.1 checked these lemmas with only the standard axioms. The next
+step is to lift this correspondence to a whole context and connect
+the resulting transition to the certificate replay.

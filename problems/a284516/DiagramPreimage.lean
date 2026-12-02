@@ -199,6 +199,54 @@ def digitFieldMap (chosen : Fin 10) : FieldMap digitWidth := fun digit field =>
       omega⟩
   else some ⟨0, by unfold digitWidth; omega⟩
 
+/-- Encode an age and whether its copy still needs a partner on the right. -/
+def packDigit (digit age : ℕ) (pending : Bool) (bound : age ≤ digit + 1) :
+    Fin (digitWidth digit) :=
+  ⟨age + (if pending then digit + 1 else 0), by
+    unfold digitWidth
+    cases pending <;> simp <;> omega⟩
+
+/-- A missing copy carries no pending obligation. On selection, a due
+copy gives its successor a left partner, even if it was itself pending. -/
+theorem digitFieldMap_chosen (chosen : Fin 10) (age : ℕ) (pending : Bool)
+    (bound : age ≤ chosen.val + 1) (absent : age = 0 → pending = false) :
+    digitFieldMap chosen chosen.val (packDigit chosen.val age pending bound) =
+      if age = 0 then some (packDigit chosen.val 1 true (by omega))
+      else if age = chosen.val + 1 then some (packDigit chosen.val 1 false (by omega))
+      else none := by
+  by_cases zero : age = 0
+  · simp [digitFieldMap, packDigit, zero, absent zero, Nat.add_comm]
+  · have positive : 0 < age := by omega
+    cases pending
+    · simp [digitFieldMap, packDigit, show ¬ chosen.val + 1 < age by omega,
+        zero, Nat.add_comm]
+    · have exceeds : chosen.val + 1 < age + (chosen.val + 1) := by omega
+      simp [digitFieldMap, packDigit, exceeds, zero, Nat.add_comm]
+
+/-- An unselected copy expires at its deadline. This is legal only if
+it already has a left partner. A younger copy keeps its obligation. -/
+theorem digitFieldMap_other (chosen : Fin 10) (digit age : ℕ) (pending : Bool)
+    (other : digit ≠ chosen.val) (bound : age ≤ digit + 1)
+    (absent : age = 0 → pending = false) :
+    digitFieldMap chosen digit (packDigit digit age pending bound) =
+      if age = digit + 1 ∧ pending = true then none
+      else if keep : 0 < age ∧ age < digit + 1 then
+        some (packDigit digit (age + 1) pending (by omega))
+      else some (packDigit digit 0 false (by omega)) := by
+  by_cases zero : age = 0
+  · simp [digitFieldMap, packDigit, other, zero, absent zero]
+  · have positive : 0 < age := by omega
+    cases pending
+    · have below : ¬ digit + 1 < age := by omega
+      have notOverdue : age ≠ 2 * (digit + 1) := by omega
+      simp [digitFieldMap, packDigit, other, below, notOverdue]
+      split <;> simp_all
+    · have exceeds : digit + 1 < age + (digit + 1) := by omega
+      have overdue : age + (digit + 1) = 2 * (digit + 1) ↔ age = digit + 1 := by omega
+      simp [digitFieldMap, packDigit, other, exceeds, overdue]
+      split <;> simp_all [Nat.add_right_comm]
+      split <;> simp_all
+
 def zeroFields : (n : ℕ) → Fields digitWidth n
   | 0 => PUnit.unit
   | digit + 1 =>

@@ -246,4 +246,25 @@ theorem chosen_left_partner_iff_due (digits : ℕ → ℕ) (n : ℕ)
     · omega
     · rwa [due] at copy
 
+/-- The copy at the given age already meets its exact-distance
+requirement on the left. -/
+def HasLeftPartner (digits : ℕ → ℕ) (n digit age : ℕ) : Prop :=
+  digit + 1 ≤ n - age ∧ digits (n - age - (digit + 1)) = digit
+
+theorem retained_left_partner (digits : ℕ → ℕ) (n digit : ℕ)
+    (other : digits n ≠ digit)
+    (keep : 0 < recentAge digits n digit ∧ recentAge digits n digit < digit + 1) :
+    HasLeftPartner digits (n + 1) digit (recentAge digits (n + 1) digit) ↔
+      HasLeftPartner digits n digit (recentAge digits n digit) := by
+  rw [recentAge_append_other digits n digit other, if_pos keep]
+  simp [HasLeftPartner]
+
+theorem selected_left_partner (digits : ℕ → ℕ) (n : ℕ)
+    (prefixLegal : ∀ i < n, ChecksAt digits i) (legal : ChecksAt digits n) :
+    HasLeftPartner digits (n + 1) (digits n) (recentAge digits (n + 1) (digits n)) ↔
+      recentAge digits n (digits n) = digits n + 1 := by
+  rw [recentAge_append_chosen digits n (digits n) rfl]
+  rw [← chosen_left_partner_iff_due digits n prefixLegal legal]
+  simp [HasLeftPartner, PriorCopy]
+
 end LocalDigits
