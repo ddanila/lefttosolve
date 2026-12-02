@@ -3042,17 +3042,119 @@ theorem restrictedRounds_inclusion (store : Store) (domain live reset d l r : �
   exact (final.resetEval state).mp (difference_zero_imp diff empty state
     ((final.liveEval state).mpr member))
 
-/-- Trial replay that uses restricted preimages and compacts after each round. -/
-def verifyRestricted (domain : Nat) : StateM Store Bool := do
-  let initialReset ← seed true 10
-  if (← apply .difference initialReset domain) != 0 then return false
-  let all ← seed false 10
-  let outside ← apply .difference all domain
-  if (← preRestricted domain outside) != 0 then return false
-  let some (domain', live', reset') ← compactRound domain domain initialReset | return false
-  let some (_, live, reset) ← restrictedRounds
-    (List.replicate 10 true ++ List.replicate 15 false) domain' live' reset' | return false
-  return (← apply .difference live reset) == 0
+def verifyRestrictedStart (reachable : ℕ) : StateM Store (Option ℕ) := fun store =>
+  let allStates := (seed false 10).run store
+  let reset := (seed true 10).run allStates.2
+  let missing := (apply .difference reset.1 reachable).run reset.2
+  if missing.1 = 0 then
+    let outside := (apply .difference allStates.1 reachable).run missing.2
+    let escape := (preRestricted reachable outside.1).run { outside.2 with memo := {} }
+    if escape.1 = 0 then (some reset.1, escape.2) else (none, escape.2)
+  else (none, missing.2)
+
+theorem verifyRestrictedStart_sound (store : Store) (reachable resetId : ℕ)
+    (ready : store.Ready SetOp.union.memoSpec) (rootValid : reachable ≤ store.tables.maxRef 10)
+    (pass : ((verifyRestrictedStart reachable).run store).1 = some resetId) :
+    let next := ((verifyRestrictedStart reachable).run store).2
+    next.Ready SetOp.union.memoSpec ∧ TablesGrow store.tables next.tables ∧
+    reachable ≤ next.tables.maxRef 10 ∧ resetId ≤ next.tables.maxRef 10 ∧
+    (∀ state, next.tables.eval resetId state = seedMeaning true 10 state) ∧
+    store.tables.eval reachable (zeroFields 10) = true ∧
+    ∀ chosen (source dest : Fields digitWidth 10), move (digitFieldMap chosen) source = some dest →
+      store.tables.eval reachable source = true → store.tables.eval reachable dest = true := by
+  have equation : (verifyRestrictedStart reachable).run store =
+      (let allStates := (seed false 10).run store
+       let reset := (seed true 10).run allStates.2
+       let missing := (apply .difference reset.1 reachable).run reset.2
+       let outside := (apply .difference allStates.1 reachable).run missing.2
+       let escape := (preRestricted reachable outside.1).run { outside.2 with memo := {} }
+       if missing.1 = 0 then
+         if escape.1 = 0 then (some reset.1, escape.2) else (none, escape.2)
+       else (none, missing.2)) := rfl
+  dsimp only at equation
+  have allSpec := seed_sound false 10 store (Nat.le_refl _) ready
+  generalize (seed false 10).run store = allStates at equation allSpec
+  have resetSpec := seed_sound true 10 allStates.2 (Nat.le_refl _) allSpec.ready
+  generalize (seed true 10).run allStates.2 = reset at equation resetSpec
+  have throughReset := allSpec.growth.trans resetSpec.growth
+  have rootInReset := Nat.le_trans rootValid (throughReset.bounds 10)
+  have missSpec := apply_sound .difference reset.1 reachable reset.2 resetSpec.ready.layers
+    resetSpec.ready.indices resetSpec.ready.indexSound resetSpec.ready.closed resetSpec.valid rootInReset
+  generalize (apply .difference reset.1 reachable).run reset.2 = missing at equation missSpec
+  have throughMissing := throughReset.trans missSpec.growth
+  have allToMissing := resetSpec.growth.trans missSpec.growth
+  have outSpec := apply_sound .difference allStates.1 reachable missing.2 missSpec.ready.layers
+    missSpec.ready.indices missSpec.ready.indexSound missSpec.ready.closed
+    (Nat.le_trans allSpec.valid (allToMissing.bounds 10))
+    (Nat.le_trans rootValid (throughMissing.bounds 10))
+  generalize (apply .difference allStates.1 reachable).run missing.2 = outside at equation outSpec
+  have throughOutside := throughMissing.trans outSpec.growth
+  have rootInOutside := Nat.le_trans rootValid (throughOutside.bounds 10)
+  let clean : Store := { outside.2 with memo := {} }
+  have cleanReady : clean.Ready SetOp.union.memoSpec :=
+    ⟨outSpec.ready.layers, outSpec.ready.indices, outSpec.ready.indexSound, outSpec.ready.closed,
+      Store.memo_empty outside.2 SetOp.union.memoSpec⟩
+  have escSpec := preRestricted_sound reachable outside.1 clean cleanReady rootInOutside outSpec.valid
+  generalize he : (preRestricted reachable outside.1).run clean = escape at equation escSpec
+  have noneMissing : missing.1 = 0 := by
+    by_cases h : missing.1 = 0
+    · exact h
+    · rw [equation, if_neg h] at pass
+      contradiction
+  have noneEscape : escape.1 = 0 := by
+    by_cases h : escape.1 = 0
+    · exact h
+    · rw [equation, if_pos noneMissing, if_neg h] at pass
+      contradiction
+  rw [equation, if_pos noneMissing, if_pos noneEscape] at pass
+  have resetEq : reset.1 = resetId := Option.some.inj pass
+  subst resetId
+  have throughEscape := throughOutside.trans escSpec.growth
+  have resetToEscape := (missSpec.growth.trans outSpec.growth).trans escSpec.growth
+  dsimp only
+  rw [equation, if_pos noneMissing, if_pos noneEscape]
+  refine ⟨escSpec.ready, throughEscape, Nat.le_trans rootValid (throughEscape.bounds 10),
+    Nat.le_trans resetSpec.valid (resetToEscape.bounds 10), ?_, ?_, ?_⟩
+  · intro state
+    exact (resetToEscape.eval resetSpec.ready.closed 10 reset.1 resetSpec.valid state).trans (resetSpec.eval state)
+  · exact reset_member_of_empty_difference reachable reset.1 missSpec noneMissing
+      resetSpec.eval throughReset ready.closed rootValid
+  · intro chosen source dest step member
+    have complement (s : Context) :
+        clean.tables.eval outside.1 s = !clean.tables.eval reachable s := by
+      have allTrue := (allToMissing.eval allSpec.ready.closed 10 allStates.1 allSpec.valid s).trans
+        ((allSpec.eval s).trans (seedMeaning_all 10 s))
+      have keep := outSpec.growth.eval missSpec.ready.closed 10 reachable
+        (Nat.le_trans rootValid (throughMissing.bounds 10)) s
+      change outside.2.tables.eval outside.1 s = !outside.2.tables.eval reachable s
+      rw [outSpec.eval s, keep]
+      simp [combineMeaning, SetOp.eval, allTrue]
+    have empty : ((preRestricted reachable outside.1).run clean).1 = 0 := by
+      rw [he]; exact noneEscape
+    have result := closed_of_restricted_escape clean reachable outside.1 complement cleanReady
+      rootInOutside outSpec.valid empty chosen source dest step
+      ((throughOutside.eval ready.closed 10 reachable rootValid source).trans member)
+    exact (throughOutside.eval ready.closed 10 reachable rootValid dest).symm.trans result
+
+/-- Replay the bounded reset certificate with restricted preimages and compaction. -/
+def verifyRestricted (domain : ℕ) : StateM Store Bool := fun store =>
+  let start := (verifyRestrictedStart domain).run store
+  match start.1 with
+  | none => (false, start.2)
+  | some initialReset =>
+    let compact := (compactRound domain domain initialReset).run start.2
+    match compact.1 with
+    | none => (false, compact.2)
+    | some (d, l, r) =>
+      let rounds := (restrictedRounds (List.replicate 10 true ++ List.replicate 15 false)
+        d l r).run compact.2
+      match rounds.1 with
+      | none => (false, rounds.2)
+      | some (_, l', r') =>
+        let diff := (apply .difference l' r').run rounds.2
+        (diff.1 == 0, diff.2)
+
+attribute [local irreducible] verifyRestrictedStart
 
 def checkTables (tables : Tables) (root : ℕ) : Bool :=
   if tables.size = 10 ∧ root ≤ tables.maxRef 10 then

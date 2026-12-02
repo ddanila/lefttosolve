@@ -1158,3 +1158,12 @@ inclusion, given the correctly initialized roots. Lean checked it with
 only `propext`, `Classical.choice`, and `Quot.sound`. The start
 checks still need to be joined to this theorem, followed by kernel
 checking the concrete certificate.
+
+`Replay.verifyRestrictedStart_sound` now verifies the compact replay's
+initialization. An accepted start supplies the zero-context diagram,
+proves that the original domain contains zero and is closed under
+each digit move, and bounds the references passed to compaction.
+The final theorem joining that start to the rounds is still being
+checked. A first kernel evaluation of the complete executable
+replay on the concrete diagram hit a heartbeat limit in 31.24 seconds
+at 1,611,744 KiB peak RSS.
