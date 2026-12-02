@@ -686,3 +686,13 @@ reset set. Lean checked the theorem with only standard axioms.
 The full compiled replay passed in 11.97 seconds with 217,840 KiB
 peak RSS. The top-level byte checker still needs a proof that a
 successful decode supplies the required store invariants.
+
+The top-level byte checker now has a Lean soundness theorem.
+After decoding it checks the layer count, root bound, and child
+bounds directly on the tables. Acceptance then implies the
+reset criterion for the decoded root. Lean checked the theorem
+with only standard axioms. The compiled checker accepted the
+full certificate in 11.89 seconds with 218,040 KiB peak RSS and
+rejected both truncated and trailing-byte inputs. Kernel evaluation
+of the concrete certificate and the final link to greedy coverage
+remain to be checked.

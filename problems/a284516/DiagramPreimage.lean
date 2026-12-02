@@ -1898,10 +1898,61 @@ theorem verify_sound (store : Store) (reachable : ℕ)
           (initialEval s)))).trans (seedMeaning_reset 10 s)
     exact (levelMeaning_congr true liveDomain liveBase 25 state).mp ((resetSound.eval state).mp resetTrue)
 
+/-- Verify child bounds directly on the decoded table. -/
+def closedCheck (tables : Tables) : Bool :=
+  (List.finRange tables.size).all fun layer =>
+    (List.finRange (tables.maxRef (layer.val + 1))).all fun slot =>
+      (List.finRange (digitWidth layer.val)).all fun field =>
+        decide (tables.child layer.val (slot.val + 1) field.val ≤ tables.maxRef layer.val)
+
+theorem closedCheck_sound (tables : Tables) (pass : closedCheck tables = true) :
+    tables.Closed digitWidth := by
+  intro depth id field valid
+  by_cases zero : id = 0
+  · simp [Tables.child, zero]
+  · have inTable : depth < tables.size := by
+      by_cases inside : depth < tables.size
+      · exact inside
+      · have missing := Array.getElem?_eq_none_iff.mpr (Nat.le_of_not_gt inside)
+        simp [Tables.maxRef, missing] at valid
+        contradiction
+    have inRows : id - 1 < tables.maxRef (depth + 1) := by omega
+    let layer : Fin tables.size := ⟨depth, inTable⟩
+    let slot : Fin (tables.maxRef (layer.val + 1)) := ⟨id - 1, inRows⟩
+    have rowCheck := (List.all_eq_true.mp pass) layer (List.mem_finRange layer)
+    have fieldCheck := (List.all_eq_true.mp rowCheck) slot (List.mem_finRange slot)
+    have bound := of_decide_eq_true ((List.all_eq_true.mp fieldCheck) field (List.mem_finRange field))
+    have same : id - 1 + 1 = id := by omega
+    simpa [layer, slot, same] using bound
+
 def check (bytes : ByteArray) : Bool :=
   match decodeCertificate bytes with
   | none => false
-  | some (tables, root) => ((verify root).run (Store.ofTables tables)).1
+  | some (tables, root) =>
+    if tables.size = 10 ∧ root ≤ tables.maxRef 10 then
+      closedCheck tables && ((verify root).run (Store.ofTables tables)).1
+    else false
+
+theorem check_sound (bytes : ByteArray) (pass : check bytes = true) :
+    ∃ tables root, decodeCertificate bytes = some (tables, root) ∧
+      VerifiedReset (fun state => tables.eval root state = true) := by
+  unfold check at pass
+  cases decoded : decodeCertificate bytes with
+  | none => simp [decoded] at pass
+  | some pair =>
+    obtain ⟨tables, root⟩ := pair
+    rw [decoded] at pass
+    by_cases valid : tables.size = 10 ∧ root ≤ tables.maxRef 10
+    · simp only [if_pos valid, Bool.and_eq_true] at pass
+      let store := Store.ofTables tables
+      have ready : store.Ready SetOp.union.memoSpec := by
+        refine ⟨?_, ?_, Store.ofTables_index_sound tables, closedCheck_sound tables pass.1, ?_⟩
+        · exact Nat.le_of_eq valid.1.symm
+        · simp [store, Store.ofTables, valid.1]
+        · intro depth left right result hit
+          simp [store, Store.ofTables] at hit
+      exact ⟨tables, root, rfl, verify_sound store root ready valid.2 pass.2⟩
+    · simp [valid] at pass
 
 end Replay
 end DiagramPreimage
