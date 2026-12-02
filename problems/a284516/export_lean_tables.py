@@ -72,9 +72,48 @@ private theorem child_of_first_row (tables : Tables) (layer field : Nat)
     print("  rfl")
 
 
-def emit(layers, root):
+PACKED_DECODER = """
+private def decodeFields (base : Nat) : Nat → Nat → Nat → List Nat → List Nat
+  | 0, _, _, _ => []
+  | width + 1, mask, code, prior =>
+    if mask % 2 = 0 then
+      prior.headD 0 :: decodeFields base width (mask / 2) code prior.tail
+    else
+      code % base :: decodeFields base width (mask / 2) (code / base) prior.tail
+
+private def decodeChunk (width base : Nat) (codes : List Nat) : Array Row :=
+  (codes.foldl (fun (prior, rows) packed =>
+    let marker := 2 ^ width
+    let mask := (packed / 2) % marker
+    let code := packed / 2 / marker
+    let row := decodeFields base width mask code (if packed % 2 = 0 then [] else prior)
+    (row, rows.push row.toArray)) ([], #[])).2
+"""
+
+
+def pack_rows(rows, width, base):
+    previous = (0,) * width
+    result = []
+    for row in rows:
+        candidates = []
+        for tag, reference in enumerate(((0,) * width, previous)):
+            mask, code, factor = 0, 0, 1
+            for index, (child, old_child) in enumerate(zip(row, reference)):
+                if child != old_child:
+                    mask |= 1 << index
+                    code += child * factor
+                    factor *= base
+            candidates.append(tag + 2 * (mask + (code << width)))
+        result.append(min(candidates))
+        previous = row
+    return result
+
+
+def emit(layers, root, *, packed=False):
     print("import DiagramPreimage\n\nnamespace A284516Certificate")
     print("open DiagramPreimage DiagramPreimage.Replay")
+    if packed:
+        print(PACKED_DECODER)
     previous_count = 1
     for layer, rows in enumerate(layers):
         name = f"layer{layer}"
@@ -83,8 +122,14 @@ def emit(layers, root):
         for offset in range(0, len(rows), 64):
             chunk = f"{name}Part{offset // 64}"
             chunks.append(chunk)
-            literal = ",\n".join("#[" + ",".join(map(str, row)) + "]" for row in rows[offset:offset + 64])
-            print(f"\ndef {chunk} : Array Row := #[{literal}]")
+            section = rows[offset:offset + 64]
+            if packed:
+                width, base = 2 * layer + 3, previous_count + 1
+                codes = ",".join(map(str, pack_rows(section, width, base)))
+                print(f"\ndef {chunk} : Array Row := decodeChunk {width} {base} [{codes}]")
+            else:
+                literal = ",\n".join("#[" + ",".join(map(str, row)) + "]" for row in section)
+                print(f"\ndef {chunk} : Array Row := #[{literal}]")
             print(f"theorem {chunk}_checked : {chunk}.all (fun row => row.all ({predicate})) = true := by")
             print(f"  have reduced : {chunk}.toList.all (fun row => row.toList.all ({predicate})) = true := rfl")
             print("  simpa only [Array.all_toList] using reduced")
@@ -127,5 +172,6 @@ def emit(layers, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("certificate", type=Path)
+    parser.add_argument("--packed", action="store_true")
     args = parser.parse_args()
-    emit(*decode(args.certificate.read_bytes()))
+    emit(*decode(args.certificate.read_bytes()), packed=args.packed)

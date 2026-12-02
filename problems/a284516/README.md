@@ -1219,3 +1219,13 @@ On the existing certificate it generated 508,935 bytes, leaving
 15,353 bytes under the 512 KiB limit. Lean checked the combined file,
 and the conditional coverage theorem still uses only the standard
 axioms. The concrete replay acceptance theorem is still missing.
+
+The assembler and table exporter now accept `--packed`. In each
+64-row chunk, a row is represented by its edits to either the previous
+row or an all-zero row. A bit mask locates the edits, and their values
+use the preceding layer's reference count as the radix bound. Lean's
+decoder reproduced the original 128,830-byte binary certificate
+byte for byte. The generated assembly is 425,384 bytes, 83,551 bytes
+smaller than the dense version, and checked in 46.41 seconds at
+3,339,792 KiB peak RSS, including child bounds and reset membership.
+This leaves 98,904 bytes for the concrete acceptance proof.

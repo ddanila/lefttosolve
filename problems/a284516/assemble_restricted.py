@@ -47,7 +47,7 @@ EXCLUDED = {
     ],
 }
 
-def assemble(certificate):
+def assemble(certificate, *, packed=False):
     parts = ["\n".join(f"import {name}" for name in IMPORTS), "open scoped BigOperators"]
     for name in MODULES:
         text = (SOURCE / f"{name}.lean").read_text()
@@ -64,7 +64,7 @@ def assemble(certificate):
 
     exported = StringIO()
     with redirect_stdout(exported):
-        emit(*decode(certificate.read_bytes()))
+        emit(*decode(certificate.read_bytes()), packed=packed)
     parts.append(strip_imports(exported.getvalue()))
     return "\n\n".join(parts) + "\n"
 
@@ -79,5 +79,6 @@ def strip_imports(text):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("certificate", type=Path)
+    parser.add_argument("--packed", action="store_true")
     args = parser.parse_args()
-    print(assemble(args.certificate), end="")
+    print(assemble(args.certificate, packed=args.packed), end="")
