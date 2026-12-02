@@ -216,6 +216,68 @@ theorem policySucceeds_sound (choose : Context → Option (Fin 10)) (fuel : Nat)
         obtain ⟨tail, bound, resets⟩ := ih next accepted
         exact ⟨digit :: tail, Nat.succ_le_succ bound, by simpa [follow, edge] using resets⟩
 
+theorem policySucceeds_more (choose : Context → Option (Fin 10)) (fuel : Nat)
+    (state : Context) (pass : policySucceeds choose fuel state = true) :
+    policySucceeds choose (fuel + 1) state = true := by
+  induction fuel generalizing state with
+  | zero =>
+    change seedMeaning true 10 state = true at pass
+    simp [policySucceeds, pass]
+  | succ fuel ih =>
+    by_cases atZero : seedMeaning true 10 state = true
+    · simp [policySucceeds, atZero]
+    · cases picked : choose state with
+      | none => simp [policySucceeds, atZero, picked] at pass
+      | some digit =>
+        cases edge : move (digitFieldMap digit) state with
+        | none => simp [policySucceeds, atZero, picked, edge] at pass
+        | some next =>
+          have lower : policySucceeds choose fuel next = true := by
+            simpa [policySucceeds, atZero, picked, edge] using pass
+          simpa [policySucceeds, atZero, picked, edge] using ih next lower
+
+theorem policySucceeds_mono (choose : Context → Option (Fin 10)) (state : Context)
+    {fuel bound : Nat} (within : fuel ≤ bound) (pass : policySucceeds choose fuel state = true) :
+    policySucceeds choose bound state = true := by
+  induction within with
+  | refl => exact pass
+  | step _ ih => exact policySucceeds_more choose _ state ih
+
+/-- Check one chosen move using a previously verified distance at its destination. -/
+def policyDistanceStep (choose : Context → Option (Fin 10)) (cached : Context → Option Nat)
+    (state : Context) : Option Nat := do
+  if seedMeaning true 10 state then return 0
+  let digit ← choose state
+  let next ← move (digitFieldMap digit) state
+  let distance ← cached next
+  return distance + 1
+
+theorem policyDistanceStep_sound (choose : Context → Option (Fin 10))
+    (cached : Context → Option Nat)
+    (verified : ∀ s n, cached s = some n → policySucceeds choose n s = true)
+    (state : Context) (distance : Nat)
+    (pass : policyDistanceStep choose cached state = some distance) :
+    policySucceeds choose distance state = true := by
+  by_cases atZero : seedMeaning true 10 state = true
+  · have zero : distance = 0 := (Option.some.inj (by
+      simpa [policyDistanceStep, atZero] using pass : some 0 = some distance)).symm
+    subst distance
+    exact atZero
+  · cases picked : choose state with
+    | none => simp [policyDistanceStep, atZero, picked] at pass
+    | some digit =>
+      cases edge : move (digitFieldMap digit) state with
+      | none => simp [policyDistanceStep, atZero, picked, edge] at pass
+      | some next =>
+        cases previous : cached next with
+        | none => simp [policyDistanceStep, atZero, picked, edge, previous] at pass
+        | some lower =>
+          have same : distance = lower + 1 := (Option.some.inj (by
+            simpa [policyDistanceStep, atZero, picked, edge, previous] using pass :
+              some (lower + 1) = some distance)).symm
+          subst distance
+          simpa [policySucceeds, atZero, picked, edge] using verified next lower previous
+
 /-- States admitted by a backward replay that only starts moves inside the domain. -/
 def policyLevel (domain : Set Context) (choose : Context → Option (Fin 10)) :
     Nat → Context → Prop

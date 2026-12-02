@@ -1780,3 +1780,21 @@ rounds implies that the bounded forward policy succeeds.
 This connects the symbolic construction to the existing reset
 word theorem. It leaves the concrete symbolic computation to
 be verified.
+
+The full executable Lean traversal passed on the native
+10-step live diagram, root 2. That diagram file was 978,464
+bytes with SHA-256
+`11c0148cea95e508d89589f4986674d107f2bbbce07921c86312068be031937a`.
+The capped Lean run took 557.23 seconds at 6,650,536 KiB peak
+RSS. The native live diagram was an input to this run, so
+the result does not verify its inclusion of all live states
+or certify the Boolean result in the kernel.
+
+A native trial processing states in increasing reset distance
+used one cached-distance transition per nonzero context:
+2,703,420 transitions, compared with 36,943,501 moves for
+independent simulations. Lean proves that `policyDistanceStep`
+can reuse a verified successor distance, and that success
+persists when the fuel bound increases. The kernel checked a
+valid cache hit and rejection of a missing entry. The concrete
+cache and its traversal order are still to be verified.
