@@ -2301,7 +2301,7 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 2,240 nodes of the second upper-range family also passed Lean.
+The first 2,272 nodes of the second upper-range family also passed Lean.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
@@ -2468,3 +2468,14 @@ seven witnesses in the proposed H3. Its axiom audit reports only
 cgroup cap with swap disabled was killed for exceeding the cap. A separate
 68,609-byte file checking all seven witnesses with fewer imports is
 running under the same cap. The upstream reduction has yet to merge.
+
+An independent computation ignored the legality inequalities and
+tracked primitive signed coefficient rows for the three smaller
+vessels. At depth ten it found no relation that vanishes on
+`(1458, 1504, 5005)` among 3,991,437 rows. The same relaxation gave
+two vanishing rows each at depths eight and nine, so it only gives
+a potential shortcut for the depth-ten witness. Each raw row has
+coefficient absolute values summing to at most `2^10`. Just 89
+primitive rows, up to sign, meet that bound and vanish on the
+depth-ten triple. The smallest has sum 85. A Lean argument for
+excluding those 89 rows from the reachable set remains open.
