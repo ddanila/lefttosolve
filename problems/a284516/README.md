@@ -213,3 +213,30 @@ reused previously verified paths. It used a 10,000-visited-state
 cap per boundary and reached a known path in every case. The
 finite run leaves open whether the same reachability holds for a
 context that recurs infinitely.
+
+## A smaller state for the reset search
+
+For each digit `d`, retain only its most recent occurrence if its
+distance to the next position is at most `d+1`. Record that distance
+and whether the occurrence still needs a right-hand copy. An earlier
+occurrence of the same digit cannot carry a pending obligation:
+either the most recent copy met its deadline or the deadline
+would already have failed. A discarded occurrence is too far
+away to constrain any new digit.
+
+A digit is forced when its pending deadline reaches the next
+position. Otherwise a digit can be appended provided its previous
+copy is absent or exactly `d+1` positions away. In the exact-distance
+case the new digit already has a partner. In the absent case it
+creates a new deadline. Ages of all other retained digits advance
+by one and expire beyond their maximum distance. This state
+preserves the full set of legal transitions.
+
+All 400,000 single-digit transitions at the first 40,000 term
+boundaries agreed with the 20-digit checker, including rejected
+transitions. The 39,998 distinct suffix contexts collapsed to
+38,587 states. Completing only the currently pending nonzero
+copies and filling all other positions with zeros gave a direct
+reset at 20,989 of the 40,000 boundaries. The remaining cases
+require a different path, so this direct construction does not
+by itself prove universal reset reachability.
