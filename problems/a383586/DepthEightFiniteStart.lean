@@ -24,3 +24,27 @@ theorem depthEightObstruction2879 : ¬ diameterAtMost 2879 8 :=
   depthEightTupleObstruction 2879 263 453 758 1405 (by decide) (by decide +kernel)
 
 end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthEightObstruction2880 : ¬ diameterAtMost 2880 8 :=
+  depthEightTupleObstruction 2880 16 59 1006 1799 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthEightObstruction2881 : ¬ diameterAtMost 2881 8 :=
+  depthEightTupleObstruction 2881 293 565 667 1356 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthEightObstruction2882 : ¬ diameterAtMost 2882 8 :=
+  depthEightTupleObstruction 2882 88 319 1044 1431 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem depthEightObstruction2883 : ¬ diameterAtMost 2883 8 :=
+  depthEightTupleObstruction 2883 310 397 564 1612 (by decide) (by decide +kernel)
+
+end OMA.S_oeis_a383586
