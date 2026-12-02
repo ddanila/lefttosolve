@@ -398,3 +398,12 @@ trailing bytes. Lean 4.33.1 checked the lookup equivalence using
 only `propext`, `Classical.choice`, and `Quot.sound`. The decoder
 evaluation checks the binary format. It does not certify the
 finite set inclusion in the kernel.
+
+The Lean model now defines the ten concrete digit choices, including
+cooldown, pending deadlines, expiration, and pairing. A local
+evaluation compared all 1,200 field transitions against the rules
+used by the C++ verifier. It also checked that the decoded
+certificate accepts the all-zero context. These checks cover the
+field encoding. Showing that the model exactly tracks a legal
+decimal stream and checking the full diagram inclusion in the
+kernel remain separate tasks.

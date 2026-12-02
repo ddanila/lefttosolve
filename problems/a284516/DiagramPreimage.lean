@@ -177,4 +177,33 @@ def decodeCertificate (bytes : ByteArray) : Option (Tables × ℕ) := do
   guard (0 < root ∧ root ≤ previousRows ∧ offset + 2 = bytes.size)
   pure (tables, root)
 
+
+/-- The field contains zero for absence, an age for a paired copy,
+or the age plus the radius for a copy that needs a partner. -/
+def digitWidth (digit : ℕ) : ℕ := 2 * digit + 3
+
+def digitFieldMap (chosen : Fin 10) : FieldMap digitWidth := fun digit field =>
+  let radius := digit + 1
+  let age := if radius < field.val then field.val - radius else field.val
+  if digit = chosen.val then
+    if age = 0 then some ⟨radius + 1, by unfold digitWidth; omega⟩
+    else if age = radius then some ⟨1, by unfold digitWidth; omega⟩
+    else none
+  else if overdue : field.val = 2 * radius then none
+  else if 0 < age ∧ age < radius then
+    some ⟨field.val + 1, by
+      have valid := field.isLt
+      unfold digitWidth at valid ⊢
+      omega⟩
+  else some ⟨0, by unfold digitWidth; omega⟩
+
+def zeroFields : (n : ℕ) → Fields digitWidth n
+  | 0 => PUnit.unit
+  | digit + 1 =>
+    (⟨if digit = 0 then 1 else 0, by unfold digitWidth; split <;> omega⟩,
+      zeroFields digit)
+
+def decimalChoices : List (FieldMap digitWidth) :=
+  List.ofFn digitFieldMap
+
 end DiagramPreimage
