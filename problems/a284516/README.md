@@ -240,3 +240,40 @@ copies and filling all other positions with zeros gave a direct
 reset at 20,989 of the 40,000 boundaries. The remaining cases
 require a different path, so this direct construction does not
 by itself prove universal reset reachability.
+
+## Exhaustive reset check and coverage of the corrected domain
+
+Every context on the earliest sequence is reachable from the all-zero
+context. Prepending twenty zeros to its legal digit stream preserves
+legality: the first digit is 1, all prepended zeros have an adjacent
+zero, and the added zeros cannot affect the distance test of a
+nonzero digit. A zero in the original stream has distance at least
+two from the prepended zeros.
+
+The [complete graph verifier](check_reset.cpp) starts at the all-zero
+context and enumerates every reachable compressed state and every
+legal edge. A reverse traversal marks exactly the states that can
+return to all zeros. The complement is closed under successors,
+so repeatedly removing sinks leaves precisely the states in that
+complement that can reach a directed cycle.
+
+```sh
+g++ -std=c++17 -O3 -Wall -Wextra -Werror check_reset.cpp -o check_reset
+./check_reset
+```
+
+The check completed with 7,828,624 reachable states and 14,643,537
+edges. Of these, 2,703,421 states can return to all zeros and the
+other 5,125,203 were removed as dead ends. There are zero reachable
+states with infinite continuations that cannot reset. The verifier
+returns failure if its state cap is hit or any such state remains.
+The capped run took 5.69 seconds and peaked at 565,716 KiB RSS.
+
+In particular, a recurrent context of the earliest sequence can
+reset. Closure under reachable boundaries then proves that every
+possible whole term, in the corrected sense above, occurs in the
+earliest sequence. This is a computer-assisted proof using the
+exhaustive C++ check. The Lean kernel has checked the statement
+repair and the isolated-zero obstruction. The graph check and
+recurrence argument still need a Lean proof for platform submission,
+and PR #149826 still contains the original word-only domain.

@@ -1,0 +1,116 @@
+// Exhaust the reachable digit contexts and rule out live states without a reset.
+#include <cstdint>
+#include <cstdio>
+#include <unordered_map>
+#include <vector>
+
+using State = std::uint64_t;
+constexpr int count = 10;
+// Each digit's age occupies four bits. The pending flags start at bit 40.
+constexpr int shift_mask = 4 * count;
+// After a long run of zeros the zero of age 1 already has a partner.
+constexpr State zero_context = 1;
+
+struct Edges {
+    State aged = 0;
+    unsigned allowed = (1u << count) - 1;
+    unsigned recent = 0;
+};
+
+Edges edges(State state) {
+    Edges result;
+    unsigned pending = state >> shift_mask;
+    for (int digit = 0; digit < count; ++digit) {
+        const unsigned bit = 1u << digit;
+        const unsigned age = (state >> (4 * digit)) & 15;
+        if (!age) continue;
+        result.recent |= bit;
+        if (age == unsigned(digit + 1)) {
+            if (pending & bit) result.allowed &= bit;
+        } else {
+            result.allowed &= ~bit;
+            result.aged |= State(age + 1) << (4 * digit);
+            if (pending & bit) result.aged |= State(bit) << shift_mask;
+        }
+    }
+    return result;
+}
+
+State append(Edges edge, int digit) {
+    const unsigned bit = 1u << digit;
+    State next = edge.aged | (State(1) << (4 * digit));
+    if (!(edge.recent & bit)) next |= State(bit) << shift_mask;
+    return next;
+}
+
+int main() {
+    constexpr std::size_t limit = 10000000;
+    std::unordered_map<State, std::uint32_t> index;
+    index.reserve(limit);
+    std::vector<State> states{zero_context};
+    index.emplace(zero_context, 0);
+    for (std::size_t i = 0; i < states.size(); ++i) {
+        auto edge = edges(states[i]);
+        for (int digit = 0; digit < count; ++digit) {
+            if (!(edge.allowed & (1u << digit))) continue;
+            State next = append(edge, digit);
+            if (index.emplace(next, states.size()).second) {
+                states.push_back(next);
+                if (states.size() == limit) {
+                    std::printf("cap reached: %zu states, %zu expanded\n", states.size(), i);
+                    return 2;
+                }
+            }
+        }
+    }
+    const auto n = states.size();
+    std::vector<std::uint32_t> offsets(n + 1);
+    std::vector<std::uint8_t> degree(n);
+    auto visit = [&](auto fn) {
+        for (std::uint32_t i = 0; i < n; ++i) {
+            auto edge = edges(states[i]);
+            for (int digit = 0; digit < count; ++digit) {
+                if (edge.allowed & (1u << digit))
+                    fn(i, index.at(append(edge, digit)));
+            }
+        }
+    };
+    // Store predecessor lists in one contiguous array.
+    visit([&](auto i, auto j) {
+        ++offsets[j + 1];
+        ++degree[i];
+    });
+    for (std::size_t j = 1; j <= n; ++j) offsets[j] += offsets[j - 1];
+    std::vector<std::uint32_t> incoming(offsets.back());
+    auto cursor = offsets;
+    visit([&](auto i, auto j) { incoming[cursor[j]++] = i; });
+    std::vector<bool> reset(n);
+    std::vector<std::uint32_t> queue{0};
+    reset[0] = true;
+    for (std::size_t k = 0; k < queue.size(); ++k) {
+        auto j = queue[k];
+        for (auto e = offsets[j]; e < offsets[j + 1]; ++e) {
+            auto i = incoming[e];
+            if (!reset[i]) {
+                reset[i] = true;
+                queue.push_back(i);
+            }
+        }
+    }
+    // The complement is closed under successors. Repeatedly remove its sinks.
+    const auto returning = queue.size();
+    queue.clear();
+    for (std::uint32_t i = 0; i < n; ++i)
+        if (!reset[i] && degree[i] == 0) queue.push_back(i);
+    for (std::size_t k = 0; k < queue.size(); ++k) {
+        auto j = queue[k];
+        for (auto e = offsets[j]; e < offsets[j + 1]; ++e) {
+            auto i = incoming[e];
+            if (!reset[i] && --degree[i] == 0) queue.push_back(i);
+        }
+    }
+    const auto remaining = n - returning - queue.size();
+    std::printf("states: %zu, edges: %zu, return: %zu, dead: %zu, nonreturning live: %zu\n",
+                n, incoming.size(), returning, queue.size(), remaining);
+    return remaining == 0 ? 0 : 1;
+}
