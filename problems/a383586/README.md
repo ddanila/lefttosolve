@@ -2234,7 +2234,7 @@ which covers the common exception left by the three computational interval
 checks. Append the fragment after the tuple checker and its soundness proof.
 
 [DepthEightFiniteStart.lean](DepthEightFiniteStart.lean) checks the published
-obstructions at totals 2,877–2,915. Its soundness lemma applies to any
+obstructions at totals 2,877–2,919. Its soundness lemma applies to any
 four-vessel witness rejected by the eight-pour tuple checker.
 
 [DepthEightScaling.lean](DepthEightScaling.lean) reduces the finite
@@ -2273,14 +2273,14 @@ six Lean-verified initial-pour branches and their assembly. The theorem
 requiring more than eight pours.
 
 The eight-pour entries in the [symbolic certificate build list](depth-seven-family-one/modules.txt)
-include both checked root nodes and the first 1,856 checked nodes of the
+include both checked root nodes and the first 1,888 checked nodes of the
 first witness family. The family soundness theorem requires all retained
 nodes to pass.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 992 retained nodes of the first
+Lean verified each root check and the first 1,024 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
