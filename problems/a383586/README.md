@@ -2141,7 +2141,7 @@ minima 21 through 295 suffices to finish the upper bound at total 1,180.
 
 [DepthSevenExactAssembly.lean](DepthSevenExactAssembly.lean) combines the
 verified upper-bound cases and the two lower bounds. Lean verified that
-covering minima 29 through 51 implies that 1,180 has diameter exactly seven
+covering minima 30 through 50 implies that 1,180 has diameter exactly seven
 and that no larger total has diameter seven.
 
 [DepthSevenReplayHigh.lean](DepthSevenReplayHigh.lean) covers all 6,556,064
