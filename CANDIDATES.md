@@ -29,6 +29,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A400216, A400217, A400218, A401248, A401249, A401673 | Proof files are already on platform main. A401673 also has an open [submission #163538](https://github.com/lefttosolve2/open-math-agents/pull/163538). |
 | A400582 | The reverse-complement permutation proof [#104492](https://github.com/lefttosolve2/open-math-agents/pull/104492) merged on December 1. |
 | A401900 | The description-tree proof [#88161](https://github.com/lefttosolve2/open-math-agents/pull/88161) merged on November 29. |
 | Erdős 1160 (sum variant) | [Existing reductions](https://lefttosolve.com/p/Erdos1160.erdos_1160.variants.sum) still require uniform bounds on the number of groups at non-power-of-two orders. No day-scale route identified. |
