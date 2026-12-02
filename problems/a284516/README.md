@@ -2395,3 +2395,8 @@ first out-of-range lookup with the previous reader. The
 64-row export is 160,403 bytes. The full executable coverage
 check is also running with the rows decoded once into an
 array, so it avoids decoding the same packets on every move.
+With the revised decoder, Lean proved coverage of the same
+85-context subtree in 18.64 seconds at a 3.4 GiB cgroup
+peak. The coverage theorem uses only standard axioms.
+The next probe covers the fixed-prefix subtree of 464
+contexts.
