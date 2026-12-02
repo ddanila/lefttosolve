@@ -1301,3 +1301,14 @@ the concrete top-layer obligations for all ten digits using the
 isolated top row and lower index fragments, in 0.93 seconds at
 819,704 KiB peak RSS. The middle layers and a complete chunked
 certificate within the source budget remain open.
+
+`PackedClosureIndexes.checkSlotsWith_eq` proves that a fragment can
+read from a local lookup if that lookup agrees with the full table
+on the source and target references named by the fragment. For digit
+nine at layer five, kernel runs verified local fragments of 16, 32,
+and 64 source slots. The 64-slot fragment contained 111 pairs and
+used 151 diagram rows and 268 lower-index slots. Binary search in
+the sorted local data let all three checks finish in 12.75 seconds
+at 1,402,812 KiB peak RSS. The concrete local lookups were generated
+from the table and indexes. Proving all their agreements with the
+full data and packaging the remaining fragments are still required.

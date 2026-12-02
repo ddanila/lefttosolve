@@ -145,6 +145,52 @@ def checkSlots (tables : Tables) (chosen : Fin 10) (lower : Nat → Nat → Bool
     slots[i].all fun target =>
       tables.checkPair tables (digitFieldMap chosen) lower depth (offset + i.val) target
 
+/-- The same check using a supplied lookup for only the named rows. -/
+def checkSlotsWith (lookup : Nat → Nat → Nat) (chosen : Fin 10)
+    (lower : Nat → Nat → Bool) (depth offset : Nat) (slots : PairIndex) : Bool :=
+  (List.finRange slots.size).all fun i =>
+    slots[i].all fun target =>
+      (List.finRange (digitWidth depth)).all fun input =>
+        match digitFieldMap chosen depth input with
+        | none => true
+        | some output =>
+          let child := lookup (offset + i.val) input.val
+          child == 0 || lower child (lookup target output.val)
+
+private theorem all_congr_members {α : Type} (xs : List α) {p q : α → Bool}
+    (agree : ∀ a ∈ xs, p a = q a) : xs.all p = xs.all q := by
+  apply Bool.eq_iff_iff.mpr
+  rw [List.all_eq_true, List.all_eq_true]
+  constructor
+  · intro pass a member
+    rw [← agree a member]
+    exact pass a member
+  · intro pass a member
+    rw [agree a member]
+    exact pass a member
+
+theorem checkSlotsWith_eq (tables : Tables) (lookup : Nat → Nat → Nat) (chosen : Fin 10)
+    (lower : Nat → Nat → Bool) (depth offset : Nat) (slots : PairIndex)
+    (agree : ∀ (i : Fin slots.size) (target : Nat), target ∈ slots[i] →
+      ∀ ref, ref = offset + i.val ∨ ref = target →
+        ∀ field : Nat, lookup ref field = tables.child depth ref field) :
+    checkSlotsWith lookup chosen lower depth offset slots =
+      checkSlots tables chosen lower depth offset slots := by
+  unfold checkSlotsWith checkSlots
+  apply all_congr_members
+  intro i _
+  apply all_congr_members
+  intro target member
+  unfold Tables.checkPair
+  apply List.all_congr rfl
+  intro field
+  cases digitFieldMap chosen depth field with
+  | none => rfl
+  | some output =>
+    dsimp only
+    rw [agree i target member (offset + i.val) (Or.inl rfl),
+      agree i target member target (Or.inr rfl)]
+
 theorem checkSlots_sound (tables : Tables) (chosen : Fin 10) (lower : Nat → Nat → Bool)
     (depth offset : Nat) (slots : PairIndex) (pass : checkSlots tables chosen lower depth offset slots = true)
     (i : Fin slots.size) (target : Nat) (member : target ∈ slots[i]) :
