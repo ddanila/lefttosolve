@@ -439,3 +439,14 @@ leanc -O3 -o Replay Replay.c
 The replay uses only `Std` at build time. Its success is an executable
 test of the Lean implementation. Kernel certification remains a
 separate requirement.
+
+[GreedyRecurrence.lean](GreedyRecurrence.lean) checks the global
+coverage argument independently of the certificate representation.
+An infinite sequence of boundaries in a finite context space has
+a recurrent context. A fixed eligible value must occur if its
+context recurs, and infinitely many eligible values with a common
+destination make that destination recurrent. The final theorem
+chains those facts through the reset context to every target.
+Lean 4.33.1 checked the file with no placeholders and reported
+only the standard axioms. The concrete hypotheses about decimal
+words and their destinations still need to be discharged.
