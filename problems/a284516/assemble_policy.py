@@ -39,7 +39,8 @@ def policy_source(policy, block_rows, bit_rows, delta_rows):
 
 
 def assemble_policy(domain, policy, *, domain_words=None, domain_ops=None, domain_rows=None,
-                    policy_rows=None, policy_bit_rows=None, policy_delta_rows=None, domain_hex=False):
+                    policy_rows=None, policy_bit_rows=None, policy_delta_rows=None,
+                    domain_hex=False, domain_indexed=False):
     base = remove_sections(assemble(domain, packed=True), [
         ("theorem restrictedRounds_inclusion", "def verifyRestrictedStart"),
         ("def finishRestricted", "end Replay"),
@@ -52,14 +53,17 @@ def assemble_policy(domain, policy, *, domain_words=None, domain_ops=None, domai
     base = base.replace("end CertificateReset", checker + "end CertificateReset", 1)
     raw = domain.read_bytes()
     if domain_rows is not None:
-        encoded_domain = bit_domain_source(*decode(raw), domain_rows, numeric=domain_hex)
+        encoded_domain = bit_domain_source(*decode(raw), domain_rows,
+                                           numeric=domain_hex or domain_indexed, indexed=domain_indexed)
         main = conclusion(encoded_domain, use_word_decoder=False)
     else:
         words = tuple(word for (word,) in iter_unpack("<H", raw))
         encoded_domain = (streamed_domain_source(words, domain_ops) if domain_ops is not None
                           else domain_source(words, domain_words))
         main = conclusion(encoded_domain)
-    parts = (base, encoded_policy, main) if domain_hex and policy_delta_rows else (base, codec, encoded_policy, main)
+    if (domain_hex or domain_indexed) and policy_delta_rows:
+        return "\n\n".join((base, encoded_policy, main))
+    parts = (base, codec, encoded_policy, main)
     return "\n\n".join(parts)
 
 
@@ -99,7 +103,7 @@ def domain : Option (Tables × Nat) := do
   decodeDomain words.toList'''
 
 
-def bit_domain_source(layers, root, block_rows, *, numeric=False):
+def bit_domain_source(layers, root, block_rows, *, numeric=False, indexed=False):
     declarations = ["""
 private def readFields (base : Nat) : Nat → Nat → Nat → List Nat → List Nat × Nat
   | 0, _, data, _ => ([], data)
@@ -130,6 +134,8 @@ private def readBlock (width bits count : Nat) (payload : String) : Option (Arra
   let data ← PackedClosureIndexes.decodeLittleEndian payload
   return readRows width (2 ^ bits) count data [] #[]
 """)
+    if indexed:
+        return "\n".join(declarations + [indexed_domain_source(layers, root, block_rows)])
     previous_count = 1
     for depth, layer in enumerate(layers):
         width = 2 * depth + 3
@@ -167,6 +173,30 @@ def domain : Option (Tables × Nat) := do
     blocks.foldlM (fun acc block => (block ()).map (acc ++ ·)) #[]
   return (layers.toArray, {root})''')
     return "\n".join(declarations)
+
+
+def indexed_domain_source(layers, root, block_rows):
+    declarations = ["""
+def readIndexedRow (width bits rows : Nat) (packets : Array Nat) (index : Nat) : Row :=
+  let data := packets[index / rows]?.getD 0
+  (readBlock width bits rows data)[index % rows]?.getD #[]
+"""]
+    previous_count = 1
+    for depth, layer in enumerate(layers):
+        width = 2 * depth + 3
+        bits = previous_count.bit_length()
+        payloads = [f"{pack_domain_rows(layer[offset:offset + block_rows], width, bits)[0]:#x}"
+                    for offset in range(0, len(layer), block_rows)]
+        declarations.append(f"""def packets{depth} : Array Nat := #[{", ".join(payloads)}]
+def readLayer{depth} : Nat → Row := readIndexedRow {width} {bits} {block_rows} packets{depth}
+def layer{depth} : Array Row := Array.ofFn fun row : Fin {len(layer)} => readLayer{depth} row.val""")
+        previous_count = len(layer)
+    names = ", ".join(f"layer{i}" for i in range(len(layers)))
+    declarations.append(f"""
+def tables : Tables := #[{names}]
+
+def domain : Option (Tables × Nat) := some (tables, {root})""")
+    return "\n\n".join(declarations)
 
 
 def pack_domain_rows(rows, width, child_bits):
@@ -246,14 +276,16 @@ if __name__ == "__main__":
     domain_blocks.add_argument("--domain-words", type=int, help="domain words per independent block")
     domain_blocks.add_argument("--domain-ops", type=int, help="domain compression operations per streamed block")
     domain_blocks.add_argument("--domain-rows", type=int, help="domain rows per fixed-width bit-packed block")
-    parser.add_argument("--domain-hex", action="store_true", help="use numeric literals with --domain-rows")
+    domain_format = parser.add_mutually_exclusive_group()
+    domain_format.add_argument("--domain-hex", action="store_true", help="use numeric literals with --domain-rows")
+    domain_format.add_argument("--domain-indexed", action="store_true", help="index numeric row blocks directly")
     policy_blocks = parser.add_mutually_exclusive_group()
     policy_blocks.add_argument("--policy-rows", type=int, help="policy rows per compression block")
     policy_blocks.add_argument("--policy-bit-rows", type=int, help="policy rows per fixed-width block")
     policy_blocks.add_argument("--policy-delta-rows", type=int, help="policy rows per numeric difference block")
     args = parser.parse_args()
-    if args.domain_hex and args.domain_rows is None:
-        parser.error("--domain-hex requires --domain-rows")
+    if (args.domain_hex or args.domain_indexed) and args.domain_rows is None:
+        parser.error("--domain-hex and --domain-indexed require --domain-rows")
     for flag, size in (("--domain-words", args.domain_words), ("--domain-ops", args.domain_ops),
                        ("--domain-rows", args.domain_rows),
                        ("--policy-rows", args.policy_rows), ("--policy-bit-rows", args.policy_bit_rows),
@@ -263,4 +295,5 @@ if __name__ == "__main__":
     print(assemble_policy(args.domain, args.policy, domain_words=args.domain_words, domain_ops=args.domain_ops,
                           domain_rows=args.domain_rows,
                           policy_rows=args.policy_rows, policy_bit_rows=args.policy_bit_rows,
-                          policy_delta_rows=args.policy_delta_rows, domain_hex=args.domain_hex))
+                          policy_delta_rows=args.policy_delta_rows, domain_hex=args.domain_hex,
+                          domain_indexed=args.domain_indexed))

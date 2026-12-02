@@ -2132,3 +2132,19 @@ results cover exactly the children of the concatenated input.
 The literal examples add 32,015 source bytes on that layer
 alone, so the complete assembly still needs a more compact
 way to express and check the frontiers.
+
+Lean generated and merged all ten layer-six fragments using
+separate subterm reductions. It verified that the computed
+frontier has 1,272 pairs in 116.48 seconds at 6,322,492 KiB peak
+RSS. The local proof adds 4,912 bytes with only the input pairs
+embedded. `Tables.mem_nextPairs_of_sized_fragments` proves that
+the computed frontier describes exactly the ordinary transition.
+
+The directly indexed four-row decoder checked the 32-pair
+fragment in 9.78 seconds at 1,469,488 KiB peak RSS, with a proof
+that its lookup agrees with the indexed table. The comparable
+32-row sized-chunk check took 21.07 seconds. The command
+`assemble_policy.py --domain-rows 4 --domain-indexed --policy-delta-rows 32`
+produces a 540,974-byte unpruned conditional assembly. Lean
+matched every domain and policy row against the existing exports.
+A complete closure proof using the smaller blocks remains open.

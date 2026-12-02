@@ -653,6 +653,26 @@ private def nextPairsByRows {width : ℕ → ℕ} (fields : FieldMap width) (dep
       let child := left[input.val]?.getD 0
       if child = 0 then none else some (child, right[output.val]?.getD 0))
 
+theorem Tables.child_of_indexed_layer (tables : Tables) (depth count id field : Nat)
+    (read : Nat → Array Nat)
+    (layerRead : tables[depth]? = some (Array.ofFn fun row : Fin count => read row.val)) :
+    tables.child depth id field =
+      (if id = 0 ∨ count ≤ id - 1 then #[] else read (id - 1))[field]?.getD 0 := by
+  by_cases zero : id = 0
+  · simp [Tables.child, zero]
+  by_cases inside : id - 1 < count
+  · simp [Tables.child, zero, layerRead, inside, Nat.not_le_of_lt inside]
+  · simp [Tables.child, zero, layerRead, inside, Nat.le_of_not_gt inside]
+
+/-- Use a row lookup with the same child references as the table. -/
+theorem Tables.nextPairs_of_rowLookups {width : ℕ → ℕ}
+    (source target : Tables) (fields : FieldMap width) (depth : ℕ) (pairs : List (ℕ × ℕ))
+    (left right : ℕ → Array ℕ)
+    (sourceChild : ∀ id field, source.child depth id field = (left id)[field]?.getD 0)
+    (targetChild : ∀ id field, target.child depth id field = (right id)[field]?.getD 0) :
+    source.nextPairs target fields depth pairs = nextPairsByRows fields depth left right pairs := by
+  simp only [Tables.nextPairs, nextPairsByRows, sourceChild, targetChild]
+
 /-- Compute a layer from chunked tables, loading each pair's two rows once. -/
 def nextPairsFromChunks {width : ℕ → ℕ} (fields : FieldMap width) (depth : ℕ)
     (source target : List (Array (Array ℕ))) (pairs : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
@@ -663,8 +683,9 @@ theorem Tables.nextPairs_of_chunks {width : ℕ → ℕ} (source target : Tables
     (sourceLayer : source[depth]? = some (left.foldl (· ++ ·) #[]))
     (targetLayer : target[depth]? = some (right.foldl (· ++ ·) #[])) :
     source.nextPairs target fields depth pairs = nextPairsFromChunks fields depth left right pairs := by
-  simp only [Tables.nextPairs, nextPairsFromChunks, nextPairsByRows, source.child_of_chunks depth _ _ left sourceLayer,
-    target.child_of_chunks depth _ _ right targetLayer]
+  exact source.nextPairs_of_rowLookups target fields depth pairs _ _
+    (fun id field => source.child_of_chunks depth id field left sourceLayer)
+    (fun id field => target.child_of_chunks depth id field right targetLayer)
 
 /-- Skip a block using its recorded row count without decoding its rows. -/
 def chunkedRowSized {α : Type} : List (ℕ × (Unit → Array α)) → ℕ → Option α
@@ -769,6 +790,29 @@ theorem Tables.mem_nextPairs_flatten {width : ℕ → ℕ} (source target : Tabl
     exact ⟨part, inParts, pair, inPart, found⟩
   · rintro ⟨part, inParts, pair, inPart, found⟩
     exact ⟨pair, ⟨part, inParts, inPart⟩, found⟩
+
+/-- Merge independently evaluated fragments into one frontier. -/
+def nextPairsFromSizedFragments {width : ℕ → ℕ} (fields : FieldMap width) (depth : ℕ)
+    (source target : List (ℕ × (Unit → Array (Array ℕ)))) (parts : List (List (ℕ × ℕ))) :
+    List (ℕ × ℕ) :=
+  dedupPairs (parts.flatMap (nextPairsFromSizedChunks fields depth source target))
+
+theorem Tables.mem_nextPairs_of_sized_fragments {width : ℕ → ℕ}
+    (source target : Tables) (fields : FieldMap width) (depth : ℕ)
+    (parts : List (List (ℕ × ℕ))) (child : ℕ × ℕ)
+    (left right : List (ℕ × (Unit → Array (Array ℕ))))
+    (leftSizes : ∀ block ∈ left, (block.2 ()).size = block.1)
+    (rightSizes : ∀ block ∈ right, (block.2 ()).size = block.1)
+    (sourceLayer : source[depth]? = some ((left.map fun block => block.2 ()).foldl (· ++ ·) #[]))
+    (targetLayer : target[depth]? = some ((right.map fun block => block.2 ()).foldl (· ++ ·) #[])) :
+    child ∈ source.nextPairs target fields depth parts.flatten ↔
+      child ∈ nextPairsFromSizedFragments fields depth left right parts := by
+  rw [source.mem_nextPairs_flatten target fields depth parts child]
+  simp only [nextPairsFromSizedFragments, mem_dedupPairs, List.mem_flatMap]
+  have agrees (part : List (ℕ × ℕ)) :=
+    source.nextPairs_of_sized_chunks target fields depth part left right
+      leftSizes rightSizes sourceLayer targetLayer
+  simp only [agrees]
 
 /-- A layer can be checked in fragments. Each fragment's generated
 children need only be included in the certified layer below it. -/
