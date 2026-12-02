@@ -702,3 +702,4 @@ DepthEightResidualCutoffTwoBatch23
 DepthEightResidualCutoffTwoBatch24
 DepthEightResidualCutoffTwoBatch25
 DepthEightResidualCutoffTwoBatch26
+DepthEightResidualCutoffTwoBatch27
