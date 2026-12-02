@@ -75,10 +75,13 @@ State grouped(State state, bool flip) {
     return out;
 }
 
+#include "check_symbolic.hpp"
+
 int main(int argc, char **argv) {
     const bool measure = argc == 2 && std::string_view(argv[1]) == "--measure-diagrams";
-    if (argc != 1 && !measure) {
-        std::fputs("usage: check_reset [--measure-diagrams]\n", stderr);
+    const bool symbolic = argc == 2 && std::string_view(argv[1]) == "--symbolic";
+    if (argc != 1 && !measure && !symbolic) {
+        std::fputs("usage: check_reset [--measure-diagrams | --symbolic]\n", stderr);
         return 2;
     }
     constexpr std::size_t limit = 10000000;
@@ -99,6 +102,11 @@ int main(int argc, char **argv) {
                 }
             }
         }
+    }
+    if (symbolic) {
+        const bool passed = check_symbolic(states);
+        std::puts(passed ? "symbolic bounded reset check passed" : "symbolic check failed");
+        return passed ? 0 : 1;
     }
     std::vector<State> values;
     if (measure) {

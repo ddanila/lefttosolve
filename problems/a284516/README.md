@@ -314,3 +314,27 @@ partitions take 206,170 and 215,709 nodes in that same order, so
 embedding both as plain fixed-width tables would exceed the
 checker file limit. A symbolic Lean check of the bounded reset
 criterion is still needed.
+
+## Symbolic verification without partition tables
+
+Run `check_reset --symbolic` to verify the bounded reset criterion
+with a layered decision diagram whose variables are whole digit
+fields. The starting reachable set uses 5,110 rows, each with at
+most 21 child identifiers. Two bytes per child suffice for the
+starting diagram, giving an upper bound of 214,620 bytes before
+text encoding.
+
+For a fixed appended digit, each input field either rejects the
+transition or independently determines its output field. The
+verifier computes a predecessor diagram by substituting those
+field maps, then takes the union over the ten appended digits.
+It checks that the starting diagram contains all zeros and that
+no state it contains has an edge outside it. Ten predecessor
+rounds compute states with a legal ten-digit path. Twenty-five
+rounds from all zeros compute states that can reset within that
+bound. The final set difference is empty.
+
+The symbolic C++ run passed, producing 707,567 diagram nodes
+across the intermediate operations. Only the starting diagram
+would need to be embedded as certificate data. A Lean
+implementation and its resource measurements are still pending.
