@@ -1900,12 +1900,11 @@ theorem verify_sound (store : Store) (reachable : ℕ)
           (initialEval s)))).trans (seedMeaning_reset 10 s)
     exact (levelMeaning_congr true liveDomain liveBase 25 state).mp ((resetSound.eval state).mp resetTrue)
 
-/-- Verify child bounds directly on the decoded table. -/
+/-- Verify child bounds by scanning each stored row once. -/
 def closedCheck (tables : Tables) : Bool :=
   (List.finRange tables.size).all fun layer =>
-    (List.finRange (tables.maxRef (layer.val + 1))).all fun slot =>
-      (List.finRange (digitWidth layer.val)).all fun field =>
-        decide (tables.child layer.val (slot.val + 1) field.val ≤ tables.maxRef layer.val)
+    let bound := tables.maxRef layer.val
+    tables[layer].all fun row => row.all fun child => decide (child ≤ bound)
 
 theorem closedCheck_sound (tables : Tables) (pass : closedCheck tables = true) :
     tables.Closed digitWidth := by
@@ -1918,14 +1917,22 @@ theorem closedCheck_sound (tables : Tables) (pass : closedCheck tables = true) :
       · have missing := Array.getElem?_eq_none_iff.mpr (Nat.le_of_not_gt inside)
         simp [Tables.maxRef, missing] at valid
         contradiction
-    have inRows : id - 1 < tables.maxRef (depth + 1) := by omega
     let layer : Fin tables.size := ⟨depth, inTable⟩
-    let slot : Fin (tables.maxRef (layer.val + 1)) := ⟨id - 1, inRows⟩
-    have rowCheck := (List.all_eq_true.mp pass) layer (List.mem_finRange layer)
-    have fieldCheck := (List.all_eq_true.mp rowCheck) slot (List.mem_finRange slot)
-    have bound := of_decide_eq_true ((List.all_eq_true.mp fieldCheck) field (List.mem_finRange field))
-    have same : id - 1 + 1 = id := by omega
-    simpa [layer, slot, same] using bound
+    have inRows : id - 1 < tables[depth].size := by
+      simp only [Tables.maxRef, Array.getElem?_eq_getElem inTable, Option.getD_some] at valid
+      omega
+    let row := tables[depth][id - 1]
+    have rowsCheck := (List.all_eq_true.mp pass) layer (List.mem_finRange layer)
+    have rowCheck : row.all (fun child => decide (child ≤ tables.maxRef depth)) = true :=
+      (Array.all_eq_true.mp rowsCheck) (id - 1) inRows
+    simp only [Tables.child, if_neg zero, Array.getElem?_eq_getElem inTable,
+      Array.getElem?_eq_getElem inRows, Option.getD_some]
+    change row[field.val]?.getD 0 ≤ tables.maxRef depth
+    by_cases inRow : field.val < row.size
+    · rw [Array.getElem?_eq_getElem inRow, Option.getD_some]
+      exact of_decide_eq_true ((Array.all_eq_true.mp rowCheck) field.val inRow)
+    · rw [Array.getElem?_eq_none_iff.mpr (Nat.le_of_not_gt inRow)]
+      exact Nat.zero_le _
 
 def checkTables (tables : Tables) (root : ℕ) : Bool :=
   if tables.size = 10 ∧ root ≤ tables.maxRef 10 then

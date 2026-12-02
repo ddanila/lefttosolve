@@ -887,3 +887,13 @@ two million steps in 46.64 seconds with 2,711,480 KiB peak RSS.
 Checking only the child bounds exhausted the same budget in 46.17
 seconds with 2,705,660 KiB peak RSS. The remaining bottleneck can
 therefore be investigated without the binary decoder or the replay.
+
+The child-bound checker now scans stored arrays directly. Lean
+verified the new traversal, including valid references to rows
+with absent fields, which evaluate to zero. On the concrete
+payload, a 64-row chunk from the largest layer checked with
+`cbv` and only standard axioms. The monolithic child-bound scan
+still exhausted two million steps in 48.93 seconds at 2,709,844
+KiB peak RSS. An isolated full replay attempt timed out during
+elaboration in 29.93 seconds at 1,624,820 KiB peak RSS. This
+motivates checking the child bounds in independent chunks.
