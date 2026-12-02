@@ -71,4 +71,138 @@ theorem candidateSecond (a b c : Int)
   simp
   omega
 
+
+theorem rowReachable_step_02 (d : Nat) (a b c : Int)
+    (bound : rowNorm a b c ≤ 2^d)
+    (checked : rowReachable d a b c = true) :
+    rowReachable (d+1) (2*a-c) b c = true := by
+  have triangle := Int.natAbs_add_le (2*a) (-c)
+  simp [Int.natAbs_mul] at triangle
+  have nextBound : rowNorm (2*a-c) b c ≤ 2^(d+1) := by
+    rw [Nat.pow_succ]
+    unfold rowNorm at *
+    try simp [Int.natAbs_mul] at *
+    omega
+  have branch := halfCheck_step a (fun k => rowReachable d k b c) checked
+  simp [rowReachable, nextBound, branch]
+
+theorem rowReachable_step_03 (d : Nat) (a b c : Int)
+    (bound : rowNorm a b c ≤ 2^d)
+    (checked : rowReachable d a b c = true) :
+    rowReachable (d+1) (2*a) b c = true := by
+  have triangle := Int.natAbs_add_le (2*a) (-0)
+  simp [Int.natAbs_mul] at triangle
+  have nextBound : rowNorm (2*a) b c ≤ 2^(d+1) := by
+    rw [Nat.pow_succ]
+    unfold rowNorm at *
+    try simp [Int.natAbs_mul] at *
+    omega
+  have branch := halfCheck_step a (fun k => rowReachable d k b c) checked
+  simp [rowReachable, nextBound, branch]
+
+theorem rowReachable_step_10 (d : Nat) (a b c : Int)
+    (bound : rowNorm a b c ≤ 2^d)
+    (checked : rowReachable d a b c = true) :
+    rowReachable (d+1) a (2*b-a) c = true := by
+  have triangle := Int.natAbs_add_le (2*b) (-a)
+  simp [Int.natAbs_mul] at triangle
+  have nextBound : rowNorm a (2*b-a) c ≤ 2^(d+1) := by
+    rw [Nat.pow_succ]
+    unfold rowNorm at *
+    try simp [Int.natAbs_mul] at *
+    omega
+  have branch := halfCheck_step b (fun k => rowReachable d a k c) checked
+  simp [rowReachable, nextBound, branch]
+
+theorem rowReachable_step_12 (d : Nat) (a b c : Int)
+    (bound : rowNorm a b c ≤ 2^d)
+    (checked : rowReachable d a b c = true) :
+    rowReachable (d+1) a (2*b-c) c = true := by
+  have triangle := Int.natAbs_add_le (2*b) (-c)
+  simp [Int.natAbs_mul] at triangle
+  have nextBound : rowNorm a (2*b-c) c ≤ 2^(d+1) := by
+    rw [Nat.pow_succ]
+    unfold rowNorm at *
+    try simp [Int.natAbs_mul] at *
+    omega
+  have branch := halfCheck_step b (fun k => rowReachable d a k c) checked
+  simp [rowReachable, nextBound, branch]
+
+theorem rowReachable_step_13 (d : Nat) (a b c : Int)
+    (bound : rowNorm a b c ≤ 2^d)
+    (checked : rowReachable d a b c = true) :
+    rowReachable (d+1) a (2*b) c = true := by
+  have triangle := Int.natAbs_add_le (2*b) (-0)
+  simp [Int.natAbs_mul] at triangle
+  have nextBound : rowNorm a (2*b) c ≤ 2^(d+1) := by
+    rw [Nat.pow_succ]
+    unfold rowNorm at *
+    try simp [Int.natAbs_mul] at *
+    omega
+  have branch := halfCheck_step b (fun k => rowReachable d a k c) checked
+  simp [rowReachable, nextBound, branch]
+
+theorem rowReachable_step_20 (d : Nat) (a b c : Int)
+    (bound : rowNorm a b c ≤ 2^d)
+    (checked : rowReachable d a b c = true) :
+    rowReachable (d+1) a b (2*c-a) = true := by
+  have triangle := Int.natAbs_add_le (2*c) (-a)
+  simp [Int.natAbs_mul] at triangle
+  have nextBound : rowNorm a b (2*c-a) ≤ 2^(d+1) := by
+    rw [Nat.pow_succ]
+    unfold rowNorm at *
+    try simp [Int.natAbs_mul] at *
+    omega
+  have branch := halfCheck_step c (fun k => rowReachable d a b k) checked
+  simp [rowReachable, nextBound, branch]
+
+theorem rowReachable_step_21 (d : Nat) (a b c : Int)
+    (bound : rowNorm a b c ≤ 2^d)
+    (checked : rowReachable d a b c = true) :
+    rowReachable (d+1) a b (2*c-b) = true := by
+  have triangle := Int.natAbs_add_le (2*c) (-b)
+  simp [Int.natAbs_mul] at triangle
+  have nextBound : rowNorm a b (2*c-b) ≤ 2^(d+1) := by
+    rw [Nat.pow_succ]
+    unfold rowNorm at *
+    try simp [Int.natAbs_mul] at *
+    omega
+  have branch := halfCheck_step c (fun k => rowReachable d a b k) checked
+  simp [rowReachable, nextBound, branch]
+
+theorem rowReachable_step_23 (d : Nat) (a b c : Int)
+    (bound : rowNorm a b c ≤ 2^d)
+    (checked : rowReachable d a b c = true) :
+    rowReachable (d+1) a b (2*c) = true := by
+  have triangle := Int.natAbs_add_le (2*c) (-0)
+  simp [Int.natAbs_mul] at triangle
+  have nextBound : rowNorm a b (2*c) ≤ 2^(d+1) := by
+    rw [Nat.pow_succ]
+    unfold rowNorm at *
+    try simp [Int.natAbs_mul] at *
+    omega
+  have branch := halfCheck_step c (fun k => rowReachable d a b k) checked
+  simp [rowReachable, nextBound, branch]
+
+theorem noVanishingReachableRow (a b c : Int)
+    (positive : rowNorm a b c > 0) (bound : rowNorm a b c ≤ 1024)
+    (zero : 1458*a + 1504*b + 5005*c = 0) :
+    rowReachable 10 a b c = false := by
+  unfold rowNorm at bound
+  have ha : -1024 ≤ a ∧ a ≤ 1024 := by omega
+  have hb : -1024 ≤ b ∧ b ≤ 1024 := by omega
+  let i := (a+1024).toNat
+  have ai : (i : Int) - 1024 = a := by dsimp [i]; omega
+  have hi : i ∈ List.range 2049 := by
+    apply List.mem_range.mpr
+    dsimp [i]
+    omega
+  have check := List.all_eq_true.mp rowsExcluded i hi
+  dsimp only [excludesZeroRow] at check
+  rw [ai, candidateSecond a b c hb zero] at check
+  have ci : -(1458*a+1504*b) / 5005 = c := by omega
+  rw [ci] at check
+  have normBound : rowNorm a b c ≤ 1024 := bound
+  simpa [show rowNorm a b c ≠ 0 by omega, Nat.not_lt.mpr normBound] using check
+
 end DepthTenReverseRows

@@ -2500,3 +2500,9 @@ from a bounded vanishing row. The complete bridge still needs the
 other coordinate updates and the link to legal pours. The earlier
 single-file proof checking all seven witnesses was killed under the
 6 GiB cap, so it remains a local proof with a larger memory budget.
+
+The reverse-checker proof now covers all nine signed coefficient
+updates. It also proves that every nonzero row of norm at most
+1,024 that vanishes on the target triple is rejected by the
+checker. The remaining step is to show that a zero reached by
+legal pours would produce an accepted row.
