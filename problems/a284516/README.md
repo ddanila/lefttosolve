@@ -2033,3 +2033,14 @@ nine in 36.00 seconds, including file elaboration and the
 executable comparison, at 6,318,276 KiB peak RSS. The first
 32 rows of field eight did not finish in a 180-second kernel
 probe. The concrete coverage check remains open.
+
+Passing the same field-eight payload as a hexadecimal `Nat`
+literal let the kernel decode the block in 20.47 seconds,
+including file elaboration, at 2,291,408 KiB peak RSS. This
+isolates base64 conversion as the immediate bottleneck for
+that block. The platform linter also forbids string literals.
+Across both tables, replacing all 460 payloads with hex
+literals adds about 118 KB, projecting a 636 KB assembly
+before decoder cleanup. A numeric submission needs smaller
+payloads or a smaller theorem body before the complete
+checker can be tried in a lintable file.
