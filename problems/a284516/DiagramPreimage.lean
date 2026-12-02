@@ -791,6 +791,44 @@ theorem RowMatches.intern_eval {store : Store} {depth : ℕ} {row : Row}
   rw [ref state.1]
   exact (matched state.1.val (inside state.1)).2 state.2
 
+/-- Append the remaining children in ascending field order. -/
+def buildRow (child : ℕ → StateM Store ℕ) : ℕ → Row → StateM Store Row
+  | 0, row => pure row
+  | remaining + 1, row => do
+    let id ← child row.size
+    buildRow child remaining (row.push id)
+
+theorem buildRow_sound (child : ℕ → StateM Store ℕ) (depth width : ℕ)
+    (meaning : ℕ → Fields digitWidth depth → Bool) (invariant : Store → Prop)
+    (closed : ∀ store, invariant store → store.tables.Closed digitWidth)
+    (step : ∀ store i, invariant store → i < width →
+      let result := (child i).run store
+      invariant result.2 ∧ TablesGrow store.tables result.2.tables ∧
+        result.1 ≤ result.2.tables.maxRef depth ∧
+        ∀ state, result.2.tables.eval result.1 state = meaning i state)
+    (remaining : ℕ) (row : Row) (store : Store)
+    (count : row.size + remaining = width)
+    (matched : RowMatches store.tables depth row meaning)
+    (initial : invariant store) :
+    let result := (buildRow child remaining row).run store
+    result.1.size = width ∧ invariant result.2 ∧
+      TablesGrow store.tables result.2.tables ∧ RowMatches result.2.tables depth result.1 meaning := by
+  induction remaining generalizing row store with
+  | zero =>
+    have size : row.size = width := by simpa using count
+    exact ⟨size, initial, TablesGrow.refl _, matched⟩
+  | succ remaining ih =>
+    let next := (child row.size).run store
+    have inside : row.size < width := by omega
+    obtain ⟨validStore, grows, validChild, correct⟩ := step store row.size initial inside
+    have validRow := matched.push grows (closed store initial) next.1 validChild correct
+    have nextCount : (row.push next.1).size + remaining = width := by
+      rw [Array.size_push]
+      omega
+    obtain ⟨size, validFinal, further, result⟩ :=
+      ih (row.push next.1) next.2 nextCount validRow validStore
+    exact ⟨size, validFinal, grows.trans further, result⟩
+
 inductive SetOp
   | union | intersection | difference
 
@@ -931,11 +969,10 @@ def combine (op : SetOp) : (depth left right : ℕ) → StateM Store ℕ
     if let some result := op.shortcut left right then return result
     let key := (depth, left, right)
     if let some result := (← get).memo[key]? then return result
-    let mut row := #[]
-    for field in [:digitWidth depth] do
+    let row ← buildRow (fun field => do
       let leftChild := (← get).tables.child depth left field
       let rightChild := (← get).tables.child depth right field
-      row := row.push (← combine op depth leftChild rightChild)
+      combine op depth leftChild rightChild) (digitWidth depth) #[]
     let id ← intern depth row
     modify fun store => { store with memo := store.memo.insert key id }
     return id
@@ -950,12 +987,12 @@ def pull (chosen : Fin 10) : (depth id : ℕ) → StateM Store ℕ
     if id = 0 then return 0
     let key := (depth, id, 0)
     if let some result := (← get).memo[key]? then return result
-    let mut row := #[]
-    for field in List.finRange (digitWidth depth) do
-      let child ← match digitFieldMap chosen depth field with
+    let row ← buildRow (fun field => do
+      if inside : field < digitWidth depth then
+        match digitFieldMap chosen depth ⟨field, inside⟩ with
         | none => pure 0
         | some output => pull chosen depth ((← get).tables.child depth id output.val)
-      row := row.push child
+      else pure 0) (digitWidth depth) #[]
     let result ← intern depth row
     modify fun store => { store with memo := store.memo.insert key result }
     return result

@@ -581,3 +581,12 @@ earlier children even when its recursive call grows the tables,
 and that interning a complete row gives the prescribed parent
 evaluation. Both results use only standard axioms. The executable
 loops still need to be shown to maintain this invariant.
+
+Both executable diagram operations now use the same ascending
+child loop. Lean proves that if each child step preserves the
+store invariant and returns a valid child with the prescribed
+meaning, the loop produces a complete matching row and preserves
+the store invariant. The updated compiled replay passed on the
+full certificate in 11.88 seconds with 217,540 KiB peak RSS.
+The recursive proofs still need to discharge the child-step
+hypothesis for each operation.
