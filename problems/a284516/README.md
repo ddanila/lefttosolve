@@ -2339,3 +2339,14 @@ reset-only assembly with grouped packets is 517,538 bytes.
 Its complete closure check is running. A separate direct
 field accessor gave a smaller improvement than grouping and
 is outside the exporter.
+
+The packed closure exporter also groups dictionary blocks
+into arrays of 16 behind thunks. Compiled Lean matched all
+26,283 slot words. On the same dense 64-slot kernel check,
+grouping the dictionary reduced 10.03 seconds and 3,278,760
+KiB RSS to 4.90 seconds and 1,806,200 KiB RSS. Grouping the
+reference packets as well took 4.88 seconds and added 1,792
+bytes, so those packets keep their simple array. The
+518,287-byte assembly with grouped domain and dictionary
+packets is running with an axiom audit after the closure
+proof.

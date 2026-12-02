@@ -13,8 +13,10 @@ structure PairSlots where
 def PairSlots.literal (bits : Nat) (words : Array Nat) : PairSlots :=
   ⟨bits, words.size, fun index => words[index]?.getD 0⟩
 
-private def readDictionary (blocks : Array (Nat × Nat)) (index : Nat) : Nat :=
-  let (bits, data) := blocks[index / 16]?.getD (1, 0)
+private def readDictionary (groups : Array (Unit → Array (Nat × Nat))) (index : Nat) : Nat :=
+  let block := index / 16
+  let group := groups[block / 16]?.getD (fun _ => #[])
+  let (bits, data) := (group ())[block % 16]?.getD (1, 0)
   data / (2 ^ (bits * (index % 16))) % (2 ^ bits)
 
 private def ones32 (mask : UInt32) : Nat :=
@@ -37,7 +39,7 @@ private def readRef (shortBits fullBits index data : Nat) : Nat :=
 
 /-- Store shared slot words in fixed-width dictionary blocks. Each reference
 packet uses bit masks to index its short and long references independently. -/
-def PairSlots.packed (bits size refBits : Nat) (dictionary : Array (Nat × Nat))
+def PairSlots.packed (bits size refBits : Nat) (dictionary : Array (Unit → Array (Nat × Nat)))
     (packets : Array Nat) : PairSlots :=
   ⟨bits, size, fun index =>
     let data := packets[index / 32]?.getD 0

@@ -34,8 +34,10 @@ open DiagramPreimage DiagramPreimage.Replay IndexedClosure
     if packed_slots:
         dictionaries, references = pack_slot_dictionaries(identifiers)
         for bits, blocks in dictionaries.items():
-            data = ", ".join(f"({width}, {value:#x})" for width, value in blocks)
-            parts.append(f"private def words{bits} : Array (Nat × Nat) := #[{data}]")
+            data = [f"({width}, {value:#x})" for width, value in blocks]
+            groups = [f"(fun _ => #[{', '.join(data[start:start + 16])}])"
+                      for start in range(0, len(data), 16)]
+            parts.append(f"private def words{bits} : Array (Unit → Array (Nat × Nat)) := #[{', '.join(groups)}]")
         for identifier, (bits, count, ref_bits, packets) in references.items():
             data = ", ".join(hex(value) if value else "0" for value in packets)
             parts.append(
