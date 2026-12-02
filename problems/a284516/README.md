@@ -566,3 +566,11 @@ the input row is valid at the preceding layer. It also preserves
 the evaluation of old references and evaluates the new reference
 by selecting the input row's child in the original tables. Lean
 4.33.1 checked these results with only the standard axioms.
+
+The memo invariant now tracks valid input and output references
+and the meaning of each cached result. Lean proves an empty memo
+satisfies this invariant, inserting a correct result preserves it,
+and interning preserves cached meanings for both set operations
+and digit predecessors. These proofs use only standard axioms.
+The recursive operations still need to establish the invariant
+for each newly computed result.

@@ -764,6 +764,85 @@ theorem SetOp.terminal_sound (op : SetOp) (left right : ℕ)
   have r : right = 0 ∨ right = 1 := by omega
   rcases l with rfl | rfl <;> rcases r with rfl | rfl <;> cases op <;> decide
 
+/-- A memo belongs to one operation. Its key stores the layer just
+below the referenced diagrams and the operation's input IDs. -/
+abbrev MemoSpec :=
+  Tables → (depth : ℕ) → ℕ → ℕ → Fields digitWidth (depth + 1) → Bool
+
+def Store.MemoSound (store : Store) (spec : MemoSpec) : Prop :=
+  ∀ depth left right result, store.memo[(depth, left, right)]? = some result →
+    left ≤ store.tables.maxRef (depth + 1) ∧
+    right ≤ store.tables.maxRef (depth + 1) ∧
+    result ≤ store.tables.maxRef (depth + 1) ∧
+    ∀ state, store.tables.eval result state = spec store.tables depth left right state
+
+def SetOp.memoSpec (op : SetOp) : MemoSpec := fun tables _ left right state =>
+  op.eval (tables.eval left state) (tables.eval right state)
+
+def pullMemoSpec (chosen : Fin 10) : MemoSpec := fun tables _ input _ state =>
+  ((move (digitFieldMap chosen) state).map (tables.eval input)).getD false
+
+theorem Store.memo_empty (store : Store) (spec : MemoSpec) :
+    ({ store with memo := {} } : Store).MemoSound spec := by
+  intro depth left right result hit
+  simp at hit
+
+theorem Store.memo_insert (store : Store) (spec : MemoSpec) (depth left right result : ℕ)
+    (sound : store.MemoSound spec)
+    (l : left ≤ store.tables.maxRef (depth + 1))
+    (r : right ≤ store.tables.maxRef (depth + 1))
+    (out : result ≤ store.tables.maxRef (depth + 1))
+    (meaning : ∀ state, store.tables.eval result state = spec store.tables depth left right state) :
+    ({ store with memo := store.memo.insert (depth, left, right) result } : Store).MemoSound spec := by
+  intro d a b value hit
+  simp only [Std.HashMap.getElem?_insert, beq_iff_eq] at hit
+  by_cases same : (depth, left, right) = (d, a, b)
+  · obtain ⟨rfl, rfl, rfl⟩ := Prod.ext_iff.mp same |>.imp_right Prod.ext_iff.mp
+    simp at hit
+    subst value
+    exact ⟨l, r, out, meaning⟩
+  · rw [if_neg same] at hit
+    exact sound d a b value hit
+
+private theorem intern_memo_sound (store : Store) (spec : MemoSpec) (depth : ℕ) (row : Row)
+    (layers : depth < store.tables.size) (indices : depth < store.ids.size)
+    (sound : store.IndexSound) (closed : store.tables.Closed digitWidth)
+    (memo : store.MemoSound spec)
+    (stable : ∀ next : Tables,
+      (∀ n id, id ≤ store.tables.maxRef n → ∀ state : Fields digitWidth n,
+        next.eval id state = store.tables.eval id state) →
+      ∀ d a b, a ≤ store.tables.maxRef (d + 1) → b ≤ store.tables.maxRef (d + 1) →
+        ∀ state, spec next d a b state = spec store.tables d a b state) :
+    ((intern depth row).run store).2.MemoSound spec := by
+  intro d a b result hit
+  rw [(intern_shape store depth row layers indices).2.2] at hit
+  obtain ⟨l, r, out, meaning⟩ := memo d a b result hit
+  have grows := (intern_ref_bounds store depth row layers indices sound).2 (d + 1)
+  have oldEval := intern_eval_preserved store depth row layers indices closed
+  refine ⟨Nat.le_trans l grows, Nat.le_trans r grows, Nat.le_trans out grows, fun state => ?_⟩
+  rw [oldEval _ result out state, meaning, stable _ oldEval _ a b l r state]
+
+theorem intern_combine_memo_sound (store : Store) (op : SetOp) (depth : ℕ) (row : Row)
+    (layers : depth < store.tables.size) (indices : depth < store.ids.size)
+    (sound : store.IndexSound) (closed : store.tables.Closed digitWidth)
+    (memo : store.MemoSound op.memoSpec) :
+    ((intern depth row).run store).2.MemoSound op.memoSpec := by
+  apply intern_memo_sound store op.memoSpec depth row layers indices sound closed memo
+  intro next agrees d a b l r state
+  simp only [SetOp.memoSpec, agrees _ a l state, agrees _ b r state]
+
+theorem intern_pull_memo_sound (store : Store) (chosen : Fin 10) (depth : ℕ) (row : Row)
+    (layers : depth < store.tables.size) (indices : depth < store.ids.size)
+    (sound : store.IndexSound) (closed : store.tables.Closed digitWidth)
+    (memo : store.MemoSound (pullMemoSpec chosen)) :
+    ((intern depth row).run store).2.MemoSound (pullMemoSpec chosen) := by
+  apply intern_memo_sound store (pullMemoSpec chosen) depth row layers indices sound closed memo
+  intro next agrees d a b l r state
+  unfold pullMemoSpec
+  cases move (digitFieldMap chosen) state with
+  | none => rfl
+  | some output => exact agrees _ a l output
+
 def combine (op : SetOp) : (depth left right : ℕ) → StateM Store ℕ
   | 0, left, right => pure ((op.shortcut left right).getD 0)
   | depth + 1, left, right => do
