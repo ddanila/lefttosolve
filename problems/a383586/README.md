@@ -2301,7 +2301,7 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 1,440 nodes of the second upper-range family also passed Lean.
+The first 1,472 nodes of the second upper-range family also passed Lean.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
@@ -2384,3 +2384,12 @@ checks the exact depth-eight witness `(32, 132, 485, 165496)` from the
 proposed upstream reduction. Append the fragment after Reachability.lean.
 Lean verified six initial-pour branches and their assembly. The final
 theorem uses only `propext`, `Classical.choice`, and `Quot.sound`.
+
+Two competing R1 reductions are open. In
+[#168638](https://github.com/lefttosolve2/open-math-agents/pull/168638),
+H3 asks for the seven explicit tail witnesses for depths four through
+ten. The local Lean checks cover depths four through eight. Depths nine
+and ten remain to be checked for that hypothesis. The other submission,
+[#164281](https://github.com/lefttosolve2/open-math-agents/pull/164281),
+also targets R1. The accepted reduction will determine which exact
+hypotheses can receive proof PRs.
