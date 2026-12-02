@@ -979,3 +979,12 @@ step for digit nine, from `[(1, 1)]` to `[(1, 12), (11, 2)]`.
 The assembly including the table and reset-path proofs checked
 in 23.12 seconds at 1,890,592 KiB peak RSS. The larger middle
 layers remain to be checked.
+
+For digit nine, Lean also verified the isolated steps at layers
+eight and seven, with 2 and 34 input pairs respectively. The
+layer-five attempt, with 1,272 input pairs, exceeded the recursion
+limit for the literal output list and two million reduction steps
+for the scan. The mixed run took 61.54 seconds and 3,209,700 KiB
+peak RSS. Lean now proves that a fragment can use only the table
+rows named by its input pairs and that checked fragments combine
+when their children all belong to the certified layer below.

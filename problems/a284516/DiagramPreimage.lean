@@ -440,6 +440,36 @@ theorem Tables.nextPairs_congr_layers {width : ℕ → ℕ}
       smallSource.nextPairs smallTarget fields depth pairs := by
   simp only [Tables.nextPairs, Tables.child, sameSource, sameTarget]
 
+/-- A scan fragment needs only the rows named by its input pairs. -/
+theorem Tables.nextPairs_congr_children {width : ℕ → ℕ}
+    (source target smallSource smallTarget : Tables) (fields : FieldMap width)
+    (depth : ℕ) (pairs : List (ℕ × ℕ))
+    (same : ∀ a b, (a, b) ∈ pairs → ∀ field,
+      source.child depth a field = smallSource.child depth a field ∧
+        target.child depth b field = smallTarget.child depth b field) :
+    source.nextPairs target fields depth pairs =
+      smallSource.nextPairs smallTarget fields depth pairs := by
+  unfold Tables.nextPairs
+  congr 1
+  induction pairs with
+  | nil => rfl
+  | cons pair rest ih =>
+    obtain ⟨a, b⟩ := pair
+    simp only [List.flatMap_cons]
+    congr 1
+    · apply congrArg (List.filterMap · (List.finRange (width depth)))
+      funext input
+      cases mapped : fields depth input with
+      | none => rfl
+      | some output =>
+        have sameAt := same a b (List.mem_cons_self ..)
+        change (if source.child depth a input.val = 0 then none
+          else some (source.child depth a input.val, target.child depth b output.val)) =
+          (if smallSource.child depth a input.val = 0 then none
+          else some (smallSource.child depth a input.val, smallTarget.child depth b output.val))
+        rw [(sameAt input.val).1, (sameAt output.val).2]
+    · exact ih (fun l r member field => same l r (List.mem_cons_of_mem _ member) field)
+
 theorem Tables.mem_nextPairs {width : ℕ → ℕ} (source target : Tables) (fields : FieldMap width)
     (depth a b : ℕ) (pairs : List (ℕ × ℕ)) (pair : (a, b) ∈ pairs)
     (input output : Fin (width depth)) (edge : fields depth input = some output)
@@ -450,6 +480,29 @@ theorem Tables.mem_nextPairs {width : ℕ → ℕ} (source target : Tables) (fie
   apply List.mem_flatMap.mpr
   refine ⟨(a, b), pair, List.mem_filterMap.mpr ⟨input, List.mem_finRange input, ?_⟩⟩
   simp [edge, nonzero]
+
+/-- A layer can be checked in fragments. Each fragment's generated
+children need only be included in the certified layer below it. -/
+theorem Tables.eval_imp_of_pair_fragments {width : ℕ → ℕ} (source target : Tables)
+    (fields : FieldMap width) (layers : ℕ → List (ℕ × ℕ)) (n a b : ℕ)
+    (root : (a, b) ∈ layers n)
+    (terminal : (layers 0).all (fun (l, r) => l != 1 || r == 1) = true)
+    (fragments : ∀ k < n, ∀ pair ∈ layers (k + 1), ∃ part : List (ℕ × ℕ),
+      pair ∈ part ∧ ∀ child ∈ source.nextPairs target fields k part, child ∈ layers k)
+    (state dest : Fields width n) (edge : move fields state = some dest)
+    (member : source.eval a state = true) : target.eval b dest = true := by
+  let related (k l r : ℕ) := k ≤ n ∧ (l, r) ∈ layers k
+  apply source.eval_imp_of_simulation target fields related _ _ n a b
+    ⟨Nat.le_refl _, root⟩ state dest edge member
+  · intro l r wherePair accepts
+    have result := (List.all_eq_true.mp terminal) (l, r) wherePair.2
+    simpa [accepts] using result
+  · intro depth l r wherePair input output taken
+    by_cases empty : source.child depth l input.val = 0
+    · exact Or.inl empty
+    · obtain ⟨part, inPart, children⟩ := fragments depth wherePair.1 (l, r) wherePair.2
+      have child := source.mem_nextPairs target fields depth l r part inPart input output taken empty
+      exact Or.inr ⟨Nat.le_of_lt wherePair.1, children _ child⟩
 
 /-- Check only the pairs reachable from the supplied roots, storing one
 layer at a time. This avoids embedding the pair lists as certificate data. -/
