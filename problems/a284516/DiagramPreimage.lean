@@ -638,6 +638,77 @@ theorem intern_ref_bounds (store : Store) (depth : ℕ) (row : Row)
             simp [Tables.maxRef, Array.getElem?_eq_getElem layers]
           · simp [Tables.maxRef, Array.getElem?_set_ne layers (Ne.symm same)]
 
+theorem intern_ref_cases (store : Store) (depth : ℕ) (row : Row)
+    (layers : depth < store.tables.size) (indices : depth < store.ids.size)
+    (layer id : ℕ)
+    (valid : id ≤ ((intern depth row).run store).2.tables.maxRef (layer + 1)) :
+    id ≤ store.tables.maxRef (layer + 1) ∨
+      layer = depth ∧ id = ((intern depth row).run store).1 := by
+  rw [intern_run store depth row layers indices] at valid ⊢
+  split at valid
+  · exact Or.inl valid
+  · rename_i nonzero
+    simp only [nonzero] at ⊢
+    cases hit : store.ids[depth][row]? with
+    | some result =>
+      simp only [hit] at valid
+      exact Or.inl valid
+    | none =>
+      by_cases same : layer = depth
+      · subst layer
+        simp [hit, Tables.maxRef, Array.getElem?_eq_getElem layers] at valid ⊢
+        omega
+      · apply Or.inl
+        simpa [hit, Tables.maxRef, Array.getElem?_set_ne layers (Ne.symm same)] using valid
+
+theorem intern_closed (store : Store) (depth : ℕ) (row : Row)
+    (layers : depth < store.tables.size) (indices : depth < store.ids.size)
+    (sound : store.IndexSound) (closed : store.tables.Closed digitWidth)
+    (children : ∀ i : Fin (digitWidth depth), row[i.val]?.getD 0 ≤ store.tables.maxRef depth) :
+    ((intern depth row).run store).2.tables.Closed digitWidth := by
+  intro layer id field valid
+  have grows := (intern_ref_bounds store depth row layers indices sound).2
+  rcases intern_ref_cases store depth row layers indices layer id valid with old | ⟨same, fresh⟩
+  · rw [intern_old_child store depth row layers indices layer id field.val old]
+    exact Nat.le_trans (closed layer id field old) (grows layer)
+  · subst layer
+    subst id
+    have read := intern_child store depth row layers indices sound field.val
+    cases run : (intern depth row).run store with
+    | mk result next =>
+      rw [run] at read grows
+      change next.tables.child depth result field.val ≤ next.tables.maxRef depth
+      rw [read]
+      exact Nat.le_trans (children field) (grows depth)
+
+theorem intern_eval_preserved (store : Store) (depth : ℕ) (row : Row)
+    (layers : depth < store.tables.size) (indices : depth < store.ids.size)
+    (closed : store.tables.Closed digitWidth) (n id : ℕ)
+    (valid : id ≤ store.tables.maxRef n) (state : Fields digitWidth n) :
+    ((intern depth row).run store).2.tables.eval id state = store.tables.eval id state :=
+  Tables.eval_preserved _ _ closed
+    (fun layer ref field h => intern_old_child store depth row layers indices layer ref field.val h)
+    n id valid state
+
+/-- The newly interned row evaluates by taking its chosen child in
+the original tables. This also covers a row compressed to zero. -/
+theorem intern_eval (store : Store) (depth : ℕ) (row : Row)
+    (layers : depth < store.tables.size) (indices : depth < store.ids.size)
+    (sound : store.IndexSound) (closed : store.tables.Closed digitWidth)
+    (children : ∀ i : Fin (digitWidth depth), row[i.val]?.getD 0 ≤ store.tables.maxRef depth)
+    (state : Fields digitWidth (depth + 1)) :
+    let result := (intern depth row).run store
+    result.2.tables.eval result.1 state =
+      store.tables.eval (row[state.1.val]?.getD 0) state.2 := by
+  dsimp only
+  rw [Tables.eval]
+  have read := intern_child store depth row layers indices sound state.1.val
+  change ((intern depth row).run store).2.tables.child depth
+    ((intern depth row).run store).1 state.1.val = row[state.1.val]?.getD 0 at read
+  rw [read]
+  exact intern_eval_preserved store depth row layers indices closed depth _
+    (children state.1) state.2
+
 inductive SetOp
   | union | intersection | difference
 

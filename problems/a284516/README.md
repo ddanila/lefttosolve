@@ -560,3 +560,9 @@ all-zero rows represented by reference zero. It also preserves
 child lookups at every old valid reference, keeps those references
 in bounds, and returns an in-bounds reference at the updated
 layer. Lean 4.33.1 checked these facts with only standard axioms.
+
+Interning preserves closure under child lookup when every pointer in
+the input row is valid at the preceding layer. It also preserves
+the evaluation of old references and evaluates the new reference
+by selecting the input row's child in the original tables. Lean
+4.33.1 checked these results with only the standard axioms.
