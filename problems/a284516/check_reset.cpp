@@ -88,11 +88,17 @@ struct RankDiagram {
     enum class Mode { exact, skip, merge };
     Id terminals;
     Mode mode;
+    bool smallest_first;
     std::array<std::map<Row, Id>, count> unique;
     std::array<std::unordered_map<State, std::vector<Id>>, count> by_child;
     std::vector<Node> nodes;
 
-    RankDiagram(Id terminals, Mode mode) : terminals(terminals), mode(mode) {}
+    RankDiagram(Id terminals, Mode mode, bool smallest_first = false)
+        : terminals(terminals), mode(mode), smallest_first(smallest_first) {}
+
+    int ordered_digit(int position) const {
+        return smallest_first ? count - 1 - position : position;
+    }
 
     static State child_key(int field, Id child) {
         return (State(field) << 32) | child;
@@ -131,17 +137,18 @@ struct RankDiagram {
         return 0;
     }
 
-    Id build(int digit, std::vector<Entry>::const_iterator first,
+    Id build(int position, std::vector<Entry>::const_iterator first,
              std::vector<Entry>::const_iterator last) {
         if (first == last) return 0;
-        if (digit < 0) return first->second;
+        if (position < 0) return first->second;
+        const auto digit = ordered_digit(position);
         Row row{};
         const int fields = 2 * (digit + 1) + 1;
         for (int x = 0; x < fields && first != last; ++x) {
             auto mid = std::partition_point(first, last, [&](const Entry &entry) {
-                return int((entry.first >> (5 * digit)) & 31) <= x;
+                return int((entry.first >> (5 * position)) & 31) <= x;
             });
-            row[x] = build(digit - 1, first, mid);
+            row[x] = build(position - 1, first, mid);
             first = mid;
         }
         Id common = 0;
@@ -195,7 +202,7 @@ struct RankDiagram {
     Id evaluate(Id root, State fields) const {
         while (root > terminals) {
             const auto &node = nodes[root - terminals - 1];
-            root = node.row[(fields >> (5 * node.digit)) & 31];
+            root = node.row[(fields >> (5 * ordered_digit(node.digit))) & 31];
         }
         return root;
     }
@@ -271,7 +278,7 @@ bool measure_reset_words(const std::vector<State> &states,
                          const std::vector<std::uint32_t> &rank,
                          const std::vector<std::uint32_t> &returning, const char *path,
                          const char *merge_path, const char *cover_path, bool measure_policy,
-                         const char *policy_path) {
+                         const char *policy_path, bool smallest_first) {
     // A word is identified by its first digit and the already interned suffix.
     // The reverse search lists resettable states in increasing distance order.
     std::vector<std::uint32_t> word(states.size());
@@ -311,7 +318,16 @@ bool measure_reset_words(const std::vector<State> &states,
     std::printf("distinct lexicographic shortest reset words: %zu, covered contexts: %zu\n",
                 suffixes.size() + 1, std::size_t(assigned) + 1);
     if (measure_policy) {
+        auto ordered_fields = [smallest_first](State state) {
+            const auto fields = diagram_fields(state);
+            if (!smallest_first) return fields;
+            State reversed = 0;
+            for (int digit = 0; digit < count; ++digit)
+                reversed = (reversed << 5) | ((fields >> (5 * digit)) & 31);
+            return reversed;
+        };
         for (bool include_rank : {false, true}) {
+            if (smallest_first && include_rank) continue;
             std::vector<RankDiagram::Entry> labels;
             labels.reserve(returning.size());
             RankDiagram::Id largest = 0;
@@ -319,7 +335,7 @@ bool measure_reset_words(const std::vector<State> &states,
                 if (source != 0 && word[source] == 0) return false;
                 const auto label = source == 0 ? 1u :
                     2u + (include_rank ? 10u * rank[source] : 0u) + unsigned(steps[word[source]] & 15);
-                labels.emplace_back(diagram_fields(states[source]), label);
+                labels.emplace_back(ordered_fields(states[source]), label);
                 largest = std::max(largest, label);
             }
             std::sort(labels.begin(), labels.end());
@@ -327,7 +343,7 @@ bool measure_reset_words(const std::vector<State> &states,
             for (auto [mode, description] : {std::pair{Mode::exact, "exact"},
                                              std::pair{Mode::skip, "omit fixed subtrees"},
                                              std::pair{Mode::merge, "merge compatible rows"}}) {
-                RankDiagram labeled(largest, mode);
+                RankDiagram labeled(largest, mode, smallest_first);
                 const auto root = labeled.build(count - 1, labels.begin(), labels.end());
                 for (const auto &[fields, label] : labels) {
                     if (labeled.evaluate(root, fields) != label) {
@@ -342,7 +358,7 @@ bool measure_reset_words(const std::vector<State> &states,
                         State state = states[source];
                         unsigned length = 0;
                         while (state != zero_context && length < 25) {
-                            const auto label = labeled.evaluate(root, diagram_fields(state));
+                            const auto label = labeled.evaluate(root, ordered_fields(state));
                             if (label < 2 || label > 11) {
                                 std::fputs("reset policy did not choose a digit\n", stderr);
                                 return false;
@@ -506,7 +522,10 @@ int main(int argc, char **argv) {
     const bool measure = argc == 2 && std::string_view(argv[1]) == "--measure-diagrams";
     const bool export_words = argc >= 3 && argc <= 5 &&
         std::string_view(argv[1]) == "--export-reset-words";
-    const bool export_policy = argc == 3 && std::string_view(argv[1]) == "--export-reset-policy";
+    const bool export_ascending = argc == 3 &&
+        std::string_view(argv[1]) == "--export-reset-policy-ascending";
+    const bool export_policy = export_ascending ||
+        (argc == 3 && std::string_view(argv[1]) == "--export-reset-policy");
     const bool measure_policy = export_policy ||
         (argc == 2 && std::string_view(argv[1]) == "--measure-reset-policy");
     const bool measure_words = export_words || measure_policy ||
@@ -516,7 +535,8 @@ int main(int argc, char **argv) {
     const bool replay = argc == 3 && std::string_view(argv[1]) == "--check-certificate";
     if (argc != 1 && !measure && !measure_words && !symbolic && !exporting && !replay) {
         std::fputs("usage: check_reset [--measure-diagrams | --measure-reset-words | --measure-reset-policy | --symbolic | "
-                   "--export-reset-policy FILE | --export-reset-words FILE [MERGES [COVER]] | --export-certificate FILE | "
+                   "--export-reset-policy FILE | --export-reset-policy-ascending FILE | "
+                   "--export-reset-words FILE [MERGES [COVER]] | --export-certificate FILE | "
                    "--check-certificate FILE]\n", stderr);
         return 2;
     }
@@ -612,7 +632,8 @@ int main(int argc, char **argv) {
                                               export_words ? argv[2] : nullptr,
                                               export_words && argc >= 4 ? argv[3] : nullptr,
                                               export_words && argc == 5 ? argv[4] : nullptr,
-                                              measure_policy, export_policy ? argv[2] : nullptr)) return 1;
+                                              measure_policy, export_policy ? argv[2] : nullptr,
+                                              export_ascending)) return 1;
     const auto returning = queue.size();
     const auto longest_reset = *std::max_element(rank.begin(), rank.end());
     queue.clear();

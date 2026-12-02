@@ -1881,3 +1881,12 @@ selected order. Executable Lean decoded the 181,752-byte
 ascending export and confirmed that it reset a sampled nonzero
 context in one move. Its SHA-256 is
 `f0fd92250a0dbe4d74f80202df44d29f6eed9fc59020b6ab1155aaec5067e268`.
+
+`--export-reset-policy-ascending FILE` reproduces this export
+after checking every native run. Pass `smallestFirst := true`
+when decoding it in Lean. The default exporter reproduced its
+original output byte for byte. The smaller export takes
+242,336 bytes as raw base64, or 217,980 bytes using the existing
+Lean LZ encoding. Together with the packed domain, the LZ
+version leaves 142,520 bytes for checkers and proofs under the
+512 KiB limit.
