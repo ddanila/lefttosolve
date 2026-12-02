@@ -2221,10 +2221,11 @@ coverage for minima 1 through 709.
 709. Append it after the high-range fragment. The remaining coverage is
 minima 1 through 699.
 
-Append [DepthEightReplay690.lean](DepthEightReplay690.lean) followed by
-[DepthEightReplay680.lean](DepthEightReplay680.lean) and
-[DepthEightReplay670.lean](DepthEightReplay670.lean) to cover minima 670–699.
-The remaining coverage is minima 1 through 669.
+Append the replay fragments for minima
+[690](DepthEightReplay690.lean), [680](DepthEightReplay680.lean),
+[670](DepthEightReplay670.lean), and [660](DepthEightReplay660.lean) in
+descending order to cover minima 660–699. The remaining coverage is minima
+1 through 659.
 
 [DepthEightGapWitness.lean](DepthEightGapWitness.lean) rules out diameter at
 most eight at total 29,984. Lean checked the witness `(23, 886, 948, 28127)`,
