@@ -105,3 +105,5 @@ DepthEightFamily0Batch7
 DepthEightFamily0Batch8
 DepthEightFamily0Batch9
 DepthEightFamily0Batch10
+DepthEightFamily0Batch11
+DepthEightFamily0Batch12
