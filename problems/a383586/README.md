@@ -2229,3 +2229,9 @@ four-vessel witness rejected by the eight-pour tuple checker.
 eight-pour claim to totals with no proper divisor above 2,876. Lean checked
 the induction that transfers an obstruction at such a divisor to the
 larger total. The lemma uses the scaling theorem in [Reachability.lean](Reachability.lean).
+
+Among totals 22,688–165,318 with no proper divisor above 2,876, the first two
+computational interval checks leave only 22,843.
+[DepthEightScalingException.lean](DepthEightScalingException.lean) covers
+this total with the Lean-checked state `(344, 380, 911, 21208)`.
+The two interval families still need Lean proofs.
