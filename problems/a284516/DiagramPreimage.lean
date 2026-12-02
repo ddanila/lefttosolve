@@ -709,6 +709,88 @@ theorem intern_eval (store : Store) (depth : ℕ) (row : Row)
   exact intern_eval_preserved store depth row layers indices closed depth _
     (children state.1) state.2
 
+/-- A recursive call may grow the tables while preserving the bounds
+and meaning of every reference available to its caller. -/
+structure TablesGrow (old new : Tables) : Prop where
+  bounds : ∀ n, old.maxRef n ≤ new.maxRef n
+  children : ∀ layer id field, id ≤ old.maxRef (layer + 1) →
+    new.child layer id field = old.child layer id field
+
+theorem TablesGrow.refl (tables : Tables) : TablesGrow tables tables :=
+  ⟨fun _ => Nat.le_refl _, fun _ _ _ _ => rfl⟩
+
+theorem TablesGrow.trans {first middle last : Tables}
+    (initial : TablesGrow first middle) (later : TablesGrow middle last) :
+    TablesGrow first last := by
+  refine ⟨fun n => Nat.le_trans (initial.bounds n) (later.bounds n), ?_⟩
+  intro layer id field valid
+  rw [later.children _ _ _ (Nat.le_trans valid (initial.bounds (layer + 1)))]
+  exact initial.children _ _ _ valid
+
+theorem TablesGrow.eval {old new : Tables} (growth : TablesGrow old new)
+    (closed : old.Closed digitWidth) (n id : ℕ) (valid : id ≤ old.maxRef n)
+    (state : Fields digitWidth n) : new.eval id state = old.eval id state :=
+  Tables.eval_preserved old new closed
+    (fun layer ref field h => growth.children layer ref field.val h) n id valid state
+
+theorem intern_grows (store : Store) (depth : ℕ) (row : Row)
+    (layers : depth < store.tables.size) (indices : depth < store.ids.size)
+    (sound : store.IndexSound) :
+    TablesGrow store.tables ((intern depth row).run store).2.tables :=
+  ⟨(intern_ref_bounds store depth row layers indices sound).2,
+    fun layer id field valid => intern_old_child store depth row layers indices layer id field valid⟩
+
+/-- Each child accumulated so far is valid and implements its part
+of the parent operation. -/
+def RowMatches (tables : Tables) (depth : ℕ) (row : Row)
+    (meaning : ℕ → Fields digitWidth depth → Bool) : Prop :=
+  ∀ i (inRow : i < row.size),
+    row[i] ≤ tables.maxRef depth ∧
+      ∀ state, tables.eval row[i] state = meaning i state
+
+theorem RowMatches.empty (tables : Tables) (depth : ℕ)
+    (meaning : ℕ → Fields digitWidth depth → Bool) : RowMatches tables depth #[] meaning := by
+  intro i inRow
+  simp at inRow
+
+theorem RowMatches.push {old new : Tables} {depth : ℕ} {row : Row}
+    {meaning : ℕ → Fields digitWidth depth → Bool} (matched : RowMatches old depth row meaning)
+    (growth : TablesGrow old new) (closed : old.Closed digitWidth)
+    (id : ℕ) (valid : id ≤ new.maxRef depth)
+    (correct : ∀ state, new.eval id state = meaning row.size state) :
+    RowMatches new depth (row.push id) meaning := by
+  intro i inRow
+  by_cases earlier : i < row.size
+  · obtain ⟨oldValid, oldCorrect⟩ := matched i earlier
+    rw [Array.getElem_push_lt earlier]
+    exact ⟨Nat.le_trans oldValid (growth.bounds depth),
+      fun state => (growth.eval closed depth _ oldValid state).trans (oldCorrect state)⟩
+  · have last : i = row.size := by
+      have := inRow
+      rw [Array.size_push] at this
+      omega
+    subst i
+    simpa using And.intro valid correct
+
+theorem RowMatches.intern_eval {store : Store} {depth : ℕ} {row : Row}
+    {meaning : ℕ → Fields digitWidth depth → Bool} (matched : RowMatches store.tables depth row meaning)
+    (complete : row.size = digitWidth depth)
+    (layers : depth < store.tables.size) (indices : depth < store.ids.size)
+    (sound : store.IndexSound) (closed : store.tables.Closed digitWidth)
+    (state : Fields digitWidth (depth + 1)) :
+    let result := (intern depth row).run store
+    result.2.tables.eval result.1 state = meaning state.1.val state.2 := by
+  have inside (i : Fin (digitWidth depth)) : i.val < row.size := complete.symm ▸ i.isLt
+  have ref (i : Fin (digitWidth depth)) :
+      row[i.val]?.getD 0 = row[i.val]'(inside i) := by
+    simp [Array.getElem?_eq_getElem (inside i)]
+  have valid (i : Fin (digitWidth depth)) : row[i.val]?.getD 0 ≤ store.tables.maxRef depth := by
+    rw [ref i]
+    exact (matched i.val (inside i)).1
+  refine (Replay.intern_eval store depth row layers indices sound closed valid state).trans ?_
+  rw [ref state.1]
+  exact (matched state.1.val (inside state.1)).2 state.2
+
 inductive SetOp
   | union | intersection | difference
 

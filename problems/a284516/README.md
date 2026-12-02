@@ -574,3 +574,10 @@ and interning preserves cached meanings for both set operations
 and digit predecessors. These proofs use only standard axioms.
 The recursive operations still need to establish the invariant
 for each newly computed result.
+
+The row-building invariant now tracks each accumulated child's
+validity and meaning. Lean proves that an append preserves the
+earlier children even when its recursive call grows the tables,
+and that interning a complete row gives the prescribed parent
+evaluation. Both results use only standard axioms. The executable
+loops still need to be shown to maintain this invariant.
