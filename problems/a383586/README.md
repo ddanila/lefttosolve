@@ -1988,6 +1988,15 @@ and the tail above 24,659. Append it after
 four sets cover the selected base totals. The assembly theorem takes
 the corresponding witness proofs as hypotheses.
 
+Lean verified [the complete lower bound](DepthSevenLowerComplete.lean).
+Every total above 1,180 needs more than seven pours for at least one initial
+state. The proof combines the three fixed-triple families,
+[the residual mask proof](DepthSevenResidualAssembly.lean) over the 954
+individual witnesses, and the tail above 24,659. Lean reported only
+`propext`, `Classical.choice`, and `Quot.sound`. The two assembly
+fragments record the checked proof bodies from the split Lean build.
+The Lean upper bound at total 1,180 remains in progress.
+
 [DepthSevenBoundary.lean](DepthSevenBoundary.lean) extends the packed row
 checker to seven moves. Lean verified that every state at total 1,180 with
 smallest vessel 1 and second-smallest vessel from 1 through 128 can be
