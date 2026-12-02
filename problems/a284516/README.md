@@ -1982,3 +1982,16 @@ exports. The generated file is 498,149 bytes and compiled under
 the cap in 20.93 seconds. Appending a direct kernel reduction
 of its final Boolean check failed at the recursion depth
 setting of 8,192. The conditional theorem remains verified.
+
+The full executable check, including the computed closure test,
+passed in 479.89 seconds under the cap. The direct-field default
+move brought the earlier policy-only run from 574.00 seconds
+to 474.50 seconds. Both runs started from the original domain.
+
+`assemble_policy.py --domain-words 4096 --policy-rows 256`
+generates a 521,100-byte assembly with each data block
+independently addressable. Lean compiled it in 20.71 seconds
+and executable decoding recovered both expected table shapes.
+A kernel check of its first compressed domain block still hit
+the recursion limit at 8,192. The block size that fits the file
+is therefore still too large for this direct kernel decoder.

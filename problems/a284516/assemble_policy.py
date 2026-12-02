@@ -7,11 +7,11 @@ from pathlib import Path
 from struct import iter_unpack
 
 from assemble_restricted import SOURCE, assemble, remove_sections, strip_imports
-from export_reset_policy import emit
+from export_reset_policy import emit, emit_chunks
 from pack_closure_indexes import pack_words
 
 
-def policy_source(policy):
+def policy_source(policy, block_rows):
     source = (SOURCE / "CertificateReset.lean").read_text()
     start = source.index("structure PolicyRow")
     stop = source.index("theorem resetWords_of_policyDiagram")
@@ -25,11 +25,14 @@ def policy_source(policy):
     codec = remove_sections(codec, [("private def readVarints", "private def copy")])
     encoded = StringIO()
     with redirect_stdout(encoded):
-        emit(policy.read_bytes(), has_default=True)
+        if block_rows is None:
+            emit(policy.read_bytes(), has_default=True)
+        else:
+            emit_chunks(policy.read_bytes(), True, block_rows)
     return checker, strip_imports(codec) + "\nend PackedClosureIndexes", strip_imports(encoded.getvalue())
 
 
-def assemble_policy(domain, policy):
+def assemble_policy(domain, policy, *, domain_words=None, policy_rows=None):
     base = remove_sections(assemble(domain, packed=True), [
         ("theorem restrictedRounds_inclusion", "def verifyRestrictedStart"),
         ("def finishRestricted", "end Replay"),
@@ -38,13 +41,33 @@ def assemble_policy(domain, policy):
         ("theorem corrected_main_of_restricted_tables", "end PackedCoverage"),
     ])
     base = base[:base.index("namespace A284516Certificate")].rstrip()
-    checker, codec, encoded_policy = policy_source(policy)
+    checker, codec, encoded_policy = policy_source(policy, policy_rows)
     base = base.replace("end CertificateReset", checker + "end CertificateReset", 1)
     words = tuple(word for (word,) in iter_unpack("<H", domain.read_bytes()))
-    return "\n\n".join((base, codec, encoded_policy, conclusion(pack_words(words))))
+    return "\n\n".join((base, codec, encoded_policy, conclusion(domain_source(words, domain_words))))
 
 
-def conclusion(payload):
+def domain_source(words, block_words):
+    if block_words is None:
+        return f'''def domain : Option (Tables × Nat) := do
+  let words ← PackedClosureIndexes.decodePackedWords "{pack_words(words)}"
+  decodeDomain words'''
+    chunks = [pack_words(words[i:i + block_words]) for i in range(0, len(words), block_words)]
+    definitions = "\n".join(
+        f'def domainChunk{i} (_ : Unit) := PackedClosureIndexes.decodePackedWords "{chunk}"'
+        for i, chunk in enumerate(chunks)
+    )
+    names = ", ".join(f"domainChunk{i}" for i in range(len(chunks)))
+    return definitions + f'''
+
+def domainChunks : List (Unit → Option (List Nat)) := [{names}]
+
+def domain : Option (Tables × Nat) := do
+  let blocks ← domainChunks.mapM fun read => read ()
+  decodeDomain blocks.flatten'''
+
+
+def conclusion(encoded_domain):
     return r'''namespace A284516PolicyAssembly
 open DiagramPreimage DiagramPreimage.Replay CertificateReset
 
@@ -65,9 +88,7 @@ private def decodeDomain (words : List Nat) : Option (Tables × Nat) := do
   | [root] => some (tables, root)
   | _ => none
 
-def domain : Option (Tables × Nat) := do
-  let words ← PackedClosureIndexes.decodePackedWords "''' + payload + r'''"
-  decodeDomain words
+''' + encoded_domain + r'''
 
 def accept : Option (Tables × Nat) → Option PolicyDiagram → Bool
   | some (tables, root), some policy => checkPolicyTables tables root policy
@@ -100,5 +121,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("domain", type=Path, help="reachable-domain certificate")
     parser.add_argument("policy", type=Path, help="ascending override-policy certificate")
+    parser.add_argument("--domain-words", type=int, help="domain words per compression block")
+    parser.add_argument("--policy-rows", type=int, help="policy rows per compression block")
     args = parser.parse_args()
-    print(assemble_policy(args.domain, args.policy))
+    for flag, size in (("--domain-words", args.domain_words), ("--policy-rows", args.policy_rows)):
+        if size is not None and size < 1:
+            parser.error(f"{flag} must be positive")
+    print(assemble_policy(args.domain, args.policy, domain_words=args.domain_words,
+                          policy_rows=args.policy_rows))
