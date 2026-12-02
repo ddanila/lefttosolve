@@ -750,3 +750,12 @@ reach that context via reset in at most twenty-five digits plus
 the witness prefix length. Two equal contexts on a legal stream
 give a nonzero-leading loop when the intervening segment begins
 with a nonzero digit. At reset, `2002000` is an explicit such loop.
+
+[PackedPumping.lean](PackedPumping.lean) connects decimal pumping
+to the concrete packed moves. It gives infinitely many distinct
+values of any minimum length from reset to any padded legal witness
+boundary. Assuming certificate acceptance, it also gives infinitely
+many such values from a repeated term-boundary context to reset.
+Lean checked these results with only standard axioms. The next
+coverage step is to show that a sufficiently long word has the same
+destination from every context that accepts it.
