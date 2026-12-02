@@ -1952,6 +1952,7 @@ Three further batches cover 48 selected totals from 1,471 through 1,530.
 16 new witnesses for selected totals 1,699 through 1,718.
 16 new witnesses for selected totals 1,719 through 1,740.
 16 new witnesses for selected totals 1,741 through 1,764.
+16 new witnesses for selected totals 1,765 through 1,787.
 
 [DepthSevenObstructionAssembly.lean](DepthSevenObstructionAssembly.lean)
 combines the seven-pour scaling theorem with four sets of witness totals
