@@ -2300,12 +2300,12 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 640 nodes of the second upper-range family also passed Lean.
+The first 672 nodes of the second upper-range family also passed Lean.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 2,272 retained nodes of the first
+Lean verified each root check and the first 2,304 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
@@ -2342,3 +2342,10 @@ deltas plus an escape symbol, followed by Elias gamma coding for escaped
 deltas, needs an estimated 368,713 hexadecimal digits for the stream.
 The estimate excludes the code table and decoder. This encoding can use
 Lean numeric literals without introducing strings.
+
+[DepthEightPathDictionary.lean](DepthEightPathDictionary.lean) implements
+this encoding in 390,699 source bytes. Running the file in Lean 4.33.1
+decodes 200,868 keys and reproduces the first key, last key, and rolling
+checksum computed from the original dictionary. This is a decoder test.
+The coverage proof still needs to check that the decoded paths cover the
+boundary and to run within the platform's limits.
