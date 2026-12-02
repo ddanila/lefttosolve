@@ -208,6 +208,39 @@ def Tables.eval {width : ℕ → ℕ} (tables : Tables) :
   | n + 1, id, state =>
     tables.eval (tables.child n id state.1.val) state.2
 
+theorem Tables.eval_zero (tables : Tables) (n : ℕ) (state : Fields width n) :
+    tables.eval 0 state = false := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simpa [Tables.eval, Tables.child] using ih state.2
+
+/-- The largest valid reference at a depth, including the accepting
+terminal at depth zero. -/
+def Tables.maxRef (tables : Tables) : ℕ → ℕ
+  | 0 => 1
+  | depth + 1 => (tables[depth]?.getD #[]).size
+
+def Tables.Closed (width : ℕ → ℕ) (tables : Tables) : Prop :=
+  ∀ depth id (field : Fin (width depth)), id ≤ tables.maxRef (depth + 1) →
+    tables.child depth id field.val ≤ tables.maxRef depth
+
+/-- If old child pointers are retained, evaluating any old valid
+reference gives the same answer after the tables grow. -/
+theorem Tables.eval_preserved (old new : Tables)
+    (closed : old.Closed width)
+    (same : ∀ depth id (field : Fin (width depth)), id ≤ old.maxRef (depth + 1) →
+      new.child depth id field.val = old.child depth id field.val)
+    (n id : ℕ) (valid : id ≤ old.maxRef n) (state : Fields width n) :
+    new.eval id state = old.eval id state := by
+  induction n generalizing id with
+  | zero => rfl
+  | succ n ih =>
+    obtain ⟨head, tail⟩ := state
+    simp only [Tables.eval]
+    rw [same n id head valid]
+    exact ih _ (closed n id head valid) tail
+
 def Tables.expand (width : ℕ → ℕ) (tables : Tables) : (n : ℕ) → ℕ → Diagram width n
   | 0, id => if id == 1 then .accept else .empty
   | n + 1, id => .branch fun field => tables.expand width n (tables.child n id field.val)
@@ -402,6 +435,51 @@ def SetOp.shortcut (op : SetOp) (left right : ℕ) : Option ℕ :=
   | .intersection =>
     if left = 0 ∨ right = 0 then some 0 else if left = right then some left else none
   | .difference => if left = 0 ∨ left = right then some 0 else if right = 0 then some left else none
+
+def SetOp.eval : SetOp → Bool → Bool → Bool
+  | .union => (· || ·)
+  | .intersection => (· && ·)
+  | .difference => fun left right => left && !right
+
+/-- A shortcut is valid for any consistent interpretation of the IDs
+in which zero denotes the empty set. -/
+theorem SetOp.shortcut_sound (op : SetOp) (left right result : ℕ)
+    (eval : ℕ → Bool) (empty : eval 0 = false)
+    (shortcut : op.shortcut left right = some result) :
+    eval result = op.eval (eval left) (eval right) := by
+  cases op <;> simp only [SetOp.shortcut] at shortcut
+  · split at shortcut
+    · rename_i h
+      simpa [h, empty, SetOp.eval] using congrArg eval (Option.some.inj shortcut).symm
+    · split at shortcut
+      · rename_i h
+        rcases h with h | h <;>
+          simpa [h, empty, SetOp.eval] using congrArg eval (Option.some.inj shortcut).symm
+      · contradiction
+  · split at shortcut
+    · rename_i h
+      rcases h with h | h <;>
+        simpa [h, empty, SetOp.eval] using congrArg eval (Option.some.inj shortcut).symm
+    · split at shortcut
+      · rename_i h
+        simpa [h, SetOp.eval] using congrArg eval (Option.some.inj shortcut).symm
+      · contradiction
+  · split at shortcut
+    · rename_i h
+      rcases h with h | h <;>
+        simpa [h, empty, SetOp.eval] using congrArg eval (Option.some.inj shortcut).symm
+    · split at shortcut
+      · rename_i h
+        simpa [h, empty, SetOp.eval] using congrArg eval (Option.some.inj shortcut).symm
+      · contradiction
+
+/-- At the terminal layer, the only references are empty and accept. -/
+theorem SetOp.terminal_sound (op : SetOp) (left right : ℕ)
+    (leftValid : left ≤ 1) (rightValid : right ≤ 1) :
+    (((op.shortcut left right).getD 0) == 1) = op.eval (left == 1) (right == 1) := by
+  have l : left = 0 ∨ left = 1 := by omega
+  have r : right = 0 ∨ right = 1 := by omega
+  rcases l with rfl | rfl <;> rcases r with rfl | rfl <;> cases op <;> decide
 
 def combine (op : SetOp) : (depth left right : ℕ) → StateM Store ℕ
   | 0, left, right => pure ((op.shortcut left right).getD 0)

@@ -523,3 +523,12 @@ the packed context of the extended prefix. Both theorems were checked
 with Lean 4.33.1 and only the standard axioms. The file imports
 `DiagramPreimage` and `LocalDigits`; build their Lean object files and
 put them on Lean's module search path before checking it.
+
+The executable replay now has Lean proofs for its union,
+intersection, and difference shortcuts, including the terminal
+layer. It also proves that reference zero always denotes the empty
+set and that retaining the child pointers of all old valid references
+preserves their meaning when the tables grow. Lean 4.33.1 checked
+these lemmas with only the standard axioms. The interning operation
+and memoized recursion still need to be shown to preserve these
+table invariants.
