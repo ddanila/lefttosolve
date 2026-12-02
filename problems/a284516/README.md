@@ -941,3 +941,12 @@ The proof permits separate checks per layer and an indexed
 membership test. It uses only standard axioms. The concrete
 pair certificates still need a compact pair index and a
 kernel-checked run.
+
+The pair checker now has a verified indexed implementation.
+Each source reference indexes a list of target references, and a
+positive lookup is equivalent to membership in the enumerated layer.
+On the concrete closure relation, each list has at most 16 targets.
+The ten digit traversals share 42 distinct indexes out of 110.
+Even with that sharing, direct Lean array literals would take about
+192 KB for the index data alone, so the existing single-file assembly
+needs a more compact representation or a partitioned proof.

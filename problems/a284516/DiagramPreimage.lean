@@ -351,6 +351,51 @@ theorem Tables.eval_imp_of_pair_checks {width : ℕ → ℕ} (source target : Ta
     · exact Or.inl empty
     · exact Or.inr ⟨Nat.le_of_lt enough, hits _ _ _ found⟩
 
+/-- Index pairs by their source reference. Each slot contains the
+short list of related target references. -/
+abbrev PairIndex := Array (List ℕ)
+
+def PairIndex.contains (index : PairIndex) (source target : ℕ) : Bool :=
+  (index[source]?.getD []).contains target
+
+def PairIndex.pairs (index : PairIndex) : List (ℕ × ℕ) :=
+  (List.finRange index.size).flatMap fun source =>
+    index[source].map fun target => (source.val, target)
+
+theorem PairIndex.contains_iff (index : PairIndex) (source target : ℕ) :
+    index.contains source target = true ↔ (source, target) ∈ index.pairs := by
+  constructor
+  · intro hit
+    have inRange : source < index.size := by
+      by_cases good : source < index.size
+      · exact good
+      · have missing := Array.getElem?_eq_none_iff.mpr (Nat.le_of_not_gt good)
+        simp [PairIndex.contains, missing] at hit
+    have member : target ∈ index[source] := by
+      simpa [PairIndex.contains, Array.getElem?_eq_getElem inRange] using hit
+    apply List.mem_flatMap.mpr
+    exact ⟨⟨source, inRange⟩, List.mem_finRange _, List.mem_map.mpr ⟨target, member, rfl⟩⟩
+  · intro member
+    obtain ⟨slot, _, pair⟩ := List.mem_flatMap.mp member
+    obtain ⟨entry, found, equal⟩ := List.mem_map.mp pair
+    have src : slot.val = source := congrArg Prod.fst equal
+    have dest : entry = target := congrArg Prod.snd equal
+    subst source
+    subst target
+    simpa [PairIndex.contains, Array.getElem?_eq_getElem slot.isLt] using found
+
+theorem Tables.eval_imp_of_pair_index {width : ℕ → ℕ} (source target : Tables)
+    (fields : FieldMap width) (index : ℕ → PairIndex)
+    (terminal : (index 0).pairs.all (fun (a, b) => a != 1 || b == 1) = true)
+    (n a b : ℕ) (root : (index n).contains a b = true)
+    (checked : ∀ k < n,
+      source.checkPairLayer target fields (index k).contains k (index (k + 1)).pairs = true)
+    (state dest : Fields width n) (edge : move fields state = some dest)
+    (member : source.eval a state = true) : target.eval b dest = true :=
+  source.eval_imp_of_pair_checks target fields (fun k => (index k).pairs)
+    (fun k => (index k).contains) (fun k l r => ((index k).contains_iff l r).mp)
+    terminal n a b (((index n).contains_iff a b).mp root) checked state dest edge member
+
 def Tables.expand (width : ℕ → ℕ) (tables : Tables) : (n : ℕ) → ℕ → Diagram width n
   | 0, id => if id == 1 then .accept else .empty
   | n + 1, id => .branch fun field => tables.expand width n (tables.child n id field.val)
