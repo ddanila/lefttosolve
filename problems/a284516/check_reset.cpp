@@ -77,6 +77,129 @@ State grouped(State state, bool flip) {
 
 #include "check_symbolic.hpp"
 
+struct RankDiagram {
+    using Id = Diagram::Id;
+    using Row = Diagram::Row;
+    using Entry = std::pair<State, Id>;
+    struct Node { int digit; Row row; };
+
+    enum class Mode { exact, skip, merge };
+    Id terminals;
+    Mode mode;
+    std::array<std::map<Row, Id>, count> unique;
+    std::array<std::unordered_map<State, std::vector<Id>>, count> by_child;
+    std::vector<Node> nodes;
+
+    RankDiagram(Id terminals, Mode mode) : terminals(terminals), mode(mode) {}
+
+    static State child_key(int field, Id child) {
+        return (State(field) << 32) | child;
+    }
+
+    Id merge_row(int digit, const Row &row) {
+        auto &index = by_child[digit];
+        const std::vector<Id> *candidates = nullptr;
+        for (int field = 0; field <= 2 * (digit + 1); ++field) {
+            if (!row[field]) continue;
+            const auto found = index.find(child_key(field, row[field]));
+            if (found != index.end() &&
+                (!candidates || found->second.size() < candidates->size()))
+                candidates = &found->second;
+        }
+        if (!candidates) return 0;
+        // A match is optional. Bound the work on rows with long posting lists.
+        const auto limit = std::min<std::size_t>(candidates->size(), 128);
+        for (std::size_t i = 0; i < limit; ++i) {
+            const Id id = (*candidates)[i];
+            auto &known = nodes[id - terminals - 1].row;
+            bool compatible = true;
+            for (int field = 0; field <= 2 * (digit + 1); ++field)
+                if (known[field] && row[field] && known[field] != row[field]) {
+                    compatible = false;
+                    break;
+                }
+            if (!compatible) continue;
+            for (int field = 0; field <= 2 * (digit + 1); ++field)
+                if (!known[field] && row[field]) {
+                    known[field] = row[field];
+                    index[child_key(field, row[field])].push_back(id);
+                }
+            return id;
+        }
+        return 0;
+    }
+
+    Id build(int digit, std::vector<Entry>::const_iterator first,
+             std::vector<Entry>::const_iterator last) {
+        if (first == last) return 0;
+        if (digit < 0) return first->second;
+        Row row{};
+        const int fields = 2 * (digit + 1) + 1;
+        for (int x = 0; x < fields && first != last; ++x) {
+            auto mid = std::partition_point(first, last, [&](const Entry &entry) {
+                return int((entry.first >> (5 * digit)) & 31) <= x;
+            });
+            row[x] = build(digit - 1, first, mid);
+            first = mid;
+        }
+        Id common = 0;
+        if (mode != Mode::exact) {
+            // Ranks are used only inside the separately verified domain.
+            for (int x = 0; x < fields; ++x) {
+                if (!row[x]) continue;
+                if (common && common != row[x]) {
+                    common = 0;
+                    break;
+                }
+                common = row[x];
+            }
+            if (common) return common;
+        }
+        auto [it, fresh] = unique[digit].emplace(row, 0);
+        if (!fresh) return it->second;
+        if (mode == Mode::merge) it->second = merge_row(digit, row);
+        if (!it->second) {
+            it->second = terminals + 1 + nodes.size();
+            nodes.push_back({digit, row});
+            if (mode == Mode::merge)
+                for (int field = 0; field < fields; ++field)
+                    if (row[field]) by_child[digit][child_key(field, row[field])].push_back(it->second);
+        }
+        return it->second;
+    }
+
+    std::size_t sparse_bytes() const {
+        auto width = [](Id value) {
+            std::size_t bytes = 1;
+            while (value >= 128) {
+                value >>= 7;
+                ++bytes;
+            }
+            return bytes;
+        };
+        std::size_t bytes = 0;
+        for (const auto &node : nodes) {
+            Id mask = 0;
+            for (int field = 0; field <= 2 * (node.digit + 1); ++field) {
+                if (!node.row[field]) continue;
+                mask |= Id(1) << field;
+                bytes += width(node.row[field]);
+            }
+            // Store the digit in the low four bits of the mask.
+            bytes += width((mask << 4) | node.digit);
+        }
+        return bytes;
+    }
+
+    Id evaluate(Id root, State fields) const {
+        while (root > terminals) {
+            const auto &node = nodes[root - terminals - 1];
+            root = node.row[(fields >> (5 * node.digit)) & 31];
+        }
+        return root;
+    }
+};
+
 int main(int argc, char **argv) {
     const bool measure = argc == 2 && std::string_view(argv[1]) == "--measure-diagrams";
     const bool symbolic = argc == 2 && std::string_view(argv[1]) == "--symbolic";
@@ -226,6 +349,28 @@ int main(int argc, char **argv) {
         for (std::uint32_t bit = 1; bit <= std::max(longest_reset, longest_dead_path); bit <<= 1)
             add_bucket(binary, [&](auto i) { return (rank[i] & bit) != 0; });
         std::printf("shared binary-rank diagrams: %zu nodes\n", binary.nodes());
+        std::vector<RankDiagram::Entry> labels;
+        labels.reserve(n);
+        for (std::size_t i = 0; i < n; ++i) {
+            const auto label = 1 + rank[i] + (reset[i] ? 0 : longest_reset + 1);
+            labels.emplace_back(diagram_fields(states[i]), label);
+        }
+        std::sort(labels.begin(), labels.end());
+        using Mode = RankDiagram::Mode;
+        for (auto [mode, description] : {std::pair{Mode::exact, "exact"},
+                                         std::pair{Mode::skip, "omit fixed subtrees"},
+                                         std::pair{Mode::merge, "merge compatible rows"}}) {
+            RankDiagram labeled(longest_reset + longest_dead_path + 2, mode);
+            const auto root = labeled.build(count - 1, labels.begin(), labels.end());
+            for (const auto &[fields, label] : labels) {
+                if (labeled.evaluate(root, fields) != label) {
+                    std::fputs("labeled diagram does not reproduce the ranks\n", stderr);
+                    return 1;
+                }
+            }
+            std::printf("labeled rank diagram (%s): %zu nodes, %zu sparse bytes\n",
+                        description, labeled.nodes.size(), labeled.sparse_bytes());
+        }
     }
     return remaining == 0 ? 0 : 1;
 }

@@ -1036,3 +1036,19 @@ took 19.45 seconds at 735,848 KiB peak RSS. The full graph again gave
 a maximum shortest reset of 25 and a maximum dead path of 9. The
 concrete rank functions and their transition conditions still need
 a compact certificate that Lean can check.
+
+The same measurement now builds one diagram whose terminals carry both
+the winning flag and the rank. It checks every reachable context against
+the graph's original rank. An exact diagram needs 162,258 nodes. Ignoring
+off-domain fields allows constant subtrees to disappear, leaving 147,470
+nodes. Greedily merging rows that agree wherever both specify a child
+brings this to 83,784 nodes. The capped run took 23.21 seconds and peaked
+at 881,232 KiB RSS.
+
+The merged diagram alone needs 1,328,807 bytes with a varint mask and
+digit per row followed by varint child references. A scratch export
+compressed to 947,828 bytes with gzip and 737,796 with xz. Both exceed
+the 512 KiB submission limit before encoding as Lean source or adding the
+domain and transition checks. This rules out carrying that explicit rank
+table in the tested format. The existing reachable-set certificate
+continued to pass the compiled symbolic reset check.

@@ -105,18 +105,20 @@ struct Diagram {
     }
 };
 
+State diagram_fields(State state) {
+    State grouped = 0;
+    for (int digit = 0; digit < count; ++digit) {
+        State field = (state >> (4 * digit)) & 15;
+        if ((state >> (shift_mask + digit)) & 1) field += digit + 1;
+        grouped |= field << (5 * digit);
+    }
+    return grouped;
+}
+
 Diagram::Id reachable_diagram(Diagram &diagram, const std::vector<State> &states) {
     std::vector<State> grouped_states;
     grouped_states.reserve(states.size());
-    for (auto state : states) {
-        State grouped = 0;
-        for (int digit = 0; digit < 10; ++digit) {
-            State field = (state >> (4 * digit)) & 15;
-            if ((state >> (40 + digit)) & 1) field += digit + 1;
-            grouped |= field << (5 * digit);
-        }
-        grouped_states.push_back(grouped);
-    }
+    for (auto state : states) grouped_states.push_back(diagram_fields(state));
     std::sort(grouped_states.begin(), grouped_states.end());
     return diagram.build(9, grouped_states.begin(), grouped_states.end());
 }
