@@ -204,7 +204,7 @@ def box_actions(text, at):
             actions.append(f'{name}: write "Started: YYYY-MM-DD HH:MM UTC" and "Box ends: YYYY-MM-DD HH:MM UTC" in its '
                            'PLAN.md entry before any more proof work')
             continue
-        answer = re.search(r'Half-time answer[^:]*:\s*([^.…\[]\S)', entry)
+        answer = re.search(r'Half-time answer[^:]*:\s*(?![.…\[])\S', entry)
         if at > end:
             actions.append(f'TIME BOX OVER for {name} (it ended {age(end.isoformat(), at)} ago): write down the one '
                            'obstacle, move it to "Parked" in PLAN.md and stop work on it')
