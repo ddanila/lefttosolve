@@ -119,3 +119,14 @@ finitely many smaller unused terms can preempt it.
 In the published b-file through index 10,001, the longest trailing zero
 run at a term boundary has length five, reached at index 8,617 by
 600000. It gives no evidence that the ten-zero boundary recurs.
+
+## Exact prefix verification
+
+Run `python3 check_prefix.py b284516.txt --limit 2713` with the
+[OEIS b-file](https://oeis.org/A284516/b284516.txt). The checker
+reproduces all 2,713 terms in that range, including the choice of
+1000 at index 353 and 314136 at index 2713. It tests every smaller
+unused positive candidate at each step. A depth-first search
+classifies the resulting digit contexts by whether they can reach
+a cycle. An independent checker that rescanned full digit prefixes
+agreed on 1,000 sampled digit transitions.
