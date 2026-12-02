@@ -430,6 +430,37 @@ def Tables.nextPairs {width : ℕ → ℕ} (source target : Tables) (fields : Fi
       let child := source.child depth a input.val
       if child = 0 then none else some (child, target.child depth b output.val))
 
+/-- Read a row by walking chunk sizes, without concatenating the arrays. -/
+def chunkedRow {α : Type} : List (Array α) → ℕ → Option α
+  | [], _ => none
+  | chunk :: remaining, index =>
+    if index < chunk.size then chunk[index]?
+    else chunkedRow remaining (index - chunk.size)
+
+/-- The chunk lookup has the same result as a lookup in the joined rows. -/
+theorem chunkedRow_eq {α : Type} (chunks : List (Array α)) (index : ℕ) :
+    chunkedRow chunks index = (chunks.foldr (· ++ ·) #[])[index]? := by
+  induction chunks generalizing index with
+  | nil => simp [chunkedRow]
+  | cons chunk remaining ih =>
+    simp only [chunkedRow, List.foldr_cons]
+    split
+    · rename_i inside
+      exact (Array.getElem?_append_left inside).symm
+    · rename_i outside
+      rw [ih, Array.getElem?_append_right (Nat.le_of_not_gt outside)]
+
+/-- The same lookup lemma for left-associated array concatenation. -/
+theorem chunkedRow_eq_foldl {α : Type} (chunks : List (Array α)) (index : ℕ) :
+    chunkedRow chunks index = (chunks.foldl (· ++ ·) #[])[index]? := by
+  have join (prefixRows : Array α) :
+      chunks.foldl (· ++ ·) prefixRows = prefixRows ++ chunks.foldr (· ++ ·) #[] := by
+    induction chunks generalizing prefixRows with
+    | nil => simp
+    | cons chunk remaining ih =>
+      simp only [List.foldl_cons, List.foldr_cons, ih, Array.append_assoc]
+  rw [chunkedRow_eq, join, Array.empty_append]
+
 /-- Generate a singleton fragment from its two concrete rows. -/
 def nextPairsOfRows {width : ℕ → ℕ} (fields : FieldMap width)
     (depth : ℕ) (source target : Array ℕ) : List (ℕ × ℕ) :=
@@ -451,6 +482,37 @@ theorem Tables.nextPairs_singleton_of_rows {width : ℕ → ℕ}
     source.nextPairs target fields depth [(a, b)] = nextPairsOfRows fields depth left right := by
   simp only [Tables.nextPairs, nextPairsOfRows, List.flatMap_cons, List.flatMap_nil,
     List.append_nil, leftRead, rightRead]
+
+def chunkedRowForRef (chunks : List (Array (Array ℕ))) (id : ℕ) : Array ℕ :=
+  if id = 0 then #[] else (chunkedRow chunks (id - 1)).getD #[]
+
+theorem Tables.child_of_chunks (tables : Tables) (depth id field : ℕ)
+    (chunks : List (Array (Array ℕ)))
+    (layerRead : tables[depth]? = some (chunks.foldl (· ++ ·) #[])) :
+    tables.child depth id field = (chunkedRowForRef chunks id)[field]?.getD 0 := by
+  by_cases zero : id = 0
+  · simp [Tables.child, chunkedRowForRef, zero]
+  · simp only [Tables.child, chunkedRowForRef, if_neg zero, layerRead, Option.getD_some,
+      chunkedRow_eq_foldl]
+
+/-- Compute a layer from chunked tables, loading each pair's two rows once. -/
+def nextPairsFromChunks {width : ℕ → ℕ} (fields : FieldMap width) (depth : ℕ)
+    (source target : List (Array (Array ℕ))) (pairs : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
+  dedupPairs (pairs.flatMap fun (a, b) =>
+    let left := chunkedRowForRef source a
+    let right := chunkedRowForRef target b
+    (List.finRange (width depth)).filterMap fun input => do
+      let output ← fields depth input
+      let child := left[input.val]?.getD 0
+      if child = 0 then none else some (child, right[output.val]?.getD 0))
+
+theorem Tables.nextPairs_of_chunks {width : ℕ → ℕ} (source target : Tables) (fields : FieldMap width)
+    (depth : ℕ) (pairs : List (ℕ × ℕ)) (left right : List (Array (Array ℕ)))
+    (sourceLayer : source[depth]? = some (left.foldl (· ++ ·) #[]))
+    (targetLayer : target[depth]? = some (right.foldl (· ++ ·) #[])) :
+    source.nextPairs target fields depth pairs = nextPairsFromChunks fields depth left right pairs := by
+  simp only [Tables.nextPairs, nextPairsFromChunks, source.child_of_chunks depth _ _ left sourceLayer,
+    target.child_of_chunks depth _ _ right targetLayer]
 
 /-- One step reads only the selected source and target layer. -/
 theorem Tables.nextPairs_congr_layers {width : ℕ → ℕ}

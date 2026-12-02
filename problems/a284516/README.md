@@ -997,3 +997,12 @@ those rows alone. The assembly with the table and reset-path
 proofs checked in 25.33 seconds with 1,949,040 KiB peak RSS and
 only standard axioms. The full layer needs a way to share those
 lookup proofs across all input pairs.
+
+Chunked row lookup now has a Lean proof of equivalence to lookup
+in the concatenated layer. The pair scan can load its two rows
+from chunks and use the same local transition semantics. Lean
+verified lookup of row index 1,900 by reflexivity and checked a
+concrete digit-nine fragment of 16 input pairs yielding 92 child
+pairs. The assembly with the table and reset-path proofs checked
+in 25.36 seconds with 1,955,424 KiB peak RSS. The full closure
+proof still needs a compact way to certify all fragments.
