@@ -159,3 +159,17 @@ theorem depthEightBoundaryHigh : boundaryRowsCovered 2876 8 710 719 := by
   · exact depthEightBoundaryMinimum719 _ b (by decide) (by decide) row index
 
 end OMA.S_oeis_a383586
+
+namespace OMA.S_oeis_a383586
+
+theorem depthEightUpper_of_remaining
+    (remaining : boundaryRowsCovered 2876 8 1 709) : diameterAtMost 2876 8 := by
+  apply depthEightUpper_of_rows
+  intro a b lo hi row index
+  by_cases lower : a ≤ 709
+  · exact remaining a b lo lower row index
+  · exact depthEightBoundaryHigh a b (by omega) hi row index
+
+#print axioms depthEightUpper_of_remaining
+
+end OMA.S_oeis_a383586
