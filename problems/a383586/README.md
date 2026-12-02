@@ -2582,3 +2582,11 @@ proves the first lower-range family soundness on 4,967–22,681
 assuming all 4,259 node checks. Lean verified the assembly, including
 the root's depth, bounds, and affine amounts. The remaining node
 checks and the final combination of their results are pending.
+
+[DepthTenEndpointLower.lean](DepthTenEndpointLower.lean) checks
+149 six-pour branches for the published witness at total 8,748 and
+assembles them directly in the reachability proposition. Scaling by
+two proves that total 17,496 does not have diameter at most nine.
+Lean checked the branches and assembly under the 6 GiB cap. Append
+the fragment after TupleReachability.lean with its usual dependencies.
+The upper bound at 17,496 remains open in Lean.
