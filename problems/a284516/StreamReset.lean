@@ -171,4 +171,106 @@ theorem follow_segment_eq (digits : ℕ → ℕ) (decimal : ∀ i, digits i < 10
     rw [segment, CertificateReset.follow, next, ← index]
     exact ih (start + 1) (fun j lt => legal j (by omega))
 
+theorem segment_get (digits : ℕ → ℕ) (decimal : ∀ i, digits i < 10)
+    (start length i : ℕ) (inside : i < (segment digits decimal start length).length) :
+    ((segment digits decimal start length)[i]).val = digits (start + i) := by
+  induction length generalizing start i with
+  | zero => simp [segment] at inside
+  | succ length ih =>
+    cases i with
+    | zero => rfl
+    | succ i =>
+      have within : i < (segment digits decimal (start + 1) length).length := by
+        simpa [segment] using inside
+      have index : start + 1 + i = start + (i + 1) := by omega
+      exact (ih (start + 1) i within).trans (congrArg digits index)
+
+/-- Replace the tail of a stream with a finite word and then zeros. -/
+def writeWord (digits : ℕ → ℕ) (start : ℕ) (word : List (Fin 10)) (i : ℕ) : ℕ :=
+  if i < start then digits i else (word[i - start]?.getD 0).val
+
+theorem writeWord_decimal (digits : ℕ → ℕ) (start : ℕ) (word : List (Fin 10))
+    (prefixLegal : ∀ j < start, ChecksAt digits j) (i : ℕ) :
+    writeWord digits start word i < 10 := by
+  unfold writeWord
+  split
+  · exact (prefixLegal i ‹i < start›).1
+  · exact (word[i - start]?.getD 0).isLt
+
+theorem segment_writeWord (digits : ℕ → ℕ) (start : ℕ) (word : List (Fin 10))
+    (decimal : ∀ i, writeWord digits start word i < 10) :
+    segment (writeWord digits start word) decimal start word.length = word := by
+  apply List.ext_getElem (segment_length _ _ _ _)
+  intro i leftBound rightBound
+  apply Fin.ext
+  rw [segment_get _ _ _ _ _ leftBound]
+  have after : ¬start + i < start := by omega
+  simp [writeWord, after, List.getElem?_eq_getElem rightBound]
+
+/-- Every accepted packed word extends the prefix legally and realizes
+the packed output context at its terminal boundary. -/
+theorem writeWord_checked (digits : ℕ → ℕ) (start : ℕ) (word : List (Fin 10))
+    (target : Context) (prefixLegal : ∀ j < start, ChecksAt digits j)
+    (accept : CertificateReset.follow word (context digits start) = some target) :
+    (∀ i < start + word.length, ChecksAt (writeWord digits start word) i) ∧
+      context (writeWord digits start word) (start + word.length) = target := by
+  let extended := writeWord digits start word
+  have decimal := writeWord_decimal digits start word prefixLegal
+  have agree (i : ℕ) (before : i < start) : extended i = digits i := if_pos before
+  have checked : ∀ i < start, ChecksAt extended i := by
+    intro i hi
+    apply (checksAt_congr digits extended i (fun j hj => (prefixLegal j (by omega)).1)
+      (fun j _ => decimal j) (fun j hj _ => (agree j (by omega)).symm)).mp
+    exact prefixLegal i hi
+  have startEq := context_congr extended digits start agree
+  have segmentEq := segment_writeWord digits start word decimal
+  have execution : CertificateReset.follow (segment extended decimal start word.length)
+      (context extended start) = some target := by
+    rw [segmentEq, startEq]
+    exact accept
+  have legal := (follow_segment extended decimal start word.length checked).mp (by simp [execution])
+  refine ⟨legal, Option.some.inj ?_⟩
+  exact (follow_segment_eq extended decimal start word.length legal).symm.trans execution
+
+theorem move_zero_reset :
+    move (digitFieldMap (0 : Fin 10)) (zeroFields 10) = some (zeroFields 10) := rfl
+
+/-- A word that reaches reset extends the checked prefix to an infinite
+legal stream by following it with zeros. -/
+theorem writeWord_legal_of_reset (digits : ℕ → ℕ) (start : ℕ) (word : List (Fin 10))
+    (prefixLegal : ∀ j < start, ChecksAt digits j)
+    (accept : CertificateReset.follow word (context digits start) = some (zeroFields 10)) :
+    LeastCopy (writeWord digits start word) := by
+  let extended := writeWord digits start word
+  let boundary := start + word.length
+  have reached := writeWord_checked digits start word _ prefixLegal accept
+  have tailZero (i : ℕ) (after : boundary ≤ i) : extended i = 0 := by
+    have pastWord : word.length ≤ i - start := by omega
+    have pastStart : ¬ i < start := by omega
+    simp [extended, writeWord, pastStart, List.getElem?_eq_none_iff.mpr pastWord]
+  have legalThrough (extra : ℕ) :
+      (∀ j < boundary + extra, ChecksAt extended j) ∧
+        context extended (boundary + extra) = zeroFields 10 := by
+    induction extra with
+    | zero => exact reached
+    | succ extra ih =>
+      let n := boundary + extra
+      have zero := tailZero n (by omega)
+      have decimal : extended n < 10 := by omega
+      have chosen : (⟨extended n, decimal⟩ : Fin 10) = 0 := Fin.ext zero
+      have step : move (digitFieldMap ⟨extended n, decimal⟩) (context extended n) =
+          some (zeroFields 10) := by
+        rw [chosen, ih.2]
+        exact move_zero_reset
+      have checked := (move_isSome_iff extended n decimal ih.1).mp (by simp [step])
+      constructor
+      · intro j before
+        by_cases same : j = n
+        · exact same.symm ▸ checked
+        · exact ih.1 j (by dsimp [n] at same; omega)
+      · exact Option.some.inj ((move_eq_next extended n ih.1 checked).symm.trans step)
+  apply (leastCopy_iff_checksAt extended).mpr
+  intro i
+  exact (legalThrough (i + 1)).1 i (by omega)
+
 end StreamReset

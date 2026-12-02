@@ -730,3 +730,9 @@ that boundary. Lean proves that agreement on the prefix preserves
 the latest-copy age and pending flag of each digit. This lets a
 candidate continuation or reset word replace later digits while
 keeping the same starting context.
+
+An accepted packed word can now be spliced into any checked prefix.
+The extended prefix passes every local check and realizes the
+automaton's output context. When the word reaches reset, the all-zero
+tail remains legal forever, giving an infinite nearest-copy witness.
+Lean checked both splicing results with only standard axioms.
