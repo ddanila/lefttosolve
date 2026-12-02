@@ -1890,3 +1890,11 @@ original output byte for byte. The smaller export takes
 Lean LZ encoding. Together with the packed domain, the LZ
 version leaves 142,520 bytes for checkers and proofs under the
 512 KiB limit.
+
+`python3 export_reset_policy.py FILE` renders the ascending
+export as a 218,266-byte Lean module using the existing
+back-reference decoder. Executable Lean recovered all 108,217
+varint tokens exactly, decoded the expected table, and reset the
+sample context in one move. Kernel examples verified literal
+decoding and rejection of an invalid backward reference. The
+older restricted assembly remains byte-for-byte unchanged.

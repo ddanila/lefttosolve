@@ -108,6 +108,7 @@ def closure_source(layers, root, *, dictionary):
     sections = [
         ("private def sextet", "private def varint"),
         ("private def readVarints", "private def copy"),
+        ("/-- Decode a standalone stream", "private def readSlots"),
         ("/-- Decode one stream", "inductive PrefixTree"),
     ]
     if dictionary:
