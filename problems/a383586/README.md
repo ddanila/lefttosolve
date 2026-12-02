@@ -2300,7 +2300,7 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 768 nodes of the second upper-range family also passed Lean.
+The first 800 nodes of the second upper-range family also passed Lean.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
@@ -2343,14 +2343,11 @@ deltas, needs an estimated 368,713 hexadecimal digits for the stream.
 The estimate excludes the code table and decoder. This encoding can use
 Lean numeric literals without introducing strings.
 
-[DepthEightPathDictionary.lean](DepthEightPathDictionary.lean) implements
-this encoding in 390,699 source bytes. Running the file in Lean 4.33.1
-decodes 200,868 keys and reproduces the first key, last key, and rolling
-checksum computed from the original dictionary. This is a decoder test.
-The coverage proof still needs to check that the decoded paths cover the
-boundary and to run within the platform's limits.
-
-A kernel test that decodes the first 1,024 keys using the full encoded
-array exceeded 12 GiB of resident memory and was stopped. The compiled
-decoder test above remains reproducible. Kernel verification needs a
-different evaluation strategy, such as decoding smaller independent blocks.
+[DepthEightPathDictionary.lean](DepthEightPathDictionary.lean) embeds
+the full encoded dictionary as numeric literals. A compiled Lean check
+reproduced the rolling checksum for all 200,868 keys. The first kernel
+test exceeded 12 GiB of resident memory when it indexed the full array
+for each bit. The streaming decoder consumes each packed word in order
+and keeps the current word in its state. Lean checked the checksum of
+the first 1,024 keys in 2.50 seconds with a peak RSS of 698,536 KiB.
+Coverage of the boundary remains to be verified.

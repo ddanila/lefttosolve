@@ -5,43 +5,55 @@ inductive Code where
   | delta : Nat → Code
   | escape : Code
 
-def readBit (words : Array Nat) (position : Nat) : Nat :=
-  (words[position / 1024]! >>> (position % 1024)) &&& 1
+structure BitInput where
+  words : List Nat
+  word : Nat := 0
+  remaining : Nat := 0
 
-def readGamma (words : Array Nat) (position : Nat) : Option (Nat × Nat) := do
-  let mut cursor := position
-  for zeros in [:34] do
-    if readBit words cursor == 1 then
-      let mut value := 1
-      for _ in [:zeros] do
-        cursor := cursor + 1
-        value := 2 * value + readBit words cursor
-      return (value, cursor + 1)
-    cursor := cursor + 1
-  none
+def takeBit (input : BitInput) : Option (Nat × BitInput) :=
+  match input.remaining with
+  | remaining + 1 =>
+      some (input.word % 2, ⟨input.words, input.word / 2, remaining⟩)
+  | 0 =>
+      match input.words with
+      | [] => none
+      | word :: words => some (word % 2, ⟨words, word / 2, 1023⟩)
 
-def readDelta (words : Array Nat) : Code → Nat → Option (Nat × Nat)
-  | .branch zero one, position =>
-    if readBit words position == 0 then readDelta words zero (position + 1)
-    else readDelta words one (position + 1)
-  | .delta value, position => some (value, position)
-  | .escape, position => readGamma words position
+def readGammaSuffix (count value : Nat) (input : BitInput) : Option (Nat × BitInput) :=
+  match count with
+  | 0 => some (value, input)
+  | remaining + 1 => do
+      let (bit, next) ← takeBit input
+      readGammaSuffix remaining (2 * value + bit) next
 
-def decode (words : Array Nat) (code : Code) (count : Nat) : Option (Array Nat) := do
-  let mut position := 0
-  let mut key := 0
-  let mut keys := #[]
-  for _ in [:count] do
-    let (delta, next) ← readDelta words code position
-    position := next
-    key := key + delta
-    keys := keys.push key
-  return keys
+def readGamma (fuel zeros : Nat) (input : BitInput) : Option (Nat × BitInput) :=
+  match fuel with
+  | 0 => none
+  | remaining + 1 => do
+      let (bit, next) ← takeBit input
+      if bit == 0 then readGamma remaining (zeros + 1) next
+      else readGammaSuffix zeros 1 next
+
+def readDelta (input : BitInput) : Code → Option (Nat × BitInput)
+  | .branch zero one => do
+      let (bit, next) ← takeBit input
+      if bit == 0 then readDelta next zero else readDelta next one
+  | .delta value => some (value, input)
+  | .escape => readGamma 34 0 input
+
+def digestKeys (code : Code) (remaining key digest : Nat) (input : BitInput) :
+    Option (Nat × Nat) :=
+  match remaining with
+  | 0 => some (key, digest)
+  | remaining + 1 => do
+      let (delta, next) ← readDelta input code
+      let nextKey := key + delta
+      digestKeys code remaining nextKey ((digest * 65599 + nextKey) % 4294967291) next
 
 def dictionaryCode : Code :=
   (.branch (.branch (.branch (.branch (.branch (.delta 56) (.branch (.branch (.branch (.branch (.branch (.branch (.delta 464) (.delta 1512)) (.branch (.branch (.delta 912) (.delta 3564)) (.branch (.delta 724) (.delta 488)))) (.delta 768)) (.delta 704)) (.branch (.branch (.branch (.branch (.branch (.delta 4100) (.delta 32704)) (.branch (.branch (.delta 1448) (.delta 608)) (.branch (.delta 1936) (.delta 1292)))) (.branch (.branch (.branch (.delta 328) (.delta 200)) (.branch (.delta 356) (.delta 6140))) (.branch (.branch (.delta 5696) (.delta 12096)) (.branch (.delta 29376) (.delta 7360))))) (.delta 324)) (.branch (.branch (.delta 340) (.delta 204)) (.branch (.branch (.delta 284) (.delta 392)) (.branch (.delta 8128) (.branch (.delta 1092) (.branch (.delta 48064) (.delta 6396)))))))) (.branch (.delta 252) (.branch (.branch (.branch (.delta 140) (.delta 508)) (.branch (.delta 1980) (.delta 388))) (.branch (.branch (.delta 52) (.branch (.delta 2752) (.delta 1260))) (.branch (.branch (.delta 836) (.branch (.delta 456) (.delta 696))) (.branch (.branch (.delta 5272) (.delta 652)) (.branch (.delta 2108) (.delta 952))))))))) (.branch (.branch (.branch (.branch (.branch (.branch (.branch (.branch (.branch (.delta 916) (.delta 852)) (.branch (.delta 19608) (.delta 1584))) (.branch (.branch (.delta 1248) (.delta 6464)) (.branch (.delta 372) (.delta 6656)))) (.branch (.branch (.branch (.delta 1284) (.delta 1552)) (.branch (.delta 10112) (.delta 8896))) (.branch (.branch (.delta 2876) (.delta 7936)) (.branch (.delta 5888) (.delta 16000))))) (.delta 576)) (.branch (.delta 1856) (.branch (.branch (.branch (.branch (.delta 12032) (.delta 24512)) (.delta 7232)) (.branch (.delta 14208) (.delta 8256))) (.delta 1792)))) (.delta 1024)) (.branch (.delta 384) (.delta 960))) (.branch (.delta 124) (.branch (.branch (.branch (.delta 232) (.branch (.delta 1280) (.branch (.delta 1536) (.delta 1216)))) (.branch (.branch (.branch (.branch (.branch (.delta 30592) (.delta 2620)) (.delta 416)) (.delta 592)) (.branch (.delta 616) (.delta 1640))) (.branch (.branch (.delta 1660) (.delta 9152)) (.branch (.branch (.delta 1580) (.delta 1472)) (.branch (.delta 6208) (.branch (.delta 584) (.delta 1340))))))) (.branch (.delta 640) (.branch (.delta 1088) (.branch (.branch (.branch (.branch (.delta 2172) (.delta 3772)) (.branch (.delta 1228) (.delta 48128))) (.branch (.branch (.delta 11776) (.delta 29632)) (.delta 276))) (.branch (.delta 92) (.branch (.delta 5632) (.delta 116)))))))))) (.branch (.branch (.branch (.delta 256) (.branch (.branch (.branch (.branch (.branch (.branch (.delta 660) (.delta 772)) (.branch (.delta 4092) (.delta 14336))) (.delta 636)) (.delta 144)) (.branch (.delta 1664) (.branch (.branch (.branch (.delta 8064) (.branch (.delta 16128) (.delta 552))) (.delta 1344)) (.delta 572)))) (.branch (.delta 248) (.branch (.branch (.delta 5120) (.branch (.delta 1408) (.delta 156))) (.branch (.branch (.branch (.delta 1704) (.delta 3004)) (.branch (.delta 6400) (.delta 12288))) (.branch (.branch (.branch (.delta 748) (.delta 812)) (.branch (.delta 8640) (.delta 29696))) (.branch (.branch (.delta 22208) (.delta 49088)) (.branch (.delta 5820) (.delta 20480))))))))) (.delta 12)) (.branch (.branch (.delta 192) (.delta 40)) (.branch (.branch (.branch (.branch (.delta 1728) (.branch (.branch (.delta 3840) (.branch (.delta 596) (.delta 1200))) (.delta 3136))) (.delta 184)) (.branch (.branch (.delta 240) (.branch (.branch (.branch (.delta 520) (.delta 480)) (.branch (.delta 15232) (.branch (.delta 17408) (.delta 3064)))) (.delta 400))) (.delta 36))) (.branch (.branch (.delta 188) (.branch (.branch (.branch (.delta 3584) (.delta 644)) (.branch (.delta 348) (.delta 396))) (.branch (.branch (.delta 528) (.delta 268)) (.branch (.branch (.delta 3716) (.delta 540)) (.branch (.delta 5952) (.delta 14272)))))) (.branch (.delta 512) (.branch (.branch (.branch (.branch (.branch (.delta 2692) (.delta 740)) (.branch (.delta 3588) (.delta 6976))) (.branch (.branch (.delta 12224) (.delta 13120)) (.branch (.delta 11136) (.delta 25536)))) (.delta 308)) (.branch (.branch (.delta 900) (.delta 7168)) (.branch (.branch (.branch (.delta 31744) (.delta 10304)) (.delta 2368)) (.delta 6144)))))))))) (.delta 4)) (.branch (.branch (.branch (.delta 16) (.branch (.delta 8) (.branch (.branch (.branch (.delta 196) (.branch (.branch (.delta 2112) (.branch (.delta 3712) (.delta 1028))) (.branch (.branch (.delta 16384) (.branch (.delta 440) (.delta 228))) (.branch (.delta 444) (.delta 352))))) (.branch (.delta 176) (.delta 832))) (.branch (.branch (.branch (.branch (.branch (.branch (.delta 472) (.delta 736)) (.branch (.delta 2224) (.delta 2432))) (.branch (.branch (.delta 1272) (.delta 13248)) (.branch (.branch (.delta 816) (.delta 22528)) (.branch (.delta 4376) (.delta 3076))))) (.branch (.delta 208) (.branch (.branch (.branch (.delta 5116) (.delta 13312)) (.delta 460)) (.delta 688)))) (.branch (.branch (.branch (.delta 288) (.branch (.delta 3392) (.delta 4028))) (.branch (.branch (.branch (.delta 27520) (.delta 3780)) (.delta 764)) (.delta 32768))) (.delta 88))) (.branch (.branch (.branch (.branch (.branch (.delta 1212) (.delta 10176)) (.branch (.branch (.delta 1988) (.delta 2564)) (.branch (.delta 6912) (.delta 1732)))) (.branch (.branch (.branch (.delta 3132) (.delta 1404)) (.branch (.delta 24576) (.delta 9024))) (.delta 404))) (.branch (.branch (.delta 4160) (.branch (.branch (.delta 31616) (.delta 16448)) (.delta 4736))) (.delta 236))) (.branch (.delta 76) (.delta 172))))))) (.branch .escape (.branch (.delta 60) (.branch (.branch (.branch (.branch (.delta 4096) (.branch (.branch (.branch (.delta 1600) (.delta 5184)) (.delta 4992)) (.branch (.delta 6080) (.branch (.delta 580) (.delta 15360))))) (.delta 112)) (.branch (.branch (.branch (.branch (.branch (.branch (.delta 4608) (.delta 1796)) (.branch (.delta 3908) (.delta 1148))) (.branch (.branch (.delta 4544) (.delta 12992)) (.branch (.delta 8960) (.delta 6848)))) (.branch (.delta 964) (.delta 136))) (.branch (.branch (.delta 828) (.branch (.delta 436) (.delta 1532))) (.branch (.branch (.delta 1016) (.delta 2052)) (.delta 568)))) (.branch (.delta 380) (.branch (.branch (.branch (.branch (.delta 65536) (.delta 412)) (.delta 620)) (.branch (.delta 424) (.delta 4864))) (.branch (.branch (.delta 26560) (.branch (.delta 3304) (.delta 28672))) (.branch (.branch (.delta 5312) (.delta 16256)) (.branch (.delta 13184) (.delta 4224)))))))) (.delta 32))))) (.branch (.branch (.branch (.delta 128) (.branch (.branch (.branch (.branch (.branch (.branch (.delta 72) (.branch (.delta 4352) (.delta 4480))) (.delta 300)) (.branch (.delta 304) (.delta 3968))) (.branch (.delta 160) (.branch (.branch (.delta 332) (.branch (.delta 6016) (.branch (.delta 3436) (.delta 1596)))) (.delta 2944)))) (.branch (.delta 68) (.branch (.branch (.branch (.branch (.branch (.delta 1644) (.delta 4416)) (.branch (.delta 1304) (.delta 752))) (.delta 556)) (.branch (.branch (.branch (.delta 5052) (.delta 24256)) (.delta 3456)) (.branch (.delta 2200) (.delta 2300)))) (.branch (.branch (.branch (.delta 408) (.delta 7104)) (.branch (.branch (.delta 29568) (.delta 1368)) (.delta 2040))) (.branch (.branch (.delta 684) (.branch (.delta 1712) (.delta 2940))) (.branch (.branch (.delta 26496) (.delta 2016)) (.branch (.delta 7872) (.delta 3520)))))))) (.branch (.delta 80) (.delta 20)))) (.branch (.branch (.branch (.branch (.delta 108) (.branch (.branch (.branch (.delta 148) (.branch (.branch (.delta 5568) (.delta 26240)) (.delta 3288))) (.branch (.branch (.delta 3264) (.delta 7040)) (.branch (.branch (.delta 32640) (.delta 264)) (.delta 560)))) (.branch (.branch (.delta 8192) (.branch (.delta 1916) (.delta 3200))) (.branch (.branch (.branch (.delta 2220) (.delta 220)) (.branch (.delta 492) (.delta 3224))) (.delta 3776))))) (.branch (.delta 2048) (.branch (.delta 312) (.branch (.delta 168) (.branch (.delta 4800) (.branch (.branch (.delta 2496) (.delta 26624)) (.delta 680))))))) (.branch (.delta 104) (.branch (.branch (.branch (.branch (.branch (.delta 516) (.delta 720)) (.branch (.delta 3068) (.branch (.delta 1176) (.delta 496)))) (.branch (.delta 212) (.delta 2044))) (.delta 3072)) (.branch (.branch (.branch (.branch (.branch (.delta 5440) (.delta 1592)) (.branch (.delta 27328) (.delta 3244))) (.branch (.branch (.delta 824) (.delta 9856)) (.branch (.branch (.delta 992) (.delta 920)) (.branch (.delta 2392) (.delta 4312))))) (.branch (.branch (.branch (.branch (.delta 2208) (.delta 2604)) (.branch (.delta 1324) (.delta 1656))) (.delta 3904)) (.delta 656))) (.delta 28))))) (.branch (.branch (.delta 120) (.branch (.branch (.branch (.branch (.delta 2688) (.branch (.delta 2240) (.delta 5760))) (.branch (.branch (.delta 5824) (.branch (.branch (.delta 1004) (.delta 744)) (.delta 672))) (.delta 432))) (.delta 316)) (.branch (.delta 1920) (.branch (.delta 152) (.delta 84))))) (.branch (.delta 44) (.branch (.delta 896) (.branch (.branch (.branch (.branch (.delta 468) (.delta 10240)) (.branch (.delta 9216) (.delta 2816))) (.branch (.branch (.branch (.delta 544) (.delta 1724)) (.branch (.delta 4928) (.delta 3648))) (.branch (.branch (.delta 4288) (.delta 30720)) (.branch (.delta 27648) (.branch (.delta 5828) (.delta 2428)))))) (.branch (.delta 224) (.branch (.branch (.delta 428) (.delta 11264)) (.delta 1196))))))))) (.branch (.delta 64) (.branch (.branch (.branch (.branch (.branch (.branch (.delta 1020) (.delta 96)) (.delta 448)) (.branch (.branch (.delta 280) (.branch (.branch (.delta 5376) (.branch (.delta 2360) (.delta 8576))) (.branch (.branch (.delta 1912) (.delta 8000)) (.branch (.delta 1976) (.delta 10944))))) (.branch (.branch (.branch (.branch (.delta 1924) (.branch (.delta 760) (.delta 848))) (.branch (.branch (.delta 3460) (.delta 420)) (.branch (.delta 632) (.delta 908)))) (.branch (.branch (.branch (.delta 2264) (.delta 3628)) (.branch (.delta 1372) (.delta 2280))) (.branch (.branch (.delta 980) (.delta 3324)) (.branch (.delta 1392) (.delta 1540))))) (.delta 216)))) (.branch (.branch (.branch (.branch (.branch (.branch (.branch (.delta 2748) (.delta 2116)) (.branch (.delta 944) (.delta 1156))) (.branch (.branch (.delta 4672) (.delta 2624)) (.branch (.delta 2948) (.delta 28608)))) (.branch (.branch (.branch (.delta 10624) (.delta 6336)) (.branch (.delta 30528) (.delta 16192))) (.delta 700))) (.delta 272)) (.branch (.branch (.branch (.delta 1084) (.delta 2560)) (.branch (.delta 16320) (.branch (.branch (.delta 60416) (.delta 11328)) (.delta 1788)))) (.delta 180))) (.branch (.delta 260) (.delta 132)))) (.delta 24)) (.branch (.branch (.branch (.branch (.branch (.branch (.delta 296) (.branch (.delta 452) (.branch (.delta 624) (.delta 49152)))) (.branch (.delta 244) (.branch (.branch (.delta 10048) (.delta 7424)) (.delta 1452)))) (.branch (.branch (.delta 376) (.delta 892)) (.branch (.delta 5056) (.branch (.delta 1516) (.delta 1336))))) (.branch (.branch (.branch (.branch (.delta 536) (.delta 5504)) (.delta 360)) (.delta 4032)) (.branch (.branch (.delta 1256) (.delta 2176)) (.branch (.delta 1152) (.branch (.delta 1240) (.branch (.delta 4248) (.delta 164))))))) (.delta 48)) (.branch (.branch (.branch (.branch (.branch (.branch (.branch (.delta 11200) (.delta 11008)) (.branch (.branch (.delta 5296) (.delta 3644)) (.branch (.delta 3708) (.delta 1736)))) (.branch (.branch (.branch (.delta 1400) (.delta 4272)) (.branch (.delta 3964) (.delta 1708))) (.branch (.branch (.delta 904) (.delta 2400)) (.branch (.delta 2684) (.delta 716))))) (.branch (.branch (.branch (.branch (.delta 2556) (.delta 9472)) (.branch (.delta 10752) (.delta 1668))) (.branch (.branch (.delta 5124) (.delta 600)) (.branch (.delta 4348) (.delta 3012)))) (.delta 368))) (.branch (.branch (.delta 2880) (.delta 2304)) (.branch (.delta 504) (.branch (.delta 1388) (.delta 15296))))) (.branch (.branch (.delta 336) (.delta 3008)) (.delta 1984))) (.branch (.branch (.branch (.branch (.branch (.branch (.branch (.delta 11072) (.delta 12352)) (.delta 9920)) (.delta 3328)) (.branch (.delta 708) (.delta 1276))) (.delta 956)) (.branch (.branch (.branch (.delta 888) (.branch (.delta 9088) (.delta 27584))) (.delta 364)) (.delta 344))) (.delta 320)))))))))
 
-def dictionaryWords : Array Nat := #[
+def dictionaryWords : List Nat := [
   0x29b5fb93665cf96e7726d6e4800140f843408a1309358c6dab7ce4c9a584dd9b32e992984c4ec6692800288df71f46a4170b6ac14defda6f87f711f7dd3d8a89bc6a24da4105d0080145ddc35e30cc46e776b880051be22cf67812048136f0057167b6bf726d05801589d8cd5005112e548c0b0ee8054de05af02cd05a82d416,
   0xe570bbb86bc6198b73eceea24cfd45f019b9dc339f8ceebc7afcbb9de35126d3db2200014ceb1be23e8894ee88fa23e88a672fd48f1d207227000bff367632b91b676cedb8df114b2532501204812a0f2100902415d76be2d1a4090ba2664e000a350719d922bc1a80df10ba90de6cd3bc300902409ff7c6d7ee4d9975f97199,
   0x1a6600015c6f8dff695f391be23e88fa234ac75137888de9597047df7df695eb946ca001462a6c3ceffbf7d1a8f7e610ba89bc6a24da4105c36ffed2b98a89bc6a24dd0276a260873e79809da8976dc6fd14285d800b0d65cd8a6aa000bed88f9fefdd3c637c6f8bb86618a77f9f6fc17513bfcb39bb0d78c3311b9dc30e2a73,
@@ -1486,6 +1498,6 @@ def dictionaryWords : Array Nat := #[
 ]
 
 set_option maxHeartbeats 0 in
-#eval (decode dictionaryWords dictionaryCode 200868).map (fun keys =>
-  (keys.size, keys[0]!, keys[keys.size - 1]!, keys.foldl (fun hash key => (hash * 65599 + key) % 4294967291) 0))
+set_option maxRecDepth 8192 in
+example : digestKeys dictionaryCode 1024 0 0 ⟨dictionaryWords, 0, 0⟩ = some (560261, 2988417206) := by decide +kernel
 end OMA.S_oeis_a383586.PathDictionary
