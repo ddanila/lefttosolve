@@ -2217,6 +2217,12 @@ eight-pour paths at 2,876 to all configurations whose smallest vessel
 contains 710 through 719 units. The assembled upper bound now requires
 coverage for minima 1 through 709.
 
+[DepthEightCompactHigh.lean](DepthEightCompactHigh.lean) independently
+checks minima 710 through 719 from one packed dictionary of 61 paths.
+Append it after [BoundaryCoreSlim.lean](depth-six-finite/BoundaryCoreSlim.lean).
+Its soundness theorem lifts the Boolean check on each sorted row to
+coverage for a range of minima.
+
 [DepthEightReplay700.lean](DepthEightReplay700.lean) adds minima 700 through
 709. Append it after the high-range fragment. The remaining coverage is
 minima 1 through 699.
