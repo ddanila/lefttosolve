@@ -1,0 +1,53 @@
+import DepthEightFamily0Data
+
+namespace OMA.S_oeis_a383586
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 32768 in
+theorem eightFamily0Checked2816 :
+    (List.range' 2816 4).all (fun i => (eightLookup0 i).any
+      (sevenMemoNodeCheck 165319 eightTarget0 eightLookup0)) = true := by decide +kernel
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 32768 in
+theorem eightFamily0Checked2820 :
+    (List.range' 2820 4).all (fun i => (eightLookup0 i).any
+      (sevenMemoNodeCheck 165319 eightTarget0 eightLookup0)) = true := by decide +kernel
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 32768 in
+theorem eightFamily0Checked2824 :
+    (List.range' 2824 4).all (fun i => (eightLookup0 i).any
+      (sevenMemoNodeCheck 165319 eightTarget0 eightLookup0)) = true := by decide +kernel
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 32768 in
+theorem eightFamily0Checked2828 :
+    (List.range' 2828 4).all (fun i => (eightLookup0 i).any
+      (sevenMemoNodeCheck 165319 eightTarget0 eightLookup0)) = true := by decide +kernel
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 32768 in
+theorem eightFamily0Checked2832 :
+    (List.range' 2832 4).all (fun i => (eightLookup0 i).any
+      (sevenMemoNodeCheck 165319 eightTarget0 eightLookup0)) = true := by decide +kernel
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 32768 in
+theorem eightFamily0Checked2836 :
+    (List.range' 2836 4).all (fun i => (eightLookup0 i).any
+      (sevenMemoNodeCheck 165319 eightTarget0 eightLookup0)) = true := by decide +kernel
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 32768 in
+theorem eightFamily0Checked2840 :
+    (List.range' 2840 4).all (fun i => (eightLookup0 i).any
+      (sevenMemoNodeCheck 165319 eightTarget0 eightLookup0)) = true := by decide +kernel
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 32768 in
+theorem eightFamily0Checked2844 :
+    (List.range' 2844 4).all (fun i => (eightLookup0 i).any
+      (sevenMemoNodeCheck 165319 eightTarget0 eightLookup0)) = true := by decide +kernel
+
+end OMA.S_oeis_a383586
