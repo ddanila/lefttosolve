@@ -2600,3 +2600,10 @@ Lean also checked that every selected total in the first lower-range
 mask lies within its certificate root's interval, 4,967–22,681.
 The final assembly uses this bound to apply the family theorem
 directly to mask membership.
+
+Lean checked the conditional assemblies for the
+[second](depth-seven-family-one/DepthEightLowFamily1Assembly.lean) and
+[third](depth-seven-family-one/DepthEightLowFamily2Assembly.lean)
+lower-range families. They verify the root data and show that the masks
+lie within 4,215–22,637 and 4,905–21,857, respectively. Their obstruction
+theorems require the lists of 3,850 and 3,611 node checks.
