@@ -140,7 +140,9 @@ def verify(n, blockers, expected):
 
 
 if __name__ == "__main__":
-    if argv[1:] == ["26"]:
+    if argv[1:] == ["18"]:
+        verify(18, complementary_blockers(18), 624)
+    elif argv[1:] == ["26"]:
         blockers = complementary_blockers(26)
         blockers.update({(6, 9, 15): (2, 20), (6, 17, 23): (4, 12)})
         verify(26, blockers, 2168)

@@ -198,3 +198,11 @@ This test uses only signs of expressions in the original vertex coordinates and 
 ## Exhaustive verification at n = 150
 
 Run the grid verifier with argument `150`. It checks 534,872 disjoint noncrossing pair records, excluding antipodal diameters. It proves 286,005 discriminants negative and excludes 248,715 more records using the endpoint grids. Of the 152 remaining records, 148 are complementary-gap pairs and four are the noncomplementary records above. The verifier certifies opposite powers for a blocking circle in each record. The geometric exclusions and the 150 neighboring-side faces then give T(150,2) = 150.
+
+## Exhaustive verification at n = 18
+
+Run `python3 check_order151_grid.py 18` to check all 624 disjoint
+noncrossing pair records, excluding antipodal diameters. Rational interval
+checks rule out intersection for 338 records and exclude 270 more with
+the angular grid. The 16 remaining records all have complementary gaps
+and each has a certified interrupting circle.
