@@ -66,14 +66,28 @@ private def readSlots : Nat → List Nat → PairIndex → Option (PairIndex × 
     let (targets, rest) := words.splitAt length
     if targets.length = length then readSlots count rest (slots.push targets) else none
 
-/-- Decode one stream containing any number of consecutive indexes. A block
-can be decoded on its own by passing a singleton list of slot counts. -/
-def decode (lengths : List Nat) (payload : String) : Option (Array PairIndex) := do
-  let bytes ← base64 payload.toList []
+private def decodeBytes (lengths bytes : List Nat) : Option (Array PairIndex) := do
   let words ← expand bytes.length bytes #[]
   let (indexes, remaining) ← lengths.foldlM (fun (indexes, remaining) size => do
     let (slots, rest) ← readSlots size remaining #[]
     return (indexes.push slots, rest)) (#[], words.toList)
   if remaining.isEmpty then some indexes else none
+
+/-- Decode one stream containing any number of consecutive indexes. A block
+can be decoded on its own by passing a singleton list of slot counts. -/
+def decode (lengths : List Nat) (payload : String) : Option (Array PairIndex) := do
+  let bytes ← base64 payload.toList []
+  decodeBytes lengths bytes
+
+private def unpackBytes : Nat → Nat → List Nat → List Nat
+  | 0, _, bytes => bytes
+  | left + 1, packed, bytes =>
+    unpackBytes left (packed / 256) ((packed % 256) :: bytes)
+
+/-- Decode the same byte stream from fixed-size, big-endian integer chunks. -/
+def decodeIntegers (lengths : List Nat) (chunks : List (Nat × Nat)) :
+    Option (Array PairIndex) :=
+  decodeBytes lengths (chunks.foldr (fun (size, packed) rest =>
+    unpackBytes size packed rest) [])
 
 end PackedClosureIndexes

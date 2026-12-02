@@ -1254,3 +1254,14 @@ The largest 256-slot block, encoded in 2,924 characters, exceeded
 the recursion limit even when checking only its decoded size.
 The pair checker can validate reconstructed indexes directly, but
 large-block kernel decoding and verification remain open.
+
+`PackedClosureIndexes.decodeIntegers` bypasses string conversion by
+reading the same compressed bytes from fixed-size natural-number
+chunks. The kernel checked exact equality of every slot in the
+largest 64-slot block in 14.54 seconds at 1,412,568 KiB peak RSS.
+The largest 256-slot block still exceeded the recursion limit.
+Hexadecimal integer literals for the full shared stream take 138,616
+bytes with 32-byte chunks and explicit lengths, above the 112,007
+bytes available in the trimmed assembly even before the checker.
+The equivalent unchunked byte stream has an ideal byte-Huffman
+size of 92,966 hex characters before decoder and framing overhead.
