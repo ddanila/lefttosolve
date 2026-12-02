@@ -2569,3 +2569,10 @@ The same assembly now takes the three lower-range family soundness
 theorems and a witness for each of the 3,998 residual totals directly.
 Lean checked this form as well. Include DepthEightLowCoverage.lean
 and DepthEightResidualMask.lean before the assembly.
+
+[DepthEightResidualBatch.lean](DepthEightResidualBatch.lean) proves
+that a checked list of tuples supplies an obstruction at every
+total represented by the list. Append it after TupleReachability.lean.
+A standalone direct kernel evaluation of the next residual witness,
+at total 2,928, terminated under the 6 GiB cap. The remaining residual
+checks still need a more efficient certificate.
