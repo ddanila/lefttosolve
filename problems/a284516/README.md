@@ -489,3 +489,11 @@ and requires a left partner for every unselected digit due now.
 Lean 4.33.1 checked the equivalence with only the standard axioms.
 The next correspondence is that the packed field updates preserve
 those ages and partner flags as the stream advances.
+
+The age update now has a Lean proof. Appending a digit sets that
+digit's age to one. Each other age increments while the copy remains
+within its deadline window and drops to zero when it expires. On a
+legal append, the new copy has a left partner exactly when its previous
+copy was due. Lean 4.33.1 checked these facts with only the standard
+axioms. The packed transition still needs to be shown to implement
+these updates.

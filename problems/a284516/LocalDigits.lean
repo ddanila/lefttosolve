@@ -177,4 +177,73 @@ theorem checksAt_iff_latest (digits : ℕ → ℕ) (n : ℕ)
         rw [show n - (digits i + 1) = i by omega] at partner
         exact Or.inr partner
 
+theorem recentAge_append_chosen (digits : ℕ → ℕ) (n digit : ℕ)
+    (chosen : digits n = digit) : recentAge digits (n + 1) digit = 1 := by
+  have copy : PriorCopy digits (n + 1) digit 1 := by
+    exact ⟨by omega, by omega, by omega, by simpa using chosen⟩
+  rcases recentAge_spec digits (n + 1) digit with ⟨_, missing⟩ | ⟨latest, minimum⟩
+  · exact (missing ⟨1, copy⟩).elim
+  · have positive := latest.1
+    have bound := minimum 1 copy
+    omega
+
+theorem recentAge_append_other (digits : ℕ → ℕ) (n digit : ℕ)
+    (other : digits n ≠ digit) :
+    recentAge digits (n + 1) digit =
+      if 0 < recentAge digits n digit ∧ recentAge digits n digit < digit + 1
+      then recentAge digits n digit + 1 else 0 := by
+  have back (age : ℕ) (copy : PriorCopy digits (n + 1) digit age) :
+      1 < age ∧ PriorCopy digits n digit (age - 1) ∧ age - 1 < digit + 1 := by
+    rcases copy with ⟨positive, bounded, inRange, same⟩
+    have later : 1 < age := by
+      by_contra h
+      rw [show age = 1 by omega, show n + 1 - 1 = n by omega] at same
+      exact other same
+    refine ⟨later, ⟨by omega, by omega, by omega, ?_⟩, by omega⟩
+    rwa [show n - (age - 1) = n + 1 - age by omega]
+  have forward (age : ℕ) (copy : PriorCopy digits n digit age)
+      (within : age < digit + 1) : PriorCopy digits (n + 1) digit (age + 1) := by
+    rcases copy with ⟨positive, bounded, inRange, same⟩
+    exact ⟨by omega, by omega, by omega, by simpa using same⟩
+  rcases recentAge_spec digits n digit with ⟨zero, missing⟩ | ⟨old, oldMinimum⟩
+  · simp only [zero, Nat.lt_irrefl, false_and, if_false]
+    rcases recentAge_spec digits (n + 1) digit with ⟨zero, _⟩ | ⟨new, _⟩
+    · exact zero
+    · exact (missing ⟨_, (back _ new).2.1⟩).elim
+  · by_cases within : recentAge digits n digit < digit + 1
+    · rw [if_pos ⟨old.1, within⟩]
+      have candidate := forward _ old within
+      rcases recentAge_spec digits (n + 1) digit with ⟨_, missing⟩ | ⟨new, newMinimum⟩
+      · exact (missing ⟨_, candidate⟩).elim
+      · obtain ⟨positive, predecessor, _⟩ := back _ new
+        have lower := oldMinimum _ predecessor
+        have upper := newMinimum _ candidate
+        omega
+    · rw [if_neg (fun h => within h.2)]
+      rcases recentAge_spec digits (n + 1) digit with ⟨zero, _⟩ | ⟨new, _⟩
+      · exact zero
+      · obtain ⟨_, predecessor, inside⟩ := back _ new
+        have bound := oldMinimum _ predecessor
+        omega
+
+/-- On a legal append, the new copy has a left partner exactly when
+the previous copy was due. -/
+theorem chosen_left_partner_iff_due (digits : ℕ → ℕ) (n : ℕ)
+    (prefixLegal : ∀ i < n, ChecksAt digits i) (legal : ChecksAt digits n) :
+    PriorCopy digits n (digits n) (digits n + 1) ↔
+      recentAge digits n (digits n) = digits n + 1 := by
+  constructor
+  · intro partner
+    have cooldown := ((checksAt_iff_latest digits n prefixLegal).mp legal).2.1
+    rcases recentAge_spec digits n (digits n) with ⟨_, missing⟩ | ⟨copy, _⟩
+    · exact (missing ⟨_, partner⟩).elim
+    · rcases cooldown with zero | due
+      · have positive := copy.1
+        omega
+      · exact due
+  · intro due
+    rcases recentAge_spec digits n (digits n) with ⟨zero, _⟩ | ⟨copy, _⟩
+    · omega
+    · rwa [due] at copy
+
 end LocalDigits
