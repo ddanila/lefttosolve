@@ -2296,8 +2296,10 @@ requiring more than eight pours.
 
 The eight-pour entries in the [symbolic certificate build list](depth-seven-family-one/modules.txt)
 include both checked root nodes and all 3,209 checked nodes of the
-first witness family. The family soundness theorem requires all retained
-nodes to pass.
+first witness family. The [family assembly](depth-seven-family-one/DepthEightFamily0Complete.lean)
+combines those checks into `depthEightFamily0`, which rules out diameter at
+most eight for every selected total in 22,691–165,317. Its axiom audit
+reports only `propext`, `Classical.choice`, and `Quot.sound`.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
