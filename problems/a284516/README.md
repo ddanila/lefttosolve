@@ -532,3 +532,10 @@ preserves their meaning when the tables grow. Lean 4.33.1 checked
 these lemmas with only the standard axioms. The interning operation
 and memoized recursion still need to be shown to preserve these
 table invariants.
+
+The row interner now has a checked execution equation. It leaves
+every existing row intact and, for a nonzero row, returns a positive
+reference that reads back the requested row whenever index hits are
+sound. Lean 4.33.1 checked these theorems with only the standard
+axioms. The index invariant still needs proofs for initialization
+and preservation before it can support the memoized recursion.

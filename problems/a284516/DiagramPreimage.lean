@@ -426,6 +426,79 @@ def intern (depth : ℕ) (row : Row) : StateM Store ℕ := do
         ids := ids.set! depth (index.insert row id)
         tables := tables.set! depth (rows.push row) })
 
+theorem intern_run (store : Store) (depth : ℕ) (row : Row)
+    (layers : depth < store.tables.size) (indices : depth < store.ids.size) :
+    (intern depth row).run store =
+      if row.all (· == 0) then (0, store)
+      else
+        let index := store.ids[depth]
+        match index[row]? with
+        | some id => (id, store)
+        | none =>
+          let rows := store.tables[depth]
+          let id := rows.size + 1
+          (id, { store with
+            ids := store.ids.set depth (index.insert row id)
+            tables := store.tables.set depth (rows.push row) }) := by
+  by_cases zero : row.all (· == 0)
+  · rw [if_pos zero]
+    simp only [intern, zero, if_true]
+    rfl
+  · simp only [intern, zero, Bool.false_eq_true, if_false]
+    change (let (index, ids) := store.ids.swapAt! depth {}
+      match index[row]? with
+      | some id => (id, { store with ids := ids.set! depth index })
+      | none =>
+        let (rows, tables) := store.tables.swapAt! depth #[]
+        let id := rows.size + 1
+        (id, { store with
+          ids := ids.set! depth (index.insert row id)
+          tables := tables.set! depth (rows.push row) })) = _
+    rw [Array.swapAt!_def indices, Array.swapAt!_def layers]
+    simp only [Array.set!_eq_setIfInBounds, Array.setIfInBounds, Array.size_set,
+      indices, layers, dite_true, Array.set_set]
+    cases store.ids[depth][row]? <;> simp [Array.set_getElem_self]
+
+/-- The row index may omit rows, but any hit must point to the matching row. -/
+def Store.IndexSound (store : Store) : Prop :=
+  ∀ depth (inTables : depth < store.tables.size) (inIndex : depth < store.ids.size)
+    (row : Row) (id : ℕ), store.ids[depth][row]? = some id →
+    0 < id ∧ store.tables[depth][id - 1]? = some row
+
+theorem intern_old_row (store : Store) (depth : ℕ) (row : Row)
+    (layers : depth < store.tables.size) (indices : depth < store.ids.size)
+    (layer slot : ℕ) (oldRow : Row)
+    (found : ((store.tables[layer]?.getD #[])[slot]?) = some oldRow) :
+    ((((intern depth row).run store).2.tables[layer]?.getD #[])[slot]?) = some oldRow := by
+  rw [intern_run store depth row layers indices]
+  split
+  · exact found
+  · dsimp only
+    split
+    · exact found
+    · by_cases eq : layer = depth
+      · subst layer
+        simp [Array.getElem?_set_self layers, Array.getElem?_eq_getElem layers] at found ⊢
+        have inRows : slot < store.tables[depth].size := by
+          by_cases inBounds : slot < store.tables[depth].size
+          · exact inBounds
+          · exfalso
+            simp [Array.getElem?_eq_none_iff.mpr (Nat.le_of_not_gt inBounds)] at found
+        simpa [Array.getElem?_push, inRows, Nat.ne_of_lt inRows] using found
+      · simpa [Array.getElem?_set_ne layers (Ne.symm eq)] using found
+
+theorem intern_row (store : Store) (depth : ℕ) (row : Row)
+    (layers : depth < store.tables.size) (indices : depth < store.ids.size)
+    (sound : store.IndexSound) (nonzero : row.all (· == 0) = false) :
+    let (id, next) := (intern depth row).run store
+    0 < id ∧ ((next.tables[depth]?.getD #[])[id - 1]?) = some row := by
+  rw [intern_run store depth row layers indices]
+  simp only [nonzero, Bool.false_eq_true, if_false]
+  split
+  · rename_i id hit
+    simpa [Array.getElem?_eq_getElem layers] using sound depth layers indices row id hit
+  · simp [Array.getElem?_set_self layers]
+
 inductive SetOp
   | union | intersection | difference
 
