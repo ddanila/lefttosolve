@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -44,7 +45,42 @@ State append(Edges edge, int digit) {
     return next;
 }
 
-int main() {
+std::size_t diagram(std::vector<State> values) {
+    std::sort(values.begin(), values.end());
+    std::unordered_map<State, unsigned> unique;
+    auto build = [&](auto&& recurse, auto first, auto last, int bit) -> unsigned {
+        if (first == last) return 0;
+        if (bit < 0) return 1;
+        auto mid = std::partition_point(first, last, [&](State s) {
+            return (s & (State(1) << bit)) == 0;
+        });
+        unsigned lo = recurse(recurse, first, mid, bit - 1);
+        unsigned hi = recurse(recurse, mid, last, bit - 1);
+        if (lo == hi) return lo;
+        State key = (State(bit) << 58) | (State(lo) << 29) | State(hi);
+        return unique.emplace(key, unique.size() + 2).first->second;
+    };
+    build(build, values.begin(), values.end(), 49);
+    return unique.size();
+}
+
+State grouped(State state, bool flip) {
+    State out = 0;
+    for (int digit = 0; digit < count; ++digit) {
+        State age = (state >> (4 * digit)) & 15;
+        State pending = (state >> (shift_mask + digit)) & 1;
+        int field = flip ? count - 1 - digit : digit;
+        out |= (age | (pending << 4)) << (5 * field);
+    }
+    return out;
+}
+
+int main(int argc, char **argv) {
+    const bool measure = argc == 2 && std::string_view(argv[1]) == "--measure-diagrams";
+    if (argc != 1 && !measure) {
+        std::fputs("usage: check_reset [--measure-diagrams]\n", stderr);
+        return 2;
+    }
     constexpr std::size_t limit = 10000000;
     std::unordered_map<State, std::uint32_t> index;
     index.reserve(limit);
@@ -62,6 +98,16 @@ int main() {
                     return 2;
                 }
             }
+        }
+    }
+    std::vector<State> values;
+    if (measure) {
+        std::printf("packed diagram: %zu nodes\n", diagram(states));
+        for (bool flip : {false, true}) {
+            values.clear();
+            for (auto s : states) values.push_back(grouped(s, flip));
+            std::printf("grouped diagram, reverse=%d: %zu nodes\n", flip, diagram(values));
+            std::fflush(stdout);
         }
     }
     const auto n = states.size();
@@ -123,5 +169,13 @@ int main() {
     for (auto i : queue) longest_dead_path = std::max(longest_dead_path, rank[i]);
     std::printf("maximum shortest reset: %u digits, maximum dead path: %u digits\n",
                 longest_reset, longest_dead_path);
+    if (measure) {
+        for (bool live : {true, false}) {
+            values.clear();
+            for (std::size_t i = 0; i < n; ++i)
+                if (reset[i] == live) values.push_back(grouped(states[i], false));
+            std::printf("grouped %s diagram: %zu nodes\n", live ? "returning" : "dead", diagram(values));
+        }
+    }
     return remaining == 0 ? 0 : 1;
 }

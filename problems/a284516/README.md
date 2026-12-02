@@ -295,3 +295,22 @@ The capped verifier with both measurements took 5.82 seconds and
 peaked at 596,760 KiB RSS. The C++ result sizes the certification
 task. It does not measure kernel time or establish that a Lean
 checker fits the platform limits.
+
+## Certificate size measurements
+
+Running `check_reset --measure-diagrams` builds reduced ordered
+binary decision diagrams for the reachable-state set. Grouping
+each digit's age with its pending bit and testing larger digits
+first gives **35,715 internal nodes**. Testing the smaller digits
+first takes 120,114 nodes. Keeping all pending bits together in
+the original packed order takes 414,923.
+
+For the smallest diagram, a node needs six bits for its tested
+bit and sixteen bits for each child identifier. A five-byte
+encoding therefore takes 178,575 bytes before text encoding.
+This is small enough to investigate a single-file reachable-set
+certificate. Separate diagrams for the returning and dead
+partitions take 206,170 and 215,709 nodes in that same order, so
+embedding both as plain fixed-width tables would exceed the
+checker file limit. A symbolic Lean check of the bounded reset
+criterion is still needed.
