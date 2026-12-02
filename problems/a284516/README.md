@@ -1898,3 +1898,19 @@ varint tokens exactly, decoded the expected table, and reset the
 sample context in one move. Kernel examples verified literal
 decoding and rejection of an invalid backward reference. The
 older restricted assembly remains byte-for-byte unchanged.
+
+A single-file assembly joining the packed domain, dictionary
+closure checker, policy, and corrected coverage theorem
+compiled in 51.07 seconds. Its final theorem was conditional
+on the two concrete Boolean checks. At 767,606 bytes, the
+assembly is 243,318 bytes over the submission limit.
+
+A smaller policy can use a default digit and store only
+overrides. The best native trial chose the smallest legal
+digit already present in the context, or the smallest legal
+digit if none was present. A separate override diagram
+supplied a shortest reset move on the 313,337 contexts where
+that default did not reduce the reset distance. The merged
+ascending diagram used 9,276 rows and 141,579 sparse bytes.
+This measures the override labels against the native ranks.
+Lean has yet to check this policy or its concrete result.
