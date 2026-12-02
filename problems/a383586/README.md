@@ -2248,3 +2248,9 @@ and [the second family data module](depth-seven-family-one/DepthEightFamily1Data
 extends the Lean classification to every total from 22,688 through 165,318.
 For totals with no proper divisor above 2,876, the assembled theorem requires
 only the soundness of the two witness families.
+
+[DepthEightFiniteAssembly.lean](DepthEightFiniteAssembly.lean) connects the
+family masks to their checked interval bounds and combines the finite gap
+classification with scaling. Its remaining hypotheses are the two family
+soundness proofs and obstructions for totals below 22,688 with no proper
+divisor above 2,876.
