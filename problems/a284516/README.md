@@ -1734,3 +1734,12 @@ The file is 349,314 bytes with SHA-256
 `a6c612dab01653e062f72dd60a3841aad2c199a6a07b301c40f0e9254dc692cc`.
 An XZ and base64 size probe gave 273,932 bytes. Lean decoding and
 verification remain open.
+
+`CertificateReset.decodePolicy` reads this sparse format after
+varint decoding. It checks row widths, reference bounds, and
+the exact token count. Kernel examples reconstructed a sparse
+row and rejected truncated data, an out-of-range child, and a
+mask wider than its field. Executable Lean decoded the complete
+export to root 24,208 and 24,197 rows in 4.28 seconds. The
+466,181-byte probe includes base64 data and imports. Full
+kernel decoding, evaluation, and live-set termination are open.

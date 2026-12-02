@@ -116,6 +116,52 @@ def ResetWords : Prop :=
     (∀ i, Step (walk i) (walk (i + 1))) → ∀ i,
       ∃ word, word.length ≤ 25 ∧ follow word (walk i) = some (zeroFields 10)
 
+structure PolicyRow where
+  digit : Fin 10
+  children : Array Nat
+
+structure PolicyDiagram where
+  root : Nat
+  rows : Array PolicyRow
+
+private def readPolicyChildren (bound : Nat) :
+    Nat → Nat → List Nat → Array Nat → Option (Array Nat × List Nat)
+  | 0, mask, tokens, children =>
+    if mask = 0 then some (children, tokens) else none
+  | width + 1, mask, tokens, children =>
+    if mask % 2 = 0 then
+      readPolicyChildren bound width (mask / 2) tokens (children.push 0)
+    else match tokens with
+      | [] => none
+      | child :: rest =>
+        if 0 < child && child ≤ bound then
+          readPolicyChildren bound width (mask / 2) rest (children.push child)
+        else none
+
+private def readPolicyRows (bound : Nat) :
+    Nat → List Nat → Array PolicyRow → Option (Array PolicyRow)
+  | 0, tokens, rows => if tokens.isEmpty then some rows else none
+  | remaining + 1, code :: rest, rows => do
+    let digit := code % 16
+    let mask := code / 16
+    if h : digit < 10 then
+      if mask = 0 then none
+      else
+        let (children, tail) ← readPolicyChildren bound (digitWidth digit) mask rest #[]
+        readPolicyRows bound remaining tail (rows.push ⟨⟨digit, h⟩, children⟩)
+    else none
+  | _ + 1, [], _ => none
+
+/-- Read the native sparse policy format after unsigned-varint decoding. -/
+def decodePolicy : List Nat → Option PolicyDiagram
+  | 11 :: root :: count :: tokens => do
+    let bound := 11 + count
+    if 0 < root && root ≤ bound then
+      let rows ← readPolicyRows bound count tokens #[]
+      return ⟨root, rows⟩
+    else none
+  | _ => none
+
 /-- Follow a deterministic digit policy for at most the given number of moves. -/
 def policySucceeds (choose : Context → Option (Fin 10)) : Nat → Context → Bool
   | 0, state => seedMeaning true 10 state
