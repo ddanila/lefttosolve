@@ -2470,3 +2470,24 @@ python3 assemble_executable_policy.py reachable.bin reset-policy-override-verifi
 leanc -O2 -o CheckPolicy CheckPolicy.c
 ../../scripts/capped.sh ./CheckPolicy
 ```
+
+The separate-block standalone closure assembly
+`PackedCollisionResetBoundaryJoins.lean` was OOM-killed after
+7 minutes 55.55 seconds at the 7 GiB cap. The dense layer
+and the modular all-digit closure proof remain checked.
+
+The policy exporter can omit contexts with an overdue digit.
+Use `check_reset --export-reset-policy-forced FILE` and pass
+`--forced` to `assemble_executable_policy.py` for that file.
+Lean proves that taking the overdue digit directly preserves
+every successful policy run. The new export omits 1,583,027
+contexts and has 9,168 rows. Its binary is 129,151 bytes, down
+from 141,584. At 16 rows per packet, the generated policy is
+162,553 bytes, down from 166,415. The original exporter still
+reproduces its old binary byte for byte.
+
+The C++ verifier checked all 2,703,421 resettable starts and
+the compiled Lean verifier accepted all 21 branches in 17.93
+seconds. The Lean kernel checked the same 85-context subtree
+in 9.14 seconds. Its coverage theorem and the forced-move
+preservation theorem use only standard axioms.

@@ -38,6 +38,63 @@ private theorem due_selected (chosen : Fin 10) (digit : Nat)
   · exact selected
   · simp [digitFieldMap, selected, overdue] at edge
 
+private def overdueDigit : {n : Nat} → Fields digitWidth n → Option (Fin n)
+  | 0, _ => none
+  | n + 1, (head, tail) =>
+    if head.val = 2 * (n + 1) then some (Fin.last n)
+    else (overdueDigit tail).map Fin.castSucc
+
+private theorem overdueDigit_sound {n : Nat} (state : Fields digitWidth n) (digit : Fin n)
+    (found : overdueDigit state = some digit) :
+    (fieldAt state digit).val = 2 * (digit.val + 1) := by
+  induction n with
+  | zero => exact Fin.elim0 digit
+  | succ n ih =>
+    obtain ⟨head, tail⟩ := state
+    rw [overdueDigit] at found
+    split at found
+    · rename_i due
+      cases found
+      simpa [fieldAt] using due
+    · cases h : overdueDigit tail with
+      | none => simp [h] at found
+      | some lower =>
+        simp only [h, Option.map_some, Option.some.injEq] at found
+        subst digit
+        simpa [fieldAt] using ih tail lower h
+
+/-- Take a forced move directly and consult the supplied policy on other states. -/
+def forcedPolicy (choose : Context → Option (Fin 10)) (state : Context) : Option (Fin 10) :=
+  (overdueDigit state).orElse fun _ => choose state
+
+theorem policySucceeds_forced (choose : Context → Option (Fin 10)) (fuel : Nat)
+    (state : Context) (pass : policySucceeds choose fuel state = true) :
+    policySucceeds (forcedPolicy choose) fuel state = true := by
+  induction fuel generalizing state with
+  | zero => exact pass
+  | succ fuel ih =>
+    rw [policySucceeds] at pass
+    split at pass
+    · simp [policySucceeds, *]
+    · cases picked : choose state with
+      | none => simp [picked] at pass
+      | some digit =>
+        cases edge : move (digitFieldMap digit) state with
+        | none => simp [picked, edge] at pass
+        | some next =>
+          simp only [picked, edge] at pass
+          have pickedForced : forcedPolicy choose state = some digit := by
+            cases due : overdueDigit state with
+            | none => simpa [forcedPolicy, due] using picked
+            | some forced =>
+              have value := overdueDigit_sound state forced due
+              have pending : PendingIn forced.val 0 (fieldAt state forced) := by
+                constructor <;> omega
+              have equal : forced = digit := Fin.ext
+                (due_selected digit _ _ _ pending (move_field _ _ _ edge forced))
+              simp [forcedPolicy, due, equal]
+          exact policySucceeds_of_step _ fuel state next digit pickedForced edge (ih next pass)
+
 private theorem pending_after_move (chosen : Fin 10) (digit delay : Nat)
     (before after : Fin (digitWidth digit)) (waiting : PendingIn digit (delay + 1) before)
     (edge : digitFieldMap chosen digit before = some after) : PendingIn digit delay after := by

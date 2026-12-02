@@ -30,8 +30,11 @@ def definitions(filename, names):
     return "\n\n".join(selected[name] for name in names).replace("ℕ", "Nat")
 
 
-def assemble_executable(domain, policy):
+def assemble_executable(domain, policy, *, forced=False):
     model = "DiagramPreimage.lean"
+    collision_definitions = ("pendingDeadlines", "collisionFree", "viable", "visitViable", "checkViableBranch")
+    if forced:
+        collision_definitions += ("overdueDigit", "forcedPolicy")
     pieces = [
         "import Std",
         "namespace DiagramPreimage\nvariable (width : Nat → Nat)",
@@ -49,8 +52,7 @@ def assemble_executable(domain, policy):
         )),
         "end CertificateReset",
         "namespace DeadlineCollision\nopen DiagramPreimage DiagramPreimage.Replay CertificateReset",
-        definitions("DeadlineCollision.lean",
-                    ("pendingDeadlines", "collisionFree", "viable", "visitViable", "checkViableBranch")),
+        definitions("DeadlineCollision.lean", collision_definitions),
         "end DeadlineCollision",
         "namespace A284516ClosureData\nopen DiagramPreimage DiagramPreimage.Replay",
         bit_domain_source(*decode(domain.read_bytes()), 4, numeric=True, indexed=True),
@@ -62,12 +64,15 @@ def assemble_executable(domain, policy):
         emit_delta_chunks(policy_bytes, has_default=True, chunk_rows=16, indexed=True)
     pieces.append(strip_imports(encoded.getvalue()))
     row_count = sum(map(len, policy_layers(policy_bytes)[2]))
+    choose = "chooseIndexed (fun i => (rows[i]?).join) A284516ResetPolicy.root true"
+    if forced:
+        choose = f"forcedPolicy ({choose})"
     pieces.append(f'''open DeadlineCollision CertificateReset DiagramPreimage
 
 def main : IO Unit := do
   let rows : Array (Option PolicyRow) := Array.ofFn fun i : Fin {row_count} =>
     A284516ResetPolicy.readRow i.val
-  let choose := chooseIndexed (fun i => (rows[i]?).join) A284516ResetPolicy.root true
+  let choose := {choose}
   let some (tables, root) := A284516ClosureData.domain
     | throw (IO.userError "missing domain")
   let child := tables.child
@@ -86,5 +91,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("domain", type=Path, help="reachable-domain certificate")
     parser.add_argument("policy", type=Path, help="ascending override-policy certificate")
+    parser.add_argument("--forced", action="store_true", help="take forced moves directly")
     args = parser.parse_args()
-    print(assemble_executable(args.domain, args.policy))
+    print(assemble_executable(args.domain, args.policy, forced=args.forced))

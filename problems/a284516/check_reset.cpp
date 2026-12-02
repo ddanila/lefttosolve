@@ -273,11 +273,20 @@ bool write_reset_merges(const char *path, const std::vector<std::array<unsigned,
     return bool(out);
 }
 
-enum class PolicyMeasure { none, original, ascending, overrides };
+enum class PolicyMeasure { none, original, ascending, overrides, forced_overrides };
 
 unsigned default_policy_digit(const Edges &edge) {
     const auto active = edge.allowed & edge.recent;
     return std::countr_zero(active ? active : edge.allowed);
+}
+
+unsigned overdue_policy_digit(State state) {
+    const auto fields = diagram_fields(state);
+    for (int digit = count - 1; digit >= 0; --digit) {
+        if (((fields >> (5 * digit)) & 31) == unsigned(2 * (digit + 1)))
+            return digit;
+    }
+    return count;
 }
 
 bool measure_reset_words(const std::vector<State> &states,
@@ -325,7 +334,8 @@ bool measure_reset_words(const std::vector<State> &states,
     std::printf("distinct lexicographic shortest reset words: %zu, covered contexts: %zu\n",
                 suffixes.size() + 1, std::size_t(assigned) + 1);
     if (policy_measure != PolicyMeasure::none) {
-        const bool overrides = policy_measure == PolicyMeasure::overrides;
+        const bool skip_forced = policy_measure == PolicyMeasure::forced_overrides;
+        const bool overrides = policy_measure == PolicyMeasure::overrides || skip_forced;
         const bool smallest_first = policy_measure != PolicyMeasure::original;
         auto ordered_fields = [smallest_first](State state) {
             const auto fields = diagram_fields(state);
@@ -341,8 +351,13 @@ bool measure_reset_words(const std::vector<State> &states,
             labels.reserve(returning.size());
             RankDiagram::Id largest = overrides ? 11 : 0;
             std::size_t exceptions = 0;
+            std::size_t omitted = 0;
             for (auto source : returning) {
                 if (source != 0 && word[source] == 0) return false;
+                if (skip_forced && overdue_policy_digit(states[source]) < count) {
+                    ++omitted;
+                    continue;
+                }
                 auto label = source == 0 ? 1u :
                     2u + (include_rank ? 10u * rank[source] : 0u) + unsigned(steps[word[source]] & 15);
                 if (overrides && source != 0) {
@@ -359,6 +374,7 @@ bool measure_reset_words(const std::vector<State> &states,
                 largest = std::max(largest, label);
             }
             if (overrides) std::printf("reset policy overrides: %zu contexts\n", exceptions);
+            if (skip_forced) std::printf("omitted forced states: %zu\n", omitted);
             std::sort(labels.begin(), labels.end());
             using Mode = RankDiagram::Mode;
             for (auto [mode, description] : {std::pair{Mode::exact, "exact"},
@@ -379,13 +395,16 @@ bool measure_reset_words(const std::vector<State> &states,
                         State state = states[source];
                         unsigned length = 0;
                         while (state != zero_context && length < 25) {
-                            const auto label = labeled.evaluate(root, ordered_fields(state));
-                            if (label == 0 || label > 11 || (label == 1 && !overrides)) {
-                                std::fputs("reset policy did not choose a digit\n", stderr);
-                                return false;
-                            }
                             const auto edge = edges(state);
-                            const auto digit = label == 1 ? default_policy_digit(edge) : label - 2;
+                            auto digit = skip_forced ? overdue_policy_digit(state) : count;
+                            if (digit == count) {
+                                const auto label = labeled.evaluate(root, ordered_fields(state));
+                                if (label == 0 || label > 11 || (label == 1 && !overrides)) {
+                                    std::fputs("reset policy did not choose a digit\n", stderr);
+                                    return false;
+                                }
+                                digit = label == 1 ? default_policy_digit(edge) : label - 2;
+                            }
                             if (digit >= count || !(edge.allowed & (1u << digit))) {
                                 std::fputs("reset policy chose an illegal digit\n", stderr);
                                 return false;
@@ -547,12 +566,15 @@ int main(int argc, char **argv) {
         std::string_view(argv[1]) == "--export-reset-policy-ascending";
     const bool export_overrides = argc == 3 &&
         std::string_view(argv[1]) == "--export-reset-policy-overrides";
-    const bool export_policy = export_overrides || export_ascending ||
+    const bool export_forced = argc == 3 &&
+        std::string_view(argv[1]) == "--export-reset-policy-forced";
+    const bool export_policy = export_forced || export_overrides || export_ascending ||
         (argc == 3 && std::string_view(argv[1]) == "--export-reset-policy");
     const bool measure_policy = export_policy ||
         (argc == 2 && std::string_view(argv[1]) == "--measure-reset-policy");
     auto policy_measure = PolicyMeasure::none;
-    if (export_overrides) policy_measure = PolicyMeasure::overrides;
+    if (export_forced) policy_measure = PolicyMeasure::forced_overrides;
+    else if (export_overrides) policy_measure = PolicyMeasure::overrides;
     else if (export_ascending) policy_measure = PolicyMeasure::ascending;
     else if (measure_policy) policy_measure = PolicyMeasure::original;
     const bool measure_words = export_words || measure_policy ||
@@ -563,7 +585,7 @@ int main(int argc, char **argv) {
     if (argc != 1 && !measure && !measure_words && !symbolic && !exporting && !replay) {
         std::fputs("usage: check_reset [--measure-diagrams | --measure-reset-words | --measure-reset-policy | --symbolic | "
                    "--export-reset-policy FILE | --export-reset-policy-ascending FILE | "
-                   "--export-reset-policy-overrides FILE | "
+                   "--export-reset-policy-overrides FILE | --export-reset-policy-forced FILE | "
                    "--export-reset-words FILE [MERGES [COVER]] | --export-certificate FILE | "
                    "--check-certificate FILE]\n", stderr);
         return 2;
