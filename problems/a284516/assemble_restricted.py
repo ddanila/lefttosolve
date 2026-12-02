@@ -25,6 +25,11 @@ EXCLUDED = {
     'DiagramPreimage': [
         ('/-- Characterize a preimage computed', 'def digitWidth'),
         ('def digitClosureCheck', 'def zeroFields'),
+        ('def pullMemoSpec', 'def restrictedPullMemoSpec'),
+        ('theorem intern_pull_memo_sound', 'theorem intern_restrictedPull_memo_sound'),
+        ('def pullChild (', 'def restrictedPullMeaning'),
+        ('theorem pull_sound', 'theorem TablesGrow.pullMeaning'),
+        ('theorem preList_sound', 'def seedRow'),
         ('/-- The universe reference', 'theorem seedMeaning_reset'),
         ('def verifyStart ', '/-- Zero output from a difference'),
         ('theorem intersection_zero_imp', 'theorem reset_member_of_empty_difference'),
@@ -56,6 +61,10 @@ def assemble(certificate, *, packed=False):
             last = text.index(end, first)
             text = text[:first] + text[last:]
         if name == "DiagramPreimage":
+            text = text.replace(
+                "theorem TablesGrow.pullMeaning",
+                "attribute [local irreducible] apply\n\ntheorem TablesGrow.pullMeaning", 1,
+            )
             text = text.replace(
                 "def resetStepMeaning",
                 "attribute [local irreducible] seed\n\ndef resetStepMeaning", 1,

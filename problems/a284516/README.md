@@ -1229,3 +1229,18 @@ byte for byte. The generated assembly is 425,384 bytes, 83,551 bytes
 smaller than the dense version, and checked in 46.41 seconds at
 3,339,792 KiB peak RSS, including child bounds and reset membership.
 This leaves 98,904 bytes for the concrete acceptance proof.
+
+Removing the unused unrestricted predecessor implementation and its
+proofs reduces the packed assembly to 412,281 bytes. Lean checked it
+in 46.04 seconds at 3,205,236 KiB peak RSS.
+
+`pack_closure_indexes.py` generates the 110 per-digit, per-depth
+closure indexes with their shared entries. On the concrete diagram it
+emits 82,161 bytes of JSON using one stream of varint literals and
+back-references, or 101,463 bytes with independently decodable
+256-slot blocks. Both forms round-tripped all 110 indexes. The existing
+Lean pair-index checking definitions and proofs occupy about 8,150
+bytes. One stream leaves more space for decoding and proofs, while
+the blocks offer smaller kernel reductions. Neither measurement
+includes a kernel check of the reconstructed indexes or the reset
+inclusion.
