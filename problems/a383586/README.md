@@ -2246,9 +2246,9 @@ Append the replay fragments in descending order for minima
 [670](DepthEightReplay670.lean), [660](DepthEightReplay660.lean),
 [650](DepthEightReplay650.lean), [640](DepthEightReplay640.lean),
 [630](DepthEightReplay630.lean), [620](DepthEightReplay620.lean),
-[610](DepthEightReplay610.lean), [600](DepthEightReplay600.lean), and
-[590](DepthEightReplay590.lean). These cover minima 590–699, leaving
-minima 1 through 589.
+[610](DepthEightReplay610.lean), [600](DepthEightReplay600.lean),
+[590](DepthEightReplay590.lean), and [580](DepthEightReplay580.lean).
+These cover minima 580–699, leaving minima 1 through 579.
 
 [DepthEightGapWitness.lean](DepthEightGapWitness.lean) rules out diameter at
 most eight at total 29,984. Lean checked the witness `(23, 886, 948, 28127)`,
@@ -2300,12 +2300,12 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 352 nodes of the second upper-range family also passed Lean.
+The first 480 nodes of the second upper-range family also passed Lean.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 2,144 retained nodes of the first
+Lean verified each root check and the first 2,208 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
