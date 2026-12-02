@@ -189,23 +189,24 @@ private def policyFields : {depth : Nat} → Fields digitWidth depth → Array N
   | 0, _ => #[]
   | _ + 1, state => (policyFields state.2).push state.1.val
 
-private def PolicyDiagram.labelAscendingFrom (policy : PolicyDiagram) (fields : Array Nat) :
+private def labelAscendingFrom (read : Nat → Option PolicyRow) (fields : Array Nat) :
     Nat → Nat → Nat → Nat
   | 0, _, ref => if ref ≤ 11 then ref else 0
   | fuel + 1, minimum, ref =>
     if ref ≤ 11 then ref
-    else match policy.rows[ref - 12]? with
+    else match read (ref - 12) with
       | none => 0
       | some row =>
         if minimum ≤ row.digit.val then
           match fields[row.digit.val]? with
           | none => 0
-          | some field => policy.labelAscendingFrom fields fuel (row.digit.val + 1)
+          | some field => labelAscendingFrom read fields fuel (row.digit.val + 1)
               (row.children[field]?.getD 0)
         else 0
 
 def PolicyDiagram.label (policy : PolicyDiagram) (state : Context) : Nat :=
-  if policy.smallestFirst then policy.labelAscendingFrom (policyFields state) 10 0 policy.root
+  if policy.smallestFirst then labelAscendingFrom (fun index => policy.rows[index]?)
+    (policyFields state) 10 0 policy.root
   else policy.labelFrom policy.root state
 
 /-- Prefer the least legal digit that is already present in the context. -/
@@ -221,12 +222,26 @@ def defaultPolicyDigit (state : Context) : Option (Fin 10) :=
       digits.find? fun digit => field digit == 0
   | _ => none
 
-def PolicyDiagram.choose (policy : PolicyDiagram) (state : Context) : Option (Fin 10) :=
-  let label := policy.label state
-  if policy.hasDefault && label == 1 then defaultPolicyDigit state
+private def chooseLabel (hasDefault : Bool) (state : Context) (label : Nat) : Option (Fin 10) :=
+  if hasDefault && label == 1 then defaultPolicyDigit state
   else if lower : 2 ≤ label then
     if upper : label ≤ 11 then some ⟨label - 2, by omega⟩ else none
   else none
+
+def PolicyDiagram.choose (policy : PolicyDiagram) (state : Context) : Option (Fin 10) :=
+  chooseLabel policy.hasDefault state (policy.label state)
+
+/-- Evaluate an ascending policy using a zero-based row lookup. -/
+def chooseIndexed (read : Nat → Option PolicyRow) (root : Nat) (hasDefault : Bool)
+    (state : Context) : Option (Fin 10) :=
+  chooseLabel hasDefault state (labelAscendingFrom read (policyFields state) 10 0 root)
+
+theorem chooseIndexed_eq (policy : PolicyDiagram) (read : Nat → Option PolicyRow)
+    (ascending : policy.smallestFirst = true)
+    (agrees : ∀ index, read index = policy.rows[index]?) (state : Context) :
+    chooseIndexed read policy.root policy.hasDefault state = policy.choose state := by
+  rw [show read = fun index => policy.rows[index]? from funext agrees]
+  simp [chooseIndexed, PolicyDiagram.choose, PolicyDiagram.label, ascending]
 
 /-- Follow a deterministic digit policy for at most the given number of moves. -/
 def policySucceeds (choose : Context → Option (Fin 10)) : Nat → Context → Bool
@@ -238,6 +253,15 @@ def policySucceeds (choose : Context → Option (Fin 10)) : Nat → Context → 
       | some digit => match move (digitFieldMap digit) state with
         | none => false
         | some next => policySucceeds choose fuel next
+
+theorem policySucceeds_of_step (choose : Context → Option (Fin 10)) (fuel : Nat)
+    (source next : Context) (digit : Fin 10)
+    (picked : choose source = some digit) (edge : move (digitFieldMap digit) source = some next)
+    (rest : policySucceeds choose fuel next = true) :
+    policySucceeds choose (fuel + 1) source = true := by
+  by_cases reset : seedMeaning true 10 source = true
+  · simp [policySucceeds, reset]
+  · simpa [policySucceeds, reset, picked, edge] using rest
 
 theorem policySucceeds_sound (choose : Context → Option (Fin 10)) (fuel : Nat)
     (state : Context) (pass : policySucceeds choose fuel state = true) :

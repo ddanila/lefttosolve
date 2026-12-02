@@ -202,7 +202,7 @@ def remap_policy_row(refs, width, mask, children):
         raise ValueError("policy child does not advance the field order") from error
 
 
-def emit_delta_chunks(data, has_default, chunk_rows):
+def emit_delta_chunks(data, has_default, chunk_rows, *, indexed=False):
     terminals, root, layers = policy_layers(data)
     refs = {ref: ref for ref in range(terminals + 1)}
     print('''import CertificateReset
@@ -238,8 +238,9 @@ private def readRows (digit : Fin 10) (base bits : Nat) :
   | count + 1, data, prior, rows =>
     let (children, rest) := readChildren base bits (digitWidth digit.val) data prior
     readRows digit base bits count rest children (rows.push ⟨digit, children.toArray⟩)
-
-private def readBlock (digit : Fin 10) (bits count data : Nat) :
+''')
+    if not indexed:
+        print('''private def readBlock (digit : Fin 10) (bits count data : Nat) :
     Option (Array PolicyRow) :=
   some (readRows digit (2 ^ bits) bits count data [] #[])
 ''')
@@ -249,6 +250,7 @@ private def readBlock (digit : Fin 10) (bits count data : Nat) :
         bits = (len(refs) - 1).bit_length()
         rows = sorted((remap_policy_row(refs, width, mask, children), ref)
                       for ref, mask, children in layers[digit])
+        packets = []
         for first in range(0, len(rows), chunk_rows):
             block = rows[first:first + chunk_rows]
             packed = used = 0
@@ -260,10 +262,47 @@ private def readBlock (digit : Fin 10) (bits count data : Nat) :
                     packed |= token << used
                     used += length
                 prior = row
-            name = f"chunk{len(names)}"
-            names.append(name)
-            print(f"def {name} (_ : Unit) := readBlock {digit} {bits} {len(block)} {packed:#x}")
-    emit_policy_root(names, refs[root], has_default)
+            if indexed:
+                packets.append(f"{packed:#x}")
+            else:
+                name = f"chunk{len(names)}"
+                names.append(name)
+                print(f"def {name} (_ : Unit) := readBlock {digit} {bits} {len(block)} {packed:#x}")
+        if indexed and packets:
+            names.append(f"⟨{digit}, {bits}, {len(rows)}, #[{', '.join(packets)}]⟩")
+    if indexed:
+        emit_indexed_root(names, refs[root], has_default, chunk_rows)
+    else:
+        emit_policy_root(names, refs[root], has_default)
+
+
+def emit_indexed_root(layers, root, has_default, chunk_rows):
+    flag = "true" if has_default else "false"
+    print(f'''private structure IndexedLayer where
+  digit : Fin 10
+  bits : Nat
+  count : Nat
+  packets : Array Nat
+
+private def readLayer : List IndexedLayer → Nat → Option PolicyRow
+  | [], _ => none
+  | layer :: rest, index =>
+    if index < layer.count then
+      let data := layer.packets[index / {chunk_rows}]?.getD 0
+      let block := readRows layer.digit (2 ^ layer.bits) layer.bits {chunk_rows} data [] #[]
+      block[index % {chunk_rows}]?
+    else readLayer rest (index - layer.count)
+
+private def layers : List IndexedLayer := [{", ".join(layers)}]
+
+def readRow (index : Nat) : Option PolicyRow := readLayer layers index
+
+def root : Nat := {root}
+
+def choose : DiagramPreimage.Replay.Context → Option (Fin 10) :=
+  chooseIndexed readRow root {flag}
+
+end A284516ResetPolicy''')
 
 
 if __name__ == "__main__":
@@ -274,12 +313,14 @@ if __name__ == "__main__":
     blocks = parser.add_mutually_exclusive_group()
     blocks.add_argument("--chunk-rows", type=int, help="encode independently loadable blocks of rows")
     blocks.add_argument("--delta-rows", type=int, help="encode blocks as numeric row differences")
+    blocks.add_argument("--indexed-rows", type=int, help="encode numeric blocks with direct row lookup")
     args = parser.parse_args()
     data = args.certificate.read_bytes()
-    if args.delta_rows is not None:
-        if args.delta_rows < 1:
-            parser.error("--delta-rows must be positive")
-        emit_delta_chunks(data, args.with_default, args.delta_rows)
+    delta_rows = args.delta_rows if args.indexed_rows is None else args.indexed_rows
+    if delta_rows is not None:
+        if delta_rows < 1:
+            parser.error("--delta-rows and --indexed-rows must be positive")
+        emit_delta_chunks(data, args.with_default, delta_rows, indexed=args.indexed_rows is not None)
     elif args.chunk_rows is None:
         emit(data, args.with_default)
     elif args.chunk_rows < 1:

@@ -2250,3 +2250,23 @@ A draft combining the closure certificate and the four-move
 policy filter instead measures 582,047 bytes, about 143 KB
 smaller than the previous shared-domain projection. It still
 exceeds the source cap and needs a concrete kernel policy check.
+
+`export_reset_policy.py --indexed-rows 8 --with-default`
+produces numeric policy blocks with direct row lookup. The
+indexed reader recovered all 9,276 rows and the root exactly
+against the previous export. `chooseIndexed_eq` transfers
+row agreement to choice agreement, and the viable-policy
+checker can now use a directly indexed choice function.
+
+A native shortest-distance-25 context has ascending fields
+`[0, 0, 4, 0, 10, 9, 0, 10, 13, 7]`. The monolithic
+kernel reduction of its policy run exhausted the default
+step allowance. Separate move proofs composed using
+`policySucceeds_of_step` to verify all 25 moves in 30.41
+seconds under the memory cap. The all-state policy proof
+remains open.
+
+The directly indexed policy with 64 rows per block occupies
+160,477 source bytes. Substituting it into the combined
+closure and deadline-filter draft reduces the draft to
+576,947 bytes before any compression of the closure slots.

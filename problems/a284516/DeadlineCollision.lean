@@ -141,49 +141,65 @@ theorem resetWords_of_viable_policy (domain : Set Context) (choose : Context →
     | succ j ih => exact closed _ _ ih (legal j)
   exact policySucceeds_sound choose 25 _ (verified _ (member i) (walk_viable walk legal fuel i))
 
-private def visitViable (fuel : Nat) (policy : PolicyDiagram) (state : Context)
+private def visitViable (fuel : Nat) (choose : Context → Option (Fin 10)) (state : Context)
     (cache : PolicyCache) : Option PolicyCache :=
-  if viable fuel state then (cachedPolicyRun policy.choose 25 state cache).map Prod.snd
+  if viable fuel state then (cachedPolicyRun choose 25 state cache).map Prod.snd
   else some cache
 
 /-- Check reset success only for contexts with a collision-free continuation. -/
-def checkViablePolicy (tables : Tables) (root fuel : Nat) (policy : PolicyDiagram) : Bool :=
-  (foldDiagramStates tables 10 root (visitViable fuel policy) {}).isSome
+def checkViableChoice (tables : Tables) (root fuel : Nat) (choose : Context → Option (Fin 10)) : Bool :=
+  (foldDiagramStates tables 10 root (visitViable fuel choose) {}).isSome
 
-theorem checkViablePolicy_sound (tables : Tables) (root fuel : Nat) (policy : PolicyDiagram)
-    (accepted : checkViablePolicy tables root fuel policy = true)
+theorem checkViableChoice_sound (tables : Tables) (root fuel : Nat) (choose : Context → Option (Fin 10))
+    (accepted : checkViableChoice tables root fuel choose = true)
     (state : Context) (member : tables.eval root state = true)
-    (eligible : viable fuel state = true) : policySucceeds policy.choose 25 state = true := by
-  let visit := visitViable fuel policy
+    (eligible : viable fuel state = true) : policySucceeds choose 25 state = true := by
+  let visit := visitViable fuel choose
   change (foldDiagramStates tables 10 root visit {}).isSome = true at accepted
   cases run : foldDiagramStates tables 10 root visit {} with
   | none => simp [run] at accepted
   | some finish =>
-    have initial : ({} : PolicyCache).Verified policy.choose := by
+    have initial : ({} : PolicyCache).Verified choose := by
       intro source distance found
       simp [PolicyCache.lookup] at found
-    have step s before after (ready : before.Verified policy.choose) (passed : visit s before = some after) :
-        after.Verified policy.choose ∧ (viable fuel s = true → policySucceeds policy.choose 25 s = true) := by
+    have step s before after (ready : before.Verified choose) (passed : visit s before = some after) :
+        after.Verified choose ∧ (viable fuel s = true → policySucceeds choose 25 s = true) := by
       by_cases good : viable fuel s = true
-      · cases result : cachedPolicyRun policy.choose 25 s before with
+      · cases result : cachedPolicyRun choose 25 s before with
         | none => simp [visit, visitViable, good, result] at passed
         | some found =>
           obtain ⟨distance, updated⟩ := found
           have same : updated = after := by simpa [visit, visitViable, good, result] using passed
           subst after
           obtain ⟨within, success, verified⟩ :=
-            cachedPolicyRun_sound policy.choose 25 s before updated distance ready result
-          exact ⟨verified, fun _ => policySucceeds_mono policy.choose s within success⟩
+            cachedPolicyRun_sound choose 25 s before updated distance ready result
+          exact ⟨verified, fun _ => policySucceeds_mono choose s within success⟩
       · have same : before = after := by simpa [visit, visitViable, good] using passed
         subst after
         exact ⟨ready, fun h => (good h).elim⟩
     exact (foldDiagramStates_sound tables 10 root visit _ _ step {} finish initial run).2 state member eligible
 
+def checkViablePolicy (tables : Tables) (root fuel : Nat) (policy : PolicyDiagram) : Bool :=
+  checkViableChoice tables root fuel policy.choose
+
+theorem checkViablePolicy_sound (tables : Tables) (root fuel : Nat) (policy : PolicyDiagram)
+    (accepted : checkViablePolicy tables root fuel policy = true)
+    (state : Context) (member : tables.eval root state = true)
+    (eligible : viable fuel state = true) : policySucceeds policy.choose 25 state = true :=
+  checkViableChoice_sound tables root fuel policy.choose accepted state member eligible
+
+theorem resetWords_of_viable_choice (tables : Tables) (root fuel : Nat)
+    (choose : Context → Option (Fin 10))
+    (initial : tables.eval root (zeroFields 10) = true)
+    (closed : ∀ s t : Context, tables.eval root s = true → Step s t → tables.eval root t = true)
+    (accepted : checkViableChoice tables root fuel choose = true) : ResetWords :=
+  resetWords_of_viable_policy {s | tables.eval root s = true} choose fuel initial closed
+    (checkViableChoice_sound tables root fuel choose accepted)
+
 theorem resetWords_of_viable_tables (tables : Tables) (root fuel : Nat) (policy : PolicyDiagram)
     (initial : tables.eval root (zeroFields 10) = true)
     (closed : ∀ s t : Context, tables.eval root s = true → Step s t → tables.eval root t = true)
     (accepted : checkViablePolicy tables root fuel policy = true) : ResetWords :=
-  resetWords_of_viable_policy {s | tables.eval root s = true} policy.choose fuel initial closed
-    (checkViablePolicy_sound tables root fuel policy accepted)
+  resetWords_of_viable_choice tables root fuel policy.choose initial closed accepted
 
 end DeadlineCollision
