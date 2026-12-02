@@ -450,3 +450,12 @@ chains those facts through the reset context to every target.
 Lean 4.33.1 checked the file with no placeholders and reported
 only the standard axioms. The concrete hypotheses about decimal
 words and their destinations still need to be discharged.
+
+[DecimalPumping.lean](DecimalPumping.lean) checks the loop construction.
+Given a nonzero-leading decimal word that returns to the source
+context and a tail reaching a destination, repeating the loop before
+the tail gives infinitely many distinct numeric values, all reaching
+that destination. The theorem allows any minimum decimal length.
+Lean 4.33.1 checked the result with only the standard axioms.
+What remains on this side is relating the concrete stream contexts
+and continuation predicate to the generic digit-step function.
