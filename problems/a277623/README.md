@@ -77,3 +77,26 @@ each such step would select a distinct smaller number. The
 construction above supplies infinitely many such words for each
 desired outgoing debt. This leaves the question of which of these
 visits occur at the final even term of a run.
+
+## The merged Lean statement includes an impossible tenth state
+
+[Statement PR #121300](https://github.com/lefttosolve2/open-math-agents/pull/121300)
+allows any incoming digit debt at most 9 in its hypothesis, without
+requiring an odd term to be due. Take `k = 2,000,000,001`. Its first nine
+digits are even and its final digit is 1, so it passes the digit test
+exactly at debt 9.
+
+The greedy choice set is nonempty at every step by the fresh-word
+constructions above, so the infimum always selects a positive valid
+term. Digit debt is initially 1 and never exceeds 9. Every odd term
+sets a positive term debt, so at least one even term must intervene
+before the next odd term. That intervening run ends in an even
+digit, which reduces digit debt from at most 9 to at most 8.
+Therefore `k` can never be selected, and it is distinct from the
+initial term 1.
+
+The source conjecture quantifies over odd terms that are possible
+a priori. Replacing `need ≤ 9` by `need ≤ 8` gives exactly that
+domain, by the extension construction above. The corrected
+conjecture still requires infinitely many odd boundaries in each
+of the nine reachable states.
