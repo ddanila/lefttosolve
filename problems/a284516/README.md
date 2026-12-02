@@ -897,3 +897,15 @@ still exhausted two million steps in 48.93 seconds at 2,709,844
 KiB peak RSS. An isolated full replay attempt timed out during
 elaboration in 29.93 seconds at 1,624,820 KiB peak RSS. This
 motivates checking the child bounds in independent chunks.
+
+The child bounds for the entire concrete certificate now have a
+kernel proof. For each chunk, the list form of the scan reduces by
+reflexivity. The array/list correspondence and append theorem combine
+the chunks into the ten layer checks. To regenerate the checked
+253,001-byte file, run `python3 export_lean_tables.py reachable.bin >
+CertificateTables.lean` from this directory, then check it with
+`DiagramPreimage.olean` on Lean's module path. The generated module
+checked in 20.95 seconds with 1,700,332 KiB peak RSS, using only
+`propext` and `Quot.sound`. The separate initial replay still
+exhausted two million `cbv` steps in 49.38 seconds and 2,708,116
+KiB peak RSS, so the executable replay remains the open obligation.
