@@ -45,6 +45,7 @@ EXCLUDED = {
     'CertificateReset': [
         ('theorem reset_of_check', '/-- Execute a word'),
         ('theorem reset_word_of_check', '/-- The reset property'),
+        ('structure PolicyRow', 'theorem reset_words_of_verified'),
         ('theorem reset_words_of_tables', 'end CertificateReset'),
     ],
     'PackedCoverage': [
@@ -106,6 +107,7 @@ def assemble(certificate, *, packed=False, closure=False, dictionary=False):
 def closure_source(layers, root, *, dictionary):
     sections = [
         ("private def sextet", "private def varint"),
+        ("private def readVarints", "private def copy"),
         ("/-- Decode one stream", "inductive PrefixTree"),
     ]
     if dictionary:

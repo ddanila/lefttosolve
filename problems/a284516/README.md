@@ -1833,3 +1833,22 @@ membership, and domain closure. The checker no longer needs a
 separately supplied live diagram. Executable Lean accepted the
 zero-only domain in a smoke test. The complete concrete check
 and its kernel reduction remain open.
+
+Executable Lean derived all ten live levels in 183.58 seconds
+at 6,697,788 KiB peak RSS. The resulting table matched the
+native table row for row and had the same live root 2. That
+run started with domain root 1 in the shared native table.
+
+Packaging the policy remains a separate constraint. The
+packed domain source is 163,788 bytes and base64 policy data
+takes 465,752 bytes. Renumbering policy nodes by increasing
+field depth reduced the existing Lean LZ format to 405,476
+text bytes, still over budget alongside the packed domain,
+before any checker code. XZ compresses the reordered data to
+241,736 base64 bytes, but the checker has no XZ decoder.
+
+The original restricted-proof assembler excludes the alternative
+policy declarations and the standalone base64 varint decoder.
+The dictionary assembly is 521,203 bytes and Lean checks it in
+49.36 seconds. This restores the compilable assembly without
+claiming a kernel result for its concrete certificate.
