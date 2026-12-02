@@ -595,6 +595,30 @@ def Tables.scanPairs {width : ℕ → ℕ} (source target : Tables) (fields : Fi
   | 0, pairs => pairs.all fun (a, b) => a != 1 || b == 1
   | depth + 1, pairs => source.scanPairs target fields depth (source.nextPairs target fields depth pairs)
 
+/-- Run the pair scan directly on chunked rows, without constructing
+the concatenated tables during evaluation. -/
+def scanPairsFromChunks {width : ℕ → ℕ} (fields : FieldMap width)
+    (source target : ℕ → List (Array (Array ℕ))) : ℕ → List (ℕ × ℕ) → Bool
+  | 0, pairs => pairs.all fun (a, b) => a != 1 || b == 1
+  | depth + 1, pairs => scanPairsFromChunks fields source target depth
+      (nextPairsFromChunks fields depth (source depth) (target depth) pairs)
+
+theorem Tables.scanPairs_of_chunks {width : ℕ → ℕ} (source target : Tables)
+    (fields : FieldMap width) (left right : ℕ → List (Array (Array ℕ)))
+    (n : ℕ) (pairs : List (ℕ × ℕ))
+    (sourceLayers : ∀ k < n, source[k]? = some ((left k).foldl (· ++ ·) #[]))
+    (targetLayers : ∀ k < n, target[k]? = some ((right k).foldl (· ++ ·) #[])) :
+    source.scanPairs target fields n pairs = scanPairsFromChunks fields left right n pairs := by
+  induction n generalizing pairs with
+  | zero => rfl
+  | succ n ih =>
+    rw [Tables.scanPairs, scanPairsFromChunks,
+      source.nextPairs_of_chunks target fields n pairs _ _
+        (sourceLayers n (Nat.lt_succ_self n)) (targetLayers n (Nat.lt_succ_self n))]
+    apply ih
+    · exact fun k hk => sourceLayers k (Nat.lt_trans hk (Nat.lt_succ_self n))
+    · exact fun k hk => targetLayers k (Nat.lt_trans hk (Nat.lt_succ_self n))
+
 /-- A scan can be certified by equations for its individual layers.
 Each equation can reduce using the preceding layer's literal pairs. -/
 theorem Tables.scanPairs_of_layers {width : ℕ → ℕ} (source target : Tables)

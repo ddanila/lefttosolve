@@ -1006,3 +1006,14 @@ concrete digit-nine fragment of 16 input pairs yielding 92 child
 pairs. The assembly with the table and reset-path proofs checked
 in 25.36 seconds with 1,955,424 KiB peak RSS. The full closure
 proof still needs a compact way to certify all fragments.
+
+The recursive chunked scan now has a proved equivalence to the
+ordinary table scan. Lean's executable evaluation accepted all ten
+digits on the concrete chunks. The kernel run for digit nine still
+exhausted two million reduction steps, in 94.41 seconds and
+4,444,888 KiB peak RSS. Whole-scan reduction therefore remains
+too expensive with this representation.
+A representative layer-five fragment with 128 input pairs and 555
+child pairs passed the kernel check. The assembly including table
+bounds and reset membership took 42.67 seconds at 2,922,820 KiB
+peak RSS.
