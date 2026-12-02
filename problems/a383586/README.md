@@ -2301,12 +2301,12 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 1,664 nodes of the second upper-range family also passed Lean.
+The first 1,696 nodes of the second upper-range family also passed Lean.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 2,848 retained nodes of the first
+Lean verified each root check and the first 2,880 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
@@ -2411,3 +2411,11 @@ ordered triples. Checking each triple for seven more pours uses the
 same assembly method. A representative seven-pour check used
 1,730,408 KiB peak RSS with Lean's default prelude and 7,834,212 KiB
 when importing the existing proof modules. Both runs passed.
+
+[DepthTailTripleOne.lean](DepthTailTripleOne.lean) proves that the
+last-pour test reduces to positivity and pairwise distinctness of the
+three smaller vessels. It lifts that identity to the recursive
+checker. Append it after DepthTailTriple.lean. With the proof imports,
+the representative seven-pour check took 6.79 seconds and used
+7,050,464 KiB peak RSS with this last-pour test, compared with 12.81
+seconds and 7,834,212 KiB for the original test.
