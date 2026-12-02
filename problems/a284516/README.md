@@ -2005,3 +2005,10 @@ Kernel examples accepted a copy using an incoming prefix and
 rejected the same copy without that prefix. The first two real
 blocks passed the earlier recursion-depth failure but exhausted
 the two-million-step reduction budget.
+
+Replacing nonoverlapping copies with array slices still reached
+the same two-million-step limit on those two blocks. That trial
+was discarded. Neither the higher-budget `cbv` run nor the
+kernel-only `decide` run returned a proof. The blocker is the
+concrete reduction, with a verified conditional theorem and
+an executable check already in place.

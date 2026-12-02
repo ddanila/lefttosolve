@@ -35,7 +35,7 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 
 ## In progress
 
-**A284516.** The corrected-domain coverage proof has a sound packed reset checker. The remaining work is to connect pumping to the greedy sequence and evaluate the concrete certificate inside the checker limits. Started: 2026-12-02 14:20 UTC. Box ends: 2026-12-03 14:20 UTC. [Notes](problems/a284516/README.md).
+**A284516.** The corrected coverage theorem compiles in a single file under 512 KiB, conditional on the policy checker. Executable Lean passes on the full domain. The concrete kernel check still exceeds the reduction budget during decoding. Started: 2026-12-02 14:20 UTC. Box ends: 2026-12-03 14:20 UTC. [Notes](problems/a284516/README.md).
 
 Use this form for the one problem in progress:
 
