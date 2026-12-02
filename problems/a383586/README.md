@@ -2221,6 +2221,9 @@ coverage for minima 1 through 709.
 709. Append it after the high-range fragment. The remaining coverage is
 minima 1 through 699.
 
+Append [DepthEightReplay690.lean](DepthEightReplay690.lean) in that order to extend coverage through minima 690–699.
+The remaining coverage is minima 1 through 689.
+
 [DepthEightGapWitness.lean](DepthEightGapWitness.lean) rules out diameter at
 most eight at total 29,984. Lean checked the witness `(23, 886, 948, 28127)`,
 which covers the common exception left by the three computational interval
