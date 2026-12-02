@@ -2196,3 +2196,8 @@ the upper bound across all possible smallest vessels.
 `(1, 128, 290, 2457)` at total 2,876 requires at least eight pours.
 Append this fragment after [DepthSevenWitnesses.lean](DepthSevenWitnesses.lean).
 Lean reported only `propext`, `Classical.choice`, and `Quot.sound`.
+
+[DepthEightExactAssembly.lean](DepthEightExactAssembly.lean) uses the checked
+obstruction at 2,876. Lean verified that the eight-pour upper bound at 2,876,
+the finite obstructions through 165,318, and the tail above 165,318 together
+establish 2,876 as the last total with diameter eight.
