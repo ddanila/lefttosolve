@@ -1589,3 +1589,12 @@ the benchmark with the Boolean rows.
 bounded reset criterion. It takes closure of the domain and
 coverage of its 10-step live set by the replayed boxes as inputs.
 Those concrete checks are still required.
+
+`replayMergeChunk` decodes backward references from the size of
+the preceding checkpoint. Its soundness theorem carries witnesses
+from an already verified checkpoint to the next one.
+`resetWords_of_witness_cover` accepts this witness guarantee, so
+the final inclusion proof can use the result of separately checked
+chunks. Lean replayed the first four exported merges split into
+two chunks on their five input words, with remapped references,
+and returned nine boxes.

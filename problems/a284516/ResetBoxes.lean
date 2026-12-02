@@ -206,32 +206,55 @@ private theorem MergeStep.run_sound (step : MergeStep) (boxes result : Array Box
 private def runMerges (steps : List MergeStep) (boxes : Array BoxRows) : Option (Array BoxRows) :=
   steps.foldlM (fun current step => step.run current) boxes
 
-def replayMerges (words : List (List (Fin 10))) (steps : List MergeStep) : Option (Array BoxRows) :=
-  runMerges steps (words.toArray.map fun word => materialize (forWord word))
+def initialBoxes (words : List (List (Fin 10))) : Array BoxRows :=
+  words.toArray.map fun word => materialize (forWord word)
 
-theorem replayMerges_sound (words : List (List (Fin 10))) (steps : List MergeStep)
-    (result : Array BoxRows) (pass : replayMerges words steps = some result) :
-    ∀ box ∈ result, HasWitness words box.view := by
-  have invariant (steps : List MergeStep) (start : Array BoxRows)
-      (witnesses : ∀ box ∈ start, HasWitness words box.view)
-      (ok : runMerges steps start = some result) : ∀ box ∈ result, HasWitness words box.view := by
-    induction steps generalizing start with
-    | nil =>
-      change some start = some result at ok
-      cases ok
-      exact witnesses
-    | cons step rest ih =>
-      change (step.run start >>= runMerges rest) = some result at ok
-      cases transition : step.run start with
-      | none => simp [transition] at ok
-      | some next =>
-        rw [transition] at ok
-        exact ih next (step.run_sound start next words witnesses transition) ok
-  apply invariant steps _ _ pass
+theorem initialBoxes_sound (words : List (List (Fin 10))) :
+    ∀ box ∈ initialBoxes words, HasWitness words box.view := by
   intro box member state accepted
   obtain ⟨word, present, rfl⟩ := Array.mem_map.mp member
   rw [accepts_congr_below _ _ 10 (materialize_eq _) state] at accepted
   exact ⟨word, List.mem_toArray.mp present, accepted⟩
+
+private theorem runMerges_sound (words : List (List (Fin 10))) (steps : List MergeStep)
+    (start result : Array BoxRows) (witnesses : ∀ box ∈ start, HasWitness words box.view)
+    (pass : runMerges steps start = some result) :
+    ∀ box ∈ result, HasWitness words box.view := by
+  induction steps generalizing start with
+  | nil =>
+    change some start = some result at pass
+    cases pass
+    exact witnesses
+  | cons step rest ih =>
+    change (step.run start >>= runMerges rest) = some result at pass
+    cases transition : step.run start with
+    | none => simp [transition] at pass
+    | some next =>
+      rw [transition] at pass
+      exact ih next (step.run_sound start next words witnesses transition) pass
+
+def replayMerges (words : List (List (Fin 10))) (steps : List MergeStep) : Option (Array BoxRows) :=
+  runMerges steps (initialBoxes words)
+
+theorem replayMerges_sound (words : List (List (Fin 10))) (steps : List MergeStep)
+    (result : Array BoxRows) (pass : replayMerges words steps = some result) :
+    ∀ box ∈ result, HasWitness words box.view :=
+  runMerges_sound words steps _ result (initialBoxes_sound words) pass
+
+/-- Each reference is relative to the actual size of the preceding checkpoint. -/
+def replayMergeChunk (start : Array BoxRows) (tokens : List Nat) : Option (Array BoxRows) := do
+  let steps ← decodeMergeSteps start.size tokens
+  runMerges steps start
+
+theorem replayMergeChunk_sound (words : List (List (Fin 10))) (start result : Array BoxRows)
+    (tokens : List Nat) (witnesses : ∀ box ∈ start, HasWitness words box.view)
+    (pass : replayMergeChunk start tokens = some result) :
+    ∀ box ∈ result, HasWitness words box.view := by
+  unfold replayMergeChunk at pass
+  cases decoded : decodeMergeSteps start.size tokens with
+  | none => simp [decoded] at pass
+  | some steps =>
+    exact runMerges_sound words steps start result witnesses (by simpa [decoded] using pass)
 
 /-- Test product containment one field at a time. -/
 def contains (outer inner : Box) : Nat → Bool
@@ -281,7 +304,21 @@ theorem resetWords_of_cover (domain : Set Context) (words : List (List (Fin 10))
   obtain ⟨word, present, accepted⟩ := cover _ live
   exact ⟨word, bounds word present, (accepts_forWord word _).mp accepted⟩
 
-/-- The final inclusion check can use merged boxes in place of individual words. -/
+/-- The final inclusion check can use any boxes with verified word witnesses. -/
+theorem resetWords_of_witness_cover (domain : Set Context) (words : List (List (Fin 10)))
+    (boxes : Array BoxRows)
+    (initial : zeroFields 10 ∈ domain)
+    (closed : ∀ s t, s ∈ domain → CertificateReset.Step s t → t ∈ domain)
+    (bounds : ∀ word ∈ words, word.length ≤ 25)
+    (witnesses : ∀ box ∈ boxes, HasWitness words box.view)
+    (cover : ∀ s ∈ ResetCriterion.exactLevels CertificateReset.Step domain 10,
+      ∃ box ∈ boxes, accepts box.view s = true) :
+    CertificateReset.ResetWords := by
+  apply resetWords_of_cover domain words initial closed bounds
+  intro state live
+  obtain ⟨box, recorded, accepted⟩ := cover state live
+  exact witnesses box recorded state accepted
+
 theorem resetWords_of_merge_cover (domain : Set Context) (words : List (List (Fin 10)))
     (steps : List MergeStep) (boxes : Array BoxRows)
     (initial : zeroFields 10 ∈ domain)
@@ -290,11 +327,9 @@ theorem resetWords_of_merge_cover (domain : Set Context) (words : List (List (Fi
     (replay : replayMerges words steps = some boxes)
     (cover : ∀ s ∈ ResetCriterion.exactLevels CertificateReset.Step domain 10,
       ∃ box ∈ boxes, accepts box.view s = true) :
-    CertificateReset.ResetWords := by
-  apply resetWords_of_cover domain words initial closed bounds
-  intro state live
-  obtain ⟨box, recorded, accepted⟩ := cover state live
-  exact replayMerges_sound words steps boxes replay box recorded state accepted
+    CertificateReset.ResetWords :=
+  resetWords_of_witness_cover domain words boxes initial closed bounds
+    (replayMerges_sound words steps boxes replay) cover
 
 /-- A token gives the number of suffix levels to pop, a digit to prepend,
 and whether to retain the resulting word. -/
