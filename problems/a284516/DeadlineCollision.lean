@@ -1,0 +1,189 @@
+import CertificateReset
+
+namespace DeadlineCollision
+
+open DiagramPreimage DiagramPreimage.Replay CertificateReset
+
+def fieldAt {width : Nat → Nat} :
+    {n : Nat} → Fields width n → (i : Fin n) → Fin (width i.val)
+  | 0, _, i => Fin.elim0 i
+  | _ + 1, state, i => Fin.lastCases
+    (motive := fun j => Fin (width j.val)) state.1 (fun j => fieldAt state.2 j) i
+
+private theorem fields_ofFn {width : Nat → Nat} {n : Nat} (state : Fields width n) :
+    Fields.ofFn n (fieldAt state) = state := by
+  induction n with
+  | zero => cases state; rfl
+  | succ n ih =>
+    obtain ⟨head, tail⟩ := state
+    change (fieldAt (width := width) (n := n + 1) (head, tail) (Fin.last n),
+      Fields.ofFn n (fun i => fieldAt (width := width) (n := n + 1) (head, tail) i.castSucc)) = (head, tail)
+    simp [fieldAt, ih tail]
+
+private theorem move_field {width : Nat → Nat} {n : Nat} (fields : FieldMap width)
+    (source dest : Fields width n) (edge : move fields source = some dest) (i : Fin n) :
+    fields i.val (fieldAt source i) = some (fieldAt dest i) := by
+  apply (move_ofFn_iff fields n (fieldAt source) (fieldAt dest)).mp _ i
+  simpa only [fields_ofFn] using edge
+
+/-- A pending field must be selected after this many intervening moves. -/
+def PendingIn (digit delay : Nat) (value : Fin (digitWidth digit)) : Prop :=
+  digit + 1 < value.val ∧ value.val + delay = 2 * (digit + 1)
+
+private theorem due_selected (chosen : Fin 10) (digit : Nat)
+    (before after : Fin (digitWidth digit)) (due : PendingIn digit 0 before)
+    (edge : digitFieldMap chosen digit before = some after) : digit = chosen.val := by
+  have overdue : before.val = 2 * (digit + 1) := by simpa using due.2
+  by_cases selected : digit = chosen.val
+  · exact selected
+  · simp [digitFieldMap, selected, overdue] at edge
+
+private theorem pending_after_move (chosen : Fin 10) (digit delay : Nat)
+    (before after : Fin (digitWidth digit)) (waiting : PendingIn digit (delay + 1) before)
+    (edge : digitFieldMap chosen digit before = some after) : PendingIn digit delay after := by
+  have above := waiting.1
+  have total := waiting.2
+  have agePositive : 0 < before.val - (digit + 1) := by omega
+  have ageEarly : before.val - (digit + 1) < digit + 1 := by omega
+  have notOverdue : before.val ≠ 2 * (digit + 1) := by omega
+  by_cases selected : digit = chosen.val
+  · simp only [digitFieldMap, if_pos selected, if_pos above, if_neg agePositive.ne',
+      if_neg ageEarly.ne] at edge
+    contradiction
+  · simp [digitFieldMap, selected, above, notOverdue, agePositive, ageEarly] at edge
+    have value : after.val = before.val + 1 := by
+      exact (congrArg Fin.val edge).symm
+    exact ⟨by omega, by omega⟩
+
+theorem no_path_of_collision (delay : Nat) (source target : Context) (a b : Fin 10)
+    (distinct : a ≠ b)
+    (left : PendingIn a.val delay (fieldAt source a))
+    (right : PendingIn b.val delay (fieldAt source b)) :
+    ¬ ResetCriterion.Path Step (delay + 1) source target := by
+  induction delay generalizing source with
+  | zero =>
+    rintro ⟨next, ⟨chosen, edge⟩, _⟩
+    exact distinct (Fin.ext ((due_selected chosen _ _ _ left (move_field _ _ _ edge a)).trans
+      (due_selected chosen _ _ _ right (move_field _ _ _ edge b)).symm))
+  | succ delay ih =>
+    rintro ⟨next, ⟨chosen, edge⟩, later⟩
+    exact ih next
+      (pending_after_move chosen _ _ _ _ left (move_field _ _ _ edge a))
+      (pending_after_move chosen _ _ _ _ right (move_field _ _ _ edge b)) later
+
+theorem walk_deadlines_distinct (walk : Nat → Context)
+    (legal : ∀ i, Step (walk i) (walk (i + 1))) (start delay : Nat) (a b : Fin 10)
+    (left : PendingIn a.val delay (fieldAt (walk start) a))
+    (right : PendingIn b.val delay (fieldAt (walk start) b)) : a = b := by
+  by_contra distinct
+  exact no_path_of_collision delay _ _ a b distinct left right
+    (ResetCriterion.path_of_walk Step walk legal start (delay + 1))
+
+private def deadline (state : Context) (digit : Fin 10) : Option Nat :=
+  let value := (fieldAt state digit).val
+  if digit.val + 1 < value then some (2 * (digit.val + 1) - value) else none
+
+private theorem pending_of_deadline (state : Context) (digit : Fin 10) (delay : Nat)
+    (found : delay ∈ deadline state digit) : PendingIn digit.val delay (fieldAt state digit) := by
+  unfold deadline at found
+  dsimp only at found
+  split at found
+  · rename_i pending
+    have same : 2 * (digit.val + 1) - (fieldAt state digit).val = delay := by
+      simpa using found
+    have bound : (fieldAt state digit).val < 2 * digit.val + 3 :=
+      (fieldAt state digit).isLt
+    refine ⟨pending, ?_⟩
+    omega
+  · simp at found
+
+/-- Reject two pending copies that require different digits at the same time. -/
+def collisionFree (state : Context) : Bool :=
+  decide ((List.finRange 10).filterMap (deadline state)).Nodup
+
+theorem walk_collisionFree (walk : Nat → Context) (legal : ∀ i, Step (walk i) (walk (i + 1)))
+    (start : Nat) : collisionFree (walk start) = true := by
+  apply decide_eq_true
+  apply (List.nodup_finRange 10).filterMap
+  intro a b delay left right
+  exact walk_deadlines_distinct walk legal start delay a b
+    (pending_of_deadline _ _ _ left) (pending_of_deadline _ _ _ right)
+
+/-- Test for a path of the given length that avoids a deadline collision at every state. -/
+def viable : Nat → Context → Bool
+  | 0, state => collisionFree state
+  | fuel + 1, state => collisionFree state &&
+    (List.finRange 10).any fun digit =>
+      match move (digitFieldMap digit) state with
+      | none => false
+      | some next => viable fuel next
+
+theorem walk_viable (walk : Nat → Context) (legal : ∀ i, Step (walk i) (walk (i + 1)))
+    (fuel start : Nat) : viable fuel (walk start) = true := by
+  induction fuel generalizing start with
+  | zero => exact walk_collisionFree walk legal start
+  | succ fuel ih =>
+    obtain ⟨digit, edge⟩ := legal start
+    simp only [viable, Bool.and_eq_true, List.any_eq_true]
+    refine ⟨walk_collisionFree walk legal start, digit, List.mem_finRange _, ?_⟩
+    rw [edge]
+    exact ih (start + 1)
+
+theorem resetWords_of_viable_policy (domain : Set Context) (choose : Context → Option (Fin 10))
+    (fuel : Nat) (initial : zeroFields 10 ∈ domain)
+    (closed : ∀ s t, s ∈ domain → Step s t → t ∈ domain)
+    (verified : ∀ state ∈ domain, viable fuel state = true → policySucceeds choose 25 state = true) :
+    ResetWords := by
+  intro walk start legal i
+  have member (j : Nat) : walk j ∈ domain := by
+    induction j with
+    | zero => rw [start]; exact initial
+    | succ j ih => exact closed _ _ ih (legal j)
+  exact policySucceeds_sound choose 25 _ (verified _ (member i) (walk_viable walk legal fuel i))
+
+private def visitViable (fuel : Nat) (policy : PolicyDiagram) (state : Context)
+    (cache : PolicyCache) : Option PolicyCache :=
+  if viable fuel state then (cachedPolicyRun policy.choose 25 state cache).map Prod.snd
+  else some cache
+
+/-- Check reset success only for contexts with a collision-free continuation. -/
+def checkViablePolicy (tables : Tables) (root fuel : Nat) (policy : PolicyDiagram) : Bool :=
+  (foldDiagramStates tables 10 root (visitViable fuel policy) {}).isSome
+
+theorem checkViablePolicy_sound (tables : Tables) (root fuel : Nat) (policy : PolicyDiagram)
+    (accepted : checkViablePolicy tables root fuel policy = true)
+    (state : Context) (member : tables.eval root state = true)
+    (eligible : viable fuel state = true) : policySucceeds policy.choose 25 state = true := by
+  let visit := visitViable fuel policy
+  change (foldDiagramStates tables 10 root visit {}).isSome = true at accepted
+  cases run : foldDiagramStates tables 10 root visit {} with
+  | none => simp [run] at accepted
+  | some finish =>
+    have initial : ({} : PolicyCache).Verified policy.choose := by
+      intro source distance found
+      simp [PolicyCache.lookup] at found
+    have step s before after (ready : before.Verified policy.choose) (passed : visit s before = some after) :
+        after.Verified policy.choose ∧ (viable fuel s = true → policySucceeds policy.choose 25 s = true) := by
+      by_cases good : viable fuel s = true
+      · cases result : cachedPolicyRun policy.choose 25 s before with
+        | none => simp [visit, visitViable, good, result] at passed
+        | some found =>
+          obtain ⟨distance, updated⟩ := found
+          have same : updated = after := by simpa [visit, visitViable, good, result] using passed
+          subst after
+          obtain ⟨within, success, verified⟩ :=
+            cachedPolicyRun_sound policy.choose 25 s before updated distance ready result
+          exact ⟨verified, fun _ => policySucceeds_mono policy.choose s within success⟩
+      · have same : before = after := by simpa [visit, visitViable, good] using passed
+        subst after
+        exact ⟨ready, fun h => (good h).elim⟩
+    exact (foldDiagramStates_sound tables 10 root visit _ _ step {} finish initial run).2 state member eligible
+
+theorem resetWords_of_viable_tables (tables : Tables) (root fuel : Nat) (policy : PolicyDiagram)
+    (initial : tables.eval root (zeroFields 10) = true)
+    (closed : ∀ s t : Context, tables.eval root s = true → Step s t → tables.eval root t = true)
+    (accepted : checkViablePolicy tables root fuel policy = true) : ResetWords :=
+  resetWords_of_viable_policy {s | tables.eval root s = true} policy.choose fuel initial closed
+    (checkViablePolicy_sound tables root fuel policy accepted)
+
+end DeadlineCollision

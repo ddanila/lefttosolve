@@ -2228,3 +2228,25 @@ with 32 slots per part) was OOM-killed after 100.16 seconds
 at a 7 GiB cgroup peak. The scope consumed 474.41 CPU seconds
 in that interval, so the next run limits Lean to one thread.
 The modular digit-nine kernel proof remains checked.
+
+`DeadlineCollision.lean` proves that two pending copies with
+one deadline prevent a path long enough to reach that deadline.
+Consequently every state of an infinite legal walk passes the
+collision check and has a collision-free continuation of every
+finite length. Lean also checked that the filtered, cached
+policy traversal implies `ResetWords` from domain closure and
+initial membership.
+
+The native graph classified 5,114,204 of the 5,125,203 dead
+states by an immediate deadline collision. The other 10,999
+have collision-free continuation lengths at most three. No
+resettable state has a collision. Thus a four-move filter can
+replace the ten derived live diagrams. The full executable
+Lean check of the new filter and policy is running.
+
+For comparison, retaining only nodes reachable from the native
+live root still takes 743,780 bytes in 32-row numeric blocks.
+A draft combining the closure certificate and the four-move
+policy filter instead measures 582,047 bytes, about 143 KB
+smaller than the previous shared-domain projection. It still
+exceeds the source cap and needs a concrete kernel policy check.
