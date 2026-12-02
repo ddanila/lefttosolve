@@ -83,3 +83,39 @@ Git blob is `14caf57089ee5ae41f777f13a1c76f7072a49a44`.
 Lean 4.33.1 elaborated the patched statement and checked the local
 obstruction: a zero between two nonzero digits contradicts
 `LegalDigits`. The coverage theorem keeps its proof placeholder.
+
+## Extendibility can be tested using digit context alone
+
+For a finite prefix of distinct positive terms starting at 1, an
+admissible continuation exists exactly when its concatenated digits
+have a legal infinite continuation whose first new digit is nonzero.
+The forward implication follows from the next term boundary. For the
+reverse implication, if the continuation is eventually all zeros,
+keep at least ten zeros after the last nonzero digit and append the
+periodic block above. The first new digit is preserved. Now split
+the continuation at nonzero digits sufficiently far apart that the
+new term lengths strictly increase and exceed the longest used term.
+This gives a fresh positive term at every step.
+
+This yields a finite decision procedure for the digit part of each
+greedy choice. While digits are appended, keep the last 20 digits,
+with a left-boundary marker for the initial short windows. When a
+window of radius 10 is complete, test its center for the required
+nearest-copy distance. Once the candidate term has been read, the
+first outgoing digit must be nonzero. From there an infinite legal
+continuation exists exactly when the context graph can reach a
+directed cycle. The used-term set is needed to reject candidates that
+have already occurred, but it does not enter the continuation test.
+
+A boundary after at least ten zeros admits every unused term with
+a one-sided legal witness starting at its first digit and followed
+by a nonzero digit. Splicing leaves no previous nonzero digits
+within ten positions of the witness. The one-sided hypothesis is
+needed because removing a general witness's left context could
+remove a required copy. If these boundaries recur
+infinitely, each such term must eventually be chosen, since only
+finitely many smaller unused terms can preempt it.
+
+In the published b-file through index 10,001, the longest trailing zero
+run at a term boundary has length five, reached at index 8,617 by
+600000. It gives no evidence that the ten-zero boundary recurs.
