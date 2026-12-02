@@ -2215,3 +2215,8 @@ verified the checker and the complete case with smallest vessel 719.
 [DepthEightReplayHigh.lean](DepthEightReplayHigh.lean) extends the checked
 eight-pour paths at 2,876 to all configurations whose smallest vessel
 contains 710 through 719 units.
+
+[DepthEightGapWitness.lean](DepthEightGapWitness.lean) rules out diameter at
+most eight at total 29,984. Lean checked the witness `(23, 886, 948, 28127)`,
+which covers the common exception left by the three computational interval
+checks. Append the fragment after the tuple checker and its soundness proof.
