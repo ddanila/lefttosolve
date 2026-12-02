@@ -2141,7 +2141,7 @@ minima 21 through 295 suffices to finish the upper bound at total 1,180.
 
 [DepthSevenExactAssembly.lean](DepthSevenExactAssembly.lean) combines the
 verified upper-bound cases and the two lower bounds. Lean verified that
-covering minima 23 through 187 implies that 1,180 has diameter exactly seven
+covering minima 24 through 187 implies that 1,180 has diameter exactly seven
 and that no larger total has diameter seven.
 
 [DepthSevenReplayHigh.lean](DepthSevenReplayHigh.lean) covers all 563,760
@@ -2156,3 +2156,7 @@ Lean verified the complete range of second-smallest vessels, 21 through 386.
 [DepthSevenReplayTwentyTwo.lean](DepthSevenReplayTwentyTwo.lean) covers
 all 99,919 sorted states at total 1,180 with smallest vessel 22.
 Lean verified the complete range of second-smallest vessels, 22 through 386.
+
+[DepthSevenReplayMinimum23.lean](DepthSevenReplayMinimum23.lean) covers all 99,190 sorted states
+at total 1,180 with smallest vessel 23. Lean verified the complete range
+of second-smallest vessels, 23 through 385.
