@@ -2263,14 +2263,14 @@ pour from the largest vessel into the vessel with 641 units remains
 to be checked.
 
 The eight-pour entries in the [symbolic certificate build list](depth-seven-family-one/modules.txt)
-include both checked root nodes and the first 768 checked nodes of the
+include both checked root nodes and the first 832 checked nodes of the
 first witness family. The family soundness theorem requires all retained
 nodes to pass.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 128 retained nodes of the first
+Lean verified each root check and the first 192 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
