@@ -2286,7 +2286,7 @@ six Lean-verified initial-pour branches and their assembly. The theorem
 requiring more than eight pours.
 
 The eight-pour entries in the [symbolic certificate build list](depth-seven-family-one/modules.txt)
-include both checked root nodes and the first 2,624 checked nodes of the
+include both checked root nodes and the first 2,656 checked nodes of the
 first witness family. The family soundness theorem requires all retained
 nodes to pass.
 
