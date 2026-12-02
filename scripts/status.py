@@ -267,7 +267,11 @@ def collect():
         same = [r for r in rivals if r['state'] == 'merged' and r['what'] == kind(pr)]
         commits = pr.get('commits') or []
         head_message = commits[-1].get('messageHeadline', '') if commits else ''
-        rescan_requested = head_message.startswith(('Request merger rescan for ', 'Refresh for the merger rescan'))
+        rescan_requested = head_message.startswith((
+            'Request merger rescan for ',
+            'Refresh for the merger rescan',
+            'Refresh the platform check for ',
+        ))
         pr.setdefault('number', pr.get('number'))
         data['open'].append(dict(number=pr['number'], id=pid, kind=kind(pr), age=age(pr['createdAt'], at),
                                  ci=ci_summary(pr), verdict=last_verdict(pr), stale=is_stale(pr, at),
