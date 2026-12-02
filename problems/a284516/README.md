@@ -1754,3 +1754,11 @@ the context with field nine set to 10 and all other fields at
 their reset values. That choice reset the sampled context in
 one move. This checks the decoding and evaluation interface on
 the real data. Termination on the full live set remains open.
+
+`checkDiagramStates` traverses an accepted diagram without
+materializing a list of contexts. Lean proves that its Boolean
+result implies success of the predicate on every accepted
+state. `resetWords_of_policyDiagram` uses that result for the
+25-move policy, provided the diagram contains the 10-step
+live set of a verified closed domain. Kernel examples checked
+an accepted diagram and rejected a failing live branch.

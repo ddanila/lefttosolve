@@ -230,6 +230,49 @@ theorem resetWords_of_policy (domain : Set Context) (choose : Context → Option
     ⟨_, ResetCriterion.path_of_walk Step walk legal i 10⟩
   exact policySucceeds_sound choose 25 (walk i) (verified _ live)
 
+/-- Visit accepted contexts without materializing the list of diagram paths. -/
+def checkDiagramStates (tables : Tables) :
+    (depth : Nat) → Nat → (Fields digitWidth depth → Bool) → Bool
+  | 0, root, check => root != 1 || check PUnit.unit
+  | depth + 1, root, check =>
+    root == 0 || (List.finRange (digitWidth depth)).all fun field =>
+      checkDiagramStates tables depth (tables.child depth root field.val)
+        (fun tail => check (field, tail))
+
+theorem checkDiagramStates_sound (tables : Tables) (depth root : Nat)
+    (check : Fields digitWidth depth → Bool)
+    (pass : checkDiagramStates tables depth root check = true)
+    (state : Fields digitWidth depth) (member : tables.eval root state = true) :
+    check state = true := by
+  induction depth generalizing root with
+  | zero =>
+    have terminal : root = 1 := beq_iff_eq.mp member
+    subst root
+    cases state
+    simpa [checkDiagramStates] using pass
+  | succ depth ih =>
+    obtain ⟨head, tail⟩ := state
+    have nonempty : root ≠ 0 := by
+      intro empty
+      rw [empty, tables.eval_zero (depth + 1) (head, tail)] at member
+      contradiction
+    rw [checkDiagramStates, Bool.or_eq_true] at pass
+    have checked := pass.resolve_left fun empty => nonempty (beq_iff_eq.mp empty)
+    have child := List.all_eq_true.mp checked head (List.mem_finRange head)
+    exact ih _ _ child tail member
+
+theorem resetWords_of_policyDiagram (domain : Set Context) (policy : PolicyDiagram)
+    (liveTables : Tables) (liveRoot : Nat)
+    (initial : zeroFields 10 ∈ domain)
+    (closed : ∀ s t, s ∈ domain → Step s t → t ∈ domain)
+    (containsLive : ∀ s ∈ ResetCriterion.exactLevels Step domain 10,
+      liveTables.eval liveRoot s = true)
+    (pass : checkDiagramStates liveTables 10 liveRoot (policySucceeds policy.choose 25) = true) :
+    ResetWords := by
+  apply resetWords_of_policy domain policy.choose initial closed
+  intro state live
+  exact checkDiagramStates_sound liveTables 10 liveRoot _ pass state (containsLive state live)
+
 theorem reset_words_of_verified (domain : Set Context) (verified : VerifiedReset domain) :
     ResetWords := by
   intro walk initial legal i
