@@ -119,3 +119,12 @@ DepthEightFamily0Batch15
 DepthEightFamily0Batch16
 DepthEightFamily0Batch17
 DepthEightFamily0Batch18
+DepthEightFamily0Batch19
+DepthEightFamily0Batch20
+DepthEightFamily0Batch21
+DepthEightFamily0Batch22
+DepthEightFamily0Batch23
+DepthEightLowFamily0Batch0
+DepthEightLowFamily0Batch1
+DepthEightLowFamily0Batch2
+DepthEightLowFamily0Batch3
