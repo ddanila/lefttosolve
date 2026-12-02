@@ -1265,3 +1265,14 @@ bytes with 32-byte chunks and explicit lengths, above the 112,007
 bytes available in the trimmed assembly even before the checker.
 The equivalent unchunked byte stream has an ideal byte-Huffman
 size of 92,966 hex characters before decoder and framing overhead.
+
+`pack_closure_indexes.py --prefix` adds a shared Huffman tree to the
+integer encoding. The full shared stream occupies 98,314 bytes of
+Lean chunk literals plus a 640-byte serialized tree. The 64-slot
+independently compressed layout remains larger than the available
+space. Lean decoded the full shared stream to the exact 42 distinct
+indexes, and the kernel proved exact equality for the largest
+independent 64-slot block in 17.61 seconds at 1,523,208 KiB peak RSS.
+The shared stream leaves only a small source margin once the pair
+checker is included. Kernel decoding of that stream and semantic
+verification of the closure remain open.

@@ -90,4 +90,35 @@ def decodeIntegers (lengths : List Nat) (chunks : List (Nat × Nat)) :
   decodeBytes lengths (chunks.foldr (fun (size, packed) rest =>
     unpackBytes size packed rest) [])
 
+inductive PrefixTree where
+  | byte (value : Nat)
+  | branch (zero one : PrefixTree)
+
+/-- The tree uses a preorder flag bit and eight additional bits for each leaf. -/
+def decodePrefixTree : Nat → Nat → Option (PrefixTree × Nat)
+  | 0, _ => none
+  | fuel + 1, bits =>
+    if bits % 2 = 0 then some (.byte (bits / 2 % 256), bits / 512)
+    else do
+      let (zero, rest) ← decodePrefixTree fuel (bits / 2)
+      let (one, rest) ← decodePrefixTree fuel rest
+      return (.branch zero one, rest)
+
+private def readPrefix : PrefixTree → Nat → Nat × Nat
+  | .byte value, bits => (value, bits)
+  | .branch zero one, bits =>
+    if bits % 2 = 0 then readPrefix zero (bits / 2) else readPrefix one (bits / 2)
+
+private def readPrefixChunk (tree : PrefixTree) : Nat → Nat → List Nat → List Nat
+  | 0, _, bytes => bytes.reverse
+  | left + 1, bits, bytes =>
+    let (value, remaining) := readPrefix tree bits
+    readPrefixChunk tree left remaining (value :: bytes)
+
+/-- Each integer carries a byte count and a little-endian prefix bit stream.
+The reconstructed indexes still have to pass the pair checker. -/
+def decodePrefix (lengths : List Nat) (tree : PrefixTree)
+    (chunks : List (Nat × Nat)) : Option (Array PairIndex) :=
+  decodeBytes lengths (chunks.flatMap fun (size, bits) => readPrefixChunk tree size bits [])
+
 end PackedClosureIndexes

@@ -1,8 +1,9 @@
 """Generate compressed A284516 closure indexes from the reachable-state diagram."""
 
 import argparse
-from base64 import b64encode
-from collections import defaultdict
+from base64 import b64decode, b64encode
+from collections import Counter, defaultdict
+import heapq
 import json
 from pathlib import Path
 
@@ -98,13 +99,67 @@ def pack_indexes(indexes, block_slots=None):
             "block_slots": block_slots, "blocks": blocks}
 
 
+def prefix_tree_bits(tree):
+    if isinstance(tree, int):
+        return tree << 1, 9
+    left, left_width = prefix_tree_bits(tree[0])
+    right, right_width = prefix_tree_bits(tree[1])
+    return 1 | (left << 1) | (right << (1 + left_width)), 1 + left_width + right_width
+
+
+def prefix_pack(index_data, chunk_bytes=128):
+    """Prefix-code byte chunks with one shared tree, retaining the index framing."""
+    blocks = index_data["blocks"]
+    streams = ([blocks] if isinstance(blocks, str)
+               else [stream for index in blocks for stream in index])
+    raw = [b64decode(stream) for stream in streams]
+    frequencies = Counter(byte for stream in raw for byte in stream)
+    queue = [(count, order, byte) for order, (byte, count) in enumerate(sorted(frequencies.items()))]
+    heapq.heapify(queue)
+    order = len(queue)
+    while len(queue) > 1:
+        left_count, _, left = heapq.heappop(queue)
+        right_count, _, right = heapq.heappop(queue)
+        heapq.heappush(queue, (left_count + right_count, order, [left, right]))
+        order += 1
+    tree = queue[0][2] if queue else 0
+    codes = {}
+
+    def visit(node, code=0, width=0):
+        if isinstance(node, int):
+            codes[node] = code, width
+        else:
+            visit(node[0], code, width + 1)
+            visit(node[1], code | (1 << width), width + 1)
+
+    visit(tree)
+
+    def pack_chunks(stream):
+        result = []
+        for start in range(0, len(stream), chunk_bytes):
+            chunk = stream[start:start + chunk_bytes]
+            packed, offset = 0, 0
+            for byte in chunk:
+                code, width = codes[byte]
+                packed |= code << offset
+                offset += width
+            result.append([len(chunk), hex(packed)])
+        return result
+
+    packed = iter(map(pack_chunks, raw))
+    encoded = next(packed) if isinstance(blocks, str) else [[next(packed) for _ in row] for row in blocks]
+    return {**index_data, "tree": tree, "tree_bits": hex(prefix_tree_bits(tree)[0]),
+            "blocks": encoded}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("certificate", type=Path)
     parser.add_argument("--block-slots", type=int)
+    parser.add_argument("--prefix", action="store_true")
     args = parser.parse_args()
     if args.block_slots is not None and args.block_slots < 1:
         parser.error("--block-slots must be positive")
     layers, root = decode(args.certificate.read_bytes())
-    print(json.dumps(pack_indexes(closure_indexes(layers, root), args.block_slots),
-                     separators=(",", ":")))
+    data = pack_indexes(closure_indexes(layers, root), args.block_slots)
+    print(json.dumps(prefix_pack(data) if args.prefix else data, separators=(",", ":")))
