@@ -2491,3 +2491,18 @@ the compiled Lean verifier accepted all 21 branches in 17.93
 seconds. The Lean kernel checked the same 85-context subtree
 in 9.14 seconds. Its coverage theorem and the forced-move
 preservation theorem use only standard axioms.
+
+The closure exporter accepts `--merge-frontiers`. Below the
+selected digit, all choices use the same local field map, so
+the certificate can use the union of their pair relations.
+The existing checker still verifies the transitions for each
+schedule. The merged export uses 28 layer checks and 19
+frontier indexes, down from 51 and 42. A separate Python scan
+verified 569,840 field transitions across the ten schedules.
+
+With separate 128-slot kernel theorems and one domain row per
+packet, the merged standalone closure file is 267,242 bytes
+including its axiom audit. The integrated reset-only draft with
+the forced policy and initial-state proof is 469,355 bytes.
+Kernel runs are in progress. Adding all existing recurrence
+modules to that draft would still exceed 512 KiB.

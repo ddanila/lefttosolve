@@ -1,6 +1,7 @@
 """Generate Lean layer checks for the numeric A284516 closure certificate."""
 
 import argparse
+from itertools import zip_longest
 from pathlib import Path
 
 from assemble_policy import SOURCE, bit_domain_source
@@ -20,6 +21,22 @@ def cases_for_digits(indexes, digits):
             cases.append(unique[key])
         schedules[digit] = (frontier, cases)
     return unique, schedules
+
+
+def merge_chosen_frontiers(indexes, digits):
+    """Share the relation below the layer where the digit was chosen."""
+    frontiers = [indexes[11 * digit:11 * (digit + 1)][::-1] for digit in range(10)]
+    merged = []
+    for depth in range(10):
+        chosen = [frontiers[digit][depth] for digit in digits if depth <= digit]
+        merged.append(tuple(
+            tuple(sorted({target for slot in slots for target in slot}))
+            for slots in zip_longest(*chosen, fillvalue=())
+        ))
+    return [
+        merged[depth] if digit in digits and depth <= digit else frontiers[digit][depth]
+        for digit in range(10) for depth in range(10, -1, -1)
+    ]
 
 
 def emit_data(layers, root, block_rows, identifiers, packed_slots):
@@ -234,9 +251,13 @@ def emit_standalone(output, modules):
 
 
 def export_bundle(certificate, output, digits, block_rows, part_slots, *,
-                  standalone=False, packed_slots=False, kernel_decide=False, separate_blocks=False):
+                  standalone=False, packed_slots=False, kernel_decide=False, separate_blocks=False,
+                  merge_frontiers=False):
     layers, root = decode(certificate.read_bytes())
-    unique, schedules = cases_for_digits(closure_indexes(layers, root), digits)
+    indexes = closure_indexes(layers, root)
+    if merge_frontiers:
+        indexes = merge_chosen_frontiers(indexes, digits)
+    unique, schedules = cases_for_digits(indexes, digits)
     identifiers = {}
     for frontier, _ in schedules.values():
         for slots in frontier:
@@ -273,11 +294,13 @@ if __name__ == "__main__":
     parser.add_argument("--packed-slots", action="store_true", help="share compressed target slot dictionaries")
     parser.add_argument("--kernel-decide", action="store_true", help="check each block with decide +kernel")
     parser.add_argument("--separate-blocks", action="store_true", help="check each block in its own kernel theorem")
+    parser.add_argument("--merge-frontiers", action="store_true", help="share relations after selecting a digit")
     args = parser.parse_args()
     if args.block_rows < 1 or args.part_slots < 1:
         parser.error("block and part sizes must be positive")
     digits = list(dict.fromkeys(args.digit)) if args.digit else list(range(10))
     checks, indexes = export_bundle(args.certificate, args.output, digits, args.block_rows, args.part_slots,
                                     standalone=args.standalone, packed_slots=args.packed_slots,
-                                    kernel_decide=args.kernel_decide, separate_blocks=args.separate_blocks)
+                                    kernel_decide=args.kernel_decide, separate_blocks=args.separate_blocks,
+                                    merge_frontiers=args.merge_frontiers)
     print(f"{checks} layer checks, {indexes} frontier indexes")
