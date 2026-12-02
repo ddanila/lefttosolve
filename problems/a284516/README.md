@@ -1807,3 +1807,14 @@ the policy succeeds at that distance, and that every entry in
 the updated cache remains verified. Kernel tests checked an
 initial run, a repeat using its cache, and insufficient fuel.
 The live-diagram traversal still needs to thread this cache.
+
+`foldDiagramStates` now threads the verified cache through every
+accepted state. Lean proves that `checkCachedPolicy` passing implies
+the 25-move bound on every diagram member. Kernel tests accepted
+a two-state diagram under a valid policy and rejected a policy with
+a missing choice. Executable Lean passed on the same full live
+diagram in 236.14 seconds, compared with 557.23 seconds without
+caching. The run stayed under the 7 GiB cgroup cap. Its process
+RSS peaked at 7,622,572 KiB, including shared mappings. Full kernel
+verification and proof that the supplied diagram contains all
+10-step live states remain open.

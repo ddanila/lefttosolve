@@ -478,6 +478,105 @@ theorem checkDiagramStates_sound (tables : Tables) (depth root : Nat)
     have child := List.all_eq_true.mp checked head (List.mem_finRange head)
     exact ih _ _ child tail member
 
+/-- Visit accepted contexts, threading the successful visitor's state. -/
+def foldDiagramStates (tables : Tables) {α : Type} :
+    (depth : Nat) → Nat → (Fields digitWidth depth → α → Option α) → α → Option α
+  | 0, root, visit, acc => if root = 1 then visit PUnit.unit acc else some acc
+  | depth + 1, root, visit, acc =>
+    if root = 0 then some acc else
+      (List.finRange (digitWidth depth)).foldlM (fun current field =>
+        foldDiagramStates tables depth (tables.child depth root field.val)
+          (fun tail => visit (field, tail)) current) acc
+
+private theorem foldVisits_sound {α β : Type} (fields : List β)
+    (visit : α → β → Option α) (inv : α → Prop) (valid : β → Prop)
+    (step : ∀ a field b, inv a → visit a field = some b → inv b ∧ valid field)
+    (start finish : α) (initial : inv start) (pass : fields.foldlM visit start = some finish) :
+    inv finish ∧ ∀ field ∈ fields, valid field := by
+  induction fields generalizing start with
+  | nil =>
+    change some start = some finish at pass
+    cases pass
+    exact ⟨initial, by simp⟩
+  | cons field rest ih =>
+    change (visit start field >>= rest.foldlM visit) = some finish at pass
+    cases transition : visit start field with
+    | none => simp [transition] at pass
+    | some next =>
+      have checked := step start field next initial transition
+      have lower := ih next checked.1 (by simpa [transition] using pass)
+      refine ⟨lower.1, ?_⟩
+      intro current member
+      rcases List.mem_cons.mp member with rfl | inRest
+      · exact checked.2
+      · exact lower.2 current inRest
+
+theorem foldDiagramStates_sound (tables : Tables) {α : Type} (depth root : Nat)
+    (visit : Fields digitWidth depth → α → Option α) (inv : α → Prop)
+    (valid : Fields digitWidth depth → Prop)
+    (step : ∀ s a b, inv a → visit s a = some b → inv b ∧ valid s)
+    (start finish : α) (initial : inv start)
+    (pass : foldDiagramStates tables depth root visit start = some finish) :
+    inv finish ∧ ∀ s, tables.eval root s = true → valid s := by
+  induction depth generalizing root start finish with
+  | zero =>
+    by_cases active : root = 1
+    · have checked := step PUnit.unit start finish initial
+        (by simpa [foldDiagramStates, active] using pass)
+      refine ⟨checked.1, ?_⟩
+      intro state _
+      cases state
+      exact checked.2
+    · have same : start = finish := by simpa [foldDiagramStates, active] using pass
+      subst finish
+      exact ⟨initial, fun _ member => (active (beq_iff_eq.mp member)).elim⟩
+  | succ depth ih =>
+    by_cases empty : root = 0
+    · have same : start = finish := by simpa [foldDiagramStates, empty] using pass
+      subst finish
+      refine ⟨initial, ?_⟩
+      intro state member
+      rw [empty, tables.eval_zero (depth + 1) state] at member
+      contradiction
+    rw [foldDiagramStates, if_neg empty] at pass
+    have checked := foldVisits_sound _ _ inv
+      (fun field => ∀ tail, tables.eval (tables.child depth root field.val) tail = true →
+        valid (field, tail))
+      (fun a field b ready passed => ih _ _ _ (fun s x y => step (field, s) x y) a b ready passed)
+      start finish initial pass
+    refine ⟨checked.1, ?_⟩
+    rintro ⟨head, tail⟩ member
+    exact checked.2 head (List.mem_finRange head) tail member
+
+def checkCachedPolicy (tables : Tables) (root : Nat) (policy : PolicyDiagram) : Bool :=
+  (foldDiagramStates tables 10 root
+    (fun s cache => (cachedPolicyRun policy.choose 25 s cache).map Prod.snd) {}).isSome
+
+theorem checkCachedPolicy_sound (tables : Tables) (root : Nat) (policy : PolicyDiagram)
+    (pass : checkCachedPolicy tables root policy = true)
+    (state : Context) (member : tables.eval root state = true) :
+    policySucceeds policy.choose 25 state = true := by
+  let visit := fun s cache => (cachedPolicyRun policy.choose 25 s cache).map Prod.snd
+  change (foldDiagramStates tables 10 root visit {}).isSome = true at pass
+  cases run : foldDiagramStates tables 10 root visit {} with
+  | none => simp [run] at pass
+  | some finish =>
+    have initial : ({} : PolicyCache).Verified policy.choose := by
+      intro source distance found
+      simp [PolicyCache.lookup] at found
+    have check s a b (ready : a.Verified policy.choose) (accepted : visit s a = some b) :
+        b.Verified policy.choose ∧ policySucceeds policy.choose 25 s = true := by
+      cases result : cachedPolicyRun policy.choose 25 s a with
+      | none => simp [visit, result] at accepted
+      | some found =>
+        obtain ⟨distance, updated⟩ := found
+        have same : updated = b := by simpa [visit, result] using accepted
+        subst b
+        obtain ⟨within, success, verified⟩ :=
+          cachedPolicyRun_sound policy.choose 25 s a updated distance ready result
+        exact ⟨verified, policySucceeds_mono policy.choose s within success⟩
+    exact (foldDiagramStates_sound tables 10 root visit _ _ check {} finish initial run).2 state member
+
 theorem resetWords_of_policyDiagram (domain : Set Context) (policy : PolicyDiagram)
     (liveTables : Tables) (liveRoot : Nat)
     (initial : zeroFields 10 ∈ domain)
