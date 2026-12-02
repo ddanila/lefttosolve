@@ -2426,3 +2426,9 @@ or three between two amounts, and an amount equal to the sum of the
 other two. Lean proved equivalence with the recursive test. Append it
 after DepthTailTripleOne.lean. The representative seven-pour check
 passed in 5.88 seconds with 6,913,944 KiB peak RSS.
+
+[DepthNineUpstreamTailWitness.lean](DepthNineUpstreamTailWitness.lean)
+verifies the exact nine-pour witness `(236, 752, 1775, 1411894)`.
+Lean checked 29 seven-pour branches and their assembly. The theorem
+depends only on `propext`, `Classical.choice`, and `Quot.sound`.
+Append the fragment after DepthTailTriple.lean.
