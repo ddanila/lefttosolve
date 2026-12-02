@@ -374,6 +374,33 @@ theorem findCached_sound {α : Type} (rows : Array (Nat × α)) (ref : Nat)
             exact ih _ _ hit
     · simp [findCached, inside] at hit
 
+/-- Materialize selected blocks once per fragment. -/
+def prefetch {α : Type} (load : Nat → Option α) (ids : List Nat) : List (Nat × α) :=
+  ids.filterMap fun id => (load id).map fun block => (id, block)
+
+def cachedBlock {α : Type} (blocks : List (Nat × α)) (id : Nat) : Option α :=
+  (blocks.find? fun entry => entry.1 == id).map Prod.snd
+
+theorem cachedBlock_sound {α : Type} (load : Nat → Option α) (ids : List Nat)
+    (id : Nat) (block : α) (hit : cachedBlock (prefetch load ids) id = some block) :
+    load id = some block := by
+  unfold cachedBlock at hit
+  cases found : (prefetch load ids).find? (fun entry => entry.1 == id) with
+  | none => simp [found] at hit
+  | some entry =>
+    have key : entry.1 = id := beq_iff_eq.mp (List.find?_some (p := fun e => e.1 == id) (a := entry) found)
+    have member := List.mem_of_find?_eq_some found
+    obtain ⟨index, _, read⟩ := List.mem_filterMap.mp member
+    cases loaded : load index with
+    | none => simp [loaded] at read
+    | some value =>
+      simp only [loaded, Option.map_some, Option.some.injEq] at read
+      subst entry
+      simp only [found, Option.map_some, Option.some.injEq] at hit
+      subst value
+      change index = id at key
+      rwa [← key]
+
 /-- Fetch each source and target row once. A missing row fails the check. -/
 def checkCachedSlots (row : Nat → Option (Array Nat)) (chosen : Fin 10)
     (lower : Nat → Nat → Bool) (depth offset : Nat) (slots : PairIndex) : Bool :=

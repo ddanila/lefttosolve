@@ -1442,3 +1442,11 @@ digit nine, using the packed diagram and the independently decoded
 lower block. That probe occupies 523,343 bytes including its test
 and checked in 55.41 seconds at 3,260,396 KiB peak RSS. The same
 approach is being tested on 16 slots of a middle-layer block.
+
+The direct middle-layer kernel probe passed for the first 16 slots
+of block six, digit nine at layer five. The 24 pairs read ten lower
+blocks. The packed-file check took 142.85 seconds at 6,159,536 KiB
+peak RSS. Lean now also proves that prefetching selected blocks
+preserves each positive lookup. A run with those ten lower blocks
+prefetched is in progress. Shorter generated index names leave
+room for the prefetch probe under the source limit.

@@ -158,7 +158,7 @@ def dictionary_source(data):
     dictionary = ",\n".join(
         "fun _=>" + chunk_source(chunks) for chunks in data["dictionary"]
     )
-    names = [f"packedIndex{i}" for i in range(len(data["blocks"]))]
+    names = [f"pi{i}" for i in range(len(data["blocks"]))]
     indexes = "\n".join(
         f"private def {name} : List ByteChunks := [" +
         ",".join("fun _=>" + chunk_source(chunks) for chunks in blocks) + "]"
