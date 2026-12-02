@@ -2044,3 +2044,22 @@ literals adds about 118 KB, projecting a 636 KB assembly
 before decoder cleanup. A numeric submission needs smaller
 payloads or a smaller theorem body before the complete
 checker can be tried in a lintable file.
+
+`export_reset_policy.py --delta-rows 32 --with-default`
+renumbers nodes by descending field, sorts rows by their
+remapped children, and encodes each child as a repeat, zero,
+a fixed-width value, or a signed difference from the preceding
+row. The generated decoder matched root 9,287 and all 9,276
+rows in Lean against a separate remapping of the previous
+round-trip output. A kernel check of the first 32 rows of
+field eight passed in the same 23.63-second run, including
+elaboration and the executable comparison, at 2,252,068 KiB
+peak RSS.
+
+A scratch assembly with both tables as numeric literals,
+unused declarations removed, and local irreducibility
+attributes replaced by targeted proof steps compiled at
+513,271 bytes before the probes. The corrected coverage
+theorem still takes the concrete Boolean result as a
+hypothesis. The conditional assembly has yet to be packaged
+and run through the official submission checker.

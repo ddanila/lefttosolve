@@ -78,7 +78,7 @@ def policy : Option PolicyDiagram := do
 end A284516ResetPolicy''')
 
 
-def emit_bit_chunks(data, has_default, chunk_rows):
+def policy_layers(data):
     terminals, root, count, *words = varints(data)
     if terminals != 11 or not 1 <= root <= terminals + count:
         raise ValueError("invalid policy header")
@@ -99,6 +99,11 @@ def emit_bit_chunks(data, has_default, chunk_rows):
     if offset != len(words):
         raise ValueError("unexpected policy tokens")
 
+    return terminals, root, layers
+
+
+def emit_bit_chunks(data, has_default, chunk_rows):
+    terminals, root, layers = policy_layers(data)
     refs = {ref: ref for ref in range(terminals + 1)}
     for layer in reversed(layers):
         for ref, _, _ in layer:
@@ -155,15 +160,110 @@ private def readBlock (digit : Fin 10) (bits count : Nat) (payload : String) :
             names.append(name)
             print(f'def {name} (_ : Unit) := readBlock {digit} {child_bits} {len(block)} "{payload}"')
         bound += len(layer)
+    emit_policy_root(names, refs[root], has_default)
+
+
+def emit_policy_root(names, root, has_default):
     flag = "true" if has_default else "false"
     print(f'''
 def chunks : List (Unit → Option (Array PolicyRow)) := [{", ".join(names)}]
 
 def policy : Option PolicyDiagram := do
   let rows ← chunks.foldlM (fun acc chunk => (chunk ()).map (acc ++ ·)) #[]
-  return ⟨{refs[root]}, rows, true, {flag}⟩
+  return ⟨{root}, rows, true, {flag}⟩
 
 end A284516ResetPolicy''')
+
+
+def encode_delta(value, previous, bits):
+    # Low bits select unchanged, zero, a fixed-width value, or a signed
+    # Elias gamma offset. Use the offset only when it costs fewer bits.
+    if value == previous:
+        return 0, 1
+    if value == 0:
+        return 1, 2
+    delta = value - previous
+    offset = 2 * delta if delta >= 0 else -2 * delta - 1
+    exponent = offset.bit_length() - 1
+    if 2 * exponent + 1 >= bits:
+        return 3 | (value << 3), 3 + bits
+    gamma = (1 << exponent) | ((offset - (1 << exponent)) << (exponent + 1))
+    return 7 | (gamma << 3), 4 + 2 * exponent
+
+
+def remap_policy_row(refs, width, mask, children):
+    if 0 in children:
+        raise ValueError("explicit policy children must be positive")
+    values = iter(children)
+    try:
+        return tuple(refs[next(values)] if mask >> field & 1 else 0
+                     for field in range(width))
+    except KeyError as error:
+        raise ValueError("policy child does not advance the field order") from error
+
+
+def emit_delta_chunks(data, has_default, chunk_rows):
+    terminals, root, layers = policy_layers(data)
+    refs = {ref: ref for ref in range(terminals + 1)}
+    print('''import CertificateReset
+
+namespace A284516ResetPolicy
+open CertificateReset DiagramPreimage
+
+private def readGamma : Nat → Nat → Nat → Nat × Nat
+  | 0, _, data => (1, data)
+  | fuel + 1, scale, data =>
+    if data % 2 = 1 then
+      (scale + data / 2 % scale, data / (2 * scale))
+    else readGamma fuel (2 * scale) (data / 2)
+
+private def readChildren (base bits : Nat) :
+    Nat → Nat → List Nat → List Nat × Nat
+  | 0, data, _ => ([], data)
+  | width + 1, data, prior =>
+    let previous := prior.headD 0
+    let (value, rest) :=
+      if data % 2 = 0 then (previous, data / 2)
+      else if data % 4 = 1 then (0, data / 4)
+      else if data % 8 = 3 then (data / 8 % base, data / (8 * base))
+      else
+        let (offset, tail) := readGamma (bits + 1) 1 (data / 8)
+        (if offset % 2 = 0 then previous + offset / 2 else previous - (offset + 1) / 2, tail)
+    let (children, tail) := readChildren base bits width rest prior.tail
+    (value :: children, tail)
+
+private def readRows (digit : Fin 10) (base bits : Nat) :
+    Nat → Nat → List Nat → Array PolicyRow → Array PolicyRow
+  | 0, _, _, rows => rows
+  | count + 1, data, prior, rows =>
+    let (children, rest) := readChildren base bits (digitWidth digit.val) data prior
+    readRows digit base bits count rest children (rows.push ⟨digit, children.toArray⟩)
+
+private def readBlock (digit : Fin 10) (bits count data : Nat) :
+    Option (Array PolicyRow) :=
+  some (readRows digit (2 ^ bits) bits count data [] #[])
+''')
+    names = []
+    for digit in reversed(range(10)):
+        width = 2 * digit + 3
+        bits = (len(refs) - 1).bit_length()
+        rows = sorted((remap_policy_row(refs, width, mask, children), ref)
+                      for ref, mask, children in layers[digit])
+        for first in range(0, len(rows), chunk_rows):
+            block = rows[first:first + chunk_rows]
+            packed = used = 0
+            prior = (0,) * width
+            for row, ref in block:
+                refs[ref] = len(refs)
+                for value, previous in zip(row, prior):
+                    token, length = encode_delta(value, previous, bits)
+                    packed |= token << used
+                    used += length
+                prior = row
+            name = f"chunk{len(names)}"
+            names.append(name)
+            print(f"def {name} (_ : Unit) := readBlock {digit} {bits} {len(block)} {packed:#x}")
+    emit_policy_root(names, refs[root], has_default)
 
 
 if __name__ == "__main__":
@@ -171,10 +271,16 @@ if __name__ == "__main__":
     parser.add_argument("certificate", type=Path, help="output of an ascending policy export")
     parser.add_argument("--with-default", action="store_true",
                         help="read output from --export-reset-policy-overrides")
-    parser.add_argument("--chunk-rows", type=int, help="encode independently loadable blocks of rows")
+    blocks = parser.add_mutually_exclusive_group()
+    blocks.add_argument("--chunk-rows", type=int, help="encode independently loadable blocks of rows")
+    blocks.add_argument("--delta-rows", type=int, help="encode blocks as numeric row differences")
     args = parser.parse_args()
     data = args.certificate.read_bytes()
-    if args.chunk_rows is None:
+    if args.delta_rows is not None:
+        if args.delta_rows < 1:
+            parser.error("--delta-rows must be positive")
+        emit_delta_chunks(data, args.with_default, args.delta_rows)
+    elif args.chunk_rows is None:
         emit(data, args.with_default)
     elif args.chunk_rows < 1:
         parser.error("--chunk-rows must be positive")
