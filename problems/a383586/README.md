@@ -2237,8 +2237,9 @@ Append the replay fragments in descending order for minima
 [690](DepthEightReplay690.lean), [680](DepthEightReplay680.lean),
 [670](DepthEightReplay670.lean), [660](DepthEightReplay660.lean),
 [650](DepthEightReplay650.lean), [640](DepthEightReplay640.lean),
-[630](DepthEightReplay630.lean), and [620](DepthEightReplay620.lean). These
-cover minima 620–699, leaving minima 1 through 619.
+[630](DepthEightReplay630.lean), [620](DepthEightReplay620.lean), and
+[610](DepthEightReplay610.lean). These cover minima 610–699, leaving
+minima 1 through 609.
 
 [DepthEightGapWitness.lean](DepthEightGapWitness.lean) rules out diameter at
 most eight at total 29,984. Lean checked the witness `(23, 886, 948, 28127)`,
