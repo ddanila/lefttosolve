@@ -113,6 +113,14 @@ def prefix_pack(index_data, chunk_bytes=128):
     streams = ([blocks] if isinstance(blocks, str)
                else [stream for index in blocks for stream in index])
     raw = [b64decode(stream) for stream in streams]
+    tree, streams_encoded = prefix_encode(raw, chunk_bytes)
+    packed = iter(streams_encoded)
+    encoded = next(packed) if isinstance(blocks, str) else [[next(packed) for _ in row] for row in blocks]
+    return {**index_data, "tree": tree, "tree_bits": hex(prefix_tree_bits(tree)[0]),
+            "blocks": encoded}
+
+
+def prefix_encode(raw, chunk_bytes):
     frequencies = Counter(byte for stream in raw for byte in stream)
     queue = [(count, order, byte) for order, (byte, count) in enumerate(sorted(frequencies.items()))]
     heapq.heapify(queue)
@@ -146,20 +154,73 @@ def prefix_pack(index_data, chunk_bytes=128):
             result.append([len(chunk), hex(packed)])
         return result
 
-    packed = iter(map(pack_chunks, raw))
-    encoded = next(packed) if isinstance(blocks, str) else [[next(packed) for _ in row] for row in blocks]
-    return {**index_data, "tree": tree, "tree_bits": hex(prefix_tree_bits(tree)[0]),
-            "blocks": encoded}
+    return tree, list(map(pack_chunks, raw))
+
+
+def pack_dictionary(indexes, block_slots):
+    distinct = sorted(set(indexes))
+    ref = {index: number for number, index in enumerate(distinct)}
+    frequency = Counter(row for index in distinct for row in index)
+    dictionary = sorted((row for row, count in frequency.items() if count > 1),
+                        key=lambda row: (-frequency[row], row))
+    row_ids = {row: number + 1 for number, row in enumerate(dictionary)}
+
+    def put_row(output, row):
+        put_varint(output, len(row))
+        previous = 0
+        for target in row:
+            put_varint(output, target - previous)
+            previous = target
+
+    dictionary_bytes = []
+    for offset in range(0, len(dictionary), block_slots):
+        output = bytearray()
+        for row in dictionary[offset:offset + block_slots]:
+            put_row(output, row)
+        dictionary_bytes.append(output)
+
+    index_bytes = []
+    for index in distinct:
+        blocks = []
+        for offset in range(0, len(index), block_slots):
+            output = bytearray()
+            for row in index[offset:offset + block_slots]:
+                token = row_ids.get(row, 0)
+                put_varint(output, token)
+                if token == 0:
+                    put_row(output, row)
+            blocks.append(output)
+        index_bytes.append(blocks)
+
+    tree, streams = prefix_encode(dictionary_bytes + [b for blocks in index_bytes for b in blocks], 128)
+    encoded = iter(streams)
+    return {
+        "lengths": [len(index) for index in distinct],
+        "index_ids": [ref[index] for index in indexes],
+        "block_slots": block_slots,
+        "tree_bits": hex(prefix_tree_bits(tree)[0]),
+        "dictionary_size": len(dictionary),
+        "dictionary": [next(encoded) for _ in dictionary_bytes],
+        "blocks": [[next(encoded) for _ in index] for index in index_bytes],
+    }
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("certificate", type=Path)
     parser.add_argument("--block-slots", type=int)
-    parser.add_argument("--prefix", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--prefix", action="store_true")
+    mode.add_argument("--dictionary", action="store_true")
     args = parser.parse_args()
     if args.block_slots is not None and args.block_slots < 1:
         parser.error("--block-slots must be positive")
     layers, root = decode(args.certificate.read_bytes())
-    data = pack_indexes(closure_indexes(layers, root), args.block_slots)
-    print(json.dumps(prefix_pack(data) if args.prefix else data, separators=(",", ":")))
+    indexes = closure_indexes(layers, root)
+    if args.dictionary:
+        data = pack_dictionary(indexes, args.block_slots or 64)
+    else:
+        data = pack_indexes(indexes, args.block_slots)
+        if args.prefix:
+            data = prefix_pack(data)
+    print(json.dumps(data, separators=(",", ":")))

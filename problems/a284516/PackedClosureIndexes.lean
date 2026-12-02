@@ -121,6 +121,41 @@ def decodePrefix (lengths : List Nat) (tree : PrefixTree)
     (chunks : List (Nat × Nat)) : Option (Array PairIndex) :=
   decodeBytes lengths (chunks.flatMap fun (size, bits) => readPrefixChunk tree size bits [])
 
+private def prefixBytes (tree : PrefixTree) (chunks : List (Nat × Nat)) : List Nat :=
+  chunks.flatMap fun (size, bits) => readPrefixChunk tree size bits []
+
+private def readTargets : Nat → Nat → List Nat → List Nat → Option (List Nat × List Nat)
+  | 0, _, bytes, targets => some (targets.reverse, bytes)
+  | count + 1, previous, bytes, targets => do
+    let (delta, rest) ← varint bytes 0 1
+    let next := previous + delta
+    readTargets count next rest (next :: targets)
+
+private def readDeltaRow (bytes : List Nat) : Option (List Nat × List Nat) := do
+  let (count, rest) ← varint bytes 0 1
+  readTargets count 0 rest []
+
+private def readRowBlock (read : List Nat → Option (List Nat × List Nat)) :
+    Nat → List Nat → PairIndex → Option PairIndex
+  | 0, bytes, rows => if bytes.isEmpty then some rows else none
+  | count + 1, bytes, rows => do
+    let (row, rest) ← read bytes
+    readRowBlock read count rest (rows.push row)
+
+def decodeDictionary (size : Nat) (tree : PrefixTree) (chunks : List (Nat × Nat)) :
+    Option PairIndex :=
+  readRowBlock readDeltaRow size (prefixBytes tree chunks) #[]
+
+/-- Each slot is either an inline target list or a reference to a shared list. -/
+def decodeDictionaryBlock (size : Nat) (tree : PrefixTree) (chunks : List (Nat × Nat))
+    (lookup : Nat → Option (List Nat)) : Option PairIndex :=
+  readRowBlock (fun bytes => do
+    let (tag, rest) ← varint bytes 0 1
+    if tag = 0 then readDeltaRow rest
+    else
+      let targets ← lookup (tag - 1)
+      return (targets, rest)) size (prefixBytes tree chunks) #[]
+
 /-- The identifiers are stored in digit order, with depths descending
 from ten to zero for each digit. Missing entries give empty indexes. -/
 def scheduled (indexes : Array PairIndex) (ids : Array Nat)

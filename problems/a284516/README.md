@@ -1400,3 +1400,16 @@ run took 36.81 seconds at 2,287,908 KiB peak RSS and used only
 `propext` and `Quot.sound`. Executable Lean also accepted all 100
 digit/layer combinations using the fixed-block checker. The full
 kernel schedule still needs independently loadable packed indexes.
+
+The `--dictionary` encoder shares repeated target lists across all
+42 distinct indexes. Each index block is independently loadable
+and refers to fixed-width dictionary blocks or carries inline delta
+lists. The full Lean round trip reproduced every index. The kernel
+decoded the largest 64-slot index block with the shared dictionary
+in 20.56 seconds at 1,512,640 KiB peak RSS. The smallest full block
+checked in 1.69 seconds at 843,852 KiB RSS.
+
+The generated dictionary and index literals occupy 111,293 bytes
+before the tree, checker, and layout proofs. That is smaller than
+the independently compressed prefix blocks, but the complete
+assembly still exceeds the source limit in this format.
