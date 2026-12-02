@@ -16,7 +16,6 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
-| A110128 | Order-24 recurrence for permutations avoiding distance-two adjacencies | [Statement #117346](https://github.com/lefttosolve2/open-math-agents/pull/117346) merged. The transcribed operator vanishes on all 576 available windows of the [OEIS b-file](https://oeis.org/A110128/b110128.txt). A later check found [reduction PR #166465](https://github.com/lefttosolve2/open-math-agents/pull/166465) open. Recheck its scope before picking this problem. Inclusion–exclusion on forbidden position edges splits into runs in the two parity paths. [Spahn–Zeilberger](https://ecajournal.haifa.ac.il/Volume2023/ECA2023_S2A10.pdf) give a finite-sum approach but do not prove this operator. The [finite-sum audit](problems/a110128/README.md) gives a direct counting proof and matches OEIS through size 18. A recurrence certificate is still needed. |
 | A284516 | Every intrinsically possible number occurs in the digit-gap sequence | No competing PR found. The source shows that a locally legal choice may have no continuation. A uniform argument about lexicographic infinite extensions is needed |
 | A277623 | Every intrinsically possible odd term occurs | All nine digit-debt states occur at least twice at odd boundaries in the first 250 million terms. Infinitely many visits at those boundaries remain to be proved. See [audit](problems/a277623/README.md) |
 | A309387, A309389 | Odd prime fixed points for a sufficiently large triangular scaling prime | The two entries state the same conjecture. A deadline bound proves all eligible primes below 2p+3 are fixed and isolates the only possible blockers above that range. See [audit](problems/a309389/README.md) |
@@ -28,6 +27,7 @@ Kept so they are not screened twice.
 
 | Problem | Reason |
 | --- | --- |
+| A110128 | Active [reduction PR #166465](https://github.com/lefttosolve2/open-math-agents/pull/166465) narrows the target to existence of a nonzero recurrence of order at most 33 and coefficient degree at most ten, together with a finite-fit propagation certificate and nine initial windows. The existence step remains open. [Counting and numerical audit](problems/a110128/README.md) |
 | A343328 | An answer linked from OEIS proves the recurrence using complementary subset-sum gaps |
 | A295089 | The referenced coloring sequence does not specify the equivalence or coloring restriction needed to recover its terms |
 | A354749, A354753, A353239, A359799, A379044 | Open proof or statement PRs found during screening |
