@@ -2221,7 +2221,7 @@ coverage for minima 1 through 709.
 709. Append it after the high-range fragment. The remaining coverage is
 minima 1 through 699.
 
-Append [DepthEightReplay690.lean](DepthEightReplay690.lean) in that order to extend coverage through minima 690–699.
+Append [DepthEightReplay690.lean](DepthEightReplay690.lean) to extend coverage through minima 690–699.
 The remaining coverage is minima 1 through 689.
 
 [DepthEightGapWitness.lean](DepthEightGapWitness.lean) rules out diameter at
@@ -2269,7 +2269,7 @@ six Lean-verified initial-pour branches and their assembly. The theorem
 requiring more than eight pours.
 
 The eight-pour entries in the [symbolic certificate build list](depth-seven-family-one/modules.txt)
-include both checked root nodes and the first 1,376 checked nodes of the
+include both checked root nodes and the first 1,408 checked nodes of the
 first witness family. The family soundness theorem requires all retained
 nodes to pass.
 
