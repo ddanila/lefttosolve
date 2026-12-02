@@ -104,4 +104,74 @@ theorem resetWords_of_cover (domain : Set Context) (words : List (List (Fin 10))
   obtain ⟨word, present, accepted⟩ := cover _ live
   exact ⟨word, bounds word present, (accepts_forWord word _).mp accepted⟩
 
+/-- A token gives the number of suffix levels to pop, a digit to prepend,
+and whether to retain the resulting word. -/
+private def decodeSuffixes : List Nat → List (Fin 10) → Option (List (List (Fin 10)))
+  | [], _ => some []
+  | token :: rest, current =>
+    let pops := token / 20
+    let digit : Fin 10 := ⟨token / 2 % 10, Nat.mod_lt _ (by decide)⟩
+    let next := digit :: current.drop pops
+    if pops ≤ current.length ∧ next.length ≤ 25 then do
+      let words ← decodeSuffixes rest next
+      return if token % 2 = 1 then next :: words else words
+    else none
+
+def decodeSuffixTree (keepEmpty : Bool) (tokens : List Nat) : Option (List (List (Fin 10))) := do
+  let words ← decodeSuffixes tokens []
+  return if keepEmpty then [] :: words else words
+
+private theorem decodeSuffixes_bounded (tokens : List Nat) (current : List (Fin 10))
+    (words : List (List (Fin 10))) (pass : decodeSuffixes tokens current = some words) :
+    ∀ word ∈ words, word.length ≤ 25 := by
+  induction tokens generalizing current words with
+  | nil =>
+    change some [] = some words at pass
+    cases pass
+    simp
+  | cons token rest ih =>
+    let pops := token / 20
+    let digit : Fin 10 := ⟨token / 2 % 10, Nat.mod_lt _ (by decide)⟩
+    let next := digit :: current.drop pops
+    change (if pops ≤ current.length ∧ next.length ≤ 25 then
+      (do
+        let tail ← decodeSuffixes rest next
+        pure (if token % 2 = 1 then next :: tail else tail))
+      else none) = some words at pass
+    split at pass
+    · rename_i valid
+      cases lower : decodeSuffixes rest next with
+      | none => simp [lower] at pass
+      | some kept =>
+        have bounded := ih next kept lower
+        simp only [lower] at pass
+        split at pass
+        · change some (next :: kept) = some words at pass
+          cases pass
+          intro word member
+          rcases List.mem_cons.mp member with rfl | inTail
+          · exact valid.2
+          · exact bounded word inTail
+        · change some kept = some words at pass
+          exact Option.some.inj pass ▸ bounded
+    · contradiction
+
+theorem decodeSuffixTree_bounded (keepEmpty : Bool) (tokens : List Nat)
+    (words : List (List (Fin 10))) (pass : decodeSuffixTree keepEmpty tokens = some words) :
+    ∀ word ∈ words, word.length ≤ 25 := by
+  unfold decodeSuffixTree at pass
+  cases decoded : decodeSuffixes tokens [] with
+  | none => simp [decoded] at pass
+  | some kept =>
+    have bounded := decodeSuffixes_bounded tokens [] kept decoded
+    cases keepEmpty
+    · simp [decoded] at pass
+      exact pass ▸ bounded
+    · simp [decoded] at pass
+      rw [← pass]
+      intro word member
+      rcases List.mem_cons.mp member with rfl | inTail
+      · decide
+      · exact bounded word inTail
+
 end ResetBoxes

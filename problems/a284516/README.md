@@ -1477,3 +1477,15 @@ with the reachable domain and verified that their union covers the
 same count as the compact reset replay. This run took 22.59 seconds
 at 678,108 KiB peak RSS. The product cover remains too large to
 submit directly and its concrete inclusion still needs a Lean proof.
+
+The maximal products' reset words share a suffix tree with
+57,409 nonempty nodes. A traversal token records how many levels
+to pop, which digit to prepend, and whether to retain the word.
+The complete token stream takes 58,125 varint bytes before text
+encoding. The measurement including the live-set coverage check
+took 22.61 seconds at 683,860 KiB peak RSS. Lean now decodes the
+token representation and proves that every accepted word has
+length at most 25. Kernel examples verified a stack pop and
+rejected both a pop beyond the stack and a word longer than 25.
+The full encoded witness and its concrete live-set inclusion
+are still unchecked in the kernel.

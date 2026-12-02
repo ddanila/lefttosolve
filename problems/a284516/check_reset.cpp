@@ -202,6 +202,34 @@ struct RankDiagram {
     }
 };
 
+std::vector<unsigned> encode_reset_words(const std::vector<State> &steps,
+                                         const std::vector<bool> &selected) {
+    auto keep = selected;
+    std::vector<std::array<std::uint32_t, count>> children(steps.size());
+    for (std::size_t id = steps.size(); --id > 0;) {
+        if (!keep[id]) continue;
+        const auto parent = steps[id] >> 4;
+        const auto digit = steps[id] & 15;
+        keep[parent] = true;
+        children[parent][digit] = id;
+    }
+
+    std::vector<unsigned> tokens;
+    unsigned previous_depth = 0;
+    auto visit = [&](auto &&recurse, std::uint32_t parent, unsigned depth) -> void {
+        for (unsigned digit = 0; digit < count; ++digit) {
+            const auto child = children[parent][digit];
+            if (!child) continue;
+            const auto popped = previous_depth + 1 - depth;
+            tokens.push_back(20 * popped + 2 * digit + unsigned(selected[child]));
+            previous_depth = depth;
+            recurse(recurse, child, depth + 1);
+        }
+    };
+    visit(visit, 0, 1);
+    return tokens;
+}
+
 bool measure_reset_words(const std::vector<State> &states,
                          const std::unordered_map<State, std::uint32_t> &index,
                          const std::vector<std::uint32_t> &rank,
@@ -212,6 +240,7 @@ bool measure_reset_words(const std::vector<State> &states,
     std::unordered_map<State, std::uint32_t> suffixes;
     using Box = std::array<unsigned, count>;
     std::vector<Box> boxes(1);
+    std::vector<State> steps{0};
     boxes[0].fill(1);
     boxes[0][0] = 2;
     for (auto source : returning) {
@@ -235,6 +264,7 @@ bool measure_reset_words(const std::vector<State> &states,
                     }
                 }
                 boxes.push_back(permitted);
+                steps.push_back(key);
             }
             break;
         }
@@ -261,6 +291,15 @@ bool measure_reset_words(const std::vector<State> &states,
         if (!covered) maximal.push_back(box);
     }
     std::printf("maximal product sets: %zu\n", maximal.size());
+    const std::set<Box> retained(maximal.begin(), maximal.end());
+    std::vector<bool> selected;
+    selected.reserve(boxes.size());
+    for (const auto &box : boxes) selected.push_back(retained.contains(box));
+    const auto tokens = encode_reset_words(steps, selected);
+    std::size_t bytes = 0;
+    for (auto token : tokens) bytes += 1 + (token >= 128);
+    std::printf("shared suffix tree: %zu nonempty nodes, %zu varint bytes\n",
+                tokens.size(), bytes);
     Diagram products;
     auto domain = reachable_diagram(products, states);
     auto live = domain;
@@ -290,7 +329,6 @@ bool measure_reset_words(const std::vector<State> &states,
     std::printf("product cover of the live set: %s (%zu retained diagram rows)\n",
                 included ? "verified" : "failed", nodes);
     return included;
-
 }
 
 int main(int argc, char **argv) {
