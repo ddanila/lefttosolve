@@ -361,3 +361,14 @@ It would occupy 171,776 bytes in Base64 before surrounding Lean
 source. The replay passed in 4.34 seconds at 158,044 KiB RSS.
 The reader rejected both a truncated file and a file with trailing
 data. The C++ replay leaves the kernel implementation outstanding.
+
+[ResetCriterion.lean](ResetCriterion.lean) verifies the logical step
+after the finite set inclusion is certified. It identifies the
+ten predecessor rounds with paths of length ten, shows that each
+state in the reset set has a path within the corresponding bound,
+and lifts the inclusion to every position of an infinite legal
+walk. Lean 4.33.1 checked the file with no placeholders. The axioms
+reported for the final theorem were `propext` and `Quot.sound`.
+This file assumes the finite set inclusion. Certifying that
+inclusion from the diagram and connecting the walk to the decimal
+statement remain outstanding.
