@@ -1,0 +1,97 @@
+import DiagramPreimage
+import ResetCriterion
+
+namespace CertificateReset
+
+open DiagramPreimage DiagramPreimage.Replay
+
+def Step (source dest : Context) : Prop :=
+  ∃ chosen : Fin 10, move (digitFieldMap chosen) source = some dest
+
+theorem live_iff (domain : Set Context) (n : ℕ) (state : Context) :
+    levelMeaning false domain domain n state ↔
+      state ∈ ResetCriterion.exactLevels Step domain n := by
+  induction n generalizing state with
+  | zero => rfl
+  | succ n ih =>
+    simp only [levelMeaning, Bool.false_eq_true, false_and, false_or, ih]
+    change (_ ∧ ∃ (chosen : Fin 10) (dest : Context), _ ∧ _) ↔
+      (_ ∧ ∃ dest : Context, Step state dest ∧ _)
+    constructor
+    · rintro ⟨member, chosen, dest, edge, live⟩
+      exact ⟨member, dest, ⟨chosen, edge⟩, live⟩
+    · rintro ⟨member, dest, ⟨chosen, edge⟩, live⟩
+      exact ⟨member, chosen, dest, edge, live⟩
+
+theorem reset_iff (domain : Set Context) (n : ℕ) (state : Context) :
+    levelMeaning true domain (· = zeroFields 10) n state ↔
+      state ∈ ResetCriterion.resetLevels Step domain (zeroFields 10) n := by
+  induction n generalizing state with
+  | zero => rfl
+  | succ n ih =>
+    simp only [levelMeaning, true_and, ih]
+    change (_ ∨ (_ ∧ ∃ (chosen : Fin 10) (dest : Context), _ ∧ _)) ↔
+      (_ ∨ (_ ∧ ∃ dest : Context, Step state dest ∧ _))
+    exact or_congr Iff.rfl (and_congr Iff.rfl ⟨
+      fun ⟨chosen, dest, edge, reset⟩ => ⟨dest, ⟨chosen, edge⟩, reset⟩,
+      fun ⟨dest, ⟨chosen, edge⟩, reset⟩ => ⟨chosen, dest, edge, reset⟩⟩)
+
+theorem reset_of_verified (domain : Set Context) (verified : VerifiedReset domain)
+    (walk : ℕ → Context) (initial : walk 0 = zeroFields 10)
+    (legal : ∀ i, Step (walk i) (walk (i + 1))) (i : ℕ) :
+    ∃ length ≤ 25, ResetCriterion.Path Step length (walk i) (zeroFields 10) := by
+  apply ResetCriterion.reset_of_inclusion Step domain (zeroFields 10) verified.1
+    (fun s t member ⟨chosen, move⟩ => verified.2.1 chosen s t move member) 10 25 _ walk initial legal i
+  intro state live
+  exact (reset_iff domain 25 state).mp (verified.2.2 state ((live_iff domain 10 state).mpr live))
+
+theorem reset_of_check (bytes : ByteArray) (accepted : check bytes = true)
+    (walk : ℕ → Context) (initial : walk 0 = zeroFields 10)
+    (legal : ∀ i, Step (walk i) (walk (i + 1))) (i : ℕ) :
+    ∃ length ≤ 25, ResetCriterion.Path Step length (walk i) (zeroFields 10) := by
+  obtain ⟨tables, root, _, verified⟩ := check_sound bytes accepted
+  exact reset_of_verified {state | tables.eval root state = true} verified walk initial legal i
+
+/-- Execute a word of decimal digits from an existing context. -/
+def follow : List (Fin 10) → Context → Option Context
+  | [], source => some source
+  | digit :: rest, source => do
+    let next ← move (digitFieldMap digit) source
+    follow rest next
+
+theorem path_iff_word (n : ℕ) (source target : Context) :
+    ResetCriterion.Path Step n source target ↔
+      ∃ word, word.length = n ∧ follow word source = some target := by
+  induction n generalizing source with
+  | zero =>
+    constructor
+    · intro same
+      exact ⟨[], rfl, congrArg some same⟩
+    · rintro ⟨word, length, result⟩
+      cases word with
+      | nil => exact Option.some.inj result
+      | cons digit rest => simp at length
+  | succ n ih =>
+    constructor
+    · rintro ⟨next, ⟨digit, edge⟩, path⟩
+      obtain ⟨rest, length, result⟩ := (ih next).mp path
+      exact ⟨digit :: rest, congrArg Nat.succ length, by simpa [follow, edge] using result⟩
+    · rintro ⟨word, length, result⟩
+      cases word with
+      | nil => simp at length
+      | cons digit rest =>
+        cases edge : move (digitFieldMap digit) source with
+        | none => simp [follow, edge] at result
+        | some next =>
+          exact ⟨next, ⟨digit, edge⟩, (ih next).mpr
+            ⟨rest, Nat.succ.inj length, by simpa [follow, edge] using result⟩⟩
+
+theorem reset_word_of_check (bytes : ByteArray) (accepted : check bytes = true)
+    (walk : ℕ → Context) (initial : walk 0 = zeroFields 10)
+    (legal : ∀ i, Step (walk i) (walk (i + 1))) (i : ℕ) :
+    ∃ word, word.length ≤ 25 ∧ follow word (walk i) = some (zeroFields 10) := by
+  obtain ⟨n, bound, path⟩ := reset_of_check bytes accepted walk initial legal i
+  obtain ⟨word, length, result⟩ := (path_iff_word n _ _).mp path
+  exact ⟨word, length ▸ bound, result⟩
+
+end CertificateReset

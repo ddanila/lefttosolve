@@ -696,3 +696,11 @@ full certificate in 11.89 seconds with 218,040 KiB peak RSS and
 rejected both truncated and trailing-byte inputs. Kernel evaluation
 of the concrete certificate and the final link to greedy coverage
 remain to be checked.
+
+[CertificateReset.lean](CertificateReset.lean) connects the byte
+checker to the general reset criterion. If the checker accepts,
+every position on an infinite legal walk from the reset context has
+a word of at most twenty-five decimal digits that returns it there.
+Lean 4.33.1 checked the result with only standard axioms. The module
+imports `DiagramPreimage` and `ResetCriterion`; build their object
+files and add them to Lean's module search path before checking it.
