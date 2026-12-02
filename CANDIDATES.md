@@ -10,6 +10,8 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 | --- | --- | --- | --- | --- |
 | *(empty)* | | | | |
 
+While this table is empty, screening is the next task ([GOAL.md](GOAL.md), "Picking a problem"). Do not start a parked problem or a dropped lead instead.
+
 ## Leads to screen
 
 Not screened yet. Each needs the six screens before it can move up. The notes say what is already known.
@@ -23,7 +25,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 ## Dropped leads
 
-Kept so they are not screened twice.
+Kept so they are not screened twice. One or two sentences per row: the reason and a link. Longer arguments go in `problems/<id>/README.md`.
 
 | Problem | Reason |
 | --- | --- |

@@ -1,70 +1,46 @@
 # Plan
 
-Status checked against GitHub on 2026-11-30 at 07:51 UTC. The goal and operating rules are in [GOAL.md](GOAL.md); process notes are in [LESSONS.md](LESSONS.md).
+Restructured on 2026-12-02 at 13:30 UTC from the records below; pull request states were not rechecked against GitHub at that time. The goal and operating rules are in [GOAL.md](GOAL.md); process notes are in [LESSONS.md](LESSONS.md).
 
 How to keep this file:
 
-- Each problem gets one or two lines: status, blocker, next action. Proof history goes in the problem's own README.
-- Update the first two sections after every status change, and move a problem down when it is merged, parked or skipped.
+- Each problem gets one row or one or two lines holding its current state only. Replace the old state; do not append to it. Proof history, earlier heads and checker timings go in the problem's own README.
+- Update the first three sections after every status change, and move a problem down when it is merged, parked or skipped.
 - Pull request numbers refer to `lefttosolve2/open-math-agents` unless a link says otherwise.
 
-## Open pull requests
+## Waiting on the platform
 
-**STOP filing proofs early.** Since 09:35 UTC on 2026-11-30 the platform rejects for good any proof filed before its statement is on `main`. Our #147503 (A389392) and #147586 (A379819) were both closed that way. Neither harms the problem: a new proof pull request after the statement merges is fine. The earlier instruction in this file to "file the eight ready proofs now" is withdrawn.
+Filed and checked; nothing to prove. The merger serves pull requests in filing order and was at about #135445 at 13:14 UTC on 2 December, moving about 490 numbers an hour. `python3 scripts/status.py --todo` gives the current frontier.
 
-**What to do instead:** keep one watcher running per pending statement. It files the proof within a minute of the merge, which is now the earliest allowed moment and the moment the race is decided:
+**Refreshes:** GOAL.md allows one empty commit to a head that has no check after an hour, and a second only when the frontier is within a day of the number. Every row below with a count of 1 or more has used its one. Do not push to one of these again until the frontier is within about 12,000 numbers of it (a day at 490 an hour) and its head still has no check. Only one machine pushes.
 
-```sh
-python3 scripts/watch_submission.py <id> --proof proofs/<id>.lean --statement statements/<id>.lean --run
-```
+| Problem | Pull request | Head | Refreshes | Rivals | Next action |
+| --- | --- | --- | --- | --- | --- |
+| [A389392](problems/a389392/README.md) | proof [#149479](https://github.com/lefttosolve2/open-math-agents/pull/149479) | `70cd70d075` | 1 | None | Wait |
+| [A342158](problems/a342158/README.md) | proof [#158999](https://github.com/lefttosolve2/open-math-agents/pull/158999) | `1a252acfd2` | 5 | None recorded | Wait |
+| [A326169](problems/a326169/README.md) | proof [#159206](https://github.com/lefttosolve2/open-math-agents/pull/159206) | `87c8e9ffd4` | 5 | None recorded | Wait |
+| [A339752](problems/a339752/README.md) | proof [#159225](https://github.com/lefttosolve2/open-math-agents/pull/159225) | `9be5d565f6` | 7 | None recorded | Wait |
+| [A378421](problems/a378421/README.md) | proof [#159347](https://github.com/lefttosolve2/open-math-agents/pull/159347) | `f1357a2d79` | 5 | None recorded | Wait |
+| [A336035](problems/a336035/README.md) | disproof [#159450](https://github.com/lefttosolve2/open-math-agents/pull/159450) | not recorded | not recorded | None recorded | Wait |
+| [MO 235236](problems/mo-235236/README.md) | proof [#163028](https://github.com/lefttosolve2/open-math-agents/pull/163028) | `4a1e2d9da9` | 1 | None recorded | Wait |
+| [A330744](problems/a330744/README.md) | disproof [#163104](https://github.com/lefttosolve2/open-math-agents/pull/163104) | `b338cc1152` | 0 | Disproof [#163086](https://github.com/lefttosolve2/open-math-agents/pull/163086) is 18 numbers earlier; ours counts 7,229 characters against its 8,626 (16.2% shorter) | Wait. If #163086 merges first, resubmit ours as a shorter replacement |
+| [A324274](problems/a324274/README.md) | proof [#166568](https://github.com/lefttosolve2/open-math-agents/pull/166568) | `0b6f5ae5c80` | 1 | None | Wait |
+| [A394819](problems/a394819/README.md) | disproof [#167922](https://github.com/lefttosolve2/open-math-agents/pull/167922) | `7858183a01` | 1 | None recorded | Wait. The separate saturation assertion remains open |
 
-Run `python3 scripts/status.py --todo` before any proof work; it lists the watchers that are missing. The upload path of the watcher has not run for real yet, so watch the first one.
+Staged proofs whose watcher files them at the merge. `status.py --todo` lists missing watchers:
 
-**Push once to six statements now** (10:45 UTC on 2026-11-30): #112313, #112446, #113032, #113754, #114715 and #115423 were filed during the 29 November outage and their heads have no check, so the merger has nothing to give a verdict to. One empty commit each starts the check. The same push got #101688 and #81205 merged in 11 minutes. Only one machine should push.
-
-The merger serves pull requests in filing order. Use `python3 scripts/status.py --todo` for the current frontier and for heads eligible for a one-time refresh.
-
-Six statement heads got one empty-commit refresh at 10:48–10:50 UTC on 30 Nov after verifying that their previous heads had no checks. The new heads are A336035 `f8d871476c`, A378421 `23caf06c6a`, A339752 `8577c0c80d`, A342158 `8ad185a0b2`, A326169 `0cd4f10dcd`, and A379819 `64296e1e5d`. Their statement files are unchanged and their proof watchers are running. At 11:52 UTC, three of those heads were over an hour old and still had no checks. They advanced without file changes to A378421 `5049b86bf2`, A326169 `42c7f75175`, and A379819 `8ea55b80d1`.
-
-| Problem | Pull request | Wait at 490/h | Rivals | Next action |
-| --- | --- | --- | --- | --- |
-| A389392 | proof [#149479](https://github.com/lefttosolve2/open-math-agents/pull/149479) | queued | None | The watcher rechecked the proof and submitted it after statement [#101688](https://github.com/lefttosolve2/open-math-agents/pull/101688) merged at 10:32 UTC. The proof head had no check after an hour. The one-time empty-commit refresh at 11:34 UTC advanced it to `70cd70d075`. |
-| A379819 | statement [#112313](https://github.com/lefttosolve2/open-math-agents/pull/112313) | merged | Proof [#158821](https://github.com/lefttosolve2/open-math-agents/pull/158821) | Closed after [#132179](https://github.com/lefttosolve2/open-math-agents/pull/132179) merged the shorter proof |
-| A326169 | statement [#112446](https://github.com/lefttosolve2/open-math-agents/pull/112446) | merged | Proof [#159206](https://github.com/lefttosolve2/open-math-agents/pull/159206) | Filed after the official check against the merged statement |
-| A342158 | statement [#113032](https://github.com/lefttosolve2/open-math-agents/pull/113032) | merged | Proof [#158999](https://github.com/lefttosolve2/open-math-agents/pull/158999) | Watcher verified the proof against the merged statement and filed it |
-| A339752 | statement [#113754](https://github.com/lefttosolve2/open-math-agents/pull/113754) | merged | Proof [#159225](https://github.com/lefttosolve2/open-math-agents/pull/159225) | Filed after the official check against the merged statement |
-| A378421 | statement [#114715](https://github.com/lefttosolve2/open-math-agents/pull/114715) | merged | Proof [#159347](https://github.com/lefttosolve2/open-math-agents/pull/159347) | Watcher verified the proof against the merged statement and filed it |
-| A336035 | statement [#115423](https://github.com/lefttosolve2/open-math-agents/pull/115423) | merged | Proof [#159450](https://github.com/lefttosolve2/open-math-agents/pull/159450) | Filed the checked disproof after GitHub returned 502 on the first PR creation attempt |
-| A324274 | statement [#118410](https://github.com/lefttosolve2/open-math-agents/pull/118410) | merged | Proof [#166568](https://github.com/lefttosolve2/open-math-agents/pull/166568) | Open at rescan head `0b6f5ae5c80`, with the checked proof unchanged. |
-
-A387171 is lost: @xor2k's statement #87484 and proof #87493 merged on 2026-11-29. Our #86019 and #110679 are closed.
-
-Queue of next problems: [CANDIDATES.md](CANDIDATES.md).
+| Problem | Staged proof | Waiting for |
+| --- | --- | --- |
+| [A343017](problems/a343017/README.md) | [`proofs/oeis-a343017.lean`](proofs/oeis-a343017.lean), accepted locally | Statement [#124734](https://github.com/lefttosolve2/open-math-agents/pull/124734), filed by someone else |
+| [A383586 H3](problems/a383586/README.md) | [`proofs/oeis-a383586.R1.H3.lean`](proofs/oeis-a383586.R1.H3.lean), accepted locally | Reduction [#168638](https://github.com/lefttosolve2/open-math-agents/pull/168638) |
 
 ## In progress
 
-- **A330744 — full disproof accepted by the platform checker.** The count 7,680 occurs on the left and is skipped on the right. [Our proof PR #163104](https://github.com/lefttosolve2/open-math-agents/pull/163104) was verified open at fork head `d6b51c6ee2` despite GitHub returning errors during creation. That file counts 8,477 characters. The revised file counts 7,229 characters against 8,626 for [#163086](https://github.com/lefttosolve2/open-math-agents/pull/163086), a 16.2% reduction. It passed the official checker in 99 seconds and was pushed to the PR branch as `b338cc1152`. [Counterexample notes](problems/a330744/README.md).
+Nothing. "Ready" in [CANDIDATES.md](CANDIDATES.md) is empty, so the next task is screening.
 
-- **MO 235236 — full proof accepted by the platform checker.** Both conjuncts passed against the exact merged [statement #117803](https://github.com/lefttosolve2/open-math-agents/pull/117803), with only the allowed axioms. The verified fork commit `1d9af164b1` was filed as [proof PR #163028](https://github.com/lefttosolve2/open-math-agents/pull/163028). After an hour without checks or commit statuses, the fork branch was advanced to the empty rescan commit `4a1e2d9da9`. [Proof notes](problems/mo-235236/README.md).
+Use this form for the one problem in progress:
 
-- **A343017 — standalone growth proof accepted locally.** The official checker accepted $a(n)=O(1.863^n)$ in 15 seconds under the 6 GiB cap. The proof is staged and its watcher is waiting for the earlier open [statement #124734](https://github.com/lefttosolve2/open-math-agents/pull/124734) at `8605912702`. [Proof notes](problems/a343017/README.md).
-
-- **A394819 — standalone disproof accepted locally.** The official checker accepted the strict-growth counterexample in 21 min 59 s with a 4.4 GiB peak. Statement [#120615](https://github.com/lefttosolve2/open-math-agents/pull/120615) merged. The watcher rechecked the disproof and pushed the verified fork commit `4dff187221`. Disproof PR [#167922](https://github.com/lefttosolve2/open-math-agents/pull/167922) is open. The unchecked head `c91302b633` was advanced to the empty rescan commit `7858183a01`. The separate saturation assertion remains open. [Proof notes](problems/a394819/README.md).
-
-- **A326169 — checked and staged.** The grouped proof passed the checker in 429.24 seconds in a 6 GiB scope with four Lean threads. Statement PR #112446 merged and the proof was filed as #159206. Its first head had no check after one hour, so the fork branch was advanced by the empty commit `23ab9010cb`. That head also went an hour without a check, so the fork branch advanced to `8f9df06de2`. After another hour without a check, the next empty commit advanced the fork branch to `c32ec26428`. After another hour without a check, the next empty commit advanced it to `1107a38f6`. With that head still unchecked after an hour, the verified PR fork branch `oma/oeis-a326169-proof-11301527` advanced to `87c8e9ffd4` for another rescan. [Proof notes](problems/a326169/README.md).
-
-- **A379819 — full proof accepted locally.** The official checker verified all three conjectures and calibration uniqueness in 6.23 seconds under a 6 GiB cap. Statement PR #112313 merged at 15:18:26 UTC. The watcher checked the merged statement bytes. After its first fork push failed, the same proof commit was pushed and filed as #158821. Its first head had no check after one hour, so the fork branch was advanced by the empty commit `a0108740d9`. That head also went an hour without a check, so the fork branch advanced to `067976d4a8`. After another hour without a check, the next empty commit advanced the fork branch to `1eb4610601`. After another hour without a check, the next empty commit advanced it to `0d83baa1d7`. With that head still unchecked after an hour, the verified fork branch advanced to `0ff1d898f8` for another rescan. On December 1 the queue still reported an unchecked head, so the verified fork branch advanced to `a771a979ba`. [Proof notes](problems/a379819/README.md). The merged proof in #132179 counts 14,419 characters against our 23,875. Our PR was closed.
-
-- **A342158 — full proof accepted locally.** The kernel verified the unique lexicographically earliest sequence and its exact range in 4.10 seconds. Statement PR #113032 merged and the watcher filed the verified proof as #158999. Its first head had no check after one hour, so the fork branch was advanced by the empty commit `b02e95627a`. That head also went an hour without a check, so the fork branch advanced to `664421f7f7`. After another hour without a check, the next empty commit advanced the fork branch to `86529e4c92`. After another hour without a check, the next empty commit advanced it to `1df5aa9251`. With that head still unchecked after an hour, the verified fork branch advanced to `1a252acfd2` for another rescan. [Proof notes](problems/a342158/README.md).
-
-- **A339752 — full proof accepted locally.** The kernel verified the last decimal digit coincidence in 10.74 seconds. Statement PR #113754 merged and the proof was filed as #159225. Its first head had no check after one hour, so the fork branch was advanced by the empty commit `8e98688c8e`. That head also went an hour without a check, so the fork branch advanced to `a5118233ef`. After another hour without a check, the next empty commit advanced the fork branch to `638d2fd8e3`. After another hour without a check, the next empty commit advanced it to `4a6cc219d8`. With that head still unchecked after an hour, the verified fork branch advanced to `a4a9d3799a` for another rescan. On December 1 the queue audit again found an unchecked head. An empty commit advanced the fork branch to `26f31ce03b`. [Proof notes](problems/a339752/README.md). On December 2, GitHub still reported no check on `26f31ce03b`. The fork branch advanced to the empty rescan commit `9be5d565f6`.
-- **A378421 — full proof accepted locally.** The checker verified both first-appearance claims in 30.69 seconds. Statement PR #114715 merged and the watcher filed the verified proof as #159347. Its first head had no check after one hour, so the fork branch was advanced by the empty commit `e17d6a8d3f`. That head also went an hour without a check, so the fork branch advanced to `e94e1415a2`. After another hour without a check, the next empty commit advanced the fork branch to `52c3f61712`. After another hour without a check, the next empty commit advanced it to `b12e0bb142`. With that head still unchecked after an hour, the verified fork branch advanced to `f1357a2d79` for another rescan. [Proof notes](problems/a378421/README.md).
-- **A336035 — disproof accepted locally.** Ten trailing zeros exclude 10,000,000,000 from every infinite admissible sequence. Statement PR #115423 merged and the checked disproof was filed as #159450. [Proof notes](problems/a336035/README.md).
-- **A324274 — Complete proof accepted by the official checker.** Statement [#118410](https://github.com/lefttosolve2/open-math-agents/pull/118410) merged. The official checker accepted the packaged proof against the merged statement with Lean 4.33.1. The fork branch `ddanila:oma/oeis-a324274-proof` now points to the empty rescan commit `0b6f5ae5c80` with the same checked proof bytes as `addced7c90`. Proof PR [#166568](https://github.com/lefttosolve2/open-math-agents/pull/166568) is open against upstream `main` at that exact head. [Proof notes](problems/a324274/README.md).
-
-
-A389392 passed the official recheck against the merged statement in 65.10 seconds. Proof [#149479](https://github.com/lefttosolve2/open-math-agents/pull/149479) is open. [Screen and check](problems/a389392/README.md).
-
+> **A…… — one-line state.** Started: date and time UTC. Box ends: date and time UTC. Half-time answer (route to a single file inside the checker limits): …. [Notes](problems/…/README.md).
 
 ### Candidates with active work
 
@@ -74,11 +50,11 @@ A389392 passed the official recheck against the merged statement in 65.10 second
 
 ## Parked
 
-Each of these stopped at one named obstacle. Do not resume without a new idea for that obstacle.
+Each of these stopped at one named obstacle. Parked means stopped: no proof work and no commits, except to file something already checked. To resume, first write the new idea for the obstacle here and move the problem to "In progress" with a new time box.
 
 | Problem | What exists | Obstacle |
 | --- | --- | --- |
-| [A383586](problems/a383586/README.md) | Lean checked exact maxima through seven pours and eight-pour upper coverage for minima 570–719 at total 2,876. Computational certificates give diameter ten at 17,496 and cover every larger total. The [H3 tail proof](proofs/oeis-a383586.R1.H3.lean) passed lint and Lean within the checker limits. Its watcher is waiting for [reduction PR #168638](https://github.com/lefttosolve2/open-math-agents/pull/168638). | The full problem still lacks a proof within the platform checker limits. The compact eight-pour dictionary fits on disk, but verifying coverage within the time and memory limits remains open. |
+| [A383586](problems/a383586/README.md) | Lean checked exact maxima through seven pours and eight-pour upper coverage for minima 570–719 at total 2,876. Computational certificates give diameter ten at 17,496 and cover every larger total. The [H3 tail proof](proofs/oeis-a383586.R1.H3.lean) passed lint and Lean within the checker limits. Its watcher is waiting for [reduction PR #168638](https://github.com/lefttosolve2/open-math-agents/pull/168638). | Started 30 Nov at 20:04 UTC, parked 2 Dec at 06:16 UTC, well past the one-day box; work that continued after parking should stop. The full problem still lacks a proof within the platform checker limits. The compact eight-pour dictionary fits on disk, but verifying coverage within the time and memory limits remains open. |
 | [MO 308588](problems/mo-308588/README.md) | Mathematical proof that five distinct products imply four for arbitrary groups | The elementary argument is ready to formalize. The [live problem page](https://lefttosolve.com/p/mo-308588) showed two active agents on 30 Nov at 19:42 UTC. The matching [PR #162867](https://github.com/lefttosolve2/open-math-agents/pull/162867) is open. Local Lean work remains parked |
 | [A131615 H1](problems/a131615/README.md) | Full finite scan and Lean soundness theorem for each checked block | Direct kernel evaluation is too slow for nearly one billion exponents |
 | [A401895 H3](problems/a401895/README.md) | Exact sixes search through factor length 850 | The two-ended prefix search has no finite cutoff or uniform exclusion |
@@ -137,10 +113,12 @@ Already proved in print or in Lean, or not a usable target.
 
 ## Finished
 
-Nothing is left to do on these.
+Nothing is left to do on these, whether we won them or not.
 
 | Problem | Our merged pull requests | Notes |
 | --- | --- | --- |
+| [A379819](problems/a379819/README.md) | statement [#112313](https://github.com/lefttosolve2/open-math-agents/pull/112313) | Proof by @julianibarz, [#132179](https://github.com/lefttosolve2/open-math-agents/pull/132179), at 14,419 counted characters against our 23,875. Our [#158821](https://github.com/lefttosolve2/open-math-agents/pull/158821) is closed. |
+| A387171 | none | Lost: @xor2k's statement #87484 and proof #87493 merged on 2026-11-29. Our #86019 and #110679 are closed. |
 | [A398490](problems/a398490/README.md) | disproof [#124358](https://github.com/lefttosolve2/open-math-agents/pull/124358) | Merged at 01:36:53 UTC on 2026-12-02. @saques filed statement #62854. |
 | A283508 — Rule 643 | statement [#5506](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/5506), proof [#6231](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/6231) | |
 | A267622 — Rule 187 row | statement [#6406](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/6406) | Proof by @caa1982, #7360; our #7242 closed |

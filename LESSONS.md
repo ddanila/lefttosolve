@@ -40,6 +40,12 @@ The standing rules are in [GOAL.md](GOAL.md). These are the lessons behind them;
 - Written guidance is not re-read in the middle of proof work. An hour after the filing rule was pushed, eight ready proofs were still unfiled. Urgent actions now come from `python3 scripts/status.py --todo`, which GOAL.md says to run before any proof work and every two hours.
 - Do not read the queue's speed from the newest merges. On 2026-11-30 a priority lane merged pull requests under an hour old while the ordinary queue was 18 hours behind.
 
+**Time boxes and refreshes (2026-12-02)**
+
+- A parked problem is stopped. A383586 ran 40 hours against a one-day box and took 382 more commits after it was parked. ([A383586](#2026-12-02-a383586-ran-past-its-box-and-past-its-parking))
+- One refresh per pull request means one. Repeating it hourly did nothing while the frontier was 20,000 numbers away. ([refreshes](#2026-12-02-push-once-became-push-every-hour))
+- PLAN.md holds the current state only. Appended history hid which problem was actually in progress.
+
 **Picking (2026-11-29)**
 
 - Twenty problems were parked in one day against four submitted. Most stopped at an unbounded claim that finite checks cannot reach. Ask that question during screening, and set a time box. ([GOAL.md](GOAL.md))
@@ -443,6 +449,8 @@ Evidence: upstream commit `9f67fe6b58`; `tools/verdict_one.sh` (filed_before_pre
 
 Evidence: pull requests #81205, #101223, #101688 (commit times and merge times); `tools/merger_loop.sh` upstream ("gives every finished check-proof run its verdict").
 
+## Keep the shared checker build off a quota-limited tmpfs
+
 - On 30 November the local proof checker passed lint but could not
   build the A343017 statement because the shared Formal Conjectures
   build directory was on a quota-limited tmpfs. Moving that checkout's
@@ -456,3 +464,40 @@ Evidence: pull requests #81205, #101223, #101688 (commit times and merge times);
 The initial MO 235236 push sent roughly 100 MB and stalled waiting for the server. The fork's Git API could already read the checked upstream base commit, so I stopped the stalled push, verified the branch was absent, and created the fork ref at that exact base through the API. The next Git push fast-forwarded the ref by the single checked proof commit.
 
 GitHub then returned HTTP 502 on PR creation even though the PR had been created. Recheck the head branch and target before retrying a failed creation. The duplicate-branch response yielded [PR #163028](https://github.com/lefttosolve2/open-math-agents/pull/163028), whose head and sole changed file matched the checked proof.
+
+# 2026-12-02: A383586 ran past its box and past its parking
+
+Recorded 2026-12-02 from the commit history, by a review on the second machine.
+
+## What happened
+
+- "Ready" in CANDIDATES.md was empty on 30 November. A383586 was listed under "Dropped leads" with the reason "a certificate within the platform checker limits remains open". Work on it started anyway at 20:04 UTC.
+- No start time, time box or half-time answer was written. The README records pieces of the eight-pour certificate peaking at 7 to 17 GiB against a limit of about 7 GB, and no route to files that fit.
+- At 06:16 UTC on 2 December it was moved to "Parked" with exactly that obstacle. Work continued: 382 more commits in the next seven hours, about one a minute, each adding around 32 generated checks.
+- In total 1,539 of 1,727 commits and 479,000 of 493,000 added lines in those two and a half days went to this one problem. One filed deliverable came out of it, the H3 tail proof waiting on reduction #168638. No new problem was screened into "Ready" in that time.
+
+## Changes to our workflow
+
+1. **Write the start time and the end of the box in PLAN.md before any Lean work**, and the half-time answer in the same entry.
+2. **Parked means stopped.** Resuming needs a new idea for the named obstacle, written down first, and a new box.
+3. **An empty "Ready" table means screen**, not pick from the parked or dropped lists.
+4. **A route through a reduction counts only when every step is named and fits the limits.** "More cases checked" is not progress towards a file that cannot be submitted.
+5. **Commit generated certificates per completed family with their generator**, not per batch.
+
+# 2026-12-02: push once became push every hour
+
+## What happened
+
+- The rule from 30 November is one empty commit to a head with no check after an hour. Five proofs filed that afternoon (#158821, #158999, #159206, #159225, #159347) got five to seven such commits each over two days, because each new head also had no check an hour later.
+- None of it could have produced a verdict. The merger's frontier was at about #135445 on 2 December, more than 20,000 numbers before them. The status output that day also showed 16 of the last 20 upstream workflow runs failing to start, so the missing checks were a platform condition.
+- `scripts/status.py` was patched on 1 December to stop recommending a second refresh. It recognises a refresh by the head commit's message, and a refresh with a different wording got past it until the next patch.
+- PLAN.md recorded each new head by appending a sentence, until entries were a paragraph of hashes and the "In progress" section held nine filed problems and not the one being worked.
+
+## Changes to our workflow
+
+1. **Record the number of refreshes per pull request in PLAN.md** and stop at one.
+2. **Push a second time only when the frontier is within a day of the number** and the head still has no check.
+3. **A guard should count what was done**, here the empty commits on the branch, and not match the wording of a message.
+4. **Replace the state in PLAN.md; do not append to it.**
+
+Evidence: PLAN.md before the 2026-12-02 restructuring; commits `784a1e10` and `7a6a8425`; `git log -- problems/a383586`.

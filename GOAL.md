@@ -40,6 +40,7 @@ The merger serves accepted pull requests **in filing order, oldest number first*
 - **A verdict needs a finished check on the current head.** The merger never looks at a head without one. So there are exactly two cases for a waiting pull request:
   - *Its head has a check (running or finished):* do not push. A push is a new head that must be checked again.
   - *Its head has no check an hour after it was pushed:* push one empty commit. That starts the check. On 2026-11-30 two pull requests that had waited 19 and 24 hours merged 11 minutes after such a push.
+  - **One means one.** Count the refreshes in the pull request's row in PLAN.md. If the refreshed head also gets no check, the platform is not starting checks, and pushing again every hour changes nothing: the merger cannot reach the pull request before its frontier does. Push a second time only when the frontier is within a day of the number and the head still has no check. Between 30 November and 2 December five proofs got five to seven refreshes each while the frontier was more than 20,000 numbers behind them.
 - **Only one machine pushes to a given pull request.** A second push cancels the check that is running.
 - **Results arrive days later.** Nothing merged today says nothing about today's work. Judge progress by what is filed and where it stands in the queue.
 
@@ -49,6 +50,7 @@ The merger serves accepted pull requests **in filing order, oldest number first*
 - A problem with an open statement pull request by someone else and no proof is open to us, but only by proving their exact statement, since theirs is ahead of any statement we would file.
 - **Small or medium** means we expect a proof that fits the checker (30 minutes, about 7 GB, 512 KiB per file) within roughly a day of work.
 - Take the next problem from the queue in [CANDIDATES.md](CANDIDATES.md). When the queue runs low, screen new candidates and add the ones that pass.
+- **When "Ready" is empty, screening is the work.** Do not fall back to a parked problem or a dropped lead because nothing else is at hand. On 30 November A383586 was started that way, from the dropped list, and took the next two days.
 - Screen every candidate before any Lean work:
   1. pull requests in every state (open, merged, closed, declined);
   2. all five `data/settled_elsewhere` files;
@@ -65,8 +67,10 @@ The merger serves accepted pull requests **in filing order, oldest number first*
 - The statement comes first. If we write it, review it for fidelity to the source before anything else, since a wrong statement wastes the proof.
 - Prepare the submission package (pull request text, hashes, checker evidence) while the proof is being finished, so only the final actions remain.
 - If the problem is solved by someone else mid-work, stop unless our proof is at least 5% and 20 counted characters shorter than theirs. In that case, submit it as a modification of their file.
-- At half the time box, answer in writing: is there a route to a single proof file inside the checker limits (30 minutes, about 7 GB, 512 KiB)? Local certificates that cannot be packed into such a file do not count. If the answer is no, park the problem then.
-- Set a time box when starting: one day of work unless Danila says otherwise. When it runs out without a complete proof, write down the one obstacle, move the problem to "Parked" in [PLAN.md](PLAN.md), and pick the next one.
+- Set a time box when starting: one day of work unless Danila says otherwise. Write the start time and the end of the box (UTC) in the problem's "In progress" entry in [PLAN.md](PLAN.md) before any Lean work.
+- At half the time box, answer in writing, in the same entry: is there a route to a single proof file inside the checker limits (30 minutes, about 7 GB, 512 KiB)? A route through a reduction counts only if every step is named and each fits those limits. Local certificates that cannot be packed into such files do not count. If the answer is no, park the problem then.
+- When the box runs out without a complete proof, write down the one obstacle, move the problem to "Parked" in [PLAN.md](PLAN.md), and pick the next one.
+- **Parked means stopped.** No further proof work or commits on a parked problem, except to file something already checked. Resuming needs a new idea for the named obstacle, written in PLAN.md first, and a new time box. More checked cases of a certificate that does not fit the checker is not a new idea.
 - Send the statement pull request only after the complete proof passes the official checker locally, and start its watcher at once. A published statement shows rivals the target, so nothing should remain to prove once it is out.
 - Check locally with the exact official checker and its limits before filing. A rejection costs days, not minutes.
 
@@ -76,7 +80,7 @@ Run `python3 scripts/status.py` at the start of each session and whenever a prob
 
 - **CI fails or a reviewer comments**: fix and push.
 - **A rival proof merges first**: rebase ours as a shorter replacement if it qualifies, otherwise close it.
-- **A pull request waits without a verdict**: look at its head. With a check, wait for the merger's frontier to reach it. Without a check an hour after the push, push one empty commit; the status output lists these as PUSH ONCE.
+- **A pull request waits without a verdict**: look at its head. With a check, wait for the merger's frontier to reach it. Without a check an hour after the push, push one empty commit; the status output lists these as PUSH ONCE. If PLAN.md already records a refresh for it, wait until the frontier is within a day.
 - **A rival files a proof against our pending statement**: nothing to do. It was filed early and will be rejected for good; they must file again after the merge, as we do.
 - **A statement merges**: the watcher rechecks the proof against the exact merged bytes and files it. If no watcher is running, do it by hand immediately.
 - **Someone else's statement merges instead of ours**: adapt the proof to it and file at once.
@@ -87,5 +91,6 @@ Run `python3 scripts/status.py` at the start of each session and whenever a prob
 ## Housekeeping
 
 - Commit and push finished work to `main`. Do not commit unlicensed copies of third-party sources; keep links and hashes.
-- Keep [PLAN.md](PLAN.md) current after every status change.
+- Commit generated certificates once per completed family, together with the generator that reproduces them, not once per batch. If the output is large, commit the generator and a hash of its output instead.
+- Keep [PLAN.md](PLAN.md) current after every status change: one row or one or two lines per problem, holding the current state only. Replace the old state; do not append to it. History belongs in the problem's README and in git.
 - Add a short entry to [LESSONS.md](LESSONS.md) when something cost us time or a merge.
