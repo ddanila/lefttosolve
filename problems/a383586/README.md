@@ -2529,3 +2529,12 @@ The platform linter accepted the H3 preview at
 `proofs/oeis-a383586.R1.H3.lean` in a local workspace with the
 proposed reduction. It recognized the step and the exact theorem
 `OMA.R_oeis_a383586_R1.H3`. PR #168638 is still open.
+
+The staged [H3 proof](../../proofs/oeis-a383586.R1.H3.lean) passed
+the platform linter and checked against the exact proposed reduction
+in 164.96 seconds under the 6 GiB cap with swap disabled. The audit
+of `OMA.solution` found only `propext`, `Classical.choice`, and
+`Quot.sound`. The proof SHA-256 is
+`6b120a256765d8859441ea25bf12cbf87cb4dbe8027c04eed6e6f9e480a80803`.
+Submission waits for the reduction to merge and the official
+recheck against the merged definitions.
