@@ -2300,12 +2300,12 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 736 nodes of the second upper-range family also passed Lean.
+The first 768 nodes of the second upper-range family also passed Lean.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 2,336 retained nodes of the first
+Lean verified each root check and the first 2,368 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
@@ -2349,3 +2349,8 @@ decodes 200,868 keys and reproduces the first key, last key, and rolling
 checksum computed from the original dictionary. This is a decoder test.
 The coverage proof still needs to check that the decoded paths cover the
 boundary and to run within the platform's limits.
+
+A kernel test that decodes the first 1,024 keys using the full encoded
+array exceeded 12 GiB of resident memory and was stopped. The compiled
+decoder test above remains reproducible. Kernel verification needs a
+different evaluation strategy, such as decoding smaller independent blocks.
