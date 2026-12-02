@@ -766,3 +766,11 @@ Consequently, a word of at least twenty digits that is accepted
 at two checked prefixes reaches exactly the same packed context
 at both. Lean verified the suffix and destination theorems
 with only standard axioms.
+
+The long-word destination theorem now applies directly to the
+decimal digits of a numeric term. A successful numeric run
+determines a word over the packed alphabet. If the term occurs
+in a checked stream, it ends at the same context as any other
+checked prefix accepting those digits, provided its length is
+at least twenty. Lean also verifies finiteness of the packed
+context type for the recurrence argument.
