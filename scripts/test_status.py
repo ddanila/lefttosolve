@@ -1,0 +1,91 @@
+"""No-network tests of the status report's decisions."""
+import datetime as dt
+import unittest
+
+import status
+
+UTC = dt.timezone.utc
+NOON = dt.datetime(2026, 12, 2, 14, 0, tzinfo=UTC)
+BOX = '**A1 — proving.** Started: 2026-12-02 00:00 UTC. Box ends: 2026-12-03 00:00 UTC. '
+
+
+def plan(in_progress='Nothing.', parked=''):
+    return ('# Plan\n\n## Waiting on the platform\n\nrows\n\n## In progress\n\n'+in_progress
+            + '\n\n### Candidates with active work\n\n| A9 | x |\n\n## Parked\n\n| Problem | What | Obstacle |\n'
+            + '| --- | --- | --- |\n'+parked+'\n## Skipped\n\n| [A7](problems/a7/README.md) | x |\n')
+
+
+class TimeBox(unittest.TestCase):
+    def actions(self, entry, at=NOON):
+        return status.box_actions(plan(entry), at)
+
+    def test_nothing_in_progress_and_the_template_are_not_entries(self):
+        self.assertEqual(self.actions('Nothing.\n\n> **A…… — state.** Started: 2026-12-02 14:00 UTC.'), [])
+
+    def test_an_entry_without_times_is_listed(self):
+        self.assertIn('Started:', self.actions('- **A1 — proving.** [Notes](x)')[0])
+
+    def test_an_overrun_box_is_listed(self):
+        late = dt.datetime(2026, 12, 3, 4, 0, tzinfo=UTC)
+        self.assertTrue(self.actions(BOX+'Half-time answer: yes, one file.', late)[0].startswith('TIME BOX OVER for A1'))
+
+    def test_the_half_time_answer_is_due_only_after_half_the_box(self):
+        early = dt.datetime(2026, 12, 2, 6, 0, tzinfo=UTC)
+        self.assertEqual(self.actions(BOX+'[Notes](x)', early), [])
+        self.assertTrue(self.actions(BOX+'[Notes](x)')[0].startswith('HALF-TIME ANSWER due'))
+
+    def test_a_placeholder_is_not_an_answer(self):
+        for tail in ('Half-time answer: …. [Notes](x)', 'Half-time answer: [Notes](x)', 'Half-time answer: ...'):
+            self.assertEqual(len(self.actions(BOX+tail)), 1, tail)
+        self.assertEqual(self.actions(BOX+'Half-time answer: yes, two reduction steps that each fit.'), [])
+
+    def test_two_entries_are_one_too_many(self):
+        two = '- '+BOX+'Half-time answer: yes.\n- '+BOX.replace('A1', 'A2')+'Half-time answer: yes.'
+        self.assertIn('2 problems in progress', self.actions(two)[0])
+
+
+class Sections(unittest.TestCase):
+    def test_a_section_stops_at_the_next_heading_of_either_level(self):
+        text = plan('entry', '| [A5](problems/a5/README.md) | x | y |\n')
+        self.assertEqual(status.section(text, 'In progress').strip(), 'entry')
+        self.assertIn('problems/a5/', status.section(text, 'Parked'))
+        self.assertNotIn('problems/a7/', status.section(text, 'Parked'))
+        self.assertEqual(status.section(text, 'Missing'), '')
+
+
+class Refreshes(unittest.TestCase):
+    HEALTH = dict(frontier=135445, merge_rate=490.0)
+
+    def allowed(self, **pr):
+        return status.refresh_allowed(pr, self.HEALTH)
+
+    def test_the_first_refresh_is_allowed_wherever_the_frontier_is(self):
+        self.assertTrue(self.allowed(number=159225, refreshes=0))
+
+    def test_a_refreshed_pull_request_far_from_the_frontier_waits(self):
+        self.assertFalse(self.allowed(number=159225, refreshes=1, head_age_minutes=5000))
+
+    def test_near_the_frontier_one_more_is_allowed_after_six_hours(self):
+        self.assertTrue(self.allowed(number=140000, refreshes=3, head_age_minutes=400))
+        self.assertFalse(self.allowed(number=140000, refreshes=3, head_age_minutes=100))
+
+    def test_without_a_count_the_head_message_decides(self):
+        self.assertFalse(self.allowed(number=159225, refreshes=None, rescan_requested=True))
+        self.assertTrue(self.allowed(number=159225, refreshes=None, rescan_requested=False))
+
+    def test_do_now_lists_a_push_only_when_a_refresh_is_allowed(self):
+        pr = dict(number=159225, id='oeis-a1', kind='proof', next='In the queue', ci='no CI result',
+                  head_age_minutes=120, refreshes=0)
+        self.assertTrue(status.do_now([pr], self.HEALTH)[0].startswith('PUSH ONCE to #159225'))
+        self.assertEqual(status.do_now([dict(pr, refreshes=2)], self.HEALTH), [])
+        self.assertEqual(status.do_now([dict(pr, ci='success')], self.HEALTH), [])
+
+
+class Frontier(unittest.TestCase):
+    def test_the_priority_lane_and_old_stragglers_are_not_the_frontier(self):
+        merged = [dict(number=n) for n in (90000, 135000, 135100, 135200, 135445, 168000, 168010)]
+        self.assertEqual(status.frontier_of(merged)['number'], 135445)
+
+
+if __name__ == '__main__':
+    unittest.main()

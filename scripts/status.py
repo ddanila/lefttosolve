@@ -490,6 +490,10 @@ if __name__ == '__main__':
     parser.add_argument('--json', action='store_true')
     parser.add_argument('--todo', action='store_true', help='print only the platform line and the DO NOW list')
     options = parser.parse_args()
+    if not options.json:
+        # The local rules need no network: print them before the GitHub queries, which can take minutes or fail.
+        for action in plan_actions(dt.datetime.now(dt.timezone.utc)):
+            print(f'LOCAL CHECK: {action}', flush=True)
     result = collect()
     print(json.dumps(result, indent=2)) if options.json else show(result, options.todo)
     if result.get('do_now'):

@@ -41,7 +41,7 @@ The merger serves accepted pull requests **in filing order, oldest number first*
   - *Its head has a check (running or finished):* do not push. A push is a new head that must be checked again.
   - *Its head has no check an hour after it was pushed:* push one empty commit. That starts the check. On 2026-11-30 two pull requests that had waited 19 and 24 hours merged 11 minutes after such a push.
   - **One means one.** Count the refreshes in the pull request's row in PLAN.md. If the refreshed head also gets no check, the platform is not starting checks, and pushing again every hour changes nothing: the merger cannot reach the pull request before its frontier does. Push a second time only when the frontier is within a day of the number and the head still has no check. Between 30 November and 2 December five proofs got five to seven refreshes each while the frontier was more than 20,000 numbers behind them.
-- **Only one machine pushes to a given pull request.** A second push cancels the check that is running.
+- **Only one machine pushes to a given pull request.** A second push cancels the check that is running. The machine that runs the watchers owns every push to the platform; any other checkout of this repository only reads the platform and pushes here.
 - **Results arrive days later.** Nothing merged today says nothing about today's work. Judge progress by what is filed and where it stands in the queue.
 
 ## Picking a problem
@@ -73,6 +73,18 @@ The merger serves accepted pull requests **in filing order, oldest number first*
 - **Parked means stopped.** No further proof work or commits on a parked problem, except to file something already checked. Resuming needs a new idea for the named obstacle, written in PLAN.md first, and a new time box. More checked cases of a certificate that does not fit the checker is not a new idea.
 - Send the statement pull request only after the complete proof passes the official checker locally, and start its watcher at once. A published statement shows rivals the target, so nothing should remain to prove once it is out.
 - Check locally with the exact official checker and its limits before filing. A rejection costs days, not minutes.
+
+## Memory
+
+The proving machine has about 60 GB of memory and has still run out, which kills watchers and sessions along with the job at fault. A single Lean file can take 15 to 17 GiB, and several started side by side take all of it.
+
+- **Run every Lean check, checker run and exhaustive verifier through `scripts/capped.sh`.** It caps the command at 7 GiB, the platform checker's limit, with swap off, and refuses to start when less than the cap plus 16 GiB is free. A proof that needs more than 7 GiB cannot be submitted anyway, so the cap costs nothing and gives the answer early.
+- **A larger cap is for exploration only**: `CAP_GB=16 scripts/capped.sh …`, one such job at a time, with the reason in the problem's README. Record its peak there. If the peak is above 7 GiB, the next step is to restructure the proof, not to run it again.
+- **Run batches one after another**, not in parallel, unless the caps of everything running add up to less than half the machine. Lean's own threads multiply memory too: use `LEAN_NUM_THREADS=4` or fewer for a large file.
+- **Leave room for the watchers.** Each one runs the full checker, up to 7 GiB, the minute its statement merges, and several can fire together. The 16 GiB reserve in the wrapper is for them; do not lower it while watchers are waiting.
+- **Keep build output and certificates off memory-backed directories.** Files in a tmpfs (`/dev/shm`, and `/tmp` on many systems) count as used memory. Check with `df -h --type=tmpfs` and put `.lake` directories, generated Lean and logs on disk.
+- **When the wrapper refuses to start a job, wait.** Do not rerun it without the wrapper. `free -g` and `ps -eo rss,etime,cmd --sort=-rss | head` show what is holding the memory; stop finished or forgotten jobs first.
+- **After a kill for memory, write down the command and its peak** in the problem's README before trying anything else, so the same run is not started twice.
 
 ## Open pull requests
 
