@@ -78,6 +78,12 @@ No miss occurred through this cutoff for the 17 primes from 293
 through 397. Reproduce the scan with
 `python3 check.py 350000 251 257 263 269 271 277 281 283 293 307 311 313 317 331 337 347 349 353 359 367 373 379 383 389 397`.
 
+A deeper scan with `python3 check.py 1000000 293 307 311 313 317`
+found no miss through index 1,000,000 for any of the five scaling
+primes. An independent trial-divisor implementation that computes
+divisors of the scaled triangular number directly agreed with the
+checker through index 500 for scaling primes 3, 5, 7, 11, 97, and 293.
+
 ## Infinitely many fixed primes for every scaling prime
 
 Fix an odd prime `p` and let `L = lcm((p+1)/2, …, p−1)`.
