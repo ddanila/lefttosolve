@@ -62,4 +62,60 @@ theorem Diagram.eval_pull_iff (fields : FieldMap width) {n : ℕ}
   rw [Diagram.eval_pull]
   cases move fields state <;> simp
 
+def Diagram.child {n : ℕ} (diagram : Diagram width (n + 1))
+    (input : Fin (width n)) : Diagram width n :=
+  match diagram with
+  | .empty => .empty
+  | .branch children => children input
+
+theorem Diagram.eval_child {n : ℕ} (diagram : Diagram width (n + 1))
+    (head : Fin (width n)) (tail : Fields width n) :
+    (diagram.child head).eval tail = diagram.eval (head, tail) := by
+  cases diagram <;> rfl
+
+/-- Apply a Boolean set operation pointwise on the accepted states. -/
+def Diagram.combine (op : Bool → Bool → Bool) :
+    {n : ℕ} → Diagram width n → Diagram width n → Diagram width n
+  | 0, left, right =>
+    if op (left.eval PUnit.unit) (right.eval PUnit.unit) then .accept else .empty
+  | _n + 1, left, right =>
+    .branch fun input => (left.child input).combine op (right.child input)
+
+theorem Diagram.eval_combine (op : Bool → Bool → Bool) {n : ℕ}
+    (left right : Diagram width n) (state : Fields width n) :
+    (left.combine op right).eval state = op (left.eval state) (right.eval state) := by
+  induction n with
+  | zero =>
+    cases state
+    simp only [Diagram.combine]
+    split <;> simp_all [Diagram.eval]
+  | succ n ih =>
+    obtain ⟨head, tail⟩ := state
+    simp only [Diagram.combine, Diagram.eval]
+    rw [ih, Diagram.eval_child, Diagram.eval_child]
+
+/-- Pull back a target along any of the listed componentwise moves. -/
+def Diagram.pre {n : ℕ} (target : Diagram width n) :
+    List (FieldMap width) → Diagram width n
+  | [] => .empty
+  | fields :: rest => (target.pull fields).combine (· || ·) (target.pre rest)
+
+theorem Diagram.eval_pre_iff {n : ℕ} (target : Diagram width n)
+    (choices : List (FieldMap width)) (state : Fields width n) :
+    (target.pre choices).eval state = true ↔
+      ∃ fields ∈ choices, ∃ output,
+        move fields state = some output ∧ target.eval output = true := by
+  induction choices with
+  | nil => simp [Diagram.pre, Diagram.eval]
+  | cons fields rest ih =>
+    rw [Diagram.pre, Diagram.eval_combine, Bool.or_eq_true, Diagram.eval_pull_iff, ih]
+    simp only [List.mem_cons]
+    constructor
+    · rintro (path | ⟨choice, member, path⟩)
+      · exact ⟨fields, Or.inl rfl, path⟩
+      · exact ⟨choice, Or.inr member, path⟩
+    · rintro ⟨choice, rfl | member, path⟩
+      · exact Or.inl path
+      · exact Or.inr ⟨choice, member, path⟩
+
 end DiagramPreimage

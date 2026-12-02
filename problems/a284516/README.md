@@ -382,3 +382,10 @@ accepted target. Lean 4.33.1 checked the proof with no placeholders.
 The axioms reported were `propext` and `Quot.sound`. This is the tree
 semantics of the operation. The shared-node representation and the
 concrete field maps still need a checked correspondence.
+
+The same Lean file now proves that pointwise Boolean combination
+implements the diagram set operations. It also proves that the
+union of predecessor diagrams for a list of choices accepts a
+state exactly when some choice leads to an accepted target.
+Lean 4.33.1 checked these theorems with only the standard axioms
+`propext`, `Classical.choice`, and `Quot.sound`.
