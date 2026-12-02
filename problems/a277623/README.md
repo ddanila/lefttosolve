@@ -100,3 +100,10 @@ a priori. Replacing `need ≤ 9` by `need ≤ 8` gives exactly that
 domain, by the extension construction above. The corrected
 conjecture still requires infinitely many odd boundaries in each
 of the nine reachable states.
+
+The [statement correction](statement-correction.patch) changes only the
+bound and its explanatory comment. The patch applies to the merged
+statement. Lean 4.33.1 elaborated the corrected statement and checked
+that the example is odd, passes the digit test at debt 9, and fails it
+at every debt through 8. The corrected conjecture is still a statement
+with a proof placeholder.
