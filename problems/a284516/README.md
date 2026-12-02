@@ -2221,3 +2221,10 @@ its conditional reset theorem in 19.85 seconds. Sharing the
 would still leave about 725 KB before further pruning. The
 separate source sizes therefore leave a combined proof over
 512 KiB, even before supplying the concrete policy check.
+
+The capped single-file digit-nine check (`lean -o
+A284516ClosureStandalone.olean A284516ClosureStandalone.lean`
+with 32 slots per part) was OOM-killed after 100.16 seconds
+at a 7 GiB cgroup peak. The scope consumed 474.41 CPU seconds
+in that interval, so the next run limits Lean to one thread.
+The modular digit-nine kernel proof remains checked.
