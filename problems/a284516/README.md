@@ -1975,3 +1975,10 @@ seconds and executable decoding recovered the expected
 domain dimensions. Its corrected coverage theorem used only
 `propext`, `Classical.choice`, and `Quot.sound`. The concrete
 Boolean result still needs kernel verification.
+
+`python3 assemble_policy.py DOMAIN POLICY` reproduces the
+standalone file from the native reachable-domain and override
+exports. The generated file is 498,149 bytes and compiled under
+the cap in 20.93 seconds. Appending a direct kernel reduction
+of its final Boolean check failed at the recursion depth
+setting of 8,192. The conditional theorem remains verified.
