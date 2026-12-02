@@ -2301,7 +2301,7 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 2,176 nodes of the second upper-range family also passed Lean.
+The first 2,208 nodes of the second upper-range family also passed Lean.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
@@ -2464,5 +2464,7 @@ The single-file branch run passed in 297.99 seconds. The
 [final assembly](DepthUpstreamTailComplete.lean), appended after
 DepthUpstreamTailAssembly.lean and the depth-ten fragment, now proves all
 seven witnesses in the proposed H3. Its axiom audit reports only
-`propext`, `Classical.choice`, and `Quot.sound`. The capped run and the
-upstream reduction's merge are still pending.
+`propext`, `Classical.choice`, and `Quot.sound`. The depth-ten-only run under a 6 GiB
+cgroup cap with swap disabled was killed for exceeding the cap. A separate
+68,609-byte file checking all seven witnesses with fewer imports is
+running under the same cap. The upstream reduction has yet to merge.
