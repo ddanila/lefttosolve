@@ -642,3 +642,11 @@ members, and a move into a target is accepted by its predecessor
 diagram. The compiled replay passed in 12.09 seconds with 215,936
 KiB peak RSS. The combined soundness theorem for these two checks
 hit the kernel heartbeat limit and still needs verification.
+
+Lean now proves the semantic conclusions of the first two checks.
+An empty reset difference puts the reset context in the reachable
+diagram. An empty intersection with predecessors of the complement
+makes the reachable diagram closed under every legal digit move.
+These proofs use only standard axioms and take the soundness of the
+individual diagram results as hypotheses. Connecting them to the
+concrete verifier run still requires a checked composition proof.

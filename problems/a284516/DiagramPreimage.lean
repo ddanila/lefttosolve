@@ -1501,6 +1501,53 @@ theorem pre_accepts_move (target : ℕ) (store : Store)
   rw [step]
   exact member
 
+theorem reset_member_of_empty_difference {initial current : Store}
+    (root resetId : ℕ) {result : ℕ × Store}
+    (difference : ResultSound current SetOp.difference.memoSpec 10
+      (combineMeaning .difference current.tables 10 resetId root) result)
+    (empty : result.1 = 0)
+    (resetMeaning : ∀ state : Fields digitWidth 10,
+      current.tables.eval resetId state = seedMeaning true 10 state)
+    (growth : TablesGrow initial.tables current.tables)
+    (closed : initial.tables.Closed digitWidth) (valid : root ≤ initial.tables.maxRef 10) :
+    initial.tables.eval root (zeroFields 10) = true := by
+  have resetTrue := (resetMeaning (zeroFields 10)).trans ((seedMeaning_reset 10 _).mpr rfl)
+  exact (growth.eval closed 10 root valid _).symm.trans
+    (difference_zero_imp difference empty _ resetTrue)
+
+theorem closure_of_empty_escape (base outsideStore previousStore escapeStore : Store)
+    (allId rootId outsideId previousId escapeId : ℕ)
+    (outside : ResultSound base SetOp.difference.memoSpec 10
+      (combineMeaning .difference base.tables 10 allId rootId) (outsideId, outsideStore))
+    (previous : ResultSound outsideStore SetOp.union.memoSpec 10
+      (fun state => (List.finRange 10).any
+        (fun chosen => pullMeaning chosen outsideStore.tables 10 outsideId state))
+      (previousId, previousStore))
+    (escape : ResultSound previousStore SetOp.intersection.memoSpec 10
+      (combineMeaning .intersection previousStore.tables 10 rootId previousId) (escapeId, escapeStore))
+    (empty : escapeId = 0)
+    (allTrue : ∀ state : Fields digitWidth 10, base.tables.eval allId state = true)
+    (closedBase : base.tables.Closed digitWidth)
+    (rootValid : rootId ≤ base.tables.maxRef 10)
+    (chosen : Fin 10) (source dest : Fields digitWidth 10)
+    (step : move (digitFieldMap chosen) source = some dest)
+    (member : base.tables.eval rootId source = true) :
+    base.tables.eval rootId dest = true := by
+  cases destIn : base.tables.eval rootId dest with
+  | true => rfl
+  | false =>
+    have outsideTrue := (outside.eval dest).trans (show combineMeaning .difference base.tables 10 allId rootId dest = true by
+      simp [combineMeaning, SetOp.eval, allTrue dest, destIn])
+    have preTrue : previousStore.tables.eval previousId source = true := by
+      refine (previous.eval source).trans (List.any_eq_true.mpr ⟨chosen, List.mem_finRange chosen, ?_⟩)
+      change pullMeaning chosen outsideStore.tables 10 outsideId source = true
+      unfold pullMeaning
+      rw [step]
+      exact outsideTrue
+    have rootInPre := ((outside.growth.trans previous.growth).eval closedBase 10 rootId rootValid source).trans member
+    have preFalse := intersection_zero_imp escape empty source rootInPre
+    exact False.elim (Bool.noConfusion (preTrue.symm.trans preFalse))
+
 def verify (reachable : ℕ) : StateM Store Bool := do
   let some initialReset ← verifyStart reachable | return false
   let mut reset := initialReset
