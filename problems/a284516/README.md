@@ -1210,3 +1210,12 @@ Lean evaluation returned true. The kernel run exhausted two million
 reduction steps in 48.12 seconds at 2,711,952 KiB peak RSS. Supplying
 the seed bypasses interning it, but the full-table complement and
 preimage computation still need a cheaper kernel certificate.
+
+The compact replay, corrected coverage theorem, concrete table, and
+its child-bound and reset-membership proofs can now be assembled in
+one file with `python3 problems/a284516/assemble_restricted.py CERTIFICATE`.
+The assembly excludes the older checker and independent experiments.
+On the existing certificate it generated 508,935 bytes, leaving
+15,353 bytes under the 512 KiB limit. Lean checked the combined file,
+and the conditional coverage theorem still uses only the standard
+axioms. The concrete replay acceptance theorem is still missing.
