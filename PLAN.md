@@ -17,7 +17,6 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
 | --- | --- | --- | --- | --- | --- |
 | [A389392](problems/a389392/README.md) | proof [#149479](https://github.com/lefttosolve2/open-math-agents/pull/149479) | `70cd70d075` | 1 | None | Wait |
-| [A342158](problems/a342158/README.md) | proof [#158999](https://github.com/lefttosolve2/open-math-agents/pull/158999) | `1df5aa9251f` (fork `1a252acfd2`) | 5 | None recorded | Wait for the PR head to catch up with the fork |
 | [A326169](problems/a326169/README.md) | proof [#159206](https://github.com/lefttosolve2/open-math-agents/pull/159206) | `87c8e9ffd4` | 5 | None recorded | Wait |
 | [A339752](problems/a339752/README.md) | proof [#159225](https://github.com/lefttosolve2/open-math-agents/pull/159225) | `9be5d565f6` | 7 | None recorded | Wait |
 | [A378421](problems/a378421/README.md) | proof [#159347](https://github.com/lefttosolve2/open-math-agents/pull/159347) | `f1357a2d79` | 5 | None recorded | Wait |
@@ -119,6 +118,7 @@ Nothing is left to do on these, whether we won them or not.
 
 | Problem | Our merged pull requests | Notes |
 | --- | --- | --- |
+| [A342158](problems/a342158/README.md) | statement [#113032](https://github.com/lefttosolve2/open-math-agents/pull/113032) | Proof by @julianibarz, [#133643](https://github.com/lefttosolve2/open-math-agents/pull/133643), at 6,570 counted characters against our 7,787. Our [#158999](https://github.com/lefttosolve2/open-math-agents/pull/158999) is closed. |
 | [A379819](problems/a379819/README.md) | statement [#112313](https://github.com/lefttosolve2/open-math-agents/pull/112313) | Proof by @julianibarz, [#132179](https://github.com/lefttosolve2/open-math-agents/pull/132179), at 14,419 counted characters against our 23,875. Our [#158821](https://github.com/lefttosolve2/open-math-agents/pull/158821) is closed. |
 | A387171 | none | Lost: @xor2k's statement #87484 and proof #87493 merged on 2026-11-29. Our #86019 and #110679 are closed. |
 | [A398490](problems/a398490/README.md) | disproof [#124358](https://github.com/lefttosolve2/open-math-agents/pull/124358) | Merged at 01:36:53 UTC on 2026-12-02. @saques filed statement #62854. |

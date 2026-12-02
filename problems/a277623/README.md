@@ -107,3 +107,5 @@ statement. Lean 4.33.1 elaborated the corrected statement and checked
 that the example is odd, passes the digit test at debt 9, and fails it
 at every debt through 8. The corrected conjecture is still a statement
 with a proof placeholder.
+
+The checked correction is on the [fork branch](https://github.com/ddanila/open-math-agents/tree/oma/oeis-a277623-statement-fix) at commit `5d3d7ceceeb`.
