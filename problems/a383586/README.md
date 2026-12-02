@@ -2224,3 +2224,8 @@ checks. Append the fragment after the tuple checker and its soundness proof.
 [DepthEightFiniteStart.lean](DepthEightFiniteStart.lean) checks the published
 obstructions at totals 2,877–2,879. Its soundness lemma applies to any
 four-vessel witness rejected by the eight-pour tuple checker.
+
+[DepthEightScaling.lean](DepthEightScaling.lean) reduces the finite
+eight-pour claim to totals with no proper divisor above 2,876. Lean checked
+the induction that transfers an obstruction at such a divisor to the
+larger total. The lemma uses the scaling theorem in [Reachability.lean](Reachability.lean).
