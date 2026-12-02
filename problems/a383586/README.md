@@ -2393,3 +2393,10 @@ and ten remain to be checked for that hypothesis. The other submission,
 [#164281](https://github.com/lefttosolve2/open-math-agents/pull/164281),
 also targets R1. The accepted reduction will determine which exact
 hypotheses can receive proof PRs.
+
+[DepthTailTriple.lean](DepthTailTriple.lean) checks only the three
+smaller vessels of a tail witness. Lean proved that a successful
+check implies the existing reservoir safety predicate. Append this
+fragment after Reachability.lean. A separate exact computation
+confirmed the proposed depth-nine and depth-ten witnesses. The Lean
+checks of those two concrete triples are still pending.
