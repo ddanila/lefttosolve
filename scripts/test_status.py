@@ -92,12 +92,16 @@ class Refreshes(unittest.TestCase):
         self.assertFalse(self.allowed(number=159225, refreshes=1, head_age_minutes=5000))
 
     def test_near_the_frontier_one_more_is_allowed_after_six_hours(self):
-        self.assertTrue(self.allowed(number=140000, refreshes=3, head_age_minutes=400))
-        self.assertFalse(self.allowed(number=140000, refreshes=3, head_age_minutes=100))
+        self.assertTrue(self.allowed(number=140000, refreshes=1, head_age_minutes=400))
+        self.assertFalse(self.allowed(number=140000, refreshes=1, head_age_minutes=100))
 
-    def test_without_a_count_the_head_message_decides(self):
+    def test_two_or_more_refreshes_wait_even_after_the_frontier_passes(self):
+        for count in (2, 5, 7):
+            self.assertFalse(self.allowed(number=130000, refreshes=count, head_age_minutes=5000))
+
+    def test_without_a_count_wait_for_branch_history(self):
         self.assertFalse(self.allowed(number=159225, refreshes=None, rescan_requested=True))
-        self.assertTrue(self.allowed(number=159225, refreshes=None, rescan_requested=False))
+        self.assertFalse(self.allowed(number=159225, refreshes=None, rescan_requested=False))
 
     def test_do_now_lists_a_push_only_when_a_refresh_is_allowed(self):
         pr = dict(number=159225, id='oeis-a1', kind='proof', next='In the queue', ci='no CI result',

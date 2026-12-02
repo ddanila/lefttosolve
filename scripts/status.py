@@ -163,12 +163,12 @@ def refresh_count(number):
 
 
 def refresh_allowed(pr, health):
-    """GOAL.md: one refresh per pull request; another only when the frontier is within a day of it."""
+    """Allow a first refresh, or a second within a day of the frontier."""
     count = pr.get('refreshes')
-    if count is None:  # GitHub did not answer: fall back to the head commit's message
-        return not pr.get('rescan_requested')
     if count == 0:
         return True
+    if count != 1:
+        return False
     frontier, rate = health.get('frontier'), health.get('merge_rate')
     near = bool(frontier and rate) and pr['number']-frontier <= 24*rate
     return near and pr.get('head_age_minutes', 0) > 360

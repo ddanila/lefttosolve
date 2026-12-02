@@ -12,7 +12,7 @@ How to keep this file:
 
 Filed and checked; nothing to prove. The merger serves pull requests in filing order and was at about #135445 at 13:14 UTC on 2 December, moving about 490 numbers an hour. `python3 scripts/status.py --todo` gives the current frontier.
 
-**Refreshes:** GOAL.md allows one empty commit to a head that has no check after an hour, and a second only when the frontier is within a day of the number. Every row below with a count of 1 or more has used its one. Do not push to one of these again until the frontier is within about 12,000 numbers of it (a day at 490 an hour) and its head still has no check. Only one machine pushes.
+**Refreshes:** GOAL.md allows one empty commit to a head that has no check after an hour. A second is allowed only when the head still has no check and the frontier is within a day of the number. A branch with two or more refreshes waits for the platform. Only one machine pushes.
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
 | --- | --- | --- | --- | --- | --- |
