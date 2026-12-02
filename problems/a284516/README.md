@@ -277,3 +277,21 @@ exhaustive C++ check. The Lean kernel has checked the statement
 repair and the isolated-zero obstruction. The graph check and
 recurrence argument still need a Lean proof for platform submission,
 and PR #149826 still contains the original word-only domain.
+
+## Bounded reset criterion for certification
+
+The reverse traversal gives shortest reset distances. Sink removal
+gives the maximum length of a legal path from each dead state, by
+taking one plus the largest successor value, with zero at a sink.
+The largest shortest reset is **25 digits**, and the largest dead
+path has **9 edges**. Thus a sufficient finite theorem for the Lean
+development is that every state reachable from all zeros with a
+legal ten-digit continuation has a reset path of length at most
+25. A recurrent context automatically supplies the ten digits.
+This avoids representing infinite continuation in the finite
+certificate.
+
+The capped verifier with both measurements took 5.82 seconds and
+peaked at 596,760 KiB RSS. The C++ result sizes the certification
+task. It does not measure kernel time or establish that a Lean
+checker fits the platform limits.

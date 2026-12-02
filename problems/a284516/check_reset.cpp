@@ -1,4 +1,5 @@
 // Exhaust the reachable digit contexts and rule out live states without a reset.
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <unordered_map>
@@ -85,6 +86,7 @@ int main() {
     auto cursor = offsets;
     visit([&](auto i, auto j) { incoming[cursor[j]++] = i; });
     std::vector<bool> reset(n);
+    std::vector<std::uint32_t> rank(n);
     std::vector<std::uint32_t> queue{0};
     reset[0] = true;
     for (std::size_t k = 0; k < queue.size(); ++k) {
@@ -93,12 +95,14 @@ int main() {
             auto i = incoming[e];
             if (!reset[i]) {
                 reset[i] = true;
+                rank[i] = rank[j] + 1;
                 queue.push_back(i);
             }
         }
     }
     // The complement is closed under successors. Repeatedly remove its sinks.
     const auto returning = queue.size();
+    const auto longest_reset = *std::max_element(rank.begin(), rank.end());
     queue.clear();
     for (std::uint32_t i = 0; i < n; ++i)
         if (!reset[i] && degree[i] == 0) queue.push_back(i);
@@ -106,11 +110,18 @@ int main() {
         auto j = queue[k];
         for (auto e = offsets[j]; e < offsets[j + 1]; ++e) {
             auto i = incoming[e];
-            if (!reset[i] && --degree[i] == 0) queue.push_back(i);
+            if (!reset[i]) {
+                rank[i] = std::max(rank[i], rank[j] + 1);
+                if (--degree[i] == 0) queue.push_back(i);
+            }
         }
     }
     const auto remaining = n - returning - queue.size();
     std::printf("states: %zu, edges: %zu, return: %zu, dead: %zu, nonreturning live: %zu\n",
                 n, incoming.size(), returning, queue.size(), remaining);
+    std::uint32_t longest_dead_path = 0;
+    for (auto i : queue) longest_dead_path = std::max(longest_dead_path, rank[i]);
+    std::printf("maximum shortest reset: %u digits, maximum dead path: %u digits\n",
+                longest_reset, longest_dead_path);
     return remaining == 0 ? 0 : 1;
 }
