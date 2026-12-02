@@ -1074,3 +1074,13 @@ proves the meaning of the fused preimage from local memo-entry
 conditions and depends only on propositional extensionality. The
 executable Lean replay still needs to construct the compacted
 tables and establish those local conditions.
+
+The Lean row-renumbering check now accepts an array of partial maps
+and checks every retained source row against its proposed compact
+row. It also checks that every child of a retained row has a mapping.
+`Tables.checkRemap_sound` turns acceptance into equality of evaluation
+at any retained root, assuming the original table's child references
+are in bounds. Kernel examples accepted a map that drops and
+renumbers rows, rejected an altered child, and rejected a retained
+row with a dropped child. The full compact reset replay has yet to
+supply and check the maps at each round.

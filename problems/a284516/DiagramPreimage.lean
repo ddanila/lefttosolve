@@ -256,6 +256,60 @@ theorem Tables.eval_reindexed (old new : Tables) (refs : ℕ → ℕ → Option 
     obtain ⟨head, tail⟩ := state
     exact ih _ _ (children n a b retained head) tail
 
+/-- The mapping for each layer is indexed by the old one-based reference.
+An absent entry drops the row. Zero and the terminals keep their references. -/
+def Tables.remapRef (maps : Array (Array (Option ℕ))) : ℕ → ℕ → Option ℕ
+  | 0, id => some id
+  | depth + 1, id =>
+    if id = 0 then some 0 else
+      ((maps[depth]?.getD #[])[id - 1]?).getD none
+
+def Tables.checkRemapLayer (width : ℕ → ℕ) (old new : Tables)
+    (maps : Array (Array (Option ℕ))) (depth : ℕ) : Bool :=
+  (List.range (old.maxRef (depth + 1) + 1)).all fun a =>
+    match Tables.remapRef maps (depth + 1) a with
+    | none => true
+    | some b =>
+      (b ≤ new.maxRef (depth + 1)) &&
+      (List.finRange (width depth)).all fun field =>
+        Tables.remapRef maps depth (old.child depth a field.val) ==
+          some (new.child depth b field.val)
+
+def Tables.checkRemap (width : ℕ → ℕ) (old new : Tables)
+    (maps : Array (Array (Option ℕ))) (depth : ℕ) : Bool :=
+  (List.range depth).all (old.checkRemapLayer width new maps)
+
+theorem Tables.checkRemap_sound (old new : Tables) (maps : Array (Array (Option ℕ)))
+    (depth a b : ℕ) (closed : old.Closed width) (valid : a ≤ old.maxRef depth)
+    (retained : Tables.remapRef maps depth a = some b)
+    (pass : old.checkRemap width new maps depth = true) (state : Fields width depth) :
+    new.eval b state = old.eval a state := by
+  let refs n a := if n ≤ depth ∧ a ≤ old.maxRef n then Tables.remapRef maps n a else none
+  apply old.eval_reindexed new refs _ _ depth a b _ state
+  · intro l r h
+    dsimp only [refs] at h
+    split at h
+    · have same : l = r := Option.some.inj h
+      rw [same]
+    · contradiction
+  · intro n l r h field
+    have good : n + 1 ≤ depth ∧ l ≤ old.maxRef (n + 1) := by
+      dsimp only [refs] at h
+      split at h
+      · assumption
+      · contradiction
+    have layer := (List.all_eq_true.mp pass) n (List.mem_range.mpr (by omega))
+    have row := (List.all_eq_true.mp layer) l (List.mem_range.mpr (by omega))
+    have mapped : Tables.remapRef maps (n + 1) l = some r := by
+      simpa [refs, good] using h
+    simp only [mapped, Bool.and_eq_true] at row
+    have child := (List.all_eq_true.mp row.2) field
+      (List.mem_finRange field)
+    have childGood : n ≤ depth ∧ old.child n l field.val ≤ old.maxRef n :=
+      ⟨by omega, closed n l field good.2⟩
+    simpa [refs, childGood] using child
+  · simpa [refs, valid] using retained
+
 /-- Characterize a preimage computed while restricting the source.
 The relation describes the entries of a memo table for the selected move. -/
 theorem Tables.eval_restricted_pull (input output : Tables) (fields : FieldMap width)
