@@ -129,6 +129,14 @@ theorem walk_viable (walk : Nat → Context) (legal : ∀ i, Step (walk i) (walk
     rw [edge]
     exact ih (start + 1)
 
+private theorem collisionFree_of_viable (fuel : Nat) (state : Context)
+    (eligible : viable fuel state = true) : collisionFree state = true := by
+  cases fuel with
+  | zero => exact eligible
+  | succ fuel =>
+    rw [viable, Bool.and_eq_true] at eligible
+    exact eligible.1
+
 theorem resetWords_of_viable_policy (domain : Set Context) (choose : Context → Option (Fin 10))
     (fuel : Nat) (initial : zeroFields 10 ∈ domain)
     (closed : ∀ s t, s ∈ domain → Step s t → t ∈ domain)
@@ -143,7 +151,10 @@ theorem resetWords_of_viable_policy (domain : Set Context) (choose : Context →
 
 private def visitViable (fuel : Nat) (choose : Context → Option (Fin 10)) (state : Context)
     (cache : PolicyCache) : Option PolicyCache :=
-  if viable fuel state then (cachedPolicyRun choose 25 state cache).map Prod.snd
+  if collisionFree state then
+    match cachedPolicyRun choose 25 state cache with
+    | some (_, updated) => some updated
+    | none => if viable fuel state then none else some cache
   else some cache
 
 /-- Check a subtree whose remaining fields complete the fixed prefix. -/
@@ -170,19 +181,25 @@ theorem checkViableBranch_sound (tables : Tables) (depth root fuel : Nat)
     have step s before after (ready : before.Verified choose) (passed : visit s before = some after) :
         after.Verified choose ∧
           (viable fuel (complete s) = true → policySucceeds choose 25 (complete s) = true) := by
-      by_cases good : viable fuel (complete s) = true
+      by_cases clean : collisionFree (complete s) = true
       · cases result : cachedPolicyRun choose 25 (complete s) before with
-        | none => simp [visit, visitViable, good, result] at passed
+        | none =>
+          by_cases eligible : viable fuel (complete s) = true
+          · simp [visit, visitViable, clean, result, eligible] at passed
+          · have same : before = after := by
+              simpa [visit, visitViable, clean, result, eligible] using passed
+            subst after
+            exact ⟨ready, fun h => (eligible h).elim⟩
         | some found =>
           obtain ⟨distance, updated⟩ := found
-          have same : updated = after := by simpa [visit, visitViable, good, result] using passed
+          have same : updated = after := by simpa [visit, visitViable, clean, result] using passed
           subst after
           obtain ⟨within, success, verified⟩ :=
             cachedPolicyRun_sound choose 25 (complete s) before updated distance ready result
           exact ⟨verified, fun _ => policySucceeds_mono choose (complete s) within success⟩
-      · have same : before = after := by simpa [visit, visitViable, good] using passed
+      · have same : before = after := by simpa [visit, visitViable, clean] using passed
         subst after
-        exact ⟨ready, fun h => (good h).elim⟩
+        exact ⟨ready, fun h => (clean (collisionFree_of_viable fuel (complete s) h)).elim⟩
     exact (foldDiagramStatesWith_sound tables child depth root agrees visit _ _ step {} finish initial run).2
       state member eligible
 

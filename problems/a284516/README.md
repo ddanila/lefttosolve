@@ -2353,13 +2353,14 @@ proof.
 
 The grouped-domain assembly with the old flat slot dictionary
 was OOM-killed after 3 minutes 28.40 seconds at 7 GiB. The
-first kernel check of a policy subtree used the array-based
-table traversal and was OOM-killed after 22.73 seconds at 7 GiB
-even though the subtree had just one accepted context.
-After replacing the array traversal with indexed child
-lookups, `lean -j1 BranchProbe.lean` still reached the 7 GiB
-cap in the three-context subtree with `decide +kernel`.
-The branch soundness and composition lemmas compiled.
+first two concrete policy subtree probes also reached the
+memory cap, but a follow-up exposed malformed Fin literals
+in their prefixes. Those runs do not establish bounds for
+a well-typed subtree. With explicit Fin proofs, the indexed
+traversal counted all three contexts in the depth-two subtree.
+The separate four-move viability check for its nonzero states
+was OOM-killed. That capped run, including the preceding
+traversal check, took 20.82 seconds at a 7 GiB peak.
 The capped `lean -j1 PackedCollisionResetGroupedDictionary.lean`
 run was OOM-killed after 3 minutes 34.42 seconds at 7 GiB,
 before reaching the axiom audit.
@@ -2369,3 +2370,17 @@ lookups to the original tables, and the child coverage
 lemma combines independently checked branches without
 sharing caches. Lean kernel-checked the reset-state branch
 and audited the two lemmas with standard axioms only.
+
+
+The branch verifier now rejects immediate deadline collisions,
+then tries the cached reset policy. It runs the four-move
+viability check only when the policy fails. A successful reset
+already supplies the needed conclusion for the state. Lean
+verified the depth-two branch with all three contexts in 9.53
+seconds in a scope that peaked at 1.8 GiB. The full executable
+coverage check with this order is running.
+The depth-three subtree's 17 contexts also passed. Lean
+proved its coverage against the original domain table in
+18.79 seconds at a 3.7 GiB cgroup peak. The resulting
+coverage theorem uses only `propext`, `Classical.choice`,
+and `Quot.sound`.
