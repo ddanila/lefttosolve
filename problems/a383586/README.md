@@ -2182,3 +2182,7 @@ of second-smallest vessels, 27 through 384.
 [DepthSevenReplayMinimum28.lean](DepthSevenReplayMinimum28.lean) covers all 95,587 sorted states
 at total 1,180 with smallest vessel 28. Lean verified the complete range
 of second-smallest vessels, 28 through 384.
+
+[DepthSevenReplayMinimum29.lean](DepthSevenReplayMinimum29.lean) covers all 94,874 sorted states
+at total 1,180 with smallest vessel 29. Lean verified the complete range
+of second-smallest vessels, 29 through 383.
