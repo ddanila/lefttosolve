@@ -2556,3 +2556,11 @@ two proves that total 6,880 does not have diameter at most eight.
 Lean checked the branches and assembly under the 6 GiB cap. Append
 the fragment after TupleReachability.lean with its usual dependencies.
 The upper bound at 6,880 remains open in Lean.
+
+[DepthEightObstructionAssembly.lean](DepthEightObstructionAssembly.lean)
+combines both upper-range families, scaling, and the infinite tail.
+For the eight-pour obstruction above 2,876, its only remaining
+hypothesis is the base case for totals below 22,688 with no proper
+divisor above 2,876. Lean checked the assembly and its axiom audit.
+Append it after DepthEightFiniteAssembly.lean, the two complete
+family modules, and DepthEightTailBranches.lean.
