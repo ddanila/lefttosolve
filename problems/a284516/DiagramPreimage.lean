@@ -279,6 +279,17 @@ def Tables.checkRemap (width : ℕ → ℕ) (old new : Tables)
     (maps : Array (Array (Option ℕ))) (depth : ℕ) : Bool :=
   (List.range depth).all (old.checkRemapLayer width new maps)
 
+theorem Tables.checkRemap_top_bound (old new : Tables)
+    (maps : Array (Array (Option ℕ))) (depth a b : ℕ)
+    (valid : a ≤ old.maxRef (depth + 1))
+    (retained : Tables.remapRef maps (depth + 1) a = some b)
+    (pass : old.checkRemap width new maps (depth + 1) = true) :
+    b ≤ new.maxRef (depth + 1) := by
+  have layer := (List.all_eq_true.mp pass) depth (List.mem_range.mpr (by omega))
+  have row := (List.all_eq_true.mp layer) a (List.mem_range.mpr (by omega))
+  simp only [retained, Bool.and_eq_true, decide_eq_true_eq] at row
+  exact row.1
+
 theorem Tables.checkRemap_sound (old new : Tables) (maps : Array (Array (Option ℕ)))
     (depth a b : ℕ) (closed : old.Closed width) (valid : a ≤ old.maxRef depth)
     (retained : Tables.remapRef maps depth a = some b)
@@ -2431,38 +2442,6 @@ theorem levels_sound (store : Store) (reset : Bool) (domain base : ℕ) (n : ℕ
         (resetStepMeaning_iff prior.2.tables domain prior.1 state)
       exact meaning.trans (by simp only [levelMeaning, true_and, agree, ih.eval])
 
-/-- Trial replay that uses restricted preimages and compacts after each round. -/
-def compactRound (domain live reset : Nat) : StateM Store (Option (Nat × Nat × Nat)) := do
-  let old ← get
-  let (_, pack) := old.tables.compact digitWidth 10 [domain, live, reset]
-  if old.tables.checkRemap digitWidth pack.tables pack.maps 10 then
-    let some d := Tables.remapRef pack.maps 10 domain | return none
-    let some l := Tables.remapRef pack.maps 10 live | return none
-    let some r := Tables.remapRef pack.maps 10 reset | return none
-    set (Store.ofTables pack.tables)
-    return some (d, l, r)
-  else return none
-
-def verifyRestricted (domain : Nat) : StateM Store Bool := do
-  let initialReset ← seed true 10
-  if (← apply .difference initialReset domain) != 0 then return false
-  let all ← seed false 10
-  let outside ← apply .difference all domain
-  if (← preRestricted domain outside) != 0 then return false
-  let some (domain', live', reset') ← compactRound domain domain initialReset | return false
-  let mut domain := domain'
-  let mut live := live'
-  let mut reset := reset'
-  for length in List.range 25 do
-    if length < 10 then live ← preRestricted domain live
-    let previous ← preRestricted domain reset
-    reset ← apply .union reset previous
-    let some (d, l, r) ← compactRound domain live reset | return false
-    domain := d
-    live := l
-    reset := r
-  return (← apply .difference live reset) == 0
-
 def verify (reachable : ℕ) : StateM Store Bool := fun store =>
   let start := (verifyStart reachable).run store
   match start.1 with
@@ -2573,6 +2552,75 @@ theorem closedCheck_sound (tables : Tables) (pass : closedCheck tables = true) :
       exact of_decide_eq_true ((Array.all_eq_true.mp rowCheck) field.val inRow)
     · rw [Array.getElem?_eq_none_iff.mpr (Nat.le_of_not_gt inRow)]
       exact Nat.zero_le _
+
+def compactRound (domain live reset : Nat) : StateM Store (Option (Nat × Nat × Nat)) := fun old =>
+  let (_, pack) := old.tables.compact digitWidth 10 [domain, live, reset]
+  if pack.tables.size = 10 ∧ closedCheck pack.tables = true ∧
+      old.tables.checkRemap digitWidth pack.tables pack.maps 10 = true then
+    match Tables.remapRef pack.maps 10 domain, Tables.remapRef pack.maps 10 live,
+        Tables.remapRef pack.maps 10 reset with
+    | some d, some l, some r => (some (d, l, r), Store.ofTables pack.tables)
+    | _, _, _ => (none, old)
+  else (none, old)
+
+theorem compactRound_sound (old : Store) (domain live reset d l r : ℕ)
+    (closed : old.tables.Closed digitWidth)
+    (domainValid : domain ≤ old.tables.maxRef 10)
+    (liveValid : live ≤ old.tables.maxRef 10)
+    (resetValid : reset ≤ old.tables.maxRef 10)
+    (pass : ((compactRound domain live reset).run old).1 = some (d, l, r)) :
+    let next := ((compactRound domain live reset).run old).2
+    next.Ready SetOp.union.memoSpec ∧
+      d ≤ next.tables.maxRef 10 ∧ l ≤ next.tables.maxRef 10 ∧ r ≤ next.tables.maxRef 10 ∧
+      (∀ state : Context, next.tables.eval d state = old.tables.eval domain state) ∧
+      (∀ state : Context, next.tables.eval l state = old.tables.eval live state) ∧
+      (∀ state : Context, next.tables.eval r state = old.tables.eval reset state) := by
+  let pack := (old.tables.compact digitWidth 10 [domain, live, reset]).2
+  have shape : pack.tables.size = 10 ∧ closedCheck pack.tables = true ∧
+      old.tables.checkRemap digitWidth pack.tables pack.maps 10 = true := by
+    by_cases check : pack.tables.size = 10 ∧ closedCheck pack.tables = true ∧
+        old.tables.checkRemap digitWidth pack.tables pack.maps 10 = true
+    · exact check
+    · simp [compactRound, StateT.run, ← show pack =
+          (old.tables.compact digitWidth 10 [domain, live, reset]).2 from rfl, check] at pass
+  simp only [compactRound, StateT.run, ← show pack =
+    (old.tables.compact digitWidth 10 [domain, live, reset]).2 from rfl, if_pos shape] at pass ⊢
+  cases hd : Tables.remapRef pack.maps 10 domain <;>
+    cases hl : Tables.remapRef pack.maps 10 live <;>
+    cases hr : Tables.remapRef pack.maps 10 reset <;>
+    simp_all only [Option.some.injEq, Prod.mk.injEq, reduceCtorEq]
+  obtain ⟨rfl, rfl, rfl⟩ := pass
+  refine ⟨⟨by simp [shape.1, Store.ofTables], by simp [shape.1, Store.ofTables],
+    Store.ofTables_index_sound _, closedCheck_sound _ shape.2.1, ?_⟩,
+    old.tables.checkRemap_top_bound _ _ 9 _ _ domainValid hd shape.2.2,
+    old.tables.checkRemap_top_bound _ _ 9 _ _ liveValid hl shape.2.2,
+    old.tables.checkRemap_top_bound _ _ 9 _ _ resetValid hr shape.2.2, ?_, ?_, ?_⟩
+  · intro depth left right result hit
+    simp [Store.ofTables] at hit
+  · exact old.tables.checkRemap_sound _ _ 10 _ _ closed domainValid hd shape.2.2
+  · exact old.tables.checkRemap_sound _ _ 10 _ _ closed liveValid hl shape.2.2
+  · exact old.tables.checkRemap_sound _ _ 10 _ _ closed resetValid hr shape.2.2
+
+/-- Trial replay that uses restricted preimages and compacts after each round. -/
+def verifyRestricted (domain : Nat) : StateM Store Bool := do
+  let initialReset ← seed true 10
+  if (← apply .difference initialReset domain) != 0 then return false
+  let all ← seed false 10
+  let outside ← apply .difference all domain
+  if (← preRestricted domain outside) != 0 then return false
+  let some (domain', live', reset') ← compactRound domain domain initialReset | return false
+  let mut domain := domain'
+  let mut live := live'
+  let mut reset := reset'
+  for length in List.range 25 do
+    if length < 10 then live ← preRestricted domain live
+    let previous ← preRestricted domain reset
+    reset ← apply .union reset previous
+    let some (d, l, r) ← compactRound domain live reset | return false
+    domain := d
+    live := l
+    reset := r
+  return (← apply .difference live reset) == 0
 
 def checkTables (tables : Tables) (root : ℕ) : Bool :=
   if tables.size = 10 ∧ root ≤ tables.maxRef 10 then

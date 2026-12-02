@@ -1108,3 +1108,12 @@ one-layer test table for all ten digits. The established soundness
 theorem still applies to the original replay. Using the trial replay in
 the coverage proof requires a soundness proof for its memoized
 traversal and the composition of its compacted rounds.
+
+`Replay.compactRound_sound` now verifies the handoff between compact
+rounds. For valid domain, live, and reset roots in a closed source
+table, an accepted compaction preserves the evaluation of all three
+roots, returns references within the new bounds, and rebuilds a store
+with valid child references and a fresh memo. Lean checked the theorem
+with only `propext`, `Classical.choice`, and `Quot.sound`. The
+memoized restricted predecessor and the full round composition
+still need soundness proofs.
