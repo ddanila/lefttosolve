@@ -2161,3 +2161,15 @@ ten digit-nine layers and their terminal condition with the
 new checker. The uncompressed numeric slot arrays still need
 187,211 bytes with identical indexes shared, before layout
 and proof overhead.
+
+The kernel checked all ten packed-slot layer proofs for digit
+nine. The wrapper theorem `DigitNine.closed` proves that every
+legal digit-nine move preserves membership in the numeric
+domain, and its axiom audit reported only `propext`,
+`Classical.choice`, and `Quot.sound`. The layer checks took
+about 640 seconds in total across separate local files, with
+5,572,400 KiB peak RSS. The full run used a scratch reduction
+allowance. The optimized empty-slot checker separately passed
+all of layer six with the default allowance in 103.85 seconds.
+The other nine digits and a combined submission within the
+source limit remain open.
