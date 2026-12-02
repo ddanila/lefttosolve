@@ -515,3 +515,11 @@ specified value. For the ten decimal fields, the move succeeds
 exactly when the selected digit clears its cooldown and no
 unselected due copy still needs a partner. Lean 4.33.1 checked
 both results with only the standard axioms.
+
+[PackedPrefix.lean](PackedPrefix.lean) connects the whole packed move
+to the stream. At a checked prefix, a decimal append succeeds exactly
+when its local nearest-copy check holds. When it succeeds, it returns
+the packed context of the extended prefix. Both theorems were checked
+with Lean 4.33.1 and only the standard axioms. The file imports
+`DiagramPreimage` and `LocalDigits`; build their Lean object files and
+put them on Lean's module search path before checking it.
