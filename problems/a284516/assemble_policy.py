@@ -8,11 +8,11 @@ from pathlib import Path
 from struct import iter_unpack
 
 from assemble_restricted import SOURCE, assemble, decode, remove_sections, strip_imports
-from export_reset_policy import emit, emit_chunks
+from export_reset_policy import emit, emit_bit_chunks, emit_chunks
 from pack_closure_indexes import pack_word_blocks, pack_words
 
 
-def policy_source(policy, block_rows):
+def policy_source(policy, block_rows, bit_rows):
     source = (SOURCE / "CertificateReset.lean").read_text()
     start = source.index("structure PolicyRow")
     stop = source.index("theorem resetWords_of_policyDiagram")
@@ -26,7 +26,9 @@ def policy_source(policy, block_rows):
     codec = remove_sections(codec, [("private def readVarints", "private def copy")])
     encoded = StringIO()
     with redirect_stdout(encoded):
-        if block_rows is None:
+        if bit_rows is not None:
+            emit_bit_chunks(policy.read_bytes(), True, bit_rows)
+        elif block_rows is None:
             emit(policy.read_bytes(), has_default=True)
         else:
             emit_chunks(policy.read_bytes(), True, block_rows)
@@ -34,7 +36,7 @@ def policy_source(policy, block_rows):
 
 
 def assemble_policy(domain, policy, *, domain_words=None, domain_ops=None, domain_rows=None,
-                    policy_rows=None):
+                    policy_rows=None, policy_bit_rows=None):
     base = remove_sections(assemble(domain, packed=True), [
         ("theorem restrictedRounds_inclusion", "def verifyRestrictedStart"),
         ("def finishRestricted", "end Replay"),
@@ -43,7 +45,7 @@ def assemble_policy(domain, policy, *, domain_words=None, domain_ops=None, domai
         ("theorem corrected_main_of_restricted_tables", "end PackedCoverage"),
     ])
     base = base[:base.index("namespace A284516Certificate")].rstrip()
-    checker, codec, encoded_policy = policy_source(policy, policy_rows)
+    checker, codec, encoded_policy = policy_source(policy, policy_rows, policy_bit_rows)
     base = base.replace("end CertificateReset", checker + "end CertificateReset", 1)
     raw = domain.read_bytes()
     if domain_rows is not None:
@@ -216,13 +218,15 @@ if __name__ == "__main__":
     domain_blocks.add_argument("--domain-words", type=int, help="domain words per independent block")
     domain_blocks.add_argument("--domain-ops", type=int, help="domain compression operations per streamed block")
     domain_blocks.add_argument("--domain-rows", type=int, help="domain rows per fixed-width bit-packed block")
-    parser.add_argument("--policy-rows", type=int, help="policy rows per compression block")
+    policy_blocks = parser.add_mutually_exclusive_group()
+    policy_blocks.add_argument("--policy-rows", type=int, help="policy rows per compression block")
+    policy_blocks.add_argument("--policy-bit-rows", type=int, help="policy rows per fixed-width block")
     args = parser.parse_args()
     for flag, size in (("--domain-words", args.domain_words), ("--domain-ops", args.domain_ops),
                        ("--domain-rows", args.domain_rows),
-                       ("--policy-rows", args.policy_rows)):
+                       ("--policy-rows", args.policy_rows), ("--policy-bit-rows", args.policy_bit_rows)):
         if size is not None and size < 1:
             parser.error(f"{flag} must be positive")
     print(assemble_policy(args.domain, args.policy, domain_words=args.domain_words, domain_ops=args.domain_ops,
                           domain_rows=args.domain_rows,
-                          policy_rows=args.policy_rows))
+                          policy_rows=args.policy_rows, policy_bit_rows=args.policy_bit_rows))

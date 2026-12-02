@@ -2021,3 +2021,15 @@ native row and the root exactly. A kernel probe decoded the
 first 32 rows of layer five in 46.51 seconds, including the
 assembly's elaboration, under the memory cap. The full domain,
 policy, and closure Boolean still need a kernel check.
+
+`assemble_policy.py --domain-rows 32 --policy-bit-rows 32`
+uses fixed-width blocks for both tables. Policy rows are
+numbered by descending field so each child fits in the width
+needed for the preceding fields. The standalone file is
+517,853 bytes. Executable Lean matched all 9,276 rows and
+root 9,287 against an independent renumbering of the native
+export. A kernel probe decoded the first 32 rows of field
+nine in 36.00 seconds, including file elaboration and the
+executable comparison, at 6,318,276 KiB peak RSS. The first
+32 rows of field eight did not finish in a 180-second kernel
+probe. The concrete coverage check remains open.

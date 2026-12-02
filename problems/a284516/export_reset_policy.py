@@ -1,6 +1,7 @@
 """Render the ascending A284516 reset policy as compressed Lean source."""
 
 import argparse
+from base64 import b64encode
 from pathlib import Path
 
 from pack_closure_indexes import pack_words
@@ -73,6 +74,94 @@ def chunks : List (Unit → Option (Array PolicyRow)) := [{", ".join(names)}]
 def policy : Option PolicyDiagram := do
   let rows ← chunks.foldlM (fun acc chunk => (chunk ()).map (acc ++ ·)) #[]
   return ⟨{root}, rows, true, {flag}⟩
+
+end A284516ResetPolicy''')
+
+
+def emit_bit_chunks(data, has_default, chunk_rows):
+    terminals, root, count, *words = varints(data)
+    if terminals != 11 or not 1 <= root <= terminals + count:
+        raise ValueError("invalid policy header")
+    layers = [[] for _ in range(10)]
+    offset = 0
+    for row in range(count):
+        if offset == len(words):
+            raise ValueError("truncated policy row")
+        mask, digit = divmod(words[offset], 16)
+        if digit >= 10 or not 0 < mask < 1 << (2 * digit + 3):
+            raise ValueError("invalid policy row")
+        end = offset + 1 + mask.bit_count()
+        if end > len(words):
+            raise ValueError("truncated policy children")
+        children = words[offset + 1:end]
+        layers[digit].append((terminals + 1 + row, mask, children))
+        offset = end
+    if offset != len(words):
+        raise ValueError("unexpected policy tokens")
+
+    refs = {ref: ref for ref in range(terminals + 1)}
+    for layer in reversed(layers):
+        for ref, _, _ in layer:
+            refs[ref] = len(refs)
+
+    print('''import CertificateReset
+import PackedClosureIndexes
+
+namespace A284516ResetPolicy
+open CertificateReset DiagramPreimage
+
+private def readChildren (base : Nat) : Nat → Nat → Nat → List Nat × Nat
+  | 0, _, data => ([], data)
+  | width + 1, mask, data =>
+    let present := mask % 2 == 1
+    let value := if present then data % base else 0
+    let next := if present then data / base else data
+    let (tail, rest) := readChildren base width (mask / 2) next
+    (value :: tail, rest)
+
+private def readRows (digit : Fin 10) (base : Nat) :
+    Nat → Nat → Array PolicyRow → Array PolicyRow
+  | 0, _, rows => rows
+  | count + 1, data, rows =>
+    let marker := 2 ^ digitWidth digit.val
+    let (children, rest) := readChildren base (digitWidth digit.val) (data % marker) (data / marker)
+    readRows digit base count rest (rows.push ⟨digit, children.toArray⟩)
+
+private def readBlock (digit : Fin 10) (bits count : Nat) (payload : String) :
+    Option (Array PolicyRow) := do
+  let data ← PackedClosureIndexes.decodeLittleEndian payload
+  return readRows digit (2 ^ bits) count data #[]
+''')
+    names = []
+    bound = terminals
+    for digit in reversed(range(10)):
+        layer = layers[digit]
+        width = 2 * digit + 3
+        child_bits = bound.bit_length()
+        for first in range(0, len(layer), chunk_rows):
+            block = layer[first:first + chunk_rows]
+            packed = used = 0
+            for _, mask, children in block:
+                packed |= mask << used
+                used += width
+                for child in children:
+                    remapped = refs.get(child, 0)
+                    if not 0 < remapped <= bound:
+                        raise ValueError("policy child does not advance the field order")
+                    packed |= remapped << used
+                    used += child_bits
+            payload = b64encode(packed.to_bytes((used + 7) // 8, "little")).decode("ascii")
+            name = f"chunk{len(names)}"
+            names.append(name)
+            print(f'def {name} (_ : Unit) := readBlock {digit} {child_bits} {len(block)} "{payload}"')
+        bound += len(layer)
+    flag = "true" if has_default else "false"
+    print(f'''
+def chunks : List (Unit → Option (Array PolicyRow)) := [{", ".join(names)}]
+
+def policy : Option PolicyDiagram := do
+  let rows ← chunks.foldlM (fun acc chunk => (chunk ()).map (acc ++ ·)) #[]
+  return ⟨{refs[root]}, rows, true, {flag}⟩
 
 end A284516ResetPolicy''')
 
