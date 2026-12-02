@@ -1500,3 +1500,14 @@ calculation for every word. That round trip took 42.03 seconds
 at 6,723,628 KiB peak RSS. The kernel accepted the first 128
 tokens and verified their retained-word count. Full kernel
 decoding and the live-set inclusion remain open.
+
+The exporter now supports `--chunk-tokens 128`. It writes 449
+independently loadable chunks with the suffix stack at each
+boundary. Lean proves every word emitted from an arbitrary
+checkpoint is at most 25 digits. The 101,622-byte chunked module
+reproduced all 49,709 words in order in 8.58 seconds at
+6,743,884 KiB peak RSS. The kernel selected chunk 447 directly
+from the module and verified its 97-word count and first word.
+That check took 11.10 seconds and peaked at 7,318,936 KiB,
+just under 7 GiB. The live-set inclusion still needs a proof
+that uses the decoded chunks without reducing the full list at once.

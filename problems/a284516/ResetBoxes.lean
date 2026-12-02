@@ -174,4 +174,15 @@ theorem decodeSuffixTree_bounded (keepEmpty : Bool) (tokens : List Nat)
       · decide
       · exact bounded word inTail
 
+/-- The checkpoint is only a starting suffix. Every emitted word is checked
+against the length bound even if the checkpoint was supplied externally. -/
+def decodeSuffixChunk (checkpoint : List (Fin 10)) (tokens : List Nat) :
+    Option (List (List (Fin 10))) :=
+  decodeSuffixes tokens checkpoint
+
+theorem decodeSuffixChunk_bounded (checkpoint : List (Fin 10)) (tokens : List Nat)
+    (words : List (List (Fin 10))) (pass : decodeSuffixChunk checkpoint tokens = some words) :
+    ∀ word ∈ words, word.length ≤ 25 :=
+  decodeSuffixes_bounded tokens checkpoint words pass
+
 end ResetBoxes
