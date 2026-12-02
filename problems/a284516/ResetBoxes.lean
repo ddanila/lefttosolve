@@ -124,31 +124,52 @@ where
       else none
     | _ => none
 
-/-- Store the ten observable rows so replay never reevaluates an earlier merge. -/
-def materialize (box : Box) : Box :=
-  let rows := Array.ofFn fun i : Fin 10 => Array.ofFn fun field => box i field
-  fun i field => ((rows[i]?.getD #[])[field.val]?).getD false
+abbrev BoxRows := Array (Array Bool)
+
+def BoxRows.row (rows : BoxRows) (index : Nat) : Array Bool := rows[index]?.getD #[]
+
+def BoxRows.view (rows : BoxRows) : Box := fun i field =>
+  ((rows.row i)[field.val]?).getD false
+
+def materialize (box : Box) : BoxRows :=
+  Array.ofFn fun i : Fin 10 => Array.ofFn fun field => box i field
 
 theorem materialize_eq (box : Box) (i : Nat) (within : i < 10) (field : Fin (digitWidth i)) :
-    materialize box i field = box i field := by
-  simp [materialize, getElem?_pos, within, field.isLt]
+    (materialize box).view i field = box i field := by
+  simp [materialize, BoxRows.view, BoxRows.row, getElem?_pos, within, field.isLt]
 
-def MergeStep.run (step : MergeStep) (boxes : Array Box) : Option (Array Box) := do
+def mergeRows (coordinate : Nat) (left right : BoxRows) : BoxRows :=
+  Array.ofFn fun i : Fin 10 =>
+    if i.val = coordinate then Array.ofFn fun field => left.view i field || right.view i field
+    else left.row i
+
+theorem mergeRows_eq (coordinate : Nat) (left right : BoxRows) (i : Nat) (within : i < 10)
+    (field : Fin (digitWidth i)) :
+    (mergeRows coordinate left right).view i field = mergeAt coordinate left.view right.view i field := by
+  by_cases atCoordinate : i = coordinate
+  · subst coordinate
+    simp [mergeRows, BoxRows.view, BoxRows.row, mergeAt, getElem?_pos, within, field.isLt]
+  · simp [mergeRows, BoxRows.view, BoxRows.row, mergeAt, getElem?_pos, within, atCoordinate]
+
+def checkMergeRows (coordinate : Nat) (left right : BoxRows) : Bool :=
+  (List.range 10).all fun i => i == coordinate || left.row i == right.row i
+
+def MergeStep.run (step : MergeStep) (boxes : Array BoxRows) : Option (Array BoxRows) := do
   let left ← boxes[step.left]?
   let right ← boxes[step.right]?
-  if checkMerge step.coordinate left right 10 then
-    some (boxes.push (materialize (mergeAt step.coordinate left right)))
+  if checkMergeRows step.coordinate left right then
+    some (boxes.push (mergeRows step.coordinate left right))
   else none
 
 def HasWitness (words : List (List (Fin 10))) (box : Box) : Prop :=
   ∀ state : Context, accepts box state = true →
     ∃ word ∈ words, accepts (forWord word) state = true
 
-private theorem MergeStep.run_sound (step : MergeStep) (boxes result : Array Box)
+private theorem MergeStep.run_sound (step : MergeStep) (boxes result : Array BoxRows)
     (words : List (List (Fin 10)))
-    (initial : ∀ box ∈ boxes, HasWitness words box)
+    (initial : ∀ box ∈ boxes, HasWitness words box.view)
     (pass : step.run boxes = some result) :
-    ∀ box ∈ result, HasWitness words box := by
+    ∀ box ∈ result, HasWitness words box.view := by
   unfold MergeStep.run at pass
   cases hl : boxes[step.left]? with
   | none => simp [hl] at pass
@@ -157,9 +178,9 @@ private theorem MergeStep.run_sound (step : MergeStep) (boxes result : Array Box
     | none => simp [hl, hr] at pass
     | some right =>
       simp only [hl, hr] at pass
-      by_cases good : checkMerge step.coordinate left right 10 = true
+      by_cases good : checkMergeRows step.coordinate left right = true
       · have resultEq :
-            some (boxes.push (materialize (mergeAt step.coordinate left right))) = some result := by
+            some (boxes.push (mergeRows step.coordinate left right)) = some result := by
           simpa [good] using pass
         cases resultEq
         intro box member
@@ -167,25 +188,33 @@ private theorem MergeStep.run_sound (step : MergeStep) (boxes result : Array Box
         rcases member with old | rfl
         · exact initial box old
         · intro state accepted
-          rw [accepts_congr_below _ _ 10 (materialize_eq _) state] at accepted
-          rw [checkMerge_sound step.coordinate left right 10 good state, Bool.or_eq_true] at accepted
+          rw [accepts_congr_below _ _ 10 (mergeRows_eq _ _ _) state] at accepted
+          have agree (i : Nat) (within : i < 10) (other : i ≠ step.coordinate) (field : Fin (digitWidth i)) :
+              left.view i field = right.view i field := by
+            have row := List.all_eq_true.mp good i (List.mem_range.mpr within)
+            change (i == step.coordinate || left.row i == right.row i) = true at row
+            rw [Bool.or_eq_true] at row
+            rcases row with atCoordinate | equalRows
+            · exact (other (beq_iff_eq.mp atCoordinate)).elim
+            · simp [BoxRows.view, beq_iff_eq.mp equalRows]
+          rw [accepts_mergeAt _ _ _ 10 agree state, Bool.or_eq_true] at accepted
           rcases accepted with acceptsLeft | acceptsRight
           · exact initial left (Array.mem_iff_getElem?.mpr ⟨step.left, hl⟩) state acceptsLeft
           · exact initial right (Array.mem_iff_getElem?.mpr ⟨step.right, hr⟩) state acceptsRight
       · simp [good] at pass
 
-private def runMerges (steps : List MergeStep) (boxes : Array Box) : Option (Array Box) :=
+private def runMerges (steps : List MergeStep) (boxes : Array BoxRows) : Option (Array BoxRows) :=
   steps.foldlM (fun current step => step.run current) boxes
 
-def replayMerges (words : List (List (Fin 10))) (steps : List MergeStep) : Option (Array Box) :=
+def replayMerges (words : List (List (Fin 10))) (steps : List MergeStep) : Option (Array BoxRows) :=
   runMerges steps (words.toArray.map fun word => materialize (forWord word))
 
 theorem replayMerges_sound (words : List (List (Fin 10))) (steps : List MergeStep)
-    (result : Array Box) (pass : replayMerges words steps = some result) :
-    ∀ box ∈ result, HasWitness words box := by
-  have invariant (steps : List MergeStep) (start : Array Box)
-      (witnesses : ∀ box ∈ start, HasWitness words box)
-      (ok : runMerges steps start = some result) : ∀ box ∈ result, HasWitness words box := by
+    (result : Array BoxRows) (pass : replayMerges words steps = some result) :
+    ∀ box ∈ result, HasWitness words box.view := by
+  have invariant (steps : List MergeStep) (start : Array BoxRows)
+      (witnesses : ∀ box ∈ start, HasWitness words box.view)
+      (ok : runMerges steps start = some result) : ∀ box ∈ result, HasWitness words box.view := by
     induction steps generalizing start with
     | nil =>
       change some start = some result at ok
@@ -254,13 +283,13 @@ theorem resetWords_of_cover (domain : Set Context) (words : List (List (Fin 10))
 
 /-- The final inclusion check can use merged boxes in place of individual words. -/
 theorem resetWords_of_merge_cover (domain : Set Context) (words : List (List (Fin 10)))
-    (steps : List MergeStep) (boxes : Array Box)
+    (steps : List MergeStep) (boxes : Array BoxRows)
     (initial : zeroFields 10 ∈ domain)
     (closed : ∀ s t, s ∈ domain → CertificateReset.Step s t → t ∈ domain)
     (bounds : ∀ word ∈ words, word.length ≤ 25)
     (replay : replayMerges words steps = some boxes)
     (cover : ∀ s ∈ ResetCriterion.exactLevels CertificateReset.Step domain 10,
-      ∃ box ∈ boxes, accepts box s = true) :
+      ∃ box ∈ boxes, accepts box.view s = true) :
     CertificateReset.ResetWords := by
   apply resetWords_of_cover domain words initial closed bounds
   intro state live

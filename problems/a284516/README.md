@@ -1571,6 +1571,14 @@ at 64.54 seconds and was discarded. Materializing only the same
 220 input words, with no merge steps, took 8.43 seconds. Most of
 the cost in this test is therefore in replay after initialization.
 
+Keeping the rows directly in the replay array allows the checker
+to compare entire unchanged rows and compute only the merged row.
+Lean proves that the row update agrees with the product union
+on all ten fields. The same 128-step kernel benchmark took
+51.64 seconds under the 7 GiB cgroup cap, about 20% faster than
+the field-by-field implementation. The full trace still needs
+a larger speedup to fit the checker.
+
 `resetWords_of_merge_cover` connects the replay result to the
 bounded reset criterion. It takes closure of the domain and
 coverage of its 10-step live set by the replayed boxes as inputs.
