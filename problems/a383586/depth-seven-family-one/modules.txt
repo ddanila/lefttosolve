@@ -602,3 +602,6 @@ DepthEightLowFamily2Batch39
 DepthEightLowFamily2Batch40
 DepthEightLowFamily2Batch41
 DepthEightLowFamily2Batch42
+DepthEightLowFamily2Batch43
+DepthEightLowFamily2Batch44
+DepthEightLowFamily2Batch45
