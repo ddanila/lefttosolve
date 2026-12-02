@@ -170,26 +170,25 @@ struct RankDiagram {
         return it->second;
     }
 
-    std::size_t sparse_bytes() const {
-        auto width = [](Id value) {
-            std::size_t bytes = 1;
-            while (value >= 128) {
-                value >>= 7;
-                ++bytes;
-            }
-            return bytes;
-        };
-        std::size_t bytes = 0;
+    template<class Emit> void sparse_tokens(Emit emit) const {
         for (const auto &node : nodes) {
             Id mask = 0;
-            for (int field = 0; field <= 2 * (node.digit + 1); ++field) {
-                if (!node.row[field]) continue;
-                mask |= Id(1) << field;
-                bytes += width(node.row[field]);
-            }
-            // Store the digit in the low four bits of the mask.
-            bytes += width((mask << 4) | node.digit);
+            for (int field = 0; field <= 2 * (node.digit + 1); ++field)
+                if (node.row[field]) mask |= Id(1) << field;
+            emit((mask << 4) | node.digit);
+            for (int field = 0; field <= 2 * (node.digit + 1); ++field)
+                if (node.row[field]) emit(node.row[field]);
         }
+    }
+
+    std::size_t sparse_bytes() const {
+        std::size_t bytes = 0;
+        sparse_tokens([&](Id value) {
+            do {
+                ++bytes;
+                value >>= 7;
+            } while (value);
+        });
         return bytes;
     }
 
@@ -241,6 +240,16 @@ void write_varint(std::ostream &out, unsigned token) {
     out.put(char(token));
 }
 
+bool write_reset_policy(const char *path, const RankDiagram &policy, RankDiagram::Id root) {
+    std::ofstream out(path, std::ios::binary);
+    write_varint(out, policy.terminals);
+    write_varint(out, root);
+    write_varint(out, policy.nodes.size());
+    policy.sparse_tokens([&](auto token) { write_varint(out, token); });
+    out.close();
+    return bool(out);
+}
+
 bool write_reset_words(const char *path, bool keep_empty, const std::vector<unsigned> &tokens) {
     std::ofstream out(path, std::ios::binary);
     out.put(char(keep_empty));
@@ -261,7 +270,8 @@ bool measure_reset_words(const std::vector<State> &states,
                          const std::unordered_map<State, std::uint32_t> &index,
                          const std::vector<std::uint32_t> &rank,
                          const std::vector<std::uint32_t> &returning, const char *path,
-                         const char *merge_path, const char *cover_path, bool measure_policy) {
+                         const char *merge_path, const char *cover_path, bool measure_policy,
+                         const char *policy_path) {
     // A word is identified by its first digit and the already interned suffix.
     // The reverse search lists resettable states in increasing distance order.
     std::vector<std::uint32_t> word(states.size());
@@ -355,6 +365,10 @@ bool measure_reset_words(const std::vector<State> &states,
                     }
                     std::printf("reset policy: %zu contexts, %llu moves, longest run %u\n",
                                 returning.size(), static_cast<unsigned long long>(moves), longest);
+                    if (policy_path && !write_reset_policy(policy_path, labeled, root)) {
+                        std::fputs("could not write reset policy certificate\n", stderr);
+                        return false;
+                    }
                 }
                 std::printf("reset policy diagram (%s, %s): %zu nodes, %zu sparse bytes\n",
                             include_rank ? "digit and rank" : "digit only", description,
@@ -492,7 +506,9 @@ int main(int argc, char **argv) {
     const bool measure = argc == 2 && std::string_view(argv[1]) == "--measure-diagrams";
     const bool export_words = argc >= 3 && argc <= 5 &&
         std::string_view(argv[1]) == "--export-reset-words";
-    const bool measure_policy = argc == 2 && std::string_view(argv[1]) == "--measure-reset-policy";
+    const bool export_policy = argc == 3 && std::string_view(argv[1]) == "--export-reset-policy";
+    const bool measure_policy = export_policy ||
+        (argc == 2 && std::string_view(argv[1]) == "--measure-reset-policy");
     const bool measure_words = export_words || measure_policy ||
         (argc == 2 && std::string_view(argv[1]) == "--measure-reset-words");
     const bool symbolic = argc == 2 && std::string_view(argv[1]) == "--symbolic";
@@ -500,7 +516,7 @@ int main(int argc, char **argv) {
     const bool replay = argc == 3 && std::string_view(argv[1]) == "--check-certificate";
     if (argc != 1 && !measure && !measure_words && !symbolic && !exporting && !replay) {
         std::fputs("usage: check_reset [--measure-diagrams | --measure-reset-words | --measure-reset-policy | --symbolic | "
-                   "--export-reset-words FILE [MERGES [COVER]] | --export-certificate FILE | "
+                   "--export-reset-policy FILE | --export-reset-words FILE [MERGES [COVER]] | --export-certificate FILE | "
                    "--check-certificate FILE]\n", stderr);
         return 2;
     }
@@ -596,7 +612,7 @@ int main(int argc, char **argv) {
                                               export_words ? argv[2] : nullptr,
                                               export_words && argc >= 4 ? argv[3] : nullptr,
                                               export_words && argc == 5 ? argv[4] : nullptr,
-                                              measure_policy)) return 1;
+                                              measure_policy, export_policy ? argv[2] : nullptr)) return 1;
     const auto returning = queue.size();
     const auto longest_reset = *std::max_element(rank.begin(), rank.end());
     queue.clear();

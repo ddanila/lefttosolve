@@ -1721,3 +1721,16 @@ All 2,703,421 starts succeeded after 36,943,501 moves in total,
 with a maximum of 25 moves. The capped run took 11.73 seconds
 at 681,936 KiB peak RSS. The same concrete termination claim
 still needs a Lean check.
+
+`--export-reset-policy FILE` writes the digit-only merged diagram
+after the exhaustive native check. Three unsigned varints give
+the terminal bound, root, and row count. Each row starts with a
+field mask and its digit in the low four bits, followed by its
+nonzero child references in field order. An independent decoder
+checked that all 24,197 rows are reachable and every internal
+edge decreases the digit. It found 269 references to later
+rows, so file order cannot serve as the termination measure.
+The file is 349,314 bytes with SHA-256
+`a6c612dab01653e062f72dd60a3841aad2c199a6a07b301c40f0e9254dc692cc`.
+An XZ and base64 size probe gave 273,932 bytes. Lean decoding and
+verification remain open.
