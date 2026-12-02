@@ -157,3 +157,19 @@ admitted by a context that occurs infinitely often at term boundaries
 will occur. The three examples are already compatible in many
 contexts, so their absence within the published prefix comes from
 smaller choices rather than a complete lack of compatible boundaries.
+
+## Exact extension through index 20,000
+
+Starting with the verified b-file, the exact checker can generate
+further terms by filtering `candidate_contexts` for unused terms
+accepted by `Continuations.accepts`, and taking the first result.
+Using the search bound `10^18−1` at each step found a term at each
+index through 20,000. The bound does not affect a returned minimum
+because every smaller positive integer is considered first.
+
+Two previously unselected examples occur in the extension:
+`213200` at index 11,831 and `200300` at index 19,168.
+`300121` is still absent through index 20,000. The last generated
+term is `946300`. The output for indices 10,002 through 20,000,
+formatted as index, one space, term, and newline, has SHA-256
+`6ad8e24689964a91222012b1dcac7ba7f4dc626b565f386aed114c5b62c90355`.
