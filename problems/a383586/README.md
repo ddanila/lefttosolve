@@ -2301,7 +2301,9 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 3,008 nodes of the second upper-range family also passed Lean.
+All 3,016 nodes of the second upper-range family passed Lean. The
+[second family assembly](depth-seven-family-one/DepthEightFamily1Complete.lean)
+proves the obstruction for each selected total in 22,717–156,041.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
