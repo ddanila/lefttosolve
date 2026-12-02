@@ -2301,12 +2301,12 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 992 nodes of the second upper-range family also passed Lean.
+The first 1,056 nodes of the second upper-range family also passed Lean.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 2,464 retained nodes of the first
+Lean verified each root check and the first 2,496 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
@@ -2362,3 +2362,10 @@ The stored delta stream uses keys biased down by one. The
 returned key has the form `4 * moves + zero`, where `zero` is the
 original zero-based vessel index. The earlier decoder checksum used
 the stored keys directly.
+
+[DepthEightBlockMasks.lean](DepthEightBlockMasks.lean) proves that the
+bitwise union of interval masks computed for separate dictionary blocks
+gives the mask for the whole row. If that union covers the row, the
+existing replay soundness theorem supplies an eight-pour bound for each
+configuration in it. Append the fragment after the definitions and
+soundness lemmas in DepthEightMixedCompact700.lean.
