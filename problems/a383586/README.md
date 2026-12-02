@@ -2144,8 +2144,8 @@ verified upper-bound cases and the two lower bounds. Lean verified that
 covering minima 29 through 51 implies that 1,180 has diameter exactly seven
 and that no larger total has diameter seven.
 
-[DepthSevenReplayHigh.lean](DepthSevenReplayHigh.lean) covers all 6,476,194
-sorted states at total 1,180 with smallest vessel from 52 through 295.
+[DepthSevenReplayHigh.lean](DepthSevenReplayHigh.lean) covers all 6,556,064
+sorted states at total 1,180 with smallest vessel from 51 through 295.
 Lean verified their seven-pour paths and combined them in
 `depthSevenBoundaryHigh`. Append the replay cases in
 [DepthSevenReplayBelow100.lean](DepthSevenReplayBelow100.lean)

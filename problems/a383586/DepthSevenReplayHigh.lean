@@ -144589,9 +144589,10 @@ end OMA.S_oeis_a383586
 
 namespace OMA.S_oeis_a383586
 
-theorem depthSevenBoundaryHigh : boundaryRowsCovered 1180 7 52 295 := by
+theorem depthSevenBoundaryHigh : boundaryRowsCovered 1180 7 51 295 := by
   intro a b lo hi row index
   interval_cases a
+  · exact depthSevenBoundaryMinimum51 _ b (by decide) (by decide) row index
   · exact depthSevenBoundaryMinimum52 _ b (by decide) (by decide) row index
   · exact depthSevenBoundaryMinimum53 _ b (by decide) (by decide) row index
   · exact depthSevenBoundaryMinimum54 _ b (by decide) (by decide) row index
