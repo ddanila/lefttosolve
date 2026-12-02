@@ -1948,6 +1948,7 @@ Three further batches cover 48 selected totals from 1,471 through 1,530.
 16 new witnesses for selected totals 1,620 through 1,642.
 16 new witnesses for selected totals 1,643 through 1,662.
 16 new witnesses for selected totals 1,663 through 1,680.
+16 new witnesses for selected totals 1,681 through 1,698.
 
 [DepthSevenObstructionAssembly.lean](DepthSevenObstructionAssembly.lean)
 combines the seven-pour scaling theorem with four sets of witness totals
@@ -2035,4 +2036,4 @@ assembly theorem `depthSevenBoundaryMinimum8`. Its blocks use
 
 [DepthSevenReplayNine.lean](DepthSevenReplayNine.lean) covers the states at
 total 1,180 with smallest vessel 9 and second-smallest vessel from 9
-through 164. Its blocks use [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
+through 212. Its blocks use [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
