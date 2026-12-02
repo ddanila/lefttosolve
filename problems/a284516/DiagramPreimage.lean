@@ -1821,11 +1821,82 @@ theorem levels_sound (store : Store) (reset : Bool) (domain base : ℕ) (n : ℕ
         (resetStepMeaning_iff prior.2.tables domain prior.1 state)
       exact meaning.trans (by simp only [levelMeaning, true_and, agree, ih.eval])
 
-def verify (reachable : ℕ) : StateM Store Bool := do
-  let some initialReset ← verifyStart reachable | return false
-  let live ← levels false reachable reachable 10
-  let reset ← levels true reachable initialReset 25
-  return (← apply .difference live reset) == 0
+def verify (reachable : ℕ) : StateM Store Bool := fun store =>
+  let start := (verifyStart reachable).run store
+  match start.1 with
+  | none => (false, start.2)
+  | some initialReset =>
+    let live := (levels false reachable reachable 10).run start.2
+    let reset := (levels true reachable initialReset 25).run live.2
+    let remainder := (apply .difference live.1 reset.1).run reset.2
+    (remainder.1 == 0, remainder.2)
+
+theorem levelMeaning_congr (reset : Bool) {d e a b : Context → Prop}
+    (domain : ∀ s, d s ↔ e s) (base : ∀ s, a s ↔ b s) (n : ℕ) (s : Context) :
+    levelMeaning reset d a n s ↔ levelMeaning reset e b n s := by
+  induction n generalizing s with
+  | zero => exact base s
+  | succ n ih =>
+    simp only [levelMeaning, domain, ih]
+
+def VerifiedReset (domain : Context → Prop) : Prop :=
+  domain (zeroFields 10) ∧
+  (∀ chosen (source dest : Context), move (digitFieldMap chosen) source = some dest →
+    domain source → domain dest) ∧
+  ∀ state, levelMeaning false domain domain 10 state →
+    levelMeaning true domain (· = zeroFields 10) 25 state
+
+attribute [local irreducible] verifyStart levels
+
+theorem verify_sound (store : Store) (reachable : ℕ)
+    (ready : store.Ready SetOp.union.memoSpec) (valid : reachable ≤ store.tables.maxRef 10)
+    (pass : ((verify reachable).run store).1 = true) :
+    VerifiedReset (fun state => store.tables.eval reachable state = true) := by
+  simp only [StateT.run, verify] at pass
+  have startSound (initialReset : ℕ) :=
+    verifyStart_sound store reachable initialReset ready valid
+  simp only [StateT.run] at startSound
+  generalize verifyStart reachable store = start at pass startSound
+  obtain ⟨startId, nextStore⟩ := start
+  cases startId with
+  | none => contradiction
+  | some initialReset =>
+    obtain ⟨readyNext, growth, domainValid, initialValid, initialEval, zeroMember, closed⟩ :=
+      startSound initialReset rfl
+    have liveSound := levels_sound nextStore false reachable reachable 10
+      readyNext.layers readyNext.indices readyNext.indexSound readyNext.closed domainValid domainValid
+    change (((apply .difference ((levels false reachable reachable 10).run nextStore).1
+      ((levels true reachable initialReset 25).run ((levels false reachable reachable 10).run nextStore).2).1).run
+      ((levels true reachable initialReset 25).run ((levels false reachable reachable 10).run nextStore).2).2).1 == 0) = true at pass
+    generalize (levels false reachable reachable 10).run nextStore = live at pass liveSound
+    have resetSound := levels_sound live.2 true reachable initialReset 25 liveSound.layers
+      liveSound.indices liveSound.indexSound liveSound.closed
+      (Nat.le_trans domainValid (liveSound.growth.bounds 10))
+      (Nat.le_trans initialValid (liveSound.growth.bounds 10))
+    generalize (levels true reachable initialReset 25).run live.2 = reset at pass resetSound
+    have difference := apply_sound .difference live.1 reset.1 reset.2 resetSound.layers
+      resetSound.indices resetSound.indexSound resetSound.closed
+      (Nat.le_trans liveSound.valid (resetSound.growth.bounds 10)) resetSound.valid
+    generalize ((apply .difference live.1 reset.1).run reset.2) = remainder at pass difference
+    have empty : remainder.1 = 0 := beq_iff_eq.mp pass
+    refine ⟨zeroMember, closed, fun state liveMember => ?_⟩
+    have nextDomain (s : Context) : nextStore.tables.eval reachable s = true ↔
+        store.tables.eval reachable s = true :=
+      Iff.of_eq (congrArg (· = true) (growth.eval ready.closed 10 reachable valid s))
+    have liveMemberNext := (levelMeaning_congr false nextDomain nextDomain 10 state).mpr liveMember
+    have liveTrue := (liveSound.eval state).mpr liveMemberNext
+    have liveTrueAtEnd :=
+      (resetSound.growth.eval liveSound.closed 10 live.1 liveSound.valid state).trans liveTrue
+    have resetTrue := difference_zero_imp difference empty state liveTrueAtEnd
+    have liveDomain (s : Context) : live.2.tables.eval reachable s = true ↔
+        store.tables.eval reachable s = true :=
+      (Iff.of_eq (congrArg (· = true)
+        (liveSound.growth.eval readyNext.closed 10 reachable domainValid s))).trans (nextDomain s)
+    have liveBase (s : Context) : live.2.tables.eval initialReset s = true ↔ s = zeroFields 10 :=
+      (Iff.of_eq (congrArg (· = true)
+        ((liveSound.growth.eval readyNext.closed 10 initialReset initialValid s).trans
+          (initialEval s)))).trans (seedMeaning_reset 10 s)
+    exact (levelMeaning_congr true liveDomain liveBase 25 state).mp ((resetSound.eval state).mp resetTrue)
 
 def check (bytes : ByteArray) : Bool :=
   match decodeCertificate bytes with

@@ -677,3 +677,12 @@ the corresponding inductive predicate and preserves the store
 invariants. The full compiled replay passed in 12.00 seconds
 with 217,760 KiB peak RSS. The full verifier proof still needs
 to combine these results with the final difference check.
+
+The outer verifier now has a Lean soundness theorem. Given a valid
+root and an initialized store satisfying the diagram invariants,
+a successful run implies reset membership, closure under digit
+moves, and inclusion of the ten-step live set in the twenty-five-step
+reset set. Lean checked the theorem with only standard axioms.
+The full compiled replay passed in 11.97 seconds with 217,840 KiB
+peak RSS. The top-level byte checker still needs a proof that a
+successful decode supplies the required store invariants.
