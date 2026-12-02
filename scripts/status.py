@@ -245,9 +245,49 @@ def parked_actions(text, hours=3):
     return actions
 
 
+def recent_work(hours=3):
+    """Per problem directory, the commits of the last hours that touched more than its README: (count, lean)."""
+    try:
+        log = subprocess.run(['git', 'log', f'--since={hours}.hours', '--name-only', '--format=#%H', '--', 'problems'],
+                             capture_output=True, text=True, timeout=60, cwd=ROOT).stdout
+    except (subprocess.TimeoutExpired, OSError):
+        return {}
+    return tally(log)
+
+
+def tally(log):
+    work, seen = {}, set()
+    for line in log.splitlines():
+        if line.startswith('#'):
+            seen = set()
+            continue
+        parts = line.split('/')
+        if len(parts) < 3 or parts[-1] == 'README.md':
+            continue
+        count, lean = work.get(parts[1], (0, False))
+        work[parts[1]] = (count+(parts[1] not in seen), lean or line.endswith('.lean'))
+        seen.add(parts[1])
+    return work
+
+
+def unboxed_actions(text, work, hours=3):
+    """A screen that turned into proof work: Lean or several commits on a problem that has no time box."""
+    known = '\n'.join(line for line in section(text, 'In progress').splitlines() if not line.startswith('>'))
+    known += section(text, 'Waiting on the platform')+section(text, 'Parked')
+    actions = []
+    for name, (count, lean) in sorted(work.items()):
+        if f'](problems/{name}/' in known or not (lean or count >= 4):
+            continue
+        what = 'Lean files' if lean else 'more than a screen'
+        actions.append(f'NO TIME BOX on {name}: {count} commits with {what} in the last {hours} hours, and PLAN.md does '
+                       'not list it as in progress. A screen is the six checks only. Move it to "In progress" with '
+                       '"Started:" and "Box ends:" now, or stop and record it in CANDIDATES.md')
+    return actions
+
+
 def plan_actions(at):
     text = PLAN.read_text() if PLAN.exists() else ''
-    return box_actions(text, at)+parked_actions(text)
+    return box_actions(text, at)+parked_actions(text)+unboxed_actions(text, recent_work())
 
 
 def advice(pr, rivals, merging, at, health=None):

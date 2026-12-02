@@ -58,6 +58,7 @@ The merger serves accepted pull requests **in filing order, oldest number first*
   4. a literature search;
   5. a numeric check of the conjecture itself;
   6. the reach question: does the proof need an unbounded claim that no finite check or known technique reaches (infinitely many cases, an asymptotic, "no further exceptions")? If no route to that claim is visible, do not start.
+- **A screen is the six checks and nothing more**, about an hour per lead. Writing a statement or a statement correction, a verifier beyond the numeric check, or any Lean means the lead has become the problem in progress: first move it to "In progress" in [PLAN.md](PLAN.md) with its start time and time box, then continue. Only one lead may be in that state. On 2 December A284516 collected 60 commits and eight Lean files as a "screen", with nothing in progress on paper. `status.py --todo` lists such work as NO TIME BOX.
 - Skip a problem that would imply a famous open problem.
 - Skip a problem whose result follows directly from published theory or already has a Lean proof. Record the audit and move on.
 - Prefer sources with fewer competitors. Recent and machine-generated conjectures have fared best.

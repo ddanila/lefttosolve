@@ -44,6 +44,7 @@ The standing rules are in [GOAL.md](GOAL.md). These are the lessons behind them;
 
 - A parked problem is stopped. A383586 ran 40 hours against a one-day box and took 382 more commits after it was parked. ([A383586](#2026-12-02-a383586-ran-past-its-box-and-past-its-parking))
 - One refresh per pull request means one. Repeating it hourly did nothing while the frontier was 20,000 numbers away. ([refreshes](#2026-12-02-push-once-became-push-every-hour))
+- A screen that grows Lean files is proof work without a clock. A284516 got 60 commits that way within two hours of the new rules. It now needs an "In progress" entry and a box first, and `status.py --todo` flags it. ([GOAL.md](GOAL.md), "Picking a problem")
 - PLAN.md holds the current state only. Appended history hid which problem was actually in progress.
 
 **Picking (2026-11-29)**

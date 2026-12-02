@@ -53,6 +53,32 @@ class Sections(unittest.TestCase):
         self.assertEqual(status.section(text, 'Missing'), '')
 
 
+class Unboxed(unittest.TestCase):
+    LOG = ('#c1\nproblems/a5/Proof.lean\nproblems/a5/README.md\n#c2\nproblems/a5/Proof.lean\nproblems/a5/Other.lean\n'
+           '#c3\nproblems/a6/check.py\n#c4\nproblems/a8/README.md\n#c5\nPLAN.md\n')
+
+    def test_commits_are_counted_once_each_and_readme_edits_are_not_work(self):
+        self.assertEqual(status.tally(self.LOG), {'a5': (2, True), 'a6': (1, False)})
+
+    def test_lean_work_without_a_time_box_is_listed_and_one_check_script_is_not(self):
+        actions = status.unboxed_actions(plan(), status.tally(self.LOG))
+        self.assertEqual(len(actions), 1)
+        self.assertTrue(actions[0].startswith('NO TIME BOX on a5'))
+
+    def test_several_commits_without_lean_are_listed(self):
+        self.assertEqual(len(status.unboxed_actions(plan(), {'a6': (4, False)})), 1)
+
+    def test_a_problem_in_progress_or_parked_is_not_listed_here(self):
+        boxed = BOX+'Half-time answer: yes. [Notes](problems/a5/README.md)'
+        self.assertEqual(status.unboxed_actions(plan(boxed), {'a5': (9, True)}), [])
+        parked = plan(parked='| [A5](problems/a5/README.md) | x | y |\n')
+        self.assertEqual(status.unboxed_actions(parked, {'a5': (9, True)}), [])
+
+    def test_the_template_line_does_not_count_as_an_entry(self):
+        template = 'Nothing.\n\n> **A5 — state.** [Notes](problems/a5/README.md)'
+        self.assertEqual(len(status.unboxed_actions(plan(template), {'a5': (2, True)})), 1)
+
+
 class Refreshes(unittest.TestCase):
     HEALTH = dict(frontier=135445, merge_rate=490.0)
 
