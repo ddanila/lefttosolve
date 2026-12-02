@@ -1999,7 +1999,10 @@ Its blocks use [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
 The [second seven-pour witness family](depth-seven-family-one/DepthSevenFamily1Complete.lean)
 uses the fixed triple `(147, 228, 268)` and the remainder in the fourth
 vessel. Lean checked all 884 packed nodes and the assembly for 237
-selected totals. The same module list rechecks both families.
+selected totals. The third family uses the fixed triple `(16, 62, 291)`
+and covers 488 selected totals. Lean checked all 23 batches and the
+assembly theorem `depthSevenFamily2`. The same module list rechecks all
+three families.
 
 [DepthSevenReplayFour.lean](DepthSevenReplayFour.lean) covers the states at
 total 1,180 with smallest vessel 4. Lean checked all 389 rows and the
