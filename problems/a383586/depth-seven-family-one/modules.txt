@@ -113,3 +113,9 @@ DepthEightLowFamily1Data
 DepthEightLowFamily1RootCheck
 DepthEightLowFamily2Data
 DepthEightLowFamily2RootCheck
+DepthEightFamily0Batch13
+DepthEightFamily0Batch14
+DepthEightFamily0Batch15
+DepthEightFamily0Batch16
+DepthEightFamily0Batch17
+DepthEightFamily0Batch18

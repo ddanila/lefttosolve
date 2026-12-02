@@ -2263,7 +2263,7 @@ from the vessel with 641 units into the vessel with 615 units.
 Two initial pours remain to be checked.
 
 The eight-pour entries in the [symbolic certificate build list](depth-seven-family-one/modules.txt)
-include both checked root nodes and the first 416 checked nodes of the
+include both checked root nodes and the first 608 checked nodes of the
 first witness family. The family soundness theorem requires all retained
 nodes to pass.
 
