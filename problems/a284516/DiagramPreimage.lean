@@ -1107,7 +1107,8 @@ theorem combine_sound (op : SetOp) (n left right : ℕ) (store : Store)
         have validChild (i : Fin (digitWidth depth)) :
             built.1[i.val]?.getD 0 ≤ built.2.tables.maxRef depth := by
           have inside : i.val < built.1.size := size.symm ▸ i.isLt
-          simpa [Array.getElem?_eq_getElem inside] using (matched i.val inside).1
+          rw [Array.getElem?_eq_getElem inside]
+          exact (matched i.val inside).1
         have closed := intern_closed built.2 depth built.1 layers indices builtReady.indexSound
           builtReady.closed validChild
         have memo := intern_combine_memo_sound built.2 op depth built.1 layers indices
@@ -1266,7 +1267,8 @@ theorem pull_sound (chosen : Fin 10) (n input : ℕ) (store : Store)
         have validChild (i : Fin (digitWidth depth)) :
             built.1[i.val]?.getD 0 ≤ built.2.tables.maxRef depth := by
           have inside : i.val < built.1.size := size.symm ▸ i.isLt
-          simpa [Array.getElem?_eq_getElem inside] using (matched i.val inside).1
+          rw [Array.getElem?_eq_getElem inside]
+          exact (matched i.val inside).1
         have closed := intern_closed built.2 depth built.1 layers indices builtReady.indexSound
           builtReady.closed validChild
         have memo := intern_pull_memo_sound built.2 chosen depth built.1 layers indices

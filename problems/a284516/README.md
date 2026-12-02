@@ -853,3 +853,26 @@ from the concatenation boundaries. The theorem
 `PackedCoverage.corrected_main_of_check` now proves the full
 corrected conclusion conditional only on certificate acceptance.
 Lean checked it with only standard axioms.
+
+The conditional proof also checks as a single Lean file using the
+definitions from the corrected statement. In dependency order,
+concatenate DiagramPreimage, ResetCriterion, LocalDigits, PackedPrefix,
+CertificateReset, StreamReset, DecimalPumping, PackedPumping, TermTail,
+AdmissibleTail, GreedyRecurrence, and PackedCoverage. Remove their import
+lines and DiagramPreimage's local natural-number notation. Prepend
+imports for `Mathlib.Data.Nat.Dist`, `Mathlib.Data.Nat.Digits.Lemmas`,
+`Mathlib.Data.Set.Finite.Lattice`, `Mathlib.Tactic.ByContra`,
+`Mathlib.Tactic.Convert`, `Mathlib.Tactic.IntervalCases`, and `Std`,
+then open the `BigOperators` scope. The 218,862-byte assembly
+checked in 11.31 seconds with 2,305,780 KiB peak RSS and only standard
+axioms. This measurement excludes the certificate payload and its
+acceptance proof.
+
+The first kernel evaluation experiments lifted the binary certificate
+to a Latin-1 character string and rebuilt the byte array by folding
+over it. The evaluated byte count was 128,830. Lean's `decide +kernel`
+could not reduce the check, and `cbv` exhausted two million reduction
+steps after 24.05 seconds and 2,065,432 KiB peak RSS. The same setup
+also exhausted the step budget when checking only the reconstructed
+array's size, before any diagram replay. This identifies the input
+representation as the first obstacle in that experiment.
