@@ -650,3 +650,11 @@ makes the reachable diagram closed under every legal digit move.
 These proofs use only standard axioms and take the soundness of the
 individual diagram results as hypotheses. Connecting them to the
 concrete verifier run still requires a checked composition proof.
+
+Both bounded loops now use the same domain-restricted predecessor
+operation. Lean proves its Boolean specification is equivalent to
+domain membership and a legal move into the target, and proves
+that sound predecessor and intersection results compose to that
+specification. The full compiled replay passed in 12.30 seconds
+with 215,892 KiB peak RSS. The concrete wrapper soundness and the
+initial verifier composition still hit kernel heartbeat limits.

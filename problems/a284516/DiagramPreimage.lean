@@ -1548,14 +1548,73 @@ theorem closure_of_empty_escape (base outsideStore previousStore escapeStore : S
     have preFalse := intersection_zero_imp escape empty source rootInPre
     exact False.elim (Bool.noConfusion (preTrue.symm.trans preFalse))
 
+def predecessorMeaning (tables : Tables) (domain target : ℕ)
+    (state : Fields digitWidth 10) : Bool :=
+  tables.eval domain state &&
+    (List.finRange 10).any (fun chosen => pullMeaning chosen tables 10 target state)
+
+attribute [local irreducible] move
+
+theorem pullMeaning_true_iff (chosen : Fin 10) (tables : Tables) (n target : ℕ)
+    (state : Fields digitWidth n) :
+    pullMeaning chosen tables n target state = true ↔
+      ∃ dest, move (digitFieldMap chosen) state = some dest ∧ tables.eval target dest = true := by
+  unfold pullMeaning
+  cases step : move (digitFieldMap chosen) state <;> simp
+
+theorem predecessorMeaning_iff (tables : Tables) (domain target : ℕ)
+    (state : Fields digitWidth 10) :
+    predecessorMeaning tables domain target state = true ↔
+      tables.eval domain state = true ∧ ∃ (chosen : Fin 10) (dest : Fields digitWidth 10),
+        move (digitFieldMap chosen) state = some dest ∧ tables.eval target dest = true := by
+  unfold predecessorMeaning
+  rw [Bool.and_eq_true, List.any_eq_true]
+  constructor
+  · rintro ⟨member, chosen, _, path⟩
+    exact ⟨member, chosen, (pullMeaning_true_iff chosen tables 10 target state).mp path⟩
+  · rintro ⟨member, chosen, path⟩
+    exact ⟨member, chosen, List.mem_finRange chosen,
+      (pullMeaning_true_iff chosen tables 10 target state).mpr path⟩
+
+def advance (domain target : ℕ) : StateM Store ℕ := fun store =>
+  let previous := (pre target).run store
+  (apply .intersection domain previous.1).run previous.2
+
+theorem predecessor_intersection_eval (old current : Store) (domain previous : ℕ)
+    (growth : TablesGrow old.tables current.tables)
+    (closed : old.tables.Closed digitWidth) (valid : domain ≤ old.tables.maxRef 10)
+    (meaning : Fields digitWidth 10 → Bool)
+    (priorEval : ∀ state, current.tables.eval previous state = meaning state)
+    (state : Fields digitWidth 10) :
+    combineMeaning .intersection current.tables 10 domain previous state =
+      (old.tables.eval domain state && meaning state) := by
+  exact (congrArg (fun x => x && current.tables.eval previous state)
+    (growth.eval closed 10 domain valid state)).trans
+    (congrArg (fun x => old.tables.eval domain state && x) (priorEval state))
+
+theorem advance_result_sound (store : Store) (domain target : ℕ)
+    (previous result : ℕ × Store)
+    (closed : store.tables.Closed digitWidth)
+    (domainValid : domain ≤ store.tables.maxRef 10)
+    (predecessors : ResultSound store SetOp.union.memoSpec 10
+      (fun state => (List.finRange 10).any
+        (fun chosen => pullMeaning chosen store.tables 10 target state)) previous)
+    (intersect : ResultSound previous.2 SetOp.intersection.memoSpec 10
+      (combineMeaning .intersection previous.2.tables 10 domain previous.1) result) :
+    ResultSound store SetOp.intersection.memoSpec 10 (predecessorMeaning store.tables domain target)
+      result := by
+  exact ⟨intersect.ready, predecessors.growth.trans intersect.growth, intersect.valid, fun state =>
+    (intersect.eval state).trans (predecessor_intersection_eval store previous.2 domain previous.1
+      predecessors.growth closed domainValid _ predecessors.eval state)⟩
+
 def verify (reachable : ℕ) : StateM Store Bool := do
   let some initialReset ← verifyStart reachable | return false
   let mut reset := initialReset
   let mut live := reachable
   for round in [:25] do
     if round < 10 then
-      live ← apply .intersection reachable (← pre live)
-    let closer ← apply .intersection reachable (← pre reset)
+      live ← advance reachable live
+    let closer ← advance reachable reset
     reset ← apply .union reset closer
   return (← apply .difference live reset) == 0
 
