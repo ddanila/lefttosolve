@@ -63,3 +63,17 @@ the selected divisor is `704p`, where `p` is the scaling prime.
 No miss appeared through 200,000 for any of the nine primes from 251
 through 293. Thus the absence of a miss above 211 in the earlier scan
 depended on the index cutoff.
+
+Extending the cutoff to 350,000 found eight more first misses. In every
+case the selected divisor was `896p`.
+
+| Scaling primes | First missed prime |
+| --- | ---: |
+| 251, 257 | 231,169 |
+| 263, 269 | 241,921 |
+| 271, 277 | 249,089 |
+| 281, 283 | 259,841 |
+
+No miss occurred through this cutoff for the 17 primes from 293
+through 397. Reproduce the scan with
+`python3 check.py 350000 251 257 263 269 271 277 281 283 293 307 311 313 317 331 337 347 349 353 359 367 373 379 383 389 397`.
