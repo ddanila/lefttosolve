@@ -1065,3 +1065,12 @@ before the final inclusion. The certificate bytes and the Lean replay
 are unchanged. Porting these operations to Lean requires proving that
 row renumbering preserves evaluation and that the restricted preimage
 has the same semantics as pulling back and intersecting.
+
+Lean now checks the semantic rules for both operations.
+`Tables.eval_reindexed` proves that a partial renumbering preserves
+evaluation at retained roots when it preserves terminals and commutes
+with child lookups. It uses no axioms. `Tables.eval_restricted_pull`
+proves the meaning of the fused preimage from local memo-entry
+conditions and depends only on propositional extensionality. The
+executable Lean replay still needs to construct the compacted
+tables and establish those local conditions.

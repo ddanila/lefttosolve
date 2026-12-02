@@ -241,6 +241,52 @@ theorem Tables.eval_preserved (old new : Tables)
     rw [same n id head valid]
     exact ih _ (closed n id head valid) tail
 
+/-- A partial renumbering preserves evaluation on every retained root
+when it preserves terminals and commutes with child lookups. -/
+theorem Tables.eval_reindexed (old new : Tables) (refs : ℕ → ℕ → Option ℕ)
+    (terminal : ∀ a b, refs 0 a = some b → (b == 1) = (a == 1))
+    (children : ∀ depth a b, refs (depth + 1) a = some b →
+      ∀ field : Fin (width depth),
+        refs depth (old.child depth a field.val) = some (new.child depth b field.val))
+    (n a b : ℕ) (retained : refs n a = some b) (state : Fields width n) :
+    new.eval b state = old.eval a state := by
+  induction n generalizing a b with
+  | zero => exact terminal a b retained
+  | succ n ih =>
+    obtain ⟨head, tail⟩ := state
+    exact ih _ _ (children n a b retained head) tail
+
+/-- Characterize a preimage computed while restricting the source.
+The relation describes the entries of a memo table for the selected move. -/
+theorem Tables.eval_restricted_pull (input output : Tables) (fields : FieldMap width)
+    (related : ℕ → ℕ → ℕ → ℕ → Prop)
+    (terminal : ∀ domain target result, related 0 domain target result →
+      (result == 1) = ((domain == 1) && (target == 1)))
+    (children : ∀ depth domain target result, related (depth + 1) domain target result →
+      ∀ head : Fin (width depth),
+        match fields depth head with
+        | none => output.child depth result head.val = 0
+        | some next => related depth (input.child depth domain head.val)
+            (input.child depth target next.val) (output.child depth result head.val))
+    (n domain target result : ℕ) (entry : related n domain target result)
+    (state : Fields width n) :
+    output.eval result state = (input.eval domain state &&
+      ((move fields state).map (fun dest => input.eval target dest)).getD false) := by
+  induction n generalizing domain target result with
+  | zero => exact terminal domain target result entry
+  | succ n ih =>
+    obtain ⟨head, tail⟩ := state
+    have row := children n domain target result entry head
+    cases update : fields n head with
+    | none =>
+      simp only [update] at row
+      simp [Tables.eval, move, update, row, output.eval_zero n tail]
+    | some next =>
+      simp only [update] at row
+      simp only [Tables.eval, move, update]
+      rw [ih _ _ _ row tail]
+      cases move fields tail <;> rfl
+
 /-- A relation on references that is closed under paired child lookups
 certifies inclusion after applying the selected field map. -/
 theorem Tables.eval_imp_of_simulation {width : ℕ → ℕ} (source target : Tables)
