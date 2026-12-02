@@ -29,6 +29,8 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A400127, A400195, A400792 | Proof files are already on platform main. A400195 has an open [shorter proof #169582](https://github.com/lefttosolve2/open-math-agents/pull/169582). |
+| A401787, A401848 | Active reduction work, including [#137661](https://github.com/lefttosolve2/open-math-agents/pull/137661), [#174307](https://github.com/lefttosolve2/open-math-agents/pull/174307), and [#177620](https://github.com/lefttosolve2/open-math-agents/pull/177620). |
 | A400216, A400217, A400218, A401248, A401249, A401673 | Proof files are already on platform main. A401673 also has an open [submission #163538](https://github.com/lefttosolve2/open-math-agents/pull/163538). |
 | A400582 | The reverse-complement permutation proof [#104492](https://github.com/lefttosolve2/open-math-agents/pull/104492) merged on December 1. |
 | A401900 | The description-tree proof [#88161](https://github.com/lefttosolve2/open-math-agents/pull/88161) merged on November 29. |
