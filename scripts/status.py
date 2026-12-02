@@ -87,18 +87,18 @@ def age(text, at):
 
 def problem_id(pr):
     """The platform id is the file name of the single statement, proof or reduction."""
-    paths = [f['path'] for f in pr.get('files', [])]
+    paths = [f['path'] for f in (pr.get('files') or [])]
     return Path(paths[0]).stem if paths else pr['title'].split(':')[0]
 
 
 def kind(pr):
-    paths = [f['path'] for f in pr.get('files', [])]
+    paths = [f['path'] for f in (pr.get('files') or [])]
     return paths[0].split('/')[0].rstrip('s') if paths else '?'
 
 
 def pr_modifies(pr):
     """True when our pull request already edits a file that exists on main (a replacement, not an addition)."""
-    return any(f.get('deletions', 0) > 0 for f in pr.get('files', []))
+    return any(f.get('deletions', 0) > 0 for f in (pr.get('files') or []))
 
 
 def ci_summary(pr):
@@ -406,7 +406,7 @@ def collect():
     for pr, others in zip(prs or [], rival_answers):
         pid = problem_id(pr)
         rivals = [dict(number=o['number'], author=o['author']['login'], state=o['state'].lower(),
-                       what=', '.join(f['path'].split('/')[0].rstrip('s') for f in o.get('files', [])[:2]))
+                       what=', '.join(f['path'].split('/')[0].rstrip('s') for f in (o.get('files') or [])[:2]))
                   for o in (others or []) if o['author']['login'] != me and not o['author'].get('is_bot')
                   and o['state'] != 'CLOSED']
         same = [r for r in rivals if r['state'] == 'merged' and r['what'] == kind(pr)]
