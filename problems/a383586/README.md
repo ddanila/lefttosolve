@@ -2624,4 +2624,6 @@ check took 212.62 seconds and peaked at 17,020,196 KiB for 118 distinct
 six-pour leaves. The same layout exceeds the submission memory limit.
 Append the fragment after TupleReachability.lean.
 
-Lean has verified all 3,611 node checks for the third lower-range family.
+Lean verified all 3,611 nodes of the third lower-range family and its
+[assembled theorem](depth-seven-family-one/DepthEightLowFamily2Complete.lean).
+The axiom audit reports only `propext`, `Classical.choice`, and `Quot.sound`.
