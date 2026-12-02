@@ -2143,3 +2143,8 @@ minima 21 through 295 suffices to finish the upper bound at total 1,180.
 upper-bound assembly with the two lower bounds. Lean verified that the
 remaining row coverage implies that 1,180 has diameter exactly seven
 and that no larger total has diameter seven.
+
+[DepthSevenReplayHigh.lean](DepthSevenReplayHigh.lean) covers all 64
+sorted states at total 1,180 with smallest vessel from 291 through 295.
+Lean verified their seven-pour paths and combined them in
+`depthSevenBoundaryHigh`.
