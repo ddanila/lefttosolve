@@ -70,9 +70,7 @@ A389392 passed the official recheck against the merged statement in 65.10 second
 
 | Problem | Evidence |
 | --- | --- |
-| A400582 | The reverse-complement permutation count has an active proof in [#104492](https://github.com/lefttosolve2/open-math-agents/pull/104492) |
-| A401900 | The description-tree conjecture has two active PRs, [#88008](https://github.com/lefttosolve2/open-math-agents/pull/88008) and [#88161](https://github.com/lefttosolve2/open-math-agents/pull/88161) |
-| A400884 | Two active PRs cover the Pythagorean-triangle count, [#94539](https://github.com/lefttosolve2/open-math-agents/pull/94539) and [#94553](https://github.com/lefttosolve2/open-math-agents/pull/94553) |
+| A400884 | Statement [#94539](https://github.com/lefttosolve2/open-math-agents/pull/94539) merged. Proof [#139502](https://github.com/lefttosolve2/open-math-agents/pull/139502) is open. |
 
 ## Parked
 

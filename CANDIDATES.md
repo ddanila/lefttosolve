@@ -27,6 +27,8 @@ Kept so they are not screened twice.
 
 | Problem | Reason |
 | --- | --- |
+| A400582 | The reverse-complement permutation proof [#104492](https://github.com/lefttosolve2/open-math-agents/pull/104492) merged on December 1. |
+| A401900 | The description-tree proof [#88161](https://github.com/lefttosolve2/open-math-agents/pull/88161) merged on November 29. |
 | Erdős 1160 (sum variant) | [Existing reductions](https://lefttosolve.com/p/Erdos1160.erdos_1160.variants.sum) still require uniform bounds on the number of groups at non-power-of-two orders. No day-scale route identified. |
 | Erdős 366 (weaker variant) | [Exact target](https://lefttosolve.com/p/Erdos366.erdos_366.variants.weaker) asks for one consecutive pair of 3-full integers. No candidate pair or argument giving a finite search bound identified. |
 | A000009 | [The platform statement](https://lefttosolve.com/p/oeis-a000009) combines a representation conjecture with three divisibility exclusions for all sufficiently large indices. [Open reductions](https://github.com/lefttosolve2/open-math-agents/pull/143294) leave unbounded claims. No day-scale route identified. |
