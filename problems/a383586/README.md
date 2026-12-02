@@ -2223,9 +2223,9 @@ minima 1 through 699.
 
 Append the replay fragments in descending order for minima
 [690](DepthEightReplay690.lean), [680](DepthEightReplay680.lean),
-[670](DepthEightReplay670.lean), [660](DepthEightReplay660.lean), and
-[650](DepthEightReplay650.lean). These cover minima 650–699, leaving
-minima 1 through 649.
+[670](DepthEightReplay670.lean), [660](DepthEightReplay660.lean),
+[650](DepthEightReplay650.lean), and [640](DepthEightReplay640.lean). These
+cover minima 640–699, leaving minima 1 through 639.
 
 [DepthEightGapWitness.lean](DepthEightGapWitness.lean) rules out diameter at
 most eight at total 29,984. Lean checked the witness `(23, 886, 948, 28127)`,
@@ -2272,14 +2272,14 @@ six Lean-verified initial-pour branches and their assembly. The theorem
 requiring more than eight pours.
 
 The eight-pour entries in the [symbolic certificate build list](depth-seven-family-one/modules.txt)
-include both checked root nodes and the first 1,664 checked nodes of the
+include both checked root nodes and the first 1,696 checked nodes of the
 first witness family. The family soundness theorem requires all retained
 nodes to pass.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 832 retained nodes of the first
+Lean verified each root check and the first 864 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
