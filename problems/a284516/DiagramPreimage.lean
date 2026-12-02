@@ -1607,6 +1607,106 @@ theorem advance_result_sound (store : Store) (domain target : ℕ)
     (intersect.eval state).trans (predecessor_intersection_eval store previous.2 domain previous.1
       predecessors.growth closed domainValid _ predecessors.eval state)⟩
 
+attribute [local irreducible] pre
+
+theorem advance_sound (store : Store) (domain target : ℕ)
+    (layers : 10 ≤ store.tables.size) (indices : 10 ≤ store.ids.size)
+    (index : store.IndexSound) (closed : store.tables.Closed digitWidth)
+    (domainValid : domain ≤ store.tables.maxRef 10)
+    (targetValid : target ≤ store.tables.maxRef 10) :
+    ResultSound store SetOp.intersection.memoSpec 10 (predecessorMeaning store.tables domain target)
+      ((advance domain target).run store) := by
+  have predecessors := pre_sound target store layers indices index closed targetValid
+  change ResultSound store SetOp.intersection.memoSpec 10 (predecessorMeaning store.tables domain target)
+    ((apply .intersection domain ((pre target).run store).1).run ((pre target).run store).2)
+  generalize (pre target).run store = previous at predecessors ⊢
+  have intersection := apply_sound .intersection domain previous.1 previous.2
+    predecessors.ready.layers predecessors.ready.indices predecessors.ready.indexSound
+    predecessors.ready.closed (Nat.le_trans domainValid (predecessors.growth.bounds 10))
+    predecessors.valid
+  exact advance_result_sound store domain target previous _ closed domainValid predecessors intersection
+
+attribute [local irreducible] seed
+
+theorem verifyStart_sound (store : Store) (reachable resetId : ℕ)
+    (ready : store.Ready SetOp.union.memoSpec) (rootValid : reachable ≤ store.tables.maxRef 10)
+    (pass : ((verifyStart reachable).run store).1 = some resetId) :
+    let next := ((verifyStart reachable).run store).2
+    next.Ready SetOp.intersection.memoSpec ∧ TablesGrow store.tables next.tables ∧
+    reachable ≤ next.tables.maxRef 10 ∧ resetId ≤ next.tables.maxRef 10 ∧
+    (∀ state, next.tables.eval resetId state = seedMeaning true 10 state) ∧
+    store.tables.eval reachable (zeroFields 10) = true ∧
+    ∀ chosen (source dest : Fields digitWidth 10), move (digitFieldMap chosen) source = some dest →
+      store.tables.eval reachable source = true → store.tables.eval reachable dest = true := by
+  have equation : (verifyStart reachable).run store =
+      (let allStates := (seed false 10).run store
+       let reset := (seed true 10).run allStates.2
+       let missing := (apply .difference reset.1 reachable).run reset.2
+       let outside := (apply .difference allStates.1 reachable).run missing.2
+       let previous := (pre outside.1).run outside.2
+       let escape := (apply .intersection reachable previous.1).run previous.2
+       if missing.1 = 0 then
+         if escape.1 = 0 then (some reset.1, escape.2) else (none, escape.2)
+       else (none, missing.2)) := rfl
+  dsimp only at equation
+  have allSpec := seed_sound false 10 store (Nat.le_refl _) ready
+  generalize (seed false 10).run store = allStates at equation allSpec
+  have resetSpec := seed_sound true 10 allStates.2 (Nat.le_refl _) allSpec.ready
+  generalize (seed true 10).run allStates.2 = reset at equation resetSpec
+  have throughReset := allSpec.growth.trans resetSpec.growth
+  have rootInReset := Nat.le_trans rootValid (throughReset.bounds 10)
+  have missSpec := apply_sound .difference reset.1 reachable reset.2 resetSpec.ready.layers
+    resetSpec.ready.indices resetSpec.ready.indexSound resetSpec.ready.closed resetSpec.valid rootInReset
+  generalize (apply .difference reset.1 reachable).run reset.2 = missing at equation missSpec
+  have throughMissing := throughReset.trans missSpec.growth
+  have allToMissing := resetSpec.growth.trans missSpec.growth
+  have outSpec := apply_sound .difference allStates.1 reachable missing.2 missSpec.ready.layers
+    missSpec.ready.indices missSpec.ready.indexSound missSpec.ready.closed
+    (Nat.le_trans allSpec.valid (allToMissing.bounds 10))
+    (Nat.le_trans rootValid (throughMissing.bounds 10))
+  generalize (apply .difference allStates.1 reachable).run missing.2 = outside at equation outSpec
+  have preSpec := pre_sound outside.1 outside.2 outSpec.ready.layers outSpec.ready.indices
+    outSpec.ready.indexSound outSpec.ready.closed outSpec.valid
+  generalize (pre outside.1).run outside.2 = previous at equation preSpec
+  have throughPre := (throughMissing.trans outSpec.growth).trans preSpec.growth
+  have escSpec := apply_sound .intersection reachable previous.1 previous.2 preSpec.ready.layers
+    preSpec.ready.indices preSpec.ready.indexSound preSpec.ready.closed
+    (Nat.le_trans rootValid (throughPre.bounds 10)) preSpec.valid
+  generalize (apply .intersection reachable previous.1).run previous.2 = escape at equation escSpec
+  have noneMissing : missing.1 = 0 := by
+    by_cases h : missing.1 = 0
+    · exact h
+    · rw [equation, if_neg h] at pass
+      contradiction
+  have noneEscape : escape.1 = 0 := by
+    by_cases h : escape.1 = 0
+    · exact h
+    · rw [equation, if_pos noneMissing, if_neg h] at pass
+      contradiction
+  rw [equation, if_pos noneMissing, if_pos noneEscape] at pass
+  have resetEq : reset.1 = resetId := Option.some.inj pass
+  subst resetId
+  have throughEscape := throughPre.trans escSpec.growth
+  have resetToEscape := ((missSpec.growth.trans outSpec.growth).trans preSpec.growth).trans escSpec.growth
+  dsimp only
+  rw [equation, if_pos noneMissing, if_pos noneEscape]
+  refine ⟨escSpec.ready, throughEscape, Nat.le_trans rootValid (throughEscape.bounds 10),
+    Nat.le_trans resetSpec.valid (resetToEscape.bounds 10), ?_, ?_, ?_⟩
+  · intro state
+    exact (resetToEscape.eval resetSpec.ready.closed 10 reset.1 resetSpec.valid state).trans (resetSpec.eval state)
+  · exact reset_member_of_empty_difference reachable reset.1 missSpec noneMissing
+      resetSpec.eval throughReset ready.closed rootValid
+  · intro chosen source dest step member
+    have closed := closure_of_empty_escape missing.2 outside.2 previous.2 escape.2
+      allStates.1 reachable outside.1 previous.1 escape.1
+      outSpec preSpec escSpec noneEscape (fun state =>
+        (allToMissing.eval allSpec.ready.closed _ _ allSpec.valid state).trans
+          ((allSpec.eval state).trans (seedMeaning_all _ state)))
+      missSpec.ready.closed (Nat.le_trans rootValid (throughMissing.bounds 10))
+    exact (throughMissing.eval ready.closed _ _ rootValid dest).symm.trans
+      (closed chosen source dest step
+        ((throughMissing.eval ready.closed _ _ rootValid source).trans member))
+
 def verify (reachable : ℕ) : StateM Store Bool := do
   let some initialReset ← verifyStart reachable | return false
   let mut reset := initialReset

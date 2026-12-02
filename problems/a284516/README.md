@@ -658,3 +658,13 @@ that sound predecessor and intersection results compose to that
 specification. The full compiled replay passed in 12.30 seconds
 with 215,892 KiB peak RSS. The concrete wrapper soundness and the
 initial verifier composition still hit kernel heartbeat limits.
+
+Both composition proofs now pass in Lean. Generalizing each
+intermediate execution result before composing its soundness theorem
+keeps the kernel from unfolding the recursive diagram operations.
+Passing the initial executable checks establishes reset membership,
+closure under legal moves, and a valid singleton reset reference.
+The executable predecessor step also has its pointwise soundness
+theorem. The full Lean file checked in 7.04 seconds with 913,756 KiB
+peak RSS and only standard axioms for both theorems. The remaining
+outer proof is the bounded iteration and final inclusion test.
