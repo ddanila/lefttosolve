@@ -1147,21 +1147,152 @@ theorem apply_sound (op : SetOp) (left right : ℕ) (store : Store)
     ⟨layers, indices, index, closed, Store.memo_empty store op.memoSpec⟩ l r
   exact ⟨sound.ready, sound.growth, sound.valid, sound.eval⟩
 
+def pullMeaning (chosen : Fin 10) (tables : Tables) (depth input : ℕ)
+    (state : Fields digitWidth depth) : Bool :=
+  ((move (digitFieldMap chosen) state).map (tables.eval input)).getD false
+
+def pullChild (chosen : Fin 10) (depth input : ℕ)
+    (recurse : ℕ → StateM Store ℕ) (field : ℕ) : StateM Store ℕ := do
+  if inside : field < digitWidth depth then
+    match digitFieldMap chosen depth ⟨field, inside⟩ with
+    | none => pure 0
+    | some output => recurse ((← get).tables.child depth input output.val)
+  else pure 0
+
+def pullChildMeaning (chosen : Fin 10) (tables : Tables) (depth input field : ℕ)
+    (state : Fields digitWidth depth) : Bool :=
+  if inside : field < digitWidth depth then
+    match digitFieldMap chosen depth ⟨field, inside⟩ with
+    | none => false
+    | some output => pullMeaning chosen tables depth (tables.child depth input output.val) state
+  else false
+
+theorem pullChildMeaning_parent (chosen : Fin 10) (tables : Tables)
+    (depth input : ℕ) (field : Fin (digitWidth depth)) (tail : Fields digitWidth depth) :
+    pullChildMeaning chosen tables depth input field.val tail =
+      pullMeaning chosen tables (depth + 1) input (field, tail) := by
+  simp only [pullChildMeaning, field.isLt, dif_pos, pullMeaning, move]
+  cases digitFieldMap chosen depth field with
+  | none => rfl
+  | some output => cases move (digitFieldMap chosen) tail <;> rfl
+
+theorem pull_buildRow_sound (chosen : Fin 10) (store : Store) (depth input : ℕ)
+    (recurse : ℕ → StateM Store ℕ) (ready : store.Ready (pullMemoSpec chosen))
+    (valid : input ≤ store.tables.maxRef (depth + 1))
+    (recurseSound : ∀ next id, next.Ready (pullMemoSpec chosen) → id ≤ next.tables.maxRef depth →
+      ResultSound next (pullMemoSpec chosen) depth (pullMeaning chosen next.tables depth id)
+        ((recurse id).run next)) :
+    let result := (buildRow (pullChild chosen depth input recurse) (digitWidth depth) #[]).run store
+    result.1.size = digitWidth depth ∧ result.2.Ready (pullMemoSpec chosen) ∧
+      TablesGrow store.tables result.2.tables ∧
+      RowMatches result.2.tables depth result.1 (pullChildMeaning chosen store.tables depth input) := by
+  let invariant (next : Store) := next.Ready (pullMemoSpec chosen) ∧ TablesGrow store.tables next.tables
+  have built := buildRow_sound (pullChild chosen depth input recurse)
+    depth (digitWidth depth) (pullChildMeaning chosen store.tables depth input) invariant
+    (fun next h => h.1.closed) ?_ (digitWidth depth) #[] store
+    (by simp) (RowMatches.empty _ _ _) ⟨ready, TablesGrow.refl _⟩
+  · exact ⟨built.1, built.2.1.1, built.2.2.1, built.2.2.2⟩
+  · intro next field inv inside
+    simp only [pullChild, pullChildMeaning, dif_pos inside]
+    cases transition : digitFieldMap chosen depth ⟨field, inside⟩ with
+    | none =>
+      exact ⟨inv, TablesGrow.refl _, Nat.zero_le _, fun state => Tables.eval_zero _ _ state⟩
+    | some output =>
+      let id := store.tables.child depth input output.val
+      have oldValid : id ≤ store.tables.maxRef depth := ready.closed depth input output valid
+      have agrees := inv.2.children depth input output.val valid
+      have result := recurseSound next id inv.1 (Nat.le_trans oldValid (inv.2.bounds depth))
+      change let out := (recurse (next.tables.child depth input output.val)).run next
+        invariant out.2 ∧ TablesGrow next.tables out.2.tables ∧
+          out.1 ≤ out.2.tables.maxRef depth ∧
+          ∀ state, out.2.tables.eval out.1 state = pullMeaning chosen store.tables depth id state
+      dsimp only
+      rw [agrees]
+      refine ⟨⟨result.ready, inv.2.trans result.growth⟩, result.growth, result.valid, fun state => ?_⟩
+      refine (result.eval state).trans ?_
+      unfold pullMeaning
+      cases move (digitFieldMap chosen) state with
+      | none => rfl
+      | some target => exact inv.2.eval ready.closed depth id oldValid target
+
 def pull (chosen : Fin 10) : (depth id : ℕ) → StateM Store ℕ
   | 0, id => pure id
-  | depth + 1, id => do
-    if id = 0 then return 0
-    let key := (depth, id, 0)
-    if let some result := (← get).memo[key]? then return result
-    let row ← buildRow (fun field => do
-      if inside : field < digitWidth depth then
-        match digitFieldMap chosen depth ⟨field, inside⟩ with
-        | none => pure 0
-        | some output => pull chosen depth ((← get).tables.child depth id output.val)
-      else pure 0) (digitWidth depth) #[]
-    let result ← intern depth row
-    modify fun store => { store with memo := store.memo.insert key result }
-    return result
+  | depth + 1, id => fun store =>
+    if id = 0 then (0, store)
+    else
+      let key := (depth, id, 0)
+      match store.memo[key]? with
+      | some result => (result, store)
+      | none => (do
+        let row ← buildRow (pullChild chosen depth id (pull chosen depth)) (digitWidth depth) #[]
+        let result ← intern depth row
+        modify fun next => { next with memo := next.memo.insert key result }
+        return result : StateM Store ℕ).run store
+
+theorem pull_sound (chosen : Fin 10) (n input : ℕ) (store : Store)
+    (depthBound : n ≤ 10) (ready : store.Ready (pullMemoSpec chosen))
+    (valid : input ≤ store.tables.maxRef n) :
+    ResultSound store (pullMemoSpec chosen) n (pullMeaning chosen store.tables n input)
+      ((pull chosen n input).run store) := by
+  induction n generalizing store input with
+  | zero =>
+    exact ⟨ready, TablesGrow.refl _, valid, fun _ => rfl⟩
+  | succ depth ih =>
+    by_cases zero : input = 0
+    · subst input
+      simp only [pull, StateT.run, if_true]
+      refine ⟨ready, TablesGrow.refl _, Nat.zero_le _, fun state => ?_⟩
+      unfold pullMeaning
+      rw [Tables.eval_zero]
+      cases move (digitFieldMap chosen) state with
+      | none => rfl
+      | some target => exact (Tables.eval_zero _ _ target).symm
+    · cases hit : store.memo[(depth, input, 0)]? with
+      | some id =>
+        obtain ⟨_, _, inBounds, meaning⟩ := ready.memoSound depth input 0 id hit
+        simp only [pull, StateT.run, if_neg zero, hit]
+        exact ⟨ready, TablesGrow.refl _, inBounds, meaning⟩
+      | none =>
+        have loop := pull_buildRow_sound chosen store depth input (pull chosen depth)
+          ready valid (fun next id h bound => ih id next (by omega) h bound)
+        let built := (buildRow (pullChild chosen depth input (pull chosen depth))
+          (digitWidth depth) #[]).run store
+        obtain ⟨size, builtReady, growth, matched⟩ := loop
+        have layers : depth < built.2.tables.size := Nat.lt_of_lt_of_le depthBound builtReady.layers
+        have indices : depth < built.2.ids.size := Nat.lt_of_lt_of_le depthBound builtReady.indices
+        let result := (intern depth built.1).run built.2
+        have shape := intern_shape built.2 depth built.1 layers indices
+        have index := intern_index_sound built.2 depth built.1 layers indices builtReady.indexSound
+        have validChild (i : Fin (digitWidth depth)) :
+            built.1[i.val]?.getD 0 ≤ built.2.tables.maxRef depth := by
+          have inside : i.val < built.1.size := size.symm ▸ i.isLt
+          simpa [Array.getElem?_eq_getElem inside] using (matched i.val inside).1
+        have closed := intern_closed built.2 depth built.1 layers indices builtReady.indexSound
+          builtReady.closed validChild
+        have memo := intern_pull_memo_sound built.2 chosen depth built.1 layers indices
+          builtReady.indexSound builtReady.closed builtReady.memoSound
+        have grows := growth.trans (intern_grows built.2 depth built.1 layers indices builtReady.indexSound)
+        have inBounds : result.1 ≤ result.2.tables.maxRef (depth + 1) :=
+          (intern_ref_bounds built.2 depth built.1 layers indices builtReady.indexSound).1
+        have correct (state : Fields digitWidth (depth + 1)) :
+            result.2.tables.eval result.1 state =
+              pullMeaning chosen store.tables (depth + 1) input state :=
+          (matched.intern_eval size layers indices builtReady.indexSound builtReady.closed state).trans
+            (pullChildMeaning_parent chosen store.tables depth input state.1 state.2)
+        have updated := Store.memo_insert result.2 (pullMemoSpec chosen) depth input 0 result.1 memo
+          (Nat.le_trans valid (grows.bounds _)) (Nat.zero_le _) inBounds (fun state => by
+            refine (correct state).trans ?_
+            unfold pullMeaning pullMemoSpec
+            cases move (digitFieldMap chosen) state with
+            | none => rfl
+            | some target => exact (grows.eval ready.closed _ input valid target).symm)
+        have finish : ResultSound store (pullMemoSpec chosen) (depth + 1)
+            (pullMeaning chosen store.tables (depth + 1) input)
+            (result.1, { result.2 with memo := result.2.memo.insert (depth, input, 0) result.1 }) :=
+          ⟨⟨shape.1.symm ▸ builtReady.layers, shape.2.1.symm ▸ builtReady.indices,
+            index, closed, updated⟩, grows, inBounds, correct⟩
+        simp only [pull, StateT.run, if_neg zero, hit]
+        exact finish
 
 def pre (target : ℕ) : StateM Store ℕ := do
   let mut result := 0

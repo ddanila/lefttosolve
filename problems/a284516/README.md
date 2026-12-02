@@ -607,3 +607,11 @@ proof covers shortcuts, memo hits, and fresh rows. The compiled
 certificate replay passed after the change in 11.75 seconds with
 217,640 KiB peak RSS. The digit-predecessor recursion remains to
 be proved.
+
+The recursive digit-predecessor operation now has a Lean soundness
+theorem. It returns a valid diagram accepting exactly the states
+whose selected digit move succeeds and enters the input diagram.
+The proof covers rejected fields, memo hits, and fresh rows, and
+preserves the store invariants and earlier references. The full
+compiled replay passed in 12.10 seconds with 217,892 KiB peak RSS.
+The union across digits and the outer verifier still need proofs.
