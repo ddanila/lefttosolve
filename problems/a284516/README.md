@@ -590,3 +590,11 @@ the store invariant. The updated compiled replay passed on the
 full certificate in 11.88 seconds with 217,540 KiB peak RSS.
 The recursive proofs still need to discharge the child-step
 hypothesis for each operation.
+
+For union, intersection, and difference, Lean now verifies the child
+loop under the induction hypothesis for the preceding depth. It
+proves that each lookup still finds the original operand's child
+even after previous calls have grown the tables. The completed
+row implements the two operands' pointwise operation. The proof
+uses only standard axioms. The full recursion still needs to
+join this loop proof with the shortcut, memo, and interning cases.

@@ -963,6 +963,77 @@ theorem intern_pull_memo_sound (store : Store) (chosen : Fin 10) (depth : ℕ) (
   | none => rfl
   | some output => exact agrees _ a l output
 
+/-- The structural invariants needed by one memoized replay operation. -/
+structure Store.Ready (store : Store) (spec : MemoSpec) : Prop where
+  layers : 10 ≤ store.tables.size
+  indices : 10 ≤ store.ids.size
+  indexSound : store.IndexSound
+  closed : store.tables.Closed digitWidth
+  memoSound : store.MemoSound spec
+
+structure ResultSound (start : Store) (spec : MemoSpec) (depth : ℕ)
+    (meaning : Fields digitWidth depth → Bool) (result : ℕ × Store) : Prop where
+  ready : result.2.Ready spec
+  growth : TablesGrow start.tables result.2.tables
+  valid : result.1 ≤ result.2.tables.maxRef depth
+  eval : ∀ state, result.2.tables.eval result.1 state = meaning state
+
+def combineMeaning (op : SetOp) (tables : Tables) (depth left right : ℕ)
+    (state : Fields digitWidth depth) : Bool :=
+  op.eval (tables.eval left state) (tables.eval right state)
+
+/-- The child loop for set operations uses the result at the preceding
+depth and evaluates all child fields relative to the original tables. -/
+theorem combine_buildRow_sound (op : SetOp) (store : Store) (depth left right : ℕ)
+    (child : ℕ → ℕ → StateM Store ℕ)
+    (ready : store.Ready op.memoSpec)
+    (l : left ≤ store.tables.maxRef (depth + 1))
+    (r : right ≤ store.tables.maxRef (depth + 1))
+    (childSound : ∀ next a b, next.Ready op.memoSpec →
+      a ≤ next.tables.maxRef depth → b ≤ next.tables.maxRef depth →
+      ResultSound next op.memoSpec depth (combineMeaning op next.tables depth a b) ((child a b).run next)) :
+    let action := buildRow (fun field => do
+      let leftChild := (← get).tables.child depth left field
+      let rightChild := (← get).tables.child depth right field
+      child leftChild rightChild) (digitWidth depth) #[]
+    let result := action.run store
+    result.1.size = digitWidth depth ∧ result.2.Ready op.memoSpec ∧
+      TablesGrow store.tables result.2.tables ∧
+      RowMatches result.2.tables depth result.1
+        (fun field => combineMeaning op store.tables depth
+          (store.tables.child depth left field) (store.tables.child depth right field)) := by
+  let meaning (field : ℕ) := combineMeaning op store.tables depth
+    (store.tables.child depth left field) (store.tables.child depth right field)
+  let invariant (next : Store) := next.Ready op.memoSpec ∧ TablesGrow store.tables next.tables
+  have built := buildRow_sound (fun field => do
+      let leftChild := (← get).tables.child depth left field
+      let rightChild := (← get).tables.child depth right field
+      child leftChild rightChild)
+    depth (digitWidth depth) meaning invariant
+    (fun next h => h.1.closed) ?_ (digitWidth depth) #[] store
+    (by simp) (RowMatches.empty _ _ _) ⟨ready, TablesGrow.refl _⟩
+  · exact ⟨built.1, built.2.1.1, built.2.2.1, built.2.2.2⟩
+  · intro next field inv inside
+    let a := store.tables.child depth left field
+    let b := store.tables.child depth right field
+    have aValid := ready.closed depth left ⟨field, inside⟩ l
+    have bValid := ready.closed depth right ⟨field, inside⟩ r
+    have aEqual := inv.2.children depth left field l
+    have bEqual := inv.2.children depth right field r
+    have result := childSound next a b inv.1
+      (Nat.le_trans aValid (inv.2.bounds depth)) (Nat.le_trans bValid (inv.2.bounds depth))
+    change let out := (child (next.tables.child depth left field)
+      (next.tables.child depth right field)).run next
+      invariant out.2 ∧ TablesGrow next.tables out.2.tables ∧
+        out.1 ≤ out.2.tables.maxRef depth ∧
+        ∀ state, out.2.tables.eval out.1 state = meaning field state
+    dsimp only
+    rw [aEqual, bEqual]
+    refine ⟨⟨result.ready, inv.2.trans result.growth⟩, result.growth, result.valid, fun state => ?_⟩
+    exact (result.eval state).trans (by
+      simp only [combineMeaning, meaning, a, b, inv.2.eval ready.closed depth a aValid state,
+        inv.2.eval ready.closed depth b bValid state])
+
 def combine (op : SetOp) : (depth left right : ℕ) → StateM Store ℕ
   | 0, left, right => pure ((op.shortcut left right).getD 0)
   | depth + 1, left, right => do
