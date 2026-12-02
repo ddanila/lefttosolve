@@ -40,3 +40,16 @@ primes from 101 through 600. Seventeen had a miss. The largest scaling
 prime with a miss in this scan was 211, with the first miss at index
 6,977 and selected value 6,752. In all 17 first misses the selected
 value divided by the scaling prime was 32, 64, 128, or 192.
+
+## A constraint on the first miss
+
+Fix an odd scaling prime p. Suppose q is the first odd prime other
+than p that misses, and the rule selects p k at q. Then q is the
+least prime exceeding p k in the progression 1 modulo 2k.
+Indeed, if such a prime r lay strictly between p k and q, then k
+would divide (r−1)/2, making p k a divisor of the scaled triangular
+number at index r. Since p k is first selected at q, it would be
+unused at r and smaller than r. Thus r would already be a miss.
+The condition q ≡ 1 modulo 2k follows from the blocker
+characterization above. All 17 first misses in the follow-up scan
+satisfy this constraint.
