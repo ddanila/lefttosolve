@@ -230,10 +230,24 @@ std::vector<unsigned> encode_reset_words(const std::vector<State> &steps,
     return tokens;
 }
 
+bool write_reset_words(const char *path, bool keep_empty, const std::vector<unsigned> &tokens) {
+    std::ofstream out(path, std::ios::binary);
+    out.put(char(keep_empty));
+    for (auto token : tokens) {
+        while (token >= 128) {
+            out.put(char((token & 127) | 128));
+            token >>= 7;
+        }
+        out.put(char(token));
+    }
+    out.close();
+    return bool(out);
+}
+
 bool measure_reset_words(const std::vector<State> &states,
                          const std::unordered_map<State, std::uint32_t> &index,
                          const std::vector<std::uint32_t> &rank,
-                         const std::vector<std::uint32_t> &returning) {
+                         const std::vector<std::uint32_t> &returning, const char *path) {
     // A word is identified by its first digit and the already interned suffix.
     // The reverse search lists resettable states in increasing distance order.
     std::vector<std::uint32_t> word(states.size());
@@ -328,18 +342,25 @@ bool measure_reset_words(const std::vector<State> &states,
     const bool included = products.apply(live, reset_union, Diagram::subtract) == 0;
     std::printf("product cover of the live set: %s (%zu retained diagram rows)\n",
                 included ? "verified" : "failed", nodes);
-    return included;
+    if (!included) return false;
+    if (path && !write_reset_words(path, selected[0], tokens)) {
+        std::fputs("could not write reset-word certificate\n", stderr);
+        return false;
+    }
+    return true;
 }
 
 int main(int argc, char **argv) {
     const bool measure = argc == 2 && std::string_view(argv[1]) == "--measure-diagrams";
-    const bool measure_words = argc == 2 && std::string_view(argv[1]) == "--measure-reset-words";
+    const bool export_words = argc == 3 && std::string_view(argv[1]) == "--export-reset-words";
+    const bool measure_words = export_words ||
+        (argc == 2 && std::string_view(argv[1]) == "--measure-reset-words");
     const bool symbolic = argc == 2 && std::string_view(argv[1]) == "--symbolic";
     const bool exporting = argc == 3 && std::string_view(argv[1]) == "--export-certificate";
     const bool replay = argc == 3 && std::string_view(argv[1]) == "--check-certificate";
     if (argc != 1 && !measure && !measure_words && !symbolic && !exporting && !replay) {
         std::fputs("usage: check_reset [--measure-diagrams | --measure-reset-words | --symbolic | "
-                   "--export-certificate FILE | --check-certificate FILE]\n", stderr);
+                   "--export-reset-words FILE | --export-certificate FILE | --check-certificate FILE]\n", stderr);
         return 2;
     }
     if (replay) {
@@ -430,7 +451,8 @@ int main(int argc, char **argv) {
         }
     }
     // The complement is closed under successors. Repeatedly remove its sinks.
-    if (measure_words && !measure_reset_words(states, index, rank, queue)) return 1;
+    if (measure_words && !measure_reset_words(states, index, rank, queue,
+                                              export_words ? argv[2] : nullptr)) return 1;
     const auto returning = queue.size();
     const auto longest_reset = *std::max_element(rank.begin(), rank.end());
     queue.clear();

@@ -40,6 +40,18 @@ private def varint : List Nat → Nat → Nat → Option (Nat × List Nat)
     let next := value + byte % 128 * factor
     if byte < 128 then some (next, rest) else varint rest next (factor * 128)
 
+private def readVarints : Nat → List Nat → List Nat → Option (List Nat)
+  | _, [], values => some values.reverse
+  | 0, _ :: _, _ => none
+  | fuel + 1, bytes, values => do
+    let (value, rest) ← varint bytes 0 1
+    readVarints fuel rest (value :: values)
+
+/-- Decode the base64 representation of a stream of unsigned varints. -/
+def decodeVarints (payload : String) : Option (List Nat) := do
+  let bytes ← base64 payload.toList []
+  readVarints bytes.length bytes []
+
 private def copy (distance : Nat) : Nat → Array Nat → Array Nat
   | 0, words => words
   | remaining + 1, words =>

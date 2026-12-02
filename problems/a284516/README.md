@@ -1489,3 +1489,14 @@ length at most 25. Kernel examples verified a stack pop and
 rejected both a pop beyond the stack and a word longer than 25.
 The full encoded witness and its concrete live-set inclusion
 are still unchecked in the kernel.
+
+The compiled verifier can export the complete suffix-tree witness
+with `--export-reset-words FILE`. The binary file is 58,126 bytes,
+including the flag for the empty word. `export_reset_words.py`
+renders it as a 77,778-byte Lean module using base64 varints.
+Executable Lean reconstructed all 49,709 words, each at most
+25 digits, and matched an independent decoder and field-mask
+calculation for every word. That round trip took 42.03 seconds
+at 6,723,628 KiB peak RSS. The kernel accepted the first 128
+tokens and verified their retained-word count. Full kernel
+decoding and the live-set inclusion remain open.
