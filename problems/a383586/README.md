@@ -2308,8 +2308,10 @@ proves the obstruction for each selected total in 22,717–156,041.
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 4,256 retained nodes of the first
-lower-range family.
+Lean verified each root check and all 4,259 nodes of the first lower-range
+family. The [complete theorem](depth-seven-family-one/DepthEightLowFamily0Complete.lean)
+rules out diameter at most eight for every selected total from 4,967
+through 22,681.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
 classification for all 19,811 totals from 2,877 through 22,687. Each total
@@ -2580,8 +2582,8 @@ checks still need a more efficient certificate.
 [DepthEightLowFamily0Assembly.lean](depth-seven-family-one/DepthEightLowFamily0Assembly.lean)
 proves the first lower-range family soundness on 4,967–22,681
 assuming all 4,259 node checks. Lean verified the assembly, including
-the root's depth, bounds, and affine amounts. The remaining node
-checks and the final combination of their results are pending.
+the root's depth, bounds, and affine amounts. The full theorem passed
+its axiom audit with only `propext`, `Classical.choice`, and `Quot.sound`.
 
 [DepthTenEndpointLower.lean](DepthTenEndpointLower.lean) checks
 149 six-pour branches for the published witness at total 8,748 and
