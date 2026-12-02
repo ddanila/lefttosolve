@@ -1680,3 +1680,14 @@ diagram table, the certificate, and a passing check. Lean
 verified a two-layer example and rejected a missing layer and
 an incorrect child union. The full certificate still needs
 packing and a concrete run within the platform limits.
+
+The full native union trace is too large to embed as explicit
+rows and triples. Sorting triples by their input pair and
+varint-encoding the input deltas produced 15,137,460 bytes.
+The intermediate rows took another 54,211,858 varint bytes.
+Even using XZ and base64 as a size probe, the pair and row
+streams were 11,304,216 and 21,047,656 bytes respectively,
+over 61 times the 512 KiB limit combined. This rules out
+ordinary compression of this explicit trace. A viable route
+must derive most of the data inside the checker or avoid
+the intermediate union rows altogether.
