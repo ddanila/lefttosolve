@@ -2223,6 +2223,12 @@ Append it after [BoundaryCoreSlim.lean](depth-six-finite/BoundaryCoreSlim.lean).
 Its soundness theorem lifts the Boolean check on each sorted row to
 coverage for a range of minima.
 
+[DepthEightCompact700.lean](DepthEightCompact700.lean) covers minima 700
+through 709 with a shared dictionary of 268 paths. Append it after
+`DepthEightCompactHigh.lean`. The checker uses each path's final
+empty-vessel equation to select candidates for a row before verifying
+their legal intervals and checking coverage.
+
 [DepthEightReplay700.lean](DepthEightReplay700.lean) adds minima 700 through
 709. Append it after the high-range fragment. The remaining coverage is
 minima 1 through 699.
