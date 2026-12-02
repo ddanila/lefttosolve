@@ -1201,3 +1201,12 @@ and child lookups are preserved. Instantiating the theorem with the
 concrete 5,110-row certificate checked without evaluating the interner.
 The next step is to use the supplied universe in the initialization
 check and isolate the concrete closure obligation.
+
+`Replay.suppliedClosure` now uses the explicit universe in the
+closure check. Lean proves that appending those rows preserves valid
+child bounds and that acceptance implies closure of the original
+domain under every legal move. On the concrete certificate, compiled
+Lean evaluation returned true. The kernel run exhausted two million
+reduction steps in 48.12 seconds at 2,711,952 KiB peak RSS. Supplying
+the seed bypasses interning it, but the full-table complement and
+preimage computation still need a cheaper kernel certificate.

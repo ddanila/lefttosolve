@@ -2231,6 +2231,15 @@ theorem appendUniverse_eval (tables : Tables) (n : ℕ) (fits : n ≤ tables.siz
     rw [appendUniverse_child tables depth (by omega) head]
     exact ih (by omega) tail
 
+theorem appendUniverse_maxRef (tables : Tables) (n : ℕ) (fits : n ≤ tables.size) :
+    (appendUniverse tables).maxRef n = universeRef tables n := by
+  cases n with
+  | zero => rfl
+  | succ depth =>
+    have inside : depth < tables.size := by omega
+    simp [Tables.maxRef, universeRef, Array.getElem?_eq_getElem inside,
+      appendUniverse_layer tables depth inside]
+
 theorem appendUniverse_grow (tables : Tables) : TablesGrow tables (appendUniverse tables) := by
   constructor
   · intro n
@@ -2255,6 +2264,30 @@ theorem appendUniverse_grow (tables : Tables) : TablesGrow tables (appendUnivers
     simp [Tables.child, z, appendUniverse_layer tables depth inside,
       Array.getElem?_eq_getElem inside, Array.getElem?_push_lt refInside,
       Array.getElem?_eq_getElem refInside]
+
+theorem appendUniverse_closed (tables : Tables) (closed : tables.Closed digitWidth) :
+    (appendUniverse tables).Closed digitWidth := by
+  intro depth id field valid
+  have growth := appendUniverse_grow tables
+  by_cases old : id ≤ tables.maxRef (depth + 1)
+  · rw [growth.children depth id field.val old]
+    exact Nat.le_trans (closed depth id field old) (growth.bounds depth)
+  · have size : (appendUniverse tables).size = tables.size := by simp [appendUniverse]
+    have inside : depth < tables.size := by
+      by_cases good : depth < tables.size
+      · exact good
+      · have absent : (appendUniverse tables)[depth]? = none :=
+          Array.getElem?_eq_none_iff.mpr (by rw [size]; omega)
+        simp [Tables.maxRef, absent] at valid
+        omega
+    have top := appendUniverse_maxRef tables (depth + 1) (by omega)
+    have lower := appendUniverse_maxRef tables depth (by omega)
+    have fresh : id = universeRef tables (depth + 1) := by
+      rw [top] at valid
+      simp only [universeRef] at valid ⊢
+      omega
+    rw [fresh, appendUniverse_child tables depth inside field, lower]
+    exact Nat.le_refl _
 
 theorem seedMeaning_reset (n : ℕ) (state : Fields digitWidth n) :
     seedMeaning true n state = true ↔ state = zeroFields n := by
@@ -2525,6 +2558,46 @@ theorem closed_of_restricted_escape (store : Store) (domain outside : ℕ)
     change result.1 = 0 at empty
     rw [empty, Tables.eval_zero] at accepts
     contradiction
+
+/-- Test closure directly using the explicitly supplied universe rows. -/
+def suppliedClosure (tables : Tables) (root : ℕ) : Bool :=
+  let store := Store.ofTables (appendUniverse tables)
+  let outside := (apply .difference (universeRef tables 10) root).run store
+  let clean : Store := { outside.2 with memo := {} }
+  ((preRestricted root outside.1).run clean).1 == 0
+
+theorem suppliedClosure_sound (tables : Tables) (root : ℕ)
+    (layers : 10 ≤ tables.size) (closed : tables.Closed digitWidth)
+    (valid : root ≤ tables.maxRef 10) (pass : suppliedClosure tables root = true)
+    (chosen : Fin 10) (source dest : Fields digitWidth 10)
+    (step : move (digitFieldMap chosen) source = some dest)
+    (member : tables.eval root source = true) : tables.eval root dest = true := by
+  let expanded := appendUniverse tables
+  let store := Store.ofTables expanded
+  let allRef := universeRef tables 10
+  have top : expanded.maxRef 10 = allRef := appendUniverse_maxRef tables 10 layers
+  have shape : 10 ≤ store.tables.size := by simpa [store, expanded, Store.ofTables, appendUniverse] using layers
+  have indices : 10 ≤ store.ids.size := by simpa [store, Store.ofTables] using shape
+  have rootValid := Nat.le_trans valid ((appendUniverse_grow tables).bounds 10)
+  have diff := apply_sound .difference allRef root store shape indices (Store.ofTables_index_sound _)
+    (appendUniverse_closed tables closed) (by exact Nat.le_of_eq top.symm) rootValid
+  let outside := (apply .difference allRef root).run store
+  let clean : Store := { outside.2 with memo := {} }
+  have ready : clean.Ready SetOp.union.memoSpec :=
+    ⟨diff.ready.layers, diff.ready.indices, diff.ready.indexSound, diff.ready.closed,
+      Store.memo_empty outside.2 SetOp.union.memoSpec⟩
+  have complement (s : Fields digitWidth 10) : clean.tables.eval outside.1 s = !clean.tables.eval root s := by
+    change outside.2.tables.eval outside.1 s = !outside.2.tables.eval root s
+    rw [diff.eval s, diff.growth.eval (appendUniverse_closed tables closed) 10 root rootValid s]
+    simp [combineMeaning, SetOp.eval, show store.tables.eval allRef s = true from
+      appendUniverse_eval tables 10 layers s]
+  have keep (s : Fields digitWidth 10) : clean.tables.eval root s = tables.eval root s :=
+    ((appendUniverse_grow tables).trans diff.growth).eval closed 10 root valid s
+  change (((preRestricted root outside.1).run clean).1 == 0) = true at pass
+  have result := closed_of_restricted_escape clean root outside.1 complement ready
+    (Nat.le_trans rootValid (diff.growth.bounds 10)) diff.valid (beq_iff_eq.mp pass)
+    chosen source dest step ((keep source).trans member)
+  exact (keep dest).symm.trans result
 
 def advance (domain target : ℕ) : StateM Store ℕ := fun store =>
   let previous := (pre target).run store
