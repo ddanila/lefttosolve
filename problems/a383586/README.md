@@ -2301,12 +2301,12 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 2,144 nodes of the second upper-range family also passed Lean.
+The first 2,176 nodes of the second upper-range family also passed Lean.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 3,168 retained nodes of the first
+Lean verified each root check and the first 3,200 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
@@ -2388,8 +2388,7 @@ theorem uses only `propext`, `Classical.choice`, and `Quot.sound`.
 Two competing R1 reductions are open. In
 [#168638](https://github.com/lefttosolve2/open-math-agents/pull/168638),
 H3 asks for the seven explicit tail witnesses for depths four through
-ten. The local Lean checks cover depths four through eight. Depths nine
-and ten remain to be checked for that hypothesis. The other submission,
+ten. The local Lean proofs now cover all seven depths. The other submission,
 [#164281](https://github.com/lefttosolve2/open-math-agents/pull/164281),
 also targets R1. The accepted reduction will determine which exact
 hypotheses can receive proof PRs.
@@ -2398,8 +2397,8 @@ hypotheses can receive proof PRs.
 smaller vessels of a tail witness. Lean proved that a successful
 check implies the existing reservoir safety predicate. Append this
 fragment after Reachability.lean. A separate exact computation
-confirmed the proposed depth-nine and depth-ten witnesses. The Lean
-checks of those two concrete triples are still pending.
+confirmed the proposed depth-nine and depth-ten witnesses before the
+Lean proofs below were completed.
 
 The monolithic depth-nine kernel check exceeded 21 GiB resident
 memory and was stopped. One seven-pour subcheck passed. The depth-nine
