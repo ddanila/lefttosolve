@@ -1341,3 +1341,14 @@ RSS. `checkSlotsWith_lower_congr` shows that agreement is needed only
 for nonzero children reached by legal field moves from nonempty
 source slots. The fragment still needs the glue identifying its
 actual queries with these checked row and lower-index slots.
+
+`checkSlots_from_local` joins the fragment check with the row and
+lower-index agreements. It checks that every named row is covered
+and that every nonzero child reached by a legal field move lies in
+the certified lower slots. The complete concrete instance for the
+64 slots starting at source 408, digit nine and layer five, now
+proves `checkSlots` against the original diagram and joined lower
+index. It checked in 67.65 seconds at 2,922,332 KiB peak RSS with
+only standard axioms. The scratch assembly contains both full and
+sparse data. Sharing those data across fragments within the source
+and runtime limits remains open.

@@ -219,6 +219,47 @@ theorem checkSlotsWith_lower_congr (lookup : Nat → Nat → Nat) (chosen : Fin 
         simp [empty] at member
       rw [agree i nonempty input output step zero]
 
+/-- The nonempty source slots and their targets must all have certified rows. -/
+def checkRowCoverage (refs : List Nat) (offset : Nat) (slots : PairIndex) : Bool :=
+  (List.finRange slots.size).all fun i =>
+    (slots[i].isEmpty || refs.contains (offset + i.val)) &&
+      slots[i].all refs.contains
+
+theorem checkSlots_from_local (tables : Tables) (lookup : Nat → Nat → Nat) (chosen : Fin 10)
+    (localLower lower : Nat → Nat → Bool) (depth offset : Nat) (slots : PairIndex)
+    (rows children : List Nat)
+    (rowCoverage : checkRowCoverage rows offset slots = true)
+    (childCoverage : checkSlotsWith lookup chosen (fun child _ => children.contains child)
+      depth offset slots = true)
+    (rowAgree : ∀ ref ∈ rows, ∀ field, lookup ref field = tables.child depth ref field)
+    (childAgree : ∀ child ∈ children, ∀ target, localLower child target = lower child target)
+    (accepted : checkSlotsWith lookup chosen localLower depth offset slots = true) :
+    checkSlots tables chosen lower depth offset slots = true := by
+  rw [← checkSlotsWith_eq tables lookup chosen lower depth offset slots]
+  · rw [← checkSlotsWith_lower_congr lookup chosen localLower lower depth offset slots]
+    · exact accepted
+    · intro i nonempty input output step nonzero target
+      cases targets : slots[i] with
+      | nil => exact False.elim (nonempty targets)
+      | cons first rest =>
+        have atSource := (List.all_eq_true.mp childCoverage) i (List.mem_finRange i)
+        have atTarget := (List.all_eq_true.mp atSource) first (by simp [targets])
+        have atField := (List.all_eq_true.mp atTarget) input (List.mem_finRange input)
+        simp only [step] at atField
+        rw [Bool.or_eq_true] at atField
+        rcases atField with zero | present
+        · exact False.elim (nonzero (beq_iff_eq.mp zero))
+        · exact childAgree _ (List.contains_iff_mem.mp present) target
+  · intro i target member ref used field
+    have row := (List.all_eq_true.mp rowCoverage) i (List.mem_finRange i)
+    simp only [Bool.and_eq_true, Bool.or_eq_true] at row
+    rcases used with rfl | rfl
+    · rcases row.1 with empty | inRows
+      · have cleared : slots[i] = [] := List.isEmpty_iff.mp empty
+        simp [cleared] at member
+      · exact rowAgree _ (List.contains_iff_mem.mp inRows) field
+    · exact rowAgree _ (List.contains_iff_mem.mp ((List.all_eq_true.mp row.2) ref member)) field
+
 /-- Store the length separately so lookup can skip a block without loading its rows. -/
 structure RowBlock where
   size : Nat
