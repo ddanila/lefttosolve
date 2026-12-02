@@ -93,7 +93,7 @@ open DiagramPreimage IndexedClosure
     for start in range(0, len(source), group_slots):
         count = min(group_slots, len(source) - start)
         blocks, remainder = divmod(count, part_slots)
-        name = f"range{start}" if len(source) > group_slots else f"checked{identifier}"
+        name = f"range{identifier}_{start}" if len(source) > group_slots else f"checked{identifier}"
         visibility = "private " if len(source) > group_slots else ""
         block_proof = (f"interval_cases block <;> {reduce_part}" if blocks
                        else "exact (Nat.not_lt_zero _ bound).elim")

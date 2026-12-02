@@ -2412,3 +2412,17 @@ ungrouped 64-row export. The 464-context run still reached
 7 GiB. Substituting the grouped 16-row policy into the
 existing reset-only draft gives 524,226 bytes, 62 bytes
 below the source limit before adding the remaining proof.
+
+Eleven separate child theorems certify the 464-context
+depth-five subtree. The modular proof and a file containing
+all eleven child theorems both checked. The single-file run
+took 78.15 seconds at a 3.5 GiB cgroup peak, and the composed
+coverage theorem uses only standard axioms. Splitting the
+calculation across declarations reduced the peak even
+within one source file.
+
+The closure exporter now assigns private range theorems
+names that include their layer-check identifier. Previously,
+different modules reused private names such as `range0`,
+which Lean rejects when their sources are joined. The
+all-digit export now has distinct private range names.
