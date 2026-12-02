@@ -1852,3 +1852,17 @@ policy declarations and the standalone base64 varint decoder.
 The dictionary assembly is 521,203 bytes and Lean checks it in
 49.36 seconds. This restores the compilable assembly without
 claiming a kernel result for its concrete certificate.
+
+Exactly 883,313 resettable states have more than one legal
+shortest reset move. Choosing a common move for the largest
+possible subtree increased the merged policy to 380,653
+sparse bytes when breaking ties by the smallest digit, and
+577,695 when breaking them by the largest.
+
+Keeping the original choices but reading the smallest digit
+fields first was more effective. After compatible row merges
+the policy had 12,263 nodes and 181,747 sparse bytes, down from
+24,197 nodes and 349,307 bytes. The native verifier checked
+all 2,703,421 starts under this ordering, with the same maximum
+of 25 moves. This ordering needs a corresponding Lean
+evaluator and has not yet been packaged.
