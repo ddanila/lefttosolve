@@ -2301,7 +2301,7 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 2,016 nodes of the second upper-range family also passed Lean.
+The first 2,048 nodes of the second upper-range family also passed Lean.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
@@ -2443,3 +2443,11 @@ Eight depth-ten branches using the direct two-pour test passed in
 a single Lean source file in 20.40 seconds at 7,258,008 KiB peak RSS.
 The full one-file run still needs to verify all 129 branches and their
 assembly within the checker limits.
+
+The same eight branches also passed in a 14,008-byte file containing
+the original statement definitions and the needed reservoir lemmas,
+with Mathlib as its only import. This run took 75.04 seconds and used
+8,357,896 KiB peak RSS. An RSS sample from the separate full witness
+run showed that about 4.1 GiB was anonymous memory. Much of the higher
+RSS was shared file-backed memory, so a run under the checker's actual
+memory enforcement is needed to determine whether the proof fits.
