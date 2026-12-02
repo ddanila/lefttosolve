@@ -2453,3 +2453,20 @@ versions counted 58,323 collision-free contexts in a
 127,952-context subtree. An executable run of all 21
 top-level policy branches is in progress and records
 completed branches individually.
+
+The compiled Lean verifier accepted all 21 top-level branches
+of the reachable domain in 19.29 seconds at 39,128 KiB RSS.
+The previous binary certificates supply the domain and policy,
+and the generator takes the computational definitions from the
+same Lean modules as the proof. Only this executable check has
+passed for the full policy.
+
+From this directory, with the two certificate files and Lean's
+`lean` and `leanc` on PATH, reproduce the run with:
+
+```sh
+python3 assemble_executable_policy.py reachable.bin reset-policy-override-verified.bin > CheckPolicy.lean
+../../scripts/capped.sh lean -j1 -c CheckPolicy.c CheckPolicy.lean
+leanc -O2 -o CheckPolicy CheckPolicy.c
+../../scripts/capped.sh ./CheckPolicy
+```
