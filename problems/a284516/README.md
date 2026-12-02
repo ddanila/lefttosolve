@@ -1614,3 +1614,10 @@ bytes of unsigned varints with SHA-256
 `b2a73f8503f7617bf713b03fc54086cc4b3b7475481233ff319befe520a1cab7`.
 Lean's `selectBoxes` rejects out-of-range indices, and its membership
 theorem lets the chosen boxes inherit the witnesses of the replay array.
+
+`checkDiagramCover` checks inclusion by following each populated
+diagram edge and filtering the candidate boxes by that edge's field.
+Lean proves that each accepted diagram state then has a covering box.
+Kernel examples accepted a diagram covered by two boxes and rejected
+one with an uncovered live edge. This direct traversal is a baseline
+for inclusion. Its runtime on the full live diagram is unmeasured.

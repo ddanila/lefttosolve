@@ -309,6 +309,41 @@ theorem selectBoxes_mem (boxes : Array BoxRows) (indices : List Nat) (selected :
         · exact Array.mem_iff_getElem?.mpr ⟨index, found⟩
         · exact ih kept tail box inTail
 
+/-- At each live diagram edge, keep only boxes that accept its field. -/
+def checkDiagramCover (tables : Tables) : Nat → Nat → List BoxRows → Bool
+  | 0, root, boxes => root != 1 || !boxes.isEmpty
+  | depth + 1, root, boxes =>
+    root == 0 || (List.finRange (digitWidth depth)).all fun field =>
+      checkDiagramCover tables depth (tables.child depth root field.val)
+        (boxes.filter fun box => box.view depth field)
+
+theorem checkDiagramCover_sound (tables : Tables) (depth root : Nat) (boxes : List BoxRows)
+    (pass : checkDiagramCover tables depth root boxes = true)
+    (state : Fields digitWidth depth) (live : tables.eval root state = true) :
+    ∃ box ∈ boxes, accepts box.view state = true := by
+  induction depth generalizing root boxes with
+  | zero =>
+    have terminal : root = 1 := beq_iff_eq.mp live
+    subst root
+    cases boxes with
+    | nil => simp [checkDiagramCover] at pass
+    | cons box rest => exact ⟨box, by simp, rfl⟩
+  | succ depth ih =>
+    obtain ⟨head, tail⟩ := state
+    have nonempty : root ≠ 0 := by
+      intro empty
+      rw [empty, tables.eval_zero (depth + 1) (head, tail)] at live
+      contradiction
+    rw [checkDiagramCover, Bool.or_eq_true] at pass
+    have allFields := pass.resolve_left fun empty => nonempty (beq_iff_eq.mp empty)
+    have child := List.all_eq_true.mp allFields head (List.mem_finRange head)
+    obtain ⟨box, member, lower⟩ := ih _ _ child tail live
+    have accepted := List.mem_filter.mp member
+    refine ⟨box, accepted.1, ?_⟩
+    change (box.view depth head && accepts box.view tail) = true
+    rw [Bool.and_eq_true]
+    exact ⟨accepted.2, lower⟩
+
 /-- Test product containment one field at a time. -/
 def contains (outer inner : Box) : Nat → Bool
   | 0 => true
