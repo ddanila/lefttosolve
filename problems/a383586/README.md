@@ -2607,3 +2607,8 @@ Lean checked the conditional assemblies for the
 lower-range families. They verify the root data and show that the masks
 lie within 4,215–22,637 and 4,905–21,857, respectively. Their obstruction
 theorems require the lists of 3,850 and 3,611 node checks.
+
+[DepthEightResidual2928.lean](DepthEightResidual2928.lean) certifies a
+residual witness at total 2,928. Splitting the first two pours leaves
+29 distinct six-pour checks. Lean verified the checks and the assembled
+obstruction. Append the fragment after TupleReachability.lean.
