@@ -1379,3 +1379,13 @@ passed using this checker in 8.81 seconds at 1,122,080 KiB peak RSS,
 the same time as the preceding local checker. The improvement is
 the removal of separate coverage proofs. Building and certifying
 shared caches across the full schedule remains open.
+
+`fixedRead` indexes a block directly by quotient and remainder,
+with one layout proof per layer. The earlier blocks must be full
+and the last may be short. `checkFixedSlots_sound` uses that layout
+to validate both diagram rows and lower-index hits without copying
+sparse data. For layer five, Lean checked the 31 row blocks and
+22 lower-index blocks, then verified the concrete 16-slot fragment
+in 27.68 seconds at 1,715,932 KiB peak RSS. Executable Lean also
+accepted the 64-slot fragment using the same blocks. A larger
+kernel run is in progress.

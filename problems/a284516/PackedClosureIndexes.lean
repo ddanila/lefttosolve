@@ -396,6 +396,54 @@ theorem checkCachedSlots_sound (tables : Tables) (row : Nat → Option (Array Na
         rw [← rowSound _ _ src field.val, ← rowSound _ _ dest output.val]
         exact one.imp id (lowerSound _ _)
 
+/-- Full blocks have a fixed width. The final block may be shorter. -/
+def fixedLayout {α : Type} (width : Nat) : List (Unit → Array α) → Prop
+  | [] => True
+  | [block] => (block ()).size ≤ width
+  | block :: next :: rest => (block ()).size = width ∧ fixedLayout width (next :: rest)
+
+def fixedRead {α : Type} (width : Nat) (blocks : List (Unit → Array α))
+    (index : Nat) : Option α := do
+  let block ← blocks[index / width]?
+  (block ())[index % width]?
+
+theorem fixedRead_eq {α : Type} (width : Nat) (positive : 0 < width)
+    (blocks : List (Unit → Array α)) (layout : fixedLayout width blocks) (index : Nat) :
+    fixedRead width blocks index = chunkedRow (blocks.map fun block => block ()) index := by
+  induction blocks generalizing index with
+  | nil => rfl
+  | cons block rest ih =>
+    cases rest with
+    | nil =>
+      have fits : (block ()).size ≤ width := layout
+      by_cases inside : index < width
+      · simp only [fixedRead, Nat.div_eq_of_lt inside, Nat.mod_eq_of_lt inside,
+          List.getElem?_cons_zero, List.map_cons, List.map_nil,
+          chunkedRow]
+        by_cases present : index < (block ()).size
+        · simp [present]
+        · simp [present]
+      · have quot := Nat.div_eq_sub_div positive (Nat.le_of_not_gt inside)
+        have absent : ¬index < (block ()).size := by omega
+        simp [fixedRead, quot, chunkedRow, absent]
+    | cons next rest =>
+      obtain ⟨size, lower⟩ := layout
+      by_cases inside : index < width
+      · simp [fixedRead, Nat.div_eq_of_lt inside, Nat.mod_eq_of_lt inside, chunkedRow, size, inside]
+      · have quot := Nat.div_eq_sub_div positive (Nat.le_of_not_gt inside)
+        have remain := Nat.mod_eq_sub_mod (Nat.le_of_not_gt inside)
+        have restEq := ih lower (index - width)
+        simpa [fixedRead, quot, remain, chunkedRow, size, inside] using restEq
+
+theorem fixedRead_row_sound (tables : Tables) (depth width ref : Nat)
+    (positive : 0 < width) (blocks : List (Unit → Array (Array Nat)))
+    (layout : fixedLayout width blocks)
+    (layerRead : tables[depth]? = some ((blocks.map fun block => block ()).foldl (· ++ ·) #[]))
+    (nonzero : ref ≠ 0) (row : Array Nat) (hit : fixedRead width blocks (ref - 1) = some row)
+    (field : Nat) : row[field]?.getD 0 = tables.child depth ref field := by
+  rw [fixedRead_eq width positive blocks layout, chunkedRow_eq_foldl] at hit
+  simp [Tables.child, nonzero, layerRead, hit]
+
 /-- Store the length separately so lookup can skip a block without loading its rows. -/
 structure RowBlock where
   size : Nat
@@ -501,6 +549,39 @@ theorem checkDigit_of_rows (tables : Tables) (root : Nat) (chosen : Fin 10)
 
 def containsChunk (chunks : List PairIndex) (source target : Nat) : Bool :=
   ((chunkedRow chunks source).getD []).contains target
+
+def fixedContains (width : Nat) (blocks : List (Unit → PairIndex)) (source target : Nat) : Bool :=
+  ((fixedRead width blocks source).getD []).contains target
+
+theorem fixedContains_eq (width : Nat) (positive : 0 < width)
+    (blocks : List (Unit → PairIndex)) (layout : fixedLayout width blocks) :
+    fixedContains width blocks = containsChunk (blocks.map fun block => block ()) := by
+  funext source target
+  simp only [fixedContains, containsChunk, fixedRead_eq width positive blocks layout]
+
+def fixedRow (width : Nat) (blocks : List (Unit → Array (Array Nat)))
+    (ref : Nat) : Option (Array Nat) :=
+  if ref = 0 then some #[] else fixedRead width blocks (ref - 1)
+
+/-- Both layout proofs can be supplied once for a whole layer. -/
+theorem checkFixedSlots_sound (tables : Tables) (width depth offset : Nat)
+    (chosen : Fin 10) (slots : PairIndex)
+    (rows : List (Unit → Array (Array Nat))) (lower : List (Unit → PairIndex))
+    (positive : 0 < width) (rowLayout : fixedLayout width rows) (lowerLayout : fixedLayout width lower)
+    (layerRead : tables[depth]? = some ((rows.map fun block => block ()).foldl (· ++ ·) #[]))
+    (pass : checkCachedSlots (fixedRow width rows) chosen (fixedContains width lower)
+      depth offset slots = true) :
+    checkSlots tables chosen (containsChunk (lower.map fun block => block ())) depth offset slots = true := by
+  apply checkCachedSlots_sound tables (fixedRow width rows) chosen (fixedContains width lower) _ _ _ _ ?_ ?_ pass
+  · intro ref values hit field
+    by_cases zero : ref = 0
+    · subst ref
+      have empty : values = #[] := by simpa [fixedRow] using hit.symm
+      simp [empty, Tables.child]
+    · have h : fixedRead width rows (ref - 1) = some values := by simpa [fixedRow, zero] using hit
+      exact fixedRead_row_sound tables depth width ref positive rows rowLayout layerRead zero values h field
+  · intro source target hit
+    rwa [fixedContains_eq width positive lower lowerLayout] at hit
 
 theorem containsChunk_eq (chunks : List PairIndex) (source target : Nat) :
     containsChunk chunks source target = PairIndex.contains (chunks.foldr (· ++ ·) #[]) source target := by
