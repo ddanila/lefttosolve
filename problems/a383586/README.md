@@ -2323,3 +2323,7 @@ checked witness for each listed total.
 checks the fixed witnesses for depths four through six in the proposed
 upstream reduction. Append it after [TupleReachability.lean](TupleReachability.lean),
 with the fast checker and its soundness proof in scope.
+
+[DepthSevenUpstreamTailWitness.lean](DepthSevenUpstreamTailWitness.lean)
+checks the fixed depth-seven witness in the same reduction using
+`DepthSevenTupleCore`.
