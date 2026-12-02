@@ -449,6 +449,60 @@ theorem checkUnionRow_sound (tables : Tables) (depth left right result : Nat)
     have child := List.all_eq_true.mp pass head (List.mem_finRange head)
     exact verified _ _ _ child tail
 
+abbrev UnionEntry := Nat × Nat × Nat
+
+def compareUnionEntries (a b : UnionEntry) : Ordering :=
+  (compare a.1 b.1).then ((compare a.2.1 b.2.1).then (compare a.2.2 b.2.2))
+
+abbrev UnionIndex := Std.TreeSet UnionEntry compareUnionEntries
+
+def checkChildUnion (previous : UnionIndex) (depth left right result : Nat) : Bool :=
+  if depth = 0 then (result == 1) == ((left == 1) || (right == 1))
+  else match SetOp.union.shortcut left right with
+    | some expected => result == expected
+    | none => previous.contains (left, right, result)
+
+theorem checkChildUnion_sound (tables : Tables) (previous : UnionIndex)
+    (depth left right result : Nat)
+    (verified : ∀ a b c, (a, b, c) ∈ previous → ∀ state : Fields digitWidth depth,
+      tables.eval c state = (tables.eval a state || tables.eval b state))
+    (pass : checkChildUnion previous depth left right result = true)
+    (state : Fields digitWidth depth) :
+    tables.eval result state = (tables.eval left state || tables.eval right state) := by
+  unfold checkChildUnion at pass
+  by_cases terminal : depth = 0
+  · subst depth
+    exact beq_iff_eq.mp pass
+  rw [if_neg terminal] at pass
+  cases shortcut : SetOp.union.shortcut left right with
+  | some expected =>
+    have same : result = expected := beq_iff_eq.mp (by simpa [shortcut] using pass)
+    subst result
+    exact SetOp.shortcut_sound .union left right expected (fun id => tables.eval id state)
+      (tables.eval_zero depth state) shortcut
+  | none =>
+    have present : (left, right, result) ∈ previous := by
+      apply Std.TreeSet.contains_iff_mem.mp
+      simpa [shortcut] using pass
+    exact verified left right result present state
+
+def checkUnionLayer (tables : Tables) (depth : Nat) (previous : UnionIndex)
+    (entries : List UnionEntry) : Bool :=
+  entries.all fun (left, right, result) =>
+    checkUnionRow tables depth left right result (checkChildUnion previous depth)
+
+theorem checkUnionLayer_sound (tables : Tables) (depth : Nat)
+    (previous : UnionIndex) (entries : List UnionEntry)
+    (verified : ∀ a b c, (a, b, c) ∈ previous → ∀ state : Fields digitWidth depth,
+      tables.eval c state = (tables.eval a state || tables.eval b state))
+    (pass : checkUnionLayer tables depth previous entries = true)
+    (left right result : Nat) (present : (left, right, result) ∈ entries)
+    (state : Fields digitWidth (depth + 1)) :
+    tables.eval result state = (tables.eval left state || tables.eval right state) := by
+  have checked := List.all_eq_true.mp pass (left, right, result) present
+  exact checkUnionRow_sound tables depth left right result _ (fun a b c ok s =>
+    checkChildUnion_sound tables previous depth a b c verified ok s) checked state
+
 /-- Test product containment one field at a time. -/
 def contains (outer inner : Box) : Nat → Bool
   | 0 => true

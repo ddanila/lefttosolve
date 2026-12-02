@@ -1665,3 +1665,11 @@ from checked child unions and handles empty or identical inputs
 with the existing diagram shortcuts. Kernel examples accepted a
 correct row and rejected one missing an edge. A complete packed
 table of these checks is still needed.
+
+`checkUnionLayer` verifies every supplied union entry at one
+depth using an index of verified triples from the layer below.
+Terminal and empty or identical child unions do not need entries
+in the index. A two-layer kernel example accepted the verified
+child triple and rejected the same parent with that triple missing.
+A hash-set lookup hit the default kernel heartbeat limit on the
+example. The checked implementation uses an ordered set.
