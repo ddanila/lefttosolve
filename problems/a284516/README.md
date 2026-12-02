@@ -1424,3 +1424,14 @@ fits under 512 KiB with 5,107 bytes to spare. Lean checked it in
 63.86 seconds at 3,248,256 KiB peak RSS, and executable evaluation
 accepted the decoded closure schedule. The full Boolean result still
 needs kernel verification, as does bounded reset inclusion.
+
+The dictionary assembler emits a named declaration for each of the
+42 distinct indexes. A proof can select that declaration by
+reflexivity before reducing a block, without expanding the whole
+schedule. The generated source is 521,682 bytes. In that actual
+assembly, the kernel selected index 5, decoded block 9 and proved
+it has 64 slots. The single-threaded run took 117.08 seconds at
+3,079,524 KiB peak RSS, including all table proofs. The same
+block-size check without names also passed in 118.27 seconds.
+These runs verify block selection and decoding in the assembled
+file. They do not yet check the block's outgoing transitions there.

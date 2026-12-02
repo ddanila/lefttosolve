@@ -158,9 +158,11 @@ def dictionary_source(data):
     dictionary = ",\n".join(
         "fun _=>" + chunk_source(chunks) for chunks in data["dictionary"]
     )
-    indexes = ",\n".join(
-        "[" + ",".join("fun _=>" + chunk_source(chunks) for chunks in blocks) + "]"
-        for blocks in data["blocks"]
+    names = [f"packedIndex{i}" for i in range(len(data["blocks"]))]
+    indexes = "\n".join(
+        f"private def {name} : List ByteChunks := [" +
+        ",".join("fun _=>" + chunk_source(chunks) for chunks in blocks) + "]"
+        for name, blocks in zip(names, data["blocks"])
     )
     counts = ",".join(map(str, data["lengths"]))
     return f"""
@@ -177,7 +179,8 @@ private def dictionary : List (Unit → PairIndex) :=
 private def readDictionary (slot : Nat) : Option (List Nat) :=
   fixedRead {width} dictionary slot
 
-private def packedIndexes : List (List ByteChunks) := [{indexes}]
+{indexes}
+private def packedIndexes : List (List ByteChunks) := [{",".join(names)}]
 
 private def readIndexBlock (length blockIndex : Nat) (block : ByteChunks) : Option PairIndex :=
   decodeDictionaryBlock (min {width} (length - {width} * blockIndex))
