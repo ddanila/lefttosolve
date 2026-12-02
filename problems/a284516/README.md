@@ -634,3 +634,11 @@ context. Both constructions preserve valid references and the store
 invariants. The full compiled replay passed in 12.27 seconds with
 215,672 KiB peak RSS. The closure and bounded-reachability tests
 still need to be connected to the reset criterion.
+
+The verifier now exposes the initial membership and closure checks
+as one operation. Lean proves the component implications: a zero
+difference implies inclusion, a zero intersection excludes common
+members, and a move into a target is accepted by its predecessor
+diagram. The compiled replay passed in 12.09 seconds with 215,936
+KiB peak RSS. The combined soundness theorem for these two checks
+hit the kernel heartbeat limit and still needs verification.

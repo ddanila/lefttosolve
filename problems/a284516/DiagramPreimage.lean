@@ -1454,13 +1454,56 @@ theorem seed_sound (reset : Bool) (n : ℕ) (store : Store)
       simp only [Bool.false_eq_true, if_false, Bool.false_and]
       exact Tables.eval_zero _ _ tail
 
-def verify (reachable : ℕ) : StateM Store Bool := do
-  let allStates ← seed false 10
-  let mut reset ← seed true 10
-  if (← apply .difference reset reachable) != 0 then return false
-  let outside ← apply .difference allStates reachable
-  if (← apply .intersection reachable (← pre outside)) != 0 then return false
+def verifyStart (reachable : ℕ) : StateM Store (Option ℕ) := fun store =>
+  let allStates := (seed false 10).run store
+  let reset := (seed true 10).run allStates.2
+  let missing := (apply .difference reset.1 reachable).run reset.2
+  if missing.1 = 0 then
+    let outside := (apply .difference allStates.1 reachable).run missing.2
+    let previous := (pre outside.1).run outside.2
+    let escape := (apply .intersection reachable previous.1).run previous.2
+    if escape.1 = 0 then (some reset.1, escape.2) else (none, escape.2)
+  else (none, missing.2)
 
+/-- Zero output from a difference proves pointwise inclusion. -/
+theorem difference_zero_imp {old : Store} {n a b : ℕ} {result : ℕ × Store}
+    (sound : ResultSound old SetOp.difference.memoSpec n
+      (combineMeaning .difference old.tables n a b) result)
+    (empty : result.1 = 0) (state : Fields digitWidth n)
+    (member : old.tables.eval a state = true) : old.tables.eval b state = true := by
+  have meaning := sound.eval state
+  rw [empty, Tables.eval_zero] at meaning
+  simpa [combineMeaning, SetOp.eval, member] using meaning.symm
+
+/-- Zero output from an intersection rules out simultaneous membership. -/
+theorem intersection_zero_imp {old : Store} {n a b : ℕ} {result : ℕ × Store}
+    (sound : ResultSound old SetOp.intersection.memoSpec n
+      (combineMeaning .intersection old.tables n a b) result)
+    (empty : result.1 = 0) (state : Fields digitWidth n)
+    (member : old.tables.eval a state = true) : old.tables.eval b state = false := by
+  have meaning := sound.eval state
+  rw [empty, Tables.eval_zero] at meaning
+  simpa [combineMeaning, SetOp.eval, member] using meaning.symm
+
+theorem pre_accepts_move (target : ℕ) (store : Store)
+    (layers : 10 ≤ store.tables.size) (indices : 10 ≤ store.ids.size)
+    (index : store.IndexSound) (closed : store.tables.Closed digitWidth)
+    (valid : target ≤ store.tables.maxRef 10)
+    (chosen : Fin 10) (source dest : Fields digitWidth 10)
+    (step : move (digitFieldMap chosen) source = some dest)
+    (member : store.tables.eval target dest = true) :
+    let result := (pre target).run store
+    result.2.tables.eval result.1 source = true := by
+  refine ((pre_sound target store layers indices index closed valid).eval source).trans ?_
+  apply List.any_eq_true.mpr
+  refine ⟨chosen, List.mem_finRange chosen, ?_⟩
+  unfold pullMeaning
+  rw [step]
+  exact member
+
+def verify (reachable : ℕ) : StateM Store Bool := do
+  let some initialReset ← verifyStart reachable | return false
+  let mut reset := initialReset
   let mut live := reachable
   for round in [:25] do
     if round < 10 then
