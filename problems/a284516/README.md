@@ -2315,3 +2315,16 @@ reset-only assembly with targeted Mathlib imports is 514,951
 bytes. Its kernel run is in progress. The earlier full Mathlib
 import run was stopped at a 6.9 GiB cgroup peak while the same
 four-row proof with targeted imports continued.
+
+The capped `lean -j1 PackedCollisionResetNarrow.lean` run with
+four domain rows per packet was OOM-killed after 6 minutes
+32.10 seconds at a 7 GiB cgroup peak.
+The capped `lean -j1 PackedCollisionResetDirectRow.lean`
+one-row variant was also OOM-killed, after 3 minutes 27.77
+seconds at a 7 GiB cgroup peak.
+
+On the same dense 64-slot block, the existing target-list
+membership check took 20.29 seconds at 6,038,044 KiB RSS.
+An equivalent short-circuit scan of the packed word took 20.22
+seconds at 6,028,344 KiB RSS. The closure checker keeps its
+existing membership test.
