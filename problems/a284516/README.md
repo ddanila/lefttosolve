@@ -1134,3 +1134,17 @@ into the target set. `Replay.closed_of_restricted_escape` then proves
 that an empty restricted preimage of the domain complement implies
 closure under every legal move. Lean checked both theorems with only
 `propext`, `Classical.choice`, and `Quot.sound`.
+
+The earlier interpreted Lean replay completed all 25 rounds on the
+existing certificate and accepted, ending with 39,945 rows. It took
+542.86 seconds and peaked at 1,698,308 KiB RSS. This run predates the
+extra bounds guard on each rebuilt store. It measures executable
+evaluation and does not discharge the concrete kernel check.
+
+`Replay.restrictedRound_sound` verifies one complete compacted round.
+The domain is preserved, the live set either advances exactly one digit
+or stays fixed, and the reset set expands by one legal digit. The theorem
+also carries forward the new store and its three root bounds. Lean
+checked the result using only `propext`, `Classical.choice`, and
+`Quot.sound`. The round still needs to be composed into the full
+certificate theorem.

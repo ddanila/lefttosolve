@@ -2605,7 +2605,7 @@ def resetStepMeaning (tables : Tables) (domain target : ℕ) (state : Fields dig
 theorem resetStep_result_sound (store : Store) (domain target : ℕ)
     (closer result : ℕ × Store) (closed : store.tables.Closed digitWidth)
     (targetValid : target ≤ store.tables.maxRef 10)
-    (advanceResult : ResultSound store SetOp.intersection.memoSpec 10
+    {spec : MemoSpec} (advanceResult : ResultSound store spec 10
       (predecessorMeaning store.tables domain target) closer)
     (unionResult : ResultSound closer.2 SetOp.union.memoSpec 10
       (combineMeaning .union closer.2.tables 10 target closer.1) result) :
@@ -2868,6 +2868,86 @@ theorem compactRound_sound (old : Store) (domain live reset d l r : ℕ)
   · exact old.tables.checkRemap_sound _ _ 10 _ _ closed liveValid hl shape.2.2
   · exact old.tables.checkRemap_sound _ _ 10 _ _ closed resetValid hr shape.2.2
 
+def restrictedResetStep (domain reset : ℕ) : StateM Store ℕ := fun store =>
+  let closer := (preRestricted domain reset).run store
+  (apply .union reset closer.1).run closer.2
+
+theorem restrictedResetStep_sound (store : Store) (domain reset : ℕ)
+    (ready : store.Ready SetOp.union.memoSpec)
+    (domainValid : domain ≤ store.tables.maxRef 10)
+    (resetValid : reset ≤ store.tables.maxRef 10) :
+    ResultSound store SetOp.union.memoSpec 10 (resetStepMeaning store.tables domain reset)
+      ((restrictedResetStep domain reset).run store) := by
+  let closer := (preRestricted domain reset).run store
+  have move := preRestricted_sound domain reset store ready domainValid resetValid
+  have union := apply_sound .union reset closer.1 closer.2 move.ready.layers move.ready.indices
+    move.ready.indexSound move.ready.closed (Nat.le_trans resetValid (move.growth.bounds 10))
+    move.valid
+  exact resetStep_result_sound store domain reset closer _ ready.closed resetValid move union
+
+def restrictedRound (advanceLive : Bool) (domain live reset : ℕ) :
+    StateM Store (Option (ℕ × ℕ × ℕ)) := fun store =>
+  let liveStep := if advanceLive then (preRestricted domain live).run store else (live, store)
+  let resetStep := (restrictedResetStep domain reset).run liveStep.2
+  (compactRound domain liveStep.1 resetStep.1).run resetStep.2
+
+attribute [local irreducible] preRestricted restrictedResetStep compactRound
+
+set_option maxRecDepth 4096 in
+theorem restrictedRound_sound (store : Store) (advanceLive : Bool)
+    (domain live reset d l r : ℕ)
+    (ready : store.Ready SetOp.union.memoSpec)
+    (domainValid : domain ≤ store.tables.maxRef 10)
+    (liveValid : live ≤ store.tables.maxRef 10)
+    (resetValid : reset ≤ store.tables.maxRef 10)
+    (pass : ((restrictedRound advanceLive domain live reset).run store).1 = some (d, l, r)) :
+    let next := ((restrictedRound advanceLive domain live reset).run store).2
+    next.Ready SetOp.union.memoSpec ∧
+      d ≤ next.tables.maxRef 10 ∧ l ≤ next.tables.maxRef 10 ∧ r ≤ next.tables.maxRef 10 ∧
+      (∀ s : Context, next.tables.eval d s = store.tables.eval domain s) ∧
+      (∀ s : Context, next.tables.eval l s =
+        if advanceLive then predecessorMeaning store.tables domain live s else store.tables.eval live s) ∧
+      (∀ s : Context, next.tables.eval r s = resetStepMeaning store.tables domain reset s) := by
+  generalize equation : (restrictedRound advanceLive domain live reset).run store =
+    outcome at pass ⊢
+  change (let liveStep := if advanceLive then (preRestricted domain live).run store else (live, store)
+    let resetStep := (restrictedResetStep domain reset).run liveStep.2
+    (compactRound domain liveStep.1 resetStep.1).run resetStep.2) = outcome at equation
+  generalize eqLive : (if advanceLive then (preRestricted domain live).run store else (live, store)) =
+    liveStep at equation
+  have liveSound : ResultSound store SetOp.union.memoSpec 10 (fun s : Context =>
+      if advanceLive then predecessorMeaning store.tables domain live s else store.tables.eval live s)
+      liveStep := by
+    rw [← eqLive]
+    cases advanceLive
+    · exact ⟨ready, TablesGrow.refl _, liveValid, fun _ => rfl⟩
+    · exact preRestricted_sound domain live store ready domainValid liveValid
+  have domainHere := Nat.le_trans domainValid (liveSound.growth.bounds 10)
+  have resetHere := Nat.le_trans resetValid (liveSound.growth.bounds 10)
+  dsimp only at equation
+  generalize eqReset : (restrictedResetStep domain reset).run liveStep.2 = resetStep at equation
+  have resetSound := restrictedResetStep_sound liveStep.2 domain reset liveSound.ready
+    domainHere resetHere
+  rw [eqReset] at resetSound
+  have accepted : ((compactRound domain liveStep.1 resetStep.1).run resetStep.2).1 =
+      some (d, l, r) := by rw [equation]; exact pass
+  have compact := compactRound_sound resetStep.2 domain liveStep.1 resetStep.1 d l r
+    resetSound.ready.closed (Nat.le_trans domainHere (resetSound.growth.bounds 10))
+    (Nat.le_trans liveSound.valid (resetSound.growth.bounds 10)) resetSound.valid accepted
+  rw [equation] at compact
+  obtain ⟨readyNext, dValid, lValid, rValid, dEval, lEval, rEval⟩ := compact
+  refine ⟨readyNext, dValid, lValid, rValid, fun s => (dEval s).trans ?_,
+    fun s => (lEval s).trans ?_, fun s => (rEval s).trans ((resetSound.eval s).trans ?_)⟩
+  · exact (liveSound.growth.trans resetSound.growth).eval ready.closed 10 domain domainValid s
+  · exact (resetSound.growth.eval liveSound.ready.closed 10 liveStep.1 liveSound.valid s).trans
+      (liveSound.eval s)
+  · unfold resetStepMeaning predecessorMeaning
+    rw [liveSound.growth.eval ready.closed 10 reset resetValid s,
+      liveSound.growth.eval ready.closed 10 domain domainValid s]
+    exact congrArg (fun x => store.tables.eval reset s || (store.tables.eval domain s && x))
+      (List.any_congr rfl fun chosen =>
+        liveSound.growth.pullMeaning ready.closed 10 reset resetValid chosen s)
+
 /-- Trial replay that uses restricted preimages and compacts after each round. -/
 def verifyRestricted (domain : Nat) : StateM Store Bool := do
   let initialReset ← seed true 10
@@ -2880,10 +2960,7 @@ def verifyRestricted (domain : Nat) : StateM Store Bool := do
   let mut live := live'
   let mut reset := reset'
   for length in List.range 25 do
-    if length < 10 then live ← preRestricted domain live
-    let previous ← preRestricted domain reset
-    reset ← apply .union reset previous
-    let some (d, l, r) ← compactRound domain live reset | return false
+    let some (d, l, r) ← restrictedRound (length < 10) domain live reset | return false
     domain := d
     live := l
     reset := r
