@@ -2173,3 +2173,21 @@ allowance. The optimized empty-slot checker separately passed
 all of layer six with the default allowance in 103.85 seconds.
 The other nine digits and a combined submission within the
 source limit remain open.
+
+`python3 export_indexed_closure.py DOMAIN DIRECTORY` generates
+local Lean modules for all ten closure proofs. `--digit` can
+select a subset. Build `A284516ClosureData.lean` after the two
+library modules `DiagramPreimage` and `IndexedClosure`, then
+the numbered `A284516ClosureCheck` modules, then
+`A284516ClosureClosed.lean`. Each generated check uses the
+default `cbv` allowance and verifies a layer in bounded ranges.
+
+The full generator produces 51 distinct layer checks and 42
+frontier indexes. It shares a layer proof when the frontiers
+match and the digit has the same selected status at that layer.
+Lean checked the sharing theorem and a generated multi-range
+proof with the default allowance. Executable Lean accepted all
+100 layer checks and all ten terminal checks in 6.52 seconds.
+The generated local closure modules total 348,911 bytes,
+including the domain, before the library modules and policy.
+The full kernel run and submission packaging remain open.

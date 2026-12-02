@@ -46,6 +46,38 @@ theorem checkPart_join (fields : FieldMap digitWidth) (depth : Nat) (read : Nat 
   rw [← List.range'_append_1, List.all_append, left, right]
   rfl
 
+theorem checkPart_blocks (fields : FieldMap digitWidth) (depth : Nat) (read : Nat → Row)
+    (source target : PairSlots) (blockSize blocks remainder : Nat)
+    (checked : ∀ block < blocks,
+      checkPart fields depth read source target (block * blockSize) blockSize = true)
+    (tail : checkPart fields depth read source target (blocks * blockSize) remainder = true) :
+    checkPart fields depth read source target 0 (blocks * blockSize + remainder) = true := by
+  have through (n : Nat) (bound : n ≤ blocks) :
+      checkPart fields depth read source target 0 (n * blockSize) = true := by
+    induction n with
+    | zero => simp [checkPart]
+    | succ n ih =>
+      rw [Nat.succ_mul]
+      exact checkPart_join fields depth read source target 0 _ _
+        (ih (Nat.le_of_succ_le bound)) (by simpa only [Nat.zero_add] using checked n (Nat.lt_of_succ_le bound))
+  exact checkPart_join fields depth read source target 0 _ _ (through blocks (Nat.le_refl _))
+    (by simpa only [Nat.zero_add] using tail)
+
+/-- At a given layer the selected digit matters only through equality with that layer. -/
+theorem checkPart_digit_congr (first second : Fin 10) (depth : Nat) (read : Nat → Row)
+    (source target : PairSlots) (start count : Nat)
+    (same : depth = first.val ↔ depth = second.val) :
+    checkPart (digitFieldMap first) depth read source target start count =
+      checkPart (digitFieldMap second) depth read source target start count := by
+  have fieldEq (input : Fin (digitWidth depth)) :
+      digitFieldMap first depth input = digitFieldMap second depth input := by
+    by_cases selected : depth = first.val
+    · have equal : first = second := Fin.ext (selected.symm.trans (same.mp selected))
+      rw [equal]
+    · have other : depth ≠ second.val := fun h => selected (same.mpr h)
+      simp [digitFieldMap, selected, other]
+  simp only [checkPart, fieldEq]
+
 def checkTerminal (slots : PairSlots) : Bool :=
   (slots.targets 1).all (· == 1)
 
