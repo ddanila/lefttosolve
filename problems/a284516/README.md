@@ -790,3 +790,10 @@ specified bound. Lean checks that their decimal expansions recover
 the exact stream intervals. The remaining continuation step is
 to restart the explicit loop after a finite route to reset, supplying
 the arbitrarily late nonzero digits required here.
+
+Repeating `2002000` after a reset boundary preserves all preceding
+digits and yields a legal stream with arbitrarily late nonzero
+digits. The whole-word constructions now use that periodic tail,
+so their continuations satisfy the nonzero-position hypothesis
+in the distinct-term splitting theorem. Lean verified both the
+periodic extension and the strengthened whole-word results.

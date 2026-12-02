@@ -403,6 +403,64 @@ theorem long_word_destination (word : List (Fin 10)) (long : 20 ≤ word.length)
   have rightIndex : m + word.length - age = m + (word.length - age) := by omega
   simp [writeWord, leftIndex, rightIndex]
 
+/-- Keep the prefix and repeat the reset loop from the given boundary. -/
+def repeatAfter (digits : ℕ → ℕ) (boundary i : ℕ) : ℕ :=
+  if i < boundary then digits i else
+    if (i - boundary) % 7 = 0 ∨ (i - boundary) % 7 = 3 then 2 else 0
+
+theorem repeatAfter_frequent (digits : ℕ → ℕ) (boundary : ℕ) :
+    ∀ bound, ∃ i ≥ bound, repeatAfter digits boundary i ≠ 0 := by
+  intro bound
+  refine ⟨boundary + 7 * bound, by omega, ?_⟩
+  have after : ¬ boundary + 7 * bound < boundary := by omega
+  simp [repeatAfter, after]
+
+theorem repeatAfter_legal (digits : ℕ → ℕ) (boundary : ℕ)
+    (checked : ∀ i < boundary, ChecksAt digits i) (reset : context digits boundary = zeroFields 10) :
+    LeastCopy (repeatAfter digits boundary) := by
+  let extended := repeatAfter digits boundary
+  have agree (i : ℕ) (hi : i < boundary) : extended i = digits i := if_pos hi
+  have decimal (i : ℕ) : extended i < 10 := by
+    unfold extended repeatAfter
+    split
+    · exact (checked i ‹i < boundary›).1
+    · split <;> decide
+  have block (k : ℕ) :
+      segment extended decimal (boundary + 7 * k) 7 = [2, 0, 0, 2, 0, 0, 0] := by
+    apply List.ext_getElem (by simp [segment_length])
+    intro i inside inLoop
+    apply Fin.ext
+    rw [segment_get _ _ _ _ _ inside]
+    have index : i < 7 := inLoop
+    have after : ¬ boundary + 7 * k + i < boundary := by omega
+    have modEq : (boundary + 7 * k + i - boundary) % 7 = i := by omega
+    unfold extended repeatAfter
+    rw [if_neg after, modEq]
+    interval_cases i <;> rfl
+  have atBlock (k : ℕ) :
+      (∀ i < boundary + 7 * k, ChecksAt extended i) ∧
+        context extended (boundary + 7 * k) = zeroFields 10 := by
+    induction k with
+    | zero =>
+      simp only [Nat.mul_zero, Nat.add_zero]
+      refine ⟨fun i hi => ?_, (context_congr extended digits boundary agree).trans reset⟩
+      exact (checksAt_congr digits extended i (fun j hj => (checked j (by omega)).1)
+        (fun j _ => decimal j) (fun j hj _ => (agree j (by omega)).symm)).mp (checked i hi)
+    | succ k ih =>
+      let start := boundary + 7 * k
+      have read : CertificateReset.follow (segment extended decimal start 7) (context extended start) =
+          some (zeroFields 10) := by
+        rw [block k, ih.2]
+        exact reset_loop
+      have legal := (follow_segment extended decimal start 7 ih.1).mp (by simp [read])
+      have index : start + 7 = boundary + 7 * (k + 1) := by dsimp [start]; omega
+      refine ⟨index ▸ legal, ?_⟩
+      rw [← index]
+      exact Option.some.inj ((follow_segment_eq extended decimal start 7 legal).symm.trans read)
+  apply (leastCopy_iff_checksAt extended).mpr
+  intro i
+  exact (atBlock (i + 1)).1 i (by omega)
+
 /-- A word followed by a nonzero-leading route to reset can be used
 as a whole term in a legal continuation. -/
 theorem whole_word_of_reset_route (digits : ℕ → ℕ) (boundary : ℕ)
@@ -412,7 +470,8 @@ theorem whole_word_of_reset_route (digits : ℕ → ℕ) (boundary : ℕ)
     (resets : CertificateReset.follow (next :: tail) dest = some (zeroFields 10)) :
     ∃ extended : ℕ → ℕ, LeastCopy extended ∧ (∀ i < boundary, extended i = digits i) ∧
       (∀ i (inside : i < word.length), extended (boundary + i) = word[i].val) ∧
-      extended (boundary + word.length) ≠ 0 := by
+      extended (boundary + word.length) ≠ 0 ∧
+      (∀ bound, ∃ i ≥ bound, extended i ≠ 0) := by
   let combined := word ++ next :: tail
   have reaches : CertificateReset.follow combined (context digits boundary) = some (zeroFields 10) := by
     unfold combined
@@ -422,13 +481,22 @@ theorem whole_word_of_reset_route (digits : ℕ → ℕ) (boundary : ℕ)
       writeWord digits boundary combined (boundary + i) = combined[i].val := by
     have after : ¬ boundary + i < boundary := by omega
     simp [writeWord, after, List.getElem?_eq_getElem inside]
-  refine ⟨writeWord digits boundary combined,
-    writeWord_legal_of_reset digits boundary combined checked reaches, fun _ before => if_pos before, ?_, ?_⟩
+  let written := writeWord digits boundary combined
+  let endAt := boundary + combined.length
+  have writtenChecks := writeWord_checked digits boundary combined _ checked reaches
+  have beforeEnd (i : ℕ) (inside : i < endAt) : repeatAfter written endAt i = written i := if_pos inside
+  refine ⟨repeatAfter written endAt, repeatAfter_legal written endAt writtenChecks.1 writtenChecks.2,
+    fun i before => (beforeEnd i (by dsimp [endAt]; omega)).trans (if_pos before),
+    ?_, ?_, repeatAfter_frequent written endAt⟩
   · intro i inside
     have inCombined : i < combined.length := by simp [combined]; omega
+    rw [beforeEnd _ (by dsimp [endAt]; omega)]
+    change writeWord digits boundary combined (boundary + i) = _
     rw [value i inCombined]
     simp [combined, List.getElem_append_left inside]
   · have inCombined : word.length < combined.length := by simp [combined]
+    rw [beforeEnd _ (by dsimp [endAt]; omega)]
+    change writeWord digits boundary combined (boundary + word.length) ≠ 0
     rw [value word.length inCombined]
     simpa [combined, List.getElem_append_right] using nonzero
 
@@ -439,7 +507,8 @@ theorem whole_word_of_reset (digits : ℕ → ℕ) (boundary : ℕ) (word : List
     (reads : CertificateReset.follow word (context digits boundary) = some (zeroFields 10)) :
     ∃ extended : ℕ → ℕ, LeastCopy extended ∧ (∀ i < boundary, extended i = digits i) ∧
       (∀ i (inside : i < word.length), extended (boundary + i) = word[i].val) ∧
-      extended (boundary + word.length) ≠ 0 :=
+      extended (boundary + word.length) ≠ 0 ∧
+      (∀ bound, ∃ i ≥ bound, extended i ≠ 0) :=
   whole_word_of_reset_route digits boundary word 2 [0, 0, 2, 0, 0, 0] _
     checked (by decide) reads reset_loop
 
@@ -454,7 +523,8 @@ theorem whole_word_at_witness (bytes : ByteArray) (accepted : check bytes = true
       some (context (prependZeros witness 10) (10 + offset))) :
     ∃ extended : ℕ → ℕ, LeastCopy extended ∧ (∀ i < boundary, extended i = digits i) ∧
       (∀ i (inside : i < word.length), extended (boundary + i) = word[i].val) ∧
-      extended (boundary + word.length) ≠ 0 := by
+      extended (boundary + word.length) ≠ 0 ∧
+      (∀ bound, ∃ i ≥ bound, extended i ≠ 0) := by
   let padded := prependZeros witness 10
   have paddedLegal := prependZeros_legal witness 10 (by decide) legal
   have zeros (i : ℕ) (hi : i < 10) : padded (10 - (i + 1)) = 0 := if_pos (by omega)
