@@ -396,14 +396,39 @@ theorem Tables.eval_imp_of_pair_index {width : ℕ → ℕ} (source target : Tab
     (fun k => (index k).contains) (fun k l r => ((index k).contains_iff l r).mp)
     terminal n a b (((index n).contains_iff a b).mp root) checked state dest edge member
 
+private theorem mem_eraseReps {α : Type} [BEq α] [LawfulBEq α] (value : α) (entries : List α) :
+    value ∈ entries.eraseReps ↔ value ∈ entries := by
+  have loop (head : α) (tail acc : List α) :
+      value ∈ List.eraseRepsBy.loop (· == ·) head tail acc ↔
+        value = head ∨ value ∈ tail ∨ value ∈ acc := by
+    induction tail generalizing head acc with
+    | nil => simp [List.eraseRepsBy.loop, or_comm]
+    | cons next rest ih =>
+      by_cases same : head = next
+      · subst next
+        simp [List.eraseRepsBy.loop, ih] <;> grind
+      · have different : (head == next) = false := by simpa using same
+        simp only [List.eraseRepsBy.loop, different, ih, List.mem_cons]
+        grind
+  cases entries with
+  | nil => rfl
+  | cons head tail => simpa [List.eraseReps, List.eraseRepsBy] using loop head tail []
+
+private def dedupPairs (pairs : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
+  (pairs.mergeSort (fun a b => a.1 < b.1 || (a.1 == b.1 && a.2 ≤ b.2))).eraseReps
+
+private theorem mem_dedupPairs (pair : ℕ × ℕ) (pairs : List (ℕ × ℕ)) :
+    pair ∈ dedupPairs pairs ↔ pair ∈ pairs :=
+  (mem_eraseReps _ _).trans List.mem_mergeSort
+
 /-- Generate the next layer of simulation pairs from the current layer. -/
 def Tables.nextPairs {width : ℕ → ℕ} (source target : Tables) (fields : FieldMap width)
     (depth : ℕ) (pairs : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
-  (pairs.flatMap fun (a, b) =>
+  dedupPairs (pairs.flatMap fun (a, b) =>
     (List.finRange (width depth)).filterMap fun input => do
       let output ← fields depth input
       let child := source.child depth a input.val
-      if child = 0 then none else some (child, target.child depth b output.val)).eraseDups
+      if child = 0 then none else some (child, target.child depth b output.val))
 
 theorem Tables.mem_nextPairs {width : ℕ → ℕ} (source target : Tables) (fields : FieldMap width)
     (depth a b : ℕ) (pairs : List (ℕ × ℕ)) (pair : (a, b) ∈ pairs)
@@ -411,7 +436,7 @@ theorem Tables.mem_nextPairs {width : ℕ → ℕ} (source target : Tables) (fie
     (nonzero : source.child depth a input.val ≠ 0) :
     (source.child depth a input.val, target.child depth b output.val) ∈
       source.nextPairs target fields depth pairs := by
-  apply List.mem_eraseDups.mpr
+  apply (mem_dedupPairs _ _).mpr
   apply List.mem_flatMap.mpr
   refine ⟨(a, b), pair, List.mem_filterMap.mpr ⟨input, List.mem_finRange input, ?_⟩⟩
   simp [edge, nonzero]

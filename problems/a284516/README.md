@@ -960,3 +960,12 @@ ten scans implies closure under every digit move. The compiled
 scans all passed on the concrete certificate in 3.34 seconds with
 13,792 KiB peak RSS. A separate kernel-reduction run for digit nine
 is in progress.
+
+The pair scan now sorts each layer lexicographically and drops adjacent
+duplicates. Lean proves that the new operation preserves membership,
+which preserves the closure check's soundness theorem. The compiled
+checker passed all ten digit scans in 0.14 seconds with 13,888 KiB peak
+RSS, down from 3.34 seconds. The earlier quadratic scan exhausted two
+million kernel reduction steps for digit nine in 47.98 seconds at
+2,947,936 KiB peak RSS. The same kernel experiment with sorted pairs
+is in progress.
