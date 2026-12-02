@@ -106,4 +106,62 @@ theorem infinitelyMany_long_terms (step : Context → ℕ → Option Context)
   · rw [show (Nat.digits 10 (value index)).reverse = _ from digits]
     exact run_pump step source destination (first :: loopTail) tail returns reaches _
 
+
+/-- Contexts store newest digits first, with at most `window` entries. -/
+def suffixStep (window : ℕ) (valid : List ℕ → ℕ → Bool)
+    (context : List ℕ) (digit : ℕ) : Option (List ℕ) :=
+  if valid context digit then some ((digit :: context).take window) else none
+
+private theorem truncate_append (window : ℕ) (front prior : List ℕ) :
+    (front ++ prior.take window).take window = (front ++ prior).take window := by
+  simp only [List.take_append, List.take_take, Nat.min_eq_left (Nat.sub_le _ _)]
+
+theorem suffix_destination (window : ℕ) (valid : List ℕ → ℕ → Bool)
+    (word before after : List ℕ) (fits : before.length ≤ window)
+    (accepted : run (suffixStep window valid) before word = some after) :
+    after = (word.reverse ++ before).take window := by
+  induction word generalizing before after with
+  | nil =>
+    simp [run] at accepted
+    simp [← accepted, List.take_of_length_le fits]
+  | cons digit rest ih =>
+    cases permitted : valid before digit with
+    | false => simp [run, suffixStep, permitted] at accepted
+    | true =>
+      simp only [run, suffixStep, permitted, if_true, Option.bind_some] at accepted
+      rw [ih _ _ (by simp) accepted, truncate_append]
+      simp only [List.reverse_cons, List.append_assoc, List.singleton_append]
+
+/-- A word at least as long as the window fixes the destination
+independently of the preceding context, provided it is accepted. -/
+theorem long_suffix_destination (window : ℕ) (valid : List ℕ → ℕ → Bool)
+    (word before after : List ℕ) (fits : before.length ≤ window)
+    (long : window ≤ word.length)
+    (accepted : run (suffixStep window valid) before word = some after) :
+    after = word.reverse.take window := by
+  rw [suffix_destination window valid word before after fits accepted]
+  exact List.take_append_of_le_length (by simpa using long)
+
+theorem infinitelyMany_fixed_destinations (window : ℕ) (valid : List ℕ → ℕ → Bool)
+    (source destination : List ℕ) (sourceFits : source.length ≤ window)
+    (first : ℕ) (loopTail tail : List ℕ)
+    (nonzero : first ≠ 0) (loopBound : ∀ digit ∈ first :: loopTail, digit < 10)
+    (tailBound : ∀ digit ∈ tail, digit < 10)
+    (returns : run (suffixStep window valid) source (first :: loopTail) = some source)
+    (reaches : run (suffixStep window valid) source tail = some destination) :
+    { value | run (suffixStep window valid) source (Nat.digits 10 value).reverse =
+        some destination ∧
+      ∀ before after, before.length ≤ window →
+        run (suffixStep window valid) before (Nat.digits 10 value).reverse = some after →
+        after = destination }.Infinite := by
+  apply (infinitelyMany_long_terms (suffixStep window valid) source destination first
+    loopTail tail nonzero loopBound tailBound returns reaches window).mono
+  intro value member
+  obtain ⟨long, accepted⟩ := member
+  refine ⟨accepted, ?_⟩
+  intro before after fits moved
+  have reversed : window ≤ (Nat.digits 10 value).reverse.length := by simpa using long
+  exact (long_suffix_destination window valid _ before after fits reversed moved).trans
+    (long_suffix_destination window valid _ source destination sourceFits reversed accepted).symm
+
 end DecimalPumping

@@ -459,3 +459,13 @@ that destination. The theorem allows any minimum decimal length.
 Lean 4.33.1 checked the result with only the standard axioms.
 What remains on this side is relating the concrete stream contexts
 and continuation predicate to the generic digit-step function.
+
+The same Lean file now proves the destination independence needed
+by the recurrence argument. Whenever a word of at least the context
+window size is accepted, the resulting context is its own last
+digits, regardless of earlier digits. The loop construction thus
+supplies infinitely many values that reach a chosen destination
+from the source and end there at any other context that accepts
+them. Lean 4.33.1 checked this for any window size and any local
+validity test. The decimal legality test itself remains to be
+connected to the compressed certificate fields.
