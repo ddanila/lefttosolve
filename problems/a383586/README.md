@@ -2221,8 +2221,9 @@ coverage for minima 1 through 709.
 709. Append it after the high-range fragment. The remaining coverage is
 minima 1 through 699.
 
-Append [DepthEightReplay690.lean](DepthEightReplay690.lean) to extend coverage through minima 690–699.
-The remaining coverage is minima 1 through 689.
+Append [DepthEightReplay690.lean](DepthEightReplay690.lean) and then
+[DepthEightReplay680.lean](DepthEightReplay680.lean) to cover minima 680–699.
+The remaining coverage is minima 1 through 679.
 
 [DepthEightGapWitness.lean](DepthEightGapWitness.lean) rules out diameter at
 most eight at total 29,984. Lean checked the witness `(23, 886, 948, 28127)`,
@@ -2276,7 +2277,7 @@ nodes to pass.
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 640 retained nodes of the first
+Lean verified each root check and the first 672 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
