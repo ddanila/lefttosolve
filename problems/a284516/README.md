@@ -1703,3 +1703,13 @@ labels outside the live set vary, so a separate bounded
 termination check on the verified live set is still needed.
 The capped measurement of both variants took 10.17 seconds
 at 682,148 KiB peak RSS.
+
+`CertificateReset.policySucceeds` follows a digit policy up to a
+fuel bound and rejects absent or illegal choices. Lean proves
+that a successful run supplies a legal reset word of length at
+most the fuel. `resetWords_of_policy` then turns success on the
+10-step live set of a closed domain into the reset property used
+by the coverage proof. Kernel tests checked an immediate reset,
+a one-step reset, and rejection on missing choice, exhausted
+fuel, and an illegal move. The concrete policy diagram and its
+whole-live-set termination check remain to be verified.

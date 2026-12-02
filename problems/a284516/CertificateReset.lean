@@ -116,6 +116,53 @@ def ResetWords : Prop :=
     (∀ i, Step (walk i) (walk (i + 1))) → ∀ i,
       ∃ word, word.length ≤ 25 ∧ follow word (walk i) = some (zeroFields 10)
 
+/-- Follow a deterministic digit policy for at most the given number of moves. -/
+def policySucceeds (choose : Context → Option (Fin 10)) : Nat → Context → Bool
+  | 0, state => seedMeaning true 10 state
+  | fuel + 1, state =>
+    if seedMeaning true 10 state then true
+    else match choose state with
+      | none => false
+      | some digit => match move (digitFieldMap digit) state with
+        | none => false
+        | some next => policySucceeds choose fuel next
+
+theorem policySucceeds_sound (choose : Context → Option (Fin 10)) (fuel : Nat)
+    (state : Context) (pass : policySucceeds choose fuel state = true) :
+    ∃ word, word.length ≤ fuel ∧ follow word state = some (zeroFields 10) := by
+  induction fuel generalizing state with
+  | zero =>
+    exact ⟨[], Nat.le_refl 0, congrArg some ((seedMeaning_reset 10 state).mp pass)⟩
+  | succ fuel ih =>
+    rw [policySucceeds] at pass
+    split at pass
+    · rename_i reset
+      exact ⟨[], Nat.zero_le _, congrArg some ((seedMeaning_reset 10 state).mp reset)⟩
+    cases picked : choose state with
+    | none => simp [picked] at pass
+    | some digit =>
+      cases edge : move (digitFieldMap digit) state with
+      | none => simp [picked, edge] at pass
+      | some next =>
+        have accepted : policySucceeds choose fuel next = true := by
+          simpa [picked, edge] using pass
+        obtain ⟨tail, bound, resets⟩ := ih next accepted
+        exact ⟨digit :: tail, Nat.succ_le_succ bound, by simpa [follow, edge] using resets⟩
+
+theorem resetWords_of_policy (domain : Set Context) (choose : Context → Option (Fin 10))
+    (initial : zeroFields 10 ∈ domain)
+    (closed : ∀ s t, s ∈ domain → Step s t → t ∈ domain)
+    (verified : ∀ s ∈ ResetCriterion.exactLevels Step domain 10, policySucceeds choose 25 s = true) :
+    ResetWords := by
+  intro walk start legal i
+  have member (j : Nat) : walk j ∈ domain := by
+    induction j with
+    | zero => rw [start]; exact initial
+    | succ j ih => exact closed _ _ ih (legal j)
+  have live := (ResetCriterion.exactLevels_iff Step domain closed 10 (walk i) (member i)).mpr
+    ⟨_, ResetCriterion.path_of_walk Step walk legal i 10⟩
+  exact policySucceeds_sound choose 25 (walk i) (verified _ live)
+
 theorem reset_words_of_verified (domain : Set Context) (verified : VerifiedReset domain) :
     ResetWords := by
   intro walk initial legal i
