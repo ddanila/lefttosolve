@@ -2229,6 +2229,14 @@ through 709 with a shared dictionary of 268 paths. Append it after
 empty-vessel equation to select candidates for a row before verifying
 their legal intervals and checking coverage.
 
+[DepthEightMixedCompact700.lean](DepthEightMixedCompact700.lean) checks the
+same band by directly replaying paths that cover one configuration and
+using affine checks for intervals. It uses the definitions in
+`DepthEightCompact700.lean`, the packed replay soundness proof at the
+start of [DepthSevenReplay.lean](DepthSevenReplay.lean), and
+[DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean). Lean checked the
+combined fragment.
+
 [DepthEightReplay700.lean](DepthEightReplay700.lean) adds minima 700 through
 709. Append it after the high-range fragment. The remaining coverage is
 minima 1 through 699.
