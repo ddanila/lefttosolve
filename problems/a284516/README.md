@@ -1762,3 +1762,13 @@ state. `resetWords_of_policyDiagram` uses that result for the
 25-move policy, provided the diagram contains the 10-step
 live set of a verified closed domain. Kernel examples checked
 an accepted diagram and rejected a failing live branch.
+
+A native symbolic trial split the live diagram by the chosen
+digit, then ran 25 rounds of restricted preimages and unions
+from the zero context. It recovered the live root exactly.
+The trial retained 346,307 rows before compaction and used
+420,220 policy-selection pairs, 3,458,380 preimage pairs and
+2,210,847 union pairs. The capped run took 17.70 seconds at
+733,988 KiB peak RSS, including the independent per-state
+policy run. For Lean, this measures the cost of deriving the
+reset set symbolically as an alternative to visiting each path.
