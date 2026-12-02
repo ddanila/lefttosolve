@@ -2271,3 +2271,9 @@ The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
 Lean verified each root check. The retained child nodes still need checking.
+
+[DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
+classification for all 19,811 totals from 2,877 through 22,687. Each total
+belongs to one of the three lower-range families, is one of 3,998 residual
+totals, or scales from a smaller obstruction above 2,876. The soundness
+proofs for the families and the residual witnesses remain in progress.
