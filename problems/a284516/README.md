@@ -2148,3 +2148,16 @@ that its lookup agrees with the indexed table. The comparable
 produces a 540,974-byte unpruned conditional assembly. Lean
 matched every domain and policy row against the existing exports.
 A complete closure proof using the smaller blocks remains open.
+
+`IndexedClosure.lean` checks transitions against numeric target
+slots and proves that consecutive checked ranges suffice for
+closure. It uses direct indexed row access and skips empty
+source slots. The `pack_closure_indexes.py --numeric-slots`
+output round-tripped all 110 frontier indexes. On the same
+32 digit-nine pairs at layer five, using packed target slots
+instead of searching a sorted packed pair list reduced the
+check from 17.52 to 3.84 seconds. Executable Lean accepted all
+ten digit-nine layers and their terminal condition with the
+new checker. The uncompressed numeric slot arrays still need
+187,211 bytes with identical indexes shared, before layout
+and proof overhead.

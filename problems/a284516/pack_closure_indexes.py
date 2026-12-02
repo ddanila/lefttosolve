@@ -44,6 +44,17 @@ def closure_indexes(layers, root):
     return indexed
 
 
+def numeric_slots(index):
+    """Pack each source slot for IndexedClosure.PairSlots."""
+    bits = max(1, max((target + 1 for row in index for target in row), default=0).bit_length())
+    packets = []
+    for row in index:
+        if len(row) > 16:
+            raise ValueError("the numeric slot decoder reads at most 16 targets")
+        packets.append(sum((target + 1) << (bits * i) for i, target in enumerate(row)))
+    return {"bits": bits, "packets": packets}
+
+
 def put_varint(output, value):
     while value >= 128:
         output.append(128 + value % 128)
@@ -228,12 +239,15 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--prefix", action="store_true")
     mode.add_argument("--dictionary", action="store_true")
+    mode.add_argument("--numeric-slots", action="store_true")
     args = parser.parse_args()
     if args.block_slots is not None and args.block_slots < 1:
         parser.error("--block-slots must be positive")
     layers, root = decode(args.certificate.read_bytes())
     indexes = closure_indexes(layers, root)
-    if args.dictionary:
+    if args.numeric_slots:
+        data = [numeric_slots(index) for index in indexes]
+    elif args.dictionary:
         data = pack_dictionary(indexes, args.block_slots or 64)
     else:
         data = pack_indexes(indexes, args.block_slots)
