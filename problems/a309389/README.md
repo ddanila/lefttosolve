@@ -94,3 +94,25 @@ density among primes by the prime number theorem for arithmetic
 progressions. In the exact scan through 20,000, the criterion
 certified 1,135, 1,061, 1,047, 1,266, and 1,147 fixed primes for
 scaling primes 3, 7, 11, 97, and 211, respectively.
+
+## The proportion of possible misses tends to zero as p grows
+
+For any miss at prime index `q`, the blocker criterion supplies a
+divisor `2t` of `q−1` in the interval `(p,2p]`. Thus among prime
+indices up to `X`, the miss count is bounded by the count of shifted
+primes `q−1 ≤ X` having a divisor in that interval.
+
+Apply [Ford's Theorem 6](https://annals.math.princeton.edu/wp-content/uploads/annals-v168-n2-p01.pdf)
+with shift −1, `y=p`, and `z=2p`. For `X ≥ p²` and sufficiently
+large `p`, this bounds the latter count by a constant times
+`H(X,p,2p)/log X`, where `H` counts all integers with such a divisor.
+[Ford's dyadic interval estimate](https://arxiv.org/abs/math/0607473)
+bounds `H(X,p,2p)` by a constant times
+`X / ((log p)^δ (log log p)^(3/2))`, with
+`δ = 1 − (1 + log log 2)/log 2 > 0`.
+
+Consequently the fraction of prime indices up to `X` that miss is
+`O(1 / ((log p)^δ (log log p)^(3/2)))`, uniformly for `X ≥ p²`
+and large odd scaling primes `p`. The bound tends to zero as `p`
+grows. The conjecture requires this fraction to be exactly zero for
+all sufficiently large scaling primes.
