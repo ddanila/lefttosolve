@@ -216,6 +216,55 @@ theorem policySucceeds_sound (choose : Context → Option (Fin 10)) (fuel : Nat)
         obtain ⟨tail, bound, resets⟩ := ih next accepted
         exact ⟨digit :: tail, Nat.succ_le_succ bound, by simpa [follow, edge] using resets⟩
 
+/-- States admitted by a backward replay that only starts moves inside the domain. -/
+def policyLevel (domain : Set Context) (choose : Context → Option (Fin 10)) :
+    Nat → Context → Prop
+  | 0, state => state = zeroFields 10
+  | fuel + 1, state =>
+    state = zeroFields 10 ∨
+      (state ∈ domain ∧ ∃ digit next, choose state = some digit ∧
+        move (digitFieldMap digit) state = some next ∧ policyLevel domain choose fuel next)
+
+theorem policyLevel_succeeds (domain : Set Context) (choose : Context → Option (Fin 10))
+    (fuel : Nat) (state : Context) (member : policyLevel domain choose fuel state) :
+    policySucceeds choose fuel state = true := by
+  induction fuel generalizing state with
+  | zero => exact (seedMeaning_reset 10 state).mpr member
+  | succ fuel ih =>
+    rcases member with reset | ⟨_, digit, next, picked, edge, lower⟩
+    · have atZero := (seedMeaning_reset 10 state).mpr reset
+      simp [policySucceeds, atZero]
+    · by_cases atZero : seedMeaning true 10 state = true
+      · simp [policySucceeds, atZero]
+      · simpa [policySucceeds, atZero, picked, edge] using ih next lower
+
+theorem policyLevel_next (domain : Set Context) (choose : Context → Option (Fin 10))
+    (fuel : Nat) (state : Context) :
+    policyLevel domain choose fuel state → policyLevel domain choose (fuel + 1) state := by
+  induction fuel generalizing state with
+  | zero => exact Or.inl
+  | succ fuel ih =>
+    rintro (reset | ⟨member, digit, next, picked, edge, lower⟩)
+    · exact Or.inl reset
+    · exact Or.inr ⟨member, digit, next, picked, edge, ih next lower⟩
+
+theorem policyLevel_succ_iff (domain : Set Context) (choose : Context → Option (Fin 10))
+    (fuel : Nat) (state : Context) :
+    policyLevel domain choose (fuel + 1) state ↔
+      policyLevel domain choose fuel state ∨
+        (state ∈ domain ∧ ∃ digit next, choose state = some digit ∧
+          move (digitFieldMap digit) state = some next ∧ policyLevel domain choose fuel next) := by
+  constructor
+  · rintro (reset | edge)
+    · left
+      cases fuel with
+      | zero => exact reset
+      | succ fuel => exact Or.inl reset
+    · exact Or.inr edge
+  · rintro (previous | edge)
+    · exact policyLevel_next domain choose fuel state previous
+    · exact Or.inr edge
+
 theorem resetWords_of_policy (domain : Set Context) (choose : Context → Option (Fin 10))
     (initial : zeroFields 10 ∈ domain)
     (closed : ∀ s t, s ∈ domain → Step s t → t ∈ domain)

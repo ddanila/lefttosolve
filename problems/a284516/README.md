@@ -1772,3 +1772,11 @@ The trial retained 346,307 rows before compaction and used
 733,988 KiB peak RSS, including the independent per-state
 policy run. For Lean, this measures the cost of deriving the
 reset set symbolically as an alternative to visiting each path.
+
+Lean now proves the backward replay's recurrence. Each level
+is the preceding level union the states whose chosen legal
+move enters that level. Membership after a given number of
+rounds implies that the bounded forward policy succeeds.
+This connects the symbolic construction to the existing reset
+word theorem. It leaves the concrete symbolic computation to
+be verified.
