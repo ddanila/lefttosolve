@@ -2548,3 +2548,11 @@ existing exact maxima through seven cover those four depths for both
 hypotheses. The unverified endpoint and finite-interval cases are at
 depths eight through ten. The checked H3 proof covers the separate
 infinite-tail witnesses.
+
+[DepthNineEndpointLower.lean](DepthNineEndpointLower.lean) checks
+29 six-pour branches for the published witness at total 3,440 and
+assembles them directly in the reachability proposition. Scaling by
+two proves that total 6,880 does not have diameter at most eight.
+Lean checked the branches and assembly under the 6 GiB cap. Append
+the fragment after TupleReachability.lean with its usual dependencies.
+The upper bound at 6,880 remains open in Lean.
