@@ -3156,4 +3156,84 @@ set_option maxRecDepth 8192 in
 theorem tupleDepthSeven1924 : ¬ diameterAtMost 1924 7 :=
   tupleObstruction 1924 395 409 466 654 (by decide) (by decide +kernel)
 
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem tupleDepthSeven1926 : ¬ diameterAtMost 1926 7 :=
+  tupleObstruction 1926 396 457 459 614 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem tupleDepthSeven1928 : ¬ diameterAtMost 1928 7 :=
+  tupleObstruction 1928 331 349 389 859 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem tupleDepthSeven1930 : ¬ diameterAtMost 1930 7 :=
+  tupleObstruction 1930 422 498 499 511 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem tupleDepthSeven1932 : ¬ diameterAtMost 1932 7 :=
+  tupleObstruction 1932 394 407 487 644 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem tupleDepthSeven1934 : ¬ diameterAtMost 1934 7 :=
+  tupleObstruction 1934 371 494 527 542 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem tupleDepthSeven1936 : ¬ diameterAtMost 1936 7 :=
+  tupleObstruction 1936 365 499 527 545 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem tupleDepthSeven1938 : ¬ diameterAtMost 1938 7 :=
+  tupleObstruction 1938 432 493 499 514 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem tupleDepthSeven1940 : ¬ diameterAtMost 1940 7 :=
+  tupleObstruction 1940 343 371 493 733 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem tupleDepthSeven1941 : ¬ diameterAtMost 1941 7 :=
+  tupleObstruction 1941 457 470 471 543 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem tupleDepthSeven1942 : ¬ diameterAtMost 1942 7 :=
+  tupleObstruction 1942 407 461 467 607 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem tupleDepthSeven1943 : ¬ diameterAtMost 1943 7 :=
+  tupleObstruction 1943 458 490 491 504 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem tupleDepthSeven1944 : ¬ diameterAtMost 1944 7 :=
+  tupleObstruction 1944 426 479 515 524 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem tupleDepthSeven1946 : ¬ diameterAtMost 1946 7 :=
+  tupleObstruction 1946 349 417 439 741 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem tupleDepthSeven1947 : ¬ diameterAtMost 1947 7 :=
+  tupleObstruction 1947 463 468 479 537 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem tupleDepthSeven1948 : ¬ diameterAtMost 1948 7 :=
+  tupleObstruction 1948 407 411 441 689 (by decide) (by decide +kernel)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+theorem tupleDepthSeven1950 : ¬ diameterAtMost 1950 7 :=
+  tupleObstruction 1950 457 474 495 524 (by decide) (by decide +kernel)
+
 end OMA.S_oeis_a383586
