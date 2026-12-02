@@ -2300,7 +2300,7 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 576 nodes of the second upper-range family also passed Lean.
+The first 640 nodes of the second upper-range family also passed Lean.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
@@ -2335,3 +2335,10 @@ successive differences as unsigned base-128 integers takes 282,068 bytes
 or 376,092 base64 characters. This measures the dictionary alone. A Lean
 checker still needs to recover the legal intervals from the paths and
 verify coverage within the platform's time and memory limits.
+
+The platform linter forbids string literals, which prevents embedding the
+base64 representation directly. A Huffman code over the 512 most frequent
+deltas plus an escape symbol, followed by Elias gamma coding for escaped
+deltas, needs an estimated 368,713 hexadecimal digits for the stream.
+The estimate excludes the code table and decoder. This encoding can use
+Lean numeric literals without introducing strings.
