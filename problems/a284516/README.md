@@ -797,3 +797,11 @@ digits. The whole-word constructions now use that periodic tail,
 so their continuations satisfy the nonzero-position hypothesis
 in the distinct-term splitting theorem. Lean verified both the
 periodic extension and the strengthened whole-word results.
+
+[AdmissibleTail.lean](AdmissibleTail.lean) connects digit continuations
+to admissible term sequences. A finite prefix of distinct positive
+terms starting at one can be completed whenever its legal digit
+witness has a nonzero next digit and arbitrarily late nonzero
+digits. The new terms can all be longer than every prefix term,
+and their boundaries recover the original digit witness. Lean
+checked the completion theorem with only standard axioms.
