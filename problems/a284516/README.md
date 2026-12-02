@@ -781,3 +781,12 @@ explicit loop supplies that next digit. At a legal witness boundary
 with a nonzero next digit, the witness supplies that digit and the
 certificate provides a route back to reset afterward. Lean checked
 both constructions with only standard axioms.
+
+[TermTail.lean](TermTail.lean) verifies the splitting of a decimal
+tail with arbitrarily late nonzero digits. Starting at a nonzero
+digit, it chooses nonzero cut positions so that the resulting
+positive terms are distinct and all their lengths exceed any
+specified bound. Lean checks that their decimal expansions recover
+the exact stream intervals. The remaining continuation step is
+to restart the explicit loop after a finite route to reset, supplying
+the arbitrarily late nonzero digits required here.
