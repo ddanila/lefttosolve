@@ -1646,3 +1646,12 @@ separate inclusion traversal: verify the live diagram and the
 restricted union construction, then compare their root indices
 in a shared table. The native equality does not certify the
 union's construction in Lean.
+
+Lean now checks each restricted diagram against its domain and
+box, including that an excluded field points to the empty
+reference. Kernel examples accepted a correctly restricted
+diagram and rejected retaining an excluded edge. In the native
+benchmark, combining restricted roots in pairs reduced nontrivial
+union pair checks from 6,537,013 to 2,774,673. Keeping every
+intermediate row before compaction used 2,258,262 rows, so this
+construction still needs a smaller certificate.

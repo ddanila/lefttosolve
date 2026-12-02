@@ -377,6 +377,49 @@ theorem checkDiagramCover_sound (tables : Tables) (depth root : Nat) (boxes : Li
     rw [Bool.and_eq_true]
     exact ⟨accepted.2, lower⟩
 
+/-- Check a diagram built by intersecting a domain with one reset box. -/
+def checkRestrictedBox (tables : Tables) (box : BoxRows) : Nat → Nat → Nat → Bool
+  | 0, domain, result => (domain == 1) == (result == 1)
+  | depth + 1, domain, result =>
+    if domain = 0 then result == 0 else
+    (List.finRange (digitWidth depth)).all fun field =>
+      let next := tables.child depth result field.val
+      if box.view depth field then
+        checkRestrictedBox tables box depth (tables.child depth domain field.val) next
+      else next == 0
+
+theorem checkRestrictedBox_sound (tables : Tables) (box : BoxRows) (depth domain result : Nat)
+    (pass : checkRestrictedBox tables box depth domain result = true)
+    (state : Fields digitWidth depth) :
+    tables.eval result state = (tables.eval domain state && accepts box.view state) := by
+  induction depth generalizing domain result with
+  | zero =>
+    change ((domain == 1) == (result == 1)) = true at pass
+    change (result == 1) = ((domain == 1) && true)
+    simpa using (beq_iff_eq.mp pass).symm
+  | succ depth ih =>
+    rw [checkRestrictedBox] at pass
+    by_cases domainEmpty : domain = 0
+    · have resultEmpty : result = 0 := beq_iff_eq.mp (by simpa [domainEmpty] using pass)
+      simp [domainEmpty, resultEmpty, tables.eval_zero (depth + 1) state]
+    rw [if_neg domainEmpty] at pass
+    obtain ⟨head, tail⟩ := state
+    let next := tables.child depth result head.val
+    let source := tables.child depth domain head.val
+    have child := List.all_eq_true.mp pass head (List.mem_finRange head)
+    change (if box.view depth head then checkRestrictedBox tables box depth source next
+      else next == 0) = true at child
+    change tables.eval next tail = (tables.eval source tail &&
+      (box.view depth head && accepts box.view tail))
+    cases accepted : box.view depth head with
+    | false =>
+      have empty : next = 0 := beq_iff_eq.mp (by simpa [accepted] using child)
+      simp [empty, tables.eval_zero depth tail]
+    | true =>
+      have checked : checkRestrictedBox tables box depth source next = true := by
+        simpa [accepted] using child
+      simpa [accepted] using ih source next checked tail
+
 /-- Test product containment one field at a time. -/
 def contains (outer inner : Box) : Nat → Bool
   | 0 => true
