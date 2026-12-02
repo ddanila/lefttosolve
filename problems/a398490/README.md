@@ -560,4 +560,4 @@ Lean reported only `propext`, `Classical.choice`, and `Quot.sound`.
 - Statement SHA-256 `eb05d22227fba0babdb541a9dcb355c1a76dfa8b54cae08c8a26308bbaba54b8`
 - Proof SHA-256 `7b107a4408cc5e46f4614211ed369537f1ca1c57fb24d25fedf6bef7138a36c8`
 
-[Proof pull request #124358](https://github.com/lefttosolve2/open-math-agents/pull/124358)
+The disproof merged on 2026-12-02 at 01:36:53 UTC. [Proof pull request #124358](https://github.com/lefttosolve2/open-math-agents/pull/124358)

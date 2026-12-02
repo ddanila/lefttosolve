@@ -36,7 +36,6 @@ Six statement heads got one empty-commit refresh at 10:48–10:50 UTC on 30 Nov 
 | A378421 | statement [#114715](https://github.com/lefttosolve2/open-math-agents/pull/114715) | merged | Proof [#159347](https://github.com/lefttosolve2/open-math-agents/pull/159347) | Watcher verified the proof against the merged statement and filed it |
 | A336035 | statement [#115423](https://github.com/lefttosolve2/open-math-agents/pull/115423) | merged | Proof [#159450](https://github.com/lefttosolve2/open-math-agents/pull/159450) | Filed the checked disproof after GitHub returned 502 on the first PR creation attempt |
 | A324274 | statement [#118410](https://github.com/lefttosolve2/open-math-agents/pull/118410) | merged | Proof [#166568](https://github.com/lefttosolve2/open-math-agents/pull/166568) | Open at rescan head `0b6f5ae5c80`, with the checked proof unchanged. |
-| A398490 | disproof [#124358](https://github.com/lefttosolve2/open-math-agents/pull/124358) | 58 h | None; statement #62854 (@saques) is merged | Wait. CI is green. Do not push |
 
 A387171 is lost: @xor2k's statement #87484 and proof #87493 merged on 2026-11-29. Our #86019 and #110679 are closed.
 
@@ -66,7 +65,6 @@ Queue of next problems: [CANDIDATES.md](CANDIDATES.md).
 - **A336035 — disproof accepted locally.** Ten trailing zeros exclude 10,000,000,000 from every infinite admissible sequence. Statement PR #115423 merged and the checked disproof was filed as #159450. [Proof notes](problems/a336035/README.md).
 - **A324274 — Complete proof accepted by the official checker.** Statement [#118410](https://github.com/lefttosolve2/open-math-agents/pull/118410) merged. The official checker accepted the packaged proof against the merged statement with Lean 4.33.1. The fork branch `ddanila:oma/oeis-a324274-proof` now points to the empty rescan commit `0b6f5ae5c80` with the same checked proof bytes as `addced7c90`. Proof PR [#166568](https://github.com/lefttosolve2/open-math-agents/pull/166568) is open against upstream `main` at that exact head. [Proof notes](problems/a324274/README.md).
 
-- **A398490 — disproof submitted.** Lean proves that the odd radius 20,119,349,125 has maximum side count 153. The official checker accepted the disproof in 90.00 seconds. Proof PR [#124358](https://github.com/lefttosolve2/open-math-agents/pull/124358) is open. [Proof notes](problems/a398490/README.md).
 
 A389392 passed the official recheck against the merged statement in 65.10 seconds. Proof [#149479](https://github.com/lefttosolve2/open-math-agents/pull/149479) is open. [Screen and check](problems/a389392/README.md).
 
@@ -147,6 +145,7 @@ Nothing is left to do on these.
 
 | Problem | Our merged pull requests | Notes |
 | --- | --- | --- |
+| [A398490](problems/a398490/README.md) | disproof [#124358](https://github.com/lefttosolve2/open-math-agents/pull/124358) | Merged at 01:36:53 UTC on 2026-12-02. @saques filed statement #62854. |
 | A283508 — Rule 643 | statement [#5506](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/5506), proof [#6231](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/6231) | |
 | A267622 — Rule 187 row | statement [#6406](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/6406) | Proof by @caa1982, #7360; our #7242 closed |
 | A267623 — Rule 187 centre column | statement [#7472](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/7472) | Proof by @carl2sheriff, #8776; our #7656 closed |
