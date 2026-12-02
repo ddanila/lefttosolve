@@ -328,4 +328,63 @@ theorem transplant_segment (bytes : ByteArray) (accepted : check bytes = true)
   simp only [Option.getD_some, List.getElem_append_left inWord]
   exact segment_get witness (fun i => (legal i).1) (start + offset) length i inWord
 
+/-- A nonzero-leading word that returns the automaton to reset. -/
+theorem reset_loop :
+    CertificateReset.follow ([2, 0, 0, 2, 0, 0, 0] : List (Fin 10)) (zeroFields 10) =
+      some (zeroFields 10) := rfl
+
+/-- Every context of a padded legal witness can be reached from reset
+by reading the part of the witness before that boundary. -/
+theorem padded_segment_from_reset (digits : ℕ → ℕ) (legal : LeastCopy digits) (n : ℕ) :
+    ∃ word : List (Fin 10), word.length = n ∧
+      CertificateReset.follow word (zeroFields 10) =
+        some (context (prependZeros digits 10) (10 + n)) ∧
+      ∀ i (inside : i < word.length), word[i].val = digits i := by
+  let padded := prependZeros digits 10
+  have paddedLegal := prependZeros_legal digits 10 (by decide) legal
+  have checks := (leastCopy_iff_checksAt padded).mp paddedLegal
+  let decimal (i : ℕ) : padded i < 10 := (checks i).1
+  let word := segment padded decimal 10 n
+  have reset : context padded 10 = zeroFields 10 :=
+    context_eq_zero padded 10 (by decide) (fun i inside => if_pos (by omega))
+  refine ⟨word, segment_length _ _ _ _, ?_, ?_⟩
+  · rw [← reset]
+    exact follow_segment_eq padded decimal 10 n (fun j _ => checks j)
+  · intro i inside
+    have read := segment_get padded decimal 10 n i inside
+    have after : ¬ 10 + i < 10 := by omega
+    simpa [padded, prependZeros, after] using read
+
+theorem reach_padded_context (bytes : ByteArray) (accepted : check bytes = true)
+    (source : ℕ → ℕ) (sourceLegal : LeastCopy source) (i : ℕ)
+    (witness : ℕ → ℕ) (witnessLegal : LeastCopy witness) (j : ℕ) :
+    ∃ word : List (Fin 10), word.length ≤ 25 + j ∧
+      CertificateReset.follow word (context (prependZeros source 10) (10 + i)) =
+        some (context (prependZeros witness 10) (10 + j)) := by
+  obtain ⟨reset, short, reachesReset⟩ := reset_word_of_padded_stream bytes accepted source sourceLegal i
+  obtain ⟨route, length, reachesWitness, _⟩ := padded_segment_from_reset witness witnessLegal j
+  refine ⟨reset ++ route, by simp only [List.length_append, length]; omega, ?_⟩
+  rw [follow_append, reachesReset]
+  exact reachesWitness
+
+/-- Two occurrences of the same context give a loop, and a nonzero
+digit at the first occurrence makes it a legal decimal leading digit. -/
+theorem loop_of_equal_context (digits : ℕ → ℕ) (legal : LeastCopy digits)
+    (start finish : ℕ) (later : start < finish) (leading : digits start ≠ 0)
+    (same : context digits finish = context digits start) :
+    ∃ word : List (Fin 10), word.head?.isSome = true ∧
+      (word.head?.getD 0).val ≠ 0 ∧
+      CertificateReset.follow word (context digits start) = some (context digits start) := by
+  let decimal (i : ℕ) := (legal i).1
+  let word := segment digits decimal start (finish - start)
+  have length : 0 < finish - start := by omega
+  have splitLength : finish - start = (finish - (start + 1)) + 1 := by omega
+  have checks := (leastCopy_iff_checksAt digits).mp legal
+  refine ⟨word, ?_, ?_, ?_⟩
+  · simp [word, splitLength, segment]
+  · simpa [word, splitLength, segment] using leading
+  · have result := follow_segment_eq digits decimal start (finish - start) (fun i _ => checks i)
+    rw [show start + (finish - start) = finish by omega, same] at result
+    exact result
+
 end StreamReset

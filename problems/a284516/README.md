@@ -742,3 +742,11 @@ stream can be followed by a reset word of at most twenty-five digits,
 assuming certificate acceptance. Lean proves that the segment can
 also be copied into any checked prefix with the same packed context,
 preserving the preceding digits and giving a legal infinite tail.
+
+Lean now verifies the paths used for pumping. From reset, reading
+a legal witness prefix reaches its packed context. Assuming
+certificate acceptance, a boundary on another legal stream can
+reach that context via reset in at most twenty-five digits plus
+the witness prefix length. Two equal contexts on a legal stream
+give a nonzero-leading loop when the intervening segment begins
+with a nonzero digit. At reset, `2002000` is an explicit such loop.
