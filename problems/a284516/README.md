@@ -179,3 +179,37 @@ Extending the same search to index 40,000 found `300121` at index
 `128d8f1f94d8385d5fbc2769980826ca9585ca250dc655e12ceb2f981a00278f`.
 Thus all three possible terms singled out in the published-prefix
 audit have now appeared.
+
+## Recurrence is closed under reachable term boundaries
+
+Call a digit context recurrent if it occurs at infinitely many term
+boundaries of the earliest sequence. At least one full 20-digit
+context is recurrent by finiteness. Fix one such context `A`.
+The digits between two visits give a nonempty return path from
+`A` to itself starting with a nonzero digit.
+
+Suppose a legal digit path leads from `A` to a context `B` that
+admits a legal infinite continuation beginning with a nonzero
+digit. Repeat the return path arbitrarily many times, then take
+the path to `B`. This yields infinitely many distinct candidate
+terms admitted at `A`. Every one eventually occurs because `A`
+recurs and only finitely many smaller terms can preempt any fixed
+candidate. For candidates of length at least 20, the last 20
+digits determine the resulting context `B` wherever the
+candidate is selected. Therefore `B` is recurrent as well.
+
+It now suffices to show that some recurrent context can reach the
+all-zero context. The latter admits a nonzero continuation via
+the periodic witness above. For any possible target, start its
+legal witness stream there and stop just before the target.
+This reaches a context admitting the target as a term. The
+recurrence argument makes that context recurrent, so the target
+eventually occurs.
+
+A bounded graph search found a path to the all-zero context from
+every boundary in the exact 40,000-term prefix. The search used
+`successors` from the checker, explored zero edges first, and
+reused previously verified paths. It used a 10,000-visited-state
+cap per boundary and reached a known path in every case. The
+finite run leaves open whether the same reachability holds for a
+context that recurs infinitely.
