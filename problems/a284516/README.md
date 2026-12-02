@@ -1176,3 +1176,19 @@ source, excluding the concrete table and acceptance proof, checked
 with only `propext`, `Classical.choice`, and `Quot.sound`. The current
 direct table literal adds about 221 KB. Kernel evaluation of its
 acceptance remains the concrete proof obligation.
+
+Isolating the kernel evaluation showed that strict `cbv` exhausts
+two million steps even when asked only for the size of the initial
+store's row index. It also exceeds that budget when asked only to
+build the universe seed, before any predecessor computation. The
+indexed probes ran in 99.96 seconds at 2,716,152 KiB peak RSS.
+
+A scratch variant initialized each layer's index to an empty hash
+map. Lean proved it satisfies the existing index invariant, which
+allows omitted entries. The index size then reduced by reflexivity,
+but both universe seeding and initialization still exhausted the
+same reduction budget. The unindexed probes ran in 72.49 seconds
+at 2,711,968 KiB peak RSS. The cost is therefore present before
+closure even after removing the initial hash construction. A replay
+proof needs to bypass evaluation on the full table at these stages,
+for example by supplying the seed and checking its rows directly.
