@@ -2134,3 +2134,7 @@ total 1,180 with smallest vessel 20 and second-smallest vessel from 20
 through 386, the full range. Lean verified `depthSevenBoundaryMinimum20`
 for all 101,384 sorted states in this case. Its blocks use
 [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean).
+
+[DepthSevenUpperAssembly.lean](DepthSevenUpperAssembly.lean) combines the
+verified coverage for minima 1 through 20. Lean checked that coverage for
+minima 21 through 295 suffices to finish the upper bound at total 1,180.
