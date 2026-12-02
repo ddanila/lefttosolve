@@ -2194,6 +2194,68 @@ theorem seedMeaning_all (n : ℕ) (state : Fields digitWidth n) :
   | zero => rfl
   | succ n ih => simpa [seedMeaning] using ih state.2
 
+/-- The universe reference is the extra row at each positive depth. -/
+def universeRef (tables : Tables) : ℕ → ℕ
+  | 0 => 1
+  | depth + 1 => tables.maxRef (depth + 1) + 1
+
+/-- Preallocate the universe diagram directly, leaving old reference numbers fixed. -/
+def appendUniverse (tables : Tables) : Tables :=
+  Array.ofFn fun i : Fin tables.size =>
+    tables[i].push (seedRow false i.val (universeRef tables i.val))
+
+private theorem appendUniverse_layer (tables : Tables) (depth : ℕ)
+    (inside : depth < tables.size) :
+    (appendUniverse tables)[depth]? =
+      some (tables[depth].push (seedRow false depth (universeRef tables depth))) := by
+  simp [appendUniverse, inside]
+
+theorem appendUniverse_child (tables : Tables) (depth : ℕ)
+    (inside : depth < tables.size) (head : Fin (digitWidth depth)) :
+    (appendUniverse tables).child depth (universeRef tables (depth + 1)) head.val =
+      universeRef tables depth := by
+  have reference : universeRef tables (depth + 1) = tables[depth].size + 1 := by
+    simp [universeRef, Tables.maxRef, Array.getElem?_eq_getElem inside]
+  rw [reference]
+  simp [Tables.child, appendUniverse_layer tables depth inside, seedRow]
+
+theorem appendUniverse_eval (tables : Tables) (n : ℕ) (fits : n ≤ tables.size)
+    (state : Fields digitWidth n) :
+    (appendUniverse tables).eval (universeRef tables n) state = true := by
+  induction n with
+  | zero => rfl
+  | succ depth ih =>
+    obtain ⟨head, tail⟩ := state
+    change (appendUniverse tables).eval
+      ((appendUniverse tables).child depth (universeRef tables (depth + 1)) head.val) tail = true
+    rw [appendUniverse_child tables depth (by omega) head]
+    exact ih (by omega) tail
+
+theorem appendUniverse_grow (tables : Tables) : TablesGrow tables (appendUniverse tables) := by
+  constructor
+  · intro n
+    cases n with
+    | zero => exact Nat.le_refl _
+    | succ depth =>
+      by_cases inside : depth < tables.size
+      · simp [Tables.maxRef, Array.getElem?_eq_getElem inside,
+          appendUniverse_layer tables depth inside]
+      · simp [Tables.maxRef, Array.getElem?_eq_none_iff.mpr (Nat.le_of_not_gt inside)]
+  intro depth ref field bound
+  by_cases z : ref = 0
+  · simp [Tables.child, z]
+  · have inside : depth < tables.size := by
+      by_cases good : depth < tables.size
+      · exact good
+      · simp [Tables.maxRef, Array.getElem?_eq_none_iff.mpr (Nat.le_of_not_gt good)] at bound
+        contradiction
+    have refInside : ref - 1 < tables[depth].size := by
+      simp only [Tables.maxRef, Array.getElem?_eq_getElem inside, Option.getD_some] at bound
+      omega
+    simp [Tables.child, z, appendUniverse_layer tables depth inside,
+      Array.getElem?_eq_getElem inside, Array.getElem?_push_lt refInside,
+      Array.getElem?_eq_getElem refInside]
+
 theorem seedMeaning_reset (n : ℕ) (state : Fields digitWidth n) :
     seedMeaning true n state = true ↔ state = zeroFields n := by
   induction n with

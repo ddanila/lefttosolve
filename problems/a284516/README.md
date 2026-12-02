@@ -1192,3 +1192,12 @@ at 2,711,968 KiB peak RSS. The cost is therefore present before
 closure even after removing the initial hash construction. A replay
 proof needs to bypass evaluation on the full table at these stages,
 for example by supplying the seed and checking its rows directly.
+
+The universe seed can now be supplied by appending one row per layer.
+Lean proves that each appended row points to the preceding universe
+reference for every field. Induction proves that the new root accepts
+every context, and `appendUniverse_grow` shows that old references
+and child lookups are preserved. Instantiating the theorem with the
+concrete 5,110-row certificate checked without evaluating the interner.
+The next step is to use the supplied universe in the initialization
+check and isolate the concrete closure obligation.
