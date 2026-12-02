@@ -615,3 +615,14 @@ The proof covers rejected fields, memo hits, and fresh rows, and
 preserves the store invariants and earlier references. The full
 compiled replay passed in 12.10 seconds with 217,892 KiB peak RSS.
 The union across digits and the outer verifier still need proofs.
+
+The predecessor union is now proved sound for any list of chosen
+digits, including the executable pass over all ten. Its result
+accepts exactly when some selected move reaches the target,
+and it preserves old references and the store invariants. The
+compiled replay passed in 11.93 seconds with 217,604 KiB peak RSS.
+An earlier capped elaboration of the same proof with a million
+heartbeats was killed (exit 137, peak RSS unavailable). Making
+the recursive operations locally irreducible avoided the eager
+unfolding and let the proof pass at the default heartbeat limit.
+The outer verifier still needs a soundness proof.

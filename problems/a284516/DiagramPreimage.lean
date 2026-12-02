@@ -1294,13 +1294,85 @@ theorem pull_sound (chosen : Fin 10) (n input : ℕ) (store : Store)
         simp only [pull, StateT.run, if_neg zero, hit]
         exact finish
 
-def pre (target : ℕ) : StateM Store ℕ := do
-  let mut result := 0
-  for chosen in List.finRange 10 do
+attribute [local irreducible] pull apply
+def preList (target : ℕ) : List (Fin 10) → ℕ → StateM Store ℕ
+  | [], result => pure result
+  | chosen :: rest, result => do
     modify fun store => { store with memo := {} }
     let choice ← pull chosen 10 target
-    result ← apply .union result choice
-  return result
+    let union ← apply .union result choice
+    preList target rest union
+
+def pre (target : ℕ) : StateM Store ℕ :=
+  fun store => (preList target (List.finRange 10) 0).run { store with memo := {} }
+
+theorem TablesGrow.pullMeaning {old new : Tables} (growth : TablesGrow old new)
+    (closed : old.Closed digitWidth) (n target : ℕ) (valid : target ≤ old.maxRef n)
+    (chosen : Fin 10) (state : Fields digitWidth n) :
+    Replay.pullMeaning chosen new n target state = Replay.pullMeaning chosen old n target state := by
+  unfold Replay.pullMeaning
+  cases move (digitFieldMap chosen) state with
+  | none => rfl
+  | some dest => exact growth.eval closed _ target valid dest
+
+theorem preList_sound (target : ℕ) (digits : List (Fin 10)) (initial : ℕ) (store : Store)
+    (ready : store.Ready SetOp.union.memoSpec)
+    (targetValid : target ≤ store.tables.maxRef 10)
+    (initialValid : initial ≤ store.tables.maxRef 10) :
+    ResultSound store SetOp.union.memoSpec 10
+      (fun state => store.tables.eval initial state ||
+        digits.any (fun chosen => pullMeaning chosen store.tables 10 target state))
+      ((preList target digits initial).run store) := by
+  induction digits generalizing store initial with
+  | nil =>
+    exact ⟨ready, TablesGrow.refl _, initialValid, fun state => (Bool.or_false _).symm⟩
+  | cons chosen rest ih =>
+    let cleared : Store := { store with memo := {} }
+    let single := (pull chosen 10 target).run cleared
+    have singleSound := pull_sound chosen 10 target cleared (Nat.le_refl _)
+      ⟨ready.layers, ready.indices, ready.indexSound, ready.closed,
+        Store.memo_empty store (pullMemoSpec chosen)⟩ targetValid
+    let united := (apply .union initial single.1).run single.2
+    have initialInSingle := Nat.le_trans initialValid (singleSound.growth.bounds 10)
+    have unionSound := apply_sound .union initial single.1 single.2 singleSound.ready.layers
+      singleSound.ready.indices singleSound.ready.indexSound singleSound.ready.closed
+      initialInSingle singleSound.valid
+    have growth : TablesGrow store.tables united.2.tables := singleSound.growth.trans unionSound.growth
+    have final := ih united.1 united.2 unionSound.ready
+      (Nat.le_trans targetValid (growth.bounds 10)) unionSound.valid
+    refine ⟨final.ready, growth.trans final.growth, final.valid, fun state => ?_⟩
+    refine (final.eval state).trans ?_
+    have unionEval : united.2.tables.eval united.1 state =
+        (store.tables.eval initial state || pullMeaning chosen store.tables 10 target state) := by
+      refine (unionSound.eval state).trans ?_
+      unfold combineMeaning SetOp.eval
+      rw [singleSound.growth.eval ready.closed _ initial initialValid state, singleSound.eval state]
+    have preserved (digit : Fin 10) :=
+      growth.pullMeaning ready.closed 10 target targetValid digit state
+    exact (congrArg (fun x => x || rest.any (fun digit =>
+      pullMeaning digit united.2.tables 10 target state)) unionEval).trans
+      ((congrArg (fun x => (store.tables.eval initial state ||
+        pullMeaning chosen store.tables 10 target state) || x)
+        (List.any_congr rfl preserved)).trans (Bool.or_assoc _ _ _))
+
+attribute [local irreducible] preList
+theorem pre_sound (target : ℕ) (store : Store)
+    (layers : 10 ≤ store.tables.size) (indices : 10 ≤ store.ids.size)
+    (index : store.IndexSound) (closed : store.tables.Closed digitWidth)
+    (valid : target ≤ store.tables.maxRef 10) :
+    ResultSound store SetOp.union.memoSpec 10
+      (fun state => (List.finRange 10).any
+        (fun chosen => pullMeaning chosen store.tables 10 target state))
+      ((pre target).run store) := by
+  let cleared : Store := { store with memo := {} }
+  have emptyMemo := Store.memo_empty store SetOp.union.memoSpec
+  have sound := preList_sound target (List.finRange 10) 0 cleared
+    ⟨layers, indices, index, closed, emptyMemo⟩ valid (Nat.zero_le _)
+  exact ⟨sound.ready, sound.growth, sound.valid, fun state => by
+    exact (sound.eval state).trans
+      (congrArg (fun x => x || (List.finRange 10).any
+        (fun chosen => pullMeaning chosen store.tables 10 target state))
+        (Tables.eval_zero cleared.tables 10 state))⟩
 
 def verify (reachable : ℕ) : StateM Store Bool := do
   let mut allStates := 1
