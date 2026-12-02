@@ -65,24 +65,43 @@ end A284516ClosureData
 def emit_case(identifier, digit, depth, source, target, identifiers, part_slots):
     left, right = identifiers[source], identifiers[target]
     call = f"(digitFieldMap {digit}) {depth} (read {depth}) slots{left} slots{right}"
-    blocks, remainder = divmod(len(source), part_slots)
-    block_proof = "interval_cases block <;> cbv" if blocks else "exact (Nat.not_lt_zero _ bound).elim"
-    return f"""import A284516ClosureData
+    sections = ["""import A284516ClosureData
 import Mathlib.Tactic.IntervalCases
 
 namespace A284516ClosureData
 open DiagramPreimage IndexedClosure
-
-set_option maxRecDepth 8192 in
+"""]
+    group_slots = 8 * part_slots
+    reduce_part = "repeat' (first | (cbv; done) | apply checkPart_halves (by decide))"
+    ranges = []
+    for start in range(0, len(source), group_slots):
+        count = min(group_slots, len(source) - start)
+        blocks, remainder = divmod(count, part_slots)
+        name = f"range{start}" if len(source) > group_slots else f"checked{identifier}"
+        visibility = "private " if len(source) > group_slots else ""
+        block_proof = (f"interval_cases block <;> {reduce_part}" if blocks
+                       else "exact (Nat.not_lt_zero _ bound).elim")
+        sections.append(f"""set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-theorem checked{identifier} : checkPart {call} 0 {len(source)} = true := by
-  apply checkPart_blocks {call} {part_slots} {blocks} {remainder}
+{visibility}theorem {name} : checkPart {call} {start} {count} = true := by
+  apply checkPart_blocks_from {call} {start} {part_slots} {blocks} {remainder}
   · intro block bound
     {block_proof}
-  · cbv
-
-end A284516ClosureData
-"""
+  · {reduce_part}
+""")
+        ranges.append((start, count, name))
+    if len(ranges) > 1:
+        sections.append(f"""set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+theorem checked{identifier} : checkPart {call} 0 {len(source)} = true := by""")
+        previous = ranges[0][2]
+        for start, count, name in ranges[1:]:
+            combined = f"through{start + count}"
+            sections.append(f"  have {combined} := checkPart_join {call} 0 {start} {count} {previous} {name}")
+            previous = combined
+        sections.append(f"  exact {previous}\n")
+    sections.append("end A284516ClosureData\n")
+    return "\n".join(sections)
 
 
 def emit_closed(digits, schedules, identifiers, root, check_modules):

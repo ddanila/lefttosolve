@@ -2191,3 +2191,19 @@ proof with the default allowance. Executable Lean accepted all
 The generated local closure modules total 348,911 bytes,
 including the domain, before the library modules and policy.
 The full kernel run and submission packaging remain open.
+
+The first all-digit kernel batch exposed dense ranges that
+exhaust the default `cbv` allowance. Retrying check 4 with
+16 slots per block passed under the 7 GiB cap in 206.50
+seconds. Check 20 passed in 153.68 seconds when the proof
+halved individual ranges that exceeded the allowance. The
+exporter now isolates groups of eight blocks and uses that
+fallback, preserving the default allowance. A generated
+multi-group check compiled with a nonzero starting offset.
+
+An offset-weighted rank-diagram probe reproduced all native
+ranks exactly. The live-only diagram used 32,624 nodes and
+552,458 sparse bytes. The dead-only diagram used 47,811 nodes
+and 975,285 sparse bytes. Both exceed the source budget once
+combined with the proof. This representation has no concrete
+Lean verification and is outside the current assembly.

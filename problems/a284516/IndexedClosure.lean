@@ -46,22 +46,40 @@ theorem checkPart_join (fields : FieldMap digitWidth) (depth : Nat) (read : Nat 
   rw [← List.range'_append_1, List.all_append, left, right]
   rfl
 
+theorem checkPart_blocks_from (fields : FieldMap digitWidth) (depth : Nat) (read : Nat → Row)
+    (source target : PairSlots) (start blockSize blocks remainder : Nat)
+    (checked : ∀ block < blocks,
+      checkPart fields depth read source target (start + block * blockSize) blockSize = true)
+    (tail : checkPart fields depth read source target (start + blocks * blockSize) remainder = true) :
+    checkPart fields depth read source target start (blocks * blockSize + remainder) = true := by
+  have through (n : Nat) (bound : n ≤ blocks) :
+      checkPart fields depth read source target start (n * blockSize) = true := by
+    induction n with
+    | zero => simp [checkPart]
+    | succ n ih =>
+      rw [Nat.succ_mul]
+      exact checkPart_join fields depth read source target start _ _
+        (ih (Nat.le_of_succ_le bound)) (checked n (Nat.lt_of_succ_le bound))
+  exact checkPart_join fields depth read source target start _ _ (through blocks (Nat.le_refl _)) tail
+
 theorem checkPart_blocks (fields : FieldMap digitWidth) (depth : Nat) (read : Nat → Row)
     (source target : PairSlots) (blockSize blocks remainder : Nat)
     (checked : ∀ block < blocks,
       checkPart fields depth read source target (block * blockSize) blockSize = true)
     (tail : checkPart fields depth read source target (blocks * blockSize) remainder = true) :
-    checkPart fields depth read source target 0 (blocks * blockSize + remainder) = true := by
-  have through (n : Nat) (bound : n ≤ blocks) :
-      checkPart fields depth read source target 0 (n * blockSize) = true := by
-    induction n with
-    | zero => simp [checkPart]
-    | succ n ih =>
-      rw [Nat.succ_mul]
-      exact checkPart_join fields depth read source target 0 _ _
-        (ih (Nat.le_of_succ_le bound)) (by simpa only [Nat.zero_add] using checked n (Nat.lt_of_succ_le bound))
-  exact checkPart_join fields depth read source target 0 _ _ (through blocks (Nat.le_refl _))
-    (by simpa only [Nat.zero_add] using tail)
+    checkPart fields depth read source target 0 (blocks * blockSize + remainder) = true :=
+  checkPart_blocks_from fields depth read source target 0 blockSize blocks remainder
+    (by simpa only [Nat.zero_add] using checked) (by simpa only [Nat.zero_add] using tail)
+
+/-- Split a dense part while keeping both subchecks strictly smaller. -/
+theorem checkPart_halves {fields : FieldMap digitWidth} {depth : Nat}
+    {read : Nat → Row} {source target : PairSlots} {start count : Nat}
+    (_ : 2 ≤ count)
+    (left : checkPart fields depth read source target start (count / 2) = true)
+    (right : checkPart fields depth read source target (start + count / 2) (count - count / 2) = true) :
+    checkPart fields depth read source target start count = true := by
+  simpa only [Nat.add_sub_of_le (Nat.div_le_self count 2)] using
+    checkPart_join fields depth read source target start (count / 2) (count - count / 2) left right
 
 /-- At a given layer the selected digit matters only through equality with that layer. -/
 theorem checkPart_digit_congr (first second : Fin 10) (depth : Nat) (read : Nat → Row)
