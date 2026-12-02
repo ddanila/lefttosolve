@@ -34,3 +34,9 @@ The first misses for p = 7, 11, and 97 occur at q = 41, 433,
 and 6,529 with selected values 28, 396, and 6,208. No misses
 were found in the other eight runs through 60,000. This finite
 check does not settle the conjectured uniform threshold.
+
+A follow-up scan ran the same checker through index 60,000 for all 84
+primes from 101 through 600. Seventeen had a miss. The largest scaling
+prime with a miss in this scan was 211, with the first miss at index
+6,977 and selected value 6,752. In all 17 first misses the selected
+value divided by the scaling prime was 32, 64, 128, or 192.
