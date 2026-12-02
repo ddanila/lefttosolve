@@ -300,6 +300,57 @@ theorem Tables.eval_imp_of_inclusion {width : ℕ → ℕ} (source target : Tabl
   subst output
   exact children depth left right pair input
 
+/-- Validate the outgoing child pairs of one reference pair.
+The supplied test looks up child pairs in the preceding layer. -/
+def Tables.checkPair {width : ℕ → ℕ} (source target : Tables) (fields : FieldMap width)
+    (test : ℕ → ℕ → Bool) (depth a b : ℕ) : Bool :=
+  (List.finRange (width depth)).all fun input =>
+    match fields depth input with
+    | none => true
+    | some output =>
+      let child := source.child depth a input.val
+      child == 0 || test child (target.child depth b output.val)
+
+def Tables.checkPairLayer {width : ℕ → ℕ} (source target : Tables) (fields : FieldMap width)
+    (test : ℕ → ℕ → Bool) (depth : ℕ) (pairs : List (ℕ × ℕ)) : Bool :=
+  pairs.all fun (a, b) => source.checkPair target fields test depth a b
+
+theorem Tables.checkPair_sound {width : ℕ → ℕ} (source target : Tables) (fields : FieldMap width)
+    (test : ℕ → ℕ → Bool) (depth a b : ℕ)
+    (pass : source.checkPair target fields test depth a b = true)
+    (input output : Fin (width depth)) (edge : fields depth input = some output) :
+    source.child depth a input.val = 0 ∨
+      test (source.child depth a input.val) (target.child depth b output.val) = true := by
+  have atInput := (List.all_eq_true.mp pass) input (List.mem_finRange input)
+  rw [edge] at atInput
+  simpa only [Bool.or_eq_true, beq_iff_eq] using atInput
+
+/-- Layer checks can be evaluated independently. Membership tests may
+use an index as long as every positive hit has a pair in the list. -/
+theorem Tables.eval_imp_of_pair_checks {width : ℕ → ℕ} (source target : Tables)
+    (fields : FieldMap width) (pairs : ℕ → List (ℕ × ℕ))
+    (test : ℕ → ℕ → ℕ → Bool)
+    (hits : ∀ n a b, test n a b = true → (a, b) ∈ pairs n)
+    (terminal : (pairs 0).all (fun (a, b) => a != 1 || b == 1) = true)
+    (n a b : ℕ) (root : (a, b) ∈ pairs n)
+    (checked : ∀ k < n, source.checkPairLayer target fields (test k) k (pairs (k + 1)) = true)
+    (state dest : Fields width n) (edge : move fields state = some dest)
+    (member : source.eval a state = true) : target.eval b dest = true := by
+  let related (k a b : ℕ) := k ≤ n ∧ (a, b) ∈ pairs k
+  apply source.eval_imp_of_simulation target fields related _ _ n a b
+    ⟨Nat.le_refl _, root⟩ state dest edge member
+  · intro l r pair accepts
+    have result := (List.all_eq_true.mp terminal) (l, r) pair.2
+    simpa [accepts] using result
+  · intro depth l r pair input output valid
+    have enough : depth < n := pair.1
+    have pass : source.checkPair target fields (test depth) depth l r = true :=
+      (List.all_eq_true.mp (checked depth enough)) (l, r) pair.2
+    rcases source.checkPair_sound target fields (test depth) depth l r pass input output valid with
+      empty | found
+    · exact Or.inl empty
+    · exact Or.inr ⟨Nat.le_of_lt enough, hits _ _ _ found⟩
+
 def Tables.expand (width : ℕ → ℕ) (tables : Tables) : (n : ℕ) → ℕ → Diagram width n
   | 0, id => if id == 1 then .accept else .empty
   | n + 1, id => .branch fun field => tables.expand width n (tables.child n id field.val)

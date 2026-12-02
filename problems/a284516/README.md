@@ -932,3 +932,12 @@ generated file checked both child bounds and reset membership in
 25.72 seconds with 1,867,372 KiB peak RSS, using only standard
 axioms. The concrete closure and bounded reset inclusion still
 need kernel proofs.
+
+The direct simulation criterion now has a Boolean checker for
+individual pairs and layers. Lean proves that passing the layer
+checks implies inclusion under the selected digit, provided
+positive membership lookups are backed by the listed pairs.
+The proof permits separate checks per layer and an indexed
+membership test. It uses only standard axioms. The concrete
+pair certificates still need a compact pair index and a
+kernel-checked run.
