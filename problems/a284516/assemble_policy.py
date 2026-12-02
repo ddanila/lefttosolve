@@ -8,7 +8,7 @@ from struct import iter_unpack
 
 from assemble_restricted import SOURCE, assemble, remove_sections, strip_imports
 from export_reset_policy import emit, emit_chunks
-from pack_closure_indexes import pack_words
+from pack_closure_indexes import pack_word_blocks, pack_words
 
 
 def policy_source(policy, block_rows):
@@ -32,7 +32,7 @@ def policy_source(policy, block_rows):
     return checker, strip_imports(codec) + "\nend PackedClosureIndexes", strip_imports(encoded.getvalue())
 
 
-def assemble_policy(domain, policy, *, domain_words=None, policy_rows=None):
+def assemble_policy(domain, policy, *, domain_words=None, domain_ops=None, policy_rows=None):
     base = remove_sections(assemble(domain, packed=True), [
         ("theorem restrictedRounds_inclusion", "def verifyRestrictedStart"),
         ("def finishRestricted", "end Replay"),
@@ -44,7 +44,9 @@ def assemble_policy(domain, policy, *, domain_words=None, policy_rows=None):
     checker, codec, encoded_policy = policy_source(policy, policy_rows)
     base = base.replace("end CertificateReset", checker + "end CertificateReset", 1)
     words = tuple(word for (word,) in iter_unpack("<H", domain.read_bytes()))
-    return "\n\n".join((base, codec, encoded_policy, conclusion(domain_source(words, domain_words))))
+    encoded_domain = (streamed_domain_source(words, domain_ops) if domain_ops is not None
+                      else domain_source(words, domain_words))
+    return "\n\n".join((base, codec, encoded_policy, conclusion(encoded_domain)))
 
 
 def domain_source(words, block_words):
@@ -65,6 +67,22 @@ def domainChunks : List (Unit → Option (List Nat)) := [{names}]
 def domain : Option (Tables × Nat) := do
   let blocks ← domainChunks.mapM fun read => read ()
   decodeDomain blocks.flatten'''
+
+
+def streamed_domain_source(words, block_ops):
+    chunks = pack_word_blocks(words, block_ops)
+    definitions = "\n".join(
+        f'def domainBlock{i} (start : Array Nat) := PackedClosureIndexes.decodePackedWordsFrom start "{chunk}"'
+        for i, chunk in enumerate(chunks)
+    )
+    names = ", ".join(f"domainBlock{i}" for i in range(len(chunks)))
+    return definitions + f'''
+
+def domainBlocks : List (Array Nat → Option (Array Nat)) := [{names}]
+
+def domain : Option (Tables × Nat) := do
+  let words ← domainBlocks.foldlM (fun acc block => block acc) #[]
+  decodeDomain words.toList'''
 
 
 def conclusion(encoded_domain):
@@ -121,11 +139,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("domain", type=Path, help="reachable-domain certificate")
     parser.add_argument("policy", type=Path, help="ascending override-policy certificate")
-    parser.add_argument("--domain-words", type=int, help="domain words per compression block")
+    domain_blocks = parser.add_mutually_exclusive_group()
+    domain_blocks.add_argument("--domain-words", type=int, help="domain words per independent block")
+    domain_blocks.add_argument("--domain-ops", type=int, help="domain compression operations per streamed block")
     parser.add_argument("--policy-rows", type=int, help="policy rows per compression block")
     args = parser.parse_args()
-    for flag, size in (("--domain-words", args.domain_words), ("--policy-rows", args.policy_rows)):
+    for flag, size in (("--domain-words", args.domain_words), ("--domain-ops", args.domain_ops),
+                       ("--policy-rows", args.policy_rows)):
         if size is not None and size < 1:
             parser.error(f"{flag} must be positive")
-    print(assemble_policy(args.domain, args.policy, domain_words=args.domain_words,
+    print(assemble_policy(args.domain, args.policy, domain_words=args.domain_words, domain_ops=args.domain_ops,
                           policy_rows=args.policy_rows))

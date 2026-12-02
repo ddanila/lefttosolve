@@ -1995,3 +1995,13 @@ and executable decoding recovered both expected table shapes.
 A kernel check of its first compressed domain block still hit
 the recursion limit at 8,192. The block size that fits the file
 is therefore still too large for this direct kernel decoder.
+
+`--domain-ops 256 --policy-rows 256` preserves compression
+history across the 112 independently encoded domain blocks.
+The assembly is 520,937 bytes. Concatenating the decoded base64
+packets reproduced the original compression stream byte for
+byte, and executable Lean decoded the expected domain shape.
+Kernel examples accepted a copy using an incoming prefix and
+rejected the same copy without that prefix. The first two real
+blocks passed the earlier recursion-depth failure but exhausted
+the two-million-step reduction budget.

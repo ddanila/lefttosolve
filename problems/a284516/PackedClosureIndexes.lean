@@ -72,9 +72,12 @@ private def expand : Nat → List Nat → Array Nat → Option (Array Nat)
     else expand fuel rest (words.push (tag - 2))
 
 /-- Decode a standalone stream of packed words without a slot layout. -/
-def decodePackedWords (payload : String) : Option (List Nat) := do
+def decodePackedWordsFrom (start : Array Nat) (payload : String) : Option (Array Nat) := do
   let bytes ← base64 payload.toList []
-  let words ← expand bytes.length bytes #[]
+  expand bytes.length bytes start
+
+def decodePackedWords (payload : String) : Option (List Nat) := do
+  let words ← decodePackedWordsFrom #[] payload
   return words.toList
 
 private def readSlots : Nat → List Nat → PairIndex → Option (PairIndex × List Nat)

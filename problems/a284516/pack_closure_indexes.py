@@ -51,11 +51,10 @@ def put_varint(output, value):
     output.append(value)
 
 
-def pack_words(words):
-    """Emit literals as word + 2, and copies as 1, length, distance."""
+def packed_operations(words):
+    """Yield literals as word + 2, and copies as 1, length, distance."""
     width = 4
     matches = defaultdict(list)
-    output = bytearray()
     position = 0
     while position < len(words):
         key = words[position:position + width]
@@ -70,15 +69,32 @@ def pack_words(words):
                 length = found
                 distance = position - start
         if length >= width:
-            for word in (1, length, distance):
-                put_varint(output, word)
+            yield (1, length, distance)
         else:
             length = 1
-            put_varint(output, words[position] + 2)
+            yield (words[position] + 2,)
         for start in range(position, min(position + length, len(words) - width + 1)):
             matches[words[start:start + width]].append(start)
         position += length
-    return b64encode(output).decode("ascii")
+
+
+def pack_word_blocks(words, block_ops=None):
+    """Split at instruction boundaries while retaining the original back-references."""
+    blocks = []
+    output = bytearray()
+    for i, operation in enumerate(packed_operations(words), 1):
+        for value in operation:
+            put_varint(output, value)
+        if block_ops is not None and i % block_ops == 0:
+            blocks.append(b64encode(output).decode("ascii"))
+            output.clear()
+    if output or not blocks:
+        blocks.append(b64encode(output).decode("ascii"))
+    return blocks
+
+
+def pack_words(words):
+    return pack_word_blocks(words)[0]
 
 
 def pack_indexes(indexes, block_slots=None):
