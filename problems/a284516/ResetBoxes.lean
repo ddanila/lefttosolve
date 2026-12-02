@@ -124,11 +124,20 @@ where
       else none
     | _ => none
 
+/-- Store the ten observable rows so replay never reevaluates an earlier merge. -/
+def materialize (box : Box) : Box :=
+  let rows := Array.ofFn fun i : Fin 10 => Array.ofFn fun field => box i field
+  fun i field => ((rows[i]?.getD #[])[field.val]?).getD false
+
+theorem materialize_eq (box : Box) (i : Nat) (within : i < 10) (field : Fin (digitWidth i)) :
+    materialize box i field = box i field := by
+  simp [materialize, getElem?_pos, within, field.isLt]
+
 def MergeStep.run (step : MergeStep) (boxes : Array Box) : Option (Array Box) := do
   let left ← boxes[step.left]?
   let right ← boxes[step.right]?
   if checkMerge step.coordinate left right 10 then
-    some (boxes.push (mergeAt step.coordinate left right))
+    some (boxes.push (materialize (mergeAt step.coordinate left right)))
   else none
 
 def HasWitness (words : List (List (Fin 10))) (box : Box) : Prop :=
@@ -149,7 +158,8 @@ private theorem MergeStep.run_sound (step : MergeStep) (boxes result : Array Box
     | some right =>
       simp only [hl, hr] at pass
       by_cases good : checkMerge step.coordinate left right 10 = true
-      · have resultEq : some (boxes.push (mergeAt step.coordinate left right)) = some result := by
+      · have resultEq :
+            some (boxes.push (materialize (mergeAt step.coordinate left right))) = some result := by
           simpa [good] using pass
         cases resultEq
         intro box member
@@ -157,6 +167,7 @@ private theorem MergeStep.run_sound (step : MergeStep) (boxes result : Array Box
         rcases member with old | rfl
         · exact initial box old
         · intro state accepted
+          rw [accepts_congr_below _ _ 10 (materialize_eq _) state] at accepted
           rw [checkMerge_sound step.coordinate left right 10 good state, Bool.or_eq_true] at accepted
           rcases accepted with acceptsLeft | acceptsRight
           · exact initial left (Array.mem_iff_getElem?.mpr ⟨step.left, hl⟩) state acceptsLeft
@@ -167,7 +178,7 @@ private def runMerges (steps : List MergeStep) (boxes : Array Box) : Option (Arr
   steps.foldlM (fun current step => step.run current) boxes
 
 def replayMerges (words : List (List (Fin 10))) (steps : List MergeStep) : Option (Array Box) :=
-  runMerges steps (words.toArray.map forWord)
+  runMerges steps (words.toArray.map fun word => materialize (forWord word))
 
 theorem replayMerges_sound (words : List (List (Fin 10))) (steps : List MergeStep)
     (result : Array Box) (pass : replayMerges words steps = some result) :
@@ -190,6 +201,7 @@ theorem replayMerges_sound (words : List (List (Fin 10))) (steps : List MergeSte
   apply invariant steps _ _ pass
   intro box member state accepted
   obtain ⟨word, present, rfl⟩ := Array.mem_map.mp member
+  rw [accepts_congr_below _ _ 10 (materialize_eq _) state] at accepted
   exact ⟨word, List.mem_toArray.mp present, accepted⟩
 
 /-- Test product containment one field at a time. -/

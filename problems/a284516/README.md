@@ -1549,3 +1549,11 @@ test decoded the final chunk to 11 steps in 4.77 seconds at
 6,793,108 KiB peak RSS. Reducing through the full array to select
 that chunk was stopped after 82 seconds, so the test used its
 named definition directly.
+
+Replay now materializes the ten rows of each word box and each
+merged box. Lean proves that these rows agree with the original
+predicate on every field read by the verifier, so each stored
+box still has a reset-word witness. The kernel replayed the first
+four exported steps on their five input words, with references
+remapped to the restricted array. It returned nine boxes in
+5.57 seconds at 6,755,060 KiB peak RSS.
