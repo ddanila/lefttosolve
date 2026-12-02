@@ -2305,7 +2305,7 @@ The first 32 nodes of the second upper-range family also passed Lean.
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 1,984 retained nodes of the first
+Lean verified each root check and the first 2,016 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
