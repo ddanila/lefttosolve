@@ -1995,7 +1995,7 @@ state. The proof combines the three fixed-triple families,
 individual witnesses, and the tail above 24,659. Lean reported only
 `propext`, `Classical.choice`, and `Quot.sound`. The two assembly
 fragments record the checked proof bodies from the split Lean build.
-The Lean upper bound at total 1,180 remains in progress.
+The complete Lean proof at total 1,180 is assembled below.
 
 [DepthSevenBoundary.lean](DepthSevenBoundary.lean) extends the packed row
 checker to seven moves. Lean verified that every state at total 1,180 with
@@ -2140,9 +2140,10 @@ verified coverage for minima 1 through 20. Lean checked that coverage for
 minima 21 through 295 suffices to finish the upper bound at total 1,180.
 
 [DepthSevenExactAssembly.lean](DepthSevenExactAssembly.lean) combines the
-verified upper-bound cases and the two lower bounds. Lean verified that
-covering minima 30 through 30 implies that 1,180 has diameter exactly seven
-and that no larger total has diameter seven.
+verified upper-bound cases and the two lower bounds. Lean verified
+`lastDiameter_seven`, which proves that 1,180 has diameter exactly seven
+and that no larger total has diameter seven. The theorem depends only on
+`propext`, `Classical.choice`, and `Quot.sound`.
 
 [DepthSevenReplayHigh.lean](DepthSevenReplayHigh.lean) covers all 8,294,353
 sorted states at total 1,180 with smallest vessel from 31 through 295.
@@ -2186,3 +2187,7 @@ of second-smallest vessels, 28 through 384.
 [DepthSevenReplayMinimum29.lean](DepthSevenReplayMinimum29.lean) covers all 94,874 sorted states
 at total 1,180 with smallest vessel 29. Lean verified the complete range
 of second-smallest vessels, 29 through 383.
+
+[DepthSevenReplayMinimum30.lean](DepthSevenReplayMinimum30.lean) covers all
+94,164 sorted states at total 1,180 with smallest vessel 30. It completes
+the upper bound across all possible smallest vessels.
