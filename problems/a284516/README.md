@@ -950,3 +950,13 @@ The ten digit traversals share 42 distinct indexes out of 110.
 Even with that sharing, direct Lean array literals would take about
 192 KB for the index data alone, so the existing single-file assembly
 needs a more compact representation or a partitioned proof.
+
+Sharing individual target lists reduces the pair-index literals
+only from about 192 KB to 189 KB. The verifier now has a proved
+alternative that generates the pairs directly, one layer at a time,
+discarding empty source children and duplicate pairs. It requires
+no embedded pair-index data. Lean verified that acceptance of all
+ten scans implies closure under every digit move. The compiled
+scans all passed on the concrete certificate in 3.34 seconds with
+13,792 KiB peak RSS. A separate kernel-reduction run for digit nine
+is in progress.

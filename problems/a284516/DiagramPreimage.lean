@@ -396,6 +396,65 @@ theorem Tables.eval_imp_of_pair_index {width : ℕ → ℕ} (source target : Tab
     (fun k => (index k).contains) (fun k l r => ((index k).contains_iff l r).mp)
     terminal n a b (((index n).contains_iff a b).mp root) checked state dest edge member
 
+/-- Generate the next layer of simulation pairs from the current layer. -/
+def Tables.nextPairs {width : ℕ → ℕ} (source target : Tables) (fields : FieldMap width)
+    (depth : ℕ) (pairs : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
+  (pairs.flatMap fun (a, b) =>
+    (List.finRange (width depth)).filterMap fun input => do
+      let output ← fields depth input
+      let child := source.child depth a input.val
+      if child = 0 then none else some (child, target.child depth b output.val)).eraseDups
+
+theorem Tables.mem_nextPairs {width : ℕ → ℕ} (source target : Tables) (fields : FieldMap width)
+    (depth a b : ℕ) (pairs : List (ℕ × ℕ)) (pair : (a, b) ∈ pairs)
+    (input output : Fin (width depth)) (edge : fields depth input = some output)
+    (nonzero : source.child depth a input.val ≠ 0) :
+    (source.child depth a input.val, target.child depth b output.val) ∈
+      source.nextPairs target fields depth pairs := by
+  apply List.mem_eraseDups.mpr
+  apply List.mem_flatMap.mpr
+  refine ⟨(a, b), pair, List.mem_filterMap.mpr ⟨input, List.mem_finRange input, ?_⟩⟩
+  simp [edge, nonzero]
+
+/-- Check only the pairs reachable from the supplied roots, storing one
+layer at a time. This avoids embedding the pair lists as certificate data. -/
+def Tables.scanPairs {width : ℕ → ℕ} (source target : Tables) (fields : FieldMap width) :
+    ℕ → List (ℕ × ℕ) → Bool
+  | 0, pairs => pairs.all fun (a, b) => a != 1 || b == 1
+  | depth + 1, pairs => source.scanPairs target fields depth (source.nextPairs target fields depth pairs)
+
+theorem Tables.scanPairs_sound {width : ℕ → ℕ} (source target : Tables) (fields : FieldMap width)
+    (depth : ℕ) (pairs : List (ℕ × ℕ))
+    (pass : source.scanPairs target fields depth pairs = true)
+    (a b : ℕ) (pair : (a, b) ∈ pairs) (state dest : Fields width depth)
+    (edge : move fields state = some dest) (member : source.eval a state = true) :
+    target.eval b dest = true := by
+  induction depth generalizing pairs a b with
+  | zero =>
+    have accepts : a = 1 := beq_iff_eq.mp member
+    have result := (List.all_eq_true.mp pass) (a, b) pair
+    simpa [Tables.eval, accepts] using result
+  | succ depth ih =>
+    obtain ⟨input, tail⟩ := state
+    obtain ⟨output, rest⟩ := dest
+    cases head : fields depth input with
+    | none => simp [move, head] at edge
+    | some next =>
+      cases suffix : move fields tail with
+      | none => simp [move, head, suffix] at edge
+      | some nextTail =>
+        have same : (some ((next, nextTail) : Fields width (depth + 1))) = some (output, rest) := by
+          simp only [move, head, suffix] at edge
+          exact edge
+        obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj same)
+        change source.eval (source.child depth a input.val) tail = true at member
+        have nonzero : source.child depth a input.val ≠ 0 := by
+          intro empty
+          rw [empty, Tables.eval_zero] at member
+          contradiction
+        exact ih _ pass _ _ (source.mem_nextPairs target fields depth a b pairs pair input next head nonzero)
+          tail nextTail suffix member
+
 def Tables.expand (width : ℕ → ℕ) (tables : Tables) : (n : ℕ) → ℕ → Diagram width n
   | 0, id => if id == 1 then .accept else .empty
   | n + 1, id => .branch fun field => tables.expand width n (tables.child n id field.val)
@@ -539,6 +598,18 @@ theorem decimal_move_isSome_iff (chosen : Fin 10)
     · subst i
       exact selected.mpr cooldown
     · exact (other i eq).mpr (deadlines i eq)
+
+def digitClosureCheck (tables : Tables) (root : ℕ) : Bool :=
+  (List.finRange 10).all fun chosen => tables.scanPairs tables (digitFieldMap chosen) 10 [(root, root)]
+
+theorem digitClosureCheck_sound (tables : Tables) (root : ℕ)
+    (accepted : digitClosureCheck tables root = true)
+    (chosen : Fin 10) (source dest : Fields digitWidth 10)
+    (edge : move (digitFieldMap chosen) source = some dest)
+    (member : tables.eval root source = true) : tables.eval root dest = true :=
+  tables.scanPairs_sound tables (digitFieldMap chosen) 10 [(root, root)]
+    ((List.all_eq_true.mp accepted) chosen (List.mem_finRange chosen))
+    root root (List.mem_cons_self ..) source dest edge member
 
 def zeroFields : (n : ℕ) → Fields digitWidth n
   | 0 => PUnit.unit
