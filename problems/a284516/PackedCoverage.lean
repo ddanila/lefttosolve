@@ -250,4 +250,11 @@ theorem corrected_main_of_tables (tables : Tables) (root : ℕ)
     ∃ terms, IsEarliest terms ∧ ∀ value, PossibleTerm value → value ∈ Set.range terms :=
   corrected_main_of_reset_words (CertificateReset.reset_words_of_tables tables root accepted)
 
+theorem corrected_main_of_restricted_tables (tables : Tables) (root : ℕ)
+    (accepted : checkTablesRestricted tables root = true) :
+    ∃ terms, IsEarliest terms ∧ ∀ value, PossibleTerm value → value ∈ Set.range terms :=
+  corrected_main_of_reset_words
+    (CertificateReset.reset_words_of_verified {state | tables.eval root state = true}
+      (checkTablesRestricted_sound tables root accepted))
+
 end PackedCoverage

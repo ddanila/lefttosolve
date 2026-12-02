@@ -1167,3 +1167,12 @@ The final theorem joining that start to the rounds is still being
 checked. A first kernel evaluation of the complete executable
 replay on the concrete diagram hit a heartbeat limit in 31.24 seconds
 at 1,611,744 KiB peak RSS.
+
+`Replay.verifyRestricted_sound` now connects initialization to the
+compacted rounds and proves the full reset property from acceptance.
+`PackedCoverage.corrected_main_of_restricted_tables` connects it to the
+corrected greedy coverage theorem. The 295,517-byte combined Lean
+source, excluding the concrete table and acceptance proof, checked
+with only `propext`, `Classical.choice`, and `Quot.sound`. The current
+direct table literal adds about 221 KB. Kernel evaluation of its
+acceptance remains the concrete proof obligation.

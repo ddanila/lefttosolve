@@ -3136,25 +3136,89 @@ theorem verifyRestrictedStart_sound (store : Store) (reachable resetId : ℕ)
       ((throughOutside.eval ready.closed 10 reachable rootValid source).trans member)
     exact (throughOutside.eval ready.closed 10 reachable rootValid dest).symm.trans result
 
+def finishRestricted (domain initialReset : ℕ) : StateM Store Bool := fun store =>
+  let compact := (compactRound domain domain initialReset).run store
+  match compact.1 with
+  | none => (false, compact.2)
+  | some (d, l, r) =>
+    let rounds := (restrictedRounds (List.replicate 10 true ++ List.replicate 15 false)
+      d l r).run compact.2
+    match rounds.1 with
+    | none => (false, rounds.2)
+    | some (_, l', r') =>
+      let diff := (apply .difference l' r').run rounds.2
+      (diff.1 == 0, diff.2)
+
 /-- Replay the bounded reset certificate with restricted preimages and compaction. -/
 def verifyRestricted (domain : ℕ) : StateM Store Bool := fun store =>
   let start := (verifyRestrictedStart domain).run store
   match start.1 with
   | none => (false, start.2)
-  | some initialReset =>
-    let compact := (compactRound domain domain initialReset).run start.2
-    match compact.1 with
-    | none => (false, compact.2)
-    | some (d, l, r) =>
-      let rounds := (restrictedRounds (List.replicate 10 true ++ List.replicate 15 false)
-        d l r).run compact.2
-      match rounds.1 with
-      | none => (false, rounds.2)
-      | some (_, l', r') =>
-        let diff := (apply .difference l' r').run rounds.2
-        (diff.1 == 0, diff.2)
+  | some initialReset => (finishRestricted domain initialReset).run start.2
 
-attribute [local irreducible] verifyRestrictedStart
+private theorem finishRestricted_sound (store : Store) (domain initialReset : ℕ)
+    (ready : store.Ready SetOp.union.memoSpec)
+    (domainValid : domain ≤ store.tables.maxRef 10)
+    (resetValid : initialReset ≤ store.tables.maxRef 10)
+    (resetEval : ∀ s : Context, store.tables.eval initialReset s = seedMeaning true 10 s)
+    (accepted : ((finishRestricted domain initialReset).run store).1 = true) :
+    ∀ state, levelMeaning false (fun s => store.tables.eval domain s = true)
+      (fun s => store.tables.eval domain s = true) 10 state →
+      levelMeaning true (fun s => store.tables.eval domain s = true) (· = zeroFields 10) 25 state := by
+  simp only [finishRestricted, StateT.run] at accepted
+  have sound := fun d l r => compactRound_sound store domain domain initialReset d l r
+    ready.closed domainValid domainValid resetValid
+  simp only [StateT.run] at sound
+  generalize (compactRound domain domain initialReset) store = compact at accepted sound
+  obtain ⟨roots, small⟩ := compact
+  cases roots with
+  | none => contradiction
+  | some roots =>
+    obtain ⟨d, l, r⟩ := roots
+    dsimp only at accepted
+    obtain ⟨smallReady, dv, lv, rv, de, le, re⟩ := sound d l r rfl
+    have atStart : LevelsAt small d l r (fun s => store.tables.eval domain s = true)
+        (fun s => store.tables.eval domain s = true) (· = zeroFields 10) := by
+      refine ⟨smallReady, dv, lv, rv, fun s => ?_, fun s => ?_, fun s => ?_⟩
+      · rw [de s]
+      · rw [le s]
+      · rw [re s, resetEval s]; exact seedMeaning_reset 10 s
+    have inclusion := fun d' l' r' => restrictedRounds_inclusion small d l r d' l' r' atStart
+    simp only [StateT.run] at inclusion
+    generalize (restrictedRounds (List.replicate 10 true ++ List.replicate 15 false)
+      d l r) small = final at accepted inclusion
+    obtain ⟨roots, finalStore⟩ := final
+    cases roots with
+    | none => contradiction
+    | some roots =>
+      obtain ⟨d', l', r'⟩ := roots
+      dsimp only at accepted
+      exact inclusion d' l' r' rfl (beq_iff_eq.mp accepted)
+
+attribute [local irreducible] verifyRestrictedStart finishRestricted
+
+theorem verifyRestricted_sound (store : Store) (domain : ℕ)
+    (ready : store.Ready SetOp.union.memoSpec) (valid : domain ≤ store.tables.maxRef 10)
+    (accepted : ((verifyRestricted domain).run store).1 = true) :
+    VerifiedReset (fun s => store.tables.eval domain s = true) := by
+  simp only [verifyRestricted, StateT.run] at accepted
+  have initialized := fun reset => verifyRestrictedStart_sound store domain reset ready valid
+  simp only [StateT.run] at initialized
+  generalize (verifyRestrictedStart domain) store = start at accepted initialized
+  obtain ⟨root, next⟩ := start
+  cases root with
+  | none => contradiction
+  | some initialReset =>
+    obtain ⟨nextReady, growth, domainValid, resetValid, resetEval, member, closed⟩ :=
+      initialized initialReset rfl
+    have finish := finishRestricted_sound next domain initialReset nextReady domainValid
+      resetValid resetEval accepted
+    have agrees (s : Context) :
+        next.tables.eval domain s = true ↔ store.tables.eval domain s = true := by
+      rw [growth.eval ready.closed 10 domain valid s]
+    exact ⟨member, closed, fun state live =>
+      (levelMeaning_congr true agrees (fun _ => Iff.rfl) 25 state).mp
+        (finish state ((levelMeaning_congr false agrees agrees 10 state).mpr live))⟩
 
 def checkTables (tables : Tables) (root : ℕ) : Bool :=
   if tables.size = 10 ∧ root ≤ tables.maxRef 10 then
@@ -3174,6 +3238,26 @@ theorem checkTables_sound (tables : Tables) (root : ℕ) (pass : checkTables tab
       · intro depth left right result hit
         simp [store, Store.ofTables] at hit
     exact verify_sound store root ready valid.2 pass.2
+  · simp [valid] at pass
+
+def checkTablesRestricted (tables : Tables) (root : ℕ) : Bool :=
+  if tables.size = 10 ∧ root ≤ tables.maxRef 10 then
+    closedCheck tables && ((verifyRestricted root).run (Store.ofTables tables)).1
+  else false
+
+theorem checkTablesRestricted_sound (tables : Tables) (root : ℕ) (pass : checkTablesRestricted tables root = true) :
+    VerifiedReset (fun state => tables.eval root state = true) := by
+  unfold checkTablesRestricted at pass
+  by_cases valid : tables.size = 10 ∧ root ≤ tables.maxRef 10
+  · simp only [if_pos valid, Bool.and_eq_true] at pass
+    let store := Store.ofTables tables
+    have ready : store.Ready SetOp.union.memoSpec := by
+      refine ⟨?_, ?_, Store.ofTables_index_sound tables, closedCheck_sound tables pass.1, ?_⟩
+      · exact Nat.le_of_eq valid.1.symm
+      · simp [store, Store.ofTables, valid.1]
+      · intro depth left right result hit
+        simp [store, Store.ofTables] at hit
+    exact verifyRestricted_sound store root ready valid.2 pass.2
   · simp [valid] at pass
 
 def check (bytes : ByteArray) : Bool :=
