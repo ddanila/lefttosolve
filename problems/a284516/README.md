@@ -837,3 +837,10 @@ witness boundary recur, where the greedy rule forces the term to
 appear. The initial value one is covered directly. The remaining
 proof obligations are existence of an earliest admissible sequence
 and kernel evaluation of the concrete certificate.
+
+Lean now proves that at least one admissible sequence exists.
+The explicit digit seed `121320030000` runs from reset back
+to reset. Repeating the reset loop afterward provides infinitely
+many nonzero cut positions. Removing the leading padding and
+splitting after the initial term one gives the required witness.
+The next existence step is the limit of least extendible choices.

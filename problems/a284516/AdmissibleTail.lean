@@ -228,4 +228,45 @@ theorem complete_packed_candidate (terms : ℕ → ℕ) (admissible : Admissible
       simpa using congrArg List.length representation
     simpa only [length] using following
 
+/-- The word beginning with 1 gives an explicit checked seed,
+after which the reset loop supplies infinitely many cut positions. -/
+theorem admissible_exists : ∃ terms, Admissible terms := by
+  let zeros : ℕ → ℕ := fun _ => 0
+  let seed : List (Fin 10) := [1, 2, 1, 3, 2, 0, 0, 3, 0, 0, 0, 0]
+  have zeroContext := context_eq_zero zeros 10 (by decide) (fun _ _ => rfl)
+  have prefixChecks : ∀ i < 10, LocalDigits.ChecksAt zeros i := by
+    intro i _
+    exact ⟨by decide, fun j earlier _ => by change 1 ≤ i - j; omega, fun _ _ _ => Or.inl rfl⟩
+  have reaches : CertificateReset.follow seed (PackedPrefix.context zeros 10) =
+      some (DiagramPreimage.zeroFields 10) := by
+    rw [zeroContext]
+    rfl
+  let written := writeWord zeros 10 seed
+  let extended := repeatAfter written (10 + seed.length)
+  have checked := writeWord_checked zeros 10 seed _ prefixChecks reaches
+  have legal := repeatAfter_legal written (10 + seed.length) checked.1 checked.2
+  have padded (i : ℕ) (hi : i < 10) : extended i = 0 := by
+    have inSeed : i < 10 + seed.length := by omega
+    exact (if_pos inSeed : extended i = written i).trans (if_pos hi)
+  have first : extended 10 ≠ 0 := by decide
+  let digits (i : ℕ) := extended (10 + i)
+  have originalLegal := dropZeros_legal extended 10 legal padded first
+  have frequent (bound : ℕ) : ∃ i ≥ bound, digits i ≠ 0 := by
+    obtain ⟨i, later, nz⟩ := repeatAfter_frequent written (10 + seed.length) (10 + bound)
+    exact ⟨i - 10, by omega, by simpa [digits, show 10 + (i - 10) = i by omega] using nz⟩
+  have firstWord : ∀ j < 1, WordAt digits (boundary (fun _ => 1) j) (decimal 1) := by
+    intro j before
+    have atFirst : j = 0 := by omega
+    subst j
+    intro i
+    have length : i.val < 1 := i.isLt
+    have index : i.val = 0 := by omega
+    have exactIndex : i = ⟨0, by decide⟩ := Fin.ext index
+    subst i
+    rfl
+  obtain ⟨terms, admit, _⟩ := complete (fun _ => 1) 1 (by decide) rfl
+    (fun _ _ => by decide) (fun i hi j hj _ => by omega) digits originalLegal
+    firstWord (by decide) frequent
+  exact ⟨terms, admit⟩
+
 end AdmissibleTail
