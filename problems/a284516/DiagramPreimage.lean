@@ -1,7 +1,8 @@
-import Mathlib.Data.Fin.Basic
-import Std.Data.HashMap
+import Std
 
 namespace DiagramPreimage
+
+local notation "ℕ" => Nat
 
 variable (width : ℕ → ℕ)
 

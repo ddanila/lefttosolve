@@ -412,6 +412,30 @@ The Lean file now contains an executable symbolic replay, including
 memoized predecessor substitution and set operations on shared rows.
 It elaborates with Lean 4.33.1. Local smoke tests rejected both an
 empty file and a well-formed singleton containing only the all-zero
-state, which fails closure. The full runtime replay is being measured.
+state, which fails closure. The full replay passed in 17.86 seconds with 216,744 KiB peak RSS when compiled to a native executable with Lean 4.33.1. The slower interpreter runs were stopped after the compiled replay passed.
 The executable still needs a proof that its shared operations implement
 the tree semantics, and a kernel-checked evaluation of the result.
+
+To reproduce the compiled replay, copy `DiagramPreimage.lean` to
+`Replay.lean` and append this driver:
+
+```lean
+def main (args : List String) : IO Unit := do
+  let [path] := args | throw (IO.userError "expected certificate path")
+  let bytes ← IO.FS.readBinFile path
+  unless DiagramPreimage.Replay.check bytes do
+    throw (IO.userError "symbolic replay failed")
+  IO.println "Lean replay passed"
+```
+
+With Lean 4.33.1 and the exported certificate, run:
+
+```sh
+lean --c=Replay.c Replay.lean
+leanc -O3 -o Replay Replay.c
+./Replay reachable.bin
+```
+
+The replay uses only `Std` at build time. Its success is an executable
+test of the Lean implementation. Kernel certification remains a
+separate requirement.
