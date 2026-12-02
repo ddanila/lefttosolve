@@ -53,3 +53,13 @@ unused at r and smaller than r. Thus r would already be a miss.
 The condition q ≡ 1 modulo 2k follows from the blocker
 characterization above. All 17 first misses in the follow-up scan
 satisfy this constraint.
+
+## First misses above scaling prime 211
+
+Run `python3 check.py 200000 211 223 227 229 233 239 241 251 257 263 269 271 277 281 283 293`.
+The first miss for each of 223, 227, and 229 occurs at 161,921. The first
+miss for each of 233, 239, and 241 occurs at 170,369. In all six cases
+the selected divisor is `704p`, where `p` is the scaling prime.
+No miss appeared through 200,000 for any of the eight primes from 251
+through 293. Thus the absence of a miss above 211 in the earlier scan
+depended on the index cutoff.
