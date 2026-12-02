@@ -1530,3 +1530,12 @@ in suffix-tree leaf order. Encoding their coordinates and backward
 references takes 193,385 varint bytes. Lean proves that every box
 accepted by the replay checker is covered by the original word boxes.
 The full merge sequence and final inclusion still need kernel checks.
+
+Run `check_reset --export-reset-words WORDS MERGES` under
+`scripts/capped.sh` to export both files after the native cover check
+passes. The merge stream contains unsigned varint triples in replay
+order. The first value is the coordinate, followed by two positive
+distances from the next assigned index to the input boxes. The initial
+indices follow the retained suffix-tree words, with the empty word first
+if retained. The 193,385-byte merge file has SHA-256
+`77a135e116d1efd93cbfb291717ab80fb343e885af3c5b0a1722015ede61473c`.
