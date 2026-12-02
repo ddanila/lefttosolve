@@ -17,11 +17,11 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
 | --- | --- | --- | --- | --- | --- |
 | [A389392](problems/a389392/README.md) | proof [#149479](https://github.com/lefttosolve2/open-math-agents/pull/149479) | `70cd70d075` | 1 | None | Wait |
-| [A342158](problems/a342158/README.md) | proof [#158999](https://github.com/lefttosolve2/open-math-agents/pull/158999) | `1a252acfd2` | 5 | None recorded | Wait |
+| [A342158](problems/a342158/README.md) | proof [#158999](https://github.com/lefttosolve2/open-math-agents/pull/158999) | `1df5aa9251f` (fork `1a252acfd2`) | 5 | None recorded | Wait for the PR head to catch up with the fork |
 | [A326169](problems/a326169/README.md) | proof [#159206](https://github.com/lefttosolve2/open-math-agents/pull/159206) | `87c8e9ffd4` | 5 | None recorded | Wait |
 | [A339752](problems/a339752/README.md) | proof [#159225](https://github.com/lefttosolve2/open-math-agents/pull/159225) | `9be5d565f6` | 7 | None recorded | Wait |
 | [A378421](problems/a378421/README.md) | proof [#159347](https://github.com/lefttosolve2/open-math-agents/pull/159347) | `f1357a2d79` | 5 | None recorded | Wait |
-| [A336035](problems/a336035/README.md) | disproof [#159450](https://github.com/lefttosolve2/open-math-agents/pull/159450) | not recorded | not recorded | None recorded | Wait |
+| [A336035](problems/a336035/README.md) | disproof [#159450](https://github.com/lefttosolve2/open-math-agents/pull/159450) | `b7e547596d6` | not recorded | None recorded | Wait |
 | [MO 235236](problems/mo-235236/README.md) | proof [#163028](https://github.com/lefttosolve2/open-math-agents/pull/163028) | `4a1e2d9da9` | 1 | None recorded | Wait |
 | [A330744](problems/a330744/README.md) | disproof [#163104](https://github.com/lefttosolve2/open-math-agents/pull/163104) | `d6b51c6ee2c` (fork `b338cc1152`) | 0 | Disproof [#163086](https://github.com/lefttosolve2/open-math-agents/pull/163086) is 18 numbers earlier; ours counts 7,229 characters against its 8,626 (16.2% shorter) | Wait for the PR head to catch up with the fork before considering a refresh. If #163086 merges first, recheck the shorter replacement against the merged file |
 | [A324274](problems/a324274/README.md) | proof [#166568](https://github.com/lefttosolve2/open-math-agents/pull/166568) | `0b6f5ae5c80` | 1 | None | Wait |
