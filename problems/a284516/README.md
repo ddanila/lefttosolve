@@ -2292,3 +2292,17 @@ combined draft measures 507,512 bytes, down from 576,947. Lean
 checks its conditional reset theorem with closure supplied as an
 input. Kernel verification of the full packed closure and the
 concrete policy coverage remains open.
+
+On eight slots of digit nine at layer five, `decide +kernel`
+checked the packed representation in 0.95 seconds. The
+corresponding `cbv` run hit its three-minute timeout. The
+exporter's `--kernel-decide` option applies the faster tactic to
+each generated block. The all-digit assembly with that tactic is
+498,828 bytes before narrowing the imports.
+
+The four-move policy traversal with the list-key cache timed out
+after 22 minutes 30 seconds. The cache now uses one mixed-radix
+natural number per context. Lean proves key injectivity by
+recovering each field by remainder and the remaining fields by
+division. The full traversal with this cache and the indexed
+policy reader is running.

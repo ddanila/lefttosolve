@@ -347,9 +347,9 @@ theorem policyDistanceStep_sound (choose : Context → Option (Fin 10))
           subst distance
           simpa [policySucceeds, atZero, picked, edge] using verified next lower previous
 
-private def contextKey : {depth : Nat} → Fields digitWidth depth → List Nat
-  | 0, _ => []
-  | _ + 1, state => state.1.val :: contextKey state.2
+private def contextKey : {depth : Nat} → Fields digitWidth depth → Nat
+  | 0, _ => 0
+  | depth + 1, state => state.1.val + digitWidth depth * contextKey state.2
 
 private theorem contextKey_injective (depth : Nat) :
     Function.Injective (contextKey (depth := depth)) := by
@@ -361,10 +361,18 @@ private theorem contextKey_injective (depth : Nat) :
     rfl
   | succ depth ih =>
     rintro ⟨a, lower⟩ ⟨b, upper⟩ same
-    have parts := List.cons.inj same
-    exact Prod.ext (Fin.ext parts.1) (ih parts.2)
+    change a.val + digitWidth depth * contextKey lower =
+      b.val + digitWidth depth * contextKey upper at same
+    have widthPositive : 0 < digitWidth depth := Nat.zero_lt_of_lt a.isLt
+    have head : a.val = b.val := by
+      simpa [Nat.mod_eq_of_lt a.isLt, Nat.mod_eq_of_lt b.isLt] using
+        congrArg (· % digitWidth depth) same
+    have tail : contextKey lower = contextKey upper := by
+      simpa [Nat.add_mul_div_left _ _ widthPositive, Nat.div_eq_of_lt a.isLt,
+        Nat.div_eq_of_lt b.isLt] using congrArg (· / digitWidth depth) same
+    exact Prod.ext (Fin.ext head) (ih tail)
 
-abbrev PolicyCache := Std.TreeMap (List Nat) Nat
+abbrev PolicyCache := Std.TreeMap Nat Nat
 
 def PolicyCache.lookup (cache : PolicyCache) (state : Context) : Option Nat :=
   cache[contextKey state]?

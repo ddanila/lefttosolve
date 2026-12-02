@@ -74,7 +74,7 @@ end A284516ClosureData
     return "\n\n".join(parts)
 
 
-def emit_case(identifier, digit, depth, source, target, identifiers, part_slots):
+def emit_case(identifier, digit, depth, source, target, identifiers, part_slots, kernel_decide):
     left, right = identifiers[source], identifiers[target]
     call = f"(digitFieldMap {digit}) {depth} (read {depth}) slots{left} slots{right}"
     sections = ["""import A284516ClosureData
@@ -85,6 +85,8 @@ open DiagramPreimage IndexedClosure
 """]
     group_slots = 8 * part_slots
     reduce_part = "repeat' (first | (cbv; done) | apply checkPart_halves (by decide))"
+    if kernel_decide:
+        reduce_part = "decide +kernel"
     ranges = []
     for start in range(0, len(source), group_slots):
         count = min(group_slots, len(source) - start)
@@ -201,7 +203,8 @@ def emit_standalone(output, modules):
     (output / "A284516ClosureStandalone.lean").write_text("\n\n".join(parts) + "\n")
 
 
-def export_bundle(certificate, output, digits, block_rows, part_slots, standalone=False, packed_slots=False):
+def export_bundle(certificate, output, digits, block_rows, part_slots, *,
+                  standalone=False, packed_slots=False, kernel_decide=False):
     layers, root = decode(certificate.read_bytes())
     unique, schedules = cases_for_digits(closure_indexes(layers, root), digits)
     identifiers = {}
@@ -216,7 +219,7 @@ def export_bundle(certificate, output, digits, block_rows, part_slots, standalon
     for (depth, _, source, target), (identifier, digit) in unique.items():
         name = f"A284516ClosureCheck{identifier}"
         (output / f"{name}.lean").write_text(
-            emit_case(identifier, digit, depth, source, target, identifiers, part_slots)
+            emit_case(identifier, digit, depth, source, target, identifiers, part_slots, kernel_decide)
         )
         modules.append(name)
     (output / "A284516ClosureClosed.lean").write_text(
@@ -237,10 +240,12 @@ if __name__ == "__main__":
     parser.add_argument("--part-slots", type=int, default=64)
     parser.add_argument("--standalone", action="store_true", help="also emit a single-file closure assembly")
     parser.add_argument("--packed-slots", action="store_true", help="share compressed target slot dictionaries")
+    parser.add_argument("--kernel-decide", action="store_true", help="check each block with decide +kernel")
     args = parser.parse_args()
     if args.block_rows < 1 or args.part_slots < 1:
         parser.error("block and part sizes must be positive")
     digits = list(dict.fromkeys(args.digit)) if args.digit else list(range(10))
     checks, indexes = export_bundle(args.certificate, args.output, digits, args.block_rows, args.part_slots,
-                                    standalone=args.standalone, packed_slots=args.packed_slots)
+                                    standalone=args.standalone, packed_slots=args.packed_slots,
+                                    kernel_decide=args.kernel_decide)
     print(f"{checks} layer checks, {indexes} frontier indexes")
