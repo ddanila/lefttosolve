@@ -1566,6 +1566,11 @@ which includes shared mappings. At that batch rate, processing
 237 batches would take about four hours. The full trace needs a
 faster check to fit the 30-minute limit.
 
+Precomputing all 1,200 digit field images left the same benchmark
+at 64.54 seconds and was discarded. Materializing only the same
+220 input words, with no merge steps, took 8.43 seconds. Most of
+the cost in this test is therefore in replay after initialization.
+
 `resetWords_of_merge_cover` connects the replay result to the
 bounded reset criterion. It takes closure of the domain and
 coverage of its 10-step live set by the replayed boxes as inputs.
