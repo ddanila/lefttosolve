@@ -430,6 +430,16 @@ def Tables.nextPairs {width : ℕ → ℕ} (source target : Tables) (fields : Fi
       let child := source.child depth a input.val
       if child = 0 then none else some (child, target.child depth b output.val))
 
+/-- One step reads only the selected source and target layer. -/
+theorem Tables.nextPairs_congr_layers {width : ℕ → ℕ}
+    (source target smallSource smallTarget : Tables) (fields : FieldMap width)
+    (depth : ℕ) (pairs : List (ℕ × ℕ))
+    (sameSource : source[depth]? = smallSource[depth]?)
+    (sameTarget : target[depth]? = smallTarget[depth]?) :
+    source.nextPairs target fields depth pairs =
+      smallSource.nextPairs smallTarget fields depth pairs := by
+  simp only [Tables.nextPairs, Tables.child, sameSource, sameTarget]
+
 theorem Tables.mem_nextPairs {width : ℕ → ℕ} (source target : Tables) (fields : FieldMap width)
     (depth a b : ℕ) (pairs : List (ℕ × ℕ)) (pair : (a, b) ∈ pairs)
     (input output : Fin (width depth)) (edge : fields depth input = some output)
@@ -447,6 +457,20 @@ def Tables.scanPairs {width : ℕ → ℕ} (source target : Tables) (fields : Fi
     ℕ → List (ℕ × ℕ) → Bool
   | 0, pairs => pairs.all fun (a, b) => a != 1 || b == 1
   | depth + 1, pairs => source.scanPairs target fields depth (source.nextPairs target fields depth pairs)
+
+/-- A scan can be certified by equations for its individual layers.
+Each equation can reduce using the preceding layer's literal pairs. -/
+theorem Tables.scanPairs_of_layers {width : ℕ → ℕ} (source target : Tables)
+    (fields : FieldMap width) (layers : ℕ → List (ℕ × ℕ)) (n : ℕ)
+    (steps : ∀ k < n,
+      source.nextPairs target fields k (layers (k + 1)) = layers k)
+    (terminal : (layers 0).all (fun (a, b) => a != 1 || b == 1) = true) :
+    source.scanPairs target fields n (layers n) = true := by
+  induction n with
+  | zero => exact terminal
+  | succ n ih =>
+    rw [Tables.scanPairs, steps n (Nat.lt_succ_self n)]
+    exact ih fun k hk => steps k (Nat.lt_trans hk (Nat.lt_succ_self n))
 
 theorem Tables.scanPairs_sound {width : ℕ → ℕ} (source target : Tables) (fields : FieldMap width)
     (depth : ℕ) (pairs : List (ℕ × ℕ))

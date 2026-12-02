@@ -969,3 +969,13 @@ RSS, down from 3.34 seconds. The earlier quadratic scan exhausted two
 million kernel reduction steps for digit nine in 47.98 seconds at
 2,947,936 KiB peak RSS. The same kernel experiment with sorted pairs
 is in progress.
+
+The sorted monolithic scan for digit nine still exhausted two
+million kernel reduction steps in 48.03 seconds at 2,934,824 KiB
+peak RSS. Lean now proves that one scan step depends only on the
+selected layer and that verified step equations compose into a
+complete scan. Isolating the top layer gave a checked concrete
+step for digit nine, from `[(1, 1)]` to `[(1, 12), (11, 2)]`.
+The assembly including the table and reset-path proofs checked
+in 23.12 seconds at 1,890,592 KiB peak RSS. The larger middle
+layers remain to be checked.
