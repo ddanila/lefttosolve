@@ -273,12 +273,19 @@ bool write_reset_merges(const char *path, const std::vector<std::array<unsigned,
     return bool(out);
 }
 
+enum class PolicyMeasure { none, original, ascending, overrides };
+
+unsigned default_policy_digit(const Edges &edge) {
+    const auto active = edge.allowed & edge.recent;
+    return std::countr_zero(active ? active : edge.allowed);
+}
+
 bool measure_reset_words(const std::vector<State> &states,
                          const std::unordered_map<State, std::uint32_t> &index,
                          const std::vector<std::uint32_t> &rank,
                          const std::vector<std::uint32_t> &returning, const char *path,
-                         const char *merge_path, const char *cover_path, bool measure_policy,
-                         const char *policy_path, bool smallest_first) {
+                         const char *merge_path, const char *cover_path,
+                         PolicyMeasure policy_measure, const char *policy_path) {
     // A word is identified by its first digit and the already interned suffix.
     // The reverse search lists resettable states in increasing distance order.
     std::vector<std::uint32_t> word(states.size());
@@ -317,7 +324,9 @@ bool measure_reset_words(const std::vector<State> &states,
     const auto assigned = std::count_if(word.begin(), word.end(), [](auto id) { return id != 0; });
     std::printf("distinct lexicographic shortest reset words: %zu, covered contexts: %zu\n",
                 suffixes.size() + 1, std::size_t(assigned) + 1);
-    if (measure_policy) {
+    if (policy_measure != PolicyMeasure::none) {
+        const bool overrides = policy_measure == PolicyMeasure::overrides;
+        const bool smallest_first = policy_measure != PolicyMeasure::original;
         auto ordered_fields = [smallest_first](State state) {
             const auto fields = diagram_fields(state);
             if (!smallest_first) return fields;
@@ -330,14 +339,26 @@ bool measure_reset_words(const std::vector<State> &states,
             if (smallest_first && include_rank) continue;
             std::vector<RankDiagram::Entry> labels;
             labels.reserve(returning.size());
-            RankDiagram::Id largest = 0;
+            RankDiagram::Id largest = overrides ? 11 : 0;
+            std::size_t exceptions = 0;
             for (auto source : returning) {
                 if (source != 0 && word[source] == 0) return false;
-                const auto label = source == 0 ? 1u :
+                auto label = source == 0 ? 1u :
                     2u + (include_rank ? 10u * rank[source] : 0u) + unsigned(steps[word[source]] & 15);
+                if (overrides && source != 0) {
+                    const auto edge = edges(states[source]);
+                    const auto digit = default_policy_digit(edge);
+                    if (digit >= count) return false;
+                    const auto next = index.at(append(edge, digit));
+                    if ((next == 0 || rank[next] != 0) && rank[next] + 1 == rank[source])
+                        label = 1;
+                    else
+                        ++exceptions;
+                }
                 labels.emplace_back(ordered_fields(states[source]), label);
                 largest = std::max(largest, label);
             }
+            if (overrides) std::printf("reset policy overrides: %zu contexts\n", exceptions);
             std::sort(labels.begin(), labels.end());
             using Mode = RankDiagram::Mode;
             for (auto [mode, description] : {std::pair{Mode::exact, "exact"},
@@ -359,13 +380,13 @@ bool measure_reset_words(const std::vector<State> &states,
                         unsigned length = 0;
                         while (state != zero_context && length < 25) {
                             const auto label = labeled.evaluate(root, ordered_fields(state));
-                            if (label < 2 || label > 11) {
+                            if (label == 0 || label > 11 || (label == 1 && !overrides)) {
                                 std::fputs("reset policy did not choose a digit\n", stderr);
                                 return false;
                             }
-                            const auto digit = label - 2;
                             const auto edge = edges(state);
-                            if (!(edge.allowed & (1u << digit))) {
+                            const auto digit = label == 1 ? default_policy_digit(edge) : label - 2;
+                            if (digit >= count || !(edge.allowed & (1u << digit))) {
                                 std::fputs("reset policy chose an illegal digit\n", stderr);
                                 return false;
                             }
@@ -524,10 +545,16 @@ int main(int argc, char **argv) {
         std::string_view(argv[1]) == "--export-reset-words";
     const bool export_ascending = argc == 3 &&
         std::string_view(argv[1]) == "--export-reset-policy-ascending";
-    const bool export_policy = export_ascending ||
+    const bool export_overrides = argc == 3 &&
+        std::string_view(argv[1]) == "--export-reset-policy-overrides";
+    const bool export_policy = export_overrides || export_ascending ||
         (argc == 3 && std::string_view(argv[1]) == "--export-reset-policy");
     const bool measure_policy = export_policy ||
         (argc == 2 && std::string_view(argv[1]) == "--measure-reset-policy");
+    auto policy_measure = PolicyMeasure::none;
+    if (export_overrides) policy_measure = PolicyMeasure::overrides;
+    else if (export_ascending) policy_measure = PolicyMeasure::ascending;
+    else if (measure_policy) policy_measure = PolicyMeasure::original;
     const bool measure_words = export_words || measure_policy ||
         (argc == 2 && std::string_view(argv[1]) == "--measure-reset-words");
     const bool symbolic = argc == 2 && std::string_view(argv[1]) == "--symbolic";
@@ -536,6 +563,7 @@ int main(int argc, char **argv) {
     if (argc != 1 && !measure && !measure_words && !symbolic && !exporting && !replay) {
         std::fputs("usage: check_reset [--measure-diagrams | --measure-reset-words | --measure-reset-policy | --symbolic | "
                    "--export-reset-policy FILE | --export-reset-policy-ascending FILE | "
+                   "--export-reset-policy-overrides FILE | "
                    "--export-reset-words FILE [MERGES [COVER]] | --export-certificate FILE | "
                    "--check-certificate FILE]\n", stderr);
         return 2;
@@ -632,8 +660,7 @@ int main(int argc, char **argv) {
                                               export_words ? argv[2] : nullptr,
                                               export_words && argc >= 4 ? argv[3] : nullptr,
                                               export_words && argc == 5 ? argv[4] : nullptr,
-                                              measure_policy, export_policy ? argv[2] : nullptr,
-                                              export_ascending)) return 1;
+                                              policy_measure, export_policy ? argv[2] : nullptr)) return 1;
     const auto returning = queue.size();
     const auto longest_reset = *std::max_element(rank.begin(), rank.end());
     queue.clear();

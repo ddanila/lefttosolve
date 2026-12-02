@@ -1926,3 +1926,12 @@ default. The native override trial reset all 2,703,421 starts
 within 25 moves, and executable Lean decoded the 166,439-byte
 packed module and reset a sampled default-move context. The
 full Lean check of the override variant remains open.
+
+The override certificate is reproducible with
+`check_reset --export-reset-policy-overrides FILE` and
+`python3 export_reset_policy.py FILE --with-default`.
+The native exporter reran all 2,703,421 starts and reproduced
+the scratch binary byte for byte. The non-override ascending
+export also reproduced its previous binary. The override file's
+SHA-256 is
+`cc432721dc9ca7d2848a683fdd858f8519c8c00cc72e9f6f9f40074ae8e9c862`.
