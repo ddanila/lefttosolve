@@ -27,6 +27,8 @@ Kept so they are not screened twice.
 
 | Problem | Reason |
 | --- | --- |
+| Erdős 1160 (sum variant) | [Existing reductions](https://lefttosolve.com/p/Erdos1160.erdos_1160.variants.sum) still require uniform bounds on the number of groups at non-power-of-two orders. No day-scale route identified. |
+| Erdős 366 (weaker variant) | [Exact target](https://lefttosolve.com/p/Erdos366.erdos_366.variants.weaker) asks for one consecutive pair of 3-full integers. No candidate pair or argument giving a finite search bound identified. |
 | A000009 | [The platform statement](https://lefttosolve.com/p/oeis-a000009) combines a representation conjecture with three divisibility exclusions for all sufficiently large indices. [Open reductions](https://github.com/lefttosolve2/open-math-agents/pull/143294) leave unbounded claims. No day-scale route identified. |
 | A110128 | Active [reduction PR #166465](https://github.com/lefttosolve2/open-math-agents/pull/166465) narrows the target to existence of a nonzero recurrence of order at most 33 and coefficient degree at most ten, together with a finite-fit propagation certificate and nine initial windows. The existence step remains open. [Counting and numerical audit](problems/a110128/README.md) |
 | A343328 | An answer linked from OEIS proves the recurrence using complementary subset-sum gaps |
