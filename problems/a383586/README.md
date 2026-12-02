@@ -2147,7 +2147,9 @@ and that no larger total has diameter seven.
 [DepthSevenReplayHigh.lean](DepthSevenReplayHigh.lean) covers all 6,396,975
 sorted states at total 1,180 with smallest vessel from 53 through 295.
 Lean verified their seven-pour paths and combined them in
-`depthSevenBoundaryHigh`.
+`depthSevenBoundaryHigh`. Append the replay cases in
+[DepthSevenReplay53Through99.lean](DepthSevenReplay53Through99.lean)
+before the high-minimum fragment, which contains minima 100–295 and the assembly.
 
 [DepthSevenReplayTwentyOne.lean](DepthSevenReplayTwentyOne.lean) covers
 all 100,650 sorted states at total 1,180 with smallest vessel 21.
