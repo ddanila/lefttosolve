@@ -1,0 +1,11 @@
+import DepthEightLowFamily0Data
+
+namespace OMA.S_oeis_a383586
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 32768 in
+theorem eightLowRootChecked0 :
+    (eightLowLookup0 4258).any
+      (sevenMemoNodeCheck 22688 eightLowTarget0 eightLowLookup0) = true := by decide +kernel
+
+end OMA.S_oeis_a383586
