@@ -2308,7 +2308,7 @@ proves the obstruction for each selected total in 22,717–156,041.
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 3,872 retained nodes of the first
+Lean verified each root check and the first 3,904 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
@@ -2595,3 +2595,8 @@ The upper bound at 17,496 remains open in Lean.
 combines the verified first 3,840 nodes of the lower-range family
 into one Lean theorem. The final assembly can use this theorem and
 the checks for nodes 3,840 through 4,258.
+
+Lean also checked that every selected total in the first lower-range
+mask lies within its certificate root's interval, 4,967–22,681.
+The final assembly uses this bound to apply the family theorem
+directly to mask membership.

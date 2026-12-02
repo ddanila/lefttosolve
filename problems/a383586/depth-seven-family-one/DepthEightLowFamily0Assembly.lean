@@ -55,4 +55,13 @@ theorem depthEightLowFamily0OfChecks
     (by change (4967 : ℤ) ≤ n; exact_mod_cast lo)
     (by change (n : ℤ) ≤ 22681; exact_mod_cast hi) rep (diameter _ sum)
 
+set_option maxHeartbeats 0 in
+theorem eightLowTarget0_bounds (n : ℕ) (member : eightLowTarget0.getLsbD n = true) :
+    4967 ≤ n ∧ n ≤ 22681 := by
+  have mask : eightLowTarget0 = intervalMask 22688 4967 22681 &&& eightLowTarget0 :=
+    by decide +kernel
+  rw [mask, BitVec.getLsbD_and, Bool.and_eq_true] at member
+  obtain ⟨_, _, lo, hi⟩ := (intervalMask_bit _ _ _ _).mp member.1
+  exact ⟨lo, hi⟩
+
 end OMA.S_oeis_a383586
