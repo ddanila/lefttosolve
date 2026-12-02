@@ -256,6 +256,28 @@ theorem replayMergeChunk_sound (words : List (List (Fin 10))) (start result : Ar
   | some steps =>
     exact runMerges_sound words steps start result witnesses (by simpa [decoded] using pass)
 
+structure MergeChunk where
+  firstIndex : Nat
+  tokens : Unit → Option (List Nat)
+
+def MergeChunk.run (chunk : MergeChunk) (start : Array BoxRows) : Option (Array BoxRows) := do
+  if start.size != chunk.firstIndex then none
+  else
+    let tokens ← chunk.tokens ()
+    replayMergeChunk start tokens
+
+theorem MergeChunk.run_sound (chunk : MergeChunk) (words : List (List (Fin 10)))
+    (start result : Array BoxRows) (witnesses : ∀ box ∈ start, HasWitness words box.view)
+    (pass : chunk.run start = some result) :
+    ∀ box ∈ result, HasWitness words box.view := by
+  unfold MergeChunk.run at pass
+  split at pass
+  · contradiction
+  cases decoded : chunk.tokens () with
+  | none => simp [decoded] at pass
+  | some tokens =>
+    exact replayMergeChunk_sound words start result tokens witnesses (by simpa [decoded] using pass)
+
 /-- Test product containment one field at a time. -/
 def contains (outer inner : Box) : Nat → Bool
   | 0 => true

@@ -72,17 +72,14 @@ def words : Option (List (List (Fin 10))) := do
 def emit_merges(data, first_index, block_steps):
     """Split only after a complete triple and label each block with its starting index."""
     print("import PackedClosureIndexes\nimport ResetBoxes\n\nnamespace A284516ResetMerges\n")
-    print('''private def read (next : Nat) (payload : String) : Option (List ResetBoxes.MergeStep) := do
-  let tokens ← PackedClosureIndexes.decodeVarints payload
-  ResetBoxes.decodeMergeSteps next tokens
-''')
     names = []
 
     def emit_chunk(payload):
         name = f"chunk{len(names)}"
         names.append(name)
         encoded = b64encode(payload).decode("ascii")
-        print(f'def {name} (_ : Unit) := read {first_index} "{encoded}"')
+        print(f'def {name} : ResetBoxes.MergeChunk := '
+              f'⟨{first_index}, fun _ => PackedClosureIndexes.decodeVarints "{encoded}"⟩')
 
     start = count = 0
     for end, byte in enumerate(data, 1):
@@ -98,7 +95,7 @@ def emit_merges(data, first_index, block_steps):
         raise ValueError("truncated reset merge triple")
     if start < len(data):
         emit_chunk(data[start:])
-    print("\ndef chunks : Array (Unit → Option (List ResetBoxes.MergeStep)) := #[")
+    print("\ndef chunks : Array ResetBoxes.MergeChunk := #[")
     print(",\n".join(names))
     print("]\n\nend A284516ResetMerges")
 

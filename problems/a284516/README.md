@@ -1598,3 +1598,10 @@ the final inclusion proof can use the result of separately checked
 chunks. Lean replayed the first four exported merges split into
 two chunks on their five input words, with remapped references,
 and returned nine boxes.
+
+The generator now emits `MergeChunk` values directly, with lazy
+varint decoding. `MergeChunk.run` checks the claimed starting index
+against the checkpoint size before replay. The 284,132-byte module
+compiled under the cap, and Lean checked a base64-encoded merge
+end to end, rejection of a wrong checkpoint size, and decoding
+of the final exported chunk.
