@@ -724,3 +724,9 @@ automaton accepts exactly when all local checks of the extended
 prefix pass. Lean also verifies that the accepted result is the
 packed context at the new boundary. These two segment lemmas use
 only standard axioms.
+
+The packed context at a boundary depends only on the prefix before
+that boundary. Lean proves that agreement on the prefix preserves
+the latest-copy age and pending flag of each digit. This lets a
+candidate continuation or reset word replace later digits while
+keeping the same starting context.

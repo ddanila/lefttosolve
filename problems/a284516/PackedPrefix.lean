@@ -34,6 +34,50 @@ noncomputable def field (digits : ℕ → ℕ) (n : ℕ) (i : Fin 10) :
 noncomputable def context (digits : ℕ → ℕ) (n : ℕ) : Fields digitWidth 10 :=
   Fields.ofFn 10 (field digits n)
 
+private theorem recentAge_congr (left right : ℕ → ℕ) (n digit : ℕ)
+    (agree : ∀ i < n, left i = right i) : recentAge left n digit = recentAge right n digit := by
+  have prior (age : ℕ) : PriorCopy left n digit age ↔ PriorCopy right n digit age := by
+    constructor
+    · rintro ⟨positive, bounded, inRange, same⟩
+      exact ⟨positive, bounded, inRange, (agree _ (by omega)).symm.trans same⟩
+    · rintro ⟨positive, bounded, inRange, same⟩
+      exact ⟨positive, bounded, inRange, (agree _ (by omega)).trans same⟩
+  rcases recentAge_spec left n digit with ⟨lZero, lMissing⟩ | ⟨lCopy, lMin⟩ <;>
+    rcases recentAge_spec right n digit with ⟨rZero, rMissing⟩ | ⟨rCopy, rMin⟩
+  · exact lZero.trans rZero.symm
+  · exact (lMissing ⟨_, (prior _).mpr rCopy⟩).elim
+  · exact (rMissing ⟨_, (prior _).mp lCopy⟩).elim
+  · exact Nat.le_antisymm (lMin _ ((prior _).mpr rCopy)) (rMin _ ((prior _).mp lCopy))
+
+/-- The packed context at a boundary depends only on the prefix
+already read. -/
+theorem context_congr (left right : ℕ → ℕ) (n : ℕ)
+    (agree : ∀ i < n, left i = right i) : context left n = context right n := by
+  have sameField (i : Fin 10) : field left n i = field right n i := by
+    have age := recentAge_congr left right n i.val agree
+    have flag : pending left n i.val = pending right n i.val := by
+      by_cases absent : recentAge left n i.val = 0
+      · exact (pending_absent left n i.val absent).trans
+          (pending_absent right n i.val (age.symm.trans absent)).symm
+      · have positive : 0 < recentAge left n i.val := Nat.pos_of_ne_zero absent
+        have positive' : 0 < recentAge right n i.val := age ▸ positive
+        have partner : HasLeftPartner left n i.val (recentAge left n i.val) ↔
+            HasLeftPartner right n i.val (recentAge right n i.val) := by
+          unfold HasLeftPartner
+          rw [← age]
+          constructor
+          · rintro ⟨room, same⟩
+            exact ⟨room, (agree _ (by omega)).symm.trans same⟩
+          · rintro ⟨room, same⟩
+            exact ⟨room, (agree _ (by omega)).trans same⟩
+        have equivalent := (pending_false_iff left n i.val positive).trans
+          (partner.trans (pending_false_iff right n i.val positive').symm)
+        exact Bool.eq_iff_iff.mpr (by simpa using equivalent.not)
+    apply Fin.ext
+    simp [field, packDigit, age, flag]
+  unfold context
+  rw [funext sameField]
+
 /-- At a legal prefix, acceptance by the packed transition is exactly
 the nearest-copy check for the digit being appended. -/
 theorem move_isSome_iff (digits : ℕ → ℕ) (n : ℕ)
