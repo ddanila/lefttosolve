@@ -2217,6 +2217,10 @@ eight-pour paths at 2,876 to all configurations whose smallest vessel
 contains 710 through 719 units. The assembled upper bound now requires
 coverage for minima 1 through 709.
 
+[DepthEightReplay700.lean](DepthEightReplay700.lean) adds minima 700 through
+709. Append it after the high-range fragment. The remaining coverage is
+minima 1 through 699.
+
 [DepthEightGapWitness.lean](DepthEightGapWitness.lean) rules out diameter at
 most eight at total 29,984. Lean checked the witness `(23, 886, 948, 28127)`,
 which covers the common exception left by the three computational interval
