@@ -2243,3 +2243,8 @@ and the lemma that turns a successful classification into an obstruction
 once the two family soundness proofs are supplied. The target masks are in
 [the first family data module](depth-seven-family-one/DepthEightFamily0Data.lean)
 and [the second family data module](depth-seven-family-one/DepthEightFamily1Data.lean).
+
+[DepthEightGapCoverageComplete.lean](DepthEightGapCoverageComplete.lean)
+extends the Lean classification to every total from 22,688 through 165,318.
+For totals with no proper divisor above 2,876, the assembled theorem requires
+only the soundness of the two witness families.
