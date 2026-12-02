@@ -2260,3 +2260,8 @@ divisor above 2,876.
 first two Lean-verified branches for the eight-pour tail. They cover
 initial pours into the vessel with 607 units from the vessels with
 615 and 641 units. Four other initial pours remain to be checked.
+
+The eight-pour entries in the [symbolic certificate build list](depth-seven-family-one/modules.txt)
+include both checked root nodes and the first 352 checked nodes of the
+first witness family. The family soundness theorem requires all retained
+nodes to pass.
