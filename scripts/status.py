@@ -5,6 +5,9 @@
   python3 scripts/status.py --todo     # only the DO NOW list; exit status 3 when it is not empty
   python3 scripts/status.py --json     # the same data for scripts
 
+DO NOW also covers the local rules that need no network: the time box of the problem in progress and work
+committed to a parked problem, both read from PLAN.md.
+
 Read-only. Run it at the start of each session and whenever a problem is finished (GOAL.md).
 """
 import argparse
@@ -146,6 +149,107 @@ def fork_head(pr):
     return fields[0] if result.returncode == 0 and len(fields) == 2 and fields[1] == ref else None
 
 
+def refresh_count(number):
+    """Empty commits on the pull request: commits whose tree equals the previous commit's tree.
+
+    Counted from the branch itself, so the wording of the commit message does not matter. None when GitHub
+    does not answer.
+    """
+    commits = gh('api', f'repos/{UPSTREAM}/pulls/{number}/commits?per_page=100')
+    if not isinstance(commits, list):
+        return None
+    trees = [c['commit']['tree']['sha'] for c in commits]
+    return sum(1 for before, after in zip(trees, trees[1:]) if before == after)
+
+
+def refresh_allowed(pr, health):
+    """GOAL.md: one refresh per pull request; another only when the frontier is within a day of it."""
+    count = pr.get('refreshes')
+    if count is None:  # GitHub did not answer: fall back to the head commit's message
+        return not pr.get('rescan_requested')
+    if count == 0:
+        return True
+    frontier, rate = health.get('frontier'), health.get('merge_rate')
+    near = bool(frontier and rate) and pr['number']-frontier <= 24*rate
+    return near and pr.get('head_age_minutes', 0) > 360
+
+
+PLAN = ROOT/'PLAN.md'
+STAMP = r'(\d{4}-\d{2}-\d{2} \d{2}:\d{2})'
+
+
+def section(text, title):
+    """The body of one '## title' section of PLAN.md, up to the next heading of any level."""
+    match = re.search(rf'^## {re.escape(title)}\n(.*?)(?=^#{{2,3}} |\Z)', text, re.S | re.M)
+    return match.group(1) if match else ''
+
+
+def stamp(pattern, entry):
+    match = re.search(pattern+r':\s*'+STAMP, entry)
+    return dt.datetime.strptime(match.group(1), '%Y-%m-%d %H:%M').replace(tzinfo=dt.timezone.utc) if match else None
+
+
+def box_actions(text, at):
+    """Time-box checks on the 'In progress' section of PLAN.md (GOAL.md, 'While proving')."""
+    entries = [line for line in section(text, 'In progress').splitlines()
+               if re.match(r'(- )?\*\*.+? — ', line)]
+    actions = []
+    if len(entries) > 1:
+        actions.append(f'PLAN.md lists {len(entries)} problems in progress. Only one is allowed: move filed ones to '
+                       '"Waiting on the platform" and park the rest')
+    for entry in entries:
+        name = re.match(r'(?:- )?\*\*(.+?) — ', entry).group(1)
+        start, end = stamp('Started', entry), stamp('Box ends', entry)
+        if not start or not end:
+            actions.append(f'{name}: write "Started: YYYY-MM-DD HH:MM UTC" and "Box ends: YYYY-MM-DD HH:MM UTC" in its '
+                           'PLAN.md entry before any more proof work')
+            continue
+        answer = re.search(r'Half-time answer[^:]*:\s*([^.…\[]\S)', entry)
+        if at > end:
+            actions.append(f'TIME BOX OVER for {name} (it ended {age(end.isoformat(), at)} ago): write down the one '
+                           'obstacle, move it to "Parked" in PLAN.md and stop work on it')
+        elif at > start+(end-start)/2 and not answer:
+            actions.append(f'HALF-TIME ANSWER due for {name}: write in its PLAN.md entry whether there is a route to a '
+                           'single proof file inside the checker limits. If not, park it now')
+    return actions
+
+
+def parked_actions(text, hours=3):
+    """Parked means stopped: flag proof work committed to a problem while PLAN.md listed it as parked."""
+    parked = set(re.findall(r'^\| \[[^\]]+\]\(problems/([^/)]+)/', section(text, 'Parked'), re.M))
+    if not parked:
+        return []
+    try:
+        log = subprocess.run(['git', 'log', f'--since={hours}.hours', '--name-only', '--format=#%H', '--', 'problems'],
+                             capture_output=True, text=True, timeout=60, cwd=ROOT).stdout
+    except (subprocess.TimeoutExpired, OSError):
+        return []
+    counts, newest, commit = {}, {}, None
+    for line in log.splitlines():
+        if line.startswith('#'):
+            commit, seen = line[1:], set()
+            continue
+        parts = line.split('/')
+        if len(parts) < 3 or parts[1] not in parked or parts[-1] == 'README.md' or parts[1] in seen:
+            continue
+        seen.add(parts[1])
+        counts[parts[1]] = counts.get(parts[1], 0)+1
+        newest.setdefault(parts[1], commit)
+    actions = []
+    for name, commit in sorted(newest.items()):
+        then = subprocess.run(['git', 'show', f'{commit}:PLAN.md'], capture_output=True, text=True, cwd=ROOT).stdout
+        if f'](problems/{name}/' in section(then, 'Parked'):
+            actions.append(f'STOP work on {name}: PLAN.md lists it as parked and it got {counts[name]} commits in the '
+                           f'last {hours} hours. Parked means stopped; resuming needs a new idea written in PLAN.md and a '
+                           'new time box (GOAL.md)')
+    return actions
+
+
+def plan_actions(at):
+    text = PLAN.read_text() if PLAN.exists() else ''
+    return box_actions(text, at)+parked_actions(text)
+
+
 def advice(pr, rivals, merging, at, health=None):
     phase, _ = pr_outcome(pr)
     if phase == 'rival_merged_first':
@@ -190,12 +294,13 @@ def do_now(open_prs, health, watched=()):
                 or pr['next'].startswith('Declined'):
             actions.append(f'#{pr["number"]} {pr["id"]}: {pr["next"]}')
         elif (pr['ci'] == 'no CI result' and pr.get('head_age_minutes', 0) > 60
-              and not pr.get('head_warning') and not pr.get('rescan_requested')):
+              and not pr.get('head_warning') and refresh_allowed(pr, health)):
             # The merger gives a verdict only to a finished check. A head with no check an hour after it was
             # pushed will not get one by waiting (2026-11-30: #101688 and #81205 merged 11 minutes after one push).
             actions.append(f'PUSH ONCE to #{pr["number"]} {pr["id"]}: its head is {pr["head_age_minutes"]//60}h old and '
                            'has no check, so the merger has nothing to give a verdict to. One empty commit starts the '
-                           'check. Only one machine should push; a second push cancels the running check')
+                           f'check ({pr.get("refreshes") or 0} refreshes so far; record the new count in PLAN.md). '
+                           'Only one machine should push; a second push cancels the running check')
     # Pushes first: each one takes a minute and starts a check that needs time before the merger arrives.
     return sorted(actions, key=lambda text: not text.startswith('PUSH ONCE'))
 
@@ -285,6 +390,7 @@ def collect():
                                        if same and not pr_modifies(pr) else advice(pr, rivals, merging, at, health))))
         entry = data['open'][-1]
         if entry['ci'] == 'no CI result' and entry['head_age_minutes'] > 60:
+            entry['refreshes'] = refresh_count(pr['number'])
             fork_sha = fork_head(pr)
             if not fork_sha:
                 entry['head_warning'] = 'could not verify the fork branch'
@@ -309,6 +415,7 @@ def collect():
                                      updated=age(info['updated_utc'], at)+' ago', reason=info.get('reason'),
                                      url=info.get('url')))
     data['do_now'] = do_now(data['open'], health, {w['id'] for w in data['watchers'] if w['running']})
+    data['do_now'] += plan_actions(at)
     return data
 
 
@@ -351,7 +458,8 @@ def show(data, todo_only=False):
         return
     print(f'OPEN PULL REQUESTS ({len(data["open"])})' if data['open_reachable'] else 'OPEN PULL REQUESTS: not reachable')
     for pr in data['open']:
-        print(f'  #{pr["number"]} {pr["id"]} [{pr["kind"]}] open {pr["age"]}; CI: {pr["ci"]}')
+        refreshes = f'; refreshes: {pr["refreshes"]}' if pr.get('refreshes') is not None else ''
+        print(f'  #{pr["number"]} {pr["id"]} [{pr["kind"]}] open {pr["age"]}; CI: {pr["ci"]}{refreshes}')
         if pr['verdict']:
             print(f'      bot: {pr["verdict"]}')
         if pr['rivals']:

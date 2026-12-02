@@ -15,7 +15,7 @@ python3 scripts/status.py --todo
 1. **Do everything it lists under DO NOW**, in order, before any proof work. These are actions with a clock on them: a finished proof without a pull request, a merged statement, a failed check.
 2. **Then** continue the one problem in progress.
 
-Run it at the start of a session, before starting a new problem, after finishing one, and at least every two hours during proof work. It exits with status 3 while DO NOW is not empty. Proof work feels like progress, but a finished proof that is not filed earns nothing and loses its place every hour.
+Run it at the start of a session, before starting a new problem, after finishing one, and at least every two hours during proof work. It exits with status 3 while DO NOW is not empty. Proof work feels like progress, but a finished proof that is not filed earns nothing and loses its place every hour. DO NOW also lists an overrun time box, a missing half-time answer and commits to a parked problem, read from PLAN.md.
 
 ## The loop
 

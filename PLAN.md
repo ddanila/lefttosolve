@@ -40,7 +40,9 @@ Nothing. "Ready" in [CANDIDATES.md](CANDIDATES.md) is empty, so the next task is
 
 Use this form for the one problem in progress:
 
-> **A…… — one-line state.** Started: date and time UTC. Box ends: date and time UTC. Half-time answer (route to a single file inside the checker limits): …. [Notes](problems/…/README.md).
+> **A…… — one-line state.** Started: 2026-12-02 14:00 UTC. Box ends: 2026-12-03 14:00 UTC. Half-time answer: …. [Notes](problems/…/README.md).
+
+Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.py --todo` reads them and lists an overrun box, a missing half-time answer (is there a route to a single file inside the checker limits?) and commits to a parked problem under DO NOW.
 
 ### Candidates with active work
 
