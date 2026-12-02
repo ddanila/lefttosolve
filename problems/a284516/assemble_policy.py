@@ -1,12 +1,13 @@
 """Assemble the domain, override policy and conditional coverage theorem."""
 
 import argparse
+from base64 import b64encode
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
 from struct import iter_unpack
 
-from assemble_restricted import SOURCE, assemble, remove_sections, strip_imports
+from assemble_restricted import SOURCE, assemble, decode, remove_sections, strip_imports
 from export_reset_policy import emit, emit_chunks
 from pack_closure_indexes import pack_word_blocks, pack_words
 
@@ -32,7 +33,8 @@ def policy_source(policy, block_rows):
     return checker, strip_imports(codec) + "\nend PackedClosureIndexes", strip_imports(encoded.getvalue())
 
 
-def assemble_policy(domain, policy, *, domain_words=None, domain_ops=None, policy_rows=None):
+def assemble_policy(domain, policy, *, domain_words=None, domain_ops=None, domain_rows=None,
+                    policy_rows=None):
     base = remove_sections(assemble(domain, packed=True), [
         ("theorem restrictedRounds_inclusion", "def verifyRestrictedStart"),
         ("def finishRestricted", "end Replay"),
@@ -43,10 +45,16 @@ def assemble_policy(domain, policy, *, domain_words=None, domain_ops=None, polic
     base = base[:base.index("namespace A284516Certificate")].rstrip()
     checker, codec, encoded_policy = policy_source(policy, policy_rows)
     base = base.replace("end CertificateReset", checker + "end CertificateReset", 1)
-    words = tuple(word for (word,) in iter_unpack("<H", domain.read_bytes()))
-    encoded_domain = (streamed_domain_source(words, domain_ops) if domain_ops is not None
-                      else domain_source(words, domain_words))
-    return "\n\n".join((base, codec, encoded_policy, conclusion(encoded_domain)))
+    raw = domain.read_bytes()
+    if domain_rows is not None:
+        encoded_domain = bit_domain_source(*decode(raw), domain_rows)
+        main = conclusion(encoded_domain, use_word_decoder=False)
+    else:
+        words = tuple(word for (word,) in iter_unpack("<H", raw))
+        encoded_domain = (streamed_domain_source(words, domain_ops) if domain_ops is not None
+                          else domain_source(words, domain_words))
+        main = conclusion(encoded_domain)
+    return "\n\n".join((base, codec, encoded_policy, main))
 
 
 def domain_source(words, block_words):
@@ -85,10 +93,75 @@ def domain : Option (Tables × Nat) := do
   decodeDomain words.toList'''
 
 
-def conclusion(encoded_domain):
-    return r'''namespace A284516PolicyAssembly
-open DiagramPreimage DiagramPreimage.Replay CertificateReset
+def bit_domain_source(layers, root, block_rows):
+    declarations = ["""
+private def readFields (base : Nat) : Nat → Nat → Nat → List Nat → List Nat × Nat
+  | 0, _, data, _ => ([], data)
+  | width + 1, mask, data, prior =>
+    let changed := mask % 2 == 1
+    let value := if changed then data % base else prior.headD 0
+    let next := if changed then data / base else data
+    let (tail, rest) := readFields base width (mask / 2) next prior.tail
+    (value :: tail, rest)
 
+private def readRows (width base : Nat) : Nat → Nat → List Nat → Array Row → Array Row
+  | 0, _, _, rows => rows
+  | count + 1, data, prior, rows =>
+    let marker := 2 ^ width
+    let (row, rest) := readFields base width ((data / 2) % marker) (data / (2 * marker))
+      (if data % 2 = 1 then prior else [])
+    readRows width base count rest row (rows.push row.toArray)
+
+private def readBlock (width bits count : Nat) (payload : String) : Option (Array Row) := do
+  let data ← PackedClosureIndexes.decodeLittleEndian payload
+  return readRows width (2 ^ bits) count data [] #[]
+"""]
+    previous_count = 1
+    for depth, layer in enumerate(layers):
+        width = 2 * depth + 3
+        child_bits = previous_count.bit_length()
+        names = []
+        for offset in range(0, len(layer), block_rows):
+            rows = layer[offset:offset + block_rows]
+            name = f"rows{depth}_{offset // block_rows}"
+            names.append(name)
+            payload = pack_domain_rows(rows, width, child_bits)
+            declarations.append(
+                f'def {name} (_ : Unit) := readBlock {width} {child_bits} {len(rows)} "{payload}"')
+        declarations.append(f'def layer{depth} : List (Unit → Option (Array Row)) := [{", ".join(names)}]')
+        previous_count = len(layer)
+    names = ", ".join(f"layer{i}" for i in range(len(layers)))
+    declarations.append(f'''
+def domain : Option (Tables × Nat) := do
+  let layers ← [{names}].mapM fun blocks =>
+    blocks.foldlM (fun acc block => (block ()).map (acc ++ ·)) #[]
+  return (layers.toArray, {root})''')
+    return "\n".join(declarations)
+
+
+def pack_domain_rows(rows, width, child_bits):
+    previous = (0,) * width
+    data = used = 0
+    for row in rows:
+        differing = [[i for i, (child, old) in enumerate(zip(row, reference)) if child != old]
+                     for reference in ((0,) * width, previous)]
+        tag = int(len(differing[1]) < len(differing[0]))
+        changed = differing[tag]
+        mask = sum(1 << i for i in changed)
+        data |= (tag + 2 * mask) << used
+        used += width + 1
+        for field in changed:
+            data |= row[field] << used
+            used += child_bits
+        previous = row
+    return b64encode(data.to_bytes((used + 7) // 8, "little")).decode("ascii")
+
+
+def conclusion(encoded_domain, *, use_word_decoder=True):
+    header = """namespace A284516PolicyAssembly
+open DiagramPreimage DiagramPreimage.Replay CertificateReset
+"""
+    word_decoder = """
 private def decodeDomain (words : List Nat) : Option (Tables × Nat) := do
   let mut remaining := words
   let mut tables := #[]
@@ -105,8 +178,8 @@ private def decodeDomain (words : List Nat) : Option (Tables × Nat) := do
   match remaining with
   | [root] => some (tables, root)
   | _ => none
-
-''' + encoded_domain + r'''
+"""
+    return header + (word_decoder if use_word_decoder else "") + "\n" + encoded_domain + r'''
 
 def accept : Option (Tables × Nat) → Option PolicyDiagram → Bool
   | some (tables, root), some policy => checkPolicyTables tables root policy
@@ -142,11 +215,14 @@ if __name__ == "__main__":
     domain_blocks = parser.add_mutually_exclusive_group()
     domain_blocks.add_argument("--domain-words", type=int, help="domain words per independent block")
     domain_blocks.add_argument("--domain-ops", type=int, help="domain compression operations per streamed block")
+    domain_blocks.add_argument("--domain-rows", type=int, help="domain rows per fixed-width bit-packed block")
     parser.add_argument("--policy-rows", type=int, help="policy rows per compression block")
     args = parser.parse_args()
     for flag, size in (("--domain-words", args.domain_words), ("--domain-ops", args.domain_ops),
+                       ("--domain-rows", args.domain_rows),
                        ("--policy-rows", args.policy_rows)):
         if size is not None and size < 1:
             parser.error(f"{flag} must be positive")
     print(assemble_policy(args.domain, args.policy, domain_words=args.domain_words, domain_ops=args.domain_ops,
+                          domain_rows=args.domain_rows,
                           policy_rows=args.policy_rows))

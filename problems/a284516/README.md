@@ -2012,3 +2012,12 @@ was discarded. Neither the higher-budget `cbv` run nor the
 kernel-only `decide` run returned a proof. The blocker is the
 concrete reduction, with a verified conditional theorem and
 an executable check already in place.
+
+`assemble_policy.py --domain-rows 32` uses fixed-width child
+references and a per-row mask for changes from zero or from
+the preceding row. It generates a 499,381-byte assembly without
+LZ decoding for the domain. Executable Lean reconstructed every
+native row and the root exactly. A kernel probe decoded the
+first 32 rows of layer five in 46.51 seconds, including the
+assembly's elaboration, under the memory cap. The full domain,
+policy, and closure Boolean still need a kernel check.

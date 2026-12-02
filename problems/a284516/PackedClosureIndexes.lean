@@ -80,6 +80,10 @@ def decodePackedWords (payload : String) : Option (List Nat) := do
   let words ← decodePackedWordsFrom #[] payload
   return words.toList
 
+def decodeLittleEndian (payload : String) : Option Nat := do
+  let bytes ← base64 payload.toList []
+  return bytes.foldr (fun byte value => byte + 256 * value) 0
+
 private def readSlots : Nat → List Nat → PairIndex → Option (PairIndex × List Nat)
   | 0, words, slots => some (slots, words)
   | _ + 1, [], _ => none
