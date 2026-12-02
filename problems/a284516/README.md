@@ -1605,3 +1605,12 @@ against the checkpoint size before replay. The 284,132-byte module
 compiled under the cap, and Lean checked a base64-encoded merge
 end to end, rejection of a wrong checkpoint size, and decoding
 of the final exported chunk.
+
+An optional third output, `check_reset --export-reset-words WORDS MERGES COVER`,
+records the 19,490 retained cover boxes as absolute replay indices.
+The native run again verified live-set coverage and reproduced the
+word and merge streams byte for byte. The cover stream is 57,594
+bytes of unsigned varints with SHA-256
+`b2a73f8503f7617bf713b03fc54086cc4b3b7475481233ff319befe520a1cab7`.
+Lean's `selectBoxes` rejects out-of-range indices, and its membership
+theorem lets the chosen boxes inherit the witnesses of the replay array.

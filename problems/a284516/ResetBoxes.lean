@@ -278,6 +278,37 @@ theorem MergeChunk.run_sound (chunk : MergeChunk) (words : List (List (Fin 10)))
   | some tokens =>
     exact replayMergeChunk_sound words start result tokens witnesses (by simpa [decoded] using pass)
 
+/-- Retrieve the boxes used by the final cover, rejecting any invalid index. -/
+def selectBoxes (boxes : Array BoxRows) (indices : List Nat) : Option (List BoxRows) :=
+  indices.mapM fun index => boxes[index]?
+
+theorem selectBoxes_mem (boxes : Array BoxRows) (indices : List Nat) (selected : List BoxRows)
+    (pass : selectBoxes boxes indices = some selected) : ∀ box ∈ selected, box ∈ boxes := by
+  induction indices generalizing selected with
+  | nil =>
+    change some [] = some selected at pass
+    cases pass
+    simp
+  | cons index rest ih =>
+    simp only [selectBoxes, List.mapM_cons] at pass
+    change (do
+      let first ← boxes[index]?
+      let tail ← selectBoxes boxes rest
+      pure (first :: tail)) = some selected at pass
+    cases found : boxes[index]? with
+    | none => simp [found] at pass
+    | some first =>
+      cases tail : selectBoxes boxes rest with
+      | none => simp [found, tail] at pass
+      | some kept =>
+        simp only [found, tail] at pass
+        change some (first :: kept) = some selected at pass
+        cases pass
+        intro box member
+        rcases List.mem_cons.mp member with rfl | inTail
+        · exact Array.mem_iff_getElem?.mpr ⟨index, found⟩
+        · exact ih kept tail box inTail
+
 /-- Test product containment one field at a time. -/
 def contains (outer inner : Box) : Nat → Bool
   | 0 => true
