@@ -2301,7 +2301,7 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 1,056 nodes of the second upper-range family also passed Lean.
+The first 1,088 nodes of the second upper-range family also passed Lean.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
@@ -2369,3 +2369,8 @@ gives the mask for the whole row. If that union covers the row, the
 existing replay soundness theorem supplies an eight-pour bound for each
 configuration in it. Append the fragment after the definitions and
 soundness lemmas in DepthEightMixedCompact700.lean.
+
+The dictionary also exposes 50 independently seekable blocks with at
+most 4,096 keys each. A compiled Lean comparison checked that
+concatenating all decoded blocks gives exactly the same ordered list
+as decoding the full stream from the start.
