@@ -186,8 +186,16 @@ private def readIndexBlock (length blockIndex : Nat) (block : ByteChunks) : Opti
   decodeDictionaryBlock (min {width} (length - {width} * blockIndex))
     codeTree (block ()) readDictionary
 
+private def packedLengths : List Nat := [{counts}]
+
+private def readPackedBlock (index number : Nat) : Option PairIndex := do
+  let length ← packedLengths[index]?
+  let blocks ← packedIndexes[index]?
+  let block ← blocks[number]?
+  readIndexBlock length number block
+
 private def decoded : Option (Array PairIndex) := do
-  let indexes ← ([{counts}].zip packedIndexes).mapM fun (length, blocks) =>
+  let indexes ← (packedLengths.zip packedIndexes).mapM fun (length, blocks) =>
     blocks.zipIdx.foldlM (fun rows (block, i) => do
       let tail ← readIndexBlock length i block
       return rows ++ tail) #[]

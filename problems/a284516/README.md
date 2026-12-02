@@ -1435,3 +1435,10 @@ it has 64 slots. The single-threaded run took 117.08 seconds at
 block-size check without names also passed in 118.27 seconds.
 These runs verify block selection and decoding in the assembled
 file. They do not yet check the block's outgoing transitions there.
+
+The dictionary assembly now exposes a selective block reader.
+The kernel checked the outgoing transitions of the top block for
+digit nine, using the packed diagram and the independently decoded
+lower block. That probe occupies 523,343 bytes including its test
+and checked in 55.41 seconds at 3,260,396 KiB peak RSS. The same
+approach is being tested on 16 slots of a middle-layer block.
