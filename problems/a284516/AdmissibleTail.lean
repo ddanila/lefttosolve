@@ -98,4 +98,52 @@ theorem complete (terms : ℕ → ℕ) (n : ℕ) (nonempty : 0 < n)
       rw [beginTail, after _ (by omega), Nat.add_sub_cancel_left]
       exact wordAt_of_segment digits bounded _ _ _ (word j)
 
+/-- Replace a term after the initial one and retain a legal full
+sequence whenever the replacement has a compatible digit witness. -/
+theorem complete_candidate (terms : ℕ → ℕ) (admissible : Admissible terms)
+    (n candidate : ℕ) (afterFirst : 0 < n) (positive : 0 < candidate)
+    (fresh : ∀ i < n, terms i ≠ candidate)
+    (digits : ℕ → ℕ) (legal : LocalDigits.LeastCopy digits)
+    (written : ∀ i < n, WordAt digits (boundary terms i) (decimal (terms i)))
+    (candidateAt : WordAt digits (boundary terms n) (decimal candidate))
+    (next : digits (boundary terms n + (decimal candidate).length) ≠ 0)
+    (frequent : ∀ bound, ∃ i ≥ bound, digits i ≠ 0) :
+    ∃ extension, Admissible extension ∧ (∀ i < n, extension i = terms i) ∧
+      extension n = candidate := by
+  let replaced (i : ℕ) := if i < n then terms i else candidate
+  have keep (i : ℕ) (hi : i < n) : replaced i = terms i := if_pos hi
+  have atN : replaced n = candidate := if_neg (Nat.lt_irrefl n)
+  have sameBoundary (i : ℕ) (hi : i ≤ n) : boundary replaced i = boundary terms i :=
+    boundary_congr replaced terms i (fun j hj => keep j (Nat.lt_of_lt_of_le hj hi))
+  have nextBoundary : boundary replaced (n + 1) = boundary terms n + (decimal candidate).length := by
+    rw [boundary_succ, sameBoundary n le_rfl, atN]
+  have result := complete replaced (n + 1) (by omega) ((keep 0 afterFirst).trans admissible.1)
+    ?_ ?_ digits legal ?_ (nextBoundary.symm ▸ next) frequent
+  · obtain ⟨extension, legalExtension, agrees⟩ := result
+    exact ⟨extension, legalExtension, fun i hi => (agrees i (by omega)).trans (keep i hi),
+      (agrees n (by omega)).trans atN⟩
+  · intro i hi
+    by_cases earlier : i < n
+    · exact (keep i earlier).symm ▸ admissible.2.1 i
+    · have eq : i = n := by omega
+      exact eq.symm ▸ (atN.symm ▸ positive)
+  · intro i hi j hj same
+    by_cases ib : i < n <;> by_cases jb : j < n
+    · exact admissible.2.2.1 ((keep i ib).symm.trans (same.trans (keep j jb)))
+    · have eq : j = n := by omega
+      subst j
+      exact (fresh i ib ((keep i ib).symm.trans (same.trans atN))).elim
+    · have eq : i = n := by omega
+      subst i
+      exact (fresh j jb ((keep j jb).symm.trans (same.symm.trans atN))).elim
+    · omega
+  · intro i hi
+    rw [sameBoundary i (by omega)]
+    by_cases earlier : i < n
+    · rw [keep i earlier]
+      exact written i earlier
+    · have eq : i = n := by omega
+      subst i
+      rwa [atN]
+
 end AdmissibleTail

@@ -107,6 +107,34 @@ theorem prependZeros_legal (digits : ℕ → ℕ) (count : ℕ) (enough : 2 ≤ 
         simp only [Nat.dist] at bound ⊢
         omega
 
+/-- Dropping an initial zero block preserves legality when the
+first retained digit is nonzero. -/
+theorem dropZeros_legal (digits : ℕ → ℕ) (count : ℕ)
+    (legal : LeastCopy digits) (padding : ∀ i < count, digits i = 0)
+    (first : digits count ≠ 0) : LeastCopy (fun i => digits (count + i)) := by
+  intro i
+  have original := legal (count + i)
+  refine ⟨original.1, ⟨?_, ?_⟩⟩
+  · obtain ⟨j, different, same, distance⟩ := original.2.1
+    have retained : count ≤ j := by
+      by_contra outside
+      have zero := (padding j (by omega)).symm.trans same
+      have index : i ≠ 0 := by
+        intro atStart
+        subst i
+        exact first (by simpa using zero.symm)
+      unfold Nat.dist at distance
+      omega
+    refine ⟨j - count, by omega, ?_, ?_⟩
+    · change digits (count + (j - count)) = _
+      rwa [show count + (j - count) = j by omega]
+    · change Nat.dist i (j - count) = digits (count + i) + 1
+      unfold Nat.dist at distance ⊢
+      omega
+  · rintro distance ⟨j, different, same, rfl⟩
+    have bound := original.2.2 ⟨count + j, by omega, same, rfl⟩
+    simpa [Nat.dist, Nat.add_sub_add_left] using bound
+
 /-- Prepending ten zeros puts the original start at a reset boundary. -/
 theorem reset_word_of_padded_stream (bytes : ByteArray) (accepted : check bytes = true)
     (digits : ℕ → ℕ) (legal : LeastCopy digits) (n : ℕ) :

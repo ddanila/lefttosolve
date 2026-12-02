@@ -805,3 +805,10 @@ witness has a nonzero next digit and arbitrarily late nonzero
 digits. The new terms can all be longer than every prefix term,
 and their boundaries recover the original digit witness. Lean
 checked the completion theorem with only standard axioms.
+
+Lean proves that removing a leading zero block preserves legality
+when the first retained digit is nonzero. It also verifies candidate
+replacement at any term boundary after the initial one. An unused
+positive candidate with a compatible legal witness, a nonzero
+following digit, and arbitrarily late nonzero digits extends to an
+admissible sequence agreeing with the earlier terms.
