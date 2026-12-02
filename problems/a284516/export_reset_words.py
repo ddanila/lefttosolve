@@ -1,4 +1,4 @@
-"""Render a binary A284516 reset-word certificate as Lean source."""
+"""Render a binary A284516 reset-word or merge certificate as Lean source."""
 
 import argparse
 from base64 import b64encode
@@ -69,11 +69,52 @@ def words : Option (List (List (Fin 10))) := do
     print("\nend A284516ResetWords")
 
 
+def emit_merges(data, first_index, block_steps):
+    """Split only after a complete triple and label each block with its starting index."""
+    print("import PackedClosureIndexes\nimport ResetBoxes\n\nnamespace A284516ResetMerges\n")
+    print('''private def read (next : Nat) (payload : String) : Option (List ResetBoxes.MergeStep) := do
+  let tokens ← PackedClosureIndexes.decodeVarints payload
+  ResetBoxes.decodeMergeSteps next tokens
+''')
+    names = []
+
+    def emit_chunk(payload):
+        name = f"chunk{len(names)}"
+        names.append(name)
+        encoded = b64encode(payload).decode("ascii")
+        print(f'def {name} (_ : Unit) := read {first_index} "{encoded}"')
+
+    start = count = 0
+    for end, byte in enumerate(data, 1):
+        if byte >= 128:
+            continue
+        count += 1
+        if count == 3 * block_steps:
+            emit_chunk(data[start:end])
+            start = end
+            first_index += block_steps
+            count = 0
+    if count % 3 or (data and data[-1] >= 128):
+        raise ValueError("truncated reset merge triple")
+    if start < len(data):
+        emit_chunk(data[start:])
+    print("\ndef chunks : Array (Unit → Option (List ResetBoxes.MergeStep)) := #[")
+    print(",\n".join(names))
+    print("]\n\nend A284516ResetMerges")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("certificate", type=Path)
-    parser.add_argument("--chunk-tokens", type=int)
+    parser.add_argument("--chunk-tokens", type=int, help="word tokens or whole merge triples per chunk")
+    parser.add_argument("--merge-start", type=int, help="first merge index for a merge trace")
     args = parser.parse_args()
     if args.chunk_tokens is not None and args.chunk_tokens < 1:
         parser.error("--chunk-tokens must be positive")
-    emit(args.certificate.read_bytes(), args.chunk_tokens)
+    data = args.certificate.read_bytes()
+    if args.merge_start is None:
+        emit(data, args.chunk_tokens)
+    elif args.merge_start < 0:
+        parser.error("--merge-start must be nonnegative")
+    else:
+        emit_merges(data, args.merge_start, args.chunk_tokens or 128)

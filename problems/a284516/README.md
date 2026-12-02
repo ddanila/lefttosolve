@@ -1539,3 +1539,13 @@ distances from the next assigned index to the input boxes. The initial
 indices follow the retained suffix-tree words, with the empty word first
 if retained. The 193,385-byte merge file has SHA-256
 `77a135e116d1efd93cbfb291717ab80fb343e885af3c5b0a1722015ede61473c`.
+
+`python3 export_reset_words.py MERGES --merge-start 49709` renders
+the trace as a Lean module with 237 separately named chunks, each
+containing up to 128 complete triples. `decodeMergeSteps` checks the
+coordinate and both backward distances before converting them to
+absolute indices. The generated module is 270,368 bytes. A kernel
+test decoded the final chunk to 11 steps in 4.77 seconds at
+6,793,108 KiB peak RSS. Reducing through the full array to select
+that chunk was stopped after 82 seconds, so the test used its
+named definition directly.

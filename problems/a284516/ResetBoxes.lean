@@ -111,6 +111,19 @@ structure MergeStep where
   left : Nat
   right : Nat
 
+/-- Decode triples starting at the index of the first new box. -/
+def decodeMergeSteps (next : Nat) (tokens : List Nat) : Option (List MergeStep) :=
+  go next tokens []
+where
+  go (next : Nat) (tokens : List Nat) (steps : List MergeStep) : Option (List MergeStep) :=
+    match tokens with
+    | [] => some steps.reverse
+    | coordinate :: left :: right :: rest =>
+      if coordinate < 10 && 0 < left && left ≤ next && 0 < right && right ≤ next then
+        go (next + 1) rest (⟨coordinate, next - left, next - right⟩ :: steps)
+      else none
+    | _ => none
+
 def MergeStep.run (step : MergeStep) (boxes : Array Box) : Option (Array Box) := do
   let left ← boxes[step.left]?
   let right ← boxes[step.right]?
