@@ -2235,3 +2235,11 @@ computational interval checks leave only 22,843.
 [DepthEightScalingException.lean](DepthEightScalingException.lean) covers
 this total with the Lean-checked state `(344, 380, 911, 21208)`.
 The two interval families still need Lean proofs.
+
+[DepthEightGapCoverage.lean](DepthEightGapCoverage.lean) checks whether each
+total belongs to either witness family, equals 22,843, or scales from a
+smaller total above 2,876. Lean verified the first block, 22,688–22,943,
+and the lemma that turns a successful classification into an obstruction
+once the two family soundness proofs are supplied. The target masks are in
+[the first family data module](depth-seven-family-one/DepthEightFamily0Data.lean)
+and [the second family data module](depth-seven-family-one/DepthEightFamily1Data.lean).
