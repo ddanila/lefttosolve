@@ -225,6 +225,24 @@ def checkRowCoverage (refs : List Nat) (offset : Nat) (slots : PairIndex) : Bool
     (slots[i].isEmpty || refs.contains (offset + i.val)) &&
       slots[i].all refs.contains
 
+private theorem coveredRow_agrees (tables : Tables) (lookup : Nat → Nat → Nat)
+    (depth offset : Nat) (slots : PairIndex) (rows : List Nat)
+    (rowCoverage : checkRowCoverage rows offset slots = true)
+    (rowAgree : ∀ ref ∈ rows, ∀ field, lookup ref field = tables.child depth ref field) :
+    ∀ (i : Fin slots.size) (target : Nat), target ∈ slots[i] →
+      ∀ ref, ref = offset + i.val ∨ ref = target →
+        ∀ field : Nat, lookup ref field = tables.child depth ref field := by
+  intro i target member ref used field
+  have row := (List.all_eq_true.mp rowCoverage) i (List.mem_finRange i)
+  simp only [Bool.and_eq_true, Bool.or_eq_true] at row
+  rcases used with rfl | rfl
+  · rcases row.1 with empty | inRows
+    · have cleared : slots[i] = [] := List.isEmpty_iff.mp empty
+      simp [cleared] at member
+    · exact rowAgree _ (List.contains_iff_mem.mp inRows) field
+  · exact rowAgree _ (List.contains_iff_mem.mp ((List.all_eq_true.mp row.2) ref member)) field
+
+
 theorem checkSlots_from_local (tables : Tables) (lookup : Nat → Nat → Nat) (chosen : Fin 10)
     (localLower lower : Nat → Nat → Bool) (depth offset : Nat) (slots : PairIndex)
     (rows children : List Nat)
@@ -250,15 +268,35 @@ theorem checkSlots_from_local (tables : Tables) (lookup : Nat → Nat → Nat) (
         rcases atField with zero | present
         · exact False.elim (nonzero (beq_iff_eq.mp zero))
         · exact childAgree _ (List.contains_iff_mem.mp present) target
-  · intro i target member ref used field
-    have row := (List.all_eq_true.mp rowCoverage) i (List.mem_finRange i)
-    simp only [Bool.and_eq_true, Bool.or_eq_true] at row
-    rcases used with rfl | rfl
-    · rcases row.1 with empty | inRows
-      · have cleared : slots[i] = [] := List.isEmpty_iff.mp empty
-        simp [cleared] at member
-      · exact rowAgree _ (List.contains_iff_mem.mp inRows) field
-    · exact rowAgree _ (List.contains_iff_mem.mp ((List.all_eq_true.mp row.2) ref member)) field
+  · exact coveredRow_agrees tables lookup depth offset slots rows rowCoverage rowAgree
+
+/-- A sparse lower index only has to justify positive hits. Missing entries
+cause the local check to fail, so there is no separate coverage check. -/
+theorem checkSlots_from_local_subset (tables : Tables) (lookup : Nat → Nat → Nat)
+    (chosen : Fin 10) (localLower lower : Nat → Nat → Bool)
+    (depth offset : Nat) (slots : PairIndex) (rows : List Nat)
+    (rowCoverage : checkRowCoverage rows offset slots = true)
+    (rowAgree : ∀ ref ∈ rows, ∀ field, lookup ref field = tables.child depth ref field)
+    (childSound : ∀ child target, localLower child target = true → lower child target = true)
+    (accepted : checkSlotsWith lookup chosen localLower depth offset slots = true) :
+    checkSlots tables chosen lower depth offset slots = true := by
+  rw [← checkSlotsWith_eq tables lookup chosen lower depth offset slots]
+  · unfold checkSlotsWith at accepted ⊢
+    apply List.all_eq_true.mpr
+    intro i hi
+    have oldSource := (List.all_eq_true.mp accepted) i hi
+    apply List.all_eq_true.mpr
+    intro target ht
+    have oldTarget := (List.all_eq_true.mp oldSource) target ht
+    apply List.all_eq_true.mpr
+    intro field hf
+    have oldField := (List.all_eq_true.mp oldTarget) field hf
+    cases step : digitFieldMap chosen depth field with
+    | none => rfl
+    | some output =>
+      simp only [step, Bool.or_eq_true] at oldField ⊢
+      exact oldField.imp id (childSound _ _)
+  · exact coveredRow_agrees tables lookup depth offset slots rows rowCoverage rowAgree
 
 /-- Store the length separately so lookup can skip a block without loading its rows. -/
 structure RowBlock where
@@ -402,6 +440,22 @@ theorem checkLowerAgreement_sound (before after : List PairIndex) (block : PairI
   have row := beq_iff_eq.mp ((List.all_eq_true.mp accepted) slot member)
   rw [row]
   simp only [containsChunk, chunkedRow_at before after block slot inside]
+
+/-- A fragment can retain only the targets its checked transitions need. -/
+def checkLowerSubset (lookup : Nat → List Nat) (base : Nat)
+    (block : PairIndex) (slots : List Nat) : Bool :=
+  slots.all fun slot =>
+    (lookup (base + slot)).all ((block[slot]?.getD []).contains)
+
+theorem checkLowerSubset_sound (before after : List PairIndex) (block : PairIndex)
+    (lookup : Nat → List Nat) (slots : List Nat)
+    (accepted : checkLowerSubset lookup (before.map Array.size).sum block slots = true)
+    (slot target : Nat) (member : slot ∈ slots) (inside : slot < block.size)
+    (hit : (lookup ((before.map Array.size).sum + slot)).contains target = true) :
+    containsChunk (before ++ block :: after) ((before.map Array.size).sum + slot) target = true := by
+  have targets := (List.all_eq_true.mp accepted) slot member
+  have full := (List.all_eq_true.mp targets) target (List.contains_iff_mem.mp hit)
+  simpa only [containsChunk, chunkedRow_at before after block slot inside] using full
 
 def checkChunks (tables : Tables) (chosen : Fin 10) (lower : Nat → Nat → Bool)
     (depth : Nat) : Nat → List PairIndex → Bool

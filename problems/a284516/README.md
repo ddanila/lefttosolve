@@ -1352,3 +1352,19 @@ index. It checked in 67.65 seconds at 2,922,332 KiB peak RSS with
 only standard axioms. The scratch assembly contains both full and
 sparse data. Sharing those data across fragments within the source
 and runtime limits remains open.
+
+Across the 851 nonempty 64-slot fragments, the generator found
+89,974 row uses but only 5,114 distinct layer/reference pairs
+(including zero references), and 120,178 lower-slot uses but only
+18,239 distinct index/slot pairs. Copying complete lower target
+lists across fragments would store 294,144 target entries. Keeping
+only targets actually queried reduces that to 194,812.
+
+`checkSlots_from_local_subset` now allows this reduction. An accepted
+fragment transfers if every positive local hit is valid in the full
+index. Missing hits fail the fragment check, so a separate lower
+coverage scan is unnecessary. `checkLowerSubset_sound` verifies
+positive hits by block. The representative 64-slot fragment passed
+the kernel check with 529 local targets instead of 799, in 8.81
+seconds at 1,096,848 KiB RSS. Packing and checking all fragments
+with shared row and index proofs remains open.
