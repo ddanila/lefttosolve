@@ -1673,3 +1673,10 @@ in the index. A two-layer kernel example accepted the verified
 child triple and rejected the same parent with that triple missing.
 A hash-set lookup hit the default kernel heartbeat limit on the
 example. The checked implementation uses an ordered set.
+
+`checkUnionLayers` builds each lower-layer index from triples
+it has already checked, so its soundness theorem needs only the
+diagram table, the certificate, and a passing check. Lean
+verified a two-layer example and rejected a missing layer and
+an incorrect child union. The full certificate still needs
+packing and a concrete run within the platform limits.
