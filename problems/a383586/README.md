@@ -2491,3 +2491,12 @@ visited 14,016 distinct states from the 286 signed candidate rows.
 Lean checked the numerical result in 7.17 seconds at 1,540,368 KiB
 peak RSS under the 6 GiB cap. The formal bridge from this reverse
 checker to reachability is still required.
+
+Lean verified that the signed update `a ↦ 2a − b` at most doubles
+the row norm and that the reverse checker accepts the resulting row
+whenever it accepts the predecessor within its depth bound. Lean
+also verified the modular reconstruction of the second coefficient
+from a bounded vanishing row. The complete bridge still needs the
+other coordinate updates and the link to legal pours. The earlier
+single-file proof checking all seven witnesses was killed under the
+6 GiB cap, so it remains a local proof with a larger memory budget.

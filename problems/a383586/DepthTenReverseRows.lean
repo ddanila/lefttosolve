@@ -37,4 +37,38 @@ set_option maxRecDepth 8192 in
 theorem rowsExcluded : (List.range 2049).all excludesZeroRow = true := by
   decide +kernel
 
+
+theorem norm_step (a b c : Int) :
+    rowNorm (2*a-b) b c ≤ 2 * rowNorm a b c := by
+  have triangle := Int.natAbs_add_le (2*a) (-b)
+  simp [Int.natAbs_mul] at triangle
+  unfold rowNorm
+  omega
+
+theorem halfCheck_step (a : Int) (test : Int → Bool) (checked : test a = true) :
+    halfCheck (2*a) test = true := by
+  simp [halfCheck, checked]
+
+theorem rowReachable_step
+    (d : Nat) (a b c : Int)
+    (bound : rowNorm a b c ≤ 2^d)
+    (checked : rowReachable d a b c = true) :
+    rowReachable (d+1) (2*a-b) b c = true := by
+  have nextBound : rowNorm (2*a-b) b c ≤ 2^(d+1) := by
+    rw [Nat.pow_succ]
+    have := norm_step a b c
+    omega
+  have branch := halfCheck_step a (fun x => rowReachable d x b c) checked
+  simp [rowReachable, nextBound, branch]
+
+theorem candidateSecond (a b c : Int)
+    (bounds : -1024 ≤ b ∧ b ≤ 1024)
+    (zero : 1458*a + 1504*b + 5005*c = 0) :
+    ((-(1458*a) * 3604 + 1024) % 5005) - 1024 = b := by
+  have identity : -(1458*a) * 3604 + 1024 =
+      b + 1024 + 5005 * (1083*b + 3604*c) := by omega
+  rw [identity]
+  simp
+  omega
+
 end DepthTenReverseRows
