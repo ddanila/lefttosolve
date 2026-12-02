@@ -6,7 +6,7 @@ from io import StringIO
 from pathlib import Path
 
 from export_lean_tables import decode, emit
-from pack_closure_indexes import closure_indexes, pack_indexes, prefix_pack
+from pack_closure_indexes import closure_indexes, pack_dictionary, pack_indexes, prefix_pack
 
 
 SOURCE = Path(__file__).resolve().parent
@@ -61,7 +61,8 @@ def remove_sections(text, sections):
     return text
 
 
-def assemble(certificate, *, packed=False, closure=False):
+def assemble(certificate, *, packed=False, closure=False, dictionary=False):
+    closure = closure or dictionary
     parts = ["\n".join(f"import {name}" for name in IMPORTS), "open scoped BigOperators"]
     for name in MODULES:
         text = (SOURCE / f"{name}.lean").read_text()
@@ -70,6 +71,10 @@ def assemble(certificate, *, packed=False, closure=False):
             sections = [
                 ("/-- Characterize a preimage computed", "/-- A relation on references"),
                 ("private theorem mem_eraseReps", "def digitWidth"),
+                ("inductive Diagram", "abbrev FieldMap"),
+                ("def Diagram.eval", "def move"),
+                ("def Diagram.pull", "abbrev Tables"),
+                ("def decimalChoices", "namespace Replay"),
                 *sections[1:],
             ]
         elif closure and name == "ResetCriterion":
@@ -94,29 +99,41 @@ def assemble(certificate, *, packed=False, closure=False):
         emit(layers, root, packed=packed)
     parts.append(strip_imports(exported.getvalue()))
     if closure:
-        parts.append(closure_source(layers, root))
+        parts.append(closure_source(layers, root, dictionary=dictionary))
     return "\n\n".join(parts) + "\n"
 
 
-def closure_source(layers, root):
-    source = remove_sections((SOURCE / "PackedClosureIndexes.lean").read_text(), [
+def closure_source(layers, root, *, dictionary):
+    sections = [
         ("private def sextet", "private def varint"),
         ("/-- Decode one stream", "inductive PrefixTree"),
-        ("/-- Check the outgoing obligations", "theorem checkDigit_sound"),
-    ])
-    data = prefix_pack(pack_indexes(closure_indexes(layers, root)))
-    counts = ",".join(map(str, data["lengths"]))
+    ]
+    if dictionary:
+        sections += [
+            ("/-- Each integer carries a byte count", "private def prefixBytes"),
+            ("/-- Check the outgoing obligations", "def fixedRead"),
+            ("theorem fixedRead_eq", "theorem checkDigit_sound"),
+        ]
+    else:
+        sections += [
+            ("private def prefixBytes", "/-- The identifiers are stored"),
+            ("/-- Check the outgoing obligations", "theorem checkDigit_sound"),
+        ]
+    source = remove_sections((SOURCE / "PackedClosureIndexes.lean").read_text(), sections)
+    indexes = closure_indexes(layers, root)
+    data = pack_dictionary(indexes, 64) if dictionary else prefix_pack(pack_indexes(indexes))
     ids = ",".join(map(str, data["index_ids"]))
-    payload = ",".join(f"({count},{literal})" for count, literal in data["blocks"])
+    decoder = dictionary_source(data) if dictionary else f"""
+private def decoded : Option (Array PairIndex) := do
+  let (tree, _) ← decodePrefixTree 32 {data["tree_bits"]}
+  decodePrefix [{",".join(map(str, data["lengths"]))}] tree {chunk_source(data["blocks"])}
+"""
     return strip_imports(source) + f"""
 
 namespace A284516Certificate
 open DiagramPreimage PackedClosureIndexes
 
-private def decoded : Option (Array PairIndex) := do
-  let (tree, _) ← decodePrefixTree 32 {data["tree_bits"]}
-  decodePrefix [{counts}] tree [{payload}]
-
+{decoder}
 private def schedule : Array Nat := #[{ids}]
 
 def closureCheck : Bool :=
@@ -132,6 +149,49 @@ end A284516Certificate
 """
 
 
+def chunk_source(chunks):
+    return "[" + ",".join(f"({count},{literal})" for count, literal in chunks) + "]"
+
+
+def dictionary_source(data):
+    width = data["block_slots"]
+    dictionary = ",\n".join(
+        "fun _=>" + chunk_source(chunks) for chunks in data["dictionary"]
+    )
+    indexes = ",\n".join(
+        "[" + ",".join("fun _=>" + chunk_source(chunks) for chunks in blocks) + "]"
+        for blocks in data["blocks"]
+    )
+    counts = ",".join(map(str, data["lengths"]))
+    return f"""
+private def codeTree : PrefixTree :=
+  (decodePrefixTree 32 {data["tree_bits"]}).map Prod.fst |>.getD (.byte 0)
+
+private abbrev ByteChunks := Unit → List (Nat × Nat)
+
+private def dictionaryPayload : List ByteChunks := [{dictionary}]
+private def dictionary : List (Unit → PairIndex) :=
+  dictionaryPayload.zipIdx.map fun (block, i) _ =>
+    (decodeDictionary (min {width} ({data["dictionary_size"]} - {width} * i)) codeTree (block ())).getD #[]
+
+private def readDictionary (slot : Nat) : Option (List Nat) :=
+  fixedRead {width} dictionary slot
+
+private def packedIndexes : List (List ByteChunks) := [{indexes}]
+
+private def readIndexBlock (length blockIndex : Nat) (block : ByteChunks) : Option PairIndex :=
+  decodeDictionaryBlock (min {width} (length - {width} * blockIndex))
+    codeTree (block ()) readDictionary
+
+private def decoded : Option (Array PairIndex) := do
+  let indexes ← ([{counts}].zip packedIndexes).mapM fun (length, blocks) =>
+    blocks.zipIdx.foldlM (fun rows (block, i) => do
+      let tail ← readIndexBlock length i block
+      return rows ++ tail) #[]
+  return indexes.toArray
+"""
+
+
 def strip_imports(text):
     return "\n".join(
         line for line in text.splitlines()
@@ -143,6 +203,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("certificate", type=Path)
     parser.add_argument("--packed", action="store_true")
-    parser.add_argument("--closure-indexes", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--closure-indexes", action="store_true")
+    mode.add_argument("--closure-dictionary", action="store_true")
     args = parser.parse_args()
-    print(assemble(args.certificate, packed=args.packed, closure=args.closure_indexes), end="")
+    print(assemble(args.certificate, packed=args.packed, closure=args.closure_indexes,
+                   dictionary=args.closure_dictionary), end="")

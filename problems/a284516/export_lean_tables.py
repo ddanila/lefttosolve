@@ -109,15 +109,30 @@ def pack_rows(rows, width, base):
     return result
 
 
+BOUND_HELPERS = """
+private def bounded (rows : Array Row) (bound : Nat) : Bool :=
+  rows.all fun row => row.all fun child => decide (child ≤ bound)
+
+private theorem bounded_of_list (rows : Array Row) (bound : Nat)
+    (pass : rows.toList.all (fun row => row.toList.all (fun child => decide (child ≤ bound))) = true) :
+    bounded rows bound = true := by
+  simpa only [bounded, Array.all_toList] using pass
+
+private theorem bounded_append (left right : Array Row) (bound : Nat) :
+    bounded (left ++ right) bound = (bounded left bound && bounded right bound) := by
+  simp only [bounded, Array.all_append]
+"""
+
+
 def emit(layers, root, *, packed=False):
     print("import DiagramPreimage\n\nnamespace A284516Certificate")
     print("open DiagramPreimage DiagramPreimage.Replay")
     if packed:
         print(PACKED_DECODER)
+    print(BOUND_HELPERS)
     previous_count = 1
     for layer, rows in enumerate(layers):
         name = f"layer{layer}"
-        predicate = f"fun child => decide (child ≤ {previous_count})"
         chunks = []
         for offset in range(0, len(rows), 64):
             chunk = f"{name}Part{offset // 64}"
@@ -130,9 +145,8 @@ def emit(layers, root, *, packed=False):
             else:
                 literal = ",\n".join("#[" + ",".join(map(str, row)) + "]" for row in section)
                 print(f"\ndef {chunk} : Array Row := #[{literal}]")
-            print(f"theorem {chunk}_checked : {chunk}.all (fun row => row.all ({predicate})) = true := by")
-            print(f"  have reduced : {chunk}.toList.all (fun row => row.toList.all ({predicate})) = true := rfl")
-            print("  simpa only [Array.all_toList] using reduced")
+            print(f"theorem {chunk}_checked : bounded {chunk} {previous_count} = true :=")
+            print("  bounded_of_list _ _ rfl")
         body = " ++ ".join(chunks) or "#[]"
         print(f"\ndef {name} : Array Row := {body}")
         print(f"theorem {name}_size : {name}.size = {len(rows)} := by")
@@ -141,8 +155,8 @@ def emit(layers, root, *, packed=False):
         print("  rfl")
         facts = [name, *(f"{chunk}_checked" for chunk in chunks)]
         if len(chunks) > 1:
-            facts.extend(["Array.all_append", "Bool.true_and"])
-        print(f"theorem {name}_checked : {name}.all (fun row => row.all ({predicate})) = true := by")
+            facts.extend(["bounded_append", "Bool.true_and"])
+        print(f"theorem {name}_checked : bounded {name} {previous_count} = true := by")
         if chunks:
             print(f"  simp only [{', '.join(facts)}]")
         else:

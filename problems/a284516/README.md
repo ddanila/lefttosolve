@@ -1413,3 +1413,14 @@ The generated dictionary and index literals occupy 111,293 bytes
 before the tree, checker, and layout proofs. That is smaller than
 the independently compressed prefix blocks, but the complete
 assembly still exceeds the source limit in this format.
+
+The exporter now shares the array-to-list bounds proof across
+chunks. This reduces the packed assembly without closure indexes
+from 412,281 to 395,395 bytes while preserving every child-bound
+and reset-membership proof. The assembler's `--packed
+--closure-dictionary` mode also factors the decoder out of the
+individual block literals. The resulting 519,181-byte assembly
+fits under 512 KiB with 5,107 bytes to spare. Lean checked it in
+63.86 seconds at 3,248,256 KiB peak RSS, and executable evaluation
+accepted the decoded closure schedule. The full Boolean result still
+needs kernel verification, as does bounded reset inclusion.
