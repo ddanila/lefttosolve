@@ -52,15 +52,31 @@ class Continuations:
                 stack.append((child, successors(child)))
         return False
 
-    def accepts(self, context, candidate):
-        for digit in str(candidate):
-            context = append(context, digit)
-            if context is None:
-                return False
+    def accepts(self, context):
         return any(
             child in self.live or (child not in self.dead and self.reaches_cycle(child))
             for child in successors(context, DIGITS[1:])
         )
+
+
+def candidate_contexts(context, upper):
+    """Visit locally legal candidates in increasing numerical order."""
+
+    def extend(context, prefix, remaining):
+        if not remaining:
+            yield prefix, context
+            return
+        choices = DIGITS if prefix else DIGITS[1:]
+        for digit in choices:
+            child = append(context, digit)
+            if child is not None:
+                yield from extend(child, 10 * prefix + int(digit), remaining - 1)
+
+    for length in range(1, len(str(upper)) + 1):
+        for candidate, child in extend(context, 0, length):
+            if candidate > upper:
+                return
+            yield candidate, child
 
 
 def verify(rows):
@@ -73,18 +89,17 @@ def verify(rows):
     for index, expected in rows:
         if index != checked + 1:
             raise ValueError(f"expected index {checked + 1}, got {index}")
-        found = next(
+        found, next_context = next(
             (
-                candidate
-                for candidate in range(1, expected + 1)
-                if candidate not in used and continuations.accepts(context, candidate)
+                (candidate, child)
+                for candidate, child in candidate_contexts(context, expected)
+                if candidate not in used and continuations.accepts(child)
             ),
-            None,
+            (None, None),
         )
         if found != expected:
             raise ValueError(f"index {index}: expected {expected}, found {found}")
-        for digit in str(expected):
-            context = append(context, digit)
+        context = next_context
         used.add(expected)
         checked = index
     return checked

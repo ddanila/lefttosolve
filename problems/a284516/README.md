@@ -122,11 +122,13 @@ run at a term boundary has length five, reached at index 8,617 by
 
 ## Exact prefix verification
 
-Run `python3 check_prefix.py b284516.txt --limit 2713` with the
+Run `python3 check_prefix.py b284516.txt` with the
 [OEIS b-file](https://oeis.org/A284516/b284516.txt). The checker
-reproduces all 2,713 terms in that range, including the choice of
-1000 at index 353 and 314136 at index 2713. It tests every smaller
-unused positive candidate at each step. A depth-first search
-classifies the resulting digit contexts by whether they can reach
-a cycle. An independent checker that rescanned full digit prefixes
-agreed on 1,000 sampled digit transitions.
+reproduces all 10,001 published terms, including 1000 at index 353
+and 314136 at index 2713. It visits candidates by decimal length
+and digit order, skipping every number with a shared illegal
+prefix. A depth-first search checks whether the surviving digit
+contexts can reach a cycle. On 100 sampled contexts, the ordered
+candidate lists matched exhaustive integer enumeration through
+1,000. An independent checker that rescanned full digit prefixes
+also agreed on 1,000 sampled digit transitions.
