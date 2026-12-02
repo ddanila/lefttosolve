@@ -160,12 +160,11 @@ smaller choices rather than a complete lack of compatible boundaries.
 
 ## Exact extension through index 20,000
 
-Starting with the verified b-file, the exact checker can generate
-further terms by filtering `candidate_contexts` for unused terms
-accepted by `Continuations.accepts`, and taking the first result.
-Using the search bound `10^18−1` at each step found a term at each
-index through 20,000. The bound does not affect a returned minimum
-because every smaller positive integer is considered first.
+Run `python3 check_prefix.py b284516.txt --extend-to 20000`. The
+checker verifies the supplied prefix, then prints additional terms
+as index and value pairs. It searches below `10^18` at each step
+and reports an error if the range contains no candidate. Every
+returned minimum is exact since all smaller candidates are checked.
 
 Two previously unselected examples occur in the extension:
 `213200` at index 11,831 and `200300` at index 19,168.
@@ -173,3 +172,10 @@ Two previously unselected examples occur in the extension:
 term is `946300`. The output for indices 10,002 through 20,000,
 formatted as index, one space, term, and newline, has SHA-256
 `6ad8e24689964a91222012b1dcac7ba7f4dc626b565f386aed114c5b62c90355`.
+
+Extending the same search to index 40,000 found `300121` at index
+34,831. The last generated term is `932005`. The output for indices
+20,001 through 40,000 has SHA-256
+`128d8f1f94d8385d5fbc2769980826ca9585ca250dc655e12ceb2f981a00278f`.
+Thus all three possible terms singled out in the published-prefix
+audit have now appeared.

@@ -79,40 +79,55 @@ def candidate_contexts(context, upper):
             yield candidate, child
 
 
-def verify(rows):
+def verify(rows, extend_to=None):
+    """Verify the supplied rows and optionally print additional exact terms."""
     if next(rows, None) != (1, 1):
         raise ValueError("the first row must be 1 1")
     continuations = Continuations()
     used = {1}
     context = "1"
-    checked = 1
-    for index, expected in rows:
-        if index != checked + 1:
-            raise ValueError(f"expected index {checked + 1}, got {index}")
-        found, next_context = next(
+    def least_candidate(upper):
+        return next(
             (
                 (candidate, child)
-                for candidate, child in candidate_contexts(context, expected)
+                for candidate, child in candidate_contexts(context, upper)
                 if candidate not in used and continuations.accepts(child)
             ),
             (None, None),
         )
+
+    checked = 1
+    for index, expected in rows:
+        if index != checked + 1:
+            raise ValueError(f"expected index {checked + 1}, got {index}")
+        found, next_context = least_candidate(expected)
         if found != expected:
             raise ValueError(f"index {index}: expected {expected}, found {found}")
         context = next_context
         used.add(expected)
         checked = index
+    if extend_to is not None:
+        for index in range(checked + 1, extend_to + 1):
+            found, context = least_candidate(10**18 - 1)
+            if found is None:
+                raise ValueError(f"no candidate below 10^18 at index {index}")
+            used.add(found)
+            print(index, found)
     return checked
 
 
 if __name__ == "__main__":
     from itertools import islice
     from pathlib import Path
+    from sys import stderr
 
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("bfile", type=Path)
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--extend-to", type=int, help="print new terms through this index")
     args = parser.parse_args()
     with args.bfile.open() as source:
         rows = (tuple(map(int, line.split())) for line in source if line.strip() and not line.startswith("#"))
-        print(f"Verified {verify(islice(rows, args.limit)):,} terms")
+        checked = verify(islice(rows, args.limit), args.extend_to)
+        stream = stderr if args.extend_to is not None else None
+        print(f"Verified {checked:,} terms", file=stream)
