@@ -83,6 +83,16 @@ theorem checkPart_join (fields : FieldMap digitWidth) (depth : Nat) (read : Nat 
   rw [← List.range'_append_1, List.all_append, left, right]
   rfl
 
+theorem checkPart_append {fields : FieldMap digitWidth} {depth : Nat} {read : Nat → Row}
+    {source target : PairSlots} (start size next middle total : Nat)
+    (adjacent : start + size = middle) (covered : size + next = total)
+    (left : checkPart fields depth read source target start size = true)
+    (right : checkPart fields depth read source target middle next = true) :
+    checkPart fields depth read source target start total = true := by
+  subst middle
+  subst total
+  exact checkPart_join fields depth read source target start size next left right
+
 theorem checkPart_blocks_from (fields : FieldMap digitWidth) (depth : Nat) (read : Nat → Row)
     (source target : PairSlots) (start blockSize blocks remainder : Nat)
     (checked : ∀ block < blocks,

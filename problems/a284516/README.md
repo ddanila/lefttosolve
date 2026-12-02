@@ -2426,3 +2426,18 @@ names that include their layer-check identifier. Previously,
 different modules reused private names such as `range0`,
 which Lean rejects when their sources are joined. The
 all-digit export now has distinct private range names.
+
+The closure exporter accepts `--separate-blocks`. Each
+kernel calculation gets its own theorem. The generated
+joins carry explicit arithmetic equalities between block
+boundaries, so Lean can compose the proofs without reducing
+the closure checker during elaboration. A kernel smoke
+test composed two adjacent dense 128-slot blocks and
+reported only `propext` and `Quot.sound`. The combined
+reset-only draft with this layout is 516,423 bytes and is
+running under the memory cap.
+
+The executable traversal that decoded all policy rows once
+timed out after 500 seconds. It had stayed below 1 GiB of
+cgroup memory. Predecoding alone leaves the full traversal
+too slow for that run.
