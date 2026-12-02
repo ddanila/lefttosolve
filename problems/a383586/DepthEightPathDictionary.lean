@@ -1497,6 +1497,20 @@ def dictionaryWords : List Nat := [
   0x4cfc2becf08fc002811f800050220800028002400014002c0002c8e80ff8000519f21400
 ]
 
+def readKeys (code : Code) (remaining key : Nat) (input : BitInput)
+    (keys : List Nat) : Option (List Nat) :=
+  match remaining with
+  | 0 => some keys.reverse
+  | remaining + 1 => do
+      let (delta, next) ← readDelta input code
+      let nextKey := key + delta
+      readKeys code remaining nextKey next (nextKey :: keys)
+
+-- The encoded deltas begin at 4 * moves + zero - 1. Start at one
+-- to recover the zero-based vessel index expected by the coverage checker.
+def decodedDictionary : Option (List Nat) :=
+  readKeys dictionaryCode 200868 1 ⟨dictionaryWords, 0, 0⟩ []
+
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 8192 in
 example : digestKeys dictionaryCode 1024 0 0 ⟨dictionaryWords, 0, 0⟩ = some (560261, 2988417206) := by decide +kernel

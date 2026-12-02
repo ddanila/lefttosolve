@@ -2356,3 +2356,9 @@ Coverage of the boundary remains to be verified.
 The streaming kernel check also verified the first 4,096 keys in 5.34
 seconds at 1,171,816 KiB peak RSS. The first 8,192 keys exhausted the
 same 6 GiB virtual-memory limit.
+
+The stored delta stream uses keys biased down by one. The
+`decodedDictionary` entry point starts the accumulator at one so each
+returned key has the form `4 * moves + zero`, where `zero` is the
+original zero-based vessel index. The earlier decoder checksum used
+the stored keys directly.
