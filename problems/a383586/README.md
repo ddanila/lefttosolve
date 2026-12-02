@@ -2308,7 +2308,7 @@ proves the obstruction for each selected total in 22,717–156,041.
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 3,776 retained nodes of the first
+Lean verified each root check and the first 3,808 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
@@ -2576,3 +2576,9 @@ total represented by the list. Append it after TupleReachability.lean.
 A standalone direct kernel evaluation of the next residual witness,
 at total 2,928, terminated under the 6 GiB cap. The remaining residual
 checks still need a more efficient certificate.
+
+[DepthEightLowFamily0Assembly.lean](depth-seven-family-one/DepthEightLowFamily0Assembly.lean)
+proves the first lower-range family soundness on 4,967–22,681
+assuming all 4,259 node checks. Lean verified the assembly, including
+the root's depth, bounds, and affine amounts. The remaining node
+checks and the final combination of their results are pending.
