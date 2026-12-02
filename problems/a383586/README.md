@@ -2201,3 +2201,8 @@ Lean reported only `propext`, `Classical.choice`, and `Quot.sound`.
 obstruction at 2,876. Lean verified that the eight-pour upper bound at 2,876,
 the finite obstructions through 165,318, and the tail above 165,318 together
 establish 2,876 as the last total with diameter eight.
+
+[DepthEightUpperAssembly.lean](DepthEightUpperAssembly.lean) reduces the
+upper bound at 2,876 to sorted configurations whose smallest vessel
+contains 1 through 719 units. Lean checked the reduction, including
+the already-empty configurations with smallest vessel zero.
