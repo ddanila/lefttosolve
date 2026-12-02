@@ -187,9 +187,11 @@ private def readRowAt (width base : Nat) (index data : Nat) (prior : List Nat) :
   | 0 => row.toArray
   | next + 1 => readRowAt width base next rest row
 
-def readIndexedRow (width bits rows : Nat) (packets : Array Nat) (index : Nat) : Row :=
+def readIndexedRow (width bits rows : Nat) (groups : Array (Unit → Array Nat)) (index : Nat) : Row :=
   if rows = 0 then #[] else
-    readRowAt width (2 ^ bits) (index % rows) (packets[index / rows]?.getD 0) []
+    let packet := index / rows
+    let group := groups[packet / 32]?.getD (fun _ => #[])
+    readRowAt width (2 ^ bits) (index % rows) ((group ())[packet % 32]?.getD 0) []
 """]
     previous_count = 1
     for depth, layer in enumerate(layers):
@@ -197,7 +199,9 @@ def readIndexedRow (width bits rows : Nat) (packets : Array Nat) (index : Nat) :
         bits = previous_count.bit_length()
         payloads = [f"{pack_domain_rows(layer[offset:offset + block_rows], width, bits)[0]:#x}"
                     for offset in range(0, len(layer), block_rows)]
-        declarations.append(f"""def packets{depth} : Array Nat := #[{", ".join(payloads)}]
+        groups = [f"(fun _ => #[{', '.join(payloads[start:start + 32])}])"
+                  for start in range(0, len(payloads), 32)]
+        declarations.append(f"""def packets{depth} : Array (Unit → Array Nat) := #[{", ".join(groups)}]
 def readLayer{depth} : Nat → Row := readIndexedRow {width} {bits} {block_rows} packets{depth}
 def layer{depth} : Array Row := Array.ofFn fun row : Fin {len(layer)} => readLayer{depth} row.val""")
         previous_count = len(layer)

@@ -2328,3 +2328,14 @@ membership check took 20.29 seconds at 6,038,044 KiB RSS.
 An equivalent short-circuit scan of the packed word took 20.22
 seconds at 6,028,344 KiB RSS. The closure checker keeps its
 existing membership test.
+
+The indexed domain exporter now groups its packets into
+32-element arrays behind thunks. A lookup forces only the
+selected group. The dense 64-slot kernel check fell from
+20.29 seconds and 6,038,044 KiB RSS to 10.03 seconds and
+3,278,760 KiB RSS. Executable Lean matched every one of the
+5,110 domain rows for block sizes one and four. The one-row
+reset-only assembly with grouped packets is 517,538 bytes.
+Its complete closure check is running. A separate direct
+field accessor gave a smaller improvement than grouping and
+is outside the exporter.
