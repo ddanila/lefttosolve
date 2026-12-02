@@ -2301,7 +2301,7 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 2,688 nodes of the second upper-range family also passed Lean.
+The first 2,720 nodes of the second upper-range family also passed Lean.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
@@ -2538,3 +2538,11 @@ of `OMA.solution` found only `propext`, `Classical.choice`, and
 `6b120a256765d8859441ea25bf12cbf87cb4dbe8027c04eed6e6f9e480a80803`.
 Submission waits for the reduction to merge and the official
 recheck against the merged definitions.
+
+In the same proposed reduction, H1 asks for exact diameters at the
+listed totals for depths four through ten. H2 asks for obstructions
+between each listed total and the start of its infinite tail. The
+existing exact maxima through seven cover those four depths for both
+hypotheses. The unverified endpoint and finite-interval cases are at
+depths eight through ten. The checked H3 proof covers the separate
+infinite-tail witnesses.
