@@ -325,6 +325,37 @@ bool measure_reset_words(const std::vector<State> &states,
                         return false;
                     }
                 }
+                if (!include_rank && mode == Mode::merge) {
+                    std::uint64_t moves = 0;
+                    unsigned longest = 0;
+                    for (auto source : returning) {
+                        State state = states[source];
+                        unsigned length = 0;
+                        while (state != zero_context && length < 25) {
+                            const auto label = labeled.evaluate(root, diagram_fields(state));
+                            if (label < 2 || label > 11) {
+                                std::fputs("reset policy did not choose a digit\n", stderr);
+                                return false;
+                            }
+                            const auto digit = label - 2;
+                            const auto edge = edges(state);
+                            if (!(edge.allowed & (1u << digit))) {
+                                std::fputs("reset policy chose an illegal digit\n", stderr);
+                                return false;
+                            }
+                            state = append(edge, digit);
+                            ++length;
+                        }
+                        if (state != zero_context) {
+                            std::fputs("reset policy exceeded 25 moves\n", stderr);
+                            return false;
+                        }
+                        moves += length;
+                        longest = std::max(longest, length);
+                    }
+                    std::printf("reset policy: %zu contexts, %llu moves, longest run %u\n",
+                                returning.size(), static_cast<unsigned long long>(moves), longest);
+                }
                 std::printf("reset policy diagram (%s, %s): %zu nodes, %zu sparse bytes\n",
                             include_rank ? "digit and rank" : "digit only", description,
                             labeled.nodes.size(), labeled.sparse_bytes());

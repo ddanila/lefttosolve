@@ -1713,3 +1713,11 @@ by the coverage proof. Kernel tests checked an immediate reset,
 a one-step reset, and rejection on missing choice, exhausted
 fuel, and an illegal move. The concrete policy diagram and its
 whole-live-set termination check remain to be verified.
+
+The native digit-only policy check now executes the merged
+diagram's choices from every resettable context. It checks each
+chosen edge for legality and stops only at the zero context.
+All 2,703,421 starts succeeded after 36,943,501 moves in total,
+with a maximum of 25 moves. The capped run took 11.73 seconds
+at 681,936 KiB peak RSS. The same concrete termination claim
+still needs a Lean check.
