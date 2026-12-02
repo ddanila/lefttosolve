@@ -2301,12 +2301,12 @@ first witness family. The [family assembly](depth-seven-family-one/DepthEightFam
 combines those checks into `depthEightFamily0`, which rules out diameter at
 most eight for every selected total in 22,691–165,317. Its axiom audit
 reports only `propext`, `Classical.choice`, and `Quot.sound`.
-The first 1,600 nodes of the second upper-range family also passed Lean.
+The first 1,632 nodes of the second upper-range family also passed Lean.
 
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 2,784 retained nodes of the first
+Lean verified each root check and the first 2,816 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
@@ -2400,3 +2400,8 @@ check implies the existing reservoir safety predicate. Append this
 fragment after Reachability.lean. A separate exact computation
 confirmed the proposed depth-nine and depth-ten witnesses. The Lean
 checks of those two concrete triples are still pending.
+
+The monolithic depth-nine kernel check exceeded 21 GiB resident
+memory and was stopped. One seven-pour subcheck passed. The depth-nine
+search can be split into 29 distinct states after the first two pours,
+and Lean checked the assembly pattern on a smaller example.
