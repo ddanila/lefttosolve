@@ -154,6 +154,10 @@ private def readPolicyRows (bound : Nat) :
     else none
   | _ + 1, [], _ => none
 
+/-- Decode a block whose references use the full diagram's numbering. -/
+def decodePolicyRows (bound count : Nat) (tokens : List Nat) : Option (Array PolicyRow) :=
+  readPolicyRows bound count tokens #[]
+
 /-- Read the native sparse policy format after unsigned-varint decoding. -/
 def decodePolicy (tokens : List Nat) (smallestFirst : Bool := false)
     (hasDefault : Bool := false) : Option PolicyDiagram :=
@@ -161,7 +165,7 @@ def decodePolicy (tokens : List Nat) (smallestFirst : Bool := false)
   | 11 :: root :: count :: tokens => do
     let bound := 11 + count
     if 0 < root && root ≤ bound then
-      let rows ← readPolicyRows bound count tokens #[]
+      let rows ← decodePolicyRows bound count tokens
       return ⟨root, rows, smallestFirst, hasDefault⟩
     else none
   | _ => none

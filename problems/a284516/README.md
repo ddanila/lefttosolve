@@ -1935,3 +1935,13 @@ the scratch binary byte for byte. The non-override ascending
 export also reproduced its previous binary. The override file's
 SHA-256 is
 `cc432721dc9ca7d2848a683fdd858f8519c8c00cc72e9f6f9f40074ae8e9c862`.
+
+The monolithic compressed override decoder hit Lean's recursion
+limit at depth setting 8,192 in a kernel probe. The exporter now
+accepts `--chunk-rows` to compress and decode separately named
+blocks while preserving global child references. A 64-row-block
+assembly reproduced every row of the monolithic policy in
+executable Lean. With blocks of 16 rows, the module is 208,471
+bytes and the kernel decoded its final 12-row block in 6.09
+seconds under the memory cap. The full kernel reduction remains
+open.
