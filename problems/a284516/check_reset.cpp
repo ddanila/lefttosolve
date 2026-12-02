@@ -205,5 +205,27 @@ int main(int argc, char **argv) {
             std::printf("grouped %s diagram: %zu nodes\n", live ? "returning" : "dead", diagram(values));
         }
     }
+    if (measure && remaining == 0) {
+        std::vector<State> bucket;
+        auto add_bucket = [&](Diagram &ranked, auto includes) {
+            bucket.clear();
+            for (std::size_t i = 0; i < n; ++i)
+                if (includes(i)) bucket.push_back(states[i]);
+            reachable_diagram(ranked, bucket);
+        };
+        Diagram exact;
+        for (bool winning : {true, false}) {
+            const auto maximum = winning ? longest_reset : longest_dead_path;
+            for (std::uint32_t r = 0; r <= maximum; ++r)
+                add_bucket(exact, [&](auto i) { return reset[i] == winning && rank[i] == r; });
+        }
+        std::printf("shared exact-rank diagrams: %zu nodes\n", exact.nodes());
+
+        Diagram binary;
+        add_bucket(binary, [&](auto i) { return reset[i]; });
+        for (std::uint32_t bit = 1; bit <= std::max(longest_reset, longest_dead_path); bit <<= 1)
+            add_bucket(binary, [&](auto i) { return (rank[i] & bit) != 0; });
+        std::printf("shared binary-rank diagrams: %zu nodes\n", binary.nodes());
+    }
     return remaining == 0 ? 0 : 1;
 }

@@ -46,6 +46,51 @@ theorem exactLevels_iff (step : State → State → Prop) (domain : Set State)
     · rintro ⟨u, t, edge, path⟩
       exact ⟨member, t, edge, (ih t (closed s t member edge)).mpr ⟨u, path⟩⟩
 
+/-- A rank on dead states excludes long paths, and a rank on the remaining states
+    supplies bounded reset paths. Both conditions can be checked on individual vertices. -/
+theorem inclusion_of_ranks (step : State → State → Prop) (domain : Set State)
+    (zero : State) (winning : State → Prop) (rank : State → ℕ)
+    (horizon bound : ℕ)
+    (dead_bound : ∀ s, s ∈ domain → ¬winning s → rank s < horizon)
+    (dead_step : ∀ s t, s ∈ domain → ¬winning s → step s t →
+      ¬winning t ∧ rank t < rank s)
+    (win_bound : ∀ s, s ∈ domain → winning s → rank s ≤ bound)
+    (win_step : ∀ s, s ∈ domain → winning s →
+      s = zero ∨ ∃ t, t ∈ domain ∧ winning t ∧ step s t ∧ rank t < rank s) :
+    exactLevels step domain horizon ⊆ resetLevels step domain zero bound := by
+  have dead_path (n : ℕ) (s : State)
+      (live : s ∈ exactLevels step domain n) (dead : ¬winning s) : n ≤ rank s := by
+    induction n generalizing s with
+    | zero => exact Nat.zero_le _
+    | succ n ih =>
+      obtain ⟨member, t, edge, rest⟩ := live
+      obtain ⟨next_dead, decrease⟩ := dead_step s t member dead edge
+      exact Nat.lt_of_le_of_lt (ih t rest next_dead) decrease
+  have zero_reset (n : ℕ) : zero ∈ resetLevels step domain zero n := by
+    induction n with
+    | zero => rfl
+    | succ n ih => exact Or.inl ih
+  have win_path (n : ℕ) (s : State)
+      (member : s ∈ domain) (win : winning s) (small : rank s ≤ n) :
+      s ∈ resetLevels step domain zero n := by
+    induction n generalizing s with
+    | zero =>
+      rcases win_step s member win with same | ⟨t, _, _, _, decrease⟩
+      · exact same
+      · omega
+    | succ n ih =>
+      rcases win_step s member win with same | ⟨t, next_member, next_win, edge, decrease⟩
+      · exact same.symm ▸ zero_reset (n + 1)
+      · exact Or.inr ⟨member, t, edge, ih t next_member next_win (by omega)⟩
+  intro s live
+  have member : s ∈ domain := by
+    cases horizon with
+    | zero => exact live
+    | succ n => exact live.1
+  by_cases win : winning s
+  · exact win_path bound s member win (win_bound s member win)
+  · exact False.elim (Nat.not_lt_of_ge (dead_path horizon s live win) (dead_bound s member win))
+
 theorem path_of_resetLevels (step : State → State → Prop) (domain : Set State)
     (zero : State) (n : ℕ) (s : State) (member : s ∈ resetLevels step domain zero n) :
     ∃ length ≤ n, Path step length s zero := by

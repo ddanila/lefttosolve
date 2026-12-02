@@ -240,11 +240,14 @@ theorem corrected_main_of_check (bytes : ByteArray) (accepted : check bytes = tr
   obtain ⟨terms, earliest⟩ := earliest_exists
   exact ⟨terms, earliest, coverage_of_check bytes accepted terms earliest⟩
 
-theorem corrected_main_of_tables (tables : Tables) (root : ℕ)
-    (accepted : checkTables tables root = true) :
+theorem corrected_main_of_reset_words (reset : CertificateReset.ResetWords) :
     ∃ terms, IsEarliest terms ∧ ∀ value, PossibleTerm value → value ∈ Set.range terms := by
   obtain ⟨terms, earliest⟩ := earliest_exists
-  exact ⟨terms, earliest, coverage_of_reset_words
-    (CertificateReset.reset_words_of_tables tables root accepted) terms earliest⟩
+  exact ⟨terms, earliest, coverage_of_reset_words reset terms earliest⟩
+
+theorem corrected_main_of_tables (tables : Tables) (root : ℕ)
+    (accepted : checkTables tables root = true) :
+    ∃ terms, IsEarliest terms ∧ ∀ value, PossibleTerm value → value ∈ Set.range terms :=
+  corrected_main_of_reset_words (CertificateReset.reset_words_of_tables tables root accepted)
 
 end PackedCoverage

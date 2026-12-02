@@ -36,6 +36,22 @@ theorem reset_iff (domain : Set Context) (n : ℕ) (state : Context) :
       fun ⟨chosen, dest, edge, reset⟩ => ⟨dest, ⟨chosen, edge⟩, reset⟩,
       fun ⟨dest, ⟨chosen, edge⟩, reset⟩ => ⟨chosen, dest, edge, reset⟩⟩)
 
+theorem verified_of_ranks (domain : Set Context) (winning : Context → Prop)
+    (rank : Context → ℕ) (zero_mem : zeroFields 10 ∈ domain)
+    (closed : ∀ s t, s ∈ domain → Step s t → t ∈ domain)
+    (dead_bound : ∀ s, s ∈ domain → ¬winning s → rank s < 10)
+    (dead_step : ∀ s t, s ∈ domain → ¬winning s → Step s t →
+      ¬winning t ∧ rank t < rank s)
+    (win_bound : ∀ s, s ∈ domain → winning s → rank s ≤ 25)
+    (win_step : ∀ s, s ∈ domain → winning s →
+      s = zeroFields 10 ∨ ∃ t, t ∈ domain ∧ winning t ∧ Step s t ∧ rank t < rank s) :
+    VerifiedReset domain := by
+  refine ⟨zero_mem, fun digit s t edge member => closed s t member ⟨digit, edge⟩, ?_⟩
+  intro state live
+  exact (reset_iff domain 25 state).mpr
+    (ResetCriterion.inclusion_of_ranks Step domain (zeroFields 10) winning rank 10 25
+      dead_bound dead_step win_bound win_step ((live_iff domain 10 state).mp live))
+
 theorem reset_of_verified (domain : Set Context) (verified : VerifiedReset domain)
     (walk : ℕ → Context) (initial : walk 0 = zeroFields 10)
     (legal : ∀ i, Step (walk i) (walk (i + 1))) (i : ℕ) :
@@ -100,13 +116,16 @@ def ResetWords : Prop :=
     (∀ i, Step (walk i) (walk (i + 1))) → ∀ i,
       ∃ word, word.length ≤ 25 ∧ follow word (walk i) = some (zeroFields 10)
 
-theorem reset_words_of_tables (tables : Tables) (root : ℕ)
-    (accepted : checkTables tables root = true) : ResetWords := by
+theorem reset_words_of_verified (domain : Set Context) (verified : VerifiedReset domain) :
+    ResetWords := by
   intro walk initial legal i
-  have verified := checkTables_sound tables root accepted
-  obtain ⟨n, bound, path⟩ :=
-    reset_of_verified {state | tables.eval root state = true} verified walk initial legal i
+  obtain ⟨n, bound, path⟩ := reset_of_verified domain verified walk initial legal i
   obtain ⟨word, length, result⟩ := (path_iff_word n _ _).mp path
   exact ⟨word, length ▸ bound, result⟩
+
+theorem reset_words_of_tables (tables : Tables) (root : ℕ)
+    (accepted : checkTables tables root = true) : ResetWords :=
+  reset_words_of_verified {state | tables.eval root state = true}
+    (checkTables_sound tables root accepted)
 
 end CertificateReset

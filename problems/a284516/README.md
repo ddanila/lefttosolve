@@ -1017,3 +1017,22 @@ A representative layer-five fragment with 128 input pairs and 555
 child pairs passed the kernel check. The assembly including table
 bounds and reset membership took 42.67 seconds at 2,922,820 KiB
 peak RSS.
+
+Lean now proves a second reset criterion using rank functions.
+Every edge from a dead state must stay dead and decrease its rank.
+With all dead ranks below 10, a path of length 10 must start in a
+winning state. Each winning state either is the zero context or has
+a legal edge to a winning state of lower rank. Bounding those ranks
+by 25 gives the required reset word and feeds the same corrected
+coverage theorem. The rank criterion and the coverage bridge checked
+with only `propext`, `Classical.choice`, and `Quot.sound`.
+
+The exhaustive checker measures two direct encodings of the ranks
+with `--measure-diagrams`. Sharing rows across the 36 exact-rank
+buckets used 109,154 nodes. Sharing rows across the winning flag and
+five rank bits used 138,762 nodes. These counts cover the rank data
+alone, before adding diagram closure or edge checks. The capped run
+took 19.45 seconds at 735,848 KiB peak RSS. The full graph again gave
+a maximum shortest reset of 25 and a maximum dead path of 9. The
+concrete rank functions and their transition conditions still need
+a compact certificate that Lean can check.
