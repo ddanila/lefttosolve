@@ -2325,5 +2325,5 @@ upstream reduction. Append it after [TupleReachability.lean](TupleReachability.l
 with the fast checker and its soundness proof in scope.
 
 [DepthSevenUpstreamTailWitness.lean](DepthSevenUpstreamTailWitness.lean)
-checks the fixed depth-seven witness in the same reduction using
-`DepthSevenTupleCore`.
+checks the fixed depth-seven witness in the same reduction. Append it after
+[TupleReachability.lean](TupleReachability.lean) with the same setup.

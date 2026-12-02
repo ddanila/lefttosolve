@@ -1,5 +1,3 @@
-import DepthSevenTupleCore
-
 namespace OMA.S_oeis_a383586
 
 set_option maxHeartbeats 0 in
