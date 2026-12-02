@@ -1953,3 +1953,25 @@ or the least absent digit. The policy checker still validates
 the chosen move with the semantic transition function. Kernel
 tests covered a forced digit, conflicting obligations, and
 selection of the least legal active digit.
+
+The initial executable Lean override check passed in 574.00
+seconds under the memory cap. It used the earlier default
+move implementation and derived the live set from the
+original domain.
+
+`checkPolicyTables` now also checks domain closure by
+computing the escape set and testing that it is empty.
+Its soundness theorem derives `ResetWords` from the single
+Boolean result. Executable Lean rejected the zero-only
+domain because a legal move leaves it. Computing closure
+avoids embedding the dictionary of closure obligations.
+
+A standalone probe compressed the original 128,830-byte
+domain file to 81,932 base64 bytes with the Lean LZ codec.
+Together with the packed override policy and a theorem
+conditional on the new check, the file was 498,297 bytes,
+25,991 below the submission limit. Lean compiled it in 19.89
+seconds and executable decoding recovered the expected
+domain dimensions. Its corrected coverage theorem used only
+`propext`, `Classical.choice`, and `Quot.sound`. The concrete
+Boolean result still needs kernel verification.

@@ -668,6 +668,36 @@ theorem checkDerivedPolicy_sound (store : Store) (domain : Nat) (policy : Policy
     have live := (buildLiveDiagram_sound store domain d l r ready valid run state).mpr member
     exact checkCachedPolicy_sound _ l policy accepted state live
 
+/-- Check domain closure by computing the set of possible escapes. -/
+def checkPolicyTables (tables : Tables) (root : Nat) (policy : PolicyDiagram) : Bool :=
+  if tables.size = 10 ∧ root ≤ tables.maxRef 10 then
+    let store := Store.ofTables tables
+    closedCheck tables && ((verifyRestrictedStart root).run store).1.isSome &&
+      checkDerivedPolicy store root policy
+  else false
+
+theorem checkPolicyTables_sound (tables : Tables) (root : Nat) (policy : PolicyDiagram)
+    (pass : checkPolicyTables tables root policy = true) : ResetWords := by
+  unfold checkPolicyTables at pass
+  by_cases valid : tables.size = 10 ∧ root ≤ tables.maxRef 10
+  · simp only [if_pos valid, Bool.and_eq_true] at pass
+    let store := Store.ofTables tables
+    have ready : store.Ready SetOp.union.memoSpec := by
+      refine ⟨?_, ?_, Store.ofTables_index_sound tables, closedCheck_sound tables pass.1.1, ?_⟩
+      · exact Nat.le_of_eq valid.1.symm
+      · simp [store, Store.ofTables, valid.1]
+      · intro depth left right result hit
+        simp [store, Store.ofTables] at hit
+    have started : ((verifyRestrictedStart root).run store).1.isSome = true := pass.1.2
+    cases setup : ((verifyRestrictedStart root).run store).1 with
+    | none => simp [setup] at started
+    | some reset =>
+      have verified := verifyRestrictedStart_sound store root reset ready valid.2 setup
+      apply checkDerivedPolicy_sound store root policy ready valid.2 verified.2.2.2.2.2.1 _ pass.2
+      intro s t member ⟨digit, edge⟩
+      exact verified.2.2.2.2.2.2 digit s t edge member
+  · simp [valid] at pass
+
 theorem resetWords_of_policyDiagram (domain : Set Context) (policy : PolicyDiagram)
     (liveTables : Tables) (liveRoot : Nat)
     (initial : zeroFields 10 ∈ domain)
