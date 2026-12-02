@@ -2506,3 +2506,13 @@ updates. It also proves that every nonzero row of norm at most
 1,024 that vanishes on the target triple is rejected by the
 checker. The remaining step is to show that a zero reached by
 legal pours would produce an accepted row.
+
+The reverse checker now proves the exact depth-ten witness. The
+invariant says that every nonzero bounded row accepted by the checker
+evaluates to a nonzero amount on the current three vessels. Pulling a
+row back across a legal pour preserves this invariant, and the basis
+rows give positivity of each vessel. The full witness check passed
+in 22.55 seconds under a 6 GiB cgroup cap with swap disabled. Its axiom
+audit reports only `propext`, `Classical.choice`, and `Quot.sound`.
+Append DepthTenReverseRows.lean after Reachability.lean to use this
+proof in place of the earlier depth-ten witness.

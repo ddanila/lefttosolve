@@ -1,4 +1,4 @@
-namespace DepthTenReverseRows
+namespace OMA.S_oeis_a383586.DepthTenReverseRows
 
 def rowNorm (a b c : Int) : Nat := a.natAbs + b.natAbs + c.natAbs
 
@@ -205,4 +205,182 @@ theorem noVanishingReachableRow (a b c : Int)
   have normBound : rowNorm a b c ≤ 1024 := bound
   simpa [show rowNorm a b c ≠ 0 by omega, Nat.not_lt.mpr normBound] using check
 
-end DepthTenReverseRows
+
+def noZeroRows (d x y z : ℕ) : Prop :=
+  ∀ a b c : Int, 0 < rowNorm a b c → rowNorm a b c ≤ 2^d →
+    rowReachable d a b c = true → (x : Int)*a + (y : Int)*b + (z : Int)*c ≠ 0
+
+theorem noZeroRows_positive (d x y z : ℕ) (safe : noZeroRows d x y z) :
+    0 < x ∧ 0 < y ∧ 0 < z := by
+  have one : 1 ≤ 2^d := Nat.one_le_pow _ _ (by decide)
+  have xnz := safe 1 0 0 (by decide) (by simpa [rowNorm] using one)
+    (by cases d <;> simp [rowReachable, basis])
+  have ynz := safe 0 1 0 (by decide) (by simpa [rowNorm] using one)
+    (by cases d <;> simp [rowReachable, basis])
+  have znz := safe 0 0 1 (by decide) (by simpa [rowNorm] using one)
+    (by cases d <;> simp [rowReachable, basis])
+  omega
+
+set_option maxHeartbeats 0 in
+theorem noZeroRows_safe (d x y z r : ℕ) (safe : noZeroRows d x y z) :
+    auxiliarySafe 3 d (![x, y, z, r] : State) := by
+  induction d generalizing x y z r with
+  | zero =>
+    have ⟨hx, hy, hz⟩ := noZeroRows_positive 0 x y z safe
+    intro i hi
+    fin_cases i <;> simp_all
+  | succ d ih =>
+    have ⟨hx, hy, hz⟩ := noZeroRows_positive (d+1) x y z safe
+    constructor
+    · intro i hi
+      fin_cases i <;> simp_all
+    · intro i j hi distinct legal
+      fin_cases i <;> fin_cases j <;> simp_all
+      · apply auxiliarySafe_congr 3 d _ (ih (2*x) (y-x) z 0 ?_)
+        · intro k hk
+          fin_cases k <;> simp_all
+        · intro a b c positive bound checked zero
+          have nextBound : rowNorm (2*a-b) b c ≤ 2^(d+1) := by
+            rw [Nat.pow_succ]
+            have norm := norm_step a b c
+            unfold rowNorm at *
+            omega
+          have nextPositive : 0 < rowNorm (2*a-b) b c := by
+            unfold rowNorm at *
+            omega
+          apply safe (2*a-b) b c nextPositive nextBound (rowReachable_step d a b c bound checked)
+          push_cast [Nat.cast_sub legal] at zero
+          linear_combination zero
+      · apply auxiliarySafe_congr 3 d _ (ih (2*x) y (z-x) 0 ?_)
+        · intro k hk
+          fin_cases k <;> simp_all
+        · intro a b c positive bound checked zero
+          have nextBound : rowNorm (2*a-c) b c ≤ 2^(d+1) := by
+            rw [Nat.pow_succ]
+            have norm := norm_step a c b
+            unfold rowNorm at *
+            omega
+          have nextPositive : 0 < rowNorm (2*a-c) b c := by
+            unfold rowNorm at *
+            omega
+          apply safe (2*a-c) b c nextPositive nextBound (rowReachable_step_02 d a b c bound checked)
+          push_cast [Nat.cast_sub legal] at zero
+          linear_combination zero
+      · apply auxiliarySafe_congr 3 d _ (ih (2*x) y z 0 ?_)
+        · intro k hk
+          fin_cases k <;> simp_all
+        · intro a b c positive bound checked zero
+          have nextBound : rowNorm (2*a) b c ≤ 2^(d+1) := by
+            rw [Nat.pow_succ]
+            unfold rowNorm at *
+            simp [Int.natAbs_mul]
+            omega
+          have nextPositive : 0 < rowNorm (2*a) b c := by
+            unfold rowNorm at *
+            omega
+          apply safe (2*a) b c nextPositive nextBound (rowReachable_step_03 d a b c bound checked)
+          push_cast at zero
+          linear_combination zero
+      · apply auxiliarySafe_congr 3 d _ (ih (x-y) (2*y) z 0 ?_)
+        · intro k hk
+          fin_cases k <;> simp_all
+        · intro a b c positive bound checked zero
+          have nextBound : rowNorm a (2*b-a) c ≤ 2^(d+1) := by
+            rw [Nat.pow_succ]
+            have norm := norm_step b a c
+            unfold rowNorm at *
+            omega
+          have nextPositive : 0 < rowNorm a (2*b-a) c := by
+            unfold rowNorm at *
+            omega
+          apply safe a (2*b-a) c nextPositive nextBound (rowReachable_step_10 d a b c bound checked)
+          push_cast [Nat.cast_sub legal] at zero
+          linear_combination zero
+      · apply auxiliarySafe_congr 3 d _ (ih x (2*y) (z-y) 0 ?_)
+        · intro k hk
+          fin_cases k <;> simp_all
+        · intro a b c positive bound checked zero
+          have nextBound : rowNorm a (2*b-c) c ≤ 2^(d+1) := by
+            rw [Nat.pow_succ]
+            have norm := norm_step b c a
+            unfold rowNorm at *
+            omega
+          have nextPositive : 0 < rowNorm a (2*b-c) c := by
+            unfold rowNorm at *
+            omega
+          apply safe a (2*b-c) c nextPositive nextBound (rowReachable_step_12 d a b c bound checked)
+          push_cast [Nat.cast_sub legal] at zero
+          linear_combination zero
+      · apply auxiliarySafe_congr 3 d _ (ih x (2*y) z 0 ?_)
+        · intro k hk
+          fin_cases k <;> simp_all
+        · intro a b c positive bound checked zero
+          have nextBound : rowNorm a (2*b) c ≤ 2^(d+1) := by
+            rw [Nat.pow_succ]
+            unfold rowNorm at *
+            simp [Int.natAbs_mul]
+            omega
+          have nextPositive : 0 < rowNorm a (2*b) c := by
+            unfold rowNorm at *
+            omega
+          apply safe a (2*b) c nextPositive nextBound (rowReachable_step_13 d a b c bound checked)
+          push_cast at zero
+          linear_combination zero
+      · apply auxiliarySafe_congr 3 d _ (ih (x-z) y (2*z) 0 ?_)
+        · intro k hk
+          fin_cases k <;> simp_all
+        · intro a b c positive bound checked zero
+          have nextBound : rowNorm a b (2*c-a) ≤ 2^(d+1) := by
+            rw [Nat.pow_succ]
+            have norm := norm_step c a b
+            unfold rowNorm at *
+            omega
+          have nextPositive : 0 < rowNorm a b (2*c-a) := by
+            unfold rowNorm at *
+            omega
+          apply safe a b (2*c-a) nextPositive nextBound (rowReachable_step_20 d a b c bound checked)
+          push_cast [Nat.cast_sub legal] at zero
+          linear_combination zero
+      · apply auxiliarySafe_congr 3 d _ (ih x (y-z) (2*z) 0 ?_)
+        · intro k hk
+          fin_cases k <;> simp_all
+        · intro a b c positive bound checked zero
+          have nextBound : rowNorm a b (2*c-b) ≤ 2^(d+1) := by
+            rw [Nat.pow_succ]
+            have norm := norm_step c b a
+            unfold rowNorm at *
+            omega
+          have nextPositive : 0 < rowNorm a b (2*c-b) := by
+            unfold rowNorm at *
+            omega
+          apply safe a b (2*c-b) nextPositive nextBound (rowReachable_step_21 d a b c bound checked)
+          push_cast [Nat.cast_sub legal] at zero
+          linear_combination zero
+      · apply auxiliarySafe_congr 3 d _ (ih x y (2*z) 0 ?_)
+        · intro k hk
+          fin_cases k <;> simp_all
+        · intro a b c positive bound checked zero
+          have nextBound : rowNorm a b (2*c) ≤ 2^(d+1) := by
+            rw [Nat.pow_succ]
+            unfold rowNorm at *
+            simp [Int.natAbs_mul]
+            omega
+          have nextPositive : 0 < rowNorm a b (2*c) := by
+            unfold rowNorm at *
+            omega
+          apply safe a b (2*c) nextPositive nextBound (rowReachable_step_23 d a b c bound checked)
+          push_cast at zero
+          linear_combination zero
+
+theorem depthTenReverseWitness :
+    ¬ canEmptyWithin 10 (![1458, 1504, 5005, 8150242] : State) := by
+  have safe : noZeroRows 10 1458 1504 5005 := by
+    intro a b c positive bound checked zero
+    have rejected := noVanishingReachableRow a b c positive bound zero
+    simp [rejected] at checked
+  apply auxiliarySafe_blocks 3 10 5005 _ _ _ (noZeroRows_safe 10 1458 1504 5005 8150242 safe)
+  · intro k hk
+    fin_cases k <;> simp_all
+  · decide
+
+end OMA.S_oeis_a383586.DepthTenReverseRows
