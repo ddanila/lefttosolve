@@ -2207,3 +2207,17 @@ ranks exactly. The live-only diagram used 32,624 nodes and
 and 975,285 sparse bytes. Both exceed the source budget once
 combined with the proof. This representation has no concrete
 Lean verification and is outside the current assembly.
+
+The exporter also accepts `--standalone`. It emits the model,
+closure data, and generated proofs in one Lean source file
+with only a Mathlib import. The all-digit file is 386,917 bytes.
+Lean compiled an isolated prefix with the data and two layer
+checks. The single-file digit-nine kernel run is in progress.
+
+Removing the recurrence and coverage arguments from the numeric
+policy assembly gave a 454,594-byte reset-only file. Lean compiled
+its conditional reset theorem in 19.85 seconds. Sharing the
+116,237-byte domain in a direct join of these two assemblies
+would still leave about 725 KB before further pruning. The
+separate source sizes therefore leave a combined proof over
+512 KiB, even before supplying the concrete policy check.

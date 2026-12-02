@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from assemble_policy import bit_domain_source
+from assemble_policy import SOURCE, bit_domain_source
 from export_lean_tables import decode
 from pack_closure_indexes import closure_indexes, numeric_slots
 
@@ -156,7 +156,40 @@ theorem closed{digit} (source dest : Fields digitWidth 10)
     return "\n".join(sections)
 
 
-def export_bundle(certificate, output, digits, block_rows, part_slots):
+def standalone_model():
+    source = (SOURCE / "DiagramPreimage.lean").read_text()
+    sections = (
+        ("def Fields :", "inductive Diagram"),
+        ("abbrev FieldMap", "def Diagram.eval"),
+        ("def move (fields", "/-- Assemble the layered tuple"),
+        ("abbrev Tables", "/-- The largest valid reference"),
+        ("theorem Tables.eval_imp_of_simulation", "/-- The diagonal field map"),
+        ("theorem Tables.child_of_indexed_layer", "/-- Use a row lookup"),
+        ("def digitWidth", "/-- Encode an age"),
+    )
+    declarations = []
+    for start, end in sections:
+        first = source.index(start)
+        declarations.append(source[first:source.index(end, first)].rstrip())
+    return "\n\n".join((
+        "namespace DiagramPreimage\n\nvariable (width : Nat → Nat)",
+        "\n\n".join(declarations).replace("ℕ", "Nat"),
+        "namespace Replay\nabbrev Row := Array Nat\nend Replay\n\nend DiagramPreimage",
+    ))
+
+
+def emit_standalone(output, modules):
+    parts = ["import Mathlib.Tactic.IntervalCases", standalone_model()]
+    sources = [(SOURCE / "IndexedClosure.lean"), (output / "A284516ClosureData.lean")]
+    sources.extend(output / f"{name}.lean" for name in modules)
+    sources.append(output / "A284516ClosureClosed.lean")
+    for source in sources:
+        body = (line for line in source.read_text().splitlines() if not line.startswith("import "))
+        parts.append("\n".join(body).strip())
+    (output / "A284516ClosureStandalone.lean").write_text("\n\n".join(parts) + "\n")
+
+
+def export_bundle(certificate, output, digits, block_rows, part_slots, standalone=False):
     layers, root = decode(certificate.read_bytes())
     unique, schedules = cases_for_digits(closure_indexes(layers, root), digits)
     identifiers = {}
@@ -175,6 +208,8 @@ def export_bundle(certificate, output, digits, block_rows, part_slots):
     (output / "A284516ClosureClosed.lean").write_text(
         emit_closed(digits, schedules, identifiers, root, modules)
     )
+    if standalone:
+        emit_standalone(output, modules)
     return len(unique), len(identifiers)
 
 
@@ -186,9 +221,11 @@ if __name__ == "__main__":
                         help="check only this digit, repeat to select multiple digits")
     parser.add_argument("--block-rows", type=int, default=4)
     parser.add_argument("--part-slots", type=int, default=64)
+    parser.add_argument("--standalone", action="store_true", help="also emit a single-file closure assembly")
     args = parser.parse_args()
     if args.block_rows < 1 or args.part_slots < 1:
         parser.error("block and part sizes must be positive")
     digits = list(dict.fromkeys(args.digit)) if args.digit else list(range(10))
-    checks, indexes = export_bundle(args.certificate, args.output, digits, args.block_rows, args.part_slots)
+    checks, indexes = export_bundle(args.certificate, args.output, digits, args.block_rows, args.part_slots,
+                                    standalone=args.standalone)
     print(f"{checks} layer checks, {indexes} frontier indexes")
