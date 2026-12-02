@@ -1914,3 +1914,15 @@ that default did not reduce the reset distance. The merged
 ascending diagram used 9,276 rows and 141,579 sparse bytes.
 This measures the override labels against the native ranks.
 Lean has yet to check this policy or its concrete result.
+
+The full executable check for the ascending policy without
+overrides passed in 447.82 seconds at 7,618,404 KiB process
+RSS under the 7 GiB cgroup cap.
+
+The Lean evaluator now also supports the default-move policy.
+Kernel tests checked the default, an explicit override, and
+the original meaning of terminal 1 for policies without a
+default. The native override trial reset all 2,703,421 starts
+within 25 moves, and executable Lean decoded the 166,439-byte
+packed module and reset a sampled default-move context. The
+full Lean check of the override variant remains open.

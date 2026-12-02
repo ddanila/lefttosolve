@@ -124,6 +124,7 @@ structure PolicyDiagram where
   root : Nat
   rows : Array PolicyRow
   smallestFirst : Bool := false
+  hasDefault : Bool := false
 
 private def readPolicyChildren (bound : Nat) :
     Nat → Nat → List Nat → Array Nat → Option (Array Nat × List Nat)
@@ -154,13 +155,14 @@ private def readPolicyRows (bound : Nat) :
   | _ + 1, [], _ => none
 
 /-- Read the native sparse policy format after unsigned-varint decoding. -/
-def decodePolicy (tokens : List Nat) (smallestFirst : Bool := false) : Option PolicyDiagram :=
+def decodePolicy (tokens : List Nat) (smallestFirst : Bool := false)
+    (hasDefault : Bool := false) : Option PolicyDiagram :=
   match tokens with
   | 11 :: root :: count :: tokens => do
     let bound := 11 + count
     if 0 < root && root ≤ bound then
       let rows ← readPolicyRows bound count tokens #[]
-      return ⟨root, rows, smallestFirst⟩
+      return ⟨root, rows, smallestFirst, hasDefault⟩
     else none
   | _ => none
 
@@ -202,9 +204,16 @@ def PolicyDiagram.label (policy : PolicyDiagram) (state : Context) : Nat :=
   if policy.smallestFirst then policy.labelAscendingFrom (policyFields state) 10 0 policy.root
   else policy.labelFrom policy.root state
 
+/-- Prefer the least legal digit that is already present in the context. -/
+def defaultPolicyDigit (state : Context) : Option (Fin 10) :=
+  let fields := policyFields state
+  let legal := (List.finRange 10).filter fun digit => (move (digitFieldMap digit) state).isSome
+  (legal.find? fun digit => fields[digit.val]?.getD 0 != 0).orElse fun _ => legal.head?
+
 def PolicyDiagram.choose (policy : PolicyDiagram) (state : Context) : Option (Fin 10) :=
   let label := policy.label state
-  if lower : 2 ≤ label then
+  if policy.hasDefault && label == 1 then defaultPolicyDigit state
+  else if lower : 2 ≤ label then
     if upper : label ≤ 11 then some ⟨label - 2, by omega⟩ else none
   else none
 
