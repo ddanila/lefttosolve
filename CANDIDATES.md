@@ -29,6 +29,8 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A400454, A400585, A400685, A400825, A401159, A401897 | Proof files already exist on platform main. |
+| A400795, A401378 | Active reduction work includes [A400795 H1 #166944](https://github.com/lefttosolve2/open-math-agents/pull/166944) and [A401378 R2 #166380](https://github.com/lefttosolve2/open-math-agents/pull/166380). |
 | A401145 | The [merged reduction #34933](https://github.com/lefttosolve2/open-math-agents/pull/34933) splits existence of prime-producing distinct partitions by parity. Every tested integer from 3 through 2,000 has a two-part witness, but proving that `(a+1)(n-a+1)-1` is prime for some `a<n/2` uniformly has no identified route. |
 | A400127, A400195, A400792 | Proof files are already on platform main. A400195 has an open [shorter proof #169582](https://github.com/lefttosolve2/open-math-agents/pull/169582). |
 | A401787, A401848 | Active reduction work, including [#137661](https://github.com/lefttosolve2/open-math-agents/pull/137661), [#174307](https://github.com/lefttosolve2/open-math-agents/pull/174307), and [#177620](https://github.com/lefttosolve2/open-math-agents/pull/177620). |
