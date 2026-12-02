@@ -1798,3 +1798,12 @@ can reuse a verified successor distance, and that success
 persists when the fuel bound increases. The kernel checked a
 valid cache hit and rejection of a missing entry. The concrete
 cache and its traversal order are still to be verified.
+
+`cachedPolicyRun` now computes and records distances on demand.
+The cache uses an injective key made from all ten fields, so a
+lookup cannot share a distance between different states. Lean
+proves that a returned distance is within the fuel bound, that
+the policy succeeds at that distance, and that every entry in
+the updated cache remains verified. Kernel tests checked an
+initial run, a repeat using its cache, and insufficient fuel.
+The live-diagram traversal still needs to thread this cache.

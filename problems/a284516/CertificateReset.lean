@@ -278,6 +278,112 @@ theorem policyDistanceStep_sound (choose : Context → Option (Fin 10))
           subst distance
           simpa [policySucceeds, atZero, picked, edge] using verified next lower previous
 
+private def contextKey : {depth : Nat} → Fields digitWidth depth → List Nat
+  | 0, _ => []
+  | _ + 1, state => state.1.val :: contextKey state.2
+
+private theorem contextKey_injective (depth : Nat) :
+    Function.Injective (contextKey (depth := depth)) := by
+  induction depth with
+  | zero =>
+    intro a b _
+    cases a
+    cases b
+    rfl
+  | succ depth ih =>
+    rintro ⟨a, lower⟩ ⟨b, upper⟩ same
+    have parts := List.cons.inj same
+    exact Prod.ext (Fin.ext parts.1) (ih parts.2)
+
+abbrev PolicyCache := Std.TreeMap (List Nat) Nat
+
+def PolicyCache.lookup (cache : PolicyCache) (state : Context) : Option Nat :=
+  cache[contextKey state]?
+
+def PolicyCache.record (cache : PolicyCache) (state : Context) (distance : Nat) : PolicyCache :=
+  cache.insert (contextKey state) distance
+
+def PolicyCache.Verified (cache : PolicyCache) (choose : Context → Option (Fin 10)) : Prop :=
+  ∀ state n, cache.lookup state = some n → policySucceeds choose n state = true
+
+theorem PolicyCache.record_verified (cache : PolicyCache) (choose : Context → Option (Fin 10))
+    (verified : cache.Verified choose) (state : Context) (distance : Nat)
+    (successful : policySucceeds choose distance state = true) :
+    (cache.record state distance).Verified choose := by
+  intro source n found
+  unfold PolicyCache.record PolicyCache.lookup at found
+  rw [Std.TreeMap.getElem?_insert] at found
+  split at found
+  · rename_i same
+    have equal : state = source := contextKey_injective 10 (Std.LawfulEqCmp.eq_of_compare same)
+    subst source
+    exact Option.some.inj found ▸ successful
+  · exact verified source n found
+
+/-- Compute a distance on demand and share every checked suffix with later starts. -/
+def cachedPolicyRun (choose : Context → Option (Fin 10)) :
+    Nat → Context → PolicyCache → Option (Nat × PolicyCache)
+  | fuel, state, cache => do
+    match cache.lookup state with
+    | some distance => if distance ≤ fuel then some (distance, cache) else none
+    | none =>
+      if seedMeaning true 10 state then some (0, cache.record state 0)
+      else match fuel with
+        | 0 => none
+        | remaining + 1 => do
+          let digit ← choose state
+          let next ← move (digitFieldMap digit) state
+          let (distance, updated) ← cachedPolicyRun choose remaining next cache
+          return (distance + 1, updated.record state (distance + 1))
+
+theorem cachedPolicyRun_sound (choose : Context → Option (Fin 10)) (fuel : Nat)
+    (state : Context) (cache updated : PolicyCache) (distance : Nat)
+    (verified : cache.Verified choose)
+    (pass : cachedPolicyRun choose fuel state cache = some (distance, updated)) :
+    distance ≤ fuel ∧ policySucceeds choose distance state = true ∧ updated.Verified choose := by
+  induction fuel generalizing state cache updated distance
+  all_goals rw [cachedPolicyRun] at pass
+  all_goals
+    cases hit : cache.lookup state with
+    | some known =>
+      rw [hit] at pass
+      change (if known ≤ _ then some (known, cache) else none) = some (distance, updated) at pass
+      split at pass
+      · rename_i within
+        cases pass
+        exact ⟨within, verified state _ hit, verified⟩
+      · contradiction
+    | none =>
+      rw [hit] at pass
+      change (if seedMeaning true 10 state then some (0, cache.record state 0) else _) =
+        some (distance, updated) at pass
+      split at pass
+      · rename_i reset
+        cases pass
+        exact ⟨Nat.zero_le _, reset, cache.record_verified choose verified state 0 reset⟩
+      · first
+        | contradiction
+        | rename_i remaining ih notZero
+          cases picked : choose state with
+          | none => simp [picked] at pass
+          | some digit =>
+            cases edge : move (digitFieldMap digit) state with
+            | none => simp [picked, edge] at pass
+            | some next =>
+              cases lower : cachedPolicyRun choose remaining next cache with
+              | none => simp [picked, edge, lower] at pass
+              | some found =>
+                obtain ⟨steps, nextCache⟩ := found
+                have same : some (steps + 1, nextCache.record state (steps + 1)) =
+                    some (distance, updated) := by
+                  simpa [picked, edge, lower] using pass
+                cases same
+                obtain ⟨within, success, nextVerified⟩ := ih next cache nextCache steps verified lower
+                have successHere : policySucceeds choose (steps + 1) state = true := by
+                  simpa [policySucceeds, notZero, picked, edge] using success
+                exact ⟨Nat.succ_le_succ within, successHere,
+                  nextCache.record_verified choose nextVerified state (steps + 1) successHere⟩
+
 /-- States admitted by a backward replay that only starts moves inside the domain. -/
 def policyLevel (domain : Set Context) (choose : Context → Option (Fin 10)) :
     Nat → Context → Prop
