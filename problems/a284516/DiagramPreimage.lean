@@ -499,6 +499,47 @@ theorem intern_row (store : Store) (depth : ℕ) (row : Row)
     simpa [Array.getElem?_eq_getElem layers] using sound depth layers indices row id hit
   · simp [Array.getElem?_set_self layers]
 
+theorem intern_shape (store : Store) (depth : ℕ) (row : Row)
+    (layers : depth < store.tables.size) (indices : depth < store.ids.size) :
+    let next := ((intern depth row).run store).2
+    next.tables.size = store.tables.size ∧ next.ids.size = store.ids.size ∧
+      next.memo = store.memo := by
+  rw [intern_run store depth row layers indices]
+  split
+  · exact ⟨rfl, rfl, rfl⟩
+  · dsimp only
+    split <;> simp
+
+theorem intern_index_sound (store : Store) (depth : ℕ) (row : Row)
+    (layers : depth < store.tables.size) (indices : depth < store.ids.size)
+    (sound : store.IndexSound) : ((intern depth row).run store).2.IndexSound := by
+  rw [intern_run store depth row layers indices]
+  split
+  · exact sound
+  · dsimp only
+    split
+    · exact sound
+    · intro layer inTables inIndex key id hit
+      have oldTables : layer < store.tables.size := by simpa using inTables
+      have oldIndex : layer < store.ids.size := by simpa using inIndex
+      by_cases sameLayer : layer = depth
+      · subst layer
+        simp only [Array.getElem_set_self, Std.HashMap.getElem?_insert, beq_iff_eq] at hit
+        simp only [Array.getElem_set_self]
+        by_cases sameRow : row = key
+        · subst key
+          simp only [if_true, Option.some.injEq] at hit
+          subst id
+          simp
+        · rw [if_neg sameRow] at hit
+          obtain ⟨positive, found⟩ := sound depth layers indices key id hit
+          have inRows := Array.getElem?_eq_some_iff.mp found
+          obtain ⟨inside, _⟩ := inRows
+          exact ⟨positive, by simpa [Array.getElem?_push, inside, Nat.ne_of_lt inside] using found⟩
+      · rw [Array.getElem_set_ne indices oldIndex (Ne.symm sameLayer)] at hit
+        rw [Array.getElem_set_ne layers oldTables (Ne.symm sameLayer)]
+        exact sound layer oldTables oldIndex key id hit
+
 inductive SetOp
   | union | intersection | difference
 

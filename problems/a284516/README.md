@@ -539,3 +539,10 @@ reference that reads back the requested row whenever index hits are
 sound. Lean 4.33.1 checked these theorems with only the standard
 axioms. The index invariant still needs proofs for initialization
 and preservation before it can support the memoized recursion.
+
+Interning preserves sound index lookups. A hit on a newly inserted
+key points to the appended row, and hits on old keys still point
+to their original rows. It also preserves the number of layers
+and leaves the memo table unchanged. Lean 4.33.1 checked these
+facts with only standard axioms. Index initialization and the
+soundness of memoized recursion remain to be verified.
