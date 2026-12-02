@@ -2240,7 +2240,7 @@ which covers the common exception left by the three computational interval
 checks. Append the fragment after the tuple checker and its soundness proof.
 
 [DepthEightFiniteStart.lean](DepthEightFiniteStart.lean) checks the published
-obstructions at totals 2,877–2,923. Its soundness lemma applies to any
+obstructions at totals 2,877–2,927. Its soundness lemma applies to any
 four-vessel witness rejected by the eight-pour tuple checker.
 
 [DepthEightScaling.lean](DepthEightScaling.lean) reduces the finite
@@ -2286,7 +2286,7 @@ nodes to pass.
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 1,248 retained nodes of the first
+Lean verified each root check and the first 1,280 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
