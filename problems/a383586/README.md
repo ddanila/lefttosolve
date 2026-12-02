@@ -2211,3 +2211,7 @@ the already-empty configurations with smallest vessel zero.
 paths for blocks of rows at total 2,876, using 32 bits per path. Append
 it after [DepthSevenTupleReplay.lean](DepthSevenTupleReplay.lean). Lean
 verified the checker and the complete case with smallest vessel 719.
+
+[DepthEightReplayHigh.lean](DepthEightReplayHigh.lean) extends the checked
+eight-pour paths at 2,876 to all configurations whose smallest vessel
+contains 710 through 719 units.
