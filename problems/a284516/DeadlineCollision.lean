@@ -79,7 +79,7 @@ theorem walk_deadlines_distinct (walk : Nat → Context)
   exact no_path_of_collision delay _ _ a b distinct left right
     (ResetCriterion.path_of_walk Step walk legal start (delay + 1))
 
-private def deadline (state : Context) (digit : Fin 10) : Option Nat :=
+private def deadline {n : Nat} (state : Fields digitWidth n) (digit : Fin n) : Option Nat :=
   let value := (fieldAt state digit).val
   if digit.val + 1 < value then some (2 * (digit.val + 1) - value) else none
 
@@ -97,13 +97,34 @@ private theorem pending_of_deadline (state : Context) (digit : Fin 10) (delay : 
     omega
   · simp at found
 
+private def pendingDeadlines : {n : Nat} → Fields digitWidth n → List Nat → List Nat
+  | 0, _, deadlines => deadlines
+  | n + 1, (head, tail), deadlines =>
+    let value := head.val
+    pendingDeadlines tail
+      (if n + 1 < value then (2 * (n + 1) - value) :: deadlines else deadlines)
+
+private theorem pendingDeadlines_eq (n : Nat) (state : Fields digitWidth n) (acc : List Nat) :
+    pendingDeadlines state acc = (List.finRange n).filterMap (deadline state) ++ acc := by
+  induction n generalizing acc with
+  | zero => rfl
+  | succ n ih =>
+    obtain ⟨head, tail⟩ := state
+    rw [pendingDeadlines, ih, List.finRange_succ_last, List.filterMap_append, List.filterMap_map]
+    have lower : (deadline (n := n + 1) (head, tail)) ∘ Fin.castSucc = deadline tail := by
+      funext i
+      simp [deadline, fieldAt]
+    rw [lower]
+    by_cases pending : n + 1 < head.val <;> simp [deadline, fieldAt, pending]
+
 /-- Reject two pending copies that require different digits at the same time. -/
 def collisionFree (state : Context) : Bool :=
-  decide ((List.finRange 10).filterMap (deadline state)).Nodup
+  decide (pendingDeadlines state []).Nodup
 
 theorem walk_collisionFree (walk : Nat → Context) (legal : ∀ i, Step (walk i) (walk (i + 1)))
     (start : Nat) : collisionFree (walk start) = true := by
   apply decide_eq_true
+  rw [pendingDeadlines_eq, List.append_nil]
   apply (List.nodup_finRange 10).filterMap
   intro a b delay left right
   exact walk_deadlines_distinct walk legal start delay a b

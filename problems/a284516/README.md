@@ -2441,3 +2441,15 @@ The executable traversal that decoded all policy rows once
 timed out after 500 seconds. It had stayed below 1 GiB of
 cgroup memory. Predecoding alone leaves the full traversal
 too slow for that run.
+
+The separate-block exporter checked all 1,940 slots of
+the dense layer check in one Lean file. The 16 checks and
+their joins took 111.05 seconds at a 3.7 GiB cgroup peak.
+
+The collision filter now collects pending deadlines in one
+pass over the fields. Lean proves that its output list is
+exactly the previous filter over all digit indices. Both
+versions counted 58,323 collision-free contexts in a
+127,952-context subtree. An executable run of all 21
+top-level policy branches is in progress and records
+completed branches individually.
