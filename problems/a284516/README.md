@@ -372,3 +372,13 @@ reported for the final theorem were `propext` and `Quot.sound`.
 This file assumes the finite set inclusion. Certifying that
 inclusion from the diagram and connecting the walk to the decimal
 statement remain outstanding.
+
+[DiagramPreimage.lean](DiagramPreimage.lean) checks the semantics
+of predecessor substitution for a fixed choice of appended digit.
+At each layer a field map either rejects the move or selects a child
+of the target diagram. Lean proves that the resulting diagram accepts
+exactly those input states whose componentwise move produces an
+accepted target. Lean 4.33.1 checked the proof with no placeholders.
+The axioms reported were `propext` and `Quot.sound`. This is the tree
+semantics of the operation. The shared-node representation and the
+concrete field maps still need a checked correspondence.
