@@ -2516,3 +2516,11 @@ in 22.55 seconds under a 6 GiB cgroup cap with swap disabled. Its axiom
 audit reports only `propext`, `Classical.choice`, and `Quot.sound`.
 Append DepthTenReverseRows.lean after Reachability.lean to use this
 proof in place of the earlier depth-ten witness.
+
+Replacing the depth-ten recursion with the reverse checker let the
+combined 42,845-byte local source verify all seven witnesses in
+161.15 seconds under the 6 GiB cgroup cap with swap disabled. The
+axiom audit passed. The submission preview is 41,035 bytes and uses
+the reduction module from PR #168638 at blob
+`f155a944c36c1a1c4e8ee2d262d5c74f0a7d05fe`, verified against the
+PR file list. Its separate check against the imported H3 is pending.
