@@ -132,3 +132,7 @@ DepthEightFamily0Batch24
 DepthEightFamily0Batch25
 DepthEightLowFamily0Batch4
 DepthEightLowFamily0Batch5
+DepthEightFamily0Batch26
+DepthEightFamily0Batch27
+DepthEightLowFamily0Batch6
+DepthEightLowFamily0Batch7
