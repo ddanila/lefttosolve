@@ -598,3 +598,12 @@ even after previous calls have grown the tables. The completed
 row implements the two operands' pointwise operation. The proof
 uses only standard axioms. The full recursion still needs to
 join this loop proof with the shortcut, memo, and interning cases.
+
+The recursive set operations and their top-level `apply` entry
+point now have Lean soundness theorems. They preserve the store
+invariants and old references and return a valid result with the
+pointwise meaning of union, intersection, or difference. The
+proof covers shortcuts, memo hits, and fresh rows. The compiled
+certificate replay passed after the change in 11.75 seconds with
+217,640 KiB peak RSS. The digit-predecessor recursion remains to
+be proved.

@@ -1036,21 +1036,116 @@ theorem combine_buildRow_sound (op : SetOp) (store : Store) (depth left right : 
 
 def combine (op : SetOp) : (depth left right : ℕ) → StateM Store ℕ
   | 0, left, right => pure ((op.shortcut left right).getD 0)
-  | depth + 1, left, right => do
-    if let some result := op.shortcut left right then return result
-    let key := (depth, left, right)
-    if let some result := (← get).memo[key]? then return result
-    let row ← buildRow (fun field => do
-      let leftChild := (← get).tables.child depth left field
-      let rightChild := (← get).tables.child depth right field
-      combine op depth leftChild rightChild) (digitWidth depth) #[]
-    let id ← intern depth row
-    modify fun store => { store with memo := store.memo.insert key id }
-    return id
+  | depth + 1, left, right => fun store =>
+    if let some result := op.shortcut left right then (result, store)
+    else
+      let key := (depth, left, right)
+      match store.memo[key]? with
+      | some result => (result, store)
+      | none => (do
+        let row ← buildRow (fun field => do
+          let leftChild := (← get).tables.child depth left field
+          let rightChild := (← get).tables.child depth right field
+          combine op depth leftChild rightChild) (digitWidth depth) #[]
+        let id ← intern depth row
+        modify fun next => { next with memo := next.memo.insert key id }
+        return id : StateM Store ℕ).run store
+
+theorem SetOp.shortcut_bound (op : SetOp) (a b id bound : ℕ)
+    (left : a ≤ bound) (right : b ≤ bound)
+    (hit : op.shortcut a b = some id) : id ≤ bound := by
+  cases op <;> simp only [SetOp.shortcut] at hit
+  all_goals
+    split at hit
+    · simp_all <;> omega
+    · split at hit <;> simp_all
+
+theorem combine_sound (op : SetOp) (n left right : ℕ) (store : Store)
+    (depthBound : n ≤ 10) (ready : store.Ready op.memoSpec)
+    (l : left ≤ store.tables.maxRef n) (r : right ≤ store.tables.maxRef n) :
+    ResultSound store op.memoSpec n (combineMeaning op store.tables n left right)
+      ((combine op n left right).run store) := by
+  induction n generalizing store left right with
+  | zero =>
+    have valid : (op.shortcut left right).getD 0 ≤ 1 := by
+      cases h : op.shortcut left right with
+      | none => decide
+      | some id => exact op.shortcut_bound left right id 1 l r h
+    exact ⟨ready, TablesGrow.refl _, valid, fun _ => op.terminal_sound left right l r⟩
+  | succ depth ih =>
+    cases shortcut : op.shortcut left right with
+    | some id =>
+      have sound : ResultSound store op.memoSpec (depth + 1)
+          (combineMeaning op store.tables (depth + 1) left right) (id, store) :=
+        ⟨ready, TablesGrow.refl _, op.shortcut_bound left right id _ l r shortcut, fun state =>
+          op.shortcut_sound left right id (fun ref => store.tables.eval ref state)
+            (Tables.eval_zero store.tables _ state) shortcut⟩
+      rw [combine, shortcut]
+      exact sound
+    | none =>
+      cases hit : store.memo[(depth, left, right)]? with
+      | some id =>
+        obtain ⟨_, _, valid, meaning⟩ := ready.memoSound depth left right id hit
+        have sound : ResultSound store op.memoSpec (depth + 1)
+            (combineMeaning op store.tables (depth + 1) left right) (id, store) :=
+          ⟨ready, TablesGrow.refl _, valid, meaning⟩
+        simp only [combine, StateT.run, shortcut, hit]
+        exact sound
+      | none =>
+        have loop := combine_buildRow_sound op store depth left right (combine op depth)
+          ready l r (fun next a b h av bv => ih a b next (by omega) h av bv)
+        let built := (buildRow (fun field => do
+            let a := (← get).tables.child depth left field
+            let b := (← get).tables.child depth right field
+            combine op depth a b) (digitWidth depth) #[]).run store
+        obtain ⟨size, builtReady, growth, matched⟩ := loop
+        have layers : depth < built.2.tables.size := Nat.lt_of_lt_of_le depthBound builtReady.layers
+        have indices : depth < built.2.ids.size := Nat.lt_of_lt_of_le depthBound builtReady.indices
+        let result := (intern depth built.1).run built.2
+        have shape := intern_shape built.2 depth built.1 layers indices
+        have index := intern_index_sound built.2 depth built.1 layers indices builtReady.indexSound
+        have validChild (i : Fin (digitWidth depth)) :
+            built.1[i.val]?.getD 0 ≤ built.2.tables.maxRef depth := by
+          have inside : i.val < built.1.size := size.symm ▸ i.isLt
+          simpa [Array.getElem?_eq_getElem inside] using (matched i.val inside).1
+        have closed := intern_closed built.2 depth built.1 layers indices builtReady.indexSound
+          builtReady.closed validChild
+        have memo := intern_combine_memo_sound built.2 op depth built.1 layers indices
+          builtReady.indexSound builtReady.closed builtReady.memoSound
+        have grows := growth.trans (intern_grows built.2 depth built.1 layers indices builtReady.indexSound)
+        have valid : result.1 ≤ result.2.tables.maxRef (depth + 1) :=
+          (intern_ref_bounds built.2 depth built.1 layers indices builtReady.indexSound).1
+        have correct (state : Fields digitWidth (depth + 1)) :
+            result.2.tables.eval result.1 state =
+              combineMeaning op store.tables (depth + 1) left right state := by
+          exact matched.intern_eval size layers indices builtReady.indexSound builtReady.closed state
+        have updated := Store.memo_insert result.2 op.memoSpec depth left right result.1 memo
+          (Nat.le_trans l (grows.bounds _)) (Nat.le_trans r (grows.bounds _)) valid (fun state => by
+            exact (correct state).trans (by
+              unfold combineMeaning SetOp.memoSpec
+              rw [grows.eval ready.closed _ left l state, grows.eval ready.closed _ right r state]))
+        have finish : ResultSound store op.memoSpec (depth + 1)
+            (combineMeaning op store.tables (depth + 1) left right)
+            (result.1, { result.2 with memo := result.2.memo.insert (depth, left, right) result.1 }) :=
+          ⟨⟨shape.1.symm ▸ builtReady.layers, shape.2.1.symm ▸ builtReady.indices,
+            index, closed, updated⟩, grows, valid, correct⟩
+        simp only [combine, StateT.run, shortcut, hit]
+        exact finish
 
 def apply (op : SetOp) (left right : ℕ) : StateM Store ℕ := do
   modify fun store => { store with memo := {} }
   combine op 10 left right
+
+theorem apply_sound (op : SetOp) (left right : ℕ) (store : Store)
+    (layers : 10 ≤ store.tables.size) (indices : 10 ≤ store.ids.size)
+    (index : store.IndexSound) (closed : store.tables.Closed digitWidth)
+    (l : left ≤ store.tables.maxRef 10) (r : right ≤ store.tables.maxRef 10) :
+    ResultSound store op.memoSpec 10 (combineMeaning op store.tables 10 left right)
+      ((apply op left right).run store) := by
+  let cleared : Store := { store with memo := {} }
+  have sound := combine_sound op 10 left right cleared (Nat.le_refl _)
+    ⟨layers, indices, index, closed, Store.memo_empty store op.memoSpec⟩ l r
+  exact ⟨sound.ready, sound.growth, sound.valid, sound.eval⟩
 
 def pull (chosen : Fin 10) : (depth id : ℕ) → StateM Store ℕ
   | 0, id => pure id
