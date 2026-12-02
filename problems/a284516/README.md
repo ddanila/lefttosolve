@@ -1323,3 +1323,12 @@ peak RSS. The kernel run that used these blocks directly for the
 middle-layer fragment checks was terminated without a result.
 The faster sparse lookup from the preceding experiment still needs
 concrete agreement proofs, as do the lower-index lookups.
+
+The sparse row lookup for the 64-slot middle-layer fragment now has
+concrete agreement proofs for all 151 named diagram rows. A local
+check compares only the requested slots in one original block,
+and `RowBlock.checkAgreement_sound` transports the result to the
+joined layer. The fragment uses 21 original blocks. The combined
+Lean run checked all 21 transfers through the actual layer-five
+table in 32.68 seconds at 1,893,284 KiB peak RSS. The separate
+agreement for the 268 lower-index slots remains to be verified.

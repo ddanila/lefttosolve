@@ -228,6 +228,44 @@ theorem RowBlock.child_eq (tables : Tables) (depth : Nat) (blocks : List RowBloc
   · simp [RowBlock.child, chunkedRowForRef, zero]
   · simp [RowBlock.child, chunkedRowForRef, zero, RowBlock.lookup_eq blocks _ sizes]
 
+def RowBlock.totalSize (blocks : List RowBlock) : Nat :=
+  (blocks.map RowBlock.size).sum
+
+theorem RowBlock.lookup_at (before after : List RowBlock) (block : RowBlock)
+    (slot : Nat) (inside : slot < block.size) :
+    RowBlock.lookup (before ++ block :: after) (RowBlock.totalSize before + slot) =
+      (block.load ())[slot]? := by
+  induction before with
+  | nil => simp [RowBlock.lookup, RowBlock.totalSize, inside]
+  | cons earlier rest ih =>
+    have index : RowBlock.totalSize (earlier :: rest) + slot =
+        earlier.size + (RowBlock.totalSize rest + slot) := by
+      simp only [RowBlock.totalSize, List.map_cons, List.sum_cons]
+      omega
+    rw [index]
+    simp only [List.cons_append, RowBlock.lookup,
+      if_neg (show ¬earlier.size + (RowBlock.totalSize rest + slot) < earlier.size by omega)]
+    rw [show earlier.size + (RowBlock.totalSize rest + slot) - earlier.size =
+      RowBlock.totalSize rest + slot by omega]
+    exact ih
+
+/-- Check only the local entries requested from one original row block. -/
+def RowBlock.checkAgreement (lookup : Nat → Array Nat) (base : Nat)
+    (block : RowBlock) (slots : List Nat) : Bool :=
+  slots.all fun slot =>
+    lookup (base + slot + 1) == ((block.load ())[slot]?.getD #[])
+
+theorem RowBlock.checkAgreement_sound (before after : List RowBlock) (block : RowBlock)
+    (lookup : Nat → Array Nat) (slots : List Nat)
+    (pass : RowBlock.checkAgreement lookup (RowBlock.totalSize before) block slots = true)
+    (slot : Nat) (member : slot ∈ slots) (inside : slot < block.size) (field : Nat) :
+    (lookup (RowBlock.totalSize before + slot + 1))[field]?.getD 0 =
+      RowBlock.child (before ++ block :: after) (RowBlock.totalSize before + slot + 1) field := by
+  have row := beq_iff_eq.mp ((List.all_eq_true.mp pass) slot member)
+  rw [row]
+  simp only [RowBlock.child, Nat.add_one_ne_zero, if_false, Nat.add_sub_cancel,
+    RowBlock.lookup_at before after block slot inside]
+
 theorem checkSlots_blocks (tables : Tables) (chosen : Fin 10) (lower : Nat → Nat → Bool)
     (depth offset : Nat) (slots : PairIndex) (blocks : List RowBlock)
     (sizes : ∀ b ∈ blocks, (b.load ()).size = b.size)
