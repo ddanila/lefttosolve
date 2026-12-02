@@ -2306,7 +2306,7 @@ The first 2,272 nodes of the second upper-range family also passed Lean.
 The same build list includes three lower-range certificate roots. Their
 target masks partition 4,351 totals below 22,688 among the fixed triples
 `(607, 615, 641)`, `(248, 497, 801)`, and `(344, 380, 911)`.
-Lean verified each root check and the first 3,232 retained nodes of the first
+Lean verified each root check and the first 3,264 retained nodes of the first
 lower-range family.
 
 [DepthEightLowCoverage.lean](DepthEightLowCoverage.lean) checks the finite
@@ -2479,3 +2479,15 @@ coefficient absolute values summing to at most `2^10`. Just 89
 primitive rows, up to sign, meet that bound and vanish on the
 depth-ten triple. The smallest has sum 85. A Lean argument for
 excluding those 89 rows from the reachable set remains open.
+
+[DepthTenReverseRows.lean](DepthTenReverseRows.lean) checks possible
+vanishing coefficient rows in reverse. For each first coefficient
+between −1,024 and 1,024, the equation on the target triple fixes the
+second coefficient modulo 5,005. At most one representative lies in
+the allowed range. Reversing a pour halves the affected coefficient
+after adding the other coefficient, and a branch is dropped when its
+row norm exceeds the remaining power-of-two bound. A Python check
+visited 14,016 distinct states from the 286 signed candidate rows.
+Lean checked the numerical result in 7.17 seconds at 1,540,368 KiB
+peak RSS under the 6 GiB cap. The formal bridge from this reverse
+checker to reachability is still required.
