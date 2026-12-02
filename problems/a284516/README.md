@@ -1691,3 +1691,15 @@ over 61 times the 512 KiB limit combined. This rules out
 ordinary compression of this explicit trace. A viable route
 must derive most of the data inside the checker or avoid
 the intermediate union rows altogether.
+
+`--measure-reset-policy` measures a deterministic next digit
+on the 2,703,421 resettable contexts. It checks every diagram
+label against the original graph and uses the same field
+encoding as the domain diagram. Storing both the digit and the
+distance to reset takes 894,707 sparse bytes after compatible
+rows are merged. Storing only the digit takes 349,307 bytes
+across 24,197 nodes. This latter format omits ranks and lets
+labels outside the live set vary, so a separate bounded
+termination check on the verified live set is still needed.
+The capped measurement of both variants took 10.17 seconds
+at 682,148 KiB peak RSS.

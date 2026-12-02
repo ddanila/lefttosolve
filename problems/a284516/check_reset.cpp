@@ -261,7 +261,7 @@ bool measure_reset_words(const std::vector<State> &states,
                          const std::unordered_map<State, std::uint32_t> &index,
                          const std::vector<std::uint32_t> &rank,
                          const std::vector<std::uint32_t> &returning, const char *path,
-                         const char *merge_path, const char *cover_path) {
+                         const char *merge_path, const char *cover_path, bool measure_policy) {
     // A word is identified by its first digit and the already interned suffix.
     // The reverse search lists resettable states in increasing distance order.
     std::vector<std::uint32_t> word(states.size());
@@ -300,6 +300,38 @@ bool measure_reset_words(const std::vector<State> &states,
     const auto assigned = std::count_if(word.begin(), word.end(), [](auto id) { return id != 0; });
     std::printf("distinct lexicographic shortest reset words: %zu, covered contexts: %zu\n",
                 suffixes.size() + 1, std::size_t(assigned) + 1);
+    if (measure_policy) {
+        for (bool include_rank : {false, true}) {
+            std::vector<RankDiagram::Entry> labels;
+            labels.reserve(returning.size());
+            RankDiagram::Id largest = 0;
+            for (auto source : returning) {
+                if (source != 0 && word[source] == 0) return false;
+                const auto label = source == 0 ? 1u :
+                    2u + (include_rank ? 10u * rank[source] : 0u) + unsigned(steps[word[source]] & 15);
+                labels.emplace_back(diagram_fields(states[source]), label);
+                largest = std::max(largest, label);
+            }
+            std::sort(labels.begin(), labels.end());
+            using Mode = RankDiagram::Mode;
+            for (auto [mode, description] : {std::pair{Mode::exact, "exact"},
+                                             std::pair{Mode::skip, "omit fixed subtrees"},
+                                             std::pair{Mode::merge, "merge compatible rows"}}) {
+                RankDiagram labeled(largest, mode);
+                const auto root = labeled.build(count - 1, labels.begin(), labels.end());
+                for (const auto &[fields, label] : labels) {
+                    if (labeled.evaluate(root, fields) != label) {
+                        std::fputs("labeled diagram does not reproduce the reset policy\n", stderr);
+                        return false;
+                    }
+                }
+                std::printf("reset policy diagram (%s, %s): %zu nodes, %zu sparse bytes\n",
+                            include_rank ? "digit and rank" : "digit only", description,
+                            labeled.nodes.size(), labeled.sparse_bytes());
+            }
+        }
+        return true;
+    }
     const std::set<Box> unique(boxes.begin(), boxes.end());
     std::printf("distinct product sets of initial fields: %zu\n", unique.size());
     std::vector<std::pair<std::uint64_t, Box>> by_volume;
@@ -429,13 +461,14 @@ int main(int argc, char **argv) {
     const bool measure = argc == 2 && std::string_view(argv[1]) == "--measure-diagrams";
     const bool export_words = argc >= 3 && argc <= 5 &&
         std::string_view(argv[1]) == "--export-reset-words";
-    const bool measure_words = export_words ||
+    const bool measure_policy = argc == 2 && std::string_view(argv[1]) == "--measure-reset-policy";
+    const bool measure_words = export_words || measure_policy ||
         (argc == 2 && std::string_view(argv[1]) == "--measure-reset-words");
     const bool symbolic = argc == 2 && std::string_view(argv[1]) == "--symbolic";
     const bool exporting = argc == 3 && std::string_view(argv[1]) == "--export-certificate";
     const bool replay = argc == 3 && std::string_view(argv[1]) == "--check-certificate";
     if (argc != 1 && !measure && !measure_words && !symbolic && !exporting && !replay) {
-        std::fputs("usage: check_reset [--measure-diagrams | --measure-reset-words | --symbolic | "
+        std::fputs("usage: check_reset [--measure-diagrams | --measure-reset-words | --measure-reset-policy | --symbolic | "
                    "--export-reset-words FILE [MERGES [COVER]] | --export-certificate FILE | "
                    "--check-certificate FILE]\n", stderr);
         return 2;
@@ -531,7 +564,8 @@ int main(int argc, char **argv) {
     if (measure_words && !measure_reset_words(states, index, rank, queue,
                                               export_words ? argv[2] : nullptr,
                                               export_words && argc >= 4 ? argv[3] : nullptr,
-                                              export_words && argc == 5 ? argv[4] : nullptr)) return 1;
+                                              export_words && argc == 5 ? argv[4] : nullptr,
+                                              measure_policy)) return 1;
     const auto returning = queue.size();
     const auto longest_reset = *std::max_element(rank.begin(), rank.end());
     queue.clear();
