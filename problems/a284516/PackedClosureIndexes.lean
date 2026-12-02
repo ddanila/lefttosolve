@@ -298,6 +298,104 @@ theorem checkSlots_from_local_subset (tables : Tables) (lookup : Nat → Nat →
       exact oldField.imp id (childSound _ _)
   · exact coveredRow_agrees tables lookup depth offset slots rows rowCoverage rowAgree
 
+/-- Search sorted cached references. For soundness only the positive hits
+matter, so the proof does not depend on sorting. -/
+def findCached {α : Type} (rows : Array (Nat × α)) (ref : Nat) :
+    Nat → Nat → Nat → Option α
+  | 0, _, _ => none
+  | fuel + 1, lo, hi =>
+    if lo < hi then
+      let mid := (lo + hi) / 2
+      match rows[mid]? with
+      | none => none
+      | some (atRef, row) =>
+        if atRef = ref then some row
+        else if atRef < ref then findCached rows ref fuel (mid + 1) hi
+        else findCached rows ref fuel lo mid
+    else none
+
+theorem findCached_sound {α : Type} (rows : Array (Nat × α)) (ref : Nat)
+    (fuel lo hi : Nat) (value : α) (hit : findCached rows ref fuel lo hi = some value) :
+    (ref, value) ∈ rows := by
+  induction fuel generalizing lo hi with
+  | zero => contradiction
+  | succ fuel ih =>
+    by_cases inside : lo < hi
+    · simp only [findCached, inside, if_true] at hit
+      cases read : rows[(lo + hi) / 2]? with
+      | none => simp [read] at hit
+      | some entry =>
+        obtain ⟨key, row⟩ := entry
+        rw [read] at hit
+        by_cases same : key = ref
+        · subst key
+          simp at hit
+          subst value
+          exact Array.mem_iff_getElem?.mpr ⟨_, read⟩
+        · by_cases order : key < ref
+          · simp only [if_neg same, if_pos order] at hit
+            exact ih _ _ hit
+          · simp only [if_neg same, if_neg order] at hit
+            exact ih _ _ hit
+    · simp [findCached, inside] at hit
+
+/-- Fetch each source and target row once. A missing row fails the check. -/
+def checkCachedSlots (row : Nat → Option (Array Nat)) (chosen : Fin 10)
+    (lower : Nat → Nat → Bool) (depth offset : Nat) (slots : PairIndex) : Bool :=
+  (List.finRange slots.size).all fun i =>
+    if slots[i].isEmpty then true else
+      match row (offset + i.val) with
+      | none => false
+      | some source =>
+        slots[i].all fun target =>
+          match row target with
+          | none => false
+          | some dest =>
+            (List.finRange (digitWidth depth)).all fun input =>
+              match digitFieldMap chosen depth input with
+              | none => true
+              | some output =>
+                let child := source[input.val]?.getD 0
+                child == 0 || lower child (dest[output.val]?.getD 0)
+
+/-- The same row and lower-index invariants can serve any number of fragments. -/
+theorem checkCachedSlots_sound (tables : Tables) (row : Nat → Option (Array Nat))
+    (chosen : Fin 10) (localLower lower : Nat → Nat → Bool)
+    (depth offset : Nat) (slots : PairIndex)
+    (rowSound : ∀ ref values, row ref = some values → ∀ field,
+      values[field]?.getD 0 = tables.child depth ref field)
+    (lowerSound : ∀ child target, localLower child target = true → lower child target = true)
+    (pass : checkCachedSlots row chosen localLower depth offset slots = true) :
+    checkSlots tables chosen lower depth offset slots = true := by
+  apply List.all_eq_true.mpr
+  intro i hi
+  apply List.all_eq_true.mpr
+  intro target member
+  have sourceCheck := (List.all_eq_true.mp pass) i hi
+  have nonempty : slots[i].isEmpty = false := by
+    cases empty : slots[i] with
+    | nil => simp [empty] at member
+    | cons hd tl => simp
+  simp only [nonempty, Bool.false_eq_true, if_false] at sourceCheck
+  cases src : row (offset + i.val) with
+  | none => simp [src] at sourceCheck
+  | some fromRow =>
+    simp only [src] at sourceCheck
+    have targetCheck := (List.all_eq_true.mp sourceCheck) target member
+    cases dest : row target with
+    | none => simp [dest] at targetCheck
+    | some toRow =>
+      simp only [dest] at targetCheck
+      apply List.all_eq_true.mpr
+      intro field hf
+      have one := (List.all_eq_true.mp targetCheck) field hf
+      cases step : digitFieldMap chosen depth field with
+      | none => simp
+      | some output =>
+        simp only [step, Bool.or_eq_true] at one ⊢
+        rw [← rowSound _ _ src field.val, ← rowSound _ _ dest output.val]
+        exact one.imp id (lowerSound _ _)
+
 /-- Store the length separately so lookup can skip a block without loading its rows. -/
 structure RowBlock where
   size : Nat

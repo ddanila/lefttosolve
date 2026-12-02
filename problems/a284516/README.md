@@ -1368,3 +1368,14 @@ positive hits by block. The representative 64-slot fragment passed
 the kernel check with 529 local targets instead of 799, in 8.81
 seconds at 1,096,848 KiB RSS. Packing and checking all fragments
 with shared row and index proofs remains open.
+
+`checkCachedSlots` now reads source and target rows from a shared
+cache and fails if a required row is missing. Its soundness theorem
+uses only the positive-hit invariants for the row and lower caches,
+so each invariant can serve multiple fragments without separate
+row-coverage scans. Lean also verifies that a positive binary-search
+hit names an actual cached entry. The 64-slot middle fragment
+passed using this checker in 8.81 seconds at 1,122,080 KiB peak RSS,
+the same time as the preceding local checker. The improvement is
+the removal of separate coverage proofs. Building and certifying
+shared caches across the full schedule remains open.
