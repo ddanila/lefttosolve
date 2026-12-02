@@ -1486,6 +1486,11 @@ def SetOp.memoSpec (op : SetOp) : MemoSpec := fun tables _ left right state =>
 def pullMemoSpec (chosen : Fin 10) : MemoSpec := fun tables _ input _ state =>
   ((move (digitFieldMap chosen) state).map (tables.eval input)).getD false
 
+def restrictedPullMemoSpec (chosen : Fin 10) : MemoSpec :=
+  fun tables _ domain target state =>
+    tables.eval domain state && ((move (digitFieldMap chosen) state).map
+      (tables.eval target)).getD false
+
 theorem Store.memo_empty (store : Store) (spec : MemoSpec) :
     ({ store with memo := {} } : Store).MemoSound spec := by
   intro depth left right result hit
@@ -1546,6 +1551,21 @@ theorem intern_pull_memo_sound (store : Store) (chosen : Fin 10) (depth : ℕ) (
   cases move (digitFieldMap chosen) state with
   | none => rfl
   | some output => exact agrees _ a l output
+
+theorem intern_restrictedPull_memo_sound (store : Store) (chosen : Fin 10)
+    (depth : ℕ) (row : Row)
+    (layers : depth < store.tables.size) (indices : depth < store.ids.size)
+    (sound : store.IndexSound) (closed : store.tables.Closed digitWidth)
+    (memo : store.MemoSound (restrictedPullMemoSpec chosen)) :
+    ((intern depth row).run store).2.MemoSound (restrictedPullMemoSpec chosen) := by
+  apply intern_memo_sound store (restrictedPullMemoSpec chosen) depth row layers indices sound closed memo
+  intro next agrees d a b l r state
+  unfold restrictedPullMemoSpec
+  rw [agrees _ a l state]
+  cases move (digitFieldMap chosen) state with
+  | none => rfl
+  | some output => rw [show (Option.map (next.eval b) (some output)).getD false =
+      next.eval b output from rfl, agrees _ b r output]; rfl
 
 /-- The structural invariants needed by one memoized replay operation. -/
 structure Store.Ready (store : Store) (spec : MemoSpec) : Prop where
@@ -1814,6 +1834,92 @@ def pull (chosen : Fin 10) : (depth id : ℕ) → StateM Store ℕ
         modify fun next => { next with memo := next.memo.insert key result }
         return result : StateM Store ℕ).run store
 
+def restrictedPullMeaning (chosen : Fin 10) (tables : Tables) (depth domain target : ℕ)
+    (state : Fields digitWidth depth) : Bool :=
+  tables.eval domain state && pullMeaning chosen tables depth target state
+
+def restrictedPullChild (chosen : Fin 10) (depth domain target : ℕ)
+    (recurse : ℕ → ℕ → StateM Store ℕ) (field : ℕ) : StateM Store ℕ := do
+  if inside : field < digitWidth depth then
+    match digitFieldMap chosen depth ⟨field, inside⟩ with
+    | none => return 0
+    | some next =>
+      let tables := (← get).tables
+      recurse (tables.child depth domain field) (tables.child depth target next.val)
+  else return 0
+
+def restrictedPullChildMeaning (chosen : Fin 10) (tables : Tables)
+    (depth domain target field : ℕ) (tail : Fields digitWidth depth) : Bool :=
+  if inside : field < digitWidth depth then
+    match digitFieldMap chosen depth ⟨field, inside⟩ with
+    | none => false
+    | some next => restrictedPullMeaning chosen tables depth (tables.child depth domain field)
+        (tables.child depth target next.val) tail
+  else false
+
+theorem restrictedPullChildMeaning_eval (chosen : Fin 10) (tables : Tables)
+    (depth domain target : ℕ) (field : Fin (digitWidth depth)) (tail : Fields digitWidth depth) :
+    restrictedPullChildMeaning chosen tables depth domain target field.val tail =
+      restrictedPullMeaning chosen tables (depth + 1) domain target (field, tail) := by
+  simp only [restrictedPullChildMeaning, field.isLt, dif_pos, restrictedPullMeaning, Tables.eval,
+    pullMeaning, move]
+  cases digitFieldMap chosen depth field with
+  | none => simp
+  | some next => cases move (digitFieldMap chosen) tail <;> rfl
+
+theorem restrictedPull_buildRow_sound (chosen : Fin 10) (store : Store)
+    (depth domain target : ℕ) (recurse : ℕ → ℕ → StateM Store ℕ)
+    (ready : store.Ready (restrictedPullMemoSpec chosen))
+    (domainValid : domain ≤ store.tables.maxRef (depth + 1))
+    (targetValid : target ≤ store.tables.maxRef (depth + 1))
+    (recurseSound : ∀ next a b, next.Ready (restrictedPullMemoSpec chosen) →
+      a ≤ next.tables.maxRef depth → b ≤ next.tables.maxRef depth →
+      ResultSound next (restrictedPullMemoSpec chosen) depth
+        (restrictedPullMeaning chosen next.tables depth a b) ((recurse a b).run next)) :
+    let result := (buildRow (restrictedPullChild chosen depth domain target recurse)
+      (digitWidth depth) #[]).run store
+    result.1.size = digitWidth depth ∧ result.2.Ready (restrictedPullMemoSpec chosen) ∧
+      TablesGrow store.tables result.2.tables ∧
+      RowMatches result.2.tables depth result.1
+        (restrictedPullChildMeaning chosen store.tables depth domain target) := by
+  let invariant (next : Store) :=
+    next.Ready (restrictedPullMemoSpec chosen) ∧ TablesGrow store.tables next.tables
+  have built := buildRow_sound (restrictedPullChild chosen depth domain target recurse)
+    depth (digitWidth depth) (restrictedPullChildMeaning chosen store.tables depth domain target)
+    invariant (fun next h => h.1.closed) ?_ (digitWidth depth) #[] store
+    (by simp) (RowMatches.empty _ _ _) ⟨ready, TablesGrow.refl _⟩
+  · exact ⟨built.1, built.2.1.1, built.2.2.1, built.2.2.2⟩
+  · intro next field inv inside
+    simp only [restrictedPullChild, restrictedPullChildMeaning, dif_pos inside]
+    cases transition : digitFieldMap chosen depth ⟨field, inside⟩ with
+    | none =>
+      exact ⟨inv, TablesGrow.refl _, Nat.zero_le _, fun state => Tables.eval_zero _ _ state⟩
+    | some output =>
+      let a := store.tables.child depth domain field
+      let b := store.tables.child depth target output.val
+      have ha := ready.closed depth domain ⟨field, inside⟩ domainValid
+      have hb := ready.closed depth target output targetValid
+      have result := recurseSound next a b inv.1 (Nat.le_trans ha (inv.2.bounds _))
+        (Nat.le_trans hb (inv.2.bounds _))
+      change let out := (recurse (next.tables.child depth domain field)
+        (next.tables.child depth target output.val)).run next
+        invariant out.2 ∧ TablesGrow next.tables out.2.tables ∧
+          out.1 ≤ out.2.tables.maxRef depth ∧
+          ∀ state, out.2.tables.eval out.1 state =
+            restrictedPullMeaning chosen store.tables depth a b state
+      dsimp only
+      rw [inv.2.children depth domain field domainValid,
+        inv.2.children depth target output.val targetValid]
+      refine ⟨⟨result.ready, inv.2.trans result.growth⟩, result.growth, result.valid, fun state => ?_⟩
+      refine (result.eval state).trans ?_
+      unfold restrictedPullMeaning pullMeaning
+      rw [inv.2.eval ready.closed depth a ha state]
+      cases move (digitFieldMap chosen) state with
+      | none => rfl
+      | some dest =>
+        exact congrArg (fun accepted => store.tables.eval a state && accepted)
+          (inv.2.eval ready.closed depth b hb dest)
+
 /-- Compute the part of one digit's preimage that lies in the source domain.
 The memo belongs to this digit alone; clear it before the first call. -/
 def pullRestricted (chosen : Fin 10) : (depth domain target : ℕ) → StateM Store ℕ
@@ -1825,15 +1931,8 @@ def pullRestricted (chosen : Fin 10) : (depth domain target : ℕ) → StateM St
       match store.memo[key]? with
       | some result => (result, store)
       | none => (do
-        let row ← buildRow (fun field => do
-          if inside : field < digitWidth depth then
-            match digitFieldMap chosen depth ⟨field, inside⟩ with
-            | none => return 0
-            | some next =>
-              let tables := (← get).tables
-              pullRestricted chosen depth (tables.child depth domain field)
-                (tables.child depth target next.val)
-          else return 0) (digitWidth depth) #[]
+        let row ← buildRow (restrictedPullChild chosen depth domain target
+          (pullRestricted chosen depth)) (digitWidth depth) #[]
         let result ← intern depth row
         modify fun next => { next with memo := next.memo.insert key result }
         return result : StateM Store ℕ).run store
@@ -1848,6 +1947,84 @@ def preRestrictedList (domain target : ℕ) : List (Fin 10) → ℕ → StateM S
 
 def preRestricted (domain target : ℕ) : StateM Store ℕ :=
   preRestrictedList domain target (List.finRange 10) 0
+
+theorem pullRestricted_sound (chosen : Fin 10) (n domain target : ℕ) (store : Store)
+    (depthBound : n ≤ 10) (ready : store.Ready (restrictedPullMemoSpec chosen))
+    (domainValid : domain ≤ store.tables.maxRef n) (targetValid : target ≤ store.tables.maxRef n) :
+    ResultSound store (restrictedPullMemoSpec chosen) n
+      (restrictedPullMeaning chosen store.tables n domain target)
+      ((pullRestricted chosen n domain target).run store) := by
+  induction n generalizing store domain target with
+  | zero =>
+    have a : domain = 0 ∨ domain = 1 := by simp [Tables.maxRef] at domainValid; omega
+    have b : target = 0 ∨ target = 1 := by simp [Tables.maxRef] at targetValid; omega
+    rcases a with rfl | rfl <;> rcases b with rfl | rfl <;>
+      exact ⟨ready, TablesGrow.refl _, by first | exact Nat.zero_le _ | exact Nat.le_refl _, fun _ => rfl⟩
+  | succ depth ih =>
+    by_cases zero : (domain == 0 || target == 0) = true
+    · simp only [pullRestricted, StateT.run, if_pos zero]
+      refine ⟨ready, TablesGrow.refl _, Nat.zero_le _, fun state => ?_⟩
+      rw [Tables.eval_zero]
+      simp only [Bool.or_eq_true, beq_iff_eq] at zero
+      unfold restrictedPullMeaning pullMeaning
+      rcases zero with h | h
+      · simp [h, Tables.eval_zero]
+      · rw [h]
+        cases move (digitFieldMap chosen) state with
+        | none => exact (Bool.and_false _).symm
+        | some dest => simp [Option.map, Option.getD, Tables.eval_zero]
+    · cases hit : store.memo[(depth, domain, target)]? with
+      | some id =>
+        obtain ⟨_, _, inBounds, meaning⟩ := ready.memoSound depth domain target id hit
+        simp only [pullRestricted, StateT.run, if_neg zero, hit]
+        exact ⟨ready, TablesGrow.refl _, inBounds, meaning⟩
+      | none =>
+        have loop := restrictedPull_buildRow_sound chosen store depth domain target
+          (pullRestricted chosen depth) ready domainValid targetValid
+          (fun next a b h av bv => ih a b next (by omega) h av bv)
+        let built := (buildRow (restrictedPullChild chosen depth domain target (pullRestricted chosen depth))
+          (digitWidth depth) #[]).run store
+        obtain ⟨size, builtReady, growth, matched⟩ := loop
+        have layers : depth < built.2.tables.size := Nat.lt_of_lt_of_le depthBound builtReady.layers
+        have indices : depth < built.2.ids.size := Nat.lt_of_lt_of_le depthBound builtReady.indices
+        let result := (intern depth built.1).run built.2
+        have shape := intern_shape built.2 depth built.1 layers indices
+        have index := intern_index_sound built.2 depth built.1 layers indices builtReady.indexSound
+        have validChild (i : Fin (digitWidth depth)) :
+            built.1[i.val]?.getD 0 ≤ built.2.tables.maxRef depth := by
+          have inside : i.val < built.1.size := size.symm ▸ i.isLt
+          rw [Array.getElem?_eq_getElem inside]
+          exact (matched i.val inside).1
+        have closed := intern_closed built.2 depth built.1 layers indices builtReady.indexSound
+          builtReady.closed validChild
+        have memo := intern_restrictedPull_memo_sound built.2 chosen depth built.1 layers indices
+          builtReady.indexSound builtReady.closed builtReady.memoSound
+        have grows := growth.trans (intern_grows built.2 depth built.1 layers indices builtReady.indexSound)
+        have inBounds : result.1 ≤ result.2.tables.maxRef (depth + 1) :=
+          (intern_ref_bounds built.2 depth built.1 layers indices builtReady.indexSound).1
+        have correct (state : Fields digitWidth (depth + 1)) :
+            result.2.tables.eval result.1 state =
+              restrictedPullMeaning chosen store.tables (depth + 1) domain target state :=
+          (matched.intern_eval size layers indices builtReady.indexSound builtReady.closed state).trans
+            (restrictedPullChildMeaning_eval chosen store.tables depth domain target state.1 state.2)
+        have updated := Store.memo_insert result.2 (restrictedPullMemoSpec chosen)
+          depth domain target result.1 memo (Nat.le_trans domainValid (grows.bounds _))
+          (Nat.le_trans targetValid (grows.bounds _)) inBounds (fun state => by
+            refine (correct state).trans ?_
+            unfold restrictedPullMeaning pullMeaning restrictedPullMemoSpec
+            rw [grows.eval ready.closed _ domain domainValid state]
+            cases move (digitFieldMap chosen) state with
+            | none => rfl
+            | some dest =>
+              exact congrArg (fun accepted => store.tables.eval domain state && accepted)
+                (grows.eval ready.closed _ target targetValid dest).symm)
+        have finish : ResultSound store (restrictedPullMemoSpec chosen) (depth + 1)
+            (restrictedPullMeaning chosen store.tables (depth + 1) domain target)
+            (result.1, { result.2 with memo := result.2.memo.insert (depth, domain, target) result.1 }) :=
+          ⟨⟨shape.1.symm ▸ builtReady.layers, shape.2.1.symm ▸ builtReady.indices,
+            index, closed, updated⟩, grows, inBounds, correct⟩
+        simp only [pullRestricted, StateT.run, if_neg zero, hit]
+        exact finish
 
 theorem pull_sound (chosen : Fin 10) (n input : ℕ) (store : Store)
     (depthBound : n ≤ 10) (ready : store.Ready (pullMemoSpec chosen))

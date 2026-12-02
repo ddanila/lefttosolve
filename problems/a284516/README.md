@@ -1117,3 +1117,12 @@ with valid child references and a fresh memo. Lean checked the theorem
 with only `propext`, `Classical.choice`, and `Quot.sound`. The
 memoized restricted predecessor and the full round composition
 still need soundness proofs.
+
+`Replay.pullRestricted_sound` verifies the fused traversal for one
+digit, including terminal cases, zero shortcuts, memo hits, and
+newly interned rows. Its result has the meaning of the source domain
+intersected with the selected digit's preimage. The theorem preserves
+the bounds and semantics of cached entries as the tables grow.
+Lean checked it with only `propext`, `Classical.choice`, and
+`Quot.sound`. The union across digits and the loop over compacted
+rounds remain to be verified.
