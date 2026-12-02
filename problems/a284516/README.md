@@ -774,3 +774,10 @@ in a checked stream, it ends at the same context as any other
 checked prefix accepting those digits, provided its length is
 at least twenty. Lean also verifies finiteness of the packed
 context type for the recurrence argument.
+
+The splicing proof now preserves a nonzero digit immediately after
+the inserted word, as required for a whole term. At reset, the
+explicit loop supplies that next digit. At a legal witness boundary
+with a nonzero next digit, the witness supplies that digit and the
+certificate provides a route back to reset afterward. Lean checked
+both constructions with only standard axioms.

@@ -403,4 +403,68 @@ theorem long_word_destination (word : List (Fin 10)) (long : 20 ≤ word.length)
   have rightIndex : m + word.length - age = m + (word.length - age) := by omega
   simp [writeWord, leftIndex, rightIndex]
 
+/-- A word followed by a nonzero-leading route to reset can be used
+as a whole term in a legal continuation. -/
+theorem whole_word_of_reset_route (digits : ℕ → ℕ) (boundary : ℕ)
+    (word : List (Fin 10)) (next : Fin 10) (tail : List (Fin 10)) (dest : Context)
+    (checked : ∀ i < boundary, ChecksAt digits i) (nonzero : next.val ≠ 0)
+    (reads : CertificateReset.follow word (context digits boundary) = some dest)
+    (resets : CertificateReset.follow (next :: tail) dest = some (zeroFields 10)) :
+    ∃ extended : ℕ → ℕ, LeastCopy extended ∧ (∀ i < boundary, extended i = digits i) ∧
+      (∀ i (inside : i < word.length), extended (boundary + i) = word[i].val) ∧
+      extended (boundary + word.length) ≠ 0 := by
+  let combined := word ++ next :: tail
+  have reaches : CertificateReset.follow combined (context digits boundary) = some (zeroFields 10) := by
+    unfold combined
+    rw [follow_append, reads]
+    exact resets
+  have value (i : ℕ) (inside : i < combined.length) :
+      writeWord digits boundary combined (boundary + i) = combined[i].val := by
+    have after : ¬ boundary + i < boundary := by omega
+    simp [writeWord, after, List.getElem?_eq_getElem inside]
+  refine ⟨writeWord digits boundary combined,
+    writeWord_legal_of_reset digits boundary combined checked reaches, fun _ before => if_pos before, ?_, ?_⟩
+  · intro i inside
+    have inCombined : i < combined.length := by simp [combined]; omega
+    rw [value i inCombined]
+    simp [combined, List.getElem_append_left inside]
+  · have inCombined : word.length < combined.length := by simp [combined]
+    rw [value word.length inCombined]
+    simpa [combined, List.getElem_append_right] using nonzero
+
+/-- After reading a word that ends at reset, the explicit reset loop
+supplies a nonzero starting digit for the next term. -/
+theorem whole_word_of_reset (digits : ℕ → ℕ) (boundary : ℕ) (word : List (Fin 10))
+    (checked : ∀ i < boundary, ChecksAt digits i)
+    (reads : CertificateReset.follow word (context digits boundary) = some (zeroFields 10)) :
+    ∃ extended : ℕ → ℕ, LeastCopy extended ∧ (∀ i < boundary, extended i = digits i) ∧
+      (∀ i (inside : i < word.length), extended (boundary + i) = word[i].val) ∧
+      extended (boundary + word.length) ≠ 0 :=
+  whole_word_of_reset_route digits boundary word 2 [0, 0, 2, 0, 0, 0] _
+    checked (by decide) reads reset_loop
+
+/-- A witness boundary with a nonzero next digit supplies an
+admissible continuation for any accepted word reaching that boundary. -/
+theorem whole_word_at_witness (bytes : ByteArray) (accepted : check bytes = true)
+    (witness : ℕ → ℕ) (legal : LeastCopy witness) (offset : ℕ)
+    (nonzero : witness offset ≠ 0)
+    (digits : ℕ → ℕ) (boundary : ℕ) (word : List (Fin 10))
+    (checked : ∀ i < boundary, ChecksAt digits i)
+    (reads : CertificateReset.follow word (context digits boundary) =
+      some (context (prependZeros witness 10) (10 + offset))) :
+    ∃ extended : ℕ → ℕ, LeastCopy extended ∧ (∀ i < boundary, extended i = digits i) ∧
+      (∀ i (inside : i < word.length), extended (boundary + i) = word[i].val) ∧
+      extended (boundary + word.length) ≠ 0 := by
+  let padded := prependZeros witness 10
+  have paddedLegal := prependZeros_legal witness 10 (by decide) legal
+  have zeros (i : ℕ) (hi : i < 10) : padded (10 - (i + 1)) = 0 := if_pos (by omega)
+  obtain ⟨tail, _, resets⟩ :=
+    segment_can_reset bytes accepted padded paddedLegal 10 (by decide) zeros offset 1
+  let next : Fin 10 := ⟨padded (10 + offset), (paddedLegal _).1⟩
+  have atNext : next.val = witness offset := by
+    have after : ¬ 10 + offset < 10 := by omega
+    simp [next, padded, prependZeros, after]
+  exact whole_word_of_reset_route digits boundary word next tail _ checked
+    (atNext.symm ▸ nonzero) reads resets
+
 end StreamReset
