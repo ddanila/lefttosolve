@@ -643,6 +643,30 @@ def checkChunks (tables : Tables) (chosen : Fin 10) (lower : Nat → Nat → Boo
     checkSlots tables chosen lower depth offset slots &&
       checkChunks tables chosen lower depth (offset + slots.size) rest
 
+/-- Check consecutive source chunks while reusing the same row and lower lookups. -/
+def checkCachedChunks (row : Nat → Option (Array Nat)) (chosen : Fin 10)
+    (lower : Nat → Nat → Bool) (depth : Nat) : Nat → List PairIndex → Bool
+  | _, [] => true
+  | offset, slots :: rest =>
+    checkCachedSlots row chosen lower depth offset slots &&
+      checkCachedChunks row chosen lower depth (offset + slots.size) rest
+
+theorem checkCachedChunks_sound (tables : Tables) (row : Nat → Option (Array Nat))
+    (chosen : Fin 10) (localLower lower : Nat → Nat → Bool) (depth offset : Nat)
+    (chunks : List PairIndex)
+    (rowSound : ∀ ref values, row ref = some values → ∀ field,
+      values[field]?.getD 0 = tables.child depth ref field)
+    (lowerSound : ∀ child target, localLower child target = true → lower child target = true)
+    (pass : checkCachedChunks row chosen localLower depth offset chunks = true) :
+    checkChunks tables chosen lower depth offset chunks = true := by
+  induction chunks generalizing offset with
+  | nil => rfl
+  | cons slots rest ih =>
+    simp only [checkCachedChunks, Bool.and_eq_true] at pass
+    simp only [checkChunks, Bool.and_eq_true]
+    exact ⟨checkCachedSlots_sound tables row chosen localLower lower depth offset slots
+      rowSound lowerSound pass.1, ih _ pass.2⟩
+
 theorem checkChunks_sound (tables : Tables) (chosen : Fin 10) (lower : Nat → Nat → Bool)
     (depth : Nat) (chunks : List PairIndex) (offset source target : Nat)
     (pass : checkChunks tables chosen lower depth offset chunks = true)

@@ -1389,3 +1389,14 @@ sparse data. For layer five, Lean checked the 31 row blocks and
 in 27.68 seconds at 1,715,932 KiB peak RSS. Executable Lean also
 accepted the 64-slot fragment using the same blocks. A larger
 kernel run is in progress.
+
+The 64-slot fixed-block kernel run completed in 30.48 seconds at
+1,851,208 KiB peak RSS. `checkCachedChunks_sound` now combines
+consecutive source fragments against one pair of shared lookups.
+Lean checked four consecutive fragments at layer five for digit
+nine, covering 256 source slots and 263 pairs, and transferred the
+result to the original table and joined lower index. The combined
+run took 36.81 seconds at 2,287,908 KiB peak RSS and used only
+`propext` and `Quot.sound`. Executable Lean also accepted all 100
+digit/layer combinations using the fixed-block checker. The full
+kernel schedule still needs independently loadable packed indexes.
