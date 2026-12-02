@@ -29,6 +29,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A401478 | The [statement #32952](https://github.com/lefttosolve2/open-math-agents/pull/32952) asks for eventual representation by at most seven 6-full numbers. There is no congruence obstruction. Every residue modulo a prime power is a sum of two units at odd primes. At 2, use two units for an even target and three for an odd target. Three units also suffice at odd primes by subtracting 1 first. The Chinese remainder theorem then gives a sum of at most three units modulo any modulus, and each unit has a 6-full representative by taking an exponent at least six coprime to the group order. A uniform additive bound remains open. [OEIS](https://oeis.org/A401478) |
 | A401617, A401477 | Active work on the [equal-digit-run reduction #120594](https://github.com/lefttosolve2/open-math-agents/pull/120594) and the [five-full summand step #179792](https://github.com/lefttosolve2/open-math-agents/pull/179792). |
 | A401046 | Infinitely many represented squares would imply infinitely many prime pairs at distance six, since each pair determines just one sum. |
 | A400454, A400585, A400685, A400825, A401159, A401897 | Proof files already exist on platform main. |
