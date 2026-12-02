@@ -2138,3 +2138,8 @@ for all 101,384 sorted states in this case. Its blocks use
 [DepthSevenUpperAssembly.lean](DepthSevenUpperAssembly.lean) combines the
 verified coverage for minima 1 through 20. Lean checked that coverage for
 minima 21 through 295 suffices to finish the upper bound at total 1,180.
+
+[DepthSevenExactAssembly.lean](DepthSevenExactAssembly.lean) combines the
+upper-bound assembly with the two lower bounds. Lean verified that the
+remaining row coverage implies that 1,180 has diameter exactly seven
+and that no larger total has diameter seven.
