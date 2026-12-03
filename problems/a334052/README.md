@@ -49,3 +49,5 @@ All four range kernel checks are running concurrently at one Lean thread and 7 G
 The exact H4 leaf passed standalone kernel replay in 1,146.30 seconds (19 minutes 6 seconds). Its SHA-256 is `d116f2290608db42c010190e795e450d0a4cf2acf87b2759a6821e7d840c0341`. Its source matches the file staged for the official checker. H1–H3 and the full checker verdicts are still pending.
 
 The official checker accepted the 516,214-byte reduction in 63.08 seconds. Its SHA-256 is `71d9859dcc37b0560f202f08cab8e24786d2f4fe7870d660061f132f73abd780`, and the axiom audit reported only `propext`, `Classical.choice`, and `Quot.sound`. The exact H4 leaf is now running through the official checker. H1–H3 standalone replays remain active.
+
+H1 and H3 passed standalone kernel replay. The H1 run took 1,658.30 seconds including compilation of the imported reduction. H3 took 1,519.17 seconds with the reduction already compiled. Both source files match the staged official inputs byte for byte, and both official checks are running alongside H4. H2 standalone replay remains active.

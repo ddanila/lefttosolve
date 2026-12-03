@@ -82,7 +82,7 @@ Nothing.
 
 ## In progress
 
-**A334052 R1.H1 — certify positive greedy offsets through 155,724.** Started: 2026-12-03 22:08 UTC. Box ends: 2026-12-04 22:08 UTC. Half-time answer: pending. [Notes](problems/a334052/README.md). The candidate reduction `oeis-a334052.R1.H1.R1` checks the prefix boundaries itself and partitions its transition checks into four leaves `R1.H1.R1.H1` through `R1.H1.R1.H4`. The official checker accepted the reduction in 63 seconds. H4 passed standalone kernel replay and is running through the official checker. The other three standalone checks are still running.
+**A334052 R1.H1 — certify positive greedy offsets through 155,724.** Started: 2026-12-03 22:08 UTC. Box ends: 2026-12-04 22:08 UTC. Half-time answer: pending. [Notes](problems/a334052/README.md). The candidate reduction `oeis-a334052.R1.H1.R1` checks the prefix boundaries itself and partitions its transition checks into four leaves `R1.H1.R1.H1` through `R1.H1.R1.H4`. The official checker accepted the reduction in 63 seconds. H1, H3, and H4 passed standalone kernel replay and are running through the official checker. H2 standalone replay is still running.
 
 Use this form for the one problem in progress:
 
