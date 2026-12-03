@@ -26,6 +26,8 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| MO 273524 | A Lean proof file is already on upstream main in [commit `eba7dd1697`](https://github.com/lefttosolve2/open-math-agents/commit/eba7dd1697). An independent numerical check at center separations 0.25, 0.5 and 1 gave separation-scaled real integrals near 0.2753, 1.0505 and 3.5030, which points against a common constant. |
+| MO 198779 | Published length-spectrum results give a negative answer for closed hyperbolic surface groups. Bounded rescaled distance error forces equality of the rescaled stable lengths. Word lengths have arithmetic spectrum, whereas the CAT(−1) orbit metric is strongly hyperbolic and has non-arithmetic spectrum for these groups. [Published obstruction](https://doi.org/10.1007/s00208-025-03127-4) |
 | MO 126796 | [Proof PR #141255](https://github.com/lefttosolve2/open-math-agents/pull/141255) reports checker acceptance against the exact statement from #140950. The submission is closed. |
 | MO 264320 | The coefficient counts invariant perfect matchings by selecting whole edge orbits and requiring each vertex once. Burnside then gives the orbit count, a case of the published [dihedral enumeration of chord diagrams](https://arxiv.org/abs/math/0008209). |
 | MO 110304 | A planar curve with varying positive curvature has constant binormal and equality of the two chord angles. A checked submission was already filed in [#140690](https://github.com/lefttosolve2/open-math-agents/pull/140690) and closed before the prerequisite merged. |
