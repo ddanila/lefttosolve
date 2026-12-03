@@ -6,7 +6,9 @@ Problems to pick from, as [GOAL.md](GOAL.md) describes. Take the first row of "R
 
 A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 and 2 (pull requests, settled files) at the moment of picking, since they go out of date within hours.
 
-No screened candidates are waiting to be picked.
+| Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
+| --- | --- | --- | --- | --- |
+| [A334052 R1.H1](problems/a334052/README.md) | Positive offsets through index 155,724 | 2026-12-03 20:38 | The exact run matched all 85 OEIS entries and verified every required transition. Shifted prefix-sum bitsets test minimality in each coordinate interval and can be reused by target and section. No exact competing proof or settled entry was found. | About 364 KB of encoded offsets. Numerical counts give 114,822 target and section pairs with 1,048,576-bit sections. Kernel replay needs benchmarking. |
 
 ## Leads to screen
 
@@ -14,7 +16,6 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
-| [A334052 R1.H1](problems/a334052/README.md) | Positive offsets through index 155,724 | Exact numerical replay matched all 85 OEIS entries, found all required positive offsets, and also verified the H2 window relations. The 93,079,505 prefix-sum lookups still need an efficient Lean certificate for minimality. |
 
 
 ## Dropped leads
