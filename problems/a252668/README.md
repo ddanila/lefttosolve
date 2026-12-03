@@ -28,3 +28,15 @@ does not change the sum. Benchmark the largest exponent before assembling
 the 898 verifications. Odd primes are coprime to powers of two, so no
 kernel replay of the odd-part calculation is needed beyond the generic
 proof of divisibility transfer.
+
+Lean checked the [digit-sum and prime-step lemmas](digits.lean.in).
+The digit-sum algorithm recursively splits at powers of ten and uses
+16-digit leaves for inputs below its assumed decimal bound. Its
+correctness theorem holds for every input and split depth. Lean also
+proved that an odd prime dividing the digit sum divides its odd part,
+and that a checked prime-free gap determines the next prime index.
+
+The largest-witness smoke test verified that the decimal digit sum
+of `5 ^ 29808` is 93,619, which is `17 * 5507`. The capped Lean run
+finished in 5.839 seconds with a 1004.8 MiB peak, including imports and
+the arithmetic lemmas.

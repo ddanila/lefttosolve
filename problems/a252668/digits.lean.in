@@ -1,0 +1,68 @@
+import OMAReductions.R_oeis_a252668_R1
+
+private theorem digitSum_split (n width : ℕ) :
+    (Nat.digits 10 n).sum = (Nat.digits 10 (n % 10 ^ width)).sum +
+      (Nat.digits 10 (n / 10 ^ width)).sum := by
+  have hpos : 0 < (10 : ℕ) ^ width := pow_pos (by decide) _
+  have hmod := Nat.mod_add_div n (10 ^ width)
+  by_cases h : n / 10 ^ width = 0
+  · rw [h, mul_zero, add_zero] at hmod
+    simp [h, hmod]
+  · have hlen : (Nat.digits 10 (n % 10 ^ width)).length ≤ width :=
+      (Nat.digits_length_le_iff (by decide : 1 < 10) _).mpr (Nat.mod_lt _ hpos)
+    have he := Nat.digits_append_zeroes_append_digits
+      (k := width - (Nat.digits 10 (n % 10 ^ width)).length) (n := n % 10 ^ width)
+      (by decide : 1 < 10) (Nat.pos_of_ne_zero h)
+    rw [Nat.add_sub_of_le hlen, hmod] at he
+    simpa only [List.sum_append_nat, List.sum_replicate, nsmul_zero, add_zero] using
+      (congrArg List.sum he).symm
+
+private def digitSumFast : ℕ → ℕ → ℕ
+  | 0, n => (Nat.digits 10 n).sum
+  | fuel + 1, n =>
+    if n = 0 then 0 else
+      let radix := 10 ^ (16 * 2 ^ fuel)
+      digitSumFast fuel (n % radix) + digitSumFast fuel (n / radix)
+
+private theorem digitSumFast_eq (fuel n : ℕ) : digitSumFast fuel n = (Nat.digits 10 n).sum := by
+  induction fuel generalizing n with
+  | zero => rfl
+  | succ fuel ih =>
+    rw [digitSumFast]
+    split
+    · simp_all
+    · dsimp only
+      rw [ih, ih]
+      exact (digitSum_split n (16 * 2 ^ fuel)).symm
+
+private theorem dvd_odd_part {p m : ℕ} (hp : p.Prime) (hp2 : 2 < p) (hd : p ∣ m) :
+    p ∣ m / 2 ^ padicValNat 2 m := by
+  have hc : p.Coprime 2 := hp.coprime_iff_not_dvd.mpr fun h =>
+    (not_le_of_gt hp2) (Nat.le_of_dvd (by decide) h)
+  have hpow := hc.pow_right (padicValNat 2 m)
+  have he : (m / 2 ^ padicValNat 2 m) * 2 ^ padicValNat 2 m = m :=
+    Nat.div_mul_cancel pow_padicValNat_dvd
+  apply hpow.dvd_mul_right.mp
+  rwa [he]
+
+private def primeStep (p q : ℕ) : Bool :=
+  decide (p < q ∧ q.Prime) &&
+    (List.range (q - p - 1)).all (fun j => decide (¬ (p + 1 + j).Prime))
+
+private theorem primeStep_sound {i p q : ℕ} (prev : Nat.nth Nat.Prime i = p)
+    (checked : primeStep p q = true) : Nat.nth Nat.Prime (i + 1) = q := by
+  obtain ⟨step, gap⟩ := Bool.and_eq_true_iff.mp checked
+  obtain ⟨hpq, hq⟩ := of_decide_eq_true step
+  have hlt : p < Nat.nth Nat.Prime (i + 1) := by
+    rw [← prev]
+    exact Nat.nth_strictMono Nat.infinite_setOfPred_prime (Nat.lt_succ_self _)
+  apply le_antisymm
+  · by_contra! h
+    have bad := Nat.le_nth_of_lt_nth_succ h hq
+    omega
+  · by_contra! h
+    let j := Nat.nth Nat.Prime (i + 1) - p - 1
+    have hj : j ∈ List.range (q - p - 1) := List.mem_range.mpr (by dsimp [j]; omega)
+    have he : p + 1 + j = Nat.nth Nat.Prime (i + 1) := by dsimp [j]; omega
+    have hh := of_decide_eq_true (List.all_eq_true.mp gap _ hj)
+    exact hh (he ▸ Nat.prime_nth_prime (i + 1))
