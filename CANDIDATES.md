@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A400277 | Existing proof PRs cover the combined algebraic-branch and semiprime statement. The screen derives the semiprime congruence and checks all unordered prime pairs through 5,000. [Audit](problems/a400277/README.md) |
 | A401165 | The exact statement implies the cyclic prime-power conjecture and also requires unique Singer type at each order. Exhaustive affine classification through order six agrees with it. [Audit](problems/a401165/README.md) |
 | A400370, A400405, A400469 | Normality and the random-product theorem bound each deterministic limsup by Viswanath’s constant. Exact iteration through 150,000 checks the finite behavior. A matching lower bound remains open. [Audit](problems/a400370/README.md) |
 | A401236 | The primorial logarithm recovers every positive input to the exponential by a telescoping mixed-radix sum. Two proof PRs are already open. [Proof and audit](problems/a401236/README.md) |
