@@ -36,5 +36,15 @@ intervals. With the full 190,861-bit sieve, kernel replay checked
 1,024 and 8,192 consecutive inputs near the middle of the largest
 witness. The scopes took 5.562 and 6.536 seconds and peaked at
 792.3 MiB and 1.1 GiB, including imports and the soundness proof.
-A complete check of the largest witness using 8,192-input blocks
-is running in `LargestCountSmoke.lean`.
+The first full assembly hit the recursion-depth limit when it relied
+on definitional equality to unwrap `withVal`. Rewriting the verified
+block equality explicitly repaired the assembly. `LargestCountExplicit.lean`
+certified the exact value of `b 95430`, the largest published witness,
+in 20.724 seconds with a 2 GiB scoped peak.
+
+The template now also proves that the count can iterate over verified
+lists of prime candidates in intervals. It checks each list against
+the sieve once, composes the block counts, and discards candidates beyond
+the witness bound. This reduces the number of candidate visits needed
+across the full witness table by about a factor of nine. The first
+full-width prime-list benchmark is `PrimeBlockSmoke.lean`.

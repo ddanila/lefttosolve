@@ -199,6 +199,69 @@ theorem count_split (test : ℕ → Bool) (lo len : ℕ) :
   | zero => simp [count]
   | succ len ih => rw [Nat.add_succ, count, count, ih, Nat.add_assoc]
 
+theorem count_congr {f g : ℕ → Bool} {n : ℕ} (h : ∀ i < n, f i = g i) :
+    count f n = count g n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [count, count, h n (Nat.lt_succ_self _), ih (fun i hi => h i (by omega))]
+
+theorem count_eq_countP (test : ℕ → Bool) (lo len : ℕ) :
+    count (fun i => test (lo + i)) len = (List.range' lo len).countP test := by
+  induction len with
+  | zero => rfl
+  | succ len ih =>
+    rw [count, List.range'_1_concat, List.countP_append, ← ih]
+    cases h : test (lo + len) <;> simp [h]
+
+def afterPrime (mask k p : ℕ) : Bool :=
+  Nat.ble p k && primeBit mask (2 * k - p) && primeBit mask (p * (2 * k - p) % (2 * k))
+
+def boundedResidueTest (mask k p : ℕ) : Bool :=
+  afterPrime mask k p && primeBit mask p
+
+theorem count_prime_block {mask k lo len : ℕ} {primes : List ℕ}
+    (cover : (List.range' lo len).filter (primeBit mask) = primes) :
+    count (fun i => boundedResidueTest mask k (lo + i)) len =
+      primes.countP (afterPrime mask k) := by
+  rw [count_eq_countP, ← cover, List.countP_filter]
+  rfl
+
+theorem count_bounded_residue (mask k bound : ℕ) (h : k + 1 ≤ bound) :
+    count (boundedResidueTest mask k) bound = count (residueTest mask k) (k + 1) := by
+  rw [show bound = k + 1 + (bound - (k + 1)) by omega, count_split]
+  have hl : count (boundedResidueTest mask k) (k + 1) = count (residueTest mask k) (k + 1) := by
+    apply count_congr
+    intro p hp
+    have hpk : Nat.ble p k = true := Nat.ble_eq.mpr (by omega)
+    simp only [boundedResidueTest, afterPrime, hpk, Bool.true_and, residueTest]
+    ac_rfl
+  have hr : count (fun i => boundedResidueTest mask k (k + 1 + i)) (bound - (k + 1)) = 0 := by
+    have hz (n : ℕ) : count (fun _ => false) n = 0 := by
+      induction n <;> simp_all [count]
+    rw [← hz (bound - (k + 1))]
+    apply count_congr
+    intro i _
+    have hpk : Nat.ble (k + 1 + i) k = false := by
+      cases hb : Nat.ble (k + 1 + i) k
+      · rfl
+      · have := Nat.ble_eq.mp hb; omega
+    simp [boundedResidueTest, afterPrime, hpk]
+  rw [hl, hr, Nat.add_zero]
+
+def blockCounts (mask k : ℕ) (blocks : ℕ → List ℕ) : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => blockCounts mask k blocks n + (blocks n).countP (afterPrime mask k)
+
+theorem blockCounts_eq {mask k width : ℕ} {blocks : ℕ → List ℕ} (n : ℕ)
+    (cover : ∀ i < n, (List.range' (i * width) width).filter (primeBit mask) = blocks i) :
+    blockCounts mask k blocks n = count (boundedResidueTest mask k) (n * width) := by
+  induction n with
+  | zero => simp [blockCounts, count]
+  | succ n ih =>
+    rw [blockCounts, ih (fun i hi => cover i (by omega)), Nat.succ_mul, count_split,
+      count_prime_block (cover n (Nat.lt_succ_self _))]
+
 theorem count_eq_b {N B : ℕ} {L : List ℕ} (ok : sieveOK N B L = true)
     {k : ℕ} (hk : 0 < k) (hN : 2 * k < N) :
     count (residueTest (cm N L) k) (k + 1) = OMA.S_oeis_a350400.b k := by
