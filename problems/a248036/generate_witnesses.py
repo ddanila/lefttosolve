@@ -17,11 +17,11 @@ def main():
         )
         witnesses.append(witness)
 
-    print("private def witnesses : Array ℕ := #[")
-    for start in range(0, len(witnesses), 20):
-        row = ", ".join(map(str, witnesses[start:start + 20]))
-        suffix = "," if start + 20 < len(witnesses) else "]"
-        print(f"  {row}{suffix}")
+    print("private def witnesses : ℕ → List ℕ")
+    for start in range(0, len(witnesses), 30):
+        row = ", ".join(map(str, witnesses[start:start + 30]))
+        print(f"  | {start // 30} => [{row}]")
+    print("  | _ => []")
 
 
 if __name__ == "__main__":

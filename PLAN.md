@@ -48,10 +48,11 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 | `mo-103213` | [`proofs/mo-103213.lean`](proofs/mo-103213.lean) | statement #140146 | `oma/mo-103213-disproof` at `63e4930c3a` | [Notes](problems/mo-103213/README.md) |
 | `mo-382503` | [`proofs/mo-382503.lean`](proofs/mo-382503.lean) | statement #140794 | `oma/mo-382503-proof` at `f895cd56b4` | [Notes](problems/mo-382503/README.md) |
 | `oeis-a399721.R2.H1` | [`proofs/oeis-a399721.R2.H1.lean`](proofs/oeis-a399721.R2.H1.lean) | reduction #173163 | `oma/oeis-a399721.R2.H1` at `b4a4e0120e` | [Notes](problems/a399721/README.md) |
+| `oeis-a248036.R1.H1` | [`proofs/oeis-a248036.R1.H1.lean`](proofs/oeis-a248036.R1.H1.lean) | reduction #140598 | `oma/oeis-a248036.R1.H1` at `3a11b17376` | [Checker and watcher notes](problems/a248036/README.md) |
 
 ## In progress
 
-- **A248036 R1.H1 — certify the 900 divisor-sum witnesses.** Started: 2026-12-03 07:18 UTC. Box ends: 2026-12-04 07:18 UTC. Half-time answer: pending. [Notes](problems/a248036/README.md).
+No active proof implementation.
 
 Use this form for the one problem in progress:
 

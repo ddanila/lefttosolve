@@ -10,4 +10,10 @@ A kernel certificate can store the 900 witnesses and verify the corresponding eq
 
 ## Lean certificate
 
-The [witness generator](generate_witnesses.py) independently sieves the sum-of-divisors function and emits the least witness for each index. The [Lean certificate](Proof.lean) checks positivity and divisibility in 30 blocks. It uses the product over prime powers to evaluate sigma. Lean checked the structural argument and the equivalence with Mathlib's divisor sum. The platform checker is running the full certificate.
+The [witness generator](generate_witnesses.py) independently sieves the sum-of-divisors function and emits the least witness for each index. The [Lean certificate](../../proofs/oeis-a248036.R1.H1.lean) checks positivity and divisibility in 30 blocks. The final evaluator sums complementary divisor pairs through the integer square root. Lean checked the equivalence with Mathlib's divisor sum and the full 900-case certificate. The platform checker accepted the same source against the exact merged prerequisites.
+
+The standalone run of `Fast.lean` was killed with exit 137 under the 7 GiB cap. The last observed cgroup reading was about 5.60 GB before the kill. The exact peak was unavailable after the scope exited. That version used a single 900-entry array and put all 30 kernel decisions in one declaration. The revised certificate separates the declarations and accesses only the 30 witnesses for the current block.
+
+The platform run of the single-array certificate ended without a verdict. The standalone `Compact.lean` run, using split declarations and 30-entry lists, was also killed with exit 137 under the 7 GiB cap. Its last observed cgroup reading was about 4.72 GB. The block layout alone did not remove the need for a cheaper sigma evaluator.
+
+The accepted proof is on fork branch `oma/oeis-a248036.R1.H1` at `3a11b17376`. The filing watcher is running against that branch.
