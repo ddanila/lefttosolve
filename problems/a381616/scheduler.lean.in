@@ -93,4 +93,49 @@ theorem build_succ_of_classified {n m : ℕ} (h : Eligible (build n) m)
   · exact hel.2.1 used
   · exact hblocked [] (by simpa using htime) (by simpa using hel)
 
+/-- Every positive integer below the frontier is used or has a recorded deadline.
+An expired deadline remains a valid record but cannot justify skipping a candidate. -/
+def Covered (history : List ℕ) (frontier : ℕ) (due : ℕ → ℕ) : Prop :=
+  ∀ k, 0 < k → k < frontier → k ∈ history ∨ BlockedUntil history k (due k)
+
+theorem covered_one (history : List ℕ) (due : ℕ → ℕ) : Covered history 1 due := by
+  intro k hk hf
+  omega
+
+theorem Covered.defer {history : List ℕ} {frontier m deadline : ℕ} {due : ℕ → ℕ}
+    (h : Covered history frontier due) (hm : m ≤ frontier)
+    (blocked : BlockedUntil history m deadline) :
+    Covered history (max frontier (m + 1)) (Function.update due m deadline) := by
+  intro k hk hf
+  by_cases he : k = m
+  · subst k
+    exact Or.inr (by simpa using blocked)
+  · have hlt : k < frontier := by omega
+    simpa [Function.update_of_ne he] using h k hk hlt
+
+theorem Covered.take {history : List ℕ} {frontier m : ℕ} {due : ℕ → ℕ}
+    (h : Covered history frontier due) (hm : m ≤ frontier) :
+    Covered (m :: history) (max frontier (m + 1)) due := by
+  intro k hk hf
+  by_cases he : k = m
+  · subst k
+    exact Or.inl List.mem_cons_self
+  · have hlt : k < frontier := by omega
+    rcases h k hk hlt with used | blocked
+    · exact Or.inl (List.mem_cons_of_mem _ used)
+    · exact Or.inr (blocked.cons m)
+
+theorem build_succ_of_covered {n m frontier : ℕ} {due : ℕ → ℕ}
+    (h : Eligible (build n) m) (covered : Covered (build n) frontier due)
+    (hm : m ≤ frontier)
+    (live : ∀ k, 0 < k → k < m → k ∉ build n → (build n).length < due k) :
+    build (n + 1) = m :: build n := by
+  apply build_succ_of_classified h
+  intro k hk hkm
+  rcases covered k hk (lt_of_lt_of_le hkm hm) with used | blocked
+  · exact Or.inl used
+  · by_cases used : k ∈ build n
+    · exact Or.inl used
+    · exact Or.inr ⟨due k, live k hk hkm used, blocked⟩
+
 end A381616Certificate

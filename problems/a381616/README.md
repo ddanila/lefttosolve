@@ -36,3 +36,8 @@ candidate is the next greedy term when every smaller positive integer
 has already been used or has a live blocking deadline. The replay still
 needs to establish that condition for each selected term and certify
 the run boundaries.
+
+The checked frontier invariant records each smaller positive integer as
+used or deferred. Deferring a candidate or selecting it preserves the
+invariant, including when either operation advances the frontier. Only
+unexpired deadlines can justify skipping unused candidates at selection.
