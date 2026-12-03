@@ -55,4 +55,135 @@ private theorem marked_new (bits coordinate : Nat) :
     (bits ||| (1 <<< coordinate)).testBit coordinate = true := by
   simp [Nat.testBit_shiftLeft]
 
+open OMA.S_oeis_a334052
+
+-- The list and prefix-sum correspondence is adapted from the merged reduction
+-- by @DanielZagaynov. Here it is needed only for a bounded segment.
+private def ValidOffset (f p : ℕ → ℕ) (j i : ℕ) : Prop :=
+  ∃ e : ℕ, j-i < e ∧ e ≤ j ∧ p e = p (j-i) + f j
+
+/-- The immediate successor test handles the repeated prefix sum caused by the
+initial zero. After that test every smaller offset starts strictly later in
+sum coordinates. -/
+private theorem minimal_of_excluded
+    {f sums : Nat → Nat} {j d : Nat}
+    (mono : Monotone sums)
+    (strict : sums (j-d) < sums (j-d+1))
+    (excluded : ∀ a b, sums (j-d) < sums a → b ≤ j →
+      sums b = sums a + f j → False) :
+    ∀ i, 0 < i → i < d → i ≤ j → d ≤ j → ¬ ValidOffset f sums j i := by
+  intro i _ hid _ hd valid
+  obtain ⟨b, _, hbj, hsum⟩ := valid
+  exact excluded (j-i) b (strict.trans_le (mono (by omega))) hbj hsum
+
+private def pref (f : ℕ → ℕ) (n : ℕ) := (List.range n).map f
+
+private theorem pref_len (f : ℕ → ℕ) (n : ℕ) : (pref f n).length=n := by simp [pref]
+
+private theorem pref_succ (f : ℕ → ℕ) (n : ℕ) : pref f (n+1)=pref f n++[f n] := by
+  simp [pref,List.range_succ]
+
+private theorem block_sum (f : ℕ → ℕ) (b k : ℕ) :
+    ((List.range' b k).map f).sum = ∑ t ∈ Finset.range k, f (b+t) := by
+  induction k with
+  | zero => simp
+  | succ k ih => simp [List.range'_1_concat,Finset.sum_range_succ,ih]
+
+private theorem prefix_diff (f p : ℕ → ℕ) (hs : ∀ n, p (n+1)=p n+f n) (b k : ℕ) :
+    p (b+k) = p b + ∑ t ∈ Finset.range k, f (b+t) := by
+  induction k with
+  | zero => simp
+  | succ k ih => rw [← Nat.add_assoc,hs,ih,Finset.sum_range_succ,Nat.add_assoc]
+
+private theorem block_pref (f : ℕ → ℕ) (j i k : ℕ) (hi : i≤j) (hk : k < i) :
+    (((pref f (j+1)).drop (j-i)).take (k+1)).sum =
+      ∑ t ∈ Finset.range (k+1), f ((j-i)+t) := by
+  simp only [pref,List.range_eq_range',←List.map_drop,←List.map_take,List.drop_range',
+    Nat.mul_one,Nat.zero_add]
+  rw [List.take_range'_of_length_ge (by omega),block_sum]
+
+private theorem ok_iff (f p : ℕ → ℕ) (hs : ∀ n, p (n+1)=p n+f n) (j i : ℕ) (hi : i≤j) :
+    ok (pref f (j+1)) i ↔ ValidOffset f p j i := by
+  unfold ok ValidOffset
+  rw [pref_len,Nat.add_sub_cancel]
+  have last : (pref f (j+1)).getLastD 0=f j := by rw [pref_succ,List.getLastD_concat]
+  rw [last]
+  constructor
+  · rintro ⟨k,hk,h⟩
+    rw [block_pref f j i k hi hk] at h
+    exact ⟨(j-i)+(k+1),by omega,by omega,(prefix_diff f p hs _ _).trans (by rw [h])⟩
+  · rintro ⟨e,hl,hr,he⟩
+    let k := e-(j-i)-1
+    have hk : k < i := by dsimp [k]; omega
+    have hb : j-i+(k+1) = e := by dsimp [k]; omega
+    refine ⟨k,hk,?_⟩
+    rw [block_pref f j i k hi hk]
+    have h := prefix_diff f p hs (j-i) (k+1)
+    rw [hb,he] at h
+    omega
+
+private theorem next_pref (f p : ℕ → ℕ) (hs : ∀ n, p (n+1)=p n+f n) (j : ℕ)
+    (hq : 0 < f (j+1)) (hle : f (j+1) ≤ j) (hok : ValidOffset f p j (f (j+1)))
+    (hmin : ∀ i, 0 < i → i < f (j+1) → ¬ValidOffset f p j i) :
+    next (pref f (j+1))=f (j+1) := by
+  let L := pref f (j+1)
+  change next L=_
+  have len : L.length=j+1 := pref_len _ _
+  let test := fun i : ℕ => decide (0 < i) && decide (ok L i)
+  have ht : test (f (j+1))=true := by
+    have h := (ok_iff f p hs j _ hle).2 hok
+    simp [test,L,h,hq]
+  have hfound : (List.range L.length).find? test = some (f (j+1)) := by
+    apply List.find?_eq_some_iff_getElem.mpr
+    refine ⟨ht,f (j+1),by simp only [List.length_range,len]; omega,by simp,?_⟩
+    intro i hi
+    rw [List.getElem_range]
+    by_cases hpos : 0 < i
+    · have no := (ok_iff f p hs j i (by omega)).not.mpr (hmin i hpos hi)
+      simp [test,L,no]
+    · simp [test,hpos]
+  unfold next
+  change ((List.range L.length).find? test).getD 0=_
+  rw [hfound]
+  rfl
+
+private theorem build_len (n : ℕ) : (build n).length = n+3 := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp [build, ih]
+
+private theorem build_get {n m i : ℕ} (h : n ≤ m) (hi : i < n+3) :
+    (build m).getD i 0 = (build n).getD i 0 := by
+  induction m, h using Nat.le_induction with
+  | base => rfl
+  | succ m h ih =>
+    rw [build, List.getD_append _ _ _ _ (by rw [build_len]; omega), ih]
+
+/-- A certificate for all bounded transitions determines the required initial
+segment of the registered sequence. -/
+private theorem positivity_of_certificate (f p : Nat → Nat)
+    (h0 : f 0 = 1) (h1 : f 1 = 0) (h2 : f 2 = 1)
+    (hs : ∀ n, p (n+1) = p n + f n)
+    (steps : ∀ j, 2 ≤ j → j ≤ 155722 →
+      0 < f (j+1) ∧ f (j+1) ≤ j ∧ ValidOffset f p j (f (j+1)) ∧
+        ∀ i, 0 < i → i < f (j+1) → ¬ ValidOffset f p j i) :
+    OMA.R_oeis_a334052_R1.H1 := by
+  have lists (k : Nat) (hk : k ≤ 155721) : build k = pref f (k+3) := by
+    induction k with
+    | zero => simp [build, pref, h0, h1, h2, List.range_succ]
+    | succ k ih =>
+      obtain ⟨hp, hl, hv, hm⟩ := steps (k+2) (by omega) (by omega)
+      have nextValue := next_pref f p hs (k+2) hp hl hv hm
+      rw [build, ih (by omega), show k+1+3 = (k+3)+1 by omega, pref_succ f (k+3), nextValue]
+  intro n hn hmax
+  let k := n-3
+  have hlen : (pref f (k+3)).length = n := by rw [pref_len]; dsimp [k]; omega
+  have ha : a n = f (n-1) := by
+    unfold a
+    rw [build_get (n := k) (by dsimp [k]; omega) (by dsimp [k]; omega)]
+    rw [lists k (by dsimp [k]; omega), List.getD_eq_getElem _ 0 (by rw [hlen]; omega)]
+    simp [pref]
+  rw [ha, show n-1 = (n-2)+1 by omega]
+  exact (steps (n-2) (by omega) (by omega)).1
+
 end A334052Finite
