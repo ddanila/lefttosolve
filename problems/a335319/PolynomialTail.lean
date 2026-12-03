@@ -130,4 +130,105 @@ theorem prod_one_add_pow_upper {ι : Type*} (S : Finset ι) (x : ι → ℝ) (w 
     rw [Real.exp_nat_mul]
     exact pow_le_pow_left₀ (by positivity [hx i hi]) (by simpa [add_comm] using Real.add_one_le_exp (x i)) _
 
+theorem CoeffBound.add {p₁ p₂ q₁ q₂ : ℝ[X]}
+    (h₁ : CoeffBound p₁ q₁) (h₂ : CoeffBound p₂ q₂) :
+    CoeffBound (p₁ + p₂) (q₁ + q₂) := by
+  intro n
+  rw [coeff_add, coeff_add]
+  exact (abs_add_le _ _).trans (add_le_add (h₁ n) (h₂ n))
+
+theorem CoeffBound.X_pow (n : ℕ) : CoeffBound (X^n : ℝ[X]) (X^n) := by
+  intro i
+  by_cases hi : i = n <;> simp [coeff_X_pow, hi]
+
+noncomputable def localPolyDen : ℝ[X] := (1-X)^2 * (1+X)
+
+noncomputable def localPolyProd (S : Finset ℕ) (w : ℕ → ℕ) : ℝ[X] :=
+  ∏ i ∈ S, (1-X^i)^w i
+
+noncomputable def localPolyMajorant (S : Finset ℕ) (w : ℕ → ℕ) : ℝ[X] :=
+  ∏ i ∈ S, (1+X^i)^w i
+
+theorem localPolyProd_coeffBound (S : Finset ℕ) (w : ℕ → ℕ) :
+    CoeffBound (localPolyProd S w) (localPolyMajorant S w) :=
+  CoeffBound.prod S _ _ fun i _ => (CoeffBound.one_sub_X_pow i).pow (w i)
+
+theorem localPolyMajorant_at_quarter {S : Finset ℕ} {w : ℕ → ℕ}
+    (h : (∑ i ∈ S, (w i : ℝ) * (1/4 : ℝ)^i) ≤ 1/10) :
+    (localPolyMajorant S w).eval (1/4) ≤ 2 := by
+  simp only [localPolyMajorant, eval_prod, eval_pow, eval_add, eval_one, eval_X]
+  calc
+    _ ≤ Real.exp (∑ i ∈ S, (w i : ℝ) * (1/4 : ℝ)^i) :=
+      prod_one_add_pow_upper S _ w (fun _ _ => by positivity)
+    _ ≤ Real.exp (1/10) := Real.exp_le_exp.mpr h
+    _ ≤ 2 :=
+      (Real.exp_bound_div_one_sub_of_interval' (by norm_num) (by norm_num)).le.trans (by norm_num)
+
+theorem localPolyProd_lower {S : Finset ℕ} {w : ℕ → ℕ}
+    (h : (∑ i ∈ S, (w i : ℝ) * (1/4 : ℝ)^i) ≤ 1/10) {x : ℝ}
+    (hx : 0 ≤ x) (hxr : x ≤ 1/4) :
+    9/10 ≤ (localPolyProd S w).eval x := by
+  simp only [localPolyProd, eval_prod, eval_pow, eval_sub, eval_one, eval_X]
+  have hsum : (∑ i ∈ S, (w i : ℝ) * x^i) ≤ 1/10 :=
+    (Finset.sum_le_sum fun i _ =>
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hx hxr i) (Nat.cast_nonneg _)).trans h
+  have hb := prod_one_sub_pow_lower S (fun i => x^i) w
+    (fun i _ => ⟨pow_nonneg hx _, pow_le_one₀ hx (by linarith)⟩)
+  linarith
+
+set_option maxRecDepth 1024 in
+theorem local_tail_error (S : Finset ℕ) (positive negative : ℕ → ℕ)
+    (hp : (∑ i ∈ S, (positive i : ℝ) * (1/4 : ℝ)^i) ≤ 1/10)
+    (hn : (∑ i ∈ S, (negative i : ℝ) * (1/4 : ℝ)^i) ≤ 1/10)
+    (hvanish : ∀ i < 81,
+      (((localPolyDen + X^2) * localPolyProd S positive) -
+        localPolyDen * localPolyProd S negative).coeff i = 0)
+    {x : ℝ} (hx : 0 ≤ x) (hxr : x ≤ 1/4) :
+    let A := (localPolyDen + X^2) * localPolyProd S positive
+    let B := localPolyDen * localPolyProd S negative
+    0 < B.eval x ∧ |A.eval x / B.eval x - 1| ≤ 24 * (4*x)^81 := by
+  let A := (localPolyDen + X^2) * localPolyProd S positive
+  let B := localPolyDen * localPolyProd S negative
+  let M := (1+X : ℝ[X])^2 * (1+X)
+  have hden : CoeffBound localPolyDen M := by
+    simpa only [localPolyDen, M, pow_one] using
+      ((CoeffBound.one_sub_X_pow 1).pow 2).mul (CoeffBound.one.add (CoeffBound.X_pow 1))
+  let Q := (M+X^2) * localPolyMajorant S positive + M * localPolyMajorant S negative
+  have hbound : CoeffBound (A-B) Q :=
+    ((hden.add (CoeffBound.X_pow 2)).mul (localPolyProd_coeffBound S positive)).sub
+      (hden.mul (localPolyProd_coeffBound S negative))
+  have hQ : Q.eval (1/4) ≤ 12 := by
+    have hpos := localPolyMajorant_at_quarter hp
+    have hneg := localPolyMajorant_at_quarter hn
+    simp only [Q, M, eval_add, eval_mul, eval_pow, eval_one, eval_X]
+    norm_num
+    linarith
+  have hD : 9/16 ≤ localPolyDen.eval x := by
+    simp only [localPolyDen, eval_mul, eval_pow, eval_sub, eval_add, eval_one, eval_X]
+    have hleft : (3/4 : ℝ)^2 ≤ (1-x)^2 := by gcongr; linarith
+    have hright : 1 ≤ 1 + x := by linarith
+    have := mul_le_mul hleft hright (by norm_num : (0 : ℝ) ≤ 1)
+      (sq_nonneg (1-x))
+    norm_num at this
+    exact this
+  have hB : 1/2 < B.eval x := by
+    have hprod := localPolyProd_lower hn hx hxr
+    simp only [B, eval_mul]
+    have := mul_le_mul hD hprod (by norm_num : (0 : ℝ) ≤ 9/10) (by linarith)
+    linarith
+  have ht := hbound.eval_tail hvanish (by norm_num : (0 : ℝ) < 1/4) hx hxr
+  have hs : (x / (1/4 : ℝ))^81 = (4*x)^81 := by congr 1; ring
+  rw [hs, eval_sub] at ht
+  change 0 < B.eval x ∧ _
+  refine ⟨by linarith, ?_⟩
+  have hbpos : 0 < B.eval x := by linarith
+  rw [div_sub_one hbpos.ne', abs_div, abs_of_pos hbpos]
+  apply (div_le_iff₀ hbpos).mpr
+  have hpow : 0 ≤ (4*x)^81 := pow_nonneg (mul_nonneg (by norm_num) hx) _
+  calc
+    _ ≤ (4*x)^81 * Q.eval (1/4) := ht
+    _ ≤ (4*x)^81 * 12 := mul_le_mul_of_nonneg_left hQ hpow
+    _ = (24 * (4*x)^81) * (1/2) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left hB.le (mul_nonneg (by norm_num) hpow)
+
 end A335319
