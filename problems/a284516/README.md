@@ -2657,3 +2657,20 @@ reused the 464-context subtree and hit the 7 GiB limit in
 32 seconds. The compiled result still covers the full
 domain. This kernel trial rules out using that subtree
 size for the two-band replay under the current cap.
+
+A capped native run compared two changes to the symbolic replay.
+Expanding only the newest reset frontier reduced the sum of
+pre-compaction row counts across 25 rounds from 4,267,014 to
+2,687,563, but increased the peak from 220,710 to 224,294 rows.
+Removing already resettable states from the preimage source also
+increased the peak. All variants passed final inclusion.
+
+Compacting after each digit's pull and union, while keeping the
+domain, live, reset, and current preimage roots, reduced the peak
+to 96,699 rows with the original reset recurrence. The combination
+with frontier replay reached 94,620 rows and retained an extra
+frontier root. The four per-digit trials all passed inclusion in
+44.64 seconds combined at 59,672 KiB peak RSS. The original
+recurrence with per-digit compaction preserves the same 39,945-row
+final diagram size and needs fewer roots across rounds. The
+concrete checks in this comparison ran in C++.
