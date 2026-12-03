@@ -11,3 +11,15 @@ On 3 December the all-state PR search, upstream tree, six settled lists, and pin
 For each target value `t`, let `B` mark the prefix sums. Then `B &&& (B >>> t)` marks the sum coordinates starting a range of sum `t`. For the transition at zero-based index `i+1` with claimed offset `d`, require a hit at `P[i-d]` and no hit in `(P[i-d], P[i]-t]`. The only repeated positive prefix sum comes from the initial zero term. At that coordinate the later index determines the minimum offset, so the certificate also checks that the proposed start is the last index with its prefix sum. Marking all prefix sums is sound because the upper bound ensures the corresponding endpoint is no later than `i`.
 
 There are 4,612 target values. Grouping by target and coordinate sections of 1,048,576 bits gives 114,822 active pairs and 15.1 GB of cumulative shift and intersection input per operation. The coordinate intervals themselves cover 9.1 GB of bits cumulatively. Each section needs a halo of at most 12,188 bits for the shifted endpoint mask. This gives a route using fixed-size bitset operations and reusable prefix masks, with independent kernel checks by section. Kernel runtime and memory remain to be measured.
+
+A section-size sweep on the same offsets counted every transition-to-section reference, each distinct target and section pair, and the total size of their input masks including a target-sized halo. The estimates measure cumulative input volume for one mask operation per pair.
+
+| Section width in bits | Distinct pairs | Transition references | Input volume |
+| ---: | ---: | ---: | ---: |
+| 16,384 | 4,514,376 | 4,594,836 | 9.745 GB |
+| 65,536 | 1,179,135 | 1,265,568 | 9.791 GB |
+| 262,144 | 337,325 | 433,198 | 11.092 GB |
+| 1,048,576 | 114,822 | 225,140 | 15.065 GB |
+| 4,194,304 | 44,961 | 173,065 | 23.580 GB |
+
+The 262,144-bit sections save about 4 GB of cumulative input relative to 1,048,576-bit sections at the cost of roughly tripling the pair count. Both widths are candidates for the first kernel benchmark.
