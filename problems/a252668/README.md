@@ -46,3 +46,15 @@ certifies one prime rank and digit-sum check per witness and exhausts
 the target indices in blocks of 30. Lean verified the first 27 prime
 ranks and witnesses against the exact merged reduction. The first
 full official check is running in `.git/a252668-check/official`.
+
+The first full run used `scripts/capped.sh bash tools/check.sh
+proofs/oeis-a252668.R1.H1.lean verdict.json` from the official workspace,
+with the cap script resolved from the repository root. Lean reached
+7 GiB after 58.473 seconds in `run-p1159025-i1091549.scope`. The command
+exited 143 without a verdict. Those exact inputs regenerate from
+commit `4230acfb`.
+
+The revised evaluator forces each power, quotient, and remainder to
+an integer value before passing it to the next split. Lean rechecked
+the evaluator's correctness and the largest witness. The revised
+263,190-byte certificate is running in `.git/a252668-check/strict`.

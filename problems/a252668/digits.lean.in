@@ -17,12 +17,19 @@ private theorem digitSum_split (n width : ℕ) :
     simpa only [List.sum_append_nat, List.sum_replicate, nsmul_zero, add_zero] using
       (congrArg List.sum he).symm
 
+private def withNatValue (n : ℕ) (f : ℕ → ℕ) : ℕ :=
+  match n + 1 with
+  | 0 => f n
+  | m + 1 => f m
+
+private theorem withNatValue_eq (n : ℕ) (f : ℕ → ℕ) : withNatValue n f = f n := rfl
+
 private def digitSumFast : ℕ → ℕ → ℕ
   | 0, n => (Nat.digits 10 n).sum
   | fuel + 1, n =>
     if n = 0 then 0 else
       let radix := 10 ^ (16 * 2 ^ fuel)
-      digitSumFast fuel (n % radix) + digitSumFast fuel (n / radix)
+      withNatValue (n % radix) (digitSumFast fuel) + withNatValue (n / radix) (digitSumFast fuel)
 
 private theorem digitSumFast_eq (fuel n : ℕ) : digitSumFast fuel n = (Nat.digits 10 n).sum := by
   induction fuel generalizing n with
@@ -32,7 +39,7 @@ private theorem digitSumFast_eq (fuel n : ℕ) : digitSumFast fuel n = (Nat.digi
     split
     · simp_all
     · dsimp only
-      rw [ih, ih]
+      rw [withNatValue_eq, withNatValue_eq, ih, ih]
       exact (digitSum_split n (16 * 2 ^ fuel)).symm
 
 private theorem dvd_odd_part {p m : ℕ} (hp : p.Prime) (hp2 : 2 < p) (hd : p ∣ m) :
@@ -72,8 +79,8 @@ open OMA.S_oeis_a252668
 private def claim (n : ℕ) : Prop := ∃ k : ℕ, pr n ∣ s k
 
 private theorem witness {n p : ℕ} (k fuel : ℕ) (rank : Nat.nth Nat.Prime (n - 1) = p)
-    (hp2 : 2 < p) (check : digitSumFast fuel (5 ^ k) % p = 0) : claim n := by
+    (hp2 : 2 < p) (check : withNatValue (5 ^ k) (digitSumFast fuel) % p = 0) : claim n := by
   have hp : p.Prime := rank ▸ Nat.prime_nth_prime (n - 1)
   have hd := Nat.dvd_of_mod_eq_zero check
-  rw [digitSumFast_eq] at hd
+  rw [withNatValue_eq, digitSumFast_eq] at hd
   exact ⟨k, show Nat.nth Nat.Prime (n - 1) ∣ s k from rank.symm ▸ dvd_odd_part hp hp2 hd⟩
