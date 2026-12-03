@@ -51,7 +51,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [A167790 R1.H1](problems/a167790/README.md) | proof [#187556](https://github.com/lefttosolve2/open-math-agents/pull/187556) | `4d1c05e7ce` | 1 | No workflow, check runs, or commit statuses at 20:13 UTC on 3 December | Wait for the merger to process the refreshed head. |
 | [A381616 R1.H1](problems/a381616/README.md) | reduction [#187554](https://github.com/lefttosolve2/open-math-agents/pull/187554) | `87105aa94e` | 1 | No workflow, check runs, or commit statuses at 20:33 UTC on 3 December | Wait for the merger to process the refreshed head. Both direct child watchers are running. |
 | [A252668 R1.H1](problems/a252668/README.md) | reduction [#187768](https://github.com/lefttosolve2/open-math-agents/pull/187768) | `366bac2e16` (fork `3ef2e50416`) | 1 | No workflow, check runs, or commit statuses before refresh at 20:51 UTC on 3 December | Await the refreshed head on the pull request. All four dependent proof watchers are running. |
-| [A328040 R1.H1](problems/a328040/README.md) | proof [#187808](https://github.com/lefttosolve2/open-math-agents/pull/187808) | `dc00519b93` | 0 | None recorded | GitHub confirmed the single-file proof matches the blob accepted by the official checker. Await the merger verdict. |
+| [A328040 R1.H1](problems/a328040/README.md) | proof [#187808](https://github.com/lefttosolve2/open-math-agents/pull/187808) | `dc00519b93` (fork `e615f60d4d`) | 1 | No workflow, check runs, or commit statuses before refresh at 21:12 UTC on 3 December | The proof blob matches the locally accepted file. Await the refreshed head on the pull request. |
 
 Staged submissions whose watchers file them at the merge. `status.py --todo` lists missing watchers:
 
