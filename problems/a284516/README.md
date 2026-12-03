@@ -2518,3 +2518,17 @@ and coverage of the earliest sequence with the corrected
 term boundary. The reduction can be checked separately
 from the concrete reset certificate. The concrete
 full-domain kernel policy check remains open.
+
+The merged standalone closure file `CheckMergedClosure.lean`
+was OOM-killed after 8 minutes 16.29 seconds at the 7 GiB
+cgroup cap. A new run checks the estimated densest layers
+first, uses separate 64-slot theorems, and records the last
+completed layer so a failure can be localized.
+
+A fixed-width domain codec matched every layer-five field
+against the existing decoder. With eight rows per packet it
+checked the dense 64-slot probe in 8.91 seconds at 2,856,104
+KiB RSS. Its full payload projection is 166,329 bytes before
+decoder definitions. The current grouped sparse domain is
+134,854 bytes including its decoder and remains the exporter
+default.
