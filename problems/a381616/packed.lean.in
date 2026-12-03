@@ -273,6 +273,35 @@ theorem set_expand (depth : ℕ) (tree : PackedDeadlineTree) (i due : ℕ) :
       simp only [set, expand, DeadlineTree.set, DeadlineTree.children]
       split <;> rw [join_expand, ih]
 
+/-- Check each saved block independently, using cached minima at joins. -/
+def checkLeaves (check : ℕ → ℕ → Bool) : ℕ → ℕ → PackedDeadlineTree → Bool
+  | depth, start, .plain tree => tree.checkLeaves check depth start
+  | depth, start, .block size packed _ _ =>
+      (DeadlineTree.snapshotBlock size packed).checkLeaves check depth start
+  | 0, _, .split _ _ _ => false
+  | depth + 1, start, .split due left right =>
+      due == min left.least right.least && left.checkLeaves check depth start &&
+        right.checkLeaves check depth (start + 2 ^ depth)
+
+theorem checkLeaves_expand (check : ℕ → ℕ → Bool) (depth start : ℕ)
+    (tree : PackedDeadlineTree) :
+    tree.checkLeaves check depth start = tree.expand.checkLeaves check depth start := by
+  induction depth generalizing tree start with
+  | zero => cases tree <;> rfl
+  | succ depth ih =>
+    cases tree with
+    | plain => rfl
+    | block => rfl
+    | split => simp only [checkLeaves, expand, DeadlineTree.checkLeaves, least_expand, ih]
+
+theorem checkLeaves_split {check : ℕ → ℕ → Bool} {depth start due : ℕ}
+    {left right : PackedDeadlineTree}
+    (minimum : due = min left.least right.least)
+    (checkedLeft : left.checkLeaves check depth start = true)
+    (checkedRight : right.checkLeaves check depth (start + 2 ^ depth) = true) :
+    (PackedDeadlineTree.split due left right).checkLeaves check (depth + 1) start = true := by
+  simp [checkLeaves, minimum, checkedLeft, checkedRight]
+
 end PackedDeadlineTree
 
 end A381616Certificate

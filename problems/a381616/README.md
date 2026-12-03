@@ -323,9 +323,12 @@ attempt to reconstruct in one kernel computation was killed under
 the cap after 92.54 seconds with 13,296,784 KiB peak RSS. The full
 344,268-byte three-queue H1 file also timed out at 1,800 seconds
 with exit 124. The timeout wrapper did not capture Lean's peak RSS.
-A separate 204,139-byte replay to the exact 6,000-term boundary is
-running as `lts-a381616-prefix-replay.service`. This checks the
-replay needed by the first child of the compact split.
+The separate 204,139-byte `PrefixReplay6000.lean` replay reached the
+1,800-second cap without a verdict. The timeout wrapper did not capture
+Lean's peak RSS. A 2,000-action trial with 200-action blocks reached
+the recursion limit in 20.31 seconds. Raising that limit surfaced the
+simplifier step limit in 59.36 seconds, so the larger blocks cannot
+replace the 50-action blocks as configured.
 
 The compact prefix check now scans the proposed terms, marked
 positions, and unused primes once. Lean proves that an accepted
@@ -375,6 +378,21 @@ generates the packed starting state for the term-6,000 test, with the
 continuation applied through `ComputedPackedCheckpoint`. A single 50-action checkpoint at
 term 6,000 passed in 51.60 seconds at 7,485,140 KiB peak RSS under the
 7 GiB cgroup cap. Its soundness theorem assumes the saved state is
-sound and uses only the standard Lean axioms. A ten-checkpoint run
-now checks whether the packed state can carry across 500 actions
-and reach term 6,115 as computed by the numeric replay.
+sound and uses only the standard Lean axioms. Ten consecutive checkpoints also passed in
+150.19 seconds at 7,921,048 KiB peak RSS under the cgroup cap. Lean
+proved conditional soundness and confirmed that the 500 actions
+advance from term 6,000 to term 6,115.
+
+Packed leaf checks agree with the expanded tree checks, and the
+proof for a join takes the two child checks and the cached minimum
+equality. Lean checked the term-25 coprime lane in 13.91 seconds at
+6,777,564 KiB peak RSS. The full term-6,000 coprime guard is running
+against a separate packed used-value tree. Its connection to the
+verified history index still needs a proof.
+
+A numeric replay through term 12,110 using additional residue lanes
+matched every term. Three lanes (cutoffs 2 and 3) took 50,579
+candidate actions. Adding cutoff 5 took 39,200, adding 5 and 7 took
+32,831, and adding 5, 7 and 11 took 29,445. Each added lane requires
+its own head search, so the action counts alone do not measure Lean
+runtime.
