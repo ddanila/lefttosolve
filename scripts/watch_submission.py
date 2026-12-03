@@ -436,6 +436,24 @@ class Watcher:
             time.sleep(pause)
         return self.find_created_pr(branch, head)
 
+    def fork_merge_base(self, upstream, head):
+        if not self.upstream_reference:
+            return self.run(['git', 'merge-base', upstream, head]).stdout.strip()
+
+        # A normal upstream fetch in the private checkout can see a newer tip
+        # than the shared checkout. Try both object stores without lazy fetches.
+        command = ['git', '--no-lazy-fetch', 'merge-base', upstream, head]
+        for checkout in (self.upstream_reference, self.platform):
+            result = self.run(command, cwd=checkout, required=False, timeout=30)
+            if result.returncode == 0:
+                return result.stdout.strip()
+
+        # Load the exact commit we checked, without advancing any shared refs.
+        self.run(['git', 'fetch', '--no-tags', '--no-write-fetch-head', '--filter=blob:none',
+                  f'https://github.com/{UPSTREAM}.git', upstream],
+                 cwd=self.upstream_reference, timeout=60)
+        return self.run(command, cwd=self.upstream_reference, timeout=30).stdout.strip()
+
     def submit(self, details):
         existing = self.own_open_prs()
         if existing:
@@ -458,8 +476,7 @@ class Watcher:
         upstream = self.run(['git', 'rev-parse', 'upstream/main']).stdout.strip()
         base = upstream
         if self.fork_branch:
-            base = self.run(['git', 'merge-base', upstream, head],
-                            cwd=self.upstream_reference or self.platform).stdout.strip()
+            base = self.fork_merge_base(upstream, head)
         changed = self.run(['git', 'diff', '--name-only', base, head]).stdout.split()
         assert changed == [self.proof], f'Branch changes {changed}, expected only {self.proof}'
         committed = self.run(['git', 'rev-parse', f'{head}:{self.proof}']).stdout.strip()

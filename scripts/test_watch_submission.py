@@ -31,6 +31,7 @@ class SubmissionRecovery(unittest.TestCase):
         watcher = Watcher.__new__(Watcher)
         watcher.login, watcher.id = 'owner', 'oeis-a1'
         watcher.state = Path(tempfile.mkdtemp())
+        watcher.platform = watcher.state/'platform'
         watcher.run = Mock(side_effect=[subprocess.CompletedProcess([], code, out, '') for code, out in answers])
         self.addCleanup(setattr, watch_submission.time, 'sleep', watch_submission.time.sleep)
         watch_submission.time.sleep = Mock()
@@ -89,6 +90,19 @@ class SubmissionRecovery(unittest.TestCase):
                         watcher.submit(dict(our_len=100))
                     watcher.create_pr.assert_not_called()
 
+
+    def test_merge_base_loads_the_exact_checked_commit_if_neither_checkout_has_it(self):
+        watcher = self.creating([(1, ''), (1, ''), (0, ''), (0, 'base\n')])
+        watcher.upstream_reference = watcher.state/'reference'
+        self.assertEqual(watcher.fork_merge_base('upstream', 'head'), 'base')
+        cached_reference, cached_platform, fetch, retried = watcher.run.call_args_list
+        self.assertEqual(cached_reference.kwargs['cwd'], watcher.upstream_reference)
+        self.assertEqual(cached_platform.kwargs['cwd'], watcher.platform)
+        self.assertEqual(fetch.args[0][:5],
+                         ['git', 'fetch', '--no-tags', '--no-write-fetch-head', '--filter=blob:none'])
+        self.assertEqual(fetch.args[0][-1], 'upstream')
+        self.assertEqual(retried.args[0],
+                         ['git', '--no-lazy-fetch', 'merge-base', 'upstream', 'head'])
 
     def test_reference_fetch_checks_remote_head_before_reusing_objects(self):
         head = 'a' * 40
