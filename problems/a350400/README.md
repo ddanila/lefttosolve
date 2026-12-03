@@ -48,3 +48,13 @@ the sieve once, composes the block counts, and discards candidates beyond
 the witness bound. This reduces the number of candidate visits needed
 across the full witness table by about a factor of nine. The first
 full-width prime-list benchmark is `PrimeBlockSmoke.lean`.
+
+`PrimeBlockSmokeFixed.lean` verified the complete prime candidate
+lists and exact largest-witness count in 29.649 seconds at 2.2 GiB.
+`BatchSmoke.lean` also verified the first 16 witness checks and the
+lemma that extracts their existential claims.
+
+The [generator](generate.py) takes the OEIS b-file as an argument and
+rechecks every witness numerically before emitting Lean. It emits a
+112,407-byte certificate for the full range in batches of 16. The
+first official end-to-end run is in `.git/a350400-check/official`.

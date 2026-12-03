@@ -277,4 +277,26 @@ theorem count_eq_b {N B : ℕ} {L : List ℕ} (ok : sieveOK N B L = true)
     primeBit_spec ok ((Nat.mod_lt _ (by omega : 0 < 2 * k)).trans hN)]
   tauto
 
+def witnessOK (N mask width size : ℕ) (blocks : ℕ → List ℕ) (n k : ℕ) : Bool :=
+  let used := k / width + 1
+  (Nat.blt 0 k && Nat.blt (2 * k) N && Nat.ble used size) &&
+    Nat.beq (blockCounts mask k blocks used) n
+
+theorem witnessOK_sound {N B width size : ℕ} {L : List ℕ} {blocks : ℕ → List ℕ}
+    (ok : sieveOK N B L = true) (hwidth : 0 < width)
+    (cover : ∀ i < size, (List.range' (i * width) width).filter (primeBit (cm N L)) = blocks i)
+    {n k : ℕ} (check : witnessOK N (cm N L) width size blocks n k = true) :
+    ∃ k : ℕ, 0 < k ∧ OMA.S_oeis_a350400.b k = n := by
+  simp only [witnessOK, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq] at check
+  obtain ⟨⟨⟨hk, hN⟩, hsize⟩, hcount⟩ := check
+  have hbound : k + 1 ≤ (k / width + 1) * width := by
+    rw [Nat.add_mul, one_mul]
+    have hmod := Nat.mod_add_div k width
+    have hlt := Nat.mod_lt k hwidth
+    rw [Nat.mul_comm width] at hmod
+    omega
+  rw [blockCounts_eq _ (fun i hi => cover i (hi.trans_le hsize)),
+    count_bounded_residue _ _ _ hbound] at hcount
+  exact ⟨k, hk, (count_eq_b ok hk hN).symm.trans hcount⟩
+
 end A350400Certificate
