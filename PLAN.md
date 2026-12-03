@@ -60,7 +60,7 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 | `oeis-a179481.R1.H1` | [`proofs/oeis-a179481.R1.H1.lean`](proofs/oeis-a179481.R1.H1.lean) | reduction #138191 | `oma/oeis-a179481.R1.H1-proof` at `29a8b6c23f` | [Checker notes](problems/a179481/README.md) |
 | `oeis-a167790.R1.H1` | [`proofs/oeis-a167790.R1.H1.lean`](proofs/oeis-a167790.R1.H1.lean) | reduction #137940 | `oma/oeis-a167790.R1.H1-proof` at `1d45a917a8` | [Checker notes](problems/a167790/README.md) |
 | `oeis-a237712.R1.H1` | [`proofs/oeis-a237712.R1.H1.lean`](proofs/oeis-a237712.R1.H1.lean) | reduction #137179 | `oma/oeis-a237712.R1.H1-proof` at `0f7900e120` | [Checker notes](problems/a237712/README.md) |
-| `oeis-a237612.R1.H1` | [`proofs/oeis-a237612.R1.H1.lean`](proofs/oeis-a237612.R1.H1.lean) | reduction #139413 | Push pending, watcher starting | [Checker notes](problems/a237612/README.md) |
+| `oeis-a237612.R1.H1` | [`proofs/oeis-a237612.R1.H1.lean`](proofs/oeis-a237612.R1.H1.lean) | reduction #139413 | `oma/oeis-a237612.R1.H1-proof` at `66962b9aa2` | [Checker notes](problems/a237612/README.md) |
 
 ## In progress
 
