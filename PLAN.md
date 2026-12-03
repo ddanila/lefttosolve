@@ -81,7 +81,7 @@ No checked submissions are waiting for filing.
 
 ## In progress
 
-**A276830 R1.H1 — prove the finite representation bounds through 100,000.** Started: 2026-12-03 20:18 UTC. Box ends: 2026-12-04 20:18 UTC. Half-time answer: pending. [Notes](problems/a276830/README.md). The numerical screen verified all required counts and a 49-shift cover with 10,277 remainders. The selection recheck found no matching pull request, settled entry, upstream proof, or live agent.
+**A276830 R1.H1 — prove the finite representation bounds through 100,000.** Started: 2026-12-03 20:18 UTC. Box ends: 2026-12-04 20:18 UTC. Half-time answer: yes, kernel replay accepted the 154,529-byte file in 132 seconds under the 7 GiB cap. [Notes](problems/a276830/README.md). The official linter accepted the file, and the full official checker is running.
 
 Use this form for the one problem in progress:
 

@@ -162,3 +162,103 @@ private theorem bound_from_certificate {mask : ℕ} {roots : List ℕ}
     omega
   · have listed := remainderMask_sound exceptions exception
     simpa [exceptions, List.mem_cons, Finset.mem_insert, Finset.mem_singleton] using listed
+
+private def smallProduct (B : ℕ) : ℕ :=
+  ∏ k ∈ (Finset.range (B + 1)).filter Nat.Prime, k
+
+private def testedPrime (B P n : ℕ) : Bool :=
+  if n ≤ B then decide n.Prime else n.gcd P == 1
+
+private theorem testedPrime_eq {B P n : ℕ} (hB : 0 < B) (hP : P = smallProduct B)
+    (bound : n < (B + 1) ^ 2) : testedPrime B P n = decide n.Prime := by
+  unfold testedPrime
+  split
+  · rfl
+  next above =>
+    subst P
+    by_cases hp : n.Prime
+    · have hc : n.Coprime (smallProduct B) := by
+        unfold smallProduct
+        apply Nat.Coprime.prod_right
+        intro k hk
+        have hle : k ≤ B := by
+          simpa using (Finset.mem_filter.mp hk).1
+        exact hp.coprime_iff_not_dvd.mpr fun h =>
+          (not_le_of_gt (by omega : k < n))
+            (Nat.le_of_dvd (Finset.mem_filter.mp hk).2.pos h)
+      simp [hp, show n.gcd (smallProduct B) = 1 from hc]
+    · have hsq := Nat.minFac_sq_le_self (by omega : 0 < n) hp
+      have hle : n.minFac ≤ B := by
+        by_contra! h
+        have hm : (B + 1) ^ 2 ≤ n.minFac ^ 2 :=
+          Nat.pow_le_pow_left (by omega) 2
+        omega
+      have hprime := Nat.minFac_prime (by omega : n ≠ 1)
+      have hd : n.minFac ∣ smallProduct B := by
+        unfold smallProduct
+        exact Finset.dvd_prod_of_mem id
+          (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hle), hprime⟩)
+      have hn : n.gcd (smallProduct B) ≠ 1 := by
+        intro e
+        have h := Nat.dvd_gcd (Nat.minFac_dvd n) hd
+        rw [e] at h
+        exact hprime.ne_one (Nat.dvd_one.mp h)
+      simp [hp, hn]
+
+private def certifiedPrime (p n : ℕ) : Bool :=
+  decide (n < 317 ^ 2) && testedPrime 316 p n
+
+private theorem certifiedPrime_sound {p n : ℕ} (prod : p = smallProduct 316)
+    (h : certifiedPrime p n = true) : n.Prime := by
+  obtain ⟨bound, primality⟩ := Bool.and_eq_true_iff.mp h
+  rw [testedPrime_eq (by decide : 0 < 316) prod (of_decide_eq_true bound)] at primality
+  exact of_decide_eq_true primality
+
+private def recordRemainder (record : ℕ) : ℕ := record / 128
+
+private def checkRecord (prod : ℕ) (factors : List ℕ) (record : ℕ) : Bool :=
+  let m := recordRemainder record
+  let label := record % 128
+  if label = 0 then m == 1
+  else if label = 1 then certifiedPrime prod m
+  else
+    let p := factors[label - 2]?.getD 0
+    certifiedPrime prod p && certifiedPrime prod (m / p) && (p * (m / p) == m)
+
+private theorem checkedRecord_sound {prod record : ℕ} {factors : List ℕ}
+    (exactProd : prod = smallProduct 316) (h : checkRecord prod factors record = true) :
+    0 < recordRemainder record ∧ (Nat.primeFactorsList (recordRemainder record)).length ≤ 2 := by
+  unfold checkRecord at h
+  dsimp only at h
+  split at h
+  · have eq := beq_iff_eq.mp h
+    simp [eq]
+  next =>
+    split at h
+    · have hp := certifiedPrime_sound exactProd h
+      exact ⟨hp.pos, by simp [Nat.primeFactorsList_prime hp]⟩
+    · obtain ⟨checks, eq⟩ := Bool.and_eq_true_iff.mp h
+      obtain ⟨left, right⟩ := Bool.and_eq_true_iff.mp checks
+      have hp := certifiedPrime_sound exactProd left
+      have hq := certifiedPrime_sound exactProd right
+      rw [← beq_iff_eq.mp eq]
+      refine ⟨Nat.mul_pos hp.pos hq.pos, ?_⟩
+      rw [(Nat.perm_primeFactorsList_mul hp.ne_zero hq.ne_zero).length_eq]
+      simp [Nat.primeFactorsList_prime hp, Nat.primeFactorsList_prime hq]
+
+private def validMask (mask : ℕ) : Prop :=
+  ∀ m, mask.testBit m = true → 0 < m ∧ (Nat.primeFactorsList m).length ≤ 2
+
+private theorem checkedBlock_sound {prod : ℕ} {factors records : List ℕ}
+    (exactProd : prod = smallProduct 316) (ok : records.all (checkRecord prod factors) = true) :
+    validMask (remainderMask (records.map recordRemainder)) := by
+  apply checkedRemainders rfl
+  intro m hm
+  obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hm
+  exact checkedRecord_sound exactProd (List.all_eq_true.mp ok r hr)
+
+private theorem validMask_union {a b : ℕ} (ha : validMask a) (hb : validMask b) :
+    validMask (a ||| b) := by
+  intro m hm
+  simp only [Nat.testBit_lor, Bool.or_eq_true] at hm
+  exact hm.elim (ha m) (hb m)
