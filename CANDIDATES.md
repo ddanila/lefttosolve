@@ -15,7 +15,6 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
-| A182205 | Starting from 40, Conway’s amusical permutation never repeats | Matched all 10,001 [OEIS b-file entries](https://oeis.org/A182205/b182205.txt) and excluded a repeat in 100,000 transitions by cycle detection. [Reduction #141408](https://github.com/lefttosolve2/open-math-agents/pull/141408) is on upstream `main`. Its source could not be retrieved during screening, so the exact obligations remain to be checked. The [unrestricted orbit problem](https://gwern.net/doc/cs/computable/2013-conway.pdf) has no known route from the finite verification. |
 | A284516 | Every intrinsically possible number occurs in the digit-gap sequence | [Statement PR #149826](https://github.com/lefttosolve2/open-math-agents/pull/149826) is open and admits the impossible term 20. Requiring a following nonzero digit repairs the domain. The [exhaustive 7,828,624-state check and recurrence argument](problems/a284516/README.md) prove coverage of that repaired domain. The statement correction and Lean certification remain pending. |
 
 
@@ -25,6 +24,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A182205 | [Merged reduction #141408](https://github.com/lefttosolve2/open-math-agents/pull/141408) asks for eventual forward even frequency at least 5/12 and eventual inverse-orbit frequency of multiples of three at most 2/5. Exact iteration from 40 gave counts 49,819 and 33,298, respectively, in the first 100,000 terms, matched all 10,001 [OEIS b-file entries](https://oeis.org/A182205/b182205.txt), and found no repeat. Neither eventual bound follows from the scan, and no uniform argument was found. |
 | A242441 | Exact modular inversion and a prime sieve reproduced all 61 published exceptions through 100,000. [Open batch PR #186614](https://github.com/lefttosolve2/open-math-agents/pull/186614) already includes a checked H1 proof. The unrestricted tail includes [Sun’s prime-modulus conjecture](https://mathoverflow.net/questions/332255/is-there-a-prime-q-smaller-than-a-given-prime-p5-such-that-the-inverse-of). |
 | A267297 | The prime-index condition restricts the remaining cases to twin indices around a multiple of six. Exact trial division excluded 57 of the 100 index pairs through `n = 2000`, with no uniform exclusion. [Audit](problems/a267297/README.md) |
 | A247097 R1.H1 | Independently verified all 2,999 shifts. Closed [PR #159510](https://github.com/lefttosolve2/open-math-agents/pull/159510) already reports a checked Lean proof. [Audit](problems/a247097/README.md) |
