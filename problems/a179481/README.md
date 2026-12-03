@@ -23,3 +23,12 @@ the least positive period. Each composite modulus then has a certified
 earlier index with period at least as large. The proof can use
 `Nat.divMaxPow` to evaluate odd parts without computing full
 factorizations. The unrestricted record claim remains open.
+
+The completed certificate checks least positive return periods for the
+composite cases and their earlier witnesses. Lean proves equivalence
+between the fast odd-part computation and the merged factorization
+formula. The official checker accepted the 93,160-byte proof in 40
+seconds on 2026-12-03, including the prerequisite build.
+
+Regenerate the accepted certificate with
+`python3 problems/a179481/generate.py` from the repository root.

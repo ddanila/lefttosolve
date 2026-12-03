@@ -1,0 +1,54 @@
+import OMAReductions.R_oeis_a179481_R1
+
+open OMA.S_oeis_a179481
+
+private def fast (n x : ℕ) : ℕ := (2 * n - 1 - x).divMaxPow 2
+
+private theorem fast_eq (n x : ℕ) : fast n x = f n x := by
+  unfold fast f oddPart
+  rw [Nat.factorization_def _ Nat.prime_two]
+  exact Nat.eq_div_of_mul_eq_left (by positivity) (Nat.divMaxPow_mul_pow_padicValNat 2 _)
+
+private def walk (n : ℕ) : ℕ → ℕ → Bool
+  | 0, x => x == 1
+  | t + 1, x => (x != 1) && walk n t (fast n x)
+
+private theorem walk_sound {n t x : ℕ} (h : walk n t x = true) :
+    (f n)^[t] x = 1 ∧ ∀ j < t, (f n)^[j] x ≠ 1 := by
+  induction t generalizing x with
+  | zero =>
+    exact ⟨beq_iff_eq.mp h, fun j hj => (Nat.not_lt_zero j hj).elim⟩
+  | succ t ih =>
+    obtain ⟨hx, htail⟩ := Bool.and_eq_true_iff.mp h
+    obtain ⟨hreturn, hearlier⟩ := ih htail
+    rw [fast_eq] at hreturn hearlier
+    refine ⟨by rwa [Function.iterate_succ_apply], ?_⟩
+    intro j hj
+    cases j with
+    | zero => simpa using hx
+    | succ j =>
+      rw [Function.iterate_succ_apply]
+      exact hearlier j (by omega)
+
+private theorem per_eq {n p : ℕ} (hp : 0 < p)
+    (h : walk n (p - 1) (fast n 1) = true) : per n = p := by
+  obtain ⟨hreturn, hearlier⟩ := walk_sound h
+  rw [fast_eq] at hreturn hearlier
+  unfold per
+  apply IsLeast.csInf_eq
+  refine ⟨⟨hp, ?_⟩, ?_⟩
+  · rw [show p = (p - 1) + 1 by omega, Function.iterate_succ_apply]
+    exact hreturn
+  · rintro j ⟨hj, heq⟩
+    by_contra! hlt
+    rw [show j = (j - 1) + 1 by omega, Function.iterate_succ_apply] at heq
+    exact hearlier (j - 1) (by omega) heq
+
+private def claim (n : ℕ) : Prop :=
+  (∀ j : ℕ, 2 ≤ j → j < n → per j < per n) → (2 * n - 1).Prime
+
+private theorem covered {n j pn pj : ℕ} (hj : 2 ≤ j) (hlt : j < n)
+    (hn : per n = pn) (hj' : per j = pj) (hle : pn ≤ pj) : claim n := by
+  intro h
+  have hc := h j hj hlt
+  omega

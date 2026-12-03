@@ -57,6 +57,7 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 | `oeis-a103959.R1.H1` | [`proofs/oeis-a103959.R1.H1.lean`](proofs/oeis-a103959.R1.H1.lean) | reduction #139555 | `oma/oeis-a103959.R1.H1-proof` at `2116604739` | [Checker notes](problems/a103959/README.md) |
 | `oeis-a332018.R1.H1` | [`proofs/oeis-a332018.R1.H1.lean`](proofs/oeis-a332018.R1.H1.lean) | reduction #138285 | Push pending, watcher running | [Checker notes](problems/a332018/README.md) |
 | `oeis-a182662.R1.H1` | [`proofs/oeis-a182662.R1.H1.lean`](proofs/oeis-a182662.R1.H1.lean) | reduction #138279 | Push pending, watcher running | [Checker notes](problems/a182662/README.md) |
+| `oeis-a179481.R1.H1` | [`proofs/oeis-a179481.R1.H1.lean`](proofs/oeis-a179481.R1.H1.lean) | reduction #138191 | Push pending, watcher running | [Checker notes](problems/a179481/README.md) |
 
 ## In progress
 
