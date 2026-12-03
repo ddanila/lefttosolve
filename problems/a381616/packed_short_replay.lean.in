@@ -1,0 +1,115 @@
+
+namespace A381616Certificate
+
+structure PackedShortReplayState where
+  added : List ℕ
+  queues : PackedLaneTrees
+  lastPositions : PackedDeadlineTree
+  primes : List ℕ
+
+def PackedShortReplayState.expand (state : PackedShortReplayState) (base : List ℕ) : ShortReplayState :=
+  ⟨state.added ++ base, state.queues.expand, state.lastPositions.expand, state.primes⟩
+
+def PackedShortReplayState.take (depth limit n m : ℕ) (factor : ℕ → List ℕ)
+    (state : PackedShortReplayState) (primes : List ℕ) : PackedShortReplayState :=
+  if m ≤ limit then
+    let lane := ResidueLane.ofCandidate m
+    let i := lane.index m
+    ⟨m :: state.added, state.queues.set lane ((state.queues.get lane).set depth i limit),
+      state.lastPositions.mark (depth + 1) (n + 1) (factor m), primes⟩
+  else { state with added := m :: state.added, primes := primes }
+
+theorem PackedShortReplayState.take_expand (depth limit n m : ℕ) (factor : ℕ → List ℕ)
+    (state : PackedShortReplayState) (primes base : List ℕ) :
+    (state.take depth limit n m factor primes).expand base =
+      (state.expand base).take depth limit n m factor primes := by
+  unfold take ShortReplayState.take
+  split
+  · simp [expand, PackedLaneTrees.set_expand, PackedLaneTrees.get_expand,
+      PackedDeadlineTree.set_expand, PackedDeadlineTree.mark_expand]
+  · rfl
+
+def PackedShortReplayState.step (depth limit n : ℕ) (factor : ℕ → List ℕ)
+    (state : PackedShortReplayState) : Option (Bool × PackedShortReplayState) :=
+  match state.primes with
+  | [] => none
+  | p :: rest =>
+    let last := state.lastPositions.lastAt (depth + 1)
+    let choice := chooseLane (state.queues.headIndex depth n last)
+    let lane := choice.1
+    let i := choice.2
+    let m := lane.value i
+    if m < n ∧ m < p then
+      match candidateBlocker last n m factor with
+      | none => some (true, state.take depth limit n m factor state.primes)
+      | some q =>
+        let updated := (state.queues.get lane).set depth i (last q + m)
+        some (false, { state with queues := state.queues.set lane updated })
+    else some (true, state.take depth limit n p factor rest)
+
+theorem PackedShortReplayState.step_expand (depth limit n : ℕ) (factor : ℕ → List ℕ)
+    (state : PackedShortReplayState) (base : List ℕ) :
+    (state.step depth limit n factor).map (fun (taken, next) => (taken, next.expand base)) =
+      (state.expand base).step depth limit n factor := by
+  have primes_eq : (state.expand base).primes = state.primes := rfl
+  have queues_eq : (state.expand base).queues = state.queues.expand := rfl
+  have last_eq : (state.expand base).lastPositions = state.lastPositions.expand := rfl
+  unfold step ShortReplayState.step
+  simp only [primes_eq, queues_eq, last_eq, LaneTrees.pick, PackedDeadlineTree.lastAt_expand,
+    PackedLaneTrees.headIndex_expand]
+  cases current : state.primes with
+  | nil => rfl
+  | cons p rest =>
+    simp only [current]
+    split
+    · split
+      · simp only [Option.map_some, take_expand]
+      · simp [expand, PackedLaneTrees.set_expand, PackedLaneTrees.get_expand,
+          PackedDeadlineTree.set_expand, current]
+    · simp only [Option.map_some, take_expand]
+
+def PackedShortReplayState.run (depth limit : ℕ) (factor : ℕ → List ℕ) :
+    ℕ → ℕ → PackedShortReplayState → ℕ × PackedShortReplayState
+  | 0, n, state => (n, state)
+  | fuel + 1, n, state =>
+    if n < limit then
+      match state.step depth limit n factor with
+      | none => (n, state)
+      | some (taken, next) => run depth limit factor fuel (if taken then n + 1 else n) next
+    else (n, state)
+
+theorem PackedShortReplayState.run_expand (depth limit : ℕ) (factor : ℕ → List ℕ) (fuel n : ℕ)
+    (state : PackedShortReplayState) (base : List ℕ) :
+    let result := state.run depth limit factor fuel n
+    (result.1, result.2.expand base) = (state.expand base).run depth limit factor fuel n := by
+  induction fuel generalizing state n with
+  | zero => rfl
+  | succ fuel ih =>
+    simp only [run, ShortReplayState.run]
+    split
+    · rw [← step_expand]
+      cases state.step depth limit n factor with
+      | none => rfl
+      | some pair =>
+        obtain ⟨taken, next⟩ := pair
+        exact ih _ _
+    · rfl
+
+def ComputedPackedShortCheckpoint (depth limit fuel : ℕ) (prior : ℕ × PackedShortReplayState) :=
+  { next : ℕ × PackedShortReplayState //
+      prior.2.run depth limit Nat.primeFactorsList fuel prior.1 = next }
+
+theorem ComputedPackedShortCheckpoint.sound {depth limit fuel bound : ℕ}
+    {prior : ℕ × PackedShortReplayState}
+    (checked : ComputedPackedShortCheckpoint depth limit fuel prior)
+    (cap : limit ≤ 2 ^ (depth + 1))
+    {base : List ℕ}
+    (sound : (prior.2.expand base).Sound depth limit bound prior.1) :
+    (checked.val.2.expand base).Sound depth limit bound checked.val.1 := by
+  have refines := PackedShortReplayState.run_expand depth limit Nat.primeFactorsList fuel prior.1 prior.2 base
+  have result := ShortReplayState.run_sound cap (fun _ positive _ => factors_primeFactorsList positive)
+    fuel prior.1 (prior.2.expand base) sound
+  rw [← refines, checked.property] at result
+  exact result
+
+end A381616Certificate

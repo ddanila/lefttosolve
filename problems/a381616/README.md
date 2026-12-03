@@ -583,3 +583,22 @@ The reproduced SHA-256 matches the linted source above.
 The 6,500-, 8,000-, and 9,500-term child checks are queued locally.
 The queue starts them as the running checks finish, with at most
 four 7 GiB checks active at once.
+
+The direct short replay still reached Lean's recursion limit when
+assembling the saved-state theorem and the reduction-step limit in
+the checkpoint proofs. The final child run failed after 689.52
+seconds with 11,716,440 KiB peak RSS. The middle child runs ending
+at 3,500 and 5,000 failed the same way after 404.73 and 466.13
+seconds.
+
+The replacement checks the saved-state theorem with a higher scoped
+recursion limit. Its replay refines the checked short runner while
+retaining encoded queue subtrees and storing only the terms added
+since the boundary. The verified initial history is joined to those
+terms in the correctness theorem. The saved prime pool checks the
+explicit compressed suffix directly, so the first checkpoint can
+begin with that suffix. Lean accepted a complete generated child
+from term 25 to term 60 in 19.77 seconds. All seven regenerated
+child proofs passed lint, with source sizes from 282,132 to
+478,571 bytes. The packed middle child ending at 3,500 and the
+final length-39 child are running under the checker cap.

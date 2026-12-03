@@ -538,6 +538,15 @@ theorem packedProfileSnapshotSound (profile : PrefixProfile (fun i => packedTabl
 #print axioms packedProfileSnapshotSound
 """
 
+def encode_prime_gaps(primes, start):
+    if not primes:
+        return '[]'
+    gaps = [p - previous for p, previous in zip(primes, [start, *primes[:-1]])]
+    bits = max(1, max(gaps).bit_length())
+    packed = sum(gap << (bits * i) for i, gap in enumerate(gaps))
+    return f'unpackPrimeGaps {1 << bits} {len(gaps)} {start} {packed:#x}'
+
+
 def generate_prime_table(bound, chunk):
     """Emit an independently checked prime pool, with one kernel check per interval."""
     basis_bound = isqrt(bound)
@@ -545,15 +554,6 @@ def generate_prime_table(bound, chunk):
 
     def primes_between(start, stop):
         return [n for n in range(max(start, 2), stop) if divisors[n] == n]
-
-    def prime_gaps(start, stop):
-        primes = primes_between(start, stop)
-        if not primes:
-            return '[]'
-        gaps = [p - previous for p, previous in zip(primes, [start, *primes[:-1]])]
-        bits = max(1, max(gaps).bit_length())
-        packed = sum(gap << (bits * i) for i, gap in enumerate(gaps))
-        return f'unpackPrimeGaps {1 << bits} {len(gaps)} {start} {packed:#x}'
 
     yield f"""
 open A381616Certificate
@@ -568,7 +568,7 @@ theorem smallPrimesComplete (p : ℕ) : p ∈ smallPrimes ↔ p.Prime ∧ p ≤ 
         size = min(chunk, bound + 1 - start)
         blocks.append((i, start, size))
         yield f"""
-def primeValues{i} : List ℕ := {prime_gaps(start, start + size)}
+def primeValues{i} : List ℕ := {encode_prime_gaps(primes_between(start, start + size), start)}
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 10000 in
 theorem primeCheck{i} : primeSegment smallPrimes {start} {size} = primeValues{i} := by
@@ -594,7 +594,7 @@ theorem verifiedPrimePool : PrimePool {bound} [] verifiedPrimes :=
 
 
 def generate_prefix_check(depth, limit, target, chunk, indexed=False, deltas=False,
-                          reuse_pool=False, remaining_drop=None):
+                          reuse_pool=False, remaining_primes=None):
     history, _, _, _ = snapshot_at(depth, limit, target)
     marks, packed = encode_prefix_marks(history, deltas)
     if not reuse_pool:
@@ -617,7 +617,7 @@ set_option maxRecDepth 10000 in
 theorem marksEq : packedTable = prefixTable := by decide +kernel
 
 """
-    if remaining_drop is None:
+    if remaining_primes is None:
         yield """
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
@@ -627,7 +627,7 @@ theorem checkedPrefix : (verifyPrefix 0 proposedTerms0 prefixTable verifiedPrime
 """
     else:
         yield f"""
-def prefixRemainingPrimes := verifiedPrimes.drop {remaining_drop}
+def prefixRemainingPrimes : List ℕ := {remaining_primes}
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in

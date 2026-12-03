@@ -5,6 +5,8 @@ import re
 from pathlib import Path
 
 from generate_checkpoints import (
+    bounded_deadlines,
+    encode_prime_gaps,
     encode_prefix_marks,
     factor_table,
     generate_history_index,
@@ -27,19 +29,26 @@ SOURCE = Path(__file__).parent
 
 def generate_saved_state(start, prime_bound, snapshot, incoming_deltas):
     history, queues, last, _ = snapshot
-    marks, _ = encode_prefix_marks(history)
+    divisors = factor_table(prime_bound)
+    remaining = [p for p in range(max(history) + 1, prime_bound + 1) if divisors[p] == p]
     yield from generate_history_index(NUMERIC_DEPTH, LIMIT, start, INDEX_CHUNK, short_cap=LIMIT)
-    yield (SOURCE / 'short_replay.lean.in').read_text()
+    for template in ('short_replay.lean.in', 'packed.lean.in', 'packed_short_replay.lean.in'):
+        yield (SOURCE / template).read_text()
     yield from generate_prime_table(prime_bound, PRIME_CHUNK)
     yield from generate_prefix_check(NUMERIC_DEPTH, LIMIT, start, PRIME_CHUNK, indexed=True,
                                      deltas=incoming_deltas, reuse_pool=True,
-                                     remaining_drop=start - len(marks))
-    trees = ', '.join(snapshot_tree(tree, SHORT_DEPTH, 7) for tree in queues)
-    last_tree = snapshot_tree(last, SHORT_DEPTH + 1, 7)
+                                     remaining_primes=encode_prime_gaps(remaining, max(history)))
+    trees = ', '.join(snapshot_tree(bounded_deadlines(tree, start, LIMIT), SHORT_DEPTH, 7,
+                                   True, (start, LIMIT)) for tree in queues)
+    last_tree = snapshot_tree(last, SHORT_DEPTH + 1, 7, True)
     yield f"""
-def startQueues : LaneTrees := ⟨{trees}⟩
-def startLast : DeadlineTree := {last_tree}
-def startState : ShortReplayState := ⟨indexedPrefix, startQueues, startLast, prefixRemainingPrimes⟩
+{OPTIONS}def startPackedQueues : PackedLaneTrees := ⟨{trees}⟩
+{OPTIONS}def startPackedLast : PackedDeadlineTree := {last_tree}
+def startQueues := startPackedQueues.expand
+def startLast := startPackedLast.expand
+def startPacked : PackedShortReplayState :=
+  ⟨[], startPackedQueues, startPackedLast, prefixRemainingPrimes⟩
+def startState : ShortReplayState := startPacked.expand indexedPrefix
 
 {OPTIONS}theorem startLastEq : startLast = verifiedIndex.lastPositions := by decide +kernel
 
@@ -73,7 +82,7 @@ theorem startLarge (a : ℕ) (member : a ∈ indexedPrefix) (above : {LIMIT} < a
     exact of_decide_eq_true (List.all_eq_true.mp checked _ mem)
   exact trace.large_prime markBound a member above
 
-theorem startSound (profile : PrefixProfile (fun i => packedTable.lookup i) {start}) :
+{OPTIONS}theorem startSound (profile : PrefixProfile (fun i => packedTable.lookup i) {start}) :
     startState.Sound {SHORT_DEPTH} {LIMIT} {prime_bound} {start} := by
   have eq : indexedPrefix = build {start} := by
     symm
@@ -137,33 +146,33 @@ def generate_segment(start, stop, module, incoming_deltas, outgoing_deltas, chun
     profile = f'PrefixProfile (fun i => {table}.lookup i) {start}'
     assumption = 'known' if terminal else '(prefixHandover known)'
     yield f"""
-def rangeState0 : ℕ × ShortReplayState := ({start}, startState)
+def rangeState0 : ℕ × PackedShortReplayState := ({start}, startPacked)
 theorem rangeSound0 (known : {profile}) :
-    rangeState0.2.Sound {SHORT_DEPTH} {LIMIT} {prime_bound} rangeState0.1 :=
+    (rangeState0.2.expand indexedPrefix).Sound {SHORT_DEPTH} {LIMIT} {prime_bound} rangeState0.1 :=
   startSound {assumption}
 """
     for step, offset in enumerate(range(begin, end, chunk), 1):
         steps = min(chunk, end - offset)
         yield f"""
-{OPTIONS}def rangeCheckpoint{step} : ComputedShortCheckpoint {SHORT_DEPTH} {LIMIT} {steps}
+{OPTIONS}def rangeCheckpoint{step} : ComputedPackedShortCheckpoint {SHORT_DEPTH} {LIMIT} {steps}
     rangeState{step - 1} := by
   refine ⟨?_, ?_⟩
   swap
   conv_lhs => cbv
-def rangeState{step} : ℕ × ShortReplayState := rangeCheckpoint{step}.val
+def rangeState{step} : ℕ × PackedShortReplayState := rangeCheckpoint{step}.val
 theorem rangeSound{step} (known : {profile}) :
-    rangeState{step}.2.Sound {SHORT_DEPTH} {LIMIT} {prime_bound} rangeState{step}.1 :=
+    (rangeState{step}.2.expand indexedPrefix).Sound {SHORT_DEPTH} {LIMIT} {prime_bound} rangeState{step}.1 :=
   rangeCheckpoint{step}.sound (by decide) (rangeSound{step - 1} known)
 """
     yield f"""
 def rangeEnd := rangeState{step}
 {OPTIONS}theorem rangeEndIndex : rangeEnd.1 = {stop} := rfl
 theorem rangeEndCorrect (known : {profile}) :
-    rangeEnd.2.history = build {stop} := rangeEndIndex ▸ (rangeSound{step} known).1
+    (rangeEnd.2.expand indexedPrefix).history = build {stop} := rangeEndIndex ▸ (rangeSound{step} known).1
 """
     if not terminal:
         yield f"""
-{OPTIONS}theorem rangeEndHistory : rangeEnd.2.history = NextProfile.proposedTerms0.reverse := by
+{OPTIONS}theorem rangeEndHistory : (rangeEnd.2.expand indexedPrefix).history = NextProfile.proposedTerms0.reverse := by
   decide +kernel
 theorem rangeEndProfile (known : {profile}) :
     PrefixProfile (fun i => NextProfile.packedTable.lookup i) {stop} := by
