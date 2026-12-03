@@ -1,0 +1,172 @@
+import OMAReductions.R_oeis_a328040_R1
+
+private def smallProduct (B : ℕ) : ℕ :=
+  ∏ k ∈ (Finset.range (B + 1)).filter Nat.Prime, k
+
+private def testedPrime (B P n : ℕ) : Bool :=
+  if n ≤ B then decide n.Prime else n.gcd P == 1
+
+private theorem testedPrime_eq {B P n : ℕ} (hB : 0 < B) (hP : P = smallProduct B)
+    (bound : n < (B + 1) ^ 2) : testedPrime B P n = decide n.Prime := by
+  unfold testedPrime
+  split
+  · rfl
+  next above =>
+    subst P
+    by_cases hp : n.Prime
+    · have hc : n.Coprime (smallProduct B) := by
+        unfold smallProduct
+        apply Nat.Coprime.prod_right
+        intro k hk
+        have hle : k ≤ B := by
+          simpa using (Finset.mem_filter.mp hk).1
+        exact hp.coprime_iff_not_dvd.mpr fun h =>
+          (not_le_of_gt (by omega : k < n))
+            (Nat.le_of_dvd (Finset.mem_filter.mp hk).2.pos h)
+      simp [hp, show n.gcd (smallProduct B) = 1 from hc]
+    · have hsq := Nat.minFac_sq_le_self (by omega : 0 < n) hp
+      have hle : n.minFac ≤ B := by
+        by_contra! h
+        have hm : (B + 1) ^ 2 ≤ n.minFac ^ 2 :=
+          Nat.pow_le_pow_left (by omega) 2
+        omega
+      have hprime := Nat.minFac_prime (by omega : n ≠ 1)
+      have hd : n.minFac ∣ smallProduct B := by
+        unfold smallProduct
+        exact Finset.dvd_prod_of_mem id
+          (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hle), hprime⟩)
+      have hn : n.gcd (smallProduct B) ≠ 1 := by
+        intro e
+        have h := Nat.dvd_gcd (Nat.minFac_dvd n) hd
+        rw [e] at h
+        exact hprime.ne_one (Nat.dvd_one.mp h)
+      simp [hp, hn]
+
+private def primeStep (B P p q : ℕ) : Bool :=
+  (decide (p < q ∧ q < (B + 1) ^ 2) && testedPrime B P q) &&
+    (List.range (q - p - 1)).all (fun j => !testedPrime B P (p + 1 + j))
+
+private theorem primeStep_sound {B P i p q : ℕ} (hB : 0 < B) (hP : P = smallProduct B)
+    (prev : Nat.nth Nat.Prime i = p) (checked : primeStep B P p q = true) :
+    Nat.nth Nat.Prime (i + 1) = q := by
+  obtain ⟨step, gap⟩ := Bool.and_eq_true_iff.mp checked
+  obtain ⟨bounds, hq⟩ := Bool.and_eq_true_iff.mp step
+  obtain ⟨hpq, hbound⟩ := of_decide_eq_true bounds
+  rw [testedPrime_eq hB hP hbound] at hq
+  have hlt : p < Nat.nth Nat.Prime (i + 1) := by
+    rw [← prev]
+    exact Nat.nth_strictMono Nat.infinite_setOfPred_prime (Nat.lt_succ_self _)
+  apply le_antisymm
+  · by_contra! h
+    have bad := Nat.le_nth_of_lt_nth_succ h (of_decide_eq_true hq : q.Prime)
+    omega
+  · by_contra! h
+    let j := Nat.nth Nat.Prime (i + 1) - p - 1
+    have hj : j ∈ List.range (q - p - 1) := List.mem_range.mpr (by dsimp [j]; omega)
+    have he : p + 1 + j = Nat.nth Nat.Prime (i + 1) := by dsimp [j]; omega
+    have hh := List.all_eq_true.mp gap _ hj
+    rw [he, testedPrime_eq hB hP (h.trans hbound)] at hh
+    simp [Nat.prime_nth_prime] at hh
+
+
+private def prefixProduct : ℕ := 19361386640700823163471425054312320082662897612571563761906962414215012369856637179096947335243680669607531475629148240284399976570
+
+private def rotationProduct : ℕ := 3195174693610646186467512347408588880563505575865527011435948697510762485028701987318639775578220795353253837567838524659619131137296078789701832713509800611784822357589736944894509100858653686369737687776024793841687437852295788521679102798003684463663988199480149953419853269098049020202746678039009764850918823450439876137220809710279164573608976727258977348663414761542190791510474161895342451500516940904734285551949383247586374679008690757505007737788250394039436472724726311826220749030542335900365023573775795611578509607123372233798725004178426172694884826949022606134394069508838515326261453463396209515353222161490410191521945913693244959411511362770
+
+private def replay (p : ℕ) : List (ℕ × ℕ) → Bool
+  | [] => true
+  | (gap, digit) :: rest =>
+    let q := p + 2 * gap
+    let b := q - digit
+    let r := digit * b + 1
+    primeStep 323 prefixProduct p q &&
+      (decide (2 ≤ digit ∧ digit < b ∧ r < 1570 ^ 2) &&
+        (testedPrime 1569 rotationProduct r && replay q rest))
+
+
+
+private theorem twoDigits {b d : ℕ} (hb : 1 < b) (hd : d < b) :
+    Nat.digits b (b + d) = [d, 1] := by
+  have hv : Nat.ofDigits b [d, 1] = b + d := by
+    simp [Nat.ofDigits, Nat.add_comm]
+  rw [← hv]
+  exact Nat.digits_ofDigits b hb [d, 1] (by simp [hd, hb]) (by simp)
+
+private theorem rotationPrime {b d : ℕ} (hp : (b + d).Prime)
+    (hr : (d * b + 1).Prime) (i : ℕ) (hi : i < ([d, 1] : List ℕ).length) :
+    (Nat.ofDigits b (([d, 1] : List ℕ).rotate i)).Prime := by
+  simp at hi
+  interval_cases i
+  · simpa [List.rotate, Nat.ofDigits, Nat.add_comm] using hp
+  · simpa [List.rotate, Nat.ofDigits, Nat.add_comm, Nat.mul_comm] using hr
+
+open OMA.S_oeis_a328040
+
+private theorem goodBase {i q d : ℕ} (rank : Nat.nth Nat.Prime (i + 1) = q)
+    (hd : 2 ≤ d) (hdb : d < q - d) (hr : (d * (q - d) + 1).Prime) :
+    0 < a (i + 2) := by
+  classical
+  let b := q - d
+  have hb : 1 < b := by omega
+  have hsum : b + d = q := by omega
+  have hq : q.Prime := rank ▸ Nat.prime_nth_prime (i + 1)
+  have he : i + 2 - 1 = i + 1 := by omega
+  unfold a
+  rw [he, rank]
+  apply Finset.card_pos.mpr
+  use b
+  simp only [Finset.mem_filter, Finset.mem_Ioo]
+  refine ⟨⟨hb, by omega⟩, ?_⟩
+  have hdigs : Nat.digits b q = [d, 1] := hsum ▸ twoDigits hb hdb
+  unfold IsGood
+  rw [hdigs]
+  refine ⟨by simp, ?_, ?_⟩
+  · intro h
+    have := h d (by simp)
+    omega
+  · intro k hk
+    exact rotationPrime (hsum.symm ▸ hq) hr k hk
+
+private def finalPrime (p : ℕ) : List (ℕ × ℕ) → ℕ
+  | [] => p
+  | (gap, _) :: rest => finalPrime (p + 2 * gap) rest
+
+private theorem replay_sound {rows : List (ℕ × ℕ)} {i p : ℕ}
+    (hPrefix : prefixProduct = smallProduct 323) (hRotation : rotationProduct = smallProduct 1569)
+    (rank : Nat.nth Nat.Prime i = p) (ok : replay p rows = true) :
+    Nat.nth Nat.Prime (i + rows.length) = finalPrime p rows ∧
+      ∀ j < rows.length, 0 < a (i + j + 2) := by
+  induction rows generalizing i p with
+  | nil => simpa [finalPrime] using rank
+  | cons row rest ih =>
+    obtain ⟨gap, d⟩ := row
+    simp only [replay, Bool.and_eq_true] at ok
+    obtain ⟨hstep, hbounds, hrot, hrest⟩ := ok
+    obtain ⟨hd, hdb, hrBound⟩ := of_decide_eq_true hbounds
+    have hrank := primeStep_sound (by decide : 0 < 323) hPrefix rank hstep
+    rw [testedPrime_eq (by decide : 0 < 1569) hRotation hrBound] at hrot
+    have hw := goodBase hrank hd hdb (of_decide_eq_true hrot)
+    obtain ⟨hend, htail⟩ := ih hrank hrest
+    constructor
+    · simpa [finalPrime, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hend
+    · intro j hj
+      cases j with
+      | zero => simpa using hw
+      | succ j =>
+        have hj' : j < rest.length := by simpa using hj
+        simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using htail j hj'
+
+private def primeFactor (n : ℕ) : ℕ := if n.Prime then n else 1
+
+private def intervalProduct (a b : ℕ) : ℕ := ∏ k ∈ Finset.Ico a b, primeFactor k
+
+private theorem productStep {a b : ℕ} (h : a ≤ b) :
+    intervalProduct 0 a * intervalProduct a b = intervalProduct 0 b :=
+  Finset.prod_Ico_consecutive primeFactor (Nat.zero_le a) h
+
+private theorem intervalProduct_eq (B : ℕ) : intervalProduct 0 (B + 1) = smallProduct B := by
+  simp only [intervalProduct, Nat.Ico_zero_eq_range, smallProduct, Finset.prod_filter, primeFactor]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem prefix0 : intervalProduct 0 0 = 1 := by simp [intervalProduct]
