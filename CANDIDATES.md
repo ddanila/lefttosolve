@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A401045 | Apart from root 4, the required prime pair is given by the admissible quadratic polynomials 50u²−3 and 50u²+3. Exact trial division found 51 roots through 10,000. Infinitude requires an unresolved prime-values result. [Audit](problems/a401045/README.md) |
 | A401456 | Quadratic-character autocorrelation gives a uniform upper bound of (p−1)/2 for the distinguishing length. Exact windows through prime 1,999 agree with both this and the counting lower bound. The density-one logarithmic limit remains open. [Audit](problems/a401456/README.md) |
 | A234470 | Exact checks through 160 verify all ten listed failures. Eventual coverage would imply infinitely many prime partition numbers, since an index j with prime p(j) can only witness totals up to j+8j². [Audit](problems/a234470/README.md) |
 | A255617 | Exact greedy generation verifies the claim for 218 primes through 1,399. Local coprimality gives a sufficient condition for the low even values to have appeared by 2p, but no uniform control of the predecessor terms was found. [Audit](problems/a255617/README.md) |
