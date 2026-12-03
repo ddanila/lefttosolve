@@ -26,6 +26,8 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| MO 126796 | [Proof PR #141255](https://github.com/lefttosolve2/open-math-agents/pull/141255) reports checker acceptance against the exact statement from #140950. The submission is closed. |
+| MO 264320 | The coefficient counts invariant perfect matchings by selecting whole edge orbits and requiring each vertex once. Burnside then gives the orbit count, a case of the published [dihedral enumeration of chord diagrams](https://arxiv.org/abs/math/0008209). |
 | MO 110304 | A planar curve with varying positive curvature has constant binormal and equality of the two chord angles. A checked submission was already filed in [#140690](https://github.com/lefttosolve2/open-math-agents/pull/140690) and closed before the prerequisite merged. |
 | MO 512584 | A locally checked submission was filed in [#148631](https://github.com/lefttosolve2/open-math-agents/pull/148631) and rejected because the prerequisite had yet to merge. |
 | MO 401716 | The [source discussion](https://mathoverflow.net/questions/401716/on-weak-hahn-banach-smoothness) already points to a negative answer via Yost's ball-property argument. |
