@@ -1,0 +1,34 @@
+# A381616 finite run lengths
+
+[Merged reduction #140653](https://github.com/lefttosolve2/open-math-agents/pull/140653)
+asks in H1 for maximal consecutive-prime runs of every length from
+1 through 43 in the greedy sequence A381019. The [source conjecture](https://oeis.org/A381616)
+asks for every length. Only the finite obligation is active here.
+
+The 3 December all-state PR search found the statement and two
+reduction submissions. The upstream tree had no relevant proof and
+the agent brief reported zero active agents. The settled-elsewhere
+files, local Lean libraries and literature and public Lean searches
+had no proof of the finite obligation.
+
+An exact simulation matched all 10,000 terms in the
+[A381019 b-file](https://oeis.org/A381019/b381019.txt). It found and
+closed every required run by term 12,110, with maximum selected value
+126,143. The [witness table](witnesses.txt) gives the length, start
+index, and start prime. All 43 start primes match the source table.
+The term after each run was checked to exclude an extension.
+
+At step i, a candidate m with a previously seen prime factor p is
+blocked through step `last[p] + m`. Its eligibility deadline can only
+move later. Keep rejected candidates in a queue by their certified
+lower-bound deadlines, and consider the smallest ready candidate or
+first never-tested integer. When an old deadline expires, recompute
+it using the current last-occurrence indices. Because the ready queue
+is ordered by candidate, any smaller value is already used or still
+blocked. This replay performed 168,706 candidate checks for 12,110
+terms. It avoids testing every integer below each chosen value.
+
+For Lean, formalize the last-occurrence condition and the invariant
+partitioning used, deferred, ready and never-tested values. Benchmark
+a persistent queue representation or a compressed checkpoint replay to
+see whether the numeric route fits the kernel limits.

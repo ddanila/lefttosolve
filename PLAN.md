@@ -79,7 +79,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-No active proof implementation.
+> **A381616 R1.H1 — certify the first 43 run lengths in the greedy sequence.** Started: 2026-12-03 12:24 UTC. Box ends: 2026-12-04 12:24 UTC. Half-time answer: pending. [Notes](problems/a381616/README.md).
 
 Use this form for the one problem in progress:
 
