@@ -1218,6 +1218,12 @@ def savedQueuesProtected (depth limit : ℕ) (history : List ℕ) (trees : LaneT
     let i := lane.index m
     i < 2 ^ depth && limit ≤ (trees.get lane).lookup depth i
 
+theorem savedQueuesProtected_append (depth limit : ℕ) (left right : List ℕ)
+    (trees : LaneTrees) :
+    savedQueuesProtected depth limit (left ++ right) trees =
+      (savedQueuesProtected depth limit left trees && savedQueuesProtected depth limit right trees) := by
+  simp only [savedQueuesProtected, List.all_append]
+
 theorem LaneValid.of_saved {depth limit : ℕ} {history : List ℕ} {trees : LaneTrees}
     {used : ℕ → Bool} {last : ℕ → ℕ} {factor : ℕ → List ℕ}
     (usedSound : ∀ k, used k = true → k ∈ history) (lastValid : LastFactors history last)
@@ -1272,9 +1278,21 @@ theorem indexHistory_append (depth : ℕ) (factor : ℕ → List ℕ)
       HistoryIndex.extend depth factor newer (indexHistory depth factor older) :=
   HistoryIndex.extend_append depth factor newer older _
 
+def ComputedHistoryIndex (depth : ℕ) (factor : ℕ → List ℕ)
+    (terms : List ℕ) (previous : HistoryIndex) :=
+  { next : HistoryIndex // HistoryIndex.extend depth factor terms previous = next }
+
+theorem ComputedHistoryIndex.index_eq {depth : ℕ} {factor : ℕ → List ℕ}
+    {terms older : List ℕ} {previous : HistoryIndex}
+    (checked : ComputedHistoryIndex depth factor terms previous)
+    (olderEq : indexHistory depth factor older = previous) :
+    indexHistory depth factor (terms ++ older) = checked.val := by
+  rw [indexHistory_append, olderEq]
+  exact checked.property
+
 theorem indexHistory_sound {depth : ℕ} {factor : ℕ → List ℕ} {history : List ℕ}
     (bounds : ∀ m ∈ history, 0 < m ∧ m ≤ 2 ^ depth)
-    (factors : ∀ m, 0 < m → Factors m (factor m)) :
+    (factors : ∀ m ∈ history, 0 < m → Factors m (factor m)) :
     let index := indexHistory depth factor history
     index.size = history.length ∧ LastFactors history (lastAt depth index.lastPositions) ∧
       ∀ m, index.contains depth m = true ↔ m ∈ history := by
@@ -1286,8 +1304,10 @@ theorem indexHistory_sound {depth : ℕ} {factor : ℕ → List ℕ} {history : 
     have head := bounds m List.mem_cons_self
     have tailBounds : ∀ a ∈ history, 0 < a ∧ a ≤ 2 ^ depth :=
       fun a ha => bounds a (List.mem_cons_of_mem _ ha)
-    obtain ⟨size, lastValid, usedValid⟩ := ih tailBounds
-    have mFactors := factors m head.1
+    have tailFactors : ∀ a ∈ history, 0 < a → Factors a (factor a) :=
+      fun a ha => factors a (List.mem_cons_of_mem _ ha)
+    obtain ⟨size, lastValid, usedValid⟩ := ih tailBounds tailFactors
+    have mFactors := factors m List.mem_cons_self head.1
     have factorBounds : ∀ p ∈ factor m, 0 < p ∧ p ≤ 2 ^ depth := by
       intro p hp
       have prime := mFactors.2 p hp
@@ -1323,7 +1343,7 @@ theorem LaneReplayState.sound_of_saved {depth limit n : ℕ} {state : LaneReplay
         (lastAt (depth + 1) state.lastPositions) factor (lane.value i) d) depth 0 = true)
     (checkedUsed : savedQueuesProtected depth limit state.history state.queues = true) :
     state.Sound depth limit n := by
-  obtain ⟨_, lastValid, usedValid⟩ := indexHistory_sound bounds factors
+  obtain ⟨_, lastValid, usedValid⟩ := indexHistory_sound bounds (fun m _ => factors m)
   have indexed : LastFactors state.history (lastAt (depth + 1) state.lastPositions) := by
     simpa only [lastEq] using lastValid
   exact ⟨history, LaneValid.of_saved (fun k => (usedValid k).mp) indexed factors checks checkedUsed,
@@ -1601,6 +1621,42 @@ theorem PrefixTrace.profile {label : ℕ → Option ℕ} {n : ℕ} {history : Li
     · subst i
       simpa only [mark, this] using prime
     · exact ih old i hi (by omega)
+
+theorem PrefixTrace.large_prime {label : ℕ → Option ℕ} {n cut : ℕ} {history : List ℕ}
+    (trace : PrefixTrace label n history) (small : ∀ i m, label i = some m → m ≤ cut) :
+    ∀ x ∈ history, cut < x → x.Prime := by
+  induction trace with
+  | empty => simp
+  | @marked n m _ step mark ih =>
+    intro x hx larger
+    rcases List.mem_cons.mp hx with rfl | old
+    · exact (not_lt_of_ge (small _ _ mark) larger).elim
+    · exact ih x old larger
+  | @prime n p _ step mark prime unused least ih =>
+    intro x hx larger
+    rcases List.mem_cons.mp hx with rfl | old
+    · exact prime
+    · exact ih x old larger
+
+/-- Only marked nonprime values need to be factored when indexing a known prefix. -/
+def historyFactors (cut m : ℕ) : List ℕ :=
+  if cut < m then [m] else m.primeFactorsList
+
+theorem historyFactors_spec {cut m : ℕ} (positive : 0 < m) (large : cut < m → m.Prime) :
+    Factors m (historyFactors cut m) := by
+  unfold historyFactors
+  split
+  · rename_i h
+    exact ⟨by simp, by simpa using large h⟩
+  · exact factors_primeFactorsList positive
+
+theorem PrefixTrace.historyIndex {label : ℕ → Option ℕ} {n depth cut : ℕ} {history : List ℕ}
+    (trace : PrefixTrace label n history) (small : ∀ i m, label i = some m → m ≤ cut)
+    (bounds : ∀ m ∈ history, 0 < m ∧ m ≤ 2 ^ depth) :
+    let index := indexHistory depth (historyFactors cut) history
+    index.size = history.length ∧ LastFactors history (lastAt depth index.lastPositions) ∧
+      ∀ m, index.contains depth m = true ↔ m ∈ history :=
+  indexHistory_sound bounds (fun m mem pos => historyFactors_spec pos (trace.large_prime small m mem))
 
 def PrimePool (bound : ℕ) (history primes : List ℕ) : Prop :=
   primes.Pairwise (· < ·) ∧

@@ -337,3 +337,23 @@ axioms. The `--verify-prefix 6000 --depth 16 --chunk 512` generator
 reproduces the proof, with the same packed table as the draft
 reduction. This establishes the history from the compact hypothesis.
 The boundary replay and saved-queue checks are separate obligations.
+
+Lean checked that the saved queues protect every used value at term
+6,000. This took 191.30 seconds at 8,764,480 KiB peak RSS under the
+7 GiB cgroup cap. The kernel result for this guard uses only
+`propext`.
+
+The compact profile also certifies that history entries above its
+largest marked value are prime. The `--index-prefix` mode uses that
+fact to skip factoring those values and builds the indexes in bounded
+blocks. The largest marked value at term 6,000 is 3,721. An exploratory
+index rebuilt all 6,000 terms and matched the saved last-position tree.
+The kernel checked 512 terms in 32-term blocks in 28.63 seconds.
+The complete 219,982-byte index run is active as
+`lts-a381616-prefix-index.service`.
+
+Direct call-by-value normalization of a 50-action continuation from
+the packed term-6,000 snapshot exceeded the tactic step limit in
+16.44 seconds. Earlier index-only evaluation could resume from the
+snapshot, but a continuation proof needs a way to normalize or refer
+to its full result without expanding the whole packed input at once.

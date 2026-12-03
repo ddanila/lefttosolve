@@ -389,6 +389,42 @@ theorem fromPackedProfile (known : PrefixProfile (fun i => packedTable.lookup i)
 """
 
 
+def generate_history_index(depth, limit, target, chunk):
+    """Build the last-position and membership indexes in bounded kernel reductions."""
+    history, _, _, _ = snapshot_at(depth, limit, target)
+    marks, _ = encode_prefix_marks(history)
+    cutoff = max(value for _, value in marks)
+    index_depth = depth + 1
+    prior, previous_history, previous_eq = 'emptyIndex', '[]', 'rfl'
+    yield f"""
+open A381616Certificate
+def emptyIndex := indexHistory {index_depth} (historyFactors {cutoff}) []
+"""
+    for i, start in enumerate(range(0, target, chunk), 1):
+        block = ', '.join(map(str, reversed(history[start:start + chunk])))
+        yield f"""
+def indexTerms{i} : List ℕ := [{block}]
+def indexHistory{i} := indexTerms{i} ++ {previous_history}
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+def indexCheckpoint{i} : ComputedHistoryIndex {index_depth} (historyFactors {cutoff}) indexTerms{i} {prior} := by
+  refine ⟨?_, ?_⟩
+  swap
+  conv_lhs => cbv
+theorem indexEq{i} : indexHistory {index_depth} (historyFactors {cutoff}) indexHistory{i} = indexCheckpoint{i}.val :=
+  indexCheckpoint{i}.index_eq {previous_eq}
+"""
+        prior = f'indexCheckpoint{i}.val'
+        previous_history = f'indexHistory{i}'
+        previous_eq = f'indexEq{i}'
+    yield f"""
+def indexedPrefix : List ℕ := {previous_history}
+def verifiedIndex : HistoryIndex := {prior}
+theorem verifiedIndex_eq : indexHistory {index_depth} (historyFactors {cutoff}) indexedPrefix = verifiedIndex :=
+  {previous_eq}
+"""
+
+
 def reduce_checkpoint(depth, limit, chunk, prior, subchunk):
     if subchunk is None or chunk <= subchunk:
         return '  conv_lhs => cbv\n'
@@ -562,6 +598,7 @@ if __name__ == '__main__':
     parser.add_argument('--witnesses', action='store_true', help='append the H1 witness proof after computed checkpoints')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--computed', action='store_true', help='normalize checkpoints inside Lean')
+    mode.add_argument('--index-prefix', type=int, help='build the indexes for the prescribed history')
     mode.add_argument('--verify-prefix', type=int, help='certify a history conditional on its compact profile')
     mode.add_argument('--prefix-reduction', type=int, help='emit the conditional H1 split at this term')
     mode.add_argument('--prime-table', type=int, help='certify all primes up to this bound')
@@ -578,6 +615,8 @@ if __name__ == '__main__':
             parser.error('--prefix-reduction requires a split inside the replay and no --witnesses')
         args.output.write_text(''.join(generate_prefix_reduction(args.depth, args.limit, args.prefix_reduction)))
         raise SystemExit(0)
+    if args.index_prefix is not None and (not 0 < args.index_prefix <= args.limit or args.chunk <= 0):
+        parser.error('--index-prefix requires a positive index within the replay limit and positive chunk size')
     if args.verify_prefix is not None and (not 0 < args.verify_prefix <= args.limit or args.chunk <= 0):
         parser.error('--verify-prefix requires a positive index within the replay limit and positive chunk size')
     if args.prime_table is not None and (args.prime_table < 0 or args.chunk <= 0):
@@ -595,7 +634,9 @@ if __name__ == '__main__':
         base = base.replace('import OMAStatements.S_oeis_a381616', 'import OMAReductions.R_oeis_a381616_R1', 1)
     with args.output.open('w') as stream:
         stream.write(base)
-        if args.verify_prefix is not None:
+        if args.index_prefix is not None:
+            stream.writelines(generate_history_index(args.depth, args.limit, args.index_prefix, args.chunk))
+        elif args.verify_prefix is not None:
             stream.writelines(generate_prefix_check(args.depth, args.limit, args.verify_prefix, args.chunk))
         elif args.prime_table is not None:
             stream.writelines(generate_prime_table(args.prime_table, args.chunk))
