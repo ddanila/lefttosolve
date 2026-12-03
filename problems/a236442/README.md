@@ -70,3 +70,13 @@ and the links to q and r. The list-based benchmark reproduced both
 width-744 row pairs in 13.191 seconds with a 1.2 GiB scoped peak.
 A 96-row width-744 checkpoint also passed, taking 19.245 seconds
 and peaking at 2.2 GiB.
+
+The [Lucas certificate template](lucas.lean.in) verifies the
+largest witness sum, 4,059,365,641,888,847,503, and its recursive prime
+factors in Lean. The modular exponentiation uses repeated squaring
+and has a proof of agreement with modular powering. The first
+[full generator](generate.py) produced a 1,046,023-byte file with
+3,240 distinct prime lemmas, including recursive factors. This
+exceeds the 512 KiB submission limit. A shared table of prime
+values and factor indices would let one verified batch replace
+many individual declarations.

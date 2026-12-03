@@ -187,11 +187,11 @@ private theorem q_eq_row {n width top : ℕ} {row : List ℕ}
     q n = row[n]! := by
   rw [hrow.2 n hw, partitionCount_stable _ ht, oddCount_eq_q]
 
-private theorem r_eq_rows {n width top oddTop : ℕ} {total odd : List ℕ}
-    (hw : n ≤ width) (ht : n ≤ top) (ho : n ≤ oddTop)
+private theorem r_eq_rows {n width oddWidth top oddTop : ℕ} {total odd : List ℕ}
+    (hw : n ≤ width) (hwo : n ≤ oddWidth) (ht : n ≤ top) (ho : n ≤ oddTop)
     (htotal : rowCorrect false width top total)
-    (hodd : rowCorrect true width oddTop odd) :
+    (hodd : rowCorrect true oddWidth oddTop odd) :
     r n = total[n]! - odd[n]! := by
-  rw [← q_eq_row hw ho hodd, htotal.2 n hw, partitionCount_stable _ ht,
+  rw [← q_eq_row hwo ho hodd, htotal.2 n hw, partitionCount_stable _ ht,
     totalCount_eq_q_add_r]
   omega

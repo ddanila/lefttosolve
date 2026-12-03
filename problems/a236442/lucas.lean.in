@@ -1,0 +1,57 @@
+private def modPow (p a : ℕ) : ℕ → ℕ → ℕ
+  | 0, _ => 1 % p
+  | fuel + 1, e =>
+    let half := modPow p a fuel (e / 2)
+    let square := (half * half) % p
+    if e % 2 = 0 then square else (square * a) % p
+
+private theorem modPow_correct (p a fuel e : ℕ) (h : e < 2 ^ fuel) :
+    modPow p a fuel e = a ^ e % p := by
+  induction fuel generalizing e with
+  | zero =>
+    have he : e = 0 := by simpa using h
+    simp [modPow, he]
+  | succ fuel ih =>
+    have hdiv : e / 2 < 2 ^ fuel := by rw [pow_succ] at h; omega
+    rw [modPow, ih _ hdiv]
+    by_cases he : e % 2 = 0
+    · rw [if_pos he, ← Nat.mul_mod, ← pow_add, show e / 2 + e / 2 = e by omega]
+    · rw [if_neg he, ← Nat.mul_mod, Nat.mod_mul_mod, ← pow_add, ← pow_succ,
+        show e / 2 + e / 2 + 1 = e by omega]
+
+private theorem primesNil : ∀ q ∈ ([] : List ℕ), Nat.Prime q := by simp
+
+private theorem primesCons {p : ℕ} {ps : List ℕ} (hp : p.Prime)
+    (hs : ∀ q ∈ ps, Nat.Prime q) : ∀ q ∈ p :: ps, Nat.Prime q :=
+  List.forall_mem_cons.mpr ⟨hp, hs⟩
+
+private theorem prime_mem_factors {q : ℕ} (hq : q.Prime) (ps : List ℕ)
+    (hs : ∀ p ∈ ps, Nat.Prime p) (hd : q ∣ ps.prod) : q ∈ ps := by
+  induction ps with
+  | nil => exact (hq.ne_one (Nat.dvd_one.mp hd)).elim
+  | cons p ps ih =>
+    rw [List.prod_cons] at hd
+    rcases hq.dvd_mul.mp hd with hd | hd
+    · have hp := hs p List.mem_cons_self
+      have he := (Nat.dvd_prime hp).mp hd
+      exact List.mem_cons.mpr (.inl (he.resolve_left hq.ne_one))
+    · exact List.mem_cons.mpr (.inr (ih (fun r hr => hs r (List.mem_cons_of_mem _ hr)) hd))
+
+private theorem lucasCertificate (p a : ℕ) (ps : List ℕ)
+    (hs : ∀ q ∈ ps, Nat.Prime q)
+    (check : 1 < p ∧ p < 2 ^ 64 ∧ ps.prod = p - 1 ∧ modPow p a 64 (p - 1) = 1 ∧
+      ps.all (fun q => modPow p a 64 ((p - 1) / q) != 1) = true) : p.Prime := by
+  obtain ⟨hp, hbound, hprod, hpow, hall⟩ := check
+  apply lucas_primality p (a : ZMod p)
+  · rw [modPow_correct _ _ _ _ (by omega)] at hpow
+    rw [← Nat.cast_pow, ← ZMod.natCast_mod (a ^ (p - 1)) p, hpow]
+    simp
+  · intro q hq hdiv he
+    rw [← hprod] at hdiv
+    have hm := prime_mem_factors hq ps hs hdiv
+    have hbad : modPow p a 64 ((p - 1) / q) ≠ 1 := by
+      simpa using List.all_eq_true.mp hall q hm
+    have he' := congrArg ZMod.val he
+    rw [← Nat.cast_pow, ZMod.val_natCast, ZMod.val_one_eq_one_mod, Nat.mod_eq_of_lt hp] at he'
+    rw [modPow_correct _ _ _ _ ((Nat.div_le_self _ _).trans_lt (by omega))] at hbad
+    exact hbad he'
