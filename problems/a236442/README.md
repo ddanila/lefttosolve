@@ -46,3 +46,19 @@ The executable array update reproduced the total and odd-part
 counts at 64 under kernel evaluation. The proof connecting those
 updates to the recurrence and the large-prime certificates remain
 in progress. A benchmark at widths 381 and 744 is running.
+
+The full-width examples in `TableBenchmark.lean` hit the kernel recursion
+limit at depth 32,768. Raising that limit to 262,144 did not make the
+monolithic evaluation viable. The latter run used
+`bash .git/a335319-check/run-modules.sh --root="$d" "$d/DeepTableBenchmark.lean"`
+with `d` set to the A236442 module workspace. Its scope was OOM-killed
+at 7 GiB after 25.279 seconds and exited 137. To keep the proof within
+the checker limit, the array computation needs separate row checkpoints.
+
+Lean checked the array update invariant, the full table correctness
+theorem, and the links to the platform's q and r. The row-checkpoint
+bridge also compiled, but the array-based `RowBenchmark.lean`
+was OOM-killed at 7 GiB after 26.630 seconds. The command was
+`bash .git/a335319-check/run-modules.sh --root="$d" "$d/RowBenchmark.lean"`
+and returned 137. A lower-allocation row update is needed before
+generating the full count and primality certificate.

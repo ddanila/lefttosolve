@@ -118,3 +118,148 @@ private def countTable (oddOnly : Bool) (width : ℕ) : ℕ → Array ℕ
     let row := countTable oddOnly width top
     if oddOnly && (top + 1) % 2 == 0 then row
     else addPart (top + 1) (width + 1) row
+
+private theorem addPart_size (part limit : ℕ) (row : Array ℕ) :
+    (addPart part limit row).size = row.size := by
+  induction limit with
+  | zero => rfl
+  | succ limit ih =>
+    rw [addPart]
+    split <;> simp only [Array.size_set!, ih]
+
+private theorem addPart_correct (allowed : ℕ → Prop) (top limit : ℕ)
+    (row : Array ℕ) (ha : allowed (top + 1)) (hcap : limit ≤ row.size)
+    (hrow : ∀ j, j < row.size → row[j]! = partitionCount allowed top j) :
+    ∀ j, j < row.size → (addPart (top + 1) limit row)[j]! =
+      if j < limit then partitionCount allowed (top + 1) j else partitionCount allowed top j := by
+  induction limit with
+  | zero =>
+    intro j hj
+    simpa [addPart] using hrow j hj
+  | succ limit ih =>
+    have ih' := ih (by omega)
+    intro j hj
+    rw [addPart]
+    by_cases hjn : j = limit
+    · subst j
+      rw [if_pos (Nat.lt_succ_self _)]
+      by_cases hpart : top + 1 ≤ limit
+      · rw [if_pos hpart, Array.getElem!_set!_self]
+        · rw [ih' _ hj, if_neg (Nat.lt_irrefl _), ih' _ (by omega), if_pos (by omega)]
+          exact (partitionCount_add allowed top limit ha hpart).symm
+        · rw [addPart_size]
+          exact hj
+      · rw [if_neg hpart, ih' _ hj, if_neg (Nat.lt_irrefl _)]
+        exact (partitionCount_skip allowed top limit (.inr (by omega))).symm
+    · have he : j < limit + 1 ↔ j < limit := by omega
+      by_cases hpart : top + 1 ≤ limit
+      · rw [if_pos hpart, Array.getElem!_set!_ne _ _ _ _ (Ne.symm hjn), ih' _ hj]
+        simp only [he]
+      · rw [if_neg hpart, ih' _ hj]
+        simp only [he]
+
+private def permitted (oddOnly : Bool) (i : ℕ) : Prop :=
+  ¬ (oddOnly && i % 2 == 0) = true
+
+private theorem countTable_size (oddOnly : Bool) (width top : ℕ) :
+    (countTable oddOnly width top).size = width + 1 := by
+  induction top with
+  | zero => simp [countTable]
+  | succ top ih =>
+    rw [countTable]
+    split <;> simp only [addPart_size, ih]
+
+private theorem countTable_correct (oddOnly : Bool) (width top : ℕ) :
+    ∀ j, j ≤ width → (countTable oddOnly width top)[j]! =
+      partitionCount (permitted oddOnly) top j := by
+  induction top with
+  | zero =>
+    intro j hj
+    rw [partitionCount_zero, countTable, getElem!_pos _ _ (by simpa)]
+    simp
+  | succ top ih =>
+    intro j hj
+    rw [countTable]
+    split
+    · next hs =>
+      rw [ih j hj, partitionCount_skip _ _ _ (.inl (by
+        intro h
+        exact h hs))]
+    · next hs =>
+      have hcap := countTable_size oddOnly width top
+      have hh := addPart_correct (permitted oddOnly) top (width + 1)
+        (countTable oddOnly width top) hs (by omega)
+        (fun i hi => ih i (by omega)) j (by omega)
+      rwa [if_pos (by omega : j < width + 1)] at hh
+
+private theorem partitionCount_restricted (allowed : ℕ → Prop) [DecidablePred allowed] (n : ℕ) :
+    partitionCount allowed n n = (restricted n allowed).card := by
+  classical
+  have e : bounded allowed n n ≃ ↥(restricted n allowed) :=
+    Equiv.subtypeEquivRight fun p => by
+      simp only [restricted, Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · intro h i hi
+        exact (h i hi).2
+      · intro h i hi
+        exact ⟨le_of_mem_parts hi, h i hi⟩
+  rw [partitionCount, Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe]
+
+open OMA.S_oeis_a236442
+
+private theorem oddCount_eq_q (n : ℕ) :
+    partitionCount (permitted true) n n = q n := by
+  have he : permitted true = fun i => ¬ Even i := by
+    funext i
+    simp [permitted, Nat.even_iff]
+  rw [he, partitionCount_restricted]
+  exact card_odds_eq_card_distincts n
+
+private theorem totalCount_eq_q_add_r (n : ℕ) :
+    partitionCount (permitted false) n n = q n + r n := by
+  have he : permitted false = fun _ => True := by
+    funext i
+    simp [permitted]
+  rw [he, partitionCount_restricted]
+  simpa [restricted, q, r] using (Finset.card_filter_add_card_filter_not (s := Finset.univ)
+    (fun p : Nat.Partition n => p.parts.Nodup)).symm
+
+private theorem partitionCount_stable (allowed : ℕ → Prop) {n top : ℕ} (ht : n ≤ top) :
+    partitionCount allowed top n = partitionCount allowed n n := by
+  apply Nat.card_congr
+  exact Equiv.subtypeEquivRight fun p => by
+    constructor
+    · intro h i hi
+      exact ⟨le_of_mem_parts hi, (h i hi).2⟩
+    · intro h i hi
+      exact ⟨(h i hi).1.trans ht, (h i hi).2⟩
+
+private theorem q_eq_table {n width top : ℕ} (hw : n ≤ width) (ht : n ≤ top) :
+    q n = (countTable true width top)[n]! := by
+  rw [countTable_correct _ _ _ _ hw, partitionCount_stable _ ht, oddCount_eq_q]
+
+private theorem r_eq_tables {n width top : ℕ} (hw : n ≤ width) (ht : n ≤ top) :
+    r n = (countTable false width top)[n]! - (countTable true width top)[n]! := by
+  rw [← q_eq_table hw ht, countTable_correct _ _ _ _ hw, partitionCount_stable _ ht,
+    totalCount_eq_q_add_r]
+  omega
+
+private def extendTable (oddOnly : Bool) (width lo : ℕ) : ℕ → Array ℕ → Array ℕ
+  | 0, row => row
+  | len + 1, row =>
+    let previous := extendTable oddOnly width lo len row
+    if oddOnly && (lo + len + 1) % 2 == 0 then previous
+    else addPart (lo + len + 1) (width + 1) previous
+
+private theorem countTable_extend (oddOnly : Bool) (width lo len : ℕ) :
+    countTable oddOnly width (lo + len) =
+      extendTable oddOnly width lo len (countTable oddOnly width lo) := by
+  induction len with
+  | zero => rfl
+  | succ len ih => rw [Nat.add_succ, countTable, extendTable, ih]
+
+private theorem tableStep {oddOnly : Bool} {width lo len : ℕ} {a b : Array ℕ}
+    (prev : countTable oddOnly width lo = a)
+    (check : extendTable oddOnly width lo len a = b) :
+    countTable oddOnly width (lo + len) = b := by
+  rw [countTable_extend, prev, check]
