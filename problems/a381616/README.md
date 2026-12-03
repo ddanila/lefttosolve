@@ -659,3 +659,17 @@ all 2,423 replay actions, and supplies the length-39 witness at
 term 12,071. The linted and checked source is 393,327 bytes.
 The generator reproduces its SHA-256
 `bbd9cf0254e550e0f40d5993ee4da1c8e82e5a46c2bd85e3d0b8bf92de1f26d9`.
+
+Three more packed children passed Lean under the 7 GiB cgroup
+cap. The generator reproduced each checked file byte for byte.
+
+| Interval | Seconds | Peak RSS (KiB) | Source bytes | SHA-256 |
+| --- | ---: | ---: | ---: | --- |
+| 3,500 to 5,000 | 360.71 | 10,358,096 | 324,152 | `7117ebad88484190b964cfd66b00871c32f62b3f11c440c5536b571b6b2bb856` |
+| 5,000 to 6,500 | 409.85 | 10,900,376 | 362,379 | `6412ff753a7207c28f77abed98446573667a544feaca8d21f1c8401d4e914403` |
+| 9,500 to 10,800 | 581.78 | 12,518,504 | 478,571 | `f56d7d55ccfe0e57b4e65334256c9a1b326a2f092e6c52e2b61af94fd551e56a` |
+
+The first of these supplies the witnesses for lengths 30, 35,
+37, and 42. The other two extend the profiles needed by the
+later children. The two remaining checker runs end at terms
+8,000 and 9,500.
