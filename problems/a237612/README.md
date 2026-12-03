@@ -55,3 +55,8 @@ comparison of the generated files verified that the 1,000 witnesses
 and their square roots are identical. The change removes 900 count
 checkpoints and reduces the source to 347,049 bytes. The revised Lean
 bridge passed a smoke check, and the full checker was started again.
+
+The same official checker command in the reduced workspace reached
+7 GiB and was OOM-killed after 73.494 seconds. It exited 143 and produced
+no verdict. Removing the rank checkpoints cut the source size but did
+not make the full verification fit the memory limit.
