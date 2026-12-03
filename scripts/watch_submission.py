@@ -181,6 +181,7 @@ class Watcher:
         self.refresh_stale = args.refresh_stale
         self.file_now = args.file_now
         self.fork_branch = args.fork_branch
+        self.upstream_reference = Path(args.upstream_reference).resolve() if args.upstream_reference else None
         self.days = args.days
         self.statement_pr = args.statement_pr
         self.proof = f'proofs/{self.id}.lean'
@@ -229,11 +230,21 @@ class Watcher:
         user = json.loads(self.run(['gh', 'api', 'user'], cwd=ROOT).stdout)
         self.login = user['login']
         if not (self.platform/'.git').exists():
-            # A local clone is fast; any earlier platform checkout serves as the source of objects.
-            sources = [ROOT/'.oma/platform']+sorted(ROOT.glob('.oma/*-submit'))+sorted(ROOT.glob('.oma/watch/*/platform'))
-            source = next((str(s) for s in sources if (s/'.git').exists()), f'https://github.com/{UPSTREAM}.git')
-            self.run(['git', 'clone', '--no-hardlinks', '--no-checkout', source, str(self.platform)], cwd=ROOT, timeout=3600)
+            if self.upstream_reference:
+                self.run(['git', 'init', str(self.platform)], cwd=ROOT)
+            else:
+                # A local clone is fast; any earlier platform checkout serves as the source of objects.
+                sources = [ROOT/'.oma/platform']+sorted(ROOT.glob('.oma/*-submit'))+sorted(ROOT.glob('.oma/watch/*/platform'))
+                source = next((str(s) for s in sources if (s/'.git').exists()), f'https://github.com/{UPSTREAM}.git')
+                self.run(['git', 'clone', '--no-hardlinks', '--no-checkout', source, str(self.platform)], cwd=ROOT, timeout=3600)
             self.run(['git', 'sparse-checkout', 'set', '--no-cone', '/tools/', '/data/', '/'+self.proof])
+        if self.upstream_reference:
+            objects = self.run(['git', 'rev-parse', '--path-format=absolute', '--git-path', 'objects'],
+                               cwd=self.upstream_reference).stdout.strip()
+            alternates = self.platform/'.git/objects/info/alternates'
+            paths = alternates.read_text().splitlines() if alternates.exists() else []
+            if objects not in paths:
+                alternates.write_text('\n'.join([*paths, objects])+'\n')
         remotes = {
             'origin': f'https://github.com/{self.login}/{FORK_NAME}.git',
             'upstream': f'https://github.com/{UPSTREAM}.git',
@@ -244,11 +255,29 @@ class Watcher:
                 self.run(['git', 'remote', 'add', name, url])
             elif current.stdout.strip() != url:
                 self.run(['git', 'remote', 'set-url', name, url])
+        if self.upstream_reference:
+            self.run(['git', 'config', 'remote.upstream.promisor', 'true'])
+            self.run(['git', 'config', 'remote.upstream.partialclonefilter', 'blob:none'])
         self.run(['git', 'remote', 'set-url', '--push', 'origin', remotes['origin']])
         self.run(['git', 'config', 'user.email', f'{user["id"]}+{self.login}@users.noreply.github.com'])
         self.run(['git', 'config', 'user.name', user.get('name') or self.login])
 
     def fetch(self):
+        if self.upstream_reference:
+            try:
+                result = self.run(['gh', 'api', f'repos/{UPSTREAM}/git/ref/heads/main',
+                                   '--jq', '.object.sha'], required=False, timeout=20)
+            except subprocess.TimeoutExpired:
+                result = None
+            if result is not None and result.returncode == 0:
+                head = result.stdout.strip()
+                if re.fullmatch(r'[0-9a-f]{40}', head):
+                    available = self.run(['git', '--no-lazy-fetch', 'cat-file', '-e', f'{head}^{{commit}}'], required=False)
+                    if available.returncode == 0:
+                        self.run(['git', 'update-ref', 'refs/remotes/upstream/main', head])
+                        return True
+            return self.run(['git', 'fetch', '--no-tags', '--filter=blob:none', 'upstream', 'main'],
+                            required=False, timeout=900).returncode == 0
         return self.run(['git', 'fetch', 'upstream', 'main'], required=False, timeout=900).returncode == 0
 
     def our_len(self):
@@ -586,6 +615,7 @@ def main():
                         help='push an empty commit when the pull request is untouched for two hours (at most three times)')
     parser.add_argument('--file-now', action='store_true',
                         help='open the proof pull request now, before our pending statement merges')
+    parser.add_argument('--upstream-reference', help='reuse objects from a local checkout after verifying the upstream head')
     parser.add_argument('--fork-branch', help='reuse this pushed fork branch after verifying its proof bytes and diff')
     parser.add_argument('--statement-pr', type=int, help='number of our pending statement pull request')
     parser.add_argument('--days', type=float, default=7, help='how long to keep watching (the queue can take days)')

@@ -78,6 +78,24 @@ class SubmissionRecovery(unittest.TestCase):
                     watcher.create_pr.assert_not_called()
 
 
+    def test_reference_fetch_checks_remote_head_before_reusing_objects(self):
+        head = 'a' * 40
+        watcher = self.creating([(0, head), (0, ''), (0, '')])
+        watcher.upstream_reference = True
+        self.assertTrue(watcher.fetch())
+        commands = [call.args[0] for call in watcher.run.call_args_list]
+        self.assertEqual(commands[0][:2], ['gh', 'api'])
+        self.assertEqual(commands[1], ['git', '--no-lazy-fetch', 'cat-file', '-e', f'{head}^{{commit}}'])
+        self.assertEqual(commands[2], ['git', 'update-ref', 'refs/remotes/upstream/main', head])
+
+    def test_reference_fetch_falls_back_when_remote_head_is_missing_locally(self):
+        watcher = self.creating([(0, 'a' * 40), (1, ''), (0, '')])
+        watcher.upstream_reference = True
+        self.assertTrue(watcher.fetch())
+        self.assertEqual(watcher.run.call_args.args[0],
+                         ['git', 'fetch', '--no-tags', '--filter=blob:none', 'upstream', 'main'])
+
+
 class Paths(unittest.TestCase):
     def test_plain_problem_needs_its_statement(self):
         self.assertEqual(required_paths('oeis-a387171'), ('statements/oeis-a387171.lean', None))
