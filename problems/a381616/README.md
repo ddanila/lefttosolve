@@ -449,3 +449,11 @@ the same wrapper and 2 GiB cgroup cap. The fused term-25 indexed
 snapshot and profile proof passed in 18.40 seconds at 6,819,384 KiB
 peak RSS using only the standard Lean axioms. The fused term-10,800
 index is running as `lts-a381616-fused-index-10800.service`.
+
+The combined `IntegratedIndexedSnapshot6000.lean` command
+`timeout 1800 bash .git/a335319-check/run-modules.sh --root="$d" "$d/IntegratedIndexedSnapshot6000.lean"`
+hit the 7 GiB cgroup cap after 890.30 seconds. The 442,949-byte
+file peaked at 13,304,444 KiB process RSS including shared mappings.
+The log did not localize the allocation to a specific declaration.
+The next combined check needs a smaller index or saved-state
+representation before changing the queue guard sizes.
