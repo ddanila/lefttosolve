@@ -88,3 +88,9 @@ witness sum in a smoke test. The complete generated source is
 320,850 bytes. It stores all 3,240 prime values once and uses 68
 batches, plus the empty prefix. The official checker is running on
 the full finite target.
+
+The generator also accepts `--row-block 48`. It emits a
+430,542-byte certificate with shorter row checkpoints and the
+same witnesses and prime batches. The default still regenerates
+the original checker input byte for byte. The checker is running
+on the shorter-row version as a memory comparison.

@@ -1,4 +1,5 @@
 """Generate the Lean witness proof for A236442, n = 3 through 1,000."""
+import argparse
 from functools import cache
 from pathlib import Path
 from subprocess import check_output
@@ -46,13 +47,13 @@ def find_witnesses(total, odd):
     return witnesses
 
 
-def emit_rows(tag, width, odd_only, expected):
+def emit_rows(tag, width, odd_only, expected, row_block):
     flag = str(odd_only).lower()
     print(f"private theorem {tag}0 : rowCorrect {flag} {width} 0 (initialRow {width}) :=")
     print(f"  initialRow_correct {flag} {width}")
     row = [1] + [0] * width
     previous = 0
-    endpoints = [*range(ROW_BLOCK, width, ROW_BLOCK), width]
+    endpoints = [*range(row_block, width, row_block), width]
     for part in range(1, width + 1):
         if not odd_only or part % 2:
             add_part(row, part)
@@ -173,7 +174,7 @@ theorem OMA.solution : OMA.R_oeis_a236442_R1.H1 := by
         print(f"  · exact g{group} n b (by omega) (by omega) hlo hhi hmax")
 
 
-def main():
+def main(row_block):
     total, odd = partition_data()
     witnesses = find_witnesses(total, odd)
     q_width = max(k for k, _, _ in witnesses.values())
@@ -192,11 +193,16 @@ def main():
     lucas = (HERE / "lucas.lean.in").read_text().split("private theorem prime_mem_factors", 1)[1]
     print("private theorem prime_mem_factors" + lucas, end="")
     print((HERE / "prime-table.lean.in").read_text())
-    emit_rows("total", p_width, False, total)
-    emit_rows("odd", q_width, True, odd)
+    emit_rows("total", p_width, False, total, row_block)
+    emit_rows("odd", q_width, True, odd, row_block)
     prime_indices, prime_count = emit_primes(witnesses)
     emit_cases(witnesses, prime_indices, prime_count, q_width, p_width)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--row-block", type=int, default=ROW_BLOCK)
+    args = parser.parse_args()
+    if args.row_block <= 0:
+        parser.error("--row-block must be positive")
+    main(args.row_block)
