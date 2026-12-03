@@ -51,7 +51,7 @@ The checker accepted the [MO 103213 disproof](proofs/mo-103213.lean) against sta
 
 ## In progress
 
-No active proof implementation.
+> **MO 382503 — formalize the content-product criterion.** Started: 2026-12-03 06:27 UTC. Box ends: 2026-12-04 06:27 UTC. Half-time answer: pending. [Notes](problems/mo-382503/README.md).
 
 Use this form for the one problem in progress:
 

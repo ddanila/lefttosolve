@@ -8,7 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| MO 382503 | Reconstruct the content-product weight and exclude an explicit connected input | 2026-12-03 06:27 | [Singleton Schur evaluations, zero-content factor, and coefficientwise exponential](problems/mo-382503/README.md) | Medium |
+| *(empty)* | | | | |
 
 ## Leads to screen
 
