@@ -1,0 +1,89 @@
+
+namespace A381616Certificate
+
+def HistoryIndex.extendShort (depth cap : ℕ) : List ℕ → HistoryIndex → HistoryIndex
+  | [], index => index
+  | m :: history, index =>
+    let prior := extendShort depth cap history index
+    let pos := prior.size + 1
+    if cap < m then { prior with size := pos }
+    else ⟨pos, writeFactors depth pos m.primeFactorsList prior.lastPositions,
+      writeFactors depth 1 [m] prior.used⟩
+
+def shortHistoryIndex (depth cap : ℕ) (history : List ℕ) : HistoryIndex :=
+  HistoryIndex.extendShort depth cap history ⟨0, .uniform 0, .uniform 0⟩
+
+theorem shortHistoryIndex_sound {depth cap : ℕ} {history : List ℕ}
+    (capBound : cap ≤ 2 ^ depth) (positive : ∀ m ∈ history, 0 < m) :
+    let index := shortHistoryIndex depth cap history
+    index.size = history.length ∧
+      LastFactors (shortHistory cap history) (lastAt depth index.lastPositions) ∧
+      ∀ m, 2 ≤ m → m ≤ cap → (index.contains depth m = true ↔ m ∈ history) := by
+  induction history with
+  | nil =>
+    refine ⟨rfl, (initial_sound depth 1).2.2, fun m _ _ => ?_⟩
+    cases depth <;> simp [HistoryIndex.contains, shortHistoryIndex,
+      HistoryIndex.extendShort, lastAt, DeadlineTree.lookup]
+  | cons m history ih =>
+    let prior := shortHistoryIndex depth cap history
+    obtain ⟨size, lastValid, usedValid⟩ := ih (fun a ha => positive a (List.mem_cons_of_mem _ ha))
+    have head := positive m List.mem_cons_self
+    by_cases large : cap < m
+    · simp only [shortHistoryIndex, HistoryIndex.extendShort, if_pos large]
+      refine ⟨congrArg (· + 1) size, ?_, ?_⟩
+      · change LastFactors (shortHistory cap (m :: history)) (lastAt depth prior.lastPositions)
+        have retained := (lastFactors_cons lastValid 1).congr_prime
+          (b := lastAt depth (shortHistoryIndex depth cap history).lastPositions)
+          (fun p hp => by simp [hp.not_dvd_one])
+        simpa only [shortHistory, List.map_cons, if_pos large] using retained
+      · intro a ha bound
+        have different : a ≠ m := by omega
+        change (prior.contains depth a = true ↔ a ∈ m :: history)
+        simpa only [List.mem_cons, or_iff_right different] using usedValid a ha bound
+    · simp only [shortHistoryIndex, HistoryIndex.extendShort, if_neg large]
+      have mBound : m ≤ 2 ^ depth := (le_of_not_gt large).trans capBound
+      have factorBounds : ∀ p ∈ m.primeFactorsList, 0 < p ∧ p ≤ 2 ^ depth := by
+        intro p hp
+        exact ⟨(Nat.prime_of_mem_primeFactorsList hp).pos,
+          (Nat.le_of_dvd head (Nat.dvd_of_mem_primeFactorsList hp)).trans mBound⟩
+      refine ⟨congrArg (· + 1) size, ?_, ?_⟩
+      · change LastFactors (shortHistory cap (m :: history)) (lastAt depth
+          (writeFactors depth (prior.size + 1) m.primeFactorsList prior.lastPositions))
+        have lengthEq : (shortHistory cap history).length = history.length := by simp [shortHistory]
+        rw [show prior.size = history.length from size, ← lengthEq]
+        have eq := funext (lastAt_writeFactors
+          (position := (shortHistory cap history).length + 1) prior.lastPositions factorBounds)
+        have marked := eq ▸ lastFactors_mark lastValid (factors_primeFactorsList head)
+        simpa only [shortHistory, List.map_cons, if_neg large] using marked
+      · intro a ha bound
+        change (lastAt depth (writeFactors depth 1 [m] prior.used) a != 0) = true ↔ _
+        rw [lastAt_writeFactors _ (ps := [m]) (by simpa using And.intro head mBound)]
+        by_cases eq : a = m
+        · subst a
+          simp [markFactors]
+        · simpa only [markFactors, List.contains_iff_mem, List.mem_singleton, if_neg eq,
+            List.mem_cons, or_iff_right eq, List.not_mem_nil, if_false, HistoryIndex.contains]
+            using usedValid a ha bound
+
+
+theorem HistoryIndex.extendShort_append (depth cap : ℕ)
+    (newer older : List ℕ) (index : HistoryIndex) :
+    HistoryIndex.extendShort depth cap (newer ++ older) index =
+      HistoryIndex.extendShort depth cap newer (HistoryIndex.extendShort depth cap older index) := by
+  induction newer with
+  | nil => rfl
+  | cons m newer ih => simp only [List.cons_append, HistoryIndex.extendShort, ih]
+
+def ComputedShortHistoryIndex (depth cap : ℕ)
+    (terms : List ℕ) (prior : HistoryIndex) :=
+  { next : HistoryIndex // HistoryIndex.extendShort depth cap terms prior = next }
+
+theorem ComputedShortHistoryIndex.index_eq {depth cap : ℕ} {terms older : List ℕ}
+    {prior : HistoryIndex} (checked : ComputedShortHistoryIndex depth cap terms prior)
+    (olderEq : shortHistoryIndex depth cap older = prior) :
+    shortHistoryIndex depth cap (terms ++ older) = checked.val := by
+  unfold shortHistoryIndex at *
+  rw [HistoryIndex.extendShort_append, olderEq]
+  exact checked.property
+
+end A381616Certificate

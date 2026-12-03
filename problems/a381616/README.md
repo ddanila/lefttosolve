@@ -481,3 +481,38 @@ continuation to term 55 in 22.25 seconds at 7,115,856 KiB peak RSS.
 The separate saved-state check at term 2,000 and the linted
 374,272-byte replacement middle proof are running. The earlier
 unbounded middle proof failed at the memory cap.
+
+The bounded term-2,000 saved-state check passed in 188.02 seconds
+with 8,526,512 KiB peak RSS under the 7 GiB cgroup cap. Its conditional
+soundness theorem uses only the standard Lean axioms.
+
+The `FusedIndex10800.lean` command
+`timeout 1800 bash .git/a335319-check/run-modules.sh --root="$d" "$d/FusedIndex10800.lean"`
+hit the 7 GiB cgroup cap after 627.35 seconds. The 338,313-byte
+file peaked at 13,304,632 KiB process RSS including shared mappings.
+The composite-only replay would avoid indexing primes above the
+composite search bound.
+
+Prime intervals now store gaps between primes. Their decoded lists
+are still checked against the independent prime segment computation.
+At term 10,800 the profile source dropped from 320,059 to 268,999
+bytes. The full compressed profile passed in 193.02 seconds with
+8,031,088 KiB peak RSS under the cgroup cap.
+
+Lean proved that a composite below the next unused prime is blocked
+when its lookback covers the entire history. A numeric replay using
+this bound and a separate prime cursor matched all 12,110 terms.
+It needed 45,552 composite probes, including the 275 selected
+composites. The bound also permits an index restricted to the prime
+factors of candidates below term 12,110.
+
+Lean verified that replacing primes above the composite search
+bound by 1 preserves eligibility for candidates from 2 through
+the bound. The `--short-index CAP` option for `--index-prefix`
+keeps the original positions but skips the tree writes for values
+above the cap. Its soundness theorem supplies the shortened
+history's last-factor positions and the original history's
+membership for candidates in that range. The 25-term check with
+cap 20 passed in 14.57 seconds. The 231,220-byte term-10,800
+benchmark with cap 12,110 and 128-term blocks is running as
+`lts-a381616-short-index-10800.service`.

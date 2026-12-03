@@ -14,6 +14,13 @@ def LastFactors (history : List ℕ) (last : ℕ → ℕ) : Prop :=
     (∀ i < history.length, p ∣ history.getD i 0 → history.length - i ≤ last p) ∧
     (last p = 0 ∨ ∃ i < history.length, p ∣ history.getD i 0 ∧ last p = history.length - i)
 
+theorem LastFactors.congr_prime {history : List ℕ} {a b : ℕ → ℕ}
+    (valid : LastFactors history a) (agree : ∀ p : ℕ, p.Prime → a p = b p) :
+    LastFactors history b := by
+  intro p hp
+  rw [← agree p hp]
+  exact valid p hp
+
 theorem eligible_iff_deadline {history : List ℕ} {last : ℕ → ℕ} (h : LastFactors history last)
     (m : ℕ) : Eligible history m ↔
       0 < m ∧ m ∉ history ∧ ∀ p : ℕ, p.Prime → p ∣ m → last p = 0 ∨ last p + m ≤ history.length := by
@@ -1590,6 +1597,101 @@ private theorem unused_prime_eligible {n p : ℕ} (prime : p.Prime) (unused : p 
     exact prime.coprime_iff_not_dvd.mpr fun divides =>
       unused ((next_eligible_and_closed n).2.2 _ (List.getElem_mem hi') _ divides)
 
+/-- A composite below the next unused prime is blocked if its window covers
+the full history: its least prime factor has already occurred. -/
+theorem large_composite_blocked {n p m : ℕ}
+    (least : ∀ q : ℕ, q.Prime → q ∉ build n → p ≤ q)
+    (two : 2 ≤ m) (composite : ¬ m.Prime) (below : m < p) (window : n ≤ m) :
+    ¬ Eligible (build n) m := by
+  intro candidate
+  have factorPrime := Nat.minFac_prime (show m ≠ 1 by omega)
+  have factorBelow := (Nat.not_prime_iff_minFac_lt two).mp composite
+  have used : m.minFac ∈ build n := by
+    by_contra absent
+    exact (not_le_of_gt (factorBelow.trans below)) (least _ factorPrime absent)
+  obtain ⟨i, inside, occurrence⟩ := List.mem_iff_getElem.mp used
+  have near : i < min m (build n).length := by
+    rw [min_eq_right ((build_length n).le.trans window)]
+    exact inside
+  have coprime := candidate.2.2 i near
+  rw [List.getD_eq_getElem _ _ inside, occurrence] at coprime
+  exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨m.minFac, factorPrime, Nat.minFac_dvd m, dvd_rfl⟩) coprime
+
+theorem one_mem_build_succ (n : ℕ) : 1 ∈ build (n + 1) := by
+  induction n with
+  | zero =>
+    have eligible : Eligible (build 0) 1 := by simp [Eligible, build]
+    rw [build_succ_of_least eligible (fun k lower h => by have := h.1; omega)]
+    exact List.mem_cons_self
+  | succ n ih =>
+    rw [build_cons]
+    exact List.mem_cons_of_mem _ ih
+
+/-- Once 1 is used, only smaller composites with short windows can prevent
+an eligible candidate at or below the next unused prime from being chosen. -/
+theorem build_succ_of_small_composites {n p m : ℕ} (started : 0 < n)
+    (least : ∀ q : ℕ, q.Prime → q ∉ build n → p ≤ q)
+    (chosen : Eligible (build n) m) (bound : m ≤ p)
+    (checked : ∀ k, 2 ≤ k → k < m → k < n → ¬ k.Prime → ¬ Eligible (build n) k) :
+    build (n + 1) = m :: build n := by
+  apply build_succ_of_least chosen
+  intro k smaller candidate
+  by_cases one : k = 1
+  · subst k
+    obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero started.ne'
+    exact candidate.2.1 (one_mem_build_succ n)
+  have two : 2 ≤ k := by have positive := candidate.1; omega
+  by_cases prime : k.Prime
+  · exact (not_le_of_gt (smaller.trans_le bound)) (least k prime candidate.2.1)
+  by_cases short : k < n
+  · exact checked k two smaller short prime candidate
+  · exact large_composite_blocked least two prime (smaller.trans_le bound) (by omega) candidate
+
+/-- Large primes cannot divide a smaller candidate. Replace them by 1
+while retaining their positions for the candidate's lookback window. -/
+def shortHistory (cap : ℕ) (history : List ℕ) : List ℕ :=
+  history.map (fun m => if cap < m then 1 else m)
+
+theorem eligible_shortHistory {cap m : ℕ} {history : List ℕ}
+    (two : 2 ≤ m) (small : m ≤ cap)
+    (large : ∀ a ∈ history, cap < a → a.Prime) :
+    Eligible (shortHistory cap history) m ↔ Eligible history m := by
+  have lengthEq : (shortHistory cap history).length = history.length := by simp [shortHistory]
+  have membership : m ∈ shortHistory cap history ↔ m ∈ history := by
+    unfold shortHistory
+    constructor
+    · intro present
+      obtain ⟨a, ha, value⟩ := List.mem_map.mp present
+      by_cases aboveCap : cap < a
+      · simp [aboveCap] at value
+        omega
+      · rw [if_neg aboveCap] at value
+        exact value ▸ ha
+    · intro present
+      exact List.mem_map.mpr ⟨m, present, if_neg (not_lt_of_ge small)⟩
+  have entries (i : ℕ) (inside : i < history.length) :
+      Nat.Coprime m ((shortHistory cap history).getD i 0) ↔
+        Nat.Coprime m (history.getD i 0) := by
+    rw [List.getD_eq_getElem _ _ (by simpa only [lengthEq] using inside),
+      List.getD_eq_getElem _ _ inside]
+    simp only [shortHistory, List.getElem_map]
+    split
+    · rename_i aboveCap
+      have prime := large _ (List.getElem_mem inside) aboveCap
+      have notDivides : ¬ history[i] ∣ m := by
+        intro divides
+        have le := Nat.le_of_dvd (show 0 < m by omega) divides
+        omega
+      exact iff_of_true (Nat.coprime_one_right _) (prime.coprime_iff_not_dvd.mpr notDivides).symm
+    · rfl
+  unfold Eligible
+  rw [lengthEq, membership]
+  constructor
+  · intro h
+    exact ⟨h.1, h.2.1, fun i near => (entries i ((lt_min_iff.mp near).2)).mp (h.2.2 i near)⟩
+  · intro h
+    exact ⟨h.1, h.2.1, fun i near => (entries i ((lt_min_iff.mp near).2)).mpr (h.2.2 i near)⟩
+
 /-- A position known to be prime is determined by the unused primes in the prefix. -/
 theorem prime_step_of_least_unused {n p : ℕ} (chosenPrime : (A (n + 1)).Prime)
     (prime : p.Prime) (unused : p ∉ build n)
@@ -1732,6 +1834,14 @@ theorem primeTestUsing_spec {basis : List ℕ} {bound n : ℕ}
     by_cases divides : p ∣ n
     · exact Or.inl ((Nat.prime_dvd_prime_iff_eq (complete p |>.mp hp).1 prime).mp divides).symm
     · exact Or.inr fun h => divides (Nat.dvd_of_mod_eq_zero h)
+
+/-- Decode proposed prime positions. Each interval is checked independently
+against `primeSegment`; the gaps alone carry no primality claim. -/
+def unpackPrimeGaps (radix : ℕ) : ℕ → ℕ → ℕ → List ℕ
+  | 0, _, _ => []
+  | count + 1, start, packed =>
+    let next := start + packed % radix
+    next :: unpackPrimeGaps radix count next (packed / radix)
 
 def primeSegment (basis : List ℕ) (start count : ℕ) : List ℕ :=
   (List.range' start count).filter (primeTestUsing basis)

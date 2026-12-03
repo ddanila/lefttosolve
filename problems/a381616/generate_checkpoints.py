@@ -544,8 +544,16 @@ def generate_prime_table(bound, chunk):
     divisors = factor_table(bound)
 
     def primes_between(start, stop):
-        values = (str(n) for n in range(max(start, 2), stop) if divisors[n] == n)
-        return '[' + ', '.join(values) + ']'
+        return [n for n in range(max(start, 2), stop) if divisors[n] == n]
+
+    def prime_gaps(start, stop):
+        primes = primes_between(start, stop)
+        if not primes:
+            return '[]'
+        gaps = [p - previous for p, previous in zip(primes, [start, *primes[:-1]])]
+        bits = max(1, max(gaps).bit_length())
+        packed = sum(gap << (bits * i) for i, gap in enumerate(gaps))
+        return f'unpackPrimeGaps {1 << bits} {len(gaps)} {start} {packed:#x}'
 
     yield f"""
 open A381616Certificate
@@ -560,7 +568,7 @@ theorem smallPrimesComplete (p : ℕ) : p ∈ smallPrimes ↔ p.Prime ∧ p ≤ 
         size = min(chunk, bound + 1 - start)
         blocks.append((i, start, size))
         yield f"""
-def primeValues{i} : List ℕ := {primes_between(start, start + size)}
+def primeValues{i} : List ℕ := {prime_gaps(start, start + size)}
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 10000 in
 theorem primeCheck{i} : primeSegment smallPrimes {start} {size} = primeValues{i} := by
@@ -627,7 +635,7 @@ theorem fromPackedProfile (known : PrefixProfile (fun i => packedTable.lookup i)
 """
 
 
-def generate_history_index(depth, limit, target, chunk, fused=False):
+def generate_history_index(depth, limit, target, chunk, fused=False, short_cap=None):
     """Build the last-position and membership indexes in bounded kernel reductions."""
     history, _, _, _ = snapshot_at(depth, limit, target)
     marks, _ = encode_prefix_marks(history)
@@ -639,6 +647,11 @@ def generate_history_index(depth, limit, target, chunk, fused=False):
         yield '\n' + Path(__file__).with_name('fused_index.lean.in').read_text() + '\n'
         computation = f'fusedHistory {index_depth} {cutoff}'
         checkpoint = f'ComputedFusedHistoryIndex {index_depth} {cutoff}'
+    if short_cap is not None:
+        yield '\n' + Path(__file__).with_name('short_index.lean.in').read_text() + '\n'
+        short_depth = max(1, (short_cap - 1).bit_length())
+        computation = f'shortHistoryIndex {short_depth} {short_cap}'
+        checkpoint = f'ComputedShortHistoryIndex {short_depth} {short_cap}'
     prior, previous_history, previous_eq = 'emptyIndex', '[]', 'rfl'
     yield f"""
 open A381616Certificate
@@ -848,6 +861,7 @@ if __name__ == '__main__':
     mode.add_argument('--verify-prefix', type=int, help='certify a history conditional on its compact profile')
     mode.add_argument('--next-prefix-reduction', type=int, nargs=2, metavar=('OLD', 'NEW'),
                       help='split a continuation between two compact prefix boundaries')
+    parser.add_argument('--short-index', type=int, metavar='CAP', help='index factors and use only values at or below CAP')
     parser.add_argument('--fused-index', action='store_true', help='reuse positions for large primes in history indexes')
     parser.add_argument('--delta-marks', action='store_true', help='encode the generated profile using position gaps')
     parser.add_argument('--parent-delta-marks', action='store_true', help='the parent prefix uses position gaps')
@@ -877,6 +891,9 @@ if __name__ == '__main__':
             parser.error('--prefix-reduction requires a split inside the replay and no --witnesses')
         args.output.write_text(''.join(generate_prefix_reduction(args.depth, args.limit, args.prefix_reduction)))
         raise SystemExit(0)
+    if args.short_index is not None and (args.index_prefix is None or
+            args.short_index < 2 or args.fused_index):
+        parser.error('--short-index requires --index-prefix and a cap of at least two; omit --fused-index')
     if args.index_prefix is not None and (not 0 < args.index_prefix <= args.limit or args.chunk <= 0):
         parser.error('--index-prefix requires a positive index within the replay limit and positive chunk size')
     if args.verify_prefix is not None and (not 0 < args.verify_prefix <= args.limit or args.chunk <= 0):
@@ -903,7 +920,7 @@ if __name__ == '__main__':
     with args.output.open('w') as stream:
         stream.write(base)
         if args.index_prefix is not None:
-            stream.writelines(generate_history_index(args.depth, args.limit, args.index_prefix, args.chunk, args.fused_index))
+            stream.writelines(generate_history_index(args.depth, args.limit, args.index_prefix, args.chunk, args.fused_index, args.short_index))
         elif args.verify_prefix is not None:
             stream.writelines(generate_prefix_check(args.depth, args.limit, args.verify_prefix, args.chunk, deltas=args.delta_marks))
         elif args.prime_table is not None:

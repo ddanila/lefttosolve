@@ -19,13 +19,6 @@ def HistoryIndex.lastFused (depth cut : ℕ) (index : HistoryIndex) (p : ℕ) : 
 def fusedHistory (depth cut : ℕ) (history : List ℕ) : HistoryIndex :=
   HistoryIndex.extendFused depth cut history ⟨0, .uniform 0, .uniform 0⟩
 
-theorem LastFactors.congr_prime {history : List ℕ} {a b : ℕ → ℕ}
-    (valid : LastFactors history a) (agree : ∀ p : ℕ, p.Prime → a p = b p) :
-    LastFactors history b := by
-  intro p hp
-  rw [← agree p hp]
-  exact valid p hp
-
 theorem fusedHistory_sound {depth cut : ℕ} {history : List ℕ}
     (bounds : ∀ m ∈ history, 0 < m ∧ m ≤ 2 ^ depth)
     (large : ∀ m ∈ history, cut < m → m.Prime) :
