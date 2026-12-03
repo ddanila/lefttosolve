@@ -1,12 +1,14 @@
 """Generate the Lean witness proof for A236442, n = 3 through 1,000."""
 import argparse
 from functools import cache
+from itertools import islice
 from pathlib import Path
 from subprocess import check_output
 
 END = 1000
 ROW_BLOCK = 96
 PRIME_BLOCK = 48
+PRIME_VALUE_CHUNK = 64
 CASE_BLOCK = 25
 GROUP_SIZE = 10
 HERE = Path(__file__).parent
@@ -44,6 +46,32 @@ def find_witnesses(total, odd):
         candidates = sorted((odd[k] + repeated[n - k], k) for k in range(1, n))
         value, k = next((value, k) for value, k in candidates if prime(value))
         witnesses[n] = (k, n - k, value)
+    return witnesses
+
+
+@cache
+def prime_dependencies(p):
+    if p < 100:
+        return frozenset([p])
+    return frozenset([p]).union(*(prime_dependencies(q) for q in set(factors(p - 1))))
+
+
+def reuse_prime_dependencies(total, odd, baseline):
+    q_width = max(k for k, _, _ in baseline.values())
+    p_width = max(m for _, m, _ in baseline.values())
+    seen = set()
+    witnesses = {}
+    for n in baseline:
+        candidates = sorted(
+            (odd[k] + total[n - k] - odd[n - k], k)
+            for k in range(max(1, n - p_width), min(n - 1, q_width) + 1)
+        )
+        eligible = ((p, k) for p, k in candidates if p < 2**64 and (p in seen or prime(p)))
+        p, k = min(islice(eligible, 4), key=lambda item: (
+            len(prime_dependencies(item[0]) - seen), item[0]
+        ))
+        seen.update(prime_dependencies(p))
+        witnesses[n] = (k, n - k, p)
     return witnesses
 
 
@@ -99,11 +127,17 @@ def emit_primes(witnesses):
     for _, _, p in witnesses.values():
         add_prime(p)
 
-    print("private def primeValues : Array ℕ := #[")
-    for start in range(0, len(values), 12):
-        batch = values[start:start + 12]
-        end = "]" if start + len(batch) == len(values) else ","
-        print("  " + ", ".join(map(str, batch)) + end)
+    chunks = []
+    for start in range(0, len(values), PRIME_VALUE_CHUNK):
+        name = f"primeValuesChunk{len(chunks)}"
+        chunks.append(name)
+        chunk = values[start:start + PRIME_VALUE_CHUNK]
+        print(f"private def {name} : Array ℕ := #[")
+        for offset in range(0, len(chunk), 12):
+            batch = chunk[offset:offset + 12]
+            end = "]" if offset + len(batch) == len(chunk) else ","
+            print("  " + ", ".join(map(str, batch)) + end)
+    print("private def primeValues : Array (Array ℕ) := #[" + ", ".join(chunks) + "]")
     print("private theorem prime0 : primePrefix primeValues 0 := primePrefix_zero primeValues")
     for start in range(0, len(entries), PRIME_BLOCK):
         batch = entries[start:start + PRIME_BLOCK]
@@ -125,7 +159,7 @@ private def claim (n : ℕ) : Prop :=
 
 private theorem w (n k m i : ℕ)
     (check : 0 < k ∧ 0 < m ∧ k + m = n ∧ k ≤ {q_width} ∧ m ≤ {p_width} ∧ i < {prime_count} ∧
-      oddrow{q_width}[k]! + (totalrow{p_width}[m]! - oddrow{q_width}[m]!) = primeValues[i]!) : claim n := by
+      oddrow{q_width}[k]! + (totalrow{p_width}[m]! - oddrow{q_width}[m]!) = primeValue primeValues i) : claim n := by
   obtain ⟨hk, hm, he, hkq, hmp, hi, hsum⟩ := check
   have hmq : m ≤ {q_width} := by omega
   have hq := q_eq_row hkq hkq odd{q_width}
@@ -174,9 +208,11 @@ theorem OMA.solution : OMA.R_oeis_a236442_R1.H1 := by
         print(f"  · exact g{group} n b (by omega) (by omega) hlo hhi hmax")
 
 
-def main(row_block):
+def main(row_block, reuse_primes):
     total, odd = partition_data()
     witnesses = find_witnesses(total, odd)
+    if reuse_primes:
+        witnesses = reuse_prime_dependencies(total, odd, witnesses)
     q_width = max(k for k, _, _ in witnesses.values())
     p_width = max(m for _, m, _ in witnesses.values())
     if p_width > q_width:
@@ -202,7 +238,8 @@ def main(row_block):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--row-block", type=int, default=ROW_BLOCK)
+    parser.add_argument("--reuse-primes", action="store_true", help="prefer witnesses with certified prime factors")
     args = parser.parse_args()
     if args.row_block <= 0:
         parser.error("--row-block must be positive")
-    main(args.row_block)
+    main(args.row_block, args.reuse_primes)

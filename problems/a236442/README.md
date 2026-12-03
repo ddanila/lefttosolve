@@ -95,8 +95,8 @@ The kernel identified Lean as the killed process in
 
 The generator also accepts `--row-block 48`. It emits a
 430,542-byte certificate with shorter row checkpoints and the
-same witnesses and prime batches. The default still regenerates
-the original checker input byte for byte. The same checker command
+same witnesses and prime batches. Before the later Lucas changes,
+the default regenerated the original checker input byte for byte. The same checker command
 from `.git/a236442-check/short-rows` also hit 7 GiB. It exited 143
 without a verdict after 3 min 50.891 s in `run-p1015191-i1018009.scope`.
 
@@ -112,3 +112,15 @@ verifier now stops repeated squaring when the remaining exponent
 is zero. Lean checked `modPow_correct` and the largest witness sum
 with this change in `PrimeRowsSmokeEarlyZero.lean`. The separate
 full-table comparison uses `FullPrimesAuditEarlyZero.lean`.
+
+The generator now stores prime values in separately declared arrays
+of up to 64 entries. Lean verified the first 96 entries, including
+lookups on both sides of index 64, in `ChunkBoundarySmoke.lean`.
+The full comparison uses `ChunkedPrimesFixed.lean`.
+
+With `--row-block 48 --reuse-primes`, the generator prefers splits
+whose Lucas factor dependencies are already in the table. It still
+finds witnesses for all 998 inputs within the original row widths.
+This reduced the prime table from 3,240 to 2,643 entries and produced
+a 415,764-byte submission candidate. The official checker is running
+on those bytes from `.git/a236442-check/reuse`.
