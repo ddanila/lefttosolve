@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A401148 | Four admissible irreducible quadratics give a sufficient family of Ulam-spiral prime progressions. Exact sieving through spacing 1,000 finds 59 pairs. The unconditional infinitude remains open. [Audit](problems/a401148/README.md) |
 | A401365 | Gallego’s sign-change result refutes the exact merged statement. The audit checks its polarity and the use of natural-number subtraction and relates the coefficients to A401408. [Audit](problems/a401365/README.md) |
 | A401408 | The arithmetic mean cannot converge. Its assumed convergence forces a vanishing scaled boundary value at a nonreal pole from a Dirichlet beta zero. Two refutations are already open. [Proof and audit](problems/a401408/README.md) |
 | A402275 | Exact trial division gives an admissible 17-offset witness of span 112 with gaps at most ten. Its recurrence follows conditionally from the prime-tuple conjecture, and the unconditional claim would force infinitely many prime gaps at most ten. An open reduction is pending. [Audit](problems/a402275/README.md) |
