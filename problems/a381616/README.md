@@ -127,3 +127,12 @@ list reduced the smoke run from 29.39 seconds and 8,299,392 KiB peak
 RSS to 14.31 seconds and 7,449,640 KiB. These are sample measurements.
 The full decoder still needs bounded blocks and a connection to the
 checked state transitions.
+
+Decoded patches now reconstruct a candidate next state and check it
+against the independent runner. Lean proves an accepted patch
+preserves replay soundness. A kernel check of two compressed patches
+at 20 candidate steps each accepted both and reached term 14. It took
+101.01 seconds with 12,876,508 KiB peak RSS under the capped wrapper.
+A separate single patch at 10 steps passed in 28.07 seconds. Those
+measurements rule out evaluating decompression and transition equality
+together this way for the full file.
