@@ -55,6 +55,62 @@ private theorem marked_new (bits coordinate : Nat) :
     (bits ||| (1 <<< coordinate)).testBit coordinate = true := by
   simp [Nat.testBit_shiftLeft]
 
+private def mark (coordinate bits : Nat) : Nat :=
+  bits ||| (1 <<< coordinate)
+
+private theorem testBit_markAll {coordinates : List Nat} {index : Nat} (bits : Nat)
+    (present : index ∈ coordinates) :
+    (coordinates.foldr mark bits).testBit index = true := by
+  induction coordinates with
+  | nil => simp at present
+  | cons coordinate rest ih =>
+    rcases List.mem_cons.mp present with rfl | inRest
+    · exact marked_new _ _
+    · exact marked_insert (ih inRest)
+
+private def sectionMask (sums : Nat → Nat) (base first stop : Nat) : Nat :=
+  ((List.range' first (stop - first)).map (fun i => sums i - base)).foldr mark 0
+
+/-- The mask generator trims a sorted table using the two neighboring
+coordinates. The outer bounds suffice even when prefix sums repeat. -/
+private theorem section_covers {sums : Nat → Nat}
+    (mono : Monotone sums) {base limit first stop index bound : Nat}
+    (within : index ≤ bound)
+    (before : first = 0 ∨ sums (first-1) < base)
+    (after : bound < stop ∨ limit ≤ sums stop)
+    (lo : base ≤ sums index) (hi : sums index < limit) :
+    (sectionMask sums base first stop).testBit (sums index - base) = true := by
+  have first_le : first ≤ index := by
+    rcases before with rfl | before
+    · exact Nat.zero_le _
+    · by_contra! h
+      have := mono (show index ≤ first - 1 by omega)
+      omega
+  have index_lt : index < stop := by
+    rcases after with pastBound | after
+    · omega
+    · by_contra! h
+      have := mono h
+      omega
+  apply testBit_markAll
+  exact List.mem_map.mpr ⟨index, by
+    rw [List.mem_range']
+    exact ⟨index-first, by omega, by omega⟩, rfl⟩
+
+private theorem section_excludes {sums : Nat → Nat}
+    (mono : Monotone sums) {base limit first stop target lo width start ending bound : Nat}
+    (hstart : start ≤ bound) (hend : ending ≤ bound)
+    (before : first = 0 ∨ sums (first-1) < base)
+    (after : bound < stop ∨ limit ≤ sums stop)
+    (fit : base + lo + width + target ≤ limit)
+    (left : base + lo ≤ sums start) (right : sums start < base + lo + width)
+    (sum : sums ending = sums start + target)
+    (zero : slice (hits (sectionMask sums base first stop) target) lo width = 0) :
+    False := by
+  apply exclude_prefix_pair zero left right sum
+  · exact section_covers mono hstart before after (by omega) (by omega)
+  · exact section_covers mono hend before after (by omega) (by omega)
+
 open OMA.S_oeis_a334052
 
 -- The list and prefix-sum correspondence is adapted from the merged reduction
