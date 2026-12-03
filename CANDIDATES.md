@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A401408 | The arithmetic mean cannot converge. Its assumed convergence forces a vanishing scaled boundary value at a nonreal pole from a Dirichlet beta zero. Two refutations are already open. [Proof and audit](problems/a401408/README.md) |
 | A402275 | Exact trial division gives an admissible 17-offset witness of span 112 with gaps at most ten. Its recurrence follows conditionally from the prime-tuple conjecture, and the unconditional claim would force infinitely many prime gaps at most ten. An open reduction is pending. [Audit](problems/a402275/README.md) |
 | A401688 | Dirichlet gives the two-term cases in moduli 3, 4, and 6, and a prime-tuple construction would give all lengths and moduli. Exact sieving through 2,000,000 finds finite examples. The uniform unconditional claim remains open. [Audit](problems/a401688/README.md) |
 | A401476 | For primes p>3 congruent to 2 modulo 3, practicality forces 4 or 10 to divide p−1. Exact factorization through exponent 43 reproduces the first six primitive cases. Infinitude remains open. [Audit](problems/a401476/README.md) |
