@@ -106,3 +106,9 @@ transfer the local intervals to finite products using
 `∏(1-d_i) ≥ 1-∑d_i` and `∏(1+d_i) ≤ exp(∑d_i)`,
 then pass to the limits. This gives another route to H1 using
 only finite polynomial identities for the local estimates.
+
+`TailSum.lean` checks an elementary telescoping estimate for the
+formal local bound with constant 24. For every finite set of
+integers `p ≥ 128`, the sum of `24*(4/p)^81` is at most
+`10^-118`. The bound applies to each partial product over the tail
+primes.
