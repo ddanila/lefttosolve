@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A402276 | The merged target is a later 30-prime cluster. The merged diameter-138 tuple is admissible, but a prime translate remains open. Exact sieving through 2,000,000 found a later maximum of 25 primes. [Audit](problems/a402276/README.md) |
 | A402096 | Chinese-remainder barriers prove finiteness within straight strips of arbitrary slope and fixed-width neighborhoods of integer-polynomial curves. Exact breadth-first search certifies the first five full components. The unrestricted conjecture remains open and a PR is pending. [Audit](problems/a402096/README.md) |
 | A400487 | The stopping-time claim follows conditionally from density-one arrival at 1 together with Gao’s logarithmic coincidence conjecture. Exact trajectory counts and finite residue coverage are recorded. [Audit](problems/a400487/README.md) |
 | A400983 | Affine Collatz identities give an exact residue count for each fixed cutoff. Exhaustive counting at 20 steps gives a lower density of 12255/32768 for the merged logarithmic-cutoff condition. Density one remains open. [Audit](problems/a400983/README.md) |
