@@ -15,6 +15,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
+| A182205 | Starting from 40, Conway’s amusical permutation never repeats | Matched all 10,001 [OEIS b-file entries](https://oeis.org/A182205/b182205.txt) and excluded a repeat in 100,000 transitions by cycle detection. [Reduction #141408](https://github.com/lefttosolve2/open-math-agents/pull/141408) is on upstream `main`. Its source could not be retrieved during screening, so the exact obligations remain to be checked. The [unrestricted orbit problem](https://gwern.net/doc/cs/computable/2013-conway.pdf) has no known route from the finite verification. |
 | A284516 | Every intrinsically possible number occurs in the digit-gap sequence | [Statement PR #149826](https://github.com/lefttosolve2/open-math-agents/pull/149826) is open and admits the impossible term 20. Requiring a following nonzero digit repairs the domain. The [exhaustive 7,828,624-state check and recurrence argument](problems/a284516/README.md) prove coverage of that repaired domain. The statement correction and Lean certification remain pending. |
 
 
