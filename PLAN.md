@@ -36,6 +36,7 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 | --- | --- | --- |
 | [A343017](problems/a343017/README.md) | [`proofs/oeis-a343017.lean`](proofs/oeis-a343017.lean), accepted locally | Statement [#124734](https://github.com/lefttosolve2/open-math-agents/pull/124734), filed by someone else |
 | [A383586 H3](problems/a383586/README.md) | [`proofs/oeis-a383586.R1.H3.lean`](proofs/oeis-a383586.R1.H3.lean), accepted locally | Reduction [#168638](https://github.com/lefttosolve2/open-math-agents/pull/168638) |
+| [A237612 split H3](problems/a237612/README.md) | [`proofs/oeis-a237612.R1.H1.R1.H3.lean`](proofs/oeis-a237612.R1.H1.R1.H3.lean), accepted locally | A237612 nested reduction, checked locally |
 
 ## Checked, not filed
 

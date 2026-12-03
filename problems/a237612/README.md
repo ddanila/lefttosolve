@@ -103,3 +103,5 @@ scripts/capped.sh python3 problems/a237612/generate_split.py b237612.txt 1 > oei
 
 Pass 2, 3, or 4 to generate the corresponding subproof. All four
 official checker runs were started against the accepted reduction.
+
+The [H3 subproof](../../proofs/oeis-a237612.R1.H1.R1.H3.lean) passed the official checker in 6 minutes 35 seconds with a 2 GiB scoped peak. Regeneration matched the accepted bytes. Its SHA-256 is `0123e6ebff083ceec4075663399890dff0717eefbea80009f3384a75dcfc87de`.
