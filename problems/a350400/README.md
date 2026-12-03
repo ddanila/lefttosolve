@@ -145,3 +145,9 @@ count from 0 to 1,000. The upstream submissions are still pending.
 | [816–879](../../proofs/oeis-a350400.R1.H1.R1.H3.R1.H2.lean) | 2 min 13.489 s | 4.9 GiB | `4bb892d4bfa2c2f427e3760f050d1a1124bee810f2652c700c5950ca3191a7b3` |
 | [880–943](../../proofs/oeis-a350400.R1.H1.R1.H4.R1.H1.lean) | 2 min 18.787 s | 5.0 GiB | `c9efd8045232aaceb054488e1605953858e046675f46652e7f4077715d82d96a` |
 | [944–1,000](../../proofs/oeis-a350400.R1.H1.R1.H4.R1.H2.lean) | 2 min 24.842 s | 4.9 GiB | `1b67cb3272077f1ebf1f7d3149c314156f00a7313e8eac9697e7bbcc855b4803` |
+
+The parent reduction is on the fork branch
+`oma/oeis-a350400.R1.H1.R1-reduction` at
+`ea655bff63723ef6e6c9d3cb55e9c7c42df53bc1`. The fork ref and committed
+reduction blob match the checked submission. The watcher is retrying
+pull request creation. A query by exact fork branch found no PR yet.
