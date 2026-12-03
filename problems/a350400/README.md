@@ -58,3 +58,16 @@ The [generator](generate.py) takes the OEIS b-file as an argument and
 rechecks every witness numerically before emitting Lean. It emits a
 112,407-byte certificate for the full range in batches of 16. The
 first official end-to-end run is in `.git/a350400-check/official`.
+
+The 112,407-byte full-array check used
+`scripts/capped.sh bash tools/check.sh proofs/oeis-a350400.R1.H1.lean verdict.json`
+from the official workspace, with the cap script resolved from the
+repository root. Lean reached 7 GiB after 2 min 18.279 s and was killed
+in `run-p1113794-i1134755.scope`. The command exited 143 and produced
+no verdict. Those exact inputs regenerate from commit `c1495130`.
+
+Lean checked a second lookup bridge. A table of 4,096-bit windows,
+whose entries are checked against the sieve mask, gives the same
+prime tests on the relevant range. The windowed residue predicate
+therefore agrees with the original predicate for each witness.
+`WindowSmokeExact.lean` tests the largest witness with this lookup.
