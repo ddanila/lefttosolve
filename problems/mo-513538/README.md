@@ -50,3 +50,10 @@ isomorphism between two principal families, use successive extension
 requests alternately in the forward and reverse directions to include
 each natural number on both sides. The union of these partial
 bijections is a permutation preserving membership in both directions.
+
+The [assembled Lean proof](../../proofs/mo-513538.lean) implements the
+cofinal chain and back-and-forth. An extension request records the graph
+of its anchor map, so the set of requests is countable. The schedule
+visits each request arbitrarily late. The official checker accepted the
+proof against the merged statement and reported only `propext`,
+`Classical.choice`, and `Quot.sound`.

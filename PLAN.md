@@ -39,9 +39,11 @@ The checker accepted the [A335319 H2 proof](proofs/oeis-a335319.R1.H2.lean). It 
 
 The checker accepted the [A335319 H1 proof](proofs/oeis-a335319.R1.H1.lean) against reduction #140042. It is on fork branch `oma/oeis-a335319.R1.H1` at `483588735a`. GitHub returned HTTP 502 on pull request creation, and the head query returned no pull request. [Notes](problems/a335319/README.md).
 
+The checker accepted the [MO 513538 proof](proofs/mo-513538.lean) against statement #140741. It is on fork branch `oma/mo-513538-proof` at `b27cd39b59`. GitHub returned HTTP 502 on pull request creation. [Notes](problems/mo-513538/README.md).
+
 ## In progress
 
-**MO 513538 — construct the universal homogeneous intersection-closed family.** Started: 2026-12-03 05:29 UTC. Box ends: 2026-12-04 05:29 UTC. Half-time answer: the finite gluing rule gives a route via a cofinal chain and back-and-forth. [Notes](problems/mo-513538/README.md).
+No active proof implementation.
 
 Use this form for the one problem in progress:
 

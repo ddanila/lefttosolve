@@ -91,4 +91,104 @@ theorem amalgam_trace_right {A B : Finset ℕ} (F : Family A) (G : Family B)
   · intro hm
     exact Finset.mem_insert_of_mem (Finset.mem_union.mpr (Or.inr hm))
 
+/-- Transport a finite family along a map that is injective on its ground. -/
+def imageFamily {A : Finset ℕ} (F : Family A) (f : ℕ → ℕ)
+    (hf : Set.InjOn f (A : Set ℕ)) : Family (A.image f) where
+  members := F.members.image (fun T => T.image f)
+  empty_mem := Finset.mem_image.mpr ⟨∅, F.empty_mem, Finset.image_empty f⟩
+  ground_mem := Finset.mem_image_of_mem _ F.ground_mem
+  subset_ground := by
+    intro T hT
+    obtain ⟨X, hX, rfl⟩ := Finset.mem_image.mp hT
+    exact Finset.image_subset_image (F.subset_ground hX)
+  inter_mem := by
+    intro U V hU hV
+    obtain ⟨X, hX, rfl⟩ := Finset.mem_image.mp hU
+    obtain ⟨Y, hY, rfl⟩ := Finset.mem_image.mp hV
+    refine Finset.mem_image.mpr ⟨X ∩ Y, F.inter_mem hX hY, ?_⟩
+    apply Finset.image_inter_of_injOn X Y
+    apply hf.mono
+    rw [← Finset.coe_union]
+    exact Finset.union_subset (F.subset_ground hX) (F.subset_ground hY)
+
+theorem mem_imageFamily {A : Finset ℕ} (F : Family A) (f : ℕ → ℕ)
+    (hf : Set.InjOn f (A : Set ℕ)) {X : Finset ℕ} (hX : X ⊆ A) :
+    X ∈ F.members ↔ X.image f ∈ (imageFamily F f hf).members := by
+  constructor
+  · exact Finset.mem_image_of_mem _
+  · intro hm
+    obtain ⟨Y, hY, he⟩ := Finset.mem_image.mp hm
+    rwa [← (Finset.image_eq_image_iff_of_injOn hf (F.subset_ground hY) hX).mp he]
+
+/-- Extend an anchor isomorphism by placing all new points beyond the current ground. -/
+theorem extend_finite {A B S T : Finset ℕ} (F : Family A) (G : Family B)
+    (hS : S ∈ F.members) (hT : T ∈ G.members)
+    (iso : LocalIso (F.members : Set (Finset ℕ)) (G.members : Set (Finset ℕ)) S T) :
+    ∃ (D : Finset ℕ) (H : Family D), B ⊆ D ∧ AgreeOn H G B ∧
+      ∃ C ∈ H.members,
+        ∃ g : LocalIso (F.members : Set (Finset ℕ)) (H.members : Set (Finset ℕ)) A C,
+          Set.EqOn g.pointMap iso.pointMap (S : Set ℕ) := by
+  let f (n : ℕ) := if n ∈ S then iso.pointMap n else B.sup id + 1 + n
+  have fresh {n : ℕ} (hn : n ∉ S) : f n ∉ B := by
+    intro hb
+    have hh : f n ≤ B.sup id := Finset.le_sup (f := id) hb
+    simp only [f, if_neg hn] at hh
+    omega
+  have maps {n : ℕ} (hn : n ∈ S) : f n ∈ T := by
+    have ht : iso.pointMap n ∈ T := iso.bijOn.mapsTo hn
+    simpa only [f, if_pos hn] using ht
+  have hf : Set.InjOn f (A : Set ℕ) := by
+    intro x hx y hy he
+    by_cases hxs : x ∈ S <;> by_cases hys : y ∈ S
+    · exact iso.bijOn.injOn hxs hys (by simpa only [f, if_pos hxs, if_pos hys] using he)
+    · exact (fresh hys (he ▸ G.subset_ground hT (maps hxs))).elim
+    · exact (fresh hxs (he.symm ▸ G.subset_ground hT (maps hys))).elim
+    · simp only [f, if_neg hxs, if_neg hys, Nat.add_left_cancel_iff] at he
+      exact he
+  have hST : S.image f = T := by
+    ext x
+    constructor
+    · intro hx
+      obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
+      exact maps hy
+    · intro hx
+      obtain ⟨y, hy, he⟩ := iso.bijOn.surjOn hx
+      have hy' : y ∈ S := hy
+      exact Finset.mem_image.mpr ⟨y, hy', by simpa only [f, if_pos hy'] using he⟩
+  let C := A.image f
+  let J := imageFamily F f hf
+  have hCT : C ∩ B = T := by
+    ext x
+    constructor
+    · intro hx
+      obtain ⟨hx, hxB⟩ := Finset.mem_inter.mp hx
+      obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
+      exact maps (by by_contra hn; exact fresh hn hxB)
+    · intro hx
+      apply Finset.mem_inter.mpr
+      refine ⟨Finset.image_subset_image (F.subset_ground hS) ?_, G.subset_ground hT hx⟩
+      rwa [hST]
+  have hTJ : T ∈ J.members := by
+    rw [← hST]
+    exact (mem_imageFamily F f hf (F.subset_ground hS)).mp hS
+  have hAgree : AgreeOn J G (C ∩ B) := by
+    rw [hCT]
+    intro X hX
+    have hpre : X ⊆ S.image f := hST.symm ▸ hX
+    obtain ⟨Y, hY, rfl⟩ := Finset.subset_image_iff.mp hpre
+    have hy : Y.image f = Y.image iso.pointMap :=
+      Finset.image_congr (fun n hn => by simp only [f, if_pos (hY hn)])
+    exact (mem_imageFamily F f hf (hY.trans (F.subset_ground hS))).symm.trans
+      (by rw [hy]; exact iso.mem_iff Y hY)
+  let H := amalgam J G (hCT.symm ▸ hTJ) (hCT.symm ▸ hT) hAgree
+  have hHC : AgreeOn H J C := amalgam_trace_left _ _ _ _ _
+  have hHB : AgreeOn H G B := amalgam_trace_right _ _ _ _ _
+  refine ⟨C ∪ B, H, Finset.subset_union_right, hHB, C,
+    (hHC C Finset.Subset.rfl).mpr J.ground_mem, ?_⟩
+  refine ⟨⟨f, ?_, ?_⟩, fun n hn => if_pos hn⟩
+  · exact ⟨fun _ h => Finset.mem_image_of_mem _ h, hf, Finset.surjOn_iff_subset_image.mpr Finset.Subset.rfl⟩
+  · intro X hX
+    exact (mem_imageFamily F f hf hX).trans
+      ((hHC _ (Finset.image_subset_image hX)).symm)
+
 end MO513538
