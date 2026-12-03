@@ -47,6 +47,7 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 
 | Problem | Evidence |
 | --- | --- |
+| A277623 | [Counterexample PR #177377](https://github.com/lefttosolve2/open-math-agents/pull/177377) is open against the merged statement, whose debt bound admits an impossible odd term. The [source-conjecture audit](problems/a277623/README.md) reduces the corrected claim to recurrence of all nine reachable debts at odd-term boundaries. That recurrence remains open. |
 | A400884 | Statement [#94539](https://github.com/lefttosolve2/open-math-agents/pull/94539) merged. Proof [#139502](https://github.com/lefttosolve2/open-math-agents/pull/139502) is open. |
 
 ## Parked
