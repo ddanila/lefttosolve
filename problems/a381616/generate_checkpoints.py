@@ -194,24 +194,49 @@ def occupied_leaves(tree, depth, offset=0):
         yield from occupied_leaves(tree.right, depth - 1, offset + (1 << (depth - 1)))
 
 
-def snapshot_tree(tree, depth, block_depth, packed_runtime=False):
+def bounded_deadlines(tree, offset, limit):
+    """Discard expired deadlines and cap the rest at the replay horizon."""
+    if tree.left is None:
+        if tree.least >= limit:
+            return Tree(limit)
+        return Tree(tree.least if tree.least > offset else 0)
+    left = bounded_deadlines(tree.left, offset, limit)
+    right = bounded_deadlines(tree.right, offset, limit)
+    if left.left is None and right.left is None and left.least == right.least == 0:
+        return Tree()
+    return Tree(min(left.least, right.least), left, right)
+
+
+def snapshot_tree(tree, depth, block_depth, packed_runtime=False, bounds=None):
     if tree.left is None:
         uniform = f'(.uniform {tree.least})'
         return f'(.plain {uniform})' if packed_runtime else uniform
     if depth <= block_depth:
-        mask = 0
-        word = 0
-        for rank, (index, value) in enumerate(occupied_leaves(tree, depth)):
-            if not 0 < value < 2**18:
-                raise ValueError('snapshot value exceeds its 18-bit field')
+        offset, limit = bounds if bounds is not None else (0, 0)
+        bits = max(1, (limit - offset).bit_length()) if bounds is not None else 18
+        mask = saturated = word = rank = 0
+        for index, value in occupied_leaves(tree, depth):
             mask |= 1 << index
-            word |= value << (18 * rank)
-        packed = (word << (1 << depth)) | mask
-        if packed_runtime:
-            return f'(.block {depth} {packed:#x} {tree.least} (by decide +kernel))'
-        return f'(DeadlineTree.snapshotBlock {depth} {packed:#x})'
-    left = snapshot_tree(tree.left, depth - 1, block_depth, packed_runtime)
-    right = snapshot_tree(tree.right, depth - 1, block_depth, packed_runtime)
+            if bounds is not None and value == limit:
+                saturated |= 1 << index
+            else:
+                digit = value - offset
+                if not 0 < digit < 1 << bits:
+                    raise ValueError('snapshot deadline exceeds its digit field')
+                word |= digit << (bits * rank)
+                rank += 1
+        mask_width = 1 << depth
+        if bounds is not None:
+            packed = (word << (2 * mask_width)) | (saturated << mask_width) | mask
+            encoded = f'(.bounded {depth} {packed:#x} {offset} {limit} {1 << bits})'
+        else:
+            packed = (word << mask_width) | mask
+            if not packed_runtime:
+                return f'(DeadlineTree.snapshotBlock {depth} {packed:#x})'
+            encoded = f'(.absolute {depth} {packed:#x})'
+        return f'(.block {encoded} {tree.least} (by decide +kernel))'
+    left = snapshot_tree(tree.left, depth - 1, block_depth, packed_runtime, bounds)
+    right = snapshot_tree(tree.right, depth - 1, block_depth, packed_runtime, bounds)
     return f'(.split {tree.least} {left} {right})'
 
 
@@ -401,7 +426,7 @@ end OMA.{reduction_name}
 
 def generate_indexed_snapshot(depth, limit, target, block_depth, deltas=False, fused=False):
     """Check a packed queue snapshot conditional on the corresponding prefix profile."""
-    history, queues, _, _ = snapshot_at(depth, limit, target)
+    history, queues, last, _ = snapshot_at(depth, limit, target)
     marks, _ = encode_prefix_marks(history)
     cutoff = max(value for _, value in marks)
     yield from generate_history_index(depth, limit, target, 32, fused=fused)
@@ -415,17 +440,29 @@ def generate_indexed_snapshot(depth, limit, target, block_depth, deltas=False, f
                      'verifiedIndex.lastPositions verifiedIndex.used')
         saved_sound = ('LaneReplayState.sound_of_fused_index history indexedBounds '
                        '(fun _ => factors_primeFactorsList) large')
+    saved_last = snapshot_tree(last, depth + 1, block_depth, True)
     yield f"""
-def indexedLast : DeadlineTree := {last_tree}
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+def indexedLast : PackedDeadlineTree := {saved_last}
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+theorem indexedLastEq : indexedLast.expand = {last_tree} := by
+  decide +kernel
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+theorem indexedLength : indexedPrefix.length = {target} := by decide +kernel
 
 def indexedCheck (lane : ResidueLane) (i due : ℕ) : Bool :=
-  checkSavedDeadline indexedPrefix.length (verifiedIndex.contains {depth + 1})
-    (lastAt {depth + 1} indexedLast) Nat.primeFactorsList (lane.value i) due
+  checkSavedDeadline {target} (verifiedIndex.contains {depth + 1})
+    (indexedLast.lastAt {depth + 1}) Nat.primeFactorsList (lane.value i) due
 """
     def emit_guard(tree, depth, start, lane, name):
         options = 'set_option maxHeartbeats 0 in\nset_option maxRecDepth 100000 in\n'
         if depth <= 10 or tree.left is None:
-            code = snapshot_tree(tree, depth, block_depth, True)
+            code = snapshot_tree(tree, depth, block_depth, True, (target, limit))
             proof = 'by decide +kernel'
         else:
             left, right = name+'L', name+'R'
@@ -437,11 +474,11 @@ def indexedCheck (lane : ResidueLane) (i due : ℕ) : Bool :=
         yield options + f'theorem guard_{name} : queue_{name}.checkLeaves (indexedCheck .{lane}) {depth} {start} = true := {proof}\n'
     for tree, field, lane in zip(queues, ('evens', 'oddMultiples', 'coprime'),
                                  ('even', 'oddMultipleOfThree', 'coprimeToSix')):
-        yield from emit_guard(tree, depth, 0, lane, field)
+        yield from emit_guard(bounded_deadlines(tree, target, limit), depth, 0, lane, field)
     yield """
 def snapshotQueues : PackedLaneTrees := ⟨queue_evens, queue_oddMultiples, queue_coprime⟩
 def indexedSnapshot : PackedLaneState :=
-  ⟨indexedPrefix, snapshotQueues, .plain indexedLast⟩
+  ⟨indexedPrefix, snapshotQueues, indexedLast⟩
 """
     yield f"""
 theorem indexedChecks (lane : ResidueLane) :
@@ -468,7 +505,16 @@ theorem indexedSnapshotSound (history : indexedPrefix = OMA.S_oeis_a381616.build
     (large : ∀ m ∈ indexedPrefix, {cutoff} < m → m.Prime) :
     indexedSnapshot.expand.Sound {depth} {limit} {target} :=
   {saved_sound}
-    verifiedIndex_eq rfl indexedChecks indexedProtected
+    verifiedIndex_eq indexedLastEq
+    (by
+      intro lane
+      change (snapshotQueues.expand.get lane).checkLeaves
+        (fun i d => checkSavedDeadline indexedPrefix.length (verifiedIndex.contains {depth + 1})
+          (lastAt {depth + 1} indexedLast.expand) Nat.primeFactorsList (lane.value i) d)
+        {depth} 0 = true
+      rw [indexedLength, ← PackedDeadlineTree.lastAt_expand]
+      exact indexedChecks lane)
+    indexedProtected
 
 #print axioms indexedSnapshotSound
 """

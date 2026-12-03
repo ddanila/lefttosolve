@@ -186,41 +186,49 @@ end A381616Certificate
 
 namespace A381616Certificate
 
+inductive SnapshotBlock where
+  | absolute (depth packed : ℕ)
+  | bounded (depth packed offset limit digitRadix : ℕ)
+
+def SnapshotBlock.decode : SnapshotBlock → DeadlineTree
+  | .absolute depth packed => DeadlineTree.snapshotBlock depth packed
+  | .bounded depth packed offset limit digitRadix =>
+    DeadlineTree.boundedSnapshotBlock depth packed offset limit digitRadix
+
 /-- A saved subtree stays encoded until an operation needs its interior. -/
 inductive PackedDeadlineTree where
   | plain (tree : DeadlineTree)
   | split (least : ℕ) (left right : PackedDeadlineTree)
-  | block (depth packed least : ℕ)
-      (minimum : (DeadlineTree.snapshotBlock depth packed).least = least)
+  | block (encoded : SnapshotBlock) (least : ℕ) (minimum : encoded.decode.least = least)
 
 namespace PackedDeadlineTree
 
 def expand : PackedDeadlineTree → DeadlineTree
   | .plain tree => tree
   | .split minimum left right => .split minimum left.expand right.expand
-  | .block depth packed _ _ => DeadlineTree.snapshotBlock depth packed
+  | .block encoded _ _ => encoded.decode
 
 def least : PackedDeadlineTree → ℕ
   | .plain tree => tree.least
   | .split minimum _ _ => minimum
-  | .block _ _ minimum _ => minimum
+  | .block _ minimum _ => minimum
 
 theorem least_expand (tree : PackedDeadlineTree) : tree.least = tree.expand.least := by
   cases tree with
   | plain => rfl
   | split => rfl
-  | block _ _ _ minimum => exact minimum.symm
+  | block _ _ minimum => exact minimum.symm
 
 def lookup : ℕ → PackedDeadlineTree → ℕ → ℕ
   | depth, .plain tree, i => tree.lookup depth i
-  | depth, .block size packed _ _, i => (DeadlineTree.snapshotBlock size packed).lookup depth i
+  | depth, .block encoded _ _, i => encoded.decode.lookup depth i
   | 0, .split minimum _ _, _ => minimum
   | depth + 1, .split _ left right, i =>
     if i < 2 ^ depth then left.lookup depth i else right.lookup depth (i - 2 ^ depth)
 
 def first : ℕ → PackedDeadlineTree → ℕ → ℕ
   | depth, .plain tree, time => tree.first depth time
-  | depth, .block size packed _ _, time => (DeadlineTree.snapshotBlock size packed).first depth time
+  | depth, .block encoded _ _, time => encoded.decode.first depth time
   | 0, .split minimum _ _, time => if minimum ≤ time then 0 else 1
   | depth + 1, .split _ left right, time =>
     if left.least ≤ time then left.first depth time else 2 ^ depth + right.first depth time
@@ -230,8 +238,8 @@ private def join (left right : PackedDeadlineTree) : PackedDeadlineTree :=
 
 def set : ℕ → PackedDeadlineTree → ℕ → ℕ → PackedDeadlineTree
   | depth, .plain tree, i, due => .plain (tree.set depth i due)
-  | depth, .block size packed _ _, i, due =>
-    .plain ((DeadlineTree.snapshotBlock size packed).set depth i due)
+  | depth, .block encoded _ _, i, due =>
+    .plain (encoded.decode.set depth i due)
   | 0, .split _ _ _, _, due => .plain (.uniform due)
   | depth + 1, .split _ left right, i, due =>
     if i < 2 ^ depth then join (left.set depth i due) right
@@ -276,8 +284,8 @@ theorem set_expand (depth : ℕ) (tree : PackedDeadlineTree) (i due : ℕ) :
 /-- Check each saved block independently, using cached minima at joins. -/
 def checkLeaves (check : ℕ → ℕ → Bool) : ℕ → ℕ → PackedDeadlineTree → Bool
   | depth, start, .plain tree => tree.checkLeaves check depth start
-  | depth, start, .block size packed _ _ =>
-      (DeadlineTree.snapshotBlock size packed).checkLeaves check depth start
+  | depth, start, .block encoded _ _ =>
+      encoded.decode.checkLeaves check depth start
   | 0, _, .split _ _ _ => false
   | depth + 1, start, .split due left right =>
       due == min left.least right.least && left.checkLeaves check depth start &&

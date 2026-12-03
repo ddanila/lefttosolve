@@ -382,37 +382,45 @@ theorem prepare_update {tree : DeadlineTree} {depth time : ℕ} (valid : tree.Va
         simp only [prepare, first, if_neg h, set, children, if_neg hn, Nat.add_sub_cancel_left]
         rw [ih hr hi]
 
-/-- The mask identifies nonzero leaves. Values occupy consecutive 18-bit digits. -/
-private def unpackSnapshot : ℕ → ℕ → ℕ → DeadlineTree × ℕ
-  | 0, mask, word =>
+/-- The mask identifies nonzero leaves. Saturated leaves use the limit without
+consuming a digit, and the remaining leaves store offsets in a fixed radix. -/
+private def unpackSnapshot (offset limit radix : ℕ) : ℕ → ℕ → ℕ → ℕ → DeadlineTree × ℕ
+  | 0, mask, saturated, word =>
     if mask = 0 then (.uniform 0, word)
-    else (.uniform (word % 262144), word / 262144)
-  | depth + 1, mask, word =>
+    else if saturated ≠ 0 then (.uniform limit, word)
+    else (.uniform (offset + word % radix), word / radix)
+  | depth + 1, mask, saturated, word =>
     if mask = 0 then (.uniform 0, word)
     else
-      let radix := 2 ^ (2 ^ depth)
-      let left := unpackSnapshot depth (mask % radix) word
-      let right := unpackSnapshot depth (mask / radix) left.2
+      let half := 2 ^ (2 ^ depth)
+      let left := unpackSnapshot offset limit radix depth (mask % half) (saturated % half) word
+      let right := unpackSnapshot offset limit radix depth (mask / half) (saturated / half) left.2
       (join left.1 right.1, right.2)
 
 def snapshotBlock (depth packed : ℕ) : DeadlineTree :=
   let radix := 2 ^ (2 ^ depth)
-  (unpackSnapshot depth (packed % radix) (packed / radix)).1
+  (unpackSnapshot 0 0 262144 depth (packed % radix) 0 (packed / radix)).1
 
-private theorem unpackSnapshot_valid (depth mask word : ℕ) :
-    (unpackSnapshot depth mask word).1.Valid depth := by
-  induction depth generalizing mask word with
+def boundedSnapshotBlock (depth packed offset limit digitRadix : ℕ) : DeadlineTree :=
+  let radix := 2 ^ (2 ^ depth)
+  (unpackSnapshot offset limit digitRadix depth (packed % radix)
+    (packed / radix % radix) (packed / radix / radix)).1
+
+private theorem unpackSnapshot_valid (offset limit radix depth mask saturated word : ℕ) :
+    (unpackSnapshot offset limit radix depth mask saturated word).1.Valid depth := by
+  induction depth generalizing mask saturated word with
   | zero =>
     simp only [unpackSnapshot]
+    split <;> try trivial
     split <;> trivial
   | succ depth ih =>
     simp only [unpackSnapshot]
     split
     · trivial
-    · exact ⟨rfl, ih _ _, ih _ _⟩
+    · exact ⟨rfl, ih _ _ _, ih _ _ _⟩
 
 theorem snapshotBlock_valid (depth packed : ℕ) : (snapshotBlock depth packed).Valid depth :=
-  unpackSnapshot_valid _ _ _
+  unpackSnapshot_valid _ _ _ _ _ _ _
 
 /-- A decoded block paired with kernel evidence for the original packed word. -/
 def ComputedSnapshotBlock (depth packed : ℕ) :=

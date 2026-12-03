@@ -457,3 +457,27 @@ file peaked at 13,304,444 KiB process RSS including shared mappings.
 The log did not localize the allocation to a specific declaration.
 The next combined check needs a smaller index or saved-state
 representation before changing the queue guard sizes.
+
+The original `MiddleSegment2000To3500.lean` command
+`timeout 1800 bash .git/a335319-check/run-modules.sh --root="$d" "$d/MiddleSegment2000To3500.lean"`
+hit the 7 GiB cgroup cap after 551.84 seconds. The 357,967-byte
+file peaked at 13,304,316 KiB process RSS including shared mappings.
+The log did not localize the allocation. The next middle-segment run
+will use bounded deadline blocks and avoid replaying the index proof
+when Lean reduces a new checkpoint.
+
+Bounded queue blocks discard expired deadlines, cap the remaining
+deadlines at the replay horizon, and record capped leaves in a mask.
+Uncapped leaves store the distance from the saved term. The blocks
+pass their digit radix explicitly so Lean's replay does not recompute
+it. At term 6,000 this cut the generated queue expressions by about
+70%. The check establishes the original saved-queue invariant, which
+allows any such deadline that is certified by history.
+
+The generator now gives replay a separate packed last-position tree
+and checks its equality to the index result. Lean verified the
+term-25 profile, all three queue guards, and a single 50-action
+continuation to term 55 in 22.25 seconds at 7,115,856 KiB peak RSS.
+The separate saved-state check at term 2,000 and the linted
+374,272-byte replacement middle proof are running. The earlier
+unbounded middle proof failed at the memory cap.

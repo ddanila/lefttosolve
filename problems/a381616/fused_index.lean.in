@@ -97,14 +97,29 @@ end A381616Certificate
 
 namespace A381616Certificate
 
+private def DeadlineTree.joinSparse : DeadlineTree → DeadlineTree → DeadlineTree
+  | .uniform 0, .uniform 0 => .uniform 0
+  | left, right => DeadlineTree.join left right
+
+private theorem DeadlineTree.lookup_joinSparse (left right : DeadlineTree) (depth i : ℕ) :
+    (joinSparse left right).lookup (depth + 1) i =
+      if i < 2 ^ depth then left.lookup depth i else right.lookup depth (i - 2 ^ depth) := by
+  cases left with
+  | split => simp [joinSparse, join, lookup]
+  | uniform a =>
+    cases right with
+    | split => simp [joinSparse, join, lookup]
+    | uniform b =>
+      cases a <;> cases b <;> simp [joinSparse, join, lookup]
+
 /-- Take the first `cut` addresses from one tree and the rest from the other. -/
 def DeadlineTree.overlayPrefix : ℕ → ℕ → DeadlineTree → DeadlineTree → DeadlineTree
   | 0, cut, low, high => if cut = 0 then high else low
   | depth + 1, cut, low, high =>
     if cut ≤ 2 ^ depth then
-      DeadlineTree.join (overlayPrefix depth cut low.children.1 high.children.1) high.children.2
+      DeadlineTree.joinSparse (overlayPrefix depth cut low.children.1 high.children.1) high.children.2
     else
-      DeadlineTree.join low.children.1
+      DeadlineTree.joinSparse low.children.1
         (overlayPrefix depth (cut - 2 ^ depth) low.children.2 high.children.2)
 
 theorem DeadlineTree.lookup_overlayPrefix (depth cut i : ℕ) (low high : DeadlineTree)
@@ -122,17 +137,17 @@ theorem DeadlineTree.lookup_overlayPrefix (depth cut i : ℕ) (low high : Deadli
     rw [lookup_children low, lookup_children high]
     by_cases side : i < 2 ^ depth
     · by_cases cutSide : cut ≤ 2 ^ depth
-      · simp only [overlayPrefix, if_pos cutSide, join, lookup, if_pos side]
+      · simp only [overlayPrefix, if_pos cutSide, lookup_joinSparse, if_pos side]
         exact ih cut i low.children.1 high.children.1 side
       · have early : i < cut := by omega
-        simp only [overlayPrefix, if_neg cutSide, join, lookup, if_pos side, if_pos early]
+        simp only [overlayPrefix, if_neg cutSide, lookup_joinSparse, if_pos side, if_pos early]
     · have inner : i - 2 ^ depth < 2 ^ depth := by
         rw [pow_succ] at inside
         omega
       by_cases cutSide : cut ≤ 2 ^ depth
       · have late : ¬ i < cut := by omega
-        simp only [overlayPrefix, if_pos cutSide, join, lookup, if_neg side, if_neg late]
-      · simp only [overlayPrefix, if_neg cutSide, join, lookup, if_neg side]
+        simp only [overlayPrefix, if_pos cutSide, lookup_joinSparse, if_neg side, if_neg late]
+      · simp only [overlayPrefix, if_neg cutSide, lookup_joinSparse, if_neg side]
         rw [ih _ _ _ _ inner]
         have same : i - 2 ^ depth < cut - 2 ^ depth ↔ i < cut := by omega
         simp only [same]
