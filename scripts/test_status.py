@@ -69,6 +69,18 @@ class Rivals(unittest.TestCase):
         self.assertFalse(rivals[0]['same_file'])
 
 
+class HeadAge(unittest.TestCase):
+    def test_existing_branch_gets_a_full_hour_after_filing(self):
+        pr = dict(createdAt='2026-12-02T13:55:00Z')
+        with patch.object(status, 'last_push', return_value=NOON - dt.timedelta(hours=2)):
+            self.assertEqual(status.head_age_minutes(pr, NOON), 5)
+
+    def test_refresh_restarts_the_wait(self):
+        pr = dict(createdAt='2026-12-02T11:00:00Z')
+        with patch.object(status, 'last_push', return_value=NOON - dt.timedelta(minutes=10)):
+            self.assertEqual(status.head_age_minutes(pr, NOON), 10)
+
+
 class TimeBox(unittest.TestCase):
     def actions(self, entry, at=NOON):
         return status.box_actions(plan(entry), at)

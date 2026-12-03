@@ -135,6 +135,12 @@ def ci_summary(pr):
     return ', '.join(sorted({(c.get('conclusion') or c.get('status') or '?').lower() for c in checks}))
 
 
+def head_age_minutes(pr, at):
+    created = parse_time(pr['createdAt'])
+    latest = max(created, last_push(pr) or created)
+    return int((at - latest).total_seconds() // 60)
+
+
 def last_verdict(pr):
     pushed = last_push(pr)
     for comment in reversed(pr.get('comments', [])):
@@ -555,7 +561,7 @@ def collect():
         pr.setdefault('number', pr.get('number'))
         data['open'].append(dict(number=pr['number'], id=pid, kind=kind(pr), age=age(pr['createdAt'], at),
                                  ci=ci_summary(pr), verdict=last_verdict(pr), stale=is_stale(pr, at),
-                                 head_age_minutes=int((at-(last_push(pr) or parse_time(pr['createdAt']))).total_seconds()//60),
+                                 head_age_minutes=head_age_minutes(pr, at),
                                  rescan_requested=rescan_requested,
                                  rivals=rivals, url=pr['url'],
                                  next=(f'LOST: #{same[0]["number"]} by @{same[0]["author"]} merged the same {kind(pr)} file. '
