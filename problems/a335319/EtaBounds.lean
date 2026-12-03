@@ -347,4 +347,102 @@ theorem zeta_enclosure {s : ℕ} (hs : 2 ≤ s) (K : ℕ) :
     rw [mul_comm z c]
     simpa [z, c, mul_add, mul_assoc, mul_left_comm] using h.2
 
+def fastChoose (n k : ℕ) : ℕ :=
+  if k ≤ n then n.factorial / (k.factorial * (n-k).factorial) else 0
+
+def etaTruncationRat (s K : ℕ) : ℚ :=
+  ∑ j ∈ Finset.range K, ∑ k ∈ Finset.range (j+1),
+    (-1 : ℚ)^k * (fastChoose j k : ℚ) / 2^(j+1) / ((k + 1 : ℕ) : ℚ)^s
+
+theorem etaTruncationRat_cast (s K : ℕ) :
+    (etaTruncationRat s K : ℝ) = etaTruncation s K := by
+  simp only [etaTruncationRat, etaTruncation, Rat.cast_sum, Rat.cast_div, Rat.cast_mul,
+    Rat.cast_pow, Rat.cast_neg, Rat.cast_one, Rat.cast_ofNat, Rat.cast_natCast]
+  apply Finset.sum_congr rfl
+  intro j _
+  apply Finset.sum_congr rfl
+  intro k hk
+  have hkj := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
+  rw [etaCoefficient, fastChoose, if_pos hkj, ← Nat.choose_eq_factorial_div_factorial hkj]
+
+def zetaLower (s K : ℕ) : ℚ :=
+  etaTruncationRat s K / (1 - 2 / (2 : ℚ)^s)
+
+def zetaUpper (s K : ℕ) : ℚ :=
+  (etaTruncationRat s K + (1 / 2 : ℚ)^K) / (1 - 2 / (2 : ℚ)^s)
+
+theorem zeta_rat_enclosure {s : ℕ} (hs : 2 ≤ s) (K : ℕ) :
+    (zetaLower s K : ℝ) ≤ (∑' k : ℕ, 1 / (k : ℝ)^s) ∧
+      (∑' k : ℕ, 1 / (k : ℝ)^s) ≤ (zetaUpper s K : ℝ) := by
+  simpa only [zetaLower, zetaUpper, Rat.cast_div, Rat.cast_add, Rat.cast_sub,
+    Rat.cast_one, Rat.cast_pow, Rat.cast_ofNat, etaTruncationRat_cast] using zeta_enclosure hs K
+
+def poweredLower {R : Type*} [DivInvMonoid R] (l u : R) (n : ℤ) : R :=
+  (if 0 ≤ n then l else u)^n
+
+def poweredUpper {R : Type*} [DivInvMonoid R] (l u : R) (n : ℤ) : R :=
+  (if 0 ≤ n then u else l)^n
+
+theorem powered_interval {l x u : ℝ} (hl : 0 < l) (hlx : l ≤ x) (hxu : x ≤ u) (n : ℤ) :
+    0 ≤ poweredLower l u n ∧ poweredLower l u n ≤ x^n ∧ x^n ≤ poweredUpper l u n := by
+  have hx : 0 < x := hl.trans_le hlx
+  have hu : 0 < u := hx.trans_le hxu
+  by_cases hn : 0 ≤ n
+  · simp only [poweredLower, poweredUpper, if_pos hn]
+    exact ⟨by positivity, zpow_le_zpow_left₀ hn hl.le hlx,
+      zpow_le_zpow_left₀ hn hx.le hxu⟩
+  · simp only [poweredLower, poweredUpper, if_neg hn]
+    have hneg : 0 ≤ -n := by omega
+    refine ⟨by positivity, ?_, ?_⟩
+    · have h := zpow_le_zpow_left₀ hneg hx.le hxu
+      have hi := inv_anti₀ (zpow_pos hx _) h
+      simpa only [zpow_neg, inv_inv] using hi
+    · have h := zpow_le_zpow_left₀ hneg hl.le hlx
+      have hi := inv_anti₀ (zpow_pos hl _) h
+      simpa only [zpow_neg, inv_inv] using hi
+
+theorem powered_product_interval {ι : Type*} (S : Finset ι) (l x u : ι → ℝ)
+    (n : ι → ℤ) (hl : ∀ i ∈ S, 0 < l i) (hlx : ∀ i ∈ S, l i ≤ x i)
+    (hxu : ∀ i ∈ S, x i ≤ u i) :
+    (∏ i ∈ S, poweredLower (l i) (u i) (n i)) ≤ (∏ i ∈ S, x i ^ n i) ∧
+    (∏ i ∈ S, x i ^ n i) ≤ (∏ i ∈ S, poweredUpper (l i) (u i) (n i)) := by
+  have h i hi := powered_interval (hl i hi) (hlx i hi) (hxu i hi) (n i)
+  refine ⟨Finset.prod_le_prod (fun i hi => (h i hi).1) (fun i hi => (h i hi).2.1),
+    Finset.prod_le_prod ?_ (fun i hi => (h i hi).2.2)⟩
+  intro i hi
+  exact (h i hi).1.trans (h i hi).2.1
+
+def etaWeight (K k : ℕ) : ℕ :=
+  ∑ j ∈ Finset.range K, 2^(K-(j+1)) * fastChoose j k
+
+theorem etaTruncationRat_grouped (s K : ℕ) :
+    etaTruncationRat s K =
+      ∑ k ∈ Finset.range K,
+        (-1 : ℚ)^k * (etaWeight K k : ℚ) / (2^K * ((k + 1 : ℕ) : ℚ)^s) := by
+  unfold etaTruncationRat
+  calc
+    _ = ∑ j ∈ Finset.range K, ∑ k ∈ Finset.range K,
+        (-1 : ℚ)^k * (fastChoose j k : ℚ) / 2^(j+1) / ((k + 1 : ℕ) : ℚ)^s := by
+      apply Finset.sum_congr rfl
+      intro j hj
+      apply Finset.sum_subset
+      · exact Finset.range_mono (Finset.mem_range.mp hj)
+      · intro k _ hkj
+        have hn : ¬ k ≤ j := by simpa [Finset.mem_range, Nat.lt_succ_iff] using hkj
+        simp [fastChoose, hn]
+    _ = _ := by
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro k _
+      simp only [etaWeight, Nat.cast_sum, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
+      rw [Finset.mul_sum, Finset.sum_div]
+      apply Finset.sum_congr rfl
+      intro j hj
+      have hpow : (2 : ℚ)^K = 2^(K-(j+1))*2^(j+1) := by
+        rw [← pow_add, Nat.sub_add_cancel (Finset.mem_range.mp hj)]
+      rw [hpow]
+      have h2 : (2 : ℚ)^(K-(j+1)) ≠ 0 := by positivity
+      have hk : (((k + 1 : ℕ) : ℚ)^s) ≠ 0 := by positivity
+      field_simp
+
 end A335319
