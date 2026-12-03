@@ -112,6 +112,10 @@ verifier now stops repeated squaring when the remaining exponent
 is zero. Lean checked `modPow_correct` and the largest witness sum
 with this change in `PrimeRowsSmokeEarlyZero.lean`. The separate
 full-table comparison uses `FullPrimesAuditEarlyZero.lean`.
+The 430,707-byte full certificate still hit 7 GiB after 4 min
+55.178 s using the same official checker command from
+`.git/a236442-check/early-zero`. Scope `run-p1034008-i1046060.scope`
+reported a Lean OOM kill, and the run exited 143 without a new verdict.
 
 The generator now stores prime values in separately declared arrays
 of up to 64 entries. Lean verified the first 96 entries, including
@@ -124,3 +128,9 @@ finds witnesses for all 998 inputs within the original row widths.
 This reduced the prime table from 3,240 to 2,643 entries and produced
 a 415,764-byte submission candidate. The official checker is running
 on those bytes from `.git/a236442-check/reuse`.
+
+An independent numerical replay used the descending coefficient
+update for distinct partitions, then checked every emitted split
+and prime-table lookup. GNU `factor` confirmed all 2,643 entries
+are prime. This replay covered all 998 inputs exactly once across
+the 42-chunk table.
