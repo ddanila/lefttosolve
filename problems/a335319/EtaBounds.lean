@@ -172,4 +172,179 @@ theorem gamma_zeta_identity {s : ℕ} (hs : 1 ≤ s) :
   rw [hg.tsum_mul_left]
   ring
 
+noncomputable def etaPolynomial (K : ℕ) (x : ℝ) : ℝ :=
+  ∑ j ∈ Finset.range K, ((1 - x) / 2)^j / 2
+
+theorem etaPolynomial_bounds {x : ℝ} (hx : 0 ≤ x) (hx₁ : x ≤ 1) (K : ℕ) :
+    0 ≤ etaPolynomial K x ∧ etaPolynomial K x ≤ 1 / (1 + x) ∧
+      1 / (1 + x) ≤ etaPolynomial K x + (1 / 2 : ℝ)^K := by
+  obtain ⟨hl, hu⟩ := finite_geometric_remainder hx hx₁ K
+  change 0 ≤ 1 / (1 + x) - etaPolynomial K x at hl
+  change 1 / (1 + x) - etaPolynomial K x ≤ (1 / 2 : ℝ)^K at hu
+  refine ⟨?_, by linarith, by linarith⟩
+  unfold etaPolynomial
+  exact Finset.sum_nonneg fun _ _ => by positivity
+
+theorem gammaWeight_nonneg (s : ℕ) {t : ℝ} (ht : 0 ≤ t) :
+    0 ≤ gammaWeight s t :=
+  mul_nonneg (pow_nonneg ht _) (Real.exp_pos _).le
+
+theorem weighted_integrable (s : ℕ) {f : ℝ → ℝ} (hf : Continuous f)
+    (hb : ∀ t : ℝ, 0 < t → ‖f t‖ ≤ 1) :
+    IntegrableOn (fun t => gammaWeight s t * f t) (Ioi (0 : ℝ)) := by
+  refine (gammaWeight_integrable s).mono' (by unfold gammaWeight; fun_prop) ?_
+  filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with t ht
+  have hw := gammaWeight_nonneg s (mem_Ioi.mp ht).le
+  rw [norm_mul, Real.norm_of_nonneg hw]
+  simpa only [mul_one] using mul_le_mul_of_nonneg_left (hb t (mem_Ioi.mp ht)) hw
+
+theorem eta_integral_enclosure (s K : ℕ) :
+    let low := ∫ t : ℝ in Ioi 0, gammaWeight s t * etaPolynomial K (Real.exp (-t))
+    let value := ∫ t : ℝ in Ioi 0, gammaWeight s t / (1 + Real.exp (-t))
+    low ≤ value ∧ value ≤ low + (s.factorial : ℝ) * (1 / 2 : ℝ)^K := by
+  let f (t : ℝ) := etaPolynomial K (Real.exp (-t))
+  let g (t : ℝ) := 1 / (1 + Real.exp (-t))
+  have hg (t : ℝ) : 0 ≤ g t ∧ g t ≤ 1 := by
+    refine ⟨by dsimp [g]; positivity, ?_⟩
+    dsimp [g]
+    exact (div_le_one (by positivity)).mpr (by linarith [Real.exp_pos (-t)])
+  have hf (t : ℝ) (ht : 0 < t) :
+      0 ≤ f t ∧ f t ≤ g t ∧ g t ≤ f t + (1 / 2 : ℝ)^K :=
+    etaPolynomial_bounds (Real.exp_nonneg _) (Real.exp_le_one_iff.mpr (by linarith)) K
+  have hfi := weighted_integrable s (f := f) (by unfold f etaPolynomial; fun_prop)
+    (fun t ht => by rw [Real.norm_of_nonneg (hf t ht).1]; exact (hf t ht).2.1.trans (hg t).2)
+  have hgi := weighted_integrable s (f := g) (by
+    unfold g
+    apply continuous_const.div (by fun_prop)
+    intro t
+    positivity) (fun t _ => by rw [Real.norm_of_nonneg (hg t).1]; exact (hg t).2)
+  have hconstant : IntegrableOn (fun t => (1 / 2 : ℝ)^K * gammaWeight s t) (Ioi (0 : ℝ)) :=
+    (gammaWeight_integrable s).const_mul _
+  have hsum : (∫ t : ℝ in Ioi 0, gammaWeight s t) = s.factorial := by
+    unfold gammaWeight
+    simpa using gamma_moment s 0
+  have hlow : (∫ t : ℝ in Ioi 0, gammaWeight s t * f t) ≤
+      ∫ t : ℝ in Ioi 0, gammaWeight s t * g t := by
+    apply setIntegral_mono_on hfi hgi measurableSet_Ioi
+    intro t ht
+    exact mul_le_mul_of_nonneg_left (hf t (mem_Ioi.mp ht)).2.1
+      (gammaWeight_nonneg s (mem_Ioi.mp ht).le)
+  have hhigh : (∫ t : ℝ in Ioi 0, gammaWeight s t * g t) ≤
+      ∫ t : ℝ in Ioi 0, (gammaWeight s t * f t + (1 / 2 : ℝ)^K * gammaWeight s t) := by
+    apply setIntegral_mono_on hgi (hfi.add hconstant) measurableSet_Ioi
+    intro t ht
+    have h := mul_le_mul_of_nonneg_left (hf t (mem_Ioi.mp ht)).2.2
+      (gammaWeight_nonneg s (mem_Ioi.mp ht).le)
+    change gammaWeight s t * g t ≤
+      gammaWeight s t * f t + (1 / 2 : ℝ)^K * gammaWeight s t
+    linarith only [h, mul_add (gammaWeight s t) (f t) ((1 / 2 : ℝ)^K)]
+  rw [integral_add hfi hconstant, integral_const_mul, hsum, mul_comm ((1 / 2 : ℝ)^K)] at hhigh
+  simpa only [f, g, one_div, div_eq_mul_inv, one_mul] using And.intro hlow hhigh
+
+noncomputable def etaCoefficient (j k : ℕ) : ℝ :=
+  (-1 : ℝ)^k * (j.choose k : ℝ) / 2^(j+1)
+
+theorem etaPolynomial_expand (K : ℕ) (x : ℝ) :
+    etaPolynomial K x =
+      ∑ j ∈ Finset.range K, ∑ k ∈ Finset.range (j+1), etaCoefficient j k * x^k := by
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [div_pow, div_div, ← pow_succ, show 1 - x = -x + 1 by ring, add_pow,
+    Finset.sum_div]
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [show -x = (-1)*x by ring, mul_pow, one_pow]
+  unfold etaCoefficient
+  ring
+
+theorem gamma_exp_pow_integrable (s k : ℕ) :
+    IntegrableOn (fun t => gammaWeight s t * Real.exp (-t)^k) (Ioi (0 : ℝ)) := by
+  apply weighted_integrable s (by fun_prop)
+  intro t ht
+  rw [Real.norm_of_nonneg (by positivity)]
+  exact pow_le_one₀ (Real.exp_nonneg _) (Real.exp_le_one_iff.mpr (by linarith))
+
+theorem gamma_exp_pow_integral (s k : ℕ) :
+    (∫ t : ℝ in Ioi 0, gammaWeight s t * Real.exp (-t)^k) =
+      (s.factorial : ℝ) / ((k + 1 : ℕ) : ℝ)^(s + 1) := by
+  refine (setIntegral_congr_fun measurableSet_Ioi (fun t _ => ?_)).trans (gamma_moment s k)
+  unfold gammaWeight
+  rw [mul_assoc, ← Real.exp_nat_mul, ← Real.exp_add]
+  congr 2
+  push_cast
+  ring
+
+theorem eta_integral_eq_finite_sum (s K : ℕ) :
+    (∫ t : ℝ in Ioi 0, gammaWeight s t * etaPolynomial K (Real.exp (-t))) =
+      ∑ j ∈ Finset.range K, ∑ k ∈ Finset.range (j+1),
+        etaCoefficient j k * ((s.factorial : ℝ) / ((k + 1 : ℕ) : ℝ)^(s + 1)) := by
+  have hi (j k : ℕ) : IntegrableOn (fun t => etaCoefficient j k *
+      (gammaWeight s t * Real.exp (-t)^k)) (Ioi (0 : ℝ)) :=
+    (gamma_exp_pow_integrable s k).const_mul _
+  calc
+    _ = ∫ t : ℝ in Ioi 0, ∑ j ∈ Finset.range K, ∑ k ∈ Finset.range (j+1),
+          etaCoefficient j k * (gammaWeight s t * Real.exp (-t)^k) := by
+      apply setIntegral_congr_fun measurableSet_Ioi
+      intro t _
+      simp_rw [etaPolynomial_expand, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro j _
+      apply Finset.sum_congr rfl
+      intro k _
+      ring
+    _ = _ := by
+      rw [integral_finsetSum _ (fun j _ => integrable_finsetSum _ (fun k _ => hi j k))]
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [integral_finsetSum _ (fun k _ => hi j k)]
+      apply Finset.sum_congr rfl
+      intro k _
+      rw [integral_const_mul, gamma_exp_pow_integral]
+
+noncomputable def etaTruncation (s K : ℕ) : ℝ :=
+  ∑ j ∈ Finset.range K, ∑ k ∈ Finset.range (j+1),
+    etaCoefficient j k / ((k + 1 : ℕ) : ℝ)^s
+
+theorem zeta_enclosure {s : ℕ} (hs : 2 ≤ s) (K : ℕ) :
+    let scale : ℝ := 1 - 2 / (2 : ℝ)^s
+    let low := etaTruncation s K
+    low / scale ≤ (∑' k : ℕ, 1 / (k : ℝ)^s) ∧
+      (∑' k : ℕ, 1 / (k : ℝ)^s) ≤ (low + (1 / 2 : ℝ)^K) / scale := by
+  obtain ⟨r, rfl⟩ : ∃ r, s = r + 1 := ⟨s-1, by omega⟩
+  let z : ℝ := ∑' k : ℕ, 1 / (k : ℝ)^(r+1)
+  let c : ℝ := 1 - 2 / (2 : ℝ)^(r+1)
+  have hc : 0 < c := by
+    dsimp [c]
+    apply sub_pos.mpr
+    apply (div_lt_one (by positivity)).mpr
+    calc
+      (2 : ℝ) < 2 ^ (2 : ℕ) := by norm_num
+      _ ≤ 2 ^ (r+1) := pow_le_pow_right₀ (by norm_num) hs
+  have h := eta_integral_enclosure r K
+  dsimp only at h
+  have hfinite : (∫ t : ℝ in Ioi 0, gammaWeight r t * etaPolynomial K (Real.exp (-t))) =
+      (r.factorial : ℝ) * etaTruncation (r+1) K := by
+    rw [eta_integral_eq_finite_sum, etaTruncation]
+    simp_rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    apply Finset.sum_congr rfl
+    intro k _
+    ring
+  rw [hfinite, gamma_zeta_identity (by omega : 1 ≤ r)] at h
+  have hf : (0 : ℝ) < r.factorial := by exact_mod_cast Nat.factorial_pos r
+  change etaTruncation (r+1) K / c ≤ z ∧ z ≤ (etaTruncation (r+1) K + _) / c
+  constructor
+  · apply (div_le_iff₀ hc).mpr
+    apply le_of_mul_le_mul_left _ hf
+    change (r.factorial : ℝ) * etaTruncation (r+1) K ≤ (r.factorial : ℝ) * (z * c)
+    rw [mul_comm z c]
+    simpa [z, c, mul_assoc, mul_left_comm] using h.1
+  · apply (le_div_iff₀ hc).mpr
+    apply le_of_mul_le_mul_left _ hf
+    change (r.factorial : ℝ) * (z * c) ≤
+      (r.factorial : ℝ) * (etaTruncation (r+1) K + (1 / 2 : ℝ)^K)
+    rw [mul_comm z c]
+    simpa [z, c, mul_add, mul_assoc, mul_left_comm] using h.2
+
 end A335319
