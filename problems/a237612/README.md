@@ -31,3 +31,13 @@ ranks needed for the multiplier bounds. A general lower bound of n + 1
 for the nth prime handles all but 69 of these inequalities. The
 largest count checkpoint and the full runtime need benchmarking.
 The unbounded tail remains open.
+
+The [generator](generate.py) emits prime-count equalities at both the
+witness products and all 1,000 prime ranks. It checks the b-file witness
+bounds and square identities before emitting the Lean source. Lean
+verified the prefilter and the final count block from 3,852,000 through
+3,853,304.
+
+```sh
+scripts/capped.sh python3 problems/a237612/generate.py b237612.txt > oeis-a237612.R1.H1.lean
+```

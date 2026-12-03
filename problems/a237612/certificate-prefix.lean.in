@@ -1,0 +1,92 @@
+import OMAReductions.R_oeis_a237612_R1
+
+
+private def fastFactorial : ℕ := FACTORIAL_LITERAL
+
+private def smallPrimorial : ℕ := 6469693230
+
+private def quickPrime (x : ℕ) : Bool :=
+  if x < 1963 then decide x.Prime else (Nat.gcd x smallPrimorial == 1) && (Nat.gcd x fastFactorial == 1)
+
+private def countBlock (lo : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => countBlock lo n + (quickPrime (lo + n)).toNat
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+private theorem fastFactorial_eq : fastFactorial = Nat.factorial 1962 := by decide
+
+private theorem smallPrimorial_dvd : smallPrimorial ∣ fastFactorial := by decide
+
+private theorem quickPrime_eq (x : ℕ) (hx : x ≤ 3853304) :
+    quickPrime x = decide x.Prime := by
+  unfold quickPrime
+  split
+  · rfl
+  next hlarge =>
+    have hdvdGcd : Nat.gcd x smallPrimorial ∣ Nat.gcd x fastFactorial :=
+      Nat.dvd_gcd (Nat.gcd_dvd_left _ _) ((Nat.gcd_dvd_right _ _).trans smallPrimorial_dvd)
+    rw [fastFactorial_eq] at hdvdGcd ⊢
+    by_cases hp : x.Prime
+    · have hnot : ¬ x ∣ Nat.factorial 1962 :=
+        fun hd => hlarge (by have := hp.dvd_factorial.mp hd; omega)
+      have hc := hp.coprime_iff_not_dvd.mpr hnot
+      have he : Nat.gcd x (Nat.factorial 1962) = 1 := hc
+      rw [he] at hdvdGcd
+      have hs := Nat.dvd_one.mp hdvdGcd
+      simp [hp, hs, show Nat.gcd x (Nat.factorial 1962) = 1 from hc]
+    · have hxpos : 0 < x := by omega
+      have hmin := Nat.minFac_sq_le_self hxpos hp
+      have hle : x.minFac ≤ 1962 := by
+        by_contra! h
+        have hsq : 1963 ^ 2 ≤ x.minFac ^ 2 := Nat.pow_le_pow_left h 2
+        omega
+      have hprime := Nat.minFac_prime (show x ≠ 1 by omega)
+      have hdvd := Nat.dvd_factorial hprime.pos hle
+      have hne : Nat.gcd x (Nat.factorial 1962) ≠ 1 := by
+        intro he
+        have hd := Nat.dvd_gcd (Nat.minFac_dvd x) hdvd
+        rw [he] at hd
+        have h1 := Nat.dvd_one.mp hd
+        exact hprime.ne_one h1
+      simp [hp, hne]
+
+private theorem countBlock_eq (lo len : ℕ) (h : lo + len ≤ 3853305) :
+    Nat.primeCounting' (lo + len) = Nat.primeCounting' lo + countBlock lo len := by
+  induction len with
+  | zero => simp [countBlock]
+  | succ len ih =>
+    have hbound : lo + len ≤ 3853304 := by omega
+    rw [Nat.add_succ, Nat.primeCounting', Nat.count_succ]
+    change Nat.primeCounting' (lo + len) + (if Nat.Prime (lo + len) then 1 else 0) = _
+    rw [ih (by omega), countBlock, quickPrime_eq _ hbound, Nat.add_assoc]
+    by_cases hp : Nat.Prime (lo + len) <;> simp [hp, Nat.primeCounting']
+
+private theorem step {lo hi a b : ℕ}
+    (prev : Nat.primeCounting' lo = a)
+    (check : lo ≤ hi ∧ hi ≤ 3853305 ∧ a + countBlock lo (hi - lo) = b) :
+    Nat.primeCounting' hi = b := by
+  obtain ⟨hle, hhi, hv⟩ := check
+  have he : lo + (hi - lo) = hi := by omega
+  have h := countBlock_eq lo (hi - lo) (by omega)
+  rw [he, prev, hv] at h
+  exact h
+
+open OMA.S_oeis_a237612
+
+private def claim (n : ℕ) : Prop :=
+  ∃ k : ℕ, 0 < k ∧ k < pr n ∧ IsSquare (Nat.primeCounting (k * n))
+
+private theorem w (n k root : ℕ) {p rank endpoint c : ℕ}
+    (hr : Nat.primeCounting' p = rank) (hc : Nat.primeCounting' endpoint = c)
+    (check : 0 < k ∧ k < p ∧ p ≤ 3853304 ∧ quickPrime p = true ∧ rank = n - 1 ∧
+      k * n + 1 = endpoint ∧ c = root * root) : claim n := by
+  obtain ⟨hk, hkp, hbound, hp, hn, he, hs⟩ := check
+  rw [quickPrime_eq _ hbound] at hp
+  have hnth : Nat.nth Nat.Prime (Nat.primeCounting' p) = p :=
+    Nat.nth_count (of_decide_eq_true hp : p.Prime)
+  rw [hr, hn] at hnth
+  have hc' : Nat.primeCounting (k * n) = c := by
+    change Nat.primeCounting' (k * n + 1) = c
+    rwa [he]
+  exact ⟨k, hk, hkp.trans_eq hnth.symm, root, hc'.trans hs⟩

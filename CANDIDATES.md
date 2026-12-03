@@ -8,7 +8,6 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| A237612 R1.H1 | Square prime-count witnesses through 1,000 | 2026-12-03 09:31 | Shared counts with a small-prime prefilter before the factorial gcd. [Screen](problems/a237612/README.md) | One generated file, subject to runtime benchmark |
 
 ## Leads to screen
 
