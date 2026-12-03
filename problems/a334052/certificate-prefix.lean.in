@@ -1,0 +1,58 @@
+import OMAReductions.R_oeis_a334052_R1
+
+/-! A bitset certificate for the bounded greedy recurrence of OEIS A334052. -/
+
+namespace A334052Finite
+
+private def slice (bits first width : Nat) : Nat :=
+  (bits >>> first) % (2 ^ width)
+
+private theorem testBit_slice (bits first width index : Nat) (h : index < width) :
+    (slice bits first width).testBit index = bits.testBit (first + index) := by
+  simp [slice, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight, h]
+
+private def hits (bits target : Nat) : Nat :=
+  bits &&& (bits >>> target)
+
+private theorem testBit_hits (bits target index : Nat) :
+    (hits bits target).testBit index =
+      (bits.testBit index && bits.testBit (index + target)) := by
+  simp [hits, Nat.testBit_shiftRight, Nat.add_comm]
+
+/-- A zero slice excludes the two prefix coordinates of any candidate in the
+checked interval. The mask is indexed from the section's base coordinate. -/
+private theorem exclude_hit
+    {bits target first width index : Nat}
+    (zero : slice (hits bits target) first width = 0)
+    (lo : first ≤ index) (hi : index < first + width)
+    (start : bits.testBit index = true) (ending : bits.testBit (index + target) = true) :
+    False := by
+  have within : index - first < width := by omega
+  have tested := testBit_slice (hits bits target) first width (index - first) within
+  rw [zero, show first + (index - first) = index by omega, testBit_hits, start, ending] at tested
+  simp at tested
+
+/-- The mask includes its right halo, so an endpoint may be outside the
+checked start interval while still lying in the same mask. -/
+private theorem exclude_prefix_pair
+    {sums : Nat → Nat} {bits base target first width start ending : Nat}
+    (zero : slice (hits bits target) first width = 0)
+    (lo : base + first ≤ sums start) (hi : sums start < base + first + width)
+    (sum : sums ending = sums start + target)
+    (startMarked : bits.testBit (sums start - base) = true)
+    (endMarked : bits.testBit (sums ending - base) = true) :
+    False := by
+  apply exclude_hit zero (index := sums start - base) (by omega) (by omega) startMarked
+  rwa [show sums start - base + target = sums ending - base by omega]
+
+/-- Adding a prefix coordinate preserves every marked bit. -/
+private theorem marked_insert {bits coordinate index : Nat}
+    (h : bits.testBit index = true) :
+    (bits ||| (1 <<< coordinate)).testBit index = true := by
+  simp [h]
+
+private theorem marked_new (bits coordinate : Nat) :
+    (bits ||| (1 <<< coordinate)).testBit coordinate = true := by
+  simp [Nat.testBit_shiftLeft]
+
+end A334052Finite
