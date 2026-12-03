@@ -571,3 +571,15 @@ For example, generate the term-3,500 to term-5,000 child with
 `python3 problems/a381616/generate_short_segment.py 3500 5000 oeis-a381616.R1.H1.R1.H2.R1.H2.R1 OUTPUT`.
 The child ending at term 10,800 uses `--outgoing-deltas`, and
 the final child starting there uses `--incoming-deltas`.
+
+The checked first child can be reproduced byte for byte with
+`generate_first_segment.py --source` pointing at
+`problems/a381616` from commit `544c376c`. For example, extract
+that directory with `git archive 544c376c problems/a381616`
+into a scratch directory, then run
+`python3 problems/a381616/generate_first_segment.py --source SCRATCH/problems/a381616 OUTPUT`.
+The reproduced SHA-256 matches the linted source above.
+
+The 6,500-, 8,000-, and 9,500-term child checks are queued locally.
+The queue starts them as the running checks finish, with at most
+four 7 GiB checks active at once.
