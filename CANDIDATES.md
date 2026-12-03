@@ -8,7 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| *(empty)* | | | | |
+| A257497 R1.H1 | One or two twin-prime and pentagonal representations for each index through 3,000 | 2026-12-03 07:29 | [Exact witness screen](problems/a257497/README.md), finite cardinality bounds and shared prime certificates | Medium |
 
 ## Leads to screen
 
@@ -16,6 +16,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
+| A248044 R1.H1 | [All 500 witnesses verified independently](problems/a248044/README.md). Prime counting up to 419,500 needs a shared certificate within the checker limits. |
 | A284516 | Every intrinsically possible number occurs in the digit-gap sequence | [Statement PR #149826](https://github.com/lefttosolve2/open-math-agents/pull/149826) is open and admits the impossible term 20. Requiring a following nonzero digit repairs the domain. The [exhaustive 7,828,624-state check and recurrence argument](problems/a284516/README.md) prove coverage of that repaired domain. The statement correction and Lean certification remain pending. |
 
 
