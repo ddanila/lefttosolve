@@ -516,10 +516,14 @@ theorem initial_sound (depth limit : ℕ) : ReplayState.initial.Sound depth limi
     cases depth <;> simp [lastAt, DeadlineTree.lookup]
   simpa only [ReplayState.initial, he] using lastFactors_empty
 
+theorem build_length (n : ℕ) : (build n).length = n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [build, List.length_cons, ih]
+
 /-- Process the first candidate with an expired deadline, if one exists. -/
-def ReplayState.step (depth limit : ℕ) (factor : ℕ → List ℕ) (state : ReplayState) :
-    Option (Bool × ReplayState) :=
-  let time := state.history.length
+def ReplayState.step (depth limit : ℕ) (factor : ℕ → List ℕ) (time : ℕ)
+    (state : ReplayState) : Option (Bool × ReplayState) :=
   let i := state.deadlines.first depth time
   if i < 2 ^ depth then
     let m := i + 1
@@ -535,18 +539,20 @@ def ReplayState.step (depth limit : ℕ) (factor : ℕ → List ℕ) (state : Re
 
 theorem ReplayState.step_sound {depth limit n : ℕ} {factor : ℕ → List ℕ}
     {state next : ReplayState} {taken : Bool} (sound : state.Sound depth limit n)
-    (ht : state.history.length < limit) (hf : ∀ m, 0 < m → m ≤ 2 ^ depth → Factors m (factor m))
-    (step : state.step depth limit factor = some (taken, next)) :
+    (ht : n < limit) (hf : ∀ m, 0 < m → m ≤ 2 ^ depth → Factors m (factor m))
+    (step : state.step depth limit factor n = some (taken, next)) :
     next.Sound depth limit (if taken then n + 1 else n) := by
   obtain ⟨history, valid, last⟩ := sound
+  have hlen : state.history.length = n := history ▸ build_length n
+  have htHistory := hlen.symm ▸ ht
   let i := state.deadlines.first depth state.history.length
-  have hs : state.step depth limit factor = _ := step
+  have hs : state.step depth limit factor state.history.length = some (taken, next) := by simpa only [hlen] using step
   unfold ReplayState.step at hs
   change (if i < 2 ^ depth then _ else none) = some (taken, next) at hs
   split at hs
   · rename_i hi
     have factors := hf (i + 1) (by omega) (by omega)
-    have unused := valid.first_unused ht hi
+    have unused := valid.first_unused htHistory hi
     dsimp only at hs
     split at hs
     · rename_i p hp
@@ -576,8 +582,8 @@ def ReplayState.run (depth limit : ℕ) (factor : ℕ → List ℕ) :
     ℕ → ℕ → ReplayState → ℕ × ReplayState
   | 0, n, state => (n, state)
   | fuel + 1, n, state =>
-    if state.history.length < limit then
-      match state.step depth limit factor with
+    if n < limit then
+      match state.step depth limit factor n with
       | none => (n, state)
       | some (taken, next) => run depth limit factor fuel (if taken then n + 1 else n) next
     else (n, state)
@@ -598,10 +604,13 @@ theorem ReplayState.run_sound {depth limit : ℕ} {factor : ℕ → List ℕ}
       · exact ih _ _ (step_sound sound ht hf (by assumption))
     · exact sound
 
-theorem build_length (n : ℕ) : (build n).length = n := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [build, List.length_cons, ih]
+theorem ReplayState.checkpoint {depth limit fuel n nextIndex : ℕ} {factor : ℕ → List ℕ}
+    {state next : ReplayState}
+    (hf : ∀ m, 0 < m → m ≤ 2 ^ depth → Factors m (factor m))
+    (sound : state.Sound depth limit n)
+    (computed : state.run depth limit factor fuel n = (nextIndex, next)) :
+    next.Sound depth limit nextIndex := by
+  simpa only [computed] using run_sound hf fuel n state sound
 
 theorem term_of_build {j n : ℕ} (hj : 0 < j) (hn : j ≤ n) :
     (build n).getD (n - j) 0 = A j := by

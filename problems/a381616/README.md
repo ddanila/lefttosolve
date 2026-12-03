@@ -80,3 +80,12 @@ for the final index and the list of failed witness rows. Direct
 `run-modules.sh`, the smoke command took 15.90 seconds and peaked at
 7,688,784 KiB RSS, so the full computation needs smaller checked
 checkpoints and a more compact representation.
+
+The runner now uses its verified greedy index as the clock, so a replay
+step no longer traverses the history to count its terms. The 1,000-step
+kernel smoke test still used 7,687,972 KiB peak RSS in 16.69 seconds.
+Checking the definitions and proofs alone used 6,675,152 KiB in 7.15
+seconds with the same capped wrapper. The clock change removes repeated
+traversals, but the measurement points to checkpointing for memory.
+The checked checkpoint lemma propagates soundness across a supplied
+equality between a bounded replay and a concrete next state.
