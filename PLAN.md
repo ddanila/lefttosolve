@@ -82,7 +82,7 @@ Nothing.
 
 ## In progress
 
-**A334052 R1.H1 — certify positive greedy offsets through 155,724.** Started: 2026-12-03 22:08 UTC. Box ends: 2026-12-04 22:08 UTC. Half-time answer: yes, the official checker accepted the reduction `oeis-a334052.R1.H1.R1`, and its four leaves `R1.H1.R1.H1` through `R1.H1.R1.H4` all passed capped kernel replay within 30 minutes per file. [Notes](problems/a334052/README.md). The four official leaf checks are running.
+**A334052 R1.H1 — certify positive greedy offsets through 155,724.** Started: 2026-12-03 22:08 UTC. Box ends: 2026-12-04 22:08 UTC. Half-time answer: yes, the official checker accepted the reduction `oeis-a334052.R1.H1.R1`, and its four leaves `R1.H1.R1.H1` through `R1.H1.R1.H4` all passed capped kernel replay within 30 minutes per file. [Notes](problems/a334052/README.md). The official checker accepted H4 in 20 minutes 10 seconds. Official checks for H1–H3 are still running.
 
 Use this form for the one problem in progress:
 
