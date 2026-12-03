@@ -187,3 +187,15 @@ passed the official checker using the small-factorial test below 1,963.
 The generator reproduces its exact bytes with
 `4 --wheel --h4-part 2 --small-gcd`. Both H4 subproofs now have
 accepted local verdicts.
+
+The earlier rank-only run with direct primality tests below 1,963
+was OOM-killed after 4 minutes 24.333 seconds, at 7 GiB. It used the
+same official checker command on a 16943-byte file and exited 143.
+The small-factorial version passed. With that same change, the
+[first 250-index range](../../proofs/oeis-a237612.R1.H1.R1.H1.R1.H1.lean)
+passed in 35.237 seconds with a scoped peak of 1.3 GiB. The checked
+bytes reproduce with `1 --subrange 1 --wheel --small-gcd`.
+
+A direct 371,679-byte certificate is now running against the original
+finite target, with the same small-factorial and modulo-30 tests.
+Regenerate it with `1 --direct --wheel --small-gcd`.

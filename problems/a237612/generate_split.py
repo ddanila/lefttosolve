@@ -52,10 +52,12 @@ def witness_call(n, witness, anchored):
     return f"w {n} {k} {root} c{p} {count} (by decide)"
 
 
-def emit_small_cases(witnesses, subrange=None):
+def emit_small_cases(witnesses, subrange=None, direct=False):
     start = (subrange - 1) * 250 + 1 if subrange else 1
     end = subrange * 250 if subrange else END
-    print(f"private def eligible (n : ℕ) : Prop := n ∉ {MIDDLE_SET} ∧ n ≠ {LAST}")
+    case_goal = "claim n" if direct else "eligible n → claim n"
+    if not direct:
+        print(f"private def eligible (n : ℕ) : Prop := n ∉ {MIDDLE_SET} ∧ n ≠ {LAST}")
     starts = list(range(start, end + 1, CASE_BLOCK))
     for block, first in enumerate(starts):
         last = min(first + CASE_BLOCK - 1, end)
@@ -63,11 +65,12 @@ def emit_small_cases(witnesses, subrange=None):
 set_option maxRecDepth 32768 in
 set_option maxHeartbeats 0 in
 private theorem block{block} (n : ℕ) (hl : {first} ≤ n) (hu : n ≤ {last}) :
-    eligible n → claim n := by
+    {case_goal} := by
   interval_cases n""")
         for n in range(first, last + 1):
             if n in witnesses:
-                print(f"  · intro _; exact {witness_call(n, witnesses[n], False)}")
+                intro = "" if direct else "intro _; "
+                print(f"  · {intro}exact {witness_call(n, witnesses[n], False)}")
             else:
                 print("  · simp [eligible]")
 
@@ -78,16 +81,19 @@ private theorem block{block} (n : ℕ) (hl : {first} ≤ n) (hu : n ≤ {last}) 
         print(f"""
 private theorem g{group} (n b : ℕ) (hb : {first} ≤ b) (hu : b ≤ {last})
     (hl : {CASE_BLOCK} * b + {start} ≤ n) (hh : n ≤ {CASE_BLOCK} * b + {start + CASE_BLOCK - 1}) :
-    eligible n → claim n := by
+    {case_goal} := by
   interval_cases b""")
         for block in range(first, last + 1):
             print(f"  · exact block{block} n (by omega) (by omega)")
 
     target = f"{MODULE}_H1_R1.H{subrange}" if subrange else f"{MODULE}.H1"
+    if direct:
+        target = "OMA.R_oeis_a237612_R1.H1"
     print(f"\ntheorem OMA.solution : {target} := by")
-    if subrange is None or subrange == 4:
+    if not direct and (subrange is None or subrange == 4):
         print(f"  refine ⟨c{ANCHORS[1]}, ?_⟩")
-    print(f"""  intro n hn hmax hm he
+    arguments = "" if direct else " hm he"
+    print(f"""  intro n hn hmax{arguments}
   change claim n
   let b := (n - {start}) / {CASE_BLOCK}
   let g := b / {GROUP_SIZE}
@@ -100,10 +106,11 @@ private theorem g{group} (n b : ℕ) (hb : {first} ≤ b) (hu : b ≤ {last})
   clear_value g b
   interval_cases g""")
     for group in range(group_count):
-        print(f"  · exact g{group} n b (by omega) (by omega) hlo hhi ⟨hm, he⟩")
+        eligibility = "" if direct else " ⟨hm, he⟩"
+        print(f"  · exact g{group} n b (by omega) (by omega) hlo hhi{eligibility}")
 
 
-def main(source, step, subrange=None, count_mode="plain", h4_part=None, small_gcd=False):
+def main(source, step, subrange=None, count_mode="plain", h4_part=None, small_gcd=False, direct=False):
     sys.set_int_max_str_digits(0)
     witnesses, counts = witness_data(source)
     parts = (
@@ -115,16 +122,20 @@ def main(source, step, subrange=None, count_mode="plain", h4_part=None, small_gc
     lo = ANCHORS[step - 1]
     hi = ANCHORS[step] if step < 4 else LIMIT + 1
     selected = {n: witnesses[n] for n in sorted(parts[step - 1])}
+    if direct:
+        selected = witnesses
+        lo, hi = 0, LIMIT + 1
     if not all(lo < endpoint <= hi for _, _, _, endpoint in selected.values()):
         raise ValueError(f"Witness outside the count segment for H{step}")
     if subrange:
         selected = {n: w for n, w in selected.items() if (subrange - 1) * 250 < n <= subrange * 250}
     template = Path(__file__).with_name("certificate-prefix.lean.in").read_text()
-    template = template.replace(
-        "import OMAReductions.R_oeis_a237612_R1",
-        "import OMAReductions.R_oeis_a237612_R1_H1_R1",
-        1,
-    )
+    if not direct:
+        template = template.replace(
+            "import OMAReductions.R_oeis_a237612_R1",
+            "import OMAReductions.R_oeis_a237612_R1_H1_R1",
+            1,
+        )
     if subrange:
         template = template.replace(
             "import OMAReductions.R_oeis_a237612_R1_H1_R1",
@@ -173,7 +184,7 @@ def main(source, step, subrange=None, count_mode="plain", h4_part=None, small_gc
         emit_checkpoints(counts, rank_targets | count_targets, count_mode=count_mode)
 
     if step == 1:
-        emit_small_cases(selected, subrange)
+        emit_small_cases(selected, subrange, direct)
     elif step == 2:
         print(f"""
 theorem OMA.solution : {MODULE}.H2 := by
@@ -203,9 +214,12 @@ if __name__ == "__main__":
     parser.set_defaults(count_mode="plain")
     parser.add_argument("--h4-part", type=int, choices=(1, 2))
     parser.add_argument("--small-gcd", action="store_true")
+    parser.add_argument("--direct", action="store_true")
     args = parser.parse_args()
     if args.subrange and args.step != 1:
         parser.error("--subrange is available only for step 1")
     if args.h4_part and args.step != 4:
         parser.error("--h4-part is available only for step 4")
-    main(args.bfile, args.step, args.subrange, args.count_mode, args.h4_part, args.small_gcd)
+    if args.direct and (args.step != 1 or args.subrange or args.h4_part):
+        parser.error("--direct requires step 1 without a subrange")
+    main(args.bfile, args.step, args.subrange, args.count_mode, args.h4_part, args.small_gcd, args.direct)
