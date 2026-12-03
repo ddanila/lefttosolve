@@ -119,3 +119,7 @@ quarter-radius exponent bounds. To check both fragments together,
 append `CoefficientCheck.lean` after `PolynomialTail.lean`, omitting
 the second import. `PolynomialTail.lean` also transfers a uniform bound
 on the finite sums of local errors to the limiting relative product error.
+
+`ZetaTail.lean` checks the real zeta Euler products, removes the
+prime factors below 128, and combines the tail products with integer
+exponents.
