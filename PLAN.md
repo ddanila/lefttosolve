@@ -35,6 +35,8 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [A259915 R1.H1](problems/a259915/README.md) | proof [#186862](https://github.com/lefttosolve2/open-math-agents/pull/186862) | `a616c444f6` | 1 | None recorded | Pull request head matches the fork. No workflow run on this head as of 2026-12-03 16:35 UTC. |
 | [A332018 R1.H1](problems/a332018/README.md) | proof [#186877](https://github.com/lefttosolve2/open-math-agents/pull/186877) | `9e736bd90a` (fork `fc87e96aec`) | 1 | None recorded | The original workflow failed to start and created no jobs. Await the refreshed head. |
 
+| [A350400 R1.H1](problems/a350400/README.md) | reduction [#187136](https://github.com/lefttosolve2/open-math-agents/pull/187136) | fork `ea655bff63` | 0 | None recorded | Await the merger verdict. Eight dependent submission watchers are running. |
+
 Staged submissions whose watchers file them at the merge. `status.py --todo` lists missing watchers:
 
 | Problem | Staged file | Waiting for |
@@ -77,7 +79,6 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 | `oeis-a237712.R1.H1` | [`proofs/oeis-a237712.R1.H1.lean`](proofs/oeis-a237712.R1.H1.lean) | reduction #137179 | `oma/oeis-a237712.R1.H1-proof` at `0f7900e120` | [Checker notes](problems/a237712/README.md) |
 | `oeis-a237612.R1.H1` | [`proofs/oeis-a237612.R1.H1.lean`](proofs/oeis-a237612.R1.H1.lean) | reduction #139413 | `oma/oeis-a237612.R1.H1-proof` at `66962b9aa2` | [Checker notes](problems/a237612/README.md) |
 | `oeis-a236442.R1.H1` | [`proofs/oeis-a236442.R1.H1.lean`](proofs/oeis-a236442.R1.H1.lean) | reduction #139135 | `oma/oeis-a236442.R1.H1-proof` at `cfc1ac7c09` | [Checker notes](problems/a236442/README.md) |
-| `oeis-a350400.R1.H1.R1` | [Four-range reduction](reductions/oeis-a350400.R1.H1.R1.lean) | reduction #141283 | `oma/oeis-a350400.R1.H1.R1-reduction` at `ea655bff63` | Watcher retrying PR creation. The first two range proofs are accepted locally. |
 | `oeis-a252668.R1.H1.R1` | [Four-range reduction](reductions/oeis-a252668.R1.H1.R1.lean) | reduction #140718 | `oma/oeis-a252668.R1.H1.R1-reduction` at `366bac2e16` | Watcher running. All four proof files are accepted locally. |
 | `oeis-a381616.R1.H1.R1` | [Prefix reduction](reductions/oeis-a381616.R1.H1.R1.lean) | reduction #140653 | `oma/oeis-a381616.R1.H1.R1-reduction` at `dc960a6591` | Official checker accepted the root. GitHub rate-limited pull request creation, and the watcher is retrying. All eight child proofs passed capped Lean checks. |
 
