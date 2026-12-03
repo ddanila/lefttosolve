@@ -1,0 +1,5 @@
+# A386928 rank screen
+
+PARI/GP 2.17.3 began each curve with `ellinit([0,0,0,n,n])` and ran `ellrank` at its default effort. Both returned bounds agreed with the stated rank for every `n = 29,…,87`. There were 19 rank-zero curves, 33 rank-one curves, and seven rank-two curves. PARI's `ellrank` bounds use 2-descent and the 2-part of the Cassels pairing. Their agreement gives the algebraic rank without assuming Birch and Swinnerton-Dyer. [PARI/GP manual](https://pari.math.u-bordeaux.fr/dochtml/html/Elliptic_curves.html#ellrank)
+
+Run `gp -q -f problems/a386928/rank-screen.gp` to print the curve index, lower bound, upper bound and Cassels invariant. The merged reduction already gives formal lower bounds. Its three remaining steps need Lean certificates for the corresponding upper bounds, and this computation supplies numerical evidence for those bounds. [Merged reduction file](https://github.com/lefttosolve2/open-math-agents/blob/03274779dc11f8c83255046bb0e4b95d99ebd3ad/reductions/oeis-a386928.R1.lean)
