@@ -1,0 +1,7 @@
+# A255617
+
+The [merged statement](https://github.com/lefttosolve2/open-math-agents/pull/68562) asks whether every even value at most p has appeared before 2p for each prime p from 11 onward. This is equivalent to the original formulation with the smallest late even value, because the Yellowstone sequence is a permutation of the positive integers. [OEIS](https://oeis.org/A255617) · [Permutation theorem](https://cs.uwaterloo.ca/journals/JIS/VOL18/Sloane/sloane9.html)
+
+Suppose 2p appears with an even term two positions earlier. Every as-yet unused even value v < 2p shares a factor with that earlier term. Thus v must share an odd prime factor with the immediately preceding term, or it would have been chosen instead of 2p. In particular, if the preceding term has no prime factor at most p/2 then every even value at most p has already appeared. The even two-back condition follows whenever 2p is the first multiple of p, since its common factor with the term two places earlier must then be 2. These are sufficient local conditions. The permutation theorem does not show that they hold at all required positions.
+
+Direct greedy generation of 6,000 terms included every integer through 2,800. For all 218 primes from 11 through 1,399 this captured 2p and every smaller positive even value, so the late minimum was determined exactly. There were 144 positive late minima, all greater than p. The earlier [reduction PR](https://github.com/lefttosolve2/open-math-agents/pull/140511) closed.
