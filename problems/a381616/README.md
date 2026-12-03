@@ -307,3 +307,22 @@ in 10.07 and 13.19 seconds respectively. The full pool and a separate
 7 GiB cap as `lts-a381616-prefix-prime-pool.service` and
 `lts-a381616-prefix-reconstruction.service`. The latter still assumes
 the compact profile from the first child of the proposed split.
+
+A saved state can now be certified from its history alone. Lean
+checks the tree shape and cached minima, protects every used value,
+and requires each live deadline for an unused value to be supported
+by a last prime-factor occurrence. The history index tracks used
+values and last positions, and its append lemma permits bounded
+construction. This verifier kernel-checked the term-25 snapshot
+assuming only that its history was greedy. All five numerical guards
+also passed on the saved state at term 6,000.
+
+The full prime pool through 57,349 passed its capped Lean run in
+67.65 seconds. The 217,966-byte `PrefixFullReconstruction.lean`
+attempt to reconstruct in one kernel computation was killed under
+the cap after 92.54 seconds with 13,296,784 KiB peak RSS. The full
+344,268-byte three-queue H1 file also timed out at 1,800 seconds
+with exit 124. The timeout wrapper did not capture Lean's peak RSS.
+A separate 204,139-byte replay to the exact 6,000-term boundary is
+running as `lts-a381616-prefix-replay.service`. This checks the
+replay needed by the first child of the compact split.

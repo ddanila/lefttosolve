@@ -1147,6 +1147,188 @@ theorem LaneReplayState.run_sound {depth limit : ℕ} {factor : ℕ → List ℕ
       · exact ih _ _ (step_sound sound ht hf (by assumption))
     · exact sound
 
+/-- Verify a saved tree's minima and check every nonzero leaf. -/
+def DeadlineTree.checkLeaves (check : ℕ → ℕ → Bool) : ℕ → ℕ → DeadlineTree → Bool
+  | depth, start, .uniform due =>
+      due == 0 || (depth == 0 && check start due)
+  | 0, _, .split _ _ _ => false
+  | depth + 1, start, .split due left right =>
+      due == min left.least right.least && left.checkLeaves check depth start &&
+        right.checkLeaves check depth (start + 2 ^ depth)
+
+theorem DeadlineTree.checkLeaves_sound {check : ℕ → ℕ → Bool} {depth start : ℕ}
+    {tree : DeadlineTree} (checked : tree.checkLeaves check depth start = true) :
+    tree.Valid depth ∧
+      ∀ i < 2 ^ depth, tree.lookup depth i = 0 ∨ check (start + i) (tree.lookup depth i) = true := by
+  induction depth generalizing start tree with
+  | zero =>
+    cases tree with
+    | uniform due =>
+      have h : due = 0 ∨ check start due = true := by simpa [checkLeaves] using checked
+      refine ⟨trivial, fun i hi => ?_⟩
+      have hz : i = 0 := by simpa using hi
+      simpa [hz, lookup] using h
+    | split => simp [checkLeaves] at checked
+  | succ depth ih =>
+    cases tree with
+    | uniform due =>
+      have hz : due = 0 := by simpa [checkLeaves] using checked
+      exact ⟨trivial, fun i _ => Or.inl (by simpa [lookup] using hz)⟩
+    | split due left right =>
+      simp only [checkLeaves, Bool.and_eq_true, beq_iff_eq] at checked
+      obtain ⟨⟨minimum, hl⟩, hr⟩ := checked
+      obtain ⟨vl, fl⟩ := ih hl
+      obtain ⟨vr, fr⟩ := ih hr
+      refine ⟨⟨minimum, vl, vr⟩, fun i hi => ?_⟩
+      by_cases h : i < 2 ^ depth
+      · simpa only [lookup, if_pos h] using fl i h
+      · rw [lookup, if_neg h]
+        have inside : i - 2 ^ depth < 2 ^ depth := by rw [pow_succ] at hi; omega
+        have offset : start + 2 ^ depth + (i - 2 ^ depth) = start + i := by omega
+        simpa only [offset] using fr (i - 2 ^ depth) inside
+
+def checkSavedDeadline (time : ℕ) (used : ℕ → Bool) (last : ℕ → ℕ)
+    (factor : ℕ → List ℕ) (m due : ℕ) : Bool :=
+  decide (due ≤ time) || used m ||
+    (factor m).any (fun p => last p != 0 && due ≤ last p + m)
+
+theorem savedDeadline_sound {history : List ℕ} {used : ℕ → Bool} {last : ℕ → ℕ}
+    {factor : ℕ → List ℕ} {m due : ℕ}
+    (usedSound : ∀ k, used k = true → k ∈ history) (lastValid : LastFactors history last)
+    (factors : Factors m (factor m))
+    (checked : checkSavedDeadline history.length used last factor m due = true) :
+    m ∈ history ∨ BlockedUntil history m due := by
+  simp only [checkSavedDeadline, Bool.or_eq_true, decide_eq_true_eq, List.any_eq_true] at checked
+  rcases checked with (expired | usedYes) | ⟨p, mem, ready⟩
+  · right
+    intro newer ht
+    simp only [List.length_append] at ht
+    omega
+  · exact Or.inl (usedSound _ usedYes)
+  · have hp := factors.2 p mem
+    have includes := (factors.mem_iff hp).mp mem
+    have hs : last p ≠ 0 ∧ due ≤ last p + m := by simpa using ready
+    right
+    intro newer ht
+    exact blockedUntil_of_lastFactor lastValid hp includes hs.1 newer (ht.trans_le hs.2)
+
+def savedQueuesProtected (depth limit : ℕ) (history : List ℕ) (trees : LaneTrees) : Bool :=
+  history.all fun m =>
+    let lane := ResidueLane.ofCandidate m
+    let i := lane.index m
+    i < 2 ^ depth && limit ≤ (trees.get lane).lookup depth i
+
+theorem LaneValid.of_saved {depth limit : ℕ} {history : List ℕ} {trees : LaneTrees}
+    {used : ℕ → Bool} {last : ℕ → ℕ} {factor : ℕ → List ℕ}
+    (usedSound : ∀ k, used k = true → k ∈ history) (lastValid : LastFactors history last)
+    (factors : ∀ m, 0 < m → Factors m (factor m))
+    (checks : ∀ lane, (trees.get lane).checkLeaves
+      (fun i d => checkSavedDeadline history.length used last factor (lane.value i) d) depth 0 = true)
+    (checkedUsed : savedQueuesProtected depth limit history trees = true) :
+    LaneValid depth limit history trees := by
+  have sound := fun lane => DeadlineTree.checkLeaves_sound (checks lane)
+  refine ⟨fun lane => (sound lane).1, ?_, ?_⟩
+  · intro lane i hi
+    rcases (sound lane).2 i hi with zero | checked
+    · exact Or.inr (fun newer ht => by rw [zero] at ht; omega)
+    · apply savedDeadline_sound usedSound lastValid (factors _ ?_) (by simpa using checked)
+      cases lane <;> simp [ResidueLane.value]
+  · intro lane i hi used
+    have h := List.all_eq_true.mp checkedUsed (lane.value i) used
+    simp only [ResidueLane.ofCandidate_value, ResidueLane.index_value,
+      Bool.and_eq_true, decide_eq_true_eq] at h
+    exact h.2
+
+structure HistoryIndex where
+  size : ℕ
+  lastPositions : DeadlineTree
+  used : DeadlineTree
+
+def HistoryIndex.contains (depth : ℕ) (index : HistoryIndex) (m : ℕ) : Bool :=
+  lastAt depth index.used m != 0
+
+def HistoryIndex.extend (depth : ℕ) (factor : ℕ → List ℕ) :
+    List ℕ → HistoryIndex → HistoryIndex
+  | [], index => index
+  | m :: history, index =>
+    let tail := extend depth factor history index
+    ⟨tail.size + 1, writeFactors depth (tail.size + 1) (factor m) tail.lastPositions,
+      writeFactors depth 1 [m] tail.used⟩
+
+def indexHistory (depth : ℕ) (factor : ℕ → List ℕ) (history : List ℕ) : HistoryIndex :=
+  HistoryIndex.extend depth factor history ⟨0, .uniform 0, .uniform 0⟩
+
+theorem HistoryIndex.extend_append (depth : ℕ) (factor : ℕ → List ℕ)
+    (newer older : List ℕ) (index : HistoryIndex) :
+    HistoryIndex.extend depth factor (newer ++ older) index =
+      HistoryIndex.extend depth factor newer (HistoryIndex.extend depth factor older index) := by
+  induction newer with
+  | nil => rfl
+  | cons m newer ih => simp only [List.cons_append, HistoryIndex.extend, ih]
+
+theorem indexHistory_append (depth : ℕ) (factor : ℕ → List ℕ)
+    (newer older : List ℕ) :
+    indexHistory depth factor (newer ++ older) =
+      HistoryIndex.extend depth factor newer (indexHistory depth factor older) :=
+  HistoryIndex.extend_append depth factor newer older _
+
+theorem indexHistory_sound {depth : ℕ} {factor : ℕ → List ℕ} {history : List ℕ}
+    (bounds : ∀ m ∈ history, 0 < m ∧ m ≤ 2 ^ depth)
+    (factors : ∀ m, 0 < m → Factors m (factor m)) :
+    let index := indexHistory depth factor history
+    index.size = history.length ∧ LastFactors history (lastAt depth index.lastPositions) ∧
+      ∀ m, index.contains depth m = true ↔ m ∈ history := by
+  induction history with
+  | nil =>
+    refine ⟨rfl, (initial_sound depth 1).2.2, fun m => ?_⟩
+    cases depth <;> simp [HistoryIndex.contains, indexHistory, HistoryIndex.extend, lastAt, DeadlineTree.lookup]
+  | cons m history ih =>
+    have head := bounds m List.mem_cons_self
+    have tailBounds : ∀ a ∈ history, 0 < a ∧ a ≤ 2 ^ depth :=
+      fun a ha => bounds a (List.mem_cons_of_mem _ ha)
+    obtain ⟨size, lastValid, usedValid⟩ := ih tailBounds
+    have mFactors := factors m head.1
+    have factorBounds : ∀ p ∈ factor m, 0 < p ∧ p ≤ 2 ^ depth := by
+      intro p hp
+      have prime := mFactors.2 p hp
+      exact ⟨prime.pos, (Nat.le_of_dvd head.1 ((mFactors.mem_iff prime).mp hp)).trans head.2⟩
+    change ((indexHistory depth factor history).size + 1 = history.length + 1) ∧ _
+    simp only [size, true_and]
+    refine ⟨?_, ?_⟩
+    · change LastFactors (m :: history) (lastAt depth (writeFactors depth
+        ((indexHistory depth factor history).size + 1) (factor m)
+        (indexHistory depth factor history).lastPositions))
+      rw [size]
+      have eq := funext (lastAt_writeFactors
+        (position := history.length + 1) (indexHistory depth factor history).lastPositions factorBounds)
+      exact eq ▸ lastFactors_mark lastValid mFactors
+    · intro a
+      change (lastAt depth (writeFactors depth 1 [m] (indexHistory depth factor history).used) a != 0) = true ↔ _
+      rw [lastAt_writeFactors _ (ps := [m]) (by simpa using head)]
+      by_cases eq : a = m
+      · subst a
+        simp [markFactors]
+      · simpa only [markFactors, List.contains_iff_mem, List.mem_singleton, if_neg eq,
+          List.mem_cons, or_iff_right eq, List.not_mem_nil, if_false, HistoryIndex.contains] using usedValid a
+
+theorem LaneReplayState.sound_of_saved {depth limit n : ℕ} {state : LaneReplayState}
+    {factor : ℕ → List ℕ}
+    (history : state.history = build n)
+    (bounds : ∀ m ∈ state.history, 0 < m ∧ m ≤ 2 ^ (depth + 1))
+    (factors : ∀ m, 0 < m → Factors m (factor m))
+    (lastEq : state.lastPositions = (indexHistory (depth + 1) factor state.history).lastPositions)
+    (checks : ∀ lane, (state.queues.get lane).checkLeaves
+      (fun i d => checkSavedDeadline state.history.length
+        ((indexHistory (depth + 1) factor state.history).contains (depth + 1))
+        (lastAt (depth + 1) state.lastPositions) factor (lane.value i) d) depth 0 = true)
+    (checkedUsed : savedQueuesProtected depth limit state.history state.queues = true) :
+    state.Sound depth limit n := by
+  obtain ⟨_, lastValid, usedValid⟩ := indexHistory_sound bounds factors
+  have indexed : LastFactors state.history (lastAt (depth + 1) state.lastPositions) := by
+    simpa only [lastEq] using lastValid
+  exact ⟨history, LaneValid.of_saved (fun k => (usedValid k).mp) indexed factors checks checkedUsed,
+    indexed⟩
+
 theorem factors_primeFactorsList {m : ℕ} (hm : 0 < m) : Factors m m.primeFactorsList :=
   ⟨Nat.prod_primeFactorsList hm.ne', fun _ => Nat.prime_of_mem_primeFactorsList⟩
 
