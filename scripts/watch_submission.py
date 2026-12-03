@@ -29,6 +29,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import random
 import re
 import shutil
 import subprocess
@@ -405,13 +406,17 @@ class Watcher:
         matches = [pr['number'] for pr in requests if pr['head']['sha'] == head]
         return matches[0] if len(matches) == 1 else None
 
-    def create_pr(self, branch, head, title, body_path, attempts=40, pause=90):
+    def create_pr(self, branch, head, title, body_path, attempts=288, pause=300):
         """Open the pull request for a pushed branch, retrying while GitHub is overloaded.
 
         On 2026-12-03 creation returned HTTP 502 for hours while other people's pull requests went through,
         and nine checked proofs stayed unfiled. Each attempt first asks whether an earlier one created the
         pull request after all. GitHub refuses a second pull request for the same head branch, so a retry
         cannot file a duplicate. The REST and GraphQL routes fail independently, so they take turns.
+
+        The default is a day of attempts five minutes apart, with jitter. GitHub limits one account to about
+        500 content-creating requests an hour, and a dozen watchers retrying every 90 seconds would pass that
+        and get the whole account throttled. When GitHub says it is rate limiting, wait fifteen minutes.
         """
         log = []
         for attempt in range(attempts):
@@ -437,9 +442,12 @@ class Watcher:
             (self.state/'submit-private.log').write_text('\n'.join(log))
             if result.returncode == 0 and created:
                 return int(created.group(created.lastindex or 0))
+            limited = re.search(r'rate limit|abuse|HTTP 429|HTTP 403', result.stdout+result.stderr, re.I)
+            wait = max(pause, 900) if limited and pause else pause*random.uniform(0.8, 1.2)
             self.save('submitting', branch=branch,
-                      reason=f'pull request creation failed {attempt+1} times; retrying every {pause} seconds')
-            time.sleep(pause)
+                      reason=f'pull request creation failed {attempt+1} times; next attempt in {wait:.0f} seconds'
+                      + (' (GitHub is rate limiting this account)' if limited else ''))
+            time.sleep(wait)
         return self.find_created_pr(branch, head)
 
     def fork_merge_base(self, upstream, head):
