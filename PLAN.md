@@ -83,6 +83,8 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
+**A328040 R1.H1 — prove the positive base count at indices 3 through 10,000.** Started: 2026-12-03 19:08 UTC. Box ends: 2026-12-04 19:08 UTC. Half-time answer: pending. [Notes](problems/a328040/README.md). The shared-rotation witness table and the prime half-gap table are ready for Lean verification.
+
 Use this form for the one problem in progress:
 
 > **A…… — one-line state.** Started: 2026-12-02 14:00 UTC. Box ends: 2026-12-03 14:00 UTC. Half-time answer: …. [Notes](problems/…/README.md).
