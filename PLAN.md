@@ -35,7 +35,7 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 
 ## In progress
 
-No local proof is in progress. The Ready queue is empty, so screen the next candidate.
+**A182167 — formalize the counterexample at value 4.** Started: 2026-12-03 03:58 UTC. Box ends: 2026-12-04 03:58 UTC. Half-time answer: the individual matrix-period, residue-counting and density lemmas give a route to one file. [Notes](problems/a182167/README.md).
 
 Use this form for the one problem in progress:
 
