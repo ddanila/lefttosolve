@@ -8,7 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| A399721 R2.H1 | Every start in 1 through 20,000 reaches the required Lucas–Collatz attractor | 2026-12-03 06:43 | [Finite orbit audit](problems/a399721/README.md), fuel 638 and chunked kernel checks | Medium |
+| *(empty)* | | | | |
 
 ## Leads to screen
 

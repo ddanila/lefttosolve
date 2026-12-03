@@ -53,7 +53,7 @@ The checker accepted the [MO 382503 proof](proofs/mo-382503.lean) against statem
 
 ## In progress
 
-No active proof implementation.
+- **A399721 R2.H1 — certify the finite orbit bound.** Started: 2026-12-03 06:44 UTC. Box ends: 2026-12-04 06:44 UTC. Half-time answer: pending. [Notes](problems/a399721/README.md).
 
 Use this form for the one problem in progress:
 

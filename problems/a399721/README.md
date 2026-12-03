@@ -7,3 +7,7 @@ GitHub title and body search found no PR for R2.H1 in any state. The platform re
 An independent integer evaluation chose the largest Lucas index at each greedy subtraction and compared the shifted list with the canonical representation, following the merged definition. It reproduced the first ten map values from OEIS. All 20,000 starting values reached an allowed representative. The destination counts were 7,929 at 2, 8,071 at 23, 1,031 at 5, and 2,969 at 70. The largest stopping time was 638 steps from 16,998. The largest intermediate value across the scan was 52,206,567,026.
 
 The finite obligation has a route to a kernel proof via a fuel-bounded Boolean orbit check with fuel 638 and independently checked chunks of starting values. Greedy search can stop at the current remainder and does not require constructing its entire recursion budget. Checker time is the principal risk. The unbounded frequency obligation remains separate and open.
+
+## Lean certificate
+
+The [proof source](Proof.lean) checks a shorter witness for each start. The scan stops at an allowed attractor or a smaller positive start in the same mod-five basin, which strong induction handles. The independent computation needed at most 586 steps for these shorter witnesses. The Lean proof uses 40 chunks of 500 starts and kernel evaluation. The structural lemmas and a separate 1,000-start kernel check passed. The full certificate and platform checker are running.
