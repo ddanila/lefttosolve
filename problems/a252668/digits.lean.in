@@ -52,27 +52,59 @@ private theorem dvd_odd_part {p m : ℕ} (hp : p.Prime) (hp2 : 2 < p) (hd : p �
   apply hpow.dvd_mul_right.mp
   rwa [he]
 
+private def smallFactorial : ℕ := 39455239697206586511897471180120610571436503407643446275224357528369751562996629334879591940103770870906880000000000000000000
+
+private theorem smallFactorial_eq : smallFactorial = Nat.factorial 83 := by decide
+
+private def testedPrime (p : ℕ) : Bool :=
+  if p ≤ 83 then decide p.Prime else p.gcd smallFactorial == 1
+
+private theorem testedPrime_eq (p : ℕ) (bound : p < 84 ^ 2) : testedPrime p = decide p.Prime := by
+  unfold testedPrime
+  split
+  · rfl
+  next above =>
+    rw [smallFactorial_eq]
+    by_cases hp : p.Prime
+    · have hc : p.gcd (Nat.factorial 83) = 1 := hp.coprime_factorial_of_lt (by omega)
+      simp [hc, hp]
+    · have hsq := Nat.minFac_sq_le_self (by omega : 0 < p) hp
+      have hle : p.minFac ≤ 83 := by
+        by_contra! h
+        have hm : 84 ^ 2 ≤ p.minFac ^ 2 := Nat.pow_le_pow_left (by omega) 2
+        omega
+      have hprime := Nat.minFac_prime (by omega : p ≠ 1)
+      have hn : p.gcd (Nat.factorial 83) ≠ 1 := by
+        intro e
+        have h := Nat.dvd_gcd (Nat.minFac_dvd p) (Nat.dvd_factorial hprime.pos hle)
+        rw [e] at h
+        exact hprime.ne_one (Nat.dvd_one.mp h)
+      simp [hn, hp]
+
 private def primeStep (p q : ℕ) : Bool :=
-  decide (p < q ∧ q.Prime) &&
-    (List.range (q - p - 1)).all (fun j => decide (¬ (p + 1 + j).Prime))
+  (decide (p < q ∧ q < 84 ^ 2) && testedPrime q) &&
+    (List.range (q - p - 1)).all (fun j => !testedPrime (p + 1 + j))
 
 private theorem primeStep_sound {i p q : ℕ} (prev : Nat.nth Nat.Prime i = p)
     (checked : primeStep p q = true) : Nat.nth Nat.Prime (i + 1) = q := by
   obtain ⟨step, gap⟩ := Bool.and_eq_true_iff.mp checked
-  obtain ⟨hpq, hq⟩ := of_decide_eq_true step
+  obtain ⟨bounds, hq⟩ := Bool.and_eq_true_iff.mp step
+  obtain ⟨hpq, hbound⟩ := of_decide_eq_true bounds
+  rw [testedPrime_eq q hbound] at hq
   have hlt : p < Nat.nth Nat.Prime (i + 1) := by
     rw [← prev]
     exact Nat.nth_strictMono Nat.infinite_setOfPred_prime (Nat.lt_succ_self _)
   apply le_antisymm
   · by_contra! h
-    have bad := Nat.le_nth_of_lt_nth_succ h hq
+    have bad := Nat.le_nth_of_lt_nth_succ h (of_decide_eq_true hq : q.Prime)
     omega
   · by_contra! h
     let j := Nat.nth Nat.Prime (i + 1) - p - 1
     have hj : j ∈ List.range (q - p - 1) := List.mem_range.mpr (by dsimp [j]; omega)
     have he : p + 1 + j = Nat.nth Nat.Prime (i + 1) := by dsimp [j]; omega
-    have hh := of_decide_eq_true (List.all_eq_true.mp gap _ hj)
-    exact hh (he ▸ Nat.prime_nth_prime (i + 1))
+    have hh := List.all_eq_true.mp gap _ hj
+    rw [he, testedPrime_eq _ (h.trans hbound)] at hh
+    simp [Nat.prime_nth_prime] at hh
 
 open OMA.S_oeis_a252668
 

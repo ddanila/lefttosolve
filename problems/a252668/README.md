@@ -58,3 +58,19 @@ The revised evaluator forces each power, quotient, and remainder to
 an integer value before passing it to the next split. Lean rechecked
 the evaluator's correctness and the largest witness. The revised
 263,190-byte certificate is running in `.git/a252668-check/strict`.
+
+The 263,190-byte run from `strict` used the same official checker
+command and hit 7 GiB after 60.592 seconds in
+`run-p1162723-i1162241.scope`. It exited 143 without a verdict. Two
+isolated Lean runs used `run-modules.sh` on `RankAudit.lean` and
+`DigitAudit.lean` in `.git/a252668-check`. Both hit 7 GiB and exited
+137, after 57.994 and 58.010 seconds respectively. The former checked
+only prime ranks and the latter only digit-sum divisibility.
+
+The revised prime-rank verifier uses gcd with `83!` for primes above
+83, justified for inputs below `84^2` by the least-prime-factor bound.
+The [range reduction](../../reductions/oeis-a252668.R1.H1.R1.lean) splits
+indices 3–900 into four disjoint pieces. The generator's `--part`
+option emits each certificate with the faster prime test and only the
+digit checks needed for its range. The proposed reduction and all four
+certificates are running under separate official checks.
