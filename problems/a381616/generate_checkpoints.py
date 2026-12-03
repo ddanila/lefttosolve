@@ -1,5 +1,7 @@
 """Generate concrete A381616 replay checkpoints and kernel equality obligations."""
 import argparse
+import base64
+import json
 from dataclasses import dataclass
 from math import isqrt
 from pathlib import Path
@@ -64,20 +66,16 @@ def factor_table(width):
     return divisor
 
 
-def generate(depth, limit, chunk, count):
+def replay_checkpoints(depth, limit, chunk, count):
     width = 1 << depth
     divisors = factor_table(width)
     position = [0] * (width + 1)
     deadlines = last = Tree()
     history = []
-    trees = TreeDeclarations()
-    yield f'''open A381616Certificate
-def history0 : List ℕ := []
-def state0 := ReplayState.initial
-theorem sound0 : state0.Sound {depth} {limit} 0 := initial_sound _ _
-'''
     for checkpoint in range(1, count + 1):
         old_index = len(history)
+        deadline_changes = {}
+        position_changes = {}
         for _ in range(chunk):
             index = deadlines.first(width, len(history))
             if len(history) == limit or index == width:
@@ -91,20 +89,36 @@ theorem sound0 : state0.Sound {depth} {limit} 0 := initial_sound _ _
             blocker = next((p for p in factors
                             if position[p] and len(history) < position[p] + value), None)
             if blocker is not None:
-                deadlines = deadlines.write(width, index, position[blocker] + value)
+                deadline = position[blocker] + value
+                deadlines = deadlines.write(width, index, deadline)
+                deadline_changes[index] = deadline
                 continue
             history.append(value)
             deadlines = deadlines.write(width, index, limit)
+            deadline_changes[index] = limit
             for p in factors:
                 position[p] = len(history)
                 last = last.write(width, p - 1, len(history))
-        new_index = len(history)
+                position_changes[p - 1] = len(history)
+        yield checkpoint, old_index, history[old_index:], deadlines, last, deadline_changes, position_changes
+        if len(history) == limit or not deadline_changes:
+            break
+
+
+def generate(depth, limit, chunk, count):
+    trees = TreeDeclarations()
+    yield f'''open A381616Certificate
+def history0 : List ℕ := []
+def state0 := ReplayState.initial
+theorem sound0 : state0.Sound {depth} {limit} 0 := initial_sound _ _
+'''
+    for checkpoint, old_index, additions, deadlines, last, _, _ in replay_checkpoints(depth, limit, chunk, count):
+        new_index = old_index + len(additions)
         declarations = []
         deadlines_ref = trees.reference(deadlines, depth, declarations)
         last_ref = trees.reference(last, depth, declarations)
         yield from declarations
-        additions = reversed(history[old_index:])
-        history_expr = ' :: '.join([*(str(value) for value in additions), f'history{checkpoint - 1}'])
+        history_expr = ' :: '.join([*(str(value) for value in reversed(additions)), f'history{checkpoint - 1}'])
         yield f'''
 def history{checkpoint} : List ℕ := {history_expr}
 def state{checkpoint} : ReplayState :=
@@ -122,6 +136,78 @@ theorem sound{checkpoint} : state{checkpoint}.Sound {depth} {limit} {new_index} 
             break
 
 
+def put_varint(stream, number):
+    while number >= 128:
+        stream.append((number & 127) | 128)
+        number >>= 7
+    stream.append(number)
+
+
+def patch_streams(depth, limit, chunk, count):
+    names = ('history', 'deadline_keys', 'deadline_values', 'last_keys', 'last_values')
+    streams = {name: bytearray() for name in names}
+    for _, tick, terms, _, _, deadlines, last in replay_checkpoints(depth, limit, chunk, count):
+        put_varint(streams['history'], len(terms))
+        for term in terms:
+            put_varint(streams['history'], term)
+        for label, patch in (('deadline', deadlines), ('last', last)):
+            keys, values = streams[f'{label}_keys'], streams[f'{label}_values']
+            put_varint(keys, len(patch))
+            previous = -1
+            for key, value in sorted(patch.items()):
+                put_varint(keys, key - previous - 1)
+                previous = key
+                if label == 'deadline':
+                    # Zero marks a used candidate. Other values encode its blocking position.
+                    value = 0 if value == limit else value - key
+                else:
+                    value -= tick
+                put_varint(values, value)
+    return streams
+
+
+def lz_pack(data):
+    """Emit literal runs or backward copies of 4 to 131 bytes."""
+    out = bytearray()
+    last = {}
+    literals = bytearray()
+    i = 0
+
+    def flush():
+        if literals:
+            out.append(len(literals))
+            out.extend(literals)
+            literals.clear()
+
+    while i < len(data):
+        key = bytes(data[i:i + 4])
+        old = last.get(key, -65536)
+        distance = i - old
+        size = 0
+        if len(key) == 4 and distance <= 65535:
+            size = 4
+            while size < 131 and i + size < len(data) and data[i + size] == data[old + size]:
+                size += 1
+        if size:
+            flush()
+            out.extend((128 + size - 4, distance % 256, distance // 256))
+        else:
+            size = 1
+            literals.append(data[i])
+            if len(literals) == 127:
+                flush()
+        for j in range(i, i + size):
+            last[bytes(data[j:j + 4])] = j
+        i += size
+    flush()
+    return out
+
+def pack_patches(depth, limit, chunk, count):
+    streams = patch_streams(depth, limit, chunk, count)
+    return {name: base64.b64encode(lz_pack(stream)).decode('ascii')
+            for name, stream in streams.items()}
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
@@ -129,7 +215,12 @@ if __name__ == '__main__':
     parser.add_argument('--limit', type=int, default=12110)
     parser.add_argument('--chunk', type=int, default=100)
     parser.add_argument('--count', type=int, default=2)
+    parser.add_argument('--packed', action='store_true', help='emit compressed patch data as JSON')
     args = parser.parse_args()
+    if args.packed:
+        packed = pack_patches(args.depth, args.limit, args.chunk, args.count)
+        args.output.write_text(json.dumps(packed) + '\n')
+        raise SystemExit(0)
     base = Path(__file__).with_name('scheduler.lean.in').read_text()
     with args.output.open('w') as stream:
         stream.write(base)

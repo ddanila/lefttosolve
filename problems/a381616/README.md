@@ -109,3 +109,12 @@ after 1,696 checkpoints, but its source was about 26.6 MB, over
 50 times the 512 KiB submission limit. That generated source was
 measured only. The next certificate design needs to avoid emitting
 Lean declarations for each changed subtree.
+
+The generator's `--packed` mode records sorted point changes and new
+terms instead of repeated trees. At 100 candidate steps per checkpoint,
+the full replay has 169,531 deadline changes, 12,393 last-position
+changes, and 12,110 terms. Five separate varint streams, compressed
+with literal runs and backward copies and then base64-encoded, fit in
+394,556 bytes of JSON. All five streams round-tripped in Python.
+This is the payload size alone. Lean still needs a decoder and a
+checkpoint verifier that fit the remaining source and runtime budgets.
