@@ -344,10 +344,50 @@ private def queriesFor (f sums : Nat → Nat) (j : Nat) : List SliceQuery :=
 private def queryOrder (a b : SliceQuery) : Bool :=
   if a.sec = b.sec then a.target ≤ b.target else a.sec ≤ b.sec
 
+private def mergeQueries : Nat → List SliceQuery → List SliceQuery → List SliceQuery
+  | 0, xs, ys => xs ++ ys
+  | _+1, [], ys => ys
+  | _+1, xs, [] => xs
+  | fuel+1, x::xs, y::ys =>
+    if queryOrder x y then x :: mergeQueries fuel xs (y::ys)
+    else y :: mergeQueries fuel (x::xs) ys
+
+private theorem mem_mergeQueries (fuel : Nat) (xs ys : List SliceQuery) (q : SliceQuery) :
+    q ∈ mergeQueries fuel xs ys ↔ q ∈ xs ∨ q ∈ ys := by
+  induction fuel generalizing xs ys with
+  | zero => simp [mergeQueries]
+  | succ fuel ih =>
+    cases xs with
+    | nil => simp [mergeQueries]
+    | cons x xs =>
+      cases ys with
+      | nil => simp [mergeQueries]
+      | cons y ys =>
+        simp only [mergeQueries]
+        split <;> simp only [List.mem_cons, ih] <;> tauto
+
+private def sortQueries : Nat → List SliceQuery → List SliceQuery
+  | 0, qs => qs
+  | fuel+1, qs =>
+    if qs.length ≤ 1 then qs
+    else
+      let k := qs.length / 2
+      mergeQueries qs.length (sortQueries fuel (qs.take k)) (sortQueries fuel (qs.drop k))
+
+private theorem mem_sortQueries (fuel : Nat) (qs : List SliceQuery) (q : SliceQuery) :
+    q ∈ sortQueries fuel qs ↔ q ∈ qs := by
+  induction fuel generalizing qs with
+  | zero => rfl
+  | succ fuel ih =>
+    simp only [sortQueries]
+    split
+    · rfl
+    · rw [mem_mergeQueries, ih, ih, ← List.mem_append, List.take_append_drop]
+
 private def checkBatch (f sums : Nat → Nat) (start count : Nat) : Bool :=
   let indices := List.range' start count
   indices.all (fun j => witnessOK f sums j && decide (f j ≤ halo)) &&
-    checkQueries sums ((indices.flatMap (queriesFor f sums)).mergeSort queryOrder) none
+    checkQueries sums (sortQueries 32 (indices.flatMap (queriesFor f sums))) none
 
 private theorem batch_checks {f sums : Nat → Nat} {start count j : Nat}
     (checked : checkBatch f sums start count = true)
@@ -359,7 +399,7 @@ private theorem batch_checks {f sums : Nat → Nat} {start count j : Nat}
   have covers (q : SliceQuery) (hq : q ∈ queriesFor f sums j) :
       checkSection sums q.sec q.target q.low q.high = true := by
     apply checked_queries sums _ none (by simp) slices q
-    exact List.mem_mergeSort.mpr (List.mem_flatMap.mpr ⟨j, member, hq⟩)
+    exact (mem_sortQueries ..).mpr (List.mem_flatMap.mpr ⟨j, member, hq⟩)
   refine Bool.and_eq_true_iff.mpr ⟨witness, List.all_eq_true.mpr ?_⟩
   intro sec hsec
   exact covers ⟨sec, f j, sums (j - f (j+1)) + 1, sums j - f j + 1⟩
