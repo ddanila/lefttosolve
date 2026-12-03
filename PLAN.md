@@ -80,7 +80,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `oeis-a401737.R1.H1` | [Periodic strip proof](proofs/oeis-a401737.R1.H1.lean) | reduction #143738 | The official checker accepted the exact file in 66.80 seconds. The filing watcher is being started. |
+| `oeis-a401737.R1.H1` | [Periodic strip proof](proofs/oeis-a401737.R1.H1.lean) | reduction #143738 | The official checker and the watcher both accepted the exact file. The fork branch `oma/oeis-a401737.R1.H1-proof` is at `b60b127763`. The watcher is retrying pull request creation after HTTP 502. |
 
 ## In progress
 
