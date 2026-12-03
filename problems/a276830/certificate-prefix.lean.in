@@ -1,0 +1,164 @@
+import OMAReductions.R_oeis_a276830_R1
+
+open OMA.S_oeis_a276830
+
+private def cover (mask : ℕ) : List ℕ → ℕ × ℕ
+  | [] => (0, 0)
+  | r :: rs =>
+    let tail := cover mask rs
+    let bits := mask <<< (r ^ 2)
+    (bits ||| tail.1, (bits &&& tail.1) ||| tail.2)
+
+private def hits (mask n r : ℕ) : Prop :=
+  r ^ 2 ≤ n ∧ mask.testBit (n - r ^ 2) = true
+
+private theorem shift_hit {mask n r : ℕ}
+    (h : (mask <<< (r ^ 2)).testBit n = true) : hits mask n r := by
+  simpa [hits, Nat.testBit_shiftLeft] using h
+
+private theorem single_sound {mask n : ℕ} (roots : List ℕ)
+    (h : (cover mask roots).1.testBit n = true) :
+    ∃ r ∈ roots, hits mask n r := by
+  induction roots with
+  | nil => simp [cover] at h
+  | cons r rs ih =>
+    simp only [cover, Nat.testBit_lor, Bool.or_eq_true] at h
+    rcases h with head | tail
+    · exact ⟨r, List.mem_cons_self, shift_hit head⟩
+    · obtain ⟨s, hs, sh⟩ := ih tail
+      exact ⟨s, List.mem_cons_of_mem _ hs, sh⟩
+
+private theorem double_sound {mask n : ℕ} (roots : List ℕ) (nd : roots.Nodup)
+    (h : (cover mask roots).2.testBit n = true) :
+    ∃ r ∈ roots, ∃ s ∈ roots, r ≠ s ∧ hits mask n r ∧ hits mask n s := by
+  induction roots with
+  | nil => simp [cover] at h
+  | cons r rs ih =>
+    obtain ⟨fresh, tailNodup⟩ := List.nodup_cons.mp nd
+    simp only [cover, Nat.testBit_lor, Nat.testBit_land, Bool.or_eq_true,
+      Bool.and_eq_true] at h
+    rcases h with ⟨head, tail⟩ | tail
+    · obtain ⟨s, hs, sh⟩ := single_sound rs tail
+      exact ⟨r, List.mem_cons_self, s, List.mem_cons_of_mem _ hs,
+        fun e => fresh (e ▸ hs), shift_hit head, sh⟩
+    · obtain ⟨s, hs, t, ht, distinct, sh, th⟩ := ih tailNodup tail
+      exact ⟨s, List.mem_cons_of_mem _ hs, t, List.mem_cons_of_mem _ ht, distinct, sh, th⟩
+
+private theorem witness {mask n r : ℕ} (prime : (2 * r + 1).Prime)
+    (good : ∀ m, mask.testBit m = true → 0 < m ∧ (Nat.primeFactorsList m).length ≤ 2)
+    (hit : hits mask n r) : P n (2 * r + 1) (n - r ^ 2) := by
+  obtain ⟨bound, bit⟩ := hit
+  obtain ⟨pos, fac⟩ := good _ bit
+  refine ⟨prime, ⟨r, by omega⟩, ?_, pos, fac⟩
+  have he : (2 * r + 1 - 1) / 2 = r := by omega
+  rw [he, Nat.add_sub_of_le bound]
+
+private theorem representations_finite (n : ℕ) :
+    {t : ℕ × ℕ | P n t.1 t.2}.Finite := by
+  apply ((Finset.range (2 * n + 3)) ×ˢ (Finset.range (n + 1))).finite_toSet.subset
+  rintro ⟨p, m⟩ hp
+  change P n p m at hp
+  rcases hp with ⟨_, _, he, _, _⟩
+  change (p, m) ∈ (Finset.range (2 * n + 3)) ×ˢ (Finset.range (n + 1))
+  rw [Finset.mem_product, Finset.mem_range, Finset.mem_range]
+  have hsq : (p - 1) / 2 ≤ ((p - 1) / 2) ^ 2 := by
+    exact Nat.le_pow (by decide)
+  omega
+
+private theorem cover_bounds {mask n : ℕ} {roots : List ℕ}
+    (good : ∀ m, mask.testBit m = true → 0 < m ∧ (Nat.primeFactorsList m).length ≤ 2)
+    (primes : ∀ r ∈ roots, (2 * r + 1).Prime)
+    (nd : roots.Nodup) :
+    ((cover mask roots).1.testBit n = true → 0 < a n) ∧
+    ((cover mask roots).2.testBit n = true → 1 < a n) := by
+  have finite := representations_finite n
+  constructor
+  · intro h
+    obtain ⟨r, hr, hit⟩ := single_sound roots h
+    exact (Set.ncard_pos finite).mpr ⟨(2 * r + 1, n - r ^ 2), witness (primes r hr) good hit⟩
+  · intro h
+    obtain ⟨r, hr, s, hs, hne, hitr, hits⟩ := double_sound roots nd h
+    refine (Set.one_lt_ncard finite).mpr
+      ⟨(2 * r + 1, n - r ^ 2), witness (primes r hr) good hitr,
+       (2 * s + 1, n - s ^ 2), witness (primes s hs) good hits, ?_⟩
+    intro eq
+    have fst := congrArg Prod.fst eq
+    simp only at fst
+    exact hne (by omega)
+
+private def remainderMask : List ℕ → ℕ
+  | [] => 0
+  | m :: ms => (1 <<< m) ||| remainderMask ms
+
+private theorem remainderMask_sound {n : ℕ} (ms : List ℕ)
+    (h : (remainderMask ms).testBit n = true) : n ∈ ms := by
+  induction ms with
+  | nil => simp [remainderMask] at h
+  | cons m ms ih =>
+    simp only [remainderMask, Nat.testBit_lor, Bool.or_eq_true] at h
+    rcases h with head | tail
+    · have he : n = m := by
+        simp [Nat.testBit_shiftLeft, Nat.testBit_one_eq_true_iff_self_eq_zero] at head
+        omega
+      subst n
+      exact List.mem_cons_self
+    · exact List.mem_cons_of_mem _ (ih tail)
+
+private theorem checkedRemainders {mask : ℕ} {ms : List ℕ}
+    (exactMask : mask = remainderMask ms)
+    (good : ∀ m ∈ ms, 0 < m ∧ (Nat.primeFactorsList m).length ≤ 2) :
+    ∀ m, mask.testBit m = true → 0 < m ∧ (Nat.primeFactorsList m).length ≤ 2 := by
+  intro m hm
+  rw [exactMask] at hm
+  exact good m (remainderMask_sound ms hm)
+
+private def exceptions : List ℕ :=
+  [2, 3, 4, 9, 17, 21, 25, 33, 49, 109, 169, 189, 361, 841, 961, 12769, 19321]
+
+private def required : ℕ := ((1 <<< 99999) - 1) <<< 2
+
+private theorem required_bit {n : ℕ} (lo : 2 ≤ n) (hi : n ≤ 100000) :
+    required.testBit n = true := by
+  have lowBits (k j : ℕ) :
+      ((1 <<< k) - 1).testBit j = decide (j < k) := by
+    rw [Nat.one_shiftLeft, Nat.testBit_two_pow_sub_one]
+  rw [required, Nat.testBit_shiftLeft, lowBits]
+  simp [lo, show n - 2 < 99999 by omega]
+
+private theorem a_one : a 1 = 0 := by
+  have empty : {t : ℕ × ℕ | P 1 t.1 t.2} = ∅ := by
+    apply Set.eq_empty_iff_forall_notMem.mpr
+    rintro ⟨p, m⟩ hp
+    change P 1 p m at hp
+    obtain ⟨prime, ⟨r, hr⟩, he, hm, _⟩ := hp
+    have hp2 := prime.two_le
+    have hsq : (p - 1) / 2 ≤ ((p - 1) / 2) ^ 2 := Nat.le_pow (by decide)
+    omega
+  unfold a
+  rw [empty, Set.ncard_empty]
+
+private theorem bound_from_certificate {mask : ℕ} {roots : List ℕ}
+    (good : ∀ m, mask.testBit m = true → 0 < m ∧ (Nat.primeFactorsList m).length ≤ 2)
+    (primes : ∀ r ∈ roots, (2 * r + 1).Prime)
+    (nd : roots.Nodup)
+    (one : (cover mask roots).1 &&& required = required)
+    (two : ((cover mask roots).2 ||| remainderMask exceptions) &&& required = required) :
+    OMA.R_oeis_a276830_R1.H1 := by
+  intro n pos hi
+  by_cases hn : n = 1
+  · subst n
+    simp [a_one]
+  have lo : 2 ≤ n := by omega
+  have want := required_bit lo hi
+  have fst := congrArg (fun m : ℕ => m.testBit n) one
+  have snd := congrArg (fun m : ℕ => m.testBit n) two
+  simp only [Nat.testBit_land, Nat.testBit_lor, want, Bool.and_true,
+    Bool.or_eq_true] at fst snd
+  obtain ⟨positive, double⟩ := cover_bounds (n := n) good primes nd
+  refine ⟨fun _ => positive fst, ?_⟩
+  intro eq
+  rcases snd with twoHits | exception
+  · have := double twoHits
+    omega
+  · have listed := remainderMask_sound exceptions exception
+    simpa [exceptions, List.mem_cons, Finset.mem_insert, Finset.mem_singleton] using listed
