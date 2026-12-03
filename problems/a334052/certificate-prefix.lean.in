@@ -186,51 +186,58 @@ private theorem positivity_of_certificate (f p : Nat → Nat)
   rw [ha, show n-1 = (n-2)+1 by omega]
   exact (steps (n-2) (by omega) (by omega)).1
 
-private def digit (c : Char) : Nat :=
-  let n := c.toNat
-  if 65 ≤ n ∧ n ≤ 90 then n - 65
-  else if 97 ≤ n ∧ n ≤ 122 then n - 71
-  else if 48 ≤ n ∧ n ≤ 57 then n + 4
-  else if n = 43 then 62 else 63
+private def blockBase (block : Nat) : Nat :=
+  (block >>> 4) % (2^27)
 
-private structure DecodeState where
-  buffer : Nat := 0
-  width : Nat := 0
-  offsets : Array Nat := #[]
+private def blockValue (block i : Nat) : Nat :=
+  let width := block % 16
+  (block >>> (31 + i * width)) % (2^width)
 
-private def readDigit (s : DecodeState) (c : Char) : DecodeState :=
-  let buffer := s.buffer + (digit c <<< s.width)
-  let width := s.width + 6
-  if 14 ≤ width then
-    ⟨buffer >>> 14, width - 14, s.offsets.push (buffer % 16384)⟩
-  else
-    ⟨buffer, width, s.offsets⟩
+private def blockSum (block count : Nat) : Nat :=
+  match count with
+  | 0 => 0
+  | n+1 => blockSum block n + blockValue block n
 
-private def decode (chunks : Array String) : Array Nat :=
-  (chunks.foldl (fun state (chunk : String) => chunk.toList.foldl readDigit state) {}).offsets
+private def offsetAt (blockAt : Nat → Nat) (i : Nat) : Nat :=
+  if i < 155724 then blockValue (blockAt (i / 64)) (i % 64) else 0
 
-private def offsetAt (offsets : Array Nat) (i : Nat) : Nat :=
-  offsets[i]?.getD 0
+private def sumAt (blockAt : Nat → Nat) (i : Nat) : Nat :=
+  let j := min i 155724
+  let block := blockAt (j / 64)
+  blockBase block + blockSum block (j % 64)
 
-private def prefixArray (offsets : Array Nat) : Array Nat :=
-  (offsets.toList.scanl (· + ·) 0).toArray
+private theorem prefix_step (blockAt : Nat → Nat)
+    (boundaries : ∀ b, b < 155724 / 64 →
+      blockBase (blockAt (b+1)) = blockBase (blockAt b) + blockSum (blockAt b) 64)
+    (i : Nat) :
+    sumAt blockAt (i+1) = sumAt blockAt i + offsetAt blockAt i := by
+  by_cases h : i < 155724
+  · have hi : min i 155724 = i := Nat.min_eq_left (by omega)
+    have hs : min (i+1) 155724 = i+1 := Nat.min_eq_left (by omega)
+    simp only [sumAt, offsetAt, hi, hs, if_pos h]
+    by_cases edge : i % 64 = 63
+    · have hdiv : (i+1) / 64 = i / 64 + 1 := by omega
+      have hmod : (i+1) % 64 = 0 := by omega
+      rw [hdiv, hmod, boundaries _ (by omega), blockSum, edge]
+      simp only [Nat.add_zero, blockSum]
+      omega
+    · have hdiv : (i+1) / 64 = i / 64 := by omega
+      have hmod : (i+1) % 64 = i % 64 + 1 := by omega
+      rw [hdiv, hmod, blockSum, Nat.add_assoc]
+  · have hi : min i 155724 = 155724 := Nat.min_eq_right (by omega)
+    have hs : min (i+1) 155724 = 155724 := Nat.min_eq_right (by omega)
+    simp [sumAt, offsetAt, hi, hs, h]
 
-private def sumAt (sums : Array Nat) (i : Nat) : Nat :=
-  sums[min i (sums.size - 1)]?.getD 0
+private def boundaryOK (blockAt : Nat → Nat) (i : Nat) : Bool :=
+  let block := blockAt i
+  blockBase (blockAt (i+1)) == blockBase block + blockSum block 64
 
-private theorem prefix_step (offsets : Array Nat) (i : Nat) :
-    sumAt (prefixArray offsets) (i+1) =
-      sumAt (prefixArray offsets) i + offsetAt offsets i := by
-  by_cases h : i < offsets.size
-  · have hi : min i offsets.size = i := Nat.min_eq_left (by omega)
-    have hs : min (i+1) offsets.size = i+1 := Nat.min_eq_left (by omega)
-    have scan := List.getElem_succ_scanl
-      (f := (· + ·)) (l := offsets.toList) (b := 0) (i := i)
-      (by simpa using h)
-    have hscan : i < (offsets.toList.scanl (· + ·) 0).length := by simp; omega
-    simpa [sumAt, prefixArray, offsetAt, hi, hs, h, getElem?_pos (offsets.toList.scanl (· + ·) 0) i hscan] using scan
-  · have hi : min i offsets.size = offsets.size := Nat.min_eq_right (by omega)
-    have hs : min (i+1) offsets.size = offsets.size := Nat.min_eq_right (by omega)
-    simp [sumAt, prefixArray, offsetAt, hi, hs, h]
+private theorem prefix_step_of_checks (blockAt : Nat → Nat)
+    (checked : (List.range (155724 / 64)).all (boundaryOK blockAt) = true) :
+    ∀ i, sumAt blockAt (i+1) = sumAt blockAt i + offsetAt blockAt i := by
+  apply prefix_step blockAt
+  intro i hi
+  have check := List.all_eq_true.mp checked i (List.mem_range.mpr hi)
+  simpa [boundaryOK] using check
 
 end A334052Finite

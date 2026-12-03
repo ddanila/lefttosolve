@@ -1,29 +1,26 @@
 #!/usr/bin/env python3
-"""Emit the Lean constant for the offsets printed by screen.cpp."""
+"""Emit the Lean block table for the offsets printed by screen.cpp."""
 
 import argparse
 from pathlib import Path
-import textwrap
 
-DIGITS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-OFFSET_WIDTH = 14
-CHUNK_WIDTH = 4032
+BLOCK_SIZE = 64
+GROUP_SIZE = 32
+BASE_WIDTH = 27
 
 
-def pack(values):
-    buffer = 0
-    width = 0
-    for value in values:
-        if not 0 <= value < 1 << OFFSET_WIDTH:
-            raise ValueError(f"Offset outside {OFFSET_WIDTH}-bit encoding: {value}")
-        buffer |= value << width
-        width += OFFSET_WIDTH
-        while width >= 6:
-            yield DIGITS[buffer & 63]
-            buffer >>= 6
-            width -= 6
-    if width:
-        yield DIGITS[buffer]
+def blocks(values):
+    base = 0
+    for start in range(0, len(values), BLOCK_SIZE):
+        terms = values[start : start + BLOCK_SIZE]
+        width = max(1, max(terms).bit_length())
+        if width >= 16 or min(terms) < 0 or base >= 1 << BASE_WIDTH:
+            raise ValueError(f"Block at index {start + 1} exceeds its encoding")
+        packed = width | (base << 4)
+        for i, term in enumerate(terms):
+            packed |= term << (4 + BASE_WIDTH + width * i)
+        base += sum(terms)
+        yield packed
 
 
 def main():
@@ -36,9 +33,16 @@ def main():
         if index != expected_index:
             raise ValueError(f"Expected index {expected_index}, found {index}")
         values.append(value)
-    encoded = "".join(pack(values))
-    print("private def packedOffsets : Array String := #[")
-    print(",\n".join(f'  "{chunk}"' for chunk in textwrap.wrap(encoded, CHUNK_WIDTH)))
+
+    packed = list(blocks(values))
+    print("set_option maxRecDepth 16384 in")
+    print("set_option maxHeartbeats 0 in")
+    print("private def packedOffsets : Array (Array Nat) := #[")
+    for start in range(0, len(packed), GROUP_SIZE):
+        print("  #[")
+        for block in packed[start : start + GROUP_SIZE]:
+            print(f"    {block:#x},")
+        print("  ],")
     print("]")
 
 

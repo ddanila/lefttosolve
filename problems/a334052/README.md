@@ -23,3 +23,5 @@ A section-size sweep on the same offsets counted every transition-to-section ref
 | 4,194,304 | 44,961 | 173,065 | 23.580 GB |
 
 The 262,144-bit sections save about 4 GB of cumulative input relative to 1,048,576-bit sections at the cost of roughly tripling the pair count. Both widths are candidates for the first kernel benchmark.
+
+The working encoding now stores 64 offsets per hexadecimal natural number. Each block contains a 4-bit offset width, a 27-bit starting prefix sum, and the offsets at that block's width. This permits random access without constructing the full offset array in the kernel. A round trip recovered all 155,724 offsets. The 498,437-byte benchmark file checked the initial offsets, the final sum, and all 2,433 block boundaries in 37.92 seconds under the 7 GiB cap. Observed cgroup memory reached 7.18 GB (6.69 GiB) before the run finished. The full transition checks will need separate batches to leave room for their working data.
