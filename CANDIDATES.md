@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A300356 | Exact counts through 1,000 satisfy both claims. A scaling bijection reduces multiples of eight, leaving the uniform existence and uniqueness restrictions at 2-adic valuations zero through two open. [Audit](problems/a300356/README.md) |
 | A225920 | The harmonic block sums converge and the terms have a definite exponential asymptotic. These bounds leave the rational linear recurrence question open. A proof PR is already open. [Audit](problems/a225920/README.md) |
 | A348264 | The statement is false even with arbitrary finite shifts. For every prime above 85 the trajectory starting at 84 times that prime takes exactly two steps. Two proof PRs are already open. [Proof and audit](problems/a348264/README.md) |
 | A309791 | Only three map indices can increase the input. The exact graph through 100,000 is acyclic, but there is no uniform control of increasing steps in an unbounded chain. An open batch PR includes a reduction. [Audit](problems/a309791/README.md) |
