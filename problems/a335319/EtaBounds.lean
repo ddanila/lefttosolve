@@ -445,4 +445,55 @@ theorem etaTruncationRat_grouped (s K : ℕ) :
       have hk : (((k + 1 : ℕ) : ℚ)^s) ≠ 0 := by positivity
       field_simp
 
+theorem fastChoose_eq_choose (n k : ℕ) : fastChoose n k = n.choose k := by
+  by_cases hk : k ≤ n
+  · rw [fastChoose, if_pos hk, Nat.choose_eq_factorial_div_factorial hk]
+  · rw [fastChoose, if_neg hk, Nat.choose_eq_zero_of_lt (by omega)]
+
+theorem etaWeight_succ (K k : ℕ) :
+    etaWeight (K+1) k = 2 * etaWeight K k + K.choose k := by
+  unfold etaWeight
+  rw [Finset.sum_range_succ, Finset.mul_sum]
+  simp only [Nat.sub_self, pow_zero, one_mul, fastChoose_eq_choose]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro j hj
+  have he : K + 1 - (j + 1) = (K - (j + 1)) + 1 := by
+    have := Finset.mem_range.mp hj
+    omega
+  rw [he, pow_succ]
+  ring
+
+theorem choose_prefix_succ (K k : ℕ) :
+    (∑ i ∈ Finset.range (k+1), (K+1).choose i) + K.choose k =
+      2 * ∑ i ∈ Finset.range (k+1), K.choose i := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Finset.sum_range_succ (f := fun i => (K+1).choose i) (n := k+1),
+      Finset.sum_range_succ (f := fun i => K.choose i) (n := k+1), Nat.choose_succ_succ]
+    simp only [Nat.succ_eq_add_one]
+    omega
+
+theorem etaWeight_add_prefix (K k : ℕ) :
+    etaWeight K k + (∑ i ∈ Finset.range (k+1), K.choose i) = 2^K := by
+  induction K with
+  | zero =>
+    simp only [etaWeight, Finset.range_zero, Finset.sum_empty, zero_add, pow_zero]
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [Finset.sum_range_succ]
+      simpa only [Nat.choose_zero_succ, add_zero] using ih
+  | succ K ih =>
+    rw [etaWeight_succ, pow_succ]
+    have h := choose_prefix_succ K k
+    omega
+
+theorem etaWeight_eq_sub_prefix (K k : ℕ) :
+    etaWeight K k = 2^K - ∑ i ∈ Finset.range (k+1), fastChoose K i := by
+  simp_rw [fastChoose_eq_choose]
+  have h := etaWeight_add_prefix K k
+  omega
+
 end A335319

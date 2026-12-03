@@ -13,11 +13,11 @@ ETA_TERMS = 380
 def eta_weights():
     # Coefficients of sum_{j < ETA_TERMS} (1-x)^j / 2^(j+1),
     # multiplied by 2^ETA_TERMS.
-    weights = [0] * ETA_TERMS
-    for j in range(ETA_TERMS):
-        scale = 1 << (ETA_TERMS - 1 - j)
-        for k in range(j + 1):
-            weights[k] += scale * (-1)**k * comb(j, k)
+    weights = []
+    tail = 1 << ETA_TERMS
+    for k in range(ETA_TERMS):
+        tail -= comb(ETA_TERMS, k)
+        weights.append((-1)**k * tail)
     return weights
 
 
