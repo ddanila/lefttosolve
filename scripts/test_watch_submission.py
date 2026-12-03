@@ -55,6 +55,29 @@ class SubmissionRecovery(unittest.TestCase):
         watcher = self.creating([(0, '[]'), (1, 'HTTP 502')]*2+[(0, '[]')])
         self.assertIsNone(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', attempts=2, pause=0))
 
+    def test_existing_fork_branch_is_filed_only_with_exact_proof(self):
+        for blob in ('checked', 'different'):
+            with self.subTest(blob=blob):
+                proof = 'proofs/oeis-a1.lean'
+                pr = dict(number=77, headRefOid='head', files=[dict(path=proof)])
+                watcher = self.creating([(0, ''), (0, 'head'), (0, proof), (0, blob),
+                                         (0, 'checked'), (0, json.dumps(pr))])
+                watcher.fork_branch = 'oma/existing'
+                watcher.proof, watcher.proof_src = proof, watcher.state/'Proof.lean'
+                watcher.own_open_prs = Mock(return_value=[])
+                watcher.create_pr = Mock(return_value=77)
+                watcher.body = Mock(return_value='Proof')
+                if blob == 'checked':
+                    self.assertTrue(watcher.submit(dict(our_len=100)).endswith('/77'))
+                    self.assertEqual(watcher.create_pr.call_args.args[:2], ('oma/existing', 'head'))
+                    self.assertFalse(any(call.args[0][:2] == ['git', 'push']
+                                         for call in watcher.run.call_args_list))
+                else:
+                    with self.assertRaisesRegex(AssertionError, 'bytes differ'):
+                        watcher.submit(dict(our_len=100))
+                    watcher.create_pr.assert_not_called()
+
+
 class Paths(unittest.TestCase):
     def test_plain_problem_needs_its_statement(self):
         self.assertEqual(required_paths('oeis-a387171'), ('statements/oeis-a387171.lean', None))

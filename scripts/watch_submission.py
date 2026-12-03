@@ -180,6 +180,7 @@ class Watcher:
         self.catalog_problem = args.catalog_problem
         self.refresh_stale = args.refresh_stale
         self.file_now = args.file_now
+        self.fork_branch = args.fork_branch
         self.days = args.days
         self.statement_pr = args.statement_pr
         self.proof = f'proofs/{self.id}.lean'
@@ -392,25 +393,31 @@ class Watcher:
         existing = self.own_open_prs()
         if existing:
             return existing[0]['url']
-        branch = f'oma/{self.id}-proof'
-        if self.run(['git', 'ls-remote', '--heads', 'origin', f'refs/heads/{branch}']).stdout.strip():
-            branch += now().strftime('-%m%d%H%M')
-        self.run(['git', 'checkout', '--detach', 'upstream/main'])
-        (self.platform/self.proof).parent.mkdir(exist_ok=True)
-        shutil.copyfile(self.proof_src, self.platform/self.proof)
-        self.run(['git', 'add', '--sparse', '--', self.proof])
         title = pr_title(self.id, details.get('main_len'), details['our_len'])
-        self.run(['git', 'commit', '-m', ('proof: '+title), '--', self.proof])
-        changed = self.run(['git', 'diff', '--name-only', 'upstream/main', 'HEAD']).stdout.split()
-        assert changed == [self.proof], f'Commit touches {changed}, expected only {self.proof}'
-        body_path = self.state/'proof-pr-body.txt'
-        body_path.write_text(self.body(details))
-        self.save('submitting', branch=branch)
-        head = self.run(['git', 'rev-parse', 'HEAD']).stdout.strip()
+        if self.fork_branch:
+            branch = self.fork_branch
+            self.run(['git', 'fetch', '--no-tags', 'origin', f'refs/heads/{branch}'])
+            head = self.run(['git', 'rev-parse', 'FETCH_HEAD']).stdout.strip()
+        else:
+            branch = f'oma/{self.id}-proof'
+            if self.run(['git', 'ls-remote', '--heads', 'origin', f'refs/heads/{branch}']).stdout.strip():
+                branch += now().strftime('-%m%d%H%M')
+            self.run(['git', 'checkout', '--detach', 'upstream/main'])
+            (self.platform/self.proof).parent.mkdir(exist_ok=True)
+            shutil.copyfile(self.proof_src, self.platform/self.proof)
+            self.run(['git', 'add', '--sparse', '--', self.proof])
+            self.run(['git', 'commit', '-m', ('proof: '+title), '--', self.proof])
+            head = self.run(['git', 'rev-parse', 'HEAD']).stdout.strip()
+        changed = self.run(['git', 'diff', '--name-only', f'upstream/main...{head}']).stdout.split()
+        assert changed == [self.proof], f'Branch changes {changed}, expected only {self.proof}'
         committed = self.run(['git', 'rev-parse', f'{head}:{self.proof}']).stdout.strip()
         expected = self.run(['git', 'hash-object', '--no-filters', str(self.proof_src)]).stdout.strip()
         assert committed == expected, 'Committed proof bytes differ from the checked source'
-        self.run(['git', 'push', 'origin', f'HEAD:refs/heads/{branch}'], timeout=900)
+        body_path = self.state/'proof-pr-body.txt'
+        body_path.write_text(self.body(details))
+        self.save('submitting', branch=branch)
+        if not self.fork_branch:
+            self.run(['git', 'push', 'origin', f'{head}:refs/heads/{branch}'], timeout=900)
         number = self.create_pr(branch, head, title, body_path)
         assert number is not None, 'Submission outcome uncertain; inspect before retrying'
         url = f'https://github.com/{UPSTREAM}/pull/{number}'
@@ -579,6 +586,7 @@ def main():
                         help='push an empty commit when the pull request is untouched for two hours (at most three times)')
     parser.add_argument('--file-now', action='store_true',
                         help='open the proof pull request now, before our pending statement merges')
+    parser.add_argument('--fork-branch', help='reuse this pushed fork branch after verifying its proof bytes and diff')
     parser.add_argument('--statement-pr', type=int, help='number of our pending statement pull request')
     parser.add_argument('--days', type=float, default=7, help='how long to keep watching (the queue can take days)')
     mode = parser.add_mutually_exclusive_group(required=True)
