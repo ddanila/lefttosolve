@@ -607,6 +607,12 @@ private def blockSum (block count : Nat) : Nat :=
   | 0 => 0
   | n+1 => blockSum block n + blockValue block n
 
+private def packedBlockAt (table : Array (Array Nat)) (i : Nat) : Nat :=
+  let pair := i / 2
+  let word := ((table[pair / 32]?.getD #[])[pair % 32]?).getD 0
+  let width := 31 + 64 * (word % 16)
+  if i % 2 = 0 then word % (2^width) else word >>> width
+
 private def offsetAt (blockAt : Nat → Nat) (i : Nat) : Nat :=
   if i < 155724 then blockValue (blockAt (i / 64)) (i % 64) else 0
 
@@ -656,5 +662,35 @@ private theorem monotone_of_prefix_steps {f sums : Nat → Nat}
   intro i
   rw [steps]
   omega
+
+private def checkBlock (cuts : Cuts) (blockAt : Nat → Nat) (size index : Nat) : Bool :=
+  let displacement := index * size
+  checkBatch cuts (offsetAt blockAt) (sumAt blockAt) (displacement+2)
+    (min size (155721-displacement))
+
+private theorem positivity_of_blocks (cuts : Cuts) (blockAt : Nat → Nat) (size : Nat)
+    (positiveSize : 0 < size)
+    (start : offsetAt blockAt 0 = 1 ∧ offsetAt blockAt 1 = 0 ∧ offsetAt blockAt 2 = 1)
+    (boundaries : (List.range (155724 / 64)).all (boundaryOK blockAt) = true)
+    (blocks : ∀ b, b * size < 155721 → checkBlock cuts blockAt size b = true) :
+    OMA.R_oeis_a334052_R1.H1 := by
+  have recurrence := prefix_step_of_checks blockAt boundaries
+  have mono := monotone_of_prefix_steps recurrence
+  apply positivity_of_certificate (offsetAt blockAt) (sumAt blockAt)
+    start.1 start.2.1 start.2.2 recurrence
+  intro j hj hmax
+  let b := (j-2) / size
+  have below : b * size ≤ j-2 := Nat.div_mul_le_self ..
+  have modlt := Nat.mod_lt (j-2) positiveSize
+  have split := Nat.mod_add_div (j-2) size
+  rw [Nat.mul_comm size] at split
+  change (j-2) % size + b * size = j-2 at split
+  have inside : (j-2) % size < min size (155721 - b * size) :=
+    lt_min modlt (by omega)
+  have member : j ∈ List.range' (b*size+2) (min size (155721 - b*size)) := by
+    rw [List.mem_range']
+    exact ⟨(j-2) % size, inside, by omega⟩
+  have ok := batch_checks recurrence (blocks b (by omega)) member
+  exact checked_transition mono (recurrence j) (by omega) ok
 
 end A334052Finite

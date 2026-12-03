@@ -29,6 +29,14 @@ def blocks(values):
         yield packed
 
 
+def pair_blocks(packed):
+    for start in range(0, len(packed), 2):
+        first = packed[start]
+        second = packed[start + 1] if start + 1 < len(packed) else 0
+        first_width = 4 + BASE_WIDTH + BLOCK_SIZE * (first & 15)
+        yield first | (second << first_width)
+
+
 def section_words(values):
     sums = list(accumulate(values, initial=0))
     if len(sums) >= 1 << CUT_WIDTH:
@@ -59,7 +67,7 @@ def main():
             raise ValueError(f"Expected index {expected_index}, found {index}")
         values.append(value)
 
-    packed = list(blocks(values))
+    packed = list(pair_blocks(list(blocks(values))))
     print("set_option maxRecDepth 16384 in")
     print("set_option maxHeartbeats 0 in")
     print("private def packedOffsets : Array (Array Nat) := #[")
