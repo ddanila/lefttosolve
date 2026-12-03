@@ -88,3 +88,11 @@ prime-only verifier with a smaller witness set and a separate sieve
 bound for each part. The four complete proof files are 62,299, 72,228,
 82,978, and 91,352 bytes, and are running under separate official
 checker invocations.
+
+The first H4 range run used 16 witnesses per batch. From
+`.git/a350400-check/part4`, the command was the same official checker
+invocation on `proofs/oeis-a350400.R1.H1.R1.H4.lean`. Scope
+`run-p1120880-i1080955.scope` reached 7 GiB after 1 min 2.277 s, and the
+command exited 143 without a verdict. The generator's `--batch-size 2`
+option keeps the same target and witnesses and reduces the work in each
+kernel decision. That 106,018-byte H4 variant is running separately.
