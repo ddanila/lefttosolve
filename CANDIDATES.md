@@ -15,7 +15,6 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
-| A284516 | Every intrinsically possible number occurs in the digit-gap sequence | [Statement PR #149826](https://github.com/lefttosolve2/open-math-agents/pull/149826) is open and admits the impossible term 20. Requiring a following nonzero digit repairs the domain. The [exhaustive 7,828,624-state check and recurrence argument](problems/a284516/README.md) prove coverage of that repaired domain. The statement correction and Lean certification remain pending. |
 
 
 ## Dropped leads
@@ -24,6 +23,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A284516 | [Statement PR #149826](https://github.com/lefttosolve2/open-math-agents/pull/149826) was still open and unmerged on 3 December. Its domain admits the impossible term 20. The [coverage argument and finite scan](problems/a284516/README.md) cover the repaired domain, but the full reset certificate has no identified kernel replay within the checker limits. The problem is parked in [PLAN.md](PLAN.md). |
 | A078611 | An exact sieve found prime pairs centered at every prime between 300 and 1,000,000, with 39,146 centers congruent to 1 mod 4 and 39,290 congruent to 3 mod 4. Both parts of [reduction #140834](https://github.com/lefttosolve2/open-math-agents/pull/140834) ask for an unbounded Goldbach-type argument. |
 | A261302 | The first million transitions satisfied the update identity and the composite least-factor bound at all 41 positive nontrivial gcd jumps. [Batch #186322](https://github.com/lefttosolve2/open-math-agents/pull/186322) already contains the update-identity proof. No uniform least-factor argument was found. |
 | A300360 | Exact enumeration of the power-of-two pairs and residual sums of two squares through 5,000 reproduced the 12 odd singleton seeds and eight twice-odd singleton bases in [merged reduction #175412](https://github.com/lefttosolve2/open-math-agents/pull/175412). No uniform construction of two distinct representations outside those seeds was found. [OEIS](https://oeis.org/A300360) |
