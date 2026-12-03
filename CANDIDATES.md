@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A401476 | For primes p>3 congruent to 2 modulo 3, practicality forces 4 or 10 to divide p−1. Exact factorization through exponent 43 reproduces the first six primitive cases. Infinitude remains open. [Audit](problems/a401476/README.md) |
 | A401737 | Exact greedy computation reproduces the first eleven diagonal records and rules out a general doubling identity for the array. An open reduction gives simultaneous witnesses for the first seven colors on two progressions. Arbitrarily large diagonal colors remain open. [Audit](problems/a401737/README.md) |
 | A400506 | Exact trial division verifies both least divisors and the mean inequality through prime 31. The candidates avoid all prime factors through the indexing prime, which does not provide a uniform primality or limiting argument. [Audit](problems/a400506/README.md) |
 | A401383 | The prime orbit reduces to t ↦ t(t+1) with prime tests on 3t+1. Finite prefixes have no fixed prime divisor, and exact checks find lengths zero through four. Arbitrarily long terminating chains remain open. [Audit](problems/a401383/README.md) |
