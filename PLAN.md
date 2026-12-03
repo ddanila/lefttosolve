@@ -82,7 +82,7 @@ Nothing.
 
 ## In progress
 
-Nothing.
+**A401737 R1.H1 — prove the diagonal lower bound on both progressions.** Started: 2026-12-03 23:38 UTC. Box ends: 2026-12-04 23:38 UTC. Half-time answer: pending. [Notes](problems/a401737/README.md). Certify the period-32 strip and the seven matching rows on each progression.
 
 Use this form for the one problem in progress:
 

@@ -8,7 +8,6 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| [A401737 R1.H1](problems/a401737/README.md) | Diagonal color at least seven on two progressions | 2026-12-03 20:59 | The strip with rows 0 through 30 repeats numerically from column 109 with period 32. Equal 30-column windows propagate by the greedy recurrence. Two representative columns give fixed witnesses for all seven required colors. No exact competing proof or settled entry was found. | About 5,300 cells up to column 170. Reuse the sibling finite-window and mex certificate arguments. Kernel checks remain pending. |
 | [A331784 R1.H2.R1.H1](problems/a331784/README.md) | Scaled count bounds imply asymptotic equivalence | 2026-12-03 23:26 | Specialize to `P2` using the parent's uniqueness theorem, divide by the eventually positive denominator, then apply the quotient-limit characterization with `1 / k < ε`. The numerical recursion matched all 63 published A331912 terms. | Short arithmetic and filter proof. |
 
 ## Leads to screen
