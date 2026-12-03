@@ -8,7 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| *(empty)* | | | | |
+| A179481 R1.H1 | Prime moduli at strict period records through index 500 | 2026-12-03 09:10 | Check least return periods and compare against earlier periods. [Screen](problems/a179481/README.md) | One generated file, subject to the odd-part benchmark |
 
 ## Leads to screen
 

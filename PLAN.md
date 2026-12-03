@@ -28,6 +28,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [MO 382503](problems/mo-382503/README.md) | proof [#186413](https://github.com/lefttosolve2/open-math-agents/pull/186413) | `f895cd56b4` (fork `539c59a58b`) | 1 | None recorded | Await the refreshed head on the pull request |
 | [A257497 R1.H1](problems/a257497/README.md) | proof [#186416](https://github.com/lefttosolve2/open-math-agents/pull/186416) | `d602d1673b` (fork `e7ee8d10db`) | 1 | None recorded | Await the refreshed head on the pull request |
 | [MO 365050](problems/mo-365050/README.md) | disproof [#186457](https://github.com/lefttosolve2/open-math-agents/pull/186457) | `93d2e6ae38` | 0 | None recorded | Await the check and merger verdict |
+| [A073339 R1.H1](problems/a073339/README.md) | proof [#186484](https://github.com/lefttosolve2/open-math-agents/pull/186484) | `c31de75bde` | 0 | None recorded | Await the check and merger verdict |
 
 Staged proofs whose watcher files them at the merge. `status.py --todo` lists missing watchers:
 
@@ -54,7 +55,6 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 | `oeis-a248044.R1.H1` | [`proofs/oeis-a248044.R1.H1.lean`](proofs/oeis-a248044.R1.H1.lean) | reduction #140657 | `oma/oeis-a248044.R1.H1-proof` at `158f67e06a` | [Checker and submission notes](problems/a248044/README.md) |
 | `oeis-a247278.R1.H1` | [`proofs/oeis-a247278.R1.H1.lean`](proofs/oeis-a247278.R1.H1.lean) | reduction #140466 | `oma/oeis-a247278.R1.H1-proof` at `0c0c810c56` | [Checker notes](problems/a247278/README.md) |
 | `oeis-a103959.R1.H1` | [`proofs/oeis-a103959.R1.H1.lean`](proofs/oeis-a103959.R1.H1.lean) | reduction #139555 | `oma/oeis-a103959.R1.H1-proof` at `2116604739` | [Checker notes](problems/a103959/README.md) |
-| `oeis-a073339.R1.H1` | [`proofs/oeis-a073339.R1.H1.lean`](proofs/oeis-a073339.R1.H1.lean) | reduction #136265 | `oma/oeis-a073339.R1.H1-proof` at `c31de75bde` | [Checker notes](problems/a073339/README.md) |
 | `oeis-a332018.R1.H1` | [`proofs/oeis-a332018.R1.H1.lean`](proofs/oeis-a332018.R1.H1.lean) | reduction #138285 | Push pending, watcher running | [Checker notes](problems/a332018/README.md) |
 | `oeis-a182662.R1.H1` | [`proofs/oeis-a182662.R1.H1.lean`](proofs/oeis-a182662.R1.H1.lean) | reduction #138279 | Push pending, watcher running | [Checker notes](problems/a182662/README.md) |
 
