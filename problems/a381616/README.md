@@ -118,3 +118,12 @@ with literal runs and backward copies and then base64-encoded, fit in
 394,556 bytes of JSON. All five streams round-tripped in Python.
 This is the payload size alone. Lean still needs a decoder and a
 checkpoint verifier that fit the remaining source and runtime budgets.
+
+Lean now decodes the base64 and backward-copy format. Kernel smoke
+tests reproduced all five streams from a two-checkpoint sample
+byte for byte and covered overlapping copies, padding, and malformed
+inputs. Replacing the decoded array with a byte trie and an output
+list reduced the smoke run from 29.39 seconds and 8,299,392 KiB peak
+RSS to 14.31 seconds and 7,449,640 KiB. These are sample measurements.
+The full decoder still needs bounded blocks and a connection to the
+checked state transitions.

@@ -1,0 +1,103 @@
+namespace A381616Certificate
+
+namespace Packed
+
+private def sextet (c : Char) : Option ℕ :=
+  let n := c.toNat
+  if 65 ≤ n ∧ n ≤ 90 then some (n - 65)
+  else if 97 ≤ n ∧ n ≤ 122 then some (n - 97 + 26)
+  else if 48 ≤ n ∧ n ≤ 57 then some (n - 48 + 52)
+  else if c = '+' then some 62
+  else if c = '/' then some 63
+  else none
+
+private def base64Groups : List Char → List ℕ → Option (List ℕ)
+  | [], bytes => some bytes.reverse
+  | a :: b :: c :: d :: rest, bytes => do
+    let x ← sextet a
+    let y ← sextet b
+    let first := x * 4 + y / 16
+    if c = '=' then
+      if d = '=' && rest.isEmpty && y % 16 == 0 then some (first :: bytes).reverse
+      else none
+    else
+      let z ← sextet c
+      let second := y % 16 * 16 + z / 4
+      if d = '=' then
+        if rest.isEmpty && z % 4 == 0 then some (second :: first :: bytes).reverse
+        else none
+      else
+        let w ← sextet d
+        let third := z % 4 * 64 + w
+        base64Groups rest (third :: second :: first :: bytes)
+  | _, _ => none
+
+def base64 (s : String) : Option (List ℕ) :=
+  base64Groups s.toList []
+
+private inductive ByteTrie where
+  | empty
+  | value (byte : ℕ)
+  | branch (left right : ByteTrie)
+
+private def ByteTrie.put : ℕ → ByteTrie → ℕ → ℕ → ByteTrie
+  | 0, _, _, byte => .value byte
+  | depth + 1, tree, index, byte =>
+    let (left, right) := match tree with
+      | .branch left right => (left, right)
+      | _ => (.empty, .empty)
+    if index % 2 == 0 then .branch (left.put depth (index / 2) byte) right
+    else .branch left (right.put depth (index / 2) byte)
+
+private def ByteTrie.read : ByteTrie → ℕ → ℕ
+  | .empty, _ => 0
+  | .value byte, _ => byte
+  | .branch left right, index =>
+    if index % 2 == 0 then left.read (index / 2) else right.read (index / 2)
+
+private structure Buffer where
+  size : ℕ := 0
+  trie : ByteTrie := .empty
+  reversed : List ℕ := []
+
+private def Buffer.push (out : Buffer) (depth byte : ℕ) : Buffer :=
+  ⟨out.size + 1, out.trie.put depth out.size byte, byte :: out.reversed⟩
+
+private def literals (depth : ℕ) : ℕ → List ℕ → Buffer → Option (List ℕ × Buffer)
+  | 0, input, out => some (input, out)
+  | n + 1, byte :: input, out => literals depth n input (out.push depth byte)
+  | _ + 1, [], _ => none
+
+private def backwardCopy (depth distance : ℕ) : ℕ → Buffer → Buffer
+  | 0, out => out
+  | n + 1, out =>
+    let byte := out.trie.read (out.size - distance)
+    backwardCopy depth distance n (out.push depth byte)
+
+private def inflateSteps (depth : ℕ) : ℕ → List ℕ → Buffer → Option (List ℕ)
+  | _, [], out => some out.reversed.reverse
+  | 0, _ :: _, _ => none
+  | fuel + 1, op :: input, out => do
+    if op < 128 then
+      if op == 0 then none
+      else
+        let (remaining, out) ← literals depth op input out
+        inflateSteps depth fuel remaining out
+    else
+      match input with
+      | lo :: hi :: remaining =>
+        let distance := lo + 256 * hi
+        if distance == 0 || out.size < distance then none
+        else
+          let out := backwardCopy depth distance (op - 128 + 4) out
+          inflateSteps depth fuel remaining out
+      | _ => none
+
+def decode (s : String) : Option (List ℕ) := do
+  let bytes ← base64 s
+  let depth := Nat.log2 (bytes.length * 131) + 1
+  inflateSteps depth bytes.length bytes {}
+
+end Packed
+
+end A381616Certificate
