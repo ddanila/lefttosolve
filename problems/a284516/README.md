@@ -2682,3 +2682,12 @@ preserves its accepted set. The three-root round uses the same
 verified remapping. A Lean kernel smoke check covered four
 supplied roots, including a repeated root and the empty root.
 The per-digit replay still needs to call this handoff.
+
+`CompactPreimage.lean` verifies one digit of the compacted
+predecessor computation. The step unions that digit's
+restricted preimage into the accumulated result and checks
+the remappings of the domain, target, carried root, and
+result. Lean checked the soundness theorem using standard
+axioms. A kernel smoke test accepted the zero context after
+a pull for digit zero and compaction. The full digit sweep
+and concrete domain replay remain open.
