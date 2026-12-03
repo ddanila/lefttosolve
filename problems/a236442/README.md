@@ -106,3 +106,9 @@ To isolate the allocation, separate Lean runs elaborate the full
 omits the generated partition checkpoints and stops before the witness
 cases. Both use `LEAN_PATH="$d" bash .git/a335319-check/run-modules.sh
 --root="$d" "$d/<audit>.lean"` with `d` set to the A236442 module workspace.
+
+The partition audit passed in 1 min 47.155 s at 2.1 GiB. The Lucas
+verifier now stops repeated squaring when the remaining exponent
+is zero. Lean checked `modPow_correct` and the largest witness sum
+with this change in `PrimeRowsSmokeEarlyZero.lean`. The separate
+full-table comparison uses `FullPrimesAuditEarlyZero.lean`.

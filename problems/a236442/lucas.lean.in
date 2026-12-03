@@ -1,9 +1,10 @@
 private def modPow (p a : ℕ) : ℕ → ℕ → ℕ
   | 0, _ => 1 % p
-  | fuel + 1, e =>
-    let half := modPow p a fuel (e / 2)
+  | _ + 1, 0 => 1 % p
+  | fuel + 1, e + 1 =>
+    let half := modPow p a fuel ((e + 1) / 2)
     let square := (half * half) % p
-    if e % 2 = 0 then square else (square * a) % p
+    if (e + 1) % 2 = 0 then square else (square * a) % p
 
 private theorem modPow_correct (p a fuel e : ℕ) (h : e < 2 ^ fuel) :
     modPow p a fuel e = a ^ e % p := by
@@ -12,12 +13,16 @@ private theorem modPow_correct (p a fuel e : ℕ) (h : e < 2 ^ fuel) :
     have he : e = 0 := by simpa using h
     simp [modPow, he]
   | succ fuel ih =>
-    have hdiv : e / 2 < 2 ^ fuel := by rw [pow_succ] at h; omega
-    rw [modPow, ih _ hdiv]
-    by_cases he : e % 2 = 0
-    · rw [if_pos he, ← Nat.mul_mod, ← pow_add, show e / 2 + e / 2 = e by omega]
-    · rw [if_neg he, ← Nat.mul_mod, Nat.mod_mul_mod, ← pow_add, ← pow_succ,
-        show e / 2 + e / 2 + 1 = e by omega]
+    cases e with
+    | zero => simp [modPow]
+    | succ e =>
+      have hdiv : (e + 1) / 2 < 2 ^ fuel := by rw [pow_succ] at h; omega
+      rw [modPow, ih _ hdiv]
+      by_cases he : (e + 1) % 2 = 0
+      · rw [if_pos he, ← Nat.mul_mod, ← pow_add,
+          show (e + 1) / 2 + (e + 1) / 2 = e + 1 by omega]
+      · rw [if_neg he, ← Nat.mul_mod, Nat.mod_mul_mod, ← pow_add, ← pow_succ,
+          show (e + 1) / 2 + (e + 1) / 2 + 1 = e + 1 by omega]
 
 private theorem primesNil : ∀ q ∈ ([] : List ℕ), Nat.Prime q := by simp
 
