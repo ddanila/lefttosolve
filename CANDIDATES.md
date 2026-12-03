@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A401948 | The external kernel-checked sharp line-size asymptotic matches the exact merged statement by the identity 4A=π²/3+2(log 2)². A platform proof PR is already open. [Audit](problems/a401948/README.md) |
 | A401148 | Four admissible irreducible quadratics give a sufficient family of Ulam-spiral prime progressions. Exact sieving through spacing 1,000 finds 59 pairs. The unconditional infinitude remains open. [Audit](problems/a401148/README.md) |
 | A401365 | Gallego’s sign-change result refutes the exact merged statement. The audit checks its polarity and the use of natural-number subtraction and relates the coefficients to A401408. [Audit](problems/a401365/README.md) |
 | A401408 | The arithmetic mean cannot converge. Its assumed convergence forces a vanishing scaled boundary value at a nonreal pole from a Dirichlet beta zero. Two refutations are already open. [Proof and audit](problems/a401408/README.md) |
