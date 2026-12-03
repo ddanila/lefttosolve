@@ -268,4 +268,110 @@ theorem resetReachability_of_packed_domain (tables excluded : Tables)
     (fun s => checkExclusionKey excludedRead exclusionRoot hops (encode s)) = true
   simpa only [Nat.one_mul, Nat.zero_add] using accepted
 
+/-- Execute a supplied descent word without decoding the packed context. -/
+def followKey : List (Fin 10) → Nat → Option Nat
+  | [], key => some key
+  | digit :: tail, key => (moveKey digit.val 10 key).bind (followKey tail)
+
+theorem followKey_eq (word : List (Fin 10)) (state : Context) :
+    followKey word (encode state) = (CertificateReset.follow word state).map encode := by
+  induction word generalizing state with
+  | nil => rfl
+  | cons digit tail ih =>
+    simp only [followKey, CertificateReset.follow, moveKey_eq digit 10 (by decide)]
+    cases move (digitFieldMap digit) state
+    · rfl
+    · exact ih _
+
+/-- A compressed choice diagram with one-based word references at its leaves. -/
+structure DescentWords where
+  words : Array (List (Fin 10))
+  rows : Array (Unit → Array (Nat × Nat))
+  width : Nat
+  root : Nat
+
+private def countLowBits : Nat → Nat → Nat
+  | 0, _ => 0
+  | bits + 1, code => code % 2 + countLowBits bits (code / 2)
+
+private def DescentWords.read (data : DescentWords) (key : Nat) : Nat → Nat → Option (List (Fin 10))
+  | fuel, ref =>
+    if ref = 0 then none
+    else if ref ≤ data.words.size then data.words[ref - 1]?
+    else match fuel with
+      | 0 => none
+      | left + 1 => do
+        let row := ref - data.words.size - 1
+        let block ← data.rows[row / 64]?
+        let (tag, slots) ← (block ())[row % 64]?
+        let digit := tag % 16
+        let mask := tag / 16
+        let field := (key >>> (5 * (9 - digit))) &&& 31
+        if mask.testBit field then
+          let slot := countLowBits field mask
+          let child := (slots >>> (data.width * slot)) &&& ((1 <<< data.width) - 1)
+          data.read key left child
+        else none
+
+def DescentWords.choose (data : DescentWords) (key : Nat) : Option (List (Fin 10)) :=
+  data.read key 10 data.root
+
+/-- Try short computed descents first, then verify the supplied word if needed. -/
+def checkWordDescentKey (eligible : Nat → Bool) (rank : Nat → Nat) (fallback : Nat)
+    (choose : Nat → Option (List (Fin 10))) (key : Nat) : Bool :=
+  checkDescentKey eligible rank fallback key || (choose key).any fun word =>
+    (followKey word key).any fun next => decide (rank next < rank key) && eligible next
+
+theorem checkWordDescentKey_sound (eligible : Nat → Bool) (rank : Nat → Nat) (fallback : Nat)
+    (choose : Nat → Option (List (Fin 10))) (state : Context)
+    (allowed : eligible (encode state) = true)
+    (checked : checkWordDescentKey eligible rank fallback choose (encode state) = true) :
+    state = zeroFields 10 ∨ ∃ word next, CertificateReset.follow word state = some next ∧
+      eligible (encode next) = true ∧ rank (encode next) < rank (encode state) := by
+  rw [checkWordDescentKey, Bool.or_eq_true] at checked
+  rcases checked with short | supplied
+  · rw [checkDescentKey_eq] at short
+    exact checkDescentState_sound _ _ _ _ allowed short
+  · cases pick : choose (encode state) with
+    | none => simp [pick] at supplied
+    | some word =>
+      simp only [pick, Option.any_some, followKey_eq] at supplied
+      cases path : CertificateReset.follow word state with
+      | none => simp [path] at supplied
+      | some next =>
+        simp only [path, Option.map_some, Option.any_some, Bool.and_eq_true] at supplied
+        exact Or.inr ⟨word, next, path, supplied.2, of_decide_eq_true supplied.1⟩
+
+/-- Verify a supplied word diagram using the packed domain traversal and exclusion reader. -/
+theorem resetReachability_of_packed_words (tables excluded : Tables)
+    (read excludedRead : Nat → Nat → Nat → Nat)
+    (reader : read = tables.child) (excludedReader : excludedRead = excluded.child)
+    (root exclusionRoot fuel fallback : Nat) (choose : Nat → Option (List (Fin 10)))
+    (initial : tables.eval root (zeroFields 10) = true)
+    (closed : ∀ s t : Context, tables.eval root s = true → CertificateReset.Step s t →
+      tables.eval root t = true)
+    (rejected : CertificateReset.checkDiagramStates excluded 10 exclusionRoot (fun s => !viable fuel s) = true)
+    (accepted : checkDomainKeys read
+      (checkWordDescentKey (fun key => collisionFreeKey key && !evalKey excludedRead 10 exclusionRoot key)
+        potentialKey fallback choose) 10 root 0 1 = true) : CertificateReset.ResetReachability := by
+  let eligible := fun key => collisionFreeKey key && !evalKey excludedRead 10 exclusionRoot key
+  have agrees (state : Context) :
+      eligible (encode state) = exclusionEligible (excluded.eval exclusionRoot) state := by
+    unfold eligible
+    rw [collisionFreeKey_eq, evalKey_eq _ _ _ (by decide),
+      evalWithReader_eq excluded excludedRead excludedReader]
+    rfl
+  apply resetReachability_of_descent {s | tables.eval root s = true}
+    (fun s => eligible (encode s)) (fun s => potentialKey (encode s)) fuel initial closed
+  · intro state _ viableState
+    rw [agrees]
+    exact exclusionEligible_of_viable excluded exclusionRoot fuel rejected state viableState
+  · intro state member allowed
+    have result := (checkDomainKeys_eq tables read reader
+      (checkWordDescentKey eligible potentialKey fallback choose) 10 root 0 1) ▸ accepted
+    have checked := CertificateReset.checkDiagramStates_sound tables 10 root _ result state member
+    have checkedKey : checkWordDescentKey eligible potentialKey fallback choose (encode state) = true :=
+      by simpa only [Nat.one_mul, Nat.zero_add] using checked
+    exact checkWordDescentKey_sound eligible potentialKey fallback choose state allowed checkedKey
+
 end PackedDescent

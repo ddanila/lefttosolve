@@ -2925,3 +2925,36 @@ covering 2,426,600 contexts, 73 two-move words covering
 264,859, and 366 longer words covering 11,961. The
 longest length is six. This sizes the candidate witness
 family for a symbolic coverage check.
+
+The packed word checker computes descents of at most two
+moves, then looks up a longer word where needed. It
+executes each supplied word and checks both eligibility
+and strict rank decrease at its endpoint. The soundness
+theorem uses only standard axioms.
+
+`check_reset --export-descent-overrides FILE` reproduces
+the candidate dictionary and its choice diagram for the
+11,961 contexts that need more than two moves. It uses
+366 words and 1,207 rows. The binary is 13,233 bytes
+with SHA-256
+`5941aabafaad9c44bd174032595bcfa294136af1e9f44f943052dd8afcb035ac`.
+`export_descent_words.py` renders it in 42,279 bytes of
+Lean source, with sparse rows loaded in blocks of 64.
+
+Compiled Lean verified the exclusions and all 21 domain
+branches with these words in 11.42 seconds. A kernel
+smoke test checked a context where the two-move search
+fails and the supplied six-move word succeeds. The
+2,106-context kernel subtree passed in 27.25 seconds,
+close to the 27.06 seconds for the six-move search.
+
+A diagram supplying words to all returning nonreset
+contexts used 208,351 sparse bytes before the word list.
+Greedy reassignment of the longer witnesses reduced the
+two-move fallback dictionary to 297 words and increased
+the diagram to 13,294 sparse bytes. Combining input
+fields into one independent product per word gave a
+universal rank decrease, collision-free output, and
+disjointness from exclusions for 137 words covering
+1,354 of their assigned contexts. The actual field
+correlations matter for a symbolic certificate.

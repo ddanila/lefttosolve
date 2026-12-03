@@ -657,6 +657,98 @@ bool has_deadline_collision(State state) {
     return false;
 }
 
+std::uint32_t descent_score(State state) {
+    const unsigned pending = state >> shift_mask;
+    unsigned countPending = 0, debt = 0, residual = 0;
+    for (int digit = 0; digit < count; ++digit) {
+        const unsigned age = (state >> (4 * digit)) & 15;
+        const bool owes = (pending & (1u << digit)) != 0;
+        const unsigned waiting = age ? digit + 2 - age : 0;
+        if (digit == 0) residual += owes ? 2 : age == 0 ? 1 : 0;
+        else if (owes) {
+            ++countPending;
+            debt += waiting;
+            residual += waiting + digit + 2;
+        } else residual += waiting;
+    }
+    return (countPending << 16) | (debt << 8) | residual;
+}
+
+bool export_descent_overrides(const std::vector<State> &states,
+    const std::unordered_map<State, std::uint32_t> &index,
+    const std::vector<std::uint32_t> &offsets, const std::vector<std::uint32_t> &incoming,
+    const std::vector<bool> &reset, const std::vector<std::uint32_t> &returning, const char *path) {
+    constexpr unsigned fallback = 2;
+    constexpr unsigned maxHops = 6;
+    std::vector<std::uint32_t> score(states.size());
+    for (auto context : returning) score[context] = descent_score(states[context]);
+
+    std::vector<std::vector<std::uint32_t>> best{score};
+    for (unsigned hops = 1; hops <= maxHops; ++hops) {
+        auto layer = best.back();
+        for (auto target : returning) {
+            for (auto edge = offsets[target]; edge < offsets[target + 1]; ++edge) {
+                const auto source = incoming[edge];
+                layer[source] = std::min(layer[source], best.back()[target]);
+            }
+        }
+        best.push_back(std::move(layer));
+    }
+
+    std::vector<RankDiagram::Entry> labels;
+    std::set<unsigned> words;
+    for (auto source : returning) {
+        const auto bound = score[source];
+        if (!source || best[fallback][source] < bound) continue;
+        unsigned length = fallback + 1;
+        while (length <= maxHops && best[length][source] >= bound) ++length;
+        if (length > maxHops) return false;
+
+        // A leading 1 encodes word length, including any leading zero digits.
+        unsigned word = 1;
+        auto current = source;
+        for (unsigned left = length; left > 0; --left) {
+            const auto edge = edges(states[current]);
+            int digit = 0;
+            for (; digit < count; ++digit) {
+                if (!(edge.allowed & (1u << digit))) continue;
+                const auto next = index.at(append(edge, digit));
+                if (!reset[next] || best[left-1][next] >= bound) continue;
+                word = 10 * word + digit;
+                current = next;
+                break;
+            }
+            if (digit == count) return false;
+        }
+        words.insert(word);
+        const auto fields = diagram_fields(states[source]);
+        State reversed = 0;
+        for (int digit = 0; digit < count; ++digit)
+            reversed = (reversed << 5) | ((fields >> (5 * digit)) & 31);
+        labels.emplace_back(reversed, word);
+    }
+
+    const std::vector<unsigned> dictionary(words.begin(), words.end());
+    for (auto &[fields, word] : labels)
+        word = std::lower_bound(dictionary.begin(), dictionary.end(), word) - dictionary.begin() + 1;
+    std::sort(labels.begin(), labels.end());
+    RankDiagram diagram(dictionary.size(), RankDiagram::Mode::merge, true);
+    const auto root = diagram.build(count - 1, labels.begin(), labels.end());
+    for (auto [fields, label] : labels)
+        if (diagram.evaluate(root, fields) != label) return false;
+
+    std::ofstream out(path, std::ios::binary);
+    write_varint(out, root);
+    write_varint(out, dictionary.size());
+    for (auto word : dictionary) write_varint(out, word);
+    diagram.sparse_tokens([&](auto token) { write_varint(out, token); });
+    out.close();
+    if (!out) return false;
+    std::printf("descent overrides: %zu contexts, %zu words, %zu rows\n",
+                labels.size(), dictionary.size(), diagram.nodes.size());
+    return true;
+}
+
 int main(int argc, char **argv) {
     const bool measure = argc == 2 && std::string_view(argv[1]) == "--measure-diagrams";
     const bool export_words = argc >= 3 && argc <= 5 &&
@@ -683,13 +775,15 @@ int main(int argc, char **argv) {
         (argc == 2 && std::string_view(argv[1]) == "--measure-reset-words");
     const bool symbolic = argc == 2 && std::string_view(argv[1]) == "--symbolic";
     const bool exporting = argc == 3 && std::string_view(argv[1]) == "--export-certificate";
+    const bool export_descent = argc == 3 && std::string_view(argv[1]) == "--export-descent-overrides";
     const bool export_exclusions = argc == 3 && std::string_view(argv[1]) == "--export-reset-exclusions";
     const bool replay = argc == 3 && std::string_view(argv[1]) == "--check-certificate";
-    if (argc != 1 && !measure && !measure_words && !symbolic && !exporting && !export_exclusions && !replay) {
+    if (argc != 1 && !measure && !measure_words && !symbolic && !exporting && !export_exclusions && !export_descent && !replay) {
         std::fputs("usage: check_reset [--measure-diagrams | --measure-reset-words | --measure-reset-policy | --symbolic | "
                    "--export-reset-policy FILE | --export-reset-policy-ascending FILE | "
                    "--export-reset-policy-overrides FILE | --export-reset-policy-forced FILE | "
                    "--export-reset-policy-bounded FILE | --export-reset-exclusions FILE | "
+                   "--export-descent-overrides FILE | "
                    "--export-reset-words FILE [MERGES [COVER]] | --export-certificate FILE | "
                    "--check-certificate FILE]\n", stderr);
         return 2;
@@ -780,6 +874,11 @@ int main(int argc, char **argv) {
                 queue.push_back(i);
             }
         }
+    }
+    if (export_descent) {
+        if (export_descent_overrides(states, index, offsets, incoming, reset, queue, argv[2])) return 0;
+        std::fputs("could not write descent overrides\n", stderr);
+        return 1;
     }
     if (export_exclusions) {
         std::vector<State> excluded;

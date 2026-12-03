@@ -332,6 +332,17 @@ def checkDescentState (eligible : Context → Bool) (rank : Context → Nat) (ho
   !eligible state || seedMeaning true 10 state ||
     (List.range hops).any fun depth => descendsWithinUsing eligible rank (rank state) (depth + 1) state
 
+theorem checkDescentState_sound (eligible : Context → Bool) (rank : Context → Nat)
+    (hops : Nat) (state : Context) (allowed : eligible state = true)
+    (checked : checkDescentState eligible rank hops state = true) :
+    state = zeroFields 10 ∨ ∃ word next, follow word state = some next ∧
+      eligible next = true ∧ rank next < rank state := by
+  simp only [checkDescentState, allowed, Bool.not_true, Bool.false_or,
+    Bool.or_eq_true, List.any_eq_true] at checked
+  rcases checked with atZero | ⟨depth, _, descent⟩
+  · exact Or.inl ((seedMeaning_reset 10 state).mp atZero)
+  · exact Or.inr (descendsWithinUsing_sound eligible rank (rank state) (depth + 1) state descent)
+
 theorem resetReachability_of_descent_check (tables : Tables) (root fuel hops : Nat)
     (eligible : Context → Bool) (rank : Context → Nat)
     (initial : tables.eval root (zeroFields 10) = true)
@@ -341,13 +352,8 @@ theorem resetReachability_of_descent_check (tables : Tables) (root fuel hops : N
     ResetReachability := by
   apply resetReachability_of_descent {s | tables.eval root s = true} eligible rank fuel initial closed covers
   intro state member allowed
-  have checked := checkDiagramStates_sound tables 10 root
-    (checkDescentState eligible rank hops) accepted state member
-  simp only [checkDescentState, allowed, Bool.not_true, Bool.false_or,
-    Bool.or_eq_true, List.any_eq_true] at checked
-  rcases checked with atZero | ⟨depth, _, descent⟩
-  · exact Or.inl ((seedMeaning_reset 10 state).mp atZero)
-  · exact Or.inr (descendsWithinUsing_sound eligible rank (rank state) (depth + 1) state descent)
+  exact checkDescentState_sound eligible rank hops state allowed
+    (checkDiagramStates_sound tables 10 root (checkDescentState eligible rank hops) accepted state member)
 
 def checkViableDescentState (rank : Context → Nat) (fuel hops : Nat) :=
   checkDescentState (viable fuel) rank hops
@@ -365,6 +371,17 @@ theorem resetReachability_of_viable_descent_check (tables : Tables) (root fuel h
 def exclusionEligible (excluded : Context → Bool) (state : Context) : Bool :=
   collisionFree state && !excluded state
 
+theorem exclusionEligible_of_viable (excluded : Tables) (exclusionRoot fuel : Nat)
+    (rejected : checkDiagramStates excluded 10 exclusionRoot (fun s => !viable fuel s) = true)
+    (state : Context) (viableState : viable fuel state = true) :
+    exclusionEligible (excluded.eval exclusionRoot) state = true := by
+  have safe := collisionFree_of_viable fuel state viableState
+  by_cases outside : excluded.eval exclusionRoot state = true
+  · have dead := checkDiagramStates_sound excluded 10 exclusionRoot
+      (fun s => !viable fuel s) rejected state outside
+    simp [viableState] at dead
+  · simp [exclusionEligible, safe, outside]
+
 theorem resetReachability_of_exclusion_descent (tables excluded : Tables)
     (root exclusionRoot fuel hops : Nat) (rank : Context → Nat)
     (initial : tables.eval root (zeroFields 10) = true)
@@ -372,16 +389,11 @@ theorem resetReachability_of_exclusion_descent (tables excluded : Tables)
     (rejected : checkDiagramStates excluded 10 exclusionRoot (fun s => !viable fuel s) = true)
     (accepted : checkDiagramStates tables 10 root
       (checkDescentState (exclusionEligible (excluded.eval exclusionRoot)) rank hops) = true) :
-    ResetReachability := by
-  apply resetReachability_of_descent_check tables root fuel hops
-    (exclusionEligible (excluded.eval exclusionRoot)) rank initial closed _ accepted
-  intro state _ eligible
-  have safe := collisionFree_of_viable fuel state eligible
-  by_cases outside : excluded.eval exclusionRoot state = true
-  · have dead := checkDiagramStates_sound excluded 10 exclusionRoot
-      (fun s => !viable fuel s) rejected state outside
-    simp [eligible] at dead
-  · simp [exclusionEligible, safe, outside]
+    ResetReachability :=
+  resetReachability_of_descent_check tables root fuel hops
+    (exclusionEligible (excluded.eval exclusionRoot)) rank initial closed
+    (fun state _ proof => exclusionEligible_of_viable excluded exclusionRoot fuel rejected state proof)
+    accepted
 
 /-- A state outside the ranked set must fail the finite continuation test. -/
 def checkRankedState (fuel : Nat) (choose : Context → Option (Fin 10))
