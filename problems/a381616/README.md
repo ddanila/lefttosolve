@@ -645,12 +645,9 @@ returned HTTP 429 when fetching the linter from the newer remote
 head, so that revision still needs checking before submission.
 
 The [draft root reduction pull request](submission/reduction-pr.md)
-describes the actual term-2,000 split. The local
-`.git/a381616-check/submission-sha256.txt` manifest records the
-exact seven reduction files and eight child proof files under
-`.git/a381616-check/packed-short`. All 15 hashes were checked
-against the local submission files. The manifest identifies
-the bytes for verification and filing once the child checks pass.
+describes the actual term-2,000 split. The
+[submission hashes](submission/sha256.txt) identify the exact seven
+reduction files and eight child proof files in the repository.
 
 The full packed terminal child passed Lean in 600.05 seconds,
 with 12,540,660 KiB peak RSS under the 7 GiB cgroup cap. From
@@ -687,4 +684,13 @@ in 456.06 seconds with 11,478,372 KiB peak RSS under the
 the length-27 witness at term 6,617. The generator reproduces
 the checked 404,469-byte source with SHA-256
 `cacdb5cce9627fa125e26d4b47d0c9c01fc7d064e80e1e4b71c12062d5e4252f`.
-The child ending at term 9,500 is the last check in progress.
+The packed child from term 8,000 to term 9,500 also passed Lean.
+It took 520.01 seconds with 12,084,904 KiB peak RSS under the
+7 GiB cgroup cap. It proves the term-9,500 profile and supplies
+the length-28 witness at term 8,174. The generator reproduces
+the checked 445,015-byte source with SHA-256
+`d81bac997e64d04dd268498fe6f2021829e74bc61c0b25c8cb2b1b0f51281c58`.
+
+All eight child proofs have passed the capped Lean runs, and
+the assembled reduction chain covers all 43 lengths. A fresh
+official root reduction check is running against the platform.
