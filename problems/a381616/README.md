@@ -57,3 +57,10 @@ Lean checks initialization, both state transitions, and that selecting
 the first ready candidate yields the next greedy term once its
 eligibility is established. A known last occurrence of a shared prime
 factor supplies the blocking proof for a deferral.
+
+The checked factor test searches a candidate's prime factors for a
+blocking deadline. A prime list with the candidate as its product
+covers exactly its prime divisors. No blocker means an unused positive
+candidate is eligible. A blocker supplies a valid future deadline.
+Updating the last-occurrence positions at those factors preserves
+the last-occurrence invariant.

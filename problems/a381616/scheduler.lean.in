@@ -410,4 +410,61 @@ theorem blockedUntil_of_lastFactor {history : List ℕ} {last : ℕ → ℕ} {p 
   · rw [he]
     exact blockedUntil_of_index hi (Nat.Prime.not_coprime_iff_dvd.mpr ⟨p, hp, hm, hd⟩)
 
+/-- The factor list may contain repeated primes, so its product is the candidate. -/
+def Factors (m : ℕ) (ps : List ℕ) : Prop :=
+  ps.prod = m ∧ ∀ p ∈ ps, Nat.Prime p
+
+theorem Factors.mem_iff {m p : ℕ} {ps : List ℕ} (h : Factors m ps) (hp : p.Prime) :
+    p ∈ ps ↔ p ∣ m := by
+  rw [← h.1]
+  refine ⟨List.dvd_prod, ?_⟩
+  have hall := h.2
+  clear h
+  induction ps with
+  | nil => simp [hp.not_dvd_one]
+  | cons q qs ih =>
+    intro hd
+    rcases hp.dvd_mul.mp hd with hd | hd
+    · have hq := hall q List.mem_cons_self
+      exact List.mem_cons.mpr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp hq).mp hd))
+    · exact List.mem_cons_of_mem q (ih (fun r hr => hall r (List.mem_cons_of_mem q hr)) hd)
+
+def blocker (last : ℕ → ℕ) (time m : ℕ) (ps : List ℕ) : Option ℕ :=
+  ps.find? fun p => last p != 0 && time < last p + m
+
+theorem eligible_of_no_blocker {history : List ℕ} {last : ℕ → ℕ} {m : ℕ} {ps : List ℕ}
+    (h : LastFactors history last) (factors : Factors m ps)
+    (positive : 0 < m) (unused : m ∉ history)
+    (ready : blocker last history.length m ps = none) : Eligible history m := by
+  apply (eligible_iff_deadline h m).mpr
+  refine ⟨positive, unused, fun p hp hd => ?_⟩
+  have hn := List.find?_eq_none.mp ready p ((factors.mem_iff hp).mpr hd)
+  by_cases hz : last p = 0
+  · exact Or.inl hz
+  · exact Or.inr (by simpa [hz] using hn)
+
+theorem blocked_of_blocker {history : List ℕ} {last : ℕ → ℕ} {m p : ℕ} {ps : List ℕ}
+    (h : LastFactors history last) (factors : Factors m ps)
+    (found : blocker last history.length m ps = some p) :
+    BlockedUntil history m (last p + m) ∧ history.length < last p + m := by
+  have hp := factors.2 p (List.mem_of_find?_eq_some found)
+  have ht : last p ≠ 0 ∧ history.length < last p + m := by
+    simpa using List.find?_some found
+  exact ⟨blockedUntil_of_lastFactor h hp ((factors.mem_iff hp).mp (List.mem_of_find?_eq_some found))
+    ht.1, ht.2⟩
+
+theorem lastFactors_empty : LastFactors [] (fun _ => 0) := by
+  intro p hp
+  simp
+
+/-- Write the new position only to the listed prime factors. -/
+def markFactors (position : ℕ) (ps : List ℕ) (last : ℕ → ℕ) : ℕ → ℕ :=
+  fun p => if ps.contains p then position else last p
+
+theorem lastFactors_mark {history : List ℕ} {last : ℕ → ℕ} {m : ℕ} {ps : List ℕ}
+    (h : LastFactors history last) (factors : Factors m ps) :
+    LastFactors (m :: history) (markFactors (history.length + 1) ps last) := by
+  intro p hp
+  simpa only [markFactors, List.contains_iff_mem, factors.mem_iff hp] using lastFactors_cons h m p hp
+
 end A381616Certificate
