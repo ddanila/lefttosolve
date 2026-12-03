@@ -79,3 +79,8 @@ in the kernel workspace. Its 362,425-byte source was OOM-killed at
 7 GiB after 86.174 seconds. The command exited 143 and produced no
 verdict. The ordinary `decide` run of the tail-recursive certificate
 was still active at that point.
+
+The ordinary `decide` run of the 347,697-byte tail-recursive certificate
+also reached 7 GiB. The same official checker command in the tail
+workspace was OOM-killed after 5 minutes 41.557 seconds. It exited 143
+with no verdict.
