@@ -80,10 +80,11 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 | Problem | Proof | On `main` | Fork branch | Notes |
 | --- | --- | --- | --- | --- |
 | `oeis-a252668.R1.H1.R1` | [Four-range reduction](reductions/oeis-a252668.R1.H1.R1.lean) | reduction #140718 | `oma/oeis-a252668.R1.H1.R1-reduction` at `366bac2e16` | Watcher running. All four proof files are accepted locally. |
+| `oeis-a328040.R1.H1` | [Finite-range proof](proofs/oeis-a328040.R1.H1.lean) | reduction #143041 | `oma/oeis-a328040.R1.H1-proof` at `dc00519b93` | Official checker accepted. GitHub returned HTTP 502 on the first pull request creation attempt, and the watcher is retrying. |
 
 ## In progress
 
-**A328040 R1.H1 — prove the positive base count at indices 3 through 10,000.** Started: 2026-12-03 19:08 UTC. Box ends: 2026-12-04 19:08 UTC. Half-time answer: yes, the single file passed full kernel replay in 230 seconds at 4.7 GiB. [Notes](problems/a328040/README.md). The official checker accepted the file in 256 seconds at 4.7 GiB. The submission watcher is running.
+**A328040 R1.H1 — prove the positive base count at indices 3 through 10,000.** Started: 2026-12-03 19:08 UTC. Box ends: 2026-12-04 19:08 UTC. Half-time answer: yes, the single file passed full kernel replay in 230 seconds at 4.7 GiB. [Notes](problems/a328040/README.md). The official checker accepted the file in 256 seconds at 4.7 GiB. The checked proof is pushed to the fork and the watcher is retrying pull request creation.
 
 Use this form for the one problem in progress:
 
