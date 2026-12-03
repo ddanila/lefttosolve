@@ -677,15 +677,23 @@ theorem replayLink_spec {j n : ℕ} (hj : 0 < j) (hn : j + 1 ≤ n) :
   rw [replayLink, replayTerm_spec hj (by omega), replayTerm_spec (by omega) hn]
   exact primeLink_spec _ _
 
+def runBy (term : ℕ → ℕ) (len j : ℕ) : Bool :=
+  let link := fun i => primeLink (term i) (term (i + 1))
+  decide (term j).Prime &&
+    (j == 1 || !link (j - 1)) &&
+    (List.range (len - 1)).all (fun i => link (j + i)) &&
+    !link (j + len - 1)
+
 def replayRun (history : List ℕ) (len j : ℕ) : Bool :=
-  decide (replayTerm history j).Prime &&
-    (j == 1 || !replayLink history (j - 1)) &&
-    (List.range (len - 1)).all (fun i => replayLink history (j + i)) &&
-    !replayLink history (j + len - 1)
+  runBy (replayTerm history) len j
 
 theorem replayRun_sound {len j n : ℕ} (hlen : 0 < len) (hj : 0 < j) (hn : j + len ≤ n)
     (h : replayRun (build n) len j = true) : IsRunStart len j := by
-  simp only [replayRun, Bool.and_eq_true] at h
+  simp only [replayRun, runBy, Bool.and_eq_true] at h
+  change ((decide (replayTerm (build n) j).Prime = true ∧
+      (j == 1 || !replayLink (build n) (j - 1)) = true) ∧
+      (List.range (len - 1)).all (fun i => replayLink (build n) (j + i)) = true) ∧
+      (!replayLink (build n) (j + len - 1)) = true at h
   obtain ⟨⟨⟨hprime, hprev⟩, hlinks⟩, hnext⟩ := h
   have negLink : ∀ k, 0 < k → k + 1 ≤ n → (!replayLink (build n) k) = true → ¬ Link k := by
     intro k hk hkn hno hlink
@@ -700,5 +708,77 @@ theorem replayRun_sound {len j n : ℕ} (hlen : 0 < len) (hj : 0 < j) (hn : j + 
   · intro i hi
     have hmem : i ∈ List.range (len - 1) := List.mem_range.mpr (by omega)
     exact (replayLink_spec (by omega) (by omega)).mp (List.all_eq_true.mp hlinks _ hmem)
+
+theorem runBy_congr {f g : ℕ → ℕ} {len j : ℕ} (hj : 0 < j) (hlen : 0 < len)
+    (same : ∀ i, j - 1 ≤ i → i ≤ j + len → f i = g i) : runBy f len j = runBy g len j := by
+  have links : ∀ i, j - 1 ≤ i → i + 1 ≤ j + len →
+      primeLink (f i) (f (i + 1)) = primeLink (g i) (g (i + 1)) := by
+    intro i hlo hi
+    rw [same i hlo (by omega), same (i + 1) (by omega) hi]
+  have middle :
+      (List.range (len - 1)).all (fun i => primeLink (f (j + i)) (f (j + i + 1))) =
+      (List.range (len - 1)).all (fun i => primeLink (g (j + i)) (g (j + i + 1))) := by
+    apply Bool.eq_iff_iff.mpr
+    simp only [List.all_eq_true, List.mem_range]
+    refine ⟨fun h i hi => ?_, fun h i hi => ?_⟩
+    · rw [← links (j + i) (by omega) (by omega)]
+      exact h i hi
+    · rw [links (j + i) (by omega) (by omega)]
+      exact h i hi
+  simp only [runBy]
+  rw [same j (by omega) (by omega), links (j - 1) le_rfl (by omega), middle,
+    links (j + len - 1) (by omega) (by omega)]
+
+private theorem getD_drop_nat (history : List ℕ) (offset i : ℕ) :
+    (history.drop offset).getD i 0 = history.getD (offset + i) 0 := by
+  induction offset generalizing history with
+  | zero => simp
+  | succ offset ih =>
+    cases history with
+    | nil => simp
+    | cons x xs =>
+      simpa only [List.drop_succ_cons, Nat.succ_add, List.getD_cons_succ] using ih xs
+
+private theorem getD_take_nat (history : List ℕ) {size i : ℕ} (hi : i < size) :
+    (history.take size).getD i 0 = history.getD i 0 := by
+  induction size generalizing history i with
+  | zero => omega
+  | succ size ih =>
+    cases history with
+    | nil => simp
+    | cons x xs =>
+      cases i with
+      | zero => simp
+      | succ i =>
+        simpa only [List.take_succ_cons, List.getD_cons_succ] using ih xs (by omega : i < size)
+
+def witnessSlice (history : List ℕ) (tick len j : ℕ) : List ℕ :=
+  (history.drop (tick - (j + len))).take (len + 2)
+
+def sliceRun (window : List ℕ) (len j : ℕ) : Bool :=
+  runBy (fun i => window.getD (j + len - i) 0) len j
+
+def windowRun (history : List ℕ) (tick len j : ℕ) : Bool :=
+  sliceRun (witnessSlice history tick len j) len j
+
+theorem windowRun_sound {history : List ℕ} {tick len j : ℕ}
+    (correct : history = build tick) (hj : 0 < j) (hlen : 0 < len) (bound : j + len ≤ tick)
+    (checked : windowRun history tick len j = true) : IsRunStart len j := by
+  rw [correct] at checked
+  apply replayRun_sound hlen hj bound
+  unfold windowRun sliceRun witnessSlice at checked
+  rw [runBy_congr hj hlen (g := replayTerm (build tick))] at checked
+  · exact checked
+  · intro i hlo hi
+    rw [getD_take_nat _ (by omega), getD_drop_nat, replayTerm, build_length]
+    congr 1
+    omega
+
+theorem sliceRun_sound {history window : List ℕ} {tick len j : ℕ}
+    (correct : history = build tick) (hj : 0 < j) (hlen : 0 < len) (bound : j + len ≤ tick)
+    (slice : witnessSlice history tick len j = window)
+    (checked : sliceRun window len j = true) : IsRunStart len j := by
+  apply windowRun_sound correct hj hlen bound
+  simpa only [windowRun, slice] using checked
 
 end A381616Certificate

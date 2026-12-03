@@ -158,6 +158,52 @@ theorem sound{i} : checkpoint{i}.Valid := checkpoint{i}.sound sound{i - 1}
         prior = f'checkpoint{i}.val'
 
 
+def witness_rows():
+    table = Path(__file__).with_name('witnesses.txt').read_text()
+    return [tuple(map(int, row.split())) for row in table.splitlines()]
+
+
+def witness_checkpoints(depth, limit, chunk, count):
+    pending = {length: start + length for length, start, _ in witness_rows()}
+    sources = {}
+    history = []
+    for checkpoint, tick, terms, *_ in replay_checkpoints(depth, limit, chunk, count):
+        history.extend(terms)
+        for length, end in list(pending.items()):
+            if end <= tick + len(terms):
+                state = f'checkpoint{checkpoint}.val'
+                window = list(reversed(history[max(0, end - length - 2):end]))
+                sources[length] = (f'{state}.2.history', f'{state}.1', f'sound{checkpoint}.1', window)
+                del pending[length]
+    if pending:
+        raise ValueError(f'not enough checkpoints for witness lengths {sorted(pending)}')
+    return sources
+
+
+def generate_witnesses(sources, conditional=False):
+    rows = witness_rows()
+    yield '\nopen OMA.S_oeis_a381616\n'
+    for length, start, _ in rows:
+        history, tick, correct, window = sources[length]
+        window = ", ".join(map(str, window))
+        premise = f' ({correct} : {history} = build {tick})' if conditional else ''
+        yield f"""
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+theorem run{length}{premise} : IsRunStart {length} {start} := by
+  apply sliceRun_sound (window := [{window}]) {correct} (by decide) (by decide) (by decide) (by rfl)
+  decide_cbv
+"""
+    if not conditional:
+        yield """
+theorem OMA.solution : OMA.R_oeis_a381616_R1.H1 := by
+  intro n hn hmax
+  interval_cases n
+"""
+        for length, start, _ in rows:
+            yield f'  · exact ⟨{start}, by decide, run{length}⟩\n'
+
+
 def put_varint(stream, number):
     while number >= 128:
         stream.append((number & 127) | 128)
@@ -237,16 +283,24 @@ if __name__ == '__main__':
     parser.add_argument('--limit', type=int, default=12110)
     parser.add_argument('--chunk', type=int, default=100)
     parser.add_argument('--count', type=int, default=2)
+    parser.add_argument('--witnesses', action='store_true', help='append the H1 witness proof after computed checkpoints')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--computed', action='store_true', help='normalize checkpoints inside Lean')
     mode.add_argument('--packed', action='store_true', help='emit compressed patch data as JSON')
     args = parser.parse_args()
+    if args.witnesses and not args.computed:
+        parser.error('--witnesses requires --computed')
     if args.packed:
         packed = pack_patches(args.depth, args.limit, args.chunk, args.count)
         args.output.write_text(json.dumps(packed) + '\n')
         raise SystemExit(0)
     base = Path(__file__).with_name('scheduler.lean.in').read_text()
+    if args.witnesses:
+        base = base.replace('import OMAStatements.S_oeis_a381616', 'import OMAReductions.R_oeis_a381616_R1', 1)
     with args.output.open('w') as stream:
         stream.write(base)
         emit = generate_computed if args.computed else generate
         stream.writelines(emit(args.depth, args.limit, args.chunk, args.count))
+        if args.witnesses:
+            sources = witness_checkpoints(args.depth, args.limit, args.chunk, args.count)
+            stream.writelines(generate_witnesses(sources))

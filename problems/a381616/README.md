@@ -160,3 +160,18 @@ source measures 469,865 bytes before the final witness proof,
 within the source limit. Its runtime and memory at full scale
 remain unverified. The sample runtime still calls for a faster
 replay or checker structure.
+
+The `--computed --witnesses` generator now emits the H1 proof with
+the exact reduction import. It uses the earliest checkpoint covering
+each run, checks a short concrete slice against that history, and
+checks the prime links on the slice. The complete generated source
+is 490,444 bytes. Earlier trials that reduced witness tests over
+the history directly hit the 7 GiB cgroup limit. `WitnessFull.lean`
+was killed after 62.20 seconds at 13,302,004 KiB peak RSS, and
+`WitnessAtEnd.lean` was killed after 63.16 seconds at 13,299,588 KiB
+peak RSS. Both used the capped `run-modules.sh` wrapper. The slice
+check separates history normalization from prime-link reduction.
+
+The slice route kernel-checked the length-two witness at index 14
+using the first computed checkpoint and only the standard Lean
+axioms. The full replay and witness file remains unverified.
