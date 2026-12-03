@@ -66,3 +66,13 @@ below `10^-110` and lies inside the H2 interval of radius
 check gave the same verdict in commit `1ec135c5`. The finite
 geometric remainder gives a smaller analytic dependency for
 formalizing the enclosure.
+
+## Lean product bounds
+
+[ProductBounds.lean](ProductBounds.lean) connects the proved zeta
+enclosures to lower and upper rational products, including negative
+exponents and outward rounding. The resulting conditional enclosure
+compiles, and the assembled proof passed the platform's linter.
+The monolithic kernel check of all concrete inequalities was stopped
+after process RSS exceeded 8 GiB. Separate checks of rounded factors
+are needed before the product can pass the platform limits.
