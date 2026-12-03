@@ -79,7 +79,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Fork branch | Notes |
 | --- | --- | --- | --- | --- |
-| `oeis-a276830.R1.H1` | [Finite-range proof](proofs/oeis-a276830.R1.H1.lean) | reduction #143366 | Watcher preparing the branch | Official checker accepted in 154 seconds. The filing watcher is rechecking against current upstream. |
+| `oeis-a276830.R1.H1` | [Finite-range proof](proofs/oeis-a276830.R1.H1.lean) | reduction #143366 | `oma/oeis-a276830.R1.H1-proof` at `12072faeb6` | Official checker accepted, and the watcher rechecked the same bytes. Retrying the rejected branch push succeeded. A watcher is running against the confirmed fork branch. |
 
 ## In progress
 
