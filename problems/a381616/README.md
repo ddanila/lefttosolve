@@ -326,3 +326,14 @@ with exit 124. The timeout wrapper did not capture Lean's peak RSS.
 A separate 204,139-byte replay to the exact 6,000-term boundary is
 running as `lts-a381616-prefix-replay.service`. This checks the
 replay needed by the first child of the compact split.
+
+The compact prefix check now scans the proposed terms, marked
+positions, and unused primes once. Lean proves that an accepted
+scan supplies the reconstruction trace, including when scans are
+split into consecutive blocks. The full 6,000-term conditional
+reconstruction passed in 75.91 seconds with 7,613,572 KiB peak RSS
+under the 7 GiB cgroup cap. Its theorem used only the standard Lean
+axioms. The `--verify-prefix 6000 --depth 16 --chunk 512` generator
+reproduces the proof, with the same packed table as the draft
+reduction. This establishes the history from the compact hypothesis.
+The boundary replay and saved-queue checks are separate obligations.

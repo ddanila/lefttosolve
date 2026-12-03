@@ -1769,6 +1769,152 @@ theorem reconstructPrefix_sound {label : ℕ → Option ℕ} {bound fuel n : ℕ
       · obtain ⟨prime, unused, least, more⟩ := pool.take
         exact ih (trace.prime mark prime unused least) more result
 
+/-- The scan retains precisely the future part of the ordered nonprime table. -/
+def MarkCursor (label : ℕ → Option ℕ) (n : ℕ) (marks : List (ℕ × ℕ)) : Prop :=
+  marks.Pairwise (fun a b => a.1 < b.1) ∧
+  (∀ entry ∈ marks, n < entry.1) ∧
+  ∀ i, n < i → marks.lookup i = label i
+
+private theorem lookup_none_before {marks : List (ℕ × ℕ)} {i : ℕ}
+    (above : ∀ entry ∈ marks, i < entry.1) : marks.lookup i = none := by
+  induction marks with
+  | nil => rfl
+  | cons entry rest ih =>
+    obtain ⟨index, value⟩ := entry
+    have ne : i ≠ index := (above _ List.mem_cons_self).ne
+    have no : (i == index) = false := Bool.eq_false_iff.mpr (fun h => ne (beq_iff_eq.mp h))
+    simp [List.lookup, no, ih (fun a ha => above a (List.mem_cons_of_mem _ ha))]
+
+def nextMark (i : ℕ) (marks : List (ℕ × ℕ)) : Option ℕ × List (ℕ × ℕ) :=
+  match marks with
+  | [] => (none, [])
+  | (index, value) :: rest =>
+    if i = index then (some value, rest) else (none, marks)
+
+theorem MarkCursor.next {label : ℕ → Option ℕ} {n : ℕ} {marks : List (ℕ × ℕ)}
+    (cursor : MarkCursor label n marks) :
+    (nextMark (n + 1) marks).1 = label (n + 1) ∧
+      MarkCursor label (n + 1) (nextMark (n + 1) marks).2 := by
+  obtain ⟨ordered, later, lookup⟩ := cursor
+  cases marks with
+  | nil =>
+    exact ⟨lookup _ (by omega), .nil, by simp [nextMark], fun i hi => lookup i (by omega)⟩
+  | cons entry rest =>
+    obtain ⟨index, value⟩ := entry
+    obtain ⟨before, orderRest⟩ := List.pairwise_cons.mp ordered
+    have nextLe : n + 1 ≤ index := later _ List.mem_cons_self
+    by_cases h : n + 1 = index
+    · simp only [nextMark, if_pos h]
+      refine ⟨?_, orderRest, ?_, ?_⟩
+      · simpa only [h, List.lookup_cons_self] using lookup (n + 1) (by omega)
+      · intro entry mem
+        exact h.symm ▸ before entry mem
+      · intro i hi
+        have ne : i ≠ index := by omega
+        have no : (i == index) = false := Bool.eq_false_iff.mpr (fun he => ne (beq_iff_eq.mp he))
+        simpa [List.lookup, no] using lookup i (by omega)
+    · simp only [nextMark, if_neg h]
+      have allLater : ∀ entry ∈ (index, value) :: rest, n + 1 < entry.1 := by
+        intro entry mem
+        rcases List.mem_cons.mp mem with rfl | inRest
+        · exact lt_of_le_of_ne nextLe h
+        · exact (lt_of_le_of_ne nextLe h).trans (before entry inRest)
+      refine ⟨?_, ordered, allLater, fun i hi => lookup i (by omega)⟩
+      simpa only [lookup_none_before allLater] using lookup (n + 1) (by omega)
+
+/-- Check proposed terms in forward order. Both the marked positions and
+the unused prime table are consumed by a single scan. -/
+def verifyPrefix : ℕ → List ℕ → List (ℕ × ℕ) → List ℕ →
+    Option (List (ℕ × ℕ) × List ℕ)
+  | _, [], marks, primes => some (marks, primes)
+  | n, m :: terms, marks, primes =>
+    let (mark, more) := nextMark (n + 1) marks
+    match mark with
+    | some expected =>
+      if m == expected && !primeTest m then verifyPrefix (n + 1) terms more primes else none
+    | none =>
+      match primes with
+      | [] => none
+      | p :: rest => if m == p then verifyPrefix (n + 1) terms more rest else none
+
+theorem verifyPrefix_append (n : ℕ) (front back : List ℕ)
+    (marks : List (ℕ × ℕ)) (primes : List ℕ) :
+    verifyPrefix n (front ++ back) marks primes =
+      (verifyPrefix n front marks primes).bind
+        (fun (more, rest) => verifyPrefix (n + front.length) back more rest) := by
+  induction front generalizing n marks primes with
+  | nil => simp [verifyPrefix]
+  | cons m front ih =>
+    simp only [List.cons_append, List.length_cons, verifyPrefix]
+    rw [show n + (front.length + 1) = n + 1 + front.length by omega]
+    cases (nextMark (n + 1) marks).1 with
+    | some expected =>
+      by_cases good : (m == expected && !primeTest m) = true
+      · simp [good, ih]
+      · simp [good]
+    | none =>
+      cases primes with
+      | nil => simp
+      | cons p rest =>
+        by_cases good : (m == p) = true
+        · simp [good, ih]
+        · simp [good]
+
+theorem verifyPrefix_sound {label : ℕ → Option ℕ} {bound n : ℕ}
+    {terms history primes remaining : List ℕ} {marks unmarked : List (ℕ × ℕ)}
+    (trace : PrefixTrace label n history) (pool : PrimePool bound history primes)
+    (cursor : MarkCursor label n marks)
+    (checked : verifyPrefix n terms marks primes = some (unmarked, remaining)) :
+    PrefixTrace label (n + terms.length) (terms.reverse ++ history) ∧
+      PrimePool bound (terms.reverse ++ history) remaining ∧
+      MarkCursor label (n + terms.length) unmarked := by
+  induction terms generalizing n history primes marks with
+  | nil =>
+    simp only [verifyPrefix, Option.some.injEq, Prod.mk.injEq] at checked
+    obtain ⟨rfl, rfl⟩ := checked
+    simpa using And.intro trace (And.intro pool cursor)
+  | cons m terms ih =>
+    have step := cursor.next
+    have checked' := checked
+    simp only [verifyPrefix] at checked'
+    rw [List.reverse_cons, List.append_assoc, List.singleton_append, List.length_cons,
+      show n + (terms.length + 1) = n + 1 + terms.length by omega]
+    split at checked'
+    · rename_i expected specified
+      split at checked'
+      · rename_i ok
+        have ok' : m = expected ∧ ¬ m.Prime := by
+          simpa [Bool.and_eq_true, Bool.not_eq_true', Bool.eq_false_iff, primeTest_spec] using ok
+        have point : label (n + 1) = some m := step.1.symm.trans (specified.trans (congrArg some ok'.1.symm))
+        exact ih (trace.marked point) (pool.marked ok'.2) step.2 checked'
+      · contradiction
+    · rename_i unspecified
+      have point : label (n + 1) = none := step.1.symm.trans unspecified
+      split at checked'
+      · contradiction
+      · rename_i p rest
+        split at checked'
+        · rename_i eq
+          have hm : m = p := by simpa using eq
+          subst m
+          obtain ⟨prime, unused, least, restPool⟩ := pool.take
+          exact ih (trace.prime point prime unused least) restPool step.2 checked'
+        · contradiction
+
+theorem verifyPrefix_trace {bound : ℕ} {terms primes : List ℕ} {marks : List (ℕ × ℕ)}
+    (pool : PrimePool bound [] primes)
+    (ordered : marks.Pairwise (fun a b => a.1 < b.1))
+    (positive : ∀ entry ∈ marks, 0 < entry.1)
+    (checked : (verifyPrefix 0 terms marks primes).isSome = true) :
+    PrefixTrace (fun i => marks.lookup i) terms.length terms.reverse := by
+  cases h : verifyPrefix 0 terms marks primes with
+  | none => simp [h] at checked
+  | some pair =>
+    obtain ⟨unmarked, remaining⟩ := pair
+    have cursor : MarkCursor (fun i => marks.lookup i) 0 marks :=
+      ⟨ordered, positive, fun _ _ => rfl⟩
+    simpa using (verifyPrefix_sound .empty pool cursor h).1
+
 private theorem history_lt_unused_prime {n p : ℕ} (prime : p.Prime) (unused : p ∉ build n) :
     ∀ a ∈ build n, a < p := by
   induction n with

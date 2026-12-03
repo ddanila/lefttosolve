@@ -242,20 +242,27 @@ def generate_snapshot(depth, limit, target, block_depth):
     yield f'def snapshotIndex : ℕ := {target}\ndef snapshotFuel : ℕ := {action}\n'
 
 
-def generate_prefix_reduction(depth, limit, split):
-    """State the prefix by its nonprime positions, leaving prime reconstruction to the proof."""
-    history, _, _, _ = snapshot_at(depth, limit, split)
+def encode_prefix_marks(history):
     divisors = factor_table(max(history))
-    nonprimes = [(i, m) for i, m in enumerate(history, 1) if m == 1 or divisors[m] != m]
-    pos_bits = max(i for i, _ in nonprimes).bit_length()
-    value_bits = max(m for _, m in nonprimes).bit_length()
+    marks = [(i, m) for i, m in enumerate(history, 1) if m == 1 or divisors[m] != m]
+    pos_bits = max(i for i, _ in marks).bit_length()
+    value_bits = max(m for _, m in marks).bit_length()
     bits = pos_bits + value_bits
-    packed = sum((i | (m << pos_bits)) << (bits * k) for k, (i, m) in enumerate(nonprimes))
-    prefix = f"""  let data : ℕ := {packed:#x}
-  let pairs := (List.range {len(nonprimes)}).map fun k =>
+    packed = sum((i | (m << pos_bits)) << (bits * k) for k, (i, m) in enumerate(marks))
+    expression = f"""  let data : ℕ := {packed:#x}
+  (List.range {len(marks)}).map fun k =>
     let word := data / (2 ^ ({bits} * k))
     (word % {2**pos_bits}, word / {2**pos_bits} % {2**value_bits})
 """
+    return marks, expression
+
+
+def generate_prefix_reduction(depth, limit, split):
+    """State the prefix by its nonprime positions, leaving prime reconstruction to the proof."""
+    history, _, _, _ = snapshot_at(depth, limit, split)
+    _, expression = encode_prefix_marks(history)
+    first, rest = expression.split('\n', 1)
+    prefix = first + '\n  let pairs := ' + rest.lstrip()
     known = f"""(∀ i : ℕ, 1 ≤ i → i ≤ {split} → match pairs.lookup i with
     | some m => A i = m
     | none => (A i).Prime)"""
@@ -340,6 +347,45 @@ set_option maxRecDepth 10000 in
 theorem verifiedPrimePool : PrimePool {bound} [] verifiedPrimes :=
   PrimeChunks.pool smallPrimesComplete (Nat.le_of_lt_succ (Nat.sqrt_lt'.mpr (by decide)))
     (by decide +kernel) primeCertificate0
+"""
+
+
+def generate_prefix_check(depth, limit, target, chunk):
+    history, _, _, _ = snapshot_at(depth, limit, target)
+    marks, packed = encode_prefix_marks(history)
+    yield from generate_prime_table(max(history), chunk)
+    yield '\nopen OMA.S_oeis_a381616\n'
+    prior = '[]'
+    for i, start in reversed(list(enumerate(range(0, target, 128)))):
+        values = ' :: '.join(map(str, history[start:start + 128]))
+        yield f'def proposedTerms{i} : List ℕ := {values} :: {prior}\n'
+        prior = f'proposedTerms{i}'
+    rows = ', '.join(f'({i}, {m})' for i, m in marks)
+    yield f"""
+def prefixTable : List (ℕ × ℕ) := [{rows}]
+def packedTable : List (ℕ × ℕ) :=
+{packed}set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+theorem marksEq : packedTable = prefixTable := by decide +kernel
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+theorem checkedPrefix : (verifyPrefix 0 proposedTerms0 prefixTable verifiedPrimes).isSome = true := by
+  decide +kernel
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+theorem prefixTrace : PrefixTrace (fun i => prefixTable.lookup i) {target} proposedTerms0.reverse := by
+  have ht := verifyPrefix_trace verifiedPrimePool (marks := prefixTable) (by decide)
+    (fun e he => of_decide_eq_true (List.all_eq_true.mp
+      (show prefixTable.all (fun e => 0 < e.1) = true by decide) e he)) checkedPrefix
+  rw [show proposedTerms0.length = {target} by decide +kernel] at ht
+  exact ht
+
+theorem fromPackedProfile (known : PrefixProfile (fun i => packedTable.lookup i) {target}) :
+    build {target} = proposedTerms0.reverse := by
+  rw [marksEq] at known
+  exact prefixTrace.build_eq known
 """
 
 
@@ -516,6 +562,7 @@ if __name__ == '__main__':
     parser.add_argument('--witnesses', action='store_true', help='append the H1 witness proof after computed checkpoints')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--computed', action='store_true', help='normalize checkpoints inside Lean')
+    mode.add_argument('--verify-prefix', type=int, help='certify a history conditional on its compact profile')
     mode.add_argument('--prefix-reduction', type=int, help='emit the conditional H1 split at this term')
     mode.add_argument('--prime-table', type=int, help='certify all primes up to this bound')
     mode.add_argument('--snapshot', type=int, help='emit the residue-queue state at this term')
@@ -531,6 +578,8 @@ if __name__ == '__main__':
             parser.error('--prefix-reduction requires a split inside the replay and no --witnesses')
         args.output.write_text(''.join(generate_prefix_reduction(args.depth, args.limit, args.prefix_reduction)))
         raise SystemExit(0)
+    if args.verify_prefix is not None and (not 0 < args.verify_prefix <= args.limit or args.chunk <= 0):
+        parser.error('--verify-prefix requires a positive index within the replay limit and positive chunk size')
     if args.prime_table is not None and (args.prime_table < 0 or args.chunk <= 0):
         parser.error('--prime-table requires a nonnegative bound and positive chunk size')
     if args.snapshot is not None and (not 0 <= args.snapshot <= args.limit or args.block_depth < 0):
@@ -546,7 +595,9 @@ if __name__ == '__main__':
         base = base.replace('import OMAStatements.S_oeis_a381616', 'import OMAReductions.R_oeis_a381616_R1', 1)
     with args.output.open('w') as stream:
         stream.write(base)
-        if args.prime_table is not None:
+        if args.verify_prefix is not None:
+            stream.writelines(generate_prefix_check(args.depth, args.limit, args.verify_prefix, args.chunk))
+        elif args.prime_table is not None:
             stream.writelines(generate_prime_table(args.prime_table, args.chunk))
         elif args.snapshot is not None:
             stream.writelines(generate_snapshot(args.depth, args.limit, args.snapshot, args.block_depth))
