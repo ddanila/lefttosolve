@@ -680,3 +680,11 @@ submission files as hypotheses and concludes
 `OMA.R_oeis_a381616_R1.H1`. Its check took 3.51 seconds and uses
 only the standard Lean axioms. The two remaining child runs still
 need to establish their propositions.
+
+The packed child from term 6,500 to term 8,000 passed Lean
+in 456.06 seconds with 11,478,372 KiB peak RSS under the
+7 GiB cgroup cap. It proves the term-8,000 profile and supplies
+the length-27 witness at term 6,617. The generator reproduces
+the checked 404,469-byte source with SHA-256
+`cacdb5cce9627fa125e26d4b47d0c9c01fc7d064e80e1e4b71c12062d5e4252f`.
+The child ending at term 9,500 is the last check in progress.
