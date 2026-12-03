@@ -11,3 +11,7 @@ On singleton alphabets, in bidegrees ((1,1)) and ((2,2)), the model has slices (
 For the exponential identity, each outer coefficient of degree (d) sees only powers through (d) because the outer constant slice vanishes. The nested power-series coefficient product gives the same double convolution as the statement. The two polynomial claims reduce to the coefficient and derivative of a quadratic. In the example, bidegree ((1,1)) forces (G(0)=0), while bidegree ((2,2)) on singleton alphabets is (h) and must be nonzero.
 
 Integer checks of the recognition arithmetic covered all triples of coefficients in ([-2,2]), including the zero-constant case. In the obstruction, the singleton evaluation gives coefficient (1) at (h); the alphabet pair ([1],[1,1]) gives coefficient (4). The unbounded identities have routes by coefficient extensionality, induction on the convolution power, and the first factor of the content product. The expected formalization is medium-sized, with the nested substitution identity the main Lean risk.
+
+## Checked proof
+
+The platform checker accepted [the complete Lean proof](../../proofs/mo-382503.lean) against the merged statement, with axioms `propext`, `Classical.choice`, and `Quot.sound`. The proof is on fork branch `oma/mo-382503-proof` at `f895cd56b4`.

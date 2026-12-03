@@ -49,9 +49,11 @@ The checker accepted the [MO 365050 disproof](proofs/mo-365050.lean) against sta
 
 The checker accepted the [MO 103213 disproof](proofs/mo-103213.lean) against statement #140146. It is on fork branch `oma/mo-103213-disproof` at `63e4930c3a`. GitHub returned HTTP 502 on pull request creation. [Notes](problems/mo-103213/README.md).
 
+The checker accepted the [MO 382503 proof](proofs/mo-382503.lean) against statement #140794. It is on fork branch `oma/mo-382503-proof` at `f895cd56b4`. GitHub returned HTTP 502 on pull request creation, and the head query returned no pull request. [Notes](problems/mo-382503/README.md).
+
 ## In progress
 
-> **MO 382503 — formalize the content-product criterion.** Started: 2026-12-03 06:27 UTC. Box ends: 2026-12-04 06:27 UTC. Half-time answer: pending. [Notes](problems/mo-382503/README.md).
+No active proof implementation.
 
 Use this form for the one problem in progress:
 
