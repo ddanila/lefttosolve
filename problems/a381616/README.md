@@ -673,3 +673,10 @@ The first of these supplies the witnesses for lengths 30, 35,
 37, and 42. The other two extend the profiles needed by the
 later children. The two remaining checker runs end at terms
 8,000 and 9,500.
+
+Lean checked the complete composition of the seven draft reductions.
+The composition takes the exact eight child propositions from the
+submission files as hypotheses and concludes
+`OMA.R_oeis_a381616_R1.H1`. Its check took 3.51 seconds and uses
+only the standard Lean axioms. The two remaining child runs still
+need to establish their propositions.
