@@ -123,3 +123,12 @@ on the finite sums of local errors to the limiting relative product error.
 `ZetaTail.lean` checks the real zeta Euler products, removes the
 prime factors below 128, and combines the tail products with integer
 exponents.
+
+The assembled [H1 proof](../../proofs/oeis-a335319.R1.H1.lean) connects
+the polynomial quotient to the prime-by-prime relative error and passes
+the bound to the limiting products. The Euler product is at most 9, so
+the positive approximation is at most 18. The resulting absolute error
+is at most `36 * 10^-118`, which is below the required `10^-100`.
+
+The official checker accepted this file against the merged reduction.
+Its axiom audit reported `propext`, `Classical.choice`, and `Quot.sound`.

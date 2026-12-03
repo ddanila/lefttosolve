@@ -37,9 +37,11 @@ The checker accepted the [A182167 disproof](proofs/oeis-a182167.lean). It is on 
 
 The checker accepted the [A335319 H2 proof](proofs/oeis-a335319.R1.H2.lean). It is on fork branch `oma/oeis-a335319.R1.H2` at `3a5d44daea`. GitHub returned HTTP 502 on pull request creation. [Notes](problems/a335319/README.md).
 
+The checker accepted the [A335319 H1 proof](proofs/oeis-a335319.R1.H1.lean) against reduction #140042. It is on fork branch `oma/oeis-a335319.R1.H1` at `483588735a`. GitHub returned HTTP 502 on pull request creation, and the head query returned no pull request. [Notes](problems/a335319/README.md).
+
 ## In progress
 
-**A335319 H1 — formalize the local polynomial tail and transfer it to the Euler product.** Started: 2026-12-03 04:57 UTC. Box ends: 2026-12-04 04:57 UTC. Half-time answer: the coefficient check and majorant polynomials give a route to one file. [Notes](problems/a335319/README.md).
+No active proof implementation.
 
 Use this form for the one problem in progress:
 
