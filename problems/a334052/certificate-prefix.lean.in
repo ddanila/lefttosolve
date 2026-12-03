@@ -130,6 +130,75 @@ private def lowerIndex (sums : Nat → Nat) (target : Nat) :
       else lowerIndex sums target fuel lo mid
     else lo
 
+private def sectionSize : Nat := 262144
+private def halo : Nat := 16384
+
+private def checkSection (sums : Nat → Nat) (sec target low high : Nat) : Bool :=
+  let base := sec * sectionSize
+  let limit := base + sectionSize + halo
+  let first := lowerIndex sums base 18 0 155725
+  let stop := lowerIndex sums limit 18 first 155725
+  let left := max low base
+  let right := min high (base + sectionSize)
+  decide ((first = 0 ∨ sums (first-1) < base) ∧
+    (155724 < stop ∨ limit ≤ sums stop) ∧
+    slice (hits (sectionMask sums base first stop) target) (left-base) (right-left) = 0)
+
+private theorem checked_section_excludes {sums : Nat → Nat}
+    (mono : Monotone sums) {sec target low high start ending : Nat}
+    (checked : checkSection sums sec target low high = true)
+    (size : target ≤ halo)
+    (hstart : start ≤ 155724) (hend : ending ≤ 155724)
+    (lo : low ≤ sums start) (hi : sums start < high)
+    (left : sec * sectionSize ≤ sums start)
+    (right : sums start < sec * sectionSize + sectionSize)
+    (sum : sums ending = sums start + target) : False := by
+  let base := sec * sectionSize
+  let limit := base + sectionSize + halo
+  let first := lowerIndex sums base 18 0 155725
+  let stop := lowerIndex sums limit 18 first 155725
+  let a := max low base
+  let b := min high (base + sectionSize)
+  have facts : (first = 0 ∨ sums (first-1) < base) ∧
+      (155724 < stop ∨ limit ≤ sums stop) ∧
+      slice (hits (sectionMask sums base first stop) target) (a-base) (b-a) = 0 :=
+    of_decide_eq_true checked
+  obtain ⟨before, after, clear⟩ := facts
+  have ha : a ≤ sums start := max_le lo left
+  have hb : sums start < b := lt_min hi right
+  have hab : base ≤ a := le_max_right _ _
+  have hlimit : b ≤ base + sectionSize := min_le_right _ _
+  exact section_excludes mono hstart hend before after
+    (by dsimp [limit]; omega) (by omega) (by omega) sum clear
+
+private def checkRange (sums : Nat → Nat) (target low high : Nat) : Bool :=
+  let first := low / sectionSize
+  let last := (high-1) / sectionSize
+  (List.range' first (last+1-first)).all (fun n => checkSection sums n target low high)
+
+private theorem checked_range_excludes {sums : Nat → Nat}
+    (mono : Monotone sums) {target low high start ending : Nat}
+    (checked : checkRange sums target low high = true)
+    (size : target ≤ halo)
+    (hstart : start ≤ 155724) (hend : ending ≤ 155724)
+    (lo : low ≤ sums start) (hi : sums start < high)
+    (sum : sums ending = sums start + target) : False := by
+  let sec := sums start / sectionSize
+  have le : low / sectionSize ≤ sec := Nat.div_le_div_right lo
+  have ge : sec ≤ (high-1) / sectionSize := Nat.div_le_div_right (by omega)
+  have mem : sec ∈ List.range' (low / sectionSize)
+      ((high-1) / sectionSize + 1 - low / sectionSize) := by
+    rw [List.mem_range']
+    exact ⟨sec-low/sectionSize, by omega, by omega⟩
+  have check := List.all_eq_true.mp checked sec mem
+  apply checked_section_excludes mono check size hstart hend lo hi _ _ sum
+  · exact Nat.div_mul_le_self ..
+  · have hm := Nat.mod_add_div (sums start) sectionSize
+    have hr := Nat.mod_lt (sums start) (by decide : 0 < sectionSize)
+    rw [Nat.mul_comm] at hm
+    dsimp [sec]
+    omega
+
 private def endpoint (f sums : Nat → Nat) (j : Nat) : Nat :=
   let start := j - f (j+1)
   lowerIndex sums (sums start + f j) 18 0 (j+1)
@@ -158,6 +227,24 @@ private theorem transition_of_checks {f sums : Nat → Nat} {j : Nat}
   have above := strict.trans_le (mono (show j - f (j+1) + 1 ≤ j-i by omega))
   have below := mono hbj
   exact excluded (j-i) b (Nat.sub_le ..) hbj above (by omega) hsum
+
+private def transitionOK (f sums : Nat → Nat) (j : Nat) : Bool :=
+  let target := f j
+  let start := j - f (j+1)
+  witnessOK f sums j && decide (target ≤ halo) &&
+    checkRange sums target (sums start + 1) (sums j - target + 1)
+
+private theorem checked_transition {f sums : Nat → Nat} {j : Nat}
+    (mono : Monotone sums) (bounded : j ≤ 155724)
+    (checked : transitionOK f sums j = true) :
+    0 < f (j+1) ∧ f (j+1) ≤ j ∧ ValidOffset f sums j (f (j+1)) ∧
+      ∀ i, 0 < i → i < f (j+1) → ¬ ValidOffset f sums j i := by
+  simp only [transitionOK, Bool.and_eq_true, decide_eq_true_eq] at checked
+  obtain ⟨⟨witness, size⟩, ranges⟩ := checked
+  apply transition_of_checks mono witness
+  intro a b ha hb above below sum
+  exact checked_range_excludes mono ranges size (ha.trans bounded) (hb.trans bounded)
+    (by omega) (by omega) sum
 
 private def pref (f : ℕ → ℕ) (n : ℕ) := (List.range n).map f
 
