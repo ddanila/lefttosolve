@@ -2,6 +2,8 @@
 
 The [reduction](https://github.com/lefttosolve2/open-math-agents/pull/143738) shows that the diagonal color is at least (k) exactly when each color below (k) has an earlier matching diagonal and row entry. H1 asks for the bound seven on both progressions (n \equiv 29,30 \pmod{32}) from (n=110).
 
+The [merged statement](https://github.com/lefttosolve2/open-math-agents/pull/82077) asks whether every nonnegative color occurs on the diagonal. The earlier finite screen found first occurrences of colors 0 through 10 at 0, 1, 3, 6, 12, 22, 28, 47, 102, 118, and 239. It also checked the color-zero characterization by bitwise disjointness through coordinate 240 and found that doubling does not preserve all colors, since `T(3,2) = 1` and `T(6,4) = 2`.
+
 The exact mex replay through column 2,048 matched all 2,049 corresponding entries in the [diagonal b-file](https://oeis.org/A401736/b401736.txt). All 122 progression columns had color at least seven. The first matching column for H2 at threshold 14 was 1,822, and no column in the checked range matched through color 15.
 
 For H1, the strip with row indices from 0 to 30 repeated with period 32 from column 109. The following entries give fixed earlier positions for each of the seven colors on either progression.
