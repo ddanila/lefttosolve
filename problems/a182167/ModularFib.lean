@@ -89,4 +89,140 @@ theorem sampled_periods_grow (bound : ℕ) :
     (Finset.mem_range.mpr (show t < bound + 1 by omega))
   omega
 
+open Polynomial in
+noncomputable def cassiniRoots {K : Type*} [Field K] (a c : K) : Finset K := by
+  classical
+  exact
+  ((X^2 - C a * X - C (a^2 + c)).roots).toFinset
+
+open Polynomial in
+theorem cassiniRoots_card {K : Type*} [Field K] (a c : K) :
+    (cassiniRoots a c).card ≤ 2 := by
+  classical
+  unfold cassiniRoots
+  refine le_trans (Multiset.toFinset_card_le _) (card_roots' _ |>.trans ?_)
+  compute_degree!
+
+open Polynomial in
+theorem mem_cassiniRoots {K : Type*} [Field K] {a b c : K}
+    (h : b^2 - a*b - a^2 = c) : b ∈ cassiniRoots a c := by
+  classical
+  unfold cassiniRoots
+  rw [Multiset.mem_toFinset, mem_roots]
+  · simp only [IsRoot, eval_sub, eval_pow, eval_X, eval_mul, eval_C]
+    linear_combination h
+  · intro he
+    have hc := congrArg (fun q : K[X] => q.coeff 2) he
+    simp only [coeff_sub, coeff_X_pow, coeff_C_mul, coeff_X, coeff_C, coeff_zero] at hc
+    norm_num at hc
+
+noncomputable def cassiniPairs {K : Type*} [Field K] (k : K) : Finset (K × K) := by
+  classical
+  exact ({k, -k} : Finset K).biUnion fun a =>
+    ({1, -1} : Finset K).biUnion fun c => (cassiniRoots a c).image (Prod.mk a)
+
+theorem cassiniPairs_card {K : Type*} [Field K] (k : K) :
+    (cassiniPairs k).card ≤ 8 := by
+  classical
+  unfold cassiniPairs
+  refine (Finset.card_biUnion_le_card_mul _ _ 4 ?_).trans ?_
+  · intro a _
+    refine (Finset.card_biUnion_le_card_mul _ _ 2 ?_).trans ?_
+    · intro c _
+      exact Finset.card_image_le.trans (cassiniRoots_card a c)
+    · have h : ({(1 : K), -1} : Finset K).card ≤ 2 := Finset.card_le_two
+      omega
+  · have h : ({k, -k} : Finset K).card ≤ 2 := Finset.card_le_two
+    omega
+
+theorem fib_pair_mem_cassiniPairs {K : Type*} [Field K] {k : K} {n : ℕ}
+    (h : (Nat.fib n : K) = k ∨ (Nat.fib n : K) = -k) :
+    ((Nat.fib n : K), (Nat.fib (n + 1) : K)) ∈ cassiniPairs k := by
+  classical
+  unfold cassiniPairs
+  refine Finset.mem_biUnion.mpr ⟨_, by simpa using h, ?_⟩
+  refine Finset.mem_biUnion.mpr ⟨(-1 : K)^n, ?_, ?_⟩
+  · rcases n.even_or_odd with he | ho
+    · simp [he.neg_one_pow]
+    · simp [ho.neg_one_pow]
+  · exact Finset.mem_image.mpr ⟨_, mem_cassiniRoots (cassini K n), rfl⟩
+
+theorem stepMatrix_pow_from_pair (R : Type*) [CommRing R] (n : ℕ) :
+    stepMatrix R ^ n =
+      !![(Nat.fib (n + 1) : R) - (Nat.fib n : R), (Nat.fib n : R);
+        (Nat.fib n : R), (Nat.fib (n + 1) : R)] := by
+  cases n with
+  | zero =>
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+  | succ n =>
+    rw [stepMatrix_pow]
+    simp [Nat.fib_add_two]
+
+theorem sampled_finite_order (p : ℕ) [Fact p.Prime] :
+    IsOfFinOrder (stepMatrix (ZMod p) ^ p) := by
+  have h : IsUnit (stepMatrix (ZMod p)) := by
+    rw [Matrix.isUnit_iff_isUnit_det]
+    simp [stepMatrix, Matrix.det_fin_two]
+  exact (h.pow p).isOfFinOrder
+
+theorem sampled_order_grows (bound : ℕ) :
+    ∃ cutoff : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], cutoff < p →
+      bound < orderOf (stepMatrix (ZMod p) ^ p) := by
+  obtain ⟨cutoff, h⟩ := sampled_periods_grow bound
+  exact ⟨cutoff, fun p _ hp =>
+    h p hp _ (sampled_finite_order p).orderOf_pos (pow_orderOf_eq_one _)⟩
+
+theorem sampled_residue_count (p : ℕ) [Fact p.Prime] (k : ZMod p) :
+    ∃ residues : Finset ℕ, residues.card ≤ 8 ∧
+      ∀ j : ℕ, ((Nat.fib (p * j) : ZMod p) = k ∨
+          (Nat.fib (p * j) : ZMod p) = -k) →
+        j % orderOf (stepMatrix (ZMod p) ^ p) ∈ residues := by
+  classical
+  let A := stepMatrix (ZMod p) ^ p
+  let residues := (Finset.range (orderOf A)).filter fun i =>
+    A ^ i ∈ (cassiniPairs k).image fun t =>
+      (!![t.2 - t.1, t.1; t.1, t.2] : Matrix (Fin 2) (Fin 2) (ZMod p))
+  refine ⟨residues, ?_, ?_⟩
+  · have hcard : residues.card ≤ ((cassiniPairs k).image fun t =>
+        (!![t.2 - t.1, t.1; t.1, t.2] : Matrix (Fin 2) (Fin 2) (ZMod p))).card := by
+      apply Finset.card_le_card_of_injOn (fun i => A ^ i)
+      · intro i hi
+        exact (Finset.mem_filter.mp hi).2
+      · intro i hi j hj hij
+        exact pow_injOn_Iio_orderOf
+          (Finset.mem_range.mp (Finset.mem_filter.mp hi).1)
+          (Finset.mem_range.mp (Finset.mem_filter.mp hj).1) hij
+    exact hcard.trans (Finset.card_image_le.trans (cassiniPairs_card k))
+  · intro j hj
+    refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.mod_lt _ (sampled_finite_order p).orderOf_pos), ?_⟩
+    rw [pow_mod_orderOf]
+    refine Finset.mem_image.mpr ⟨_, fib_pair_mem_cassiniPairs hj, ?_⟩
+    rw [← pow_mul, stepMatrix_pow_from_pair]
+
+theorem sampled_value_residue_count (p : ℕ) [Fact p.Prime] (k : ℕ) :
+    ∃ residues : Finset ℕ, residues.card ≤ 8 ∧
+      ∀ j : ℕ, min (Nat.fib (p * j) % (p * j)) (p * j - Nat.fib (p * j) % (p * j)) = k →
+        j % orderOf (stepMatrix (ZMod p) ^ p) ∈ residues := by
+  obtain ⟨residues, hc, hr⟩ := sampled_residue_count p (k : ZMod p)
+  refine ⟨residues, hc, fun j hj => hr j ?_⟩
+  let n := p * j
+  let r := Nat.fib n % n
+  have hn : (n : ZMod p) = 0 := by simp [n, Nat.cast_mul]
+  have hcast : (r : ZMod p) = (Nat.fib n : ZMod p) := by
+    have h := congrArg (fun x : ℕ => (x : ZMod p)) (Nat.mod_add_div (Nat.fib n) n)
+    simpa [r, Nat.cast_add, Nat.cast_mul, hn] using h
+  change min r (n - r) = k at hj
+  change (Nat.fib n : ZMod p) = _ ∨ (Nat.fib n : ZMod p) = _
+  rw [← hcast]
+  rcases min_choice r (n - r) with h | h
+  · exact Or.inl (congrArg (fun x : ℕ => (x : ZMod p)) (h.symm.trans hj))
+  · have hk := congrArg (fun x : ℕ => (x : ZMod p)) (h.symm.trans hj)
+    have hrn : r ≤ n := by
+      by_cases hz : n = 0
+      · simp [r, hz]
+      · exact (Nat.mod_lt _ (Nat.pos_of_ne_zero hz)).le
+    rw [Nat.cast_sub hrn, hn, zero_sub] at hk
+    exact Or.inr (neg_eq_iff_eq_neg.mp hk)
+
 end A182167
