@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A401047 | A direct-sum construction proves positivity from diameter 11 and gives a linear lower bound. Exact enumeration reproduces the source counts through diameter 16. [Proof and audit](problems/a401047/README.md) |
 | A402276 | The merged target is a later 30-prime cluster. The merged diameter-138 tuple is admissible, but a prime translate remains open. Exact sieving through 2,000,000 found a later maximum of 25 primes. [Audit](problems/a402276/README.md) |
 | A402096 | Chinese-remainder barriers prove finiteness within straight strips of arbitrary slope and fixed-width neighborhoods of integer-polynomial curves. Exact breadth-first search certifies the first five full components. The unrestricted conjecture remains open and a PR is pending. [Audit](problems/a402096/README.md) |
 | A400487 | The stopping-time claim follows conditionally from density-one arrival at 1 together with Gao’s logarithmic coincidence conjecture. Exact trajectory counts and finite residue coverage are recorded. [Audit](problems/a400487/README.md) |
