@@ -84,3 +84,11 @@ The ordinary `decide` run of the 347,697-byte tail-recursive certificate
 also reached 7 GiB. The same official checker command in the tail
 workspace was OOM-killed after 5 minutes 41.557 seconds. It exited 143
 with no verdict.
+
+The official checker accepted the [four-part reduction](../../reductions/oeis-a237612.R1.H1.R1.lean).
+Its H1 covers the 992 indices below the first count anchor. H2 covers
+the seven intermediate witnesses and extends the count to two million.
+H3 extends the count to three million. H4 certifies the remaining witness
+at index 938. The three strict prime counts are 78,498, 148,933, and
+216,816. Each count segment has length at most one million. The
+subproofs still need separate checker verdicts. The H3 benchmark is running.

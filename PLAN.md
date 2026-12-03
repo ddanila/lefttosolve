@@ -63,7 +63,7 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 
 ## In progress
 
-> **A237612 R1.H1 — square prime counts with a small-prime prefilter.** Started: 2026-12-03 09:32 UTC. Box ends: 2026-12-04 09:32 UTC. Half-time answer: pending. [Notes](problems/a237612/README.md).
+> **A237612 R1.H1 — checked four-part reduction, benchmarking count segments.** Started: 2026-12-03 09:32 UTC. Box ends: 2026-12-04 09:32 UTC. Half-time answer: pending. [Notes](problems/a237612/README.md).
 
 Use this form for the one problem in progress:
 
