@@ -615,3 +615,17 @@ axioms.
 The direct child ending at term 10,800 failed at the recursion
 and reduction limits in 648.20 seconds. Its packed replacement
 is running along with the packed term-3,500 and length-39 checks.
+
+The packed child from term 2,000 to term 3,500 passed Lean in
+305.96 seconds, with 9,802,476 KiB peak RSS under the 7 GiB cgroup
+cap. It proves the term-3,500 profile and five additional run
+witnesses from the incoming profile. The linted and checked source
+is 282,132 bytes, and the current generator reproduces its SHA-256
+`cd677bd9763047b931891f3631327c06b3b0c975dd0e3dcefeb88457e89a383c`.
+
+The direct child ending at term 6,500 failed at the same recursion
+and reduction limits after 520.83 seconds. The queued checks use
+the packed runner instead. An isolated terminal check covers all
+2,423 replay actions from term 10,800 and checks the length-39
+witness conditional on the soundness of that saved state. The
+full terminal child also checks the saved state from the profile.
