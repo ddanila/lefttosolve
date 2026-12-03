@@ -692,5 +692,11 @@ the checked 445,015-byte source with SHA-256
 `d81bac997e64d04dd268498fe6f2021829e74bc61c0b25c8cb2b1b0f51281c58`.
 
 All eight child proofs have passed the capped Lean runs, and
-the assembled reduction chain covers all 43 lengths. A fresh
-official root reduction check is running against the platform.
+the assembled reduction chain covers all 43 lengths. The official
+platform checker accepted the root reduction against upstream
+`bd5f26e991a0` using tool tree `98cff74031cb`. The first
+check lacked Lean and Lake on its PATH. With the installed
+pinned toolchain and a dedicated formal-conjectures checkout,
+it compiled the imported reduction and passed the kernel
+axiom audit. The submission watcher is running with that
+toolchain and checkout.

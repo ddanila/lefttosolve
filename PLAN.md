@@ -77,9 +77,11 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 | `oeis-a350400.R1.H1.R1` | [Four-range reduction](reductions/oeis-a350400.R1.H1.R1.lean) | reduction #141283 | `oma/oeis-a350400.R1.H1.R1-reduction` at `ea655bff63` | Watcher retrying PR creation. The first two range proofs are accepted locally. |
 | `oeis-a252668.R1.H1.R1` | [Four-range reduction](reductions/oeis-a252668.R1.H1.R1.lean) | reduction #140718 | `oma/oeis-a252668.R1.H1.R1-reduction` at `366bac2e16` | Watcher running. All four proof files are accepted locally. |
 
+| `oeis-a381616.R1.H1.R1` | [Prefix reduction](reductions/oeis-a381616.R1.H1.R1.lean) | reduction #140653 | Watcher filing | Official checker accepted the root. All eight child proofs passed capped Lean checks. |
+
 ## In progress
 
-**A381616 R1.H1 — certify the first 43 run lengths in the greedy sequence.** Started: 2026-12-03 12:24 UTC. Box ends: 2026-12-04 12:24 UTC. Half-time answer: pending. [Notes](problems/a381616/README.md). All eight children passed capped Lean checks. The root reduction is awaiting a fresh official platform check.
+**A381616 R1.H1 — certify the first 43 run lengths in the greedy sequence.** Started: 2026-12-03 12:24 UTC. Box ends: 2026-12-04 12:24 UTC. Half-time answer: yes, the seven reductions and eight capped Lean checks cover all 43 lengths. [Notes](problems/a381616/README.md). All eight children passed capped Lean checks. The official platform checker accepted the root reduction and its submission watcher is running.
 
 Use this form for the one problem in progress:
 
