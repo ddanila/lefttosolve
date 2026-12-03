@@ -86,8 +86,12 @@ dependencies against the already certified prime prefix. Lean
 verified the batch soundness proof and used it to certify the largest
 witness sum in a smoke test. The complete generated source is
 320,850 bytes. It stores all 3,240 prime values once and uses 68
-batches, plus the empty prefix. The official checker is running on
-the full finite target.
+batches, plus the empty prefix. From `.git/a236442-check/official`,
+`scripts/capped.sh bash tools/check.sh proofs/oeis-a236442.R1.H1.lean verdict.json`
+(with `scripts/capped.sh` resolved from the repository root) hit the
+7 GiB cgroup limit after 4 min 58.386 s and exited 143 without a verdict.
+The kernel identified Lean as the killed process in
+`run-p1007245-i1017033.scope`.
 
 The generator also accepts `--row-block 48`. It emits a
 430,542-byte certificate with shorter row checkpoints and the
