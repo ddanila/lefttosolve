@@ -99,17 +99,34 @@ class SubmissionRecovery(unittest.TestCase):
 
 
     def test_merge_base_loads_the_exact_checked_commit_if_neither_checkout_has_it(self):
-        watcher = self.creating([(1, ''), (1, ''), (0, ''), (0, 'base\n')])
+        watcher = self.creating([(1, ''), (1, ''), (0, ''), (0, ''), (0, 'base\n')])
         watcher.upstream_reference = watcher.state/'reference'
         self.assertEqual(watcher.fork_merge_base('upstream', 'head'), 'base')
-        cached_reference, cached_platform, fetch, retried = watcher.run.call_args_list
+        cached_reference, cached_platform, shallow_path, fetch, retried = watcher.run.call_args_list
         self.assertEqual(cached_reference.kwargs['cwd'], watcher.upstream_reference)
         self.assertEqual(cached_platform.kwargs['cwd'], watcher.platform)
+        self.assertEqual(shallow_path.args[0][-1], 'shallow')
         self.assertEqual(fetch.args[0][:5],
                          ['git', 'fetch', '--no-tags', '--no-write-fetch-head', '--filter=blob:none'])
         self.assertEqual(fetch.args[0][-1], 'upstream')
         self.assertEqual(retried.args[0],
                          ['git', '--no-lazy-fetch', 'merge-base', 'upstream', 'head'])
+
+    def test_merge_base_reuses_reference_shallow_boundary_in_private_checkout(self):
+        watcher = self.creating([])
+        watcher.upstream_reference = watcher.state/'reference'
+        shallow = watcher.state/'shallow'
+        shallow.write_text('a' * 40 + '\n')
+        watcher.run.side_effect = [
+            subprocess.CompletedProcess([], 128, ''),
+            subprocess.CompletedProcess([], 128, ''),
+            subprocess.CompletedProcess([], 0, str(shallow) + '\n'),
+            subprocess.CompletedProcess([], 0, 'base\n'),
+        ]
+        self.assertEqual(watcher.fork_merge_base('upstream', 'head'), 'base')
+        self.assertEqual(watcher.run.call_args.args[0],
+                         ['env', f'GIT_SHALLOW_FILE={shallow}', 'git', '--no-lazy-fetch',
+                          'merge-base', 'upstream', 'head'])
 
     def test_reference_fetch_checks_remote_head_before_reusing_objects(self):
         head = 'a' * 40

@@ -462,11 +462,23 @@ class Watcher:
             if result.returncode == 0:
                 return result.stdout.strip()
 
+        # Alternates share commit objects, but they do not share the shallow
+        # boundary. The fork head can be present only in the private checkout.
+        shallow = self.run(['git', 'rev-parse', '--path-format=absolute', '--git-path', 'shallow'],
+                           cwd=self.upstream_reference).stdout.strip()
+        if shallow and Path(shallow).is_file():
+            result = self.run(['env', f'GIT_SHALLOW_FILE={shallow}', *command],
+                              required=False, timeout=30)
+            if result.returncode == 0:
+                return result.stdout.strip()
+
         # Load the exact commit we checked, without advancing any shared refs.
         self.run(['git', 'fetch', '--no-tags', '--no-write-fetch-head', '--filter=blob:none',
                   f'https://github.com/{UPSTREAM}.git', upstream],
                  cwd=self.upstream_reference, timeout=60)
-        return self.run(command, cwd=self.upstream_reference, timeout=30).stdout.strip()
+        if shallow and Path(shallow).is_file():
+            command = ['env', f'GIT_SHALLOW_FILE={shallow}', *command]
+        return self.run(command, timeout=30).stdout.strip()
 
     def submit(self, details):
         existing = self.own_open_prs()
