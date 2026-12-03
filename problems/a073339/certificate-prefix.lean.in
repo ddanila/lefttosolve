@@ -1,0 +1,62 @@
+import OMAReductions.R_oeis_a073339_R1
+
+open OMA.S_oeis_a073339
+
+private def advance (k x : ℕ) : ℕ :=
+  (x - k / x) + (k / x - x)
+
+private theorem natAbs_sub_nat (x y : ℕ) :
+    ((x : ℤ) - (y : ℤ)).natAbs = (x - y) + (y - x) := by
+  omega
+
+private theorem abs_step (k : ℕ) (z : ℤ) :
+    (z - (k : ℤ).tdiv z).natAbs = advance k z.natAbs := by
+  cases z with
+  | ofNat x =>
+    change ((x : ℤ) - (k : ℤ).tdiv (x : ℤ)).natAbs = advance k x
+    rw [Int.natCast_tdiv_eq_ediv, ← Int.natCast_ediv]
+    exact natAbs_sub_nat _ _
+  | negSucc x =>
+    change (-((x + 1 : ℕ) : ℤ) - (k : ℤ).tdiv (-((x + 1 : ℕ) : ℤ))).natAbs =
+      advance k (x + 1)
+    rw [Int.tdiv_neg, Int.natCast_tdiv_eq_ediv, ← Int.natCast_ediv]
+    let q := k / (x + 1)
+    change (-((x + 1 : ℕ) : ℤ) - -(q : ℤ)).natAbs = advance k (x + 1)
+    rw [show -((x + 1 : ℕ) : ℤ) - -(q : ℤ) = -(((x + 1 : ℕ) : ℤ) - q) by ring,
+      Int.natAbs_neg]
+    exact natAbs_sub_nat _ _
+
+private def run : ℕ → ℕ → ℕ → ℕ
+  | 0, _, x => x
+  | len + 1, k, x => run len (k + 1) (advance k x)
+
+private theorem run_abs (n k len : ℕ) (hk : 1 ≤ k) :
+    run len k (b n k).natAbs = (b n (k + len)).natAbs := by
+  induction len generalizing k with
+  | zero => rfl
+  | succ len ih =>
+    have hstep : advance k (b n k).natAbs = (b n (k + 1)).natAbs := by
+      cases k with
+      | zero => omega
+      | succ k => exact (abs_step (k + 1) (b n (k + 1))).symm
+    rw [run, hstep, ih (k + 1) (by omega)]
+    congr 2
+    omega
+
+private theorem run_add (s t k x : ℕ) :
+    run (s + t) k x = run t (k + s) (run s k x) := by
+  induction s generalizing k x with
+  | zero => simp [run]
+  | succ s ih =>
+    rw [Nat.succ_add, run, ih, run]
+    congr 1
+    omega
+
+private def Ends (k x : ℕ) : Prop := ∃ len, run len k x = 0
+
+private theorem halt (k : ℕ) : Ends k 0 := ⟨0, rfl⟩
+
+private theorem back (k x len next : ℕ) (h : run len k x = next)
+    (tail : Ends (k + len) next) : Ends k x := by
+  obtain ⟨t, ht⟩ := tail
+  exact ⟨len + t, by simpa only [run_add, h] using ht⟩

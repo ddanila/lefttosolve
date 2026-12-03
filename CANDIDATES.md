@@ -8,7 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| A073339 R1.H1 | Termination for starts 1 through 500 | 2026-12-03 08:47 | Check bounded runs and reuse suffixes after equal-time magnitude merges. [Screen](problems/a073339/README.md) | One generated file, subject to the checkpoint benchmark |
+| *(empty)* | | | | |
 
 ## Leads to screen
 

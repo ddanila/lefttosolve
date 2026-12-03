@@ -23,3 +23,13 @@ then reuse the suffix when two starts meet at the same time and absolute
 value. The earlier checker result for 100 starts gives a benchmark for
 the long shared tail. The larger initial segment needs its own
 size and memory check. The unbounded termination claim remains open.
+
+The completed certificate contains 986 checkpoint edges and 86 terminal
+states. Lean proves that the natural-number magnitude recurrence is the
+absolute value of the merged signed recurrence and composes the checked
+runs to a zero for each start. The official checker accepted the
+162,743-byte proof in 74 seconds on 2026-12-03, including the prerequisite
+build.
+
+Regenerate the proof with `python3 problems/a073339/generate.py` from the
+repository root.
