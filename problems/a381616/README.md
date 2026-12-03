@@ -629,3 +629,17 @@ the packed runner instead. An isolated terminal check covers all
 2,423 replay actions from term 10,800 and checks the length-39
 witness conditional on the soundness of that saved state. The
 full terminal child also checks the saved state from the profile.
+
+The isolated terminal experiment ran
+`CAP_GB=2 timeout 1800 bash .git/a335319-check/run-modules.sh --root="$d" "$d/PackedShortBoundaryTerminal.lean"`.
+The 187,974-byte file reached that smaller cap after 66.76
+seconds, with 8,072,552 KiB peak process RSS including shared
+mappings. The full terminal child continues under the 7 GiB
+checker cap.
+
+All seven draft reductions and eight exact child proof files
+passed the platform linter from the fetched upstream commit
+`ca8ffb915234`. This rechecks the full chain against the newer
+linter rather than the copy in the older working branch. GitHub
+returned HTTP 429 when fetching the linter from the newer remote
+head, so that revision still needs checking before submission.
