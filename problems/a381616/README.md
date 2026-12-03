@@ -41,3 +41,9 @@ The checked frontier invariant records each smaller positive integer as
 used or deferred. Deferring a candidate or selecting it preserves the
 invariant, including when either operation advances the frontier. Only
 unexpired deadlines can justify skipping unused candidates at selection.
+
+A checked deadline-tree search uses cached subtree minima to skip
+whole intervals. Lean proves every index before its answer has a
+deadline later than the current time, and uses that fact in the greedy
+selection theorem. Replay still needs verified point updates and a
+bounded checker run.

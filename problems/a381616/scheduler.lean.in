@@ -138,4 +138,103 @@ theorem build_succ_of_covered {n m frontier : ℕ} {due : ℕ → ℕ}
     · exact Or.inl used
     · exact Or.inr ⟨due k, live k hk hkm used, blocked⟩
 
+/-- Deadlines on a power-of-two interval, with uniform subintervals compressed. -/
+inductive DeadlineTree where
+  | uniform (due : ℕ)
+  | split (least : ℕ) (left right : DeadlineTree)
+
+namespace DeadlineTree
+
+def least : DeadlineTree → ℕ
+  | .uniform due => due
+  | .split due _ _ => due
+
+def lookup : ℕ → DeadlineTree → ℕ → ℕ
+  | _, .uniform due, _ => due
+  | 0, .split due _ _, _ => due
+  | depth + 1, .split _ left right, i =>
+    if i < 2 ^ depth then left.lookup depth i else right.lookup depth (i - 2 ^ depth)
+
+def Valid : ℕ → DeadlineTree → Prop
+  | _, .uniform _ => True
+  | 0, .split _ _ _ => False
+  | depth + 1, .split due left right =>
+    due = min left.least right.least ∧ left.Valid depth ∧ right.Valid depth
+
+def first : ℕ → DeadlineTree → ℕ → ℕ
+  | depth, .uniform due, time => if due ≤ time then 0 else 2 ^ depth
+  | 0, .split due _ _, time => if due ≤ time then 0 else 1
+  | depth + 1, .split _ left right, time =>
+    if left.least ≤ time then left.first depth time
+    else 2 ^ depth + right.first depth time
+
+theorem least_le_lookup {depth : ℕ} {tree : DeadlineTree} (valid : tree.Valid depth) (i : ℕ) :
+    tree.least ≤ tree.lookup depth i := by
+  induction depth generalizing tree i with
+  | zero => cases tree <;> simp [Valid, least, lookup] at *
+  | succ depth ih =>
+    cases tree with
+    | uniform => simp [least, lookup]
+    | split due left right =>
+      obtain ⟨rfl, hl, hr⟩ := valid
+      change min left.least right.least ≤ (if i < 2 ^ depth then left.lookup depth i
+        else right.lookup depth (i - 2 ^ depth))
+      split
+      · exact le_trans (min_le_left _ _) (ih hl i)
+      · exact le_trans (min_le_right _ _) (ih hr (i - 2 ^ depth))
+
+theorem first_le_size {depth : ℕ} {tree : DeadlineTree} (valid : tree.Valid depth) (time : ℕ) :
+    tree.first depth time ≤ 2 ^ depth := by
+  induction depth generalizing tree with
+  | zero =>
+    cases tree with
+    | uniform => simp only [first]; split <;> simp
+    | split => exact False.elim valid
+  | succ depth ih =>
+    cases tree with
+    | uniform => simp only [first]; split <;> simp
+    | split due left right =>
+      obtain ⟨_, hl, hr⟩ := valid
+      simp only [first, pow_succ]
+      split
+      · have := ih hl
+        omega
+      · have := ih hr
+        omega
+
+theorem before_first {depth : ℕ} {tree : DeadlineTree} (valid : tree.Valid depth) {i time : ℕ}
+    (hi : i < tree.first depth time) : time < tree.lookup depth i := by
+  induction depth generalizing tree i with
+  | zero =>
+    cases tree with
+    | uniform due =>
+      by_cases h : due ≤ time <;> simp_all [first, lookup]
+    | split => exact False.elim valid
+  | succ depth ih =>
+    cases tree with
+    | uniform due =>
+      by_cases h : due ≤ time <;> simp_all [first, lookup]
+    | split due left right =>
+      obtain ⟨_, hl, hr⟩ := valid
+      simp only [first] at hi
+      simp only [lookup]
+      split at hi
+      · rw [if_pos (lt_of_lt_of_le hi (first_le_size hl time))]
+        exact ih hl hi
+      · split
+        · exact lt_of_lt_of_le (Nat.lt_of_not_ge (by assumption)) (least_le_lookup hl i)
+        · exact ih hr (by omega)
+
+end DeadlineTree
+
+theorem build_succ_of_tree {n m depth : ℕ} {tree : DeadlineTree}
+    (valid : tree.Valid depth) (h : Eligible (build n) m)
+    (ready : m - 1 = tree.first depth (build n).length)
+    (covered : Covered (build n) m (fun k => tree.lookup depth (k - 1))) :
+    build (n + 1) = m :: build n := by
+  apply build_succ_of_covered h covered le_rfl
+  intro k hk hkm _
+  apply DeadlineTree.before_first valid
+  omega
+
 end A381616Certificate
