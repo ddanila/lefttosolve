@@ -8,7 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| A248044 R1.H1 | Witnesses for indices 1 through 500 | 2026-12-03 07:49 | Shared prime counts in bounded blocks, using coprimality with 647! above 647. [Screen](problems/a248044/README.md) | One generated file, subject to a kernel benchmark |
+| *(empty)* | | | | |
 
 ## Leads to screen
 

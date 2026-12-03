@@ -19,3 +19,22 @@ integer computation using this criterion reproduced the sieve's total of
 35,352 primes and independently verified all 500 divisibility witnesses.
 The next check is whether Lean can evaluate the blocks within the submission
 limits. The tail H2 still requires an unbounded argument.
+
+The implementation evaluates blocks of at most 500 integers. Each block
+certifies a difference of prime counts, and the next block reuses the verified
+count at its starting point. A separate lemma reads the two verified counts
+for each witness and checks the resulting divisibility on numerals. Direct
+rewriting at concrete prime-counting arguments was much slower. That run was
+stopped after the version using a separate lemma completed in 228 seconds
+under the 7 GiB cap.
+
+To regenerate the certificate, pass the [OEIS b-file](https://oeis.org/A248044/b248044.txt)
+to `python3 problems/a248044/generate.py b248044.txt` from the repository root.
+
+The official checker accepted the 366,677-byte certificate on 2026-12-03
+against the merged statement and reduction. The local checker run took 102
+seconds, including lint and the prerequisite build.
+
+The first fork push returned GitHub's `commit_refs_rules` server error.
+The next attempt timed out, and the fork API showed no branch. The submission
+watcher is filing the checked proof through the normal workflow.
