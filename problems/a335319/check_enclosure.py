@@ -1,34 +1,31 @@
 """Check the A335319.R1 H2 enclosure using rational arithmetic."""
 from fractions import Fraction
-from math import comb, factorial, isqrt, prod
+from math import comb, isqrt, prod
 from pathlib import Path
 import re
 import sys
 
 SCALE = 10**150
 CUTOFF = 128
-ORDER = 64
+ETA_TERMS = 380
 
 
-def bernoulli_numbers(order):
-    values = [Fraction(1)]
-    for n in range(1, order + 1):
-        values.append(-sum(comb(n + 1, k) * values[k] for k in range(n)) / (n + 1))
-    return values
+def eta_weights():
+    # Coefficients of sum_{j < ETA_TERMS} (1-x)^j / 2^(j+1),
+    # multiplied by 2^ETA_TERMS.
+    weights = [0] * ETA_TERMS
+    for j in range(ETA_TERMS):
+        scale = 1 << (ETA_TERMS - 1 - j)
+        for k in range(j + 1):
+            weights[k] += scale * (-1)**k * comb(j, k)
+    return weights
 
 
-def zeta_interval(s, bernoulli):
-    n = CUTOFF
-    value = sum(Fraction(1, k**s) for k in range(1, n))
-    value += Fraction(1, (s - 1) * n**(s - 1)) + Fraction(1, 2 * n**s)
-    rising = 1
-    for j in range(1, ORDER + 1):
-        rising *= prod(range(s + max(0, 2*j - 3), s + 2*j - 1))
-        term = bernoulli[2*j] * rising / (factorial(2*j) * n**(s + 2*j - 1))
-        value += term
-    # The periodic B_(2*ORDER) is bounded by the absolute Bernoulli number.
-    error = abs(term)
-    return value - error, value + error
+def zeta_interval(s, weights):
+    eta = sum(Fraction(w, k**s) for k, w in enumerate(weights, 1))
+    # The normalized scaled remainder is between zero and one.
+    divisor = (1 << ETA_TERMS) * (1 - Fraction(2, 2**s))
+    return eta / divisor, (eta + 1) / divisor
 
 
 def outward(lo, hi):
@@ -59,13 +56,13 @@ def main():
     target = int(re.search(r'approx - \((\d+):ℝ\)/10\^100', source)[1])
     primes = [p for p in range(2, CUTOFF)
               if all(p % d for d in range(2, isqrt(p) + 1))]
-    bernoulli = bernoulli_numbers(2 * ORDER)
+    weights = eta_weights()
     local = prod(1 + Fraction(p, (p-1)**2 * (p+1)) for p in primes)
     interval = outward(local, local)
     for s, exponent in enumerate(exponents):
         if not exponent:
             continue
-        lo, hi = zeta_interval(s, bernoulli)
+        lo, hi = zeta_interval(s, weights)
         remove_small_primes = prod(1 - Fraction(1, p**s) for p in primes)
         interval = multiply(interval, power(outward(lo * remove_small_primes,
                                                      hi * remove_small_primes), exponent))

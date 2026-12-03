@@ -38,20 +38,31 @@ argument has yet to be formalized in Lean.
 
 ## Rational enclosure for H2
 
-For each needed integer `s ≥ 2`, apply Euler–Maclaurin at `N=128`
-through `B_128` to the zeta sum. All explicit terms are rational.
-The integral remainder has absolute value at most
-`|B_128| * (s)_(127) / (128! * N^(s+127))`, where
-`(s)_(127)` is the rising factorial. This follows by bounding the
-periodic Bernoulli polynomial by `|B_128|` using its cosine series,
-then integrating the absolute 128th derivative of `x^-s`.
-[NIST Euler–Maclaurin formula](https://dlmf.nist.gov/25.2) · [Bernoulli Fourier series](https://dlmf.nist.gov/24.8)
+For each integer `s ≥ 2`, write
+`η(s)=(1-2^(1-s))ζ(s)`. By the Gamma integral, the terms
+`1/k^s` are the moments of `x=e^-t` against the probability
+measure on positive `t` with density
+`exp(-t)*t^(s-1)/(s-1)!`. In particular, `η(s)` is the integral
+of `1/(1+x)` against this measure. This follows by integrating
+the finite alternating geometric sums and using their bounded
+pointwise convergence.
 
-The [checker](check_enclosure.py) multiplies the rational bounds
-by the exact small-prime factors, then propagates positive intervals
-using outward rounding at multiples of `10^-150`. It reads the
-exponents and target directly from the merged reduction. The final
-interval has width `38791 * 10^-150` and lies inside the H2 interval
-of radius `10^-100` around the stated center. The arithmetic is
-exact. The next formal step is to connect this rational certificate
-to Lean's infinite zeta sums.
+Euler's transformation expands `1/(1+x)` as the sum of
+`(1-x)^j/2^(j+1)` for `j≥0`. After `K` terms, the pointwise
+remainder is `((1-x)/2)^K/(1+x)`, between 0 and `2^-K` on
+`[0,1]`. Integrating the finite expansion gives a rational
+lower bound and the same uniform remainder bound. This uses
+Mathlib's existing `Real.integral_rpow_mul_exp_neg_mul_Ioi`
+for the moments. [Euler transformation](https://dlmf.nist.gov/3.9)
+
+The [checker](check_enclosure.py) uses `K=380` and expands the
+geometric polynomial once with integer binomial coefficients.
+It multiplies the rational zeta bounds by the exact small-prime
+factors, then propagates positive intervals with outward rounding
+at multiples of `10^-150`. It reads the exponents and target
+directly from the merged reduction. The final interval has width
+below `10^-110` and lies inside the H2 interval of radius
+`10^-100` around the stated center. An independent Euler–Maclaurin
+check gave the same verdict in commit `1ec135c5`. The finite
+geometric remainder gives a smaller analytic dependency for
+formalizing the enclosure.
