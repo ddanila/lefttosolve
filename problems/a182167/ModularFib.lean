@@ -225,4 +225,23 @@ theorem sampled_value_residue_count (p : ℕ) [Fact p.Prime] (k : ℕ) :
     rw [Nat.cast_sub hrn, hn, zero_sub] at hk
     exact Or.inr (neg_eq_iff_eq_neg.mp hk)
 
+theorem fibonacci_residue_cover (bound : ℕ) :
+    ∃ cutoff : ℕ, ∀ p : ℕ, p.Prime → cutoff < p → ∀ k : ℕ,
+      ∃ q : ℕ, ∃ residues : Finset ℕ,
+        p * bound < q ∧ residues.card ≤ 8 ∧
+        ∀ n : ℕ, p ∣ n →
+          min (Nat.fib n % n) (n - Nat.fib n % n) = k → n % q ∈ residues := by
+  obtain ⟨cutoff, hcut⟩ := sampled_order_grows bound
+  refine ⟨cutoff, ?_⟩
+  intro p hp hlarge k
+  let : Fact p.Prime := ⟨hp⟩
+  let period := orderOf (stepMatrix (ZMod p) ^ p)
+  obtain ⟨residues, hc, hr⟩ := sampled_value_residue_count p k
+  refine ⟨p * period, residues.image (p * ·),
+    Nat.mul_lt_mul_of_pos_left (hcut p hlarge) hp.pos,
+    Finset.card_image_le.trans hc, ?_⟩
+  rintro n ⟨j, rfl⟩ h
+  rw [Nat.mul_mod_mul_left]
+  exact Finset.mem_image_of_mem _ (hr j h)
+
 end A182167

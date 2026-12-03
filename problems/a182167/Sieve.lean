@@ -150,4 +150,68 @@ theorem exists_controlled_prime_reciprocal_sum (cutoff : ℕ) {target : ℝ} (ht
   obtain ⟨T, hT, hlow, hhigh⟩ := trim P Finset.Subset.rfl hs.le
   exact ⟨T, fun p h => hp p (hT h), hlow, hhigh⟩
 
+theorem split_prefix_count (P : Finset ℕ) (hp : ∀ p ∈ P, p.Prime)
+    (Q : ℕ → Prop) [DecidablePred Q] (q : ℕ → ℕ) (residues : ℕ → Finset ℕ)
+    (hc : ∀ p ∈ P, (residues p).card ≤ 8)
+    (hr : ∀ p ∈ P, ∀ n, p ∣ n → Q n → n % q p ∈ residues p) (N : ℕ) :
+    ((Finset.range N).filter Q).card ≤
+      (∏ p ∈ P, p).totient * (N / (∏ p ∈ P, p) + 1) +
+        ∑ p ∈ P, 8 * (N / q p + 1) := by
+  classical
+  let avoid := (Finset.range N).filter (fun n => ∀ p ∈ P, ¬p ∣ n)
+  let hits (p : ℕ) := (Finset.range N).filter (fun n => n % q p ∈ residues p)
+  have hsub : (Finset.range N).filter Q ⊆ avoid ∪ P.biUnion hits := by
+    intro n hn
+    obtain ⟨hl, hQ⟩ := Finset.mem_filter.mp hn
+    by_cases h : ∀ p ∈ P, ¬p ∣ n
+    · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hl, h⟩)
+    · push Not at h
+      obtain ⟨p, hm, hd⟩ := h
+      exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr
+        ⟨p, hm, Finset.mem_filter.mpr ⟨hl, hr p hm n hd hQ⟩⟩)
+  calc
+    _ ≤ (avoid ∪ P.biUnion hits).card := Finset.card_le_card hsub
+    _ ≤ avoid.card + (P.biUnion hits).card := Finset.card_union_le _ _
+    _ ≤ _ := add_le_add (avoid_prime_product_card P hp N)
+      (Finset.card_biUnion_le.trans (Finset.sum_le_sum fun p hm =>
+        (residue_prefix_card N (q p) (residues p)).trans (Nat.mul_le_mul_right _ (hc p hm))))
+
+theorem split_prefix_real_bound (P : Finset ℕ) (hp : ∀ p ∈ P, p.Prime)
+    (Q : ℕ → Prop) [DecidablePred Q] (q : ℕ → ℕ) (residues : ℕ → Finset ℕ)
+    (hc : ∀ p ∈ P, (residues p).card ≤ 8)
+    (hr : ∀ p ∈ P, ∀ n, p ∣ n → Q n → n % q p ∈ residues p) (N : ℕ) :
+    (((Finset.range N).filter Q).card : ℝ) ≤
+      N * (Real.exp (-(∑ p ∈ P, (p : ℝ)⁻¹)) + ∑ p ∈ P, 8 / (q p : ℝ)) +
+        ((∏ p ∈ P, p).totient : ℝ) + 8 * P.card := by
+  let d : ℕ := ∏ p ∈ P, p
+  have hd : (0 : ℝ) < d := by
+    exact_mod_cast (Finset.prod_pos fun p hm => (hp p hm).pos : 0 < d)
+  have hcount := split_prefix_count P hp Q q residues hc hr N
+  calc
+    _ ≤ (d.totient : ℝ) * ((↑(N / d : ℕ) : ℝ) + 1) +
+        ∑ p ∈ P, (8 : ℝ) * ((↑(N / q p : ℕ) : ℝ) + 1) := by exact_mod_cast hcount
+    _ ≤ (d.totient : ℝ) * ((N : ℝ) / d + 1) +
+        ∑ p ∈ P, 8 * ((N : ℝ) / q p + 1) := by
+      apply add_le_add
+      · exact mul_le_mul_of_nonneg_left (add_le_add Nat.cast_div_le le_rfl)
+          (Nat.cast_nonneg _)
+      · exact Finset.sum_le_sum fun p _ =>
+          mul_le_mul_of_nonneg_left (add_le_add Nat.cast_div_le le_rfl) (by norm_num)
+    _ = N * ((d.totient : ℝ) / d + ∑ p ∈ P, 8 / (q p : ℝ)) +
+        (d.totient : ℝ) + 8 * P.card := by
+      have hs : (∑ p ∈ P, 8 * ((N : ℝ) / q p + 1)) =
+          (N : ℝ) * (∑ p ∈ P, 8 / (q p : ℝ)) + 8 * P.card := by
+        simp only [mul_add, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul,
+          Finset.mul_sum, mul_one]
+        rw [mul_comm (8 : ℝ) (P.card : ℝ)]
+        congr 1
+        exact Finset.sum_congr rfl fun p _ => by ring
+      rw [hs]
+      ring
+    _ ≤ _ := by
+      gcongr
+      exact (div_le_iff₀ hd).mpr (by
+        rw [mul_comm]
+        exact prime_product_totient_bound P hp)
+
 end A182167
