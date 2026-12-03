@@ -2674,3 +2674,11 @@ frontier root. The four per-digit trials all passed inclusion in
 recurrence with per-digit compaction preserves the same 39,945-row
 final diagram size and needs fewer roots across rounds. The
 concrete checks in this comparison ran in C++.
+
+`compactRoots_sound` now verifies compaction with an arbitrary
+list of roots. It proves that the compacted store is ready for
+set operations and that every successfully remapped valid root
+preserves its accepted set. The three-root round uses the same
+verified remapping. A Lean kernel smoke check covered four
+supplied roots, including a repeated root and the empty root.
+The per-digit replay still needs to call this handoff.

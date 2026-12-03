@@ -3093,15 +3093,53 @@ theorem closedCheck_sound (tables : Tables) (pass : closedCheck tables = true) :
     · rw [Array.getElem?_eq_none_iff.mpr (Nat.le_of_not_gt inRow)]
       exact Nat.zero_le _
 
-def compactRound (domain live reset : Nat) : StateM Store (Option (Nat × Nat × Nat)) := fun old =>
-  let (_, pack) := old.tables.compact digitWidth 10 [domain, live, reset]
+/-- Compact the store around the given roots and return the checked old-to-new map. -/
+def compactRoots (roots : List ℕ) :
+    StateM Store (Option (Array (Array (Option ℕ)))) := fun old =>
+  let (_, pack) := old.tables.compact digitWidth 10 roots
   if pack.tables.size = 10 ∧ closedCheck pack.tables = true ∧
       old.tables.checkRemap digitWidth pack.tables pack.maps 10 = true then
-    match Tables.remapRef pack.maps 10 domain, Tables.remapRef pack.maps 10 live,
-        Tables.remapRef pack.maps 10 reset with
-    | some d, some l, some r => (some (d, l, r), Store.ofTables pack.tables)
-    | _, _, _ => (none, old)
+    (some pack.maps, Store.ofTables pack.tables)
   else (none, old)
+
+theorem compactRoots_sound (old : Store) (roots : List ℕ)
+    (maps : Array (Array (Option ℕ))) (closed : old.tables.Closed digitWidth)
+    (pass : ((compactRoots roots).run old).1 = some maps) :
+    let next := ((compactRoots roots).run old).2
+    next.Ready SetOp.union.memoSpec ∧
+      ∀ root mapped, root ≤ old.tables.maxRef 10 →
+        Tables.remapRef maps 10 root = some mapped →
+        mapped ≤ next.tables.maxRef 10 ∧
+          ∀ state : Context, next.tables.eval mapped state = old.tables.eval root state := by
+  let pack := (old.tables.compact digitWidth 10 roots).2
+  have shape : pack.tables.size = 10 ∧ closedCheck pack.tables = true ∧
+      old.tables.checkRemap digitWidth pack.tables pack.maps 10 = true := by
+    by_cases check : pack.tables.size = 10 ∧ closedCheck pack.tables = true ∧
+        old.tables.checkRemap digitWidth pack.tables pack.maps 10 = true
+    · exact check
+    · simp [compactRoots, StateT.run, ← show pack =
+          (old.tables.compact digitWidth 10 roots).2 from rfl, check] at pass
+  simp only [compactRoots, StateT.run, ← show pack =
+    (old.tables.compact digitWidth 10 roots).2 from rfl, if_pos shape,
+    Option.some.injEq] at pass ⊢
+  subst maps
+  refine ⟨⟨by simp [shape.1, Store.ofTables], by simp [shape.1, Store.ofTables],
+    Store.ofTables_index_sound _, closedCheck_sound _ shape.2.1, ?_⟩, ?_⟩
+  · intro depth left right result hit
+    simp [Store.ofTables] at hit
+  · intro root mapped valid remap
+    exact ⟨old.tables.checkRemap_top_bound _ _ 9 _ _ valid remap shape.2.2,
+      old.tables.checkRemap_sound _ _ 10 _ _ closed valid remap shape.2.2⟩
+
+def compactRound (domain live reset : Nat) : StateM Store (Option (Nat × Nat × Nat)) := fun old =>
+  let compact := (compactRoots [domain, live, reset]).run old
+  match compact.1 with
+  | none => (none, old)
+  | some maps =>
+    match Tables.remapRef maps 10 domain, Tables.remapRef maps 10 live,
+        Tables.remapRef maps 10 reset with
+    | some d, some l, some r => (some (d, l, r), compact.2)
+    | _, _, _ => (none, old)
 
 theorem compactRound_sound (old : Store) (domain live reset d l r : ℕ)
     (closed : old.tables.Closed digitWidth)
@@ -3115,31 +3153,22 @@ theorem compactRound_sound (old : Store) (domain live reset d l r : ℕ)
       (∀ state : Context, next.tables.eval d state = old.tables.eval domain state) ∧
       (∀ state : Context, next.tables.eval l state = old.tables.eval live state) ∧
       (∀ state : Context, next.tables.eval r state = old.tables.eval reset state) := by
-  let pack := (old.tables.compact digitWidth 10 [domain, live, reset]).2
-  have shape : pack.tables.size = 10 ∧ closedCheck pack.tables = true ∧
-      old.tables.checkRemap digitWidth pack.tables pack.maps 10 = true := by
-    by_cases check : pack.tables.size = 10 ∧ closedCheck pack.tables = true ∧
-        old.tables.checkRemap digitWidth pack.tables pack.maps 10 = true
-    · exact check
-    · simp [compactRound, StateT.run, ← show pack =
-          (old.tables.compact digitWidth 10 [domain, live, reset]).2 from rfl, check] at pass
-  simp only [compactRound, StateT.run, ← show pack =
-    (old.tables.compact digitWidth 10 [domain, live, reset]).2 from rfl, if_pos shape] at pass ⊢
-  cases hd : Tables.remapRef pack.maps 10 domain <;>
-    cases hl : Tables.remapRef pack.maps 10 live <;>
-    cases hr : Tables.remapRef pack.maps 10 reset <;>
-    simp_all only [Option.some.injEq, Prod.mk.injEq, reduceCtorEq]
-  obtain ⟨rfl, rfl, rfl⟩ := pass
-  refine ⟨⟨by simp [shape.1, Store.ofTables], by simp [shape.1, Store.ofTables],
-    Store.ofTables_index_sound _, closedCheck_sound _ shape.2.1, ?_⟩,
-    old.tables.checkRemap_top_bound _ _ 9 _ _ domainValid hd shape.2.2,
-    old.tables.checkRemap_top_bound _ _ 9 _ _ liveValid hl shape.2.2,
-    old.tables.checkRemap_top_bound _ _ 9 _ _ resetValid hr shape.2.2, ?_, ?_, ?_⟩
-  · intro depth left right result hit
-    simp [Store.ofTables] at hit
-  · exact old.tables.checkRemap_sound _ _ 10 _ _ closed domainValid hd shape.2.2
-  · exact old.tables.checkRemap_sound _ _ 10 _ _ closed liveValid hl shape.2.2
-  · exact old.tables.checkRemap_sound _ _ 10 _ _ closed resetValid hr shape.2.2
+  simp only [compactRound, StateT.run] at pass ⊢
+  cases h : ((compactRoots [domain, live, reset]).run old).1 with
+  | none => simp [StateT.run] at h; simp_all
+  | some maps =>
+    have sound := compactRoots_sound old [domain, live, reset] maps closed h
+    simp only [StateT.run] at h sound
+    rw [h] at pass ⊢
+    cases hd : Tables.remapRef maps 10 domain <;>
+      cases hl : Tables.remapRef maps 10 live <;>
+      cases hr : Tables.remapRef maps 10 reset <;>
+      simp [hd, hl, hr] at pass ⊢
+    obtain ⟨rfl, rfl, rfl⟩ := pass
+    obtain ⟨dv, de⟩ := sound.2 _ _ domainValid hd
+    obtain ⟨lv, le⟩ := sound.2 _ _ liveValid hl
+    obtain ⟨rv, re⟩ := sound.2 _ _ resetValid hr
+    exact ⟨sound.1, dv, lv, rv, de, le, re⟩
 
 def restrictedResetStep (domain reset : ℕ) : StateM Store ℕ := fun store =>
   let closer := (preRestricted domain reset).run store
