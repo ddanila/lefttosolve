@@ -203,3 +203,10 @@ at fuel 169,600 matched every term of the 12,110-term prefix.
 The 497,134-byte generated proof passed lint. The earlier full
 kernel run uses its original source and remains independent of
 this optimization.
+
+The deadline search now returns an updater that reuses the same
+tree path. Lean proves that its index and update agree with the
+separate verified search and point update. Ten computed checkpoints
+passed in 43.79 seconds, down from 50.01 seconds with two traversals.
+The full exploratory run again matched every term of the
+12,110-term prefix. The corresponding H1 source is 499,640 bytes.

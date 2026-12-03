@@ -330,6 +330,58 @@ theorem first_ready {depth : ℕ} {tree : DeadlineTree} (valid : tree.Valid dept
         have hidx : ¬ 2 ^ depth + right.first depth time < 2 ^ depth := by omega
         simpa [lookup, hidx] using ih hr hex
 
+/-- Return the first ready index and an update that uses the same search path. -/
+def prepare : ℕ → DeadlineTree → ℕ → ℕ × (ℕ → DeadlineTree)
+  | depth, .uniform due, time =>
+    (if due ≤ time then 0 else 2 ^ depth, fun value => set depth (.uniform due) 0 value)
+  | 0, .split due left right, time =>
+    (if due ≤ time then 0 else 1, fun value => set 0 (.split due left right) 0 value)
+  | depth + 1, .split _ left right, time =>
+    if left.least ≤ time then
+      let ready := left.prepare depth time
+      (ready.1, fun value => join (ready.2 value) right)
+    else
+      let ready := right.prepare depth time
+      (2 ^ depth + ready.1, fun value => join left (ready.2 value))
+
+theorem prepare_first (tree : DeadlineTree) (depth time : ℕ) :
+    (tree.prepare depth time).1 = tree.first depth time := by
+  induction depth generalizing tree with
+  | zero => cases tree <;> rfl
+  | succ depth ih =>
+    cases tree with
+    | uniform => rfl
+    | split due left right =>
+      simp only [prepare, first]
+      split <;> simp only [ih]
+
+theorem prepare_update {tree : DeadlineTree} {depth time : ℕ} (valid : tree.Valid depth)
+    (ready : tree.first depth time < 2 ^ depth) :
+    (tree.prepare depth time).2 = tree.set depth (tree.first depth time) := by
+  funext value
+  induction depth generalizing tree with
+  | zero =>
+    cases tree with
+    | uniform => rfl
+    | split => exact False.elim valid
+  | succ depth ih =>
+    cases tree with
+    | uniform due =>
+      have h : due ≤ time := by by_contra hn; simp [first, hn] at ready
+      simp only [prepare, first, if_pos h]
+    | split due left right =>
+      obtain ⟨_, hl, hr⟩ := valid
+      by_cases h : left.least ≤ time
+      · have hi := first_lt_size_of_ready hl h
+        simp only [prepare, first, if_pos h, set, children, if_pos hi]
+        rw [ih hl hi]
+      · have hi : right.first depth time < 2 ^ depth := by
+          simp only [first, if_neg h, pow_succ] at ready
+          omega
+        have hn : ¬ 2 ^ depth + right.first depth time < 2 ^ depth := by omega
+        simp only [prepare, first, if_neg h, set, children, if_neg hn, Nat.add_sub_cancel_left]
+        rw [ih hr hi]
+
 end DeadlineTree
 
 theorem build_succ_of_tree {n m depth : ℕ} {tree : DeadlineTree}
@@ -557,19 +609,23 @@ theorem build_length (n : ℕ) : (build n).length = n := by
   | succ n ih => rw [build, List.length_cons, ih]
 
 /-- Process the first candidate with an expired deadline, if one exists. -/
-def ReplayState.step (depth limit : ℕ) (factor : ℕ → List ℕ) (time : ℕ)
-    (state : ReplayState) : Option (Bool × ReplayState) :=
-  let i := state.deadlines.first depth time
+private def ReplayState.stepAt (depth limit : ℕ) (factor : ℕ → List ℕ) (time i : ℕ)
+    (record : ℕ → DeadlineTree) (state : ReplayState) : Option (Bool × ReplayState) :=
   if i < 2 ^ depth then
     let m := i + 1
     let last := lastAt depth state.lastPositions
     match candidateBlocker last time m factor with
     | some p =>
-      some (false, { state with deadlines := state.deadlines.set depth i (last p + m) })
+      some (false, { state with deadlines := record (last p + m) })
     | none =>
-      some (true, ⟨m :: state.history, state.deadlines.set depth i limit,
+      some (true, ⟨m :: state.history, record limit,
         writeFactors depth (time + 1) (factor m) state.lastPositions⟩)
   else none
+
+def ReplayState.step (depth limit : ℕ) (factor : ℕ → List ℕ) (time : ℕ)
+    (state : ReplayState) : Option (Bool × ReplayState) :=
+  let ready := state.deadlines.prepare depth time
+  state.stepAt depth limit factor time ready.1 ready.2
 
 theorem ReplayState.step_sound {depth limit n : ℕ} {factor : ℕ → List ℕ}
     {state next : ReplayState} {taken : Bool} (sound : state.Sound depth limit n)
@@ -581,13 +637,15 @@ theorem ReplayState.step_sound {depth limit n : ℕ} {factor : ℕ → List ℕ}
   have htHistory := hlen.symm ▸ ht
   let i := state.deadlines.first depth state.history.length
   have hs : state.step depth limit factor state.history.length = some (taken, next) := by simpa only [hlen] using step
-  unfold ReplayState.step at hs
+  unfold ReplayState.step ReplayState.stepAt at hs
+  dsimp only at hs
+  rw [DeadlineTree.prepare_first] at hs
   change (if i < 2 ^ depth then _ else none) = some (taken, next) at hs
   split at hs
   · rename_i hi
+    rw [DeadlineTree.prepare_update valid.1 hi] at hs
     have factors := hf (i + 1) (by omega) (by omega)
     have unused := valid.first_unused htHistory hi
-    dsimp only at hs
     split at hs
     · rename_i p hp
       cases hs
