@@ -50,6 +50,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [A248036 R1.H1](problems/a248036/README.md) | proof [#187547](https://github.com/lefttosolve2/open-math-agents/pull/187547) | `3a11b17376` | 0 | None recorded | Await the merger verdict. |
 | [A167790 R1.H1](problems/a167790/README.md) | proof [#187556](https://github.com/lefttosolve2/open-math-agents/pull/187556) | `1d45a917a8` | 0 | None recorded | Await the merger verdict. |
 | [A381616 R1.H1](problems/a381616/README.md) | reduction [#187554](https://github.com/lefttosolve2/open-math-agents/pull/187554) | `dc960a6591` | 0 | None recorded | Await the merger verdict. Both direct child watchers are running. |
+| [A252668 R1.H1](problems/a252668/README.md) | reduction [#187768](https://github.com/lefttosolve2/open-math-agents/pull/187768) | `366bac2e16` | 0 | None recorded | Await the merger verdict. All four dependent proof watchers are running. |
 
 Staged submissions whose watchers file them at the merge. `status.py --todo` lists missing watchers:
 
@@ -65,10 +66,10 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 | A350400 H3 half 2 | [Accepted locally](proofs/oeis-a350400.R1.H1.R1.H3.R1.H2.lean) | Half-range reduction `oeis-a350400.R1.H1.R1.H3.R1` |
 | A350400 H4 half 1 | [Accepted locally](proofs/oeis-a350400.R1.H1.R1.H4.R1.H1.lean) | Half-range reduction `oeis-a350400.R1.H1.R1.H4.R1` |
 | A350400 H4 half 2 | [Accepted locally](proofs/oeis-a350400.R1.H1.R1.H4.R1.H2.lean) | Half-range reduction `oeis-a350400.R1.H1.R1.H4.R1` |
-| A252668 range 1 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H1.lean) | Four-range reduction `oeis-a252668.R1.H1.R1` |
-| A252668 range 2 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H2.lean) | Four-range reduction `oeis-a252668.R1.H1.R1` |
-| A252668 range 3 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H3.lean) | Four-range reduction `oeis-a252668.R1.H1.R1` |
-| A252668 range 4 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H4.lean) | Four-range reduction `oeis-a252668.R1.H1.R1` |
+| A252668 range 1 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H1.lean) | Four-range reduction [#187768](https://github.com/lefttosolve2/open-math-agents/pull/187768) |
+| A252668 range 2 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H2.lean) | Four-range reduction [#187768](https://github.com/lefttosolve2/open-math-agents/pull/187768) |
+| A252668 range 3 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H3.lean) | Four-range reduction [#187768](https://github.com/lefttosolve2/open-math-agents/pull/187768) |
+| A252668 range 4 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H4.lean) | Four-range reduction [#187768](https://github.com/lefttosolve2/open-math-agents/pull/187768) |
 | A381616 first range | [Accepted locally](proofs/oeis-a381616.R1.H1.R1.H1.lean) | Root reduction [#187554](https://github.com/lefttosolve2/open-math-agents/pull/187554). Watcher running. |
 | A381616 second split | [Accepted locally](reductions/oeis-a381616.R1.H1.R1.H2.R1.lean) | Root reduction [#187554](https://github.com/lefttosolve2/open-math-agents/pull/187554). Watcher running. |
 | A381616 later ranges and splits | [Checked archive](problems/a381616/submission/sha256.txt) | The local `lts-a381616-descendants.service` starts each pair of watchers after its parent pull request is confirmed. Each watcher waits for its prerequisite on upstream main before checking and filing. |
@@ -79,7 +80,6 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | On `main` | Fork branch | Notes |
 | --- | --- | --- | --- | --- |
-| `oeis-a252668.R1.H1.R1` | [Four-range reduction](reductions/oeis-a252668.R1.H1.R1.lean) | reduction #140718 | `oma/oeis-a252668.R1.H1.R1-reduction` at `366bac2e16` | Watcher running. All four proof files are accepted locally. |
 | `oeis-a328040.R1.H1` | [Finite-range proof](proofs/oeis-a328040.R1.H1.lean) | reduction #143041 | `oma/oeis-a328040.R1.H1-proof` at `dc00519b93` | Official checker accepted. GitHub returned HTTP 502 on the first pull request creation attempt, and the watcher is retrying. |
 
 ## In progress
