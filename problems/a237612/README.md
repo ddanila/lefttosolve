@@ -73,3 +73,9 @@ ordinary `decide` took 37.44 seconds and `decide +kernel` took
 respectively. Both checked the same equalities. A full official run
 of the `decide +kernel` variant was started separately. The generated
 proof differs only in the count-check tactic.
+
+The full kernel-only variant used the same official checker command
+in the kernel workspace. Its 362,425-byte source was OOM-killed at
+7 GiB after 86.174 seconds. The command exited 143 and produced no
+verdict. The ordinary `decide` run of the tail-recursive certificate
+was still active at that point.
