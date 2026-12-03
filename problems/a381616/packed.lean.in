@@ -35,33 +35,45 @@ private def base64Groups : List Char → List ℕ → Option (List ℕ)
 def base64 (s : String) : Option (List ℕ) :=
   base64Groups s.toList []
 
-private inductive ByteTrie where
+private inductive WordTrie where
   | empty
-  | value (byte : ℕ)
-  | branch (left right : ByteTrie)
+  | value (word : ℕ)
+  | branch (left right : WordTrie)
 
-private def ByteTrie.put : ℕ → ByteTrie → ℕ → ℕ → ByteTrie
-  | 0, _, _, byte => .value byte
-  | depth + 1, tree, index, byte =>
+private def WordTrie.put : ℕ → WordTrie → ℕ → ℕ → WordTrie
+  | 0, _, _, word => .value word
+  | depth + 1, tree, index, word =>
     let (left, right) := match tree with
       | .branch left right => (left, right)
       | _ => (.empty, .empty)
-    if index % 2 == 0 then .branch (left.put depth (index / 2) byte) right
-    else .branch left (right.put depth (index / 2) byte)
+    if index % 2 == 0 then .branch (left.put depth (index / 2) word) right
+    else .branch left (right.put depth (index / 2) word)
 
-private def ByteTrie.read : ByteTrie → ℕ → ℕ
+private def WordTrie.read : WordTrie → ℕ → ℕ
   | .empty, _ => 0
-  | .value byte, _ => byte
+  | .value word, _ => word
   | .branch left right, index =>
     if index % 2 == 0 then left.read (index / 2) else right.read (index / 2)
 
+/-- Finished 64-byte words in the trie, plus the partially written word. -/
 private structure Buffer where
   size : ℕ := 0
-  trie : ByteTrie := .empty
+  trie : WordTrie := .empty
+  word : ℕ := 0
   reversed : List ℕ := []
 
 private def Buffer.push (out : Buffer) (depth byte : ℕ) : Buffer :=
-  ⟨out.size + 1, out.trie.put depth out.size byte, byte :: out.reversed⟩
+  let word := out.word * 256 + byte
+  if out.size % 64 == 63 then
+    ⟨out.size + 1, out.trie.put depth (out.size / 64) word, 0, byte :: out.reversed⟩
+  else
+    ⟨out.size + 1, out.trie, word, byte :: out.reversed⟩
+
+private def Buffer.read (out : Buffer) (index : ℕ) : ℕ :=
+  if index / 64 == out.size / 64 then
+    out.word / (256 ^ (out.size % 64 - 1 - index % 64)) % 256
+  else
+    out.trie.read (index / 64) / (256 ^ (63 - index % 64)) % 256
 
 private def literals (depth : ℕ) : ℕ → List ℕ → Buffer → Option (List ℕ × Buffer)
   | 0, input, out => some (input, out)
@@ -71,7 +83,7 @@ private def literals (depth : ℕ) : ℕ → List ℕ → Buffer → Option (Lis
 private def backwardCopy (depth distance : ℕ) : ℕ → Buffer → Buffer
   | 0, out => out
   | n + 1, out =>
-    let byte := out.trie.read (out.size - distance)
+    let byte := out.read (out.size - distance)
     backwardCopy depth distance n (out.push depth byte)
 
 private def inflateSteps (depth : ℕ) : ℕ → List ℕ → Buffer → Option (List ℕ)
@@ -95,7 +107,7 @@ private def inflateSteps (depth : ℕ) : ℕ → List ℕ → Buffer → Option 
 
 def decode (s : String) : Option (List ℕ) := do
   let bytes ← base64 s
-  let depth := Nat.log2 (bytes.length * 131) + 1
+  let depth := Nat.log2 (bytes.length * 131 / 64) + 1
   inflateSteps depth bytes.length bytes {}
 
 /-- The patch format needs at most three bytes per natural. -/

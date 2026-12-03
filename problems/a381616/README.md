@@ -136,3 +136,11 @@ at 20 candidate steps each accepted both and reached term 14. It took
 A separate single patch at 10 steps passed in 28.07 seconds. Those
 measurements rule out evaluating decompression and transition equality
 together this way for the full file.
+
+Packing 64 bytes into each trie entry preserves the kernel smoke
+results and reduces the full exploratory decode from 16.93 to
+10.14 seconds. All five decoded stream lengths match the generator.
+A single large integer window also passed the smoke test, but its
+full decode took 99.27 seconds and the two-transition kernel check
+still took 99.88 seconds. The 64-byte trie is the retained decoder.
+The full transition proof remains the limiting computation.
