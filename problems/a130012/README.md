@@ -1,0 +1,7 @@
+# A130012
+
+The [merged statement](https://github.com/lefttosolve2/open-math-agents/pull/23001) asks whether the least cube root admitting a decomposition into n distinct positive cubes is nondecreasing from n=5 onward. An [open PR](https://github.com/lefttosolve2/open-math-agents/pull/128071) proposes a reduction. [OEIS A130012](https://oeis.org/A130012)
+
+Every n≥3 has a representation. Given any representation with smallest summand base x, scale all bases and the target by 6. Replace the summand (6x)³ by (3x)³+(4x)³+(5x)³ using 216=27+64+125. The new bases are distinct, positive, and smaller than each retained base, so the count increases by two. Starting with the one-term representation 1³ gives every odd count. Starting with 13³=1³+5³+7³+12³ gives every even count from four onward. This removes the empty-infimum case on the entire domain of the conjecture. Also, the sum of the n smallest positive cubes is [n(n+1)/2]², which gives a lower bound on every admissible target cube.
+
+An exact bitset calculation through target root 250 kept one subset-sum bitset per cardinality up to 80. For each k it tested the bit for k³ before inserting k³, since a positive summand in a nontrivial representation must be smaller than the target. It updated cardinalities in descending order so each cube could be used only once. The first roots for 3 through 80 summands all matched the listed terms where compared, and the computation found no decrease from 5 through 80. Monotonicity for unrestricted n remains open.
