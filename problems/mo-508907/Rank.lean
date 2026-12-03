@@ -34,8 +34,8 @@ theorem generated_dim {m n : ℕ} {f : Cube m → Cube n} (h : Generated f) : m 
   | preWide hw _ ih => exact (cotransverse_dim hw.1).trans ih
   | preSymm _ _ ih => exact ih
 
-theorem injective_cotransverse_symmetry {n : ℕ} {f : Cube n → Cube n}
-    (h : Cotransverse f) (hi : Function.Injective f) :
+theorem symmetry_of_injective_atoms {n : ℕ} {f : Cube n → Cube n}
+    (h : Cotransverse f) (hi : Function.Injective (fun i : Fin n => f {i})) :
     ∃ σ : Equiv.Perm (Fin n), f = symmetry σ := by
   have hs (i : Fin n) : ∃ j, f {i} = {j} :=
     Finset.card_eq_one.mp (by simpa using card_cotransverse_endo h {i})
@@ -44,7 +44,7 @@ theorem injective_cotransverse_symmetry {n : ℕ} {f : Cube n → Cube n}
   have heinj : Function.Injective e := by
     intro i j hij
     have hh : f {i} = f {j} := by rw [he i, he j, hij]
-    exact Finset.singleton_inj.mp (hi hh)
+    exact hi hh
   let σ := Equiv.ofBijective e ((Finite.injective_iff_bijective).mp heinj)
   refine ⟨σ, funext fun x => ?_⟩
   symm
@@ -54,6 +54,11 @@ theorem injective_cotransverse_symmetry {n : ℕ} {f : Cube n → Cube n}
   have hm := h.1.monotone (Finset.singleton_subset_iff.mpr hi)
   have he' : e i ∈ f {i} := by rw [he]; exact Finset.mem_singleton_self _
   exact hm he'
+
+theorem injective_cotransverse_symmetry {n : ℕ} {f : Cube n → Cube n}
+    (h : Cotransverse f) (hi : Function.Injective f) :
+    ∃ σ : Equiv.Perm (Fin n), f = symmetry σ :=
+  symmetry_of_injective_atoms h (fun _ _ he => Finset.singleton_inj.mp (hi he))
 
 @[simp] theorem symmetry_refl {n : ℕ} (x : Cube n) :
     symmetry (Equiv.refl (Fin n)) x = x := by simp [symmetry]

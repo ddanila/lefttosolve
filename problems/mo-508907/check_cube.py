@@ -1,13 +1,18 @@
 """Enumerate the rank-preserving cube maps and test their generated submonoid."""
 
 from collections import deque
+from functools import reduce
 from itertools import permutations
+from operator import or_
 import sys
 
 
-def rank_maps(n):
+def rank_maps(n, max_rank=None):
     count = 1 << n
-    order = sorted(range(1, count - 1), key=int.bit_count)
+    order = sorted(
+        (x for x in range(1, count - 1) if max_rank is None or x.bit_count() <= max_rank),
+        key=int.bit_count,
+    )
     levels = [[x for x in range(count) if x.bit_count() == k] for k in range(n + 1)]
     table = [0] * count
     table[-1] = count - 1
@@ -99,6 +104,33 @@ def check(n):
         refines_fibres(g, compose(witness, p)) for p in perms for g in candidates
     ]
     print(f"{sum(tested)} fibre refinements among {len(tested)} tests for the first factor")
+    if n == 4:
+        check_reduced(witness)
+
+
+def check_reduced(witness):
+    """Test only the part of a first factor on ranks zero, one and two."""
+    n = 4
+    atoms = [1 << i for i in range(n)]
+    pairs = [x for x in range(1 << n) if x.bit_count() == 2]
+    triples = [x for x in range(1 << n) if x.bit_count() == 3]
+    squares = [face for face in faces(n) if len(face[0]) == 4 and face[1].bit_count() <= 1]
+    maps = rank_maps(n, max_rank=2)
+    perms = list(symmetries(n))
+    tested = survivors = 0
+    for g in maps:
+        if len({g[x] for x in atoms}) == n or not preserves_face_orders(g, squares):
+            continue
+        if any(
+            reduce(or_, (g[x] for x in pairs if x & t == x)).bit_count() > 3
+            for t in triples
+        ):
+            continue
+        tested += 1
+        for p in perms:
+            if all(g[x] != g[y] or witness[p[x]] == witness[p[y]] for x in pairs for y in pairs):
+                survivors += 1
+    print(f"Reduced check: {len(maps)} partial tables, {tested} noninjective candidates, {survivors} refinements")
 
 
 if __name__ == "__main__":

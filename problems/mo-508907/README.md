@@ -62,6 +62,16 @@ for wide maps. Check this fragment after `Rank.lean` in the same file,
 omitting the second import. `Rank.lean` also proves that ruling out a
 first noninjective factor suffices to rule out generation.
 
-The single `decide +kernel` check on all 7,128 tables was killed at
-the 7 GiB limit. Splitting on the five final vertices in mask order
-gives 96 smaller groups. The combined checker is being verified.
+The complete [Lean disproof](../../proofs/mo-508907.lean) reduces the
+enumeration to 4,992 assignments on ranks zero through two. Distinct
+images of the four atoms imply injectivity. For the other assignments,
+it checks low square faces and the bound of three on the union of
+pair images inside each triple. There are 229 noninjective partial
+tables left, and none refines the fibers of any input permutation of
+the witness.
+
+Checking all 7,128 full tables hit the 7 GiB limit, both in a single
+`decide +kernel` and in a replay split into 96 groups. The reduced
+enumeration checks 36 smaller groups based on the last two pair images.
+The official checker accepted this proof against the merged statement
+and reported only `propext`, `Classical.choice`, and `Quot.sound`.

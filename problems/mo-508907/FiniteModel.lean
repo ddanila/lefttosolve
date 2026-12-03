@@ -211,27 +211,76 @@ def separates (t : Table) (p : List (Fin 4)) : Bool :=
   edges.all fun x => edges.all fun y =>
     readTable t x != readTable t y || witness (mapBy p x) == witness (mapBy p y)
 
-def passes (t : Table) : Bool :=
-  (t.map Prod.snd).Nodup || !squareOrders t || !(permutations4.any (separates t))
+def lowVertices : List (Cube 4) := vertices.filter (fun x => x.card ≤ 2)
+def squareBases : List (Cube 4) := vertices.filter (fun x => x.card ≤ 1)
+def atoms : List (Cube 4) := [{0}, {1}, {2}, {3}]
 
-theorem graph_squareOrders {g : Cube 4 → Cube 4} (hg : Wide g) :
-    squareOrders (vertices.map (fun x => (x,g x))) = true := by
-  simp only [squareOrders, List.all_eq_true]
+def lowOrders (t : Table) : Bool :=
+  squareBases.all fun base => (List.finRange 4).all fun i => (List.finRange 4).all fun j =>
+    squareOrder t base i j
+
+def triangles : List (Cube 4 × Cube 4 × Cube 4) :=
+  [({0,1},{0,2},{1,2}), ({0,1},{0,3},{1,3}), ({0,2},{0,3},{2,3}), ({1,2},{1,3},{2,3})]
+
+def triangleBounds (t : Table) : Bool :=
+  triangles.all fun (a,b,c) => decide ((readTable t a ∪ readTable t b ∪ readTable t c).card ≤ 3)
+
+def passes (t : Table) : Bool :=
+  (atoms.map (readTable t)).Nodup || !lowOrders t || !triangleBounds t ||
+    !(permutations4.any (separates t))
+
+theorem mem_low {x : Cube 4} (h : x.card ≤ 2) : x ∈ lowVertices :=
+  List.mem_filter.mpr ⟨mem_vertices _, decide_eq_true h⟩
+
+theorem mem_atoms (i : Fin 4) : ({i} : Cube 4) ∈ atoms := by
+  revert i
+  decide +kernel
+
+theorem graph_lowOrders {g : Cube 4 → Cube 4} (hg : Wide g) :
+    lowOrders (lowVertices.map (fun x => (x,g x))) = true := by
+  simp only [lowOrders, List.all_eq_true]
   intro base hb i _ j _
   unfold squareOrder
   split
   next h =>
-    simp only [readTable_graph g vertices (mem_vertices _), Bool.or_eq_true, beq_iff_eq,
+    have hc : base.card ≤ 1 := of_decide_eq_true (List.mem_filter.mp hb).2
+    have hi : (insert i base).card ≤ 2 := by rw [Finset.card_insert_of_notMem h.2.1]; omega
+    have hj : (insert j base).card ≤ 2 := by rw [Finset.card_insert_of_notMem h.2.2]; omega
+    simp only [readTable_graph g lowVertices (mem_low hi), readTable_graph g lowVertices (mem_low hj),
+      readTable_graph g lowVertices (mem_low (hc.trans (by decide))), Bool.or_eq_true, beq_iff_eq,
       decide_eq_true_eq]
     exact wide_square hg h.1 h.2.1 h.2.2
   next => rfl
 
+theorem triangle_small : ∀ a b c : Cube 4, (a,b,c) ∈ triangles →
+    a.card ≤ 2 ∧ b.card ≤ 2 ∧ c.card ≤ 2 ∧ (a ∪ b ∪ c).card ≤ 3 := by decide +kernel
+
+theorem graph_triangleBounds {g : Cube 4 → Cube 4} (hg : Cotransverse g) :
+    triangleBounds (lowVertices.map (fun x => (x,g x))) = true := by
+  simp only [triangleBounds, List.all_eq_true]
+  rintro ⟨a,b,c⟩ habc
+  obtain ⟨ha,hb,hc,hu⟩ := triangle_small a b c habc
+  simp only [readTable_graph g lowVertices (mem_low ha), readTable_graph g lowVertices (mem_low hb),
+    readTable_graph g lowVertices (mem_low hc), decide_eq_true_eq]
+  have hsub : g a ∪ g b ∪ g c ⊆ g (a ∪ b ∪ c) :=
+    Finset.union_subset
+      (Finset.union_subset
+        (hg.1.monotone (Finset.subset_union_left.trans Finset.subset_union_left))
+        (hg.1.monotone (Finset.subset_union_right.trans Finset.subset_union_left)))
+      (hg.1.monotone Finset.subset_union_right)
+  refine (Finset.card_le_card hsub).trans ?_
+  rwa [card_cotransverse_endo hg]
+
+theorem edges_small : ∀ x ∈ edges, x.card ≤ 2 := by decide +kernel
+
 theorem graph_separates {g : Cube 4 → Cube 4} (σ : Equiv.Perm (Fin 4))
     (h : ∀ x y, g x = g y → witness (symmetry σ x) = witness (symmetry σ y)) :
-    separates (vertices.map (fun x => (x,g x))) (List.ofFn σ) = true := by
-  simp only [separates, List.all_eq_true, readTable_graph g vertices (mem_vertices _),
+    separates (lowVertices.map (fun x => (x,g x))) (List.ofFn σ) = true := by
+  simp only [separates, List.all_eq_true]
+  intro x hx y hy
+  simp only [readTable_graph g lowVertices (mem_low (edges_small x hx)),
+    readTable_graph g lowVertices (mem_low (edges_small y hy)),
     mapBy_ofFn, Bool.or_eq_true, bne_iff_ne, beq_iff_eq]
-  intro x _ y _
   exact or_iff_not_imp_left.mpr (fun he => h x y (not_ne_iff.mp he))
 
 end MO508907
