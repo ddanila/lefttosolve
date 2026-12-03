@@ -15,6 +15,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
+| MO 207503 | Nonassociativity of p-adic distribution convolution | For normalized ball densities `e_j`, the identity `e_i * e_j = e_max(i,j)` gives orthogonal idempotents `d_j = e_j - e_(j+1)`. The proposed densities satisfy `g_k = 5 Σ_(j<k) 2^(-j) d_j + 4·2^(-k)e_k` and `h_k = Σ_(j<k) 2^j d_j + 2·2^k e_k` after restriction to the radius-`3^k` ball. Exact rational multiplication verified `g_k * h_k = 5e_0 + 3e_k` and mass `4·2^(-k)` for `g_k` at each cutoff 0–64. The remaining screen needs a route through Haar ball scaling, the cutoff pairing, and the vanishing of `e_k` on compact tests. [Merged statement](https://github.com/lefttosolve2/open-math-agents/blob/f821b6aec5d23c700cd82c18e23908f4a8f1167e/statements/mo-207503.lean) · [Original question](https://mathoverflow.net/questions/207503/associative-convolution-on-p-adic-distribution) |
 
 
 ## Dropped leads
