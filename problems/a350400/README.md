@@ -101,3 +101,11 @@ The 82,978-byte H3 variant also hit 7 GiB after 2 min 1.631 s in
 `run-p1120879-i1090599.scope`. The same official checker command on
 H3 from `.git/a350400-check/part3` exited 143 without a verdict. The
 100,415-byte retry in `part3-small` uses two witnesses per batch.
+
+The first two official range checks accepted. Regeneration matched
+both checked files byte for byte.
+
+| Range | Time | Peak | SHA-256 |
+| --- | --- | --- | --- |
+| [0–543](../../proofs/oeis-a350400.R1.H1.R1.H1.lean) | 3 min 0.522 s | 5.5 GiB | `a5759a042ffba6047d82941583d32a9ade569f4cbbf7022207d46f8a67a63a25` |
+| [544–735](../../proofs/oeis-a350400.R1.H1.R1.H2.lean) | 2 min 57.837 s | 6.4 GiB | `7fed25d916d04e1fbb27fabeb0b9c170f05d2e09a481ebb3a2733f7876a8a56d` |
