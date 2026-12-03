@@ -1,0 +1,133 @@
+import Mathlib
+
+open scoped BigOperators Polynomial
+open Polynomial
+
+namespace A335319
+
+def CoeffBound (p q : ℝ[X]) : Prop :=
+  ∀ n : ℕ, |p.coeff n| ≤ q.coeff n
+
+theorem CoeffBound.nonneg {p q : ℝ[X]} (h : CoeffBound p q) (n : ℕ) :
+    0 ≤ q.coeff n := (abs_nonneg _).trans (h n)
+
+theorem CoeffBound.support_subset {p q : ℝ[X]} (h : CoeffBound p q) :
+    p.support ⊆ q.support := by
+  intro n hn
+  exact mem_support_iff.mpr ((abs_pos.mpr (mem_support_iff.mp hn)).trans_le (h n)).ne'
+
+theorem CoeffBound.sub {p₁ p₂ q₁ q₂ : ℝ[X]}
+    (h₁ : CoeffBound p₁ q₁) (h₂ : CoeffBound p₂ q₂) :
+    CoeffBound (p₁ - p₂) (q₁ + q₂) := by
+  intro n
+  rw [coeff_sub, coeff_add]
+  exact (abs_sub _ _).trans (add_le_add (h₁ n) (h₂ n))
+
+theorem CoeffBound.mul {p₁ p₂ q₁ q₂ : ℝ[X]}
+    (h₁ : CoeffBound p₁ q₁) (h₂ : CoeffBound p₂ q₂) :
+    CoeffBound (p₁ * p₂) (q₁ * q₂) := by
+  intro n
+  rw [coeff_mul, coeff_mul]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun ij _ => ?_)
+  rw [abs_mul]
+  exact mul_le_mul (h₁ ij.1) (h₂ ij.2) (abs_nonneg _) (h₁.nonneg _)
+
+theorem CoeffBound.one : CoeffBound (1 : ℝ[X]) 1 := by
+  intro n
+  by_cases hn : n = 0 <;> simp [coeff_one, hn]
+
+theorem CoeffBound.pow {p q : ℝ[X]} (h : CoeffBound p q) (n : ℕ) :
+    CoeffBound (p^n) (q^n) := by
+  induction n with
+  | zero => simpa using CoeffBound.one
+  | succ n ih => simpa only [pow_succ] using ih.mul h
+
+theorem CoeffBound.eval_tail {p q : ℝ[X]} (h : CoeffBound p q)
+    {N : ℕ} (hvanish : ∀ i < N, p.coeff i = 0) {r x : ℝ} (hr : 0 < r)
+    (hx : 0 ≤ x) (hxr : x ≤ r) :
+    |p.eval x| ≤ (x / r)^N * q.eval r := by
+  simp only [eval_eq_sum, sum_def, Finset.mul_sum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  refine (Finset.sum_le_sum ?_).trans
+    (Finset.sum_le_sum_of_subset_of_nonneg h.support_subset ?_)
+  · intro i hi
+    have hNi : N ≤ i := by
+      by_contra! hlt
+      exact mem_support_iff.mp hi (hvanish i hlt)
+    have hdiv : 0 ≤ x / r := div_nonneg hx hr.le
+    have hpow : (x / r)^i ≤ (x / r)^N :=
+      pow_le_pow_of_le_one hdiv ((div_le_one hr).mpr hxr) hNi
+    rw [abs_mul, abs_of_nonneg (pow_nonneg hx _),
+      show x^i = (x/r)^i * r^i by rw [← mul_pow, div_mul_cancel₀ _ hr.ne']]
+    calc
+      _ = (x/r)^i * (|p.coeff i| * r^i) := by ring
+      _ ≤ (x/r)^N * (q.coeff i * r^i) :=
+        mul_le_mul hpow (mul_le_mul_of_nonneg_right (h i) (pow_nonneg hr.le _))
+          (mul_nonneg (abs_nonneg _) (pow_nonneg hr.le _)) (pow_nonneg hdiv _)
+      _ = _ := by ring
+  · intro i _ _
+    exact mul_nonneg (pow_nonneg (div_nonneg hx hr.le) _) (mul_nonneg (h.nonneg i) (pow_nonneg hr.le _))
+
+theorem CoeffBound.prod {ι : Type*} (S : Finset ι) (p q : ι → ℝ[X])
+    (h : ∀ i ∈ S, CoeffBound (p i) (q i)) :
+    CoeffBound (∏ i ∈ S, p i) (∏ i ∈ S, q i) := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => simpa using CoeffBound.one
+  | insert i S hi ih =>
+    rw [Finset.prod_insert hi, Finset.prod_insert hi]
+    exact (h i (Finset.mem_insert_self _ _)).mul
+      (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
+
+theorem CoeffBound.one_sub_X_pow (n : ℕ) :
+    CoeffBound (1 - X^n : ℝ[X]) (1 + X^n) := by
+  refine CoeffBound.one.sub ?_
+  intro i
+  by_cases hi : i = n <;> simp [coeff_X_pow, hi]
+
+theorem prod_one_sub_lower {ι : Type*} (S : Finset ι) (d : ι → ℝ)
+    (hd : ∀ i ∈ S, 0 ≤ d i ∧ d i ≤ 1) :
+    1 - (∑ i ∈ S, d i) ≤ ∏ i ∈ S, (1 - d i) := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => simp
+  | insert i S hi ih =>
+    have hdi := hd i (Finset.mem_insert_self _ _)
+    have hrest j hj := hd j (Finset.mem_insert_of_mem hj)
+    have hsum : 0 ≤ ∑ j ∈ S, d j := Finset.sum_nonneg fun j hj => (hrest j hj).1
+    rw [Finset.sum_insert hi, Finset.prod_insert hi]
+    calc
+      _ ≤ (1 - d i) * (1 - ∑ j ∈ S, d j) := by
+        nlinarith only [mul_nonneg hdi.1 hsum]
+      _ ≤ _ := mul_le_mul_of_nonneg_left (ih hrest) (sub_nonneg.mpr hdi.2)
+
+theorem prod_one_sub_pow_lower {ι : Type*} (S : Finset ι) (x : ι → ℝ) (w : ι → ℕ)
+    (hx : ∀ i ∈ S, 0 ≤ x i ∧ x i ≤ 1) :
+    1 - (∑ i ∈ S, (w i : ℝ) * x i) ≤ ∏ i ∈ S, (1 - x i)^w i := by
+  let d (i : ι) : ℝ := 1 - (1 - x i)^w i
+  have hd (i : ι) (hi : i ∈ S) : 0 ≤ d i ∧ d i ≤ 1 := by
+    have h := hx i hi
+    have hpow : (1 - x i)^w i ≤ 1 :=
+      pow_le_one₀ (sub_nonneg.mpr h.2) (by linarith [h.1])
+    exact ⟨sub_nonneg.mpr hpow, by dsimp [d]; linarith [pow_nonneg (sub_nonneg.mpr h.2) (w i)]⟩
+  have hsum : (∑ i ∈ S, d i) ≤ ∑ i ∈ S, (w i : ℝ) * x i := by
+    apply Finset.sum_le_sum
+    intro i hi
+    have h := one_add_mul_le_pow (show (-2 : ℝ) ≤ -x i by linarith [(hx i hi).2]) (w i)
+    dsimp [d]
+    rw [← sub_eq_add_neg] at h
+    linarith
+  exact (sub_le_sub_left hsum 1).trans (by simpa only [d, sub_sub_cancel] using (prod_one_sub_lower S d hd))
+
+theorem prod_one_add_pow_upper {ι : Type*} (S : Finset ι) (x : ι → ℝ) (w : ι → ℕ)
+    (hx : ∀ i ∈ S, 0 ≤ x i) :
+    (∏ i ∈ S, (1 + x i)^w i) ≤ Real.exp (∑ i ∈ S, (w i : ℝ) * x i) := by
+  rw [Real.exp_sum]
+  apply Finset.prod_le_prod
+  · intro i hi
+    positivity [hx i hi]
+  · intro i hi
+    rw [Real.exp_nat_mul]
+    exact pow_le_pow_left₀ (by positivity [hx i hi]) (by simpa [add_comm] using Real.add_one_le_exp (x i)) _
+
+end A335319

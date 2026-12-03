@@ -39,7 +39,7 @@ The checker accepted the [A335319 H2 proof](proofs/oeis-a335319.R1.H2.lean). It 
 
 ## In progress
 
-No local proof is in progress.
+**A335319 H1 — formalize the local polynomial tail and transfer it to the Euler product.** Started: 2026-12-03 04:57 UTC. Box ends: 2026-12-04 04:57 UTC. Half-time answer: the coefficient check and majorant polynomials give a route to one file. [Notes](problems/a335319/README.md).
 
 Use this form for the one problem in progress:
 
