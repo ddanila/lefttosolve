@@ -136,6 +136,28 @@ theorem sound{checkpoint} : state{checkpoint}.Sound {depth} {limit} {new_index} 
             break
 
 
+def generate_computed(depth, limit, chunk, count):
+    """Emit checkpoint commands that normalize their states in Lean."""
+    yield f"""
+open A381616Certificate
+def initialCheckpoint : ℕ × ReplayState := (0, ReplayState.initial)
+theorem sound0 : initialCheckpoint.2.Sound {depth} {limit} initialCheckpoint.1 :=
+  initial_sound _ _
+"""
+    prior = 'initialCheckpoint'
+    for i in range(1, count + 1):
+        yield f"""
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+def checkpoint{i} : ComputedCheckpoint {depth} {limit} {chunk} {prior} := by
+  refine ⟨?_, ?_⟩
+  swap
+  conv_lhs => cbv
+theorem sound{i} : checkpoint{i}.Valid := checkpoint{i}.sound sound{i - 1}
+"""
+        prior = f'checkpoint{i}.val'
+
+
 def put_varint(stream, number):
     while number >= 128:
         stream.append((number & 127) | 128)
@@ -215,7 +237,9 @@ if __name__ == '__main__':
     parser.add_argument('--limit', type=int, default=12110)
     parser.add_argument('--chunk', type=int, default=100)
     parser.add_argument('--count', type=int, default=2)
-    parser.add_argument('--packed', action='store_true', help='emit compressed patch data as JSON')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--computed', action='store_true', help='normalize checkpoints inside Lean')
+    mode.add_argument('--packed', action='store_true', help='emit compressed patch data as JSON')
     args = parser.parse_args()
     if args.packed:
         packed = pack_patches(args.depth, args.limit, args.chunk, args.count)
@@ -224,4 +248,5 @@ if __name__ == '__main__':
     base = Path(__file__).with_name('scheduler.lean.in').read_text()
     with args.output.open('w') as stream:
         stream.write(base)
-        stream.writelines(generate(args.depth, args.limit, args.chunk, args.count))
+        emit = generate_computed if args.computed else generate
+        stream.writelines(emit(args.depth, args.limit, args.chunk, args.count))

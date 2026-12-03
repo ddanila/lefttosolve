@@ -614,6 +614,22 @@ theorem ReplayState.checkpoint {depth limit fuel n nextIndex : ℕ} {factor : �
     next.Sound depth limit nextIndex := by
   simpa only [computed] using run_sound hf fuel n state sound
 
+/-- A concrete next state paired with a kernel-checked reduction from its predecessor. -/
+def ComputedCheckpoint (depth limit fuel : ℕ) (prior : ℕ × ReplayState) :=
+  { next : ℕ × ReplayState //
+    prior.2.run depth limit Nat.primeFactorsList fuel prior.1 = next }
+
+def ComputedCheckpoint.Valid {depth limit fuel : ℕ} {prior : ℕ × ReplayState}
+    (checked : ComputedCheckpoint depth limit fuel prior) : Prop :=
+  checked.val.2.Sound depth limit checked.val.1
+
+theorem ComputedCheckpoint.sound {depth limit fuel : ℕ} {prior : ℕ × ReplayState}
+    (checked : ComputedCheckpoint depth limit fuel prior)
+    (previous : prior.2.Sound depth limit prior.1) :
+    checked.Valid := by
+  obtain ⟨⟨index, state⟩, h⟩ := checked
+  exact ReplayState.checkpoint (fun _ hm _ => factors_primeFactorsList hm) previous h
+
 theorem term_of_build {j n : ℕ} (hj : 0 < j) (hn : j ≤ n) :
     (build n).getD (n - j) 0 = A j := by
   induction n with

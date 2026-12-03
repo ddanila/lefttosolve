@@ -144,3 +144,19 @@ A single large integer window also passed the smoke test, but its
 full decode took 99.27 seconds and the two-transition kernel check
 still took 99.88 seconds. The 64-byte trie is the retained decoder.
 The full transition proof remains the limiting computation.
+
+Call-by-value proof reduction materially improves the packed smoke
+test. The same two-transition goal passed with `decide_cbv` in
+11.28 seconds at 6,958,180 KiB peak RSS, using only the standard
+Lean axioms. A direct 1,000-step `cbv` run hit the tactic's default
+step limit.
+
+The generator's `--computed` mode avoids packed data entirely.
+Each checkpoint uses `conv_lhs => cbv` to fill in the next state and
+prove the transition. A two-checkpoint example reached term 44
+with the standard Lean axioms, and a ten-checkpoint trial passed
+in 52.05 seconds at 7,386,092 KiB peak RSS. The full 1,696-command
+source measures 469,865 bytes before the final witness proof,
+within the source limit. Its runtime and memory at full scale
+remain unverified. The sample runtime still calls for a faster
+replay or checker structure.
