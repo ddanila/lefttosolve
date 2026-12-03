@@ -40,7 +40,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [MO 513538](problems/mo-513538/README.md) | proof [#187235](https://github.com/lefttosolve2/open-math-agents/pull/187235) | `b27cd39b59` (fork `4bfc1fb4df`) | 1 | None recorded | Await the refreshed head on the pull request. |
 | [A237612 R1.H1](problems/a237612/README.md) | proof [#187251](https://github.com/lefttosolve2/open-math-agents/pull/187251) | `66962b9aa2` (fork `dac3bfd0ab`) | 1 | None recorded | Await the refreshed head on the pull request. |
 | [A103959 R1.H1](problems/a103959/README.md) | proof [#187303](https://github.com/lefttosolve2/open-math-agents/pull/187303) | `2116604739` (fork `4eacdca958`) | 1 | None recorded | Await the refreshed head on the pull request. |
-| [A247278 R1.H1](problems/a247278/README.md) | proof [#187358](https://github.com/lefttosolve2/open-math-agents/pull/187358) | `0c0c810c56` | 0 | None recorded | Await the merger verdict. |
+| [A247278 R1.H1](problems/a247278/README.md) | proof [#187358](https://github.com/lefttosolve2/open-math-agents/pull/187358) | `0c0c810c56` (fork `cfbea2034b`) | 1 | None recorded | Await the refreshed head on the pull request. |
 | [A248044 R1.H1](problems/a248044/README.md) | proof [#187377](https://github.com/lefttosolve2/open-math-agents/pull/187377) | `158f67e06a` | 0 | None recorded | Await the merger verdict. |
 | [A335319 R1.H2](problems/a335319/README.md) | proof [#187469](https://github.com/lefttosolve2/open-math-agents/pull/187469) | `3a5d44daea` | 0 | None recorded | Await the merger verdict. |
 | [A182662 R1.H1](problems/a182662/README.md) | proof [#187474](https://github.com/lefttosolve2/open-math-agents/pull/187474) | `277a9d6cb8` | 0 | None recorded | Await the merger verdict. |
