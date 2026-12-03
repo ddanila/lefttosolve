@@ -1,0 +1,49 @@
+private def primePrefix (values : Array ℕ) (bound : ℕ) : Prop :=
+  ∀ i, i < bound → (values[i]!).Prime
+
+private def checkPrimeEntry (values : Array ℕ) (index : ℕ) (entry : ℕ × List ℕ) : Bool :=
+  let p := values[index]!
+  let a := entry.1
+  let ps := entry.2.map fun i => values[i]!
+  if a = 0 then decide (p < 100 ∧ p.Prime)
+  else decide (entry.2.all (fun i => i < index) = true ∧ 1 < p ∧ p < 2 ^ 64 ∧
+    ps.prod = p - 1 ∧ modPow p a 64 (p - 1) = 1 ∧
+    ps.all (fun q => modPow p a 64 ((p - 1) / q) != 1) = true)
+
+private theorem checkPrimeEntry_sound (values : Array ℕ) (index : ℕ) (entry : ℕ × List ℕ)
+    (prev : primePrefix values index) (check : checkPrimeEntry values index entry = true) :
+    (values[index]!).Prime := by
+  unfold checkPrimeEntry at check
+  dsimp only at check
+  split at check
+  · exact (of_decide_eq_true check).2
+  · obtain ⟨hindices, hnext⟩ := of_decide_eq_true check
+    apply lucasCertificate _ entry.1 (entry.2.map fun i => values[i]!) _ hnext
+    intro q hq
+    obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hq
+    exact prev i (of_decide_eq_true (List.all_eq_true.mp hindices i hi))
+
+private def checkPrimeRows (values : Array ℕ) : ℕ → List (ℕ × List ℕ) → Bool
+  | _, [] => true
+  | start, entry :: rest =>
+    checkPrimeEntry values start entry && checkPrimeRows values (start + 1) rest
+
+private theorem primeRows_sound (values : Array ℕ) (start : ℕ) (rows : List (ℕ × List ℕ))
+    (prev : primePrefix values start) (check : checkPrimeRows values start rows = true) :
+    primePrefix values (start + rows.length) := by
+  induction rows generalizing start with
+  | nil => simpa [List.length_nil, Nat.add_zero] using prev
+  | cons entry rest ih =>
+    obtain ⟨hentry, hrest⟩ := Bool.and_eq_true_iff.mp check
+    have hnext : primePrefix values (start + 1) := by
+      intro i hi
+      by_cases hlt : i < start
+      · exact prev i hlt
+      · have he : i = start := by omega
+        subst i
+        exact checkPrimeEntry_sound values start entry prev hentry
+    intro i hi
+    exact ih (start + 1) hnext hrest i (by simp only [List.length_cons] at hi; omega)
+
+private theorem primePrefix_zero (values : Array ℕ) : primePrefix values 0 :=
+  fun i hi => (Nat.not_lt_zero i hi).elim

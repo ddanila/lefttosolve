@@ -5,6 +5,7 @@ from subprocess import check_output
 
 END = 1000
 ROW_BLOCK = 96
+PRIME_BLOCK = 48
 CASE_BLOCK = 25
 GROUP_SIZE = 10
 HERE = Path(__file__).parent
@@ -17,7 +18,7 @@ def factors(n):
 
 
 def prime(n):
-    return n >= 2 and pow(2, n - 1, n) in (0, 1) and factors(n) == (n,)
+    return n == 2 or (n > 2 and pow(2, n - 1, n) == 1 and factors(n) == (n,))
 
 
 def add_part(row, part):
@@ -71,51 +72,64 @@ private theorem {tag}{part} : rowCorrect {flag} {width} {part} {tag}row{part} :=
 
 
 def emit_primes(witnesses):
-    names = {}
+    indices = {}
+    values = []
+    entries = []
 
-    def emit(p):
-        if p in names:
-            return names[p]
-        if p < 100:
-            name = f"p{len(names)}"
-            print(f"private theorem {name} : Nat.Prime {p} := by norm_num")
-        else:
+    def add_prime(p):
+        if p in indices:
+            return indices[p]
+        a = 0
+        dependencies = []
+        if p >= 100:
             ps = factors(p - 1)
-            proofs = [emit(q) for q in ps]
-            name = f"p{len(names)}"
-            generator = next(
+            dependencies = [add_prime(q) for q in ps]
+            a = next(
                 a for a in range(2, p)
                 if pow(a, p - 1, p) == 1
                 and all(pow(a, (p - 1) // q, p) != 1 for q in set(ps))
             )
-            premise = "primesNil"
-            for proof in reversed(proofs):
-                premise = f"(primesCons {proof} {premise})"
-            print(f"""set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem {name} : Nat.Prime {p} :=
-  lucasCertificate {p} {generator} {list(ps)} {premise} (by decide)""")
-        names[p] = name
-        return name
+        index = len(values)
+        indices[p] = index
+        values.append(p)
+        entries.append((a, dependencies))
+        return index
 
     for _, _, p in witnesses.values():
-        emit(p)
-    return names
+        add_prime(p)
+
+    print("private def primeValues : Array ℕ := #[")
+    for start in range(0, len(values), 12):
+        batch = values[start:start + 12]
+        end = "]" if start + len(batch) == len(values) else ","
+        print("  " + ", ".join(map(str, batch)) + end)
+    print("private theorem prime0 : primePrefix primeValues 0 := primePrefix_zero primeValues")
+    for start in range(0, len(entries), PRIME_BLOCK):
+        batch = entries[start:start + PRIME_BLOCK]
+        end = start + len(batch)
+        print(f"private def primeRows{start} : List (ℕ × List ℕ) := [")
+        for i, (base, dependencies) in enumerate(batch):
+            print(f"  ({base}, {dependencies}){']' if i + 1 == len(batch) else ','}")
+        print(f"""set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem prime{end} : primePrefix primeValues {end} :=
+  primeRows_sound primeValues {start} primeRows{start} prime{start} (by decide +kernel)""")
+    return indices, len(values)
 
 
-def emit_cases(witnesses, prime_names, q_width, p_width):
+def emit_cases(witnesses, prime_indices, prime_count, q_width, p_width):
     print(f"""
 private def claim (n : ℕ) : Prop :=
   ∃ k m : ℕ, 0 < k ∧ 0 < m ∧ k + m = n ∧ (q k + r m).Prime
 
-private theorem w (n k m p : ℕ) (hp : p.Prime)
-    (check : 0 < k ∧ 0 < m ∧ k + m = n ∧ k ≤ {q_width} ∧ m ≤ {p_width} ∧
-      oddrow{q_width}[k]! + (totalrow{p_width}[m]! - oddrow{q_width}[m]!) = p) : claim n := by
-  obtain ⟨hk, hm, he, hkq, hmp, hsum⟩ := check
+private theorem w (n k m i : ℕ)
+    (check : 0 < k ∧ 0 < m ∧ k + m = n ∧ k ≤ {q_width} ∧ m ≤ {p_width} ∧ i < {prime_count} ∧
+      oddrow{q_width}[k]! + (totalrow{p_width}[m]! - oddrow{q_width}[m]!) = primeValues[i]!) : claim n := by
+  obtain ⟨hk, hm, he, hkq, hmp, hi, hsum⟩ := check
   have hmq : m ≤ {q_width} := by omega
   have hq := q_eq_row hkq hkq odd{q_width}
   have hr := r_eq_rows hmp hmq hmp hmq total{p_width} odd{q_width}
-  exact ⟨k, m, hk, hm, he, by rwa [hq, hr, hsum]⟩""")
+  exact ⟨k, m, hk, hm, he, by rw [hq, hr, hsum]; exact prime{prime_count} i hi⟩""")
     starts = list(range(3, END + 1, CASE_BLOCK))
     for block, first in enumerate(starts):
         last = min(first + CASE_BLOCK - 1, END)
@@ -127,7 +141,7 @@ private theorem block{block} (n : ℕ) (hl : {first} ≤ n) (hu : n ≤ {last}) 
   interval_cases n""")
         for n in range(first, last + 1):
             k, m, p = witnesses[n]
-            print(f"  · exact w {n} {k} {m} {p} {prime_names[p]} (by decide)")
+            print(f"  · exact w {n} {k} {m} {prime_indices[p]} (by decide)")
 
     group_count = (len(starts) + GROUP_SIZE - 1) // GROUP_SIZE
     for group in range(group_count):
@@ -174,11 +188,14 @@ def main():
     semantics = template.split("private theorem partitionCount_restricted", 1)[1].split("private theorem q_eq_table", 1)[0]
     print("private theorem partitionCount_restricted" + semantics, end="")
     print((HERE / "list-count.lean.in").read_text())
-    print((HERE / "lucas.lean.in").read_text())
+    print((HERE / "lucas.lean.in").read_text().split("private theorem primesNil", 1)[0], end="")
+    lucas = (HERE / "lucas.lean.in").read_text().split("private theorem prime_mem_factors", 1)[1]
+    print("private theorem prime_mem_factors" + lucas, end="")
+    print((HERE / "prime-table.lean.in").read_text())
     emit_rows("total", p_width, False, total)
     emit_rows("odd", q_width, True, odd)
-    prime_names = emit_primes(witnesses)
-    emit_cases(witnesses, prime_names, q_width, p_width)
+    prime_indices, prime_count = emit_primes(witnesses)
+    emit_cases(witnesses, prime_indices, prime_count, q_width, p_width)
 
 
 if __name__ == "__main__":

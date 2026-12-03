@@ -80,3 +80,11 @@ and has a proof of agreement with modular powering. The first
 exceeds the 512 KiB submission limit. A shared table of prime
 values and factor indices would let one verified batch replace
 many individual declarations.
+
+The [batched verifier](prime-table.lean.in) checks indexed factor
+dependencies against the already certified prime prefix. Lean
+verified the batch soundness proof and used it to certify the largest
+witness sum in a smoke test. The complete generated source is
+320,850 bytes. It stores all 3,240 prime values once and uses 68
+batches, plus the empty prefix. The official checker is running on
+the full finite target.
