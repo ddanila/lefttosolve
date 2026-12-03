@@ -8,7 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| *(empty)* | | | | |
+| A182167 | Disprove the merged limsup-maximizer claim | 2026-12-03 | Fibonacci period coprimality, Cassini, and a finite CRT sieve show every fixed value has density zero. [Proof notes](problems/a182167/README.md) | One Lean file, with the finite-field period and density lemmas as the main work |
 
 While this table is empty, screening is the next task ([GOAL.md](GOAL.md), "Picking a problem"). Do not start a parked problem or a dropped lead instead.
 
