@@ -8,6 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
+| [Superperfect.twoFivePerfect R1.H1.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/pull/144620) | Transfer the division-free cyclotomic formula to the original branch | 2026-12-03 23:58 | Use `ZMod.natCast_eq_natCast_iff'` and odd primality to write `p = 10k+1`. The divisibility hypothesis gives `e = 5t+4`. Apply `sigma_one_apply_prime_pow` and induct by adding five terms at a time, then expand the block by ring arithmetic and cancel 5. Exact computation matched the identity for 306 primes and 21 exponents each. The all-state search, settled files, pinned libraries, literature search and exact public queue path yielded no existing proof of the bridge. | Short arithmetic proof. |
 | [MO 207503](problems/mo-207503/README.md) | Nonassociativity of p-adic distribution convolution | 2026-12-03 23:57 | Build distributions from compatible compact densities. Haar invariance and Fubini identify the cutoff pairing with orthogonal ball averages, and the Haar volume ratio gives both limits. | Medium measure-theory proof. |
 
 ## Leads to screen
