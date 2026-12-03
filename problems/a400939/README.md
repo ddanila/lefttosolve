@@ -37,3 +37,11 @@ Let the first quotient be u. If it is already visited, it is T(j) for some j, si
 The offsets are found by subtracting T(n+1) from the quotient. A further division would require T(i)+c≡0 modulo p, hence (2i+1)²≡1−8c modulo p. The right side is 3 or 7 in the first or second row, respectively, and is a nonsquare by hypothesis. This proves that the first successful division is the last.
 
 Exact simulation for all primes p≥5 below 1,000 satisfying either hypothesis checked 88 cases. Nine of them skipped the first candidate and divided at the second.
+
+## Higher powers of two times a prime
+
+The same argument works uniformly for k=Lp/2 with L a power of two at least 4 and p an odd prime congruent to ε modulo L, where ε is 1 or −1. Put t=L−1 and u=(p−ε)/L. Then the first quotient is u and the second is t²u+εt. For ε=1 the two candidate indices of the term being divided are p−1 and tp. For ε=−1 they are p and tp−1. This follows by merging the classes n≡0,−1 modulo L with n≡0,−1 modulo p. After either division the offset modulo p is −1/L for ε=1 and 1/L−1 for ε=−1.
+
+Define Δ=8εt+1−t². If u is triangular then t√(8u+1) is an odd integer. The number 8(t²u+εt)+1 differs from its square by Δ. The difference is nonzero, since t is odd and t²−1−8εt cannot vanish for an integer t. If 4t√(8u+1)−4>|Δ|, this number lies strictly between that square and one of its neighboring odd squares. The second quotient is therefore new if the first was visited. For fixed L the size inequality holds for all sufficiently large p.
+
+Thus the walk makes exactly one division under this size inequality if 1+8/L is a nonsquare modulo p for ε=1, or 9−8/L is a nonsquare for ε=−1. These are exactly the values of 1−8c in the necessary triangular congruence for a later division. Exact simulation for p below 5,000 checked 82 qualifying primes at L=16 and 39 at L=32, including 15 cases where the first candidate was already visited.
