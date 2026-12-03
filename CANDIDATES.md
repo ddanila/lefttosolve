@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A348264 | The statement is false even with arbitrary finite shifts. For every prime above 85 the trajectory starting at 84 times that prime takes exactly two steps. Two proof PRs are already open. [Proof and audit](problems/a348264/README.md) |
 | A309791 | Only three map indices can increase the input. The exact graph through 100,000 is acyclic, but there is no uniform control of increasing steps in an unbounded chain. An open batch PR includes a reduction. [Audit](problems/a309791/README.md) |
 | A382050 | The exact residue filter leaves feasible classes in every allowed base, and an exhaustive permutation check reproduces the first four admissible examples. No construction for all admissible bases was found. [Audit](problems/a382050/README.md) |
 | A389689 | The exact five-move family already has [open proof PR #150412](https://github.com/lefttosolve2/open-math-agents/pull/150412). A deterministic outcome-window check gives period 11,757 at parameter 1 and finds no repeated window among the first 500,000 states for each parameter 2 through 12. The finite check leaves the limit open. [Original paper](https://www.sciencedirect.com/science/article/pii/030439759500019S) |
