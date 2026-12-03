@@ -1,0 +1,127 @@
+import OMAReductions.R_oeis_a167790_R1
+
+
+private def fastFactorial : ℕ := FACTORIAL_LITERAL
+
+private def quickPrime (x : ℕ) : Bool :=
+  if x < 382 then decide x.Prime else Nat.gcd x fastFactorial == 1
+
+private def countBlock (lo : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => countBlock lo n + (quickPrime (lo + n)).toNat
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+private theorem fastFactorial_eq : fastFactorial = Nat.factorial 381 := by decide
+
+private theorem quickPrime_eq (x : ℕ) (hx : x ≤ 145267) :
+    quickPrime x = decide x.Prime := by
+  unfold quickPrime
+  split
+  · rfl
+  next hlarge =>
+    rw [fastFactorial_eq]
+    by_cases hp : x.Prime
+    · have hnot : ¬ x ∣ Nat.factorial 381 :=
+        fun hd => hlarge (by have := hp.dvd_factorial.mp hd; omega)
+      have hc := hp.coprime_iff_not_dvd.mpr hnot
+      simp [hp, show Nat.gcd x (Nat.factorial 381) = 1 from hc]
+    · have hxpos : 0 < x := by omega
+      have hmin := Nat.minFac_sq_le_self hxpos hp
+      have hle : x.minFac ≤ 381 := by
+        by_contra! h
+        have hsq : 382 ^ 2 ≤ x.minFac ^ 2 := Nat.pow_le_pow_left h 2
+        omega
+      have hprime := Nat.minFac_prime (show x ≠ 1 by omega)
+      have hdvd := Nat.dvd_factorial hprime.pos hle
+      have hne : Nat.gcd x (Nat.factorial 381) ≠ 1 := by
+        intro he
+        have hd := Nat.dvd_gcd (Nat.minFac_dvd x) hdvd
+        rw [he] at hd
+        have h1 := Nat.dvd_one.mp hd
+        exact hprime.ne_one h1
+      simp [hp, hne]
+
+private theorem countBlock_eq (lo len : ℕ) (h : lo + len ≤ 145268) :
+    Nat.primeCounting' (lo + len) = Nat.primeCounting' lo + countBlock lo len := by
+  induction len with
+  | zero => simp [countBlock]
+  | succ len ih =>
+    have hbound : lo + len ≤ 145267 := by omega
+    rw [Nat.add_succ, Nat.primeCounting', Nat.count_succ]
+    change Nat.primeCounting' (lo + len) + (if Nat.Prime (lo + len) then 1 else 0) = _
+    rw [ih (by omega), countBlock, quickPrime_eq _ hbound, Nat.add_assoc]
+    by_cases hp : Nat.Prime (lo + len) <;> simp [hp, Nat.primeCounting']
+
+private theorem step {lo hi a b : ℕ}
+    (prev : Nat.primeCounting' lo = a)
+    (check : lo ≤ hi ∧ hi ≤ 145268 ∧ a + countBlock lo (hi - lo) = b) :
+    Nat.primeCounting' hi = b := by
+  obtain ⟨hle, hhi, hv⟩ := check
+  have he : lo + (hi - lo) = hi := by omega
+  have h := countBlock_eq lo (hi - lo) (by omega)
+  rw [he, prev, hv] at h
+  exact h
+
+open OMA.S_oeis_a167790
+
+private def sumBlock (lo : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => sumBlock lo n + if quickPrime (lo + n) then lo + n else 0
+
+private noncomputable def primeSum (bound : ℕ) : ℕ :=
+  ∑ x ∈ Finset.range bound, if x.Prime then x else 0
+
+private theorem sumBlock_eq (lo len : ℕ) (h : lo + len ≤ 145268) :
+    primeSum (lo + len) = primeSum lo + sumBlock lo len := by
+  induction len with
+  | zero => simp [sumBlock]
+  | succ len ih =>
+    have hbound : lo + len ≤ 145267 := by omega
+    rw [Nat.add_succ, primeSum, Finset.sum_range_succ]
+    change primeSum (lo + len) + (if (lo + len).Prime then lo + len else 0) = _
+    rw [ih (by omega), sumBlock, quickPrime_eq _ hbound, Nat.add_assoc]
+    by_cases hp : (lo + len).Prime <;> simp [hp]
+
+private theorem sumStep {lo hi a b : ℕ}
+    (prev : primeSum lo = a)
+    (check : lo ≤ hi ∧ hi ≤ 145268 ∧ a + sumBlock lo (hi - lo) = b) :
+    primeSum hi = b := by
+  obtain ⟨hle, hhi, hv⟩ := check
+  have he : lo + (hi - lo) = hi := by omega
+  have h := sumBlock_eq lo (hi - lo) (by omega)
+  rw [he, prev, hv] at h
+  exact h
+
+private theorem prefix_eq_sum (bound : ℕ) :
+    primePrefixSum (Nat.primeCounting' bound) = primeSum bound := by
+  induction bound with
+  | zero => simp [primePrefixSum, primeSum, Nat.primeCounting', Nat.count_zero]
+  | succ m ih =>
+    have hcount : Nat.primeCounting' (m + 1) =
+        Nat.primeCounting' m + (if m.Prime then 1 else 0) := Nat.count_succ Nat.Prime m
+    rw [hcount, primeSum, Finset.sum_range_succ]
+    change _ = primeSum m + (if m.Prime then m else 0)
+    by_cases hp : m.Prime
+    · simp only [hp, if_true]
+      unfold primePrefixSum at ih ⊢
+      rw [Finset.sum_range_succ, ih]
+      have hnth : Nat.nth Nat.Prime (Nat.primeCounting' m) = m := Nat.nth_count hp
+      simpa [prime] using congrArg (primeSum m + ·) hnth
+    · simp [hp, ih]
+
+private theorem checkedWitness (n k : ℕ) {q c bound ck s : ℕ}
+    (hn : Nat.primeCounting' q = c) (hk : Nat.primeCounting' bound = ck)
+    (hs : primeSum bound = s)
+    (check : 1 ≤ k ∧ q ≤ 145267 ∧ quickPrime q = true ∧ c = n - 1 ∧ ck = k ∧
+      q ∣ s ∧ q < s) :
+    ∃ k : ℕ, 1 ≤ k ∧ prime n ∣ primePrefixSum k ∧ prime n < primePrefixSum k := by
+  obtain ⟨hkpos, hq, hp, hc, hck, hd, hlt⟩ := check
+  rw [quickPrime_eq _ hq] at hp
+  have hnth : Nat.nth Nat.Prime (Nat.primeCounting' q) = q :=
+    Nat.nth_count (of_decide_eq_true hp : q.Prime)
+  rw [hn, hc] at hnth
+  have hp' : prime n = q := hnth
+  have hs' := prefix_eq_sum bound
+  rw [hk, hck, hs] at hs'
+  exact ⟨k, hkpos, by simpa only [hp', hs'] using hd, by simpa only [hp', hs'] using hlt⟩

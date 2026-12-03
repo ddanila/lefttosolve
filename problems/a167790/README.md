@@ -16,9 +16,14 @@ for every required prime. It matched all 61 overlapping terms of the
 473 distinct prefix lengths. The largest length is 13,443 for input
 index 461, ending at prime 145,267 with sum 926,220,836.
 
-A Lean certificate can accumulate both prime counts and prime sums over
-bounded blocks of natural numbers. The strict prime count identifies a
-prime's rank, and the sum over the same filtered interval gives the
-prefix sum by reindexing along `Nat.nth`. Shared checkpoints avoid
-recomputing prefixes for each witness. The unbounded assertion remains
-open.
+The [generator](generate.py) emits bounded prime-count and prime-sum
+checkpoints and the divisibility witnesses. The strict prime count
+identifies a prime's rank through `Nat.nth_count`. An induction on the
+endpoint relates the sum over primes below that endpoint to the
+corresponding prime-prefix sum. The unbounded assertion remains open.
+
+```sh
+scripts/capped.sh python3 problems/a167790/generate.py > oeis-a167790.R1.H1.lean
+```
+
+The official checker accepted the [421,213-byte proof](../../proofs/oeis-a167790.R1.H1.lean). Regeneration matched the checked file byte for byte. Its SHA-256 is `57819996cf05528f9173c97f3b82902839108b6f4662d2cd7499f75e9f315964`.
