@@ -42,6 +42,7 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 | [A237612 final rank](problems/a237612/README.md) | [`proofs/oeis-a237612.R1.H1.R1.H4.R1.H2.lean`](proofs/oeis-a237612.R1.H1.R1.H4.R1.H2.lean), accepted locally | A237612 H4 reduction, checked locally |
 | [A237612 first index range](problems/a237612/README.md) | [`proofs/oeis-a237612.R1.H1.R1.H1.R1.H1.lean`](proofs/oeis-a237612.R1.H1.R1.H1.R1.H1.lean), accepted locally | A237612 first-segment reduction, checked locally |
 | [A237612 split H2](problems/a237612/README.md) | [`proofs/oeis-a237612.R1.H1.R1.H2.lean`](proofs/oeis-a237612.R1.H1.R1.H2.lean), accepted locally | A237612 nested reduction, checked locally |
+| [A237612 fourth index range](problems/a237612/README.md) | [`proofs/oeis-a237612.R1.H1.R1.H1.R1.H4.lean`](proofs/oeis-a237612.R1.H1.R1.H1.R1.H4.lean), accepted locally | A237612 first-segment reduction, checked locally |
 
 ## Checked, not filed
 

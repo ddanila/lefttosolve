@@ -205,3 +205,8 @@ passed in 3 minutes 2.683 seconds, with a 1.9 GiB scoped peak.
 It verifies the seven intermediate witnesses and extends the prime
 count to two million. The accepted bytes reproduce with
 `2 --wheel --small-gcd`.
+
+The [fourth index range](../../proofs/oeis-a237612.R1.H1.R1.H1.R1.H4.lean)
+passed the official checker using the low-input fix, including the
+one-million prime-count anchor. The checked bytes reproduce with
+`1 --subrange 4 --wheel --small-gcd`.
