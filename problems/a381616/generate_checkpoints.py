@@ -593,10 +593,12 @@ theorem verifiedPrimePool : PrimePool {bound} [] verifiedPrimes :=
 """
 
 
-def generate_prefix_check(depth, limit, target, chunk, indexed=False, deltas=False):
+def generate_prefix_check(depth, limit, target, chunk, indexed=False, deltas=False,
+                          reuse_pool=False, remaining_drop=None):
     history, _, _, _ = snapshot_at(depth, limit, target)
     marks, packed = encode_prefix_marks(history, deltas)
-    yield from generate_prime_table(max(history), chunk)
+    if not reuse_pool:
+        yield from generate_prime_table(max(history), chunk)
     yield '\nopen OMA.S_oeis_a381616\n'
     if indexed:
         yield 'def proposedTerms0 := indexedPrefix.reverse\n'
@@ -614,11 +616,31 @@ def packedTable : List (ℕ × ℕ) :=
 set_option maxRecDepth 10000 in
 theorem marksEq : packedTable = prefixTable := by decide +kernel
 
+"""
+    if remaining_drop is None:
+        yield """
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 theorem checkedPrefix : (verifyPrefix 0 proposedTerms0 prefixTable verifiedPrimes).isSome = true := by
   decide +kernel
 
+"""
+    else:
+        yield f"""
+def prefixRemainingPrimes := verifiedPrimes.drop {remaining_drop}
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+theorem checkedPrefixExact :
+    verifyPrefix 0 proposedTerms0 prefixTable verifiedPrimes = some ([], prefixRemainingPrimes) := by
+  decide +kernel
+
+theorem checkedPrefix : (verifyPrefix 0 proposedTerms0 prefixTable verifiedPrimes).isSome = true := by
+  rw [checkedPrefixExact]
+  rfl
+
+"""
+    yield f"""
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 theorem prefixTrace : PrefixTrace (fun i => prefixTable.lookup i) {target} proposedTerms0.reverse := by

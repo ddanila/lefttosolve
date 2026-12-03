@@ -549,3 +549,25 @@ and is 375,260 bytes with its diagnostic commands. Its prime table
 includes 126,151, the first unused prime when checking the final
 composite boundary at term 12,110. Both capped Lean runs are in
 progress.
+
+`generate_short_segment.py` reproduces the six middle child
+proofs and the final witness proof for the draft reduction chain.
+It verifies the incoming profile and the remaining prime pool in
+one scan, then reuses that prime pool when checking the outgoing
+profile. The generated middle files are 257,281 to 459,525 bytes
+and all passed lint. The final generated file is 377,078 bytes
+and also passed lint.
+
+The first generated handover needed explicit beta reduction
+before rewriting a table lookup. With that fix, Lean accepted
+a complete term-25 to term-60 child against the corresponding
+draft reduction, including a gap-encoded outgoing profile, in
+17.07 seconds. The earlier full middle runs used the unfixed
+handover and were stopped. The regenerated child checks ending
+at 3,500, 5,000 and 10,800 are running alongside the final
+length-39 proof check.
+
+For example, generate the term-3,500 to term-5,000 child with
+`python3 problems/a381616/generate_short_segment.py 3500 5000 oeis-a381616.R1.H1.R1.H2.R1.H2.R1 OUTPUT`.
+The child ending at term 10,800 uses `--outgoing-deltas`, and
+the final child starting there uses `--incoming-deltas`.
