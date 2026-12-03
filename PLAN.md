@@ -33,9 +33,11 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 | [A343017](problems/a343017/README.md) | [`proofs/oeis-a343017.lean`](proofs/oeis-a343017.lean), accepted locally | Statement [#124734](https://github.com/lefttosolve2/open-math-agents/pull/124734), filed by someone else |
 | [A383586 H3](problems/a383586/README.md) | [`proofs/oeis-a383586.R1.H3.lean`](proofs/oeis-a383586.R1.H3.lean), accepted locally | Reduction [#168638](https://github.com/lefttosolve2/open-math-agents/pull/168638) |
 
+The checker accepted the [A182167 disproof](proofs/oeis-a182167.lean). It is on fork branch `oma/oeis-a182167-disproof` at `52e5356930` and awaits filing after GitHub HTTP 502 errors. [Notes](problems/a182167/README.md).
+
 ## In progress
 
-**A182167 — the checked disproof is on fork branch `oma/oeis-a182167-disproof` at `52e5356930`; GitHub returned HTTP 502 on pull request creation.** Started: 2026-12-03 03:58 UTC. Box ends: 2026-12-04 03:58 UTC. Half-time answer: the individual matrix-period, residue-counting and density lemmas give a route to one file. [Notes](problems/a182167/README.md).
+**A335319 H2 — formalize the certified zeta-product enclosure.** Started: 2026-12-03 04:30 UTC. Box ends: 2026-12-04 04:30 UTC. Half-time answer: the Gamma moments and finite geometric remainder reduce the analytic step to finite rational bounds. [Notes](problems/a335319/README.md).
 
 Use this form for the one problem in progress:
 
