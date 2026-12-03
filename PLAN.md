@@ -31,8 +31,8 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [A073339 R1.H1](problems/a073339/README.md) | proof [#186484](https://github.com/lefttosolve2/open-math-agents/pull/186484) | `c31de75bde` (fork `430bcf2af3`) | 1 | None recorded | Await the refreshed head on the pull request |
 | [A399721 R2.H1](problems/a399721/README.md) | proof [#186601](https://github.com/lefttosolve2/open-math-agents/pull/186601) | `b4a4e0120e` (fork `c6225cb53b`) | 1 | None recorded | Await the refreshed head on the pull request |
 | [MO 508907](problems/mo-508907/README.md) | disproof [#186817](https://github.com/lefttosolve2/open-math-agents/pull/186817) | `8750b56bd9` (fork `11f175a7c6`) | 1 | None recorded | Await the refreshed head on the pull request |
-| [A335319 R1.H1](problems/a335319/README.md) | proof [#186852](https://github.com/lefttosolve2/open-math-agents/pull/186852) | `483588735a` (fork `dd3b538420`) | 1 | None recorded | Await the refreshed head on the pull request |
-| [A259915 R1.H1](problems/a259915/README.md) | proof [#186862](https://github.com/lefttosolve2/open-math-agents/pull/186862) | `dc4a0e58e9` (fork `a616c444f6`) | 1 | None recorded | Await the refreshed head on the pull request |
+| [A335319 R1.H1](problems/a335319/README.md) | proof [#186852](https://github.com/lefttosolve2/open-math-agents/pull/186852) | `dd3b538420` | 1 | None recorded | Pull request head matches the fork. No workflow run on this head as of 2026-12-03 16:35 UTC. |
+| [A259915 R1.H1](problems/a259915/README.md) | proof [#186862](https://github.com/lefttosolve2/open-math-agents/pull/186862) | `a616c444f6` | 1 | None recorded | Pull request head matches the fork. No workflow run on this head as of 2026-12-03 16:35 UTC. |
 | [A332018 R1.H1](problems/a332018/README.md) | proof [#186877](https://github.com/lefttosolve2/open-math-agents/pull/186877) | `9e736bd90a` (fork `fc87e96aec`) | 1 | None recorded | The original workflow failed to start and created no jobs. Await the refreshed head. |
 
 Staged submissions whose watchers file them at the merge. `status.py --todo` lists missing watchers:
