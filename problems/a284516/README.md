@@ -2532,3 +2532,18 @@ KiB RSS. Its full payload projection is 166,329 bytes before
 decoder definitions. The current grouped sparse domain is
 134,854 bytes including its decoder and remains the exporter
 default.
+
+The integrated `MergedForcedReset.lean` run was OOM-killed
+after 8 minutes 32.00 seconds at the 7 GiB cap. The
+densest-first closure run has checked its first three
+layers and is still running.
+
+A policy decoder experiment stored an independent offset
+for each row within an eight-row packet and decoded the
+row relative to a shared base. Compiled Lean matched all
+9,168 forced-policy rows against the existing decoder.
+The 85-context kernel check took 8.43 seconds and the
+464-context check took 18.88 seconds, down from 9.14 and
+30.09 seconds. The packed-offset variant would bring the
+reset-only draft to 525,027 bytes before the remaining
+proof, so the exporter keeps its current encoding.
