@@ -496,4 +496,117 @@ theorem etaWeight_eq_sub_prefix (K k : ℕ) :
   have h := etaWeight_add_prefix K k
   omega
 
+def roundedEtaTerm (s scale k weight : ℕ) : ℤ :=
+  ((-1 : ℤ)^k * (weight : ℤ) * (scale : ℤ)) / ((k + 1 : ℤ)^s)
+
+def roundedEtaAcc (s K scale : ℕ) : ℕ → ℕ × ℤ
+  | 0 => (2^K, 0)
+  | k+1 =>
+    let previous := roundedEtaAcc s K scale k
+    let weight := previous.1 - fastChoose K k
+    (weight, previous.2 + roundedEtaTerm s scale k weight)
+
+theorem roundedEtaAcc_spec (s K scale k : ℕ) :
+    roundedEtaAcc s K scale k =
+      (2^K - ∑ i ∈ Finset.range k, fastChoose K i,
+        ∑ i ∈ Finset.range k, roundedEtaTerm s scale i (etaWeight K i)) := by
+  induction k with
+  | zero => simp [roundedEtaAcc]
+  | succ k ih =>
+    rw [roundedEtaAcc, ih, Finset.sum_range_succ, Finset.sum_range_succ,
+      ← Nat.sub_add_eq, ← Finset.sum_range_succ, ← etaWeight_eq_sub_prefix]
+
+theorem roundedEtaTerm_bounds (s scale k weight : ℕ) :
+    let exactTerm := ((-1 : ℚ)^k * (weight : ℚ) * (scale : ℚ)) / ((k + 1 : ℚ)^s)
+    (roundedEtaTerm s scale k weight : ℚ) ≤ exactTerm ∧
+      exactTerm ≤ (roundedEtaTerm s scale k weight : ℚ) + 1 := by
+  dsimp only
+  let a : ℤ := (-1 : ℤ)^k * (weight : ℤ) * (scale : ℤ)
+  let b : ℤ := (k + 1 : ℤ)^s
+  have hb : 0 < b := by dsimp [b]; positivity
+  have hcast : ((-1 : ℚ)^k * (weight : ℚ) * (scale : ℚ)) / ((k + 1 : ℚ)^s) =
+      (a : ℚ) / (b : ℚ) := by simp [a, b]
+  rw [hcast]
+  change ((a / b : ℤ) : ℚ) ≤ (a : ℚ) / (b : ℚ) ∧ _
+  have hbq : (0 : ℚ) < b := by exact_mod_cast hb
+  constructor
+  · apply (le_div_iff₀ hbq).mpr
+    exact_mod_cast Int.ediv_mul_le a hb.ne'
+  · change (a : ℚ) / (b : ℚ) ≤ ((a / b : ℤ) : ℚ) + 1
+    apply (div_le_iff₀ hbq).mpr
+    have h := Int.emod_add_mul_ediv a b
+    have hm := Int.emod_lt_of_pos a hb
+    have hi : a ≤ ((a / b) + 1) * b := by
+      rw [add_mul, one_mul, mul_comm (a / b) b]
+      omega
+    exact_mod_cast hi
+
+theorem roundedEta_bounds (s K scale : ℕ) (hscale : 0 < scale) :
+    let den : ℚ := (scale : ℚ) * 2^K
+    let low : ℚ := ((roundedEtaAcc s K scale K).2 : ℚ)
+    low / den ≤ etaTruncationRat s K ∧
+      etaTruncationRat s K ≤ (low + K) / den := by
+  dsimp only
+  rw [roundedEtaAcc_spec, etaTruncationRat_grouped]
+  simp only [Int.cast_sum]
+  have hden : 0 < (scale : ℚ) * 2^K := by positivity
+  have hsum : (∑ k ∈ Finset.range K, (-1 : ℚ)^k * (etaWeight K k : ℚ) /
+          (2^K * ((k + 1 : ℕ) : ℚ)^s)) * ((scale : ℚ) * 2^K) =
+        ∑ k ∈ Finset.range K,
+          (-1 : ℚ)^k * (etaWeight K k : ℚ) * (scale : ℚ) / ((k + 1 : ℚ)^s) := by
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro k _
+    push_cast
+    have htwo : (2 : ℚ)^K ≠ 0 := by positivity
+    have hk : ((k + 1 : ℚ)^s) ≠ 0 := by positivity
+    field_simp
+  constructor
+  · rw [div_le_iff₀ hden, hsum]
+    exact Finset.sum_le_sum fun k _ => (roundedEtaTerm_bounds s scale k (etaWeight K k)).1
+  · rw [le_div_iff₀ hden, hsum]
+    have h := Finset.sum_le_sum (s := Finset.range K) fun k _ =>
+      (roundedEtaTerm_bounds s scale k (etaWeight K k)).2
+    simpa [Finset.sum_add_distrib] using h
+
+def zetaRoundedLower (s K scale : ℕ) : ℚ :=
+    ((roundedEtaAcc s K scale K).2 : ℚ) /
+      ((scale : ℚ) * 2^K * (1 - 2 / (2 : ℚ)^s))
+
+def zetaRoundedUpper (s K scale : ℕ) : ℚ :=
+    (((roundedEtaAcc s K scale K).2 : ℚ) + K + scale) /
+      ((scale : ℚ) * 2^K * (1 - 2 / (2 : ℚ)^s))
+
+theorem zeta_rounded_enclosure {s : ℕ} (hs : 2 ≤ s) (K : ℕ)
+    {scale : ℕ} (hscale : 0 < scale) :
+    (zetaRoundedLower s K scale : ℝ) ≤ (∑' k : ℕ, 1 / (k : ℝ)^s) ∧
+      (∑' k : ℕ, 1 / (k : ℝ)^s) ≤ (zetaRoundedUpper s K scale : ℝ) := by
+  let c : ℚ := 1 - 2 / (2 : ℚ)^s
+  have hc : 0 < c := by
+    dsimp [c]
+    apply sub_pos.mpr
+    apply (div_lt_one (by positivity)).mpr
+    calc
+      (2 : ℚ) < 2 ^ (2 : ℕ) := by norm_num
+      _ ≤ 2 ^ s := pow_le_pow_right₀ (by norm_num) hs
+  obtain ⟨hl, hu⟩ := roundedEta_bounds s K scale hscale
+  have hlo : zetaRoundedLower s K scale ≤ zetaLower s K := by
+    unfold zetaRoundedLower zetaLower
+    rw [← div_div]
+    exact div_le_div_of_nonneg_right hl hc.le
+  have hhi : zetaUpper s K ≤ zetaRoundedUpper s K scale := by
+    unfold zetaUpper zetaRoundedUpper
+    rw [← div_div]
+    apply div_le_div_of_nonneg_right _ hc.le
+    have hex : (1 / 2 : ℚ)^K = scale / ((scale : ℚ) * 2^K) := by
+      have hh : (scale : ℚ) ≠ 0 := by positivity
+      have htwo : (2 : ℚ)^K ≠ 0 := by positivity
+      rw [div_pow, one_pow]
+      field_simp
+    rw [hex, add_div]
+    exact add_le_add hu le_rfl
+  obtain ⟨ha, hb⟩ := zeta_rat_enclosure hs K
+  exact ⟨(by exact_mod_cast hlo : (zetaRoundedLower s K scale : ℝ) ≤ zetaLower s K).trans ha,
+    hb.trans (by exact_mod_cast hhi)⟩
+
 end A335319
