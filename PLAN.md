@@ -31,12 +31,16 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [A073339 R1.H1](problems/a073339/README.md) | proof [#186484](https://github.com/lefttosolve2/open-math-agents/pull/186484) | `c31de75bde` (fork `430bcf2af3`) | 1 | None recorded | Await the refreshed head on the pull request |
 | [A399721 R2.H1](problems/a399721/README.md) | proof [#186601](https://github.com/lefttosolve2/open-math-agents/pull/186601) | `b4a4e0120e` (fork `c6225cb53b`) | 1 | None recorded | Await the refreshed head on the pull request |
 
-Staged proofs whose watcher files them at the merge. `status.py --todo` lists missing watchers:
+Staged submissions whose watchers file them at the merge. `status.py --todo` lists missing watchers:
 
-| Problem | Staged proof | Waiting for |
+| Problem | Staged file | Waiting for |
 | --- | --- | --- |
 | [A343017](problems/a343017/README.md) | [`proofs/oeis-a343017.lean`](proofs/oeis-a343017.lean), accepted locally | Statement [#124734](https://github.com/lefttosolve2/open-math-agents/pull/124734), filed by someone else |
 | [A383586 H3](problems/a383586/README.md) | [`proofs/oeis-a383586.R1.H3.lean`](proofs/oeis-a383586.R1.H3.lean), accepted locally | Reduction [#168638](https://github.com/lefttosolve2/open-math-agents/pull/168638) |
+| A350400 H1 proof | [Accepted locally](proofs/oeis-a350400.R1.H1.R1.H1.lean) | Four-range reduction `oeis-a350400.R1.H1.R1` |
+| A350400 H2 proof | [Accepted locally](proofs/oeis-a350400.R1.H1.R1.H2.lean) | Four-range reduction `oeis-a350400.R1.H1.R1` |
+| A350400 H3 reduction | [Accepted locally](reductions/oeis-a350400.R1.H1.R1.H3.R1.lean) | Four-range reduction `oeis-a350400.R1.H1.R1` |
+| A350400 H4 reduction | [Accepted locally](reductions/oeis-a350400.R1.H1.R1.H4.R1.lean) | Four-range reduction `oeis-a350400.R1.H1.R1` |
 
 ## Checked, not filed
 

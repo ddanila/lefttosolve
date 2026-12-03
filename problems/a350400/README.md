@@ -127,3 +127,8 @@ The sieve source is adapted from Apache-2.0-licensed `open-math-agents`
 [proof code](https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a350399.R1.H1.lean)
 at Git blob `cad16f5306069164ab2b60f260933a5b385d2cbb`. Its author credit
 is retained in the generated files.
+
+The official checker accepted both half-range reductions. The two
+verified initial proofs and the two verified half-range reductions
+have running watchers waiting for the four-range reduction to merge.
+The four half-range proof checks are still in progress.
