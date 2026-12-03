@@ -89,3 +89,14 @@ seconds with the same capped wrapper. The clock change removes repeated
 traversals, but the measurement points to checkpointing for memory.
 The checked checkpoint lemma propagates soundness across a supplied
 equality between a bounded replay and a concrete next state.
+
+The [checkpoint generator](generate_checkpoints.py) emits concrete
+states and asks Lean to check equality of the entire state at each
+transition. The Python simulation supplies the states. Lean checks
+them independently with `decide +kernel` and propagates replay
+soundness through every checkpoint. A 10-checkpoint trial at 100
+candidate steps per checkpoint passed in 20.00 seconds with
+7,041,644 KiB peak RSS. The same 1,000 candidate steps in one kernel
+evaluation used 7,687,972 KiB while checking only the final index.
+The generator currently repeats full state snapshots, so it still
+needs to share or compress the state before scaling to the full replay.

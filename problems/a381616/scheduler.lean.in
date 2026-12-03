@@ -142,6 +142,7 @@ theorem build_succ_of_covered {n m frontier : ℕ} {due : ℕ → ℕ}
 inductive DeadlineTree where
   | uniform (due : ℕ)
   | split (least : ℕ) (left right : DeadlineTree)
+  deriving DecidableEq
 
 namespace DeadlineTree
 
@@ -502,6 +503,7 @@ structure ReplayState where
   history : List ℕ
   deadlines : DeadlineTree
   lastPositions : DeadlineTree
+  deriving DecidableEq
 
 def ReplayState.initial : ReplayState := ⟨[], .uniform 0, .uniform 0⟩
 
