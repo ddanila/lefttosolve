@@ -26,3 +26,17 @@ as an endpoint and adding boundaries at multiples of 2,000 yields 1,826
 counting blocks. Benchmark that block size and keep the generated declarations
 compact enough for the platform's 512 KiB limit. The unrestricted H2 has no
 known cutoff.
+
+The generated proof uses `1160!` for the gcd test above 1160 and certifies
+strict prime counts in blocks of at most 2,000. The least-factor bound covers
+the whole interval because `1161² > 1,347,191`. A separate lemma turns each
+verified prime count and square identity into a witness. The sample block
+starting at 1,344,000 passed Lean. The full generated file is 433,636 bytes.
+
+Regenerate the proof with
+`python3 problems/a247278/generate.py b247278.txt` from the repository root.
+
+The official checker accepted the complete certificate on 2026-12-03 in
+443 seconds, including the prerequisite build. It verified the prime ranks
+and all 2,999 witness identities using only the allowed axioms. The
+submission watcher is responsible for pushing the fork branch and filing H1.
