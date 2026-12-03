@@ -10,4 +10,6 @@ The finite obligation has a route to a kernel proof via a fuel-bounded Boolean o
 
 ## Lean certificate
 
-The [proof source](Proof.lean) checks a shorter witness for each start. The scan stops at an allowed attractor or a smaller positive start in the same mod-five basin, which strong induction handles. The independent computation needed at most 586 steps for these shorter witnesses. The Lean proof uses 40 chunks of 500 starts and kernel evaluation. The structural lemmas and a separate 1,000-start kernel check passed. The full certificate and platform checker are running.
+The [proof source](../../proofs/oeis-a399721.R2.H1.lean) checks a shorter witness for each start. The scan stops at an allowed attractor or a smaller positive start in the same mod-five basin, which strong induction handles. The independent computation needed at most 586 steps for these shorter witnesses. The Lean proof uses 40 chunks of 500 starts and kernel evaluation. The structural lemmas and a separate 1,000-start kernel check passed. The full standalone Lean check passed in 10 minutes and 12 seconds. The platform checker accepted the same source against the exact merged statement and reduction with axioms `propext`, `Classical.choice`, and `Quot.sound`.
+
+The accepted proof is on fork branch `oma/oeis-a399721.R2.H1` at `b4a4e0120e`. GitHub rejected the push based on the newer upstream snapshot with `commit_refs_rules`. The push succeeded from an earlier upstream snapshot containing byte-identical statement and reduction files.
