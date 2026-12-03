@@ -92,3 +92,14 @@ H3 extends the count to three million. H4 certifies the remaining witness
 at index 938. The three strict prime counts are 78,498, 148,933, and
 216,816. Each count segment has length at most one million. The
 subproofs still need separate checker verdicts. The H3 benchmark is running.
+
+[The split generator](generate_split.py) reproduces the four local
+checker inputs byte for byte. It checks that each witness product
+falls inside the count segment used by its subproof.
+
+```sh
+scripts/capped.sh python3 problems/a237612/generate_split.py b237612.txt 1 > oeis-a237612.R1.H1.R1.H1.lean
+```
+
+Pass 2, 3, or 4 to generate the corresponding subproof. All four
+official checker runs were started against the accepted reduction.

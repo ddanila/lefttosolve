@@ -1,0 +1,154 @@
+"""Generate one of the four Lean certificates for the A237612 reduction."""
+import argparse
+from math import factorial, isqrt
+from pathlib import Path
+import sys
+
+from generate import CASE_BLOCK, CHECKPOINT_GAP, END, GROUP_SIZE, LIMIT, witness_data
+
+MODULE = "OMA.R_oeis_a237612_R1_H1_R1"
+ANCHORS = (0, 1_000_000, 2_000_000, 3_000_000)
+MIDDLE = (459, 652, 688, 781, 918, 978, 991)
+MIDDLE_SET = "({" + ", ".join(map(str, MIDDLE)) + "} : Finset ℕ)"
+LAST = 938
+
+
+def emit_checkpoints(counts, targets, lo=0, multiline=False):
+    if not targets:
+        return
+    if lo == 0:
+        print("private theorem c0 : Nat.primeCounting' 0 = 0 := rfl")
+    start = lo + CHECKPOINT_GAP
+    if multiline:
+        start = (lo // CHECKPOINT_GAP + 1) * CHECKPOINT_GAP
+    endpoints = targets | set(range(start, max(targets), CHECKPOINT_GAP))
+    prior = lo
+    anchor = f"(h : Nat.primeCounting' {lo} = {counts[lo]}) " if lo else ""
+    for end in sorted(endpoints):
+        prev = f"c{prior}"
+        if lo:
+            prev = "h" if prior == lo else f"{prev} h"
+        signature = f"private theorem c{end} {anchor}:"
+        conclusion = f"Nat.primeCounting' {end} = {counts[end]} :="
+        sep = "\n    " if multiline else " "
+        print(f"""set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+{signature}{sep}{conclusion}
+  step ({prev}) (by decide)
+""")
+        prior = end
+
+
+def witness_call(n, witness, anchored):
+    k, root, p, endpoint = witness
+    count = f"(c{endpoint} h)" if anchored else f"c{endpoint}"
+    if k <= n:
+        return f"wLower {n} {k} {root} {count} (by decide)"
+    return f"w {n} {k} {root} c{p} {count} (by decide)"
+
+
+def emit_small_cases(witnesses):
+    print(f"private def eligible (n : ℕ) : Prop := n ∉ {MIDDLE_SET} ∧ n ≠ {LAST}")
+    starts = list(range(1, END + 1, CASE_BLOCK))
+    for block, first in enumerate(starts):
+        last = min(first + CASE_BLOCK - 1, END)
+        print(f"""
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+private theorem block{block} (n : ℕ) (hl : {first} ≤ n) (hu : n ≤ {last}) :
+    eligible n → claim n := by
+  interval_cases n""")
+        for n in range(first, last + 1):
+            if n in witnesses:
+                print(f"  · intro _; exact {witness_call(n, witnesses[n], False)}")
+            else:
+                print("  · simp [eligible]")
+
+    group_count = (len(starts) + GROUP_SIZE - 1) // GROUP_SIZE
+    for group in range(group_count):
+        first = group * GROUP_SIZE
+        last = min(first + GROUP_SIZE, len(starts)) - 1
+        print(f"""
+private theorem g{group} (n b : ℕ) (hb : {first} ≤ b) (hu : b ≤ {last})
+    (hl : {CASE_BLOCK} * b + 1 ≤ n) (hh : n ≤ {CASE_BLOCK} * b + {CASE_BLOCK}) :
+    eligible n → claim n := by
+  interval_cases b""")
+        for block in range(first, last + 1):
+            print(f"  · exact block{block} n (by omega) (by omega)")
+
+    print(f"""
+theorem OMA.solution : {MODULE}.H1 := by
+  refine ⟨c{ANCHORS[1]}, ?_⟩
+  intro n hn hmax hm he
+  change claim n
+  let b := (n - 1) / {CASE_BLOCK}
+  let g := b / {GROUP_SIZE}
+  have hlo : {CASE_BLOCK} * b + 1 ≤ n := by dsimp [b]; omega
+  have hhi : n ≤ {CASE_BLOCK} * b + {CASE_BLOCK} := by dsimp [b]; omega
+  have hb₁ : {GROUP_SIZE} * g ≤ b := by dsimp [g]; omega
+  have hb₂ : b ≤ {GROUP_SIZE} * g + {GROUP_SIZE - 1} := by dsimp [g]; omega
+  have hb₃ : b < {len(starts)} := by dsimp [b]; omega
+  have hg : g < {group_count} := by dsimp [g]; omega
+  clear_value g b
+  interval_cases g""")
+    for group in range(group_count):
+        print(f"  · exact g{group} n b (by omega) (by omega) hlo hhi ⟨hm, he⟩")
+
+
+def main(source, step):
+    sys.set_int_max_str_digits(0)
+    witnesses, counts = witness_data(source)
+    parts = (
+        {n for n in witnesses if n not in MIDDLE and n != LAST},
+        set(MIDDLE),
+        set(),
+        {LAST},
+    )
+    lo = ANCHORS[step - 1]
+    hi = ANCHORS[step] if step < 4 else LIMIT + 1
+    selected = {n: witnesses[n] for n in sorted(parts[step - 1])}
+    if not all(lo < endpoint <= hi for _, _, _, endpoint in selected.values()):
+        raise ValueError(f"Witness outside the count segment for H{step}")
+    template = Path(__file__).with_name("certificate-prefix.lean.in").read_text()
+    template = template.replace(
+        "import OMAReductions.R_oeis_a237612_R1",
+        "import OMAReductions.R_oeis_a237612_R1_H1_R1",
+        1,
+    )
+    if step == 3:
+        template = template.split("open OMA.S_", 1)[0]
+    print(template.replace("FACTORIAL_LITERAL", str(factorial(isqrt(LIMIT)))))
+    rank_targets = {p for n, (k, _, p, _) in selected.items() if k > n}
+    count_targets = {endpoint for _, _, _, endpoint in selected.values()} | {hi}
+    if lo:
+        emit_checkpoints(counts, rank_targets)
+        emit_checkpoints(counts, count_targets, lo, multiline=step == 3)
+    else:
+        emit_checkpoints(counts, rank_targets | count_targets)
+
+    if step == 1:
+        emit_small_cases(selected)
+    elif step == 2:
+        print(f"""
+theorem OMA.solution : {MODULE}.H2 := by
+  intro h
+  refine ⟨c{hi} h, ?_⟩
+  intro n hn
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hn
+  rcases hn with {' | '.join(['rfl'] * len(selected))}""")
+        for n, witness in selected.items():
+            print(f"  · exact {witness_call(n, witness, True)}")
+    elif step == 3:
+        print(f"\ntheorem OMA.solution : {MODULE}.H3 := by\n  intro h\n  exact c{hi} h")
+    else:
+        print(f"theorem OMA.solution : {MODULE}.H4 := by")
+        print("  intro h")
+        print(f"  exact {witness_call(LAST, selected[LAST], True)}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("bfile", type=Path)
+    parser.add_argument("step", type=int, choices=range(1, 5))
+    args = parser.parse_args()
+    main(args.bfile, args.step)
