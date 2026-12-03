@@ -189,10 +189,10 @@ def generate_witnesses(sources, conditional=False):
         premise = f' ({correct} : {history} = build {tick})' if conditional else ''
         yield f"""
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
+set_option maxRecDepth 100000 in
 theorem run{length}{premise} : IsRunStart {length} {start} := by
   apply sliceRun_sound (window := [{window}]) {correct} (by decide) (by decide) (by decide) (by rfl)
-  decide_cbv
+  decide +kernel
 """
     if not conditional:
         yield """

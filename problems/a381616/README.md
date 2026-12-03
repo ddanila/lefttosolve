@@ -175,3 +175,19 @@ check separates history normalization from prime-link reduction.
 The slice route kernel-checked the length-two witness at index 14
 using the first computed checkpoint and only the standard Lean
 axioms. The full replay and witness file remains unverified.
+
+The witness checker now uses divisor closure of the greedy history.
+An unused prime is eligible, so whenever two adjacent terms are
+prime they are consecutive primes. This eliminates the need to test
+integers between them. The Boolean primality test checks divisors
+only through the square root, with its equivalence proved in Lean.
+
+The earlier `WitnessSlicesKernel.lean` command, run through the
+7 GiB capped wrapper, was killed after 69.18 seconds with
+13,299,216 KiB peak RSS. The prime-pair version checked all 43
+witness slices against concrete candidate histories in 30.42
+seconds at 7,304,132 KiB peak RSS. Those theorems assume the
+histories are greedy. The complete 495,519-byte H1 file passed
+the platform linter, and a 30-minute capped Lean run was started
+as `lts-a381616-full-kernel.service`. It still must establish
+all the checkpoint histories.
