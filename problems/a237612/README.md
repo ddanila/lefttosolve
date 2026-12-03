@@ -163,3 +163,13 @@ seconds on H2 (85,355 bytes) and 7 minutes 22.033 seconds on H4
 The modulo-30 H4 checker run used the same official command in the
 wheel workspace. The 77,585-byte source reached 7 GiB and was OOM-killed
 after 6 minutes 46.612 seconds. It exited 143 and produced no verdict.
+
+The modulo-30 first-range check (66763 bytes) was also OOM-killed at
+7 GiB after 2 minutes 33.972 seconds. It used the same official checker
+command in the wheel workspace and returned 143 without a verdict.
+
+The checker accepted a [reduction of H4](../../reductions/oeis-a237612.R1.H1.R1.H4.R1.lean)
+that separates the count at 3,853,304 from the rank of the prime 7,369.
+Its main theorem verifies the remaining multiplier and square once
+those two numerical facts are supplied. The count-only and rank-only
+certificates are now running through the checker.
