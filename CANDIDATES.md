@@ -8,7 +8,6 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| A236442 R1.H1 | Partition-prime witnesses through 1,000 | 2026-12-03 09:52 | Truncated partition coefficient checks and Lucas certificates. [Screen](problems/a236442/README.md) | One generated file if both benchmarks fit |
 
 ## Leads to screen
 

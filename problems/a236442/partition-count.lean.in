@@ -1,0 +1,120 @@
+import OMAReductions.R_oeis_a236442_R1
+
+open Nat.Partition
+
+private def bounded (allowed : ℕ → Prop) (top n : ℕ) :=
+  {p : Nat.Partition n // ∀ i ∈ p.parts, i ≤ top ∧ allowed i}
+
+private noncomputable def partitionCount (allowed : ℕ → Prop) (top n : ℕ) : ℕ :=
+  Nat.card (bounded allowed top n)
+
+private def withoutTop (allowed : ℕ → Prop) (top n : ℕ) :
+    {p : bounded allowed (top + 1) n // top + 1 ∉ p.1.parts} ≃ bounded allowed top n where
+  toFun p := ⟨p.1.1, fun i hi => by
+    have h := p.1.2 i hi
+    have hne : i ≠ top + 1 := fun e => p.2 (e ▸ hi)
+    exact ⟨by omega, h.2⟩⟩
+  invFun p := ⟨⟨p.1, fun i hi => ⟨by have := (p.2 i hi).1; omega, (p.2 i hi).2⟩⟩,
+    fun hi => by have := (p.2 _ hi).1; omega⟩
+  left_inv p := Subtype.ext (Subtype.ext rfl)
+  right_inv p := Subtype.ext rfl
+
+private def withTop (allowed : ℕ → Prop) (top n : ℕ)
+    (ha : allowed (top + 1)) (hn : top + 1 ≤ n) :
+    {p : bounded allowed (top + 1) n // top + 1 ∈ p.1.parts} ≃
+      bounded allowed (top + 1) (n - (top + 1)) := by
+  let e := partitionWithPartEquiv (a := top + 1) (by omega) hn
+  refine
+    { toFun := fun p => ⟨e ⟨p.1.1, p.2⟩, ?_⟩
+      invFun := fun p => ⟨⟨(e.symm p.1).1, ?_⟩, (e.symm p.1).2⟩
+      left_inv := ?_
+      right_inv := ?_ }
+  · intro i hi
+    change i ∈ (e ⟨p.1.1, p.2⟩).parts at hi
+    simp only [e, partitionWithPartEquiv_apply_parts] at hi
+    exact p.1.2 i (Multiset.erase_subset (top + 1) p.1.1.parts hi)
+  · intro i hi
+    change i ∈ (e.symm p.1).1.parts at hi
+    simp only [e, partitionWithPartEquiv_symm_apply_parts, Multiset.mem_cons] at hi
+    rcases hi with rfl | hi
+    · exact ⟨le_rfl, ha⟩
+    · exact p.2 i hi
+  · intro p
+    apply Subtype.ext
+    apply Subtype.ext
+    change (e.symm (e ⟨p.1.1, p.2⟩)).1 = p.1.1
+    rw [e.symm_apply_apply]
+  · intro p
+    exact Subtype.ext (e.right_inv p.1)
+
+private theorem partitionCount_add (allowed : ℕ → Prop) (top n : ℕ)
+    (ha : allowed (top + 1)) (hn : top + 1 ≤ n) :
+    partitionCount allowed (top + 1) n =
+      partitionCount allowed top n + partitionCount allowed (top + 1) (n - (top + 1)) := by
+  classical
+  let _ : Finite (bounded allowed (top + 1) n) := by
+    unfold bounded
+    infer_instance
+  unfold partitionCount
+  rw [← Nat.card_congr (Equiv.sumCompl (fun p : bounded allowed (top + 1) n => top + 1 ∈ p.1.parts)),
+    Nat.card_sum, Nat.card_congr (withTop allowed top n ha hn),
+    Nat.card_congr (withoutTop allowed top n), Nat.add_comm]
+
+private theorem partitionCount_skip (allowed : ℕ → Prop) (top n : ℕ)
+    (hs : ¬ allowed (top + 1) ∨ n < top + 1) :
+    partitionCount allowed (top + 1) n = partitionCount allowed top n := by
+  apply Nat.card_congr
+  refine
+    { toFun := fun p => withoutTop allowed top n ⟨p, ?_⟩
+      invFun := fun p => ((withoutTop allowed top n).symm p).1
+      left_inv := ?_
+      right_inv := ?_ }
+  · intro hi
+    rcases hs with ha | hn
+    · exact ha (p.2 _ hi).2
+    · exact (Nat.not_le_of_lt hn) (le_of_mem_parts hi)
+  · intro p
+    exact congrArg Subtype.val ((withoutTop allowed top n).left_inv _)
+  · intro p
+    exact (withoutTop allowed top n).right_inv p
+
+private theorem bounded_empty_parts (allowed : ℕ → Prop) (n : ℕ)
+    (p : bounded allowed 0 n) : p.1.parts = 0 :=
+  Multiset.eq_zero_of_forall_notMem fun i hi => by
+    have := (p.2 i hi).1
+    have := p.1.parts_pos hi
+    omega
+
+private theorem partitionCount_zero (allowed : ℕ → Prop) (n : ℕ) :
+    partitionCount allowed 0 n = if n = 0 then 1 else 0 := by
+  unfold partitionCount
+  split
+  · next hn =>
+    subst n
+    let _ : Nonempty (bounded allowed 0 0) :=
+      ⟨⟨⟨0, by simp, by simp⟩, by simp⟩⟩
+    let _ : Subsingleton (bounded allowed 0 0) :=
+      ⟨fun p q => Subtype.ext (Nat.Partition.ext
+        ((bounded_empty_parts allowed 0 p).trans (bounded_empty_parts allowed 0 q).symm))⟩
+    exact Nat.card_unique
+  · next hn =>
+    let _ : IsEmpty (bounded allowed 0 n) := ⟨fun p => hn (by
+      have h := p.1.parts_sum
+      rw [bounded_empty_parts allowed n p, Multiset.sum_zero] at h
+      exact h.symm)⟩
+    exact Nat.card_of_isEmpty
+
+private def addPart (part : ℕ) : ℕ → Array ℕ → Array ℕ
+  | 0, row => row
+  | n + 1, row =>
+    let previous := addPart part n row
+    if part ≤ n then
+      previous.set! n (previous[n]! + previous[n - part]!)
+    else previous
+
+private def countTable (oddOnly : Bool) (width : ℕ) : ℕ → Array ℕ
+  | 0 => Array.ofFn (n := width + 1) fun i => if i.val = 0 then 1 else 0
+  | top + 1 =>
+    let row := countTable oddOnly width top
+    if oddOnly && (top + 1) % 2 == 0 then row
+    else addPart (top + 1) (width + 1) row

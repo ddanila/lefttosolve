@@ -32,3 +32,17 @@ certificates and modular exponentiation, with `lucas_primality` as the
 soundness theorem. Benchmark the coefficient replay and file size before
 committing to the full implementation. The unrestricted tail needs a
 separate argument.
+
+The [Lean counting template](partition-count.lean.in) proves a
+recurrence for partitions whose parts are bounded by a given size
+and satisfy a predicate. Splitting on whether the maximum permitted
+part occurs gives the two summands. Mathlib's
+`partitionWithPartEquiv` removes one occurrence in the second
+summand. The same recurrence can count total partitions and odd
+partitions, with Euler's partition theorem relating the latter
+to the distinct count. Lean also checked the zero-bound case.
+
+The executable array update reproduced the total and odd-part
+counts at 64 under kernel evaluation. The proof connecting those
+updates to the recurrence and the large-prime certificates remain
+in progress. A benchmark at widths 381 and 744 is running.

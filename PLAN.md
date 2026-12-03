@@ -64,7 +64,7 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 
 ## In progress
 
-No active proof implementation.
+> **A236442 R1.H1 — bounded partition recurrence and primality certificates.** Started: 2026-12-03 10:46 UTC. Box ends: 2026-12-04 10:46 UTC. Half-time answer: pending. [Notes](problems/a236442/README.md).
 
 Use this form for the one problem in progress:
 
