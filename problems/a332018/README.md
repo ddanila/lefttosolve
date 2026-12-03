@@ -37,3 +37,5 @@ seconds on 2026-12-03, including the prerequisite build.
 
 Regenerate the accepted certificate with
 `python3 problems/a332018/generate.py` from the repository root.
+
+The checked proof was filed as [PR #186877](https://github.com/lefttosolve2/open-math-agents/pull/186877).
