@@ -30,7 +30,6 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [MO 365050](problems/mo-365050/README.md) | disproof [#186457](https://github.com/lefttosolve2/open-math-agents/pull/186457) | `93d2e6ae38` (fork `ed2f972be1`) | 1 | None recorded | Await the refreshed head on the pull request |
 | [A073339 R1.H1](problems/a073339/README.md) | proof [#186484](https://github.com/lefttosolve2/open-math-agents/pull/186484) | `c31de75bde` (fork `430bcf2af3`) | 1 | None recorded | Await the refreshed head on the pull request |
 | [A399721 R2.H1](problems/a399721/README.md) | proof [#186601](https://github.com/lefttosolve2/open-math-agents/pull/186601) | `b4a4e0120e` (fork `c6225cb53b`) | 1 | None recorded | Await the refreshed head on the pull request |
-
 | [MO 508907](problems/mo-508907/README.md) | disproof [#186817](https://github.com/lefttosolve2/open-math-agents/pull/186817) | `8750b56bd9` (fork `11f175a7c6`) | 1 | None recorded | Await the refreshed head on the pull request |
 | [A259915 R1.H1](problems/a259915/README.md) | proof [#186862](https://github.com/lefttosolve2/open-math-agents/pull/186862) | `dc4a0e58e9` (fork `a616c444f6`) | 1 | None recorded | Await the refreshed head on the pull request |
 
