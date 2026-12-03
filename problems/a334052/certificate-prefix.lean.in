@@ -186,4 +186,51 @@ private theorem positivity_of_certificate (f p : Nat → Nat)
   rw [ha, show n-1 = (n-2)+1 by omega]
   exact (steps (n-2) (by omega) (by omega)).1
 
+private def digit (c : Char) : Nat :=
+  let n := c.toNat
+  if 65 ≤ n ∧ n ≤ 90 then n - 65
+  else if 97 ≤ n ∧ n ≤ 122 then n - 71
+  else if 48 ≤ n ∧ n ≤ 57 then n + 4
+  else if n = 43 then 62 else 63
+
+private structure DecodeState where
+  buffer : Nat := 0
+  width : Nat := 0
+  offsets : Array Nat := #[]
+
+private def readDigit (s : DecodeState) (c : Char) : DecodeState :=
+  let buffer := s.buffer + (digit c <<< s.width)
+  let width := s.width + 6
+  if 14 ≤ width then
+    ⟨buffer >>> 14, width - 14, s.offsets.push (buffer % 16384)⟩
+  else
+    ⟨buffer, width, s.offsets⟩
+
+private def decode (chunks : Array String) : Array Nat :=
+  (chunks.foldl (fun state (chunk : String) => chunk.toList.foldl readDigit state) {}).offsets
+
+private def offsetAt (offsets : Array Nat) (i : Nat) : Nat :=
+  offsets[i]?.getD 0
+
+private def prefixArray (offsets : Array Nat) : Array Nat :=
+  (offsets.toList.scanl (· + ·) 0).toArray
+
+private def sumAt (sums : Array Nat) (i : Nat) : Nat :=
+  sums[min i (sums.size - 1)]?.getD 0
+
+private theorem prefix_step (offsets : Array Nat) (i : Nat) :
+    sumAt (prefixArray offsets) (i+1) =
+      sumAt (prefixArray offsets) i + offsetAt offsets i := by
+  by_cases h : i < offsets.size
+  · have hi : min i offsets.size = i := Nat.min_eq_left (by omega)
+    have hs : min (i+1) offsets.size = i+1 := Nat.min_eq_left (by omega)
+    have scan := List.getElem_succ_scanl
+      (f := (· + ·)) (l := offsets.toList) (b := 0) (i := i)
+      (by simpa using h)
+    have hscan : i < (offsets.toList.scanl (· + ·) 0).length := by simp; omega
+    simpa [sumAt, prefixArray, offsetAt, hi, hs, h, getElem?_pos (offsets.toList.scanl (· + ·) 0) i hscan] using scan
+  · have hi : min i offsets.size = offsets.size := Nat.min_eq_right (by omega)
+    have hs : min (i+1) offsets.size = offsets.size := Nat.min_eq_right (by omega)
+    simp [sumAt, prefixArray, offsetAt, hi, hs, h]
+
 end A334052Finite
