@@ -191,3 +191,15 @@ histories are greedy. The complete 495,519-byte H1 file passed
 the platform linter, and a 30-minute capped Lean run was started
 as `lts-a381616-full-kernel.service`. It still must establish
 all the checkpoint histories.
+
+The runner now tests divisibility by 2, 3, 5, 7 and 11 before
+factoring a candidate. Lean verifies that any reported blocker
+is sound and that the fallback still checks the full factor list.
+These five primes accounted for 140,243 of 157,454 deferrals in
+the numeric replay. With the same capped wrapper and allocator
+setting, ten computed checkpoints took 50.01 seconds with this
+change versus 55.06 seconds before it. An exploratory full run
+at fuel 169,600 matched every term of the 12,110-term prefix.
+The 497,134-byte generated proof passed lint. The earlier full
+kernel run uses its original source and remains independent of
+this optimization.

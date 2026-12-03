@@ -454,6 +454,39 @@ theorem blocked_of_blocker {history : List ℕ} {last : ℕ → ℕ} {m p : ℕ}
   exact ⟨blockedUntil_of_lastFactor h hp ((factors.mem_iff hp).mp (List.mem_of_find?_eq_some found))
     ht.1, ht.2⟩
 
+/-- The first five primes block most deferred candidates. Test them before factoring. -/
+def smallBlocker (last : ℕ → ℕ) (time m : ℕ) : Option ℕ :=
+  [2, 3, 5, 7, 11].find? fun p => m % p == 0 && last p != 0 && time < last p + m
+
+def candidateBlocker (last : ℕ → ℕ) (time m : ℕ) (factor : ℕ → List ℕ) : Option ℕ :=
+  match smallBlocker last time m with
+  | some p => some p
+  | none => blocker last time m (factor m)
+
+theorem candidateBlocker_none {last : ℕ → ℕ} {time m : ℕ} {factor : ℕ → List ℕ}
+    (h : candidateBlocker last time m factor = none) : blocker last time m (factor m) = none := by
+  unfold candidateBlocker at h
+  split at h
+  · contradiction
+  · exact h
+
+theorem blocked_of_candidateBlocker {history : List ℕ} {last : ℕ → ℕ} {m p : ℕ}
+    {factor : ℕ → List ℕ} (h : LastFactors history last) (factors : Factors m (factor m))
+    (found : candidateBlocker last history.length m factor = some p) :
+    BlockedUntil history m (last p + m) := by
+  unfold candidateBlocker at found
+  split at found
+  · rename_i q hq
+    cases found
+    have mem : p ∈ [2, 3, 5, 7, 11] := List.mem_of_find?_eq_some hq
+    have prime : p.Prime := by
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+      rcases mem with rfl | rfl | rfl | rfl | rfl <;> decide
+    have hb : (m % p = 0 ∧ last p ≠ 0) ∧ history.length < last p + m := by
+      simpa using List.find?_some hq
+    exact blockedUntil_of_lastFactor h prime (Nat.dvd_of_mod_eq_zero hb.1.1) hb.1.2
+  · exact (blocked_of_blocker h factors found).1
+
 theorem lastFactors_empty : LastFactors [] (fun _ => 0) := by
   intro p hp
   simp
@@ -529,14 +562,13 @@ def ReplayState.step (depth limit : ℕ) (factor : ℕ → List ℕ) (time : ℕ
   let i := state.deadlines.first depth time
   if i < 2 ^ depth then
     let m := i + 1
-    let ps := factor m
     let last := lastAt depth state.lastPositions
-    match blocker last time m ps with
+    match candidateBlocker last time m factor with
     | some p =>
       some (false, { state with deadlines := state.deadlines.set depth i (last p + m) })
     | none =>
       some (true, ⟨m :: state.history, state.deadlines.set depth i limit,
-        writeFactors depth (time + 1) ps state.lastPositions⟩)
+        writeFactors depth (time + 1) (factor m) state.lastPositions⟩)
   else none
 
 theorem ReplayState.step_sound {depth limit n : ℕ} {factor : ℕ → List ℕ}
@@ -559,10 +591,10 @@ theorem ReplayState.step_sound {depth limit n : ℕ} {factor : ℕ → List ℕ}
     split at hs
     · rename_i p hp
       cases hs
-      exact ⟨history, valid.defer hi unused (blocked_of_blocker last factors hp).1, last⟩
+      exact ⟨history, valid.defer hi unused (blocked_of_candidateBlocker last factors hp), last⟩
     · rename_i hp
       cases hs
-      have eligible := eligible_of_no_blocker last factors (by omega) unused hp
+      have eligible := eligible_of_no_blocker last factors (by omega) unused (candidateBlocker_none hp)
       have greedy : build (n + 1) = (i + 1) :: state.history := by
         rw [history] at valid eligible ⊢
         exact valid.build_succ hi (by simp only [i, history]) eligible
