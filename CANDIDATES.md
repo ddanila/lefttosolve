@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A401119 | Exact finite-field enumeration finds 3 and 13 qualifying exponent orbits in degrees 12 and 14. The inverse map supplies one orbit in each even degree, while the conjectured classification remains open. [Audit](problems/a401119/README.md) |
 | A401948 | The external kernel-checked sharp line-size asymptotic matches the exact merged statement by the identity 4A=π²/3+2(log 2)². A platform proof PR is already open. [Audit](problems/a401948/README.md) |
 | A401148 | Four admissible irreducible quadratics give a sufficient family of Ulam-spiral prime progressions. Exact sieving through spacing 1,000 finds 59 pairs. The unconditional infinitude remains open. [Audit](problems/a401148/README.md) |
 | A401365 | Gallego’s sign-change result refutes the exact merged statement. The audit checks its polarity and the use of natural-number subtraction and relates the coefficients to A401408. [Audit](problems/a401365/README.md) |
