@@ -52,6 +52,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [A381616 R1.H1](problems/a381616/README.md) | reduction [#187554](https://github.com/lefttosolve2/open-math-agents/pull/187554) | `87105aa94e` | 1 | No workflow, check runs, or commit statuses at 20:33 UTC on 3 December | Wait for the merger to process the refreshed head. Both direct child watchers are running. |
 | [A252668 R1.H1](problems/a252668/README.md) | reduction [#187768](https://github.com/lefttosolve2/open-math-agents/pull/187768) | `366bac2e16` (fork `3ef2e50416`) | 1 | No workflow, check runs, or commit statuses before refresh at 20:51 UTC on 3 December | Await the refreshed head on the pull request. All four dependent proof watchers are running. |
 | [A328040 R1.H1](problems/a328040/README.md) | proof [#187808](https://github.com/lefttosolve2/open-math-agents/pull/187808) | `dc00519b93` (fork `e615f60d4d`) | 1 | No workflow, check runs, or commit statuses before refresh at 21:12 UTC on 3 December | The proof blob matches the locally accepted file. An earlier [site receipt](https://lefttosolve.com/r/11516) is queued for the same path. Await verdicts and the refreshed GitHub head. |
+| [A276830 R1.H1](problems/a276830/README.md) | proof [#188196](https://github.com/lefttosolve2/open-math-agents/pull/188196) | `12072faeb6` | 0 | Official checker accepted in 154 seconds | Filed at 22:07 UTC on 3 December. The only changed file matches the locally accepted proof blob. |
 
 Staged submissions whose watchers file them at the merge. `status.py --todo` lists missing watchers:
 
@@ -77,13 +78,11 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## Checked, not filed
 
-| Problem | Proof | Prerequisite on `main` | Fork branch | Notes |
-| --- | --- | --- | --- | --- |
-| `oeis-a276830.R1.H1` | [Finite-range proof](proofs/oeis-a276830.R1.H1.lean) | reduction #143366 | `oma/oeis-a276830.R1.H1-proof` at `12072faeb6` | Official checker accepted, and the watcher rechecked the same bytes. Retrying the rejected branch push succeeded. A watcher is running against the confirmed fork branch. |
+Nothing.
 
 ## In progress
 
-**A276830 R1.H1 — prove the finite representation bounds through 100,000.** Started: 2026-12-03 20:18 UTC. Box ends: 2026-12-04 20:18 UTC. Half-time answer: yes, kernel replay accepted the 154,529-byte file in 132 seconds under the 7 GiB cap. [Notes](problems/a276830/README.md). The official checker accepted in 154 seconds. The filing watcher is running.
+Nothing.
 
 Use this form for the one problem in progress:
 
