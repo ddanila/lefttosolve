@@ -47,3 +47,8 @@ An exact modular fast-doubling scan found respectively 264, 1,909 and
 It found 0, 0 and 1 occurrences of 4 at those cutoffs. The disproof
 uses the common limiting frequency, which the finite counts alone
 cannot establish.
+
+The [submission file](../../proofs/oeis-a182167.lean) combines the matrix,
+finite-sieve and density lemmas. The platform checker accepted all 24,606
+bytes against the merged statement, with only the standard axioms
+`propext`, `Classical.choice` and `Quot.sound`.
