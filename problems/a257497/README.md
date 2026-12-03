@@ -11,3 +11,5 @@ A Lean certificate can prove positivity from one witness and rule out count one 
 ## Lean certificate
 
 The [generator](generate_witnesses.py) packs the two pentagonal parameters and their twin-prime data for each index. The [Lean proof](Proof.lean) bounds the representation set, checks that the first witness belongs to it, and uses the distinct second pentagonal parameter to show the cardinality exceeds one at non-exceptional indices. The revised certificate checks each shared twin-prime witness once before validating the 3,000 rows. Lean checked the structural lemmas and the cardinality argument. Full numerical verification is running.
+
+The initial `Proof.lean` run recomputed the two twin-prime tests in each numerical row and was killed with exit 137 under the 7 GiB cap. Its last observed cgroup peak was 7,515,836,416 bytes. The revised shared-witness certificate avoids those repeated primality tests.
