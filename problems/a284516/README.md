@@ -2799,3 +2799,42 @@ below the root as one batch, then used the certified
 checkpoint in a separate root proof. The composed
 query passed in 50.56 seconds at 2,503,076 KiB RSS
 using only `propext` and `Quot.sound`.
+
+The native schedule produced 8,444,694 nonterminal pairs.
+Of these, 7,469,390 had a nonempty result. Sorting the
+pairs per layer and varint-encoding reference deltas
+produced a 20,980,052-byte pair stream. With
+`xz -T1 -6`, the pair-only stream was 4,011,076 bytes
+and the stream including output references was 13,440,936
+bytes. Keeping only nonempty results yielded 11,838,964
+compressed triple bytes. The explicit layer trace exceeds
+the 512 KiB submission limit before including any Lean code.
+
+A second row reader uses fixed-width fields packed into
+natural-number literals. Lean verifies that the reader
+agrees with the materialized table, including padded rows
+and out-of-range fields. On the round-three query, the
+packed reader reduced the prototype kernel run from
+47.97 seconds at 2,492,816 KiB RSS to 26.61 seconds at
+1,740,260 KiB. Both exact round-six variants timed out
+at 120 seconds.
+
+For a reset lower bound, `checkPullUnderQuery_sound`
+allows an output diagram to omit predecessors. It checks
+only branches accepted by the supplied output. The
+round-six digit-zero output passed this check with the
+32-row literal reader in 100.30 seconds at 4,539,016
+KiB RSS. The full certificate still needs checked
+coverage of the live set.
+
+The round-nineteen digit-zero pull reached 64,913 distinct
+nonterminal pairs and produced a 14,534-row output.
+Its fixed-width input, target, and output files total
+524,752 bytes even after each is compressed with
+`xz -T1 -6`. That is already larger than the submission
+limit for a single saved pull.
+The packed reader and one-sided checker together proved
+that every context accepted by the round-six output
+belongs to the true preimage. This concrete kernel proof
+took 76.36 seconds at 3,338,364 KiB RSS and uses only
+the standard axioms.
