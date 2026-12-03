@@ -56,7 +56,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## Checked, not filed
 
-**These come before everything else.** Each proof below passed the official checker and has no pull request: creation returned HTTP 502 on 3 December while other people's pull requests were going through, and a head query at 07:59 UTC found no pull request for the branches below. `status.py --todo` lists every row as FILE NOW with the watcher command, which retries until GitHub answers. Delete a row when its pull request number is in the table above. The four oldest are also together on fork branch `oma/checked-proofs-20261203` at `64b103b6bf`; do not file that branch as well as the single ones.
+**These come before everything else.** The checker accepted these submissions and the individual branches are on the fork. Watchers are retrying pull request creation after GitHub returned HTTP 502 and HTTP 429. Use `status.py --todo` to check the queue. Move each row to the table above once GitHub confirms its pull request. The four oldest are also together on fork branch `oma/checked-proofs-20261203` at `64b103b6bf`. File the individual branches only.
 
 | Problem | Proof | On `main` | Fork branch | Notes |
 | --- | --- | --- | --- | --- |
@@ -76,7 +76,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 | `oeis-a236442.R1.H1` | [`proofs/oeis-a236442.R1.H1.lean`](proofs/oeis-a236442.R1.H1.lean) | reduction #139135 | `oma/oeis-a236442.R1.H1-proof` at `cfc1ac7c09` | [Checker notes](problems/a236442/README.md) |
 | `oeis-a350400.R1.H1.R1` | [Four-range reduction](reductions/oeis-a350400.R1.H1.R1.lean) | reduction #141283 | `oma/oeis-a350400.R1.H1.R1-reduction` at `ea655bff63` | Watcher retrying PR creation. The first two range proofs are accepted locally. |
 | `oeis-a252668.R1.H1.R1` | [Four-range reduction](reductions/oeis-a252668.R1.H1.R1.lean) | reduction #140718 | `oma/oeis-a252668.R1.H1.R1-reduction` at `366bac2e16` | Watcher running. All four proof files are accepted locally. |
-| `oeis-a381616.R1.H1.R1` | [Prefix reduction](reductions/oeis-a381616.R1.H1.R1.lean) | reduction #140653 | Watcher filing | Official checker accepted the root. All eight child proofs passed capped Lean checks. |
+| `oeis-a381616.R1.H1.R1` | [Prefix reduction](reductions/oeis-a381616.R1.H1.R1.lean) | reduction #140653 | `oma/oeis-a381616.R1.H1.R1-reduction` at `dc960a6591` | Official checker accepted the root. GitHub rate-limited pull request creation, and the watcher is retrying. All eight child proofs passed capped Lean checks. |
 
 ## In progress
 
