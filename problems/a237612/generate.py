@@ -51,7 +51,7 @@ def main(source):
         print(f"""set_option maxRecDepth 32768 in
 set_option maxHeartbeats 0 in
 private theorem c{end} : Nat.primeCounting' {end} = {counts[end]} :=
-  step c{previous} (by decide)""")
+  step c{previous} (by decide +kernel)""")
         previous = end
 
     starts = list(range(START, END + 1, CASE_BLOCK))

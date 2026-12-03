@@ -66,3 +66,10 @@ Lean checked its equivalence to the original count step and the final
 checkpoint near the upper endpoint. All generated checkpoint and
 witness declarations match the preceding revision byte for byte.
 The full official check of this revision is running.
+
+On a single-threaded Lean benchmark of the last 16 checkpoints,
+ordinary `decide` took 37.44 seconds and `decide +kernel` took
+19.03 seconds. The scoped memory peaks were 752.1 MiB and 734.7 MiB,
+respectively. Both checked the same equalities. A full official run
+of the `decide +kernel` variant was started separately. The generated
+proof differs only in the count-check tactic.
