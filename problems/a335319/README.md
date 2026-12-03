@@ -34,5 +34,24 @@ The mean-value bound on that exponential gives absolute error
 below `162*10^-119 < 10^-100`, as required by H1.
 
 The coefficient and rational inequality checks were exact. This
-argument has yet to be formalized in Lean. H2 still needs a certified
-enclosure for the finite zeta product.
+argument has yet to be formalized in Lean.
+
+## Rational enclosure for H2
+
+For each needed integer `s ≥ 2`, apply Euler–Maclaurin at `N=128`
+through `B_128` to the zeta sum. All explicit terms are rational.
+The integral remainder has absolute value at most
+`|B_128| * (s)_(127) / (128! * N^(s+127))`, where
+`(s)_(127)` is the rising factorial. This follows by bounding the
+periodic Bernoulli polynomial by `|B_128|) using its cosine series,
+then integrating the absolute 128th derivative of `x^-s`.
+[NIST Euler–Maclaurin formula](https://dlmf.nist.gov/25.2) · [Bernoulli Fourier series](https://dlmf.nist.gov/24.8)
+
+The [checker](check_enclosure.py) multiplies the rational bounds
+by the exact small-prime factors, then propagates positive intervals
+using outward rounding at multiples of `10^-150`. It reads the
+exponents and target directly from the merged reduction. The final
+interval has width `38791 * 10^-150` and lies inside the H2 interval
+of radius `10^-100` around the stated center. The arithmetic is
+exact. The next formal step is to connect this rational certificate
+to Lean's infinite zeta sums.
