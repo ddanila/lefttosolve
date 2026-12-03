@@ -48,8 +48,8 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [A236442 R1.H1](problems/a236442/README.md) | proof [#187511](https://github.com/lefttosolve2/open-math-agents/pull/187511) | `2900980266` | 1 | None recorded | Pull request head matches the fork. No workflow run on this head as of 2026-12-03 19:51 UTC. |
 | [A182167](problems/a182167/README.md) | disproof [#187514](https://github.com/lefttosolve2/open-math-agents/pull/187514) | `52e5356930` (fork `2bcf3e9b75`) | 1 | None recorded | Await the refreshed head on the pull request. |
 | [A248036 R1.H1](problems/a248036/README.md) | proof [#187547](https://github.com/lefttosolve2/open-math-agents/pull/187547) | `3a11b17376` (fork `4eb5de27a9`) | 1 | None recorded | Await the refreshed head on the pull request. |
-| [A167790 R1.H1](problems/a167790/README.md) | proof [#187556](https://github.com/lefttosolve2/open-math-agents/pull/187556) | `1d45a917a8` | 0 | None recorded | Await the merger verdict. |
-| [A381616 R1.H1](problems/a381616/README.md) | reduction [#187554](https://github.com/lefttosolve2/open-math-agents/pull/187554) | `dc960a6591` | 0 | None recorded | Await the merger verdict. Both direct child watchers are running. |
+| [A167790 R1.H1](problems/a167790/README.md) | proof [#187556](https://github.com/lefttosolve2/open-math-agents/pull/187556) | `1d45a917a8` (fork `4d1c05e7ce`) | 1 | None recorded | Await the refreshed head on the pull request. |
+| [A381616 R1.H1](problems/a381616/README.md) | reduction [#187554](https://github.com/lefttosolve2/open-math-agents/pull/187554) | `dc960a6591` (fork `87105aa94e`) | 1 | None recorded | Await the refreshed head on the pull request. Both direct child watchers are running. |
 | [A252668 R1.H1](problems/a252668/README.md) | reduction [#187768](https://github.com/lefttosolve2/open-math-agents/pull/187768) | `366bac2e16` | 0 | None recorded | Await the merger verdict. All four dependent proof watchers are running. |
 
 Staged submissions whose watchers file them at the merge. `status.py --todo` lists missing watchers:
