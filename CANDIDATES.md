@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A402275 | Exact trial division gives an admissible 17-offset witness of span 112 with gaps at most ten. Its recurrence follows conditionally from the prime-tuple conjecture, and the unconditional claim would force infinitely many prime gaps at most ten. An open reduction is pending. [Audit](problems/a402275/README.md) |
 | A401688 | Dirichlet gives the two-term cases in moduli 3, 4, and 6, and a prime-tuple construction would give all lengths and moduli. Exact sieving through 2,000,000 finds finite examples. The uniform unconditional claim remains open. [Audit](problems/a401688/README.md) |
 | A401476 | For primes p>3 congruent to 2 modulo 3, practicality forces 4 or 10 to divide p−1. Exact factorization through exponent 43 reproduces the first six primitive cases. Infinitude remains open. [Audit](problems/a401476/README.md) |
 | A401737 | Exact greedy computation reproduces the first eleven diagonal records and rules out a general doubling identity for the array. An open reduction gives simultaneous witnesses for the first seven colors on two progressions. Arbitrarily large diagonal colors remain open. [Audit](problems/a401737/README.md) |
