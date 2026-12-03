@@ -47,6 +47,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [A179481 R1.H1](problems/a179481/README.md) | proof [#187513](https://github.com/lefttosolve2/open-math-agents/pull/187513) | `29a8b6c23f` | 0 | None recorded | Await the merger verdict. |
 | [A236442 R1.H1](problems/a236442/README.md) | proof [#187511](https://github.com/lefttosolve2/open-math-agents/pull/187511) | `cfc1ac7c09` | 0 | None recorded | Await the merger verdict. |
 | [A182167](problems/a182167/README.md) | disproof [#187514](https://github.com/lefttosolve2/open-math-agents/pull/187514) | `52e5356930` | 0 | None recorded | Await the merger verdict. |
+| [A167790 R1.H1](problems/a167790/README.md) | proof [#187556](https://github.com/lefttosolve2/open-math-agents/pull/187556) | `1d45a917a8` | 0 | None recorded | Await the merger verdict. |
 
 Staged submissions whose watchers file them at the merge. `status.py --todo` lists missing watchers:
 
@@ -77,7 +78,6 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 | Problem | Proof | On `main` | Fork branch | Notes |
 | --- | --- | --- | --- | --- |
 | `oeis-a248036.R1.H1` | [`proofs/oeis-a248036.R1.H1.lean`](proofs/oeis-a248036.R1.H1.lean) | reduction #140598 | `oma/oeis-a248036.R1.H1` at `3a11b17376` | [Checker and watcher notes](problems/a248036/README.md) |
-| `oeis-a167790.R1.H1` | [`proofs/oeis-a167790.R1.H1.lean`](proofs/oeis-a167790.R1.H1.lean) | reduction #137940 | `oma/oeis-a167790.R1.H1-proof` at `1d45a917a8` | [Checker notes](problems/a167790/README.md) |
 | `oeis-a252668.R1.H1.R1` | [Four-range reduction](reductions/oeis-a252668.R1.H1.R1.lean) | reduction #140718 | `oma/oeis-a252668.R1.H1.R1-reduction` at `366bac2e16` | Watcher running. All four proof files are accepted locally. |
 | `oeis-a381616.R1.H1.R1` | [Prefix reduction](reductions/oeis-a381616.R1.H1.R1.lean) | reduction #140653 | `oma/oeis-a381616.R1.H1.R1-reduction` at `dc960a6591` | Official checker accepted the root. GitHub rate-limited pull request creation, and the watcher is retrying. All eight child proofs passed capped Lean checks. |
 
