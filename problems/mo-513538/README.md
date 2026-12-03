@@ -18,9 +18,9 @@ class.
 ## Finite amalgamation
 
 Rename the two finite grounds so they overlap exactly in the common
-anchor (S). Keep both families and add the union of their grounds
-as the new ground. The two traces on (S) coincide. A mixed intersection
-(X \cap Y) equals ((X \cap S) \cap (Y \cap S)), so belongs to the
+anchor `S`. Keep both families and add the union of their grounds
+as the new ground. The two traces on `S` coincide. A mixed intersection
+`X ∩ Y` equals `(X ∩ S) ∩ (Y ∩ S)`, so belongs to the
 common trace. A member of either family contained in the opposite
 ground is already in that trace. Thus both old principal families
 remain unchanged.
@@ -33,6 +33,10 @@ of either ground and moved the remaining points of the second ground
 outside the first. Each constructed union was closed under
 intersection and induced the two original families on their grounds.
 Relabeling makes a separate enumeration of anchor bijections unnecessary.
+
+[FiniteAmalgam.lean](FiniteAmalgam.lean) checks the finite construction
+and both principal-family preservation lemmas against the merged
+statement module.
 
 ## Route to the merged target
 

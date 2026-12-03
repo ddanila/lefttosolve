@@ -8,7 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| [MO 513538](problems/mo-513538/README.md) | Universal homogeneous intersection-closed family of finite sets | 2026-12-03 05:28 | Amalgamate over the common anchor, enumerate finite extensions in a cofinal chain, then use back-and-forth | Medium |
+| *(empty)* | | | | |
 
 While this table is empty, screening is the next task ([GOAL.md](GOAL.md), "Picking a problem"). Do not start a parked problem or a dropped lead instead.
 

@@ -41,7 +41,7 @@ The checker accepted the [A335319 H1 proof](proofs/oeis-a335319.R1.H1.lean) agai
 
 ## In progress
 
-No active proof implementation.
+**MO 513538 — construct the universal homogeneous intersection-closed family.** Started: 2026-12-03 05:29 UTC. Box ends: 2026-12-04 05:29 UTC. Half-time answer: the finite gluing rule gives a route via a cofinal chain and back-and-forth. [Notes](problems/mo-513538/README.md).
 
 Use this form for the one problem in progress:
 
