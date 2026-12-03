@@ -30,3 +30,24 @@ cross-checked against the alternating sum from the merged statement.
 The remaining obstacle is to show that least-width witnesses always
 meet the covering condition and that the inequality `m ≤ s` excludes
 all other least witnesses. [OEIS entry](https://oeis.org/A250070)
+
+## Least unimodal witness
+
+When `m ≤ s`, oddness gives `m+1 ≤ s), so the triangular number
+`m*(m+1)/2` is at most `k`. All divisors of `m` then occur
+by the last leg in the first half, and no negative step occurs there.
+Consequently a unimodal profile has maximum width exactly `τ(m)`.
+
+For a prescribed width `w`, let `m_w` be the smallest odd integer
+with exactly `w` divisors. This exists because `3^(w-1)` has that
+divisor count. The least unimodal witness at width `w` is
+`m_w * 2^floor(log₂ m_w)`. Indeed, for odd `m), the smallest
+allowed threshold `s` is the least power of two greater than `m`,
+and `m * 2^floor(log₂ m)` is strictly increasing with odd `m`.
+Thus the unimodality clause reduces to comparing this explicit
+witness with the unrestricted least witness.
+
+An odd-divisor sieve through `3^12` located `m_w` for widths 1
+through 16. The least unimodal witnesses equal the unrestricted
+ones exactly at 1, 2 and 4 over this range. At width 16 the two
+witnesses are 483,840 and 83,160, respectively.
