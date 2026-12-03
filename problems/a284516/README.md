@@ -2731,3 +2731,27 @@ and final inclusion with the original verifier. Lean
 checked the end-to-end soundness theorem using standard
 axioms. The concrete acceptance proof for the reachable
 domain is still open.
+
+Compiled Lean accepted the complete existing
+`reachable.bin` certificate with `checkTablesCompactSweep`
+in 38.90 seconds at 58,784 KiB peak RSS. The full concrete
+kernel check remains open.
+
+The capped kernel profiling isolated the initial seed
+operation from the first digit pull. With the full literal
+table, even seeding and looking up the zero context
+exhausted two million `cbv` steps. Starting with an empty
+row index gave the same outcome, at 2,680,528 KiB peak
+RSS. A separate compaction of just the initial domain
+also exhausted the same step count. The first-digit
+benchmark therefore includes substantial work before the
+predecessor traversal.
+
+A native replay tested compacting after a digit only once
+the table exceeded a threshold, while still compacting
+at each round boundary. At 60,000 rows, full inclusion
+passed with the same 96,699-row peak as unconditional
+per-digit compaction. The number of compactions fell from
+375 to 155, and the total rows copied fell from 16,513,437
+to 8,160,585. These are native measurements on the
+existing certificate.
