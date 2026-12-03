@@ -28,3 +28,13 @@ lemmas. Its existing certificate concerns a different predicate. Reuse
 the sieve with its credit and prove an exact count bridge for A350400's
 filter. Benchmark witness batches using packed chunks of the sieve
 before assembling the full submission.
+
+Lean checked the [sieve and count bridge](sieve.lean.in) against the
+merged statement and reduction. The bridge identifies the executable
+count with `b k` and permits splitting the scan into consecutive
+intervals. With the full 190,861-bit sieve, kernel replay checked
+1,024 and 8,192 consecutive inputs near the middle of the largest
+witness. The scopes took 5.562 and 6.536 seconds and peaked at
+792.3 MiB and 1.1 GiB, including imports and the soundness proof.
+A complete check of the largest witness using 8,192-input blocks
+is running in `LargestCountSmoke.lean`.
