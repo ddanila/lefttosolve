@@ -43,7 +43,7 @@ through `B_128` to the zeta sum. All explicit terms are rational.
 The integral remainder has absolute value at most
 `|B_128| * (s)_(127) / (128! * N^(s+127))`, where
 `(s)_(127)` is the rising factorial. This follows by bounding the
-periodic Bernoulli polynomial by `|B_128|) using its cosine series,
+periodic Bernoulli polynomial by `|B_128|` using its cosine series,
 then integrating the absolute 128th derivative of `x^-s`.
 [NIST Euler–Maclaurin formula](https://dlmf.nist.gov/25.2) · [Bernoulli Fourier series](https://dlmf.nist.gov/24.8)
 
