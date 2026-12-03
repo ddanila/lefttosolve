@@ -2506,3 +2506,15 @@ including its axiom audit. The integrated reset-only draft with
 the forced policy and initial-state proof is 469,355 bytes.
 Kernel runs are in progress. Adding all existing recurrence
 modules to that draft would still exceed 512 KiB.
+
+The recurrence reduction has a standalone Lean check.
+Starting from the elaborated dependencies of
+`PackedCoverage.corrected_main_of_reset_words`, retaining
+the needed declarations produced a 108,465-byte file.
+It compiled in 9.07 seconds at 2,059,416 KiB RSS and uses
+only `propext`, `Classical.choice`, and `Quot.sound`.
+This checks the implication from `ResetWords` to existence
+and coverage of the earliest sequence with the corrected
+term boundary. The reduction can be checked separately
+from the concrete reset certificate. The concrete
+full-domain kernel policy check remains open.

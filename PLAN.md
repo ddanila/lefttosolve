@@ -35,7 +35,7 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 
 ## In progress
 
-**A284516.** The kernel checks literal-slot closure for all ten digits across separate modules. The packed reset-only draft fits under 512 KiB. Single-file verification of the packed closure and concrete policy coverage remains open. Started: 2026-12-02 14:20 UTC. Box ends: 2026-12-03 14:20 UTC. [Notes](problems/a284516/README.md).
+**A284516.** The kernel checks closure for all ten digits across separate modules, and compiled Lean checks the full policy. The standalone reduction from `ResetWords` to corrected coverage passes in Lean. Kernel verification of the concrete full-domain policy remains open. Started: 2026-12-02 14:20 UTC. Box ends: 2026-12-03 14:20 UTC. [Notes](problems/a284516/README.md).
 
 Use this form for the one problem in progress:
 
