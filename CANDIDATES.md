@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A323831 | Exact iteration reaches 0, 1, or 5 from every start through 100,000. The [merged reduction](https://github.com/lefttosolve2/open-math-agents/pull/69556) proves a deletion occurs within 21 doublings and reduces the full claim to boundedness of the sampled orbits and ruling out cycles above 100. The boundedness step [has an open PR](https://github.com/lefttosolve2/open-math-agents/pull/125139), and no uniform cycle exclusion was found. [OEIS](https://oeis.org/A323831) |
 | A359009 | The four-part statement still needs uniform exclusions of disjoint-support digons and a proof of the odd-order crossing assertion. The rational checks and angular bounds cover finite orders or restrict possible supports. [Audit](problems/a359009/README.md) |
 | A309387, A309389 | The shared conjecture needs uniform exclusion of blocking multiples for all sufficiently large scaling primes. The published partial theorem covers primes below twice the scaling prime, and the exact scans find misses beyond that range. No route to the uniform exclusion is known. [Audit](problems/a309389/README.md) |
 | A085929 | Infinitely many adjacent equal prime signatures follow from the published three-form sieve theorem. For every exponent at least three, the construction gives a shared signature with that maximum. [Audit and proof](problems/a085929/README.md) |
