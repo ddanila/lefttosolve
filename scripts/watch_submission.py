@@ -396,7 +396,13 @@ class Watcher:
             return None
         if result.returncode:
             return None
-        matches = [pr['number'] for pr in json.loads(result.stdout) if pr['head']['sha'] == head]
+        try:
+            requests = json.loads(result.stdout)
+        except json.JSONDecodeError:
+            return None
+        if not isinstance(requests, list):
+            return None
+        matches = [pr['number'] for pr in requests if pr['head']['sha'] == head]
         return matches[0] if len(matches) == 1 else None
 
     def create_pr(self, branch, head, title, body_path, attempts=40, pause=90):
