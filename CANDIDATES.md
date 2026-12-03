@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A275297 | Exact counts through 20,000 reproduce all 22 proposed singleton exceptions and have no zeroes. A scaling injection propagates lower bounds to multiples by powers of 4096. Uniform coverage remains open and a reduction PR is pending. [Audit](problems/a275297/README.md) |
 | A237123 | Exact subset-sum checks through 100,000 show a missing total as high as 70,639 even for two summands. Eventual coverage, or infinitely many omissions for a fixed number of summands, remains open. [Audit](problems/a237123/README.md) |
 | A339579 | Unboundedness is equivalent to arbitrarily long first-kind Cunningham chains. The least index exists for every positive input by a Fermat congruence, and exact trial division through 10,000 gives maximum 6. [Audit](problems/a339579/README.md) |
 | A300356 | Exact counts through 1,000 satisfy both claims. A scaling bijection reduces multiples of eight, leaving the uniform existence and uniqueness restrictions at 2-adic valuations zero through two open. [Audit](problems/a300356/README.md) |
