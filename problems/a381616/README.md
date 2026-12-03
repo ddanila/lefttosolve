@@ -238,3 +238,16 @@ and that selecting the least eligible value across the queues is
 the greedy step. It also checks that deferral and selection preserve
 deadline coverage. The executable Lean runner still uses the single
 queue. The three-queue runner and its kernel benchmark remain open.
+
+The executable Lean runner now uses the three residue queues.
+Lean verifies both branches of a step and the bounded replay
+invariant. An exploratory run with fuel 50,579 matched all 12,110
+terms exactly. Ten computed checkpoints of 50 actions each reached
+term 232 in 38.68 seconds at 7,314,708 KiB peak RSS, with only the
+standard Lean axioms.
+
+The complete `--computed --lanes --depth 16 --chunk 50 --count 1012
+--witnesses` assembly is 344,268 bytes and passed the platform
+linter. The 30-minute capped checker was started as
+`lts-a381616-lanes-kernel.service`. That run still needs to
+establish the full replay within the checker limits.

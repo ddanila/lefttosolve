@@ -136,6 +136,49 @@ theorem sound{checkpoint} : state{checkpoint}.Sound {depth} {limit} {new_index} 
             break
 
 
+def lane_checkpoint_terms(depth, limit, chunk, count):
+    """Simulate the residue queues and report the terms added per checkpoint."""
+    width = 1 << depth
+    divisors = factor_table(2 * width)
+    last = [0] * (2 * width + 1)
+    queues = [Tree(), Tree(), Tree()]
+    lanes = ((2, lambda i: 2 * (i + 1)), (3, lambda i: 6 * i + 3),
+             (0, lambda i: 3 * i + i % 2 + 1))
+    tick = 0
+    for checkpoint in range(1, count + 1):
+        terms = []
+        start = tick
+        for _ in range(chunk):
+            if tick == limit:
+                break
+            candidates = []
+            for lane, (prime, value_at) in enumerate(lanes):
+                index = queues[lane].first(width, tick)
+                value = value_at(index)
+                if index < width and value <= 2 * width and (not last[prime] or last[prime] + value <= tick):
+                    candidates.append((value, lane, index))
+            if not candidates:
+                break
+            value, lane, index = min(candidates)
+            rest, factors = value, []
+            while rest > 1:
+                prime = divisors[rest]
+                factors.append(prime)
+                if last[prime] and tick < last[prime] + value:
+                    queues[lane] = queues[lane].write(width, index, last[prime] + value)
+                    break
+                rest //= prime
+            else:
+                tick += 1
+                terms.append(value)
+                queues[lane] = queues[lane].write(width, index, limit)
+                for prime in factors:
+                    last[prime] = tick
+        yield checkpoint, start, terms
+        if tick == limit:
+            break
+
+
 def reduce_checkpoint(depth, limit, chunk, prior, subchunk):
     if subchunk is None or chunk <= subchunk:
         return '  conv_lhs => cbv\n'
@@ -154,20 +197,23 @@ def reduce_checkpoint(depth, limit, chunk, prior, subchunk):
     return '\n'.join([*steps, '    cbv', ''])
 
 
-def generate_computed(depth, limit, chunk, count, subchunk=None):
+def generate_computed(depth, limit, chunk, count, subchunk=None, lanes=False):
     """Emit checkpoint commands that normalize their states in Lean."""
+    state = 'LaneReplayState' if lanes else 'ReplayState'
+    checkpoint_type = 'ComputedLaneCheckpoint' if lanes else 'ComputedCheckpoint'
+    initial_sound = 'LaneReplayState.initial_sound' if lanes else 'initial_sound'
     yield f"""
 open A381616Certificate
-def initialCheckpoint : ℕ × ReplayState := (0, ReplayState.initial)
+def initialCheckpoint : ℕ × {state} := (0, {state}.initial)
 theorem sound0 : initialCheckpoint.2.Sound {depth} {limit} initialCheckpoint.1 :=
-  initial_sound _ _
+  {initial_sound} _ _
 """
     prior = 'initialCheckpoint'
     for i in range(1, count + 1):
         yield f"""
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 10000 in
-def checkpoint{i} : ComputedCheckpoint {depth} {limit} {chunk} {prior} := by
+def checkpoint{i} : {checkpoint_type} {depth} {limit} {chunk} {prior} := by
   refine ⟨?_, ?_⟩
   swap
 {reduce_checkpoint(depth, limit, chunk, prior, subchunk)}theorem sound{i} : checkpoint{i}.Valid := checkpoint{i}.sound sound{i - 1}
@@ -180,11 +226,12 @@ def witness_rows():
     return [tuple(map(int, row.split())) for row in table.splitlines()]
 
 
-def witness_checkpoints(depth, limit, chunk, count):
+def witness_checkpoints(depth, limit, chunk, count, lanes=False):
     pending = {length: start + length for length, start, _ in witness_rows()}
     sources = {}
     history = []
-    for checkpoint, tick, terms, *_ in replay_checkpoints(depth, limit, chunk, count):
+    simulate = lane_checkpoint_terms if lanes else replay_checkpoints
+    for checkpoint, tick, terms, *_ in simulate(depth, limit, chunk, count):
         history.extend(terms)
         for length, end in list(pending.items()):
             if end <= tick + len(terms):
@@ -299,6 +346,7 @@ if __name__ == '__main__':
     parser.add_argument('--depth', type=int, default=17)
     parser.add_argument('--limit', type=int, default=12110)
     parser.add_argument('--chunk', type=int, default=100)
+    parser.add_argument('--lanes', action='store_true', help='use residue queues in computed checkpoints')
     parser.add_argument('--subchunk', type=int, help='bound each reduction within a computed checkpoint')
     parser.add_argument('--count', type=int, default=2)
     parser.add_argument('--witnesses', action='store_true', help='append the H1 witness proof after computed checkpoints')
@@ -306,6 +354,8 @@ if __name__ == '__main__':
     mode.add_argument('--computed', action='store_true', help='normalize checkpoints inside Lean')
     mode.add_argument('--packed', action='store_true', help='emit compressed patch data as JSON')
     args = parser.parse_args()
+    if args.lanes and (not args.computed or args.subchunk is not None):
+        parser.error('--lanes requires --computed and does not support --subchunk')
     if args.subchunk is not None and (not args.computed or args.subchunk <= 0):
         parser.error('--subchunk requires --computed and a positive size')
     if args.witnesses and not args.computed:
@@ -320,9 +370,9 @@ if __name__ == '__main__':
     with args.output.open('w') as stream:
         stream.write(base)
         if args.computed:
-            stream.writelines(generate_computed(args.depth, args.limit, args.chunk, args.count, args.subchunk))
+            stream.writelines(generate_computed(args.depth, args.limit, args.chunk, args.count, args.subchunk, args.lanes))
         else:
             stream.writelines(generate(args.depth, args.limit, args.chunk, args.count))
         if args.witnesses:
-            sources = witness_checkpoints(args.depth, args.limit, args.chunk, args.count)
+            sources = witness_checkpoints(args.depth, args.limit, args.chunk, args.count, args.lanes)
             stream.writelines(generate_witnesses(sources))

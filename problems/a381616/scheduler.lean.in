@@ -867,6 +867,252 @@ theorem LaneCoverage.take {depth limit : ℕ} {history : List ℕ} {trees : Resi
   · rw [Function.update_of_ne hl]
     exact old.elim (fun used => Or.inl (List.mem_cons_of_mem _ used)) (fun blocked => Or.inr (blocked.cons _))
 
+structure LaneTrees where
+  evens : DeadlineTree
+  oddMultiples : DeadlineTree
+  coprime : DeadlineTree
+
+def LaneTrees.get (trees : LaneTrees) : ResidueLane → DeadlineTree
+  | .even => trees.evens
+  | .oddMultipleOfThree => trees.oddMultiples
+  | .coprimeToSix => trees.coprime
+
+def LaneTrees.initial : LaneTrees := ⟨.uniform 0, .uniform 0, .uniform 0⟩
+
+def LaneTrees.set (trees : LaneTrees) (lane : ResidueLane) (tree : DeadlineTree) : LaneTrees :=
+  match lane with
+  | .even => { trees with evens := tree }
+  | .oddMultipleOfThree => { trees with oddMultiples := tree }
+  | .coprimeToSix => { trees with coprime := tree }
+
+theorem LaneTrees.get_set (trees : LaneTrees) (lane : ResidueLane) (tree : DeadlineTree) :
+    (trees.set lane tree).get = Function.update trees.get lane tree := by
+  funext k
+  cases lane <;> cases k <;> simp [LaneTrees.set, LaneTrees.get, Function.update]
+
+def LaneTrees.headIndex (trees : LaneTrees) (depth time : ℕ) (last : ℕ → ℕ)
+    (lane : ResidueLane) : ℕ :=
+  laneFirst depth time (lane.lastPosition last) (trees.get lane) lane.value
+
+def LaneTrees.pick (trees : LaneTrees) (depth time : ℕ) (last : ℕ → ℕ) : ResidueLane × ℕ :=
+  let twice := trees.headIndex depth time last .even
+  let thrice := trees.headIndex depth time last .oddMultipleOfThree
+  let rest := trees.headIndex depth time last .coprimeToSix
+  let a := ResidueLane.even.value twice
+  let b := ResidueLane.oddMultipleOfThree.value thrice
+  let c := ResidueLane.coprimeToSix.value rest
+  if a ≤ b ∧ a ≤ c then (.even, twice)
+  else if b ≤ c then (.oddMultipleOfThree, thrice)
+  else (.coprimeToSix, rest)
+
+theorem LaneTrees.pick_spec (trees : LaneTrees) (depth time : ℕ) (last : ℕ → ℕ) :
+    let pick := trees.pick depth time last
+    pick.2 = trees.headIndex depth time last pick.1 ∧
+      ∀ (lane : ResidueLane), pick.1.value pick.2 ≤ lane.value (trees.headIndex depth time last lane) := by
+  unfold pick
+  dsimp only
+  split
+  · rename_i h
+    refine ⟨rfl, ?_⟩
+    intro lane
+    cases lane <;> dsimp only
+    · exact le_rfl
+    · exact h.1
+    · exact h.2
+  · rename_i h
+    split
+    · rename_i hbc
+      refine ⟨rfl, ?_⟩
+      intro lane
+      cases lane <;> dsimp only
+      · omega
+      · exact le_rfl
+      · exact hbc
+    · rename_i hbc
+      refine ⟨rfl, ?_⟩
+      intro lane
+      cases lane <;> dsimp only
+      · omega
+      · omega
+      · exact le_rfl
+
+def LaneValid (depth limit : ℕ) (history : List ℕ) (trees : LaneTrees) : Prop :=
+  (∀ lane, (trees.get lane).Valid depth) ∧ LaneCoverage depth history trees.get ∧
+  ∀ (lane : ResidueLane) i, i < 2 ^ depth → lane.value i ∈ history →
+    limit ≤ (trees.get lane).lookup depth i
+
+theorem LaneValid.initial (depth limit : ℕ) : LaneValid depth limit [] LaneTrees.initial := by
+  refine ⟨?_, ?_, by simp⟩
+  · intro lane
+    cases lane <;> cases depth <;> trivial
+  · intro lane i hi
+    right
+    intro newer ht
+    cases lane <;> cases depth <;> simp [LaneTrees.initial, LaneTrees.get, DeadlineTree.lookup] at ht
+
+theorem LaneValid.defer {depth limit i deadline : ℕ} {history : List ℕ} {trees : LaneTrees}
+    (valid : LaneValid depth limit history trees) (lane : ResidueLane) (inside : i < 2 ^ depth)
+    (unused : lane.value i ∉ history) (blocked : BlockedUntil history (lane.value i) deadline) :
+    LaneValid depth limit history (trees.set lane ((trees.get lane).set depth i deadline)) := by
+  unfold LaneValid
+  rw [LaneTrees.get_set]
+  refine ⟨?_, valid.2.1.defer lane inside blocked, ?_⟩
+  · intro l
+    by_cases h : l = lane
+    · subst l
+      simpa only [Function.update_self] using DeadlineTree.valid_set (valid.1 lane) i deadline
+    · simpa only [Function.update_of_ne h] using valid.1 l
+  · intro l j hj used
+    by_cases hl : l = lane
+    · subst l
+      rw [Function.update_self, DeadlineTree.lookup_set _ inside hj]
+      have he : j ≠ i := fun h => unused (h ▸ used)
+      simpa only [if_neg he] using valid.2.2 lane j hj used
+    · simpa only [Function.update_of_ne hl] using valid.2.2 l j hj used
+
+theorem LaneValid.take {depth limit i : ℕ} {history : List ℕ} {trees : LaneTrees}
+    (valid : LaneValid depth limit history trees) (lane : ResidueLane) (inside : i < 2 ^ depth) :
+    LaneValid depth limit (lane.value i :: history) (trees.set lane ((trees.get lane).set depth i limit)) := by
+  unfold LaneValid
+  rw [LaneTrees.get_set]
+  refine ⟨?_, valid.2.1.take lane inside, ?_⟩
+  · intro l
+    by_cases h : l = lane
+    · subst l
+      simpa only [Function.update_self] using DeadlineTree.valid_set (valid.1 lane) i limit
+    · simpa only [Function.update_of_ne h] using valid.1 l
+  · intro l j hj used
+    rcases List.mem_cons.mp used with eq | old
+    · obtain ⟨rfl, rfl⟩ := ResidueLane.value_inj eq
+      rw [Function.update_self, DeadlineTree.lookup_set _ inside hj, if_pos rfl]
+    · by_cases hl : l = lane
+      · subst l
+        rw [Function.update_self, DeadlineTree.lookup_set _ inside hj]
+        split
+        · exact le_rfl
+        · exact valid.2.2 lane j hj old
+      · simpa only [Function.update_of_ne hl] using valid.2.2 l j hj old
+
+theorem LaneValid.unused {depth limit : ℕ} {history : List ℕ} {trees : LaneTrees} {last : ℕ → ℕ}
+    (valid : LaneValid depth limit history trees) (ht : history.length < limit)
+    (lane : ResidueLane) (h : trees.headIndex depth history.length last lane < 2 ^ depth) :
+    lane.value (trees.headIndex depth history.length last lane) ∉ history := by
+  intro used
+  have hd := valid.2.2 lane _ h used
+  have hr := (laneFirst_ready (valid.1 lane) h).1
+  unfold LaneTrees.headIndex at hd
+  omega
+
+structure LaneReplayState where
+  history : List ℕ
+  queues : LaneTrees
+  lastPositions : DeadlineTree
+
+def LaneReplayState.initial : LaneReplayState := ⟨[], LaneTrees.initial, .uniform 0⟩
+
+def LaneReplayState.Sound (depth limit n : ℕ) (state : LaneReplayState) : Prop :=
+  state.history = build n ∧ LaneValid depth limit state.history state.queues ∧
+  LastFactors state.history (lastAt (depth + 1) state.lastPositions)
+
+theorem LaneReplayState.initial_sound (depth limit : ℕ) :
+    LaneReplayState.initial.Sound depth limit 0 :=
+  ⟨rfl, LaneValid.initial depth limit, (A381616Certificate.initial_sound (depth + 1) limit).2.2⟩
+
+def LaneReplayState.step (depth limit : ℕ) (factor : ℕ → List ℕ) (time : ℕ)
+    (state : LaneReplayState) : Option (Bool × LaneReplayState) :=
+  let last := lastAt (depth + 1) state.lastPositions
+  let chosen := state.queues.pick depth time last
+  let lane := chosen.1
+  let i := chosen.2
+  let m := lane.value i
+  if i < 2 ^ depth ∧ m ≤ 2 ^ (depth + 1) then
+    let tree := state.queues.get lane
+    match candidateBlocker last time m factor with
+    | some p =>
+      some (false, { state with queues := state.queues.set lane (tree.set depth i (last p + m)) })
+    | none =>
+      some (true, ⟨m :: state.history, state.queues.set lane (tree.set depth i limit),
+        writeFactors (depth + 1) (time + 1) (factor m) state.lastPositions⟩)
+  else none
+
+theorem LaneReplayState.step_sound {depth limit n : ℕ} {factor : ℕ → List ℕ}
+    {state next : LaneReplayState} {taken : Bool} (sound : state.Sound depth limit n)
+    (ht : n < limit) (hf : ∀ m, 0 < m → m ≤ 2 ^ (depth + 1) → Factors m (factor m))
+    (step : state.step depth limit factor n = some (taken, next)) :
+    next.Sound depth limit (if taken then n + 1 else n) := by
+  obtain ⟨history, valid, lastValid⟩ := sound
+  have hlen : state.history.length = n := history ▸ build_length n
+  let last := lastAt (depth + 1) state.lastPositions
+  let chosen := state.queues.pick depth state.history.length last
+  let lane := chosen.1
+  let i := chosen.2
+  let m := lane.value i
+  have spec := state.queues.pick_spec depth state.history.length last
+  have head : i = state.queues.headIndex depth state.history.length last lane := spec.1
+  have hs : state.step depth limit factor state.history.length = some (taken, next) := by
+    simpa only [hlen] using step
+  unfold LaneReplayState.step at hs
+  dsimp only at hs
+  change (if i < 2 ^ depth ∧ m ≤ 2 ^ (depth + 1) then _ else none) = some (taken, next) at hs
+  split at hs
+  · rename_i hbounds
+    have positive : 0 < m := by
+      change 0 < lane.value i
+      cases lane <;> simp [ResidueLane.value]
+    have factors := hf m positive hbounds.2
+    have unused : m ∉ state.history := by
+      have hh := valid.unused (last := last) (hlen.symm ▸ ht) lane (head ▸ hbounds.1)
+      simpa only [m, ← head] using hh
+    split at hs
+    · rename_i p hp
+      cases hs
+      exact ⟨history, valid.defer lane hbounds.1 unused (blocked_of_candidateBlocker lastValid factors hp),
+        lastValid⟩
+    · rename_i hp
+      cases hs
+      have eligible := eligible_of_no_blocker lastValid factors positive unused (candidateBlocker_none hp)
+      have least : ∀ (l : ResidueLane), m ≤ l.value
+          (laneFirst depth state.history.length (l.lastPosition last) (state.queues.get l) l.value) :=
+        spec.2
+      have greedy : build (n + 1) = m :: state.history := by
+        rw [history] at eligible lastValid valid least ⊢
+        exact build_succ_of_lanes eligible hbounds.2 lastValid valid.1 valid.2.1 least
+      refine ⟨greedy.symm, valid.take lane hbounds.1, ?_⟩
+      have bounds : ∀ q ∈ factor m, 0 < q ∧ q ≤ 2 ^ (depth + 1) := by
+        intro q hq
+        have prime := factors.2 q hq
+        exact ⟨prime.pos, (Nat.le_of_dvd positive ((factors.mem_iff prime).mp hq)).trans hbounds.2⟩
+      have he := funext (lastAt_writeFactors (position := state.history.length + 1)
+        state.lastPositions bounds)
+      exact he ▸ lastFactors_mark lastValid factors
+  · simp at hs
+
+def LaneReplayState.run (depth limit : ℕ) (factor : ℕ → List ℕ) :
+    ℕ → ℕ → LaneReplayState → ℕ × LaneReplayState
+  | 0, n, state => (n, state)
+  | fuel + 1, n, state =>
+    if n < limit then
+      match state.step depth limit factor n with
+      | none => (n, state)
+      | some (taken, next) => run depth limit factor fuel (if taken then n + 1 else n) next
+    else (n, state)
+
+theorem LaneReplayState.run_sound {depth limit : ℕ} {factor : ℕ → List ℕ}
+    (hf : ∀ m, 0 < m → m ≤ 2 ^ (depth + 1) → Factors m (factor m))
+    (fuel n : ℕ) (state : LaneReplayState) (sound : state.Sound depth limit n) :
+    let result := state.run depth limit factor fuel n
+    result.2.Sound depth limit result.1 := by
+  induction fuel generalizing n state with
+  | zero => exact sound
+  | succ fuel ih =>
+    simp only [run]
+    split
+    · rename_i ht
+      split
+      · exact sound
+      · exact ih _ _ (step_sound sound ht hf (by assumption))
+    · exact sound
+
 theorem factors_primeFactorsList {m : ℕ} (hm : 0 < m) : Factors m m.primeFactorsList :=
   ⟨Nat.prod_primeFactorsList hm.ne', fun _ => Nat.prime_of_mem_primeFactorsList⟩
 
@@ -929,6 +1175,23 @@ theorem ReplayState.checkpoint {depth limit fuel n nextIndex : ℕ} {factor : �
     (computed : state.run depth limit factor fuel n = (nextIndex, next)) :
     next.Sound depth limit nextIndex := by
   simpa only [computed] using run_sound hf fuel n state sound
+
+def ComputedLaneCheckpoint (depth limit fuel : ℕ) (prior : ℕ × LaneReplayState) :=
+  { next : ℕ × LaneReplayState //
+    prior.2.run depth limit Nat.primeFactorsList fuel prior.1 = next }
+
+def ComputedLaneCheckpoint.Valid {depth limit fuel : ℕ} {prior : ℕ × LaneReplayState}
+    (checked : ComputedLaneCheckpoint depth limit fuel prior) : Prop :=
+  checked.val.2.Sound depth limit checked.val.1
+
+theorem ComputedLaneCheckpoint.sound {depth limit fuel : ℕ} {prior : ℕ × LaneReplayState}
+    (checked : ComputedLaneCheckpoint depth limit fuel prior)
+    (previous : prior.2.Sound depth limit prior.1) : checked.Valid := by
+  obtain ⟨⟨index, state⟩, h⟩ := checked
+  have sound := LaneReplayState.run_sound (fun _ hm _ => factors_primeFactorsList hm)
+    fuel prior.1 prior.2 previous
+  change state.Sound depth limit index
+  simpa only [h] using sound
 
 /-- A concrete next state paired with a kernel-checked reduction from its predecessor. -/
 def ComputedCheckpoint (depth limit fuel : ℕ) (prior : ℕ × ReplayState) :=
