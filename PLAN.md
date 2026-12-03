@@ -45,6 +45,10 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 | A350400 H3 half 2 | [Accepted locally](proofs/oeis-a350400.R1.H1.R1.H3.R1.H2.lean) | Half-range reduction `oeis-a350400.R1.H1.R1.H3.R1` |
 | A350400 H4 half 1 | [Accepted locally](proofs/oeis-a350400.R1.H1.R1.H4.R1.H1.lean) | Half-range reduction `oeis-a350400.R1.H1.R1.H4.R1` |
 | A350400 H4 half 2 | [Accepted locally](proofs/oeis-a350400.R1.H1.R1.H4.R1.H2.lean) | Half-range reduction `oeis-a350400.R1.H1.R1.H4.R1` |
+| A252668 range 1 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H1.lean) | Four-range reduction `oeis-a252668.R1.H1.R1` |
+| A252668 range 2 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H2.lean) | Four-range reduction `oeis-a252668.R1.H1.R1` |
+| A252668 range 3 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H3.lean) | Four-range reduction `oeis-a252668.R1.H1.R1` |
+| A252668 range 4 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H4.lean) | Four-range reduction `oeis-a252668.R1.H1.R1` |
 
 ## Checked, not filed
 
@@ -71,10 +75,11 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 | `oeis-a237612.R1.H1` | [`proofs/oeis-a237612.R1.H1.lean`](proofs/oeis-a237612.R1.H1.lean) | reduction #139413 | `oma/oeis-a237612.R1.H1-proof` at `66962b9aa2` | [Checker notes](problems/a237612/README.md) |
 | `oeis-a236442.R1.H1` | [`proofs/oeis-a236442.R1.H1.lean`](proofs/oeis-a236442.R1.H1.lean) | reduction #139135 | Push pending | [Checker notes](problems/a236442/README.md) |
 | `oeis-a350400.R1.H1.R1` | [Four-range reduction](reductions/oeis-a350400.R1.H1.R1.lean) | reduction #141283 | `oma/oeis-a350400.R1.H1.R1-reduction` at `ea655bff63` | Watcher retrying PR creation. The first two range proofs are accepted locally. |
+| `oeis-a252668.R1.H1.R1` | [Four-range reduction](reductions/oeis-a252668.R1.H1.R1.lean) | reduction #140718 | Push pending | Watcher running. All four proof files are accepted locally. |
 
 ## In progress
 
-> **A252668 R1.H1 — certify decimal digit-sum divisibility for prime indices 3–900.** Started: 2026-12-03 12:09 UTC. Box ends: 2026-12-04 12:09 UTC. Half-time answer: pending. [Notes](problems/a252668/README.md).
+No active proof implementation.
 
 Use this form for the one problem in progress:
 

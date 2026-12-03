@@ -74,3 +74,15 @@ indices 3–900 into four disjoint pieces. The generator's `--part`
 option emits each certificate with the faster prime test and only the
 digit checks needed for its range. The proposed reduction and all four
 certificates are running under separate official checks.
+
+The official checker accepted the reduction and all four range proofs.
+Each regenerated file matched the accepted bytes. The parent reduction
+watcher is running, and the proof watchers wait for it to merge.
+These four checks cover all 898 required indices without a gap.
+
+| Indices | Time | Peak | SHA-256 |
+| --- | --- | --- | --- |
+| [3–407](../../proofs/oeis-a252668.R1.H1.R1.H1.lean) | 1 min 16.779 s | 5.9 GiB | `f63732bfccdd73b26400c58aff27e6f1cc513f244bd15b1eaa1a512f32020ab8` |
+| [408–602](../../proofs/oeis-a252668.R1.H1.R1.H2.lean) | 1 min 38.506 s | 6.4 GiB | `5e2f8855d1c47736150d51de0205a864c804e8832da48c40612f8b4af927b12a` |
+| [603–760](../../proofs/oeis-a252668.R1.H1.R1.H3.lean) | 1 min 43.394 s | 6.2 GiB | `5aa7128e1f81f536373ef8b066cfa5e3e0bbcce284312fc89a87ce5aabfd5514` |
+| [761–900](../../proofs/oeis-a252668.R1.H1.R1.H4.lean) | 1 min 46.658 s | 6.1 GiB | `1e2955845cbcc94f7d5622fd68e7a3493da1a8b86bf1eb7819500235489b22c7` |
