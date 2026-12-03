@@ -51,7 +51,7 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 
 ## In progress
 
-No active proof implementation.
+- **A248036 R1.H1 — certify the 900 divisor-sum witnesses.** Started: 2026-12-03 07:18 UTC. Box ends: 2026-12-04 07:18 UTC. Half-time answer: pending. [Notes](problems/a248036/README.md).
 
 Use this form for the one problem in progress:
 
