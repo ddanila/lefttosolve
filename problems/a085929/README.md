@@ -2,9 +2,9 @@
 
 The [platform statement](https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a085929.lean) asks for infinitely many distinct prime exponent multisets shared by adjacent positive integers. It follows from the sieve theorem of Goldston, Graham, Pintz, and Yıldırım, in the form stated as [Theorem 1 by Eberhard](https://arxiv.org/abs/2505.00727).
 
-Fix an integer $m\ge 3$. Take $L_i$t$=a_i t+1$ with slopes $a=(12,13,14)$, and let
+Fix an integer $m\ge 3$. Take $L_i(t)=a_i t+1$ with slopes $a=(12,13,14)$, and let
 $r_1=17^2 19^m$, $r_2=23^m$, and $r_3=3\cdot 29^m$.
-The $r_i$ are pairwise coprime. Each is coprime to its slope and to every nonzero slope difference, since those differences have absolute value 1 or 2. With cutoff 29 the theorem gives some pair $i,j$ and a positive integer $t$ for which each of (L_i$t$/r_i) and (L_j$t$/r_j) is a product of two distinct primes greater than 29.
+The $r_i$ are pairwise coprime. Each is coprime to its slope and to every nonzero slope difference, since those differences have absolute value 1 or 2. With cutoff 29 the theorem gives some pair $i,j$ and a positive integer $t$ for which each of $L_i(t)/r_i$ and $L_j(t)/r_j$ is a product of two distinct primes greater than 29.
 
 For each possible pair, the entries in the middle column are consecutive in the order shown. The last column gives the common prime exponent multiset of their fixed factors, obtained by substituting $r_i$ for $L_i$.
 
