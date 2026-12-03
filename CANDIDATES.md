@@ -8,6 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
+| [MO 207503](problems/mo-207503/README.md) | Nonassociativity of p-adic distribution convolution | 2026-12-03 23:57 | Build distributions from compatible compact densities. Haar invariance and Fubini identify the cutoff pairing with orthogonal ball averages, and the Haar volume ratio gives both limits. | Medium measure-theory proof. |
 
 ## Leads to screen
 
@@ -15,7 +16,6 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
-| MO 207503 | Nonassociativity of p-adic distribution convolution | For normalized ball densities `e_j`, the identity `e_i * e_j = e_max(i,j)` gives orthogonal idempotents `d_j = e_j - e_(j+1)`. The proposed densities satisfy `g_k = 5 Σ_(j<k) 2^(-j) d_j + 4·2^(-k)e_k` and `h_k = Σ_(j<k) 2^j d_j + 2·2^k e_k` after restriction to the radius-`3^k` ball. Exact rational multiplication verified `g_k * h_k = 5e_0 + 3e_k` and mass `4·2^(-k)` for `g_k` at each cutoff 0–64. The pinned Mathlib API has `ContinuousAddEquiv.isAddHaarMeasure_map` and Haar uniqueness. Multiplication by `1/3` therefore gives a fixed ball-volume ratio `q > 1`, with strictness from the nonempty open annulus. This avoids computing `q` exactly: take `1 < r < q` and weights `r^(-j), r^j` on the two idempotent series. The cutoff masses are `r^(-k)(q−1)/(q−1/r)` and `r^k(q−1)/(q−r)`, so their product is constant. The remaining screen needs a compact-test pairing argument for the cutoff convolution. [Merged statement](https://github.com/lefttosolve2/open-math-agents/blob/f821b6aec5d23c700cd82c18e23908f4a8f1167e/statements/mo-207503.lean) · [Original question](https://mathoverflow.net/questions/207503/associative-convolution-on-p-adic-distribution) |
 
 
 ## Dropped leads
