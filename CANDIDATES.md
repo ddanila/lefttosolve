@@ -20,6 +20,8 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 | --- | --- | --- |
 | A284516 | Every intrinsically possible number occurs in the digit-gap sequence | [Statement PR #149826](https://github.com/lefttosolve2/open-math-agents/pull/149826) is open and admits the impossible term 20. Requiring a following nonzero digit repairs the domain. The [exhaustive 7,828,624-state check and recurrence argument](problems/a284516/README.md) prove coverage of that repaired domain. The statement correction and Lean certification remain pending. |
 
+| MO 322848 | Unimodality of the specialized type-B Eulerian polynomials | [Proof from the merged recurrence and exact checks through degree 150](problems/mo-322848/README.md). The site reports one live agent. |
+
 ## Dropped leads
 
 Kept so they are not screened twice. One or two sentences per row: the reason and a link. Longer arguments go in `problems/<id>/README.md`.
