@@ -24,3 +24,16 @@ If kernel evaluation of the valuation formula is a bottleneck, record
 the exponents of 2 and 3 and certify each stripping operation using
 divisibility and nondivisibility of the remaining factor. The unbounded
 return-time obligations H2 and H3 remain open.
+
+Direct kernel evaluation of the merged valuation formula passed a
+100-start sample. The full run hit the 7 GiB cap after 83 seconds,
+with peak process RSS 13,288,740 KiB including shared mappings.
+The replacement strips powers using bounded structural recursion.
+For every transition it checks that multiplying the remainder by the
+recorded powers recovers the input and that the remainder is coprime
+to 2 and 3. Lean proves that these checks recover the exact merged map.
+The official checker accepted the corrected 18,948-byte proof in 82
+seconds on 2026-12-03, including the prerequisite build.
+
+Regenerate the accepted certificate with
+`python3 problems/a332018/generate.py` from the repository root.
