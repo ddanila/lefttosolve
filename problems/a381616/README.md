@@ -45,5 +45,7 @@ unexpired deadlines can justify skipping unused candidates at selection.
 A checked deadline-tree search uses cached subtree minima to skip
 whole intervals. Lean proves every index before its answer has a
 deadline later than the current time, and uses that fact in the greedy
-selection theorem. Replay still needs verified point updates and a
-bounded checker run.
+selection theorem. Lean also verifies that point updates preserve the
+cached minima and change only the requested index. When the search
+returns an index inside the tree, its deadline is at most the current
+time. These operations are ready to use in the bounded replay.

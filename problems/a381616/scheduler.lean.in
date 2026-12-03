@@ -225,6 +225,110 @@ theorem before_first {depth : ℕ} {tree : DeadlineTree} (valid : tree.Valid dep
         · exact lt_of_lt_of_le (Nat.lt_of_not_ge (by assumption)) (least_le_lookup hl i)
         · exact ih hr (by omega)
 
+private def children : DeadlineTree → DeadlineTree × DeadlineTree
+  | .uniform due => (.uniform due, .uniform due)
+  | .split _ left right => (left, right)
+
+private def join (left right : DeadlineTree) : DeadlineTree :=
+  .split (min left.least right.least) left right
+
+private theorem lookup_children (tree : DeadlineTree) (depth i : ℕ) :
+    tree.lookup (depth + 1) i =
+      if i < 2 ^ depth then tree.children.1.lookup depth i
+      else tree.children.2.lookup depth (i - 2 ^ depth) := by
+  cases tree <;> simp [lookup, children]
+
+private theorem valid_children {tree : DeadlineTree} {depth : ℕ}
+    (valid : tree.Valid (depth + 1)) :
+    tree.children.1.Valid depth ∧ tree.children.2.Valid depth := by
+  cases tree with
+  | uniform => cases depth <;> simp [Valid, children]
+  | split => exact valid.2
+
+def set : ℕ → DeadlineTree → ℕ → ℕ → DeadlineTree
+  | 0, _, _, due => .uniform due
+  | depth + 1, tree, i, due =>
+    if i < 2 ^ depth then join (tree.children.1.set depth i due) tree.children.2
+    else join tree.children.1 (tree.children.2.set depth (i - 2 ^ depth) due)
+
+theorem valid_set {depth : ℕ} {tree : DeadlineTree} (valid : tree.Valid depth) (i due : ℕ) :
+    (tree.set depth i due).Valid depth := by
+  induction depth generalizing tree i with
+  | zero => trivial
+  | succ depth ih =>
+    obtain ⟨hl, hr⟩ := valid_children valid
+    simp only [set]
+    split
+    · exact ⟨rfl, ih hl i, hr⟩
+    · exact ⟨rfl, hl, ih hr (i - 2 ^ depth)⟩
+
+theorem lookup_set {depth : ℕ} (tree : DeadlineTree) {i j : ℕ}
+    (hi : i < 2 ^ depth) (hj : j < 2 ^ depth) (due : ℕ) :
+    (tree.set depth i due).lookup depth j = if j = i then due else tree.lookup depth j := by
+  induction depth generalizing tree i j with
+  | zero =>
+    simp at hi hj
+    simp [hi, hj, set, lookup]
+  | succ depth ih =>
+    rw [lookup_children tree]
+    simp only [set]
+    by_cases hil : i < 2 ^ depth <;> by_cases hjl : j < 2 ^ depth
+    · simp [hil, hjl, join, lookup, ih _ hil hjl]
+    · have hne : j ≠ i := by omega
+      simp [hil, hjl, hne, join, lookup]
+    · have hne : j ≠ i := by omega
+      simp [hil, hjl, hne, join, lookup]
+    · rw [pow_succ] at hi hj
+      have hir : i - 2 ^ depth < 2 ^ depth := by omega
+      have hjr : j - 2 ^ depth < 2 ^ depth := by omega
+      have he : j - 2 ^ depth = i - 2 ^ depth ↔ j = i := by omega
+      simp [hil, hjl, join, lookup, ih _ hir hjr, he]
+
+theorem first_lt_size_of_ready {depth : ℕ} {tree : DeadlineTree} (valid : tree.Valid depth)
+    {time : ℕ} (ready : tree.least ≤ time) : tree.first depth time < 2 ^ depth := by
+  induction depth generalizing tree with
+  | zero => cases tree <;> simp_all [Valid, least, first]
+  | succ depth ih =>
+    cases tree with
+    | uniform due => simp_all [least, first]
+    | split due left right =>
+      obtain ⟨rfl, hl, hr⟩ := valid
+      change min left.least right.least ≤ time at ready
+      simp only [first, pow_succ]
+      split
+      · have := ih hl (by assumption)
+        omega
+      · have hright : right.least ≤ time := (min_le_iff.mp ready).resolve_left (by assumption)
+        have := ih hr hright
+        omega
+
+theorem first_ready {depth : ℕ} {tree : DeadlineTree} (valid : tree.Valid depth) {time : ℕ}
+    (inside : tree.first depth time < 2 ^ depth) :
+    tree.lookup depth (tree.first depth time) ≤ time := by
+  induction depth generalizing tree with
+  | zero =>
+    cases tree with
+    | uniform due =>
+      by_cases h : due ≤ time <;> simp_all [first, lookup]
+    | split => exact False.elim valid
+  | succ depth ih =>
+    cases tree with
+    | uniform due =>
+      by_cases h : due ≤ time <;> simp_all [first, lookup]
+    | split due left right =>
+      obtain ⟨_, hl, hr⟩ := valid
+      simp only [first] at inside ⊢
+      by_cases h : left.least ≤ time
+      · rw [if_pos h] at inside ⊢
+        have hex := first_lt_size_of_ready hl h
+        simpa [lookup, hex] using ih hl hex
+      · rw [if_neg h] at inside ⊢
+        have hex : right.first depth time < 2 ^ depth := by
+          rw [pow_succ] at inside
+          omega
+        have hidx : ¬ 2 ^ depth + right.first depth time < 2 ^ depth := by omega
+        simpa [lookup, hidx] using ih hr hex
+
 end DeadlineTree
 
 theorem build_succ_of_tree {n m depth : ℕ} {tree : DeadlineTree}
