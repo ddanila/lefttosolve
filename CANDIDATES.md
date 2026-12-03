@@ -29,6 +29,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A085929 | Infinitely many adjacent equal prime signatures follow from the published three-form sieve theorem. For every exponent at least three, the construction gives a shared signature with that maximum. [Audit and proof](problems/a085929/README.md) |
 | A014689, A394059 | Both claims follow from the published theorem on strings of consecutive congruent primes. Runs of length at least the modulus make `p_n+n` and `p_n−n` each visit every residue. Constant strings modulo six are palindromes. Runs of unbounded length give arbitrarily late occurrences in both applications. [Primary theorem](https://arxiv.org/abs/1311.7003) · [A014689](https://oeis.org/A014689) · [A394059](https://oeis.org/A394059) |
 | A347603 | An exact sieve found 12 terms through ten million. The density-zero clause follows from the published upper bound for equal adjacent divisor sums. Eberhard's fixed divisor-count ratio theorem gives infinitely many adjacent pairs with ratio 2, but the simultaneous equality of their divisor sums remains open. [Equal-sum bound](https://math.dartmouth.edu/~carlp/PDF/58.pdf) · [Ratio theorem](https://arxiv.org/abs/2505.00727) · [OEIS](https://oeis.org/A347603) |
 | A292349 | An exact odd-prime sieve and binary bit-flip test found six terms below `2^27`, with last term 101. No bound on how many prime neighbors an arbitrary long binary expansion can have emerged. [OEIS](https://oeis.org/A292349) |
