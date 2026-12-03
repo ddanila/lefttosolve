@@ -159,3 +159,7 @@ The paired H2 and H4 official checks also exited 143 at the 7 GiB cap,
 without verdicts. The same checker command ran for 7 minutes 19.948
 seconds on H2 (85,355 bytes) and 7 minutes 22.033 seconds on H4
 (72,878 bytes). The modulo-30 H4 run was still active.
+
+The modulo-30 H4 checker run used the same official command in the
+wheel workspace. The 77,585-byte source reached 7 GiB and was OOM-killed
+after 6 minutes 46.612 seconds. It exited 143 and produced no verdict.
