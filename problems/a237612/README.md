@@ -210,3 +210,5 @@ The [fourth index range](../../proofs/oeis-a237612.R1.H1.R1.H1.R1.H4.lean)
 passed the official checker using the low-input fix, including the
 one-million prime-count anchor. The checked bytes reproduce with
 `1 --subrange 4 --wheel --small-gcd`.
+
+The [direct H1 proof](../../proofs/oeis-a237612.R1.H1.lean) passed the official checker in 3 minutes 39.270 seconds with a 2 GiB scoped peak. At 371,679 bytes it covers the entire finite target in one file. Regeneration matched the accepted bytes. The SHA-256 is `e14f6629ac253140ef754cfab3ceae175077ec3577be9f733890c59c383e1892`. The direct submission supersedes the nested reduction plan.
