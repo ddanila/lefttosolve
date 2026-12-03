@@ -643,6 +643,20 @@ bool measure_reset_words(const std::vector<State> &states,
     return true;
 }
 
+bool has_deadline_collision(State state) {
+    const unsigned pending = state >> shift_mask;
+    unsigned deadlines = 0;
+    for (int digit = 0; digit < count; ++digit) {
+        if (!(pending & (1u << digit))) continue;
+        const unsigned age = (state >> (4 * digit)) & 15;
+        const unsigned due = digit + 1 - age;
+        const unsigned bit = 1u << due;
+        if (deadlines & bit) return true;
+        deadlines |= bit;
+    }
+    return false;
+}
+
 int main(int argc, char **argv) {
     const bool measure = argc == 2 && std::string_view(argv[1]) == "--measure-diagrams";
     const bool export_words = argc >= 3 && argc <= 5 &&
@@ -669,12 +683,13 @@ int main(int argc, char **argv) {
         (argc == 2 && std::string_view(argv[1]) == "--measure-reset-words");
     const bool symbolic = argc == 2 && std::string_view(argv[1]) == "--symbolic";
     const bool exporting = argc == 3 && std::string_view(argv[1]) == "--export-certificate";
+    const bool export_exclusions = argc == 3 && std::string_view(argv[1]) == "--export-reset-exclusions";
     const bool replay = argc == 3 && std::string_view(argv[1]) == "--check-certificate";
-    if (argc != 1 && !measure && !measure_words && !symbolic && !exporting && !replay) {
+    if (argc != 1 && !measure && !measure_words && !symbolic && !exporting && !export_exclusions && !replay) {
         std::fputs("usage: check_reset [--measure-diagrams | --measure-reset-words | --measure-reset-policy | --symbolic | "
                    "--export-reset-policy FILE | --export-reset-policy-ascending FILE | "
                    "--export-reset-policy-overrides FILE | --export-reset-policy-forced FILE | "
-                   "--export-reset-policy-bounded FILE | "
+                   "--export-reset-policy-bounded FILE | --export-reset-exclusions FILE | "
                    "--export-reset-words FILE [MERGES [COVER]] | --export-certificate FILE | "
                    "--check-certificate FILE]\n", stderr);
         return 2;
@@ -765,6 +780,19 @@ int main(int argc, char **argv) {
                 queue.push_back(i);
             }
         }
+    }
+    if (export_exclusions) {
+        std::vector<State> excluded;
+        for (std::size_t i = 0; i < n; ++i)
+            if (!reset[i] && !has_deadline_collision(states[i])) excluded.push_back(states[i]);
+        Diagram diagram;
+        const auto root = reachable_diagram(diagram, excluded);
+        if (!write_certificate(argv[2], diagram, root)) {
+            std::fputs("could not write reset exclusions\n", stderr);
+            return 1;
+        }
+        std::printf("excluded contexts: %zu, rows: %zu\n", excluded.size(), diagram.nodes());
+        return 0;
     }
     // The complement is closed under successors. Repeatedly remove its sinks.
     if (measure_words && !measure_reset_words(states, index, rank, queue,

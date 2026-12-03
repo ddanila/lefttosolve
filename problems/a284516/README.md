@@ -2865,3 +2865,37 @@ original field order. Its raw certificate is 85,356
 bytes. A checked exclusion diagram for these contexts
 could avoid recalculating viability during every local
 descent.
+
+`check_reset --export-reset-exclusions FILE` reproduces the
+3,081-row exclusion diagram byte for byte. Its SHA-256 is
+`ddbc83441f60caf73230d6fcf1764b4502649bea0c9f923986b78681510fa85d`.
+Compiled Lean checked all 10,999 exclusions with the
+four-step viability test. The exclusion descent theorem
+then permits collision-free contexts outside that diagram
+to be used directly, including as the endpoints of
+descent moves. Lean verifies the theorem with standard
+axioms. The reader-based lookup is axiom-free.
+
+The original compiled descent run passed nine of 21
+top-level branches before its 240-second time limit. Its
+first branch took 66.84 seconds. The version using the
+exclusion diagram took 65.26 seconds on that branch. The
+kernel trials `lean -j1 Descent464.lean` and
+`lean -j1 Exclusion464.lean` both hit the 7 GiB cap in
+about 27 seconds on the same 464-context subtree. The
+second trial used the packed exclusion reader.
+
+Native measurements also tested compressing the excluded
+contexts by age signatures. Identifying nonpending ages
+that remain unavailable for all four viability steps left
+10,859 signatures with no overlap among returning states.
+Keeping only the pending fields and the zero field left
+4,111 signatures, but only 503 excluded contexts could
+be distinguished from returning states that way.
+
+A routine that chooses zero unless a digit is due returned
+to reset in at most 20 moves on 1,354,212 returning
+contexts. Reusing an available nonzero digit to fill a
+single gap increased that to 1,813,607. The remaining
+889,814 returning contexts still require a descent
+argument or a separate reset witness.

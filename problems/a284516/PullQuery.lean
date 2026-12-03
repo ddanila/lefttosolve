@@ -225,4 +225,20 @@ theorem packedPullChild_eq (layers : Array (Nat × Array Nat)) :
         · simp [packedPullLayer, rowValid, fieldValid]
         · simp [packedPullLayer, rowValid]
 
+/-- Test one context by reading just the child selected at each layer. -/
+def evalWithReader {width : Nat → Nat} (read : Nat → Nat → Nat → Nat) :
+    {n : Nat} → Nat → Fields width n → Bool
+  | 0, ref, _ => ref == 1
+  | n + 1, ref, state => evalWithReader read (read n ref state.1.val) state.2
+
+theorem evalWithReader_eq {width : Nat → Nat} (tables : Tables)
+    (read : Nat → Nat → Nat → Nat) (reader : read = tables.child)
+    (n ref : Nat) (state : Fields width n) :
+    evalWithReader read ref state = tables.eval ref state := by
+  subst read
+  induction n generalizing ref with
+  | zero => rfl
+  | succ n ih =>
+    exact ih (tables.child n ref state.1.val) state.2
+
 end DiagramPreimage

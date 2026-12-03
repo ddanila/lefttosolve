@@ -229,12 +229,14 @@ theorem resetWords_of_viable_policy (domain : Set Context) (choose : Context →
 
 /-- Unbounded reset reachability follows if each eligible state can take
 a legal word to another eligible state of smaller rank. -/
-theorem resetReachability_of_viable_descent (domain : Set Context) (rank : Context → Nat)
+theorem resetReachability_of_descent (domain : Set Context) (eligible : Context → Bool)
+    (rank : Context → Nat)
     (fuel : Nat) (initial : zeroFields 10 ∈ domain)
     (closed : ∀ s t, s ∈ domain → Step s t → t ∈ domain)
-    (descends : ∀ state ∈ domain, viable fuel state = true →
+    (covers : ∀ state ∈ domain, viable fuel state = true → eligible state = true)
+    (descends : ∀ state ∈ domain, eligible state = true →
       state = zeroFields 10 ∨ ∃ word next, follow word state = some next ∧
-        viable fuel next = true ∧ rank next < rank state) : ResetReachability := by
+        eligible next = true ∧ rank next < rank state) : ResetReachability := by
   have stays {word : List (Fin 10)} {s t : Context}
       (member : s ∈ domain) (path : follow word s = some t) : t ∈ domain := by
     induction word generalizing s with
@@ -247,11 +249,11 @@ theorem resetReachability_of_viable_descent (domain : Set Context) (rank : Conte
       | some next =>
         exact ih (closed _ _ member ⟨digit, edge⟩) (by simpa [follow, edge] using path)
   have reset (n : Nat) (state : Context) (member : state ∈ domain)
-      (eligible : viable fuel state = true) (scored : rank state = n) :
+      (allowed : eligible state = true) (scored : rank state = n) :
       ∃ word, follow word state = some (zeroFields 10) := by
     induction n using Nat.strong_induction_on generalizing state with
     | h n ih =>
-      rcases descends state member eligible with atZero | ⟨word, next, path, nextEligible, lower⟩
+      rcases descends state member allowed with atZero | ⟨word, next, path, nextEligible, lower⟩
       · exact ⟨[], by simpa [follow] using atZero⟩
       · obtain ⟨tail, tailPath⟩ := ih (rank next) (scored ▸ lower)
           next (stays member path) nextEligible rfl
@@ -261,25 +263,35 @@ theorem resetReachability_of_viable_descent (domain : Set Context) (rank : Conte
     induction j with
     | zero => rw [start]; exact initial
     | succ j ih => exact closed _ _ ih (legal j)
-  exact reset _ _ (member i) (walk_viable walk legal fuel i) rfl
+  exact reset _ _ (member i) (covers _ (member i) (walk_viable walk legal fuel i)) rfl
 
-/-- Look ahead for any legal path ending at a viable state below the rank bound. -/
-def descendsWithin (rank : Context → Nat) (fuel bound : Nat) : Nat → Context → Bool
-  | 0, state => decide (rank state < bound) && viable fuel state
+theorem resetReachability_of_viable_descent (domain : Set Context) (rank : Context → Nat)
+    (fuel : Nat) (initial : zeroFields 10 ∈ domain)
+    (closed : ∀ s t, s ∈ domain → Step s t → t ∈ domain)
+    (descends : ∀ state ∈ domain, viable fuel state = true →
+      state = zeroFields 10 ∨ ∃ word next, follow word state = some next ∧
+        viable fuel next = true ∧ rank next < rank state) : ResetReachability :=
+  resetReachability_of_descent domain (viable fuel) rank fuel initial closed
+    (fun _ _ h => h) descends
+
+/-- Look ahead for any legal path ending at an eligible state below the rank bound. -/
+def descendsWithinUsing (eligible : Context → Bool) (rank : Context → Nat) (bound : Nat) : Nat → Context → Bool
+  | 0, state => decide (rank state < bound) && eligible state
   | hops + 1, state =>
-    (decide (rank state < bound) && viable fuel state) ||
+    (decide (rank state < bound) && eligible state) ||
       (List.finRange 10).any fun digit =>
-        (move (digitFieldMap digit) state).any (descendsWithin rank fuel bound hops)
+        (move (digitFieldMap digit) state).any (descendsWithinUsing eligible rank bound hops)
 
-theorem descendsWithin_sound (rank : Context → Nat) (fuel bound hops : Nat) (state : Context)
-    (pass : descendsWithin rank fuel bound hops state = true) :
-    ∃ word next, follow word state = some next ∧ viable fuel next = true ∧ rank next < bound := by
+theorem descendsWithinUsing_sound (eligible : Context → Bool) (rank : Context → Nat)
+    (bound hops : Nat) (state : Context)
+    (pass : descendsWithinUsing eligible rank bound hops state = true) :
+    ∃ word next, follow word state = some next ∧ eligible next = true ∧ rank next < bound := by
   induction hops generalizing state with
   | zero =>
-    rw [descendsWithin, Bool.and_eq_true] at pass
+    rw [descendsWithinUsing, Bool.and_eq_true] at pass
     exact ⟨[], state, rfl, pass.2, of_decide_eq_true pass.1⟩
   | succ hops ih =>
-    rw [descendsWithin, Bool.or_eq_true, Bool.and_eq_true, List.any_eq_true] at pass
+    rw [descendsWithinUsing, Bool.or_eq_true, Bool.and_eq_true, List.any_eq_true] at pass
     rcases pass with ⟨lower, eligible⟩ | ⟨digit, _, stepped⟩
     · exact ⟨[], state, rfl, eligible, of_decide_eq_true lower⟩
     · cases edge : move (digitFieldMap digit) state with
@@ -287,6 +299,14 @@ theorem descendsWithin_sound (rank : Context → Nat) (fuel bound hops : Nat) (s
       | some next =>
         obtain ⟨tail, dest, path, eligible, lower⟩ := ih next (by simpa [edge] using stepped)
         exact ⟨digit :: tail, dest, by simpa [follow, edge] using path, eligible, lower⟩
+
+def descendsWithin (rank : Context → Nat) (fuel bound : Nat) :=
+  descendsWithinUsing (viable fuel) rank bound
+
+theorem descendsWithin_sound (rank : Context → Nat) (fuel bound hops : Nat) (state : Context)
+    (pass : descendsWithin rank fuel bound hops state = true) :
+    ∃ word next, follow word state = some next ∧ viable fuel next = true ∧ rank next < bound :=
+  descendsWithinUsing_sound (viable fuel) rank bound hops state pass
 
 /-- Compare pending nonzero obligations first, then their remaining time,
 then the time until old digits are no longer relevant. -/
@@ -304,25 +324,60 @@ def pendingPotential (state : Context) : Nat :=
     else (count, debt, residual + waiting)) (0, 0, 0)
   ((count <<< 16) ||| (debt <<< 8)) ||| residual
 
-def checkViableDescentState (rank : Context → Nat) (fuel hops : Nat) (state : Context) : Bool :=
-  !viable fuel state || seedMeaning true 10 state ||
-    (List.range hops).any fun depth => descendsWithin rank fuel (rank state) (depth + 1) state
+def checkDescentState (eligible : Context → Bool) (rank : Context → Nat) (hops : Nat) (state : Context) : Bool :=
+  !eligible state || seedMeaning true 10 state ||
+    (List.range hops).any fun depth => descendsWithinUsing eligible rank (rank state) (depth + 1) state
+
+theorem resetReachability_of_descent_check (tables : Tables) (root fuel hops : Nat)
+    (eligible : Context → Bool) (rank : Context → Nat)
+    (initial : tables.eval root (zeroFields 10) = true)
+    (closed : ∀ s t : Context, tables.eval root s = true → Step s t → tables.eval root t = true)
+    (covers : ∀ s, tables.eval root s = true → viable fuel s = true → eligible s = true)
+    (accepted : checkDiagramStates tables 10 root (checkDescentState eligible rank hops) = true) :
+    ResetReachability := by
+  apply resetReachability_of_descent {s | tables.eval root s = true} eligible rank fuel initial closed covers
+  intro state member allowed
+  have checked := checkDiagramStates_sound tables 10 root
+    (checkDescentState eligible rank hops) accepted state member
+  simp only [checkDescentState, allowed, Bool.not_true, Bool.false_or,
+    Bool.or_eq_true, List.any_eq_true] at checked
+  rcases checked with atZero | ⟨depth, _, descent⟩
+  · exact Or.inl ((seedMeaning_reset 10 state).mp atZero)
+  · exact Or.inr (descendsWithinUsing_sound eligible rank (rank state) (depth + 1) state descent)
+
+def checkViableDescentState (rank : Context → Nat) (fuel hops : Nat) :=
+  checkDescentState (viable fuel) rank hops
 
 theorem resetReachability_of_viable_descent_check (tables : Tables) (root fuel hops : Nat)
     (rank : Context → Nat)
     (initial : tables.eval root (zeroFields 10) = true)
     (closed : ∀ s t : Context, tables.eval root s = true → Step s t → tables.eval root t = true)
     (accepted : checkDiagramStates tables 10 root (checkViableDescentState rank fuel hops) = true) :
+    ResetReachability :=
+  resetReachability_of_descent_check tables root fuel hops (viable fuel) rank initial closed
+    (fun _ _ h => h) accepted
+
+/-- A collision-free context remains eligible unless it belongs to the excluded diagram. -/
+def exclusionEligible (excluded : Context → Bool) (state : Context) : Bool :=
+  collisionFree state && !excluded state
+
+theorem resetReachability_of_exclusion_descent (tables excluded : Tables)
+    (root exclusionRoot fuel hops : Nat) (rank : Context → Nat)
+    (initial : tables.eval root (zeroFields 10) = true)
+    (closed : ∀ s t : Context, tables.eval root s = true → Step s t → tables.eval root t = true)
+    (rejected : checkDiagramStates excluded 10 exclusionRoot (fun s => !viable fuel s) = true)
+    (accepted : checkDiagramStates tables 10 root
+      (checkDescentState (exclusionEligible (excluded.eval exclusionRoot)) rank hops) = true) :
     ResetReachability := by
-  apply resetReachability_of_viable_descent {s | tables.eval root s = true} rank fuel initial closed
-  intro state member eligible
-  have checked := checkDiagramStates_sound tables 10 root
-    (checkViableDescentState rank fuel hops) accepted state member
-  simp only [checkViableDescentState, eligible, Bool.not_true, Bool.false_or,
-    Bool.or_eq_true, List.any_eq_true] at checked
-  rcases checked with atZero | ⟨depth, _, descent⟩
-  · exact Or.inl ((seedMeaning_reset 10 state).mp atZero)
-  · exact Or.inr (descendsWithin_sound rank fuel (rank state) (depth + 1) state descent)
+  apply resetReachability_of_descent_check tables root fuel hops
+    (exclusionEligible (excluded.eval exclusionRoot)) rank initial closed _ accepted
+  intro state _ eligible
+  have safe := collisionFree_of_viable fuel state eligible
+  by_cases outside : excluded.eval exclusionRoot state = true
+  · have dead := checkDiagramStates_sound excluded 10 exclusionRoot
+      (fun s => !viable fuel s) rejected state outside
+    simp [eligible] at dead
+  · simp [exclusionEligible, safe, outside]
 
 /-- A state outside the ranked set must fail the finite continuation test. -/
 def checkRankedState (fuel : Nat) (choose : Context → Option (Fin 10))
