@@ -1,0 +1,60 @@
+private def pairValue (x : ℕ) : ℕ :=
+  if x % 2 = 0 then (x == 2).toNat + (quickPrime (x + 1)).toNat
+  else (quickPrime x).toNat + (x + 1 == 2).toNat
+
+private theorem quickPrime_even {x : ℕ} (h : x ≤ 3853304) (he : x % 2 = 0) :
+    quickPrime x = (x == 2) := by
+  rw [quickPrime_eq x h]
+  have hiff : x.Prime ↔ x = 2 := by
+    constructor
+    · intro hp
+      exact hp.eq_two_or_odd.resolve_right (by omega)
+    · rintro rfl
+      exact Nat.prime_two
+  by_cases hx : x = 2 <;> simp [hiff, hx, Nat.prime_two]
+
+private theorem pairValue_eq (x : ℕ) (h : x + 1 ≤ 3853304) :
+    pairValue x = (quickPrime x).toNat + (quickPrime (x + 1)).toNat := by
+  unfold pairValue
+  split
+  · next he => rw [quickPrime_even (by omega) he]
+  · next ho => rw [quickPrime_even h (by omega)]
+
+private def pairLoop (lo : ℕ) : ℕ → ℕ → ℕ
+  | 0, acc => acc
+  | n + 1, acc => pairLoop lo n (acc + pairValue (lo + 2 * n))
+
+private theorem pairLoop_eq (lo len acc : ℕ) (h : lo + 2 * len ≤ 3853305) :
+    pairLoop lo len acc = countLoop lo (2 * len) acc := by
+  induction len generalizing acc with
+  | zero => rfl
+  | succ len ih =>
+    rw [pairLoop, ih _ (by omega), pairValue_eq _ (by omega)]
+    have he : 2 * (len + 1) = 2 * len + 1 + 1 := by omega
+    rw [he]
+    simp only [countLoop, Nat.add_assoc]
+    congr 1
+    omega
+
+private def pairedBlock (lo len : ℕ) : ℕ :=
+  pairLoop lo (len / 2)
+    (if len % 2 = 0 then 0 else (quickPrime (lo + 2 * (len / 2))).toNat)
+
+private theorem pairedBlock_eq (lo len : ℕ) (h : lo + len ≤ 3853305) :
+    pairedBlock lo len = countBlock lo len := by
+  unfold pairedBlock countBlock
+  rw [pairLoop_eq _ _ _ (by omega)]
+  by_cases he : len % 2 = 0
+  · simp only [he, if_true]
+    rw [show 2 * (len / 2) = len by omega]
+  · simp only [he, if_false]
+    conv_rhs => rw [show len = 2 * (len / 2) + 1 by omega, countLoop, Nat.zero_add]
+
+private theorem pairedStep {lo hi a b : ℕ}
+    (prev : Nat.primeCounting' lo = a)
+    (check : lo ≤ hi ∧ hi ≤ 3853305 ∧ a + pairedBlock lo (hi - lo) = b) :
+    Nat.primeCounting' hi = b := by
+  obtain ⟨hl, hh, hv⟩ := check
+  rw [pairedBlock_eq _ _ (by omega)] at hv
+  exact step prev ⟨hl, hh, hv⟩
+

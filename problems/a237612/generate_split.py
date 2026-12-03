@@ -13,7 +13,7 @@ MIDDLE_SET = "({" + ", ".join(map(str, MIDDLE)) + "} : Finset ℕ)"
 LAST = 938
 
 
-def emit_checkpoints(counts, targets, lo=0, multiline=False):
+def emit_checkpoints(counts, targets, lo=0, multiline=False, paired=False):
     if not targets:
         return
     if lo == 0:
@@ -23,6 +23,7 @@ def emit_checkpoints(counts, targets, lo=0, multiline=False):
         start = (lo // CHECKPOINT_GAP + 1) * CHECKPOINT_GAP
     endpoints = targets | set(range(start, max(targets), CHECKPOINT_GAP))
     prior = lo
+    step = "pairedStep" if paired else "step"
     anchor = f"(h : Nat.primeCounting' {lo} = {counts[lo]}) " if lo else ""
     for end in sorted(endpoints):
         prev = f"c{prior}"
@@ -34,7 +35,7 @@ def emit_checkpoints(counts, targets, lo=0, multiline=False):
         print(f"""set_option maxRecDepth 32768 in
 set_option maxHeartbeats 0 in
 {signature}{sep}{conclusion}
-  step ({prev}) (by decide)
+  {step} ({prev}) (by decide)
 """)
         prior = end
 
@@ -98,7 +99,7 @@ private theorem g{group} (n b : ℕ) (hb : {first} ≤ b) (hu : b ≤ {last})
         print(f"  · exact g{group} n b (by omega) (by omega) hlo hhi ⟨hm, he⟩")
 
 
-def main(source, step, subrange=None):
+def main(source, step, subrange=None, paired=False):
     sys.set_int_max_str_digits(0)
     witnesses, counts = witness_data(source)
     parts = (
@@ -126,6 +127,10 @@ def main(source, step, subrange=None):
             "import OMAReductions.R_oeis_a237612_R1_H1_R1_H1_R1",
             1,
         )
+    if paired:
+        pair_code = Path(__file__).with_name("paired-count.lean.in").read_text()
+        head, rest = template.split("open OMA.S_", 1)
+        template = head + pair_code + "open OMA.S_" + rest
     if step == 3:
         template = template.split("open OMA.S_", 1)[0]
     print(template.replace("FACTORIAL_LITERAL", str(factorial(isqrt(LIMIT)))))
@@ -134,10 +139,10 @@ def main(source, step, subrange=None):
     if subrange is None or subrange == 4:
         count_targets.add(hi)
     if lo:
-        emit_checkpoints(counts, rank_targets)
-        emit_checkpoints(counts, count_targets, lo, multiline=step == 3)
+        emit_checkpoints(counts, rank_targets, paired=paired)
+        emit_checkpoints(counts, count_targets, lo, multiline=step == 3, paired=paired)
     else:
-        emit_checkpoints(counts, rank_targets | count_targets)
+        emit_checkpoints(counts, rank_targets | count_targets, paired=paired)
 
     if step == 1:
         emit_small_cases(selected, subrange)
@@ -164,7 +169,8 @@ if __name__ == "__main__":
     parser.add_argument("bfile", type=Path)
     parser.add_argument("step", type=int, choices=range(1, 5))
     parser.add_argument("--subrange", type=int, choices=range(1, 5))
+    parser.add_argument("--paired", action="store_true")
     args = parser.parse_args()
     if args.subrange and args.step != 1:
         parser.error("--subrange is available only for step 1")
-    main(args.bfile, args.step, args.subrange)
+    main(args.bfile, args.step, args.subrange, args.paired)

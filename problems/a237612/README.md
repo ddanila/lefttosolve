@@ -132,3 +132,10 @@ and exited 143 without a verdict. A separate Lean smoke test of the
 index-938 witness passed when given the two numerical count equalities
 as hypotheses. The test verifies the witness construction independently
 of the resource-intensive count certificate.
+
+The paired-count variant skips the even member of each consecutive
+pair, except for counting 2 explicitly. Lean checked the parity
+argument, equivalence to the ordinary block count, and the final
+checkpoint. The split generator accepts `--paired` to use this
+variant and still reproduces the accepted H3 file without the
+flag. A full H4 run is checking the variant under the 7 GiB cap.
