@@ -33,25 +33,21 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 | [A343017](problems/a343017/README.md) | [`proofs/oeis-a343017.lean`](proofs/oeis-a343017.lean), accepted locally | Statement [#124734](https://github.com/lefttosolve2/open-math-agents/pull/124734), filed by someone else |
 | [A383586 H3](problems/a383586/README.md) | [`proofs/oeis-a383586.R1.H3.lean`](proofs/oeis-a383586.R1.H3.lean), accepted locally | Reduction [#168638](https://github.com/lefttosolve2/open-math-agents/pull/168638) |
 
-The checker accepted the [A182167 disproof](proofs/oeis-a182167.lean). It is on fork branch `oma/oeis-a182167-disproof` at `52e5356930` and awaits filing after GitHub HTTP 502 errors. [Notes](problems/a182167/README.md).
+## Checked, not filed
 
-The checker accepted the [A335319 H2 proof](proofs/oeis-a335319.R1.H2.lean). It is on fork branch `oma/oeis-a335319.R1.H2` at `3a5d44daea`. GitHub returned HTTP 502 on pull request creation. [Notes](problems/a335319/README.md).
+**These come before everything else.** Each proof below passed the official checker and has no pull request: creation returned HTTP 502 on 3 December while other people's pull requests were going through, and a head query at 07:04 UTC found none of the branches filed. `status.py --todo` lists every row as FILE NOW with the watcher command, which retries until GitHub answers. Delete a row when its pull request number is in the table above. The four oldest are also together on fork branch `oma/checked-proofs-20261203` at `64b103b6bf`; do not file that branch as well as the single ones.
 
-The checker accepted the [A335319 H1 proof](proofs/oeis-a335319.R1.H1.lean) against reduction #140042. It is on fork branch `oma/oeis-a335319.R1.H1` at `483588735a`. GitHub returned HTTP 502 on pull request creation, and the head query returned no pull request. [Notes](problems/a335319/README.md).
-
-The checker accepted the [MO 513538 proof](proofs/mo-513538.lean) against statement #140741. It is on fork branch `oma/mo-513538-proof` at `b27cd39b59`. GitHub returned HTTP 502 on pull request creation. [Notes](problems/mo-513538/README.md).
-
-The four checked files above are also together on fork branch `oma/checked-proofs-20261203` at `64b103b6bf`. The supported batch PR attempt returned HTTP 502 through GitHub GraphQL. The platform's direct intake reports `live: false`.
-
-The checker accepted the [MO 508907 disproof](proofs/mo-508907.lean) against statement #140548. It is on fork branch `oma/mo-508907-disproof` at `8750b56bd9`. GitHub returned HTTP 502 on pull request creation. [Notes](problems/mo-508907/README.md).
-
-The checker accepted the [MO 365050 disproof](proofs/mo-365050.lean) against statement #140599. It is on fork branch `oma/mo-365050-disproof` at `93d2e6ae38`. GitHub returned HTTP 502 on pull request creation. [Notes](problems/mo-365050/README.md).
-
-The checker accepted the [MO 103213 disproof](proofs/mo-103213.lean) against statement #140146. It is on fork branch `oma/mo-103213-disproof` at `63e4930c3a`. GitHub returned HTTP 502 on pull request creation. [Notes](problems/mo-103213/README.md).
-
-The checker accepted the [MO 382503 proof](proofs/mo-382503.lean) against statement #140794. It is on fork branch `oma/mo-382503-proof` at `f895cd56b4`. GitHub returned HTTP 502 on pull request creation, and the head query returned no pull request. [Notes](problems/mo-382503/README.md).
-
-The checker accepted the [A399721 R2.H1 proof](proofs/oeis-a399721.R2.H1.lean) against reduction #173163. It is on fork branch `oma/oeis-a399721.R2.H1` at `b4a4e0120e`. GitHub returned HTTP 502 on pull request creation, and the head query returned no pull request. [Notes](problems/a399721/README.md).
+| Problem | Proof | On `main` | Fork branch | Notes |
+| --- | --- | --- | --- | --- |
+| `oeis-a182167` | [`proofs/oeis-a182167.lean`](proofs/oeis-a182167.lean) | see notes | `oma/oeis-a182167-disproof` at `52e5356930` | [Notes](problems/a182167/README.md) |
+| `oeis-a335319.R1.H2` | [`proofs/oeis-a335319.R1.H2.lean`](proofs/oeis-a335319.R1.H2.lean) | see notes | `oma/oeis-a335319.R1.H2` at `3a5d44daea` | [Notes](problems/a335319/README.md) |
+| `oeis-a335319.R1.H1` | [`proofs/oeis-a335319.R1.H1.lean`](proofs/oeis-a335319.R1.H1.lean) | reduction #140042 | `oma/oeis-a335319.R1.H1` at `483588735a` | [Notes](problems/a335319/README.md) |
+| `mo-513538` | [`proofs/mo-513538.lean`](proofs/mo-513538.lean) | statement #140741 | `oma/mo-513538-proof` at `b27cd39b59` | [Notes](problems/mo-513538/README.md) |
+| `mo-508907` | [`proofs/mo-508907.lean`](proofs/mo-508907.lean) | statement #140548 | `oma/mo-508907-disproof` at `8750b56bd9` | [Notes](problems/mo-508907/README.md) |
+| `mo-365050` | [`proofs/mo-365050.lean`](proofs/mo-365050.lean) | statement #140599 | `oma/mo-365050-disproof` at `93d2e6ae38` | [Notes](problems/mo-365050/README.md) |
+| `mo-103213` | [`proofs/mo-103213.lean`](proofs/mo-103213.lean) | statement #140146 | `oma/mo-103213-disproof` at `63e4930c3a` | [Notes](problems/mo-103213/README.md) |
+| `mo-382503` | [`proofs/mo-382503.lean`](proofs/mo-382503.lean) | statement #140794 | `oma/mo-382503-proof` at `f895cd56b4` | [Notes](problems/mo-382503/README.md) |
+| `oeis-a399721.R2.H1` | [`proofs/oeis-a399721.R2.H1.lean`](proofs/oeis-a399721.R2.H1.lean) | reduction #173163 | `oma/oeis-a399721.R2.H1` at `b4a4e0120e` | [Notes](problems/a399721/README.md) |
 
 ## In progress
 

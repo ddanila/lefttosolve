@@ -47,6 +47,12 @@ The standing rules are in [GOAL.md](GOAL.md). These are the lessons behind them;
 - A screen that grows Lean files is proof work without a clock. A284516 got 60 commits that way within two hours of the new rules. It now needs an "In progress" entry and a box first, and `status.py --todo` flags it. ([GOAL.md](GOAL.md), "Picking a problem")
 - PLAN.md holds the current state only. Appended history hid which problem was actually in progress.
 
+**Filing under load (2026-12-03)**
+
+- A checked proof with no pull request is not "awaiting filing"; it is losing its place. Retry creation until it exists. ([unfiled](#2026-12-03-nine-checked-proofs-sat-unfiled-behind-http-502))
+- The time box worked the first time it was written down: A284516 was parked at half time with a stated obstacle.
+- Merged statements with short proofs are the best source found so far: nine checked proofs in three hours.
+
 **Picking (2026-11-29)**
 
 - Twenty problems were parked in one day against four submitted. Most stopped at an unbounded claim that finite checks cannot reach. Ask that question during screening, and set a time box. ([GOAL.md](GOAL.md))
@@ -502,3 +508,23 @@ Recorded 2026-12-02 from the commit history, by a review on the second machine.
 4. **Replace the state in PLAN.md; do not append to it.**
 
 Evidence: PLAN.md before the 2026-12-02 restructuring; commits `784a1e10` and `7a6a8425`; `git log -- problems/a383586`.
+
+# 2026-12-03: nine checked proofs sat unfiled behind HTTP 502
+
+Recorded 2026-12-03 at 07:30 UTC by a review on the second machine.
+
+## What happened
+
+- **The time box held.** A284516 got an "In progress" entry with a start time and a one-day box. At half time the written answer was no: the 510,266-byte assembly fits on disk, but the exclusion replay hit 7 GiB and no kernel replay of the reset certificate fits 30 minutes. It was parked at 02:20 UTC on 3 December after twelve hours, not forty.
+- **Screening merged statements paid off.** From 02:25 UTC about eighty leads were screened in two hours. Between 03:57 and 07:00 UTC nine proofs passed the official checker: A182167, A335319 H1 and H2, MO 513538, MO 508907, MO 365050, MO 103213, MO 382503 and A399721 R2.H1. All but the first were against statements or reductions already on `main`.
+- **None of them was filed.** Each `gh pr create` returned HTTP 502. The branches were pushed, the failure was written into PLAN.md as a paragraph, and work moved to the next lead. At 07:04 UTC a head query showed no pull request for any of the ten branches, while upstream had accepted three new pull requests from other people in the previous ten minutes. GitHub was answering read queries with HTTP 429 and "heavy server load" at the same moment, so creation was failing intermittently for everyone and the others were getting through by trying again.
+- The watcher would not have helped as it stood: on a failed creation it stopped with "Submission outcome uncertain; inspect before retrying".
+
+## Changes to our workflow
+
+1. **`watch_submission.py` retries creation** for an hour, alternating the REST and GraphQL routes, and checks before each attempt whether the pull request already exists. GitHub refuses a second pull request for the same head branch, so a retry cannot file twice.
+2. **PLAN.md has a "Checked, not filed" table**, and `status.py --todo` puts every row at the top of DO NOW as FILE NOW with the command.
+3. **File before starting the next lead.** A burst of quick proofs is worth nothing until each has a number.
+4. **The fast lane is written down**: a proof against a merged statement may skip the "In progress" entry for one hour.
+
+Evidence: PLAN.md at `69a0ce9d..` on 2026-12-03; upstream pull requests #186323, #186332 and #186335 (created 06:54 to 06:58 UTC); `git log --since=2026-12-02T16:00 -- proofs`.

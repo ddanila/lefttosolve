@@ -23,6 +23,38 @@ class SubmissionRecovery(unittest.TestCase):
         self.assertIn('head=owner:oma/proof', args)
         self.assertIn('base=main', args)
 
+    def creating(self, answers):
+        """A watcher whose gh calls return the given (exit, stdout) answers in order."""
+        import tempfile
+        from pathlib import Path
+        import watch_submission
+        watcher = Watcher.__new__(Watcher)
+        watcher.login, watcher.id = 'owner', 'oeis-a1'
+        watcher.state = Path(tempfile.mkdtemp())
+        watcher.run = Mock(side_effect=[subprocess.CompletedProcess([], code, out, '') for code, out in answers])
+        self.addCleanup(setattr, watch_submission.time, 'sleep', watch_submission.time.sleep)
+        watch_submission.time.sleep = Mock()
+        return watcher
+
+    def test_creation_is_retried_until_github_answers(self):
+        none, bad = (0, '[]'), (1, 'HTTP 502')
+        watcher = self.creating([none, bad, none, bad, none, (0, '77\n')])
+        self.assertEqual(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', pause=0), 77)
+        commands = [call.args[0][:3] for call in watcher.run.call_args_list]
+        self.assertEqual(commands[1][:2], ['gh', 'api'])       # REST first
+        self.assertEqual(commands[3], ['gh', 'pr', 'create'])  # then GraphQL
+        self.assertIn('attempt 3', (watcher.state/'submit-private.log').read_text())
+
+    def test_a_pull_request_created_despite_the_error_is_found_and_not_filed_twice(self):
+        found = (0, json.dumps([dict(number=12, head=dict(sha='new'))]))
+        watcher = self.creating([(0, '[]'), (1, 'HTTP 502'), found])
+        self.assertEqual(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', pause=0), 12)
+        self.assertEqual(watcher.run.call_count, 3)
+
+    def test_creation_gives_up_after_the_last_attempt(self):
+        watcher = self.creating([(0, '[]'), (1, 'HTTP 502')]*2+[(0, '[]')])
+        self.assertIsNone(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', attempts=2, pause=0))
+
 class Paths(unittest.TestCase):
     def test_plain_problem_needs_its_statement(self):
         self.assertEqual(required_paths('oeis-a387171'), ('statements/oeis-a387171.lean', None))

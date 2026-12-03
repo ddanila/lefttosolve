@@ -355,6 +355,39 @@ class Watcher:
         matches = [pr['number'] for pr in json.loads(result.stdout) if pr['head']['sha'] == head]
         return matches[0] if len(matches) == 1 else None
 
+    def create_pr(self, branch, head, title, body_path, attempts=40, pause=90):
+        """Open the pull request for a pushed branch, retrying while GitHub is overloaded.
+
+        On 2026-12-03 creation returned HTTP 502 for hours while other people's pull requests went through,
+        and nine checked proofs stayed unfiled. Each attempt first asks whether an earlier one created the
+        pull request after all. GitHub refuses a second pull request for the same head branch, so a retry
+        cannot file a duplicate. The REST and GraphQL routes fail independently, so they take turns.
+        """
+        log = []
+        for attempt in range(attempts):
+            number = self.find_created_pr(branch, head)
+            if number is not None:
+                return number
+            if attempt % 2 == 0:
+                result = self.run(['gh', 'api', '--method', 'POST', f'repos/{UPSTREAM}/pulls', '-f', f'title={title}',
+                                   '-f', f'head={self.login}:{branch}', '-f', 'base=main',
+                                   '-F', f'body=@{body_path}', '--jq', '.number'], required=False)
+                created = re.fullmatch(r'\d+', result.stdout.strip())
+            else:
+                result = self.run(['gh', 'pr', 'create', '--repo', UPSTREAM, '--base', 'main',
+                                   '--head', f'{self.login}:{branch}',
+                                   '--title', title, '--body-file', str(body_path)], required=False)
+                created = re.search(r'https://github.com/[\w.-]+/'+FORK_NAME+r'/pull/(\d+)\b', result.stdout)
+            log.append(f'attempt {attempt+1} at {now().isoformat()[:19]}: exit {result.returncode}\n'
+                       + result.stdout+result.stderr)
+            (self.state/'submit-private.log').write_text('\n'.join(log))
+            if result.returncode == 0 and created:
+                return int(created.group(created.lastindex or 0))
+            self.save('submitting', branch=branch,
+                      reason=f'pull request creation failed {attempt+1} times; retrying every {pause} seconds')
+            time.sleep(pause)
+        return self.find_created_pr(branch, head)
+
     def submit(self, details):
         existing = self.own_open_prs()
         if existing:
@@ -378,12 +411,7 @@ class Watcher:
         expected = self.run(['git', 'hash-object', '--no-filters', str(self.proof_src)]).stdout.strip()
         assert committed == expected, 'Committed proof bytes differ from the checked source'
         self.run(['git', 'push', 'origin', f'HEAD:refs/heads/{branch}'], timeout=900)
-        result = self.run(['gh', 'pr', 'create', '--repo', UPSTREAM, '--base', 'main',
-                           '--head', f'{self.login}:{branch}',
-                           '--title', title, '--body-file', str(body_path)], required=False)
-        (self.state/'submit-private.log').write_text(result.stdout+result.stderr)
-        urls = re.findall(r'https://github.com/[\w.-]+/'+FORK_NAME+r'/pull/(\d+)\b', result.stdout)
-        number = int(urls[-1]) if result.returncode == 0 and urls else self.find_created_pr(branch, head)
+        number = self.create_pr(branch, head, title, body_path)
         assert number is not None, 'Submission outcome uncertain; inspect before retrying'
         url = f'https://github.com/{UPSTREAM}/pull/{number}'
         pr = json.loads(self.run(['gh', 'pr', 'view', url, '--json', 'number,url,files,author,headRefOid']).stdout)

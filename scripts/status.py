@@ -302,9 +302,12 @@ def parked_actions(text, hours=3):
 
 
 def recent_work(hours=3):
-    """Per problem directory, the commits of the last hours that touched more than its README: (count, lean)."""
+    """Per problem directory, the commits of the last hours that touched more than its README.
+
+    The value is (commits, whether Lean was touched, minutes between the first and the last of them).
+    """
     try:
-        log = subprocess.run(['git', 'log', f'--since={hours}.hours', '--name-only', '--format=#%H', '--', 'problems'],
+        log = subprocess.run(['git', 'log', f'--since={hours}.hours', '--name-only', '--format=#%H %ct', '--', 'problems'],
                              capture_output=True, text=True, timeout=60, cwd=ROOT).stdout
     except (subprocess.TimeoutExpired, OSError):
         return {}
@@ -312,38 +315,54 @@ def recent_work(hours=3):
 
 
 def tally(log):
-    work, seen = {}, set()
+    work, times, seen, stamp_ = {}, {}, set(), 0
     for line in log.splitlines():
         if line.startswith('#'):
-            seen = set()
+            seen, fields = set(), line.split()
+            stamp_ = int(fields[1]) if len(fields) > 1 else 0
             continue
         parts = line.split('/')
         if len(parts) < 3 or parts[-1] == 'README.md':
             continue
-        count, lean = work.get(parts[1], (0, False))
-        work[parts[1]] = (count+(parts[1] not in seen), lean or line.endswith('.lean'))
+        count, lean, _ = work.get(parts[1], (0, False, 0))
+        times.setdefault(parts[1], []).append(stamp_)
+        span = (max(times[parts[1]])-min(times[parts[1]]))//60
+        work[parts[1]] = (count+(parts[1] not in seen), lean or line.endswith('.lean'), span)
         seen.add(parts[1])
     return work
+
+
+FAST_LANE_MINUTES = 60
+
+
+def unfiled_actions(text):
+    """Checked proofs that have no pull request yet: every row of 'Checked, not filed' in PLAN.md."""
+    rows = re.findall(r'^\| *`?([\w.-]+)`? *\|', section(text, 'Checked, not filed'), re.M)
+    return [f'FILE NOW {name}: its proof is checked and has no pull request, and it loses its place every hour. Run in '
+            f'the background: python3 scripts/watch_submission.py {name} --proof proofs/{name}.lean --run (it retries '
+            'while GitHub returns errors). Delete the row from "Checked, not filed" once the number is in PLAN.md'
+            for name in rows if name != 'Problem' and (ROOT/'proofs'/f'{name}.lean').is_file()]
 
 
 def unboxed_actions(text, work, hours=3):
     """A screen that turned into proof work: Lean or several commits on a problem that has no time box."""
     known = '\n'.join(line for line in section(text, 'In progress').splitlines() if not line.startswith('>'))
-    known += section(text, 'Waiting on the platform')+section(text, 'Parked')
+    known += section(text, 'Waiting on the platform')+section(text, 'Parked')+section(text, 'Checked, not filed')
     actions = []
-    for name, (count, lean) in sorted(work.items()):
-        if f'](problems/{name}/' in known or not (lean or count >= 4):
+    for name, (count, lean, minutes) in sorted(work.items()):
+        # A proof finished within the hour needs no entry (GOAL.md, the fast lane); after that it needs a box.
+        if f'](problems/{name}/' in known or not (lean or count >= 4) or minutes < FAST_LANE_MINUTES:
             continue
         what = 'Lean files' if lean else 'more than a screen'
         actions.append(f'NO TIME BOX on {name}: {count} commits with {what} in the last {hours} hours, and PLAN.md does '
-                       'not list it as in progress. A screen is the six checks only. Move it to "In progress" with '
+                       'not list it as in progress. The fast lane is one hour. Move it to "In progress" with '
                        '"Started:" and "Box ends:" now, or stop and record it in CANDIDATES.md')
     return actions
 
 
 def plan_actions(at):
     text = PLAN.read_text() if PLAN.exists() else ''
-    return box_actions(text, at)+parked_actions(text)+unboxed_actions(text, recent_work())
+    return unfiled_actions(text)+box_actions(text, at)+parked_actions(text)+unboxed_actions(text, recent_work())
 
 
 def advice(pr, rivals, merging, at, health=None):
@@ -518,7 +537,9 @@ def collect():
                                      updated=age(info['updated_utc'], at)+' ago', reason=info.get('reason'),
                                      url=info.get('url')))
     data['do_now'] = do_now(data['open'], health, {w['id'] for w in data['watchers'] if w['running']})
-    data['do_now'] += plan_actions(at)
+    local = plan_actions(at)
+    filing = [action for action in local if action.startswith('FILE NOW')]
+    data['do_now'] = filing+data['do_now']+[action for action in local if action not in filing]
     return data
 
 
