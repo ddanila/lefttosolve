@@ -48,3 +48,10 @@ in the official checker workspace. On 3 December its cgroup reached
 7 GiB and the kernel OOM killer ended the run after 20 minutes 32 seconds.
 The command exited 143 and produced no verdict. The generated source
 was 476,378 bytes.
+
+The revised generator uses `Nat.add_two_le_nth_prime` for the 931
+witnesses with k ≤ n and certifies exact ranks for the other 69. A
+comparison of the generated files verified that the 1,000 witnesses
+and their square roots are identical. The change removes 900 count
+checkpoints and reduces the source to 347,049 bytes. The revised Lean
+bridge passed a smoke check, and the full checker was started again.

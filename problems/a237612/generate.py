@@ -42,7 +42,7 @@ def main(source):
     witnesses, counts = witness_data(source)
     template = Path(__file__).with_name("certificate-prefix.lean.in").read_text()
     print(template.replace("FACTORIAL_LITERAL", str(factorial(isqrt(LIMIT)))))
-    targets = {p for _, _, p, _ in witnesses.values()}
+    targets = {p for n, (k, _, p, _) in witnesses.items() if k > n}
     targets.update(endpoint for _, _, _, endpoint in witnesses.values())
     endpoints = targets | set(range(CHECKPOINT_GAP, max(targets), CHECKPOINT_GAP))
     print("private theorem c0 : Nat.primeCounting' 0 = 0 := rfl")
@@ -65,7 +65,10 @@ private theorem block{block} (n : ℕ) (hl : {first} ≤ n) (hu : n ≤ {last}) 
   interval_cases n""")
         for n in range(first, last + 1):
             k, root, p, endpoint = witnesses[n]
-            print(f"  · exact w {n} {k} {root} c{p} c{endpoint} (by decide)")
+            if k <= n:
+                print(f"  · exact wLower {n} {k} {root} c{endpoint} (by decide)")
+            else:
+                print(f"  · exact w {n} {k} {root} c{p} c{endpoint} (by decide)")
 
     group_count = (len(starts) + GROUP_SIZE - 1) // GROUP_SIZE
     for group in range(group_count):

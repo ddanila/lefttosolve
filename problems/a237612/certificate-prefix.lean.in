@@ -90,3 +90,16 @@ private theorem w (n k root : ℕ) {p rank endpoint c : ℕ}
     change Nat.primeCounting' (k * n + 1) = c
     rwa [he]
   exact ⟨k, hk, hkp.trans_eq hnth.symm, root, hc'.trans hs⟩
+
+private theorem wLower (n k root : ℕ) {endpoint c : ℕ}
+    (hc : Nat.primeCounting' endpoint = c)
+    (check : 0 < k ∧ k ≤ n ∧ k * n + 1 = endpoint ∧ c = root * root) : claim n := by
+  obtain ⟨hk, hkn, he, hs⟩ := check
+  have hn := Nat.add_two_le_nth_prime (n - 1)
+  have hpr : k < pr n := by
+    unfold pr
+    omega
+  have hc' : Nat.primeCounting (k * n) = c := by
+    change Nat.primeCounting' (k * n + 1) = c
+    rwa [he]
+  exact ⟨k, hk, hpr, root, hc'.trans hs⟩
