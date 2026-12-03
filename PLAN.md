@@ -77,11 +77,13 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## Checked, not filed
 
-No checked submissions are waiting for filing.
+| Problem | Proof | Prerequisite on `main` | Fork branch | Notes |
+| --- | --- | --- | --- | --- |
+| `oeis-a276830.R1.H1` | [Finite-range proof](proofs/oeis-a276830.R1.H1.lean) | reduction #143366 | Watcher preparing the branch | Official checker accepted in 154 seconds. The filing watcher is rechecking against current upstream. |
 
 ## In progress
 
-**A276830 R1.H1 — prove the finite representation bounds through 100,000.** Started: 2026-12-03 20:18 UTC. Box ends: 2026-12-04 20:18 UTC. Half-time answer: yes, kernel replay accepted the 154,529-byte file in 132 seconds under the 7 GiB cap. [Notes](problems/a276830/README.md). The official linter accepted the file, and the full official checker is running.
+**A276830 R1.H1 — prove the finite representation bounds through 100,000.** Started: 2026-12-03 20:18 UTC. Box ends: 2026-12-04 20:18 UTC. Half-time answer: yes, kernel replay accepted the 154,529-byte file in 132 seconds under the 7 GiB cap. [Notes](problems/a276830/README.md). The official checker accepted in 154 seconds. The filing watcher is running.
 
 Use this form for the one problem in progress:
 
