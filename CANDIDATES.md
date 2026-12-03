@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A401165 | The exact statement implies the cyclic prime-power conjecture and also requires unique Singer type at each order. Exhaustive affine classification through order six agrees with it. [Audit](problems/a401165/README.md) |
 | A400370, A400405, A400469 | Normality and the random-product theorem bound each deterministic limsup by Viswanath’s constant. Exact iteration through 150,000 checks the finite behavior. A matching lower bound remains open. [Audit](problems/a400370/README.md) |
 | A401236 | The primorial logarithm recovers every positive input to the exponential by a telescoping mixed-radix sum. Two proof PRs are already open. [Proof and audit](problems/a401236/README.md) |
 | A401119 | Exact finite-field enumeration finds 3 and 13 qualifying exponent orbits in degrees 12 and 14. The inverse map supplies one orbit in each even degree, while the conjectured classification remains open. [Audit](problems/a401119/README.md) |
