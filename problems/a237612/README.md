@@ -139,3 +139,18 @@ argument, equivalence to the ordinary block count, and the final
 checkpoint. The split generator accepts `--paired` to use this
 variant and still reproduces the accepted H3 file without the
 flag. A full H4 run is checking the variant under the 7 GiB cap.
+
+The paired first-range checker hit 7 GiB after 2 minutes 32.238 seconds
+on 61,806 bytes and exited 143 without a verdict. The paired H2 and
+H4 checks were still running.
+
+A modulo-30 count variant checks the eight coprime residues of each
+aligned 30-number block and handles 2, 3, and 5 explicitly. Lean checked
+its equivalence to the ordinary block count and an upper-end
+checkpoint. On the same 12 aligned checkpoints the plain, paired, and
+modulo-30 counters took 17.15, 16.40, and 9.80 seconds respectively.
+Their scope peaks were 751.4, 739.1, and 694.4 MiB. The split generator's
+`--wheel` option uses this counter on aligned intervals and the paired
+counter on the others. It preserves the exact earlier output when
+the new option is omitted. An official H4 run is checking the new
+variant.

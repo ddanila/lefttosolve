@@ -1,0 +1,99 @@
+private def wheelValue (x : ℕ) : ℕ :=
+  (if x = 0 then 3 else 0) +
+    (quickPrime (x + 1)).toNat + (quickPrime (x + 7)).toNat +
+    (quickPrime (x + 11)).toNat + (quickPrime (x + 13)).toNat +
+    (quickPrime (x + 17)).toNat + (quickPrime (x + 19)).toNat +
+    (quickPrime (x + 23)).toNat + (quickPrime (x + 29)).toNat
+
+private theorem quickPrime_composite {x d : ℕ} (h : x ≤ 3853304)
+    (hd : d ∣ x) (hlo : 1 < d) (hhi : d < x) : quickPrime x = false := by
+  rw [quickPrime_eq x h]
+  have hn : ¬ x.Prime := by
+    intro hp
+    rcases (Nat.dvd_prime hp).mp hd with he | he <;> omega
+  simp [hn]
+
+set_option maxHeartbeats 0 in
+private theorem wheelValue_eq (x : ℕ) (hm : x % 30 = 0) (h : x + 30 ≤ 3853305) :
+    wheelValue x = countLoop x 30 0 := by
+  by_cases hz : x = 0
+  · subst x
+    decide
+  have h0 : quickPrime x = false :=
+    quickPrime_composite (d := 2) (by omega) (by omega) (by decide) (by omega)
+  have h2 : quickPrime (x + 2) = false :=
+    quickPrime_composite (d := 2) (by omega) (by omega) (by decide) (by omega)
+  have h3 : quickPrime (x + 3) = false :=
+    quickPrime_composite (d := 3) (by omega) (by omega) (by decide) (by omega)
+  have h4 : quickPrime (x + 4) = false :=
+    quickPrime_composite (d := 2) (by omega) (by omega) (by decide) (by omega)
+  have h5 : quickPrime (x + 5) = false :=
+    quickPrime_composite (d := 5) (by omega) (by omega) (by decide) (by omega)
+  have h6 : quickPrime (x + 6) = false :=
+    quickPrime_composite (d := 2) (by omega) (by omega) (by decide) (by omega)
+  have h8 : quickPrime (x + 8) = false :=
+    quickPrime_composite (d := 2) (by omega) (by omega) (by decide) (by omega)
+  have h9 : quickPrime (x + 9) = false :=
+    quickPrime_composite (d := 3) (by omega) (by omega) (by decide) (by omega)
+  have h10 : quickPrime (x + 10) = false :=
+    quickPrime_composite (d := 2) (by omega) (by omega) (by decide) (by omega)
+  have h12 : quickPrime (x + 12) = false :=
+    quickPrime_composite (d := 2) (by omega) (by omega) (by decide) (by omega)
+  have h14 : quickPrime (x + 14) = false :=
+    quickPrime_composite (d := 2) (by omega) (by omega) (by decide) (by omega)
+  have h15 : quickPrime (x + 15) = false :=
+    quickPrime_composite (d := 3) (by omega) (by omega) (by decide) (by omega)
+  have h16 : quickPrime (x + 16) = false :=
+    quickPrime_composite (d := 2) (by omega) (by omega) (by decide) (by omega)
+  have h18 : quickPrime (x + 18) = false :=
+    quickPrime_composite (d := 2) (by omega) (by omega) (by decide) (by omega)
+  have h20 : quickPrime (x + 20) = false :=
+    quickPrime_composite (d := 2) (by omega) (by omega) (by decide) (by omega)
+  have h21 : quickPrime (x + 21) = false :=
+    quickPrime_composite (d := 3) (by omega) (by omega) (by decide) (by omega)
+  have h22 : quickPrime (x + 22) = false :=
+    quickPrime_composite (d := 2) (by omega) (by omega) (by decide) (by omega)
+  have h24 : quickPrime (x + 24) = false :=
+    quickPrime_composite (d := 2) (by omega) (by omega) (by decide) (by omega)
+  have h25 : quickPrime (x + 25) = false :=
+    quickPrime_composite (d := 5) (by omega) (by omega) (by decide) (by omega)
+  have h26 : quickPrime (x + 26) = false :=
+    quickPrime_composite (d := 2) (by omega) (by omega) (by decide) (by omega)
+  have h27 : quickPrime (x + 27) = false :=
+    quickPrime_composite (d := 3) (by omega) (by omega) (by decide) (by omega)
+  have h28 : quickPrime (x + 28) = false :=
+    quickPrime_composite (d := 2) (by omega) (by omega) (by decide) (by omega)
+  simp only [wheelValue, hz, if_false, countLoop, h0, h2, h3, h4, h5, h6, h8, h9, h10, h12, h14, h15, h16, h18, h20, h21, h22, h24, h25, h26, h27, h28,
+    Bool.toNat_false, Nat.add_zero, Nat.zero_add]
+  omega
+
+private theorem countLoop_append (lo len extra acc : ℕ) :
+    countLoop lo (len + extra) acc =
+      countLoop lo len (countLoop (lo + len) extra acc) := by
+  induction extra generalizing acc with
+  | zero => rfl
+  | succ extra ih =>
+    rw [Nat.add_succ, countLoop, ih, countLoop, Nat.add_assoc]
+
+private def wheelLoop (lo : ℕ) : ℕ → ℕ → ℕ
+  | 0, acc => acc
+  | n + 1, acc => wheelLoop lo n (acc + wheelValue (lo + 30 * n))
+
+private theorem wheelLoop_eq (lo len acc : ℕ) (hm : lo % 30 = 0)
+    (h : lo + 30 * len ≤ 3853305) :
+    wheelLoop lo len acc = countLoop lo (30 * len) acc := by
+  induction len generalizing acc with
+  | zero => rfl
+  | succ len ih =>
+    rw [wheelLoop, ih _ (by omega)]
+    have he : 30 * (len + 1) = 30 * len + 30 := by omega
+    rw [he, countLoop_append, countLoop_add (lo + 30 * len), wheelValue_eq _ (by omega) (by omega)]
+
+private theorem wheelStep {lo hi a b : ℕ}
+    (prev : Nat.primeCounting' lo = a)
+    (check : lo ≤ hi ∧ hi ≤ 3853305 ∧ lo % 30 = 0 ∧ hi % 30 = 0 ∧
+      a + wheelLoop lo ((hi - lo) / 30) 0 = b) : Nat.primeCounting' hi = b := by
+  obtain ⟨hl, hh, hm, hn, hv⟩ := check
+  rw [wheelLoop_eq _ _ _ hm (by omega), show 30 * ((hi - lo) / 30) = hi - lo by omega] at hv
+  exact step prev ⟨hl, hh, hv⟩
+
