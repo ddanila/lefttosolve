@@ -214,10 +214,8 @@ theorem count_eq_countP (test : ℕ → Bool) (lo len : ℕ) :
     rw [count, List.range'_1_concat, List.countP_append, ← ih]
     cases h : test (lo + len) <;> simp [h]
 
-def afterPrimeUsing (prime : ℕ → Bool) (k p : ℕ) : Bool :=
-  Nat.ble p k && prime (2 * k - p) && prime (p * (2 * k - p) % (2 * k))
-
-def afterPrime (mask k p : ℕ) : Bool := afterPrimeUsing (primeBit mask) k p
+def afterPrime (mask k p : ℕ) : Bool :=
+  Nat.ble p k && primeBit mask (2 * k - p) && primeBit mask (p * (2 * k - p) % (2 * k))
 
 def boundedResidueTest (mask k p : ℕ) : Bool :=
   afterPrime mask k p && primeBit mask p
@@ -236,7 +234,7 @@ theorem count_bounded_residue (mask k bound : ℕ) (h : k + 1 ≤ bound) :
     apply count_congr
     intro p hp
     have hpk : Nat.ble p k = true := Nat.ble_eq.mpr (by omega)
-    simp only [boundedResidueTest, afterPrime, afterPrimeUsing, hpk, Bool.true_and, residueTest]
+    simp only [boundedResidueTest, afterPrime, hpk, Bool.true_and, residueTest]
     ac_rfl
   have hr : count (fun i => boundedResidueTest mask k (k + 1 + i)) (bound - (k + 1)) = 0 := by
     have hz (n : ℕ) : count (fun _ => false) n = 0 := by
@@ -248,24 +246,20 @@ theorem count_bounded_residue (mask k bound : ℕ) (h : k + 1 ≤ bound) :
       cases hb : Nat.ble (k + 1 + i) k
       · rfl
       · have := Nat.ble_eq.mp hb; omega
-    simp [boundedResidueTest, afterPrime, afterPrimeUsing, hpk]
+    simp [boundedResidueTest, afterPrime, hpk]
   rw [hl, hr, Nat.add_zero]
 
-def blockCountsUsing (test : ℕ → Bool) (blocks : ℕ → List ℕ) : ℕ → ℕ
+def blockCounts (mask k : ℕ) (blocks : ℕ → List ℕ) : ℕ → ℕ
   | 0 => 0
-  | n + 1 => blockCountsUsing test blocks n + (blocks n).countP test
-
-def blockCounts (mask k : ℕ) (blocks : ℕ → List ℕ) (n : ℕ) : ℕ :=
-  blockCountsUsing (afterPrime mask k) blocks n
+  | n + 1 => blockCounts mask k blocks n + (blocks n).countP (afterPrime mask k)
 
 theorem blockCounts_eq {mask k width : ℕ} {blocks : ℕ → List ℕ} (n : ℕ)
     (cover : ∀ i < n, (List.range' (i * width) width).filter (primeBit mask) = blocks i) :
     blockCounts mask k blocks n = count (boundedResidueTest mask k) (n * width) := by
-  unfold blockCounts
   induction n with
-  | zero => simp [blockCountsUsing, count]
+  | zero => simp [blockCounts, count]
   | succ n ih =>
-    rw [blockCountsUsing, ih (fun i hi => cover i (by omega)), Nat.succ_mul, count_split,
+    rw [blockCounts, ih (fun i hi => cover i (by omega)), Nat.succ_mul, count_split,
       count_prime_block (cover n (Nat.lt_succ_self _))]
 
 theorem count_eq_b {N B : ℕ} {L : List ℕ} (ok : sieveOK N B L = true)
@@ -304,43 +298,5 @@ theorem witnessOK_sound {N B width size : ℕ} {L : List ℕ} {blocks : ℕ → 
   rw [blockCounts_eq _ (fun i hi => cover i (hi.trans_le hsize)),
     count_bounded_residue _ _ _ hbound] at hcount
   exact ⟨k, hk, (count_eq_b ok hk hN).symm.trans hcount⟩
-
-def primeWindow (windows : Array ℕ) (width i : ℕ) : Bool :=
-  Nat.blt 1 i && Nat.beq (Nat.mod (Nat.shiftRight windows[i / width]! (i % width)) 2) 0
-
-theorem primeWindow_eq {windows : Array ℕ} {mask width size : ℕ} (hw : 0 < width)
-    (cover : ∀ j < size, windows[j]! = (mask >>> (j * width)) % 2 ^ width)
-    {i : ℕ} (hi : i < size * width) : primeWindow windows width i = primeBit mask i := by
-  have hdiv : i / width < size := (Nat.div_lt_iff_lt_mul hw).2 hi
-  have hbit : (windows[i / width]!).testBit (i % width) = mask.testBit i := by
-    rw [cover _ hdiv, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
-    simp only [Nat.mod_lt i hw, decide_true, Bool.true_and]
-    rw [Nat.mul_comm (i / width), Nat.add_comm, Nat.mod_add_div]
-  unfold primeWindow primeBit
-  congr 1
-  rw [testBit_eq_shift, testBit_eq_shift, decide_eq_decide] at hbit
-  have hl := Nat.mod_lt (Nat.shiftRight windows[i / width]! (i % width)) (by decide : 0 < 2)
-  have hr := Nat.mod_lt (Nat.shiftRight mask i) (by decide : 0 < 2)
-  congr 1
-  change Nat.shiftRight windows[i / width]! (i % width) % 2 = Nat.shiftRight mask i % 2
-  change Nat.shiftRight windows[i / width]! (i % width) % 2 = 1 ↔
-    Nat.shiftRight mask i % 2 = 1 at hbit
-  omega
-
-theorem afterPrimeWindow_eq {windows : Array ℕ} {mask width size k : ℕ}
-    (hw : 0 < width) (hk : 0 < k) (hN : 2 * k < size * width)
-    (cover : ∀ j < size, windows[j]! = (mask >>> (j * width)) % 2 ^ width) :
-    afterPrimeUsing (primeWindow windows width) k = afterPrime mask k := by
-  funext p
-  by_cases h : p ≤ k
-  · have hq : 2 * k - p < size * width := by omega
-    have hr : p * (2 * k - p) % (2 * k) < size * width :=
-      (Nat.mod_lt _ (by omega : 0 < 2 * k)).trans hN
-    simp only [afterPrime, afterPrimeUsing, primeWindow_eq hw cover hq, primeWindow_eq hw cover hr]
-  · have hp : Nat.ble p k = false := by
-      cases h' : Nat.ble p k
-      · rfl
-      · exact (h (Nat.ble_eq.mp h')).elim
-    simp [afterPrime, afterPrimeUsing, hp]
 
 end A350400Certificate

@@ -71,3 +71,20 @@ whose entries are checked against the sieve mask, gives the same
 prime tests on the relevant range. The windowed residue predicate
 therefore agrees with the original predicate for each witness.
 `WindowSmokeExact.lean` tests the largest witness with this lookup.
+
+Both windowed largest-witness benchmarks also hit 7 GiB. The
+`run-modules.sh` command used for the earlier benchmarks was run on
+`WindowSmoke.lean` and `WindowSmokeExact.lean`. They exited 137 after
+43.945 and 45.252 seconds in scopes `run-p1117072-i1138892.scope` and
+`run-p1117185-i1120950.scope`, respectively. The second version also
+represented the bits beyond the sieve bound in the final window.
+The window bridge remains in commit `3379d582`.
+
+The official checker accepted the [four-range reduction](../../reductions/oeis-a350400.R1.H1.R1.lean).
+The ranges are 0–543, 544–735, 736–879, and 880–1,000. They balance the
+number of prime candidates at roughly 0.8 million in each range.
+The generator's `--part 1` through `--part 4` options use the original
+prime-only verifier with a smaller witness set and a separate sieve
+bound for each part. The four complete proof files are 62,299, 72,228,
+82,978, and 91,352 bytes, and are running under separate official
+checker invocations.

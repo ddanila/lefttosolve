@@ -7,6 +7,7 @@ HERE = Path(__file__).parent
 WIDTH = 4096
 BATCH = 16
 LAST = 1000
+RANGES = ((0, 543), (544, 735), (736, 879), (880, 1000))
 
 
 def witnesses(path):
@@ -60,7 +61,7 @@ private theorem cover (i : ℕ) (hi : i < {size}) :
         print(f'  · exact covered{j}')
 
 
-def emit_witnesses(values, cap, size):
+def emit_witnesses(values, cap, size, first, part):
     print(f'''
 private def batchOK (mask start len : ℕ) (ks : Array ℕ) : Bool :=
   allBelow (fun i => witnessOK {cap} mask {WIDTH} {size} (fun j => blockTable[j]!) (start + i) ks[i]!) len
@@ -74,43 +75,56 @@ private theorem batch_sound {{start len : ℕ}} {{ks : Array ℕ}}
   rw [Nat.add_sub_of_le hl] at h
   exact witnessOK_sound sieveChecked (by decide) cover h''')
     starts = list(range(0, len(values), BATCH))
-    for j, start in enumerate(starts):
-        batch = values[start:start + BATCH]
+    for j, offset in enumerate(starts):
+        batch = values[offset:offset + BATCH]
+        start = first + offset
         print(f'''
 private def witnessBatch{j} : Array ℕ := #[{', '.join(map(str, batch))}]
 set_option maxRecDepth 65536 in
 set_option maxHeartbeats 0 in
 private theorem checked{j} : withVal mask (fun m => batchOK m {start} {len(batch)} witnessBatch{j}) = true := by
   decide +kernel''')
+    target = f'OMA.R_oeis_a350400_R1_H1_R1.H{part}' if part else 'OMA.R_oeis_a350400_R1.H1'
+    intro = 'n hlo hn' if first else 'n hn'
+    first_group = first // BATCH
+    last_group = first_group + len(starts) - 1
     print(f'''
-theorem OMA.solution : OMA.R_oeis_a350400_R1.H1 := by
-  intro n hn
-  obtain ⟨j, hj, hl, hu⟩ : ∃ j ≤ {len(starts) - 1}, j * {BATCH} ≤ n ∧ n < (j + 1) * {BATCH} :=
-    ⟨n / {BATCH}, by omega, by omega, by omega⟩
+theorem OMA.solution : {target} := by
+  intro {intro}
+  obtain ⟨j, hjl, hju, hl, hu⟩ :
+      ∃ j : ℕ, {first_group} ≤ j ∧ j ≤ {last_group} ∧ j * {BATCH} ≤ n ∧ n < (j + 1) * {BATCH} :=
+    ⟨n / {BATCH}, by omega, by omega, by omega, by omega⟩
   interval_cases j''')
     for j in range(len(starts)):
         print(f'  · exact batch_sound checked{j} n (by omega) (by omega)')
 
 
-def main(path):
-    values = witnesses(path)
+def main(path, part):
+    first, last = RANGES[part - 1] if part else (0, LAST)
+    values = witnesses(path)[first:last + 1]
     cap = 2 * max(values) + 1
     width_count = max(values) // WIDTH + 1
     flags = prime_sieve(cap)
     if width_count * WIDTH > cap:
         raise ValueError('prime blocks extend beyond the sieve')
     candidates = [p for p in range(max(values) + 1) if flags[p]]
-    for n, k in enumerate(values):
+    for n, k in enumerate(values, first):
         actual = sum(flags[2 * k - p] and flags[-p * p % (2 * k)]
                      for p in candidates if p <= k)
         if actual != n:
             raise ValueError(f'witness {k} gives {actual} instead of {n}')
-    print((HERE / 'sieve.lean.in').read_text())
+    template = (HERE / 'sieve.lean.in').read_text()
+    if part:
+        template = template.replace('import OMAReductions.R_oeis_a350400_R1',
+                                    'import OMAReductions.R_oeis_a350400_R1_H1_R1', 1)
+    print(template)
     emit_sieve(flags, isqrt(cap - 1), width_count)
-    emit_witnesses(values, cap, width_count)
+    emit_witnesses(values, cap, width_count, first, part)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('b_file', type=Path)
-    main(parser.parse_args().b_file)
+    parser.add_argument('--part', type=int, choices=range(1, 5), help='generate one range of the reduction')
+    args = parser.parse_args()
+    main(args.b_file, args.part)
