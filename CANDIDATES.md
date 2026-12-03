@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A392505 | All primes enter in order, and a first entry is the new prime times the least prime factor of its predecessor. The exact 5,000-term scan found 377 such entries, all after even terms. The uniform even-predecessor and odd-surjectivity obligations remain open. [Audit](problems/a392505/README.md) |
 | A399998 | Exact evaluation verifies safe subtraction through 10,000,000 and samples the square-level first passages used by the merged reduction. A uniform lower bound for those passages remains open. [Audit](problems/a399998/README.md) |
 | MO 273524 | A Lean proof file is already on upstream main in [commit `eba7dd1697`](https://github.com/lefttosolve2/open-math-agents/commit/eba7dd1697). An independent numerical check at center separations 0.25, 0.5 and 1 gave separation-scaled real integrals near 0.2753, 1.0505 and 3.5030, which points against a common constant. |
 | MO 198779 | Published length-spectrum results give a negative answer for closed hyperbolic surface groups. Bounded rescaled distance error forces equality of the rescaled stable lengths. Word lengths have arithmetic spectrum, whereas the CAT(−1) orbit metric is strongly hyperbolic and has non-arithmetic spectrum for these groups. [Published obstruction](https://doi.org/10.1007/s00208-025-03127-4) |
