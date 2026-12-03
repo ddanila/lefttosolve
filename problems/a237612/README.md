@@ -118,3 +118,10 @@ The generator's `--subrange 1` through `--subrange 4` options select
 these files when the requested step is 1. Adding this mode preserved
 all four preceding checker inputs byte for byte. The first- and
 last-range checks were started against the accepted second reduction.
+
+Three more official checker runs were OOM-killed at 7 GiB and exited
+143 with no verdict. In the split workspace, the common command
+`scripts/capped.sh bash tools/check.sh <proof> <verdict>` ran for
+10 minutes 21.023 seconds on H2, 10 minutes 23.183 seconds on H4,
+and 2 minutes 11.742 seconds on the first 250-index range. The
+corresponding source sizes were 81,059, 68,948, and 58,332 bytes.
