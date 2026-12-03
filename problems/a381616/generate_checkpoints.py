@@ -136,12 +136,13 @@ theorem sound{checkpoint} : state{checkpoint}.Sound {depth} {limit} {new_index} 
             break
 
 
-def lane_checkpoint_terms(depth, limit, chunk, count):
+def lane_checkpoint_terms(depth, limit, chunk, count, capture=False):
     """Simulate the residue queues and report the terms added per checkpoint."""
     width = 1 << depth
     divisors = factor_table(2 * width)
     last = [0] * (2 * width + 1)
     queues = [Tree(), Tree(), Tree()]
+    last_tree = Tree()
     lanes = ((2, lambda i: 2 * (i + 1)), (3, lambda i: 6 * i + 3),
              (0, lambda i: 3 * i + i % 2 + 1))
     tick = 0
@@ -158,7 +159,7 @@ def lane_checkpoint_terms(depth, limit, chunk, count):
                 if index < width and value <= 2 * width and (not last[prime] or last[prime] + value <= tick):
                     candidates.append((value, lane, index))
             if not candidates:
-                break
+                return
             value, lane, index = min(candidates)
             rest, factors = value, []
             while rest > 1:
@@ -174,9 +175,125 @@ def lane_checkpoint_terms(depth, limit, chunk, count):
                 queues[lane] = queues[lane].write(width, index, limit)
                 for prime in factors:
                     last[prime] = tick
-        yield checkpoint, start, terms
+                    if capture:
+                        last_tree = last_tree.write(2 * width, prime - 1, tick)
+        yield checkpoint, start, terms, tuple(queues), last_tree
         if tick == limit:
             break
+
+
+def occupied_leaves(tree, depth, offset=0):
+    if tree.left is None:
+        if tree.least:
+            if depth != 0:
+                raise ValueError('snapshot has a nonzero uniform subtree')
+            yield offset, tree.least
+    else:
+        yield from occupied_leaves(tree.left, depth - 1, offset)
+        yield from occupied_leaves(tree.right, depth - 1, offset + (1 << (depth - 1)))
+
+
+def snapshot_tree(tree, depth, block_depth):
+    if tree.left is None:
+        return f'(.uniform {tree.least})'
+    if depth <= block_depth:
+        mask = 0
+        word = 0
+        for rank, (index, value) in enumerate(occupied_leaves(tree, depth)):
+            if not 0 < value < 2**18:
+                raise ValueError('snapshot value exceeds its 18-bit field')
+            mask |= 1 << index
+            word |= value << (18 * rank)
+        packed = (word << (1 << depth)) | mask
+        return f'(DeadlineTree.snapshotBlock {depth} {packed:#x})'
+    left = snapshot_tree(tree.left, depth - 1, block_depth)
+    right = snapshot_tree(tree.right, depth - 1, block_depth)
+    return f'(.split {tree.least} {left} {right})'
+
+
+def snapshot_at(depth, limit, target):
+    history = []
+    queues, last = (Tree(), Tree(), Tree()), Tree()
+    action = 0
+    if target:
+        # At a fixed clock each candidate can be considered at most once.
+        fuel = target * ((1 << (depth + 1)) + 1)
+        for action, _, terms, queues, last in lane_checkpoint_terms(depth, limit, 1, fuel, capture=True):
+            history.extend(terms)
+            if len(history) == target:
+                break
+        else:
+            raise ValueError(f'replay stopped at term {len(history)} before snapshot {target}')
+    return history, queues, last, action
+
+
+def generate_snapshot(depth, limit, target, block_depth):
+    history, queues, last, action = snapshot_at(depth, limit, target)
+    yield '\nopen A381616Certificate\n'
+    prior = '[]'
+    for k, start in enumerate(range(0, len(history), 128)):
+        terms = ' :: '.join(map(str, reversed(history[start:start + 128])))
+        yield f'def snapshotHistory{k} : List ℕ := {terms} :: {prior}\n'
+        prior = f'snapshotHistory{k}'
+    roots = ', '.join(snapshot_tree(tree, depth, block_depth) for tree in queues)
+    yield f'def snapshotQueues : LaneTrees := ⟨{roots}⟩\n'
+    yield f'def snapshotLast : DeadlineTree := {snapshot_tree(last, depth + 1, block_depth)}\n'
+    yield f'def snapshot : LaneReplayState := ⟨{prior}, snapshotQueues, snapshotLast⟩\n'
+    yield f'def snapshotIndex : ℕ := {target}\ndef snapshotFuel : ℕ := {action}\n'
+
+
+def generate_prefix_reduction(depth, limit, split):
+    """State the prefix by its nonprime positions, leaving prime reconstruction to the proof."""
+    history, _, _, _ = snapshot_at(depth, limit, split)
+    divisors = factor_table(max(history))
+    nonprimes = [(i, m) for i, m in enumerate(history, 1) if m == 1 or divisors[m] != m]
+    pos_bits = max(i for i, _ in nonprimes).bit_length()
+    value_bits = max(m for _, m in nonprimes).bit_length()
+    bits = pos_bits + value_bits
+    packed = sum((i | (m << pos_bits)) << (bits * k) for k, (i, m) in enumerate(nonprimes))
+    prefix = f"""  let data : ℕ := {packed:#x}
+  let pairs := (List.range {len(nonprimes)}).map fun k =>
+    let word := data / (2 ^ ({bits} * k))
+    (word % {2**pos_bits}, word / {2**pos_bits} % {2**value_bits})
+"""
+    known = f"""(∀ i : ℕ, 1 ≤ i → i ≤ {split} → match pairs.lookup i with
+    | some m => A i = m
+    | none => (A i).Prime)"""
+    late = [length for length, start, _ in witness_rows() if start + length > split]
+    if not 0 < len(late) < len(witness_rows()):
+        raise ValueError('the split must leave both early and late witnesses')
+    excludes = ' → '.join(f'n ≠ {length}' for length in late)
+    cases = ' ∨ '.join(f'n = {length}' for length in late)
+    arguments = []
+    for i in range(len(late)):
+        injection = 'he' if i == len(late) - 1 else 'Or.inl he'
+        for _ in range(i):
+            injection = f'Or.inr ({injection})'
+        arguments.append(f'(fun he => h ({injection}))')
+    yield f"""import OMAReductions.R_oeis_a381616_R1
+
+namespace OMA.R_oeis_a381616_R1_H1_R1
+
+open OMA.S_oeis_a381616
+
+def H1 : Prop :=
+{prefix}  {known} ∧
+  ∀ n : ℕ, 1 ≤ n → n ≤ 43 → {excludes} →
+    ∃ j, 1 ≤ j ∧ IsRunStart n j
+
+def H2 : Prop :=
+{prefix}  {known} →
+  ∀ n : ℕ, {cases} → ∃ j, 1 ≤ j ∧ IsRunStart n j
+
+theorem main : H1 → H2 → OMA.R_oeis_a381616_R1.H1 := by
+  intro boundary late n hn hmax
+  by_cases h : {cases}
+  · exact late boundary.1 n h
+  · exact boundary.2 n hn hmax
+      {' '.join(arguments)}
+
+end OMA.R_oeis_a381616_R1_H1_R1
+"""
 
 
 def reduce_checkpoint(depth, limit, chunk, prior, subchunk):
@@ -352,12 +469,22 @@ if __name__ == '__main__':
     parser.add_argument('--witnesses', action='store_true', help='append the H1 witness proof after computed checkpoints')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--computed', action='store_true', help='normalize checkpoints inside Lean')
+    mode.add_argument('--prefix-reduction', type=int, help='emit the conditional H1 split at this term')
+    mode.add_argument('--snapshot', type=int, help='emit the residue-queue state at this term')
+    parser.add_argument('--block-depth', type=int, default=8, help='maximum packed snapshot subtree depth')
     mode.add_argument('--packed', action='store_true', help='emit compressed patch data as JSON')
     args = parser.parse_args()
     if args.lanes and (not args.computed or args.subchunk is not None):
         parser.error('--lanes requires --computed and does not support --subchunk')
     if args.subchunk is not None and (not args.computed or args.subchunk <= 0):
         parser.error('--subchunk requires --computed and a positive size')
+    if args.prefix_reduction is not None:
+        if not 0 < args.prefix_reduction < args.limit or args.witnesses:
+            parser.error('--prefix-reduction requires a split inside the replay and no --witnesses')
+        args.output.write_text(''.join(generate_prefix_reduction(args.depth, args.limit, args.prefix_reduction)))
+        raise SystemExit(0)
+    if args.snapshot is not None and (not 0 <= args.snapshot <= args.limit or args.block_depth < 0):
+        parser.error('--snapshot requires an index within the replay limit and a nonnegative block depth')
     if args.witnesses and not args.computed:
         parser.error('--witnesses requires --computed')
     if args.packed:
@@ -369,7 +496,9 @@ if __name__ == '__main__':
         base = base.replace('import OMAStatements.S_oeis_a381616', 'import OMAReductions.R_oeis_a381616_R1', 1)
     with args.output.open('w') as stream:
         stream.write(base)
-        if args.computed:
+        if args.snapshot is not None:
+            stream.writelines(generate_snapshot(args.depth, args.limit, args.snapshot, args.block_depth))
+        elif args.computed:
             stream.writelines(generate_computed(args.depth, args.limit, args.chunk, args.count, args.subchunk, args.lanes))
         else:
             stream.writelines(generate(args.depth, args.limit, args.chunk, args.count))

@@ -382,6 +382,38 @@ theorem prepare_update {tree : DeadlineTree} {depth time : ℕ} (valid : tree.Va
         simp only [prepare, first, if_neg h, set, children, if_neg hn, Nat.add_sub_cancel_left]
         rw [ih hr hi]
 
+/-- The mask identifies nonzero leaves. Values occupy consecutive 18-bit digits. -/
+private def unpackSnapshot : ℕ → ℕ → ℕ → DeadlineTree × ℕ
+  | 0, mask, word =>
+    if mask = 0 then (.uniform 0, word)
+    else (.uniform (word % 262144), word / 262144)
+  | depth + 1, mask, word =>
+    if mask = 0 then (.uniform 0, word)
+    else
+      let radix := 2 ^ (2 ^ depth)
+      let left := unpackSnapshot depth (mask % radix) word
+      let right := unpackSnapshot depth (mask / radix) left.2
+      (join left.1 right.1, right.2)
+
+def snapshotBlock (depth packed : ℕ) : DeadlineTree :=
+  let radix := 2 ^ (2 ^ depth)
+  (unpackSnapshot depth (packed % radix) (packed / radix)).1
+
+private theorem unpackSnapshot_valid (depth mask word : ℕ) :
+    (unpackSnapshot depth mask word).1.Valid depth := by
+  induction depth generalizing mask word with
+  | zero =>
+    simp only [unpackSnapshot]
+    split <;> trivial
+  | succ depth ih =>
+    simp only [unpackSnapshot]
+    split
+    · trivial
+    · exact ⟨rfl, ih _ _, ih _ _⟩
+
+theorem snapshotBlock_valid (depth packed : ℕ) : (snapshotBlock depth packed).Valid depth :=
+  unpackSnapshot_valid _ _ _
+
 end DeadlineTree
 
 theorem build_succ_of_tree {n m depth : ℕ} {tree : DeadlineTree}
@@ -871,6 +903,7 @@ structure LaneTrees where
   evens : DeadlineTree
   oddMultiples : DeadlineTree
   coprime : DeadlineTree
+  deriving DecidableEq
 
 def LaneTrees.get (trees : LaneTrees) : ResidueLane → DeadlineTree
   | .even => trees.evens
@@ -1007,6 +1040,7 @@ structure LaneReplayState where
   history : List ℕ
   queues : LaneTrees
   lastPositions : DeadlineTree
+  deriving DecidableEq
 
 def LaneReplayState.initial : LaneReplayState := ⟨[], LaneTrees.initial, .uniform 0⟩
 
@@ -1317,6 +1351,17 @@ private theorem unused_prime_eligible {n p : ℕ} (prime : p.Prime) (unused : p 
     rw [List.getD_eq_getElem _ _ hi']
     exact prime.coprime_iff_not_dvd.mpr fun divides =>
       unused ((next_eligible_and_closed n).2.2 _ (List.getElem_mem hi') _ divides)
+
+/-- A position known to be prime is determined by the unused primes in the prefix. -/
+theorem prime_step_of_least_unused {n p : ℕ} (chosenPrime : (A (n + 1)).Prime)
+    (prime : p.Prime) (unused : p ∉ build n)
+    (least : ∀ q : ℕ, q.Prime → q ∉ build n → p ≤ q) :
+    build (n + 1) = p :: build n := by
+  rw [build_cons]
+  congr 1
+  apply le_antisymm
+  · exact Nat.sInf_le (s := {m | Eligible (build n) m}) (unused_prime_eligible prime unused)
+  · exact least _ chosenPrime (next_eligible_and_closed n).1.2.1
 
 private theorem history_lt_unused_prime {n p : ℕ} (prime : p.Prime) (unused : p ∉ build n) :
     ∀ a ∈ build n, a < p := by

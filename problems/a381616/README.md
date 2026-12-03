@@ -267,3 +267,25 @@ A late-checkpoint comparison using explicit states was stopped after
 more than 90 seconds per variant while both were still compiling.
 The state alone required 1,843,170 source bytes and would not fit a
 submission. The original three-queue full check remains active.
+
+The `--snapshot` generator packs queue leaves and last positions in
+short numeric blocks. Lean checked exact replay transitions into the
+term-25 snapshot and from there into the term-50 snapshot. Starting
+from the packed term-6,000 state, a bounded kernel check advanced
+past that term in 13.59 seconds. This test checks resumption, with
+the initial state's correctness still to be supplied. The complete
+term-12,110 snapshot is 495,727 source bytes including the runner.
+Its entire state matched the exploratory replay.
+
+The platform rejects helper definitions in reductions and limits each
+hypothesis to 2,000 characters, so neither the snapshot nor a literal
+6,000-term history can be stated as a reduction boundary. The
+`--prefix-reduction 6000 --depth 16` generator instead specifies only
+the 184 nonprime positions and their values. The remaining positions
+are prime. Its hypotheses are 1,486 and 1,465 characters. Lean checked
+the split and the platform linter accepted it. The first hypothesis
+covers the prefix and 40 early witnesses, while the second uses the
+prefix claim to address lengths 27, 28 and 39. Lean also checked that
+a prime position is determined by the least unused prime. The child
+proofs still need to reconstruct the prefix and verify the continuation
+within the limits. The draft has not been filed.
