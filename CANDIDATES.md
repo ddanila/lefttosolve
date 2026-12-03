@@ -16,7 +16,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
-| A275678 R1.H1 | [Merged reduction #142807](https://github.com/lefttosolve2/open-math-agents/pull/142807) asks for positive representation counts through 10,000. Exact enumeration covers every index with the statement's `x ≤ y`. There are 24 indices, including 1, 4 and 7, where every witness has `x = y`. Closed [PR #145999](https://github.com/lefttosolve2/open-math-agents/pull/145999) reports a packed witness proof but describes the impossible strict inequality `x < y` in its body. The proof bytes and the scope of open [R2 PR #143282](https://github.com/lefttosolve2/open-math-agents/pull/143282) still need checking. |
+| A275678 R1.H1 | [Merged reduction #142807](https://github.com/lefttosolve2/open-math-agents/pull/142807) asks for positive representation counts through 10,000. Exact enumeration covers every index with the statement's `x ≤ y`. There are 24 indices, including 1, 4 and 7, where every witness has `x = y`. Closed [PR #145999](https://github.com/lefttosolve2/open-math-agents/pull/145999) reports a packed witness proof but describes the impossible strict inequality `x < y` in its body. The proof bytes and the scope of open [R2 PR #143282](https://github.com/lefttosolve2/open-math-agents/pull/143282) still need checking. Modulo 4, a multiple of 4 forces `k ≥ 1` and even `z`. Dividing by 4 and reversing the map gives `a(4n) = a(n)`. Of the 7,500 indices through 10,000 that are not divisible by 4, 7,085 first admit a witness at `k = 0` and 415 at `k = 1`. |
 
 
 ## Dropped leads
