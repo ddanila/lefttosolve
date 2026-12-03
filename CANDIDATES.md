@@ -8,7 +8,6 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| A237712 R1.H1 | Prime-count witnesses through 2,000 | 2026-12-03 09:27 | Short shared prime-count checkpoints and grouped witnesses. [Screen](problems/a237712/README.md) | One generated file, subject to checker benchmark |
 
 ## Leads to screen
 

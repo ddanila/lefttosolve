@@ -26,3 +26,5 @@ for short count checkpoints, plus grouped interval splits for the
 witnesses. The shorter product range lets the count checkpoints share
 their computed prefixes. Checking primality of the witness sums needs
 a cutoff of 155,657. The unbounded tail needs a separate argument.
+
+The official checker accepted the [353,645-byte proof](../../proofs/oeis-a237712.R1.H1.lean). The [generator](generate.py) reproduced the checked bytes. Its SHA-256 is `3b5a642f7ab8860a2292210608307c7eec0d34d375dc5b6d2df8195cf085e916`.
