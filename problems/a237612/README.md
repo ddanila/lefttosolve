@@ -175,3 +175,15 @@ those two numerical facts are supplied. The count-only and rank-only
 certificates are now running through the checker.
 
 The [count-only H4 certificate](../../proofs/oeis-a237612.R1.H1.R1.H4.R1.H1.lean) passed the official checker. The split generator reproduces the checked bytes with `4 --wheel --h4-part 1`. Its SHA-256 is `22d40b7199a47dcf957859630587eeaef06c985bbfbad00f9e89487779fa53a7`.
+
+The modulo-30 H2 check also hit 7 GiB and exited 143 without a verdict.
+The official checker ran for 5 minutes 48.453 seconds on the 90347-byte
+file. In contrast, the final count-only certificate passed in 46.079
+seconds with a 1.1 GiB peak. This isolated the low-input primality tests
+as a candidate for the excessive memory use.
+
+The [rank-only H4 certificate](../../proofs/oeis-a237612.R1.H1.R1.H4.R1.H2.lean)
+passed the official checker using the small-factorial test below 1,963.
+The generator reproduces its exact bytes with
+`4 --wheel --h4-part 2 --small-gcd`. Both H4 subproofs now have
+accepted local verdicts.

@@ -1,0 +1,38 @@
+private def smallFactorial : ℕ := 2658271574788448768043625811014615890319638528000000000
+
+private def lowPrime (x : ℕ) : Bool :=
+  if x < 45 then decide x.Prime else Nat.gcd x smallFactorial == 1
+
+private theorem smallFactorial_eq : smallFactorial = Nat.factorial 44 := by decide
+
+private theorem gcd_factorial_prime {x f : ℕ}
+    (hf : 1 ≤ f) (hlarge : f < x) (hbound : x < (f + 1) ^ 2) :
+    (Nat.gcd x (Nat.factorial f) == 1) = decide x.Prime := by
+  by_cases hp : x.Prime
+  · have hd : ¬ x ∣ Nat.factorial f := fun h => (Nat.not_le_of_lt hlarge) (hp.dvd_factorial.mp h)
+    have hc : Nat.gcd x (Nat.factorial f) = 1 := hp.coprime_iff_not_dvd.mpr hd
+    simp [hc, hp]
+  · have hxpos : 0 < x := by omega
+    have hmin := Nat.minFac_sq_le_self hxpos hp
+    have hle : x.minFac ≤ f := by
+      by_contra! h
+      have hsq : (f + 1) ^ 2 ≤ x.minFac ^ 2 := Nat.pow_le_pow_left (by omega) 2
+      omega
+    have hprime := Nat.minFac_prime (show x ≠ 1 by omega)
+    have hdvd := Nat.dvd_factorial hprime.pos hle
+    have hne : Nat.gcd x (Nat.factorial f) ≠ 1 := by
+      intro he
+      have hd := Nat.dvd_gcd (Nat.minFac_dvd x) hdvd
+      rw [he] at hd
+      exact hprime.ne_one (Nat.dvd_one.mp hd)
+    simp [hp, hne]
+
+private theorem lowPrime_eq (x : ℕ) (hx : x < 1963) :
+    lowPrime x = decide x.Prime := by
+  unfold lowPrime
+  split
+  · rfl
+  next hlarge =>
+    rw [smallFactorial_eq]
+    exact gcd_factorial_prime (f := 44) (by decide) (by omega) (by omega)
+

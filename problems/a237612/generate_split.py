@@ -103,7 +103,7 @@ private theorem g{group} (n b : ℕ) (hb : {first} ≤ b) (hu : b ≤ {last})
         print(f"  · exact g{group} n b (by omega) (by omega) hlo hhi ⟨hm, he⟩")
 
 
-def main(source, step, subrange=None, count_mode="plain", h4_part=None):
+def main(source, step, subrange=None, count_mode="plain", h4_part=None, small_gcd=False):
     sys.set_int_max_str_digits(0)
     witnesses, counts = witness_data(source)
     parts = (
@@ -131,6 +131,13 @@ def main(source, step, subrange=None, count_mode="plain", h4_part=None):
             "import OMAReductions.R_oeis_a237612_R1_H1_R1_H1_R1",
             1,
         )
+    if small_gcd:
+        low_code = Path(__file__).with_name("small-prime.lean.in").read_text()
+        template = template.replace("private def quickPrime", low_code + "private def quickPrime", 1)
+        template = template.replace("if x < 1963 then decide x.Prime", "if x < 1963 then lowPrime x", 1)
+        a, b = template.split("private theorem quickPrime_eq", 1)
+        b = b.replace("  · rfl", "  · exact lowPrime_eq x (by omega)", 1)
+        template = a + "private theorem quickPrime_eq" + b
     if count_mode != "plain":
         pair_code = Path(__file__).with_name("paired-count.lean.in").read_text()
         if count_mode == "wheel":
@@ -195,9 +202,10 @@ if __name__ == "__main__":
     mode.add_argument("--wheel", dest="count_mode", action="store_const", const="wheel")
     parser.set_defaults(count_mode="plain")
     parser.add_argument("--h4-part", type=int, choices=(1, 2))
+    parser.add_argument("--small-gcd", action="store_true")
     args = parser.parse_args()
     if args.subrange and args.step != 1:
         parser.error("--subrange is available only for step 1")
     if args.h4_part and args.step != 4:
         parser.error("--h4-part is available only for step 4")
-    main(args.bfile, args.step, args.subrange, args.count_mode, args.h4_part)
+    main(args.bfile, args.step, args.subrange, args.count_mode, args.h4_part, args.small_gcd)
