@@ -569,12 +569,28 @@ theorem roundedEta_bounds (s K scale : ℕ) (hscale : 0 < scale) :
       (roundedEtaTerm_bounds s scale k (etaWeight K k)).2
     simpa [Finset.sum_add_distrib] using h
 
+def roundedEtaFast (s K scale : ℕ) : ℕ → ℕ × ℕ × ℤ
+  | 0 => (1, 2^K, 0)
+  | k+1 =>
+    let previous := roundedEtaFast s K scale k
+    let weight := previous.2.1 - previous.1
+    (previous.1 * (K-k) / (k+1), weight,
+      previous.2.2 + roundedEtaTerm s scale k weight)
+
+theorem roundedEtaFast_spec (s K scale k : ℕ) :
+    roundedEtaFast s K scale k = (K.choose k, roundedEtaAcc s K scale k) := by
+  induction k with
+  | zero => simp [roundedEtaFast, roundedEtaAcc]
+  | succ k ih =>
+    rw [roundedEtaFast, ih, roundedEtaAcc, fastChoose_eq_choose,
+      ← Nat.choose_succ_right_eq, Nat.mul_div_cancel _ (Nat.succ_pos k)]
+
 def zetaRoundedLower (s K scale : ℕ) : ℚ :=
-    ((roundedEtaAcc s K scale K).2 : ℚ) /
+    ((roundedEtaFast s K scale K).2.2 : ℚ) /
       ((scale : ℚ) * 2^K * (1 - 2 / (2 : ℚ)^s))
 
 def zetaRoundedUpper (s K scale : ℕ) : ℚ :=
-    (((roundedEtaAcc s K scale K).2 : ℚ) + K + scale) /
+    (((roundedEtaFast s K scale K).2.2 : ℚ) + K + scale) /
       ((scale : ℚ) * 2^K * (1 - 2 / (2 : ℚ)^s))
 
 theorem zeta_rounded_enclosure {s : ℕ} (hs : 2 ≤ s) (K : ℕ)
@@ -592,11 +608,11 @@ theorem zeta_rounded_enclosure {s : ℕ} (hs : 2 ≤ s) (K : ℕ)
   obtain ⟨hl, hu⟩ := roundedEta_bounds s K scale hscale
   have hlo : zetaRoundedLower s K scale ≤ zetaLower s K := by
     unfold zetaRoundedLower zetaLower
-    rw [← div_div]
+    rw [roundedEtaFast_spec, ← div_div]
     exact div_le_div_of_nonneg_right hl hc.le
   have hhi : zetaUpper s K ≤ zetaRoundedUpper s K scale := by
     unfold zetaUpper zetaRoundedUpper
-    rw [← div_div]
+    rw [roundedEtaFast_spec, ← div_div]
     apply div_le_div_of_nonneg_right _ hc.le
     have hex : (1 / 2 : ℚ)^K = scale / ((scale : ℚ) * 2^K) := by
       have hh : (scale : ℚ) ≠ 0 := by positivity

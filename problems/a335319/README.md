@@ -76,3 +76,11 @@ compiles, and the assembled proof passed the platform's linter.
 The monolithic kernel check of all concrete inequalities was stopped
 after process RSS exceeded 8 GiB. Separate checks of rounded factors
 are needed before the product can pass the platform limits.
+
+The separate-factor implementation now passes the Lean kernel under
+the 7 GiB cap. Powers round after each multiplication, and a
+successive-binomial recurrence produces the eta weights. The
+[generator](generate_factor_certificate.py) reads the merged reduction
+and produces the numerical factor bounds with one kernel check per
+exponent. The [closure](CertificateClosure.lean) checks their product
+and connects it to the merged H2 statement.

@@ -62,13 +62,59 @@ theorem le_roundUp (a : ℚ) : a ≤ roundUp a := by
   have hd : (0 : ℚ) < certificatePrecision := by unfold certificatePrecision; positivity
   exact (le_div_iff₀ hd).mpr (Int.lt_floor_add_one _).le
 
+def powWithRounding (round : ℚ → ℚ) (a : ℚ) : ℕ → ℚ
+  | 0 => 1
+  | k+1 => round (powWithRounding round a k * a)
+
+theorem powWithRounding_lower {a : ℚ} (ha : 0 ≤ a) (n : ℕ) :
+    0 ≤ powWithRounding roundDown (roundDown a) n ∧
+      powWithRounding roundDown (roundDown a) n ≤ a^n := by
+  obtain ⟨hb, hba⟩ := roundDown_bounds ha
+  induction n with
+  | zero => simp [powWithRounding]
+  | succ n ih =>
+    rw [powWithRounding, pow_succ]
+    have h := roundDown_bounds (mul_nonneg ih.1 hb)
+    exact ⟨h.1, h.2.trans (mul_le_mul ih.2 hba hb (pow_nonneg ha _))⟩
+
+theorem powWithRounding_upper {a : ℚ} (ha : 0 ≤ a) (n : ℕ) :
+    a^n ≤ powWithRounding roundUp (roundUp a) n := by
+  have hb := le_roundUp a
+  induction n with
+  | zero => simp [powWithRounding]
+  | succ n ih =>
+    rw [powWithRounding, pow_succ]
+    exact (mul_le_mul ih hb ha ((pow_nonneg ha _).trans ih)).trans (le_roundUp _)
+
+def lowerBase (l u : ℚ) (n : ℤ) : ℚ := if 0 ≤ n then l else u⁻¹
+
+def upperBase (l u : ℚ) (n : ℤ) : ℚ := if 0 ≤ n then u else l⁻¹
+
+theorem lowerBase_pow (l u : ℚ) (n : ℤ) :
+    lowerBase l u n ^ n.natAbs = poweredLower l u n := by
+  by_cases hn : 0 ≤ n
+  · rw [lowerBase, poweredLower, if_pos hn, if_pos hn, ← zpow_natCast, Int.natAbs_of_nonneg hn]
+  · rw [lowerBase, poweredLower, if_neg hn, if_neg hn, inv_pow, ← zpow_natCast,
+      ← zpow_neg, ← Int.eq_neg_natAbs_of_nonpos (le_of_not_ge hn)]
+
+theorem upperBase_pow (l u : ℚ) (n : ℤ) :
+    upperBase l u n ^ n.natAbs = poweredUpper l u n := by
+  by_cases hn : 0 ≤ n
+  · rw [upperBase, poweredUpper, if_pos hn, if_pos hn, ← zpow_natCast, Int.natAbs_of_nonneg hn]
+  · rw [upperBase, poweredUpper, if_neg hn, if_neg hn, inv_pow, ← zpow_natCast,
+      ← zpow_neg, ← Int.eq_neg_natAbs_of_nonpos (le_of_not_ge hn)]
+
 def targetFactorLower (s : ℕ) : ℚ :=
   if exponentAt s = 0 then 1 else
-    roundDown (poweredLower (smallZetaLower s) (smallZetaUpper s) (exponentAt s))
+    powWithRounding roundDown
+      (roundDown (lowerBase (smallZetaLower s) (smallZetaUpper s) (exponentAt s)))
+      (exponentAt s).natAbs
 
 def targetFactorUpper (s : ℕ) : ℚ :=
   if exponentAt s = 0 then 1 else
-    roundUp (poweredUpper (smallZetaLower s) (smallZetaUpper s) (exponentAt s))
+    powWithRounding roundUp
+      (roundUp (upperBase (smallZetaLower s) (smallZetaUpper s) (exponentAt s)))
+      (exponentAt s).natAbs
 
 theorem targetFactor_bounds {s : ℕ} (hs : 2 ≤ s)
     (hpos : exponentAt s ≠ 0 → 0 < smallZetaLower s) :
@@ -79,18 +125,29 @@ theorem targetFactor_bounds {s : ℕ} (hs : 2 ≤ s)
   · simp [targetFactorLower, targetFactorUpper, hn]
   have hl : (0 : ℝ) < (smallZetaLower s : ℝ) := by exact_mod_cast hpos hn
   obtain ⟨hlo, hhi⟩ := smallZeta_bounds hs
-  obtain ⟨h0, h1, h2⟩ := powered_interval hl hlo hhi (exponentAt s)
+  obtain ⟨_, h1, h2⟩ := powered_interval hl hlo hhi (exponentAt s)
   have hcastL : ((poweredLower (smallZetaLower s) (smallZetaUpper s) (exponentAt s) : ℚ) : ℝ) =
       poweredLower (smallZetaLower s : ℝ) (smallZetaUpper s : ℝ) (exponentAt s) := by
     by_cases h : 0 ≤ exponentAt s <;> simp [poweredLower, h]
   have hcastU : ((poweredUpper (smallZetaLower s) (smallZetaUpper s) (exponentAt s) : ℚ) : ℝ) =
       poweredUpper (smallZetaLower s : ℝ) (smallZetaUpper s : ℝ) (exponentAt s) := by
     by_cases h : 0 ≤ exponentAt s <;> simp [poweredUpper, h]
-  have h0q : 0 ≤ poweredLower (smallZetaLower s) (smallZetaUpper s) (exponentAt s) := by
-    rw [← hcastL] at h0
-    exact (Rat.cast_nonneg (K := ℝ)).mp h0
-  obtain ⟨hL0, hL⟩ := roundDown_bounds h0q
-  have hU := le_roundUp (poweredUpper (smallZetaLower s) (smallZetaUpper s) (exponentAt s))
+  have hu : 0 < smallZetaUpper s := by
+    exact_mod_cast hl.trans_le (hlo.trans hhi)
+  have hlbase : 0 ≤ lowerBase (smallZetaLower s) (smallZetaUpper s) (exponentAt s) := by
+    unfold lowerBase
+    split
+    · exact (hpos hn).le
+    · positivity
+  have hubase : 0 ≤ upperBase (smallZetaLower s) (smallZetaUpper s) (exponentAt s) := by
+    unfold upperBase
+    split
+    · exact hu.le
+    · exact inv_nonneg.mpr (hpos hn).le
+  obtain ⟨hL0, hL⟩ := powWithRounding_lower hlbase (exponentAt s).natAbs
+  have hU := powWithRounding_upper hubase (exponentAt s).natAbs
+  rw [lowerBase_pow] at hL
+  rw [upperBase_pow] at hU
   simp only [targetFactorLower, targetFactorUpper, if_neg hn]
   refine ⟨by exact_mod_cast hL0, ?_, ?_⟩
   · have hb := (Rat.cast_mono (K := ℝ) hL)
