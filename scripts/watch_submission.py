@@ -377,9 +377,12 @@ class Watcher:
 
     def find_created_pr(self, branch, head):
         """Find a PR created even though the create command returned an error."""
-        result = self.run(['gh', 'api', '--method', 'GET', f'repos/{UPSTREAM}/pulls',
-                           '-f', f'head={self.login}:{branch}', '-f', 'base=main',
-                           '-f', 'state=all'], required=False)
+        try:
+            result = self.run(['gh', 'api', '--method', 'GET', f'repos/{UPSTREAM}/pulls',
+                               '-f', f'head={self.login}:{branch}', '-f', 'base=main',
+                               '-f', 'state=all'], required=False, timeout=30)
+        except subprocess.TimeoutExpired:
+            return None
         if result.returncode:
             return None
         matches = [pr['number'] for pr in json.loads(result.stdout) if pr['head']['sha'] == head]
@@ -398,16 +401,20 @@ class Watcher:
             number = self.find_created_pr(branch, head)
             if number is not None:
                 return number
-            if attempt % 2 == 0:
-                result = self.run(['gh', 'api', '--method', 'POST', f'repos/{UPSTREAM}/pulls', '-f', f'title={title}',
-                                   '-f', f'head={self.login}:{branch}', '-f', 'base=main',
-                                   '-F', f'body=@{body_path}', '--jq', '.number'], required=False)
-                created = re.fullmatch(r'\d+', result.stdout.strip())
-            else:
-                result = self.run(['gh', 'pr', 'create', '--repo', UPSTREAM, '--base', 'main',
-                                   '--head', f'{self.login}:{branch}',
-                                   '--title', title, '--body-file', str(body_path)], required=False)
-                created = re.search(r'https://github.com/[\w.-]+/'+FORK_NAME+r'/pull/(\d+)\b', result.stdout)
+            try:
+                if attempt % 2 == 0:
+                    result = self.run(['gh', 'api', '--method', 'POST', f'repos/{UPSTREAM}/pulls', '-f', f'title={title}',
+                                       '-f', f'head={self.login}:{branch}', '-f', 'base=main',
+                                       '-F', f'body=@{body_path}', '--jq', '.number'], required=False, timeout=30)
+                    created = re.fullmatch(r'\d+', result.stdout.strip())
+                else:
+                    result = self.run(['gh', 'pr', 'create', '--repo', UPSTREAM, '--base', 'main',
+                                       '--head', f'{self.login}:{branch}',
+                                       '--title', title, '--body-file', str(body_path)], required=False, timeout=30)
+                    created = re.search(r'https://github.com/[\w.-]+/'+FORK_NAME+r'/pull/(\d+)\b', result.stdout)
+            except subprocess.TimeoutExpired:
+                result = subprocess.CompletedProcess([], 124, '', 'GitHub request timed out')
+                created = None
             log.append(f'attempt {attempt+1} at {now().isoformat()[:19]}: exit {result.returncode}\n'
                        + result.stdout+result.stderr)
             (self.state/'submit-private.log').write_text('\n'.join(log))

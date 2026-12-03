@@ -51,6 +51,17 @@ class SubmissionRecovery(unittest.TestCase):
         self.assertEqual(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', pause=0), 12)
         self.assertEqual(watcher.run.call_count, 3)
 
+    def test_creation_retries_after_a_timed_out_request(self):
+        watcher = self.creating([])
+        watcher.run.side_effect = [
+            subprocess.TimeoutExpired('gh api', 30),
+            subprocess.TimeoutExpired('gh api', 30),
+            subprocess.CompletedProcess([], 0, '[]', ''),
+            subprocess.CompletedProcess([], 0, 'https://github.com/owner/open-math-agents/pull/77', ''),
+        ]
+        self.assertEqual(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', pause=0), 77)
+        self.assertIn('timed out', (watcher.state/'submit-private.log').read_text())
+
     def test_creation_gives_up_after_the_last_attempt(self):
         watcher = self.creating([(0, '[]'), (1, 'HTTP 502')]*2+[(0, '[]')])
         self.assertIsNone(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', attempts=2, pause=0))
