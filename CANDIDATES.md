@@ -26,7 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
-| A400939 | The walk stops at its first division for every odd prime-power divisor k for which 5 is not a square modulo k. The triangular-residue criterion leaves the other non-power-of-two divisors open. [Audit and proof](problems/a400939/README.md) |
+| A400939 | First-division termination holds for odd prime powers with 5 nonsquare, and for twice a prime in two classes detected by the quadratic characters of 3 and 7. The other non-power-of-two divisors remain open. [Audit and proofs](problems/a400939/README.md) |
 | A400825 | Already proved in [merged PR #33080](https://github.com/lefttosolve2/open-math-agents/pull/33080). The modular hypothesis forces each prime divisor to be 1 modulo 2^(k+3), above the square-root bound for a composite. Exact modular powering through k=150 found 12 test passes, beginning at 2, 6, 10, and 12. |
 | A400277 | Existing proof PRs cover the combined algebraic-branch and semiprime statement. The screen derives the semiprime congruence and checks all unordered prime pairs through 5,000. [Audit](problems/a400277/README.md) |
 | A401165 | The exact statement implies the cyclic prime-power conjecture and also requires unique Singer type at each order. Exhaustive affine classification through order six agrees with it. [Audit](problems/a401165/README.md) |
