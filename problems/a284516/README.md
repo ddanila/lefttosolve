@@ -2899,3 +2899,29 @@ contexts. Reusing an available nonzero digit to fill a
 single gap increased that to 1,813,607. The remaining
 889,814 returning contexts still require a descent
 argument or a separate reset witness.
+
+`PackedDescent.lean` checks the same descent criterion
+with five bits per field. Lean proves that packed moves,
+the potential, the exclusion lookup, and the domain
+traversal agree with their tuple-based counterparts.
+The final implication to reset reachability uses only
+the standard axioms.
+
+The standalone compiled packed checker accepted all
+10,999 exclusions and all 21 reachable-domain branches
+in 12.14 seconds. The first branch took 1.64 seconds,
+compared with 65.26 seconds for tuple-based exclusion
+descent. Kernel reduction also accepted the previously
+failing 464-context subtree in 14.85 seconds at a scope
+peak of 2.6 GiB, and a 2,106-context subtree in 27.06
+seconds at a scope peak of 5.2 GiB. These peaks are the
+memory charged to the capped scopes. The full-domain
+kernel proof remains open.
+
+The native graph uses 449 distinct lexicographically
+first shortest descent words across all returning
+nonreset contexts. There are 10 distinct one-move words
+covering 2,426,600 contexts, 73 two-move words covering
+264,859, and 366 longer words covering 11,961. The
+longest length is six. This sizes the candidate witness
+family for a symbolic coverage check.

@@ -154,7 +154,7 @@ private theorem pending_of_deadline (state : Context) (digit : Fin 10) (delay : 
     omega
   · simp at found
 
-private def pendingDeadlines : {n : Nat} → Fields digitWidth n → List Nat → List Nat
+def pendingDeadlines : {n : Nat} → Fields digitWidth n → List Nat → List Nat
   | 0, _, deadlines => deadlines
   | n + 1, (head, tail), deadlines =>
     let value := head.val
@@ -308,20 +308,24 @@ theorem descendsWithin_sound (rank : Context → Nat) (fuel bound hops : Nat) (s
     ∃ word next, follow word state = some next ∧ viable fuel next = true ∧ rank next < bound :=
   descendsWithinUsing_sound (viable fuel) rank bound hops state pass
 
+/-- Accumulate a single field's contribution to the reset potential. -/
+def pendingPotentialStep (digit value : Nat) (parts : Nat × Nat × Nat) : Nat × Nat × Nat :=
+  let (count, debt, residual) := parts
+  let radius := digit + 1
+  let pending := radius < value
+  let age := if pending then value - radius else value
+  let waiting := if age = 0 then 0 else radius + 1 - age
+  if digit = 0 then
+    (count, debt, residual + if pending then 2 else if age = 0 then 1 else 0)
+  else if pending then
+    (count + 1, debt + waiting, residual + waiting + radius + 1)
+  else (count, debt, residual + waiting)
+
 /-- Compare pending nonzero obligations first, then their remaining time,
 then the time until old digits are no longer relevant. -/
 def pendingPotential (state : Context) : Nat :=
-  let (count, debt, residual) := (List.finRange 10).foldl (fun (count, debt, residual) digit =>
-    let value := (fieldAt state digit).val
-    let radius := digit.val + 1
-    let pending := radius < value
-    let age := if pending then value - radius else value
-    let waiting := if age = 0 then 0 else radius + 1 - age
-    if digit.val = 0 then
-      (count, debt, residual + if pending then 2 else if age = 0 then 1 else 0)
-    else if pending then
-      (count + 1, debt + waiting, residual + waiting + radius + 1)
-    else (count, debt, residual + waiting)) (0, 0, 0)
+  let (count, debt, residual) := (List.finRange 10).foldl
+    (fun parts digit => pendingPotentialStep digit.val (fieldAt state digit).val parts) (0, 0, 0)
   ((count <<< 16) ||| (debt <<< 8)) ||| residual
 
 def checkDescentState (eligible : Context → Bool) (rank : Context → Nat) (hops : Nat) (state : Context) : Bool :=
