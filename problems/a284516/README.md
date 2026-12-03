@@ -2628,3 +2628,26 @@ Splitting the reachable diagram wherever a subtree exceeds
 32768-edge pairwise ranking search found fits on the first
 two sampled constraint sets, then hit its time limit on the
 third. It did not establish a rank on all policy edges.
+
+The 521,610-byte integrated trial with 96-slot checks hit
+the 7 GiB limit after 6 minutes 35.36 seconds. The
+standalone closure and recurrence proofs remain checked.
+
+Lean now proves a two-band reset criterion. A near context
+must reset within a cutoff. A far context must reach a
+collision-free near context within the remaining portion
+of the 25-move budget. Kernel smoke checks accepted a
+transition to a near context and rejected the same move
+when its target was labeled far. The soundness theorem
+uses only standard axioms.
+
+The native trace was used to try several rank granularities.
+Five-move buckets still needed at least 496,736 sparse
+bytes when the classification also had to distinguish
+dead contexts without a deadline collision. A simpler
+near/far split at five moves needed 2,980 rows and just
+40,867 binary bytes, or 51,395 bytes of indexed Lean
+source. Compiled Lean verified every domain branch with
+that classification and the bounded policy in 25.95
+seconds. Full kernel verification of the concrete
+two-band check remains open.

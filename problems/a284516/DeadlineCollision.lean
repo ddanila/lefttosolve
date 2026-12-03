@@ -282,6 +282,81 @@ theorem resetWords_of_viable_ranks (tables : Tables) (root fuel : Nat)
       exact of_decide_eq_true pass.1
     exact policySucceeds_mono choose state bound (ranked n state member scored)
 
+private def policyHop (choose : Context → Option (Fin 10)) : Nat → Context → Option Context
+  | 0, state => some state
+  | steps + 1, state =>
+    if seedMeaning true 10 state then some state else do
+      let digit ← choose state
+      let next ← move (digitFieldMap digit) state
+      policyHop choose steps next
+
+private theorem policyHop_sound (domain : Set Context) (choose : Context → Option (Fin 10))
+    (closed : ∀ s t, s ∈ domain → Step s t → t ∈ domain) (steps : Nat)
+    (state next : Context) (member : state ∈ domain) (hop : policyHop choose steps state = some next) :
+    next ∈ domain ∧ ∀ remaining, policySucceeds choose remaining next = true →
+      policySucceeds choose (steps + remaining) state = true := by
+  induction steps generalizing state next with
+  | zero =>
+    have same : state = next := by simpa [policyHop] using hop
+    subst next
+    exact ⟨member, fun _ pass => by simpa using pass⟩
+  | succ steps ih =>
+    by_cases reset : seedMeaning true 10 state = true
+    · have same : state = next := by simpa [policyHop, reset] using hop
+      subst next
+      exact ⟨member, fun _ _ => by simp [Nat.succ_add, policySucceeds, reset]⟩
+    · cases picked : choose state with
+      | none => simp [policyHop, reset, picked] at hop
+      | some digit =>
+        cases edge : move (digitFieldMap digit) state with
+        | none => simp [policyHop, reset, picked, edge] at hop
+        | some middle =>
+          have later := ih middle next (closed state middle member ⟨digit, edge⟩)
+            (by simpa [policyHop, reset, picked, edge] using hop)
+          exact ⟨later.1, fun remaining pass => by
+            simpa only [Nat.succ_add] using
+              policySucceeds_of_step choose (steps + remaining) state middle digit picked edge
+                (later.2 remaining pass)⟩
+
+/-- A far context must reach a near context within the part of the budget left after the cutoff. -/
+def checkBandedState (fuel cutoff : Nat) (choose : Context → Option (Fin 10))
+    (band : Context → Option Bool) (state : Context) : Bool :=
+  if collisionFree state then
+    match band state with
+    | none => !viable fuel state
+    | some false => policySucceeds choose cutoff state
+    | some true =>
+      (policyHop choose (25 - cutoff) state).any fun next =>
+        collisionFree next && (band next == some false)
+  else true
+
+theorem resetWords_of_viable_bands (tables : Tables) (root fuel cutoff : Nat)
+    (bounded : cutoff ≤ 25) (choose : Context → Option (Fin 10)) (band : Context → Option Bool)
+    (initial : tables.eval root (zeroFields 10) = true)
+    (closed : ∀ s t : Context, tables.eval root s = true → Step s t → tables.eval root t = true)
+    (accepted : checkDiagramStates tables 10 root (checkBandedState fuel cutoff choose band) = true) :
+    ResetWords := by
+  have checked := checkDiagramStates_sound tables 10 root (checkBandedState fuel cutoff choose band) accepted
+  apply resetWords_of_viable_policy {s | tables.eval root s = true} choose fuel initial closed
+  intro state member eligible
+  have clean := collisionFree_of_viable fuel state eligible
+  have pass := checked state member
+  cases classified : band state with
+  | none => simp [checkBandedState, clean, classified, eligible] at pass
+  | some far =>
+    cases far
+    · exact policySucceeds_mono choose state bounded (by simpa [checkBandedState, clean, classified] using pass)
+    · cases hop : policyHop choose (25 - cutoff) state with
+      | none => simp [checkBandedState, clean, classified, hop] at pass
+      | some next =>
+        have target : collisionFree next = true ∧ band next = some false := by
+          simpa [checkBandedState, clean, classified, hop] using pass
+        have step := policyHop_sound {s | tables.eval root s = true} choose closed
+          (25 - cutoff) state next member hop
+        have resetNear : policySucceeds choose cutoff next = true := by
+          simpa [checkBandedState, target.1, target.2] using checked next step.1
+        simpa only [Nat.sub_add_cancel bounded] using step.2 cutoff resetNear
+
 private def visitViable (fuel : Nat) (choose : Context → Option (Fin 10)) (state : Context)
     (cache : PolicyCache) : Option PolicyCache :=
   if collisionFree state then
