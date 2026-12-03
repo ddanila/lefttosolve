@@ -51,6 +51,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [A167790 R1.H1](problems/a167790/README.md) | proof [#187556](https://github.com/lefttosolve2/open-math-agents/pull/187556) | `4d1c05e7ce` | 1 | No workflow, check runs, or commit statuses at 20:13 UTC on 3 December | Wait for the merger to process the refreshed head. |
 | [A381616 R1.H1](problems/a381616/README.md) | reduction [#187554](https://github.com/lefttosolve2/open-math-agents/pull/187554) | `dc960a6591` (fork `87105aa94e`) | 1 | None recorded | Await the refreshed head on the pull request. Both direct child watchers are running. |
 | [A252668 R1.H1](problems/a252668/README.md) | reduction [#187768](https://github.com/lefttosolve2/open-math-agents/pull/187768) | `366bac2e16` | 0 | None recorded | Await the merger verdict. All four dependent proof watchers are running. |
+| [A328040 R1.H1](problems/a328040/README.md) | proof [#187808](https://github.com/lefttosolve2/open-math-agents/pull/187808) | `dc00519b93` | 0 | None recorded | GitHub confirmed the single-file proof matches the blob accepted by the official checker. Await the merger verdict. |
 
 Staged submissions whose watchers file them at the merge. `status.py --todo` lists missing watchers:
 
@@ -76,15 +77,9 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## Checked, not filed
 
-**These come before everything else.** The checker accepted these submissions and the individual branches are on the fork. Watchers are retrying pull request creation after GitHub returned HTTP 502 and HTTP 429. Use `status.py --todo` to check the queue. Move each row to the table above once GitHub confirms its pull request. The four oldest are also together on fork branch `oma/checked-proofs-20261203` at `64b103b6bf`. File the individual branches only.
-
-| Problem | Proof | On `main` | Fork branch | Notes |
-| --- | --- | --- | --- | --- |
-| `oeis-a328040.R1.H1` | [Finite-range proof](proofs/oeis-a328040.R1.H1.lean) | reduction #143041 | `oma/oeis-a328040.R1.H1-proof` at `dc00519b93` | Official checker accepted. GitHub returned HTTP 502 on the first pull request creation attempt, and the watcher is retrying. |
+No checked submissions are waiting for filing.
 
 ## In progress
-
-**A328040 R1.H1 — prove the positive base count at indices 3 through 10,000.** Started: 2026-12-03 19:08 UTC. Box ends: 2026-12-04 19:08 UTC. Half-time answer: yes, the single file passed full kernel replay in 230 seconds at 4.7 GiB. [Notes](problems/a328040/README.md). The official checker accepted the file in 256 seconds at 4.7 GiB. The checked proof is pushed to the fork and the watcher is retrying pull request creation.
 
 Use this form for the one problem in progress:
 
