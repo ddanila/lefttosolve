@@ -2,6 +2,7 @@
 import argparse
 import base64
 import json
+import re
 from dataclasses import dataclass
 from math import isqrt
 from pathlib import Path
@@ -252,13 +253,29 @@ def generate_snapshot(depth, limit, target, block_depth, packed_runtime=False):
     yield f'def snapshotIndex : ℕ := {target}\ndef snapshotFuel : ℕ := {action}\n'
 
 
-def encode_prefix_marks(history):
+def encode_prefix_marks(history, deltas=False):
     divisors = factor_table(max(history))
     marks = [(i, m) for i, m in enumerate(history, 1) if m == 1 or divisors[m] != m]
-    pos_bits = max(i for i, _ in marks).bit_length()
+    if deltas:
+        previous = 0
+        fields = []
+        for position, value in marks:
+            fields.append((position - previous, value))
+            previous = position
+    else:
+        fields = marks
+    pos_bits = max(i for i, _ in fields).bit_length()
     value_bits = max(m for _, m in marks).bit_length()
     bits = pos_bits + value_bits
-    packed = sum((i | (m << pos_bits)) << (bits * k) for k, (i, m) in enumerate(marks))
+    packed = sum((i | (m << pos_bits)) << (bits * k) for k, (i, m) in enumerate(fields))
+    if deltas:
+        expression = f"""  let data : ℕ := {packed:#x}
+  ((List.range {len(marks)}).foldl (fun (acc : ℕ × List (ℕ × ℕ)) k =>
+    let word := data / (2 ^ ({bits} * k))
+    let i := acc.1 + word % {2**pos_bits}
+    (i, (i, word / {2**pos_bits} % {2**value_bits}) :: acc.2)) (0, [])).2.reverse
+"""
+        return marks, expression
     expression = f"""  let data : ℕ := {packed:#x}
   (List.range {len(marks)}).map fun k =>
     let word := data / (2 ^ ({bits} * k))
@@ -314,7 +331,75 @@ end OMA.R_oeis_a381616_R1_H1_R1
 
 
 
-def generate_indexed_snapshot(depth, limit, target, block_depth):
+
+def generate_next_prefix_reduction(depth, limit, old, new, parent, deltas=False, parent_deltas=False):
+    """Split the preceding prefix reduction's continuation at a later boundary."""
+    old_history, *_ = snapshot_at(depth, limit, old)
+    new_history, *_ = snapshot_at(depth, limit, new)
+    old_marks, old_expr = encode_prefix_marks(old_history, parent_deltas)
+    _, new_expr = encode_prefix_marks(new_history, deltas)
+    middle = [length for length, start, _ in witness_rows() if old < start + length <= new]
+    late = [length for length, start, _ in witness_rows() if start + length > new]
+    if not late:
+        raise ValueError('the split must leave at least one late witness')
+    parent_name = "R_" + parent.replace("-", "_").replace(".", "_")
+    reduction_name = parent_name + "_H2_R1"
+
+    def disj(lengths):
+        return ' ∨ '.join(f'n = {length}' for length in lengths) or 'False'
+
+    def let_pairs(expr, name):
+        value = '\n'.join('  ' + line for line in expr.splitlines())
+        return f'  let {name} : List (ℕ × ℕ) :=\n{value}\n'
+
+    profile = """  let profile := fun stop => ∀ i : ℕ, 1 ≤ i → i ≤ stop →
+    match pairs.lookup i with
+    | some m => A i = m
+    | none => (A i).Prime
+"""
+    yield f"""import OMAReductions.{parent_name}
+
+namespace OMA.{reduction_name}
+
+open OMA.S_oeis_a381616
+
+def H1 : Prop :=
+{let_pairs(new_expr, 'pairs')}{profile}  profile {old} → profile {new} ∧
+    ∀ n : ℕ, {disj(middle)} → ∃ j, 1 ≤ j ∧ IsRunStart n j
+
+def H2 : Prop :=
+{let_pairs(new_expr, 'pairs')}{profile}  profile {new} →
+    ∀ n : ℕ, {disj(late)} → ∃ j, 1 ≤ j ∧ IsRunStart n j
+
+theorem main : H1 → H2 → OMA.{parent_name}.H2 := by
+  intro step tail known n hn
+{let_pairs(old_expr, 'oldPairs')}{let_pairs(new_expr, 'newPairs')}  have split : newPairs = oldPairs ++ newPairs.drop {len(old_marks)} := by decide +kernel
+  have check : (newPairs.drop {len(old_marks)}).all (fun p => decide ({old} < p.1)) = true := by
+    decide +kernel
+  have lookup (i : ℕ) (upper : i ≤ {old}) : newPairs.lookup i = oldPairs.lookup i := by
+    have absent : (newPairs.drop {len(old_marks)}).lookup i = none := by
+      apply List.lookup_eq_none_iff.mpr
+      intro p hp
+      have later := of_decide_eq_true (List.all_eq_true.mp check p hp)
+      simpa using (show i ≠ p.1 by omega)
+    rw [split, List.lookup_append, absent]
+    cases oldPairs.lookup i <;> rfl
+  have previous : ∀ i : ℕ, 1 ≤ i → i ≤ {old} → match newPairs.lookup i with
+    | some m => A i = m
+    | none => (A i).Prime := by
+    intro i hi upper
+    rw [lookup i upper]
+    exact known i hi upper
+  obtain ⟨boundary, runs⟩ := step previous
+  by_cases mid : {disj(middle)}
+  · exact runs n mid
+  · exact tail boundary n (by omega)
+
+end OMA.{reduction_name}
+"""
+
+
+def generate_indexed_snapshot(depth, limit, target, block_depth, deltas=False):
     """Check a packed queue snapshot conditional on the corresponding prefix profile."""
     history, queues, _, _ = snapshot_at(depth, limit, target)
     marks, _ = encode_prefix_marks(history)
@@ -377,7 +462,7 @@ theorem indexedSnapshotSound (history : indexedPrefix = OMA.S_oeis_a381616.build
 
 #print axioms indexedSnapshotSound
 """
-    yield from generate_prefix_check(depth, limit, target, 1024, indexed=True)
+    yield from generate_prefix_check(depth, limit, target, 1024, indexed=True, deltas=deltas)
     yield f"""
 theorem prefixMarkBound (i m : ℕ) (mark : prefixTable.lookup i = some m) : m ≤ {cutoff} := by
   obtain ⟨before, after, eq, _⟩ := List.lookup_eq_some_iff.mp mark
@@ -444,9 +529,9 @@ theorem verifiedPrimePool : PrimePool {bound} [] verifiedPrimes :=
 """
 
 
-def generate_prefix_check(depth, limit, target, chunk, indexed=False):
+def generate_prefix_check(depth, limit, target, chunk, indexed=False, deltas=False):
     history, _, _, _ = snapshot_at(depth, limit, target)
-    marks, packed = encode_prefix_marks(history)
+    marks, packed = encode_prefix_marks(history, deltas)
     yield from generate_prime_table(max(history), chunk)
     yield '\nopen OMA.S_oeis_a381616\n'
     if indexed:
@@ -699,6 +784,11 @@ if __name__ == '__main__':
     mode.add_argument('--computed', action='store_true', help='normalize checkpoints inside Lean')
     mode.add_argument('--index-prefix', type=int, help='build the indexes for the prescribed history')
     mode.add_argument('--verify-prefix', type=int, help='certify a history conditional on its compact profile')
+    mode.add_argument('--next-prefix-reduction', type=int, nargs=2, metavar=('OLD', 'NEW'),
+                      help='split a continuation between two compact prefix boundaries')
+    parser.add_argument('--delta-marks', action='store_true', help='encode the generated profile using position gaps')
+    parser.add_argument('--parent-delta-marks', action='store_true', help='the parent prefix uses position gaps')
+    parser.add_argument('--parent', help='reduction ID whose H2 is being split')
     mode.add_argument('--prefix-reduction', type=int, help='emit the conditional H1 split at this term')
     mode.add_argument('--prime-table', type=int, help='certify all primes up to this bound')
     mode.add_argument('--indexed-snapshot', type=int, help='certify packed queues from the compact prefix profile')
@@ -711,6 +801,14 @@ if __name__ == '__main__':
         parser.error('--lanes requires --computed and does not support --subchunk')
     if args.subchunk is not None and (not args.computed or args.subchunk <= 0):
         parser.error('--subchunk requires --computed and a positive size')
+    if args.next_prefix_reduction is not None:
+        old, new = args.next_prefix_reduction
+        parent_pattern = r'oeis-a381616\.R1\.H1\.R1(?:\.H2\.R1)*'
+        if not (0 < old < new <= args.limit and re.fullmatch(parent_pattern, args.parent or '')):
+            parser.error('--next-prefix-reduction requires increasing boundaries and --parent')
+        args.output.write_text(''.join(generate_next_prefix_reduction(
+            args.depth, args.limit, old, new, args.parent, args.delta_marks, args.parent_delta_marks)))
+        raise SystemExit(0)
     if args.prefix_reduction is not None:
         if not 0 < args.prefix_reduction < args.limit or args.witnesses:
             parser.error('--prefix-reduction requires a split inside the replay and no --witnesses')
@@ -744,11 +842,11 @@ if __name__ == '__main__':
         if args.index_prefix is not None:
             stream.writelines(generate_history_index(args.depth, args.limit, args.index_prefix, args.chunk))
         elif args.verify_prefix is not None:
-            stream.writelines(generate_prefix_check(args.depth, args.limit, args.verify_prefix, args.chunk))
+            stream.writelines(generate_prefix_check(args.depth, args.limit, args.verify_prefix, args.chunk, deltas=args.delta_marks))
         elif args.prime_table is not None:
             stream.writelines(generate_prime_table(args.prime_table, args.chunk))
         elif args.indexed_snapshot is not None:
-            stream.writelines(generate_indexed_snapshot(args.depth, args.limit, args.indexed_snapshot, args.block_depth))
+            stream.writelines(generate_indexed_snapshot(args.depth, args.limit, args.indexed_snapshot, args.block_depth, args.delta_marks))
         elif args.snapshot is not None:
             stream.writelines(generate_snapshot(args.depth, args.limit, args.snapshot, args.block_depth, args.packed_runtime))
         elif args.computed:

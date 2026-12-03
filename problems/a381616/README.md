@@ -412,3 +412,24 @@ seconds at 6,817,780 KiB peak RSS using only the standard Lean axioms.
 The term-6,000 assembly uses 442,478 source bytes. The capped run
 `lts-a381616-integrated-indexed-6000.service` checks that assembly
 with a 50-action continuation appended.
+
+A draft chain splits the replay at terms 2,000, 3,500, 5,000, 6,500,
+8,000, 9,500, and 10,800. Each reduction proves that the new compact
+table agrees with the previous table on its entire prefix and passes
+the newly available run witnesses back to its parent. Lean and the
+platform linter accepted all seven reductions. The last reduction
+uses position gaps to fit the 2,000-character hypothesis limit
+(1,754 and 1,740 characters). Only length 39 remains after that
+boundary. Generate a continuation reduction with
+`--next-prefix-reduction OLD NEW --parent REDUCTION_ID --depth 16`.
+The last reduction adds `--delta-marks`, which is also supported by
+`--verify-prefix` and `--indexed-snapshot`.
+
+The first two draft child proofs passed lint. The 191,513-byte first
+proof replays 6,485 candidate actions from the beginning and certifies
+31 witnesses. The 357,967-byte second proof takes the resulting
+profile, reconstructs the saved queues, replays 5,910 more candidate
+actions, and certifies five further witnesses. Both capped Lean runs
+are in progress, as is the reconstruction check for the gap-encoded
+term-10,800 profile. The later child proofs still need checking before
+the draft reductions can be filed.
