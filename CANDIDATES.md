@@ -8,7 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| *(empty)* | | | | |
+| A167790 R1.H1 | Prime-prefix divisibility for the first 500 primes | 2026-12-03 09:15 | Share prime-count and prime-sum checkpoints and reindex along `Nat.nth`. [Screen](problems/a167790/README.md) | One generated file, subject to the weighted-count benchmark |
 
 ## Leads to screen
 
