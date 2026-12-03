@@ -399,17 +399,28 @@ end OMA.{reduction_name}
 """
 
 
-def generate_indexed_snapshot(depth, limit, target, block_depth, deltas=False):
+def generate_indexed_snapshot(depth, limit, target, block_depth, deltas=False, fused=False):
     """Check a packed queue snapshot conditional on the corresponding prefix profile."""
     history, queues, _, _ = snapshot_at(depth, limit, target)
     marks, _ = encode_prefix_marks(history)
     cutoff = max(value for _, value in marks)
-    yield from generate_history_index(depth, limit, target, 32)
+    yield from generate_history_index(depth, limit, target, 32, fused=fused)
     yield '\n' + Path(__file__).with_name('packed.lean.in').read_text() + '\n'
+    last_tree = 'verifiedIndex.lastPositions'
+    saved_sound = ('LaneReplayState.sound_of_saved_index history indexedBounds '
+                   '(fun _ => factors_primeFactorsList)\n'
+                   '    (fun m mem pos => historyFactors_spec pos (large m mem))')
+    if fused:
+        last_tree = (f'DeadlineTree.overlayPrefix {depth + 1} {cutoff} '
+                     'verifiedIndex.lastPositions verifiedIndex.used')
+        saved_sound = ('LaneReplayState.sound_of_fused_index history indexedBounds '
+                       '(fun _ => factors_primeFactorsList) large')
     yield f"""
+def indexedLast : DeadlineTree := {last_tree}
+
 def indexedCheck (lane : ResidueLane) (i due : ℕ) : Bool :=
   checkSavedDeadline indexedPrefix.length (verifiedIndex.contains {depth + 1})
-    (lastAt {depth + 1} verifiedIndex.lastPositions) Nat.primeFactorsList (lane.value i) due
+    (lastAt {depth + 1} indexedLast) Nat.primeFactorsList (lane.value i) due
 """
     def emit_guard(tree, depth, start, lane, name):
         options = 'set_option maxHeartbeats 0 in\nset_option maxRecDepth 100000 in\n'
@@ -430,7 +441,7 @@ def indexedCheck (lane : ResidueLane) (i due : ℕ) : Bool :=
     yield """
 def snapshotQueues : PackedLaneTrees := ⟨queue_evens, queue_oddMultiples, queue_coprime⟩
 def indexedSnapshot : PackedLaneState :=
-  ⟨indexedPrefix, snapshotQueues, .plain verifiedIndex.lastPositions⟩
+  ⟨indexedPrefix, snapshotQueues, .plain indexedLast⟩
 """
     yield f"""
 theorem indexedChecks (lane : ResidueLane) :
@@ -456,8 +467,7 @@ theorem indexedProtected :
 theorem indexedSnapshotSound (history : indexedPrefix = OMA.S_oeis_a381616.build {target})
     (large : ∀ m ∈ indexedPrefix, {cutoff} < m → m.Prime) :
     indexedSnapshot.expand.Sound {depth} {limit} {target} :=
-  LaneReplayState.sound_of_saved_index history indexedBounds (fun _ => factors_primeFactorsList)
-    (fun m mem pos => historyFactors_spec pos (large m mem))
+  {saved_sound}
     verifiedIndex_eq rfl indexedChecks indexedProtected
 
 #print axioms indexedSnapshotSound
@@ -571,16 +581,22 @@ theorem fromPackedProfile (known : PrefixProfile (fun i => packedTable.lookup i)
 """
 
 
-def generate_history_index(depth, limit, target, chunk):
+def generate_history_index(depth, limit, target, chunk, fused=False):
     """Build the last-position and membership indexes in bounded kernel reductions."""
     history, _, _, _ = snapshot_at(depth, limit, target)
     marks, _ = encode_prefix_marks(history)
     cutoff = max(value for _, value in marks)
     index_depth = depth + 1
+    computation = f'indexHistory {index_depth} (historyFactors {cutoff})'
+    checkpoint = f'ComputedHistoryIndex {index_depth} (historyFactors {cutoff})'
+    if fused:
+        yield '\n' + Path(__file__).with_name('fused_index.lean.in').read_text() + '\n'
+        computation = f'fusedHistory {index_depth} {cutoff}'
+        checkpoint = f'ComputedFusedHistoryIndex {index_depth} {cutoff}'
     prior, previous_history, previous_eq = 'emptyIndex', '[]', 'rfl'
     yield f"""
 open A381616Certificate
-def emptyIndex := indexHistory {index_depth} (historyFactors {cutoff}) []
+def emptyIndex := {computation} []
 """
     for i, start in enumerate(range(0, target, chunk), 1):
         block = ', '.join(map(str, reversed(history[start:start + chunk])))
@@ -589,12 +605,12 @@ def indexTerms{i} : List ℕ := [{block}]
 def indexHistory{i} := indexTerms{i} ++ {previous_history}
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-def indexCheckpoint{i} : ComputedHistoryIndex {index_depth} (historyFactors {cutoff}) indexTerms{i} {prior} := by
+def indexCheckpoint{i} : {checkpoint} indexTerms{i} {prior} := by
   refine ⟨?_, ?_⟩
   swap
   conv_lhs => cbv
 def indexState{i} : HistoryIndex := indexCheckpoint{i}.val
-theorem indexEq{i} : indexHistory {index_depth} (historyFactors {cutoff}) indexHistory{i} = indexState{i} :=
+theorem indexEq{i} : {computation} indexHistory{i} = indexState{i} :=
   indexCheckpoint{i}.index_eq {previous_eq}
 """
         prior = f'indexState{i}'
@@ -603,7 +619,7 @@ theorem indexEq{i} : indexHistory {index_depth} (historyFactors {cutoff}) indexH
     yield f"""
 def indexedPrefix : List ℕ := {previous_history}
 def verifiedIndex : HistoryIndex := {prior}
-theorem verifiedIndex_eq : indexHistory {index_depth} (historyFactors {cutoff}) indexedPrefix = verifiedIndex :=
+theorem verifiedIndex_eq : {computation} indexedPrefix = verifiedIndex :=
   {previous_eq}
 """
 
@@ -786,6 +802,7 @@ if __name__ == '__main__':
     mode.add_argument('--verify-prefix', type=int, help='certify a history conditional on its compact profile')
     mode.add_argument('--next-prefix-reduction', type=int, nargs=2, metavar=('OLD', 'NEW'),
                       help='split a continuation between two compact prefix boundaries')
+    parser.add_argument('--fused-index', action='store_true', help='reuse positions for large primes in history indexes')
     parser.add_argument('--delta-marks', action='store_true', help='encode the generated profile using position gaps')
     parser.add_argument('--parent-delta-marks', action='store_true', help='the parent prefix uses position gaps')
     parser.add_argument('--parent', help='reduction ID whose H2 is being split')
@@ -840,13 +857,13 @@ if __name__ == '__main__':
     with args.output.open('w') as stream:
         stream.write(base)
         if args.index_prefix is not None:
-            stream.writelines(generate_history_index(args.depth, args.limit, args.index_prefix, args.chunk))
+            stream.writelines(generate_history_index(args.depth, args.limit, args.index_prefix, args.chunk, args.fused_index))
         elif args.verify_prefix is not None:
             stream.writelines(generate_prefix_check(args.depth, args.limit, args.verify_prefix, args.chunk, deltas=args.delta_marks))
         elif args.prime_table is not None:
             stream.writelines(generate_prime_table(args.prime_table, args.chunk))
         elif args.indexed_snapshot is not None:
-            stream.writelines(generate_indexed_snapshot(args.depth, args.limit, args.indexed_snapshot, args.block_depth, args.delta_marks))
+            stream.writelines(generate_indexed_snapshot(args.depth, args.limit, args.indexed_snapshot, args.block_depth, args.delta_marks, args.fused_index))
         elif args.snapshot is not None:
             stream.writelines(generate_snapshot(args.depth, args.limit, args.snapshot, args.block_depth, args.packed_runtime))
         elif args.computed:

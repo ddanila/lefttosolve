@@ -433,3 +433,19 @@ actions, and certifies five further witnesses. Both capped Lean runs
 are in progress, as is the reconstruction check for the gap-encoded
 term-10,800 profile. The later child proofs still need checking before
 the draft reductions can be filed.
+
+The separate gap-encoded profile check through term 10,800 passed
+Lean in 203.25 seconds at 8,242,676 KiB peak RSS under the cgroup
+cap. The first 2,000-term child run reached the recursion limit at
+checkpoint 32. The replacement raises the scoped limit to 100,000
+and is running as `lts-a381616-first-proof-2000-deep.service`.
+
+The `--fused-index` mode avoids a second tree write for large primes.
+Lean proves that their factor positions equal their value positions.
+The small-factor tree is overlaid on the value-position tree only
+when constructing the replay state. The 512-term fused index passed
+in 29.10 seconds against 34.89 seconds for the original index under
+the same wrapper and 2 GiB cgroup cap. The fused term-25 indexed
+snapshot and profile proof passed in 18.40 seconds at 6,819,384 KiB
+peak RSS using only the standard Lean axioms. The fused term-10,800
+index is running as `lts-a381616-fused-index-10800.service`.

@@ -1,0 +1,202 @@
+
+namespace A381616Certificate
+
+/-- Above the composite cutoff, a prime's last factor position is its own last
+value position. The second tree only tracks factors of small values. -/
+def HistoryIndex.extendFused (depth cut : ℕ) :
+    List ℕ → HistoryIndex → HistoryIndex
+  | [], index => index
+  | m :: history, index =>
+    let tail := extendFused depth cut history index
+    let pos := tail.size + 1
+    ⟨pos, if cut < m then tail.lastPositions else
+        writeFactors depth pos m.primeFactorsList tail.lastPositions,
+      writeFactors depth pos [m] tail.used⟩
+
+def HistoryIndex.lastFused (depth cut : ℕ) (index : HistoryIndex) (p : ℕ) : ℕ :=
+  if cut < p then lastAt depth index.used p else lastAt depth index.lastPositions p
+
+def fusedHistory (depth cut : ℕ) (history : List ℕ) : HistoryIndex :=
+  HistoryIndex.extendFused depth cut history ⟨0, .uniform 0, .uniform 0⟩
+
+theorem LastFactors.congr_prime {history : List ℕ} {a b : ℕ → ℕ}
+    (valid : LastFactors history a) (agree : ∀ p : ℕ, p.Prime → a p = b p) :
+    LastFactors history b := by
+  intro p hp
+  rw [← agree p hp]
+  exact valid p hp
+
+theorem fusedHistory_sound {depth cut : ℕ} {history : List ℕ}
+    (bounds : ∀ m ∈ history, 0 < m ∧ m ≤ 2 ^ depth)
+    (large : ∀ m ∈ history, cut < m → m.Prime) :
+    let index := fusedHistory depth cut history
+    index.size = history.length ∧ LastFactors history (index.lastFused depth cut) ∧
+      ∀ m, index.contains depth m = true ↔ m ∈ history := by
+  induction history with
+  | nil =>
+    have zero := (initial_sound depth 1).2.2
+    refine ⟨rfl, zero.congr_prime (fun p _ => ?_), fun m => ?_⟩
+    · simp [ReplayState.initial, fusedHistory, HistoryIndex.extendFused, HistoryIndex.lastFused]
+    · cases depth <;> simp [HistoryIndex.contains, fusedHistory, HistoryIndex.extendFused,
+        lastAt, DeadlineTree.lookup]
+  | cons m history ih =>
+    let tail := fusedHistory depth cut history
+    have head := bounds m List.mem_cons_self
+    have newerPrime := large m List.mem_cons_self
+    obtain ⟨size, lastValid, usedValid⟩ := ih
+      (fun a ha => bounds a (List.mem_cons_of_mem _ ha))
+      (fun a ha => large a (List.mem_cons_of_mem _ ha))
+    have smallFactors : ∀ p ∈ m.primeFactorsList, 0 < p ∧ p ≤ 2 ^ depth := by
+      intro p hp
+      have prime := Nat.prime_of_mem_primeFactorsList hp
+      exact ⟨prime.pos, (Nat.le_of_dvd head.1 (Nat.dvd_of_mem_primeFactorsList hp)).trans head.2⟩
+    have usedWrite (p : ℕ) :
+        lastAt depth (writeFactors depth (history.length + 1) [m] tail.used) p =
+          if p = m then history.length + 1 else lastAt depth tail.used p := by
+      rw [lastAt_writeFactors _ (ps := [m]) (by simpa using head)]
+      simp [markFactors]
+    change (tail.size + 1 = history.length + 1) ∧ _
+    refine ⟨congrArg (· + 1) size, ?_, ?_⟩
+    · apply (lastFactors_cons lastValid m).congr_prime
+      intro p hp
+      change (if p ∣ m then history.length + 1 else tail.lastFused depth cut p) =
+        (if cut < p then lastAt depth (writeFactors depth (tail.size + 1) [m] tail.used) p
+         else lastAt depth (if cut < m then tail.lastPositions else
+           writeFactors depth (tail.size + 1) m.primeFactorsList tail.lastPositions) p)
+      rw [show tail.size = history.length from size]
+      by_cases bigP : cut < p
+      · rw [if_pos bigP, usedWrite]
+        have divides : p ∣ m ↔ p = m := by
+          constructor
+          · intro hd
+            have bigM := bigP.trans_le (Nat.le_of_dvd head.1 hd)
+            exact ((Nat.dvd_prime (newerPrime bigM)).mp hd).resolve_left hp.ne_one
+          · rintro rfl
+            exact dvd_rfl
+        simp [divides, HistoryIndex.lastFused, bigP]
+      · rw [if_neg bigP]
+        by_cases bigM : cut < m
+        · have notDivides : ¬ p ∣ m := by
+            intro hd
+            have eq := ((Nat.dvd_prime (newerPrime bigM)).mp hd).resolve_left hp.ne_one
+            exact bigP (eq.symm ▸ bigM)
+          simp [bigM, notDivides, HistoryIndex.lastFused, bigP]
+        · rw [if_neg bigM, lastAt_writeFactors _ smallFactors]
+          have mem : p ∈ m.primeFactorsList ↔ p ∣ m :=
+            ((factors_primeFactorsList head.1).mem_iff hp)
+          simp [markFactors, mem, HistoryIndex.lastFused, bigP]
+    · intro p
+      change (lastAt depth (writeFactors depth (tail.size + 1) [m] tail.used) p != 0) = true ↔ _
+      rw [show tail.size = history.length from size, usedWrite]
+      by_cases eq : p = m
+      · subst p
+        simp
+      · simpa only [if_neg eq, List.mem_cons, or_iff_right eq, HistoryIndex.contains] using usedValid p
+
+end A381616Certificate
+
+namespace A381616Certificate
+
+/-- Take the first `cut` addresses from one tree and the rest from the other. -/
+def DeadlineTree.overlayPrefix : ℕ → ℕ → DeadlineTree → DeadlineTree → DeadlineTree
+  | 0, cut, low, high => if cut = 0 then high else low
+  | depth + 1, cut, low, high =>
+    if cut ≤ 2 ^ depth then
+      DeadlineTree.join (overlayPrefix depth cut low.children.1 high.children.1) high.children.2
+    else
+      DeadlineTree.join low.children.1
+        (overlayPrefix depth (cut - 2 ^ depth) low.children.2 high.children.2)
+
+theorem DeadlineTree.lookup_overlayPrefix (depth cut i : ℕ) (low high : DeadlineTree)
+    (inside : i < 2 ^ depth) :
+    (overlayPrefix depth cut low high).lookup depth i =
+      if i < cut then low.lookup depth i else high.lookup depth i := by
+  induction depth generalizing cut i low high with
+  | zero =>
+    have zero : i = 0 := by simpa using (Nat.lt_one_iff.mp (by simpa using inside : i < 1))
+    subst i
+    by_cases h : cut = 0
+    · simp [overlayPrefix, h]
+    · simp [overlayPrefix, h, Nat.pos_of_ne_zero h]
+  | succ depth ih =>
+    rw [lookup_children low, lookup_children high]
+    by_cases side : i < 2 ^ depth
+    · by_cases cutSide : cut ≤ 2 ^ depth
+      · simp only [overlayPrefix, if_pos cutSide, join, lookup, if_pos side]
+        exact ih cut i low.children.1 high.children.1 side
+      · have early : i < cut := by omega
+        simp only [overlayPrefix, if_neg cutSide, join, lookup, if_pos side, if_pos early]
+    · have inner : i - 2 ^ depth < 2 ^ depth := by
+        rw [pow_succ] at inside
+        omega
+      by_cases cutSide : cut ≤ 2 ^ depth
+      · have late : ¬ i < cut := by omega
+        simp only [overlayPrefix, if_pos cutSide, join, lookup, if_neg side, if_neg late]
+      · simp only [overlayPrefix, if_neg cutSide, join, lookup, if_neg side]
+        rw [ih _ _ _ _ inner]
+        have same : i - 2 ^ depth < cut - 2 ^ depth ↔ i < cut := by omega
+        simp only [same]
+
+theorem HistoryIndex.lastAt_overlayPrefix (index : HistoryIndex) (depth cut : ℕ) :
+    lastAt depth (DeadlineTree.overlayPrefix depth cut index.lastPositions index.used) =
+      index.lastFused depth cut := by
+  funext p
+  unfold lastFused lastAt
+  by_cases inside : 0 < p ∧ p ≤ 2 ^ depth
+  · have inner : p - 1 < 2 ^ depth := by omega
+    rw [if_pos inside, DeadlineTree.lookup_overlayPrefix _ _ _ _ _ inner]
+    by_cases big : cut < p
+    · have late : ¬ p - 1 < cut := by omega
+      simp only [if_pos big, if_pos inside, if_neg late]
+    · have early : p - 1 < cut := by omega
+      simp only [if_neg big, if_pos inside, if_pos early]
+  · simp [inside]
+
+end A381616Certificate
+
+namespace A381616Certificate
+
+theorem HistoryIndex.extendFused_append (depth cut : ℕ)
+    (newer older : List ℕ) (index : HistoryIndex) :
+    HistoryIndex.extendFused depth cut (newer ++ older) index =
+      HistoryIndex.extendFused depth cut newer (HistoryIndex.extendFused depth cut older index) := by
+  induction newer with
+  | nil => rfl
+  | cons m newer ih => simp only [List.cons_append, HistoryIndex.extendFused, ih]
+
+def ComputedFusedHistoryIndex (depth cut : ℕ)
+    (terms : List ℕ) (previous : HistoryIndex) :=
+  { next : HistoryIndex // HistoryIndex.extendFused depth cut terms previous = next }
+
+theorem ComputedFusedHistoryIndex.index_eq {depth cut : ℕ}
+    {terms older : List ℕ} {previous : HistoryIndex}
+    (checked : ComputedFusedHistoryIndex depth cut terms previous)
+    (olderEq : fusedHistory depth cut older = previous) :
+    fusedHistory depth cut (terms ++ older) = checked.val := by
+  unfold fusedHistory at *
+  rw [HistoryIndex.extendFused_append, olderEq]
+  exact checked.property
+
+theorem LaneReplayState.sound_of_fused_index {depth limit n cut : ℕ} {state : LaneReplayState}
+    {factor : ℕ → List ℕ} {index : HistoryIndex}
+    (history : state.history = OMA.S_oeis_a381616.build n)
+    (bounds : ∀ m ∈ state.history, 0 < m ∧ m ≤ 2 ^ (depth + 1))
+    (factors : ∀ m, 0 < m → Factors m (factor m))
+    (large : ∀ m ∈ state.history, cut < m → m.Prime)
+    (indexEq : fusedHistory (depth + 1) cut state.history = index)
+    (lastEq : state.lastPositions =
+      DeadlineTree.overlayPrefix (depth + 1) cut index.lastPositions index.used)
+    (checks : ∀ lane, (state.queues.get lane).checkLeaves
+      (fun i d => checkSavedDeadline state.history.length (index.contains (depth + 1))
+        (lastAt (depth + 1) state.lastPositions) factor (lane.value i) d) depth 0 = true)
+    (checkedUsed : savedQueuesProtected depth limit state.history state.queues = true) :
+    state.Sound depth limit n := by
+  have indexed := fusedHistory_sound bounds large
+  rw [indexEq] at indexed
+  obtain ⟨_, lastValid, usedValid⟩ := indexed
+  have lastChecked : LastFactors state.history (lastAt (depth + 1) state.lastPositions) := by
+    rwa [lastEq, index.lastAt_overlayPrefix]
+  exact ⟨history, LaneValid.of_saved (fun k => (usedValid k).mp)
+    lastChecked factors checks checkedUsed, lastChecked⟩
+
+end A381616Certificate
