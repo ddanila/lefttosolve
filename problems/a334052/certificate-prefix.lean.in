@@ -460,10 +460,14 @@ private theorem mem_sortQueries (fuel : Nat) (qs : List SliceQuery) (q : SliceQu
     · rfl
     · rw [mem_mergeQueries, ih, ih, ← List.mem_append, List.take_append_drop]
 
-private def checkBatch (cuts : Cuts) (f sums : Nat → Nat) (start count : Nat) : Bool :=
+private def checkBatchWith (prepare : Nat → SectionData)
+    (f sums : Nat → Nat) (start count : Nat) : Bool :=
   let indices := List.range' start count
   indices.all (wellFormed f sums) &&
-    checkQueries (prepareFast cuts f sums) (sortQueries 32 (indices.flatMap (queriesFor f sums))) none
+    checkQueries prepare (sortQueries 32 (indices.flatMap (queriesFor f sums))) none
+
+private def checkBatch (cuts : Cuts) (f sums : Nat → Nat) : Nat → Nat → Bool :=
+  checkBatchWith (prepareFast cuts f sums) f sums
 
 private theorem batch_checks {cuts : Cuts} {f sums : Nat → Nat} {start count j : Nat}
     (steps : ∀ i, sums (i+1) = sums i + f i)
@@ -663,10 +667,54 @@ private theorem monotone_of_prefix_steps {f sums : Nat → Nat}
   rw [steps]
   omega
 
+private def markPacked (blockAt : Nat → Nat) (base : Nat) :
+    Nat → Nat → Nat → Nat → Nat
+  | 0, _, _, _ => 0
+  | count+1, index, sum, block =>
+    let slot := index % 64
+    let value := if index < 155724 then blockValue block slot else 0
+    let nextBlock := if slot = 63 then blockAt ((index+1)/64) else block
+    mark (sum-base) (markPacked blockAt base count (index+1) (sum+value) nextBlock)
+
+private theorem markPacked_eq (blockAt : Nat → Nat) (base count index sum : Nat) :
+    markPacked blockAt base count index sum (blockAt (index/64)) =
+      markFollowing (offsetAt blockAt) base count index sum := by
+  induction count generalizing index sum with
+  | zero => rfl
+  | succ count ih =>
+    have next : (if index % 64 = 63 then blockAt ((index+1)/64)
+        else blockAt (index/64)) = blockAt ((index+1)/64) := by
+      split
+      · rfl
+      · rw [show (index+1)/64 = index/64 by omega]
+    simp only [markPacked, markFollowing, next, offsetAt]
+    rw [ih]
+
+private def preparePacked (cuts : Cuts) (blockAt : Nat → Nat) : Nat → SectionData :=
+  let sums := sumAt blockAt
+  prepareWith cuts sums (fun base first stop =>
+    markPacked blockAt base (stop-first) first (sums first) (blockAt (first/64)))
+
+private theorem preparePacked_eq (cuts : Cuts) (blockAt : Nat → Nat) :
+    preparePacked cuts blockAt = prepareFast cuts (offsetAt blockAt) (sumAt blockAt) := by
+  have masks : (fun base first stop =>
+      markPacked blockAt base (stop-first) first (sumAt blockAt first) (blockAt (first/64))) =
+      (fun base first stop =>
+        markFollowing (offsetAt blockAt) base (stop-first) first (sumAt blockAt first)) := by
+    funext base first stop
+    exact markPacked_eq blockAt base (stop-first) first (sumAt blockAt first)
+  simp only [preparePacked, prepareFast, masks]
+
 private def checkBlock (cuts : Cuts) (blockAt : Nat → Nat) (size index : Nat) : Bool :=
   let displacement := index * size
-  checkBatch cuts (offsetAt blockAt) (sumAt blockAt) (displacement+2)
-    (min size (155721-displacement))
+  checkBatchWith (preparePacked cuts blockAt) (offsetAt blockAt) (sumAt blockAt)
+    (displacement+2) (min size (155721-displacement))
+
+private theorem checkBlock_eq (cuts : Cuts) (blockAt : Nat → Nat) (size index : Nat) :
+    checkBlock cuts blockAt size index =
+      checkBatch cuts (offsetAt blockAt) (sumAt blockAt) (index*size+2)
+        (min size (155721-index*size)) := by
+  simp only [checkBlock, checkBatch, preparePacked_eq]
 
 private theorem positivity_of_blocks (cuts : Cuts) (blockAt : Nat → Nat) (size : Nat)
     (positiveSize : 0 < size)
@@ -690,7 +738,9 @@ private theorem positivity_of_blocks (cuts : Cuts) (blockAt : Nat → Nat) (size
   have member : j ∈ List.range' (b*size+2) (min size (155721 - b*size)) := by
     rw [List.mem_range']
     exact ⟨(j-2) % size, inside, by omega⟩
-  have ok := batch_checks recurrence (blocks b (by omega)) member
+  have passed := blocks b (by omega)
+  rw [checkBlock_eq] at passed
+  have ok := batch_checks recurrence passed member
   exact checked_transition mono (recurrence j) (by omega) ok
 
 end A334052Finite
