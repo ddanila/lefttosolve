@@ -251,3 +251,19 @@ The complete `--computed --lanes --depth 16 --chunk 50 --count 1012
 linter. The 30-minute capped checker was started as
 `lts-a381616-lanes-kernel.service`. That run still needs to
 establish the full replay within the checker limits.
+
+The original 495,519-byte single-queue file reached the 30-minute
+limit without a verdict. The capped command for `FullH1Source.lean`
+returned exit 124 at 1,800 seconds. The Lean process was observed
+near 8,000,000 KiB RSS, including shared pages. The timeout wrapper
+did not capture a reliable peak for Lean itself.
+
+Two three-queue alternatives were tested and left out. Searching
+directly below each cutoff preserved correctness but took 44.85
+seconds on the ten-checkpoint test, against 38.68 seconds originally.
+Caching queue heads between deferrals also verified and matched the
+full numeric prefix, but took 39.18 seconds on the same kernel test.
+A late-checkpoint comparison using explicit states was stopped after
+more than 90 seconds per variant while both were still compiling.
+The state alone required 1,843,170 source bytes and would not fit a
+submission. The original three-queue full check remains active.
