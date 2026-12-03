@@ -25,6 +25,8 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A247097 R1.H1 | Independently verified all 2,999 shifts. Closed [PR #159510](https://github.com/lefttosolve2/open-math-agents/pull/159510) already reports a checked Lean proof. [Audit](problems/a247097/README.md) |
+| A248035 | Trial factorization verified 10,000 listed witnesses, with 33 the only square-bound exception in that range. Two prime-witness congruences give no uniform construction. [Audit](problems/a248035/README.md) |
 | MO 322848 | [Open batch PR #186335](https://github.com/lefttosolve2/open-math-agents/pull/186335) contains a proof of unimodality in every degree. [Independent recurrence proof](problems/mo-322848/README.md). |
 | A337020 | The constructive half is proved upstream. The published numerical packings fit all 31 claimed lower bounds and give no next-count counterexample. Oler’s upper bound exceeds each target by three to five circles. [Audit](problems/a337020/README.md) |
 | A078466 | Derived an exact accelerated transition between odd pairs and checked all seeds through 100,000. [PR #177580](https://github.com/lefttosolve2/open-math-agents/pull/177580) is active on boundedness. The uniform bounds and classification of coprime cycles remain open. [Audit](problems/a078466/README.md) |
