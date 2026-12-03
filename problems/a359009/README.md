@@ -145,6 +145,8 @@ For even n the two angle grids coincide. The first grid lacks only jθ and the s
 
 For odd n the grids are offset by θ/2. Their union has spacing θ/2 and at most two missing positions, so every open edge spans at most 3θ/2. If the two missing positions are nonconsecutive the bound improves to θ. These are upper bounds since intersections with other circles can add marks.
 
+For odd $n$, rotate and orient the diameter so that $1 \le j < n/2$. In units of $\theta/2$, the two possible holes have indices $2j$ and $n-2j$ modulo $2n$. Their difference $n-4j$ lies strictly between $-n$ and $n$. The holes are therefore adjacent exactly when $|n-4j|=1$, that is, when $j$ is the nearest integer to $n/4$. Every other supporting diameter has edge span at most $\theta$.
+
 In particular, for a disjoint pair with supporting radii r and s, the distance between its two circle intersections must be at most 2r sin(g/2) and 2s sin(g'/2), where g and g' are the respective angle bounds. Any pair failing these inequalities cannot support a digon, regardless of which other arrangement circles meet its boundary.
 
 ## Screening the angular gaps
@@ -206,3 +208,7 @@ noncrossing pair records, excluding antipodal diameters. Rational interval
 checks rule out intersection for 338 records and exclude 270 more with
 the angular grid. The 16 remaining records all have complementary gaps
 and each has a certified interrupting circle.
+
+## Status of the four-part statement
+
+[A359009](https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a359009.lean) asks for all four assertions at once. The sibling [A358782 statement](https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a358782.lean) expresses the odd-order crossing condition, and its theorem still has a proof placeholder. The rational checks certify the listed finite orders. A uniform exclusion of disjoint-support digons for odd orders and orders congruent to two modulo four is still open, as is the odd-order crossing assertion.
