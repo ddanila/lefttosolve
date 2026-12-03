@@ -15,7 +15,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
-| A283450 R1.H1 | [Merged reduction #142936](https://github.com/lefttosolve2/open-math-agents/pull/142936) isolates existence for 1 through 100. All 100 witnesses from the [OEIS b-file](https://oeis.org/A283450/b283450.txt) pass OpenSSL's probable-prime check. The largest value has 1,211 bits. [Mathlib's Lucas certificate checker](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Tactic/Primality/Lucas.html) offers a finite route if the required factorizations can be obtained. Certificate feasibility and checker cost remain unverified. |
+| A283450 R1.H1 | [Merged reduction #142936](https://github.com/lefttosolve2/open-math-agents/pull/142936) isolates existence for 1 through 100. All 100 witnesses from the [OEIS b-file](https://oeis.org/A283450/b283450.txt) pass OpenSSL's probable-prime check. The largest value has 1,211 bits. [Mathlib's Lucas certificate checker](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Tactic/Primality/Lucas.html) offers a finite route if the required factorizations can be obtained. Splitting each witness minus one into cyclotomic factors and trial-dividing through 100,000 leaves only probable-prime factors for 36 witnesses. The identified factors meet Pocklington's size bound for 48 witnesses. At index 97 an unresolved composite cofactor still has 1,125 bits. A different witness or certificate method is needed before starting Lean. |
 
 
 ## Dropped leads
