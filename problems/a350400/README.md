@@ -96,3 +96,8 @@ invocation on `proofs/oeis-a350400.R1.H1.R1.H4.lean`. Scope
 command exited 143 without a verdict. The generator's `--batch-size 2`
 option keeps the same target and witnesses and reduces the work in each
 kernel decision. That 106,018-byte H4 variant is running separately.
+
+The 82,978-byte H3 variant also hit 7 GiB after 2 min 1.631 s in
+`run-p1120879-i1090599.scope`. The same official checker command on
+H3 from `.git/a350400-check/part3` exited 143 without a verdict. The
+100,415-byte retry in `part3-small` uses two witnesses per batch.
