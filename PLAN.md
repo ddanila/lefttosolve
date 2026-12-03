@@ -41,9 +41,11 @@ The checker accepted the [A335319 H1 proof](proofs/oeis-a335319.R1.H1.lean) agai
 
 The checker accepted the [MO 513538 proof](proofs/mo-513538.lean) against statement #140741. It is on fork branch `oma/mo-513538-proof` at `b27cd39b59`. GitHub returned HTTP 502 on pull request creation. [Notes](problems/mo-513538/README.md).
 
+The four checked files above are also together on fork branch `oma/checked-proofs-20261203` at `64b103b6bf`. The supported batch PR attempt returned HTTP 502 through GitHub GraphQL. The platform's direct intake reports `live: false`.
+
 ## In progress
 
-No active proof implementation.
+**MO 508907 — certify a four-dimensional cotransverse map outside the generated class.** Started: 2026-12-03 05:44 UTC. Box ends: 2026-12-04 05:44 UTC. Half-time answer: the dimension bound and first noninjective factor reduce the proof to rank-preserving maps in dimension four and a finite check on their two-dimensional faces. [Notes](problems/mo-508907/README.md).
 
 Use this form for the one problem in progress:
 

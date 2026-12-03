@@ -26,6 +26,9 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| MO 110304 | A planar curve with varying positive curvature has constant binormal and equality of the two chord angles. A checked submission was already filed in [#140690](https://github.com/lefttosolve2/open-math-agents/pull/140690) and closed before the prerequisite merged. |
+| MO 512584 | A locally checked submission was filed in [#148631](https://github.com/lefttosolve2/open-math-agents/pull/148631) and rejected because the prerequisite had yet to merge. |
+| MO 401716 | The [source discussion](https://mathoverflow.net/questions/401716/on-weak-hahn-banach-smoothness) already points to a negative answer via Yost's ball-property argument. |
 | A130012 | Every number of summands from three onward has a distinct-cube representation, via an operation adding two summands. Exact subset sums verify monotonicity from 5 through 80. The uniform monotonicity claim remains open. [Audit](problems/a130012/README.md) |
 | A401047 | A direct-sum construction proves positivity from diameter 11 and gives a linear lower bound. Exact enumeration reproduces the source counts through diameter 16. [Proof and audit](problems/a401047/README.md) |
 | A402276 | The merged target is a later 30-prime cluster. The merged diameter-138 tuple is admissible, but a prime translate remains open. Exact sieving through 2,000,000 found a later maximum of 25 primes. [Audit](problems/a402276/README.md) |
