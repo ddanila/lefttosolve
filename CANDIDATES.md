@@ -8,7 +8,6 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| [A334052 R1.H1](problems/a334052/README.md) | Positive offsets through index 155,724 | 2026-12-03 20:38 | The exact run matched all 85 OEIS entries and verified every required transition. Shifted prefix-sum bitsets test minimality in each coordinate interval and can be reused by target and section. No exact competing proof or settled entry was found. | About 364 KB of encoded offsets. Numerical counts give 114,822 target and section pairs with 1,048,576-bit sections. Kernel replay needs benchmarking. |
 | [A401737 R1.H1](problems/a401737/README.md) | Diagonal color at least seven on two progressions | 2026-12-03 20:59 | The strip with rows 0 through 30 repeats numerically from column 109 with period 32. Equal 30-column windows propagate by the greedy recurrence. Two representative columns give fixed witnesses for all seven required colors. No exact competing proof or settled entry was found. | About 5,300 cells up to column 170. Reuse the sibling finite-window and mex certificate arguments. Kernel checks remain pending. |
 
 ## Leads to screen
