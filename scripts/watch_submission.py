@@ -437,7 +437,12 @@ class Watcher:
             self.run(['git', 'add', '--sparse', '--', self.proof])
             self.run(['git', 'commit', '-m', ('proof: '+title), '--', self.proof])
             head = self.run(['git', 'rev-parse', 'HEAD']).stdout.strip()
-        changed = self.run(['git', 'diff', '--name-only', f'upstream/main...{head}']).stdout.split()
+        upstream = self.run(['git', 'rev-parse', 'upstream/main']).stdout.strip()
+        base = upstream
+        if self.fork_branch:
+            base = self.run(['git', 'merge-base', upstream, head],
+                            cwd=self.upstream_reference or self.platform).stdout.strip()
+        changed = self.run(['git', 'diff', '--name-only', base, head]).stdout.split()
         assert changed == [self.proof], f'Branch changes {changed}, expected only {self.proof}'
         committed = self.run(['git', 'rev-parse', f'{head}:{self.proof}']).stdout.strip()
         expected = self.run(['git', 'hash-object', '--no-filters', str(self.proof_src)]).stdout.strip()

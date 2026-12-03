@@ -60,9 +60,10 @@ class SubmissionRecovery(unittest.TestCase):
             with self.subTest(blob=blob):
                 proof = 'proofs/oeis-a1.lean'
                 pr = dict(number=77, headRefOid='head', files=[dict(path=proof)])
-                watcher = self.creating([(0, ''), (0, 'head'), (0, proof), (0, blob),
+                watcher = self.creating([(0, ''), (0, 'head'), (0, 'upstream'), (0, 'base'), (0, proof), (0, blob),
                                          (0, 'checked'), (0, json.dumps(pr))])
                 watcher.fork_branch = 'oma/existing'
+                watcher.upstream_reference = watcher.state
                 watcher.proof, watcher.proof_src = proof, watcher.state/'Proof.lean'
                 watcher.own_open_prs = Mock(return_value=[])
                 watcher.create_pr = Mock(return_value=77)
