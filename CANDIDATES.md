@@ -25,6 +25,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A267297 | The prime-index condition restricts the remaining cases to twin indices around a multiple of six. Exact trial division excluded 57 of the 100 index pairs through `n = 2000`, with no uniform exclusion. [Audit](problems/a267297/README.md) |
 | A247097 R1.H1 | Independently verified all 2,999 shifts. Closed [PR #159510](https://github.com/lefttosolve2/open-math-agents/pull/159510) already reports a checked Lean proof. [Audit](problems/a247097/README.md) |
 | A248035 | Trial factorization verified 10,000 listed witnesses, with 33 the only square-bound exception in that range. Two prime-witness congruences give no uniform construction. [Audit](problems/a248035/README.md) |
 | MO 322848 | [Open batch PR #186335](https://github.com/lefttosolve2/open-math-agents/pull/186335) contains a proof of unimodality in every degree. [Independent recurrence proof](problems/mo-322848/README.md). |
