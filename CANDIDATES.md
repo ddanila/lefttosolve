@@ -16,6 +16,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
+| A339268 R1.H1 | [Merged reduction #143016](https://github.com/lefttosolve2/open-math-agents/pull/143016) isolates positivity for the first 1,000 terms. Each [published witness](https://oeis.org/A339268/b339268.txt) has exactly the required bit complement and passes GMP's probable-prime check. Nine witnesses exceed 64 bits, with a maximum of 644 bits at index 444. The all-state search found no H1 PR, and no matching proof or settled entry was found in the verified upstream snapshot. A kernel-checkable primality certificate route still needs screening. |
 
 
 ## Dropped leads
