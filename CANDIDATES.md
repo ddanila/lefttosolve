@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A400487 | The stopping-time claim follows conditionally from density-one arrival at 1 together with Gao’s logarithmic coincidence conjecture. Exact trajectory counts and finite residue coverage are recorded. [Audit](problems/a400487/README.md) |
 | A400983 | Affine Collatz identities give an exact residue count for each fixed cutoff. Exhaustive counting at 20 steps gives a lower density of 12255/32768 for the merged logarithmic-cutoff condition. Density one remains open. [Audit](problems/a400983/README.md) |
 | A400939 | First-division termination holds for odd prime powers with 5 nonsquare, and extends to powers of two times primes in certain residue classes. The general non-power-of-two claim remains open. [Audit and proofs](problems/a400939/README.md) |
 | A400825 | Already proved in [merged PR #33080](https://github.com/lefttosolve2/open-math-agents/pull/33080). The modular hypothesis forces each prime divisor to be 1 modulo 2^(k+3), above the square-root bound for a composite. Exact modular powering through k=150 found 12 test passes, beginning at 2, 6, 10, and 12. |
