@@ -47,11 +47,13 @@ def witness_call(n, witness, anchored):
     return f"w {n} {k} {root} c{p} {count} (by decide)"
 
 
-def emit_small_cases(witnesses):
+def emit_small_cases(witnesses, subrange=None):
+    start = (subrange - 1) * 250 + 1 if subrange else 1
+    end = subrange * 250 if subrange else END
     print(f"private def eligible (n : ℕ) : Prop := n ∉ {MIDDLE_SET} ∧ n ≠ {LAST}")
-    starts = list(range(1, END + 1, CASE_BLOCK))
+    starts = list(range(start, end + 1, CASE_BLOCK))
     for block, first in enumerate(starts):
-        last = min(first + CASE_BLOCK - 1, END)
+        last = min(first + CASE_BLOCK - 1, end)
         print(f"""
 set_option maxRecDepth 32768 in
 set_option maxHeartbeats 0 in
@@ -70,21 +72,22 @@ private theorem block{block} (n : ℕ) (hl : {first} ≤ n) (hu : n ≤ {last}) 
         last = min(first + GROUP_SIZE, len(starts)) - 1
         print(f"""
 private theorem g{group} (n b : ℕ) (hb : {first} ≤ b) (hu : b ≤ {last})
-    (hl : {CASE_BLOCK} * b + 1 ≤ n) (hh : n ≤ {CASE_BLOCK} * b + {CASE_BLOCK}) :
+    (hl : {CASE_BLOCK} * b + {start} ≤ n) (hh : n ≤ {CASE_BLOCK} * b + {start + CASE_BLOCK - 1}) :
     eligible n → claim n := by
   interval_cases b""")
         for block in range(first, last + 1):
             print(f"  · exact block{block} n (by omega) (by omega)")
 
-    print(f"""
-theorem OMA.solution : {MODULE}.H1 := by
-  refine ⟨c{ANCHORS[1]}, ?_⟩
-  intro n hn hmax hm he
+    target = f"{MODULE}_H1_R1.H{subrange}" if subrange else f"{MODULE}.H1"
+    print(f"\ntheorem OMA.solution : {target} := by")
+    if subrange is None or subrange == 4:
+        print(f"  refine ⟨c{ANCHORS[1]}, ?_⟩")
+    print(f"""  intro n hn hmax hm he
   change claim n
-  let b := (n - 1) / {CASE_BLOCK}
+  let b := (n - {start}) / {CASE_BLOCK}
   let g := b / {GROUP_SIZE}
-  have hlo : {CASE_BLOCK} * b + 1 ≤ n := by dsimp [b]; omega
-  have hhi : n ≤ {CASE_BLOCK} * b + {CASE_BLOCK} := by dsimp [b]; omega
+  have hlo : {CASE_BLOCK} * b + {start} ≤ n := by dsimp [b]; omega
+  have hhi : n ≤ {CASE_BLOCK} * b + {start + CASE_BLOCK - 1} := by dsimp [b]; omega
   have hb₁ : {GROUP_SIZE} * g ≤ b := by dsimp [g]; omega
   have hb₂ : b ≤ {GROUP_SIZE} * g + {GROUP_SIZE - 1} := by dsimp [g]; omega
   have hb₃ : b < {len(starts)} := by dsimp [b]; omega
@@ -95,7 +98,7 @@ theorem OMA.solution : {MODULE}.H1 := by
         print(f"  · exact g{group} n b (by omega) (by omega) hlo hhi ⟨hm, he⟩")
 
 
-def main(source, step):
+def main(source, step, subrange=None):
     sys.set_int_max_str_digits(0)
     witnesses, counts = witness_data(source)
     parts = (
@@ -109,17 +112,27 @@ def main(source, step):
     selected = {n: witnesses[n] for n in sorted(parts[step - 1])}
     if not all(lo < endpoint <= hi for _, _, _, endpoint in selected.values()):
         raise ValueError(f"Witness outside the count segment for H{step}")
+    if subrange:
+        selected = {n: w for n, w in selected.items() if (subrange - 1) * 250 < n <= subrange * 250}
     template = Path(__file__).with_name("certificate-prefix.lean.in").read_text()
     template = template.replace(
         "import OMAReductions.R_oeis_a237612_R1",
         "import OMAReductions.R_oeis_a237612_R1_H1_R1",
         1,
     )
+    if subrange:
+        template = template.replace(
+            "import OMAReductions.R_oeis_a237612_R1_H1_R1",
+            "import OMAReductions.R_oeis_a237612_R1_H1_R1_H1_R1",
+            1,
+        )
     if step == 3:
         template = template.split("open OMA.S_", 1)[0]
     print(template.replace("FACTORIAL_LITERAL", str(factorial(isqrt(LIMIT)))))
     rank_targets = {p for n, (k, _, p, _) in selected.items() if k > n}
-    count_targets = {endpoint for _, _, _, endpoint in selected.values()} | {hi}
+    count_targets = {endpoint for _, _, _, endpoint in selected.values()}
+    if subrange is None or subrange == 4:
+        count_targets.add(hi)
     if lo:
         emit_checkpoints(counts, rank_targets)
         emit_checkpoints(counts, count_targets, lo, multiline=step == 3)
@@ -127,7 +140,7 @@ def main(source, step):
         emit_checkpoints(counts, rank_targets | count_targets)
 
     if step == 1:
-        emit_small_cases(selected)
+        emit_small_cases(selected, subrange)
     elif step == 2:
         print(f"""
 theorem OMA.solution : {MODULE}.H2 := by
@@ -150,5 +163,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bfile", type=Path)
     parser.add_argument("step", type=int, choices=range(1, 5))
+    parser.add_argument("--subrange", type=int, choices=range(1, 5))
     args = parser.parse_args()
-    main(args.bfile, args.step)
+    if args.subrange and args.step != 1:
+        parser.error("--subrange is available only for step 1")
+    main(args.bfile, args.step, args.subrange)

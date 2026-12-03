@@ -110,3 +110,11 @@ The 209,409-byte first subproof repeated the official checker command
 with `proofs/oeis-a237612.R1.H1.R1.H1.lean verdict-h1.json`. Its scope
 hit 7 GiB and was OOM-killed after 6 minutes 23.292 seconds.
 It exited 143 and produced no verdict.
+
+The checker accepted a [second reduction](../../reductions/oeis-a237612.R1.H1.R1.H1.R1.lean)
+splitting the first-segment witnesses into four index ranges of at most
+250 cases. The final range includes the one-million prime-count anchor.
+The generator's `--subrange 1` through `--subrange 4` options select
+these files when the requested step is 1. Adding this mode preserved
+all four preceding checker inputs byte for byte. The first- and
+last-range checks were started against the accepted second reduction.
