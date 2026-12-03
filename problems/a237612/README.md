@@ -199,3 +199,9 @@ bytes reproduce with `1 --subrange 1 --wheel --small-gcd`.
 A direct 371,679-byte certificate is now running against the original
 finite target, with the same small-factorial and modulo-30 tests.
 Regenerate it with `1 --direct --wheel --small-gcd`.
+
+The [H2 subproof](../../proofs/oeis-a237612.R1.H1.R1.H2.lean)
+passed in 3 minutes 2.683 seconds, with a 1.9 GiB scoped peak.
+It verifies the seven intermediate witnesses and extends the prime
+count to two million. The accepted bytes reproduce with
+`2 --wheel --small-gcd`.
