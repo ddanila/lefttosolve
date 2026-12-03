@@ -43,6 +43,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [A247278 R1.H1](problems/a247278/README.md) | proof [#187358](https://github.com/lefttosolve2/open-math-agents/pull/187358) | `0c0c810c56` | 0 | None recorded | Await the merger verdict. |
 | [A248044 R1.H1](problems/a248044/README.md) | proof [#187377](https://github.com/lefttosolve2/open-math-agents/pull/187377) | `158f67e06a` | 0 | None recorded | Await the merger verdict. |
 | [A335319 R1.H2](problems/a335319/README.md) | proof [#187469](https://github.com/lefttosolve2/open-math-agents/pull/187469) | `3a5d44daea` | 0 | None recorded | Await the merger verdict. |
+| [A182662 R1.H1](problems/a182662/README.md) | proof [#187474](https://github.com/lefttosolve2/open-math-agents/pull/187474) | `277a9d6cb8` | 0 | None recorded | Await the merger verdict. |
 
 Staged submissions whose watchers file them at the merge. `status.py --todo` lists missing watchers:
 
@@ -74,7 +75,6 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 | --- | --- | --- | --- | --- |
 | `oeis-a182167` | [`proofs/oeis-a182167.lean`](proofs/oeis-a182167.lean) | see notes | `oma/oeis-a182167-disproof` at `52e5356930` | [Notes](problems/a182167/README.md) |
 | `oeis-a248036.R1.H1` | [`proofs/oeis-a248036.R1.H1.lean`](proofs/oeis-a248036.R1.H1.lean) | reduction #140598 | `oma/oeis-a248036.R1.H1` at `3a11b17376` | [Checker and watcher notes](problems/a248036/README.md) |
-| `oeis-a182662.R1.H1` | [`proofs/oeis-a182662.R1.H1.lean`](proofs/oeis-a182662.R1.H1.lean) | reduction #138279 | `oma/oeis-a182662.R1.H1-proof` at `277a9d6cb8` | [Checker notes](problems/a182662/README.md) |
 | `oeis-a179481.R1.H1` | [`proofs/oeis-a179481.R1.H1.lean`](proofs/oeis-a179481.R1.H1.lean) | reduction #138191 | `oma/oeis-a179481.R1.H1-proof` at `29a8b6c23f` | [Checker notes](problems/a179481/README.md) |
 | `oeis-a167790.R1.H1` | [`proofs/oeis-a167790.R1.H1.lean`](proofs/oeis-a167790.R1.H1.lean) | reduction #137940 | `oma/oeis-a167790.R1.H1-proof` at `1d45a917a8` | [Checker notes](problems/a167790/README.md) |
 | `oeis-a236442.R1.H1` | [`proofs/oeis-a236442.R1.H1.lean`](proofs/oeis-a236442.R1.H1.lean) | reduction #139135 | `oma/oeis-a236442.R1.H1-proof` at `cfc1ac7c09` | [Checker notes](problems/a236442/README.md) |
