@@ -10,6 +10,10 @@ A Lean certificate can prove positivity from one witness and rule out count one 
 
 ## Lean certificate
 
-The [generator](generate_witnesses.py) packs the two pentagonal parameters and their twin-prime data for each index. The [Lean proof](Proof.lean) bounds the representation set, checks that the first witness belongs to it, and uses the distinct second pentagonal parameter to show the cardinality exceeds one at non-exceptional indices. The revised certificate checks each shared twin-prime witness once before validating the 3,000 rows. Lean checked the structural lemmas and the cardinality argument. Full numerical verification is running.
+The [generator](generate_witnesses.py) packs the two pentagonal parameters and their twin-prime data for each index. The [Lean proof](../../proofs/oeis-a257497.R1.H1.lean) bounds the representation set, checks that the first witness belongs to it, and uses the distinct second pentagonal parameter to show the cardinality exceeds one at non-exceptional indices. The final certificate proves each twin-prime witness separately with `norm_num` and uses only integer equality and inequality checks for the 3,000 rows. The full standalone Lean check passed. The platform checker accepted the same source against the exact merged prerequisites.
 
 The initial `Proof.lean` run recomputed the two twin-prime tests in each numerical row and was killed with exit 137 under the 7 GiB cap. Its last observed cgroup peak was 7,515,836,416 bytes. The revised shared-witness certificate avoids those repeated primality tests.
+
+The standalone `Shared.lean` run also ended with exit 137 under the 7 GiB cap. Its last observed cgroup peak was 5,917,913,088 bytes. It still evaluated the primality decisions inside large block computations. The next certificate proves each twin-prime pair separately with `norm_num` and leaves only integer equalities in the numerical row checks.
+
+The accepted proof is on fork branch `oma/oeis-a257497.R1.H1` at `d602d1673b`. The filing watcher is running against that branch.

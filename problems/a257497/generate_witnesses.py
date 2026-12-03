@@ -3,7 +3,7 @@
 from math import isqrt
 
 
-def packed_rows():
+def representations():
     count = 3000
     limit = 9 * count + 7
     prime = bytearray(b"\1") * (limit + 1)
@@ -25,32 +25,43 @@ def packed_rows():
         reverse=True,
     )
     for n in range(1, count + 1):
-        codes = [
-            3 * (z + 50) + twin_parameter[n - value]
+        yield [
+            (n - value, z, twin_parameter[n - value])
             for value, z in pentagonals
             if n - value in twin_parameter
-        ]
-        yield codes[0] + 512 * (codes[1] if len(codes) > 1 else 0)
+        ][:2]
 
 
 def main():
-    rows = list(packed_rows())
-    twins = [0] * len(rows)
-    for n, row in enumerate(rows, 1):
-        for code in (row % 512, row // 512):
-            if code == 0:
-                continue
-            z, r = code // 3 - 50, code % 3
-            m = n - z * (3 * z - 1) // 2
-            twins[m] = r + 1
+    choices = list(representations())
+    twin_parameters = sorted({(m, r) for row in choices for m, _, r in row})
+    ids = {m: index for index, (m, _) in enumerate(twin_parameters)}
+    assert len(ids) == len(twin_parameters)
+    rows = []
+    for row in choices:
+        codes = [128 * ids[m] + z + 50 for m, z, _ in row]
+        rows.append(codes[0] + 65536 * (codes[1] if len(codes) > 1 else 0))
 
-    for name, table in (("twinBlocks", twins), ("rows", rows)):
-        print(f"private def {name} : ℕ → List ℕ")
-        for start in range(0, len(table), 30):
-            chunk = ", ".join(map(str, table[start : start + 30]))
-            print(f"  | {start // 30} => [{chunk}]")
-        print("  | _ => []")
-        print()
+    print("private def twinValues : ℕ → ℕ")
+    for i, (m, _) in enumerate(twin_parameters):
+        print(f"  | {i} => {m}")
+    print("  | _ => 0")
+    for i, (m, r) in enumerate(twin_parameters):
+        center = 9 * m + 3 * r
+        print(f"\nprivate theorem twin_{i} : T (twinValues {i}) := by")
+        print(f"  refine ⟨{r}, by decide, ?_, ?_⟩")
+        print(f"  · change Nat.Prime {center - 1}; norm_num")
+        print(f"  · change Nat.Prime {center + 1}; norm_num")
+    print(f"\nprivate theorem twinsCorrect (i : ℕ) (hi : i < {len(ids)}) : T (twinValues i) := by")
+    print("  interval_cases i")
+    for i in range(len(ids)):
+        print(f"  · exact twin_{i}")
+
+    print("\nprivate def rows : ℕ → List ℕ")
+    for start in range(0, len(rows), 30):
+        chunk = ", ".join(map(str, rows[start : start + 30]))
+        print(f"  | {start // 30} => [{chunk}]")
+    print("  | _ => []")
 
 
 if __name__ == "__main__":
