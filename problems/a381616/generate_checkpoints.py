@@ -5,7 +5,7 @@ from math import isqrt
 from pathlib import Path
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False, slots=True)
 class Tree:
     least: int = 0
     left: 'Tree | None' = None
@@ -31,10 +31,27 @@ class Tree:
             return self.left.first(half, time)
         return half + self.right.first(half, time)
 
-    def lean(self):
-        if self.left is None:
-            return f'(.uniform {self.least})'
-        return f'(.split {self.least} {self.left.lean()} {self.right.lean()})'
+class TreeDeclarations:
+    """Name shared subtrees while keeping small subtrees inline."""
+
+    def __init__(self):
+        self.names = {}
+
+    def reference(self, tree, depth, declarations):
+        if tree.left is None:
+            return f'(.uniform {tree.least})'
+        if tree in self.names:
+            return self.names[tree]
+
+        left = self.reference(tree.left, depth - 1, declarations)
+        right = self.reference(tree.right, depth - 1, declarations)
+        expression = f'.split {tree.least} {left} {right}'
+        if depth <= 2:
+            return f'({expression})'
+        name = f'tree{len(self.names)}'
+        self.names[tree] = name
+        declarations.append(f'def {name} : DeadlineTree := {expression}\n')
+        return name
 
 
 def factor_table(width):
@@ -53,9 +70,9 @@ def generate(depth, limit, chunk, count):
     position = [0] * (width + 1)
     deadlines = last = Tree()
     history = []
+    trees = TreeDeclarations()
     yield f'''open A381616Certificate
-set_option maxHeartbeats 0
-set_option maxRecDepth 10000
+def history0 : List ℕ := []
 def state0 := ReplayState.initial
 theorem sound0 : state0.Sound {depth} {limit} 0 := initial_sound _ _
 '''
@@ -82,10 +99,18 @@ theorem sound0 : state0.Sound {depth} {limit} 0 := initial_sound _ _
                 position[p] = len(history)
                 last = last.write(width, p - 1, len(history))
         new_index = len(history)
-        reverse = ', '.join(map(str, reversed(history)))
+        declarations = []
+        deadlines_ref = trees.reference(deadlines, depth, declarations)
+        last_ref = trees.reference(last, depth, declarations)
+        yield from declarations
+        additions = reversed(history[old_index:])
+        history_expr = ' :: '.join([*(str(value) for value in additions), f'history{checkpoint - 1}'])
         yield f'''
+def history{checkpoint} : List ℕ := {history_expr}
 def state{checkpoint} : ReplayState :=
-  ⟨[{reverse}], {deadlines.lean()}, {last.lean()}⟩
+  ⟨history{checkpoint}, {deadlines_ref}, {last_ref}⟩
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
 theorem transition{checkpoint} :
     state{checkpoint - 1}.run {depth} {limit} Nat.primeFactorsList {chunk} {old_index}
       = ({new_index}, state{checkpoint}) := by decide +kernel

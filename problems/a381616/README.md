@@ -100,3 +100,12 @@ candidate steps per checkpoint passed in 20.00 seconds with
 evaluation used 7,687,972 KiB while checking only the final index.
 The generator currently repeats full state snapshots, so it still
 needs to share or compress the state before scaling to the full replay.
+
+The generator now emits unchanged subtrees once and shares the
+unchanged tail of each history. The 10-checkpoint trial dropped from
+225,348 to 126,293 source bytes. Lean checked it in 20.16 seconds
+at 7,013,804 KiB peak RSS. The full generation reached term 12,110
+after 1,696 checkpoints, but its source was about 26.6 MB, over
+50 times the 512 KiB submission limit. That generated source was
+measured only. The next certificate design needs to avoid emitting
+Lean declarations for each changed subtree.
