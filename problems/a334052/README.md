@@ -47,3 +47,5 @@ Generate each transition proof with `python3 problems/a334052/generate_quarter.p
 All four range kernel checks are running concurrently at one Lean thread and 7 GiB per scope on the 61 GiB proving machine. The exact reduction and leaf files also passed lint in an isolated checker directory. Its checker, lint, staging, audit and catalogue inputs were matched by Git blob to upstream `f1a34071ad`. The full checker runs remain pending until kernel replay gives a verdict on each range.
 
 The exact H4 leaf passed standalone kernel replay in 1,146.30 seconds (19 minutes 6 seconds). Its SHA-256 is `d116f2290608db42c010190e795e450d0a4cf2acf87b2759a6821e7d840c0341`. Its source matches the file staged for the official checker. H1–H3 and the full checker verdicts are still pending.
+
+The official checker accepted the 516,214-byte reduction in 63.08 seconds. Its SHA-256 is `71d9859dcc37b0560f202f08cab8e24786d2f4fe7870d660061f132f73abd780`, and the axiom audit reported only `propext`, `Classical.choice`, and `Quot.sound`. The exact H4 leaf is now running through the official checker. H1–H3 standalone replays remain active.
