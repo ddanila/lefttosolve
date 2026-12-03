@@ -35,7 +35,7 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 
 ## In progress
 
-**A284516.** The kernel checks closure for all ten digits in a single file, and compiled Lean checks the full policy. The standalone reduction from `ResetWords` to corrected coverage passes in Lean. Kernel verification of the concrete full-domain policy remains open. Started: 2026-12-02 14:20 UTC. Box ends: 2026-12-03 14:20 UTC. [Notes](problems/a284516/README.md).
+**A284516.** The kernel checks closure for all ten digits in a single file, and compiled Lean checks the full policy. Lean reduces corrected coverage to unbounded reset reachability. Native search found a potential decrease within six moves from every returning context other than reset. Concrete kernel verification remains open. Started: 2026-12-02 14:20 UTC. Box ends: 2026-12-03 14:20 UTC. [Notes](problems/a284516/README.md).
 
 Use this form for the one problem in progress:
 

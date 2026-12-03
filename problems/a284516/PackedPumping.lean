@@ -57,7 +57,7 @@ theorem infinitelyMany_to_witness (digits : ℕ → ℕ) (legal : LocalDigits.Le
   obtain ⟨tail, _, reaches, _⟩ := StreamReset.padded_segment_from_reset digits legal boundary
   exact infinitelyMany_from_reset _ tail reaches minLength
 
-theorem infinitelyMany_to_reset (resetWords : CertificateReset.ResetWords)
+theorem infinitelyMany_to_reachable_reset (reach : CertificateReset.ResetReachability)
     (digits : ℕ → ℕ) (legal : LocalDigits.LeastCopy digits)
     (firstBoundary laterBoundary minLength : ℕ)
     (later : firstBoundary < laterBoundary) (leading : digits firstBoundary ≠ 0)
@@ -74,12 +74,24 @@ theorem infinitelyMany_to_reset (resetWords : CertificateReset.ResetWords)
   obtain ⟨loop, nonempty, first, returns⟩ :=
     StreamReset.loop_of_equal_context padded paddedLegal (10 + firstBoundary) (10 + laterBoundary)
       (by omega) starts same
-  obtain ⟨tail, _, reaches⟩ :=
-    StreamReset.reset_word_of_padded_stream resetWords digits legal firstBoundary
+  obtain ⟨tail, reaches⟩ :=
+    StreamReset.reset_reachable_of_padded_stream reach digits legal firstBoundary
   cases loop with
   | nil => simp at nonempty
   | cons digit rest =>
     exact infinitelyMany_terms _ _ digit rest tail (by simpa using first) returns reaches minLength
+
+theorem infinitelyMany_to_reset (resetWords : CertificateReset.ResetWords)
+    (digits : ℕ → ℕ) (legal : LocalDigits.LeastCopy digits)
+    (firstBoundary laterBoundary minLength : ℕ)
+    (later : firstBoundary < laterBoundary) (leading : digits firstBoundary ≠ 0)
+    (same : PackedPrefix.context (StreamReset.prependZeros digits 10) (10 + laterBoundary) =
+      PackedPrefix.context (StreamReset.prependZeros digits 10) (10 + firstBoundary)) :
+    { value | minLength ≤ (Nat.digits 10 value).length ∧
+      DecimalPumping.run step (PackedPrefix.context (StreamReset.prependZeros digits 10) (10 + firstBoundary))
+        (Nat.digits 10 value).reverse = some (zeroFields 10) }.Infinite :=
+  infinitelyMany_to_reachable_reset resetWords.reachability digits legal
+    firstBoundary laterBoundary minLength later leading same
 
 /-- A successful numeric run reads only decimal digits and therefore
 has a corresponding word over the packed automaton's alphabet. -/

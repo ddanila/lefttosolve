@@ -115,24 +115,38 @@ theorem wordAt_leading (digits : ℕ → ℕ) (start value : ℕ) (positive : 0 
   have leading : digits start = (Nat.digits 10 value).getLast nonempty := by simpa using first
   exact leading ▸ Nat.getLast_digit_ne_zero 10 positive.ne'
 
-theorem route_after_witness (resetWords : CertificateReset.ResetWords)
+theorem route_after_reachable_witness (reach : CertificateReset.ResetReachability)
     (digits : ℕ → ℕ) (legal : LocalDigits.LeastCopy digits) (offset : ℕ)
     (leading : digits offset ≠ 0) :
     ∃ (next : Fin 10) (tail : List (Fin 10)), next.val ≠ 0 ∧
       CertificateReset.follow (next :: tail)
         (PackedPrefix.context (prependZeros digits 10) (10 + offset)) = some (zeroFields 10) := by
   let padded := prependZeros digits 10
-  have paddedLegal := prependZeros_legal digits 10 (by decide) legal
-  have zeros (i : ℕ) (hi : i < 10) : padded (10 - (i + 1)) = 0 := if_pos (by omega)
-  obtain ⟨tail, _, resets⟩ :=
-    segment_can_reset resetWords padded paddedLegal 10 (by decide) zeros offset 1
-  let next : Fin 10 := ⟨padded (10 + offset), (paddedLegal _).1⟩
+  have checks := (LocalDigits.leastCopy_iff_checksAt padded).mp
+    (prependZeros_legal digits 10 (by decide) legal)
+  let next : Fin 10 := ⟨padded (10 + offset), (checks _).1⟩
   have atNext : next.val = digits offset := by
     have after : ¬ 10 + offset < 10 := by omega
     simp [next, padded, prependZeros, after]
-  exact ⟨next, tail, atNext.symm ▸ leading, resets⟩
+  obtain ⟨tail, resets⟩ := reset_reachable_of_padded_stream reach digits legal (offset + 1)
+  have step : move (digitFieldMap next) (PackedPrefix.context padded (10 + offset)) =
+      some (PackedPrefix.context padded (10 + (offset + 1))) := by
+    rw [← Nat.add_assoc]
+    exact PackedPrefix.move_eq_next padded (10 + offset) (fun j _ => checks j) (checks _)
+  refine ⟨next, tail, atNext.symm ▸ leading, ?_⟩
+  change CertificateReset.follow (next :: tail) (PackedPrefix.context padded (10 + offset)) = _
+  rw [CertificateReset.follow, step]
+  exact resets
 
-theorem coverage_of_reset_words (resetWords : CertificateReset.ResetWords)
+theorem route_after_witness (resetWords : CertificateReset.ResetWords)
+    (digits : ℕ → ℕ) (legal : LocalDigits.LeastCopy digits) (offset : ℕ)
+    (leading : digits offset ≠ 0) :
+    ∃ (next : Fin 10) (tail : List (Fin 10)), next.val ≠ 0 ∧
+      CertificateReset.follow (next :: tail)
+        (PackedPrefix.context (prependZeros digits 10) (10 + offset)) = some (zeroFields 10) :=
+  route_after_reachable_witness resetWords.reachability digits legal offset leading
+
+theorem coverage_of_reset_reachability (reach : CertificateReset.ResetReachability)
     (terms : ℕ → ℕ) (earliest : IsEarliest terms) :
     ∀ value, PossibleTerm value → value ∈ Set.range terms := by
   obtain ⟨digits, legal, written⟩ := earliest.1.2.2.2
@@ -158,7 +172,7 @@ theorem coverage_of_reset_words (resetWords : CertificateReset.ResetWords)
       rw [boundary_succ]
       simp only [decimal, List.length_reverse]
       omega
-    have many := PackedPumping.infinitelyMany_to_reset resetWords digits legal
+    have many := PackedPumping.infinitelyMany_to_reachable_reset reach digits legal
       (boundary terms (i + 1)) (boundary terms (j + 1)) 20
       (increasing (by omega)) starts (hj.trans hi.symm)
     rw [← hi]
@@ -177,9 +191,9 @@ theorem coverage_of_reset_words (resetWords : CertificateReset.ResetWords)
       exact run_wordAt route (prependZeros_legal witness 10 (by decide) legalWitness) _ _
         (padded_wordAt witness offset _ word)
     obtain ⟨next, tail, nonzero, comesBack⟩ :=
-      route_after_witness resetWords witness legalWitness _ following.ne'
+      route_after_reachable_witness reach witness legalWitness _ following.ne'
     obtain ⟨first, rest, firstNonzero, sourceReset⟩ :=
-      route_after_witness resetWords witness legalWitness offset
+      route_after_reachable_witness reach witness legalWitness offset
         (wordAt_leading witness offset value positive word)
     refine ⟨source, ⟨positive, notInitial, dest, next, tail, nonzero, run, comesBack⟩, ?_⟩
     let zeroStream : ℕ → ℕ := fun _ => 0
@@ -197,6 +211,11 @@ theorem coverage_of_reset_words (resetWords : CertificateReset.ResetWords)
       Admits injective greedy (zeroFields 10) (fun x => PossibleTerm x ∧ x ≠ 1)
       resets access value ⟨possible, initial⟩
     exact ⟨i + 1, occurs⟩
+
+theorem coverage_of_reset_words (resetWords : CertificateReset.ResetWords)
+    (terms : ℕ → ℕ) (earliest : IsEarliest terms) :
+    ∀ value, PossibleTerm value → value ∈ Set.range terms :=
+  coverage_of_reset_reachability resetWords.reachability terms earliest
 
 theorem earliest_exists : ∃ terms, IsEarliest terms := by
   classical
@@ -239,6 +258,11 @@ theorem corrected_main_of_check (bytes : ByteArray) (accepted : check bytes = tr
     ∃ terms, IsEarliest terms ∧ ∀ value, PossibleTerm value → value ∈ Set.range terms := by
   obtain ⟨terms, earliest⟩ := earliest_exists
   exact ⟨terms, earliest, coverage_of_check bytes accepted terms earliest⟩
+
+theorem corrected_main_of_reset_reachability (reach : CertificateReset.ResetReachability) :
+    ∃ terms, IsEarliest terms ∧ ∀ value, PossibleTerm value → value ∈ Set.range terms := by
+  obtain ⟨terms, earliest⟩ := earliest_exists
+  exact ⟨terms, earliest, coverage_of_reset_reachability reach terms earliest⟩
 
 theorem corrected_main_of_reset_words (reset : CertificateReset.ResetWords) :
     ∃ terms, IsEarliest terms ∧ ∀ value, PossibleTerm value → value ∈ Set.range terms := by

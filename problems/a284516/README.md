@@ -2838,3 +2838,30 @@ that every context accepted by the round-six output
 belongs to the true preimage. This concrete kernel proof
 took 76.36 seconds at 3,338,364 KiB RSS and uses only
 the standard axioms.
+
+The coverage proof now accepts unbounded reset reachability.
+The pumping arguments use the existence of a reset word and
+discard its length. The earlier bounded theorem remains
+available through a wrapper. Lean also verifies a descent
+criterion where a legal word may increase the potential
+before ending at a viable context of strictly smaller
+potential. Strong induction supplies the complete reset
+word. Both the coverage and descent theorems use only
+the standard axioms.
+
+The native graph shows that the potential ordered by the
+number of pending nonzero obligations, their remaining
+time, and the residual ages admits local descent on every
+returning context other than reset. The numbers still
+without a descent after one through six moves were
+276,820, 11,961, 812, 26, 4, and 0. The search restricted
+both endpoints to the exact returning set, and required
+no stored policy or rank table. Compiled Lean is checking
+the candidate with the four-step viability test.
+
+The 10,999 nonreturning contexts without an immediate
+deadline collision form a 3,081-row diagram in the
+original field order. Its raw certificate is 85,356
+bytes. A checked exclusion diagram for these contexts
+could avoid recalculating viability during every local
+descent.

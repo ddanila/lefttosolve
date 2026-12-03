@@ -75,6 +75,16 @@ def follow : List (Fin 10) → Context → Option Context
     let next ← move (digitFieldMap digit) source
     follow rest next
 
+theorem follow_append (first second : List (Fin 10)) (source : Context) :
+    follow (first ++ second) source =
+      (follow first source).bind (follow second) := by
+  induction first generalizing source with
+  | nil => rfl
+  | cons digit rest ih =>
+    cases h : move (digitFieldMap digit) source with
+    | none => simp [follow, h]
+    | some next => simpa [follow, h] using ih next
+
 theorem path_iff_word (n : ℕ) (source target : Context) :
     ResetCriterion.Path Step n source target ↔
       ∃ word, word.length = n ∧ follow word source = some target := by
@@ -115,6 +125,17 @@ def ResetWords : Prop :=
   ∀ (walk : ℕ → Context), walk 0 = zeroFields 10 →
     (∀ i, Step (walk i) (walk (i + 1))) → ∀ i,
       ∃ word, word.length ≤ 25 ∧ follow word (walk i) = some (zeroFields 10)
+
+/-- Every context on a legal infinite walk from reset can return to reset. -/
+def ResetReachability : Prop :=
+  ∀ (walk : ℕ → Context), walk 0 = zeroFields 10 →
+    (∀ i, Step (walk i) (walk (i + 1))) → ∀ i,
+      ∃ word, follow word (walk i) = some (zeroFields 10)
+
+theorem ResetWords.reachability (bounded : ResetWords) : ResetReachability := by
+  intro walk initial legal i
+  obtain ⟨word, _, reset⟩ := bounded walk initial legal i
+  exact ⟨word, reset⟩
 
 structure PolicyRow where
   digit : Fin 10

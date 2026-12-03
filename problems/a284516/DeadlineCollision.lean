@@ -227,6 +227,103 @@ theorem resetWords_of_viable_policy (domain : Set Context) (choose : Context →
     | succ j ih => exact closed _ _ ih (legal j)
   exact policySucceeds_sound choose 25 _ (verified _ (member i) (walk_viable walk legal fuel i))
 
+/-- Unbounded reset reachability follows if each eligible state can take
+a legal word to another eligible state of smaller rank. -/
+theorem resetReachability_of_viable_descent (domain : Set Context) (rank : Context → Nat)
+    (fuel : Nat) (initial : zeroFields 10 ∈ domain)
+    (closed : ∀ s t, s ∈ domain → Step s t → t ∈ domain)
+    (descends : ∀ state ∈ domain, viable fuel state = true →
+      state = zeroFields 10 ∨ ∃ word next, follow word state = some next ∧
+        viable fuel next = true ∧ rank next < rank state) : ResetReachability := by
+  have stays {word : List (Fin 10)} {s t : Context}
+      (member : s ∈ domain) (path : follow word s = some t) : t ∈ domain := by
+    induction word generalizing s with
+    | nil =>
+      cases Option.some.inj path
+      exact member
+    | cons digit rest ih =>
+      cases edge : move (digitFieldMap digit) s with
+      | none => simp [follow, edge] at path
+      | some next =>
+        exact ih (closed _ _ member ⟨digit, edge⟩) (by simpa [follow, edge] using path)
+  have reset (n : Nat) (state : Context) (member : state ∈ domain)
+      (eligible : viable fuel state = true) (scored : rank state = n) :
+      ∃ word, follow word state = some (zeroFields 10) := by
+    induction n using Nat.strong_induction_on generalizing state with
+    | h n ih =>
+      rcases descends state member eligible with atZero | ⟨word, next, path, nextEligible, lower⟩
+      · exact ⟨[], by simpa [follow] using atZero⟩
+      · obtain ⟨tail, tailPath⟩ := ih (rank next) (scored ▸ lower)
+          next (stays member path) nextEligible rfl
+        exact ⟨word ++ tail, by rw [follow_append, path]; exact tailPath⟩
+  intro walk start legal i
+  have member (j : Nat) : walk j ∈ domain := by
+    induction j with
+    | zero => rw [start]; exact initial
+    | succ j ih => exact closed _ _ ih (legal j)
+  exact reset _ _ (member i) (walk_viable walk legal fuel i) rfl
+
+/-- Look ahead for any legal path ending at a viable state below the rank bound. -/
+def descendsWithin (rank : Context → Nat) (fuel bound : Nat) : Nat → Context → Bool
+  | 0, state => decide (rank state < bound) && viable fuel state
+  | hops + 1, state =>
+    (decide (rank state < bound) && viable fuel state) ||
+      (List.finRange 10).any fun digit =>
+        (move (digitFieldMap digit) state).any (descendsWithin rank fuel bound hops)
+
+theorem descendsWithin_sound (rank : Context → Nat) (fuel bound hops : Nat) (state : Context)
+    (pass : descendsWithin rank fuel bound hops state = true) :
+    ∃ word next, follow word state = some next ∧ viable fuel next = true ∧ rank next < bound := by
+  induction hops generalizing state with
+  | zero =>
+    rw [descendsWithin, Bool.and_eq_true] at pass
+    exact ⟨[], state, rfl, pass.2, of_decide_eq_true pass.1⟩
+  | succ hops ih =>
+    rw [descendsWithin, Bool.or_eq_true, Bool.and_eq_true, List.any_eq_true] at pass
+    rcases pass with ⟨lower, eligible⟩ | ⟨digit, _, stepped⟩
+    · exact ⟨[], state, rfl, eligible, of_decide_eq_true lower⟩
+    · cases edge : move (digitFieldMap digit) state with
+      | none => simp [edge] at stepped
+      | some next =>
+        obtain ⟨tail, dest, path, eligible, lower⟩ := ih next (by simpa [edge] using stepped)
+        exact ⟨digit :: tail, dest, by simpa [follow, edge] using path, eligible, lower⟩
+
+/-- Compare pending nonzero obligations first, then their remaining time,
+then the time until old digits are no longer relevant. -/
+def pendingPotential (state : Context) : Nat :=
+  let (count, debt, residual) := (List.finRange 10).foldl (fun (count, debt, residual) digit =>
+    let value := (fieldAt state digit).val
+    let radius := digit.val + 1
+    let pending := radius < value
+    let age := if pending then value - radius else value
+    let waiting := if age = 0 then 0 else radius + 1 - age
+    if digit.val = 0 then
+      (count, debt, residual + if pending then 2 else if age = 0 then 1 else 0)
+    else if pending then
+      (count + 1, debt + waiting, residual + waiting + radius + 1)
+    else (count, debt, residual + waiting)) (0, 0, 0)
+  ((count <<< 16) ||| (debt <<< 8)) ||| residual
+
+def checkViableDescentState (rank : Context → Nat) (fuel hops : Nat) (state : Context) : Bool :=
+  !viable fuel state || seedMeaning true 10 state ||
+    (List.range hops).any fun depth => descendsWithin rank fuel (rank state) (depth + 1) state
+
+theorem resetReachability_of_viable_descent_check (tables : Tables) (root fuel hops : Nat)
+    (rank : Context → Nat)
+    (initial : tables.eval root (zeroFields 10) = true)
+    (closed : ∀ s t : Context, tables.eval root s = true → Step s t → tables.eval root t = true)
+    (accepted : checkDiagramStates tables 10 root (checkViableDescentState rank fuel hops) = true) :
+    ResetReachability := by
+  apply resetReachability_of_viable_descent {s | tables.eval root s = true} rank fuel initial closed
+  intro state member eligible
+  have checked := checkDiagramStates_sound tables 10 root
+    (checkViableDescentState rank fuel hops) accepted state member
+  simp only [checkViableDescentState, eligible, Bool.not_true, Bool.false_or,
+    Bool.or_eq_true, List.any_eq_true] at checked
+  rcases checked with atZero | ⟨depth, _, descent⟩
+  · exact Or.inl ((seedMeaning_reset 10 state).mp atZero)
+  · exact Or.inr (descendsWithin_sound rank fuel (rank state) (depth + 1) state descent)
+
 /-- A state outside the ranked set must fail the finite continuation test. -/
 def checkRankedState (fuel : Nat) (choose : Context → Option (Fin 10))
     (rank : Context → Option Nat) (state : Context) : Bool :=

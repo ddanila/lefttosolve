@@ -49,16 +49,23 @@ theorem context_eq_zero (digits : ℕ → ℕ) (n : ℕ) (room : 10 ≤ n)
         exact (zero (same.symm.trans atZero)).elim
     simp [field, packDigit, zero, absent, pending_absent digits n i.val absent]
 
+private theorem stream_walk_from_reset
+    (digits : ℕ → ℕ) (legal : LeastCopy digits) (start : ℕ) (room : 10 ≤ start)
+    (zeros : ∀ i < 10, digits (start - (i + 1)) = 0) :
+    context digits (start + 0) = zeroFields 10 ∧
+      ∀ i, CertificateReset.Step (context digits (start + i)) (context digits (start + (i + 1))) := by
+  have checks := (leastCopy_iff_checksAt digits).mp legal
+  exact ⟨by simpa using context_eq_zero digits start room zeros,
+    fun i => ⟨⟨digits (start + i), (checks _).1⟩,
+      move_eq_next digits (start + i) (fun j _ => checks j) (checks _)⟩⟩
+
 theorem reset_word_of_stream (resetWords : CertificateReset.ResetWords)
     (digits : ℕ → ℕ) (legal : LeastCopy digits) (start : ℕ) (room : 10 ≤ start)
     (zeros : ∀ i < 10, digits (start - (i + 1)) = 0) (offset : ℕ) :
     ∃ word, word.length ≤ 25 ∧
       CertificateReset.follow word (context digits (start + offset)) = some (zeroFields 10) := by
-  have checks := (leastCopy_iff_checksAt digits).mp legal
-  exact resetWords (fun i => context digits (start + i))
-    (by simpa using context_eq_zero digits start room zeros)
-    (fun i => ⟨⟨digits (start + i), (checks _).1⟩,
-      move_eq_next digits (start + i) (fun j _ => checks j) (checks _)⟩) offset
+  obtain ⟨initial, steps⟩ := stream_walk_from_reset digits legal start room zeros
+  exact resetWords (fun i => context digits (start + i)) initial steps offset
 
 def prependZeros (digits : ℕ → ℕ) (count index : ℕ) : ℕ :=
   if index < count then 0 else digits (index - count)
@@ -145,6 +152,14 @@ theorem reset_word_of_padded_stream (resetWords : CertificateReset.ResetWords)
     10 (by decide) _ n
   intro i inside
   exact if_pos (by omega)
+
+theorem reset_reachable_of_padded_stream (reach : CertificateReset.ResetReachability)
+    (digits : ℕ → ℕ) (legal : LeastCopy digits) (n : ℕ) :
+    ∃ word, CertificateReset.follow word (context (prependZeros digits 10) (10 + n)) =
+      some (zeroFields 10) := by
+  obtain ⟨initial, steps⟩ := stream_walk_from_reset (prependZeros digits 10)
+    (prependZeros_legal digits 10 (by decide) legal) 10 (by decide) (fun i inside => if_pos (by omega))
+  exact reach (fun i => context (prependZeros digits 10) (10 + i)) initial steps n
 
 /-- The decimal word occupying the given interval of a stream. -/
 def segment (digits : ℕ → ℕ) (decimal : ∀ i, digits i < 10) :
@@ -303,13 +318,8 @@ theorem writeWord_legal_of_reset (digits : ℕ → ℕ) (start : ℕ) (word : Li
 
 theorem follow_append (first second : List (Fin 10)) (source : Context) :
     CertificateReset.follow (first ++ second) source =
-      (CertificateReset.follow first source).bind (CertificateReset.follow second) := by
-  induction first generalizing source with
-  | nil => rfl
-  | cons digit rest ih =>
-    cases h : move (digitFieldMap digit) source with
-    | none => simp [CertificateReset.follow, h]
-    | some next => simpa [CertificateReset.follow, h] using ih next
+      (CertificateReset.follow first source).bind (CertificateReset.follow second) :=
+  CertificateReset.follow_append first second source
 
 /-- A segment of an infinite legal stream after a reset boundary
 can be followed by a reset word of length at most twenty-five. -/
