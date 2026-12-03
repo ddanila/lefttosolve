@@ -27,6 +27,12 @@ q = 2 k t + 1 for an integer t between (p+1)/2 and p−1.
 These bounds are equivalent to (q−1)/2 < p k < q.
 In particular every eligible q below 2p+3 is a fixed point.
 
+A published partial result proves the fixed-point claim for odd primes
+below $2p$, excluding $p$. That range is covered by the deadline
+argument above. The reported misses for several scaling primes show
+why the uniform conjecture needs a separate argument above that range.
+[Published partial result](https://nntdm.net/volume-28-2022/number-2/302-317/)
+
 The remaining question is whether the possible blocking multiples
 are used in time for every sufficiently large p. Run
 `python3 check.py 60000 7 11 97 541 547 1009 2003 5003 10007 20011 29989`.
