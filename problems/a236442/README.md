@@ -127,8 +127,12 @@ With `--row-block 48 --reuse-primes`, the generator prefers splits
 whose Lucas factor dependencies are already in the table. It still
 finds witnesses for all 998 inputs within the original row widths.
 This reduced the prime table from 3,240 to 2,643 entries and produced
-a 415,764-byte submission candidate. The official checker is running
-on those bytes from `.git/a236442-check/reuse`.
+a 415,764-byte submission. The official checker accepted those bytes
+from `.git/a236442-check/reuse` in 4 min 18.257 s at 6.9 GiB. Its
+axiom audit listed only `propext`, `Classical.choice`, and `Quot.sound`.
+The [accepted proof](../../proofs/oeis-a236442.R1.H1.lean) regenerates
+with `python3 problems/a236442/generate.py --row-block 48 --reuse-primes`.
+Its SHA-256 is `505b15a84eea41612394cf257fcfb45afb92ee0c13518fa87de7b46456cab0b1`.
 
 An independent numerical replay used the descending coefficient
 update for distinct partitions, then checked every emitted split
