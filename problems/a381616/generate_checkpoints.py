@@ -136,7 +136,25 @@ theorem sound{checkpoint} : state{checkpoint}.Sound {depth} {limit} {new_index} 
             break
 
 
-def generate_computed(depth, limit, chunk, count):
+def reduce_checkpoint(depth, limit, chunk, prior, subchunk):
+    if subchunk is None or chunk <= subchunk:
+        return '  conv_lhs => cbv\n'
+    blocks = [min(subchunk, chunk - offset) for offset in range(0, chunk, subchunk)]
+    total = ' + '.join(map(str, blocks))
+    rewrites = ', '.join(['advance_add'] * (len(blocks) - 1))
+    steps = [
+        '  conv_lhs =>',
+        f'    change advance {depth} {limit} Nat.primeFactorsList ({total}) {prior}',
+        f'    rw [{rewrites}]',
+    ]
+    for depth_in_term in range(len(blocks) - 1, 0, -1):
+        steps.append('    conv =>')
+        steps.extend(['      arg 5'] * depth_in_term)
+        steps.append('      cbv')
+    return '\n'.join([*steps, '    cbv', ''])
+
+
+def generate_computed(depth, limit, chunk, count, subchunk=None):
     """Emit checkpoint commands that normalize their states in Lean."""
     yield f"""
 open A381616Certificate
@@ -152,8 +170,7 @@ set_option maxRecDepth 10000 in
 def checkpoint{i} : ComputedCheckpoint {depth} {limit} {chunk} {prior} := by
   refine ⟨?_, ?_⟩
   swap
-  conv_lhs => cbv
-theorem sound{i} : checkpoint{i}.Valid := checkpoint{i}.sound sound{i - 1}
+{reduce_checkpoint(depth, limit, chunk, prior, subchunk)}theorem sound{i} : checkpoint{i}.Valid := checkpoint{i}.sound sound{i - 1}
 """
         prior = f'checkpoint{i}.val'
 
@@ -282,12 +299,15 @@ if __name__ == '__main__':
     parser.add_argument('--depth', type=int, default=17)
     parser.add_argument('--limit', type=int, default=12110)
     parser.add_argument('--chunk', type=int, default=100)
+    parser.add_argument('--subchunk', type=int, help='bound each reduction within a computed checkpoint')
     parser.add_argument('--count', type=int, default=2)
     parser.add_argument('--witnesses', action='store_true', help='append the H1 witness proof after computed checkpoints')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--computed', action='store_true', help='normalize checkpoints inside Lean')
     mode.add_argument('--packed', action='store_true', help='emit compressed patch data as JSON')
     args = parser.parse_args()
+    if args.subchunk is not None and (not args.computed or args.subchunk <= 0):
+        parser.error('--subchunk requires --computed and a positive size')
     if args.witnesses and not args.computed:
         parser.error('--witnesses requires --computed')
     if args.packed:
@@ -299,8 +319,10 @@ if __name__ == '__main__':
         base = base.replace('import OMAStatements.S_oeis_a381616', 'import OMAReductions.R_oeis_a381616_R1', 1)
     with args.output.open('w') as stream:
         stream.write(base)
-        emit = generate_computed if args.computed else generate
-        stream.writelines(emit(args.depth, args.limit, args.chunk, args.count))
+        if args.computed:
+            stream.writelines(generate_computed(args.depth, args.limit, args.chunk, args.count, args.subchunk))
+        else:
+            stream.writelines(generate(args.depth, args.limit, args.chunk, args.count))
         if args.witnesses:
             sources = witness_checkpoints(args.depth, args.limit, args.chunk, args.count)
             stream.writelines(generate_witnesses(sources))

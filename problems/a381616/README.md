@@ -210,3 +210,17 @@ separate verified search and point update. Ten computed checkpoints
 passed in 43.79 seconds, down from 50.01 seconds with two traversals.
 The full exploratory run again matched every term of the
 12,110-term prefix. The corresponding H1 source is 499,640 bytes.
+
+Caching the low last-position subtree was tested and dropped.
+It matched the full numeric prefix but left the ten-checkpoint
+kernel benchmark effectively unchanged at 43.86 seconds versus
+43.79 seconds.
+
+Lean now proves that bounded replay advances compose. The generator
+can use `--chunk 250 --subchunk 100` to normalize larger checkpoints
+in separate tactic calls. A single 250-step reduction exceeded the
+tactic's step limit. Four subdivided checkpoints covering 1,000
+steps passed in 45.61 seconds at 7,662,680 KiB peak RSS. The full
+source with 679 checkpoints and all witnesses is 372,106 bytes and
+passed lint. This variant reduces source size but has yet to improve
+the checking time.

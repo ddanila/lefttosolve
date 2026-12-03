@@ -696,6 +696,32 @@ theorem ReplayState.run_sound {depth limit : ℕ} {factor : ℕ → List ℕ}
       · exact ih _ _ (step_sound sound ht hf (by assumption))
     · exact sound
 
+/-- Run from a checkpoint without separately passing its index and state. -/
+def advance (depth limit : ℕ) (factor : ℕ → List ℕ) (fuel : ℕ)
+    (prior : ℕ × ReplayState) : ℕ × ReplayState :=
+  prior.2.run depth limit factor fuel prior.1
+
+theorem advance_add (depth limit : ℕ) (factor : ℕ → List ℕ) (a b : ℕ)
+    (prior : ℕ × ReplayState) :
+    advance depth limit factor (a + b) prior =
+      advance depth limit factor b (advance depth limit factor a prior) := by
+  induction a generalizing prior with
+  | zero =>
+    cases prior
+    simp [advance, ReplayState.run]
+  | succ a ih =>
+    rcases prior with ⟨index, state⟩
+    simp only [advance, Nat.succ_add, ReplayState.run]
+    split
+    · rename_i h
+      split
+      · rename_i hn
+        cases b <;> simp [ReplayState.run, h, hn]
+      · rename_i taken next hs
+        exact ih (if taken then index + 1 else index, next)
+    · rename_i ht
+      cases b <;> simp [ReplayState.run, ht]
+
 theorem ReplayState.checkpoint {depth limit fuel n nextIndex : ℕ} {factor : ℕ → List ℕ}
     {state next : ReplayState}
     (hf : ∀ m, 0 < m → m ≤ 2 ^ depth → Factors m (factor m))
