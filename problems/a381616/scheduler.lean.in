@@ -1,0 +1,96 @@
+import OMAStatements.S_oeis_a381616
+
+namespace A381616Certificate
+
+open OMA.S_oeis_a381616
+
+def Eligible (history : List ℕ) (m : ℕ) : Prop :=
+  0 < m ∧ m ∉ history ∧
+    ∀ i < min m history.length, Nat.Coprime m (history.getD i 0)
+
+/-- The last one-based position occupied by a multiple of each prime, or zero. -/
+def LastFactors (history : List ℕ) (last : ℕ → ℕ) : Prop :=
+  ∀ p : ℕ, p.Prime →
+    (∀ i < history.length, p ∣ history.getD i 0 → history.length - i ≤ last p) ∧
+    (last p = 0 ∨ ∃ i < history.length, p ∣ history.getD i 0 ∧ last p = history.length - i)
+
+theorem eligible_iff_deadline {history : List ℕ} {last : ℕ → ℕ} (h : LastFactors history last)
+    (m : ℕ) : Eligible history m ↔
+      0 < m ∧ m ∉ history ∧ ∀ p : ℕ, p.Prime → p ∣ m → last p = 0 ∨ last p + m ≤ history.length := by
+  constructor
+  · rintro ⟨hm, hu, hc⟩
+    refine ⟨hm, hu, fun p hp hd => ?_⟩
+    rcases (h p hp).2 with hz | ⟨i, hi, hdiv, he⟩
+    · exact Or.inl hz
+    · right
+      by_contra! hlate
+      have hit : i < min m history.length := by apply lt_min <;> omega
+      exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨p, hp, hd, hdiv⟩) (hc i hit)
+  · rintro ⟨hm, hu, hcheck⟩
+    refine ⟨hm, hu, fun i hi => ?_⟩
+    by_contra hc
+    obtain ⟨p, hp, hd, hdiv⟩ := Nat.Prime.not_coprime_iff_dvd.mp hc
+    have hl := (lt_min_iff.mp hi).2
+    have hlast := (h p hp).1 i hl hdiv
+    rcases hcheck p hp hd with hz | htime <;> omega
+
+theorem lastFactors_cons {history : List ℕ} {last : ℕ → ℕ} (h : LastFactors history last)
+    (value : ℕ) : LastFactors (value :: history)
+      (fun p => if p ∣ value then history.length + 1 else last p) := by
+  intro p hp
+  by_cases hv : p ∣ value
+  · simp only [hv, if_true, List.length_cons]
+    exact ⟨fun i _ _ => Nat.sub_le _ _, Or.inr ⟨0, by omega, by simpa using hv, by simp⟩⟩
+  · simp only [hv, if_false, List.length_cons]
+    constructor
+    · intro i hi hd
+      cases i with
+      | zero => exact (hv (by simpa using hd)).elim
+      | succ i =>
+        have hl := (h p hp).1 i (by omega) (by simpa using hd)
+        omega
+    · rcases (h p hp).2 with hz | ⟨i, hi, hd, he⟩
+      · exact Or.inl hz
+      · exact Or.inr ⟨i + 1, by omega, by simpa using hd, by omega⟩
+
+/-- A candidate is prohibited until the indexed history entry leaves its window. -/
+def BlockedUntil (history : List ℕ) (m deadline : ℕ) : Prop :=
+  ∀ newer : List ℕ, (newer ++ history).length < deadline → ¬ Eligible (newer ++ history) m
+
+theorem blockedUntil_of_index {history : List ℕ} {m i : ℕ} (hi : i < history.length)
+    (hc : ¬ Nat.Coprime m (history.getD i 0)) : BlockedUntil history m (history.length - i + m) := by
+  intro newer ht hel
+  rw [List.length_append] at ht
+  have hidx : newer.length + i < min m (newer ++ history).length := by
+    rw [List.length_append]
+    apply lt_min <;> omega
+  have hd := hel.2.2 (newer.length + i) hidx
+  rw [List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left] at hd
+  exact hc hd
+
+theorem BlockedUntil.cons {history : List ℕ} {m deadline : ℕ} (h : BlockedUntil history m deadline)
+    (value : ℕ) : BlockedUntil (value :: history) m deadline := by
+  intro newer ht
+  simpa only [List.append_assoc, List.singleton_append] using h (newer ++ [value]) (by
+    simpa only [List.append_assoc, List.singleton_append] using ht)
+
+theorem build_succ_of_least {n m : ℕ} (h : Eligible (build n) m)
+    (least : ∀ k < m, ¬ Eligible (build n) k) : build (n + 1) = m :: build n := by
+  change sInf {x | Eligible (build n) x} :: build n = m :: build n
+  congr 1
+  apply le_antisymm (Nat.sInf_le h)
+  by_contra! hlt
+  exact least _ hlt (Nat.sInf_mem (s := {x | Eligible (build n) x}) ⟨m, h⟩)
+
+/-- All smaller positive candidates can be discharged by use or by a live deadline. -/
+theorem build_succ_of_classified {n m : ℕ} (h : Eligible (build n) m)
+    (classified : ∀ k, 0 < k → k < m → k ∈ build n ∨
+      ∃ deadline, (build n).length < deadline ∧ BlockedUntil (build n) k deadline) :
+    build (n + 1) = m :: build n := by
+  apply build_succ_of_least h
+  intro k hk hel
+  rcases classified k hel.1 hk with used | ⟨deadline, htime, hblocked⟩
+  · exact hel.2.1 used
+  · exact hblocked [] (by simpa using htime) (by simpa using hel)
+
+end A381616Certificate

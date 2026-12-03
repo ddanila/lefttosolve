@@ -28,7 +28,11 @@ is ordered by candidate, any smaller value is already used or still
 blocked. This replay performed 168,706 candidate checks for 12,110
 terms. It avoids testing every integer below each chosen value.
 
-For Lean, formalize the last-occurrence condition and the invariant
-partitioning used, deferred, ready and never-tested values. Benchmark
-a persistent queue representation or a compressed checkpoint replay to
-see whether the numeric route fits the kernel limits.
+Lean checked the [scheduler lemmas](scheduler.lean.in) against statement
+blob `28896e5797d7c3208649b2d2e270d07dbd5c1fdb` with Lean 4.33.1.
+They characterize eligibility by last factor occurrences, preserve
+blocking deadlines when the history grows, and prove that an eligible
+candidate is the next greedy term when every smaller positive integer
+has already been used or has a live blocking deadline. The replay still
+needs to establish that condition for each selected term and certify
+the run boundaries.
