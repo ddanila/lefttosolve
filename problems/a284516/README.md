@@ -2705,3 +2705,16 @@ full reachable-domain table. It exhausted the two-million
 `cbv` step limit in 48.10 seconds at 2,677,928 KiB RSS. A retry
 raises the reduction step limit to six million under the
 same 7 GiB memory cap.
+
+`compactSweepRound_sound` verifies an entire round with
+compaction after each digit. The reset sweep starts with the
+previous reset set in its accumulator. The live sweep runs
+only on the rounds that advance the live set. The theorem
+gives the same set semantics as the previous round verifier.
+Kernel smoke checks passed on the singleton zero domain with
+both live-sweep settings. The theorem uses standard axioms.
+
+The full-domain digit-zero retry exhausted six million
+`cbv` steps in 105.11 seconds at 4,742,716 KiB RSS. A
+`decide +kernel` trial is measuring the same check without
+the `cbv` reduction trace.

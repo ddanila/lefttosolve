@@ -200,4 +200,149 @@ theorem compactPreimageDigits_sound (digits : List (Fin 10)) (roots mapped : Pre
 
 end
 
+private theorem any_restrictedPullMeaning (digits : List (Fin 10)) (tables : Tables)
+    (domain target : ℕ) (s : Context) :
+    digits.any (fun d => restrictedPullMeaning d tables 10 domain target s) =
+      (tables.eval domain s && digits.any (fun d => pullMeaning d tables 10 target s)) := by
+  induction digits with
+  | nil => simp
+  | cons digit rest ih =>
+    simp only [List.any_cons]
+    rw [ih]
+    simp only [restrictedPullMeaning, Bool.and_or_distrib_left]
+
+/-- Start a reset sweep with the current reset set already in the accumulator. -/
+def compactResetSweep (domain live reset : ℕ) : StateM Store (Option PreimageRoots) :=
+  compactPreimageDigits (List.finRange 10) ⟨domain, reset, live, reset⟩
+
+theorem compactResetSweep_sound (domain live reset : ℕ) (mapped : PreimageRoots)
+    (store : Store) (ready : store.Ready SetOp.union.memoSpec)
+    (dv : domain ≤ store.tables.maxRef 10) (lv : live ≤ store.tables.maxRef 10)
+    (rv : reset ≤ store.tables.maxRef 10)
+    (pass : ((compactResetSweep domain live reset).run store).1 = some mapped) :
+    let next := ((compactResetSweep domain live reset).run store).2
+    next.Ready SetOp.union.memoSpec ∧ mapped.Valid next ∧
+      (∀ s : Context, next.tables.eval mapped.domain s = store.tables.eval domain s) ∧
+      (∀ s : Context, next.tables.eval mapped.carry s = store.tables.eval live s) ∧
+      (∀ s : Context, next.tables.eval mapped.result s = resetStepMeaning store.tables domain reset s) := by
+  have sound := compactPreimageDigits_sound (List.finRange 10) ⟨domain, reset, live, reset⟩
+    mapped store ready ⟨dv, rv, lv, rv⟩ pass
+  obtain ⟨nextReady, nextValid, domainEval, _, liveEval, resetEval⟩ := sound
+  refine ⟨nextReady, nextValid, domainEval, liveEval, fun s => ?_⟩
+  exact (resetEval s).trans
+    (congrArg (fun x => store.tables.eval reset s || x)
+      (any_restrictedPullMeaning (List.finRange 10) store.tables domain reset s))
+
+/-- Advance the live set when requested and carry the reset set into the next sweep. -/
+def compactLiveSweep (advanceLive : Bool) (domain live reset : ℕ) :
+    StateM Store (Option PreimageRoots) :=
+  if advanceLive then compactPreimageDigits (List.finRange 10) ⟨domain, live, reset, 0⟩
+  else pure (some ⟨domain, live, reset, live⟩)
+
+theorem compactLiveSweep_sound (advanceLive : Bool) (domain live reset : ℕ)
+    (mapped : PreimageRoots) (store : Store) (ready : store.Ready SetOp.union.memoSpec)
+    (dv : domain ≤ store.tables.maxRef 10) (lv : live ≤ store.tables.maxRef 10)
+    (rv : reset ≤ store.tables.maxRef 10)
+    (pass : ((compactLiveSweep advanceLive domain live reset).run store).1 = some mapped) :
+    let next := ((compactLiveSweep advanceLive domain live reset).run store).2
+    next.Ready SetOp.union.memoSpec ∧ mapped.Valid next ∧
+      (∀ s : Context, next.tables.eval mapped.domain s = store.tables.eval domain s) ∧
+      (∀ s : Context, next.tables.eval mapped.carry s = store.tables.eval reset s) ∧
+      (∀ s : Context, next.tables.eval mapped.result s =
+        if advanceLive then predecessorMeaning store.tables domain live s else store.tables.eval live s) := by
+  cases advanceLive
+  · change some ⟨domain, live, reset, live⟩ = some mapped at pass
+    cases Option.some.inj pass
+    exact ⟨ready, ⟨dv, lv, rv, lv⟩, fun _ => rfl, fun _ => rfl, fun _ => rfl⟩
+  · have sound := compactPreimageDigits_sound (List.finRange 10) ⟨domain, live, reset, 0⟩
+      mapped store ready ⟨dv, lv, rv, Nat.zero_le _⟩ pass
+    obtain ⟨nextReady, nextValid, domainEval, _, resetEval, liveEval⟩ := sound
+    refine ⟨nextReady, nextValid, domainEval, resetEval, fun s => (liveEval s).trans ?_⟩
+    rw [Tables.eval_zero store.tables 10 s, Bool.false_or]
+    exact any_restrictedPullMeaning (List.finRange 10) store.tables domain live s
+
+/-- A reachability round that compacts after each individual digit pull. -/
+def compactSweepRound (advanceLive : Bool) (domain live reset : ℕ) :
+    StateM Store (Option (ℕ × ℕ × ℕ)) := fun store =>
+  let liveStep := (compactLiveSweep advanceLive domain live reset).run store
+  match liveStep.1 with
+  | none => (none, liveStep.2)
+  | some roots =>
+    let resetStep := (compactResetSweep roots.domain roots.result roots.carry).run liveStep.2
+    (resetStep.1.map (fun mapped => (mapped.domain, mapped.carry, mapped.result)), resetStep.2)
+
+private theorem resetStepMeaning_preserved (tables next : Tables) (domain target d t : ℕ)
+    (de : ∀ s : Context, next.eval d s = tables.eval domain s)
+    (te : ∀ s : Context, next.eval t s = tables.eval target s)
+    (s : Context) :
+    resetStepMeaning next d t s = resetStepMeaning tables domain target s := by
+  unfold resetStepMeaning predecessorMeaning
+  rw [de, te]
+  refine congrArg (fun x => tables.eval target s || (tables.eval domain s && x)) ?_
+  exact congrArg (fun predicate : Fin 10 → Bool => (List.finRange 10).any predicate)
+    (funext fun digit => by
+      unfold pullMeaning
+      cases move (digitFieldMap digit) s <;> simp [te])
+
+section
+
+attribute [local irreducible] compactLiveSweep compactResetSweep
+
+theorem compactSweepRound_sound (store : Store) (advanceLive : Bool)
+    (domain live reset d l r : ℕ) (ready : store.Ready SetOp.union.memoSpec)
+    (dv : domain ≤ store.tables.maxRef 10) (lv : live ≤ store.tables.maxRef 10)
+    (rv : reset ≤ store.tables.maxRef 10)
+    (pass : ((compactSweepRound advanceLive domain live reset).run store).1 = some (d, l, r)) :
+    let next := ((compactSweepRound advanceLive domain live reset).run store).2
+    next.Ready SetOp.union.memoSpec ∧
+      d ≤ next.tables.maxRef 10 ∧ l ≤ next.tables.maxRef 10 ∧ r ≤ next.tables.maxRef 10 ∧
+      (∀ s : Context, next.tables.eval d s = store.tables.eval domain s) ∧
+      (∀ s : Context, next.tables.eval l s =
+        if advanceLive then predecessorMeaning store.tables domain live s else store.tables.eval live s) ∧
+      (∀ s : Context, next.tables.eval r s = resetStepMeaning store.tables domain reset s) := by
+  simp only [compactSweepRound, StateT.run] at pass ⊢
+  generalize hl : compactLiveSweep advanceLive domain live reset store = liveStep at pass ⊢
+  obtain ⟨liveOut, between⟩ := liveStep
+  cases liveOut with
+  | none => contradiction
+  | some beforeReset =>
+    have livePass : ((compactLiveSweep advanceLive domain live reset).run store).1 =
+        some beforeReset := congrArg Prod.fst hl
+    have liveSound := compactLiveSweep_sound advanceLive domain live reset beforeReset store
+      ready dv lv rv livePass
+    have betweenEq : ((compactLiveSweep advanceLive domain live reset).run store).2 =
+        between := congrArg Prod.snd hl
+    dsimp only at liveSound
+    rw [betweenEq] at liveSound
+    obtain ⟨betweenReady, betweenValid, domainEval, resetEval, liveEval⟩ := liveSound
+    change ((compactResetSweep beforeReset.domain beforeReset.result beforeReset.carry between).1.map
+      (fun mapped => (mapped.domain, mapped.carry, mapped.result))) = some (d, l, r) at pass
+    dsimp only
+    generalize hr : compactResetSweep beforeReset.domain beforeReset.result beforeReset.carry between =
+      resetStep at pass ⊢
+    obtain ⟨resetOut, next⟩ := resetStep
+    cases resetOut with
+    | none => contradiction
+    | some mapped =>
+      have resetPass : ((compactResetSweep beforeReset.domain beforeReset.result
+          beforeReset.carry).run between).1 = some mapped := congrArg Prod.fst hr
+      have resetSound := compactResetSweep_sound beforeReset.domain beforeReset.result
+        beforeReset.carry mapped between betweenReady betweenValid.1 betweenValid.2.2.2
+        betweenValid.2.2.1 resetPass
+      have nextEq : ((compactResetSweep beforeReset.domain beforeReset.result
+          beforeReset.carry).run between).2 = next := congrArg Prod.snd hr
+      dsimp only at resetSound
+      rw [nextEq] at resetSound
+      have same : (mapped.domain, mapped.carry, mapped.result) = (d, l, r) :=
+        Option.some.inj pass
+      obtain ⟨rfl, rfl, rfl⟩ := Prod.mk.inj same |>.imp_right Prod.mk.inj
+      obtain ⟨nextReady, nextValid, domainDone, liveDone, resetDone⟩ := resetSound
+      exact ⟨nextReady, nextValid.1, nextValid.2.2.1, nextValid.2.2.2,
+        fun s => (domainDone s).trans (domainEval s),
+        fun s => (liveDone s).trans (liveEval s),
+        fun s => (resetDone s).trans (resetStepMeaning_preserved store.tables between.tables
+          domain reset beforeReset.domain beforeReset.carry domainEval resetEval s)⟩
+
+end
+
 end DiagramPreimage.Replay
