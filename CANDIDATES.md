@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A400506 | Exact trial division verifies both least divisors and the mean inequality through prime 31. The candidates avoid all prime factors through the indexing prime, which does not provide a uniform primality or limiting argument. [Audit](problems/a400506/README.md) |
 | A401383 | The prime orbit reduces to t ↦ t(t+1) with prime tests on 3t+1. Finite prefixes have no fixed prime divisor, and exact checks find lengths zero through four. Arbitrarily long terminating chains remain open. [Audit](problems/a401383/README.md) |
 | A401045 | Apart from root 4, the required prime pair is given by the admissible quadratic polynomials 50u²−3 and 50u²+3. Exact trial division found 51 roots through 10,000. Infinitude requires an unresolved prime-values result. [Audit](problems/a401045/README.md) |
 | A401456 | Quadratic-character autocorrelation gives a uniform upper bound of (p−1)/2 for the distinguishing length. Exact windows through prime 1,999 agree with both this and the counting lower bound. The density-one logarithmic limit remains open. [Audit](problems/a401456/README.md) |
