@@ -35,7 +35,7 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 
 ## In progress
 
-**A182167 — the counterexample at value 4 passed the platform checker and is ready to file.** Started: 2026-12-03 03:58 UTC. Box ends: 2026-12-04 03:58 UTC. Half-time answer: the individual matrix-period, residue-counting and density lemmas give a route to one file. [Notes](problems/a182167/README.md).
+**A182167 — the checked disproof is on fork branch `oma/oeis-a182167-disproof` at `52e5356930`; GitHub returned HTTP 502 on pull request creation.** Started: 2026-12-03 03:58 UTC. Box ends: 2026-12-04 03:58 UTC. Half-time answer: the individual matrix-period, residue-counting and density lemmas give a route to one file. [Notes](problems/a182167/README.md).
 
 Use this form for the one problem in progress:
 
