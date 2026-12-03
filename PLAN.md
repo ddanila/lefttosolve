@@ -35,9 +35,11 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 
 The checker accepted the [A182167 disproof](proofs/oeis-a182167.lean). It is on fork branch `oma/oeis-a182167-disproof` at `52e5356930` and awaits filing after GitHub HTTP 502 errors. [Notes](problems/a182167/README.md).
 
+The checker accepted the [A335319 H2 proof](proofs/oeis-a335319.R1.H2.lean). It is on fork branch `oma/oeis-a335319.R1.H2` at `3a5d44daea`. GitHub returned HTTP 502 on pull request creation. [Notes](problems/a335319/README.md).
+
 ## In progress
 
-**A335319 H2 — the platform checker accepted the packed zeta-product proof; filing is pending.** Started: 2026-12-03 04:30 UTC. Box ends: 2026-12-04 04:30 UTC. Half-time answer: the Gamma moments and finite geometric remainder reduce the analytic step to finite rational bounds. [Notes](problems/a335319/README.md).
+No local proof is in progress.
 
 Use this form for the one problem in progress:
 
