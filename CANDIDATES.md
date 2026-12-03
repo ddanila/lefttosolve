@@ -8,7 +8,6 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| [A331784 R1.H2.R1.H1](problems/a331784/README.md) | Scaled count bounds imply asymptotic equivalence | 2026-12-03 23:26 | Specialize to `P2` using the parent's uniqueness theorem, divide by the eventually positive denominator, then apply the quotient-limit characterization with `1 / k < ε`. The numerical recursion matched all 63 published A331912 terms. | Short arithmetic and filter proof. |
 
 ## Leads to screen
 
@@ -24,6 +23,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| [A331784 R1.H2.R1.H1](problems/a331784/README.md) | [Open batch PR #188440](https://github.com/lefttosolve2/open-math-agents/pull/188440) adds the exact child proof and reports a local checker pass. The public queue also lists receipt #14665 for the same proof path. |
 | [A386928 R1](problems/a386928/README.md) | PARI/GP 2-descent and Cassels-pairing bounds coincide with every rank in the 59-curve table. The remaining platform obligations require formal upper-bound certificates. |
 | A374445 R1 | Exact greedy replay used a min-heap for the unused numbers of each prime support. The radical of the next larger support bounds unseen candidates. The replay matched all 10,000 published terms and found 21 powers of two, ending with `2^21` at index 9,964. It does not settle infinite recurrence or the subsequent coverage claim. [B-file](https://oeis.org/A374445/b374445.txt) · [Merged reduction file](https://github.com/lefttosolve2/open-math-agents/blob/03274779dc11f8c83255046bb0e4b95d99ebd3ad/reductions/oeis-a374445.R1.lean) |
 | A319012 R1 | [Closed PR #145866](https://github.com/lefttosolve2/open-math-agents/pull/145866) reports an accepted local check of the finite H1. An independent prime sieve reproduced all 1,000 published sums and found squares only at indices 2 and 3. H2 still requires excluding squares beyond every finite bound. [B-file](https://oeis.org/A319012/b319012.txt) |
