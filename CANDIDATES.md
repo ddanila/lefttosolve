@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A309791 | Only three map indices can increase the input. The exact graph through 100,000 is acyclic, but there is no uniform control of increasing steps in an unbounded chain. An open batch PR includes a reduction. [Audit](problems/a309791/README.md) |
 | A382050 | The exact residue filter leaves feasible classes in every allowed base, and an exhaustive permutation check reproduces the first four admissible examples. No construction for all admissible bases was found. [Audit](problems/a382050/README.md) |
 | A389689 | The exact five-move family already has [open proof PR #150412](https://github.com/lefttosolve2/open-math-agents/pull/150412). A deterministic outcome-window check gives period 11,757 at parameter 1 and finds no repeated window among the first 500,000 states for each parameter 2 through 12. The finite check leaves the limit open. [Original paper](https://www.sciencedirect.com/science/article/pii/030439759500019S) |
 | A323831 | Exact iteration reaches 0, 1, or 5 from every start through 100,000. The [merged reduction](https://github.com/lefttosolve2/open-math-agents/pull/69556) proves a deletion occurs within 21 doublings and reduces the full claim to boundedness of the sampled orbits and ruling out cycles above 100. The boundedness step [has an open PR](https://github.com/lefttosolve2/open-math-agents/pull/125139), and no uniform cycle exclusion was found. [OEIS](https://oeis.org/A323831) |

@@ -1,0 +1,7 @@
+# A309791
+
+The [merged statement](https://github.com/lefttosolve2/open-math-agents/pull/117864) asks whether every chain using a fixed finite set of the partial maps must terminate. An [open batch PR](https://github.com/lefttosolve2/open-math-agents/pull/183579) includes a reduction. [OEIS](https://oeis.org/A309791) connects the maps to inverse Collatz tables.
+
+Solving the equality in the statement gives y = 1/3 + s(x−3/8), where s = 4·2^floor((i+2)/2)/3^floor((i+3)/2). The slopes for indices i = 0, 2, 4 are 8/3, 16/9, and 32/27. These maps increase every positive input where they are defined. The largest slope among odd indices is 8/9 and the largest among even indices i ≥ 6 is 64/81. Thus all other maps give y ≤ (8/9)x < x for positive x. Every infinite chain must use at least one of the three increasing maps infinitely often.
+
+For an exact finite check, enumerate x from 1 through 100,000. For each exponent e from 1 through the 3-adic valuation of 24x−9, test the nonnegative indices 2e−3 and 2e−2 for a positive integral output y within the same interval. These are all the possible indices, since the denominator power of 3 must divide 24x−9. Topological deletion removed all 100,000 vertices of the resulting directed graph with 40,393 edges. This rules out cycles entirely contained in that interval. Controlling the frequency of increasing steps in an unbounded chain remains open.
