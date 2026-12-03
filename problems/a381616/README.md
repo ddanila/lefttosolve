@@ -289,3 +289,21 @@ prefix claim to address lengths 27, 28 and 39. Lean also checked that
 a prime position is determined by the least unused prime. The child
 proofs still need to reconstruct the prefix and verify the continuation
 within the limits. The draft has not been filed.
+
+Lean now proves both directions needed for the compact prefix claim.
+A checked reconstruction uses the listed values at marked positions
+and takes the least unused prime elsewhere. The compact claim then
+identifies the reconstructed history as greedy. Conversely, a verified
+greedy replay with that reconstructed history establishes the compact
+claim. Both directions were checked on a 25-term sample against the
+packed replay checkpoint. An exploratory reconstruction through term
+6,000 matched the complete snapshot history and consumed exactly the
+prime pool through 57,349.
+
+The `--prime-table` generator checks consecutive intervals using a
+shared small-prime basis. Lean checked pools through 1,023 and 4,095
+in 10.07 and 13.19 seconds respectively. The full pool and a separate
+217,966-byte conditional reconstruction proof are running under the
+7 GiB cap as `lts-a381616-prefix-prime-pool.service` and
+`lts-a381616-prefix-reconstruction.service`. The latter still assumes
+the compact profile from the first child of the proposed split.

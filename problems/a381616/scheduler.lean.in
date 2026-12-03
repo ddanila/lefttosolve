@@ -1363,6 +1363,230 @@ theorem prime_step_of_least_unused {n p : ℕ} (chosenPrime : (A (n + 1)).Prime)
   · exact Nat.sInf_le (s := {m | Eligible (build n) m}) (unused_prime_eligible prime unused)
   · exact least _ chosenPrime (next_eligible_and_closed n).1.2.1
 
+/-- The nonprime table specifies a value at each marked position. Unmarked
+positions must contain primes. -/
+def PrefixProfile (label : ℕ → Option ℕ) (n : ℕ) : Prop :=
+  ∀ i, 1 ≤ i → i ≤ n →
+    match label i with
+    | some m => A i = m
+    | none => (A i).Prime
+
+/-- Each inferred prime is the least prime absent from the preceding terms. -/
+inductive PrefixTrace (label : ℕ → Option ℕ) : ℕ → List ℕ → Prop where
+  | empty : PrefixTrace label 0 []
+  | marked {n m : ℕ} {history : List ℕ} :
+      PrefixTrace label n history → label (n + 1) = some m →
+      PrefixTrace label (n + 1) (m :: history)
+  | prime {n p : ℕ} {history : List ℕ} :
+      PrefixTrace label n history → label (n + 1) = none →
+      p.Prime → p ∉ history → (∀ q : ℕ, q.Prime → q ∉ history → p ≤ q) →
+      PrefixTrace label (n + 1) (p :: history)
+
+theorem PrefixTrace.build_eq {label : ℕ → Option ℕ} {n : ℕ} {history : List ℕ}
+    (trace : PrefixTrace label n history) (profile : PrefixProfile label n) :
+    build n = history := by
+  induction trace with
+  | empty => rfl
+  | @marked n m _ step mark ih =>
+    have old := ih (fun i hi hn => profile i hi (by omega))
+    have value := profile (n + 1) (by omega) le_rfl
+    rw [mark] at value
+    rw [build_cons, value, old]
+  | @prime n p _ step mark prime unused least ih =>
+    have old := ih (fun i hi hn => profile i hi (by omega))
+    have value := profile (n + 1) (by omega) le_rfl
+    rw [mark] at value
+    rw [prime_step_of_least_unused value prime (old ▸ unused) (old ▸ least), old]
+
+theorem PrefixTrace.profile {label : ℕ → Option ℕ} {n : ℕ} {history : List ℕ}
+    (trace : PrefixTrace label n history) (correct : build n = history) :
+    PrefixProfile label n := by
+  induction trace with
+  | empty => intro i hi hn; omega
+  | @marked n m _ _ mark ih =>
+    rw [build_cons] at correct
+    obtain ⟨this, old⟩ := List.cons.inj correct
+    intro i hi hn
+    by_cases h : i = n + 1
+    · subst i
+      simpa only [mark] using this
+    · exact ih old i hi (by omega)
+  | @prime n p _ _ mark prime _ _ ih =>
+    rw [build_cons] at correct
+    obtain ⟨this, old⟩ := List.cons.inj correct
+    intro i hi hn
+    by_cases h : i = n + 1
+    · subst i
+      simpa only [mark, this] using prime
+    · exact ih old i hi (by omega)
+
+def PrimePool (bound : ℕ) (history primes : List ℕ) : Prop :=
+  primes.Pairwise (· < ·) ∧
+  ∀ p : ℕ, p ∈ primes ↔ p.Prime ∧ p ≤ bound ∧ p ∉ history
+
+def initialPrimes (bound : ℕ) : List ℕ := (List.range (bound + 1)).filter primeTest
+
+theorem initialPrimes_spec (bound : ℕ) : PrimePool bound [] (initialPrimes bound) := by
+  refine ⟨List.pairwise_lt_range.filter _, fun p => ?_⟩
+  simp only [initialPrimes, List.mem_filter, List.mem_range, primeTest_spec, List.not_mem_nil,
+    not_false_eq_true, and_true, Nat.lt_succ_iff]
+  exact and_comm
+
+/-- Trial division with a shared table of small primes. -/
+def primeTestUsing (basis : List ℕ) (n : ℕ) : Bool :=
+  decide (2 ≤ n) && basis.all fun p => n == p || n % p != 0
+
+theorem primeTestUsing_spec {basis : List ℕ} {bound n : ℕ}
+    (complete : ∀ p : ℕ, p ∈ basis ↔ p.Prime ∧ p ≤ bound) (within : n.sqrt ≤ bound) :
+    primeTestUsing basis n = true ↔ n.Prime := by
+  simp only [primeTestUsing, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Bool.or_eq_true,
+    beq_iff_eq, bne_iff_ne]
+  constructor
+  · intro h
+    apply Nat.prime_def_le_sqrt.mpr
+    refine ⟨h.1, fun d hd hsmall divides => ?_⟩
+    obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd (by omega : d ≠ 1)
+    have hle : p ≤ d := Nat.le_of_dvd (by omega) hpd
+    have mem := (complete p).mpr ⟨hp, hle.trans (hsmall.trans within)⟩
+    rcases h.2 p mem with same | rejects
+    · have hpWithin : p ≤ n.sqrt := hle.trans hsmall
+      rw [← same] at hpWithin
+      exact (not_le_of_gt (Nat.sqrt_lt_self (by omega : 1 < n))) hpWithin
+    · exact rejects (Nat.mod_eq_zero_of_dvd (hpd.trans divides))
+  · intro prime
+    refine ⟨prime.two_le, fun p hp => ?_⟩
+    by_cases divides : p ∣ n
+    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq (complete p |>.mp hp).1 prime).mp divides).symm
+    · exact Or.inr fun h => divides (Nat.dvd_of_mod_eq_zero h)
+
+def primeSegment (basis : List ℕ) (start count : ℕ) : List ℕ :=
+  (List.range' start count).filter (primeTestUsing basis)
+
+theorem primeSegment_append (basis : List ℕ) (start left right : ℕ) :
+    primeSegment basis start (left + right) =
+      primeSegment basis start left ++ primeSegment basis (start + left) right := by
+  unfold primeSegment
+  rw [← List.filter_append]
+  congr 1
+  apply List.range'_eq_append_iff.mpr
+  exact ⟨left, by omega, rfl, by simp⟩
+
+theorem primeSegment_pool {basis : List ℕ} {basisBound bound : ℕ}
+    (complete : ∀ p : ℕ, p ∈ basis ↔ p.Prime ∧ p ≤ basisBound)
+    (within : bound.sqrt ≤ basisBound) :
+    PrimePool bound [] (primeSegment basis 0 (bound + 1)) := by
+  have eq : primeSegment basis 0 (bound + 1) = initialPrimes bound := by
+    unfold primeSegment initialPrimes
+    rw [← List.range_eq_range']
+    apply List.filter_congr
+    intro n hn
+    apply Bool.eq_iff_iff.mpr
+    have le : n ≤ bound := Nat.lt_succ_iff.mp (List.mem_range.mp hn)
+    exact (primeTestUsing_spec complete ((Nat.sqrt_le_sqrt le).trans within)).trans
+      (primeTest_spec n).symm
+  rw [eq]
+  exact initialPrimes_spec bound
+
+/-- Each row gives the interval length and exactly the primes in that interval. -/
+def PrimeChunks (basis : List ℕ) : ℕ → List (ℕ × List ℕ) → Prop
+  | _, [] => True
+  | start, (size, primes) :: rest =>
+    primeSegment basis start size = primes ∧ PrimeChunks basis (start + size) rest
+
+theorem PrimeChunks.concat {basis : List ℕ} {start : ℕ} {chunks : List (ℕ × List ℕ)}
+    (checked : PrimeChunks basis start chunks) :
+    primeSegment basis start (chunks.map Prod.fst).sum = chunks.flatMap Prod.snd := by
+  induction chunks generalizing start with
+  | nil => simp [primeSegment]
+  | cons chunk chunks ih =>
+    rcases chunk with ⟨size, primes⟩
+    obtain ⟨first, rest⟩ := checked
+    simp only [List.map_cons, List.sum_cons, List.flatMap_cons]
+    rw [primeSegment_append, first, ih rest]
+
+theorem PrimeChunks.pool {basis : List ℕ} {basisBound bound : ℕ} {chunks : List (ℕ × List ℕ)}
+    (complete : ∀ p : ℕ, p ∈ basis ↔ p.Prime ∧ p ≤ basisBound)
+    (within : bound.sqrt ≤ basisBound) (size : (chunks.map Prod.fst).sum = bound + 1)
+    (checked : PrimeChunks basis 0 chunks) :
+    PrimePool bound [] (chunks.flatMap Prod.snd) := by
+  rw [← checked.concat, size]
+  exact primeSegment_pool complete within
+
+private theorem PrimePool.marked {bound m : ℕ} {history primes : List ℕ}
+    (pool : PrimePool bound history primes) (composite : ¬ m.Prime) :
+    PrimePool bound (m :: history) primes := by
+  refine ⟨pool.1, fun p => ?_⟩
+  simp only [pool.2, List.mem_cons, not_or]
+  constructor
+  · intro h
+    exact ⟨h.1, h.2.1, fun eq => composite (eq ▸ h.1), h.2.2⟩
+  · intro h
+    exact ⟨h.1, h.2.1, h.2.2.2⟩
+
+private theorem PrimePool.take {bound p : ℕ} {history rest : List ℕ}
+    (pool : PrimePool bound history (p :: rest)) :
+    p.Prime ∧ p ∉ history ∧ (∀ q : ℕ, q.Prime → q ∉ history → p ≤ q) ∧
+      PrimePool bound (p :: history) rest := by
+  have hp := (pool.2 p).mp List.mem_cons_self
+  obtain ⟨lower, ordered⟩ := List.pairwise_cons.mp pool.1
+  refine ⟨hp.1, hp.2.2, ?_, ordered, fun q => ?_⟩
+  · intro q hq unused
+    by_cases hbound : q ≤ bound
+    · rcases List.mem_cons.mp ((pool.2 q).mpr ⟨hq, hbound, unused⟩) with rfl | inRest
+      · exact le_rfl
+      · exact (lower q inRest).le
+    · exact hp.2.1.trans (lt_of_not_ge hbound).le
+  · constructor
+    · intro inRest
+      have hq := (pool.2 q).mp (List.mem_cons_of_mem _ inRest)
+      exact ⟨hq.1, hq.2.1, fun used => (List.mem_cons.mp used).elim
+        (fun eq => (ne_of_lt (lower q inRest)) eq.symm) hq.2.2⟩
+    · rintro ⟨hq, hqBound, unused⟩
+      rcases List.mem_cons.mp ((pool.2 q).mpr ⟨hq, hqBound,
+        fun old => unused (List.mem_cons_of_mem _ old)⟩) with eq | inRest
+      · exact (unused (List.mem_cons.mpr (.inl eq))).elim
+      · exact inRest
+
+/-- Append the requested prefix positions, using the next unused prime at
+every unmarked position. A marked prime or exhausted pool is rejected. -/
+def reconstructPrefix (label : ℕ → Option ℕ) :
+    ℕ → ℕ → List ℕ → List ℕ → Option (List ℕ × List ℕ)
+  | 0, _, history, primes => some (history, primes)
+  | fuel + 1, n, history, primes =>
+    match label (n + 1) with
+    | some m =>
+      if primeTest m then none else reconstructPrefix label fuel (n + 1) (m :: history) primes
+    | none =>
+      match primes with
+      | [] => none
+      | p :: rest => reconstructPrefix label fuel (n + 1) (p :: history) rest
+
+theorem reconstructPrefix_sound {label : ℕ → Option ℕ} {bound fuel n : ℕ}
+    {history primes next rest : List ℕ} (trace : PrefixTrace label n history)
+    (pool : PrimePool bound history primes)
+    (result : reconstructPrefix label fuel n history primes = some (next, rest)) :
+    PrefixTrace label (n + fuel) next ∧ PrimePool bound next rest := by
+  induction fuel generalizing n history primes with
+  | zero =>
+    simp only [reconstructPrefix, Option.some.injEq, Prod.mk.injEq] at result
+    obtain ⟨rfl, rfl⟩ := result
+    exact ⟨trace, pool⟩
+  | succ fuel ih =>
+    simp only [reconstructPrefix] at result
+    rw [show n + (fuel + 1) = n + 1 + fuel by omega]
+    split at result
+    · rename_i m mark
+      split at result
+      · contradiction
+      · rename_i hn
+        have hcomposite : ¬ m.Prime := fun hp => hn ((primeTest_spec m).mpr hp)
+        exact ih (trace.marked mark) (pool.marked hcomposite) result
+    · rename_i mark
+      split at result
+      · contradiction
+      · obtain ⟨prime, unused, least, more⟩ := pool.take
+        exact ih (trace.prime mark prime unused least) more result
+
 private theorem history_lt_unused_prime {n p : ℕ} (prime : p.Prime) (unused : p ∉ build n) :
     ∀ a ∈ build n, a < p := by
   induction n with

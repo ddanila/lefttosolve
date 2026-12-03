@@ -296,6 +296,53 @@ end OMA.R_oeis_a381616_R1_H1_R1
 """
 
 
+def generate_prime_table(bound, chunk):
+    """Emit an independently checked prime pool, with one kernel check per interval."""
+    basis_bound = isqrt(bound)
+    divisors = factor_table(bound)
+
+    def primes_between(start, stop):
+        values = (str(n) for n in range(max(start, 2), stop) if divisors[n] == n)
+        return '[' + ', '.join(values) + ']'
+
+    yield f"""
+open A381616Certificate
+def smallPrimes : List ℕ := {primes_between(2, basis_bound + 1)}
+theorem smallPrimesEq : smallPrimes = initialPrimes {basis_bound} := by decide +kernel
+theorem smallPrimesComplete (p : ℕ) : p ∈ smallPrimes ↔ p.Prime ∧ p ≤ {basis_bound} := by
+  rw [smallPrimesEq]
+  simpa using (initialPrimes_spec {basis_bound}).2 p
+"""
+    blocks = []
+    for i, start in enumerate(range(0, bound + 1, chunk)):
+        size = min(chunk, bound + 1 - start)
+        blocks.append((i, start, size))
+        yield f"""
+def primeValues{i} : List ℕ := {primes_between(start, start + size)}
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+theorem primeCheck{i} : primeSegment smallPrimes {start} {size} = primeValues{i} := by
+  decide +kernel
+"""
+    prior = '[]'
+    proof = 'trivial'
+    for i, start, size in reversed(blocks):
+        yield f"""
+def primeBlocks{i} : List (ℕ × List ℕ) := ({size}, primeValues{i}) :: {prior}
+theorem primeCertificate{i} : PrimeChunks smallPrimes {start} primeBlocks{i} :=
+  ⟨primeCheck{i}, {proof}⟩
+"""
+        prior = f'primeBlocks{i}'
+        proof = f'primeCertificate{i}'
+    yield f"""
+def verifiedPrimes : List ℕ := primeBlocks0.flatMap Prod.snd
+set_option maxRecDepth 10000 in
+theorem verifiedPrimePool : PrimePool {bound} [] verifiedPrimes :=
+  PrimeChunks.pool smallPrimesComplete (Nat.le_of_lt_succ (Nat.sqrt_lt'.mpr (by decide)))
+    (by decide +kernel) primeCertificate0
+"""
+
+
 def reduce_checkpoint(depth, limit, chunk, prior, subchunk):
     if subchunk is None or chunk <= subchunk:
         return '  conv_lhs => cbv\n'
@@ -470,6 +517,7 @@ if __name__ == '__main__':
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--computed', action='store_true', help='normalize checkpoints inside Lean')
     mode.add_argument('--prefix-reduction', type=int, help='emit the conditional H1 split at this term')
+    mode.add_argument('--prime-table', type=int, help='certify all primes up to this bound')
     mode.add_argument('--snapshot', type=int, help='emit the residue-queue state at this term')
     parser.add_argument('--block-depth', type=int, default=8, help='maximum packed snapshot subtree depth')
     mode.add_argument('--packed', action='store_true', help='emit compressed patch data as JSON')
@@ -483,6 +531,8 @@ if __name__ == '__main__':
             parser.error('--prefix-reduction requires a split inside the replay and no --witnesses')
         args.output.write_text(''.join(generate_prefix_reduction(args.depth, args.limit, args.prefix_reduction)))
         raise SystemExit(0)
+    if args.prime_table is not None and (args.prime_table < 0 or args.chunk <= 0):
+        parser.error('--prime-table requires a nonnegative bound and positive chunk size')
     if args.snapshot is not None and (not 0 <= args.snapshot <= args.limit or args.block_depth < 0):
         parser.error('--snapshot requires an index within the replay limit and a nonnegative block depth')
     if args.witnesses and not args.computed:
@@ -496,7 +546,9 @@ if __name__ == '__main__':
         base = base.replace('import OMAStatements.S_oeis_a381616', 'import OMAReductions.R_oeis_a381616_R1', 1)
     with args.output.open('w') as stream:
         stream.write(base)
-        if args.snapshot is not None:
+        if args.prime_table is not None:
+            stream.writelines(generate_prime_table(args.prime_table, args.chunk))
+        elif args.snapshot is not None:
             stream.writelines(generate_snapshot(args.depth, args.limit, args.snapshot, args.block_depth))
         elif args.computed:
             stream.writelines(generate_computed(args.depth, args.limit, args.chunk, args.count, args.subchunk, args.lanes))
