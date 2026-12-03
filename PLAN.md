@@ -33,7 +33,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [MO 508907](problems/mo-508907/README.md) | disproof [#186817](https://github.com/lefttosolve2/open-math-agents/pull/186817) | `8750b56bd9` (fork `11f175a7c6`) | 1 | None recorded | Await the refreshed head on the pull request |
 | [A335319 R1.H1](problems/a335319/README.md) | proof [#186852](https://github.com/lefttosolve2/open-math-agents/pull/186852) | `483588735a` (fork `dd3b538420`) | 1 | None recorded | Await the refreshed head on the pull request |
 | [A259915 R1.H1](problems/a259915/README.md) | proof [#186862](https://github.com/lefttosolve2/open-math-agents/pull/186862) | `dc4a0e58e9` (fork `a616c444f6`) | 1 | None recorded | Await the refreshed head on the pull request |
-| [A332018 R1.H1](problems/a332018/README.md) | proof [#186877](https://github.com/lefttosolve2/open-math-agents/pull/186877) | `9e736bd90a` | 0 | None recorded | Filed after GitHub recovered enough to accept the submission. Await the head check. |
+| [A332018 R1.H1](problems/a332018/README.md) | proof [#186877](https://github.com/lefttosolve2/open-math-agents/pull/186877) | `9e736bd90a` | 0 | None recorded | Filed on 3 December. Await the head check. |
 
 Staged submissions whose watchers file them at the merge. `status.py --todo` lists missing watchers:
 
@@ -73,9 +73,9 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 | `oeis-a167790.R1.H1` | [`proofs/oeis-a167790.R1.H1.lean`](proofs/oeis-a167790.R1.H1.lean) | reduction #137940 | `oma/oeis-a167790.R1.H1-proof` at `1d45a917a8` | [Checker notes](problems/a167790/README.md) |
 | `oeis-a237712.R1.H1` | [`proofs/oeis-a237712.R1.H1.lean`](proofs/oeis-a237712.R1.H1.lean) | reduction #137179 | `oma/oeis-a237712.R1.H1-proof` at `0f7900e120` | [Checker notes](problems/a237712/README.md) |
 | `oeis-a237612.R1.H1` | [`proofs/oeis-a237612.R1.H1.lean`](proofs/oeis-a237612.R1.H1.lean) | reduction #139413 | `oma/oeis-a237612.R1.H1-proof` at `66962b9aa2` | [Checker notes](problems/a237612/README.md) |
-| `oeis-a236442.R1.H1` | [`proofs/oeis-a236442.R1.H1.lean`](proofs/oeis-a236442.R1.H1.lean) | reduction #139135 | Push pending | [Checker notes](problems/a236442/README.md) |
+| `oeis-a236442.R1.H1` | [`proofs/oeis-a236442.R1.H1.lean`](proofs/oeis-a236442.R1.H1.lean) | reduction #139135 | `oma/oeis-a236442.R1.H1-proof` at `cfc1ac7c09` | [Checker notes](problems/a236442/README.md) |
 | `oeis-a350400.R1.H1.R1` | [Four-range reduction](reductions/oeis-a350400.R1.H1.R1.lean) | reduction #141283 | `oma/oeis-a350400.R1.H1.R1-reduction` at `ea655bff63` | Watcher retrying PR creation. The first two range proofs are accepted locally. |
-| `oeis-a252668.R1.H1.R1` | [Four-range reduction](reductions/oeis-a252668.R1.H1.R1.lean) | reduction #140718 | Push pending | Watcher running. All four proof files are accepted locally. |
+| `oeis-a252668.R1.H1.R1` | [Four-range reduction](reductions/oeis-a252668.R1.H1.R1.lean) | reduction #140718 | `oma/oeis-a252668.R1.H1.R1-reduction` at `366bac2e16` | Watcher running. All four proof files are accepted locally. |
 
 ## In progress
 
