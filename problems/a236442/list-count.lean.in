@@ -1,0 +1,197 @@
+private def addListBlocks (part : ℕ) : ℕ → List ℕ → List ℕ → List ℕ
+  | 0, _, _ => []
+  | fuel + 1, previous, remaining =>
+    if remaining.isEmpty then []
+    else
+      let block := List.zipWith (· + ·) (remaining.take part) previous
+      block ++ addListBlocks part fuel block (remaining.drop part)
+
+private def addListPart (part : ℕ) (row : List ℕ) : List ℕ :=
+  let first := row.take part
+  first ++ addListBlocks part ((row.length + part - 1) / part) first (row.drop part)
+
+private def extendList (oddOnly : Bool) (lo : ℕ) : ℕ → List ℕ → List ℕ
+  | 0, row => row
+  | len + 1, row =>
+    let previous := extendList oddOnly lo len row
+    if oddOnly && (lo + len + 1) % 2 == 0 then previous
+    else addListPart (lo + len + 1) previous
+private theorem addListBlocks_nil (part fuel : ℕ) (previous : List ℕ) :
+    addListBlocks part fuel previous [] = [] := by
+  cases fuel <;> rfl
+
+private theorem addListBlocks_correct (part fuel start : ℕ) (previous remaining : List ℕ)
+    (value : ℕ → ℕ) (_hp : 0 < part) (hstart : part ≤ start)
+    (hprevious : previous.length = part) (hfuel : remaining.length ≤ fuel * part)
+    (hprev : ∀ i, i < part → previous[i]! = value (start - part + i))
+    (hnext : ∀ i, i < remaining.length →
+      value (start + i) = remaining[i]! + value (start + i - part)) :
+    (addListBlocks part fuel previous remaining).length = remaining.length ∧
+      ∀ i, i < remaining.length →
+        (addListBlocks part fuel previous remaining)[i]! = value (start + i) := by
+  induction fuel generalizing start previous remaining with
+  | zero =>
+    have hn : remaining = [] := List.length_eq_zero_iff.mp (by simpa using hfuel)
+    subst remaining
+    simp [addListBlocks]
+  | succ fuel ih =>
+    by_cases hn : remaining = []
+    · subst remaining
+      simp [addListBlocks]
+    have hne : remaining.isEmpty = false := by cases remaining <;> simp_all
+    let block := List.zipWith (· + ·) (remaining.take part) previous
+    have hlen : block.length = min part remaining.length := by
+      simp [block, hprevious]
+    have hblock : ∀ i, i < block.length → block[i]! = value (start + i) := by
+      intro i hi
+      have hir : i < remaining.length := by omega
+      have hip : i < part := by omega
+      have hit : i < (remaining.take part).length := by simp; omega
+      have hiv : i < previous.length := by omega
+      rw [hnext i hir, getElem!_pos block i hi]
+      change (List.zipWith (· + ·) (remaining.take part) previous)[i] = _
+      rw [List.getElem_zipWith, List.getElem_take, ← getElem!_pos remaining i hir,
+        ← getElem!_pos previous i hiv, hprev i hip, show start - part + i = start + i - part by omega]
+    simp only [addListBlocks, hne, Bool.false_eq_true, if_false]
+    change (block ++ addListBlocks part fuel block (remaining.drop part)).length = remaining.length ∧ _
+    by_cases hshort : remaining.length ≤ part
+    · have hdrop : remaining.drop part = [] := List.drop_eq_nil_of_le hshort
+      simp only [hdrop, addListBlocks_nil, List.append_nil]
+      exact ⟨by omega, fun i hi => hblock i (by omega)⟩
+    · have hblocklen : block.length = part := by omega
+      have hrestlen : (remaining.drop part).length = remaining.length - part := by simp
+      obtain ⟨hlen', htail⟩ := ih (start + part) block (remaining.drop part) (by omega)
+        hblocklen (by rw [hrestlen]; rw [Nat.succ_mul] at hfuel; omega)
+        (fun i hi => by simpa using hblock i (by omega))
+        (fun i hi => by
+          have hir : part + i < remaining.length := by omega
+          rw [show start + part + i = start + (part + i) by omega, hnext _ hir]
+          have hdrop : (remaining.drop part)[i]! = remaining[part + i]! := by
+            rw [getElem!_pos (remaining.drop part) i hi, List.getElem_drop,
+              ← getElem!_pos remaining (part + i) hir]
+          rw [hdrop])
+      refine ⟨by simp; omega, ?_⟩
+      intro i hi
+      let tail := addListBlocks part fuel block (remaining.drop part)
+      change (block ++ tail)[i]! = _
+      have htotal : i < (block ++ tail).length := by simp [tail]; omega
+      rw [getElem!_pos (block ++ tail) i htotal]
+      by_cases hib : i < block.length
+      · rw [List.getElem_append_left hib, ← getElem!_pos block i hib, hblock i hib]
+      · have hit : i - block.length < tail.length := by dsimp [tail]; omega
+        rw [List.getElem_append_right (by omega), ← getElem!_pos tail (i - block.length) hit,
+          htail _ (by omega)]
+        congr 1
+        omega
+
+private theorem addListPart_correct (allowed : ℕ → Prop) (top : ℕ) (row : List ℕ)
+    (ha : allowed (top + 1))
+    (hrow : ∀ i, i < row.length → row[i]! = partitionCount allowed top i) :
+    (addListPart (top + 1) row).length = row.length ∧
+      ∀ i, i < row.length →
+        (addListPart (top + 1) row)[i]! = partitionCount allowed (top + 1) i := by
+  let part := top + 1
+  let first := row.take part
+  let rest := row.drop part
+  let fuel := (row.length + part - 1) / part
+  let value := partitionCount allowed part
+  have hp : 0 < part := Nat.succ_pos top
+  have hfirst : first.length = min part row.length := by simp [first]
+  have hrest : rest.length = row.length - part := by simp [rest]
+  have hfirstGet : ∀ i, i < first.length → first[i]! = value i := by
+    intro i hi
+    have hr : i < row.length := by omega
+    rw [getElem!_pos first i hi]
+    change (row.take part)[i] = _
+    rw [List.getElem_take, ← getElem!_pos row i hr, hrow i hr]
+    exact (partitionCount_skip allowed top i (.inr (by omega))).symm
+  change (first ++ addListBlocks part fuel first rest).length = row.length ∧
+    ∀ i, i < row.length → (first ++ addListBlocks part fuel first rest)[i]! = value i
+  by_cases hn : row.length ≤ part
+  · have hnil : rest = [] := List.drop_eq_nil_of_le hn
+    simp only [hnil, addListBlocks_nil, List.append_nil]
+    exact ⟨by omega, fun i hi => hfirstGet i (by omega)⟩
+  have hfirst' : first.length = part := by omega
+  have hdiv := Nat.mod_add_div (row.length + part - 1) part
+  have hmod := Nat.mod_lt (row.length + part - 1) hp
+  have hbound : rest.length ≤ fuel * part := by
+    unfold fuel
+    rw [Nat.mul_comm]
+    omega
+  obtain ⟨hlen, hv⟩ := addListBlocks_correct part fuel part first rest value hp
+    le_rfl hfirst' hbound (fun i hi => by simpa using hfirstGet i (by omega))
+    (fun i hi => by
+      have hir : part + i < row.length := by omega
+      have hget : rest[i]! = row[part + i]! := by
+        rw [getElem!_pos rest i hi]
+        change (row.drop part)[i] = _
+        rw [List.getElem_drop, ← getElem!_pos row (part + i) hir]
+      rw [hget, hrow _ hir]
+      exact partitionCount_add allowed top (part + i) ha (by omega))
+  refine ⟨by simp; omega, ?_⟩
+  intro i hi
+  let tail := addListBlocks part fuel first rest
+  change (first ++ tail)[i]! = _
+  have htotal : i < (first ++ tail).length := by simp [tail]; omega
+  rw [getElem!_pos (first ++ tail) i htotal]
+  by_cases hlt : i < first.length
+  · rw [List.getElem_append_left hlt, ← getElem!_pos first i hlt, hfirstGet i hlt]
+  · have hit : i - first.length < tail.length := by dsimp [tail]; omega
+    rw [List.getElem_append_right (by omega), ← getElem!_pos tail (i - first.length) hit,
+      hv _ (by omega)]
+    congr 1
+    omega
+
+private def initialRow (width : ℕ) : List ℕ :=
+  List.ofFn (n := width + 1) fun i => if i.val = 0 then 1 else 0
+
+private def rowCorrect (oddOnly : Bool) (width top : ℕ) (row : List ℕ) : Prop :=
+  row.length = width + 1 ∧
+    ∀ i, i ≤ width → row[i]! = partitionCount (permitted oddOnly) top i
+
+private theorem initialRow_correct (oddOnly : Bool) (width : ℕ) :
+    rowCorrect oddOnly width 0 (initialRow width) := by
+  refine ⟨by simp [initialRow], ?_⟩
+  intro i hi
+  rw [partitionCount_zero, initialRow, getElem!_pos _ _ (by simpa)]
+  cases i <;> simp
+
+private theorem extendList_correct (oddOnly : Bool) (width lo len : ℕ) (row : List ℕ)
+    (hrow : rowCorrect oddOnly width lo row) :
+    rowCorrect oddOnly width (lo + len) (extendList oddOnly lo len row) := by
+  induction len with
+  | zero => exact hrow
+  | succ len ih =>
+    rw [extendList, Nat.add_succ]
+    split
+    · next hs =>
+      refine ⟨ih.1, ?_⟩
+      intro i hi
+      rw [ih.2 i hi, partitionCount_skip _ _ _ (.inl (by
+        intro h
+        exact h hs))]
+    · next hs =>
+      have h := addListPart_correct (permitted oddOnly) (lo + len)
+        (extendList oddOnly lo len row) hs (fun j hj => ih.2 j (by have := ih.1; omega))
+      exact ⟨h.1.trans ih.1, fun j hj => h.2 j (by have := ih.1; omega)⟩
+
+private theorem rowStep {oddOnly : Bool} {width lo len : ℕ} {a b : List ℕ}
+    (prev : rowCorrect oddOnly width lo a)
+    (check : extendList oddOnly lo len a = b) :
+    rowCorrect oddOnly width (lo + len) b := by
+  rw [← check]
+  exact extendList_correct oddOnly width lo len a prev
+
+private theorem q_eq_row {n width top : ℕ} {row : List ℕ}
+    (hw : n ≤ width) (ht : n ≤ top) (hrow : rowCorrect true width top row) :
+    q n = row[n]! := by
+  rw [hrow.2 n hw, partitionCount_stable _ ht, oddCount_eq_q]
+
+private theorem r_eq_rows {n width top oddTop : ℕ} {total odd : List ℕ}
+    (hw : n ≤ width) (ht : n ≤ top) (ho : n ≤ oddTop)
+    (htotal : rowCorrect false width top total)
+    (hodd : rowCorrect true width oddTop odd) :
+    r n = total[n]! - odd[n]! := by
+  rw [← q_eq_row hw ho hodd, htotal.2 n hw, partitionCount_stable _ ht,
+    totalCount_eq_q_add_r]
+  omega

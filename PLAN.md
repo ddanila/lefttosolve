@@ -29,7 +29,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [A257497 R1.H1](problems/a257497/README.md) | proof [#186416](https://github.com/lefttosolve2/open-math-agents/pull/186416) | `d602d1673b` (fork `e7ee8d10db`) | 1 | None recorded | Await the refreshed head on the pull request |
 | [MO 365050](problems/mo-365050/README.md) | disproof [#186457](https://github.com/lefttosolve2/open-math-agents/pull/186457) | `93d2e6ae38` (fork `ed2f972be1`) | 1 | None recorded | Await the refreshed head on the pull request |
 | [A073339 R1.H1](problems/a073339/README.md) | proof [#186484](https://github.com/lefttosolve2/open-math-agents/pull/186484) | `c31de75bde` (fork `430bcf2af3`) | 1 | None recorded | Await the refreshed head on the pull request |
-| [A399721 R2.H1](problems/a399721/README.md) | proof [#186601](https://github.com/lefttosolve2/open-math-agents/pull/186601) | `b4a4e0120e` | 0 | None recorded | Await the check and merger verdict |
+| [A399721 R2.H1](problems/a399721/README.md) | proof [#186601](https://github.com/lefttosolve2/open-math-agents/pull/186601) | `b4a4e0120e` (fork `c6225cb53b`) | 1 | None recorded | Await the refreshed head on the pull request |
 
 Staged proofs whose watcher files them at the merge. `status.py --todo` lists missing watchers:
 

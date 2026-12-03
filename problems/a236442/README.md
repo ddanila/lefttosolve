@@ -62,3 +62,11 @@ was OOM-killed at 7 GiB after 26.630 seconds. The command was
 `bash .git/a335319-check/run-modules.sh --root="$d" "$d/RowBenchmark.lean"`
 and returned 137. A lower-allocation row update is needed before
 generating the full count and primality certificate.
+
+The [list row update](list-count.lean.in) computes the same recurrence
+by adding one block at a time, with each block using the preceding
+block's updated coefficients. Lean checked each block, the row invariant,
+and the links to q and r. The list-based benchmark reproduced both
+width-744 row pairs in 13.191 seconds with a 1.2 GiB scoped peak.
+A 96-row width-744 checkpoint also passed, taking 19.245 seconds
+and peaking at 2.2 GiB.
