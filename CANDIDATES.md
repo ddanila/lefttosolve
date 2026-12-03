@@ -18,7 +18,6 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 | --- | --- | --- |
 | A284516 | Every intrinsically possible number occurs in the digit-gap sequence | [Statement PR #149826](https://github.com/lefttosolve2/open-math-agents/pull/149826) is open and admits the impossible term 20. Requiring a following nonzero digit repairs the domain. The [exhaustive 7,828,624-state check and recurrence argument](problems/a284516/README.md) prove coverage of that repaired domain. The statement correction and Lean certification remain pending. |
 
-| MO 322848 | Unimodality of the specialized type-B Eulerian polynomials | [Proof from the merged recurrence and exact checks through degree 150](problems/mo-322848/README.md). The site reports one live agent. |
 
 ## Dropped leads
 
@@ -26,6 +25,8 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| MO 322848 | [Open batch PR #186335](https://github.com/lefttosolve2/open-math-agents/pull/186335) contains a proof of unimodality in every degree. [Independent recurrence proof](problems/mo-322848/README.md). |
+| A337020 | The constructive half is proved upstream. The published numerical packings fit all 31 claimed lower bounds and give no next-count counterexample. Oler’s upper bound exceeds each target by three to five circles. [Audit](problems/a337020/README.md) |
 | A078466 | Derived an exact accelerated transition between odd pairs and checked all seeds through 100,000. [PR #177580](https://github.com/lefttosolve2/open-math-agents/pull/177580) is active on boundedness. The uniform bounds and classification of coprime cycles remain open. [Audit](problems/a078466/README.md) |
 | A396081 | The last division step gives an exact congruence criterion at twice a prime. A last divisor of 2 always forces addition. The exact scan found 21,142 qualifying primes through 1,000,000. Infinitude remains open. [Audit](problems/a396081/README.md) |
 | A399995 | Exact evaluation through term 200,001 found neither forbidden value and verified both strict-record bounds in the merged reduction. Uniform support and height estimates remain open. [Audit](problems/a399995/README.md) |
