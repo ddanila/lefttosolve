@@ -74,7 +74,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-No active proof implementation.
+> **A252668 R1.H1 — certify decimal digit-sum divisibility for prime indices 3–900.** Started: 2026-12-03 12:09 UTC. Box ends: 2026-12-04 12:09 UTC. Half-time answer: pending. [Notes](problems/a252668/README.md).
 
 Use this form for the one problem in progress:
 

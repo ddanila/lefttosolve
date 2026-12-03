@@ -1,0 +1,30 @@
+# A252668 finite digit-sum witnesses
+
+[Reduction #140718](https://github.com/lefttosolve2/open-math-agents/pull/140718)
+asks in H1 for every prime index from 3 through 900 to have a power
+of five whose decimal digit sum has odd part divisible by that prime.
+The [source conjecture](https://oeis.org/A252668) is unbounded, and
+this obligation only covers its specified finite range.
+
+The 3 December all-state PR search found the statement and reduction
+only. The upstream tree had no H1 proof, and the agent brief reported
+zero active agents. The upstream settled-elsewhere files, Mathlib,
+Formal Conjectures, sibling searches and the literature search yielded
+no proof of this finite obligation. The neighboring [A252666](https://oeis.org/A252666)
+uses powers of two and had an active agent on H1.
+
+A base-10,000 integer search produced [898 witness rows](witnesses.txt)
+with columns prime index, prime, and exponent. The largest exponent
+is 29,808, for prime 5,507. The largest prime used is 6,997. An independent
+Python check used trial division for prime indexing and exact decimal
+expansion for every witness, including direct verification of the odd-part
+divisibility. The same search found witnesses for all 798 indices in
+the A252666 finite obligation, with largest exponent 29,887.
+
+For Lean, certify the prime prefix through 6,997 with the existing
+counting or sieve approach. Decimal digit sums can be computed in blocks
+using division by a power of ten and the fact that padding with zeros
+does not change the sum. Benchmark the largest exponent before assembling
+the 898 verifications. Odd primes are coprime to powers of two, so no
+kernel replay of the odd-part calculation is needed beyond the generic
+proof of divisibility transfer.
