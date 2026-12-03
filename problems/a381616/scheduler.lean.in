@@ -598,4 +598,80 @@ theorem ReplayState.run_sound {depth limit : ℕ} {factor : ℕ → List ℕ}
       · exact ih _ _ (step_sound sound ht hf (by assumption))
     · exact sound
 
+theorem build_length (n : ℕ) : (build n).length = n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [build, List.length_cons, ih]
+
+theorem term_of_build {j n : ℕ} (hj : 0 < j) (hn : j ≤ n) :
+    (build n).getD (n - j) 0 = A j := by
+  induction n with
+  | zero => omega
+  | succ n ih =>
+    by_cases h : j = n + 1
+    · subst j
+      simp [A, build, List.getD]
+    · have hle : j ≤ n := by omega
+      have hidx : n + 1 - j = (n - j) + 1 := by omega
+      rw [hidx, build]
+      simpa using ih hle
+
+def primeLink (a b : ℕ) : Bool :=
+  decide a.Prime && decide b.Prime && decide (a < b) &&
+    (List.range (b - a - 1)).all fun i => !decide (a + 1 + i).Prime
+
+theorem primeLink_spec (a b : ℕ) :
+    primeLink a b = true ↔ a.Prime ∧ b.Prime ∧ a < b ∧
+      ∀ q, a < q → q < b → ¬ q.Prime := by
+  simp only [primeLink, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
+    List.mem_range, Bool.not_eq_true', decide_eq_false_iff_not]
+  constructor
+  · rintro ⟨⟨⟨ha, hb⟩, hab⟩, h⟩
+    refine ⟨ha, hb, hab, fun q hqa hqb => ?_⟩
+    have hh := h (q - a - 1) (by omega)
+    have he : a + 1 + (q - a - 1) = q := by omega
+    rwa [he] at hh
+  · rintro ⟨ha, hb, hab, h⟩
+    exact ⟨⟨⟨ha, hb⟩, hab⟩, fun i hi => h _ (by omega) (by omega)⟩
+
+def replayTerm (history : List ℕ) (j : ℕ) : ℕ :=
+  history.getD (history.length - j) 0
+
+def replayLink (history : List ℕ) (j : ℕ) : Bool :=
+  primeLink (replayTerm history j) (replayTerm history (j + 1))
+
+theorem replayTerm_spec {j n : ℕ} (hj : 0 < j) (hn : j ≤ n) :
+    replayTerm (build n) j = A j := by
+  rw [replayTerm, build_length]
+  exact term_of_build hj hn
+
+theorem replayLink_spec {j n : ℕ} (hj : 0 < j) (hn : j + 1 ≤ n) :
+    replayLink (build n) j = true ↔ Link j := by
+  rw [replayLink, replayTerm_spec hj (by omega), replayTerm_spec (by omega) hn]
+  exact primeLink_spec _ _
+
+def replayRun (history : List ℕ) (len j : ℕ) : Bool :=
+  decide (replayTerm history j).Prime &&
+    (j == 1 || !replayLink history (j - 1)) &&
+    (List.range (len - 1)).all (fun i => replayLink history (j + i)) &&
+    !replayLink history (j + len - 1)
+
+theorem replayRun_sound {len j n : ℕ} (hlen : 0 < len) (hj : 0 < j) (hn : j + len ≤ n)
+    (h : replayRun (build n) len j = true) : IsRunStart len j := by
+  simp only [replayRun, Bool.and_eq_true] at h
+  obtain ⟨⟨⟨hprime, hprev⟩, hlinks⟩, hnext⟩ := h
+  have negLink : ∀ k, 0 < k → k + 1 ≤ n → (!replayLink (build n) k) = true → ¬ Link k := by
+    intro k hk hkn hno hlink
+    have he := (replayLink_spec hk hkn).mpr hlink
+    simp [he] at hno
+  refine ⟨?_, ?_, ?_, negLink _ (by omega) (by omega) hnext⟩
+  · rw [replayTerm_spec hj (by omega)] at hprime
+    exact of_decide_eq_true hprime
+  · intro htwo
+    have hne : j ≠ 1 := by omega
+    exact negLink _ (by omega) (by omega) (by simpa [hne] using hprev)
+  · intro i hi
+    have hmem : i ∈ List.range (len - 1) := List.mem_range.mpr (by omega)
+    exact (replayLink_spec (by omega) (by omega)).mp (List.all_eq_true.mp hlinks _ hmem)
+
 end A381616Certificate

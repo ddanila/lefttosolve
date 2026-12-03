@@ -71,3 +71,12 @@ and that any fuel-bounded run returns the greedy history at its reported
 index. An exploratory Lean `#eval` with `Nat.primeFactorsList`, depth 17
 and fuel 400,000 reached index 12,110. The official proof still needs
 kernel-checked evidence for the evaluations used to certify the runs.
+
+The Boolean run checker is connected to the statement's `IsRunStart`.
+It checks primality, every link inside the run, and the two boundary
+conditions. A full exploratory evaluation returned `(12110, [])`
+for the final index and the list of failed witness rows. Direct
+`decide +kernel` passed a 100-step smoke test. At 1,000 steps under
+`run-modules.sh`, the smoke command took 15.90 seconds and peaked at
+7,688,784 KiB RSS, so the full computation needs smaller checked
+checkpoints and a more compact representation.
