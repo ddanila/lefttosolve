@@ -2651,3 +2651,9 @@ source. Compiled Lean verified every domain branch with
 that classification and the bounded policy in 25.95
 seconds. Full kernel verification of the concrete
 two-band check remains open.
+
+The two-band kernel trial `lean -j1 Banded464.lean`
+reused the 464-context subtree and hit the 7 GiB limit in
+32 seconds. The compiled result still covers the full
+domain. This kernel trial rules out using that subtree
+size for the two-band replay under the current cap.
