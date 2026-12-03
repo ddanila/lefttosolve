@@ -2591,3 +2591,19 @@ policy size from 90,845 to 91,184 bytes. Omitting every
 state with exactly one legal move reproduced the existing
 bounded policy byte for byte. The exporter keeps the
 25-move bound and the overdue-digit test.
+
+The two-row integrated proof reached the 7 GiB cap after
+4 minutes 26.02 seconds. The new 521,610-byte integrated
+trial uses one domain row per packet, 96-slot closure
+theorems in densest-first order, and 64-row policy packets.
+It still supplies policy acceptance as an input.
+
+An additive rank that sums one contribution per digit field
+cannot strictly decrease on every edge of the current
+bounded policy. A native trace supplied 109 policy edges
+with positive integer multiplicities whose input and output
+histograms match at each field. Lean checked that exact
+balance and the resulting contradiction in 11.08 seconds,
+using only standard axioms. The obstruction applies to
+this policy's selected edges. A search allowing interactions
+between pairs of fields remains in progress.
