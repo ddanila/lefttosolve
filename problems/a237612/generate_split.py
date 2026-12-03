@@ -103,7 +103,7 @@ private theorem g{group} (n b : ℕ) (hb : {first} ≤ b) (hu : b ≤ {last})
         print(f"  · exact g{group} n b (by omega) (by omega) hlo hhi ⟨hm, he⟩")
 
 
-def main(source, step, subrange=None, count_mode="plain"):
+def main(source, step, subrange=None, count_mode="plain", h4_part=None):
     sys.set_int_max_str_digits(0)
     witnesses, counts = witness_data(source)
     parts = (
@@ -137,13 +137,28 @@ def main(source, step, subrange=None, count_mode="plain"):
             pair_code += Path(__file__).with_name("wheel-count.lean.in").read_text()
         head, rest = template.split("open OMA.S_", 1)
         template = head + pair_code + "open OMA.S_" + rest
-    if step == 3:
+    if h4_part:
+        template = template.replace(
+            "import OMAReductions.R_oeis_a237612_R1_H1_R1",
+            "import OMAReductions.R_oeis_a237612_R1_H1_R1_H4_R1",
+            1,
+        )
+    if step == 3 or h4_part:
         template = template.split("open OMA.S_", 1)[0]
-    print(template.replace("FACTORIAL_LITERAL", str(factorial(isqrt(LIMIT)))))
+    print(template.replace("FACTORIAL_LITERAL", str(factorial(isqrt(LIMIT)))),
+          end="" if h4_part else "\n")
     rank_targets = {p for n, (k, _, p, _) in selected.items() if k > n}
     count_targets = {endpoint for _, _, _, endpoint in selected.values()}
     if subrange is None or subrange == 4:
         count_targets.add(hi)
+    if h4_part == 1:
+        emit_checkpoints(counts, count_targets, lo, count_mode=count_mode)
+        print(f"theorem OMA.solution : {MODULE}_H4_R1.H1 := fun h => c{hi} h")
+        return
+    if h4_part == 2:
+        emit_checkpoints(counts, rank_targets, count_mode=count_mode)
+        print(f"theorem OMA.solution : {MODULE}_H4_R1.H2 := c{selected[LAST][2]}")
+        return
     if lo:
         emit_checkpoints(counts, rank_targets, count_mode=count_mode)
         emit_checkpoints(counts, count_targets, lo, multiline=step == 3, count_mode=count_mode)
@@ -179,7 +194,10 @@ if __name__ == "__main__":
     mode.add_argument("--paired", dest="count_mode", action="store_const", const="paired")
     mode.add_argument("--wheel", dest="count_mode", action="store_const", const="wheel")
     parser.set_defaults(count_mode="plain")
+    parser.add_argument("--h4-part", type=int, choices=(1, 2))
     args = parser.parse_args()
     if args.subrange and args.step != 1:
         parser.error("--subrange is available only for step 1")
-    main(args.bfile, args.step, args.subrange, args.count_mode)
+    if args.h4_part and args.step != 4:
+        parser.error("--h4-part is available only for step 4")
+    main(args.bfile, args.step, args.subrange, args.count_mode, args.h4_part)

@@ -173,3 +173,5 @@ that separates the count at 3,853,304 from the rank of the prime 7,369.
 Its main theorem verifies the remaining multiplier and square once
 those two numerical facts are supplied. The count-only and rank-only
 certificates are now running through the checker.
+
+The [count-only H4 certificate](../../proofs/oeis-a237612.R1.H1.R1.H4.R1.H1.lean) passed the official checker. The split generator reproduces the checked bytes with `4 --wheel --h4-part 1`. Its SHA-256 is `22d40b7199a47dcf957859630587eeaef06c985bbfbad00f9e89487779fa53a7`.
