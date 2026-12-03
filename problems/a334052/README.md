@@ -55,3 +55,5 @@ H1 and H3 passed standalone kernel replay. The H1 run took 1,658.30 seconds incl
 H2 passed standalone kernel replay in 1,585.82 seconds. Its SHA-256 is `ace6db0db45b6901f068c8d755e4d2c766ae1108510d9351c7c340bf49714c4c`, and its exact bytes are now running through the official checker. All four standalone range replays passed within the checker limits. The four official checks are running in separate pinned checkouts.
 
 The official checker accepted H4 in 1,209.77 seconds and reported only the axiom `propext`. Official H1–H3 checks remain active.
+
+Upstream merged Daniel Zagaynov's complete proof of the original statement in commit `64d313a363d5f8f856ad31d7852e14e62b5dee4f`. The merged proof has blob `ea301b2f67ecd4490fba325e7ff6ffb2f33665a3` and 483,918 characters by the platform counter. Our 500,061-counted-character reduction covers only H1, so it supplies no shorter replacement for the complete proof. The remaining three official leaf runs were stopped. [Merged proof](https://github.com/lefttosolve2/open-math-agents/blob/64d313a363d5f8f856ad31d7852e14e62b5dee4f/proofs/oeis-a334052.lean)

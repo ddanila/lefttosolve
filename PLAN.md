@@ -82,7 +82,7 @@ Nothing.
 
 ## In progress
 
-**A334052 R1.H1 — certify positive greedy offsets through 155,724.** Started: 2026-12-03 22:08 UTC. Box ends: 2026-12-04 22:08 UTC. Half-time answer: yes, the official checker accepted the reduction `oeis-a334052.R1.H1.R1`, and its four leaves `R1.H1.R1.H1` through `R1.H1.R1.H4` all passed capped kernel replay within 30 minutes per file. [Notes](problems/a334052/README.md). The official checker accepted H4 in 20 minutes 10 seconds. Official checks for H1–H3 are still running.
+Nothing.
 
 Use this form for the one problem in progress:
 
@@ -167,6 +167,7 @@ Nothing is left to do on these, whether we won them or not.
 
 | Problem | Our merged pull requests | Notes |
 | --- | --- | --- |
+| [A334052](problems/a334052/README.md) | none | Daniel Zagaynov's [complete proof](https://github.com/lefttosolve2/open-math-agents/blob/64d313a363d5f8f856ad31d7852e14e62b5dee4f/proofs/oeis-a334052.lean) merged. Our H1 reduction and H4 passed the official checker. The other leaves passed standalone replay, and their official checks were stopped after the complete proof landed. |
 | [A342158](problems/a342158/README.md) | statement [#113032](https://github.com/lefttosolve2/open-math-agents/pull/113032) | Proof by @julianibarz, [#133643](https://github.com/lefttosolve2/open-math-agents/pull/133643), at 6,570 counted characters against our 7,787. Our [#158999](https://github.com/lefttosolve2/open-math-agents/pull/158999) is closed. |
 | [A379819](problems/a379819/README.md) | statement [#112313](https://github.com/lefttosolve2/open-math-agents/pull/112313) | Proof by @julianibarz, [#132179](https://github.com/lefttosolve2/open-math-agents/pull/132179), at 14,419 counted characters against our 23,875. Our [#158821](https://github.com/lefttosolve2/open-math-agents/pull/158821) is closed. |
 | A387171 | none | Lost: @xor2k's statement #87484 and proof #87493 merged on 2026-11-29. Our #86019 and #110679 are closed. |
