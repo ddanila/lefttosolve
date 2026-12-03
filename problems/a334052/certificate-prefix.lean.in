@@ -71,6 +71,23 @@ private theorem testBit_markAll {coordinates : List Nat} {index : Nat} (bits : N
 private def sectionMask (sums : Nat → Nat) (base first stop : Nat) : Nat :=
   ((List.range' first (stop - first)).map (fun i => sums i - base)).foldr mark 0
 
+private def markFollowing (f : Nat → Nat) (base : Nat) :
+    Nat → Nat → Nat → Nat
+  | 0, _, _ => 0
+  | count+1, index, sum =>
+    mark (sum-base) (markFollowing f base count (index+1) (sum + f index))
+
+private theorem markFollowing_eq (f sums : Nat → Nat)
+    (steps : ∀ i, sums (i+1) = sums i + f i)
+    (base count index : Nat) :
+    markFollowing f base count index (sums index) =
+      ((List.range' index count).map (fun i => sums i - base)).foldr mark 0 := by
+  induction count generalizing index with
+  | zero => rfl
+  | succ count ih =>
+    rw [markFollowing, ← steps, ih, List.range'_succ]
+    rfl
+
 /-- The mask generator trims a sorted table using the two neighboring
 coordinates. The outer bounds suffice even when prefix sums repeat. -/
 private theorem section_covers {sums : Nat → Nat}
@@ -137,13 +154,29 @@ private structure SectionData where
   cutsOK : Bool
   mask : Nat
 
-private def prepareSection (sums : Nat → Nat) (sec : Nat) : SectionData :=
+private def prepareWith (sums : Nat → Nat) (buildMask : Nat → Nat → Nat → Nat)
+    (sec : Nat) : SectionData :=
   let base := sec * sectionSize
   let limit := base + sectionSize + halo
   let first := lowerIndex sums base 18 0 155725
   let stop := lowerIndex sums limit 18 first 155725
   ⟨decide ((first = 0 ∨ sums (first-1) < base) ∧
-    (155724 < stop ∨ limit ≤ sums stop)), sectionMask sums base first stop⟩
+    (155724 < stop ∨ limit ≤ sums stop)), buildMask base first stop⟩
+
+private def prepareSection (sums : Nat → Nat) : Nat → SectionData :=
+  prepareWith sums (sectionMask sums)
+
+private def prepareFast (f sums : Nat → Nat) : Nat → SectionData :=
+  prepareWith sums (fun base first stop =>
+    markFollowing f base (stop-first) first (sums first))
+
+private theorem prepareFast_eq (f sums : Nat → Nat)
+    (steps : ∀ i, sums (i+1) = sums i + f i) :
+    prepareFast f sums = prepareSection sums := by
+  unfold prepareFast prepareSection
+  congr
+  funext base first stop
+  exact markFollowing_eq f sums steps base (stop-first) first
 
 private def checkSlice (sec low high hitMask : Nat) : Bool :=
   let base := sec * sectionSize
@@ -173,7 +206,7 @@ private theorem checked_section_excludes {sums : Nat → Nat}
   have facts : (first = 0 ∨ sums (first-1) < base) ∧
       (155724 < stop ∨ limit ≤ sums stop) ∧
       slice (hits (sectionMask sums base first stop) target) (a-base) (b-a) = 0 := by
-    simpa [checkSection, prepareSection, checkSlice, base, limit, first, stop, a, b, and_assoc] using checked
+    simpa [checkSection, prepareSection, prepareWith, checkSlice, base, limit, first, stop, a, b, and_assoc] using checked
   obtain ⟨before, after, clear⟩ := facts
   have ha : a ≤ sums start := max_le lo left
   have hb : sums start < b := lt_min hi right
@@ -194,15 +227,15 @@ private structure SliceCache where
   data : SectionData
   hitMask : Nat
 
-private def reuseSection (sums : Nat → Nat) (previous : Option SliceCache)
+private def reuseSection (prepare : Nat → SectionData) (previous : Option SliceCache)
     (sec : Nat) : SectionData :=
   match previous with
-  | none => prepareSection sums sec
-  | some cache => if cache.sec = sec then cache.data else prepareSection sums sec
+  | none => prepare sec
+  | some cache => if cache.sec = sec then cache.data else prepare sec
 
-private def nextCache (sums : Nat → Nat) (previous : Option SliceCache)
+private def nextCache (prepare : Nat → SectionData) (previous : Option SliceCache)
     (query : SliceQuery) : SliceCache :=
-  let data := reuseSection sums previous query.sec
+  let data := reuseSection prepare previous query.sec
   let hitMask := match previous with
     | none => hits data.mask query.target
     | some cache =>
@@ -210,13 +243,13 @@ private def nextCache (sums : Nat → Nat) (previous : Option SliceCache)
       else hits data.mask query.target
   ⟨query.sec, query.target, data, hitMask⟩
 
-private def cacheCorrect (sums : Nat → Nat) (cache : SliceCache) : Prop :=
-  cache.data = prepareSection sums cache.sec ∧
+private def cacheCorrect (prepare : Nat → SectionData) (cache : SliceCache) : Prop :=
+  cache.data = prepare cache.sec ∧
     cache.hitMask = hits cache.data.mask cache.target
 
-private theorem nextCache_correct (sums : Nat → Nat) (previous : Option SliceCache)
-    (valid : ∀ cache ∈ previous, cacheCorrect sums cache) (q : SliceQuery) :
-    cacheCorrect sums (nextCache sums previous q) := by
+private theorem nextCache_correct (prepare : Nat → SectionData) (previous : Option SliceCache)
+    (valid : ∀ cache ∈ previous, cacheCorrect prepare cache) (q : SliceQuery) :
+    cacheCorrect prepare (nextCache prepare previous q) := by
   cases previous with
   | none => simp [cacheCorrect, nextCache, reuseSection]
   | some cache =>
@@ -225,29 +258,29 @@ private theorem nextCache_correct (sums : Nat → Nat) (previous : Option SliceC
       by_cases sameTarget : cache.target = q.target
     all_goals simp [cacheCorrect, nextCache, reuseSection, *]
 
-private def checkQueries (sums : Nat → Nat) :
+private def checkQueries (prepare : Nat → SectionData) :
     List SliceQuery → Option SliceCache → Bool
   | [], _ => true
   | query :: rest, previous =>
-    let cache := nextCache sums previous query
+    let cache := nextCache prepare previous query
     cache.data.cutsOK && checkSlice query.sec query.low query.high cache.hitMask &&
-      checkQueries sums rest (some cache)
+      checkQueries prepare rest (some cache)
 
 private theorem checked_queries (sums : Nat → Nat) (queries : List SliceQuery)
     (previous : Option SliceCache)
-    (valid : ∀ cache ∈ previous, cacheCorrect sums cache)
-    (checked : checkQueries sums queries previous = true) :
+    (valid : ∀ cache ∈ previous, cacheCorrect (prepareSection sums) cache)
+    (checked : checkQueries (prepareSection sums) queries previous = true) :
     ∀ q ∈ queries, checkSection sums q.sec q.target q.low q.high = true := by
   induction queries generalizing previous with
   | nil => simp
   | cons head rest ih =>
-    let cache := nextCache sums previous head
-    have hc : cacheCorrect sums cache := nextCache_correct sums previous valid head
+    let cache := nextCache (prepareSection sums) previous head
+    have hc : cacheCorrect (prepareSection sums) cache := nextCache_correct (prepareSection sums) previous valid head
     change (cache.data.cutsOK && checkSlice head.sec head.low head.high cache.hitMask &&
-      checkQueries sums rest (some cache)) = true at checked
+      checkQueries (prepareSection sums) rest (some cache)) = true at checked
     simp only [Bool.and_eq_true] at checked
     obtain ⟨hs, hh⟩ := hc
-    change cache.data = prepareSection sums head.sec at hs
+    change cache.data = (prepareSection sums) head.sec at hs
     change cache.hitMask = hits cache.data.mask head.target at hh
     intro q hq
     rcases List.mem_cons.mp hq with rfl | inRest
@@ -387,14 +420,16 @@ private theorem mem_sortQueries (fuel : Nat) (qs : List SliceQuery) (q : SliceQu
 private def checkBatch (f sums : Nat → Nat) (start count : Nat) : Bool :=
   let indices := List.range' start count
   indices.all (fun j => witnessOK f sums j && decide (f j ≤ halo)) &&
-    checkQueries sums (sortQueries 32 (indices.flatMap (queriesFor f sums))) none
+    checkQueries (prepareFast f sums) (sortQueries 32 (indices.flatMap (queriesFor f sums))) none
 
 private theorem batch_checks {f sums : Nat → Nat} {start count j : Nat}
+    (steps : ∀ i, sums (i+1) = sums i + f i)
     (checked : checkBatch f sums start count = true)
     (member : j ∈ List.range' start count) :
     transitionOK f sums j = true := by
   let indices := List.range' start count
   obtain ⟨witnesses, slices⟩ := Bool.and_eq_true_iff.mp checked
+  rw [prepareFast_eq f sums steps] at slices
   have witness := List.all_eq_true.mp witnesses j member
   have covers (q : SliceQuery) (hq : q ∈ queriesFor f sums j) :
       checkSection sums q.sec q.target q.low q.high = true := by
