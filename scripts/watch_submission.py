@@ -280,6 +280,17 @@ class Watcher:
                             required=False, timeout=900).returncode == 0
         return self.run(['git', 'fetch', 'upstream', 'main'], required=False, timeout=900).returncode == 0
 
+    def fetch_after_check(self, deadline):
+        while time.time() < deadline:
+            try:
+                if self.fetch():
+                    return True
+            except subprocess.TimeoutExpired:
+                pass
+            self.save('waiting_for_network', reason='checker accepted; waiting to refresh upstream before filing')
+            time.sleep(120)
+        return False
+
     def our_len(self):
         return self.counted(self.proof_src.read_text(encoding='utf-8', errors='replace'))
 
@@ -600,7 +611,9 @@ class Watcher:
                 if not accepted:
                     self.stop('check_failed', reason=str(verdict.get('reason', 'no verdict')), **details)
                     return
-                assert self.fetch(), 'Could not fetch upstream main after the check'
+                if not self.fetch_after_check(deadline):
+                    self.stop('waiting_expired', reason='checker accepted; upstream refresh unavailable', **details)
+                    return
                 phase, details = self.observe()
                 if not phase.startswith('ready'):
                     self.stop(phase, **details)

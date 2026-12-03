@@ -108,6 +108,13 @@ class SubmissionRecovery(unittest.TestCase):
                          ['git', 'fetch', '--no-tags', '--filter=blob:none', 'upstream', 'main'])
 
 
+    def test_post_check_refresh_retries_network_failures(self):
+        watcher = self.creating([])
+        watcher.fetch = Mock(side_effect=[False, subprocess.TimeoutExpired('git fetch', 30), True])
+        self.assertTrue(watcher.fetch_after_check(float('inf')))
+        self.assertEqual(watcher.fetch.call_count, 3)
+
+
 class Paths(unittest.TestCase):
     def test_plain_problem_needs_its_statement(self):
         self.assertEqual(required_paths('oeis-a387171'), ('statements/oeis-a387171.lean', None))
