@@ -8,7 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| *(empty)* | | | | |
+| A182662 R1.H1 | Positive prime-pair witness counts through 3,000 outside the divisors of 12 | 2026-12-03 09:02 | Reuse shared prime-rank checks and certify an element of each finite witness set. [Screen](problems/a182662/README.md) | One generated file, subject to the primality benchmark |
 
 ## Leads to screen
 
