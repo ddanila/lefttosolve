@@ -4,28 +4,32 @@ private def packedCut (i : Nat) : Nat × Nat :=
 
 private def packedBlock := packedBlockAt packedOffsets
 
-/-- Adjacent packed blocks agree on their prefix sum at the boundary. -/
-def H1 : Prop := (List.range (155724 / 64)).all (boundaryOK packedBlock) = true
+/-- The first block of concrete transition checks. -/
+def H1 : Prop := ∀ n : Nat, n < 305 → checkBlock packedCut packedBlock 128 n = true
 
-/-- The first third of the concrete transition checks. -/
-def H2 : Prop := ∀ n : Nat, n < 406 → checkBlock packedCut packedBlock 128 n = true
+/-- The second block of concrete transition checks. -/
+def H2 : Prop := ∀ n : Nat, 305 ≤ n → n < 609 → checkBlock packedCut packedBlock 128 n = true
 
-/-- The middle third of the concrete transition checks. -/
-def H3 : Prop := ∀ n : Nat, 406 ≤ n → n < 812 → checkBlock packedCut packedBlock 128 n = true
+/-- The third block of concrete transition checks. -/
+def H3 : Prop := ∀ n : Nat, 609 ≤ n → n < 913 → checkBlock packedCut packedBlock 128 n = true
 
-/-- The final third of the concrete transition checks. -/
-def H4 : Prop := ∀ n : Nat, 812 ≤ n → n < 1217 → checkBlock packedCut packedBlock 128 n = true
+/-- The final block of concrete transition checks. -/
+def H4 : Prop := ∀ n : Nat, 913 ≤ n → n < 1217 → checkBlock packedCut packedBlock 128 n = true
 
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 32768 in
 theorem main : H1 → H2 → H3 → H4 → OMA.R_oeis_a334052_R1.H1 := by
-  intro boundary first middle last
+  intro first second third last
   apply positivity_of_blocks packedCut packedBlock 128 (by decide)
   · decide +kernel
-  · exact boundary
+  · decide +kernel
   · intro b hb
-    by_cases h : b < 406
+    by_cases h : b < 305
     · exact first b h
-    · by_cases h' : b < 812
-      · exact middle b (by omega) h'
-      · exact last b (by omega) (by omega)
+    · by_cases h' : b < 609
+      · exact second b (by omega) h'
+      · by_cases h'' : b < 913
+        · exact third b (by omega) h''
+        · exact last b (by omega) (by omega)
 
 end OMA.R_oeis_a334052_R1_H1_R1

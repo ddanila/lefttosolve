@@ -254,7 +254,9 @@ private structure SliceQuery where
   hit : Bool
 
 private def checkQuery (query : SliceQuery) (hitMask : Nat) : Bool :=
-  if query.hit then hitMask.testBit (query.low - query.sec * sectionSize)
+  if query.hit then
+    Nat.ble (query.low + query.target) query.high &&
+      hitMask.testBit (query.low - query.sec * sectionSize)
   else checkSlice query.sec query.low query.high hitMask
 
 private def directQuery (cuts : Cuts) (sums : Nat → Nat) (query : SliceQuery) : Bool :=
@@ -263,12 +265,11 @@ private def directQuery (cuts : Cuts) (sums : Nat → Nat) (query : SliceQuery) 
 
 private def hitQuery (f sums : Nat → Nat) (j : Nat) : SliceQuery :=
   let p := sums (j - f (j+1))
-  ⟨p / sectionSize, f j, p, p+1, true⟩
+  ⟨p / sectionSize, f j, p, sums j, true⟩
 
 private theorem validOffset_of_hit {cuts : Cuts} {f sums : Nat → Nat} {j : Nat}
     (mono : Monotone sums) (positive : 0 < f j)
     (step : sums (j+1) = sums j + f j)
-    (end_le : sums (j - f (j+1)) + f j ≤ sums j)
     (checked : directQuery cuts sums (hitQuery f sums j) = true) :
     ValidOffset f sums j (f (j+1)) := by
   let sec := sums (j - f (j+1)) / sectionSize
@@ -276,10 +277,12 @@ private theorem validOffset_of_hit {cuts : Cuts} {f sums : Nat → Nat} {j : Nat
   let first := (cuts sec).1
   let stop := (cuts sec).2
   have hb : base ≤ sums (j - f (j+1)) := Nat.div_mul_le_self ..
-  have hit : (hits (sectionMask sums base first stop) (f j)).testBit
-      (sums (j - f (j+1)) - base) = true := (Bool.and_eq_true_iff.mp checked).2
+  have tupleCheck : (Nat.ble (sums (j - f (j+1)) + f j) (sums j) &&
+      (hits (sectionMask sums base first stop) (f j)).testBit
+        (sums (j - f (j+1)) - base)) = true := (Bool.and_eq_true_iff.mp checked).2
+  obtain ⟨le, hit⟩ := Bool.and_eq_true_iff.mp tupleCheck
   rw [testBit_hits, Bool.and_eq_true_iff] at hit
-  exact validOffset_of_endbit mono positive step hb end_le hit.2
+  exact validOffset_of_endbit mono positive step hb (Nat.le_of_ble_eq_true le) hit.2
 
 private structure SliceCache where
   sec : Nat
@@ -379,28 +382,32 @@ private theorem checked_range_excludes {cuts : Cuts} {sums : Nat → Nat}
     dsimp [sec]
     omega
 
-private def wellFormed (f sums : Nat → Nat) (j : Nat) : Bool :=
+private def wellFormed (f : Nat → Nat) (j : Nat) : Bool :=
   let d := f (j+1)
   let target := f j
   let start := j-d
-  decide (0 < d ∧ d ≤ j ∧ 0 < target ∧ target ≤ halo ∧
-    sums start + target ≤ sums j ∧ sums start < sums (start+1))
+  Nat.blt 0 d && Nat.ble d j && Nat.blt 0 target && Nat.ble target halo &&
+    Nat.blt 0 (f start)
 
 private def transitionOK (cuts : Cuts) (f sums : Nat → Nat) (j : Nat) : Bool :=
   let target := f j
   let start := j - f (j+1)
-  wellFormed f sums j && directQuery cuts sums (hitQuery f sums j) &&
+  wellFormed f j && directQuery cuts sums (hitQuery f sums j) &&
     checkRange cuts sums target (sums start + 1) (sums j - target + 1)
 
 private theorem checked_transition {cuts : Cuts} {f sums : Nat → Nat} {j : Nat}
-    (mono : Monotone sums) (step : sums (j+1) = sums j + f j)
+    (mono : Monotone sums) (steps : ∀ i, sums (i+1) = sums i + f i)
     (bounded : j ≤ 155724) (checked : transitionOK cuts f sums j = true) :
     0 < f (j+1) ∧ f (j+1) ≤ j ∧ ValidOffset f sums j (f (j+1)) ∧
       ∀ i, 0 < i → i < f (j+1) → ¬ ValidOffset f sums j i := by
   simp only [transitionOK, Bool.and_eq_true] at checked
   obtain ⟨⟨form, hit⟩, ranges⟩ := checked
-  obtain ⟨positive, boundedOffset, posTarget, size, end_le, strict⟩ := of_decide_eq_true form
-  refine ⟨positive, boundedOffset, validOffset_of_hit mono posTarget step end_le hit, ?_⟩
+  simp only [wellFormed, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq] at form
+  obtain ⟨⟨⟨⟨positive, boundedOffset⟩, posTarget⟩, size⟩, posStart⟩ := form
+  have strict : sums (j - f (j+1)) < sums (j - f (j+1) + 1) := by
+    rw [steps]
+    omega
+  refine ⟨positive, boundedOffset, validOffset_of_hit mono posTarget (steps j) hit, ?_⟩
   intro i _ hid valid
   obtain ⟨b, _, hbj, hsum⟩ := valid
   have above := strict.trans_le (mono (show j - f (j+1) + 1 ≤ j-i by omega))
@@ -463,7 +470,7 @@ private theorem mem_sortQueries (fuel : Nat) (qs : List SliceQuery) (q : SliceQu
 private def checkBatchWith (prepare : Nat → SectionData)
     (f sums : Nat → Nat) (start count : Nat) : Bool :=
   let indices := List.range' start count
-  indices.all (wellFormed f sums) &&
+  indices.all (wellFormed f) &&
     checkQueries prepare (sortQueries 32 (indices.flatMap (queriesFor f sums))) none
 
 private def checkBatch (cuts : Cuts) (f sums : Nat → Nat) : Nat → Nat → Bool :=
@@ -611,9 +618,9 @@ private def blockSum (block count : Nat) : Nat :=
   | 0 => 0
   | n+1 => blockSum block n + blockValue block n
 
-private def packedBlockAt (table : Array (Array Nat)) (i : Nat) : Nat :=
+private def packedBlockAt (table : Nat → Array Nat) (i : Nat) : Nat :=
   let pair := i / 2
-  let word := ((table[pair / 32]?.getD #[])[pair % 32]?).getD 0
+  let word := (table (pair / 32))[pair % 32]?.getD 0
   let width := 31 + 64 * (word % 16)
   if i % 2 = 0 then word % (2^width) else word >>> width
 
@@ -741,6 +748,6 @@ private theorem positivity_of_blocks (cuts : Cuts) (blockAt : Nat → Nat) (size
   have passed := blocks b (by omega)
   rw [checkBlock_eq] at passed
   have ok := batch_checks recurrence passed member
-  exact checked_transition mono (recurrence j) (by omega) ok
+  exact checked_transition mono recurrence (by omega) ok
 
 end A334052Finite

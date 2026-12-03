@@ -70,13 +70,13 @@ def main():
     packed = list(pair_blocks(list(blocks(values))))
     print("set_option maxRecDepth 16384 in")
     print("set_option maxHeartbeats 0 in")
-    print("private def packedOffsets : Array (Array Nat) := #[")
-    for start in range(0, len(packed), GROUP_SIZE):
-        print("  #[")
+    print("private def packedOffsets : Nat → Array Nat")
+    for group, start in enumerate(range(0, len(packed), GROUP_SIZE)):
+        print(f"  | {group} => #[")
         for block in packed[start : start + GROUP_SIZE]:
             print(f"    {block:#x},")
-        print("  ],")
-    print("]")
+        print("  ]")
+    print("  | _ => #[]")
     print("private def packedCuts : Array Nat := #[")
     for word in section_words(values):
         print(f"  {word:#x},")
