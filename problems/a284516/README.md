@@ -2779,3 +2779,23 @@ at 1,892,020 KiB RSS. Its only axioms are `propext` and
 `Quot.sound`. This certifies the first digit-zero pull.
 The larger late-round queries and the full composition
 remain open.
+
+The recursive lazy reader also accepted the round-three
+digit-zero reset pull in 47.97 seconds at 2,492,816 KiB
+RSS. The query has 669 distinct nonterminal pairs and
+37,002 recursive calls without explicit memoization.
+A kernel-verified HashSet memo prototype timed out at
+120 seconds on this same query and on the round-six query.
+The prototype's acceptance-implies-recursive-acceptance
+theorem and its singleton smoke checks passed.
+
+`checkPullChildren_checked` and `checkPullBatch_checked`
+allow row checks to consume a separately verified index
+of lower-layer triples. The result can feed the next
+layer without kernel evaluation of the memo-building
+computation.
+A round-three kernel test checked 20 distinct triples
+below the root as one batch, then used the certified
+checkpoint in a separate root proof. The composed
+query passed in 50.56 seconds at 2,503,076 KiB RSS
+using only `propext` and `Quot.sound`.

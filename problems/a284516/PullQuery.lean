@@ -3,19 +3,58 @@ import PackedClosureIndexes
 
 namespace DiagramPreimage
 
+/-- Check the children of one preimage row against a lower-layer query. -/
+def checkPullChildren {width : Nat → Nat} (fields : FieldMap width)
+    (source target output : Nat → Nat → Nat → Nat)
+    (lower : Nat → Nat → Nat → Bool) (n a b r : Nat) : Bool :=
+  if a == 0 || b == 0 then r == 0 else
+    (List.finRange (width n)).all fun x =>
+      let next := output n r x.val
+      match fields n x with
+      | none => next == 0
+      | some y => lower (source n a x.val) (target n b y.val) next
+
 /-- Check an exact preimage against independently supplied row readers.
 The readers can load just the rows reached by this query. -/
 def checkPullQuery {width : Nat → Nat} (fields : FieldMap width)
     (source target output : Nat → Nat → Nat → Nat) : Nat → Nat → Nat → Nat → Bool
   | 0, a, b, r => (r == 1) == ((a == 1) && (b == 1))
-  | n + 1, a, b, r =>
-    if a == 0 || b == 0 then r == 0 else
-      (List.finRange (width n)).all fun x =>
-        let next := output n r x.val
-        match fields n x with
-        | none => next == 0
-        | some y => checkPullQuery fields source target output n
-            (source n a x.val) (target n b y.val) next
+  | n + 1, a, b, r => checkPullChildren fields source target output
+      (checkPullQuery fields source target output n) n a b r
+
+/-- A row may use a checked lower-layer index in place of recursive queries. -/
+theorem checkPullChildren_checked {width : Nat → Nat} (fields : FieldMap width)
+    (source target output : Nat → Nat → Nat → Nat)
+    (lower : Nat → Nat → Nat → Bool) (n a b r : Nat)
+    (lowerChecked : ∀ a b r, lower a b r = true →
+      checkPullQuery fields source target output n a b r = true)
+    (pass : checkPullChildren fields source target output lower n a b r = true) :
+    checkPullQuery fields source target output (n + 1) a b r = true := by
+  by_cases empty : (a == 0 || b == 0) = true
+  · simpa only [checkPullQuery, checkPullChildren, if_pos empty] using pass
+  · simp only [checkPullQuery, checkPullChildren, if_neg empty, List.all_eq_true] at pass ⊢
+    intro x member
+    have test := pass x member
+    cases h : fields n x
+    · simpa [h] using test
+    · exact lowerChecked _ _ _ (by simpa [h] using test)
+
+/-- Check a batch of reference triples against the same lower-layer index. -/
+def checkPullBatch {width : Nat → Nat} (fields : FieldMap width)
+    (source target output : Nat → Nat → Nat → Nat)
+    (lower : Nat → Nat → Nat → Bool) (n : Nat) (entries : List (Nat × Nat × Nat)) : Bool :=
+  entries.all fun (a, b, r) => checkPullChildren fields source target output lower n a b r
+
+theorem checkPullBatch_checked {width : Nat → Nat} (fields : FieldMap width)
+    (source target output : Nat → Nat → Nat → Nat)
+    (lower : Nat → Nat → Nat → Bool) (n : Nat) (entries : List (Nat × Nat × Nat))
+    (lowerChecked : ∀ a b r, lower a b r = true →
+      checkPullQuery fields source target output n a b r = true)
+    (pass : checkPullBatch fields source target output lower n entries = true)
+    (a b r : Nat) (member : (a, b, r) ∈ entries) :
+    checkPullQuery fields source target output (n + 1) a b r = true :=
+  checkPullChildren_checked fields source target output lower n a b r lowerChecked
+    (List.all_eq_true.mp pass _ member)
 
 theorem checkPullQuery_sound {width : Nat → Nat} (fields : FieldMap width)
     (source target output : Tables) (sourceRead targetRead outputRead : Nat → Nat → Nat → Nat)
@@ -32,13 +71,13 @@ theorem checkPullQuery_sound {width : Nat → Nat} (fields : FieldMap width)
   | succ n ih =>
     by_cases empty : a = 0 ∨ b = 0
     · have zero : r = 0 := by
-        simpa [checkPullQuery, empty] using pass
+        simpa [checkPullQuery, checkPullChildren, empty] using pass
       subst r
       rw [output.eval_zero]
       rcases empty with eq | eq
       · simp [eq, source.eval_zero]
       · cases move fields state <;> simp [eq, target.eval_zero]
-    · simp only [checkPullQuery, Bool.or_eq_true, beq_iff_eq, if_neg empty] at pass
+    · simp only [checkPullQuery, checkPullChildren, Bool.or_eq_true, beq_iff_eq, if_neg empty] at pass
       obtain ⟨head, tail⟩ := state
       have child := List.all_eq_true.mp pass head (List.mem_finRange head)
       cases h : fields n head with
