@@ -45,6 +45,8 @@ The four checked files above are also together on fork branch `oma/checked-proof
 
 The checker accepted the [MO 508907 disproof](proofs/mo-508907.lean) against statement #140548. It is on fork branch `oma/mo-508907-disproof` at `8750b56bd9`. GitHub returned HTTP 502 on pull request creation. [Notes](problems/mo-508907/README.md).
 
+The checker accepted the [MO 365050 disproof](proofs/mo-365050.lean) against statement #140599. It is on fork branch `oma/mo-365050-disproof` at `93d2e6ae38`. GitHub returned HTTP 502 on pull request creation. [Notes](problems/mo-365050/README.md).
+
 ## In progress
 
 No active proof implementation.
