@@ -2607,3 +2607,24 @@ balance and the resulting contradiction in 11.08 seconds,
 using only standard axioms. The obstruction applies to
 this policy's selected edges. A search allowing interactions
 between pairs of fields remains in progress.
+
+The finite-continuation filter can now be combined with a
+partial reset rank. The checker verifies a single decreasing
+policy move at each ranked context and rejects unranked
+contexts if they pass the continuation filter. Lean proves
+`resetWords_of_viable_ranks` by strong induction on the rank.
+The theorem uses only standard axioms. Kernel smoke checks
+accepted a reset and a decreasing move and rejected a move
+with equal ranks.
+
+On the 464-context subtree, a scratch table of 314 ranks
+checked in 27.65 seconds, compared with 28.94 seconds for
+cached path replay. This checks local decreases. A compact
+rank certificate and its acceptance on the full domain are
+still open.
+
+Splitting the reachable diagram wherever a subtree exceeds
+464 accepted contexts yields 63,652 nonempty pieces. The
+32768-edge pairwise ranking search found fits on the first
+two sampled constraint sets, then hit its time limit on the
+third. It did not establish a rank on all policy edges.

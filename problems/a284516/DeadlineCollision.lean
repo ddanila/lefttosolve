@@ -227,6 +227,61 @@ theorem resetWords_of_viable_policy (domain : Set Context) (choose : Context →
     | succ j ih => exact closed _ _ ih (legal j)
   exact policySucceeds_sound choose 25 _ (verified _ (member i) (walk_viable walk legal fuel i))
 
+/-- A state outside the ranked set must fail the finite continuation test. -/
+def checkRankedState (fuel : Nat) (choose : Context → Option (Fin 10))
+    (rank : Context → Option Nat) (state : Context) : Bool :=
+  match rank state with
+  | none => !viable fuel state
+  | some distance => decide (distance ≤ 25) &&
+      if seedMeaning true 10 state then true else
+        match choose state with
+        | none => false
+        | some digit => match move (digitFieldMap digit) state with
+          | none => false
+          | some next => (rank next).any (fun lower => decide (lower < distance))
+
+def checkViableRanks (tables : Tables) (root fuel : Nat)
+    (choose : Context → Option (Fin 10)) (rank : Context → Option Nat) : Bool :=
+  checkDiagramStates tables 10 root (checkRankedState fuel choose rank)
+
+theorem resetWords_of_viable_ranks (tables : Tables) (root fuel : Nat)
+    (choose : Context → Option (Fin 10)) (rank : Context → Option Nat)
+    (initial : tables.eval root (zeroFields 10) = true)
+    (closed : ∀ s t : Context, tables.eval root s = true → Step s t → tables.eval root t = true)
+    (accepted : checkViableRanks tables root fuel choose rank = true) : ResetWords := by
+  have checked := checkDiagramStates_sound tables 10 root (checkRankedState fuel choose rank) accepted
+  have ranked (n : Nat) (state : Context) (member : tables.eval root state = true)
+      (scored : rank state = some n) : policySucceeds choose n state = true := by
+    induction n using Nat.strong_induction_on generalizing state with
+    | h n ih =>
+      have pass := checked state member
+      rw [checkRankedState, scored, Bool.and_eq_true] at pass
+      by_cases reset : seedMeaning true 10 state = true
+      · cases n <;> simp [policySucceeds, reset]
+      · cases picked : choose state with
+        | none => simp [reset, picked] at pass
+        | some digit =>
+          cases edge : move (digitFieldMap digit) state with
+          | none => simp [reset, picked, edge] at pass
+          | some next =>
+            cases nextRank : rank next with
+            | none => simp [reset, picked, edge, nextRank] at pass
+            | some lower =>
+              have decrease : lower < n := by simpa [reset, picked, edge, nextRank] using pass.2
+              have later := ih lower decrease next (closed state next member ⟨digit, edge⟩) nextRank
+              exact policySucceeds_mono choose state (Nat.succ_le_of_lt decrease)
+                (policySucceeds_of_step choose lower state next digit picked edge later)
+  apply resetWords_of_viable_policy {s | tables.eval root s = true} choose fuel initial closed
+  intro state member eligible
+  have pass := checked state member
+  cases scored : rank state with
+  | none => simp [checkRankedState, scored, eligible] at pass
+  | some n =>
+    have bound : n ≤ 25 := by
+      rw [checkRankedState, scored, Bool.and_eq_true] at pass
+      exact of_decide_eq_true pass.1
+    exact policySucceeds_mono choose state bound (ranked n state member scored)
+
 private def visitViable (fuel : Nat) (choose : Context → Option (Fin 10)) (state : Context)
     (cache : PolicyCache) : Option PolicyCache :=
   if collisionFree state then
