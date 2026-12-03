@@ -25,13 +25,18 @@ from urllib.parse import quote
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from watch_submission import BOTS, ROOT, UPSTREAM, is_stale, last_push, parse_time, pr_outcome  # noqa: E402
 
-PR_FIELDS = ('number,title,url,state,createdAt,mergedAt,files,statusCheckRollup,comments,commits,'
-             'headRefOid,headRefName,headRepository,headRepositoryOwner')
+PR_FIELD_GROUPS = (
+    'headRefOid,number,title,url,state,createdAt,mergedAt,headRefName,headRepository,headRepositoryOwner',
+    'headRefOid,files,commits',
+    'headRefOid,comments',
+    'headRefOid,statusCheckRollup',
+)
+PR_FIELDS = ','.join(dict.fromkeys(','.join(PR_FIELD_GROUPS).split(',')))
 
 
-def gh(*args):
+def gh(*args, attempts=3):
     """Parsed JSON from gh, or None when GitHub does not answer."""
-    for attempt in range(3):
+    for attempt in range(attempts):
         try:
             p = subprocess.run(['gh', *args], capture_output=True, text=True, timeout=90)
         except subprocess.TimeoutExpired:
@@ -41,8 +46,28 @@ def gh(*args):
                 return json.loads(p.stdout)
             except json.JSONDecodeError:
                 pass
-        time.sleep(3*(attempt+1))
+        if attempt + 1 < attempts:
+            time.sleep(3*(attempt+1))
     return None
+
+
+def read_pr(number):
+    args = ('pr', 'view', str(number), '--repo', UPSTREAM, '--json')
+    details = gh(*args, PR_FIELDS, attempts=1)
+    if isinstance(details, dict) and all(field in details for field in PR_FIELDS.split(',')):
+        return details
+
+    # A GitHub error on a large GraphQL query need not hide the entire PR.
+    # A failed check query or a head change must never look like an empty check list.
+    details = {}
+    for fields in PR_FIELD_GROUPS:
+        part = gh(*args, fields, attempts=1)
+        if not isinstance(part, dict) or not all(field in part for field in fields.split(',')):
+            return None
+        if not part['headRefOid'] or details and part['headRefOid'] != details['headRefOid']:
+            return None
+        details.update(part)
+    return details
 
 
 HISTORY = ROOT/'.oma/status-frontier.jsonl'
@@ -416,7 +441,7 @@ def collect():
     if numbers is not None:
         with ThreadPoolExecutor(max_workers=3) as queries:
             answers = list(queries.map(
-                lambda n: gh('pr', 'view', str(n['number']), '--repo', UPSTREAM, '--json', PR_FIELDS),
+                lambda n: read_pr(n['number']),
                 numbers,
             ))
         prs = []

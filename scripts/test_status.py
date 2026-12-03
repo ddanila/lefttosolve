@@ -1,6 +1,7 @@
 """No-network tests of the status report's decisions."""
 import datetime as dt
 import unittest
+from unittest.mock import patch
 
 import status
 
@@ -13,6 +14,31 @@ def plan(in_progress='Nothing.', parked=''):
     return ('# Plan\n\n## Waiting on the platform\n\nrows\n\n## In progress\n\n'+in_progress
             + '\n\n### Candidates with active work\n\n| A9 | x |\n\n## Parked\n\n| Problem | What | Obstacle |\n'
             + '| --- | --- | --- |\n'+parked+'\n## Skipped\n\n| [A7](problems/a7/README.md) | x |\n')
+
+
+class ReadPullRequest(unittest.TestCase):
+    def fallback(self, bad_field=None, changed_head=False):
+        def query(*args, attempts):
+            fields = args[-1]
+            if fields == status.PR_FIELDS or bad_field in fields.split(','):
+                return None
+            part = dict.fromkeys(fields.split(','), [])
+            part['headRefOid'] = 'fork-update' if changed_head and 'comments' in part else 'head'
+            return part
+
+        with patch.object(status, 'gh', side_effect=query):
+            return status.read_pr(17)
+
+    def test_split_queries_recover_the_details(self):
+        details = self.fallback()
+        self.assertEqual(set(details), set(status.PR_FIELDS.split(',')))
+        self.assertEqual(details['headRefOid'], 'head')
+
+    def test_failed_check_query_does_not_look_like_empty_checks(self):
+        self.assertIsNone(self.fallback(bad_field='statusCheckRollup'))
+
+    def test_different_heads_do_not_form_a_snapshot(self):
+        self.assertIsNone(self.fallback(changed_head=True))
 
 
 class TimeBox(unittest.TestCase):
