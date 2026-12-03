@@ -1,0 +1,77 @@
+import OMAReductions.R_oeis_a259915_R1
+
+open ArithmeticFunction
+-- PRIME TABLE
+
+private abbrev Factors := List (ℕ × ℕ)
+
+private def value : Factors → ℕ
+  | [] => 1
+  | (p, e) :: xs => p ^ e * value xs
+
+private def phi : Factors → ℕ
+  | [] => 1
+  | (p, e) :: xs => p ^ (e - 1) * (p - 1) * phi xs
+
+private def geometric (p : ℕ) : ℕ → ℕ
+  | 0 => 1
+  | e + 1 => geometric p e + p ^ (e + 1)
+
+private theorem geometric_eq (p e : ℕ) :
+    geometric p e = ∑ i ∈ Finset.range (e + 1), p ^ i := by
+  induction e with
+  | zero => simp [geometric]
+  | succ e ih => rw [geometric, ih, Finset.sum_range_succ (n := e + 1)]
+
+private def divisorSum : Factors → ℕ
+  | [] => 1
+  | (p, e) :: xs => geometric p e * divisorSum xs
+
+private def validFactors : Factors → Bool
+  | [] => true
+  | (p, e) :: xs =>
+    decide (p ∈ primeTable ∧ 0 < e ∧ Nat.Coprime (p ^ e) (value xs)) && validFactors xs
+
+private theorem phi_eq (xs : Factors) (h : validFactors xs = true) :
+    Nat.totient (value xs) = phi xs := by
+  induction xs with
+  | nil => simp [value, phi]
+  | cons pe xs ih =>
+    obtain ⟨p, e⟩ := pe
+    obtain ⟨hp, ht⟩ := Bool.and_eq_true_iff.mp h
+    obtain ⟨hp, he, hc⟩ :=
+      (of_decide_eq_true hp : p ∈ primeTable ∧ 0 < e ∧ Nat.Coprime (p ^ e) (value xs))
+    rw [value, phi, Nat.totient_mul hc, Nat.totient_prime_pow (primeTable_sound hp) he, ih ht]
+
+private theorem divisorSum_eq (xs : Factors) (h : validFactors xs = true) :
+    sigma 1 (value xs) = divisorSum xs := by
+  induction xs with
+  | nil => simp [value, divisorSum]
+  | cons pe xs ih =>
+    obtain ⟨p, e⟩ := pe
+    obtain ⟨hp, ht⟩ := Bool.and_eq_true_iff.mp h
+    obtain ⟨hp, _, hc⟩ :=
+      (of_decide_eq_true hp : p ∈ primeTable ∧ 0 < e ∧ Nat.Coprime (p ^ e) (value xs))
+    rw [value, divisorSum, isMultiplicative_sigma.map_mul_of_coprime hc,
+      sigma_one_apply_prime_pow (primeTable_sound hp), ← geometric_eq, ih ht]
+
+private structure Row where
+  witness : Factors
+  product : Factors
+  phiRoot : ℕ
+  sigmaRoot : ℕ
+
+private def validRow (n : ℕ) (r : Row) : Bool :=
+  validFactors r.witness && validFactors r.product &&
+    decide (0 < value r.witness ∧ value r.witness * n = value r.product ∧
+      phi r.witness = r.phiRoot * r.phiRoot ∧
+      divisorSum r.product = r.sigmaRoot * r.sigmaRoot)
+
+private theorem rowResult {n : ℕ} {r : Row} (h : validRow n r = true) :
+    ∃ k : ℕ, 0 < k ∧ IsSquare (Nat.totient k) ∧ IsSquare (sigma 1 (k * n)) := by
+  obtain ⟨hf, hn⟩ := Bool.and_eq_true_iff.mp h
+  obtain ⟨hk, hkn⟩ := Bool.and_eq_true_iff.mp hf
+  obtain ⟨hpos, hprod, hp, hs⟩ := of_decide_eq_true hn
+  exact ⟨value r.witness, hpos,
+    ⟨r.phiRoot, (phi_eq _ hk).trans hp⟩,
+    ⟨r.sigmaRoot, by rw [hprod, divisorSum_eq _ hkn, hs]⟩⟩
