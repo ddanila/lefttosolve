@@ -84,7 +84,7 @@ section
 
 attribute [local irreducible] compactRoots preRestrictedList
 
-def PreimageRoots.StepSound (chosen : Fin 10) (roots mapped : PreimageRoots)
+def PreimageRoots.SweepSound (digits : List (Fin 10)) (roots mapped : PreimageRoots)
     (store next : Store) : Prop :=
   next.Ready SetOp.union.memoSpec ∧ mapped.Valid next ∧
     (∀ s : Context, next.tables.eval mapped.domain s = store.tables.eval roots.domain s) ∧
@@ -92,7 +92,7 @@ def PreimageRoots.StepSound (chosen : Fin 10) (roots mapped : PreimageRoots)
     (∀ s : Context, next.tables.eval mapped.carry s = store.tables.eval roots.carry s) ∧
     (∀ s : Context, next.tables.eval mapped.result s =
       (store.tables.eval roots.result s ||
-        restrictedPullMeaning chosen store.tables 10 roots.domain roots.target s))
+        digits.any (fun digit => restrictedPullMeaning digit store.tables 10 roots.domain roots.target s)))
 
 private theorem compactPulled_sound (chosen : Fin 10) (roots mapped : PreimageRoots)
     (store : Store) (ready : store.Ready SetOp.union.memoSpec) (valid : roots.Valid store)
@@ -104,7 +104,7 @@ private theorem compactPulled_sound (chosen : Fin 10) (roots mapped : PreimageRo
     (pass : (finishPreimageDigit store { roots with result := united.1 }
       (({ roots with result := united.1 } : PreimageRoots).compact.run united.2)).1 = some mapped) :
     let pulled : PreimageRoots := { roots with result := united.1 }
-    PreimageRoots.StepSound chosen roots mapped store
+    PreimageRoots.SweepSound [chosen] roots mapped store
       (finishPreimageDigit store pulled (pulled.compact.run united.2)).2 := by
   obtain ⟨dv, tv, cv, _⟩ := valid
   let pulled : PreimageRoots := { roots with result := united.1 }
@@ -118,24 +118,85 @@ private theorem compactPulled_sound (chosen : Fin 10) (roots mapped : PreimageRo
   obtain ⟨tBound, tEval⟩ := sound.2 _ _ (Nat.le_trans tv (grow.bounds 10)) ct
   obtain ⟨cBound, cEval⟩ := sound.2 _ _ (Nat.le_trans cv (grow.bounds 10)) cc
   obtain ⟨rBound, rEval⟩ := sound.2 _ _ unionSound.valid cr
-  change PreimageRoots.StepSound chosen roots mapped store (finishPreimageDigit store pulled compact).2
+  change PreimageRoots.SweepSound [chosen] roots mapped store (finishPreimageDigit store pulled compact).2
   rw [hnext]
   refine ⟨sound.1, ⟨dBound, tBound, cBound, rBound⟩,
     fun s => (dEval s).trans (grow.eval ready.closed 10 _ dv s),
     fun s => (tEval s).trans (grow.eval ready.closed 10 _ tv s),
     fun s => (cEval s).trans (grow.eval ready.closed 10 _ cv s), fun s => ?_⟩
-  have one := unionSound.eval s
-  simp only [List.any_cons, List.any_nil, Bool.or_false] at one
-  exact (rEval s).trans one
+  exact (rEval s).trans (unionSound.eval s)
 
 theorem compactPreimageDigit_sound (chosen : Fin 10) (roots mapped : PreimageRoots)
     (store : Store) (ready : store.Ready SetOp.union.memoSpec) (valid : roots.Valid store)
     (pass : ((compactPreimageDigit chosen roots).run store).1 = some mapped) :
-    PreimageRoots.StepSound chosen roots mapped store
+    PreimageRoots.SweepSound [chosen] roots mapped store
       ((compactPreimageDigit chosen roots).run store).2 := by
   exact compactPulled_sound chosen roots mapped store ready valid _
     (preRestrictedList_sound roots.domain roots.target [chosen] roots.result store ready
       valid.1 valid.2.1 valid.2.2.2) pass
+
+end
+
+/-- Sweep the digits, carrying remapped references from one pull to the next. -/
+def compactPreimageDigits : List (Fin 10) → PreimageRoots → StateM Store (Option PreimageRoots)
+  | [], roots => pure (some roots)
+  | digit :: rest, roots => fun store =>
+    let step := (compactPreimageDigit digit roots).run store
+    match step.1 with
+    | none => (none, step.2)
+    | some mapped => (compactPreimageDigits rest mapped).run step.2
+
+private theorem restrictedPullMeaning_preserved (digit : Fin 10)
+    (roots mapped : PreimageRoots) (store next : Store)
+    (domain : ∀ s : Context, next.tables.eval mapped.domain s = store.tables.eval roots.domain s)
+    (target : ∀ s : Context, next.tables.eval mapped.target s = store.tables.eval roots.target s)
+    (s : Context) :
+    restrictedPullMeaning digit next.tables 10 mapped.domain mapped.target s =
+      restrictedPullMeaning digit store.tables 10 roots.domain roots.target s := by
+  unfold restrictedPullMeaning pullMeaning
+  rw [domain]
+  cases move (digitFieldMap digit) s <;> simp [target]
+
+section
+
+attribute [local irreducible] compactPreimageDigit
+
+theorem compactPreimageDigits_sound (digits : List (Fin 10)) (roots mapped : PreimageRoots)
+    (store : Store) (ready : store.Ready SetOp.union.memoSpec) (valid : roots.Valid store)
+    (pass : ((compactPreimageDigits digits roots).run store).1 = some mapped) :
+    PreimageRoots.SweepSound digits roots mapped store
+      ((compactPreimageDigits digits roots).run store).2 := by
+  induction digits generalizing roots mapped store with
+  | nil =>
+    change some roots = some mapped at pass
+    cases Option.some.inj pass
+    exact ⟨ready, valid, fun _ => rfl, fun _ => rfl, fun _ => rfl,
+      fun s => (Bool.or_false (store.tables.eval roots.result s)).symm⟩
+  | cons digit rest ih =>
+    simp only [compactPreimageDigits, StateT.run] at pass ⊢
+    generalize h : compactPreimageDigit digit roots store = step at pass ⊢
+    obtain ⟨first, next⟩ := step
+    cases first with
+    | none => contradiction
+    | some first =>
+      have firstEq : ((compactPreimageDigit digit roots).run store).1 = some first :=
+        congrArg Prod.fst h
+      have firstSound := compactPreimageDigit_sound digit roots first store ready valid firstEq
+      have nextEq : ((compactPreimageDigit digit roots).run store).2 = next := congrArg Prod.snd h
+      rw [nextEq] at firstSound
+      obtain ⟨firstReady, firstValid, firstDomain, firstTarget, firstCarry, firstResult⟩ := firstSound
+      change PreimageRoots.SweepSound (digit :: rest) roots mapped store
+        ((compactPreimageDigits rest first).run next).2
+      have final := ih first mapped next firstReady firstValid pass
+      obtain ⟨lastReady, lastValid, lastDomain, lastTarget, lastCarry, lastResult⟩ := final
+      refine ⟨lastReady, lastValid, fun s => (lastDomain s).trans (firstDomain s),
+        fun s => (lastTarget s).trans (firstTarget s),
+        fun s => (lastCarry s).trans (firstCarry s), fun s => ?_⟩
+      rw [lastResult s, firstResult s]
+      have anyEq := congrArg (fun predicate : Fin 10 → Bool => rest.any predicate)
+        (funext fun d => restrictedPullMeaning_preserved d roots first store next firstDomain firstTarget s)
+      rw [anyEq]
+      simp only [List.any_cons, List.any_nil, Bool.or_false, Bool.or_assoc]
 
 end
 

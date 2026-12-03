@@ -2691,3 +2691,17 @@ result. Lean checked the soundness theorem using standard
 axioms. A kernel smoke test accepted the zero context after
 a pull for digit zero and compaction. The full digit sweep
 and concrete domain replay remain open.
+
+Lean now composes the compacted digit steps for any list of
+digits. The sweep theorem carries forward each remapped root
+and characterizes the result as the initial accumulator union
+the specified digits' restricted preimages. It uses standard
+axioms only. Kernel smoke checks on the singleton zero domain
+accepted the complete sweep and rejected membership after a
+sweep containing only digit one.
+
+The first kernel trial used a digit-zero reset pull with the
+full reachable-domain table. It exhausted the two-million
+`cbv` step limit in 48.10 seconds at 2,677,928 KiB RSS. A retry
+raises the reduction step limit to six million under the
+same 7 GiB memory cap.
