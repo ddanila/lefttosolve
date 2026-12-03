@@ -8,7 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| *(empty)* | | | | |
+| A248036 R1.H1 | Divisor-sum divisibility has a witness for every index through 900 | 2026-12-03 07:04 | [Exact witness audit](problems/a248036/README.md), chunked kernel checks | Small |
 
 ## Leads to screen
 
