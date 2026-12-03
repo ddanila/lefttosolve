@@ -66,3 +66,14 @@ private theorem primeStep_sound {i p q : ℕ} (prev : Nat.nth Nat.Prime i = p)
     have he : p + 1 + j = Nat.nth Nat.Prime (i + 1) := by dsimp [j]; omega
     have hh := of_decide_eq_true (List.all_eq_true.mp gap _ hj)
     exact hh (he ▸ Nat.prime_nth_prime (i + 1))
+
+open OMA.S_oeis_a252668
+
+private def claim (n : ℕ) : Prop := ∃ k : ℕ, pr n ∣ s k
+
+private theorem witness {n p : ℕ} (k fuel : ℕ) (rank : Nat.nth Nat.Prime (n - 1) = p)
+    (hp2 : 2 < p) (check : digitSumFast fuel (5 ^ k) % p = 0) : claim n := by
+  have hp : p.Prime := rank ▸ Nat.prime_nth_prime (n - 1)
+  have hd := Nat.dvd_of_mod_eq_zero check
+  rw [digitSumFast_eq] at hd
+  exact ⟨k, show Nat.nth Nat.Prime (n - 1) ∣ s k from rank.symm ▸ dvd_odd_part hp hp2 hd⟩

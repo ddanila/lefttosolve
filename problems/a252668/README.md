@@ -40,3 +40,9 @@ The largest-witness smoke test verified that the decimal digit sum
 of `5 ^ 29808` is 93,619, which is `17 * 5507`. The capped Lean run
 finished in 5.839 seconds with a 1004.8 MiB peak, including imports and
 the arithmetic lemmas.
+
+The [generator](generate.py) emits a 262,889-byte certificate. It
+certifies one prime rank and digit-sum check per witness and exhausts
+the target indices in blocks of 30. Lean verified the first 27 prime
+ranks and witnesses against the exact merged reduction. The first
+full official check is running in `.git/a252668-check/official`.

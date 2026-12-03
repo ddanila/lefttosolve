@@ -139,3 +139,12 @@ update for distinct partitions, then checked every emitted split
 and prime-table lookup. GNU `factor` confirmed all 2,643 entries
 are prime. This replay covered all 998 inputs exactly once across
 the 42-chunk table.
+
+The first submission recheck accepted the exact proof. After upstream
+updated its tools tree, the watcher repeated `bash tools/check.sh
+proofs/oeis-a236442.R1.H1.lean` in its private checker workspace. Lean
+hit the 7 GiB scope limit roughly 3 min 23 s into that recheck and was
+killed in `run-p1093265-i1079640.scope` without a new verdict. Neither a
+fork push nor a PR was observed for that watcher run. The retry keeps
+the accepted bytes and checker cap, uses a private Formal Conjectures
+checkout, and sets mimalloc to purge freed pages immediately.
