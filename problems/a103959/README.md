@@ -23,3 +23,23 @@ on the small witnesses and the products. This avoids evaluating a
 separate prime rank for every row. The [A247278 certificate](../a247278/README.md)
 established that shared finite prime counts fit the checker on a larger
 range. H2 still requires a uniform argument beyond the checked window.
+
+The first generated certificate was 124,409 bytes. Its single-threaded Lean
+run hit the 7 GiB cgroup limit after 331 seconds. The process RSS peaked
+at 13,289,596 KiB, including shared mappings. The official checker run of
+those bytes was interrupted with signal 15 before producing a verdict. The
+dense per-block lists, which are padded with zeros at composite positions,
+are replaced with sparse lists of prime and witness pairs. That reduces the amount of
+list evaluation needed to retrieve witnesses.
+
+Sparsity alone did not solve the memory issue. The single-factorial
+sparse run was killed at the cap after 324 seconds. The next version
+uses `165!` for prime candidates at most 27,449 and `2470!` for
+larger products. Its first diagnostic run stayed within the cap and
+exposed two issues. The equality for `165!` needed a scoped recursion
+limit, and the last block needed to ignore positions above 27,449.
+The official checker accepted the corrected 64,203-byte file in 36
+seconds on 2026-12-03, including the prerequisite build.
+
+Regenerate the accepted certificate with
+`python3 problems/a103959/generate.py b103959.txt` from the repository root.

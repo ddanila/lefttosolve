@@ -1,0 +1,95 @@
+import OMAReductions.R_oeis_a103959_R1
+
+
+private def smallFactorial : ℕ := SMALL_FACTORIAL_LITERAL
+private def largeFactorial : ℕ := LARGE_FACTORIAL_LITERAL
+
+private def quickPrime (x : ℕ) : Bool :=
+  if x < 166 then decide x.Prime
+  else if x ≤ 27449 then Nat.gcd x smallFactorial == 1
+  else Nat.gcd x largeFactorial == 1
+
+private def countBlock (lo : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => countBlock lo n + (quickPrime (lo + n)).toNat
+
+set_option maxRecDepth 4096 in
+private theorem smallFactorial_eq : smallFactorial = Nat.factorial 165 := by decide
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+private theorem largeFactorial_eq : largeFactorial = Nat.factorial 2470 := by decide
+
+private theorem gcdPrime (x b : ℕ) (hl : b < x) (hu : x < (b + 1) ^ 2) :
+    (Nat.gcd x (Nat.factorial b) == 1) = decide x.Prime := by
+  by_cases hp : x.Prime
+  · have hnot : ¬ x ∣ Nat.factorial b :=
+      fun hd => (Nat.not_le_of_lt hl) (hp.dvd_factorial.mp hd)
+    have hc := hp.coprime_iff_not_dvd.mpr hnot
+    simp [hp, show Nat.gcd x (Nat.factorial b) = 1 from hc]
+  · have hxpos : 0 < x := by omega
+    have hmin := Nat.minFac_sq_le_self hxpos hp
+    have hle : x.minFac ≤ b := by
+      by_contra! h
+      have hsq : (b + 1) ^ 2 ≤ x.minFac ^ 2 := Nat.pow_le_pow_left (by omega) 2
+      exact (not_lt_of_ge (hsq.trans hmin)) hu
+    have hprime := Nat.minFac_prime (show x ≠ 1 by
+      intro he
+      subst x
+      simp at hu hl
+      omega)
+    have hdvd := Nat.dvd_factorial hprime.pos hle
+    have hne : Nat.gcd x (Nat.factorial b) ≠ 1 := by
+      intro he
+      have hd := Nat.dvd_gcd (Nat.minFac_dvd x) hdvd
+      rw [he] at hd
+      exact hprime.ne_one (Nat.dvd_one.mp hd)
+    simp [hp, hne]
+
+private theorem quickPrime_eq (x : ℕ) (hx : x ≤ 6101321) :
+    quickPrime x = decide x.Prime := by
+  unfold quickPrime
+  split
+  · rfl
+  next hlarge =>
+    split
+    · rw [smallFactorial_eq]
+      apply gcdPrime <;> omega
+    · rw [largeFactorial_eq]
+      apply gcdPrime <;> omega
+
+private theorem countBlock_eq (lo len : ℕ) (h : lo + len ≤ 6101322) :
+    Nat.primeCounting' (lo + len) = Nat.primeCounting' lo + countBlock lo len := by
+  induction len with
+  | zero => simp [countBlock]
+  | succ len ih =>
+    have hbound : lo + len ≤ 6101321 := by omega
+    rw [Nat.add_succ, Nat.primeCounting', Nat.count_succ]
+    change Nat.primeCounting' (lo + len) + (if Nat.Prime (lo + len) then 1 else 0) = _
+    rw [ih (by omega), countBlock, quickPrime_eq _ hbound, Nat.add_assoc]
+    by_cases hp : Nat.Prime (lo + len) <;> simp [hp, Nat.primeCounting']
+
+private theorem step {lo hi a b : ℕ}
+    (prev : Nat.primeCounting' lo = a)
+    (check : lo ≤ hi ∧ hi ≤ 6101322 ∧ a + countBlock lo (hi - lo) = b) :
+    Nat.primeCounting' hi = b := by
+  obtain ⟨hle, hhi, hv⟩ := check
+  have he : lo + (hi - lo) = hi := by omega
+  have h := countBlock_eq lo (hi - lo) (by omega)
+  rw [he, prev, hv] at h
+  exact h
+
+private def valid (x p : ℕ) : Bool :=
+  if x ≤ 27449 ∧ quickPrime x = true then
+    quickPrime p && decide (p ≤ x ∧ x * p - 2 ≤ 6101321) && quickPrime (x * p - 2)
+  else true
+
+private theorem valid_sound {x p : ℕ} (hx : x ≤ 27449) (hprime : x.Prime)
+    (h : valid x p = true) :
+    p.Prime ∧ p ≤ x ∧ (x * p - 2).Prime := by
+  have htest : quickPrime x = true := (quickPrime_eq x (by omega)).trans (decide_eq_true hprime)
+  simp only [valid, hx, htest, true_and, if_true, Bool.and_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨hp, hle, hbound⟩, hout⟩ := h
+  rw [quickPrime_eq _ (by omega)] at hp
+  rw [quickPrime_eq _ hbound] at hout
+  exact ⟨of_decide_eq_true hp, hle, of_decide_eq_true hout⟩
