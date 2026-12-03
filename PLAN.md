@@ -29,6 +29,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [A257497 R1.H1](problems/a257497/README.md) | proof [#186416](https://github.com/lefttosolve2/open-math-agents/pull/186416) | `d602d1673b` (fork `e7ee8d10db`) | 1 | None recorded | Await the refreshed head on the pull request |
 | [MO 365050](problems/mo-365050/README.md) | disproof [#186457](https://github.com/lefttosolve2/open-math-agents/pull/186457) | `93d2e6ae38` (fork `ed2f972be1`) | 1 | None recorded | Await the refreshed head on the pull request |
 | [A073339 R1.H1](problems/a073339/README.md) | proof [#186484](https://github.com/lefttosolve2/open-math-agents/pull/186484) | `c31de75bde` (fork `430bcf2af3`) | 1 | None recorded | Await the refreshed head on the pull request |
+| [A399721 R2.H1](problems/a399721/README.md) | proof [#186601](https://github.com/lefttosolve2/open-math-agents/pull/186601) | `b4a4e0120e` | 0 | None recorded | Await the check and merger verdict |
 
 Staged proofs whose watcher files them at the merge. `status.py --todo` lists missing watchers:
 
@@ -50,7 +51,6 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 | `mo-513538` | [`proofs/mo-513538.lean`](proofs/mo-513538.lean) | statement #140741 | `oma/mo-513538-proof` at `b27cd39b59` | [Notes](problems/mo-513538/README.md) |
 | `mo-508907` | [`proofs/mo-508907.lean`](proofs/mo-508907.lean) | statement #140548 | `oma/mo-508907-disproof` at `8750b56bd9` | [Notes](problems/mo-508907/README.md) |
 | `mo-103213` | [`proofs/mo-103213.lean`](proofs/mo-103213.lean) | statement #140146 | `oma/mo-103213-disproof` at `63e4930c3a` | [Notes](problems/mo-103213/README.md) |
-| `oeis-a399721.R2.H1` | [`proofs/oeis-a399721.R2.H1.lean`](proofs/oeis-a399721.R2.H1.lean) | reduction #173163 | `oma/oeis-a399721.R2.H1` at `b4a4e0120e` | [Notes](problems/a399721/README.md) |
 | `oeis-a248036.R1.H1` | [`proofs/oeis-a248036.R1.H1.lean`](proofs/oeis-a248036.R1.H1.lean) | reduction #140598 | `oma/oeis-a248036.R1.H1` at `3a11b17376` | [Checker and watcher notes](problems/a248036/README.md) |
 | `oeis-a259915.R1.H1` | [`proofs/oeis-a259915.R1.H1.lean`](proofs/oeis-a259915.R1.H1.lean) | reduction #140733 | `oma/oeis-a259915.R1.H1` at `dc4a0e58e9` | [Notes](problems/a259915/README.md) |
 | `oeis-a248044.R1.H1` | [`proofs/oeis-a248044.R1.H1.lean`](proofs/oeis-a248044.R1.H1.lean) | reduction #140657 | `oma/oeis-a248044.R1.H1-proof` at `158f67e06a` | [Checker and submission notes](problems/a248044/README.md) |
