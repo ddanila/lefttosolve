@@ -232,3 +232,64 @@ theorem local_tail_error (S : Finset ℕ) (positive negative : ℕ → ℕ)
     _ ≤ _ := mul_le_mul_of_nonneg_left hB.le (mul_nonneg (by norm_num) hpow)
 
 end A335319
+
+namespace A335319
+
+theorem prod_relative_error {ι : Type*} (S : Finset ι) (r d : ι → ℝ) {ε : ℝ}
+    (hε : 0 ≤ ε) (hhalf : ε ≤ 1/2)
+    (hd : ∀ i ∈ S, 0 ≤ d i) (hr : ∀ i ∈ S, |r i - 1| ≤ d i)
+    (hs : (∑ i ∈ S, d i) ≤ ε) :
+    |(∏ i ∈ S, r i) - 1| ≤ 2*ε := by
+  classical
+  have hdle (i : ι) (hi : i ∈ S) : d i ≤ ε :=
+    (Finset.single_le_sum (fun j hj => hd j hj) hi).trans hs
+  have hd' i hi : 0 ≤ d i ∧ d i ≤ 1 := ⟨hd i hi, by linarith [hdle i hi]⟩
+  have hsub i hi : 0 ≤ 1-d i := sub_nonneg.mpr (hd' i hi).2
+  have hr' (i : ι) (hi : i ∈ S) : 1-d i ≤ r i ∧ r i ≤ 1+d i := by
+    obtain ⟨hl, hu⟩ := abs_le.mp (hr i hi)
+    constructor <;> linarith
+  have hr0 i hi : 0 ≤ r i := (hsub i hi).trans (hr' i hi).1
+  have hprod0 : 0 ≤ ∏ i ∈ S, r i := Finset.prod_nonneg hr0
+  have hlow : 1-ε ≤ ∏ i ∈ S, (1-d i) :=
+    (by linarith : 1-ε ≤ 1-∑ i ∈ S, d i).trans (prod_one_sub_lower S d hd')
+  have hlo : 1-ε ≤ ∏ i ∈ S, r i :=
+    hlow.trans (Finset.prod_le_prod hsub fun i hi => (hr' i hi).1)
+  have hmul : (∏ i ∈ S, r i) * (∏ i ∈ S, (1-d i)) ≤ 1 := by
+    rw [← Finset.prod_mul_distrib]
+    apply Finset.prod_le_one
+    · exact fun i hi => mul_nonneg (hr0 i hi) (hsub i hi)
+    · intro i hi
+      calc
+        r i * (1-d i) ≤ (1+d i)*(1-d i) :=
+          mul_le_mul_of_nonneg_right (hr' i hi).2 (hsub i hi)
+        _ ≤ 1 := by nlinarith only [sq_nonneg (d i)]
+  have hu : (∏ i ∈ S, r i) * (1-ε) ≤ 1 :=
+    (mul_le_mul_of_nonneg_left hlow hprod0).trans hmul
+  have hbig : (∏ i ∈ S, r i) ≤ 1+2*ε := by
+    apply le_of_mul_le_mul_right _ (show 0 < 1-ε by linarith)
+    refine hu.trans ?_
+    have h := mul_nonneg hε (show 0 ≤ 1-2*ε by linarith)
+    nlinarith only [h]
+  exact abs_le.mpr ⟨by linarith, by linarith⟩
+
+theorem hasProd_relative_error {ι : Type*} (f g d : ι → ℝ) {a b ε : ℝ}
+    (hf : HasProd f a) (hg : HasProd g b) (hb : 0 < b)
+    (hε : 0 ≤ ε) (hhalf : ε ≤ 1/2)
+    (hd : ∀ i, 0 ≤ d i) (hr : ∀ i, |f i / g i - 1| ≤ d i)
+    (hs : ∀ s : Finset ι, (∑ i ∈ s, d i) ≤ ε) :
+    |a-b| ≤ (2*ε)*b := by
+  have h := hf.div₀ hg hb.ne'
+  have hc : IsClosed {x : ℝ | |x-1| ≤ 2*ε} :=
+    isClosed_le (continuous_abs.comp (continuous_id.sub continuous_const)) continuous_const
+  have hlim : |a/b-1| ≤ 2*ε :=
+    hc.mem_of_tendsto h (Filter.Eventually.of_forall fun s =>
+      prod_relative_error s (fun i => f i / g i) d hε hhalf
+        (fun i _ => hd i) (fun i _ => hr i) (hs s))
+  calc
+    |a-b| = |a/b-1| * b := by
+      rw [show |a/b-1| * b = |(a/b-1)*b| by rw [abs_mul, abs_of_pos hb],
+        sub_mul, div_mul_cancel₀ _ hb.ne']
+      simp
+    _ ≤ _ := mul_le_mul_of_nonneg_right hlim hb.le
+
+end A335319

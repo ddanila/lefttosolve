@@ -112,3 +112,10 @@ formal local bound with constant 24. For every finite set of
 integers `p ≥ 128`, the sum of `24*(4/p)^81` is at most
 `10^-118`. The bound applies to each partial product over the tail
 primes.
+
+`CoefficientCheck.lean` checks the cancellation through degree 80 with
+integer arithmetic and proves the real coefficient identity and the
+quarter-radius exponent bounds. To check both fragments together,
+append `CoefficientCheck.lean` after `PolynomialTail.lean`, omitting
+the second import. `PolynomialTail.lean` also transfers a uniform bound
+on the finite sums of local errors to the limiting relative product error.
