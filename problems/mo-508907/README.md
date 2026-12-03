@@ -54,3 +54,14 @@ condition only on square faces. Among 486 noninjective candidates and
 24 preceding permutations, none satisfies this refinement condition.
 A Lean certificate can use this necessary condition in place of
 replaying the full closure computation.
+
+[FiniteModel.lean](FiniteModel.lean) checks the witness itself, proves
+that enumeration by rank and inclusion contains the graph of any
+cotransverse endomorphism, and proves the square-face order condition
+for wide maps. Check this fragment after `Rank.lean` in the same file,
+omitting the second import. `Rank.lean` also proves that ruling out a
+first noninjective factor suffices to rule out generation.
+
+The single `decide +kernel` check on all 7,128 tables was killed at
+the 7 GiB limit. Splitting on the five final vertices in mask order
+gives 96 smaller groups. The combined checker is being verified.

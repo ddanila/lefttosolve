@@ -55,4 +55,46 @@ theorem injective_cotransverse_symmetry {n : ℕ} {f : Cube n → Cube n}
   have he' : e i ∈ f {i} := by rw [he]; exact Finset.mem_singleton_self _
   exact hm he'
 
+@[simp] theorem symmetry_refl {n : ℕ} (x : Cube n) :
+    symmetry (Equiv.refl (Fin n)) x = x := by simp [symmetry]
+
+theorem symmetry_trans {n : ℕ} (σ τ : Equiv.Perm (Fin n)) (x : Cube n) :
+    symmetry τ (symmetry σ x) = symmetry (σ.trans τ) x := by
+  rw [symmetry, symmetry, Finset.map_map]
+  rfl
+
+theorem symmetry_injective {n : ℕ} (σ : Equiv.Perm (Fin n)) : Function.Injective (symmetry σ) :=
+  Finset.map_injective _
+
+/-- A possible first noninjective factor must identify only pairs identified by
+the target, up to permutations before that factor. -/
+def AllRefinementsInjective {m n : ℕ} (f : Cube m → Cube n) : Prop :=
+  ∀ (σ : Equiv.Perm (Fin m)) (g : Cube m → Cube m), Wide g →
+    (∀ x y, g x = g y → f (symmetry σ x) = f (symmetry σ y)) → Function.Injective g
+
+theorem refinement_cancel_symmetry {m n : ℕ} (τ : Equiv.Perm (Fin m)) {f : Cube m → Cube n}
+    (h : AllRefinementsInjective (f ∘ symmetry τ)) : AllRefinementsInjective f := by
+  intro σ g hg href
+  apply h (σ.trans τ.symm) g hg
+  intro x y he
+  have hc (z : Cube m) : symmetry τ (symmetry (σ.trans τ.symm) z) = symmetry σ z := by
+    rw [symmetry_trans, Equiv.trans_assoc, Equiv.symm_trans_self, Equiv.trans_refl]
+  simpa only [Function.comp_apply, hc] using href x y he
+
+theorem generated_injective_of_refinements {m n : ℕ} {f : Cube m → Cube n}
+    (hf : Generated f) (hn : m = n) (hr : AllRefinementsInjective f) : Function.Injective f := by
+  induction hf with
+  | identity => exact Function.injective_id
+  | @preWide m k n g h hg hh ih =>
+    have hmk : m = k := (cotransverse_dim hg.1).antisymm (hn.symm ▸ generated_dim hh)
+    subst k
+    subst n
+    have hi : Function.Injective g := hr (Equiv.refl _) g hg (by
+      intro x y he
+      simp only [Function.comp_apply, symmetry_refl, he])
+    obtain ⟨σ, rfl⟩ := injective_cotransverse_symmetry hg.1 hi
+    exact (ih rfl (refinement_cancel_symmetry σ hr)).comp hi
+  | preSymm σ _ ih =>
+    exact (ih hn (refinement_cancel_symmetry σ hr)).comp (symmetry_injective σ)
+
 end MO508907
