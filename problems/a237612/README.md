@@ -125,3 +125,10 @@ Three more official checker runs were OOM-killed at 7 GiB and exited
 10 minutes 21.023 seconds on H2, 10 minutes 23.183 seconds on H4,
 and 2 minutes 11.742 seconds on the first 250-index range. The
 corresponding source sizes were 81,059, 68,948, and 58,332 bytes.
+
+The fourth 250-index range also failed under the same official checker
+command. The 113,646-byte file reached 7 GiB after 2 minutes 36.826 seconds
+and exited 143 without a verdict. A separate Lean smoke test of the
+index-938 witness passed when given the two numerical count equalities
+as hypotheses. The test verifies the witness construction independently
+of the resource-intensive count certificate.
