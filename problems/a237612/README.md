@@ -41,3 +41,10 @@ verified the prefilter and the final count block from 3,852,000 through
 ```sh
 scripts/capped.sh python3 problems/a237612/generate.py b237612.txt > oeis-a237612.R1.H1.lean
 ```
+
+The full factorial-prefilter run used
+`scripts/capped.sh bash tools/check.sh proofs/oeis-a237612.R1.H1.lean verdict.json`
+in the official checker workspace. On 3 December its cgroup reached
+7 GiB and the kernel OOM killer ended the run after 20 minutes 32 seconds.
+The command exited 143 and produced no verdict. The generated source
+was 476,378 bytes.
