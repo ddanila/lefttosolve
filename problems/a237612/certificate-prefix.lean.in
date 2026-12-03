@@ -8,9 +8,25 @@ private def smallPrimorial : ℕ := 6469693230
 private def quickPrime (x : ℕ) : Bool :=
   if x < 1963 then decide x.Prime else (Nat.gcd x smallPrimorial == 1) && (Nat.gcd x fastFactorial == 1)
 
-private def countBlock (lo : ℕ) : ℕ → ℕ
-  | 0 => 0
-  | n + 1 => countBlock lo n + (quickPrime (lo + n)).toNat
+private def countLoop (lo : ℕ) : ℕ → ℕ → ℕ
+  | 0, acc => acc
+  | n + 1, acc => countLoop lo n (acc + (quickPrime (lo + n)).toNat)
+
+private def countBlock (lo len : ℕ) : ℕ := countLoop lo len 0
+
+private theorem countLoop_add (lo len acc : ℕ) :
+    countLoop lo len acc = acc + countLoop lo len 0 := by
+  induction len generalizing acc with
+  | zero => simp [countLoop]
+  | succ len ih =>
+    simp only [countLoop, Nat.zero_add]
+    rw [ih (acc + _), ih ((quickPrime (lo + len)).toNat), Nat.add_assoc]
+
+private theorem countBlock_succ (lo len : ℕ) :
+    countBlock lo (len + 1) = countBlock lo len + (quickPrime (lo + len)).toNat := by
+  simp only [countBlock, countLoop, Nat.zero_add]
+  rw [countLoop_add]
+  exact Nat.add_comm _ _
 
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 0 in
@@ -54,12 +70,12 @@ private theorem quickPrime_eq (x : ℕ) (hx : x ≤ 3853304) :
 private theorem countBlock_eq (lo len : ℕ) (h : lo + len ≤ 3853305) :
     Nat.primeCounting' (lo + len) = Nat.primeCounting' lo + countBlock lo len := by
   induction len with
-  | zero => simp [countBlock]
+  | zero => simp [countBlock, countLoop]
   | succ len ih =>
     have hbound : lo + len ≤ 3853304 := by omega
     rw [Nat.add_succ, Nat.primeCounting', Nat.count_succ]
     change Nat.primeCounting' (lo + len) + (if Nat.Prime (lo + len) then 1 else 0) = _
-    rw [ih (by omega), countBlock, quickPrime_eq _ hbound, Nat.add_assoc]
+    rw [ih (by omega), countBlock_succ, quickPrime_eq _ hbound, Nat.add_assoc]
     by_cases hp : Nat.Prime (lo + len) <;> simp [hp, Nat.primeCounting']
 
 private theorem step {lo hi a b : ℕ}

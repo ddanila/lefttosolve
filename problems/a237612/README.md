@@ -60,3 +60,9 @@ The same official checker command in the reduced workspace reached
 7 GiB and was OOM-killed after 73.494 seconds. It exited 143 and produced
 no verdict. Removing the rank checkpoints cut the source size but did
 not make the full verification fit the memory limit.
+
+The next revision accumulates each block count in a tail-recursive loop.
+Lean checked its equivalence to the original count step and the final
+checkpoint near the upper endpoint. All generated checkpoint and
+witness declarations match the preceding revision byte for byte.
+The full official check of this revision is running.
