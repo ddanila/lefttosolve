@@ -177,15 +177,7 @@ private theorem validOffset_of_endbit {f sums : Nat → Nat}
 
 /-- The search selects a proposed index. The subsequent equality and index
 checks establish its validity independently of the search algorithm. -/
-private def lowerIndex (sums : Nat → Nat) (target : Nat) :
-    Nat → Nat → Nat → Nat
-  | 0, lo, _ => lo
-  | fuel+1, lo, hi =>
-    if lo < hi then
-      let mid := (lo + hi) / 2
-      if sums mid < target then lowerIndex sums target fuel (mid+1) hi
-      else lowerIndex sums target fuel lo mid
-    else lo
+private abbrev Cuts := Nat → Nat × Nat
 
 private def sectionSize : Nat := 262144
 private def halo : Nat := 16384
@@ -194,25 +186,24 @@ private structure SectionData where
   cutsOK : Bool
   mask : Nat
 
-private def prepareWith (sums : Nat → Nat) (buildMask : Nat → Nat → Nat → Nat)
+private def prepareWith (cuts : Cuts) (sums : Nat → Nat) (buildMask : Nat → Nat → Nat → Nat)
     (sec : Nat) : SectionData :=
   let base := sec * sectionSize
   let limit := base + sectionSize + halo
-  let first := lowerIndex sums base 18 0 155725
-  let stop := lowerIndex sums limit 18 first 155725
+  let (first, stop) := cuts sec
   ⟨decide ((first = 0 ∨ sums (first-1) < base) ∧
     (155724 < stop ∨ limit ≤ sums stop)), buildMask base first stop⟩
 
-private def prepareSection (sums : Nat → Nat) : Nat → SectionData :=
-  prepareWith sums (sectionMask sums)
+private def prepareSection (cuts : Cuts) (sums : Nat → Nat) : Nat → SectionData :=
+  prepareWith cuts sums (sectionMask sums)
 
-private def prepareFast (f sums : Nat → Nat) : Nat → SectionData :=
-  prepareWith sums (fun base first stop =>
+private def prepareFast (cuts : Cuts) (f sums : Nat → Nat) : Nat → SectionData :=
+  prepareWith cuts sums (fun base first stop =>
     markFollowing f base (stop-first) first (sums first))
 
-private theorem prepareFast_eq (f sums : Nat → Nat)
+private theorem prepareFast_eq (cuts : Cuts) (f sums : Nat → Nat)
     (steps : ∀ i, sums (i+1) = sums i + f i) :
-    prepareFast f sums = prepareSection sums := by
+    prepareFast cuts f sums = prepareSection cuts sums := by
   unfold prepareFast prepareSection
   congr
   funext base first stop
@@ -224,13 +215,13 @@ private def checkSlice (sec low high hitMask : Nat) : Bool :=
   let right := min high (base + sectionSize)
   slice hitMask (left-base) (right-left) == 0
 
-private def checkSection (sums : Nat → Nat) (sec target low high : Nat) : Bool :=
-  let prepared := prepareSection sums sec
+private def checkSection (cuts : Cuts) (sums : Nat → Nat) (sec target low high : Nat) : Bool :=
+  let prepared := prepareSection cuts sums sec
   prepared.cutsOK && checkSlice sec low high (hits prepared.mask target)
 
-private theorem checked_section_excludes {sums : Nat → Nat}
+private theorem checked_section_excludes {cuts : Cuts} {sums : Nat → Nat}
     (mono : Monotone sums) {sec target low high start ending : Nat}
-    (checked : checkSection sums sec target low high = true)
+    (checked : checkSection cuts sums sec target low high = true)
     (size : target ≤ halo)
     (hstart : start ≤ 155724) (hend : ending ≤ 155724)
     (lo : low ≤ sums start) (hi : sums start < high)
@@ -239,8 +230,8 @@ private theorem checked_section_excludes {sums : Nat → Nat}
     (sum : sums ending = sums start + target) : False := by
   let base := sec * sectionSize
   let limit := base + sectionSize + halo
-  let first := lowerIndex sums base 18 0 155725
-  let stop := lowerIndex sums limit 18 first 155725
+  let first := (cuts sec).1
+  let stop := (cuts sec).2
   let a := max low base
   let b := min high (base + sectionSize)
   have facts : (first = 0 ∨ sums (first-1) < base) ∧
@@ -266,24 +257,24 @@ private def checkQuery (query : SliceQuery) (hitMask : Nat) : Bool :=
   if query.hit then hitMask.testBit (query.low - query.sec * sectionSize)
   else checkSlice query.sec query.low query.high hitMask
 
-private def directQuery (sums : Nat → Nat) (query : SliceQuery) : Bool :=
-  let prepared := prepareSection sums query.sec
+private def directQuery (cuts : Cuts) (sums : Nat → Nat) (query : SliceQuery) : Bool :=
+  let prepared := prepareSection cuts sums query.sec
   prepared.cutsOK && checkQuery query (hits prepared.mask query.target)
 
 private def hitQuery (f sums : Nat → Nat) (j : Nat) : SliceQuery :=
   let p := sums (j - f (j+1))
   ⟨p / sectionSize, f j, p, p+1, true⟩
 
-private theorem validOffset_of_hit {f sums : Nat → Nat} {j : Nat}
+private theorem validOffset_of_hit {cuts : Cuts} {f sums : Nat → Nat} {j : Nat}
     (mono : Monotone sums) (positive : 0 < f j)
     (step : sums (j+1) = sums j + f j)
     (end_le : sums (j - f (j+1)) + f j ≤ sums j)
-    (checked : directQuery sums (hitQuery f sums j) = true) :
+    (checked : directQuery cuts sums (hitQuery f sums j) = true) :
     ValidOffset f sums j (f (j+1)) := by
-  let base := (sums (j - f (j+1)) / sectionSize) * sectionSize
-  let limit := base + sectionSize + halo
-  let first := lowerIndex sums base 18 0 155725
-  let stop := lowerIndex sums limit 18 first 155725
+  let sec := sums (j - f (j+1)) / sectionSize
+  let base := sec * sectionSize
+  let first := (cuts sec).1
+  let stop := (cuts sec).2
   have hb : base ≤ sums (j - f (j+1)) := Nat.div_mul_le_self ..
   have hit : (hits (sectionMask sums base first stop) (f j)).testBit
       (sums (j - f (j+1)) - base) = true := (Bool.and_eq_true_iff.mp checked).2
@@ -335,21 +326,21 @@ private def checkQueries (prepare : Nat → SectionData) :
     cache.data.cutsOK && checkQuery query cache.hitMask &&
       checkQueries prepare rest (some cache)
 
-private theorem checked_queries (sums : Nat → Nat) (queries : List SliceQuery)
+private theorem checked_queries (cuts : Cuts) (sums : Nat → Nat) (queries : List SliceQuery)
     (previous : Option SliceCache)
-    (valid : ∀ cache ∈ previous, cacheCorrect (prepareSection sums) cache)
-    (checked : checkQueries (prepareSection sums) queries previous = true) :
-    ∀ q ∈ queries, directQuery sums q = true := by
+    (valid : ∀ cache ∈ previous, cacheCorrect (prepareSection cuts sums) cache)
+    (checked : checkQueries (prepareSection cuts sums) queries previous = true) :
+    ∀ q ∈ queries, directQuery cuts sums q = true := by
   induction queries generalizing previous with
   | nil => simp
   | cons head rest ih =>
-    let cache := nextCache (prepareSection sums) previous head
-    have hc : cacheCorrect (prepareSection sums) cache := nextCache_correct (prepareSection sums) previous valid head
+    let cache := nextCache (prepareSection cuts sums) previous head
+    have hc : cacheCorrect (prepareSection cuts sums) cache := nextCache_correct (prepareSection cuts sums) previous valid head
     change (cache.data.cutsOK && checkQuery head cache.hitMask &&
-      checkQueries (prepareSection sums) rest (some cache)) = true at checked
+      checkQueries (prepareSection cuts sums) rest (some cache)) = true at checked
     simp only [Bool.and_eq_true] at checked
     obtain ⟨hs, hh⟩ := hc
-    change cache.data = (prepareSection sums) head.sec at hs
+    change cache.data = (prepareSection cuts sums) head.sec at hs
     change cache.hitMask = hits cache.data.mask head.target at hh
     intro q hq
     rcases List.mem_cons.mp hq with rfl | inRest
@@ -360,14 +351,14 @@ private theorem checked_queries (sums : Nat → Nat) (queries : List SliceQuery)
       subst c
       exact ⟨hs, hh⟩
 
-private def checkRange (sums : Nat → Nat) (target low high : Nat) : Bool :=
+private def checkRange (cuts : Cuts) (sums : Nat → Nat) (target low high : Nat) : Bool :=
   let first := low / sectionSize
   let last := (high-1) / sectionSize
-  (List.range' first (last+1-first)).all (fun n => checkSection sums n target low high)
+  (List.range' first (last+1-first)).all (fun n => checkSection cuts sums n target low high)
 
-private theorem checked_range_excludes {sums : Nat → Nat}
+private theorem checked_range_excludes {cuts : Cuts} {sums : Nat → Nat}
     (mono : Monotone sums) {target low high start ending : Nat}
-    (checked : checkRange sums target low high = true)
+    (checked : checkRange cuts sums target low high = true)
     (size : target ≤ halo)
     (hstart : start ≤ 155724) (hend : ending ≤ 155724)
     (lo : low ≤ sums start) (hi : sums start < high)
@@ -395,15 +386,15 @@ private def wellFormed (f sums : Nat → Nat) (j : Nat) : Bool :=
   decide (0 < d ∧ d ≤ j ∧ 0 < target ∧ target ≤ halo ∧
     sums start + target ≤ sums j ∧ sums start < sums (start+1))
 
-private def transitionOK (f sums : Nat → Nat) (j : Nat) : Bool :=
+private def transitionOK (cuts : Cuts) (f sums : Nat → Nat) (j : Nat) : Bool :=
   let target := f j
   let start := j - f (j+1)
-  wellFormed f sums j && directQuery sums (hitQuery f sums j) &&
-    checkRange sums target (sums start + 1) (sums j - target + 1)
+  wellFormed f sums j && directQuery cuts sums (hitQuery f sums j) &&
+    checkRange cuts sums target (sums start + 1) (sums j - target + 1)
 
-private theorem checked_transition {f sums : Nat → Nat} {j : Nat}
+private theorem checked_transition {cuts : Cuts} {f sums : Nat → Nat} {j : Nat}
     (mono : Monotone sums) (step : sums (j+1) = sums j + f j)
-    (bounded : j ≤ 155724) (checked : transitionOK f sums j = true) :
+    (bounded : j ≤ 155724) (checked : transitionOK cuts f sums j = true) :
     0 < f (j+1) ∧ f (j+1) ≤ j ∧ ValidOffset f sums j (f (j+1)) ∧
       ∀ i, 0 < i → i < f (j+1) → ¬ ValidOffset f sums j i := by
   simp only [transitionOK, Bool.and_eq_true] at checked
@@ -469,23 +460,23 @@ private theorem mem_sortQueries (fuel : Nat) (qs : List SliceQuery) (q : SliceQu
     · rfl
     · rw [mem_mergeQueries, ih, ih, ← List.mem_append, List.take_append_drop]
 
-private def checkBatch (f sums : Nat → Nat) (start count : Nat) : Bool :=
+private def checkBatch (cuts : Cuts) (f sums : Nat → Nat) (start count : Nat) : Bool :=
   let indices := List.range' start count
   indices.all (wellFormed f sums) &&
-    checkQueries (prepareFast f sums) (sortQueries 32 (indices.flatMap (queriesFor f sums))) none
+    checkQueries (prepareFast cuts f sums) (sortQueries 32 (indices.flatMap (queriesFor f sums))) none
 
-private theorem batch_checks {f sums : Nat → Nat} {start count j : Nat}
+private theorem batch_checks {cuts : Cuts} {f sums : Nat → Nat} {start count j : Nat}
     (steps : ∀ i, sums (i+1) = sums i + f i)
-    (checked : checkBatch f sums start count = true)
+    (checked : checkBatch cuts f sums start count = true)
     (member : j ∈ List.range' start count) :
-    transitionOK f sums j = true := by
+    transitionOK cuts f sums j = true := by
   let indices := List.range' start count
   obtain ⟨witnesses, slices⟩ := Bool.and_eq_true_iff.mp checked
-  rw [prepareFast_eq f sums steps] at slices
+  rw [prepareFast_eq cuts f sums steps] at slices
   have witness := List.all_eq_true.mp witnesses j member
   have covers (q : SliceQuery) (hq : q ∈ queriesFor f sums j) :
-      directQuery sums q = true := by
-    apply checked_queries sums _ none (by simp) slices q
+      directQuery cuts sums q = true := by
+    apply checked_queries cuts sums _ none (by simp) slices q
     exact (mem_sortQueries ..).mpr (List.mem_flatMap.mpr ⟨j, member, hq⟩)
   have hit := covers (hitQuery f sums j) (List.mem_cons_self)
   refine Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨witness, hit⟩,

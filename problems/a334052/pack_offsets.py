@@ -2,11 +2,17 @@
 """Emit the Lean block table for the offsets printed by screen.cpp."""
 
 import argparse
+from bisect import bisect_left
+from itertools import accumulate
 from pathlib import Path
 
 BLOCK_SIZE = 64
 GROUP_SIZE = 32
 BASE_WIDTH = 27
+SECTION_SIZE = 262144
+HALO = 16384
+CUT_WIDTH = 18
+CUTS_PER_WORD = 16
 
 
 def blocks(values):
@@ -21,6 +27,25 @@ def blocks(values):
             packed |= term << (4 + BASE_WIDTH + width * i)
         base += sum(terms)
         yield packed
+
+
+def section_words(values):
+    sums = list(accumulate(values, initial=0))
+    if len(sums) >= 1 << CUT_WIDTH:
+        raise ValueError(f"Too many prefix sums for the {CUT_WIDTH}-bit encoding")
+    word = 0
+    count = 0
+    for base in range(0, sums[-1] + 1, SECTION_SIZE):
+        first = bisect_left(sums, base)
+        stop = bisect_left(sums, base + SECTION_SIZE + HALO, lo=first)
+        word |= (first | (stop << CUT_WIDTH)) << (2 * CUT_WIDTH * count)
+        count += 1
+        if count == CUTS_PER_WORD:
+            yield word
+            word = 0
+            count = 0
+    if count:
+        yield word
 
 
 def main():
@@ -43,6 +68,10 @@ def main():
         for block in packed[start : start + GROUP_SIZE]:
             print(f"    {block:#x},")
         print("  ],")
+    print("]")
+    print("private def packedCuts : Array Nat := #[")
+    for word in section_words(values):
+        print(f"  {word:#x},")
     print("]")
 
 
