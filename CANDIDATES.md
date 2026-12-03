@@ -8,7 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| *(empty)* | | | | |
+| A103959 R1.H1 | Bounded prime-product witnesses for the first 3,000 primes | 2026-12-03 08:31 | One prime-rank cutoff and a shared witness table. [Screen](problems/a103959/README.md) | One generated file, subject to the primality benchmark |
 
 ## Leads to screen
 
