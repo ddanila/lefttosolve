@@ -313,6 +313,90 @@ end OMA.R_oeis_a381616_R1_H1_R1
 """
 
 
+
+def generate_indexed_snapshot(depth, limit, target, block_depth):
+    """Check a packed queue snapshot conditional on the corresponding prefix profile."""
+    history, queues, _, _ = snapshot_at(depth, limit, target)
+    marks, _ = encode_prefix_marks(history)
+    cutoff = max(value for _, value in marks)
+    yield from generate_history_index(depth, limit, target, 32)
+    yield '\n' + Path(__file__).with_name('packed.lean.in').read_text() + '\n'
+    yield f"""
+def indexedCheck (lane : ResidueLane) (i due : ℕ) : Bool :=
+  checkSavedDeadline indexedPrefix.length (verifiedIndex.contains {depth + 1})
+    (lastAt {depth + 1} verifiedIndex.lastPositions) Nat.primeFactorsList (lane.value i) due
+"""
+    def emit_guard(tree, depth, start, lane, name):
+        options = 'set_option maxHeartbeats 0 in\nset_option maxRecDepth 100000 in\n'
+        if depth <= 10 or tree.left is None:
+            code = snapshot_tree(tree, depth, block_depth, True)
+            proof = 'by decide +kernel'
+        else:
+            left, right = name+'L', name+'R'
+            yield from emit_guard(tree.left, depth - 1, start, lane, left)
+            yield from emit_guard(tree.right, depth - 1, start + (1 << (depth - 1)), lane, right)
+            code = f'.split {tree.least} queue_{left} queue_{right}'
+            proof = f'PackedDeadlineTree.checkLeaves_split rfl guard_{left} guard_{right}'
+        yield options + f'def queue_{name} : PackedDeadlineTree := {code}\n'
+        yield options + f'theorem guard_{name} : queue_{name}.checkLeaves (indexedCheck .{lane}) {depth} {start} = true := {proof}\n'
+    for tree, field, lane in zip(queues, ('evens', 'oddMultiples', 'coprime'),
+                                 ('even', 'oddMultipleOfThree', 'coprimeToSix')):
+        yield from emit_guard(tree, depth, 0, lane, field)
+    yield """
+def snapshotQueues : PackedLaneTrees := ⟨queue_evens, queue_oddMultiples, queue_coprime⟩
+def indexedSnapshot : PackedLaneState :=
+  ⟨indexedPrefix, snapshotQueues, .plain verifiedIndex.lastPositions⟩
+"""
+    yield f"""
+theorem indexedChecks (lane : ResidueLane) :
+    (indexedSnapshot.expand.queues.get lane).checkLeaves (indexedCheck lane) {depth} 0 = true := by
+  cases lane
+  · exact PackedDeadlineTree.checkLeaves_expand _ _ _ _ ▸ guard_evens
+  · exact PackedDeadlineTree.checkLeaves_expand _ _ _ _ ▸ guard_oddMultiples
+  · exact PackedDeadlineTree.checkLeaves_expand _ _ _ _ ▸ guard_coprime
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+theorem indexedBounds : ∀ m ∈ indexedPrefix, 0 < m ∧ m ≤ 2 ^ {depth + 1} := by
+  have check : indexedPrefix.all (fun m => decide (0 < m ∧ m ≤ 2 ^ {depth + 1})) = true := by
+    decide +kernel
+  exact fun m hm => of_decide_eq_true (List.all_eq_true.mp check m hm)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+theorem indexedProtected :
+    savedQueuesProtected {depth} {limit} indexedPrefix snapshotQueues.expand = true := by
+  decide +kernel
+
+theorem indexedSnapshotSound (history : indexedPrefix = OMA.S_oeis_a381616.build {target})
+    (large : ∀ m ∈ indexedPrefix, {cutoff} < m → m.Prime) :
+    indexedSnapshot.expand.Sound {depth} {limit} {target} :=
+  LaneReplayState.sound_of_saved_index history indexedBounds (fun _ => factors_primeFactorsList)
+    (fun m mem pos => historyFactors_spec pos (large m mem))
+    verifiedIndex_eq rfl indexedChecks indexedProtected
+
+#print axioms indexedSnapshotSound
+"""
+    yield from generate_prefix_check(depth, limit, target, 1024, indexed=True)
+    yield f"""
+theorem prefixMarkBound (i m : ℕ) (mark : prefixTable.lookup i = some m) : m ≤ {cutoff} := by
+  obtain ⟨before, after, eq, _⟩ := List.lookup_eq_some_iff.mp mark
+  have mem : (i, m) ∈ prefixTable := by rw [eq]; simp
+  have bound : prefixTable.all (fun e => decide (e.2 ≤ {cutoff})) = true := by decide +kernel
+  exact of_decide_eq_true (List.all_eq_true.mp bound _ mem)
+
+theorem packedProfileSnapshotSound (profile : PrefixProfile (fun i => packedTable.lookup i) {target}) :
+    indexedSnapshot.expand.Sound {depth} {limit} {target} := by
+  have trace : PrefixTrace (fun i => prefixTable.lookup i) {target} indexedPrefix := by
+    simpa only [proposedTerms0, List.reverse_reverse] using prefixTrace
+  have eq : indexedPrefix = build {target} := by
+    symm
+    simpa only [proposedTerms0, List.reverse_reverse] using fromPackedProfile profile
+  exact indexedSnapshotSound eq (trace.large_prime prefixMarkBound)
+
+#print axioms packedProfileSnapshotSound
+"""
+
 def generate_prime_table(bound, chunk):
     """Emit an independently checked prime pool, with one kernel check per interval."""
     basis_bound = isqrt(bound)
@@ -360,16 +444,19 @@ theorem verifiedPrimePool : PrimePool {bound} [] verifiedPrimes :=
 """
 
 
-def generate_prefix_check(depth, limit, target, chunk):
+def generate_prefix_check(depth, limit, target, chunk, indexed=False):
     history, _, _, _ = snapshot_at(depth, limit, target)
     marks, packed = encode_prefix_marks(history)
     yield from generate_prime_table(max(history), chunk)
     yield '\nopen OMA.S_oeis_a381616\n'
-    prior = '[]'
-    for i, start in reversed(list(enumerate(range(0, target, 128)))):
-        values = ' :: '.join(map(str, history[start:start + 128]))
-        yield f'def proposedTerms{i} : List ℕ := {values} :: {prior}\n'
-        prior = f'proposedTerms{i}'
+    if indexed:
+        yield 'def proposedTerms0 := indexedPrefix.reverse\n'
+    else:
+        prior = '[]'
+        for i, start in reversed(list(enumerate(range(0, target, 128)))):
+            values = ' :: '.join(map(str, history[start:start + 128]))
+            yield f'def proposedTerms{i} : List ℕ := {values} :: {prior}\n'
+            prior = f'proposedTerms{i}'
     rows = ', '.join(f'({i}, {m})' for i, m in marks)
     yield f"""
 def prefixTable : List (ℕ × ℕ) := [{rows}]
@@ -614,6 +701,7 @@ if __name__ == '__main__':
     mode.add_argument('--verify-prefix', type=int, help='certify a history conditional on its compact profile')
     mode.add_argument('--prefix-reduction', type=int, help='emit the conditional H1 split at this term')
     mode.add_argument('--prime-table', type=int, help='certify all primes up to this bound')
+    mode.add_argument('--indexed-snapshot', type=int, help='certify packed queues from the compact prefix profile')
     mode.add_argument('--snapshot', type=int, help='emit the residue-queue state at this term')
     parser.add_argument('--packed-runtime', action='store_true', help='keep saved blocks encoded during replay')
     parser.add_argument('--block-depth', type=int, default=8, help='maximum packed snapshot subtree depth')
@@ -636,6 +724,8 @@ if __name__ == '__main__':
         parser.error('--prime-table requires a nonnegative bound and positive chunk size')
     if args.packed_runtime and args.snapshot is None:
         parser.error('--packed-runtime requires --snapshot')
+    if args.indexed_snapshot is not None and (not 0 < args.indexed_snapshot <= args.limit or args.block_depth < 0):
+        parser.error('--indexed-snapshot requires a positive index within the limit and a nonnegative block depth')
     if args.snapshot is not None and (not 0 <= args.snapshot <= args.limit or args.block_depth < 0):
         parser.error('--snapshot requires an index within the replay limit and a nonnegative block depth')
     if args.witnesses and not args.computed:
@@ -657,6 +747,8 @@ if __name__ == '__main__':
             stream.writelines(generate_prefix_check(args.depth, args.limit, args.verify_prefix, args.chunk))
         elif args.prime_table is not None:
             stream.writelines(generate_prime_table(args.prime_table, args.chunk))
+        elif args.indexed_snapshot is not None:
+            stream.writelines(generate_indexed_snapshot(args.depth, args.limit, args.indexed_snapshot, args.block_depth))
         elif args.snapshot is not None:
             stream.writelines(generate_snapshot(args.depth, args.limit, args.snapshot, args.block_depth, args.packed_runtime))
         elif args.computed:

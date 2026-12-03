@@ -355,8 +355,7 @@ The kernel checked 512 terms in 32-term blocks in 28.63 seconds.
 The complete 219,982-byte index run failed at the recursion limit after
 312.47 seconds and about 11,972,580 KiB peak RSS. The next generator
 gives each computed index an explicit `HistoryIndex` type before using
-it in the following block. The 228,043-byte check is running as
-`lts-a381616-prefix-index-named.service`.
+it in the following block. The 228,043-byte replacement check completed successfully.
 
 Direct call-by-value normalization of a 50-action continuation from
 the packed term-6,000 snapshot exceeded the tactic step limit in
@@ -386,9 +385,8 @@ advance from term 6,000 to term 6,115.
 Packed leaf checks agree with the expanded tree checks, and the
 proof for a join takes the two child checks and the cached minimum
 equality. Lean checked the term-25 coprime lane in 13.91 seconds at
-6,777,564 KiB peak RSS. The full term-6,000 coprime guard is running
-against a separate packed used-value tree. Its connection to the
-verified history index still needs a proof.
+6,777,564 KiB peak RSS. The first full term-6,000 coprime guard used a separate packed
+used-value tree and exceeded the memory cap.
 
 A numeric replay through term 12,110 using additional residue lanes
 matched every term. Three lanes (cutoffs 2 and 3) took 50,579
@@ -396,3 +394,21 @@ candidate actions. Adding cutoff 5 took 39,200, adding 5 and 7 took
 32,831, and adding 5, 7 and 11 took 29,445. Each added lane requires
 its own head search, so the action counts alone do not measure Lean
 runtime.
+
+The named 6,000-term history index passed in 788.43 seconds with
+12,742,036 KiB peak RSS under the capped wrapper. The standalone
+`PackedFullCoprimeGuard.lean` command, run with
+`timeout 1800 bash .git/a335319-check/run-modules.sh --root="$d" "$d/PackedFullCoprimeGuard.lean"`,
+was killed at the 7 GiB cgroup cap after 151.18 seconds. The
+392,389-byte file peaked at 13,304,000 KiB process RSS including shared
+mappings. The next guard check splits the queues into subtrees and
+uses the checked history index for membership and last positions.
+
+The `--indexed-snapshot 6000 --depth 16 --block-depth 7` mode
+generates the checked index, splits the queue checks at subtree
+boundaries, and reconstructs the indexed history from the compact
+profile. The term-25 end-to-end conditional proof passed in 15.45
+seconds at 6,817,780 KiB peak RSS using only the standard Lean axioms.
+The term-6,000 assembly uses 442,478 source bytes. The capped run
+`lts-a381616-integrated-indexed-6000.service` checks that assembly
+with a 50-action continuation appended.

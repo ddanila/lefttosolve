@@ -1341,6 +1341,28 @@ theorem indexHistory_sound {depth : ℕ} {factor : ℕ → List ℕ} {history : 
       · simpa only [markFactors, List.contains_iff_mem, List.mem_singleton, if_neg eq,
           List.mem_cons, or_iff_right eq, List.not_mem_nil, if_false, HistoryIndex.contains] using usedValid a
 
+theorem LaneReplayState.sound_of_saved_index {depth limit n : ℕ} {state : LaneReplayState}
+    {factor historyFactor : ℕ → List ℕ} {index : HistoryIndex}
+    (history : state.history = build n)
+    (bounds : ∀ m ∈ state.history, 0 < m ∧ m ≤ 2 ^ (depth + 1))
+    (factors : ∀ m, 0 < m → Factors m (factor m))
+    (historyFactors : ∀ m ∈ state.history, 0 < m → Factors m (historyFactor m))
+    (indexEq : indexHistory (depth + 1) historyFactor state.history = index)
+    (lastEq : state.lastPositions = index.lastPositions)
+    (checks : ∀ lane, (state.queues.get lane).checkLeaves
+      (fun i d => checkSavedDeadline state.history.length
+        (index.contains (depth + 1))
+        (lastAt (depth + 1) state.lastPositions) factor (lane.value i) d) depth 0 = true)
+    (checkedUsed : savedQueuesProtected depth limit state.history state.queues = true) :
+    state.Sound depth limit n := by
+  have indexSound := indexHistory_sound bounds historyFactors
+  rw [indexEq] at indexSound
+  obtain ⟨_, lastValid, usedValid⟩ := indexSound
+  have indexed : LastFactors state.history (lastAt (depth + 1) state.lastPositions) := by
+    simpa only [lastEq] using lastValid
+  exact ⟨history, LaneValid.of_saved (fun k => (usedValid k).mp) indexed factors checks checkedUsed,
+    indexed⟩
+
 theorem LaneReplayState.sound_of_saved {depth limit n : ℕ} {state : LaneReplayState}
     {factor : ℕ → List ℕ}
     (history : state.history = build n)
@@ -1352,12 +1374,8 @@ theorem LaneReplayState.sound_of_saved {depth limit n : ℕ} {state : LaneReplay
         ((indexHistory (depth + 1) factor state.history).contains (depth + 1))
         (lastAt (depth + 1) state.lastPositions) factor (lane.value i) d) depth 0 = true)
     (checkedUsed : savedQueuesProtected depth limit state.history state.queues = true) :
-    state.Sound depth limit n := by
-  obtain ⟨_, lastValid, usedValid⟩ := indexHistory_sound bounds (fun m _ => factors m)
-  have indexed : LastFactors state.history (lastAt (depth + 1) state.lastPositions) := by
-    simpa only [lastEq] using lastValid
-  exact ⟨history, LaneValid.of_saved (fun k => (usedValid k).mp) indexed factors checks checkedUsed,
-    indexed⟩
+    state.Sound depth limit n :=
+  sound_of_saved_index history bounds factors (fun m _ => factors m) rfl lastEq checks checkedUsed
 
 theorem factors_primeFactorsList {m : ℕ} (hm : 0 < m) : Factors m m.primeFactorsList :=
   ⟨Nat.prod_primeFactorsList hm.ne', fun _ => Nat.prime_of_mem_primeFactorsList⟩
