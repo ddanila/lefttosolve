@@ -53,7 +53,7 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 
 ## In progress
 
-No active proof implementation.
+- **A259915 R1.H1 — certify the finite square-value witnesses.** Started: 2026-12-03 07:40 UTC. Box ends: 2026-12-04 07:40 UTC. Half-time answer: pending. [Notes](problems/a259915/README.md).
 
 Use this form for the one problem in progress:
 
