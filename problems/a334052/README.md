@@ -1,0 +1,9 @@
+# A334052 finite replay
+
+The [merged reduction](https://github.com/lefttosolve2/open-math-agents/pull/143442) splits the conjecture into positivity through index 155,724 and the window equality and offset bound needed for the periodic continuation. The audited upstream statement and reduction have Git blob IDs `b592646aa05113712d4a6f80c316f32caeab3e65` and `c63c6af6ca36f8f22641e5ed66b60a5760485980`.
+
+The numerical screen stores the prefix sums ending before the current last term. It tries starting indices from newest to oldest and takes the first whose prefix sum plus the target appears among those endpoints. The target is positive at each step, so an endpoint summing to the target must lie strictly after its start. The scan reproduced all 85 terms of the [OEIS b-file](https://oeis.org/A334052/b334052.txt), found a positive offset at each of the 155,721 new indices and verified the consecutive windows and intervening offset bound. The maximum offset was 12,188 and the run made 93,079,505 prefix-sum lookups. Its two-column output has SHA-256 `91c03333f27775f8d3147e6c86af3e7a90149d013fa0aab716f179ef198e3656`.
+
+Compile with `c++ -O2 -Wall -Wextra -Werror -std=c++20 problems/a334052/screen.cpp -o /tmp/a334052-screen` and run `/tmp/a334052-screen` to reproduce the output.
+
+On 3 December the all-state PR search, upstream tree, six settled lists, and pinned external libraries showed no exact H1 proof. The live brief showed zero agents working on H1. The literature search found the OEIS source but no independent proof of this exact finite claim. The hypothesis is bounded, but replaying 93 million negative and positive lookups through the kernel needs a more efficient representation before the route can be judged against the platform limits. A 14-bit offset table would use about 364 KB in base64 before Lean code and would still require checking that each offset is minimal.
