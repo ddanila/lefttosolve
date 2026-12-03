@@ -3250,14 +3250,18 @@ theorem restrictedRound_sound (store : Store) (advanceLive : Bool)
       (List.any_congr rfl fun chosen =>
         liveSound.growth.pullMeaning ready.closed 10 reset resetValid chosen s)
 
-def restrictedRounds : List Bool → ℕ → ℕ → ℕ →
+/-- Replay a schedule using any round implementation with the prescribed semantics. -/
+def restrictedRoundsWith (step : Bool → ℕ → ℕ → ℕ →
+    StateM Store (Option (ℕ × ℕ × ℕ))) : List Bool → ℕ → ℕ → ℕ →
     StateM Store (Option (ℕ × ℕ × ℕ))
   | [], domain, live, reset => pure (some (domain, live, reset))
   | advanceLive :: rest, domain, live, reset => fun store =>
-    let step := (restrictedRound advanceLive domain live reset).run store
-    match step.1 with
-    | none => (none, step.2)
-    | some (d, l, r) => (restrictedRounds rest d l r).run step.2
+    let result := (step advanceLive domain live reset).run store
+    match result.1 with
+    | none => (none, result.2)
+    | some (d, l, r) => (restrictedRoundsWith step rest d l r).run result.2
+
+def restrictedRounds := restrictedRoundsWith restrictedRound
 
 structure LevelsAt (store : Store) (domain live reset : ℕ)
     (reachable liveSet resetSet : Context → Prop) : Prop where
@@ -3269,15 +3273,30 @@ structure LevelsAt (store : Store) (domain live reset : ℕ)
   liveEval : ∀ s : Context, store.tables.eval live s = true ↔ liveSet s
   resetEval : ∀ s : Context, store.tables.eval reset s = true ↔ resetSet s
 
-attribute [local irreducible] restrictedRound
+def RestrictedRoundSound
+    (step : Bool → ℕ → ℕ → ℕ → StateM Store (Option (ℕ × ℕ × ℕ))) : Prop :=
+  ∀ (store : Store) (advanceLive : Bool) (domain live reset d l r : ℕ),
+    store.Ready SetOp.union.memoSpec →
+    domain ≤ store.tables.maxRef 10 → live ≤ store.tables.maxRef 10 →
+    reset ≤ store.tables.maxRef 10 →
+    ((step advanceLive domain live reset).run store).1 = some (d, l, r) →
+    let next := ((step advanceLive domain live reset).run store).2
+    next.Ready SetOp.union.memoSpec ∧
+      d ≤ next.tables.maxRef 10 ∧ l ≤ next.tables.maxRef 10 ∧ r ≤ next.tables.maxRef 10 ∧
+      (∀ s : Context, next.tables.eval d s = store.tables.eval domain s) ∧
+      (∀ s : Context, next.tables.eval l s =
+        if advanceLive then predecessorMeaning store.tables domain live s else store.tables.eval live s) ∧
+      (∀ s : Context, next.tables.eval r s = resetStepMeaning store.tables domain reset s)
 
-theorem restrictedRounds_sound (rounds : List Bool) (store : Store)
+theorem restrictedRoundsWith_sound
+    (roundStep : Bool → ℕ → ℕ → ℕ → StateM Store (Option (ℕ × ℕ × ℕ)))
+    (stepSound : RestrictedRoundSound roundStep) (rounds : List Bool) (store : Store)
     (domain live reset d l r : ℕ) {reachable liveBase resetBase : Context → Prop}
     (m n : ℕ)
     (start : LevelsAt store domain live reset reachable
       (levelMeaning false reachable liveBase m) (levelMeaning true reachable resetBase n))
-    (pass : ((restrictedRounds rounds domain live reset).run store).1 = some (d, l, r)) :
-    LevelsAt ((restrictedRounds rounds domain live reset).run store).2 d l r reachable
+    (pass : ((restrictedRoundsWith roundStep rounds domain live reset).run store).1 = some (d, l, r)) :
+    LevelsAt ((restrictedRoundsWith roundStep rounds domain live reset).run store).2 d l r reachable
       (levelMeaning false reachable liveBase (m + rounds.count true))
       (levelMeaning true reachable resetBase (n + rounds.length)) := by
   induction rounds generalizing store domain live reset m n with
@@ -3285,14 +3304,14 @@ theorem restrictedRounds_sound (rounds : List Bool) (store : Store)
     change some (domain, live, reset) = some (d, l, r) at pass
     simp only [Option.some.injEq, Prod.mk.injEq] at pass
     obtain ⟨rfl, rfl, rfl⟩ := pass
-    have same : ((restrictedRounds [] domain live reset).run store).2 = store := rfl
+    have same : ((restrictedRoundsWith roundStep [] domain live reset).run store).2 = store := rfl
     rw [same]
     simpa only [List.count_nil, List.length_nil, Nat.add_zero] using start
   | cons advanceLive rest ih =>
-    simp only [restrictedRounds, StateT.run] at pass ⊢
-    have sound := restrictedRound_sound store advanceLive domain live reset
+    simp only [restrictedRoundsWith, StateT.run] at pass ⊢
+    have sound := stepSound store advanceLive domain live reset
     simp only [StateT.run] at sound
-    generalize (restrictedRound advanceLive domain live reset) store = step at pass ⊢ sound
+    generalize (roundStep advanceLive domain live reset) store = step at pass ⊢ sound
     obtain ⟨outcome, next⟩ := step
     cases outcome with
     | none => contradiction
@@ -3320,7 +3339,40 @@ theorem restrictedRounds_sound (rounds : List Bool) (store : Store)
       simp only [liveLength, resetLength] at result
       exact result
 
-attribute [local irreducible] restrictedRounds
+theorem restrictedRoundsWith_inclusion
+    (roundStep : Bool → ℕ → ℕ → ℕ → StateM Store (Option (ℕ × ℕ × ℕ)))
+    (stepSound : RestrictedRoundSound roundStep) (store : Store) (domain live reset d l r : ℕ)
+    {reachable : Context → Prop}
+    (start : LevelsAt store domain live reset reachable reachable (· = zeroFields 10))
+    (pass : ((restrictedRoundsWith roundStep (List.replicate 10 true ++ List.replicate 15 false)
+      domain live reset).run store).1 = some (d, l, r))
+    (empty : ((apply .difference l r).run
+      ((restrictedRoundsWith roundStep (List.replicate 10 true ++ List.replicate 15 false)
+        domain live reset).run store).2).1 = 0) :
+    ∀ state, levelMeaning false reachable reachable 10 state →
+      levelMeaning true reachable (· = zeroFields 10) 25 state := by
+  let schedule := List.replicate 10 true ++ List.replicate 15 false
+  let result := (restrictedRoundsWith roundStep schedule domain live reset).run store
+  have final := restrictedRoundsWith_sound roundStep stepSound schedule store domain live reset d l r 0 0 start pass
+  have count : 0 + schedule.count true = 10 := by decide
+  have length : 0 + schedule.length = 25 := by decide
+  rw [count, length] at final
+  have diff := apply_sound .difference l r result.2 final.ready.layers final.ready.indices
+    final.ready.indexSound final.ready.closed final.liveValid final.resetValid
+  intro state member
+  exact (final.resetEval state).mp (difference_zero_imp diff empty state
+    ((final.liveEval state).mpr member))
+
+theorem restrictedRounds_sound (rounds : List Bool) (store : Store)
+    (domain live reset d l r : ℕ) {reachable liveBase resetBase : Context → Prop}
+    (m n : ℕ)
+    (start : LevelsAt store domain live reset reachable
+      (levelMeaning false reachable liveBase m) (levelMeaning true reachable resetBase n))
+    (pass : ((restrictedRounds rounds domain live reset).run store).1 = some (d, l, r)) :
+    LevelsAt ((restrictedRounds rounds domain live reset).run store).2 d l r reachable
+      (levelMeaning false reachable liveBase (m + rounds.count true))
+      (levelMeaning true reachable resetBase (n + rounds.length)) :=
+  restrictedRoundsWith_sound restrictedRound restrictedRound_sound rounds store domain live reset d l r m n start pass
 
 theorem restrictedRounds_inclusion (store : Store) (domain live reset d l r : ℕ)
     {reachable : Context → Prop}
@@ -3331,18 +3383,10 @@ theorem restrictedRounds_inclusion (store : Store) (domain live reset d l r : �
       ((restrictedRounds (List.replicate 10 true ++ List.replicate 15 false)
         domain live reset).run store).2).1 = 0) :
     ∀ state, levelMeaning false reachable reachable 10 state →
-      levelMeaning true reachable (· = zeroFields 10) 25 state := by
-  let schedule := List.replicate 10 true ++ List.replicate 15 false
-  let result := (restrictedRounds schedule domain live reset).run store
-  have final := restrictedRounds_sound schedule store domain live reset d l r 0 0 start pass
-  have count : 0 + schedule.count true = 10 := by decide
-  have length : 0 + schedule.length = 25 := by decide
-  rw [count, length] at final
-  have diff := apply_sound .difference l r result.2 final.ready.layers final.ready.indices
-    final.ready.indexSound final.ready.closed final.liveValid final.resetValid
-  intro state member
-  exact (final.resetEval state).mp (difference_zero_imp diff empty state
-    ((final.liveEval state).mpr member))
+      levelMeaning true reachable (· = zeroFields 10) 25 state :=
+  restrictedRoundsWith_inclusion restrictedRound restrictedRound_sound store domain live reset d l r start pass empty
+
+attribute [local irreducible] restrictedRound restrictedRounds
 
 def verifyRestrictedStart (reachable : ℕ) : StateM Store (Option ℕ) := fun store =>
   let allStates := (seed false 10).run store
@@ -3438,12 +3482,13 @@ theorem verifyRestrictedStart_sound (store : Store) (reachable resetId : ℕ)
       ((throughOutside.eval ready.closed 10 reachable rootValid source).trans member)
     exact (throughOutside.eval ready.closed 10 reachable rootValid dest).symm.trans result
 
-def finishRestricted (domain initialReset : ℕ) : StateM Store Bool := fun store =>
+def finishRestrictedWith
+    (roundStep : Bool → ℕ → ℕ → ℕ → StateM Store (Option (ℕ × ℕ × ℕ))) (domain initialReset : ℕ) : StateM Store Bool := fun store =>
   let compact := (compactRound domain domain initialReset).run store
   match compact.1 with
   | none => (false, compact.2)
   | some (d, l, r) =>
-    let rounds := (restrictedRounds (List.replicate 10 true ++ List.replicate 15 false)
+    let rounds := (restrictedRoundsWith roundStep (List.replicate 10 true ++ List.replicate 15 false)
       d l r).run compact.2
     match rounds.1 with
     | none => (false, rounds.2)
@@ -3452,22 +3497,25 @@ def finishRestricted (domain initialReset : ℕ) : StateM Store Bool := fun stor
       (diff.1 == 0, diff.2)
 
 /-- Replay the bounded reset certificate with restricted preimages and compaction. -/
-def verifyRestricted (domain : ℕ) : StateM Store Bool := fun store =>
+def verifyRestrictedWith
+    (roundStep : Bool → ℕ → ℕ → ℕ → StateM Store (Option (ℕ × ℕ × ℕ))) (domain : ℕ) : StateM Store Bool := fun store =>
   let start := (verifyRestrictedStart domain).run store
   match start.1 with
   | none => (false, start.2)
-  | some initialReset => (finishRestricted domain initialReset).run start.2
+  | some initialReset => (finishRestrictedWith roundStep domain initialReset).run start.2
 
-private theorem finishRestricted_sound (store : Store) (domain initialReset : ℕ)
+private theorem finishRestrictedWith_sound
+    (roundStep : Bool → ℕ → ℕ → ℕ → StateM Store (Option (ℕ × ℕ × ℕ)))
+    (stepSound : RestrictedRoundSound roundStep) (store : Store) (domain initialReset : ℕ)
     (ready : store.Ready SetOp.union.memoSpec)
     (domainValid : domain ≤ store.tables.maxRef 10)
     (resetValid : initialReset ≤ store.tables.maxRef 10)
     (resetEval : ∀ s : Context, store.tables.eval initialReset s = seedMeaning true 10 s)
-    (accepted : ((finishRestricted domain initialReset).run store).1 = true) :
+    (accepted : ((finishRestrictedWith roundStep domain initialReset).run store).1 = true) :
     ∀ state, levelMeaning false (fun s => store.tables.eval domain s = true)
       (fun s => store.tables.eval domain s = true) 10 state →
       levelMeaning true (fun s => store.tables.eval domain s = true) (· = zeroFields 10) 25 state := by
-  simp only [finishRestricted, StateT.run] at accepted
+  simp only [finishRestrictedWith, StateT.run] at accepted
   have sound := fun d l r => compactRound_sound store domain domain initialReset d l r
     ready.closed domainValid domainValid resetValid
   simp only [StateT.run] at sound
@@ -3485,9 +3533,9 @@ private theorem finishRestricted_sound (store : Store) (domain initialReset : �
       · rw [de s]
       · rw [le s]
       · rw [re s, resetEval s]; exact seedMeaning_reset 10 s
-    have inclusion := fun d' l' r' => restrictedRounds_inclusion small d l r d' l' r' atStart
+    have inclusion := fun d' l' r' => restrictedRoundsWith_inclusion roundStep stepSound small d l r d' l' r' atStart
     simp only [StateT.run] at inclusion
-    generalize (restrictedRounds (List.replicate 10 true ++ List.replicate 15 false)
+    generalize (restrictedRoundsWith roundStep (List.replicate 10 true ++ List.replicate 15 false)
       d l r) small = final at accepted inclusion
     obtain ⟨roots, finalStore⟩ := final
     cases roots with
@@ -3497,13 +3545,15 @@ private theorem finishRestricted_sound (store : Store) (domain initialReset : �
       dsimp only at accepted
       exact inclusion d' l' r' rfl (beq_iff_eq.mp accepted)
 
-attribute [local irreducible] verifyRestrictedStart finishRestricted
+attribute [local irreducible] verifyRestrictedStart finishRestrictedWith
 
-theorem verifyRestricted_sound (store : Store) (domain : ℕ)
+theorem verifyRestrictedWith_sound
+    (roundStep : Bool → ℕ → ℕ → ℕ → StateM Store (Option (ℕ × ℕ × ℕ)))
+    (stepSound : RestrictedRoundSound roundStep) (store : Store) (domain : ℕ)
     (ready : store.Ready SetOp.union.memoSpec) (valid : domain ≤ store.tables.maxRef 10)
-    (accepted : ((verifyRestricted domain).run store).1 = true) :
+    (accepted : ((verifyRestrictedWith roundStep domain).run store).1 = true) :
     VerifiedReset (fun s => store.tables.eval domain s = true) := by
-  simp only [verifyRestricted, StateT.run] at accepted
+  simp only [verifyRestrictedWith, StateT.run] at accepted
   have initialized := fun reset => verifyRestrictedStart_sound store domain reset ready valid
   simp only [StateT.run] at initialized
   generalize (verifyRestrictedStart domain) store = start at accepted initialized
@@ -3513,7 +3563,7 @@ theorem verifyRestricted_sound (store : Store) (domain : ℕ)
   | some initialReset =>
     obtain ⟨nextReady, growth, domainValid, resetValid, resetEval, member, closed⟩ :=
       initialized initialReset rfl
-    have finish := finishRestricted_sound next domain initialReset nextReady domainValid
+    have finish := finishRestrictedWith_sound roundStep stepSound next domain initialReset nextReady domainValid
       resetValid resetEval accepted
     have agrees (s : Context) :
         next.tables.eval domain s = true ↔ store.tables.eval domain s = true := by
@@ -3521,6 +3571,16 @@ theorem verifyRestricted_sound (store : Store) (domain : ℕ)
     exact ⟨member, closed, fun state live =>
       (levelMeaning_congr true agrees (fun _ => Iff.rfl) 25 state).mp
         (finish state ((levelMeaning_congr false agrees agrees 10 state).mpr live))⟩
+
+def finishRestricted := finishRestrictedWith restrictedRound
+
+def verifyRestricted := verifyRestrictedWith restrictedRound
+
+theorem verifyRestricted_sound (store : Store) (domain : ℕ)
+    (ready : store.Ready SetOp.union.memoSpec) (valid : domain ≤ store.tables.maxRef 10)
+    (accepted : ((verifyRestricted domain).run store).1 = true) :
+    VerifiedReset (fun s => store.tables.eval domain s = true) :=
+  verifyRestrictedWith_sound restrictedRound restrictedRound_sound store domain ready valid accepted
 
 def checkTables (tables : Tables) (root : ℕ) : Bool :=
   if tables.size = 10 ∧ root ≤ tables.maxRef 10 then
@@ -3542,14 +3602,17 @@ theorem checkTables_sound (tables : Tables) (root : ℕ) (pass : checkTables tab
     exact verify_sound store root ready valid.2 pass.2
   · simp [valid] at pass
 
-def checkTablesRestricted (tables : Tables) (root : ℕ) : Bool :=
+def checkTablesRestrictedWith
+    (roundStep : Bool → ℕ → ℕ → ℕ → StateM Store (Option (ℕ × ℕ × ℕ))) (tables : Tables) (root : ℕ) : Bool :=
   if tables.size = 10 ∧ root ≤ tables.maxRef 10 then
-    closedCheck tables && ((verifyRestricted root).run (Store.ofTables tables)).1
+    closedCheck tables && ((verifyRestrictedWith roundStep root).run (Store.ofTables tables)).1
   else false
 
-theorem checkTablesRestricted_sound (tables : Tables) (root : ℕ) (pass : checkTablesRestricted tables root = true) :
+theorem checkTablesRestrictedWith_sound
+    (roundStep : Bool → ℕ → ℕ → ℕ → StateM Store (Option (ℕ × ℕ × ℕ)))
+    (stepSound : RestrictedRoundSound roundStep) (tables : Tables) (root : ℕ) (pass : checkTablesRestrictedWith roundStep tables root = true) :
     VerifiedReset (fun state => tables.eval root state = true) := by
-  unfold checkTablesRestricted at pass
+  unfold checkTablesRestrictedWith at pass
   by_cases valid : tables.size = 10 ∧ root ≤ tables.maxRef 10
   · simp only [if_pos valid, Bool.and_eq_true] at pass
     let store := Store.ofTables tables
@@ -3559,8 +3622,14 @@ theorem checkTablesRestricted_sound (tables : Tables) (root : ℕ) (pass : check
       · simp [store, Store.ofTables, valid.1]
       · intro depth left right result hit
         simp [store, Store.ofTables] at hit
-    exact verifyRestricted_sound store root ready valid.2 pass.2
+    exact verifyRestrictedWith_sound roundStep stepSound store root ready valid.2 pass.2
   · simp [valid] at pass
+
+def checkTablesRestricted := checkTablesRestrictedWith restrictedRound
+
+theorem checkTablesRestricted_sound (tables : Tables) (root : ℕ) (pass : checkTablesRestricted tables root = true) :
+    VerifiedReset (fun state => tables.eval root state = true) :=
+  checkTablesRestrictedWith_sound restrictedRound restrictedRound_sound tables root pass
 
 def check (bytes : ByteArray) : Bool :=
   match decodeCertificate bytes with

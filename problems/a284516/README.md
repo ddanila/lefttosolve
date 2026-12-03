@@ -2718,3 +2718,16 @@ The full-domain digit-zero retry exhausted six million
 `cbv` steps in 105.11 seconds at 4,742,716 KiB RSS. A
 `decide +kernel` trial is measuring the same check without
 the `cbv` reduction trace.
+
+The full-domain `lean -j1 DomainDigitZeroKernel.lean`
+trial with `decide +kernel` hit the 7 GiB memory cap
+after 52 seconds. This rules out that reduction strategy for
+the current single-digit check at the full reachable-domain size.
+
+`checkTablesCompactSweep_sound` connects the per-digit
+compacted round to the whole 25-round certificate verifier.
+The proof shares initialization, closure, level semantics,
+and final inclusion with the original verifier. Lean
+checked the end-to-end soundness theorem using standard
+axioms. The concrete acceptance proof for the reachable
+domain is still open.

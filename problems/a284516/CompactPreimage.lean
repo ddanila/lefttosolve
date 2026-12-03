@@ -345,4 +345,12 @@ theorem compactSweepRound_sound (store : Store) (advanceLive : Bool)
 
 end
 
+/-- Check the complete reset certificate with per-digit compaction. -/
+def checkTablesCompactSweep := checkTablesRestrictedWith compactSweepRound
+
+theorem checkTablesCompactSweep_sound (tables : Tables) (root : ℕ)
+    (pass : checkTablesCompactSweep tables root = true) :
+    VerifiedReset (fun state => tables.eval root state = true) :=
+  checkTablesRestrictedWith_sound compactSweepRound compactSweepRound_sound tables root pass
+
 end DiagramPreimage.Replay
