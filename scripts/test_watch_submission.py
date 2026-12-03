@@ -11,6 +11,37 @@ from watch_submission import (Watcher, is_stale, merger_rejection, pr_outcome, p
 OK = sha(b'expected')
 
 
+class ReductionSubmission(unittest.TestCase):
+    def setUp(self):
+        self.watcher = Watcher.__new__(Watcher)
+        self.watcher.is_reduction = True
+        self.watcher.target = 'oeis-a350400.R1.H1'
+        self.watcher.proof = 'reductions/oeis-a350400.R1.H1.R1.lean'
+        self.watcher.statement, self.watcher.reduction = required_paths(self.watcher.target)
+        self.watcher.proof_src = Mock()
+        self.watcher.proof_src.read_bytes.return_value = b'expected'
+        self.watcher.statement_src = None
+        self.watcher.catalog_problem = False
+        self.watcher.our_len = Mock(return_value=100)
+        self.files = {self.watcher.statement: b'statement'}
+        self.watcher.git_show = self.files.get
+
+    def test_waits_for_the_parent_reduction(self):
+        self.assertEqual(self.watcher.observe()[0], 'waiting_for_reduction')
+        self.files[self.watcher.reduction] = b'parent'
+        self.assertTrue(self.watcher.observe()[0].startswith('ready'))
+
+    def test_refuses_to_replace_an_existing_reduction(self):
+        self.files[self.watcher.proof] = b'other'
+        self.assertEqual(self.watcher.observe()[0], 'reduction_id_taken')
+        self.files[self.watcher.proof] = b'expected'
+        self.assertEqual(self.watcher.observe()[0], 'identical_on_main')
+
+    def test_skips_a_parent_that_already_has_a_proof(self):
+        self.files[f'proofs/{self.watcher.target}.lean'] = b'parent proof'
+        self.assertEqual(self.watcher.observe()[0], 'target_already_proved')
+
+
 class SubmissionRecovery(unittest.TestCase):
     def test_only_a_pull_request_with_the_pushed_head_is_recovered(self):
         watcher = Watcher.__new__(Watcher)

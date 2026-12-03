@@ -122,6 +122,11 @@ class Unfiled(unittest.TestCase):
         self.assertTrue(actions[0].startswith(f'FILE NOW {proof}'))
         self.assertEqual(status.unfiled_actions(plan()), [])
 
+    def test_a_checked_reduction_uses_the_reduction_option(self):
+        reduction = sorted(status.ROOT.glob('reductions/*.lean'))[0].stem
+        text = plan()+f'\n## Checked, not filed\n\n| `{reduction}` | x |\n'
+        self.assertIn(f'--reduction-file reductions/{reduction}.lean', status.unfiled_actions(text)[0])
+
 
 class Refreshes(unittest.TestCase):
     HEALTH = dict(frontier=135445, merge_rate=490.0)

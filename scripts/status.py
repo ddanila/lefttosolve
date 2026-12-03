@@ -336,12 +336,20 @@ FAST_LANE_MINUTES = 60
 
 
 def unfiled_actions(text):
-    """Checked proofs that have no pull request yet: every row of 'Checked, not filed' in PLAN.md."""
+    """Checked submissions that have no pull request yet."""
     rows = re.findall(r'^\| *`?([\w.-]+)`? *\|', section(text, 'Checked, not filed'), re.M)
-    return [f'FILE NOW {name}: its proof is checked and has no pull request, and it loses its place every hour. Run in '
-            f'the background: python3 scripts/watch_submission.py {name} --proof proofs/{name}.lean --run (it retries '
-            'while GitHub returns errors). Delete the row from "Checked, not filed" once the number is in PLAN.md'
-            for name in rows if name != 'Problem' and (ROOT/'proofs'/f'{name}.lean').is_file()]
+    actions = []
+    for name in rows:
+        for kind, directory, option in (('proof', 'proofs', '--proof'),
+                                        ('reduction', 'reductions', '--reduction-file')):
+            path = Path(directory) / f'{name}.lean'
+            if (ROOT / path).is_file():
+                actions.append(f'FILE NOW {name}: its {kind} is checked and has no pull request. Run in '
+                               f'the background: python3 scripts/watch_submission.py {name} {option} {path} --run '
+                               '(it retries while GitHub returns errors). Delete the row from "Checked, not filed" '
+                               'once the number is in PLAN.md')
+                break
+    return actions
 
 
 def unboxed_actions(text, work, hours=3):

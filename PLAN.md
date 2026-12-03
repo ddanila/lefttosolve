@@ -62,6 +62,7 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 | `oeis-a237712.R1.H1` | [`proofs/oeis-a237712.R1.H1.lean`](proofs/oeis-a237712.R1.H1.lean) | reduction #137179 | `oma/oeis-a237712.R1.H1-proof` at `0f7900e120` | [Checker notes](problems/a237712/README.md) |
 | `oeis-a237612.R1.H1` | [`proofs/oeis-a237612.R1.H1.lean`](proofs/oeis-a237612.R1.H1.lean) | reduction #139413 | `oma/oeis-a237612.R1.H1-proof` at `66962b9aa2` | [Checker notes](problems/a237612/README.md) |
 | `oeis-a236442.R1.H1` | [`proofs/oeis-a236442.R1.H1.lean`](proofs/oeis-a236442.R1.H1.lean) | reduction #139135 | Push pending | [Checker notes](problems/a236442/README.md) |
+| `oeis-a350400.R1.H1.R1` | [Four-range reduction](reductions/oeis-a350400.R1.H1.R1.lean) | reduction #141283 | Push pending | Watcher running. The first two range proofs are accepted locally. |
 
 ## In progress
 

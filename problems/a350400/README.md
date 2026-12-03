@@ -109,3 +109,21 @@ both checked files byte for byte.
 | --- | --- | --- | --- |
 | [0–543](../../proofs/oeis-a350400.R1.H1.R1.H1.lean) | 3 min 0.522 s | 5.5 GiB | `a5759a042ffba6047d82941583d32a9ade569f4cbbf7022207d46f8a67a63a25` |
 | [544–735](../../proofs/oeis-a350400.R1.H1.R1.H2.lean) | 2 min 57.837 s | 6.4 GiB | `7fed25d916d04e1fbb27fabeb0b9c170f05d2e09a481ebb3a2733f7876a8a56d` |
+
+With two witnesses per batch, H3 in `part3-small` and H4 in
+`part4-small` still reached 7 GiB. Both used the same capped official
+checker invocation and exited 143 without verdicts. The H3 run took
+2 min 46.885 s in `run-p1124586-i1144021.scope`; H4 took 3 min 7.009 s
+in `run-p1123654-i1131837.scope`.
+
+H3 is now split at 816 and H4 at 944. The two reductions and four
+half-range certificates are under official checks. Generate a half
+with `--part 3` or `--part 4`, followed by `--subpart 1` or `--subpart 2`
+and `--batch-size 2`. The accepted H1 and H2 certificates still
+regenerate byte for byte. The watcher for the first four-range
+reduction is running and will submit through the fork.
+
+The sieve source is adapted from Apache-2.0-licensed `open-math-agents`
+[proof code](https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a350399.R1.H1.lean)
+at Git blob `cad16f5306069164ab2b60f260933a5b385d2cbb`. Its author credit
+is retained in the generated files.

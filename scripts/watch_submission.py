@@ -175,7 +175,9 @@ def pr_title(problem_id, main_len, our_len):
 class Watcher:
     def __init__(self, args):
         self.id = args.id
-        self.proof_src = (ROOT/args.proof).resolve()
+        reduction_file = getattr(args, 'reduction_file', None)
+        self.is_reduction = reduction_file is not None
+        self.proof_src = (ROOT/(reduction_file or args.proof)).resolve()
         self.statement_src = (ROOT/args.statement).resolve() if args.statement else None
         self.body_src = (ROOT/args.body).resolve() if args.body else None
         self.catalog_problem = args.catalog_problem
@@ -185,8 +187,10 @@ class Watcher:
         self.upstream_reference = Path(args.upstream_reference).resolve() if args.upstream_reference else None
         self.days = args.days
         self.statement_pr = args.statement_pr
-        self.proof = f'proofs/{self.id}.lean'
-        self.statement, self.reduction = required_paths(self.id)
+        directory = 'reductions' if self.is_reduction else 'proofs'
+        self.proof = f'{directory}/{self.id}.lean'
+        self.target = self.id.rsplit('.R', 1)[0] if self.is_reduction else self.id
+        self.statement, self.reduction = required_paths(self.target)
         self.state = ROOT/'.oma/watch'/self.id
         self.platform = self.state/'platform'
         fc = Path(args.fc).resolve() if args.fc else ROOT/'.oma/formal-conjectures'
@@ -311,6 +315,11 @@ class Watcher:
         main_proof = self.git_show(self.proof)
         if main_proof is not None and sha(main_proof) == sha(self.proof_src.read_bytes()):
             return 'identical_on_main', {}
+        if self.is_reduction:
+            if main_proof is not None:
+                return 'reduction_id_taken', {}
+            if self.git_show(f'proofs/{self.target}.lean') is not None:
+                return 'target_already_proved', {}
         main_len = self.counted(main_proof.decode('utf-8', 'replace')) if main_proof is not None else None
         ours = self.our_len()
         expected = sha(self.statement_src.read_bytes()) if self.statement_src else None
@@ -385,7 +394,7 @@ class Watcher:
             note += (f'\nShorter replacement: {details["our_len"]} counted characters against '
                      f'{details["main_len"]} on main (tools/prooflen.py).\n')
         return (f'Lease: none\nAgent: {self.env["OMA_AGENT"]}\nModel: {self.env["OMA_MODEL"]}\n\n'
-                f'Problem: https://lefttosolve.com/p/{self.id}\n\n'+text.rstrip()+note)
+                f'Problem: https://lefttosolve.com/p/{self.target}\n\n'+text.rstrip()+note)
 
     def find_created_pr(self, branch, head):
         """Find a PR created even though the create command returned an error."""
@@ -490,14 +499,15 @@ class Watcher:
             self.run(['git', 'fetch', '--no-tags', 'origin', f'refs/heads/{branch}'])
             head = self.run(['git', 'rev-parse', 'FETCH_HEAD']).stdout.strip()
         else:
-            branch = f'oma/{self.id}-proof'
+            kind = 'reduction' if self.is_reduction else 'proof'
+            branch = f'oma/{self.id}-{kind}'
             if self.run(['git', 'ls-remote', '--heads', 'origin', f'refs/heads/{branch}']).stdout.strip():
                 branch += now().strftime('-%m%d%H%M')
             self.run(['git', 'checkout', '--detach', 'upstream/main'])
             (self.platform/self.proof).parent.mkdir(exist_ok=True)
             shutil.copyfile(self.proof_src, self.platform/self.proof)
             self.run(['git', 'add', '--sparse', '--', self.proof])
-            self.run(['git', 'commit', '-m', ('proof: '+title), '--', self.proof])
+            self.run(['git', 'commit', '-m', f'{kind}: {title}', '--', self.proof])
             head = self.run(['git', 'rev-parse', 'HEAD']).stdout.strip()
         upstream = self.run(['git', 'rev-parse', 'upstream/main']).stdout.strip()
         base = upstream
@@ -673,7 +683,9 @@ class Watcher:
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('id', help='platform id, for example oeis-a387171 or oeis-a334502.R1.H2')
-    parser.add_argument('--proof', required=True, help='local proof file, relative to the repository root')
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument('--proof', help='local proof file, relative to the repository root')
+    source.add_argument('--reduction-file', help='local reduction file, relative to the repository root')
     parser.add_argument('--statement', help='local statement; if given, only these exact bytes are accepted on main')
     parser.add_argument('--body', help='pull request text (a leading Markdown heading is dropped)')
     parser.add_argument('--fc', help='formal-conjectures checkout at the pinned commit (default .oma/formal-conjectures)')
@@ -691,6 +703,8 @@ def main():
     mode.add_argument('--run', action='store_true')
     mode.add_argument('--check-only', action='store_true')
     args = parser.parse_args()
+    if args.reduction_file and not re.fullmatch(r'.+\.R\d+', args.id):
+        parser.error('--reduction-file requires a reduction id ending in .R followed by its number')
     if args.file_now:
         parser.error('--file-now is disabled: since 2026-11-30 the platform rejects for good any proof filed '
                      'before its statement or reduction is on main. Use --run alone.')
