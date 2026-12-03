@@ -643,3 +643,11 @@ passed the platform linter from the fetched upstream commit
 linter rather than the copy in the older working branch. GitHub
 returned HTTP 429 when fetching the linter from the newer remote
 head, so that revision still needs checking before submission.
+
+The [draft root reduction pull request](submission/reduction-pr.md)
+describes the actual term-2,000 split. The local
+`.git/a381616-check/submission-sha256.txt` manifest records the
+exact seven reduction files and eight child proof files under
+`.git/a381616-check/packed-short`. All 15 hashes were checked
+against the local submission files. The manifest identifies
+the bytes for verification and filing once the child checks pass.
