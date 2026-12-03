@@ -8,7 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| A257497 R1.H1 | One or two twin-prime and pentagonal representations for each index through 3,000 | 2026-12-03 07:29 | [Exact witness screen](problems/a257497/README.md), finite cardinality bounds and shared prime certificates | Medium |
+| *(empty)* | | | | |
 
 ## Leads to screen
 
