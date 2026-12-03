@@ -8,7 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| *(empty)* | | | | |
+| A247278 R1.H1 | Prime-rank square witnesses for indices 2 through 3,000 | 2026-12-03 08:09 | Reuse the A248044 prime-count method, then identify the requested primes by rank. [Screen](problems/a247278/README.md) | One generated file if the block size and declaration length fit |
 
 ## Leads to screen
 
