@@ -96,5 +96,13 @@ The kernel identified Lean as the killed process in
 The generator also accepts `--row-block 48`. It emits a
 430,542-byte certificate with shorter row checkpoints and the
 same witnesses and prime batches. The default still regenerates
-the original checker input byte for byte. The checker is running
-on the shorter-row version as a memory comparison.
+the original checker input byte for byte. The same checker command
+from `.git/a236442-check/short-rows` also hit 7 GiB. It exited 143
+without a verdict after 3 min 50.891 s in `run-p1015191-i1018009.scope`.
+
+To isolate the allocation, separate Lean runs elaborate the full
+48-row partition checkpoints and all primality batches independently.
+`FullRowsAudit.lean` stops before `primeValues`. `FullPrimesAudit.lean`
+omits the generated partition checkpoints and stops before the witness
+cases. Both use `LEAN_PATH="$d" bash .git/a335319-check/run-modules.sh
+--root="$d" "$d/<audit>.lean"` with `d` set to the A236442 module workspace.
