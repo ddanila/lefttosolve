@@ -154,3 +154,8 @@ Their scope peaks were 751.4, 739.1, and 694.4 MiB. The split generator's
 counter on the others. It preserves the exact earlier output when
 the new option is omitted. An official H4 run is checking the new
 variant.
+
+The paired H2 and H4 official checks also exited 143 at the 7 GiB cap,
+without verdicts. The same checker command ran for 7 minutes 19.948
+seconds on H2 (85,355 bytes) and 7 minutes 22.033 seconds on H4
+(72,878 bytes). The modulo-30 H4 run was still active.
