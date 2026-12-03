@@ -84,3 +84,25 @@ successive-binomial recurrence produces the eta weights. The
 and produces the numerical factor bounds with one kernel check per
 exponent. The [closure](CertificateClosure.lean) checks their product
 and connects it to the merged H2 statement.
+
+## Polynomial alternative for H1
+
+H1 can also avoid logarithmic power series. Put
+`D=(1-x)^2(1+x)` and split the matched local quotient into
+`A/B`, where `A=(D+x²)∏_{e_s>0}(1-x^s)^e_s` and
+`B=D∏_{e_s<0}(1-x^s)^(-e_s)`. The coefficient check above says
+`A-B` vanishes through degree 80. The exact weighted exponent sum
+`∑ |e_s|/4^s` is below `1/10`. Hence the weighted coefficient
+norm of either finite product is below 2. Both `D` and `D+x²`
+have weighted norm below 2, so the norm of `A-B` is below 8.
+
+For `0 ≤ x ≤ 1/4`, the negative-exponent factors in `B` have
+product at least `1-∑ |e_s|x^s ≥ 9/10` by finite Bernoulli
+inequalities. Also `D(x) ≥ 9/16`, whence `B(x)>1/2`.
+It follows that `|A(1/p)/B(1/p)-1| ≤ 16*(4/p)^81` for every
+tail prime. The sum of these errors is below `10^-120` by
+comparison with the integral of the decreasing power. One can
+transfer the local intervals to finite products using
+`∏(1-d_i) ≥ 1-∑d_i` and `∏(1+d_i) ≤ exp(∑d_i)`,
+then pass to the limits. This gives another route to H1 using
+only finite polynomial identities for the local estimates.
