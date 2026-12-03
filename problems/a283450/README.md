@@ -18,4 +18,6 @@ For each ECPP step with modulus `N`, a composite `N` would have a prime divisor 
 
 Stopping at the first modulus below `2^192` in each chain and using a validated N−1 certificate there leaves 835 elliptic-curve steps. The estimated payload is 281,998 characters before framing and Lean code. This estimate omits each redundant modulus, budgets three header bytes per stored signed integer, and uses base 85 for the binary ECPP fields. It includes the serialized N−1 leaves.
 
+The [small-prime table](screened-small-primes.tsv) closes the recursive factor dependency for the 440 distinct primes below `2^64` reached directly from the root products and the PARI leaves. It supplies complete factorizations of `p - 1` and modular bases for 296 distinct primes above 65,536. Trial division verified the 402 remaining distinct primes at or below 65,536.
+
 The platform uses Lean 4.33.1. Its Mathlib has `lucas_primality`, while the newer `Mathlib.Tactic.Primality` directory is absent. PrimeCert targets Lean 4.37.0-rc1, so a submission needs compatible in-file Pocklington theorems. Kernel replay, source size and checker time remain unverified.
