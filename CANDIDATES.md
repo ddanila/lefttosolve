@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A400983 | Two explicit affine orbit identities give lower density 3/16 for the exact logarithmic-cutoff condition. Direct iteration finds 34,443 successes through 100,000. Density one remains open. [Audit](problems/a400983/README.md) |
 | A400939 | First-division termination holds for odd prime powers with 5 nonsquare, and extends to powers of two times primes in certain residue classes. The general non-power-of-two claim remains open. [Audit and proofs](problems/a400939/README.md) |
 | A400825 | Already proved in [merged PR #33080](https://github.com/lefttosolve2/open-math-agents/pull/33080). The modular hypothesis forces each prime divisor to be 1 modulo 2^(k+3), above the square-root bound for a composite. Exact modular powering through k=150 found 12 test passes, beginning at 2, 6, 10, and 12. |
 | A400277 | Existing proof PRs cover the combined algebraic-branch and semiprime statement. The screen derives the semiprime congruence and checks all unordered prime pairs through 5,000. [Audit](problems/a400277/README.md) |
