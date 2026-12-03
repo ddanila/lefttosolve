@@ -64,3 +64,10 @@ covers exactly its prime divisors. No blocker means an unused positive
 candidate is eligible. A blocker supplies a valid future deadline.
 Updating the last-occurrence positions at those factors preserves
 the last-occurrence invariant.
+
+The executable runner uses two trees for deadlines and last positions.
+Lean proves that each successful step preserves the replay invariants,
+and that any fuel-bounded run returns the greedy history at its reported
+index. An exploratory Lean `#eval` with `Nat.primeFactorsList`, depth 17
+and fuel 400,000 reached index 12,110. The official proof still needs
+kernel-checked evidence for the evaluations used to certify the runs.

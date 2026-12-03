@@ -467,4 +467,135 @@ theorem lastFactors_mark {history : List ℕ} {last : ℕ → ℕ} {m : ℕ} {ps
   intro p hp
   simpa only [markFactors, List.contains_iff_mem, factors.mem_iff hp] using lastFactors_cons h m p hp
 
+def lastAt (depth : ℕ) (tree : DeadlineTree) (p : ℕ) : ℕ :=
+  if 0 < p ∧ p ≤ 2 ^ depth then tree.lookup depth (p - 1) else 0
+
+def writeFactors (depth position : ℕ) : List ℕ → DeadlineTree → DeadlineTree
+  | [], tree => tree
+  | p :: ps, tree => writeFactors depth position ps (tree.set depth (p - 1) position)
+
+theorem lastAt_writeFactors {depth position : ℕ} {ps : List ℕ} (tree : DeadlineTree)
+    (bounds : ∀ q ∈ ps, 0 < q ∧ q ≤ 2 ^ depth) (p : ℕ) :
+    lastAt depth (writeFactors depth position ps tree) p =
+      markFactors position ps (lastAt depth tree) p := by
+  induction ps generalizing tree with
+  | nil => simp [writeFactors, markFactors]
+  | cons q qs ih =>
+    have hq := bounds q List.mem_cons_self
+    have hqs : ∀ r ∈ qs, 0 < r ∧ r ≤ 2 ^ depth :=
+      fun r hr => bounds r (List.mem_cons_of_mem q hr)
+    rw [writeFactors, ih _ hqs]
+    by_cases h : p ∈ qs
+    · simp [markFactors, h]
+    · by_cases he : p = q
+      · subst p
+        have hi : q - 1 < 2 ^ depth := by omega
+        simp [markFactors, h, lastAt, hq, tree.lookup_set hi hi]
+      · by_cases hp : 0 < p ∧ p ≤ 2 ^ depth
+        · have hi : q - 1 < 2 ^ depth := by omega
+          have hj : p - 1 < 2 ^ depth := by omega
+          have hne : p - 1 ≠ q - 1 := by omega
+          simp [markFactors, h, he, lastAt, hp, tree.lookup_set hi hj, hne]
+        · simp [markFactors, h, he, lastAt, hp]
+
+structure ReplayState where
+  history : List ℕ
+  deadlines : DeadlineTree
+  lastPositions : DeadlineTree
+
+def ReplayState.initial : ReplayState := ⟨[], .uniform 0, .uniform 0⟩
+
+def ReplayState.Sound (depth limit n : ℕ) (state : ReplayState) : Prop :=
+  state.history = build n ∧ ReplayValid depth limit state.history state.deadlines ∧
+  LastFactors state.history (lastAt depth state.lastPositions)
+
+theorem initial_sound (depth limit : ℕ) : ReplayState.initial.Sound depth limit 0 := by
+  refine ⟨rfl, replay_empty depth limit, ?_⟩
+  have he : lastAt depth (.uniform 0) = fun _ => 0 := by
+    funext p
+    cases depth <;> simp [lastAt, DeadlineTree.lookup]
+  simpa only [ReplayState.initial, he] using lastFactors_empty
+
+/-- Process the first candidate with an expired deadline, if one exists. -/
+def ReplayState.step (depth limit : ℕ) (factor : ℕ → List ℕ) (state : ReplayState) :
+    Option (Bool × ReplayState) :=
+  let time := state.history.length
+  let i := state.deadlines.first depth time
+  if i < 2 ^ depth then
+    let m := i + 1
+    let ps := factor m
+    let last := lastAt depth state.lastPositions
+    match blocker last time m ps with
+    | some p =>
+      some (false, { state with deadlines := state.deadlines.set depth i (last p + m) })
+    | none =>
+      some (true, ⟨m :: state.history, state.deadlines.set depth i limit,
+        writeFactors depth (time + 1) ps state.lastPositions⟩)
+  else none
+
+theorem ReplayState.step_sound {depth limit n : ℕ} {factor : ℕ → List ℕ}
+    {state next : ReplayState} {taken : Bool} (sound : state.Sound depth limit n)
+    (ht : state.history.length < limit) (hf : ∀ m, 0 < m → m ≤ 2 ^ depth → Factors m (factor m))
+    (step : state.step depth limit factor = some (taken, next)) :
+    next.Sound depth limit (if taken then n + 1 else n) := by
+  obtain ⟨history, valid, last⟩ := sound
+  let i := state.deadlines.first depth state.history.length
+  have hs : state.step depth limit factor = _ := step
+  unfold ReplayState.step at hs
+  change (if i < 2 ^ depth then _ else none) = some (taken, next) at hs
+  split at hs
+  · rename_i hi
+    have factors := hf (i + 1) (by omega) (by omega)
+    have unused := valid.first_unused ht hi
+    dsimp only at hs
+    split at hs
+    · rename_i p hp
+      cases hs
+      exact ⟨history, valid.defer hi unused (blocked_of_blocker last factors hp).1, last⟩
+    · rename_i hp
+      cases hs
+      have eligible := eligible_of_no_blocker last factors (by omega) unused hp
+      have greedy : build (n + 1) = (i + 1) :: state.history := by
+        rw [history] at valid eligible ⊢
+        exact valid.build_succ hi (by simp only [i, history]) eligible
+      refine ⟨greedy.symm, valid.take hi, ?_⟩
+      have bounds : ∀ q ∈ factor (i + 1), 0 < q ∧ q ≤ 2 ^ depth := by
+        intro q hq
+        have prime := factors.2 q hq
+        exact ⟨prime.pos, le_trans (Nat.le_of_dvd (by omega) ((factors.mem_iff prime).mp hq))
+          (by omega)⟩
+      have he := funext (lastAt_writeFactors (position := state.history.length + 1)
+        state.lastPositions bounds)
+      exact he ▸ lastFactors_mark last factors
+  · simp at hs
+
+theorem factors_primeFactorsList {m : ℕ} (hm : 0 < m) : Factors m m.primeFactorsList :=
+  ⟨Nat.prod_primeFactorsList hm.ne', fun _ => Nat.prime_of_mem_primeFactorsList⟩
+
+def ReplayState.run (depth limit : ℕ) (factor : ℕ → List ℕ) :
+    ℕ → ℕ → ReplayState → ℕ × ReplayState
+  | 0, n, state => (n, state)
+  | fuel + 1, n, state =>
+    if state.history.length < limit then
+      match state.step depth limit factor with
+      | none => (n, state)
+      | some (taken, next) => run depth limit factor fuel (if taken then n + 1 else n) next
+    else (n, state)
+
+theorem ReplayState.run_sound {depth limit : ℕ} {factor : ℕ → List ℕ}
+    (hf : ∀ m, 0 < m → m ≤ 2 ^ depth → Factors m (factor m))
+    (fuel n : ℕ) (state : ReplayState) (sound : state.Sound depth limit n) :
+    let result := state.run depth limit factor fuel n
+    result.2.Sound depth limit result.1 := by
+  induction fuel generalizing n state with
+  | zero => exact sound
+  | succ fuel ih =>
+    simp only [run]
+    split
+    · rename_i ht
+      split
+      · exact sound
+      · exact ih _ _ (step_sound sound ht hf (by assumption))
+    · exact sound
+
 end A381616Certificate
