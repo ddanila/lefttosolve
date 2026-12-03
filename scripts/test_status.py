@@ -1,5 +1,10 @@
 """No-network tests of the status report's decisions."""
 import datetime as dt
+import fcntl
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -126,6 +131,27 @@ class Unfiled(unittest.TestCase):
         reduction = sorted(status.ROOT.glob('reductions/*.lean'))[0].stem
         text = plan()+f'\n## Checked, not filed\n\n| `{reduction}` | x |\n'
         self.assertIn(f'--reduction-file reductions/{reduction}.lean', status.unfiled_actions(text)[0])
+
+    def test_only_a_live_watcher_holding_the_lock_is_described_as_running(self):
+        with TemporaryDirectory() as tmp, patch.object(status, 'ROOT', Path(tmp)):
+            path = Path(tmp)/'proofs'/'sample.lean'
+            path.parent.mkdir()
+            path.touch()
+            state = Path(tmp)/'.oma'/'watch'/'sample'
+            state.mkdir(parents=True)
+            (state/'status.json').write_text(json.dumps({
+                'pid': os.getpid(), 'phase': 'submitting', 'reason': 'next attempt in 300 seconds',
+            }))
+            text = plan()+'\n## Checked, not filed\n\n| `sample` | x |\n'
+            with (state/'lock').open('w') as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                action, = status.unfiled_actions(text)
+                self.assertIn('filing watcher is running', action)
+                self.assertIn('next attempt in 300 seconds', action)
+                self.assertNotIn('--run', action)
+            action, = status.unfiled_actions(text)
+            self.assertIn('Verify the fork branch and search for the PR', action)
+            self.assertNotIn('--run', action)
 
 
 class Refreshes(unittest.TestCase):

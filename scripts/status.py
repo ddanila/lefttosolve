@@ -13,6 +13,7 @@ Read-only. Run it at the start of each session and whenever a problem is finishe
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import datetime as dt
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -23,7 +24,7 @@ import time
 from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from watch_submission import BOTS, ROOT, UPSTREAM, is_stale, last_push, parse_time, pr_outcome  # noqa: E402
+from watch_submission import BOTS, ROOT, UNCERTAIN, UPSTREAM, is_stale, last_push, parse_time, pr_outcome  # noqa: E402
 
 PR_FIELD_GROUPS = (
     'headRefOid,number,title,url,state,createdAt,mergedAt,headRefName,headRepository,headRepositoryOwner',
@@ -335,6 +336,29 @@ def tally(log):
 FAST_LANE_MINUTES = 60
 
 
+def read_watcher(status):
+    """Read the recorded state and check that its process still holds the watcher lock."""
+    try:
+        info = json.loads(status.read_text())
+    except (OSError, ValueError):
+        return {}, False
+    if not isinstance(info, dict):
+        return {}, False
+    pid = info.get('pid')
+    if type(pid) is not int or pid <= 0:
+        return info, False
+    try:
+        os.kill(pid, 0)
+        with status.with_name('lock').open() as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return info, True
+    except OSError:
+        pass
+    return info, False
+
+
 def unfiled_actions(text):
     """Checked submissions that have no pull request yet."""
     rows = re.findall(r'^\| *`?([\w.-]+)`? *\|', section(text, 'Checked, not filed'), re.M)
@@ -344,10 +368,21 @@ def unfiled_actions(text):
                                         ('reduction', 'reductions', '--reduction-file')):
             path = Path(directory) / f'{name}.lean'
             if (ROOT / path).is_file():
-                actions.append(f'FILE NOW {name}: its {kind} is checked and has no pull request. Run in '
-                               f'the background: python3 scripts/watch_submission.py {name} {option} {path} --run '
-                               '(it retries while GitHub returns errors). Delete the row from "Checked, not filed" '
-                               'once the number is in PLAN.md')
+                info, running = read_watcher(ROOT/'.oma'/'watch'/name/'status.json')
+                phase, url = info.get('phase'), info.get('url')
+                if url and phase == 'proof_submitted':
+                    detail = f'The watcher recorded {url}. Verify it and move the row to "Waiting on the platform"'
+                elif running:
+                    detail = f'The filing watcher is running (PID {info["pid"]}, {phase})'
+                    if info.get('reason'):
+                        detail += f'. Last report at {info.get("updated_utc", "unknown time")}: {info["reason"]}'
+                elif phase in UNCERTAIN:
+                    detail = 'The watcher stopped during submission. Verify the fork branch and search for the PR before restarting'
+                else:
+                    detail = (f'Its {kind} is checked and has no pull request. Run in the background: '
+                              f'python3 scripts/watch_submission.py {name} {option} {path} --run '
+                              '(it retries while GitHub returns errors)')
+                actions.append(f'FILE NOW {name}: {detail}')
                 break
     return actions
 
@@ -535,12 +570,9 @@ def collect():
 
     data['watchers'] = []
     for status in sorted(ROOT.glob('.oma/watch/*/status.json')):
-        info = json.loads(status.read_text())
-        try:
-            os.kill(info.get('pid', -1), 0)
-            alive = True
-        except (OSError, TypeError):
-            alive = False
+        info, alive = read_watcher(status)
+        if not info:
+            continue
         data['watchers'].append(dict(id=info.get('id', status.parent.name), phase=info['phase'], running=alive,
                                      updated=age(info['updated_utc'], at)+' ago', reason=info.get('reason'),
                                      url=info.get('url')))
