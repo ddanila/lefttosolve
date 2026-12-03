@@ -2958,3 +2958,26 @@ universal rank decrease, collision-free output, and
 disjointness from exclusions for 137 words covering
 1,354 of their assigned contexts. The actual field
 correlations matter for a symbolic certificate.
+
+### Standalone size and kernel replay
+
+The single-file assembly with the merged closure frontiers, the exclusion
+diagram, the long-word overrides and the coverage proof is 510,266 bytes.
+The 457,331-byte probe with closure supplied as a hypothesis and the closure
+frontier blocks omitted elaborates in 24.06 seconds at a scope peak of 705 MiB.
+Lean checks the corrected coverage theorem with standard axioms when initial
+membership, closure, exclusion rejection and descent acceptance are supplied.
+The measured size includes the closure blocks and still leaves those four
+premises in the final theorem.
+
+A direct `decide +kernel` replay of the 10,999 exclusions with
+`checkDiagramStates Excluded.tables 10 1 (fun state => !viable 4 state)`
+hit the 7 GiB scope limit after 25.39 seconds. The short-circuit exclusion
+lookup, proved equivalent for readers whose zero reference has zero
+children, preserved the 2,106-context descent result. It took 31.94 seconds
+at a 5.2 GiB scope peak, versus 27.25 seconds for the original lookup.
+
+Splitting the exclusion replay at the first field into 21 separate kernel
+theorems also hit 7 GiB after 25.85 seconds. That run started with the largest
+branch, which contains 1,335 excluded contexts. The full exclusion replay and
+the full descent replay remain open under the checker limits.
