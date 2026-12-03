@@ -1,0 +1,140 @@
+import OMAReductions.R_oeis_a401737_R1
+
+/-! A finite-strip certificate for the two A401737 progressions.
+The finite-window and mex certificate arguments adapt @masmt555's PR #128309.
+The simultaneous diagonal and row test is from @NOELOO6's PR #143738.
+-/
+
+namespace A401737Strip
+
+open OMA.S_oeis_a401737 OMA.R_oeis_a401737_R1
+
+private def IsT (T : ℕ → ℕ → ℕ) : Prop :=
+  ∀ x y, T x y = sInf {c : ℕ | ¬∃ d : ℕ, 1 ≤ d ∧ d ≤ min x y ∧
+    T (x-d) y = c ∧ T x (y-d) = c ∧ T (x-d) (y-d) = c}
+
+private theorem as_mex {T : ℕ → ℕ → ℕ} (h : Good T) : IsT T := by
+  intro x y
+  have e := (h x y).csInf_eq
+  simpa only [le_min_iff, and_assoc] using e.symm
+
+lemma eq_column_from_windows {T : ℕ → ℕ → ℕ} (ht : IsT T) {y a b : ℕ}
+    (ha : y≤a) (hb : y≤b) (h :
+      ∀ d, 1≤d → d≤y → ∀ z≤y, T (a-d) z=T (b-d) z) :
+    ∀ z≤y, T a z=T b z := by
+  intro z
+  induction z using Nat.strong_induction_on with
+  | h z ih =>
+    intro hz
+    rw [ht a z,ht b z]
+    congr 1
+    ext c
+    simp only [Set.mem_ofPred_eq]
+    apply not_congr
+    constructor <;> rintro ⟨d,hd,hm,e,f,g⟩
+    · have dz : d≤z := le_trans hm (min_le_right _ _)
+      have H := h d hd (by omega) z hz
+      have H' := h d hd (by omega) (z-d) (by omega)
+      have H'' := ih (z-d) (by omega) (by omega)
+      exact ⟨d,hd,le_min (by omega) dz,H ▸ e,H'' ▸ f,H' ▸ g⟩
+    · have dz : d≤z := le_trans hm (min_le_right _ _)
+      have H := h d hd (by omega) z hz
+      have H' := h d hd (by omega) (z-d) (by omega)
+      have H'' := ih (z-d) (by omega) (by omega)
+      exact ⟨d,hd,le_min (by omega) dz,H.symm ▸ e,H''.symm ▸ f,H'.symm ▸ g⟩
+
+/-- Equal sliding windows determine the entire future of a finite strip. -/
+private lemma equal_future {T : ℕ → ℕ → ℕ} (ht : IsT T) {y a b : ℕ}
+    (start : ∀ t<y, ∀ z≤y, T (a+t) z = T (b+t) z) :
+    ∀ t, ∀ z≤y, T (a+t) z=T (b+t) z := by
+  intro t
+  induction t using Nat.strong_induction_on with
+  | h t ih =>
+    by_cases small : t<y
+    · exact start t small
+    · apply eq_column_from_windows ht (by omega) (by omega)
+      intro d hd hd' z hz
+      have eq := ih (t-d) (by omega) z hz
+      convert eq using 2 <;> omega
+
+/-- The noncomputable mex characterization determines a table from the two ordinary
+greedy certificates: every smaller color is forbidden and the chosen color is allowed. -/
+private theorem agrees_with_table {T : ℕ → ℕ → ℕ} (ht : IsT T) (A : ℕ → ℕ → ℕ) (M N : ℕ)
+    (check : ∀ x<M, ∀ y<N,
+      (∀ c<A x y, ∃ d, 0<d ∧ d ≤ min x y ∧ A (x-d) y=c ∧ A x (y-d)=c ∧ A (x-d) (y-d)=c) ∧
+      (∀ d, 0<d → d ≤ min x y →
+        ¬(A (x-d) y=A x y ∧ A x (y-d)=A x y ∧ A (x-d) (y-d)=A x y))) :
+    ∀ x<M, ∀ y<N, T x y=A x y := by
+  intro x hx y hy
+  induction n : x+y using Nat.strong_induction_on generalizing x y with
+  | h n ih =>
+    obtain ⟨low,ok⟩ := check x hx y hy
+    have prev (d : ℕ) (hd : 0<d) (hm : d ≤ min x y) :
+        T (x-d) y=A (x-d) y ∧ T x (y-d)=A x (y-d) ∧ T (x-d) (y-d)=A (x-d) (y-d) := by
+      have := hm.trans (min_le_left _ _)
+      have := hm.trans (min_le_right _ _)
+      exact ⟨ih _ (by omega) _ (by omega) _ hy rfl,ih _ (by omega) _ hx _ (by omega) rfl,
+        ih _ (by omega) _ (by omega) _ (by omega) rfl⟩
+    apply le_antisymm
+    · rw [ht x y]
+      apply Nat.sInf_le
+      rintro ⟨d,hd,hm,a,b,c⟩
+      obtain ⟨p,q,r⟩ := prev d hd hm
+      exact ok d hd hm ⟨p ▸ a,q ▸ b,r ▸ c⟩
+    · by_contra! H
+      obtain ⟨d,hd,hm,p,q,r⟩ := low _ H
+      have legal : T x y ∈ {c : ℕ | ¬∃ j : ℕ, 1 ≤ j ∧ j ≤ min x y ∧
+          T (x-j) y=c ∧ T x (y-j)=c ∧ T (x-j) (y-j)=c} := by
+        rw [ht x y]
+        apply Nat.sInf_mem
+        refine ⟨(Finset.range (x+1)).sup (fun j => T (x-j) y)+1,?_⟩
+        rintro ⟨j,hj,hm,e,_,_⟩
+        have le := Finset.le_sup (f:=fun j => T (x-j) y)
+          (Finset.mem_range.mpr (show j<x+1 by omega))
+        omega
+      obtain ⟨p₁,p₂,p₃⟩ := prev d hd hm
+      exact legal ⟨d,hd,hm,p₁.trans p,p₂.trans q,p₃.trans r⟩
+
+private lemma mask_bit (L : List ℕ) (s i : ℕ) :
+    (L.foldl (· ||| ·) s).testBit i=true ↔ s.testBit i=true ∨ ∃ v∈L, v.testBit i=true := by
+  induction L generalizing s with
+  | nil => simp
+  | cons a L ih =>
+    rw [List.foldl_cons,ih]
+    simp [Nat.testBit_or,or_assoc]
+
+private lemma mask_iff (A : ℕ → ℕ → ℕ) (x y c : ℕ) :
+    (((List.range (min x y)).map (fun i =>
+    let d := i+1
+    let c := A (x-d) y
+    if A x (y-d)=c ∧ A (x-d) (y-d)=c then 2^c else 0)).foldl (· ||| ·) 0).testBit c=true ↔ ∃ d, 0<d ∧ d ≤ min x y ∧
+      A (x-d) y=c ∧ A x (y-d)=c ∧ A (x-d) (y-d)=c := by
+  rw [mask_bit]
+  simp only [Nat.zero_testBit,Bool.false_eq_true,false_or,List.mem_map,List.mem_range]
+  constructor
+  · rintro ⟨v,⟨i,hi,rfl⟩,hb⟩
+    split at hb
+    · rename_i ok
+      rw [Nat.testBit_two_pow] at hb
+      have hv := of_decide_eq_true hb
+      exact ⟨i+1,by omega,by omega,hv,ok.1.trans hv,ok.2.trans hv⟩
+    · simp at hb
+  · rintro ⟨d,hd,hm,e,f,g⟩
+    obtain ⟨i,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hd.ne'
+    refine ⟨2^c,⟨i,by omega,?_⟩,Nat.testBit_two_pow_self⟩
+    simp [e,f,g]
+
+private lemma mask_cert (A : ℕ → ℕ → ℕ) (x y : ℕ) (H : let m := ((List.range (min x y)).map (fun i =>
+    let d := i+1
+    let c := A (x-d) y
+    if A x (y-d)=c ∧ A (x-d) (y-d)=c then 2^c else 0)).foldl (· ||| ·) 0
+      (!m.testBit (A x y) && (List.range (A x y)).all (fun i => m.testBit i))=true) :
+      (∀ c<A x y, ∃ d, 0<d ∧ d ≤ min x y ∧ A (x-d) y=c ∧ A x (y-d)=c ∧ A (x-d) (y-d)=c) ∧
+      (∀ d, 0<d → d ≤ min x y →
+        ¬(A (x-d) y=A x y ∧ A x (y-d)=A x y ∧ A (x-d) (y-d)=A x y)) := by
+  simp only [Bool.and_eq_true,Bool.not_eq_true',List.all_eq_true,List.mem_range] at H
+  exact ⟨fun c hc => (mask_iff A x y c).mp (H.2 c hc),
+    fun d hd hm bad => by
+      have hit := (mask_iff A x y _).mpr ⟨d,hd,hm,bad⟩
+      simp_all⟩
+

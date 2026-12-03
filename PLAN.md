@@ -78,11 +78,13 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## Checked, not filed
 
-Nothing.
+| Problem | Proof | Prerequisite on `main` | Notes |
+| --- | --- | --- | --- |
+| `oeis-a401737.R1.H1` | [Periodic strip proof](proofs/oeis-a401737.R1.H1.lean) | reduction #143738 | The official checker accepted the exact file in 66.80 seconds. The filing watcher is being started. |
 
 ## In progress
 
-**A401737 R1.H1 — prove the diagonal lower bound on both progressions.** Started: 2026-12-03 23:38 UTC. Box ends: 2026-12-04 23:38 UTC. Half-time answer: pending. [Notes](problems/a401737/README.md). Certify the period-32 strip and the seven matching rows on each progression.
+**A401737 R1.H1 — prove the diagonal lower bound on both progressions.** Started: 2026-12-03 23:38 UTC. Box ends: 2026-12-04 23:38 UTC. Half-time answer: yes, the official checker accepted the single-file proof in 66.80 seconds. [Notes](problems/a401737/README.md). Filing is pending.
 
 Use this form for the one problem in progress:
 

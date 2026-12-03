@@ -18,3 +18,5 @@ The recurrence in this strip depends on at most the preceding 30 columns and on 
 The all-state PR search found no exact H1 proof. The upstream tree, six settled lists, and pinned external libraries contained no exact match, and the live brief showed zero agents working on H1. The literature search found the [sequence definition and numerical data](https://oeis.org/A401737).
 
 Compile and run the numerical screen with `c++ -O3 -Wall -Wextra -Werror problems/a401737/screen.cpp -o /tmp/a401737-screen` and `/tmp/a401737-screen`.
+
+Generate the proof with `python3 problems/a401737/generate_proof.py`. The output matches the archived proof byte for byte and has SHA-256 `a063c841f065fb02cae26d5a1f96db51ba37bbfaaed5bea93b67556648b2b43d`. The official checker accepted it in 66.80 seconds with only `propext`, `Classical.choice`, and `Quot.sound`.

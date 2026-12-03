@@ -1,0 +1,96 @@
+
+private def grid (x y : Nat) : Nat :=
+  ((packed[x]?.getD 0) >>> (4*y)) % 16
+
+private def checkCell (x y : Nat) : Bool :=
+  let m := ((List.range (min x y)).map (fun i =>
+    let d := i+1
+    let c := grid (x-d) y
+    if grid x (y-d)=c ∧ grid (x-d) (y-d)=c then 2^c else 0)).foldl (· ||| ·) 0
+  !m.testBit (grid x y) && (List.range (grid x y)).all (fun i => m.testBit i)
+
+private def checkColumns (start count : Nat) : Bool :=
+  (List.range' start count).all (fun x => (List.range 31).all (checkCell x))
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 32768 in
+private theorem batches (b : Nat) (hb : b < 11) :
+    checkColumns (16*b) (min 16 (171-16*b)) = true := by
+  interval_cases b <;> decide +kernel
+
+private theorem cells (x y : Nat) (hx : x < 171) (hy : y < 31) : checkCell x y = true := by
+  let b := x / 16
+  have hd : x % 16 + 16*b = x := Nat.mod_add_div x 16
+  have hm : x % 16 < 16 := Nat.mod_lt _ (by decide)
+  have hc := batches b (by omega)
+  have member : x ∈ List.range' (16*b) (min 16 (171-16*b)) := by
+    rw [List.mem_range']
+    exact ⟨x%16, by omega, by omega⟩
+  exact List.all_eq_true.mp (List.all_eq_true.mp hc x member) y (List.mem_range.mpr hy)
+
+private theorem checkedGrid {T : Nat → Nat → Nat} (h : Good T) :
+    ∀ x < 171, ∀ y < 31, T x y = grid x y :=
+  agrees_with_table (as_mex h) grid 171 31
+    (fun x hx y hy => mask_cert grid x y (cells x y hx hy))
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 32768 in
+private theorem windows :
+    (List.range 30).all (fun i =>
+      (List.range 31).all (fun j => grid (109+i) j == grid (141+i) j)) = true := by
+  decide +kernel
+
+private theorem periodic {T : Nat → Nat → Nat} (h : Good T) (x y : Nat)
+    (hx : 109 ≤ x) (hy : y ≤ 30) : T x y = T (x+32) y := by
+  have stable := equal_future (as_mex h) (a := 109) (b := 141) (y := 30)
+    (fun i hi j hj => by
+      rw [checkedGrid h _ (by omega) _ (by omega), checkedGrid h _ (by omega) _ (by omega)]
+      have w := List.all_eq_true.mp (List.all_eq_true.mp windows i (List.mem_range.mpr hi))
+        j (List.mem_range.mpr (by omega))
+      simpa using w)
+  have eq := stable (x-109) y hy
+  convert eq using 2 <;> omega
+
+private theorem periodicMul {T : Nat → Nat → Nat} (h : Good T) (x y k : Nat)
+    (hx : 109 ≤ x) (hy : y ≤ 30) : T (x+32*k) y = T x y := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [show x+32*(k+1)=x+32*k+32 by omega, ← periodic h _ _ (by omega) hy]
+    exact ih
+
+private def witness29 (c : Nat) : Nat := #[0,1,5,11,13,25,29][c]?.getD 0
+private def witness30 (c : Nat) : Nat := #[0,2,5,6,14,22,30][c]?.getD 0
+
+private theorem witnesses29 (c : Nat) (hc : c < 7) :
+    witness29 c ≤ 30 ∧ grid (witness29 c) (witness29 c) = c ∧ grid 125 (witness29 c) = c := by
+  interval_cases c <;> decide +kernel
+
+private theorem witnesses30 (c : Nat) (hc : c < 7) :
+    witness30 c ≤ 30 ∧ grid (witness30 c) (witness30 c) = c ∧ grid 126 (witness30 c) = c := by
+  interval_cases c <;> decide +kernel
+
+private theorem progression {T : Nat → Nat → Nat} (h : Good T) (n r : Nat)
+    (hn : 110 ≤ n) (hr : n % 32 + 96 = r)
+    (samples : ∀ c < 7, ∃ y ≤ 30, grid y y = c ∧ grid r y = c)
+    (lo : 109 ≤ r) (hi : r < 171) : 7 ≤ T n n := by
+  apply (matching_iff h n 7).mpr
+  intro c hc
+  obtain ⟨y, hy, diag, row⟩ := samples c hc
+  refine ⟨y, by omega, (checkedGrid h y (by omega) y (by omega)).trans diag, ?_⟩
+  have hnform : n = r + 32*(n/32-3) := by omega
+  calc
+    T n y = T (r+32*(n/32-3)) y := congrArg (fun x => T x y) hnform
+    _ = T r y := periodicMul h r y _ lo hy
+    _ = grid r y := checkedGrid h r hi y (by omega)
+    _ = c := row
+
+end A401737Strip
+
+theorem OMA.solution : OMA.R_oeis_a401737_R1.H1 := by
+  intro T h n hn residues
+  rcases residues with h29 | h30
+  · exact A401737Strip.progression h n 125 hn (by omega)
+      (fun c hc => ⟨A401737Strip.witness29 c, A401737Strip.witnesses29 c hc⟩) (by decide) (by decide)
+  · exact A401737Strip.progression h n 126 hn (by omega)
+      (fun c hc => ⟨A401737Strip.witness30 c, A401737Strip.witnesses30 c hc⟩) (by decide) (by decide)
