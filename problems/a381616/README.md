@@ -651,3 +651,11 @@ exact seven reduction files and eight child proof files under
 `.git/a381616-check/packed-short`. All 15 hashes were checked
 against the local submission files. The manifest identifies
 the bytes for verification and filing once the child checks pass.
+
+The full packed terminal child passed Lean in 600.05 seconds,
+with 12,540,660 KiB peak RSS under the 7 GiB cgroup cap. From
+the term-10,800 profile it proves the saved state sound, checks
+all 2,423 replay actions, and supplies the length-39 witness at
+term 12,071. The linted and checked source is 393,327 bytes.
+The generator reproduces its SHA-256
+`bbd9cf0254e550e0f40d5993ee4da1c8e82e5a46c2bd85e3d0b8bf92de1f26d9`.
