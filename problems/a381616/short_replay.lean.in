@@ -1,0 +1,341 @@
+
+namespace A381616Certificate
+
+open OMA.S_oeis_a381616
+
+theorem LaneValid.prepend_used {depth limit u : ℕ} {history : List ℕ}
+    {trees : LaneTrees} (valid : LaneValid depth limit history trees) (used : u ∈ history) :
+    LaneValid depth limit (u :: history) trees := by
+  refine ⟨valid.1, ?_, ?_⟩
+  · intro lane i inside
+    exact (valid.2.1 lane i inside).elim
+      (fun old => Or.inl (List.mem_cons_of_mem _ old))
+      (fun blocked => Or.inr (blocked.cons _))
+  · intro lane i inside present
+    exact valid.2.2 lane i inside ((List.mem_cons.mp present).elim (fun eq => eq ▸ used) id)
+
+theorem LaneValid.not_eligible_below_heads {depth limit k : ℕ}
+    {history : List ℕ} {trees : LaneTrees} {last : ℕ → ℕ}
+    (valid : LaneValid depth limit history trees) (factors : LastFactors history last)
+    (bound : k ≤ 2 ^ (depth + 1))
+    (below : ∀ lane : ResidueLane, k < lane.value (trees.headIndex depth history.length last lane)) :
+    ¬ Eligible history k := by
+  intro candidate
+  let lane := ResidueLane.ofCandidate k
+  let i := lane.index k
+  have represents : lane.value i = k := ResidueLane.value_index candidate.1
+  have inside : i < 2 ^ depth := ResidueLane.index_lt_size candidate.1 bound
+  have earlier : i < trees.headIndex depth history.length last lane := by
+    by_contra! h
+    exact (not_le_of_gt (below lane)) (represents ▸ lane.ordered h)
+  have eligible : Eligible history (lane.value i) := represents ▸ candidate
+  rcases before_laneFirst (valid.1 lane) lane.ordered inside earlier with due | ⟨seen, late⟩
+  · rcases valid.2.1 lane i inside with used | blocked
+    · exact eligible.2.1 used
+    · exact blocked [] (by simpa only [List.nil_append] using due)
+        (by simpa only [List.nil_append] using eligible)
+  · exact lane.cutoff_blocked factors i seen late eligible
+
+structure ShortReplayState where
+  history : List ℕ
+  queues : LaneTrees
+  lastPositions : DeadlineTree
+  primes : List ℕ
+
+def ShortReplayState.Sound (depth limit primeBound n : ℕ) (state : ShortReplayState) : Prop :=
+  state.history = build n ∧ 0 < n ∧
+  LaneValid depth limit (shortHistory limit state.history) state.queues ∧
+  LastFactors (shortHistory limit state.history) (lastAt (depth + 1) state.lastPositions) ∧
+  PrimePool primeBound state.history state.primes ∧
+  (∀ a ∈ state.history, limit < a → a.Prime)
+
+def ShortReplayState.take (depth limit time m : ℕ) (factor : ℕ → List ℕ)
+    (state : ShortReplayState) (primes : List ℕ) : ShortReplayState :=
+  if m ≤ limit then
+    let lane := ResidueLane.ofCandidate m
+    let i := lane.index m
+    ⟨m :: state.history, state.queues.set lane ((state.queues.get lane).set depth i limit),
+      writeFactors (depth + 1) (time + 1) (factor m) state.lastPositions, primes⟩
+  else { state with history := m :: state.history, primes := primes }
+
+theorem ShortReplayState.take_sound {depth limit primeBound n m : ℕ} {factor : ℕ → List ℕ}
+    {state : ShortReplayState} {primes : List ℕ}
+    (sound : state.Sound depth limit primeBound n)
+    (cap : limit ≤ 2 ^ (depth + 1))
+    (positive : 0 < m) (largePrime : limit < m → m.Prime)
+    (factors : m ≤ limit → Factors m (factor m))
+    (greedy : build (n + 1) = m :: state.history)
+    (pool : PrimePool primeBound (m :: state.history) primes) :
+    (state.take depth limit n m factor primes).Sound depth limit primeBound (n + 1) := by
+  obtain ⟨history, started, valid, lastValid, _, large⟩ := sound
+  have large' : ∀ a ∈ m :: state.history, limit < a → a.Prime := by
+    intro a ha above
+    rcases List.mem_cons.mp ha with rfl | earlier
+    · exact largePrime above
+    · exact large a earlier above
+  unfold take
+  split
+  · rename_i small
+    let lane := ResidueLane.ofCandidate m
+    let i := lane.index m
+    have represents : lane.value i = m := ResidueLane.value_index positive
+    have inside : i < 2 ^ depth := ResidueLane.index_lt_size positive (small.trans cap)
+    refine ⟨greedy.symm, Nat.succ_pos _, ?_, ?_, pool, large'⟩
+    · simpa only [shortHistory, List.map_cons, if_neg (not_lt_of_ge small), represents, lane, i]
+        using valid.take lane inside
+    · have factorBounds : ∀ q ∈ factor m, 0 < q ∧ q ≤ 2 ^ (depth + 1) := by
+        intro q hq
+        have prime := (factors small).2 q hq
+        exact ⟨prime.pos,
+          (Nat.le_of_dvd positive (((factors small).mem_iff prime).mp hq)).trans (small.trans cap)⟩
+      have clock : (shortHistory limit state.history).length = n := by
+        simpa [shortHistory, history] using build_length n
+      have eq := funext (lastAt_writeFactors (position := n + 1) state.lastPositions factorBounds)
+      change LastFactors (shortHistory limit (m :: state.history))
+        (lastAt (depth + 1) (writeFactors (depth + 1) (n + 1) (factor m) state.lastPositions))
+      rw [eq]
+      have marked := lastFactors_mark lastValid (factors small)
+      rw [clock] at marked
+      simpa only [shortHistory, List.map_cons, if_neg (not_lt_of_ge small)] using marked
+  · rename_i largeValue
+    have one : 1 ∈ shortHistory limit state.history := by
+      have original : 1 ∈ state.history := by
+        rw [history]
+        obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero started.ne'
+        exact one_mem_build_succ k
+      exact List.mem_map.mpr ⟨1, original, by split <;> rfl⟩
+    refine ⟨greedy.symm, Nat.succ_pos _, ?_, ?_, pool, large'⟩
+    · simpa only [shortHistory, List.map_cons, if_pos (lt_of_not_ge largeValue)]
+        using valid.prepend_used one
+    · have extended := (lastFactors_cons lastValid 1).congr_prime
+        (b := lastAt (depth + 1) state.lastPositions) (fun p hp => by simp [hp.not_dvd_one])
+      simpa only [shortHistory, List.map_cons, if_pos (lt_of_not_ge largeValue)] using extended
+
+
+private theorem shortHistory_one {limit n : ℕ} (started : 0 < n) :
+    1 ∈ shortHistory limit (build n) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero started.ne'
+  exact List.mem_map.mpr ⟨1, one_mem_build_succ k, by split <;> rfl⟩
+
+private theorem ResidueLane.positive_value (lane : ResidueLane) (i : ℕ) :
+    0 < lane.value i := by
+  cases lane <;> simp [value]
+
+private theorem ResidueLane.inside_of_value_le {lane : ResidueLane} {i depth : ℕ}
+    (bounded : lane.value i ≤ 2 ^ (depth + 1)) : i < 2 ^ depth := by
+  simpa only [ofCandidate_value, index_value] using
+    (index_lt_size (lane.positive_value i) bounded)
+
+def ShortReplayState.step (depth limit n : ℕ) (factor : ℕ → List ℕ)
+    (state : ShortReplayState) : Option (Bool × ShortReplayState) :=
+  match state.primes with
+  | [] => none
+  | p :: rest =>
+    let last := lastAt (depth + 1) state.lastPositions
+    let choice := state.queues.pick depth n last
+    let lane := choice.1
+    let i := choice.2
+    let m := lane.value i
+    if m < n ∧ m < p then
+      match candidateBlocker last n m factor with
+      | none => some (true, state.take depth limit n m factor state.primes)
+      | some q =>
+        let updated := (state.queues.get lane).set depth i (last q + m)
+        some (false, { state with queues := state.queues.set lane updated })
+    else some (true, state.take depth limit n p factor rest)
+
+theorem ShortReplayState.step_sound {depth limit primeBound n : ℕ} {factor : ℕ → List ℕ}
+    {state next : ShortReplayState} {taken : Bool} (sound : state.Sound depth limit primeBound n)
+    (cap : limit ≤ 2 ^ (depth + 1)) (time : n < limit)
+    (factorSpec : ∀ m, 0 < m → m ≤ limit → Factors m (factor m))
+    (stepEq : state.step depth limit n factor = some (taken, next)) :
+    next.Sound depth limit primeBound (if taken then n + 1 else n) := by
+  have initialSound := sound
+  obtain ⟨history, started, valid, lastValid, pool, large⟩ := sound
+  have clock : (shortHistory limit state.history).length = n := by
+    simpa [shortHistory, history] using build_length n
+  let last := lastAt (depth + 1) state.lastPositions
+  let choice := state.queues.pick depth n last
+  let lane := choice.1
+  let i := choice.2
+  let m := lane.value i
+  have spec := state.queues.pick_spec depth n last
+  have head : i = state.queues.headIndex depth n last lane := spec.1
+  have belowHeads {k : ℕ} (small : 2 ≤ k) (short : k < n) (earlier : k < m) :
+      ¬ Eligible (build n) k := by
+    rw [← history, ← eligible_shortHistory small (short.trans time).le large]
+    exact valid.not_eligible_below_heads lastValid ((short.trans time).le.trans cap)
+      (fun l => by rw [clock]; exact earlier.trans_le (spec.2 l))
+  unfold ShortReplayState.step at stepEq
+  cases current : state.primes with
+  | nil => simp [current] at stepEq
+  | cons p rest =>
+    obtain ⟨prime, unused, least, restPool⟩ := (current ▸ pool).take
+    have leastBuild : ∀ q : ℕ, q.Prime → q ∉ build n → p ≤ q := by
+      simpa only [history] using least
+    have primeEligible : Eligible (build n) p := unused_prime_eligible prime (history ▸ unused)
+    simp only [current] at stepEq
+    change (if m < n ∧ m < p then _ else _) = some (taken, next) at stepEq
+    split at stepEq
+    · rename_i smaller
+      rw [← current] at stepEq
+      have positive : 0 < m := lane.positive_value i
+      have fits : m ≤ limit := (smaller.1.trans time).le
+      have inside : i < 2 ^ depth := ResidueLane.inside_of_value_le (fits.trans cap)
+      have unusedShort : m ∉ shortHistory limit state.history := by
+        have h : state.queues.headIndex depth (shortHistory limit state.history).length last lane < 2 ^ depth := by
+          rw [clock, ← head]
+          exact inside
+        simpa only [clock, ← head, m] using valid.unused (clock.symm ▸ time) lane h
+      have two : 2 ≤ m := by
+        by_contra! h
+        have one : m = 1 := by omega
+        exact unusedShort (one.symm ▸ (history.symm ▸ shortHistory_one (limit := limit) started))
+      have factors := factorSpec m positive fits
+      split at stepEq
+      · rename_i ready
+        cases stepEq
+        have eligible : Eligible (build n) m := by
+          rw [← history, ← eligible_shortHistory two fits large]
+          apply eligible_of_no_blocker lastValid factors positive unusedShort
+          rw [clock]
+          exact candidateBlocker_none ready
+        have composite : ¬ m.Prime := by
+          intro h
+          exact (not_le_of_gt smaller.2) (leastBuild m h eligible.2.1)
+        have actual : build (n + 1) = m :: state.history := by
+          rw [history]
+          exact build_succ_of_small_composites started leastBuild eligible smaller.2.le
+            (fun _ small earlier short _ => belowHeads small short earlier)
+        exact take_sound initialSound cap positive (fun h => (not_lt_of_ge fits h).elim)
+          (fun _ => factors) actual (pool.marked composite)
+      · rename_i q blocked
+        cases stepEq
+        have proof : BlockedUntil (shortHistory limit state.history) m (last q + m) := by
+          apply blocked_of_candidateBlocker lastValid factors
+          rw [clock]
+          exact blocked
+        exact ⟨history, started, valid.defer lane inside unusedShort proof, lastValid, pool, large⟩
+    · rename_i later
+      cases stepEq
+      have actual : build (n + 1) = p :: state.history := by
+        rw [history]
+        apply build_succ_of_small_composites started leastBuild primeEligible le_rfl
+        intro k small earlier short _
+        apply belowHeads small short
+        omega
+      exact take_sound initialSound cap prime.pos (fun _ => prime)
+        (fun h => factorSpec _ prime.pos h) actual restPool
+
+
+def ShortReplayState.run (depth limit : ℕ) (factor : ℕ → List ℕ) :
+    ℕ → ℕ → ShortReplayState → ℕ × ShortReplayState
+  | 0, n, state => (n, state)
+  | fuel + 1, n, state =>
+    if n < limit then
+      match state.step depth limit n factor with
+      | none => (n, state)
+      | some (taken, next) => run depth limit factor fuel (if taken then n + 1 else n) next
+    else (n, state)
+
+theorem ShortReplayState.run_sound {depth limit bound : ℕ} {factor : ℕ → List ℕ}
+    (cap : limit ≤ 2 ^ (depth + 1)) (factorSpec : ∀ m, 0 < m → m ≤ limit → Factors m (factor m))
+    (fuel n : ℕ) (state : ShortReplayState) (sound : state.Sound depth limit bound n) :
+    let result := state.run depth limit factor fuel n
+    result.2.Sound depth limit bound result.1 := by
+  induction fuel generalizing state n with
+  | zero => exact sound
+  | succ fuel ih =>
+    simp only [run]
+    split
+    · rename_i ht
+      split
+      · exact sound
+      · exact ih _ _ (step_sound sound cap ht factorSpec (by assumption))
+    · exact sound
+
+
+def ShortReplayState.initial (depth limit : ℕ) (primes : List ℕ) : ShortReplayState :=
+  ⟨[1], LaneTrees.initial.set .coprimeToSix ((DeadlineTree.uniform 0).set depth 0 limit),
+    .uniform 0, primes⟩
+
+theorem ShortReplayState.initial_sound {depth limit bound : ℕ} {primes : List ℕ}
+    (positive : 0 < limit) (pool : PrimePool bound [] primes) : (initial depth limit primes).Sound depth limit bound 1 := by
+  have eligible : Eligible (build 0) 1 := by simp [Eligible, build]
+  have first := build_succ_of_least eligible (fun k lower h => by have := h.1; omega)
+  have short : shortHistory limit [1] = [1] := by simp [shortHistory]
+  refine ⟨first.symm, by decide, ?_, ?_, pool.marked (by decide), ?_⟩
+  · have take := (LaneValid.initial depth limit).take .coprimeToSix (i := 0) (by positivity)
+    simpa only [initial, LaneTrees.initial, LaneTrees.get, ResidueLane.value,
+      Nat.mul_zero, Nat.zero_mod, Nat.zero_add, short] using take
+  · have zero := (A381616Certificate.initial_sound (depth + 1) limit).2.2
+    have extended := (lastFactors_cons zero 1).congr_prime
+      (b := lastAt (depth + 1) (.uniform 0)) (fun p hp => by
+        simp [hp.not_dvd_one, ReplayState.initial])
+    simpa only [initial, short, ReplayState.initial] using extended
+  · intro a ha above
+    have eq : a = 1 := by simpa [initial] using ha
+    subst a
+    omega
+
+
+theorem verifyPrefix_remaining {bound : ℕ} {terms primes rest : List ℕ}
+    {marks remaining : List (ℕ × ℕ)}
+    (pool : PrimePool bound [] primes)
+    (ordered : marks.Pairwise (fun a b => a.1 < b.1))
+    (positive : ∀ entry ∈ marks, 0 < entry.1)
+    (checked : verifyPrefix 0 terms marks primes = some (remaining, rest)) :
+    PrimePool bound terms.reverse rest := by
+  have cursor : MarkCursor (fun i => marks.lookup i) 0 marks :=
+    ⟨ordered, positive, fun _ _ => rfl⟩
+  simpa using (verifyPrefix_sound .empty pool cursor checked).2.1
+
+def HistoryIndex.usedShort (depth limit : ℕ) (index : HistoryIndex) (m : ℕ) : Bool :=
+  m == 1 || (decide (2 ≤ m ∧ m ≤ limit) && index.contains depth m)
+
+theorem ShortReplayState.sound_of_saved_short {depth limit bound n : ℕ} {state : ShortReplayState}
+    {index : HistoryIndex}
+    (correct : state.history = build n) (started : 0 < n)
+    (cap : limit ≤ 2 ^ (depth + 1))
+    (positive : ∀ a ∈ state.history, 0 < a)
+    (large : ∀ a ∈ state.history, limit < a → a.Prime)
+    (pool : PrimePool bound state.history state.primes)
+    (indexEq : shortHistoryIndex (depth + 1) limit state.history = index)
+    (lastEq : state.lastPositions = index.lastPositions)
+    (guards : ∀ lane, (state.queues.get lane).checkLeaves
+      (fun i d => checkSavedDeadline (shortHistory limit state.history).length
+        (index.usedShort (depth + 1) limit) (lastAt (depth + 1) state.lastPositions)
+        Nat.primeFactorsList (lane.value i) d) depth 0 = true)
+    (usedGuard : savedQueuesProtected depth limit (shortHistory limit state.history) state.queues = true) :
+    state.Sound depth limit bound n := by
+  have indexSound := shortHistoryIndex_sound cap positive
+  rw [indexEq] at indexSound
+  obtain ⟨_, lastValid, usedValid⟩ := indexSound
+  have indexed : LastFactors (shortHistory limit state.history) (lastAt (depth + 1) state.lastPositions) :=
+    lastEq.symm ▸ lastValid
+  have used : ∀ m, index.usedShort (depth + 1) limit m = true → m ∈ shortHistory limit state.history := by
+    intro m marked
+    simp only [HistoryIndex.usedShort, Bool.or_eq_true, beq_iff_eq,
+      Bool.and_eq_true, decide_eq_true_eq] at marked
+    rcases marked with rfl | ⟨small, stored⟩
+    · exact correct.symm ▸ shortHistory_one started
+    · exact List.mem_map.mpr ⟨m, (usedValid m small.1 small.2).mp stored, if_neg (not_lt_of_ge small.2)⟩
+  exact ⟨correct, started, LaneValid.of_saved used indexed (fun _ => factors_primeFactorsList)
+    guards usedGuard, indexed, pool, large⟩
+
+def ComputedShortCheckpoint (depth limit fuel : ℕ) (prior : ℕ × ShortReplayState) :=
+  { next : ℕ × ShortReplayState //
+      prior.2.run depth limit Nat.primeFactorsList fuel prior.1 = next }
+
+theorem ComputedShortCheckpoint.sound {depth limit fuel bound : ℕ} {prior : ℕ × ShortReplayState}
+    (checked : ComputedShortCheckpoint depth limit fuel prior)
+    (cap : limit ≤ 2 ^ (depth + 1)) (sound : prior.2.Sound depth limit bound prior.1) :
+    checked.val.2.Sound depth limit bound checked.val.1 := by
+  have result := ShortReplayState.run_sound cap (fun _ positive _ => factors_primeFactorsList positive)
+    fuel prior.1 prior.2 sound
+  change (prior.2.run depth limit Nat.primeFactorsList fuel prior.1).2.Sound depth limit bound
+    (prior.2.run depth limit Nat.primeFactorsList fuel prior.1).1 at result
+  rw [checked.property] at result
+  exact result
+
+end A381616Certificate

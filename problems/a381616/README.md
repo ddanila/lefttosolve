@@ -520,3 +520,32 @@ membership for candidates in that range. The 25-term check with
 cap 20 passed in 14.57 seconds. The 231,220-byte term-10,800
 benchmark with cap 12,110 and 128-term blocks is running as
 `lts-a381616-short-index-10800.service`.
+
+The replacement `MiddleSegmentBounded2000To3500.lean` command
+`timeout 1800 bash .git/a335319-check/run-modules.sh --root="$d" "$d/MiddleSegmentBounded2000To3500.lean"`
+hit the 7 GiB cgroup cap after 500.13 seconds. The 374,272-byte
+file peaked at 13,303,076 KiB process RSS including shared mappings.
+The composite-only runner uses smaller trees and skips large values
+before constructing the middle proof again.
+
+The shortened history index through term 10,800 passed Lean in
+223.60 seconds with 8,779,528 KiB peak RSS under the cgroup cap.
+The numeric three-lane replay with a separate prime cursor matched
+all 12,110 terms in 20,779 actions after term 1, compared with
+50,579 candidate actions for the earlier three-lane runner. The
+middle interval from term 2,000 to term 3,500 took 2,489 actions.
+
+The separate prime cursor and smaller composite queues now have
+a checked Lean transition invariant. The saved-state theorem
+combines the shortened history index, the queue guards and the
+unused prime pool recovered from the compact profile. Lean checked
+the term-25 saved state and a 25-action continuation in 15.70
+seconds with 6,840,300 KiB peak RSS. The continuation theorem uses
+only the standard Lean axioms.
+
+The exact draft middle proof using this replay passed lint at
+255,935 bytes. The exact final length-39 proof also passed lint
+and is 375,260 bytes with its diagnostic commands. Its prime table
+includes 126,151, the first unused prime when checking the final
+composite boundary at term 12,110. Both capped Lean runs are in
+progress.
