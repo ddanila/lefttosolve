@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A399995 | Exact evaluation through term 200,001 found neither forbidden value and verified both strict-record bounds in the merged reduction. Uniform support and height estimates remain open. [Audit](problems/a399995/README.md) |
 | A392505 | All primes enter in order, and a first entry is the new prime times the least prime factor of its predecessor. The exact 5,000-term scan found 377 such entries, all after even terms. The uniform even-predecessor and odd-surjectivity obligations remain open. [Audit](problems/a392505/README.md) |
 | A399998 | Exact evaluation verifies safe subtraction through 10,000,000 and samples the square-level first passages used by the merged reduction. A uniform lower bound for those passages remains open. [Audit](problems/a399998/README.md) |
 | MO 273524 | A Lean proof file is already on upstream main in [commit `eba7dd1697`](https://github.com/lefttosolve2/open-math-agents/commit/eba7dd1697). An independent numerical check at center separations 0.25, 0.5 and 1 gave separation-scaled real integrals near 0.2753, 1.0505 and 3.5030, which points against a common constant. |
