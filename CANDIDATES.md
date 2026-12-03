@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A234470 | Exact checks through 160 verify all ten listed failures. Eventual coverage would imply infinitely many prime partition numbers, since an index j with prime p(j) can only witness totals up to j+8j². [Audit](problems/a234470/README.md) |
 | A255617 | Exact greedy generation verifies the claim for 218 primes through 1,399. Local coprimality gives a sufficient condition for the low even values to have appeared by 2p, but no uniform control of the predecessor terms was found. [Audit](problems/a255617/README.md) |
 | A275297 | Exact counts through 20,000 reproduce all 22 proposed singleton exceptions and have no zeroes. A scaling injection propagates lower bounds to multiples by powers of 4096. Uniform coverage remains open and a reduction PR is pending. [Audit](problems/a275297/README.md) |
 | A237123 | Exact subset-sum checks through 100,000 show a missing total as high as 70,639 even for two summands. Eventual coverage, or infinitely many omissions for a fixed number of summands, remains open. [Audit](problems/a237123/README.md) |
