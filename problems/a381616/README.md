@@ -437,8 +437,12 @@ the draft reductions can be filed.
 The separate gap-encoded profile check through term 10,800 passed
 Lean in 203.25 seconds at 8,242,676 KiB peak RSS under the cgroup
 cap. The first 2,000-term child run reached the recursion limit at
-checkpoint 32. The replacement raises the scoped limit to 100,000
-and is running as `lts-a381616-first-proof-2000-deep.service`.
+checkpoint 32. Raising the scoped limit to 100,000 let the first
+child prove its full compact profile and 31 witnesses in 1,071.88
+seconds with 13,234,020 KiB peak RSS under the cgroup cap. Its
+solution uses only the standard Lean axioms. The linted source
+omits the diagnostic commands and is 191,601 bytes, with SHA-256
+`71a913228503011a370101eff6746a36de97f4c27dd07ceef7892f222e32776e`.
 
 The `--fused-index` mode avoids a second tree write for large primes.
 Lean proves that their factor positions equal their value positions.
