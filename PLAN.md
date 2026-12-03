@@ -81,6 +81,8 @@ No checked submissions are waiting for filing.
 
 ## In progress
 
+**A276830 R1.H1 — prove the finite representation bounds through 100,000.** Started: 2026-12-03 20:18 UTC. Box ends: 2026-12-04 20:18 UTC. Half-time answer: pending. [Notes](problems/a276830/README.md). The numerical screen verified all required counts and a 49-shift cover with 10,277 remainders. The selection recheck found no matching pull request, settled entry, upstream proof, or live agent.
+
 Use this form for the one problem in progress:
 
 > **A…… — one-line state.** Started: 2026-12-02 14:00 UTC. Box ends: 2026-12-03 14:00 UTC. Half-time answer: …. [Notes](problems/…/README.md).
