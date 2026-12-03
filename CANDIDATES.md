@@ -8,7 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| *(empty)* | | | | |
+| A332018 R1.H1 | Eventual periodicity for the first 10,000 starts | 2026-12-03 08:54 | Certify arrival at 1 within 36 steps, with shared orbit suffixes if needed. [Screen](problems/a332018/README.md) | One generated file, subject to the valuation benchmark |
 
 ## Leads to screen
 
