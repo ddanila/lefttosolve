@@ -55,6 +55,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 | A252668 range 4 | [Accepted locally](proofs/oeis-a252668.R1.H1.R1.H4.lean) | Four-range reduction `oeis-a252668.R1.H1.R1` |
 | A381616 first range | [Accepted locally](proofs/oeis-a381616.R1.H1.R1.H1.lean) | Root reduction `oeis-a381616.R1.H1.R1`. Its child watcher starts once GitHub confirms the root pull request. |
 | A381616 second split | [Accepted locally](reductions/oeis-a381616.R1.H1.R1.H2.R1.lean) | Root reduction `oeis-a381616.R1.H1.R1`. Its child watcher starts once GitHub confirms the root pull request. |
+| A381616 later ranges and splits | [Checked archive](problems/a381616/submission/sha256.txt) | The local `lts-a381616-descendants.service` starts each pair of watchers after its parent pull request is confirmed. Each watcher waits for its prerequisite on upstream main before checking and filing. |
 
 ## Checked, not filed
 
