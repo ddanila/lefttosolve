@@ -2547,3 +2547,28 @@ The 85-context kernel check took 8.43 seconds and the
 30.09 seconds. The packed-offset variant would bring the
 reset-only draft to 525,027 bytes before the remaining
 proof, so the exporter keeps its current encoding.
+
+The bounded policy exporter starts with shortest reset paths
+and takes a default move whenever rewiring keeps every
+affected start within 25 moves. It rejects cycles and tracks
+the longest path entering each state. The independent
+verifier checks every resulting path. Export it with
+`check_reset --export-reset-policy-bounded FILE` and use
+`--forced` when assembling the executable check.
+
+The exporter switched 35,659 overrides to default moves.
+It accepted all 2,703,421 resettable starts, with longest
+run 25. The policy has 6,378 rows, a 90,850-byte binary, and
+110,502 bytes of Lean source at 16 rows per packet. The old
+forced export reproduces its earlier binary byte for byte.
+Compiled Lean passed all 21 branches in 18.35 seconds, and
+the kernel checked the same 464-context subtree in 28.94
+seconds with standard axioms only.
+
+The smaller policy leaves room for the pruned recurrence
+reduction. The 521,895-byte draft includes the merged closure
+checks, initial membership, the bounded policy, and the
+corrected conclusion. With closure supplied as an input,
+Lean checked the full implication from policy acceptance
+in 18.32 seconds. The full concrete policy acceptance
+still needs a kernel proof.

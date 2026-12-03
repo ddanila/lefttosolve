@@ -273,7 +273,7 @@ bool write_reset_merges(const char *path, const std::vector<std::array<unsigned,
     return bool(out);
 }
 
-enum class PolicyMeasure { none, original, ascending, overrides, forced_overrides };
+enum class PolicyMeasure { none, original, ascending, overrides, forced_overrides, bounded_overrides };
 
 unsigned default_policy_digit(const Edges &edge) {
     const auto active = edge.allowed & edge.recent;
@@ -287,6 +287,77 @@ unsigned overdue_policy_digit(State state) {
             return digit;
     }
     return count;
+}
+
+bool improve_policy(const std::vector<State> &states,
+                    const std::unordered_map<State, std::uint32_t> &index,
+                    const std::vector<std::uint32_t> &rank,
+                    const std::vector<std::uint32_t> &returning,
+                    std::vector<unsigned> &selected) {
+    std::vector<std::uint32_t> parent(states.size());
+    std::vector<std::vector<std::uint32_t>> children(states.size());
+    std::vector<unsigned> distance(states.size()), height(states.size());
+    for (auto source : returning) {
+        if (source == 0) continue;
+        const auto edge = edges(states[source]);
+        const auto preferred = default_policy_digit(edge);
+        const auto next = index.at(append(edge, preferred));
+        if ((next == 0 || rank[next] != 0) && rank[next] + 1 == rank[source])
+            selected[source] = preferred;
+        parent[source] = index.at(append(edge, selected[source]));
+        distance[source] = distance[parent[source]] + 1;
+        children[parent[source]].push_back(source);
+    }
+    for (auto i = returning.rbegin(); i != returning.rend(); ++i)
+        if (*i != 0) height[parent[*i]] = std::max(height[parent[*i]], height[*i] + 1);
+
+    auto update_heights = [&](std::uint32_t source) {
+        for (;;) {
+            unsigned best = 0;
+            for (auto child : children[source]) best = std::max(best, height[child] + 1);
+            height[source] = best;
+            if (source == 0) break;
+            source = parent[source];
+        }
+    };
+
+    std::size_t changes = 0;
+    std::vector<std::uint32_t> pending;
+    for (auto source : returning) {
+        if (source == 0) continue;
+        const auto edge = edges(states[source]);
+        const auto digit = default_policy_digit(edge);
+        if (digit == selected[source]) continue;
+        const auto next = index.at(append(edge, digit));
+        // All descendants of this state must still reset within 25 moves.
+        if ((next != 0 && distance[next] == 0) || distance[next] + 1 + height[source] > 25)
+            continue;
+        auto ancestor = next;
+        while (ancestor != 0 && ancestor != source) ancestor = parent[ancestor];
+        if (ancestor == source) continue;
+
+        const auto old = parent[source];
+        auto &siblings = children[old];
+        const auto entry = std::find(siblings.begin(), siblings.end(), source);
+        if (entry == siblings.end()) return false;
+        *entry = siblings.back();
+        siblings.pop_back();
+        parent[source] = next;
+        selected[source] = digit;
+        children[next].push_back(source);
+        update_heights(old);
+        update_heights(next);
+        pending.push_back(source);
+        while (!pending.empty()) {
+            const auto child = pending.back();
+            pending.pop_back();
+            distance[child] = distance[parent[child]] + 1;
+            pending.insert(pending.end(), children[child].begin(), children[child].end());
+        }
+        ++changes;
+    }
+    std::printf("default rewires within the 25-move bound: %zu\n", changes);
+    return true;
 }
 
 bool measure_reset_words(const std::vector<State> &states,
@@ -334,9 +405,19 @@ bool measure_reset_words(const std::vector<State> &states,
     std::printf("distinct lexicographic shortest reset words: %zu, covered contexts: %zu\n",
                 suffixes.size() + 1, std::size_t(assigned) + 1);
     if (policy_measure != PolicyMeasure::none) {
-        const bool skip_forced = policy_measure == PolicyMeasure::forced_overrides;
+        const bool bounded = policy_measure == PolicyMeasure::bounded_overrides;
+        const bool skip_forced = policy_measure == PolicyMeasure::forced_overrides || bounded;
         const bool overrides = policy_measure == PolicyMeasure::overrides || skip_forced;
         const bool smallest_first = policy_measure != PolicyMeasure::original;
+        std::vector<unsigned> selected;
+        if (bounded) {
+            selected.resize(states.size());
+            for (auto source : returning) {
+                if (source != 0 && word[source] == 0) return false;
+                selected[source] = unsigned(steps[word[source]] & 15);
+            }
+            if (!improve_policy(states, index, rank, returning, selected)) return false;
+        }
         auto ordered_fields = [smallest_first](State state) {
             const auto fields = diagram_fields(state);
             if (!smallest_first) return fields;
@@ -360,7 +441,11 @@ bool measure_reset_words(const std::vector<State> &states,
                 }
                 auto label = source == 0 ? 1u :
                     2u + (include_rank ? 10u * rank[source] : 0u) + unsigned(steps[word[source]] & 15);
-                if (overrides && source != 0) {
+                if (bounded && source != 0) {
+                    label = selected[source] == default_policy_digit(edges(states[source]))
+                        ? 1 : 2 + selected[source];
+                    exceptions += label != 1;
+                } else if (overrides && source != 0) {
                     const auto edge = edges(states[source]);
                     const auto digit = default_policy_digit(edge);
                     if (digit >= count) return false;
@@ -568,12 +653,15 @@ int main(int argc, char **argv) {
         std::string_view(argv[1]) == "--export-reset-policy-overrides";
     const bool export_forced = argc == 3 &&
         std::string_view(argv[1]) == "--export-reset-policy-forced";
-    const bool export_policy = export_forced || export_overrides || export_ascending ||
+    const bool export_bounded = argc == 3 &&
+        std::string_view(argv[1]) == "--export-reset-policy-bounded";
+    const bool export_policy = export_bounded || export_forced || export_overrides || export_ascending ||
         (argc == 3 && std::string_view(argv[1]) == "--export-reset-policy");
     const bool measure_policy = export_policy ||
         (argc == 2 && std::string_view(argv[1]) == "--measure-reset-policy");
     auto policy_measure = PolicyMeasure::none;
-    if (export_forced) policy_measure = PolicyMeasure::forced_overrides;
+    if (export_bounded) policy_measure = PolicyMeasure::bounded_overrides;
+    else if (export_forced) policy_measure = PolicyMeasure::forced_overrides;
     else if (export_overrides) policy_measure = PolicyMeasure::overrides;
     else if (export_ascending) policy_measure = PolicyMeasure::ascending;
     else if (measure_policy) policy_measure = PolicyMeasure::original;
@@ -586,6 +674,7 @@ int main(int argc, char **argv) {
         std::fputs("usage: check_reset [--measure-diagrams | --measure-reset-words | --measure-reset-policy | --symbolic | "
                    "--export-reset-policy FILE | --export-reset-policy-ascending FILE | "
                    "--export-reset-policy-overrides FILE | --export-reset-policy-forced FILE | "
+                   "--export-reset-policy-bounded FILE | "
                    "--export-reset-words FILE [MERGES [COVER]] | --export-certificate FILE | "
                    "--check-certificate FILE]\n", stderr);
         return 2;
