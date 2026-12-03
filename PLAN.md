@@ -33,7 +33,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [MO 508907](problems/mo-508907/README.md) | disproof [#186817](https://github.com/lefttosolve2/open-math-agents/pull/186817) | `8750b56bd9` (fork `11f175a7c6`) | 1 | None recorded | Await the refreshed head on the pull request |
 | [A335319 R1.H1](problems/a335319/README.md) | proof [#186852](https://github.com/lefttosolve2/open-math-agents/pull/186852) | `483588735a` (fork `dd3b538420`) | 1 | None recorded | Await the refreshed head on the pull request |
 | [A259915 R1.H1](problems/a259915/README.md) | proof [#186862](https://github.com/lefttosolve2/open-math-agents/pull/186862) | `dc4a0e58e9` (fork `a616c444f6`) | 1 | None recorded | Await the refreshed head on the pull request |
-| [A332018 R1.H1](problems/a332018/README.md) | proof [#186877](https://github.com/lefttosolve2/open-math-agents/pull/186877) | `9e736bd90a` | 0 | None recorded | Filed on 3 December. Await the head check. |
+| [A332018 R1.H1](problems/a332018/README.md) | proof [#186877](https://github.com/lefttosolve2/open-math-agents/pull/186877) | `9e736bd90a` (fork `fc87e96aec`) | 1 | None recorded | The original workflow failed to start and created no jobs. Await the refreshed head. |
 
 Staged submissions whose watchers file them at the merge. `status.py --todo` lists missing watchers:
 
