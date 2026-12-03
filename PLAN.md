@@ -27,7 +27,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [A394819](problems/a394819/README.md) | disproof [#167922](https://github.com/lefttosolve2/open-math-agents/pull/167922) | `7858183a01` | 1 | None recorded | [Head check passed](https://github.com/lefttosolve2/open-math-agents/actions/runs/46842489263). Await the merger verdict. The separate saturation assertion remains open |
 | [MO 382503](problems/mo-382503/README.md) | proof [#186413](https://github.com/lefttosolve2/open-math-agents/pull/186413) | `f895cd56b4` (fork `539c59a58b`) | 1 | None recorded | Await the refreshed head on the pull request |
 | [A257497 R1.H1](problems/a257497/README.md) | proof [#186416](https://github.com/lefttosolve2/open-math-agents/pull/186416) | `d602d1673b` (fork `e7ee8d10db`) | 1 | None recorded | Await the refreshed head on the pull request |
-| [MO 365050](problems/mo-365050/README.md) | disproof [#186457](https://github.com/lefttosolve2/open-math-agents/pull/186457) | `93d2e6ae38` | 0 | None recorded | Await the check and merger verdict |
+| [MO 365050](problems/mo-365050/README.md) | disproof [#186457](https://github.com/lefttosolve2/open-math-agents/pull/186457) | `93d2e6ae38` (fork `ed2f972be1`) | 1 | None recorded | Await the refreshed head on the pull request |
 | [A073339 R1.H1](problems/a073339/README.md) | proof [#186484](https://github.com/lefttosolve2/open-math-agents/pull/186484) | `c31de75bde` | 0 | None recorded | Await the check and merger verdict |
 
 Staged proofs whose watcher files them at the merge. `status.py --todo` lists missing watchers:
