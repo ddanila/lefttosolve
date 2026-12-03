@@ -83,7 +83,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-**A328040 R1.H1 — prove the positive base count at indices 3 through 10,000.** Started: 2026-12-03 19:08 UTC. Box ends: 2026-12-04 19:08 UTC. Half-time answer: yes, the single file passed full kernel replay in 230 seconds at 4.7 GiB. [Notes](problems/a328040/README.md). The platform linter passed and the official checker is running.
+**A328040 R1.H1 — prove the positive base count at indices 3 through 10,000.** Started: 2026-12-03 19:08 UTC. Box ends: 2026-12-04 19:08 UTC. Half-time answer: yes, the single file passed full kernel replay in 230 seconds at 4.7 GiB. [Notes](problems/a328040/README.md). The official checker accepted the file in 256 seconds at 4.7 GiB. The submission watcher is running.
 
 Use this form for the one problem in progress:
 
