@@ -23,3 +23,11 @@ with a much smaller counting interval. Check each resulting witness
 for membership in the defining set, then use its nonemptiness and
 finiteness to prove the count positive. No uniform argument is
 available for H2.
+
+The completed Lean proof verifies the ranks with shared prime counts.
+Each witness gives an element of the finite set defining the count, so
+the count is positive. The official checker accepted the 461,960-byte
+certificate on 2026-12-03 in 76 seconds, including the prerequisite build.
+
+Regenerate the accepted certificate with
+`python3 problems/a182662/generate.py` from the repository root.
