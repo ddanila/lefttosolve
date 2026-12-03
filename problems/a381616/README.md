@@ -640,9 +640,9 @@ checker cap.
 All seven draft reductions and eight exact child proof files
 passed the platform linter from the fetched upstream commit
 `ca8ffb915234`. This rechecks the full chain against the newer
-linter rather than the copy in the older working branch. GitHub
-returned HTTP 429 when fetching the linter from the newer remote
-head, so that revision still needs checking before submission.
+linter rather than the copy in the older working branch. The official check later fetched upstream
+`bd5f26e991a0`, which had that same linter blob. All 15
+submission files passed a second lint run against that checkout.
 
 The [draft root reduction pull request](submission/reduction-pr.md)
 describes the actual term-2,000 split. The

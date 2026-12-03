@@ -76,7 +76,6 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 | `oeis-a236442.R1.H1` | [`proofs/oeis-a236442.R1.H1.lean`](proofs/oeis-a236442.R1.H1.lean) | reduction #139135 | `oma/oeis-a236442.R1.H1-proof` at `cfc1ac7c09` | [Checker notes](problems/a236442/README.md) |
 | `oeis-a350400.R1.H1.R1` | [Four-range reduction](reductions/oeis-a350400.R1.H1.R1.lean) | reduction #141283 | `oma/oeis-a350400.R1.H1.R1-reduction` at `ea655bff63` | Watcher retrying PR creation. The first two range proofs are accepted locally. |
 | `oeis-a252668.R1.H1.R1` | [Four-range reduction](reductions/oeis-a252668.R1.H1.R1.lean) | reduction #140718 | `oma/oeis-a252668.R1.H1.R1-reduction` at `366bac2e16` | Watcher running. All four proof files are accepted locally. |
-
 | `oeis-a381616.R1.H1.R1` | [Prefix reduction](reductions/oeis-a381616.R1.H1.R1.lean) | reduction #140653 | Watcher filing | Official checker accepted the root. All eight child proofs passed capped Lean checks. |
 
 ## In progress
