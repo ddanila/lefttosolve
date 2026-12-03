@@ -408,6 +408,25 @@ def plan_actions(at):
     return unfiled_actions(text)+box_actions(text, at)+parked_actions(text)+unboxed_actions(text, recent_work())
 
 
+def find_rivals(pr, others, me):
+    paths = {f['path'] for f in pr.get('files') or []}
+    companion = f'proofs/{problem_id(pr)}.lean' if kind(pr) == 'statement' else None
+    rivals = []
+    for other in others:
+        author = other['author']
+        if author['login'] == me or author.get('is_bot') or other['state'] == 'CLOSED':
+            continue
+        other_paths = {f['path'] for f in other.get('files') or []}
+        overlap = paths & other_paths
+        if not overlap and companion not in other_paths:
+            continue
+        categories = sorted({path.split('/')[0].rstrip('s') for path in other_paths})
+        rivals.append(dict(number=other['number'], author=author['login'],
+                           state=other['state'].lower(), what=', '.join(categories),
+                           same_file=bool(overlap), companion_proof=companion in other_paths))
+    return rivals
+
+
 def advice(pr, rivals, merging, at, health=None):
     phase, _ = pr_outcome(pr)
     if phase == 'rival_merged_first':
@@ -417,8 +436,8 @@ def advice(pr, rivals, merging, at, health=None):
     if phase == 'ci_failed':
         return 'CI failed: fix and push'
     note = queue_note(pr, health or {})
-    earlier = [r for r in rivals if r['state'] == 'open' and r['number'] < pr['number'] and r['what'] == kind(pr)]
-    later = [r for r in rivals if r['state'] == 'open' and r['number'] > pr['number'] and r['what'] == 'proof']
+    earlier = [r for r in rivals if r['state'] == 'open' and r['number'] < pr['number'] and r['same_file']]
+    later = [r for r in rivals if r['state'] == 'open' and r['number'] > pr['number'] and r['companion_proof']]
     if kind(pr) == 'statement':
         text = 'In the queue; do not push. Do not file the proof before this merges; keep a watcher running'
         if later:
@@ -524,11 +543,8 @@ def collect():
         ))
     for pr, others in zip(prs or [], rival_answers):
         pid = problem_id(pr)
-        rivals = [dict(number=o['number'], author=o['author']['login'], state=o['state'].lower(),
-                       what=', '.join(f['path'].split('/')[0].rstrip('s') for f in (o.get('files') or [])[:2]))
-                  for o in (others or []) if o['author']['login'] != me and not o['author'].get('is_bot')
-                  and o['state'] != 'CLOSED']
-        same = [r for r in rivals if r['state'] == 'merged' and r['what'] == kind(pr)]
+        rivals = find_rivals(pr, others or [], me)
+        same = [r for r in rivals if r['state'] == 'merged' and r['same_file']]
         commits = pr.get('commits') or []
         head_message = commits[-1].get('messageHeadline', '') if commits else ''
         rescan_requested = head_message.startswith((

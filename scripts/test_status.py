@@ -46,6 +46,29 @@ class ReadPullRequest(unittest.TestCase):
         self.assertIsNone(self.fallback(changed_head=True))
 
 
+class Rivals(unittest.TestCase):
+    def test_parent_reduction_does_not_match_child(self):
+        target = 'reductions/oeis-a252668.R1.H1.R1.lean'
+        pr = dict(files=[dict(path=target)])
+        parent = dict(number=140718, author=dict(login='other'), state='MERGED',
+                      files=[dict(path='reductions/oeis-a252668.R1.lean')])
+        batch = dict(parent, number=140719, files=[
+            dict(path='proofs/oeis-a1.lean'), dict(path='proofs/oeis-a2.lean'), dict(path=target)])
+        rivals = status.find_rivals(pr, [parent, batch], 'me')
+        self.assertEqual([r['number'] for r in rivals], [140719])
+        self.assertTrue(rivals[0]['same_file'])
+
+    def test_companion_proof_matches_only_its_statement(self):
+        pr = dict(files=[dict(path='statements/oeis-a1.lean')])
+        companion = dict(number=10, author=dict(login='other'), state='OPEN',
+                         files=[dict(path='proofs/oeis-a1.lean')])
+        child = dict(companion, number=11, files=[dict(path='proofs/oeis-a1.R1.H1.lean')])
+        rivals = status.find_rivals(pr, [companion, child], 'me')
+        self.assertEqual([r['number'] for r in rivals], [10])
+        self.assertTrue(rivals[0]['companion_proof'])
+        self.assertFalse(rivals[0]['same_file'])
+
+
 class TimeBox(unittest.TestCase):
     def actions(self, entry, at=NOON):
         return status.box_actions(plan(entry), at)
