@@ -25,6 +25,8 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [A330744](problems/a330744/README.md) | disproof [#163104](https://github.com/lefttosolve2/open-math-agents/pull/163104) | `d6b51c6ee2c` (fork `b338cc1152`) | 0 | Disproof [#163086](https://github.com/lefttosolve2/open-math-agents/pull/163086) is 18 numbers earlier; ours counts 7,229 characters against its 8,626 (16.2% shorter) | Wait for the PR head to catch up with the fork before considering a refresh. If #163086 merges first, recheck the shorter replacement against the merged file |
 | [A324274](problems/a324274/README.md) | proof [#166568](https://github.com/lefttosolve2/open-math-agents/pull/166568) | `42164d8ef73` | 2 | None | No workflow run on this head as of 2026-12-03 03:01 UTC. Wait until the merger frontier is within a day before considering another refresh. |
 | [A394819](problems/a394819/README.md) | disproof [#167922](https://github.com/lefttosolve2/open-math-agents/pull/167922) | `7858183a01` | 1 | None recorded | [Head check passed](https://github.com/lefttosolve2/open-math-agents/actions/runs/46842489263). Await the merger verdict. The separate saturation assertion remains open |
+| [MO 382503](problems/mo-382503/README.md) | proof [#186413](https://github.com/lefttosolve2/open-math-agents/pull/186413) | `f895cd56b4` | 0 | None recorded | Await the check and merger verdict |
+| [A257497 R1.H1](problems/a257497/README.md) | proof [#186416](https://github.com/lefttosolve2/open-math-agents/pull/186416) | `d602d1673b` | 0 | None recorded | Await the check and merger verdict |
 
 Staged proofs whose watcher files them at the merge. `status.py --todo` lists missing watchers:
 
@@ -35,7 +37,7 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 
 ## Checked, not filed
 
-**These come before everything else.** Each proof below passed the official checker and has no pull request: creation returned HTTP 502 on 3 December while other people's pull requests were going through, and a head query at 07:04 UTC found none of the branches filed. `status.py --todo` lists every row as FILE NOW with the watcher command, which retries until GitHub answers. Delete a row when its pull request number is in the table above. The four oldest are also together on fork branch `oma/checked-proofs-20261203` at `64b103b6bf`; do not file that branch as well as the single ones.
+**These come before everything else.** Each proof below passed the official checker and has no pull request: creation returned HTTP 502 on 3 December while other people's pull requests were going through, and a head query at 07:59 UTC found no pull request for the branches below. `status.py --todo` lists every row as FILE NOW with the watcher command, which retries until GitHub answers. Delete a row when its pull request number is in the table above. The four oldest are also together on fork branch `oma/checked-proofs-20261203` at `64b103b6bf`; do not file that branch as well as the single ones.
 
 | Problem | Proof | On `main` | Fork branch | Notes |
 | --- | --- | --- | --- | --- |
@@ -46,10 +48,8 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 | `mo-508907` | [`proofs/mo-508907.lean`](proofs/mo-508907.lean) | statement #140548 | `oma/mo-508907-disproof` at `8750b56bd9` | [Notes](problems/mo-508907/README.md) |
 | `mo-365050` | [`proofs/mo-365050.lean`](proofs/mo-365050.lean) | statement #140599 | `oma/mo-365050-disproof` at `93d2e6ae38` | [Notes](problems/mo-365050/README.md) |
 | `mo-103213` | [`proofs/mo-103213.lean`](proofs/mo-103213.lean) | statement #140146 | `oma/mo-103213-disproof` at `63e4930c3a` | [Notes](problems/mo-103213/README.md) |
-| `mo-382503` | [`proofs/mo-382503.lean`](proofs/mo-382503.lean) | statement #140794 | `oma/mo-382503-proof` at `f895cd56b4` | [Notes](problems/mo-382503/README.md) |
 | `oeis-a399721.R2.H1` | [`proofs/oeis-a399721.R2.H1.lean`](proofs/oeis-a399721.R2.H1.lean) | reduction #173163 | `oma/oeis-a399721.R2.H1` at `b4a4e0120e` | [Notes](problems/a399721/README.md) |
 | `oeis-a248036.R1.H1` | [`proofs/oeis-a248036.R1.H1.lean`](proofs/oeis-a248036.R1.H1.lean) | reduction #140598 | `oma/oeis-a248036.R1.H1` at `3a11b17376` | [Checker and watcher notes](problems/a248036/README.md) |
-| `oeis-a257497.R1.H1` | [`proofs/oeis-a257497.R1.H1.lean`](proofs/oeis-a257497.R1.H1.lean) | reduction #140687 | `oma/oeis-a257497.R1.H1` at `d602d1673b` | [Checker and watcher notes](problems/a257497/README.md) |
 | `oeis-a259915.R1.H1` | [`proofs/oeis-a259915.R1.H1.lean`](proofs/oeis-a259915.R1.H1.lean) | reduction #140733 | `oma/oeis-a259915.R1.H1` at `dc4a0e58e9` | [Notes](problems/a259915/README.md) |
 
 ## In progress
