@@ -2981,3 +2981,8 @@ Splitting the exclusion replay at the first field into 21 separate kernel
 theorems also hit 7 GiB after 25.85 seconds. That run started with the largest
 branch, which contains 1,335 excluded contexts. The full exclusion replay and
 the full descent replay remain open under the checker limits.
+
+The initial-membership probe using the array-backed table and
+`decide +kernel` ran out of its 38-second test window at 4.9 GiB.
+The half-time review parked the problem because the available route still
+requires a full kernel replay of the reset certificate.
