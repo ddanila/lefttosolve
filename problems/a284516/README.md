@@ -2755,3 +2755,27 @@ per-digit compaction. The number of compactions fell from
 375 to 155, and the total rows copied fell from 16,513,437
 to 8,160,585. These are native measurements on the
 existing certificate.
+
+The native compacted replay measured 118 memoized
+source-target pairs for the first digit-zero reset pull.
+Across the full schedule, live pulls had a median of
+18,242 pairs and reset pulls had a median of 11,449.
+The largest pull used 64,913 pairs. The small first
+pull is useful for measuring table access independently
+of the larger late-round checks.
+
+`PullQuery.lean` checks an exact single-digit preimage
+using independent source, target, and result row readers.
+Its soundness theorem connects the checked query to the
+ordinary table semantics. A second theorem relates the
+lazy fixed-size block reader to materialized tables.
+The kernel checked the digit-zero query against the full
+5,110-row source, the singleton reset target, and the
+65-row output in 34.67 seconds at 1,981,172 KiB RSS
+using a prototype 32-row block reader.
+The follow-up check verified the block layouts and the
+exact preimage theorem for every context in 34.42 seconds
+at 1,892,020 KiB RSS. Its only axioms are `propext` and
+`Quot.sound`. This certifies the first digit-zero pull.
+The larger late-round queries and the full composition
+remain open.
