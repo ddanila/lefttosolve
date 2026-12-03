@@ -602,3 +602,16 @@ from term 25 to term 60 in 19.77 seconds. All seven regenerated
 child proofs passed lint, with source sizes from 282,132 to
 478,571 bytes. The packed middle child ending at 3,500 and the
 final length-39 child are running under the checker cap.
+
+The packed runner passed ten consecutive 50-action checkpoints
+from the actual term-10,800 snapshot. Lean checked that the
+result reaches term 11,057 and that soundness follows from
+soundness of the saved state. This isolated replay took 67.38
+seconds at 7,523,500 KiB peak RSS under a 2 GiB cgroup cap. The
+first 50-action checkpoint alone reached term 10,823 in 26.27
+seconds. Both soundness theorems use only the standard Lean
+axioms.
+
+The direct child ending at term 10,800 failed at the recursion
+and reduction limits in 648.20 seconds. Its packed replacement
+is running along with the packed term-3,500 and length-39 checks.
