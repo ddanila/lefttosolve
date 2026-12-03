@@ -26,7 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
-| A402096 | Chinese-remainder barriers prove finiteness for walks in every straight strip of finite width, including irrational slopes. Exact breadth-first search certifies the first five full components. The unrestricted conjecture remains open and a PR is pending. [Audit](problems/a402096/README.md) |
+| A402096 | Chinese-remainder barriers prove finiteness within straight strips of arbitrary slope and fixed-width neighborhoods of integer-polynomial curves. Exact breadth-first search certifies the first five full components. The unrestricted conjecture remains open and a PR is pending. [Audit](problems/a402096/README.md) |
 | A400487 | The stopping-time claim follows conditionally from density-one arrival at 1 together with Gao’s logarithmic coincidence conjecture. Exact trajectory counts and finite residue coverage are recorded. [Audit](problems/a400487/README.md) |
 | A400983 | Affine Collatz identities give an exact residue count for each fixed cutoff. Exhaustive counting at 20 steps gives a lower density of 12255/32768 for the merged logarithmic-cutoff condition. Density one remains open. [Audit](problems/a400983/README.md) |
 | A400939 | First-division termination holds for odd prime powers with 5 nonsquare, and extends to powers of two times primes in certain residue classes. The general non-power-of-two claim remains open. [Audit and proofs](problems/a400939/README.md) |
