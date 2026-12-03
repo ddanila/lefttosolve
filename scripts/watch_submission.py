@@ -526,7 +526,28 @@ class Watcher:
         number = self.create_pr(branch, head, title, body_path)
         assert number is not None, 'Submission outcome uncertain; inspect before retrying'
         url = f'https://github.com/{UPSTREAM}/pull/{number}'
-        pr = json.loads(self.run(['gh', 'pr', 'view', url, '--json', 'number,url,files,author,headRefOid']).stdout)
+        try:
+            result = self.run(['gh', 'pr', 'view', url, '--json', 'number,url,files,author,headRefOid'],
+                              required=False, timeout=30)
+        except subprocess.TimeoutExpired:
+            result = None
+        if result is not None and result.returncode == 0:
+            pr = json.loads(result.stdout)
+        else:
+            endpoint = f'repos/{UPSTREAM}/pulls/{number}'
+            metadata = json.loads(self.run(['gh', 'api', endpoint], timeout=30).stdout)
+            assert metadata['head']['sha'] == head, 'Pull request head differs from the submitted commit'
+            assert metadata['base']['ref'] == 'main', 'Pull request does not target main'
+            # The files API can fail when GitHub is overloaded. Verify its
+            # reported file count against the diff for the PR's actual base.
+            pr_base = metadata['base']['sha']
+            if pr_base != upstream:
+                base = self.fork_merge_base(pr_base, head)
+                changed = self.run(['git', 'diff', '--name-only', base, head]).stdout.split()
+            assert metadata['changed_files'] == len(changed), 'Pull request file count differs from the local diff'
+            pr = dict(number=metadata['number'], url=metadata['html_url'],
+                      headRefOid=metadata['head']['sha'], author=dict(login=metadata['user']['login']),
+                      files=[dict(path=path) for path in changed])
         assert pr['headRefOid'] == head, 'Pull request head differs from the submitted commit'
         assert [f['path'] for f in pr['files']] == [self.proof], 'Pull request does not contain exactly the proof file'
         (self.state/'proof-submission.json').write_text(json.dumps(dict(pr, branch=branch), indent=2)+'\n')

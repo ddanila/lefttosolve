@@ -106,12 +106,19 @@ class SubmissionRecovery(unittest.TestCase):
         self.assertIsNone(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', attempts=2, pause=0))
 
     def test_existing_fork_branch_is_filed_only_with_exact_proof(self):
-        for blob in ('checked', 'different'):
-            with self.subTest(blob=blob):
+        for blob, fallback in (('checked', False), ('checked', True), ('different', False)):
+            with self.subTest(blob=blob, fallback=fallback):
                 proof = 'proofs/oeis-a1.lean'
                 pr = dict(number=77, headRefOid='head', files=[dict(path=proof)])
+                verification = [(0, json.dumps(pr))]
+                if fallback:
+                    metadata = dict(number=77, html_url='https://example.test/pull/77',
+                                    head=dict(sha='head'), user=dict(login='owner'),
+                                    base=dict(ref='main', sha='new-upstream'), changed_files=1)
+                    verification = [(1, 'HTTP 502'), (0, json.dumps(metadata)),
+                                    (0, 'new-base'), (0, proof)]
                 watcher = self.creating([(0, ''), (0, 'head'), (0, 'upstream'), (0, 'base'), (0, proof), (0, blob),
-                                         (0, 'checked'), (0, json.dumps(pr))])
+                                         (0, 'checked'), *verification])
                 watcher.fork_branch = 'oma/existing'
                 watcher.upstream_reference = watcher.state
                 watcher.proof, watcher.proof_src = proof, watcher.state/'Proof.lean'
