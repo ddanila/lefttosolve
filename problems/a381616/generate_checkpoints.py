@@ -193,9 +193,10 @@ def occupied_leaves(tree, depth, offset=0):
         yield from occupied_leaves(tree.right, depth - 1, offset + (1 << (depth - 1)))
 
 
-def snapshot_tree(tree, depth, block_depth):
+def snapshot_tree(tree, depth, block_depth, packed_runtime=False):
     if tree.left is None:
-        return f'(.uniform {tree.least})'
+        uniform = f'(.uniform {tree.least})'
+        return f'(.plain {uniform})' if packed_runtime else uniform
     if depth <= block_depth:
         mask = 0
         word = 0
@@ -205,9 +206,11 @@ def snapshot_tree(tree, depth, block_depth):
             mask |= 1 << index
             word |= value << (18 * rank)
         packed = (word << (1 << depth)) | mask
+        if packed_runtime:
+            return f'(.block {depth} {packed:#x} {tree.least} (by decide +kernel))'
         return f'(DeadlineTree.snapshotBlock {depth} {packed:#x})'
-    left = snapshot_tree(tree.left, depth - 1, block_depth)
-    right = snapshot_tree(tree.right, depth - 1, block_depth)
+    left = snapshot_tree(tree.left, depth - 1, block_depth, packed_runtime)
+    right = snapshot_tree(tree.right, depth - 1, block_depth, packed_runtime)
     return f'(.split {tree.least} {left} {right})'
 
 
@@ -227,7 +230,7 @@ def snapshot_at(depth, limit, target):
     return history, queues, last, action
 
 
-def generate_snapshot(depth, limit, target, block_depth):
+def generate_snapshot(depth, limit, target, block_depth, packed_runtime=False):
     history, queues, last, action = snapshot_at(depth, limit, target)
     yield '\nopen A381616Certificate\n'
     prior = '[]'
@@ -235,10 +238,17 @@ def generate_snapshot(depth, limit, target, block_depth):
         terms = ' :: '.join(map(str, reversed(history[start:start + 128])))
         yield f'def snapshotHistory{k} : List ℕ := {terms} :: {prior}\n'
         prior = f'snapshotHistory{k}'
-    roots = ', '.join(snapshot_tree(tree, depth, block_depth) for tree in queues)
-    yield f'def snapshotQueues : LaneTrees := ⟨{roots}⟩\n'
-    yield f'def snapshotLast : DeadlineTree := {snapshot_tree(last, depth + 1, block_depth)}\n'
-    yield f'def snapshot : LaneReplayState := ⟨{prior}, snapshotQueues, snapshotLast⟩\n'
+    roots = ', '.join(snapshot_tree(tree, depth, block_depth, packed_runtime) for tree in queues)
+    last_tree = snapshot_tree(last, depth + 1, block_depth, packed_runtime)
+    if packed_runtime:
+        options = 'set_option maxHeartbeats 0 in\nset_option maxRecDepth 100000 in\n'
+        yield options + f'def snapshotQueues : PackedLaneTrees := ⟨{roots}⟩\n'
+        yield options + f'def snapshotLast : PackedDeadlineTree := {last_tree}\n'
+        yield f'def snapshot : PackedLaneState := ⟨{prior}, snapshotQueues, snapshotLast⟩\n'
+    else:
+        yield f'def snapshotQueues : LaneTrees := ⟨{roots}⟩\n'
+        yield f'def snapshotLast : DeadlineTree := {last_tree}\n'
+        yield f'def snapshot : LaneReplayState := ⟨{prior}, snapshotQueues, snapshotLast⟩\n'
     yield f'def snapshotIndex : ℕ := {target}\ndef snapshotFuel : ℕ := {action}\n'
 
 
@@ -406,15 +416,16 @@ def emptyIndex := indexHistory {index_depth} (historyFactors {cutoff}) []
 def indexTerms{i} : List ℕ := [{block}]
 def indexHistory{i} := indexTerms{i} ++ {previous_history}
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 10000 in
+set_option maxRecDepth 100000 in
 def indexCheckpoint{i} : ComputedHistoryIndex {index_depth} (historyFactors {cutoff}) indexTerms{i} {prior} := by
   refine ⟨?_, ?_⟩
   swap
   conv_lhs => cbv
-theorem indexEq{i} : indexHistory {index_depth} (historyFactors {cutoff}) indexHistory{i} = indexCheckpoint{i}.val :=
+def indexState{i} : HistoryIndex := indexCheckpoint{i}.val
+theorem indexEq{i} : indexHistory {index_depth} (historyFactors {cutoff}) indexHistory{i} = indexState{i} :=
   indexCheckpoint{i}.index_eq {previous_eq}
 """
-        prior = f'indexCheckpoint{i}.val'
+        prior = f'indexState{i}'
         previous_history = f'indexHistory{i}'
         previous_eq = f'indexEq{i}'
     yield f"""
@@ -463,8 +474,9 @@ def checkpoint{i} : {checkpoint_type} {depth} {limit} {chunk} {prior} := by
   refine ⟨?_, ?_⟩
   swap
 {reduce_checkpoint(depth, limit, chunk, prior, subchunk)}theorem sound{i} : checkpoint{i}.Valid := checkpoint{i}.sound sound{i - 1}
+def checkpointState{i} : ℕ × {state} := checkpoint{i}.val
 """
-        prior = f'checkpoint{i}.val'
+        prior = f'checkpointState{i}'
 
 
 def witness_rows():
@@ -603,6 +615,7 @@ if __name__ == '__main__':
     mode.add_argument('--prefix-reduction', type=int, help='emit the conditional H1 split at this term')
     mode.add_argument('--prime-table', type=int, help='certify all primes up to this bound')
     mode.add_argument('--snapshot', type=int, help='emit the residue-queue state at this term')
+    parser.add_argument('--packed-runtime', action='store_true', help='keep saved blocks encoded during replay')
     parser.add_argument('--block-depth', type=int, default=8, help='maximum packed snapshot subtree depth')
     mode.add_argument('--packed', action='store_true', help='emit compressed patch data as JSON')
     args = parser.parse_args()
@@ -621,6 +634,8 @@ if __name__ == '__main__':
         parser.error('--verify-prefix requires a positive index within the replay limit and positive chunk size')
     if args.prime_table is not None and (args.prime_table < 0 or args.chunk <= 0):
         parser.error('--prime-table requires a nonnegative bound and positive chunk size')
+    if args.packed_runtime and args.snapshot is None:
+        parser.error('--packed-runtime requires --snapshot')
     if args.snapshot is not None and (not 0 <= args.snapshot <= args.limit or args.block_depth < 0):
         parser.error('--snapshot requires an index within the replay limit and a nonnegative block depth')
     if args.witnesses and not args.computed:
@@ -630,6 +645,8 @@ if __name__ == '__main__':
         args.output.write_text(json.dumps(packed) + '\n')
         raise SystemExit(0)
     base = Path(__file__).with_name('scheduler.lean.in').read_text()
+    if args.packed_runtime:
+        base += '\n' + Path(__file__).with_name('packed.lean.in').read_text()
     if args.witnesses:
         base = base.replace('import OMAStatements.S_oeis_a381616', 'import OMAReductions.R_oeis_a381616_R1', 1)
     with args.output.open('w') as stream:
@@ -641,7 +658,7 @@ if __name__ == '__main__':
         elif args.prime_table is not None:
             stream.writelines(generate_prime_table(args.prime_table, args.chunk))
         elif args.snapshot is not None:
-            stream.writelines(generate_snapshot(args.depth, args.limit, args.snapshot, args.block_depth))
+            stream.writelines(generate_snapshot(args.depth, args.limit, args.snapshot, args.block_depth, args.packed_runtime))
         elif args.computed:
             stream.writelines(generate_computed(args.depth, args.limit, args.chunk, args.count, args.subchunk, args.lanes))
         else:

@@ -414,6 +414,13 @@ private theorem unpackSnapshot_valid (depth mask word : ℕ) :
 theorem snapshotBlock_valid (depth packed : ℕ) : (snapshotBlock depth packed).Valid depth :=
   unpackSnapshot_valid _ _ _
 
+/-- A decoded block paired with kernel evidence for the original packed word. -/
+def ComputedSnapshotBlock (depth packed : ℕ) :=
+  { tree : DeadlineTree // snapshotBlock depth packed = tree }
+
+theorem ComputedSnapshotBlock.valid {depth packed : ℕ} (block : ComputedSnapshotBlock depth packed) :
+    block.val.Valid depth := block.property ▸ snapshotBlock_valid depth packed
+
 end DeadlineTree
 
 theorem build_succ_of_tree {n m depth : ℕ} {tree : DeadlineTree}
@@ -927,10 +934,10 @@ def LaneTrees.headIndex (trees : LaneTrees) (depth time : ℕ) (last : ℕ → �
     (lane : ResidueLane) : ℕ :=
   laneFirst depth time (lane.lastPosition last) (trees.get lane) lane.value
 
-def LaneTrees.pick (trees : LaneTrees) (depth time : ℕ) (last : ℕ → ℕ) : ResidueLane × ℕ :=
-  let twice := trees.headIndex depth time last .even
-  let thrice := trees.headIndex depth time last .oddMultipleOfThree
-  let rest := trees.headIndex depth time last .coprimeToSix
+def chooseLane (head : ResidueLane → ℕ) : ResidueLane × ℕ :=
+  let twice := head .even
+  let thrice := head .oddMultipleOfThree
+  let rest := head .coprimeToSix
   let a := ResidueLane.even.value twice
   let b := ResidueLane.oddMultipleOfThree.value thrice
   let c := ResidueLane.coprimeToSix.value rest
@@ -938,11 +945,14 @@ def LaneTrees.pick (trees : LaneTrees) (depth time : ℕ) (last : ℕ → ℕ) :
   else if b ≤ c then (.oddMultipleOfThree, thrice)
   else (.coprimeToSix, rest)
 
+def LaneTrees.pick (trees : LaneTrees) (depth time : ℕ) (last : ℕ → ℕ) : ResidueLane × ℕ :=
+  chooseLane (trees.headIndex depth time last)
+
 theorem LaneTrees.pick_spec (trees : LaneTrees) (depth time : ℕ) (last : ℕ → ℕ) :
     let pick := trees.pick depth time last
     pick.2 = trees.headIndex depth time last pick.1 ∧
       ∀ (lane : ResidueLane), pick.1.value pick.2 ≤ lane.value (trees.headIndex depth time last lane) := by
-  unfold pick
+  unfold pick chooseLane
   dsimp only
   split
   · rename_i h

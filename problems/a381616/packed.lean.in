@@ -183,3 +183,241 @@ theorem Cursor.apply_sound {depth limit fuel tick nextTick : ℕ} {state next : 
 end Packed
 
 end A381616Certificate
+
+namespace A381616Certificate
+
+/-- A saved subtree stays encoded until an operation needs its interior. -/
+inductive PackedDeadlineTree where
+  | plain (tree : DeadlineTree)
+  | split (least : ℕ) (left right : PackedDeadlineTree)
+  | block (depth packed least : ℕ)
+      (minimum : (DeadlineTree.snapshotBlock depth packed).least = least)
+
+namespace PackedDeadlineTree
+
+def expand : PackedDeadlineTree → DeadlineTree
+  | .plain tree => tree
+  | .split minimum left right => .split minimum left.expand right.expand
+  | .block depth packed _ _ => DeadlineTree.snapshotBlock depth packed
+
+def least : PackedDeadlineTree → ℕ
+  | .plain tree => tree.least
+  | .split minimum _ _ => minimum
+  | .block _ _ minimum _ => minimum
+
+theorem least_expand (tree : PackedDeadlineTree) : tree.least = tree.expand.least := by
+  cases tree with
+  | plain => rfl
+  | split => rfl
+  | block _ _ _ minimum => exact minimum.symm
+
+def lookup : ℕ → PackedDeadlineTree → ℕ → ℕ
+  | depth, .plain tree, i => tree.lookup depth i
+  | depth, .block size packed _ _, i => (DeadlineTree.snapshotBlock size packed).lookup depth i
+  | 0, .split minimum _ _, _ => minimum
+  | depth + 1, .split _ left right, i =>
+    if i < 2 ^ depth then left.lookup depth i else right.lookup depth (i - 2 ^ depth)
+
+def first : ℕ → PackedDeadlineTree → ℕ → ℕ
+  | depth, .plain tree, time => tree.first depth time
+  | depth, .block size packed _ _, time => (DeadlineTree.snapshotBlock size packed).first depth time
+  | 0, .split minimum _ _, time => if minimum ≤ time then 0 else 1
+  | depth + 1, .split _ left right, time =>
+    if left.least ≤ time then left.first depth time else 2 ^ depth + right.first depth time
+
+private def join (left right : PackedDeadlineTree) : PackedDeadlineTree :=
+  .split (min left.least right.least) left right
+
+def set : ℕ → PackedDeadlineTree → ℕ → ℕ → PackedDeadlineTree
+  | depth, .plain tree, i, due => .plain (tree.set depth i due)
+  | depth, .block size packed _ _, i, due =>
+    .plain ((DeadlineTree.snapshotBlock size packed).set depth i due)
+  | 0, .split _ _ _, _, due => .plain (.uniform due)
+  | depth + 1, .split _ left right, i, due =>
+    if i < 2 ^ depth then join (left.set depth i due) right
+    else join left (right.set depth (i - 2 ^ depth) due)
+
+theorem lookup_expand (depth : ℕ) (tree : PackedDeadlineTree) (i : ℕ) :
+    tree.lookup depth i = tree.expand.lookup depth i := by
+  induction depth generalizing tree i with
+  | zero => cases tree <;> rfl
+  | succ depth ih =>
+    cases tree with
+    | plain => rfl
+    | block => rfl
+    | split => simp only [lookup, expand, DeadlineTree.lookup, ih]
+
+theorem first_expand (depth : ℕ) (tree : PackedDeadlineTree) (time : ℕ) :
+    tree.first depth time = tree.expand.first depth time := by
+  induction depth generalizing tree with
+  | zero => cases tree <;> rfl
+  | succ depth ih =>
+    cases tree with
+    | plain => rfl
+    | block => rfl
+    | split => simp only [first, expand, DeadlineTree.first, least_expand, ih]
+
+private theorem join_expand (left right : PackedDeadlineTree) :
+    (join left right).expand = DeadlineTree.join left.expand right.expand := by
+  simp only [join, expand, DeadlineTree.join, least_expand]
+
+theorem set_expand (depth : ℕ) (tree : PackedDeadlineTree) (i due : ℕ) :
+    (tree.set depth i due).expand = tree.expand.set depth i due := by
+  induction depth generalizing tree i with
+  | zero => cases tree <;> rfl
+  | succ depth ih =>
+    cases tree with
+    | plain => rfl
+    | block => rfl
+    | split =>
+      simp only [set, expand, DeadlineTree.set, DeadlineTree.children]
+      split <;> rw [join_expand, ih]
+
+end PackedDeadlineTree
+
+end A381616Certificate
+
+namespace A381616Certificate
+
+def PackedDeadlineTree.lastAt (depth : ℕ) (tree : PackedDeadlineTree) (p : ℕ) : ℕ :=
+  if 0 < p ∧ p ≤ 2 ^ depth then tree.lookup depth (p - 1) else 0
+
+theorem PackedDeadlineTree.lastAt_expand (depth : ℕ) (tree : PackedDeadlineTree) :
+    tree.lastAt depth = A381616Certificate.lastAt depth tree.expand := by
+  funext p
+  simp only [PackedDeadlineTree.lastAt, A381616Certificate.lastAt, PackedDeadlineTree.lookup_expand]
+
+def PackedDeadlineTree.mark (depth position : ℕ) : List ℕ → PackedDeadlineTree → PackedDeadlineTree
+  | [], tree => tree
+  | p :: ps, tree => mark depth position ps (tree.set depth (p - 1) position)
+
+theorem PackedDeadlineTree.mark_expand (depth position : ℕ) (ps : List ℕ) (tree : PackedDeadlineTree) :
+    (tree.mark depth position ps).expand = writeFactors depth position ps tree.expand := by
+  induction ps generalizing tree with
+  | nil => rfl
+  | cons p ps ih => simp only [mark, writeFactors, ih, set_expand]
+
+structure PackedLaneTrees where
+  evens : PackedDeadlineTree
+  oddMultiples : PackedDeadlineTree
+  coprime : PackedDeadlineTree
+
+def PackedLaneTrees.expand (trees : PackedLaneTrees) : LaneTrees :=
+  ⟨trees.evens.expand, trees.oddMultiples.expand, trees.coprime.expand⟩
+
+def PackedLaneTrees.get (trees : PackedLaneTrees) : ResidueLane → PackedDeadlineTree
+  | .even => trees.evens
+  | .oddMultipleOfThree => trees.oddMultiples
+  | .coprimeToSix => trees.coprime
+
+theorem PackedLaneTrees.get_expand (trees : PackedLaneTrees) (lane : ResidueLane) :
+    (trees.get lane).expand = trees.expand.get lane := by
+  cases lane <;> rfl
+
+def PackedLaneTrees.set (trees : PackedLaneTrees) (lane : ResidueLane) (tree : PackedDeadlineTree) :
+    PackedLaneTrees :=
+  match lane with
+  | .even => { trees with evens := tree }
+  | .oddMultipleOfThree => { trees with oddMultiples := tree }
+  | .coprimeToSix => { trees with coprime := tree }
+
+theorem PackedLaneTrees.set_expand (trees : PackedLaneTrees) (lane : ResidueLane)
+    (tree : PackedDeadlineTree) :
+    (trees.set lane tree).expand = trees.expand.set lane tree.expand := by
+  cases lane <;> rfl
+
+def PackedLaneTrees.headIndex (trees : PackedLaneTrees) (depth time : ℕ) (last : ℕ → ℕ)
+    (lane : ResidueLane) : ℕ :=
+  let first := (trees.get lane).first depth time
+  let pos := lane.lastPosition last
+  if first < 2 ^ depth ∧ (pos = 0 ∨ pos + lane.value first ≤ time)
+    then first
+    else 2 ^ depth
+
+theorem PackedLaneTrees.headIndex_expand (trees : PackedLaneTrees) (depth time : ℕ)
+    (last : ℕ → ℕ) :
+    trees.headIndex depth time last = trees.expand.headIndex depth time last := by
+  funext lane
+  simp only [headIndex, LaneTrees.headIndex, laneFirst, PackedDeadlineTree.first_expand, get_expand]
+
+structure PackedLaneState where
+  history : List ℕ
+  queues : PackedLaneTrees
+  lastPositions : PackedDeadlineTree
+
+def PackedLaneState.expand (state : PackedLaneState) : LaneReplayState :=
+  ⟨state.history, state.queues.expand, state.lastPositions.expand⟩
+
+def PackedLaneState.step (depth limit : ℕ) (factor : ℕ → List ℕ) (time : ℕ)
+    (state : PackedLaneState) : Option (Bool × PackedLaneState) :=
+  let last := state.lastPositions.lastAt (depth + 1)
+  let chosen := chooseLane (state.queues.headIndex depth time last)
+  let lane := chosen.1
+  let i := chosen.2
+  let m := lane.value i
+  if i < 2 ^ depth ∧ m ≤ 2 ^ (depth + 1) then
+    let tree := state.queues.get lane
+    match candidateBlocker last time m factor with
+    | some p =>
+      some (false, { state with queues := state.queues.set lane (tree.set depth i (last p + m)) })
+    | none =>
+      some (true, ⟨m :: state.history, state.queues.set lane (tree.set depth i limit),
+        state.lastPositions.mark (depth + 1) (time + 1) (factor m)⟩)
+  else none
+
+theorem PackedLaneState.step_expand (depth limit : ℕ) (factor : ℕ → List ℕ) (time : ℕ)
+    (state : PackedLaneState) :
+    (state.step depth limit factor time).map (fun (taken, next) => (taken, next.expand)) =
+      state.expand.step depth limit factor time := by
+  unfold step LaneReplayState.step
+  dsimp only [expand, LaneTrees.pick]
+  simp only [PackedDeadlineTree.lastAt_expand, PackedLaneTrees.headIndex_expand]
+  split
+  · split
+    · simp [PackedLaneTrees.set_expand, PackedDeadlineTree.set_expand, PackedLaneTrees.get_expand]
+    · simp [PackedLaneTrees.set_expand, PackedDeadlineTree.set_expand,
+        PackedLaneTrees.get_expand, PackedDeadlineTree.mark_expand]
+  · rfl
+
+def PackedLaneState.run (depth limit : ℕ) (factor : ℕ → List ℕ) :
+    ℕ → ℕ → PackedLaneState → ℕ × PackedLaneState
+  | 0, n, state => (n, state)
+  | fuel + 1, n, state =>
+    if n < limit then
+      match state.step depth limit factor n with
+      | none => (n, state)
+      | some (taken, next) => run depth limit factor fuel (if taken then n + 1 else n) next
+    else (n, state)
+
+theorem PackedLaneState.run_expand (depth limit : ℕ) (factor : ℕ → List ℕ) (fuel n : ℕ)
+    (state : PackedLaneState) :
+    let result := state.run depth limit factor fuel n
+    (result.1, result.2.expand) = state.expand.run depth limit factor fuel n := by
+  induction fuel generalizing state n with
+  | zero => rfl
+  | succ fuel ih =>
+    simp only [run, LaneReplayState.run]
+    split
+    · rw [← step_expand]
+      cases state.step depth limit factor n with
+      | none => rfl
+      | some pair =>
+        obtain ⟨taken, next⟩ := pair
+        exact ih _ _
+    · rfl
+
+def ComputedPackedCheckpoint (depth limit fuel : ℕ) (prior : ℕ × PackedLaneState) :=
+  { next : ℕ × PackedLaneState //
+    prior.2.run depth limit Nat.primeFactorsList fuel prior.1 = next }
+
+theorem ComputedPackedCheckpoint.sound {depth limit fuel : ℕ} {prior : ℕ × PackedLaneState}
+    (checked : ComputedPackedCheckpoint depth limit fuel prior)
+    (sound : prior.2.expand.Sound depth limit prior.1) :
+    checked.val.2.expand.Sound depth limit checked.val.1 := by
+  have refines := PackedLaneState.run_expand depth limit Nat.primeFactorsList fuel prior.1 prior.2
+  have runs := LaneReplayState.run_sound (fun _ hm _ => factors_primeFactorsList hm)
+    fuel prior.1 prior.2.expand sound
+  rw [← refines, checked.property] at runs
+  exact runs
+
+end A381616Certificate

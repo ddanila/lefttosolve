@@ -349,11 +349,32 @@ fact to skip factoring those values and builds the indexes in bounded
 blocks. The largest marked value at term 6,000 is 3,721. An exploratory
 index rebuilt all 6,000 terms and matched the saved last-position tree.
 The kernel checked 512 terms in 32-term blocks in 28.63 seconds.
-The complete 219,982-byte index run is active as
-`lts-a381616-prefix-index.service`.
+The complete 219,982-byte index run failed at the recursion limit after
+312.47 seconds and about 11,972,580 KiB peak RSS. The next generator
+gives each computed index an explicit `HistoryIndex` type before using
+it in the following block. The 228,043-byte check is running as
+`lts-a381616-prefix-index-named.service`.
 
 Direct call-by-value normalization of a 50-action continuation from
 the packed term-6,000 snapshot exceeded the tactic step limit in
 16.44 seconds. Earlier index-only evaluation could resume from the
 snapshot, but a continuation proof needs a way to normalize or refer
 to its full result without expanding the whole packed input at once.
+
+Materializing the packed snapshot in separate depth-8 blocks also
+failed, reaching the simplifier step limit within individual blocks.
+The 346,380-byte run took 316.30 seconds at 6,961,636 KiB peak RSS.
+
+The packed replay keeps untouched blocks encoded and checks their
+cached minima. Lean proves that lookup, selection, and updates agree
+with the expanded trees, and that replay preserves the same soundness
+invariant. A 50-action continuation from term 25 passed in 18.27 seconds
+at 7,050,036 KiB peak RSS with only the standard Lean axioms. The
+`--snapshot 6000 --depth 16 --block-depth 7 --packed-runtime` mode
+generates the packed starting state for the term-6,000 test, with the
+continuation applied through `ComputedPackedCheckpoint`. A single 50-action checkpoint at
+term 6,000 passed in 51.60 seconds at 7,485,140 KiB peak RSS under the
+7 GiB cgroup cap. Its soundness theorem assumes the saved state is
+sound and uses only the standard Lean axioms. A ten-checkpoint run
+now checks whether the packed state can carry across 500 actions
+and reach term 6,115 as computed by the numeric replay.
