@@ -2572,3 +2572,22 @@ corrected conclusion. With closure supplied as an input,
 Lean checked the full implication from policy acceptance
 in 18.32 seconds. The full concrete policy acceptance
 still needs a kernel proof.
+
+The densest-first standalone closure run checked all 28
+layers in 634.73 seconds at a 5.1 GiB cgroup peak.
+`A284516ClosureData.closed` uses only standard axioms.
+The exporter now reproduces that ordering with `--dense-first`
+alongside `--merge-frontiers --separate-blocks --part-slots 64
+--block-rows 1 --packed-slots --standalone`. The output
+matched the checked source after removing its progress
+writes and axiom audit. The 522,152-byte integrated draft
+uses two domain rows per packet to fit the same proof
+ordering and the recurrence within 512 KiB. Its kernel
+run is in progress with policy acceptance as an input.
+
+Native trials with a reset bound of 32, 40, or 64 switched
+only eight additional defaults and increased the sparse
+policy size from 90,845 to 91,184 bytes. Omitting every
+state with exactly one legal move reproduced the existing
+bounded policy byte for byte. The exporter keeps the
+25-move bound and the overdue-digit test.

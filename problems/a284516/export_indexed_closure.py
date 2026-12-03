@@ -252,7 +252,7 @@ def emit_standalone(output, modules):
 
 def export_bundle(certificate, output, digits, block_rows, part_slots, *,
                   standalone=False, packed_slots=False, kernel_decide=False, separate_blocks=False,
-                  merge_frontiers=False):
+                  merge_frontiers=False, dense_first=False):
     layers, root = decode(certificate.read_bytes())
     indexes = closure_indexes(layers, root)
     if merge_frontiers:
@@ -267,6 +267,7 @@ def export_bundle(certificate, output, digits, block_rows, part_slots, *,
         emit_data(layers, root, block_rows, identifiers, packed_slots)
     )
     modules = []
+    costs = []
     for (depth, _, source, target), (identifier, digit) in unique.items():
         name = f"A284516ClosureCheck{identifier}"
         (output / f"{name}.lean").write_text(
@@ -274,11 +275,15 @@ def export_bundle(certificate, output, digits, block_rows, part_slots, *,
                       kernel_decide, separate_blocks)
         )
         modules.append(name)
+        if dense_first:
+            cost = sum(map(len, source)) * (2 * depth + 3) * max(1, max(map(len, target), default=0))
+            costs.append((cost, identifier, name))
     (output / "A284516ClosureClosed.lean").write_text(
         emit_closed(digits, schedules, identifiers, root, modules)
     )
     if standalone:
-        emit_standalone(output, modules)
+        ordered = [name for _, _, name in sorted(costs, reverse=True)] if dense_first else modules
+        emit_standalone(output, ordered)
     return len(unique), len(identifiers)
 
 
@@ -295,6 +300,7 @@ if __name__ == "__main__":
     parser.add_argument("--kernel-decide", action="store_true", help="check each block with decide +kernel")
     parser.add_argument("--separate-blocks", action="store_true", help="check each block in its own kernel theorem")
     parser.add_argument("--merge-frontiers", action="store_true", help="share relations after selecting a digit")
+    parser.add_argument("--dense-first", action="store_true", help="check the densest standalone layers first")
     args = parser.parse_args()
     if args.block_rows < 1 or args.part_slots < 1:
         parser.error("block and part sizes must be positive")
@@ -302,5 +308,5 @@ if __name__ == "__main__":
     checks, indexes = export_bundle(args.certificate, args.output, digits, args.block_rows, args.part_slots,
                                     standalone=args.standalone, packed_slots=args.packed_slots,
                                     kernel_decide=args.kernel_decide, separate_blocks=args.separate_blocks,
-                                    merge_frontiers=args.merge_frontiers)
+                                    merge_frontiers=args.merge_frontiers, dense_first=args.dense_first)
     print(f"{checks} layer checks, {indexes} frontier indexes")
