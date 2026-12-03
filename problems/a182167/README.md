@@ -8,26 +8,31 @@ is a different question.
 
 ## Density argument
 
-Fix a value `k`. Put `F_n` for the Fibonacci numbers and let `T_p`
-be the period of the pair `(F_n,F_(n+1))` modulo an odd prime
-`p ≠ 5`. The update matrix has characteristic polynomial
-`X²-X-1`, with two distinct nonzero roots in the field of order
-`p²`. It is diagonalizable there, so `T_p` divides `p²-1`, in
-particular it is coprime to `p`. The periods tend to infinity with
-`p`: if `T_p ≤ M`, then `p` divides one of the nonzero integers
-`F_1,…,F_M`. [Period results and references](https://www.fq.math.ca/Papers/60-1/ward01062021.pdf)
+Fix a value `k` and let `A` be the Fibonacci matrix with rows
+`(0,1)` and `(1,1)`. For each prime `p), let `U_p` be the order
+of `A^p` modulo `p`. This exists because the matrix is invertible
+and the group is finite.
 
-When `p | n` and the sequence takes value `k`, one has
+The orders `U_p` tend to infinity. If `(A^p)^t = 1 mod p`, then
+`(A^t-1)^p = 0 mod p` by the characteristic-`p` binomial identity,
+so `p` divides the integer determinant of `A^t-1`. Its value is
+`1 + (-1)^t - F_(t-1) - F_(t+1)`, which is nonzero for every positive
+`t`. At `t=1` it is -1. For `t≥2` the Fibonacci sum is at least 3.
+Only finitely many primes can therefore give a period below any fixed
+bound. This determinant argument is checked in [Lean](ModularFib.lean).
+
+When `n = p j` and the sequence takes value `k`, one has
 `F_n ≡ ±k mod p`. For each specified residue `a = F_n mod p`,
 Cassini gives `b²-ab-a² = ±1` for `b = F_(n+1) mod p`.
 There are at most four possible `b` in the field, two per sign.
-The update is invertible, so each pair occurs at most once in a
-period. Hence `n` lies in at most eight classes modulo `T_p`.
-Together with `p | n` these give at most eight classes modulo
-`p T_p`.
+The pair determines `A^n`, whose rows are `(b-a,a)` and `(a,b)`.
+The matrices `(A^p)^j` are distinct over a period, so `j` lies in
+at most eight classes modulo `U_p`. Thus the corresponding indices
+`n` lie in at most eight classes modulo `p U_p`. No coprimality
+condition on the period is needed.
 
 For an integer `M > 1`, choose a finite set of primes with
-`T_p > M²` and reciprocal sum between `M` and `M+1`. Such a set
+`U_p > M²` and reciprocal sum between `M` and `M+1`. Such a set
 exists by divergence of the sum of prime reciprocals after a
 finite exclusion. The indices avoiding all selected primes have
 density equal to the product of `1-1/p`, at most `exp(-M)`.
