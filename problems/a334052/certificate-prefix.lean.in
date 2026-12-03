@@ -118,19 +118,46 @@ open OMA.S_oeis_a334052
 private def ValidOffset (f p : ℕ → ℕ) (j i : ℕ) : Prop :=
   ∃ e : ℕ, j-i < e ∧ e ≤ j ∧ p e = p (j-i) + f j
 
-/-- The immediate successor test handles the repeated prefix sum caused by the
-initial zero. After that test every smaller offset starts strictly later in
-sum coordinates. -/
-private theorem minimal_of_excluded
-    {f sums : Nat → Nat} {j d : Nat}
-    (mono : Monotone sums)
-    (strict : sums (j-d) < sums (j-d+1))
-    (excluded : ∀ a b, sums (j-d) < sums a → b ≤ j →
+/-- The search selects a proposed index. The subsequent equality and index
+checks establish its validity independently of the search algorithm. -/
+private def lowerIndex (sums : Nat → Nat) (target : Nat) :
+    Nat → Nat → Nat → Nat
+  | 0, lo, _ => lo
+  | fuel+1, lo, hi =>
+    if lo < hi then
+      let mid := (lo + hi) / 2
+      if sums mid < target then lowerIndex sums target fuel (mid+1) hi
+      else lowerIndex sums target fuel lo mid
+    else lo
+
+private def endpoint (f sums : Nat → Nat) (j : Nat) : Nat :=
+  let start := j - f (j+1)
+  lowerIndex sums (sums start + f j) 18 0 (j+1)
+
+private def witnessOK (f sums : Nat → Nat) (j : Nat) : Bool :=
+  let d := f (j+1)
+  let start := j-d
+  let e := endpoint f sums j
+  decide (0 < d ∧ d ≤ j ∧ start < e ∧ e ≤ j ∧
+    sums e = sums start + f j ∧ sums start < sums (start+1))
+
+/-- The immediate successor test accounts for the repeated initial prefix
+sum. Every smaller offset must start strictly later in sum coordinates. -/
+private theorem transition_of_checks {f sums : Nat → Nat} {j : Nat}
+    (mono : Monotone sums) (witness : witnessOK f sums j = true)
+    (excluded : ∀ a b, a ≤ j → b ≤ j →
+      sums (j - f (j+1)) < sums a → sums a ≤ sums j - f j →
       sums b = sums a + f j → False) :
-    ∀ i, 0 < i → i < d → i ≤ j → d ≤ j → ¬ ValidOffset f sums j i := by
-  intro i _ hid _ hd valid
+    0 < f (j+1) ∧ f (j+1) ≤ j ∧ ValidOffset f sums j (f (j+1)) ∧
+      ∀ i, 0 < i → i < f (j+1) → ¬ ValidOffset f sums j i := by
+  obtain ⟨positive, bounded, start_lt, end_le, eqsum, strict⟩ :=
+    of_decide_eq_true witness
+  refine ⟨positive, bounded, ⟨endpoint f sums j, start_lt, end_le, eqsum⟩, ?_⟩
+  intro i _ hid valid
   obtain ⟨b, _, hbj, hsum⟩ := valid
-  exact excluded (j-i) b (strict.trans_le (mono (by omega))) hbj hsum
+  have above := strict.trans_le (mono (show j - f (j+1) + 1 ≤ j-i by omega))
+  have below := mono hbj
+  exact excluded (j-i) b (Nat.sub_le ..) hbj above (by omega) hsum
 
 private def pref (f : ℕ → ℕ) (n : ℕ) := (List.range n).map f
 
@@ -295,5 +322,13 @@ private theorem prefix_step_of_checks (blockAt : Nat → Nat)
   intro i hi
   have check := List.all_eq_true.mp checked i (List.mem_range.mpr hi)
   simpa [boundaryOK] using check
+
+private theorem monotone_of_prefix_steps {f sums : Nat → Nat}
+    (steps : ∀ i, sums (i+1) = sums i + f i) :
+    Monotone sums := by
+  apply monotone_nat_of_le_succ
+  intro i
+  rw [steps]
+  omega
 
 end A334052Finite
