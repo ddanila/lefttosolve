@@ -341,4 +341,73 @@ theorem build_succ_of_tree {n m depth : ℕ} {tree : DeadlineTree}
   apply DeadlineTree.before_first valid
   omega
 
+/-- Index zero represents candidate one. Used values carry a deadline at least
+as large as the replay limit. Untested values start with deadline zero. -/
+def ReplayValid (depth limit : ℕ) (history : List ℕ) (tree : DeadlineTree) : Prop :=
+  tree.Valid depth ∧ ∀ i < 2 ^ depth,
+    (i + 1 ∈ history → limit ≤ tree.lookup depth i) ∧
+    (i + 1 ∉ history → BlockedUntil history (i + 1) (tree.lookup depth i))
+
+theorem replay_empty (depth limit : ℕ) : ReplayValid depth limit [] (.uniform 0) := by
+  constructor
+  · cases depth <;> trivial
+  · intro i hi
+    constructor
+    · simp
+    · intro _ newer ht
+      cases depth <;> simp [DeadlineTree.lookup] at ht
+
+theorem ReplayValid.defer {depth limit i deadline : ℕ} {history : List ℕ}
+    {tree : DeadlineTree} (valid : ReplayValid depth limit history tree)
+    (hi : i < 2 ^ depth) (unused : i + 1 ∉ history)
+    (blocked : BlockedUntil history (i + 1) deadline) :
+    ReplayValid depth limit history (tree.set depth i deadline) := by
+  refine ⟨tree.valid_set valid.1 i deadline, fun j hj => ?_⟩
+  rw [tree.lookup_set hi hj]
+  by_cases he : j = i
+  · subst j
+    simp [unused, blocked]
+  · simpa [he] using valid.2 j hj
+
+theorem ReplayValid.take {depth limit i : ℕ} {history : List ℕ} {tree : DeadlineTree}
+    (valid : ReplayValid depth limit history tree) (hi : i < 2 ^ depth) :
+    ReplayValid depth limit ((i + 1) :: history) (tree.set depth i limit) := by
+  refine ⟨tree.valid_set valid.1 i limit, fun j hj => ?_⟩
+  rw [tree.lookup_set hi hj]
+  by_cases he : j = i
+  · subst j
+    simp
+  · have hne : j + 1 ≠ i + 1 := by omega
+    rw [if_neg he, List.mem_cons, or_iff_right hne]
+    exact ⟨(valid.2 j hj).1, fun h => ((valid.2 j hj).2 h).cons (i + 1)⟩
+
+theorem ReplayValid.first_unused {depth limit : ℕ} {history : List ℕ} {tree : DeadlineTree}
+    (valid : ReplayValid depth limit history tree) (ht : history.length < limit)
+    (hi : tree.first depth history.length < 2 ^ depth) :
+    tree.first depth history.length + 1 ∉ history := by
+  intro used
+  have hd := (valid.2 _ hi).1 used
+  have hr := DeadlineTree.first_ready valid.1 hi
+  omega
+
+theorem ReplayValid.build_succ {depth limit n i : ℕ} {tree : DeadlineTree}
+    (valid : ReplayValid depth limit (build n) tree) (hi : i < 2 ^ depth)
+    (first : i = tree.first depth (build n).length) (eligible : Eligible (build n) (i + 1)) :
+    build (n + 1) = (i + 1) :: build n := by
+  apply build_succ_of_tree valid.1 eligible (by simpa using first)
+  intro k hk hki
+  by_cases h : k ∈ build n
+  · exact Or.inl h
+  · have hidx : k - 1 < 2 ^ depth := by omega
+    have he : k - 1 + 1 = k := by omega
+    exact Or.inr (by simpa only [he] using (valid.2 (k - 1) hidx).2 (by simpa only [he] using h))
+
+theorem blockedUntil_of_lastFactor {history : List ℕ} {last : ℕ → ℕ} {p m : ℕ}
+    (h : LastFactors history last) (hp : p.Prime) (hm : p ∣ m) (seen : last p ≠ 0) :
+    BlockedUntil history m (last p + m) := by
+  rcases (h p hp).2 with hz | ⟨i, hi, hd, he⟩
+  · exact (seen hz).elim
+  · rw [he]
+    exact blockedUntil_of_index hi (Nat.Prime.not_coprime_iff_dvd.mpr ⟨p, hp, hm, hd⟩)
+
 end A381616Certificate

@@ -49,3 +49,11 @@ selection theorem. Lean also verifies that point updates preserve the
 cached minima and change only the requested index. When the search
 returns an index inside the tree, its deadline is at most the current
 time. These operations are ready to use in the bounded replay.
+
+The replay invariant now covers every tree index. Used candidates carry
+a deadline at least as large as the replay limit. For each unused
+candidate, its recorded deadline is backed by a blocking proof.
+Lean checks initialization, both state transitions, and that selecting
+the first ready candidate yields the next greedy term once its
+eligibility is established. A known last occurrence of a shared prime
+factor supplies the blocking proof for a deferral.
