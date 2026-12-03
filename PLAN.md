@@ -41,6 +41,10 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 | A350400 H2 proof | [Accepted locally](proofs/oeis-a350400.R1.H1.R1.H2.lean) | Four-range reduction `oeis-a350400.R1.H1.R1` |
 | A350400 H3 reduction | [Accepted locally](reductions/oeis-a350400.R1.H1.R1.H3.R1.lean) | Four-range reduction `oeis-a350400.R1.H1.R1` |
 | A350400 H4 reduction | [Accepted locally](reductions/oeis-a350400.R1.H1.R1.H4.R1.lean) | Four-range reduction `oeis-a350400.R1.H1.R1` |
+| A350400 H3 half 1 | [Accepted locally](proofs/oeis-a350400.R1.H1.R1.H3.R1.H1.lean) | Half-range reduction `oeis-a350400.R1.H1.R1.H3.R1` |
+| A350400 H3 half 2 | [Accepted locally](proofs/oeis-a350400.R1.H1.R1.H3.R1.H2.lean) | Half-range reduction `oeis-a350400.R1.H1.R1.H3.R1` |
+| A350400 H4 half 1 | [Accepted locally](proofs/oeis-a350400.R1.H1.R1.H4.R1.H1.lean) | Half-range reduction `oeis-a350400.R1.H1.R1.H4.R1` |
+| A350400 H4 half 2 | [Accepted locally](proofs/oeis-a350400.R1.H1.R1.H4.R1.H2.lean) | Half-range reduction `oeis-a350400.R1.H1.R1.H4.R1` |
 
 ## Checked, not filed
 
@@ -70,7 +74,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-> **A350400 R1.H1 — certify all 1,001 Goldbach residue counts.** Started: 2026-12-03 11:33 UTC. Box ends: 2026-12-04 11:33 UTC. Half-time answer: pending. [Notes](problems/a350400/README.md).
+No active proof implementation.
 
 Use this form for the one problem in progress:
 

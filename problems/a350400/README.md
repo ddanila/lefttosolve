@@ -132,3 +132,16 @@ The official checker accepted both half-range reductions. The two
 verified initial proofs and the two verified half-range reductions
 have running watchers waiting for the four-range reduction to merge.
 The four half-range proof checks are still in progress.
+
+The official checker accepted all four half-range proofs. Their
+source files regenerate byte for byte with the commands above.
+Each watcher is waiting for its exact half-range reduction to merge.
+Together with the first two proofs, these certificates cover every
+count from 0 to 1,000. The upstream submissions are still pending.
+
+| Range | Time | Peak | SHA-256 |
+| --- | --- | --- | --- |
+| [736–815](../../proofs/oeis-a350400.R1.H1.R1.H3.R1.H1.lean) | 2 min 18.558 s | 4.9 GiB | `fcac362393536bf771b0ee1caf000673764ed4ba1c2e300a9309aba79b3d75a3` |
+| [816–879](../../proofs/oeis-a350400.R1.H1.R1.H3.R1.H2.lean) | 2 min 13.489 s | 4.9 GiB | `4bb892d4bfa2c2f427e3760f050d1a1124bee810f2652c700c5950ca3191a7b3` |
+| [880–943](../../proofs/oeis-a350400.R1.H1.R1.H4.R1.H1.lean) | 2 min 18.787 s | 5.0 GiB | `c9efd8045232aaceb054488e1605953858e046675f46652e7f4077715d82d96a` |
+| [944–1,000](../../proofs/oeis-a350400.R1.H1.R1.H4.R1.H2.lean) | 2 min 24.842 s | 4.9 GiB | `1b67cb3272077f1ebf1f7d3149c314156f00a7313e8eac9697e7bbcc855b4803` |
