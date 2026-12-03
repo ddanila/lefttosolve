@@ -24,6 +24,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A242441 | Exact modular inversion and a prime sieve reproduced all 61 published exceptions through 100,000. [Open batch PR #186614](https://github.com/lefttosolve2/open-math-agents/pull/186614) already includes a checked H1 proof. The unrestricted tail includes [Sun’s prime-modulus conjecture](https://mathoverflow.net/questions/332255/is-there-a-prime-q-smaller-than-a-given-prime-p5-such-that-the-inverse-of). |
 | A267297 | The prime-index condition restricts the remaining cases to twin indices around a multiple of six. Exact trial division excluded 57 of the 100 index pairs through `n = 2000`, with no uniform exclusion. [Audit](problems/a267297/README.md) |
 | A247097 R1.H1 | Independently verified all 2,999 shifts. Closed [PR #159510](https://github.com/lefttosolve2/open-math-agents/pull/159510) already reports a checked Lean proof. [Audit](problems/a247097/README.md) |
 | A248035 | Trial factorization verified 10,000 listed witnesses, with 33 the only square-bound exception in that range. Two prime-witness congruences give no uniform construction. [Audit](problems/a248035/README.md) |
