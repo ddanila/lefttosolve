@@ -667,6 +667,206 @@ theorem ReplayState.step_sound {depth limit n : ℕ} {factor : ℕ → List ℕ}
       exact he ▸ lastFactors_mark last factors
   · simp at hs
 
+/-- A lane contains increasing candidate values. When all values in the lane
+share a prime, its last occurrence supplies a cutoff for the whole lane. -/
+def laneFirst (depth time lastPosition : ℕ) (tree : DeadlineTree) (value : ℕ → ℕ) : ℕ :=
+  let first := tree.first depth time
+  if first < 2 ^ depth ∧ (lastPosition = 0 ∨ lastPosition + value first ≤ time)
+    then first
+    else 2 ^ depth
+
+theorem before_laneFirst {depth time lastPosition i : ℕ} {tree : DeadlineTree}
+    {value : ℕ → ℕ} (valid : tree.Valid depth) (ordered : Monotone value)
+    (inside : i < 2 ^ depth) (before : i < laneFirst depth time lastPosition tree value) :
+    time < tree.lookup depth i ∨ (lastPosition ≠ 0 ∧ time < lastPosition + value i) := by
+  let first := tree.first depth time
+  by_cases earlier : i < first
+  · exact Or.inl (DeadlineTree.before_first valid earlier)
+  · unfold laneFirst at before
+    change i < (if first < 2 ^ depth ∧ (lastPosition = 0 ∨ lastPosition + value first ≤ time)
+      then first else 2 ^ depth) at before
+    have rejected : ¬ (first < 2 ^ depth ∧ (lastPosition = 0 ∨ lastPosition + value first ≤ time)) :=
+      fun h => earlier (by simpa only [if_pos h] using before)
+    have hfirst : first < 2 ^ depth := (le_of_not_gt earlier).trans_lt inside
+    have rejectedTime := not_or.mp (fun h => rejected ⟨hfirst, h⟩)
+    have hle := ordered (le_of_not_gt earlier)
+    exact Or.inr ⟨rejectedTime.1, by omega⟩
+
+theorem laneFirst_ready {depth time lastPosition : ℕ} {tree : DeadlineTree}
+    {value : ℕ → ℕ} (valid : tree.Valid depth)
+    (ready : laneFirst depth time lastPosition tree value < 2 ^ depth) :
+    tree.lookup depth (laneFirst depth time lastPosition tree value) ≤ time ∧
+      (lastPosition = 0 ∨ lastPosition + value (laneFirst depth time lastPosition tree value) ≤ time) := by
+  unfold laneFirst at ready ⊢
+  dsimp only at ready ⊢
+  split at ready
+  · rename_i h
+    rw [if_pos h]
+    exact ⟨DeadlineTree.first_ready valid ready, h.2⟩
+  · exact (Nat.lt_irrefl _ ready).elim
+
+theorem lanePrime_blocked {history : List ℕ} {last : ℕ → ℕ} {m p : ℕ}
+    (valid : LastFactors history last) (prime : p.Prime) (divides : p ∣ m)
+    (seen : last p ≠ 0) (blocked : history.length < last p + m) :
+    ¬ Eligible history m := by
+  have h := blockedUntil_of_lastFactor valid prime divides seen
+  simpa only [List.nil_append] using h [] (by simpa only [List.nil_append] using blocked)
+
+inductive ResidueLane where
+  | even
+  | oddMultipleOfThree
+  | coprimeToSix
+  deriving DecidableEq
+
+def ResidueLane.value : ResidueLane → ℕ → ℕ
+  | .even, i => 2 * (i + 1)
+  | .oddMultipleOfThree, i => 6 * i + 3
+  | .coprimeToSix, i => 3 * i + i % 2 + 1
+
+def ResidueLane.ofCandidate (m : ℕ) : ResidueLane :=
+  if m % 2 = 0 then .even
+  else if m % 3 = 0 then .oddMultipleOfThree
+  else .coprimeToSix
+
+def ResidueLane.index (lane : ResidueLane) (m : ℕ) : ℕ :=
+  match lane with
+  | .even => m / 2 - 1
+  | .oddMultipleOfThree => m / 6
+  | .coprimeToSix => m / 3
+
+theorem ResidueLane.value_index {m : ℕ} (hm : 0 < m) :
+    (ofCandidate m).value ((ofCandidate m).index m) = m := by
+  unfold ofCandidate
+  split
+  · simp only [value, index]
+    omega
+  · split <;> simp only [value, index] <;> omega
+
+theorem ResidueLane.index_lt_size {m depth : ℕ} (hm : 0 < m) (bound : m ≤ 2 ^ (depth + 1)) :
+    (ofCandidate m).index m < 2 ^ depth := by
+  rw [pow_succ] at bound
+  unfold ofCandidate
+  split
+  · simp only [index]
+    have hpos : 0 < 2 ^ depth := by positivity
+    omega
+  · split <;> simp only [index] <;> omega
+
+theorem ResidueLane.ofCandidate_value (lane : ResidueLane) (i : ℕ) :
+    ofCandidate (lane.value i) = lane := by
+  cases lane with
+  | even =>
+    have h : 2 * (i + 1) % 2 = 0 := by omega
+    simp [ofCandidate, value, h]
+  | oddMultipleOfThree =>
+    have h₂ : (6 * i + 3) % 2 ≠ 0 := by omega
+    have h₃ : (6 * i + 3) % 3 = 0 := by omega
+    simp [ofCandidate, value, h₂, h₃]
+  | coprimeToSix =>
+    have h₂ : (3 * i + i % 2 + 1) % 2 ≠ 0 := by omega
+    have h₃ : (3 * i + i % 2 + 1) % 3 ≠ 0 := by omega
+    simp [ofCandidate, value, h₂, h₃]
+
+theorem ResidueLane.index_value (lane : ResidueLane) (i : ℕ) :
+    lane.index (lane.value i) = i := by
+  cases lane <;> simp only [index, value] <;> omega
+
+theorem ResidueLane.value_inj {a b : ResidueLane} {i j : ℕ} (same : a.value i = b.value j) :
+    a = b ∧ i = j := by
+  have lane : a = b := by
+    simpa only [ofCandidate_value] using congrArg ofCandidate same
+  subst b
+  exact ⟨rfl, by simpa only [index_value] using congrArg (a.index) same⟩
+
+theorem ResidueLane.ordered (lane : ResidueLane) : Monotone lane.value := by
+  intro i j h
+  rcases Nat.eq_or_lt_of_le h with rfl | lt
+  · rfl
+  · cases lane <;> simp only [value] <;> omega
+
+def ResidueLane.lastPosition (last : ℕ → ℕ) : ResidueLane → ℕ
+  | .even => last 2
+  | .oddMultipleOfThree => last 3
+  | .coprimeToSix => 0
+
+theorem ResidueLane.cutoff_blocked {history : List ℕ} {last : ℕ → ℕ}
+    (valid : LastFactors history last) (lane : ResidueLane) (i : ℕ)
+    (seen : lane.lastPosition last ≠ 0)
+    (late : history.length < lane.lastPosition last + lane.value i) :
+    ¬ Eligible history (lane.value i) := by
+  cases lane with
+  | even =>
+    exact lanePrime_blocked valid Nat.prime_two (dvd_mul_right 2 (i + 1)) seen late
+  | oddMultipleOfThree =>
+    have hd : 3 ∣ 6 * i + 3 := ⟨2 * i + 1, by omega⟩
+    exact lanePrime_blocked valid Nat.prime_three hd seen late
+  | coprimeToSix => exact (seen rfl).elim
+
+def LaneCoverage (depth : ℕ) (history : List ℕ) (trees : ResidueLane → DeadlineTree) : Prop :=
+  ∀ (lane : ResidueLane) i, i < 2 ^ depth → lane.value i ∈ history ∨
+    BlockedUntil history (lane.value i) ((trees lane).lookup depth i)
+
+theorem build_succ_of_lanes {n m depth : ℕ} {last : ℕ → ℕ} {trees : ResidueLane → DeadlineTree}
+    (h : Eligible (build n) m) (hm : m ≤ 2 ^ (depth + 1))
+    (lastValid : LastFactors (build n) last)
+    (valid : ∀ lane, (trees lane).Valid depth)
+    (covered : LaneCoverage depth (build n) trees)
+    (least : ∀ (lane : ResidueLane), m ≤ lane.value
+      (laneFirst depth (build n).length (lane.lastPosition last) (trees lane) lane.value)) :
+    build (n + 1) = m :: build n := by
+  apply build_succ_of_least h
+  intro k hk heligible
+  let lane := ResidueLane.ofCandidate k
+  let i := lane.index k
+  have he : lane.value i = k := ResidueLane.value_index heligible.1
+  have inside : i < 2 ^ depth :=
+    ResidueLane.index_lt_size heligible.1 (lt_of_lt_of_le hk hm).le
+  have before : i < laneFirst depth (build n).length (lane.lastPosition last)
+      (trees lane) lane.value := by
+    by_contra! hle
+    have hu := lane.ordered hle
+    have hl := least lane
+    omega
+  have hki : Eligible (build n) (lane.value i) := he ▸ heligible
+  rcases before_laneFirst (valid lane) lane.ordered inside before with deadline | ⟨seen, late⟩
+  · rcases covered lane i inside with used | blocked
+    · exact hki.2.1 used
+    · exact blocked [] (by simpa only [List.nil_append] using deadline)
+        (by simpa only [List.nil_append] using hki)
+  · exact lane.cutoff_blocked lastValid i seen late hki
+
+theorem LaneCoverage.defer {depth : ℕ} {history : List ℕ} {trees : ResidueLane → DeadlineTree}
+    (covered : LaneCoverage depth history trees) (lane : ResidueLane) {i deadline : ℕ}
+    (inside : i < 2 ^ depth) (blocked : BlockedUntil history (lane.value i) deadline) :
+    LaneCoverage depth history (Function.update trees lane ((trees lane).set depth i deadline)) := by
+  intro l j hj
+  by_cases hl : l = lane
+  · subst l
+    rw [Function.update_self, DeadlineTree.lookup_set _ inside hj]
+    by_cases h : j = i
+    · subst j
+      exact Or.inr (by simpa using blocked)
+    · simpa only [if_neg h] using covered lane j hj
+  · simpa only [Function.update_of_ne hl] using covered l j hj
+
+theorem LaneCoverage.take {depth limit : ℕ} {history : List ℕ} {trees : ResidueLane → DeadlineTree}
+    (covered : LaneCoverage depth history trees) (lane : ResidueLane) {i : ℕ}
+    (inside : i < 2 ^ depth) :
+    LaneCoverage depth (lane.value i :: history)
+      (Function.update trees lane ((trees lane).set depth i limit)) := by
+  intro l j hj
+  have old := covered l j hj
+  by_cases hl : l = lane
+  · subst l
+    rw [Function.update_self, DeadlineTree.lookup_set _ inside hj]
+    by_cases h : j = i
+    · subst j
+      exact Or.inl List.mem_cons_self
+    · rw [if_neg h]
+      exact old.elim (fun used => Or.inl (List.mem_cons_of_mem _ used)) (fun blocked => Or.inr (blocked.cons _))
+  · rw [Function.update_of_ne hl]
+    exact old.elim (fun used => Or.inl (List.mem_cons_of_mem _ used)) (fun blocked => Or.inr (blocked.cons _))
+
 theorem factors_primeFactorsList {m : ℕ} (hm : 0 < m) : Factors m m.primeFactorsList :=
   ⟨Nat.prod_primeFactorsList hm.ne', fun _ => Nat.prime_of_mem_primeFactorsList⟩
 

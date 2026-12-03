@@ -224,3 +224,17 @@ steps passed in 45.61 seconds at 7,662,680 KiB peak RSS. The full
 source with 679 checkpoints and all witnesses is 372,106 bytes and
 passed lint. This variant reduces source size but has yet to improve
 the checking time.
+
+A three-queue replay groups candidates into even numbers, odd
+multiples of three, and numbers coprime to six. Within the first two
+queues the last occurrence of two or three imposes a cutoff on the
+entire queue. If the first deadline-ready value is past that cutoff,
+all later values are blocked too. An exploratory parity-only replay
+matched the full prefix in 79,803 candidate checks. Using all three
+queues matched it in 50,579 checks, down from 169,564 with one queue.
+
+Lean verifies the partition and its index bounds, the cutoff rule,
+and that selecting the least eligible value across the queues is
+the greedy step. It also checks that deferral and selection preserve
+deadline coverage. The executable Lean runner still uses the single
+queue. The three-queue runner and its kernel benchmark remain open.
