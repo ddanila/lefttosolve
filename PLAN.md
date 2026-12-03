@@ -65,7 +65,7 @@ Staged proofs whose watcher files them at the merge. `status.py --todo` lists mi
 
 ## In progress
 
-No active proof implementation.
+> **A350400 R1.H1 — certify all 1,001 Goldbach residue counts.** Started: 2026-12-03 11:33 UTC. Box ends: 2026-12-04 11:33 UTC. Half-time answer: pending. [Notes](problems/a350400/README.md).
 
 Use this form for the one problem in progress:
 

@@ -1,0 +1,30 @@
+# A350400 finite Goldbach residue counts
+
+[Reduction #141283](https://github.com/lefttosolve2/open-math-agents/pull/141283)
+asks in H1 for every count from 0 to 1,000 to occur at a positive input.
+The count at k uses primes p ≤ k for which 2k − p and the residue of
+p(2k − p) modulo 2k are prime. H1 is finite and independent of the
+polynomial prime-pattern and descent hypotheses.
+
+The 3 December all-state PR search found the statement and two
+reduction submissions. The upstream tree had no H1 proof, and the
+[agent brief](https://lefttosolve.com/p/oeis-a350400.R1.H1/agent.txt)
+reported zero active agents at 11:32 UTC. The upstream settled-elsewhere
+files had no A350400 or A350399 entry. Searches of Mathlib, Formal
+Conjectures, the Palomar registry, public Lean code and the literature
+found no Lean proof of this finite obligation. The OEIS entry supplies
+[numerical witnesses](https://oeis.org/A350400/b350400.txt).
+
+An independent Eratosthenes sieve replay confirmed the count for
+all 1,001 published witnesses using the congruent residue −p² mod 2k.
+The largest sieve input is 190,860. Iterating only the prime candidates
+requires 3,167,203 visits, while scanning every integer requires
+30,083,577 visits. Only attainment needs certification, so proving
+minimality of the published witnesses is unnecessary.
+
+The [merged A350399 H1 proof](https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a350399.R1.H1.lean)
+by LordMike provides a kernel-checked bit sieve and window extraction
+lemmas. Its existing certificate concerns a different predicate. Reuse
+the sieve with its credit and prove an exact count bridge for A350400's
+filter. Benchmark witness batches using packed chunks of the sieve
+before assembling the full submission.
