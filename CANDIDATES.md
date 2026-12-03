@@ -26,6 +26,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A396081 | The last division step gives an exact congruence criterion at twice a prime. A last divisor of 2 always forces addition. The exact scan found 21,142 qualifying primes through 1,000,000. Infinitude remains open. [Audit](problems/a396081/README.md) |
 | A399995 | Exact evaluation through term 200,001 found neither forbidden value and verified both strict-record bounds in the merged reduction. Uniform support and height estimates remain open. [Audit](problems/a399995/README.md) |
 | A392505 | All primes enter in order, and a first entry is the new prime times the least prime factor of its predecessor. The exact 5,000-term scan found 377 such entries, all after even terms. The uniform even-predecessor and odd-surjectivity obligations remain open. [Audit](problems/a392505/README.md) |
 | A399998 | Exact evaluation verifies safe subtraction through 10,000,000 and samples the square-level first passages used by the merged reduction. A uniform lower bound for those passages remains open. [Audit](problems/a399998/README.md) |

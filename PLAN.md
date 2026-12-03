@@ -16,7 +16,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
 | --- | --- | --- | --- | --- | --- |
-| [A389392](problems/a389392/README.md) | proof [#149479](https://github.com/lefttosolve2/open-math-agents/pull/149479) | `70cd70d075` | 1 | None | Wait |
+| [A389392](problems/a389392/README.md) | proof [#149479](https://github.com/lefttosolve2/open-math-agents/pull/149479) | `70cd70d075` | 1 | None | [Head check passed](https://github.com/lefttosolve2/open-math-agents/actions/runs/46411699111/job/141823980480). Await the merger verdict. |
 | [A326169](problems/a326169/README.md) | proof [#159206](https://github.com/lefttosolve2/open-math-agents/pull/159206) | `87c8e9ffd4` | 5 | None recorded | Wait |
 | [A339752](problems/a339752/README.md) | proof [#159225](https://github.com/lefttosolve2/open-math-agents/pull/159225) | `9be5d565f6` | 7 | None recorded | Wait |
 | [A378421](problems/a378421/README.md) | proof [#159347](https://github.com/lefttosolve2/open-math-agents/pull/159347) | `f1357a2d79` | 5 | None recorded | Wait |
