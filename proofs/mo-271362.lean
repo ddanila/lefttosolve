@@ -985,7 +985,7 @@ noncomputable def doubleFold : (doubleGlueData W).glued ⟶ X := by
     ((X.isoOfEq (doubleOverlap_symm W i j)).hom ≫ (doubleOverlap W j i).ι) ≫ 𝟙 X
   simp
 
-@[simp, reassoc] theorem doubleFold_ι (i : DoubleIndex.{w}) :
+@[simp] theorem doubleFold_ι (i : DoubleIndex.{w}) :
     (doubleGlueData W).ι i ≫ doubleFold W = 𝟙 X :=
   Multicoequalizer.π_desc _ _ _ _ _
 
@@ -1016,17 +1016,24 @@ theorem double_charts_cover :
     (⨆ i : DoubleIndex.{w}, ((doubleGlueData W).ι i).opensRange) = ⊤ :=
   (doubleGlueData W).openCover.iSup_opensRange
 
-set_option backward.isDefEq.respectTransparency false in
 theorem double_glue_condition :
     W.ι ≫ (doubleGlueData W).ι .right = W.ι ≫ (doubleGlueData W).ι .left := by
   have h := (doubleGlueData W).glue_condition .left .right
   change (X.isoOfEq (doubleOverlap_symm W .left .right)).hom ≫
       (doubleOverlap W .right .left).ι ≫ (doubleGlueData W).ι .right =
     (doubleOverlap W .left .right).ι ≫ (doubleGlueData W).ι .left at h
-  rw [← Category.assoc, Scheme.isoOfEq_hom_ι] at h
+  let right : X ⟶ (doubleGlueData W).glued := (doubleGlueData W).ι .right
+  let left : X ⟶ (doubleGlueData W).glued := (doubleGlueData W).ι .left
+  let e : (doubleOverlap W .left .right : Scheme) ⟶ (doubleOverlap W .right .left : Scheme) :=
+    (X.isoOfEq (doubleOverlap_symm W .left .right)).hom
+  change e ≫ (doubleOverlap W .right .left).ι ≫ right =
+    (doubleOverlap W .left .right).ι ≫ left at h
+  rw [← Category.assoc] at h
+  have he : e ≫ (doubleOverlap W .right .left).ι = W.ι :=
+    Scheme.isoOfEq_hom_ι X (doubleOverlap_symm W .left .right)
+  rw [he] at h
   exact h
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The image of the shared nonempty open is dense in the double. -/
 theorem double_preirreducible [PreirreducibleSpace X] (hne : (W : Set X).Nonempty) :
     PreirreducibleSpace (doubleGlueData W).glued := by
@@ -1041,6 +1048,8 @@ theorem double_preirreducible [PreirreducibleSpace X] (hne : (W : Set X).Nonempt
     have himage : D.ι i '' (W : Set X) = Set.range j := by
       rw [← hi]
       change D.ι i '' (W : Set X) = Set.range (D.ι i ∘ W.ι)
+      let f : X → D.glued := D.ι i
+      change f '' (W : Set X) = Set.range (f ∘ W.ι)
       rw [Set.range_comp, Scheme.Opens.range_ι]
     rw [← himage]
     rintro _ ⟨x, rfl⟩
@@ -1056,7 +1065,6 @@ theorem double_preirreducible [PreirreducibleSpace X] (hne : (W : Set X).Nonempt
     exact PreirreducibleSpace.isPreirreducible_univ.image j j.continuous.continuousOn
   exact ⟨hclosure ▸ hp.closure⟩
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Doubling an affine scheme with a point whose only open neighborhood is
 the whole scheme forces the gluing open to occur as a pairwise intersection. -/
 theorem double_no_principal_affine_cover [IsAffine X] [PreirreducibleSpace X]
@@ -1109,16 +1117,18 @@ theorem double_no_principal_affine_cover [IsAffine X] [PreirreducibleSpace X]
     ⟨x, rfl⟩ ⟨x, rfl⟩ (hmin .left) (hmin .right)
     (fold .left) (fold .right) (hretract .left) (hretract .right) hn
 
-set_option backward.isDefEq.respectTransparency false in
 theorem double_chart_affineHom [IsAffine X] (hW : IsAffineOpen W) (i : DoubleIndex.{w}) :
     IsAffineHom ((doubleGlueData W).ι i) := by
   let incl (j : DoubleIndex.{w}) : X ⟶ (doubleGlueData W).glued := (doubleGlueData W).ι j
   have (j : DoubleIndex.{w}) : IsOpenImmersion (incl j) := double_ι_isOpenImmersion W j
   let U (j : DoubleIndex.{w}) := (incl j).opensRange
   change IsAffineHom (incl i)
-  apply IsZariskiLocalAtTarget.of_iSup_eq_top (P := @IsAffineHom) U (double_charts_cover W)
-  intro j
-  have : IsAffine (U j) := isAffineOpen_opensRange (incl j)
+  apply isAffineHom_of_forall_exists_isAffineOpen
+  intro x
+  obtain ⟨j, y, rfl⟩ := (doubleGlueData W).ι_jointly_surjective x
+  change DoubleIndex.{w} at j
+  have : IsOpenImmersion (incl j) := double_ι_isOpenImmersion W j
+  refine ⟨U j, ⟨y, rfl⟩, isAffineOpen_opensRange (incl j), ?_⟩
   have hpre : IsAffineOpen (incl i ⁻¹ᵁ U j) := by
     by_cases hij : i = j
     · subst j
@@ -1126,8 +1136,7 @@ theorem double_chart_affineHom [IsAffine X] (hW : IsAffineOpen W) (i : DoubleInd
       exact isAffineOpen_top X
     · rw [show incl i ⁻¹ᵁ U j = W from double_preimage_other_chart W i j hij]
       exact hW
-  have : IsAffine (incl i ⁻¹ᵁ U j) := hpre
-  infer_instance
+  exact hpre
 
 theorem double_compactSpace [IsAffine X] : CompactSpace (doubleGlueData W).glued := by
   let D := doubleGlueData W
@@ -1135,7 +1144,6 @@ theorem double_compactSpace [IsAffine X] : CompactSpace (doubleGlueData W).glued
   have (i : D.openCover.I₀) : CompactSpace (D.openCover.X i) := inferInstanceAs (CompactSpace X)
   exact D.openCover.compactSpace
 
-set_option backward.isDefEq.respectTransparency false in
 theorem double_affine_diagonal [IsAffine X] (hW : IsAffineOpen W) :
     IsAffineHom (pullback.diagonal (terminal.from (doubleGlueData W).glued)) := by
   let D := doubleGlueData W
@@ -1146,16 +1154,18 @@ theorem double_affine_diagonal [IsAffine X] (hW : IsAffineOpen W) :
   apply isAffineHom_diagonal_iff.mpr
   intro _ _ V _ V' _ hV hV'
   have : IsAffineHom V.ι := by
-    apply IsZariskiLocalAtTarget.of_iSup_eq_top (P := @IsAffineHom) U (double_charts_cover W)
-    intro i
-    have : IsAffine (U i) := isAffineOpen_opensRange (incl i)
+    apply isAffineHom_of_forall_exists_isAffineOpen
+    intro x
+    obtain ⟨i, y, rfl⟩ := D.ι_jointly_surjective x
+    change DoubleIndex.{w} at i
+    have : IsOpenImmersion (incl i) := double_ι_isOpenImmersion W i
+    refine ⟨U i, ⟨y, rfl⟩, isAffineOpen_opensRange (incl i), ?_⟩
     have hpre : IsAffineOpen (V.ι ⁻¹ᵁ U i) := by
       apply (V.ι.isAffineOpen_iff_of_isOpenImmersion).mp
       rw [V.ι.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι, inf_comm]
       rw [← (incl i).image_preimage_eq_opensRange_inf V]
       exact ((incl i).isAffineOpen_iff_of_isOpenImmersion).mpr (hV.preimage (incl i))
-    have : IsAffine (V.ι ⁻¹ᵁ U i) := hpre
-    infer_instance
+    exact hpre
   have h := (V.ι.isAffineOpen_iff_of_isOpenImmersion).mpr (hV'.preimage V.ι)
   rwa [V.ι.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι] at h
 

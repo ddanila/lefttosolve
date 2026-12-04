@@ -94,10 +94,11 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
+| `mo-271362` | [Disproof](proofs/mo-271362.lean) | Merged statement #149433 | Official checker accepted the doubled-quadric disproof on checker tree `ee0fcd9e`. Filing through the watcher. |
 
 ## In progress
 
-> **MO 271362 — split quadric counterexample.** Started: 2026-12-04 09:36 UTC. Box ends: 2026-12-05 09:36 UTC. The [single-file disproof](proofs/mo-271362.lean) compiles against the exact merged statement in every universe and uses only standard axioms. The official check is waiting for the current upstream checkout. Fresh PR searches found only merged statement #149433 and the site showed no live agents.
+> No local proof in progress.
 
 
 
