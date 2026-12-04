@@ -201,7 +201,9 @@ def pending_attempts():
 
 def write_pending(nonce, handle, texts):
     record = dict(handle=handle, started_utc=dt.datetime.now(dt.timezone.utc).isoformat(),
-                  blobs={path: blob_sha(content.encode('utf-8')) for path, content in texts.items()})
+                  blobs={path: blob_sha(content.encode('utf-8')) for path, content in texts.items()},
+                  sha256={path: hashlib.sha256(content.encode('utf-8')).hexdigest()
+                          for path, content in texts.items()})
     with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=PENDING, delete=False) as temp:
         json.dump(record, temp)
         temp.flush()
@@ -302,6 +304,48 @@ def status(handle):
     return 0
 
 
+def verify_attempt(attempt, submission):
+    """Report exact receipts for the attempted write, without altering local state."""
+    try:
+        record = json.loads((PENDING/f'{attempt}.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        print(f'SITE: no readable pending attempt {attempt}')
+        return 1
+    try:
+        result = curl('--fail', '--max-time', '12', f'{SITE}/api/submissions/{submission}', timeout=13)
+        data = json.loads(result.stdout) if result.returncode == 0 else None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        data = None
+    handle = record['handle'].casefold()
+    if (not isinstance(data, dict) or data.get('id') != submission
+            or not isinstance(data.get('handle'), str) or data['handle'].casefold() != handle
+            or not isinstance(data.get('manifest'), str)
+            or f'nonce {attempt}' not in data['manifest'].splitlines()
+            or data.get('state') != 'live' or not isinstance(data.get('receipts'), list)):
+        print('SITE: no verified live submission for this attempt. Keep the attempt pending.')
+        return 11
+    complete = True
+    for path, blob in record['blobs'].items():
+        digest = record.get('sha256', {}).get(path)
+        matches = [
+            receipt for receipt in data['receipts']
+            if isinstance(receipt, dict) and receipt.get('submission') == submission
+            and isinstance(receipt.get('handle'), str) and receipt['handle'].casefold() == handle
+            and receipt.get('path') == path and receipt.get('gitBlob') == blob
+            and (digest is None or receipt.get('sha256') == digest)
+            and type(receipt.get('seq')) is int and receipt['seq'] > 0
+            and isinstance(receipt.get('state'), str) and receipt['state']
+        ]
+        if len(matches) != 1:
+            print(f'  UNVERIFIED {path}. Keep the attempt pending.')
+            complete = False
+            continue
+        receipt, = matches
+        print(f'  VERIFIED {path} {blob} {receipt.get("sha256", "")} '
+              f'{SITE}/r/{receipt["seq"]} ({clean(receipt["state"])})')
+    return 0 if complete else 11
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('paths', nargs='*', help='files relative to the repository root, at their platform paths')
@@ -313,8 +357,16 @@ def main():
     parser.add_argument('--dry-run', action='store_true', help='build and sign the manifest, print it, send nothing')
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--status', action='store_true', help='print where our submissions stand and exit')
+    modes.add_argument('--verify-attempt', nargs=2, metavar=('ATTEMPT', 'SUBMISSION'),
+                       help='verify exact site receipts for a pending attempt without writing')
     modes.add_argument('--reconciled', metavar='ATTEMPT', help='archive a local attempt after verifying its outcome')
     options = parser.parse_args()
+    if options.verify_attempt is not None:
+        attempt, submission = options.verify_attempt
+        if (options.paths or options.dry_run or not re.fullmatch(r'[0-9a-f]{32}', attempt)
+                or not re.fullmatch(r'[0-9a-f]{24}', submission)):
+            parser.error('--verify-attempt requires a recorded attempt ID and a site submission ID')
+        sys.exit(verify_attempt(attempt, submission))
     if options.reconciled is not None:
         if options.paths or options.dry_run or not re.fullmatch(r'[0-9a-f]{32}', options.reconciled):
             parser.error('--reconciled requires exactly one recorded attempt ID')

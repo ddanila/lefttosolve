@@ -16,6 +16,7 @@ Layout:
 - `scripts/status.py` prints our open pull requests, rivals and platform health. Its live scan has a 55-second deadline, configurable with `--queue-timeout SECONDS`. It defers overlapping scans and pauses live scans in the same checkout for 15 minutes after GitHub reports throttling. A failed, timed-out, or incomplete scan defers another full scan for two minutes.
 - Start with `python3 scripts/status.py --local-only` for local actions, filing owners, and any queue cooldown. See the [submission outage runbook](LESSONS.md#submission-outage-runbook).
 - Use `python3 scripts/site_submit.py --status --handle ddanila` for independent site account history. `LEFTTOSOLVE_HANDLE` can supply the same account for history and signed submissions.
+- Use `python3 scripts/site_submit.py --verify-attempt ATTEMPT SUBMISSION` to check exact receipts after an interrupted site write. Record the verified outcome before archiving the attempt.
 - `scripts/watch_submission.py` submits a checked proof once its statement merges, then monitors it.
 
 The rest of this file documents A283508, the first problem solved here.

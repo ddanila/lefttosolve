@@ -497,7 +497,8 @@ def plan_actions(at):
     text = PLAN.read_text() if PLAN.exists() else ''
     attempts = pending_attempts()
     pending_paths = {path for _, record in attempts for path in record['blobs']}
-    site = [f'SITE {attempt}: verify @{record["handle"]} receipt for {path} (blob {blob})'
+    site = [f'SITE {attempt}: verify @{record["handle"]} receipt for {path} (blob {blob}). '
+            f'With the submission ID, run site_submit.py --verify-attempt {attempt} SUBMISSION'
             for attempt, record in attempts for path, blob in record['blobs'].items()]
     return (site + unfiled_actions(text, pending_paths, site_post_cooldown(at), at=at)
             + staged_actions(text, pending_paths)

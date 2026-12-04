@@ -1,6 +1,7 @@
 """No-network tests of the site queue submitter."""
 import datetime as dt
 import hashlib
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -218,6 +219,44 @@ class Outcome(unittest.TestCase):
         self.assertFalse(live)
         self.assertEqual((taken, waiting), ({}, {}))
         self.assertEqual(rest, {'proofs/a.lean': 'receipt 5 in shadow mode'})
+
+
+class VerifyAttempt(unittest.TestCase):
+    def test_exact_receipts_are_required_for_every_path(self):
+        attempt, submission = 'ab' * 16, 'cd' * 12
+        path, other = 'proofs/mo-1.lean', 'proofs/mo-2.lean'
+        digest = hashlib.sha256(PROOF).hexdigest()
+        receipt = dict(submission=submission, handle='owner', path=path, gitBlob=site_submit.blob_sha(PROOF),
+                       sha256=digest, seq=42, state='queued')
+        second = dict(receipt, path=other, seq=43)
+        data = dict(id=submission, handle='OWNER', state='live', manifest=f'nonce {attempt}\n',
+                    receipts=[receipt, second])
+        with tempfile.TemporaryDirectory() as folder, patch('site_submit.PENDING', Path(folder)):
+            record = site_submit.write_pending(attempt, 'owner', {path: PROOF.decode(), other: PROOF.decode()})
+            before = record.read_bytes()
+            for payload, expected in (
+                (data, 0),
+                (dict(data, receipts=[receipt]), 11),
+                (dict(data, receipts=[receipt, receipt, second]), 11),
+                (dict(data, receipts=[receipt, dict(second, sha256='wrong')]), 11),
+                (dict(data, receipts=[receipt, dict(second, gitBlob='wrong')]), 11),
+                (dict(data, receipts=[receipt, dict(second, handle='rival')]), 11),
+                (dict(data, manifest='nonce different'), 11),
+                (dict(data, state='shadow'), 11),
+                (None, 11),
+            ):
+                with self.subTest(payload=payload), patch('site_submit.curl') as curl, patch('builtins.print'):
+                    curl.return_value = subprocess.CompletedProcess([], 0, json.dumps(payload))
+                    self.assertEqual(site_submit.verify_attempt(attempt, submission), expected)
+                    curl.assert_called_once_with('--fail', '--max-time', '12',
+                                                 f'{site_submit.SITE}/api/submissions/{submission}', timeout=13)
+                    self.assertEqual(record.read_bytes(), before)
+            legacy = json.loads(before)
+            del legacy['sha256']
+            record.write_text(json.dumps(legacy))
+            with patch('site_submit.curl', return_value=subprocess.CompletedProcess([], 0, json.dumps(data))), \
+                    patch('builtins.print'):
+                self.assertEqual(site_submit.verify_attempt(attempt, submission), 0)
 
 
 if __name__ == '__main__':
