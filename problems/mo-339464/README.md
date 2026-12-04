@@ -1,0 +1,18 @@
+# MO 339464
+
+The exact merged statement blob is `cd4454b9589e99a732180998f68f9ae9375b35e9` in statements tree `18c0f2a5bd001b091a2886ac0eb63051a746bfcd`. The proof tree has no exact path. The all-state search found only merged statement #156542, the live site queue had no exact receipt, the desk had no notes, and the five settlement registries had no match. The existing coloring definitions in Mathlib do not supply a chromatic polynomial for this formula. [Source](https://mathoverflow.net/questions/339464)
+
+The identity follows by summing over assignments of colors to connected components for each edge subset. Swapping the two sums makes the contribution of a vertex coloring the alternating sum over the subsets of its monochromatic edges. The alternating sum is one for a proper coloring and zero otherwise.
+
+An exact subset zeta transform verified all eight counts. For each of the 2,131,020 labeled edge sets on zero through seven vertices, the starting value is zero unless the spanning graph is connected, in which case it is `(-1)^card`. The transform sums these starting values over all submasks. An approach to keep the Lean check smaller is to certify representatives by vertex extension. At order seven there are only `156 * 64 = 9984` extensions of order-six representatives. A table of permutations can supply witnesses that each extension is isomorphic to a representative, so the numerical coefficients only need checking on the representatives.
+
+[Colorings.lean](Colorings.lean) checks the general evaluation identity against the exact upstream statement. It also checks invariance under graph isomorphism, the complete-graph coefficient, the addition–contraction identity for a missing edge, and induction from a certified coefficient table. Addition–contraction determines each noncomplete row from a graph of the same order with one extra edge and a smaller graph obtained by identifying the two vertices.
+
+[generate.cpp](generate.cpp) writes representative masks, extension witnesses, integer coefficients, and addition–contraction witnesses. It checks the coefficient recurrence against an independent subset zeta transform. A separate exact replay verified all 11,291 extension witnesses and 1,245 recurrence rows. The order-seven table has 1,044 representatives.
+
+```sh
+c++ -O3 -std=c++20 -Wall -Wextra -Werror problems/mo-339464/generate.cpp -o /tmp/mo-339464-generate
+/tmp/mo-339464-generate > /tmp/mo-339464-certificates.dat
+```
+
+The next step is to prove that extending the representatives by one vertex covers all labeled graphs at the next order. Then decode the bounded masks and permutation indices and use Lean to check the extension and coefficient rows in batches under the checker limits.

@@ -114,6 +114,8 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
+**MO 339464 — linear chromatic coefficient counts.** Started: 2026-12-04 19:10 UTC. Box ends: 2026-12-05 19:10 UTC. [Notes](problems/mo-339464/README.md)
+
 Use this form for the one problem in progress:
 
 > **A…… — one-line state.** Started: 2026-12-02 14:00 UTC. Box ends: 2026-12-03 14:00 UTC. Half-time answer: …. [Notes](problems/…/README.md).
