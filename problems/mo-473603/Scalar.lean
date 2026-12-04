@@ -161,3 +161,54 @@ theorem exists_shifted_scalar {M : Type*} [MeasurableSpace M] (μ ν : Measure M
   exact hx (hN hn)
 
 end MO473603
+
+namespace MO473603
+
+open Bundle Manifold MeasureTheory
+open scoped ContDiff
+
+theorem exists_contraction_of_radial {n : ℕ} {M : Type*} [MetricSpace M]
+    [ChartedSpace (EuclideanSpace ℝ (Fin n)) M]
+    [RiemannianBundle (fun x : M => TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) x)]
+    [SecondCountableTopology M] [MeasurableSpace M] [BorelSpace M] (μ ν : Measure M) [SFinite ν]
+    (hμ : μ ≪ ν) (o : M)
+    (hradial : ∀ᵐ x ∂μ,
+      MDifferentiableAt 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) 𝓘(ℝ, ℝ) (dist · o) x ∧
+      ‖mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) 𝓘(ℝ, ℝ) (dist · o) x‖ = 1) :
+    ∃ f : M → ℝ, LipschitzWith 1 f ∧
+      (∀ x y, x ≠ y → |f x - f y| < dist x y) ∧
+      ∀ᵐ x ∂μ, MDifferentiableAt 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) 𝓘(ℝ, ℝ) f x ∧
+        ‖mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) 𝓘(ℝ, ℝ) f x‖ = 1 := by
+  obtain ⟨f, t, hs, hd⟩ := exists_shifted_scalar μ ν hμ (dist · o) (measurable_id.dist measurable_const)
+  let g : ℝ → ℝ := fun u => f (t + u)
+  have hg : ∀ a b, a ≠ b → |g a - g b| < |a - b| := by
+    intro a b hab
+    simpa [g] using hs (t + a) (t + b) (by simpa using hab)
+  have hstrict := strict_radial o g hg
+  refine ⟨g ∘ (dist · o), lipschitzWith_iff_dist_le_mul.mpr ?_, hstrict, ?_⟩
+  · intro x y
+    rcases eq_or_ne x y with rfl | hxy
+    · simp
+    · simpa [Real.dist_eq, Function.comp_def] using (hstrict x y hxy).le
+  filter_upwards [hd, hradial] with x ⟨d, hdx, hnorm⟩ ⟨hr, hrnorm⟩
+  have hg' : HasDerivAt g d (dist x o) := by
+    simpa [g, Function.comp_def] using hdx.comp (dist x o) ((hasDerivAt_id (dist x o)).const_add t)
+  have hm := hg'.hasFDerivAt.hasMFDerivAt.comp x hr.hasMFDerivAt
+  refine ⟨hm.mdifferentiableAt, ?_⟩
+  rw [hm.mfderiv]
+  let A := mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) 𝓘(ℝ, ℝ) (dist · o) x
+  let B : TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) x →L[ℝ]
+      TangentSpace 𝓘(ℝ, ℝ) ((g ∘ (dist · o)) x) :=
+    (ContinuousLinearMap.toSpanSingleton ℝ d).comp A
+  change ‖B‖ = 1
+  have hpoint (v : TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) x) : ‖B v‖ = ‖A v‖ := by
+    rw [norm_tangentSpace_vectorSpace, norm_tangentSpace_vectorSpace]
+    change ‖(let a : ℝ := A v; a) * d‖ = ‖(let a : ℝ := A v; a)‖
+    rw [norm_mul, Real.norm_eq_abs d, hnorm, mul_one]
+  rw [← hrnorm]
+  change ‖B‖ = ‖A‖
+  exact le_antisymm
+    (B.opNorm_le_bound (norm_nonneg A) fun v => (hpoint v).trans_le (A.le_opNorm v))
+    (A.opNorm_le_bound (norm_nonneg B) fun v => (hpoint v).symm.trans_le (B.le_opNorm v))
+
+end MO473603
