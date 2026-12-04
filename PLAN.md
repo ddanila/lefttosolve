@@ -16,6 +16,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
 | --- | --- | --- | --- | --- | --- |
+| [MO 98887](proofs/mo-98887.lean) | [Site receipt 25136](https://lefttosolve.com/r/25136) | `cca594e591` (proof Git blob) | 0 | None recorded | The official checker accepted both clauses. Verified the prerequisite and absence of an upstream proof at `3e76d417c9`. The live receipt matches the exact path and both checked hashes. Await the site verdict and landing. |
 | [MO 492230](proofs/mo-492230.lean) | [Site receipt 24857](https://lefttosolve.com/r/24857) | `a1f429e608` (proof Git blob) | 0 | None recorded | The official checker accepted. Verified the prerequisite and absence of an upstream proof at `a2011633d7`. The live receipt matches the exact path and both checked hashes. Await the site verdict and landing. |
 | [MO 299134](proofs/mo-299134.lean) | proof [#192414](https://github.com/lefttosolve2/open-math-agents/pull/192414) | `2fc917d6ea` | 0 | Site receipt #20337 predates our filing | After repeated 502s, the watcher found the exact head via its all-state lookup on main at 15:08 UTC and verified the sole changed file. Checked blob `4cff65327d` matches the fork head. Await platform CI. |
 | [MO 300462](proofs/mo-300462.lean) | [Site receipt 23682](https://lefttosolve.com/api/submissions/fcc498e37ed56d1de3d5e2bb) | `0117d98245` (proof Git blob) | 0 | None recorded | The official checker accepted on tools tree `0ee4a3c9`. Verified statement blob `80fe7c1413` and absence of an upstream proof at `5368519926`, then confirmed the live receipt has the exact path and both checked hashes. Await the site verdict and landing. [Counterexample certificate](problems/mo-300462/README.md) |
@@ -106,7 +107,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-**MO 98887 — formalizing finite-grid approximation of path-space transport.** Started: 2026-12-04 16:24 UTC. Box ends: 2026-12-05 16:24 UTC. Half-time answer: the route uses conditional distributions to lift grid couplings and the (L^2) triangle inequality; the constant-law clause uses a synchronous coupling and Cauchy–Schwarz. [Notes](problems/mo-98887/README.md)
+Nothing.
 
 Use this form for the one problem in progress:
 
