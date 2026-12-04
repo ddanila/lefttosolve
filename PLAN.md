@@ -97,6 +97,8 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
+> **MO 271362 — formalize the split quadric counterexample.** Started: 2026-12-04 09:36 UTC. Box ends: 2026-12-05 09:36 UTC. [Affine chart identities](problems/mo-271362/Charts.lean).
+
 
 
 
