@@ -353,6 +353,33 @@ theorem localized_equiv (r : Quadric k)
   intro x
   exact hf_apply x
 
+open AlgebraicGeometry CategoryTheory in
+theorem restriction_isIso (r : Quadric k)
+    (ψ : Normalized k →ₐ[k] Localization.Away r)
+    (hψ : ψ.comp (quadricToNormalized k) =
+      IsScalarTower.toAlgHom k (Quadric k) (Localization.Away r)) :
+    IsIso (Spec.map (CommRingCat.ofHom (quadricToNormalized k).toRingHom) ∣_
+      (PrimeSpectrum.basicOpen r)) := by
+  let f := (quadricToNormalized k).toRingHom
+  obtain ⟨e, he⟩ := localized_equiv k r ψ hψ
+  have he' : e.toRingHom = Localization.awayMap f r := by
+    apply IsLocalization.ringHom_ext (Submonoid.powers r)
+    rw [he]
+    apply RingHom.ext
+    intro x
+    simp [f, Localization.awayMap, IsLocalization.Away.map]
+  let g : CommRingCat.of (Localization.Away r) ⟶ CommRingCat.of (Localization.Away (f r)) :=
+    CommRingCat.ofHom (Localization.awayMap f r)
+  have : IsIso g := by
+    apply (ConcreteCategory.isIso_iff_bijective g).mpr
+    change Function.Bijective (Localization.awayMap f r)
+    rw [← he']
+    exact e.bijective
+  rw [Arrow.isIso_iff_isIso_of_isIso
+    (SpecMapRestrictBasicOpenIso (CommRingCat.ofHom f) r).hom]
+  change IsIso (Spec.map g)
+  infer_instance
+
 end CoordinateRings
 
 end MO271362
