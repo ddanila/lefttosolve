@@ -100,7 +100,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-> No local proof in progress.
+> **MO 334168 — formalizing the characteristic-two quantum torus.** Started: 2026-12-04 11:59 UTC. Box ends: 2026-12-05 11:59 UTC. Half-time answer: the route is one file, starting with bilinear finite-support multiplication and its basis rule. [Notes](problems/mo-334168/README.md).
 
 
 
