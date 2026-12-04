@@ -192,4 +192,41 @@ noncomputable def dilation : MulAut Kernel where
         dilate x.central+dilate y.central+cocycle (dilate x.vector) (dilate y.vector)
       rw [cocycle_dilate, dilate_add, dilate_add]
 
+theorem dilation_pow_coordinates (n : ℕ) (x : Kernel) (i : Coord) :
+    ((dilation^n) x).vector i = (α^(weight i))^n * x.vector i ∧
+    ((dilation^n) x).central i = (α^(weight i))^n * x.central i := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ', MulAut.mul_apply]
+    change α^(weight i) * ((dilation^n) x).vector i =
+      (α^(weight i))^(n+1)*x.vector i ∧ α^(weight i)*((dilation^n) x).central i =
+      (α^(weight i))^(n+1)*x.central i
+    rw [ih.1, ih.2, pow_succ', mul_assoc]
+    simp only [mul_assoc, and_self]
+
+theorem dilation_pow_seven : dilation^7 = 1 := by
+  ext x : 1
+  apply Kernel.ext' <;> funext i
+  · have hh := (dilation_pow_coordinates 7 x i).1
+    rwa [← pow_mul, Nat.mul_comm, pow_mul, alpha_pow_seven, one_pow, one_mul] at hh
+  · have hh := (dilation_pow_coordinates 7 x i).2
+    rwa [← pow_mul, Nat.mul_comm, pow_mul, alpha_pow_seven, one_pow, one_mul] at hh
+
+theorem dilation_fixed {n : Fin 7} (hn : n ≠ 0) {x : Kernel}
+    (hx : (dilation^n.val) x = x) : x = 1 := by
+  have hscale (i : Coord) : (α^(weight i))^n.val ≠ 1 := by
+    fin_cases n <;> fin_cases i <;> first | contradiction | decide
+  apply Kernel.ext' <;> funext i
+  · have hh := (dilation_pow_coordinates n.val x i).1
+    rw [hx] at hh
+    change x.vector i = 0
+    apply (mul_eq_zero.mp ?_).resolve_left (sub_ne_zero.mpr (hscale i))
+    rw [sub_mul, one_mul, ← hh, sub_self]
+  · have hh := (dilation_pow_coordinates n.val x i).2
+    rw [hx] at hh
+    change x.central i = 0
+    apply (mul_eq_zero.mp ?_).resolve_left (sub_ne_zero.mpr (hscale i))
+    rw [sub_mul, one_mul, ← hh, sub_self]
+
 end MO495690

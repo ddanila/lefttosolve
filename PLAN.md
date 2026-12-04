@@ -108,7 +108,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-**MO 495690 — checking an odd-order Frobenius embedding counterexample.** Started: 2026-12-04 16:52 UTC. Box ends: 2026-12-05 16:52 UTC. Half-time answer: the class-two example reduces an embedding to diagonal scalars satisfying five commutator relations, which contradict the order-seven eigenvalues. [Notes](problems/mo-495690/README.md)
+**MO 495690 — checking an odd-order Frobenius embedding counterexample.** Started: 2026-12-04 16:52 UTC. Box ends: 2026-12-05 16:52 UTC. Half-time answer: the class-two example reduces an embedding to diagonal scalars satisfying five commutator relations, which contradict the order-seven eigenvalues. Lean checks the source Frobenius group, its Sylow kernel, and the obstruction for target complements of order 49. The chief-factor representation and Hall subgroup remain to be formalized. [Notes](problems/mo-495690/README.md)
 
 Use this form for the one problem in progress:
 
