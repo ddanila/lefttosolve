@@ -84,7 +84,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `Green14.W_3_19.R3.H4.R1.H2.R1` | [Class 2 split](reductions/Green14.W_3_19.R3.H4.R1.H2.R1.lean) | Class 2 on upstream main | The three reductions and six certificates passed the official checker. The root reduction filing watcher is active. Four first-level watchers await its merge, two for proofs and two for follow-up reductions. The four deeper proofs remain staged locally. |
+| `Green14.W_3_19.R3.H4.R1.H2.R1` | [Class 2 split](reductions/Green14.W_3_19.R3.H4.R1.H2.R1.lean) | Class 2 on upstream main | The three reductions and six certificates passed the official checker. The root reduction filing watcher is active. Four first-level watchers await its merge, two for proofs and two for follow-up reductions. Four additional watchers await the exact follow-up reductions for the deeper proofs, with separate checker workspaces. |
 
 ## In progress
 
