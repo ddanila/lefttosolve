@@ -43,6 +43,30 @@ class QueueScan(unittest.TestCase):
             self.assertIsNone(status.gh('api', 'first', attempts=1))
             self.assertEqual(status.gh('api', 'second'), [])
 
+    def test_throttle_persists_across_scans_until_cooldown_expires(self):
+        with TemporaryDirectory() as directory:
+            cooldown = Path(directory)/'throttled'
+            lock = Path(directory)/'scan.lock'
+            with patch.multiple(status, SCAN_THROTTLED=Event(), SCAN_COOLDOWN=cooldown,
+                                SCAN_LOCK=lock, RECORD_SCAN_THROTTLE=True), patch.object(
+                    status.subprocess, 'run', return_value=CompletedProcess([], 1, '', 'HTTP 429')):
+                self.assertIsNone(status.gh('api', 'first'))
+            with patch.multiple(status, SCAN_COOLDOWN=cooldown, SCAN_LOCK=lock), patch.object(
+                    status, 'run_collector', return_value=({}, None)) as run:
+                self.assertIn('deferred after GitHub throttling', status.bounded_collect(1)[1])
+                run.assert_not_called()
+                os.utime(cooldown, (0, 0))
+                self.assertEqual(status.bounded_collect(1), ({}, None))
+
+    def test_concurrent_scan_returns_without_waiting(self):
+        with TemporaryDirectory() as directory:
+            lock = Path(directory)/'scan.lock'
+            with lock.open('a') as active, patch.object(status, 'SCAN_LOCK', lock), patch.object(
+                    status, 'run_collector') as run:
+                fcntl.flock(active, fcntl.LOCK_EX)
+                self.assertIn('already running', status.bounded_collect(1)[1])
+                run.assert_not_called()
+
     def test_collector_failure_returns_a_degraded_status(self):
         for code, output, error in (
             (124, '', 'timed out'),
@@ -53,7 +77,7 @@ class QueueScan(unittest.TestCase):
                 with patch('status.subprocess.run') as run:
                     run.return_value.returncode = code
                     run.return_value.stdout = output
-                    self.assertEqual(status.bounded_collect(1), (None, error))
+                    self.assertEqual(status.run_collector(1), (None, error))
 
 
 class ReadPullRequest(unittest.TestCase):

@@ -38,6 +38,10 @@ PR_FIELDS = ','.join(dict.fromkeys(','.join(PR_FIELD_GROUPS).split(',')))
 
 
 SCAN_THROTTLED = Event()
+SCAN_COOLDOWN = ROOT/'.oma/status-scan-throttled'
+SCAN_LOCK = ROOT/'.oma/status-scan.lock'
+SCAN_COOLDOWN_SECONDS = 900
+RECORD_SCAN_THROTTLE = False
 
 
 def gh(*args, attempts=3):
@@ -56,6 +60,8 @@ def gh(*args, attempts=3):
                 pass
         elif re.search(r'HTTP(?:/\S+)? 429\b|rate limit|heavy server load|retry-after', p.stderr, re.I):
             SCAN_THROTTLED.set()
+            if RECORD_SCAN_THROTTLE:
+                SCAN_COOLDOWN.touch()
             return None
         if attempt + 1 < attempts:
             time.sleep(3*(attempt+1))
@@ -806,6 +812,24 @@ def show_site_receipts(data):
 
 
 def bounded_collect(seconds):
+    """Run at most one live queue scan per checkout and honor recent throttling."""
+    SCAN_LOCK.parent.mkdir(exist_ok=True)
+    with SCAN_LOCK.open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return None, 'skipped because a live scan is already running'
+        try:
+            retry_at = SCAN_COOLDOWN.stat().st_mtime + SCAN_COOLDOWN_SECONDS
+        except FileNotFoundError:
+            retry_at = 0
+        if retry_at > time.time():
+            until = dt.datetime.fromtimestamp(retry_at, dt.timezone.utc).isoformat(timespec='seconds')
+            return None, f'deferred after GitHub throttling until {until}'
+        return run_collector(seconds)
+
+
+def run_collector(seconds):
     # timeout signals the process group, including any gh or git calls made by worker threads.
     result = subprocess.run(
         ['timeout', '--kill-after=1s', f'{seconds}s', sys.executable, __file__, '--collect-queue'],
@@ -836,6 +860,7 @@ if __name__ == '__main__':
     if options.queue_timeout < 1:
         parser.error('--queue-timeout must be positive')
     if options.collect_queue:
+        RECORD_SCAN_THROTTLE = True
         print(json.dumps(collect()))
         sys.exit(0)
 
