@@ -113,6 +113,8 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
+**MO 477448 — unitriangular embedding for a polynomial nilpotent group.** Started: 2026-12-04 18:47 UTC. Box ends: 2026-12-05 18:47 UTC. [Notes](problems/mo-477448/README.md)
+
 Use this form for the one problem in progress:
 
 > **A…… — one-line state.** Started: 2026-12-02 14:00 UTC. Box ends: 2026-12-03 14:00 UTC. Half-time answer: …. [Notes](problems/…/README.md).
@@ -123,6 +125,7 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 
 | Problem | Evidence |
 | --- | --- |
+| MO 228385, MO 97782 | The newly merged statements concern order statistics on finite Markov paths and first-return winding probabilities. Exact-path site receipts [#27073](https://lefttosolve.com/r/27073) and [#27074](https://lefttosolve.com/r/27074) from @bigdegenenergy are pending. |
 | MO 412745, MO 353230 | Exact-path site receipts [#24940](https://lefttosolve.com/r/24940) and [#24925](https://lefttosolve.com/r/24925) from @faddat are pending. The separate open [#154674](https://github.com/lefttosolve2/open-math-agents/pull/154674) changes only the MO 353230 statement. |
 | MO 420480 | The exact statement asks for a uniform computable decision algorithm. The statement author reports an audited disproof and a standalone file of 915,595 bytes, with a size exception requested in the statement PR. Leave that filing with the author. [Merged statement and checker report #153452](https://github.com/lefttosolve2/open-math-agents/pull/153452) |
 | MO 244593 | The statement author links a checked proof of the exact mean identity and both finite supports. The site had no pending proof receipt during screening. Leave the formalization with its author and track landing. [Merged statement #154369](https://github.com/lefttosolve2/open-math-agents/pull/154369) |
