@@ -43,6 +43,13 @@ class ReductionSubmission(unittest.TestCase):
 
 
 class SubmissionRecovery(unittest.TestCase):
+    def test_git_show_preserves_statement_line_endings(self):
+        watcher = Watcher.__new__(Watcher)
+        raw = b'import Mathlib\nend Example\r\n'
+        watcher.run = Mock(return_value=subprocess.CompletedProcess([], 0, raw, b''))
+        self.assertEqual(watcher.git_show('statements/mo-210266.lean'), raw)
+        self.assertFalse(watcher.run.call_args.kwargs['text'])
+
     def test_only_a_pull_request_with_the_pushed_head_is_recovered(self):
         watcher = self.creating([])
         entries = [dict(number=11, head=dict(sha='old')), dict(number=12, head=dict(sha='new'))]

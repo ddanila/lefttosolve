@@ -8,7 +8,6 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| MO 210266 | Coefficientwise sum for Kreweras’s ordinary generating function | 2026-12-04 08:11 | No live agent. All-state search found the merged statement, a closed submission, and a merged batch. Upstream `a86f2399d8` has the exact statement blob `7f66116941` and no proof file. No match in the settled registries or pinned Mathlib for Kreweras. For degree `n`, the derivative formula and `coeff_X_pow_mul'` reduce the summand to the claimed binomial coefficient using the factorial identity. Terms with `j ≥ n` vanish since `g^(j+1)` has order at least `j+1`. Then use `hasSum_iff_hasSum_coeff`. Exact rational checks agreed on 480 coefficients. [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/148136) · [Source discussion](https://mathoverflow.net/questions/210266/is-there-a-nice-formula-for-the-non-crossing-substitution-of-linear-combinator) | One proof file |
 
 ## Leads to screen
 

@@ -532,6 +532,8 @@ Evidence: PLAN.md at `69a0ce9d..` on 2026-12-03; upstream pull requests #186323,
 
 ## Submission outage runbook
 
+- Compare Git blobs byte for byte when validating a prerequisite. MO 210266 had a CRLF on its last line. Text-mode subprocess capture normalized it and falsely flagged the statement as changed. The watcher reads prerequisite blobs in binary mode.
+
 - Run `python3 scripts/status.py --local-only` for immediate actions. A locked filing watcher owns retries. Continue screened proof work with verified inputs or screen new leads from local sources. Record the checks that need fresh GitHub data.
 - A 502 or timeout leaves PR creation uncertain. GitHub has created PRs even when the response was a 502. Explicit throttling typically appears as 403 or 429 with rate-limit evidence. The watcher appends REST lookup and creation responses, including headers, to `.oma/watch/<id>/submit-private.log`. The log also records which creation route was used and preserves earlier runs. Use the timestamp, GitHub request ID, remaining quota, reset and any `Retry-After` to investigate. A healthy quota reading taken later only describes that later request.
 - Watchers serialize PR creation on the filing host and share a cooldown. A gateway error briefly pauses the other watchers while the affected watcher backs off longer. An explicit throttle pauses creation across the watchers. Both REST reconciliation and creation honor `Retry-After` and the reset time when quota reaches zero. Keep the existing watcher in charge until it exits or records a verified PR.

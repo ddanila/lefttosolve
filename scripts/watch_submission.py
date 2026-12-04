@@ -202,10 +202,11 @@ class Watcher:
         self.fc = fc
         self.login = None
 
-    def run(self, args, cwd=None, required=True, timeout=300):
-        p = subprocess.run(args, cwd=cwd or self.platform, env=self.env, capture_output=True, text=True, timeout=timeout)
+    def run(self, args, cwd=None, required=True, timeout=300, text=True):
+        p = subprocess.run(args, cwd=cwd or self.platform, env=self.env, capture_output=True, text=text, timeout=timeout)
         if required and p.returncode:
-            (self.state/'last-command-private.log').write_text(p.stdout+p.stderr)
+            output = p.stdout + p.stderr
+            (self.state/'last-command-private.log').write_bytes(output.encode() if text else output)
             raise RuntimeError(f'{" ".join(args[:3])} failed with exit {p.returncode}; see last-command-private.log')
         return p
 
@@ -226,8 +227,8 @@ class Watcher:
                        capture_output=True)
 
     def git_show(self, path):
-        p = self.run(['git', 'show', f'upstream/main:{path}'], required=False)
-        return p.stdout.encode() if p.returncode == 0 else None
+        p = self.run(['git', 'show', f'upstream/main:{path}'], required=False, text=False)
+        return p.stdout if p.returncode == 0 else None
 
     def setup(self):
         self.state.mkdir(parents=True, exist_ok=True)
