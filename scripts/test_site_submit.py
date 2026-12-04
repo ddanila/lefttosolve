@@ -116,6 +116,28 @@ class Post(unittest.TestCase):
             self.assertIn(f's1\t{path}\ttaken\treceipt 42', log.read_text())
 
 
+class AccountStatus(unittest.TestCase):
+    def test_error_responses_cannot_look_like_empty_account_history(self):
+        for result in (
+            subprocess.CompletedProcess([], 22, '{"submissions": []}'),
+            subprocess.CompletedProcess([], 0, '{}'),
+            subprocess.CompletedProcess([], 0, '{"handle":"other","asOf":"now","submissions":[]}'),
+            subprocess.TimeoutExpired('curl', 13),
+        ):
+            with self.subTest(result=result), patch('site_submit.curl') as curl, patch('builtins.print') as report:
+                if isinstance(result, Exception):
+                    curl.side_effect = result
+                else:
+                    curl.return_value = result
+                self.assertEqual(site_submit.status('owner'), 1)
+                self.assertIn('account history unavailable', report.call_args.args[0])
+
+    def test_valid_empty_history_is_readable(self):
+        response = '{"handle":"Owner","asOf":"now","submissions":[],"queue":{},"sentNow":{}}'
+        with patch('site_submit.curl', return_value=subprocess.CompletedProcess([], 0, response)), patch('builtins.print'):
+            self.assertEqual(site_submit.status('owner'), 0)
+
+
 class Outcome(unittest.TestCase):
     PATHS = ['proofs/a.lean', 'proofs/b.lean', 'proofs/c.lean', 'proofs/d.lean', 'proofs/e.lean']
 

@@ -218,16 +218,28 @@ def handle_of():
 
 def status(handle):
     """Our submissions as the site sees them, pull requests and receipts alike, in one request."""
-    result = curl('--max-time', '30', '--get', f'{SITE}/api/pending', '--data-urlencode', f'handle={handle}', timeout=40)
     try:
+        result = curl('--fail', '--max-time', '12', '--get', f'{SITE}/api/pending',
+                      '--data-urlencode', f'handle={handle}', timeout=13)
+        if result.returncode:
+            print(f'SITE: account history unavailable (curl exit {result.returncode})')
+            return 1
         data = json.loads(result.stdout)
-    except ValueError:
-        print('SITE: no answer')
+    except (OSError, ValueError, subprocess.SubprocessError):
+        data = None
+    if (not isinstance(data, dict) or not isinstance(data.get('handle'), str)
+            or data['handle'].casefold() != handle.casefold()
+            or not isinstance(data.get('asOf'), str) or not data['asOf']
+            or not isinstance(data.get('submissions'), list)
+            or any(not isinstance(item, dict) for item in data['submissions'])
+            or not isinstance(data.get('queue', {}), dict)
+            or not isinstance(data.get('sentNow', {}), dict)):
+        print('SITE: account history unavailable or unreadable')
         return 1
     queue = data.get('queue', {})
     print(f'SITE as of {data.get("asOf", "?")}: about {queue.get("perHour", "?")} verdicts an hour; a file sent now '
           f'waits about {data.get("sentNow", {}).get("expectedMinutes", "?")} minutes for its check')
-    for item in data.get('submissions', []):
+    for item in data['submissions']:
         where = f'#{item["pr"]}' if item.get('pr') else item.get('url', '')
         print(f'  {item.get("id", "?")} {where}: {item.get("state", "?")}. {item.get("meaning", "")}')
     return 0

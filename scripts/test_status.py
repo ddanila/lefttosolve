@@ -3,7 +3,7 @@ import datetime as dt
 import fcntl
 import json
 import os
-from subprocess import CompletedProcess
+from subprocess import CompletedProcess, TimeoutExpired
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -24,6 +24,14 @@ def plan(in_progress='Nothing.', parked=''):
 
 
 class QueueScan(unittest.TestCase):
+    def test_timed_out_read_leaves_budget_for_other_queries(self):
+        responses = [TimeoutExpired('gh', 10), CompletedProcess([], 0, '[]', '')]
+        with patch.object(status, 'SCAN_THROTTLED', Event()), patch.object(
+                status.subprocess, 'run', side_effect=responses) as run:
+            self.assertIsNone(status.gh('api', 'slow'))
+            run.assert_called_once_with(['gh', 'api', 'slow'], capture_output=True, text=True, timeout=10)
+            self.assertEqual(status.gh('api', 'next'), [])
+
     def test_explicit_throttle_stops_subsequent_requests_in_the_scan(self):
         for error in ('HTTP 429', 'HTTP 403: secondary rate limit', 'heavy server load'):
             with self.subTest(error=error), patch.object(status, 'SCAN_THROTTLED', Event()), patch.object(

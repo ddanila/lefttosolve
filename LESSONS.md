@@ -538,6 +538,9 @@ Evidence: PLAN.md at `69a0ce9d..` on 2026-12-03; upstream pull requests #186323,
 
 ## Submission outage runbook
 
+Start with `python3 scripts/status.py --local-only`. Leave each uncertain write with its recorded owner and use the exact-path site lookup or watcher reconciliation when due. Keep an executable local proof or screening step in PLAN.md for the next continuation. See the [goal's recovery rules](GOAL.md#the-loop).
+
+The GitHub queue scan has a 10-second limit per `gh` read inside its overall deadline. A timed-out read yields to the remaining checks. The account-history command `python3 scripts/site_submit.py --status --handle ddanila` uses a 12-second HTTP deadline and exits unsuccessfully on transport errors, unexpected account data, or malformed history. Leave the pending attempt in place when that read fails. Even a readable empty pending list needs corroboration before clearing an uncertain write.
 
 - A fork push can time out after the remote has accepted it. For A237612 H1, an exact-lease retry found that the server had already installed the intended commit. For a new filing branch, the watcher looks up the exact fork ref after a failed or timed-out push. It can proceed to PR creation if the ref points to the checked commit. If the ref differs or is unreadable, reconcile the branch before restarting. For updates to existing PRs, verify the fork ref after an ambiguous response and allow the PR head to synchronize. For a replacement based on a recent upstream commit in a partial clone, `git fetch --negotiate-only --negotiation-tip=upstream/main origin` can verify whether the fork recognizes that base. `git -c push.negotiate=true push` can then reuse common history on a necessary retry. Keep the exact branch lease and verify the checked blob and single-file diff.
 

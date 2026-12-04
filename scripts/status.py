@@ -45,6 +45,7 @@ SCAN_THROTTLED = Event()
 SCAN_COOLDOWN = ROOT/'.oma/watch'/GITHUB_THROTTLE
 SCAN_FAILURE = ROOT/'.oma/status-scan-failed'
 SCAN_FAILURE_SECONDS = 120
+SCAN_REQUEST_TIMEOUT_SECONDS = 10
 SCAN_LOCK = ROOT/'.oma/status-scan.lock'
 RECORD_SCAN_THROTTLE = False
 
@@ -56,9 +57,10 @@ def gh(*args, attempts=3):
             SCAN_THROTTLED.set()
             return None
         try:
-            p = subprocess.run(['gh', *args], capture_output=True, text=True, timeout=90)
+            p = subprocess.run(['gh', *args], capture_output=True, text=True,
+                               timeout=SCAN_REQUEST_TIMEOUT_SECONDS)
         except subprocess.TimeoutExpired:
-            continue
+            return None
         if p.returncode == 0:
             try:
                 return json.loads(p.stdout)
