@@ -17,6 +17,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
+| MO 251560 | Crossing polynomials of red–blue perfect matchings | An exact Cramer-rule check agreed with the merged orientation and box test on every matched pair for all 1,680 labeled four-point configurations on a 4×2 grid and all 720 labeled six-point configurations on a 3×2 grid. The four-point configurations attained exactly `2`, `1+X`, and `2X`. The general proof needs segment intersection including collinearity, powerset expansion, and a count of the permutations of the complement of the prescribed matching. Pinned Mathlib provides `Fintype.card_perm`. [Merged statement](https://github.com/lefttosolve2/open-math-agents/blob/c04f6402e34c2fb146693290aafd20c052075f3a/statements/mo-251560.lean) |
 
 
 ## Dropped leads
