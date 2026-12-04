@@ -82,6 +82,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
+| `Green14.W_3_19.R3.H4.R1.H3.R1` | [Site 210 split](reductions/Green14.W_3_19.R3.H4.R1.H3.R1.lean) | Class 3 reduction on upstream main | The official checker accepted the split and both credited child proofs. The reduction filing watcher is running. The children await its merge. |
 
 ## In progress
 
