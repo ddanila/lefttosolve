@@ -209,6 +209,56 @@ theorem exists_normalized_factor {S : Type*} [CommRing S] [Algebra k S]
     simp [ψ, imageCoordinate, v] <;>
     first | exact hcoords.1 | exact hcoords.2.1 | exact hcoords.2.2.1 | exact hcoords.2.2.2
 
+theorem normalized_factor_unique {S : Type*} [CommRing S] [Algebra k S]
+    (ψ χ : Normalized k →ₐ[k] S)
+    (h : ψ.comp (quadricToNormalized k) = χ.comp (quadricToNormalized k)) :
+    ψ = χ := by
+  let a := normalizedCoordinate k 0
+  let b := normalizedCoordinate k 1
+  let c := normalizedCoordinate k 2
+  let d := normalizedCoordinate k 3
+  have he := normalized_equation k
+  have himage (i : Fin 4) : ψ (imageCoordinate k i) = χ (imageCoordinate k i) := by
+    simpa using congrArg (fun f : Quadric k →ₐ[k] S => f (quadricCoordinate k i)) h
+  have hx : ψ a * ψ c = χ a * χ c := by simpa [imageCoordinate, a, c] using himage 0
+  have hy : ψ a * ψ d = χ a * χ d := by simpa [imageCoordinate, a, d] using himage 1
+  have hz : ψ b * ψ c = χ b * χ c := by simpa [imageCoordinate, b, c] using himage 2
+  have hw : ψ b * ψ d = χ b * χ d := by simpa [imageCoordinate, b, d] using himage 3
+  have ha₀ : chartA (a * c) (a * d) (b * c) = a := by
+    rw [chartA_image, show equation a b c d = 1 from he, mul_one]
+  have hb₀ : chartB (a * d) (b * c) (b * d) = b := by
+    rw [chartB_image, show equation a b c d = 1 from he, mul_one]
+  have ha : ψ a = χ a := by
+    calc
+      ψ a = ψ (chartA (a * c) (a * d) (b * c)) := congrArg ψ ha₀.symm
+      _ = χ (chartA (a * c) (a * d) (b * c)) := by
+        simp only [chartA, map_sub, map_pow, map_mul, hx, hy, hz]
+      _ = χ a := congrArg χ ha₀
+  have hb : ψ b = χ b := by
+    calc
+      ψ b = ψ (chartB (a * d) (b * c) (b * d)) := congrArg ψ hb₀.symm
+      _ = χ (chartB (a * d) (b * c) (b * d)) := by
+        simp only [chartB, map_sub, map_pow, map_mul, hy, hz, hw]
+      _ = χ b := congrArg χ hb₀
+  have hu : ψ a * (ψ d)^2 - ψ b * (ψ c)^2 = 1 := by
+    simpa only [equation, map_sub, map_mul, map_pow, map_one] using
+      congrArg ψ (show equation a b c d = 1 from he)
+  rw [← ha] at hx hy
+  rw [← hb] at hz hw
+  have hc : ψ c = χ c := by
+    linear_combination (ψ d)^2 * hx - (ψ c)^2 * hz - (ψ c - χ c) * hu
+  have hd : ψ d = χ d := by
+    linear_combination (ψ d)^2 * hy - (ψ c)^2 * hw - (ψ d - χ d) * hu
+  apply Ideal.Quotient.algHom_ext
+  apply MvPolynomial.algHom_ext
+  intro i
+  change ψ (normalizedCoordinate k i) = χ (normalizedCoordinate k i)
+  fin_cases i
+  · exact ha
+  · exact hb
+  · exact hc
+  · exact hd
+
 end CoordinateRings
 
 end MO271362
