@@ -730,3 +730,120 @@ theorem primrec_connectedRows : Primrec₂ connectedRows := by
             (Primrec.beq.comp (primrec_read matrix Primrec.snd row) (Primrec.const 0))
 
 end CoxeterQuiver
+
+namespace CoxeterQuiver
+
+open Matrix OMA.S_mo_401778
+
+def sumRangeNat (n : ℕ) (f : ℕ → ℕ) : ℕ :=
+  (List.range n).foldr (fun i acc => f i + acc) 0
+
+theorem sumRangeNat_eq_sum (n : ℕ) (f : ℕ → ℕ) :
+    sumRangeNat n f = ∑ i ∈ Finset.range n, f i := by
+  have fold_add (l : List ℕ) (a : ℕ) :
+      l.foldr (fun i acc => f i + acc) a = l.foldr (fun i acc => f i + acc) 0 + a := by
+    induction l with
+    | nil => simp
+    | cons i l ih => simp [ih, Nat.add_assoc]
+  induction n with
+  | zero => simp [sumRangeNat]
+  | succ n ih =>
+      rw [sumRangeNat, List.range_succ, List.foldr_append, List.foldr_cons, List.foldr_nil,
+        Nat.add_zero, fold_add, ← sumRangeNat, ih, Finset.sum_range_succ]
+
+private theorem primrec_sumRangeNat {α : Type} [Primcodable α]
+    {n : α → ℕ} {f : α → ℕ → ℕ} (hn : Primrec n) (hf : Primrec₂ f) :
+    Primrec (fun a => sumRangeNat (n a) (f a)) := by
+  unfold sumRangeNat
+  refine Primrec.list_foldr (h := fun a (s : ℕ × ℕ) => f a s.1 + s.2)
+    (Primrec.list_range.comp hn) (Primrec.const 0) ?_
+  exact (Primrec.nat_add.comp (hf.comp Primrec.fst (Primrec.fst.comp Primrec.snd))
+    (Primrec.snd.comp Primrec.snd)).to₂
+
+def tabRows (n : ℕ) (f : ℕ → ℕ → ℕ) : List (List ℕ) :=
+  (List.range n).map fun i => (List.range n).map (f i)
+
+theorem tabRows_eq_matrixRows (n : ℕ) (f : ℕ → ℕ → ℕ) :
+    tabRows n f = matrixRows (fun i j : Fin n => f i.val j.val) := by
+  apply List.ext_getElem (by simp [tabRows, matrixRows])
+  intro i hi hj
+  simp only [tabRows, matrixRows, List.getElem_map, List.getElem_range, List.getElem_ofFn]
+  apply List.ext_getElem (by simp)
+  intro j hj₁ hj₂
+  simp
+
+private theorem primrec_tabRows {α : Type} [Primcodable α]
+    {n : α → ℕ} {f : α → ℕ → ℕ → ℕ} (hn : Primrec n)
+    (hf : Primrec (fun p : (α × ℕ) × ℕ => f p.1.1 p.1.2 p.2)) :
+    Primrec (fun a => tabRows (n a) (f a)) := by
+  unfold tabRows
+  apply Primrec.list_map (Primrec.list_range.comp hn)
+  unfold Primrec₂
+  exact Primrec.list_map (Primrec.list_range.comp (hn.comp Primrec.fst)) hf
+
+def cartanStep (n : ℕ) (A C : List (List ℕ)) : List (List ℕ) :=
+  tabRows n fun i j =>
+    (if i = j then 1 else 0) + sumRangeNat n (fun k => readEntry C i k * readEntry A k j)
+
+theorem cartanStep_eq {n : ℕ} (A C : Mat n ℕ) :
+    cartanStep n (matrixRows A) (matrixRows C) = matrixRows (1 + C * A) := by
+  rw [cartanStep, tabRows_eq_matrixRows]
+  congr 1
+  funext i j
+  simp only [Matrix.add_apply, Matrix.one_apply, Matrix.mul_apply]
+  congr 1
+  · simp [Fin.val_inj]
+  · rw [sumRangeNat_eq_sum, ← Fin.sum_univ_eq_sum_range]
+    simp
+
+def cartanRows (n : ℕ) (A : List (List ℕ)) : List (List ℕ) :=
+  (n + 1).rec (tabRows n (fun _ _ => 0)) (fun _ C => cartanStep n A C)
+
+theorem cartanRows_eq {n : ℕ} (A : Mat n ℕ) :
+    cartanRows n (matrixRows A) = matrixRows (cartan A) := by
+  have h (k : ℕ) :
+      k.rec (tabRows n (fun _ _ => 0)) (fun _ C => cartanStep n (matrixRows A) C) =
+        matrixRows (∑ l ∈ Finset.range k, A ^ l) := by
+    induction k with
+    | zero => simp only [Nat.rec_zero, tabRows_eq_matrixRows, Finset.range_zero, Finset.sum_empty]; rfl
+    | succ k ih =>
+        change cartanStep n (matrixRows A) (_ : List (List ℕ)) = _
+        rw [ih, cartanStep_eq, Finset.sum_mul, Finset.sum_range_succ']
+        simp only [pow_succ, pow_zero]
+        rw [add_comm]
+  exact h (n + 1)
+
+theorem primrec_cartanStep :
+    Primrec (fun p : ℕ × List (List ℕ) × List (List ℕ) => cartanStep p.1 p.2.1 p.2.2) := by
+  let Params := ℕ × List (List ℕ) × List (List ℕ)
+  let Entry := (Params × ℕ) × ℕ
+  let params : Primrec (fun p : Entry => p.1.1) := Primrec.fst.comp Primrec.fst
+  let row : Primrec (fun p : Entry => p.1.2) := Primrec.snd.comp Primrec.fst
+  let C : Primrec (fun p : Entry => p.1.1.2.2) := Primrec.snd.comp (Primrec.snd.comp params)
+  let A : Primrec (fun p : Entry => p.1.1.2.1) := Primrec.fst.comp (Primrec.snd.comp params)
+  unfold cartanStep
+  apply primrec_tabRows (Primrec.fst : Primrec (Prod.fst : Params → ℕ))
+  apply Primrec.nat_add.comp
+  · exact Primrec.ite (Primrec.eq.comp row Primrec.snd) (Primrec.const 1) (Primrec.const 0)
+  · apply primrec_sumRangeNat (Primrec.fst.comp params)
+    unfold Primrec₂
+    exact Primrec.nat_mul.comp
+      (primrec_read (C.comp Primrec.fst) (row.comp Primrec.fst) Primrec.snd)
+      (primrec_read (A.comp Primrec.fst) Primrec.snd (Primrec.snd.comp Primrec.fst))
+
+theorem primrec_cartanRows : Primrec₂ cartanRows := by
+  unfold Primrec₂ cartanRows
+  let Params := ℕ × List (List ℕ)
+  have size : Primrec (fun p : Params => p.1 + 1) := Primrec.succ.comp Primrec.fst
+  have base : Primrec (fun p : Params => tabRows p.1 (fun _ _ => 0)) :=
+    primrec_tabRows Primrec.fst (Primrec.const 0)
+  have arg : Primrec (fun p : Params × (ℕ × List (List ℕ)) => (p.1.1, p.1.2, p.2.2)) :=
+    (Primrec.fst.comp Primrec.fst).pair
+      ((Primrec.snd.comp Primrec.fst).pair (Primrec.snd.comp Primrec.snd))
+  have rawStep := Primrec.comp primrec_cartanStep arg
+  have step : Primrec₂ (fun (p : Params) (s : ℕ × List (List ℕ)) => cartanStep p.1 p.2 s.2) :=
+    rawStep
+  have result := Primrec.nat_rec' size base step
+  exact result
+
+end CoxeterQuiver
