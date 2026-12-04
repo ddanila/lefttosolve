@@ -142,4 +142,164 @@ theorem cutPairing_ratio {α : Type*} [Fintype α] (s : α → Prop) {a b : ℕ}
   rw [Nat.card_congr (cutPairingEquiv s), Nat.card_prod, Nat.cast_mul]
   exact pairing_card_split_ratio ha hb hc
 
+/-- The pairing agrees with a prescribed pairing on the selected stubs. -/
+def ExtendsPairing {α : Type*} (s : α → Prop) (q : Pairing {x // s x}) (p : Pairing α) : Prop :=
+  ∀ x : {x // s x}, p.val x.val = (q.val x).val
+
+private theorem extends_preserves {α : Type*} {s : α → Prop}
+    {q : Pairing {x // s x}} {p : Pairing α} (h : ExtendsPairing s q p) (x : α) :
+    s (p.val x) ↔ s x := by
+  have hf (y : α) (hy : s y) : s (p.val y) := by
+    rw [h ⟨y, hy⟩]
+    exact (q.val ⟨y, hy⟩).property
+  exact ⟨fun hx => p.property.1 x ▸ hf _ hx, hf x⟩
+
+noncomputable def extendsPairingEquiv {α : Type*} (s : α → Prop) (q : Pairing {x // s x}) :
+    {p : Pairing α // ExtendsPairing s q p} ≃ Pairing {x // ¬ s x} where
+  toFun p := restrictPairing p.val (fun x => ¬s x) (fun x => not_congr (extends_preserves p.property x))
+  invFun r := ⟨(gluedPairing s q r).val, by
+    intro x
+    simp [gluedPairing, x.property]⟩
+  left_inv p := by
+    apply Subtype.ext
+    apply Subtype.ext
+    ext x
+    by_cases hx : s x
+    · simpa [gluedPairing, hx] using (p.property ⟨x, hx⟩).symm
+    · simp [gluedPairing, restrictPairing, hx]
+  right_inv r := by
+    apply Subtype.ext
+    ext x
+    simp [gluedPairing, restrictPairing, x.property]
+
+theorem extendsPairing_card {α : Type*} (s : α → Prop) (q : Pairing {x // s x}) :
+    Nat.card {p : Pairing α // ExtendsPairing s q p} = Nat.card (Pairing {x // ¬s x}) :=
+  Nat.card_congr (extendsPairingEquiv s q)
+
+theorem extendsPairing_fraction_one {α : Type*} [Fintype α] (s : α → Prop)
+    (q : Pairing {x // s x}) {n : ℕ} (hn : Fintype.card α = 2 * (n + 1))
+    (hc : Nat.card {x // ¬s x} = 2 * n) :
+    (Nat.card {p : Pairing α // ExtendsPairing s q p} : ℝ) / (Nat.card (Pairing α) : ℝ) =
+      (2 * (n : ℝ) + 1)⁻¹ := by
+  rw [Nat.card_eq_fintype_card] at hc
+  rw [extendsPairing_card, pairing_card_real hc, pairing_card_real hn,
+    show 2 * (n + 1) = 2 * n + 1 + 1 by omega, Nat.factorial_succ (2 * n + 1),
+    Nat.factorial_succ (2 * n), Nat.factorial_succ n, pow_succ (2 : ℝ)]
+  push_cast
+  field_simp; ring
+
+theorem extendsPairing_fraction_two {α : Type*} [Fintype α] (s : α → Prop)
+    (q : Pairing {x // s x}) {n : ℕ} (hn : Fintype.card α = 2 * (n + 2))
+    (hc : Nat.card {x // ¬s x} = 2 * n) :
+    (Nat.card {p : Pairing α // ExtendsPairing s q p} : ℝ) / (Nat.card (Pairing α) : ℝ) =
+      ((2 * (n : ℝ) + 3) * (2 * (n : ℝ) + 1))⁻¹ := by
+  rw [Nat.card_eq_fintype_card] at hc
+  rw [extendsPairing_card, pairing_card_real hc, pairing_card_real hn,
+    show 2 * (n + 2) = 2 * n + 1 + 1 + 1 + 1 by omega,
+    Nat.factorial_succ (2 * n + 1 + 1 + 1), Nat.factorial_succ (2 * n + 1 + 1),
+    Nat.factorial_succ (2 * n + 1), Nat.factorial_succ (2 * n),
+    show n + 2 = n + 1 + 1 by omega, Nat.factorial_succ (n + 1), Nat.factorial_succ n,
+    pow_succ (2 : ℝ) (n + 1), pow_succ (2 : ℝ) n]
+  push_cast
+  field_simp; ring
+
+private def pairingMap {α β : Type*} (e : α ≃ β) (p : Pairing α) : Pairing β :=
+  ⟨e.symm.trans (p.val.trans e), fun x => by
+    simp only [Equiv.trans_apply, Equiv.symm_apply_apply]
+    rw [p.property.1 (e.symm x), e.apply_symm_apply],
+    fun x h => p.property.2 (e.symm x) (by simpa using congrArg e.symm h)⟩
+
+private theorem agrees_on_embedding_iff {α β : Type*} (f : β ↪ α) (q : Pairing β)
+    (p : Pairing α) :
+    (∀ x, p.val (f x) = f (q.val x)) ↔
+      ExtendsPairing (· ∈ Set.range f) (pairingMap (Equiv.ofInjective f f.injective) q) p := by
+  let e := Equiv.ofInjective f f.injective
+  change _ ↔ ExtendsPairing (· ∈ Set.range f) (pairingMap e q) p
+  have he (x : β) : (e x).val = f x := rfl
+  constructor
+  · intro h x
+    obtain ⟨y, rfl⟩ := e.surjective x
+    change p.val (f y) = (e (q.val (e.symm (e y)))).val
+    rw [e.symm_apply_apply, he]
+    exact h y
+  · intro h x
+    have hh := h (e x)
+    change p.val (f x) = (e (q.val (e.symm (e x)))).val at hh
+    rwa [e.symm_apply_apply, he] at hh
+
+private theorem complement_range_card {α β : Type*} [Fintype α] [Fintype β]
+    (f : β ↪ α) {k : ℕ} (h : Fintype.card α = Fintype.card β + k) :
+    Nat.card {x : α // x ∉ Set.range f} = k := by
+  have hs := Fintype.card_congr (Equiv.sumCompl (· ∈ Set.range f))
+  have hr := Fintype.card_congr (Equiv.ofInjective f f.injective)
+  rw [Fintype.card_sum, ← hr, h] at hs
+  rw [Nat.card_eq_fintype_card]
+  omega
+
+theorem pairing_fraction_of_one_pair {α β : Type*} [Fintype α] [Fintype β]
+    (f : β ↪ α) (q : Pairing β) {n : ℕ} (hn : Fintype.card α = 2 * (n + 1))
+    (hβ : Fintype.card β = 2) :
+    (Nat.card {p : Pairing α // ∀ x, p.val (f x) = f (q.val x)} : ℝ) / (Nat.card (Pairing α) : ℝ) =
+      (2 * (n : ℝ) + 1)⁻¹ := by
+  rw [Nat.card_congr (Equiv.subtypeEquivRight (agrees_on_embedding_iff f q))]
+  exact extendsPairing_fraction_one _ _ hn (complement_range_card f (by omega))
+
+theorem pairing_fraction_of_two_pairs {α β : Type*} [Fintype α] [Fintype β]
+    (f : β ↪ α) (q : Pairing β) {n : ℕ} (hn : Fintype.card α = 2 * (n + 2))
+    (hβ : Fintype.card β = 4) :
+    (Nat.card {p : Pairing α // ∀ x, p.val (f x) = f (q.val x)} : ℝ) / (Nat.card (Pairing α) : ℝ) =
+      ((2 * (n : ℝ) + 3) * (2 * (n : ℝ) + 1))⁻¹ := by
+  rw [Nat.card_congr (Equiv.subtypeEquivRight (agrees_on_embedding_iff f q))]
+  exact extendsPairing_fraction_two _ _ hn (complement_range_card f (by omega))
+
+theorem pairing_fraction_of_partner {α : Type*} [Fintype α] {x y : α} (hxy : x ≠ y)
+    {n : ℕ} (hn : Fintype.card α = 2 * (n + 1)) :
+    (Nat.card {p : Pairing α // p.val x = y} : ℝ) / (Nat.card (Pairing α) : ℝ) =
+      (2 * (n : ℝ) + 1)⁻¹ := by
+  let f : Bool ↪ α := ⟨fun b => if b then y else x, by
+    intro b c h
+    cases b <;> cases c <;> simp_all⟩
+  let q : Pairing Bool := ⟨Equiv.boolNot, Bool.involutive_not, by intro b; cases b <;> decide⟩
+  have he (p : Pairing α) : p.val x = y ↔ ∀ b, p.val (f b) = f (q.val b) := by
+    constructor
+    · intro h b
+      cases b
+      · exact h
+      · change p.val y = x
+        rw [← h, p.property.1]
+    · exact fun h => h false
+  rw [Nat.card_congr (Equiv.subtypeEquivRight he)]
+  exact pairing_fraction_of_one_pair f q hn (by decide)
+
+theorem pairing_fraction_of_two_partners {α : Type*} [Fintype α] {x y z w : α}
+    (hxy : x ≠ y) (hxz : x ≠ z) (hxw : x ≠ w)
+    (hyz : y ≠ z) (hyw : y ≠ w) (hzw : z ≠ w)
+    {n : ℕ} (hn : Fintype.card α = 2 * (n + 2)) :
+    (Nat.card {p : Pairing α // p.val x = y ∧ p.val z = w} : ℝ) / (Nat.card (Pairing α) : ℝ) =
+      ((2 * (n : ℝ) + 3) * (2 * (n : ℝ) + 1))⁻¹ := by
+  let f : Bool × Bool ↪ α :=
+    ⟨fun (a, b) => if a then (if b then w else z) else (if b then y else x), by
+      rintro ⟨a,b⟩ ⟨c,e⟩ h
+      cases a <;> cases b <;> cases c <;> cases e <;> simp_all⟩
+  let q : Pairing (Bool × Bool) :=
+    ⟨(Equiv.refl Bool).prodCongr Equiv.boolNot, by
+      rintro ⟨a,b⟩; cases b <;> rfl, by
+      rintro ⟨a,b⟩ h
+      have hh := congrArg Prod.snd h
+      cases b <;> contradiction⟩
+  have he (p : Pairing α) : (p.val x = y ∧ p.val z = w) ↔
+      ∀ b, p.val (f b) = f (q.val b) := by
+    constructor
+    · rintro ⟨h₁,h₂⟩ ⟨a,b⟩
+      cases a <;> cases b
+      · exact h₁
+      · change p.val y = x
+        rw [← h₁, p.property.1]
+      · exact h₂
+      · change p.val w = z
+        rw [← h₂, p.property.1]
+    · exact fun h => ⟨h (false, false), h (true, false)⟩
+  rw [Nat.card_congr (Equiv.subtypeEquivRight he)]
+  exact pairing_fraction_of_two_pairs f q hn (by decide)
+
 end MO481653
