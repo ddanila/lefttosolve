@@ -378,4 +378,74 @@ theorem polygon_reachable_without_vertex {V : Type*} {G : SimpleGraph V}
       {w : V // w ≠ F.vertex z}) := Subtype.ext (congrArg F.vertex hb)
   simpa only [hfa, hfb] using (SimpleGraph.pathGraph_preconnected _ a b).map hom
 
+theorem adjacent_incident_edges_share_face [Finite P] (hp : IsAbstractPolytope r d)
+    (hd : 2 ≤ d) {p : P} (hrp : r p = 1) {C D : Set P}
+    (hC : IsSectionFlag p ⊤ C) (hD : IsSectionFlag p ⊤ D)
+    (hadj : AdjacentFlags C D) {e f : P}
+    (he : e ∈ C) (hf : f ∈ D) (hre : r e = 2) (hrf : r f = 2) (hne : e ≠ f) :
+    ∃ q : P, r q = 3 ∧ e ≤ q ∧ f ≤ q := by
+  by_cases ht : d = 2
+  · exact ⟨⊤, by rw [hp.2.1, ht], le_top, le_top⟩
+  have heD : e ∉ D := fun h =>
+    hne (flag_rank_unique hp hD h hf (hre.trans hrf.symm))
+  obtain ⟨q, hq, hrq⟩ := flag_has_rank hp le_top hC (k := 3)
+    (by omega) (by rw [hp.2.1]; omega)
+  obtain ⟨w, hw, hrw⟩ :=
+    adjacent_flags_agree_away_from (r := r) hadj he heD hq (by omega)
+  have above {E : Set P} (hE : IsSectionFlag p ⊤ E) {j : P}
+      (hj : j ∈ E) (hrj : r j = 2) (hwE : w ∈ E) : j ≤ w := by
+    rcases hE.1.2.total hj hwE with h | h
+    · exact h
+    · have hle := hp.2.2.1.monotone h
+      omega
+  exact ⟨w, hrw.trans hrq, above hC he hre hw.1, above hD hf hrf hw.2⟩
+
+theorem polygon_edge_endpoints {V : Type*} {G : SimpleGraph V} {F : Polygon G}
+    {x y : V} (h : UsesEdge F x y) :
+    (∃ i : Fin F.length, F.vertex i = x) ∧ (∃ i : Fin F.length, F.vertex i = y) := by
+  rcases h with ⟨i, h | h⟩
+  · exact ⟨⟨i, h.1⟩, ⟨nextIndex i, h.2⟩⟩
+  · exact ⟨⟨nextIndex i, h.2⟩, ⟨i, h.1⟩⟩
+
+theorem polygon_data_connected_without_vertex {V : Type*} {G : SimpleGraph V}
+    (hG : HasPolygonData G) (v : V) :
+    (G.induce {w | w ≠ v}).Connected := by
+  obtain ⟨hconn, k, F, hk, _, hlink⟩ := hG
+  let i : Fin k := ⟨0, hk⟩
+  have ha : G.Adj ((F i).vertex ⟨0, by have := (F i).length_ge; omega⟩)
+      ((F i).vertex (nextIndex ⟨0, by have := (F i).length_ge; omega⟩)) :=
+    (F i).edge _
+  obtain ⟨a, hva⟩ : ∃ a : V, G.Adj v a := by
+    let x := (F i).vertex ⟨0, by have := (F i).length_ge; omega⟩
+    by_cases h : v = x
+    · subst v
+      exact ⟨_, ha⟩
+    · obtain ⟨w⟩ := hconn v x
+      exact ⟨w.snd, w.adj_snd (w.not_nil_of_ne h)⟩
+  apply connected_induce_ne_of_neighbors G hconn hva
+  intro x y hx hy
+  let X : {w : V // G.Adj v w} := ⟨x.val, hx⟩
+  let Y : {w : V // G.Adj v w} := ⟨y.val, hy⟩
+  let lift (u : {w : V // G.Adj v w}) : {w : V // w ≠ v} :=
+    ⟨u.val, u.property.ne.symm⟩
+  have detour {u w : {z : V // G.Adj v z}}
+      (h : ∃ i : Fin k, UsesEdge (F i) v u.val ∧ UsesEdge (F i) v w.val) :
+      (G.induce {z | z ≠ v}).Reachable (lift u) (lift w) := by
+    obtain ⟨i, hu, hw⟩ := h
+    obtain ⟨⟨j, hj⟩, ⟨l, hl⟩⟩ := polygon_edge_endpoints hu
+    obtain ⟨m, hm⟩ := (polygon_edge_endpoints hw).2
+    have hlj : l ≠ j := fun h => u.property.ne (hj.symm.trans (h ▸ hl))
+    have hmj : m ≠ j := fun h => w.property.ne (hj.symm.trans (h ▸ hm))
+    have p := polygon_reachable_without_vertex (F i) j l m hlj hmj
+    cases hj
+    simpa [lift, hl, hm] using p
+  have paths {u w : {z : V // G.Adj v z}}
+      (p : Relation.ReflTransGen (fun u w : {z : V // G.Adj v z} =>
+        u ≠ w ∧ ∃ i : Fin k, UsesEdge (F i) v u.val ∧ UsesEdge (F i) v w.val) u w) :
+      (G.induce {z | z ≠ v}).Reachable (lift u) (lift w) := by
+    induction p with
+    | refl => exact SimpleGraph.Reachable.rfl
+    | tail _ h ih => exact ih.trans (detour h.2)
+  exact paths (hlink v X Y)
+
 end PolytopeSkeleton
