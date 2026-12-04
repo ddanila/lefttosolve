@@ -53,6 +53,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [A252668 R1.H1](problems/a252668/README.md) | reduction [#187768](https://github.com/lefttosolve2/open-math-agents/pull/187768) | `366bac2e16` (fork `3ef2e50416`) | 1 | No workflow, check runs, or commit statuses before refresh at 20:51 UTC on 3 December | Await the refreshed head on the pull request. All four dependent proof watchers are running. |
 | [A328040 R1.H1](problems/a328040/README.md) | proof [#187808](https://github.com/lefttosolve2/open-math-agents/pull/187808) | `e615f60d4d` | 1 | No workflow, check runs, or commit statuses on the refreshed head at 23:03 UTC on 3 December | The refreshed pull request head matches the fork and retains the locally accepted proof blob. An earlier [site receipt](https://lefttosolve.com/r/11516) is queued for the same path. |
 | [A276830 R1.H1](problems/a276830/README.md) | proof [#188196](https://github.com/lefttosolve2/open-math-agents/pull/188196) | `12072faeb6` (fork `8792691bac`) | 1 | No workflow, check runs, or commit statuses before the refresh at 23:03 UTC on 3 December | GitHub records creation at 22:02:45 UTC. The watcher confirmed it at 22:07 UTC. The single proof file matches the locally accepted blob. Await the refreshed head on the pull request. |
+| [A401737 R1.H1](problems/a401737/README.md) | proof [#188575](https://github.com/lefttosolve2/open-math-agents/pull/188575) | `b60b127763` | 0 | Locally accepted by the official checker and the watcher | GitHub records creation at 00:11:04 UTC on 4 December. The watcher confirmed it at 00:16:44 UTC. The head contains the single checked proof blob `5ca655cf3c`. Earlier [site receipt #14773](https://lefttosolve.com/r/14773) and open [batch PR #188063](https://github.com/lefttosolve2/open-math-agents/pull/188063) name the exact path. |
 
 Staged submissions whose watchers file them at the merge. `status.py --todo` lists missing watchers:
 
@@ -80,11 +81,9 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `oeis-a401737.R1.H1` | [Periodic strip proof](proofs/oeis-a401737.R1.H1.lean) | reduction #143738 | The official checker and the watcher both accepted the exact file. The fork branch `oma/oeis-a401737.R1.H1-proof` is at `b60b127763`. The watcher is retrying pull request creation after HTTP 502. The public queue lists an earlier exact-path receipt #14773 from @PhantasticUniverse at 2026-12-04 00:03:18 UTC. Their open [batch PR #188063](https://github.com/lefttosolve2/open-math-agents/pull/188063) names the exact proof path at head `3d30060040`. GitHub rate-limited the file read, so its counted length is unverified. |
 
 ## In progress
 
-**A401737 R1.H1 — prove the diagonal lower bound on both progressions.** Started: 2026-12-03 23:38 UTC. Box ends: 2026-12-04 23:38 UTC. Half-time answer: yes, the official checker accepted the single-file proof in 66.80 seconds. [Notes](problems/a401737/README.md). Filing is pending.
 
 Use this form for the one problem in progress:
 
