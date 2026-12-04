@@ -215,6 +215,9 @@ The [direct H1 proof](../../proofs/oeis-a237612.R1.H1.lean) passed the official 
 
 The direct proof branch `oma/oeis-a237612.R1.H1-proof` is on the fork
 at `66962b9aa29d8852023f45e5c014a9adfa778c48`. The branch proof blob
-matches the accepted local file. The watcher is retrying pull request
-creation after an HTTP failure, and a query by fork branch found no
-pull request yet.
+matches the accepted local file. The watcher opened [PR #187251](https://github.com/lefttosolve2/open-math-agents/pull/187251).
+On 4 December, @pankajarm’s [site receipt #11461](https://lefttosolve.com/r/11461)
+landed the same proof path in commit `45e154ef23`. The platform counter
+measures our proof at 309,142 characters and the landed proof at 473,724.
+The replacement changes only that file. Its fresh check is tracked in
+[PLAN.md](../../PLAN.md).
