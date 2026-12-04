@@ -93,6 +93,8 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
+> **MO 275278 — finite cyclic-number enumeration.** Started: 2026-12-04 07:51 UTC. Box ends: 2026-12-04 08:51 UTC. Half-time answer: the Lean kernel accepted the `Fin 562` enumeration with standard axioms. The official watcher is active and refreshing upstream. [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/148186)
+
 
 
 
