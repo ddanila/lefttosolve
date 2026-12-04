@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import site_submit
 
@@ -57,6 +58,35 @@ class Manifest(unittest.TestCase):
             wrong = subprocess.run(['ssh-keygen', '-Y', 'check-novalidate', '-n', 'other', '-s', str(signature)],
                                    input=manifest.encode(), capture_output=True)
             self.assertNotEqual(wrong.returncode, 0)
+
+
+class Post(unittest.TestCase):
+    def test_gateway_timeout_and_unreadable_response_need_reconciliation(self):
+        for result in (
+            subprocess.CompletedProcess([], 0, 'Bad Gateway\n502'),
+            subprocess.CompletedProcess([], 28, '\n000'),
+            subprocess.CompletedProcess([], 0, 'not json\n200'),
+            subprocess.CompletedProcess([], 0, '{"ok": true}\n200'),
+            subprocess.TimeoutExpired('curl', 130),
+        ):
+            with self.subTest(result=result), patch('site_submit.curl') as curl:
+                if isinstance(result, Exception):
+                    curl.side_effect = result
+                else:
+                    curl.return_value = result
+                answer, detail = site_submit.post(Path('body.json'))
+                self.assertIsNone(answer)
+                self.assertTrue(detail)
+                curl.assert_called_once()
+
+    def test_uncertain_write_records_the_exact_checked_blob(self):
+        path = 'proofs/mo-1.lean'
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder)/'receipts.tsv'
+            with patch('site_submit.LOG', log), patch('builtins.print'):
+                site_submit.log_uncertain('owner', {path: PROOF.decode()}, 'HTTP 502')
+            self.assertEqual(log.read_text().strip().split('\t')[1:],
+                             ['', path, 'uncertain', f'owner {site_submit.blob_sha(PROOF)} HTTP 502'])
 
 
 class Outcome(unittest.TestCase):

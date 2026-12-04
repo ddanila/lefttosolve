@@ -17,8 +17,9 @@ The manifest is signed with an SSH key that is listed on https://github.com/<han
 files under the Apache License 2.0, exactly as a pull request does.
 
 Exit status: 0 every file was taken by the live site queue, so open no pull request for them;
-             10 the site is in shadow mode or left some files out: file those by pull request as usual;
-             1 nothing was sent or the site did not answer: file by pull request as usual.
+             10 inspect the per-file outcome for waiting receipts or pull-request fallback;
+             11 send outcome uncertain: reconcile exact receipts before retrying or falling back;
+             1 local preparation failed before sending.
 """
 import argparse
 import datetime as dt
@@ -113,6 +114,35 @@ def curl(*args, timeout=130):
     return subprocess.run(['curl', '--silent', '--show-error', *args], capture_output=True, text=True, timeout=timeout)
 
 
+def post(request):
+    """Return a usable response or the reason the write needs reconciliation."""
+    try:
+        result = curl('--max-time', '120', '--write-out', '\n%{http_code}', '--header',
+                      'Content-Type: application/json', '--data-binary', f'@{request}', f'{SITE}/api/submit')
+        text, _, code = result.stdout.rpartition('\n')
+        if result.returncode == 0 and code == '200':
+            answer = json.loads(text)
+            if (isinstance(answer, dict) and answer.get('ok') is True
+                    and answer.get('mode') in ('live', 'shadow')
+                    and all(isinstance(answer.get(key, []), list)
+                            and all(isinstance(item, dict) and fields <= item.keys()
+                                    for item in answer.get(key, []))
+                            for key, fields in (('receipts', {'path', 'seq'}), ('rejected', {'path'})))):
+                return answer, ''
+        return None, f'HTTP {code or "unknown"}, curl exit {result.returncode}'
+    except (OSError, ValueError, subprocess.SubprocessError) as problem:
+        return None, str(problem)
+
+
+def log_uncertain(handle, texts, detail):
+    LOG.parent.mkdir(exist_ok=True)
+    with LOG.open('a', encoding='utf-8') as log:
+        for path, content in texts.items():
+            sha = blob_sha(content.encode('utf-8'))
+            log.write(f'{int(time.time())}\t\t{path}\tuncertain\t{handle} {sha} {clean(detail)}\n')
+            print(f'  UNCERTAIN {path} {sha} ({handle})')
+
+
 def handle_of():
     result = subprocess.run(['gh', 'api', 'user', '--jq', '.login'], capture_output=True, text=True, timeout=60)
     return result.stdout.strip() if result.returncode == 0 else ''
@@ -174,16 +204,13 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         request = Path(folder)/'body.json'
         request.write_bytes(body)
-        result = curl('--max-time', '120', '--write-out', '\n%{http_code}', '--header', 'Content-Type: application/json',
-                      '--data-binary', f'@{request}', f'{SITE}/api/submit')
-    text, _, code = result.stdout.rpartition('\n')
-    try:
-        answer = json.loads(text) if code == '200' else None
-    except ValueError:
-        answer = None
-    if not answer or answer.get('ok') is not True:
-        print(f'site_submit: the site answered HTTP {code or "nothing"} ({text[:160]!r}). File by pull request.')
-        sys.exit(1)
+        answer, detail = post(request)
+    if answer is None:
+        print(f'site_submit: submission outcome uncertain ({detail}).')
+        log_uncertain(handle, texts, detail)
+        print('Check the site account history for the exact path and blob before another write. '
+              'Record the reconciliation and next check in PLAN.md.')
+        sys.exit(11)
     taken, waiting, rest, live = outcome(answer, options.paths)
     LOG.parent.mkdir(exist_ok=True)
     with LOG.open('a', encoding='utf-8') as log:
