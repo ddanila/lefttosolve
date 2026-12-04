@@ -5,3 +5,5 @@ Verified statement blob `97f4061b4f`. No pending exact-path site receipt, and al
 The competition recheck found no pending proof, open filing, or live desk agent. The five settlement files and local Mathlib search had no matching entry.
 
 [HeartParametrization.lean](HeartParametrization.lean) checks the existence of the radius parameter, the discriminant factorization, and both directions of the parametrization on `[-π,π]`. It also checks global smoothness of the coordinate pair. The reverse direction constructs a complex number of norm one from the point's two normalized quadratic coordinates and uses its argument as the parameter.
+
+[HeartTangent.lean](HeartTangent.lean) checks an explicit factorization `P′(t)=sin(t) V(t)`. The field V is smooth and nowhere zero. When sin t vanishes its second coordinate is `R cos t`, and when cos t vanishes that coordinate is a nonzero negative square-root term. Away from those cases its first coordinate is nonzero. This gives a global signed tangent by normalization.
