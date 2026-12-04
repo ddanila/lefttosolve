@@ -570,14 +570,45 @@ theorem cycle_getVert_adj_next {V : Type*} {G : SimpleGraph V} {v : V}
   · have he : i.val + 1 = p.length := by have := i.isLt; omega
     simpa [he] using h
 
+theorem connected_degree_two_polygon {V : Type*} [Finite V] {G : SimpleGraph V}
+    (hc : G.Connected) (hd : ∀ v, Nat.card {w // G.Adj v w} = 2) :
+    ∃ F : Polygon G, ∀ x y, UsesEdge F x y ↔ G.Adj x y := by
+  classical
+  obtain ⟨v, p, hp, hverts⟩ := connected_degree_two_cycle hc hd
+  let F : Polygon G := ⟨p.length, hp.three_le_length, ⟨_, cycle_getVert_injective hp⟩,
+    cycle_getVert_adj_next p⟩
+  refine ⟨F, fun x y => ⟨?_, ?_⟩⟩
+  · rintro ⟨i, h | h⟩
+    · simpa only [h.1, h.2] using F.edge i
+    · simpa only [h.1, h.2] using (F.edge i).symm
+  · intro hxy
+    have hx : x ∈ p.toSubgraph.verts := by rw [hverts]; trivial
+    have hcard : (G.neighborSet x).ncard = (p.toSubgraph.neighborSet x).ncard :=
+      (hd x).trans (hp.ncard_neighborSet_toSubgraph_eq_two (p.mem_verts_toSubgraph.mp hx)).symm
+    have heq : Nonempty (G.neighborSet x ≃ p.toSubgraph.neighborSet x) := by
+      rw [← Cardinal.eq, ← Set.cast_ncard (Set.toFinite _),
+        ← Set.cast_ncard (Set.toFinite _), hcard]
+    have hsub := (SimpleGraph.Subgraph.adj_iff_of_neighborSet_equiv
+      heq.some (Set.toFinite _)).mpr hxy
+    obtain ⟨i, hi, he⟩ := (p.mk_mem_edges_iff_exists).mp
+      (SimpleGraph.Walk.adj_toSubgraph_iff_mem_edges.mp hsub)
+    have hnext : p.getVert ((i + 1) % p.length) = p.getVert (i + 1) := by
+      by_cases hlt : i + 1 < p.length
+      · rw [Nat.mod_eq_of_lt hlt]
+      · have : i + 1 = p.length := by omega
+        simp [this]
+    refine ⟨⟨i, hi⟩, ?_⟩
+    change p.getVert i = x ∧ p.getVert ((i + 1) % p.length) = y ∨
+      p.getVert i = y ∧ p.getVert ((i + 1) % p.length) = x
+    rw [hnext]
+    exact Sym2.eq_iff.mp he
+
 theorem face_boundary_has_polygon [Finite P] (hp : IsAbstractPolytope r d) {q : P}
     (hq : r q = 3)
     (hu : ∀ f g : P, r f = 2 → r g = 2 →
       (∀ v : P, r v = 1 → (v ≤ f ↔ v ≤ g)) → f = g) :
-    Nonempty (Polygon (faceBoundary r q)) := by
-  obtain ⟨v, p, hc, _⟩ := connected_degree_two_cycle
-    (face_boundary_connected hp hq) (face_boundary_neighbor_count hp hq hu)
-  exact ⟨⟨p.length, hc.three_le_length, ⟨_, cycle_getVert_injective hc⟩,
-    cycle_getVert_adj_next p⟩⟩
+    ∃ F : Polygon (faceBoundary r q), ∀ x y, UsesEdge F x y ↔ (faceBoundary r q).Adj x y :=
+  connected_degree_two_polygon (face_boundary_connected hp hq)
+    (face_boundary_neighbor_count hp hq hu)
 
 end PolytopeSkeleton
