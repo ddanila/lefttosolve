@@ -61,11 +61,11 @@ class QueueScan(unittest.TestCase):
                 self.assertIsNone(status.gh('api', 'first'))
             with patch.multiple(status, SCAN_COOLDOWN=cooldown, SCAN_LOCK=lock,
                                 SCAN_FAILURE=Path(directory)/'failed'), patch.object(
-                    status, 'run_collector', return_value=({}, None)) as run:
+                    status, 'run_collector', return_value=({'open_reachable': True, 'open': []}, None)) as run:
                 self.assertIn('deferred after GitHub throttling', status.bounded_collect(1)[1])
                 run.assert_not_called()
                 os.utime(cooldown, (0, 0))
-                self.assertEqual(status.bounded_collect(1), ({}, None))
+                self.assertEqual(status.bounded_collect(1), ({'open_reachable': True, 'open': []}, None))
 
     def test_watcher_cooldown_defers_scan_and_preserves_longer_deadline(self):
         with TemporaryDirectory() as directory:
@@ -85,12 +85,23 @@ class QueueScan(unittest.TestCase):
             failure = Path(directory)/'failed'
             with patch.multiple(status, SCAN_FAILURE=failure, SCAN_LOCK=Path(directory)/'scan.lock',
                                 SCAN_COOLDOWN=Path(directory)/'throttled'), patch.object(
-                    status, 'run_collector', side_effect=[(None, 'timed out'), ({}, None)]) as run:
+                    status, 'run_collector', side_effect=[(None, 'timed out'), ({'open_reachable': True, 'open': []}, None)]) as run:
                 self.assertEqual(status.bounded_collect(1), (None, 'timed out'))
-                self.assertIn('deferred after an unsuccessful live scan until', status.bounded_collect(1)[1])
+                self.assertIn('deferred after an unsuccessful or incomplete live scan until', status.bounded_collect(1)[1])
                 run.assert_called_once_with(1)
                 os.utime(failure, (0, 0))
-                self.assertEqual(status.bounded_collect(1), ({}, None))
+                self.assertEqual(status.bounded_collect(1), ({'open_reachable': True, 'open': []}, None))
+
+    def test_incomplete_scan_preserves_results_and_defers_the_next_scan(self):
+        partial = dict(open_reachable=True, open=[dict(rivals_unreadable=True)], do_now=['local action'])
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            with patch.multiple(status, SCAN_FAILURE=root/'failed', SCAN_LOCK=root/'scan.lock',
+                                SCAN_COOLDOWN=root/'throttled'), patch.object(
+                    status, 'run_collector', return_value=(partial, None)) as run:
+                self.assertEqual(status.bounded_collect(1), (partial, None))
+                self.assertIn('incomplete live scan', status.bounded_collect(1)[1])
+                run.assert_called_once_with(1)
 
     def test_concurrent_scan_returns_without_waiting(self):
         with TemporaryDirectory() as directory:
@@ -106,6 +117,7 @@ class QueueScan(unittest.TestCase):
             (124, '', 'timed out'),
             (1, '', 'failed (exit 1)'),
             (0, '{', 'returned unreadable data'),
+            (0, '{}', 'returned unreadable data'),
         ):
             with self.subTest(code=code, output=output):
                 with patch('status.subprocess.run') as run:

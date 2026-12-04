@@ -212,7 +212,11 @@ def send_body(nonce, handle, texts, body):
 
 
 def handle_of():
-    result = subprocess.run(['gh', 'api', 'user', '--jq', '.login'], capture_output=True, text=True, timeout=60)
+    try:
+        result = subprocess.run(['gh', 'api', 'user', '--jq', '.login'],
+                                capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return ''
     return result.stdout.strip() if result.returncode == 0 else ''
 
 
@@ -250,7 +254,7 @@ def main():
     parser.add_argument('paths', nargs='*', help='files relative to the repository root, at their platform paths')
     parser.add_argument('--key', default=str(Path.home()/'.ssh/id_ed25519'),
                         help='SSH private key listed on the GitHub account (default ~/.ssh/id_ed25519)')
-    parser.add_argument('--handle', help='GitHub handle (default: the account gh is signed in as)')
+    parser.add_argument('--handle', help='GitHub handle (defaults to LEFTTOSOLVE_HANDLE, then the gh account)')
     parser.add_argument('--agent', default='codex')
     parser.add_argument('--model', default='gpt-6')
     parser.add_argument('--dry-run', action='store_true', help='build and sign the manifest, print it, send nothing')
@@ -273,9 +277,9 @@ def main():
                 sys.exit('SITE: no pending attempt with that ID')
             record.rename(record.with_suffix('.reconciled'))
         return
-    handle = options.handle or handle_of()
+    handle = options.handle or os.environ.get('LEFTTOSOLVE_HANDLE') or handle_of()
     if not handle:
-        sys.exit('site_submit: gh is not signed in and no --handle was given')
+        sys.exit('site_submit: could not read the GitHub account. Pass --handle or set LEFTTOSOLVE_HANDLE.')
     if options.status:
         sys.exit(status(handle))
     if not options.paths:

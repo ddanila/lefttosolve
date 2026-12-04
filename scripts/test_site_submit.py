@@ -117,6 +117,21 @@ class Post(unittest.TestCase):
 
 
 class AccountStatus(unittest.TestCase):
+    def test_configured_handle_bypasses_github(self):
+        for args, expected in (([], 'configured'), (['--handle', 'explicit'], 'explicit')):
+            with self.subTest(args=args), patch.dict(site_submit.os.environ, LEFTTOSOLVE_HANDLE='configured'), \
+                    patch('sys.argv', ['site_submit.py', '--status', *args]), \
+                    patch('site_submit.handle_of') as github, patch('site_submit.status', return_value=0) as status:
+                with self.assertRaises(SystemExit) as result:
+                    site_submit.main()
+                self.assertEqual(result.exception.code, 0)
+                status.assert_called_once_with(expected)
+                github.assert_not_called()
+
+    def test_github_account_timeout_returns_without_an_exception(self):
+        with patch('site_submit.subprocess.run', side_effect=subprocess.TimeoutExpired('gh', 10)):
+            self.assertEqual(site_submit.handle_of(), '')
+
     def test_error_responses_cannot_look_like_empty_account_history(self):
         for result in (
             subprocess.CompletedProcess([], 22, '{"submissions": []}'),

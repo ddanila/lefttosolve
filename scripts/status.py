@@ -828,11 +828,17 @@ def show_site_receipts(data):
 
 
 
+def incomplete_queue(data):
+    """Whether the live PR details leave actions unverified."""
+    return (data.get('queue_throttled') or not data['open_reachable'] or data.get('open_unreadable')
+            or any(pr.get('head_warning') or pr.get('rivals_unreadable') for pr in data['open']))
+
+
 def queue_cooldown():
     """Report when a live scan may resume, without taking a lock or using the network."""
     retry_at, reason = max(
         (throttle_deadline(SCAN_COOLDOWN), 'GitHub throttling'),
-        (throttle_deadline(SCAN_FAILURE) + SCAN_FAILURE_SECONDS, 'an unsuccessful live scan'),
+        (throttle_deadline(SCAN_FAILURE) + SCAN_FAILURE_SECONDS, 'an unsuccessful or incomplete live scan'),
     )
     if retry_at > time.time():
         until = dt.datetime.fromtimestamp(retry_at, dt.timezone.utc).isoformat(timespec='seconds')
@@ -852,7 +858,7 @@ def bounded_collect(seconds):
         if cooldown:
             return None, cooldown
         result, error = run_collector(seconds)
-        if error is not None:
+        if error is not None or (result is not None and incomplete_queue(result)):
             SCAN_FAILURE.touch()
         return result, error
 
@@ -868,9 +874,14 @@ def run_collector(seconds):
     if result.returncode:
         return None, f'failed (exit {result.returncode})'
     try:
-        return json.loads(result.stdout), None
+        data = json.loads(result.stdout)
     except json.JSONDecodeError:
         return None, 'returned unreadable data'
+    if (not isinstance(data, dict) or not isinstance(data.get('open_reachable'), bool)
+            or not isinstance(data.get('open'), list)
+            or any(not isinstance(pr, dict) for pr in data['open'])):
+        return None, 'returned unreadable data'
+    return data, None
 
 
 if __name__ == '__main__':
@@ -943,7 +954,5 @@ if __name__ == '__main__':
     print(json.dumps(result, indent=2)) if options.json else show(result, options.todo)
     if result.get('do_now'):
         sys.exit(3)
-    if result.get('queue_throttled') or not result['open_reachable'] or result.get('open_unreadable') or any(
-        pr.get('head_warning') or pr.get('rivals_unreadable') for pr in result['open']
-    ):
+    if incomplete_queue(result):
         sys.exit(2)
