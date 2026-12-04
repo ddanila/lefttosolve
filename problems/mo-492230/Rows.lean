@@ -83,18 +83,19 @@ theorem norm_polarRow_sub_le {I : Type*} [Fintype I] (p q a b : I → ℝ)
       _ = _ := by rw [← sum_mul, hs, one_mul]
   exact (norm_sub_le_norm_sub_add_norm_sub _ (polarRow q a) _).trans (add_le_add h₁ h₂)
 
+theorem sorted_real_mergeSort (xs : List ℝ) : xs.mergeSort.Pairwise (· ≤ ·) := by
+  simpa only [decide_eq_true_eq] using List.pairwise_mergeSort
+    (le := fun (a b : ℝ) => decide (a ≤ b))
+    (fun a b c => by simp only [decide_eq_true_eq]; exact le_trans)
+    (fun a b => by simp only [Bool.or_eq_true, decide_eq_true_eq]; exact le_total a b) xs
+
 /-- A monotone rounding map commutes with sorting, including ties. -/
 theorem mergeSort_map_monotone (f : ℝ → ℝ) (hf : Monotone f) (xs : List ℝ) :
     (xs.mergeSort.map f) = (xs.map f).mergeSort := by
-  have sorted (ys : List ℝ) : ys.mergeSort.Pairwise (· ≤ ·) := by
-    simpa only [decide_eq_true_eq] using List.pairwise_mergeSort
-      (le := fun (a b : ℝ) => decide (a ≤ b))
-      (fun a b c => by simp only [decide_eq_true_eq]; exact le_trans)
-      (fun a b => by simp only [Bool.or_eq_true, decide_eq_true_eq]; exact le_total a b) ys
   refine List.Perm.eq_of_pairwise (le := (· ≤ ·))
-    (fun _ _ _ _ hab hba => le_antisymm hab hba) ?_ (sorted _) ?_
+    (fun _ _ _ _ hab hba => le_antisymm hab hba) ?_ (sorted_real_mergeSort _) ?_
   · rw [List.pairwise_map]
-    exact (sorted xs).imp (fun h => hf h)
+    exact (sorted_real_mergeSort xs).imp (fun h => hf h)
   · exact ((List.mergeSort_perm xs _).map f).trans (List.mergeSort_perm (xs.map f) _).symm
 
 /-- Adjacent differences of cuts indexed from 0 to d. -/
