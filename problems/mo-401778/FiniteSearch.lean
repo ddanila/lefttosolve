@@ -1,4 +1,4 @@
-import Mathlib
+import OMAStatements.S_mo_401778
 
 namespace CoxeterQuiver
 
@@ -103,5 +103,88 @@ theorem primrec_reachableByClosedSets {α γ : Type} [Primcodable α] [Primcodab
             (Primrec.snd.comp Primrec.fst)).pair Primrec.snd)
       · exact primrec_contains.comp (Primrec.snd.comp (Primrec.fst.comp Primrec.fst)) Primrec.snd
   · exact primrec_contains.comp Primrec.snd (ht.comp Primrec.fst)
+
+end CoxeterQuiver
+
+namespace CoxeterQuiver
+
+open OMA.S_mo_401778
+
+def matrixRows {n : ℕ} (A : Mat n ℕ) : List (List ℕ) :=
+  List.ofFn fun i => List.ofFn (A i)
+
+def readEntry (rows : List (List ℕ)) (i j : ℕ) : ℕ :=
+  (rows.getD i []).getD j 0
+
+@[simp] theorem readEntry_matrixRows {n : ℕ} (A : Mat n ℕ) (i j : Fin n) :
+    readEntry (matrixRows A) i.val j.val = A i j := by
+  simp [readEntry, matrixRows, List.getD, i.isLt, j.isLt]
+
+def reflectsAt (n : ℕ) (U V : List (List ℕ)) (v : ℕ) : Bool :=
+  let vertices := List.range n
+  (vertices.all (fun w => readEntry U v w == 0) ||
+    vertices.all (fun w => readEntry U w v == 0)) &&
+    vertices.all (fun i => vertices.all (fun j =>
+      readEntry V i j == bif i == v || j == v then readEntry U j i else readEntry U i j))
+
+theorem reflectsAt_iff {n : ℕ} (U V : Mat n ℕ) (v : Fin n) :
+    reflectsAt n (matrixRows U) (matrixRows V) v.val = true ↔
+      ((∀ w, U v w = 0) ∨ (∀ w, U w v = 0)) ∧
+        ∀ i j, V i j = if i = v ∨ j = v then U j i else U i j := by
+  have hall (p : ℕ → Bool) : (List.range n).all p = true ↔ ∀ i : Fin n, p i.val = true := by
+    simp only [List.all_eq_true, List.mem_range]
+    exact ⟨fun h i => h i.val i.isLt, fun h i hi => h ⟨i, hi⟩⟩
+  simp only [reflectsAt, Bool.and_eq_true, Bool.or_eq_true, hall, readEntry_matrixRows, beq_iff_eq, Bool.cond_eq_ite]
+  simp only [Fin.val_inj]
+
+theorem primrec_readEntry :
+    Primrec (fun p : (List (List ℕ) × ℕ) × ℕ => readEntry p.1.1 p.1.2 p.2) :=
+  (Primrec.list_getD 0).comp
+    ((Primrec.list_getD []).comp (Primrec.fst.comp Primrec.fst)
+      (Primrec.snd.comp Primrec.fst)) Primrec.snd
+
+private theorem primrec_read {α : Type} [Primcodable α]
+    {rows : α → List (List ℕ)} {i j : α → ℕ}
+    (hr : Primrec rows) (hi : Primrec i) (hj : Primrec j) :
+    Primrec (fun a => readEntry (rows a) (i a) (j a)) :=
+  primrec_readEntry.comp ((hr.pair hi).pair hj)
+
+theorem primrec_reflectsAt :
+    Primrec (fun p : ℕ × List (List ℕ) × List (List ℕ) × ℕ =>
+      reflectsAt p.1 p.2.1 p.2.2.1 p.2.2.2) := by
+  let Params := ℕ × List (List ℕ) × List (List ℕ) × ℕ
+  let vertices : Primrec (fun p : Params => List.range p.1) :=
+    Primrec.list_range.comp Primrec.fst
+  let source : Primrec (fun p : Params => p.2.1) := Primrec.fst.comp Primrec.snd
+  let target : Primrec (fun p : Params => p.2.2.1) :=
+    Primrec.fst.comp (Primrec.snd.comp Primrec.snd)
+  let pivot : Primrec (fun p : Params => p.2.2.2) :=
+    Primrec.snd.comp (Primrec.snd.comp Primrec.snd)
+  unfold reflectsAt
+  apply (Primrec.dom_bool₂ Bool.and).comp
+  · apply (Primrec.dom_bool₂ Bool.or).comp
+    · apply primrec_all vertices
+      unfold Primrec₂
+      exact Primrec.beq.comp
+        (primrec_read (source.comp Primrec.fst) (pivot.comp Primrec.fst) Primrec.snd)
+        (Primrec.const 0)
+    · apply primrec_all vertices
+      unfold Primrec₂
+      exact Primrec.beq.comp
+        (primrec_read (source.comp Primrec.fst) Primrec.snd (pivot.comp Primrec.fst))
+        (Primrec.const 0)
+  · apply primrec_all vertices
+    unfold Primrec₂
+    apply primrec_all (vertices.comp Primrec.fst)
+    unfold Primrec₂
+    let params : Primrec (fun p : (Params × ℕ) × ℕ => p.1.1) := Primrec.fst.comp Primrec.fst
+    let row : Primrec (fun p : (Params × ℕ) × ℕ => p.1.2) := Primrec.snd.comp Primrec.fst
+    apply Primrec.beq.comp (primrec_read (target.comp params) row Primrec.snd)
+    apply Primrec.cond
+    · exact (Primrec.dom_bool₂ Bool.or).comp
+        (Primrec.beq.comp row (pivot.comp params))
+        (Primrec.beq.comp Primrec.snd (pivot.comp params))
+    · exact primrec_read (source.comp params) Primrec.snd row
+    · exact primrec_read (source.comp params) row Primrec.snd
 
 end CoxeterQuiver
