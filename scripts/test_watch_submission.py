@@ -61,11 +61,19 @@ class SubmissionRecovery(unittest.TestCase):
         import watch_submission
         watcher = Watcher.__new__(Watcher)
         watcher.login, watcher.id = 'owner', 'oeis-a1'
-        watcher.state = Path(tempfile.mkdtemp())
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        watcher.state = Path(directory.name)/'watcher'
+        watcher.state.mkdir()
         watcher.platform = watcher.state/'platform'
         watcher.run = Mock(side_effect=[subprocess.CompletedProcess([], code, out, '') for code, out in answers])
         self.addCleanup(setattr, watch_submission.time, 'sleep', watch_submission.time.sleep)
-        watch_submission.time.sleep = Mock()
+        clock = [1_000_000]
+        self.addCleanup(setattr, watch_submission.time, 'time', watch_submission.time.time)
+        watch_submission.time.time = lambda: clock[0]
+        self.sleep = watch_submission.time.sleep = Mock(
+            side_effect=lambda seconds: clock.__setitem__(0, clock[0] + seconds)
+        )
         return watcher
 
     def test_creation_is_retried_until_github_answers(self):
@@ -106,9 +114,26 @@ class SubmissionRecovery(unittest.TestCase):
     def test_gateway_backoff_increases_and_is_bounded(self):
         from unittest.mock import patch
         watcher = self.creating([(0, '[]'), (1, 'HTTP 502')] * 4 + [(0, '[]')])
-        with patch('watch_submission.random.uniform', return_value=1), patch('watch_submission.time.sleep') as sleep:
+        with patch('watch_submission.random.uniform', return_value=1):
             watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', attempts=4)
-        self.assertEqual([call.args[0] for call in sleep.call_args_list], [600, 1200, 1800, 1800])
+        self.assertEqual([call.args[0] for call in self.sleep.call_args_list], [600, 1200, 1800, 1800])
+
+    def test_retry_after_is_shared_with_other_watchers(self):
+        import watch_submission
+        watcher = self.creating([
+            (0, '[]'), (1, 'HTTP 429\nRetry-After: 1200\n'), (0, '[]'),
+        ])
+        self.assertIsNone(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', attempts=1))
+        self.sleep.assert_called_once_with(1200)
+        gate = watcher.state.parent/'pr-create.lock'
+        gate.write_text(str(watch_submission.time.time() + 90))
+        watcher.run.side_effect = [
+            subprocess.CompletedProcess([], 0, '[]', ''),
+            subprocess.CompletedProcess([], 0, 'HTTP/2 201\n\n77\n', ''),
+        ]
+        self.sleep.reset_mock()
+        self.assertEqual(watcher.create_pr('oma/other', 'new', 'title', 'body.txt', attempts=1), 77)
+        self.sleep.assert_called_once_with(90)
 
     def test_creation_gives_up_after_the_last_attempt(self):
         watcher = self.creating([(0, '[]'), (1, 'HTTP 502')]*2+[(0, '[]')])

@@ -429,22 +429,23 @@ class Watcher:
         log = []
         consecutive_gateway_errors = 0
         route = 0
-        for attempt in range(attempts):
+
+        def attempt_creation(attempt):
+            nonlocal route, consecutive_gateway_errors
             reachable, number = self.find_created_pr(branch, head)
             if number is not None:
-                return number
+                return number, 0, 0
             if not reachable:
                 wait = max(pause, 900) * random.uniform(1, 1.2) if pause else 0
                 self.save('submitting', branch=branch, head=head,
                           reason=f'PR lookup unavailable; checking again in {wait:.0f} seconds')
-                time.sleep(wait)
-                continue
+                return None, wait, wait
             try:
                 if route % 2 == 0:
-                    result = self.run(['gh', 'api', '--method', 'POST', f'repos/{UPSTREAM}/pulls', '-f', f'title={title}',
+                    result = self.run(['gh', 'api', '--method', 'POST', '--include', f'repos/{UPSTREAM}/pulls', '-f', f'title={title}',
                                        '-f', f'head={self.login}:{branch}', '-f', 'base=main',
                                        '-F', f'body=@{body_path}', '--jq', '.number'], required=False, timeout=30)
-                    created = re.fullmatch(r'\d+', result.stdout.strip())
+                    created = re.fullmatch(r'\d+', result.stdout.strip().splitlines()[-1]) if result.stdout.strip() else None
                 else:
                     result = self.run(['gh', 'pr', 'create', '--repo', UPSTREAM, '--base', 'main',
                                        '--head', f'{self.login}:{branch}',
@@ -457,20 +458,58 @@ class Watcher:
             log.append(f'attempt {attempt+1} at {now().isoformat()[:19]}: exit {result.returncode}\n'
                        + result.stdout+result.stderr)
             (self.state/'submit-private.log').write_text('\n'.join(log))
+            message = result.stdout + '\n' + result.stderr
+            headers = dict(re.findall(r'^([\w-]+):[ \t]*(\d+)[ \t]*\r?$', result.stdout.lower(), re.M))
+            retry_after = int(headers.get('retry-after', 0))
+            remaining = headers.get('x-ratelimit-remaining')
+            delay_from_headers = retry_after
+            if remaining == '0':
+                reset = int(headers.get('x-ratelimit-reset', 0)) - time.time()
+                delay_from_headers = max(delay_from_headers, reset)
             if result.returncode == 0 and created:
-                return int(created.group(created.lastindex or 0))
-            message = result.stdout + result.stderr
-            limited = re.search(r'rate limit|abuse|HTTP 429|too many pull requests', message, re.I)
-            gateway = re.search(r'HTTP 502|502 Bad Gateway', message, re.I)
+                return int(created.group(created.lastindex or 0)), max(1, delay_from_headers), 0
+            limited = re.search(r'rate limit|abuse|HTTP(?:/\S+)? 429|too many pull requests', message, re.I)
+            gateway = re.search(r'HTTP(?:/\S+)? 502|502 Bad Gateway', message, re.I)
+            forbidden = re.search(r'HTTP(?:/\S+)? 403', message, re.I)
             consecutive_gateway_errors = consecutive_gateway_errors + 1 if gateway else 0
             delay = min(pause * 2 ** min(consecutive_gateway_errors, 3), 1800) if gateway else pause
             wait = delay * random.uniform(0.8, 1.2)
-            if pause and (limited or 'HTTP 403' in message):
+            if pause and (limited or forbidden):
                 wait = max(wait, 900)
+            wait = max(wait, delay_from_headers)
             cause = 'GitHub throttled the request' if limited else (
                 'HTTP 502, creation outcome unknown' if gateway else 'creation outcome unknown')
             self.save('submitting', branch=branch, head=head,
                       reason=f'{cause} on attempt {attempt+1}; checking for an existing PR again in {wait:.0f} seconds')
+            throttled = limited or retry_after or remaining == '0'
+            if throttled or forbidden:
+                shared_wait = wait
+            else:
+                shared_wait = min(wait, 60) if gateway else 1
+            return None, shared_wait, wait
+
+        gate_path = self.state.parent/'pr-create.lock'
+        gate_path.touch(exist_ok=True)
+        attempt = 0
+        while attempt < attempts:
+            with gate_path.open('r+') as gate:
+                fcntl.flock(gate, fcntl.LOCK_EX)
+                gate.seek(0)
+                shared_delay = float(gate.read() or 0) - time.time()
+                if shared_delay <= 0 or not pause:
+                    number, shared_wait, wait = attempt_creation(attempt)
+                    attempt += 1
+                    if pause and shared_wait:
+                        gate.seek(0)
+                        gate.write(str(time.time() + shared_wait))
+                        gate.truncate()
+                        gate.flush()
+                    if number is not None:
+                        return number
+                else:
+                    wait = shared_delay
+                    self.save('submitting', branch=branch, head=head,
+                              reason=f'PR creation cooldown shared by watchers; retrying in {wait:.0f} seconds')
             time.sleep(wait)
         return self.find_created_pr(branch, head)[1]
 

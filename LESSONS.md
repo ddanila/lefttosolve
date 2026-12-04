@@ -528,3 +528,11 @@ Recorded 2026-12-03 at 07:30 UTC by a review on the second machine.
 4. **The fast lane is written down**: a proof against a merged statement may skip the "In progress" entry for one hour.
 
 Evidence: PLAN.md at `69a0ce9d..` on 2026-12-03; upstream pull requests #186323, #186332 and #186335 (created 06:54 to 06:58 UTC); `git log --since=2026-12-02T16:00 -- proofs`.
+
+
+## Submission outage runbook
+
+- Run `python3 scripts/status.py --local-only` for immediate actions. A locked filing watcher owns retries. Continue screened proof work with verified inputs or screen new leads from local sources. Record the checks that need fresh GitHub data.
+- A 502 or timeout leaves PR creation uncertain. GitHub has created PRs even when the response was a 502. Explicit throttling typically appears as 403 or 429 with rate-limit evidence. REST creation logs in `.oma/watch/<id>/submit-private.log` include response headers. Use the timestamp, GitHub request ID, remaining quota, reset and any `Retry-After` to investigate. A healthy quota reading taken later only describes that later request.
+- Watchers serialize PR creation on the filing host and share a cooldown. A gateway error briefly pauses the other watchers while the affected watcher backs off longer. An explicit throttle pauses creation across the watchers. The REST path uses `Retry-After` and the reset time when quota reaches zero. Keep the existing watcher in charge until it exits or records a verified PR.
+- If a watcher stops mid-submission, use its recorded branch and head from `status.json`. Query all PR states on the intended base with `gh api --method GET repos/lefttosolve2/open-math-agents/pulls -f head=OWNER:BRANCH -f base=main -f state=all`. Verify the head and sole changed file for a matching PR and record the result in PLAN.md. If the lookup succeeds with no PR and the fork still points to the recorded commit, archive the stale status and restart with the original options and `--fork-branch BRANCH`. If the lookup is unavailable, leave that filing pending and continue local work.
