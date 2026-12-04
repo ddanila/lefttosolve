@@ -420,6 +420,99 @@ theorem flags_below_polygon [Finite V] (F : Fin k → Polygon G) (hc : G.Connect
   obtain ⟨l, hl⟩ := classify D
   exact hj.trans ((between j l).trans (reverse hl))
 
+theorem flags_above_vertex [Finite V] (F : Fin k → Polygon G) (hk : 0 < k) (hc : G.Connected)
+    (htwo : ∀ x y, G.Adj x y → Nat.card {i : Fin k // UsesEdge (F i) x y} = 2)
+    (hlink : ∀ v : V, ∀ x y : {w : V // G.Adj v w},
+      Relation.ReflTransGen (fun x y : {w : V // G.Adj v w} =>
+        x ≠ y ∧ ∃ i : Fin k, UsesEdge (F i) v x.val ∧ UsesEdge (F i) v y.val) x y)
+    (v : V) :
+    letI := order F
+    ∀ C D : {S : Set (PolygonFace G k) // IsSectionFlag (.vertex v) .top S},
+      Relation.ReflTransGen (fun E F => AdjacentFlags E.val F.val) C D := by
+  let := order F
+  intro C D
+  let A := {S : Set (PolygonFace G k) // IsSectionFlag (.vertex v) .top S}
+  let R (C D : A) := AdjacentFlags C.val D.val
+  let N := {w : V // G.Adj v w}
+  let edgeAt (w : N) : G.edgeSet := ⟨s(v, w.val), G.mem_edgeSet.mpr w.property⟩
+  let flag (w : N) (i : Fin k) (h : UsesEdge (F i) v w.val) : A :=
+    ⟨{.edge (edgeAt w), .face i}, pair_section_flag (rank_strict F)
+      (lt_of_le_of_ne (show Below F (.vertex v) (.edge (edgeAt w)) from
+        Sym2.mem_mk_left _ _) (by intro h; cases h))
+      (lt_of_le_of_ne (show Below F (.edge (edgeAt w)) (.face i) from
+        ⟨v, w.val, rfl, h⟩) (by intro h; cases h))
+      (lt_of_le_of_ne (show Below F (.face i) .top from trivial) (by intro h; cases h))
+      rfl rfl rfl⟩
+  have some_polygon (w : N) : ∃ i : Fin k, UsesEdge (F i) v w.val := by
+    obtain ⟨i, _, _, _⟩ := Nat.card_eq_two_iff.mp (htwo v w.val w.property)
+    exact ⟨i.val, i.property⟩
+  choose pick hpick using some_polygon
+  let base (w : N) := flag w (pick w) (hpick w)
+  have change_face (w : N) {i j : Fin k} (hi : UsesEdge (F i) v w.val)
+      (hj : UsesEdge (F j) v w.val) : Relation.ReflTransGen R (flag w i hi) (flag w j hj) := by
+    rcases eq_or_ne i j with rfl | h
+    · exact Relation.ReflTransGen.refl
+    · apply Relation.ReflTransGen.single
+      apply adjacent_pairs_same_left
+      · intro he; cases he
+      · intro he; cases he
+      · exact fun he => h (PolygonFace.face.inj he)
+  have change_edge {w x : N} (h : w ≠ x) (i : Fin k)
+      (hw : UsesEdge (F i) v w.val) (hx : UsesEdge (F i) v x.val) : R (flag w i hw) (flag x i hx) := by
+    apply adjacent_pairs_same_right
+    · intro he; cases he
+    · intro he; cases he
+    · intro he
+      have hh : s(v, w.val) = s(v, x.val) :=
+        congrArg Subtype.val (PolygonFace.edge.inj he)
+      exact h (Subtype.ext (Sym2.congr_right.mp hh))
+  have lift {w x : N} (p : Relation.ReflTransGen (fun w x : N =>
+      w ≠ x ∧ ∃ i : Fin k, UsesEdge (F i) v w.val ∧ UsesEdge (F i) v x.val) w x) :
+      Relation.ReflTransGen R (base w) (base x) := by
+    induction p with
+    | refl => exact Relation.ReflTransGen.refl
+    | tail _ h ih =>
+      obtain ⟨hne, i, hw, hx⟩ := h
+      exact (ih.trans (change_face _ (hpick _) hw)).tail (change_edge hne i hw hx) |>.trans
+        (change_face _ hx (hpick _))
+  have classify (S : A) : ∃ (w : N) (i : Fin k) (h : UsesEdge (F i) v w.val),
+      S = flag w i h := by
+    have hcover := cover_rank F hk hc htwo
+    have hle : (PolygonFace.vertex v : PolygonFace G k) ≤ .top := trivial
+    obtain ⟨e, he, hre⟩ := graded_flag_has_rank (rank_strict F) hcover hle S.property
+      (k := 2) (by change 1 < 2; decide) (by change 2 < 4; decide)
+    obtain ⟨b, hb, hrb⟩ := graded_flag_has_rank (rank_strict F) hcover hle S.property
+      (k := 3) (by change 1 < 3; decide) (by change 3 < 4; decide)
+    cases e <;> simp only [rank] at hre <;> try omega
+    cases b <;> simp only [rank] at hrb <;> try omega
+    rename_i f i
+    have hmem : v ∈ f.val := (S.property.1.1 he).1.le
+    have hbelow : Below F (.edge f) (.face i) := by
+      rcases S.property.1.2.total he hb with h | h
+      · exact h
+      · exact False.elim (by have := (rank_strict F).monotone h; simp [rank] at this)
+    obtain ⟨x, y, heq, hxy⟩ := hbelow
+    have hadj : G.Adj x y := G.mem_edgeSet.mp (heq ▸ f.property)
+    rw [heq, Sym2.mem_iff] at hmem
+    have witness (w : N) (hf : f = edgeAt w) (hw : UsesEdge (F i) v w.val) :
+        ∃ (w : N) (i : Fin k) (h : UsesEdge (F i) v w.val), S = flag w i h := by
+      refine ⟨w, i, hw, Subtype.ext ((flag w i hw).property.2 S.val S.property.1 ?_)⟩
+      intro z hz
+      simp only [flag, Set.mem_insert_iff, Set.mem_singleton_iff] at hz
+      rcases hz with rfl | rfl
+      · rwa [← hf]
+      · exact hb
+    rcases hmem with rfl | rfl
+    · exact witness ⟨y, hadj⟩ (Subtype.ext heq) hxy
+    · apply witness ⟨x, hadj.symm⟩ (Subtype.ext (heq.trans Sym2.eq_swap))
+      obtain ⟨j, h | h⟩ := hxy
+      · exact ⟨j, Or.inr h⟩
+      · exact ⟨j, Or.inl h⟩
+  obtain ⟨w, i, hi, rfl⟩ := classify C
+  obtain ⟨x, j, hj, rfl⟩ := classify D
+  exact (change_face w hi (hpick w)).trans
+    ((lift (hlink v w x)).trans (change_face x (hpick x) hj))
+
 end PolygonFace
 
 end PolytopeSkeleton
