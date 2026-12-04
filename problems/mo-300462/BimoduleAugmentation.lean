@@ -27,7 +27,6 @@ noncomputable def simpleBimoduleAugmentation :
     BimoduleProjective K 6 0 →ₗ[Enveloping K] simpleBimodule K :=
   bimoduleEvaluation K 6 0 (show simpleBimodule K from (1 : K))
 
-set_option backward.isDefEq.respectTransparency false in
 theorem simpleBimoduleAugmentation_path (a b : Vertex) (ha : a ≤ 6) (hb : 0 ≤ b) :
     (show K from simpleBimoduleAugmentation K (bimodulePath K 6 0 a b ha hb)) =
       if a = 6 ∧ b = 0 then 1 else 0 := by

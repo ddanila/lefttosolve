@@ -25,14 +25,13 @@ theorem imageUnit_mul_arrow_pow (i j k : Vertex) (hij : i ≤ j) (hjk : j ≤ k)
   · rw [Matrix.single_mul_apply_of_ne _ _ _ _ _ hai]
     exact (Matrix.single_apply_of_row_ne (fun h => hai h.symm) k b (1 : K)).symm
 
-set_option backward.isDefEq.respectTransparency false in
 theorem imageUnit_mul_arrow_pow_eq_zero (i j : Vertex) (hij : i ≤ j)
     (n : ℕ) (h : i.val + lengths i ≤ j.val + n) :
     imageUnit K i j hij * arrowSum K ^ n = 0 := by
   rw [arrowSum_pow]
   change toQuotient K (unitMatrix K i j hij) * toQuotient K (band K n) = 0
   rw [← map_mul, Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.eq_zero_iff_mem,
-    TwoSidedIdeal.mem_asIdeal, vanishing, TwoSidedIdeal.mem_mk']
+    TwoSidedIdeal.mem_asIdeal, mem_vanishing_iff]
   intro a b hab
   change (Matrix.single i j (1 : K) * (band K n).val) a b = 0
   by_cases hai : a = i

@@ -9,13 +9,12 @@ def triangularCoordinate (i j : Vertex) : Tri K →ₗ[K] K where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 theorem vanishing_coordinate (i j : Vertex) (h : Allowed i j) :
     ((vanishing K).asIdeal.restrictScalars K) ≤ LinearMap.ker (triangularCoordinate K i j) := by
   intro a ha
   have hm : a ∈ vanishing K := TwoSidedIdeal.mem_asIdeal.mp ha
   have hz : ∀ i j, Allowed i j → a.val i j = 0 := by
-    simpa only [vanishing, TwoSidedIdeal.mem_mk', Set.mem_ofPred_eq] using hm
+    exact (mem_vanishing_iff K a).mp hm
   exact LinearMap.mem_ker.mpr (hz i j h)
 
 def pathCoordinate (i j : Vertex) (h : Allowed i j) : CounterexampleAlgebra K →ₗ[K] K :=

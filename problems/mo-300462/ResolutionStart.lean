@@ -1,8 +1,4 @@
-/-
-The construction is adapted from Mathlib.CategoryTheory.Abelian.Projective.Resolution
-(Copyright (c) 2022 Jujian Zhang, Apache-2.0).
--/
-import Mathlib.CategoryTheory.Abelian.Ext
+import ResolutionOfExactAugmentation
 
 namespace MO300462
 
@@ -15,45 +11,32 @@ universe v u
 variable {C : Type u} [Category.{v} C] [Abelian C] [EnoughProjectives C]
 variable {P₁ P₀ X : C} (d : P₁ ⟶ P₀)
 
-set_option backward.isDefEq.respectTransparency false in
-private def extendComplex : ChainComplex C ℕ :=
-  ChainComplex.mk' P₀ P₁ d (fun f => ⟨_, Projective.d f, by simp⟩)
+private def extendStep : ℕ → Arrow C
+  | 0 => Arrow.mk d
+  | n + 1 => Arrow.mk (Projective.d (extendStep n).hom)
 
-set_option backward.isDefEq.respectTransparency false in
-private theorem extendComplex_exactAt_succ (n : ℕ) :
-    (extendComplex d).ExactAt (n + 1) := by
-  rw [HomologicalComplex.exactAt_iff' _ (n + 1 + 1) (n + 1) n (by simp) (by simp)]
-  simp only [HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor', extendComplex,
-    ChainComplex.mk', ChainComplex.mk, ChainComplex.of_d]
-  match n with
-  | 0 => apply exact_d_f
-  | n + 1 => apply exact_d_f
+private abbrev extendObject (n : ℕ) : C := (extendStep d n).right
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
+private abbrev extendDifferential (n : ℕ) : extendObject d (n + 1) ⟶ extendObject d n :=
+  (extendStep d n).hom
+
+private theorem extendSquare (n : ℕ) :
+    extendDifferential d (n + 1) ≫ extendDifferential d n = 0 := by
+  let f := (extendStep d n).hom
+  change (Projective.π (kernel f) ≫ kernel.ι f) ≫ f = 0
+  rw [Category.assoc, kernel.condition, comp_zero]
+
 /-- Extend two prescribed projective terms and an exact augmentation to a resolution. -/
 def extendResolution [Projective P₀] [Projective P₁]
     (e : P₀ ⟶ X) [Epi e] (w : d ≫ e = 0)
-    (h : (ShortComplex.mk d e w).Exact) : ProjectiveResolution X where
-  complex := extendComplex d
-  projective n := by
-    obtain (_ | _ | _ | n) := n
+    (h : (ShortComplex.mk d e w).Exact) : ProjectiveResolution X := by
+  refine @resolutionOfExactAugmentation C _ _ X (extendObject d) (fun n => ?_)
+    (extendDifferential d) (extendSquare d) (fun n => ?_) e ‹Epi e› w h
+  · rcases n with _ | _ | n
     · exact ‹Projective P₀›
     · exact ‹Projective P₁›
-    · apply Projective.projective_over
-    · apply Projective.projective_over
-  π := (ChainComplex.toSingle₀Equiv _ _).symm ⟨e, by simpa [extendComplex] using w⟩
-  quasiIso := ⟨fun n => by
-    cases n
-    · rw [ChainComplex.quasiIsoAt₀_iff, ShortComplex.quasiIso_iff_of_zeros']
-      · dsimp
-        refine (ShortComplex.exact_and_epi_g_iff_of_iso ?_).2 ⟨h, ‹Epi e›⟩
-        exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
-          (by simp [extendComplex]) (by simp)
-      all_goals rfl
-    · rw [quasiIsoAt_iff_exactAt']
-      · apply extendComplex_exactAt_succ
-      · apply ChainComplex.exactAt_succ_single_obj⟩
+    · exact Projective.projective_over _
+  · exact exact_d_f (extendStep d n).hom
 
 theorem extendResolution_X_one [Projective P₀] [Projective P₁]
     (e : P₀ ⟶ X) [Epi e] (w : d ≫ e = 0)

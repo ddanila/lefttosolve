@@ -75,6 +75,12 @@ def vanishing : TwoSidedIdeal (Tri K) :=
         · rw [B.property k j (lt_of_not_ge hkj), mul_zero]
       · rw [A.property i k (lt_of_not_ge hik), zero_mul])
 
+theorem mem_vanishing_iff (A : Tri K) :
+    A ∈ vanishing K ↔ ∀ i j, Allowed i j → A.val i j = 0 := by
+  change A ∈ TwoSidedIdeal.mk' {B : Tri K | ∀ i j, Allowed i j → B.val i j = 0}
+    _ _ _ _ _ ↔ _
+  exact TwoSidedIdeal.mem_mk' _ _ _ _ _ _ _
+
 abbrev CounterexampleAlgebra := Tri K ⧸ (vanishing K).asIdeal
 
 instance : Module.Finite K (Tri K) :=
@@ -95,10 +101,9 @@ def unitMatrix (i j : Vertex) (h : i ≤ j) : Tri K :=
 abbrev imageUnit (i j : Vertex) (h : i ≤ j) : CounterexampleAlgebra K :=
   Ideal.Quotient.mk _ (unitMatrix K i j h)
 
-set_option backward.isDefEq.respectTransparency false in
 theorem imageUnit_eq_zero_iff (i j : Vertex) (h : i ≤ j) :
     imageUnit K i j h = 0 ↔ ¬ Allowed i j := by
-  rw [Ideal.Quotient.eq_zero_iff_mem, TwoSidedIdeal.mem_asIdeal, vanishing, TwoSidedIdeal.mem_mk']
+  rw [Ideal.Quotient.eq_zero_iff_mem, TwoSidedIdeal.mem_asIdeal, mem_vanishing_iff]
   constructor
   · intro hz ha
     have := hz i j ha

@@ -53,10 +53,9 @@ def reverseTriHom : Tri K →ₐ[K] (Tri K)ᵐᵒᵖ where
   map_add' _ _ := rfl
   commutes' c := congrArg MulOpposite.op (reverseTri_algebraMap K c)
 
-set_option backward.isDefEq.respectTransparency false in
 theorem reverseTri_mem_vanishing (A : Tri K) (h : A ∈ (vanishing K).asIdeal) :
     reverseTri K A ∈ (vanishing K).asIdeal := by
-  rw [TwoSidedIdeal.mem_asIdeal, vanishing, TwoSidedIdeal.mem_mk']
+  rw [TwoSidedIdeal.mem_asIdeal, mem_vanishing_iff]
   intro i j hij
   exact LinearMap.mem_ker.mp (vanishing_coordinate K j.rev i.rev ((allowed_rev i j).mpr hij) h)
 

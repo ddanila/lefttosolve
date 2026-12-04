@@ -8,8 +8,6 @@ universe v u
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- Package a sequence of projectives and an exact augmentation as a projective resolution. -/
 noncomputable def resolutionOfExactAugmentation {X : C} (P : ℕ → C)
     (projective : ∀ n, Projective (P n)) (d : ∀ n, P (n + 1) ⟶ P n)
@@ -29,13 +27,19 @@ noncomputable def resolutionOfExactAugmentation {X : C} (P : ℕ → C)
         refine (ShortComplex.exact_and_epi_g_iff_of_iso ?_).2 ⟨he, ‹Epi e›⟩
         exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
           (by
-            simp only [Iso.refl_hom, Category.comp_id, Category.id_comp]
-            change d 0 = ChainComplex.of.d P d (0 + 1) 0
+            change 𝟙 (P 1) ≫ d 0 = ChainComplex.of.d P d (0 + 1) 0 ≫ 𝟙 (P 0)
+            rw [Category.id_comp, Category.comp_id]
             exact (ChainComplex.of_d P d (0 : ℕ)).symm)
-          (by simpa only [Iso.refl_hom, Category.comp_id, Category.id_comp] using
-            (ChainComplex.toSingle₀Equiv_symm_apply_f_zero
-              (C := ChainComplex.of P d w) e
-              ((congrArg (fun f => f ≫ e) (ChainComplex.of_d P d (0 : ℕ))).trans we)).symm)
+          (by
+            have hp : (ChainComplex.of P d w).d 1 0 ≫ e = 0 :=
+              (congrArg (fun f => f ≫ e) (ChainComplex.of_d P d (0 : ℕ))).trans we
+            change 𝟙 (P 0) ≫ e =
+              ((ChainComplex.toSingle₀Equiv (ChainComplex.of P d w) X).symm ⟨e, hp⟩).f 0 ≫ 𝟙 X
+            rw [Category.id_comp]
+            exact (Category.comp_id e).symm.trans
+              (congrArg (fun g : P 0 ⟶ X => g ≫ 𝟙 X)
+                (ChainComplex.toSingle₀Equiv_symm_apply_f_zero (C := ChainComplex.of P d w) (X := X) e hp).symm))
+
       all_goals rfl
     | succ n =>
       rw [quasiIsoAt_iff_exactAt']
