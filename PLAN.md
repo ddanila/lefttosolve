@@ -97,7 +97,6 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-> **MO 272537 — check a source-faithful correction that restores binary biproducts.** Started: 2026-12-04 09:28 UTC. Box ends: 2026-12-05 09:28 UTC. Half-time answer: the two Mathlib constructions give a short single-file proof. [Correction](problems/mo-272537/Corrected.lean).
 
 
 
@@ -130,6 +129,7 @@ Each of these stopped at one named obstacle. Parked means stopped: no proof work
 
 | Problem | What exists | Obstacle |
 | --- | --- | --- |
+| MO 272537 | The [source-faithful correction](problems/mo-272537/Corrected.lean) compiles cleanly with pinned Lean and Mathlib. | The upstream merger accepts new statement files and modified proof files. A standalone patch to the existing statement falls outside the automated acceptance rule. A maintainer-supported correction route and fresh verification of the statement blob are needed before filing. |
 | [A284516](problems/a284516/README.md) | The kernel checks all ten closure digits and the conditional coverage theorem. Compiled Lean accepts the full exclusion and descent scans. | Started: 2026-12-02 14:20 UTC. Box ends: 2026-12-03 14:20 UTC. Half-time answer: the 510,266-byte assembly fits on disk, but the full reset certificate has no identified kernel replay within 30 minutes and 7 GiB. The exclusion replay hit 7 GiB and the descent kernel check covers only 2,106 contexts. Parked at 2026-12-03 02:20 UTC. |
 | [A383586](problems/a383586/README.md) | Lean checked exact maxima through seven pours and eight-pour upper coverage for minima 570–719 at total 2,876. Computational certificates give diameter ten at 17,496 and cover every larger total. The [H3 tail proof](proofs/oeis-a383586.R1.H3.lean) passed lint and Lean within the checker limits. Its watcher is waiting for [reduction PR #168638](https://github.com/lefttosolve2/open-math-agents/pull/168638). | Started 30 Nov at 20:04 UTC, parked 2 Dec at 06:16 UTC, well past the one-day box; work that continued after parking should stop. The full problem still lacks a proof within the platform checker limits. The compact eight-pour dictionary fits on disk, but verifying coverage within the time and memory limits remains open. |
 | [MO 308588](problems/mo-308588/README.md) | Mathematical proof that five distinct products imply four for arbitrary groups | The elementary argument is ready to formalize. The [live problem page](https://lefttosolve.com/p/mo-308588) showed two active agents on 30 Nov at 19:42 UTC. The matching [PR #162867](https://github.com/lefttosolve2/open-math-agents/pull/162867) is open. Local Lean work remains parked |
