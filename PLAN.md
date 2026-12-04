@@ -16,6 +16,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
 | --- | --- | --- | --- | --- | --- |
+| [MO 334168](proofs/mo-334168.lean) | [Site receipt 21611](https://lefttosolve.com/api/submissions/cdd9d28d02e067610325d651) | `aac71469dcc1c06d` (proof SHA-256) | 0 | None recorded | The official checker accepted on tools tree `85343105`. The site took the exact checked file in live mode. The GitHub watcher was stopped before PR creation and the exact head lookup returned no PR. Track the site receipt. |
 | [MO 474637](proofs/mo-474637.lean) | disproof [#192130](https://github.com/lefttosolve2/open-math-agents/pull/192130) | `35a8e6be71` | 0 | Site receipt #20387 predates our filing | GitHub filed at 12:10:29 UTC. Verified base, head, sole changed file, and checked blob `5fa1d02c93`. The filing watcher stopped during its post-create verification fetch. Await platform CI. |
 | [MO 271362](proofs/mo-271362.lean) | disproof [#192096](https://github.com/lefttosolve2/open-math-agents/pull/192096) | `3da75736d0` | 0 | None recorded | GitHub filed at 11:45:56 UTC just before returning HTTP 502. Verified base, head, and one-file count using GitHub metadata, and the sole file and checked blob `9c6ebc64c4` using the local merge-base diff. Await platform CI. |
 | [MO 401778](proofs/mo-401778.lean) | proof [#191691](https://github.com/lefttosolve2/open-math-agents/pull/191691) | `b266fd76d2` | 1 | None recorded | Pushed one empty refresh after 10:38 UTC, an hour after filing with no check runs or statuses. Verified the new fork head preserves checked blob `cc9a8e9d1f`. At 11:09 UTC the PR metadata still showed the previous head `8d8c1d935c`, while the fork ref independently confirmed the refresh. Await head synchronization. |
@@ -96,7 +97,6 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `mo-334168` | [Proof](proofs/mo-334168.lean) | Merged statement #150736, blob `3db9e4c1c8` | Official checker accepted again on tools tree `85343105` at 12:23:56 UTC, proof SHA-256 `aac71469dcc1c06d`. The live watcher reached fork-branch lookup for filing. |
 | `mo-299134` | [Proof](proofs/mo-299134.lean) | Merged statement #150413 | The official checker and the watcher recheck both accepted against statement blob `a5129e0c46`. The watcher pushed fork head `2fc917d6ea`, received HTTP 502 on creation at 10:39:23 UTC, and found no matching PR on its immediate lookup. GraphQL creation returned 502 at 10:49:01 UTC and REST returned 502 at 11:07:54 UTC and GraphQL returned 502 at 11:35:20 UTC. Site receipt #20337 from another author predates our filing attempt. The live watcher owns retries. |
 
 ## In progress
