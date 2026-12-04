@@ -1037,4 +1037,73 @@ theorem adjacent_pairs_same_right {a x y : P} (hax : a ≠ x) (hay : a ≠ y) (h
     AdjacentFlags ({x, a} : Set P) {y, a} := by
   simpa only [Set.pair_comm x a, Set.pair_comm y a] using adjacent_pairs_same_left hax hay hxy
 
+omit [OrderBot P] [OrderTop P] in
+theorem insert_first_section_flag [Finite P] (hmono : StrictMono r)
+    (hcover : ∀ a b : P, a ⋖ b → r b = r a + 1) {a v b : P}
+    (hav : a < v) (hvb : v < b) (hr : r v = r a + 1)
+    {C : Set P} (hC : IsSectionFlag v b C) :
+    IsSectionFlag a b (insert v C) := by
+  apply section_flag_of_ranks hmono
+  · constructor
+    · intro w hw
+      rcases Set.mem_insert_iff.mp hw with rfl | hw
+      · exact ⟨hav, hvb⟩
+      · exact ⟨hav.trans (hC.1.1 hw).1, (hC.1.1 hw).2⟩
+    · exact hC.1.2.insert (fun w hw _ => Or.inl (hC.1.1 hw).1.le)
+  · intro j hlo hhi
+    by_cases h : j = r v
+    · exact ⟨v, Set.mem_insert _ _, h.symm⟩
+    · obtain ⟨w, hw, hrw⟩ := graded_flag_has_rank hmono hcover hvb.le hC
+        (by omega : r v < j) hhi
+      exact ⟨w, Set.mem_insert_of_mem _ hw, hrw⟩
+
+omit [OrderBot P] [OrderTop P] in
+theorem remove_first_section_flag [Finite P] (hmono : StrictMono r)
+    (hcover : ∀ a b : P, a ⋖ b → r b = r a + 1) {a v b : P}
+    {C : Set P} (hC : IsSectionFlag a b C) (hv : v ∈ C) :
+    IsSectionFlag v b {w ∈ C | v < w} := by
+  apply section_flag_of_ranks hmono
+  · exact ⟨fun _ hw => ⟨hw.2, (hC.1.1 hw.1).2⟩, hC.1.2.mono (fun _ hw => hw.1)⟩
+  · intro j hlo hhi
+    have hv' := hC.1.1 hv
+    obtain ⟨w, hw, hrw⟩ := graded_flag_has_rank hmono hcover
+      (hv'.1.trans hv'.2).le hC ((hmono hv'.1).trans hlo) hhi
+    have hne : v ≠ w := fun he => (ne_of_lt hlo) (he ▸ hrw)
+    have hvw : v < w := by
+      rcases hC.1.2.total hv hw with h | h
+      · exact lt_of_le_of_ne h hne
+      · exact False.elim (not_lt_of_ge (hmono.monotone h) (hrw.symm ▸ hlo))
+    exact ⟨w, ⟨hw, hvw⟩, hrw⟩
+
+omit [OrderBot P] [OrderTop P] in
+theorem insert_remove_first_section_flag (hmono : StrictMono r) {a v b : P}
+    {C : Set P} (hC : IsSectionFlag a b C) (hv : v ∈ C) (hr : r v = r a + 1) :
+    insert v {w ∈ C | v < w} = C := by
+  ext w
+  constructor
+  · intro hw
+    exact (Set.mem_insert_iff.mp hw).elim (fun h => h ▸ hv) (fun h => h.1)
+  · intro hw
+    by_cases h : w = v
+    · exact Set.mem_insert_iff.mpr (Or.inl h)
+    · apply Set.mem_insert_iff.mpr
+      refine Or.inr ⟨hw, ?_⟩
+      rcases hC.1.2.total hv hw with hle | hge
+      · exact lt_of_le_of_ne hle (fun he => h he.symm)
+      · have hlo := hmono (hC.1.1 hw).1
+        have hhi := hmono (lt_of_le_of_ne hge h)
+        omega
+
+omit [PartialOrder P] [OrderBot P] [OrderTop P] in
+theorem adjacent_flags_insert {C D : Set P} {v : P} (hvC : v ∉ C) (hvD : v ∉ D)
+    (h : AdjacentFlags C D) : AdjacentFlags (insert v C) (insert v D) := by
+  have pred (X Y : Set P) (hvX : v ∉ X) (hvY : v ∉ Y) (z : P) :
+      z ∈ insert v X ∧ z ∉ insert v Y ↔ z ∈ X ∧ z ∉ Y := by
+    by_cases he : z = v
+    · subst z
+      simp [hvX]
+    · simp [Set.mem_insert_iff, he]
+  exact ⟨(Nat.card_congr (Equiv.subtypeEquivRight (pred C D hvC hvD))).trans h.1,
+    (Nat.card_congr (Equiv.subtypeEquivRight (pred D C hvD hvC))).trans h.2⟩
+
 end PolytopeSkeleton
