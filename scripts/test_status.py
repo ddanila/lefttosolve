@@ -227,6 +227,24 @@ class Unfiled(unittest.TestCase):
             self.assertNotIn('--run', action)
 
 
+class SiteReceipts(unittest.TestCase):
+    def test_reads_exact_paths_in_one_request(self):
+        path = 'proofs/mo-271362.lean'
+        missing = 'proofs/mo-474637.lean'
+        receipt = {'seq': 20337, 'handle': 'solver'}
+        payload = {'enabled': True, 'live': True, 'earliest': {path: receipt}}
+        with patch.object(status.subprocess, 'run') as run:
+            run.return_value.stdout = json.dumps(payload)
+            self.assertEqual(status.site_receipts([path, missing]), dict(payload, paths=[path, missing]))
+        self.assertIn(f'paths={path},{missing}', run.call_args.args[0])
+        self.assertEqual(run.call_args.kwargs['timeout'], 13)
+
+    def test_incomplete_response_is_unavailable(self):
+        with patch.object(status.subprocess, 'run') as run:
+            run.return_value.stdout = '{"enabled": true, "live": true}'
+            self.assertIsNone(status.site_receipts(['proofs/sample.lean']))
+
+
 class Refreshes(unittest.TestCase):
     HEALTH = dict(frontier=135445, merge_rate=490.0)
 

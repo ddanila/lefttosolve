@@ -4,6 +4,7 @@
   python3 scripts/status.py            # human-readable
   python3 scripts/status.py --todo     # only the DO NOW list; exit status 3 when it is not empty
   python3 scripts/status.py --json     # the same data for scripts
+  python3 scripts/status.py --site-receipts  # pending site receipts for checked files
 
 DO NOW also covers the local rules that need no network: the time box of the problem in progress and work
 committed to a parked problem, both read from PLAN.md.
@@ -741,6 +742,51 @@ def show(data, todo_only=False):
             print(f'  no watcher is running for {pr["id"]}')
 
 
+def site_receipts(paths):
+    """Read pending receipts independently of the GitHub queue scan."""
+    if not paths:
+        return {'paths': [], 'earliest': {}}
+    try:
+        result = subprocess.run(
+            ['curl', '--fail', '--silent', '--max-time', '12', '--get',
+             'https://lefttosolve.com/api/queue', '--data-urlencode', 'view=earliest',
+             '--data-urlencode', 'paths='+','.join(paths)],
+            capture_output=True, text=True, timeout=13, check=True,
+        )
+        data = json.loads(result.stdout)
+        if not isinstance(data, dict) or type(data.get('enabled')) is not bool:
+            return None
+        if not data['enabled']:
+            return {'paths': paths, 'enabled': False, 'live': False, 'earliest': {}}
+        if type(data.get('live')) is not bool or not isinstance(data.get('earliest'), dict):
+            return None
+        earliest = {}
+        for path, receipt in data['earliest'].items():
+            if path not in paths:
+                continue
+            if (not isinstance(receipt, dict) or type(receipt.get('seq')) is not int
+                    or not isinstance(receipt.get('handle'), str)):
+                return None
+            earliest[path] = receipt
+        return {'paths': paths, 'enabled': True, 'live': data['live'], 'earliest': earliest}
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def show_site_receipts(data):
+    if not data['paths']:
+        print('SITE QUEUE: no checked proof or reduction paths to look up')
+    elif not data['enabled'] or not data['live']:
+        print('SITE QUEUE: live intake is off')
+    else:
+        for path in data['paths']:
+            receipt = data['earliest'].get(path)
+            detail = (f"pending receipt #{receipt['seq']} by @{receipt['handle']}"
+                      if receipt else 'no pending receipt')
+            print(f'{path}: {detail}')
+
+
+
 def bounded_collect(seconds):
     # timeout signals the process group, including any gh or git calls made by worker threads.
     result = subprocess.run(
@@ -757,7 +803,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--json', action='store_true')
     parser.add_argument('--todo', action='store_true', help='print only the platform line and the DO NOW list')
-    parser.add_argument('--local-only', action='store_true', help='check the local plan without querying GitHub')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--local-only', action='store_true', help='check the local plan without querying GitHub')
+    modes.add_argument('--site-receipts', nargs='*', metavar='PATH',
+                       help='only query site receipts for exact paths, defaulting to checked files in PLAN.md')
     parser.add_argument('--queue-timeout', type=int, default=55, metavar='SECONDS',
                         help='maximum live queue scan time (default: 55 seconds)')
     parser.add_argument('--collect-queue', action='store_true', help=argparse.SUPPRESS)
@@ -766,6 +815,24 @@ if __name__ == '__main__':
         parser.error('--queue-timeout must be positive')
     if options.collect_queue:
         print(json.dumps(collect()))
+        sys.exit(0)
+
+    if options.site_receipts is not None:
+        paths = options.site_receipts
+        if not paths and PLAN.exists():
+            paths = [f'{directory}/{name}.lean' for name in checked_rows(PLAN.read_text())
+                     for directory in ('proofs', 'reductions')
+                     if (ROOT / directory / f'{name}.lean').is_file()]
+        paths = list(dict.fromkeys(paths))
+        if (len(paths) > 200 or len(quote(','.join(paths), safe='')) > 7400
+                or any(not re.fullmatch(r"(?:proofs|reductions|statements)/[A-Za-z0-9_.'-]{1,200}\.lean",
+                                        path) for path in paths)):
+            parser.error('--site-receipts requires exact Lean paths within the site queue query limits')
+        data = site_receipts(paths)
+        if data is None:
+            print(json.dumps({'reachable': False}) if options.json else 'SITE QUEUE: receipt lookup unavailable')
+            sys.exit(2)
+        print(json.dumps(data, indent=2)) if options.json else show_site_receipts(data)
         sys.exit(0)
 
     at = dt.datetime.now(dt.timezone.utc)
