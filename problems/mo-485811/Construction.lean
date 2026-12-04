@@ -312,6 +312,114 @@ theorem cover_rank (F : Fin k → Polygon G) (hk : 0 < k) (hc : G.Connected)
     exact missing (y := .edge f) hab (Sym2.mem_mk_left v w) trivial
       (by intro h; cases h) (by intro h; cases h)
 
+theorem flags_below_polygon [Finite V] (F : Fin k → Polygon G) (hc : G.Connected)
+    (htwo : ∀ x y, G.Adj x y → Nat.card {i : Fin k // UsesEdge (F i) x y} = 2)
+    (i : Fin k) :
+    letI := order F
+    ∀ C D : {S : Set (PolygonFace G k) // IsSectionFlag .bottom (.face i) S},
+      Relation.ReflTransGen (fun E F => AdjacentFlags E.val F.val) C D := by
+  let := order F
+  intro C D
+  let B := F i
+  let A := {S : Set (PolygonFace G k) // IsSectionFlag .bottom (.face i) S}
+  let R (C D : A) := AdjacentFlags C.val D.val
+  let edgeAt (j : Fin B.length) : G.edgeSet :=
+    ⟨s(B.vertex j, B.vertex (nextIndex j)), G.mem_edgeSet.mpr (B.edge j)⟩
+  let flag (v : V) (f : G.edgeSet) (hv : v ∈ f.val) (hf : Below F (.edge f) (.face i)) : A :=
+    ⟨{.vertex v, .edge f}, pair_section_flag (rank_strict F)
+      (lt_of_le_of_ne (show Below F .bottom (.vertex v) from trivial) (by intro h; cases h))
+      (lt_of_le_of_ne (show Below F (.vertex v) (.edge f) from hv) (by intro h; cases h))
+      (lt_of_le_of_ne hf (by intro h; cases h)) rfl rfl rfl⟩
+  have hedge (j : Fin B.length) : Below F (.edge (edgeAt j)) (.face i) :=
+    ⟨_, _, rfl, j, Or.inl ⟨rfl, rfl⟩⟩
+  let left (j : Fin B.length) : A := flag (B.vertex j) (edgeAt j) (Sym2.mem_mk_left _ _) (hedge j)
+  let right (j : Fin B.length) : A :=
+    flag (B.vertex (nextIndex j)) (edgeAt j) (Sym2.mem_mk_right _ _) (hedge j)
+  have across (j : Fin B.length) : R (left j) (right j) := by
+    apply adjacent_pairs_same_right
+    · intro h; cases h
+    · intro h; cases h
+    · exact fun h => (B.edge j).ne (PolygonFace.vertex.inj h)
+  have turn (j : Fin B.length) : Relation.ReflTransGen R (right j) (left (nextIndex j)) := by
+    by_cases h : edgeAt j = edgeAt (nextIndex j)
+    · have eq : right j = left (nextIndex j) := Subtype.ext (by
+        change {PolygonFace.vertex (B.vertex (nextIndex j)), PolygonFace.edge (edgeAt j)} =
+          {PolygonFace.vertex (B.vertex (nextIndex j)), PolygonFace.edge (edgeAt (nextIndex j))}
+        rw [h])
+      exact eq ▸ Relation.ReflTransGen.refl
+    · apply Relation.ReflTransGen.single
+      apply adjacent_pairs_same_left
+      · intro he; cases he
+      · intro he; cases he
+      · exact fun he => h (PolygonFace.edge.inj he)
+  have symmR {E F : A} (h : R E F) : R F E := ⟨h.2, h.1⟩
+  have reverse {E F : A} (h : Relation.ReflTransGen R E F) :
+      Relation.ReflTransGen R F E := by
+    induction h with
+    | refl => exact Relation.ReflTransGen.refl
+    | tail _ h ih => exact (Relation.ReflTransGen.single (symmR h)).trans ih
+  have between (j l : Fin B.length) : Relation.ReflTransGen R (left j) (left l) := by
+    have step {j l : Fin B.length} (h : j.val + 1 = l.val) :
+        Relation.ReflTransGen R (left j) (left l) := by
+      have hn : nextIndex j = l := by
+        apply Fin.ext
+        change (j.val + 1) % B.length = l.val
+        rw [h, Nat.mod_eq_of_lt l.isLt]
+      exact (Relation.ReflTransGen.single (across j)).trans (hn ▸ turn j)
+    have path := (SimpleGraph.pathGraph B.length).reachable_eq_reflTransGen ▸
+      SimpleGraph.pathGraph_preconnected B.length j l
+    induction path with
+    | refl => exact Relation.ReflTransGen.refl
+    | tail _ h ih =>
+      exact ih.trans ((SimpleGraph.pathGraph_adj.mp h).elim step (fun h => reverse (step h)))
+  have classify (S : A) : ∃ j, Relation.ReflTransGen R S (left j) := by
+    have hcover := cover_rank F (by have := i.isLt; omega) hc htwo
+    have hle : (PolygonFace.bottom : PolygonFace G k) ≤ .face i := trivial
+    obtain ⟨v, hv, hrv⟩ := graded_flag_has_rank (rank_strict F) hcover hle S.property
+      (k := 1) (by change 0 < 1; decide) (by change 1 < 3; decide)
+    obtain ⟨f, hf, hrf⟩ := graded_flag_has_rank (rank_strict F) hcover hle S.property
+      (k := 2) (by change 0 < 2; decide) (by change 2 < 3; decide)
+    cases v <;> simp only [rank] at hrv <;> try omega
+    cases f <;> simp only [rank] at hrf <;> try omega
+    rename_i v f
+    have hmem : v ∈ f.val := by
+      rcases S.property.1.2.total hv hf with h | h
+      · exact h
+      · exact False.elim (by have := (rank_strict F).monotone h; simp [rank] at this)
+    have hface : Below F (.edge f) (.face i) := (S.property.1.1 hf).2.le
+    obtain ⟨x, y, hxy, j, h | h⟩ := hface
+    all_goals
+      have he : f = edgeAt j := by
+        apply Subtype.ext
+        change f.val = s(B.vertex j, B.vertex (nextIndex j))
+        rw [hxy]
+        exact Sym2.eq_iff.mpr (by aesop)
+      have hm : v = B.vertex j ∨ v = B.vertex (nextIndex j) := by
+        simpa [he, edgeAt, Sym2.mem_iff] using hmem
+      refine ⟨j, ?_⟩
+      rcases hm with hm | hm
+      · have heq : S = left j := by
+          apply Subtype.ext
+          apply (left j).property.2 S.val S.property.1
+          intro z hz
+          simp only [left, flag, Set.mem_insert_iff, Set.mem_singleton_iff] at hz
+          rcases hz with rfl | rfl
+          · rwa [← hm]
+          · rwa [← he]
+        exact heq.symm ▸ Relation.ReflTransGen.refl
+      · have heq : S = right j := by
+          apply Subtype.ext
+          apply (right j).property.2 S.val S.property.1
+          intro z hz
+          simp only [right, flag, Set.mem_insert_iff, Set.mem_singleton_iff] at hz
+          rcases hz with rfl | rfl
+          · rwa [← hm]
+          · rwa [← he]
+        exact heq.symm ▸ reverse (Relation.ReflTransGen.single (across j))
+  obtain ⟨j, hj⟩ := classify C
+  obtain ⟨l, hl⟩ := classify D
+  exact hj.trans ((between j l).trans (reverse hl))
+
 end PolygonFace
 
 end PolytopeSkeleton
