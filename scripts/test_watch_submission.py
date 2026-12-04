@@ -44,12 +44,11 @@ class ReductionSubmission(unittest.TestCase):
 
 class SubmissionRecovery(unittest.TestCase):
     def test_only_a_pull_request_with_the_pushed_head_is_recovered(self):
-        watcher = Watcher.__new__(Watcher)
-        watcher.login = 'owner'
+        watcher = self.creating([])
         entries = [dict(number=11, head=dict(sha='old')), dict(number=12, head=dict(sha='new'))]
-        watcher.run = Mock(return_value=subprocess.CompletedProcess([], 0, json.dumps(entries)))
-        self.assertEqual(watcher.find_created_pr('oma/proof', 'new'), (True, 12))
-        self.assertEqual(watcher.find_created_pr('oma/proof', 'missing'), (True, None))
+        watcher.run = Mock(return_value=subprocess.CompletedProcess([], 0, json.dumps(entries), ''))
+        self.assertEqual(watcher.lookup_created_pr('oma/proof', 'new'), (True, 12, 0))
+        self.assertEqual(watcher.lookup_created_pr('oma/proof', 'missing'), (True, None, 0))
         args = watcher.run.call_args.args[0]
         self.assertIn('head=owner:oma/proof', args)
         self.assertIn('base=main', args)
@@ -108,7 +107,7 @@ class SubmissionRecovery(unittest.TestCase):
             (0, json.dumps([dict(number=77, head=dict(sha='new'))])),
         ])
         self.assertEqual(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', pause=0), 77)
-        methods = [call.args[0][3] for call in watcher.run.call_args_list]
+        methods = [args[args.index('--method') + 1] for (args,), _ in watcher.run.call_args_list]
         self.assertEqual(methods, ['GET', 'POST', 'GET', 'GET', 'GET'])
 
     def test_gateway_backoff_increases_and_is_bounded(self):
@@ -134,6 +133,23 @@ class SubmissionRecovery(unittest.TestCase):
         self.sleep.reset_mock()
         self.assertEqual(watcher.create_pr('oma/other', 'new', 'title', 'body.txt', attempts=1), 77)
         self.sleep.assert_called_once_with(90)
+
+    def test_throttled_lookup_shares_cooldown_without_creating(self):
+        import watch_submission
+        found = json.dumps([dict(number=77, head=dict(sha='new'))])
+        watcher = self.creating([
+            (1, 'HTTP/2.0 429\r\nRetry-After: 2400\r\n\r\n{}'),
+            (0, f'HTTP/2.0 200\r\n\r\n{found}'),
+        ])
+        log = watcher.state/'submit-private.log'
+        log.write_text('prior run\n')
+        self.assertEqual(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt'), 77)
+        self.sleep.assert_called_once_with(2400)
+        self.assertEqual(float((watcher.state.parent/'pr-create.lock').read_text()),
+                         watch_submission.time.time())
+        self.assertTrue(all('GET' in call.args[0] for call in watcher.run.call_args_list))
+        self.assertTrue(log.read_text().startswith('prior run\n'))
+        self.assertIn('Retry-After: 2400', log.read_text())
 
     def test_creation_gives_up_after_the_last_attempt(self):
         watcher = self.creating([(0, '[]'), (1, 'HTTP 502')]*2+[(0, '[]')])

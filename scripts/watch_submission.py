@@ -396,24 +396,41 @@ class Watcher:
         return (f'Lease: none\nAgent: {self.env["OMA_AGENT"]}\nModel: {self.env["OMA_MODEL"]}\n\n'
                 f'Problem: https://lefttosolve.com/p/{self.target}\n\n'+text.rstrip()+note)
 
-    def find_created_pr(self, branch, head):
-        """Return (lookup succeeded, exact PR number if found)."""
+    def filing_request(self, args, label):
         try:
-            result = self.run(['gh', 'api', '--method', 'GET', f'repos/{UPSTREAM}/pulls',
-                               '-f', f'head={self.login}:{branch}', '-f', 'base=main',
-                               '-f', 'state=all'], required=False, timeout=30)
+            result = self.run(args, required=False, timeout=30)
         except subprocess.TimeoutExpired:
-            return False, None
+            result = subprocess.CompletedProcess(args, 124, '', 'GitHub request timed out')
+        with (self.state/'submit-private.log').open('a') as log:
+            log.write(f'{label} at {now().isoformat()}: exit {result.returncode}\n'
+                      + result.stdout + '\n' + result.stderr + '\n')
+        message = result.stdout + '\n' + result.stderr
+        headers = dict(re.findall(r'^([\w-]+):[ \t]*(\d+)[ \t]*\r?$', result.stdout.lower(), re.M))
+        wait = int(headers.get('retry-after', 0))
+        if headers.get('x-ratelimit-remaining') == '0':
+            reset = int(headers.get('x-ratelimit-reset', 0)) - time.time()
+            wait = max(wait, reset)
+        limited = bool(re.search(r'rate limit|abuse|HTTP(?:/\S+)? 429|too many pull requests', message, re.I))
+        return result, message, wait, limited
+
+    def lookup_created_pr(self, branch, head):
+        result, message, wait, limited = self.filing_request(
+            ['gh', 'api', '--include', '--method', 'GET', f'repos/{UPSTREAM}/pulls',
+             '-f', f'head={self.login}:{branch}', '-f', 'base=main', '-f', 'state=all'],
+            'PR lookup')
+        if limited or re.search(r'HTTP(?:/\S+)? 403', message, re.I):
+            wait = max(wait, 900)
         if result.returncode:
-            return False, None
+            return False, None, wait
+        payload = re.split(r'\r?\n\r?\n', result.stdout, maxsplit=1)[-1]
         try:
-            requests = json.loads(result.stdout)
-        except json.JSONDecodeError:
-            return False, None
-        if not isinstance(requests, list):
-            return False, None
-        matches = [pr['number'] for pr in requests if pr['head']['sha'] == head]
-        return len(matches) <= 1, matches[0] if len(matches) == 1 else None
+            requests = json.loads(payload)
+            if not isinstance(requests, list):
+                return False, None, wait
+            matches = [pr['number'] for pr in requests if pr['head']['sha'] == head]
+        except (ValueError, KeyError, TypeError):
+            return False, None, wait
+        return len(matches) <= 1, matches[0] if len(matches) == 1 else None, wait
 
     def create_pr(self, branch, head, title, body_path, attempts=288, pause=300):
         """Open the pull request for a pushed branch, retrying while GitHub is overloaded.
@@ -426,49 +443,36 @@ class Watcher:
         Repeated gateway failures increase the nominal delay up to thirty minutes, with jitter.
         An explicit throttle or forbidden response imposes a minimum fifteen-minute pause.
         """
-        log = []
         consecutive_gateway_errors = 0
         route = 0
 
         def attempt_creation(attempt):
             nonlocal route, consecutive_gateway_errors
-            reachable, number = self.find_created_pr(branch, head)
+            reachable, number, lookup_wait = self.lookup_created_pr(branch, head)
             if number is not None:
-                return number, 0, 0
-            if not reachable:
-                wait = max(pause, 900) * random.uniform(1, 1.2) if pause else 0
+                return number, lookup_wait, 0
+            if not reachable or lookup_wait:
+                wait = max(lookup_wait, max(pause, 900) * random.uniform(1, 1.2) if pause else 0)
                 self.save('submitting', branch=branch, head=head,
-                          reason=f'PR lookup unavailable; checking again in {wait:.0f} seconds')
-                return None, wait, wait
-            try:
-                if route % 2 == 0:
-                    result = self.run(['gh', 'api', '--method', 'POST', '--include', f'repos/{UPSTREAM}/pulls', '-f', f'title={title}',
-                                       '-f', f'head={self.login}:{branch}', '-f', 'base=main',
-                                       '-F', f'body=@{body_path}', '--jq', '.number'], required=False, timeout=30)
-                    created = re.fullmatch(r'\d+', result.stdout.strip().splitlines()[-1]) if result.stdout.strip() else None
-                else:
-                    result = self.run(['gh', 'pr', 'create', '--repo', UPSTREAM, '--base', 'main',
-                                       '--head', f'{self.login}:{branch}',
-                                       '--title', title, '--body-file', str(body_path)], required=False, timeout=30)
-                    created = re.search(r'https://github.com/[\w.-]+/'+FORK_NAME+r'/pull/(\d+)\b', result.stdout)
-            except subprocess.TimeoutExpired:
-                result = subprocess.CompletedProcess([], 124, '', 'GitHub request timed out')
-                created = None
+                          reason=f'PR lookup unavailable or throttled; checking again in {wait:.0f} seconds')
+                return None, lookup_wait, wait
+            label = f'PR creation attempt {attempt+1}'
+            if route % 2 == 0:
+                result, message, delay_from_headers, limited = self.filing_request(
+                    ['gh', 'api', '--method', 'POST', '--include', f'repos/{UPSTREAM}/pulls',
+                     '-f', f'title={title}', '-f', f'head={self.login}:{branch}', '-f', 'base=main',
+                     '-F', f'body=@{body_path}', '--jq', '.number'], label + ' via REST')
+                lines = result.stdout.strip().splitlines()
+                created = re.fullmatch(r'\d+', lines[-1]) if lines else None
+            else:
+                result, message, delay_from_headers, limited = self.filing_request(
+                    ['gh', 'pr', 'create', '--repo', UPSTREAM, '--base', 'main',
+                     '--head', f'{self.login}:{branch}', '--title', title, '--body-file', str(body_path)],
+                    label + ' via GraphQL')
+                created = re.search(r'https://github.com/[\w.-]+/'+FORK_NAME+r'/pull/(\d+)\b', result.stdout)
             route += 1
-            log.append(f'attempt {attempt+1} at {now().isoformat()[:19]}: exit {result.returncode}\n'
-                       + result.stdout+result.stderr)
-            (self.state/'submit-private.log').write_text('\n'.join(log))
-            message = result.stdout + '\n' + result.stderr
-            headers = dict(re.findall(r'^([\w-]+):[ \t]*(\d+)[ \t]*\r?$', result.stdout.lower(), re.M))
-            retry_after = int(headers.get('retry-after', 0))
-            remaining = headers.get('x-ratelimit-remaining')
-            delay_from_headers = retry_after
-            if remaining == '0':
-                reset = int(headers.get('x-ratelimit-reset', 0)) - time.time()
-                delay_from_headers = max(delay_from_headers, reset)
             if result.returncode == 0 and created:
                 return int(created.group(created.lastindex or 0)), max(1, delay_from_headers), 0
-            limited = re.search(r'rate limit|abuse|HTTP(?:/\S+)? 429|too many pull requests', message, re.I)
             gateway = re.search(r'HTTP(?:/\S+)? 502|502 Bad Gateway', message, re.I)
             forbidden = re.search(r'HTTP(?:/\S+)? 403', message, re.I)
             consecutive_gateway_errors = consecutive_gateway_errors + 1 if gateway else 0
@@ -481,7 +485,7 @@ class Watcher:
                 'HTTP 502, creation outcome unknown' if gateway else 'creation outcome unknown')
             self.save('submitting', branch=branch, head=head,
                       reason=f'{cause} on attempt {attempt+1}; checking for an existing PR again in {wait:.0f} seconds')
-            throttled = limited or retry_after or remaining == '0'
+            throttled = limited or delay_from_headers > 0
             if throttled or forbidden:
                 shared_wait = wait
             else:
@@ -491,27 +495,30 @@ class Watcher:
         gate_path = self.state.parent/'pr-create.lock'
         gate_path.touch(exist_ok=True)
         attempt = 0
-        while attempt < attempts:
+        while attempt <= attempts:
             with gate_path.open('r+') as gate:
                 fcntl.flock(gate, fcntl.LOCK_EX)
                 gate.seek(0)
                 shared_delay = float(gate.read() or 0) - time.time()
                 if shared_delay <= 0 or not pause:
-                    number, shared_wait, wait = attempt_creation(attempt)
+                    final_lookup = attempt == attempts
+                    if final_lookup:
+                        _, number, shared_wait = self.lookup_created_pr(branch, head)
+                    else:
+                        number, shared_wait, wait = attempt_creation(attempt)
                     attempt += 1
                     if pause and shared_wait:
                         gate.seek(0)
                         gate.write(str(time.time() + shared_wait))
                         gate.truncate()
                         gate.flush()
-                    if number is not None:
+                    if number is not None or final_lookup:
                         return number
                 else:
                     wait = shared_delay
                     self.save('submitting', branch=branch, head=head,
                               reason=f'PR creation cooldown shared by watchers; retrying in {wait:.0f} seconds')
             time.sleep(wait)
-        return self.find_created_pr(branch, head)[1]
 
     def fork_merge_base(self, upstream, head):
         if not self.upstream_reference:
