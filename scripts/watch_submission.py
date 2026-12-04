@@ -441,15 +441,15 @@ class Watcher:
         pull request after all. Wait if that lookup is unavailable. Alternate REST and GraphQL
         on creation attempts.
 
-        Repeated gateway failures increase the nominal delay up to thirty minutes, with jitter.
+        Repeated server failures and timeouts increase the nominal delay up to thirty minutes, with jitter.
         An explicit throttle or forbidden response imposes a minimum fifteen-minute pause.
         """
-        consecutive_gateway_errors = 0
+        consecutive_transient_errors = 0
         route = 0
         reconciled_early = False
 
         def attempt_creation(attempt):
-            nonlocal route, consecutive_gateway_errors, reconciled_early
+            nonlocal route, consecutive_transient_errors, reconciled_early
             reachable, number, lookup_wait = self.lookup_created_pr(branch, head)
             if number is not None:
                 return number, lookup_wait, 0
@@ -475,19 +475,29 @@ class Watcher:
             route += 1
             if result.returncode == 0 and created:
                 return int(created.group(created.lastindex or 0)), max(1, delay_from_headers), 0
-            gateway = re.search(r'HTTP(?:/\S+)? 502|502 Bad Gateway', message, re.I)
+            gateway = re.search(r'HTTP(?:/\S+)? (50[0234])\b|(502) Bad Gateway', message, re.I)
+            graphql_error = 'GraphQL: Something went wrong while executing your query' in message
+            timed_out = result.returncode == 124
+            transient = bool(gateway or graphql_error or timed_out)
             forbidden = re.search(r'HTTP(?:/\S+)? 403', message, re.I)
-            consecutive_gateway_errors = consecutive_gateway_errors + 1 if gateway else 0
-            delay = min(pause * 2 ** min(consecutive_gateway_errors, 3), 1800) if gateway else pause
+            consecutive_transient_errors = consecutive_transient_errors + 1 if transient else 0
+            delay = min(pause * 2 ** min(consecutive_transient_errors, 3), 1800) if transient else pause
             wait = delay * random.uniform(0.8, 1.2)
             if pause and (limited or forbidden):
                 wait = max(wait, 900)
             wait = max(wait, delay_from_headers)
-            cause = 'GitHub throttled the request' if limited else (
-                'HTTP 502, creation outcome unknown' if gateway else 'creation outcome unknown')
-            # A create may have succeeded before the gateway lost the response.
+            cause = 'creation outcome unknown'
+            if limited:
+                cause = 'GitHub throttled the request'
+            elif gateway:
+                cause = f'HTTP {gateway.group(1) or gateway.group(2)}, {cause}'
+            elif graphql_error:
+                cause = f'GraphQL server error, {cause}'
+            elif timed_out:
+                cause = f'GitHub request timed out, {cause}'
+            # A create may have succeeded before the server lost the response.
             # Check once promptly, then leave repeated failures on the normal backoff.
-            if (gateway or result.returncode == 124) and not (
+            if transient and not (
                 reconciled_early or limited or forbidden or delay_from_headers
             ):
                 reconciled_early = True
@@ -502,7 +512,7 @@ class Watcher:
             if throttled or forbidden:
                 shared_wait = wait
             else:
-                shared_wait = min(wait, 60) if gateway else 1
+                shared_wait = min(wait, 60) if transient else 1
             return None, shared_wait, wait
 
         gate_path = self.state.parent/'pr-create.lock'

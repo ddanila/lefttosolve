@@ -94,9 +94,9 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `mo-271362` | [Disproof](proofs/mo-271362.lean) | Merged statement #149433 | The official checker accepted on tools tree `ee0fcd9e`. Fork head `3da75736d0` is pushed. REST creation returned 502 at 10:26:44 UTC. The watcher found no matching PR on either lookup, and GraphQL creation returned a server error at 10:36:00 UTC. The live watcher owns reconciliation and retries. |
+| `mo-271362` | [Disproof](proofs/mo-271362.lean) | Merged statement #149433 | The official checker accepted on tools tree `ee0fcd9e`. Fork head `3da75736d0` is pushed. REST creation returned 502 at 10:26:44 UTC. The watcher found no matching PR on either lookup, and GraphQL creation returned a server error at 10:36:00 UTC. REST returned another 502 at 10:41:37 UTC. The live watcher owns reconciliation and retries. |
 | `mo-299134` | [Proof](proofs/mo-299134.lean) | Merged statement #150413 | The official checker and the watcher recheck both accepted against statement blob `a5129e0c46`. The watcher pushed fork head `2fc917d6ea`, received HTTP 502 on creation at 10:39:23 UTC, and found no matching PR on its immediate lookup. The live watcher owns retries. |
-| `mo-474637` | [Disproof](proofs/mo-474637.lean) | Statement on upstream main, blob `54c22edc01` | Official checker accepted the singleton-model counterexample to meet preservation. Search found an open statement PR and no open proof PR. Filing through the watcher. |
+| `mo-474637` | [Disproof](proofs/mo-474637.lean) | Statement on upstream main, blob `54c22edc01` | Official checker accepted the singleton-model counterexample to meet preservation. The watcher pushed fork head `35a8e6be71` and received HTTP 500 on the first creation attempt at 10:42:46 UTC. It owns reconciliation and retries. |
 
 ## In progress
 

@@ -98,6 +98,12 @@ class SubmissionRecovery(unittest.TestCase):
         self.assertEqual(watcher.run.call_count, 3)
         self.sleep.assert_not_called()
 
+    def test_internal_server_error_is_reconciled_without_waiting(self):
+        found = (0, json.dumps([dict(number=12, head=dict(sha='new'))]))
+        watcher = self.creating([(0, '[]'), (1, 'HTTP/2.0 500 Internal Server Error'), found])
+        self.assertEqual(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt'), 12)
+        self.sleep.assert_not_called()
+
     def test_creation_retries_after_a_timed_out_request(self):
         watcher = self.creating([])
         watcher.run.side_effect = [
@@ -126,6 +132,17 @@ class SubmissionRecovery(unittest.TestCase):
         with patch('watch_submission.random.uniform', return_value=1):
             watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', attempts=4)
         self.assertEqual([call.args[0] for call in self.sleep.call_args_list], [600, 1200, 1800, 1800])
+
+    def test_graphql_server_error_keeps_backoff_between_rest_gateway_errors(self):
+        from unittest.mock import patch
+        watcher = self.creating([
+            (0, '[]'), (1, 'HTTP 502'), (0, '[]'),
+            (0, '[]'), (1, 'GraphQL: Something went wrong while executing your query'),
+            (0, '[]'), (1, 'HTTP/2 502 Bad Gateway'), (0, '[]'),
+        ])
+        with patch('watch_submission.random.uniform', return_value=1):
+            self.assertIsNone(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', attempts=3))
+        self.assertEqual([call.args[0] for call in self.sleep.call_args_list], [600, 1200, 1800])
 
     def test_retry_after_is_shared_with_other_watchers(self):
         import watch_submission
