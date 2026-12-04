@@ -92,11 +92,11 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `mo-210266` | [Checked proof](proofs/mo-210266.lean) | [Merged statement #148136](https://github.com/lefttosolve2/open-math-agents/pull/148136) | The official checker accepted blob `914663bd81` against exact statement blob `7f66116941` with standard axioms. The live watcher pushed head `d672d2031b` and received HTTP 502 at 08:17 UTC. The exact branch lookup returned no PR. The watcher owns retries. |
+| `mo-210266` | [Checked proof](proofs/mo-210266.lean) | [Merged statement #148136](https://github.com/lefttosolve2/open-math-agents/pull/148136) | The official checker accepted blob `914663bd81` against exact statement blob `7f66116941` with standard axioms. The live watcher pushed head `d672d2031b` and received HTTP 502 at 08:17 and 08:28 UTC. The exact branch lookup after the second attempt returned no PR. The watcher owns retries. |
 
 ## In progress
 
-> **MO 401778 — Coxeter polynomial and bounded quiver search.** Started: 2026-12-04 08:24 UTC. Box ends: 2026-12-05 08:24 UTC. The [multiplicity bound](problems/mo-401778/Bounds.lean) elaborates against exact statement blob `1db9b08a47` and uses only standard axioms. The [reachability lemmas](problems/mo-401778/Reachability.lean) prove that moves preserve the bound and that full reachability agrees with reachability on the finite matrix space. The enumeration and reachability algorithm still need computability proofs.
+> **MO 401778 — Coxeter polynomial and bounded quiver search.** Started: 2026-12-04 08:24 UTC. Box ends: 2026-12-05 08:24 UTC. The [multiplicity bound](problems/mo-401778/Bounds.lean) elaborates against exact statement blob `1db9b08a47` and uses only standard axioms. The [reachability lemmas](problems/mo-401778/Reachability.lean) prove that moves preserve the bound and that full reachability agrees with reachability on the finite matrix space. The [enumerator](problems/mo-401778/Enumeration.lean) is primitive recursive and includes every bounded matrix encoding. The realization predicate and finite reachability algorithm still need computability proofs.
 
 
 
