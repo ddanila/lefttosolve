@@ -8,7 +8,6 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
-| MO 239503 | Disprove the composite-modulus discrepancy bound on full even boxes | 2026-12-04 07:56 | The full box `[1,n]^4` has discrepancy at least `n³/4` for even `n ≥ 4`, whereas the claimed bound is `C n² log² n`. For fixed `x₁,x₃`, count the kernel of `(x₂,x₄) ↦ x₁x₂ − x₃x₄` via `AddSubgroup.index_ker` and `AddSubgroup.card_mul_index`. Its size is at least `n` and at least `2n` for even-even coefficients, when the image lies in the kernel of reduction modulo two. Exact product histograms gave discrepancies 24, 224, 1920, 15872 and 129024 for powers of two from 4 through 64. No settled registry match, exact upstream proof, or live agent was found. Open #150795 changes only the statement file. [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/148326) · [Source discussion](https://mathoverflow.net/questions/239503/number-of-solutions-to-x-1x-2-x-3x-4-bmod-n) | Medium |
 
 ## Leads to screen
 
