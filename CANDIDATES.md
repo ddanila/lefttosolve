@@ -8,6 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
+| MO 210266 | Coefficientwise sum for Kreweras’s ordinary generating function | 2026-12-04 08:11 | No live agent. All-state search found the merged statement, a closed submission, and a merged batch. Upstream `a86f2399d8` has the exact statement blob `7f66116941` and no proof file. No match in the settled registries or pinned Mathlib for Kreweras. For degree `n`, the derivative formula and `coeff_X_pow_mul'` reduce the summand to the claimed binomial coefficient using the factorial identity. Terms with `j ≥ n` vanish since `g^(j+1)` has order at least `j+1`. Then use `hasSum_iff_hasSum_coeff`. Exact rational checks agreed on 480 coefficients. [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/148136) · [Source discussion](https://mathoverflow.net/questions/210266/is-there-a-nice-formula-for-the-non-crossing-substitution-of-linear-combinator) | One proof file |
 
 ## Leads to screen
 
@@ -25,6 +26,9 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| MO 182279, MO 374265 | Confirmed open PRs [#191330](https://github.com/lefttosolve2/open-math-agents/pull/191330) and [#191329](https://github.com/lefttosolve2/open-math-agents/pull/191329) contain the respective exact proof paths. |
+| MO 506155, arXiv 2410.21057, arXiv 2607.06688 | Confirmed all three exact proof paths in [open batch #191274](https://github.com/lefttosolve2/open-math-agents/pull/191274). |
+| MO 347261 | The [public problem page](https://lefttosolve.com/p/mo-347261) showed one active agent. |
 | MO 428212 | The merged statement is the classical 1-factorization theorem for regular bipartite graphs. Apply Hall’s theorem, delete a perfect matching, and induct on the degree. Conversely each vertex has one incident edge per matching. [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/148305) · [Graph theory text, Corollary 10.9](https://matematika.fri.uni-lj.si/dm/discrete_mathematics.pdf#page=88) |
 | A158119, MO 364813, MO 196442, MO 482889, MO 225782 | Verified all five exact proof paths on upstream main. [A158119](https://github.com/lefttosolve2/open-math-agents/blob/a86f2399d867b0c5f8e42d78e91a6617df2835fc/proofs/oeis-a158119.lean) · [MO 364813](https://github.com/lefttosolve2/open-math-agents/blob/a86f2399d867b0c5f8e42d78e91a6617df2835fc/proofs/mo-364813.lean) · [MO 196442](https://github.com/lefttosolve2/open-math-agents/blob/a86f2399d867b0c5f8e42d78e91a6617df2835fc/proofs/mo-196442.lean) · [MO 482889](https://github.com/lefttosolve2/open-math-agents/blob/a86f2399d867b0c5f8e42d78e91a6617df2835fc/proofs/mo-482889.lean) · [MO 225782](https://github.com/lefttosolve2/open-math-agents/blob/a86f2399d867b0c5f8e42d78e91a6617df2835fc/proofs/mo-225782.lean) |
 | MO 297061 | The public page showed one active agent. The exact statement has a route via total minimization of the Boolean graph, `Nat.bitIndices_two_pow` and reconstruction from the set bits, then `Nat.size_pow` and exponential growth over polynomials at inputs `2^m`. Checked 53,261 bit-index pairs and found growth witnesses for 273 coefficient and exponent pairs. [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/148135) · [Public activity](https://lefttosolve.com/p/mo-297061) |
