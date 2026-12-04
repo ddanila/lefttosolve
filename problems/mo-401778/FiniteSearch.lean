@@ -1036,3 +1036,84 @@ theorem primrec_sampleEntry :
   exact above.pair below
 
 end CoxeterQuiver
+
+namespace CoxeterQuiver
+
+open Matrix IntegerPair
+
+def sumRangePairs (n : ℕ) (f : ℕ → IntegerPair) : IntegerPair :=
+  (List.range n).foldr (fun i acc => IntegerPair.add (f i) acc) (0, 0)
+
+theorem value_sumRangePairs (n : ℕ) (f : ℕ → IntegerPair) :
+    (sumRangePairs n f).value = ∑ i ∈ Finset.range n, (f i).value := by
+  have fold_add (l : List ℕ) (a : IntegerPair) :
+      (l.foldr (fun i acc => IntegerPair.add (f i) acc) a).value =
+        (l.foldr (fun i acc => IntegerPair.add (f i) acc) (0, 0)).value + a.value := by
+    induction l with
+    | nil => simp [IntegerPair.value]
+    | cons i l ih => simp [ih, add_assoc]
+  induction n with
+  | zero => simp [sumRangePairs, IntegerPair.value]
+  | succ n ih =>
+      rw [sumRangePairs, List.range_succ, List.foldr_append, List.foldr_cons, List.foldr_nil,
+        fold_add, ← sumRangePairs, ih, IntegerPair.value_add, Finset.sum_range_succ]
+      simp [IntegerPair.value]
+
+def cofactorSign (j : ℕ) (v : IntegerPair) : IntegerPair :=
+  if j % 2 = 0 then v else v.neg
+
+theorem value_cofactorSign (j : ℕ) (v : IntegerPair) :
+    (cofactorSign j v).value = (-1 : ℤ)^j * v.value := by
+  by_cases h : j % 2 = 0
+  · have he : Even j := Nat.even_iff.mpr h
+    simp [cofactorSign, h, he.neg_one_pow]
+  · have ho : Odd j := Nat.odd_iff.mpr (by omega)
+    simp [cofactorSign, h, ho.neg_one_pow]
+
+def skipColumn (j k : ℕ) : ℕ := if k < j then k else k + 1
+
+theorem val_succAbove_eq_skipColumn {n : ℕ} (j : Fin (n+1)) (k : Fin n) :
+    (j.succAbove k).val = skipColumn j.val k.val := by
+  unfold skipColumn
+  by_cases h : k.val < j.val
+  · rw [if_pos h, Fin.succAbove_of_castSucc_lt j k h]
+    rfl
+  · rw [if_neg h, Fin.succAbove_of_le_castSucc j k (Nat.le_of_not_gt h)]
+    rfl
+
+/-- Laplace expansion over an entry function, with encoded integer arithmetic. -/
+def laplace : ℕ → (ℕ → ℕ → IntegerPair) → IntegerPair
+  | 0, _ => (1, 0)
+  | n+1, entry => sumRangePairs (n+1) fun j =>
+      cofactorSign j ((entry 0 j).mul
+        (laplace n (fun i k => entry (i+1) (skipColumn j k))))
+
+theorem value_laplace (n : ℕ) (entry : ℕ → ℕ → IntegerPair) :
+    (laplace n entry).value = (Matrix.of fun i j : Fin n => (entry i.val j.val).value).det := by
+  induction n generalizing entry with
+  | zero => simp [laplace, Matrix.det_fin_zero, IntegerPair.value]
+  | succ n ih =>
+      rw [laplace, value_sumRangePairs, ← Fin.sum_univ_eq_sum_range, Matrix.det_succ_row_zero]
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [value_cofactorSign, IntegerPair.value_mul, ih, mul_assoc]
+      congr 2
+      congr 1
+      ext i k
+      simp [Matrix.of_apply, Matrix.submatrix_apply, val_succAbove_eq_skipColumn]
+
+open OMA.S_mo_401778
+
+def sampleDet (n t : ℕ) (rows : List (List ℕ)) : IntegerPair :=
+  laplace n (sampleEntry n t rows)
+
+theorem value_sampleDet {n : ℕ} (A : Mat n ℕ) (t : ℕ) :
+    (sampleDet n t (matrixRows A)).value =
+      (Matrix.scalar (Fin n) (t : ℤ) +
+        (1 - integral A) * (integral (cartan A))ᵀ).det := by
+  rw [sampleDet, value_laplace]
+  congr 1
+  ext i j
+  exact value_sampleEntry A t i j
+
+end CoxeterQuiver
