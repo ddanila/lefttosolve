@@ -114,7 +114,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-**MO 339464 — linear chromatic coefficient counts.** Started: 2026-12-04 19:10 UTC. Box ends: 2026-12-05 19:10 UTC. [Notes](problems/mo-339464/README.md)
+**MO 339464 — full order-seven certificate in the official checker.** Started: 2026-12-04 19:10 UTC. Box ends: 2026-12-05 19:10 UTC. After an accepted verdict, recheck upstream statement bytes, the proof path, and both filing queues before submitting that exact candidate. [Notes](problems/mo-339464/README.md)
 
 Use this form for the one problem in progress:
 
