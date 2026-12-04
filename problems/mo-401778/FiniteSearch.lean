@@ -1117,3 +1117,77 @@ theorem value_sampleDet {n : ℕ} (A : Mat n ℕ) (t : ℕ) :
   exact value_sampleEntry A t i j
 
 end CoxeterQuiver
+
+namespace CoxeterQuiver
+
+private abbrev MinorTable := List (List ℕ × IntegerPair)
+
+private def minorLookup (columns : List ℕ) (table : MinorTable) : IntegerPair :=
+  ((table.find? fun p => p.1 == columns).map Prod.snd).getD (0, 0)
+
+private theorem minorLookup_map (columns : List ℕ) (keys : List (List ℕ))
+    (f : List ℕ → IntegerPair) (h : columns ∈ keys) :
+    minorLookup columns (keys.map fun c => (c, f c)) = f columns := by
+  induction keys with
+  | nil => simp at h
+  | cons c cs ih =>
+      by_cases hc : c = columns
+      · subst c
+        simp [minorLookup]
+      · have ht : columns ∈ cs := (List.mem_cons.mp h).resolve_left (Ne.symm hc)
+        simpa [minorLookup, hc] using ih ht
+
+private def minorStep (n t k : ℕ) (rows : List (List ℕ)) (prev : MinorTable)
+    (columns : List ℕ) : IntegerPair :=
+  sumRangePairs (k + 1) fun j =>
+    cofactorSign j ((sampleEntry n t rows (n - (k + 1)) (columns.getD j 0)).mul
+      (minorLookup (columns.eraseIdx j) prev))
+
+private def minorTable (n t : ℕ) (rows : List (List ℕ)) : ℕ → MinorTable
+  | 0 => [([], (1, 0))]
+  | k+1 => (List.range n).sublists'.map fun columns =>
+      (columns, minorStep n t k rows (minorTable n t rows k) columns)
+
+private theorem minorLookup_correct (n t : ℕ) (rows : List (List ℕ)) (k : ℕ)
+    (hk : k ≤ n) (columns : List ℕ) (hlen : columns.length = k)
+    (hsub : List.Sublist columns (List.range n)) :
+    (minorLookup columns (minorTable n t rows k)).value =
+      (laplace k (fun i j => sampleEntry n t rows (n - k + i) (columns.getD j 0))).value := by
+  induction k generalizing columns with
+  | zero =>
+      have : columns = [] := List.length_eq_zero_iff.mp hlen
+      subst columns
+      simp [minorTable, minorLookup, laplace]
+  | succ k ih =>
+      rw [minorTable, minorLookup_map columns _ _ (List.mem_sublists'.mpr hsub), minorStep, laplace,
+        value_sumRangePairs, value_sumRangePairs]
+      apply Finset.sum_congr rfl
+      intro j hj
+      have hj' : j < columns.length := by simpa [hlen] using Finset.mem_range.mp hj
+      have hlen' : (columns.eraseIdx j).length = k := by
+        rw [List.length_eraseIdx_of_lt hj', hlen]
+        omega
+      have htail := ih (by omega) (columns.eraseIdx j) hlen'
+        ((List.eraseIdx_sublist columns j).trans hsub)
+      simp only [value_cofactorSign, IntegerPair.value_mul, Nat.add_zero, htail]
+      have hentry : (fun i a => sampleEntry n t rows (n - k + i) ((columns.eraseIdx j).getD a 0)) =
+          (fun i a => sampleEntry n t rows (n - (k+1) + (i+1)) (columns.getD (skipColumn j a) 0)) := by
+        funext i a
+        have hrow : n - k + i = n - (k+1) + (i+1) := by omega
+        rw [hrow]
+        by_cases ha : a < j <;> simp [List.getD, List.getElem?_eraseIdx, skipColumn, ha]
+      rw [hentry]
+
+def sampleDetTable (n t : ℕ) (rows : List (List ℕ)) : IntegerPair :=
+  minorLookup (List.range n) (minorTable n t rows n)
+
+theorem value_sampleDetTable (n t : ℕ) (rows : List (List ℕ)) :
+    (sampleDetTable n t rows).value = (sampleDet n t rows).value := by
+  rw [sampleDetTable, minorLookup_correct n t rows n le_rfl _ (List.length_range (n := n))
+    (List.Sublist.refl _), sampleDet]
+  rw [value_laplace, value_laplace]
+  congr 1
+  ext i j
+  simp [List.getD]
+
+end CoxeterQuiver
