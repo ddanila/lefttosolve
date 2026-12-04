@@ -81,7 +81,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `mo-252660` | [Packing proof](proofs/mo-252660.lean) | statement #144673 | The official checker accepted the strengthened bound, including dimension zero and the exact origin term. The positive-shell argument adapts @AndrewG179's proof in #174470. The watcher independently accepted the exact file and pushed fork branch `oma/mo-252660-proof` at `b485b38384`. GitHub rate-limited pull request creation, with the next attempt scheduled for 00:37:25 UTC. |
+| `mo-252660` | [Packing proof](proofs/mo-252660.lean) | statement #144673 | The official checker accepted the strengthened bound, including dimension zero and the exact origin term. The positive-shell argument adapts @AndrewG179's proof in #174470. The watcher independently accepted the exact file and pushed fork branch `oma/mo-252660-proof` at `b485b38384`. GitHub rate-limited pull request creation and subsequent attempts returned server errors. The filing watcher is retrying on its normal schedule. |
 
 ## In progress
 
