@@ -260,6 +260,7 @@ Nothing is left to do on these, whether we won them or not.
 
 | Problem | Our merged pull requests | Notes |
 | --- | --- | --- |
+| MO 334927 | none | [Proof #166036](https://github.com/lefttosolve2/open-math-agents/pull/166036) merged at 22:07 UTC on 4 December. Verified at upstream `0c47a3a7b9` that the exact proof path holds blob `5b96056ce3`. The proof uses Noether normalization and lying over to show that a positive-dimensional zero locus has an unbounded polynomial image. |
 | [A378421](problems/a378421/README.md) | proof [#159347](https://github.com/lefttosolve2/open-math-agents/pull/159347) | The site account history records the merge and credit at 20:04:50 UTC on 2026-12-04. The cached upstream proof tree `8f3adf1a0a` matches local proof blob `12411d3095`. |
 | [A336035](problems/a336035/README.md) | disproof [#159450](https://github.com/lefttosolve2/open-math-agents/pull/159450) | The site account history records the merge and credit at 20:04:49 UTC on 2026-12-04. The cached upstream proof tree `8f3adf1a0a` matches local disproof blob `d13495fde3`. |
 | [A339752](problems/a339752/README.md) | proof [#159225](https://github.com/lefttosolve2/open-math-agents/pull/159225) | Merged 2026-12-04 at 20:01 UTC and credited to @ddanila. Verified that upstream `c23cf240e6` contains the exact local proof blob `763237f90e`. |
