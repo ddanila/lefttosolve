@@ -82,4 +82,75 @@ theorem recover_normalized (a b c d p q : R)
   have hd : a * d * p + b * d * q = d := by linear_combination d * hu
   rw [chartA_image, chartB_image, he, mul_one, mul_one, hc, hd]
 
+section CoordinateRings
+
+open MvPolynomial
+
+variable (k : Type*) [CommRing k]
+
+abbrev Coordinates := MvPolynomial (Fin 4) k
+
+noncomputable def quadricIdeal : Ideal (Coordinates k) :=
+  Ideal.span {X 0 * X 3 - X 1 * X 2}
+
+noncomputable def normalizedIdeal : Ideal (Coordinates k) :=
+  Ideal.span {equation (X 0) (X 1) (X 2) (X 3) - 1}
+
+abbrev Quadric := Coordinates k ⧸ quadricIdeal k
+
+abbrev Normalized := Coordinates k ⧸ normalizedIdeal k
+
+noncomputable def normalizedCoordinate (i : Fin 4) : Normalized k :=
+  Ideal.Quotient.mk _ (X i)
+
+theorem normalized_equation :
+    equation (normalizedCoordinate k 0) (normalizedCoordinate k 1)
+      (normalizedCoordinate k 2) (normalizedCoordinate k 3) = 1 := by
+  apply sub_eq_zero.mp
+  unfold normalizedCoordinate
+  change Ideal.Quotient.mk (normalizedIdeal k) (X 0) *
+      Ideal.Quotient.mk (normalizedIdeal k) (X 3) ^ 2 -
+      Ideal.Quotient.mk (normalizedIdeal k) (X 1) *
+        Ideal.Quotient.mk (normalizedIdeal k) (X 2) ^ 2 - 1 = 0
+  rw [← map_pow, ← map_pow, ← map_mul, ← map_mul, ← map_sub, ← map_one
+    (Ideal.Quotient.mk (normalizedIdeal k)), ← map_sub]
+  exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (by simp [equation]))
+
+noncomputable def imageCoordinate : Fin 4 → Normalized k :=
+  ![normalizedCoordinate k 0 * normalizedCoordinate k 2,
+    normalizedCoordinate k 0 * normalizedCoordinate k 3,
+    normalizedCoordinate k 1 * normalizedCoordinate k 2,
+    normalizedCoordinate k 1 * normalizedCoordinate k 3]
+
+noncomputable def quadricToNormalized : Quadric k →ₐ[k] Normalized k := by
+  let eval : Coordinates k →ₐ[k] Normalized k := aeval (imageCoordinate k)
+  refine Ideal.Quotient.liftₐ (quadricIdeal k) eval ?_
+  have h : quadricIdeal k ≤ RingHom.ker (eval : Coordinates k →+* Normalized k) := by
+    refine Ideal.span_le.mpr ?_
+    intro r hr
+    simp only [Set.mem_singleton_iff] at hr
+    subst r
+    change eval (X 0 * X 3 - X 1 * X 2) = 0
+    simp [eval, imageCoordinate]
+    ring
+  exact fun r hr => h hr
+
+noncomputable def quadricCoordinate (i : Fin 4) : Quadric k :=
+  Ideal.Quotient.mk _ (X i)
+
+@[simp] theorem quadricToNormalized_coordinate (i : Fin 4) :
+    quadricToNormalized k (quadricCoordinate k i) = imageCoordinate k i := by
+  exact aeval_X (imageCoordinate k) i
+
+theorem normalized_chart_cover :
+    Ideal.span ({normalizedCoordinate k 0, normalizedCoordinate k 1} : Set (Normalized k)) =
+      ⊤ := by
+  rw [Ideal.eq_top_iff_one]
+  rw [← normalized_equation k, equation]
+  exact Ideal.sub_mem _
+    (Ideal.mul_mem_right _ _ (Ideal.subset_span (by simp)))
+    (Ideal.mul_mem_right _ _ (Ideal.subset_span (by simp)))
+
+end CoordinateRings
+
 end MO271362
