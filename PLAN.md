@@ -107,7 +107,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-Nothing.
+**MO 278928 — formalizing the cutoff reciprocal Fourier bound.** Started: 2026-12-04 16:41 UTC. Box ends: 2026-12-05 16:41 UTC. Half-time answer: the reciprocal model has an explicit inverse Fourier integral and the remainder is in both L¹ and L². The main library bridge is compatibility of the integral transform and the L² transform. [Notes](problems/mo-278928/README.md)
 
 Use this form for the one problem in progress:
 
