@@ -45,3 +45,5 @@ It preserves the grading, is the identity on the chain, and commutes with T by s
 [VertexProjective.lean](VertexProjective.lean) checks that the vertex projective splits from the regular module. Evaluation on the first vector of a homogeneous chain maps the vertex projective onto the module spanned by the chain. For a full interval basis this gives the first projective surjection. The next step is to identify its kernel with the tail interval and iterate.
 
 [PathCoordinates.lean](PathCoordinates.lean) checks a path basis for every vertex projective. [IntervalKernel.lean](IntervalKernel.lean) checks that the kernel of evaluation on an interval is exactly the span of the paths beyond its last vertex. Shorter paths cannot cancel after evaluation because their nonzero images occupy distinct vertex grades.
+
+[TailProjective.lean](TailProjective.lean) checks that the evaluation kernel is zero for a full interval and otherwise is the image of the projective at the first omitted vertex. The map is evaluation on the first omitted path. Every longer surviving path factors through that path, so the resulting map onto the kernel is surjective.
