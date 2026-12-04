@@ -3,8 +3,10 @@ import datetime as dt
 import fcntl
 import json
 import os
+from subprocess import CompletedProcess
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Event
 import unittest
 from unittest.mock import patch
 
@@ -22,6 +24,25 @@ def plan(in_progress='Nothing.', parked=''):
 
 
 class QueueScan(unittest.TestCase):
+    def test_explicit_throttle_stops_subsequent_requests_in_the_scan(self):
+        for error in ('HTTP 429', 'HTTP 403: secondary rate limit', 'heavy server load'):
+            with self.subTest(error=error), patch.object(status, 'SCAN_THROTTLED', Event()), patch.object(
+                    status.subprocess, 'run', return_value=CompletedProcess([], 1, '', error)) as run:
+                self.assertIsNone(status.gh('api', 'first'))
+                self.assertIsNone(status.gh('api', 'second'))
+                self.assertEqual(status.fork_heads([{
+                    'number': 1, 'headRepositoryOwner': {'login': 'owner'},
+                    'headRepository': {'name': 'fork'}, 'headRefName': 'branch',
+                }]), {})
+                self.assertEqual(run.call_count, 1)
+
+    def test_gateway_failure_does_not_count_as_explicit_throttling(self):
+        responses = [CompletedProcess([], 1, '', 'HTTP 502'), CompletedProcess([], 0, '[]', '')]
+        with patch.object(status, 'SCAN_THROTTLED', Event()), patch.object(
+                status.subprocess, 'run', side_effect=responses):
+            self.assertIsNone(status.gh('api', 'first', attempts=1))
+            self.assertEqual(status.gh('api', 'second'), [])
+
     def test_collector_failure_returns_a_degraded_status(self):
         for code, output, error in (
             (124, '', 'timed out'),

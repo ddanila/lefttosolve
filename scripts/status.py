@@ -21,6 +21,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from threading import Event
 import time
 from urllib.parse import quote
 
@@ -36,9 +37,14 @@ PR_FIELD_GROUPS = (
 PR_FIELDS = ','.join(dict.fromkeys(','.join(PR_FIELD_GROUPS).split(',')))
 
 
+SCAN_THROTTLED = Event()
+
+
 def gh(*args, attempts=3):
     """Parsed JSON from gh, or None when GitHub does not answer."""
     for attempt in range(attempts):
+        if SCAN_THROTTLED.is_set():
+            return None
         try:
             p = subprocess.run(['gh', *args], capture_output=True, text=True, timeout=90)
         except subprocess.TimeoutExpired:
@@ -48,7 +54,8 @@ def gh(*args, attempts=3):
                 return json.loads(p.stdout)
             except json.JSONDecodeError:
                 pass
-        elif re.search(r'HTTP(?:/\S+)? 429|rate limit|heavy server load', p.stderr, re.I):
+        elif re.search(r'HTTP(?:/\S+)? 429\b|rate limit|heavy server load|retry-after', p.stderr, re.I):
+            SCAN_THROTTLED.set()
             return None
         if attempt + 1 < attempts:
             time.sleep(3*(attempt+1))
@@ -180,6 +187,8 @@ def fork_heads(prs):
     verified = {}
     missing = []
     for repository, refs in groups.items():
+        if SCAN_THROTTLED.is_set():
+            break
         try:
             result = subprocess.run(
                 ['git', 'ls-remote', '--exit-code', f'https://github.com/{repository}.git', *refs],
@@ -545,7 +554,7 @@ def collect():
     merge_list = ('pr', 'list', '--repo', UPSTREAM, '--state', 'merged',
                   '--limit', '100', '--json', 'number,mergedAt,createdAt')
     merged = gh(*merge_list, '--search', f'merged:>={recent_since} sort:updated-desc')
-    if not merged:
+    if merged == []:
         merged = gh(*merge_list, '--search', 'is:merged sort:updated-desc')
     newest = gh('pr', 'list', '--repo', UPSTREAM, '--state', 'all', '--limit', '1', '--json', 'number')
     if merged:
@@ -639,6 +648,7 @@ def collect():
     data['merged_last_24h'] = [dict(number=p['number'], title=p['title'], merged=p['mergedAt']) for p in recent
                                if (at-parse_time(p['mergedAt'])).total_seconds() < 86400]
 
+    data['queue_throttled'] = SCAN_THROTTLED.is_set()
     data['watchers'] = watcher_statuses(at)
     data['do_now'] = do_now(data['open'], health, {w['id'] for w in data['watchers'] if w['running']})
     local = plan_actions(at)
@@ -672,6 +682,8 @@ def show_background(watchers):
 
 
 def show(data, todo_only=False):
+    if data.get('queue_throttled'):
+        print('PR QUEUE: GitHub reported throttling. Use local actions and retry later.')
     health = data['platform']
     print(f'Status at {data["checked_utc"]} UTC\n')
     if not health['reachable']:
@@ -875,7 +887,7 @@ if __name__ == '__main__':
     print(json.dumps(result, indent=2)) if options.json else show(result, options.todo)
     if result.get('do_now'):
         sys.exit(3)
-    if not result['open_reachable'] or result.get('open_unreadable') or any(
+    if result.get('queue_throttled') or not result['open_reachable'] or result.get('open_unreadable') or any(
         pr.get('head_warning') or pr.get('rivals_unreadable') for pr in result['open']
     ):
         sys.exit(2)
