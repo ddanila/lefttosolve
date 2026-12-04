@@ -133,4 +133,95 @@ theorem imageUnit_mul_of_ne (i j k l : Vertex) (hij : i ≤ j) (hkl : k ≤ l) (
     rw [Matrix.single_apply_of_row_ne (fun he => hjk he.symm) l b 1, mul_zero]
   · rw [Matrix.single_apply_of_col_ne i a hjc 1, zero_mul]
 
+abbrev vertexUnit (i : Vertex) : CounterexampleAlgebra K := imageUnit K i i le_rfl
+
+theorem vertexUnit_mul_self (i : Vertex) : vertexUnit K i * vertexUnit K i = vertexUnit K i :=
+  imageUnit_mul K i i i le_rfl le_rfl
+
+theorem vertexUnit_mul_of_ne {i j : Vertex} (h : i ≠ j) :
+    vertexUnit K i * vertexUnit K j = 0 :=
+  imageUnit_mul_of_ne K i i j j le_rfl le_rfl h
+
+theorem sum_vertexUnit : ∑ i : Vertex, vertexUnit K i = 1 := by
+  change (∑ i : Vertex, Ideal.Quotient.mk (vanishing K).asIdeal (unitMatrix K i i le_rfl)) = 1
+  rw [← map_sum, ← map_one (Ideal.Quotient.mk (vanishing K).asIdeal)]
+  congr 1
+  apply Subtype.ext
+  change (∑ i : Vertex, Matrix.single i i (1 : K)) = 1
+  exact Matrix.sum_single_one
+
+def unitOrZero (i j : Vertex) : Tri K :=
+  if h : i ≤ j then unitMatrix K i j h else 0
+
+def pathOrZero (i j : Vertex) : CounterexampleAlgebra K :=
+  if h : Allowed i j then imageUnit K i j h.1 else 0
+
+theorem quotient_unitOrZero (i j : Vertex) :
+    Ideal.Quotient.mkₐ K (vanishing K).asIdeal (unitOrZero K i j) = pathOrZero K i j := by
+  by_cases h : i ≤ j
+  · by_cases ha : Allowed i j
+    · simp [unitOrZero, pathOrZero, h, ha, Ideal.Quotient.mkₐ_eq_mk]
+    · simp only [unitOrZero, pathOrZero, h, ha, dif_pos, Ideal.Quotient.mkₐ_eq_mk]
+      exact (imageUnit_eq_zero_iff K i j h).2 ha
+  · have ha : ¬ Allowed i j := fun ha => h ha.1
+    simp [unitOrZero, pathOrZero, h, ha]
+
+theorem triangular_expansion (A : Tri K) :
+    A = ∑ i : Vertex, ∑ j : Vertex, A.val i j • unitOrZero K i j := by
+  apply Subtype.ext
+  change (triangular K).val A =
+    (triangular K).val (∑ i : Vertex, ∑ j : Vertex, A.val i j • unitOrZero K i j)
+  simp only [map_sum, map_smul]
+  conv_lhs =>
+    change A.val
+    rw [Matrix.matrix_eq_sum_single A.val]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  by_cases h : i ≤ j
+  · change Matrix.single i j (A.val i j) = A.val i j • (unitOrZero K i j).val
+    rw [unitOrZero, dif_pos h]
+    change Matrix.single i j (A.val i j) = A.val i j • Matrix.single i j 1
+    rw [Matrix.smul_single, smul_eq_mul, mul_one]
+  · have hz := A.property i j (lt_of_not_ge h)
+    simp [hz]
+
+theorem path_expansion (a : CounterexampleAlgebra K) :
+    ∃ c : Vertex → Vertex → K,
+      a = ∑ i : Vertex, ∑ j : Vertex, c i j • pathOrZero K i j := by
+  obtain ⟨A, rfl⟩ := Ideal.Quotient.mkₐ_surjective K (vanishing K).asIdeal a
+  refine ⟨A.val, ?_⟩
+  conv_lhs => rw [triangular_expansion K A]
+  simp only [map_sum, map_smul, quotient_unitOrZero]
+
+section RightModule
+
+variable {M : Type*} [AddCommGroup M] [Module (CounterexampleAlgebra K)ᵐᵒᵖ M]
+
+theorem sum_vertex_smul (x : M) :
+    (∑ i : Vertex, MulOpposite.op (vertexUnit K i) • x) = x := by
+  rw [← Finset.sum_smul, ← Finset.op_sum, sum_vertexUnit, MulOpposite.op_one, one_smul]
+
+theorem vertex_smul_project (x : M) (i : Vertex) :
+    MulOpposite.op (vertexUnit K i) • (MulOpposite.op (vertexUnit K i) • x) =
+      MulOpposite.op (vertexUnit K i) • x := by
+  rw [← mul_smul, ← MulOpposite.op_mul, vertexUnit_mul_self]
+
+theorem vertex_smul_orthogonal (x : M) {i j : Vertex} (h : i ≠ j) :
+    MulOpposite.op (vertexUnit K j) • (MulOpposite.op (vertexUnit K i) • x) = 0 := by
+  rw [← mul_smul, ← MulOpposite.op_mul, vertexUnit_mul_of_ne K h, MulOpposite.op_zero, zero_smul]
+
+theorem path_smul_target (x : M) {i j : Vertex} (h : i ≤ j) :
+    MulOpposite.op (vertexUnit K j) • (MulOpposite.op (imageUnit K i j h) • x) =
+      MulOpposite.op (imageUnit K i j h) • x := by
+  rw [← mul_smul, ← MulOpposite.op_mul, imageUnit_mul]
+
+theorem path_smul_source (x : M) {i j : Vertex} (h : i ≤ j) :
+    MulOpposite.op (imageUnit K i j h) • (MulOpposite.op (vertexUnit K i) • x) =
+      MulOpposite.op (imageUnit K i j h) • x := by
+  rw [← mul_smul, ← MulOpposite.op_mul, imageUnit_mul]
+
+end RightModule
+
 end MO300462
