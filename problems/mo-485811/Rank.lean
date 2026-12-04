@@ -448,4 +448,71 @@ theorem polygon_data_connected_without_vertex {V : Type*} {G : SimpleGraph V}
     | tail _ h ih => exact ih.trans (detour h.2)
   exact paths (hlink v X Y)
 
+/-- The boundary adjacency uses only edges lying below the chosen face. -/
+def faceBoundary (r : P → ℕ) (q : P) : SimpleGraph {v : P // r v = 1 ∧ v ≤ q} where
+  Adj v w := v ≠ w ∧ ∃ f : P, r f = 2 ∧ v.val ≤ f ∧ w.val ≤ f ∧ f ≤ q
+  symm := ⟨by
+    rintro v w ⟨hne, f, hf, hv, hw, hq⟩
+    exact ⟨hne.symm, f, hf, hw, hv, hq⟩⟩
+  loopless := ⟨fun _ h => h.1 rfl⟩
+
+theorem face_boundary_neighbor_count (hp : IsAbstractPolytope r d) {q : P} (hq : r q = 3)
+    (hu : ∀ f g : P, r f = 2 → r g = 2 →
+      (∀ v : P, r v = 1 → (v ≤ f ↔ v ≤ g)) → f = g)
+    (v : {v : P // r v = 1 ∧ v ≤ q}) :
+    Nat.card {w // (faceBoundary r q).Adj v w} = 2 := by
+  classical
+  let E := {f : P // v.val < f ∧ f < q}
+  let N := {w // (faceBoundary r q).Adj v w}
+  have rank_edge (f : E) : r f.val = 2 := by
+    have hl := hp.2.2.1 f.property.1
+    have hh := hp.2.2.1 f.property.2
+    have hv := v.property.1
+    omega
+  have other (f : E) :
+      ∃ w : {z : P // r z = 1 ∧ z ≤ f.val}, w ≠ ⟨v.val, v.property.1, f.property.1.le⟩ ∧
+        ∀ x : {z : P // r z = 1 ∧ z ≤ f.val},
+          x ≠ ⟨v.val, v.property.1, f.property.1.le⟩ → x = w := by
+    exact (Nat.card_eq_two_iff' _).mp (edge_has_two_vertices hp (rank_edge f))
+  choose w hw huniq using other
+  let toN (f : E) : N :=
+    ⟨⟨(w f).val, (w f).property.1, (w f).property.2.trans f.property.2.le⟩,
+      (fun he => hw f (Subtype.ext (congrArg (fun t : {z : P // r z = 1 ∧ z ≤ q} => t.val) he.symm))),
+      f.val, rank_edge f, f.property.1.le, (w f).property.2, f.property.2.le⟩
+  have mem_edge (f : E) (x : P) (hx : r x = 1) (hxf : x ≤ f.val) :
+      x = v.val ∨ x = (w f).val := by
+    by_cases h : x = v.val
+    · exact Or.inl h
+    · exact Or.inr (congrArg Subtype.val
+        (huniq f ⟨x, hx, hxf⟩ (fun he => h (congrArg Subtype.val he))))
+  have inj : Function.Injective toN := by
+    intro f g h
+    have hfg : (w f).val = (w g).val :=
+      congrArg (fun x : N => x.val.val) h
+    apply Subtype.ext
+    apply hu _ _ (rank_edge f) (rank_edge g)
+    intro x hx
+    constructor
+    · intro hxf
+      rcases mem_edge f x hx hxf with h | h
+      · exact h.symm ▸ g.property.1.le
+      · exact (h.trans hfg).symm ▸ (w g).property.2
+    · intro hxg
+      rcases mem_edge g x hx hxg with h | h
+      · exact h.symm ▸ f.property.1.le
+      · exact (h.trans hfg.symm).symm ▸ (w f).property.2
+  have surj : Function.Surjective toN := by
+    intro x
+    obtain ⟨hne, f, hf, hvf, hxf, hfq⟩ := x.property
+    have f_lt : v.val < f ∧ f < q := by
+      have hv := v.property.1
+      exact ⟨lt_of_le_of_ne hvf (by intro h; rw [h, hf] at hv; omega),
+        lt_of_le_of_ne hfq (by intro h; rw [h, hq] at hf; omega)⟩
+    refine ⟨⟨f, f_lt⟩, Subtype.ext (Subtype.ext ?_)⟩
+    rcases mem_edge ⟨f, f_lt⟩ x.val.val x.val.property.1 hxf with he | he
+    · exact False.elim (hne (Subtype.ext he.symm))
+    · exact he.symm
+  exact (Nat.card_congr (Equiv.ofBijective toN ⟨inj, surj⟩)).symm.trans
+    (hp.2.2.2.2.1 v.val q v.property.2 (by rw [hq, v.property.1]))
+
 end PolytopeSkeleton
