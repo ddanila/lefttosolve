@@ -364,19 +364,24 @@ def read_watcher(status):
     return info, False
 
 
-def background_filing(info):
+def background_filing(info, locally_checked=False):
     phase = info.get('phase')
-    return phase == 'submitting' or (
-        phase == 'waiting_for_network'
-        and (info.get('reason') or '').startswith('checker accepted;')
+    return (
+        phase == 'submitting'
+        or (locally_checked and phase in ('checking', 'waiting_for_network'))
+        or (phase == 'waiting_for_network'
+            and (info.get('reason') or '').startswith('checker accepted;'))
     )
+
+
+def checked_rows(text):
+    return re.findall(r'^\| *`?([\w.-]+)`? *\|', section(text, 'Checked, not filed'), re.M)
 
 
 def unfiled_actions(text):
     """Checked submissions that have no pull request yet."""
-    rows = re.findall(r'^\| *`?([\w.-]+)`? *\|', section(text, 'Checked, not filed'), re.M)
     actions = []
-    for name in rows:
+    for name in checked_rows(text):
         for kind, directory, option in (('proof', 'proofs', '--proof'),
                                         ('reduction', 'reductions', '--reduction-file')):
             path = Path(directory) / f'{name}.lean'
@@ -385,7 +390,7 @@ def unfiled_actions(text):
                 phase, url = info.get('phase'), info.get('url')
                 if url and phase == 'proof_submitted':
                     detail = f'The watcher recorded {url}. Verify it and move the row to "Waiting on the platform"'
-                elif running and background_filing(info):
+                elif running and background_filing(info, locally_checked=True):
                     # The locked watcher owns retries until filing succeeds or it stops.
                     break
                 elif running:
@@ -640,6 +645,7 @@ def collect():
 
 
 def watcher_statuses(at):
+    checked = set(checked_rows(PLAN.read_text())) if PLAN.exists() else set()
     watchers = []
     for status in sorted(ROOT.glob('.oma/watch/*/status.json')):
         info, alive = read_watcher(status)
@@ -648,14 +654,16 @@ def watcher_statuses(at):
         updated = age(info['updated_utc'], at)+' ago' if info.get('updated_utc') else 'unknown'
         watchers.append(dict(id=info.get('id', status.parent.name), phase=info['phase'],
                              running=alive, updated=updated, reason=info.get('reason'),
-                             url=info.get('url')))
+                             url=info.get('url'),
+                             background_filing=background_filing(info, status.parent.name in checked)))
     return watchers
 
 
 def show_background(watchers):
     for watcher in watchers:
-        if watcher['running'] and background_filing(watcher):
-            print(f"BACKGROUND: {watcher['id']} filing watcher: {watcher.get('reason') or 'submitting'}")
+        if watcher['running'] and watcher.get('background_filing'):
+            detail = watcher.get('reason') or watcher['phase'].replace('_', ' ')
+            print(f"BACKGROUND: {watcher['id']} filing watcher: {detail}")
 
 
 def show(data, todo_only=False):

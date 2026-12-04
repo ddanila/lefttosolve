@@ -184,6 +184,17 @@ class Unfiled(unittest.TestCase):
         }))
         self.assertFalse(status.background_filing({'phase': 'waiting_for_reduction'}))
 
+    def test_checked_rows_with_a_live_network_wait_do_not_require_filing_again(self):
+        proof = sorted(status.ROOT.glob('proofs/*.lean'))[0].stem
+        text = plan()+f'\n## Checked, not filed\n\n| `{proof}` | x |\n'
+        for phase in ('checking', 'waiting_for_network'):
+            with self.subTest(phase=phase):
+                info = {'phase': phase}
+                with patch.object(status, 'read_watcher', return_value=(info, True)):
+                    self.assertEqual(status.unfiled_actions(text), [])
+                with patch.object(status, 'read_watcher', return_value=(info, False)):
+                    self.assertTrue(status.unfiled_actions(text)[0].startswith(f'FILE NOW {proof}'))
+
     def test_staged_file_with_a_missing_watcher_is_reported(self):
         text = ('## Waiting on the platform\n\nStaged submissions whose watchers file them at the merge.\n'
                 '| Problem | Staged file | Waiting for |\n'
