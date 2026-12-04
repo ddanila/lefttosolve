@@ -83,6 +83,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
+| `Green14.W_3_19.R3.H4.R1.H1.R1` | [Class 1 split](reductions/Green14.W_3_19.R3.H4.R1.H1.R1.lean) | Class 1 on upstream main | The three reductions and six certificates passed the official checker. The root reduction filing watcher is active. The dependent reductions and proofs await its merge. |
 
 ## In progress
 
