@@ -94,7 +94,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `mo-271362` | [Disproof](proofs/mo-271362.lean) | Merged statement #149433 | Official checker accepted the doubled-quadric disproof on checker tree `ee0fcd9e`. Filing through the watcher. |
+| `mo-271362` | [Disproof](proofs/mo-271362.lean) | Merged statement #149433 | The official checker accepted on tools tree `ee0fcd9e`. The watcher pushed fork head `3da75736d0`, received HTTP 502 on PR creation at 10:26:44 UTC, and found no matching PR on its immediate lookup. The live watcher owns reconciliation and retries. |
 
 ## In progress
 
