@@ -65,4 +65,101 @@ theorem chart_products_basicOpen {R : Type*} [CommRing R] (a b c d f : R)
         (p.asIdeal.mul_mem_right _ hb))
     · exact Or.inl ⟨ha, hn⟩
 
+noncomputable def quadricOrigin : Quadric ℚ →+* ℚ :=
+  origin.toRingHom.comp quadricToAmbient.toRingHom
+
+noncomputable def vertexIdeal : Ideal (Quadric ℚ) := RingHom.ker quadricOrigin
+
+instance vertexIdeal_isPrime : vertexIdeal.IsPrime := RingHom.ker_isPrime _
+
+abbrev QuadricLocal := Localization.AtPrime vertexIdeal
+
+noncomputable def localQuadricToAmbient : QuadricLocal →+* AmbientLocal :=
+  IsLocalization.lift (M := vertexIdeal.primeCompl)
+    (g := (algebraMap Ambient AmbientLocal).comp quadricToAmbient.toRingHom) fun s => by
+      have hs : quadricToAmbient s.val ∈ originIdeal.primeCompl := s.property
+      exact IsLocalization.map_units AmbientLocal ⟨_, hs⟩
+
+@[simp] theorem localQuadricToAmbient_algebraMap (a : Quadric ℚ) :
+    localQuadricToAmbient (algebraMap (Quadric ℚ) QuadricLocal a) =
+      algebraMap Ambient AmbientLocal (quadricToAmbient a) :=
+  IsLocalization.lift_eq _ a
+
+theorem localScale_quadricToAmbient :
+    localScale.comp localQuadricToAmbient = localQuadricToAmbient := by
+  apply IsLocalization.ringHom_ext vertexIdeal.primeCompl
+  apply RingHom.ext
+  intro a
+  change localScale (localQuadricToAmbient (algebraMap (Quadric ℚ) QuadricLocal a)) =
+    localQuadricToAmbient (algebraMap (Quadric ℚ) QuadricLocal a)
+  rw [localQuadricToAmbient_algebraMap, localScale_algebraMap]
+  exact congrArg (algebraMap Ambient AmbientLocal)
+    (congrArg (fun φ : Quadric ℚ →ₐ[ℚ] Ambient => φ a) scale_quadricToAmbient)
+
+open AlgebraicGeometry
+
+noncomputable def localOverlap : (Spec (CommRingCat.of QuadricLocal)).Opens :=
+  PrimeSpectrum.basicOpen (algebraMap (Quadric ℚ) QuadricLocal (quadricChartB ℚ)) ⊔
+    PrimeSpectrum.basicOpen (algebraMap (Quadric ℚ) QuadricLocal (quadricChartA ℚ))
+
+theorem localOverlap_isAffine : IsAffineOpen localOverlap := by
+  let f := Spec.map (CommRingCat.ofHom (R := Quadric ℚ) (S := QuadricLocal)
+    (algebraMap (Quadric ℚ) QuadricLocal))
+  have h := (overlap_isAffine ℚ).preimage f
+  let A : (Spec (CommRingCat.of (Quadric ℚ))).Opens := PrimeSpectrum.basicOpen (quadricChartA ℚ)
+  let B : (Spec (CommRingCat.of (Quadric ℚ))).Opens := PrimeSpectrum.basicOpen (quadricChartB ℚ)
+  change IsAffineOpen (f ⁻¹ᵁ (B ⊔ A)) at h
+  rw [Scheme.Hom.preimage_sup] at h
+  exact h
+
+theorem preimage_localOverlap :
+    Spec.map (CommRingCat.ofHom (R := QuadricLocal) (S := AmbientLocal) localQuadricToAmbient) ⁻¹ᵁ localOverlap =
+      PrimeSpectrum.basicOpen (algebraMap Ambient AmbientLocal divisorEquation) := by
+  let f := Spec.map (CommRingCat.ofHom (R := QuadricLocal) (S := AmbientLocal) localQuadricToAmbient)
+  let A : (Spec (CommRingCat.of QuadricLocal)).Opens :=
+    PrimeSpectrum.basicOpen (algebraMap (Quadric ℚ) QuadricLocal (quadricChartA ℚ))
+  let B : (Spec (CommRingCat.of QuadricLocal)).Opens :=
+    PrimeSpectrum.basicOpen (algebraMap (Quadric ℚ) QuadricLocal (quadricChartB ℚ))
+  change f ⁻¹ᵁ (B ⊔ A) = _
+  rw [Scheme.Hom.preimage_sup, sup_comm]
+  change PrimeSpectrum.basicOpen (localQuadricToAmbient
+      (algebraMap (Quadric ℚ) QuadricLocal (quadricChartA ℚ))) ⊔
+    PrimeSpectrum.basicOpen (localQuadricToAmbient
+      (algebraMap (Quadric ℚ) QuadricLocal (quadricChartB ℚ))) = _
+  simp only [localQuadricToAmbient_algebraMap, quadricChartA_ambient, quadricChartB_ambient, map_mul]
+  apply chart_products_basicOpen
+    (algebraMap Ambient AmbientLocal (X 0))
+    (algebraMap Ambient AmbientLocal (X 1))
+    (algebraMap Ambient AmbientLocal (X 2))
+    (algebraMap Ambient AmbientLocal (X 3))
+  simp [divisorEquation]
+
+theorem localOverlap_ne_basicOpen (g : QuadricLocal) :
+    localOverlap ≠ PrimeSpectrum.basicOpen g := by
+  intro hg
+  have he := preimage_localOverlap
+  rw [hg, SpecMap_preimage_basicOpen] at he
+  change PrimeSpectrum.basicOpen (localQuadricToAmbient g) =
+    PrimeSpectrum.basicOpen (algebraMap Ambient AmbientLocal divisorEquation) at he
+  apply local_fixed_not_same_radical (localQuadricToAmbient g)
+    (RingHom.congr_fun localScale_quadricToAmbient g)
+  apply le_antisymm <;> apply Ideal.radical_le_radical_iff.mpr <;>
+    rw [Ideal.span_singleton_le_iff_mem]
+  · exact (PrimeSpectrum.basicOpen_le_basicOpen_iff _ _).mp he.ge
+  · exact (PrimeSpectrum.basicOpen_le_basicOpen_iff _ _).mp he.le
+
+theorem localOverlap_nonempty :
+    (localOverlap : Set (Spec (CommRingCat.of QuadricLocal))).Nonempty := by
+  by_contra h
+  apply localOverlap_ne_basicOpen 0
+  rw [PrimeSpectrum.basicOpen_zero]
+  exact SetLike.coe_injective (Set.not_nonempty_iff_eq_empty.mp h)
+
+theorem localOverlap_not_principal :
+    ¬ ∃ f : Γ(Spec (CommRingCat.of QuadricLocal), ⊤),
+      (Spec (CommRingCat.of QuadricLocal)).basicOpen f = localOverlap := by
+  rintro ⟨f, hf⟩
+  rw [basicOpen_eq_of_affine'] at hf
+  exact localOverlap_ne_basicOpen _ hf.symm
+
 end MO271362
