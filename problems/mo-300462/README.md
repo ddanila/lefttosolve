@@ -33,3 +33,5 @@ The screen reproduced the source example's pair (4,5), then found the present pa
 For the interval classification, use the vertex-idempotent grading of a right module and let T act by the sum of the arrows, so T raises degree by one and is nilpotent. Choose a homogeneous vector v in a longest chain of length ℓ. A linear functional λ supported in its final degree with λ(T^(ℓ−1)v)=1 gives the projection
 `x ↦ ∑ⱼ λ(T^(ℓ−1−j)x) T^j v`, summed for 0 ≤ j < ℓ.
 It preserves the grading, is the identity on the chain, and commutes with T by shifting the sum and using T^ℓ=0. Thus the chain is a module summand, and induction on dimension splits the remaining module into intervals.
+
+[Arrow.lean](Arrow.lean) checks that the nth power of the sum of the arrows is represented by the nth matrix superdiagonal. Its cube vanishes. Sandwiching a power between two vertex idempotents isolates the corresponding path and shows that a homogeneous vector shifts by exactly n grades when its image is nonzero. A linear map that intertwines the vertex projections and the arrow action therefore intertwines the full algebra action.
