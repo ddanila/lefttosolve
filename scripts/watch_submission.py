@@ -714,6 +714,7 @@ class Watcher:
                 if self.await_statement(old['url'], deadline):
                     self.monitor(old['url'], deadline)
                 return
+        self.save('waiting_for_network')
         while time.time() < deadline:
             if not self.fetch():
                 self.save('waiting_for_network')

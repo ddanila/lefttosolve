@@ -184,6 +184,15 @@ class Unfiled(unittest.TestCase):
         }))
         self.assertFalse(status.background_filing({'phase': 'waiting_for_reduction'}))
 
+    def test_staged_file_with_a_missing_watcher_is_reported(self):
+        text = ('## Waiting on the platform\n\nStaged submissions whose watchers file them at the merge.\n'
+                '| Problem | Staged file | Waiting for |\n'
+                '| A5 | [Accepted locally](proofs/oeis-a5.lean) | Statement |\n')
+        with patch.object(status, 'read_watcher', return_value=({}, False)):
+            self.assertIn('restore its filing watcher', status.staged_actions(text)[0])
+        with patch.object(status, 'read_watcher', return_value=({'phase': 'waiting_for_statement'}, True)):
+            self.assertEqual(status.staged_actions(text), [])
+
     def test_only_a_live_watcher_holding_the_lock_is_described_as_running(self):
         with TemporaryDirectory() as tmp, patch.object(status, 'ROOT', Path(tmp)):
             path = Path(tmp)/'proofs'/'sample.lean'

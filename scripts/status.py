@@ -345,18 +345,15 @@ FAST_LANE_MINUTES = 60
 
 
 def read_watcher(status):
-    """Read the recorded state and check that its process still holds the watcher lock."""
+    """Read the recorded state and check whether a process holds the watcher lock."""
     try:
         info = json.loads(status.read_text())
     except (OSError, ValueError):
         return {}, False
     if not isinstance(info, dict):
         return {}, False
-    pid = info.get('pid')
-    if type(pid) is not int or pid <= 0:
-        return info, False
+    # A replacement may hold the lock while the status still names its predecessor.
     try:
-        os.kill(pid, 0)
         with status.with_name('lock').open() as lock:
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -422,9 +419,26 @@ def unboxed_actions(text, work, hours=3):
     return actions
 
 
+def staged_actions(text):
+    """Report staged files whose prerequisite watcher needs attention."""
+    staged = section(text, 'Waiting on the platform').partition('Staged submissions whose watchers')[2]
+    actions = []
+    for path in re.findall(r'\]\(((?:proofs|reductions)/[\w.-]+\.lean)\)', staged):
+        name = Path(path).stem
+        info, running = read_watcher(ROOT/'.oma'/'watch'/name/'status.json')
+        phase, url = info.get('phase'), info.get('url')
+        if url and phase == 'proof_submitted':
+            actions.append(f'STAGED {name}: verify the recorded PR {url} and update PLAN.md')
+        elif not running and phase in UNCERTAIN:
+            actions.append(f'STAGED {name}: reconcile the recorded fork branch with upstream before restarting')
+        elif not running:
+            actions.append(f'STAGED {name}: verify the prerequisite and restore its filing watcher')
+    return actions
+
+
 def plan_actions(at):
     text = PLAN.read_text() if PLAN.exists() else ''
-    return unfiled_actions(text)+box_actions(text, at)+parked_actions(text)+unboxed_actions(text, recent_work())
+    return unfiled_actions(text)+staged_actions(text)+box_actions(text, at)+parked_actions(text)+unboxed_actions(text, recent_work())
 
 
 def find_rivals(pr, others, me):
