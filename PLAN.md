@@ -90,7 +90,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `mo-239503` | [Checked disproof](proofs/mo-239503.lean) | [Merged statement #148326](https://github.com/lefttosolve2/open-math-agents/pull/148326) | Official checker accepted blob `c2d5c4d803` at 08:04 UTC with standard axioms. The watcher is active. |
+| `mo-239503` | [Checked disproof](proofs/mo-239503.lean) | [Merged statement #148326](https://github.com/lefttosolve2/open-math-agents/pull/148326) | Official checker accepted blob `c2d5c4d803` at 08:04 UTC with standard axioms. The live watcher received HTTP 500 on its first creation attempt at 08:07 UTC. The subsequent exact branch lookup returned no PR. The watcher retains the pushed head and owns retries. |
 | `mo-144585` | [Checked proof](proofs/mo-144585.lean) | [Merged statement #146010](https://github.com/lefttosolve2/open-math-agents/pull/146010) | Official checker accepted blob `9398a5f0ac` at 06:25 UTC. The filing watcher is active. |
 
 ## In progress
