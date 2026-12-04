@@ -136,6 +136,7 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 
 | Problem | Evidence |
 | --- | --- |
+| MO 484262 | @faddat filed exact-path [receipt #29268](https://lefttosolve.com/r/29268) while the local proof was being checked. Our independent [disproof](problems/mo-484262/Trajectories.lean) passed the stock checker with blob `543ddbdb63`. The competing proof blob was unavailable for a length comparison. Track the existing receipt through verdict and landing. |
 | MO 368169 | @xor2k opened [proof #193868](https://github.com/lefttosolve2/open-math-agents/pull/193868) against main. Verified head `bcefde7bf7` changes the exact proof path. Our independent [proof](problems/mo-368169/Charts.lean) passed the stock checker with blob `f5227ea499`. Track the open PR through verdict and landing. |
 | MO 26166 | @faddat has [exact-path receipt #27287](https://lefttosolve.com/r/27287). The [alternate proof](problems/mo-26166/Proof.lean) passed the official checker and counts 7,738 characters. Compare after the queued proof lands. The landed proof must count at least 8,146 characters for the alternate to qualify. |
 | MO 228385, MO 97782 | The newly merged statements concern order statistics on finite Markov paths and first-return winding probabilities. Exact-path site receipts [#27073](https://lefttosolve.com/r/27073) and [#27074](https://lefttosolve.com/r/27074) from @bigdegenenergy are pending. |
