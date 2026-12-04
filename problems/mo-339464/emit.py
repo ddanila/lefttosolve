@@ -118,14 +118,15 @@ private theorem cover{n} (G : SimpleGraph (Fin {n})) :
         it=iter(rows)
         for mask in reps:
             if mask == (1<<(n*(n-1)//2))-1:
-                entries.append('⟨0,0,0,0,0,0⟩')
+                entries.append('⟨0,0,0,0,0,0,0⟩')
                 continue
             u,v,added,contracted=next(it)
             j,p=unpack(n,added)
             k,q=unpack(n-1,contracted)
             inv = [q.index(i) for i in range(n-1)]
             contractedMap = [inv[u if i==v else i-(i>v)] for i in range(n)]
-            entries.append(f'⟨{u},{v},{j},{k},{pack(p)},{pack(contractedMap)}⟩')
+            section = [contractedMap.index(i) for i in range(n-1)]
+            entries.append(f'⟨{u},{v},{j},{k},{pack(p)},{pack(contractedMap)},{pack(section)}⟩')
         assert next(it,None) is None
         array(f'rows{n}', 'CertificateRow', entries)
         print(f'''private def row{n} (i : Fin {b}) : CertificateRow := arrayAt rows{n} i.val

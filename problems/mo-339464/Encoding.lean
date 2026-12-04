@@ -144,15 +144,6 @@ private noncomputable def isoOfCheck {n : ℕ} (G H : SimpleGraph (Fin n)) (code
   { toEquiv := Equiv.ofBijective _ (Finite.injective_iff_bijective.mp hinj)
     map_rel_iff' := fun {i j} => hadj i j }
 
-theorem extension_of_check {n : ℕ} (old incident target code : ℕ)
-    (hinj : Function.Injective (permImage (n + 1) code))
-    (hadj : ∀ i j, extendBit old incident (permImage (n + 1) code i)
-      (permImage (n + 1) code j) = maskAdj target i j) :
-    Nonempty (extendGraph (graph (decodeEdges n old)) (fun v => incident.testBit v.val) ≃g
-      graph (decodeEdges (n + 1) target)) := by
-  refine ⟨(isoOfCheck _ _ code hinj (fun i j => ?_)).symm⟩
-  rw [← extendBit_iff, ← maskAdj_iff, hadj]
-
 theorem mask_iso_of_check {n : ℕ} (src target code : ℕ)
     (hinj : Function.Injective (permImage n code))
     (hadj : ∀ i j, maskAdj src (permImage n code i) (permImage n code j) = maskAdj target i j) :
@@ -250,8 +241,8 @@ theorem classCount_eq_table {n b : ℕ} (mask : Fin b → ℕ) (value : Fin b �
     exact ⟨decodeEdges n (mask i), Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩, hi⟩
 
 def ExtensionCheck (n old incident target code : ℕ) : Prop :=
-  (∀ i j : Fin (n + 1), permImage (n + 1) code i = permImage (n + 1) code j → i = j) ∧
-  ∀ i j : Fin (n + 1), extendBit old incident (permImage (n + 1) code i)
+  (∀ i j : Fin (n + 1), i < j → permImage (n + 1) code i ≠ permImage (n + 1) code j) ∧
+  ∀ i j : Fin (n + 1), i < j → extendBit old incident (permImage (n + 1) code i)
     (permImage (n + 1) code j) = maskAdj target i j
 
 instance (n old incident target code : ℕ) : Decidable (ExtensionCheck n old incident target code) := by
@@ -261,8 +252,24 @@ instance (n old incident target code : ℕ) : Decidable (ExtensionCheck n old in
 theorem extension_of_certificate {n old incident target code : ℕ}
     (h : ExtensionCheck n old incident target code) :
     Nonempty (extendGraph (graph (decodeEdges n old)) (fun v => incident.testBit v.val) ≃g
-      graph (decodeEdges (n + 1) target)) :=
-  extension_of_check old incident target code (fun _ _ => h.1 _ _) h.2
+      graph (decodeEdges (n + 1) target)) := by
+  have inj : Function.Injective (permImage (n + 1) code) := by
+    intro i j he
+    rcases lt_trichotomy i j with hij | hij | hij
+    · exact (h.1 _ _ hij he).elim
+    · exact hij
+    · exact (h.1 _ _ hij he.symm).elim
+  refine ⟨(isoOfCheck _ _ code inj (fun i j => ?_)).symm⟩
+  have forward (i j : Fin (n + 1)) (hij : i < j) :
+      (extendGraph (graph (decodeEdges n old)) (fun v => incident.testBit v.val)).Adj
+        (permImage (n + 1) code i) (permImage (n + 1) code j) ↔
+      (graph (decodeEdges (n + 1) target)).Adj i j := by
+    rw [← extendBit_iff, ← maskAdj_iff, h.2 _ _ hij]
+  rcases lt_trichotomy i j with hij | rfl | hij
+  · exact forward i j hij
+  · simp
+  · exact ⟨fun ha => ((forward j i hij).mp ha.symm).symm,
+      fun ha => ((forward j i hij).mpr ha.symm).symm⟩
 
 /-- A row of a coefficient certificate refers to two representatives. -/
 structure CertificateRow where
@@ -272,6 +279,7 @@ structure CertificateRow where
   contracted : ℕ
   permutation : ℕ
   quotient : ℕ
+  sectionCode : ℕ
   deriving Inhabited
 
 def arrayAt {α : Type*} [Inhabited α] (block : Array (Array α)) (i : ℕ) : α :=
@@ -292,6 +300,7 @@ def certificateCheck {n a b : ℕ} [NeZero n] [NeZero a] [NeZero b]
   let k := certificateIndex a row.contracted
   let p := permImage (n + 1) row.permutation
   let q := quotientImage n row.quotient
+  let lift := quotientImage (n + 1) row.sectionCode
   if u = v then
     decodeEdges (n + 1) (next i) = possibleEdges (n + 1) ∧ nextValue i = completeLinear (n + 1)
   else
@@ -299,11 +308,13 @@ def certificateCheck {n a b : ℕ} [NeZero n] [NeZero a] [NeZero b]
     nextValue i = nextValue j + prevValue k ∧
     (∀ x y, p x = p y → x = y) ∧
     (∀ x y, addBit (next i) u v (p x) (p y) = maskAdj (next j) x y) ∧
-    (∀ x, ∃ y, q y = x) ∧
+    (∀ x, q (lift x) = x) ∧
     (∀ x y, q x = q y → x = y ∨ (x = u ∧ y = v) ∨ (x = v ∧ y = u)) ∧ q u = q v ∧
     (∀ x y, maskAdj (next i) x y → maskAdj (prev k) (q x) (q y)) ∧
     (∀ x y, maskAdj (prev k) x y →
-      ∃ s t, maskAdj (next i) s t ∧ q s = x ∧ q t = y)
+      maskAdj (next i) (lift x) (lift y) ∨
+      (q v = x ∧ maskAdj (next i) v (lift y)) ∨
+      (q v = y ∧ maskAdj (next i) (lift x) v))
 
 instance {n a b : ℕ} [NeZero n] [NeZero a] [NeZero b]
     (prev : Fin a → ℕ) (next : Fin b → ℕ) (prevValue : Fin a → ℤ) (nextValue : Fin b → ℤ)
@@ -323,9 +334,14 @@ theorem verify_checked_level {n a b : ℕ} [NeZero n] [NeZero a] [NeZero b]
   dsimp only [certificateCheck] at h
   split at h
   · exact Or.inl h
-  · rcases h with ⟨hlt, hcard, hval, hinj, hadd, hsurj, hcollapse, huveq, hpush, hpull⟩
-    exact Or.inr ⟨_, _, hcard,
-      recurrence_of_check _ _ _ _ _ hlt (fun _ _ => hinj _ _) hadd hsurj hcollapse huveq hpush hpull,
-      hval⟩
+  · rcases h with ⟨hlt, hcard, hval, hinj, hadd, hsection, hcollapse, huveq, hpush, hpull⟩
+    refine Or.inr ⟨_, _, hcard,
+      recurrence_of_check _ _ _ _ _ hlt (fun _ _ => hinj _ _) hadd (fun x => ⟨_, hsection x⟩)
+        hcollapse huveq hpush ?_, hval⟩
+    intro x y hxy
+    rcases hpull x y hxy with h | ⟨he, h⟩ | ⟨he, h⟩
+    · exact ⟨_, _, h, hsection x, hsection y⟩
+    · exact ⟨_, _, h, he, hsection y⟩
+    · exact ⟨_, _, h, hsection x, he⟩
 
 end MO339464
