@@ -543,6 +543,8 @@ Evidence: PLAN.md at `69a0ce9d..` on 2026-12-03; upstream pull requests #186323,
 
 - A live status scan expires after 55 seconds by default. If it times out, exits unsuccessfully, or returns unreadable data, the status report still lists local actions and live watcher ownership. An unreadable rival search suppresses the refresh prompt for that PR. Retry status on the normal schedule while the filing watcher handles its own retries.
 
+- For MO 464148, the file contents endpoint returned HTTP 429 while the Git database endpoints responded. Once those reads are available, follow the current main ref to the commit's root tree, then read the individual statement and proof trees. Verify the statement blob, proof path and checker trees at that single commit. Check the truncation flag before relying on an absent entry.
+
 - Compare Git blobs byte for byte when validating a prerequisite. MO 210266 had a CRLF on its last line. Text-mode subprocess capture normalized it and falsely flagged the statement as changed. The watcher reads prerequisite blobs in binary mode.
 
 - Run `python3 scripts/status.py --local-only` for immediate actions. The local check also prints BACKGROUND for locked filing watchers, including when a live scan times out. These watchers own retries. A checked PLAN.md row also stays in the background while its live watcher refreshes upstream or reruns the checker. Continue screened proof work with verified inputs or screen new leads from local sources. Record the checks that need fresh GitHub data.
