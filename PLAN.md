@@ -116,7 +116,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-Nothing.
+**MO 481653 — half-degree factors and the even-subsequence probability.** Started: 2026-12-04 20:49 UTC. Box ends: 2026-12-05 20:49 UTC. Exact statement verified at `243d02fa71`. The component parity obstruction and odd-subsequence probability are Lean-checked. [Notes](problems/mo-481653/README.md)
 
 Use this form for the one problem in progress:
 
