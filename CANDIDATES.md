@@ -24,6 +24,7 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| MO 449548 | Open batch PR #190836 contains `proofs/mo-449548.lean`. [Competing proof](https://github.com/lefttosolve2/open-math-agents/pull/190836) · [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/146191) |
 | arXiv 2302.03344 | Open PR #190798 changes the exact proof path, with blob `16ab61c2dc`. [Competing proof](https://github.com/lefttosolve2/open-math-agents/pull/190798) · [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/146313) |
 | A207118 | Upstream main contains the exact proof at blob `8755b78db7`. The statement covers the even and odd array-count polynomials and the generating function. [Merged proof](https://github.com/lefttosolve2/open-math-agents/pull/146173) |
 | A293659 R1.H1 | Upstream main contains the exact proof at blob `b5e51e6d57`. [Merged proof](https://github.com/lefttosolve2/open-math-agents/pull/146262) |
