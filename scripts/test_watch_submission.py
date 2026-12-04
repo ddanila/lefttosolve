@@ -101,6 +101,13 @@ class SubmissionRecovery(unittest.TestCase):
         ])
         self.assertEqual(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', pause=0), 77)
 
+    def test_gateway_backoff_increases_and_is_bounded(self):
+        from unittest.mock import patch
+        watcher = self.creating([(0, '[]'), (1, 'HTTP 502')] * 4 + [(0, '[]')])
+        with patch('watch_submission.random.uniform', return_value=1), patch('watch_submission.time.sleep') as sleep:
+            watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', attempts=4)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [600, 1200, 1800, 1800])
+
     def test_creation_gives_up_after_the_last_attempt(self):
         watcher = self.creating([(0, '[]'), (1, 'HTTP 502')]*2+[(0, '[]')])
         self.assertIsNone(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', attempts=2, pause=0))

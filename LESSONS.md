@@ -524,7 +524,7 @@ Recorded 2026-12-03 at 07:30 UTC by a review on the second machine.
 
 1. **`watch_submission.py` retries creation** for an hour, alternating the REST and GraphQL routes, and checks before each attempt whether the pull request already exists. GitHub refuses a second pull request for the same head branch, so a retry cannot file twice.
 2. **PLAN.md has a "Checked, not filed" table**, and `status.py --todo` puts every row at the top of DO NOW as FILE NOW with the command.
-3. **File before starting the next lead.** A burst of quick proofs is worth nothing until each has a number.
+3. **Hand off before starting the next lead.** A live filing watcher owns retries while proof work continues. On 4 December, MO 252660 hit a repository-level 429, then repeated 502s. GitHub created [#188836](https://github.com/lefttosolve2/open-math-agents/pull/188836) three seconds before the client logged a 502. Only a verified PR counts as filed.
 4. **The fast lane is written down**: a proof against a merged statement may skip the "In progress" entry for one hour.
 
 Evidence: PLAN.md at `69a0ce9d..` on 2026-12-03; upstream pull requests #186323, #186332 and #186335 (created 06:54 to 06:58 UTC); `git log --since=2026-12-02T16:00 -- proofs`.

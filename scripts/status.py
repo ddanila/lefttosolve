@@ -633,6 +633,9 @@ def show(data, todo_only=False):
     head_warnings = [pr for pr in data.get('open', []) if pr.get('head_warning')]
     for pr in head_warnings:
         print(f'PR QUEUE: #{pr["number"]} {pr["head_warning"]}.')
+    for watcher in data.get('watchers', []):
+        if watcher['running'] and watcher['phase'] == 'submitting':
+            print(f"BACKGROUND: {watcher['id']} filing watcher: {watcher.get('reason') or 'submitting'}")
     actions = data.get('do_now', [])
     if actions:
         print(f'DO NOW ({len(actions)}): these come before any proof work')
