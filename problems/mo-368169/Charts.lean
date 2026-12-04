@@ -1,7 +1,7 @@
 import OMAStatements.S_mo_368169
 
 namespace OMA.S_mo_368169
-open scoped Topology
+open scoped Topology Matrix
 
 /-- A continuous map with continuous local sections induces the quotient topology. -/
 theorem coinduced_eq_of_local_sections {X Y : Type*} [TopologicalSpace X]
@@ -133,5 +133,153 @@ theorem continuous_columnSpace {F : Type*} [Field F] {n k : ℕ} :
   dsimp only [q]
   rw [MvPolynomial.comp_aeval_apply]
   simp only [MvPolynomial.aeval_eq_eval, eval_minorPolynomial]
+
+/-- Normalize a frame by making the selected rows the identity matrix. -/
+noncomputable def normalizedMatrix {F : Type*} [Field F] {n k : ℕ}
+    (A : Matrix (Fin n) (Fin k) F) (e : Fin k → Fin n) : Matrix (Fin n) (Fin k) F :=
+  A * (A.submatrix e id)⁻¹
+
+theorem normalizedMatrix_submatrix {F : Type*} [Field F] {n k : ℕ}
+    (A : Matrix (Fin n) (Fin k) F) (e : Fin k → Fin n)
+    (h : (A.submatrix e id).det ≠ 0) : (normalizedMatrix A e).submatrix e id = 1 := by
+  rw [normalizedMatrix, Matrix.submatrix_mul _ _ e id id Function.bijective_id]
+  exact Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr h)
+
+theorem normalizedMatrix_span {F : Type*} [Field F] {n k : ℕ}
+    (A : Matrix (Fin n) (Fin k) F) (e : Fin k → Fin n)
+    (h : (A.submatrix e id).det ≠ 0) :
+    Submodule.span F (Set.range (normalizedMatrix A e).col) =
+      Submodule.span F (Set.range A.col) := by
+  rw [← Matrix.range_mulVecLin, ← Matrix.range_mulVecLin, normalizedMatrix, Matrix.mulVecLin_mul]
+  apply LinearMap.range_comp_of_range_eq_top
+  apply LinearMap.range_eq_top.mpr
+  intro x
+  refine ⟨(A.submatrix e id).mulVec x, ?_⟩
+  change (A.submatrix e id)⁻¹ *ᵥ ((A.submatrix e id) *ᵥ x) = x
+  rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr h), Matrix.one_mulVec]
+
+/-- Row replacement computes the numerator of an entry of the normalized frame. -/
+theorem normalizedMatrix_apply {F : Type*} [Field F] {n k : ℕ}
+    (A : Matrix (Fin n) (Fin k) F) (e : Fin k → Fin n)
+    (h : (A.submatrix e id).det ≠ 0) (i : Fin n) (j : Fin k) :
+    normalizedMatrix A e i j =
+      ((A.submatrix e id).updateRow j (A i)).det / (A.submatrix e id).det := by
+  let B := A.submatrix e id
+  have hh := congrFun (Matrix.det_smul_inv_vecMul_eq_cramer_transpose B (A i)
+    (isUnit_iff_ne_zero.mpr h)) j
+  change B.det * (A i ᵥ* B⁻¹) j = B.transpose.cramer (A i) j at hh
+  rw [Matrix.cramer_transpose_apply] at hh
+  apply (eq_div_iff h).mpr
+  change (A i ᵥ* B⁻¹) j * B.det = _
+  rwa [mul_comm]
+
+/-- The determinant of any ordered list of rows, as a linear form on wedges. -/
+noncomputable def rowDetForm (F : Type*) [Field F] {n k : ℕ} (e : Fin k → Fin n) :
+    Module.Dual F (⋀[F]^k (Fin n → F)) :=
+  exteriorPower.pairingDual F (Fin n → F) k
+    (exteriorPower.ιMulti F k (fun j => (Pi.basisFun F (Fin n)).coord (e j)))
+
+theorem rowDetForm_columns {F : Type*} [Field F] {n k : ℕ}
+    (A : Matrix (Fin n) (Fin k) F) (e : Fin k → Fin n) :
+    rowDetForm F e (exteriorPower.ιMulti F k A.col) = (A.submatrix e id).det := by
+  rw [rowDetForm, exteriorPower.pairingDual_ιMulti_ιMulti, ← Matrix.det_transpose]
+  congr 1
+
+theorem rowDetForm_update_columns {F : Type*} [Field F] {n k : ℕ}
+    (A : Matrix (Fin n) (Fin k) F) (e : Fin k → Fin n) (i : Fin n) (j : Fin k) :
+    rowDetForm F (Function.update e j i) (exteriorPower.ιMulti F k A.col) =
+      ((A.submatrix e id).updateRow j (A i)).det := by
+  rw [rowDetForm_columns]
+  congr 1
+  ext u v
+  by_cases hu : u = j
+  · subst u
+    simp [Matrix.updateRow_apply]
+  · simp [Matrix.updateRow_apply, hu]
+
+/-- The nonzero minor of a projective representative supplies a frame of the same plane. -/
+theorem exists_normalized_frame {F : Type*} [Field F] {n k : ℕ}
+    (W : Grassmannian F n k) (e : Fin k → Fin n)
+    (h : rowDetForm F e (plucker W).rep ≠ 0) :
+    ∃ B : Frames F n k, columnSpace B = W ∧
+      ∀ i j, B.val i j = rowDetForm F (Function.update e j i) (plucker W).rep /
+        rowDetForm F e (plucker W).rep := by
+  obtain ⟨A, rfl⟩ := columnSpace_surjective F n k W
+  rw [plucker_columnSpace] at h ⊢
+  obtain ⟨a, ha⟩ := Projectivization.exists_smul_eq_mk_rep F _ (frameWedge_ne_zero A)
+  rw [← ha] at h ⊢
+  have hminor : (A.val.submatrix e id).det ≠ 0 := by
+    change rowDetForm F e ((a : F) • _) ≠ 0 at h
+    rw [map_smul, rowDetForm_columns] at h
+    exact (mul_ne_zero_iff.mp h).2
+  have hrank : (normalizedMatrix A.val e).rank = k := by
+    rw [Matrix.rank_eq_finrank_span_cols, normalizedMatrix_span _ _ hminor,
+      ← Matrix.rank_eq_finrank_span_cols]
+    exact A.property
+  refine ⟨⟨normalizedMatrix A.val e, hrank⟩, Subtype.ext (normalizedMatrix_span _ _ hminor), ?_⟩
+  intro i j
+  change normalizedMatrix A.val e i j =
+    rowDetForm F (Function.update e j i) ((a : F) • exteriorPower.ιMulti F k A.val.col) /
+      rowDetForm F e ((a : F) • exteriorPower.ιMulti F k A.val.col)
+  rw [normalizedMatrix_apply _ _ hminor, map_smul, map_smul,
+    rowDetForm_update_columns, rowDetForm_columns]
+  simp only [smul_eq_mul]
+  rw [mul_div_mul_left _ _ a.ne_zero]
+
+/-- Express an exterior linear form as a degree-one polynomial in Plücker coordinates. -/
+theorem exists_linear_polynomial {F : Type*} [Field F] {n k : ℕ}
+    (L : Module.Dual F (⋀[F]^k (Fin n → F))) :
+    ∃ p : MvPolynomial (Set.powersetCard (Fin n) k) F, p.IsHomogeneous 1 ∧
+      ∀ v, MvPolynomial.eval (wedgeCoordinates v) p = L v := by
+  let b := (Pi.basisFun F (Fin n)).exteriorPower k
+  refine ⟨∑ s, MvPolynomial.C (L (b s)) * MvPolynomial.X s, ?_, ?_⟩
+  · apply MvPolynomial.IsHomogeneous.sum
+    intro s _
+    simpa using (MvPolynomial.isHomogeneous_C _ (L (b s))).mul (MvPolynomial.isHomogeneous_X F s)
+  · intro v
+    rw [MvPolynomial.eval_sum]
+    simp only [map_mul, MvPolynomial.eval_C, MvPolynomial.eval_X]
+    change (∑ s, L (b s) * b.repr v s) = L v
+    calc
+      _ = ∑ s, L (b.repr v s • b s) := by
+        apply Finset.sum_congr rfl
+        intro s _
+        rw [map_smul, smul_eq_mul, mul_comm]
+      _ = L v := by rw [← map_sum, b.sum_repr]
+
+/-- Each row chart is open in the topology pulled back from projective space. -/
+theorem isOpen_rowChart {F : Type*} [Field F] {n k : ℕ} (e : Fin k → Fin n) :
+    IsOpen[TopologicalSpace.induced plucker (projectiveZariski F n k)]
+      {W : Grassmannian F n k | rowDetForm F e (plucker W).rep ≠ 0} := by
+  obtain ⟨p, hp, heval⟩ := exists_linear_polynomial (rowDetForm F e)
+  let U : Set (Projectivization F (⋀[F]^k (Fin n → F))) :=
+    {v | MvPolynomial.eval (wedgeCoordinates v.rep) p ≠ 0}
+  have hU : IsOpen[projectiveZariski F n k] U :=
+    TopologicalSpace.isOpen_generateFrom_of_mem ⟨p, 1, hp, rfl⟩
+  have heq : {W : Grassmannian F n k | rowDetForm F e (plucker W).rep ≠ 0} =
+      plucker ⁻¹' U := by
+    ext W
+    exact Iff.of_eq (congrArg (· ≠ 0) (heval (plucker W).rep)).symm
+  rw [heq]
+  exact @IsOpen.preimage _ _ (TopologicalSpace.induced plucker (projectiveZariski F n k))
+    (projectiveZariski F n k) plucker continuous_induced_dom U hU
+
+theorem exists_rowChart {F : Type*} [Field F] {n k : ℕ} (W : Grassmannian F n k) :
+    ∃ e : Fin k → Fin n, rowDetForm F e (plucker W).rep ≠ 0 := by
+  obtain ⟨A, rfl⟩ := columnSpace_surjective F n k W
+  rw [plucker_columnSpace]
+  obtain ⟨a, ha⟩ := Projectivization.exists_smul_eq_mk_rep F _ (frameWedge_ne_zero A)
+  rw [← ha]
+  let b := (Pi.basisFun F (Fin n)).exteriorPower k
+  have hnonzero : b.equivFun (exteriorPower.ιMulti F k A.val.col) ≠ 0 :=
+    (map_ne_zero_iff b.equivFun b.equivFun.injective).mpr (frameWedge_ne_zero A)
+  obtain ⟨s, hs⟩ : ∃ s, wedgeCoordinates (exteriorPower.ιMulti F k A.val.col) s ≠ 0 := by
+    by_contra! h
+    exact hnonzero (funext h)
+  let e := Set.powersetCard.ofFinEmbEquiv.symm s
+  refine ⟨e, ?_⟩
+  change rowDetForm F e ((a : F) • _) ≠ 0
+  rw [map_smul, rowDetForm_columns, ← wedgeCoordinates_columns A.val s]
+  exact mul_ne_zero a.ne_zero hs
 
 end OMA.S_mo_368169

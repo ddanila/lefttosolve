@@ -118,7 +118,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-**MO 368169 — column-space map continuity verified in Lean.** Started: 2026-12-04 21:31 UTC. Box ends: 2026-12-05 21:31 UTC. Half-time answer: the determinant formula gives a route via a single Lean proof file. Next construct the normalized frame on each open chart and prove its continuity to obtain the reverse inclusion. [Notes and local check](problems/mo-368169/README.md).
+**MO 368169 — open chart cover and an algebraic section verified in Lean.** Started: 2026-12-04 21:31 UTC. Box ends: 2026-12-05 21:31 UTC. Half-time answer: the determinant formula gives a route via a single Lean proof file. Next clear denominators in the pullback of a matrix basic open to prove the chart section continuous and obtain the reverse inclusion. [Notes and local check](problems/mo-368169/README.md).
 
 Use this form for the one problem in progress:
 
