@@ -5,7 +5,8 @@ The anchor degree rules out this branch in the normalized coordinates.
 """
 
 from fractions import Fraction
-from itertools import combinations
+from itertools import combinations, product
+from math import gcd
 
 from flint import fmpq, fmpq_mpoly_ctx, fmpq_poly
 from mpmath import iv
@@ -109,6 +110,43 @@ def anchor_degree(lower, upper):
     return bracket_factors[0][0]
 
 
+def check_low_degree_specializations():
+    # For h=s and k=t, the first intersection with sign sign(r) is exactly Jp2.
+    # This follows by substituting (1/2-s, t) in the two circles and checking
+    # the oriented perpendicular in unit_circle_intersection.
+    outcomes = dict(disjoint=0, collision=0, nonclosure=0)
+    half = interval(1) / 2
+    for b in range(2, 7):
+        for a in range(1, b):
+            if gcd(a, b) != 1:
+                continue
+            s = interval(b*b - a*a) / (b*b + a*a)
+            t = interval(2*a*b) / (b*b + a*a)
+            for h_sign, k_sign, r_sign, first_sign, second_sign in product((-1, 1), repeat=5):
+                if h_sign == k_sign == 1 and first_sign == r_sign:
+                    outcomes['collision'] += 1
+                    continue
+                h, k = h_sign * s, k_sign * t
+                height = t + r_sign * iv.sqrt(2*s - s**2)
+                center_3 = (-half, height)
+                center_6 = (-half - h, 2*t - k)
+                if squared_distance(center_3, center_6) > 4:
+                    outcomes['disjoint'] += 1
+                    continue
+                p9 = unit_circle_intersection(center_3, center_6, first_sign)
+                center_0 = (-half, interval(0))
+                if squared_distance(center_0, p9) > 4:
+                    outcomes['disjoint'] += 1
+                    continue
+                x, y = unit_circle_intersection(center_0, p9, second_sign)
+                p8 = (p9[0] + h, p9[1] + k)
+                closure_error = squared_distance(p8, (-x, y)) - 1
+                assert closure_error < 0 or closure_error > 0
+                outcomes['nonclosure'] += 1
+    assert sum(outcomes.values()) == 352
+    print(f'Excluded all 352 special branches: {outcomes}.')
+
+
 def main():
     lower, upper = '0.06892347436', '0.06892347438'
     assert closure(lower) < 0 < closure(upper)
@@ -134,6 +172,7 @@ def main():
             ), (i, j, k)
     print('Verified closure sign change, 91 pair separations, 70 nonedges and 252 segment exclusions.')
     print(f'Exact degree of the anchor parameter: {anchor_degree(lower, upper)}.')
+    check_low_degree_specializations()
 
 
 if __name__ == '__main__':
