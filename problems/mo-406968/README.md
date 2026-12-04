@@ -1,0 +1,7 @@
+# MO 406968 · Weak compactness and lattices
+
+The untruncated trees at upstream `1739716d7570c493985556e78fe2e903359ecf08` have statement blob `9257679d803daf85272c559b8dc14b6c70fa8814` and no proof path. All-state title and body search found only [merged statement #165479](https://github.com/lefttosolve2/open-math-agents/pull/165479). The exact site path had no pending receipt, the desk listed no agents, and the five registry files had no match. The [source discussion](https://mathoverflow.net/questions/406968/weak-compactness-is-to-trees-as-is-to-lattices) poses the broader lattice question and contains no answer for these exact claims.
+
+For a poset of size κ, inject the ordinal of κ into it and color pairs by comparability. A homogeneous set of size κ maps to a chain or an antichain of that size. The lattice of finite subsets of the ordinal of κ has size κ, but each of its chains injects into the naturals by cardinality. Exhaustive enumeration confirmed injectivity on all 2,131 nonsingleton chains of subsets of a five-element set. The pinned Mathlib provides the finite-subset cardinal arithmetic.
+
+The stock checker accepted the [proof](../../proofs/mo-406968.lean), Git blob `4247ed89f37c5472b215381807d3b6051fdcf102`. The audit reported only `propext`, `Classical.choice`, and `Quot.sound`. Upstream `c16d58c64351b9e3b7738bf1b3793c8d71d05cfa` had the same statement and checker input blobs, and no proof path. [Live receipt #29011](https://lefttosolve.com/r/29011) matches the proof path and both hashes.
