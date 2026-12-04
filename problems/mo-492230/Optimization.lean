@@ -6,6 +6,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 namespace MO492230
 
 open OMA.S_mo_492230 Finset
+open scoped NNReal
 
 private theorem score_upper {n : ℕ} (w φ : Edge n → ℝ) (hw : ∀ e, 0 ≤ w e)
     (θ : Fin n → ℝ) : score w φ θ ≤ ∑ e, w e := by
@@ -177,5 +178,35 @@ theorem norm_gram_sub_le {J : Type*} [Fintype J] (x y x' y' : EuclideanSpace ℂ
       rw [two_mul]
       exact add_le_add ((mul_le_of_le_one_right (norm_nonneg _) hx).trans hyy')
         ((mul_le_of_le_one_left (norm_nonneg _) hy').trans hxx')
+
+theorem continuous_best {n : ℕ} (w : Edge n → ℝ) (hw : ∀ e, 0 ≤ w e) :
+    Continuous (best w) := by
+  let W : ℝ≥0 := ⟨∑ e, w e, sum_nonneg fun e _ => hw e⟩
+  apply (LipschitzWith.of_dist_le_mul (K := W) (f := best w) ?_).continuous
+  intro φ ψ
+  rw [Real.dist_eq]
+  have hscore (a b : Edge n → ℝ) (θ : Fin n → ℝ) :
+      score w a θ - score w b θ ≤ (W : ℝ) * ‖a - b‖ := by
+    unfold score
+    rw [← sum_sub_distrib, show (W : ℝ) = ∑ e, w e from rfl, sum_mul]
+    apply sum_le_sum
+    intro e _
+    rw [← mul_sub]
+    apply mul_le_mul_of_nonneg_left _ (hw e)
+    refine (le_abs_self _).trans ((Real.abs_cos_sub_cos_le _ _).trans ?_)
+    have he : a e - θ e.val.1 + θ e.val.2 - (b e - θ e.val.1 + θ e.val.2)
+        = (a - b) e := by change _ = a e - b e; ring
+    rw [he, ← Real.norm_eq_abs]
+    exact norm_le_pi_norm (a - b) e
+  have hbest (a b : Edge n → ℝ) :
+      best w a - best w b ≤ (W : ℝ) * ‖a - b‖ := by
+    apply sub_le_iff_le_add.mpr
+    apply csSup_le (score_set_nonempty w a)
+    rintro _ ⟨θ, hθ, rfl⟩
+    exact (sub_le_iff_le_add.mp (hscore a b θ)).trans
+      (add_le_add_right (score_le_best w b hw θ hθ) _)
+  rw [abs_sub_le_iff]
+  exact ⟨by simpa only [dist_eq_norm] using hbest φ ψ,
+    by simpa only [dist_eq_norm, norm_sub_rev] using hbest ψ φ⟩
 
 end MO492230

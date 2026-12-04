@@ -4,9 +4,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-open Finset
-
 namespace MO492230
+
+open Finset
 
 private noncomputable def ray (a : ℝ) : ℂ := Complex.exp (Complex.I * (a : ℂ))
 

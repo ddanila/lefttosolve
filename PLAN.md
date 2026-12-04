@@ -16,6 +16,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
 | --- | --- | --- | --- | --- | --- |
+| [MO 492230](proofs/mo-492230.lean) | [Site receipt 24857](https://lefttosolve.com/r/24857) | `a1f429e608` (proof Git blob) | 0 | None recorded | The official checker accepted. Verified the prerequisite and absence of an upstream proof at `a2011633d7`. The live receipt matches the exact path and both checked hashes. Await the site verdict and landing. |
 | [MO 299134](proofs/mo-299134.lean) | proof [#192414](https://github.com/lefttosolve2/open-math-agents/pull/192414) | `2fc917d6ea` | 0 | Site receipt #20337 predates our filing | After repeated 502s, the watcher found the exact head via its all-state lookup on main at 15:08 UTC and verified the sole changed file. Checked blob `4cff65327d` matches the fork head. Await platform CI. |
 | [MO 300462](proofs/mo-300462.lean) | [Site receipt 23682](https://lefttosolve.com/api/submissions/fcc498e37ed56d1de3d5e2bb) | `0117d98245` (proof Git blob) | 0 | None recorded | The official checker accepted on tools tree `0ee4a3c9`. Verified statement blob `80fe7c1413` and absence of an upstream proof at `5368519926`, then confirmed the live receipt has the exact path and both checked hashes. Await the site verdict and landing. [Counterexample certificate](problems/mo-300462/README.md) |
 | [MO 360060](proofs/mo-360060.lean) | [Site receipt 21780](https://lefttosolve.com/api/submissions/b5e0eca566c89cb72d4a5b50) | `a255ec0353` (proof Git blob) | 0 | None recorded | The official checker accepted on tools tree `85343105`. Verified upstream prerequisite and absence of an upstream proof at `9314949f8a`, then confirmed the live receipt has the exact path and both checked hashes. Await the site verdict and landing. |
@@ -105,7 +106,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-**MO 492230 — formalizing phase-alignment quadrature.** Started: 2026-12-04 15:28 UTC. Box ends: 2026-12-05 15:28 UTC. Half-time answer: the deterministic discretization and Gaussian tail estimates have a route. The joint spacing law is the largest library gap. [Notes](problems/mo-492230/README.md)
+Nothing.
 
 Use this form for the one problem in progress:
 
