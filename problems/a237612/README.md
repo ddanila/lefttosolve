@@ -219,5 +219,6 @@ matches the accepted local file. The watcher opened [PR #187251](https://github.
 On 4 December, @pankajarm’s [site receipt #11461](https://lefttosolve.com/r/11461)
 landed the same proof path in commit `45e154ef23`. The platform counter
 measures our proof at 309,142 characters and the landed proof at 473,724.
-The replacement changes only that file. Its fresh check is tracked in
-[PLAN.md](../../PLAN.md).
+The replacement changes only that file and passed the official checker
+on tools tree `ee0fcd9e1f`. Fork head `dc9965b0df` is verified.
+PR head synchronization is tracked in [PLAN.md](../../PLAN.md).
