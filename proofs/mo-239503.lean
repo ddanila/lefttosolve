@@ -189,3 +189,66 @@ theorem full_box_solution_count (n : ℕ) [NeZero n] :
     _ = _ := Nat.card_sigma
 
 end ModularDiscrepancy
+
+open Filter Asymptotics ModularDiscrepancy OMA.S_mo_239503
+
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_239503.main) := by
+  rintro ⟨C, n₀, h⟩
+  let D := max C 1
+  have hD : 0 < D := lt_of_lt_of_le zero_lt_one (le_max_right C 1)
+  have hcD : C ≤ D := le_max_left _ _
+  have small := (isLittleO_log_rpow_atTop (r := 1 / 2) (by norm_num)).pow
+    (n := 2) (by decide)
+  have εpos : 0 < 1 / (8 * D) := by positivity
+  obtain ⟨R, hR⟩ := Filter.eventually_atTop.mp (small.bound εpos)
+  obtain ⟨k, hk⟩ := exists_nat_gt R
+  let m := k + n₀ + 2
+  have hm : 0 < m := by dsimp [m]; omega
+  let : NeZero m := ⟨hm.ne'⟩
+  let : NeZero (2 * m) := ⟨by omega⟩
+  have hn : 2 ≤ 2 * m := by dsimp [m]; omega
+  have hstart : n₀ ≤ 2 * m := by dsimp [m]; omega
+  have hnp : ¬ (2 * m).Prime := by
+    intro hp
+    rcases (Nat.Prime.dvd_mul hp).mp (dvd_rfl : 2 * m ∣ 2 * m) with hd | hd
+    · have hh := Nat.le_of_dvd (by decide : 0 < 2) hd
+      dsimp [m] at hh
+      omega
+    · have hh := Nat.le_of_dvd hm hd
+      omega
+  have hab (i : Fin 4) : 1 ≤ (1 : ℕ) ∧ 1 < 2 * m ∧ 2 * m ≤ 2 * m := by omega
+  have hbound := h (2 * m) hstart hn hnp (fun _ => 1) (fun _ => 2 * m) hab
+  have hsol : 10 * m ^ 3 ≤ (sol (2 * m) (fun _ => 1) (fun _ => 2 * m)).card := by
+    rw [full_box_solution_count]
+    exact kernel_sum_lower m
+  have hbox : (box (fun _ => 1) (fun _ => 2 * m)).card = (2 * m) ^ 4 := by
+    simp [box, pow_succ]
+    ring
+  let x : ℝ := (2 * m : ℕ)
+  have hx : 0 < x := by dsimp [x]; exact_mod_cast (show 0 < 2 * m by omega)
+  have hrx : R ≤ x := hk.le.trans (by dsimp [x, m]; exact_mod_cast (show k ≤ 2 * (k + n₀ + 2) by omega))
+  have hsqrt : Real.sqrt (x ^ 4) = x ^ 2 := by
+    rw [show x ^ 4 = (x ^ 2) ^ 2 by ring, Real.sqrt_sq (sq_nonneg _)]
+  rw [hbox, Nat.cast_pow] at hbound
+  change |((sol (2 * m) (fun _ => 1) (fun _ => 2 * m)).card : ℝ) - x ^ 4 / x|
+      ≤ C * Real.sqrt (x ^ 4) * Real.log x ^ 2 at hbound
+  rw [hsqrt, show x ^ 4 / x = x ^ 3 by field_simp] at hbound
+  have hsl : (5 / 4 : ℝ) * x ^ 3 ≤ (sol (2 * m) (fun _ => 1) (fun _ => 2 * m)).card := by
+    calc
+      _ = (↑(10 * m ^ 3 : ℕ) : ℝ) := by dsimp [x]; push_cast; ring
+      _ ≤ _ := by exact_mod_cast hsol
+  have hl := hR x hrx
+  have hrpow : (x ^ (1 / 2 : ℝ)) ^ (2 : ℕ) = x := by
+    rw [← Real.sqrt_eq_rpow, Real.sq_sqrt hx.le]
+  simp only [Real.norm_eq_abs, hrpow, abs_of_pos hx] at hl
+  rw [abs_of_nonneg (sq_nonneg (Real.log x))] at hl
+  have H : x / 4 ≤ C * Real.log x ^ 2 := by
+    apply (le_of_mul_le_mul_left ?_ (sq_pos_of_pos hx))
+    have hh := (le_abs_self _).trans hbound
+    nlinarith
+  have upper : C * Real.log x ^ 2 ≤ x / 8 := by
+    calc
+      _ ≤ D * Real.log x ^ 2 := mul_le_mul_of_nonneg_right hcD (sq_nonneg _)
+      _ ≤ D * (1 / (8 * D) * x) := mul_le_mul_of_nonneg_left hl hD.le
+      _ = _ := by field_simp
+  linarith
