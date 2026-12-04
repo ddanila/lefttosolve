@@ -101,7 +101,7 @@ theorem ae_exp_positive : ∀ᵐ x ∂expMeasure 1, x ∈ Ioi (0 : ℝ) := by
   change expMeasure 1 (Ioi (0 : ℝ))ᶜ = 0
   rwa [compl_Ioi]
 
-private theorem exp_one_density_positive :
+theorem exp_one_density_positive :
     expMeasure 1 = (volume.restrict (Ioi 0)).withDensity (fun r => ENNReal.ofReal (Real.exp (-r))) := by
   conv_lhs => rw [← Measure.restrict_eq_self_of_ae_mem ae_exp_positive]
   rw [expMeasure, gammaMeasure, restrict_withDensity measurableSet_Ioi]
