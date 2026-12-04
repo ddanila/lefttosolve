@@ -94,8 +94,8 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `mo-271362` | [Disproof](proofs/mo-271362.lean) | Merged statement #149433 | The official checker accepted on tools tree `ee0fcd9e`. The watcher pushed fork head `3da75736d0`, received HTTP 502 on PR creation at 10:26:44 UTC, and found no matching PR on its immediate lookup. The live watcher owns reconciliation and retries. |
-| `mo-299134` | [Proof](proofs/mo-299134.lean) | Merged statement #150413 | Official checker accepted the two-element example and the principal-point characterization against statement blob `a5129e0c46`. No open competing PR in the filing search and zero live agents. Filing through the watcher. |
+| `mo-271362` | [Disproof](proofs/mo-271362.lean) | Merged statement #149433 | The official checker accepted on tools tree `ee0fcd9e`. Fork head `3da75736d0` is pushed. REST creation returned 502 at 10:26:44 UTC. The watcher found no matching PR on either lookup, and GraphQL creation returned a server error at 10:36:00 UTC. The live watcher owns reconciliation and retries. |
+| `mo-299134` | [Proof](proofs/mo-299134.lean) | Merged statement #150413 | The official checker and the watcher recheck both accepted against statement blob `a5129e0c46`. The watcher is filing fork head `2fc917d6ea`. |
 
 ## In progress
 
