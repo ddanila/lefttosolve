@@ -148,4 +148,26 @@ theorem reflect_eq_tangent [Fact (Module.finrank ℝ E = 2)] {u T w : E}
     (div_eq_iff (pow_ne_zero _ (norm_ne_zero_iff.mpr hw))).mpr hcoef.symm
   rw [hc', hc, add_sub_cancel_left]
 
+theorem reflector_singular_iff {u T T' : E} {a s : ℝ}
+    (hu : ‖u‖ = 1) (hT : ‖T‖ = 1) (hne : u ≠ T) (ha : a ≠ 0)
+    (ht : ⟪T,T'⟫ = 0) (ho : ⟪s • T - a • T', u - T⟫ = 0) :
+    s • T - a • T' = 0 ↔ T' = 0 := by
+  constructor
+  · intro hm
+    have hh := congrArg (fun z : E => ⟪z,T'⟫) hm
+    simp [inner_sub_left, real_inner_smul_left, ht] at hh
+    exact hh.resolve_left ha
+  · intro hz
+    subst T'
+    have hpos : 0 < ‖u-T‖ ^ 2 := pow_pos (norm_pos_iff.mpr (sub_ne_zero.mpr hne)) _
+    rw [norm_sub_sq_real, hu, hT] at hpos
+    have hneg : ⟪u,T⟫ - 1 ≠ 0 := by
+      intro hzero
+      nlinarith
+    have hs : s * (⟪u,T⟫ - 1) = 0 := by
+      rw [mul_sub, mul_one]
+      simpa [inner_sub_right, real_inner_smul_left, real_inner_comm u T, hT] using ho
+    have hz' : s = 0 := (mul_eq_zero.mp hs).resolve_right hneg
+    simp [hz']
+
 end MO464148
