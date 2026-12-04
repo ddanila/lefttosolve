@@ -16,6 +16,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
 | --- | --- | --- | --- | --- | --- |
+| [MO 495690](proofs/mo-495690.lean) | [Site receipt 25981](https://lefttosolve.com/r/25981) | `88e9d84e03` (proof Git blob) | 0 | None recorded | The official checker accepted the disproof. Verified the exact statement and absence of an upstream proof at `4be862cead`. The live receipt matches the checked Git blob and SHA-256. Await site verdict and landing. |
 | [MO 278928](proofs/mo-278928.lean) | [Site receipt 25676](https://lefttosolve.com/r/25676) | `e867b3810e` (proof Git blob) | 0 | None recorded | The official checker accepted the bounded Fourier representative. Verified the prerequisite and absence of an upstream proof at `58c2f8300d`. The live receipt matches the exact path and both checked hashes. Await the site verdict and landing. |
 | [MO 98887](proofs/mo-98887.lean) | [Site receipt 25136](https://lefttosolve.com/r/25136) | `cca594e591` (proof Git blob) | 0 | None recorded | The official checker accepted both clauses. Verified the prerequisite and absence of an upstream proof at `3e76d417c9`. The live receipt matches the exact path and both checked hashes. Await the site verdict and landing. |
 | [MO 492230](proofs/mo-492230.lean) | [Site receipt 24857](https://lefttosolve.com/r/24857) | `a1f429e608` (proof Git blob) | 0 | None recorded | The official checker accepted. Verified the prerequisite and absence of an upstream proof at `a2011633d7`. The live receipt matches the exact path and both checked hashes. Await the site verdict and landing. |
@@ -107,8 +108,6 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 | `mo-370559` | [Checked disproof and correction](problems/mo-370559/README.md) | Maintainer correction to statement #151856 | The official checker accepted the corrected statement and exact disproof in a staged checkout. The live checker rules reject modifications to existing statements. Codex will track the maintainer correction prerequisite, then recheck the exact disproof after the correction lands. |
 
 ## In progress
-
-**MO 495690 — checking an odd-order Frobenius embedding counterexample.** Started: 2026-12-04 16:52 UTC. Box ends: 2026-12-05 16:52 UTC. Half-time answer: the class-two example reduces an embedding to diagonal scalars satisfying five commutator relations, which contradict the order-seven eigenvalues. Lean checks the source Frobenius group, its Sylow kernel, and the obstruction for target complements of order 49. The chief-factor representation and Hall subgroup remain to be formalized. [Notes](problems/mo-495690/README.md)
 
 Use this form for the one problem in progress:
 

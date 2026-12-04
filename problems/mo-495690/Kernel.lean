@@ -44,7 +44,7 @@ structure Kernel where
   central : V
   deriving Fintype
 
-@[ext] theorem Kernel.ext' {x y : Kernel}
+theorem Kernel.ext' {x y : Kernel}
     (hv : x.vector = y.vector) (hc : x.central = y.central) : x = y := by
   cases x
   cases y
