@@ -17,6 +17,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
+| MO 252660 | Upper bound on a radial sum over a separated set | For each shell, take finite subsets and compare the volume of disjoint open balls of radius `d/2` with that of the enclosing ball of radius `(k+3/2)d`. Then partition the nonnegative sum by shell and use antitonicity. Mathlib provides `addHaar_ball_of_pos`. Exact integer-lattice shell counts satisfy the bounds for dimensions 0–4 and shells 0–8. [Merged batch #174470](https://github.com/lefttosolve2/open-math-agents/pull/174470) is indexed by the exact proof path, while that path is absent on current main. GitHub rate-limited the original file read, so its target and proof are unverified. [Current statement](https://github.com/lefttosolve2/open-math-agents/blob/7c94be205c8b1b06b37bdc8ebb3db46a63524496/statements/mo-252660.lean) |
 
 
 ## Dropped leads
