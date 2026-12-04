@@ -106,4 +106,83 @@ theorem eventually_frozen_chart_sub_le_edist [IsRiemannianManifold 𝓘(ℝ, E) 
   simpa [mul_comm] using (ENNReal.lt_div_iff_mul_lt (Or.inl hC0)
     (Or.inl ENNReal.coe_ne_top)).mp hshort
 
+set_option backward.isDefEq.respectTransparency false in
+theorem eventually_edist_le_frozen_chart_sub [IsRiemannianManifold 𝓘(ℝ, E) M]
+    (x : M) {C : NNReal} (hC : 1 < (C : ℝ)) :
+    ∀ᶠ y in 𝓝 x, edist x y ≤ C *
+      ‖frozenChart (E := E) x y - frozenChart (E := E) x x‖ₑ := by
+  let I := 𝓘(ℝ, E)
+  let c := extChartAt I x
+  let T := trivializationAt E (TangentSpace I) x
+  let L := T.symmL ℝ x
+  let F := T.continuousLinearMapAt ℝ x
+  have hc0 : c.symm (c x) = x := extChartAt_to_inv x
+  have hc : ContinuousAt c.symm (c x) := continuousAt_extChartAt_symm x
+  have ht := extChartAt_target_mem_nhdsWithin (I := I) x
+  simp only [I, modelWithCornersSelf_coe, range_id, nhdsWithin_univ] at ht
+  have hD : ∀ᶠ u in 𝓝 (c x), u ∈ c.target ∧
+      ‖(mfderivWithin 𝓘(ℝ, E) I c.symm (range I) u).comp F‖ < (C : ℝ) := by
+    have h := hc.eventually (show ∀ᶠ z in 𝓝 (c.symm (c x)), _ by
+      rw [hc0]
+      exact eventually_inverse_chart_derivative_frozen (E := E) x hC)
+    filter_upwards [ht, h] with u hu hdu
+    refine ⟨hu, ?_⟩
+    have he := c.right_inv hu
+    convert! hdu using 3 <;> congr <;> exact he.symm
+  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp hD
+  have hnear : ∀ᶠ y in 𝓝 x, c y ∈ Metric.ball (c x) r :=
+    (continuousAt_extChartAt x).eventually (Metric.ball_mem_nhds _ hr)
+  filter_upwards [hnear, extChartAt_source_mem_nhds (I := I) x] with y hy hys
+  let η := ContinuousAffineMap.lineMap (R := ℝ) (c x) (c y)
+  let γ := c.symm ∘ η
+  have hη : Icc 0 1 ⊆ ⇑η ⁻¹' Metric.ball (c x) r := by
+    rw [← image_subset_iff, ContinuousAffineMap.coe_lineMap_eq, ← segment_eq_image_lineMap]
+    exact (convex_ball _ _).segment_subset (Metric.mem_ball_self hr) hy
+  have hηt : Icc 0 1 ⊆ ⇑η ⁻¹' c.target := fun _ h => (hball (hη h)).1
+  have hs : CMDiff[Icc 0 1] 1 η :=
+    (contMDiff_iff_contDiff.mpr η.contDiff).contMDiffOn
+  have hγ : ContMDiffOn 𝓘(ℝ, ℝ) I 1 γ (Icc 0 1) :=
+    (contMDiffOn_extChartAt_symm x).comp hs hηt
+  have hlen : edist x y ≤ pathELength I γ 0 1 := by
+    rw [IsRiemannianManifold.out (I := I)]
+    refine riemannianEDist_le_pathELength hγ ?_ ?_ zero_le_one
+    · simp [γ, η, ContinuousAffineMap.coe_lineMap_eq, hc0]
+    · simp [γ, η, ContinuousAffineMap.coe_lineMap_eq, c.left_inv hys]
+  refine hlen.trans ?_
+  rw [pathELength_eq_lintegral_mfderivWithin_Icc,
+    ← show (∫⁻ _ in Icc (0 : ℝ) 1, (C : ℝ≥0∞) * ‖L (c y - c x)‖ₑ) =
+      C * ‖frozenChart (E := E) x y - frozenChart (E := E) x x‖ₑ by
+        change _ = C * ‖L (c y) - L (c x)‖ₑ
+        rw [← map_sub]
+        simp]
+  apply setLIntegral_mono' measurableSet_Icc
+  intro t ht
+  have heq : mfderiv[Icc 0 1] γ t =
+      (mfderiv[range I] c.symm (η t)) ∘L (mfderiv[Icc 0 1] η t) := by
+    apply mfderivWithin_comp
+    · exact mdifferentiableWithinAt_extChartAt_symm (hηt ht)
+    · exact hs.mdifferentiableOn one_ne_zero t ht
+    · exact hηt.trans (preimage_mono (extChartAt_target_subset_range x))
+    · rw [uniqueMDiffWithinAt_iff_uniqueDiffWithinAt]
+      exact uniqueDiffOn_Icc zero_lt_one t ht
+  have hvel : mfderiv[Icc 0 1] η t 1 = c y - c x := by
+    rw [mfderivWithin_eq_fderivWithin, fderivWithin_eq_fderiv
+      (uniqueDiffOn_Icc zero_lt_one t ht) η.differentiableAt]
+    rw [η.fderiv]
+    simp [η, ContinuousAffineMap.lineMap, ContinuousAffineMap.contLinear, AffineMap.lineMap]
+    exact one_smul ℝ _
+  have hFL : F (L (c y - c x)) = c y - c x :=
+    T.continuousLinearMapAt_symmL (R := ℝ) (FiberBundle.mem_baseSet_trivializationAt' x) _
+  have happly : mfderiv[Icc 0 1] γ t 1 =
+      ((mfderiv[range I] c.symm (η t)).comp F) (L (c y - c x)) := by
+    have hcomp : mfderiv[Icc 0 1] γ t 1 =
+        (mfderiv[range I] c.symm (η t)) (mfderiv[Icc 0 1] η t 1) := congr($heq 1)
+    refine hcomp.trans ?_
+    exact congrArg (fun w : E => (mfderiv[range I] c.symm (η t)) w) (hvel.trans hFL.symm)
+  rw [happly]
+  refine (ContinuousLinearMap.le_opENorm
+    ((mfderiv[range I] c.symm (η t)).comp F) _).trans ?_
+  gcongr
+  exact_mod_cast (hball (hη ht)).2.le
+
 end MO473603
