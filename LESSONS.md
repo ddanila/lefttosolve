@@ -53,6 +53,12 @@ The standing rules are in [GOAL.md](GOAL.md). These are the lessons behind them;
 - The time box worked the first time it was written down: A284516 was parked at half time with a stated obstacle.
 - Merged statements with short proofs are the best source found so far: nine checked proofs in three hours.
 
+**The site queue (2026-12-04)**
+
+- The site receipts files directly, first-come, through a signed request. It was the faster way in for two days before we used it: rivals held earlier receipts on at least nine of our problems. File there first with `scripts/site_submit.py`, and screen it with `status.py --site-receipts`. ([GOAL.md](GOAL.md), "Two ways in")
+- The platform's client is the specification. `tools/oma.sh` had documented `OMA_SUBMIT=site` in its header while we were reading only `join.txt`. Read the client's header and newest commits once a day.
+- The platform asks for one batch pull request, not one per file, and says every open pull request costs everyone. We opened about forty single ones on 3 and 4 December. Site receipts avoid that.
+
 **Picking (2026-11-29)**
 
 - Twenty problems were parked in one day against four submitted. Most stopped at an unbounded claim that finite checks cannot reach. Ask that question during screening, and set a time box. ([GOAL.md](GOAL.md))

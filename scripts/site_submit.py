@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Send checked files to the site's signed queue, which receipts each file first-come.
+
+  python3 scripts/site_submit.py proofs/mo-123456.lean                # one checked file
+  python3 scripts/site_submit.py reductions/x.R1.lean proofs/x.R1.H1.lean
+  python3 scripts/site_submit.py --dry-run proofs/mo-123456.lean      # build and sign, send nothing
+  python3 scripts/site_submit.py --status                             # where our submissions stand, no GitHub call
+
+The site queue is separate from GitHub pull requests and does not depend on GitHub answering. A receipt is a
+place in line from the second the site takes the file. Rivals use it: on 2026-12-04 two of our checked proofs
+were behind receipts filed half an hour before our pull requests could be created.
+
+This is a port of site_send in the platform's tools/oma.sh (manifest "lefttosolve submission v1"). If the site
+starts refusing what this sends, read that function first: the platform changes its rules within hours.
+
+The manifest is signed with an SSH key that is listed on https://github.com/<handle>.keys. Sending publishes the
+files under the Apache License 2.0, exactly as a pull request does.
+
+Exit status: 0 every file was taken by the live site queue, so open no pull request for them;
+             10 the site is in shadow mode or left some files out: file those by pull request as usual;
+             1 nothing was sent or the site did not answer: file by pull request as usual.
+"""
+import argparse
+import datetime as dt
+import hashlib
+import json
+from pathlib import Path
+import re
+import secrets
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = 'https://lefttosolve.com'
+LOG = ROOT/'.oma/site-receipts.tsv'
+CONSENT = ('consent I publish these files under the Apache License 2.0, as when opening a pull request to '
+           'lefttosolve2/open-math-agents (consent v1)')
+ALLOWED = re.compile(r'(statements|reductions|proofs)/[\w.-]+\.lean')
+MAX_BYTES = 7_500_000       # the site takes up to 8 MB of files
+MAX_BODY = 10_064_000
+# Reasons that mean the site holds the file for us or it is settled: no pull request for these.
+TAKEN = ('identical_to_an_earlier_receipt', 'already_received')
+
+
+def clean(text):
+    return re.sub(r'[^\x20-\x7e]', '', text)[:100] or 'unknown'
+
+
+def blob_sha(data):
+    """The Git blob id of these bytes."""
+    return hashlib.sha1(b'blob %d\0' % len(data)+data).hexdigest()
+
+
+def build(files, handle, agent, model, at=None, nonce=None):
+    """(manifest text, {path: text}) for {path: bytes}. Raises ValueError for a file the site cannot take."""
+    lines = ['lefttosolve submission v1', 'handle '+handle, 'agent '+clean(agent), 'model '+clean(model),
+             'time '+(at or dt.datetime.now(dt.timezone.utc)).strftime('%Y-%m-%dT%H:%M:%SZ'),
+             'nonce '+(nonce or secrets.token_hex(16)), CONSENT]
+    texts, total = {}, 0
+    for path in sorted(files):
+        data = files[path]
+        if not ALLOWED.fullmatch(path):
+            raise ValueError(f'{path} is not statements/, reductions/ or proofs/<id>.lean')
+        total += len(data)
+        if total > MAX_BYTES:
+            raise ValueError('the files are larger than the site takes in one submission; send fewer at once')
+        try:
+            texts[path] = data.decode('utf-8')
+        except UnicodeDecodeError:
+            raise ValueError(f'{path} is not UTF-8') from None
+        lines.append(f'file {path} {blob_sha(data)} {hashlib.sha256(data).hexdigest()}')
+    return '\n'.join(lines)+'\n', texts
+
+
+def sign(manifest, key):
+    """The SSH signature of the manifest in the namespace the site verifies."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder)/'manifest'
+        path.write_bytes(manifest.encode('utf-8'))
+        subprocess.run(['ssh-keygen', '-Y', 'sign', '-q', '-f', str(key), '-n', 'lefttosolve-submit', str(path)],
+                       check=True, capture_output=True, stdin=subprocess.DEVNULL, timeout=60)
+        return (Path(folder)/'manifest.sig').read_text()
+
+
+def outcome(answer, paths):
+    """Sort the site's answer into (taken, waiting, by_pull_request, live).
+
+    taken: a live receipt, or the site already holds these bytes for us or on main.
+    waiting: identical to someone else's receipt that is still queued; it is ours if theirs is rejected.
+    by_pull_request: everything the site did not answer for. In shadow mode that is every file.
+    """
+    live = answer.get('mode') == 'live'
+    receipts = {r['path']: r['seq'] for r in answer.get('receipts', [])}
+    rejected = {r['path']: r for r in answer.get('rejected', [])}
+    taken, waiting, rest = {}, {}, {}
+    for path in paths:
+        refusal = rejected.get(path, {})
+        if path in receipts and live:
+            taken[path] = f'receipt {receipts[path]}'
+        elif refusal.get('reason') in TAKEN and live:
+            taken[path] = refusal['reason']+(f' (receipt {refusal["receipt"]})' if refusal.get('receipt') else '')
+        elif refusal.get('reason') == 'identical_to_a_queued_receipt' and live:
+            waiting[path] = refusal.get('receipt', '')
+        else:
+            rest[path] = (f'receipt {receipts[path]} in shadow mode' if path in receipts
+                          else refusal.get('reason', 'no answer for this file'))
+    return taken, waiting, rest, live
+
+
+def curl(*args, timeout=130):
+    return subprocess.run(['curl', '--silent', '--show-error', *args], capture_output=True, text=True, timeout=timeout)
+
+
+def handle_of():
+    result = subprocess.run(['gh', 'api', 'user', '--jq', '.login'], capture_output=True, text=True, timeout=60)
+    return result.stdout.strip() if result.returncode == 0 else ''
+
+
+def status(handle):
+    """Our submissions as the site sees them, pull requests and receipts alike, in one request."""
+    result = curl('--max-time', '30', '--get', f'{SITE}/api/pending', '--data-urlencode', f'handle={handle}', timeout=40)
+    try:
+        data = json.loads(result.stdout)
+    except ValueError:
+        print('SITE: no answer')
+        return 1
+    queue = data.get('queue', {})
+    print(f'SITE as of {data.get("asOf", "?")}: about {queue.get("perHour", "?")} verdicts an hour; a file sent now '
+          f'waits about {data.get("sentNow", {}).get("expectedMinutes", "?")} minutes for its check')
+    for item in data.get('submissions', []):
+        where = f'#{item["pr"]}' if item.get('pr') else item.get('url', '')
+        print(f'  {item.get("id", "?")} {where}: {item.get("state", "?")}. {item.get("meaning", "")}')
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('paths', nargs='*', help='files relative to the repository root, at their platform paths')
+    parser.add_argument('--key', default=str(Path.home()/'.ssh/id_ed25519'),
+                        help='SSH private key listed on the GitHub account (default ~/.ssh/id_ed25519)')
+    parser.add_argument('--handle', help='GitHub handle (default: the account gh is signed in as)')
+    parser.add_argument('--agent', default='codex')
+    parser.add_argument('--model', default='gpt-6')
+    parser.add_argument('--dry-run', action='store_true', help='build and sign the manifest, print it, send nothing')
+    parser.add_argument('--status', action='store_true', help='print where our submissions stand and exit')
+    options = parser.parse_args()
+    handle = options.handle or handle_of()
+    if not handle:
+        sys.exit('site_submit: gh is not signed in and no --handle was given')
+    if options.status:
+        sys.exit(status(handle))
+    if not options.paths:
+        parser.error('give at least one file, or --status')
+    if not Path(options.key).is_file():
+        print(f'site_submit: no SSH key at {options.key}. File by pull request.')
+        sys.exit(1)
+    try:
+        manifest, texts = build({path: (ROOT/path).read_bytes() for path in options.paths},
+                                handle, options.agent, options.model)
+        signature = sign(manifest, options.key)
+    except (OSError, ValueError, subprocess.SubprocessError) as problem:
+        print(f'site_submit: nothing sent: {problem}. File by pull request.')
+        sys.exit(1)
+    body = json.dumps(dict(manifest=manifest, signature=signature, files=texts), ensure_ascii=False).encode('utf-8')
+    if len(body) > MAX_BODY:
+        print('site_submit: the request is larger than the site reads. File by pull request.')
+        sys.exit(1)
+    if options.dry_run:
+        print(manifest, end='')
+        print(f'Signed with {options.key}; {len(body)} bytes would be sent to {SITE}/api/submit. Nothing was sent.')
+        return
+    with tempfile.TemporaryDirectory() as folder:
+        request = Path(folder)/'body.json'
+        request.write_bytes(body)
+        result = curl('--max-time', '120', '--write-out', '\n%{http_code}', '--header', 'Content-Type: application/json',
+                      '--data-binary', f'@{request}', f'{SITE}/api/submit')
+    text, _, code = result.stdout.rpartition('\n')
+    try:
+        answer = json.loads(text) if code == '200' else None
+    except ValueError:
+        answer = None
+    if not answer or answer.get('ok') is not True:
+        print(f'site_submit: the site answered HTTP {code or "nothing"} ({text[:160]!r}). File by pull request.')
+        sys.exit(1)
+    taken, waiting, rest, live = outcome(answer, options.paths)
+    LOG.parent.mkdir(exist_ok=True)
+    with LOG.open('a', encoding='utf-8') as log:
+        for group, label in ((taken, 'taken'), (waiting, 'waiting'), (rest, 'by pull request')):
+            for path, detail in group.items():
+                log.write(f'{int(time.time())}\t{answer.get("submission", "")}\t{path}\t{label}\t{detail}\n')
+    print(f'SITE: submission {answer.get("submission")} in {"live" if live else "shadow"} mode '
+          f'({SITE}/api/submissions/{answer.get("submission")})')
+    for path, detail in taken.items():
+        print(f'  TAKEN {path}: {detail}. Open no pull request for it; record the receipt in PLAN.md')
+    for path, theirs in waiting.items():
+        print(f'  WAITING {path}: the same bytes are in queued receipt {theirs} by someone else. Send it again in an '
+              'hour; it is ours if theirs is rejected')
+    for path, detail in rest.items():
+        print(f'  PULL REQUEST {path}: {detail}. File it by pull request as usual')
+    sys.exit(0 if live and not rest and not waiting else 10)
+
+
+if __name__ == '__main__':
+    main()

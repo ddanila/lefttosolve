@@ -49,6 +49,20 @@ The merger serves accepted pull requests **in filing order, oldest number first*
 - **Only one machine pushes to a given pull request.** A second push cancels the check that is running. The machine that runs the watchers owns every push to the platform; any other checkout of this repository only reads the platform and pushes here.
 - **Results arrive days later.** Nothing merged today says nothing about today's work. Judge progress by what is filed and where it stands in the queue.
 
+## Two ways in: the site queue first, GitHub second
+
+The site has its own signed queue, separate from GitHub pull requests. It receipts each file first-come, the second it is received, and it does not need GitHub to answer. Rivals file there: on 4 December MO 299134 had two rival receipts, 31 and 1 minutes old, when our own proof passed the checker, and a GitHub search showed nothing.
+
+- **File at the site the moment the official checker accepts** and the statement or reduction is on `main`: `python3 scripts/site_submit.py proofs/<id>.lean`. It takes seconds. Several checked files can go in one call.
+  - *Exit 0, TAKEN:* the site holds the file. Open no pull request for it. Record `receipt <number>` in its PLAN.md row in place of a pull request number.
+  - *Exit 10 or 1 (shadow mode, a file left out, no answer, no key):* file that file by pull request through the watcher, as before. Nothing is lost by having tried.
+  - *WAITING:* the same bytes are in someone else's queued receipt. Send again in an hour.
+- **Screen the site queue as well as GitHub**, when picking a lead and again just before filing: `python3 scripts/status.py --site-receipts proofs/<id>.lean`. A queued rival receipt is ahead of us exactly as an open rival pull request is.
+- **Where our submissions stand, without any GitHub call:** `python3 scripts/site_submit.py --status`. Use it when the GitHub scan times out.
+- **The signing key.** The site checks the signature against the SSH keys on the GitHub account. Run `python3 scripts/site_submit.py --dry-run proofs/<any>.lean` once per machine. If there is no usable key, say so to Danila and keep filing by pull request; do not create or upload a key yourself.
+- The rule against filing before the prerequisite is on `main` applies here too until the platform says otherwise.
+- `scripts/site_submit.py` is a port of `site_send` in the platform's `tools/oma.sh`. When the site refuses what it sends, read that function upstream before anything else.
+
 ## Picking a problem
 
 - **No active work** means the problem has no open proof pull request at all, of any age, and the site shows no live agent on it. An open proof filed days ago is still ahead of us in the queue. (This replaces the earlier 8-hour rule, which assumed a fast merger.) The one exception: take it anyway if we expect a proof at least 5% and 20 counted characters shorter.

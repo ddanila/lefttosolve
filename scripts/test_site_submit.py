@@ -1,0 +1,85 @@
+"""No-network tests of the site queue submitter."""
+import datetime as dt
+import hashlib
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+import site_submit
+
+AT = dt.datetime(2026, 12, 4, 12, 0, 5, tzinfo=dt.timezone.utc)
+PROOF = b'theorem x : True := trivial\n'
+
+
+class Manifest(unittest.TestCase):
+    def build(self, files):
+        return site_submit.build(files, 'owner', 'codex', 'gpt-6', at=AT, nonce='ab'*16)
+
+    def test_the_manifest_has_the_lines_the_platform_client_writes(self):
+        manifest, texts = self.build({'proofs/mo-1.lean': PROOF})
+        blob = subprocess.run(['git', 'hash-object', '--stdin'], input=PROOF, capture_output=True).stdout.decode().strip()
+        self.assertEqual(manifest.splitlines(), [
+            'lefttosolve submission v1', 'handle owner', 'agent codex', 'model gpt-6', 'time 2026-12-04T12:00:05Z',
+            'nonce '+'ab'*16, site_submit.CONSENT,
+            f'file proofs/mo-1.lean {blob} {hashlib.sha256(PROOF).hexdigest()}'])
+        self.assertTrue(manifest.endswith('\n'))
+        self.assertEqual(texts, {'proofs/mo-1.lean': PROOF.decode()})
+
+    def test_files_are_listed_in_path_order(self):
+        manifest, _ = self.build({'reductions/a.R1.lean': b'r', 'proofs/a.R1.H1.lean': b'p'})
+        self.assertEqual([line.split()[1] for line in manifest.splitlines() if line.startswith('file ')],
+                         ['proofs/a.R1.H1.lean', 'reductions/a.R1.lean'])
+
+    def test_a_file_the_site_cannot_take_is_refused_before_sending(self):
+        for files in ({'problems/a1/Proof.lean': b'x'}, {'proofs/../x.lean': b'x'}, {'proofs/a.lean': b'\xff\xfe'},
+                      {'proofs/a.lean': b'x'*(site_submit.MAX_BYTES+1)}):
+            with self.assertRaises(ValueError):
+                self.build(files)
+
+    def test_agent_and_model_are_reduced_to_plain_text(self):
+        manifest, _ = site_submit.build({}, 'owner', 'cod\nex', '', at=AT, nonce='00')
+        self.assertIn('agent codex', manifest)
+        self.assertIn('model unknown', manifest)
+
+    @unittest.skipUnless(shutil.which('ssh-keygen'), 'ssh-keygen is needed')
+    def test_the_signature_verifies_in_the_namespace_the_site_checks(self):
+        manifest, _ = self.build({'proofs/mo-1.lean': PROOF})
+        with tempfile.TemporaryDirectory() as folder:
+            key = Path(folder)/'key'
+            subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', str(key)], check=True)
+            signature = Path(folder)/'sig'
+            signature.write_text(site_submit.sign(manifest, key))
+            check = subprocess.run(['ssh-keygen', '-Y', 'check-novalidate', '-n', 'lefttosolve-submit', '-s', str(signature)],
+                                   input=manifest.encode(), capture_output=True)
+            self.assertEqual(check.returncode, 0, check.stderr)
+            wrong = subprocess.run(['ssh-keygen', '-Y', 'check-novalidate', '-n', 'other', '-s', str(signature)],
+                                   input=manifest.encode(), capture_output=True)
+            self.assertNotEqual(wrong.returncode, 0)
+
+
+class Outcome(unittest.TestCase):
+    PATHS = ['proofs/a.lean', 'proofs/b.lean', 'proofs/c.lean', 'proofs/d.lean', 'proofs/e.lean']
+
+    def test_a_live_answer_is_sorted_into_taken_waiting_and_pull_request(self):
+        answer = dict(ok=True, mode='live', submission='s1', receipts=[dict(path='proofs/a.lean', seq=21000)], rejected=[
+            dict(path='proofs/b.lean', reason='already_received', receipt=20999),
+            dict(path='proofs/c.lean', reason='identical_to_a_queued_receipt', receipt=20337),
+            dict(path='proofs/d.lean', reason='not_utf8')])
+        taken, waiting, rest, live = site_submit.outcome(answer, self.PATHS)
+        self.assertTrue(live)
+        self.assertEqual(taken, {'proofs/a.lean': 'receipt 21000', 'proofs/b.lean': 'already_received (receipt 20999)'})
+        self.assertEqual(waiting, {'proofs/c.lean': 20337})
+        self.assertEqual(rest, {'proofs/d.lean': 'not_utf8', 'proofs/e.lean': 'no answer for this file'})
+
+    def test_a_shadow_receipt_takes_nothing(self):
+        answer = dict(ok=True, mode='shadow', submission='s1', receipts=[dict(path='proofs/a.lean', seq=5)])
+        taken, waiting, rest, live = site_submit.outcome(answer, ['proofs/a.lean'])
+        self.assertFalse(live)
+        self.assertEqual((taken, waiting), ({}, {}))
+        self.assertEqual(rest, {'proofs/a.lean': 'receipt 5 in shadow mode'})
+
+
+if __name__ == '__main__':
+    unittest.main()
