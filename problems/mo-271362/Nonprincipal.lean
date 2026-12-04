@@ -127,14 +127,65 @@ theorem localScale_divisorEquation :
         algebraMap Ambient AmbientLocal divisorEquation := by
   rw [localScale_algebraMap, scale_divisorEquation, map_mul]
 
+theorem divisorEquation_prime : Prime divisorEquation := by
+  let R := MvPolynomial (Fin 3) ℚ
+  have hX0 : Irreducible (X 0 : R) := by
+    apply (MulEquiv.irreducible_iff (finSuccEquiv ℚ 2)).mp
+    rw [finSuccEquiv_X_zero]
+    exact Polynomial.irreducible_X
+  have hX2 : Irreducible (X 2 : R) := by
+    apply (MulEquiv.irreducible_iff (renameEquiv ℚ (Equiv.swap (2 : Fin 3) 0))).mp
+    simpa using hX0
+  have hrel : IsRelPrime (X 2 : R) (-(X 0 * X 1 ^ 2)) := by
+    apply hX2.isRelPrime_iff_not_dvd.mpr
+    rintro ⟨q, hq⟩
+    let eval : R →ₐ[ℚ] ℚ := aeval ![1, 1, 0]
+    have h := congrArg eval hq
+    have h0 : eval (X 0) = 1 := aeval_X (![1, 1, 0] : Fin 3 → ℚ) 0
+    have h1 : eval (X 1) = 1 := aeval_X (![1, 1, 0] : Fin 3 → ℚ) 1
+    have h2 : eval (X 2) = 0 := aeval_X (![1, 1, 0] : Fin 3 → ℚ) 2
+    rw [map_neg, map_mul, map_pow, h0, h1, map_mul, h2] at h
+    norm_num at h
+  have hp : Irreducible (Polynomial.C ((X 2 : R) ^ 2) * Polynomial.X +
+      Polynomial.C (-(X 0 * X 1 ^ 2))) :=
+    Polynomial.irreducible_C_mul_X_add_C (pow_ne_zero _ (X_ne_zero 2)) hrel.pow_left
+  apply Irreducible.prime
+  apply (MulEquiv.irreducible_iff (finSuccEquiv ℚ 3)).mp
+  change Irreducible (finSuccEquiv ℚ 3
+    (X 0 * X (2 : Fin 3).succ ^ 2 - X (0 : Fin 3).succ * X (1 : Fin 3).succ ^ 2))
+  simp only [map_sub, map_mul, map_pow, finSuccEquiv_X_zero, finSuccEquiv_X_succ]
+  simpa only [map_neg, map_mul, map_pow, sub_eq_add_neg, mul_comm Polynomial.X] using hp
+
+theorem local_divisorEquation_prime :
+    Prime (algebraMap Ambient AmbientLocal divisorEquation) := by
+  have hD : (Ideal.span {divisorEquation}).IsPrime :=
+    (Ideal.span_singleton_prime divisorEquation_prime.ne_zero).mpr divisorEquation_prime
+  have hle : Ideal.span {divisorEquation} ≤ originIdeal := by
+    apply Ideal.span_le.mpr
+    intro a ha
+    simp only [Set.mem_singleton_iff] at ha
+    subst a
+    change origin divisorEquation = 0
+    simp [origin, divisorEquation]
+  have hdis : Disjoint (originIdeal.primeCompl : Set Ambient)
+      (Ideal.span {divisorEquation} : Set Ambient) :=
+    Set.disjoint_left.mpr fun _ ha hb => ha (hle hb)
+  have hp := IsLocalization.isPrime_of_isPrime_disjoint originIdeal.primeCompl
+    AmbientLocal (Ideal.span {divisorEquation}) hD hdis
+  rw [Ideal.map_span, Set.image_singleton] at hp
+  apply (Ideal.span_singleton_prime ?_).mp hp
+  intro hz
+  apply divisorEquation_prime.ne_zero
+  apply IsLocalization.injective AmbientLocal originIdeal.primeCompl_le_nonZeroDivisors
+  simpa using hz
+
 theorem local_fixed_not_same_radical
-    (hf : Prime (algebraMap Ambient AmbientLocal divisorEquation))
     (g : AmbientLocal) (hg : localScale g = g) :
     ¬ ((Ideal.span {algebraMap Ambient AmbientLocal divisorEquation}).radical =
       (Ideal.span {g}).radical) := by
   apply not_same_radical_of_scaling localScale localOrigin
     (algebraMap Ambient AmbientLocal divisorEquation) g
-    (algebraMap Ambient AmbientLocal (C (2⁻¹ : ℚ))) hf localScale_divisorEquation hg
+    (algebraMap Ambient AmbientLocal (C (2⁻¹ : ℚ))) local_divisorEquation_prime localScale_divisorEquation hg
   · intro a
     exact RingHom.congr_fun localOrigin_localScale a
   · intro n hn
