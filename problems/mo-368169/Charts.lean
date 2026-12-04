@@ -282,4 +282,118 @@ theorem exists_rowChart {F : Type*} [Field F] {n k : ℕ} (W : Grassmannian F n 
   rw [map_smul, rowDetForm_columns, ← wedgeCoordinates_columns A.val s]
   exact mul_ne_zero a.ne_zero hs
 
+/-- Substitute ratios of linear polynomials and clear a common denominator. -/
+theorem exists_homogeneous_pullback {F σ τ : Type*} [Field F]
+    (p : MvPolynomial σ F) (D : MvPolynomial τ F) (N : σ → MvPolynomial τ F)
+    (hD : D.IsHomogeneous 1) (hN : ∀ i, (N i).IsHomogeneous 1) :
+    ∃ q : MvPolynomial τ F, ∃ d : ℕ, q.IsHomogeneous d ∧
+      ∀ x : τ → F, MvPolynomial.eval x D ≠ 0 →
+        MvPolynomial.eval x q = MvPolynomial.eval x D ^ d *
+          MvPolynomial.eval (fun i => MvPolynomial.eval x (N i) / MvPolynomial.eval x D) p := by
+  induction p using MvPolynomial.induction_on with
+  | C a =>
+      exact ⟨MvPolynomial.C a, 0, MvPolynomial.isHomogeneous_C _ _, fun x hx => by simp⟩
+  | add p₁ p₂ ih₁ ih₂ =>
+      obtain ⟨q₁, d₁, h₁, he₁⟩ := ih₁
+      obtain ⟨q₂, d₂, h₂, he₂⟩ := ih₂
+      refine ⟨q₁ * D ^ d₂ + q₂ * D ^ d₁, d₁ + d₂, ?_, ?_⟩
+      · apply MvPolynomial.IsHomogeneous.add
+        · simpa only [one_mul] using h₁.mul (hD.pow d₂)
+        · simpa only [one_mul, Nat.add_comm d₂ d₁] using h₂.mul (hD.pow d₁)
+      · intro x hx
+        rw [map_add, map_add, map_mul, map_mul, map_pow, map_pow, he₁ x hx, he₂ x hx, pow_add]
+        ring
+  | mul_X p i ih =>
+      obtain ⟨q, d, hq, he⟩ := ih
+      refine ⟨q * N i, d + 1, hq.mul (hN i), ?_⟩
+      intro x hx
+      rw [map_mul, map_mul, MvPolynomial.eval_X, he x hx, pow_succ]
+      field_simp
+
+/-- Clearing denominators identifies the basic open pullback for any parametrized chart. -/
+theorem continuous_of_polynomial_ratios {F X ι : Type*} [Field F] [TopologicalSpace X]
+    {n k : ℕ} (x : X → ι → F) (A : X → Matrix (Fin n) (Fin k) F)
+    (D : MvPolynomial ι F) (N : Fin n × Fin k → MvPolynomial ι F)
+    (hD : D.IsHomogeneous 1) (hN : ∀ i, (N i).IsHomogeneous 1)
+    (hne : ∀ u, MvPolynomial.eval (x u) D ≠ 0)
+    (hA : ∀ u i, A u i.1 i.2 = MvPolynomial.eval (x u) (N i) / MvPolynomial.eval (x u) D)
+    (hop : ∀ q d, q.IsHomogeneous d → IsOpen {u | MvPolynomial.eval (x u) q ≠ 0}) :
+    Continuous[inferInstance, matrixZariski F n k] A := by
+  apply continuous_generateFrom_iff.mpr
+  rintro _ ⟨p, rfl⟩
+  obtain ⟨q, d, hq, heq⟩ := exists_homogeneous_pullback p D N hD hN
+  have hpre :
+      A ⁻¹' {B | MvPolynomial.eval (fun i => B i.1 i.2) p ≠ 0} =
+        {u | MvPolynomial.eval (x u) q ≠ 0} := by
+    ext u
+    change MvPolynomial.eval (fun i => A u i.1 i.2) p ≠ 0 ↔
+      MvPolynomial.eval (x u) q ≠ 0
+    rw [funext (hA u), heq (x u) (hne u), mul_ne_zero_iff, and_iff_right (pow_ne_zero _ (hne u))]
+  rw [hpre]
+  exact hop q d hq
+
+/-- The projective ratios make a normalized chart section continuous. -/
+theorem continuous_of_row_ratios {F : Type*} [Field F] {n k : ℕ} (e : Fin k → Fin n) :
+    let U : Set (Grassmannian F n k) := {v | rowDetForm F e (plucker v).rep ≠ 0}
+    letI : TopologicalSpace (Grassmannian F n k) :=
+      TopologicalSpace.induced plucker (projectiveZariski F n k)
+    ∀ s : U → Frames F n k,
+      (∀ u : U, ∀ i j, (s u).val i j = rowDetForm F (Function.update e j i) (plucker u.val).rep /
+        rowDetForm F e (plucker u.val).rep) →
+      Continuous[inferInstance, framesZariski F n k] s := by
+  intro U s hs
+  let : TopologicalSpace (Grassmannian F n k) :=
+    TopologicalSpace.induced plucker (projectiveZariski F n k)
+  let : TopologicalSpace (Projectivization F (⋀[F]^k (Fin n → F))) := projectiveZariski F n k
+  rw [continuous_induced_rng]
+  obtain ⟨D, hD, hDeval⟩ := exists_linear_polynomial (rowDetForm F e)
+  have hnum (i : Fin n × Fin k) :=
+    exists_linear_polynomial (rowDetForm F (Function.update e i.2 i.1))
+  let N := fun i => (hnum i).choose
+  let x := fun u : U => wedgeCoordinates (plucker u.val).rep
+  apply continuous_of_polynomial_ratios x _ D N hD (fun i => (hnum i).choose_spec.1)
+  · intro u
+    exact fun h => u.property ((hDeval _).symm.trans h)
+  · intro u i
+    exact (hs u i.1 i.2).trans
+      (congrArg₂ (· / ·) ((hnum i).choose_spec.2 _).symm (hDeval _).symm)
+  · intro q d hq
+    let V : Set (Projectivization F (⋀[F]^k (Fin n → F))) :=
+      {v | MvPolynomial.eval (wedgeCoordinates v.rep) q ≠ 0}
+    have hV : IsOpen V := TopologicalSpace.isOpen_generateFrom_of_mem ⟨q, d, hq, rfl⟩
+    let π : U → Projectivization F (⋀[F]^k (Fin n → F)) := plucker ∘ Subtype.val
+    have hc : Continuous π :=
+      (@continuous_induced_dom _ _ plucker (projectiveZariski F n k)).comp
+        (continuous_subtype_val : Continuous (Subtype.val : U → Grassmannian F n k))
+    change IsOpen (π ⁻¹' V)
+    exact IsOpen.preimage hc hV
+
+/-- The projective nonvanishing charts carry continuous sections of the frame map. -/
+theorem continuous_row_sections {F : Type*} [Field F] {n k : ℕ} :
+    letI : TopologicalSpace (Grassmannian F n k) :=
+      TopologicalSpace.induced plucker (projectiveZariski F n k)
+    letI : TopologicalSpace (Frames F n k) := framesZariski F n k
+    ∀ W : Grassmannian F n k, ∃ U : Set (Grassmannian F n k), W ∈ U ∧ IsOpen U ∧
+      ∃ s : U → Frames F n k, Continuous s ∧ ∀ u : U, columnSpace (s u) = u.val := by
+  classical
+  intro W
+  obtain ⟨e, he⟩ := exists_rowChart W
+  let U : Set (Grassmannian F n k) := {v | rowDetForm F e (plucker v).rep ≠ 0}
+  have hframe (u : U) := exists_normalized_frame u.val e u.property
+  let s : U → Frames F n k := fun u => (hframe u).choose
+  have hs (u : U) := (hframe u).choose_spec
+  exact ⟨U, he, isOpen_rowChart e, s, continuous_of_row_ratios e s (fun u => (hs u).2),
+    fun u => (hs u).1⟩
+
+theorem charts_main {F : Type*} [Field F] (n k : ℕ) :
+    TopologicalSpace.coinduced columnSpace (framesZariski F n k) =
+      TopologicalSpace.induced plucker (projectiveZariski F n k) := by
+  exact @coinduced_eq_of_local_sections _ _ (framesZariski F n k)
+    (TopologicalSpace.induced plucker (projectiveZariski F n k)) _
+    continuous_columnSpace continuous_row_sections
+
 end OMA.S_mo_368169
+
+theorem OMA.solution : type_of% @OMA.S_mo_368169.main := by
+  intro F _ _ _ n k _ _
+  exact OMA.S_mo_368169.charts_main n k

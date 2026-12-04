@@ -118,7 +118,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-**MO 368169 — open chart cover and an algebraic section verified in Lean.** Started: 2026-12-04 21:31 UTC. Box ends: 2026-12-05 21:31 UTC. Half-time answer: the determinant formula gives a route via a single Lean proof file. Next clear denominators in the pullback of a matrix basic open to prove the chart section continuous and obtain the reverse inclusion. [Notes and local check](problems/mo-368169/README.md).
+Nothing.
 
 Use this form for the one problem in progress:
 
@@ -130,6 +130,7 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 
 | Problem | Evidence |
 | --- | --- |
+| MO 368169 | @xor2k opened [proof #193868](https://github.com/lefttosolve2/open-math-agents/pull/193868) against main. Verified head `bcefde7bf7` changes the exact proof path. Our independent [proof](problems/mo-368169/Charts.lean) passed the stock checker with blob `f5227ea499`. Track the open PR through verdict and landing. |
 | MO 26166 | @faddat has [exact-path receipt #27287](https://lefttosolve.com/r/27287). The [alternate proof](problems/mo-26166/Proof.lean) passed the official checker and counts 7,738 characters. Compare after the queued proof lands. The landed proof must count at least 8,146 characters for the alternate to qualify. |
 | MO 228385, MO 97782 | The newly merged statements concern order statistics on finite Markov paths and first-return winding probabilities. Exact-path site receipts [#27073](https://lefttosolve.com/r/27073) and [#27074](https://lefttosolve.com/r/27074) from @bigdegenenergy are pending. |
 | MO 412745, MO 353230 | Exact-path site receipts [#24940](https://lefttosolve.com/r/24940) and [#24925](https://lefttosolve.com/r/24925) from @faddat are pending. The separate open [#154674](https://github.com/lefttosolve2/open-math-agents/pull/154674) changes only the MO 353230 statement. |
