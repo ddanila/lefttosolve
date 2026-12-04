@@ -276,6 +276,42 @@ theorem diamonds (F : Fin k → Polygon G)
   · exact vertex_face_diamond F _ _ hab
   · exact edge_top_diamond F htwo _
 
+theorem cover_rank (F : Fin k → Polygon G) (hk : 0 < k) (hc : G.Connected)
+    (htwo : ∀ x y, G.Adj x y → Nat.card {i : Fin k // UsesEdge (F i) x y} = 2) :
+    letI := order F
+    ∀ a b : PolygonFace G k, a ⋖ b → b.rank = a.rank + 1 := by
+  let := order F
+  intro a b hab
+  have hlt := rank_strict F hab.1
+  by_contra hn
+  have hgap : a.rank + 2 ≤ b.rank := by omega
+  by_cases he : b.rank = a.rank + 2
+  · obtain ⟨z, _, _, _⟩ := Nat.card_eq_two_iff.mp (diamonds F htwo a b hab.1.le he)
+    exact hab.2 z.property.1 z.property.2
+  have hlarge : a.rank + 3 ≤ b.rank := by omega
+  have missing {x y z : PolygonFace G k} (h : x ⋖ z) (hxy : Below F x y)
+      (hyz : Below F y z) (hne₁ : x ≠ y) (hne₂ : y ≠ z) : False :=
+    h.2 (lt_of_le_of_ne hxy hne₁) (lt_of_le_of_ne hyz hne₂)
+  let i : Fin k := ⟨0, hk⟩
+  let j : Fin (F i).length := ⟨0, by have := (F i).length_ge; omega⟩
+  let v₀ := (F i).vertex j
+  have neighbor (v : V) : ∃ w, G.Adj v w := by
+    by_cases h : v = v₀
+    · rw [h]
+      exact ⟨_, (F i).edge j⟩
+    · obtain ⟨w⟩ := hc v v₀
+      exact ⟨w.snd, w.adj_snd (w.not_nil_of_ne h)⟩
+  cases a <;> cases b <;> simp only [rank] at hlarge <;> try omega
+  · rename_i l
+    exact missing (y := .vertex ((F l).vertex ⟨0, by have := (F l).length_ge; omega⟩))
+      hab trivial ⟨_, rfl⟩ (by intro h; cases h) (by intro h; cases h)
+  · exact missing (y := .face i) hab trivial trivial (by intro h; cases h) (by intro h; cases h)
+  · rename_i v
+    obtain ⟨w, hw⟩ := neighbor v
+    let f : G.edgeSet := ⟨s(v, w), G.mem_edgeSet.mpr hw⟩
+    exact missing (y := .edge f) hab (Sym2.mem_mk_left v w) trivial
+      (by intro h; cases h) (by intro h; cases h)
+
 end PolygonFace
 
 end PolytopeSkeleton
