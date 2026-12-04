@@ -132,7 +132,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-Independent screening step during the filing cooldown: read the cached `.git/goal-screen-new/screen-live/mo-70307.lean` (statement blob `685963c31950ed4a309465c08e17d1ea757d8aa0`) and enumerate starts modulo 42 for both gap bounds. Check Mathlib’s natural infimum and coprimality lemmas, then compare the exact open proof lengths when the cooldown ends before choosing the lead.
+Independent screening during the filing cooldown found exact maximum gaps 6 and 4 for MO 70307 by enumerating the 42 residue classes. Starts 5 and 1 certify the respective lower bounds. The cached statement is `.git/goal-screen-new/screen-live/mo-70307.lean` (blob `685963c31950ed4a309465c08e17d1ea757d8aa0`). The next step is to compare the exact open proof lengths and refresh the live queue when the cooldown ends. A shorter proof can use `Nat.sInf_mem`, reduction of coprimality modulo 42, and bounded kernel decisions for the upper bounds.
 
 Use this form for the one problem in progress:
 
