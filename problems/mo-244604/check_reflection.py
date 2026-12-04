@@ -1,11 +1,13 @@
-"""Verify the geometric conditions for one reflection branch with mpmath intervals.
+"""Verify one reflection branch and determine its anchor parameter degree.
 
-Run with uv run --no-project --with mpmath python problems/mo-244604/check_reflection.py.
-The check does not bound the algebraic degrees of the coordinates.
+Run with uv run --no-project --with mpmath --with python-flint python problems/mo-244604/check_reflection.py.
+The anchor degree rules out this branch in the normalized coordinates.
 """
 
+from fractions import Fraction
 from itertools import combinations
 
+from flint import fmpq, fmpq_mpoly_ctx, fmpq_poly
 from mpmath import iv
 
 iv.dps = 35
@@ -55,6 +57,55 @@ def closure(s):
     return squared_distance(points[8], points[13]) - 1
 
 
+def sturm_variations(polynomial, endpoint):
+    first, second = polynomial, polynomial.derivative()
+    signs = []
+    while first:
+        value = first(endpoint)
+        if value:
+            signs.append(value > 0)
+        if not second:
+            break
+        first, second = second, -(first % second)
+    return sum(a != b for a, b in zip(signs, signs[1:]))
+
+
+def anchor_degree(lower, upper):
+    context = fmpq_mpoly_ctx.get(('u', 'y', 'r', 't', 's'))
+    u, y, r, t, s = context.gens()
+    h, k = fmpq(3, 5), fmpq(4, 5)
+    side_a = u**2 + y**2
+    side_b = (1 - u - h)**2 + (y + k)**2
+    side_c = (2 * u + h - 1)**2 + k**2
+    cross = u * (y + k) - y * (1 - u - h)
+    circumradius = side_a * side_b * side_c - 4 * cross**2
+    circle_6 = (u + h)**2 + (y + k - 2 * t)**2 - 1
+    circle_3 = u**2 + (y - t - r)**2 - 1
+    radical_r = r**2 - (2 * s - s**2)
+    radical_t = t**2 + s**2 - 1
+
+    # Both resultants in u vanish at every solution. They can introduce additional roots.
+    first = circumradius.resultant(circle_6, 'u')
+    second = circle_6.resultant(circle_3.resultant(radical_r, 'r'), 'u')
+    eliminant = first.resultant(second, 'y').resultant(radical_t, 't')
+    assert eliminant
+    lower, upper = Fraction(lower), Fraction(upper)
+    lower = fmpq(lower.numerator, lower.denominator)
+    upper = fmpq(upper.numerator, upper.denominator)
+    bracket_factors = []
+    for factor, _ in eliminant.factor()[1]:
+        degree = factor.total_degree()
+        terms = factor.to_dict()
+        assert all(monomial[:4] == (0, 0, 0, 0) for monomial in terms)
+        polynomial = fmpq_poly([terms.get((0, 0, 0, 0, i), 0) for i in range(degree + 1)])
+        assert polynomial(lower) and polynomial(upper)
+        roots = sturm_variations(polynomial, lower) - sturm_variations(polynomial, upper)
+        if roots:
+            bracket_factors.append((degree, roots))
+    assert bracket_factors == [(34, 1)], bracket_factors
+    return bracket_factors[0][0]
+
+
 def main():
     lower, upper = '0.06892347436', '0.06892347438'
     assert closure(lower) < 0 < closure(upper)
@@ -79,6 +130,7 @@ def main():
                 or dot > length_squared + margin
             ), (i, j, k)
     print('Verified closure sign change, 91 pair separations, 70 nonedges and 252 segment exclusions.')
+    print(f'Exact degree of the anchor parameter: {anchor_degree(lower, upper)}.')
 
 
 if __name__ == '__main__':
