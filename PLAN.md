@@ -94,7 +94,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `mo-401778` | [Checked proof](proofs/mo-401778.lean) | [Merged statement #148453](https://github.com/lefttosolve2/open-math-agents/pull/148453) | The official checker accepted blob `cc9a8e9d1f` against exact statement blob `1db9b08a47` with standard axioms. The live watcher refreshed and rechecked, then pushed head `8d8c1d935c`. Its first creation attempt returned HTTP 502 at 09:09 UTC. The subsequent exact lookup returned no PR. |
+| `mo-401778` | [Checked proof](proofs/mo-401778.lean) | [Merged statement #148453](https://github.com/lefttosolve2/open-math-agents/pull/148453) | The official checker accepted blob `cc9a8e9d1f` against exact statement blob `1db9b08a47` with standard axioms. The live watcher refreshed and rechecked, then pushed head `8d8c1d935c`. Its first two creation attempts returned HTTP 502 at 09:09 and 09:18 UTC. Exact fork-branch lookups after both attempts returned no PR. The live watcher holds the retry. |
 
 ## In progress
 
