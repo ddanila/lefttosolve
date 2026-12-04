@@ -85,6 +85,7 @@ theorem flag_has_rank [Finite P] (hp : IsAbstractPolytope r d) {a b : P} (hab : 
   have eq := hC.2 _ hflag (Set.subset_insert _ _)
   exact hn z (eq ▸ Set.mem_insert z C) hzk
 
+omit [PartialOrder P] [OrderBot P] [OrderTop P] in
 /-- If adjacent flags differ at one rank, their faces at every other rank coincide. -/
 theorem adjacent_flags_agree_away_from {C D : Set P}
     (hadj : AdjacentFlags C D) {x z : P}
@@ -135,5 +136,72 @@ theorem edge_has_two_vertices (hp : IsAbstractPolytope r d) {f : P} (hf : r f = 
         have h₂ := hp.2.2.1 hvf
         exact ⟨by rw [hp.1] at h₁; omega, hvf.le⟩)
   exact (Nat.card_congr e).trans (hp.2.2.2.2.1 ⊥ f bot_le (by rw [hf, hp.1]))
+
+theorem point_in_section_flag {a b x : P} (hx : a < x ∧ x < b) :
+    ∃ C : Set P, IsSectionFlag a b C ∧ x ∈ C := by
+  let I := {v : P | a < v ∧ v < b}
+  let x' : I := ⟨x, hx⟩
+  let coeI : I → P := Subtype.val
+  obtain ⟨M, hM, hxM⟩ :=
+    (IsChain.singleton (r := (· ≤ ·)) (a := x')).exists_maxChain
+  refine ⟨coeI '' M, ⟨⟨?_, ?_⟩, ?_⟩, ⟨x', hxM (Set.mem_singleton x'), rfl⟩⟩
+  · rintro _ ⟨v, _, rfl⟩
+    exact v.property
+  · rintro _ ⟨v, hv, rfl⟩ _ ⟨w, hw, rfl⟩ hne
+    exact hM.1 hv hw (fun h => hne (congrArg coeI h))
+  · intro D hD hsub
+    have hpre : IsChain (· ≤ ·) (coeI ⁻¹' D) := by
+      intro v hv w hw hne
+      exact hD.2 hv hw (fun h => hne (Subtype.ext h))
+    have hEq := hM.2 hpre (fun v hv => hsub ⟨v, hv, rfl⟩)
+    apply Set.Subset.antisymm _ hsub
+    intro v hv
+    let w : I := ⟨v, hD.1 hv⟩
+    have hw : w ∈ coeI ⁻¹' D := hv
+    exact ⟨w, hEq.symm ▸ hw, rfl⟩
+
+theorem skeleton_connected {V : Type*} (G : SimpleGraph V) {d : ℕ}
+    (hd : 2 ≤ d) (hreal : Realizes G d) : G.Connected := by
+  obtain ⟨P, _, _, _, _, r, e, hp, hadj, _⟩ := hreal
+  have inside {p : P} (hr : r p = 1) : ⊥ < p ∧ p < ⊤ := by
+    constructor
+    · exact lt_of_le_of_ne bot_le (by intro h; rw [← h, hp.1] at hr; omega)
+    · exact lt_of_le_of_ne le_top (by intro h; rw [h, hp.2.1] at hr; omega)
+  have ex (C : {F : Set P // IsSectionFlag ⊥ ⊤ F}) :
+      ∃ v : V, (e v).val ∈ C.val := by
+    obtain ⟨p, hpC, hr⟩ := flag_has_rank hp bot_le C.property (k := 1)
+      (by rw [hp.1]; decide) (by rw [hp.2.1]; omega)
+    exact ⟨e.symm ⟨p, hr⟩, by simpa only [e.apply_symm_apply] using hpC⟩
+  choose v hv using ex
+  have uniq (C : {F : Set P // IsSectionFlag ⊥ ⊤ F}) {w : V}
+      (hw : (e w).val ∈ C.val) : v C = w := by
+    apply e.injective
+    apply Subtype.ext
+    exact flag_rank_unique hp C.property (hv C) hw ((e _).property.trans (e _).property.symm)
+  have step {C D : {F : Set P // IsSectionFlag ⊥ ⊤ F}}
+      (h : AdjacentFlags C.val D.val) : G.Reachable (v C) (v D) := by
+    by_cases he : v C = v D
+    · rw [he]
+    · have hne : (e (v C)).val ≠ (e (v D)).val :=
+        fun h => he (e.injective (Subtype.ext h))
+      obtain ⟨f, hf, hcf, hdf⟩ := adjacent_flags_vertex_edge hp hd C.property D.property h
+        (hv C) (hv D) (e _).property (e _).property hne
+      exact ((hadj _ _).mpr ⟨he, f, hf, hcf, hdf⟩).reachable
+  let : Nonempty V := by
+    obtain ⟨p, _, _, hr⟩ := face_at_rank hp (a := ⊥) (b := ⊤) bot_le
+      (k := 1) (by rw [hp.1]; decide) (by rw [hp.2.1]; omega)
+    exact ⟨e.symm ⟨p, hr⟩⟩
+  constructor
+  intro x y
+  obtain ⟨C, hC, hx⟩ := point_in_section_flag (inside (e x).property)
+  obtain ⟨D, hD, hy⟩ := point_in_section_flag (inside (e y).property)
+  have path := hp.2.2.2.2.2 ⊥ ⊤ bot_le ⟨C, hC⟩ ⟨D, hD⟩
+  have lift_path {A B : {F : Set P // IsSectionFlag ⊥ ⊤ F}}
+      (p : Relation.ReflTransGen (fun E F => AdjacentFlags E.val F.val) A B) :
+      G.Reachable (v A) (v B) := by
+    induction p with
+    | refl => exact SimpleGraph.Reachable.rfl
+    | tail _ h ih => exact ih.trans (step h)
+  simpa only [uniq ⟨C, hC⟩ hx, uniq ⟨D, hD⟩ hy] using lift_path path
 
 end PolytopeSkeleton
