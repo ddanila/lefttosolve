@@ -70,6 +70,14 @@ class Rivals(unittest.TestCase):
 
 
 class HeadAge(unittest.TestCase):
+    def test_merged_batch_requires_the_exact_file_on_main(self):
+        path = 'proofs/mo-252660.lean'
+        rival = dict(state='merged', same_file=True, overlapping_paths=[path])
+        with patch.object(status, 'gh', return_value=None):
+            self.assertIsNone(status.merged_rival([rival]))
+        with patch.object(status, 'gh', return_value={'path': path, 'type': 'file'}):
+            self.assertEqual(status.merged_rival([rival]), rival)
+
     def test_existing_branch_gets_a_full_hour_after_filing(self):
         pr = dict(createdAt='2026-12-02T13:55:00Z')
         with patch.object(status, 'last_push', return_value=NOON - dt.timedelta(hours=2)):

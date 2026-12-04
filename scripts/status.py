@@ -432,8 +432,21 @@ def find_rivals(pr, others, me):
         categories = sorted({path.split('/')[0].rstrip('s') for path in other_paths})
         rivals.append(dict(number=other['number'], author=author['login'],
                            state=other['state'].lower(), what=', '.join(categories),
-                           same_file=bool(overlap), companion_proof=companion in other_paths))
+                           same_file=bool(overlap), overlapping_paths=sorted(overlap), companion_proof=companion in other_paths))
     return rivals
+
+
+def merged_rival(rivals):
+    """Confirm the overlapping file is actually on main after a batch merge."""
+    for rival in rivals:
+        if rival['state'] != 'merged' or not rival['same_file']:
+            continue
+        for path in rival['overlapping_paths']:
+            response = gh('api', f'repos/{UPSTREAM}/contents/{quote(path, safe="/")}?ref=main',
+                          '--jq', '{path, type}', attempts=1)
+            if response == {'path': path, 'type': 'file'}:
+                return rival
+    return None
 
 
 def advice(pr, rivals, merging, at, health=None):
@@ -553,7 +566,7 @@ def collect():
     for pr, others in zip(prs or [], rival_answers):
         pid = problem_id(pr)
         rivals = find_rivals(pr, others or [], me)
-        same = [r for r in rivals if r['state'] == 'merged' and r['same_file']]
+        same = merged_rival(rivals) if not pr_modifies(pr) else None
         commits = pr.get('commits') or []
         head_message = commits[-1].get('messageHeadline', '') if commits else ''
         rescan_requested = head_message.startswith((
@@ -567,11 +580,11 @@ def collect():
                                  head_age_minutes=head_age_minutes(pr, at),
                                  rescan_requested=rescan_requested,
                                  rivals=rivals, url=pr['url'],
-                                 next=(f'LOST: #{same[0]["number"]} by @{same[0]["author"]} merged the same {kind(pr)} file. '
+                                 next=(f'LOST: #{same["number"]} by @{same["author"]} merged the same {kind(pr)} file. '
                                        +('Adapt the proof to the merged statement and close this one'
                                          if kind(pr) == 'statement' else
                                          'Measure with tools/prooflen.py; rebase as a modification if 5% and 20 characters shorter, else close')
-                                       if same and not pr_modifies(pr) else advice(pr, rivals, merging, at, health))))
+                                       if same else advice(pr, rivals, merging, at, health))))
         entry = data['open'][-1]
         if entry['ci'] == 'no CI result' and entry['head_age_minutes'] > 60:
             unchecked.append((pr, entry))
