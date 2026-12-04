@@ -25,3 +25,11 @@ Resolve the left simple at 0 and the right simple at 6. Their projective index l
 In degree four the nonzero summands are (0,4), (2,2), and (4,0). In degree five they are (1,4), (2,3), (3,2), and (4,1), in that order. Degree six is zero. In path bases the degree-four differential has columns `(1,0,0,0)`, `(0,1,1,0)`, and `(0,0,0,1)` with the usual tensor signs. Its rank is three over every field, so Ext⁵ has dimension one for this simple tensor. Thus the injective dimension of the regular bimodule is at least five.
 
 The screen reproduced the source example's pair (4,5), then found the present pair (5,4) by enumerating the connected linear Kupisch series through seven vertices. The rank checks agreed in characteristics 2, 3 and 101. The displayed matrix and interval recurrences give a field-independent certificate. Lean formalization still requires the interval classification and the resolution calculations.
+
+## Lean construction
+
+[Algebra.lean](Algebra.lean) checks a finite-dimensional algebra model as a quotient of upper triangular matrices. The two-sided ideal consists of matrices vanishing on the allowed paths. Closure follows because every subpath of an allowed path is allowed. The matrix-unit images concatenate when endpoints match, vanish when endpoints differ, and are nonzero exactly for allowed paths.
+
+For the interval classification, use the vertex-idempotent grading of a right module and let T act by the sum of the arrows, so T raises degree by one and is nilpotent. Choose a homogeneous vector v in a longest chain of length ℓ. A linear functional λ supported in its final degree with λ(T^(ℓ−1)v)=1 gives the projection
+`x ↦ ∑ⱼ λ(T^(ℓ−1−j)x) T^j v`, summed for 0 ≤ j < ℓ.
+It preserves the grading, is the identity on the chain, and commutes with T by shifting the sum and using T^ℓ=0. Thus the chain is a module summand, and induction on dimension splits the remaining module into intervals.
