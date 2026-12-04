@@ -184,6 +184,86 @@ theorem edge_top_diamond (F : Fin k → Polygon G)
     | top => simp [rank] at hr
   exact (Nat.card_congr (Equiv.ofBijective toInterval ⟨hinj, hsurj⟩)).symm.trans (htwo x y hxy)
 
+theorem vertex_face_diamond (F : Fin k → Polygon G) (v : V) (i : Fin k)
+    (hv : Below F (.vertex v) (.face i)) :
+    letI := order F
+    Nat.card {a : PolygonFace G k // PolygonFace.vertex v < a ∧ a < PolygonFace.face i} = 2 := by
+  let := order F
+  let B := F i
+  obtain ⟨j, hj⟩ := hv
+  change B.vertex j = v at hj
+  let : NeZero B.length := ⟨by have := B.length_ge; omega⟩
+  have hn := B.length_ge
+  have next (l : Fin B.length) : nextIndex l = l + 1 := by
+    apply Fin.ext
+    simp [nextIndex, Fin.val_add, Nat.mod_eq_of_lt (by omega : 1 < B.length)]
+  let prev : Fin B.length := j - 1
+  have hprev : nextIndex prev = j := by rw [next]; exact sub_add_cancel _ _
+  have hsep : nextIndex j ≠ prev := by
+    intro he
+    have hh := congrArg (fun z : Fin B.length => z + 1) he
+    rw [next, show prev + 1 = j from sub_add_cancel _ _, add_assoc] at hh
+    have hzero : (1 : Fin B.length) + 1 = 0 :=
+      add_left_cancel (hh.trans (add_zero j).symm)
+    have hval := congrArg (fun z : Fin B.length => z.val) hzero
+    simp [Fin.val_add, Nat.mod_eq_of_lt (by omega : 1 < B.length),
+      Nat.mod_eq_of_lt (by omega : 2 < B.length)] at hval
+  let edgeAt (l : Fin B.length) : G.edgeSet :=
+    ⟨s(B.vertex l, B.vertex (nextIndex l)), G.mem_edgeSet.mpr (B.edge l)⟩
+  have distinct : edgeAt j ≠ edgeAt prev := by
+    intro he
+    have he' : s(B.vertex j, B.vertex (nextIndex j)) =
+        s(B.vertex prev, B.vertex (nextIndex prev)) := congrArg Subtype.val he
+    rw [hprev] at he'
+    rcases Sym2.eq_iff.mp he' with h | h
+    · exact (B.edge j).ne h.2.symm
+    · exact hsep (B.vertex.injective h.2)
+  let I := {a : PolygonFace G k // PolygonFace.vertex v < a ∧ a < PolygonFace.face i}
+  let middle (l : Fin B.length) (h : B.vertex l = v ∨ B.vertex (nextIndex l) = v) : I := by
+    refine ⟨.edge (edgeAt l), ?_, ?_⟩
+    · apply lt_of_le_of_ne _ (by intro he; cases he)
+      change v ∈ (edgeAt l).val
+      rw [Sym2.mem_iff]
+      exact h.elim (fun h => Or.inl h.symm) (fun h => Or.inr h.symm)
+    · apply lt_of_le_of_ne _ (by intro he; cases he)
+      change Below F (.edge (edgeAt l)) (.face i)
+      exact ⟨_, _, rfl, l, Or.inl ⟨rfl, rfl⟩⟩
+  let a := middle j (Or.inl hj)
+  let b := middle prev (Or.inr (by rw [hprev]; exact hj))
+  apply Nat.card_eq_two_iff.mpr
+  refine ⟨a, b, fun h => distinct (PolygonFace.edge.inj (congrArg (fun t : I => t.val) h)), ?_⟩
+  apply Set.eq_univ_of_forall
+  intro z
+  have hlo := rank_strict F z.property.1
+  have hhi := rank_strict F z.property.2
+  obtain ⟨z, hz⟩ := z
+  cases z with
+  | edge f =>
+    have hmem : v ∈ f.val := hz.1.le
+    have hbelow : Below F (.edge f) (.face i) := hz.2.le
+    obtain ⟨x, y, hxy, l, h | h⟩ := hbelow
+    all_goals
+      have he : f = edgeAt l := by
+        apply Subtype.ext
+        change f.val = s(B.vertex l, B.vertex (nextIndex l))
+        rw [hxy]
+        exact Sym2.eq_iff.mpr (by aesop)
+      have hm : v = B.vertex l ∨ v = B.vertex (nextIndex l) := by
+        simpa [he, edgeAt, Sym2.mem_iff] using hmem
+      rcases hm with hm | hm
+      · have hl : l = j := B.vertex.injective (hm.symm.trans hj.symm)
+        exact Or.inl (Subtype.ext (congrArg PolygonFace.edge (he.trans (congrArg edgeAt hl))))
+      · have hl : nextIndex l = j := B.vertex.injective (hm.symm.trans hj.symm)
+        have hl' : l = prev := by
+          apply add_right_cancel (b := (1 : Fin B.length))
+          rw [← next, ← next, hl, hprev]
+        exact Or.inr (Set.mem_singleton_iff.mpr
+          (Subtype.ext (congrArg PolygonFace.edge (he.trans (congrArg edgeAt hl')))))
+  | bottom => simp [rank] at hlo
+  | vertex w => simp [rank] at hlo
+  | face p => simp [rank] at hhi
+  | top => simp [rank] at hhi
+
 end PolygonFace
 
 end PolytopeSkeleton
