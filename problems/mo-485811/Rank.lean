@@ -611,4 +611,66 @@ theorem face_boundary_has_polygon [Finite P] (hp : IsAbstractPolytope r d) {q : 
   connected_degree_two_polygon (face_boundary_connected hp hq)
     (face_boundary_neighbor_count hp hq hu)
 
+theorem edge_vertex_iff (hp : IsAbstractPolytope r d) {f x y z : P}
+    (hf : r f = 2) (hx : r x = 1) (hy : r y = 1) (hz : r z = 1)
+    (hxy : x ≠ y) (hxf : x ≤ f) (hyf : y ≤ f) :
+    z ≤ f ↔ z = x ∨ z = y := by
+  constructor
+  · intro hzf
+    by_cases hzx : z = x
+    · exact Or.inl hzx
+    · let X : {v : P // r v = 1 ∧ v ≤ f} := ⟨x, hx, hxf⟩
+      let Y : {v : P // r v = 1 ∧ v ≤ f} := ⟨y, hy, hyf⟩
+      let Z : {v : P // r v = 1 ∧ v ≤ f} := ⟨z, hz, hzf⟩
+      obtain ⟨w, _, hw⟩ := (Nat.card_eq_two_iff' X).mp (edge_has_two_vertices hp hf)
+      have hY : Y ≠ X := fun he => hxy (congrArg Subtype.val he).symm
+      have hZ : Z ≠ X := fun he => hzx (congrArg Subtype.val he)
+      exact Or.inr (congrArg Subtype.val ((hw Z hZ).trans (hw Y hY).symm))
+  · rintro (rfl | rfl) <;> assumption
+
+theorem edge_unique (hp : IsAbstractPolytope r d)
+    (hu : ∀ f g : P, r f = 2 → r g = 2 →
+      (∀ v : P, r v = 1 → (v ≤ f ↔ v ≤ g)) → f = g)
+    {f g x y : P} (hf : r f = 2) (hg : r g = 2)
+    (hx : r x = 1) (hy : r y = 1) (hne : x ≠ y)
+    (hxf : x ≤ f) (hyf : y ≤ f) (hxg : x ≤ g) (hyg : y ≤ g) :
+    f = g := by
+  apply hu f g hf hg
+  intro z hz
+  exact (edge_vertex_iff hp hf hx hy hz hne hxf hyf).trans
+    (edge_vertex_iff hp hg hx hy hz hne hxg hyg).symm
+
+theorem two_faces_above_edge (hp : IsAbstractPolytope r 3) {f : P} (hf : r f = 2) :
+    Nat.card {q : P // r q = 3 ∧ f ≤ q} = 2 := by
+  have ht : r (⊤ : P) = 4 := hp.2.1
+  let e : {q : P // r q = 3 ∧ f ≤ q} ≃ {q : P // f < q ∧ q < ⊤} :=
+    Equiv.subtypeEquivRight (fun q => by
+      constructor
+      · rintro ⟨hq, hfq⟩
+        exact ⟨lt_of_le_of_ne hfq (by intro h; rw [h, hq] at hf; omega),
+          lt_of_le_of_ne le_top (by intro h; rw [h, ht] at hq; omega)⟩
+      · rintro ⟨hfq, hqt⟩
+        have h₁ := hp.2.2.1 hfq
+        have h₂ := hp.2.2.1 hqt
+        exact ⟨by omega, hfq.le⟩)
+  exact (Nat.card_congr e).trans (hp.2.2.2.2.1 f ⊤ le_top (by omega))
+
+theorem two_face_boundaries_at_edge (hp : IsAbstractPolytope r 3)
+    (hu : ∀ f g : P, r f = 2 → r g = 2 →
+      (∀ v : P, r v = 1 → (v ≤ f ↔ v ≤ g)) → f = g)
+    {f x y : P} (hf : r f = 2) (hx : r x = 1) (hy : r y = 1) (hxy : x ≠ y)
+    (hxf : x ≤ f) (hyf : y ≤ f) :
+    Nat.card {q : P // r q = 3 ∧
+      ∃ g : P, r g = 2 ∧ x ≤ g ∧ y ≤ g ∧ g ≤ q} = 2 := by
+  let e : {q : P // r q = 3 ∧
+      ∃ g : P, r g = 2 ∧ x ≤ g ∧ y ≤ g ∧ g ≤ q} ≃ {q : P // r q = 3 ∧ f ≤ q} :=
+    Equiv.subtypeEquivRight (fun q => by
+      constructor
+      · rintro ⟨hq, g, hg, hxg, hyg, hgq⟩
+        have he := edge_unique hp hu hf hg hx hy hxy hxf hyf hxg hyg
+        exact ⟨hq, he ▸ hgq⟩
+      · rintro ⟨hq, hfq⟩
+        exact ⟨hq, f, hf, hxf, hyf, hfq⟩)
+  exact (Nat.card_congr e).trans (two_faces_above_edge hp hf)
+
 end PolytopeSkeleton
