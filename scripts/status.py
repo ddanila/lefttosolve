@@ -402,13 +402,13 @@ def checked_rows(text):
     return re.findall(r'^\| *`?([\w.-]+)`? *\|', section(text, 'Checked, not filed'), re.M)
 
 
-def unfiled_actions(text):
+def unfiled_actions(text, pending_paths=()):
     """Actions for checked submissions awaiting a verified filing."""
     actions = []
     for name in checked_rows(text):
         for kind, directory in (('proof', 'proofs'), ('reduction', 'reductions')):
             path = Path(directory) / f'{name}.lean'
-            if (ROOT / path).is_file():
+            if path.as_posix() not in pending_paths and (ROOT / path).is_file():
                 info, running = read_watcher(ROOT/'.oma'/'watch'/name/'status.json')
                 phase, url = info.get('phase'), info.get('url')
                 if url and phase == 'proof_submitted':
@@ -450,11 +450,13 @@ def unboxed_actions(text, work, hours=3):
     return actions
 
 
-def staged_actions(text):
+def staged_actions(text, pending_paths=()):
     """Report staged files whose prerequisite watcher needs attention."""
     staged = section(text, 'Waiting on the platform').partition('Staged submissions whose watchers')[2]
     actions = []
     for path in re.findall(r'\]\(((?:proofs|reductions)/[\w.-]+\.lean)\)', staged):
+        if path in pending_paths:
+            continue
         name = Path(path).stem
         info, running = read_watcher(ROOT/'.oma'/'watch'/name/'status.json')
         phase, url = info.get('phase'), info.get('url')
@@ -469,9 +471,12 @@ def staged_actions(text):
 
 def plan_actions(at):
     text = PLAN.read_text() if PLAN.exists() else ''
+    attempts = pending_attempts()
+    pending_paths = {path for _, record in attempts for path in record['blobs']}
     site = [f'SITE {attempt}: verify @{record["handle"]} receipt for {path} (blob {blob})'
-            for attempt, record in pending_attempts() for path, blob in record['blobs'].items()]
-    return site + unfiled_actions(text) + staged_actions(text) + box_actions(text, at) + parked_actions(text) + unboxed_actions(text, recent_work())
+            for attempt, record in attempts for path, blob in record['blobs'].items()]
+    return (site + unfiled_actions(text, pending_paths) + staged_actions(text, pending_paths)
+            + box_actions(text, at) + parked_actions(text) + unboxed_actions(text, recent_work()))
 
 
 def find_rivals(pr, others, me):
@@ -821,6 +826,18 @@ def show_site_receipts(data):
 
 
 
+def queue_cooldown():
+    """Report when a live scan may resume, without taking a lock or using the network."""
+    retry_at, reason = max(
+        (throttle_deadline(SCAN_COOLDOWN), 'GitHub throttling'),
+        (throttle_deadline(SCAN_FAILURE) + SCAN_FAILURE_SECONDS, 'an unsuccessful live scan'),
+    )
+    if retry_at > time.time():
+        until = dt.datetime.fromtimestamp(retry_at, dt.timezone.utc).isoformat(timespec='seconds')
+        return f'deferred after {reason} until {until}'
+    return None
+
+
 def bounded_collect(seconds):
     """Run at most one live queue scan per checkout and honor recent throttling."""
     SCAN_LOCK.parent.mkdir(exist_ok=True)
@@ -829,13 +846,9 @@ def bounded_collect(seconds):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return None, 'skipped because a live scan is already running'
-        for retry_at, reason in (
-            (throttle_deadline(SCAN_COOLDOWN), 'GitHub throttling'),
-            (throttle_deadline(SCAN_FAILURE) + SCAN_FAILURE_SECONDS, 'an unsuccessful live scan'),
-        ):
-            if retry_at > time.time():
-                until = dt.datetime.fromtimestamp(retry_at, dt.timezone.utc).isoformat(timespec='seconds')
-                return None, f'deferred after {reason} until {until}'
+        cooldown = queue_cooldown()
+        if cooldown:
+            return None, cooldown
         result, error = run_collector(seconds)
         if error is not None:
             SCAN_FAILURE.touch()
@@ -901,12 +914,15 @@ if __name__ == '__main__':
         for action in actions:
             print(f'LOCAL CHECK: {action}', flush=True)
     if options.local_only:
+        cooldown = queue_cooldown()
         watchers = watcher_statuses(at)
         if options.json:
-            print(json.dumps(dict(do_now=actions, watchers=watchers), indent=2))
+            print(json.dumps(dict(do_now=actions, watchers=watchers, queue_cooldown=cooldown), indent=2))
         else:
             if not actions:
                 print('LOCAL CHECK: no immediate actions')
+            if cooldown:
+                print(f'PR QUEUE: scan {cooldown}.')
             show_background(watchers)
         sys.exit(3 if actions else 0)
 

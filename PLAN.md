@@ -104,6 +104,8 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## Checked, not filed
 
+For a deferred filing, record the owner, the site attempt and exact path/blob or the GitHub fork branch and head, the last verified result, and the next check in UTC. Update the same row as evidence changes.
+
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
 | `mo-370559` | [Checked disproof and correction](problems/mo-370559/README.md) | Maintainer correction to statement #151856 | The official checker accepted the corrected statement and exact disproof in a staged checkout. The live checker rules reject modifications to existing statements. Codex will track the maintainer correction prerequisite, then recheck the exact disproof after the correction lands. |

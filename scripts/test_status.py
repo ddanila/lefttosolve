@@ -261,6 +261,22 @@ class Unfiled(unittest.TestCase):
         with patch.object(status, 'read_watcher', return_value=({}, False)):
             self.assertIn(f'scripts/site_submit.py reductions/{reduction}.lean', status.unfiled_actions(text)[0])
 
+    def test_pending_site_attempt_replaces_filing_prompt_for_its_path(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'proofs').mkdir()
+            (root/'proofs/sample.lean').touch()
+            (root/'proofs/other.lean').touch()
+            plan_path = root/'PLAN.md'
+            plan_path.write_text('## Checked, not filed\n\n| `sample` | x |\n| `other` | x |\n')
+            attempts = [('attempt', {'handle': 'solver', 'blobs': {'proofs/sample.lean': 'abc'}})]
+            with patch.multiple(status, ROOT=root, PLAN=plan_path), patch.object(
+                    status, 'pending_attempts', return_value=attempts), patch.object(
+                    status, 'recent_work', return_value={}):
+                reconciliation, filing = status.plan_actions(NOON)
+            self.assertIn('SITE attempt: verify @solver receipt for proofs/sample.lean', reconciliation)
+            self.assertTrue(filing.startswith('FILE NOW other'))
+
     def test_only_post_check_network_wait_is_background_filing(self):
         self.assertFalse(status.background_filing({'phase': 'waiting_for_network'}))
         self.assertTrue(status.background_filing({
