@@ -83,6 +83,64 @@ theorem scale_quadric_coordinates (i : Fin 4) (j : Fin 4)
     _ = (C 2 * C (2⁻¹ : ℚ)) * (X i * X j) := by ring
     _ = _ := by rw [h, one_mul]
 
+noncomputable def originIdeal : Ideal Ambient := RingHom.ker origin.toRingHom
+
+instance originIdeal_isPrime : originIdeal.IsPrime := RingHom.ker_isPrime _
+
+abbrev AmbientLocal := Localization.AtPrime originIdeal
+
+noncomputable def localOrigin : AmbientLocal →+* ℚ :=
+  IsLocalization.lift (M := originIdeal.primeCompl)
+    (g := origin.toRingHom) fun s => isUnit_iff_ne_zero.mpr s.property
+
+@[simp] theorem localOrigin_algebraMap (a : Ambient) :
+    localOrigin (algebraMap Ambient AmbientLocal a) = origin a :=
+  IsLocalization.lift_eq _ a
+
+noncomputable def localScale : AmbientLocal →+* AmbientLocal :=
+  IsLocalization.lift (M := originIdeal.primeCompl)
+    (g := (algebraMap Ambient AmbientLocal).comp scale.toRingHom) fun s => by
+      have hs : scale s.val ∈ originIdeal.primeCompl := by
+        change origin (scale s.val) ≠ 0
+        rw [show origin (scale s.val) = origin s.val from congrArg
+          (fun φ : Ambient →ₐ[ℚ] ℚ => φ s.val) origin_scale]
+        exact s.property
+      exact IsLocalization.map_units AmbientLocal ⟨scale s.val, hs⟩
+
+@[simp] theorem localScale_algebraMap (a : Ambient) :
+    localScale (algebraMap Ambient AmbientLocal a) =
+      algebraMap Ambient AmbientLocal (scale a) :=
+  IsLocalization.lift_eq _ a
+
+theorem localOrigin_localScale : localOrigin.comp localScale = localOrigin := by
+  apply IsLocalization.ringHom_ext originIdeal.primeCompl
+  apply RingHom.ext
+  intro a
+  change localOrigin (localScale (algebraMap Ambient AmbientLocal a)) =
+    localOrigin (algebraMap Ambient AmbientLocal a)
+  rw [localScale_algebraMap, localOrigin_algebraMap, localOrigin_algebraMap]
+  exact congrArg (fun φ : Ambient →ₐ[ℚ] ℚ => φ a) origin_scale
+
+theorem localScale_divisorEquation :
+    localScale (algebraMap Ambient AmbientLocal divisorEquation) =
+      algebraMap Ambient AmbientLocal (C (2⁻¹ : ℚ)) *
+        algebraMap Ambient AmbientLocal divisorEquation := by
+  rw [localScale_algebraMap, scale_divisorEquation, map_mul]
+
+theorem local_fixed_not_same_radical
+    (hf : Prime (algebraMap Ambient AmbientLocal divisorEquation))
+    (g : AmbientLocal) (hg : localScale g = g) :
+    ¬ ((Ideal.span {algebraMap Ambient AmbientLocal divisorEquation}).radical =
+      (Ideal.span {g}).radical) := by
+  apply not_same_radical_of_scaling localScale localOrigin
+    (algebraMap Ambient AmbientLocal divisorEquation) g
+    (algebraMap Ambient AmbientLocal (C (2⁻¹ : ℚ))) hf localScale_divisorEquation hg
+  · intro a
+    exact RingHom.congr_fun localOrigin_localScale a
+  · intro n hn
+    rw [localOrigin_algebraMap, show origin (C (2⁻¹ : ℚ)) = (2⁻¹ : ℚ) by simp [origin]]
+    exact ne_of_lt (pow_lt_one₀ (by norm_num) (by norm_num) hn)
+
 end QuadricScaling
 
 end MO271362
