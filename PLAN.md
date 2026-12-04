@@ -58,6 +58,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | Green 14 class 3 | reduction [#190660](https://github.com/lefttosolve2/open-math-agents/pull/190660) | `088fe1420e` | 0 | None recorded | Opened at 05:45:43 UTC with only the checked reduction blob `c904d4d1f9`. Both checked child proofs have watchers waiting for the merge. |
 | Green 14 class 1 | reduction [#190734](https://github.com/lefttosolve2/open-math-agents/pull/190734) | `a74cf7602b` | 0 | None recorded | GitHub created the PR at 05:54:55 UTC with only the checked blob `5e01768085`. The client reported HTTP 502 four seconds later. Four active watchers in separate checker workspaces await the merge to file the first two proofs and the two follow-up reductions. Four additional watchers are active for the descendant proofs. Each waits for its own follow-up reduction and has a separate checker workspace. |
 | Green 14 class 2 | reduction [#190909](https://github.com/lefttosolve2/open-math-agents/pull/190909) | `52725e5d37` | 0 | None recorded | Opened at 06:17:10 UTC with only the checked reduction blob `a058e8fe46`. Four first-level watchers await this merge, and four deeper watchers await the two follow-up reductions. |
+| Green 14 class 4 | reduction [#190943](https://github.com/lefttosolve2/open-math-agents/pull/190943) | `45739c822d` | 0 | None recorded | Opened at 06:20:27 UTC with only the checked reduction blob `5465436087`. Five dependent watchers await their respective prerequisite merges. |
 
 Staged submissions whose watchers file them at the merge. `status.py --todo` lists missing watchers:
 
@@ -85,7 +86,6 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `Green14.W_3_19.R3.H4.R1.H4.R1` | [Class 4 reflection split](reductions/Green14.W_3_19.R3.H4.R1.H4.R1.lean) | Class 4 on upstream main | Both reductions and all four proofs passed the official checker. The root reduction filing watcher is active. Five dependent watchers have separate checker workspaces and wait for their respective prerequisite merges. |
 
 ## In progress
 
