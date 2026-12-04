@@ -28,6 +28,8 @@ from urllib.parse import quote
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from watch_submission import BOTS, ROOT, UNCERTAIN, UPSTREAM, is_stale, last_push, parse_time, pr_outcome  # noqa: E402
 
+from site_submit import pending_attempts  # noqa: E402
+
 PR_FIELD_GROUPS = (
     'headRefOid,number,title,url,state,createdAt,mergedAt,headRefName,headRepository,headRepositoryOwner',
     'headRefOid,files,commits',
@@ -463,7 +465,9 @@ def staged_actions(text):
 
 def plan_actions(at):
     text = PLAN.read_text() if PLAN.exists() else ''
-    return unfiled_actions(text)+staged_actions(text)+box_actions(text, at)+parked_actions(text)+unboxed_actions(text, recent_work())
+    site = [f'SITE {attempt}: verify @{record["handle"]} receipt for {path} (blob {blob})'
+            for attempt, record in pending_attempts() for path, blob in record['blobs'].items()]
+    return site + unfiled_actions(text) + staged_actions(text) + box_actions(text, at) + parked_actions(text) + unboxed_actions(text, recent_work())
 
 
 def find_rivals(pr, others, me):

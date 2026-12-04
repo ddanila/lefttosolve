@@ -56,7 +56,7 @@ The site has its own signed queue, separate from GitHub pull requests. It receip
 - **File at the site the moment the official checker accepts** and the statement or reduction is on `main`: `python3 scripts/site_submit.py proofs/<id>.lean`. It takes seconds. Several checked files can go in one call.
   - *Exit 0, TAKEN:* the site holds the file. Open no pull request for it. Record `receipt <number>` in its PLAN.md row in place of a pull request number.
   - *Exit 10 or 1:* follow each printed outcome. Use the watcher for a file explicitly routed to PR fallback. Follow the receipt for a file marked WAITING.
-  - *Exit 11, UNCERTAIN:* record the exact path and blob, owner and next check in PLAN.md. Reconcile the site account history before resending or falling back to GitHub. Continue the next eligible task while the write is pending.
+  - *Exit 11, UNCERTAIN:* record the exact path and blob, owner and next check in PLAN.md. Reconcile the site account history before resending or falling back to GitHub. Local status shows the attempt even after an interrupted sender. Archive the attempt with `site_submit.py --reconciled ATTEMPT` once all its outcomes are verified and recorded. Continue the next eligible task while the write is pending.
   - *WAITING:* the same bytes are in someone else's queued receipt. Send again in an hour.
 - **Screen the site queue as well as GitHub**, when picking a lead and again just before filing: `python3 scripts/status.py --site-receipts proofs/<id>.lean`. A queued rival receipt is ahead of us exactly as an open rival pull request is.
 - **Where our submissions stand, without any GitHub call:** `python3 scripts/site_submit.py --status`. Use it when the GitHub scan times out.

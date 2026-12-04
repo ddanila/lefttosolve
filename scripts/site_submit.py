@@ -23,8 +23,10 @@ Exit status: 0 every file was taken by the live site queue, so open no pull requ
 """
 import argparse
 import datetime as dt
+import fcntl
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import secrets
@@ -36,6 +38,7 @@ import time
 ROOT = Path(__file__).resolve().parent.parent
 SITE = 'https://lefttosolve.com'
 LOG = ROOT/'.oma/site-receipts.tsv'
+PENDING = ROOT/'.oma/site-pending'
 CONSENT = ('consent I publish these files under the Apache License 2.0, as when opening a pull request to '
            'lefttosolve2/open-math-agents (consent v1)')
 ALLOWED = re.compile(r'(statements|reductions|proofs)/[\w.-]+\.lean')
@@ -143,6 +146,71 @@ def log_uncertain(handle, texts, detail):
             print(f'  UNCERTAIN {path} {sha} ({handle})')
 
 
+def pending_attempts():
+    """Read complete records only, without waiting for the sender's lock."""
+    records = []
+    for path in sorted(PENDING.glob('*.json')):
+        try:
+            records.append((path.stem, json.loads(path.read_text(encoding='utf-8'))))
+        except FileNotFoundError:
+            continue  # the sender finished while the status report was reading
+    return records
+
+
+def write_pending(nonce, handle, texts):
+    record = dict(handle=handle, started_utc=dt.datetime.now(dt.timezone.utc).isoformat(),
+                  blobs={path: blob_sha(content.encode('utf-8')) for path, content in texts.items()})
+    with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=PENDING, delete=False) as temp:
+        json.dump(record, temp)
+        temp.flush()
+        os.fsync(temp.fileno())
+    path = PENDING/f'{nonce}.json'
+    os.replace(temp.name, path)
+    dir_fd = os.open(PENDING, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(dir_fd)
+    finally:
+        os.close(dir_fd)
+    return path
+
+
+def send_body(nonce, handle, texts, body):
+    for attempt, record in pending_attempts():
+        overlap = texts.keys() & record['blobs'].keys()
+        if overlap and record['handle'].casefold() == handle.casefold():
+            print(f'SITE: reconcile pending attempt {attempt} for {", ".join(sorted(overlap))}.')
+            return 11
+    with tempfile.TemporaryDirectory() as folder:
+        request = Path(folder)/'body.json'
+        request.write_bytes(body)
+        pending = write_pending(nonce, handle, texts)
+        answer, detail = post(request)
+    if answer is None:
+        print(f'site_submit: submission outcome uncertain ({detail}).')
+        log_uncertain(handle, texts, detail)
+        print(f'Check the site account history for the exact path and blob in attempt {nonce} before another write. '
+              'Record the reconciliation and next check in PLAN.md.')
+        return 11
+    taken, waiting, rest, live = outcome(answer, texts)
+    with LOG.open('a', encoding='utf-8') as log:
+        for group, label in ((taken, 'taken'), (waiting, 'waiting'), (rest, 'by pull request')):
+            for path, detail in group.items():
+                log.write(f'{int(time.time())}\t{answer.get("submission", "")}\t{path}\t{label}\t{detail}\n')
+        log.flush()
+        os.fsync(log.fileno())
+    pending.unlink()
+    print(f'SITE: submission {answer.get("submission")} in {"live" if live else "shadow"} mode '
+          f'({SITE}/api/submissions/{answer.get("submission")})')
+    for path, detail in taken.items():
+        print(f'  TAKEN {path}: {detail}. Open no pull request for it; record the receipt in PLAN.md')
+    for path, theirs in waiting.items():
+        print(f'  WAITING {path}: the same bytes are in queued receipt {theirs} by someone else. Send it again in an '
+              'hour; it is ours if theirs is rejected')
+    for path, detail in rest.items():
+        print(f'  PULL REQUEST {path}: {detail}. File it by pull request as usual')
+    return 0 if live and not rest and not waiting else 10
+
+
 def handle_of():
     result = subprocess.run(['gh', 'api', 'user', '--jq', '.login'], capture_output=True, text=True, timeout=60)
     return result.stdout.strip() if result.returncode == 0 else ''
@@ -174,8 +242,25 @@ def main():
     parser.add_argument('--agent', default='codex')
     parser.add_argument('--model', default='gpt-6')
     parser.add_argument('--dry-run', action='store_true', help='build and sign the manifest, print it, send nothing')
-    parser.add_argument('--status', action='store_true', help='print where our submissions stand and exit')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--status', action='store_true', help='print where our submissions stand and exit')
+    modes.add_argument('--reconciled', metavar='ATTEMPT', help='archive a local attempt after verifying its outcome')
     options = parser.parse_args()
+    if options.reconciled is not None:
+        if options.paths or options.dry_run or not re.fullmatch(r'[0-9a-f]{32}', options.reconciled):
+            parser.error('--reconciled requires exactly one recorded attempt ID')
+        if not PENDING.is_dir():
+            sys.exit('SITE: no pending attempt with that ID')
+        with (PENDING/'send.lock').open('a') as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                sys.exit('SITE: a sender is still running')
+            record = PENDING/f'{options.reconciled}.json'
+            if not record.is_file():
+                sys.exit('SITE: no pending attempt with that ID')
+            record.rename(record.with_suffix('.reconciled'))
+        return
     handle = options.handle or handle_of()
     if not handle:
         sys.exit('site_submit: gh is not signed in and no --handle was given')
@@ -187,8 +272,9 @@ def main():
         print(f'site_submit: no SSH key at {options.key}. File by pull request.')
         sys.exit(1)
     try:
+        nonce = secrets.token_hex(16)
         manifest, texts = build({path: (ROOT/path).read_bytes() for path in options.paths},
-                                handle, options.agent, options.model)
+                                handle, options.agent, options.model, nonce=nonce)
         signature = sign(manifest, options.key)
     except (OSError, ValueError, subprocess.SubprocessError) as problem:
         print(f'site_submit: nothing sent: {problem}. File by pull request.')
@@ -201,32 +287,14 @@ def main():
         print(manifest, end='')
         print(f'Signed with {options.key}; {len(body)} bytes would be sent to {SITE}/api/submit. Nothing was sent.')
         return
-    with tempfile.TemporaryDirectory() as folder:
-        request = Path(folder)/'body.json'
-        request.write_bytes(body)
-        answer, detail = post(request)
-    if answer is None:
-        print(f'site_submit: submission outcome uncertain ({detail}).')
-        log_uncertain(handle, texts, detail)
-        print('Check the site account history for the exact path and blob before another write. '
-              'Record the reconciliation and next check in PLAN.md.')
-        sys.exit(11)
-    taken, waiting, rest, live = outcome(answer, options.paths)
-    LOG.parent.mkdir(exist_ok=True)
-    with LOG.open('a', encoding='utf-8') as log:
-        for group, label in ((taken, 'taken'), (waiting, 'waiting'), (rest, 'by pull request')):
-            for path, detail in group.items():
-                log.write(f'{int(time.time())}\t{answer.get("submission", "")}\t{path}\t{label}\t{detail}\n')
-    print(f'SITE: submission {answer.get("submission")} in {"live" if live else "shadow"} mode '
-          f'({SITE}/api/submissions/{answer.get("submission")})')
-    for path, detail in taken.items():
-        print(f'  TAKEN {path}: {detail}. Open no pull request for it; record the receipt in PLAN.md')
-    for path, theirs in waiting.items():
-        print(f'  WAITING {path}: the same bytes are in queued receipt {theirs} by someone else. Send it again in an '
-              'hour; it is ours if theirs is rejected')
-    for path, detail in rest.items():
-        print(f'  PULL REQUEST {path}: {detail}. File it by pull request as usual')
-    sys.exit(0 if live and not rest and not waiting else 10)
+    PENDING.mkdir(parents=True, exist_ok=True)
+    with (PENDING/'send.lock').open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print('SITE: another sender is running. Check its result before retrying.')
+            sys.exit(11)
+        sys.exit(send_body(nonce, handle, texts, body))
 
 
 if __name__ == '__main__':

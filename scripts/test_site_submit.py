@@ -89,6 +89,33 @@ class Post(unittest.TestCase):
                              ['', path, 'uncertain', f'owner {site_submit.blob_sha(PROOF)} HTTP 502'])
 
 
+    def test_interrupted_send_is_discoverable_and_duplicate_is_deferred(self):
+        path = 'proofs/mo-1.lean'
+        texts = {path: PROOF.decode()}
+        nonce = 'ab' * 16
+        with tempfile.TemporaryDirectory() as folder, patch('site_submit.PENDING', Path(folder)):
+            with patch('site_submit.post', side_effect=KeyboardInterrupt):
+                with self.assertRaises(KeyboardInterrupt):
+                    site_submit.send_body(nonce, 'owner', texts, b'body')
+            [(attempt, record)] = site_submit.pending_attempts()
+            self.assertEqual(attempt, nonce)
+            self.assertEqual(record['blobs'], {path: site_submit.blob_sha(PROOF)})
+            with patch('site_submit.post') as post, patch('builtins.print'):
+                self.assertEqual(site_submit.send_body('cd' * 16, 'OWNER', texts, b'body'), 11)
+                post.assert_not_called()
+
+    def test_success_records_receipt_and_clears_pending_attempt(self):
+        path = 'proofs/mo-1.lean'
+        response = dict(ok=True, mode='live', submission='s1', receipts=[dict(path=path, seq=42)])
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder)/'receipts.tsv'
+            with patch('site_submit.PENDING', Path(folder)), patch('site_submit.LOG', log), \
+                    patch('site_submit.post', return_value=(response, '')), patch('builtins.print'):
+                self.assertEqual(site_submit.send_body('ab' * 16, 'owner', {path: PROOF.decode()}, b'body'), 0)
+                self.assertEqual(site_submit.pending_attempts(), [])
+            self.assertIn(f's1\t{path}\ttaken\treceipt 42', log.read_text())
+
+
 class Outcome(unittest.TestCase):
     PATHS = ['proofs/a.lean', 'proofs/b.lean', 'proofs/c.lean', 'proofs/d.lean', 'proofs/e.lean']
 
