@@ -256,3 +256,76 @@ theorem quiverMove_iff {n : ℕ} (U V : Mat n ℕ) (candidates : List (List ℕ)
     exact ⟨i.val, List.mem_range.mpr i.isLt, (reflectsAt_iff U V i).mpr h⟩
 
 end CoxeterQuiver
+
+namespace CoxeterQuiver
+
+private theorem primrec_any {α β : Type} [Primcodable α] [Primcodable β]
+    {l : α → List β} {f : α → β → Bool} (hl : Primrec l) (hf : Primrec₂ f) :
+    Primrec (fun a => (l a).any (f a)) := by
+  have hnot : Primrec₂ (fun a b => !(f a b)) :=
+    (Primrec.dom_bool Bool.not).comp hf
+  refine ((Primrec.dom_bool Bool.not).comp (primrec_all hl hnot)).of_eq ?_
+  intro a
+  induction l a with
+  | nil => rfl
+  | cons b tail ih => simp [List.all_cons, List.any_cons, ← ih]
+
+theorem primrec_permutedBy :
+    Primrec (fun p : ℕ × List (List ℕ) × List (List ℕ) × List ℕ =>
+      permutedBy p.1 p.2.1 p.2.2.1 p.2.2.2) := by
+  let Params := ℕ × List (List ℕ) × List (List ℕ) × List ℕ
+  let vertices : Primrec (fun p : Params => List.range p.1) :=
+    Primrec.list_range.comp Primrec.fst
+  let source : Primrec (fun p : Params => p.2.1) := Primrec.fst.comp Primrec.snd
+  let target : Primrec (fun p : Params => p.2.2.1) :=
+    Primrec.fst.comp (Primrec.snd.comp Primrec.snd)
+  let permutation : Primrec (fun p : Params => p.2.2.2) :=
+    Primrec.snd.comp (Primrec.snd.comp Primrec.snd)
+  let params : Primrec (fun p : (Params × ℕ) × ℕ => p.1.1) := Primrec.fst.comp Primrec.fst
+  let row : Primrec (fun p : (Params × ℕ) × ℕ => p.1.2) := Primrec.snd.comp Primrec.fst
+  let imageRow := (Primrec.list_getD 0).comp (permutation.comp params) row
+  let imageCol := (Primrec.list_getD 0).comp (permutation.comp params) Primrec.snd
+  unfold permutedBy
+  apply (Primrec.dom_bool₂ Bool.and).comp
+  · apply (Primrec.dom_bool₂ Bool.and).comp
+    · apply primrec_all vertices
+      unfold Primrec₂
+      exact Primrec.nat_lt.decide.comp
+        ((Primrec.list_getD 0).comp (permutation.comp Primrec.fst) Primrec.snd)
+        (Primrec.fst.comp Primrec.fst)
+    · apply primrec_all vertices
+      unfold Primrec₂
+      apply primrec_all (vertices.comp Primrec.fst)
+      unfold Primrec₂
+      exact (Primrec.dom_bool₂ Bool.or).comp
+        ((Primrec.dom_bool Bool.not).comp (Primrec.beq.comp imageRow imageCol))
+        (Primrec.beq.comp row Primrec.snd)
+  · apply primrec_all vertices
+    unfold Primrec₂
+    apply primrec_all (vertices.comp Primrec.fst)
+    unfold Primrec₂
+    exact Primrec.beq.comp (primrec_read (target.comp params) row Primrec.snd)
+      (primrec_read (source.comp params) imageRow imageCol)
+
+theorem primrec_quiverMove :
+    Primrec (fun p : ℕ × List (List ℕ) × List (List ℕ) × List (List ℕ) =>
+      quiverMove p.1 p.2.1 p.2.2.1 p.2.2.2) := by
+  let Params := ℕ × List (List ℕ) × List (List ℕ) × List (List ℕ)
+  let dimension : Primrec (fun p : Params => p.1) := Primrec.fst
+  let source : Primrec (fun p : Params => p.2.1) := Primrec.fst.comp Primrec.snd
+  let target : Primrec (fun p : Params => p.2.2.1) :=
+    Primrec.fst.comp (Primrec.snd.comp Primrec.snd)
+  have rearrange {β : Type} [Primcodable β] : Primrec (fun p : Params × β => (p.1.1, p.1.2.1, p.1.2.2.1, p.2)) :=
+    (dimension.comp Primrec.fst).pair
+      ((source.comp Primrec.fst).pair ((target.comp Primrec.fst).pair Primrec.snd))
+  unfold quiverMove permutes
+  apply (Primrec.dom_bool₂ Bool.or).comp
+  · apply primrec_any (f := fun (p : Params) l => permutedBy p.1 p.2.1 p.2.2.1 l)
+      (Primrec.snd.comp (Primrec.snd.comp Primrec.snd))
+    unfold Primrec₂
+    exact primrec_permutedBy.comp rearrange
+  · apply primrec_any (Primrec.list_range.comp dimension)
+    unfold Primrec₂
+    exact primrec_reflectsAt.comp rearrange
+
+end CoxeterQuiver
