@@ -51,11 +51,24 @@ class QueueScan(unittest.TestCase):
                                 SCAN_LOCK=lock, RECORD_SCAN_THROTTLE=True), patch.object(
                     status.subprocess, 'run', return_value=CompletedProcess([], 1, '', 'HTTP 429')):
                 self.assertIsNone(status.gh('api', 'first'))
-            with patch.multiple(status, SCAN_COOLDOWN=cooldown, SCAN_LOCK=lock), patch.object(
+            with patch.multiple(status, SCAN_COOLDOWN=cooldown, SCAN_LOCK=lock,
+                                SCAN_FAILURE=Path(directory)/'failed'), patch.object(
                     status, 'run_collector', return_value=({}, None)) as run:
                 self.assertIn('deferred after GitHub throttling', status.bounded_collect(1)[1])
                 run.assert_not_called()
                 os.utime(cooldown, (0, 0))
+                self.assertEqual(status.bounded_collect(1), ({}, None))
+
+    def test_failed_scan_defers_the_next_live_scan_until_cooldown_expires(self):
+        with TemporaryDirectory() as directory:
+            failure = Path(directory)/'failed'
+            with patch.multiple(status, SCAN_FAILURE=failure, SCAN_LOCK=Path(directory)/'scan.lock',
+                                SCAN_COOLDOWN=Path(directory)/'throttled'), patch.object(
+                    status, 'run_collector', side_effect=[(None, 'timed out'), ({}, None)]) as run:
+                self.assertEqual(status.bounded_collect(1), (None, 'timed out'))
+                self.assertIn('deferred after an unsuccessful live scan until', status.bounded_collect(1)[1])
+                run.assert_called_once_with(1)
+                os.utime(failure, (0, 0))
                 self.assertEqual(status.bounded_collect(1), ({}, None))
 
     def test_concurrent_scan_returns_without_waiting(self):

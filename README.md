@@ -13,7 +13,7 @@ Layout:
 
 - `statements/`, `proofs/` and `reductions/` hold files in the platform's format.
 - `problems/` holds one working directory per problem or audit.
-- `scripts/status.py` prints our open pull requests, rivals and platform health. Its live scan has a 55-second deadline, configurable with `--queue-timeout SECONDS`. It defers overlapping scans and pauses live scans in the same checkout for 15 minutes after GitHub reports throttling.
+- `scripts/status.py` prints our open pull requests, rivals and platform health. Its live scan has a 55-second deadline, configurable with `--queue-timeout SECONDS`. It defers overlapping scans and pauses live scans in the same checkout for 15 minutes after GitHub reports throttling. A failed or timed-out collector defers another full scan for two minutes.
 - `scripts/status.py --local-only` checks the local plan and reports filings that need attention during a GitHub outage.
 - `scripts/watch_submission.py` submits a checked proof once its statement merges, then monitors it.
 

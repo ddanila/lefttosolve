@@ -39,6 +39,8 @@ PR_FIELDS = ','.join(dict.fromkeys(','.join(PR_FIELD_GROUPS).split(',')))
 
 SCAN_THROTTLED = Event()
 SCAN_COOLDOWN = ROOT/'.oma/status-scan-throttled'
+SCAN_FAILURE = ROOT/'.oma/status-scan-failed'
+SCAN_FAILURE_SECONDS = 120
 SCAN_LOCK = ROOT/'.oma/status-scan.lock'
 SCAN_COOLDOWN_SECONDS = 900
 RECORD_SCAN_THROTTLE = False
@@ -819,14 +821,21 @@ def bounded_collect(seconds):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return None, 'skipped because a live scan is already running'
-        try:
-            retry_at = SCAN_COOLDOWN.stat().st_mtime + SCAN_COOLDOWN_SECONDS
-        except FileNotFoundError:
-            retry_at = 0
-        if retry_at > time.time():
-            until = dt.datetime.fromtimestamp(retry_at, dt.timezone.utc).isoformat(timespec='seconds')
-            return None, f'deferred after GitHub throttling until {until}'
-        return run_collector(seconds)
+        for marker, delay, reason in (
+            (SCAN_COOLDOWN, SCAN_COOLDOWN_SECONDS, 'GitHub throttling'),
+            (SCAN_FAILURE, SCAN_FAILURE_SECONDS, 'an unsuccessful live scan'),
+        ):
+            try:
+                retry_at = marker.stat().st_mtime + delay
+            except FileNotFoundError:
+                continue
+            if retry_at > time.time():
+                until = dt.datetime.fromtimestamp(retry_at, dt.timezone.utc).isoformat(timespec='seconds')
+                return None, f'deferred after {reason} until {until}'
+        result, error = run_collector(seconds)
+        if error is not None:
+            SCAN_FAILURE.touch()
+        return result, error
 
 
 def run_collector(seconds):

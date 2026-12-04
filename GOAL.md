@@ -6,17 +6,17 @@ This file is the standing operating loop. Current status is in [PLAN.md](PLAN.md
 
 ## Order of work
 
-Start with the local action list and a bounded live queue check on the watcher host.
+Start with the local action list on the watcher host. Run the bounded live queue check when current queue data is due or needed.
 
 ```sh
 python3 scripts/status.py --local-only
-python3 scripts/status.py --todo
+python3 scripts/status.py --todo  # when current queue data is due or needed
 ```
 
 1. **Handle actionable DO NOW items** in order. Reconcile pending site writes, start or verify filing watchers, and fix failed checks. If an item needs a GitHub read that is unavailable, record the missing check in its PLAN.md row and continue with the next actionable item. BACKGROUND entries show filings already owned by a live watcher.
 2. **Then** continue the one problem in progress.
 
-Run these checks at the start of a session, before starting a new problem, after finishing one, and at least every two hours during proof work. The status script exits with status 3 when DO NOW has actions. The live scan has a 55-second deadline. If the scan times out, fails, or returns unreadable data, the status report still shows local actions and watcher ownership. Retry the live queue at the next scheduled check. If a detailed scan needs more time once GitHub is responding, run one with `--queue-timeout SECONDS`. Proof work feels like progress, but a finished proof that is not filed earns nothing and loses its place every hour. DO NOW also lists an overrun time box, a missing half-time answer and commits to a parked problem, read from PLAN.md.
+Review local actions at the start of a session, before starting a new problem, and after finishing one. Check live status at least every two hours during proof work when the service is available. The status script exits with status 3 when DO NOW has actions. The live scan has a 55-second deadline. If the scan times out, fails, or returns unreadable data, the status report still shows local actions and watcher ownership. After a failed live collector, the status tool reports when the two-minute cooldown expires. Keep working from the local list and retry at the next scheduled check. If a detailed scan needs more time once GitHub is responding, run one with `--queue-timeout SECONDS`. Proof work feels like progress, but a finished proof that is not filed earns nothing and loses its place every hour. DO NOW also lists an overrun time box, a missing half-time answer and commits to a parked problem, read from PLAN.md.
 
 ## The loop
 
@@ -111,7 +111,7 @@ The proving machine has about 60 GB of memory and has still run out, which kills
 
 ## Open pull requests
 
-Run `python3 scripts/status.py` at the start of each session and whenever a problem is finished. It lists our open pull requests with CI, verdicts and rivals, the watchers, and whether the platform is merging at all. Act when:
+Start each session and each problem handoff with `python3 scripts/status.py --local-only`. Run the full status scan when you need current PR, CI, rival or merger data and its cooldown has expired. Use a fresh exact-path check if a filing decision depends on a single problem. Act when:
 
 - **CI fails or a reviewer comments**: fix and push.
 - **A rival proof merges first**: rebase ours as a shorter replacement if it qualifies, otherwise close it.
