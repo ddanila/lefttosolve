@@ -15,4 +15,10 @@ c++ -O3 -std=c++20 -Wall -Wextra -Werror problems/mo-339464/generate.cpp -o /tmp
 /tmp/mo-339464-generate > /tmp/mo-339464-certificates.dat
 ```
 
-The next step is to prove that extending the representatives by one vertex covers all labeled graphs at the next order. Then decode the bounded masks and permutation indices and use Lean to check the extension and coefficient rows in batches under the checker limits.
+[Encoding.lean](Encoding.lean) proves that a checked extension table covers every labeled graph. It converts Boolean adjacency checks and packed permutation and quotient maps into the isomorphism and addition–contraction lemmas. [emit.py](emit.py) converts the numerical output into scoped Lean declarations and finite checks.
+
+```sh
+python3 problems/mo-339464/emit.py /tmp/mo-339464-certificates.dat > /tmp/mo-339464-certificate.lean
+```
+
+With `--order 4`, Lean verified the entire pipeline through the counts at orders zero through four against the exact upstream statement. The order-seven file passed the platform linter. The full kernel and axiom checks were launched with the 7 GB cap.
