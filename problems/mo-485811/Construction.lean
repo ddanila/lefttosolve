@@ -264,6 +264,18 @@ theorem vertex_face_diamond (F : Fin k → Polygon G) (v : V) (i : Fin k)
   | face p => simp [rank] at hhi
   | top => simp [rank] at hhi
 
+theorem diamonds (F : Fin k → Polygon G)
+    (htwo : ∀ x y, G.Adj x y → Nat.card {i : Fin k // UsesEdge (F i) x y} = 2) :
+    letI := order F
+    ∀ a b : PolygonFace G k, a ≤ b → b.rank = a.rank + 2 →
+      Nat.card {z : PolygonFace G k // a < z ∧ z < b} = 2 := by
+  let := order F
+  intro a b hab hr
+  cases a <;> cases b <;> simp only [rank] at hr <;> try omega
+  · exact bottom_edge_diamond F _
+  · exact vertex_face_diamond F _ _ hab
+  · exact edge_top_diamond F htwo _
+
 end PolygonFace
 
 end PolytopeSkeleton
