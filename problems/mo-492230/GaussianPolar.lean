@@ -89,7 +89,7 @@ theorem gaussianCoordinate_map_polar :
   congr 2
   field_simp
 
-private theorem ae_exp_positive : ∀ᵐ x ∂expMeasure 1, x ∈ Ioi (0 : ℝ) := by
+theorem ae_exp_positive : ∀ᵐ x ∂expMeasure 1, x ∈ Ioi (0 : ℝ) := by
   let _ := isProbabilityMeasure_expMeasure (r := 1) zero_lt_one
   have hc : (expMeasure 1).real (Iic 0) = 0 := by
     rw [← cdf_eq_real, cdf_expMeasure_eq zero_lt_one]
