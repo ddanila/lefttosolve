@@ -2,8 +2,194 @@ import OMAStatements.S_mo_401778
 
 namespace CoxeterQuiver
 
+/-- All length-`k` lists over a given finite alphabet. -/
+def listsOver {α : Type} (alphabet : List α) : ℕ → List (List α)
+  | 0 => [[]]
+  | k + 1 => alphabet.flatMap fun a => (listsOver alphabet k).map (List.cons a)
+
+theorem mem_listsOver {α : Type} (alphabet : List α) (k : ℕ) (xs : List α) :
+    xs ∈ listsOver alphabet k ↔ xs.length = k ∧ ∀ x ∈ xs, x ∈ alphabet := by
+  induction k generalizing xs with
+  | zero => cases xs <;> simp [listsOver]
+  | succ k ih =>
+      cases xs with
+      | nil => simp [listsOver]
+      | cons x xs =>
+          simp [listsOver, ih, and_assoc, and_left_comm, and_comm]
+
+theorem primrec_listsOver {α : Type} [Primcodable α] :
+    Primrec₂ (listsOver : List α → ℕ → List (List α)) := by
+  apply Primrec.of_eq (f := fun a : List α × ℕ =>
+    a.2.rec (motive := fun _ => List (List α)) [[]]
+      (fun _ words => a.1.flatMap fun x => words.map (List.cons x)))
+  · refine Primrec.nat_rec' (h := fun (a : List α × ℕ) (s : ℕ × List (List α)) =>
+      a.1.flatMap fun x => s.2.map (List.cons x)) Primrec.snd (Primrec.const [[]]) ?_
+    unfold Primrec₂
+    apply Primrec.list_flatMap (Primrec.fst.comp Primrec.fst)
+    unfold Primrec₂
+    apply Primrec.list_map (Primrec.snd.comp (Primrec.snd.comp Primrec.fst))
+    exact Primrec.list_cons.comp (Primrec.snd.comp Primrec.fst) Primrec.snd
+  · intro a
+    induction a.2 with
+    | zero => rfl
+    | succ k ih =>
+        change a.1.flatMap (fun x => (_ : List (List α)).map (List.cons x)) = listsOver a.1 (k + 1)
+        rw [ih]
+        rfl
+
+def boundedLists (b k : ℕ) : List (List ℕ) := listsOver (List.range b) k
+
+theorem mem_boundedLists (b k : ℕ) (xs : List ℕ) :
+    xs ∈ boundedLists b k ↔ xs.length = k ∧ ∀ x ∈ xs, x < b := by
+  simp [boundedLists, mem_listsOver]
+
+theorem primrec_boundedLists : Primrec₂ boundedLists :=
+  primrec_listsOver.comp (Primrec.list_range.comp Primrec.fst) Primrec.snd
+
+/-- All square matrices of dimension `n` with entries less than `b`, as row lists. -/
+def boundedRows (n b : ℕ) : List (List (List ℕ)) :=
+  listsOver (boundedLists b n) n
+
+theorem primrec_boundedRows : Primrec₂ boundedRows :=
+  primrec_listsOver.comp (primrec_boundedLists.comp Primrec.snd Primrec.fst) Primrec.fst
+
+theorem mem_boundedRows (n b : ℕ) (rows : List (List ℕ)) :
+    rows ∈ boundedRows n b ↔
+      rows.length = n ∧ ∀ row ∈ rows, row.length = n ∧ ∀ x ∈ row, x < b := by
+  simp [boundedRows, mem_listsOver, mem_boundedLists]
+
+open OMA.S_mo_401778
+
+theorem entries_mem_boundedLists {n b : ℕ} (A : Mat n ℕ) (hA : ∀ i j, A i j < b) :
+    entries A ∈ boundedLists b (n * n) := by
+  rw [mem_boundedLists]
+  constructor
+  · simp [entries, List.length_flatten, List.sum_ofFn]
+  · intro x hx
+    simp only [entries, List.mem_flatten, List.mem_ofFn, exists_exists_eq_and] at hx
+    obtain ⟨i, j, rfl⟩ := hx
+    exact hA i j
+
+theorem matrixRows_mem_boundedRows {n b : ℕ} (A : Mat n ℕ) (hA : ∀ i j, A i j < b) :
+    (List.ofFn fun i => List.ofFn (A i)) ∈ boundedRows n b := by
+  rw [mem_boundedRows]
+  refine ⟨by simp, ?_⟩
+  intro row hrow
+  obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hrow
+  refine ⟨by simp, ?_⟩
+  intro x hx
+  obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hx
+  exact hA i j
+
+def rowsMatrix (n : ℕ) (rows : List (List ℕ)) : Mat n ℕ :=
+  fun i j => (rows.getD i.val []).getD j.val 0
+
+theorem rowsMatrix_entries_lt {n b : ℕ} {rows : List (List ℕ)} (h : rows ∈ boundedRows n b)
+    (i j : Fin n) : rowsMatrix n rows i j < b := by
+  obtain ⟨hrows, hall⟩ := (mem_boundedRows n b rows).mp h
+  have hi : i.val < rows.length := hrows.symm ▸ i.isLt
+  have hrow := hall rows[i.val] (List.getElem_mem hi)
+  have hj : j.val < rows[i.val].length := hrow.1.symm ▸ j.isLt
+  rw [rowsMatrix, List.getD_eq_getElem rows [] hi, List.getD_eq_getElem rows[i.val] 0 hj]
+  exact hrow.2 _ (List.getElem_mem hj)
+
+theorem rowsMatrix_roundTrip {n b : ℕ} {rows : List (List ℕ)} (h : rows ∈ boundedRows n b) :
+    (List.ofFn fun i => List.ofFn (rowsMatrix n rows i)) = rows := by
+  obtain ⟨hrows, hall⟩ := (mem_boundedRows n b rows).mp h
+  apply List.ext_getElem (by simp [hrows])
+  intro i hi hir
+  simp only [List.getElem_ofFn]
+  have hrow := hall rows[i] (List.getElem_mem hir)
+  apply List.ext_getElem (by simp [hrow.1])
+  intro j hj hjr
+  simp only [List.getElem_ofFn, rowsMatrix, List.getD_eq_getElem rows [] hir, List.getD_eq_getElem rows[i] 0 hjr]
+
+theorem permutation_mem_boundedLists {n : ℕ} (σ : Equiv.Perm (Fin n)) :
+    (List.ofFn fun i => (σ i).val) ∈ boundedLists n n := by
+  simp [mem_boundedLists, List.mem_ofFn]
+
+end CoxeterQuiver
+
+
+namespace CoxeterQuiver
+
+open OMA.S_mo_401778
+
+def Move {n : ℕ} (U V : Mat n ℕ) : Prop :=
+  (∃ σ : Equiv.Perm (Fin n), ∀ i j, V i j = U (σ i) (σ j)) ∨
+    (∃ v, ((∀ w, U v w = 0) ∨ (∀ w, U w v = 0)) ∧
+      ∀ i j, V i j = if i = v ∨ j = v then U j i else U i j)
+
+def Bounded {n : ℕ} (b : ℕ) (A : Mat n ℕ) : Prop :=
+  ∀ i j, A i j ≤ b
+
+theorem Move.bounded {n b : ℕ} {U V : Mat n ℕ} (h : Move U V)
+    (hU : Bounded b U) : Bounded b V := by
+  intro i j
+  rcases h with ⟨σ, hσ⟩ | ⟨v, _, hv⟩
+  · rw [hσ]
+    exact hU _ _
+  · rw [hv]
+    split <;> apply hU
+
+theorem Move.symm {n : ℕ} {U V : Mat n ℕ} (h : Move U V) : Move V U := by
+  rcases h with ⟨σ, hσ⟩ | ⟨v, hzero, hv⟩
+  · left
+    exact ⟨σ.symm, fun i j => by simp [hσ]⟩
+  · right
+    refine ⟨v, ?_, ?_⟩
+    · rcases hzero with hrow | hcol
+      · right
+        intro w
+        simpa [hv] using hrow w
+      · left
+        intro w
+        simpa [hv] using hcol w
+    · intro i j
+      by_cases h : i = v ∨ j = v
+      · have h' : j = v ∨ i = v := h.symm
+        simp [h, hv j i, h']
+      · simp [h, hv i j]
+
+def BoundedMatrix (n b : ℕ) := {A : Mat n ℕ // Bounded b A}
+
+/-- Each vertex of the search graph has finitely many choices for each entry. -/
+def boundedMatrixEquiv (n b : ℕ) :
+    BoundedMatrix n b ≃ (Fin n → Fin n → Fin (b + 1)) where
+  toFun A i j := ⟨A.val i j, Nat.lt_succ_of_le (A.property i j)⟩
+  invFun A := ⟨fun i j => (A i j).val, fun i j => Nat.le_of_lt_succ (A i j).isLt⟩
+  left_inv A := Subtype.ext rfl
+  right_inv A := by
+    funext i j
+    exact Fin.ext rfl
+
+def boundedMove {n b : ℕ} (U V : BoundedMatrix n b) : Prop := Move U.val V.val
+
+theorem sameClass_iff_bounded {n b : ℕ} (A B : BoundedMatrix n b) :
+    sameClass A.val B.val ↔ Relation.ReflTransGen boundedMove A B := by
+  constructor
+  · intro h
+    change Relation.ReflTransGen Move A.val B.val at h
+    suffices liftPath : ∀ {V : Mat n ℕ}, Relation.ReflTransGen Move A.val V →
+        ∃ V' : BoundedMatrix n b, V'.val = V ∧ Relation.ReflTransGen boundedMove A V' by
+      obtain ⟨V', heq, h'⟩ := liftPath h
+      have he : V' = B := Subtype.ext heq
+      exact he ▸ h'
+    intro V hV
+    induction hV with
+    | refl => exact ⟨A, rfl, .refl⟩
+    | tail _ hstep ih =>
+        obtain ⟨U', rfl, hU'⟩ := ih
+        exact ⟨⟨_, hstep.bounded U'.property⟩, rfl, hU'.tail hstep⟩
+  · exact Relation.ReflTransGen.lift Subtype.val (fun _ _ h => h) A B
+
+end CoxeterQuiver
+
+
+namespace CoxeterQuiver
+
 /-- Test reachability by intersecting the successor-closed subsets containing the start. -/
-def reachableByClosedSets {α : Type} [BEq α] (vertices : List α)
+def reachableByClosedSets {α : Type} [DecidableEq α] (vertices : List α)
     (edge : α → α → Bool) (start target : α) : Bool :=
   vertices.sublists'.all fun chosen =>
     !(chosen.contains start &&
@@ -12,33 +198,33 @@ def reachableByClosedSets {α : Type} [BEq α] (vertices : List α)
       chosen.contains target
 
 theorem reachableByClosedSets_iff {α : Type} [DecidableEq α] (vertices : List α)
-    (hvertices : ∀ a : α, a ∈ vertices) (edge : α → α → Bool) (start target : α) :
+    (edge : α → α → Bool) (start target : α) (hstart : start ∈ vertices) :
     reachableByClosedSets vertices edge start target = true ↔
-      Relation.ReflTransGen (fun u v => edge u v = true) start target := by
+      Relation.ReflTransGen (fun u v =>
+        u ∈ vertices ∧ v ∈ vertices ∧ edge u v = true) start target := by
   classical
+  let step := fun u v => u ∈ vertices ∧ v ∈ vertices ∧ edge u v = true
   have hspec : reachableByClosedSets vertices edge start target = true ↔
       ∀ chosen ∈ vertices.sublists', start ∈ chosen →
-        (∀ u v, u ∈ chosen → edge u v = true → v ∈ chosen) → target ∈ chosen := by
-    simp [reachableByClosedSets, List.all_eq_true, hvertices, imp_iff_or_not]
+        (∀ u v, step u v → u ∈ chosen → v ∈ chosen) → target ∈ chosen := by
+    simp [reachableByClosedSets, List.all_eq_true, step, imp_iff_or_not]
     grind
   rw [hspec]
   constructor
   · intro h
-    let chosen := vertices.filter fun v => decide (Relation.ReflTransGen
-      (fun u v => edge u v = true) start v)
-    have hmem (v : α) : v ∈ chosen ↔
-        Relation.ReflTransGen (fun u v => edge u v = true) start v := by
-      simp [chosen, hvertices]
-    apply (hmem target).mp
+    let chosen := vertices.filter fun v => decide (Relation.ReflTransGen step start v)
+    have hmem (v : α) : v ∈ chosen ↔ v ∈ vertices ∧ Relation.ReflTransGen step start v := by
+      simp [chosen]
+    apply ((hmem target).mp ?_).2
     apply h chosen (List.mem_sublists'.mpr List.filter_sublist)
-      ((hmem start).mpr Relation.ReflTransGen.refl)
-    intro u v hu huv
-    exact (hmem v).mpr (((hmem u).mp hu).tail huv)
+      ((hmem start).mpr ⟨hstart, Relation.ReflTransGen.refl⟩)
+    intro u v huv hu
+    exact (hmem v).mpr ⟨huv.2.1, ((hmem u).mp hu).2.tail huv⟩
   · intro path chosen _ hs hclosed
     clear hspec
     induction path with
     | refl => exact hs
-    | tail _ hstep ih => exact hclosed _ _ ih hstep
+    | tail _ hstep ih => exact hclosed _ _ hstep ih
 
 theorem primrec_sublists {α : Type} [Primcodable α] :
     Primrec (List.sublists' : List α → List (List α)) := by
@@ -327,5 +513,50 @@ theorem primrec_quiverMove :
   · apply primrec_any (Primrec.list_range.comp dimension)
     unfold Primrec₂
     exact primrec_reflectsAt.comp rearrange
+
+end CoxeterQuiver
+
+namespace CoxeterQuiver
+
+open OMA.S_mo_401778
+
+def boundedQuiverSearch (n b : ℕ) (U V : List (List ℕ)) : Bool :=
+  reachableByClosedSets (boundedRows n (b + 1))
+    (fun P Q => quiverMove n P Q (boundedLists n n)) U V
+
+theorem boundedQuiverSearch_iff {n b : ℕ} (U V : BoundedMatrix n b) :
+    boundedQuiverSearch n b (matrixRows U.val) (matrixRows V.val) = true ↔
+      sameClass U.val V.val := by
+  let vertices := boundedRows n (b + 1)
+  have hvertex (A : BoundedMatrix n b) : matrixRows A.val ∈ vertices :=
+    matrixRows_mem_boundedRows A.val (fun i j => Nat.lt_succ_of_le (A.property i j))
+  let step := fun P Q => P ∈ vertices ∧ Q ∈ vertices ∧
+    quiverMove n P Q (boundedLists n n) = true
+  have move_iff (A B : Mat n ℕ) :
+      quiverMove n (matrixRows A) (matrixRows B) (boundedLists n n) = true ↔ Move A B :=
+    quiverMove_iff A B _ permutation_mem_boundedLists
+  have decode_encode (A : Mat n ℕ) : rowsMatrix n (matrixRows A) = A := by
+    funext i j
+    exact readEntry_matrixRows A i j
+  refine (reachableByClosedSets_iff vertices _ _ _ (hvertex U)).trans ?_
+  change Relation.ReflTransGen step (matrixRows U.val) (matrixRows V.val) ↔ _
+  constructor
+  · intro h
+    have hstep : step ≤ (fun P Q => Move (rowsMatrix n P) (rowsMatrix n Q)) := by
+      intro P Q hPQ
+      have hP : matrixRows (rowsMatrix n P) = P := rowsMatrix_roundTrip hPQ.1
+      have hQ : matrixRows (rowsMatrix n Q) = Q := rowsMatrix_roundTrip hPQ.2.1
+      apply (move_iff _ _).mp
+      rw [hP, hQ]
+      exact hPQ.2.2
+    have hc := Relation.ReflTransGen.lift (rowsMatrix n) hstep _ _ h
+    rw [Function.onFun, decode_encode, decode_encode] at hc
+    exact hc
+  · intro h
+    have hstep : boundedMove ≤ (fun A B : BoundedMatrix n b => step (matrixRows A.val) (matrixRows B.val)) := by
+      intro A B hAB
+      exact ⟨hvertex A, hvertex B, (move_iff _ _).mpr hAB⟩
+    exact Relation.ReflTransGen.lift (fun A : BoundedMatrix n b => matrixRows A.val) hstep U V
+      ((sameClass_iff_bounded U V).mp h)
 
 end CoxeterQuiver
