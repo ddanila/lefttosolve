@@ -71,8 +71,8 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Staged file | Waiting for |
 | --- | --- | --- |
-| [A343017](problems/a343017/README.md) | [`proofs/oeis-a343017.lean`](proofs/oeis-a343017.lean), accepted locally | Statement [#124734](https://github.com/lefttosolve2/open-math-agents/pull/124734), filed by someone else |
-| [A383586 H3](problems/a383586/README.md) | [`proofs/oeis-a383586.R1.H3.lean`](proofs/oeis-a383586.R1.H3.lean), accepted locally | Reduction [#168638](https://github.com/lefttosolve2/open-math-agents/pull/168638) |
+| [A343017](problems/a343017/README.md) | [`proofs/oeis-a343017.lean`](proofs/oeis-a343017.lean), accepted locally | Statement [#124734](https://github.com/lefttosolve2/open-math-agents/pull/124734), filed by someone else. Confirmed open and restored the locked filing watcher on 4 December. |
+| [A383586 H3](problems/a383586/README.md) | [`proofs/oeis-a383586.R1.H3.lean`](proofs/oeis-a383586.R1.H3.lean), accepted locally | Reduction [#168638](https://github.com/lefttosolve2/open-math-agents/pull/168638). Confirmed open and restored the locked filing watcher on 4 December. |
 | A350400 H1 proof | [Accepted locally](proofs/oeis-a350400.R1.H1.R1.H1.lean) | Four-range reduction `oeis-a350400.R1.H1.R1` |
 | A350400 H2 proof | [Accepted locally](proofs/oeis-a350400.R1.H1.R1.H2.lean) | Four-range reduction `oeis-a350400.R1.H1.R1` |
 | A350400 H3 reduction | [Accepted locally](reductions/oeis-a350400.R1.H1.R1.H3.R1.lean) | Four-range reduction `oeis-a350400.R1.H1.R1` |
