@@ -5,3 +5,5 @@ A homogeneous regular element of degree `e` multiplies the Hilbert series by `1 
 The PR search found no open proof for the current statement. The settled files had no matching entry, including the community report blob fetched from GitHub. The public page showed stale statement data.
 
 The official checker accepted [the finished proof](../../proofs/mo-498219.lean), Git blob `9baa5b5a6fdd11dd719d8a99dc95d58eefe6f336`, using only `propext`, `Classical.choice`, and `Quot.sound`. The check used the cached upstream snapshot with statement SHA-256 `cd331a4b481637c7a2ee2bd3ae377b423076659a125fdd4dbafd9ba2c14b9ec8` after a fresh GitHub fetch failed. The filing watcher refreshes upstream before submitting.
+
+The filing watcher refreshed upstream and independently accepted the same proof at 06:47:36 UTC on 2026-12-04 with checker tools tree `bd31ae738464861deea081256c62177c3d90223c`. It began submission from commit `b28ee7ee0dc57920ee709ce1393178a84d32eb14`.
