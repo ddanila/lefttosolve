@@ -92,6 +92,8 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
+> **MO 485811 — abstract polytope skeleton reduction.** Started: 2026-12-04 07:13 UTC. Box ends: 2026-12-04 09:13 UTC. Half-time answer: the split isolates deletion connectivity, polygon extraction, and realization construction. The reduction compiles with explicit shared universe parameters, but the platform linter requires bare hypothesis names and a bare target. The bare declaration introduces independent universe levels and the official checker rejects it. Continue with a direct proof against the original statement. [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/147817)
+
 
 
 
