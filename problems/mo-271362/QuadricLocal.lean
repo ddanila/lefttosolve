@@ -65,6 +65,36 @@ theorem chart_products_basicOpen {R : Type*} [CommRing R] (a b c d f : R)
         (p.asIdeal.mul_mem_right _ hb))
     · exact Or.inl ⟨ha, hn⟩
 
+instance quadricIdeal_isPrime : (quadricIdeal ℚ).IsPrime := by
+  let R := MvPolynomial (Fin 3) ℚ
+  have hX0 : Irreducible (X 0 : R) := by
+    apply (MulEquiv.irreducible_iff (finSuccEquiv ℚ 2)).mp
+    rw [finSuccEquiv_X_zero]
+    exact Polynomial.irreducible_X
+  have hX2 : Irreducible (X 2 : R) := by
+    apply (MulEquiv.irreducible_iff (renameEquiv ℚ (Equiv.swap (2 : Fin 3) 0))).mp
+    simpa using hX0
+  have hrel : IsRelPrime (X 2 : R) (-(X 0 * X 1)) := by
+    apply hX2.isRelPrime_iff_not_dvd.mpr
+    rintro ⟨q, hq⟩
+    let eval : R →ₐ[ℚ] ℚ := aeval ![1, 1, 0]
+    have h := congrArg eval hq
+    have h0 : eval (X 0) = 1 := aeval_X (![1, 1, 0] : Fin 3 → ℚ) 0
+    have h1 : eval (X 1) = 1 := aeval_X (![1, 1, 0] : Fin 3 → ℚ) 1
+    have h2 : eval (X 2) = 0 := aeval_X (![1, 1, 0] : Fin 3 → ℚ) 2
+    rw [map_neg, map_mul, h0, h1, map_mul, h2] at h
+    norm_num at h
+  have hp : Irreducible (Polynomial.C (X 2 : R) * Polynomial.X +
+      Polynomial.C (-(X 0 * X 1))) :=
+    Polynomial.irreducible_C_mul_X_add_C (X_ne_zero 2) hrel
+  have hq : Irreducible (X 0 * X 3 - X 1 * X 2 : Coordinates ℚ) := by
+    apply (MulEquiv.irreducible_iff (finSuccEquiv ℚ 3)).mp
+    change Irreducible (finSuccEquiv ℚ 3
+      (X 0 * X (2 : Fin 3).succ - X (0 : Fin 3).succ * X (1 : Fin 3).succ))
+    simp only [map_sub, map_mul, finSuccEquiv_X_zero, finSuccEquiv_X_succ]
+    simpa only [map_neg, map_mul, sub_eq_add_neg, mul_comm Polynomial.X] using hp
+  exact (Ideal.span_singleton_prime hq.ne_zero).mpr hq.prime
+
 noncomputable def quadricOrigin : Quadric ℚ →+* ℚ :=
   origin.toRingHom.comp quadricToAmbient.toRingHom
 
