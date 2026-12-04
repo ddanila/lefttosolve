@@ -109,6 +109,8 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
+**MO 473603 — strictly contracting eikonal maps.** Started: 2026-12-04 17:37 UTC. Box ends: 2026-12-05 17:37 UTC. Half-time answer: compose distance to a point with a translated one-dimensional strict contraction whose derivative has absolute value one almost everywhere. [Notes](problems/mo-473603/README.md)
+
 Use this form for the one problem in progress:
 
 > **A…… — one-line state.** Started: 2026-12-02 14:00 UTC. Box ends: 2026-12-03 14:00 UTC. Half-time answer: …. [Notes](problems/…/README.md).
