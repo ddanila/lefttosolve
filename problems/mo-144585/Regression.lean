@@ -212,4 +212,66 @@ lemma finite_selection_second_moment_ae {Ω ι : Type*} [MeasurableSpace Ω]
     rw [hω (time (select (W t ω))), hω t]
   exact ⟨hint.congr heq.symm, (integral_congr_ae heq).le.trans hbound⟩
 
+open Filter Set
+open scoped Topology
+
+noncomputable def gridIndex (n : ℕ) (x : ℝ) : Fin ((n + 1) ^ 2 + 1) :=
+  ⟨min ⌊((n : ℝ) + 1) * x ^ 2⌋₊ ((n + 1) ^ 2),
+    Nat.lt_succ_of_le (min_le_right _ _)⟩
+
+noncomputable def gridTime (n : ℕ) (i : Fin ((n + 1) ^ 2 + 1)) : ℝ≥0 :=
+  (i.val : ℝ≥0) / ((n : ℝ≥0) + 1)
+
+lemma measurable_gridIndex (n : ℕ) : Measurable (gridIndex n) := by
+  have hfloor : Measurable (fun x : ℝ => ⌊((n : ℝ) + 1) * x ^ 2⌋₊) :=
+    Nat.measurable_floor.comp (by fun_prop)
+  let cap (k : ℕ) : Fin ((n + 1) ^ 2 + 1) :=
+    ⟨min k ((n + 1) ^ 2), Nat.lt_succ_of_le (min_le_right _ _)⟩
+  exact (measurable_of_countable cap).comp hfloor
+
+lemma gridTime_le (n : ℕ) (x : ℝ) : (gridTime n (gridIndex n x) : ℝ) ≤ x ^ 2 := by
+  change ((min ⌊((n : ℝ) + 1) * x ^ 2⌋₊ ((n + 1) ^ 2) : ℕ) : ℝ) / ((n : ℝ) + 1) ≤ _
+  apply (div_le_iff₀ (by positivity : 0 < (n : ℝ) + 1)).mpr
+  rw [mul_comm (x ^ 2)]
+  exact (Nat.cast_le.mpr (min_le_left _ _)).trans (Nat.floor_le (by positivity))
+
+lemma gridTime_tendsto (x : ℝ) :
+    Tendsto (fun n => gridTime n (gridIndex n x)) atTop (𝓝 ⟨x ^ 2, sq_nonneg x⟩) := by
+  apply NNReal.tendsto_coe.mp
+  change Tendsto (fun n => (gridTime n (gridIndex n x) : ℝ)) atTop (𝓝 (x ^ 2))
+  have hlower : Tendsto (fun n : ℕ => x ^ 2 - 1 / ((n : ℝ) + 1)) atTop (𝓝 (x ^ 2)) := by
+    simpa using (tendsto_const_nhds (x := x ^ 2)).sub tendsto_one_div_add_atTop_nhds_zero_nat
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlower tendsto_const_nhds ?_
+    (Eventually.of_forall fun n => gridTime_le n x)
+  obtain ⟨N, hN⟩ := exists_nat_ge (x ^ 2)
+  filter_upwards [eventually_ge_atTop N] with n hn
+  have hpos : 0 < (n : ℝ) + 1 := by positivity
+  have hcap : ⌊((n : ℝ) + 1) * x ^ 2⌋₊ ≤ (n + 1) ^ 2 := by
+    have hb : x ^ 2 ≤ (n : ℝ) + 1 := hN.trans (by exact_mod_cast (hn.trans (Nat.le_succ n)))
+    have hreal : (⌊((n : ℝ) + 1) * x ^ 2⌋₊ : ℝ) ≤ ((n : ℝ) + 1) ^ 2 :=
+      (Nat.floor_le (by positivity)).trans (by nlinarith [mul_le_mul_of_nonneg_left hb hpos.le])
+    exact_mod_cast hreal
+  change x ^ 2 - 1 / ((n : ℝ) + 1) ≤
+    ((min ⌊((n : ℝ) + 1) * x ^ 2⌋₊ ((n + 1) ^ 2) : ℕ) : ℝ) / ((n : ℝ) + 1)
+  rw [min_eq_left hcap, le_div_iff₀ hpos, sub_mul, div_mul_cancel₀ _ hpos.ne']
+  have hf := Nat.lt_floor_add_one (((n : ℝ) + 1) * x ^ 2)
+  linarith [mul_comm (x ^ 2) ((n : ℝ) + 1)]
+
+noncomputable def gridEval {Ω : Type*} (W : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (n : ℕ) (ω : Ω) : ℝ :=
+  W (gridTime n (gridIndex n (W t ω))) ω
+
+lemma gridEval_second_moment {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
+    (t : ℝ≥0) (ht : t ≠ 0) (n : ℕ) :
+    Integrable (fun ω => gridEval W t n ω ^ 2) P ∧
+      (∫ ω, gridEval W t n ω ^ 2 ∂P) ≤ 4 * (t : ℝ) :=
+  finite_selection_second_moment_ae hW t ht (gridIndex n) (measurable_gridIndex n)
+    (gridTime n) (gridTime_le n)
+
+lemma gridEval_tendsto_ae {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {W : ℝ≥0 → Ω → ℝ} (hW : IsBrownianReal W P) (t : ℝ≥0) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => gridEval W t n ω) atTop (𝓝 (W ⟨W t ω ^ 2, sq_nonneg _⟩ ω)) := by
+  filter_upwards [hW.cont] with ω hω
+  exact hω.continuousAt.tendsto.comp (gridTime_tendsto (W t ω))
+
 end BrownianSquareTime
