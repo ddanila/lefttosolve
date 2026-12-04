@@ -513,6 +513,115 @@ theorem flags_above_vertex [Finite V] (F : Fin k → Polygon G) (hk : 0 < k) (hc
   exact (change_face w hi (hpick w)).trans
     ((lift (hlink v w x)).trans (change_face x (hpick x) hj))
 
+theorem full_flags_connected [Finite V] (F : Fin k → Polygon G) (hk : 0 < k)
+    (hc : G.Connected)
+    (htwo : ∀ x y, G.Adj x y → Nat.card {i : Fin k // UsesEdge (F i) x y} = 2)
+    (hlink : ∀ v : V, ∀ x y : {w : V // G.Adj v w},
+      Relation.ReflTransGen (fun x y : {w : V // G.Adj v w} =>
+        x ≠ y ∧ ∃ i : Fin k, UsesEdge (F i) v x.val ∧ UsesEdge (F i) v y.val) x y) :
+    letI := order F
+    ∀ C D : {S : Set (PolygonFace G k) // IsSectionFlag .bottom .top S},
+      Relation.ReflTransGen (fun E F => AdjacentFlags E.val F.val) C D := by
+  let := order F
+  intro C D
+  let P := PolygonFace G k
+  let A := {S : Set P // IsSectionFlag .bottom .top S}
+  let R (C D : A) := AdjacentFlags C.val D.val
+  have covers := cover_rank F hk hc htwo
+  have bot_top : (PolygonFace.bottom : P) ≤ .top := trivial
+  have bot_vertex (v : V) : (PolygonFace.bottom : P) < .vertex v :=
+    lt_of_le_of_ne (show Below F .bottom (.vertex v) from trivial) (by intro h; cases h)
+  have vertex_top (v : V) : (PolygonFace.vertex v : P) < .top :=
+    lt_of_le_of_ne (show Below F (.vertex v) .top from trivial) (by intro h; cases h)
+  let extend (v : V) (S : {S : Set P // IsSectionFlag (.vertex v) .top S}) : A :=
+    ⟨insert (.vertex v) S.val, insert_first_section_flag (rank_strict F) covers
+      (bot_vertex v) (vertex_top v) rfl S.property⟩
+  have lift (v : V) {X Y : {S : Set P // IsSectionFlag (.vertex v) .top S}}
+      (h : Relation.ReflTransGen (fun E F => AdjacentFlags E.val F.val) X Y) :
+      Relation.ReflTransGen R (extend v X) (extend v Y) := by
+    induction h with
+    | refl => exact Relation.ReflTransGen.refl
+    | @tail X Y _ h ih =>
+      exact ih.tail (adjacent_flags_insert
+        (fun hv => (lt_irrefl _) (X.property.1.1 hv).1)
+        (fun hv => (lt_irrefl _) (Y.property.1.1 hv).1) h)
+  have same (v : V) (X Y : A) (hx : .vertex v ∈ X.val) (hy : .vertex v ∈ Y.val) :
+      Relation.ReflTransGen R X Y := by
+    let x' : {S : Set P // IsSectionFlag (.vertex v) .top S} :=
+      ⟨_, remove_first_section_flag (rank_strict F) covers X.property hx⟩
+    let y' : {S : Set P // IsSectionFlag (.vertex v) .top S} :=
+      ⟨_, remove_first_section_flag (rank_strict F) covers Y.property hy⟩
+    have hex : extend v x' = X :=
+      Subtype.ext (insert_remove_first_section_flag (rank_strict F) X.property hx rfl)
+    have hey : extend v y' = Y :=
+      Subtype.ext (insert_remove_first_section_flag (rank_strict F) Y.property hy rfl)
+    simpa only [hex, hey] using lift v (flags_above_vertex F hk hc htwo hlink v x' y')
+  have base_exists (v : V) : ∃ S : A, .vertex v ∈ S.val := by
+    obtain ⟨S, hS, hv⟩ := point_in_section_flag ⟨bot_vertex v, vertex_top v⟩
+    exact ⟨⟨S, hS⟩, hv⟩
+  choose base hbase using base_exists
+  have step {v w : V} (h : G.Adj v w) : Relation.ReflTransGen R (base v) (base w) := by
+    obtain ⟨i, _, _, _⟩ := Nat.card_eq_two_iff.mp (htwo v w h)
+    let e : G.edgeSet := ⟨s(v, w), G.mem_edgeSet.mpr h⟩
+    have hei : Below F (.edge e) (.face i.val) := ⟨v, w, rfl, i.property⟩
+    let side (u : V) (hu : u ∈ e.val) : {S : Set P // IsSectionFlag (.vertex u) .top S} :=
+      ⟨{.edge e, .face i.val}, pair_section_flag (rank_strict F)
+        (lt_of_le_of_ne (show Below F (.vertex u) (.edge e) from hu) (by intro h'; cases h'))
+        (lt_of_le_of_ne hei (by intro h'; cases h'))
+        (lt_of_le_of_ne (show Below F (.face i.val) .top from trivial) (by intro h'; cases h'))
+        rfl rfl rfl⟩
+    let X := extend v (side v (Sym2.mem_mk_left v w))
+    let Y := extend w (side w (Sym2.mem_mk_right v w))
+    have move : R X Y := by
+      apply adjacent_of_single_swap (x := PolygonFace.vertex v) (y := PolygonFace.vertex w)
+      · intro z
+        change z ∈ ({.vertex v, .edge e, .face i.val} : Set P) ∧
+          z ∉ ({.vertex w, .edge e, .face i.val} : Set P) ↔ z = .vertex v
+        simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+        constructor
+        · rintro ⟨he | he | he, hn⟩
+          · exact he
+          · exact False.elim (hn (Or.inr (Or.inl he)))
+          · exact False.elim (hn (Or.inr (Or.inr he)))
+        · rintro rfl
+          exact ⟨Or.inl rfl, fun hn => by
+            rcases hn with he | he | he
+            · exact h.ne (PolygonFace.vertex.inj he)
+            · cases he
+            · cases he⟩
+      · intro z
+        change z ∈ ({.vertex w, .edge e, .face i.val} : Set P) ∧
+          z ∉ ({.vertex v, .edge e, .face i.val} : Set P) ↔ z = .vertex w
+        simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+        constructor
+        · rintro ⟨he | he | he, hn⟩
+          · exact he
+          · exact False.elim (hn (Or.inr (Or.inl he)))
+          · exact False.elim (hn (Or.inr (Or.inr he)))
+        · rintro rfl
+          exact ⟨Or.inl rfl, fun hn => by
+            rcases hn with he | he | he
+            · exact h.ne (PolygonFace.vertex.inj he).symm
+            · cases he
+            · cases he⟩
+    exact ((same v (base v) X (hbase v) (Set.mem_insert _ _)).tail move).trans
+      (same w Y (base w) (Set.mem_insert _ _) (hbase w))
+  have lift_walk {v w : V} (p : Relation.ReflTransGen G.Adj v w) :
+      Relation.ReflTransGen R (base v) (base w) := by
+    induction p with
+    | refl => exact Relation.ReflTransGen.refl
+    | tail _ h ih => exact ih.trans (step h)
+  have get_vertex (S : A) : ∃ v : V, .vertex v ∈ S.val := by
+    obtain ⟨p, hp, hr⟩ := graded_flag_has_rank (rank_strict F) covers bot_top S.property
+      (k := 1) (by change 0 < 1; decide) (by change 1 < 4; decide)
+    cases p <;> simp only [rank] at hr <;> try omega
+    exact ⟨_, hp⟩
+  obtain ⟨v, hv⟩ := get_vertex C
+  obtain ⟨w, hw⟩ := get_vertex D
+  exact (same v C (base v) hv (hbase v)).trans
+    ((lift_walk ((G.reachable_iff_reflTransGen v w).mp (hc v w))).trans
+      (same w (base w) D (hbase w) hw))
+
 end PolygonFace
 
 end PolytopeSkeleton
