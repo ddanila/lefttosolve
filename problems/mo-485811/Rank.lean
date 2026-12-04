@@ -531,4 +531,53 @@ theorem face_boundary_neighbor_count (hp : IsAbstractPolytope r d) {q : P} (hq :
   exact (Nat.card_congr (Equiv.ofBijective toN ⟨inj, surj⟩)).symm.trans
     (hp.2.2.2.2.1 v.val q v.property.2 (by rw [hq, v.property.1]))
 
+theorem connected_degree_two_cycle {V : Type*} [Finite V] {G : SimpleGraph V}
+    (hc : G.Connected) (hd : ∀ v, Nat.card {w // G.Adj v w} = 2) :
+    ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧ p.toSubgraph.verts = Set.univ := by
+  let ⟨v⟩ := hc.nonempty
+  have hn : (G.neighborSet v).Nonempty := by
+    obtain ⟨x, _, _, _⟩ := Nat.card_eq_two_iff.mp (hd v)
+    exact ⟨x.val, x.property⟩
+  have hcycles : G.IsCycles := by
+    intro w _
+    exact hd w
+  have hmem : v ∈ (G.connectedComponentMk v).supp := by simp
+  obtain ⟨p, hp, hverts⟩ := hcycles.exists_cycle_toSubgraph_verts_eq_connectedComponentSupp hmem hn
+  refine ⟨v, p, hp, hverts.trans ?_⟩
+  ext x
+  simp [SimpleGraph.ConnectedComponent.mem_supp_iff, hc x v]
+
+theorem cycle_getVert_injective {V : Type*} {G : SimpleGraph V} {v : V} {p : G.Walk v v}
+    (hp : p.IsCycle) : Function.Injective (fun i : Fin p.length => p.getVert i.val) := by
+  intro i j h
+  have hlen : p.support.dropLast.length = p.length := by simp [p.length_support]
+  have hi : i.val < p.support.dropLast.length := by rw [hlen]; exact i.isLt
+  have hj : j.val < p.support.dropLast.length := by rw [hlen]; exact j.isLt
+  apply Fin.ext
+  have hinj := List.nodup_iff_injective_getElem.mp hp.nodup_dropLast_support
+  refine congrArg (fun t : Fin p.support.dropLast.length => t.val) (@hinj
+    ⟨i.val, hi⟩ ⟨j.val, hj⟩ ?_)
+  simpa only [List.getElem_dropLast, ← p.getVert_eq_support_getElem i.isLt.le,
+    ← p.getVert_eq_support_getElem j.isLt.le] using h
+
+theorem cycle_getVert_adj_next {V : Type*} {G : SimpleGraph V} {v : V}
+    (p : G.Walk v v) (i : Fin p.length) :
+    G.Adj (p.getVert i.val) (p.getVert (nextIndex i).val) := by
+  have h := p.adj_getVert_succ i.isLt
+  change G.Adj (p.getVert i.val) (p.getVert ((i.val + 1) % p.length))
+  by_cases hi : i.val + 1 < p.length
+  · simpa only [Nat.mod_eq_of_lt hi] using h
+  · have he : i.val + 1 = p.length := by have := i.isLt; omega
+    simpa [he] using h
+
+theorem face_boundary_has_polygon [Finite P] (hp : IsAbstractPolytope r d) {q : P}
+    (hq : r q = 3)
+    (hu : ∀ f g : P, r f = 2 → r g = 2 →
+      (∀ v : P, r v = 1 → (v ≤ f ↔ v ≤ g)) → f = g) :
+    Nonempty (Polygon (faceBoundary r q)) := by
+  obtain ⟨v, p, hc, _⟩ := connected_degree_two_cycle
+    (face_boundary_connected hp hq) (face_boundary_neighbor_count hp hq hu)
+  exact ⟨⟨p.length, hc.three_le_length, ⟨_, cycle_getVert_injective hc⟩,
+    cycle_getVert_adj_next p⟩⟩
+
 end PolytopeSkeleton
