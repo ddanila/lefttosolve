@@ -101,10 +101,11 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `mo-370559` | [Checked disproof and correction](problems/mo-370559/README.md) | Correction to statement #151856 needs upstream review | Official checker accepted the corrected statement and exact disproof in a staged checkout. Codex owns the correction filing. Retry verification of the two exact upstream paths, then file the statement correction for review. The proof follows once the corrected statement lands. Latest exact reads returned 429 and 502. |
+| `mo-370559` | [Checked disproof and correction](problems/mo-370559/README.md) | Maintainer correction to statement #151856 | The official checker accepted the corrected statement and exact disproof in a staged checkout. The live checker rules reject modifications to existing statements. Codex will track the maintainer correction prerequisite, then recheck the exact disproof after the correction lands. |
 
 ## In progress
 
+**MO 492230 — formalizing phase-alignment quadrature.** Started: 2026-12-04 15:28 UTC. Box ends: 2026-12-05 15:28 UTC. Half-time answer: the deterministic discretization and Gaussian tail estimates have a route. The joint spacing law is the largest library gap. [Notes](problems/mo-492230/README.md)
 
 Use this form for the one problem in progress:
 
