@@ -118,7 +118,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-Nothing.
+**MO 368169 — local section criterion, frame surjectivity and minor formula.** Started: 2026-12-04 21:31 UTC. Box ends: 2026-12-05 21:31 UTC. Half-time answer: the determinant formula gives a route via a single Lean proof file. Next show the wedge of a frame represents the Plücker line of its column span, then construct the normalized frame on each open chart. [Notes and local check](problems/mo-368169/README.md).
 
 Use this form for the one problem in progress:
 

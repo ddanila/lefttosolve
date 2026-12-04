@@ -1,0 +1,51 @@
+import OMAStatements.S_mo_368169
+
+namespace OMA.S_mo_368169
+
+/-- A continuous map with continuous local sections induces the quotient topology. -/
+theorem coinduced_eq_of_local_sections {X Y : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] {f : X → Y} (hf : Continuous f)
+    (charts : ∀ y : Y, ∃ U : Set Y, y ∈ U ∧ IsOpen U ∧
+      ∃ s : U → X, Continuous s ∧ ∀ u : U, f (s u) = u.val) :
+    TopologicalSpace.coinduced f (inferInstance : TopologicalSpace X) =
+      (inferInstance : TopologicalSpace Y) := by
+  apply le_antisymm (continuous_iff_coinduced_le.mp hf)
+  apply TopologicalSpace.le_def.mpr
+  intro V hV
+  have hopen : IsOpen (f ⁻¹' V) := isOpen_coinduced.mp hV
+  apply isOpen_iff_mem_nhds.mpr
+  intro y hy
+  obtain ⟨U, hyU, hU, s, hs, hright⟩ := charts y
+  let W : Set Y := Subtype.val '' (s ⁻¹' (f ⁻¹' V))
+  have hW : IsOpen W := hU.isOpenMap_subtype_val _ (hopen.preimage hs)
+  have hyW : y ∈ W := ⟨⟨y, hyU⟩, by simpa only [Set.mem_preimage, hright] using hy, rfl⟩
+  apply Filter.mem_of_superset (hW.mem_nhds hyW)
+  rintro _ ⟨u, hu, rfl⟩
+  simpa only [Set.mem_preimage, hright] using hu
+
+/-- An ordered basis of a plane supplies a frame mapping to that plane. -/
+theorem columnSpace_surjective (F : Type*) [Field F] (n k : ℕ) :
+    Function.Surjective (columnSpace (F := F) (n := n) (k := k)) := by
+  intro W
+  let b := Module.finBasisOfFinrankEq F W.val W.property
+  let A : Matrix (Fin n) (Fin k) F := fun i j => (b j : Fin n → F) i
+  have hcols : Set.range A.col = W.val.subtype '' Set.range b := by
+    change Set.range (W.val.subtype ∘ b) = _
+    exact Set.range_comp _ _
+  have hspan : Submodule.span F (Set.range A.col) = W.val := by
+    rw [hcols, ← Submodule.map_span, b.span_eq, Submodule.map_top, Submodule.range_subtype]
+  have hrank : A.rank = k := by
+    rw [A.rank_eq_finrank_span_cols, hspan]
+    exact W.property
+  exact ⟨⟨A, hrank⟩, Subtype.ext hspan⟩
+
+/-- Each standard wedge coordinate of a frame is its corresponding row minor. -/
+theorem wedgeCoordinates_columns {F : Type*} [Field F] {n k : ℕ}
+    (A : Matrix (Fin n) (Fin k) F) (s : Set.powersetCard (Fin n) k) :
+    wedgeCoordinates (exteriorPower.ιMulti F k A.col) s =
+      (A.submatrix (Set.powersetCard.ofFinEmbEquiv.symm s) id).det := by
+  change (Module.Basis.coord ((Pi.basisFun F (Fin n)).exteriorPower k) s) _ = _
+  rw [exteriorPower.basis_coord, exteriorPower.ιMultiDual_apply_ιMulti, ← Matrix.det_transpose]
+  congr 1
+
+end OMA.S_mo_368169
