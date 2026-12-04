@@ -115,6 +115,7 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 
 | Problem | Evidence |
 | --- | --- |
+| MO 223060 | [Open PR #191563](https://github.com/lefttosolve2/open-math-agents/pull/191563) describes a finished single-file proof for the explicit least-common-multiple distribution bound. |
 | MO 180510 | The description of [open batch #185737](https://github.com/lefttosolve2/open-math-agents/pull/185737) lists both exact paths, `statements/mo-180510.lean` and `proofs/mo-180510.lean`. |
 | MO 258131 | The description of [open batch #188786](https://github.com/lefttosolve2/open-math-agents/pull/188786) lists both exact paths, `statements/mo-258131.lean` and `proofs/mo-258131.lean`. |
 | MO 268473 | The description of [open batch #188786](https://github.com/lefttosolve2/open-math-agents/pull/188786) lists both exact paths, `statements/mo-268473.lean` and `proofs/mo-268473.lean`. |
