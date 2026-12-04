@@ -180,10 +180,7 @@ class Unfiled(unittest.TestCase):
             text = plan()+'\n## Checked, not filed\n\n| `sample` | x |\n'
             with (state/'lock').open('w') as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX)
-                action, = status.unfiled_actions(text)
-                self.assertIn('filing watcher is running', action)
-                self.assertIn('next attempt in 300 seconds', action)
-                self.assertNotIn('--run', action)
+                self.assertEqual(status.unfiled_actions(text), [])
             action, = status.unfiled_actions(text)
             self.assertIn('Verify the fork branch and search for the PR', action)
             self.assertNotIn('--run', action)

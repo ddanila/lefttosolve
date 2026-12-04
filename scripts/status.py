@@ -378,6 +378,9 @@ def unfiled_actions(text):
                 phase, url = info.get('phase'), info.get('url')
                 if url and phase == 'proof_submitted':
                     detail = f'The watcher recorded {url}. Verify it and move the row to "Waiting on the platform"'
+                elif running and phase == 'submitting':
+                    # The locked watcher owns retries until filing succeeds or it stops.
+                    break
                 elif running:
                     detail = f'The filing watcher is running (PID {info["pid"]}, {phase})'
                     if info.get('reason'):

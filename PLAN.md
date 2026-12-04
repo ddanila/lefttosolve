@@ -54,6 +54,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [A328040 R1.H1](problems/a328040/README.md) | proof [#187808](https://github.com/lefttosolve2/open-math-agents/pull/187808) | `e615f60d4d` | 1 | No workflow, check runs, or commit statuses on the refreshed head at 23:03 UTC on 3 December | The refreshed pull request head matches the fork and retains the locally accepted proof blob. An earlier [site receipt](https://lefttosolve.com/r/11516) is queued for the same path. |
 | [A276830 R1.H1](problems/a276830/README.md) | proof [#188196](https://github.com/lefttosolve2/open-math-agents/pull/188196) | `12072faeb6` (fork `8792691bac`) | 1 | No workflow, check runs, or commit statuses before the refresh at 23:03 UTC on 3 December | GitHub records creation at 22:02:45 UTC. The watcher confirmed it at 22:07 UTC. The single proof file matches the locally accepted blob. Await the refreshed head on the pull request. |
 | [A401737 R1.H1](problems/a401737/README.md) | proof [#188575](https://github.com/lefttosolve2/open-math-agents/pull/188575) | `b60b127763` (fork `c95315f379`) | 1 | No workflow, check runs, or commit statuses before the single refresh at 01:12 UTC on 4 December | GitHub records creation at 00:11:04 UTC on 4 December. The watcher confirmed it at 00:16:44 UTC. Both heads contain the same single checked proof blob `5ca655cf3c`. Await the refreshed head on the pull request. Earlier [site receipt #14773](https://lefttosolve.com/r/14773) and open [batch PR #188063](https://github.com/lefttosolve2/open-math-agents/pull/188063) name the exact path. |
+| MO 252660 | proof [#188836](https://github.com/lefttosolve2/open-math-agents/pull/188836) | `b485b38384` | 0 | Earlier mixed batch omitted the proof | Opened at 01:49:14 UTC with the single checked proof. Await CI and merger review. |
 
 Staged submissions whose watchers file them at the merge. `status.py --todo` lists missing watchers:
 
@@ -81,7 +82,6 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `mo-252660` | [Packing proof](proofs/mo-252660.lean) | statement #144673 | The official checker accepted the strengthened bound, including dimension zero and the exact origin term. The positive-shell argument adapts @AndrewG179's proof in #174470. The watcher independently accepted the exact file and pushed fork branch `oma/mo-252660-proof` at `b485b38384`. GitHub rate-limited pull request creation and subsequent attempts returned server errors. The filing watcher is retrying on its normal schedule. |
 
 ## In progress
 

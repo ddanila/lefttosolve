@@ -22,7 +22,7 @@ Run it at the start of a session, before starting a new problem, after finishing
 1. **Pick** one unsolved small or medium problem with no active work on it.
 2. **Find a proof** locally, checked by the official lint and checker.
 3. **Publish it**: send the proof pull request. If the problem has no merged statement, send the statement pull request first, start a watcher, and let it send the proof within a minute of the statement merging. Never send the proof before that. This is authorized in advance; do not wait for Danila's approval.
-4. **Switch** to a new problem as soon as the proof pull request is sent.
+4. **Switch** to a new problem as soon as the proof pull request is sent or a live watcher owns filing retries. Keep the latter under “Checked, not filed” until a PR is verified.
 
 A problem counts as published only when its proof pull request exists and its number is written in [PLAN.md](PLAN.md). "Accepted locally" is not published.
 
@@ -61,7 +61,7 @@ The merger serves accepted pull requests **in filing order, oldest number first*
   5. a numeric check of the conjecture itself;
   6. the reach question: does the proof need an unbounded claim that no finite check or known technique reaches (infinitely many cases, an asymptotic, "no further exceptions")? If no route to that claim is visible, do not start.
 - **A screen is the six checks and nothing more**, about an hour per lead. Writing a statement or a statement correction, a verifier beyond the numeric check, or any Lean means the lead has become the problem in progress: first move it to "In progress" in [PLAN.md](PLAN.md) with its start time and time box, then continue. Only one lead may be in that state.
-- **The fast lane.** A lead whose statement or reduction is already on `main` and whose proof looks like under an hour of work may be proved straight from the screen, without an "In progress" entry. Nine proofs were finished this way on the morning of 3 December, most in 10 to 40 minutes. At one hour without a checked proof, write the entry and the box, or drop the lead. File each one before starting the next. On 2 December A284516 collected 60 commits and eight Lean files as a "screen", with nothing in progress on paper. `status.py --todo` lists such work as NO TIME BOX once it passes an hour.
+- **The fast lane.** A lead whose statement or reduction is already on `main` and whose proof looks like under an hour of work may be proved straight from the screen, without an "In progress" entry. Nine proofs were finished this way on the morning of 3 December, most in 10 to 40 minutes. At one hour without a checked proof, write the entry and the box, or drop the lead. File each one or hand its checked submission to a live filing watcher before starting the next. On 2 December A284516 collected 60 commits and eight Lean files as a "screen", with nothing in progress on paper. `status.py --todo` lists such work as NO TIME BOX once it passes an hour.
 - Skip a problem that would imply a famous open problem.
 - Skip a problem whose result follows directly from published theory or already has a Lean proof. Record the audit and move on.
 - Prefer sources with fewer competitors. Recent and machine-generated conjectures have fared best.
