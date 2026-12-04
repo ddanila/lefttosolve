@@ -16,6 +16,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
 | --- | --- | --- | --- | --- | --- |
+| [MO 156323](proofs/mo-156323.lean) | proof [#191616](https://github.com/lefttosolve2/open-math-agents/pull/191616) | `f5f6765a4d` | 0 | None recorded | GitHub filed the exact checked blob `138a36aa93` at 09:11 UTC. Verified base main and the sole changed proof file. Await platform CI. |
 | [MO 210266](proofs/mo-210266.lean) | proof [#191614](https://github.com/lefttosolve2/open-math-agents/pull/191614) | `d672d2031b` | 0 | None recorded | GitHub created the PR at 09:10:13 UTC, six seconds before the watcher logged HTTP 502. Verified base main, one added file and exact checked blob `914663bd81`. Await platform CI. |
 | [MO 239503](proofs/mo-239503.lean) | disproof [#191444](https://github.com/lefttosolve2/open-math-agents/pull/191444) | `ce3a697c59` | 0 | None recorded | GitHub created the PR at 08:12:15 UTC, four seconds before the watcher logged HTTP 502. Verified base main, one added file and exact checked blob `c2d5c4d803`. Await platform CI. |
 | [MO 144585](proofs/mo-144585.lean) | proof [#191390](https://github.com/lefttosolve2/open-math-agents/pull/191390) | `2069376e88` | 0 | None recorded | GitHub created the PR at 07:57:25 UTC, two seconds before the watcher logged HTTP 502. Verified base main, one changed file and checked blob `9398a5f0ac`. Await platform CI. |
@@ -93,7 +94,6 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `mo-156323` | [Checked proof](proofs/mo-156323.lean) | [Merged statement #149531](https://github.com/lefttosolve2/open-math-agents/pull/149531) | The cached official checker accepted blob `138a36aa93` against exact statement blob `e42c49857b` with standard axioms. The live watcher will refresh upstream and recheck before filing. |
 | `mo-401778` | [Checked proof](proofs/mo-401778.lean) | [Merged statement #148453](https://github.com/lefttosolve2/open-math-agents/pull/148453) | The official checker accepted blob `cc9a8e9d1f` against exact statement blob `1db9b08a47` with standard axioms. The live watcher refreshed and rechecked, then pushed head `8d8c1d935c`. Its first creation attempt returned HTTP 502 at 09:09 UTC. The subsequent exact lookup returned no PR. |
 
 ## In progress
