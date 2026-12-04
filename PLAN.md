@@ -104,7 +104,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-**MO 370559 — formalizing the two-loop counterexample.** Started: 2026-12-04 15:11 UTC. Box ends: 2026-12-05 15:11 UTC. Half-time answer: the finite-endomorphism obstruction gives a route using the existing stalk and localization APIs. The derived detection lemma and the presentation still need checking. [Notes](problems/mo-370559/README.md)
+**MO 370559 — formalizing the two-loop counterexample.** Started: 2026-12-04 15:11 UTC. Box ends: 2026-12-05 15:11 UTC. Half-time answer: the derived detection and natural-operator obstruction are checked. The fraction-field operator and quiver presentation remain. [Notes](problems/mo-370559/README.md)
 
 Use this form for the one problem in progress:
 
