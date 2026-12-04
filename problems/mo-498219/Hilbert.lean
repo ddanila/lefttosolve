@@ -180,4 +180,90 @@ lemma finrank_adjoin {K : Type*} [Field K] {n : ℕ}
     rw [hker, finrank_bot] at dim
     simpa only [if_neg he] using dim
 
+open MvPolynomial in
+lemma homogeneous_adjoin {K σ : Type*} [Field K] {I : Ideal (MvPolynomial σ K)}
+    (hI : ∀ a ∈ I, ∀ q : ℕ, homogeneousComponent q a ∈ I)
+    {f : MvPolynomial σ K} {e : ℕ} (hf : f.IsHomogeneous e) :
+    ∀ a ∈ I ⊔ Ideal.span {f}, ∀ q : ℕ, homogeneousComponent q a ∈ I ⊔ Ideal.span {f} := by
+  intro a ha q
+  obtain ⟨i, hi, b, hb, rfl⟩ := Submodule.mem_sup.mp ha
+  obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton.mp hb
+  rw [map_add, component_mul_homogeneous hf]
+  apply Ideal.add_mem _
+  · exact (show I ≤ I ⊔ Ideal.span {f} from le_sup_left) (hI i hi q)
+  · split_ifs
+    · exact (show Ideal.span {f} ≤ I ⊔ Ideal.span {f} from le_sup_right)
+        (Ideal.mem_span_singleton.mpr ⟨_, rfl⟩)
+    · exact Ideal.zero_mem _
+
+open scoped PowerSeries in
+noncomputable def hilbertSeries {K : Type*} [Field K] {n : ℕ}
+    (I : Ideal (MvPolynomial (Fin n) K)) : ℤ⟦X⟧ :=
+  PowerSeries.mk fun q => (Module.finrank K (gradedPiece I q) : ℤ)
+
+open MvPolynomial PowerSeries
+open scoped PowerSeries
+
+lemma hilbertSeries_adjoin {K : Type*} [Field K] {n : ℕ}
+    (I : Ideal (MvPolynomial (Fin n) K))
+    (hI : ∀ a ∈ I, ∀ q : ℕ, homogeneousComponent q a ∈ I)
+    {f : MvPolynomial (Fin n) K} {e : ℕ} (hf : f.IsHomogeneous e)
+    (hreg : ∀ a, f * a ∈ I → a ∈ I) :
+    hilbertSeries (I ⊔ Ideal.span {f}) = (1 - PowerSeries.X ^ e) * hilbertSeries I := by
+  ext q
+  rw [sub_mul, one_mul, map_sub, coeff_X_pow_mul']
+  simp only [hilbertSeries, coeff_mk]
+  have dim := finrank_adjoin I hI (q := q) hf hreg
+  split_ifs at dim ⊢ <;> omega
+
+noncomputable def prefixIdeal {K : Type*} [Field K] {n d : ℕ}
+    (I : Ideal (MvPolynomial (Fin n) K)) (f : Fin d → MvPolynomial (Fin n) K)
+    (j : ℕ) : Ideal (MvPolynomial (Fin n) K) :=
+  I ⊔ Ideal.span {a | ∃ i : Fin d, i.val < j ∧ a = f i}
+
+@[simp] lemma prefixIdeal_zero {K : Type*} [Field K] {n d : ℕ}
+    (I : Ideal (MvPolynomial (Fin n) K)) (f : Fin d → MvPolynomial (Fin n) K) :
+    prefixIdeal I f 0 = I := by simp [prefixIdeal]
+
+lemma prefixIdeal_succ {K : Type*} [Field K] {n d : ℕ}
+    (I : Ideal (MvPolynomial (Fin n) K)) (f : Fin d → MvPolynomial (Fin n) K)
+    (j : ℕ) (hj : j < d) :
+    prefixIdeal I f (j + 1) = prefixIdeal I f j ⊔ Ideal.span {f ⟨j, hj⟩} := by
+  have split : {a | ∃ i : Fin d, i.val < j + 1 ∧ a = f i} =
+      {a | ∃ i : Fin d, i.val < j ∧ a = f i} ∪ {f ⟨j, hj⟩} := by
+    ext a
+    constructor
+    · rintro ⟨i, hi, rfl⟩
+      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hi) with h | h
+      · exact Or.inl ⟨i, h, rfl⟩
+      · exact Or.inr (congrArg f (Fin.ext h))
+    · rintro (⟨i, hi, rfl⟩ | ha)
+      · exact ⟨i, by omega, rfl⟩
+      · exact ⟨⟨j, hj⟩, Nat.lt_succ_self j, ha⟩
+  rw [prefixIdeal, prefixIdeal, split, Ideal.span_union, sup_assoc]
+
+open scoped BigOperators in
+lemma hilbertSeries_prefix {K : Type*} [Field K] {n d : ℕ}
+    (I : Ideal (MvPolynomial (Fin n) K)) (f : Fin d → MvPolynomial (Fin n) K)
+    (degree : ℕ → ℕ)
+    (hI : ∀ a ∈ I, ∀ q : ℕ, homogeneousComponent q a ∈ I)
+    (hf : ∀ i : Fin d, (f i).IsHomogeneous (degree i.val))
+    (hreg : ∀ i (a : MvPolynomial (Fin n) K),
+      f i * a ∈ prefixIdeal I f i.val → a ∈ prefixIdeal I f i.val)
+    (j : ℕ) (hj : j ≤ d) :
+    (∀ a ∈ prefixIdeal I f j, ∀ q : ℕ, homogeneousComponent q a ∈ prefixIdeal I f j) ∧
+      hilbertSeries (prefixIdeal I f j) =
+        (∏ i ∈ Finset.range j, (1 - (PowerSeries.X : ℤ⟦X⟧) ^ degree i)) * hilbertSeries I := by
+  induction j with
+  | zero => simpa using hI
+  | succ j ih =>
+    have hjd : j < d := Nat.lt_of_succ_le hj
+    obtain ⟨hprev, hseries⟩ := ih (Nat.le_of_lt hjd)
+    let i : Fin d := ⟨j, hjd⟩
+    rw [prefixIdeal_succ I f j hjd]
+    refine ⟨homogeneous_adjoin hprev (hf i), ?_⟩
+    rw [hilbertSeries_adjoin _ hprev (hf i) (hreg i), hseries, Finset.prod_range_succ]
+    change (1 - (PowerSeries.X : ℤ⟦X⟧) ^ degree j) * _ = _
+    ring
+
 end ArtinianHilbert
