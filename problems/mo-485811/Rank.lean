@@ -7,7 +7,9 @@ open OMA.S_mo_485811
 variable {P : Type*} [PartialOrder P] [OrderBot P] [OrderTop P]
 variable {r : P → ℕ} {d : ℕ}
 
-theorem face_at_rank [Finite P] (hp : IsAbstractPolytope r d) {a b : P} (hab : a ≤ b)
+omit [OrderBot P] [OrderTop P] in
+theorem graded_face_at_rank [Finite P] (hcover : ∀ a b : P, a ⋖ b → r b = r a + 1)
+    {a b : P} (hab : a ≤ b)
     {k : ℕ} (hlo : r a ≤ k) (hhi : k ≤ r b) :
     ∃ x : P, a ≤ x ∧ x ≤ b ∧ r x = k := by
   induction k, hlo using Nat.le_induction with
@@ -19,7 +21,12 @@ theorem face_at_rank [Finite P] (hp : IsAbstractPolytope r d) {a b : P} (hab : a
       rw [heq] at hx
       omega)
     obtain ⟨y, hxy, hyb⟩ := exists_covBy_le_of_lt hlt
-    exact ⟨y, hax.trans hxy.1.le, hyb, (hp.2.2.2.1 x y hxy).trans (by omega)⟩
+    exact ⟨y, hax.trans hxy.1.le, hyb, (hcover x y hxy).trans (by omega)⟩
+
+theorem face_at_rank [Finite P] (hp : IsAbstractPolytope r d) {a b : P} (hab : a ≤ b)
+    {k : ℕ} (hlo : r a ≤ k) (hhi : k ≤ r b) :
+    ∃ x : P, a ≤ x ∧ x ≤ b ∧ r x = k :=
+  graded_face_at_rank hp.2.2.2.1 hab hlo hhi
 
 theorem flag_rank_unique (hp : IsAbstractPolytope r d) {a b : P}
     {C : Set P} (hC : IsSectionFlag a b C) {x y : P}
@@ -29,7 +36,9 @@ theorem flag_rank_unique (hp : IsAbstractPolytope r d) {a b : P}
   · exact (hp.2.2.1 (lt_of_le_of_ne h hne)).ne hr
   · exact (hp.2.2.1 (lt_of_le_of_ne h (fun e => hne e.symm))).ne hr.symm
 
-theorem flag_has_rank [Finite P] (hp : IsAbstractPolytope r d) {a b : P} (hab : a ≤ b)
+omit [OrderBot P] [OrderTop P] in
+theorem graded_flag_has_rank [Finite P] (hmono : StrictMono r)
+    (hcover : ∀ a b : P, a ⋖ b → r b = r a + 1) {a b : P} (hab : a ≤ b)
     {C : Set P} (hC : IsSectionFlag a b C) {k : ℕ}
     (hlo : r a < k) (hhi : k < r b) : ∃ x ∈ C, r x = k := by
   classical
@@ -44,17 +53,17 @@ theorem flag_has_rank [Finite P] (hp : IsAbstractPolytope r d) {a b : P} (hab : 
   have lower (z : P) (hz : z ∈ C) (hzk : r z < k) : z ≤ x := by
     have hr : r z ≤ i := Nat.le_findGreatest (P := L) hzk.le ⟨z, Or.inr hz, hzk, rfl⟩
     rcases hx with rfl | hx
-    · exact False.elim (not_lt_of_ge (hxi ▸ hr) (hp.2.2.1 (hC.1.1 hz).1))
+    · exact False.elim (not_lt_of_ge (hxi ▸ hr) (hmono (hC.1.1 hz).1))
     · exact (hC.1.2.total hz hx).elim id (fun h => by
         by_contra hh
-        exact (not_lt_of_ge (hxi ▸ hr)) (hp.2.2.1 (lt_of_le_not_ge h hh)))
+        exact (not_lt_of_ge (hxi ▸ hr)) (hmono (lt_of_le_not_ge h hh)))
   have upper (z : P) (hz : z ∈ C) (hkz : k < r z) : y ≤ z := by
     have hr : Nat.find hey ≤ r z := Nat.find_min' hey ⟨z, Or.inr hz, hkz, rfl⟩
     rcases hy with rfl | hy
-    · exact False.elim (not_lt_of_ge (hyj ▸ hr) (hp.2.2.1 (hC.1.1 hz).2))
+    · exact False.elim (not_lt_of_ge (hyj ▸ hr) (hmono (hC.1.1 hz).2))
     · exact (hC.1.2.total hy hz).elim id (fun h => by
         by_contra hh
-        exact (not_lt_of_ge (hyj ▸ hr)) (hp.2.2.1 (lt_of_le_not_ge h hh)))
+        exact (not_lt_of_ge (hyj ▸ hr)) (hmono (lt_of_le_not_ge h hh)))
   have hax : a ≤ x := hx.elim (fun h => h ▸ le_rfl) (fun h => (hC.1.1 h).1.le)
   have hyb : y ≤ b := hy.elim (fun h => h ▸ le_rfl) (fun h => (hC.1.1 h).2.le)
   have hxy : x ≤ y := by
@@ -65,9 +74,9 @@ theorem flag_has_rank [Finite P] (hp : IsAbstractPolytope r d) {a b : P} (hab : 
       · rw [hy]
         exact (hC.1.1 hx).2.le
       · exact (hC.1.2.total hx hy).elim id (fun h => False.elim (by
-          have := hp.2.2.1.monotone h
+          have := hmono.monotone h
           omega))
-  obtain ⟨z, hxz, hzy, hzk⟩ := face_at_rank hp hxy hxk.le hyk.le
+  obtain ⟨z, hxz, hzy, hzk⟩ := graded_face_at_rank hcover hxy hxk.le hyk.le
   have haz : a < z := lt_of_le_of_ne (hax.trans hxz) (by intro h; rw [← h] at hzk; omega)
   have hzb : z < b := lt_of_le_of_ne (hzy.trans hyb) (by intro h; rw [h] at hzk; omega)
   have hchain : IsChain (· ≤ ·) (insert z C) := by
@@ -84,6 +93,27 @@ theorem flag_has_rank [Finite P] (hp : IsAbstractPolytope r d) {a b : P} (hab : 
       · exact hC.1.1 hw, hchain⟩
   have eq := hC.2 _ hflag (Set.subset_insert _ _)
   exact hn z (eq ▸ Set.mem_insert z C) hzk
+
+theorem flag_has_rank [Finite P] (hp : IsAbstractPolytope r d) {a b : P} (hab : a ≤ b)
+    {C : Set P} (hC : IsSectionFlag a b C) {k : ℕ}
+    (hlo : r a < k) (hhi : k < r b) : ∃ x ∈ C, r x = k :=
+  graded_flag_has_rank hp.2.2.1 hp.2.2.2.1 hab hC hlo hhi
+
+omit [OrderBot P] [OrderTop P] in
+theorem section_flag_of_ranks (hmono : StrictMono r) {a b : P} {C : Set P}
+    (hC : IsSectionChain a b C)
+    (hfull : ∀ k, r a < k → k < r b → ∃ x ∈ C, r x = k) :
+    IsSectionFlag a b C := by
+  refine ⟨hC, fun D hD hsub => Set.Subset.antisymm ?_ hsub⟩
+  intro z hz
+  have hz' := hD.1 hz
+  obtain ⟨x, hx, hr⟩ := hfull (r z) (hmono hz'.1) (hmono hz'.2)
+  have he : x = z := by
+    by_contra hn
+    rcases hD.2.total (hsub hx) hz with h | h
+    · exact (hmono (lt_of_le_of_ne h hn)).ne hr
+    · exact (hmono (lt_of_le_of_ne h (fun e => hn e.symm))).ne hr.symm
+  exact he ▸ hx
 
 omit [PartialOrder P] [OrderBot P] [OrderTop P] in
 /-- If adjacent flags differ at one rank, their faces at every other rank coincide. -/
@@ -901,6 +931,7 @@ theorem skeleton_connected_without_vertex {V : Type*} (G : SimpleGraph V)
         ((hF v b.val).mpr ⟨b.property.ne, g, hg, hvg, hbg, hgq⟩))
   exact lift (skeleton_neighbor_link G hp hd e hadj v ⟨x.val, hx⟩ ⟨y.val, hy⟩)
 
+omit [OrderBot P] [OrderTop P] in
 theorem section_flags_connected_rank_gap_le_two (hr : StrictMono r) {a b : P}
     (hgap : r b ≤ r a + 2)
     (C D : {S : Set P // IsSectionFlag a b S}) :
@@ -937,7 +968,6 @@ theorem section_flags_connected_rank_gap_le_two (hr : StrictMono r) {a b : P}
   obtain ⟨y, hy⟩ := singleton D
   have hxy : x ≠ y := fun he => h (Subtype.ext (hx.trans (he ▸ hy.symm)))
   apply Relation.ReflTransGen.single
-  change AdjacentFlags C.val D.val
   rw [hx, hy]
   have count (x y : P) (hxy : x ≠ y) :
       Nat.card {z : P // z ∈ ({x} : Set P) ∧ z ∉ ({y} : Set P)} = 1 := by
