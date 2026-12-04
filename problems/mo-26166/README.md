@@ -1,0 +1,9 @@
+# MO 26166
+
+The exact merged statement blob `ce6b7f9ee160f4523f069ba3d10053b284a162b0` is in statements tree `18c0f2a5bd001b091a2886ac0eb63051a746bfcd`. The proof tree has no exact path and the initial live site check had no receipt. All-state search found the merged statement #156648 and a merged batch #173238 whose changed-file query returned 502. The desk discusses a different estimator, with no active team. The five settlement registries had no match. The source asks for the uniform-prior ranking model. [Source discussion](https://mathoverflow.net/questions/26166/probability-estimates-for-pairwise-majority-votes)
+
+The weights of positive distributions sum to one. For each distinct pair, the identity permutation and the swap give both comparison directions, so both comparison probabilities are positive. Each ranking contributes one or two of the three cyclic strict comparisons. Exact rational arithmetic verified these facts for 50 positive distributions on permutations of two through six items.
+
+For existence, use the sublevel at the uniform distribution. Every loss term is nonnegative, so `loss ≤ B` bounds each negative log weight by `B / λ`. Thus all weights on this sublevel are at least `exp (−B / λ)`. The truncated simplex is compact, all relevant logarithms are continuous there, and minimizing on it yields a global minimizer. Strict concavity of log at any coordinate where two weights differ makes their midpoint strictly improve the prior term. Concavity at every comparison probability makes the likelihood term weakly improve.
+
+The [complete alternate proof](Proof.lean) passed the official checker and axiom audit on tools tree `ff744ae408` against the exact statement at `d2a476b379`. It counts 7,738 characters. @faddat’s exact-path receipt arrived during work, and the public receipt gives hashes but no proof length. Compare the alternate after the queued proof lands. [Site receipt 27287](https://lefttosolve.com/r/27287)
