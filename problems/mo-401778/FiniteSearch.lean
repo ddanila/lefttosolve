@@ -674,3 +674,59 @@ theorem connectedRows_iff {n : ℕ} (A : Mat n ℕ) :
     exact ⟨i, k, (mem_s i).mp hi, fun h => hk ((mem_s k).mpr h), he⟩
 
 end CoxeterQuiver
+
+namespace CoxeterQuiver
+
+theorem primrec_orderedRows : Primrec₂ orderedRows := by
+  let Params := ℕ × List (List ℕ)
+  let vertices : Primrec (fun p : Params => List.range p.1) :=
+    Primrec.list_range.comp Primrec.fst
+  unfold Primrec₂ orderedRows
+  apply primrec_all vertices
+  unfold Primrec₂
+  apply primrec_all (vertices.comp Primrec.fst)
+  unfold Primrec₂
+  let params : Primrec (fun p : (Params × ℕ) × ℕ => p.1.1) := Primrec.fst.comp Primrec.fst
+  let row : Primrec (fun p : (Params × ℕ) × ℕ => p.1.2) := Primrec.snd.comp Primrec.fst
+  apply (Primrec.dom_bool₂ Bool.or).comp
+  · exact (Primrec.dom_bool Bool.not).comp (Primrec.nat_le.decide.comp Primrec.snd row)
+  · exact Primrec.beq.comp (primrec_read (Primrec.snd.comp params) row Primrec.snd)
+      (Primrec.const 0)
+
+private theorem primrec_isEmpty {α : Type} [Primcodable α] :
+    Primrec (List.isEmpty : List α → Bool) :=
+  (Primrec.beq.comp Primrec.list_length (Primrec.const 0)).of_eq fun l => by cases l <;> rfl
+
+theorem primrec_connectedRows : Primrec₂ connectedRows := by
+  let Params := ℕ × List (List ℕ)
+  let vertices : Primrec (fun p : Params => List.range p.1) :=
+    Primrec.list_range.comp Primrec.fst
+  unfold Primrec₂ connectedRows
+  apply (Primrec.dom_bool₂ Bool.and).comp
+  · exact Primrec.nat_lt.decide.comp (Primrec.const 0) Primrec.fst
+  · apply primrec_all (primrec_sublists.comp vertices)
+    unfold Primrec₂
+    apply (Primrec.dom_bool₂ Bool.or).comp
+    · apply (Primrec.dom_bool₂ Bool.or).comp (primrec_isEmpty.comp Primrec.snd)
+      apply primrec_all (vertices.comp Primrec.fst)
+      unfold Primrec₂
+      exact primrec_contains.comp (Primrec.snd.comp Primrec.fst) Primrec.snd
+    · apply primrec_any Primrec.snd
+      unfold Primrec₂
+      apply primrec_any (vertices.comp (Primrec.fst.comp Primrec.fst))
+      unfold Primrec₂
+      let Context := ((Params × List ℕ) × ℕ) × ℕ
+      let pair : Primrec (fun p : Context => p.1.1) := Primrec.fst.comp Primrec.fst
+      let row : Primrec (fun p : Context => p.1.2) := Primrec.snd.comp Primrec.fst
+      let matrix : Primrec (fun p : Context => p.1.1.1.2) :=
+        Primrec.snd.comp (Primrec.fst.comp pair)
+      let cut : Primrec (fun p : Context => p.1.1.2) := Primrec.snd.comp pair
+      apply (Primrec.dom_bool₂ Bool.and).comp
+      · exact (Primrec.dom_bool Bool.not).comp (primrec_contains.comp cut Primrec.snd)
+      · apply (Primrec.dom_bool₂ Bool.or).comp
+        · exact (Primrec.dom_bool Bool.not).comp
+            (Primrec.beq.comp (primrec_read matrix row Primrec.snd) (Primrec.const 0))
+        · exact (Primrec.dom_bool Bool.not).comp
+            (Primrec.beq.comp (primrec_read matrix Primrec.snd row) (Primrec.const 0))
+
+end CoxeterQuiver

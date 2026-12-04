@@ -94,3 +94,29 @@ theorem realization_entry_bound (p : ℤ[X]) (A : Mat p.natDegree ℕ) (hA : rea
     linarith)
 
 end CoxeterQuiver
+
+namespace CoxeterQuiver
+
+open Matrix Polynomial OMA.S_mo_401778
+
+theorem polynomial_eq_iff_det_samples (p : ℤ[X]) (A : Mat p.natDegree ℕ) (hA : Ordered A) :
+    polynomial A = p ↔ ∀ t : Fin (p.natDegree + 1),
+      (Matrix.scalar _ (t.val : ℤ) +
+        (1 - integral A) * (integral (cartan A))ᵀ).det = p.eval (t.val : ℤ) := by
+  have heval (t : ℤ) : (polynomial A).eval t =
+      (Matrix.scalar _ t + (1 - integral A) * (integral (cartan A))ᵀ).det := by
+    rw [polynomial, Matrix.eval_charpoly, coxeter, cartan_inverse A hA, sub_neg_eq_add]
+  constructor
+  · intro h t
+    rw [← heval, h]
+  · intro h
+    apply Polynomial.eq_of_natDegree_lt_card_of_eval_eq (polynomial A) p
+      (f := fun t : Fin (p.natDegree + 1) => (t.val : ℤ))
+    · intro i j hij
+      exact Fin.ext (Int.ofNat.inj hij)
+    · intro t
+      rw [heval]
+      exact h t
+    · simp [polynomial]
+
+end CoxeterQuiver
