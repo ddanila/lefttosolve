@@ -461,11 +461,15 @@ def unfiled_actions(text, pending_paths=(), site_retry=None, at=None):
 def unboxed_actions(text, work, hours=3):
     """A screen that turned into proof work: Lean or several commits on a problem that has no time box."""
     known = '\n'.join(line for line in section(text, 'In progress').splitlines() if not line.startswith('>'))
-    known += section(text, 'Waiting on the platform')+section(text, 'Parked')+section(text, 'Checked, not filed')
+    waiting = section(text, 'Waiting on the platform')
+    known += waiting + section(text, 'Parked') + section(text, 'Checked, not filed')
+    filed = set(re.findall(r'^\| *\[[^\]\n]+\]\((?:proofs|reductions|statements)/([\w.-]+)\.lean\) *\|',
+                           waiting, re.M))
     actions = []
     for name, (count, lean, minutes) in sorted(work.items()):
         # A proof finished within the hour needs no entry (GOAL.md, the fast lane); after that it needs a box.
-        if f'](problems/{name}/' in known or not (lean or count >= 4) or minutes < FAST_LANE_MINUTES:
+        if (name in filed or f'](problems/{name}/' in known
+                or not (lean or count >= 4) or minutes < FAST_LANE_MINUTES):
             continue
         what = 'Lean files' if lean else 'more than a screen'
         actions.append(f'NO TIME BOX on {name}: {count} commits with {what} in the last {hours} hours, and PLAN.md does '

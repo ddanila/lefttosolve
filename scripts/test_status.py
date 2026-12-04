@@ -265,6 +265,18 @@ class Unboxed(unittest.TestCase):
         text = plan()+'\n## Checked, not filed\n\n| `a5` | [notes](problems/a5/README.md) |\n'
         self.assertEqual(status.unboxed_actions(text, {'a5': (6, True, 90)}), [])
 
+    def test_waiting_row_recognizes_the_filed_path_after_a_proof_is_moved(self):
+        text = plan().replace('\nrows\n', (
+            '\n| [MO 368169](proofs/mo-368169.lean) | [Receipt](https://lefttosolve.com/r/31639) |\n'
+            '| [MO 123](proofs/mo-123.lean) | Compare [this proof](proofs/mo-456.lean). |\n'
+            '| [MO 789 R1](reductions/mo-789.R1.lean) | queued |\n'
+        ))
+        work = {name: (5, True, 90) for name in ('mo-368169', 'mo-456', 'mo-789.R1', 'mo-789')}
+        actions = status.unboxed_actions(text, work)
+        self.assertEqual(len(actions), 2)
+        self.assertTrue(actions[0].startswith('NO TIME BOX on mo-456:'))
+        self.assertTrue(actions[1].startswith('NO TIME BOX on mo-789:'))
+
 
 class Unfiled(unittest.TestCase):
     def test_every_row_with_a_local_proof_is_listed_for_filing(self):
