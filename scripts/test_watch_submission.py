@@ -132,6 +132,10 @@ class SubmissionRecovery(unittest.TestCase):
         with patch('watch_submission.random.uniform', return_value=1):
             watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', attempts=4)
         self.assertEqual([call.args[0] for call in self.sleep.call_args_list], [600, 1200, 1800, 1800])
+        status = json.loads((watcher.state/'status.json').read_text())
+        self.assertIn('HTTP 502', status['reason'])
+        self.assertEqual(dt.datetime.fromisoformat(status['next_retry_utc']).timestamp(),
+                         1_000_000 + 600 + 1200 + 1800 + 1800)
 
     def test_graphql_server_error_keeps_backoff_between_rest_gateway_errors(self):
         from unittest.mock import patch

@@ -448,6 +448,11 @@ class Watcher:
         route = 0
         reconciled_early = False
 
+        def save_retry(wait, reason):
+            retry_at = dt.datetime.fromtimestamp(time.time() + wait, tz=dt.timezone.utc)
+            self.save('submitting', branch=branch, head=head,
+                      reason=reason, next_retry_utc=retry_at.isoformat(timespec='seconds'))
+
         def attempt_creation(attempt):
             nonlocal route, consecutive_transient_errors, reconciled_early
             reachable, number, lookup_wait = self.lookup_created_pr(branch, head)
@@ -455,8 +460,7 @@ class Watcher:
                 return number, lookup_wait, 0
             if not reachable or lookup_wait:
                 wait = max(lookup_wait, max(pause, 900) * random.uniform(1, 1.2) if pause else 0)
-                self.save('submitting', branch=branch, head=head,
-                          reason=f'PR lookup unavailable or throttled; checking again in {wait:.0f} seconds')
+                save_retry(wait, 'PR lookup unavailable or throttled')
                 return None, lookup_wait, wait
             label = f'PR creation attempt {attempt+1}'
             if route % 2 == 0:
@@ -506,8 +510,7 @@ class Watcher:
                     return number, max(1, lookup_wait), 0
                 delay_from_headers = max(delay_from_headers, lookup_wait)
                 wait = max(wait, lookup_wait)
-            self.save('submitting', branch=branch, head=head,
-                      reason=f'{cause} on attempt {attempt+1}; checking for an existing PR again in {wait:.0f} seconds')
+            save_retry(wait, f'{cause} on attempt {attempt+1}')
             throttled = limited or delay_from_headers > 0
             if throttled or forbidden:
                 shared_wait = wait
@@ -539,8 +542,7 @@ class Watcher:
                         return number
                 else:
                     wait = shared_delay
-                    self.save('submitting', branch=branch, head=head,
-                              reason=f'PR creation cooldown shared by watchers; retrying in {wait:.0f} seconds')
+                    save_retry(wait, 'PR creation cooldown shared by watchers')
             time.sleep(wait)
 
     def fork_merge_base(self, upstream, head):

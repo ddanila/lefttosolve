@@ -655,7 +655,7 @@ def watcher_statuses(at):
         updated = age(info['updated_utc'], at)+' ago' if info.get('updated_utc') else 'unknown'
         watchers.append(dict(id=info.get('id', status.parent.name), phase=info['phase'],
                              running=alive, updated=updated, reason=info.get('reason'),
-                             url=info.get('url'),
+                             url=info.get('url'), next_retry_utc=info.get('next_retry_utc'),
                              background_filing=background_filing(info, status.parent.name in checked)))
     return watchers
 
@@ -664,6 +664,8 @@ def show_background(watchers):
     for watcher in watchers:
         if watcher['running'] and watcher.get('background_filing'):
             detail = watcher.get('reason') or watcher['phase'].replace('_', ' ')
+            if watcher.get('next_retry_utc'):
+                detail += f". Next check {watcher['next_retry_utc']}"
             print(f"BACKGROUND: {watcher['id']} filing watcher: {detail}")
 
 
@@ -735,6 +737,8 @@ def show(data, todo_only=False):
         print(f'  {w["id"]}: {w["phase"]} ({flag}, updated {w["updated"]}){alarm}')
         if w['reason']:
             print(f'      reason: {w["reason"][:160]}')
+        if w['running'] and w.get('next_retry_utc'):
+            print(f'      next check: {w["next_retry_utc"]}')
     waiting_statements = [p for p in data['open'] if p['kind'] == 'statement']
     watched = {w['id'] for w in data['watchers'] if w['running']}
     for pr in waiting_statements:
