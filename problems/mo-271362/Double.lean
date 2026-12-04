@@ -194,6 +194,59 @@ theorem double_preirreducible [PreirreducibleSpace X] (hne : (W : Set X).Nonempt
     exact PreirreducibleSpace.isPreirreducible_univ.image j j.continuous.continuousOn
   exact ⟨hclosure ▸ hp.closure⟩
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Doubling an affine scheme with a point whose only open neighborhood is
+the whole scheme forces the gluing open to occur as a pairwise intersection. -/
+theorem double_no_principal_affine_cover [IsAffine X] [PreirreducibleSpace X]
+    (x : X) (hlocal : ∀ U : X.Opens, x ∈ U → U = ⊤)
+    (hne : (W : Set X).Nonempty)
+    (hnonprincipal : ¬ ∃ f : X.presheaf.obj (Opposite.op (⊤ : X.Opens)),
+      X.basicOpen f = W) :
+    ¬ ∃ (n : ℕ) (U : Fin n → (doubleGlueData W).glued.Opens),
+      (∀ i, IsAffineOpen (U i)) ∧ iSup U = ⊤ ∧
+        ∀ i j, ∃ f : (doubleGlueData W).glued.presheaf.obj (Opposite.op (U i)),
+          (doubleGlueData W).glued.basicOpen f = U i ⊓ U j := by
+  let D := doubleGlueData W
+  let incl (i : Bool) : X ⟶ D.glued := (doubleGlueData W).ι i
+  have (i : Bool) : IsOpenImmersion (incl i) := double_ι_isOpenImmersion W i
+  let C (i : Bool) := (incl i).opensRange
+  let fold (i : Bool) : D.glued ⟶ C i := doubleFold W ≫ (incl i).isoOpensRange.hom
+  have hretract (i : Bool) : (C i).ι ≫ fold i = 𝟙 (C i : Scheme) := by
+    apply (cancel_epi (incl i).isoOpensRange.hom).1
+    have he : (incl i).isoOpensRange.hom ≫ (C i).ι = incl i :=
+      (incl i).isoOpensRange_hom_ι
+    have hf : incl i ≫ doubleFold W = 𝟙 X := doubleFold_ι W i
+    calc
+      (incl i).isoOpensRange.hom ≫ (C i).ι ≫ fold i = incl i ≫ fold i := by
+        rw [← Category.assoc, he]
+      _ = (incl i).isoOpensRange.hom ≫ 𝟙 (C i : Scheme) := by
+        change incl i ≫ (doubleFold W ≫ (incl i).isoOpensRange.hom) = _
+        rw [← Category.assoc, hf, Category.id_comp, Category.comp_id]
+  have hmin (i : Bool) (U : D.glued.Opens) (hx : incl i x ∈ U) : C i ≤ U := by
+    have hu := hlocal ((incl i) ⁻¹ᵁ U) hx
+    have h := (incl i).image_preimage_eq_opensRange_inf U
+    rw [hu, Scheme.Hom.image_top_eq_opensRange] at h
+    exact inf_eq_left.mp h.symm
+  have hn : ¬ ∃ f : D.glued.presheaf.obj (Opposite.op (C false)),
+      D.glued.basicOpen f = C false ⊓ C true := by
+    rintro ⟨f, hf⟩
+    let j := incl false
+    have htop : j ⁻¹ᵁ C false = ⊤ := j.preimage_opensRange
+    have hinter : j ⁻¹ᵁ (C false ⊓ C true) = W := by
+      rw [Scheme.Hom.preimage_inf, htop, top_inf_eq]
+      exact double_preimage_other_chart W false true (by decide)
+    have hg : X.basicOpen (j.app (C false) f) = W := by
+      rw [← j.preimage_basicOpen, hf, hinter]
+    apply hnonprincipal
+    exact (congrArg (fun U : X.Opens =>
+      ∃ s : X.presheaf.obj (Opposite.op U), X.basicOpen s = W) htop).mp
+      ⟨j.app (C false) f, hg⟩
+  have : PreirreducibleSpace D.glued := double_preirreducible W hne
+  exact no_principal_affine_cover (isAffineOpen_opensRange (incl false))
+    (isAffineOpen_opensRange (incl true)) (incl false x) (incl true x)
+    ⟨x, rfl⟩ ⟨x, rfl⟩ (hmin false) (hmin true)
+    (fold false) (fold true) (hretract false) (hretract true) hn
+
 end Gluing
 
 end MO271362
