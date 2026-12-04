@@ -85,6 +85,39 @@ theorem flag_has_rank [Finite P] (hp : IsAbstractPolytope r d) {a b : P} (hab : 
   have eq := hC.2 _ hflag (Set.subset_insert _ _)
   exact hn z (eq ▸ Set.mem_insert z C) hzk
 
+/-- If adjacent flags differ at one rank, their faces at every other rank coincide. -/
+theorem adjacent_flags_agree_away_from {C D : Set P}
+    (hadj : AdjacentFlags C D) {x z : P}
+    (hx : x ∈ C) (hxD : x ∉ D) (hz : z ∈ C) (hr : r z ≠ r x) :
+    ∃ w ∈ C ∩ D, r w = r z := by
+  refine ⟨z, ⟨hz, ?_⟩, rfl⟩
+  classical
+  by_contra hzD
+  have := (Nat.card_eq_one_iff_unique.mp hadj.1).1
+  have hzx : (⟨z, hz, hzD⟩ : {v : P // v ∈ C ∧ v ∉ D}) = ⟨x, hx, hxD⟩ :=
+    Subsingleton.elim _ _
+  exact hr (congrArg (fun v => r v.val) hzx)
+
+/-- Adjacent flags with distinct vertices have a common incident edge. -/
+theorem adjacent_flags_vertex_edge [Finite P] (hp : IsAbstractPolytope r d)
+    (hd : 2 ≤ d) {C D : Set P}
+    (hC : IsSectionFlag ⊥ ⊤ C) (hD : IsSectionFlag ⊥ ⊤ D)
+    (hadj : AdjacentFlags C D) {x y : P}
+    (hx : x ∈ C) (hy : y ∈ D) (hrx : r x = 1) (hry : r y = 1)
+    (hne : x ≠ y) : ∃ f : P, r f = 2 ∧ x ≤ f ∧ y ≤ f := by
+  have hxD : x ∉ D := fun h => hne (flag_rank_unique hp hD h hy (hrx.trans hry.symm))
+  obtain ⟨z, hz, hrz⟩ := flag_has_rank hp bot_le hC (k := 2)
+    (by rw [hp.1]; decide) (by rw [hp.2.1]; omega)
+  obtain ⟨f, hf, hrf⟩ :=
+    adjacent_flags_agree_away_from (r := r) hadj hx hxD hz (by omega)
+  have above {E : Set P} (hE : IsSectionFlag ⊥ ⊤ E) {v : P}
+      (hv : v ∈ E) (hv' : r v = 1) (hf' : f ∈ E) : v ≤ f := by
+    rcases hE.1.2.total hv hf' with h | h
+    · exact h
+    · have hle := hp.2.2.1.monotone h
+      omega
+  exact ⟨f, hrf.trans hrz, above hC hx hrx hf.1, above hD hy hry hf.2⟩
+
 theorem edge_has_two_vertices (hp : IsAbstractPolytope r d) {f : P} (hf : r f = 2) :
     Nat.card {v : P // r v = 1 ∧ v ≤ f} = 2 := by
   let e : {v : P // r v = 1 ∧ v ≤ f} ≃ {v : P // ⊥ < v ∧ v < f} :=
