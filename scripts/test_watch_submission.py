@@ -148,6 +148,14 @@ class SubmissionRecovery(unittest.TestCase):
             self.assertIsNone(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', attempts=3))
         self.assertEqual([call.args[0] for call in self.sleep.call_args_list], [600, 1200, 1800])
 
+    def test_scan_throttle_delays_watcher_before_its_first_lookup(self):
+        import watch_submission
+        watcher = self.creating([(0, '[]'), (0, '77')])
+        watch_submission.record_throttle(watcher.state.parent/watch_submission.GITHUB_THROTTLE, 1200)
+        self.assertEqual(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', attempts=1), 77)
+        self.sleep.assert_called_once_with(1200)
+        self.assertEqual(watcher.run.call_count, 2)
+
     def test_retry_after_is_shared_with_other_watchers(self):
         import watch_submission
         watcher = self.creating([

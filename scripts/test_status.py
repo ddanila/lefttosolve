@@ -59,6 +59,19 @@ class QueueScan(unittest.TestCase):
                 os.utime(cooldown, (0, 0))
                 self.assertEqual(status.bounded_collect(1), ({}, None))
 
+    def test_watcher_cooldown_defers_scan_and_preserves_longer_deadline(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            marker = root/status.GITHUB_THROTTLE
+            status.record_throttle(marker, 2400)
+            deadline = status.throttle_deadline(marker)
+            status.record_throttle(marker, 900)
+            self.assertEqual(status.throttle_deadline(marker), deadline)
+            with patch.multiple(status, SCAN_COOLDOWN=marker, SCAN_LOCK=root/'scan.lock',
+                                SCAN_FAILURE=root/'failed'), patch.object(status, 'run_collector') as run:
+                self.assertIn('deferred after GitHub throttling', status.bounded_collect(1)[1])
+                run.assert_not_called()
+
     def test_failed_scan_defers_the_next_live_scan_until_cooldown_expires(self):
         with TemporaryDirectory() as directory:
             failure = Path(directory)/'failed'

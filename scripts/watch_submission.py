@@ -47,6 +47,38 @@ STALE_SECONDS = 2*3600
 MAX_REFRESHES = 3
 
 
+GITHUB_THROTTLE = 'github-throttled-until'
+GITHUB_THROTTLE_SECONDS = 900
+
+
+def github_throttling(message):
+    """Return a server-specified wait and whether the response indicates a throttle."""
+    headers = dict(re.findall(r'^([\w-]+):[ \t]*(\d+)[ \t]*\r?$', message.lower(), re.M))
+    wait = int(headers.get('retry-after', 0))
+    if headers.get('x-ratelimit-remaining') == '0':
+        wait = max(wait, int(headers.get('x-ratelimit-reset', 0)) - time.time())
+    limited = bool(re.search(r'rate limit|abuse|HTTP(?:/\S+)? 429\b|too many pull requests|heavy server load',
+                             message, re.I))
+    return wait, limited
+
+
+def throttle_deadline(path):
+    try:
+        return path.stat().st_mtime
+    except FileNotFoundError:
+        return 0
+
+
+def record_throttle(path, delay):
+    """Publish a shared deadline without shortening an existing cooldown."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.with_suffix('.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        deadline = max(throttle_deadline(path), time.time() + delay)
+        path.open('a').close()
+        os.utime(path, (deadline, deadline))
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -406,12 +438,9 @@ class Watcher:
             log.write(f'{label} at {now().isoformat()}: exit {result.returncode}\n'
                       + result.stdout + '\n' + result.stderr + '\n')
         message = result.stdout + '\n' + result.stderr
-        headers = dict(re.findall(r'^([\w-]+):[ \t]*(\d+)[ \t]*\r?$', result.stdout.lower(), re.M))
-        wait = int(headers.get('retry-after', 0))
-        if headers.get('x-ratelimit-remaining') == '0':
-            reset = int(headers.get('x-ratelimit-reset', 0)) - time.time()
-            wait = max(wait, reset)
-        limited = bool(re.search(r'rate limit|abuse|HTTP(?:/\S+)? 429|too many pull requests', message, re.I))
+        wait, limited = github_throttling(message)
+        if limited or wait:
+            record_throttle(self.state.parent/GITHUB_THROTTLE, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
         return result, message, wait, limited
 
     def lookup_created_pr(self, branch, head):
@@ -525,7 +554,8 @@ class Watcher:
             with gate_path.open('r+') as gate:
                 fcntl.flock(gate, fcntl.LOCK_EX)
                 gate.seek(0)
-                shared_delay = float(gate.read() or 0) - time.time()
+                deadline = max(float(gate.read() or 0), throttle_deadline(self.state.parent/GITHUB_THROTTLE))
+                shared_delay = deadline - time.time()
                 if shared_delay <= 0 or not pause:
                     final_lookup = attempt == attempts
                     if final_lookup:

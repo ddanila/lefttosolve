@@ -28,6 +28,8 @@ from urllib.parse import quote
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from watch_submission import BOTS, ROOT, UNCERTAIN, UPSTREAM, is_stale, last_push, parse_time, pr_outcome  # noqa: E402
 
+from watch_submission import (GITHUB_THROTTLE, GITHUB_THROTTLE_SECONDS, github_throttling,
+                              record_throttle, throttle_deadline)  # noqa: E402
 from site_submit import pending_attempts  # noqa: E402
 
 PR_FIELD_GROUPS = (
@@ -40,18 +42,18 @@ PR_FIELDS = ','.join(dict.fromkeys(','.join(PR_FIELD_GROUPS).split(',')))
 
 
 SCAN_THROTTLED = Event()
-SCAN_COOLDOWN = ROOT/'.oma/status-scan-throttled'
+SCAN_COOLDOWN = ROOT/'.oma/watch'/GITHUB_THROTTLE
 SCAN_FAILURE = ROOT/'.oma/status-scan-failed'
 SCAN_FAILURE_SECONDS = 120
 SCAN_LOCK = ROOT/'.oma/status-scan.lock'
-SCAN_COOLDOWN_SECONDS = 900
 RECORD_SCAN_THROTTLE = False
 
 
 def gh(*args, attempts=3):
     """Parsed JSON from gh, or None when GitHub does not answer."""
     for attempt in range(attempts):
-        if SCAN_THROTTLED.is_set():
+        if SCAN_THROTTLED.is_set() or (RECORD_SCAN_THROTTLE and throttle_deadline(SCAN_COOLDOWN) > time.time()):
+            SCAN_THROTTLED.set()
             return None
         try:
             p = subprocess.run(['gh', *args], capture_output=True, text=True, timeout=90)
@@ -62,11 +64,13 @@ def gh(*args, attempts=3):
                 return json.loads(p.stdout)
             except json.JSONDecodeError:
                 pass
-        elif re.search(r'HTTP(?:/\S+)? 429\b|rate limit|heavy server load|retry-after', p.stderr, re.I):
-            SCAN_THROTTLED.set()
-            if RECORD_SCAN_THROTTLE:
-                SCAN_COOLDOWN.touch()
-            return None
+        else:
+            wait, limited = github_throttling(p.stdout + '\n' + p.stderr)
+            if limited or wait:
+                SCAN_THROTTLED.set()
+                if RECORD_SCAN_THROTTLE:
+                    record_throttle(SCAN_COOLDOWN, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
+                return None
         if attempt + 1 < attempts:
             time.sleep(3*(attempt+1))
     return None
@@ -825,14 +829,10 @@ def bounded_collect(seconds):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return None, 'skipped because a live scan is already running'
-        for marker, delay, reason in (
-            (SCAN_COOLDOWN, SCAN_COOLDOWN_SECONDS, 'GitHub throttling'),
-            (SCAN_FAILURE, SCAN_FAILURE_SECONDS, 'an unsuccessful live scan'),
+        for retry_at, reason in (
+            (throttle_deadline(SCAN_COOLDOWN), 'GitHub throttling'),
+            (throttle_deadline(SCAN_FAILURE) + SCAN_FAILURE_SECONDS, 'an unsuccessful live scan'),
         ):
-            try:
-                retry_at = marker.stat().st_mtime + delay
-            except FileNotFoundError:
-                continue
             if retry_at > time.time():
                 until = dt.datetime.fromtimestamp(retry_at, dt.timezone.utc).isoformat(timespec='seconds')
                 return None, f'deferred after {reason} until {until}'
