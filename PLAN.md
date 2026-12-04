@@ -55,6 +55,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [A276830 R1.H1](problems/a276830/README.md) | proof [#188196](https://github.com/lefttosolve2/open-math-agents/pull/188196) | `12072faeb6` (fork `8792691bac`) | 1 | No workflow, check runs, or commit statuses before the refresh at 23:03 UTC on 3 December | GitHub records creation at 22:02:45 UTC. The watcher confirmed it at 22:07 UTC. The single proof file matches the locally accepted blob. Await the refreshed head on the pull request. |
 | [A401737 R1.H1](problems/a401737/README.md) | proof [#188575](https://github.com/lefttosolve2/open-math-agents/pull/188575) | `b60b127763` (fork `c95315f379`) | 1 | No workflow, check runs, or commit statuses before the single refresh at 01:12 UTC on 4 December | GitHub records creation at 00:11:04 UTC on 4 December. The watcher confirmed it at 00:16:44 UTC. Both heads contain the same single checked proof blob `5ca655cf3c`. Await the refreshed head on the pull request. Earlier [site receipt #14773](https://lefttosolve.com/r/14773) and open [batch PR #188063](https://github.com/lefttosolve2/open-math-agents/pull/188063) name the exact path. |
 | MO 252660 | proof [#188836](https://github.com/lefttosolve2/open-math-agents/pull/188836) | `b485b38384` (fork `87747a420a`) | 1 | Earlier mixed batch omitted the proof. Upstream main still lacks the exact proof path, so the status report’s merged-rival alert is a false positive. | Opened at 01:49:14 UTC with the single checked proof. At 05:17 UTC the head still had no workflow, check run, or commit status. Pushed one empty refresh to the fork and confirmed the tree is identical. Await the refreshed head on the PR. |
+| Green 14 class 3 | reduction [#190660](https://github.com/lefttosolve2/open-math-agents/pull/190660) | `088fe1420e` | 0 | None recorded | Opened at 05:45:43 UTC with only the checked reduction blob `c904d4d1f9`. Both checked child proofs have watchers waiting for the merge. |
 
 Staged submissions whose watchers file them at the merge. `status.py --todo` lists missing watchers:
 
@@ -82,7 +83,6 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `Green14.W_3_19.R3.H4.R1.H3.R1` | [Site 210 split](reductions/Green14.W_3_19.R3.H4.R1.H3.R1.lean) | Class 3 reduction on upstream main | The official checker accepted the split and both credited child proofs. The reduction watcher uses the catalog statement. Separate red and blue watchers are active and wait for the reduction to merge. The blue watcher has its own checker workspace. |
 
 ## In progress
 
