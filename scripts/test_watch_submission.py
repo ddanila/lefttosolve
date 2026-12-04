@@ -225,17 +225,20 @@ class SubmissionRecovery(unittest.TestCase):
                     ['git', 'ls-remote', '--exit-code', 'origin', ref], required=False, timeout=30)
 
     def test_existing_fork_branch_is_filed_only_with_exact_proof(self):
-        for blob, fallback in (('checked', None), ('checked', 'local'), ('checked', 'api'), ('different', None)):
+        for blob, fallback in (('checked', None), ('checked', 'local'), ('checked', 'api'), ('checked', 'retry'), ('different', None)):
             with self.subTest(blob=blob, fallback=fallback):
                 proof = 'proofs/oeis-a1.lean'
-                pr = dict(number=77, headRefOid='head', files=[dict(path=proof)])
+                pr = dict(number=77, headRefOid='head', files=[dict(path=proof)],
+                          baseRefName='main', author=dict(login='owner'))
                 verification = [(0, json.dumps(pr))]
                 if fallback:
                     metadata = dict(number=77, html_url='https://example.test/pull/77',
                                     head=dict(sha='head'), user=dict(login='owner'),
                                     base=dict(ref='main', sha='new-upstream'), changed_files=1)
                     verification = [(1, 'HTTP 502'), (0, json.dumps(metadata))]
-                    if fallback == 'api':
+                    if fallback == 'retry':
+                        verification = [(1, 'HTTP 502'), (1, 'HTTP 502'), (0, json.dumps(pr))]
+                    elif fallback == 'api':
                         verification.append((0, json.dumps([dict(filename=proof)])))
                     else:
                         verification.extend([(0, 'new-base'), (0, proof)])
@@ -252,7 +255,10 @@ class SubmissionRecovery(unittest.TestCase):
                     watcher.fork_merge_base = Mock(side_effect=['base', subprocess.TimeoutExpired('git fetch', 60)])
                 if blob == 'checked':
                     self.assertTrue(watcher.submit(dict(our_len=100)).endswith('/77'))
+                    watcher.create_pr.assert_called_once()
                     self.assertEqual(watcher.create_pr.call_args.args[:2], ('oma/existing', 'head'))
+                    if fallback == 'retry':
+                        self.sleep.assert_called_once_with(15)
                     self.assertFalse(any(call.args[0][:2] == ['git', 'push']
                                          for call in watcher.run.call_args_list))
                 else:

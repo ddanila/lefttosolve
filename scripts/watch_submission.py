@@ -656,18 +656,45 @@ class Watcher:
         number = self.create_pr(branch, head, title, body_path)
         assert number is not None, 'Submission outcome uncertain; inspect before retrying'
         url = f'https://github.com/{UPSTREAM}/pull/{number}'
-        self.save('submitting', branch=branch, head=head, pending_pr=url,
-                  reason='PR creation returned a number; verifying its head and file')
-        try:
-            result = self.run(['gh', 'pr', 'view', url, '--json', 'number,url,files,author,headRefOid'],
-                              required=False, timeout=30)
-        except subprocess.TimeoutExpired:
-            result = None
-        if result is not None and result.returncode == 0:
+        for attempt in range(3):
+            shared_wait = throttle_deadline(self.state.parent/GITHUB_THROTTLE) - time.time()
+            if shared_wait > 0:
+                self.save('submitting', branch=branch, head=head, pending_pr=url,
+                          reason='GitHub is throttling PR verification',
+                          next_retry_utc=dt.datetime.fromtimestamp(time.time() + shared_wait,
+                                                                  dt.timezone.utc).isoformat())
+                time.sleep(shared_wait)
+            self.save('submitting', branch=branch, head=head, pending_pr=url,
+                      reason='PR creation returned a number; verifying its head and file')
+            try:
+                pr = self.verify_created_pr(url, number, head, upstream, changed)
+                break
+            except (RuntimeError, subprocess.TimeoutExpired, json.JSONDecodeError):
+                if attempt == 2:
+                    raise
+                delay = 15 * (attempt + 1)
+                self.save('submitting', branch=branch, head=head, pending_pr=url,
+                          reason='PR verification unavailable; retrying the same PR',
+                          next_retry_utc=dt.datetime.fromtimestamp(time.time() + delay,
+                                                                  dt.timezone.utc).isoformat())
+                time.sleep(delay)
+        (self.state/'proof-submission.json').write_text(json.dumps(dict(pr, branch=branch), indent=2)+'\n')
+        return url
+
+    def verify_created_pr(self, url, number, head, upstream, changed):
+        result, _, _, _ = self.filing_request(
+            ['gh', 'pr', 'view', url, '--json', 'number,url,files,author,headRefOid,baseRefName'],
+            'PR verification')
+        if result.returncode == 0:
             pr = json.loads(result.stdout)
         else:
+            if throttle_deadline(self.state.parent/GITHUB_THROTTLE) > time.time():
+                raise RuntimeError('PR verification throttled')
             endpoint = f'repos/{UPSTREAM}/pulls/{number}'
-            metadata = json.loads(self.run(['gh', 'api', endpoint], timeout=30).stdout)
+            result, _, _, _ = self.filing_request(['gh', 'api', endpoint], 'REST PR verification')
+            if result.returncode:
+                raise RuntimeError('PR metadata unavailable; see submit-private.log')
+            metadata = json.loads(result.stdout)
             assert metadata['head']['sha'] == head, 'Pull request head differs from the submitted commit'
             assert metadata['base']['ref'] == 'main', 'Pull request does not target main'
             # The files API can fail when GitHub is overloaded. Verify its
@@ -679,16 +706,22 @@ class Watcher:
                     changed = self.run(['git', 'diff', '--name-only', base, head]).stdout.split()
                 except (RuntimeError, subprocess.TimeoutExpired):
                     # An advanced base can be hard to fetch even when GitHub can serve the PR diff.
-                    files = json.loads(self.run(['gh', 'api', endpoint + '/files'], timeout=30).stdout)
-                    changed = [file['filename'] for file in files]
+                    if throttle_deadline(self.state.parent/GITHUB_THROTTLE) > time.time():
+                        raise RuntimeError('PR file verification throttled') from None
+                    result, _, _, _ = self.filing_request(['gh', 'api', endpoint + '/files'],
+                                                          'REST PR file verification')
+                    if result.returncode:
+                        raise RuntimeError('PR changed files unavailable; see submit-private.log') from None
+                    changed = [file['filename'] for file in json.loads(result.stdout)]
             assert metadata['changed_files'] == len(changed), 'Pull request file count differs from the verified diff'
             pr = dict(number=metadata['number'], url=metadata['html_url'],
                       headRefOid=metadata['head']['sha'], author=dict(login=metadata['user']['login']),
-                      files=[dict(path=path) for path in changed])
+                      baseRefName=metadata['base']['ref'], files=[dict(path=path) for path in changed])
         assert pr['headRefOid'] == head, 'Pull request head differs from the submitted commit'
+        assert pr['baseRefName'] == 'main', 'Pull request does not target main'
+        assert pr['author']['login'].casefold() == self.login.casefold(), 'Pull request was filed by a different account'
         assert [f['path'] for f in pr['files']] == [self.proof], 'Pull request does not contain exactly the proof file'
-        (self.state/'proof-submission.json').write_text(json.dumps(dict(pr, branch=branch), indent=2)+'\n')
-        return url
+        return pr
 
     def platform_merging(self):
         """True if the platform merged anything in the last 30 minutes."""
