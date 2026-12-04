@@ -35,3 +35,5 @@ For the interval classification, use the vertex-idempotent grading of a right mo
 It preserves the grading, is the identity on the chain, and commutes with T by shifting the sum and using T^ℓ=0. Thus the chain is a module summand, and induction on dimension splits the remaining module into intervals.
 
 [Arrow.lean](Arrow.lean) checks that the nth power of the sum of the arrows is represented by the nth matrix superdiagonal. Its cube vanishes. Sandwiching a power between two vertex idempotents isolates the corresponding path and shows that a homogeneous vector shifts by exactly n grades when its image is nonzero. A linear map that intertwines the vertex projections and the arrow action therefore intertwines the full algebra action.
+
+[ChainProjection.lean](ChainProjection.lean) checks the linear projection formula for a nilpotent operator. The projection commutes with the operator, fixes all vectors in the selected chain, is idempotent, and has range precisely the linear span of that chain. The next step is to choose the top-coordinate functional from one vertex grade and show that this projection commutes with every vertex idempotent.
