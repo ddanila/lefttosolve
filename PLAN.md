@@ -126,11 +126,12 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
+| `mo-44068` | [Checked proof](proofs/mo-44068.lean) | Verified blob `4894b8757e` at upstream `2984f01ab0` | Owner: Codex. The stock checker accepted proof blob `b23746586e` at 229 counted characters, versus 284, 289, 358 and 394 for the four verified open PRs. Exact site lookup found no pending receipt. GitHub returned HTTP 429 on the merged-proof lookup. Next check at 2026-12-04 22:49 UTC or after the server’s cooldown, whichever is later. Recheck the exact upstream proof path and competition before sending. |
 | `mo-370559` | [Checked disproof and correction](problems/mo-370559/README.md) | Maintainer correction to statement #151856 | The official checker accepted the corrected statement and exact disproof in a staged checkout. The live checker rules reject modifications to existing statements. Codex will track the maintainer correction prerequisite, then recheck the exact disproof after the correction lands. |
 
 ## In progress
 
-Nothing.
+Independent screening step during the filing cooldown: read the cached `.git/goal-screen-new/screen-live/mo-48669.lean` (statement blob `61ec7ae0086945d73937ba7c966b7b8d9883b7be`) and check Mathlib’s polynomial evaluation and cast lemmas for reduction modulo 2. Compare the exact open proof lengths and refresh the live queue when the cooldown ends before choosing the lead.
 
 Use this form for the one problem in progress:
 
