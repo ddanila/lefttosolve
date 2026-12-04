@@ -154,6 +154,46 @@ theorem double_charts_cover :
     (⨆ i : Bool, ((doubleGlueData W).ι i).opensRange) = ⊤ :=
   (doubleGlueData W).openCover.iSup_opensRange
 
+set_option backward.isDefEq.respectTransparency false in
+theorem double_glue_condition :
+    W.ι ≫ (doubleGlueData W).ι true = W.ι ≫ (doubleGlueData W).ι false := by
+  have h := (doubleGlueData W).glue_condition false true
+  change (X.isoOfEq (doubleOverlap_symm W false true)).hom ≫
+      (doubleOverlap W true false).ι ≫ (doubleGlueData W).ι true =
+    (doubleOverlap W false true).ι ≫ (doubleGlueData W).ι false at h
+  rw [← Category.assoc, Scheme.isoOfEq_hom_ι] at h
+  exact h
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The image of the shared nonempty open is dense in the double. -/
+theorem double_preirreducible [PreirreducibleSpace X] (hne : (W : Set X).Nonempty) :
+    PreirreducibleSpace (doubleGlueData W).glued := by
+  let D := doubleGlueData W
+  let j := W.ι ≫ D.ι false
+  have hd : Dense (W : Set X) := W.isOpen.dense hne
+  have hchart (i : Bool) : Set.range (D.ι i) ⊆ closure (Set.range j) := by
+    have hi : W.ι ≫ D.ι i = j := by
+      cases i
+      · rfl
+      · exact double_glue_condition W
+    have himage : D.ι i '' (W : Set X) = Set.range j := by
+      rw [← hi]
+      change D.ι i '' (W : Set X) = Set.range (D.ι i ∘ W.ι)
+      rw [Set.range_comp, Scheme.Opens.range_ι]
+    rw [← himage]
+    rintro _ ⟨x, rfl⟩
+    exact image_closure_subset_closure_image (D.ι i).continuous ⟨x, hd x, rfl⟩
+  have hclosure : closure (Set.range j) = Set.univ := by
+    apply Set.eq_univ_of_forall
+    intro x
+    obtain ⟨i, y, rfl⟩ := D.ι_jointly_surjective x
+    exact hchart i ⟨y, rfl⟩
+  have : PreirreducibleSpace (W : Scheme) := W.ι.isOpenEmbedding.preirreducibleSpace
+  have hp : IsPreirreducible (Set.range j) := by
+    rw [← Set.image_univ]
+    exact PreirreducibleSpace.isPreirreducible_univ.image j j.continuous.continuousOn
+  exact ⟨hclosure ▸ hp.closure⟩
+
 end Gluing
 
 end MO271362
