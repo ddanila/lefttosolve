@@ -1,0 +1,7 @@
+# MO 116433 · The generator condition in the merged statement
+
+The [merged statement](https://github.com/lefttosolve2/open-math-agents/pull/166048) rules out a finite set of ambient polynomials whose generated subalgebra contains every invariant. The 32 indeterminates form such a set because they generate the entire ambient polynomial ring. Nagata's theorem concerns finite generation of the invariant algebra by invariant elements. [MathOverflow source](https://mathoverflow.net/questions/116433/2-questions-on-nagatas-counterexample-kf-1-f-r-kg-1-g-s-vs-kf?r=31) · [Dolgachev, Chapter 4](https://www.math.ens.psl.eu/~benoist/refs/Dolgachev.pdf#page=57)
+
+The disproof supplies the hypothesis with the 48 coordinate variables in a rational function field over ℚ. Evaluation in column zero sends the three rows to three algebraically independent variables, which implies independence of the rows as required by the formal statement.
+
+The stock checker accepted the [disproof](../../proofs/mo-116433.lean), Git blob `ec51860e61b46528a500ed99d3b62c63fdde3094`. The audit reported only `propext`, `Classical.choice`, and `Quot.sound`. Upstream `10fc1d12e104d291bb678f06f38612011e65fe9a` contained statement blob `d05fdbc0281525285f03cafcfcf0ee7f5b9ec561`, matching checker inputs, and no merged proof. The exact site path and open PR search were clear before filing. [Receipt #29208](https://lefttosolve.com/r/29208) matches the checked file path and both hashes.
