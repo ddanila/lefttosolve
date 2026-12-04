@@ -70,10 +70,9 @@ def sturm_variations(polynomial, endpoint):
     return sum(a != b for a, b in zip(signs, signs[1:]))
 
 
-def anchor_degree(lower, upper):
+def reflection_eliminant(h, k):
     context = fmpq_mpoly_ctx.get(('u', 'y', 'r', 't', 's'))
     u, y, r, t, s = context.gens()
-    h, k = fmpq(3, 5), fmpq(4, 5)
     side_a = u**2 + y**2
     side_b = (1 - u - h)**2 + (y + k)**2
     side_c = (2 * u + h - 1)**2 + k**2
@@ -87,7 +86,11 @@ def anchor_degree(lower, upper):
     # Both resultants in u vanish at every solution. They can introduce additional roots.
     first = circumradius.resultant(circle_6, 'u')
     second = circle_6.resultant(circle_3.resultant(radical_r, 'r'), 'u')
-    eliminant = first.resultant(second, 'y').resultant(radical_t, 't')
+    return first.resultant(second, 'y').resultant(radical_t, 't')
+
+
+def anchor_degree(lower, upper):
+    eliminant = reflection_eliminant(fmpq(3, 5), fmpq(4, 5))
     assert eliminant
     lower, upper = Fraction(lower), Fraction(upper)
     lower = fmpq(lower.numerator, lower.denominator)
