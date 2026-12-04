@@ -1,4 +1,4 @@
-import Mathlib
+import OMAStatements.S_mo_401778
 namespace CoxeterQuiver
 
 /-- A difference of naturals, used to perform integer arithmetic in primitive-recursive code. -/
@@ -99,3 +99,36 @@ theorem primrec_horner : Primrec₂ horner := by
 end IntegerPair
 
 end CoxeterQuiver
+
+namespace CoxeterQuiver.IntegerPair
+
+open Polynomial OMA.S_mo_401778
+
+theorem coeff_coefficientPolynomial (coeffs : List (ℕ × Bool)) (k : ℕ) :
+    (coefficientPolynomial coeffs).coeff k =
+      ((coeffs[k]?).map (fun c => value (fromSigned c))).getD 0 := by
+  induction coeffs generalizing k with
+  | nil => simp [coefficientPolynomial]
+  | cons c cs ih =>
+      cases k with
+      | zero => simp [coefficientPolynomial]
+      | succ k =>
+          change (C (value (fromSigned c)) + X * coefficientPolynomial cs).coeff (k+1) = _
+          rw [Polynomial.coeff_add, Polynomial.coeff_C_of_ne_zero (Nat.succ_ne_zero k), zero_add,
+            Polynomial.coeff_X_mul]
+          exact ih k
+
+theorem coefficientPolynomial_coefficientData (p : ℤ[X]) :
+    coefficientPolynomial (coefficientData p) = p := by
+  ext k
+  rw [coeff_coefficientPolynomial]
+  by_cases hk : k < p.natDegree + 1
+  · simp [coefficientData, hk]
+  · have hzero := Polynomial.coeff_eq_zero_of_natDegree_lt (p := p) (by omega : p.natDegree < k)
+    simp [coefficientData, hk, hzero]
+
+theorem value_horner_coefficientData (t : ℕ) (p : ℤ[X]) :
+    value (horner t (coefficientData p)) = p.eval (t : ℤ) := by
+  rw [value_horner, coefficientPolynomial_coefficientData]
+
+end CoxeterQuiver.IntegerPair
