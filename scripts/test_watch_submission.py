@@ -217,7 +217,7 @@ class SubmissionRecovery(unittest.TestCase):
                     ['git', 'ls-remote', '--exit-code', 'origin', ref], required=False, timeout=30)
 
     def test_existing_fork_branch_is_filed_only_with_exact_proof(self):
-        for blob, fallback in (('checked', False), ('checked', True), ('different', False)):
+        for blob, fallback in (('checked', None), ('checked', 'local'), ('checked', 'api'), ('different', None)):
             with self.subTest(blob=blob, fallback=fallback):
                 proof = 'proofs/oeis-a1.lean'
                 pr = dict(number=77, headRefOid='head', files=[dict(path=proof)])
@@ -226,16 +226,22 @@ class SubmissionRecovery(unittest.TestCase):
                     metadata = dict(number=77, html_url='https://example.test/pull/77',
                                     head=dict(sha='head'), user=dict(login='owner'),
                                     base=dict(ref='main', sha='new-upstream'), changed_files=1)
-                    verification = [(1, 'HTTP 502'), (0, json.dumps(metadata)),
-                                    (0, 'new-base'), (0, proof)]
-                watcher = self.creating([(0, ''), (0, 'head'), (0, 'upstream'), (0, 'base'), (0, proof), (0, blob),
-                                         (0, 'checked'), *verification])
+                    verification = [(1, 'HTTP 502'), (0, json.dumps(metadata))]
+                    if fallback == 'api':
+                        verification.append((0, json.dumps([dict(filename=proof)])))
+                    else:
+                        verification.extend([(0, 'new-base'), (0, proof)])
+                base_result = [] if fallback == 'api' else [(0, 'base')]
+                watcher = self.creating([(0, ''), (0, 'head'), (0, 'upstream'), *base_result,
+                                         (0, proof), (0, blob), (0, 'checked'), *verification])
                 watcher.fork_branch = 'oma/existing'
                 watcher.upstream_reference = watcher.state
                 watcher.proof, watcher.proof_src = proof, watcher.state/'Proof.lean'
                 watcher.own_open_prs = Mock(return_value=[])
                 watcher.create_pr = Mock(return_value=77)
                 watcher.body = Mock(return_value='Proof')
+                if fallback == 'api':
+                    watcher.fork_merge_base = Mock(side_effect=['base', subprocess.TimeoutExpired('git fetch', 60)])
                 if blob == 'checked':
                     self.assertTrue(watcher.submit(dict(our_len=100)).endswith('/77'))
                     self.assertEqual(watcher.create_pr.call_args.args[:2], ('oma/existing', 'head'))

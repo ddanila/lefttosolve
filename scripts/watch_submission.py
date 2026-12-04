@@ -626,6 +626,8 @@ class Watcher:
         number = self.create_pr(branch, head, title, body_path)
         assert number is not None, 'Submission outcome uncertain; inspect before retrying'
         url = f'https://github.com/{UPSTREAM}/pull/{number}'
+        self.save('submitting', branch=branch, head=head, pending_pr=url,
+                  reason='PR creation returned a number; verifying its head and file')
         try:
             result = self.run(['gh', 'pr', 'view', url, '--json', 'number,url,files,author,headRefOid'],
                               required=False, timeout=30)
@@ -642,9 +644,14 @@ class Watcher:
             # reported file count against the diff for the PR's actual base.
             pr_base = metadata['base']['sha']
             if pr_base != upstream:
-                base = self.fork_merge_base(pr_base, head)
-                changed = self.run(['git', 'diff', '--name-only', base, head]).stdout.split()
-            assert metadata['changed_files'] == len(changed), 'Pull request file count differs from the local diff'
+                try:
+                    base = self.fork_merge_base(pr_base, head)
+                    changed = self.run(['git', 'diff', '--name-only', base, head]).stdout.split()
+                except (RuntimeError, subprocess.TimeoutExpired):
+                    # An advanced base can be hard to fetch even when GitHub can serve the PR diff.
+                    files = json.loads(self.run(['gh', 'api', endpoint + '/files'], timeout=30).stdout)
+                    changed = [file['filename'] for file in files]
+            assert metadata['changed_files'] == len(changed), 'Pull request file count differs from the verified diff'
             pr = dict(number=metadata['number'], url=metadata['html_url'],
                       headRefOid=metadata['head']['sha'], author=dict(login=metadata['user']['login']),
                       files=[dict(path=path) for path in changed])
@@ -842,7 +849,7 @@ def main():
         previous = json.loads(status.read_text()) if status.exists() else {}
         midway = previous.get('phase') in UNCERTAIN
         # An error during the upload itself stays marked as uncertain, so a restart cannot submit twice.
-        filing = {key: previous[key] for key in ('branch', 'head') if key in previous} if midway else {}
+        filing = {key: previous[key] for key in ('branch', 'head', 'pending_pr') if key in previous} if midway else {}
         watcher.stop('submitting' if midway else 'needs_review', reason=str(exc), **filing)
         raise
 

@@ -399,7 +399,10 @@ def unfiled_actions(text):
                     if info.get('reason'):
                         detail += f'. Last report at {info.get("updated_utc", "unknown time")}: {info["reason"]}'
                 elif phase in UNCERTAIN:
-                    detail = 'The watcher stopped during submission. Verify the fork branch and search for the PR before restarting'
+                    candidate = info.get('pending_pr')
+                    detail = (f'The watcher stopped while verifying {candidate}. Confirm the PR head and file'
+                              if candidate else
+                              'The watcher stopped during submission. Verify the fork branch and search for the PR before restarting')
                 else:
                     detail = (f'Its {kind} is checked and has no pull request. Run in the background: '
                               f'python3 scripts/watch_submission.py {name} {option} {path} --run '
