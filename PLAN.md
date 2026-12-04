@@ -101,10 +101,10 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
+| `mo-370559` | [Checked disproof and correction](problems/mo-370559/README.md) | Correction to statement #151856 needs upstream review | Official checker accepted the corrected statement and exact disproof in a staged checkout. Codex owns the correction filing. Retry verification of the two exact upstream paths, then file the statement correction for review. The proof follows once the corrected statement lands. Latest exact reads returned 429 and 502. |
 
 ## In progress
 
-**MO 370559 — formalizing the two-loop counterexample.** Started: 2026-12-04 15:11 UTC. Box ends: 2026-12-05 15:11 UTC. Half-time answer: the derived detection and natural-operator obstruction are checked. The fraction-field obstruction and both field computations are checked. The universe-polymorphic disproof wrapper remains. [Notes](problems/mo-370559/README.md)
 
 Use this form for the one problem in progress:
 
