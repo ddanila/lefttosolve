@@ -408,9 +408,32 @@ class Watcher:
         return result.returncode == 0 and verdict.get('verdict') == 'accepted', verdict
 
     def own_open_prs(self):
-        prs = json.loads(self.run(['gh', 'pr', 'list', '--repo', UPSTREAM, '--state', 'open', '--author', '@me',
-                                   '--search', self.id, '--json', 'number,url,files']).stdout)
-        return [p for p in prs if any(f['path'] == self.proof for f in p.get('files', []))]
+        result, _, _, _ = self.filing_request(
+            ['gh', 'pr', 'list', '--repo', UPSTREAM, '--state', 'open', '--author', '@me',
+             '--search', self.id, '--json', 'number,url,files'], 'Existing PR lookup')
+        if result.returncode:
+            return None
+        try:
+            prs = json.loads(result.stdout)
+            if not isinstance(prs, list):
+                return None
+            return [pr for pr in prs if any(f['path'] == self.proof for f in pr['files'])]
+        except (ValueError, KeyError, TypeError):
+            return None
+
+    def wait_for_open_prs(self, deadline):
+        while time.time() < deadline:
+            shared_until = throttle_deadline(self.state.parent/GITHUB_THROTTLE)
+            if shared_until <= time.time():
+                existing = self.own_open_prs()
+                if existing is not None:
+                    return existing
+                shared_until = throttle_deadline(self.state.parent/GITHUB_THROTTLE)
+            retry_at = min(deadline, max(time.time() + 120, shared_until))
+            self.save('waiting_for_network', reason='checker accepted; waiting for existing PR lookup',
+                      next_retry_utc=dt.datetime.fromtimestamp(retry_at, dt.timezone.utc).isoformat())
+            time.sleep(max(0, retry_at - time.time()))
+        return None
 
     def body(self, details):
         text = ''
@@ -620,9 +643,6 @@ class Watcher:
             print(f'Fork branch {branch} already points to {head} after an uncertain push', flush=True)
 
     def submit(self, details):
-        existing = self.own_open_prs()
-        if existing:
-            return existing[0]['url']
         title = pr_title(self.id, details.get('main_len'), details['our_len'])
         if self.fork_branch:
             branch = self.fork_branch
@@ -805,9 +825,10 @@ class Watcher:
         return 0 if accepted else 1
 
     def watch(self):
-        self.setup()
-        lock = (self.state/'lock').open('w')
+        self.state.mkdir(parents=True, exist_ok=True)
+        lock = (self.state/'lock').open('a')
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        self.setup()
         deadline = time.time()+self.days*86400
         status = self.state/'status.json'
         if status.exists():
@@ -836,7 +857,11 @@ class Watcher:
                 if not accepted:
                     self.stop('check_failed', reason=str(verdict.get('reason', 'no verdict')), **details)
                     return
-                url = self.submit(dict(details, pending=True))
+                existing = self.wait_for_open_prs(deadline)
+                if existing is None:
+                    self.stop('waiting_expired', reason='checker accepted; existing PR lookup unavailable', **details)
+                    return
+                url = existing[0]['url'] if existing else self.submit(dict(details, pending=True))
                 self.save('filed_waiting_for_statement', url=url, **details)
                 if self.await_statement(url, deadline):
                     self.monitor(url, deadline)
@@ -856,6 +881,10 @@ class Watcher:
                 if not accepted:
                     self.stop('check_failed', reason=str(verdict.get('reason', 'no verdict')), **details)
                     return
+                existing = self.wait_for_open_prs(deadline)
+                if existing is None:
+                    self.stop('waiting_expired', reason='checker accepted; existing PR lookup unavailable', **details)
+                    return
                 if not self.fetch_after_check(deadline):
                     self.stop('waiting_expired', reason='checker accepted; upstream refresh unavailable', **details)
                     return
@@ -865,7 +894,7 @@ class Watcher:
                     return
                 if self.run(['git', 'rev-parse', 'upstream/main:tools']).stdout.strip() == tools:
                     break
-            url = self.submit(details)
+            url = existing[0]['url'] if existing else self.submit(details)
             self.save('proof_submitted', url=url, **details)
             self.monitor(url, deadline)
             return

@@ -82,6 +82,22 @@ class SubmissionRecovery(unittest.TestCase):
         )
         return watcher
 
+    def test_existing_pr_lookup_retries_gateway_errors_and_malformed_output(self):
+        watcher = self.creating([(1, 'HTTP 502'), (0, '{}'), (0, '[]')])
+        self.assertEqual(watcher.wait_for_open_prs(float('inf')), [])
+        self.assertEqual([call.args for call in self.sleep.call_args_list], [(120,), (120,)])
+        self.assertTrue(all(call.args[0][:3] == ['gh', 'pr', 'list']
+                            for call in watcher.run.call_args_list))
+
+    def test_existing_pr_lookup_honors_shared_throttle_and_deadline(self):
+        watcher = self.creating([(1, 'HTTP 429\nRetry-After: 1800')])
+        self.assertIsNone(watcher.wait_for_open_prs(1_000_300))
+        self.sleep.assert_called_once_with(300)
+        watcher.run.assert_called_once()
+        info = json.loads((watcher.state/'status.json').read_text())
+        self.assertEqual(info['phase'], 'waiting_for_network')
+        self.assertEqual(dt.datetime.fromisoformat(info['next_retry_utc']).timestamp(), 1_000_300)
+
     def test_creation_is_retried_until_github_answers(self):
         none, bad = (0, '[]'), (1, 'HTTP 502')
         watcher = self.creating([none, bad, none, none, bad, none, (0, '77\n')])
@@ -248,7 +264,6 @@ class SubmissionRecovery(unittest.TestCase):
                 watcher.fork_branch = 'oma/existing'
                 watcher.upstream_reference = watcher.state
                 watcher.proof, watcher.proof_src = proof, watcher.state/'Proof.lean'
-                watcher.own_open_prs = Mock(return_value=[])
                 watcher.create_pr = Mock(return_value=77)
                 watcher.body = Mock(return_value='Proof')
                 if fallback == 'api':
