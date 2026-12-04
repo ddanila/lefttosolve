@@ -25,4 +25,24 @@ theorem left_resolution_endpoint_support (q : ResolutionIndex) (i : Vertex) :
       if i.val = 6 then q.val = 0 else
         q.val = leftEndpointDegree i ∨ q.val = leftEndpointDegree i + 1 by decide) q i
 
+theorem right_resolution_adjacent (p q : ResolutionIndex) (hp : p.val + 1 = q.val) :
+    Allowed (rightResolutionVertex p) (rightResolutionVertex q) :=
+  (show ∀ p q : ResolutionIndex, p.val + 1 = q.val →
+    Allowed (rightResolutionVertex p) (rightResolutionVertex q) by decide) p q hp
+
+theorem left_resolution_adjacent (p q : ResolutionIndex) (hp : p.val + 1 = q.val) :
+    Allowed (leftResolutionVertex q) (leftResolutionVertex p) :=
+  (show ∀ p q : ResolutionIndex, p.val + 1 = q.val →
+    Allowed (leftResolutionVertex q) (leftResolutionVertex p) by decide) p q hp
+
+theorem right_resolution_two_steps (p q : ResolutionIndex) (hp : p.val + 2 = q.val) :
+    ¬ Allowed (rightResolutionVertex p) (rightResolutionVertex q) :=
+  (show ∀ p q : ResolutionIndex, p.val + 2 = q.val →
+    ¬ Allowed (rightResolutionVertex p) (rightResolutionVertex q) by decide) p q hp
+
+theorem left_resolution_two_steps (p q : ResolutionIndex) (hp : p.val + 2 = q.val) :
+    ¬ Allowed (leftResolutionVertex q) (leftResolutionVertex p) :=
+  (show ∀ p q : ResolutionIndex, p.val + 2 = q.val →
+    ¬ Allowed (leftResolutionVertex q) (leftResolutionVertex p) by decide) p q hp
+
 end MO300462
