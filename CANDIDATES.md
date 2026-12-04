@@ -10,6 +10,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 | --- | --- | --- | --- | --- |
 | [Superperfect.twoFivePerfect R1.H1.R1.H2.R1.H1](https://github.com/lefttosolve2/open-math-agents/pull/144620) | Transfer the division-free cyclotomic formula to the original branch | 2026-12-03 23:58 | Use `ZMod.natCast_eq_natCast_iff'` and odd primality to write `p = 10k+1`. The divisibility hypothesis gives `e = 5t+4`. Apply `sigma_one_apply_prime_pow` and induct by adding five terms at a time, then expand the block by ring arithmetic and cancel 5. Exact computation matched the identity for 306 primes and 21 exponents each. The all-state search, settled files, pinned libraries, literature search and exact public queue path yielded no existing proof of the bridge. | Short arithmetic proof. |
 | [MO 207503](problems/mo-207503/README.md) | Nonassociativity of p-adic distribution convolution | 2026-12-03 23:57 | Build distributions from compatible compact densities. Haar invariance and Fubini identify the cutoff pairing with orthogonal ball averages, and the Haar volume ratio gives both limits. | Medium measure-theory proof. |
+| [MO 251560](https://mathoverflow.net/questions/251560) | Characterize crossing polynomials of red–blue perfect matchings | 2026-12-04 00:01 | Prove the segment test by Cramer's rule, then project collinear segments to a nonconstant coordinate and handle zero-length segments separately. Expand each matching's monomial with `Finset.prod_add`. Compose with the inverse of one compatible permutation and use `Equiv.Perm.subtypePerm` and `ofSubtype` to count the permutations fixing the prescribed domain. Translation by `X-1` is injective with inverse translation by `X+1`. Exact testing covered 2,400 configurations and realized all three degree-one outcomes. The source asks for the discrete characterization, and the formal target counts realized masks without asserting executable real quantifier elimination. No exact competing proof or queue receipt appeared. [Merged statement](https://github.com/lefttosolve2/open-math-agents/blob/c04f6402e34c2fb146693290aafd20c052075f3a/statements/mo-251560.lean) | Medium geometry and finite combinatorics proof. |
 
 ## Leads to screen
 
@@ -17,7 +18,6 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
-| MO 251560 | Crossing polynomials of red–blue perfect matchings | An exact Cramer-rule check agreed with the merged orientation and box test on every matched pair for all 1,680 labeled four-point configurations on a 4×2 grid and all 720 labeled six-point configurations on a 3×2 grid. The four-point configurations attained exactly `2`, `1+X`, and `2X`. The general proof needs segment intersection including collinearity, powerset expansion, and a count of the permutations of the complement of the prescribed matching. Pinned Mathlib provides `Fintype.card_perm`. [Merged statement](https://github.com/lefttosolve2/open-math-agents/blob/c04f6402e34c2fb146693290aafd20c052075f3a/statements/mo-251560.lean) |
 
 
 ## Dropped leads
