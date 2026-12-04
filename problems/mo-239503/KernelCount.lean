@@ -1,4 +1,4 @@
-import Mathlib
+import OMAStatements.S_mo_239503
 
 namespace ModularDiscrepancy
 
@@ -89,5 +89,103 @@ theorem kernel_sum_lower (m : ℕ) [NeZero m] :
   calc
     10 * m ^ 3 = 2 * m * (2 * m) * (2 * m) + m * m * (2 * m) := by ring
     _ ≤ _ := hs
+
+open OMA.S_mo_239503
+
+def positiveResidueEquiv (n : ℕ) [NeZero n] : ↑(Finset.Icc 1 n) ≃ ZMod n where
+  toFun x := x.val
+  invFun z := ⟨(z - 1).val + 1, Finset.mem_Icc.mpr
+    ⟨Nat.succ_pos _, Nat.succ_le_of_lt (ZMod.val_lt _)⟩⟩
+  left_inv x := by
+    apply Subtype.ext
+    have hx := Finset.mem_Icc.mp x.property
+    have he : (x.val : ZMod n) - 1 = ((x.val - 1 : ℕ) : ZMod n) := by
+      rw [Nat.cast_sub hx.1, Nat.cast_one]
+    change ((x.val : ZMod n) - 1).val + 1 = x.val
+    rw [he, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]
+    omega
+  right_inv z := by
+    change (((z - 1).val + 1 : ℕ) : ZMod n) = z
+    rw [Nat.cast_add, ZMod.natCast_zmod_val, Nat.cast_one, sub_add_cancel]
+
+def coefficientEquiv (n : ℕ) [NeZero n] : Fin n ≃ ↑(Finset.Icc 1 n) :=
+  let c : Fin n ≃ ZMod n :=
+    ⟨fun i => i.val, fun z => ⟨z.val, ZMod.val_lt z⟩,
+      fun i => Fin.ext (by change (i.val : ZMod n).val = i.val; rw [ZMod.val_natCast, Nat.mod_eq_of_lt i.isLt]),
+      ZMod.natCast_zmod_val⟩
+  c.trans (positiveResidueEquiv n).symm
+
+theorem coefficientEquiv_natCast (n : ℕ) [NeZero n] (i : Fin n) :
+    ((coefficientEquiv n i).val : ZMod n) = i.val := by
+  exact (positiveResidueEquiv n).apply_symm_apply _
+
+theorem full_box_solution_count (n : ℕ) [NeZero n] :
+    (sol n (fun _ => 1) (fun _ => n)).card =
+      ∑ p : Fin n × Fin n,
+        Nat.card (difference (p.1.val : ZMod n) (p.2.val : ZMod n)).ker := by
+  classical
+  let I := ↑(Finset.Icc 1 n)
+  let c := coefficientEquiv n
+  let e := positiveResidueEquiv n
+  let A := ↑(sol n (fun _ => 1) (fun _ => n))
+  let B := Σ p : Fin n × Fin n,
+    (difference (p.1.val : ZMod n) (p.2.val : ZMod n)).ker
+  have box_mem (p : (ℕ × ℕ) × (ℕ × ℕ)) :
+      p ∈ box (fun _ => 1) (fun _ => n) ↔
+        p.1.1 ∈ Finset.Icc 1 n ∧ p.1.2 ∈ Finset.Icc 1 n ∧
+        p.2.1 ∈ Finset.Icc 1 n ∧ p.2.2 ∈ Finset.Icc 1 n := by
+    simp only [box, Finset.mem_product, and_assoc]
+  have congruence (a b c d : ℕ) :
+      a * b ≡ c * d [MOD n] ↔ (a : ZMod n) * b - (c : ZMod n) * d = 0 := by
+    rw [sub_eq_zero, ← Nat.cast_mul, ← Nat.cast_mul, ZMod.natCast_eq_natCast_iff]
+  let forward (p : A) : B := by
+    have h := Finset.mem_filter.mp p.property
+    have hbox := (box_mem p.val).mp h.1
+    let a : I := ⟨p.val.1.1, hbox.1⟩
+    let b : I := ⟨p.val.1.2, hbox.2.1⟩
+    let z : I := ⟨p.val.2.1, hbox.2.2.1⟩
+    let w : I := ⟨p.val.2.2, hbox.2.2.2⟩
+    refine ⟨(c.symm a, c.symm z), ⟨(e b, e w), ?_⟩⟩
+    change ((c.symm a).val : ZMod n) * (b.val : ZMod n) -
+      ((c.symm z).val : ZMod n) * (w.val : ZMod n) = 0
+    rw [← coefficientEquiv_natCast, ← coefficientEquiv_natCast]
+    change ((c (c.symm a)).val : ZMod n) * (b.val : ZMod n) -
+      ((c (c.symm z)).val : ZMod n) * (w.val : ZMod n) = 0
+    rw [c.apply_symm_apply, c.apply_symm_apply]
+    exact (congruence _ _ _ _).mp h.2
+  let backward (p : B) : A := by
+    let a := c p.1.1
+    let b := e.symm p.2.val.1
+    let z := c p.1.2
+    let w := e.symm p.2.val.2
+    refine ⟨((a.val, b.val), (z.val, w.val)), Finset.mem_filter.mpr
+      ⟨(box_mem _).mpr ⟨a.property, b.property, z.property, w.property⟩, ?_⟩⟩
+    apply (congruence _ _ _ _).mpr
+    change ((c p.1.1).val : ZMod n) * e (e.symm p.2.val.1) -
+      ((c p.1.2).val : ZMod n) * e (e.symm p.2.val.2) = 0
+    rw [coefficientEquiv_natCast, coefficientEquiv_natCast, e.apply_symm_apply, e.apply_symm_apply]
+    exact p.2.property
+  let equiv : A ≃ B :=
+    ⟨forward, backward, by
+      intro p
+      apply Subtype.ext
+      simp only [forward, backward, Equiv.apply_symm_apply, Equiv.symm_apply_apply], by
+      intro p
+      have hfirst : (forward (backward p)).fst = p.fst :=
+        Prod.ext (c.symm_apply_apply _) (c.symm_apply_apply _)
+      have hval : (forward (backward p)).snd.val = p.snd.val :=
+        Prod.ext (e.apply_symm_apply _) (e.apply_symm_apply _)
+      generalize forward (backward p) = t at hfirst hval ⊢
+      rcases p with ⟨p, x⟩
+      rcases t with ⟨t, y⟩
+      change t = p at hfirst
+      subst t
+      have he : y = x := Subtype.ext hval
+      subst y
+      rfl⟩
+  calc
+    _ = Nat.card A := by simp [A, Nat.card_eq_fintype_card]
+    _ = Nat.card B := Nat.card_congr equiv
+    _ = _ := Nat.card_sigma
 
 end ModularDiscrepancy
