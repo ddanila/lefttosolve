@@ -97,11 +97,12 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
+| `mo-464148` | [Proof](proofs/mo-464148.lean) | Previously verified statement blob `97f4061b4f` | Official checker accepted proof blob `2842350686` on tools tree `85343105`. The site queue had no pending exact-path receipt at 12:45 UTC. GitHub returned 429 during the prerequisite refresh. At the next live check, verify the current prerequisite, checker snapshot and competition, then use the signed site queue. The next local session owns filing. |
 | `mo-299134` | [Proof](proofs/mo-299134.lean) | Merged statement #150413 | The official checker and the watcher recheck both accepted against statement blob `a5129e0c46`. The watcher pushed fork head `2fc917d6ea`, received HTTP 502 on creation at 10:39:23 UTC, and found no matching PR on its immediate lookup. GraphQL creation returned 502 at 10:49:01 UTC and REST returned 502 at 11:07:54 UTC and GraphQL returned 502 at 11:35:20 UTC. Site receipt #20337 from another author predates our filing attempt. The live watcher owns retries. |
 
 ## In progress
 
-> **MO 464148 — formalizing the inverse heart caustic.** Started: 2026-12-04 12:27 UTC. Box ends: 2026-12-05 12:27 UTC. Half-time answer: the explicit parametrization and point-source reflector reduce the proof to real calculus, reflection geometry, and closure in a single file. [Notes](problems/mo-464148/README.md).
+
 
 
 
