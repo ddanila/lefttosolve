@@ -137,4 +137,79 @@ lemma second_moment_on_event_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
       · exact (hr.integrable_sq.const_mul 2).integrableOn
     _ ≤ _ := by linarith [hres.trans hconst]
 
+open scoped BigOperators in
+lemma finite_selection_second_moment {Ω ι : Type*} [MeasurableSpace Ω]
+    [Fintype ι] [MeasurableSpace ι] [MeasurableSingletonClass ι] {P : Measure Ω}
+    [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
+    (t : ℝ≥0) (ht : t ≠ 0) (hWt : Measurable (W t)) (select : ℝ → ι)
+    (hselect : Measurable select) (time : ι → ℝ≥0)
+    (hfloor : ∀ x, (time (select x) : ℝ) ≤ x ^ 2) :
+    Integrable (fun ω => W (time (select (W t ω))) ω ^ 2) P ∧
+      (∫ ω, W (time (select (W t ω))) ω ^ 2 ∂P) ≤ 4 * (t : ℝ) := by
+  classical
+  let E (i : ι) := (select ∘ W t) ⁻¹' ({i} : Set ι)
+  have hE (i : ι) : MeasurableSet (E i) := (hselect.comp hWt) (measurableSet_singleton i)
+  let L (i : ι) (ω : Ω) := (E i).indicator (fun z => W (time i) z ^ 2) ω
+  let R (i : ι) (ω : Ω) := (E i).indicator (fun z => W t z ^ 2) ω
+  have hL (i : ι) : Integrable (L i) P :=
+    ((hW.isGaussianProcess.hasGaussianLaw_eval (time i)).memLp_two.integrable_sq).indicator (hE i)
+  have hR (i : ι) : Integrable (R i) P :=
+    ((hW.isGaussianProcess.hasGaussianLaw_eval t).memLp_two.integrable_sq).indicator (hE i)
+  have splitL (ω : Ω) : W (time (select (W t ω))) ω ^ 2 = ∑ i, L i ω := by
+    simp [L, E, Set.indicator]
+  have splitR (ω : Ω) : W t ω ^ 2 = ∑ i, R i ω := by
+    simp [R, E, Set.indicator]
+  have hlimit (i : ι) : (∫ ω, L i ω ∂P) ≤ 4 * ∫ ω, R i ω ∂P := by
+    change (∫ ω, (E i).indicator _ ω ∂P) ≤ 4 * ∫ ω, (E i).indicator _ ω ∂P
+    rw [integral_indicator (hE i), integral_indicator (hE i)]
+    let A := select ⁻¹' ({i} : Set ι)
+    have hA : MeasurableSet A := hselect (measurableSet_singleton i)
+    have hbound (x : ℝ) (hx : x ∈ A) : (time i : ℝ) ≤ x ^ 2 := by
+      have hi : select x = i := hx
+      simpa only [hi] using hfloor x
+    exact second_moment_on_event_le hW (time i) t ht hA (hE i) hbound
+  have htMoment : (∫ ω, W t ω ^ 2 ∂P) = (t : ℝ) := by
+    have hLp := (hW.isGaussianProcess.hasGaussianLaw_eval t).memLp_two
+    have h := variance_eq_integral hLp.aemeasurable
+    rw [hW.integral_eval] at h
+    simp only [sub_zero] at h
+    rw [← h, ← covariance_self hLp.aemeasurable, hW.covariance_eval, min_self]
+  constructor
+  · simp_rw [splitL]
+    exact integrable_finsetSum Finset.univ (fun i _ => hL i)
+  · calc
+      _ = ∑ i, ∫ ω, L i ω ∂P := by
+        simp_rw [splitL]
+        exact integral_finsetSum Finset.univ (fun i _ => hL i)
+      _ ≤ ∑ i, 4 * ∫ ω, R i ω ∂P := Finset.sum_le_sum (fun i _ => hlimit i)
+      _ = 4 * (t : ℝ) := by
+        rw [← Finset.mul_sum, ← integral_finsetSum Finset.univ (fun i _ => hR i)]
+        simp_rw [← splitR, htMoment]
+
+lemma finite_selection_second_moment_ae {Ω ι : Type*} [MeasurableSpace Ω]
+    [Fintype ι] [MeasurableSpace ι] [MeasurableSingletonClass ι] {P : Measure Ω}
+    [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
+    (t : ℝ≥0) (ht : t ≠ 0) (select : ℝ → ι)
+    (hselect : Measurable select) (time : ι → ℝ≥0)
+    (hfloor : ∀ x, (time (select x) : ℝ) ≤ x ^ 2) :
+    Integrable (fun ω => W (time (select (W t ω))) ω ^ 2) P ∧
+      (∫ ω, W (time (select (W t ω))) ω ^ 2 ∂P) ≤ 4 * (t : ℝ) := by
+  classical
+  let htMeas := hW.aemeasurable t
+  let W' (s : ℝ≥0) := if s = t then htMeas.mk (W t) else W s
+  have htEq : W t =ᵐ[P] htMeas.mk (W t) := htMeas.ae_eq_mk
+  have hpaths : ∀ᵐ ω ∂P, ∀ s, W s ω = W' s ω := by
+    filter_upwards [htEq] with ω hω s
+    by_cases h : s = t
+    · simpa [W', h] using hω
+    · simp [W', h]
+  have hW' : IsPreBrownianReal W' P := hW.congr fun s => hpaths.mono fun _ h => h s
+  have hWt' : Measurable (W' t) := by simpa [W'] using htMeas.measurable_mk
+  obtain ⟨hint, hbound⟩ := finite_selection_second_moment hW' t ht hWt' select hselect time hfloor
+  have heq : (fun ω => W (time (select (W t ω))) ω ^ 2) =ᵐ[P]
+      (fun ω => W' (time (select (W' t ω))) ω ^ 2) := by
+    filter_upwards [hpaths] with ω hω
+    rw [hω (time (select (W t ω))), hω t]
+  exact ⟨hint.congr heq.symm, (integral_congr_ae heq).le.trans hbound⟩
+
 end BrownianSquareTime
