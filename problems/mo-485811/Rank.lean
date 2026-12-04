@@ -765,4 +765,54 @@ theorem face_polygon_on_skeleton [Finite P] {V : Type*} (G : SimpleGraph V)
     · exact ⟨i, Or.inl ⟨(congrArg project h.1).trans ha, (congrArg project h.2).trans hb⟩⟩
     · exact ⟨i, Or.inr ⟨(congrArg project h.1).trans hb, (congrArg project h.2).trans ha⟩⟩
 
+theorem skeleton_neighbor_link [Finite P] {V : Type*} (G : SimpleGraph V)
+    (hp : IsAbstractPolytope r d) (hd : 2 ≤ d) (e : V ≃ {p : P // r p = 1})
+    (hadj : ∀ x y, G.Adj x y ↔ x ≠ y ∧
+      ∃ f : P, r f = 2 ∧ (e x).val ≤ f ∧ (e y).val ≤ f)
+    (v : V) (x y : {w : V // G.Adj v w}) :
+    Relation.ReflTransGen (fun x y : {w : V // G.Adj v w} =>
+      ∃ q f g : P, r q = 3 ∧ r f = 2 ∧ r g = 2 ∧
+        (e v).val ≤ f ∧ (e x.val).val ≤ f ∧ f ≤ q ∧
+        (e v).val ≤ g ∧ (e y.val).val ≤ g ∧ g ≤ q) x y := by
+  let p := (e v).val
+  let E := {f : P // r f = 2 ∧ p ≤ f}
+  let N := {w : V // G.Adj v w}
+  have ends (f : E) : ∃ w : N, (e w.val).val ≤ f.val := by
+    let B := {z : P // r z = 1 ∧ z ≤ f.val}
+    let first : B := ⟨p, (e v).property, f.property.2⟩
+    obtain ⟨a, ha, _⟩ :=
+      (Nat.card_eq_two_iff' first).mp (edge_has_two_vertices hp f.property.1)
+    let w := e.symm ⟨a.val, a.property.1⟩
+    have hw : e w = ⟨a.val, a.property.1⟩ := e.apply_symm_apply _
+    have hne : v ≠ w := fun h => ha (Subtype.ext (by rw [← h] at hw; exact (congrArg Subtype.val hw).symm))
+    have hle : (e w).val ≤ f.val := by rw [hw]; exact a.property.2
+    exact ⟨⟨w, (hadj _ _).mpr ⟨hne, f.val, f.property.1, f.property.2, hle⟩⟩, hle⟩
+  choose other hother using ends
+  have uniq (f : E) (w : N) (hw : (e w.val).val ≤ f.val) : other f = w := by
+    apply Subtype.ext
+    apply e.injective
+    apply Subtype.ext
+    have hne : p ≠ (e (other f).val).val := fun h =>
+      (other f).property.ne (e.injective (Subtype.ext h))
+    rcases (edge_vertex_iff hp f.property.1 (e v).property (e (other f).val).property
+      (e w.val).property hne f.property.2 (hother f)).mp hw with h | h
+    · exact False.elim (w.property.ne (e.injective (Subtype.ext h.symm)))
+    · exact h.symm
+  obtain ⟨_, f, hf, hvf, hxf⟩ := (hadj _ _).mp x.property
+  obtain ⟨_, g, hg, hvg, hyg⟩ := (hadj _ _).mp y.property
+  have lift {f g : E} (h : Relation.ReflTransGen
+      (fun a b : E => a ≠ b ∧ ∃ q : P, r q = 3 ∧ a.val ≤ q ∧ b.val ≤ q) f g) :
+      Relation.ReflTransGen (fun x y : N =>
+        ∃ q a b : P, r q = 3 ∧ r a = 2 ∧ r b = 2 ∧
+          p ≤ a ∧ (e x.val).val ≤ a ∧ a ≤ q ∧ p ≤ b ∧ (e y.val).val ≤ b ∧ b ≤ q)
+        (other f) (other g) := by
+    induction h with
+    | refl => exact Relation.ReflTransGen.refl
+    | @tail a b _ hab ih =>
+      obtain ⟨_, q, hq, haq, hbq⟩ := hab
+      exact ih.tail ⟨q, a.val, b.val, hq, a.property.1, b.property.1,
+        a.property.2, hother a, haq, b.property.2, hother b, hbq⟩
+  simpa only [uniq ⟨f, hf, hvf⟩ x hxf, uniq ⟨g, hg, hvg⟩ y hyg] using
+    lift (incident_edges_link hp hd (e v).property ⟨f, hf, hvf⟩ ⟨g, hg, hvg⟩)
+
 end PolytopeSkeleton
