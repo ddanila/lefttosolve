@@ -69,7 +69,8 @@ class Post(unittest.TestCase):
             subprocess.CompletedProcess([], 0, '{"ok": true}\n200'),
             subprocess.TimeoutExpired('curl', 130),
         ):
-            with self.subTest(result=result), patch('site_submit.curl') as curl:
+            with self.subTest(result=result), patch('site_submit.curl') as curl, \
+                    patch('site_submit.pause_site_posts'):
                 if isinstance(result, Exception):
                     curl.side_effect = result
                 else:
@@ -78,6 +79,34 @@ class Post(unittest.TestCase):
                 self.assertIsNone(answer)
                 self.assertTrue(detail)
                 curl.assert_called_once()
+
+    def test_site_gateway_cooldown_defers_new_paths_and_preserves_uncertain_attempt(self):
+        path = 'proofs/mo-1.lean'
+
+        def gateway(*args, **kwargs):
+            headers = Path(args[args.index('--dump-header') + 1])
+            headers.write_text('HTTP/2 502 Bad Gateway\nRetry-After: 600\n\n')
+            return subprocess.CompletedProcess([], 0, 'Bad Gateway\n502')
+
+        with tempfile.TemporaryDirectory() as folder, patch('site_submit.PENDING', Path(folder)), \
+                patch('site_submit.LOG', Path(folder)/'receipts.tsv'), \
+                patch('site_submit.curl', side_effect=gateway) as curl, patch('builtins.print'):
+            nonce = 'ab' * 16
+            self.assertEqual(site_submit.send_body(nonce, 'owner', {path: PROOF.decode()}, b'body'), 11)
+            now = dt.datetime.now(dt.timezone.utc)
+            self.assertIsNotNone(site_submit.site_post_cooldown(now + dt.timedelta(seconds=590)))
+            self.assertIsNone(site_submit.site_post_cooldown(now + dt.timedelta(seconds=610)))
+            other = {'proofs/mo-2.lean': PROOF.decode()}
+            self.assertEqual(site_submit.send_body('cd' * 16, 'owner', other, b'body'), 12)
+            self.assertEqual(site_submit.send_body('ef' * 16, 'owner', {path: PROOF.decode()}, b'body'), 11)
+            self.assertEqual([attempt for attempt, _ in site_submit.pending_attempts()], [nonce])
+            curl.assert_called_once()
+
+    def test_site_cooldown_accepts_http_dates(self):
+        with tempfile.TemporaryDirectory() as folder, patch('site_submit.PENDING', Path(folder)):
+            site_submit.pause_site_posts(120, 'Thu, 01 Jan 2099 00:00:00 GMT')
+            self.assertEqual(site_submit.site_post_cooldown(dt.datetime.now(dt.timezone.utc)),
+                             '2099-01-01T00:00:00+00:00')
 
     def test_uncertain_write_records_the_exact_checked_blob(self):
         path = 'proofs/mo-1.lean'

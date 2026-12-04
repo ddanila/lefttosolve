@@ -19,10 +19,12 @@ files under the Apache License 2.0, exactly as a pull request does.
 Exit status: 0 every file was taken by the live site queue, so open no pull request for them;
              10 inspect the per-file outcome for waiting receipts or pull-request fallback;
              11 send outcome uncertain: reconcile exact receipts before retrying or falling back;
+             12 site POST deferred by cooldown: this invocation sent nothing;
              1 local preparation failed before sending.
 """
 import argparse
 import datetime as dt
+from email.utils import parsedate_to_datetime
 import fcntl
 import hashlib
 import json
@@ -119,9 +121,11 @@ def curl(*args, timeout=130):
 
 def post(request):
     """Return a usable response or the reason the write needs reconciliation."""
+    headers = request.with_name('headers')
     try:
-        result = curl('--max-time', '120', '--write-out', '\n%{http_code}', '--header',
-                      'Content-Type: application/json', '--data-binary', f'@{request}', f'{SITE}/api/submit')
+        result = curl('--connect-timeout', '5', '--max-time', '30', '--dump-header', str(headers),
+                      '--write-out', '\n%{http_code}', '--header', 'Content-Type: application/json',
+                      '--data-binary', f'@{request}', f'{SITE}/api/submit', timeout=32)
         text, _, code = result.stdout.rpartition('\n')
         if result.returncode == 0 and code == '200':
             answer = json.loads(text)
@@ -133,9 +137,46 @@ def post(request):
                                     for item in answer.get(key, []))
                             for key, fields in (('receipts', {'path', 'seq'}), ('rejected', {'path'})))):
                 return answer, ''
-        return None, f'HTTP {code or "unknown"}, curl exit {result.returncode}'
+        detail = f'HTTP {code or "unknown"}, curl exit {result.returncode}'
+        if code in ('429', '500', '502', '503', '504') or result.returncode == 28:
+            block = headers.read_text(errors='replace').strip().split('\n\n')[-1] if headers.exists() else ''
+            match = re.search(r'^Retry-After:[ \t]*(.+)$', block, re.I | re.M)
+            retry_after = match[1].strip() if match else ''
+            pause_site_posts(300 if code == '429' else 120, retry_after)
+            if retry_after:
+                detail += f', Retry-After: {clean(retry_after)}'
+        return None, detail
+    except subprocess.TimeoutExpired as problem:
+        pause_site_posts(120)
+        return None, str(problem)
     except (OSError, ValueError, subprocess.SubprocessError) as problem:
         return None, str(problem)
+
+
+def pause_site_posts(seconds, retry_after=''):
+    """Persist the delay under the sender lock. Readers see a complete deadline."""
+    now = dt.datetime.now(dt.timezone.utc)
+    deadline = now + dt.timedelta(seconds=seconds)
+    try:
+        requested = (now + dt.timedelta(seconds=int(retry_after)) if retry_after.isascii()
+                     and retry_after.isdecimal() else parsedate_to_datetime(retry_after))
+        if requested.tzinfo is None:
+            requested = requested.replace(tzinfo=dt.timezone.utc)
+        deadline = max(deadline, requested)
+    except (ValueError, OverflowError):
+        pass
+    temporary = PENDING/'retry-after.tmp'
+    temporary.write_text(deadline.isoformat(timespec='seconds'))
+    temporary.replace(PENDING/'retry-after')
+
+
+def site_post_cooldown(at):
+    try:
+        deadline = dt.datetime.fromisoformat((PENDING/'retry-after').read_text())
+    except (FileNotFoundError, ValueError):
+        return None
+    if deadline.tzinfo is not None and deadline > at:
+        return deadline.isoformat()
 
 
 def log_uncertain(handle, texts, detail):
@@ -181,6 +222,10 @@ def send_body(nonce, handle, texts, body):
         if overlap and record['handle'].casefold() == handle.casefold():
             print(f'SITE: reconcile pending attempt {attempt} for {", ".join(sorted(overlap))}.')
             return 11
+    retry_at = site_post_cooldown(dt.datetime.now(dt.timezone.utc))
+    if retry_at:
+        print(f'SITE: POST deferred until {retry_at}. This invocation sent nothing.')
+        return 12
     with tempfile.TemporaryDirectory() as folder:
         request = Path(folder)/'body.json'
         request.write_bytes(body)

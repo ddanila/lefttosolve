@@ -280,6 +280,11 @@ class Unfiled(unittest.TestCase):
         text = plan()+f'\n## Checked, not filed\n\n| `{reduction}` | x |\n'
         with patch.object(status, 'read_watcher', return_value=({}, False)):
             self.assertIn(f'scripts/site_submit.py reductions/{reduction}.lean', status.unfiled_actions(text)[0])
+            retry = '2026-12-05T00:10:00+00:00'
+            [deferred] = status.unfiled_actions(text, site_retry=retry)
+            self.assertTrue(deferred.startswith(f'FILING DEFERRED {reduction}'))
+            self.assertIn(retry, deferred)
+            self.assertNotIn('scripts/site_submit.py', deferred)
 
     def test_pending_site_attempt_replaces_filing_prompt_for_its_path(self):
         with TemporaryDirectory() as tmp:

@@ -30,7 +30,7 @@ from watch_submission import BOTS, ROOT, UNCERTAIN, UPSTREAM, is_stale, last_pus
 
 from watch_submission import (GITHUB_THROTTLE, GITHUB_THROTTLE_SECONDS, github_throttling,
                               record_throttle, throttle_deadline)  # noqa: E402
-from site_submit import pending_attempts  # noqa: E402
+from site_submit import pending_attempts, site_post_cooldown  # noqa: E402
 
 PR_FIELD_GROUPS = (
     'headRefOid,number,title,url,state,createdAt,mergedAt,headRefName,headRepository,headRepositoryOwner',
@@ -404,7 +404,7 @@ def checked_rows(text):
     return re.findall(r'^\| *`?([\w.-]+)`? *\|', section(text, 'Checked, not filed'), re.M)
 
 
-def unfiled_actions(text, pending_paths=()):
+def unfiled_actions(text, pending_paths=(), site_retry=None):
     """Actions for checked submissions awaiting a verified filing."""
     actions = []
     for name in checked_rows(text):
@@ -413,6 +413,7 @@ def unfiled_actions(text, pending_paths=()):
             if path.as_posix() not in pending_paths and (ROOT / path).is_file():
                 info, running = read_watcher(ROOT/'.oma'/'watch'/name/'status.json')
                 phase, url = info.get('phase'), info.get('url')
+                label = 'FILE NOW'
                 if url and phase == 'proof_submitted':
                     detail = f'The watcher recorded {url}. Verify it and move the row to "Waiting on the platform"'
                 elif running and background_filing(info, locally_checked=True):
@@ -427,11 +428,15 @@ def unfiled_actions(text, pending_paths=()):
                     detail = (f'The watcher stopped while verifying {candidate}. Confirm the PR head and file'
                               if candidate else
                               'The watcher stopped during submission. Verify the fork branch and search for the PR before restarting')
+                elif site_retry:
+                    label = 'FILING DEFERRED'
+                    detail = (f'Its {kind} is checked. Site POSTs can resume at {site_retry}. '
+                              'Continue independent work and verify the prerequisite and competition before filing')
                 else:
                     detail = (f'Its {kind} is checked. Reconcile any pending write and verify the prerequisite '
                               f'and live competition before running python3 scripts/site_submit.py {path}. '
                               'Use a PR watcher for explicit fallback')
-                actions.append(f'FILE NOW {name}: {detail}')
+                actions.append(f'{label} {name}: {detail}')
                 break
     return actions
 
@@ -477,7 +482,8 @@ def plan_actions(at):
     pending_paths = {path for _, record in attempts for path in record['blobs']}
     site = [f'SITE {attempt}: verify @{record["handle"]} receipt for {path} (blob {blob})'
             for attempt, record in attempts for path, blob in record['blobs'].items()]
-    return (site + unfiled_actions(text, pending_paths) + staged_actions(text, pending_paths)
+    return (site + unfiled_actions(text, pending_paths, site_post_cooldown(at))
+            + staged_actions(text, pending_paths)
             + box_actions(text, at) + parked_actions(text) + unboxed_actions(text, recent_work()))
 
 
@@ -928,14 +934,18 @@ if __name__ == '__main__':
             print(f'LOCAL CHECK: {action}', flush=True)
     if options.local_only:
         cooldown = queue_cooldown()
+        site_retry = site_post_cooldown(at)
         watchers = watcher_statuses(at)
         if options.json:
-            print(json.dumps(dict(do_now=actions, watchers=watchers, queue_cooldown=cooldown), indent=2))
+            print(json.dumps(dict(do_now=actions, watchers=watchers, queue_cooldown=cooldown,
+                                  site_post_retry_utc=site_retry), indent=2))
         else:
             if not actions:
                 print('LOCAL CHECK: no immediate actions')
             if cooldown:
                 print(f'PR QUEUE: scan {cooldown}.')
+            if site_retry:
+                print(f'SITE: POST deferred until {site_retry}.')
             show_background(watchers)
         sys.exit(3 if actions else 0)
 

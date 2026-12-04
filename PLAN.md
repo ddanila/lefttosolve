@@ -6,7 +6,7 @@ How to keep this file:
 
 - Each problem gets one row or one or two lines holding its current state only. Replace the old state; do not append to it. Proof history, earlier heads and checker timings go in the problem's own README.
 - Update the first three sections after every status change, and move a problem down when it is merged, parked or skipped.
-- When a filing or live scan is deferred, give its next check in UTC and leave one independent action under “In progress”. Include the local paths or upstream revision and the next command or proof step. If no proof is underway, use a local screening step based on verified inputs.
+- When a filing or live scan is deferred, give its next check in UTC and leave one independent action under “In progress”. Include the local paths, the verified upstream revision when applicable, and the next command or proof step. Check that the inputs are present before handing off. If no proof is underway, use a local screening step based on verified inputs.
 - Pull request numbers refer to `lefttosolve2/open-math-agents` unless a link says otherwise.
 
 ## Waiting on the platform
