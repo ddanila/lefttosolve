@@ -16,6 +16,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
 | --- | --- | --- | --- | --- | --- |
+| [MO 278928](proofs/mo-278928.lean) | [Site receipt 25676](https://lefttosolve.com/r/25676) | `e867b3810e` (proof Git blob) | 0 | None recorded | The official checker accepted the bounded Fourier representative. Verified the prerequisite and absence of an upstream proof at `58c2f8300d`. The live receipt matches the exact path and both checked hashes. Await the site verdict and landing. |
 | [MO 98887](proofs/mo-98887.lean) | [Site receipt 25136](https://lefttosolve.com/r/25136) | `cca594e591` (proof Git blob) | 0 | None recorded | The official checker accepted both clauses. Verified the prerequisite and absence of an upstream proof at `3e76d417c9`. The live receipt matches the exact path and both checked hashes. Await the site verdict and landing. |
 | [MO 492230](proofs/mo-492230.lean) | [Site receipt 24857](https://lefttosolve.com/r/24857) | `a1f429e608` (proof Git blob) | 0 | None recorded | The official checker accepted. Verified the prerequisite and absence of an upstream proof at `a2011633d7`. The live receipt matches the exact path and both checked hashes. Await the site verdict and landing. |
 | [MO 299134](proofs/mo-299134.lean) | proof [#192414](https://github.com/lefttosolve2/open-math-agents/pull/192414) | `2fc917d6ea` | 0 | Site receipt #20337 predates our filing | After repeated 502s, the watcher found the exact head via its all-state lookup on main at 15:08 UTC and verified the sole changed file. Checked blob `4cff65327d` matches the fork head. Await platform CI. |
@@ -107,7 +108,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-**MO 278928 — formalizing the cutoff reciprocal Fourier bound.** Started: 2026-12-04 16:41 UTC. Box ends: 2026-12-05 16:41 UTC. Half-time answer: the reciprocal model has an explicit inverse Fourier integral and the remainder is in both L¹ and L². The main library bridge is compatibility of the integral transform and the L² transform. [Notes](problems/mo-278928/README.md)
+Nothing.
 
 Use this form for the one problem in progress:
 
