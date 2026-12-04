@@ -21,6 +21,20 @@ def plan(in_progress='Nothing.', parked=''):
             + '| --- | --- | --- |\n'+parked+'\n## Skipped\n\n| [A7](problems/a7/README.md) | x |\n')
 
 
+class QueueScan(unittest.TestCase):
+    def test_collector_failure_returns_a_degraded_status(self):
+        for code, output, error in (
+            (124, '', 'timed out'),
+            (1, '', 'failed (exit 1)'),
+            (0, '{', 'returned unreadable data'),
+        ):
+            with self.subTest(code=code, output=output):
+                with patch('status.subprocess.run') as run:
+                    run.return_value.returncode = code
+                    run.return_value.stdout = output
+                    self.assertEqual(status.bounded_collect(1), (None, error))
+
+
 class ReadPullRequest(unittest.TestCase):
     def fallback(self, bad_field=None, changed_head=False):
         def query(*args, attempts):

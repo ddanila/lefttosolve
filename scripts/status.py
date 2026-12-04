@@ -798,9 +798,13 @@ def bounded_collect(seconds):
         stdout=subprocess.PIPE, text=True,
     )
     if result.returncode == 124 or result.returncode == 137:
-        return None
-    result.check_returncode()
-    return json.loads(result.stdout)
+        return None, 'timed out'
+    if result.returncode:
+        return None, f'failed (exit {result.returncode})'
+    try:
+        return json.loads(result.stdout), None
+    except json.JSONDecodeError:
+        return None, 'returned unreadable data'
 
 
 if __name__ == '__main__':
@@ -854,14 +858,15 @@ if __name__ == '__main__':
             show_background(watchers)
         sys.exit(3 if actions else 0)
 
-    result = bounded_collect(options.queue_timeout)
+    result, queue_error = bounded_collect(options.queue_timeout)
     if result is None:
         watchers = watcher_statuses(at)
         if options.json:
-            print(json.dumps(dict(open_reachable=False, queue_timed_out=True, do_now=actions,
+            print(json.dumps(dict(open_reachable=False, queue_timed_out=queue_error == 'timed out',
+                                  queue_error=queue_error, do_now=actions,
                                   watchers=watchers), indent=2))
         else:
-            print('PR QUEUE: scan timed out. Use the local plan and retry the queue check later.')
+            print(f'PR QUEUE: scan {queue_error}. Use the local plan and retry the queue check later.')
             show_background(watchers)
         sys.exit(3 if actions else 2)
 

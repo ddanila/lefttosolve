@@ -575,6 +575,20 @@ class Watcher:
             command = ['env', f'GIT_SHALLOW_FILE={shallow}', *command]
         return self.run(command, timeout=30).stdout.strip()
 
+    def push_checked_branch(self, branch, head):
+        ref = f'refs/heads/{branch}'
+        try:
+            self.run(['git', 'push', 'origin', f'{head}:{ref}'], timeout=900)
+        except (RuntimeError, subprocess.TimeoutExpired) as push_error:
+            try:
+                remote = self.run(['git', 'ls-remote', '--exit-code', 'origin', ref],
+                                  required=False, timeout=30)
+            except subprocess.TimeoutExpired:
+                raise push_error from None
+            if remote.returncode != 0 or remote.stdout.split() != [head, ref]:
+                raise
+            print(f'Fork branch {branch} already points to {head} after an uncertain push', flush=True)
+
     def submit(self, details):
         existing = self.own_open_prs()
         if existing:
@@ -608,7 +622,7 @@ class Watcher:
         body_path.write_text(self.body(details))
         self.save('submitting', branch=branch, head=head)
         if not self.fork_branch:
-            self.run(['git', 'push', 'origin', f'{head}:refs/heads/{branch}'], timeout=900)
+            self.push_checked_branch(branch, head)
         number = self.create_pr(branch, head, title, body_path)
         assert number is not None, 'Submission outcome uncertain; inspect before retrying'
         url = f'https://github.com/{UPSTREAM}/pull/{number}'

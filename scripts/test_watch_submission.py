@@ -199,6 +199,23 @@ class SubmissionRecovery(unittest.TestCase):
                                  (0, '[]'), (1, 'HTTP 502'), (0, '[]')])
         self.assertIsNone(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', attempts=2, pause=0))
 
+    def test_uncertain_push_requires_exact_remote_ref(self):
+        ref = 'refs/heads/oma/proof'
+        for remote_head in ('expected', 'other'):
+            with self.subTest(remote_head=remote_head):
+                watcher = Watcher.__new__(Watcher)
+                push_error = subprocess.TimeoutExpired('git push', 900)
+                watcher.run = Mock(side_effect=[
+                    push_error, subprocess.CompletedProcess([], 0, f'{remote_head}\t{ref}\n', ''),
+                ])
+                if remote_head == 'expected':
+                    watcher.push_checked_branch('oma/proof', 'expected')
+                else:
+                    with self.assertRaises(subprocess.TimeoutExpired):
+                        watcher.push_checked_branch('oma/proof', 'expected')
+                watcher.run.assert_called_with(
+                    ['git', 'ls-remote', '--exit-code', 'origin', ref], required=False, timeout=30)
+
     def test_existing_fork_branch_is_filed_only_with_exact_proof(self):
         for blob, fallback in (('checked', False), ('checked', True), ('different', False)):
             with self.subTest(blob=blob, fallback=fallback):
