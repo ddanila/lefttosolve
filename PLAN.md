@@ -16,6 +16,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
 | --- | --- | --- | --- | --- | --- |
+| [MO 239503](proofs/mo-239503.lean) | disproof [#191444](https://github.com/lefttosolve2/open-math-agents/pull/191444) | `ce3a697c59` | 0 | None recorded | GitHub created the PR at 08:12:15 UTC, four seconds before the watcher logged HTTP 502. Verified base main, one added file and exact checked blob `c2d5c4d803`. Await platform CI. |
 | [MO 144585](proofs/mo-144585.lean) | proof [#191390](https://github.com/lefttosolve2/open-math-agents/pull/191390) | `2069376e88` | 0 | None recorded | GitHub created the PR at 07:57:25 UTC, two seconds before the watcher logged HTTP 502. Verified base main, one changed file and checked blob `9398a5f0ac`. Await platform CI. |
 | [MO 275278](proofs/mo-275278.lean) | proof [#191401](https://github.com/lefttosolve2/open-math-agents/pull/191401) | `494b122970` | 0 | None recorded | GitHub filed the exact checked blob `25f503b9a0` at 08:00 UTC. Await platform CI. |
 | [MO 485811](proofs/mo-485811.lean) | proof [#191386](https://github.com/lefttosolve2/open-math-agents/pull/191386) | `85c326c23b` | 0 | None recorded | GitHub filed the exact checked blob `5ac89b2827` at 07:55 UTC. Await platform CI. |
@@ -91,8 +92,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `mo-210266` | [Checked proof](proofs/mo-210266.lean) | [Merged statement #148136](https://github.com/lefttosolve2/open-math-agents/pull/148136) | The official checker accepted blob `914663bd81` against exact statement blob `7f66116941` with standard axioms. The filing watcher is active. |
-| `mo-239503` | [Checked disproof](proofs/mo-239503.lean) | [Merged statement #148326](https://github.com/lefttosolve2/open-math-agents/pull/148326) | Official checker accepted blob `c2d5c4d803` at 08:04 UTC with standard axioms. The live watcher received HTTP 500 on its first creation attempt at 08:07 UTC. The subsequent exact branch lookup returned no PR. The watcher retains the pushed head and owns retries. |
+| `mo-210266` | [Checked proof](proofs/mo-210266.lean) | [Merged statement #148136](https://github.com/lefttosolve2/open-math-agents/pull/148136) | The official checker accepted blob `914663bd81` against exact statement blob `7f66116941` with standard axioms. The live watcher pushed head `d672d2031b` and received HTTP 502 at 08:17 UTC. The exact branch lookup returned no PR. The watcher owns retries. |
 
 ## In progress
 

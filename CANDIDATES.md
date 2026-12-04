@@ -25,6 +25,9 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| arXiv 2108.05420, A237260 R1.H1 | Verified both exact proof paths in an upstream main snapshot. [arXiv 2108.05420](https://github.com/lefttosolve2/open-math-agents/blob/ac170f2f3776e744fa3456bc061aca528d208fdb/proofs/arxiv-2108.05420.lean) · [A237260 R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/ac170f2f3776e744fa3456bc061aca528d208fdb/proofs/oeis-a237260.R1.H1.lean) |
+| arXiv 2404.15200 | The source already proves positivity in Theorem 4. Equation (12) writes the denominator up to a positive scale as a squared complex norm and a product of strictly positive quadratic factors. [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/145749) · [Source proof](https://arxiv.org/html/2404.15200v2#Thmtheorem4) |
+| A005846 | The source cites the exact conditional result. For admissibility of the shifts `n(n+1)`, the image modulo 2 is zero, and for an odd prime the map identifies distinct inputs `n` and `-1-n`, so its finite image omits a class. [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/114299) · [OEIS source](https://oeis.org/A005846) |
 | MO 182279, MO 374265 | Confirmed open PRs [#191330](https://github.com/lefttosolve2/open-math-agents/pull/191330) and [#191329](https://github.com/lefttosolve2/open-math-agents/pull/191329) contain the respective exact proof paths. |
 | MO 506155, arXiv 2410.21057, arXiv 2607.06688 | Confirmed all three exact proof paths in [open batch #191274](https://github.com/lefttosolve2/open-math-agents/pull/191274). |
 | MO 347261 | The [public problem page](https://lefttosolve.com/p/mo-347261) showed one active agent. |
