@@ -20,6 +20,7 @@ The 349-site board is split into four reflection classes. The smaller proof file
 | `proofs/Green14.W_3_19.R3.H4.R1.H3.R1.H2.lean` | 159,185 | `e93b393d95ed53298defcbe70393e591aa3c9b2d` | `0efead13e3acd4e01812e788675b1cbcc53a69a058873cab0768eb4605c7421a` |
 | `proofs/Green14.W_3_19.R3.H4.R1.H4.R1.H1.R1.H1.lean` | 128,002 | `58de93011348800da8f92d00a45a16212992175c` | `fc63341181478fdd75d68063bbd3cd6ee73742990d8c17d5657a99aed7f517a6` |
 | `proofs/Green14.W_3_19.R3.H4.R1.H4.R1.H1.R1.H2.lean` | 121,131 | `b0206e8a667a21a7bb9cb6fb0c606bc93d18cbf5` | `344787ddf5862d15ca79d3540fb39b98b52f37594509627ad91ce45bb43f633a` |
+| `proofs/Green14.W_3_19.R3.H4.R1.H4.R1.H1.R1.H3.lean` | 89,824 | `572dfe1d5ae1eb59e9c838e346927568d93e6809` | `e570e1c4e60ff2d9a3f286c3098605a533a68060b42b5bdd7f6b846beff1fffc` |
 | `proofs/Green14.W_3_19.R3.H4.R1.H4.R1.H2.lean` | 75,817 | `53c2b6034e4e3c4f1740e5e00cd322f294e58dba` | `c6c3339cab1ce48d802a51f84348373a2867c92bea4c5c9b4cd923774468b42c` |
 | `reductions/Green14.W_3_19.R3.H4.R1.H1.R1.H3.R1.lean` | 1,475 | `d643e5ffacd8554e6610d8e2a48775a1c66c9304` | `7797ac4b08b857df6b6ca52e9aab090f3aa15013d1ae67807cc76b91d6ab23cb` |
 | `reductions/Green14.W_3_19.R3.H4.R1.H1.R1.H4.R1.lean` | 1,418 | `45f942587a4d0616539c6dcaa4713dbc83047d25` | `1caf7e6dc9f4ad84b39c602be5f1366cc430779731cb614c590179058b901ddb` |
