@@ -24,6 +24,8 @@ Kept so they are not screened twice. One or two sentences per row: the reason an
 
 | Problem | Reason |
 | --- | --- |
+| A174161 R1 | Trial division reproduced the OEIS prefix through ten terms, including `a(2) = 3`, which the Lean statement's explanatory comment skips. Through 10,000 terms, the least absent prime was 6,823 and the maximum multiplier was 24, with 18, 19, 20, 22 and 23 still absent. The reduction needs unbounded multipliers and eventual coverage of their gaps. The finite prefix supplies neither argument. [OEIS](https://oeis.org/A174161) · [Merged reduction](https://github.com/lefttosolve2/open-math-agents/pull/146049) |
+| arXiv 1811.05300 | Confirmed that open batch PR #190824 includes `proofs/arxiv-1811.05300.lean`. [Competing proof](https://github.com/lefttosolve2/open-math-agents/pull/190824) · [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/146325) |
 | MO 449548 | Open batch PR #190836 contains `proofs/mo-449548.lean`. [Competing proof](https://github.com/lefttosolve2/open-math-agents/pull/190836) · [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/146191) |
 | arXiv 2302.03344 | Open PR #190798 changes the exact proof path, with blob `16ab61c2dc`. [Competing proof](https://github.com/lefttosolve2/open-math-agents/pull/190798) · [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/146313) |
 | A207118 | Upstream main contains the exact proof at blob `8755b78db7`. The statement covers the even and odd array-count polynomials and the generating function. [Merged proof](https://github.com/lefttosolve2/open-math-agents/pull/146173) |
