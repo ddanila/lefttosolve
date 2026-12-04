@@ -380,11 +380,10 @@ def checked_rows(text):
 
 
 def unfiled_actions(text):
-    """Checked submissions that have no pull request yet."""
+    """Actions for checked submissions awaiting a verified filing."""
     actions = []
     for name in checked_rows(text):
-        for kind, directory, option in (('proof', 'proofs', '--proof'),
-                                        ('reduction', 'reductions', '--reduction-file')):
+        for kind, directory in (('proof', 'proofs'), ('reduction', 'reductions')):
             path = Path(directory) / f'{name}.lean'
             if (ROOT / path).is_file():
                 info, running = read_watcher(ROOT/'.oma'/'watch'/name/'status.json')
@@ -404,9 +403,9 @@ def unfiled_actions(text):
                               if candidate else
                               'The watcher stopped during submission. Verify the fork branch and search for the PR before restarting')
                 else:
-                    detail = (f'Its {kind} is checked and has no pull request. Run in the background: '
-                              f'python3 scripts/watch_submission.py {name} {option} {path} --run '
-                              '(it retries while GitHub returns errors)')
+                    detail = (f'Its {kind} is checked. Reconcile any pending write and verify the prerequisite '
+                              f'and live competition before running python3 scripts/site_submit.py {path}. '
+                              'Use a PR watcher for explicit fallback')
                 actions.append(f'FILE NOW {name}: {detail}')
                 break
     return actions

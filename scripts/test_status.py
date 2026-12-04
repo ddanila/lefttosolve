@@ -184,11 +184,11 @@ class Unfiled(unittest.TestCase):
         self.assertTrue(actions[0].startswith(f'FILE NOW {proof}'))
         self.assertEqual(status.unfiled_actions(plan()), [])
 
-    def test_a_checked_reduction_uses_the_reduction_option(self):
+    def test_a_checked_reduction_uses_the_signed_site_queue(self):
         reduction = sorted(status.ROOT.glob('reductions/*.lean'))[0].stem
         text = plan()+f'\n## Checked, not filed\n\n| `{reduction}` | x |\n'
         with patch.object(status, 'read_watcher', return_value=({}, False)):
-            self.assertIn(f'--reduction-file reductions/{reduction}.lean', status.unfiled_actions(text)[0])
+            self.assertIn(f'scripts/site_submit.py reductions/{reduction}.lean', status.unfiled_actions(text)[0])
 
     def test_only_post_check_network_wait_is_background_filing(self):
         self.assertFalse(status.background_filing({'phase': 'waiting_for_network'}))
