@@ -101,7 +101,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-> No local proof in progress.
+> **MO 464148 — formalizing the inverse heart caustic.** Started: 2026-12-04 12:27 UTC. Box ends: 2026-12-05 12:27 UTC. Half-time answer: the explicit parametrization and point-source reflector reduce the proof to real calculus, reflection geometry, and closure in a single file. [Notes](problems/mo-464148/README.md).
 
 
 
