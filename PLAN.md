@@ -88,12 +88,12 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
+| `mo-275278` | [Checked proof](proofs/mo-275278.lean) | [Merged statement #148186](https://github.com/lefttosolve2/open-math-agents/pull/148186) | Official checker accepted blob `25f503b9a0` at 07:53 UTC with standard axioms. The watcher is active. |
 | `mo-485811` | [Checked proof](proofs/mo-485811.lean) | [Merged statement #147817](https://github.com/lefttosolve2/open-math-agents/pull/147817) | Official checker accepted blob `5ac89b2827` at 07:49 UTC with standard axioms. The watcher is filing the complete skeleton and rank-three realization theorem. |
 | `mo-144585` | [Checked proof](proofs/mo-144585.lean) | [Merged statement #146010](https://github.com/lefttosolve2/open-math-agents/pull/146010) | Official checker accepted blob `9398a5f0ac` at 06:25 UTC. The filing watcher is active. |
 
 ## In progress
 
-> **MO 275278 — finite cyclic-number enumeration.** Started: 2026-12-04 07:51 UTC. Box ends: 2026-12-04 08:51 UTC. Half-time answer: the Lean kernel accepted the `Fin 562` enumeration with standard axioms. The official watcher is active and refreshing upstream. [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/148186)
 
 
 
