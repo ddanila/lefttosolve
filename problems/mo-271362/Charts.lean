@@ -299,6 +299,60 @@ theorem factor_on_chartB :
   have hφ : φ (quadricChartB k) * q = 1 := hq
   simpa [quadricChartB, chartB] using hφ
 
+/-- A factor map back to the quadric localization identifies the two
+localizations, and the isomorphism extends the original quadric map. -/
+theorem localized_equiv (r : Quadric k)
+    (ψ : Normalized k →ₐ[k] Localization.Away r)
+    (hψ : ψ.comp (quadricToNormalized k) =
+      IsScalarTower.toAlgHom k (Quadric k) (Localization.Away r)) :
+    ∃ e : Localization.Away r ≃+* Localization.Away (quadricToNormalized k r),
+      e.toRingHom.comp (algebraMap (Quadric k) (Localization.Away r)) =
+        (algebraMap (Normalized k) (Localization.Away (quadricToNormalized k r))).comp
+          (quadricToNormalized k).toRingHom := by
+  let S := Localization.Away r
+  let T := Localization.Away (quadricToNormalized k r)
+  let F : Quadric k →ₐ[k] T :=
+    (IsScalarTower.toAlgHom k (Normalized k) T).comp (quadricToNormalized k)
+  have hF : IsUnit (F r) :=
+    IsLocalization.Away.algebraMap_isUnit (quadricToNormalized k r)
+  let f : S →ₐ[k] T := IsLocalization.Away.liftAlgHom r hF
+  have hψr : ψ (quadricToNormalized k r) = algebraMap (Quadric k) S r :=
+    congrArg (fun m : Quadric k →ₐ[k] S => m r) hψ
+  have hg : IsUnit (ψ (quadricToNormalized k r)) :=
+    hψr ▸ IsLocalization.Away.algebraMap_isUnit r
+  let g : T →ₐ[k] S := IsLocalization.Away.liftAlgHom (quadricToNormalized k r) hg
+  have hf_apply (x : Quadric k) : f (algebraMap (Quadric k) S x) = F x := by
+    exact IsLocalization.Away.lift_eq r hF x
+  have hg_apply (x : Normalized k) : g (algebraMap (Normalized k) T x) = ψ x := by
+    exact IsLocalization.Away.lift_eq (quadricToNormalized k r) hg x
+  have hleft : g.toRingHom.comp f.toRingHom = RingHom.id S := by
+    apply IsLocalization.ringHom_ext (Submonoid.powers r)
+    apply RingHom.ext
+    intro x
+    change g (f (algebraMap (Quadric k) S x)) = algebraMap (Quadric k) S x
+    rw [hf_apply]
+    change g (algebraMap (Normalized k) T (quadricToNormalized k x)) = _
+    rw [hg_apply]
+    exact congrArg (fun m : Quadric k →ₐ[k] S => m x) hψ
+  have hfactor : f.comp ψ = IsScalarTower.toAlgHom k (Normalized k) T := by
+    apply normalized_factor_unique
+    apply AlgHom.ext
+    intro x
+    change f (ψ (quadricToNormalized k x)) = F x
+    rw [show ψ (quadricToNormalized k x) = algebraMap (Quadric k) S x from
+      congrArg (fun m : Quadric k →ₐ[k] S => m x) hψ, hf_apply]
+  have hright : f.toRingHom.comp g.toRingHom = RingHom.id T := by
+    apply IsLocalization.ringHom_ext (Submonoid.powers (quadricToNormalized k r))
+    apply RingHom.ext
+    intro x
+    change f (g (algebraMap (Normalized k) T x)) = algebraMap (Normalized k) T x
+    rw [hg_apply]
+    exact congrArg (fun m : Normalized k →ₐ[k] T => m x) hfactor
+  refine ⟨RingEquiv.ofRingHom f.toRingHom g.toRingHom hright hleft, ?_⟩
+  apply RingHom.ext
+  intro x
+  exact hf_apply x
+
 end CoordinateRings
 
 end MO271362
