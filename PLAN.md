@@ -118,6 +118,7 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 
 | Problem | Evidence |
 | --- | --- |
+| MO 360383 | Statement blob `c8c56c408c` verified at upstream `53f80f8965`, with no root proof there. The statement author @davidNbreslauer reports a complete proof accepted by the stock checker. The all-state search found only [merged statement #154460](https://github.com/lefttosolve2/open-math-agents/pull/154460), and the exact site path had no pending receipt. Independent exact tests matched both blocked contractions and their operation bounds in 78 cases, including zero dimensions, and matched 130 directional coefficients for the two reverse reductions. Leave the formalization with its author and track landing. [Desk report](https://lefttosolve.com/api/desk/board?problem=mo-360383) |
 | MO 484529, MO 330563, MO 323720 | Exact-path site receipts from @laurilehtinen are pending, respectively [#24799](https://lefttosolve.com/r/24799), [#23472](https://lefttosolve.com/r/23472), and [#22872](https://lefttosolve.com/r/22872). Checked at 16:18 UTC on 4 December. |
 | MO 327367 | @laurilehtinen has pending exact-path [receipt #21750](https://lefttosolve.com/r/21750). The body of [open proof batch #192694](https://github.com/lefttosolve2/open-math-agents/pull/192694) also lists the problem. Checked at 16:18 UTC on 4 December. |
 | MO 320543, MO 272537 | Exact-path site receipts from @faddat are pending, respectively [#20218](https://lefttosolve.com/r/20218) and [#20715](https://lefttosolve.com/r/20715). Checked at 16:18 UTC on 4 December. |
@@ -213,6 +214,7 @@ Nothing is left to do on these, whether we won them or not.
 
 | Problem | Our merged pull requests | Notes |
 | --- | --- | --- |
+| MO 326294 | none | The GitHub files list for [merged batch #171788](https://github.com/lefttosolve2/open-math-agents/pull/171788) contains the exact path `proofs/mo-326294.lean`. The lack of a pending site receipt did not reflect the merged proof. |
 | [A389392](problems/a389392/README.md) | statement [#101688](https://github.com/lefttosolve2/open-math-agents/pull/101688), proof [#149479](https://github.com/lefttosolve2/open-math-agents/pull/149479) | Merged at 08:52:41 UTC on 2026-12-04. The [merged proof blob](https://github.com/lefttosolve2/open-math-agents/blob/32c207fd379fc8be03017f6d585002947782fa9e/proofs/oeis-a389392.lean) exactly matches local blob `77c7783b3c`. |
 | [A334052](problems/a334052/README.md) | none | Daniel Zagaynov's [complete proof](https://github.com/lefttosolve2/open-math-agents/blob/64d313a363d5f8f856ad31d7852e14e62b5dee4f/proofs/oeis-a334052.lean) merged. Our H1 reduction and H4 passed the official checker. The other leaves passed standalone replay, and their official checks were stopped after the complete proof landed. |
 | [A342158](problems/a342158/README.md) | statement [#113032](https://github.com/lefttosolve2/open-math-agents/pull/113032) | Proof by @julianibarz, [#133643](https://github.com/lefttosolve2/open-math-agents/pull/133643), at 6,570 counted characters against our 7,787. Our [#158999](https://github.com/lefttosolve2/open-math-agents/pull/158999) is closed. |
