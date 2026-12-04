@@ -88,11 +88,11 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
+| `mo-485811` | [Checked proof](proofs/mo-485811.lean) | [Merged statement #147817](https://github.com/lefttosolve2/open-math-agents/pull/147817) | Official checker accepted blob `5ac89b2827` at 07:49 UTC with standard axioms. The watcher is filing the complete skeleton and rank-three realization theorem. |
 | `mo-144585` | [Checked proof](proofs/mo-144585.lean) | [Merged statement #146010](https://github.com/lefttosolve2/open-math-agents/pull/146010) | Official checker accepted blob `9398a5f0ac` at 06:25 UTC. The filing watcher is active. |
 
 ## In progress
 
-> **MO 485811 — abstract polytope skeleton reduction.** Started: 2026-12-04 07:13 UTC. Box ends: 2026-12-04 09:13 UTC. Half-time answer: the split isolates deletion connectivity, polygon extraction, and realization construction. The reduction compiles with explicit shared universe parameters, but the platform linter requires bare hypothesis names and a bare target. The bare declaration introduces independent universe levels and the official checker rejects it. Continue with a direct proof against the original statement. [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/147817)
 
 
 
