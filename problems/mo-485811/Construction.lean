@@ -99,6 +99,91 @@ def vertexEquiv : V ≃ {p : PolygonFace G k // p.rank = 1} where
     rintro ⟨p, hp⟩
     cases p <;> first | rfl | (simp only [rank] at hp; omega)
 
+theorem edge_endpoints (e : G.edgeSet) : ∃ x y : V, G.Adj x y ∧ e.val = s(x, y) := by
+  obtain ⟨x, y, he⟩ : ∃ x y : V, e.val = s(x, y) := by
+    exact Sym2.exists.mp ⟨e.val, rfl⟩
+  exact ⟨x, y, G.mem_edgeSet.mp (he ▸ e.property), he⟩
+
+theorem bottom_edge_diamond (F : Fin k → Polygon G) (f : G.edgeSet) :
+    letI := order F
+    Nat.card {a : PolygonFace G k // PolygonFace.bottom < a ∧ a < PolygonFace.edge f} = 2 := by
+  let := order F
+  obtain ⟨x, y, hxy, hf⟩ := edge_endpoints f
+  let I := {a : PolygonFace G k // PolygonFace.bottom < a ∧ a < PolygonFace.edge f}
+  have rank_one (a : I) : a.val.rank = 1 := by
+    have hl := rank_strict F a.property.1
+    have hh := rank_strict F a.property.2
+    change 0 < a.val.rank at hl
+    change a.val.rank < 2 at hh
+    omega
+  have inside (v : V) (hv : v ∈ f.val) :
+      PolygonFace.bottom < (PolygonFace.vertex v : PolygonFace G k) ∧
+        (PolygonFace.vertex v : PolygonFace G k) < PolygonFace.edge f := by
+    exact ⟨lt_of_le_of_ne (show Below F .bottom (.vertex v) from trivial) (by intro he; cases he),
+      lt_of_le_of_ne (show Below F (.vertex v) (.edge f) from hv) (by intro he; cases he)⟩
+  let a : I := ⟨.vertex x, inside x (hf.symm ▸ Sym2.mem_mk_left x y)⟩
+  let b : I := ⟨.vertex y, inside y (hf.symm ▸ Sym2.mem_mk_right x y)⟩
+  apply Nat.card_eq_two_iff.mpr
+  refine ⟨a, b, fun h => hxy.ne (PolygonFace.vertex.inj (congrArg Subtype.val h)), ?_⟩
+  apply Set.eq_univ_of_forall
+  intro z
+  have hr := rank_one z
+  obtain ⟨z, hz⟩ := z
+  cases z with
+  | vertex v =>
+    have hv : v ∈ f.val := hz.2.le
+    rw [hf, Sym2.mem_iff] at hv
+    rcases hv with rfl | rfl
+    · exact Or.inl rfl
+    · exact Or.inr (Set.mem_singleton b)
+  | bottom => simp [rank] at hr
+  | edge e => simp [rank] at hr
+  | face i => simp [rank] at hr
+  | top => simp [rank] at hr
+
+theorem edge_top_diamond (F : Fin k → Polygon G)
+    (htwo : ∀ x y, G.Adj x y → Nat.card {i : Fin k // UsesEdge (F i) x y} = 2)
+    (f : G.edgeSet) :
+    letI := order F
+    Nat.card {a : PolygonFace G k // PolygonFace.edge f < a ∧ a < PolygonFace.top} = 2 := by
+  let := order F
+  obtain ⟨x, y, hxy, hf⟩ := edge_endpoints f
+  let I := {a : PolygonFace G k // PolygonFace.edge f < a ∧ a < PolygonFace.top}
+  have rank_three (a : I) : a.val.rank = 3 := by
+    have hl := rank_strict F a.property.1
+    have hh := rank_strict F a.property.2
+    change 2 < a.val.rank at hl
+    change a.val.rank < 4 at hh
+    omega
+  let toInterval (i : {i : Fin k // UsesEdge (F i) x y}) : I :=
+    ⟨.face i.val, lt_of_le_of_ne
+      (show Below F (.edge f) (.face i.val) from ⟨x, y, hf, i.property⟩) (by intro he; cases he),
+      lt_of_le_of_ne (show Below F (.face i.val) .top from trivial) (by intro he; cases he)⟩
+  have hinj : Function.Injective toInterval := by
+    intro i j h
+    exact Subtype.ext (PolygonFace.face.inj (congrArg Subtype.val h))
+  have hsurj : Function.Surjective toInterval := by
+    intro a
+    have hr := rank_three a
+    obtain ⟨a, ha⟩ := a
+    cases a with
+    | face i =>
+      have hbelow : Below F (.edge f) (.face i) := ha.1.le
+      obtain ⟨u, v, huv, huse⟩ := hbelow
+      have hh := Sym2.eq_iff.mp (hf.symm.trans huv)
+      have huse' : UsesEdge (F i) x y := by
+        rcases hh with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+        · exact huse
+        · obtain ⟨j, h | h⟩ := huse
+          · exact ⟨j, Or.inr h⟩
+          · exact ⟨j, Or.inl h⟩
+      exact ⟨⟨i, huse'⟩, rfl⟩
+    | bottom => simp [rank] at hr
+    | vertex w => simp [rank] at hr
+    | edge e => simp [rank] at hr
+    | top => simp [rank] at hr
+  exact (Nat.card_congr (Equiv.ofBijective toInterval ⟨hinj, hsurj⟩)).symm.trans (htwo x y hxy)
+
 end PolygonFace
 
 end PolytopeSkeleton
