@@ -90,6 +90,8 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
+> **MO 498219 — formalize the graded regular-sequence argument.** Started: 2026-12-04 06:36 UTC. Box ends: 2026-12-05 06:36 UTC. Half-time answer: pending. [Notes](problems/mo-498219/README.md).
+
 
 
 Use this form for the one problem in progress:
