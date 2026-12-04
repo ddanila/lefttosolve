@@ -16,6 +16,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
 | --- | --- | --- | --- | --- | --- |
+| [MO 339464](proofs/mo-339464.lean) | [Site receipt 27686](https://lefttosolve.com/r/27686) | `411a11e63a` (proof Git blob) | 0 | None recorded | The official checker accepted the paged certificate. Verified the statement and absence of an upstream proof at `a6f4312b4b`. The live receipt matches the exact path and both hashes. Await site verdict and landing. |
 | [MO 477448](proofs/mo-477448.lean) | [Site receipt 27270](https://lefttosolve.com/r/27270) | `597e6eec08` (proof Git blob) | 0 | None recorded | The official checker accepted on tools tree `ff744ae408`. Verified the statement and absence of an upstream proof at `4b584d6088`. The live receipt matches the exact path and both checked hashes. Await site verdict and landing. |
 | [MO 498158](proofs/mo-498158.lean) | [Site receipt 27072](https://lefttosolve.com/r/27072) | `c931645f71` (proof Git blob) | 0 | None recorded | The official checker accepted on tools tree `ff744ae408`. Verified the statement and absence of an upstream proof at `ddc2d27c5f`. The live receipt matches the exact path and both checked hashes. Await site verdict and landing. |
 | [MO 473603](proofs/mo-473603.lean) | [Site receipt 26720](https://lefttosolve.com/r/26720) | `d12f7ce58c` (proof Git blob) | 0 | None recorded | The official checker accepted on tools tree `ff744ae408`. Verified the statement and absence of an upstream proof at `9c5c6dba9a`. The live receipt matches the exact path and both checked hashes. Await site verdict and landing. |
@@ -114,7 +115,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-**MO 339464 — full order-seven certificate in the official checker.** Started: 2026-12-04 19:10 UTC. Box ends: 2026-12-05 19:10 UTC. After an accepted verdict, recheck upstream statement bytes, the proof path, and both filing queues before submitting that exact candidate. [Notes](problems/mo-339464/README.md)
+No proof implementation currently in progress.
 
 Use this form for the one problem in progress:
 
