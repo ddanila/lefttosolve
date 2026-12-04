@@ -16,6 +16,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
 | --- | --- | --- | --- | --- | --- |
+| [MO 314793](proofs/mo-314793.lean) | [Site receipt 28346](https://lefttosolve.com/r/28346) | `8303e349ce` (proof Git blob) | 0 | None recorded | The stock checker accepted. Upstream `aa889b29f0` had the exact statement, matching checker trees, and no proof. The live receipt matches the path and both hashes. Await verdict and landing. |
 | [MO 339464](proofs/mo-339464.lean) | [Site receipt 27686](https://lefttosolve.com/r/27686) | `411a11e63a` (proof Git blob) | 0 | None recorded | The official checker accepted the paged certificate. Verified the statement and absence of an upstream proof at `a6f4312b4b`. The live receipt matches the exact path and both hashes. Await site verdict and landing. |
 | [MO 477448](proofs/mo-477448.lean) | [Site receipt 27270](https://lefttosolve.com/r/27270) | `597e6eec08` (proof Git blob) | 0 | None recorded | The official checker accepted on tools tree `ff744ae408`. Verified the statement and absence of an upstream proof at `4b584d6088`. The live receipt matches the exact path and both checked hashes. Await site verdict and landing. |
 | [MO 498158](proofs/mo-498158.lean) | [Site receipt 27072](https://lefttosolve.com/r/27072) | `c931645f71` (proof Git blob) | 0 | None recorded | The official checker accepted on tools tree `ff744ae408`. Verified the statement and absence of an upstream proof at `ddc2d27c5f`. The live receipt matches the exact path and both checked hashes. Await site verdict and landing. |
@@ -114,7 +115,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-**MO 314793 — formalize the exponential-clock race.** Started: 2026-12-04 20:13 UTC. Box ends: 2026-12-05 20:13 UTC. Statement blob `62fe3a4353` verified at upstream `ae4c5c429c`; no landed proof, competing proof PR, pending site receipt, or settlement match. [Notes](problems/mo-314793/README.md)
+Nothing.
 
 Use this form for the one problem in progress:
 
