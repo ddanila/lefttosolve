@@ -96,6 +96,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 | --- | --- | --- | --- |
 | `mo-271362` | [Disproof](proofs/mo-271362.lean) | Merged statement #149433 | The official checker accepted on tools tree `ee0fcd9e`. Fork head `3da75736d0` is pushed. REST creation returned 502 at 10:26:44 UTC. The watcher found no matching PR on either lookup, and GraphQL creation returned a server error at 10:36:00 UTC. The live watcher owns reconciliation and retries. |
 | `mo-299134` | [Proof](proofs/mo-299134.lean) | Merged statement #150413 | The official checker and the watcher recheck both accepted against statement blob `a5129e0c46`. The watcher is filing fork head `2fc917d6ea`. |
+| `mo-474637` | [Disproof](proofs/mo-474637.lean) | Statement on upstream main, blob `54c22edc01` | Official checker accepted the singleton-model counterexample to meet preservation. Search found an open statement PR and no open proof PR. Filing through the watcher. |
 
 ## In progress
 
