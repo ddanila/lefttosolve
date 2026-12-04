@@ -81,3 +81,4 @@ The same file checks that maps from a vertex projective to a module supported at
 
 [BimoduleTotalDifferential.lean](BimoduleTotalDifferential.lean) assembles the projective terms and the signed total differential. It lowers the right degree with coefficient one and the left degree with the sign determined by the right degree. The endpoint support file also checks that each one-step path survives and each two-step product within either factor vanishes.
 [BimoduleTotalAugmentation.lean](BimoduleTotalAugmentation.lean) extends the surjective augmentation to the degree-zero total term, using its unique bidegree.
+[BimoduleTotalBasis.lean](BimoduleTotalBasis.lean) combines the corner bases into a basis of each total term. Its basis vectors are the inclusions of the individual path pairs in their bidegree summands.
