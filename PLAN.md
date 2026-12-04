@@ -102,6 +102,8 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
+> **MO 360060 — disprove unbounded divisibility via products of matrix rings.** Started: 2026-12-04 12:53 UTC. Box ends: 2026-12-05 12:53 UTC. [Notes](problems/mo-360060/README.md).
+
 
 
 
