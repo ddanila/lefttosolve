@@ -151,6 +151,64 @@ theorem normalized_chart_cover :
     (Ideal.mul_mem_right _ _ (Ideal.subset_span (by simp)))
     (Ideal.mul_mem_right _ _ (Ideal.subset_span (by simp)))
 
+/-- A normalized tuple defines a map out of the hypersurface coordinate ring. -/
+noncomputable def normalizedLift {S : Type*} [CommRing S] [Algebra k S]
+    (v : Fin 4 → S) (hv : equation (v 0) (v 1) (v 2) (v 3) = 1) :
+    Normalized k →ₐ[k] S := by
+  let eval : Coordinates k →ₐ[k] S := aeval v
+  refine Ideal.Quotient.liftₐ (normalizedIdeal k) eval ?_
+  have h : normalizedIdeal k ≤ RingHom.ker (eval : Coordinates k →+* S) := by
+    refine Ideal.span_le.mpr ?_
+    intro r hr
+    simp only [Set.mem_singleton_iff] at hr
+    subst r
+    change eval (equation (X 0) (X 1) (X 2) (X 3) - 1) = 0
+    simpa [eval, equation] using sub_eq_zero.mpr hv
+  exact fun r hr => h hr
+
+@[simp] theorem normalizedLift_coordinate {S : Type*} [CommRing S] [Algebra k S]
+    (v : Fin 4 → S) (hv : equation (v 0) (v 1) (v 2) (v 3) = 1) (i : Fin 4) :
+    normalizedLift k v hv (normalizedCoordinate k i) = v i :=
+  aeval_X v i
+
+theorem quadric_equation :
+    quadricCoordinate k 0 * quadricCoordinate k 3 =
+      quadricCoordinate k 1 * quadricCoordinate k 2 := by
+  apply sub_eq_zero.mp
+  unfold quadricCoordinate
+  rw [← map_mul, ← map_mul, ← map_sub]
+  exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (by simp))
+
+/-- A map from the quadric lifts through the normalized hypersurface whenever
+the two chart elements generate the unit ideal in the target. -/
+theorem exists_normalized_factor {S : Type*} [CommRing S] [Algebra k S]
+    (φ : Quadric k →ₐ[k] S) (p q : S)
+    (hu : chartA (φ (quadricCoordinate k 0)) (φ (quadricCoordinate k 1))
+        (φ (quadricCoordinate k 2)) * p +
+      chartB (φ (quadricCoordinate k 1)) (φ (quadricCoordinate k 2))
+        (φ (quadricCoordinate k 3)) * q = 1) :
+    ∃ ψ : Normalized k →ₐ[k] S, ψ.comp (quadricToNormalized k) = φ := by
+  let x := φ (quadricCoordinate k 0)
+  let y := φ (quadricCoordinate k 1)
+  let z := φ (quadricCoordinate k 2)
+  let w := φ (quadricCoordinate k 3)
+  have he : x * w = y * z := by
+    simpa [x, y, z, w] using congrArg φ (quadric_equation k)
+  obtain ⟨hcoords, heq⟩ := inverse_of_bezout x y z w p q he hu
+  let v : Fin 4 → S := ![chartA x y z, chartB y z w, x * p + z * q, y * p + w * q]
+  have hv : equation (v 0) (v 1) (v 2) (v 3) = 1 := heq
+  let ψ := normalizedLift k v hv
+  refine ⟨ψ, ?_⟩
+  apply Ideal.Quotient.algHom_ext
+  apply MvPolynomial.algHom_ext
+  intro i
+  change ψ (quadricToNormalized k (quadricCoordinate k i)) = φ (quadricCoordinate k i)
+  rw [quadricToNormalized_coordinate]
+  simp only [Prod.mk.injEq] at hcoords
+  fin_cases i <;>
+    simp [ψ, imageCoordinate, v] <;>
+    first | exact hcoords.1 | exact hcoords.2.1 | exact hcoords.2.2.1 | exact hcoords.2.2.2
+
 end CoordinateRings
 
 end MO271362
