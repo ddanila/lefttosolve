@@ -96,7 +96,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-> **MO 401778 — Coxeter polynomial and bounded quiver search.** Started: 2026-12-04 08:24 UTC. Box ends: 2026-12-05 08:24 UTC. The [multiplicity bound](problems/mo-401778/Bounds.lean) elaborates against exact statement blob `1db9b08a47` and uses only standard axioms. The [finite row search](problems/mo-401778/FiniteSearch.lean) enumerates the bounded matrices, checks primitive-recursive quiver moves, and is verified equivalent to quiver equivalence on those matrices. Lean elaborated the correctness theorem with standard axioms. The final primitive-recursive composition still hits Lean’s elaboration limit, and the realization predicate remains to be formalized.
+> **MO 401778 — Coxeter polynomial and bounded quiver search.** Started: 2026-12-04 08:24 UTC. Box ends: 2026-12-05 08:24 UTC. The [multiplicity bound](problems/mo-401778/Bounds.lean) elaborates against exact statement blob `1db9b08a47` and uses only standard axioms. The [finite row search](problems/mo-401778/FiniteSearch.lean) enumerates the bounded matrices, checks primitive-recursive quiver moves, and is verified equivalent to quiver equivalence on those matrices. Lean elaborated the correctness theorem with standard axioms. Lean verified that the bounded row search is primitive recursive. The realization predicate remains to be formalized.
 
 
 

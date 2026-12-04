@@ -559,4 +559,29 @@ theorem boundedQuiverSearch_iff {n b : ℕ} (U V : BoundedMatrix n b) :
     exact Relation.ReflTransGen.lift (fun A : BoundedMatrix n b => matrixRows A.val) hstep U V
       ((sameClass_iff_bounded U V).mp h)
 
+theorem primrec_boundedQuiverSearch :
+    Primrec (fun p : ℕ × ℕ × List (List ℕ) × List (List ℕ) =>
+      boundedQuiverSearch p.1 p.2.1 p.2.2.1 p.2.2.2) := by
+  let Params := ℕ × ℕ × List (List ℕ) × List (List ℕ)
+  let dimension : Primrec (fun p : Params => p.1) := Primrec.fst
+  have vertices : Primrec (fun p : Params => boundedRows p.1 (p.2.1 + 1)) :=
+    primrec_boundedRows.comp dimension (Primrec.succ.comp (Primrec.fst.comp Primrec.snd))
+  have edge : Primrec (fun p : (Params × List (List ℕ)) × List (List ℕ) =>
+      quiverMove p.1.1.1 p.1.2 p.2 (boundedLists p.1.1.1 p.1.1.1)) := by
+    let params : Primrec (fun p : (Params × List (List ℕ)) × List (List ℕ) => p.1.1) :=
+      Primrec.fst.comp Primrec.fst
+    let n : Primrec (fun p : (Params × List (List ℕ)) × List (List ℕ) => p.1.1.1) :=
+      dimension.comp params
+    have candidates : Primrec (fun p : (Params × List (List ℕ)) × List (List ℕ) =>
+        boundedLists p.1.1.1 p.1.1.1) := primrec_boundedLists.comp n n
+    have assemble : Primrec (fun p : (Params × List (List ℕ)) × List (List ℕ) =>
+        (p.1.1.1, p.1.2, p.2, boundedLists p.1.1.1 p.1.1.1)) :=
+      n.pair ((Primrec.snd.comp Primrec.fst).pair (Primrec.snd.pair candidates))
+    have composed := Primrec.comp primrec_quiverMove assemble
+    exact composed
+  exact primrec_reachableByClosedSets (start := fun p : Params => p.2.2.1)
+    (target := fun p : Params => p.2.2.2) vertices edge
+    (Primrec.fst.comp (Primrec.snd.comp Primrec.snd))
+    (Primrec.snd.comp (Primrec.snd.comp Primrec.snd))
+
 end CoxeterQuiver
