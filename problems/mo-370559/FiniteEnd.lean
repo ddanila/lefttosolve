@@ -1,3 +1,4 @@
+import Mathlib.FieldTheory.RatFunc.Basic
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 import Mathlib.Algebra.Homology.SingleHomology
@@ -240,5 +241,76 @@ theorem no_equivalence_of_operator {R : Type w} [Ring R] [Finite R]
   infer_instance
 
 end LiftOperator
+
+section CentralElement
+
+variable {R : Type u} [Ring R]
+
+/-- Multiplication by a central element acts naturally on left modules. -/
+def centralOperator (r : R) (hr : ∀ a : R, r * a = a * r) :
+    𝟭 (ModuleCat.{u} R) ⟶ 𝟭 (ModuleCat.{u} R) where
+  app M := ModuleCat.ofHom
+    { toFun := fun x => r • x
+      map_add' := smul_add r
+      map_smul' := fun a x => by
+        change r • (a • x) = a • (r • x)
+        rw [← mul_smul, hr, mul_smul] }
+  naturality M N f := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    exact (f.hom.map_smul r x).symm
+
+/-- A central element with distinct powers under a map to a field excludes a
+derived equivalence with the module category of a finite ring. -/
+theorem no_equivalence_of_field_image {B : Type w} [Ring B] [Finite B]
+    [HasDerivedCategory (ModuleCat.{w} B)] [HasDerivedCategory (ModuleCat.{u} R)]
+    {K : Type u} [Field K] (φ : R →+* K) (r : R)
+    (hr : ∀ a : R, r * a = a * r)
+    (hpow : Function.Injective fun n : ℕ => φ r ^ n) :
+    ¬ Nonempty (DerivedCategory (ModuleCat.{w} B) ≌ DerivedCategory (ModuleCat.{u} R)) := by
+  let _ : Module R K := Module.compHom K φ
+  let M := ModuleCat.of R K
+  let t := centralOperator r hr
+  have hn : 𝟙 M ≠ 0 := by
+    intro h
+    exact one_ne_zero (congrArg (fun f : M ⟶ M => f.hom (1 : K)) h)
+  apply no_equivalence_of_operator t M hn 0
+  intro i j hij
+  have eval (n : ℕ) (x : K) : (iterate t M n).hom x = φ r ^ n * x := by
+    induction n with
+    | zero => simp [iterate]
+    | succ n ih =>
+      change φ r * (iterate t M n).hom x = _
+      rw [ih, pow_succ', mul_assoc]
+  let d := φ r ^ i - φ r ^ j
+  have hd : d ≠ 0 := sub_ne_zero.mpr (fun h => hij (hpow h))
+  have hs : Function.Bijective (iterate t M i - iterate t M j).hom := by
+    have he (x : K) : (iterate t M i - iterate t M j).hom x = d * x := by
+      change (iterate t M i).hom x - (iterate t M j).hom x = _
+      rw [eval, eval, sub_mul]
+    constructor
+    · intro x y h
+      rw [he, he] at h
+      exact mul_left_cancel₀ hd h
+    · intro x
+      refine ⟨d⁻¹ * x, ?_⟩
+      rw [he, ← mul_assoc, mul_inv_cancel₀ hd, one_mul]
+  let e := LinearEquiv.ofBijective _ hs
+  exact ⟨⟨ModuleCat.ofHom e.symm.toLinearMap, by
+    constructor <;> apply ModuleCat.hom_ext <;> apply LinearMap.ext <;> intro x
+    · exact e.symm_apply_apply x
+    · exact e.apply_symm_apply x⟩⟩
+
+/-- The fraction-field image of the polynomial indeterminate has distinct powers. -/
+theorem fraction_X_powers_injective (k : Type u) [Field k] :
+    Function.Injective fun n : ℕ =>
+      (algebraMap (Polynomial k) (RatFunc k) Polynomial.X) ^ n := by
+  intro i j h
+  have he : (Polynomial.X : Polynomial k) ^ i = Polynomial.X ^ j :=
+    (IsFractionRing.injective (Polynomial k) (RatFunc k)) (by simpa only [map_pow] using h)
+  simpa only [Polynomial.natDegree_X_pow] using congrArg Polynomial.natDegree he
+
+end CentralElement
 
 end MO370559
