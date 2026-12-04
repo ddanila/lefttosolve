@@ -137,6 +137,7 @@ theorem edge_has_two_vertices (hp : IsAbstractPolytope r d) {f : P} (hf : r f = 
         exact ⟨by rw [hp.1] at h₁; omega, hvf.le⟩)
   exact (Nat.card_congr e).trans (hp.2.2.2.2.1 ⊥ f bot_le (by rw [hf, hp.1]))
 
+omit [OrderBot P] [OrderTop P] in
 theorem point_in_section_flag {a b x : P} (hx : a < x ∧ x < b) :
     ∃ C : Set P, IsSectionFlag a b C ∧ x ∈ C := by
   let I := {v : P | a < v ∧ v < b}
@@ -203,5 +204,83 @@ theorem skeleton_connected {V : Type*} (G : SimpleGraph V) {d : ℕ}
     | refl => exact SimpleGraph.Reachable.rfl
     | tail _ h ih => exact ih.trans (step h)
   simpa only [uniq ⟨C, hC⟩ hx, uniq ⟨D, hD⟩ hy] using lift_path path
+
+theorem skeleton_two_neighbors {V : Type*} (G : SimpleGraph V) {d : ℕ}
+    (hd : 2 ≤ d) (hreal : Realizes G d) (v : V) :
+    ∃ x y, G.Adj v x ∧ G.Adj v y ∧ x ≠ y := by
+  obtain ⟨P, _, _, _, _, r, e, hp, hadj, hu⟩ := hreal
+  let p := (e v).val
+  have hrp : r p = 1 := (e v).property
+  obtain ⟨q, hpq, _, hrq⟩ := face_at_rank hp (a := p) (b := ⊤) le_top
+    (k := 3) (by omega) (by rw [hp.2.1]; omega)
+  have hc : Nat.card {f : P // p < f ∧ f < q} = 2 := hp.2.2.2.2.1 p q hpq (by omega)
+  obtain ⟨f, g, hfg, _⟩ := Nat.card_eq_two_iff.mp hc
+  have rank_edge (j : {j : P // p < j ∧ j < q}) : r j.val = 2 := by
+    have hl := hp.2.2.1 j.property.1
+    have hh := hp.2.2.1 j.property.2
+    omega
+  have endpoint (j : {j : P // p < j ∧ j < q}) :
+      ∃ x : V, x ≠ v ∧ (e x).val ≤ j.val ∧
+        ∀ w : V, (e w).val ≤ j.val → w = v ∨ w = x := by
+    let B := {z : P // r z = 1 ∧ z ≤ j.val}
+    let pj : B := ⟨p, hrp, j.property.1.le⟩
+    obtain ⟨x, hxp, huniq⟩ :=
+      (Nat.card_eq_two_iff' pj).mp (edge_has_two_vertices hp (rank_edge j))
+    let w := e.symm ⟨x.val, x.property.1⟩
+    have hw : e w = ⟨x.val, x.property.1⟩ := e.apply_symm_apply _
+    refine ⟨w, ?_, ?_, ?_⟩
+    · intro heq
+      apply hxp
+      apply Subtype.ext
+      rw [heq] at hw
+      exact (congrArg Subtype.val hw).symm
+    · rw [hw]
+      exact x.property.2
+    · intro z hz
+      by_cases heq : z = v
+      · exact Or.inl heq
+      · right
+        let zj : B := ⟨(e z).val, (e z).property, hz⟩
+        have hzp : zj ≠ pj := fun h =>
+          heq (e.injective (Subtype.ext (congrArg (fun t : B => t.val) h)))
+        apply e.injective
+        rw [hw]
+        exact Subtype.ext (congrArg (fun t : B => t.val) (huniq zj hzp))
+  obtain ⟨x, hx, hxf, hfx⟩ := endpoint f
+  obtain ⟨y, hy, hyg, hgy⟩ := endpoint g
+  refine ⟨x, y,
+    (hadj v x).mpr ⟨hx.symm, f.val, rank_edge f, f.property.1.le, hxf⟩,
+    (hadj v y).mpr ⟨hy.symm, g.val, rank_edge g, g.property.1.le, hyg⟩, ?_⟩
+  rintro rfl
+  apply hfg
+  apply Subtype.ext
+  apply hu f.val g.val (rank_edge f) (rank_edge g)
+  intro w
+  constructor
+  · intro hw
+    rcases hfx w hw with rfl | rfl
+    · exact g.property.1.le
+    · exact hyg
+  · intro hw
+    rcases hgy w hw with rfl | rfl
+    · exact f.property.1.le
+    · exact hxf
+
+theorem skeleton_card_ge_three {V : Type*} [Finite V] (G : SimpleGraph V) {d : ℕ}
+    (hd : 2 ≤ d) (hreal : Realizes G d) : 3 ≤ Nat.card V := by
+  let ⟨v⟩ := (skeleton_connected G hd hreal).nonempty
+  obtain ⟨x, y, hx, hy, hxy⟩ := skeleton_two_neighbors G hd hreal v
+  let f : Fin 3 → V := ![v, x, y]
+  have hinj : Function.Injective f := by
+    intro i j h
+    fin_cases i <;> fin_cases j <;> simp [f] at h ⊢
+    all_goals first
+      | exact hx.ne h
+      | exact hx.ne h.symm
+      | exact hy.ne h
+      | exact hy.ne h.symm
+      | exact hxy h
+      | exact hxy h.symm
+  simpa using Nat.card_le_card_of_injective f hinj
 
 end PolytopeSkeleton
