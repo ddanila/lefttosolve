@@ -977,4 +977,64 @@ theorem section_flags_connected_rank_gap_le_two (hr : StrictMono r) {a b : P}
     exact Subtype.ext (Set.mem_singleton_iff.mp z.property.1)
   exact ⟨count x y hxy, count y x hxy.symm⟩
 
+omit [OrderBot P] [OrderTop P] in
+theorem pair_section_flag (hmono : StrictMono r) {a b x y : P}
+    (hax : a < x) (hxy : x < y) (hyb : y < b)
+    (hrx : r x = r a + 1) (hry : r y = r a + 2) (hrb : r b = r a + 3) :
+    IsSectionFlag a b ({x, y} : Set P) := by
+  apply section_flag_of_ranks hmono
+  · constructor
+    · intro z hz
+      rcases Set.mem_insert_iff.mp hz with rfl | hz
+      · exact ⟨hax, hxy.trans hyb⟩
+      · obtain rfl := Set.mem_singleton_iff.mp hz
+        exact ⟨hax.trans hxy, hyb⟩
+    · intro u hu v hv hne
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu hv
+      rcases hu with hu | hu <;> rcases hv with hv | hv <;> rw [hu, hv] at hne ⊢
+      · exact False.elim (hne rfl)
+      · exact Or.inl hxy.le
+      · exact Or.inr hxy.le
+      · exact False.elim (hne rfl)
+  · intro k hlo hhi
+    by_cases h : k = r x
+    · exact ⟨x, by simp, h.symm⟩
+    · exact ⟨y, by simp, by omega⟩
+
+omit [PartialOrder P] [OrderBot P] [OrderTop P] in
+theorem adjacent_of_single_swap {C D : Set P} {x y : P}
+    (hC : ∀ z, z ∈ C ∧ z ∉ D ↔ z = x)
+    (hD : ∀ z, z ∈ D ∧ z ∉ C ↔ z = y) : AdjacentFlags C D := by
+  constructor
+  · exact Nat.card_eq_one_iff_exists.mpr
+      ⟨⟨x, (hC x).mpr rfl⟩, fun z => Subtype.ext ((hC z.val).mp z.property)⟩
+  · exact Nat.card_eq_one_iff_exists.mpr
+      ⟨⟨y, (hD y).mpr rfl⟩, fun z => Subtype.ext ((hD z.val).mp z.property)⟩
+
+omit [PartialOrder P] [OrderBot P] [OrderTop P] in
+theorem adjacent_pairs_same_left {a x y : P} (hax : a ≠ x) (hay : a ≠ y) (hxy : x ≠ y) :
+    AdjacentFlags ({a, x} : Set P) {a, y} := by
+  apply adjacent_of_single_swap (x := x) (y := y)
+  · intro z
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨hz | rfl, hn⟩
+      · exact False.elim (hn (Or.inl hz))
+      · rfl
+    · rintro rfl
+      exact ⟨Or.inr rfl, fun h => h.elim hax.symm hxy⟩
+  · intro z
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨hz | rfl, hn⟩
+      · exact False.elim (hn (Or.inl hz))
+      · rfl
+    · rintro rfl
+      exact ⟨Or.inr rfl, fun h => h.elim hay.symm hxy.symm⟩
+
+omit [PartialOrder P] [OrderBot P] [OrderTop P] in
+theorem adjacent_pairs_same_right {a x y : P} (hax : a ≠ x) (hay : a ≠ y) (hxy : x ≠ y) :
+    AdjacentFlags ({x, a} : Set P) {y, a} := by
+  simpa only [Set.pair_comm x a, Set.pair_comm y a] using adjacent_pairs_same_left hax hay hxy
+
 end PolytopeSkeleton
