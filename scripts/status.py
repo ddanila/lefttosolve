@@ -47,6 +47,8 @@ def gh(*args, attempts=3):
                 return json.loads(p.stdout)
             except json.JSONDecodeError:
                 pass
+        elif re.search(r'HTTP(?:/\S+)? 429|rate limit|heavy server load', p.stderr, re.I):
+            return None
         if attempt + 1 < attempts:
             time.sleep(3*(attempt+1))
     return None
@@ -501,7 +503,8 @@ def do_now(open_prs, health, watched=()):
                 or pr['next'].startswith('Declined'):
             actions.append(f'#{pr["number"]} {pr["id"]}: {pr["next"]}')
         elif (pr['ci'] == 'no CI result' and pr.get('head_age_minutes', 0) > 60
-              and not pr.get('head_warning') and refresh_allowed(pr, health)):
+              and not pr.get('head_warning') and not pr.get('rivals_unreadable')
+              and refresh_allowed(pr, health)):
             # The merger gives a verdict only to a finished check. A head with no check an hour after it was
             # pushed will not get one by waiting (2026-11-30: #101688 and #81205 merged 11 minutes after one push).
             actions.append(f'PUSH ONCE to #{pr["number"]} {pr["id"]}: its head is {pr["head_age_minutes"]//60}h old and '
@@ -573,7 +576,7 @@ def collect():
         ))
     for pr, others in zip(prs or [], rival_answers):
         pid = problem_id(pr)
-        rivals = find_rivals(pr, others or [], me)
+        rivals = find_rivals(pr, others or [], me) if me else []
         same = merged_rival(rivals) if not pr_modifies(pr) else None
         commits = pr.get('commits') or []
         head_message = commits[-1].get('messageHeadline', '') if commits else ''
@@ -587,7 +590,7 @@ def collect():
                                  ci=ci_summary(pr), verdict=last_verdict(pr), stale=is_stale(pr, at),
                                  head_age_minutes=head_age_minutes(pr, at),
                                  rescan_requested=rescan_requested,
-                                 rivals=rivals, url=pr['url'],
+                                 rivals=rivals, rivals_unreadable=others is None or me is None, url=pr['url'],
                                  next=(f'LOST: #{same["number"]} by @{same["author"]} merged the same {kind(pr)} file. '
                                        +('Adapt the proof to the merged statement and close this one'
                                          if kind(pr) == 'statement' else
@@ -654,13 +657,16 @@ def show(data, todo_only=False):
     head_warnings = [pr for pr in data.get('open', []) if pr.get('head_warning')]
     for pr in head_warnings:
         print(f'PR QUEUE: #{pr["number"]} {pr["head_warning"]}.')
+    rival_warnings = [pr['number'] for pr in data.get('open', []) if pr.get('rivals_unreadable')]
+    if rival_warnings:
+        print('PR QUEUE: rival search unavailable for '+', '.join(f'#{number}' for number in rival_warnings)+'.')
     for watcher in data.get('watchers', []):
         if watcher['running'] and background_filing(watcher):
             print(f"BACKGROUND: {watcher['id']} filing watcher: {watcher.get('reason') or 'submitting'}")
     actions = data.get('do_now', [])
     if actions:
         print(f'DO NOW ({len(actions)}): these come before any proof work')
-    elif not data['open_reachable'] or unreadable or head_warnings:
+    elif not data['open_reachable'] or unreadable or head_warnings or rival_warnings:
         print('DO NOW: queue check incomplete. Continue with eligible local work.')
     else:
         print('DO NOW: nothing. Carry on with the problem in progress')
@@ -698,31 +704,56 @@ def show(data, todo_only=False):
             print(f'  no watcher is running for {pr["id"]}')
 
 
+def bounded_collect(seconds):
+    # timeout signals the process group, including any gh or git calls made by worker threads.
+    result = subprocess.run(
+        ['timeout', '--kill-after=1s', f'{seconds}s', sys.executable, __file__, '--collect-queue'],
+        stdout=subprocess.PIPE, text=True,
+    )
+    if result.returncode == 124 or result.returncode == 137:
+        return None
+    result.check_returncode()
+    return json.loads(result.stdout)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--json', action='store_true')
     parser.add_argument('--todo', action='store_true', help='print only the platform line and the DO NOW list')
     parser.add_argument('--local-only', action='store_true', help='check the local plan without querying GitHub')
+    parser.add_argument('--queue-timeout', type=int, default=55, metavar='SECONDS',
+                        help='maximum live queue scan time (default: 55 seconds)')
+    parser.add_argument('--collect-queue', action='store_true', help=argparse.SUPPRESS)
     options = parser.parse_args()
+    if options.queue_timeout < 1:
+        parser.error('--queue-timeout must be positive')
+    if options.collect_queue:
+        print(json.dumps(collect()))
+        sys.exit(0)
+
+    actions = plan_actions(dt.datetime.now(dt.timezone.utc))
+    if not options.json:
+        for action in actions:
+            print(f'LOCAL CHECK: {action}', flush=True)
     if options.local_only:
-        actions = plan_actions(dt.datetime.now(dt.timezone.utc))
         if options.json:
             print(json.dumps({'do_now': actions}, indent=2))
-        else:
-            for action in actions:
-                print(f'LOCAL CHECK: {action}')
-            if not actions:
-                print('LOCAL CHECK: no immediate actions')
+        elif not actions:
+            print('LOCAL CHECK: no immediate actions')
         sys.exit(3 if actions else 0)
-    if not options.json:
-        # The local rules need no network: print them before the GitHub queries, which can take minutes or fail.
-        for action in plan_actions(dt.datetime.now(dt.timezone.utc)):
-            print(f'LOCAL CHECK: {action}', flush=True)
-    result = collect()
+
+    result = bounded_collect(options.queue_timeout)
+    if result is None:
+        if options.json:
+            print(json.dumps(dict(open_reachable=False, queue_timed_out=True, do_now=actions), indent=2))
+        else:
+            print('PR QUEUE: scan timed out. Use the local plan and retry the queue check later.')
+        sys.exit(3 if actions else 2)
+
     print(json.dumps(result, indent=2)) if options.json else show(result, options.todo)
     if result.get('do_now'):
         sys.exit(3)
     if not result['open_reachable'] or result.get('open_unreadable') or any(
-        pr.get('head_warning') for pr in result['open']
+        pr.get('head_warning') or pr.get('rivals_unreadable') for pr in result['open']
     ):
         sys.exit(2)

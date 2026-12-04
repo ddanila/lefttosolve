@@ -532,6 +532,8 @@ Evidence: PLAN.md at `69a0ce9d..` on 2026-12-03; upstream pull requests #186323,
 
 ## Submission outage runbook
 
+- A live status scan expires after 55 seconds by default and reports incomplete queue evidence. An unreadable rival search suppresses the refresh prompt for that PR. Retry status on the normal schedule while the filing watcher handles its own retries.
+
 - Compare Git blobs byte for byte when validating a prerequisite. MO 210266 had a CRLF on its last line. Text-mode subprocess capture normalized it and falsely flagged the statement as changed. The watcher reads prerequisite blobs in binary mode.
 
 - Run `python3 scripts/status.py --local-only` for immediate actions. A locked filing watcher owns retries. Continue screened proof work with verified inputs or screen new leads from local sources. Record the checks that need fresh GitHub data.

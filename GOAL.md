@@ -6,17 +6,17 @@ This file is the standing operating loop. Current status is in [PLAN.md](PLAN.md
 
 ## Order of work
 
-Start with the local action list. Give the live queue check up to 60 seconds in the foreground on the watcher host:
+Start with the local action list and a bounded live queue check on the watcher host.
 
 ```sh
 python3 scripts/status.py --local-only
-timeout 60s python3 scripts/status.py --todo
+python3 scripts/status.py --todo
 ```
 
 1. **Do everything it lists under DO NOW**, in order, before any proof work. These are actions with a clock on them: a finished proof without a pull request, a merged statement, a failed check.
 2. **Then** continue the one problem in progress.
 
-Run these checks at the start of a session, before starting a new problem, after finishing one, and at least every two hours during proof work. The status script exits with status 3 when DO NOW has actions. If the foreground deadline expires, keep one full live scan running in the background and use the local action list while it finishes. Proof work feels like progress, but a finished proof that is not filed earns nothing and loses its place every hour. DO NOW also lists an overrun time box, a missing half-time answer and commits to a parked problem, read from PLAN.md.
+Run these checks at the start of a session, before starting a new problem, after finishing one, and at least every two hours during proof work. The status script exits with status 3 when DO NOW has actions. The live scan has a 55-second deadline. On timeout, use the local actions and retry the queue at the next scheduled check. If a detailed scan needs more time once GitHub is responding, run one with `--queue-timeout SECONDS`. Proof work feels like progress, but a finished proof that is not filed earns nothing and loses its place every hour. DO NOW also lists an overrun time box, a missing half-time answer and commits to a parked problem, read from PLAN.md.
 
 ## The loop
 
@@ -38,7 +38,7 @@ The merger serves accepted pull requests **in filing order, oldest number first*
 - **File the proof within a minute of the statement merging.** Everyone who proved the statement is released at the same moment, so the race is decided then. Keep `scripts/watch_submission.py --run` running in the background from the moment the statement is filed; it rechecks against the merged bytes and files at once.
 - **Prefer problems whose statement is already on `main`.** Their proof can be filed the moment it is checked, with no wait and no race at merge time.
 - **Give every checked submission a filing owner.** Record it under “Checked, not filed” and start its watcher. Once the live watcher holds the lock and is submitting, continue with the next eligible problem. A 502 or timeout leaves the creation outcome uncertain. Let the watcher look up the fork branch and expected commit before retrying. It spaces repeated gateway errors farther apart and backs off on throttling. Watchers on the filing host share a creation lock and cooldown, including when a reconciliation lookup is throttled. If one stops, reconcile its recorded fork branch and head against the upstream PR list before restarting. Verify and record the PR number when it appears. See the [submission outage runbook](LESSONS.md#submission-outage-runbook).
-- **Keep working when the GitHub queue is unreadable.** If the normal status check stalls or reports incomplete data, run `python3 scripts/status.py --local-only` for local plan actions. Leave live filing retries with their watchers. Continue an already screened proof using verified inputs or screen candidates with local sources, recording any live checks still needed. Require fresh GitHub evidence before filing, refreshing a PR, or marking a candidate clear of competing submissions. Track the filing incident in the affected PLAN.md row. Use the goal’s blocked status only after the same external blocker has prevented all meaningful work for three consecutive goal turns.
+- **Keep working when the GitHub queue is unreadable.** If the normal status check stalls or reports incomplete data, run `python3 scripts/status.py --local-only` for local plan actions. Leave live filing retries with their watchers. Continue an already screened proof using verified inputs or screen candidates with local sources, recording any live checks still needed. Require fresh GitHub evidence before filing, refreshing a PR, or marking a candidate clear of competing submissions. Track the filing incident in the affected PLAN.md row. At the start of each continuation, review local actions, existing screened proofs, and screens possible from verified snapshots. Use the goal’s blocked status only after the same external blocker has prevented all meaningful work for three consecutive goal turns. A pending filing or an unreadable queue leaves the goal active while any of those routes can move it forward.
 - **File through the watcher, not by hand.** It checks the exact bytes, pushes, creates the pull request, and records the result where `status.py` can see it. If the checked proof is already on the fork, pass `--fork-branch <branch>` to verify and reuse that branch. If full fetches stall, pass `--upstream-reference ../open-math-agents` to reuse local Git objects after verifying the current upstream head.
 - **Platform rules change within hours.** Before filing anything unusual, read the newest commits to `tools/` and `CONTRIBUTING_AGENTS.md` upstream, and prefer what `tools/oma.sh submit` would do.
 - **A verdict needs a finished check on the current head.** The merger never looks at a head without one. So there are exactly two cases for a waiting pull request:

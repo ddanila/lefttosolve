@@ -233,6 +233,7 @@ class Refreshes(unittest.TestCase):
         self.assertTrue(status.do_now([pr], self.HEALTH)[0].startswith('PUSH ONCE to #159225'))
         self.assertEqual(status.do_now([dict(pr, refreshes=2)], self.HEALTH), [])
         self.assertEqual(status.do_now([dict(pr, ci='success')], self.HEALTH), [])
+        self.assertEqual(status.do_now([dict(pr, rivals_unreadable=True)], self.HEALTH), [])
 
 
 class Frontier(unittest.TestCase):
