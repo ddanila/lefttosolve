@@ -86,10 +86,10 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
+| `mo-144585` | [Checked proof](proofs/mo-144585.lean) | [Merged statement #146010](https://github.com/lefttosolve2/open-math-agents/pull/146010) | Official checker accepted blob `9398a5f0ac` at 06:25 UTC. The filing watcher is active. |
 
 ## In progress
 
-> **MO 144585 — formalize the finite-level Gaussian regression argument.** Started: 2026-12-04 06:14 UTC. Box ends: 2026-12-05 06:14 UTC. Half-time answer: pending. [Notes](problems/mo-144585/README.md).
 
 
 Use this form for the one problem in progress:

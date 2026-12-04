@@ -1,3 +1,4 @@
+import OMAStatements.S_mo_144585
 import Mathlib
 
 open MeasureTheory ProbabilityTheory
@@ -320,4 +321,110 @@ lemma square_time_memLp_two {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   exact hfatou.trans_lt ((liminf_le_of_frequently_le' (Eventually.of_forall hbound).frequently).trans_lt
     ENNReal.ofReal_lt_top)
 
+open scoped BigOperators in
+lemma gridEval_integral_symmetry {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P) (t : ℝ≥0) (n : ℕ)
+    {g : ℝ → ℝ} (hg : Measurable g) :
+    (∫ ω, g (gridEval W t n ω) ∂P) = ∫ ω, g (-gridEval W t n ω) ∂P := by
+  classical
+  let I := insert t (Finset.univ.image (gridTime n))
+  let tI : I := ⟨t, Finset.mem_insert_self _ _⟩
+  let timeI (i : Fin ((n + 1) ^ 2 + 1)) : I :=
+    ⟨gridTime n i, Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Finset.mem_univ _))⟩
+  let read (z : I → ℝ) : ℝ := ∑ i, if gridIndex n (z tI) = i then z (timeI i) else 0
+  have hread : Measurable read := by
+    apply Finset.measurable_sum
+    intro i _
+    exact (measurable_pi_apply (timeI i)).ite
+      ((measurable_gridIndex n).comp (measurable_pi_apply tI) (measurableSet_singleton i))
+      measurable_const
+  have eval (B : ℝ≥0 → Ω → ℝ) (ω : Ω) :
+      read (I.restrict (B · ω)) = gridEval B t n ω := by
+    simp [read, gridEval, tI, timeI]
+  have negEval (ω : Ω) : gridEval (-W) t n ω = -gridEval W t n ω := by
+    have hindex : gridIndex n (-W t ω) = gridIndex n (W t ω) := by simp [gridIndex]
+    simpa only [gridEval, Pi.neg_apply] using congrArg (fun i => -W (gridTime n i) ω) hindex
+  calc
+    _ = ∫ z, g (read z) ∂BrownianReal.projectiveFamily I := by
+      simpa only [Function.comp_apply, eval] using (hW.hasLaw I).integral_comp (hg.comp hread).aestronglyMeasurable
+    _ = ∫ ω, g (gridEval (-W) t n ω) ∂P := by
+      symm
+      simpa only [Function.comp_apply, eval] using (hW.neg.hasLaw I).integral_comp (hg.comp hread).aestronglyMeasurable
+    _ = _ := by simp_rw [negEval]
+
+noncomputable def clip (m : ℕ) (x : ℝ) : ℝ := x / max 1 (|x| / ((m : ℝ) + 1))
+
+lemma continuous_clip (m : ℕ) : Continuous (clip m) := by
+  unfold clip
+  exact continuous_id.div (continuous_const.max (continuous_abs.div_const _))
+    (fun x => (lt_of_lt_of_le zero_lt_one (le_max_left _ _)).ne')
+
+lemma clip_neg (m : ℕ) (x : ℝ) : clip m (-x) = -clip m x := by
+  simp [clip, neg_div]
+
+lemma norm_clip_le (m : ℕ) (x : ℝ) : ‖clip m x‖ ≤ ‖x‖ := by
+  have h : (0 : ℝ) < max 1 (|x| / ((m : ℝ) + 1)) := zero_lt_one.trans_le (le_max_left _ _)
+  rw [clip, Real.norm_eq_abs, Real.norm_eq_abs, abs_div, abs_of_pos h]
+  exact (div_le_iff₀ h).mpr (le_mul_of_one_le_right (abs_nonneg x) (le_max_left _ _))
+
+lemma norm_clip_le_cap (m : ℕ) (x : ℝ) : ‖clip m x‖ ≤ (m : ℝ) + 1 := by
+  have hM : 0 < (m : ℝ) + 1 := by positivity
+  have h : (0 : ℝ) < max 1 (|x| / ((m : ℝ) + 1)) := zero_lt_one.trans_le (le_max_left _ _)
+  rw [clip, Real.norm_eq_abs, abs_div, abs_of_pos h, div_le_iff₀ h, mul_comm]
+  exact (div_le_iff₀ hM).mp (le_max_right _ _)
+
+lemma clip_tendsto (x : ℝ) : Tendsto (fun m => clip m x) atTop (𝓝 x) := by
+  apply tendsto_const_nhds.congr'
+  obtain ⟨N, hN⟩ := exists_nat_ge |x|
+  filter_upwards [eventually_ge_atTop N] with m hm
+  have hM : 0 < (m : ℝ) + 1 := by positivity
+  have h : |x| ≤ (m : ℝ) + 1 := hN.trans (by exact_mod_cast (hm.trans (Nat.le_succ m)))
+  simp [clip, max_eq_left ((div_le_one hM).mpr h)]
+
+lemma square_time_integral_zero {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsBrownianReal W P)
+    (t : ℝ≥0) (ht : t ≠ 0) : (∫ ω, W ⟨W t ω ^ 2, sq_nonneg _⟩ ω ∂P) = 0 := by
+  let Y : Ω → ℝ := fun ω => W ⟨W t ω ^ 2, sq_nonneg _⟩ ω
+  have hY : Integrable Y P := (square_time_memLp_two hW t ht).integrable (by norm_num)
+  have finite_zero (m n : ℕ) : (∫ ω, clip m (gridEval W t n ω) ∂P) = 0 := by
+    have heq := gridEval_integral_symmetry hW.toIsPreBrownianReal t n (continuous_clip m).measurable
+    simp_rw [clip_neg, integral_neg] at heq
+    linarith
+  have clip_zero (m : ℕ) : (∫ ω, clip m (Y ω) ∂P) = 0 := by
+    have hlim := tendsto_integral_of_dominated_convergence (μ := P)
+      (F := fun n ω => clip m (gridEval W t n ω)) (f := fun ω => clip m (Y ω))
+      (fun _ => (m : ℝ) + 1)
+      (fun n => ((continuous_clip m).measurable.comp_aemeasurable
+        (gridEval_aemeasurable hW.toIsPreBrownianReal t n)).aestronglyMeasurable)
+      (integrable_const _) (fun n => ae_of_all _ fun ω => norm_clip_le_cap m (gridEval W t n ω))
+      ((gridEval_tendsto_ae hW t).mono fun ω hω => (continuous_clip m).continuousAt.tendsto.comp hω)
+    simp_rw [finite_zero m] at hlim
+    exact tendsto_nhds_unique hlim tendsto_const_nhds
+  have hlim := tendsto_integral_of_dominated_convergence (μ := P)
+    (F := fun m ω => clip m (Y ω)) (f := Y) (fun ω => ‖Y ω‖)
+    (fun m => ((continuous_clip m).measurable.comp_aemeasurable hY.aemeasurable).aestronglyMeasurable)
+    hY.norm (fun m => ae_of_all _ fun ω => norm_clip_le m (Y ω))
+    (ae_of_all _ fun ω => clip_tendsto (Y ω))
+  simp_rw [clip_zero] at hlim
+  exact tendsto_nhds_unique hlim tendsto_const_nhds
+
+theorem square_time {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsBrownianReal W P) (t : ℝ≥0) :
+    Integrable (fun ω => W ⟨W t ω ^ 2, sq_nonneg _⟩ ω) P ∧
+      (∫ ω, W ⟨W t ω ^ 2, sq_nonneg _⟩ ω ∂P) = 0 := by
+  by_cases ht : t = 0
+  · subst t
+    have hz : (fun ω => W ⟨W 0 ω ^ 2, sq_nonneg _⟩ ω) =ᵐ[P] (fun _ => 0) := by
+      filter_upwards [hW.eval_zero_ae_eq_zero] with ω hω
+      have htime : (⟨W 0 ω ^ 2, sq_nonneg _⟩ : ℝ≥0) = 0 := Subtype.ext (by simp [hω])
+      rw [htime]
+      exact hω
+    exact ⟨(integrable_const 0).congr hz.symm, by rw [integral_congr_ae hz, integral_zero]⟩
+  · exact ⟨(square_time_memLp_two hW t ht).integrable (by norm_num),
+      square_time_integral_zero hW t ht⟩
+
 end BrownianSquareTime
+
+theorem OMA.solution : type_of% @OMA.S_mo_144585.main := by
+  intro Ω _ P _ W hW t
+  exact BrownianSquareTime.square_time hW t
