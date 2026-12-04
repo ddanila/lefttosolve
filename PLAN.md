@@ -92,7 +92,8 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `mo-401778` | [Checked proof](proofs/mo-401778.lean) | [Merged statement #148453](https://github.com/lefttosolve2/open-math-agents/pull/148453) | The official checker accepted blob `cc9a8e9d1f` against exact statement blob `1db9b08a47` with standard axioms. The live filing watcher is waiting for an upstream refresh after a network failure at 09:02 UTC. |
+| `mo-156323` | [Checked proof](proofs/mo-156323.lean) | [Merged statement #149531](https://github.com/lefttosolve2/open-math-agents/pull/149531) | The cached official checker accepted blob `138a36aa93` against exact statement blob `e42c49857b` with standard axioms. The live watcher will refresh upstream and recheck before filing. |
+| `mo-401778` | [Checked proof](proofs/mo-401778.lean) | [Merged statement #148453](https://github.com/lefttosolve2/open-math-agents/pull/148453) | The official checker accepted blob `cc9a8e9d1f` against exact statement blob `1db9b08a47` with standard axioms. The live watcher refreshed and rechecked, then pushed head `8d8c1d935c`. Its first creation attempt returned HTTP 502 at 09:09 UTC. The subsequent exact lookup returned no PR. |
 | `mo-210266` | [Checked proof](proofs/mo-210266.lean) | [Merged statement #148136](https://github.com/lefttosolve2/open-math-agents/pull/148136) | The official checker accepted blob `914663bd81` against exact statement blob `7f66116941` with standard axioms. The live watcher pushed head `d672d2031b` and received HTTP 502 at 08:17 and 08:28 UTC. The third attempt returned an unreadable response at 08:51 UTC and the fourth returned HTTP 502 at 08:57 UTC. The subsequent exact branch lookup returned no PR. The watcher owns retries. |
 
 ## In progress
