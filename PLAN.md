@@ -103,7 +103,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-> **MO 300462 — formalize the seven-vertex Nakayama counterexample.** Started: 2026-12-04 13:07 UTC. Box ends: 2026-12-05 13:07 UTC. [Counterexample certificate](problems/mo-300462/README.md).
+**MO 300462 — formalize the seven-vertex Nakayama counterexample.** Started: 2026-12-04 13:07 UTC. Box ends: 2026-12-05 13:07 UTC. [Counterexample certificate](problems/mo-300462/README.md).
 
 
 
