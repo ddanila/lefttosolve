@@ -55,6 +55,7 @@ The merger serves accepted pull requests **in filing order, oldest number first*
 - **Small or medium** means we expect a proof that fits the checker (30 minutes, about 7 GB, 512 KiB per file) within roughly a day of work.
 - Take the next problem from the queue in [CANDIDATES.md](CANDIDATES.md). When the queue runs low, screen new candidates and add the ones that pass.
 - **When "Ready" is empty, screening is the work.** Do not fall back to a parked problem or a dropped lead because nothing else is at hand. On 30 November A383586 was started that way, from the dropped list, and took the next two days.
+- The live site queue can hold a checked proof before any GitHub PR exists. For a merged statement, check the exact proof path in the site queue as part of the competition screen and again before filing. Record a competing receipt and its state in the candidate or PLAN.md row. See the [submission outage runbook](LESSONS.md#submission-outage-runbook).
 - Screen every candidate before any Lean work:
   1. pull requests in every state (open, merged, closed, declined);
   2. all five `data/settled_elsewhere` files;
