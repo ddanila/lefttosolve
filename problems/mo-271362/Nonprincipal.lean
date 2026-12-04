@@ -41,4 +41,48 @@ theorem not_same_radical_of_scaling {R K : Type*}
   apply hc m hm0
   exact mul_right_cancel₀ hu0 (by simpa only [one_mul] using hk)
 
+section QuadricScaling
+
+open MvPolynomial
+
+abbrev Ambient := MvPolynomial (Fin 4) ℚ
+
+noncomputable def scale : Ambient →ₐ[ℚ] Ambient :=
+  aeval ![C 2 * X 0, C 2 * X 1, C (2⁻¹ : ℚ) * X 2, C (2⁻¹ : ℚ) * X 3]
+
+noncomputable def origin : Ambient →ₐ[ℚ] ℚ := aeval (fun _ => 0)
+
+noncomputable def divisorEquation : Ambient :=
+  X 0 * X 3 ^ 2 - X 1 * X 2 ^ 2
+
+theorem origin_scale : origin.comp scale = origin := by
+  apply algHom_ext
+  intro i
+  fin_cases i <;> simp [origin, scale]
+
+theorem scale_divisorEquation :
+    scale divisorEquation = C (2⁻¹ : ℚ) * divisorEquation := by
+  have h : (C 2 : Ambient) * C (2⁻¹ : ℚ) ^ 2 = C (2⁻¹ : ℚ) := by
+    rw [← map_pow, ← map_mul]
+    norm_num
+  simp [scale, divisorEquation]
+  linear_combination ((X 0 : Ambient) * X 3 ^ 2 - X 1 * X 2 ^ 2) * h
+
+theorem scale_quadric_coordinates (i : Fin 4) (j : Fin 4)
+    (hi : i = 0 ∨ i = 1) (hj : j = 2 ∨ j = 3) :
+    scale (X i * X j) = X i * X j := by
+  have h : (C 2 : Ambient) * C (2⁻¹ : ℚ) = 1 := by
+    rw [← map_mul, ← map_one C]
+    norm_num
+  have hi' : scale (X i) = C 2 * X i := by
+    rcases hi with rfl | rfl <;> simp [scale]
+  have hj' : scale (X j) = C (2⁻¹ : ℚ) * X j := by
+    rcases hj with rfl | rfl <;> simp [scale]
+  rw [map_mul, hi', hj']
+  calc
+    _ = (C 2 * C (2⁻¹ : ℚ)) * (X i * X j) := by ring
+    _ = _ := by rw [h, one_mul]
+
+end QuadricScaling
+
 end MO271362
