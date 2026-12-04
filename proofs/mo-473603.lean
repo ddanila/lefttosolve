@@ -389,10 +389,7 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [IsContinuousRiemannianBundle E (fun x : M => TangentSpace 𝓘(ℝ, E) x)]
     [IsRiemannianManifold 𝓘(ℝ, E) M]
 
-attribute [local instance] normedAddCommGroupTangentSpaceVectorSpace
-attribute [local instance] normedSpaceTangentSpaceVectorSpace
 
-set_option backward.isDefEq.respectTransparency false in
 theorem inverse_chart_lipschitz_ball (x : M) :
     ∃ (r : ℝ) (C : ℝ≥0), 0 < r ∧
       ball (extChartAt 𝓘(ℝ, E) x x) r ⊆ (extChartAt 𝓘(ℝ, E) x).target ∧
@@ -432,6 +429,10 @@ theorem inverse_chart_lipschitz_ball (x : M) :
       exact uniqueDiffOn_Icc zero_lt_one t ht
   have happly : mfderiv[Icc 0 1] γ t 1 =
       (mfderiv[range I] c.symm (η t)) (mfderiv[Icc 0 1] η t 1) := congr($heq 1)
+  let : NormedAddCommGroup (TangentSpace 𝓘(ℝ, E) (η t)) :=
+    normedAddCommGroupTangentSpaceVectorSpace (η t)
+  let : NormedSpace ℝ (TangentSpace 𝓘(ℝ, E) (η t)) :=
+    normedSpaceTangentSpaceVectorSpace (η t)
   rw [happly]
   apply (ContinuousLinearMap.le_opENorm
     (mfderiv[range I] c.symm (η t)) (mfderiv[Icc 0 1] η t 1)).trans
@@ -460,7 +461,6 @@ namespace MO473603
 open Bundle Filter Manifold MeasureTheory Metric Set OMA.S_mo_473603
 open scoped ContDiff Topology
 
-set_option backward.isDefEq.respectTransparency false in
 theorem ae_mdifferentiable_of_lipschitz {n : ℕ} {M : Type*}
     [MetricSpace M] [SecondCountableTopology M] [ChartedSpace (Model n) M]
     [IsManifold 𝓘(ℝ, Model n) 1 M]
@@ -546,7 +546,6 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 noncomputable def frozenChart (x : M) : M → TangentSpace 𝓘(ℝ, E) x :=
   (trivializationAt E (TangentSpace 𝓘(ℝ, E)) x).symmL ℝ x ∘ extChartAt 𝓘(ℝ, E) x
 
-set_option backward.isDefEq.respectTransparency false in
 theorem eventually_frozen_chart_derivative (x : M) {C : ℝ} (hC : 1 < C) :
     ∀ᶠ y in 𝓝 x,
       ‖((trivializationAt E (TangentSpace 𝓘(ℝ, E)) x).symmL ℝ x).comp
@@ -557,7 +556,6 @@ theorem eventually_frozen_chart_derivative (x : M) {C : ℝ} (hC : 1 < C) :
   rw [← TangentBundle.continuousLinearMapAt_trivializationAt (I := I) hys]
   exact hy
 
-set_option backward.isDefEq.respectTransparency false in
 theorem eventually_inverse_chart_derivative_frozen (x : M) {C : ℝ} (hC : 1 < C) :
     ∀ᶠ y in 𝓝 x,
       ‖(mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E)
@@ -571,7 +569,6 @@ theorem eventually_inverse_chart_derivative_frozen (x : M) {C : ℝ} (hC : 1 < C
   convert! hy using 3 <;> congr
 
 omit [IsContinuousRiemannianBundle E (fun x : M => TangentSpace 𝓘(ℝ, E) x)] in
-set_option backward.isDefEq.respectTransparency false in
 theorem frozen_chart_sub_le_path_length (x : M) (C : NNReal) {γ : ℝ → M}
     (hγ : ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, E) 1 γ (Icc 0 1))
     (hsrc : ∀ t ∈ Icc 0 1, γ t ∈ (chartAt E x).source)
@@ -638,7 +635,6 @@ theorem eventually_frozen_chart_sub_le_edist [IsRiemannianManifold 𝓘(ℝ, E) 
   simpa [mul_comm] using (ENNReal.lt_div_iff_mul_lt (Or.inl hC0)
     (Or.inl ENNReal.coe_ne_top)).mp hshort
 
-set_option backward.isDefEq.respectTransparency false in
 theorem eventually_edist_le_frozen_chart_sub [IsRiemannianManifold 𝓘(ℝ, E) M]
     (x : M) {C : NNReal} (hC : 1 < (C : ℝ)) :
     ∀ᶠ y in 𝓝 x, edist x y ≤ C *
@@ -728,7 +724,6 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MetricSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) 1 M]
     [RiemannianBundle (fun x : M => TangentSpace 𝓘(ℝ, E) x)]
 
-set_option backward.isDefEq.respectTransparency false in
 theorem hasFDerivAt_in_frozen_chart {f : M → ℝ} {x : M}
     (hf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, ℝ) f x) :
     HasFDerivAt
@@ -747,7 +742,9 @@ theorem hasFDerivAt_in_frozen_chart {f : M → ℝ} {x : M}
     have hc := (mdifferentiableWithinAt_extChartAt_symm (mem_extChartAt_target (I := I) x)).hasMFDerivWithinAt
     rw [← TangentBundle.symmL_trivializationAt (I := I) (mem_chart_source E x)] at hc
     change HasMFDerivWithinAt 𝓘(ℝ, E) I c.symm (range I) (c x) L at hc
-    simpa only [I, modelWithCornersSelf_coe, range_id, hasMFDerivWithinAt_univ] using hc
+    have hRange : range I = univ := by simp [I]
+    rw [hRange] at hc
+    exact hasMFDerivWithinAt_univ.mp hc
   have houter := hf.hasMFDerivAt
   rw [← hcx] at houter
   have hcomp := (houter.comp (c x) hc').hasFDerivAt
@@ -756,14 +753,15 @@ theorem hasFDerivAt_in_frozen_chart {f : M → ℝ} {x : M}
     rw [hFL]
     convert! hcomp using 3 <;> congr <;> exact hcx.symm
   have h := hcomp'.comp (L (c x)) F.hasFDerivAt
-  have heq : ((mfderiv I 𝓘(ℝ, ℝ) f x).comp L).comp F = mfderiv I 𝓘(ℝ, ℝ) f x := by
+  let D : TangentSpace I x →L[ℝ] ℝ := mfderiv I 𝓘(ℝ, ℝ) f x
+  have heq : (D.comp L).comp F = D := by
     ext v
-    exact congrArg (mfderiv I 𝓘(ℝ, ℝ) f x) (T.symmL_continuousLinearMapAt hx v)
-  change HasFDerivAt ((f ∘ c.symm) ∘ F) (mfderiv I 𝓘(ℝ, ℝ) f x) (L (c x))
+    exact congrArg D (T.symmL_continuousLinearMapAt hx v)
+  change HasFDerivAt ((f ∘ c.symm) ∘ F) D (L (c x))
+  change HasFDerivAt ((f ∘ c.symm) ∘ F) ((D.comp L).comp F) (L (c x)) at h
   rw [heq] at h
   exact h
 
-set_option backward.isDefEq.respectTransparency false in
 theorem norm_mfderiv_dist_eq_one
     [IsContinuousRiemannianBundle E (fun x : M => TangentSpace 𝓘(ℝ, E) x)]
     [IsRiemannianManifold 𝓘(ℝ, E) M]
