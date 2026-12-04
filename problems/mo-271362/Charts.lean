@@ -259,6 +259,46 @@ theorem normalized_factor_unique {S : Type*} [CommRing S] [Algebra k S]
   · exact hc
   · exact hd
 
+noncomputable def quadricChartA : Quadric k :=
+  chartA (quadricCoordinate k 0) (quadricCoordinate k 1) (quadricCoordinate k 2)
+
+noncomputable def quadricChartB : Quadric k :=
+  chartB (quadricCoordinate k 1) (quadricCoordinate k 2) (quadricCoordinate k 3)
+
+@[simp] theorem quadricToNormalized_chartA :
+    quadricToNormalized k (quadricChartA k) = normalizedCoordinate k 0 := by
+  simp [quadricChartA, chartA, imageCoordinate]
+  exact (chartA_image _ _ _ _).trans (by rw [normalized_equation, mul_one])
+
+@[simp] theorem quadricToNormalized_chartB :
+    quadricToNormalized k (quadricChartB k) = normalizedCoordinate k 1 := by
+  simp [quadricChartB, chartB, imageCoordinate]
+  exact (chartB_image _ _ _ _).trans (by rw [normalized_equation, mul_one])
+
+theorem factor_on_chartA :
+    ∃ ψ : Normalized k →ₐ[k] Localization.Away (quadricChartA k),
+      ψ.comp (quadricToNormalized k) = IsScalarTower.toAlgHom k (Quadric k) _ := by
+  let S := Localization.Away (quadricChartA k)
+  let φ : Quadric k →ₐ[k] S := IsScalarTower.toAlgHom k (Quadric k) S
+  have hu : IsUnit (algebraMap (Quadric k) S (quadricChartA k)) :=
+    IsLocalization.Away.algebraMap_isUnit (quadricChartA k)
+  obtain ⟨p, hp⟩ := isUnit_iff_exists_inv.mp hu
+  apply exists_normalized_factor k φ p 0
+  have hφ : φ (quadricChartA k) * p = 1 := hp
+  simpa [quadricChartA, chartA] using hφ
+
+theorem factor_on_chartB :
+    ∃ ψ : Normalized k →ₐ[k] Localization.Away (quadricChartB k),
+      ψ.comp (quadricToNormalized k) = IsScalarTower.toAlgHom k (Quadric k) _ := by
+  let S := Localization.Away (quadricChartB k)
+  let φ : Quadric k →ₐ[k] S := IsScalarTower.toAlgHom k (Quadric k) S
+  have hu : IsUnit (algebraMap (Quadric k) S (quadricChartB k)) :=
+    IsLocalization.Away.algebraMap_isUnit (quadricChartB k)
+  obtain ⟨q, hq⟩ := isUnit_iff_exists_inv.mp hu
+  apply exists_normalized_factor k φ 0 q
+  have hφ : φ (quadricChartB k) * q = 1 := hq
+  simpa [quadricChartB, chartB] using hφ
+
 end CoordinateRings
 
 end MO271362
