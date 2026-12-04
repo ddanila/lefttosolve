@@ -1,0 +1,27 @@
+# MO 300462
+
+The upper bound in statement blob `80fe7c14132192cc1c93d357e72448f36106d366` fails for the path algebra of the line `0 → 1 → 2 → 3 → 4 → 5 → 6` over an algebraically closed field, modulo the three paths from 0 to 3, 2 to 4, and 3 to 6. The answer on the source post gives a different example that only disproves equality. [Source](https://mathoverflow.net/questions/300462/on-the-injective-dimension-of-a-as-a-bimodule)
+
+## Indecomposable modules
+
+Take the convention that `Aeᵢ` consists of paths starting at i. The projective lengths are `L = (3,3,2,3,3,2,1)`. Reading the opposite quiver in reverse order gives the same lengths. The indecomposable finite left modules are the surviving intervals. The interval beginning at i with length k has projective cover `Aeᵢ`, and its syzygy begins at i+k and has length `Lᵢ−k). Dualizing the interval and reversing the vertex order gives the injective-dimension computation. The table gives (projective dimension, injective dimension) in increasing interval-length order.
+
+| Start | Dimensions |
+| --- | --- |
+| 0 | (4,0), (4,0), (0,0) |
+| 1 | (1,1), (3,1), (0,0) |
+| 2 | (3,1), (0,2) |
+| 3 | (2,2), (2,0), (0,0) |
+| 4 | (1,3), (1,3), (0,0) |
+| 5 | (1,1), (0,4) |
+| 6 | (0,4) |
+
+Duality interchanges the dimensions and gives the same maximum, four, for finite indecomposable right modules. The simple-module projective dimensions are at most four. The finite radical filtration extends that bound to arbitrary modules, since each semisimple layer is a direct sum of simples. The Ext-quiver is the original acyclic line.
+
+## A nonzero bimodule Ext class
+
+Resolve the left simple at 0 and the right simple at 6. Their projective index lists, starting in degree zero, are respectively `[0,1,3,4,6]` and `[6,5,3,2,0]`. Tensor the resolutions over the field. This resolves the tensor of the two simples over the enveloping algebra. After applying Hom into the regular bimodule, the (p,q) summand is the space of surviving paths from the right index to the left index.
+
+In degree four the nonzero summands are (0,4), (2,2), and (4,0). In degree five they are (1,4), (2,3), (3,2), and (4,1), in that order. Degree six is zero. In path bases the degree-four differential has columns `(1,0,0,0)`, `(0,1,1,0)`, and `(0,0,0,1)` with the usual tensor signs. Its rank is three over every field, so Ext⁵ has dimension one for this simple tensor. Thus the injective dimension of the regular bimodule is at least five.
+
+The screen reproduced the source example's pair (4,5), then found the present pair (5,4) by enumerating the connected linear Kupisch series through seven vertices. The rank checks agreed in characteristics 2, 3 and 101. The displayed matrix and interval recurrences give a field-independent certificate. Lean formalization still requires the interval classification and the resolution calculations.
