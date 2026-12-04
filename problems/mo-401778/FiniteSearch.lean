@@ -585,3 +585,92 @@ theorem primrec_boundedQuiverSearch :
     (Primrec.snd.comp (Primrec.snd.comp Primrec.snd))
 
 end CoxeterQuiver
+
+namespace CoxeterQuiver
+
+open OMA.S_mo_401778
+
+def orderedRows (n : ℕ) (rows : List (List ℕ)) : Bool :=
+  (List.range n).all fun i => (List.range n).all fun j => !(j ≤ i) || readEntry rows i j == 0
+
+def connectedRows (n : ℕ) (rows : List (List ℕ)) : Bool :=
+  let vertices := List.range n
+  (0 < n) && vertices.sublists'.all fun cut =>
+    cut.isEmpty || vertices.all cut.contains ||
+    cut.any (fun i => vertices.any (fun j =>
+      !cut.contains j && (!(readEntry rows i j == 0) || !(readEntry rows j i == 0))))
+
+theorem orderedRows_iff {n : ℕ} (A : Mat n ℕ) :
+    orderedRows n (matrixRows A) = true ↔ Ordered A := by
+  have hall (p : ℕ → Bool) : (List.range n).all p = true ↔ ∀ i : Fin n, p i.val = true := by
+    simp only [List.all_eq_true, List.mem_range]
+    exact ⟨fun h i => h i.val i.isLt, fun h i hi => h ⟨i, hi⟩⟩
+  simp [orderedRows, hall, Ordered, imp_iff_or_not, or_comm]
+
+theorem connectedRows_iff {n : ℕ} (A : Mat n ℕ) :
+    connectedRows n (matrixRows A) = true ↔ Connected A := by
+  classical
+  let vertices := List.range n
+  have hspec : connectedRows n (matrixRows A) = true ↔
+      0 < n ∧ ∀ cut, List.Sublist cut vertices → cut ≠ [] → (∃ j : Fin n, j.val ∉ cut) →
+        ∃ i j : Fin n, i.val ∈ cut ∧ j.val ∉ cut ∧ (A i j ≠ 0 ∨ A j i ≠ 0) := by
+    simp only [connectedRows, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
+      List.all_eq_true, List.any_eq_true, List.mem_sublists', List.isEmpty_iff,
+      List.contains_iff_mem, Bool.not_eq_true', beq_eq_false_iff_ne, List.mem_range]
+    constructor
+    · rintro ⟨hn, H⟩
+      refine ⟨hn, ?_⟩
+      rintro cut hcut hne ⟨j, hj⟩
+      rcases H cut hcut with (hempty | hfull) | ⟨i, hi, k, hk, hnk, he⟩
+      · exact (hne hempty).elim
+      · exact (hj (hfull j.val j.isLt)).elim
+      · let ii : Fin n := ⟨i, List.mem_range.mp (hcut.subset hi)⟩
+        let kk : Fin n := ⟨k, hk⟩
+        change readEntry (matrixRows A) ii.val kk.val ≠ 0 ∨
+          readEntry (matrixRows A) kk.val ii.val ≠ 0 at he
+        exact ⟨ii, kk, hi, by simpa using hnk, by simpa only [readEntry_matrixRows] using he⟩
+    · rintro ⟨hn, H⟩
+      refine ⟨hn, ?_⟩
+      intro cut hcut
+      by_cases hne : cut = []
+      · exact Or.inl (Or.inl hne)
+      by_cases hfull : ∀ j : ℕ, j < n → j ∈ cut
+      · exact Or.inl (Or.inr hfull)
+      · push Not at hfull
+        obtain ⟨k, hk, hnk⟩ := hfull
+        obtain ⟨i, j, hi, hj, he⟩ := H cut hcut hne ⟨⟨k, hk⟩, hnk⟩
+        exact Or.inr ⟨i.val, hi, j.val, j.isLt, by simpa using hj, by simpa only [readEntry_matrixRows] using he⟩
+  rw [hspec]
+  constructor
+  · rintro ⟨hn, H⟩
+    refine ⟨hn, ?_⟩
+    intro s hne hproper
+    let cut := vertices.filter (fun i => decide (∃ j ∈ s, (j : Fin n).val = i))
+    have hcut : List.Sublist cut vertices := List.filter_sublist
+    have mem_cut (i : Fin n) : i.val ∈ cut ↔ i ∈ s := by
+      simp [cut, vertices, i.isLt, Fin.val_inj]
+    have hnonempty : cut ≠ [] := by
+      obtain ⟨i, hi⟩ := hne
+      have := (mem_cut i).mpr hi
+      aesop
+    have hmiss : ∃ j : Fin n, j.val ∉ cut := by
+      by_contra! h
+      exact hproper (Finset.eq_univ_of_forall (fun i => (mem_cut i).mp (h i)))
+    obtain ⟨i, j, hi, hj, he⟩ := H cut hcut hnonempty hmiss
+    exact ⟨i, (mem_cut i).mp hi, j, fun h => hj ((mem_cut j).mpr h), he⟩
+  · rintro ⟨hn, H⟩
+    refine ⟨hn, ?_⟩
+    rintro cut hcut hne ⟨j, hj⟩
+    let s := (Finset.univ : Finset (Fin n)).filter (fun i => i.val ∈ cut)
+    have mem_s (i : Fin n) : i ∈ s ↔ i.val ∈ cut := by simp [s]
+    have hnonempty : s.Nonempty := by
+      obtain ⟨i, hi⟩ := List.exists_mem_of_ne_nil cut hne
+      let k : Fin n := ⟨i, List.mem_range.mp (hcut.subset hi)⟩
+      exact ⟨k, (mem_s k).mpr hi⟩
+    have hproper : s ≠ Finset.univ := by
+      intro hs
+      exact hj ((mem_s j).mp (hs.symm ▸ Finset.mem_univ j))
+    obtain ⟨i, hi, k, hk, he⟩ := H s hnonempty hproper
+    exact ⟨i, k, (mem_s i).mp hi, fun h => hk ((mem_s k).mpr h), he⟩
+
+end CoxeterQuiver
