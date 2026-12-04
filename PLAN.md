@@ -108,7 +108,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-Nothing.
+**MO 495690 — checking an odd-order Frobenius embedding counterexample.** Started: 2026-12-04 16:52 UTC. Box ends: 2026-12-05 16:52 UTC. Half-time answer: the class-two example reduces an embedding to diagonal scalars satisfying five commutator relations, which contradict the order-seven eigenvalues. [Notes](problems/mo-495690/README.md)
 
 Use this form for the one problem in progress:
 
@@ -121,6 +121,8 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 | Problem | Evidence |
 | --- | --- |
 | MO 412745, MO 353230 | Exact-path site receipts [#24940](https://lefttosolve.com/r/24940) and [#24925](https://lefttosolve.com/r/24925) from @faddat are pending. The separate open [#154674](https://github.com/lefttosolve2/open-math-agents/pull/154674) changes only the MO 353230 statement. |
+| MO 420480 | The exact statement asks for a uniform computable decision algorithm. The statement author reports an audited disproof and a standalone file of 915,595 bytes, with a size exception requested in the statement PR. Leave that filing with the author. [Merged statement and checker report #153452](https://github.com/lefttosolve2/open-math-agents/pull/153452) |
+| MO 244593 | The statement author links a checked proof of the exact mean identity and both finite supports. The site had no pending proof receipt during screening. Leave the formalization with its author and track landing. [Merged statement #154369](https://github.com/lefttosolve2/open-math-agents/pull/154369) |
 | MO 360383 | Statement blob `c8c56c408c` verified at upstream `53f80f8965`, with no root proof there. The statement author @davidNbreslauer reports a complete proof accepted by the stock checker. The all-state search found only [merged statement #154460](https://github.com/lefttosolve2/open-math-agents/pull/154460), and the exact site path had no pending receipt. Independent exact tests matched both blocked contractions and their operation bounds in 78 cases, including zero dimensions, and matched 130 directional coefficients for the two reverse reductions. Leave the formalization with its author and track landing. [Desk report](https://lefttosolve.com/api/desk/board?problem=mo-360383) |
 | MO 484529, MO 330563, MO 323720 | Exact-path site receipts from @laurilehtinen are pending, respectively [#24799](https://lefttosolve.com/r/24799), [#23472](https://lefttosolve.com/r/23472), and [#22872](https://lefttosolve.com/r/22872). Checked at 16:18 UTC on 4 December. |
 | MO 327367 | @laurilehtinen has pending exact-path [receipt #21750](https://lefttosolve.com/r/21750). The body of [open proof batch #192694](https://github.com/lefttosolve2/open-math-agents/pull/192694) also lists the problem. Checked at 16:18 UTC on 4 December. |
