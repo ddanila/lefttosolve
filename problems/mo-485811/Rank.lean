@@ -317,4 +317,65 @@ theorem connected_induce_ne_of_neighbors {V : Type*} (G : SimpleGraph V)
   have p := (G.reachable_iff_reflTransGen x.val y.val).mp (hG x.val y.val)
   simpa only [fn x.property, fn y.property, Subtype.coe_eta] using lift p
 
+theorem polygon_reachable_without_vertex {V : Type*} {G : SimpleGraph V}
+    (F : Polygon G) (z i j : Fin F.length) (hi : i ≠ z) (hj : j ≠ z) :
+    (G.induce {w | w ≠ F.vertex z}).Reachable
+      ⟨F.vertex i, fun h => hi (F.vertex.injective h)⟩
+      ⟨F.vertex j, fun h => hj (F.vertex.injective h)⟩ := by
+  let : NeZero F.length := ⟨by have := F.length_ge; omega⟩
+  let next (a : Fin F.length) := OMA.S_mo_485811.nextIndex a
+  have next_eq (a : Fin F.length) : next a = a + 1 := by
+    apply Fin.ext
+    have hlen := F.length_ge
+    simp [next, nextIndex, Fin.val_add, Nat.mod_eq_of_lt (by omega : 1 < F.length)]
+  let bump (a : Fin (F.length - 1)) : Fin F.length :=
+    ⟨a.val + 1, by have := a.isLt; omega⟩
+  have bump_ne (a : Fin (F.length - 1)) : bump a ≠ 0 := by
+    intro h
+    have hv := congrArg Fin.val h
+    simp [bump] at hv
+  let rot (a : Fin (F.length - 1)) : Fin F.length := z + bump a
+  have rot_ne (a : Fin (F.length - 1)) : rot a ≠ z := by
+    intro h
+    apply bump_ne a
+    exact add_left_cancel (show z + bump a = z + 0 from h.trans (add_zero z).symm)
+  let f (a : Fin (F.length - 1)) : {w : V // w ≠ F.vertex z} :=
+    ⟨F.vertex (rot a), fun h => rot_ne a (F.vertex.injective h)⟩
+  have step (a b : Fin (F.length - 1)) (h : a.val + 1 = b.val) :
+      G.Adj (f a).val (f b).val := by
+    have hb : bump b = bump a + 1 := by
+      apply Fin.ext
+      have hlen := F.length_ge
+      have hlt : a.val + 2 < F.length := by have := b.isLt; omega
+      simp [bump, Fin.val_add, Nat.mod_eq_of_lt (by omega : 1 < F.length),
+        Nat.mod_eq_of_lt hlt, ← h, Nat.add_assoc]
+    have hrot : rot b = next (rot a) := by
+      rw [next_eq]
+      change z + bump b = (z + bump a) + 1
+      rw [hb, add_assoc]
+    change G.Adj (F.vertex (rot a)) (F.vertex (rot b))
+    rw [hrot]
+    exact F.edge _
+  let hom : SimpleGraph.pathGraph (F.length - 1) →g G.induce {w | w ≠ F.vertex z} :=
+    ⟨f, fun {a b} h =>
+      (SimpleGraph.pathGraph_adj.mp h).elim (step a b) (fun h' => (step b a h').symm)⟩
+  have covers (a : Fin F.length) (ha : a ≠ z) :
+      ∃ b, rot b = a := by
+    let c := a - z
+    have hc : c ≠ 0 := sub_ne_zero.mpr ha
+    have hv : c.val ≠ 0 := fun h => hc (Fin.ext h)
+    let b : Fin (F.length - 1) := ⟨c.val - 1, by have := c.isLt; omega⟩
+    have hb : bump b = c := by
+      apply Fin.ext
+      change c.val - 1 + 1 = c.val
+      omega
+    exact ⟨b, by change z + bump b = a; rw [hb, add_comm, sub_add_cancel]⟩
+  obtain ⟨a, ha⟩ := covers i hi
+  obtain ⟨b, hb⟩ := covers j hj
+  have hfa : hom a = (⟨F.vertex i, fun h => hi (F.vertex.injective h)⟩ :
+      {w : V // w ≠ F.vertex z}) := Subtype.ext (congrArg F.vertex ha)
+  have hfb : hom b = (⟨F.vertex j, fun h => hj (F.vertex.injective h)⟩ :
+      {w : V // w ≠ F.vertex z}) := Subtype.ext (congrArg F.vertex hb)
+  simpa only [hfa, hfb] using (SimpleGraph.pathGraph_preconnected _ a b).map hom
+
 end PolytopeSkeleton
