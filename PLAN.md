@@ -86,10 +86,12 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
+| `mo-435194` | [Checked proof](proofs/mo-435194.lean) | [Merged statement #147842](https://github.com/lefttosolve2/open-math-agents/pull/147842) | Official checker accepted blob `dc52a2a6e9` with standard axioms. The watcher is active. The proof uses the character average and gauge rescaling of the transported convex ball. |
 | `mo-144585` | [Checked proof](proofs/mo-144585.lean) | [Merged statement #146010](https://github.com/lefttosolve2/open-math-agents/pull/146010) | Official checker accepted blob `9398a5f0ac` at 06:25 UTC. The filing watcher is active. |
 | `mo-498219` | [Checked proof](proofs/mo-498219.lean) | [Merged statement #146992](https://github.com/lefttosolve2/open-math-agents/pull/146992) | Official checker accepted blob `9baa5b5a6f` against the cached upstream snapshot. The filing watcher is active and will refresh upstream before filing. |
 
 ## In progress
+
 
 
 
