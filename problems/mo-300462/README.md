@@ -55,3 +55,5 @@ It preserves the grading, is the identity on the chain, and commutes with T by s
 [Reflection.lean](Reflection.lean) checks that transposing and reversing the vertex order defines an algebra equivalence with the opposite algebra. The map reverses each vertex idempotent and fixes the sum of the arrows, as required for the reflected action on a vector-space dual.
 
 [ReflectedDual.lean](ReflectedDual.lean) checks the action on the vector-space dual obtained by precomposition with reflected scalars. A vertex acts through the reversed vertex, and the arrow operator acts by transposition. The construction sends surjections to injections and injections to surjections. Evaluation identifies a finite-dimensional module with its reflected double dual by an algebra-linear equivalence.
+
+[DualInjective.lean](DualInjective.lean) checks that the reflected dual of the regular module is injective. Evaluation at the unit turns a map into it into a field-linear functional. Extending that functional along a monomorphism and then using the reflected scalar action gives an algebra-linear extension. The duals of vertex projectives inherit injectivity as retracts of this module.
