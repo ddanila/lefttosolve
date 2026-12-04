@@ -63,4 +63,8 @@ It preserves the grading, is the identity on the chain, and commutes with T by s
 [ReflectedInterval.lean](ReflectedInterval.lean) checks that the dual basis in reverse order gives the reflected interval chain. [DimensionSum.lean](DimensionSum.lean) combines the interval classification, the two resolution bounds, and the double-dual equivalence to prove that the exact supremum in the registered statement is at most four for this algebra.
 
 [SimpleSupport.lean](SimpleSupport.lean) checks that a simple right module is supported at a single vertex and the arrow sum acts by zero. Its terminal basis vector generates the module, and the evaluation of every path of positive length vanishes on that generator. Reflection gives the corresponding result for left simple modules.
-The same file checks that maps from a vertex projective to a module supported at a different vertex vanish. The next step is to use the evaluation kernel as degree one of a projective resolution and apply this vanishing to `ProjectiveResolution.isoExt`. A nonzero Ext¹ edge then has to move strictly along the vertex order.
+The same file checks that maps from a vertex projective to a module supported at a different vertex vanish.
+
+[SimpleSyzygy.lean](SimpleSyzygy.lean) checks that the evaluation from a simple module's vertex projective is surjective and that its kernel is zero or a quotient of the next vertex projective. [ResolutionStart.lean](ResolutionStart.lean) extends two prescribed projective terms and an exact augmentation to a resolution. [SimpleResolution.lean](SimpleResolution.lean) applies that construction to the simple module.
+
+[ExtQuiver.lean](ExtQuiver.lean) transfers the resolutions through reflection and uses `ProjectiveResolution.isoExt` to show that nonzero Ext¹ forces a strict increase in the reflected vertex rank. A maximal rank in any proposed finite cycle yields a contradiction, proving the exact acyclicity hypothesis in the registered statement.
