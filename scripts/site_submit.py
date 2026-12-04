@@ -93,7 +93,7 @@ def outcome(answer, paths):
 
     taken: a live receipt, or the site already holds these bytes for us or on main.
     waiting: identical to someone else's receipt that is still queued; it is ours if theirs is rejected.
-    by_pull_request: everything the site did not answer for. In shadow mode that is every file.
+    by_pull_request: explicit rejections and shadow receipts. The reply must cover every path.
     """
     live = answer.get('mode') == 'live'
     receipts = {r['path']: r['seq'] for r in answer.get('receipts', [])}
@@ -109,7 +109,7 @@ def outcome(answer, paths):
             waiting[path] = refusal.get('receipt', '')
         else:
             rest[path] = (f'receipt {receipts[path]} in shadow mode' if path in receipts
-                          else refusal.get('reason', 'no answer for this file'))
+                          else refusal['reason'])
     return taken, waiting, rest, live
 
 
@@ -129,6 +129,7 @@ def post(request):
                     and answer.get('mode') in ('live', 'shadow')
                     and all(isinstance(answer.get(key, []), list)
                             and all(isinstance(item, dict) and fields <= item.keys()
+                                    and isinstance(item['path'], str)
                                     for item in answer.get(key, []))
                             for key, fields in (('receipts', {'path', 'seq'}), ('rejected', {'path'})))):
                 return answer, ''
@@ -185,6 +186,13 @@ def send_body(nonce, handle, texts, body):
         request.write_bytes(body)
         pending = write_pending(nonce, handle, texts)
         answer, detail = post(request)
+    if answer is not None:
+        receipts = answer.get('receipts', [])
+        rejected = answer.get('rejected', [])
+        answered = [item['path'] for item in receipts + rejected]
+        if (len(answered) != len(texts) or set(answered) != texts.keys()
+                or any(not item.get('reason') for item in rejected)):
+            answer, detail = None, 'incomplete or inconsistent per-file response'
     if answer is None:
         print(f'site_submit: submission outcome uncertain ({detail}).')
         log_uncertain(handle, texts, detail)

@@ -104,6 +104,22 @@ class Post(unittest.TestCase):
                 self.assertEqual(site_submit.send_body('cd' * 16, 'OWNER', texts, b'body'), 11)
                 post.assert_not_called()
 
+    def test_incomplete_or_conflicting_reply_keeps_attempt_pending(self):
+        path = 'proofs/mo-1.lean'
+        missing = 'proofs/mo-2.lean'
+        texts = {path: PROOF.decode(), missing: PROOF.decode()}
+        receipt = dict(path=path, seq=42)
+        for rejected in ([], [dict(path=path, reason='not_utf8')], [dict(path=missing)]):
+            response = dict(ok=True, mode='live', receipts=[receipt], rejected=rejected)
+            with self.subTest(rejected=rejected), tempfile.TemporaryDirectory() as folder:
+                with patch('site_submit.PENDING', Path(folder)), patch('site_submit.LOG', Path(folder)/'receipts.tsv'), \
+                        patch('site_submit.post', return_value=(response, '')) as post, patch('builtins.print') as report:
+                    self.assertEqual(site_submit.send_body('ab' * 16, 'owner', texts, b'body'), 11)
+                    self.assertEqual(site_submit.send_body('cd' * 16, 'owner', texts, b'body'), 11)
+                    self.assertEqual(post.call_count, 1)
+                    self.assertEqual(len(site_submit.pending_attempts()), 1)
+                    self.assertFalse(any('PULL REQUEST' in call.args[0] for call in report.call_args_list))
+
     def test_success_records_receipt_and_clears_pending_attempt(self):
         path = 'proofs/mo-1.lean'
         response = dict(ok=True, mode='live', submission='s1', receipts=[dict(path=path, seq=42)])
@@ -154,7 +170,7 @@ class AccountStatus(unittest.TestCase):
 
 
 class Outcome(unittest.TestCase):
-    PATHS = ['proofs/a.lean', 'proofs/b.lean', 'proofs/c.lean', 'proofs/d.lean', 'proofs/e.lean']
+    PATHS = ['proofs/a.lean', 'proofs/b.lean', 'proofs/c.lean', 'proofs/d.lean']
 
     def test_a_live_answer_is_sorted_into_taken_waiting_and_pull_request(self):
         answer = dict(ok=True, mode='live', submission='s1', receipts=[dict(path='proofs/a.lean', seq=21000)], rejected=[
@@ -165,7 +181,7 @@ class Outcome(unittest.TestCase):
         self.assertTrue(live)
         self.assertEqual(taken, {'proofs/a.lean': 'receipt 21000', 'proofs/b.lean': 'already_received (receipt 20999)'})
         self.assertEqual(waiting, {'proofs/c.lean': 20337})
-        self.assertEqual(rest, {'proofs/d.lean': 'not_utf8', 'proofs/e.lean': 'no answer for this file'})
+        self.assertEqual(rest, {'proofs/d.lean': 'not_utf8'})
 
     def test_a_shadow_receipt_takes_nothing(self):
         answer = dict(ok=True, mode='shadow', submission='s1', receipts=[dict(path='proofs/a.lean', seq=5)])
