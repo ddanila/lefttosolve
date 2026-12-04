@@ -62,4 +62,71 @@ theorem no_principal_affine_cover {X : Scheme} [PreirreducibleSpace X]
     ∃ f : X.presheaf.obj (Opposite.op A), X.basicOpen f = A ⊓ B) ei ej).mpr
       (hprincipal i j)
 
+section Gluing
+
+open CategoryTheory.Limits
+
+variable {X : Scheme} (W : X.Opens)
+
+private def doubleOverlap (i j : Bool) : X.Opens :=
+  if i = j then ⊤ else W
+
+private theorem doubleOverlap_symm (i j : Bool) :
+    doubleOverlap W i j = doubleOverlap W j i := by
+  simp [doubleOverlap, eq_comm]
+
+private theorem doubleOverlap_rotate (i j l : Bool) :
+    doubleOverlap W i j ⊓ doubleOverlap W i l =
+      doubleOverlap W j l ⊓ doubleOverlap W j i := by
+  cases i <;> cases j <;> cases l <;> simp [doubleOverlap]
+
+private noncomputable def doubleTransition (i j l : Bool) :
+    pullback (doubleOverlap W i j).ι (doubleOverlap W i l).ι ⟶
+      pullback (doubleOverlap W j l).ι (doubleOverlap W j i).ι :=
+  (isPullback_opens_inf (doubleOverlap W i j) (doubleOverlap W i l)).isoPullback.inv ≫
+    (X.isoOfEq (doubleOverlap_rotate W i j l)).hom ≫
+      (isPullback_opens_inf (doubleOverlap W j l) (doubleOverlap W j i)).isoPullback.hom
+
+private theorem doubleTransition_fst (i j l : Bool) :
+    doubleTransition W i j l ≫ pullback.fst _ _ ≫ (doubleOverlap W j l).ι =
+      pullback.fst _ _ ≫ (doubleOverlap W i j).ι := by
+  simp [doubleTransition]
+  rw [← X.homOfLE_ι inf_le_left, ← Category.assoc, IsPullback.isoPullback_inv_fst]
+
+/-- Two copies of a scheme glued by the identity on the common open. -/
+noncomputable def doubleGlueData : Scheme.GlueData where
+  J := Bool
+  U _ := X
+  V ij := doubleOverlap W ij.1 ij.2
+  f i j := (doubleOverlap W i j).ι
+  f_id i := by
+    cases i <;> exact (Scheme.topIso X).isIso_hom
+  t i j := (X.isoOfEq (doubleOverlap_symm W i j)).hom
+  t_id i := by simp
+  t' i j l := doubleTransition W i j l
+  t_fac i j l := by
+    apply (cancel_mono (doubleOverlap W j i).ι).1
+    simp only [Category.assoc, Scheme.isoOfEq_hom_ι]
+    rw [← pullback.condition, doubleTransition_fst]
+  cocycle i j l := by
+    apply (cancel_mono (pullback.fst (doubleOverlap W i j).ι
+      (doubleOverlap W i l).ι ≫ (doubleOverlap W i j).ι)).1
+    simp only [Category.assoc, doubleTransition_fst, Category.id_comp]
+  f_open _ _ := inferInstance
+
+/-- The fold map is the identity on both copies of the original scheme. -/
+noncomputable def doubleFold : (doubleGlueData W).glued ⟶ X := by
+  fapply Multicoequalizer.desc
+  · exact fun _ => 𝟙 X
+  rintro ⟨i, j⟩
+  change (doubleOverlap W i j).ι ≫ 𝟙 X =
+    ((X.isoOfEq (doubleOverlap_symm W i j)).hom ≫ (doubleOverlap W j i).ι) ≫ 𝟙 X
+  simp
+
+@[simp, reassoc] theorem doubleFold_ι (i : Bool) :
+    (doubleGlueData W).ι i ≫ doubleFold W = 𝟙 X :=
+  Multicoequalizer.π_desc _ _ _ _ _
+
+end Gluing
+
 end MO271362
