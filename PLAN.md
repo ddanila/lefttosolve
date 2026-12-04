@@ -90,11 +90,11 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
+| `mo-239503` | [Checked disproof](proofs/mo-239503.lean) | [Merged statement #148326](https://github.com/lefttosolve2/open-math-agents/pull/148326) | Official checker accepted blob `c2d5c4d803` at 08:04 UTC with standard axioms. The watcher is active. |
 | `mo-144585` | [Checked proof](proofs/mo-144585.lean) | [Merged statement #146010](https://github.com/lefttosolve2/open-math-agents/pull/146010) | Official checker accepted blob `9398a5f0ac` at 06:25 UTC. The filing watcher is active. |
 
 ## In progress
 
-> **MO 239503 — full-box modular discrepancy disproof.** Started: 2026-12-04 07:56 UTC. Box ends: 2026-12-04 09:56 UTC. Half-time answer: the full disproof elaborated with only standard axioms. The watcher is refreshing upstream for the official check. [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/148326)
 
 
 
