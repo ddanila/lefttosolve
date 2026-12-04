@@ -419,6 +419,18 @@ theorem polygon_edge_endpoints {V : Type*} {G : SimpleGraph V} {F : Polygon G}
   · exact ⟨⟨i, h.1⟩, ⟨nextIndex i, h.2⟩⟩
   · exact ⟨⟨nextIndex i, h.2⟩, ⟨i, h.1⟩⟩
 
+theorem polygon_detour {V : Type*} {G : SimpleGraph V} {v : V}
+    {x y : {w : V // w ≠ v}} (F : Polygon G)
+    (hx : UsesEdge F v x.val) (hy : UsesEdge F v y.val) :
+    (G.induce {w | w ≠ v}).Reachable x y := by
+  obtain ⟨⟨j, hj⟩, ⟨l, hl⟩⟩ := polygon_edge_endpoints hx
+  obtain ⟨m, hm⟩ := (polygon_edge_endpoints hy).2
+  have hlj : l ≠ j := fun h => x.property ((h ▸ hl).symm.trans hj)
+  have hmj : m ≠ j := fun h => y.property ((h ▸ hm).symm.trans hj)
+  have p := polygon_reachable_without_vertex F j l m hlj hmj
+  cases hj
+  simpa only [hl, hm, Subtype.coe_eta] using p
+
 theorem polygon_data_connected_without_vertex {V : Type*} {G : SimpleGraph V}
     (hG : HasPolygonData G) (v : V) :
     (G.induce {w | w ≠ v}).Connected := by
@@ -444,13 +456,7 @@ theorem polygon_data_connected_without_vertex {V : Type*} {G : SimpleGraph V}
       (h : ∃ i : Fin k, UsesEdge (F i) v u.val ∧ UsesEdge (F i) v w.val) :
       (G.induce {z | z ≠ v}).Reachable (lift u) (lift w) := by
     obtain ⟨i, hu, hw⟩ := h
-    obtain ⟨⟨j, hj⟩, ⟨l, hl⟩⟩ := polygon_edge_endpoints hu
-    obtain ⟨m, hm⟩ := (polygon_edge_endpoints hw).2
-    have hlj : l ≠ j := fun h => u.property.ne (hj.symm.trans (h ▸ hl))
-    have hmj : m ≠ j := fun h => w.property.ne (hj.symm.trans (h ▸ hm))
-    have p := polygon_reachable_without_vertex (F i) j l m hlj hmj
-    cases hj
-    simpa [lift, hl, hm] using p
+    exact polygon_detour (F i) hu hw
   have paths {u w : {z : V // G.Adj v z}}
       (p : Relation.ReflTransGen (fun u w : {z : V // G.Adj v z} =>
         u ≠ w ∧ ∃ i : Fin k, UsesEdge (F i) v u.val ∧ UsesEdge (F i) v w.val) u w) :
@@ -866,5 +872,33 @@ theorem realizes_three_polygon_data {V : Type*} (G : SimpleGraph V)
       · change UsesEdge (F (idx i)) v b.val
         rw [hi]
         exact (hF j _ _).mpr ⟨b.property.ne, g, hg, hvg, hbg, hgq⟩
+
+theorem skeleton_connected_without_vertex {V : Type*} (G : SimpleGraph V)
+    {d : ℕ} (hd : 2 ≤ d) (hreal : Realizes G d) (v : V) :
+    (G.induce {w | w ≠ v}).Connected := by
+  have hc := skeleton_connected G hd hreal
+  obtain ⟨a, _, ha, _, _⟩ := skeleton_two_neighbors G hd hreal v
+  obtain ⟨P, _, _, _, _, r, e, hp, hadj, hu⟩ := hreal
+  have hu' (f g : P) (hf : r f = 2) (hg : r g = 2)
+      (h : ∀ w : P, r w = 1 → (w ≤ f ↔ w ≤ g)) : f = g :=
+    hu f g hf hg (fun w => h (e w).val (e w).property)
+  apply connected_induce_ne_of_neighbors G hc ha
+  intro x y hx hy
+  let N := {w : V // G.Adj v w}
+  let keep (w : N) : {w : V // w ≠ v} := ⟨w.val, w.property.ne.symm⟩
+  have lift {u w : N} (path : Relation.ReflTransGen (fun u w : N =>
+      ∃ q f g : P, r q = 3 ∧ r f = 2 ∧ r g = 2 ∧
+        (e v).val ≤ f ∧ (e u.val).val ≤ f ∧ f ≤ q ∧
+        (e v).val ≤ g ∧ (e w.val).val ≤ g ∧ g ≤ q) u w) :
+      (G.induce {w | w ≠ v}).Reachable (keep u) (keep w) := by
+    induction path with
+    | refl => exact SimpleGraph.Reachable.rfl
+    | @tail a b _ hab ih =>
+      obtain ⟨q, f, g, hq, hf, hg, hvf, haf, hfq, hvg, hbg, hgq⟩ := hab
+      obtain ⟨F, hF⟩ := face_polygon_on_skeleton G hp e hadj hu' hq
+      exact ih.trans (polygon_detour F
+        ((hF v a.val).mpr ⟨a.property.ne, f, hf, hvf, haf, hfq⟩)
+        ((hF v b.val).mpr ⟨b.property.ne, g, hg, hvg, hbg, hgq⟩))
+  exact lift (skeleton_neighbor_link G hp hd e hadj v ⟨x.val, hx⟩ ⟨y.val, hy⟩)
 
 end PolytopeSkeleton
