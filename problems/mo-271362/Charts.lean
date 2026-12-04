@@ -380,6 +380,60 @@ theorem restriction_isIso (r : Quadric k)
   change IsIso (Spec.map g)
   infer_instance
 
+open AlgebraicGeometry CategoryTheory in
+private theorem affineOpen_of_restrict_isIso {X Y : Scheme} [IsAffine X]
+    (f : X ⟶ Y) {ι : Type*} (U : ι → Y.Opens)
+    (hcharts : ∀ i, IsIso (f ∣_ U i)) (hcover : (⨆ i, f ⁻¹ᵁ U i) = ⊤) :
+    IsAffineOpen (⨆ i, U i) := by
+  have hsub : Set.range f ⊆ (⨆ i, U i : Y.Opens) := by
+    rintro _ ⟨x, rfl⟩
+    change x ∈ f ⁻¹ᵁ (⨆ i, U i)
+    rw [f.preimage_iSup, hcover]
+    trivial
+  have hopen : IsOpenImmersion f := by
+    apply IsZariskiLocalAtTarget.of_range_subset_iSup U hsub
+    intro i
+    have := hcharts i
+    infer_instance
+  have hrange : f.opensRange = ⨆ i, U i := by
+    apply le_antisymm
+    · exact hsub
+    apply iSup_le
+    intro i
+    have hi := hcharts i
+    rw [← Scheme.Opens.opensRange_ι (U i),
+      ← Scheme.Hom.opensRange_comp_of_isIso (f ∣_ U i)]
+    change Set.range (f ∣_ U i ≫ (U i).ι) ⊆ Set.range f
+    rw [morphismRestrict_ι]
+    rintro _ ⟨x, rfl⟩
+    exact ⟨(f ⁻¹ᵁ U i).ι x, rfl⟩
+  rw [← hrange]
+  exact isAffineOpen_opensRange f
+
+open AlgebraicGeometry CategoryTheory in
+theorem overlap_isAffine :
+    IsAffineOpen (PrimeSpectrum.basicOpen (quadricChartB k) ⊔
+      PrimeSpectrum.basicOpen (quadricChartA k) :
+      (Spec (CommRingCat.of (Quadric k))).Opens) := by
+  let f := Spec.map (CommRingCat.ofHom (quadricToNormalized k).toRingHom)
+  let r (i : Bool) : Quadric k := if i then quadricChartB k else quadricChartA k
+  let U (i : Bool) : (Spec (CommRingCat.of (Quadric k))).Opens := PrimeSpectrum.basicOpen (r i)
+  have hcharts (i : Bool) : IsIso (f ∣_ U i) := by
+    cases i
+    · obtain ⟨ψ, hψ⟩ := factor_on_chartA k
+      exact restriction_isIso k _ ψ hψ
+    · obtain ⟨ψ, hψ⟩ := factor_on_chartB k
+      exact restriction_isIso k _ ψ hψ
+  have hcover : (⨆ i, f ⁻¹ᵁ U i) = ⊤ := by
+    simp only [U]
+    apply PrimeSpectrum.iSup_basicOpen_eq_top_iff.mpr
+    convert normalized_chart_cover k using 1
+    ext x
+    simp [r]
+  have ha := affineOpen_of_restrict_isIso f U hcharts hcover
+  rw [iSup_bool_eq] at ha
+  simpa [U, r] using ha
+
 end CoordinateRings
 
 end MO271362
