@@ -1191,3 +1191,125 @@ theorem value_sampleDetTable (n t : ℕ) (rows : List (List ℕ)) :
   simp [List.getD]
 
 end CoxeterQuiver
+
+namespace CoxeterQuiver
+
+private theorem primrec_minorLookup : Primrec₂ minorLookup := by
+  let Params := List ℕ × MinorTable
+  have index : Primrec (fun p : Params => p.2.findIdx (fun q => q.1 == p.1)) := by
+    have key : Primrec (fun p : Params × (List ℕ × IntegerPair) => p.2.1) :=
+      Primrec.fst.comp Primrec.snd
+    have sought : Primrec (fun p : Params × (List ℕ × IntegerPair) => p.1.1) :=
+      Primrec.fst.comp Primrec.fst
+    have equal : Primrec₂ (fun (p : Params) (q : List ℕ × IntegerPair) => q.1 == p.1) :=
+      (Primrec.beq.comp key sought).to₂.of_eq fun p q => by
+        apply Bool.eq_iff_iff.mpr
+        simp
+    exact Primrec.list_findIdx Primrec.snd equal
+  have read : Primrec (fun p : Params => p.2[p.2.findIdx (fun q => q.1 == p.1)]?) :=
+    Primrec.list_getElem?.comp Primrec.snd index
+  unfold Primrec₂ minorLookup
+  rw [show (fun p : Params => ((p.2.find? fun q => q.1 == p.1).map Prod.snd).getD (0, 0)) =
+    (fun p : Params => (p.2[p.2.findIdx (fun q => q.1 == p.1)]?.map Prod.snd).getD (0, 0)) by
+      funext p
+      rw [List.find?_eq_getElem?_findIdx]]
+  exact Primrec.option_getD.comp ((Primrec.option_map₁ Primrec.snd).comp read)
+    (Primrec.const (0, 0))
+
+private theorem primrec_eraseColumn : Primrec₂ (List.eraseIdx : List ℕ → ℕ → List ℕ) := by
+  exact (Primrec.list_append.comp (Primrec.list_take.comp Primrec.snd Primrec.fst)
+    (Primrec.list_drop.comp (Primrec.succ.comp Primrec.snd) Primrec.fst)).to₂.of_eq
+    (fun l i => (List.eraseIdx_eq_take_drop_succ l i).symm)
+
+private theorem primrec_cofactorSign : Primrec₂ cofactorSign := by
+  unfold Primrec₂ cofactorSign
+  exact Primrec.ite (Primrec.eq.comp (Primrec.nat_mod.comp Primrec.fst (Primrec.const 2))
+    (Primrec.const 0)) Primrec.snd (IntegerPair.primrec_neg.comp Primrec.snd)
+
+private theorem primrec_sumRangePairs {α : Type} [Primcodable α]
+    {n : α → ℕ} {f : α → ℕ → IntegerPair} (hn : Primrec n) (hf : Primrec₂ f) :
+    Primrec (fun a => sumRangePairs (n a) (f a)) := by
+  unfold sumRangePairs
+  refine Primrec.list_foldr (h := fun a (s : ℕ × IntegerPair) => IntegerPair.add (f a s.1) s.2)
+    (Primrec.list_range.comp hn) (Primrec.const (0, 0)) ?_
+  exact (IntegerPair.primrec_add.comp (hf.comp Primrec.fst (Primrec.fst.comp Primrec.snd))
+    (Primrec.snd.comp Primrec.snd)).to₂
+
+private abbrev MinorArgs := ℕ × ℕ × ℕ × List (List ℕ) × MinorTable × List ℕ
+
+private theorem primrec_minorStep :
+    Primrec (fun p : MinorArgs => minorStep p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2) := by
+  let n : Primrec (fun p : MinorArgs => p.1) := Primrec.fst
+  let t : Primrec (fun p : MinorArgs => p.2.1) := Primrec.fst.comp Primrec.snd
+  let k : Primrec (fun p : MinorArgs => p.2.2.1) :=
+    Primrec.fst.comp (Primrec.snd.comp Primrec.snd)
+  let rest : Primrec (fun p : MinorArgs => p.2.2.2) :=
+    Primrec.snd.comp (Primrec.snd.comp Primrec.snd)
+  let rows : Primrec (fun p : MinorArgs => p.2.2.2.1) := Primrec.fst.comp rest
+  let prev : Primrec (fun p : MinorArgs => p.2.2.2.2.1) :=
+    Primrec.fst.comp (Primrec.snd.comp rest)
+  let cols : Primrec (fun p : MinorArgs => p.2.2.2.2.2) :=
+    Primrec.snd.comp (Primrec.snd.comp rest)
+  have size := Primrec.succ.comp k
+  unfold minorStep
+  apply primrec_sumRangePairs size
+  unfold Primrec₂
+  have row := (Primrec.nat_sub.comp n size).comp
+    (Primrec.fst : Primrec (Prod.fst : MinorArgs × ℕ → MinorArgs))
+  have col := (Primrec.list_getD 0).comp (cols.comp Primrec.fst) Primrec.snd
+  have arg := (n.comp Primrec.fst).pair
+    ((t.comp Primrec.fst).pair ((rows.comp Primrec.fst).pair (row.pair col)))
+  have entry := Primrec.comp primrec_sampleEntry arg
+  have minor := primrec_minorLookup.comp
+    (primrec_eraseColumn.comp (cols.comp Primrec.fst) Primrec.snd) (prev.comp Primrec.fst)
+  exact primrec_cofactorSign.comp Primrec.snd (IntegerPair.primrec_mul.comp entry minor)
+
+private abbrev MinorStageArgs := (ℕ × ℕ × List (List ℕ)) × ℕ × MinorTable
+
+private def minorStage (p : MinorStageArgs) : MinorTable :=
+  (List.range p.1.1).sublists'.map fun columns =>
+    (columns, minorStep p.1.1 p.1.2.1 p.2.1 p.1.2.2 p.2.2 columns)
+
+private theorem primrec_minorStage : Primrec minorStage := by
+  have n : Primrec (fun p : MinorStageArgs => p.1.1) := Primrec.fst.comp Primrec.fst
+  unfold minorStage
+  apply Primrec.list_map (primrec_sublists.comp (Primrec.list_range.comp n))
+  unfold Primrec₂
+  let Context := MinorStageArgs × List ℕ
+  let params : Primrec (fun p : Context => p.1.1) := Primrec.fst.comp Primrec.fst
+  let stage : Primrec (fun p : Context => p.1.2) := Primrec.snd.comp Primrec.fst
+  have args : Primrec (fun p : Context => (p.1.1.1, p.1.1.2.1, p.1.2.1, p.1.1.2.2, p.1.2.2, p.2)) :=
+    (Primrec.fst.comp params).pair
+      ((Primrec.fst.comp (Primrec.snd.comp params)).pair
+        ((Primrec.fst.comp stage).pair
+          ((Primrec.snd.comp (Primrec.snd.comp params)).pair
+            ((Primrec.snd.comp stage).pair Primrec.snd))))
+  have result := Primrec.comp primrec_minorStep args
+  exact Primrec.snd.pair result
+
+theorem primrec_sampleDetTable :
+    Primrec (fun p : ℕ × ℕ × List (List ℕ) => sampleDetTable p.1 p.2.1 p.2.2) := by
+  let Params := ℕ × ℕ × List (List ℕ)
+  let table : Params → MinorTable := fun p =>
+    p.1.rec (motive := fun _ => MinorTable) [([], (1, 0))]
+      (fun k prev => minorStage (p, k, prev))
+  have step : Primrec₂ (fun (p : Params) (s : ℕ × MinorTable) => minorStage (p, s)) :=
+    primrec_minorStage
+  have htable : Primrec table := Primrec.nat_rec' Primrec.fst (Primrec.const _) step
+  have lookup := primrec_minorLookup.comp (Primrec.list_range.comp (Primrec.fst :
+    Primrec (Prod.fst : Params → ℕ))) htable
+  apply lookup.of_eq
+  intro p
+  have h (k : ℕ) :
+      k.rec (motive := fun _ => MinorTable) [([], (1, 0))]
+        (fun k prev => minorStage (p, k, prev)) = minorTable p.1 p.2.1 p.2.2 k := by
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+        change minorStage (p, k, _) = _
+        rw [ih]
+        rfl
+  change minorLookup (List.range p.1) (table p) = _
+  rw [sampleDetTable, show table p = minorTable p.1 p.2.1 p.2.2 p.1 from h p.1]
+
+end CoxeterQuiver
