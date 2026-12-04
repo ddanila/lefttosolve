@@ -1,0 +1,9 @@
+# MO 314793
+
+The merged statement is Git blob `62fe3a43532ee92edef5afb5819a4da75a33511c`. At upstream `ae4c5c429c9d78065117a2c528d61473bf527bd8` the proof path was absent. The all-state search found only [merged statement #159063](https://github.com/lefttosolve2/open-math-agents/pull/159063), the site had no exact-path receipt, and the settlement directory had no match. The [desk derivation](https://lefttosolve.com/api/desk/board?problem=mo-314793) gives the exponential-mixture route. The desk team was empty at screening. The [source question](https://mathoverflow.net/questions/314793/random-walk-and-comparing-sums-of-exponential-random-variables) had no answers.
+
+For `1/2 < p < 1`, set `q=1−p` and use the statement's endpoints `a,b`. The Laplace transform for a single hitting time is the Catalan sum and equals the Stieltjes transform of `d(x)=√((b−x)(x−a))/(2πq)` on `[a,b]`. Hence the hitting time is a mixture of exponentials with mixing density `d(x)/x`, total mass one, and mean rate `p`. Averaging the transform at `x/v` under that density and substituting `x=a+(b−a)t` gives the statement's Lauricella formula. Numerical integration and an independently evaluated binomial-Catalan sum agreed at nine parameter pairs, within `7.1e−8` at a cutoff of 250 terms per index.
+
+The pinned library supplies the formal Catalan generating-function identity, beta integrals, and factorial recurrences. The proof still needs the passage to real sums and the interchange between the original binomial tail sum and the mixture integral.
+
+[Series.lean](Series.lean) proves the endpoint case `p=1` and summability of the hitting-time masses throughout the claimed range. The bound is `hitMass p i ≤ p (4p(1−p))^i`. Lean checked the file against the exact upstream statement imported as its own module. The next local step is to identify the summable Catalan transform with the smaller root of its quadratic equation, using a uniform upper bound for the partial sums.

@@ -114,7 +114,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-No proof implementation currently in progress.
+**MO 314793 — formalize the exponential-clock race.** Started: 2026-12-04 20:13 UTC. Box ends: 2026-12-05 20:13 UTC. Statement blob `62fe3a4353` verified at upstream `ae4c5c429c`; no landed proof, competing proof PR, pending site receipt, or settlement match. [Notes](problems/mo-314793/README.md)
 
 Use this form for the one problem in progress:
 
