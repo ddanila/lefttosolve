@@ -400,14 +400,27 @@ def background_filing(info, locally_checked=False):
     )
 
 
+def checked_entries(text):
+    return re.findall(r'^\| *`?([\w.-]+)`? *\|([^\n]*)',
+                      section(text, 'Checked, not filed'), re.M)
+
+
 def checked_rows(text):
-    return re.findall(r'^\| *`?([\w.-]+)`? *\|', section(text, 'Checked, not filed'), re.M)
+    return [name for name, _ in checked_entries(text)]
 
 
-def unfiled_actions(text, pending_paths=(), site_retry=None):
+def unfiled_actions(text, pending_paths=(), site_retry=None, at=None):
     """Actions for checked submissions awaiting a verified filing."""
+    at = at or dt.datetime.now(dt.timezone.utc)
     actions = []
-    for name in checked_rows(text):
+    for name, row in checked_entries(text):
+        retry = re.search(r'Next check at (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) UTC\b', row)
+        retry_at = None
+        if retry:
+            try:
+                retry_at = dt.datetime.fromisoformat(retry[1]).replace(tzinfo=dt.timezone.utc)
+            except ValueError:
+                pass
         for kind, directory in (('proof', 'proofs'), ('reduction', 'reductions')):
             path = Path(directory) / f'{name}.lean'
             if path.as_posix() not in pending_paths and (ROOT / path).is_file():
@@ -428,6 +441,10 @@ def unfiled_actions(text, pending_paths=(), site_retry=None):
                     detail = (f'The watcher stopped while verifying {candidate}. Confirm the PR head and file'
                               if candidate else
                               'The watcher stopped during submission. Verify the fork branch and search for the PR before restarting')
+                elif retry_at and at < retry_at:
+                    label = 'FILING DEFERRED'
+                    detail = (f'Its {kind} is checked. Next upstream check at {retry[1]} UTC. '
+                              'Continue independent work while the check is deferred')
                 elif site_retry:
                     label = 'FILING DEFERRED'
                     detail = (f'Its {kind} is checked. Site POSTs can resume at {site_retry}. '
@@ -482,9 +499,16 @@ def plan_actions(at):
     pending_paths = {path for _, record in attempts for path in record['blobs']}
     site = [f'SITE {attempt}: verify @{record["handle"]} receipt for {path} (blob {blob})'
             for attempt, record in attempts for path, blob in record['blobs'].items()]
-    return (site + unfiled_actions(text, pending_paths, site_post_cooldown(at))
+    return (site + unfiled_actions(text, pending_paths, site_post_cooldown(at), at=at)
             + staged_actions(text, pending_paths)
             + box_actions(text, at) + parked_actions(text) + unboxed_actions(text, recent_work()))
+
+
+def separate_deferred(actions):
+    immediate, deferred = [], []
+    for action in actions:
+        (deferred if action.startswith('FILING DEFERRED ') else immediate).append(action)
+    return immediate, deferred
 
 
 def find_rivals(pr, others, me):
@@ -680,7 +704,7 @@ def collect():
     data['queue_throttled'] = SCAN_THROTTLED.is_set()
     data['watchers'] = watcher_statuses(at)
     data['do_now'] = do_now(data['open'], health, {w['id'] for w in data['watchers'] if w['running']})
-    local = plan_actions(at)
+    local, data['deferred_filings'] = separate_deferred(plan_actions(at))
     filing = [action for action in local if action.startswith('FILE NOW')]
     data['do_now'] = filing+data['do_now']+[action for action in local if action not in filing]
     return data
@@ -741,6 +765,8 @@ def show(data, todo_only=False):
     if rival_warnings:
         print('PR QUEUE: rival search unavailable for '+', '.join(f'#{number}' for number in rival_warnings)+'.')
     show_background(data.get('watchers', []))
+    for filing in data.get('deferred_filings', []):
+        print(filing)
     actions = data.get('do_now', [])
     if actions:
         print(f'DO NOW ({len(actions)}): handle actionable items first')
@@ -928,16 +954,16 @@ if __name__ == '__main__':
         sys.exit(0)
 
     at = dt.datetime.now(dt.timezone.utc)
-    actions = plan_actions(at)
+    actions, deferred = separate_deferred(plan_actions(at))
     if not options.json:
-        for action in actions:
+        for action in actions + deferred:
             print(f'LOCAL CHECK: {action}', flush=True)
     if options.local_only:
         cooldown = queue_cooldown()
         site_retry = site_post_cooldown(at)
         watchers = watcher_statuses(at)
         if options.json:
-            print(json.dumps(dict(do_now=actions, watchers=watchers, queue_cooldown=cooldown,
+            print(json.dumps(dict(do_now=actions, watchers=watchers, queue_cooldown=cooldown, deferred_filings=deferred,
                                   site_post_retry_utc=site_retry), indent=2))
         else:
             if not actions:
@@ -954,7 +980,7 @@ if __name__ == '__main__':
         watchers = watcher_statuses(at)
         if options.json:
             print(json.dumps(dict(open_reachable=False, queue_timed_out=queue_error == 'timed out',
-                                  queue_error=queue_error, do_now=actions,
+                                  queue_error=queue_error, do_now=actions, deferred_filings=deferred,
                                   watchers=watchers), indent=2))
         else:
             print(f'PR QUEUE: scan {queue_error}. Use the local plan and retry the queue check later.')

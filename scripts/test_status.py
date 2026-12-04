@@ -286,6 +286,18 @@ class Unfiled(unittest.TestCase):
             self.assertIn(retry, deferred)
             self.assertNotIn('scripts/site_submit.py', deferred)
 
+    def test_dated_plan_handoff_defers_filing_until_due(self):
+        proof = sorted(status.ROOT.glob('proofs/*.lean'))[0].stem
+        text = plan()+f'\n## Checked, not filed\n\n| `{proof}` | Next check at 2026-12-02 14:01 UTC. |\n'
+        with patch.object(status, 'read_watcher', return_value=({}, False)):
+            [deferred] = status.unfiled_actions(text, at=NOON)
+            self.assertTrue(deferred.startswith(f'FILING DEFERRED {proof}'))
+            self.assertIn('14:01 UTC', deferred)
+            self.assertNotIn('scripts/site_submit.py', deferred)
+            self.assertEqual(status.separate_deferred([deferred]), ([], [deferred]))
+            [due] = status.unfiled_actions(text, at=NOON + dt.timedelta(minutes=1))
+            self.assertTrue(due.startswith(f'FILE NOW {proof}'))
+
     def test_pending_site_attempt_replaces_filing_prompt_for_its_path(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

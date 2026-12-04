@@ -122,7 +122,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## Checked, not filed
 
-For a deferred filing, record the owner, the site attempt and exact path/blob or the GitHub fork branch and head, the last verified result, and the next check in UTC. Update the same row as evidence changes.
+For a deferred filing, record the owner, the site attempt and exact path/blob or the GitHub fork branch and head, the last verified result, and the next check in UTC. Write the deadline as “Next check at YYYY-MM-DD HH:MM UTC” so the status report can show when filing is due. Update the same row as evidence changes.
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
