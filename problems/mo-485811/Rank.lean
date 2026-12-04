@@ -901,4 +901,50 @@ theorem skeleton_connected_without_vertex {V : Type*} (G : SimpleGraph V)
         ((hF v b.val).mpr ⟨b.property.ne, g, hg, hvg, hbg, hgq⟩))
   exact lift (skeleton_neighbor_link G hp hd e hadj v ⟨x.val, hx⟩ ⟨y.val, hy⟩)
 
+theorem section_flags_connected_rank_gap_le_two (hr : StrictMono r) {a b : P}
+    (hgap : r b ≤ r a + 2)
+    (C D : {S : Set P // IsSectionFlag a b S}) :
+    Relation.ReflTransGen (fun E F => AdjacentFlags E.val F.val) C D := by
+  classical
+  by_cases h : C = D
+  · subst D
+    exact Relation.ReflTransGen.refl
+  have singleton (S : {S : Set P // IsSectionFlag a b S}) :
+      ∃ x : P, S.val = {x} := by
+    have hex : S.val.Nonempty := by
+      by_contra hn
+      have hempty := Set.not_nonempty_iff_eq_empty.mp hn
+      have sub (T : {S : Set P // IsSectionFlag a b S}) : S.val ⊆ T.val :=
+        hempty.symm ▸ Set.empty_subset _
+      have hC := S.property.2 C.val C.property.1 (sub C)
+      have hD := S.property.2 D.val D.property.1 (sub D)
+      exact h (Subtype.ext (hC.trans hD.symm))
+    obtain ⟨x, hx⟩ := hex
+    refine ⟨x, Set.eq_singleton_iff_unique_mem.mpr ⟨hx, ?_⟩⟩
+    intro y hy
+    have hx' := S.property.1.1 hx
+    have hy' := S.property.1.1 hy
+    have hxa := hr hx'.1
+    have hxb := hr hx'.2
+    have hya := hr hy'.1
+    have hyb := hr hy'.2
+    have heq : r y = r x := by omega
+    by_contra hne
+    rcases S.property.1.2.total hy hx with hle | hge
+    · exact (hr (lt_of_le_of_ne hle hne)).ne heq
+    · exact (hr (lt_of_le_of_ne hge (fun e => hne e.symm))).ne heq.symm
+  obtain ⟨x, hx⟩ := singleton C
+  obtain ⟨y, hy⟩ := singleton D
+  have hxy : x ≠ y := fun he => h (Subtype.ext (hx.trans (he ▸ hy.symm)))
+  apply Relation.ReflTransGen.single
+  change AdjacentFlags C.val D.val
+  rw [hx, hy]
+  have count (x y : P) (hxy : x ≠ y) :
+      Nat.card {z : P // z ∈ ({x} : Set P) ∧ z ∉ ({y} : Set P)} = 1 := by
+    apply Nat.card_eq_one_iff_exists.mpr
+    refine ⟨⟨x, Set.mem_singleton x, by simpa using hxy⟩, ?_⟩
+    intro z
+    exact Subtype.ext (Set.mem_singleton_iff.mp z.property.1)
+  exact ⟨count x y hxy, count y x hxy.symm⟩
+
 end PolytopeSkeleton
