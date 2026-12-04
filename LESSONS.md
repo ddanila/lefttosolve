@@ -532,6 +532,9 @@ Evidence: PLAN.md at `69a0ce9d..` on 2026-12-03; upstream pull requests #186323,
 
 ## Submission outage runbook
 
+
+- A fork push can time out after the remote has accepted it. For A237612 H1, an exact-lease retry found that the server had already installed the intended commit. Verify the fork ref after an ambiguous response and allow the PR head to synchronize. For a replacement based on a recent upstream commit in a partial clone, `git fetch --negotiate-only --negotiation-tip=upstream/main origin` can verify whether the fork recognizes that base. `git -c push.negotiate=true push` can then reuse common history on a necessary retry. Keep the exact branch lease and verify the checked blob and single-file diff.
+
 - A live status scan expires after 55 seconds by default and reports incomplete queue evidence. An unreadable rival search suppresses the refresh prompt for that PR. Retry status on the normal schedule while the filing watcher handles its own retries.
 
 - Compare Git blobs byte for byte when validating a prerequisite. MO 210266 had a CRLF on its last line. Text-mode subprocess capture normalized it and falsely flagged the statement as changed. The watcher reads prerequisite blobs in binary mode.

@@ -30,7 +30,21 @@ Use short shared count checkpoints at the 489 products and at any prime
 ranks needed for the multiplier bounds. A general lower bound of n + 1
 for the nth prime handles all but 69 of these inequalities. The
 largest count checkpoint and the full runtime need benchmarking.
-The unbounded tail remains open.
+The unbounded tail remains open. On 4 December, a segmented sieve
+independently verified the square prime count and strict multiplier bound
+for every b-file witness through n = 10,000. The 10,000 witnesses use
+4,566 distinct products. At the maximum product, 418,307,278 = 8,914 ×
+46,927, the prime count is 22,259,524 = 4,718². This check verifies the
+witnesses and does not search for the least multiplier outside H1.
+
+For n > 1, each interval of integers from the prime of rank s² through
+one below the prime of rank s² + 1 has prime count s². The first possible
+multiple of n in that interval is n times the ceiling of the left
+endpoint divided by n. Testing that multiple against the right endpoint
+and the multiplier bound is equivalent to testing every multiple in the
+interval. The tail needs such an interval for every n > 1,000. Lower
+bounds on the number of available square ranks alone do not control
+whether the intervals contain the required multiples.
 
 The [generator](generate.py) emits prime-count equalities at both the
 witness products and all 1,000 prime ranks. It checks the b-file witness
