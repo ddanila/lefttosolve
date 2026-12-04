@@ -16,6 +16,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
 | --- | --- | --- | --- | --- | --- |
+| [MO 481653](proofs/mo-481653.lean) | [Site receipt 28821](https://lefttosolve.com/r/28821) | `7ac22667db` (proof Git blob) | 0 | None recorded | The stock checker accepted. Upstream `fae37f83a6` had the exact statement, matching checker inputs, and no proof. The receipt matches the path and both hashes. Await verdict and landing. |
 | [MO 132289](proofs/mo-132289.lean) | [Site receipt 28374](https://lefttosolve.com/r/28374) | `000c78eb77` (proof Git blob) | 0 | None recorded | The stock checker accepted. Verified the exact statement and absence of an upstream proof at `a8207d39a6`. The receipt matches the path and both hashes. Await verdict and landing. |
 | [MO 314793](proofs/mo-314793.lean) | [Site receipt 28346](https://lefttosolve.com/r/28346) | `8303e349ce` (proof Git blob) | 0 | None recorded | The stock checker accepted. Upstream `aa889b29f0` had the exact statement, matching checker trees, and no proof. The live receipt matches the path and both hashes. Await verdict and landing. |
 | [MO 339464](proofs/mo-339464.lean) | [Site receipt 27686](https://lefttosolve.com/r/27686) | `411a11e63a` (proof Git blob) | 0 | None recorded | The official checker accepted the paged certificate. Verified the statement and absence of an upstream proof at `a6f4312b4b`. The live receipt matches the exact path and both hashes. Await site verdict and landing. |
@@ -116,7 +117,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-**MO 481653 — half-degree factors and the even-subsequence probability.** Started: 2026-12-04 20:49 UTC. Box ends: 2026-12-05 20:49 UTC. Exact statement verified at `243d02fa71`. The deterministic criterion, connected profile equivalence, and odd-subsequence probability are Lean-checked. The even limit remains. [Notes](problems/mo-481653/README.md)
+Nothing.
 
 Use this form for the one problem in progress:
 
