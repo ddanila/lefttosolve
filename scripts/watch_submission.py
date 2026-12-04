@@ -446,9 +446,10 @@ class Watcher:
         """
         consecutive_gateway_errors = 0
         route = 0
+        reconciled_early = False
 
         def attempt_creation(attempt):
-            nonlocal route, consecutive_gateway_errors
+            nonlocal route, consecutive_gateway_errors, reconciled_early
             reachable, number, lookup_wait = self.lookup_created_pr(branch, head)
             if number is not None:
                 return number, lookup_wait, 0
@@ -484,6 +485,17 @@ class Watcher:
             wait = max(wait, delay_from_headers)
             cause = 'GitHub throttled the request' if limited else (
                 'HTTP 502, creation outcome unknown' if gateway else 'creation outcome unknown')
+            # A create may have succeeded before the gateway lost the response.
+            # Check once promptly, then leave repeated failures on the normal backoff.
+            if (gateway or result.returncode == 124) and not (
+                reconciled_early or limited or forbidden or delay_from_headers
+            ):
+                reconciled_early = True
+                _, number, lookup_wait = self.lookup_created_pr(branch, head)
+                if number is not None:
+                    return number, max(1, lookup_wait), 0
+                delay_from_headers = max(delay_from_headers, lookup_wait)
+                wait = max(wait, lookup_wait)
             self.save('submitting', branch=branch, head=head,
                       reason=f'{cause} on attempt {attempt+1}; checking for an existing PR again in {wait:.0f} seconds')
             throttled = limited or delay_from_headers > 0

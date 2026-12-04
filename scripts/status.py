@@ -631,19 +631,31 @@ def collect():
     data['merged_last_24h'] = [dict(number=p['number'], title=p['title'], merged=p['mergedAt']) for p in recent
                                if (at-parse_time(p['mergedAt'])).total_seconds() < 86400]
 
-    data['watchers'] = []
-    for status in sorted(ROOT.glob('.oma/watch/*/status.json')):
-        info, alive = read_watcher(status)
-        if not info:
-            continue
-        data['watchers'].append(dict(id=info.get('id', status.parent.name), phase=info['phase'], running=alive,
-                                     updated=age(info['updated_utc'], at)+' ago', reason=info.get('reason'),
-                                     url=info.get('url')))
+    data['watchers'] = watcher_statuses(at)
     data['do_now'] = do_now(data['open'], health, {w['id'] for w in data['watchers'] if w['running']})
     local = plan_actions(at)
     filing = [action for action in local if action.startswith('FILE NOW')]
     data['do_now'] = filing+data['do_now']+[action for action in local if action not in filing]
     return data
+
+
+def watcher_statuses(at):
+    watchers = []
+    for status in sorted(ROOT.glob('.oma/watch/*/status.json')):
+        info, alive = read_watcher(status)
+        if not info.get('phase'):
+            continue
+        updated = age(info['updated_utc'], at)+' ago' if info.get('updated_utc') else 'unknown'
+        watchers.append(dict(id=info.get('id', status.parent.name), phase=info['phase'],
+                             running=alive, updated=updated, reason=info.get('reason'),
+                             url=info.get('url')))
+    return watchers
+
+
+def show_background(watchers):
+    for watcher in watchers:
+        if watcher['running'] and background_filing(watcher):
+            print(f"BACKGROUND: {watcher['id']} filing watcher: {watcher.get('reason') or 'submitting'}")
 
 
 def show(data, todo_only=False):
@@ -674,12 +686,10 @@ def show(data, todo_only=False):
     rival_warnings = [pr['number'] for pr in data.get('open', []) if pr.get('rivals_unreadable')]
     if rival_warnings:
         print('PR QUEUE: rival search unavailable for '+', '.join(f'#{number}' for number in rival_warnings)+'.')
-    for watcher in data.get('watchers', []):
-        if watcher['running'] and background_filing(watcher):
-            print(f"BACKGROUND: {watcher['id']} filing watcher: {watcher.get('reason') or 'submitting'}")
+    show_background(data.get('watchers', []))
     actions = data.get('do_now', [])
     if actions:
-        print(f'DO NOW ({len(actions)}): these come before any proof work')
+        print(f'DO NOW ({len(actions)}): handle actionable items first')
     elif not data['open_reachable'] or unreadable or head_warnings or rival_warnings:
         print('DO NOW: queue check incomplete. Continue with eligible local work.')
     else:
@@ -706,8 +716,13 @@ def show(data, todo_only=False):
     print(f'\nWATCHERS ({len(data["watchers"])})')
     for w in data['watchers']:
         flag = 'running' if w['running'] else 'NOT RUNNING'
-        waiting = w['phase'].startswith('waiting') or w['phase'] in ('checking', 'proof_submitted')
-        alarm = '  <-- restart it' if waiting and not w['running'] else ''
+        waiting = w['phase'].startswith('waiting') or w['phase'] == 'checking'
+        alarm = ''
+        if not w['running']:
+            if w['phase'] in UNCERTAIN:
+                alarm = '  <-- reconcile the recorded branch before restarting'
+            elif waiting:
+                alarm = '  <-- inspect and restore the watcher'
         print(f'  {w["id"]}: {w["phase"]} ({flag}, updated {w["updated"]}){alarm}')
         if w['reason']:
             print(f'      reason: {w["reason"][:160]}')
@@ -745,23 +760,30 @@ if __name__ == '__main__':
         print(json.dumps(collect()))
         sys.exit(0)
 
-    actions = plan_actions(dt.datetime.now(dt.timezone.utc))
+    at = dt.datetime.now(dt.timezone.utc)
+    actions = plan_actions(at)
     if not options.json:
         for action in actions:
             print(f'LOCAL CHECK: {action}', flush=True)
     if options.local_only:
+        watchers = watcher_statuses(at)
         if options.json:
-            print(json.dumps({'do_now': actions}, indent=2))
-        elif not actions:
-            print('LOCAL CHECK: no immediate actions')
+            print(json.dumps(dict(do_now=actions, watchers=watchers), indent=2))
+        else:
+            if not actions:
+                print('LOCAL CHECK: no immediate actions')
+            show_background(watchers)
         sys.exit(3 if actions else 0)
 
     result = bounded_collect(options.queue_timeout)
     if result is None:
+        watchers = watcher_statuses(at)
         if options.json:
-            print(json.dumps(dict(open_reachable=False, queue_timed_out=True, do_now=actions), indent=2))
+            print(json.dumps(dict(open_reachable=False, queue_timed_out=True, do_now=actions,
+                                  watchers=watchers), indent=2))
         else:
             print('PR QUEUE: scan timed out. Use the local plan and retry the queue check later.')
+            show_background(watchers)
         sys.exit(3 if actions else 2)
 
     print(json.dumps(result, indent=2)) if options.json else show(result, options.todo)

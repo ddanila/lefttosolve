@@ -84,11 +84,11 @@ class SubmissionRecovery(unittest.TestCase):
 
     def test_creation_is_retried_until_github_answers(self):
         none, bad = (0, '[]'), (1, 'HTTP 502')
-        watcher = self.creating([none, bad, none, bad, none, (0, '77\n')])
+        watcher = self.creating([none, bad, none, none, bad, none, (0, '77\n')])
         self.assertEqual(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', pause=0), 77)
         commands = [call.args[0][:3] for call in watcher.run.call_args_list]
         self.assertEqual(commands[1][:2], ['gh', 'api'])       # REST first
-        self.assertEqual(commands[3], ['gh', 'pr', 'create'])  # then GraphQL
+        self.assertEqual(commands[4], ['gh', 'pr', 'create'])  # then GraphQL
         self.assertIn('attempt 3', (watcher.state/'submit-private.log').read_text())
 
     def test_a_pull_request_created_despite_the_error_is_found_and_not_filed_twice(self):
@@ -96,12 +96,14 @@ class SubmissionRecovery(unittest.TestCase):
         watcher = self.creating([(0, '[]'), (1, 'HTTP 502'), found])
         self.assertEqual(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', pause=0), 12)
         self.assertEqual(watcher.run.call_count, 3)
+        self.sleep.assert_not_called()
 
     def test_creation_retries_after_a_timed_out_request(self):
         watcher = self.creating([])
         watcher.run.side_effect = [
             subprocess.CompletedProcess([], 0, '[]', ''),
             subprocess.TimeoutExpired('gh api', 30),
+            subprocess.CompletedProcess([], 0, '[]', ''),
             subprocess.CompletedProcess([], 0, '[]', ''),
             subprocess.CompletedProcess([], 0, 'https://github.com/owner/open-math-agents/pull/77', ''),
         ]
@@ -119,7 +121,8 @@ class SubmissionRecovery(unittest.TestCase):
 
     def test_gateway_backoff_increases_and_is_bounded(self):
         from unittest.mock import patch
-        watcher = self.creating([(0, '[]'), (1, 'HTTP 502')] * 4 + [(0, '[]')])
+        watcher = self.creating([(0, '[]'), (1, 'HTTP 502'), (0, '[]')]
+                                + [(0, '[]'), (1, 'HTTP 502')] * 3 + [(0, '[]')])
         with patch('watch_submission.random.uniform', return_value=1):
             watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', attempts=4)
         self.assertEqual([call.args[0] for call in self.sleep.call_args_list], [600, 1200, 1800, 1800])
@@ -158,8 +161,21 @@ class SubmissionRecovery(unittest.TestCase):
         self.assertTrue(log.read_text().startswith('prior run\n'))
         self.assertIn('Retry-After: 2400', log.read_text())
 
+    def test_throttle_during_early_reconciliation_sets_shared_cooldown(self):
+        found = json.dumps([dict(number=77, head=dict(sha='new'))])
+        watcher = self.creating([
+            (0, '[]'), (1, 'HTTP 502'),
+            (1, 'HTTP/2 429\nRetry-After: 2400\n\n{}'),
+            (0, found),
+        ])
+        self.assertEqual(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt'), 77)
+        self.sleep.assert_called_once_with(2400)
+        methods = [args[args.index('--method') + 1] for (args,), _ in watcher.run.call_args_list]
+        self.assertEqual(methods, ['GET', 'POST', 'GET', 'GET'])
+
     def test_creation_gives_up_after_the_last_attempt(self):
-        watcher = self.creating([(0, '[]'), (1, 'HTTP 502')]*2+[(0, '[]')])
+        watcher = self.creating([(0, '[]'), (1, 'HTTP 502'), (0, '[]'),
+                                 (0, '[]'), (1, 'HTTP 502'), (0, '[]')])
         self.assertIsNone(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', attempts=2, pause=0))
 
     def test_existing_fork_branch_is_filed_only_with_exact_proof(self):

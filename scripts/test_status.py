@@ -207,6 +207,10 @@ class Unfiled(unittest.TestCase):
             with (state/'lock').open('w') as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX)
                 self.assertEqual(status.unfiled_actions(text), [])
+                watcher, = status.watcher_statuses(NOON)
+                self.assertEqual(watcher['id'], 'sample')
+                self.assertTrue(watcher['running'])
+                self.assertEqual(watcher['reason'], 'next attempt in 300 seconds')
             action, = status.unfiled_actions(text)
             self.assertIn('Verify the fork branch and search for the PR', action)
             self.assertNotIn('--run', action)
