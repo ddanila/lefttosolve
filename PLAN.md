@@ -97,6 +97,8 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
+> **MO 272537 — check a source-faithful correction that restores binary biproducts.** Started: 2026-12-04 09:28 UTC. Box ends: 2026-12-05 09:28 UTC. Half-time answer: the two Mathlib constructions give a short single-file proof. [Correction](problems/mo-272537/Corrected.lean).
+
 
 
 
