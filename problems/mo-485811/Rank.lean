@@ -710,4 +710,59 @@ theorem incident_edges_link [Finite P] (hp : IsAbstractPolytope r d) (hd : 2 ≤
   simpa only [uniq ⟨C, hC⟩ e hCe, uniq ⟨D, hD⟩ f hDf] using
     lift (hp.2.2.2.2.2 p ⊤ le_top ⟨C, hC⟩ ⟨D, hD⟩)
 
+theorem face_polygon_on_skeleton [Finite P] {V : Type*} (G : SimpleGraph V)
+    (hp : IsAbstractPolytope r d) (e : V ≃ {p : P // r p = 1})
+    (hadj : ∀ x y, G.Adj x y ↔ x ≠ y ∧
+      ∃ f : P, r f = 2 ∧ (e x).val ≤ f ∧ (e y).val ≤ f)
+    (hu : ∀ f g : P, r f = 2 → r g = 2 →
+      (∀ v : P, r v = 1 → (v ≤ f ↔ v ≤ g)) → f = g)
+    {q : P} (hq : r q = 3) :
+    ∃ F : Polygon G, ∀ x y, UsesEdge F x y ↔ x ≠ y ∧
+      ∃ f : P, r f = 2 ∧ (e x).val ≤ f ∧ (e y).val ≤ f ∧ f ≤ q := by
+  obtain ⟨B, hB⟩ := face_boundary_has_polygon hp hq hu
+  let project (p : {v : P // r v = 1 ∧ v ≤ q}) : V := e.symm ⟨p.val, p.property.1⟩
+  have ep (p : {v : P // r v = 1 ∧ v ≤ q}) : e (project p) = ⟨p.val, p.property.1⟩ :=
+    e.apply_symm_apply _
+  have epv (p : {v : P // r v = 1 ∧ v ≤ q}) : (e (project p)).val = p.val :=
+    congrArg Subtype.val (ep p)
+  have pinj : Function.Injective project := by
+    intro x y he
+    apply Subtype.ext
+    rw [← epv x, he, epv y]
+  let F : Polygon G :=
+    ⟨B.length, B.length_ge, ⟨project ∘ B.vertex, pinj.comp B.vertex.injective⟩, fun i => by
+      obtain ⟨hne, f, hf, hxf, hyf, _⟩ := B.edge i
+      apply (hadj _ _).mpr
+      exact ⟨fun h => hne (pinj h), f, hf, by simpa [epv] using hxf,
+        by simpa [epv] using hyf⟩⟩
+  refine ⟨F, fun x y => ⟨?_, ?_⟩⟩
+  · intro h
+    obtain ⟨i, hi⟩ := h
+    have mapped (a b : Fin B.length)
+        (hab : (faceBoundary r q).Adj (B.vertex a) (B.vertex b)) :
+        project (B.vertex a) ≠ project (B.vertex b) ∧
+          ∃ f : P, r f = 2 ∧ (e (project (B.vertex a))).val ≤ f ∧
+            (e (project (B.vertex b))).val ≤ f ∧ f ≤ q := by
+      obtain ⟨hne, f, hf, ha, hb, hq⟩ := hab
+      exact ⟨fun h => hne (pinj h), f, hf, by simpa [epv] using ha,
+        by simpa [epv] using hb, hq⟩
+    rcases hi with h | h
+    · simpa only [show project (B.vertex i) = x from h.1,
+        show project (B.vertex (nextIndex i)) = y from h.2] using
+        mapped i (nextIndex i) (B.edge i)
+    · simpa only [show project (B.vertex (nextIndex i)) = x from h.2,
+        show project (B.vertex i) = y from h.1] using
+        mapped (nextIndex i) i (B.edge i).symm
+  · rintro ⟨hne, f, hf, hxf, hyf, hfq⟩
+    let a : {v : P // r v = 1 ∧ v ≤ q} := ⟨(e x).val, (e x).property, hxf.trans hfq⟩
+    let b : {v : P // r v = 1 ∧ v ≤ q} := ⟨(e y).val, (e y).property, hyf.trans hfq⟩
+    have ha : project a = x := e.symm_apply_apply _
+    have hb : project b = y := e.symm_apply_apply _
+    have hab : (faceBoundary r q).Adj a b :=
+      ⟨fun h => hne (ha.symm.trans ((congrArg project h).trans hb)),
+        f, hf, hxf, hyf, hfq⟩
+    obtain ⟨i, h | h⟩ := (hB a b).mpr hab
+    · exact ⟨i, Or.inl ⟨(congrArg project h.1).trans ha, (congrArg project h.2).trans hb⟩⟩
+    · exact ⟨i, Or.inr ⟨(congrArg project h.1).trans hb, (congrArg project h.2).trans ha⟩⟩
+
 end PolytopeSkeleton
