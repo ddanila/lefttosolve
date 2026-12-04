@@ -133,9 +133,10 @@ private theorem pairing_card_split_ratio {α β γ : Type*} [Fintype α] [Fintyp
   field_simp
 
 theorem cutPairing_ratio {α : Type*} [Fintype α] (s : α → Prop) {a b : ℕ}
-    (ha : Fintype.card {x // s x} = 2 * a) (hb : Fintype.card {x // ¬s x} = 2 * b) :
+    (ha : Nat.card {x // s x} = 2 * a) (hb : Nat.card {x // ¬s x} = 2 * b) :
     (Nat.card {p : Pairing α // ∀ x, s (p.val x) ↔ s x} : ℝ) / (Nat.card (Pairing α) : ℝ) =
       ((a + b).choose a : ℝ) / ((2 * (a + b)).choose (2 * a) : ℝ) := by
+  rw [Nat.card_eq_fintype_card] at ha hb
   have hc := Fintype.card_congr (Equiv.sumCompl s).symm
   rw [Fintype.card_sum, ha, hb, ← mul_add] at hc
   rw [Nat.card_congr (cutPairingEquiv s), Nat.card_prod, Nat.cast_mul]
