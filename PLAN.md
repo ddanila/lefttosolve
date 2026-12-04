@@ -16,6 +16,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
 | --- | --- | --- | --- | --- | --- |
+| [MO 477448](proofs/mo-477448.lean) | [Site receipt 27270](https://lefttosolve.com/r/27270) | `597e6eec08` (proof Git blob) | 0 | None recorded | The official checker accepted on tools tree `ff744ae408`. Verified the statement and absence of an upstream proof at `4b584d6088`. The live receipt matches the exact path and both checked hashes. Await site verdict and landing. |
 | [MO 498158](proofs/mo-498158.lean) | [Site receipt 27072](https://lefttosolve.com/r/27072) | `c931645f71` (proof Git blob) | 0 | None recorded | The official checker accepted on tools tree `ff744ae408`. Verified the statement and absence of an upstream proof at `ddc2d27c5f`. The live receipt matches the exact path and both checked hashes. Await site verdict and landing. |
 | [MO 473603](proofs/mo-473603.lean) | [Site receipt 26720](https://lefttosolve.com/r/26720) | `d12f7ce58c` (proof Git blob) | 0 | None recorded | The official checker accepted on tools tree `ff744ae408`. Verified the statement and absence of an upstream proof at `9c5c6dba9a`. The live receipt matches the exact path and both checked hashes. Await site verdict and landing. |
 | [MO 495690](proofs/mo-495690.lean) | [Site receipt 25981](https://lefttosolve.com/r/25981) | `88e9d84e03` (proof Git blob) | 0 | None recorded | The official checker accepted the disproof. Verified the exact statement and absence of an upstream proof at `4be862cead`. The live receipt matches the checked Git blob and SHA-256. Await site verdict and landing. |
@@ -112,8 +113,6 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 | `mo-370559` | [Checked disproof and correction](problems/mo-370559/README.md) | Maintainer correction to statement #151856 | The official checker accepted the corrected statement and exact disproof in a staged checkout. The live checker rules reject modifications to existing statements. Codex will track the maintainer correction prerequisite, then recheck the exact disproof after the correction lands. |
 
 ## In progress
-
-**MO 477448 — unitriangular embedding for a polynomial nilpotent group.** Started: 2026-12-04 18:47 UTC. Box ends: 2026-12-05 18:47 UTC. [Notes](problems/mo-477448/README.md)
 
 Use this form for the one problem in progress:
 
