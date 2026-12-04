@@ -815,4 +815,56 @@ theorem skeleton_neighbor_link [Finite P] {V : Type*} (G : SimpleGraph V)
   simpa only [uniq ⟨f, hf, hvf⟩ x hxf, uniq ⟨g, hg, hvg⟩ y hyg] using
     lift (incident_edges_link hp hd (e v).property ⟨f, hf, hvf⟩ ⟨g, hg, hvg⟩)
 
+theorem realizes_three_polygon_data {V : Type*} (G : SimpleGraph V)
+    (hreal : Realizes G 3) : HasPolygonData G := by
+  classical
+  have hc := skeleton_connected G (by decide : 2 ≤ 3) hreal
+  obtain ⟨P, _, _, _, _, r, e, hp, hadj, hu⟩ := hreal
+  have hu' (f g : P) (hf : r f = 2) (hg : r g = 2)
+      (h : ∀ v : P, r v = 1 → (v ≤ f ↔ v ≤ g)) : f = g :=
+    hu f g hf hg (fun v => h (e v).val (e v).property)
+  let Q := {q : P // r q = 3}
+  let : Fintype Q := Fintype.ofFinite Q
+  let k := Fintype.card Q
+  let idx : Fin k ≃ Q := (Fintype.equivFin Q).symm
+  obtain ⟨q, _, _, hq⟩ := face_at_rank hp (a := ⊥) (b := ⊤) bot_le
+    (k := 3) (by rw [hp.1]; decide) (by rw [hp.2.1]; decide)
+  have hk : 0 < k := Fintype.card_pos_iff.mpr ⟨⟨q, hq⟩⟩
+  have poly (q : Q) := face_polygon_on_skeleton G hp e hadj hu' q.property
+  choose F hF using poly
+  let polygons : Fin k → Polygon G := F ∘ idx
+  refine ⟨hc, k, polygons, hk, ?_, ?_⟩
+  · intro x y hxy
+    obtain ⟨hne, f, hf, hxf, hyf⟩ := (hadj x y).mp hxy
+    let en : {i : Fin k // UsesEdge (polygons i) x y} ≃
+        {q : Q // ∃ g : P, r g = 2 ∧ (e x).val ≤ g ∧ (e y).val ≤ g ∧ g ≤ q.val} :=
+      idx.subtypeEquiv (fun i => (hF (idx i) x y).trans (and_iff_right hne))
+    let eq : {q : Q // ∃ g : P, r g = 2 ∧ (e x).val ≤ g ∧ (e y).val ≤ g ∧ g ≤ q.val} ≃
+        {q : P // r q = 3 ∧ ∃ g : P, r g = 2 ∧ (e x).val ≤ g ∧ (e y).val ≤ g ∧ g ≤ q} :=
+      ⟨fun q => ⟨q.val.val, q.val.property, q.property⟩,
+       fun q => ⟨⟨q.val, q.property.1⟩, q.property.2⟩,
+       fun _ => rfl, fun _ => rfl⟩
+    exact (Nat.card_congr (en.trans eq)).trans
+      (two_face_boundaries_at_edge hp hu' hf (e x).property (e y).property
+        (fun h => hne (e.injective (Subtype.ext h))) hxf hyf)
+  · intro v x y
+    have path := skeleton_neighbor_link G hp (by decide) e hadj v x y
+    induction path with
+    | refl => exact Relation.ReflTransGen.refl
+    | @tail a b _ hab ih =>
+      by_cases he : a = b
+      · exact he ▸ ih
+      obtain ⟨q, f, g, hq, hf, hg, hvf, haf, hfq, hvg, hbg, hgq⟩ := hab
+      let j : Q := ⟨q, hq⟩
+      let i := idx.symm j
+      have hi : idx i = j := idx.apply_symm_apply _
+      apply ih.tail
+      refine ⟨he, i, ?_, ?_⟩
+      · change UsesEdge (F (idx i)) v a.val
+        rw [hi]
+        exact (hF j _ _).mpr ⟨a.property.ne, f, hf, hvf, haf, hfq⟩
+      · change UsesEdge (F (idx i)) v b.val
+        rw [hi]
+        exact (hF j _ _).mpr ⟨b.property.ne, g, hg, hvg, hbg, hgq⟩
+
 end PolytopeSkeleton
