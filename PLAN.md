@@ -110,6 +110,8 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
+**MO 498158 — cospectral Hodge Laplacians.** Started: 2026-12-04 18:26 UTC. Box ends: 2026-12-05 18:26 UTC. Half-time answer: the cone vertex contracts both realizations. A degree multiset distinguishes the complexes, and exact characteristic-polynomial agreement in degrees zero through three gives a finite certificate route. [Notes](problems/mo-498158/README.md)
+
 Use this form for the one problem in progress:
 
 > **A…… — one-line state.** Started: 2026-12-02 14:00 UTC. Box ends: 2026-12-03 14:00 UTC. Half-time answer: …. [Notes](problems/…/README.md).
