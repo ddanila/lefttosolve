@@ -277,6 +277,9 @@ structure CertificateRow where
 def arrayAt {α : Type*} [Inhabited α] (block : Array (Array α)) (i : ℕ) : α :=
   ((block[i / 32]?.getD #[])[i % 32]?).getD default
 
+def arrayAtLarge {α : Type*} [Inhabited α] (pages : Array (Array (Array α))) (i : ℕ) : α :=
+  arrayAt (pages[i / 512]?.getD #[]) (i % 512)
+
 def certificateIndex (m : ℕ) [NeZero m] (i : ℕ) : Fin m :=
   ⟨i % m, Nat.mod_lt _ (NeZero.pos m)⟩
 

@@ -21,4 +21,6 @@ c++ -O3 -std=c++20 -Wall -Wextra -Werror problems/mo-339464/generate.cpp -o /tmp
 python3 problems/mo-339464/emit.py /tmp/mo-339464-certificates.dat > /tmp/mo-339464-certificate.lean
 ```
 
-With `--order 4`, Lean verified the entire pipeline through the counts at orders zero through four against the exact upstream statement. The order-seven file passed the platform linter. The full kernel and axiom checks were launched with the 7 GB cap.
+With `--order 6`, Lean verified the entire pipeline through the counts at orders zero through six against the exact upstream statement. A focused order-seven run exposed a recursion-depth failure when all extension witnesses were emitted in one declaration. The emitter now uses pages of at most 512 entries. A focused check compiled the paged data and checked two full extension rows and two recurrence batches. The paged order-seven file passed the platform linter, and the full checker is running under the 7 GB cap.
+
+The current staged file and checker verdict are under `.git/goal-screen-new/mo-339464-official/`. The current checker log is `.git/goal-screen-new/mo-339464-official-paged.log`. If the full checker spends too long on recurrence rows, the next optimization is to test contraction adjacency by scanning each source edge once. Compare those projected edges to the target instead of searching separately for preimages of each target edge.

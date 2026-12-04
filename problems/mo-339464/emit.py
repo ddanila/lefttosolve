@@ -36,6 +36,14 @@ def array(name, ty, entries):
     print(',\n'.join('  #['+group+']' for group in groups))
     print(']\n')
 
+def large_array(name, ty, entries):
+    names = []
+    for i in range(0, len(entries), 512):
+        page = f"{name}Page{i // 512}"
+        array(page, ty, entries[i:i+512])
+        names.append(page)
+    print(f'private def {name} : Array (Array (Array {ty})) := #[{", ".join(names)}]\n')
+
 limit = args.order
 print('namespace MO339464\nopen OMA.S_mo_339464\n')
 print('''private def mask0 : Fin 1 → ℕ := fun _ => 0
@@ -71,11 +79,16 @@ for n, reps, refs, vals, rows, nd in levels[1:limit+1]:
     refs=[j*(1<<21)+pack(perm) for j,perm in (unpack(n,x) for x in refs)]
     array(f'masks{n}', 'ℕ', reps)
     array(f'values{n}', 'ℤ', vals)
-    array(f'extensions{n}', 'ℕ', refs)
+    extension_at = 'arrayAt'
+    if len(refs) > 1024:
+        large_array(f'extensions{n}', 'ℕ', refs)
+        extension_at = 'arrayAtLarge'
+    else:
+        array(f'extensions{n}', 'ℕ', refs)
     print(f'''private def mask{n} (i : Fin {b}) : ℕ := arrayAt masks{n} i.val
 private def value{n} (i : Fin {b}) : ℤ := arrayAt values{n} i.val
 private def extensionCode{n} (i : Fin {a}) (s : Fin {1<<(n-1)}) : ℕ :=
-  arrayAt extensions{n} (i.val * {1<<(n-1)} + s.val)
+  {extension_at} extensions{n} (i.val * {1<<(n-1)} + s.val)
 private def extensionTarget{n} (i : Fin {a}) (s : Fin {1<<(n-1)}) : Fin {b} :=
   certificateIndex {b} (extensionCode{n} i s / 2097152)
 
