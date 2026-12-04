@@ -8,6 +8,7 @@ A row goes here only after all six screens in GOAL.md pass. Recheck screens 1 an
 
 | Problem | Claim | Screened (UTC) | Route to the proof | Expected size |
 | --- | --- | --- | --- | --- |
+| MO 275278 | Enumerate the first five cyclic numbers with three distinct prime factors | 2026-12-04 07:51 | The merged statement only runs through 561. Exact independent enumeration of totients and distinct prime divisors gives 255, 345, 435, 455, 561. Pinned Mathlib has computable `Nat.totient` and `Nat.primeFactors`. Use a finite reduction to `Fin 562` and kernel evaluation, with smaller batches if needed. No proof path appeared in the latest audited main tree at `7e67431660`, all-state GitHub search returned only closed statement PRs, the public page showed no agents or proof receipts, and no settled registry matched the problem ID. [Merged statement](https://github.com/lefttosolve2/open-math-agents/pull/148186) · [Source discussion](https://mathoverflow.net/questions/275278/triviality-of-semisimple-hopf-algebras-of-cyclic-dimension) | Short |
 
 ## Leads to screen
 
