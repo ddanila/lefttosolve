@@ -127,6 +127,33 @@ noncomputable def doubleFold : (doubleGlueData W).glued ⟶ X := by
     (doubleGlueData W).ι i ≫ doubleFold W = 𝟙 X :=
   Multicoequalizer.π_desc _ _ _ _ _
 
+instance double_ι_isOpenImmersion (i : Bool) : IsOpenImmersion ((doubleGlueData W).ι i) :=
+  (doubleGlueData W).ι_isOpenImmersion i
+
+/-- Pulling the other chart back along a chart inclusion recovers the gluing open. -/
+theorem double_preimage_other_chart (i j : Bool) (hij : i ≠ j) :
+    (doubleGlueData W).ι i ⁻¹ᵁ ((doubleGlueData W).ι j).opensRange = W := by
+  ext x
+  change (∃ y : X, (doubleGlueData W).ι j y = (doubleGlueData W).ι i x) ↔ x ∈ W
+  constructor
+  · rintro ⟨y, hy⟩
+    obtain ⟨z, hz, _⟩ := ((doubleGlueData W).ι_eq_iff i j x y).mp hy.symm
+    have hz' : (doubleOverlap W i j).ι z = x := hz
+    have hm : x ∈ Set.range (doubleOverlap W i j).ι := ⟨z, hz'⟩
+    rw [Scheme.Opens.range_ι] at hm
+    change x ∈ (W : Set X)
+    simpa [doubleOverlap, hij] using hm
+  · intro hx
+    have hx' : x ∈ doubleOverlap W i j := by simpa [doubleOverlap, hij] using hx
+    let z : (doubleOverlap W i j : Scheme) := ⟨x, hx'⟩
+    let y : X := ((doubleGlueData W).t i j ≫ (doubleGlueData W).f j i) z
+    refine ⟨y, ?_⟩
+    exact (((doubleGlueData W).ι_eq_iff i j x y).mpr ⟨z, rfl, rfl⟩).symm
+
+theorem double_charts_cover :
+    (⨆ i : Bool, ((doubleGlueData W).ι i).opensRange) = ⊤ :=
+  (doubleGlueData W).openCover.iSup_opensRange
+
 end Gluing
 
 end MO271362
