@@ -274,4 +274,50 @@ lemma gridEval_tendsto_ae {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   filter_upwards [hW.cont] with ω hω
   exact hω.continuousAt.tendsto.comp (gridTime_tendsto (W t ω))
 
+open scoped BigOperators ENNReal in
+lemma gridEval_aemeasurable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P) (t : ℝ≥0) (n : ℕ) :
+    AEMeasurable (gridEval W t n) P := by
+  classical
+  let select := gridIndex n ∘ W t
+  have hsel : AEMeasurable select P := (measurable_gridIndex n).comp_aemeasurable (hW.aemeasurable t)
+  let piece (i : Fin ((n + 1) ^ 2 + 1)) :=
+    (select ⁻¹' ({i} : Set _)).indicator (W (gridTime n i))
+  have hp (i : Fin ((n + 1) ^ 2 + 1)) : AEMeasurable (piece i) P :=
+    (hW.aemeasurable _).indicator₀ (hsel.nullMeasurable (measurableSet_singleton i))
+  have heq : gridEval W t n = fun ω => ∑ i, piece i ω := by
+    funext ω
+    simp [gridEval, piece, select, Set.indicator]
+  rw [heq]
+  fun_prop
+
+open scoped ENNReal in
+lemma square_time_memLp_two {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsBrownianReal W P)
+    (t : ℝ≥0) (ht : t ≠ 0) :
+    MemLp (fun ω => W ⟨W t ω ^ 2, sq_nonneg _⟩ ω) 2 P := by
+  let Y : Ω → ℝ := fun ω => W ⟨W t ω ^ 2, sq_nonneg _⟩ ω
+  have htend := gridEval_tendsto_ae hW t
+  have hmeas : AEStronglyMeasurable Y P :=
+    aestronglyMeasurable_of_tendsto_ae atTop
+      (fun n => (gridEval_aemeasurable hW.toIsPreBrownianReal t n).aestronglyMeasurable) htend
+  apply (memLp_two_iff_integrable_sq hmeas).mpr
+  refine ⟨hmeas.aemeasurable.pow_const 2 |>.aestronglyMeasurable, ?_⟩
+  rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ fun ω => sq_nonneg (Y ω))]
+  let f (n : ℕ) (ω : Ω) := ENNReal.ofReal (gridEval W t n ω ^ 2)
+  have haq : (fun ω => ENNReal.ofReal (Y ω ^ 2)) =ᵐ[P]
+      (fun ω => liminf (fun n => f n ω) atTop) := by
+    filter_upwards [htend] with ω hω
+    exact (ENNReal.continuous_ofReal.continuousAt.tendsto.comp (hω.pow 2)).liminf_eq.symm
+  have hf n : Integrable (fun ω => gridEval W t n ω ^ 2) P :=
+    (gridEval_second_moment hW.toIsPreBrownianReal t ht n).1
+  have hfatou := lintegral_liminf_le' (u := atTop) (f := f) (fun n => (hf n).aemeasurable.ennreal_ofReal)
+  have hbound n : (∫⁻ ω, f n ω ∂P) ≤ ENNReal.ofReal (4 * (t : ℝ)) := by
+    change (∫⁻ ω, ENNReal.ofReal (gridEval W t n ω ^ 2) ∂P) ≤ _
+    rw [← ofReal_integral_eq_lintegral_ofReal (hf n) (ae_of_all _ fun _ => sq_nonneg _)]
+    exact ENNReal.ofReal_le_ofReal (gridEval_second_moment hW.toIsPreBrownianReal t ht n).2
+  rw [lintegral_congr_ae haq]
+  exact hfatou.trans_lt ((liminf_le_of_frequently_le' (Eventually.of_forall hbound).frequently).trans_lt
+    ENNReal.ofReal_lt_top)
+
 end BrownianSquareTime
