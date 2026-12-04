@@ -14,6 +14,7 @@ Layout:
 - `statements/`, `proofs/` and `reductions/` hold files in the platform's format.
 - `problems/` holds one working directory per problem or audit.
 - `scripts/status.py` prints our open pull requests, rivals and platform health.
+- `scripts/status.py --local-only` checks the local plan and reports filings that need attention during a GitHub outage.
 - `scripts/watch_submission.py` submits a checked proof once its statement merges, then monitors it.
 
 The rest of this file documents A283508, the first problem solved here.

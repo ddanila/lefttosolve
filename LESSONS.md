@@ -517,13 +517,13 @@ Recorded 2026-12-03 at 07:30 UTC by a review on the second machine.
 
 - **The time box held.** A284516 got an "In progress" entry with a start time and a one-day box. At half time the written answer was no: the 510,266-byte assembly fits on disk, but the exclusion replay hit 7 GiB and no kernel replay of the reset certificate fits 30 minutes. It was parked at 02:20 UTC on 3 December after twelve hours, not forty.
 - **Screening merged statements paid off.** From 02:25 UTC about eighty leads were screened in two hours. Between 03:57 and 07:00 UTC nine proofs passed the official checker: A182167, A335319 H1 and H2, MO 513538, MO 508907, MO 365050, MO 103213, MO 382503 and A399721 R2.H1. All but the first were against statements or reductions already on `main`.
-- **None of them was filed.** Each `gh pr create` returned HTTP 502. The branches were pushed, the failure was written into PLAN.md as a paragraph, and work moved to the next lead. At 07:04 UTC a head query showed no pull request for any of the ten branches, while upstream had accepted three new pull requests from other people in the previous ten minutes. GitHub was answering read queries with HTTP 429 and "heavy server load" at the same moment, so creation was failing intermittently for everyone and the others were getting through by trying again.
+- **The branches were still unfiled at 07:04 UTC.** Each `gh pr create` returned HTTP 502. A later head query found no PR for any of the ten branches examined. Upstream had accepted three PRs from other contributors in the previous ten minutes. Separate read requests returned HTTP 429 with “heavy server load”. These responses establish intermittent failures and explicit throttling on some reads. The cause of the create requests' 502s remains unknown.
 - The watcher would not have helped as it stood: on a failed creation it stopped with "Submission outcome uncertain; inspect before retrying".
 
 ## Changes to our workflow
 
-1. **`watch_submission.py` retries creation** for an hour, alternating the REST and GraphQL routes, and checks before each attempt whether the pull request already exists. GitHub refuses a second pull request for the same head branch, so a retry cannot file twice.
-2. **PLAN.md has a "Checked, not filed" table**, and `status.py --todo` puts every row at the top of DO NOW as FILE NOW with the command.
+1. **`watch_submission.py` reconciles before retrying.** It checks for a PR with the exact branch and commit, backs off if the lookup fails, and alternates the REST and GraphQL routes across create attempts. The status file keeps the branch and commit for recovery if the process stops mid-submission.
+2. **PLAN.md has a "Checked, not filed" table.** A live filing retry is background work. `status.py --todo` surfaces filings that need intervention, and `status.py --local-only` checks the local plan during a GitHub outage.
 3. **Hand off before starting the next lead.** A live filing watcher owns retries while proof work continues. On 4 December, MO 252660 hit a repository-level 429, then repeated 502s. GitHub created [#188836](https://github.com/lefttosolve2/open-math-agents/pull/188836) three seconds before the client logged a 502. Only a verified PR counts as filed.
 4. **The fast lane is written down**: a proof against a merged statement may skip the "In progress" entry for one hour.
 

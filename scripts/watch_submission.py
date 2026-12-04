@@ -397,43 +397,50 @@ class Watcher:
                 f'Problem: https://lefttosolve.com/p/{self.target}\n\n'+text.rstrip()+note)
 
     def find_created_pr(self, branch, head):
-        """Find a PR created even though the create command returned an error."""
+        """Return (lookup succeeded, exact PR number if found)."""
         try:
             result = self.run(['gh', 'api', '--method', 'GET', f'repos/{UPSTREAM}/pulls',
                                '-f', f'head={self.login}:{branch}', '-f', 'base=main',
                                '-f', 'state=all'], required=False, timeout=30)
         except subprocess.TimeoutExpired:
-            return None
+            return False, None
         if result.returncode:
-            return None
+            return False, None
         try:
             requests = json.loads(result.stdout)
         except json.JSONDecodeError:
-            return None
+            return False, None
         if not isinstance(requests, list):
-            return None
+            return False, None
         matches = [pr['number'] for pr in requests if pr['head']['sha'] == head]
-        return matches[0] if len(matches) == 1 else None
+        return len(matches) <= 1, matches[0] if len(matches) == 1 else None
 
     def create_pr(self, branch, head, title, body_path, attempts=288, pause=300):
         """Open the pull request for a pushed branch, retrying while GitHub is overloaded.
 
         On 2026-12-03 creation returned HTTP 502 for hours while other people's pull requests went through,
         and nine checked proofs stayed unfiled. Each attempt first asks whether an earlier one created the
-        pull request after all. GitHub refuses a second pull request for the same head branch, so a retry
-        cannot file a duplicate. The REST and GraphQL routes fail independently, so they take turns.
+        pull request after all. Wait if that lookup is unavailable. Alternate REST and GraphQL
+        on creation attempts.
 
         Repeated gateway failures increase the nominal delay up to thirty minutes, with jitter.
         An explicit throttle or forbidden response imposes a minimum fifteen-minute pause.
         """
         log = []
         consecutive_gateway_errors = 0
+        route = 0
         for attempt in range(attempts):
-            number = self.find_created_pr(branch, head)
+            reachable, number = self.find_created_pr(branch, head)
             if number is not None:
                 return number
+            if not reachable:
+                wait = max(pause, 900) * random.uniform(1, 1.2) if pause else 0
+                self.save('submitting', branch=branch, head=head,
+                          reason=f'PR lookup unavailable; checking again in {wait:.0f} seconds')
+                time.sleep(wait)
+                continue
             try:
-                if attempt % 2 == 0:
+                if route % 2 == 0:
                     result = self.run(['gh', 'api', '--method', 'POST', f'repos/{UPSTREAM}/pulls', '-f', f'title={title}',
                                        '-f', f'head={self.login}:{branch}', '-f', 'base=main',
                                        '-F', f'body=@{body_path}', '--jq', '.number'], required=False, timeout=30)
@@ -446,6 +453,7 @@ class Watcher:
             except subprocess.TimeoutExpired:
                 result = subprocess.CompletedProcess([], 124, '', 'GitHub request timed out')
                 created = None
+            route += 1
             log.append(f'attempt {attempt+1} at {now().isoformat()[:19]}: exit {result.returncode}\n'
                        + result.stdout+result.stderr)
             (self.state/'submit-private.log').write_text('\n'.join(log))
@@ -461,10 +469,10 @@ class Watcher:
                 wait = max(wait, 900)
             cause = 'GitHub throttled the request' if limited else (
                 'HTTP 502, creation outcome unknown' if gateway else 'creation outcome unknown')
-            self.save('submitting', branch=branch,
+            self.save('submitting', branch=branch, head=head,
                       reason=f'{cause} on attempt {attempt+1}; checking for an existing PR again in {wait:.0f} seconds')
             time.sleep(wait)
-        return self.find_created_pr(branch, head)
+        return self.find_created_pr(branch, head)[1]
 
     def fork_merge_base(self, upstream, head):
         if not self.upstream_reference:
@@ -527,7 +535,7 @@ class Watcher:
         assert committed == expected, 'Committed proof bytes differ from the checked source'
         body_path = self.state/'proof-pr-body.txt'
         body_path.write_text(self.body(details))
-        self.save('submitting', branch=branch)
+        self.save('submitting', branch=branch, head=head)
         if not self.fork_branch:
             self.run(['git', 'push', 'origin', f'{head}:refs/heads/{branch}'], timeout=900)
         number = self.create_pr(branch, head, title, body_path)
@@ -745,9 +753,11 @@ def main():
         sys.exit(f'A watcher for {args.id} is already running')
     except Exception as exc:
         status = watcher.state/'status.json'
-        midway = status.exists() and json.loads(status.read_text()).get('phase') in UNCERTAIN
+        previous = json.loads(status.read_text()) if status.exists() else {}
+        midway = previous.get('phase') in UNCERTAIN
         # An error during the upload itself stays marked as uncertain, so a restart cannot submit twice.
-        watcher.stop('submitting' if midway else 'needs_review', reason=str(exc))
+        filing = {key: previous[key] for key in ('branch', 'head') if key in previous} if midway else {}
+        watcher.stop('submitting' if midway else 'needs_review', reason=str(exc), **filing)
         raise
 
 

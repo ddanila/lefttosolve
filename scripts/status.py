@@ -633,7 +633,7 @@ def show(data, todo_only=False):
     health = data['platform']
     print(f'Status at {data["checked_utc"]} UTC\n')
     if not health['reachable']:
-        print('PLATFORM: GitHub did not answer. Try again in a few minutes.\n')
+        print('PLATFORM: GitHub did not answer. Continue with local work and retry the queue check later.\n')
     elif 'last_merge' in health:
         state = 'merging' if health['merging'] else 'NOT MERGING'
         print(f'PLATFORM: {state}; last merge {health["last_merge_age"]} ago; '
@@ -661,7 +661,7 @@ def show(data, todo_only=False):
     if actions:
         print(f'DO NOW ({len(actions)}): these come before any proof work')
     elif not data['open_reachable'] or unreadable or head_warnings:
-        print('DO NOW: queue check incomplete')
+        print('DO NOW: queue check incomplete. Continue with eligible local work.')
     else:
         print('DO NOW: nothing. Carry on with the problem in progress')
     for number, action in enumerate(data.get('do_now', []), 1):
@@ -702,7 +702,18 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--json', action='store_true')
     parser.add_argument('--todo', action='store_true', help='print only the platform line and the DO NOW list')
+    parser.add_argument('--local-only', action='store_true', help='check the local plan without querying GitHub')
     options = parser.parse_args()
+    if options.local_only:
+        actions = plan_actions(dt.datetime.now(dt.timezone.utc))
+        if options.json:
+            print(json.dumps({'do_now': actions}, indent=2))
+        else:
+            for action in actions:
+                print(f'LOCAL CHECK: {action}')
+            if not actions:
+                print('LOCAL CHECK: no immediate actions')
+        sys.exit(3 if actions else 0)
     if not options.json:
         # The local rules need no network: print them before the GitHub queries, which can take minutes or fail.
         for action in plan_actions(dt.datetime.now(dt.timezone.utc)):

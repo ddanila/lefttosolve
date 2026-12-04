@@ -48,8 +48,8 @@ class SubmissionRecovery(unittest.TestCase):
         watcher.login = 'owner'
         entries = [dict(number=11, head=dict(sha='old')), dict(number=12, head=dict(sha='new'))]
         watcher.run = Mock(return_value=subprocess.CompletedProcess([], 0, json.dumps(entries)))
-        self.assertEqual(watcher.find_created_pr('oma/proof', 'new'), 12)
-        self.assertIsNone(watcher.find_created_pr('oma/proof', 'missing'))
+        self.assertEqual(watcher.find_created_pr('oma/proof', 'new'), (True, 12))
+        self.assertEqual(watcher.find_created_pr('oma/proof', 'missing'), (True, None))
         args = watcher.run.call_args.args[0]
         self.assertIn('head=owner:oma/proof', args)
         self.assertIn('base=main', args)
@@ -86,7 +86,7 @@ class SubmissionRecovery(unittest.TestCase):
     def test_creation_retries_after_a_timed_out_request(self):
         watcher = self.creating([])
         watcher.run.side_effect = [
-            subprocess.TimeoutExpired('gh api', 30),
+            subprocess.CompletedProcess([], 0, '[]', ''),
             subprocess.TimeoutExpired('gh api', 30),
             subprocess.CompletedProcess([], 0, '[]', ''),
             subprocess.CompletedProcess([], 0, 'https://github.com/owner/open-math-agents/pull/77', ''),
@@ -94,12 +94,14 @@ class SubmissionRecovery(unittest.TestCase):
         self.assertEqual(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', pause=0), 77)
         self.assertIn('timed out', (watcher.state/'submit-private.log').read_text())
 
-    def test_creation_keeps_retrying_after_an_unreadable_head_lookup(self):
+    def test_creation_waits_for_a_readable_head_lookup_before_retrying(self):
         watcher = self.creating([
-            (0, 'null'), (1, 'HTTP 502'), (0, ''),
-            (0, 'https://github.com/owner/open-math-agents/pull/77'),
+            (0, '[]'), (1, 'HTTP 502'), (0, 'null'), (1, 'HTTP 429'),
+            (0, json.dumps([dict(number=77, head=dict(sha='new'))])),
         ])
         self.assertEqual(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', pause=0), 77)
+        methods = [call.args[0][3] for call in watcher.run.call_args_list]
+        self.assertEqual(methods, ['GET', 'POST', 'GET', 'GET', 'GET'])
 
     def test_gateway_backoff_increases_and_is_bounded(self):
         from unittest.mock import patch
