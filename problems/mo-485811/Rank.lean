@@ -673,4 +673,41 @@ theorem two_face_boundaries_at_edge (hp : IsAbstractPolytope r 3)
         exact ⟨hq, f, hf, hxf, hyf, hfq⟩)
   exact (Nat.card_congr e).trans (two_faces_above_edge hp hf)
 
+/-- The incident edges of a vertex form a connected link through rank-three faces. -/
+theorem incident_edges_link [Finite P] (hp : IsAbstractPolytope r d) (hd : 2 ≤ d)
+    {p : P} (hrp : r p = 1) (e f : {j : P // r j = 2 ∧ p ≤ j}) :
+    Relation.ReflTransGen (fun e f : {j : P // r j = 2 ∧ p ≤ j} =>
+      e ≠ f ∧ ∃ q : P, r q = 3 ∧ e.val ≤ q ∧ f.val ≤ q) e f := by
+  let E := {j : P // r j = 2 ∧ p ≤ j}
+  let Flags := {C : Set P // IsSectionFlag p ⊤ C}
+  let R (e f : E) := e ≠ f ∧ ∃ q : P, r q = 3 ∧ e.val ≤ q ∧ f.val ≤ q
+  have ex (C : Flags) : ∃ j : E, j.val ∈ C.val := by
+    obtain ⟨j, hj, hr⟩ := flag_has_rank hp le_top C.property (k := 2)
+      (by omega) (by rw [hp.2.1]; omega)
+    exact ⟨⟨j, hr, (C.property.1.1 hj).1.le⟩, hj⟩
+  choose edge he using ex
+  have uniq (C : Flags) (j : E) (hj : j.val ∈ C.val) : edge C = j :=
+    Subtype.ext (flag_rank_unique hp C.property (he C) hj
+      ((edge C).property.1.trans j.property.1.symm))
+  have lift {A B : Flags}
+      (h : Relation.ReflTransGen (fun C D => AdjacentFlags C.val D.val) A B) :
+      Relation.ReflTransGen R (edge A) (edge B) := by
+    induction h with
+    | refl => exact Relation.ReflTransGen.refl
+    | @tail B C _ hstep ih =>
+      by_cases heq : edge B = edge C
+      · exact heq ▸ ih
+      · apply ih.tail
+        exact ⟨heq, adjacent_incident_edges_share_face hp hd hrp
+          B.property C.property hstep (he B) (he C)
+          (edge B).property.1 (edge C).property.1 (fun h => heq (Subtype.ext h))⟩
+  have inside (j : E) : p < j.val ∧ j.val < ⊤ := by
+    have hr := j.property.1
+    exact ⟨lt_of_le_of_ne j.property.2 (by intro h; rw [h, hr] at hrp; omega),
+      lt_of_le_of_ne le_top (by intro h; rw [h, hp.2.1] at hr; omega)⟩
+  obtain ⟨C, hC, hCe⟩ := point_in_section_flag (inside e)
+  obtain ⟨D, hD, hDf⟩ := point_in_section_flag (inside f)
+  simpa only [uniq ⟨C, hC⟩ e hCe, uniq ⟨D, hD⟩ f hDf] using
+    lift (hp.2.2.2.2.2 p ⊤ le_top ⟨C, hC⟩ ⟨D, hD⟩)
+
 end PolytopeSkeleton
