@@ -283,4 +283,38 @@ theorem skeleton_card_ge_three {V : Type*} [Finite V] (G : SimpleGraph V) {d : �
       | exact hxy h.symm
   simpa using Nat.card_le_card_of_injective f hinj
 
+/-- A vertex can be deleted if all its neighbors can reach each other after deletion. -/
+theorem connected_induce_ne_of_neighbors {V : Type*} (G : SimpleGraph V)
+    (hG : G.Connected) {v a : V} (ha : G.Adj v a)
+    (h : ∀ (x y : {w : V // w ≠ v}), G.Adj v x.val → G.Adj v y.val →
+      (G.induce {w | w ≠ v}).Reachable x y) :
+    (G.induce {w | w ≠ v}).Connected := by
+  classical
+  let a' : {w : V // w ≠ v} := ⟨a, ha.ne.symm⟩
+  let f (w : V) : {w : V // w ≠ v} := if hw : w = v then a' else ⟨w, hw⟩
+  have fv : f v = a' := dif_pos rfl
+  have fn {w : V} (hw : w ≠ v) : f w = ⟨w, hw⟩ := dif_neg hw
+  have step {x y : V} (hxy : G.Adj x y) :
+      (G.induce {w | w ≠ v}).Reachable (f x) (f y) := by
+    by_cases hx : x = v
+    · subst x
+      rw [fv, fn hxy.ne.symm]
+      exact h _ _ ha hxy
+    by_cases hy : y = v
+    · subst y
+      rw [fn hx, fv]
+      exact h _ _ hxy.symm ha
+    rw [fn hx, fn hy]
+    exact SimpleGraph.Adj.reachable hxy
+  have lift {x y : V} (p : Relation.ReflTransGen G.Adj x y) :
+      (G.induce {w | w ≠ v}).Reachable (f x) (f y) := by
+    induction p with
+    | refl => exact SimpleGraph.Reachable.rfl
+    | tail _ hp ih => exact ih.trans (step hp)
+  let : Nonempty ({w | w ≠ v} : Set V) := ⟨a'⟩
+  constructor
+  intro x y
+  have p := (G.reachable_iff_reflTransGen x.val y.val).mp (hG x.val y.val)
+  simpa only [fn x.property, fn y.property, Subtype.coe_eta] using lift p
+
 end PolytopeSkeleton
