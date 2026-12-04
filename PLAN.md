@@ -96,7 +96,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-> **MO 401778 — Coxeter polynomial and bounded quiver search.** Started: 2026-12-04 08:24 UTC. Box ends: 2026-12-05 08:24 UTC. The [multiplicity bound](problems/mo-401778/Bounds.lean) elaborates against exact statement blob `1db9b08a47` and uses only standard axioms. The bounded enumeration and finite reachability still need computability proofs.
+> **MO 401778 — Coxeter polynomial and bounded quiver search.** Started: 2026-12-04 08:24 UTC. Box ends: 2026-12-05 08:24 UTC. The [multiplicity bound](problems/mo-401778/Bounds.lean) elaborates against exact statement blob `1db9b08a47` and uses only standard axioms. The [reachability lemmas](problems/mo-401778/Reachability.lean) prove that moves preserve the bound and that full reachability agrees with reachability on the finite matrix space. The enumeration and reachability algorithm still need computability proofs.
 
 
 
