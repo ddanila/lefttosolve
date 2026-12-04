@@ -89,6 +89,8 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
+> **MO 144585 — formalize the finite-level Gaussian regression argument.** Started: 2026-12-04 06:14 UTC. Box ends: 2026-12-05 06:14 UTC. Half-time answer: pending. [Notes](problems/mo-144585/README.md).
+
 
 Use this form for the one problem in progress:
 
