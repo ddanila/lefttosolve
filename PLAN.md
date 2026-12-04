@@ -80,7 +80,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `oeis-a401737.R1.H1` | [Periodic strip proof](proofs/oeis-a401737.R1.H1.lean) | reduction #143738 | The official checker and the watcher both accepted the exact file. The fork branch `oma/oeis-a401737.R1.H1-proof` is at `b60b127763`. The watcher is retrying pull request creation after HTTP 502. The public queue lists an earlier exact-path receipt #14773 from @PhantasticUniverse at 2026-12-04 00:03:18 UTC. |
+| `oeis-a401737.R1.H1` | [Periodic strip proof](proofs/oeis-a401737.R1.H1.lean) | reduction #143738 | The official checker and the watcher both accepted the exact file. The fork branch `oma/oeis-a401737.R1.H1-proof` is at `b60b127763`. The watcher is retrying pull request creation after HTTP 502. The public queue lists an earlier exact-path receipt #14773 from @PhantasticUniverse at 2026-12-04 00:03:18 UTC. Their open [batch PR #188063](https://github.com/lefttosolve2/open-math-agents/pull/188063) names the exact proof path at head `3d30060040`. GitHub rate-limited the file read, so its counted length is unverified. |
 
 ## In progress
 
