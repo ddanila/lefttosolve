@@ -81,6 +81,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
+| `mo-252660` | [Packing proof](proofs/mo-252660.lean) | statement #144673 | The official checker accepted the strengthened bound, including dimension zero and the exact origin term. The positive-shell argument adapts @AndrewG179's proof in #174470. |
 
 ## In progress
 
