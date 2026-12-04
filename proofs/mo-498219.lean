@@ -1,10 +1,9 @@
+import OMAStatements.S_mo_498219
 import Mathlib
 
 namespace ArtinianHilbert
 
-noncomputable def gradedPiece {K : Type*} [Field K] {n : ℕ}
-    (I : Ideal (MvPolynomial (Fin n) K)) (q : ℕ) : Submodule K (MvPolynomial (Fin n) K ⧸ I) :=
-  (MvPolynomial.homogeneousSubmodule (Fin n) K q).map (Ideal.Quotient.mkₐ K I).toLinearMap
+open OMA.S_mo_498219
 
 lemma finrank_gradedPiece_zero {K : Type*} [Field K] {n : ℕ}
     (I : Ideal (MvPolynomial (Fin n) K)) (hI : I ≠ ⊤) :
@@ -216,11 +215,6 @@ lemma hilbertSeries_adjoin {K : Type*} [Field K] {n : ℕ}
   have dim := finrank_adjoin I hI (q := q) hf hreg
   split_ifs at dim ⊢ <;> omega
 
-noncomputable def prefixIdeal {K : Type*} [Field K] {n d : ℕ}
-    (I : Ideal (MvPolynomial (Fin n) K)) (f : Fin d → MvPolynomial (Fin n) K)
-    (j : ℕ) : Ideal (MvPolynomial (Fin n) K) :=
-  I ⊔ Ideal.span {a | ∃ i : Fin d, i.val < j ∧ a = f i}
-
 @[simp] lemma prefixIdeal_zero {K : Type*} [Field K] {n d : ℕ}
     (I : Ideal (MvPolynomial (Fin n) K)) (f : Fin d → MvPolynomial (Fin n) K) :
     prefixIdeal I f 0 = I := by simp [prefixIdeal]
@@ -266,4 +260,125 @@ lemma hilbertSeries_prefix {K : Type*} [Field K] {n d : ℕ}
     change (1 - (PowerSeries.X : ℤ⟦X⟧) ^ degree j) * _ = _
     ring
 
+open scoped BigOperators in
+lemma coeff_one_sub_X_pow (d j : ℕ) :
+    PowerSeries.coeff j ((1 - (PowerSeries.X : ℤ⟦X⟧)) ^ d) =
+      (-1 : ℤ) ^ j * (d.choose j : ℤ) := by
+  classical
+  have expansion : (1 - (PowerSeries.X : ℤ⟦X⟧)) ^ d =
+      ∑ k ∈ Finset.range (d + 1), PowerSeries.C ((-1 : ℤ) ^ k * (d.choose k : ℤ)) *
+        (PowerSeries.X : ℤ⟦X⟧) ^ k := by
+    rw [sub_eq_add_neg, add_comm, add_pow]
+    apply Finset.sum_congr rfl
+    intro k _
+    rw [← neg_one_mul (PowerSeries.X : ℤ⟦X⟧), mul_pow]
+    simp only [one_pow, mul_one, map_mul, map_pow, map_neg, map_one, map_natCast]
+    ac_rfl
+  rw [expansion, map_sum]
+  simp_rw [PowerSeries.coeff_C_mul_X_pow]
+  rw [Finset.sum_ite_eq]
+  split_ifs with hj
+  · rfl
+  · have hlt : d < j := by simp only [Finset.mem_range] at hj; omega
+    simp [Nat.choose_eq_zero_of_lt hlt]
+
+open scoped BigOperators in
+lemma coe_numerator_eq {K : Type*} [Field K] {n d : ℕ}
+    (I : Ideal (MvPolynomial (Fin n) K)) (h : Polynomial ℤ)
+    (hcoeff : ∀ q : ℕ, h.coeff q =
+      ∑ j ∈ Finset.Icc 0 (min d q),
+        (-1 : ℤ) ^ j * (d.choose j : ℤ) * (Module.finrank K (gradedPiece I (q - j)) : ℤ)) :
+    (h : ℤ⟦X⟧) = (1 - PowerSeries.X) ^ d * hilbertSeries I := by
+  ext q
+  rw [Polynomial.coeff_coe, hcoeff, PowerSeries.coeff_mul,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  simp only [coeff_one_sub_X_pow, hilbertSeries, PowerSeries.coeff_mk]
+  apply Finset.sum_subset
+  · intro j hj
+    exact Finset.mem_range.mpr (Nat.lt_succ_of_le ((Finset.mem_Icc.mp hj).2.trans (min_le_right _ _)))
+  · intro j hj hn
+    have hq : j ≤ q := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
+    have hd : d < j := by
+      have hn' : ¬ j ≤ min d q := fun hle => hn (Finset.mem_Icc.mpr ⟨Nat.zero_le _, hle⟩)
+      omega
+    simp [Nat.choose_eq_zero_of_lt hd]
+
+open scoped BigOperators in
+noncomputable def regularFactor (degree : ℕ → ℕ) (d : ℕ) : Polynomial ℤ :=
+  ∏ i ∈ Finset.range d, ∑ k ∈ Finset.range (degree i), (Polynomial.X : Polynomial ℤ) ^ k
+
+open scoped BigOperators in
+lemma regularFactor_monic (degree : ℕ → ℕ) (d : ℕ) (hd : ∀ i < d, 0 < degree i) :
+    (regularFactor degree d).Monic :=
+  Polynomial.monic_prod_of_monic _ _ fun i hi =>
+    Polynomial.monic_geom_sum_X (Nat.ne_of_gt (hd i (Finset.mem_range.mp hi)))
+
+open scoped BigOperators in
+lemma regularFactor_mul (degree : ℕ → ℕ) (d : ℕ) :
+    (regularFactor degree d : ℤ⟦X⟧) * (1 - PowerSeries.X) ^ d =
+      ∏ i ∈ Finset.range d, (1 - (PowerSeries.X : ℤ⟦X⟧) ^ degree i) := by
+  have coeFactor : (regularFactor degree d : ℤ⟦X⟧) =
+      ∏ i ∈ Finset.range d, ∑ k ∈ Finset.range (degree i), (PowerSeries.X : ℤ⟦X⟧) ^ k := by
+    change Polynomial.coeToPowerSeries.ringHom (regularFactor degree d) = _
+    simp [regularFactor, map_prod, map_sum]
+  have hprod : (∏ _i ∈ Finset.range d, (1 - (PowerSeries.X : ℤ⟦X⟧))) =
+      (1 - PowerSeries.X) ^ d := by simp
+  rw [coeFactor, ← hprod, ← Finset.prod_mul_distrib]
+  exact Finset.prod_congr rfl fun i _ => geom_sum_mul_neg _ (degree i)
+
+open scoped BigOperators in
+lemma hilbertSeries_reduction_eq {K : Type*} [Field K] {n d : ℕ}
+    {I J : Ideal (MvPolynomial (Fin n) K)} {h : Polynomial ℤ} {degree : ℕ → ℕ}
+    (hnumerator : (h : ℤ⟦X⟧) = (1 - PowerSeries.X) ^ d * hilbertSeries I)
+    (hreduction : hilbertSeries J =
+      (∏ i ∈ Finset.range d, (1 - (PowerSeries.X : ℤ⟦X⟧) ^ degree i)) * hilbertSeries I) :
+    hilbertSeries J = (regularFactor degree d * h : Polynomial ℤ) := by
+  rw [hreduction, ← regularFactor_mul, mul_assoc, ← hnumerator, Polynomial.coe_mul]
+
+lemma finrank_top_gradedPiece {K : Type*} [Field K] {n : ℕ}
+    (J : Ideal (MvPolynomial (Fin n) K)) (s : ℕ) (p : Polynomial ℤ) (hp : p.Monic)
+    (hs : gradedPiece J s ≠ ⊥) (habove : ∀ j, s < j → gradedPiece J j = ⊥)
+    (hseries : hilbertSeries J = (p : ℤ⟦X⟧)) : Module.finrank K (gradedPiece J s) = 1 := by
+  have coeff_eq (q : ℕ) : p.coeff q = (Module.finrank K (gradedPiece J q) : ℤ) := by
+    rw [← Polynomial.coeff_coe, ← hseries, hilbertSeries, PowerSeries.coeff_mk]
+  have hdeg : p.natDegree ≤ s := Polynomial.natDegree_le_iff_coeff_eq_zero.mpr fun j hj => by
+    rw [coeff_eq, habove j hj, finrank_bot, Nat.cast_zero]
+  let : Module.Finite K (gradedPiece J s) :=
+    Module.Finite.iff_fg.mpr ((homogeneousSubmodule_fg (Fin n) K s).map (Ideal.Quotient.mkₐ K J).toLinearMap)
+  have hsd : s ≤ p.natDegree := by
+    by_contra! hlt
+    have hz := Polynomial.coeff_eq_zero_of_natDegree_lt hlt
+    rw [coeff_eq] at hz
+    exact hs (Submodule.finrank_eq_zero.mp (by exact_mod_cast hz))
+  rw [← Nat.le_antisymm hdeg hsd]
+  have htop := coeff_eq p.natDegree
+  rw [hp.coeff_natDegree] at htop
+  exact_mod_cast htop.symm
+
 end ArtinianHilbert
+
+open ArtinianHilbert OMA.S_mo_498219 in
+theorem OMA.solution : type_of% @OMA.S_mo_498219.main := by
+  classical
+  intro K _ n d I h f hproper hhom hregular hcoeff hsym hlevel
+  obtain ⟨hdegrees, hreg, _⟩ := hregular
+  choose deg hpos hdeg using hdegrees
+  let degree (j : ℕ) := if hj : j < d then deg ⟨j, hj⟩ else 1
+  have hdf (i : Fin d) : (f i).IsHomogeneous (degree i.val) := by
+    simpa [degree, i.isLt] using hdeg i
+  have hdp (i : ℕ) (hi : i < d) : 0 < degree i := by
+    simpa [degree, hi] using hpos ⟨i, hi⟩
+  have hn := coe_numerator_eq (d := d) I h hcoeff
+  have hr := (hilbertSeries_prefix I f degree hhom hdf hreg d le_rfl).2
+  have hseries := hilbertSeries_reduction_eq hn hr
+  have hzero : h.coeff 0 = 1 := by
+    calc
+      h.coeff 0 = (Module.finrank K (gradedPiece I 0) : ℤ) := by simpa using hcoeff 0
+      _ = 1 := by exact_mod_cast finrank_gradedPiece_zero I hproper
+  have hmonic : h.Monic := by
+    change h.leadingCoeff = 1
+    rw [← Polynomial.coeff_natDegree, hsym h.natDegree le_rfl, Nat.sub_self, hzero]
+  obtain ⟨s, hs, habove, hsocle⟩ := hlevel
+  rw [hsocle]
+  exact finrank_top_gradedPiece _ s _ ((regularFactor_monic degree d hdp).mul hmonic)
+    hs habove hseries
