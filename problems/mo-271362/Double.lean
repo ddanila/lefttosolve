@@ -247,6 +247,56 @@ theorem double_no_principal_affine_cover [IsAffine X] [PreirreducibleSpace X]
     ⟨x, rfl⟩ ⟨x, rfl⟩ (hmin false) (hmin true)
     (fold false) (fold true) (hretract false) (hretract true) hn
 
+set_option backward.isDefEq.respectTransparency false in
+theorem double_chart_affineHom [IsAffine X] (hW : IsAffineOpen W) (i : Bool) :
+    IsAffineHom ((doubleGlueData W).ι i) := by
+  let incl (j : Bool) : X ⟶ (doubleGlueData W).glued := (doubleGlueData W).ι j
+  have (j : Bool) : IsOpenImmersion (incl j) := double_ι_isOpenImmersion W j
+  let U (j : Bool) := (incl j).opensRange
+  change IsAffineHom (incl i)
+  apply IsZariskiLocalAtTarget.of_iSup_eq_top (P := @IsAffineHom) U (double_charts_cover W)
+  intro j
+  have : IsAffine (U j) := isAffineOpen_opensRange (incl j)
+  have hpre : IsAffineOpen (incl i ⁻¹ᵁ U j) := by
+    by_cases hij : i = j
+    · subst j
+      rw [(incl i).preimage_opensRange]
+      exact isAffineOpen_top X
+    · rw [show incl i ⁻¹ᵁ U j = W from double_preimage_other_chart W i j hij]
+      exact hW
+  have : IsAffine (incl i ⁻¹ᵁ U j) := hpre
+  infer_instance
+
+theorem double_compactSpace [IsAffine X] : CompactSpace (doubleGlueData W).glued := by
+  let D := doubleGlueData W
+  have : Finite D.openCover.I₀ := inferInstanceAs (Finite Bool)
+  have (i : D.openCover.I₀) : CompactSpace (D.openCover.X i) := inferInstanceAs (CompactSpace X)
+  exact D.openCover.compactSpace
+
+set_option backward.isDefEq.respectTransparency false in
+theorem double_affine_diagonal [IsAffine X] (hW : IsAffineOpen W) :
+    IsAffineHom (pullback.diagonal (terminal.from (doubleGlueData W).glued)) := by
+  let D := doubleGlueData W
+  let incl (i : Bool) : X ⟶ D.glued := (doubleGlueData W).ι i
+  have (i : Bool) : IsOpenImmersion (incl i) := double_ι_isOpenImmersion W i
+  have (i : Bool) : IsAffineHom (incl i) := double_chart_affineHom W hW i
+  let U (i : Bool) := (incl i).opensRange
+  apply isAffineHom_diagonal_iff.mpr
+  intro _ _ V _ V' _ hV hV'
+  have : IsAffineHom V.ι := by
+    apply IsZariskiLocalAtTarget.of_iSup_eq_top (P := @IsAffineHom) U (double_charts_cover W)
+    intro i
+    have : IsAffine (U i) := isAffineOpen_opensRange (incl i)
+    have hpre : IsAffineOpen (V.ι ⁻¹ᵁ U i) := by
+      apply (V.ι.isAffineOpen_iff_of_isOpenImmersion).mp
+      rw [V.ι.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι, inf_comm]
+      rw [← (incl i).image_preimage_eq_opensRange_inf V]
+      exact ((incl i).isAffineOpen_iff_of_isOpenImmersion).mpr (hV.preimage (incl i))
+    have : IsAffine (V.ι ⁻¹ᵁ U i) := hpre
+    infer_instance
+  have h := (V.ι.isAffineOpen_iff_of_isOpenImmersion).mpr (hV'.preimage V.ι)
+  rwa [V.ι.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι] at h
+
 end Gluing
 
 end MO271362
