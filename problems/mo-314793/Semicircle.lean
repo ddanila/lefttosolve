@@ -140,4 +140,57 @@ theorem semicircle_integral {r : ℝ} (hr : 0 ≤ r) :
       simp
       ring
 
+theorem shifted_semicircle_integral {r : ℝ} (hr : 0 ≤ r) :
+    (∫ x in 1 - r..1 + r, sqrt (r ^ 2 - (x - 1) ^ 2)) = π * r ^ 2 / 2 := by
+  let g (x : ℝ) := sqrt (r ^ 2 - (x - 1) ^ 2)
+  have h := integral_comp_add_right (a := -r) (b := r) (f := g) 1
+  change (∫ x in 1 - r..1 + r, g x) = _
+  rw [show 1 - r = -r + 1 by ring, add_comm 1 r, ← h]
+  simpa only [g, add_sub_cancel_right] using semicircle_integral hr
+
+theorem semicircle_rateRadius_lt_one {p : ℝ} (hp : 1 / 2 < p) (hp1 : p ≤ 1) :
+    2 * sqrt (p * (1 - p)) < 1 := by
+  have hq : 0 ≤ 1 - p := sub_nonneg.mpr hp1
+  have hs := sq_sqrt (mul_nonneg (by linarith : 0 ≤ p) hq)
+  have hn := sqrt_nonneg (p * (1 - p))
+  by_contra! h
+  nlinarith [sq_pos_of_pos (show 0 < 2 * p - 1 by linarith),
+    mul_nonneg (sub_nonneg.mpr h) (show 0 ≤ 2 * sqrt (p * (1 - p)) + 1 by positivity)]
+
+theorem rateDensity_stieltjes {p s : ℝ} (hp : 1 / 2 < p) (hp1 : p < 1) (hs : 0 ≤ s) :
+    let r := 2 * sqrt (p * (1 - p))
+    (∫ x in 1 - r..1 + r, (sqrt (r ^ 2 - (x - 1) ^ 2) / (2 * π * (1 - p))) / (x + s)) =
+      (1 + s - sqrt ((1 + s) ^ 2 - 4 * p * (1 - p))) / (2 * (1 - p)) := by
+  dsimp only
+  set r := 2 * sqrt (p * (1 - p))
+  have hr : 0 ≤ r := by positivity
+  have hr1 : r < 1 := semicircle_rateRadius_lt_one hp hp1.le
+  have hq : 0 < 1 - p := by linarith
+  have hrsq : r ^ 2 = 4 * p * (1 - p) := by
+    change (2 * sqrt (p * (1 - p))) ^ 2 = _
+    rw [mul_pow, sq_sqrt (by positivity)]
+    ring
+  calc
+    _ = ∫ x in 1 - r..1 + r,
+        (2 * π * (1 - p))⁻¹ * (sqrt (r ^ 2 - (x - 1) ^ 2) / (x + s)) := by
+      apply integral_congr
+      intro x _
+      simp only [div_eq_mul_inv]
+      ring
+    _ = _ := by
+      rw [integral_const_mul, shifted_semicircle_stieltjes hr (by linarith), hrsq]
+      field_simp [Real.pi_ne_zero, hq.ne']
+
+theorem rateDensity_mixing_mass {p : ℝ} (hp : 1 / 2 < p) (hp1 : p < 1) :
+    let r := 2 * sqrt (p * (1 - p))
+    (∫ x in 1 - r..1 + r, (sqrt (r ^ 2 - (x - 1) ^ 2) / (2 * π * (1 - p))) / x) = 1 := by
+  have hs : sqrt (1 - 4 * p * (1 - p)) = 2 * p - 1 := by
+    rw [show 1 - 4 * p * (1 - p) = (2 * p - 1) ^ 2 by ring,
+      sqrt_sq_eq_abs, abs_of_nonneg (by linarith)]
+  have he := rateDensity_stieltjes hp hp1 (s := 0) le_rfl
+  simp only [add_zero, one_pow, hs] at he
+  dsimp only
+  rw [he, show 1 - (2 * p - 1) = 2 * (1 - p) by ring,
+    div_self (by linarith : 2 * (1 - p) ≠ 0)]
+
 end MO314793
