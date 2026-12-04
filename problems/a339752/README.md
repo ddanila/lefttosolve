@@ -42,3 +42,5 @@ claimed last term.
 The official lint and checker accepted the statement and proof. The
 proof ran in 10.74 seconds at 2,048,384 KiB peak RSS under a 6 GiB cap
 with swap disabled.
+
+[Proof PR #159225](https://github.com/lefttosolve2/open-math-agents/pull/159225) merged on 4 December 2026 at 20:01 UTC. The proof on upstream main has the same Git blob as the local file, `763237f90ede604c343aae665c732ba46a33012e`.

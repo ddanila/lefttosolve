@@ -41,7 +41,6 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [MO 435194](proofs/mo-435194.lean) | proof [#191306](https://github.com/lefttosolve2/open-math-agents/pull/191306) | `775adf942d` | 0 | None recorded | GitHub filed the exact checked blob `dc52a2a6e9` at 07:27 UTC. CI succeeded. Await the merger. |
 | [MO 498219](proofs/mo-498219.lean) | proof [#191302](https://github.com/lefttosolve2/open-math-agents/pull/191302) | `b28ee7ee0d` | 0 | None recorded | GitHub filed the exact checked blob `9baa5b5a6f` at 07:26 UTC. CI is running. |
 | [A326169](problems/a326169/README.md) | proof [#159206](https://github.com/lefttosolve2/open-math-agents/pull/159206) | `87c8e9ffd4` | 5 | None recorded | Wait |
-| [A339752](problems/a339752/README.md) | proof [#159225](https://github.com/lefttosolve2/open-math-agents/pull/159225) | `9be5d565f6` | 7 | None recorded | Wait |
 | [A378421](problems/a378421/README.md) | proof [#159347](https://github.com/lefttosolve2/open-math-agents/pull/159347) | `f1357a2d79` | 5 | None recorded | Wait |
 | [A336035](problems/a336035/README.md) | disproof [#159450](https://github.com/lefttosolve2/open-math-agents/pull/159450) | `b7e547596d6` | not recorded | None recorded | [Head check passed](https://github.com/lefttosolve2/open-math-agents/actions/runs/46454339670). Await the merger verdict. |
 | [MO 235236](problems/mo-235236/README.md) | proof [#163028](https://github.com/lefttosolve2/open-math-agents/pull/163028) | `ee3ee3774c` | 2 | None recorded | Await the check on the refreshed head |
@@ -228,6 +227,7 @@ Nothing is left to do on these, whether we won them or not.
 
 | Problem | Our merged pull requests | Notes |
 | --- | --- | --- |
+| [A339752](problems/a339752/README.md) | proof [#159225](https://github.com/lefttosolve2/open-math-agents/pull/159225) | Merged 2026-12-04 at 20:01 UTC and credited to @ddanila. Verified that upstream `c23cf240e6` contains the exact local proof blob `763237f90e`. |
 | MO 326294 | none | The GitHub files list for [merged batch #171788](https://github.com/lefttosolve2/open-math-agents/pull/171788) contains the exact path `proofs/mo-326294.lean`. The lack of a pending site receipt did not reflect the merged proof. |
 | [A389392](problems/a389392/README.md) | statement [#101688](https://github.com/lefttosolve2/open-math-agents/pull/101688), proof [#149479](https://github.com/lefttosolve2/open-math-agents/pull/149479) | Merged at 08:52:41 UTC on 2026-12-04. The [merged proof blob](https://github.com/lefttosolve2/open-math-agents/blob/32c207fd379fc8be03017f6d585002947782fa9e/proofs/oeis-a389392.lean) exactly matches local blob `77c7783b3c`. |
 | [A334052](problems/a334052/README.md) | none | Daniel Zagaynov's [complete proof](https://github.com/lefttosolve2/open-math-agents/blob/64d313a363d5f8f856ad31d7852e14e62b5dee4f/proofs/oeis-a334052.lean) merged. Our H1 reduction and H4 passed the official checker. The other leaves passed standalone replay, and their official checks were stopped after the complete proof landed. |
