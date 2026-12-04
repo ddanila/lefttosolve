@@ -19,6 +19,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 
 | Problem | Claim | Known so far |
 | --- | --- | --- |
+| MO 242129 | Edge-scale limits for graphon subgraph densities | Exact two-block rank-one checks matched the degree moment formula for all 1,099 labeled graphs on one to five vertices. For the bipartite lower bound, take a small rectangle with density of \{W>t\} near one at a density point and apply the complete bipartite Jensen bound on the conditioned rectangle. The conditioning costs only a factor exponential in n. For the clique lower bound, Jensen under a bounded-density product law gives the analogous exponential cost. For the upper bound, approximate the empirical law of almost every n-tuple by equal mixtures of normalized small intervals centered at its coordinates. Lebesgue differentiation controls off-diagonal energies and the diagonal terms cost at most `abs(log δ)/n`. Pinned Mathlib supplies `VitaliFamily.ae_tendsto_average` and `integral_fintype_prod_eq_prod`. Formalization size remains to be assessed. [Merged statement #144941](https://github.com/lefttosolve2/open-math-agents/pull/144941) |
 
 
 ## Dropped leads
