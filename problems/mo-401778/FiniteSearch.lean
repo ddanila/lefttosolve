@@ -188,3 +188,71 @@ theorem primrec_reflectsAt :
     · exact primrec_read (source.comp params) row Primrec.snd
 
 end CoxeterQuiver
+
+namespace CoxeterQuiver
+
+open OMA.S_mo_401778
+
+def permutedBy (n : ℕ) (U V : List (List ℕ)) (p : List ℕ) : Bool :=
+  let vertices := List.range n
+  let image := fun i => p.getD i 0
+  vertices.all (fun i => image i < n) &&
+  vertices.all (fun i => vertices.all (fun j => !(image i == image j) || i == j)) &&
+  vertices.all (fun i => vertices.all (fun j =>
+    readEntry V i j == readEntry U (image i) (image j)))
+
+def permutes (n : ℕ) (U V candidates : List (List ℕ)) : Bool :=
+  candidates.any (permutedBy n U V)
+
+theorem permutes_iff {n : ℕ} (U V : Mat n ℕ) (candidates : List (List ℕ))
+    (hcomplete : ∀ σ : Equiv.Perm (Fin n), (List.ofFn fun i => (σ i).val) ∈ candidates) :
+    permutes n (matrixRows U) (matrixRows V) candidates = true ↔
+      ∃ σ : Equiv.Perm (Fin n), ∀ i j, V i j = U (σ i) (σ j) := by
+  classical
+  have hall (p : ℕ → Bool) : (List.range n).all p = true ↔ ∀ i : Fin n, p i.val = true := by
+    simp only [List.all_eq_true, List.mem_range]
+    exact ⟨fun h i => h i.val i.isLt, fun h i hi => h ⟨i, hi⟩⟩
+  have hs (p : List ℕ) : permutedBy n (matrixRows U) (matrixRows V) p = true ↔
+      (∀ i : Fin n, p.getD i.val 0 < n) ∧
+      (∀ i j : Fin n, p.getD i.val 0 = p.getD j.val 0 → i = j) ∧
+      (∀ i j : Fin n, V i j = readEntry (matrixRows U) (p.getD i.val 0) (p.getD j.val 0)) := by
+    simp [permutedBy, hall, Fin.val_inj, imp_iff_or_not, and_assoc, or_comm]
+  rw [permutes, List.any_eq_true]
+  constructor
+  · rintro ⟨p, _, hp⟩
+    obtain ⟨hbound, hinj, hentry⟩ := (hs p).mp hp
+    let f : Fin n → Fin n := fun i => ⟨p.getD i.val 0, hbound i⟩
+    have hf : Function.Injective f := fun i j h => hinj i j (congrArg Fin.val h)
+    let σ := Equiv.ofBijective f ⟨hf, Finite.surjective_of_injective hf⟩
+    refine ⟨σ, fun i j => (hentry i j).trans ?_⟩
+    exact readEntry_matrixRows U (f i) (f j)
+  · rintro ⟨σ, hσ⟩
+    let p : List ℕ := List.ofFn fun i => (σ i).val
+    have hp (i : Fin n) : p.getD i.val 0 = (σ i).val := by
+      simp [p, List.getD, i.isLt]
+    refine ⟨p, hcomplete σ, (hs p).mpr ⟨fun i => hp i ▸ (σ i).isLt, ?_, ?_⟩⟩
+    · intro i j hij
+      exact σ.injective (Fin.ext ((hp i).symm.trans (hij.trans (hp j))))
+    · intro i j
+      rw [hp i, hp j, readEntry_matrixRows, hσ]
+
+def quiverMove (n : ℕ) (U V candidates : List (List ℕ)) : Bool :=
+  permutes n U V candidates || (List.range n).any (reflectsAt n U V)
+
+theorem quiverMove_iff {n : ℕ} (U V : Mat n ℕ) (candidates : List (List ℕ))
+    (hcomplete : ∀ σ : Equiv.Perm (Fin n), (List.ofFn fun i => (σ i).val) ∈ candidates) :
+    quiverMove n (matrixRows U) (matrixRows V) candidates = true ↔
+      (∃ σ : Equiv.Perm (Fin n), ∀ i j, V i j = U (σ i) (σ j)) ∨
+      (∃ v, ((∀ w, U v w = 0) ∨ (∀ w, U w v = 0)) ∧
+        ∀ i j, V i j = if i = v ∨ j = v then U j i else U i j) := by
+  rw [quiverMove, Bool.or_eq_true, permutes_iff U V candidates hcomplete]
+  apply or_congr_right
+  rw [List.any_eq_true]
+  constructor
+  · rintro ⟨v, hv, h⟩
+    let i : Fin n := ⟨v, List.mem_range.mp hv⟩
+    exact ⟨i, (reflectsAt_iff U V i).mp h⟩
+  · rintro ⟨i, h⟩
+    exact ⟨i.val, List.mem_range.mpr i.isLt, (reflectsAt_iff U V i).mpr h⟩
+
+end CoxeterQuiver
