@@ -106,7 +106,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-Nothing.
+**MO 98887 — formalizing finite-grid approximation of path-space transport.** Started: 2026-12-04 16:24 UTC. Box ends: 2026-12-05 16:24 UTC. Half-time answer: the route uses conditional distributions to lift grid couplings and the (L^2) triangle inequality; the constant-law clause uses a synchronous coupling and Cauchy–Schwarz. [Notes](problems/mo-98887/README.md)
 
 Use this form for the one problem in progress:
 
@@ -118,6 +118,7 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 
 | Problem | Evidence |
 | --- | --- |
+| MO 412745, MO 353230 | Exact-path site receipts [#24940](https://lefttosolve.com/r/24940) and [#24925](https://lefttosolve.com/r/24925) from @faddat are pending. The separate open [#154674](https://github.com/lefttosolve2/open-math-agents/pull/154674) changes only the MO 353230 statement. |
 | MO 360383 | Statement blob `c8c56c408c` verified at upstream `53f80f8965`, with no root proof there. The statement author @davidNbreslauer reports a complete proof accepted by the stock checker. The all-state search found only [merged statement #154460](https://github.com/lefttosolve2/open-math-agents/pull/154460), and the exact site path had no pending receipt. Independent exact tests matched both blocked contractions and their operation bounds in 78 cases, including zero dimensions, and matched 130 directional coefficients for the two reverse reductions. Leave the formalization with its author and track landing. [Desk report](https://lefttosolve.com/api/desk/board?problem=mo-360383) |
 | MO 484529, MO 330563, MO 323720 | Exact-path site receipts from @laurilehtinen are pending, respectively [#24799](https://lefttosolve.com/r/24799), [#23472](https://lefttosolve.com/r/23472), and [#22872](https://lefttosolve.com/r/22872). Checked at 16:18 UTC on 4 December. |
 | MO 327367 | @laurilehtinen has pending exact-path [receipt #21750](https://lefttosolve.com/r/21750). The body of [open proof batch #192694](https://github.com/lefttosolve2/open-math-agents/pull/192694) also lists the problem. Checked at 16:18 UTC on 4 December. |
