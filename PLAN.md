@@ -98,11 +98,11 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
+| `mo-360060` | [Disproof](proofs/mo-360060.lean) | Verified at upstream `9314949f8a` | Official checker accepted blob `a255ec0353` on tools tree `85343105`. The site queue and all-state PR search were clear. GitHub returned 502 for the proof tree and 429 for exact-path reads. At the next live check, confirm the upstream proof path is free and refresh site competition before signed filing. The next local session owns filing. |
 | `mo-299134` | [Proof](proofs/mo-299134.lean) | Merged statement #150413 | The official checker and the watcher recheck both accepted against statement blob `a5129e0c46`. The watcher pushed fork head `2fc917d6ea`, received HTTP 502 on creation at 10:39:23 UTC, and found no matching PR on its immediate lookup. GraphQL creation returned 502 at 10:49:01 UTC and REST returned 502 at 11:07:54 UTC and GraphQL returned 502 at 11:35:20 UTC. Site receipt #20337 from another author predates our filing attempt. The live watcher owns retries. |
 
 ## In progress
 
-> **MO 360060 — disprove unbounded divisibility via products of matrix rings.** Started: 2026-12-04 12:53 UTC. Box ends: 2026-12-05 12:53 UTC. [Notes](problems/mo-360060/README.md).
 
 
 
