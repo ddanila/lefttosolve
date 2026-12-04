@@ -365,6 +365,14 @@ def read_watcher(status):
     return info, False
 
 
+def background_filing(info):
+    phase = info.get('phase')
+    return phase == 'submitting' or (
+        phase == 'waiting_for_network'
+        and (info.get('reason') or '').startswith('checker accepted;')
+    )
+
+
 def unfiled_actions(text):
     """Checked submissions that have no pull request yet."""
     rows = re.findall(r'^\| *`?([\w.-]+)`? *\|', section(text, 'Checked, not filed'), re.M)
@@ -378,7 +386,7 @@ def unfiled_actions(text):
                 phase, url = info.get('phase'), info.get('url')
                 if url and phase == 'proof_submitted':
                     detail = f'The watcher recorded {url}. Verify it and move the row to "Waiting on the platform"'
-                elif running and phase == 'submitting':
+                elif running and background_filing(info):
                     # The locked watcher owns retries until filing succeeds or it stops.
                     break
                 elif running:
@@ -647,7 +655,7 @@ def show(data, todo_only=False):
     for pr in head_warnings:
         print(f'PR QUEUE: #{pr["number"]} {pr["head_warning"]}.')
     for watcher in data.get('watchers', []):
-        if watcher['running'] and watcher['phase'] == 'submitting':
+        if watcher['running'] and background_filing(watcher):
             print(f"BACKGROUND: {watcher['id']} filing watcher: {watcher.get('reason') or 'submitting'}")
     actions = data.get('do_now', [])
     if actions:

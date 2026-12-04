@@ -173,7 +173,16 @@ class Unfiled(unittest.TestCase):
     def test_a_checked_reduction_uses_the_reduction_option(self):
         reduction = sorted(status.ROOT.glob('reductions/*.lean'))[0].stem
         text = plan()+f'\n## Checked, not filed\n\n| `{reduction}` | x |\n'
-        self.assertIn(f'--reduction-file reductions/{reduction}.lean', status.unfiled_actions(text)[0])
+        with patch.object(status, 'read_watcher', return_value=({}, False)):
+            self.assertIn(f'--reduction-file reductions/{reduction}.lean', status.unfiled_actions(text)[0])
+
+    def test_only_post_check_network_wait_is_background_filing(self):
+        self.assertFalse(status.background_filing({'phase': 'waiting_for_network'}))
+        self.assertTrue(status.background_filing({
+            'phase': 'waiting_for_network',
+            'reason': 'checker accepted; waiting to refresh upstream before filing',
+        }))
+        self.assertFalse(status.background_filing({'phase': 'waiting_for_reduction'}))
 
     def test_only_a_live_watcher_holding_the_lock_is_described_as_running(self):
         with TemporaryDirectory() as tmp, patch.object(status, 'ROOT', Path(tmp)):
