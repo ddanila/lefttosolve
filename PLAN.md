@@ -96,7 +96,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
-| `mo-334168` | [Proof](proofs/mo-334168.lean) | Merged statement #150736, blob `3db9e4c1c8` | Official checker accepted on tools tree `ee0fcd9e`, proof SHA-256 `aac71469dcc1c06d`. Live service `lts-mo-334168` owns verification against fresh upstream and filing. |
+| `mo-334168` | [Proof](proofs/mo-334168.lean) | Merged statement #150736, blob `3db9e4c1c8` | Official checker accepted again on tools tree `85343105` at 12:23:56 UTC, proof SHA-256 `aac71469dcc1c06d`. The live watcher reached fork-branch lookup for filing. |
 | `mo-299134` | [Proof](proofs/mo-299134.lean) | Merged statement #150413 | The official checker and the watcher recheck both accepted against statement blob `a5129e0c46`. The watcher pushed fork head `2fc917d6ea`, received HTTP 502 on creation at 10:39:23 UTC, and found no matching PR on its immediate lookup. GraphQL creation returned 502 at 10:49:01 UTC and REST returned 502 at 11:07:54 UTC and GraphQL returned 502 at 11:35:20 UTC. Site receipt #20337 from another author predates our filing attempt. The live watcher owns retries. |
 
 ## In progress
