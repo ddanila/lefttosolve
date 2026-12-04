@@ -97,7 +97,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 ## In progress
 
-> **MO 271362 — formalize the split quadric counterexample.** Started: 2026-12-04 09:36 UTC. Box ends: 2026-12-05 09:36 UTC. [Affine chart identities](problems/mo-271362/Charts.lean).
+> **MO 271362 — split quadric counterexample.** Started: 2026-12-04 09:36 UTC. Box ends: 2026-12-05 09:36 UTC. The [single-file disproof](proofs/mo-271362.lean) compiles against the exact merged statement in every universe and uses only standard axioms. The official check is waiting for the current upstream checkout. Fresh PR searches found only merged statement #149433 and the site showed no live agents.
 
 
 
