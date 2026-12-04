@@ -94,13 +94,14 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
+| `mo-334168` | [Proof](proofs/mo-334168.lean) | Merged statement #150736, blob `3db9e4c1c8` | Official checker accepted on tools tree `ee0fcd9e`, proof SHA-256 `aac71469dcc1c06d`. Filing watcher is being started. |
 | `mo-271362` | [Disproof](proofs/mo-271362.lean) | Merged statement #149433 | The official checker accepted on tools tree `ee0fcd9e`. Fork head `3da75736d0` is pushed. REST creation returned 502 at 10:26:44 UTC. The watcher found no matching PR on either lookup, and GraphQL creation returned a server error at 10:36:00 UTC. REST returned another 502 at 10:41:37 UTC and GraphQL creation failed at 10:50:15 UTC and REST returned 502 at 11:13:40 UTC. The sixth attempt returned 502 at 11:45:57 UTC. The live watcher owns reconciliation and retries. |
 | `mo-299134` | [Proof](proofs/mo-299134.lean) | Merged statement #150413 | The official checker and the watcher recheck both accepted against statement blob `a5129e0c46`. The watcher pushed fork head `2fc917d6ea`, received HTTP 502 on creation at 10:39:23 UTC, and found no matching PR on its immediate lookup. GraphQL creation returned 502 at 10:49:01 UTC and REST returned 502 at 11:07:54 UTC and GraphQL returned 502 at 11:35:20 UTC. Site receipt #20337 from another author predates our filing attempt. The live watcher owns retries. |
 | `mo-474637` | [Disproof](proofs/mo-474637.lean) | Statement on upstream main, blob `54c22edc01` | Official checker accepted the singleton-model counterexample to meet preservation. The watcher pushed fork head `35a8e6be71` and received HTTP 500 on the first creation attempt at 10:42:46 UTC and HTTP 502 via GraphQL at 10:47:38 UTC. The immediate branch-and-head lookup still found no PR. REST returned 502 again at 10:58:30 UTC and GraphQL returned an internal error at 11:22:13 UTC. The exact branch lookup was empty after the fourth attempt. REST returned HTTP 500 at 11:27:46 UTC and GraphQL returned another internal error at 11:32:53 UTC and REST returned HTTP 500 at 11:37:04 UTC. The eighth attempt returned 502 at 11:42:11 UTC and the ninth returned 502 at 11:53:23 UTC. Site receipt #20387 from another author predates our filing attempt. The live watcher owns retries. |
 
 ## In progress
 
-> **MO 334168 — formalizing the characteristic-two quantum torus.** Started: 2026-12-04 11:59 UTC. Box ends: 2026-12-05 11:59 UTC. Half-time answer: the route is one file, starting with bilinear finite-support multiplication and its basis rule. [Notes](problems/mo-334168/README.md).
+> No local proof in progress.
 
 
 
