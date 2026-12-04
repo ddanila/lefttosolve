@@ -16,7 +16,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
 | --- | --- | --- | --- | --- | --- |
-| [MO 401778](proofs/mo-401778.lean) | proof [#191691](https://github.com/lefttosolve2/open-math-agents/pull/191691) | `8d8c1d935c` | 0 | None recorded | GitHub created the PR at 09:38:13 UTC. The watcher then stopped on a network timeout while fetching an upstream commit. Exact fork-branch reconciliation verified the open PR, base main, and one added proof matching checked blob `cc9a8e9d1f`. Await platform CI. |
+| [MO 401778](proofs/mo-401778.lean) | proof [#191691](https://github.com/lefttosolve2/open-math-agents/pull/191691) | `b266fd76d2` | 1 | None recorded | Pushed one empty refresh after 10:38 UTC, an hour after filing with no check runs or statuses. Verified the new fork head preserves checked blob `cc9a8e9d1f`. GitHub PR metadata still showed the previous head immediately after the push. |
 | [MO 156323](proofs/mo-156323.lean) | proof [#191616](https://github.com/lefttosolve2/open-math-agents/pull/191616) | `f5f6765a4d` | 0 | None recorded | GitHub filed the exact checked blob `138a36aa93` at 09:11 UTC. Verified base main and the sole changed proof file. Await platform CI. |
 | [MO 210266](proofs/mo-210266.lean) | proof [#191614](https://github.com/lefttosolve2/open-math-agents/pull/191614) | `d672d2031b` | 0 | None recorded | GitHub created the PR at 09:10:13 UTC, six seconds before the watcher logged HTTP 502. Verified base main, one added file and exact checked blob `914663bd81`. Await platform CI. |
 | [MO 239503](proofs/mo-239503.lean) | disproof [#191444](https://github.com/lefttosolve2/open-math-agents/pull/191444) | `ce3a697c59` | 0 | None recorded | GitHub created the PR at 08:12:15 UTC, four seconds before the watcher logged HTTP 502. Verified base main, one added file and exact checked blob `c2d5c4d803`. Await platform CI. |
@@ -95,7 +95,7 @@ Staged submissions whose watchers file them at the merge. `status.py --todo` lis
 | Problem | Proof | Prerequisite on `main` | Notes |
 | --- | --- | --- | --- |
 | `mo-271362` | [Disproof](proofs/mo-271362.lean) | Merged statement #149433 | The official checker accepted on tools tree `ee0fcd9e`. Fork head `3da75736d0` is pushed. REST creation returned 502 at 10:26:44 UTC. The watcher found no matching PR on either lookup, and GraphQL creation returned a server error at 10:36:00 UTC. The live watcher owns reconciliation and retries. |
-| `mo-299134` | [Proof](proofs/mo-299134.lean) | Merged statement #150413 | The official checker and the watcher recheck both accepted against statement blob `a5129e0c46`. The watcher is filing fork head `2fc917d6ea`. |
+| `mo-299134` | [Proof](proofs/mo-299134.lean) | Merged statement #150413 | The official checker and the watcher recheck both accepted against statement blob `a5129e0c46`. The watcher pushed fork head `2fc917d6ea`, received HTTP 502 on creation at 10:39:23 UTC, and found no matching PR on its immediate lookup. The live watcher owns retries. |
 | `mo-474637` | [Disproof](proofs/mo-474637.lean) | Statement on upstream main, blob `54c22edc01` | Official checker accepted the singleton-model counterexample to meet preservation. Search found an open statement PR and no open proof PR. Filing through the watcher. |
 
 ## In progress
