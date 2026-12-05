@@ -155,6 +155,11 @@ that the reduced cube tests, together with the exclusion of prime
 factors below five, are necessary and sufficient for quartic
 vanishing. The axiom audit passes with only the three standard axioms.
 
+A kernel-checked finite certificate now rules out all prime divisors
+from 5 through 31 for odd n ≥ 7, including nonsquarefree inputs.
+It tests the reduced cube sum for each exponent r with p dividing
+r+3. This certificate uses only the three standard axioms.
+
 The obstruction at 3 and the exact prime-power cube test now check.
 The stock checker accepted the [local-tests reduction](reductions/oeis-a284760.R2.H2.R1.H1.R1.lean)
 and its [analytic child](proofs/oeis-a284760.R2.H2.R1.H1.R1.H1.lean).

@@ -1567,4 +1567,34 @@ theorem quartic_zero_iff_squarefree_reduced_prime_tests (n : ℕ)
   intro hpn
   exact and_congr_right (fun h5 => prime_cube_test_mod_short_period_of_dvd n p hn h5 hpn)
 
+private theorem not_quartic_zero_of_cube_certificate (n p : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)
+    (hcert : ∀ r : Fin (p * (p - 1)), p ∣ 3 + r.val →
+      ¬ (p : ℤ) ^ 3 ∣ rangeMoment ℤ p r.val) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  intro hd
+  let m := p * (p - 1)
+  have hm : 0 < m := Nat.mul_pos (by omega) (by omega)
+  let r : Fin m := ⟨(n - 3) % m, Nat.mod_lt _ hm⟩
+  have hrn : r.val + m * ((n - 3) / m) = n - 3 := Nat.mod_add_div _ _
+  have hrp : p ∣ 3 + r.val := by
+    have hm' : p ∣ m * ((n - 3) / m) := (dvd_mul_right p _).trans (dvd_mul_right m _)
+    have h := Nat.dvd_sub hpn hm'
+    rwa [show n - m * ((n - 3) / m) = 3 + r.val by omega] at h
+  have hc := ((prime_obstructions_of_quartic_zero n (by omega) ho hd).2 p Fact.out hpn).2
+  exact hcert r hrp ((prime_cube_test_mod_short_period_of_dvd n p hn hp hpn).mp hc)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 800000 in
+set_option exponentiation.threshold 930 in
+/-- The finite cube tests exclude every prime factor from 5 through 31. -/
+theorem not_quartic_zero_of_small_prime_dvd (n p : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hp31 : p ≤ 31) (hpn : p ∣ n) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  apply not_quartic_zero_of_cube_certificate n p hn ho hp hpn
+  have hcert : ∀ q : Fin 32, q.val.Prime → 5 ≤ q.val →
+      ∀ r : Fin (q.val * (q.val - 1)), q.val ∣ 3 + r.val →
+        ¬ (q.val : ℤ) ^ 3 ∣ rangeMoment ℤ q.val r.val := by decide
+  exact hcert ⟨p, by omega⟩ Fact.out hp
+
 end OMA.A284760
