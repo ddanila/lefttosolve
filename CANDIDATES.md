@@ -475,7 +475,14 @@ endomorphism rings. The fully faithful stalk embedding preserves
 these rings, so each standard stalk is indecomposable. Cohomology
 distinguishes the stalk degrees, and the module Hom vanishings
 distinguish the three labels in a fixed degree. Lean checks the
-resulting parametrization by degree and standard module label.
+resulting parametrization by degree and standard module label. The
+shift comparison identifies maps between stalks with Ext in degree
+source minus target, and orthogonality gives zero in negative
+Ext degrees. The checked Hom and Ext tables give the full
+one-block graph: the label `(n, i)` is indexed by `-3*n+i`,
+and a nonzero morphism stays at the same integer or advances by one.
+The next step is to realize the two blocks using the central idempotents
+of the product algebra.
 
 ## Dropped leads
 
