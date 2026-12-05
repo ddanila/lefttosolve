@@ -3645,6 +3645,124 @@ theorem quartic_zero_unaligned_prime_index (n p : ℕ) [Fact p.Prime]
   rw [Nat.even_iff] at he
   omega
 
+/-- At a repeated prime divisor on the unaligned branch, the
+fifth-power moment test sees three Bernoulli numerator digits at the
+canonical exponent modulo p²(p−1). -/
+theorem quartic_zero_unaligned_square_prime_reduced_bernoulli_num (n p : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hpn : p ^ 2 ∣ n)
+    (hno : ∀ d : ℕ, 1 < d → d ∣ n → d < n →
+      ¬ ∀ q : ℕ, q.Prime → q ∣ d →
+        n ≡ d [MOD (q ^ (2 * d.factorization q)).totient])
+    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    let k := (n - 3) % (p - 1)
+    (p : ℤ) ^ 3 ∣ (bernoulli (p ^ 2 * (k + 3) - 3)).num := by
+  let k := (n - 3) % (p - 1)
+  let N := p ^ 2 * (k + 3)
+  let e := N - 3
+  let v := Rat.padicValuation p
+  have hp : p.Prime := Fact.out
+  have hpn' : p ∣ n := (dvd_pow_self p (by decide : 2 ≠ 0)).trans hpn
+  have h5 := ((prime_obstructions_of_quartic_zero n (by omega) ho hd).2 p hp hpn').1
+  obtain ⟨hl, _, he, _⟩ := quartic_zero_bernoulli_combo_index n p hn ho h5 hpn' hd
+  change 4 ≤ k at hl
+  change Even k at he
+  have hu : k ≤ p - 5 := quartic_zero_unaligned_prime_index n p hn ho hcomp hpn' hno hd
+  have hp7 : 7 ≤ p := by omega
+  have hp2 : 1 ≤ p ^ 2 := Nat.one_le_iff_ne_zero.mpr (pow_ne_zero _ hp.ne_zero)
+  have hkN : k + 3 ≤ N := by
+    simpa [N] using Nat.mul_le_mul_right (k + 3) hp2
+  have hexp : e = k + (k + 3) * (p ^ 2 - 1) := by
+    dsimp [e, N]
+    rw [Nat.mul_sub_left_distrib, mul_one, Nat.mul_comm (p ^ 2) (k + 3)]
+    dsimp [N] at hkN
+    rw [Nat.mul_comm (p ^ 2) (k + 3)] at hkN
+    omega
+  have hperiod : p - 1 ∣ p ^ 2 - 1 := Nat.sub_one_dvd_pow_sub_one p 2
+  have hkmod : e % (p - 1) = k := by
+    rw [hexp, Nat.add_mod, Nat.dvd_iff_mod_eq_zero.mp (dvd_mul_of_dvd_right hperiod (k + 3)),
+      add_zero, Nat.mod_mod, Nat.mod_eq_of_lt (by omega : k < p - 1)]
+  have hexp_bound : e < p ^ 2 * (p - 1) := by
+    have hmul := Nat.mul_lt_mul_of_pos_left (show k + 3 < p - 1 by omega)
+      (show 0 < p ^ 2 by positivity)
+    dsimp [e, N]
+    omega
+  have hcanon : (n - 3) % (p ^ 2 * (p - 1)) = e := by
+    have hcop := ((Nat.coprime_self_sub_right hp.one_le).mpr (Nat.coprime_one_right p)).pow_left 2
+    have h1 : n - 3 ≡ e [MOD p ^ 2] := by
+      have hh : n ≡ N [MOD p ^ 2] := (Nat.modEq_zero_iff_dvd.mpr hpn).trans
+        (Nat.modEq_zero_iff_dvd.mpr (dvd_mul_right (p ^ 2) (k + 3))).symm
+      apply Nat.ModEq.add_right_cancel' 3
+      simpa only [e, Nat.sub_add_cancel (show 3 ≤ n by omega),
+        Nat.sub_add_cancel (show 3 ≤ N by omega)] using hh
+    have h2 : n - 3 ≡ e [MOD p - 1] := hkmod.symm
+    have hm := (Nat.modEq_and_modEq_iff_modEq_mul hcop).mp ⟨h1, h2⟩
+    change _ = e % (p ^ 2 * (p - 1)) at hm
+    simpa only [Nat.mod_eq_of_lt hexp_bound] using hm
+  have he' : Even e := by
+    have hodd := hp.odd_of_ne_two (by omega)
+    have hN : Odd N := by
+      apply (show Odd (p ^ 2) from hodd.pow).mul
+      obtain ⟨j, hj⟩ := he
+      exact ⟨j + 1, by omega⟩
+    obtain ⟨j, hj⟩ := hN
+    exact ⟨j - 1, by dsimp [e]; omega⟩
+  have hp_le_sq : p ≤ p ^ 2 := by
+    simpa [pow_two] using Nat.mul_le_mul_left p hp.one_le
+  have hNmin : 14 ≤ N :=
+    Nat.mul_le_mul (show 2 ≤ p ^ 2 by omega) (show 7 ≤ k + 3 by omega)
+  have hemin : 6 ≤ e := by
+    change 6 ≤ N - 3
+    omega
+  have hmoment : (6 : ZMod (p ^ 5)) * rangeMoment (ZMod (p ^ 5)) (p ^ 2) e = 0 := by
+    by_contra h
+    exact not_quartic_zero_of_prime_square_dvd_fifth_residue n p hn ho hp7 hpn
+      (by simpa only [hcanon] using hemin) (by rwa [hcanon]) (by rwa [hcanon]) hd
+  have h6 : IsUnit (6 : ZMod (p ^ 5)) := by
+    have hndvd : ¬ p ∣ 6 := fun h =>
+      (by omega : ¬ p ≤ 6) (Nat.le_of_dvd (by decide) h)
+    exact (ZMod.isUnit_natCast_iff_not_dvd_pow hp (by decide : 0 < 5)).mpr hndvd
+  have hdiv : (p : ℤ) ^ 5 ∣ rangeMoment ℤ (p ^ 2) e := by
+    rw [← Nat.cast_pow]
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
+    change Int.castRingHom (ZMod (p ^ 5)) _ = 0
+    rw [map_rangeMoment]
+    exact h6.mul_left_cancel (hmoment.trans (mul_zero _).symm)
+  have heclass : ¬ p - 1 ∣ e := by
+    rw [Nat.dvd_iff_mod_eq_zero, hkmod]
+    omega
+  have hepred : ¬ p - 1 ∣ e - 2 := by
+    rw [show e - 2 = (k - 2) + (k + 3) * (p ^ 2 - 1) by rw [hexp]; omega]
+    intro h
+    have hk2 := Nat.dvd_sub h (dvd_mul_of_dvd_right hperiod (k + 3))
+    have hle := Nat.le_of_dvd (by omega : 0 < k - 2) (by simpa using hk2)
+    omega
+  have heden : ¬ p ∣ e + 1 := by
+    intro h
+    have hN : p ∣ N := dvd_mul_of_dvd_left (dvd_pow_self p (by decide : 2 ≠ 0)) _
+    have hh := Nat.dvd_sub hN h
+    rw [show N - (e + 1) = 2 by dsimp [e]; omega] at hh
+    exact (by omega : ¬ p ≤ 2) (Nat.le_of_dvd (by decide) hh)
+  have hrem := cube_moment_bernoulli_remainder_of_dvd p (p ^ 2) e
+    (dvd_pow_self p (by decide : 2 ≠ 0)) h5 (by omega) he' heden hepred
+  simp only [Nat.cast_pow, map_pow, ← pow_mul] at hrem
+  have hval : v (p : ℚ) ≤ 1 := by
+    rw [← Int.cast_natCast, Rat.padicValuation_cast]
+    exact Int.padicValuation_le_one p p
+  have hrem' : v (((rangeMoment ℤ (p ^ 2) e : ℤ) : ℚ) - (p : ℚ) ^ 2 * bernoulli e) ≤
+      v (p : ℚ) ^ 5 :=
+    hrem.trans (pow_le_pow_right_of_le_one' hval (by decide : 5 ≤ 2 * 3))
+  have hs := (int_valuation_le_prime_pow_iff_dvd p 5 _).mpr hdiv
+  have hb : v ((p : ℚ) ^ 2 * bernoulli e) ≤ v (p : ℚ) ^ 5 := by
+    rw [show (p : ℚ) ^ 2 * bernoulli e =
+      ((rangeMoment ℤ (p ^ 2) e : ℤ) : ℚ) -
+        (((rangeMoment ℤ (p ^ 2) e : ℤ) : ℚ) - (p : ℚ) ^ 2 * bernoulli e) by ring]
+    exact v.map_sub_le hs hrem'
+  have hv : 0 < v (p : ℚ) := by
+    rw [zero_lt_iff, ne_eq, Valuation.zero_iff]
+    exact_mod_cast hp.ne_zero
+  rw [map_mul, map_pow, show 5 = 2 + 3 by decide, pow_add, mul_le_mul_iff_right₀ (pow_pos hv _)] at hb
+  exact (rat_valuation_le_prime_pow_iff_num_dvd p 3 _ ((bernoulli_valuation_bound p e h5).2 heclass)).mp hb
+
 /-- A prime larger than its odd cofactor must divide the numerator of
 the Bernoulli number indexed by the cofactor minus three. -/
 theorem cofactor_bernoulli_num_dvd_of_quartic_zero (c q : ℕ) (hc : Odd c) (hq : q.Prime)

@@ -230,6 +230,15 @@ this by identifying the cube test on p^a with p^(2a) divisibility of
 that numerator and combining the exact prime powers. Direct arithmetic
 matched the Faulhaber remainder and cube test in 1,044 prime-power checks.
 
+When there is no aligned proper divisor and p² divides n, Lean also
+requires p³ to divide the numerator of B_e for
+e = p²(k+3)−3 and k = (n−3) mod (p−1). The exponent e is the least
+nonnegative residue of n−3 modulo p²(p−1). The quintic test gives
+vanishing of the moment on a block of length p² modulo p⁵. The
+Faulhaber remainder then gives the numerator condition at this
+p-dependent index. Direct modular sums and exact Bernoulli arithmetic
+agreed in 62 tests through p = 37.
+
 The [composite Bernoulli reduction](reductions/oeis-a284760.R2.H2.R1.H1.R1.H2.R1.H2.R1.lean)
 splits the composite local-test hypothesis into squarefree and
 repeated-prime cases of this criterion. The stock checker accepted
