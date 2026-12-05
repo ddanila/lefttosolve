@@ -446,8 +446,16 @@ the original complex. It transports the cokernel along the
 degreewise two-term isomorphisms to prove the cohomology comparison
 is an isomorphism in the target degree. The two-term complex is
 exact in all other degrees because its first differential is monic.
-A projection to the cokernel stalk and assembly over the degrees
-remain to be checked.
+Lean checks the projection to the cokernel stalk and the family of
+degreewise comparisons for an unbounded complex. It also checks that
+exact coproducts preserve a family of quasi-isomorphisms. To assemble
+the map to the original complex, take the diagram endomorphism that
+is the identity at the chosen degree and zero on the other summands.
+Lean checks that exactness of those other summands makes this
+endomorphism a quasi-isomorphism in that degree. The coproduct endomorphism factors
+through the distinguished summand by projection and inclusion. Its
+cohomology isomorphism, together with the split inclusion, gives
+the required isomorphism on cohomology.
 
 ## Dropped leads
 

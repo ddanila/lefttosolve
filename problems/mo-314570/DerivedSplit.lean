@@ -128,4 +128,142 @@ theorem doublePresentation_exactAt_off (n : ℤ) {P₀ P₁ : C} (i : P₁ ⟶ P
   · exact HomologicalComplex.ExactAt.of_isZero
       (HomologicalComplex.isZero_double_X i hn m h hm)
 
+/-- The projective presentation projects to the stalk of its cokernel
+by a quasi-isomorphism. -/
+theorem doublePresentation_toStalk (n : ℤ) {P₀ P₁ A : C}
+    (i : P₁ ⟶ P₀) [Mono i] (p : P₀ ⟶ A) (h : i ≫ p = 0)
+    (hp : IsColimit (CokernelCofork.ofπ p h))
+    (hn : (ComplexShape.up ℤ).Rel (n - 1) n) :
+    ∃ G : HomologicalComplex.double i hn ⟶
+        (HomologicalComplex.single C (ComplexShape.up ℤ) n).obj A,
+      QuasiIso G := by
+  let c := ComplexShape.up ℤ
+  let D := HomologicalComplex.double i hn
+  let U := (HomologicalComplex.single C c n).obj A
+  have hne : n - 1 ≠ n := by omega
+  let e₁ : D.X n ≅ P₀ := HomologicalComplex.doubleXIso₁ i hn hne
+  let eC := HomologicalComplex.singleObjCyclesSelfIso c n A
+  let eH := HomologicalComplex.singleObjHomologySelfIso c n A
+  let φ : D.X n ⟶ A := e₁.hom ≫ p
+  have hφ (j : ℤ) (hj : c.Rel j n) : D.d j n ≫ φ = 0 := by
+    have hj' : j = n - 1 := by
+      change j + 1 = n at hj
+      omega
+    subst j
+    change (HomologicalComplex.double i hn).d (n - 1) n ≫ φ = 0
+    rw [HomologicalComplex.double_d i hn hne]
+    simpa [φ, e₁] using h
+  let G := HomologicalComplex.mkHomToSingle φ hφ
+  refine ⟨G, (quasiIso_iff G).mpr ?_⟩
+  intro m
+  by_cases hm : m = n
+  · subst m
+    apply (quasiIsoAt_iff_isIso_homologyMap G n).mpr
+    have hcomp : i ≫ p ≫ eH.inv = 0 := by rw [← Category.assoc, h, Limits.zero_comp]
+    have hcol : IsColimit (CokernelCofork.ofπ (p ≫ eH.inv) hcomp) :=
+      IsCokernel.cokernelIso i _ hp eH.symm rfl
+    have ha : (p ≫ eC.inv) ≫ U.homologyπ n = p ≫ eH.inv := by
+      rw [Category.assoc, ← HomologicalComplex.singleObjHomologySelfIso_hom_singleObjHomologySelfIso_inv]
+      change p ≫ eC.inv ≫ eC.hom ≫ eH.inv = _
+      simp
+    apply doublePresentation_homologyMap_isIso U n i (p ≫ eH.inv) hcomp hcol hn hne G
+      (p ≫ eC.inv) ha
+    change G.f n = e₁.hom ≫ (p ≫ eC.inv) ≫ U.iCycles n
+    rw [HomologicalComplex.mkHomToSingle_f]
+    simp only [φ, Category.assoc]
+    change e₁.hom ≫ p ≫ (HomologicalComplex.singleObjXSelf c n A).inv =
+      e₁.hom ≫ p ≫ (HomologicalComplex.singleObjCyclesSelfIso c n A).inv ≫
+        ((HomologicalComplex.single C c n).obj A).iCycles n
+    rw [HomologicalComplex.singleObjCyclesSelfIso_inv_iCycles]
+  · exact (quasiIsoAt_iff_exactAt G m
+      (doublePresentation_exactAt_off n i hn m hm)).mpr
+      (HomologicalComplex.exactAt_single_obj c n A m hm)
+
+/-- The projective presentations supply a comparison for every degree
+of an unbounded complex, with no bound on its nonzero cohomology. -/
+theorem degreewiseCohomologyComparison (K : CochainComplex C ℤ)
+    (hres : ∀ A : C, ∃ (P₀ P₁ : C) (i : P₁ ⟶ P₀) (p : P₀ ⟶ A) (h : i ≫ p = 0),
+      Projective P₀ ∧ Projective P₁ ∧ (ShortComplex.mk i p h).ShortExact) :
+    ∃ (D : ℤ → CochainComplex C ℤ)
+      (G : ∀ n : ℤ, D n ⟶ (HomologicalComplex.single C (ComplexShape.up ℤ) n).obj (K.homology n))
+      (F : ∀ n : ℤ, D n ⟶ K),
+      (∀ n, QuasiIso (G n)) ∧ (∀ n, QuasiIsoAt (F n) n) ∧
+        ∀ n m, m ≠ n → (D n).ExactAt m := by
+  classical
+  have H (n : ℤ) : ∃ (D : CochainComplex C ℤ)
+      (G : D ⟶ (HomologicalComplex.single C (ComplexShape.up ℤ) n).obj (K.homology n))
+      (F : D ⟶ K),
+      QuasiIso G ∧ QuasiIsoAt F n ∧ ∀ m, m ≠ n → D.ExactAt m := by
+    obtain ⟨P₀, P₁, i, p, h, hP₀, hP₁, hs⟩ := hres (K.homology n)
+    have : Projective P₀ := hP₀
+    have : Projective P₁ := hP₁
+    have : Mono i := hs.mono_f
+    have hn : (ComplexShape.up ℤ).Rel (n - 1) n := by simp
+    have hne : n - 1 ≠ n := by omega
+    have hp : IsColimit (CokernelCofork.ofπ p h) := hs.gIsCokernel
+    obtain ⟨G, hG⟩ := doublePresentation_toStalk n i p h hp hn
+    obtain ⟨F, a, ha, hF⟩ := doublePresentationToComplex K n i p h hn
+    exact ⟨_, G, F, hG, (quasiIsoAt_iff_isIso_homologyMap F n).mpr
+      (doublePresentation_homologyMap_isIso K n i p h hp hn hne F a ha (hF hne)),
+        fun m hm => doublePresentation_exactAt_off n i hn m hm⟩
+  choose D G F hG hF hExact using H
+  exact ⟨D, G, F, hG, hF, hExact⟩
+
+section Families
+
+variable {I : Type*}
+
+/-- Regard a family of cochain complexes as a complex of discrete diagrams. -/
+noncomputable def diagramComplex (D : I → CochainComplex C ℤ) :
+    CochainComplex (Discrete I ⥤ C) ℤ where
+  X n := Discrete.functor (fun j => (D j).X n)
+  d n m := Discrete.natTrans (fun j => (D j.as).d n m)
+  shape n m h := by ext j; exact (D j.as).shape n m h
+  d_comp_d' n m l _ _ := by ext j; exact (D j.as).d_comp_d n m l
+
+/-- Package a degreewise family of chain maps as a map of diagram complexes. -/
+noncomputable def diagramComplexMap {D E : I → CochainComplex C ℤ}
+    (F : ∀ j, D j ⟶ E j) : diagramComplex D ⟶ diagramComplex E where
+  f n := Discrete.natTrans (fun j => (F j.as).f n)
+  comm' n m h := by ext j; exact (F j.as).comm' n m h
+
+theorem diagramComplexMap_quasiIso {D E : I → CochainComplex C ℤ}
+    (F : ∀ j, D j ⟶ E j) (hF : ∀ j, QuasiIso (F j)) :
+    QuasiIso (diagramComplexMap F) := by
+  apply (HomologicalComplex.quasiIso_iff_evaluation _).mpr
+  intro j
+  exact hF j.as
+
+/-- Exact coproducts preserve a family of quasi-isomorphisms. -/
+theorem coproductComplexMap_quasiIso [HasColimitsOfShape (Discrete I) C]
+    [PreservesFiniteLimits (colim : (Discrete I ⥤ C) ⥤ C)]
+    {D E : I → CochainComplex C ℤ} (F : ∀ j, D j ⟶ E j)
+    (hF : ∀ j, QuasiIso (F j)) :
+    QuasiIso ((colim.mapHomologicalComplex (ComplexShape.up ℤ)).map
+      (diagramComplexMap F)) := by
+  let := diagramComplexMap_quasiIso F hF
+  infer_instance
+
+/-- At a degree where the complementary summands are exact, the
+endomorphism retaining just one summand acts invertibly on homology. -/
+theorem coproductComplexMap_quasiIsoAt_retaining [DecidableEq I]
+    [HasColimitsOfShape (Discrete I) C]
+    [PreservesFiniteLimits (colim : (Discrete I ⥤ C) ⥤ C)]
+    (D : I → CochainComplex C ℤ) (i : I) (n : ℤ)
+    (hD : ∀ j, j ≠ i → (D j).ExactAt n) :
+    QuasiIsoAt ((colim.mapHomologicalComplex (ComplexShape.up ℤ)).map
+      (diagramComplexMap (D := D) (E := D)
+        (fun j => if j = i then 𝟙 (D j) else 0))) n := by
+  let F : ∀ j, D j ⟶ D j := fun j => if j = i then 𝟙 (D j) else 0
+  have : QuasiIsoAt (diagramComplexMap F) n := by
+    apply (HomologicalComplex.quasiIsoAt_iff_evaluation _ n).mpr
+    intro j
+    change QuasiIsoAt (F j.as) n
+    by_cases hj : j.as = i
+    · simpa [F, hj] using (inferInstance : QuasiIsoAt (𝟙 (D j.as)) n)
+    · exact (quasiIsoAt_iff_exactAt (F j.as) n (hD j.as hj)).mpr (hD j.as hj)
+  exact HomologicalComplex.quasiIsoAt_map_of_preservesHomology _ _ n
+
+end Families
+
 end MO314570
