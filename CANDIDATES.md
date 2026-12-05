@@ -505,6 +505,13 @@ exponent classes. Of 245 square survivors, 228 were compatible with
 6263, and none passed the cube test. A separate direct recurrence
 agreed at 92503.
 
+The 95,001–100,000 extension tested another 435 primes and
+21,201,906 exponent classes. Of 211 square survivors, 205 were
+compatible with 6263, and none passed the cube test. A separate
+direct recurrence agreed at 97501. Reproduce the interval with
+`python3 problems/a284760/screen_prime_chirp.py 95001 100000`
+using python-flint.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -515,10 +522,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 95003. With the cofactor scan through 2·10¹², the numerical
+screen is 100003. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-95003² = 9,025,570,009. The numerical bound for multiples of 6263 is
-6263·95003² = 56,527,144,966,367.
+100003² = 10,000,600,009. The numerical bound for multiples of 6263 is
+6263·100003² = 62,633,757,856,367.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -544,6 +551,19 @@ then for p = 31 or 101 and d dividing both a and p−1,
 the residues of c and 3289 have the same ((p−1)/d)-th power modulo p.
 For a fifth-power block, Lean counts exactly 120 possible classes of
 the complementary factor c modulo 6262.
+
+[Factor6263Triples.lean](problems/a284760/Factor6263Triples.lean)
+gives an exact screen for 6263·q·r with distinct primes 6263 < q < r.
+Quartic vanishing is equivalent to q·r ≡ 3289 modulo 6262 and the
+two remaining Bernoulli tests. At the middle index k = (6263·r−3)
+modulo q−1, the necessary gcd is gcd(k+3,q−1) = gcd(6263,q−1).
+The index also satisfies k+3 ≡ 3289 modulo gcd(q−1,6262).
+For fixed q, the checked finite candidate set applies these filters
+to primes in (q,6263·q] and prime divisors of the numerator of B_(6263·q−3).
+The middle-index filters apply to any remaining cofactor coprime
+to q−1, including composite ones. In the numerical sample from
+95,001 through 96,200 they reduced 39 classes compatible with the
+6263 residue to 24 possible middle-prime classes.
 
 For a squared prime factor, Lean now verifies the exact test modulo
 p⁶ as a six-term binomial expansion in prime-length moments. For even
@@ -764,6 +784,12 @@ and odd inputs with at least three prime factors counted with multiplicity
 below 4703³ = 104,021,936,927. The general lower bound is 4703^m for m
 prime factors counted with multiplicity. Generate its prerequisite with
 `python3 problems/a284760/generate_prime_range.py 4494 4691 OUTPUT --batch-size 1`.
+[PrimeBatch4889.lean](problems/a284760/PrimeBatch4889.lean) adds
+the 4692–4889 range. It excludes odd composites below 4903² = 24,039,409
+and odd inputs with at least three prime factors counted with multiplicity
+below 4903³ = 117,865,222,327. The general lower bound is 4903^m for m
+prime factors counted with multiplicity. Generate its prerequisite with
+`python3 problems/a284760/generate_prime_range.py 4692 4889 OUTPUT --batch-size 1`.
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with
