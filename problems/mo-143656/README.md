@@ -2895,3 +2895,45 @@ colors at their ends.
   occurs only at the degree-two label of \(F\).
   This choice is possible unless two of the specified
   right labels are endpoints of the same path.
+
+### Recoloring the fourth outside triple with a free color
+
+The unused-color repair can also start away from the
+omitted port. Suppose an unreserved color \(\gamma\)
+occurs at most once among the colored core ports at
+\(F\). If it is absent, give the fourth outside triple
+color \(\gamma\). Its previous color \(\alpha\) is now
+unrestricted on the core graph. The omitted eligible
+port can be colored directly with \(\alpha\) if the right
+label has no such port. Otherwise choose any color allowed
+and absent at that label. Exchange it with \(\alpha\) on
+the alternating path starting at the omitted port's core.
+The right endpoint, if there is one, acquires \(\alpha\)
+and now allows it. The path avoids the omitted port's
+right label by the same parity argument as before, so
+the exchanged color can fill the omitted port.
+
+If \(\gamma\) occurs once into \(F\), at label \(x\), choose
+a color \(\beta\ne\alpha\) allowed and unused at \(x\).
+There are at least two choices because there are six
+colors and at most four incident colors or outside
+restrictions at \(x\), including \(\alpha\) and
+\(\gamma\). The \(\gamma,\beta\) component from \(x\)
+is an alternating path. Exchanging it is legal at \(x\)
+and at its far endpoint, which, if on the right, would
+acquire the unreserved color \(\gamma\). If that
+endpoint is outside \(F\) or is a core, the exchange
+removes the sole occurrence of \(\gamma\) into \(F\).
+Neither of the exchanged colors is \(\alpha\), so the
+same omitted core still lacks \(\alpha\). The preceding
+outside recoloring then completes the six-coloring,
+even if both free colors were used at the omitted
+port's right label before the repair.
+
+If all such exchanges fail to remove \(\gamma\) from
+\(F\), every candidate path must end at one of the
+other two labels of \(F\), at a port of its candidate
+color. These are additional endpoint conditions beyond
+the free-color path pairing tests. With exactly three
+residual ports at \(F\), at least one free color always
+occurs at most once there, so this test always applies.
