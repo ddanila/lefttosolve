@@ -259,4 +259,76 @@ noncomputable def boundarySingularIso (n : ℕ) :
     funext a
     exact boundarySchemeHomEquiv_natural f.unop n a)
 
+/-- Evaluate at a vertex by pulling back along the corresponding zero-simplex. -/
+noncomputable def vertexEval {m : ℕ} (j : Fin (m + 1)) :
+    CoordinateRing.{u} m →+* CoordinateRing.{u} 0 :=
+  pullback (fun _ => j)
+
+@[simp] theorem vertexEval_pullback {l m : ℕ} (f : Fin (l + 1) → Fin (m + 1))
+    (j : Fin (l + 1)) (p : CoordinateRing.{u} m) :
+    vertexEval j (pullback f p) = vertexEval (f j) p := by
+  exact DFunLike.congr_fun (pullback_comp (fun _ : Fin (0 + 1) => j) f).symm p
+
+abbrev VertexTuple (m n : ℕ) :=
+  {v : Fin (m + 1) → Fin (n + 1) // ∃ i, ∀ j, v j ≠ i}
+
+def VertexTuple.pullback {l m n : ℕ} (f : Fin (l + 1) → Fin (m + 1))
+    (v : VertexTuple m n) : VertexTuple l n :=
+  ⟨v.val ∘ f, by
+    obtain ⟨i, hi⟩ := v.property
+    exact ⟨i, fun j => hi (f j)⟩⟩
+
+def vertexSimplicialSet (n : ℕ) : SSet where
+  obj m := VertexTuple m.unop.len n
+  map f := ↾VertexTuple.pullback f.unop.toOrderHom
+  map_id _ := rfl
+  map_comp _ _ := rfl
+
+noncomputable def nonzeroIndices {m n : ℕ} (a : BoundaryTuple.{u} m n) (j : Fin (m + 1)) :
+    Finset (Fin (n + 1)) := by
+  classical
+  exact Finset.univ.filter (fun i => vertexEval j (a.val i) ≠ 0)
+
+theorem nonzeroIndices_nonempty {m n : ℕ} (a : BoundaryTuple.{u} m n) (j : Fin (m + 1)) :
+    (nonzeroIndices a j).Nonempty := by
+  classical
+  by_contra h
+  have he (i : Fin (n + 1)) : vertexEval j (a.val i) = 0 := by
+    by_contra hi
+    exact h ⟨i, by simp [nonzeroIndices, hi]⟩
+  have hsum : ∑ i, vertexEval j (a.val i) = 1 := by rw [← map_sum, a.property.1, map_one]
+  simp [he] at hsum
+
+noncomputable def selectVertices {m n : ℕ} (a : BoundaryTuple.{u} m n) : VertexTuple m n :=
+  ⟨fun j => (nonzeroIndices a j).min' (nonzeroIndices_nonempty a j), by
+    classical
+    obtain ⟨i, hi⟩ := a.property.2
+    refine ⟨i, fun j hj => ?_⟩
+    have hm := Finset.min'_mem (nonzeroIndices a j) (nonzeroIndices_nonempty a j)
+    change (nonzeroIndices a j).min' (nonzeroIndices_nonempty a j) = i at hj
+    rw [hj] at hm
+    simp [nonzeroIndices, hi] at hm⟩
+
+theorem selectVertices_natural {l m n : ℕ} (f : Fin (l + 1) → Fin (m + 1))
+    (a : BoundaryTuple.{u} m n) :
+    selectVertices (BoundaryTuple.pullback f a) = VertexTuple.pullback f (selectVertices a) := by
+  classical
+  apply Subtype.ext
+  funext j
+  have h : nonzeroIndices (BoundaryTuple.pullback f a) j = nonzeroIndices a (f j) := by
+    ext i
+    simp [nonzeroIndices, BoundaryTuple.pullback]
+  change (nonzeroIndices (BoundaryTuple.pullback f a) j).min' (nonzeroIndices_nonempty _ _) =
+    (nonzeroIndices a (f j)).min' (nonzeroIndices_nonempty _ _)
+  congr
+
+noncomputable def vertexSelection (n : ℕ) :
+    tupleSimplicialSet.{0} n ⟶ vertexSimplicialSet n where
+  app _ := ↾selectVertices
+  naturality := by
+    intro _ _ f
+    ext : 2
+    funext a
+    exact selectVertices_natural f.unop.toOrderHom a
+
 end AlgebraicSimplex
