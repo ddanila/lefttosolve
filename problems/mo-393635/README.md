@@ -100,3 +100,13 @@ aggregate repeated labels through the chart enumerating the image support.
 The finite cover by support charts makes the realization compact. Lean
 checks that the continuous bijection to the Hausdorff weight space is
 closed, hence a homeomorphism.
+
+
+[RealizedPrism.lean](RealizedPrism.lean) identifies the simplicial product
+of a standard simplex and the interval with the monotone strings in the
+product of their vertex orders. This gives a continuous comparison map
+from the ordinary prism to the realized simplicial prism. Its weights
+at each endpoint are supported on the corresponding copy of the input
+vertices. To check the module locally, compile ChainRealization.lean and
+Prism.lean as MO393635.ChainRealization and MO393635.Prism on LEAN_PATH.
+The comparison map itself still needs its naturality and endpoint laws.
