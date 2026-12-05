@@ -16,7 +16,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('degree', type=int)
     parser.add_argument('output', type=Path, help='Lean module path under the output directory')
-    parser.add_argument('primes', type=int, nargs='+')
+    parser.add_argument('primes', type=int, nargs='*',
+                        help='primes in the modulus, inferred from --affine-window if omitted')
     parser.add_argument('--split', action='store_true',
                         help='emit separate data and replay modules in build order')
     parser.add_argument('--input-window', type=int, default=0,
@@ -31,10 +32,8 @@ def main():
     windows = (options.input_window, options.product_window)
     if min(windows) < 0 or (any(windows) and not options.split):
         parser.error('require nonnegative window sizes and --split when using windows')
-    if degree < 0 or len(primes) < 2 or len(set(primes)) != len(primes):
-        parser.error('require a nonnegative degree and at least two distinct primes')
-    if any(p <= degree + 1 or prime_factors(p) != [p] for p in primes):
-        parser.error('each prime must exceed degree + 1')
+    if degree < 0:
+        parser.error('require a nonnegative degree')
     if output.suffix != '.lean' or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*', output.stem):
         parser.error('output must be a Lean module with a simple identifier as its stem')
 
@@ -43,17 +42,15 @@ def main():
         offset, step, start, stop = options.affine_window
         if not (offset >= 0 and step > 0 and 0 <= start < stop and offset + step * start > degree + 1):
             parser.error('require a nonempty increasing affine window above degree + 1')
-        factors = []
-        prime_set = set(primes)
-        for i in range(start, stop):
-            q = offset + step * i
-            if q in prime_set:
-                factors.append(0)
-            else:
-                d = prime_factors(q)[0]
-                if d == q:
-                    parser.error(f'prime {q} at index {i} is missing from the batch')
-                factors.append(d)
+        entries = [offset + step * i for i in range(start, stop)]
+        divisors = [prime_factors(q)[0] for q in entries]
+        window_primes = [q for q, d in zip(entries, divisors) if d == q]
+        if not primes:
+            primes = window_primes
+        missing = sorted(set(window_primes) - set(primes))
+        if missing:
+            parser.error(f'prime {missing[0]} is missing from the batch')
+        factors = [0 if q == d else d for q, d in zip(entries, divisors)]
         length = stop - start
         coverage = f"""
 private def coverageFactors : List ℕ := {factors}
@@ -72,6 +69,11 @@ theorem excludedInWindow (i : Fin {length})
 
 #print axioms excludedInWindow
 """
+    if len(primes) < 2 or len(set(primes)) != len(primes):
+        parser.error('require at least two distinct primes')
+    if any(p <= degree + 1 or prime_factors(p) != [p] for p in primes):
+        parser.error('each prime must exceed degree + 1')
+
     modulus = prod(primes)
     base = 1 << ((degree + 1) * (modulus - 1)**2).bit_length()
     invfactorials = []
