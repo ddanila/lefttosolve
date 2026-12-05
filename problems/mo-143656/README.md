@@ -1452,3 +1452,50 @@ with a single outside 4-cycle and one decomposition per sample
 found 34 failing decompositions. Every one could be repaired
 with a single-core exchange. This finite screen leaves open
 whether a single outside 4-cycle can force a longer repair.
+
+### Every core coloring extends across the six binary outside vertices
+
+Consider the six outside triples on two labels in each layer
+obtained by omitting one complementary pair from the binary
+cube. Their adjacency graph is the complete graph on six
+vertices with the three complementary pairs removed. Each
+of the six outside layer-label vertices has degree three
+within the outside subgraph, so exactly one core port meets
+it in a regular completion. Call these six ports marked.
+
+Any proper six-coloring of the core ports extends. Its six
+marked colors forbid at most three colors at each outside
+vertex. Let \(m\) be the number of distinct marked colors.
+An unused color can be given to both members of any
+complementary pair.
+
+- If \(m\le3\), give the three complementary pairs three
+  unused colors.
+- If \(m=4\), color two pairs with the two unused colors.
+  Both members of the remaining pair still have an allowed
+  marked color, since each forbids at most three. They may
+  choose the same color because they are nonadjacent.
+- If \(m=5\), give one pair the unused color. Match the four
+  remaining vertices to distinct allowed marked colors.
+  Each list has size at least two. Three vertices cannot all
+  have the same size-two list: their common set of three
+  forbidden colors would include two colors that occur only
+  once among the marked ports. Those two colors fix two
+  different coordinates of a triple, allowing at most two
+  vertices. Four lists have union of size at least four,
+  since only the repeated marked color can be forbidden by
+  more than three vertices. These are all the Hall conditions.
+- If \(m=6\), match all six vertices to distinct allowed
+  colors. Each list has size three. Any four or more vertices
+  together allow every color, since each marked color is
+  forbidden by exactly three outside vertices.
+
+A core-port six-coloring exists by bipartite edge coloring
+of the core-to-layer-label incidence graph. The argument
+therefore proves six-colorability for this whole class,
+and every valid palette decomposition also extends. It
+explains why all 2,500 sampled decompositions in this class
+passed the palette test. An independent exhaustive check
+also considered all 203 equality patterns of the six
+marked colors up to renaming and verified extension for
+every pattern.

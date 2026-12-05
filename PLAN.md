@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 346482, the dilation proof now handles all homeomorphisms of the real line. Look for a higher-dimensional reduction using products of local maps or a formal source of the stable homeomorphism theorem. For MO 143656, distinguish failures caused by several independent local obstructions from those that require a longer alternating trail inside one obstruction. Test a single connected palette-component obstruction for which no single-core exchange can improve the number of admissible outside assignments.
+- Offline action: For MO 346482, the dilation proof now handles all homeomorphisms of the real line. Look for a higher-dimensional reduction using products of local maps or a formal source of the stable homeomorphism theorem. For MO 143656, extend the binary-outside argument to other proper subsets of the binary cube. Start with five outside triples, where more than one port may meet a private layer-label vertex, and determine whether an arbitrary fixed core coloring can still extend.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-346482/SquareBridge.lean`, `problems/mo-346482/Dilation.lean`, `problems/mo-143656/README.md`
