@@ -62,9 +62,12 @@ theorem not_quartic_zero_of_6263_cofactor_reduced_residue (q : ℕ) (hq : q.Prim
 
 /-- Below the certified cutoff, a quartic-zero composite divisible by 6263
 must have a prime cofactor in the forced class. -/
-theorem quartic_zero_6263_has_prime_cofactor (n cutoff : ℕ) (hn : 7 ≤ n) (ho : Odd n)
+theorem quartic_zero_6263_has_prime_cofactor_with (n cutoff factorCutoff : ℕ) (hn : 7 ≤ n) (ho : Odd n)
     (hcomp : ¬ n.Prime) (hfactor : 6263 ∣ n) (hbound : n < 6263 * cutoff)
-    (hcutoff : cutoff ≤ 1010 ^ 2) (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    (hcutoff : cutoff ≤ factorCutoff ^ 2)
+    (hexclude : ∀ p, p.Prime → 5 ≤ p → p < factorCutoff → p ∣ n →
+      ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2))
+    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
     ∃ q < cutoff, n = 6263 * q ∧ q.Prime ∧ q ≡ 3289 [MOD 6262] := by
   have hclass := quartic_zero_6263_class n hn ho hfactor hd
   obtain ⟨q, rfl⟩ := hfactor
@@ -81,18 +84,26 @@ theorem quartic_zero_6263_has_prime_cofactor (n cutoff : ℕ) (hn : 7 ≤ n) (ho
     have hr : r.Prime := Nat.minFac_prime (by omega : q ≠ 1)
     have hrd : r ∣ 6263 * q := dvd_mul_of_dvd_right (Nat.minFac_dvd q) 6263
     have hr' := Nat.minFac_sq_le_self (by omega : 0 < q) hq
-    have hrle : r ≤ 1009 := by
+    have hrlt : r < factorCutoff := by
       by_contra! h
       exact (not_le_of_gt hqlt) (hcutoff.trans
         ((Nat.pow_le_pow_left h 2).trans hr'))
     have hr5 := ((prime_obstructions_of_quartic_zero _ (by omega) ho hd).2 r hr hrd).1
-    let : Fact r.Prime := ⟨hr⟩
-    exact not_quartic_zero_of_prime_dvd_up_to_1009 _ r hn ho hr5 hrle hrd hd
+    exact hexclude r hr hr5 hrlt hrd hd
   have hqclass : q ≡ 3289 [MOD 6262] := by
     have h : 6263 ≡ 1 [MOD 6262] := by decide
     have hmul : 6263 * q ≡ q [MOD 6262] := by simpa only [one_mul] using h.mul_right q
     exact hmul.symm.trans hclass
   exact ⟨q, hqlt, rfl, hqprime, hqclass⟩
+
+theorem quartic_zero_6263_has_prime_cofactor (n cutoff : ℕ) (hn : 7 ≤ n) (ho : Odd n)
+    (hcomp : ¬ n.Prime) (hfactor : 6263 ∣ n) (hbound : n < 6263 * cutoff)
+    (hcutoff : cutoff ≤ 1010 ^ 2) (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    ∃ q < cutoff, n = 6263 * q ∧ q.Prime ∧ q ≡ 3289 [MOD 6262] := by
+  apply quartic_zero_6263_has_prime_cofactor_with n cutoff 1010 hn ho hcomp hfactor hbound hcutoff _ hd
+  intro p hprime h5 hp hpn
+  let : Fact p.Prime := ⟨hprime⟩
+  exact not_quartic_zero_of_prime_dvd_up_to_1009 n p hn ho h5 (by omega) hpn
 
 set_option maxRecDepth 8192 in
 /-- The first admissible prime cofactor, 9551, fails its square test. -/

@@ -287,7 +287,9 @@ checks the candidate list and excludes odd composite multiples of
 6263 below 6263·1005209 = 6,295,623,967. To reproduce it, run
 `python3 problems/a284760/generate_bernoulli_certificate.py PRIME 6260 OUTPUT`
 with python-flint for each imported certificate and compile the
-printed modules in order.
+printed modules in order. [Factor6263TwoMillion.lean](problems/a284760/Factor6263TwoMillion.lean)
+checks the next 29 prime cofactors using the same generator and
+extends the exclusion to 6263·2013391 = 12,609,867,833.
 
 A segmented extension applied the same exact sieve to (10¹², 2·10¹²].
 It tested 11,900,242 primes in the required class, with no additional
@@ -351,6 +353,10 @@ exponent classes. Of 237 rows surviving modulo p², 229 were compatible
 with 6263. None passed the cube test. Direct modular sums agreed
 at 75011, 77509 and 79999.
 
+The 80,001–85,000 extension checked another 440 primes and
+18,141,816 exponent classes. Of 227 square survivors, 224 were
+compatible with 6263. None passed the cube test.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -361,10 +367,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 80021. With the cofactor scan through 2·10¹² these data rule
-out odd composite counterexamples below 80021² = 6,403,360,441. The
-numerical bound for multiples of 6263 is 6263·80021² =
-40,104,246,441,983.
+screen is 85009. With the cofactor scan through 2·10¹² these data rule
+out odd composite counterexamples below 85009² = 7,226,530,081. The
+numerical bound for multiples of 6263 is 6263·85009² =
+45,259,757,897,303.
 
 For a squared prime factor, Lean now verifies the exact test modulo
 p⁶ as a six-term binomial expansion in prime-length moments. For even
@@ -525,7 +531,10 @@ further primes with the chirp method. The new
 verified Bernoulli vector per prime and checks cubes only at the
 positive even zero indices. [PrimeBatch2503.lean](problems/a284760/PrimeBatch2503.lean)
 certifies the 11 primes from 2411 through 2503 with this method.
-Together the batches exclude odd composites below 2521² = 6,355,441.
+[PrimeBatch2707.lean](problems/a284760/PrimeBatch2707.lean) adds the
+2504–2707 chirp range and raises the verified exclusion for odd
+composites to 2711² = 7,349,521. Generate its prerequisite with
+`python3 problems/a284760/generate_prime_range.py 2504 2707 OUTPUT --batch-size 2`.
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with
