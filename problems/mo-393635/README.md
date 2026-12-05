@@ -44,5 +44,6 @@ the sum-one relation, the coordinate pullback formula, identity and
 composition, and the zero-coordinate criterion for the boundary product.
 The same module constructs the boundary quotient and uses full faithfulness
 of spectrum to identify maps into it with polynomial tuples that sum to one
-and omit a coordinate. Next verify naturality of this equivalence under
-precomposition by simplex operators.
+and omit a coordinate. The equivalence is natural under precomposition by
+simplex operators, giving a checked isomorphism of simplicial sets. Next
+construct the vertex-selection map to the simplicial set of index tuples.

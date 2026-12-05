@@ -208,4 +208,55 @@ noncomputable def boundarySchemeHomEquiv (m : SimplexCategory) (n : ℕ) :
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }).trans (boundaryHomEquiv m.len n)
 
+noncomputable def BoundaryTuple.pullback {l m n : ℕ} (f : Fin (l + 1) → Fin (m + 1))
+    (a : BoundaryTuple.{u} m n) : BoundaryTuple.{u} l n :=
+  ⟨fun i => AlgebraicSimplex.pullback f (a.val i),
+   by rw [← map_sum, a.property.1, map_one],
+   by
+     obtain ⟨i, hi⟩ := a.property.2
+     exact ⟨i, by simp [hi]⟩⟩
+
+noncomputable def tupleSimplicialSet (n : ℕ) : SSet.{u} where
+  obj m := BoundaryTuple.{u} m.unop.len n
+  map f := ↾BoundaryTuple.pullback f.unop.toOrderHom
+  map_id m := by
+    ext : 2
+    funext a
+    apply Subtype.ext
+    funext i
+    change pullback (m := m.unop.len) id (a.val i) = a.val i
+    rw [pullback_id]
+    rfl
+  map_comp f g := by
+    ext : 2
+    funext a
+    apply Subtype.ext
+    funext i
+    change pullback (f.unop.toOrderHom ∘ g.unop.toOrderHom) (a.val i) = _
+    rw [pullback_comp]
+    rfl
+
+theorem boundarySchemeHomEquiv_natural {l m : SimplexCategory} (f : l ⟶ m) (n : ℕ)
+    (a : schemes.{u}.obj m ⟶ boundaryScheme.{u} n) :
+    boundarySchemeHomEquiv l n (schemes.map f ≫ a) =
+      BoundaryTuple.pullback f.toOrderHom (boundarySchemeHomEquiv m n a) := by
+  apply Subtype.ext
+  funext i
+  let ff := AlgebraicGeometry.Spec.fullyFaithful
+  change AlgebraicGeometry.Scheme.Spec.obj (coordinateRings.rightOp.obj m) ⟶
+    AlgebraicGeometry.Scheme.Spec.obj (Opposite.op (CommRingCat.of (BoundaryRing.{u} n))) at a
+  change (ff.preimage (AlgebraicGeometry.Scheme.Spec.map (coordinateRings.rightOp.map f) ≫ a)).unop.hom (boundaryCoordinate n i) =
+    pullback f.toOrderHom ((ff.preimage a).unop.hom (boundaryCoordinate n i))
+  rw [ff.preimage_comp]
+  rw [ff.preimage_map]
+  rfl
+
+noncomputable def boundarySingularIso (n : ℕ) :
+    schemes.{u}.op ⋙ yoneda.obj (boundaryScheme.{u} n) ≅ tupleSimplicialSet.{u} n :=
+  NatIso.ofComponents (fun m => (boundarySchemeHomEquiv m.unop n).toIso) (by
+    intro l m f
+    ext : 2
+    funext a
+    exact boundarySchemeHomEquiv_natural f.unop n a)
+
 end AlgebraicSimplex
