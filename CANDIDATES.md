@@ -700,18 +700,18 @@ that its surviving cube class is empty.
 checks a packed inverse modulo the product of several candidate primes.
 Reducing that identity modulo each prime recovers the corresponding
 Bernoulli coefficient. One coprimality check rules out numerator
-divisibility at every prime in the group. Twenty generated certificates checked 835 prime cofactors
+divisibility at every prime in the group. Twenty-one generated certificates checked 899 prime cofactors
 at degree 6260. [Factor6263Batch.lean](problems/a284760/Factor6263Batch.lean)
 checks that these are all remaining primes in the class before
-45,697,103 and advances the formal multiple-of-6263 cutoff to
-6263·45,697,103 = 286,200,956,089. The larger certificates used separate data and
+48,947,081 and advances the formal multiple-of-6263 cutoff to
+6263·48,947,081 = 306,555,568,303. The larger certificates used separate data and
 replay modules, with every source below 512 KiB. The twenty-four-prime
 batch's whole product check exceeded the memory cap. All thirteen
 product windows of up to 512 digits passed separately and combined.
 The three forty-eight-prime batches also split their input checks into
 windows of up to 1024 digits and used divisor witnesses for their
-405-, 342- and 405-index cofactor intervals. The eight sixty-four-prime
-batches checked 504-, 557-, 495-, 568-, 530-, 514-, 485- and 577-index intervals with the same window sizes
+405-, 342- and 405-index cofactor intervals. The nine sixty-four-prime
+batches checked 504-, 557-, 495-, 568-, 530-, 514-, 485-, 577- and 519-index intervals with the same window sizes
 and a verified cached product. Reproduce the certificates with
 `generate_batch_bernoulli_certificate.py 6260 OUTPUT/MODULE.lean PRIME ...`,
 using the prime lists and options in the import comments. When the
@@ -722,9 +722,9 @@ The cofactor window theorem also accepts a certified lower bound B
 for every prime factor other than 6263. The same proof then covers
 windows up to B², where an odd composite quartic zero divisible
 by 6263 must still have a prime cofactor. Lean replayed the latest
-window with B = 9001. This permits certificates as far as
-9001² = 81,018,001 in the cofactor while the currently checked
-window ends at 45,697,103.
+window with B = 9203. This permits certificates as far as
+9203² = 84,695,209 in the cofactor while the currently checked
+window ends at 48,947,081.
 
 
 The affine window certificate verifies both sides of cofactor coverage.
@@ -1502,7 +1502,11 @@ At the next cutoff, the divisor table leaves exactly the ordered pairs
 (9467, 9649), (9661, 9931) and (9907, 10039). Checked modular sums
 at their smaller primes rule out the required Bernoulli numerator
 divisibility. This raises the verified product floor to 100,270,433,
-or 627,993,721,879 for the full input.
+or 627,993,721,879 for the full input. Below this bound any
+composite quartic zero divisible by 6263 must have a prime cofactor
+in the surviving residue class. A composite cofactor would have
+exactly two prime factors by the 9203 floor, and the pair screen
+rules that out.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,

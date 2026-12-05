@@ -304,4 +304,64 @@ theorem quartic_zero_three_prime_product_ge_91347083 (q r : ℕ)
   exact (by decide : 91347083 ≤ 100270433).trans
     (quartic_zero_three_prime_product_ge_100270433 q r hq hr hqr hqne hrne hn ho hz)
 
+/-- Below the three-prime product floor, a composite quartic zero
+divisible by 6263 must have a prime cofactor in the surviving class. -/
+theorem quartic_zero_6263_has_prime_cofactor_lt_100270433 (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
+    (hbound : n < 6263 * 100270433)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    ∃ q, q.Prime ∧ 9203 ≤ q ∧ q < 100270433 ∧ n = 6263 * q ∧
+      q ≡ 3289 [MOD 6262] := by
+  have hc := quartic_zero_6263_class n hn ho hp hz
+  have hsingle : ¬ 6263 ^ 2 ∣ n := fun h =>
+    not_quartic_zero_of_6263_square_dvd_in_class n hn ho h hc hz
+  obtain ⟨s, rfl⟩ := hp
+  have hs : 1 < s := by
+    by_contra! h
+    obtain (rfl | rfl) : s = 0 ∨ s = 1 := by omega
+    · simp at hn
+    · exact hcomp (by norm_num)
+  have hslt := (Nat.mul_lt_mul_left (by decide : 0 < 6263)).mp hbound
+  have hsno : ¬ 6263 ∣ s := by
+    intro hd
+    apply hsingle
+    rw [pow_two]
+    exact Nat.mul_dvd_mul_left _ hd
+  have hfloor (q : ℕ) (hq : q.Prime) (hqs : q ∣ s) : 9203 ≤ q := by
+    by_contra! hlt
+    have he := eq_6263_of_prime_dvd_lt_9203_of_quartic_zero _ q hn ho hq hlt
+      (dvd_mul_of_dvd_right hqs 6263) hz
+    exact hsno (he ▸ hqs)
+  have hsp : s.Prime := by
+    by_contra hnp
+    let q := s.minFac
+    have hq : q.Prime := Nat.minFac_prime (by omega)
+    have hqs : q ∣ s := Nat.minFac_dvd s
+    obtain ⟨r, hsr⟩ := hqs
+    have hr : 1 < r := by
+      by_contra! h
+      obtain (rfl | rfl) : r = 0 ∨ r = 1 := by omega
+      · simp at hsr
+        omega
+      · exact hnp (by simpa [hsr] using hq)
+    have hrs : r ∣ s := hsr ▸ dvd_mul_left r q
+    have hqs : q ∣ s := hsr ▸ dvd_mul_right q r
+    have hrp : r.Prime := by
+      by_contra hnpr
+      have hrf := hfloor r.minFac (Nat.minFac_prime (by omega))
+        ((Nat.minFac_dvd r).trans hrs)
+      have hrlo := (Nat.pow_le_pow_left hrf 2).trans (Nat.minFac_sq_le_self (by omega) hnpr)
+      have hprod := Nat.mul_le_mul (hfloor q hq hqs) hrlo
+      rw [← hsr] at hprod
+      exact (not_lt_of_ge ((by decide : 100270433 ≤ 9203 * 9203 ^ 2).trans hprod)) hslt
+    have hqr : q ≤ r := Nat.minFac_le_of_dvd hrp.two_le hrs
+    have hqne : q ≠ 6263 := fun he => hsno (he ▸ hqs)
+    have hrne : r ≠ 6263 := fun he => hsno (he ▸ hrs)
+    rw [hsr] at hn ho hz hslt
+    exact (not_lt_of_ge (quartic_zero_three_prime_product_ge_100270433 q r hq hrp
+      hqr hqne hrne hn ho hz)) hslt
+  have hleft : 6263 * s ≡ s [MOD 6262] := by
+    simpa only [one_mul] using (show 6263 ≡ 1 [MOD 6262] by decide).mul_right s
+  exact ⟨s, hsp, hfloor s hsp (dvd_refl s), hslt, rfl, hleft.symm.trans hc⟩
+
 end OMA.A284760

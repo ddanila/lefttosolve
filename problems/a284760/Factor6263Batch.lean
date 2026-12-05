@@ -1,6 +1,6 @@
 import ExceptionalPrimeBound
 import PrimeBatch6262
-import PrimeBatch8999
+import PrimeBatch9200
 -- Generate with generate_batch_bernoulli_certificate.py 6260 OUTPUT/BatchCofactors2508089_2520613.lean 2508089 2520613.
 import BatchCofactors2508089_2520613
 -- Generate the next two batches at degree 6260 using the primes in their module names.
@@ -57,6 +57,9 @@ import BatchCofactors39046859_42046357
 -- Generate with --split --input-window 1024 --product-window 512 --cache-product
 -- and --affine-window 3289 6262 6720 7297.
 import BatchCofactors42083929_45678317
+-- Generate with --split --input-window 1024 --product-window 512 --cache-product
+-- and --affine-window 3289 6262 7297 7816 at degree 6260.
+import BatchCofactors45697103_48940819
 
 namespace OMA.A284760
 
@@ -329,5 +332,18 @@ theorem not_quartic_zero_of_composite_with_6263_lt_45697103_mul (n : ℕ)
   intro q hq hqn hne hz
   by_contra! h
   exact hne (eq_6263_of_prime_dvd_lt_9001_of_quartic_zero n q hn ho hq h hqn hz)
+
+/-- The next cofactor window applies under the certified prime floor of 9203. -/
+theorem not_quartic_zero_of_composite_with_6263_lt_48947081_mul (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
+    (hbound : n < 6263 * 48947081) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  apply not_quartic_zero_of_6263_cofactor_window_of_prime_floor n 7297 7816 9203
+    hn ho hcomp hp hbound (by decide) (by decide) _
+    (not_quartic_zero_of_composite_with_6263_lt_45697103_mul n hn ho hcomp hp)
+    BatchCofactors45697103_48940819.excludedInWindow
+  intro q hq hqn hne hz
+  by_contra! h
+  exact hne (eq_6263_of_prime_dvd_lt_9203_of_quartic_zero n q hn ho hq h hqn hz)
 
 end OMA.A284760
