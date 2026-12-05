@@ -6087,3 +6087,54 @@ settles pattern 2 when at least three cores are fully marked,
 including all completions where marked and unmarked ports occur
 on disjoint sets of cores. Completions with fewer fully marked
 cores remain open.
+
+#### Marked reservations when few cores have three marked ports
+
+A second sufficient condition for the unmarked remainder is
+\[
+  \sum_u \max(0,m_u-2)\le2,
+\]
+where \(m_u\) is the marked port count at an unreserved core.
+A set of \(k\) cores then has at least \(4k-2\) unmarked
+ports. If it has at least \(4k-1\), truncating each label
+degree to two retains at least half the ports, and rounding
+up gives capacity \(2k\). If it has exactly \(4k-2\), the
+sum of \(2\min(2,d)-d\) over its label degrees \(d\) is at
+least two. It cannot be zero, since all nonzero degrees
+would then be four, and it cannot be one, since then
+exactly one degree would be odd. Thus the cut capacity
+is at least \(2k\) in this case as well. This gives
+two unmarked covering matchings by the same flow and
+edge-coloring argument.
+
+Call a core heavy here if it has at least three marked
+ports. For the two-four-clique pattern, the
+[marked reservation check](check-two-clique-heavy-cores.cpp)
+verifies covering matchings on each of the following
+collections of heavy core types, without using any unmarked
+ports:
+
+- One heavy core, or two heavy cores except two copies of
+  the same three-port type.
+- Three cores each with at least four marked ports.
+- Four cores each with at least five marked ports.
+
+Type collections respect the two-port capacity of each
+marked label. The check covered 1,252 single types,
+784,170 pairs, 77,298,084 triples, and 58,186,404 quadruples.
+
+These reservations cover every completion with at most
+four heavy cores. With four heavy cores, if at least two
+have three marked ports, leave two such cores unreserved.
+If all four have three, choose two distinct types to
+reserve, which exist by the label capacities. If just
+one heavy core has three ports, reserve the other three.
+If the smallest marked count is four, leave one four-port
+core unreserved. If every count is at least five, reserve
+all four. With three heavy cores, reserve one when all
+have three ports, the two largest when the smallest has
+at most four and the largest has at least four, and all
+three otherwise. With at most two heavy cores, reserve
+both if necessary; two three-port cores can always be
+left unreserved. In each case the unreserved excess
+\(\sum_u\max(0,m_u-2)\) is at most two.
