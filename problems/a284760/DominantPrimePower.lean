@@ -244,6 +244,39 @@ theorem has_aligned_proper_divisor_iff_large_power_check (c p a : ℕ)
     exact ⟨d, hd, aligned_divisor_dvd_cofactor_mul_prime_of_large_power c p a d s
       hc hp hpc hs1 hs.symm hlarge halign, hs.symm ▸ h⟩
 
+/-- A common power cycle can certify the large-exponent branch
+using the full proper-divisor alignment test and the cofactor moments. -/
+theorem not_quartic_zero_coprime_of_large_unaligned_cycle
+    (transfer : BernoulliTotientTransfer) (c p a start period : ℕ)
+    (hc7 : 7 ≤ c) (hc : Odd c) (hp : p.Prime) (hp7 : 7 ≤ p)
+    (hpc : ¬ p ∣ c) (ha : 2 ≤ a) (hlarge : c ≤ p ^ (a - 1))
+    (hstart : start ≤ a - 1) (hperiod : 0 < period)
+    (hcycle : p ^ (start + period) ≡ p ^ start
+      [MOD (alignedCofactorModulus c).lcm (alignedCofactorModulus (c * p))])
+    (hno : ¬ ∃ d : ℕ, 1 < d ∧ d ∣ c * p ^ a ∧ d < c * p ^ a ∧
+      ∀ q : ℕ, q.Prime → q ∣ d → c * p ^ a ≡ d [MOD (q ^ (2 * d.factorization q)).totient])
+    (hscreen : ∀ i : Fin period,
+      (cofactorHasAlignedDivisor (c * p) p (start + i.val) ||
+        !cofactorExponentCheck c p (start + i.val + 1)) = true) :
+    ¬ (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2) := by
+  intro hz
+  let i : Fin period := ⟨(a - 1 - start) % period, Nat.mod_lt _ hperiod⟩
+  have hre := power_modEq_of_repeated_power _ p start period (a - 1) hstart hcycle
+  have hcofactor : p ^ a ≡ p ^ (start + i.val + 1) [MOD alignedCofactorModulus c] := by
+    have hh := (hre.of_dvd (Nat.dvd_lcm_left _ _)).mul_right p
+    rw [← pow_succ, ← pow_succ, Nat.sub_add_cancel (by omega : 1 ≤ a)] at hh
+    exact hh
+  have halign := cofactorHasAlignedDivisor_eq_of_modEq_aligned_powers (c * p) p (a - 1)
+    (start + i.val) (mul_ne_zero (by omega) hp.ne_zero) hp.pos
+    (hre.of_dvd (Nat.dvd_lcm_right _ _))
+  have htrue := ((quartic_zero_coprime_prime_power_iff transfer c p a hc7 hc hp hp7 hpc
+    (by omega)).mp hz).1
+  rw [cofactorExponentCheck_eq_of_modEq_aligned_powers c p a _ hc7 hp.pos hcofactor] at htrue
+  have hh := hscreen i
+  rw [htrue, show (!true) = false by rfl, Bool.or_false, ← halign] at hh
+  exact hno ((has_aligned_proper_divisor_iff_large_power_check c p a
+    (by omega) hp hpc ha hlarge).mp hh)
+
 /-- A stabilized nonzero residue and finite prefix also exclude
 powers of a prime below its coprime cofactor. -/
 theorem not_quartic_zero_coprime_of_tail_screen

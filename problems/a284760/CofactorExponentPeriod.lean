@@ -170,7 +170,7 @@ theorem cofactorExponentCheck_eq (c p a : ℕ) (hc : 7 ≤ c) (hp : 0 < p) :
       Finset.dvd_lcm (f := fun s => primePowerTotient s (2 * c.factorization s)) hq
   exact hall.of_dvd hd
 
-private theorem power_modEq_of_repeated_power (M p start period a : ℕ)
+theorem power_modEq_of_repeated_power (M p start period a : ℕ)
     (hstart : start ≤ a)
     (hcycle : p ^ (start + period) ≡ p ^ start [MOD M]) :
     p ^ a ≡ p ^ (start + (a - start) % period) [MOD M] := by
@@ -285,6 +285,18 @@ theorem cofactorHasAlignedDivisor_eq_true_iff (c p a : ℕ) (hc : c ≠ 0) (hp :
   · rintro ⟨d, hd, hdc, h⟩
     exact ⟨d, Nat.lt_succ_of_le (Nat.le_of_dvd (Nat.pos_of_ne_zero hc) hdc),
       ⟨hd, hdc⟩, (hcheck d hd hdc).mpr h⟩
+
+theorem cofactorHasAlignedDivisor_eq_of_modEq_aligned_powers (c p a e : ℕ)
+    (hc : c ≠ 0) (hp : 0 < p)
+    (hmod : p ^ a ≡ p ^ e [MOD alignedCofactorModulus c]) :
+    cofactorHasAlignedDivisor c p a = cofactorHasAlignedDivisor c p e := by
+  rw [Bool.eq_iff_iff, cofactorHasAlignedDivisor_eq_true_iff c p a hc hp,
+    cofactorHasAlignedDivisor_eq_true_iff c p e hc hp]
+  constructor <;> rintro ⟨d, hd, hdc, h⟩
+  · exact ⟨d, hd, hdc, (cofactor_aligned_divisor_iff_of_modEq_aligned_powers c p a e d
+      hc hdc hmod).mp h⟩
+  · exact ⟨d, hd, hdc, (cofactor_aligned_divisor_iff_of_modEq_aligned_powers c p a e d
+      hc hdc hmod).mpr h⟩
 
 theorem cofactorExponentCheck_eq_of_modEq_aligned_powers (c p a e : ℕ)
     (hc : 7 ≤ c) (hp : 0 < p)

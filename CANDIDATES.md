@@ -411,6 +411,15 @@ exponent a−1 and cofactor c·p. For n = 77·17^6 the kernel
 checks that the set contains no aligned proper divisor.
 
 
+A single certified cycle modulo the lcm of the alignment moduli
+of c and c·p now checks the full large-exponent branch. At each
+representative, Lean tests alignment among divisors of c·p and
+the local moments at the primes of c. Either an aligned proper
+divisor or a failed cofactor moment eliminates that representative.
+For c = 77 and p = 17 a four-row certificate covers every a ≥ 3
+on the branch with no aligned proper divisor.
+
+
 [DominantPrimePower.lean](problems/a284760/DominantPrimePower.lean)
 combines the periodic cofactor test and the exact local moment at p
 into an equivalence for c·p^a with p > c ≥ 7 and a ≥ 1. The exponent
