@@ -209,3 +209,8 @@ imports the pinned statement compiled as `OMAStatements.S_mo_157178`,
 as in a checker workspace. The three proofs passed Lean 4.33.1 with
 the pinned Mathlib under `scripts/capped.sh`. Their axiom lists contain
 only `propext`, `Classical.choice` and `Quot.sound`.
+
+The same file checks that the exact adjoint depends smoothly on the
+group element. Apply `ContMDiffAt.mfderiv` to joint conjugation with
+its second argument fixed at the identity. Both tangent base points
+are constant, so the coordinate changes in that lemma are identities.
