@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, look for a bounded-cost repair obstruction beyond the six-label screen. Use binary variables for incidence pairs at each core, exact layer-label counts, and two cost ceilings to test edges of the partition threshold graph on larger completions.
+- Offline action: For MO 143656, use the common-core matching test for neighboring partitions to find when a zero-cost factor can repair a positive-cost partition at its starting ceiling. Target structured completions with concentrated Hall obstructions as well as random samples.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`

@@ -771,3 +771,39 @@ sample that had a zero-cost factor, each starting partition
 could reach a zero-cost partition using its own diagonal
 value as the ceiling. This tests a fixed ceiling. A repair can
 fall below that ceiling and rise again within it.
+
+### Testing a shared factor by integer programming
+
+For two fixed partitions and a fixed ceiling, introduce a binary
+variable for each unordered pair of port incidences at each core.
+Require one selected pair per core and one selected occurrence
+of each layer-label vertex across all pairs. Mark a variable
+with cost one in a partition if its two labels lie on the same
+side. Two linear inequalities bound the two costs by the
+common ceiling. This tests exactly one edge of the partition
+threshold graph. Every feasible vector can be checked directly
+as a factor without relying on the solver's arithmetic.
+
+Across 25 stub-shuffled completions with eight outside labels and
+eight with ten, the Hall tests found a zero-cost partition in
+every completion. All 579 balanced starting partitions of
+positive minimum cost shared a factor with a zero-cost partition
+under the starting ceiling. The counts were 230 and 349 at the
+two sizes. In a separate check of the first ten eight-label
+samples, all 84 positive-cost starts shared a factor whose cost
+at the destination was itself zero.
+
+For a sharper test when \(P\) and \(Q\) differ by swapping
+labels \(a,b\), restrict the factor to be zero-cost at \(Q\).
+Then it is simply a pair of independent covering matchings at
+\(Q\). Changing to \(P\) makes a core monochromatic exactly
+when its chosen pair contains precisely one of \(a,b\). Each
+of those labels occurs three times in the factor. The cost at
+\(P\) is therefore \(6-2h\), where \(h\) counts cores whose
+selected pair contains both. The maximum possible \(h\) can
+be found by testing candidate sets of at most three cores.
+For each set, require its cores to be matched to the three
+layer vertices of \(a\) in one matching and those of \(b\)
+in the other. The tests remain independent and polynomial in
+the number of cores. This gives an exact test of the stronger
+one-step repair for partitions one label swap apart.
