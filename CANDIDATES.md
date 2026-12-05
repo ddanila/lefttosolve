@@ -222,6 +222,12 @@ screened pairs. At the surviving pair (6263, 3286), the Bernoulli
 residues modulo 6263² are 20,072,915 and 32,955,906. Another
 136 direct checks matched across different exponent periods.
 
+For odd squarefree n, Lean also proves the converse: the two Bernoulli
+divisibility tests at every prime divisor characterize quartic vanishing.
+For three distinct primes p < q < r, all at least five, the indices can
+be read directly from the cofactors qr, pr and pq after subtracting
+three and reducing modulo p−1, q−1 and r−1 respectively.
+
 The checked carry identity transports square divisibility in both
 directions when the two exponents are nonzero modulo the prime.
 At the larger prime q it identifies the square tests for p*q−3 and

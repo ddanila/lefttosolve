@@ -3369,32 +3369,16 @@ theorem quartic_zero_bernoulli_index (n p : ℕ) [Fact p.Prime]
   exact ⟨hr2, hrbound, hre, (prime_square_dvd_moment_iff_bernoulli_num p r (by omega)
     (by omega)).mp hr⟩
 
-/-- Every prime divisor of a quartic-zero odd input satisfies the
-two-Bernoulli congruence at the reduced index of n−3. -/
-theorem quartic_zero_bernoulli_combo_index (n p : ℕ) [Fact p.Prime]
-    (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)
-    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+private theorem prime_cube_test_at_bernoulli_index (n p : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (hp : 5 ≤ p) (hpn : p ∣ n) :
     let k := (n - 3) % (p - 1)
-    let b := bernoulli k
-    let b' := bernoulli (k + (p - 1))
-    4 ≤ k ∧ k ≤ p - 3 ∧ Even k ∧ (p : ℤ) ∣ b.num ∧
-      (p : ℤ) ^ 2 ∣ (2 * ((k : ℚ) + 1) * b + (k : ℚ) * ((k : ℚ) + 3) * (b' - b)).num := by
+    (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (n - 3) ↔
+      (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (p * (k + 3) - 3) := by
   let k := (n - 3) % (p - 1)
   let N := p * (k + 3)
   have hp' : Nat.Prime p := Fact.out
   have hN : 7 ≤ N := by
     exact (by decide : 7 ≤ 5 * 3).trans (Nat.mul_le_mul hp (show 3 ≤ k + 3 by omega))
-  obtain ⟨hk, hkle, hke, hb⟩ := quartic_zero_bernoulli_index n p hn ho hp hpn hd
-  change 2 ≤ k at hk
-  change k ≤ p - 3 at hkle
-  change Even k at hke
-  change (p : ℤ) ∣ (bernoulli k).num at hb
-  have hs := (prime_square_dvd_moment_iff_bernoulli_num p k (by omega) (by omega)).mpr hb
-  have h4 : 4 ≤ k := by
-    by_contra! h
-    have hk2 : k = 2 := by rw [Nat.even_iff] at hke; omega
-    exact prime_square_not_dvd_second_moment p (hk2 ▸ hs)
-  refine ⟨h4, hkle, hke, hb, ?_⟩
   have hNp : p ∣ N := dvd_mul_right p _
   have hm : N - 3 = k + (k + 3) * (p - 1) := by
     have hle : k + 3 ≤ (k + 3) * p := by
@@ -3411,13 +3395,72 @@ theorem quartic_zero_bernoulli_combo_index (n p : ℕ) [Fact p.Prime]
       apply Nat.ModEq.add_right_cancel' 3
       simpa only [Nat.sub_add_cancel (show 3 ≤ n by omega),
         Nat.sub_add_cancel (show 3 ≤ N by omega)] using h
-    · change k = (N - 3) % (p - 1)
-      rw [hm, Nat.mul_comm (k + 3), Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+    · have hlt : k < p - 1 := Nat.mod_lt _ (by omega)
+      change k = (N - 3) % (p - 1)
+      rw [hm, Nat.mul_comm (k + 3), Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
+  change _ ↔ (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (N - 3)
+  rw [prime_cube_test_mod_short_period_of_dvd n p hn hp hpn,
+    prime_cube_test_mod_short_period_of_dvd N p hN hp hNp, hmod]
+
+/-- Every prime divisor of a quartic-zero odd input satisfies the
+two-Bernoulli congruence at the reduced index of n−3. -/
+theorem quartic_zero_bernoulli_combo_index (n p : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)
+    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    let k := (n - 3) % (p - 1)
+    let b := bernoulli k
+    let b' := bernoulli (k + (p - 1))
+    4 ≤ k ∧ k ≤ p - 3 ∧ Even k ∧ (p : ℤ) ∣ b.num ∧
+      (p : ℤ) ^ 2 ∣ (2 * ((k : ℚ) + 1) * b + (k : ℚ) * ((k : ℚ) + 3) * (b' - b)).num := by
+  let k := (n - 3) % (p - 1)
+  have hp' : Nat.Prime p := Fact.out
+  obtain ⟨hk, hkle, hke, hb⟩ := quartic_zero_bernoulli_index n p hn ho hp hpn hd
+  change 2 ≤ k at hk
+  change k ≤ p - 3 at hkle
+  change Even k at hke
+  change (p : ℤ) ∣ (bernoulli k).num at hb
+  have hs := (prime_square_dvd_moment_iff_bernoulli_num p k (by omega) (by omega)).mpr hb
+  have h4 : 4 ≤ k := by
+    by_contra! h
+    have hk2 : k = 2 := by rw [Nat.even_iff] at hke; omega
+    exact prime_square_not_dvd_second_moment p (hk2 ▸ hs)
+  refine ⟨h4, hkle, hke, hb, ?_⟩
   have hc := ((prime_obstructions_of_quartic_zero n (by omega) ho hd).2 p hp' hpn).2
-  have hcr := (prime_cube_test_mod_short_period_of_dvd n p hn hp hpn).mp hc
-  rw [hmod] at hcr
   exact (admissible_prime_cube_class_iff_bernoulli p k hp h4 (by omega) hke hs).mp
-    ((prime_cube_test_mod_short_period_of_dvd N p hN hp hNp).mpr hcr)
+    ((prime_cube_test_at_bernoulli_index n p hn hp hpn).mp hc)
+
+/-- The Bernoulli conditions on a reduced exponent that are needed
+for the prime-square and admissible prime-cube tests. -/
+def bernoulliCubeAdmissible (p k : ℕ) : Prop :=
+  let b := bernoulli k
+  let b' := bernoulli (k + (p - 1))
+  4 ≤ k ∧ k ≤ p - 3 ∧ Even k ∧ (p : ℤ) ∣ b.num ∧
+    (p : ℤ) ^ 2 ∣ (2 * ((k : ℚ) + 1) * b + (k : ℚ) * ((k : ℚ) + 3) * (b' - b)).num
+
+/-- For odd squarefree inputs the Bernoulli conditions at the prime
+divisors characterize quartic vanishing. -/
+theorem quartic_zero_iff_squarefree_bernoulli_tests (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hs : Squarefree n) :
+    n ^ 4 ∣ (∑ i ∈ Ico 1 n, i ^ (n - 2)) ↔
+      ∀ p : ℕ, p.Prime → p ∣ n →
+        5 ≤ p ∧ bernoulliCubeAdmissible p ((n - 3) % (p - 1)) := by
+  constructor
+  · intro hd p hp hpn
+    let : Fact p.Prime := ⟨hp⟩
+    have h5 := ((prime_obstructions_of_quartic_zero n (by omega) ho hd).2 p hp hpn).1
+    exact ⟨h5, quartic_zero_bernoulli_combo_index n p hn ho h5 hpn hd⟩
+  · intro hb
+    apply (quartic_zero_iff_squarefree_prime_tests n hn ho hs).mpr
+    intro p hp hpn
+    let : Fact p.Prime := ⟨hp⟩
+    let k := (n - 3) % (p - 1)
+    obtain ⟨h5, h4, hlt, he, hnum, hcombo⟩ := hb p hp hpn
+    change 4 ≤ k at h4
+    change k ≤ p - 3 at hlt
+    have hbound : k + 1 < p := by omega
+    have hsq := (prime_square_dvd_moment_iff_bernoulli_num p k (by omega) hbound).mpr hnum
+    exact ⟨h5, (prime_cube_test_at_bernoulli_index n p hn h5 hpn).mpr
+      ((admissible_prime_cube_class_iff_bernoulli p k h5 h4 hbound he hsq).mpr hcombo)⟩
 
 /-- For a prime input, quartic vanishing is exactly square divisibility
 of the numerator of B_(p−3). -/
