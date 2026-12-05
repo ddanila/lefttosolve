@@ -4887,3 +4887,33 @@ diagonal outside triples were checked. Every
 instance had two disjoint pairs of score zero,
 so even the strict split sufficed for some pair
 choice throughout this screen.
+
+### Re-pairing does not always give a strict neutral split
+
+The score-zero conclusion of the shuffled screen fails
+in a regular completion. Use the same eight diagonal
+outside triples and unused label 8 as in the earlier
+fourteen-core example, with these port pairs.
+
+| Layer | Pairs in core order |
+| --- | --- |
+| First | 85 34 37 78 07 20 81 24 63 16 06 18 25 54 |
+| Second | 51 31 74 82 03 82 51 47 73 46 08 80 62 65 |
+| Third | 50 32 27 86 04 10 14 48 35 76 86 81 32 57 |
+
+The only score-zero pairs are \(\{0,1\}\),
+\(\{1,2\}\), and \(\{1,7\}\). Because all three
+contain vertex 1, no two disjoint pairs meet the
+zero-excess, fully split certificate. Allowing
+one unit of loss per set suffices: for example,
+\(\{0,1\}\) and \(\{2,4\}\) have scores zero and one.
+The three neutral degree-four labels make this
+calculation small. For each of the 28 pairs,
+compute its core exposures and test all eight
+subsets of neutral labels in the cut formula for
+\(D(P)\). In lexicographic pair order the scores
+are
+`0 1 1 1 1 1 1 | 0 1 1 2 1 0 | 2 1 1 1 1 | 1 1 1 2 | 1 1 2 | 1 1 | 1`.
+The example therefore distinguishes the strict
+certificate from its relaxed form even after
+the outside pairs can be chosen freely.
