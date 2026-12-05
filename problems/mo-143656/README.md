@@ -588,3 +588,43 @@ change decisions across the bad edges gives precisely the
 zero-deficiency test. In the cubic graph model this is equivalent
 to testing bipartiteness, and works even when the initial
 assignment has many bad edges.
+
+### A cubic multigraph encodes a choice of matching incidences
+
+When the layer pairs differ, choose two port incidences at every
+core and require that each layer-label vertex is chosen exactly
+once. Call such a choice a factor. A factor always exists, and the
+whole incidence graph decomposes into three factors. Split each
+degree-six core into two vertices of degree three by distributing
+its six edges in groups of three. The resulting cubic bipartite
+graph decomposes into three perfect matchings by Hall's theorem
+and successive deletion. Rejoin the split cores in each matching.
+
+Each factor defines a cubic multigraph on the private labels. A
+core contributes one edge joining the labels of its two selected
+incidences, allowing a loop if those incidences use the same label
+in different layers. Every label has one selected incidence in
+each of the three layers, so its degree is three, counting a loop
+twice. The factor can be split into two covering matchings exactly
+when its multigraph is bipartite. A bipartition chooses one
+incidence per core for each side, and every layer-label vertex is
+used only once. Conversely, two covering matchings in a feasible
+partition are disjoint and use all layer-label vertices, by
+balance and equal cardinality. Their union is a factor whose
+multigraph is bipartite.
+
+Thus a two-color outside extension is equivalent to finding a
+factor whose multigraph is bipartite. Once a bipartite factor is
+fixed, its connected components are precisely the sets that can
+independently trade sides while retaining those selected incidence
+pairs. Each component is balanced by cubic regularity. To find the
+feasible assignment nearest any starting assignment in Hamming
+distance for this factor, orient each component to whichever of
+its two bipartitions changes fewer labels.
+
+A finite screen sampled 100 completions each on 6, 8 and 10
+outside labels. For each completion it used one split of each
+core and one decomposition into three factors. At least one of
+the three factors was bipartite in 25, 17 and 6 cases, respectively.
+The outcomes depend on the chosen decomposition. A failed
+decomposition leaves open whether another factor is bipartite.
