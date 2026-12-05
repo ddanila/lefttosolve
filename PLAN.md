@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, test the reserved matching criterion on regular examples with more than four outside vertices. For each proper outside assignment, enforce the residual right-degree bound alongside disjoint covering matchings.
+- Offline action: For MO 143656, screen regular completions with at least five independent outside vertices whose port patterns do not come from cubic edge gadgets. Use the reserved matching and residual right-degree conditions to test whether four outside colors always suffice on those examples.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`

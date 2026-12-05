@@ -272,3 +272,45 @@ in a matching. The full six-coloring
 `012345 | 105423 | 534102 | 054312 | 432015 | 543201 | 1230`
 was checked directly. Exact search verified both examples against the
 port criterion, and verified that each graph has exactly six six-cliques.
+
+## Independent outside sets with prescribed conflicts
+
+Let (H) be any finite simple cubic graph. Give every edge (e=uv)
+its own core label, and give every vertex of (H) a disjoint private
+label. For each (e), start from ((e,e,e)) and replace one coordinate
+at a time by either (u) or (v), producing six triples. For every
+vertex (u), append ((u,u,u)). Each edge label occurs four times
+in each layer. Each vertex label occurs once outside and once for
+each of its three incident edges in each layer. The outside triples
+form an independent set. A clique meeting two edge gadgets can only
+meet them through a common private port, with at most three incident
+edges overall. If a clique contains an outside vertex, its other
+vertices either all meet that vertex in the same layer or all come
+from a single incident gadget. In either case it has at most three
+other vertices. Thus the six-cliques are exactly the edge gadgets.
+
+A coloring of these outside triples extends to a six-coloring exactly
+when it is a proper coloring of (H) with the six available colors.
+If the ends of an edge share a color, every vertex in its six-clique
+sees that color outside, so the clique cannot use it.
+
+For the converse, split the six colors for each (uv) into complementary
+three-element palettes. Give the (u)-ports a palette containing the
+outside color of (v) and excluding the outside color of (u). Give
+the (v)-ports the complementary palette. The two outside colors
+differ, so this is possible. At a fixed (u), form a bipartite graph
+with its incident edges on one side and the available colors on the
+other, joining an edge to the three colors in its (u)-palette.
+Its maximum degree is three. A three-edge-coloring assigns each
+palette color to one of the three coordinate layers and prevents
+collisions at every private port. Perform this independently for
+each (u). Complementary palettes give all six colors in each
+six-clique, and each outside color is avoided at its incident ports.
+
+For (H=K_4), the four outside vertices are independent yet must all
+receive distinct colors. The direct computation verified exactly six
+six-cliques, all four layer counts per label, and the coloring
+`012345 | 405231 | 514023 | 451320 | 352410 | 340521 | 1042`,
+using the six lexicographic endpoint pairs as the core order. The
+palette construction was also verified on 970 proper outside
+colorings over 97 cubic graphs with 4 through 20 vertices.
