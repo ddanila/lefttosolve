@@ -5450,3 +5450,71 @@ three. This rules out equality and hence
 the bad six-vertex clique. Two disjoint
 pairs pass the relaxed certificate, giving
 the asserted six-coloring.
+
+### A split flow for intersecting outside triples
+
+The relaxed split certificate also has a flow test when
+the forbidden labels of the two proposed repeated pairs
+intersect. The pairs themselves must be disjoint independent
+pairs of outside vertices. Split the six ports at each core
+into two sets of three. A set's loss is its number of ports
+forbidden to that color, plus the number of degree-four
+labels wholly assigned to it. A loss at most two in each
+set gives the two covering matchings by the same Hall
+count as before. This remains a sufficient coloring
+criterion rather than a necessary one.
+
+Send three units from each core through unit arcs for its
+ports to their labels. A unit chooses membership in the
+first set. Let \(S\) be the number of ports forbidden to
+both colors, and try each integer \(m\) from
+\(\max(0,S-2)\) to \(\min(2,S)\). This is the number of
+those ports put in the first set, leaving \(S-m\) in the
+second. The range is empty if \(S>4\).
+
+Use three collecting vertices beyond the label vertices:
+
+- A shared-port collector takes all flow from labels
+  forbidden to both, with an exact outgoing total \(m\).
+- A first-loss collector takes all flow from labels
+  forbidden only to the first color. Its outgoing
+  capacity is \(2-m\).
+- A second-saving collector takes all flow from labels
+  forbidden only to the second color. Its outgoing
+  lower bound is \(B+N+S-m-2\), where \(B\) is the
+  port count at those second-only labels and \(N\)
+  is the number of degree-four labels.
+
+Here a unit sent from a second-only label removes one
+forbidden port from the second set. At each degree-four
+label, allow four unit-capacity outgoing arcs: one to
+the second-saving collector, two directly to the sink,
+and one to the first-loss collector. A first unit
+prevents an unsplit label in the second set, and a
+fourth creates one in the first set. Degree-four
+labels are forbidden to neither color, since any
+outside occurrence would reduce their port degree.
+Other labels with neither restriction go directly
+to the sink. A negative lower bound can be replaced
+by zero.
+
+The four parallel choices can be normalized to use
+the second-saving arc first and the first-loss arc
+last without hurting either bound. With that
+normalization their contributions are precisely the
+two unsplit-label losses. Thus the collecting bounds
+give the desired two budgets. Conversely any split
+within the budgets yields such a flow by using
+normalized arcs and its own shared-port count \(m\).
+Integral capacities and supplies give an integral
+split whenever the flow is feasible.
+
+The flow test agreed with exhaustive splits for
+820 candidate pairings on small regular completions,
+including 816 with active ports forbidden to both
+colors. In a separate screen, all 400 sampled
+completions with intersecting outside triples found
+a certified pairing. The sample used 80 completions
+each on 3, 4, 5, 8 and 12 private labels per layer.
+These checks leave open whether the flow test always
+finds a pairing.
