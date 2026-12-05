@@ -202,6 +202,29 @@ bool quarter_bound(const Partition& a, const Partition& b, const Partition& c,
     return false;
 }
 
+// A color can be blocked at one core if both of its labels in
+// every layer still have ports. Each candidate color must avoid that.
+bool could_use_fixed_pairs(const Partition& a, const Partition& b, const Partition& c,
+                           const std::vector<int>& pair_vertices) {
+    unsigned exhausted = 0;
+    for (int v = 0; v < vertices; ++v)
+        for (const auto* layer : {&a, &b, &c})
+            if (!layer->degrees[layer->labels[v]])
+                exhausted |= 1u << v;
+    PairMask adjacent = a.equal_pairs | b.equal_pairs | c.equal_pairs;
+    std::vector<int> possible;
+    for (std::size_t i = 0; i < pair_vertices.size(); ++i) {
+        int pair = pair_vertices[i];
+        if (!(pair & exhausted) || (adjacent & (PairMask{1} << i)))
+            continue;
+        for (int previous : possible)
+            if (!(pair & previous))
+                return true;
+        possible.push_back(pair);
+    }
+    return false;
+}
+
 int main(int argc, char** argv) {
     int print_cost = -1;
     if (argc == 2 && std::string_view(argv[1]) == "--tight")
@@ -212,8 +235,10 @@ int main(int argc, char** argv) {
             print_cost = cost[0] - '0';
     }
     bool check_quarter = argc == 2 && std::string_view(argv[1]) == "--quarter-bound";
-    if (argc != 1 && print_cost < 0 && !check_quarter) {
-        std::cerr << "usage: check-shared-forbidden-ports [--tight | --quarter-bound | --shared-cost N]\n";
+    bool check_fixed = argc == 2 && std::string_view(argv[1]) == "--fixed-choice-screen";
+    if (argc != 1 && print_cost < 0 && !check_quarter && !check_fixed) {
+        std::cerr << "usage: check-shared-forbidden-ports "
+                     "[--tight | --quarter-bound | --fixed-choice-screen | --shared-cost N]\n";
         return 2;
     }
     Labels labels{}, counts{};
@@ -231,7 +256,7 @@ int main(int argc, char** argv) {
             pair_vertices.push_back((1 << u) | (1 << v));
 
     constexpr int maximum = 4;
-    std::array<unsigned long long, maximum + 1> histogram{}, quarter_certified{};
+    std::array<unsigned long long, maximum + 1> histogram{}, quarter_certified{}, fixed_candidates{};
     // Permute layers to order their size signatures. Then permute vertices
     // to fix the first layer and quotient the second by its stabilizer.
     for (const auto& entry : first) {
@@ -259,6 +284,8 @@ int main(int argc, char** argv) {
                 ++histogram[best];
                 if (check_quarter && quarter_bound(a, b, c, pair_vertices))
                     ++quarter_certified[best];
+                if (check_fixed && could_use_fixed_pairs(a, b, c, pair_vertices))
+                    ++fixed_candidates[best];
                 if (best == print_cost) {
                     for (const auto* partition : {&a, &b, &c}) {
                         for (int label : partition->labels)
@@ -276,10 +303,14 @@ int main(int argc, char** argv) {
               << std::accumulate(histogram.begin(), histogram.end(), 0ULL) << " configurations\n";
     if (check_quarter)
         std::cout << "shared cost, patterns, quarter-bound certificates\n";
+    if (check_fixed)
+        std::cout << "shared cost, patterns, patterns with eligible fixed pairs\n";
     for (int best = 0; best <= maximum; ++best) {
         std::cout << best << ' ' << histogram[best];
         if (check_quarter)
             std::cout << ' ' << quarter_certified[best];
+        if (check_fixed)
+            std::cout << ' ' << fixed_candidates[best];
         std::cout << '\n';
     }
 }

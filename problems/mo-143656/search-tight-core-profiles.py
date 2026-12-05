@@ -8,6 +8,7 @@ import argparse
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations, combinations_with_replacement, product
+import gzip
 import json
 from pathlib import Path
 import sys
@@ -515,7 +516,11 @@ def main():
         certificates = {}
         source = args.verify_non_tight_charges or args.verify_non_tight_branches
         if source:
-            certificates = json.loads(source.read_text())
+            if source.suffix == '.gz':
+                with gzip.open(source, 'rt', encoding='utf-8') as stream:
+                    certificates = json.load(stream)
+            else:
+                certificates = json.loads(source.read_text())
         verified = leaves = 0
         for line in sys.stdin:
             key = ' '.join(line.split())

@@ -6512,13 +6512,63 @@ on every possible core type and a positive lower bound.
 This is an integer contradiction. All three branches
 must be verified whenever a pair is selected.
 
-The additional certificates cover 286 cost-three
-patterns, disjoint from the 62 certified without branches.
-The verifier checked all 1,970 leaves. Pipe the
+The branch certificates cover 1,563 cost-three patterns,
+disjoint from the 62 certified without branches. The
+verifier checked all 9,551 leaves. Pipe the
 `--shared-cost 3` stream into
-`search-tight-core-profiles.py --verify-non-tight-branches cost-three-branches.json`.
+`search-tight-core-profiles.py --verify-non-tight-branches cost-three-branches.json.gz`.
+The archive contains ordinary JSON with gzip compression.
 The corresponding `--generate-non-tight-branches` mode
 proposes exact certificates from the same pattern format.
 The current search limits the tree depth, so remaining
 patterns are not classified by its failure to find a
 certificate.
+
+#### Why a fixed outside choice often cannot work
+
+Call an outside label exhausted if it has no core ports,
+equivalently if its outside multiplicity is four. Suppose
+a fixed repeated color forbids at least two unexhausted
+labels in every coordinate. Select two of those labels
+per coordinate and put their ports at one core. This
+core has no port available for that color.
+
+That single core can always be completed in the port
+model. In each coordinate add fresh labels to reach
+eight labels total. After reserving the chosen pair of
+ports, the remaining label degrees total 22 and are
+at most four. These degrees can be realized by 11
+pairs of distinct labels. More generally, an even
+degree sum with maximum at most half the sum admits
+such a pairing by repeatedly decrementing the two
+largest positive counts. If the maximum equals half
+the sum, all counts attaining it are decremented;
+otherwise the new maximum is already at most half the
+reduced sum. Align the 11 pairs of each coordinate
+arbitrarily across the remaining cores.
+
+Every independent triple forbids three different
+labels per coordinate. At most one of the three can
+be exhausted, since two exhausted labels and the
+third occurrence would require at least nine outside
+triples. Thus every fixed independent triple can be
+blocked on some completion. A fixed choice of two
+independent pairs can escape this obstruction only
+if each pair touches an exhausted label in at least
+one coordinate. The two pairs must still be disjoint.
+This necessary condition leaves the following counts
+under `--fixed-choice-screen`.
+
+| Minimum shared cost | Outside patterns | Eligible for a fixed choice |
+| --- | ---: | ---: |
+| 0 | 772,574 | 438,328 |
+| 1 | 343,176 | 140,374 |
+| 2 | 46,245 | 9,358 |
+| 3 | 2,080 | 44 |
+| 4 | 28 | 11 |
+
+In particular, at least 575,988 patterns require adapting
+the repeated color choice to the core incidence within
+the covering-matching approach. This says nothing about
+whether two colors can always be chosen after the
+incidences are known.
