@@ -2867,9 +2867,9 @@ Thus balancing succeeds.
 ### Two-color path tests after the final balance
 
 After balancing, omit the chosen eligible port and use
-the two free colors on the residual graph. At its right
-label \(v\), at most one residual edge is colored. If a
-free color appears at most once at \(F\) and is unused
+the two free colors on the residual graph. The tests
+below apply when at most one residual edge is colored
+at the omitted port’s right label \(v\). If a free color appears at most once at \(F\) and is unused
 at \(v\), the omitted-port exchange succeeds, since
 failure for that color requires two blockers at \(F\).
 This gives the following tests, using that paths between
