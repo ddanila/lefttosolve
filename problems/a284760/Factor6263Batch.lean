@@ -7,6 +7,11 @@ import BatchCofactors2539399_2564447
 import BatchCofactors2658377_2695949
 -- Generate this batch at degree 6260 using 2752307 2802403 2877547.
 import BatchCofactors2752307_2877547
+-- Generate this split batch at degree 6260 using 2958953 2977739 3071669 3140551 3165599 3196909.
+import BatchCofactors2958953_3196909
+-- Generate this split batch at degree 6260 using 3221957 3234481 3272053 3297101 3328411 3334673
+-- 3384769 3535057 3541319 3553843 3597677 3616463.
+import BatchCofactors3221957_3616463
 
 namespace OMA.A284760
 
@@ -97,5 +102,37 @@ theorem not_quartic_zero_of_composite_with_6263_lt_2958953_mul (n : ℕ)
     fin_cases i <;> norm_num [q, BatchCofactors2752307_2877547.M] at *
   let : Fact q.Prime := ⟨hprime⟩
   exact BatchCofactors2752307_2877547.excluded q hcover (by dsimp [q]; omega)
+
+/-- A six-prime certificate covers the next six possible cofactors. -/
+theorem not_quartic_zero_of_composite_with_6263_lt_3221957_mul (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
+    (hbound : n < 6263 * 3221957) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  apply not_quartic_zero_of_6263_cofactor_window n 472 514 hn ho hcomp hp hbound (by decide)
+    (not_quartic_zero_of_composite_with_6263_lt_2958953_mul n hn ho hcomp hp)
+  intro i
+  dsimp only
+  intro hprime
+  let q := 3289 + 6262 * (472 + i.val)
+  have hcover : q ∣ BatchCofactors2958953_3196909.M := by
+    fin_cases i <;> norm_num [q, BatchCofactors2958953_3196909.M] at *
+  let : Fact q.Prime := ⟨hprime⟩
+  exact BatchCofactors2958953_3196909.excluded q hcover (by dsimp [q]; omega)
+
+/-- The twelve-prime certificate covers the next twelve possible cofactors. -/
+theorem not_quartic_zero_of_composite_with_6263_lt_3628987_mul (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
+    (hbound : n < 6263 * 3628987) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  apply not_quartic_zero_of_6263_cofactor_window n 514 579 hn ho hcomp hp hbound (by decide)
+    (not_quartic_zero_of_composite_with_6263_lt_3221957_mul n hn ho hcomp hp)
+  intro i
+  dsimp only
+  intro hprime
+  let q := 3289 + 6262 * (514 + i.val)
+  have hcover : q ∣ BatchCofactors3221957_3616463.M := by
+    fin_cases i <;> norm_num [q, BatchCofactors3221957_3616463.M] at *
+  let : Fact q.Prime := ⟨hprime⟩
+  exact BatchCofactors3221957_3616463.excluded q hcover (by dsimp [q]; omega)
 
 end OMA.A284760

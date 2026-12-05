@@ -541,14 +541,16 @@ that its surviving cube class is empty.
 checks a packed inverse modulo the product of several candidate primes.
 Reducing that identity modulo each prime recovers the corresponding
 Bernoulli coefficient. One coprimality check rules out numerator
-divisibility at every prime in the group. Four generated certificates checked nine prime cofactors
+divisibility at every prime in the group. Six generated certificates checked twenty-seven prime cofactors
 at degree 6260. [Factor6263Batch.lean](problems/a284760/Factor6263Batch.lean)
 checks that these are all remaining primes in the class before
-2,958,953 and advances the formal multiple-of-6263 cutoff to
-6263·2,958,953. Reproduce the certificates with
+3,628,987 and advances the formal multiple-of-6263 cutoff to
+6263·3,628,987. The six- and twelve-prime certificates used separate
+data and replay modules, with every source below 512 KiB. Reproduce
+the certificates with
 `generate_batch_bernoulli_certificate.py 6260 OUTPUT/MODULE.lean PRIME ...`,
-using the prime lists in the import comments. The proof audits used
-the three standard axioms.
+using the prime lists in the import comments and `--split` for batches
+of six or more. The proof audits used the three standard axioms.
 
 A segmented extension applied the same exact sieve to (10¹², 2·10¹²].
 It tested 11,900,242 primes in the required class, with no additional
