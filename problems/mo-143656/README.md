@@ -395,3 +395,51 @@ other. Exhaustive checks found that every subset of at most three
 cores satisfies both Hall inequalities. Cores (0,7,8,11) have just
 three adjacent ports on the first side, namely private index 4 in
 the first layer, 6 in the second, and 3 in the third.
+
+### Arbitrarily large minimal Hall obstructions
+
+For every \(k\ge 3\) there is a regular completion with \(3k\) cores
+and a fixed partition into two sets of \(k\) independent outside
+vertices for which the smallest deficient set has size \(k\).
+
+Use private labels \(a_0,\ldots,a_{k-1}\) and
+\(b_0,\ldots,b_{k-1}\) for the two sides. Write the cores as
+\(P_i,F_i,G_i\), with \(0\le i<k\) in each group. The first-layer
+pairs at the \(P\) cores, in order, are
+\[
+(b_0,a_0),\ (a_0,a_1),\ \ldots,\ (a_{k-3},a_{k-2}),\ (a_{k-2},b_0).
+\]
+At \(F_i\) use \((b_i,b_{i+1})\) for \(i<k-1\) and
+\((b_{k-1},a_{k-1})\) at the last core. After those assignments,
+each label has occurred at most three times in the first layer.
+Make a sorted list containing each label as many times as it still
+needs to occur to reach three. There are \(2k\) entries. Pair each
+entry in the first half with the entry at distance \(k\) in the
+second half and use those pairs at the \(G\) cores. Each block of
+equal entries has length at most three, so the pairs have distinct
+entries.
+
+| Layer | At \(P_i\) | At \(F_i\) | At \(G_i\) |
+| --- | --- | --- | --- |
+| Second | \((b_i,b_{i+1})\) | \((a_i,b_i)\) | \((a_i,a_{i+1})\) |
+| Third | \((b_i,b_{i+1})\) | \((a_i,a_{i+1})\) | \((a_i,b_i)\) |
+
+The subscripts in the table are cyclic modulo \(k\). Each label
+appears exactly three times in each layer. The \(b\) side has a
+covering matching that takes \(b_i\) in layer two at \(P_i\), in
+layer one at \(F_i\), and in layer three at \(G_i\).
+
+The \(a\) side matches \(F_i\) to \(a_i\) in layer two and
+\(G_i\) to \(a_i\) in layer three. All \(k\) cores in the \(P\)
+group together see only the \(k-1\) first-layer labels
+\(a_0,\ldots,a_{k-2}\). Every proper subset of the \(P\) group
+can be matched. Choose an omitted index \(j\) and use first-layer
+label \(a_i\) for \(i<j\) and \(a_{i-1}\) for \(i>j\). These
+matches use a different layer from the \(F\) and \(G\) matches.
+Thus a set fails Hall's condition exactly when it contains all the
+\(P\) cores. This rules out a bound on the size of the subsets one
+needs to test for a fixed partition.
+
+A construction check verified the layer counts and reserved edges
+for \(3\le k\le100\). For \(3\le k\le6\) it also enumerated
+all subsets of size at most \(k\) on both sides.

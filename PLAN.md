@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, use the weighted Hall inequalities to generate violated constraints from failed matchings. Start with the verified four-core obstruction and try to construct alternating chains with arbitrarily large smallest deficient subsets.
+- Offline action: For MO 143656, test whether the alternating-chain family with arbitrarily large minimum Hall obstructions for a fixed partition can be repaired by changing a bounded number of outside assignments. Start by counting the two matching deficiencies after single-label changes.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`
