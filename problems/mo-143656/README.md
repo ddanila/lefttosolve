@@ -3896,3 +3896,77 @@ core would have to see the same unavailable color
 at both labels. The two reserved ports of the
 third core cannot have that same color. This
 rules out the final equality case and clears \(x\).
+
+### Two shared labels can both be cleared
+
+Suppose the two unreserved outside triples share two
+labels, leaving just two other labels in their forbidden
+union. After the simultaneous degree reduction, start
+a clearing search at a shared residual leaf \(x\).
+At the root, and after the planned vacating step at
+any later reached label, at least three reserved
+colors are available. This holds also at the other
+shared label \(y\), even if it is protected with
+residual degree zero: its two outside occurrences
+and its one port after vacating leave at most one
+slot that blocks a reserved color.
+
+As above, let \(m\) count reached protected labels
+outside the forbidden union and \(f\le2\) count its
+reached unshared labels. If \(y\) is not reached, the
+count for a single shared label applies, and the
+only possible failure with \(f\le2\) is \((m,f)=(0,1)\).
+That case was excluded by the incidence count.
+
+If \(y\) is reached and still has residual degree one,
+it has at most one reserved port and offers all
+four colors after vacating. The reached labels
+have \(2m+f+2\) residual ports and at most
+\(2m+2f+2\) reserved ports. The lower bound
+\(3(m+\lceil(f+2)/2\rceil)\) on offered ports permits
+only \(m=0,f=2\) with equality. But a core incident
+to the residual port of \(y\) offers four, exceeding
+the equality bound. Thus we can always clear a
+first shared leaf.
+
+For the second clearing, suppose the already
+cleared label \(y\) is reached. The count is now
+\[
+3(m+\lceil(f+1)/2\rceil)\le2m+2f+3,
+\]
+since \(y\) has no residual port and at most two
+reserved ports. The candidates are
+\((0,0),(0,1),(1,1),(2,1),(0,2),(1,2)\).
+The following incidence checks exclude all six.
+
+- For \((0,0)\) and \((0,1)\), even a single
+  residual port at a core leaves fewer than three
+  reached labels for that core's three reservations.
+- For \((1,1)\) and \((0,2)\), the offered-port bound
+  allows at most two reached cores. At least one
+  has two residual incidences, so among the four
+  reached labels it has at most two possible
+  reserved incidences.
+- For \((2,1)\), equality forces three cores, each
+  with two residual ports among the five reached
+  labels. Each must offer all three remaining
+  incidences. In particular all three would have
+  to reserve at \(y\), which has only two core ports.
+- For \((1,2)\), equality again forces three cores
+  and forces every reserved port at the reached
+  labels to be among the offers. The reached
+  label outside the forbidden union must have
+  two reserved ports. It also has two residual
+  ports, at two distinct reached cores. Only
+  the third reached core can reserve at it,
+  which is impossible.
+
+Thus both shared labels can be kept at residual
+degree zero. Each of the final two colors then
+has only one remaining forbidden label, so no
+path can have two endpoints forbidden to the same
+color. In particular, a regular core model with
+six outside triples is six-colorable with all
+outside colors distinct whenever two of its
+outside triples share two coordinates. Use that
+pair for the last two colors.
