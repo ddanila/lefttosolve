@@ -3481,6 +3481,88 @@ theorem quartic_zero_prime_iff_bernoulli_num (p : ℕ) (hp : p.Prime) (h7 : 7 �
     subst q
     exact ⟨by omega, h⟩
 
+/-- At a prime divisor, alignment is exactly the endpoint Bernoulli
+index p−3. -/
+theorem prime_divisor_alignment_iff_bernoulli_index (n p : ℕ)
+    (hn : 7 ≤ n) (hp : p.Prime) (h5 : 5 ≤ p) (hpn : p ∣ n) :
+    (∀ q : ℕ, q.Prime → q ∣ p →
+      n ≡ p [MOD (q ^ (2 * p.factorization q)).totient]) ↔
+      (n - 3) % (p - 1) = p - 3 := by
+  rw [squarefree_alignment_iff n p hp.ne_zero hp.squarefree hpn]
+  have hmod : (∀ q : ℕ, q.Prime → q ∣ p → n ≡ p [MOD q - 1]) ↔ n ≡ p [MOD p - 1] := by
+    refine ⟨fun h => h p hp (dvd_refl _), ?_⟩
+    intro h q hq hqp
+    obtain rfl := (Nat.prime_dvd_prime_iff_eq hq hp).mp hqp
+    exact h
+  rw [hmod]
+  have hshift : (n ≡ p [MOD p - 1]) ↔ (n - 3 ≡ p - 3 [MOD p - 1]) := by
+    have hn' : 3 ≤ n := by omega
+    have hp' : 3 ≤ p := by omega
+    constructor
+    · intro h
+      apply Nat.ModEq.add_right_cancel' 3
+      simpa only [Nat.sub_add_cancel hn', Nat.sub_add_cancel hp'] using h
+    · intro h
+      simpa only [Nat.sub_add_cancel hn', Nat.sub_add_cancel hp'] using h.add_right 3
+  rw [hshift]
+  change ((n - 3) % (p - 1) = (p - 3) % (p - 1)) ↔ _
+  rw [Nat.mod_eq_of_lt (by omega : p - 3 < p - 1)]
+
+/-- At an aligned prime divisor, the local cube test is precisely
+square divisibility of the Bernoulli numerator at p−3. -/
+theorem aligned_prime_cube_iff_bernoulli_num (n p : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (hp : 7 ≤ p) (hpn : p ∣ n)
+    (halign : ∀ q : ℕ, q.Prime → q ∣ p →
+      n ≡ p [MOD (q ^ (2 * p.factorization q)).totient]) :
+    (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (n - 3) ↔
+      (p : ℤ) ^ 2 ∣ (bernoulli (p - 3)).num := by
+  have hp' : p.Prime := Fact.out
+  have hc : p.Coprime (p - 1) :=
+    (Nat.coprime_self_sub_right hp'.one_le).mpr (Nat.coprime_one_right p)
+  have hidx := (prime_divisor_alignment_iff_bernoulli_index n p hn hp' (by omega) hpn).mp halign
+  have hmod : (n - 3) % (p * (p - 1)) = p - 3 := by
+    have h : n ≡ p [MOD p] := by
+      exact (Nat.modEq_zero_iff_dvd.mpr hpn).trans
+        (Nat.modEq_zero_iff_dvd.mpr (dvd_refl p)).symm
+    have h1 : n - 3 ≡ p - 3 [MOD p] := by
+      apply Nat.ModEq.add_right_cancel' 3
+      simpa only [Nat.sub_add_cancel (show 3 ≤ n by omega),
+        Nat.sub_add_cancel (show 3 ≤ p by omega)] using h
+    have h2 : n - 3 ≡ p - 3 [MOD p - 1] := by
+      change _ = (p - 3) % (p - 1)
+      rwa [Nat.mod_eq_of_lt (by omega : p - 3 < p - 1)]
+    have hj := (Nat.modEq_and_modEq_iff_modEq_mul hc).mp ⟨h1, h2⟩
+    change _ = (p - 3) % (p * (p - 1)) at hj
+    have hlt : p - 3 < p * (p - 1) :=
+      (by omega : p - 3 < p).trans_le (by simpa using Nat.mul_le_mul_left p (show 1 ≤ p - 1 by omega))
+    simpa only [Nat.mod_eq_of_lt hlt] using hj
+  have he : Even (p - 3) := by
+    obtain ⟨j, hj⟩ := hp'.odd_of_ne_two (by omega)
+    exact ⟨j - 1, by omega⟩
+  rw [prime_cube_test_mod_short_period_of_dvd n p hn (by omega) hpn, hmod]
+  exact prime_cube_dvd_moment_iff_bernoulli_num p (p - 3) (by omega) he (by omega)
+
+/-- On the branch with no aligned proper divisor, the Bernoulli index
+at every prime divisor of a composite quartic-zero input is at most p−5. -/
+theorem quartic_zero_unaligned_prime_index (n p : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hpn : p ∣ n)
+    (hno : ∀ d : ℕ, 1 < d → d ∣ n → d < n →
+      ¬ ∀ q : ℕ, q.Prime → q ∣ d →
+        n ≡ d [MOD (q ^ (2 * d.factorization q)).totient])
+    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    (n - 3) % (p - 1) ≤ p - 5 := by
+  have hp : p.Prime := Fact.out
+  have h5 := ((prime_obstructions_of_quartic_zero n (by omega) ho hd).2 p hp hpn).1
+  have hplt : p < n :=
+    lt_of_le_of_ne (Nat.le_of_dvd (by omega : 0 < n) hpn) (fun h => hcomp (h ▸ hp))
+  have hne : (n - 3) % (p - 1) ≠ p - 3 := fun h =>
+    hno p hp.one_lt hpn hplt ((prime_divisor_alignment_iff_bernoulli_index n p hn hp h5 hpn).mpr h)
+  obtain ⟨_, hle, he, _⟩ := quartic_zero_bernoulli_combo_index n p hn ho h5 hpn hd
+  have hodd := hp.odd_of_ne_two (by omega)
+  rw [Nat.odd_iff] at hodd
+  rw [Nat.even_iff] at he
+  omega
+
 /-- A prime larger than its odd cofactor must divide the numerator of
 the Bernoulli number indexed by the cofactor minus three. -/
 theorem cofactor_bernoulli_num_dvd_of_quartic_zero (c q : ℕ) (hc : Odd c) (hq : q.Prime)

@@ -228,6 +228,14 @@ For three distinct primes p < q < r, all at least five, the indices can
 be read directly from the cofactors qr, pr and pq after subtracting
 three and reducing modulo p−1, q−1 and r−1 respectively.
 
+At a prime divisor p, alignment is equivalent to the endpoint index
+k = p−3. Its local cube test is then exactly p² dividing the numerator
+of B_(p−3). A composite on the branch with no aligned proper divisor
+therefore needs k ≤ p−5 at every prime divisor.
+[AlignmentBounds.lean](problems/a284760/AlignmentBounds.lean) also
+shows that an aligned proper divisor d with least prime p and cofactor
+s > 1 requires p^(v_p(d)−1)(p−1) to divide s−1.
+
 [LowBernoulliIndices.lean](problems/a284760/LowBernoulliIndices.lean)
 proves that every prime divisor has reduced Bernoulli index at least 24.
 The checked rational recurrence gives the exact Bernoulli numerators
