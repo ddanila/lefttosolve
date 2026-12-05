@@ -268,4 +268,161 @@ noncomputable def productModuleComplexEquivalence (R : Type u) [Ring R] :
   letI : e.functor.Additive := combineModulesFunctor_additive R
   exact (cochainComplexProductEquivalence _ _).trans (e.mapHomologicalComplex (.up ℤ))
 
+section ProductProjections
+
+open scoped ZeroObject
+
+variable (C D : Type u) [Category.{v} C] [Category.{v} D]
+    [Preadditive C] [Preadditive D] [HasZeroObject D]
+
+/-- Insert the zero object in the second coordinate. -/
+noncomputable def insertLeft : C ⥤ C × D :=
+  (𝟭 C).prod' ((Functor.const C).obj (0 : D))
+
+noncomputable def insertLeftAdjFst : insertLeft C D ⊣ CategoryTheory.Prod.fst C D :=
+  Adjunction.mkOfHomEquiv
+    { homEquiv := fun _ _ =>
+        { toFun := Prod.fst
+          invFun := fun f => (f, 0)
+          left_inv := fun f => Prod.ext rfl ((isZero_zero D).eq_of_src _ _)
+          right_inv := fun _ => rfl }
+      homEquiv_naturality_left_symm := by
+        intro X' X Y f g
+        apply Prod.ext
+        · rfl
+        · change (0 : (0 : D) ⟶ Y.2) = _
+          exact (isZero_zero D).eq_of_src _ _
+      homEquiv_naturality_right := by intros; rfl }
+
+noncomputable def fstAdjInsertLeft : CategoryTheory.Prod.fst C D ⊣ insertLeft C D :=
+  Adjunction.mkOfHomEquiv
+    { homEquiv := fun _ _ =>
+        { toFun := fun f => (f, 0)
+          invFun := Prod.fst
+          left_inv := fun _ => rfl
+          right_inv := fun f => Prod.ext rfl ((isZero_zero D).eq_of_tgt _ _) }
+      homEquiv_naturality_left_symm := by intros; rfl
+      homEquiv_naturality_right := by
+        intro X Y Y' f g
+        apply Prod.ext
+        · rfl
+        · change (0 : X.2 ⟶ (0 : D)) = _
+          exact (isZero_zero D).eq_of_tgt _ _ }
+
+instance productFstPreservesFiniteLimits : PreservesFiniteLimits (CategoryTheory.Prod.fst C D) := by
+  let := (insertLeftAdjFst C D).rightAdjoint_preservesLimits
+  infer_instance
+
+instance productFstPreservesFiniteColimits : PreservesFiniteColimits (CategoryTheory.Prod.fst C D) := by
+  let := (fstAdjInsertLeft C D).leftAdjoint_preservesColimits
+  infer_instance
+
+end ProductProjections
+
+section SecondProjection
+
+variable (C D : Type u) [Category.{v} C] [Category.{v} D]
+    [Preadditive C] [Preadditive D] [HasZeroObject C]
+
+instance productSndPreservesFiniteLimits : PreservesFiniteLimits (CategoryTheory.Prod.snd C D) := by
+  change PreservesFiniteLimits ((CategoryTheory.Prod.braiding C D).functor ⋙ CategoryTheory.Prod.fst D C)
+  infer_instance
+
+instance productSndPreservesFiniteColimits : PreservesFiniteColimits (CategoryTheory.Prod.snd C D) := by
+  change PreservesFiniteColimits ((CategoryTheory.Prod.braiding C D).functor ⋙ CategoryTheory.Prod.fst D C)
+  infer_instance
+
+end SecondProjection
+
+section ProductQuasiIso
+
+variable {C D : Type u} [Category.{v} C] [Category.{v} D]
+    [Abelian C] [Abelian D] [CategoryWithHomology (C × D)]
+
+private theorem shortComplex_quasiIso_map_iff_isIso
+    {E F : Type u} [Category.{v} E] [Category.{v} F] [Preadditive E] [Preadditive F]
+    [CategoryWithHomology E] [CategoryWithHomology F]
+    (G : E ⥤ F) [G.Additive] [G.PreservesHomology]
+    {S T : ShortComplex E} (g : S ⟶ T) :
+    ShortComplex.QuasiIso (G.mapShortComplex.map g) ↔ IsIso (G.map (ShortComplex.homologyMap g)) :=
+  (ShortComplex.quasiIso_iff _).trans (NatIso.isIso_map_iff (ShortComplex.homologyFunctorIso G) g)
+
+/-- Quasi-isomorphisms in a product category are detected by the two projections. -/
+theorem productQuasiIso_iff {K L : CochainComplex (C × D) ℤ} (f : K ⟶ L) :
+    QuasiIso f ↔
+      QuasiIso (((CategoryTheory.Prod.fst C D).mapHomologicalComplex (.up ℤ)).map f) ∧
+      QuasiIso (((CategoryTheory.Prod.snd C D).mapHomologicalComplex (.up ℤ)).map f) := by
+  let G := CategoryTheory.Prod.fst C D
+  let H := CategoryTheory.Prod.snd C D
+  rw [quasiIso_iff, quasiIso_iff, quasiIso_iff, ← forall_and]
+  apply forall_congr'
+  intro n
+  simp only [quasiIsoAt_iff]
+  let g := (HomologicalComplex.shortComplexFunctor (C × D) (ComplexShape.up ℤ) n).map f
+  change ShortComplex.QuasiIso g ↔
+    ShortComplex.QuasiIso (G.mapShortComplex.map g) ∧ ShortComplex.QuasiIso (H.mapShortComplex.map g)
+  rw [ShortComplex.quasiIso_iff, shortComplex_quasiIso_map_iff_isIso G,
+    shortComplex_quasiIso_map_iff_isIso H]
+  exact isIso_prod_iff C D
+
+end ProductQuasiIso
+
+/-- The abelian structure on pairs of modules agrees with the
+coordinatewise preadditive structure. -/
+noncomputable instance productModuleAbelian (R : Type u) [Ring R] :
+    Abelian (ModuleCat.{v} R × ModuleCat.{v} R) := by
+  let e := productModuleEquivalence.{u,v} R
+  letI : HasFiniteProducts (ModuleCat.{v} R × ModuleCat.{v} R) :=
+    ⟨fun _ => Adjunction.hasLimitsOfShape_of_equivalence e.functor⟩
+  letI : e.functor.Additive := combineModulesFunctor_additive R
+  exact CategoryTheory.abelianOfEquivalence e.functor
+
+/-- The degreewise equivalence of complexes matches the two quasi-isomorphism predicates. -/
+theorem productModuleComplexQuasiIso_iff (R : Type u) [Ring R]
+    {K L : CochainComplex (ModuleCat.{v} R) ℤ × CochainComplex (ModuleCat.{v} R) ℤ}
+    (f : K ⟶ L) :
+    QuasiIso ((productModuleComplexEquivalence R).functor.map f) ↔
+      QuasiIso f.1 ∧ QuasiIso f.2 := by
+  let G := (productModuleEquivalence.{u,v} R).functor
+  let : G.Additive := combineModulesFunctor_additive R
+  let g := (pairCochainComplex (ModuleCat.{v} R) (ModuleCat.{v} R)).map f
+  change QuasiIso ((G.mapHomologicalComplex (.up ℤ)).map g) ↔ _
+  rw [HomologicalComplex.quasiIso_map_iff_of_preservesHomology, productQuasiIso_iff]
+  rfl
+
+/-- The unbounded derived category of the product ring is the
+product of the two unbounded derived categories. -/
+noncomputable def productModuleDerivedEquivalence (R : Type u) [Ring R]
+    [HasDerivedCategory (ModuleCat.{v} R)]
+    [HasDerivedCategory (ModuleCat.{v} (R × R))] :
+    DerivedCategory (ModuleCat.{v} R) × DerivedCategory (ModuleCat.{v} R) ≌
+      DerivedCategory (ModuleCat.{v} (R × R)) := by
+  let c := ComplexShape.up ℤ
+  let W := HomologicalComplex.quasiIso (ModuleCat.{v} R) c
+  let V := HomologicalComplex.quasiIso (ModuleCat.{v} (R × R)) c
+  let E := productModuleComplexEquivalence.{u,v} R
+  have hW : V.inverseImage E.functor = W.prod W := by
+    funext X Y f
+    apply propext
+    change HomologicalComplex.quasiIso _ c (E.functor.map f) ↔
+      HomologicalComplex.quasiIso _ c f.1 ∧ HomologicalComplex.quasiIso _ c f.2
+    simpa only [HomologicalComplex.mem_quasiIso_iff] using productModuleComplexQuasiIso_iff R f
+  let Φ : LocalizerMorphism (W.prod W) V :=
+    { functor := E.functor
+      map := fun X Y f hf => by
+        change V.inverseImage E.functor f
+        rw [hW]
+        exact hf }
+  letI : Φ.IsLocalizedEquivalence :=
+    LocalizerMorphism.IsLocalizedEquivalence.of_equivalence Φ (by
+      change V ≤ (W.prod W).map E.functor
+      rw [← hW, MorphismProperty.map_inverseImage_eq_of_isEquivalence])
+  let Q : CochainComplex (ModuleCat.{v} R) ℤ ⥤ DerivedCategory (ModuleCat.{v} R) :=
+    DerivedCategory.Q
+  let P : CochainComplex (ModuleCat.{v} (R × R)) ℤ ⥤
+      DerivedCategory (ModuleCat.{v} (R × R)) := DerivedCategory.Q
+  letI : (Q.prod Q).IsLocalization (W.prod W) := inferInstance
+  letI : P.IsLocalization V := inferInstance
+  exact (Φ.localizedFunctor (Q.prod Q) P).asEquivalence
+
 end MO314570

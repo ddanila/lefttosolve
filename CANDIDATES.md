@@ -485,9 +485,13 @@ and a nonzero morphism stays at the same integer or advances by one.
 images of the two central idempotents recover any module over the
 product algebra. A module map is determined by its two diagonal
 components, so assembling two modules gives a categorical equivalence.
-Lean lifts the equivalence to cochain complexes. The remaining step
-is to identify quasi-isomorphisms componentwise and apply product
-localization.
+Lean lifts the equivalence to cochain complexes. Both projections
+preserve finite limits and colimits, so their homology maps detect
+quasi-isomorphisms componentwise. The product localization theorem
+then gives an equivalence between the unbounded derived category
+of the product algebra and the product of the two unbounded derived
+categories. To obtain the two-line graph, classify indecomposables
+in the product category and compute the cross-factor Hom types.
 
 ## Dropped leads
 
