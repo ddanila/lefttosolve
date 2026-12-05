@@ -2756,3 +2756,58 @@ two-color exchange and completes the six-coloring.
 Together with the higher-overlap bound, this proves a
 full six-coloring when some outside triple shares at
 least three coordinate occurrences with the other three.
+
+### A color-preserving balance test for seven forbidden ports
+
+Suppose \(F\) has seven core ports in all and the
+forbidden-port search stops with distribution \((1,1,1)\).
+Each of the three reserved colors must occur at \(F\).
+Otherwise a missing color allows at least one of the
+three labels, since its outside triple is distinct from
+the fourth. At the label's residual neighbor the color
+has a reserved port outside \(F\), contradicting that the
+stopped search reaches no such port. There are four
+reserved ports at \(F\), so their color counts are
+\((2,1,1)\). If partial balancing preserves those counts
+and the three residual degrees, the omitted-port argument
+completes the coloring. The two free colors fill only
+three ports at \(F\), so at most one free color appears
+twice there. At most two colors in total can then serve
+as double blockers.
+
+One way to preserve these counts is to use the protected
+balancing search with the extra rule that a label of
+\(F\) must be refilled with exactly the reserved color
+vacated there. Keep the omitted eligible port fixed.
+If the search fails, let \(m\) and \(f\) count the reached
+labels outside and inside \(F\) respectively, and let
+\(A\) count the cores meeting searchable residual ports
+at the reached labels outside \(F\). The earlier count
+gives \(A\ge m\), and the starting label has at least two
+distinct searchable neighbors. The reached labels outside
+\(F\) can take at most \(2m-1\) reserved ports, and the
+ones inside can take at most \(\min(2f,4)\).
+
+If \(A\ge m+1\), the offered ports number at least
+\(3m+2\). This exceeds the available slots for \(m\ge2\).
+For \(m=1\), the only possible equality has two neighbors
+at the starting label. The omitted port must be incident
+there, since the starting label had at least three residual
+ports before ignoring it. Its other two neighbors each
+have all four reserved colors and offer three ports each,
+exceeding the five available slots. Hence a failed search
+has \(A=m\ge2\). All the cores counted in \(A\) then have
+two searchable residual ports to labels outside \(F\),
+so the \(f\) residual ports at the reached labels in \(F\)
+meet at least \(\lceil f/2\rceil\) other cores. Each of the
+latter cores offers at least one matching port of the
+recorded color, except for the single missing color which
+is subtracted once across all cores. Counting gives
+\[
+m+\lceil f/2\rceil\le\min(2f,4).
+\]
+Thus failure can involve only \((m,f)=(2,2),(3,2),(2,3)\).
+The omitted port must meet the starting label, since
+there are exactly \(2m\) searchable residual ports into
+the reached labels outside \(F\). This isolates the
+obstructions to preserving the color counts during balance.
