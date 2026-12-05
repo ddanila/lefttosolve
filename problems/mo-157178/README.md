@@ -214,3 +214,8 @@ The same file checks that the exact adjoint depends smoothly on the
 group element. Apply `ContMDiffAt.mfderiv` to joint conjugation with
 its second argument fixed at the identity. Both tangent base points
 are constant, so the coordinate changes in that lemma are identities.
+
+Lean also checks the derivative at the identity, its covariance under
+conjugation, and its left-translate formula. Both formula proofs use
+the representation law and the manifold chain rule. Their axiom
+lists contain only `propext`, `Classical.choice` and `Quot.sound`.
