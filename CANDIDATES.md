@@ -490,8 +490,13 @@ preserve finite limits and colimits, so their homology maps detect
 quasi-isomorphisms componentwise. The product localization theorem
 then gives an equivalence between the unbounded derived category
 of the product algebra and the product of the two unbounded derived
-categories. To obtain the two-line graph, classify indecomposables
-in the product category and compute the cross-factor Hom types.
+categories. [TwoBlocks.lean](problems/mo-314570/TwoBlocks.lean)
+checks that an indecomposable in a product category is supported in
+exactly one factor. It transfers the classification to the witness
+and checks the full nonzero-morphism relation. A morphism can be
+nonzero exactly when both labels have the same block and the target
+position is the source position or its successor. The next step is
+to translate the transported shift and cone constraints to these labels.
 
 ## Dropped leads
 
