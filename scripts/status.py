@@ -479,10 +479,16 @@ def unfiled_actions(text, pending_paths=(), site_retry=None, at=None):
                     if info.get('reason'):
                         detail += f'. Last report at {info.get("updated_utc", "unknown time")}: {info["reason"]}'
                 elif phase in UNCERTAIN:
+                    label = 'CHECK FILING'
                     candidate = info.get('pending_pr')
                     detail = (f'The watcher stopped while verifying {candidate}. Confirm the PR head and file'
                               if candidate else
                               'The watcher stopped during submission. Verify the fork branch and search for the PR before restarting')
+                    if info.get('branch') and info.get('head'):
+                        detail += f'. Recorded branch {info["branch"]} at {info["head"]}'
+                    if retry_at and at < retry_at:
+                        label = 'FILING DEFERRED'
+                        detail += f'. Next check at {retry_at:%Y-%m-%d %H:%M} UTC. Continue independent work'
                 elif retry_at and at < retry_at:
                     label = 'FILING DEFERRED'
                     detail = (f'Its {kind} is checked. Next check at {retry_at:%Y-%m-%d %H:%M} UTC. '

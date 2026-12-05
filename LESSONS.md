@@ -540,6 +540,8 @@ Evidence: PLAN.md at `69a0ce9d..` on 2026-12-03; upstream pull requests #186323,
 
 ## Submission outage runbook
 
+Start with `python3 scripts/status.py --local-only`. Treat a response of HTTP 502 or a timeout after a write as a request to reconcile that filing. When a PR watcher has stopped mid-write, the checked row appears as CHECK FILING with the recorded branch and head when available. If the exact lookup is unavailable, schedule its next UTC check in PLAN.md. Local status will defer that row until the check is due. Run OFFLINE WORK or OFFLINE FALLBACK while the filing waits. The overall goal can keep moving as long as one of those actions or another independent check is runnable.
+
 Run `python3 scripts/status.py --local-only`. For each due CHECK FILING item, read its recorded dependency. A queued rival calls for a receipt read. An unlanded reduction calls for checking its upstream path and exact blob. Leave an uncertain write with its recorded owner and reconcile it when due. If a read fails or the dependency is still pending, record the next UTC check and move to OFFLINE WORK.
 
 Give the active proof and the independent fallback separate entries in PLAN.md, each with its own inputs. The local status picks the first runnable entry. Use tracked files for the fallback so it can run from a fresh checkout. Refresh the exact prerequisite, checker inputs and competing filings before sending. [Goal recovery rules](GOAL.md#the-loop)

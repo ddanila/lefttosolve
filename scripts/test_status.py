@@ -457,8 +457,15 @@ class Unfiled(unittest.TestCase):
                 self.assertTrue(watcher['running'])
                 self.assertEqual(watcher['reason'], 'next attempt in 300 seconds')
             action, = status.unfiled_actions(text)
+            self.assertTrue(action.startswith('CHECK FILING sample'))
             self.assertIn('Verify the fork branch and search for the PR', action)
             self.assertNotIn('--run', action)
+            scheduled = text.replace('| x |', '| Next check at 2026-12-02 14:01 UTC |')
+            deferred, = status.unfiled_actions(scheduled, at=NOON)
+            self.assertTrue(deferred.startswith('FILING DEFERRED sample'))
+            self.assertIn('14:01 UTC', deferred)
+            due, = status.unfiled_actions(scheduled, at=NOON + dt.timedelta(minutes=1))
+            self.assertEqual(due, action)
 
 
 class SiteReceipts(unittest.TestCase):
