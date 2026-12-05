@@ -1505,4 +1505,66 @@ theorem prime_cube_test_mod_short_period (p k : ℕ) [Fact p.Prime]
     Int.castRingHom (ZMod (p ^ 3)) (rangeMoment ℤ p r) = 0
   rw [map_rangeMoment, map_rangeMoment, he]
 
+private theorem reduced_prime_exponent_ge_two (n p : ℕ)
+    (hn : 7 ≤ n) (hp : 5 ≤ p) (hpn : p ∣ n) :
+    2 ≤ (n - 3) % (p * (p - 1)) := by
+  let m := p * (p - 1)
+  let r := (n - 3) % m
+  have hrn : r + m * ((n - 3) / m) = n - 3 := Nat.mod_add_div _ _
+  have hrp : p ∣ 3 + r := by
+    have hm : p ∣ m * ((n - 3) / m) := (dvd_mul_right p _).trans (dvd_mul_right m _)
+    have h := Nat.dvd_sub hpn hm
+    rwa [show n - m * ((n - 3) / m) = 3 + r by omega] at h
+  have h := Nat.le_of_dvd (by omega : 0 < 3 + r) hrp
+  change 2 ≤ r
+  omega
+
+private theorem prime_cube_test_mod_short_period_of_dvd (n p : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (hp : 5 ≤ p) (hpn : p ∣ n) :
+    (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (n - 3) ↔
+      (p : ℤ) ^ 3 ∣ rangeMoment ℤ p ((n - 3) % (p * (p - 1))) := by
+  have hr := reduced_prime_exponent_ge_two n p hn hp hpn
+  have hsq := prime_pow_test_mod_totient p 2 (n - 3) (by omega)
+  rw [show (p ^ 2).totient = p * (p - 1) by
+        rw [show (2 : ℕ) = 1 + 1 by decide, Nat.totient_prime_pow_succ (Fact.out : p.Prime) 1,
+          pow_one],
+    powerSum_eq_rangeMoment (Fact.out : p.Prime).pos (by omega)] at hsq
+  have hs : (p : ℤ) ^ 2 ∣ (p : ℤ) ^ 3 := pow_dvd_pow _ (by decide)
+  have hsuff (hd : (p : ℤ) ^ 2 ∣ rangeMoment ℤ p (n - 3)) :
+      (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (n - 3) ↔
+        (p : ℤ) ^ 3 ∣ rangeMoment ℤ p ((n - 3) % (p * (p - 1))) := by
+    have hkp : ¬ p ∣ n - 3 := by
+      intro h
+      have hh := Nat.dvd_sub hpn h
+      rw [show n - (n - 3) = 3 by omega] at hh
+      have := Nat.le_of_dvd (by decide : 0 < 3) hh
+      omega
+    have hdiv : ¬ p - 1 ∣ n - 3 := by
+      intro h
+      have hd' := (pow_dvd_pow (p : ℤ) (by decide : 1 ≤ 2)).trans hd
+      rw [pow_one] at hd'
+      have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr hd'
+      change Int.castRingHom (ZMod p) (rangeMoment ℤ p (n - 3)) = 0 at hz
+      rw [map_rangeMoment, rangeMoment_prime p (n - 3) (by omega), if_pos h, neg_eq_zero] at hz
+      exact one_ne_zero hz
+    exact prime_cube_test_mod_short_period p (n - 3) hp hr hkp hdiv hd
+  exact ⟨fun h => (hsuff (hs.trans h)).mp h, fun h => (hsuff (hsq.mpr (hs.trans h))).mpr h⟩
+
+/-- For squarefree inputs, the local cube tests at the least exponent
+representatives modulo p(p−1) are necessary and sufficient. -/
+theorem quartic_zero_iff_squarefree_reduced_prime_tests (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hs : Squarefree n) :
+    n ^ 4 ∣ (∑ i ∈ Ico 1 n, i ^ (n - 2)) ↔
+      ∀ p : ℕ, p.Prime → p ∣ n → 5 ≤ p ∧
+        (p : ℤ) ^ 3 ∣ rangeMoment ℤ p ((n - 3) % (p * (p - 1))) := by
+  rw [quartic_zero_iff_squarefree_prime_tests n hn ho hs]
+  apply forall_congr'
+  intro p
+  apply forall_congr'
+  intro hp
+  let : Fact p.Prime := ⟨hp⟩
+  apply forall_congr'
+  intro hpn
+  exact and_congr_right (fun h5 => prime_cube_test_mod_short_period_of_dvd n p hn h5 hpn)
+
 end OMA.A284760

@@ -148,7 +148,12 @@ residue modulo p³ stays constant under every forward shift by p(p−1).
 The totient formula for p² transfers the square test to the least
 representative modulo p(p−1). If that representative is at least two,
 Lean verifies the cube test is equivalent at the original and reduced
-exponents. The axiom audit passes with only the three standard axioms.
+exponents. For the A284760 exponent n−3, each p ≥ 5 dividing n
+forces the representative to be at least two, since p divides three
+plus the representative. For squarefree odd n ≥ 7, Lean now checks
+that the reduced cube tests, together with the exclusion of prime
+factors below five, are necessary and sufficient for quartic
+vanishing. The axiom audit passes with only the three standard axioms.
 
 The obstruction at 3 and the exact prime-power cube test now check.
 The stock checker accepted the [local-tests reduction](reductions/oeis-a284760.R2.H2.R1.H1.R1.lean)
