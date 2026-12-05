@@ -186,6 +186,31 @@ theorem scaledCovered_iff (n q : ℕ) (hq : 0 < q) (u p : ℤ × ℤ) :
   rw [he, div_le_iff₀ (sq_pos_of_pos hqr)]
   constructor <;> intro h <;> nlinarith only [h]
 
+/-- Covered endpoints of a lattice row certify every intermediate lattice point. -/
+theorem row_between (n q : ℕ) (u : ℤ × ℤ) (x lo y hi : ℤ)
+    (hl : lo ≤ y) (hh : y ≤ hi)
+    (hlo : scaledCovered n q u (x,lo)) (hhi : scaledCovered n q u (x,hi)) :
+    scaledCovered n q u (x,y) := by
+  let z (t : ℤ) := 2*((q : ℤ)*t-u.2)
+  have hlo' : z lo ≤ z y := by
+    exact mul_le_mul_of_nonneg_left
+      (sub_le_sub_right (mul_le_mul_of_nonneg_left hl (Int.natCast_nonneg q)) _) (by decide)
+  have hhi' : z y ≤ z hi := by
+    exact mul_le_mul_of_nonneg_left
+      (sub_le_sub_right (mul_le_mul_of_nonneg_left hh (Int.natCast_nonneg q)) _) (by decide)
+  change (2*((q : ℤ)*x-u.1))^2 + (z y)^2 ≤ ((n : ℤ)*q)^2
+  change (2*((q : ℤ)*x-u.1))^2 + (z lo)^2 ≤ ((n : ℤ)*q)^2 at hlo
+  change (2*((q : ℤ)*x-u.1))^2 + (z hi)^2 ≤ ((n : ℤ)*q)^2 at hhi
+  by_cases h : 0 ≤ z y
+  · have hs : (z y)^2 ≤ (z hi)^2 := (sq_le_sq₀ h (h.trans hhi')).mpr hhi'
+    exact (add_le_add le_rfl hs).trans hhi
+  · have h' : z y ≤ 0 := (lt_of_not_ge h).le
+    have hs : (z y)^2 ≤ (z lo)^2 := by
+      rw [← neg_sq (z y), ← neg_sq (z lo)]
+      exact (sq_le_sq₀ (neg_nonneg.mpr h') (neg_nonneg.mpr (hlo'.trans h'))).mpr
+        (neg_le_neg hlo')
+    exact (add_le_add le_rfl hs).trans hlo
+
 theorem count_rational (n q : ℕ) (hq : 0 < q) (u : ℤ × ℤ)
     (hx : 0 ≤ (rationalCenter q u).1)
     (hxy : (rationalCenter q u).1 ≤ (rationalCenter q u).2)
@@ -230,5 +255,252 @@ theorem upperCases_checked :
     upperCases.all (fun (n, u, target) =>
       decide (((window n).filter (scaledCovered n 1000 u)).card = target)) = true := by
   decide +kernel
+
+private theorem upperCoords_checked :
+    upperCases.all (fun (_, u, _) => decide (0 ≤ u.1 ∧ u.1 ≤ u.2 ∧ u.2 ≤ 500)) = true := by
+  decide +kernel
+
+theorem upper_witness (n : ℕ) (u : ℤ × ℤ) (target : ℕ)
+    (h : (n,u,target) ∈ upperCases) :
+    count ((n : ℝ)/2) (rationalCenter 1000 u) = target := by
+  have hb : 0 ≤ u.1 ∧ u.1 ≤ u.2 ∧ u.2 ≤ 500 :=
+    of_decide_eq_true (List.all_eq_true.mp upperCoords_checked (n,u,target) h)
+  have he : ((window n).filter (scaledCovered n 1000 u)).card = target :=
+    of_decide_eq_true (List.all_eq_true.mp upperCases_checked (n,u,target) h)
+  rw [count_rational n 1000 (by decide) u, he]
+  · have hh : (0 : ℝ) ≤ u.1 := by exact_mod_cast hb.1
+    exact div_nonneg hh (by norm_num)
+  · have hh : (u.1 : ℝ) ≤ u.2 := by exact_mod_cast hb.2.1
+    exact div_le_div_of_nonneg_right hh (by norm_num)
+  · have hh : (u.2 : ℝ) ≤ 500 := by exact_mod_cast hb.2.2
+    change (u.2 : ℝ)/1000 ≤ 1/2
+    linarith
+
+open scoped BigOperators in
+private theorem triangleCombination (p q r : ℝ × ℝ) (a b c : ℝ)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hs : a+b+c = 1) :
+    a • p + b • q + c • r ∈ convexHull ℝ ({p,q,r} : Set (ℝ × ℝ)) := by
+  let w : Fin 3 → ℝ := ![a,b,c]
+  let z : Fin 3 → ℝ × ℝ := ![p,q,r]
+  have h := (convex_convexHull ℝ ({p,q,r} : Set (ℝ × ℝ))).sum_mem
+    (t := Finset.univ) (w := w) (z := z)
+    (fun i _ => by fin_cases i <;> assumption)
+    (by simpa [w,Fin.sum_univ_succ,add_assoc] using hs)
+    (fun i _ => subset_convexHull ℝ _ (by fin_cases i <;> simp [z]))
+  simpa [w,z,Fin.sum_univ_succ,add_assoc] using h
+
+/-- A triangle with one base point and two endpoints at the same height. -/
+theorem mem_triangle (x y a b h : ℝ) (c : ℝ × ℝ)
+    (hh : 0 < h) (hab : a < b) (hy1 : c.2 ≤ y+h)
+    (ha : a*((c.2-y)/h) ≤ c.1-x) (hb : c.1-x ≤ b*((c.2-y)/h)) :
+    c ∈ convexHull ℝ ({(x,y),(x+a,y+h),(x+b,y+h)} : Set (ℝ × ℝ)) := by
+  let u := (c.2-y)/h
+  let v := (c.1-x-a*u)/(b-a)
+  have hu : u ≤ 1 := (div_le_iff₀ hh).mpr (by linarith)
+  have hv : 0 ≤ v := div_nonneg (by linarith only [ha]) (sub_nonneg.mpr hab.le)
+  have hvu : v ≤ u := (div_le_iff₀ (sub_pos.mpr hab)).mpr (by
+    change c.1-x-a*u ≤ u*(b-a)
+    nlinarith only [hb])
+  have hm := triangleCombination (x,y) (x+a,y+h) (x+b,y+h)
+    (1-u) (u-v) v (by linarith) (by linarith) hv (by ring)
+  have he : (1-u) • (x,y) + (u-v) • (x+a,y+h) + v • (x+b,y+h) = c := by
+    have hu' : u*h = c.2-y := div_mul_cancel₀ _ hh.ne'
+    have hv' : v*(b-a) = c.1-x-a*u := div_mul_cancel₀ _ (sub_pos.mpr hab).ne'
+    apply Prod.ext
+    · change (1-u)*x+(u-v)*(x+a)+v*(x+b) = c.1
+      linear_combination hv'
+    · change (1-u)*y+(u-v)*(y+h)+v*(y+h) = c.2
+      linear_combination hu'
+  rwa [he] at hm
+
+theorem mem_rectangle (x y X Y : ℝ) (c : ℝ × ℝ)
+    (hx : x ≤ c.1) (hX : c.1 ≤ X) (hy : y ≤ c.2) (hY : c.2 ≤ Y) :
+    c ∈ convexHull ℝ ({(x,y),(x,Y),(X,y),(X,Y)} : Set (ℝ × ℝ)) := by
+  have he : ({x,X} : Set ℝ) ×ˢ ({y,Y} : Set ℝ) = {(x,y),(x,Y),(X,y),(X,Y)} := by
+    ext ⟨a,b⟩
+    simp only [mem_prod,mem_insert_iff,mem_singleton_iff,Prod.mk.injEq]
+    tauto
+  rw [← he,convexHull_prod,convexHull_pair,convexHull_pair,
+    segment_eq_Icc (hx.trans hX),segment_eq_Icc (hy.trans hY)]
+  exact ⟨⟨hx,hX⟩,⟨hy,hY⟩⟩
+
+def scale : ℕ := 65536
+
+noncomputable def axis (x : ℕ) : ℝ := x / (scale : ℝ)
+
+theorem axis_add (x y : ℕ) : axis (x+y) = axis x + axis y := by
+  simp [axis,add_div]
+
+theorem axis_mono : Monotone axis := by
+  intro x y h
+  exact div_le_div_of_nonneg_right (by exact_mod_cast h) (by positivity)
+
+def cellVertices (x y w : ℕ) : List (ℤ × ℤ) :=
+  if x = y then [(x,y),(x,y+w),(x+w,y+w)]
+  else [(x,y),(x,y+w),(x+w,y),(x+w,y+w)]
+
+def nearLeft : List (ℤ × ℤ) := [(0,0),(0,512),(128,512)]
+def nearRight : List (ℤ × ℤ) := [(0,0),(128,512),(512,512)]
+
+private theorem image_list {α β : Type*} (f : α → β) (l : List α) :
+    f '' {u | u ∈ l} = {v | v ∈ l.map f} := by
+  ext v
+  simp [List.mem_map]
+
+private theorem listSet_cons {α : Type*} (a : α) (l : List α) :
+    {v | v ∈ a :: l} = insert a {v | v ∈ l} := by
+  ext v
+  simp
+
+private theorem listSet_nil {α : Type*} : {v : α | v ∈ ([] : List α)} = ∅ := by
+  simp
+
+theorem in_cell_hull (x y w : ℕ) (hw : 0 < w) (c : ℝ × ℝ)
+    (hx : axis x ≤ c.1) (hX : c.1 ≤ axis (x+w))
+    (hy : axis y ≤ c.2) (hY : c.2 ≤ axis (y+w)) (hxy : c.1 ≤ c.2) :
+    c ∈ convexHull ℝ (rationalCenter scale '' {u | u ∈ cellVertices x y w}) := by
+  by_cases he : x = y
+  · subst y
+    have hh : 0 < axis w := by unfold axis scale; positivity
+    have hm := mem_triangle (axis x) (axis x) 0 (axis w) (axis w) c hh hh
+      (by simpa only [axis_add] using hY)
+      (by simpa using sub_nonneg.mpr hx)
+      (by rw [mul_div_cancel₀ _ hh.ne']; linarith)
+    rw [cellVertices, if_pos rfl, image_list]
+    simp only [List.map_cons,List.map_nil,listSet_cons,listSet_nil]
+    simpa [rationalCenter,axis,add_div] using hm
+  · have hm := mem_rectangle (axis x) (axis y) (axis (x+w)) (axis (y+w)) c hx hX hy hY
+    rw [cellVertices, if_neg he, image_list]
+    simp only [List.map_cons,List.map_nil,listSet_cons,listSet_nil]
+    simpa [rationalCenter,axis] using hm
+
+theorem in_near_hull (c : ℝ × ℝ) (hx : 0 ≤ c.1) (hxy : c.1 ≤ c.2)
+    (hy : c.2 ≤ axis 512) :
+    c ∈ convexHull ℝ (rationalCenter scale '' {u | u ∈ nearLeft}) ∨
+    c ∈ convexHull ℝ (rationalCenter scale '' {u | u ∈ nearRight}) := by
+  have ht : c.2 ≤ (1 : ℝ)/128 := by norm_num [axis,scale] at hy ⊢; exact hy
+  by_cases h : c.1 ≤ c.2/4
+  · left
+    have hm := mem_triangle 0 0 0 (1/512) (1/128) c (by norm_num) (by norm_num)
+      (by simpa using ht) (by simpa using hx) (by norm_num; linarith)
+    rw [nearLeft, image_list]
+    simp only [List.map_cons,List.map_nil,listSet_cons,listSet_nil]
+    norm_num [rationalCenter,scale] at hm ⊢
+    exact hm
+  · right
+    have hm := mem_triangle 0 0 (1/512) (1/128) (1/128) c (by norm_num) (by norm_num)
+      (by simpa using ht) (by norm_num; linarith) (by norm_num; linarith)
+    rw [nearRight, image_list]
+    simp only [List.map_cons,List.map_nil,listSet_cons,listSet_nil]
+    norm_num [rationalCenter,scale] at hm ⊢
+    exact hm
+
+def nearGood (n target : ℕ) : Bool :=
+  decide (target ≤ (vertexPoints n scale nearLeft).card) &&
+  decide (target ≤ (vertexPoints n scale nearRight).card)
+
+def acceptCell (n target : ℕ) (near : Bool) (x y w : ℕ) : Bool :=
+  (decide (y < x) || (near && decide (y+w ≤ 512))) ||
+    decide (target ≤ (vertexPoints n scale (cellVertices x y w)).card)
+
+def children (x y w : ℕ) : List (ℕ × ℕ) :=
+  [(x,y), (x+w,y), (x,y+w), (x+w,y+w)]
+
+def certify (n target : ℕ) (near : Bool) : ℕ → ℕ → ℕ → Bool
+  | 0, x, y => acceptCell n target near x y 1
+  | k+1, x, y =>
+      acceptCell n target near x y (2^(k+1)) ||
+        (children x y (2^k)).all (fun (a,b) => certify n target near k a b)
+
+private theorem acceptCell_sound (n target : ℕ) (x y w : ℕ) (hw : 0 < w) (c : ℝ × ℝ)
+    (horder : x ≤ y) (hx : axis x ≤ c.1) (hX : c.1 ≤ axis (x+w))
+    (hy : axis y ≤ c.2) (hY : c.2 ≤ axis (y+w))
+    (hx0 : 0 ≤ c.1) (hxy : c.1 ≤ c.2) (hy0 : c.2 ≤ 1/2)
+    (h : acceptCell n target (nearGood n target) x y w = true) :
+    target ≤ count ((n : ℝ)/2) c := by
+  simp only [acceptCell, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
+  rcases h with (hlt | ⟨hn,hs⟩) | hb
+  · omega
+  · have hg := in_near_hull c hx0 hxy (hY.trans (axis_mono hs))
+    simp only [nearGood, Bool.and_eq_true, decide_eq_true_eq] at hn
+    rcases hg with hL | hR
+    · exact hn.1.trans (vertexPoints_le_count n scale (by decide) _ c hx0 hxy hy0 hL)
+    · exact hn.2.trans (vertexPoints_le_count n scale (by decide) _ c hx0 hxy hy0 hR)
+  · exact hb.trans (vertexPoints_le_count n scale (by decide) _ c hx0 hxy hy0
+      (in_cell_hull x y w hw c hx hX hy hY hxy))
+
+theorem certify_sound (n target k x y : ℕ) (c : ℝ × ℝ)
+    (hgap : x = y ∨ x+2^k ≤ y)
+    (hx : axis x ≤ c.1) (hX : c.1 ≤ axis (x+2^k))
+    (hy : axis y ≤ c.2) (hY : c.2 ≤ axis (y+2^k))
+    (hx0 : 0 ≤ c.1) (hxy : c.1 ≤ c.2) (hy0 : c.2 ≤ 1/2)
+    (h : certify n target (nearGood n target) k x y = true) :
+    target ≤ count ((n : ℝ)/2) c := by
+  induction k generalizing x y with
+  | zero =>
+    exact acceptCell_sound n target x y 1 (by decide) c (by omega) hx hX hy hY hx0 hxy hy0 h
+  | succ k ih =>
+    have hwSucc : 0 < (2 : ℕ)^(k+1) := by positivity
+    have horder : x ≤ y := hgap.elim le_of_eq (fun h => le_trans (Nat.le_add_right _ _) h)
+    rw [certify, Bool.or_eq_true] at h
+    rcases h with ha | hs
+    · exact acceptCell_sound n target x y (2^(k+1)) hwSucc c horder
+        hx hX hy hY hx0 hxy hy0 ha
+    · let w := 2^k
+      have hw : 0 < w := by dsimp [w]; positivity
+      let X := if c.1 ≤ axis (x+w) then x else x+w
+      let Y := if c.2 ≤ axis (y+w) then y else y+w
+      have twice : 2^(k+1) = w+w := by simp [w,pow_succ,Nat.mul_two]
+      have halves (s : ℕ) (t : ℝ) (hl : axis s ≤ t) (hu : t ≤ axis (s+2^(k+1))) :
+          let a := if t ≤ axis (s+w) then s else s+w
+          axis a ≤ t ∧ t ≤ axis (a+w) := by
+        dsimp
+        rw [twice, ← add_assoc] at hu
+        split_ifs with h
+        · exact ⟨hl, h⟩
+        · exact ⟨le_of_not_ge h, hu⟩
+      have hg : X = Y ∨ X+w ≤ Y := by
+        rcases hgap with rfl | hg
+        · by_cases h₁ : c.1 ≤ axis (x+w)
+          · by_cases h₂ : c.2 ≤ axis (x+w)
+            · simp [X,Y,h₁,h₂]
+            · simp [X,Y,h₁,h₂]
+          · have h₂ : ¬ c.2 ≤ axis (x+w) := fun h₂ => h₁ (hxy.trans h₂)
+            simp [X,Y,h₁,h₂]
+        · rw [twice, ← add_assoc] at hg
+          by_cases h₁ : c.1 ≤ axis (x+w) <;> by_cases h₂ : c.2 ≤ axis (y+w) <;>
+            simp only [X,Y,h₁,h₂,if_true,if_false] <;> omega
+      have hm : (X,Y) ∈ children x y w := by
+        by_cases h₁ : c.1 ≤ axis (x+w) <;> by_cases h₂ : c.2 ≤ axis (y+w) <;>
+          simp [X,Y,h₁,h₂,children]
+      have hnext := List.all_eq_true.mp hs (X,Y) hm
+      exact ih X Y hg (halves x c.1 hx hX).1 (halves x c.1 hx hX).2
+        (halves y c.2 hy hY).1 (halves y c.2 hy hY).2 hnext
+
+theorem lower_of_checked (n target : ℕ)
+    (h : certify n target (nearGood n target) 15 0 0 = true) (c : ℝ × ℝ) :
+    target ≤ count ((n : ℝ)/2) c := by
+  obtain ⟨x,y,hx,hxy,hy,he⟩ := normalize_center ((n : ℝ)/2) c
+  rw [he]
+  have hz : axis 0 = 0 := by simp [axis]
+  have hhalf : axis (0+2^15) = 1/2 := by norm_num [axis,scale]
+  apply certify_sound n target 15 0 0 (x,y) (Or.inl rfl)
+  · simpa only [hz] using hx
+  · simpa only [hhalf] using hxy.trans hy
+  · simpa only [hz] using hx.trans hxy
+  · simpa only [hhalf] using hy
+  · exact hx
+  · exact hxy
+  · exact hy
+  · exact h
+
+theorem minimum_of_checked (n target : ℕ)
+    (h : certify n target (nearGood n target) 15 0 0 = true)
+    (hc : ∃ c, count ((n : ℝ)/2) c = target) :
+    sInf (range (count ((n : ℝ)/2))) = target := by
+  refine le_antisymm (csInf_le' hc) ?_
+  apply le_csInf (range_nonempty _)
+  rintro _ ⟨c,rfl⟩
+  exact lower_of_checked n target h c
 
 end A123689

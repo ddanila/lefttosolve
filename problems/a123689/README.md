@@ -12,7 +12,9 @@ Near the origin, several circles through the same lattice-norm level make subdiv
 
 Lean checks lattice-symmetry invariance and normalization to the fundamental triangle, the finite counting window, and equivalence of the real distance test with the scaled integer comparison. The kernel evaluates all twenty upper witness counts in `upperCases_checked`. The theorem `vertexPoints_le_count` turns a finite intersection count at a list of rational vertices into a lower bound for any center in their convex hull.
 
-Next prove the dyadic subdivision covers the fundamental triangle, including the two supplementary origin triangles. Check the accepted cells' integer lower bounds with the kernel and connect both directions to the statement's `sInf`. The statement-level Lean proof is still in progress.
+Lean checks that the dyadic subdivision covers the fundamental triangle, including the two supplementary origin triangles. The theorem `certify_sound` follows a center into a child of each subdivided cell and uses the vertex rule once a cell passes. The theorem `minimum_of_checked` connects the lower check and upper witness to `sInf`.
+
+The compiled Lean evaluator returns true for all twenty lower bounds. A direct `decide +kernel` run for diameter 28 was terminated under the capped runner, so the lower arithmetic still needs a more efficient kernel proof. For each cell and fixed lattice x-coordinate, intersect the vertical integer intervals from its vertices. Verify the resulting interval endpoints and use `row_between` for all intermediate points. Sum the lengths of those disjoint row intervals and use that count in the subdivision test. Then check the exact statement with the stock checker before filing.
 
 The checked dependency workspace uses Lean 4.33.1 and Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. On this host, recheck from the repository root with:
 

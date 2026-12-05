@@ -148,7 +148,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-**A123689 — Certify twenty lattice-disk minima.** Started: 2026-12-05 00:28 UTC. Box ends: 2026-12-05 03:28 UTC. Half-time answer: Lean checks normalization, the counting window, all twenty witness counts, and the lower-bound rule for a covered cell. Next check the dyadic cell cover and its arithmetic lower bounds in the kernel. [Notes](problems/a123689/README.md).
+**A123689 — Certify twenty lattice-disk minima.** Started: 2026-12-05 00:28 UTC. Box ends: 2026-12-05 03:28 UTC. Half-time answer: Lean checks the upper witnesses and soundness of the subdivision. The compiled evaluator passes all twenty lower tests, but direct kernel evaluation was terminated on diameter 28. Next count covered intervals by row and verify their endpoints in the kernel. [Notes](problems/a123689/README.md).
 
 Use this form for the one problem in progress:
 
