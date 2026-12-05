@@ -69,8 +69,54 @@ bool within_budgets(unsigned loss, int left = 0, int right = 0, int total = 0) {
         && int(loss >> (2*loss_bits)) + total <= 16;
 }
 
-bool enumerate(const Rows& rows, unsigned shard, unsigned shards, bool memoize) {
-    std::array<std::array<unsigned, vertex_count>, 3> names{};
+// Enumerate label maps induced by automorphisms of the outside triples.
+using LabelNames = std::array<std::array<unsigned, vertex_count>, 3>;
+using LabelMap = std::array<Mask, label_limit>;
+
+std::vector<LabelMap> root_maps(const Rows& rows, const LabelNames& names, unsigned anchor) {
+    std::array<unsigned, 3> layers{0, 1, 2};
+    std::vector<LabelMap> result;
+    do {
+        std::array<unsigned, vertex_count> vertices{0, 1, 2, 3, 4, 5, 6, 7};
+        do {
+            LabelMap map{};
+            bool consistent = true;
+            for (unsigned d = 0; d < layers.size() && consistent; ++d) {
+                unsigned target = layers[d];
+                std::array<char, vertex_count> images{};
+                unsigned seen = 0;
+                for (unsigned v = 0; v < vertex_count; ++v) {
+                    unsigned from = rows[d][v] - '0';
+                    char to = rows[target][vertices[v]];
+                    if (images[from]) {
+                        if (images[from] != to) {
+                            consistent = false;
+                            break;
+                        }
+                        continue;
+                    }
+                    unsigned bit = 1u << (to - '0');
+                    if (seen & bit) {
+                        consistent = false;
+                        break;
+                    }
+                    images[from] = to;
+                    seen |= bit;
+                    unsigned source_name = names[d][from];
+                    unsigned target_name = names[target][to - '0'];
+                    if (source_name < label_limit && target_name < label_limit)
+                        map[source_name] = Mask{1} << target_name;
+                }
+            }
+            if (consistent && map[anchor] == (Mask{1} << anchor))
+                result.push_back(map);
+        } while (std::next_permutation(vertices.begin(), vertices.end()));
+    } while (std::next_permutation(layers.begin(), layers.end()));
+    return result;
+}
+
+bool enumerate(const Rows& rows, unsigned shard, unsigned shards, bool memoize, bool symmetry) {
+    LabelNames names{};
     std::array<std::vector<Mask>, 3> layers;
     unsigned next = 0;
     Mask low = 0, high = 0;
@@ -157,6 +203,24 @@ bool enumerate(const Rows& rows, unsigned shard, unsigned shards, bool memoize) 
         for (Mask bits = types[i].labels; bits; bits &= bits - 1)
             anchored[__builtin_ctz(bits)].push_back(i);
 
+    std::vector<bool> root_representative(types.size(), true);
+    if (symmetry && (low | high)) {
+        unsigned anchor = __builtin_ctz(low | high);
+        auto maps = root_maps(rows, names, anchor);
+        for (std::size_t i : anchored[anchor]) {
+            Mask labels = types[i].labels;
+            for (const auto& map : maps) {
+                Mask image = 0;
+                for (Mask bits = labels; bits; bits &= bits - 1)
+                    image |= map[__builtin_ctz(bits)];
+                if (image < labels) {
+                    root_representative[i] = false;
+                    break;
+                }
+            }
+        }
+    }
+
     std::uint64_t nodes = 0, bad = 0, pruned = 0;
     std::vector<unsigned> losses(candidates.size());
     std::vector<Mask> chosen;
@@ -223,7 +287,7 @@ bool enumerate(const Rows& rows, unsigned shard, unsigned shards, bool memoize) 
         auto previous_bad = bad;
         unsigned position = 0;
         for (std::size_t i : anchored[anchor]) {
-            if (chosen.empty() && position++ % shards != shard)
+            if (chosen.empty() && (position++ % shards != shard || !root_representative[i]))
                 continue;
             const auto& type = types[i];
             Mask marked = type.labels;
@@ -259,12 +323,15 @@ int main(int argc, char** argv) {
         auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), result);
         return error == std::errc{} && end == text.data() + text.size();
     };
+    bool symmetry = argc > 1 && std::string_view(argv[argc-1]) == "--symmetry";
+    if (symmetry)
+        --argc;
     bool memoize = argc > 1 && std::string_view(argv[argc-1]) == "--memo";
     if (memoize)
         --argc;
     if (argc != 1 && (argc != 4 || std::string_view(argv[1]) != "--shard"
                      || !parse(argv[2], shard) || !parse(argv[3], shards) || shard >= shards)) {
-        std::cerr << "usage: enumerate-quarter-obstructions [--shard INDEX COUNT] [--memo]\n";
+        std::cerr << "usage: enumerate-quarter-obstructions [--shard INDEX COUNT] [--memo] [--symmetry]\n";
         return 2;
     }
     Rows rows;
@@ -274,7 +341,7 @@ int main(int argc, char** argv) {
         for (const auto& row : rows)
             if (row.size() != vertex_count || row.find_first_not_of("01234567") != std::string::npos)
                 return 2;
-        if (!enumerate(rows, shard, shards, memoize)) {
+        if (!enumerate(rows, shard, shards, memoize, symmetry)) {
             std::cerr << "Invalid outside pattern\n";
             return 2;
         }

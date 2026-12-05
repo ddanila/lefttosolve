@@ -6923,3 +6923,22 @@ On three completed cost-three cases, cached and uncached runs emitted identical
 residual masks in the same order. For the two larger comparisons, the cache
 reduced node counts from 46,305,172 to 31,510,974 and from 20,829,126 to
 12,954,826.
+
+For the last cost-three class, `--profile-symmetry` restricts the first
+anchor's core type to an orbit minimum. The enumerator maps outside
+vertices and coordinate layers, retaining only bijections of the labels
+that preserve the first marked anchor. The maps preserve label degrees,
+core types and candidate losses up to relabeling. Choose an image of a
+profile whose smallest core type containing the first anchor is as small
+as possible. That type must minimize its orbit. Otherwise a map sending
+it to a smaller type would give an image with a smaller first core.
+Every profile therefore has an image whose first core is tested. The
+first-anchor test reduces 605 root types to 168 for
+`00112234 01012322 01102333`. The usual shard indices still refer to the
+unfiltered choices. Use the same options for all shards.
+
+On the 16-port example, the symmetry search emitted 5,613 exceptional
+profiles. An independent orbit comparison equated those to all 2,866
+orbits of the 9,642 exceptions from the unrestricted search. The
+two-shard Python verifier also accepted all 83 residual profiles on
+`00112233 00121323 01022012` with memoization and symmetry enabled.
