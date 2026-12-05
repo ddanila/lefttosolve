@@ -5324,3 +5324,129 @@ six to be among the three of \(i\), impossible.
 The score sum is strictly less than 45, so
 two disjoint pairs pass the relaxed test and
 the extension lemma completes the coloring.
+
+### The eight-independent-outside case is six-colorable
+
+The relaxed pair certificate always works for eight
+independent outside triples, including completions
+with unused private labels and arbitrary port
+concentrations. The following proof uses a finite
+local inequality checked by
+`check-independent-pair-charges.cpp`.
+
+As above, if no two disjoint pairs have score at
+most two, some six-element set \(X\) of outside
+vertices has all fifteen pair scores at least
+three. Fix \(X\). At a core write \(a_i\) for
+its exposure to \(i\in X\), let \(s=\sum_{i\in X}a_i\),
+and let \(n\) be its number of ports to neutral
+degree-four labels. Set
+\[
+E_u=\sum_{\{i,j\}\subset X}(a_i+a_j-3)^+.
+\]
+The total excess of the fifteen pairs is
+\(\sum_u E_u\). The earlier pair-excess inequality
+gives \(E_u\le s/2\).
+
+For \(n>0\), a neutral incidence at this core
+has charge
+\[
+w_{ij}=\frac14-\min\left(1,\frac{(3-a_i-a_j)^+}{n}\right)
+\]
+for pair \(\{i,j\}\). This is an upper bound per
+port on the contribution to any neutral cut,
+since \(e\le n\) implies
+\(\min(c,e)\ge e\min(1,c/n)\).
+Thus, summing over neutral labels, the pair's
+deficiency is at most the sum of the positive
+parts of the four-neighbor charges. At this
+core give each neutral port allowance
+\[
+b=\frac{5s/6-E_u}{n}.
+\]
+The total allowance plus excess is \(5s/6\)
+at such cores. At cores with \(n=0\), excess
+alone is at most \(s/2\).
+
+The local inequality is that the sum of the fifteen
+positive-part charges at a neutral label is at
+most the sum of its four allowances. Here is the
+finite check and the reductions that make it
+exhaustive.
+
+- For a core with all \(a_i\le2\), use the proxy
+  \(n=6-s\). Increasing \(n\) can only increase
+  charges and decrease the allowance. The proxy
+  is determined by the six entries in
+  \(\{0,1,2\}\) with sum at most five.
+- If a core has some \(a_i=3\), then its charges
+  are one quarter for pairs containing \(i\) and
+  minus three quarters for all other pairs.
+  Indeed, for a pair not containing \(i\),
+  its exposure is at most \(s-3\) and its quota
+  is at least \(6-s\ge n\). Also \(E_u=s-3\),
+  so \(b\ge5/6\). Use the proxy with exposure
+  three to \(i\) alone and \(n=3\), which has
+  exactly this allowance.
+- When all four neighbors use the first type,
+  the earlier light-core bound \(E_u+n
+  \sum_P\max(0,w_P)\le s/2\) proves the
+  inequality, strictly if any of their \(s\)
+  are positive. Otherwise enumerate tuples with
+  one to four neighbors of the second type.
+  Relabel the six outside vertices so the
+  first such neighbor uses vertex zero. Order
+  neighbors within each type, and reject
+  tuples where any outside vertex has more
+  than nine incidences at the four cores.
+  The proxies never increase that incidence
+  count. All arithmetic uses integer units of
+  \(1/360\), an exact common denominator for
+  both charges and allowances.
+
+The checker examined 4,278,680, 258,864, 6,027 and
+55 accepted profiles with one through four
+concentrated neighbors, respectively. Their
+maximum charge minus allowance in units of
+\(1/360\) was \(-300,-180,0,-840\). Equality
+with a concentrated neighbor occurs only for
+three concentrated cores attached to the same
+outside vertex and a fourth core of exposure
+zero. In equality, the original concentrated
+cores each have \(s=n=3\). The fourth core has
+\(n=6\), because a smaller value gives strictly
+more negative charge for every pair containing
+that outside vertex. It is therefore a pure core.
+
+Summing the local inequalities gives a total
+score ceiling of \(5\sum_u s/6=45\), since
+each of the six outside triples has nine core
+ports. If equality holds, no core of positive
+exposure can have \(n=0\), and every neutral
+label with positive exposure among its neighbors
+has the equality profile just described. Thus
+all neutral ports of every core exposed to
+\(X\) reach labels with three concentrated
+neighbors belonging to the same outside
+vertex and a pure fourth neighbor. For each
+outside vertex there can be at most three
+such labels.
+
+Take one such label belonging to \(i\in X\) and
+its pure neighbor \(u\). For each pair
+\(\{i,j\}\) with \(j\in X\setminus\{i\}\),
+equality forces a maximizing cut to include
+that label, which has positive charge. At
+\(u\), equality in the per-port bound
+requires all six ports in the cut because
+\(\min(3,e)> e/2\) for \(1\le e\le5\).
+Any neutral label without a neighbor belonging
+to \(i\) or \(j\) has strictly negative charge
+and cannot belong to that cut. So all six
+labels at \(u\) must belong to \(i\) or \(j\).
+Doing this for two different \(j\) forces all
+six to belong to \(i\), which has at most
+three. This rules out equality and hence
+the bad six-vertex clique. Two disjoint
+pairs pass the relaxed certificate, giving
+the asserted six-coloring.
