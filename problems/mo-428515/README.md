@@ -141,3 +141,28 @@ countable and each equation over it is violated at some stage. The
 original finite cover restricts to the union, with its coefficients
 and right sides already included. This reduces an existence search
 to countable groups while retaining the exact quantifiers of the claim.
+
+## Joining quadratic covers when the conjugations commute
+
+Let α₁, …, αᵣ be the conjugations from a quadratic cover, and put
+D = r!. Suppose these automorphisms commute on the subgroup generated
+by all D-th powers. This subgroup is characteristic, so it is preserved
+by each αᵢ. Pairwise central commutators of the conjugating coefficients
+are one sufficient condition.
+
+Define the positive polynomial Pᵢ by
+`Pᵢ(z) = z αᵢ(z) αᵢ(z) z`.
+If αᵢ inverts z, then Pᵢ(z) = 1. If β commutes with αᵢ on the subgroup
+and inverts z, then β inverts αᵢ(z) as well. Applying β to Pᵢ(z) therefore
+inverts each of its four factors. Because the sequence of factors is a
+palindrome, the result equals Pᵢ(z)⁻¹. Each Pᵢ also fixes 1.
+
+Start with z = xᴰ and apply P₁, …, Pᵣ in order. Some αⱼ inverts the
+initial z, so it continues to invert each intermediate value up to
+stage j. Stage j sends that value to 1, and all later stages leave it
+there. The last stage may use the shorter norm zαᵣ(z), since it only
+needs to fix 1 and kill the elements αᵣ inverts. Expanding the
+composition gives a single positive equation of degree 2 · 4^(r−1) · r!.
+This bound is independent of the group and any normal series. The
+argument leaves open how to combine a cover with noncommuting
+conjugations on the subgroup of D-th powers.
