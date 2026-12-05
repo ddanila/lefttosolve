@@ -277,6 +277,26 @@ theorem oneArrowModule_split :
 
 end Recover
 
+open CategoryTheory in
+/-- In basis coordinates, a module over the one-arrow algebra has three
+independent finitely supported coordinates: kernel, image, and cokernel. -/
+theorem oneArrowModule_finsupp_split (M : ModuleCat.{max u v} (OneArrow k)) :
+    ∃ (I J L : Type (max u v)), Nonempty
+      (arrowModule ((LinearMap.inl k (J →₀ k) (L →₀ k)).comp
+        (LinearMap.snd k (I →₀ k) (J →₀ k))) ≅ M) := by
+  obtain ⟨D, ⟨h⟩⟩ := oneArrowModule_split M
+  let U := LinearMap.ker (recoverArrow M)
+  let W := LinearMap.range (recoverArrow M)
+  let bU := Module.Basis.ofVectorSpace k U
+  let bW := Module.Basis.ofVectorSpace k W
+  let bD := Module.Basis.ofVectorSpace k D
+  refine ⟨_, _, _, ⟨(arrowModuleCongr _ _
+    (bU.repr.symm.prodCongr bW.repr.symm)
+    (bW.repr.symm.prodCongr bD.repr.symm) ?_) ≪≫ h⟩⟩
+  intro x
+  change (bW.repr.symm x.2, bD.repr.symm 0) = (bW.repr.symm x.2, 0)
+  rw [map_zero]
+
 theorem arrowAction_scalar (f : V →ₗ[k] W) (c : k) (p : W × V) :
     arrowAction f (algebraMap k (OneArrow k) c) p = c • p := by
   apply Prod.ext <;> simp [arrowAction, Algebra.algebraMap_eq_smul_one]

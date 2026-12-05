@@ -456,7 +456,12 @@ summands are exact in that degree. The split inclusion therefore
 induces an isomorphism on cohomology. The assembled comparison gives
 an unbounded quasi-isomorphism zigzag, which localizes to an
 isomorphism with the coproduct of cohomology stalks. The exact
-coproduct hypothesis is available for module categories.
+coproduct hypothesis is available for module categories. Lean identifies
+each term of the stalk coproduct with the corresponding cohomology
+object and checks that every differential vanishes. The arrow-module
+normal form also has checked finitely supported basis coordinates for
+the kernel, image, and cokernel. The coproduct identification with
+the three standard arrow modules remains to be formalized.
 
 ## Dropped leads
 

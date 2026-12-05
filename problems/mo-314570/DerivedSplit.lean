@@ -372,6 +372,63 @@ theorem cohomologyStalkZigzag [HasColimitsOfShape (Discrete ℤ) C]
   apply (quasiIsoAt_iff_comp_left (coproductComplexι D n) _ n).mp
   simpa only [coproductComplexι_desc] using hF n
 
+/-- Put a graded family of objects in a cochain complex with zero differential. -/
+def zeroDifferentialComplex (A : ℤ → C) : CochainComplex C ℤ where
+  X := A
+  d _ _ := 0
+  shape _ _ _ := rfl
+  d_comp_d' _ _ _ _ _ := by simp
+
+/-- At each degree only one stalk contributes to the coproduct. -/
+noncomputable def coproductStalkIso [HasColimitsOfShape (Discrete ℤ) C]
+    (A : ℤ → C) :
+    coproductComplex (fun n => (HomologicalComplex.single C (ComplexShape.up ℤ) n).obj (A n))
+      ≅ zeroDifferentialComplex A := by
+  classical
+  let c := ComplexShape.up ℤ
+  let D (j : ℤ) := (HomologicalComplex.single C c j).obj (A j)
+  let e (n : ℤ) : ((diagramComplex D).X n).obj (Discrete.mk n) ≅ A n :=
+    HomologicalComplex.singleObjXSelf c n (A n)
+  let s (n : ℤ) (j : ℤ) : ((diagramComplex D).X n).obj (Discrete.mk j) ⟶ A n :=
+    if h : n = j then (HomologicalComplex.singleObjXIsoOfEq c j (A j) n h).hom ≫
+      eqToHom (congrArg A h.symm) else 0
+  have hs (n : ℤ) : s n n = (e n).hom := by
+    simp only [s, dif_pos rfl, eqToHom_refl]
+    exact Category.comp_id _
+  let T (n : ℤ) : Cocone ((diagramComplex D).X n) := Cofan.mk (A n) (s n)
+  let E (n : ℤ) : colimit ((diagramComplex D).X n) ≅ A n :=
+    { hom := colimit.desc _ (T n)
+      inv := (e n).inv ≫ colimit.ι ((diagramComplex D).X n) (Discrete.mk n)
+      hom_inv_id := by
+        apply colimit.hom_ext
+        intro j
+        rw [colimit.ι_desc_assoc]
+        change s n j.as ≫ (e n).inv ≫ colimit.ι ((diagramComplex D).X n) (Discrete.mk n) =
+          colimit.ι ((diagramComplex D).X n) j ≫ 𝟙 _
+        obtain ⟨j⟩ := j
+        by_cases h : n = j
+        · subst j
+          rw [hs n, Iso.hom_inv_id_assoc, Category.comp_id]
+        · exact (HomologicalComplex.isZero_single_obj_X c j (A j) n h).eq_of_src _ _
+      inv_hom_id := by
+        rw [Category.assoc]
+        change (e n).inv ≫ colimit.ι ((diagramComplex D).X n) (Discrete.mk n) ≫
+          colimit.desc _ (T n) = 𝟙 _
+        rw [colimit.ι_desc]
+        change (e n).inv ≫ s n n = 𝟙 _
+        rw [hs n, Iso.inv_hom_id] }
+  let E' (n : ℤ) : (coproductComplex D).X n ≅ A n := E n
+  refine HomologicalComplex.Hom.isoOfComponents E' fun n m _ => ?_
+  have hd : (coproductComplex D).d n m = 0 := by
+    change colim.map ((diagramComplex D).d n m) = _
+    have hz : (diagramComplex D).d n m = 0 := by
+      ext j
+      exact HomologicalComplex.single_obj_d c j.as (A j.as) n m
+    rw [hz, Functor.map_zero]
+    rfl
+  change (E' n).hom ≫ 0 = (coproductComplex D).d n m ≫ (E' m).hom
+  rw [hd, Limits.comp_zero, Limits.zero_comp]
+
 /-- Localizing the two legs of the zigzag gives a splitting in the
 unbounded derived category. -/
 noncomputable def derivedCohomologyStalkIso [HasDerivedCategory C]
@@ -389,5 +446,17 @@ noncomputable def derivedCohomologyStalkIso [HasDerivedCategory C]
   have : IsIso (DerivedCategory.Q.map F) := (DerivedCategory.isIso_Q_map_iff_quasiIso C F).mpr h.1
   have : IsIso (DerivedCategory.Q.map G) := (DerivedCategory.isIso_Q_map_iff_quasiIso C G).mpr h.2
   exact (asIso (DerivedCategory.Q.map F)).symm ≪≫ asIso (DerivedCategory.Q.map G)
+
+/-- The underlying graded cohomology objects determine the isomorphism
+class of a complex under the projective resolution and exact coproduct
+hypotheses. -/
+noncomputable def derivedCohomologyIso [HasDerivedCategory C]
+    [HasColimitsOfShape (Discrete ℤ) C]
+    [PreservesFiniteLimits (colim : (Discrete ℤ ⥤ C) ⥤ C)]
+    (K : CochainComplex C ℤ)
+    (hres : ∀ A : C, ∃ (P₀ P₁ : C) (i : P₁ ⟶ P₀) (p : P₀ ⟶ A) (h : i ≫ p = 0),
+      Projective P₀ ∧ Projective P₁ ∧ (ShortComplex.mk i p h).ShortExact) :
+    DerivedCategory.Q.obj K ≅ DerivedCategory.Q.obj (zeroDifferentialComplex (fun n => K.homology n)) :=
+  derivedCohomologyStalkIso K hres ≪≫ DerivedCategory.Q.mapIso (coproductStalkIso (fun n => K.homology n))
 
 end MO314570
