@@ -6840,3 +6840,18 @@ the stronger fractional verifier. In total the worklist
 covers 162 of the 167 cost-three equivalence classes
 together with the earlier certificates. Five classes
 remain outside that coverage.
+
+Three more large searches completed. Two closed all
+profiles with the quarter bounds alone, visiting
+1,426,832,660 and 1,355,765,425 nodes respectively.
+The third visited 2,663,114,728 nodes and emitted
+1,488 residual profiles, each of which passed the
+stronger fractional checker with exact rational
+weights. They extend the same pruned-profile
+worklist to sixteen representatives.
+
+The cost-three coverage is now 165 of 167 equivalence
+classes, corresponding to 2,078 of the 2,080 enumeration
+records. The remaining representatives are
+`00112234 01012322 01102333` and
+`00112233 00121323 01233223`.
