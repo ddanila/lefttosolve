@@ -1578,3 +1578,40 @@ and 3 at its third and sixth vertices. Each exchanged pair
 is a whole two-color component at the time. This gives
 `012345 | 102453 | 234501`, which extends with outside colors
 `015332` in the order above followed by `222`.
+
+### Boundary effects of a two-color exchange
+
+In the bipartite core-to-layer-label incidence graph, the edges
+of two colors form alternating paths and even cycles. Every
+core has one edge of each of the six colors. It therefore
+has degree two in the selected pair of colors and cannot be
+a path endpoint.
+
+At an interior vertex, exchanging the two colors leaves the
+set of incident colors unchanged. Thus an exchange changes
+the sets seen at the outside boundary only at the two
+layer-label endpoints of a path. One endpoint loses the
+first color and gains the second, while the other makes
+the opposite replacement, since the path has even length.
+A right endpoint with no outside neighbor produces no
+boundary change. A cycle changes no outside list. Such
+an exchange can still change which endpoints are joined
+by a later exchange of a different color pair.
+
+For larger completions, a screen used the same three
+five-triple types with the isolated outside triple, and
+added private labels with no outside occurrence as needed
+to keep all layer counts four. For each size it shuffled
+the port assignments of 300 completions, took one proper
+core coloring per completion and searched in increasing
+exchange distance for an outside extension.
+
+| Cores | Distance 0 | Distance 1 | Distance 2 |
+| --- | ---: | ---: | ---: |
+| 5 | 93 | 204 | 3 |
+| 7 | 107 | 189 | 4 |
+| 9 | 119 | 178 | 3 |
+
+All sampled colorings could still be repaired in at most
+two exchanges. These are sample counts, while the three-core
+screen above is exhaustive.

@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 346482, the dilation proof now handles all homeomorphisms of the real line. Look for a higher-dimensional reduction using products of local maps or a formal source of the stable homeomorphism theorem. For MO 143656, investigate why two exchanges suffice in the checked three-core five-triple class. Start from the listed distance-two coloring and identify how its two-color components reach the boundary when the same outside pattern is embedded among more cores.
+- Offline action: For MO 346482, the dilation proof now handles all homeomorphisms of the real line. Look for a higher-dimensional reduction using products of local maps or a formal source of the stable homeomorphism theorem. For MO 143656, use the alternating-path endpoint description to find a boundary obstruction that cannot be repaired in two exchanges. Abstract away internal paths first and test which boundary color-set replacements are necessary even if every compatible endpoint pairing is allowed.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-346482/SquareBridge.lean`, `problems/mo-346482/Dilation.lean`, `problems/mo-143656/README.md`, `problems/mo-143656/check-five-binary-repair.cpp`
