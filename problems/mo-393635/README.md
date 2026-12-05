@@ -91,3 +91,10 @@ adjoint under Mathlib's realization–singular adjunction. The map now checks on
 preimage is the chart indexed by the increasing enumeration of the nonzero
 support, with the original weights restricted to that enumeration.
 Injectivity and the inverse topology remain to be shown.
+
+
+The pointwise left Kan extension description now gives a checked cover
+of every realization point by standard-simplex charts. The chart maps
+satisfy the gluing identity for every simplex operator. This identity
+will be used first to remove zero weights, then to aggregate repeated
+vertex labels in a smaller chart.

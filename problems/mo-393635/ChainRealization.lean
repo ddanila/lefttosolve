@@ -146,4 +146,32 @@ theorem chainRealizationMap_surjective (P : Type) [PartialOrder P] [Fintype P] :
   refine ⟨realizedChart (m := Opposite.op (SimplexCategory.mk m)) f (ULift.up w), ?_⟩
   exact (chainRealizationMap_chart (m := Opposite.op (SimplexCategory.mk m)) f w).trans hx
 
+open CategoryTheory.Limits
+
+theorem realizedChart_cover {S : SSet.{0}} (x : SSet.toTop.obj S) :
+    ∃ (m : SimplexCategoryᵒᵖ) (a : S.obj m) (w : SimplexCategory.toTop.obj m.unop),
+      realizedChart a w = x := by
+  let : Category (CostructuredArrow SSet.stdSimplex.{0} S) :=
+    CategoryTheory.instCategoryCostructuredArrow_1 SSet.stdSimplex S
+  let c := (Functor.LeftExtension.mk SSet.toTop.{0} SSet.toTopSimplex.inv).coconeAt S
+  have hc : IsColimit c :=
+    Functor.isPointwiseLeftKanExtensionOfIsLeftKanExtension SSet.toTop SSet.toTopSimplex.inv S
+  let U := forget TopCat.{0}
+  have hu : IsColimit (U.mapCocone c) := isColimitOfPreserves U hc
+  obtain ⟨j, w, hw⟩ := Types.jointly_surjective_of_isColimit hu x
+  change (SSet.toTopSimplex.inv.app j.left ≫ SSet.toTop.map j.hom) w = x at hw
+  exact ⟨Opposite.op j.left, SSet.yonedaEquiv j.hom, w, by
+    simpa [realizedChart] using hw⟩
+
+theorem realizedChart_comp {S : SSet} {l m : SimplexCategory}
+    (f : l ⟶ m) (a : S.obj (Opposite.op m)) (w : SimplexCategory.toTop.obj l) :
+    realizedChart (S.map f.op a) w =
+      realizedChart a (SimplexCategory.toTop.map f w) := by
+  have he : SSet.yonedaEquiv.symm (S.map f.op a) =
+      SSet.stdSimplex.map f ≫ SSet.yonedaEquiv.symm a := by
+    exact (SSet.yonedaEquiv_symm_naturality_left f a).symm
+  unfold realizedChart
+  simp only [he, Functor.map_comp]
+  exact ConcreteCategory.congr_hom (SSet.toTopSimplex.inv.naturality_assoc f _).symm w
+
 end AlgebraicSimplex
