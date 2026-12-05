@@ -4297,3 +4297,111 @@ fifth color outright or moves the omission to
 an exterior core where the blocker argument fills it.
 Only bad paths on one or two cores remain for
 the fifth specified color.
+
+## Extending a partial coloring with singly used outside colors
+
+**Extension lemma.** Fix a proper coloring of the outside
+triples, and a proper partial coloring of the core ports,
+using six colors. Suppose an uncolored port has core
+\(u\) and \(u\) lacks a color \(\alpha\) that is used by
+at most one outside triple. Then one more port of
+\(u\) can be colored, without increasing the number of
+uncolored ports at any other core. Every color already
+present at every core remains present at every core.
+
+Freeze the colors off \(u\). Each of its six port
+labels has an available palette of at least three
+colors, since the total degree there is four including
+the port of \(u\). The current assignment at \(u\) is
+a partial matching from positions to colors. Start at
+the chosen uncolored position and follow alternating
+paths through available colors and their currently
+assigned positions. If any reached position can take
+an unmatched color, augment this matching and finish.
+Otherwise let \(R\) be the reached set of positions,
+\(r=|R|\), and let \(B\) be the union of their palettes.
+Every color of \(B\) is assigned to another reached
+position, and every reached position other than
+the start is so assigned. Thus \(|B|=r-1\), and
+\(4\le r\le6\). The omission can be moved to any
+position of \(R\) while keeping the set of colors
+used at \(u\) fixed.
+
+Let \(F\) be the labels at which the fixed outside
+coloring forbids \(\alpha\). There are at most three.
+Put \(f=|R\cap F|\), identifying a position with
+its distinct label. There are \(r-f\) eligible
+omitted positions. If such a position has label
+\(v\), then \(\alpha\) is already used off \(u\) at
+\(v\), since otherwise it was available for an
+augmentation. For any \(\beta\) in the palette at
+\(v\), consider the two-color path starting at
+\(v\) with color \(\alpha\) when the omission is
+there. It cannot reach \(u\), which lacks \(\alpha\):
+a path starting at a label with \(\alpha\) and
+ending with \(\beta\) has even length, whereas
+a path to a core has odd length. Thus the path
+depends only on the fixed coloring off \(u\).
+
+If its far endpoint is a core, exchanging the
+path is legal, and the omission can receive
+\(\alpha\). If the far endpoint is a label, it
+would acquire \(\alpha\), so the exchange and
+completion are legal unless that label is in
+\(F\). Consequently failure at every eligible
+position requires at least \(3(r-f)\) distinct
+blocking ports into \(F\) off \(u\), all colored
+from \(B\). For a given \(\beta\), two distinct
+eligible positions start at different
+\(\alpha\)-only right endpoints in the fixed
+two-color graph. They cannot be endpoints of
+the same path, whose right endpoint colors are
+opposite, so their blockers are distinct.
+Different \(\beta\) also give distinct ports.
+
+At a label in \(F\cap R\), at least three colors
+of \(B\) are available, leaving at most
+\(r-4\) colors of \(B\) used off \(u\) there.
+At any other label in \(F\), at most three
+core ports can be colored because there is an
+outside occurrence. Thus the blockers number
+at most
+\[
+ f(r-4)+3(3-f) < 3(r-f).
+\]
+The strict difference is \(3r-9-f(r-4)\ge3\).
+This proves that some eligible omission can
+be filled after one exchange. In that exchange
+the starting label gains \(\beta\) and loses
+\(\alpha\), and an endpoint core, if any, gains
+\(\beta\) and loses \(\alpha\). Thus no color
+other than \(\alpha\) becomes missing at a core.
+In particular, every color present at all
+cores before the repair is still present
+at all cores afterward, because \(\alpha\)
+was missing at \(u\).
+
+### Consequences for outside colorings
+
+For any proper outside coloring, it suffices to find
+disjoint covering matchings for the colors assigned to
+two or more outside triples, avoiding their respective
+forbidden labels. Start by coloring those matchings.
+Every subsequent omission lies at a core that only
+lacks singly assigned or unused outside colors.
+The extension lemma fills one more port and preserves
+coverage by the already reserved colors. Repetition
+finishes the coloring. Conversely, every completed
+coloring supplies the covering matchings, because
+each core has six ports. Thus this criterion is exact
+and has no residual-degree condition.
+
+In particular, when there are at most six outside
+triples, assign them distinct colors and start with
+all core ports uncolored. The extension lemma applies
+until all ports are colored. This proves six-colorability
+of the regular core-and-outside model with at most
+six outside triples and gives a shorter proof for
+the cases with at most four. The unrestricted
+MathOverflow question and the repeated-color matching
+problem for larger outside sets remain open.
