@@ -3096,3 +3096,54 @@ The upper bound follows from the total of at most
 nine original ports into \(F\). The lower bound
 holds in the terminal patterns because no single
 core has all three residual ports into \(F\).
+
+### The remaining deficient sets have five residual forms
+
+Apply the omitted-position bound whenever a core in the
+minimal deficient set \(S\) has at most one original port
+into \(F\). Otherwise every core of \(S\) has at least two
+such ports. As above, a terminal search has three or four
+residual forbidden ports. If \(s\) of them meet \(S\), then
+\(s\ge3\), since the eligible count is \(3|S|-s\) and
+each label has residual degree at most three.
+
+A two-core set cannot occur. Its eligible neighborhood
+would be one label, allowing at most two eligible ports,
+one at each core. Therefore \(s=4\), with two forbidden
+residual ports at each of the two cores. The terminal
+four-port pattern has only one core with two such ports.
+
+For the terminal four-port pattern \((2,1,1)\), its
+three specified cores use all nine original ports at
+\(F\), three at each core. The set \(S\) therefore cannot
+contain other cores. As \(|S|\ge3\), it consists of
+exactly those three. The two cores with one forbidden
+residual port each see both eligible labels, and the
+third sees just one. In particular its two eligible
+labels lie in distinct layers: each of the first two
+cores already has one port into \(F\) in each layer and
+so has only one eligible slot per layer.
+
+For the three-port pattern \((2,1,0)\), the two residual
+neighbors of the degree-two label each have three
+original ports into \(F\). The residual neighbor of the
+degree-one label is a third core and has at least two.
+All three cores belong to \(S\). Their eight original
+ports at \(F\) leave no other core with two such ports,
+so \(S\) again consists of exactly three cores.
+
+For a three-port pattern on three cores, the eligible
+graph is the complete bipartite graph on those cores
+and their two eligible labels. Each core has exactly
+one forbidden residual port. This covers both
+\((2,1,0)\) and \((1,1,1)\).
+
+The only way to have four cores is the three-port
+pattern \((1,1,1)\). Its three eligible labels have
+degree three, and every core has positive eligible
+degree. The eligible graph is the complete four-by-three
+graph with one incidence deleted at each label. Up to
+permuting the cores and labels, those deletions have
+core multiplicities \((1,1,1,0)\) or \((2,1,0,0)\).
+These are the last two residual forms, before assigning
+layers and the reserved colors.
