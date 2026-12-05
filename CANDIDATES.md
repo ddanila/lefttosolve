@@ -504,8 +504,12 @@ positions. The successor Hom groups are cyclic over the coefficient field, so
 any nonzero successor map generates under precomposition by source
 endomorphisms. Lean checks the cone Hom support bound from exactness
 at the cone and proves nonvanishing from exactness at the successor.
-The remaining step is to transport these exactness conditions from a
-distinguished triangle in the source derived category.
+Lean transports both exactness conditions from a distinguished
+triangle through the ordinary equivalence and concludes that the
+unit shift stays in its block and moves it by one or three. The
+integer shift by n translates by n times the corresponding amount.
+The remaining argument uses orthogonality and detection by the
+regular module to rule out unit translation and recover its support.
 
 ## Dropped leads
 

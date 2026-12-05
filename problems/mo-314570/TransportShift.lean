@@ -25,6 +25,57 @@ private theorem nonzeroHom_congr {C : Type u} [Category.{v} C] [HasZeroMorphisms
   · rintro ⟨f, hf⟩
     exact ⟨_, h s.symm t.symm f hf⟩
 
+section TransportExactness
+
+variable {C : Type u} {D : Type w} [Category C] [Category D]
+    [HasZeroMorphisms C] [HasZeroMorphisms D]
+
+/-- Apply a fully faithful functor to a morphism and identify its two endpoints. -/
+noncomputable def transportHom (F : C ⥤ D) [F.Full] [F.Faithful]
+    {A B : C} {X Y : D} (a : F.obj A ≅ X) (b : F.obj B ≅ Y) : (A ⟶ B) ≃ (X ⟶ Y) :=
+  (Functor.FullyFaithful.ofFullyFaithful F).homEquiv.trans (a.homCongr b)
+
+@[simp]
+theorem transportHom_zero (F : C ⥤ D) [F.Full] [F.Faithful] [F.PreservesZeroMorphisms]
+    {A B : C} {X Y : D} (a : F.obj A ≅ X) (b : F.obj B ≅ Y) :
+    transportHom F a b (0 : A ⟶ B) = 0 := by
+  change a.inv ≫ F.map (0 : A ⟶ B) ≫ b.hom = 0
+  rw [F.map_zero, Limits.zero_comp, Limits.comp_zero]
+
+omit [HasZeroMorphisms C] [HasZeroMorphisms D] in
+@[simp]
+theorem transportHom_id (F : C ⥤ D) [F.Full] [F.Faithful]
+    {A : C} {X : D} (a : F.obj A ≅ X) : transportHom F a a (𝟙 A) = 𝟙 X := by
+  change a.inv ≫ F.map (𝟙 A) ≫ a.hom = 𝟙 X
+  rw [F.map_id, Category.id_comp, Iso.inv_hom_id]
+
+omit [HasZeroMorphisms C] [HasZeroMorphisms D] in
+theorem transportHom_comp (F : C ⥤ D) [F.Full] [F.Faithful]
+    {A B L : C} {X Y Z : D} (a : F.obj A ≅ X) (b : F.obj B ≅ Y) (c : F.obj L ≅ Z)
+    (f : A ⟶ B) (g : B ⟶ L) :
+    transportHom F a c (f ≫ g) = transportHom F a b f ≫ transportHom F b c g := by
+  change a.homCongr c (F.map (f ≫ g)) = a.homCongr b (F.map f) ≫ b.homCongr c (F.map g)
+  rw [F.map_comp, Iso.homCongr_comp a b c]
+
+/-- Exactness on maps into a composable pair survives an ordinary
+equivalence and arbitrary identifications of its endpoints. -/
+theorem transportHom_exact (F : C ⥤ D) [F.IsEquivalence]
+    {A B L : C} {X Y Z : D} (a : F.obj A ≅ X) (b : F.obj B ≅ Y) (c : F.obj L ≅ Z)
+    (f : A ⟶ B) (g : B ⟶ L)
+    (hex : ∀ ⦃W : C⦄ (t : W ⟶ B), t ≫ g = 0 → ∃ s : W ⟶ A, s ≫ f = t)
+    {V : D} (t : V ⟶ Y) (ht : t ≫ transportHom F b c g = 0) :
+    ∃ s : V ⟶ X, s ≫ transportHom F a b f = t := by
+  let v := F.objObjPreimageIso V
+  let t' := (transportHom F v b).symm t
+  have he : transportHom F v b t' = t := (transportHom F v b).apply_symm_apply t
+  have hz : t' ≫ g = 0 := by
+    apply (transportHom F v c).injective
+    rw [transportHom_comp F v b c, he, ht, transportHom_zero]
+  obtain ⟨s, hs⟩ := hex t' hz
+  exact ⟨transportHom F v a s, by rw [← transportHom_comp F v a b, hs, he]⟩
+
+end TransportExactness
+
 section Witness
 
 variable (k : Type u) [Field k]
@@ -63,9 +114,58 @@ theorem witnessAutoequivalence_translates (E : Dₐ ≌ Dₐ) :
   obtain ⟨π, t, ht⟩ := twoLineHom_preserving_translation F hi hmap
   exact ⟨π, t, fun b z => by simpa only [ht b z] using hF (b, z)⟩
 
-/-- Transport the unit shift through an ordinary category equivalence. -/
-noncomputable def transportedShift {C : Type w} [Category C] [HasShift C ℤ] (E : C ≌ Dₐ) : Dₐ ≌ Dₐ :=
-  E.symm.trans ((shiftEquiv' C 1 (-1) (by omega)).trans E)
+/-- Transport a shift through an ordinary category equivalence. -/
+noncomputable def transportedShiftBy {C : Type w} [Category C] [HasShift C ℤ]
+    (E : C ≌ Dₐ) (n : ℤ) : Dₐ ≌ Dₐ :=
+  E.symm.trans ((shiftEquiv C n).trans E)
+
+/-- The transported unit shift. -/
+noncomputable abbrev transportedShift {C : Type w} [Category C] [HasShift C ℤ] (E : C ≌ Dₐ) : Dₐ ≌ Dₐ :=
+  transportedShiftBy k E 1
+
+private noncomputable def transportedShiftByZeroIso {C : Type w} [Category C] [HasShift C ℤ]
+    (E : C ≌ Dₐ) (X : Dₐ) : (transportedShiftBy k E 0).functor.obj X ≅ X :=
+  E.functor.mapIso ((shiftFunctorZero C ℤ).app (E.inverse.obj X)) ≪≫ E.counitIso.app X
+
+private noncomputable def transportedShiftByAddIso {C : Type w} [Category C] [HasShift C ℤ]
+    (E : C ≌ Dₐ) (n m : ℤ) (X : Dₐ) :
+    (transportedShiftBy k E (n + m)).functor.obj X ≅
+      (transportedShiftBy k E m).functor.obj ((transportedShiftBy k E n).functor.obj X) :=
+  E.functor.mapIso ((shiftFunctorAdd C n m).app (E.inverse.obj X) ≪≫
+    (shiftFunctor C m).mapIso (E.unitIso.app ((shiftFunctor C n).obj (E.inverse.obj X))))
+
+/-- When the unit shift translates a block by `d`, the integer shift
+`n` translates the same block by `n*d`. -/
+theorem transportedShiftBy_translation {C : Type w} [Category C] [HasShift C ℤ]
+    (E : C ≌ Dₐ) (b : Bool) (d : ℤ)
+    (h : ∀ z, Nonempty ((transportedShift k E).functor.obj (witnessLineObject k b z) ≅
+      witnessLineObject k b (z + d))) (z n : ℤ) :
+    Nonempty ((transportedShiftBy k E n).functor.obj (witnessLineObject k b z) ≅
+      witnessLineObject k b (z + n * d)) := by
+  let X := witnessLineObject k b z
+  let F := (transportedShift k E).functor
+  induction n using Int.induction_on with
+  | zero =>
+    simpa only [zero_mul, add_zero] using
+      (show Nonempty ((transportedShiftBy k E 0).functor.obj X ≅ X) from ⟨transportedShiftByZeroIso k E X⟩)
+  | succ j ih =>
+    obtain ⟨e⟩ := ih
+    obtain ⟨e'⟩ := h (z + (j : ℤ) * d)
+    have hj : z + ((j : ℤ) + 1) * d = z + (j : ℤ) * d + d := by rw [add_mul, one_mul, add_assoc]
+    rw [hj]
+    exact ⟨transportedShiftByAddIso k E j 1 X ≪≫ F.mapIso e ≪≫ e'⟩
+  | pred j ih =>
+    obtain ⟨e⟩ := ih
+    obtain ⟨e'⟩ := h (z + (-(j : ℤ) - 1) * d)
+    have hj : z + (-(j : ℤ) - 1) * d + d = z + -(j : ℤ) * d := by
+      rw [sub_mul, one_mul]
+      abel
+    rw [hj] at e'
+    let e₀ := transportedShiftByAddIso k E (-(j : ℤ) - 1) 1 X
+    have e₁ : (transportedShiftBy k E (-(j : ℤ))).functor.obj X ≅
+        F.obj ((transportedShiftBy k E (-(j : ℤ) - 1)).functor.obj X) := by
+      simpa only [sub_add_cancel] using e₀
+    exact ⟨F.preimageIso (e₁.symm ≪≫ e ≪≫ e'.symm)⟩
 
 theorem transportedShift_translates {C : Type w} [Category C] [HasShift C ℤ] (E : C ≌ Dₐ) :
     ∃ (π : Equiv.Perm Bool) (t : Bool → ℤ), ∀ b z,
@@ -185,6 +285,77 @@ theorem witness_cone_nonzero_of_exact_at_second (b : Bool) (n : ℤ) (Z : Dₐ)
   apply (witnessLineObject_indecomposable k b (n + 1)).1
   apply (IsZero.iff_id_eq_zero _).mpr
   rw [← ht, ht₀, zero_comp]
+
+set_option maxHeartbeats 800000 in
+open Pretriangulated in
+/-- The transported triangulation forces the shift to keep each block
+and translate it by one or three positions. -/
+theorem transportedShift_one_or_three {C : Type w} [Category C] [Preadditive C]
+    [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
+    [Pretriangulated C] (E : C ≌ Dₐ) :
+    ∃ t : Bool → ℤ, (∀ b, t b = 1 ∨ t b = 3) ∧ ∀ b z,
+      Nonempty ((transportedShift k E).functor.obj (witnessLineObject k b z) ≅
+        witnessLineObject k b (z + t b)) := by
+  obtain ⟨π, t, ht⟩ := transportedShift_translates k E
+  let F := E.functor
+  have H (b : Bool) : π b = b ∧ (t b = 1 ∨ t b = 3) := by
+    let X := witnessLineObject k b 0
+    let Y := witnessLineObject k b 1
+    let a : Bool × ℤ := (π b, t b)
+    let eX := E.counitIso.app X
+    let eY := E.counitIso.app Y
+    obtain ⟨eU⟩ := ht b 0
+    obtain ⟨eV⟩ := ht b 1
+    change F.obj ((E.inverse.obj X)⟦(1 : ℤ)⟧) ≅
+      witnessLineObject k (π b) (0 + t b) at eU
+    change F.obj ((E.inverse.obj Y)⟦(1 : ℤ)⟧) ≅
+      witnessLineObject k (π b) (1 + t b) at eV
+    have eU' : F.obj ((E.inverse.obj X)⟦(1 : ℤ)⟧) ≅ witnessLineObject k a.1 a.2 := by
+      simpa only [zero_add, a, Prod.fst, Prod.snd] using eU
+    have eV' : F.obj ((E.inverse.obj Y)⟦(1 : ℤ)⟧) ≅ witnessLineObject k a.1 (a.2 + 1) := by
+      simpa only [Int.add_comm, a, Prod.fst, Prod.snd] using eV
+    obtain ⟨f, hf⟩ := (witnessLineObject_nonzeroHom_iff k b b 0 1).mpr ⟨rfl, Or.inr rfl⟩
+    let f₀ : E.inverse.obj X ⟶ E.inverse.obj Y := (transportHom F eX eY).symm f
+    have hf₀ : transportHom F eX eY f₀ = f := (transportHom F eX eY).apply_symm_apply f
+    have hn₀ : f₀ ≠ 0 := by
+      intro hz
+      exact hf (hf₀.symm.trans (hz ▸ transportHom_zero F eX eY))
+    obtain ⟨Z, g₀, h₀, hT⟩ := distinguished_cocone_triangle f₀
+    let T := Triangle.mk f₀ g₀ h₀
+    have hTd : T ∈ distTriang C := hT
+    let eZ := Iso.refl (F.obj Z)
+    let g := transportHom F eY eZ g₀
+    let h := transportHom F eZ eU' h₀
+    let s := transportHom F eU' eV' (f₀⟦(1 : ℤ)⟧')
+    have hs : s ≠ 0 := by
+      intro hz
+      apply hn₀
+      apply (shiftFunctor C (1 : ℤ)).zero_of_map_zero _
+      apply (transportHom F eU' eV').injective
+      exact hz.trans (transportHom_zero F eU' eV').symm
+    have hfg : f ≫ g = 0 := by
+      change f ≫ transportHom F eY eZ g₀ = 0
+      rw [← hf₀, ← transportHom_comp F eX eY eZ,
+        show f₀ ≫ g₀ = 0 from comp_distTriang_mor_zero₁₂ T hTd, transportHom_zero]
+    have hhs : h ≫ s = 0 := by
+      change transportHom F eZ eU' h₀ ≫ transportHom F eU' eV' (f₀⟦(1 : ℤ)⟧') = 0
+      rw [← transportHom_comp F eZ eU' eV',
+        show h₀ ≫ f₀⟦(1 : ℤ)⟧' = 0 from comp_distTriang_mor_zero₃₁ T hTd, transportHom_zero]
+    have hex₂ (hg : g = 0) : ∃ v : Y ⟶ X, v ≫ f = 𝟙 Y := by
+      have hh : 𝟙 Y ≫ transportHom F eY eZ g₀ = 0 := by rw [Category.id_comp]; exact hg
+      obtain ⟨v, hv⟩ := transportHom_exact F eX eY eZ f₀ g₀
+        (fun {W} x hx => let ⟨y, hy⟩ := T.coyoneda_exact₂ hTd x hx; ⟨y, hy.symm⟩) (𝟙 Y) hh
+      exact ⟨v, hf₀ ▸ hv⟩
+    have hex₃ (c j) (x : witnessLineObject k c j ⟶ F.obj Z) (hx : x ≫ h = 0) :
+        ∃ y : witnessLineObject k c j ⟶ Y, y ≫ g = x :=
+      transportHom_exact F eY eZ eU' g₀ h₀
+        (fun {W} x hx => let ⟨y, hy⟩ := T.coyoneda_exact₃ hTd x hx; ⟨y, hy.symm⟩) x hx
+    have hz := witness_cone_nonzero_of_exact_at_second k b 0 (F.obj Z) f g hex₂
+    have hb := witness_shift_positions_of_cone_support k (F.obj Z) hz b 0 a
+      (fun c j ⟨x, hx⟩ => witness_cone_support_of_exact k b 0 a (F.obj Z)
+        f g h s hf hs hfg hhs hex₃ c j x hx)
+    simpa only [zero_add] using hb
+  exact ⟨t, fun b => (H b).2, fun b z => by simpa only [(H b).1] using ht b z⟩
 
 end Witness
 

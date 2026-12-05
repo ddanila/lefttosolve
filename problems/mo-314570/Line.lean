@@ -96,6 +96,18 @@ theorem generator_support_pair (S : Set ℤ)
   · exact (hne he).elim
   · exact ⟨a, pair a b ha hb he⟩
 
+/-- The projective generator rules out unit translation on every
+line it detects. -/
+theorem generator_forces_three (S : Set ℤ) (d : ℤ)
+    (hd : d = 1 ∨ d = 3)
+    (hvan : ∀ a ∈ S, ∀ b ∈ S, ∀ n : ℤ, n ≠ 0 → ¬ LineHom a (b + d * n))
+    (hgen : ∀ y : ℤ, ∃ a ∈ S, ∃ n : ℤ, LineHom (a + d * n) y) :
+    d = 3 ∧ ∃ a : ℤ, S = {a, a + 1} := by
+  rcases hd with rfl | rfl
+  · obtain ⟨a, ha, _, _⟩ := hgen 0
+    exact (hvan a ha a ha 1 one_ne_zero (Or.inr (by simp))).elim
+  · exact ⟨rfl, generator_support_pair S hvan hgen⟩
+
 /-- The two Hom sources of a cone summand must be the two sources supplied
 by exactness for an arrow and its shifted arrow. -/
 theorem shift_positions_of_cone_support {ι : Type*} (c d : ι) (i j : ℤ)
