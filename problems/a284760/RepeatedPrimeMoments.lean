@@ -139,4 +139,58 @@ theorem not_quartic_zero_of_short_fifth_residue (n p k : ℕ) [Fact p.Prime]
   · simpa only [hclass] using hev
   · rwa [hclass, repeated_prime_fifth_moment_short p k hp hk he]
 
+private theorem cofactor_prime_power_mod_pred (c p a : ℕ) (hp : p.Prime) :
+    c * p ^ a ≡ c [MOD p - 1] := by
+  have hpmod : p ≡ 1 [MOD p - 1] :=
+    ((Nat.modEq_iff_dvd' hp.one_le).mpr (dvd_refl _)).symm
+  simpa only [one_pow, mul_one] using (hpmod.pow a).mul_left c
+
+/-- For every positive exponent a, a prime p above its odd cofactor c
+must pass the same two short Bernoulli tests for c * p^a. -/
+theorem cofactor_prime_power_bernoulli_admissible (c p a : ℕ) [Fact p.Prime]
+    (hc : Odd c) (hc7 : 7 ≤ c) (hcp : c < p) (ha : a ≠ 0)
+    (hd : (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2)) :
+    bernoulliCubeAdmissible p (c - 3) := by
+  let n := c * p ^ a
+  have hp : p.Prime := Fact.out
+  have hpow : 1 ≤ p ^ a := Nat.one_le_iff_ne_zero.mpr (pow_ne_zero _ hp.ne_zero)
+  have hn : 7 ≤ n := by
+    exact hc7.trans (by simpa [n] using Nat.mul_le_mul_left c hpow)
+  have ho : Odd n := hc.mul ((hp.odd_of_ne_two (by omega)).pow)
+  have hdvd : p ∣ n := dvd_mul_of_dvd_right (dvd_pow_self p ha) c
+  have hmod : n ≡ c [MOD p - 1] := cofactor_prime_power_mod_pred c p a hp
+  have hsub := hmod.sub (by omega : 3 ≤ n) (by omega : 3 ≤ c) (Nat.ModEq.refl 3)
+  have hclass : (n - 3) % (p - 1) = c - 3 := by
+    change (n - 3) % (p - 1) = (c - 3) % (p - 1) at hsub
+    simpa only [Nat.mod_eq_of_lt (by omega : c - 3 < p - 1)] using hsub
+  rw [← hclass]
+  exact quartic_zero_bernoulli_combo_index n p hn ho (by omega) hdvd hd
+
+/-- Above a fixed odd cofactor, every repeated power of p has the
+same fifth-power representative. This lets one residue exclude all
+exponents a ≥ 2 for the same pair (c, p). -/
+theorem cofactor_prime_power_fifth_exponent (c p a : ℕ) [Fact p.Prime]
+    (hc7 : 7 ≤ c) (hcp : c < p) (ha : 2 ≤ a) :
+    (c * p ^ a - 3) % (p ^ 2 * (p - 1)) = p ^ 2 * c - 3 := by
+  have hp : p.Prime := Fact.out
+  have hdiv : p ^ 2 ∣ c * p ^ a := dvd_mul_of_dvd_right (pow_dvd_pow p ha) c
+  have h2 : c * p ^ a ≡ p ^ 2 * c [MOD p ^ 2] :=
+    (Nat.modEq_zero_iff_dvd.mpr hdiv).trans
+      (Nat.modEq_zero_iff_dvd.mpr (dvd_mul_right (p ^ 2) c)).symm
+  have hp2 : p ^ 2 * c ≡ c [MOD p - 1] := by
+    simpa only [Nat.mul_comm (p ^ 2) c] using cofactor_prime_power_mod_pred c p 2 hp
+  have hpred : c * p ^ a ≡ p ^ 2 * c [MOD p - 1] :=
+    (cofactor_prime_power_mod_pred c p a hp).trans hp2.symm
+  have hcop := ((Nat.coprime_self_sub_right hp.one_le).mpr (Nat.coprime_one_right p)).pow_left 2
+  have hmod := (Nat.modEq_and_modEq_iff_modEq_mul hcop).mp ⟨h2, hpred⟩
+  have hn : c ≤ c * p ^ a := Nat.le_mul_of_pos_right _ (pow_pos hp.pos _)
+  have he : c ≤ p ^ 2 * c := Nat.le_mul_of_pos_left _ (pow_pos hp.pos _)
+  have hsub := hmod.sub (by omega : 3 ≤ c * p ^ a) (by omega : 3 ≤ p ^ 2 * c)
+    (Nat.ModEq.refl 3)
+  have hbound : p ^ 2 * c - 3 < p ^ 2 * (p - 1) := by
+    have hle := Nat.mul_le_mul_left (p ^ 2) (show c ≤ p - 1 by omega)
+    omega
+  change _ = (p ^ 2 * c - 3) % (p ^ 2 * (p - 1)) at hsub
+  simpa only [Nat.mod_eq_of_lt hbound] using hsub
+
 end OMA.A284760

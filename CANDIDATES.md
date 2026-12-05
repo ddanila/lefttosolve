@@ -248,6 +248,12 @@ residue excludes the repeated prime in that class. Independent
 arithmetic matched 97 direct block sums and the existing 6263
 certificate, whose scaled residue is 4847·6263⁴ modulo 6263⁵.
 
+For a fixed odd cofactor c ≥ 7 smaller than p, Lean verifies that
+the two short Bernoulli tests for c·p^a depend only on c−3 for every
+a ≥ 1. For a ≥ 2 the canonical fifth-power exponent is always
+p²c−3. A nonzero short-form residue at that exponent therefore
+excludes the entire repeated-power family for that pair (c, p).
+
 The [composite Bernoulli reduction](reductions/oeis-a284760.R2.H2.R1.H1.R1.H2.R1.H2.R1.lean)
 splits the composite local-test hypothesis into squarefree and
 repeated-prime cases of this criterion. The stock checker accepted
@@ -484,6 +490,11 @@ The 80,001–85,000 extension checked another 440 primes and
 compatible with 6263. None passed the cube test. Direct modular sums
 agreed for 80021, 82507 and 84991.
 
+The 85,001–90,000 extension checked another 436 primes and
+19,077,299 exponent classes. Of 189 square survivors, 180 were
+compatible with 6263. None passed the cube test. A separate direct
+recurrence agreed at 87509.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -494,10 +505,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 85009. With the cofactor scan through 2·10¹² these data rule
-out odd composite counterexamples below 85009² = 7,226,530,081. The
-numerical bound for multiples of 6263 is 6263·85009² =
-45,259,757,897,303.
+screen is 90001. With the cofactor scan through 2·10¹², the numerical
+screen rules out odd composite counterexamples below
+90001² = 8,100,180,001. The numerical bound for multiples of 6263 is
+6263·90001² = 50,731,427,346,263.
 
 For a squared prime factor, Lean now verifies the exact test modulo
 p⁶ as a six-term binomial expansion in prime-length moments. For even
