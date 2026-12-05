@@ -481,8 +481,13 @@ source minus target, and orthogonality gives zero in negative
 Ext degrees. The checked Hom and Ext tables give the full
 one-block graph: the label `(n, i)` is indexed by `-3*n+i`,
 and a nonzero morphism stays at the same integer or advances by one.
-The next step is to realize the two blocks using the central idempotents
-of the product algebra.
+[Product.lean](problems/mo-314570/Product.lean) checks that the
+images of the two central idempotents recover any module over the
+product algebra. A module map is determined by its two diagonal
+components, so assembling two modules gives a categorical equivalence.
+Lean lifts the equivalence to cochain complexes. The remaining step
+is to identify quasi-isomorphisms componentwise and apply product
+localization.
 
 ## Dropped leads
 
