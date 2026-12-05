@@ -1,0 +1,46 @@
+# MO 393635
+
+The statement blob is `e3a65afb7b6b6f392618a4d10cfeae604050f7f6`. At upstream
+`bee32f8a42`, the proof path was absent. The all-state title search found only
+merged statement #175299, there was no pending exact-path receipt or desk note,
+and none of the five settlement registries matched. The source comments discuss
+spectra of real continuous-function rings and finite spectra of valuation rings.
+[Original question](https://mathoverflow.net/questions/393635/a-kind-of-algebraic-sphere)
+
+Use the affine algebraic simplices over the integers for the cosimplicial
+scheme. The target for dimension n is the scheme-theoretic boundary of the
+algebraic (n+1)-simplex. Its ring has relations Σ xᵢ = 1 and Π xᵢ = 0.
+The source simplex ring is an integral domain, so every map to the boundary
+lands in a facet. The subcomplex for each facet consists of tuples with the
+corresponding coordinate identically zero. Intersections indexed by proper
+sets of facets are the algebraic singular complexes of smaller affine
+simplices. They contract by polynomial interpolation with any retained
+vertex. The full intersection is empty. The subcomplex nerve lemma therefore
+identifies the realization up to homotopy with the boundary of the simplex on
+the n+2 facets.
+
+There is also a concrete simplicial intermediate model. At each vertex of a
+polynomial simplex, choose the least index with nonzero evaluated coordinate.
+The resulting tuple of indices omits any coordinate that was identically zero.
+This selection is natural under precomposition by every simplex operator.
+Send an index tuple to the affine polynomial simplex with the given vertices.
+Selection then recovers the original tuple. To compare the composite with the
+original polynomial simplex, use the affine interpolation parameter
+`u = Σ_{ε(j)=1} tⱼ` for a simplex `ε` of the interval. Both polynomials vanish
+in every coordinate that was identically zero originally. Exact rational
+tests checked 14,526 naturality, sum-one and omitted-coordinate instances for
+a quadratic tuple under monotone maps between simplexes of up to five vertices.
+
+Pinned Mathlib supplies `SSet.toTop`, its left Kan extension description,
+realization of standard simplices, and the simplicial boundary construction.
+The search found no ready nerve lemma for realizations of covers by
+subcomplexes. The direct alternative requires the prism comparison for
+realizing a simplicial homotopy and the realization of the boundary of the
+simplex. This is the main formalization risk.
+
+[Simplex.lean](Simplex.lean) checks with the cached Lean 4.33.1 and Mathlib
+under the 7 GiB cap. It defines the cosimplicial affine scheme and proves
+the sum-one relation, the coordinate pullback formula, identity and
+composition, and the zero-coordinate criterion for the boundary product.
+Next construct the quotient ring and transfer the coordinate criterion to
+scheme morphisms into its spectrum.
