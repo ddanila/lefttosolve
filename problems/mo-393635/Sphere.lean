@@ -232,4 +232,172 @@ theorem continuous_boundarySection (n : ℕ) : Continuous (boundarySection (n :=
   have hs' := hs.preimage (continuous_vertexChartPoint i.2.val)
   exact (hs'.isCompact).image (boundaryChart i.2.val).continuous
 
+def joinedTuple {m l n : ℕ} (a : VertexTuple m n) (b : VertexTuple l n)
+    (h : ∃ i, (∀ j, a.val j ≠ i) ∧ (∀ j, b.val j ≠ i)) : VertexTuple (m + 1 + l) n :=
+  ⟨Fin.append (m := m + 1) (n := l + 1) a.val b.val, by
+    obtain ⟨i, ha, hb⟩ := h
+    refine ⟨i, fun j => Fin.addCases (m := m + 1) (n := l + 1) ?_ ?_ j⟩
+    · intro k
+      simpa using ha k
+    · intro k
+      simpa using hb k⟩
+
+noncomputable def joinedWeights {m l : ℕ} (w : stdSimplex ℝ (Fin m))
+    (v : stdSimplex ℝ (Fin l)) (t : unitInterval) : stdSimplex ℝ (Fin (m + l)) :=
+  let w' := stdSimplex.map (Fin.castAdd l) w
+  let v' := stdSimplex.map (Fin.natAdd m) v
+  ⟨(1 - t.val) • w'.val + t.val • v'.val,
+    convex_stdSimplex ℝ _ w'.property v'.property (sub_nonneg.mpr t.property.2)
+      t.property.1 (sub_add_cancel _ _)⟩
+
+theorem continuous_joinedWeights (m l : ℕ) :
+    Continuous (fun x : stdSimplex ℝ (Fin m) × stdSimplex ℝ (Fin l) × unitInterval =>
+      joinedWeights x.1 x.2.1 x.2.2) := by
+  apply Continuous.subtype_mk
+  have hw := continuous_subtype_val.comp
+    ((stdSimplex.continuous_map (S := ℝ) (Fin.castAdd l)).comp
+      (continuous_fst : Continuous (Prod.fst :
+        stdSimplex ℝ (Fin m) × stdSimplex ℝ (Fin l) × unitInterval → stdSimplex ℝ (Fin m))))
+  have hv := continuous_subtype_val.comp
+    ((stdSimplex.continuous_map (S := ℝ) (Fin.natAdd m)).comp
+      (continuous_snd.fst : Continuous (fun x : stdSimplex ℝ (Fin m) ×
+        stdSimplex ℝ (Fin l) × unitInterval => x.2.1)))
+  have ht : Continuous (fun x : stdSimplex ℝ (Fin m) × stdSimplex ℝ (Fin l) × unitInterval =>
+      x.2.2.val) := continuous_subtype_val.comp continuous_snd.snd
+  exact ((continuous_const.sub ht).smul hw).add (ht.smul hv)
+
+@[simp] theorem joinedWeights_zero {m l : ℕ} (w : stdSimplex ℝ (Fin m))
+    (v : stdSimplex ℝ (Fin l)) :
+    joinedWeights w v 0 = stdSimplex.map (Fin.castAdd l) w := by
+  apply Subtype.ext
+  change (1 - (0 : ℝ)) • _ + (0 : ℝ) • _ = _
+  simp
+
+@[simp] theorem joinedWeights_one {m l : ℕ} (w : stdSimplex ℝ (Fin m))
+    (v : stdSimplex ℝ (Fin l)) :
+    joinedWeights w v 1 = stdSimplex.map (Fin.natAdd m) v := by
+  apply Subtype.ext
+  change (1 - (1 : ℝ)) • _ + (1 : ℝ) • _ = _
+  simp
+
+theorem map_joinedWeights {m l m' l' : ℕ} (f : Fin m → Fin m') (g : Fin l → Fin l')
+    (h : Fin (m + l) → Fin (m' + l')) (hf : h ∘ Fin.castAdd l = Fin.castAdd l' ∘ f)
+    (hg : h ∘ Fin.natAdd m = Fin.natAdd m' ∘ g)
+    (w : stdSimplex ℝ (Fin m)) (v : stdSimplex ℝ (Fin l)) (t : unitInterval) :
+    stdSimplex.map h (joinedWeights w v t) =
+      joinedWeights (stdSimplex.map f w) (stdSimplex.map g v) t := by
+  apply Subtype.ext
+  change FunOnFinite.linearMap ℝ ℝ h
+    ((1 - t.val) • (stdSimplex.map (Fin.castAdd l) w).val +
+      t.val • (stdSimplex.map (Fin.natAdd m) v).val) =
+    (1 - t.val) • (stdSimplex.map (Fin.castAdd l') (stdSimplex.map f w)).val +
+      t.val • (stdSimplex.map (Fin.natAdd m') (stdSimplex.map g v)).val
+  simp only [map_add, map_smul]
+  change (1 - t.val) • (stdSimplex.map h (stdSimplex.map (Fin.castAdd l) w)).val +
+    t.val • (stdSimplex.map h (stdSimplex.map (Fin.natAdd m) v)).val = _
+  rw [stdSimplex.map_comp_apply, stdSimplex.map_comp_apply, hf, hg,
+    ← stdSimplex.map_comp_apply, ← stdSimplex.map_comp_apply]
+
+noncomputable def joinedChart {m l n : ℕ} (a : VertexTuple m n) (b : VertexTuple l n)
+    (h : ∃ i, (∀ j, a.val j ≠ i) ∧ (∀ j, b.val j ≠ i)) :
+    C(stdSimplex ℝ (Fin (m + 1)) × stdSimplex ℝ (Fin (l + 1)) × unitInterval,
+      SSet.toTop.obj (vertexSimplicialSet n)) :=
+  ⟨fun x => vertexChartPoint (joinedTuple a b h) (joinedWeights (m := m + 1) (l := l + 1) x.1 x.2.1 x.2.2),
+    (continuous_vertexChartPoint (joinedTuple a b h)).comp (continuous_joinedWeights _ _)⟩
+
+theorem joinedChart_zero {m l n : ℕ} (a : VertexTuple m n) (b : VertexTuple l n)
+    (h : ∃ i, (∀ j, a.val j ≠ i) ∧ (∀ j, b.val j ≠ i))
+    (w : stdSimplex ℝ (Fin (m + 1))) (v : stdSimplex ℝ (Fin (l + 1))) :
+    joinedChart a b h (w, v, 0) = vertexChartPoint a w := by
+  let f := (Fin.castAddOrderEmb (n := m + 1) (l + 1)).toOrderHom
+  have ha : VertexTuple.pullback f (joinedTuple a b h) = a := by
+    apply Subtype.ext
+    funext j
+    exact Fin.append_left a.val b.val j
+  change vertexChartPoint (joinedTuple a b h) (joinedWeights (m := m + 1) (l := l + 1) w v 0) = _
+  rw [joinedWeights_zero]
+  exact (vertexChartPoint_comp f (joinedTuple a b h) w).symm.trans
+    (congrArg (fun c => vertexChartPoint c w) ha)
+
+theorem joinedChart_one {m l n : ℕ} (a : VertexTuple m n) (b : VertexTuple l n)
+    (h : ∃ i, (∀ j, a.val j ≠ i) ∧ (∀ j, b.val j ≠ i))
+    (w : stdSimplex ℝ (Fin (m + 1))) (v : stdSimplex ℝ (Fin (l + 1))) :
+    joinedChart a b h (w, v, 1) = vertexChartPoint b v := by
+  let f := (Fin.natAddOrderEmb (m := l + 1) (m + 1)).toOrderHom
+  have hb : VertexTuple.pullback f (joinedTuple a b h) = b := by
+    apply Subtype.ext
+    funext j
+    exact Fin.append_right a.val b.val j
+  change vertexChartPoint (joinedTuple a b h) (joinedWeights (m := m + 1) (l := l + 1) w v 1) = _
+  rw [joinedWeights_one]
+  exact (vertexChartPoint_comp f (joinedTuple a b h) v).symm.trans
+    (congrArg (fun c => vertexChartPoint c v) hb)
+
+def joinedOrderHom {m l m' l' : ℕ} (f : Fin m →o Fin m') (g : Fin l →o Fin l') :
+    Fin (m + l) →o Fin (m' + l') where
+  toFun := Fin.append (Fin.castAdd l' ∘ f) (Fin.natAdd m' ∘ g)
+  monotone' := by
+    intro i j
+    induction i using Fin.addCases <;> induction j using Fin.addCases
+    case left.left i j =>
+      intro h
+      simp only [Fin.append_left, Function.comp_apply]
+      exact (Fin.strictMono_castAdd l').monotone (f.monotone h)
+    case left.right i j =>
+      intro _
+      simp only [Fin.append_left, Fin.append_right, Function.comp_apply]
+      change (f i).val ≤ m' + (g j).val
+      have := (f i).isLt
+      omega
+    case right.left i j =>
+      intro h
+      change m + i.val ≤ j.val at h
+      omega
+    case right.right i j =>
+      intro h
+      simpa using g.monotone (by simpa using h)
+
+@[simp] theorem joinedOrderHom_left {m l m' l' : ℕ} (f : Fin m →o Fin m')
+    (g : Fin l →o Fin l') (i : Fin m) :
+    joinedOrderHom f g (Fin.castAdd l i) = Fin.castAdd l' (f i) :=
+  Fin.append_left _ _ i
+
+@[simp] theorem joinedOrderHom_right {m l m' l' : ℕ} (f : Fin m →o Fin m')
+    (g : Fin l →o Fin l') (i : Fin l) :
+    joinedOrderHom f g (Fin.natAdd m i) = Fin.natAdd m' (g i) :=
+  Fin.append_right _ _ i
+
+theorem joinedChart_natural {m l m' l' n : ℕ}
+    (f : Fin (m + 1) →o Fin (m' + 1)) (g : Fin (l + 1) →o Fin (l' + 1))
+    (a : VertexTuple m' n) (b : VertexTuple l' n)
+    (h : ∃ i, (∀ j, a.val j ≠ i) ∧ (∀ j, b.val j ≠ i))
+    (h' : ∃ i, (∀ j, (VertexTuple.pullback f a).val j ≠ i) ∧
+      (∀ j, (VertexTuple.pullback g b).val j ≠ i))
+    (w : stdSimplex ℝ (Fin (m + 1))) (v : stdSimplex ℝ (Fin (l + 1))) (t : unitInterval) :
+    joinedChart (VertexTuple.pullback f a) (VertexTuple.pullback g b) h' (w, v, t) =
+      joinedChart a b h (stdSimplex.map f w, stdSimplex.map g v, t) := by
+  let u := joinedOrderHom f g
+  have he : VertexTuple.pullback u (joinedTuple a b h) =
+      joinedTuple (VertexTuple.pullback f a) (VertexTuple.pullback g b) h' := by
+    apply Subtype.ext
+    funext j
+    refine Fin.addCases (m := m + 1) (n := l + 1) ?_ ?_ j
+    · intro i
+      change Fin.append a.val b.val (u (Fin.castAdd (l + 1) i)) =
+        Fin.append (a.val ∘ f) (b.val ∘ g) (Fin.castAdd (l + 1) i)
+      simp [u]
+    · intro i
+      change Fin.append a.val b.val (u (Fin.natAdd (m + 1) i)) =
+        Fin.append (a.val ∘ f) (b.val ∘ g) (Fin.natAdd (m + 1) i)
+      simp [u]
+  change vertexChartPoint _ (joinedWeights (m := m + 1) (l := l + 1) w v t) =
+    vertexChartPoint _ (joinedWeights (m := m' + 1) (l := l' + 1) _ _ t)
+  rw [← he, vertexChartPoint_comp]
+  congr 1
+  apply map_joinedWeights f g u
+  · funext j
+    simp [u]
+  · funext j
+    simp [u]
+
 end AlgebraicSimplex

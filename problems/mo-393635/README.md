@@ -134,3 +134,12 @@ Two increasing charts with the same aggregate weights agree after removing
 zero weights. Continuity follows from the finite cover by increasing
 charts, since on each compact chart the section is the realized chart map.
 The remaining comparison is the concatenation homotopy.
+
+
+Lean checks the local concatenation construction for any two tuples with
+a common omitted label. Its continuous weights interpolate between the
+two original charts, and the interpolation commutes with monotone
+operators on either block. To globalize it, choose the increasing
+enumeration of each tuple's full label set. Precomposition gives an
+inclusion of these label sets and the second block's weights push forward
+compatibly with that inclusion.
