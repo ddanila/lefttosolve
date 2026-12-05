@@ -2051,3 +2051,37 @@ must use the added edge. Conversely, concatenate the two existing
 directed paths with that edge. The paths are disjoint, since a
 shared vertex would yield an augmenting path in the old graph.
 This gives a direct test even when the initial deficiency is two.
+
+### A single reassignment always improves deficiency two
+
+Suppose the two reserved triples and the third triple are distinct,
+and the third graph has maximum deficiency two. Then a legal
+single reassignment always reduces the deficiency to one.
+
+Write \(F\) for the third triple's three labels. The maximizers
+of \(|Q|-|N(Q)|\) are closed under union and intersection by
+supermodularity. Let \(S\) and \(T\) be their intersection and
+union. Both have deficiency two. In particular at least eight
+residual ports from \(S\) meet \(F\), and each of the three
+labels has at least two such ports from \(S\) because each has
+degree at most three.
+
+Let \(t\) count residual ports from \(T\) to \(F\). The
+\(4|T|-t\) eligible incidences into \(N(T)\) leave at most
+\(4(|T|-2)-(4|T|-t)=t-8\) degree slots there for reserved
+incidences. At most \(9-t\) reserved incidences anywhere can
+meet \(F\). Hence among all reserved incidences from \(T\),
+at most one meets \(N(T)\cup F\). Also at most one reserved
+incidence anywhere meets \(F\), since \(t\ge8\).
+
+Each reserved color allows at least one label in \(F\) because
+its triple differs from the third. Pick a reserved color whose
+matching uses no label of \(F\), which exists by the preceding
+bound, and one label \(v\) of \(F\) that it allows. At least
+two distinct cores of \(S\) have a residual port to \(v\). For
+at least one such core its reserved port of the chosen color
+goes outside \(N(T)\cup F\). Move that color to its port at
+\(v\). The freed port is eligible for the third color, its
+core belongs to every maximum-deficiency set, and its label
+belongs to none of their neighborhoods. The single-port criterion
+then lowers the deficiency by one.
