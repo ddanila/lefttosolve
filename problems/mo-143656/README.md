@@ -476,3 +476,38 @@ and ends with \(b_{k-1}\).
 Each column uses every layer-label vertex on its side exactly once.
 Thus the size of the smallest Hall obstruction can grow without
 bound even when changing exactly two outside assignments suffices.
+
+### A balanced swap can be forced to increase Hall deficiency
+
+Use the cubic-graph construction with identical pairs in all three
+layers. For an outside side \(S\), a core whose graph edge has both
+ends outside \(S\) has an empty eligibility list. All other cores
+can be matched to the layer-label vertices of \(S\). In the
+eligibility graph on those cores, each core has at least three
+neighbors and each layer-label vertex has degree at most three.
+Counting incidences proves Hall's condition. The maximum Hall
+deficiency of side \(S\) therefore equals the number of graph edges
+with both ends outside \(S\). Summed over the two sides, the
+deficiency is exactly the number of monochromatic graph edges.
+
+Start with two copies of \(K_{3,3}\), with parts
+\(012\) and \(345\) in the first copy and \(678\) and
+\(9,10,11\) in the second. Delete the edges \(03\) and \(69\)
+and insert \(09\) and \(63\). The resulting graph is connected,
+cubic and bipartite, so a feasible balanced partition exists.
+
+Choose the initial side \(S=\{0,1,2,9,10,11\}\). The two inserted
+edges are the only monochromatic edges. A vertex incident to one of
+them contributes an increase of one to the number of monochromatic
+edges when recolored alone. Every other vertex contributes an
+increase of three. A swap between opposite sides adds the two
+contributions, subtracting two if the two vertices are adjacent
+because the edge between them remains bichromatic. No two opposite
+vertices incident to monochromatic edges are adjacent. Every swap
+thus increases the total deficiency by at least two.
+
+The swaps \((0,3),(1,4),(2,5)\) give successive deficiencies
+\(4,4,0\), so the minimum possible peak along a repair is exactly
+four. Exhaustive enumeration of the 36 initial swaps found 12
+with deficiency four, 16 with deficiency six, and 8 with
+deficiency eight.

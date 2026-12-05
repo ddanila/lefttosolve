@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, use the balanced-partition requirement to study pairwise swaps of outside labels. Start by exhaustively checking whether every repairable partition in the small noncubic models has a path of swaps that never increases the sum of the two maximum Hall deficiencies.
+- Offline action: For MO 143656, quantify the deficiency increase necessary to repair balanced partitions by pairwise swaps. Start with two cubic bipartite blocks joined by a two-edge switch, and express the swap barrier in terms of edge expansion within each block.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`
