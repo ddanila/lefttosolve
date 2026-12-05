@@ -1,7 +1,8 @@
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Ring.Parity
 import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Data.ZMod.Basic
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.LinearCombination
 
@@ -154,5 +155,167 @@ theorem scaled_rangeMoment_blocks {R : Type*} [CommRing R] (q t k : ℕ) (c : R)
   conv_lhs => simp only [mul_sum, hterm]
   simp only [sum_add_distrib, ← mul_sum, ← sum_mul, pow_one, sum_const,
     card_range, nsmul_eq_mul]
+
+private theorem block_indices {R : Type*} [CommRing R] (t : ℕ) :
+    3 * (rangeMoment R t 1 + rangeMoment R t 2) = (t : R) ^ 3 - (t : R) := by
+  induction t with
+  | zero => simp [rangeMoment]
+  | succ t ih =>
+    simp only [rangeMoment, sum_range_succ, Nat.cast_succ, pow_one] at *
+    linear_combination ih
+
+private theorem scaled_odd_moment {R : Type*} [CommRing R] (q k : ℕ)
+    (hqpos : 0 < q) (hk : 2 ≤ k) (ho : Odd k) (hq : (q : R) ^ 4 = 0) :
+    2 * (q : R) ^ 2 * rangeMoment R q k =
+      (k : R) * (q : R) ^ 3 * rangeMoment R q (k - 1) := by
+  rw [← powerSum_eq_rangeMoment hqpos (by omega : k ≠ 0),
+    ← powerSum_eq_rangeMoment hqpos (by omega : k - 1 ≠ 0)]
+  have hs := sum_congr (s₁ := Ico 1 q) rfl
+    (fun i _ => paired_linear_scaled (q : R) (i : R) (k := k) (by omega) ho hq)
+  simp only [mul_add, sum_add_distrib, ← mul_sum, sum_reflected] at hs
+  unfold powerSum
+  linear_combination hs
+
+private theorem scaled_constant_moment {R : Type*} [CommRing R] (q t k : ℕ)
+    (hk : 2 ≤ k) (hq : (q : R) ^ 4 = 0) :
+    (q : R) ^ 3 * rangeMoment R (q * t) k =
+      (q : R) ^ 3 * (t : R) * rangeMoment R q k := by
+  have hz (i : ℕ) : (q : R) ^ 3 * (q : R) ^ (i + 1) = 0 := by
+    rw [← pow_add, show 3 + (i + 1) = 4 + i by omega, pow_add, hq, zero_mul]
+  have hs := scaled_rangeMoment_blocks q t k ((q : R) ^ 3) hk (hz 2)
+  have hz0 : (q : R) ^ 3 * (q : R) = 0 := by simpa using hz 0
+  linear_combination hs + (k : R) * rangeMoment R t 1 * rangeMoment R q (k - 1) * hz0 +
+    (k.choose 2 : R) * rangeMoment R t 2 * rangeMoment R q (k - 2) * hz 1
+
+private theorem local_even_moment {R : Type*} [CommRing R] (q t k : ℕ)
+    (hqpos : 0 < q) (hk : 5 ≤ k) (ho : Odd k) (hq : (q : R) ^ 4 = 0) :
+    6 * (q : R) * rangeMoment R (q * t) (k - 1) =
+      6 * (q : R) * (t : R) * rangeMoment R q (k - 1) +
+        (↑(k - 1) : R) * (↑(k - 2) : R) * (q : R) ^ 3 *
+          ((t : R) ^ 3 - t) * rangeMoment R q (k - 3) := by
+  have hblock := scaled_rangeMoment_blocks q t (k - 1) (q : R) (by omega)
+    (by simpa only [← pow_succ'] using hq)
+  rw [show k - 1 - 1 = k - 2 by omega, show k - 1 - 2 = k - 3 by omega] at hblock
+  have hod : Odd (k - 2) := by
+    obtain ⟨j, hj⟩ := ho
+    exact ⟨j - 1, by omega⟩
+  have hodd := scaled_odd_moment q (k - 2) hqpos (by omega) hod hq
+  rw [show k - 2 - 1 = k - 3 by omega] at hodd
+  have hi := block_indices (R := R) t
+  have hc : 2 * ((k - 1).choose 2 : R) = (↑(k - 1) : R) * (↑(k - 2) : R) := by
+    have hh := Nat.choose_succ_right_eq (k - 1) 1
+    rw [Nat.choose_one_right, show k - 1 - 1 = k - 2 by omega, Nat.mul_comm _ (1 + 1)] at hh
+    simpa only [Nat.cast_mul, Nat.cast_ofNat, Nat.reduceAdd] using
+      congrArg (fun n : ℕ => (n : R)) hh
+  linear_combination 6 * hblock + 3 * (↑(k - 1) : R) * rangeMoment R t 1 * hodd +
+    3 * (q : R) ^ 3 * rangeMoment R t 2 * rangeMoment R q (k - 3) * hc +
+    (↑(k - 1) : R) * (↑(k - 2) : R) * (q : R) ^ 3 * rangeMoment R q (k - 3) * hi
+
+/-- Local quartic pairing identity at q, with n = q t. The integer
+factor 6 avoids division in the coefficient ring. -/
+theorem local_quartic_pairing {R : Type*} [CommRing R] (q t k : ℕ)
+    (hqpos : 0 < q) (htpos : 0 < t) (hk : 5 ≤ k) (ho : Odd k)
+    (hq : (q : R) ^ 4 = 0) :
+    24 * rangeMoment R (q * t) k =
+      6 * (t : R) ^ 2 * (q : R) *
+        (2 * (k : R) * rangeMoment R q (k - 1) +
+          (k.choose 3 : R) * ((t : R) ^ 2 - 2) * (q : R) ^ 2 * rangeMoment R q (k - 3)) := by
+  have hn := Nat.mul_pos hqpos htpos
+  have hp := quartic_pairing (R := R) (q * t) k (by omega) ho
+    (by rw [Nat.cast_mul, mul_pow, hq, zero_mul])
+  rw [powerSum_eq_rangeMoment hn (by omega : k ≠ 0),
+    powerSum_eq_rangeMoment hn (by omega : k - 1 ≠ 0),
+    powerSum_eq_rangeMoment hn (by omega : k - 3 ≠ 0), Nat.cast_mul] at hp
+  have he := local_even_moment q t k hqpos hk ho hq
+  have hd := scaled_constant_moment q t (k - 3) (by omega) hq
+  have h2 : 2 * (k.choose 2 : R) = (k : R) * (↑(k - 1) : R) := by
+    have hh := Nat.choose_succ_right_eq k 1
+    rw [Nat.choose_one_right, Nat.mul_comm _ (1 + 1)] at hh
+    simpa only [Nat.cast_mul, Nat.cast_ofNat, Nat.reduceAdd] using
+      congrArg (fun n : ℕ => (n : R)) hh
+  have h3 : 3 * (k.choose 3 : R) = (k.choose 2 : R) * (↑(k - 2) : R) := by
+    have hh := Nat.choose_succ_right_eq k 2
+    rw [Nat.mul_comm _ (2 + 1)] at hh
+    simpa only [Nat.cast_mul, Nat.cast_ofNat, Nat.reduceAdd] using
+      congrArg (fun n : ℕ => (n : R)) hh
+  have hcoef : (k : R) * (↑(k - 1) : R) * (↑(k - 2) : R) = 6 * (k.choose 3 : R) := by
+    linear_combination -(↑(k - 2) : R) * h2 - 2 * h3
+  linear_combination 6 * hp + 2 * (k : R) * (t : R) * he -
+    6 * (k.choose 3 : R) * (t : R) ^ 3 * hd +
+    2 * (q : R) ^ 3 * (t : R) * ((t : R) ^ 3 - t) *
+      rangeMoment R q (k - 3) * hcoef
+
+def localEvenBracket (q t k : ℕ) : ℤ :=
+  2 * (k : ℤ) * rangeMoment ℤ q (k - 1) +
+    (k.choose 3 : ℤ) * ((t : ℤ) ^ 2 - 2) * (q : ℤ) ^ 2 * rangeMoment ℤ q (k - 3)
+
+/-- For a factor q of n coprime to both n/q and 6, test q^4-divisibility
+using two moments of length q modulo q^3. -/
+theorem local_quartic_dvd_iff (q t k : ℕ)
+    (hqpos : 0 < q) (htpos : 0 < t) (hk : 5 ≤ k) (ho : Odd k)
+    (hc : Nat.Coprime 24 q) (htq : t.Coprime q) :
+    q ^ 4 ∣ (∑ i ∈ Ico 1 (q * t), i ^ k) ↔
+      (q : ℤ) ^ 3 ∣ localEvenBracket q t k := by
+  let R := ZMod (q ^ 4)
+  have hz : (q : R) ^ 4 = 0 := by
+    change (q : ZMod (q ^ 4)) ^ 4 = 0
+    rw [← Nat.cast_pow, ZMod.natCast_eq_zero_iff]
+  have hp := local_quartic_pairing (R := R) q t k hqpos htpos hk ho hz
+  have hb : (↑(localEvenBracket q t k) : R) =
+      2 * (k : R) * rangeMoment R q (k - 1) +
+        (k.choose 3 : R) * ((t : R) ^ 2 - 2) * (q : R) ^ 2 * rangeMoment R q (k - 3) := by
+    change Int.castRingHom R (localEvenBracket q t k) = _
+    simp only [localEvenBracket, rangeMoment, map_add, map_mul, map_sub, map_pow, map_sum,
+      map_natCast, map_ofNat]
+  rw [← hb, mul_assoc (6 * (t : R) ^ 2)] at hp
+  have hu : IsUnit (24 : R) := (ZMod.isUnit_iff_coprime _ _).mpr (hc.pow_right 4)
+  have h6 := Nat.Coprime.of_dvd_left (by decide : 6 ∣ 24) hc
+  have hu6 : IsUnit (6 : R) := (ZMod.isUnit_iff_coprime _ _).mpr (h6.pow_right 4)
+  have hut : IsUnit (t : R) := (ZMod.isUnit_iff_coprime _ _).mpr (htq.pow_right 4)
+  have hs : (q ^ 4 ∣ (∑ i ∈ Ico 1 (q * t), i ^ k)) ↔ rangeMoment R (q * t) k = 0 := by
+    rw [← ZMod.natCast_eq_zero_iff]
+    push_cast
+    change powerSum R (q * t) k = 0 ↔ _
+    rw [powerSum_eq_rangeMoment (Nat.mul_pos hqpos htpos) (by omega : k ≠ 0)]
+  have heq : rangeMoment R (q * t) k = 0 ↔
+      (q : R) * (↑(localEvenBracket q t k) : R) = 0 := by
+    constructor
+    · intro h
+      rw [h, mul_zero] at hp
+      exact (hu6.mul (hut.pow _)).mul_left_cancel (hp.symm.trans (mul_zero _).symm)
+    · intro h
+      rw [h, mul_zero] at hp
+      exact hu.mul_left_cancel (hp.trans (mul_zero _).symm)
+  rw [hs, heq]
+  change ((q : ℕ) : ZMod (q ^ 4)) * (↑(localEvenBracket q t k) : ZMod (q ^ 4)) = 0 ↔ _
+  rw [← Int.cast_natCast, ← Int.cast_mul, ZMod.intCast_zmod_eq_zero_iff_dvd,
+    Nat.cast_pow, pow_succ', mul_dvd_mul_iff_left (by positivity : (q : ℤ) ≠ 0)]
+
+/-- A positive complete residue moment over a prime field vanishes
+unless the exponent is divisible by the size of the unit group. -/
+theorem rangeMoment_prime (p k : ℕ) [Fact p.Prime] (hk : k ≠ 0) :
+    rangeMoment (ZMod p) p k = if p - 1 ∣ k then -1 else 0 := by
+  classical
+  have he (i : Fin p) : ZMod.finEquiv p i = (i.val : ZMod p) := by
+    have hv : (ZMod.finEquiv p i).val = i.val := by
+      cases p with
+      | zero => exact Fin.elim0 i
+      | succ _ => rfl
+    rw [← hv, ZMod.natCast_zmod_val]
+  have hs : rangeMoment (ZMod p) p k = ∑ x : ZMod p, x ^ k := by
+    unfold rangeMoment
+    rw [← Fin.sum_univ_eq_sum_range (fun i => (i : ZMod p) ^ k)]
+    have hh := (ZMod.finEquiv p).toEquiv.sum_comp (fun x : ZMod p => x ^ k)
+    change (∑ i : Fin p, (ZMod.finEquiv p i) ^ k) = _ at hh
+    simpa only [he] using hh
+  rw [hs]
+  let e : (ZMod p)ˣ ↪ ZMod p := ⟨fun x => x, Units.val_injective⟩
+  have hmap : univ.map e = univ \ {(0 : ZMod p)} := by
+    ext x
+    simpa only [mem_map, mem_univ, Function.Embedding.coeFn_mk, true_and, mem_sdiff,
+      mem_singleton, e] using! isUnit_iff_ne_zero
+  rw [← sum_sdiff ({0} : Finset (ZMod p)).subset_univ, sum_singleton, zero_pow hk, add_zero,
+    ← hmap, sum_map]
+  simpa [e, ZMod.card] using FiniteField.sum_pow_units (ZMod p) k
 
 end OMA.A284760

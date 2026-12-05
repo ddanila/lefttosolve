@@ -122,9 +122,13 @@ The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-
 
 The exact H1 leaf requires quartic nondivisibility for odd n > 1
 with no aligned proper divisor. [QuarticPairing.lean](problems/a284760/QuarticPairing.lean)
-checks the two-even-moment test at any divisor of n⁴ and the quadratic
-expansion of a scaled power sum into residue blocks. Lean reports only
-`propext`, `Classical.choice` and `Quot.sound` for both results.
+checks the two-even-moment test at any divisor of n⁴ and the scaled
+residue-block expansion. For n = qt with q coprime to 6 and t, Lean
+checks that q⁴ divides the original sum exactly when the local bracket
+of two moments of length q is divisible by q³. The complete residue
+sum over a prime field also checks. The local criterion and the
+prime-field identity depend only on `propext`, `Classical.choice`
+and `Quot.sound`.
 The separate H2 equivalence has [queued receipt 26818](https://lefttosolve.com/r/26818).
 
 For a semiprime n = 6263q with q > 6263 prime, the condition at 6263
