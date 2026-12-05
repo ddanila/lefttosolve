@@ -5550,3 +5550,54 @@ three, and 28 at four. The bound guarantees that the allowed interval
 for the shared-port allocation \(m\) is nonempty for at least one pair
 choice. The core incidence can still constrain the two loss collectors.
 The remaining question is whether some candidate admits the full flow.
+
+#### Splitting one port per coordinate can fail
+
+Take the eight outside triples, in order, to be
+`000, 011, 101, 110, 222, 233, 323, 332`. In each coordinate,
+give the four cores, in order, port pairs `02, 03, 12, 13`.
+Each of the four labels in each coordinate occurs twice outside
+and at two cores, as required.
+
+The first four triples and the last four triples each form a
+clique, and there are no edges between them. Each independent pair
+uses one triple from each clique. Between the two selected triples
+in either clique there is exactly one coordinate of agreement.
+Thus the two independent pairs always have exactly four shared
+forbidden ports, two from each agreement. The loss budgets must
+be spent entirely on these ports, so every label forbidden to
+only one color must put all its ports on the other side.
+
+There is at least one coordinate where neither clique's selected
+triples agree. In that coordinate the first repeated color is
+forbidden one label from each clique, and both are exclusive to
+it. These two labels meet at a core because the port pairs in that
+coordinate form the complete bipartite graph between the two
+label sets. The split must put both ports on the second side.
+This rules out a split taking exactly one port per coordinate
+on each side at every core, for every pair choice.
+
+The full split succeeds for pairs `(011,233)` and `(101,323)`.
+Using one-based coordinate numbers, the first side takes the
+following coordinate-label pairs at the four cores:
+
+| Core | First side |
+| --- | --- |
+| 1 | `(2,0), (2,2), (3,2)` |
+| 2 | `(1,3), (2,0), (3,3)` |
+| 3 | `(1,1), (2,2), (3,2)` |
+| 4 | `(1,1), (1,3), (3,3)` |
+
+The second side takes the complement. The first side loses the
+two ports of label 3 in coordinate 3, and the second side loses
+the two ports of label 1 in coordinate 3. Every port label has
+degree two, so neither side has unsplit degree-four losses.
+This example requires allowing the split to transfer capacity
+across coordinates at a core.
+
+In a separate randomized screen of the 28 outside configurations
+with minimum shared cost four, the full flow found a pair choice
+for all 5,845 sampled completions. For each configuration, 35
+completions were generated at each admissible label count from
+four to nine per coordinate. This covers the sampled incidences;
+the arbitrary-incidence question remains open.
