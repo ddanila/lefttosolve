@@ -379,8 +379,8 @@ checks the candidate list and excludes odd composite multiples of
 `python3 problems/a284760/generate_bernoulli_certificate.py PRIME 6260 OUTPUT`
 with python-flint for each imported certificate and compile the
 printed modules in order. [Factor6263TwoMillion.lean](problems/a284760/Factor6263TwoMillion.lean)
-checks the next 32 prime cofactors using the same generator and
-extends the exclusion to 6263·2107321 = 13,198,151,423.
+checks the next 41 prime cofactors using the same generator and
+extends the exclusion to 6263·2508089 = 15,708,161,407.
 
 A segmented extension applied the same exact sieve to (10¹², 2·10¹²].
 It tested 11,900,242 primes in the required class, with no additional
