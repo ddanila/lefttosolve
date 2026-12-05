@@ -242,5 +242,13 @@ If its differential kills X, the representation is constant along the
 invariant curve with initial vector X. Discreteness forces that curve
 to be constant near zero, hence X=0. A separate checked lemma shows that
 a smooth group endomorphism fixes any invariant curve whose initial
-vector its differential fixes. The neighborhood argument with a tangent
-basis of such curves is still needed to identify the adjoint kernel.
+vector its differential fixes. The adjoint kernel identification follows by a shorter checked route.
+For an endomorphism φ with identity differential, the map
+`d(g)=φ(g)g⁻¹` has zero differential at the identity. The rule
+`d(gh)=φ(g)d(h)g⁻¹` transports this vanishing to each g.
+The chart proof that zero derivative gives local constancy makes
+the equalizer of φ and the identity open. Its being an open subgroup
+makes it closed, so connectedness makes it the whole group.
+Applying this to conjugation identifies the adjoint kernel with the
+center. Under the registered simplicity hypothesis its center is
+discrete, and Lean now checks injectivity of the infinitesimal adjoint.
