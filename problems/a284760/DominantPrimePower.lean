@@ -517,4 +517,106 @@ theorem not_quartic_zero_of_cofactor_25 (transfer : BernoulliTotientTransfer)
   rcases hq with rfl | rfl <;>
     exact Or.inl ⟨0, 4, by decide, by decide +kernel, by decide +kernel⟩
 
+private theorem refined_candidates_27 : shortBernoulliPrimePowerCandidates 27 = {103, 2294797} := by
+  simp only [shortBernoulliPrimePowerCandidates, coprimePrimePowerCandidates,
+    dominantPrimeCandidates, ← bernoulliTableValue_eq]
+  decide +kernel
+
+/-- The cofactor cycle excludes every adjoining prime power at cofactor 27. -/
+theorem not_quartic_zero_of_cofactor_27 (transfer : BernoulliTotientTransfer)
+    (p a : ℕ) (hp : p.Prime) (hp7 : 7 ≤ p) (hpc : ¬ p ∣ 27) (ha : 0 < a) :
+    ¬ (27 * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (27 * p ^ a), i ^ (27 * p ^ a - 2) := by
+  apply not_quartic_zero_coprime_of_refined_cofactor_certificate transfer 27 p a
+    (by decide) (by decide) hp hp7 hpc ha
+  intro q hq
+  rw [refined_candidates_27] at hq
+  simp at hq
+  rcases hq with rfl | rfl <;>
+    exact Or.inl ⟨0, 3, by decide, by decide +kernel, by decide +kernel⟩
+
+private theorem refined_candidates_29 : shortBernoulliPrimePowerCandidates 29 = {657931} := by
+  simp only [shortBernoulliPrimePowerCandidates, coprimePrimePowerCandidates,
+    dominantPrimeCandidates, ← bernoulliTableValue_eq]
+  decide +kernel
+
+/-- The cofactor cycle excludes every adjoining prime power at cofactor 29. -/
+theorem not_quartic_zero_of_cofactor_29 (transfer : BernoulliTotientTransfer)
+    (p a : ℕ) (hp : p.Prime) (hp7 : 7 ≤ p) (hpc : ¬ p ∣ 29) (ha : 0 < a) :
+    ¬ (29 * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (29 * p ^ a), i ^ (29 * p ^ a - 2) := by
+  apply not_quartic_zero_coprime_of_refined_cofactor_certificate transfer 29 p a
+    (by decide) (by decide) hp hp7 hpc ha
+  intro q hq
+  rw [refined_candidates_29] at hq
+  obtain rfl := mem_singleton.mp hq
+  exact Or.inl ⟨0, 2, by decide, by decide +kernel, by decide +kernel⟩
+
+/-- All odd cofactors from 7 through 29 are excluded for adjoining primes at least 7. -/
+theorem not_quartic_zero_of_small_cofactor (transfer : BernoulliTotientTransfer)
+    (c p a : ℕ) (hc7 : 7 ≤ c) (hc29 : c ≤ 29) (hc : Odd c)
+    (hp : p.Prime) (hp7 : 7 ≤ p) (hpc : ¬ p ∣ c) (ha : 0 < a) :
+    ¬ (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2) := by
+  obtain ⟨k, rfl⟩ := hc
+  have hlo : 3 ≤ k := by omega
+  have hhi : k ≤ 14 := by omega
+  interval_cases k
+  · apply not_quartic_zero_of_empty_shortBernoulliPrimePowerCandidates 7 p a
+      (by decide) (by decide) hp hp7 hpc ha
+    simp only [shortBernoulliPrimePowerCandidates, coprimePrimePowerCandidates,
+      dominantPrimeCandidates, ← bernoulliTableValue_eq]
+    decide +kernel
+  · apply not_quartic_zero_of_empty_shortBernoulliPrimePowerCandidates 9 p a
+      (by decide) (by decide) hp hp7 hpc ha
+    simp only [shortBernoulliPrimePowerCandidates, coprimePrimePowerCandidates,
+      dominantPrimeCandidates, ← bernoulliTableValue_eq]
+    decide +kernel
+  · apply not_quartic_zero_of_empty_shortBernoulliPrimePowerCandidates 11 p a
+      (by decide) (by decide) hp hp7 hpc ha
+    simp only [shortBernoulliPrimePowerCandidates, coprimePrimePowerCandidates,
+      dominantPrimeCandidates, ← bernoulliTableValue_eq]
+    decide +kernel
+  · apply not_quartic_zero_of_empty_shortBernoulliPrimePowerCandidates 13 p a
+      (by decide) (by decide) hp hp7 hpc ha
+    simp only [shortBernoulliPrimePowerCandidates, coprimePrimePowerCandidates,
+      dominantPrimeCandidates, ← bernoulliTableValue_eq]
+    decide +kernel
+  · apply not_quartic_zero_coprime_of_refined_cofactor_certificate transfer 15 p a
+      (by decide) (by decide) hp hp7 hpc ha
+    intro q hq
+    have candidates : shortBernoulliPrimePowerCandidates 15 = {691} := by
+      simp only [shortBernoulliPrimePowerCandidates, coprimePrimePowerCandidates,
+        dominantPrimeCandidates, ← bernoulliTableValue_eq]
+      decide +kernel
+    rw [candidates] at hq
+    obtain rfl := mem_singleton.mp hq
+    exact Or.inl ⟨0, 2, by decide, by decide +kernel, by decide +kernel⟩
+  · apply not_quartic_zero_of_empty_shortBernoulliPrimePowerCandidates 17 p a
+      (by decide) (by decide) hp hp7 hpc ha
+    simp only [shortBernoulliPrimePowerCandidates, coprimePrimePowerCandidates,
+      dominantPrimeCandidates, ← bernoulliTableValue_eq]
+    decide +kernel
+  · apply not_quartic_zero_coprime_of_refined_cofactor_certificate transfer 19 p a
+      (by decide) (by decide) hp hp7 hpc ha
+    intro q hq
+    have candidates : shortBernoulliPrimePowerCandidates 19 = {3617} := by
+      simp only [shortBernoulliPrimePowerCandidates, coprimePrimePowerCandidates,
+        dominantPrimeCandidates, ← bernoulliTableValue_eq]
+      decide +kernel
+    rw [candidates] at hq
+    obtain rfl := mem_singleton.mp hq
+    exact Or.inl ⟨0, 2, by decide, by decide +kernel, by decide +kernel⟩
+  · apply not_quartic_zero_coprime_of_refined_cofactor_certificate transfer 21 p a
+      (by decide) (by decide) hp hp7 hpc ha
+    intro q hq
+    have candidates : shortBernoulliPrimePowerCandidates 21 = {43867} := by
+      simp only [shortBernoulliPrimePowerCandidates, coprimePrimePowerCandidates,
+        dominantPrimeCandidates, ← bernoulliTableValue_eq]
+      decide +kernel
+    rw [candidates] at hq
+    obtain rfl := mem_singleton.mp hq
+    exact Or.inl ⟨0, 1, by decide, by decide +kernel, by decide +kernel⟩
+  · exact not_quartic_zero_of_cofactor_23 transfer p a hp hp7 hpc ha
+  · exact not_quartic_zero_of_cofactor_25 transfer p a hp hp7 hpc ha
+  · exact not_quartic_zero_of_cofactor_27 transfer p a hp hp7 hpc ha
+  · exact not_quartic_zero_of_cofactor_29 transfer p a hp hp7 hpc ha
+
 end OMA.A284760

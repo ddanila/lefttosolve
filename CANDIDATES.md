@@ -488,6 +488,12 @@ for c = 15 and {283, 617} for c = 23. At c = 25 the exact
 refined list is {131, 593}. Both candidates have a period-four
 cofactor certificate, so Lean excludes every positive adjoining
 prime-power exponent at c = 25.
+The same method gives candidates {103, 2294797} at c = 27 and
+{657931} at c = 29, excluded by cycles of lengths three and two,
+respectively. The combined theorem excludes every odd cofactor
+7 ≤ c ≤ 29 adjoining a coprime prime power p^a with p ≥ 7 and
+a > 0. The remaining nonempty lists below c = 23 occur at
+c = 15, 19 and 21 and are each resolved by a cofactor cycle.
 
 The fixed-cofactor screen theorem packages this into a single
 obligation over prime divisors of the numerator of B_(c−3) above c.
