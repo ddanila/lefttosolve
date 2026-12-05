@@ -728,3 +728,46 @@ original by at least four replaced incidences. The two
 exchanges attain that minimum. Enumerating all ten balanced
 partitions up to swapping sides also confirmed that the
 original factor has no other best partition.
+
+### Exact test for a bounded-cost repair
+
+For a balanced partition \(P\), write \(c_P(F)\) for the cost of
+factor \(F\). At fixed \(P\), take any two factors of cost at
+most \(B\) and route their flows through the cheapest eligible
+channels. The difference of the two flows decomposes into
+integral cycles in the residual network of the starting flow.
+Perform the cycles of nonpositive cost first, followed by the
+positive-cost cycles. Each step is feasible because the cycles
+use only the changes prescribed by the target flow, in the
+prescribed direction. The total flow cost first falls and then
+rises, so it never exceeds the larger endpoint cost. The
+corresponding factor cost is at most the flow cost, since a
+routing may pay for a channel even when a free one is available.
+Thus every two factors at fixed \(P\) with cost at most \(B\)
+can be connected under that ceiling by residual-cycle changes.
+
+For two balanced partitions define
+\[
+w(P,Q)=\min_F \max\{c_P(F),c_Q(F)\}.
+\]
+Join \(P\) and \(Q\) whenever \(w(P,Q)\le B\). The diagonal
+\(w(P,P)\) is the lowest cost for \(P\). A path from \(P\) to a
+partition of diagonal value zero exists exactly when a repair
+can stay at or below cost \(B\), using arbitrary balanced
+repartitioning of a fixed factor and residual-cycle changes of
+a fixed partition. In one direction, each repartitioning step
+supplies a common factor. In the other, choose a common factor
+on each successive edge and connect it to the previous one
+while keeping the current partition fixed. The same argument
+connects any starting factor of cost at most \(B\) to the factor
+for the first edge, and at the end connects to a zero-cost
+factor.
+
+For six outside labels there are ten balanced partitions up
+to swapping sides. An exact screen enumerated all factors of
+each of 500 stub-shuffled completions with six outside labels
+and computed every entry of the threshold matrix. In every
+sample that had a zero-cost factor, each starting partition
+could reach a zero-cost partition using its own diagonal
+value as the ceiling. This tests a fixed ceiling. A repair can
+fall below that ceiling and rise again within it.

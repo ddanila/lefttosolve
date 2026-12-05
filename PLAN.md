@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, test whether equal-cost factor exchanges always connect a partition to a factor that can improve under repartitioning. Start with the graph on balanced partitions joined when they share a factor optimal at both, using exact factor enumeration for small instances.
+- Offline action: For MO 143656, look for a bounded-cost repair obstruction beyond the six-label screen. Use binary variables for incidence pairs at each core, exact layer-label counts, and two cost ceilings to test edges of the partition threshold graph on larger completions.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`
