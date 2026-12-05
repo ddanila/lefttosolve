@@ -844,3 +844,40 @@ entries use the layer-label notation above.
 Thus a single repartitioning step directly to a zero-cost
 factor under the starting ceiling is possible, but no
 destination one swap away has that property.
+
+### The direct repair distance is unbounded on connected completions
+
+Take \(r\) copies of the eight-label completion, with distinct
+labels in each. In the first-layer pair of core 0 in each copy,
+replace label 0 by label 0 of the next copy, cyclically. This
+preserves the occurrence counts and does not change any pair
+chosen in the displayed factor. Within each copy the selected
+pairs alone connect its eight labels, as is directly checked
+from the factor. The changed pairs connect consecutive copies,
+so the resulting completion is connected.
+
+Use the starting side in each copy. Core 1 in every copy
+still has all its incidences outside that side. There must be
+at least \(r\) monochromatic cores on the complement, hence at
+least \(r\) on each side by balance. The displayed factor in
+each copy attains cost \(2r\) globally and has cost zero for the
+union of the displayed destination sides, at swap distance
+\(2r\). Any feasible destination must move a label from the
+complement to the starting side at each core 1. Those label
+sets lie in distinct copies, so at least \(r\) swaps are needed
+to reach any feasible destination.
+
+There is also a constant-starting-cost example in the model
+with identical layer pairs. In the joined torus graph above,
+every feasible outside partition is a proper bipartition of
+the connected cubic graph, by the Hall deficiency formula.
+Starting with one block reversed, reaching either proper
+partition changes all \(4L^2\) labels of one block. The swap
+distance is exactly \(2L^2\). A shared factor attains the
+starting minimum cost two and has cost zero at that destination.
+To construct it, assign the three graph edges at each label to
+distinct layers, independently at each label. Each edge's core
+selects the two incidences prescribed at its endpoints. This
+uses every layer-label vertex exactly once. Its multigraph is
+the original graph, so its cost is exactly the number of
+monochromatic edges in either partition.

@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, test whether the minimum swap distance to a zero-cost destination sharing an optimal starting factor can grow. Start by combining copies of the verified two-swap example and check which constraints survive when components are joined.
+- Offline action: For MO 143656, return to extensions with three outside colors in the different-pairing model. Start from the incidence factor formulation and test how to reserve three disjoint covering matchings while leaving residual port degree at most three.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`
