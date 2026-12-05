@@ -41,7 +41,17 @@ in the accepted samples. Of 4,437 squares, 3,159 already had three
 colors, 343 required a component swap and 935 used a chord.
 
 [SquareFlow.lean](SquareFlow.lean) checks the finite signed residue
-calculation, the signed circulation from a closed trail, summation over
-edge-disjoint circulations, and the final integer combination. The remaining Lean work is to connect the cubic
-incidence data to the cycle components, formalize the color swap and
-chord construction, and assemble the target theorem.
+calculation and the lift from a pair of conservative mod-two edge
+assignments to the required bounded integer flow. It identifies the
+finite degree-two support components, takes a closed trail in each,
+and sums their signed unit circulations. It also checks the cubic
+incidence count and the outward sum at each vertex.
+
+The initial coloring can use this orientation machinery directly.
+Orient the odd support with a unit circulation, then compare each
+edge's unit-flow direction with its residue-one direction modulo four.
+At a vertex the two residue-one directions both enter or both leave,
+whereas the unit circulation has one entering and one leaving. The
+comparison therefore gives the two different odd-edge colors. The
+initial coloring, square recoloring, and final target theorem still
+need to be assembled in Lean.
