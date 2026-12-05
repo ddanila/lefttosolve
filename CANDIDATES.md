@@ -1191,6 +1191,16 @@ are 6263·7411² = 343,982,254,223 when 6263 divides the input and
 `generate_prime_range.py 7208 7393 OUTPUT --batch-size 1 --coverage-size 64 --exclude 7213`
 and check the packed replacement for 7213 at degree 7210.
 
+[PrimeBatch7591.lean](problems/a284760/PrimeBatch7591.lean)
+extends the screen through 7591. Every prime factor other than 6263
+must be at least 7603, excluding odd composites below 7603² = 57,805,609.
+For at least three prime factors the lower bounds are 362,036,529,167
+when 6263 divides the input and 439,496,045,227 otherwise. Reproduce
+the range with
+`generate_prime_range.py 7394 7591 OUTPUT --batch-size 1 --coverage-size 64 --exclude 7499 --exclude 7507 --exclude 7559`.
+Those three direct checks hit the 7 GiB cap. The packed Bernoulli
+certificates at degree three below each prime passed separately.
+
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with
