@@ -181,7 +181,10 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-No proof in progress. The Ready queue is empty, so screen the next lead.
+- **MO 141190 R1.H2 — prove clopen absorption away from the free marking.** Started: 2026-12-05 14:22 UTC. Box ends: 2026-12-06 14:22 UTC. Lean checks the cylinder homeomorphism and the direct-product normal-subgroup lemma. The band still needs a finite-coordinate clopen proof, a supply of separating finite simple quotients and the shrinking clopen sequence. [Notes](problems/mo-141190/README.md).
+
+- Offline action: Extend the checked cylinder homeomorphism to a clopen embedding by normally generating the intersection with the kernel from finitely many relators for a fixed finite quotient.
+- Offline inputs: `problems/mo-141190/Cylinder.lean`, `problems/mo-141190/README.md`, `.git/mo141190-stage/OMAStatements/S_mo_141190.lean`, `.git/mo141190-stage/OMAReductions/R_mo_141190_R1.lean`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first action whose declared files are present. If none are ready, it reports missing inputs for the first action. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.
 
