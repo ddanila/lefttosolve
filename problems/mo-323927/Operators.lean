@@ -109,8 +109,8 @@ private theorem x_eval (n m : ℕ) : rho (gen 1 ^ n * gen 0 ^ m) 1 = X 4 ^ n * X
       simp [Derivation.leibniz, Derivation.leibniz_pow, shift, nextV]
     simp [hz, pow_succ', mul_assoc]
 
-private theorem mul_us_pow (i : Fin 4) (n : ℕ) (u : U) :
-    rho (us i ^ n * u) 1 = X (i.castLE (by decide)) ^ n * rho u 1 := by
+private theorem mul_us_pow (i : Fin 4) (n : ℕ) (u : U) (v : V) :
+    rho (us i ^ n * u) v = X (i.castLE (by decide)) ^ n * rho u v := by
   rw [map_mul, map_pow, rho_v, ← map_pow, Module.End.mul_apply]
   rfl
 
@@ -384,6 +384,106 @@ private theorem evaluateAtOne_injective : Injective evaluateAtOne := by
   apply indep
   simpa only [M, Finsupp.linearCombination_apply, Finsupp.sum, Function.comp_apply,
     map_sum, map_smul] using huv
+
+private def translateH : V →ₐ[ℂ] V :=
+  aeval (fun i : Fin 6 => if i = 5 then X i + 23 else X i)
+
+private theorem x_on_last (n m : ℕ) :
+    rho (gen 1 ^ n * gen 0 ^ m) (X 3) = X 3 * (X 4 ^ n * (X 5 + 23)^m) := by
+  induction n with
+  | zero => simpa using h_on_last m
+  | succ n ih =>
+    rw [pow_succ', mul_assoc, map_mul, Module.End.mul_apply, ih, rho_n]
+    have hC : (C (23 : ℂ) : V) = 23 := map_natCast _ 23
+    have hz : shift (X 3 * (X 4 ^ n * (X 5 + 23)^m)) = 0 := by
+      rw [← hC]
+      simp [Derivation.leibniz, Derivation.leibniz_pow, shift, nextV]
+    change shift _ + X 4 * (X 3 * (X 4 ^ n * (X 5 + 23)^m)) = _
+    rw [hz, zero_add, pow_succ']
+    ring
+
+private theorem ordered_on_last (d : Fin 6 →₀ ℕ) :
+    rho (ordered d) (X 3) = X 3 * translateH (evaluateAtOne (ordered d)) := by
+  have he : evaluateAtOne (ordered d) =
+      X 0 ^ d 0 * (X 1 ^ d 1 * (X 2 ^ d 2 * (X 3 ^ d 3 * (X 4 ^ d 4 * X 5 ^ d 5)))) :=
+    ordered_evaluation _ _ _ _ _ _
+  rw [he]
+  simp only [ordered, mul_us_pow, x_on_last]
+  simp only [translateH, map_mul, map_pow, aeval_X]
+  norm_num [Fin.ext_iff, show (1 : Fin 4).castLE (by decide) = (1 : Fin 6) by decide,
+    show (2 : Fin 4).castLE (by decide) = (2 : Fin 6) by decide,
+    show (3 : Fin 4).castLE (by decide) = (3 : Fin 6) by decide]
+  ring
+
+private theorem on_last (z : U) :
+    rho z (X 3) = X 3 * translateH (evaluateAtOne z) := by
+  induction ordered_spans z using Submodule.span_induction with
+  | mem u hu =>
+    obtain ⟨d,rfl⟩ := hu
+    exact ordered_on_last d
+  | zero => simp
+  | add u v _ _ hu hv => simp [hu, hv, mul_add]
+  | smul a u _ hu => simp [hu]
+
+private theorem translate_of_commute (z : U) (hz : Commute (us 3) z) :
+    translateH (evaluateAtOne z) = evaluateAtOne z := by
+  have h := congrArg (fun t : U => rho t 1) hz.eq
+  simp only [map_mul, Module.End.mul_apply, rho_v] at h
+  change X 3 * evaluateAtOne z = rho z (X 3 * 1) at h
+  rw [mul_one, on_last] at h
+  exact (mul_left_cancel₀ (X_ne_zero 3) h).symm
+
+private theorem polynomial_of_period {R : Type*} [CommRing R] [IsDomain R] [CharZero R]
+    (p : Polynomial R) {t : R} (ht' : t ≠ 0) (h : Polynomial.taylor t p = p) :
+    p = Polynomial.C (p.coeff 0) := by
+  open Polynomial in
+  apply eq_C_of_natDegree_le_zero
+  by_contra! hn
+  let k := p.natDegree - 1
+  have hk : k + 1 = p.natDegree := by omega
+  let q := hasseDeriv k p
+  have hq : q.natDegree ≤ 1 := (natDegree_hasseDeriv_le p k).trans (by omega)
+  have he : q.eval t = q.coeff 0 := by
+    rw [← taylor_coeff, h]
+    simp [q, hasseDeriv_coeff]
+  have hlin : q = Polynomial.C (q.coeff 1) * Polynomial.X + Polynomial.C (q.coeff 0) :=
+    eq_X_add_C_of_degree_le_one (q.degree_le_natDegree.trans (by exact_mod_cast hq))
+  have hz : q.coeff 1 * t = 0 := by
+    conv at he => lhs; rw [hlin]
+    simpa using he
+  have h1 := (mul_eq_zero.mp hz).resolve_right ht'
+  have hc : (p.natDegree : R) * p.leadingCoeff = 0 := by
+    change (hasseDeriv k p).coeff 1 = 0 at h1
+    rw [hasseDeriv_coeff, add_comm 1 k, Nat.choose_succ_self_right, hk, coeff_natDegree] at h1
+    exact h1
+  exact (mul_ne_zero (Nat.cast_ne_zero.mpr (by omega)) (leadingCoeff_ne_zero.mpr (by
+    rintro rfl
+    simp at hn))) hc
+
+private theorem degreeH_of_translate (p : V) (hp : translateH p = p) :
+    p.degreeOf 5 = 0 := by
+  let e := finSuccEquiv' (5 : Fin 6)
+  let f := (optionEquivLeft ℂ (Fin 5)).toAlgHom.comp (rename e)
+  let T := (Polynomial.taylorAlgHom (23 : MvPolynomial (Fin 5) ℂ)).restrictScalars ℂ
+  have he : T.comp f = f.comp translateH := by
+    apply MvPolynomial.algHom_ext
+    intro i
+    by_cases hi : i = 5
+    · subst i
+      simp [T, f, e, translateH, finSuccEquiv'_at, Polynomial.taylor_apply]
+      exact (map_natCast f 23).symm
+    · cases h : e i with
+      | none => exact (hi ((finSuccEquiv'_eq_none (i := (5 : Fin 6)) (j := i)).mp h).symm).elim
+      | some j => simp [T, f, translateH, hi, h, Polynomial.taylor_apply]
+  have hper : Polynomial.taylor (23 : MvPolynomial (Fin 5) ℂ) (f p) = f p := by
+    change (T.comp f) p = _
+    rw [he, AlgHom.comp_apply, hp]
+  have hconst := polynomial_of_period (f p) (by norm_num : (23 : MvPolynomial (Fin 5) ℂ) ≠ 0) hper
+  have hd : (f p).natDegree = 0 := hconst ▸ Polynomial.natDegree_C _
+  change (optionEquivLeft ℂ (Fin 5) (rename e p)).natDegree = 0 at hd
+  rw [natDegree_optionEquivLeft, ← show e 5 = none from finSuccEquiv'_at 5,
+      degreeOf_rename_of_injective e.injective] at hd
+  exact hd
 
 end
 end MO323927.DirectModel
