@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 346482, try a route using continuity and dilation conjugation. Start by formalizing that any additive map vanishes on a homeomorphism fixing an open ball pointwise, then identify the remaining stable-homeomorphism input. For MO 143656, the next option is to turn the forced color choices in cyclic joins into three explicit covering matchings.
-- Offline inputs: `CANDIDATES.md`, `problems/mo-346482/SquareBridge.lean`, `problems/mo-143656/README.md`
+- Offline action: For MO 346482, the dilation proof now handles finite products of homeomorphisms fixing open sets. Look for an elementary way to approximate squares on compacts by such products or a formal source of the stable homeomorphism theorem. For MO 143656, the next option is to turn the forced color choices in cyclic joins into three explicit covering matchings.
+- Offline inputs: `CANDIDATES.md`, `problems/mo-346482/SquareBridge.lean`, `problems/mo-346482/Dilation.lean`, `problems/mo-143656/README.md`
