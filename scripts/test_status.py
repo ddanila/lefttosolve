@@ -34,6 +34,15 @@ class OfflineWorkTests(unittest.TestCase):
                 action='Read the pinned reduction.', inputs=['cache.lean'], missing=[], ready=True))
         self.assertFalse(status.offline_work(plan())['ready'])
 
+    def test_standing_fallback_is_checked_even_when_active_action_is_ready(self):
+        active = '- Offline action: Check the active proof.\n- Offline inputs: `active.lean`'
+        fallback = '\n## Offline fallback\n\n- Offline action: Screen leads.\n- Offline inputs: `leads.md`'
+        with TemporaryDirectory() as directory, patch.object(status, 'ROOT', Path(directory)):
+            (Path(directory) / 'active.lean').touch()
+            text = plan(active) + fallback
+            self.assertTrue(status.offline_work(text)['ready'])
+            self.assertEqual(status.offline_work(text, ('Offline fallback',))['missing'], ['leads.md'])
+
     def test_selects_first_ready_action_without_borrowing_another_actions_inputs(self):
         text = plan("- Offline action: Unspecified inputs.\n"
                     "- Offline action: Read the pinned reduction.\n- Offline inputs: `cache.lean`\n"

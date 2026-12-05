@@ -139,7 +139,10 @@ def post(request):
                       '--data-binary', f'@{request}', f'{SITE}/api/submit', timeout=32)
         text, _, code = result.stdout.rpartition('\n')
         if result.returncode == 0 and code == '200':
-            answer = json.loads(text)
+            try:
+                answer = json.loads(text)
+            except json.JSONDecodeError:
+                answer = None
             if (isinstance(answer, dict) and answer.get('ok') is True
                     and answer.get('mode') in ('live', 'shadow')
                     and all(isinstance(answer.get(key, []), list)

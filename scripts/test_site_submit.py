@@ -117,17 +117,19 @@ class Post(unittest.TestCase):
             curl.assert_called_once()
 
     def test_retry_after_on_other_failure_defers_posts(self):
-        def forbidden(*args, **kwargs):
-            headers = Path(args[args.index('--dump-header') + 1])
-            headers.write_text('HTTP/2 403 Forbidden\nRetry-After: 600\n\n')
-            return subprocess.CompletedProcess([], 0, 'Forbidden\n403')
+        for code, body in [('403', 'Forbidden'), ('200', 'not json')]:
+            def unusable(*args, **kwargs):
+                headers = Path(args[args.index('--dump-header') + 1])
+                headers.write_text(f'HTTP/2 {code}\nRetry-After: 600\nX-Request-ID: site-123\n\n')
+                return subprocess.CompletedProcess([], 0, f'{body}\n{code}')
 
-        with tempfile.TemporaryDirectory() as folder, patch('site_submit.PENDING', Path(folder)), \
-                patch('site_submit.curl', side_effect=forbidden):
-            answer, _ = site_submit.post(Path(folder)/'body.json')
-            self.assertIsNone(answer)
-            at = dt.datetime.now(dt.timezone.utc) + dt.timedelta(seconds=590)
-            self.assertIsNotNone(site_submit.site_post_cooldown(at))
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as folder, \
+                    patch('site_submit.PENDING', Path(folder)), patch('site_submit.curl', side_effect=unusable):
+                answer, detail = site_submit.post(Path(folder)/'body.json')
+                self.assertIsNone(answer)
+                self.assertIn('x-request-id: site-123', detail)
+                at = dt.datetime.now(dt.timezone.utc) + dt.timedelta(seconds=590)
+                self.assertIsNotNone(site_submit.site_post_cooldown(at))
 
     def test_busy_sender_defers_without_recording_an_attempt(self):
         with tempfile.TemporaryDirectory() as folder:

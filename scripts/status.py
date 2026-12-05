@@ -279,9 +279,9 @@ def section(text, title):
     return match.group(1) if match else ''
 
 
-def offline_work(text):
+def offline_work(text, sections=('In progress', 'Offline fallback')):
     """Report the next independent task and check its declared local inputs."""
-    body = section(text, 'In progress') + '\n' + section(text, 'Offline fallback')
+    body = '\n'.join(section(text, title) for title in sections)
     first = None
     for entry in re.split(r'(?=^- Offline action: )', body, flags=re.M):
         action = re.match(r'^- Offline action: (.+)$', entry, re.M)
@@ -558,7 +558,8 @@ def plan_actions(at):
                             f'{path} (blob {blob}) at {retry_at:%Y-%m-%d %H:%M} UTC')
             else:
                 site.append(f'SITE {attempt}: verify @{record["handle"]} receipt for {path} (blob {blob}). '
-                            f'With the submission ID, run site_submit.py --verify-attempt {attempt} SUBMISSION')
+                            f'Run site_submit.py --verify-receipt {attempt} NUMBER or '
+                            f'site_submit.py --verify-attempt {attempt} SUBMISSION')
     return (site + unfiled_actions(text, pending_paths, site_post_cooldown(at), at=at)
             + staged_actions(text, pending_paths)
             + box_actions(text, at) + parked_actions(text) + unboxed_actions(text, recent_work()))
@@ -939,8 +940,8 @@ def queue_cooldown():
     return None
 
 
-def local_snapshot(at, actions, deferred, work):
-    return dict(do_now=actions, deferred_filings=deferred, offline_work=work,
+def local_snapshot(at, actions, deferred, work, fallback):
+    return dict(do_now=actions, deferred_filings=deferred, offline_work=work, offline_fallback=fallback,
                 watchers=watcher_statuses(at), queue_cooldown=queue_cooldown(),
                 site_post_retry_utc=site_post_cooldown(at))
 
@@ -1033,12 +1034,19 @@ if __name__ == '__main__':
     if not options.json:
         for action in actions + deferred:
             print(f'LOCAL CHECK: {action}', flush=True)
-    work = offline_work(PLAN.read_text() if PLAN.exists() else '')
+    plan = PLAN.read_text() if PLAN.exists() else ''
+    work = offline_work(plan)
+    fallback = offline_work(plan, ('Offline fallback',))
     if not options.json:
         show_offline_work(work)
+        if not fallback['ready']:
+            if fallback['missing']:
+                print('OFFLINE FALLBACK: missing local inputs: ' + ', '.join(fallback['missing']))
+            else:
+                print('OFFLINE FALLBACK: record an independent action and its local inputs in PLAN.md')
         sys.stdout.flush()
     if options.local_only:
-        local = local_snapshot(at, actions, deferred, work)
+        local = local_snapshot(at, actions, deferred, work, fallback)
         if options.json:
             print(json.dumps(local, indent=2))
         else:
@@ -1050,7 +1058,7 @@ if __name__ == '__main__':
 
     result, queue_error = bounded_collect(options.queue_timeout)
     if result is None:
-        local = local_snapshot(at, actions, deferred, work)
+        local = local_snapshot(at, actions, deferred, work, fallback)
         local.update(open_reachable=False, queue_timed_out=queue_error == 'timed out', queue_error=queue_error)
         if options.json:
             print(json.dumps(local, indent=2))
@@ -1060,7 +1068,7 @@ if __name__ == '__main__':
             show_background(local['watchers'])
         sys.exit(3 if actions else 2)
 
-    result.update(offline_work=work, queue_cooldown=queue_cooldown(), site_post_retry_utc=site_post_cooldown(at))
+    result.update(offline_work=work, offline_fallback=fallback, queue_cooldown=queue_cooldown(), site_post_retry_utc=site_post_cooldown(at))
     if options.json:
         print(json.dumps(result, indent=2))
     else:
