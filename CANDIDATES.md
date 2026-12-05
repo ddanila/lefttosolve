@@ -284,8 +284,11 @@ power sums reproduced the shortened formula in 144 cases. For the
 surviving 6263 class, imposing k ≡ −3 mod 6263² gives least
 representative 129011580838 modulo 6263²·6262. Its scaled residue
 modulo 6263⁵ is 4847·6263⁴, and two forward shifts by that modulus
-give the same result. A general proof that this shift preserves the
-correction is still needed for an exclusion at a squared 6263 factor.
+give the same result. Lean now verifies the period p²(p−1) for the scaled correction when
+the prime square test passes, and it verifies the reduction to the
+least representative. The two modular sums at the 6263 representative
+were separately evaluated by the Lean kernel. Their connection to the
+exact squared-factor exclusion is the remaining proof step.
 
 For a faster check of all exponent classes at a fixed p, take a primitive
 root g mod p and let ω = g^(2p) mod p². Enumerate x = g^i mod p for

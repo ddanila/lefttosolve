@@ -1985,6 +1985,286 @@ theorem semiprime_reduced_exponent_left (p q : ℕ) (hp : 5 ≤ p) (hq : 1 ≤ q
   change (p * q - 3) % (p * m) = p * r - 3
   rw [he, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
 
+private theorem prime_fourth_unit_shift (p i : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hi : i ∈ Ico 1 p) :
+    let R := ZMod (p ^ 4)
+    (i : R) ^ (p ^ 2 * (p - 1)) = 1 + (p : R) ^ 2 * ((i : R) ^ (p - 1) - 1) := by
+  let R := ZMod (p ^ 4)
+  have hprime : p.Prime := Fact.out
+  have hp0 : (p : R) ^ 4 = 0 := by
+    change (p : ZMod (p ^ 4)) ^ 4 = 0
+    rw [← Nat.cast_pow, ZMod.natCast_self]
+  have hcop (b : ℕ) (hb : 0 < b) (hb' : b ≤ 3) : (p ^ 2).Coprime b :=
+    ((hprime.coprime_iff_not_dvd).mpr fun h => by have := Nat.le_of_dvd hb h; omega).pow_left 2
+  have hchoose2 : p ^ 2 ∣ (p ^ 2).choose 2 := by
+    apply (hcop 2 (by decide) (by decide)).dvd_of_dvd_mul_right
+    rw [Nat.choose_succ_right_eq (p ^ 2) 1, Nat.choose_one_right]
+    exact dvd_mul_right _ _
+  have hchoose3 : p ^ 2 ∣ (p ^ 2).choose 3 := by
+    apply (hcop 3 (by decide) (by decide)).dvd_of_dvd_mul_right
+    rw [Nat.choose_succ_right_eq (p ^ 2) 2]
+    exact dvd_mul_of_dvd_left hchoose2 _
+  have hne : (i : ZMod p) ≠ 0 := by
+    intro h
+    have hh := Nat.le_of_dvd (mem_Ico.mp hi).1 ((ZMod.natCast_eq_zero_iff _ _).mp h)
+    exact (not_le_of_gt (mem_Ico.mp hi).2) hh
+  have hpd : (p : ℤ) ∣ (i : ℤ) ^ (p - 1) - 1 := by
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
+    change Int.castRingHom (ZMod p) _ = 0
+    simp only [map_sub, map_pow, map_one, map_natCast, sub_eq_zero]
+    exact ZMod.pow_card_sub_one_eq_one hne
+  obtain ⟨z, hz⟩ := hpd
+  have hv := congrArg (Int.castRingHom R) hz
+  simp only [map_sub, map_pow, map_one, map_mul, map_natCast] at hv
+  let d := (i : R) ^ (p - 1) - 1
+  have hdz : d = (p : R) * (z : R) := hv
+  have hd4 : d ^ 4 = 0 := by rw [hdz, mul_pow, hp0, zero_mul]
+  have hc2 : d ^ 2 * ((p ^ 2).choose 2 : R) = 0 := by
+    obtain ⟨c, hc⟩ := hchoose2
+    rw [hdz, hc, Nat.cast_mul, Nat.cast_pow, mul_pow]
+    linear_combination (z : R) ^ 2 * (c : R) * hp0
+  have hc3 : d ^ 3 * ((p ^ 2).choose 3 : R) = 0 := by
+    obtain ⟨c, hc⟩ := hchoose3
+    rw [hdz, hc, Nat.cast_mul, Nat.cast_pow, mul_pow]
+    linear_combination (p : R) * (z : R) ^ 3 * (c : R) * hp0
+  have hb : (d + 1) ^ (p ^ 2) = 1 + (p : R) ^ 2 * d := by
+    rw [← one_mul ((d + 1) ^ (p ^ 2))]
+    rw [mul_add_pow_truncated d 1 1 (l := 4) (by nlinarith) (by simpa only [one_mul])]
+    simp only [sum_range_succ, range_zero, sum_empty, one_pow, pow_zero, pow_one,
+      Nat.choose_zero_right, Nat.choose_one_right, Nat.cast_one, Nat.cast_pow, one_mul, mul_one,
+      zero_add, hc2, hc3, add_zero]
+    ring
+  change (i : R) ^ (p ^ 2 * (p - 1)) = 1 + (p : R) ^ 2 * d
+  rw [pow_mul', ← hb]
+  congr 1
+  dsimp [d]
+  ring
+
+/-- Once a prime moment passes the square test, its residue modulo p⁴
+is invariant under every forward shift by p²(p−1). -/
+theorem prime_fourth_moment_add_period (p k j : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hk : 2 ≤ k) (hkp : ¬ p ∣ k) (hdiv : ¬ p - 1 ∣ k)
+    (hd : (p : ℤ) ^ 2 ∣ rangeMoment ℤ p k) :
+    rangeMoment (ZMod (p ^ 4)) p (k + j * (p ^ 2 * (p - 1))) =
+      rangeMoment (ZMod (p ^ 4)) p k := by
+  by_cases hj : j = 0
+  · simp [hj]
+  let R := ZMod (p ^ 4)
+  have hprime : p.Prime := Fact.out
+  have hp0 : (p : R) ^ 4 = 0 := by
+    change (p : ZMod (p ^ 4)) ^ 4 = 0
+    rw [← Nat.cast_pow, ZMod.natCast_self]
+  have hshift : (p : ℤ) ^ 2 ∣ rangeMoment ℤ p (k + (p - 1)) := by
+    simpa using prime_square_dvd_moment_add_period p k 1 hp hk hkp hdiv hd
+  have hvanish (i : ℕ) (h : (p : ℤ) ^ 2 ∣ rangeMoment ℤ p i) :
+      (p : R) ^ 2 * rangeMoment R p i = 0 := by
+    obtain ⟨z, hz⟩ := h
+    have hh := congrArg (Int.castRingHom R) hz
+    simp only [map_rangeMoment, map_mul, map_pow, map_natCast] at hh
+    rw [hh]
+    linear_combination (z : R) * hp0
+  have hterm (i : ℕ) (hi : i ∈ Ico 1 p) :
+      (i : R) ^ (k + j * (p ^ 2 * (p - 1))) =
+        (i : R) ^ k + ((j : R) * (p : R) ^ 2) *
+          ((i : R) ^ (k + (p - 1)) - (i : R) ^ k) := by
+    let d := (p : R) ^ 2 * ((i : R) ^ (p - 1) - 1)
+    have hd2 : d ^ 2 = 0 := by
+      dsimp [d]
+      rw [mul_pow, ← pow_mul, hp0, zero_mul]
+    have hb : (1 + d) ^ j = 1 + (j : R) * d := by
+      rw [add_comm 1 d, ← one_mul ((d + 1) ^ j)]
+      rw [mul_add_pow_truncated d 1 1 (l := 2) (by omega) (by simpa only [one_mul])]
+      simp only [sum_range_succ, range_zero, sum_empty, one_pow, pow_zero, pow_one,
+        Nat.choose_zero_right, Nat.choose_one_right, Nat.cast_one, one_mul, mul_one, zero_add]
+      ring
+    rw [pow_add _ k, pow_mul', prime_fourth_unit_shift p i hp hi]
+    change (i : R) ^ k * (1 + d) ^ j = _
+    rw [hb, pow_add (i : R) k]
+    dsimp [d]
+    ring
+  rw [← powerSum_eq_rangeMoment hprime.pos (by omega : k + j * (p ^ 2 * (p - 1)) ≠ 0)]
+  unfold powerSum
+  change (∑ i ∈ Ico 1 p, (i : R) ^ (k + j * (p ^ 2 * (p - 1)))) = _
+  rw [sum_congr rfl hterm]
+  simp only [sum_add_distrib, ← mul_sum, sum_sub_distrib, mul_sub]
+  rw [show (∑ i ∈ Ico 1 p, (i : R) ^ k) = rangeMoment R p k from
+      powerSum_eq_rangeMoment hprime.pos (by omega),
+    show (∑ i ∈ Ico 1 p, (i : R) ^ (k + (p - 1))) = rangeMoment R p (k + (p - 1)) from
+      powerSum_eq_rangeMoment hprime.pos (by omega),
+    mul_assoc, mul_assoc, hvanish _ hshift, hvanish _ hd]
+  ring
+
+private theorem prime_square_moment_add_totient_mul (p k j : ℕ) [Fact p.Prime]
+    (hk : k ≠ 0) :
+    rangeMoment (ZMod (p ^ 2)) p (k + j * (p * (p - 1))) =
+      rangeMoment (ZMod (p ^ 2)) p k := by
+  let R := ZMod (p ^ 2)
+  have hp : p.Prime := Fact.out
+  have ht : (p ^ 2).totient = p * (p - 1) := by
+    rw [show (2 : ℕ) = 1 + 1 by decide, Nat.totient_prime_pow_succ hp 1, pow_one]
+  rw [← powerSum_eq_rangeMoment hp.pos (by omega : k + j * (p * (p - 1)) ≠ 0),
+    ← powerSum_eq_rangeMoment hp.pos hk]
+  unfold powerSum
+  apply sum_congr rfl
+  intro i hi
+  have hndvd : ¬ p ∣ i := fun h =>
+    (not_lt_of_ge (Nat.le_of_dvd (mem_Ico.mp hi).1 h)) (mem_Ico.mp hi).2
+  have hcop := (hp.coprime_iff_not_dvd.mpr hndvd).symm
+  obtain ⟨u, hu⟩ : IsUnit (i : R) :=
+    (ZMod.isUnit_iff_coprime _ _).mpr (hcop.pow_right 2)
+  have hpow := congrArg Units.val (ZMod.pow_totient u)
+  change (↑u : R) ^ (p ^ 2).totient = 1 at hpow
+  rw [hu, ht] at hpow
+  rw [pow_add, pow_mul', hpow, one_pow, mul_one]
+
+private theorem scaled_moment_congr (p a b k l : ℕ)
+    (h : rangeMoment (ZMod (p ^ b)) p k = rangeMoment (ZMod (p ^ b)) p l) :
+    (p : ZMod (p ^ (a + b))) ^ a * rangeMoment (ZMod (p ^ (a + b))) p k =
+      (p : ZMod (p ^ (a + b))) ^ a * rangeMoment (ZMod (p ^ (a + b))) p l := by
+  let R := ZMod (p ^ (a + b))
+  have hd : (p : ℤ) ^ b ∣ rangeMoment ℤ p k - rangeMoment ℤ p l := by
+    rw [← Nat.cast_pow]
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
+    change Int.castRingHom (ZMod (p ^ b)) _ = 0
+    simp only [map_sub, map_rangeMoment, h, sub_self]
+  obtain ⟨z, hz⟩ := hd
+  have hh := congrArg (Int.castRingHom R) hz
+  simp only [map_sub, map_rangeMoment, map_mul, map_pow, map_natCast] at hh
+  have hp0 : (p : R) ^ (a + b) = 0 := by
+    change (p : ZMod (p ^ (a + b))) ^ (a + b) = 0
+    rw [← Nat.cast_pow, ZMod.natCast_self]
+  change (p : R) ^ a * rangeMoment R p k = (p : R) ^ a * rangeMoment R p l
+  rw [pow_add] at hp0
+  linear_combination (p : R) ^ a * hh + (z : R) * hp0
+
+/-- The scaled repeated-prime correction has period p²(p−1) once
+the prime-level square test passes. -/
+theorem square_prime_moment_mod_fifth_add_period (p k j : ℕ) [Fact p.Prime]
+    (hp : 7 ≤ p) (hk : 6 ≤ k) (he : Even k) (hkp : ¬ p ∣ k) (hdiv : ¬ p - 1 ∣ k)
+    (hd : (p : ℤ) ^ 2 ∣ rangeMoment ℤ p k) :
+    let R := ZMod (p ^ 5)
+    6 * rangeMoment R (p ^ 2) (k + j * (p ^ 2 * (p - 1))) =
+      6 * rangeMoment R (p ^ 2) k := by
+  let R := ZMod (p ^ 5)
+  let t := j * (p ^ 2 * (p - 1))
+  have hp' : p.Prime := Fact.out
+  have hpred_even : Even (p - 1) := by
+    obtain ⟨u, hu⟩ := hp'.odd_of_ne_two (by omega)
+    exact ⟨u, by omega⟩
+  have ht_even : Even t := by
+    change Even (j * (p ^ 2 * (p - 1)))
+    rw [← Nat.mul_assoc]
+    exact hpred_even.mul_left (j * p ^ 2)
+  have hlarge := square_prime_moment_mod_fifth p (k + t) hp (by omega) (he.add ht_even)
+  have hsmall := square_prime_moment_mod_fifth p k hp hk he
+  have htop := scaled_moment_congr p 1 4 (k + t) k
+    (prime_fourth_moment_add_period p k j (by omega) (by omega) hkp hdiv hd)
+  have hlowmod := prime_square_moment_add_totient_mul p (k - 2) (j * p) (by omega)
+  rw [Nat.mul_assoc j, ← Nat.mul_assoc p, ← pow_two] at hlowmod
+  change rangeMoment (ZMod (p ^ 2)) p (k - 2 + t) =
+    rangeMoment (ZMod (p ^ 2)) p (k - 2) at hlowmod
+  rw [show k - 2 + t = k + t - 2 by omega] at hlowmod
+  have hlow := scaled_moment_congr p 3 2 (k + t - 2) (k - 2) hlowmod
+  have ht2 : (t : R) * (p : R) ^ 3 = 0 := by
+    have hz : (p : R) ^ 5 = 0 := by
+      change (p : ZMod (p ^ 5)) ^ 5 = 0
+      rw [← Nat.cast_pow, ZMod.natCast_self]
+    change ((j * (p ^ 2 * (p - 1)) : ℕ) : R) * (p : R) ^ 3 = 0
+    rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_pow]
+    linear_combination (j : R) * (↑(p - 1) : R) * hz
+  change (6 : R) * rangeMoment R (p ^ 2) (k + t) = 6 * rangeMoment R (p ^ 2) k
+  change (6 : R) * rangeMoment R (p ^ 2) (k + t) = _ at hlarge
+  change (6 : R) * rangeMoment R (p ^ 2) k = _ at hsmall
+  rw [hlarge, hsmall, show k + t - 1 = k - 1 + t by omega, Nat.cast_add, Nat.cast_add]
+  simp only [pow_one] at htop
+  linear_combination 6 * htop +
+    (k : R) * (↑(k - 1) : R) * ((p : R) ^ 2 - 1) * hlow +
+    ((k : R) + (↑(k - 1) : R) + (t : R)) * ((p : R) ^ 2 - 1) *
+      rangeMoment R p (k + t - 2) * ht2
+
+/-- The fifth-power correction can be evaluated at the least representative
+once the prime-level square test passes. -/
+theorem square_prime_moment_mod_fifth_at_residue (p k : ℕ) [Fact p.Prime]
+    (hp : 7 ≤ p) (hmin : 6 ≤ k % (p ^ 2 * (p - 1)))
+    (he : Even (k % (p ^ 2 * (p - 1)))) (hkp : ¬ p ∣ k) (hdiv : ¬ p - 1 ∣ k)
+    (hd : (p : ℤ) ^ 2 ∣ rangeMoment ℤ p k) :
+    let R := ZMod (p ^ 5)
+    6 * rangeMoment R (p ^ 2) k =
+      6 * rangeMoment R (p ^ 2) (k % (p ^ 2 * (p - 1))) := by
+  let m := p ^ 2 * (p - 1)
+  let r := k % m
+  have hp' : p.Prime := Fact.out
+  change 6 ≤ r at hmin
+  have hmk : r + k / m * m = k := by
+    simpa only [Nat.mul_comm (k / m) m] using Nat.mod_add_div k m
+  have hrp : ¬ p ∣ r := by
+    intro h
+    apply hkp
+    rw [← hmk]
+    exact Nat.dvd_add h (dvd_mul_of_dvd_right
+      (dvd_mul_of_dvd_left (dvd_pow_self p (by decide : (2 : ℕ) ≠ 0)) _) _)
+  have hrpred : ¬ p - 1 ∣ r := by
+    intro h
+    apply hdiv
+    rw [← hmk]
+    exact Nat.dvd_add h (dvd_mul_of_dvd_right (dvd_mul_left (p - 1) _) _)
+  have htot : (p ^ 2).totient = p * (p - 1) := by
+    rw [show (2 : ℕ) = 1 + 1 by decide, Nat.totient_prime_pow_succ hp' 1, pow_one]
+  have hmods : (p ^ 2).totient ∣ m := by
+    rw [htot]
+    exact ⟨p, by dsimp [m]; ring⟩
+  have hk : k ≠ 0 := by
+    intro h
+    simp [r, h] at hmin
+  have hdr := (prime_pow_test_mod_totient p 2 k hk).mp hd
+  have hdr' : (p : ℤ) ^ 2 ∣ rangeMoment ℤ p r := by
+    apply (prime_pow_test_mod_totient p 2 r (by omega)).mpr
+    simpa only [r, Nat.mod_mod_of_dvd k hmods] using hdr
+  have hh := square_prime_moment_mod_fifth_add_period p r (k / m) hp hmin he hrp hrpred hdr'
+  change (6 : ZMod (p ^ 5)) * rangeMoment (ZMod (p ^ 5)) (p ^ 2) (r + k / m * m) = _ at hh
+  rwa [hmk] at hh
+
+/-- A nonzero fifth-power residue excludes an exact squared prime factor
+with the same exponent class. -/
+theorem not_quartic_zero_of_square_prime_fifth_residue (n p t : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hp : 7 ≤ p) (ht : 0 < t)
+    (hfactor : n = p ^ 2 * t) (htp : t.Coprime p)
+    (hmin : 6 ≤ (n - 3) % (p ^ 2 * (p - 1)))
+    (he : Even ((n - 3) % (p ^ 2 * (p - 1))))
+    (hres : (6 : ZMod (p ^ 5)) *
+      rangeMoment (ZMod (p ^ 5)) (p ^ 2) ((n - 3) % (p ^ 2 * (p - 1))) ≠ 0) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  intro hd
+  have hp' : p.Prime := Fact.out
+  have hpn : p ∣ n := hfactor ▸ dvd_mul_of_dvd_left (dvd_pow_self p (by decide : (2 : ℕ) ≠ 0)) t
+  have hcube := ((prime_obstructions_of_quartic_zero n (by omega) ho hd).2 p hp' hpn).2
+  have hs := (pow_dvd_pow (p : ℤ) (by decide : 2 ≤ 3)).trans hcube
+  have hkp : ¬ p ∣ n - 3 := by
+    intro h
+    have hh := Nat.dvd_sub hpn h
+    rw [show n - (n - 3) = 3 by omega] at hh
+    have := Nat.le_of_dvd (by decide : 0 < 3) hh
+    omega
+  have hdiv : ¬ p - 1 ∣ n - 3 := by
+    intro h
+    have hd' := (pow_dvd_pow (p : ℤ) (by decide : 1 ≤ 2)).trans hs
+    rw [pow_one] at hd'
+    have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr hd'
+    change Int.castRingHom (ZMod p) (rangeMoment ℤ p (n - 3)) = 0 at hz
+    rw [map_rangeMoment, rangeMoment_prime p (n - 3) (by omega), if_pos h, neg_eq_zero] at hz
+    exact one_ne_zero hz
+  have hx := primePower_cube_dvd_of_quartic_zero n p 1 t hn ho (by omega) ht hfactor htp hd
+  rw [← pow_mul] at hx
+  have h5 := (pow_dvd_pow (p : ℤ) (by decide : 5 ≤ (1 + 1) * 3)).trans hx
+  rw [← Nat.cast_pow] at h5
+  have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ (p ^ 5)).mpr h5
+  change Int.castRingHom (ZMod (p ^ 5)) (rangeMoment ℤ (p ^ 2) (n - 3)) = 0 at hz
+  rw [map_rangeMoment] at hz
+  have hshift := square_prime_moment_mod_fifth_at_residue p (n - 3) hp hmin he hkp hdiv hs
+  dsimp only at hshift
+  rw [hz, mul_zero] at hshift
+  exact hres hshift.symm
+
 /-- A common period for the reduced prime-cube tests on a chosen set of primes. -/
 def primeCubePeriod (primes : Finset ℕ) : ℕ :=
   primes.lcm fun p => p * (p - 1)
