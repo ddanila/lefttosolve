@@ -702,7 +702,7 @@ def verify_quarter_obstruction(triples, record):
 
 def verify_pruned_profiles(pattern, enumerator, enumeration_timeout=None, max_exceptions=None,
                            shards=1, memoize=False, symmetry=False, root_charges=None,
-                           shard_index=None):
+                           shard_index=None, second_shard=None):
     triples = list(zip(*(map(int, coordinate) for coordinate in pattern.split())))
     names, verify = quarter_obstruction_checker(triples)
     certified_roots = []
@@ -714,6 +714,8 @@ def verify_pruned_profiles(pattern, enumerator, enumeration_timeout=None, max_ex
         command = [str(enumerator.resolve())]
         if shards != 1:
             command.extend(['--shard', str(shard), str(shards)])
+        if second_shard is not None:
+            command.extend(['--second-shard', *map(str, second_shard)])
         if memoize:
             command.append('--memo')
         if symmetry:
@@ -765,6 +767,8 @@ def main():
                         help='parallel root shards for the pruned profile checker')
     parser.add_argument('--profile-shard-index', type=int,
                         help='verify one zero-based shard of the declared count')
+    parser.add_argument('--profile-second-shard', type=int, nargs=2, metavar=('INDEX', 'COUNT'),
+                        help='verify one partition of the second-core choices in a selected root shard')
     parser.add_argument('--profile-memo', action='store_true',
                         help='cache quarter-certified subtrees within each enumerator shard')
     parser.add_argument('--profile-symmetry', action='store_true',
@@ -800,6 +804,10 @@ def main():
     args = parser.parse_args()
     if args.profile_shard_index is not None and not args.verify_pruned_profiles:
         parser.error('--profile-shard-index requires --verify-pruned-profiles')
+    if args.profile_second_shard is not None:
+        index, count = args.profile_second_shard
+        if args.profile_shard_index is None or not 0 <= index < count:
+            parser.error('--profile-second-shard requires a selected root shard and 0 <= INDEX < COUNT')
     if args.profile_root_charges and not args.verify_pruned_profiles:
         parser.error('--profile-root-charges requires --verify-pruned-profiles')
     if args.verify_anchor_example:
@@ -818,7 +826,8 @@ def main():
                                                   memoize=args.profile_memo,
                                                   symmetry=args.profile_symmetry,
                                                   root_charges=root_charges.pop(pattern, None),
-                                                  shard_index=args.profile_shard_index), flush=True)
+                                                  shard_index=args.profile_shard_index,
+                                                  second_shard=args.profile_second_shard), flush=True)
         if root_charges:
             parser.error('the stream did not contain every root-charge pattern')
         return

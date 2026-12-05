@@ -115,7 +115,8 @@ std::vector<LabelMap> root_maps(const Rows& rows, const LabelNames& names, unsig
     return result;
 }
 
-bool enumerate(const Rows& rows, unsigned shard, unsigned shards, bool memoize, bool symmetry, const std::unordered_set<Mask>& covered_roots) {
+bool enumerate(const Rows& rows, unsigned shard, unsigned shards, unsigned second_shard, unsigned second_shards,
+               bool memoize, bool symmetry, const std::unordered_set<Mask>& covered_roots) {
     LabelNames names{};
     std::array<std::vector<Mask>, 3> layers;
     unsigned next = 0;
@@ -240,6 +241,8 @@ bool enumerate(const Rows& rows, unsigned shard, unsigned shards, bool memoize, 
         Mask one = remaining_low | remaining_high;
         Mask three = remaining_low & remaining_high;
         if (!one) {
+            if (chosen.size() < 2 && second_shard != 0)
+                return;
             for (unsigned loss : losses)
                 if (within_budgets(loss))
                     return;
@@ -278,7 +281,8 @@ bool enumerate(const Rows& rows, unsigned shard, unsigned shards, bool memoize, 
             }
         }
         unsigned anchor = __builtin_ctz(one);
-        bool cacheable = memoize && !chosen.empty();
+        // At depth one this shard may cover only some of the continuations.
+        bool cacheable = memoize && !chosen.empty() && (second_shards == 1 || chosen.size() > 1);
         SearchState state;
         if (cacheable) {
             state = {remaining_low, remaining_high, anchor == previous_anchor ? previous_type : 0, losses};
@@ -297,6 +301,8 @@ bool enumerate(const Rows& rows, unsigned shard, unsigned shards, bool memoize, 
         for (std::size_t i : anchored[anchor]) {
             if (chosen.empty() && (position++ % shards != shard || !root_representative[i]
                                    || covered_roots.count(types[i].labels)))
+                continue;
+            if (chosen.size() == 1 && position++ % second_shards != second_shard)
                 continue;
             const auto& type = types[i];
             Mask marked = type.labels;
@@ -327,7 +333,7 @@ bool enumerate(const Rows& rows, unsigned shard, unsigned shards, bool memoize, 
 }
 
 int main(int argc, char** argv) {
-    unsigned shard = 0, shards = 1;
+    unsigned shard = 0, shards = 1, second_shard = 0, second_shards = 1;
     auto parse = [](std::string_view text, unsigned& result) {
         auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), result);
         return error == std::errc{} && end == text.data() + text.size();
@@ -345,9 +351,15 @@ int main(int argc, char** argv) {
     bool memoize = argc > 1 && std::string_view(argv[argc-1]) == "--memo";
     if (memoize)
         --argc;
+    if (argc >= 4 && std::string_view(argv[argc-3]) == "--second-shard") {
+        if (!parse(argv[argc-2], second_shard) || !parse(argv[argc-1], second_shards)
+            || second_shard >= second_shards)
+            return 2;
+        argc -= 3;
+    }
     if (argc != 1 && (argc != 4 || std::string_view(argv[1]) != "--shard"
                      || !parse(argv[2], shard) || !parse(argv[3], shards) || shard >= shards)) {
-        std::cerr << "usage: enumerate-quarter-obstructions [--shard INDEX COUNT] [--memo] [--symmetry] [--covered-root MASK]...\n";
+        std::cerr << "usage: enumerate-quarter-obstructions [--shard INDEX COUNT] [--second-shard INDEX COUNT] [--memo] [--symmetry] [--covered-root MASK]...\n";
         return 2;
     }
     Rows rows;
@@ -361,7 +373,7 @@ int main(int argc, char** argv) {
         for (const auto& row : rows)
             if (row.size() != vertex_count || row.find_first_not_of("01234567") != std::string::npos)
                 return 2;
-        if (!enumerate(rows, shard, shards, memoize, symmetry, covered_roots)) {
+        if (!enumerate(rows, shard, shards, second_shard, second_shards, memoize, symmetry, covered_roots)) {
             std::cerr << "Invalid outside pattern\n";
             return 2;
         }

@@ -6955,7 +6955,7 @@ A third cost-two pass uses memoization with a 1.5-second enumeration
 limit and at most 3,000 residual profiles per class. At the first
 checkpoint it had finished 648 of its 3,470 attempts and certified
 323 more classes and 5,061 residual profiles. The saved worklist
-covered 5,892 of 9,039 classes at that checkpoint. After 3,187
+covered 5,892 of 9,039 classes at that checkpoint. After 3,411
 attempts, it had certified 559 classes and 5,061
 residual profiles. The enumeration worklist now holds 6,122 classes
 after excluding classes already covered by separate certificates.
@@ -7017,6 +7017,16 @@ the last cost-three pattern.
 
 Some root types also completed after the larger shards containing them
 timed out. With `--profile-shards 605 --profile-shard-index INDEX` and
-symmetry enabled, indices 41, 43, 92, 93, 188, 261, 262, 263, 297, 298, 316, 602, 603
+symmetry enabled, indices 6, 41, 42, 43, 91, 92, 93, 188, 261, 262, 263, 297, 298, 316, 602, 603
 returned zero residual profiles. The combined coverage is
-**147 of 168** symmetry-reduced root types.
+**150 of 168** symmetry-reduced root types.
+
+For a slow first-core shard, add `--profile-second-shard INDEX COUNT`.
+This partitions the next anchored core by its position in the ordered
+type list. The disjoint union of all second-shard indices is the
+original shard. Memoization excludes the first-core node in this
+mode, since its search only visits a slice of the second-core choices.
+On the 16-port example, three second shards reproduced the exact
+multiset of 9,642 unrestricted exceptions. The Python verifier also
+checked a selected second shard containing all 83 exceptions of
+`00112233 00121323 01022012`.
