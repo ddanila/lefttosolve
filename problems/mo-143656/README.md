@@ -2396,3 +2396,56 @@ ports, and at most one goes to the start itself. Thus there
 is a valid endpoint in this case as well. Executing the
 path leaves five residual ports at \(F\) and preserves
 the maximum degree bound.
+
+### The last forbidden-port configuration
+
+Retain the balanced three matchings and the upper bound of
+two residual incidences per label of \(F\). Write \(t\) for
+the total residual incidences at \(F\). If \(t\ge4\), start
+an alternating-path search at every label of \(F\) with a
+residual incidence. At a start only use colors that allow
+the label and are unused there. For a label of residual
+degree \(k\), at least \(k\) colors satisfy this condition:
+besides the fourth outside occurrence and its \(k\) residual
+ports, each remaining degree slot can block at most one
+color. Allow the search to pass through only degree-four
+labels with a unique reserved incidence. An endpoint outside
+\(F\) that can spare its reserved incidence terminates the
+repair. Such a path decreases \(t\) by one and maintains the
+balance and the bounds on each label of \(F\).
+
+Suppose none of these searches succeeds. If \(m\) protected
+degree-four labels are reached, their \(3m\) residual ports
+meet at least \(m\) distinct cores. All three reserved ports
+of each such core must go to \(F\) or one of the reached
+labels. Those labels together receive at most \(m+9-t\)
+reserved ports. Hence \(3m\le m+9-t\), giving \(m\le2\).
+If \(m>0\), even one reached label has three distinct
+residual neighbors, requiring nine reserved ports where
+there are at most \(m+9-t\le7\). Therefore \(m=0\).
+At each residual neighbor of a label of \(F\), every color
+available at that label must already use a port into \(F\)
+at that core.
+
+If two labels of \(F\) each have residual degree two, each
+of their neighbors requires two distinct reserved ports
+into \(F\). There are at most five reserved ports into \(F\)
+in all, so their two neighbor sets must coincide. But a
+core in both sets already has two residual incidences into
+\(F\), leaving only one possible reserved incidence there.
+This is a contradiction. It follows that we can always
+reach \(t\le4\), and the only way to stop at four is a
+distribution \((2,1,1)\).
+
+Call the degree-two residual label \(x\), and the other
+two \(y,z\). The two residual neighbors \(u,v\) of \(x\)
+must each reserve a port at both \(y,z\). The residual
+neighbors of \(y,z\) lie outside \(\{u,v\}\) and must each
+reserve a port into \(F\). At most one further reserved
+port into \(F\) is available, so both residual neighbors
+are the same core \(w\), which reserves a port at \(x\).
+All three labels have original degree three and exactly
+one outside occurrence. The two colors free at \(x\) are
+the two colors used at \(y,z\), with their assignments
+exchanged between \(u\) and \(v\). The remaining color is
+the one reserved at \(x\) by \(w\).
