@@ -228,6 +228,16 @@ For three distinct primes p < q < r, all at least five, the indices can
 be read directly from the cofactors qr, pr and pq after subtracting
 three and reducing modulo p−1, q−1 and r−1 respectively.
 
+[LowBernoulliIndices.lean](problems/a284760/LowBernoulliIndices.lean)
+proves that every prime divisor has reduced Bernoulli index at least 24.
+The checked rational recurrence gives the exact Bernoulli numerators
+through index 22. The only possible prime divisors outside the certified
+range are 3617 at index 16 and 43867 at index 18. Their cube residues are
+10,623,143,468 and 51,969,939,798,823 respectively. To reproduce the two
+prerequisites, run `generate_modular_sum.py 47320086113 68720 3617 OUTPUT`
+and `generate_modular_sum.py 84413868595363 921204 43867 OUTPUT`, compiling
+the printed modules in order.
+
 The checked carry identity transports square divisibility in both
 directions when the two exponents are nonzero modulo the prime.
 At the larger prime q it identifies the square tests for p*q−3 and
