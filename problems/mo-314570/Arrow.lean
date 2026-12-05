@@ -277,4 +277,220 @@ theorem oneArrowModule_split :
 
 end Recover
 
+theorem arrowAction_scalar (f : V →ₗ[k] W) (c : k) (p : W × V) :
+    arrowAction f (algebraMap k (OneArrow k) c) p = c • p := by
+  apply Prod.ext <;> simp [arrowAction, Algebra.algebraMap_eq_smul_one]
+
+theorem arrowAction_unit_target (f : V →ₗ[k] W) (p : W × V) :
+    arrowAction f (oneArrowUnit k 0 0 le_rfl) p = (p.1, 0) := by
+  apply Prod.ext <;> simp [arrowAction, oneArrowUnit]
+
+theorem arrowAction_unit_source (f : V →ₗ[k] W) (p : W × V) :
+    arrowAction f (oneArrowUnit k 1 1 le_rfl) p = (0, p.2) := by
+  apply Prod.ext <;> simp [arrowAction, oneArrowUnit]
+
+theorem arrowAction_unit_arrow (f : V →ₗ[k] W) (p : W × V) :
+    arrowAction f (oneArrowUnit k 0 1 (by decide)) p = (f p.2, 0) := by
+  apply Prod.ext <;> simp [arrowAction, oneArrowUnit]
+
+section Morphisms
+
+open CategoryTheory
+
+variable {V' W' : Type v} [AddCommGroup V'] [Module k V'] [AddCommGroup W'] [Module k W']
+variable {f : V →ₗ[k] W} {f' : V' →ₗ[k] W'}
+
+theorem arrowModule_map_action (g : arrowModule f ⟶ arrowModule f') (a : OneArrow k) (p : W × V) :
+    g (arrowAction f a p) = arrowAction f' a (g p) :=
+  g.hom.map_smul a p
+
+def arrowModule_underlyingLinear (g : arrowModule f ⟶ arrowModule f') : (W × V) →ₗ[k] (W' × V') where
+  toFun := g
+  map_add' := g.hom.map_add
+  map_smul' c p := by
+    let G : W × V → W' × V' := g
+    change G (c • p) = c • G p
+    have H : G (arrowAction f (algebraMap k (OneArrow k) c) p) =
+        arrowAction f' (algebraMap k (OneArrow k) c) (G p) :=
+      arrowModule_map_action g (algebraMap k (OneArrow k) c) p
+    simpa only [arrowAction_scalar] using H
+
+/-- Every homomorphism of arrow modules is determined by a commuting square. -/
+theorem arrowModuleHom_exists (g : arrowModule f ⟶ arrowModule f') :
+    ∃ (s : V →ₗ[k] V') (t : W →ₗ[k] W') (h : ∀ x, t (f x) = f' (s x)),
+      g = arrowModuleHom f f' s t h := by
+  let G := arrowModule_underlyingLinear g
+  let s := (LinearMap.snd k W' V').comp (G.comp (LinearMap.inr k W V))
+  let t := (LinearMap.fst k W' V').comp (G.comp (LinearMap.inl k W V))
+  have hact (a : OneArrow k) (p : W × V) :
+      G (arrowAction f a p) = arrowAction f' a (G p) :=
+    arrowModule_map_action g a p
+  have hs (x : V) : G (0, x) = (0, s x) := by
+    change G (0, x) = (0, (G (0, x)).2)
+    simpa only [arrowAction_unit_source] using hact (oneArrowUnit k 1 1 le_rfl) (0, x)
+  have ht (x : W) : G (x, 0) = (t x, 0) := by
+    change G (x, 0) = ((G (x, 0)).1, 0)
+    simpa only [arrowAction_unit_target] using hact (oneArrowUnit k 0 0 le_rfl) (x, 0)
+  have h (x : V) : t (f x) = f' (s x) := by
+    have H := hact (oneArrowUnit k 0 1 (by decide)) (0, x)
+    simp only [arrowAction_unit_arrow, ht, hs] at H
+    exact congrArg Prod.fst H
+  refine ⟨s, t, h, ?_⟩
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro p
+  change G p = (t p.1, s p.2)
+  calc
+    G p = G ((p.1, 0) + (0, p.2)) := by
+      rw [Prod.mk_add_mk, add_zero, zero_add]
+      rfl
+    _ = G (p.1, 0) + G (0, p.2) := G.map_add _ _
+    _ = _ := by simp only [ht, hs, Prod.mk_add_mk, add_zero, zero_add]
+
+theorem arrowModuleHom_eq_zero_iff (s : V →ₗ[k] V') (t : W →ₗ[k] W')
+    (h : ∀ x, t (f x) = f' (s x)) :
+    arrowModuleHom f f' s t h = 0 ↔ s = 0 ∧ t = 0 := by
+  constructor
+  · intro he
+    constructor
+    · apply LinearMap.ext
+      intro x
+      exact congrArg (fun g : arrowModule f ⟶ arrowModule f' => (g (0, x) : W' × V').2) he
+    · apply LinearMap.ext
+      intro x
+      exact congrArg (fun g : arrowModule f ⟶ arrowModule f' => (g (x, 0) : W' × V').1) he
+  · rintro ⟨rfl, rfl⟩
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    rfl
+
+end Morphisms
+
+open CategoryTheory in
+/-- An injective arrow gives a projective module. The correction to the
+target lift is obtained by splitting the injective arrow over the field. -/
+theorem arrowModule_projective_of_injective (f : V →ₗ[k] W) (hf : Function.Injective f) :
+    Projective (arrowModule f) := by
+  constructor
+  intro E X g e he
+  let iE := recoverArrowIso E
+  let iX := recoverArrowIso X
+  let e' := iE.hom ≫ e ≫ iX.inv
+  let g' := g ≫ iX.inv
+  have he' : Epi e' := by dsimp [e']; infer_instance
+  obtain ⟨s, t, hst, heq⟩ := arrowModuleHom_exists e'
+  obtain ⟨u, w, huw, hgq⟩ := arrowModuleHom_exists g'
+  have hsurj := (ModuleCat.epi_iff_surjective e').mp he'
+  rw [heq] at hsurj
+  have hS : Function.Surjective s := by
+    intro x
+    obtain ⟨p, hp⟩ := hsurj (0, x)
+    exact ⟨p.2, congrArg Prod.snd hp⟩
+  have hT : Function.Surjective t := by
+    intro x
+    obtain ⟨p, hp⟩ := hsurj (x, 0)
+    exact ⟨p.1, congrArg Prod.fst hp⟩
+  obtain ⟨u₀, hu₀⟩ := hS.surjective_linearMapComp_left u
+  obtain ⟨w₀, hw₀⟩ := hT.surjective_linearMapComp_left w
+  obtain ⟨l, hl⟩ := f.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.mpr hf)
+  have heS (x : V) : s (u₀ x) = u x := LinearMap.congr_fun hu₀ x
+  have heT (x : W) : t (w₀ x) = w x := LinearMap.congr_fun hw₀ x
+  have hlf (x : V) : l (f x) = x := LinearMap.congr_fun hl x
+  let w' := w₀ + (((recoverArrow E).comp u₀ - w₀.comp f).comp l)
+  have hsquare (x : V) : w' (f x) = recoverArrow E (u₀ x) := by
+    change w₀ (f x) + (recoverArrow E (u₀ (l (f x))) - w₀ (f (l (f x)))) = _
+    rw [hlf]
+    abel
+  have htarget (x : W) : t (w' x) = w x := by
+    change t (w₀ x + (recoverArrow E (u₀ (l x)) - w₀ (f (l x)))) = _
+    rw [map_add, map_sub, heT, hst, heS, heT, ← huw, sub_self, add_zero]
+  let g₀ := arrowModuleHom f (recoverArrow E) u₀ w' hsquare
+  have hcomp : g₀ ≫ e' = g' := by
+    rw [heq, hgq]
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro p
+    change (t (w' p.1), s (u₀ p.2)) = (w p.1, u p.2)
+    rw [htarget, heS]
+  refine ⟨g₀ ≫ iE.hom, (cancel_mono iX.inv).mp ?_⟩
+  simpa only [e', g', Category.assoc] using hcomp
+
+section Resolution
+
+open CategoryTheory
+
+/-- An arrow with zero source. -/
+abbrev zeroSource (k : Type u) [Field k] (V : Type v) [AddCommGroup V] [Module k V] :=
+  arrowModule (0 : PUnit.{v+1} →ₗ[k] V)
+
+def arrowResolutionIn (f : V →ₗ[k] W) :
+    zeroSource k V ⟶ arrowModule (LinearMap.inl k V W) :=
+  arrowModuleHom _ _ 0 ((LinearMap.id : V →ₗ[k] V).prod (-f)) (by simp)
+
+def arrowResolutionOut (f : V →ₗ[k] W) :
+    arrowModule (LinearMap.inl k V W) ⟶ arrowModule f :=
+  arrowModuleHom _ _ LinearMap.id (f.coprod LinearMap.id) (by simp)
+
+def arrowResolution (f : V →ₗ[k] W) : ShortComplex (ModuleCat (OneArrow k)) :=
+  ShortComplex.mk (arrowResolutionIn f) (arrowResolutionOut f) (by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    change (f x.1 + -f x.1, (0 : V)) = (0, 0)
+    simp)
+
+theorem arrowResolution_shortExact (f : V →ₗ[k] W) : (arrowResolution f).ShortExact := by
+  refine ShortComplex.ShortExact.mk' ?_ ?_ ?_
+  · apply (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact (arrowResolution f)).mpr
+    intro p
+    change (f p.1.1 + p.1.2, p.2) = (0, 0) ↔
+      ∃ z : V × PUnit.{v+1}, ((z.1, -f z.1), (0 : V)) = p
+    constructor
+    · intro he
+      have h₁ := congrArg Prod.fst he
+      have h₂ := congrArg Prod.snd he
+      change f p.1.1 + p.1.2 = 0 at h₁
+      change p.2 = 0 at h₂
+      refine ⟨(p.1.1, PUnit.unit), Prod.ext (Prod.ext rfl ?_) h₂.symm⟩
+      exact (eq_neg_of_add_eq_zero_right h₁).symm
+    · rintro ⟨z, rfl⟩
+      simp
+  · apply (ModuleCat.mono_iff_injective _).mpr
+    intro x y he
+    change ((x.1, -f x.1), (0 : V)) = ((y.1, -f y.1), (0 : V)) at he
+    exact Prod.ext (congrArg (fun z : (V × W) × V => z.1.1) he) (Subsingleton.elim _ _)
+  · apply (ModuleCat.epi_iff_surjective _).mpr
+    intro x
+    refine ⟨((0, x.1), x.2), ?_⟩
+    change (f 0 + x.1, x.2) = x
+    rw [map_zero, zero_add]
+    rfl
+
+theorem arrowResolution_projective (f : V →ₗ[k] W) :
+    Projective (arrowResolution f).X₁ ∧ Projective (arrowResolution f).X₂ := by
+  constructor
+  · exact arrowModule_projective_of_injective (0 : PUnit.{v+1} →ₗ[k] V)
+      (fun _ _ _ => Subsingleton.elim _ _)
+  · exact arrowModule_projective_of_injective (LinearMap.inl k V W) LinearMap.inl_injective
+
+/-- All modules over the one-arrow algebra have projective dimension at most one. -/
+theorem oneArrowModule_projective_resolution (M : ModuleCat.{v} (OneArrow k)) :
+    ∃ (P₀ P₁ : ModuleCat.{v} (OneArrow k)) (i : P₁ ⟶ P₀) (p : P₀ ⟶ M) (h : i ≫ p = 0),
+      Projective P₀ ∧ Projective P₁ ∧ (ShortComplex.mk i p h).ShortExact := by
+  let S := arrowResolution (recoverArrow M)
+  let e : S.X₃ ≅ M := recoverArrowIso M
+  have hz : S.f ≫ (S.g ≫ e.hom) = 0 := by
+    rw [← Category.assoc, S.zero]
+    simp
+  let T := ShortComplex.mk S.f (S.g ≫ e.hom) hz
+  have hIso : S ≅ T := ShortComplex.isoMk (Iso.refl _) (Iso.refl _) e
+    (by change 𝟙 _ ≫ S.f = S.f ≫ 𝟙 _; simp)
+    (by change 𝟙 _ ≫ (S.g ≫ e.hom) = S.g ≫ e.hom; simp)
+  have hp := arrowResolution_projective (recoverArrow M)
+  exact ⟨S.X₂, S.X₁, S.f, S.g ≫ e.hom, hz, hp.2, hp.1,
+    ShortComplex.shortExact_of_iso hIso (arrowResolution_shortExact (recoverArrow M))⟩
+
+end Resolution
+
 end MO314570

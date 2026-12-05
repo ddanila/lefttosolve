@@ -421,14 +421,21 @@ handwritten. [Arrow.lean](problems/mo-314570/Arrow.lean) checks the linear
 normal form and its lift to modules over the triangular algebra.
 It also splits an arbitrary module using the two diagonal
 idempotents and recovers its arrow by the off-diagonal action.
-The square map is checked for arbitrary linear maps in both
-coordinates. For a resolution of `f: V→W`, take the arrow
+Lean checks the commuting-square characterization of all module
+homomorphisms, including the criterion for a square to induce
+the zero homomorphism. For a resolution of `f: V→W`, take the arrow
 `V→V×W` given by first-factor inclusion. Map it to f by the
 identity on the source and `(v,w)↦f(v)+w` on the target. Its
 kernel is the arrow `0→V`, embedded on targets by
 `v↦(v,-f(v))`. The middle term is a sum of the arrow types
 `V→V` and `0→W`; each is a coproduct of the corresponding
-one-dimensional projective type by choosing a basis.
+one-dimensional projective type by choosing a basis. Lean instead
+checks projectivity for any injective arrow directly. Lift both
+coordinate maps through a surjective square and correct the target
+lift on the source's image using a linear left inverse. The resulting
+square still lifts the original morphism. The checked short exact
+sequence therefore gives a length-one projective resolution of
+every module over the one-arrow algebra.
 
 ## Dropped leads
 
