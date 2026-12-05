@@ -361,6 +361,13 @@ verifies the generator order and the class implication. Together they
 prove that a quartic-zero input divisible by 6263 lies in class 3289
 modulo 6262. Combining this with the repeated-factor exclusion rules
 out quartic vanishing whenever 6263² divides the input.
+[PrimeShortlist.lean](problems/a284760/PrimeShortlist.lean) transfers
+each admissible quartic-zero class to a screened row, reducing the row
+exponent before the cube test so the wrapped class 1 is covered.
+[PrimeBatch257.lean](problems/a284760/PrimeBatch257.lean) checks every
+prime from 199 through 257, including the nonempty square shortlists
+at 233 and 257. This extends the prime-factor exclusion through 257
+and excludes odd composite inputs below 263² = 69,169 in Lean.
 Direct modular sums at the shortlisted exponents verify the next digit. This independent method
 reproduced the sole survivor p = 6263 through 10,000 and checked the
 mod-p² shortlist of 631 exponent classes. Extending to 15,000 checked
