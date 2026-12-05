@@ -1337,6 +1337,14 @@ The import comments give the reproducing commands and coprime flags.
 At 8039 both the default and split packed versions passed, while the
 direct recurrence hit its memory cap.
 
+[PrimeBatch8389.lean](problems/a284760/PrimeBatch8389.lean)
+extends the screen through 8389. Every prime factor other than 6263
+must be at least 8419, excluding odd composites below 8419² = 70,879,561.
+For at least three prime factors the lower bounds are 443,918,690,543
+when 6263 divides the input and 596,735,024,059 otherwise. Seven primes
+used packed checks, including the coprime mode at 8293 and 8317.
+The remaining direct checks and the coverage proof passed.
+
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
 this gcd is 1. The exceptional-prime floor gives a further filter
