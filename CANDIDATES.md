@@ -561,6 +561,10 @@ the 2708–2903 range and raises the verified exclusion to
 the 2904–3109 range and raises the verified exclusion to
 3119² = 9,728,161. Generate its prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2904 3109 OUTPUT --batch-size 2`.
+[PrimeBatch3301.lean](problems/a284760/PrimeBatch3301.lean) adds
+the 3110–3301 range and raises the verified exclusion to
+3307² = 10,936,249. Generate its prerequisite with
+`python3 problems/a284760/generate_prime_range.py 3110 3301 OUTPUT --batch-size 2`.
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with
