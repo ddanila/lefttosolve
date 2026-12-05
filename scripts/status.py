@@ -873,7 +873,7 @@ def site_receipts(paths):
         return {'paths': [], 'earliest': {}}
     try:
         result = subprocess.run(
-            ['curl', '--fail', '--silent', '--max-time', '12', '--get',
+            ['curl', '--disable', '--fail', '--silent', '--max-time', '12', '--get',
              'https://lefttosolve.com/api/queue', '--data-urlencode', 'view=earliest',
              '--data-urlencode', 'paths='+','.join(paths)],
             capture_output=True, text=True, timeout=13, check=True,

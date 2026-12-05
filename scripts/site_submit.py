@@ -355,6 +355,25 @@ def verify_attempt(attempt, submission):
     return 0 if complete else 11
 
 
+def verify_receipt(attempt, number):
+    """Use a receipt as a hint, then verify the entire recorded attempt."""
+    try:
+        result = curl('--fail', '--max-time', '12', '--header', 'Accept: application/json',
+                      f'{SITE}/r/{number}', timeout=13)
+        data = json.loads(result.stdout) if result.returncode == 0 else None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        data = None
+    submission = None
+    if isinstance(data, dict) and type(data.get('seq')) is int and data['seq'] == number:
+        submission = data.get('submission')
+    match = (re.fullmatch(r'(?:/api/submissions/)?([0-9a-f]{24})', submission)
+             if isinstance(submission, str) else None)
+    if match is None:
+        print('SITE: receipt did not identify a submission. Keep the attempt pending.')
+        return 11
+    return verify_attempt(attempt, match[1])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('paths', nargs='*', help='files relative to the repository root, at their platform paths')
@@ -368,6 +387,8 @@ def main():
     modes.add_argument('--status', action='store_true', help='print where our submissions stand and exit')
     modes.add_argument('--verify-attempt', nargs=2, metavar=('ATTEMPT', 'SUBMISSION'),
                        help='verify exact site receipts for a pending attempt without writing')
+    modes.add_argument('--verify-receipt', nargs=2, metavar=('ATTEMPT', 'NUMBER'),
+                       help='resolve a receipt number to a submission and verify the pending attempt')
     modes.add_argument('--reconciled', metavar='ATTEMPT', help='archive a local attempt after verifying its outcome')
     options = parser.parse_args()
     if options.verify_attempt is not None:
@@ -376,6 +397,12 @@ def main():
                 or not re.fullmatch(r'[0-9a-f]{24}', submission)):
             parser.error('--verify-attempt requires a recorded attempt ID and a site submission ID')
         sys.exit(verify_attempt(attempt, submission))
+    if options.verify_receipt is not None:
+        attempt, number = options.verify_receipt
+        if (options.paths or options.dry_run or not re.fullmatch(r'[0-9a-f]{32}', attempt)
+                or not re.fullmatch(r'[1-9][0-9]{0,18}', number)):
+            parser.error('--verify-receipt requires a recorded attempt ID and a positive receipt number')
+        sys.exit(verify_receipt(attempt, int(number)))
     if options.reconciled is not None:
         if options.paths or options.dry_run or not re.fullmatch(r'[0-9a-f]{32}', options.reconciled):
             parser.error('--reconciled requires exactly one recorded attempt ID')

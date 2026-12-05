@@ -235,6 +235,23 @@ class Outcome(unittest.TestCase):
 
 
 class VerifyAttempt(unittest.TestCase):
+    def test_receipt_number_is_only_a_hint_for_exact_attempt_verification(self):
+        attempt, submission = 'ab' * 16, 'cd' * 12
+        for data, expected in ((dict(seq=42, submission=f'/api/submissions/{submission}'), 0),
+                               (dict(seq=42, submission=submission), 0),
+                               (dict(seq=43, submission=submission), 11),
+                               (dict(seq=42, submission='../wrong'), 11)):
+            with self.subTest(data=data), patch('site_submit.curl') as curl, \
+                    patch('site_submit.verify_attempt', return_value=0) as verify, patch('builtins.print'):
+                curl.return_value = subprocess.CompletedProcess([], 0, json.dumps(data))
+                self.assertEqual(site_submit.verify_receipt(attempt, 42), expected)
+                curl.assert_called_once_with('--fail', '--max-time', '12', '--header', 'Accept: application/json',
+                                             f'{site_submit.SITE}/r/42', timeout=13)
+                if expected == 0:
+                    verify.assert_called_once_with(attempt, submission)
+                else:
+                    verify.assert_not_called()
+
     def test_exact_receipts_are_required_for_every_path(self):
         attempt, submission = 'ab' * 16, 'cd' * 12
         path, other = 'proofs/mo-1.lean', 'proofs/mo-2.lean'
