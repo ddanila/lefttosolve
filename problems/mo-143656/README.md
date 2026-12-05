@@ -6454,3 +6454,48 @@ shared cost zero, 24,417 of cost one, and 499 of cost two.
 The rank bound alone certifies no pattern of cost three
 or four. The previously proved tight cases use their
 separate certificates.
+
+#### Charge certificates for cost-three patterns
+
+The exact quarter-bound formulas also give additive failure
+charges. For a fixed pair choice with shared cost \(S\le4\),
+put \(h=17-4S\). On a core with \(s\) shared ports, assign
+the pair charge
+\[
+  \max\{hL,\ hR,\ 9(T-4s)\}.
+\]
+A failed quarter bound has \(\sum L\ge9\), \(\sum R\ge9\),
+or \(\sum(T-4s)\ge h\), so its charge is at least \(9h\).
+This permits combining pair choices of different shared
+costs in one charge certificate.
+
+An independent triple of outside vertices provides another
+choice. A covering matching avoiding its forbidden labels
+allows those three outside triples to share one color.
+Write \(f\) for the number of forbidden ports at a core.
+If no matching covers every core, Hall's theorem gives a
+set of \(k\) cores adjacent to at most \(k-1\) allowed
+labels. As each label has degree at most four, the set
+has at most \(4(k-1)\) allowed ports. Thus it has at least
+\(2k+4\) forbidden ports and the total charge
+\(\sum [f-2]_+\) is at least four. A charge certificate can
+mix these triple choices with pair choices.
+
+Assign nonnegative weights to the choices and prices to
+the outside labels. At each core type the sum of its
+prices must cover the weighted charge. If the total price
+over the marked ports is strictly below the weighted sum
+of failure thresholds, at least one choice must succeed.
+The numerical linear program proposes coefficients;
+rounding them conservatively gives integer certificates,
+and the checker verifies every inequality over the
+complete set of core types. Use the enumerator's
+`--shared-cost 3` stream with
+`search-tight-core-profiles.py --verify-non-tight-charges cost-three-charges.json`.
+
+The saved certificates cover 62 of the 2,080 patterns of
+minimum shared cost three. All 62 passed integer
+verification. Adding the triple charges to the linear
+program did not increase that count on this run. The
+remaining patterns require stronger charges or branching
+on the individual failure modes.

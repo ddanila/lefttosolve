@@ -203,10 +203,17 @@ bool quarter_bound(const Partition& a, const Partition& b, const Partition& c,
 }
 
 int main(int argc, char** argv) {
-    bool print_tight = argc == 2 && std::string_view(argv[1]) == "--tight";
+    int print_cost = -1;
+    if (argc == 2 && std::string_view(argv[1]) == "--tight")
+        print_cost = 4;
+    if (argc == 3 && std::string_view(argv[1]) == "--shared-cost") {
+        std::string_view cost = argv[2];
+        if (cost.size() == 1 && cost[0] >= '0' && cost[0] <= '4')
+            print_cost = cost[0] - '0';
+    }
     bool check_quarter = argc == 2 && std::string_view(argv[1]) == "--quarter-bound";
-    if (argc != 1 && !print_tight && !check_quarter) {
-        std::cerr << "usage: check-shared-forbidden-ports [--tight | --quarter-bound]\n";
+    if (argc != 1 && print_cost < 0 && !check_quarter) {
+        std::cerr << "usage: check-shared-forbidden-ports [--tight | --quarter-bound | --shared-cost N]\n";
         return 2;
     }
     Labels labels{}, counts{};
@@ -252,7 +259,7 @@ int main(int argc, char** argv) {
                 ++histogram[best];
                 if (check_quarter && quarter_bound(a, b, c, pair_vertices))
                     ++quarter_certified[best];
-                if (print_tight && best == maximum) {
+                if (best == print_cost) {
                     for (const auto* partition : {&a, &b, &c}) {
                         for (int label : partition->labels)
                             std::cout << label;
@@ -263,7 +270,7 @@ int main(int argc, char** argv) {
             }
         }
     }
-    if (print_tight)
+    if (print_cost >= 0)
         return 0;
     std::cout << partitions.size() << " partitions; "
               << std::accumulate(histogram.begin(), histogram.end(), 0ULL) << " configurations\n";

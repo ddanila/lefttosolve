@@ -299,6 +299,94 @@ def verify_exceptional_profiles(triples):
     return dict(totals)
 
 
+def non_tight_charge_table(triples):
+    counts = Counter((layer, label) for row in triples for layer, label in enumerate(row))
+    degree = {label: 4 - count for label, count in counts.items()}
+    active = {label: count for label, count in degree.items() if count}
+    indices = {label: i for i, label in enumerate(active)}
+    profiles = core_profiles(degree)
+    incidence = np.zeros((len(profiles), len(active)), dtype=np.int64)
+    for i, profile in enumerate(profiles):
+        for label in profile:
+            incidence[i, indices[label]] = 1
+    unmarked = 6 - incidence.sum(axis=1)
+
+    def port_counts(names):
+        return incidence[:, [indices[label] for label in names if label in indices]].sum(axis=1)
+
+    charges, thresholds = [], []
+    for first, second in pair_choices(triples, degree, shared_cost=None):
+        shared = sum(degree[label] for label in first & second)
+        if shared > 4:
+            continue
+        a = port_counts(first - second)
+        b = port_counts(second - first)
+        s = port_counts(first & second)
+        first_loss = np.maximum(0, 4*(a + s - 3) + unmarked)
+        second_loss = np.maximum(0, 4*(b + s - 3) + unmarked)
+        extra_total = np.maximum(0, 4*(a - 3) + unmarked) + np.maximum(0, 4*(b - 3) + unmarked)
+        slack = 17 - 4*shared
+        charges.append(np.maximum(np.maximum(slack*first_loss, slack*second_loss), 9*extra_total))
+        thresholds.append(9*slack)
+    # A Hall-deficient k-core set has at most 4(k-1) allowed
+    # ports, so its sum of positive forbidden excesses is at least four.
+    for group in combinations(range(len(triples)), 3):
+        if all(len({triples[i][layer] for i in group}) == 3 for layer in range(3)):
+            blocked = port_counts(labels(triples, group))
+            charges.append(np.maximum(0, blocked - 2))
+            thresholds.append(4)
+    return list(active), np.array(list(active.values())), incidence, np.array(charges).T, np.array(thresholds)
+
+
+def validate_non_tight_charge(degree, incidence, charges, thresholds, prices, weights):
+    # The certificate has at most 434 choice weights, all bounded by 10^9.
+    # This keeps the integer matrix products well below int64 overflow.
+    if (any(abs(value) > 10**9 for value in prices)
+            or any(not 0 <= value <= 10**9 for value in weights)):
+        raise ValueError('non-tight charge certificate coefficient out of range')
+    if not np.all(charges @ weights <= incidence @ prices):
+        raise ValueError('non-tight charge certificate fails on a core type')
+    if prices @ degree >= weights @ thresholds:
+        raise ValueError('non-tight charge certificate has no strict bound')
+
+
+def generate_non_tight_charge(triples):
+    names, degree, incidence, costs, thresholds = non_tight_charge_table(triples)
+    choices = len(thresholds)
+    result = linprog(
+        np.r_[degree, np.zeros(choices)],
+        A_ub=np.c_[-incidence, costs], b_ub=np.zeros(len(incidence)),
+        A_eq=[np.r_[np.zeros(len(degree)), thresholds]], b_eq=[1],
+        bounds=[(None, None)]*len(degree) + [(0, None)]*choices,
+    )
+    if not result.success or result.fun >= 1:
+        return None
+    scale = 10**7
+    prices = np.ceil(result.x[:len(degree)]*scale).astype(np.int64) + 1
+    weights = np.floor(np.maximum(0, result.x[len(degree):])*scale).astype(np.int64)
+    if prices @ degree >= weights @ thresholds:
+        return None
+    validate_non_tight_charge(degree, incidence, costs, thresholds, prices, weights)
+    return {
+        'prices': {f'{layer}:{label}': int(price) for (layer, label), price in zip(names, prices) if price},
+        'weights': {str(i): int(weight) for i, weight in enumerate(weights) if weight},
+    }
+
+
+def verify_non_tight_charge(triples, certificate):
+    names, degree, incidence, costs, thresholds = non_tight_charge_table(triples)
+    recorded_prices = {tuple(map(int, key.split(':'))): value
+                       for key, value in certificate['prices'].items()}
+    recorded_weights = {int(key): value for key, value in certificate['weights'].items()}
+    if (not recorded_prices.keys() <= set(names)
+            or not recorded_weights.keys() <= set(range(len(thresholds)))
+            or any(type(value) is not int for value in (*recorded_prices.values(), *recorded_weights.values()))):
+        raise ValueError('invalid non-tight charge certificate')
+    prices = [recorded_prices.get(label, 0) for label in names]
+    weights = [recorded_weights.get(i, 0) for i in range(len(thresholds))]
+    validate_non_tight_charge(degree, incidence, costs, thresholds, prices, weights)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('patterns', type=int, nargs='*', help='zero-based indices, default all')
@@ -306,7 +394,38 @@ def main():
     parser.add_argument('--verify-charges', action='store_true', help='check the saved rational certificates')
     parser.add_argument('--verify-exceptional', action='store_true',
                         help='exhaustively verify tight patterns 15 and 16')
+    charge_mode = parser.add_mutually_exclusive_group()
+    charge_mode.add_argument('--generate-non-tight-charges', action='store_true',
+                             help='write integer certificates as JSON on stdout')
+    charge_mode.add_argument('--verify-non-tight-charges', type=Path, metavar='JSON',
+                             help='verify integer certificates from the given file')
     args = parser.parse_args()
+    if args.generate_non_tight_charges or args.verify_non_tight_charges:
+        if args.patterns or args.verify_exceptional or args.verify_charges:
+            parser.error('non-tight charge modes use their own pattern stream')
+        certificates = {}
+        if args.verify_non_tight_charges:
+            certificates = json.loads(args.verify_non_tight_charges.read_text())
+        verified = 0
+        for line in sys.stdin:
+            key = ' '.join(line.split())
+            triples = list(zip(*(map(int, coordinate) for coordinate in key.split())))
+            if args.generate_non_tight_charges:
+                certificate = generate_non_tight_charge(triples)
+                if certificate is not None:
+                    certificates[key] = certificate
+            else:
+                certificate = certificates.pop(key, None)
+                if certificate is not None:
+                    verify_non_tight_charge(triples, certificate)
+                    verified += 1
+        if args.generate_non_tight_charges:
+            print(json.dumps(certificates, separators=(',', ':')))
+        else:
+            if certificates:
+                parser.error('the stream did not contain every certificate pattern')
+            print(f'Verified {verified} non-tight charge certificates.')
+        return
     if args.verify_exceptional and (args.patterns or args.verify_charges):
         parser.error('--verify-exceptional uses the complete tight-pattern stream')
     certificates = {}
