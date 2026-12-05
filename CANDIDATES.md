@@ -1508,6 +1508,12 @@ composite quartic zero divisible by 6263 must have a prime cofactor
 in the surviving residue class. A composite cofactor would have
 exactly two prime factors by the 9203 floor, and the pair screen
 rules that out.
+Reproduce the divisor table with
+`python3 problems/a284760/screen_6263_prime_pairs.py 9203 100270433 --witnesses`.
+Omit `--witnesses` to print the three modular-sum inputs and their
+proposed residues. The generator requires an exclusive product bound
+that leaves at most one partner above the prime floor in each residue
+class. Lean verifies the generated evidence.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
