@@ -6797,3 +6797,46 @@ on selected representatives. The shared archive now has
 1,652 branch certificates and 13,010 verified leaves.
 The coverage count includes the small-profile worklist
 after its separate exhaustive check.
+
+#### Pruning the marked-profile enumeration
+
+The same rank bound used on a whole outside pattern
+also applies after placing a prefix of core types. For a
+fixed pair choice, keep its exact three losses on the
+chosen cores. In the residual rank bound use only the
+unused ports of each label. The first and second rank
+bounds add to the first and second losses respectively.
+For the total loss, add four times the unused shared
+ports and the rank bound on each exclusive label set.
+If a pair fits all three budgets even after these upper
+bounds are added, it certifies every completion of the
+prefix. No residual profile below that prefix needs
+further enumeration.
+
+The [enumerator](enumerate-quarter-obstructions.cpp)
+uses this test while branching on every possible type
+containing the first remaining marked label. Consecutive
+types with the same anchor are ordered to avoid
+permutations of cores. The enumerator emits only full
+profiles that fail all quarter-bound pair choices.
+The Python `--verify-pruned-profiles EXECUTABLE` mode
+runs it, checks the marked counts and quarter failures
+at every emitted profile, and requires a rational
+certificate from the stronger unmarked-port test.
+The mode rejects an incomplete enumerator run.
+
+On the 16-port example the unpruned check enumerated
+19,455,312 core multisets. The pruned search visited
+114,826 nodes, closed 85,827 prefixes by the rank bound,
+and emitted the same 9,642 exceptional profiles.
+
+The [pruned-profile worklist](cost-three-pruned-profiles.txt)
+contains thirteen further certified representatives. Run
+`--verify-pruned-profiles` with the compiled enumerator
+and feed this worklist on standard input. Eleven searches
+had no quarter-bound exception. The two others emitted
+83 and 9,642 profiles respectively, all of which passed
+the stronger fractional verifier. In total the worklist
+covers 162 of the 167 cost-three equivalence classes
+together with the earlier certificates. Five classes
+remain outside that coverage.

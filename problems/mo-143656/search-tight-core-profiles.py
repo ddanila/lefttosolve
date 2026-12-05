@@ -11,6 +11,7 @@ from itertools import combinations, combinations_with_replacement, product
 import gzip
 import json
 from pathlib import Path
+import subprocess
 import sys
 
 import numpy as np
@@ -648,23 +649,53 @@ def verify_non_tight_branches(triples, tree):
     return verify(tree, [])
 
 
-def verify_quarter_obstruction(triples, record):
+def quarter_obstruction_checker(triples):
     counts = Counter((layer, label) for row in triples for layer, label in enumerate(row))
     degree = {label: 4 - count for label, count in counts.items()}
     active = {label: count for label, count in degree.items() if count}
-    profiles = [frozenset(map(tuple, core)) for core in record]
-    if Counter(label for profile in profiles for label in profile) != active:
-        raise ValueError('quarter obstruction has incorrect marked port counts')
-    if not set(profiles) <= set(core_profiles(degree)):
-        raise ValueError('quarter obstruction has an invalid core type')
+    legal = set(core_profiles(degree))
     choices = [(a, b) for a, b in pair_choices(triples, degree, shared_cost=None)
                if sum(degree[label] for label in a & b) <= 4]
     limits = (24, 24, 48)
-    if any(all(loss <= limit for loss, limit in zip(anchored_loss_totals(profiles, a, b, degree), limits))
-           for a, b in choices):
-        raise ValueError('record is not an obstruction to the uniform quarter bounds')
-    if not any(passes_unmarked_sums(profiles, a, b) for a, b in choices):
-        raise ValueError('no stronger unmarked-port certificate for this record')
+
+    def verify(profiles):
+        if Counter(label for profile in profiles for label in profile) != active:
+            raise ValueError('quarter obstruction has incorrect marked port counts')
+        if not set(profiles) <= legal:
+            raise ValueError('quarter obstruction has an invalid core type')
+        if any(all(loss <= limit for loss, limit in zip(anchored_loss_totals(profiles, a, b, degree), limits))
+               for a, b in choices):
+            raise ValueError('record is not an obstruction to the uniform quarter bounds')
+        if not any(passes_unmarked_sums(profiles, a, b) for a, b in choices):
+            raise ValueError('no stronger unmarked-port certificate for this record')
+
+    return sorted(active), verify
+
+
+def verify_quarter_obstruction(triples, record):
+    _, verify = quarter_obstruction_checker(triples)
+    verify([frozenset(map(tuple, core)) for core in record])
+
+
+def verify_pruned_profiles(pattern, enumerator):
+    triples = list(zip(*(map(int, coordinate) for coordinate in pattern.split())))
+    names, verify = quarter_obstruction_checker(triples)
+    result = subprocess.run([str(enumerator.resolve())], input=pattern + '\n',
+                            capture_output=True, check=True, text=True)
+    lines = result.stdout.splitlines()
+    if len(lines) < 2 or lines[0] != pattern or not lines[-1].startswith('TOTAL '):
+        raise ValueError('enumerator returned an incomplete pattern')
+    nodes, exceptions, pruned = map(int, lines[-1].split()[1:])
+    if exceptions != len(lines) - 2 or not 0 <= exceptions + pruned <= nodes:
+        raise ValueError('invalid enumerator summary')
+    for line in lines[1:-1]:
+        masks = list(map(int, line.split()))
+        if not masks or any(not 0 < mask < 1 << len(names) for mask in masks):
+            raise ValueError('invalid profile mask')
+        profiles = [frozenset(label for i, label in enumerate(names) if mask & (1 << i))
+                    for mask in masks]
+        verify(profiles)
+    return nodes, exceptions, pruned
 
 
 def main():
@@ -674,6 +705,8 @@ def main():
     parser.add_argument('--verify-charges', action='store_true', help='check the saved rational certificates')
     parser.add_argument('--verify-anchor-example', action='store_true',
                         help='check the cost-three example using asymmetric unmarked bounds')
+    parser.add_argument('--verify-pruned-profiles', type=Path, metavar='EXECUTABLE',
+                        help='run the exact obstruction enumerator and check every residual profile')
     parser.add_argument('--verify-small-port-patterns', action='store_true',
                         help='exhaustively verify a stream of patterns with at most sixteen marked ports')
     parser.add_argument('--verify-exceptional', action='store_true',
@@ -701,6 +734,11 @@ def main():
     args = parser.parse_args()
     if args.verify_anchor_example:
         verify_anchor_example()
+        return
+    if args.verify_pruned_profiles:
+        for line in sys.stdin:
+            pattern = ' '.join(line.split())
+            print(pattern, verify_pruned_profiles(pattern, args.verify_pruned_profiles), flush=True)
         return
     if args.verify_small_port_patterns:
         for line in sys.stdin:
