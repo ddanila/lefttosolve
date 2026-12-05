@@ -44,13 +44,15 @@ def main():
     parser.add_argument('last', type=int)
     parser.add_argument('output', type=Path)
     parser.add_argument('--batch-size', type=int, default=5)
+    parser.add_argument('--coverage-size', type=int, default=32,
+                        help='number of integers in each kernel coverage check')
     parser.add_argument('--direct-powers', action='store_true',
                         help='use the original square checker instead of its verified recurrence')
     parser.add_argument('--exclude', type=int, action='append', default=[],
                         help='leave this prime to a separate certificate')
     args = parser.parse_args()
-    if not (5 <= args.first <= args.last and args.batch_size > 0):
-        parser.error('require 5 <= first <= last and a positive batch size')
+    if not (5 <= args.first <= args.last and args.batch_size > 0 and args.coverage_size > 0):
+        parser.error('require 5 <= first <= last and positive batch and coverage sizes')
     excluded = set(args.exclude)
     if any(not args.first <= p <= args.last or prime_factors(p) != [p] for p in excluded):
         parser.error('each excluded value must be prime and in the interval')
@@ -109,7 +111,7 @@ theorem checked : seeds.all PrimeShortlistSeed.{checker} = true :=
 
     coverage_modules = []
     coverage_cases = []
-    coverage_size = 32
+    coverage_size = args.coverage_size
     for first in range(args.first, args.last + 1, coverage_size):
         last = min(first + coverage_size - 1, args.last)
         module = f'{name}_Coverage{first}'

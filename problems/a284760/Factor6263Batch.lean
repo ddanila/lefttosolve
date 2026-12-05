@@ -2,50 +2,82 @@ import ExceptionalPrimeBound
 import PrimeBatch6262
 -- Generate with generate_batch_bernoulli_certificate.py 6260 OUTPUT/BatchCofactors2508089_2520613.lean 2508089 2520613.
 import BatchCofactors2508089_2520613
+-- Generate the next two batches at degree 6260 using the primes in their module names.
+import BatchCofactors2539399_2564447
+import BatchCofactors2658377_2695949
 
 namespace OMA.A284760
 
 open Finset
 
-set_option maxRecDepth 8192 in
-/-- The first shared Bernoulli certificate advances the checked
-cofactor cutoff to the next prime in the surviving class. -/
-theorem not_quartic_zero_of_composite_with_6263_lt_2539399_mul (n : ℕ)
+private theorem not_quartic_zero_of_6263_cofactor_window (n lo hi : ℕ)
     (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
-    (hbound : n < 6263 * 2539399) :
+    (hbound : n < 6263 * (3289 + 6262 * hi)) (hhi : 3289 + 6262 * hi ≤ 6263 ^ 2)
+    (hprev : n < 6263 * (3289 + 6262 * lo) →
+      ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2))
+    (hcert : ∀ i : Fin (hi - lo), let q := 3289 + 6262 * (lo + i.val)
+      q.Prime → ¬ (q : ℤ) ∣ (bernoulli 6260).num) :
     ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
-  by_cases hsmall : n < 6263 * 2508089
-  · exact not_quartic_zero_of_composite_with_6263_lt_2508089_mul n hn ho hcomp hp hsmall
+  by_cases hsmall : n < 6263 * (3289 + 6262 * lo)
+  · exact hprev hsmall
   intro hz
   have hlarge (s : ℕ) (hs : s.Prime) (hsn : s ∣ n) (_ : s ≠ 6263) : 6263 ≤ s :=
     prime_dvd_ge_6263_of_quartic_zero n s hn ho hs hsn hz
   obtain ⟨q, hqprime, hqlo, _, heq, hqclass⟩ :=
     quartic_zero_6263_has_prime_cofactor_of_exceptional_bound n 6263 hn ho hcomp hp
-      (hbound.trans_le (by decide)) hlarge hz
+      (hbound.trans_le (Nat.mul_le_mul_left 6263 hhi)) hlarge hz
   have hqgt : 6263 < q := by
     by_contra! h
     obtain rfl : q = 6263 := by omega
     exact (by decide : ¬ 6263 ≡ 3289 [MOD 6262]) hqclass
-  have hqhi : q < 2539399 := (Nat.mul_lt_mul_left (by decide : 0 < 6263)).mp (heq ▸ hbound)
-  have hqlow : 2508089 ≤ q := by
+  have hqhi : q < 3289 + 6262 * hi :=
+    (Nat.mul_lt_mul_left (by decide : 0 < 6263)).mp (heq ▸ hbound)
+  have hqlow : 3289 + 6262 * lo ≤ q := by
     by_contra! h
     exact hsmall (heq.symm ▸ Nat.mul_lt_mul_of_pos_left h (by decide))
   have hqform : 3289 + 6262 * (q / 6262) = q := by
     rw [← (show q % 6262 = 3289 from hqclass)]
     exact Nat.mod_add_div q 6262
-  have hcover : ∀ i : Fin 5, (3289 + 6262 * (400 + i.val)).Prime →
-      (3289 + 6262 * (400 + i.val)) ∣ BatchCofactors2508089_2520613.M := by
-    intro i
-    fin_cases i <;> norm_num [BatchCofactors2508089_2520613.M]
-  let i : Fin 5 := ⟨q / 6262 - 400, by omega⟩
-  have hi : 3289 + 6262 * (400 + i.val) = q := by
+  let i : Fin (hi - lo) := ⟨q / 6262 - lo, by omega⟩
+  have hiEq : 3289 + 6262 * (lo + i.val) = q := by
     dsimp [i]
-    rw [show 400 + (q / 6262 - 400) = q / 6262 by omega, hqform]
-  have hqM : q ∣ BatchCofactors2508089_2520613.M :=
-    hi ▸ hcover i (hi.symm ▸ hqprime)
-  let : Fact q.Prime := ⟨hqprime⟩
-  exact BatchCofactors2508089_2520613.excluded q hqM (by omega)
+    rw [show lo + (q / 6262 - lo) = q / 6262 by omega, hqform]
+  exact (hiEq ▸ hcert i (hiEq.symm ▸ hqprime))
     (cofactor_bernoulli_num_dvd_of_quartic_zero 6263 q (by decide) hqprime hqgt (by decide)
       (heq ▸ hz))
+
+/-- The first shared Bernoulli certificate advances the checked cofactor cutoff. -/
+theorem not_quartic_zero_of_composite_with_6263_lt_2539399_mul (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
+    (hbound : n < 6263 * 2539399) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  apply not_quartic_zero_of_6263_cofactor_window n 400 405 hn ho hcomp hp hbound (by decide)
+    (not_quartic_zero_of_composite_with_6263_lt_2508089_mul n hn ho hcomp hp)
+  intro i
+  dsimp only
+  intro hprime
+  let q := 3289 + 6262 * (400 + i.val)
+  have hcover : q ∣ BatchCofactors2508089_2520613.M := by
+    fin_cases i <;> norm_num [q, BatchCofactors2508089_2520613.M] at *
+  let : Fact q.Prime := ⟨hprime⟩
+  exact BatchCofactors2508089_2520613.excluded q hcover (by dsimp [q]; omega)
+
+/-- Two more shared certificates extend the checked cofactor range. -/
+theorem not_quartic_zero_of_composite_with_6263_lt_2752307_mul (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
+    (hbound : n < 6263 * 2752307) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  apply not_quartic_zero_of_6263_cofactor_window n 405 439 hn ho hcomp hp hbound (by decide)
+    (not_quartic_zero_of_composite_with_6263_lt_2539399_mul n hn ho hcomp hp)
+  intro i
+  dsimp only
+  intro hprime
+  let q := 3289 + 6262 * (405 + i.val)
+  have hcover : q ∣ BatchCofactors2539399_2564447.M ∨ q ∣ BatchCofactors2658377_2695949.M := by
+    fin_cases i <;> norm_num [q, BatchCofactors2539399_2564447.M, BatchCofactors2658377_2695949.M] at *
+  let : Fact q.Prime := ⟨hprime⟩
+  have hq : 6261 < q := by dsimp [q]; omega
+  exact hcover.elim (fun h => BatchCofactors2539399_2564447.excluded q h hq)
+    (fun h => BatchCofactors2658377_2695949.excluded q h hq)
 
 end OMA.A284760
