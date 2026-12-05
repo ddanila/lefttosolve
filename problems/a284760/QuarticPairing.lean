@@ -2915,12 +2915,13 @@ theorem three_prime_largest_factor_le_bernoulli_bound (p q r : ℕ)
     ((hp.odd_of_ne_two (by omega)).mul (hq.odd_of_ne_two (by omega))) hr _ hd
   exact (by decide : 5 ≤ 3 * 3).trans (Nat.mul_le_mul h3p h3q)
 
-private theorem not_quartic_zero_of_cube_certificate (n p : ℕ) [Fact p.Prime]
+/-- A prime factor of a quartic-zero input has an admissible odd index
+and the index also determines the input modulo p−1. -/
+theorem admissible_prime_cube_class_of_quartic_zero (n p : ℕ) [Fact p.Prime]
     (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)
-    (hcert : ∀ j : Fin p, Odd j.val →
-      ¬ (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (p * j.val - 3)) :
-    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
-  intro hd
+    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    ∃ j : Fin p, Odd j.val ∧ n ≡ j.val [MOD p - 1] ∧
+      (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (p * j.val - 3) := by
   let m := p * (p - 1)
   have hm : 0 < m := Nat.mul_pos (by omega) (by omega)
   let r : Fin m := ⟨(n - 3) % m, Nat.mod_lt _ hm⟩
@@ -2952,8 +2953,67 @@ private theorem not_quartic_zero_of_cube_certificate (n p : ℕ) [Fact p.Prime]
     omega
   have hrex : p * j - 3 = r.val := by rw [← hj]; omega
   have hc := ((prime_obstructions_of_quartic_zero n (by omega) ho hd).2 p Fact.out hpn).2
-  exact hcert ⟨j, hjlt⟩ hje (by
-    simpa only [hrex] using (prime_cube_test_mod_short_period_of_dvd n p hn hp hpn).mp hc)
+  have hnj : n = p * j + m * ((n - 3) / m) := by omega
+  have hnmod : n ≡ p * j [MOD p - 1] := by
+    apply Nat.ModEq.symm
+    apply (Nat.modEq_iff_dvd' (by omega : p * j ≤ n)).mpr
+    rw [show n - p * j = m * ((n - 3) / m) by omega]
+    exact (dvd_mul_left (p - 1) p).trans (dvd_mul_right m _)
+  have hpmod : p ≡ 1 [MOD p - 1] :=
+    ((Nat.modEq_iff_dvd' (by omega : 1 ≤ p)).mpr (dvd_refl _)).symm
+  have hjmod : p * j ≡ j [MOD p - 1] := by simpa only [one_mul] using hpmod.mul_right j
+  exact ⟨⟨j, hjlt⟩, hje, hnmod.trans hjmod, by
+    simpa only [hrex] using (prime_cube_test_mod_short_period_of_dvd n p hn hp hpn).mp hc⟩
+
+private theorem not_quartic_zero_of_cube_certificate (n p : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)
+    (hcert : ∀ j : Fin p, Odd j.val →
+      ¬ (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (p * j.val - 3)) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  intro hd
+  obtain ⟨j, he, _, hcube⟩ := admissible_prime_cube_class_of_quartic_zero n p hn ho hp hpn hd
+  exact hcert j he hcube
+
+/-- A finite single-survivor prime screen, a repeated-factor exclusion,
+and a Bernoulli cofactor screen suffice to exclude a bounded composite. -/
+theorem not_quartic_zero_of_unique_cube_survivor (n bound p c : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hbound : n < (bound + 1) ^ 2)
+    (hcert : ∀ q : ℕ, q.Prime → 5 ≤ q → q ≤ bound → ∀ j : Fin q, Odd j.val →
+      (q : ℤ) ^ 3 ∣ rangeMoment ℤ q (q * j.val - 3) → q = p ∧ j.val = c)
+    (hrepeat : n ≡ c [MOD p - 1] → p ^ 2 ∣ n →
+      ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2))
+    (hcofactor : ∀ q : ℕ, q.Prime → bound < q → n = p * q →
+      q ≡ c [MOD p - 1] → ¬ (q : ℤ) ∣ (bernoulli (p - 3)).num) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  intro hd
+  have htests := (prime_obstructions_of_quartic_zero n (by omega) ho hd).2
+  have hsmall (r : ℕ) (hr : r.Prime) (hrd : r ∣ n) (hrb : r ≤ bound) :
+      r = p ∧ n ≡ c [MOD p - 1] := by
+    let : Fact r.Prime := ⟨hr⟩
+    have hr5 := (htests r hr hrd).1
+    obtain ⟨j, hodd, hj, hcube⟩ := admissible_prime_cube_class_of_quartic_zero n r hn ho hr5 hrd hd
+    obtain ⟨hprime, hclass⟩ := hcert r hr hr5 hrb j hodd hcube
+    exact ⟨hprime, by rwa [hclass, hprime] at hj⟩
+  let d := n.minFac
+  have hdp : d.Prime := Nat.minFac_prime (by omega)
+  have hdd : d ∣ n := Nat.minFac_dvd n
+  have hdb : d ≤ bound := by
+    by_contra! h
+    exact (not_le_of_gt hbound)
+      ((Nat.pow_le_pow_left (by omega : bound + 1 ≤ d) 2).trans
+        (Nat.minFac_sq_le_self (by omega) hcomp))
+  obtain ⟨heq, hclass⟩ := hsmall d hdp hdd hdb
+  have hp : p.Prime := heq ▸ hdp
+  have hp5 : 5 ≤ p := heq ▸ (htests d hdp hdd).1
+  have hpb : p ≤ bound := heq ▸ hdb
+  have hnorepeat : ¬ p ^ 2 ∣ n := fun h => hrepeat hclass h hd
+  obtain ⟨q, hq, hqbound, hnq⟩ := semiprime_of_unique_small_factor n bound p (by omega)
+    hcomp hbound (fun r hr hrd hrb => (hsmall r hr hrd hrb).1) hnorepeat
+  have hpmod : p ≡ 1 [MOD p - 1] :=
+    ((Nat.modEq_iff_dvd' hp.one_le).mpr (dvd_refl _)).symm
+  have hqmod : n ≡ q [MOD p - 1] := by simpa only [hnq, one_mul] using hpmod.mul_right q
+  exact hcofactor q hq hqbound hnq (hqmod.symm.trans hclass)
+    (semiprime_bernoulli_num_dvd_of_quartic_zero p q hp hq (by omega) hp5 (hnq ▸ hd))
 
 private def modularPowerAux (m x k : ℕ) : ℕ → ℕ
   | 0 => 0

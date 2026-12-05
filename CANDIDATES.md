@@ -280,10 +280,16 @@ primes and 24,532,191 exponent classes. Of 799 square-test survivors,
 764 agreed with the 6263 class on the gcd of their periods. None of
 the 799 passed the cube test. A separate direct recurrence agreed at
 6263, 24001, 31973 and 39953. These extended bounds are numerical.
+[ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
+generic identity that recovers each weighted exponent sum from one
+coefficient of a polynomial product and a unit factor.
 
 Lean verifies the finite-screen inference that a composite
 n < (B+1)² with only one allowed prime factor p ≤ B and p² ∤ n
-must be p*q with q prime and q > B. Here the next prime after the
+must be p*q with q prime and q > B. Lean now also derives the odd
+reduced exponent representative and combines a unique-survivor cube
+certificate, a repeated-factor exclusion and a Bernoulli cofactor
+screen into one composite exclusion theorem. Here the next prime after the
 screen is 40009. The cofactor scan through 2·10¹² then rules out odd
 composite counterexamples below 40009² = 1,600,720,081. For inputs
 containing 6263, the same data rule out odd composite counterexamples
