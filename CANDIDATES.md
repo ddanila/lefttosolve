@@ -256,6 +256,14 @@ cofactor in this range would have a prime divisor below the verified
 prime bound, so the proof also covers inputs with more than two prime
 factors.
 
+[Factor6263Extended.lean](problems/a284760/Factor6263Extended.lean)
+also excludes cofactor 47123, using the checked residue 1,963,756,779
+modulo 47123². This gives a Lean exclusion below
+6263·122267 = 765,758,221 for odd composite multiples of 6263.
+Reproduce the block certificate with
+`python3 problems/a284760/generate_modular_sum.py 2220577129 295131346 47123 OUTPUT`
+and compile the emitted modules in order.
+
 A segmented extension applied the same exact sieve to (10¹², 2·10¹²].
 It tested 11,900,242 primes in the required class, with no additional
 numerator divisor. FLINT trial division using the first million primes
@@ -298,6 +306,11 @@ exponent classes. Of 430 rows surviving modulo p², 414 were
 compatible with 6263. None passed the cube test. A direct recurrence
 matched the survivor counts at 50021, 55001 and 59981.
 
+The 60,001–65,000 extension tested another 436 primes and 13,620,919
+exponent classes. Of 194 square-test survivors, 181 were compatible
+with 6263. None passed the cube test. A direct recurrence agreed at
+60013, 62501 and 64969.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -308,10 +321,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 60013. With the cofactor scan through 2·10¹² these data rule
-out odd composite counterexamples below 60013² = 3,601,560,169. For
-inputs containing 6263 the numerical bound is 6263·60013² =
-22,556,571,338,447.
+screen is 65003. With the cofactor scan through 2·10¹² these data rule
+out odd composite counterexamples below 65003² = 4,225,390,009. For
+inputs containing 6263 the numerical bound is 6263·65003² =
+26,463,617,626,367.
 
 For a squared prime factor, Lean now verifies the exact test modulo
 p⁶ as a six-term binomial expansion in prime-length moments. For even
@@ -438,6 +451,11 @@ also checks the coverage in 32-number intervals after the single
 coverage check exceeded memory at this range. Generate the
 prerequisite with
 `python3 problems/a284760/generate_prime_range.py 1202 1409 OUTPUT --batch-size 3`.
+
+[PrimeBatch1609.lean](problems/a284760/PrimeBatch1609.lean) extends the
+prime exclusion through 1609 and the composite bound to
+1613² = 2,601,769. Generate its prerequisite with
+`python3 problems/a284760/generate_prime_range.py 1410 1609 OUTPUT --batch-size 3`.
 
 Direct modular sums at the shortlisted exponents verify the next digit. This independent method
 reproduced the sole survivor p = 6263 through 10,000 and checked the
