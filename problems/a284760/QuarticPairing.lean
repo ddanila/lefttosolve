@@ -2578,6 +2578,115 @@ theorem semiprime_cube_exponents_nonexceptional (p q : ℕ) (hp : 5 ≤ p) (hpq 
     exact hsmall (Nat.modEq_zero_iff_dvd.mp
       ((semiprime_cube_exponent_mod_pred p q hp hpq).symm.trans (Nat.modEq_zero_iff_dvd.mpr h)))
 
+/-- The progression index k gives exponent p*k and is an automatic
+cube root whenever the initial moment passes the square test. -/
+theorem prime_cube_dvd_moment_mul_prime (p k : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hk : 2 ≤ k) (hkp : ¬ p ∣ k) (hdiv : ¬ p - 1 ∣ k)
+    (hd : (p : ℤ) ^ 2 ∣ rangeMoment ℤ p k) :
+    (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (p * k) := by
+  let R := ZMod (p ^ 3)
+  let e := p * k
+  have hp' : Nat.Prime p := Fact.out
+  obtain ⟨u, hu⟩ : ∃ u : (ZMod p)ˣ, u ^ k ≠ 1 := by
+    by_contra! h
+    apply hdiv
+    simpa [ZMod.card] using (FiniteField.forall_pow_eq_one_iff (ZMod p) k).mp h
+  let g := (u : ZMod p).val
+  have hg : (g : ZMod p) = (u : ZMod p) := ZMod.natCast_zmod_val (u : ZMod p)
+  have hgp : ¬ p ∣ g := by
+    intro h
+    have hh := (ZMod.natCast_eq_zero_iff g p).mpr h
+    exact Units.ne_zero u (hg ▸ hh)
+  have he : e = k + k * (p - 1) := by
+    have hle : k ≤ k * p := by
+      simpa using Nat.mul_le_mul_left k (show 1 ≤ p by omega)
+    dsimp [e]
+    rw [Nat.mul_sub_left_distrib, mul_one, Nat.mul_comm p k]
+    omega
+  have hge : (g : ZMod p) ^ e ≠ 1 := by
+    rw [he, hg, pow_add, pow_mul', ZMod.pow_card_sub_one_eq_one (Units.ne_zero u),
+      one_pow, mul_one]
+    intro h
+    apply hu
+    exact Units.ext (by simpa using h)
+  have hunit : IsUnit ((g : R) ^ e - 1) := by
+    have hpos : 0 < g := Nat.pos_of_ne_zero (fun h => hgp (h ▸ dvd_zero p))
+    have hle : 1 ≤ g ^ e := Nat.one_le_of_lt (pow_pos hpos _)
+    have hndvd : ¬ p ∣ g ^ e - 1 := by
+      intro h
+      have hh := (ZMod.natCast_eq_zero_iff _ _).mpr h
+      rw [Nat.cast_sub hle, Nat.cast_pow, Nat.cast_one, sub_eq_zero] at hh
+      exact hge hh
+    simpa only [Nat.cast_sub hle, Nat.cast_pow, Nat.cast_one] using
+      (ZMod.isUnit_natCast_iff_not_dvd_pow hp' (by decide : 0 < 3)).mpr hndvd
+  have hcarry := prime_dvd_carry_of_square_dvd_moment p g k hp (by omega) hkp hgp hd
+  have hcar : (p : ℤ) ∣ carryMoment ℤ p g (e - 1) := by
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd] at hcarry ⊢
+    change Int.castRingHom (ZMod p) _ = 0 at hcarry ⊢
+    rw [map_carryMoment] at hcarry ⊢
+    rw [show e - 1 = k - 1 + k * (p - 1) by omega, carryMoment_add_period p g (k - 1) k (by omega)]
+    exact hcarry
+  obtain ⟨z, hz⟩ := hcar
+  have hcast := congrArg (Int.castRingHom R) hz
+  simp only [map_carryMoment, map_mul, map_natCast] at hcast
+  have hp0 : (p : R) ^ 3 = 0 := by rw [← Nat.cast_pow, ZMod.natCast_self]
+  have hel : 2 ≤ e := by
+    exact (by decide : 2 ≤ 5 * 2).trans (Nat.mul_le_mul hp hk)
+  have hchoose : p ∣ e.choose 2 := by
+    apply (hp'.coprime_iff_not_dvd.mpr (fun h => by
+      have := Nat.le_of_dvd (by decide : 0 < 2) h
+      omega)).dvd_of_dvd_mul_right
+    rw [Nat.choose_succ_right_eq e 1, Nat.choose_one_right]
+    exact (dvd_mul_right p k).trans (dvd_mul_right e (e - 1))
+  have hterm (i : ℕ) : (↑(g * i % p) : R) ^ e =
+      (g : R) ^ e * (i : R) ^ e -
+      ((e : R) * (p : R) * (g : R) ^ (e - 1)) *
+        ((↑(g * i / p) : R) * (i : R) ^ (e - 1)) := by
+    let a : R := -(p : R) * (↑(g * i / p) : R)
+    let b : R := (g : R) * (i : R)
+    have hi : (↑(g * i % p) : R) = a + b := by
+      have hh := congrArg (Nat.castRingHom R) (Nat.mod_add_div (g * i) p)
+      simp only [map_add, map_mul] at hh
+      change (↑(g * i % p) : R) + (p : R) * ↑(g * i / p) = (g : R) * (i : R) at hh
+      dsimp [a, b]
+      linear_combination hh
+    have ha3 : a ^ 3 = 0 := by
+      dsimp [a]
+      linear_combination -((↑(g * i / p) : R) ^ 3) * hp0
+    have ha2 : a ^ 2 * (e.choose 2 : R) = 0 := by
+      obtain ⟨v, hv⟩ := hchoose
+      have hv' := congrArg (Nat.castRingHom R) hv
+      rw [map_mul] at hv'
+      change (e.choose 2 : R) = (p : R) * (v : R) at hv'
+      change a ^ 2 * (e.choose 2 : R) = 0
+      rw [hv']
+      dsimp [a]
+      linear_combination ((↑(g * i / p) : R) ^ 2 * (v : R)) * hp0
+    rw [hi, ← one_mul ((a + b) ^ e), mul_add_pow_truncated a b 1 (l := 3)
+      (by omega) (by rw [ha3, mul_zero])]
+    simp only [sum_range_succ, range_zero, sum_empty, pow_zero, pow_one, Nat.sub_zero,
+      Nat.choose_zero_right, Nat.choose_one_right, Nat.cast_one, one_mul, mul_one, zero_add]
+    rw [show a ^ 2 * b ^ (e - 2) * (e.choose 2 : R) = 0 by
+      rw [mul_right_comm, ha2, zero_mul], add_zero]
+    dsimp [a, b]
+    rw [mul_pow, mul_pow]
+    ring
+  have hsum : rangeMoment R p e = (g : R) ^ e * rangeMoment R p e -
+      (e : R) * (p : R) * (g : R) ^ (e - 1) * carryMoment R p g (e - 1) := by
+    unfold rangeMoment carryMoment
+    conv_lhs => rw [← sum_mul_mod p g hp'.pos (hp'.coprime_iff_not_dvd.mpr hgp)]
+    simp only [hterm, sum_sub_distrib, ← mul_sum]
+  have hvanish : (e : R) * (p : R) * (g : R) ^ (e - 1) * carryMoment R p g (e - 1) = 0 := by
+    rw [hcast, show (e : R) = (p : R) * (k : R) by exact Nat.cast_mul p k]
+    linear_combination ((k : R) * (g : R) ^ (e - 1) * (z : R)) * hp0
+  rw [hvanish, sub_zero] at hsum
+  have hmul : ((g : R) ^ e - 1) * rangeMoment R p e = 0 := by linear_combination -hsum
+  have hzero := hunit.mul_left_cancel (hmul.trans (mul_zero _).symm)
+  rw [← Nat.cast_pow]
+  apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
+  change Int.castRingHom R (rangeMoment ℤ p e) = 0
+  rwa [map_rangeMoment]
+
 /-- Modulo q³, the moments along a Fermat-period progression are
 quadratic in the progression index, in the binomial basis. -/
 theorem prime_cube_moment_period (q k c : ℕ) [Fact q.Prime] (hc : 2 ≤ c) :
@@ -2641,6 +2750,116 @@ theorem cofactor_cube_test_three_moments (c q : ℕ) [Fact q.Prime] (hc : 5 ≤ 
   have h := prime_cube_moment_period q (c - 3) c (by omega)
   dsimp only at h
   rw [← he, h]
+
+private theorem prime_cube_moment_at_square_root (p k : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hk : 2 ≤ k) (hkp : ¬ p ∣ k) (hdiv : ¬ p - 1 ∣ k)
+    (hd : (p : ℤ) ^ 2 ∣ rangeMoment ℤ p k) :
+    ∑ i ∈ Ico 1 p, (i : ZMod (p ^ 3)) ^ (k + k * (p - 1)) = 0 := by
+  let R := ZMod (p ^ 3)
+  have he : k + k * (p - 1) = p * k := by
+    have hle : k ≤ k * p := by
+      simpa using Nat.mul_le_mul_left k (show 1 ≤ p by omega)
+    rw [Nat.mul_sub_left_distrib, mul_one, Nat.mul_comm p k]
+    omega
+  have hroot := prime_cube_dvd_moment_mul_prime p k hp hk hkp hdiv hd
+  rw [he]
+  rw [← Nat.cast_pow] at hroot
+  have hc := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hroot
+  change Int.castRingHom R (rangeMoment ℤ p (p * k)) = 0 at hc
+  unfold rangeMoment at hc
+  simp only [map_sum, map_pow, map_natCast] at hc
+  rw [sum_range_eq_add_Ico _ (by omega : 0 < p), Nat.cast_zero, zero_pow (by positivity),
+    zero_add] at hc
+  exact hc
+
+/-- After the square test, quartic admissibility of the cube moment
+reduces to a linear relation between its first and second differences. -/
+theorem admissible_prime_cube_class_iff_differences (p k : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hk : 2 ≤ k) (hkp : ¬ p ∣ k) (hdiv : ¬ p - 1 ∣ k)
+    (hd : (p : ℤ) ^ 2 ∣ rangeMoment ℤ p k) :
+    let R := ZMod (p ^ 3)
+    let s (e : ℕ) : R := ∑ i ∈ Ico 1 p, (i : R) ^ e
+    s (k + (k + 3) * (p - 1)) = 0 ↔
+      (s (k + (p - 1)) - s k) +
+        ((k : R) + 1) * (s (k + 2 * (p - 1)) - 2 * s (k + (p - 1)) + s k) = 0 := by
+  let R := ZMod (p ^ 3)
+  let s (e : ℕ) : R := ∑ i ∈ Ico 1 p, (i : R) ^ e
+  have hz : s (k + k * (p - 1)) = 0 := prime_cube_moment_at_square_root p k hp hk hkp hdiv hd
+  have h0 := prime_cube_moment_period p k k hk
+  have h3 := prime_cube_moment_period p k (k + 3) (by omega)
+  change s (k + k * (p - 1)) = _ at h0
+  change s (k + (k + 3) * (p - 1)) = _ at h3
+  rw [hz] at h0
+  have hchoose : (k + 3).choose 2 = k.choose 2 + 3 * k + 3 := by
+    have h1 := Nat.choose_succ_succ' k 1
+    have h2 := Nat.choose_succ_succ' (k + 1) 1
+    have h3 := Nat.choose_succ_succ' (k + 2) 1
+    simp only [Nat.choose_one_right, Nat.add_assoc, Nat.reduceAdd] at h1 h2 h3
+    omega
+  have hresult : s (k + (k + 3) * (p - 1)) = (3 : R) *
+      ((s (k + (p - 1)) - s k) +
+        ((k : R) + 1) * (s (k + 2 * (p - 1)) - 2 * s (k + (p - 1)) + s k)) := by
+    simp only [hchoose, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at h3
+    linear_combination h3 - h0
+  have hunit : IsUnit (3 : R) := by
+    have hndvd : ¬ p ∣ 3 := by
+      intro h
+      have := Nat.le_of_dvd (by decide : 0 < 3) h
+      omega
+    exact (ZMod.isUnit_natCast_iff_not_dvd_pow (Fact.out : p.Prime) (by decide : 0 < 3)).mpr hndvd
+  change s (k + (k + 3) * (p - 1)) = 0 ↔ _
+  rw [hresult]
+  exact ⟨fun h => hunit.mul_left_cancel (h.trans (mul_zero _).symm), fun h => by rw [h, mul_zero]⟩
+
+/-- In a square-surviving class, the quartic cube test can use only two
+moments. The known root at index k eliminates the second difference. -/
+theorem admissible_prime_cube_class_iff_two_moments (p k : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hk : 2 ≤ k) (hkp : k < p)
+    (hd : (p : ℤ) ^ 2 ∣ rangeMoment ℤ p k) (hdiv : ¬ p - 1 ∣ k) :
+    let R := ZMod (p ^ 3)
+    let s (e : ℕ) : R := ∑ i ∈ Ico 1 p, (i : R) ^ e
+    s (k + (k + 3) * (p - 1)) = 0 ↔
+      2 * ((k : R) + 1) * s k +
+        (k : R) * ((k : R) + 3) * (s (k + (p - 1)) - s k) = 0 := by
+  let R := ZMod (p ^ 3)
+  let s (e : ℕ) : R := ∑ i ∈ Ico 1 p, (i : R) ^ e
+  have hn (j : ℕ) (hj : 0 < j) (hlt : j < p) : ¬ p ∣ j :=
+    fun h => (not_le_of_gt hlt) (Nat.le_of_dvd hj h)
+  have hknd := hn k (by omega) hkp
+  have hz : s (k + k * (p - 1)) = 0 := prime_cube_moment_at_square_root p k hp hk hknd hdiv hd
+  let a := s k
+  let b := s (k + (p - 1)) - a
+  let d := s (k + 2 * (p - 1)) - 2 * s (k + (p - 1)) + a
+  have hquad := prime_cube_moment_period p k k hk
+  change s (k + k * (p - 1)) = a + (k : R) * b + (k.choose 2 : R) * d at hquad
+  rw [hz] at hquad
+  have hchooseNat : k.choose 2 * 2 = k * (k - 1) := by
+    simpa only [Nat.reduceAdd, Nat.choose_one_right] using Nat.choose_succ_right_eq k 1
+  have hchoose := congrArg (Nat.castRingHom R) hchooseNat
+  simp only [map_mul] at hchoose
+  change (k.choose 2 : R) * 2 = (k : R) * ((k - 1 : ℕ) : R) at hchoose
+  rw [Nat.cast_sub (show 1 ≤ k by omega), Nat.cast_one] at hchoose
+  have hresult : ((k : R) * ((k : R) - 1)) * (b + ((k : R) + 1) * d) =
+      -(2 * ((k : R) + 1) * a + (k : R) * ((k : R) + 3) * b) := by
+    linear_combination -2 * ((k : R) + 1) * hquad - ((k : R) + 1) * d * hchoose
+  have hunit (j : ℕ) (hj : ¬ p ∣ j) : IsUnit (j : R) :=
+    (ZMod.isUnit_natCast_iff_not_dvd_pow (Fact.out : p.Prime) (by decide : 0 < 3)).mpr hj
+  have hprod : IsUnit ((k : R) * ((k : R) - 1)) := by
+    have hpred := hunit (k - 1) (hn _ (by omega) (by omega))
+    rw [Nat.cast_sub (show 1 ≤ k by omega), Nat.cast_one] at hpred
+    exact (hunit k hknd).mul hpred
+  have hdiff := admissible_prime_cube_class_iff_differences p k hp hk hknd hdiv hd
+  change s (k + (k + 3) * (p - 1)) = 0 ↔ b + ((k : R) + 1) * d = 0 at hdiff
+  change s (k + (k + 3) * (p - 1)) = 0 ↔
+    2 * ((k : R) + 1) * a + (k : R) * ((k : R) + 3) * b = 0
+  rw [hdiff]
+  constructor
+  · intro h
+    rw [h, mul_zero] at hresult
+    exact neg_eq_zero.mp hresult.symm
+  · intro h
+    rw [h, neg_zero] at hresult
+    exact hprod.mul_left_cancel (hresult.trans (mul_zero _).symm)
 
 /-- The larger prime's square test can be checked at the fixed small
 exponent p−3, by transport of the carry sum. -/

@@ -201,7 +201,14 @@ composite cofactors as well. A separate computation at the 631 irregular
 pairs for primes through 10,000 found that the progression index k
 is always a root for initial exponent k. The quartic condition instead
 requires index k+3 modulo q. Only (6263, 3286) passed that test.
-The automatic root at k is currently numerical evidence.
+The carry argument now proves the automatic root at k in Lean for
+every square-surviving nonexceptional class with p ∤ k. Subtracting
+that root from the required value gives the criterion
+Δ₁+(k+1)Δ₂ ≡ 0 mod p³, where Δ₁ and Δ₂ are the first and second
+differences of the three moments. For k < p, Lean eliminates Δ₂:
+the cube test requires 2(k+1)S_k + k(k+3)Δ₁ ≡ 0 mod p³.
+This uses just the moments at k and k+(p−1). Direct cube sums
+agreed with this test at all 631 screened pairs.
 
 The checked carry identity transports square divisibility in both
 directions when the two exponents are nonzero modulo the prime.
