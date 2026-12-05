@@ -219,97 +219,112 @@ the Hom-order inequalities are equivalent to reversed rank inequalities
 for every rectangular block matrix of radical actions. The
 one-relation radical test is the single-row case whose entries span J.
 
-## Three effective generators and a constant-rank source plane
+## Three effective generators over an arbitrary field
 
-Over an algebraically closed field there is also a direct argument in
-the unequal-socle dimension-five case when dim J = 3 and every nonzero
-matrix in W has rank two. The one-relation test bounds the target
-radical image by dimension two, so each target action matrix has rank
-at most two.
+The dimension-five conclusion for unequal socles holds over any field
+with at most three effective radical generators. The case where the
+source coatom omits a socle line was proved above. For a coatom
+containing the socle, write W for its action plane, with dim J = 3.
+The one-relation test bounds the target radical image by dimension two.
 
-The map from the projective line of W to the projective plane of J
-sending a matrix to its one-dimensional kernel is a morphism, given
-by the three maximal minors. It is nonconstant. If the kernel were a
-fixed line, the whole pencil would descend to two-by-two matrices on
-the quotient by that line. Its homogeneous determinant would vanish
-somewhere on the projective parameter line, contradicting constant rank.
-Its image is therefore a closed projective plane curve.
+### A source plane with no ground-field rank drop
 
-If some target matrix has rank one, the projective line defined by its
-kernel meets that source curve. This supplies a source matrix whose
-kernel is contained in the target kernel. Otherwise the entire target
-action plane has constant rank two and its kernels form another closed
-projective plane curve, by the same reasoning. Two projective plane
-curves over an algebraically closed field meet, so there is a source
-line and a target line with identical kernel. In either case the
-cyclic comparison above gives the required coatom.
+Assume every nonzero ground-field matrix in W has rank two. For a
+linear functional on the two-dimensional source socle, project the
+whole source action to that functional. This gives a three-by-three
+matrix, with columns or rows indexed by the three-dimensional
+effective top and J. Its determinant is a homogeneous cubic in the
+two functional coordinates. There is a nonzero functional with
+singular projected action over the ground field or an extension L of
+degree three. Indeed, a nonzero binary cubic with no ground-field
+projective root is irreducible. If the determinant is identically
+zero, take any nonzero functional over the ground field.
 
-## Completing the three-generator case over algebraically closed fields
+Over L choose a nonzero radical vector j in the kernel of that
+projected action. Evaluation at j on the source has rank at most one.
+The single-entry presentation-rank test and base change imply
+that evaluation at j on the target also has rank at most one.
+Since W has dimension two, some member A of W over L kills j.
+If its projective parameter is ground-field rational, A has rank two
+and its kernel is a ground-field line. The target evaluation test
+therefore gives a ground-field target matrix killing that line.
 
-The remaining cases are action planes with a rank drop. The dimension-five
-conclusion for unequal socles holds over an algebraically closed field with
-at most three effective radical generators. Here is the rest of the proof
-when dim J = 3 and the coatom contains the socle.
+Otherwise the parameter of A has degree three, since it is defined
+over L. In a fixed basis for W the three maximal minors are binary
+quadratics. They cannot vanish simultaneously at this parameter,
+since one of the quadratics is nonzero and the parameter has degree
+three. The minors give the kernel of A, so evaluating the target at
+the vector of minors produces a singular two-by-two matrix in the
+target top and radical-image bases. If the radical image has
+dimension less than two, this singularity condition is automatic.
+Otherwise its determinant is a homogeneous binary quartic over the
+ground field. It vanishes at the degree-three parameter. It is
+either identically zero or divisible by the irreducible cubic of
+that parameter, leaving a homogeneous linear factor. In both
+cases there is a ground-field parameter where target evaluation
+is singular. The source matrix there has rank two, giving the
+desired cyclic match.
 
-Suppose first that W contains rank-two matrices. If all of W kills a line K,
-the test R/K gives at least one target top direction killed by K. Indeed
-the source has two such directions from W, and the target socle is larger
-by just one. Any rank-two matrix in W then matches that target direction.
-This includes the case where the rank-two matrices have constant kernel:
-they are dense in the parameter line, and the rank-one matrices also kill
-that kernel by linearity.
+### A source plane with both ranks one and two
 
-Otherwise choose a rank-one matrix e₁x in W, with x a covector, and write
-a second generator as e₁y + e₂z in a source socle basis e₁, e₂.
-The covectors x, y, z must be independent. If they span at most a plane,
-their common kernel is a line killed by W, the case just handled.
-For the rank-two members of the pencil the kernels sweep the projective
-line defined by z = 0, with just the point defined by x = z = 0 omitted.
-That point is realized after a split: take the submodule with top
-generated by e₁x and socle line e₁, then split off its quotient.
-The resulting action plane is spanned by e₁x and e₂z, and a rank-two
-member has kernel x = z = 0.
+If all of W kills a line K, the test R/K gives at least one target
+top direction killed by K. Indeed the source has two such directions
+from W, and the target socle is larger by just one. Any rank-two
+matrix in W then matches that target direction.
 
-If a target action matrix has rank one, its projective kernel line meets
-the projective line z = 0. Otherwise the target has a constant-rank
-kernel curve, as above, and that curve meets the projective line z = 0.
-At a point other than x = z = 0, use the corresponding source matrix
-directly. At the omitted point, use the split source plane instead.
-Both choices give the cyclic comparison.
+Otherwise choose a rank-one matrix e₁x in W, with x a covector, and
+write a second generator as e₁y + e₂z in a source socle basis e₁,e₂.
+The covectors x,y,z must be independent, since otherwise W has a
+common kernel line. Let C be the third source action matrix and
+choose a nonzero radical vector j satisfying z(j) = 0 and
+C(j) in the line e₁. Two linear equations in three variables allow
+such a ground-field vector. All source actions on j land in the
+line e₁, so the single-entry test forces some target line to kill j.
 
-Now suppose every nonzero matrix in W has rank one. If W has common
-kernel K, the R/K test again gives the required target direction.
-Otherwise W has a common image and is defined by two independent
-covectors spanning a plane in the dual of J. Let K be their common
-kernel, and write R₀ = R/K. As an R₀-module the source coatom is
-D(R₀) ⊕ k: its active socle is one-dimensional and its action
-identifies the top with the dual of the two-dimensional radical.
+If x(j) is nonzero, a member of W with rank two kills j: take the
+linear combination with coefficient x(j) on the second generator
+and coefficient −y(j) on the first. Otherwise j spans the common
+kernel of x and z. Split the source coatom along the submodule with
+top generated by e₁x and socle line e₁. The resulting action plane
+is spanned by e₁x and e₂z and has a rank-two member with kernel kj.
+Both choices give the cyclic comparison over the ground field.
 
-If all of the source is killed by K, the regular quotient test implies
-the same for the target. Otherwise the K-annihilated submodule in the
-source is exactly the source coatom, and the regular quotient test
-forces the K-annihilated target submodule to have dimension at least
-four. In either situation there is at least one target top direction
-killed by K. A rank-one matrix in those target directions immediately
-matches a source matrix in W, since their covectors are in the same
+### A source plane consisting of rank-one matrices
+
+If W has common kernel K, the R/K test gives a target direction
+killed by K. Otherwise W has common image and is defined by two
+independent covectors. Let K be their common kernel, and put
+R₀ = R/K. As an R₀-module the source coatom is D(R₀) ⊕ k: its
+action identifies the top with the dual of the two-dimensional
+radical, and its active socle is one-dimensional.
+
+If all of the source is killed by K, the regular quotient test
+implies the same for the target. Otherwise the K-annihilated source
+submodule is exactly the source coatom, and the regular quotient
+test forces the K-annihilated target submodule to have dimension
+at least four. In either situation there is a target top direction
+killed by K. A rank-one matrix in those directions immediately
+matches a source matrix in W, since its covector belongs to their
 two-dimensional span.
 
-If there are two target directions killed by K, a rank-one member
-exists over an algebraically closed field. The whole target radical
-has dimension at most two, and on the two-dimensional quotient J/K
-the determinant of the resulting two-by-two pencil has a projective
-zero. If the radical image has dimension at most one, all target
-directions already have rank one.
+If there are two target directions killed by K, all of the target
+is killed by K. Choose a nonzero j in J/K for which the third
+source action matrix, modulo the common image line of W, vanishes
+on a representative of j. Such a vector exists by taking the
+kernel of that scalar functional on a chosen two-dimensional
+complement to K. At its representative the source evaluation
+has rank at most one. A target direction therefore kills the
+representative and also kills K, so it has rank one on J/K.
 
-The last possibility is a single target direction killed by K, with
-rank-two matrix B. Take the test R₀² modulo the single relation
-j₁e₁ + j₂e₂ for a basis j₁, j₂ of J/K. This test has dimension five
-and top dimension two. Every map out of it lands in the K-annihilated
-submodule. The source Hom dimension is 5 + 2 = 7, by the dual-regular
-adjunction on the coatom. The target Hom dimension is 8 − 2 = 6,
-since its K-annihilated submodule has dimension four and B has rank
-two on the two relation entries. This contradicts Hom-order and
-finishes the case.
+The last possibility is a single target direction killed by K
+and having rank two. Test with R₀² modulo the single relation
+j₁e₁ + j₂e₂ for a basis j₁,j₂ of J/K. The test has dimension five
+and top dimension two. Every map out of it lands in the
+K-annihilated submodule. The source Hom dimension is 5 + 2 = 7
+by dual-regular adjunction on the coatom. The target Hom dimension
+is 8 − 2 = 6, since the K-annihilated submodule has dimension four
+and its effective direction has rank two on the relation entries.
+This contradicts Hom-order and finishes the case.
 
 ## Extending the Hom comparison and descending a chosen coatom
 
@@ -379,3 +394,47 @@ of the source coatom. This follows from the Hom adjunction between
 extension and restriction of scalars. Choosing a single target coatom
 from that submodule remains a separate step.
 [Field extensions and module degenerations](https://arxiv.org/abs/1506.05832)
+
+## Reducing to the effective radical of the coatom
+
+The three-generator proof also applies when the source coatom
+containing the socle, rather than the whole source, has at most three
+effective radical generators. Let K be the annihilator of its action
+plane in J. The test R/K gives at least four dimensions in the
+K-annihilated submodule of the target.
+
+If that submodule has dimension four, the source's K-annihilated
+submodule also has dimension four and equals the source coatom.
+Comparison against every R/K-module gives Hom-order of those two
+submodules, and hence the desired target coatom. If the entire
+source is annihilated by K, so is the target, and we can quotient
+by K.
+
+Otherwise the target is entirely annihilated by K while the source
+coatom is precisely the K-annihilated part of the source. Choose a
+linear complement J₀ of K in J and restrict to the split local
+subalgebra k ⊕ J₀. Restriction preserves Hom-order by the
+presentation-rank criterion: all test matrices over the subalgebra
+are also test matrices over the original algebra, and the total
+dimensions agree. The target and the chosen source coatom already
+factor through the quotient, so comparisons of these modules over
+the subalgebra give the same comparisons over the original algebra.
+
+We can choose the complement so that the third source action stays
+independent of the two coatom actions unless we are in the common
+image case already proved. To see this, vary the complement by a map
+from J₀ to K. The change to the third action ranges over all maps
+from J₀ into its nonzero image on K. If this space has dimension
+greater than two, some restriction is outside the coatom action
+plane. Since the coatom action plane has dimension two, dim J₀ is
+at least two. The only possible exception is dim J₀ = 2, the image
+on K a line, and the space of changes equal to the coatom action
+plane. In that case the coatom consists of rank-one actions with a
+common image, and its proof above applies with the full J by testing
+against R/K. In all other cases the split local subalgebra preserves
+the source and target socle dimensions, and the three-generator
+comparison applies there.
+
+Thus a remaining unequal-socle dimension-five case must have a
+source coatom whose two action matrices together use four
+independent radical covectors.
