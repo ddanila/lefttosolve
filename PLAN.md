@@ -176,7 +176,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-- Offline action: Screen MO 428515. Test whether the finite normal-series argument has a uniform degree bound for residually solvable groups. Start with finite covers whose defining words have two occurrences of the variable.
+- Offline action: Screen MO 428515. Test whether finitely many fixed conjugators inverting every r!-th power imply a single positive identity. Start with two conjugators and the relation between their inversion sets.
 - Offline inputs: `problems/mo-428515/sources/statement.lean`, `problems/mo-428515/README.md`, `CANDIDATES.md`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first runnable action. If none are runnable, it reports missing inputs for the first action.
