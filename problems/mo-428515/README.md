@@ -52,10 +52,52 @@ k ∈ K the word wᵢ(k)wᵢ(1)⁻¹ belongs to N. Thus
 inverse in its expression is the inverse of a fixed coefficient, which
 is allowed in the definition.
 
-An FC subgroup need not have a commutator subgroup of bounded exponent.
-For example, the restricted direct sum of dihedral groups of orders 2p
-over the odd primes is an FC group, since each element has finite support,
-but the rotation subgroups of prime order lie in its commutator subgroup.
-In a finite extension, the ambient coefficients can also have infinite
-conjugacy classes, as reflections do in the infinite dihedral group.
-The unrestricted virtually FC case remains open in this screen.
+## Lifting along normal series
+
+Suppose N ≤ H are normal in G and H/N is residually finite or abelian.
+There is a positive polynomial q with coefficients in G which maps H
+into N. To prove this, restrict the given cover to H and project to
+G/N. It suffices to find a projected positive polynomial whose values
+on H/N are all the identity. Write B = H/N.
+
+For each projected equation wᵢ(z) = bᵢ on B, move its coefficients to
+the right. This gives
+`wᵢ(z) wᵢ(1)⁻¹ = α₁(z) ⋯ α_d(z)`
+for automorphisms αⱼ of B induced by successive coefficient prefixes.
+Discard an equation if its normalized right side lies outside B. The
+remaining equations still cover B.
+
+- If B is abelian, their left sides are homomorphisms B → B. The
+  finite coset-cover argument above supplies a kernel of finite index.
+  Precomposing the corresponding normalized left side with a power
+  into that kernel gives the required identity on B.
+- If B is residually finite, embed it densely in its profinite
+  completion. Each automorphism extends continuously, since it
+  permutes the finite-index normal subgroups defining the topology.
+  The extended solution sets are closed and their finite union
+  contains the dense image of B. By the Baire theorem, one solution
+  set contains a coset of an open normal subgroup U. Choose a coset
+  representative a in B, and let d be the index of U. For every
+  z ∈ B, the element azᵈ lies in that coset. Substitution of azᵈ in
+  the corresponding equation and multiplication by the inverse of
+  its fixed right side give the desired projected positive polynomial.
+
+Lift the coefficients of the projected polynomial to G. Its values
+on H belong to N, and every substitution used here keeps at least one
+positive occurrence of the variable.
+
+Now let G = H₀ ≥ H₁ ≥ ⋯ ≥ H_t = 1 be a finite series of subgroups
+normal in G, with each factor abelian, residually finite, or of bounded
+exponent. For the last type of factor, a power polynomial alone maps
+H_j into H_(j+1). For the other types use the construction above, always
+using the original cover with coefficients in G. Composing the
+polynomials gives a single global positive equation in G. In particular
+this excludes every virtually solvable group, using the core of a
+finite-index solvable subgroup and its derived series.
+
+It also excludes every virtually FC group. Take a normal FC subgroup
+H of finite index. The action of H on all its finite conjugacy classes
+gives homomorphisms to finite permutation groups whose kernels
+intersect in Z(H). Thus H/Z(H) is residually finite. The series
+G ≥ H ≥ Z(H) ≥ 1 is normal in G and has finite, residually finite,
+and abelian factors. This handles arbitrarily large orders in [H,H].
