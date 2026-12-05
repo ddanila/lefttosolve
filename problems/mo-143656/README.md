@@ -2085,3 +2085,47 @@ goes outside \(N(T)\cup F\). Move that color to its port at
 core belongs to every maximum-deficiency set, and its label
 belongs to none of their neighborhoods. The single-port criterion
 then lowers the deficiency by one.
+
+### Deficiency one can defeat moves onto third-forbidden labels
+
+Take outside triples `000,122,112,222`, and reserve colors
+\(A,B\) for `122,112` respectively. Use layers numbered 0, 1, 2.
+In each of the following four cores include the label 3 in each
+layer. Include the other three ports shown below, with each pair
+giving the layer and label. The table gives all six ports of each
+core.
+
+| Core | Other residual port | Reserved \(A\) | Reserved \(B\) |
+| --- | --- | --- | --- |
+| 0 | (1,0) | (2,0) | (0,0) |
+| 1 | (2,0) | (1,4) | (0,4) |
+| 2 | (0,0) | (1,0) | (2,5) |
+| 3 | (1,0) | (0,0) | (2,0) |
+
+Extend to ten labels per layer and eighteen cores. Allocate the
+fourteen filler cores to the layers in groups of five, five and
+four. In each group put the two reserved ports in that layer,
+using labels unused by the four displayed cores and the outside
+triples. Match \(A\) to the labels in increasing order and \(B\)
+to the cyclic shift by one. In each layer fill the remaining
+degree slots by listing them in increasing label order, splitting
+the list in half, and assigning corresponding entries of the
+two halves to successive cores without ports in that layer.
+The halves have sizes nine, nine and ten, exceeding any label
+multiplicity. This gives distinct labels per core and layer.
+
+For the third color at `000`, the four displayed cores see just
+the three layer-label vertices with label 3. A move onto a third-forbidden label can improve this set only
+by freeing an eligible reserved incidence at one of these cores. Color \(A\) already uses
+all three forbidden labels. Color \(B\) uses the forbidden label
+in layers 0 and 2, and both cores with a residual port at the
+forbidden label in layer 1 already use a forbidden port for
+\(B\). A move outside these four cores leaves their neighbor set
+unchanged.
+
+An unrestricted one-port move repairs the completed instance.
+Move \(A\) at core 1 from (1,4) to (1,3). The third matching
+can use the freed label at core 1, and its remaining cores still
+see all three cross labels. A direct matching check gave size 17
+before the move and size 18 afterward and confirmed that every
+legal move onto a third-forbidden label leaves the matching short.
