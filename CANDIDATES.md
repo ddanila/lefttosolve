@@ -369,6 +369,13 @@ When p does not divide the cofactor, Lean computes b as the maximum
 of v_p(q−1) over prime divisors q of the cofactor. For c = 23 and
 p = 11 this gives b = 1 and φ(506/11) = 22.
 
+The cofactor can be canceled before computing the cycle. Lean shows
+that the full local congruences for c·x and c·y are equivalent to a
+single congruence for x and y modulo the alignment modulus of c.
+For c = 23 this reduces the modulus from 506 to 22. At p = 11 the
+cycle starts at exponent 1 with period 1, so two checked residues
+suffice to exclude the entire family.
+
 [DominantPrimePower.lean](problems/a284760/DominantPrimePower.lean)
 combines the periodic cofactor test and the exact local moment at p
 into an equivalence for c·p^a with p > c ≥ 7 and a ≥ 1. The exponent
@@ -608,18 +615,18 @@ that its surviving cube class is empty.
 checks a packed inverse modulo the product of several candidate primes.
 Reducing that identity modulo each prime recovers the corresponding
 Bernoulli coefficient. One coprimality check rules out numerator
-divisibility at every prime in the group. Twelve generated certificates checked 323 prime cofactors
+divisibility at every prime in the group. Thirteen generated certificates checked 387 prime cofactors
 at degree 6260. [Factor6263Batch.lean](problems/a284760/Factor6263Batch.lean)
 checks that these are all remaining primes in the class before
-18,676,573 and advances the formal multiple-of-6263 cutoff to
-6263·18,676,573 = 116,971,376,699. The larger certificates used separate data and
+21,776,263 and advances the formal multiple-of-6263 cutoff to
+6263·21,776,263 = 136,384,735,169. The larger certificates used separate data and
 replay modules, with every source below 512 KiB. The twenty-four-prime
 batch's whole product check exceeded the memory cap. All thirteen
 product windows of up to 512 digits passed separately and combined.
 The three forty-eight-prime batches also split their input checks into
 windows of up to 1024 digits and used divisor witnesses for their
-405-, 342- and 405-index cofactor intervals. The two sixty-four-prime
-batches checked 504- and 557-index intervals with the same window sizes
+405-, 342- and 405-index cofactor intervals. The three sixty-four-prime
+batches checked 504-, 557- and 495-index intervals with the same window sizes
 and a verified cached product. Reproduce the certificates with
 `generate_batch_bernoulli_certificate.py 6260 OUTPUT/MODULE.lean PRIME ...`,
 using the prime lists and options in the import comments. When the

@@ -170,31 +170,76 @@ theorem cofactorExponentCheck_eq (c p a : ℕ) (hc : 7 ≤ c) (hp : 0 < p) :
       Finset.dvd_lcm (f := fun s => primePowerTotient s (2 * c.factorization s)) hq
   exact hall.of_dvd hd
 
+private theorem power_modEq_of_repeated_power (M p start period a : ℕ)
+    (hstart : start ≤ a)
+    (hcycle : p ^ (start + period) ≡ p ^ start [MOD M]) :
+    p ^ a ≡ p ^ (start + (a - start) % period) [MOD M] := by
+  let r := (a - start) % period
+  let k := (a - start) / period
+  have ha : start + (r + period * k) = a := by
+    rw [Nat.mod_add_div]
+    exact Nat.add_sub_of_le hstart
+  have hk (j : ℕ) : p ^ (start + period * j) ≡ p ^ start [MOD M] := by
+    induction j with
+    | zero => simpa only [Nat.mul_zero, Nat.add_zero] using Nat.ModEq.refl (p ^ start)
+    | succ j ih =>
+      rw [Nat.mul_succ, ← Nat.add_assoc, pow_add]
+      exact (ih.mul_right (p ^ period)).trans (by simpa only [pow_add] using hcycle)
+  have hh := (hk k).mul_right (p ^ r)
+  rw [← pow_add, ← pow_add, Nat.add_assoc, Nat.add_comm (period * k) r, ha] at hh
+  exact hh
 /-- A repeated power residue bounds the cofactor test to a finite prefix
 and one cycle, even if p is not coprime to the local modulus. -/
 theorem cofactorExponentCheck_eq_of_repeated_power (c p start period a : ℕ)
     (hstart : start ≤ a)
     (hcycle : p ^ (start + period) ≡ p ^ start [MOD cofactorLocalModulus c]) :
     cofactorExponentCheck c p a = cofactorExponentCheck c p (start + (a - start) % period) := by
-  let r := (a - start) % period
-  let k := (a - start) / period
-  have ha : start + (r + period * k) = a := by
-    rw [Nat.mod_add_div]
-    exact Nat.add_sub_of_le hstart
-  have hk (j : ℕ) : p ^ (start + period * j) ≡ p ^ start [MOD cofactorLocalModulus c] := by
-    induction j with
-    | zero => simpa only [Nat.mul_zero, Nat.add_zero] using Nat.ModEq.refl (p ^ start)
-    | succ j ih =>
-      rw [Nat.mul_succ, ← Nat.add_assoc, pow_add]
-      exact (ih.mul_right (p ^ period)).trans (by simpa only [pow_add] using hcycle)
-  have he : p ^ a ≡ p ^ (start + r) [MOD cofactorLocalModulus c] := by
-    have hh := (hk k).mul_right (p ^ r)
-    rw [← pow_add, ← pow_add, Nat.add_assoc, Nat.add_comm (period * k) r, ha] at hh
-    exact hh
+  have he := power_modEq_of_repeated_power _ p start period a hstart hcycle
   have hm := (ZMod.natCast_eq_natCast_iff _ _ _).mpr he
   rw [Nat.cast_pow, Nat.cast_pow] at hm
   simp only [cofactorExponentCheck, npowBinRec_eq_pow]
   rw [hm]
+
+/-- The alignment modulus captures precisely the congruences after
+multiplication by the cofactor at every prime in that cofactor. -/
+theorem cofactor_inputs_congruent_iff (c x y : ℕ) (hc : c ≠ 0) :
+    (∀ q : ℕ, q.Prime → q ∣ c →
+      c * x ≡ c * y [MOD (q ^ (2 * c.factorization q)).totient]) ↔
+      x ≡ y [MOD alignedCofactorModulus c] := by
+  wlog hle : x ≤ y generalizing x y
+  · have hswap := this y x (by omega)
+    exact ⟨fun h => (hswap.mp fun q hq hqd => (h q hq hqd).symm).symm,
+      fun h q hq hqd => (hswap.mpr h.symm q hq hqd).symm⟩
+  let s := y - x + 1
+  have hs : x + s = y + 1 := by omega
+  have hshift (m : ℕ) : c * x ≡ c * y [MOD m] ↔ c * s ≡ c [MOD m] := by
+    constructor
+    · intro h
+      apply Nat.ModEq.add_left_cancel' (c * x)
+      rw [← Nat.mul_add, hs, Nat.mul_add, mul_one]
+      exact h.symm.add_right c
+    · intro h
+      have hh := h.add_left (c * x)
+      rw [← Nat.mul_add, hs, Nat.mul_add, mul_one] at hh
+      exact (Nat.ModEq.add_right_cancel' c hh).symm
+  simp only [hshift]
+  rw [aligned_cofactor_iff c s hc (by omega), Nat.modEq_iff_dvd' hle]
+  simp [s]
+
+/-- A cycle certified modulo the alignment modulus is enough for the
+cofactor tests. Cancellation of the cofactor can shorten the period. -/
+theorem cofactorExponentCheck_eq_of_repeated_aligned_power (c p start period a : ℕ)
+    (hc : 7 ≤ c) (hp : 0 < p) (hstart : start ≤ a)
+    (hcycle : p ^ (start + period) ≡ p ^ start [MOD alignedCofactorModulus c]) :
+    cofactorExponentCheck c p a = cofactorExponentCheck c p (start + (a - start) % period) := by
+  rw [cofactorExponentCheck_eq c p a hc hp, cofactorExponentCheck_eq c p _ hc hp]
+  apply cofactorPrimePowerCheck_eq_of_congruences c _ _ (by omega)
+    (hc.trans (Nat.le_mul_of_pos_right _ (pow_pos hp _)))
+    (hc.trans (Nat.le_mul_of_pos_right _ (pow_pos hp _)))
+  intro q hq
+  obtain ⟨hqprime, hqd, _⟩ := Nat.mem_primeFactors.mp hq
+  exact (cofactor_inputs_congruent_iff c _ _ (by omega)).mpr
+    (power_modEq_of_repeated_power _ p start period a hstart hcycle) q hqprime hqd
 
 /-- Every base has a repeated power residue among the first M + 1
 powers modulo the cofactor's local modulus M. -/
