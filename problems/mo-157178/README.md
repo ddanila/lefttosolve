@@ -282,5 +282,8 @@ square roots of the diagonal entries.
 Lean verifies skew symmetry by differentiating invariance of the form
 along an invariant integral curve. It also checks that the Casimir is
 symmetric, independent of the normalized basis, and equivariant under
-the adjoint action. The matrix spectral step and the final comparison
-by Haar integration remain.
+the adjoint action. The matrix spectral step is also checked. The normalized basis gives
+a real symmetric matrix. If it is nonzero, a nonzero matrix eigenvector
+gives a nonzero invariant eigenspace. Irreducibility makes that
+eigenspace the entire model space, so the Casimir is scalar. The final
+comparison of the matrix coefficients by Haar integration remains.

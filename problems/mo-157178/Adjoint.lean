@@ -2,7 +2,7 @@ import OMAStatements.S_mo_157178
 
 namespace MO157178
 
-open scoped Manifold ContDiff Topology
+open scoped Manifold ContDiff Topology Matrix
 open OMA.S_mo_157178 (adjoint)
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -1108,5 +1108,68 @@ theorem adjointCasimir_equivariant {ι : Type*} [Fintype ι] [DecidableEq ι]
       (infinitesimalAdjoint (G := G) (ρ g (b i)) (ρ g x)) =
     ρ g (infinitesimalAdjoint (G := G) (b i) (infinitesimalAdjoint (G := G) (b i) x))
   rw [hcomm, hcomm]
+
+theorem adjointCasimir_scalar [T2Space G] [CompleteSpace E] [FiniteDimensional ℝ E]
+    (hs : OMA.S_mo_157178.IsSimpleLieGroup G)
+    (C : LinearMap.BilinForm ℝ E) (hCs : C.IsSymm) (hCp : ∀ x : E, x ≠ 0 → 0 < C x x)
+    (hC : ∀ (g : G) (x y : E),
+      C (adjointOperator (E := E) g x) (adjointOperator (E := E) g y) = C x y)
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (b : Module.Basis ι ℝ E) (hb : ∀ i j, C (b i) (b j) = if i = j then 1 else 0) :
+    ∃ scalar : ℝ, ∀ x : E, adjointCasimir (G := G) b x = scalar • x := by
+  let T := adjointCasimir (G := G) b
+  change ∃ scalar : ℝ, ∀ x : E, T x = scalar • x
+  by_cases hT : T = 0
+  · exact ⟨0, fun x => by simp [hT]⟩
+  let M := LinearMap.toMatrix b b T.toLinearMap
+  have hM : M.IsHermitian := by
+    apply Matrix.isHermitian_iff_isSymm.mpr
+    change Mᵀ = M
+    ext i j
+    rw [Matrix.transpose_apply]
+    unfold M
+    rw [LinearMap.toMatrix_apply, LinearMap.toMatrix_apply]
+    rw [← normalized_basis_coeff C b hb, ← normalized_basis_coeff C b hb]
+    have h := adjointCasimir_symmetric C hC b (b i) (b j)
+    exact (hCs.eq _ _).trans h
+  have hMne : M ≠ 0 := by
+    intro he
+    apply hT
+    have hh : T.toLinearMap = 0 := by
+      apply (LinearMap.toMatrix b b).injective
+      rw [map_zero]
+      exact he
+    apply ContinuousLinearMap.ext
+    intro z
+    exact congrArg (fun L : E →ₗ[ℝ] E => L z) hh
+  obtain ⟨v, lam, _, hv, hMv⟩ := hM.exists_eigenvector_of_ne_zero hMne
+  let y := b.equivFun.symm v
+  have hy : y ≠ 0 := by
+    intro he
+    exact hv (b.equivFun.symm.injective (he.trans (map_zero _).symm))
+  have hyv : (fun i => b.repr y i) = v := b.equivFun.apply_symm_apply v
+  have hTy : T y = lam • y := by
+    apply b.equivFun.injective
+    calc
+      b.equivFun (T y) = M *ᵥ (fun i => b.repr y i) :=
+        (LinearMap.toMatrix_mulVec_repr b b T.toLinearMap y).symm
+      _ = lam • v := by rw [hyv, hMv]
+      _ = b.equivFun (lam • y) := by rw [map_smul]; exact congrArg (fun w : ι → ℝ => lam • w) hyv.symm
+  let U := (T.toLinearMap - lam • LinearMap.id).ker
+  have hmem (z : E) : z ∈ U ↔ T z = lam • z := by
+    change T z - lam • z = 0 ↔ _
+    exact sub_eq_zero
+  have hU (g : G) (z : E) (hz : z ∈ U) : adjointOperator (E := E) g z ∈ U := by
+    apply (hmem _).mpr
+    change adjointCasimir (G := G) b (adjointOperator (E := E) g z) =
+      lam • adjointOperator (E := E) g z
+    rw [adjointCasimir_equivariant C hCs hC b hb g z]
+    change adjointOperator (E := E) g (T z) = _
+    rw [(hmem z).mp hz, map_smul]
+  obtain hbot | htop := adjoint_irreducible hs C hCs hCp hC U hU
+  · have hyU := (hmem y).mpr hTy
+    rw [hbot] at hyU
+    exact (hy (by simpa using hyU)).elim
+  · exact ⟨lam, fun z => (hmem z).mp (htop ▸ (Submodule.mem_top : z ∈ (⊤ : Submodule ℝ E)))⟩
 
 end MO157178
