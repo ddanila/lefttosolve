@@ -869,6 +869,13 @@ compatible with 6263 and 140 passed the middle-index filters.
 None passed the cube test. A separate direct recurrence agreed
 at 197507, with two square survivors and no cube survivor.
 
+The 200,001–205,000 extension tested another 397 primes and
+40,194,200 exponent classes. Of 184 square survivors, 178 were
+compatible with 6263 and 127 passed the middle-index filters.
+The verified gcd restriction removed 52 rows before the cube
+test, and none of the remaining rows passed. A separate direct
+recurrence agreed at 202519.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -879,10 +886,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 200003. With the cofactor scan through 2·10¹², the numerical
+screen is 205019. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-200003² = 40,001,200,009. The numerical bound for multiples of 6263 is
-6263·200003² = 250,527,515,656,367.
+205019² = 42,032,790,361. The numerical bound for multiples of 6263 is
+6263·205019² = 263,251,366,030,943.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -1310,6 +1317,13 @@ divide the input, the only index at 12527 is 6260. A separate
 packed certificate verifies that 12527 does not divide the
 numerator of B_6260. This rules out the pair at every multiplicity,
 with arbitrary additional factors.
+
+For the pair 6263 and 37579, the three allowed short indices
+are 6260, 18786 and 31312. Lean checks the corresponding
+prime-square residues 239904336, 743425357 and 183197625
+modulo 37579² in modular-sum blocks, then uses their nonvanishing
+to rule out the pair at every multiplicity. The three sums also
+agree with an independent Python modular exponentiation.
 
 The numerical chirp screen can apply this restriction with
 `--gcd-filter` before computing cube sums. It reports how many

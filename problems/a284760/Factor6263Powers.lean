@@ -7,6 +7,11 @@ import BernoulliMod7433_6260
 import ExceptionalPrimeBound
 -- Generate with generate_bernoulli_certificate.py 12527 6260 OUTPUT.
 import BernoulliMod12527_6260
+-- Generate each sum with generate_modular_sum.py 1412181241 INDEX 37579 OUTPUT
+-- --block-size 1024 --blocks-per-module 4.
+import ModularSum1412181241_6260_37579
+import ModularSum1412181241_18786_37579
+import ModularSum1412181241_31312_37579
 
 namespace OMA.A284760
 
@@ -174,5 +179,32 @@ theorem not_quartic_zero_of_dvd_6263_and_12527 (n : ℕ)
   have hj0 : j.val = 0 := by have := j.isLt; omega
   rw [hj0] at hj
   exact BernoulliMod12527_6260.not_dvd hj
+
+/-- The factor 6263 forces one of three excluded indices at 37579. -/
+theorem not_quartic_zero_of_dvd_6263_and_37579 (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (h6263 : 6263 ∣ n) (h37579 : 37579 ∣ n) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  intro hz
+  have hp : Nat.Prime 37579 := by norm_num
+  let : Fact (Nat.Prime 37579) := ⟨hp⟩
+  obtain ⟨j, hj⟩ := quartic_zero_bernoulli_index_of_even_step_pred n 37579 6263 3
+    hn ho hp (by decide) (by decide) (by decide) h6263 h37579 hz
+  have ex (k x : ℕ) (hk : k ≠ 0) (hkl : k + 1 < 37579) (hx : 0 < x)
+      (hxl : x < 37579 ^ 2)
+      (hs : (∑ i ∈ range 37579, modularPower (37579 ^ 2) i k) % 37579 ^ 2 = x) :
+      ¬ (37579 : ℤ) ∣ (bernoulli k).num := fun hd =>
+    pow_not_dvd_rangeMoment_of_modular_sum 37579 2 k x hs hx hxl
+      ((prime_square_dvd_moment_iff_bernoulli_num 37579 k hk hkl).mpr hd)
+  have hm : (37579 : ℕ) ^ 2 = 1412181241 := by decide
+  fin_cases j
+  · change (37579 : ℤ) ∣ (bernoulli 6260).num at hj
+    exact ex 6260 239904336 (by decide) (by decide) (by decide) (by decide)
+      (by rw [hm]; exact ModularSum1412181241_6260_37579.residue) hj
+  · change (37579 : ℤ) ∣ (bernoulli 18786).num at hj
+    exact ex 18786 743425357 (by decide) (by decide) (by decide) (by decide)
+      (by rw [hm]; exact ModularSum1412181241_18786_37579.residue) hj
+  · change (37579 : ℤ) ∣ (bernoulli 31312).num at hj
+    exact ex 31312 183197625 (by decide) (by decide) (by decide) (by decide)
+      (by rw [hm]; exact ModularSum1412181241_31312_37579.residue) hj
 
 end OMA.A284760
