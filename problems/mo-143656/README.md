@@ -4917,3 +4917,81 @@ are
 The example therefore distinguishes the strict
 certificate from its relaxed form even after
 the outside pairs can be chosen freely.
+
+### Universal bounds on the neutral quota deficiency
+
+Take a set of independent outside triples with the
+usual degree-four completion, and let \(t(u)\) be
+the number of ports of a core into a proposed
+repeated class. Write \(D\) for the neutral cut
+deficiency with quota \((3-t(u))^+\). For a set
+\(W\) of neutral degree-four labels put
+\(e=e_u(W)\) at each core. Its contribution to the
+cut deficiency is \(e/4-\min((3-t(u))^+,e)\),
+since every label in \(W\) has four ports. At a core
+with positive quota this contribution is nonpositive,
+using \(e\le6-t(u)\). Only cores with \(t(u)\ge3\)
+can contribute positively, by at most three quarters.
+
+For one outside triple the deficiency is always zero.
+If there is at most one core of quota zero, the above
+bound gives a deficiency less than one. If there are
+two, at most three incidences into the outside triple
+remain at all other cores. In particular at most one
+other core has \(t(u)=2\). Any set of labels \(W\)
+must meet a core with \(t(u)\le1\), because each
+degree-four label has four distinct core neighbors.
+Such a core, when it meets \(W\), gives slack at
+least three quarters in the count: for \(t(u)=1\)
+use \(1\le e\le5\) and quota two, and for
+\(t(u)=0\) use \(1\le e\le6\) and quota three.
+This offsets one of the two zero-quota contributions,
+again leaving deficiency less than one.
+
+If three cores have quota zero, they use all nine
+incidences into the outside triple and all the other
+cores have quota three. With \(w=|W|\), at least
+\(\max(w,4w-9)\) incidences meet other cores, since
+each label has at least one such neighbor and the
+three zero-quota cores offer at most nine ports.
+For \(w\le3\) the available quotas cover at least
+\(w\) in the cut: any core with at least three
+incidences already supplies three, and otherwise
+no positive quota truncates the count.
+For \(w\ge4\), the available quotas cover at least
+half of \(4w-9\), rounding up, which is at least
+\(w\). This proves the claimed zero deficiency.
+
+For an independent pair the neutral deficiency is
+at most three. With at most five zero-quota cores,
+their contributions total at most \(15/4\), hence
+the integer deficiency is at most three. If there
+are six such cores, they consume all eighteen
+forbidden incidences. In each layer they consume
+six forbidden ports and therefore have at most
+six neutral ports there. All other cores have quota
+three. For a set of four degree-four labels, the
+six zero-quota cores can meet at most fourteen
+of its sixteen ports: distributing four labels over
+three layers gives a maximum of \(6+4+4\).
+Thus at least one unit of quota is supplied and the
+deficiency is at most three. For five labels,
+the analogous maximum is \(6+6+4\), leaving
+at least four ports of which the quotas supply
+at least two. For \(w\ge6\), the zeros contribute
+at most eighteen ports, and the other quotas
+supply at least half of \(4w-18\), giving deficiency
+at most \(9-w\le3\). Smaller sets of at most three
+labels have deficiency at most three directly.
+
+The pair bound is sharp even at zero excess.
+Use eight diagonal outside triples and unused
+label 8, and in each of the three layers take
+the same fourteen core port pairs
+`80 80 80 81 12 13 25 25 36 36 46 47 47 57`.
+The pair \(\{0,1\}\) has exposure three on its
+first six cores and zero elsewhere. All three
+neutral degree-four labels meet only those
+zero-quota cores, giving \(D=3\) and \(E=0\).
+Thus the relaxed two-unit certificate cannot
+hold for every choice of repeated pair.
