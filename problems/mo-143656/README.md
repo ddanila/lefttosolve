@@ -6896,14 +6896,30 @@ and every residual profile passed the rational
 verifier. A timeout leaves the class open.
 
 The [cost-two worklist](cost-two-pruned-profiles.txt)
-contains 4,036 verified canonical representatives of
+initially contained 4,036 verified canonical representatives of
 the 9,039 classes. This includes all 382 classes with
 at most twelve marked ports. In the bounded pass on
 larger classes, only enumerations that finished within
 the per-pattern limit and had at most 400 residual
 profiles were retained for checking. All 501 residual
-profiles across the saved worklist passed the stronger
+profiles across the initial worklist passed the stronger
 rational verifier. These counts include any classes
 also covered by the earlier rank bound. Feed the
 worklist to `--verify-pruned-profiles` to replay it
 without the exploratory time or residual limits.
+
+A second pass attempted all 5,003 remaining classes, allowing 0.6 seconds
+for each enumeration and up to 2,000 residual profiles per class. It verified
+1,533 more classes and 4,343 residual profiles, bringing the worklist
+to **5,569 of 9,039** classes. The remaining 3,470 classes are open.
+
+Use `--profile-memo` with `--verify-pruned-profiles` to cache certified
+subtrees separately within each shard. The cache key records the remaining
+degrees, the lower bound on the next core type, and the losses of each
+candidate. An already over-budget candidate stays over budget. A subtree
+enters the cache only when it emits no residual profiles, so different
+prefixes still emit their own exceptions. The cache clears at 500,000 entries.
+On three completed cost-three cases, cached and uncached runs emitted identical
+residual masks in the same order. For the two larger comparisons, the cache
+reduced node counts from 46,305,172 to 31,510,974 and from 20,829,126 to
+12,954,826.

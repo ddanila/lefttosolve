@@ -679,7 +679,7 @@ def verify_quarter_obstruction(triples, record):
 
 
 def verify_pruned_profiles(pattern, enumerator, enumeration_timeout=None, max_exceptions=None,
-                           shards=1):
+                           shards=1, memoize=False):
     triples = list(zip(*(map(int, coordinate) for coordinate in pattern.split())))
     names, verify = quarter_obstruction_checker(triples)
 
@@ -687,6 +687,8 @@ def verify_pruned_profiles(pattern, enumerator, enumeration_timeout=None, max_ex
         command = [str(enumerator.resolve())]
         if shards != 1:
             command.extend(['--shard', str(shard), str(shards)])
+        if memoize:
+            command.append('--memo')
         return subprocess.run(command, input=pattern + '\n', capture_output=True, check=True,
                               text=True, timeout=enumeration_timeout).stdout
 
@@ -726,6 +728,8 @@ def main():
                         help='run the exact obstruction enumerator and check every residual profile')
     parser.add_argument('--profile-shards', type=int, default=1,
                         help='parallel root shards for the pruned profile checker')
+    parser.add_argument('--profile-memo', action='store_true',
+                        help='cache quarter-certified subtrees within each enumerator shard')
     parser.add_argument('--verify-small-port-patterns', action='store_true',
                         help='exhaustively verify a stream of patterns with at most sixteen marked ports')
     parser.add_argument('--verify-exceptional', action='store_true',
@@ -760,7 +764,8 @@ def main():
         for line in sys.stdin:
             pattern = ' '.join(line.split())
             print(pattern, verify_pruned_profiles(pattern, args.verify_pruned_profiles,
-                                                  shards=args.profile_shards), flush=True)
+                                                  shards=args.profile_shards,
+                                                  memoize=args.profile_memo), flush=True)
         return
     if args.verify_small_port_patterns:
         for line in sys.stdin:

@@ -8,6 +8,8 @@
 #include <iostream>
 #include <string>
 #include <string_view>
+#include <unordered_set>
+#include <utility>
 #include <vector>
 
 using Mask = std::uint32_t;
@@ -26,6 +28,31 @@ struct CoreType {
     std::vector<unsigned> losses;
 };
 
+struct SearchState {
+    Mask remaining_low = 0, remaining_high = 0;
+    std::size_t first_type = 0;
+    std::vector<unsigned> losses;
+
+    bool operator==(const SearchState& other) const {
+        return remaining_low == other.remaining_low && remaining_high == other.remaining_high
+            && first_type == other.first_type && losses == other.losses;
+    }
+};
+
+struct SearchStateHash {
+    std::size_t operator()(const SearchState& state) const {
+        std::size_t hash = state.remaining_low;
+        auto mix = [&](std::size_t value) {
+            hash ^= value + 0x9e3779b9u + (hash << 6) + (hash >> 2);
+        };
+        mix(state.remaining_high);
+        mix(state.first_type);
+        for (unsigned loss : state.losses)
+            mix(loss);
+        return hash;
+    }
+};
+
 int count(Mask mask) {
     return __builtin_popcount(mask);
 }
@@ -42,7 +69,7 @@ bool within_budgets(unsigned loss, int left = 0, int right = 0, int total = 0) {
         && int(loss >> (2*loss_bits)) + total <= 16;
 }
 
-bool enumerate(const Rows& rows, unsigned shard, unsigned shards) {
+bool enumerate(const Rows& rows, unsigned shard, unsigned shards, bool memoize) {
     std::array<std::array<unsigned, vertex_count>, 3> names{};
     std::array<std::vector<Mask>, 3> layers;
     unsigned next = 0;
@@ -134,6 +161,7 @@ bool enumerate(const Rows& rows, unsigned shard, unsigned shards) {
     std::vector<unsigned> losses(candidates.size());
     std::vector<Mask> chosen;
     std::array<std::size_t, 73> last_good{};
+    std::unordered_set<SearchState, SearchStateHash> certified;
     auto visit = [&](auto&& recurse, Mask remaining_low, Mask remaining_high,
                      unsigned previous_anchor, std::size_t previous_type) -> void {
         ++nodes;
@@ -178,6 +206,21 @@ bool enumerate(const Rows& rows, unsigned shard, unsigned shards) {
             }
         }
         unsigned anchor = __builtin_ctz(one);
+        bool cacheable = memoize && !chosen.empty();
+        SearchState state;
+        if (cacheable) {
+            state = {remaining_low, remaining_high, anchor == previous_anchor ? previous_type : 0, losses};
+            // Every loss component is nondecreasing. Candidates already over budget
+            // are interchangeable with the same candidate at any other over-budget loss.
+            for (auto& loss : state.losses)
+                if (!within_budgets(loss))
+                    loss = ~0u;
+            if (certified.count(state)) {
+                ++pruned;
+                return;
+            }
+        }
+        auto previous_bad = bad;
         unsigned position = 0;
         for (std::size_t i : anchored[anchor]) {
             if (chosen.empty() && position++ % shards != shard)
@@ -196,6 +239,13 @@ bool enumerate(const Rows& rows, unsigned shard, unsigned shards) {
             for (std::size_t j = 0; j < losses.size(); ++j)
                 losses[j] -= type.losses[j];
         }
+        // A subtree with exceptions may need to emit them again for a different prefix.
+        // Cache only subtrees whose every completion passes the quarter bound.
+        if (cacheable && bad == previous_bad) {
+            if (certified.size() >= 500000)
+                certified.clear();
+            certified.insert(std::move(state));
+        }
     };
     std::cout << rows[0] << ' ' << rows[1] << ' ' << rows[2] << '\n';
     visit(visit, low, high, label_limit, 0);
@@ -209,9 +259,12 @@ int main(int argc, char** argv) {
         auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), result);
         return error == std::errc{} && end == text.data() + text.size();
     };
+    bool memoize = argc > 1 && std::string_view(argv[argc-1]) == "--memo";
+    if (memoize)
+        --argc;
     if (argc != 1 && (argc != 4 || std::string_view(argv[1]) != "--shard"
                      || !parse(argv[2], shard) || !parse(argv[3], shards) || shard >= shards)) {
-        std::cerr << "usage: enumerate-quarter-obstructions [--shard INDEX COUNT]\n";
+        std::cerr << "usage: enumerate-quarter-obstructions [--shard INDEX COUNT] [--memo]\n";
         return 2;
     }
     Rows rows;
@@ -221,7 +274,7 @@ int main(int argc, char** argv) {
         for (const auto& row : rows)
             if (row.size() != vertex_count || row.find_first_not_of("01234567") != std::string::npos)
                 return 2;
-        if (!enumerate(rows, shard, shards)) {
+        if (!enumerate(rows, shard, shards, memoize)) {
             std::cerr << "Invalid outside pattern\n";
             return 2;
         }
