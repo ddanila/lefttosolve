@@ -245,6 +245,14 @@ uses this to give an exact finite criterion for fixed p and q. Screen
 the prime factors r of the numerator of B_(p*q−3) above p*q using the
 three Bernoulli tests and those three alignment conditions.
 
+The general fixed-pair search adds primes q < r ≤ p*q to the
+Bernoulli factors and uses the five possible alignment conditions
+(the divisor q*r never aligns). The analogous
+[semiprime criterion](problems/a284760/BernoulliSemiprimes.lean)
+starts with the prime factors q > p of the numerator of B_(p−3),
+then checks the two Bernoulli conditions and q ≠ 1 modulo p−1.
+These are equivalences for fixed smaller factors.
+
 [LowBernoulliIndices.lean](problems/a284760/LowBernoulliIndices.lean)
 proves that every prime divisor has reduced Bernoulli index at least 24.
 The checked rational recurrence gives the exact Bernoulli numerators

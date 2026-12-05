@@ -1,16 +1,8 @@
-import AlignmentBounds
+import BernoulliSemiprimes
 
 namespace OMA.A284760
 
 open Finset
-
-private theorem cofactor_bernoulli_index (c p : ℕ) (hc : 3 ≤ c) (hp : 1 ≤ p) :
-    (c * p - 3) % (p - 1) = (c - 3) % (p - 1) := by
-  have hle : c ≤ c * p := by simpa using Nat.mul_le_mul_left c hp
-  have he : c * p - 3 = (c - 3) + c * (p - 1) := by
-    rw [Nat.mul_sub_left_distrib, mul_one]
-    omega
-  rw [he, Nat.mul_comm c, Nat.add_mul_mod_self_left]
 
 /-- At three distinct odd primes, quartic vanishing is equivalent to
 the three Bernoulli tests at the reduced cofactor indices. -/
@@ -98,5 +90,56 @@ theorem dominant_triple_counterexample_iff_bernoulli_candidates (p q : ℕ)
       (quartic_zero_three_distinct_primes_iff_bernoulli p q r hp hq hr hp5 hpq hqr).mpr
         ⟨h₁, h₂, h₃⟩,
       fun h => hno ((three_prime_dominant_factor_alignment_iff p q r hp hq hr hpq hqr hprod).mp h)⟩
+
+/-- For fixed smaller primes, all unaligned three-prime
+counterexamples can be screened in one explicit finite set. -/
+theorem three_prime_counterexample_iff_bernoulli_candidates (p q : ℕ)
+    (hp : p.Prime) (hq : q.Prime) (hp5 : 5 ≤ p) (hpq : p < q) :
+    let candidates := ((Ioc q (p * q)).filter Nat.Prime) ∪
+      (bernoulli (p * q - 3)).num.natAbs.primeFactors
+    (∃ r : ℕ, r.Prime ∧ q < r ∧
+      (p * q * r) ^ 4 ∣ (∑ i ∈ Ico 1 (p * q * r), i ^ (p * q * r - 2)) ∧
+      ¬ ∃ d : ℕ, 1 < d ∧ d ∣ p * q * r ∧ d < p * q * r ∧
+        (∀ a : ℕ, a.Prime → a ∣ d →
+          p * q * r ≡ d [MOD (a ^ (2 * d.factorization a)).totient])) ↔
+    (∃ r ∈ candidates, q < r ∧
+      bernoulliCubeAdmissible p ((q * r - 3) % (p - 1)) ∧
+      bernoulliCubeAdmissible q ((p * r - 3) % (q - 1)) ∧
+      bernoulliCubeAdmissible r ((p * q - 3) % (r - 1)) ∧
+      ¬ (alignedCofactorModulus p ∣ q * r - 1 ∨ alignedCofactorModulus q ∣ p * r - 1 ∨
+        alignedCofactorModulus r ∣ p * q - 1 ∨ alignedCofactorModulus (p * q) ∣ r - 1 ∨
+        alignedCofactorModulus (p * r) ∣ q - 1)) := by
+  let candidates := ((Ioc q (p * q)).filter Nat.Prime) ∪
+    (bernoulli (p * q - 3)).num.natAbs.primeFactors
+  have ha (r : ℕ) (hr : r.Prime) (hqr : q < r) :
+      (∃ d : ℕ, 1 < d ∧ d ∣ p * q * r ∧ d < p * q * r ∧
+        (∀ a : ℕ, a.Prime → a ∣ d →
+          p * q * r ≡ d [MOD (a ^ (2 * d.factorization a)).totient])) ↔
+      (alignedCofactorModulus p ∣ q * r - 1 ∨ alignedCofactorModulus q ∣ p * r - 1 ∨
+        alignedCofactorModulus r ∣ p * q - 1 ∨ alignedCofactorModulus (p * q) ∣ r - 1 ∨
+        alignedCofactorModulus (p * r) ∣ q - 1) := by
+    rw [three_prime_aligned_divisor_iff p q r hp hq hr]
+    simp only [three_prime_top_pair_not_aligned p q r hp hq hr hpq hqr, or_false]
+  constructor
+  · rintro ⟨r, hr, hqr, hd, hno⟩
+    have hm : r ∈ candidates := by
+      have ho := (hp.odd_of_ne_two (by omega)).mul (hq.odd_of_ne_two (by omega))
+      have h5 : 5 ≤ p * q :=
+        (by decide : 5 ≤ 5 * 5).trans (Nat.mul_le_mul hp5 (by omega))
+      rcases mem_union.mp (prime_mem_cofactor_candidates (p * q) r ho hr h5 hd) with h | h
+      · have hb := mem_range.mp (mem_filter.mp h).1
+        exact mem_union.mpr (Or.inl (mem_filter.mpr ⟨mem_Ioc.mpr ⟨hqr, by omega⟩, hr⟩))
+      · exact mem_union.mpr (Or.inr h)
+    obtain ⟨h₁, h₂, h₃⟩ :=
+      (quartic_zero_three_distinct_primes_iff_bernoulli p q r hp hq hr hp5 hpq hqr).mp hd
+    exact ⟨r, hm, hqr, h₁, h₂, h₃, fun h => hno ((ha r hr hqr).mpr h)⟩
+  · rintro ⟨r, hm, hqr, h₁, h₂, h₃, hno⟩
+    have hr : r.Prime := by
+      rcases mem_union.mp hm with h | h
+      · exact (mem_filter.mp h).2
+      · exact Nat.prime_of_mem_primeFactors h
+    exact ⟨r, hr, hqr,
+      (quartic_zero_three_distinct_primes_iff_bernoulli p q r hp hq hr hp5 hpq hqr).mpr
+        ⟨h₁, h₂, h₃⟩, fun h => hno ((ha r hr hqr).mp h)⟩
 
 end OMA.A284760
