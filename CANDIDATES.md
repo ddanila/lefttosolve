@@ -336,6 +336,19 @@ class (6263, 3289) yielded the nonzero residue
 2,341,267,203,305,803,152,553 modulo 6263^6 in both Lean and an
 independent block recurrence.
 
+[CofactorExponentPeriod.lean](problems/a284760/CofactorExponentPeriod.lean)
+reduces the exact local tests at the primes of an odd cofactor c
+in c·p^a, for p > c ≥ 7, to one finite exponent period. The period
+can be any positive L with p^L ≡ 1 modulo the aligned cofactor
+modulus. Euler's totient of that modulus always works. A zero
+exponent residue makes c aligned and can be omitted on the unaligned
+branch. If every remaining residue fails the cofactor test, the
+family is excluded. The executable test uses modular exponentiation
+and the closed prime-power totient formula without constructing p^a.
+The landed Kummer proof supplies the exact local tests. Lean and a
+direct computation agreed for c = 6263 and p = 7433 at exponents 7,
+3007 and 8, and for c = 49 and p = 67 at exponents 5 and 257.
+
 The fixed-cofactor screen theorem packages this into a single
 obligation over prime divisors of the numerator of B_(c−3) above c.
 One nonzero short-form residue per such prime excludes all exponents
@@ -541,17 +554,17 @@ that its surviving cube class is empty.
 checks a packed inverse modulo the product of several candidate primes.
 Reducing that identity modulo each prime recovers the corresponding
 Bernoulli coefficient. One coprimality check rules out numerator
-divisibility at every prime in the group. Nine generated certificates checked 147 prime cofactors
+divisibility at every prime in the group. Ten generated certificates checked 195 prime cofactors
 at degree 6260. [Factor6263Batch.lean](problems/a284760/Factor6263Batch.lean)
 checks that these are all remaining primes in the class before
-9,496,481 and advances the formal multiple-of-6263 cutoff to
-6263·9,496,481. The larger certificates used separate data and
+12,032,591 and advances the formal multiple-of-6263 cutoff to
+6263·12,032,591. The larger certificates used separate data and
 replay modules, with every source below 512 KiB. The twenty-four-prime
 batch's whole product check exceeded the memory cap. All thirteen
 product windows of up to 512 digits passed separately and combined.
-The two forty-eight-prime batches also split their input checks into
+The three forty-eight-prime batches also split their input checks into
 windows of up to 1024 digits and used divisor witnesses for their
-405- and 342-index cofactor intervals. Reproduce the certificates
+405-, 342- and 405-index cofactor intervals. Reproduce the certificates
 with `generate_batch_bernoulli_certificate.py 6260 OUTPUT/MODULE.lean PRIME ...`,
 using the prime lists and options in the import comments. When the
 affine window is supplied, the generator can infer its prime list.
@@ -570,8 +583,8 @@ then reuses it across the product windows. In a separate replay of
 the twenty-four-prime certificate, one window took 2.99 seconds
 with a verified product tail and 8.43 seconds with direct
 multiplication. All the cached windows and the combined certificate
-also passed. The current generator's low-product variant passed
-a smaller end-to-end replay, including the affine coverage check.
+also passed. The current generator's low-product variant passed the forty-eight-prime
+window from 9,496,481 through 12,007,543, including affine coverage.
 
 A segmented extension applied the same exact sieve to (10¹², 2·10¹²].
 It tested 11,900,242 primes in the required class, with no additional
@@ -734,6 +747,12 @@ The 160,001–165,000 extension tested another 410 primes and
 compatible with 6263 and 156 passed the middle-index filters.
 None passed the cube test. A separate direct recurrence agreed
 at 162517, with two square survivors and no cube survivor.
+
+The 165,001–170,000 extension tested another 404 primes and
+33,836,177 exponent classes. Of 195 square survivors, 186 were
+compatible with 6263 and 136 passed the middle-index filters.
+None passed the cube test. A separate direct recurrence agreed
+at 167521.
 
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
@@ -1109,6 +1128,16 @@ checks a proposed proper divisor in each composite case and checks
 membership in the screened or separately certified list at every
 other entry. All four 64-entry coverage blocks passed under the cap
 with this checker, which also handles the shared Bernoulli windows.
+[PrimeBatch7207.lean](problems/a284760/PrimeBatch7207.lean)
+extends the screen through 7207. Every prime factor other than 6263
+must be at least 7211. This excludes odd composites below
+7211² = 51,998,521. For at least three prime factors the lower bounds
+are 6263·7211² = 325,666,737,023 when 6263 divides the input and
+7211³ = 374,961,334,931 otherwise. Reproduce the range with
+`generate_prime_range.py 6998 7207 OUTPUT --batch-size 1 --coverage-size 64 --exclude 7057 --exclude 7069 --exclude 7187 --exclude 7207`
+and check the four packed replacements at degree three below their
+respective primes.
+
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with

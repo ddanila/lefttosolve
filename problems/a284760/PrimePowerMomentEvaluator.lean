@@ -179,19 +179,44 @@ private theorem canonical_num_iff_evaluated_moment (n p a : ℕ) [Fact p.Prime]
   change Int.castRingHom (ZMod (p ^ (3 * a))) _ = 0 ↔ _
   simp only [rangeMoment, map_sum, map_pow, map_natCast]
 
-/-- At odd inputs at least seven, this executable test uses the
-exact prime factorization and canonical modular moments. -/
-def quarticPrimePowerCheck (n : ℕ) : Bool :=
-  decide (∀ p ∈ n.primeFactors,
-    let a := n.factorization p
+/-- Use the closed totient formula on known prime-power inputs. -/
+def primePowerTotient (q a : ℕ) : ℕ :=
+  if a = 0 then 1 else q ^ (a - 1) * (q - 1)
+
+theorem primePowerTotient_eq (q a : ℕ) (hq : q.Prime) :
+    primePowerTotient q a = (q ^ a).totient := by
+  cases a with
+  | zero => simp [primePowerTotient]
+  | succ a => simp [primePowerTotient, Nat.totient_prime_pow_succ hq]
+
+/-- Test the canonical local conditions at the primes of c with
+their multiplicities in c, using the index n−3. -/
+def cofactorPrimePowerCheck (c n : ℕ) : Bool :=
+  decide (∀ p ∈ c.primeFactors,
+    let a := c.factorization p
     7 ≤ p ∧ (¬ p - 1 ∣ n - 3) ∧ (¬ p - 1 ∣ n - 5) ∧
-      primePowerMoment p a (3 * a) ((n - 3) % (p ^ (2 * a)).totient) = 0)
+      primePowerMoment p a (3 * a) ((n - 3) % primePowerTotient p (2 * a)) = 0)
+
+theorem cofactorPrimePowerCheck_eq_true_iff (c n : ℕ) :
+    cofactorPrimePowerCheck c n = true ↔ ∀ p ∈ c.primeFactors,
+      let a := c.factorization p
+      7 ≤ p ∧ (¬ p - 1 ∣ n - 3) ∧ (¬ p - 1 ∣ n - 5) ∧
+        primePowerMoment p a (3 * a) ((n - 3) % (p ^ (2 * a)).totient) = 0 := by
+  rw [cofactorPrimePowerCheck, decide_eq_true_eq]
+  apply forall_congr'
+  intro p
+  refine ⟨fun h hp => ?_, fun h hp => ?_⟩ <;> specialize h hp
+  · simpa only [primePowerTotient_eq _ _ (Nat.mem_primeFactors.mp hp).1] using h
+  · simpa only [primePowerTotient_eq _ _ (Nat.mem_primeFactors.mp hp).1] using h
+
+/-- At odd inputs at least seven, test every exact prime-power divisor. -/
+def quarticPrimePowerCheck (n : ℕ) : Bool := cofactorPrimePowerCheck n n
 
 theorem quarticPrimePowerCheck_eq_true_iff (transfer : BernoulliTotientTransfer)
     (n : ℕ) (hn : 7 ≤ n) (ho : Odd n) :
     quarticPrimePowerCheck n = true ↔ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
   have hn0 : n ≠ 0 := by omega
-  rw [quarticPrimePowerCheck, decide_eq_true_eq, quartic_zero_iff_canonical_bernoulli_tests transfer n hn ho]
+  rw [quarticPrimePowerCheck, cofactorPrimePowerCheck_eq_true_iff, quartic_zero_iff_canonical_bernoulli_tests transfer n hn ho]
   constructor
   · intro h
     have h3 : ¬ 3 ∣ n := by

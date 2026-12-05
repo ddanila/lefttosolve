@@ -1,0 +1,229 @@
+import PrimePowerMomentEvaluator
+import Mathlib.NumberTheory.PowModTotient
+import Mathlib.Data.Nat.GCD.BigOperators
+
+namespace OMA.A284760
+
+open Finset
+
+private theorem cofactorPrimePowerCheck_eq_of_congruences (c n m : ℕ)
+    (hc : c ≠ 0) (hn : 7 ≤ n) (hm : 7 ≤ m)
+    (hmod : ∀ q ∈ c.primeFactors, n ≡ m [MOD (q ^ (2 * c.factorization q)).totient]) :
+    cofactorPrimePowerCheck c n = cofactorPrimePowerCheck c m := by
+  rw [Bool.eq_iff_iff]
+  simp only [cofactorPrimePowerCheck_eq_true_iff]
+  apply forall_congr'
+  intro q
+  refine ⟨fun h hq => ?_, fun h hq => ?_⟩ <;> specialize h hq
+  all_goals
+    obtain ⟨hprime, hqd, _⟩ := Nat.mem_primeFactors.mp hq
+    have hv : 0 < c.factorization q := hprime.factorization_pos_of_dvd hc hqd
+    have hper : q - 1 ∣ (q ^ (2 * c.factorization q)).totient := by
+      conv_rhs => rw [show 2 * c.factorization q = (2 * c.factorization q - 1) + 1 by omega,
+        Nat.totient_prime_pow_succ hprime]
+      exact dvd_mul_left _ _
+    have h3 := (hmod q hq).sub (by omega : 3 ≤ n) (by omega : 3 ≤ m) (Nat.ModEq.refl 3)
+    have h5 := (hmod q hq).sub (by omega : 5 ≤ n) (by omega : 5 ≤ m) (Nat.ModEq.refl 5)
+    have hclass (i j : ℕ) (hij : i ≡ j [MOD q - 1]) : (q - 1 ∣ i) ↔ q - 1 ∣ j := by
+      simp only [← Nat.modEq_zero_iff_dvd]
+      exact ⟨fun h => hij.symm.trans h, fun h => hij.trans h⟩
+  · rw [← h3, ← hclass _ _ (h3.of_dvd hper), ← hclass _ _ (h5.of_dvd hper)]
+    exact h
+  · rw [h3, hclass _ _ (h3.of_dvd hper), hclass _ _ (h5.of_dvd hper)]
+    exact h
+
+private theorem coprime_alignedCofactorModulus_of_lt_prime (c p : ℕ)
+    (hc : c ≠ 0) (hp : p.Prime) (hcp : c < p) :
+    p.Coprime (alignedCofactorModulus c) := by
+  unfold alignedCofactorModulus
+  apply Nat.Coprime.of_dvd_right (c.primeFactors.lcm_dvd_prod _)
+  apply Nat.coprime_prod_right_iff.mpr
+  intro q hq
+  obtain ⟨hqprime, hqd, _⟩ := Nat.mem_primeFactors.mp hq
+  have hqlt : q < p := (Nat.le_of_dvd (Nat.pos_of_ne_zero hc) hqd).trans_lt hcp
+  have hqp : p.Coprime q := (Nat.coprime_primes hp hqprime).mpr (by omega)
+  have hqpred : p.Coprime (q - 1) := hp.coprime_iff_not_dvd.mpr fun h =>
+    (not_le_of_gt (by omega : q - 1 < p)) (Nat.le_of_dvd (by have := hqprime.two_le; omega) h)
+  exact ((hqp.pow_right _).mul_right hqpred).coprime_dvd_right
+    (Nat.div_dvd_of_dvd ((Nat.gcd_dvd_left (q - 1) c).trans (dvd_mul_left _ _)))
+
+private theorem cofactorPrimePowerCheck_eq_mod_of_pow_eq_one (c p a period : ℕ)
+    (hc : 7 ≤ c) (hp : 0 < p) (hperiod : p ^ period ≡ 1 [MOD alignedCofactorModulus c]) :
+    cofactorPrimePowerCheck c (c * p ^ a) = cofactorPrimePowerCheck c (c * p ^ (a % period)) := by
+  let M := alignedCofactorModulus c
+  let r := a % period
+  let k := a / period
+  have ha : r + period * k = a := Nat.mod_add_div a period
+  have hpow : p ^ (period * k) ≡ 1 [MOD M] := by
+    rw [pow_mul]
+    simpa only [one_pow] using hperiod.pow k
+  have hal := (aligned_cofactor_iff c (p ^ (period * k)) (by omega)
+    (Nat.one_le_iff_ne_zero.mpr (pow_ne_zero _ hp.ne'))).mpr
+      (Nat.modEq_zero_iff_dvd.mp (hpow.sub (Nat.one_le_iff_ne_zero.mpr (pow_ne_zero _ hp.ne'))
+        le_rfl (Nat.ModEq.refl 1)))
+  change cofactorPrimePowerCheck c (c * p ^ a) = cofactorPrimePowerCheck c (c * p ^ r)
+  apply cofactorPrimePowerCheck_eq_of_congruences c _ _ (by omega)
+    (hc.trans (Nat.le_mul_of_pos_right _ (pow_pos hp _)))
+    (hc.trans (Nat.le_mul_of_pos_right _ (pow_pos hp _)))
+  intro q hq
+  obtain ⟨hqprime, hqd, _⟩ := Nat.mem_primeFactors.mp hq
+  have hh := (hal q hqprime hqd).mul_right (p ^ r)
+  simpa only [mul_assoc, ← pow_add, Nat.add_comm (period * k) r, ha] using hh
+
+private theorem cofactorPrimePowerCheck_eq_mod_period (c p a : ℕ)
+    (hc : 7 ≤ c) (hp : p.Prime) (hcp : c < p) :
+    let period := (alignedCofactorModulus c).totient
+    cofactorPrimePowerCheck c (c * p ^ a) = cofactorPrimePowerCheck c (c * p ^ (a % period)) :=
+  cofactorPrimePowerCheck_eq_mod_of_pow_eq_one c p a _ hc hp.pos
+    (Nat.ModEq.pow_totient (coprime_alignedCofactorModulus_of_lt_prime c p (by omega) hp hcp))
+
+/-- For a fixed odd cofactor c below p, all local tests at the primes
+in c can screen the exponent in one finite period. -/
+theorem cofactorPrimePowerCheck_reduced_exponent_of_quartic_zero
+    (transfer : BernoulliTotientTransfer) (c p a : ℕ)
+    (hc7 : 7 ≤ c) (hc : Odd c) (hp : p.Prime) (hcp : c < p)
+    (hz : (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2)) :
+    let period := (alignedCofactorModulus c).totient
+    cofactorPrimePowerCheck c (c * p ^ (a % period)) = true := by
+  let n := c * p ^ a
+  have hn : 7 ≤ n := hc7.trans (Nat.le_mul_of_pos_right _ (pow_pos hp.pos _))
+  have ho : Odd n := hc.mul ((hp.odd_of_ne_two (by omega)).pow)
+  have hfull := (quarticPrimePowerCheck_eq_true_iff transfer n hn ho).mpr hz
+  change cofactorPrimePowerCheck c (c * p ^ (a % (alignedCofactorModulus c).totient)) = true
+  rw [← cofactorPrimePowerCheck_eq_mod_period c p a hc7 hp hcp]
+  simp only [quarticPrimePowerCheck, cofactorPrimePowerCheck_eq_true_iff] at hfull ⊢
+  intro q hq
+  obtain ⟨hqprime, hqd, _⟩ := Nat.mem_primeFactors.mp hq
+  have hqlt : q < p := (Nat.le_of_dvd (by omega : 0 < c) hqd).trans_lt hcp
+  have hnfac : n.factorization q = c.factorization q := by
+    have hcop : c.Coprime p := (hp.coprime_iff_not_dvd.mpr fun h =>
+      (not_le_of_gt hcp) (Nat.le_of_dvd (by omega) h)).symm
+    have hqnot : ¬ q ∣ p ^ a := fun h =>
+      (ne_of_lt hqlt) ((Nat.prime_dvd_prime_iff_eq hqprime hp).mp (hqprime.dvd_of_dvd_pow h))
+    rw [Nat.factorization_mul_apply_of_coprime (hcop.pow_right _),
+      Nat.factorization_eq_zero_of_not_dvd hqnot, add_zero]
+  have hnq := hfull q (Nat.mem_primeFactors.mpr ⟨hqprime, dvd_mul_of_dvd_left hqd _, by omega⟩)
+  let check (b : ℕ) : Prop :=
+    7 ≤ q ∧ (¬ q - 1 ∣ n - 3) ∧ (¬ q - 1 ∣ n - 5) ∧
+      primePowerMoment q b (3 * b) ((n - 3) % (q ^ (2 * b)).totient) = 0
+  exact (congrArg check hnfac).mp hnq
+
+/-- Use a common modulus for the local exponents in c. This computes
+the cofactor test without constructing the full power p^a. -/
+def cofactorLocalModulus (c : ℕ) : ℕ :=
+  c.primeFactors.lcm fun q => primePowerTotient q (2 * c.factorization q)
+
+def cofactorExponentCheck (c p a : ℕ) : Bool :=
+  let M := cofactorLocalModulus c
+  let r := (npowBinRec a (p : ZMod M)).val
+  cofactorPrimePowerCheck c (c * r + 7 * M)
+
+theorem cofactorExponentCheck_eq (c p a : ℕ) (hc : 7 ≤ c) (hp : 0 < p) :
+    cofactorExponentCheck c p a = cofactorPrimePowerCheck c (c * p ^ a) := by
+  let M := cofactorLocalModulus c
+  let r := (npowBinRec a (p : ZMod M)).val
+  have hM : M ≠ 0 := by
+    apply Finset.lcm_ne_zero_iff.mpr
+    intro q hq
+    have hprime := (Nat.mem_primeFactors.mp hq).1
+    rw [primePowerTotient_eq _ _ hprime]
+    exact (Nat.totient_pos.mpr (pow_pos hprime.pos _)).ne'
+  let : NeZero M := ⟨hM⟩
+  have hr : r ≡ p ^ a [MOD M] := by
+    apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
+    rw [show (r : ZMod M) = npowBinRec a (p : ZMod M) from ZMod.natCast_zmod_val _,
+      npowBinRec_eq_pow, Nat.cast_pow]
+  have hmul := hr.mul_left c
+  have hzero : 7 * M ≡ 0 [MOD M] :=
+    Nat.modEq_zero_iff_dvd.mpr (dvd_mul_left _ _)
+  have hall : c * r + 7 * M ≡ c * p ^ a [MOD M] := by
+    simpa only [add_zero] using hmul.add hzero
+  change cofactorPrimePowerCheck c (c * r + 7 * M) = cofactorPrimePowerCheck c (c * p ^ a)
+  apply cofactorPrimePowerCheck_eq_of_congruences c _ _ (by omega) (by omega)
+    (hc.trans (Nat.le_mul_of_pos_right _ (pow_pos hp _)))
+  intro q hq
+  have hd : (q ^ (2 * c.factorization q)).totient ∣ M :=
+    (primePowerTotient_eq _ _ (Nat.mem_primeFactors.mp hq).1) ▸
+      Finset.dvd_lcm (f := fun s => primePowerTotient s (2 * c.factorization s)) hq
+  exact hall.of_dvd hd
+
+/-- A certified shorter period can replace Euler's totient in the
+finite cofactor screen. -/
+theorem cofactorExponentCheck_eq_mod_of_pow_eq_one (c p a period : ℕ)
+    (hc : 7 ≤ c) (hp : 0 < p) (hperiod : p ^ period ≡ 1 [MOD alignedCofactorModulus c]) :
+    cofactorExponentCheck c p a = cofactorExponentCheck c p (a % period) := by
+  rw [cofactorExponentCheck_eq c p a hc hp, cofactorExponentCheck_eq c p _ hc hp]
+  exact cofactorPrimePowerCheck_eq_mod_of_pow_eq_one c p a period hc hp hperiod
+
+theorem cofactorExponentCheck_eq_mod_period (c p a : ℕ)
+    (hc : 7 ≤ c) (hp : p.Prime) (hcp : c < p) :
+    let period := (alignedCofactorModulus c).totient
+    cofactorExponentCheck c p a = cofactorExponentCheck c p (a % period) := by
+  dsimp only
+  rw [cofactorExponentCheck_eq c p a hc hp.pos,
+    cofactorExponentCheck_eq c p _ hc hp.pos]
+  exact cofactorPrimePowerCheck_eq_mod_period c p a hc hp hcp
+
+/-- The zero exponent residue makes c aligned in c * p^a. In the
+unaligned branch that residue can be omitted from the screen. -/
+theorem cofactor_aligned_of_exponent_period_dvd (c p a : ℕ)
+    (hc : c ≠ 0) (hp : p.Prime) (hcp : c < p)
+    (ha : (alignedCofactorModulus c).totient ∣ a) :
+    ∀ q : ℕ, q.Prime → q ∣ c →
+      c * p ^ a ≡ c [MOD (q ^ (2 * c.factorization q)).totient] := by
+  obtain ⟨k, rfl⟩ := ha
+  have hcop := coprime_alignedCofactorModulus_of_lt_prime c p hc hp hcp
+  have hpow : p ^ ((alignedCofactorModulus c).totient * k) ≡ 1 [MOD alignedCofactorModulus c] := by
+    rw [pow_mul]
+    simpa only [one_pow] using (Nat.ModEq.pow_totient hcop).pow k
+  have hpos : 1 ≤ p ^ ((alignedCofactorModulus c).totient * k) :=
+    Nat.one_le_iff_ne_zero.mpr (pow_ne_zero _ hp.ne_zero)
+  exact (aligned_cofactor_iff c _ hc hpos).mpr
+    (Nat.modEq_zero_iff_dvd.mp (hpow.sub hpos le_rfl (Nat.ModEq.refl 1)))
+
+private theorem cofactor_period_pos (c p : ℕ) (hc : c ≠ 0) (hp : p.Prime) (hcp : c < p) :
+    0 < (alignedCofactorModulus c).totient := by
+  have hcop := coprime_alignedCofactorModulus_of_lt_prime c p hc hp hcp
+  apply Nat.totient_pos.mpr
+  apply Nat.pos_of_ne_zero
+  intro hzero
+  rw [hzero, Nat.coprime_zero_right] at hcop
+  exact hp.ne_one hcop
+
+/-- If every exponent residue fails at a prime of c, the entire
+family c * p^a is excluded. -/
+theorem not_quartic_zero_of_cofactor_exponent_screen
+    (transfer : BernoulliTotientTransfer) (c p a : ℕ)
+    (hc7 : 7 ≤ c) (hc : Odd c) (hp : p.Prime) (hcp : c < p)
+    (hscreen : ∀ i : Fin (alignedCofactorModulus c).totient,
+      cofactorExponentCheck c p i.val = false) :
+    ¬ (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2) := by
+  intro hz
+  have htrue := cofactorPrimePowerCheck_reduced_exponent_of_quartic_zero transfer c p a hc7 hc hp hcp hz
+  have hperiod := cofactor_period_pos c p (by omega) hp hcp
+  have hfalse := hscreen ⟨a % (alignedCofactorModulus c).totient, Nat.mod_lt _ hperiod⟩
+  rw [cofactorExponentCheck_eq c p _ hc7 hp.pos] at hfalse
+  change cofactorPrimePowerCheck c (c * p ^ (a % (alignedCofactorModulus c).totient)) = true at htrue
+  exact Bool.noConfusion (hfalse.symm.trans htrue)
+
+/-- For an unaligned cofactor, only nonzero exponent residues need to
+fail the cofactor screen. -/
+theorem not_quartic_zero_of_unaligned_cofactor_exponent_screen
+    (transfer : BernoulliTotientTransfer) (c p a : ℕ)
+    (hc7 : 7 ≤ c) (hc : Odd c) (hp : p.Prime) (hcp : c < p)
+    (hnot : ¬ ∀ q : ℕ, q.Prime → q ∣ c →
+      c * p ^ a ≡ c [MOD (q ^ (2 * c.factorization q)).totient])
+    (hscreen : ∀ i : Fin (alignedCofactorModulus c).totient, i.val ≠ 0 →
+      cofactorExponentCheck c p i.val = false) :
+    ¬ (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2) := by
+  intro hz
+  let period := (alignedCofactorModulus c).totient
+  let i : Fin period := ⟨a % period, Nat.mod_lt _ (cofactor_period_pos c p (by omega) hp hcp)⟩
+  have hi : i.val ≠ 0 := fun h =>
+    hnot (cofactor_aligned_of_exponent_period_dvd c p a (by omega) hp hcp (Nat.dvd_iff_mod_eq_zero.mpr h))
+  have hfalse := hscreen i hi
+  rw [cofactorExponentCheck_eq c p i.val hc7 hp.pos] at hfalse
+  have htrue := cofactorPrimePowerCheck_reduced_exponent_of_quartic_zero transfer c p a hc7 hc hp hcp hz
+  exact Bool.noConfusion (hfalse.symm.trans htrue)
+
+end OMA.A284760
