@@ -2992,3 +2992,48 @@ If the two singleton labels are endpoints of one path,
 their opposite colors instead give free multiplicities
 \((2,2)\), and the double-blocker count alone does
 not decide the repair.
+
+### Moving the omitted port before a two-color exchange
+
+Fix the colors off the core containing the omitted port.
+Each of its six port labels has at least three locally
+available colors after those fixed incidences and the
+outside restrictions are counted. The assignments on the
+core are therefore a six-by-six bipartite matching problem
+between ports and colors. Starting with a five-port
+assignment, we can rotate the omission by moving an
+available color onto the omitted port and vacating that
+color's former port at the same core. If the sixth color
+cannot be inserted by such rotations, alternating
+reachability from the omission gives at least four
+different attainable omitted positions. Indeed the
+reachable positions have at least three available colors
+between them, and each such color must already be matched
+to another reachable position. Since a specified outside
+color forbids at most three labels, at least one of the
+attainable omitted positions allows the missing color.
+
+A concrete example also shows why the omission should
+sometimes move even before attempting a two-color repair.
+Use the second six-core example in the reserved-color
+section, with the same port order and outside colors
+`1230`. The proper partial coloring is
+`-30524 | 513042 | 512340 | 245310 | 431205 | 102453`.
+The omitted port is (layer 0, label 6) at core 0, and
+its missing core color 1 is forbidden at that label.
+The available colors there are 0, 2 and 4. The alternating
+paths from core 0 against color 1 end at labels
+(layer 1, label 6), (layer 2, label 6) and
+(layer 2, label 6), respectively. All three endpoints
+forbid color 1, so none of those exchanges fills the
+original omission.
+
+Move color 0 from (layer 1, label 6) at core 0 to the
+omitted port. The new omission can use color 5 after
+changing (layer 1, label 7) at core 0 from 5 to 1.
+The latter is a one-edge alternating exchange. Direct
+checking of all port and outside conflicts verifies the
+resulting coloring
+`035124 | 513042 | 512340 | 245310 | 431205 | 102453`.
+This witness concerns an omitted port that initially
+forbids its missing core color.
