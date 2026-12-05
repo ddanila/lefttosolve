@@ -222,4 +222,34 @@ theorem not_quartic_zero_of_fixed_cofactor_short_fifth_screen
   exact not_quartic_zero_of_short_fifth_residue n p (c - 3) hn ho (by omega) hpn hk he
     (by simpa only [n, hkc] using hclass) (by simpa only [hkc] using hrs) hd
 
+/-- The sixth-power test uses the same base exponents as the
+fifth-power test, with one additional binomial term in each sum. -/
+theorem square_prime_sixth_moment_short (p e : ℕ) [Fact p.Prime]
+    (hp : 7 ≤ p) (hemin : 6 ≤ e) (he : Even e) (hpred : ¬ p - 1 ∣ e - 4)
+    (hk : 4 ≤ e % (p - 1)) (hc : 4 ≤ e / (p - 1)) :
+    let R := ZMod (p ^ 6)
+    let k := e % (p - 1)
+    let c := e / (p - 1)
+    (6 : R) * rangeMoment R (p ^ 2) e =
+      6 * shortPrimeMoment R p 1 5 k c +
+        (e : R) * (↑(e - 1 : ℕ) : R) * ((p : R) ^ 2 - 1) *
+          shortPrimeMoment R p 3 3 (k - 2) c := by
+  let R := ZMod (p ^ 6)
+  let k := e % (p - 1)
+  let c := e / (p - 1)
+  change 4 ≤ k at hk
+  change 4 ≤ c at hc
+  have heq : k + c * (p - 1) = e := by
+    simpa only [k, c, Nat.mul_comm c (p - 1)] using Nat.mod_add_div e (p - 1)
+  have hu := scaled_prime_moment_short_period p 1 5 k c (by omega) (by omega)
+  have hd := scaled_prime_moment_short_period p 3 3 (k - 2) c (by omega) (by omega)
+  change (p : R) ^ 1 * rangeMoment R p (k + c * (p - 1)) = _ at hu
+  change (p : R) ^ 3 * rangeMoment R p (k - 2 + c * (p - 1)) = _ at hd
+  rw [pow_one, heq] at hu
+  rw [show k - 2 + c * (p - 1) = e - 2 by omega] at hd
+  have h := square_prime_moment_mod_sixth p e hp hemin he hpred
+  change (6 : R) * rangeMoment R (p ^ 2) e = _ at h ⊢
+  linear_combination h + 6 * hu +
+    (e : R) * (↑(e - 1 : ℕ) : R) * ((p : R) ^ 2 - 1) * hd
+
 end OMA.A284760

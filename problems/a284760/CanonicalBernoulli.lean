@@ -1,4 +1,4 @@
-import QuarticPairing
+import RepeatedPrimeMoments
 
 namespace OMA.A284760
 
@@ -221,5 +221,82 @@ theorem quartic_zero_iff_canonical_bernoulli_tests (transfer : BernoulliTotientT
     apply Int.natCast_dvd.mpr
     exact (bernoulli_num_dvd_iff_at_canonical_exponent transfer n p (a + 1) hp hp7
       (by omega) ⟨t, hfactor⟩ hn ho hclass).mpr hnum
+
+/-- At every squared prime divisor, quartic vanishing forces the
+short sixth-power residue at the canonical exponent to vanish. -/
+theorem short_canonical_sixth_residue_eq_zero_of_quartic_zero
+    (transfer : BernoulliTotientTransfer) (n p : ℕ) [Fact p.Prime]
+    (hp7 : 7 ≤ p) (hpn : p ^ 2 ∣ n) (hn : 7 ≤ n) (ho : Odd n)
+    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    let R := ZMod (p ^ 6)
+    let e := (n - 3) % (p ^ 4).totient
+    let k := e % (p - 1)
+    let c := e / (p - 1)
+    (6 : R) * shortPrimeMoment R p 1 5 k c +
+      (e : R) * (↑(e - 1 : ℕ) : R) * ((p : R) ^ 2 - 1) *
+        shortPrimeMoment R p 3 3 (k - 2) c = 0 := by
+  let R := ZMod (p ^ 6)
+  let m := (p ^ 4).totient
+  let e := (n - 3) % m
+  have hp : p.Prime := Fact.out
+  have hpn' : p ∣ n := (dvd_pow_self p (by decide : 2 ≠ 0)).trans hpn
+  obtain ⟨htests, hnum⟩ := (quartic_zero_iff_bernoulli_num n hn ho).mp hd
+  obtain ⟨h5, hclass, hpred₂⟩ := htests p hp hpn'
+  have hcast : (p : ℤ) ^ 2 ∣ (n : ℤ) := by
+    rw [← Nat.cast_pow]
+    exact Int.natCast_dvd_natCast.mpr hpn
+  have horig : p ^ 4 ∣ (bernoulli (n - 3)).num.natAbs := by
+    apply Int.natCast_dvd.mp
+    rw [Nat.cast_pow, show 4 = 2 * 2 by decide, pow_mul]
+    exact (pow_dvd_pow_of_dvd hcast 2).trans hnum
+  have heNum : p ^ 4 ∣ (bernoulli e).num.natAbs :=
+    (bernoulli_num_dvd_iff_at_canonical_exponent transfer n p 2 hp hp7 (by decide)
+      hpn hn ho hclass).mp horig
+  have cube : (p : ℤ) ^ 6 ∣ rangeMoment ℤ (p ^ 2) e := by
+    simpa only [← pow_mul] using
+      (canonical_bernoulli_num_dvd_iff_cube_moment n p 2 hp7 (by decide)
+        hpn hn ho hclass hpred₂).mp heNum
+  have hzero : rangeMoment R (p ^ 2) e = 0 := by
+    rw [← Nat.cast_pow] at cube
+    have h := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr cube
+    change Int.castRingHom R _ = 0 at h
+    simpa only [rangeMoment, map_sum, map_pow, map_natCast] using h
+  obtain ⟨heRoom, he, _, _⟩ := canonical_exponent_conditions n p 2 hp hp7 (by decide) hpn hn ho hclass
+  change 2 * 2 < e at heRoom
+  have hemin : 6 ≤ e := by
+    obtain ⟨j, hj⟩ := he
+    change e = j + j at hj
+    omega
+  have hphi : m = p ^ 2 * (p ^ (2 - 1) * (p - 1)) :=
+    canonical_totient_factorization p 2 hp (by decide)
+  have hper : p - 1 ∣ m := by rw [hphi]; exact (dvd_mul_left (p - 1) _).trans (dvd_mul_left _ _)
+  have hmod : e ≡ n - 3 [MOD m] := Nat.mod_modEq _ _
+  have hsmall := hmod.of_dvd hper
+  obtain ⟨hl, _, _, hlowNum, _⟩ := quartic_zero_bernoulli_combo_index n p hn ho h5 hpn' hd
+  change e % (p - 1) = (n - 3) % (p - 1) at hsmall
+  have hk : 4 ≤ e % (p - 1) := hsmall.symm ▸ hl
+  have hep : ¬ p - 1 ∣ e - 4 := by
+    intro h
+    have hh := (Nat.modEq_zero_iff_dvd.mpr h).add_right 4
+    rw [Nat.sub_add_cancel (by omega : 4 ≤ e), zero_add] at hh
+    change e % (p - 1) = 4 % (p - 1) at hh
+    rw [Nat.mod_eq_of_lt (by omega : 4 < p - 1)] at hh
+    have heq : (n - 3) % (p - 1) = 4 := hsmall.symm.trans hh
+    change (p : ℤ) ∣ (bernoulli ((n - 3) % (p - 1))).num at hlowNum
+    rw [heq, show (bernoulli 4).num = -1 by decide +kernel] at hlowNum
+    exact hp.not_dvd_one (Int.natCast_dvd.mp hlowNum)
+  have heDiv : p ^ 2 ∣ e + 3 := by
+    have h := hmod.add_right 3
+    rw [Nat.sub_add_cancel (by omega : 3 ≤ n)] at h
+    apply Nat.modEq_zero_iff_dvd.mp
+    exact (h.of_dvd (by rw [hphi]; exact dvd_mul_right _ _)).trans (Nat.modEq_zero_iff_dvd.mpr hpn)
+  have hc : 4 ≤ e / (p - 1) := by
+    apply (Nat.le_div_iff_mul_le (by omega : 0 < p - 1)).mpr
+    have hle := Nat.le_of_dvd (by omega : 0 < e + 3) heDiv
+    have hsq : 7 * p ≤ p ^ 2 := by rw [pow_two]; exact Nat.mul_le_mul_right p hp7
+    omega
+  have hshort := square_prime_sixth_moment_short p e hp7 hemin he hep hk hc
+  change _ = 0
+  rw [← hshort, hzero, mul_zero]
 
 end OMA.A284760

@@ -266,11 +266,16 @@ blob `aef07b81fb`, with only the three standard axioms. Exact
 arithmetic confirmed the reduced-index tests in 81 cases with a
 strictly shorter exponent. [Landed Kummer proof](https://github.com/lefttosolve2/open-math-agents/pull/41751)
 
-For p² and reduced even k ≥ 6 with p−1 not dividing k−4, the next
-calculation is to extend the existing fifth-power moment identity to
-modulo p⁶. In the block expansion, the cubic and quartic contributions
-have an additional power of p from the shorter complete sums. Direct
-arithmetic matched the proposed sixth-power identity in 490 cases.
+For a p² block and even exponent e ≥ 6 with p−1 not dividing e−4,
+Lean extends the fifth-power identity to modulo p⁶. The sixth-power
+version uses five terms in the upper Fermat-period expansion and
+three in the lower. At a quartic zero the exceptional fourth
+predecessor cannot occur, since the base index would be four and
+B₄ has numerator −1. With the landed Kummer transfer the short
+residue at the canonical exponent modulo φ(p⁴) must vanish at every
+squared prime divisor. The short formula matched 320 direct block
+sums and detected nonzero sixth digits in three sample blocks whose
+scaled sums vanished modulo p⁵.
 
 The fixed-cofactor screen theorem packages this into a single
 obligation over prime divisors of the numerator of B_(c−3) above c.
@@ -561,6 +566,12 @@ compatible with 6263 and 144 passed the middle-index filters.
 None passed the cube test. A separate direct recurrence agreed
 at 107507.
 
+The 110,001–115,000 extension tested another 418 primes and
+23,513,130 exponent classes. Of 195 square survivors, 186 were
+compatible with 6263 and 139 passed the middle-index filters.
+None passed the cube test. A separate direct recurrence agreed
+at 112501.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -571,10 +582,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 110017. With the cofactor scan through 2·10¹², the numerical
+screen is 115001. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-110017² = 12,103,740,289. The numerical bound for multiples of 6263 is
-6263·110017² = 75,805,725,430,007.
+115001² = 13,225,230,001. The numerical bound for multiples of 6263 is
+6263·115001² = 82,829,615,496,263.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -852,6 +863,11 @@ the 5100–5297 range. It excludes odd composites below 5303² = 28,121,809
 and odd inputs with at least three prime factors counted with multiplicity
 below 5303³ = 149,129,953,127. Generate its prerequisite with
 `python3 problems/a284760/generate_prime_range.py 5100 5297 OUTPUT --batch-size 1`.
+[PrimeBatch5497.lean](problems/a284760/PrimeBatch5497.lean) adds
+the 5298–5497 range. It excludes odd composites below 5501² = 30,261,001
+and odd inputs with at least three prime factors counted with multiplicity
+below 5501³ = 166,465,766,501. Generate its prerequisite with
+`python3 problems/a284760/generate_prime_range.py 5298 5497 OUTPUT --batch-size 1`.
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with
