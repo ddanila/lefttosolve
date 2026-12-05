@@ -236,4 +236,47 @@ theorem not_quartic_zero_dominant_of_fixed_cofactor_certificate
     exact not_quartic_zero_dominant_of_tail_screen transfer c p d v a hc7 hc hcp ha hv hvd
       htail hsmall hz
 
+/-- For a fixed cofactor, only its smaller coprime primes and the
+Bernoulli numerator's larger prime factors need certificates. -/
+def coprimePrimePowerCandidates (c : ℕ) : Finset ℕ :=
+  ((Icc 7 c).filter fun p => p.Prime ∧ ¬ p ∣ c) ∪ dominantPrimeCandidates c
+
+theorem mem_coprimePrimePowerCandidates_of_quartic_zero
+    (c p a : ℕ) (hc7 : 7 ≤ c) (hc : Odd c) (hp : p.Prime) (hp7 : 7 ≤ p)
+    (hpc : ¬ p ∣ c) (ha : 0 < a)
+    (hz : (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2)) :
+    p ∈ coprimePrimePowerCandidates c := by
+  apply mem_union.mpr
+  by_cases h : p ≤ c
+  · exact Or.inl (mem_filter.mpr ⟨mem_Icc.mpr ⟨hp7, h⟩, hp, hpc⟩)
+  · exact Or.inr (mem_dominantPrimeCandidates_of_quartic_zero c p a hc7 hc hp
+      (by omega) ha hz)
+
+/-- Finite certificates can exclude every prime power adjoining a
+fixed odd cofactor, regardless of which factor is larger. -/
+theorem not_quartic_zero_coprime_of_fixed_cofactor_certificate
+    (transfer : BernoulliTotientTransfer) (c p a : ℕ)
+    (hc7 : 7 ≤ c) (hc : Odd c) (hp : p.Prime) (hp7 : 7 ≤ p)
+    (hpc : ¬ p ∣ c) (ha : 0 < a)
+    (hcert : ∀ q ∈ coprimePrimePowerCandidates c,
+      (∃ start period : ℕ, 0 < period ∧
+        q ^ (start + period) ≡ q ^ start [MOD alignedCofactorModulus c] ∧
+        ∀ i : Fin (start + period), cofactorExponentCheck c q i.val = false) ∨
+      ∃ d v r : ℕ, 0 < r ∧ r ≤ q - 1 ∧ c ≡ r [MOD q - 1] ∧ 2 ≤ v ∧ v ≤ 2 * d ∧
+        primePowerMoment q d (d + v) (q ^ (v - 1) * r - 3) ≠ 0 ∧
+        ∀ i : Fin (max d (v - 1)), 0 < i.val →
+          cofactorExponentCheck c q i.val = false ∨
+            primePowerMoment q i.val (3 * i.val)
+              ((c * q ^ i.val - 3) % (q ^ (2 * i.val)).totient) ≠ 0) :
+    ¬ (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2) := by
+  intro hz
+  have hm := mem_coprimePrimePowerCandidates_of_quartic_zero c p a hc7 hc hp hp7 hpc ha hz
+  rcases hcert p hm with ⟨start, period, hperiod, hcycle, hscreen⟩ |
+    ⟨d, v, r, hr₀, hr₁, hcr, hv, hvd, htail, hsmall⟩
+  · exact not_quartic_zero_coprime_of_aligned_cofactor_cycle transfer c p a start period
+      hc7 hc hp hp7 hpc ha hperiod hcycle hscreen hz
+  · let : Fact p.Prime := ⟨hp⟩
+    exact not_quartic_zero_coprime_of_tail_screen transfer c p d v a r hc7 hc hp7 hpc ha
+      hr₀ hr₁ hcr hv hvd htail hsmall hz
+
 end OMA.A284760

@@ -394,6 +394,14 @@ representative of c modulo p−1. For c = 49 and p = 11, Lean checked
 the residue 517 modulo 11³ at d = 1 and v = 2. The tail starts at
 a = 1, so it excludes every positive exponent without any prefix cases.
 
+For any fixed odd c ≥ 7, a single certificate now covers every
+adjoining prime p ≥ 7 coprime to c. It checks primes up to c and
+the larger divisors of the numerator of B_(c−3). Each prime can
+use either the cofactor cycle or the finite prefix and stabilized
+tail. At c = 11 the candidate set is {7}. Lean checked its
+four cofactor residues and excluded the entire family using the
+landed Kummer proof.
+
 For c = 6263 and p = 7433 the independent packed certificate
 proved that 7433 does not divide the numerator of B_6260.
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
@@ -835,6 +843,12 @@ compatible with 6263 and 138 passed the middle-index filters.
 None passed the cube test. A separate direct recurrence agreed
 at 182503.
 
+The 185,001–190,000 extension tested another 425 primes and
+39,841,408 exponent classes. Of 197 square survivors, 188 were
+compatible with 6263 and 147 passed the middle-index filters.
+None passed the cube test. A separate direct recurrence agreed
+at 187507.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -845,10 +859,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 185021. With the cofactor scan through 2·10¹², the numerical
+screen is 190027. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-185021² = 34,232,770,441. The numerical bound for multiples of 6263 is
-6263·185021² = 214,399,841,271,983.
+190027² = 36,110,260,729. The numerical bound for multiples of 6263 is
+6263·190027² = 226,158,562,945,727.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -1237,6 +1251,16 @@ the range with
 `generate_prime_range.py 7394 7591 OUTPUT --batch-size 1 --coverage-size 64 --exclude 7499 --exclude 7507 --exclude 7559`.
 Those three direct checks hit the 7 GiB cap. The packed Bernoulli
 certificates at degree three below each prime passed separately.
+
+[PrimeBatch7793.lean](problems/a284760/PrimeBatch7793.lean)
+extends the screen through 7793. Every prime factor other than 6263
+must be at least 7817, excluding odd composites below 7817² = 61,105,489.
+For at least three prime factors the lower bounds are 382,703,677,607
+when 6263 divides the input and 477,661,607,513 otherwise. Reproduce
+the range with
+`generate_prime_range.py 7592 7793 OUTPUT --batch-size 1 --coverage-size 64 --exclude 7607 --exclude 7643 --exclude 7687 --exclude 7691 --exclude 7727`.
+The five packed replacements passed at degree three below their
+respective primes after the direct checks hit the memory cap.
 
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
