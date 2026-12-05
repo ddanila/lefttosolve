@@ -2514,3 +2514,54 @@ the balancing argument. If a core lacks the fourth color,
 discard one of its three residual ports, corresponding to
 one original vertex. The remaining residual graph has
 maximum degree two and can use the two unreserved colors.
+
+### The three-forbidden-port search stays local
+
+The same alternating-path search applies when \(t=3\).
+If it has no endpoint, then it reaches no protected
+degree-four labels. To see this, write \(m\) for their
+number. They have \(3m\) residual ports, and the total
+number of reserved ports into them and \(F\) is at most
+\(m+6\). As before, \(3m\le m+6\) gives \(m\le3\).
+A single reached label has three distinct residual
+neighbors, each with all three reserved ports in the set
+of reached labels or \(F\). If any label is reached, this
+requires \(9\le m+6\), hence \(m=3\) with equality.
+
+In that equality case all nine available reserved ports
+are at the same three cores. Every reached label therefore
+has these same three cores as its residual neighbors.
+Those three cores use all their residual ports at the
+reached labels, so none can also have a residual port
+into \(F\). A start at a label of \(F\) still has some
+available color at a residual neighbor. Its reserved
+port for that color would have to be one of the nine,
+but belongs to a different core. This contradiction
+proves \(m=0\).
+
+Thus for \(t=3\), as well as for \(t=4\), failure of the
+path search is determined by the residual neighbors of
+the three forbidden labels and their reserved ports into
+\(F\), together with which colors are allowed and unused
+at each label. For \(t=3\) the residual distribution is
+either \((2,1,0)\) or \((1,1,1)\). In the first case,
+both neighbors of the degree-two residual label reserve
+the same two colors at the other two labels, in opposite
+orders. The third color is blocked at the starting label.
+The degree-one residual label has those two colors reserved
+and no additional outside occurrence, so its unique residual
+neighbor, a different core, must reserve the third color at
+one of the two remaining labels. In the \((1,1,1)\) case
+the residual incidences must meet at least two cores. If
+they were all at one core, no reserved port there could
+meet \(F\), and the first step of a search would succeed.
+
+There is also a Hall constraint independent of the path
+search. With \(t=3\), any deficient set contains all three
+forbidden incidences and each label in its eligible
+neighborhood has three residual neighbors in the set.
+In the graph after deleting \(F\), no residual edge leaves
+the induced bipartite graph on such a set and its
+neighborhood. A minimal deficient set therefore gives a
+connected component, since a component of a disconnected
+deficient set would already be deficient.
