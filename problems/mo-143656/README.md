@@ -1034,3 +1034,58 @@ Full colorings from the three-layer template were verified
 on 48 routed completions with 2 through 25 blocks and varied
 permutations in layers two and three. A separate two-layer
 template was verified on 240 instances over the same sizes.
+
+### The fixed points can occur in every routing
+
+For the same three-permutation construction, suppose each block
+is moved by at least one of the permutations. Choose one such
+layer at each block and call its outgoing route active. There
+is one active arrow out of every block and no active loop.
+Every block has at most three active predecessors because
+each layer is a permutation.
+
+Give the blocks three colors so that an active arrow always
+joins different colors, and so that three active predecessors
+of any block are never all the same color. To construct this
+coloring, first properly color each directed cycle. Then
+color the trees feeding the cycles, from parents toward their
+children. If a parent has three predecessors, at most one
+has already been colored on its cycle. The other predecessors
+can use the two available colors distinct from the parent so
+that the three are not all the same.
+
+At each block send its block color through the active layer
+and send color \(3+d\) through each inactive layer \(d\),
+numbering the layers from zero. An incoming color is either
+the designated high color of its layer or one of the two
+low colors different from the block color. The three
+incoming colors cannot all be the same low color.
+
+Order the template layers with the active layer first and
+the other two in either order. The template below has outside
+colors `0012` and outgoing colors `045` in template order.
+
+`034251 | 541032 | 253140 | 124350 | 541023 | 012345`
+
+The admissible incoming template colors are respectively
+\(\{1,3\}\), \(\{2,4\}\) and \(\{1,2,5\}\), by inspection
+of the two retained ports and the outside vertex at each
+receiving layer-label position. Map the template high colors
+to the designated high colors of the actual layers. Map
+template color 0 to the block color. If the first incoming
+color is low, name it template color 1. At least one of the
+other two incoming colors is high or the opposite low color.
+Order that layer second. If the first incoming color is high,
+either order is possible, and template color 2 can be chosen
+to match the second incoming color if it is low. This
+satisfies all three incoming lists and preserves the required
+outgoing colors.
+
+Thus every connected construction of this form with at least
+two blocks needs exactly three outside colors, even when
+each permutation has fixed points. A block fixed by all
+three permutations is isolated and retains the original
+four-color obstruction. The template was checked by verifying
+full colorings on 105 sampled mixed-routing completions
+where every permutation has a fixed point and no block is
+fixed by all three.

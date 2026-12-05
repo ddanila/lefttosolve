@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, look for a connected obstruction to three outside colors when every routing permutation has fixed points. Start with blocks that choose their outgoing low-color port in different layers, and test which local incoming and outgoing color patterns can be combined.
+- Offline action: For MO 143656, test other ways of connecting K4 blocks beyond routing ports at a single core per block. Start by moving ports from two different cores and determine whether the remaining identical pairs and the new port constraints can force four outside colors.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`
