@@ -662,3 +662,47 @@ so any factor contributes at least two monochromatic edges
 within each copy. The flow computation attains two in each
 copy, giving optimum four for the union. Separate Hall
 deficiencies can therefore understate the best factor cost.
+
+### Alternating exact optimizations can stall
+
+Alternately minimizing over factors and over balanced partitions
+can stop at positive cost even on a completion with a two-color
+outside extension. Here is a six-label, nine-core example.
+
+| Layer | Replacement pairs in core order |
+| --- | --- |
+| First | 13, 15, 02, 14, 23, 05, 20, 43, 54 |
+| Second | 31, 51, 54, 03, 12, 04, 54, 02, 32 |
+| Third | 54, 54, 01, 01, 12, 30, 52, 32, 43 |
+
+The two columns below give factors as pairs of two-digit
+layer-label incidences, using layer numbers 1 through 3.
+Each column selects each layer-label vertex exactly once.
+
+| Core | Positive-cost factor | Zero-cost factor |
+| --- | --- | --- |
+| 0 | 21, 23 | 21, 23 |
+| 1 | 15, 35 | 11, 35 |
+| 2 | 31, 12 | 24, 30 |
+| 3 | 11, 20 | 14, 31 |
+| 4 | 13, 32 | 13, 32 |
+| 5 | 30, 24 | 10, 15 |
+| 6 | 25, 10 | 12, 25 |
+| 7 | 14, 33 | 20, 33 |
+| 8 | 34, 22 | 22, 34 |
+
+Take outside side \(\{0,2,3\}\). Core 1 has no incidence from
+that side, so any factor has a monochromatic core on the other
+side. Balance forces at least one monochromatic core on each
+side. The first factor attains this bound of two. In the reverse
+optimization, the first factor has a loop at label 5 and a
+triangle on labels 1, 2 and 3. Every partition makes at least
+one edge from each of these monochromatic, so the same side
+\(\{0,2,3\}\) is also optimal for that factor. Neither exact
+optimization can strictly improve the pair. The second factor
+has cost zero for the side \(\{0,1,2\}\).
+
+Minimum-cost flow and exhaustive enumeration of the ten balanced
+partitions up to swapping sides confirmed the two optima. The
+example concerns strict improvement. Finding a path through
+equal-cost factors or partitions remains a separate question.

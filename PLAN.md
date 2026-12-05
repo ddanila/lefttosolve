@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, test alternating minimization between the optimal factor for a fixed partition and a best balanced partition for that factor. Use the fixed-partition flow and exhaustive partitions on small instances to locate feasible cases where these two steps can stall.
+- Offline action: For MO 143656, test whether the explicit positive-cost fixed point can escape through equal-cost factors or partitions. Start by enumerating the optimal factors for its starting partition and checking which balanced partitions improve each one.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`
