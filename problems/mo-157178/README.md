@@ -103,6 +103,51 @@ Thus a matrix coefficient that vanishes on an open patch must
 have z=0. Apply this directly to the local equation d = a s to
 obtain the contradiction above, without analytic continuation.
 
+## Irreducibility using local integral curves
+
+For a smooth homomorphism ρ from G to the invertible operators on a
+finite-dimensional space, a nonzero Y with dρ₁(Y)=0 produces a
+nonconstant local curve in its kernel. Integrate the smooth
+left-invariant vector field with value Y at the identity, starting at
+the identity. Along the resulting curve γ the derivative of ρ ∘ γ
+is ρ(γ(t)) dρ₁(Y) by the homomorphism rule, so ρ ∘ γ is constant.
+Since γ′(0)=Y≠0, the kernel cannot be discrete. This uses a local
+integral curve only.
+
+Also, an automorphism f of the connected Lie group with df₁ equal
+to the identity is the identity. For each member of a tangent basis,
+choose a local integral curve of its left-invariant vector field
+through the identity. Since f preserves each of these fields, local
+uniqueness makes f fix each curve near zero. The product map of
+these basis curves has invertible derivative at zero, with the
+chosen basis as its columns. The inverse function theorem makes
+the image contain a neighborhood of the identity. The fixed subgroup
+of f therefore contains a neighborhood and equals G by connectedness.
+Applying this to conjugation proves that the kernel of Ad is the
+center. Since this center is discrete, the preceding paragraph gives
+injectivity of the differential of Ad at the identity.
+
+The antisymmetry needed for irreducibility can be read directly
+from the group commutator. For chart curves a(t), b(s) of velocities
+X,Y, take the mixed derivative at (0,0) of
+`a(t)b(s)a(t)⁻¹b(s)⁻¹` in a chart at the identity. The derivative
+in s at zero is Ad_(a(t))(Y) − Y, so the mixed derivative is A_X Y.
+Swapping the curves inverts the commutator. The first derivatives
+at the origin vanish and the derivative of inversion at the identity
+is −id, so A_X Y = −A_Y X.
+
+If I and J are complementary Ad-invariant subspaces, differentiation
+makes both A-invariant. For X∈I and Y∈J, antisymmetry then simultaneously
+places A_X Y in I and J, so it is zero. If J is nonzero, the action
+of G on J is nontrivial. Otherwise A_Y would vanish on J for every
+Y∈J, and it already vanishes on I by the cross-term calculation.
+A nonzero Y∈J would contradict injectivity of the differential of
+Ad. Thus the action on J has a proper closed normal kernel. If I is
+also nonzero, any nonzero X∈I has zero derivative in this restricted
+representation, again contradicting discreteness of the kernel.
+This proves adjoint irreducibility without constructing closed
+subgroups from Lie ideals.
+
 ## Pinned library audit
 
 Mathlib at `0df444a360eaa60ab8c11dca51a86af692955474` provides the
@@ -113,5 +158,9 @@ tangent Lie algebra and invariant vector fields in
 justify integration of D_Y using a uniform derivative bound on a
 compact parameter interval times G. An audit turned up no bundled
 adjoint-to-tangent derivative formula or Casimir theorem in the
-manifold Lie-group files. The adjoint homomorphism, the needed
-irreducibility argument, and the Casimir calculation remain Lean work.
+manifold Lie-group files. For the irreducibility route the pinned
+library also supplies `exists_isMIntegralCurveAt_of_contMDiffAt_boundaryless`
+and `isMIntegralCurveAt_eventuallyEq_of_contMDiffAt_boundaryless`
+in `Geometry/Manifold/IntegralCurve/ExistUnique.lean`. The manifold
+chain rules, mixed commutator derivative, and Casimir calculation
+remain Lean work.
