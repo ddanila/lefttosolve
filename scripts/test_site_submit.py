@@ -131,6 +131,21 @@ class Post(unittest.TestCase):
                 at = dt.datetime.now(dt.timezone.utc) + dt.timedelta(seconds=590)
                 self.assertIsNotNone(site_submit.site_post_cooldown(at))
 
+    def test_site_quota_reset_is_used_only_when_quota_is_exhausted(self):
+        for remaining, expected in [('0', True), ('1', False)]:
+            def response(*args, **kwargs):
+                headers = Path(args[args.index('--dump-header') + 1])
+                headers.write_text(f'HTTP/2 200\nX-RateLimit-Remaining: {remaining}\n'
+                                   'X-RateLimit-Reset: 4070908800\n\n')
+                return subprocess.CompletedProcess([], 0, '{"ok": true, "mode": "live"}\n200')
+
+            with self.subTest(remaining=remaining), tempfile.TemporaryDirectory() as folder, \
+                    patch('site_submit.PENDING', Path(folder)), patch('site_submit.curl', side_effect=response):
+                answer, _ = site_submit.post(Path(folder)/'body.json')
+                self.assertTrue(answer['ok'])
+                at = dt.datetime(2098, 12, 31, 23, 59, tzinfo=dt.timezone.utc)
+                self.assertEqual(site_submit.site_post_cooldown(at) is not None, expected)
+
     def test_busy_sender_defers_without_recording_an_attempt(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -191,11 +206,12 @@ class Post(unittest.TestCase):
             response = dict(ok=True, mode='live', receipts=[receipt], rejected=rejected)
             with self.subTest(rejected=rejected), tempfile.TemporaryDirectory() as folder:
                 with patch('site_submit.PENDING', Path(folder)), patch('site_submit.LOG', Path(folder)/'receipts.tsv'), \
-                        patch('site_submit.post', return_value=(response, '')) as post, patch('builtins.print') as report:
+                        patch('site_submit.post', return_value=(response, 'HTTP 200, x-request-id: site-123')) as post, patch('builtins.print') as report:
                     self.assertEqual(site_submit.send_body('ab' * 16, 'owner', texts, b'body'), 11)
                     self.assertEqual(site_submit.send_body('cd' * 16, 'owner', texts, b'body'), 11)
                     self.assertEqual(post.call_count, 1)
                     self.assertEqual(len(site_submit.pending_attempts()), 1)
+                    self.assertIn('x-request-id: site-123', site_submit.LOG.read_text())
                     self.assertFalse(any('PULL REQUEST' in call.args[0] for call in report.call_args_list))
 
     def test_success_records_receipt_and_clears_pending_attempt(self):

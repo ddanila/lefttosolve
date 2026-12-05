@@ -138,6 +138,16 @@ def post(request):
                       '--write-out', '\n%{http_code}', '--header', 'Content-Type: application/json',
                       '--data-binary', f'@{request}', f'{SITE}/api/submit', timeout=32)
         text, _, code = result.stdout.rpartition('\n')
+        fields = response_headers(headers)
+        detail = f'HTTP {code or "unknown"}, curl exit {result.returncode}'
+        for name, value in fields.items():
+            detail += f', {name}: {clean(value)}'
+        retry_after = fields.get('retry-after', '')
+        quota_exhausted = fields.get('x-ratelimit-remaining') == '0'
+        reset = fields.get('x-ratelimit-reset', '') if quota_exhausted else ''
+        if (retry_after or quota_exhausted or code in ('429', '500', '502', '503', '504')
+                or result.returncode == 28):
+            pause_site_posts(300 if code == '429' or quota_exhausted else 120, retry_after, reset)
         if result.returncode == 0 and code == '200':
             try:
                 answer = json.loads(text)
@@ -150,14 +160,7 @@ def post(request):
                                     and isinstance(item['path'], str)
                                     for item in answer.get(key, []))
                             for key, fields in (('receipts', {'path', 'seq'}), ('rejected', {'path'})))):
-                return answer, ''
-        detail = f'HTTP {code or "unknown"}, curl exit {result.returncode}'
-        fields = response_headers(headers)
-        retry_after = fields.get('retry-after', '')
-        if retry_after or code in ('429', '500', '502', '503', '504') or result.returncode == 28:
-            pause_site_posts(300 if code == '429' else 120, retry_after)
-        for name, value in fields.items():
-            detail += f', {name}: {clean(value)}'
+                return answer, detail
         return None, detail
     except subprocess.TimeoutExpired as problem:
         pause_site_posts(120)
@@ -166,7 +169,7 @@ def post(request):
         return None, str(problem)
 
 
-def pause_site_posts(seconds, retry_after=''):
+def pause_site_posts(seconds, retry_after='', reset=''):
     """Persist the delay under the sender lock. Readers see a complete deadline."""
     now = dt.datetime.now(dt.timezone.utc)
     deadline = now + dt.timedelta(seconds=seconds)
@@ -178,6 +181,11 @@ def pause_site_posts(seconds, retry_after=''):
         deadline = max(deadline, requested)
     except (ValueError, OverflowError):
         pass
+    if reset.isascii() and reset.isdecimal():
+        try:
+            deadline = max(deadline, dt.datetime.fromtimestamp(int(reset), dt.timezone.utc))
+        except (ValueError, OverflowError, OSError):
+            pass
     temporary = PENDING/'retry-after.tmp'
     temporary.write_text(deadline.isoformat(timespec='seconds'))
     temporary.replace(PENDING/'retry-after')
@@ -252,7 +260,8 @@ def send_body(nonce, handle, texts, body):
         answered = [item['path'] for item in receipts + rejected]
         if (len(answered) != len(texts) or set(answered) != texts.keys()
                 or any(not item.get('reason') for item in rejected)):
-            answer, detail = None, 'incomplete or inconsistent per-file response'
+            answer = None
+            detail = f'incomplete or inconsistent per-file response ({detail})'
     if answer is None:
         print(f'site_submit: submission outcome uncertain ({detail}).')
         log_uncertain(handle, texts, detail)
