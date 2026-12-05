@@ -140,6 +140,13 @@ class from the prime-cube test. The axiom audit allows only the
 standard three axioms. The separate H2 equivalence has
 [queued receipt 26818](https://lefttosolve.com/r/26818).
 
+The carry identity now works for every multiplier coprime to p. For
+k ≥ 2 with p ∤ k and p−1 ∤ k, Lean checks that passing the prime-square
+test implies the same divisibility at every forward shift by p−1.
+Expanding a unit's p-th power modulo p³ then shows that the full moment
+residue modulo p³ stays constant under every forward shift by p(p−1).
+The short-period theorem uses only the three standard axioms.
+
 The obstruction at 3 and the exact prime-power cube test now check.
 The stock checker accepted the [local-tests reduction](reductions/oeis-a284760.R2.H2.R1.H1.R1.lean)
 and its [analytic child](proofs/oeis-a284760.R2.H2.R1.H1.R1.H1.lean).
