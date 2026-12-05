@@ -4478,3 +4478,19 @@ the repeated pairs each forbid only the three labels
 of one off-clique triple and at most one additional
 label of positive core degree, since the two other
 labels of its clique partner are saturated.
+
+In fact a clique of six among the outside triples
+can itself be absorbed as another core. The three
+saturated labels \(a,b,c\) are new core labels, one
+per layer. The six clique vertices comprise two
+replacements of each coordinate of \((a,b,c)\),
+and no triple outside the clique uses any of
+those saturated labels. Thus the enlarged core
+decomposition leaves exactly six fewer outside
+vertices, with all earlier core adjacencies
+preserved by the port model. In particular,
+eight outside vertices containing a clique of
+six reduce to the two-outside case and are
+six-colorable. More generally one can repeatedly
+absorb outside six-cliques until the outside
+graph has none.
