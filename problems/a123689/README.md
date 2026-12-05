@@ -14,7 +14,11 @@ Lean checks lattice-symmetry invariance and normalization to the fundamental tri
 
 Lean checks that the dyadic subdivision covers the fundamental triangle, including the two supplementary origin triangles. The theorem `certify_sound` follows a center into a child of each subdivided cell and uses the vertex rule once a cell passes. The theorem `minimum_of_checked` connects the lower check and upper witness to `sInf`.
 
-The compiled Lean evaluator returns true for all twenty lower bounds. A direct `decide +kernel` run for diameter 28 was terminated under the capped runner, so the lower arithmetic still needs a more efficient kernel proof. For each cell and fixed lattice x-coordinate, intersect the vertical integer intervals from its vertices. Verify the resulting interval endpoints and use `row_between` for all intermediate points. Sum the lengths of those disjoint row intervals and use that count in the subdivision test. Then check the exact statement with the stock checker before filing.
+The lower checker now intersects one vertical interval per lattice row. Integer square roots propose endpoints, and Lean checks both endpoints against every vertex. The checked theorem `row_between` gives every intermediate lattice point. The proof sums the lengths of disjoint rows and compares that total with the number covered throughout the cell. The compiled evaluator returns true for all twenty lower bounds.
+
+`python3 problems/a123689/check.py --lean` emits the single-file platform proof. The generator expands the subdivision into separate leaf checks and joins their proofs without retesting internal cells. The kernel accepted the complete diameter-28 minimum with this split. It also checked the exact statement assembly given the lower check for all diameters. The full stock-checker run was terminated under the cap, so the generated proof has not been filed.
+
+Next generate the proposed interval endpoints in Python. Use their existing Lean endpoint and disjointness checks so the kernel need not evaluate the square-root search. Check the resulting single file with the stock checker before filing. A reduction into smaller groups remains an option if the direct proof still exceeds the cap.
 
 The checked dependency workspace uses Lean 4.33.1 and Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. On this host, recheck from the repository root with:
 
