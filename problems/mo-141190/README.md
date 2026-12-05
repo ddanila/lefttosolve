@@ -79,12 +79,23 @@ nonzero. This gives perfectness of the special linear group and
 simplicity of the projective quotient. Applied to the two integer
 transvections, the construction establishes separation in rank two.
 
-For rank d+1, the remaining step is to embed the free group into the
-rank-two group on a and b using a^d and the conjugates a^(-i) b a^i for
-0 ≤ i < d. Use an action on pairs consisting of a state in Fin d and
+For rank d+1, [FreeEmbedding.lean](FreeEmbedding.lean) embeds the free
+group into the rank-two group on a and b using a^d and the conjugates a^(-i) b a^i for
+0 ≤ i < d. The proof uses an action on pairs consisting of a state in Fin d and
 a word in the larger free group. The generator a advances the state
 and multiplies the word by the extra generator at wraparound. The
 generator b keeps the state and multiplies by the generator for that
 state. Starting at state zero, each proposed image acts by multiplying
 by the corresponding generator and returns to zero. The image
 contains b and a^d, as required for transvection surjectivity.
+
+The [assembled H2 proof](../../proofs/mo-141190.R1.H2.lean) compiles
+against the exact merged reduction. The stock checker accepted it with
+the checker and catalog from upstream `1b0823e0fe`. Its axiom audit reports only
+`propext`, `Classical.choice` and `Quot.sound`. The proof Git blob is
+`c46708dc8db818836740192b801ca881a4c08991`.
+
+The signed queue returned [receipt 42741](https://lefttosolve.com/r/42741)
+at 14:50 UTC on 5 December. The live queued receipt matches the account,
+path, Git blob and SHA-256 digest. The independent H1 remains a separate
+prerequisite for resolving the root problem.
