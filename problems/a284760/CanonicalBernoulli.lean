@@ -251,31 +251,35 @@ private theorem canonical_cube_moment_eq_zero_of_quartic_zero
   change Int.castRingHom R _ = 0 at h
   simpa only [rangeMoment, map_sum, map_pow, map_natCast] using h
 
-/-- The precision-`2 * d` Bernoulli test stabilizes along a fixed
-cofactor residue class once the prime exponent reaches `2 * d - 1`. -/
-theorem stabilized_canonical_cube_moment_eq_zero_of_quartic_zero
-    (transfer : BernoulliTotientTransfer) (p d a t r : ℕ) [Fact p.Prime]
-    (hp7 : 7 ≤ p) (hd : 0 < d) (ha : 2 * d - 1 ≤ a) (ht : Odd t)
-    (hr₀ : 0 < r) (hr₁ : r ≤ p - 1) (htr : t ≡ r [MOD p - 1])
+/-- The precision-`v` Bernoulli test stabilizes along a fixed cofactor
+residue class once the prime exponent reaches `v - 1`. -/
+theorem stabilized_canonical_moment_eq_zero_of_quartic_zero
+    (transfer : BernoulliTotientTransfer) (p d v a t r : ℕ) [Fact p.Prime]
+    (hp7 : 7 ≤ p) (hv : 2 ≤ v) (hvd : v ≤ 2 * d)
+    (hda : d ≤ a) (ha : v - 1 ≤ a) (ht : Odd t)
+    (hr₀ : 0 < r) (_hr₁ : r ≤ p - 1) (htr : t ≡ r [MOD p - 1])
     (hz : (p ^ a * t) ^ 4 ∣ ∑ i ∈ Ico 1 (p ^ a * t), i ^ (p ^ a * t - 2)) :
-    let k := p ^ (2 * d - 1) * r - 3
-    rangeMoment (ZMod (p ^ (3 * d))) (p ^ d) k = 0 := by
-  let b := 2 * d - 1
+    let k := p ^ (v - 1) * r - 3
+    rangeMoment (ZMod (p ^ (d + v))) (p ^ d) k = 0 := by
+  let b := v - 1
   let n := p ^ a * t
   let n₀ := p ^ b * r
-  let m := (p ^ (2 * d)).totient
+  let m := (p ^ v).totient
   have hp : p.Prime := Fact.out
   have hb : 0 < b := by dsimp [b]; omega
-  have hbase : 7 ≤ p ^ b :=
-    hp7.trans (Nat.le_of_dvd (pow_pos hp.pos _) (dvd_pow_self p hb.ne'))
-  have hn₀ : 7 ≤ n₀ := hbase.trans (Nat.le_mul_of_pos_right _ hr₀)
-  have hn : 7 ≤ n :=
-    (hbase.trans (Nat.pow_le_pow_right hp.pos ha)).trans (Nat.le_mul_of_pos_right _ ht.pos)
+  have hparoom : 2 * a + 4 ≤ n := (prime_power_has_index_room p a hp7 (by omega)).trans
+    (Nat.le_mul_of_pos_right (p ^ a) ht.pos)
+  have hn : 7 ≤ n := hp7.trans
+    ((Nat.le_of_dvd (pow_pos hp.pos a) (dvd_pow_self p (by omega))).trans
+      (Nat.le_mul_of_pos_right _ ht.pos))
+  have hn₀large : 2 * b + 4 ≤ n₀ := (prime_power_has_index_room p b hp7 hb).trans
+    (Nat.le_mul_of_pos_right (p ^ b) hr₀)
+  have hn₀ : 7 ≤ n₀ := hp7.trans ((Nat.le_of_dvd (by exact pow_pos hp.pos _)
+    (dvd_pow_self p hb.ne')).trans (Nat.le_mul_of_pos_right _ hr₀))
   have ho : Odd n := ((hp.odd_of_ne_two (by omega)).pow).mul ht
-  have hpd : p ^ d ∣ n := dvd_mul_of_dvd_left (pow_dvd_pow p (by omega : d ≤ a)) t
   have hm : m = p ^ b * (p - 1) := by
-    change (p ^ (2 * d)).totient = _
-    conv_lhs => rw [show 2 * d = b + 1 by dsimp [b]; omega, Nat.totient_prime_pow_succ hp]
+    change (p ^ v).totient = _
+    conv_lhs => rw [show v = b + 1 by dsimp [b]; omega, Nat.totient_prime_pow_succ hp]
   have hpmod : p ≡ 1 [MOD p - 1] :=
     ((Nat.modEq_iff_dvd' (by omega : 1 ≤ p)).mpr (dvd_refl _)).symm
   have hpow : p ^ (a - b) ≡ 1 [MOD p - 1] := by simpa using hpmod.pow (a - b)
@@ -286,14 +290,77 @@ theorem stabilized_canonical_cube_moment_eq_zero_of_quartic_zero
     exact h.trans (htr.mul_left' (p ^ b))
   have hindex : n - 3 ≡ n₀ - 3 [MOD m] :=
     hmod.sub (by omega) (by omega) (Nat.ModEq.refl 3)
-  have hlt : n₀ - 3 < m := by
-    have hh : n₀ ≤ m := hm.symm ▸ Nat.mul_le_mul_left (p ^ b) hr₁
+  have hper : p - 1 ∣ m := by
+    rw [hm]
+    exact dvd_mul_left _ _
+  have hn' : p ∣ n := dvd_mul_of_dvd_left (dvd_pow_self p (by omega)) t
+  obtain ⟨hclasses, hnum⟩ := (quartic_zero_iff_bernoulli_num n hn ho).mp hz
+  obtain ⟨_, hclass, hpred⟩ := hclasses p hp hn'
+  let k := n₀ - 3
+  have heven : Even (n - 3) := by
+    obtain ⟨j, hj⟩ := ho
+    exact ⟨j - 1, by omega⟩
+  have hperiod_even : 2 ∣ p - 1 := by
+    obtain ⟨j, hj⟩ := hp.odd_of_ne_two (by omega)
+    exact ⟨j, by omega⟩
+  have hke : Even k := by
+    rw [Nat.even_iff] at heven ⊢
+    have hh := hindex.of_dvd (hperiod_even.trans hper)
+    change (n - 3) % 2 = k % 2 at hh
+    exact hh.symm.trans heven
+  have hkclass : ¬ p - 1 ∣ k := by
+    intro hh
+    exact hclass (Nat.modEq_zero_iff_dvd.mp
+      ((hindex.of_dvd hper).trans (Nat.modEq_zero_iff_dvd.mpr hh)))
+  have hkpred : ¬ p - 1 ∣ k - 2 := by
+    intro hh
+    have hsub := (hindex.of_dvd hper).sub (by omega : 2 ≤ n - 3)
+      (by change 2 ≤ n₀ - 3; omega : 2 ≤ k) (Nat.ModEq.refl 2)
+    rw [show n - 3 - 2 = n - 5 by omega] at hsub
+    exact hpred (Nat.modEq_zero_iff_dvd.mp (hsub.trans (Nat.modEq_zero_iff_dvd.mpr hh)))
+  have hkdiv : p ∣ k + 3 := by
+    rw [show k + 3 = n₀ by change n₀ - 3 + 3 = n₀; omega]
+    exact dvd_mul_of_dvd_left (dvd_pow_self p hb.ne') r
+  have hndiv : p ∣ n - 3 + 3 := by rwa [Nat.sub_add_cancel (by omega : 3 ≤ n)]
+  have ⟨hnu, hnd⟩ := index_units_of_prime_dvd_add_three hp7 hndiv
+  have hkd := (index_units_of_prime_dvd_add_three hp7 hkdiv).2
+  have hkroom : v < k := by
+    change v < n₀ - 3
     omega
-  change (n - 3) % m = (n₀ - 3) % m at hindex
-  rw [Nat.mod_eq_of_lt hlt] at hindex
-  change rangeMoment (ZMod (p ^ (3 * d))) (p ^ d) (n₀ - 3) = 0
-  rw [← hindex]
-  exact canonical_cube_moment_eq_zero_of_quartic_zero transfer n p d hp7 hd hpd hn ho hz
+  have hcast : (p : ℤ) ^ a ∣ (n : ℤ) := by
+    rw [← Nat.cast_pow]
+    exact Int.natCast_dvd_natCast.mpr (dvd_mul_right _ _)
+  have hpv : p ^ v ∣ (bernoulli (n - 3)).num.natAbs := by
+    apply Int.natCast_dvd.mp
+    rw [Nat.cast_pow]
+    have hh := (pow_dvd_pow_of_dvd hcast 2).trans hnum
+    rw [← pow_mul] at hh
+    exact (pow_dvd_pow (p : ℤ) (by omega : v ≤ a * 2)).trans hh
+  have hnumk : p ^ v ∣ (bernoulli k).num.natAbs :=
+    transfer hp hp7 (by omega) (by omega) (by change 2 < n₀ - 3; omega) (by omega) hkroom
+      heven hke hnu hnd hkd hkclass hindex hpv
+  have hnumk' := Int.natCast_dvd.mpr hnumk
+  rw [Nat.cast_pow] at hnumk'
+  have hmom := (primePower_dvd_moment_iff_bernoulli_num p d v k (by omega)
+    (by omega) hvd (by change 4 ≤ n₀ - 3; omega) hke hkd hkclass hkpred).mpr hnumk'
+  rw [← Nat.cast_pow] at hmom
+  have h := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hmom
+  change Int.castRingHom (ZMod (p ^ (d + v))) _ = 0 at h
+  simpa only [rangeMoment, map_sum, map_pow, map_natCast] using h
+
+/-- At precision twice the block exponent, the test uses the cube modulus. -/
+theorem stabilized_canonical_cube_moment_eq_zero_of_quartic_zero
+    (transfer : BernoulliTotientTransfer) (p d a t r : ℕ) [Fact p.Prime]
+    (hp7 : 7 ≤ p) (hd : 0 < d) (ha : 2 * d - 1 ≤ a) (ht : Odd t)
+    (hr₀ : 0 < r) (hr₁ : r ≤ p - 1) (htr : t ≡ r [MOD p - 1])
+    (hz : (p ^ a * t) ^ 4 ∣ ∑ i ∈ Ico 1 (p ^ a * t), i ^ (p ^ a * t - 2)) :
+    let k := p ^ (2 * d - 1) * r - 3
+    rangeMoment (ZMod (p ^ (3 * d))) (p ^ d) k = 0 := by
+  let k := p ^ (2 * d - 1) * r - 3
+  have hh := stabilized_canonical_moment_eq_zero_of_quartic_zero transfer p d (2 * d) a t r
+    hp7 (by omega) le_rfl (by omega) ha ht hr₀ hr₁ htr hz
+  exact (congrArg (fun m => rangeMoment (ZMod (p ^ m)) (p ^ d) k = 0)
+    (show d + 2 * d = 3 * d by omega)).mp hh
 
 private theorem canonical_short_moment_conditions
     (n p a : ℕ) [Fact p.Prime] (hp7 : 7 ≤ p) (ha : 2 ≤ a)

@@ -319,15 +319,22 @@ block recurrence. A small moment also replayed in the kernel.
 The larger direct kernel replay of the evaluator exceeded the
 checker's memory cap.
 
-For odd t in cofactor class r modulo p−1, the precision-2d test
-stabilizes for every n = p^a·t with a ≥ 2d−1. If 1 ≤ r ≤ p−1, Lean
-shows that the same p^d-block moment at exponent p^(2d−1)r−3 must
-vanish modulo p^(3d) for every such input. One nonzero residue
-excludes the entire tail of multiplicities in that class. The
-theorem was checked with the landed Kummer proof. At d = 2,
-Lean execution and an independent Python recurrence agreed at
-(p, r) = (11, 7), (37, 35) and (6263, 3289). The last residue was
-2,341,267,203,305,803,152,553 modulo 6263^6.
+For odd t in cofactor class r modulo p−1, Lean verifies a stabilized
+Bernoulli numerator test at every precision 2 ≤ v ≤ 2d. If
+1 ≤ r ≤ p−1, then quartic vanishing at n = p^a·t with
+a ≥ max(d, v−1) forces the p^d-block moment at exponent
+p^(v−1)r−3 to vanish modulo p^(d+v). A single nonzero residue
+excludes the entire tail of multiplicities in that class. Taking
+d = ceil(v/2) gives the smallest block in this argument. At odd
+precision the modulus and starting exponent are both lower than
+in the precision-2d test on the same block. Lean checked the
+general result with the landed Kummer proof. Direct modular sums
+agreed with Lean execution at v = 3 and v = 5, returning residues
+56,870 for (p, d, r) = (11, 2, 7) and 931,866,584,098 for
+(p, d, r) = (37, 3, 35). At v = 4, the known surviving cube
+class (6263, 3289) yielded the nonzero residue
+2,341,267,203,305,803,152,553 modulo 6263^6 in both Lean and an
+independent block recurrence.
 
 The fixed-cofactor screen theorem packages this into a single
 obligation over prime divisors of the numerator of B_(c−3) above c.

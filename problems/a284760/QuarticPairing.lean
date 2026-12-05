@@ -3552,13 +3552,13 @@ private theorem rat_valuation_le_prime_pow_iff_num_dvd (p a : ℕ) [Fact p.Prime
   nth_rw 1 [← x.num_div_den]
   rw [map_div₀, he, div_one, int_valuation_le_prime_pow_iff_dvd]
 
-/-- At every prime power, the cube test sees exactly twice the
-prime-power exponent in the Bernoulli numerator. -/
-theorem primePower_cube_dvd_moment_iff_bernoulli_num (p a k : ℕ) [Fact p.Prime]
-    (hp : 5 ≤ p) (ha : 0 < a) (hk : 4 ≤ k) (he : Even k)
+/-- On a block of length p^a, the moment at precision a + s
+detects numerator divisibility at precision s when s ≤ 2a. -/
+theorem primePower_dvd_moment_iff_bernoulli_num (p a s k : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (ha : 0 < a) (hs : s ≤ 2 * a) (hk : 4 ≤ k) (he : Even k)
     (hden : ¬ p ∣ k + 1) (hclass : ¬ p - 1 ∣ k) (hpred : ¬ p - 1 ∣ k - 2) :
-    ((p : ℤ) ^ a) ^ 3 ∣ rangeMoment ℤ (p ^ a) k ↔
-      (p : ℤ) ^ (2 * a) ∣ (bernoulli k).num := by
+    (p : ℤ) ^ (a + s) ∣ rangeMoment ℤ (p ^ a) k ↔
+      (p : ℤ) ^ s ∣ (bernoulli k).num := by
   let v := Rat.padicValuation p
   let z := rangeMoment ℤ (p ^ a) k
   let w := (p : ℚ) ^ a * bernoulli k
@@ -3571,19 +3571,33 @@ theorem primePower_cube_dvd_moment_iff_bernoulli_num (p a k : ℕ) [Fact p.Prime
     (dvd_pow_self _ (by omega)) hp hk he hden hpred
   simp only [Nat.cast_pow, map_pow, ← pow_mul] at hr
   change v ((z : ℚ) - w) ≤ v (p : ℚ) ^ (a * 3) at hr
-  have hdiff : v (z : ℚ) ≤ v (p : ℚ) ^ (a * 3) ↔ v w ≤ v (p : ℚ) ^ (a * 3) := by
+  have hval : v (p : ℚ) ≤ 1 := by
+    rw [← Int.cast_natCast, Rat.padicValuation_cast]
+    exact Int.padicValuation_le_one _ _
+  have hr' := hr.trans (pow_le_pow_right_of_le_one' hval (show a + s ≤ a * 3 by omega))
+  have hdiff : v (z : ℚ) ≤ v (p : ℚ) ^ (a + s) ↔ v w ≤ v (p : ℚ) ^ (a + s) := by
     constructor
     · intro h
       rw [show w = (z : ℚ) - ((z : ℚ) - w) by ring]
-      exact v.map_sub_le h hr
+      exact v.map_sub_le h hr'
     · intro h
       rw [show (z : ℚ) = w + ((z : ℚ) - w) by ring]
-      exact v.map_add_le h hr
-  rw [← pow_mul, ← int_valuation_le_prime_pow_iff_dvd, hdiff,
+      exact v.map_add_le h hr'
+  rw [← int_valuation_le_prime_pow_iff_dvd, hdiff,
     ← rat_valuation_le_prime_pow_iff_num_dvd p _ _ hb]
-  change v ((p : ℚ) ^ a * bernoulli k) ≤ v (p : ℚ) ^ (a * 3) ↔ _
-  rw [map_mul, map_pow, show a * 3 = a + 2 * a by omega, pow_add,
+  change v ((p : ℚ) ^ a * bernoulli k) ≤ v (p : ℚ) ^ (a + s) ↔ _
+  rw [map_mul, map_pow, pow_add,
     mul_le_mul_iff_right₀ (pow_pos hv _)]
+
+/-- At every prime power, the cube test sees exactly twice the
+prime-power exponent in the Bernoulli numerator. -/
+theorem primePower_cube_dvd_moment_iff_bernoulli_num (p a k : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (ha : 0 < a) (hk : 4 ≤ k) (he : Even k)
+    (hden : ¬ p ∣ k + 1) (hclass : ¬ p - 1 ∣ k) (hpred : ¬ p - 1 ∣ k - 2) :
+    ((p : ℤ) ^ a) ^ 3 ∣ rangeMoment ℤ (p ^ a) k ↔
+      (p : ℤ) ^ (2 * a) ∣ (bernoulli k).num := by
+  rw [← pow_mul, show a * 3 = a + 2 * a by omega]
+  exact primePower_dvd_moment_iff_bernoulli_num p a (2 * a) k hp ha le_rfl hk he hden hclass hpred
 
 /-- For an irregular index k below q−1, the admissible cube class is
 determined by a combination of B_k and B_(k+q−1) modulo q². -/

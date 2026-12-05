@@ -4,6 +4,9 @@
 Compile PrimeShortlist first and put the output directory on LEAN_PATH.
 Compile the printed Lean sources in order. Lean checks the prime coverage,
 generator orders, and square-to-cube exclusions independently.
+Regeneration preserves unchanged sources so verified parts can be reused
+with the same dependencies. Rebuild the aggregate modules after changing
+the excluded primes.
 """
 
 import argparse
@@ -63,13 +66,12 @@ def main():
 
     def emit(module, imports, body):
         path = args.output / f'{module}.lean'
-        path.write_text(
-            ''.join(f'import {dependency}\n' for dependency in imports)
-            + f'\nnamespace OMA.A284760.{name}\nopen Finset\n'
-            + 'set_option maxRecDepth 100000\nset_option maxHeartbeats 0\n\n'
-            + body + f'\nend OMA.A284760.{name}\n',
-            encoding='utf-8',
-        )
+        source = (''.join(f'import {dependency}\n' for dependency in imports)
+                  + f'\nnamespace OMA.A284760.{name}\nopen Finset\n'
+                  + 'set_option maxRecDepth 100000\nset_option maxHeartbeats 0\n\n'
+                  + body + f'\nend OMA.A284760.{name}\n')
+        if not path.is_file() or path.read_text(encoding='utf-8') != source:
+            path.write_text(source, encoding='utf-8')
         print(path)
 
     parts = []

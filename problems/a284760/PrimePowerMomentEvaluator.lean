@@ -139,17 +139,30 @@ theorem primePowerMoment_eq (p a m k : ℕ) :
 
 /-- One nonzero modular residue excludes the full tail of prime
 exponents in a fixed cofactor residue class. -/
+theorem not_quartic_zero_of_stabilized_primePowerMoment_at_precision
+    (transfer : BernoulliTotientTransfer) (p d v a t r : ℕ) [Fact p.Prime]
+    (hp7 : 7 ≤ p) (hv : 2 ≤ v) (hvd : v ≤ 2 * d)
+    (hda : d ≤ a) (ha : v - 1 ≤ a) (ht : Odd t)
+    (hr₀ : 0 < r) (hr₁ : r ≤ p - 1) (htr : t ≡ r [MOD p - 1])
+    (hres : primePowerMoment p d (d + v) (p ^ (v - 1) * r - 3) ≠ 0) :
+    ¬ (p ^ a * t) ^ 4 ∣ ∑ i ∈ Ico 1 (p ^ a * t), i ^ (p ^ a * t - 2) := by
+  intro hz
+  apply hres
+  rw [primePowerMoment_eq]
+  exact stabilized_canonical_moment_eq_zero_of_quartic_zero
+    transfer p d v a t r hp7 hv hvd hda ha ht hr₀ hr₁ htr hz
+
 theorem not_quartic_zero_of_stabilized_primePowerMoment
     (transfer : BernoulliTotientTransfer) (p d a t r : ℕ) [Fact p.Prime]
     (hp7 : 7 ≤ p) (hd : 0 < d) (ha : 2 * d - 1 ≤ a) (ht : Odd t)
     (hr₀ : 0 < r) (hr₁ : r ≤ p - 1) (htr : t ≡ r [MOD p - 1])
     (hres : primePowerMoment p d (3 * d) (p ^ (2 * d - 1) * r - 3) ≠ 0) :
     ¬ (p ^ a * t) ^ 4 ∣ ∑ i ∈ Ico 1 (p ^ a * t), i ^ (p ^ a * t - 2) := by
-  intro hz
-  apply hres
-  rw [primePowerMoment_eq]
-  exact stabilized_canonical_cube_moment_eq_zero_of_quartic_zero
-    transfer p d a t r hp7 hd ha ht hr₀ hr₁ htr hz
+  apply not_quartic_zero_of_stabilized_primePowerMoment_at_precision transfer p d (2 * d) a t r
+    hp7 (by omega) le_rfl (by omega) ha ht hr₀ hr₁ htr
+  let k := p ^ (2 * d - 1) * r - 3
+  exact (congrArg (fun m => primePowerMoment p d m k ≠ 0)
+    (show d + 2 * d = 3 * d by omega)).mpr hres
 
 private theorem canonical_num_iff_evaluated_moment (n p a : ℕ) [Fact p.Prime]
     (hp7 : 7 ≤ p) (ha : 0 < a) (hdiv : p ^ a ∣ n) (hn : 7 ≤ n) (ho : Odd n)
