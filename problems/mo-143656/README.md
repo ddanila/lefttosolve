@@ -2020,3 +2020,34 @@ by that color and forbidden to the third. If the freed label
 lies outside the residual neighborhood of every deficient set,
 this move repairs Hall. Every deficient set contains \(S\) and
 gains the freed neighbor, while no set loses a neighbor.
+
+### Testing a single reassignment with maximum matchings
+
+For any two fixed covering matchings, the third matching has
+deficiency at most two. The three forbidden labels each have
+at most three core incidences, so deleting them removes at
+most nine ports. A core subset of deficiency \(d\) must lose
+at least \(4d\) ports by the degree count.
+
+Let \(G\) be the current residual graph for the third color and
+let \(d\) be its maximum Hall deficiency. Consider moving a reserved
+color to an incidence forbidden to the third, at a label unused by
+that reserved color. Assume its old incidence \(iv\) is eligible
+for the third. The move adds just \(iv\) to \(G\). It improves the
+size of a maximum third matching exactly when \(i\) belongs to every
+set of deficiency \(d\) and \(v\) belongs to none of their
+neighborhoods. Indeed a single added incidence lowers any set's
+deficiency by at most one, and does so exactly when the set
+contains \(i\) and its old neighborhood omits \(v\). The
+maximum-witness criterion was checked on all 512 bipartite graphs
+with three vertices on each side.
+
+The criterion can also be evaluated for all such moves using one
+maximum matching of \(G\). Direct unmatched edges from cores to
+labels and matched edges from labels to cores. An improving move
+has its core reachable from an unmatched core and its label able
+to reach an unmatched label. An augmenting path in the new graph
+must use the added edge. Conversely, concatenate the two existing
+directed paths with that edge. The paths are disjoint, since a
+shared vertex would yield an augmenting path in the old graph.
+This gives a direct test even when the initial deficiency is two.
