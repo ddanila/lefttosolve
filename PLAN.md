@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 346482, the dilation proof now handles all homeomorphisms of the real line. Look for a higher-dimensional reduction using products of local maps or a formal source of the stable homeomorphism theorem. For MO 143656, build on the single-color reservation lemma. Determine whether two covering matchings can be reserved simultaneously for two outside vertices, accounting for the small Hall-deficient sets that can arise after choosing the first matching.
+- Offline action: For MO 346482, the dilation proof now handles all homeomorphisms of the real line. Look for a higher-dimensional reduction using products of local maps or a formal source of the stable homeomorphism theorem. For MO 143656, use the three-to-five-core Hall witness bound to choose a first matching that permits the second. Start from the verified sequential failure and test whether maximizing coverage of the crowded forbidden layer-label vertices suffices.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-346482/SquareBridge.lean`, `problems/mo-346482/Dilation.lean`, `problems/mo-143656/README.md`, `problems/mo-143656/check-five-binary-repair.cpp`, `problems/mo-143656/check-three-exchange-witness.py`

@@ -1744,3 +1744,64 @@ isolated boundary whose three groups use all six colors.
 On 11, 13, 15 and 19 cores it found 1,439 realizable initial
 colorings. Of these, 1,432 could be repaired in two exchanges
 and seven required three. None required four in this screen.
+
+### The first reserved matching can obstruct the second
+
+Fix two outside vertices with different reserved colors and
+let \(F_0,F_1\) be their respective sets of forbidden
+layer-label vertices. Choose a covering matching avoiding
+\(F_0\). For a set \(Q\) of \(q\) cores let \(t_Q\) count
+the original incidences from \(Q\) to \(F_1\), and let
+\(k_Q\) count the edges of the first matching on those
+incidences. Removing the first matching and forbidding
+\(F_1\) leaves exactly \(5q-t_Q+k_Q\) eligible edges at
+\(Q\). A Hall violation for the second matching therefore
+requires
+\[
+q+4\le t_Q-k_Q\le9.
+\]
+There are at least two eligible neighbors at each core, so
+only sets of sizes three, four and five need checking.
+In particular, if the three, four and five largest core
+values of \(t_i-\mathbf1_{M_0(i)\in F_1}\) sum to at most
+six, seven and eight respectively, the second matching
+exists. Here the bound for a size applies only if that many
+cores exist. A randomized screen of 6,000 incidence graphs
+found both matchings by the first sequential choice.
+
+The first choice can nevertheless fail on an actual regular
+completion. Use nine cores and two outside triples `000`
+and `111` on the private labels. The following replacement
+pairs give each private layer-label vertex total degree four.
+
+| Layer | Replacement pairs in core order |
+| --- | --- |
+| First | 12, 12, 12, 04, 03, 34, 34, 04, 23 |
+| Second | 12, 12, 12, 04, 34, 03, 02, 34, 34 |
+| Third | 12, 13, 14, 23, 03, 02, 24, 34, 04 |
+
+For the first reserved color, the matching
+`32 33 34 24 23 13 22 14 12` avoids all private label-0
+positions. After its removal the first three cores see
+only first- and second-layer label 2 in the eligibility
+graph for the second color. They cannot all be matched.
+
+A different first matching allows both colors. The two
+covering matchings, in the same notation and core order, are
+`22 11 21 33 24 23 13 14 12` and
+`32 12 34 14 10 20 22 24 13`. The incidences are
+available, the matchings are disjoint, and the second avoids
+private label 1 in every layer. The residual bipartite graph
+takes the remaining four colors.
+
+Equivalently, one can seek the union of the two matchings
+as a factor of degree two on cores and degree at most two
+on layer-label vertices. A vertex in both forbidden sets
+must have degree zero, and one in just one forbidden set
+can have degree at most one. A selected path with both
+endpoints constrained must have its endpoints in different
+forbidden sets: a path between right vertices has even
+length, so the endpoint edges take opposite colors. Cycles
+and paths with at most one constrained endpoint can be
+oriented freely subject to that endpoint. This is an exact
+joint test for a selected factor.
