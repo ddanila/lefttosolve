@@ -5923,3 +5923,91 @@ the 28 tight patterns always admit a full split. Patterns
 15 and 16 need a stronger criterion than quarter bounds
 on at least some profiles. Pattern 2 is the 72-pair case
 and remains open in this analysis.
+
+#### A regular completion defeats every bounded split
+
+The eight-outside split criterion is not universal. Use the
+outside triples \(\{000,011,022,101,112,120,202,210\}\).
+In coordinates one and two, the six cores have port pairs
+\[
+  01,\ 23,\ 24,\ 34,\ 34,\ 34.
+\]
+In coordinate three they have
+\[
+  02,\ 13,\ 14,\ 34,\ 34,\ 34.
+\]
+Each label occurs exactly four times counting its outside
+occurrences and its core ports. Each core uses two distinct
+labels in each coordinate.
+
+The independent pairs give 15 ways to choose two disjoint
+pairs. Six have shared cost four, six have cost five, and
+three have cost six. In all six cost-four choices, one pair
+is \((000,112)\), and its partner is one of
+\[
+ (011,120),\ (011,202),\ (022,101),\ (022,210),\
+ (101,210),\ (120,202).
+\]
+In every listed choice, all four shared ports lie at the first
+core. Its other two ports are forbidden exclusively to the
+color of \((000,112)\). Take that color's side as the first
+side. The loss budgets are already exhausted by the four
+shared ports, so the two exclusive ports must go to the
+second side. The first core would then have to put three
+of its shared ports on the first side, which exceeds its
+budget of two. Choices of cost five or six also exceed
+the combined budgets. Thus no pair choice admits the full
+bounded split, even with arbitrary mixing of coordinates.
+
+The two covering matchings still exist for this completion.
+Use the pairs \((011,120)\) and \((022,101)\), whose shared
+cost is six. With one-based coordinate numbers, the port
+choices at the six cores are:
+
+| Core | First matching | Second matching |
+| --- | --- | --- |
+| 1 | \((2,0)\) | \((2,1)\) |
+| 2 | \((1,2)\) | \((1,3)\) |
+| 3 | \((1,4)\) | \((1,2)\) |
+| 4 | \((1,3)\) | \((1,4)\) |
+| 5 | \((2,3)\) | \((2,4)\) |
+| 6 | \((2,4)\) | \((2,3)\) |
+
+Each column covers every core, uses distinct label vertices,
+and avoids its pair's forbidden labels. The two columns
+use different ports at each core. The covering-matching
+extension therefore colors this completion with six colors.
+A general eight-outside proof must handle incidences like
+this through a certificate beyond the bounded split.
+
+The direct matching argument covers a whole class of completions
+around this counterexample. Suppose one core is fully marked by
+outside labels, the other cores have at most six marked ports
+in total, and each other core has at least two unmarked ports.
+If two independent pairs permit distinct ports at the fully
+marked core, reserve those ports and use only unmarked ports
+at all other cores.
+
+Indeed, ask for a bipartite subgraph of the unmarked ports with
+degree two at each remaining core and degree at most two at
+each label. For any subset of \(k\) remaining cores, sum over
+labels the lesser of two and the number of incident ports
+from the subset. When \(k\le2\) no label is truncated, because
+each core meets a label at most once, and the sum is at least
+\(2k\). When \(k\ge3\), each label has degree at most four,
+so truncation retains at least half the ports. The subset
+has at least \(6k-6\) ports, and \((6k-6)/2\ge2k\).
+These are the flow cut conditions for the desired subgraph.
+A proper two-edge-coloring of its paths and even cycles
+gives the two unmarked covering matchings. The two reserved
+marked ports extend them independently at the omitted core.
+
+In both patterns 15 and 16 there are twelve marked ports.
+For pattern 15 the fully marked core with profile
+\((01,01,02)\) permits coordinate-two labels zero and one
+for the pairs used above. For pattern 16 the fully marked
+core with profile \((01,01,12)\) permits coordinate-two labels
+one and zero for pairs \((000,121)\) and \((022,110)\).
+Thus these profiles have a direct matching certificate
+whenever the six remaining marked ports are distributed
+with at most four on any one core.
