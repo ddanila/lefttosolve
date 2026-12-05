@@ -218,6 +218,52 @@ theorem twoLineObject_eq_of_iso (b b' : Bool) (z w : ℤ)
     ⟨e.inv, hn e.symm (twoLineObject_indecomposable k b' w).1⟩
   exact ⟨h.1, by omega⟩
 
+open scoped ModuleCat.Algebra in
+/-- Each successor map on a single line generates the Hom space by
+precomposition with source endomorphisms. -/
+theorem arrowLineObject_successor_factor (z : ℤ)
+    (f : arrowLineObject k z ⟶ arrowLineObject k (z + 1)) (hf : f ≠ 0)
+    (g : arrowLineObject k z ⟶ arrowLineObject k (z + 1)) :
+    ∃ e : arrowLineObject k z ⟶ arrowLineObject k z, e ≫ f = g := by
+  let a := standardArrowLineIndex.symm z
+  let b := standardArrowLineIndex.symm (z + 1)
+  have ha : -3 * a.1 + (a.2.val : ℤ) = z := standardArrowLineIndex.apply_symm_apply z
+  have hb : -3 * b.1 + (b.2.val : ℤ) = z + 1 := standardArrowLineIndex.apply_symm_apply (z + 1)
+  have hc : ∃ t : arrowLineObject k z ⟶ arrowLineObject k (z + 1), ∀ h, ∃ d : k, h = d • t :=
+    standardArrowStalk_successor_cyclic k a.1 b.1 a.2 b.2 (by rw [ha, hb])
+  obtain ⟨t, ht⟩ := hc
+  obtain ⟨x, hx⟩ := ht f
+  obtain ⟨y, hy⟩ := ht g
+  have hx₀ : x ≠ 0 := by
+    intro he
+    exact hf (hx.trans (by rw [he, zero_smul]))
+  refine ⟨(y / x) • 𝟙 _, ?_⟩
+  rw [Linear.smul_comp, Category.id_comp, hx, smul_smul, div_mul_cancel₀ _ hx₀, ← hy]
+
+/-- A nonzero endomorphism of a standard line object is an isomorphism. -/
+theorem arrowLineObject_isIso_end (z : ℤ)
+    (f : arrowLineObject k z ⟶ arrowLineObject k z) (hf : f ≠ 0) : IsIso f := by
+  let a := standardArrowLineIndex.symm z
+  let r := standardArrowStalk_endRingEquiv k a.1 a.2
+  have hn : r.symm f ≠ 0 := fun h => hf (r.symm.injective (h.trans r.symm.map_zero.symm))
+  exact (CategoryTheory.isUnit_iff_isIso f).mp
+    (r.apply_symm_apply f ▸ (isUnit_iff_ne_zero.mpr hn).map r.toMonoidHom)
+
+/-- Passing to the two-block product preserves the successor factorization. -/
+theorem twoLineObject_successor_factor (b : Bool) (z : ℤ)
+    (f : twoLineObject k b z ⟶ twoLineObject k b (z + 1)) (hf : f ≠ 0)
+    (g : twoLineObject k b z ⟶ twoLineObject k b (z + 1)) :
+    ∃ e : twoLineObject k b z ⟶ twoLineObject k b z, e ≫ f = g := by
+  cases b
+  · have hf₁ : f.1 ≠ 0 := fun h =>
+      hf (Prod.ext h ((isZero_zero (ArrowDerived k)).eq_of_src _ _))
+    obtain ⟨e, he⟩ := arrowLineObject_successor_factor k z f.1 hf₁ g.1
+    exact ⟨(e, 0), Prod.ext he ((isZero_zero (ArrowDerived k)).eq_of_src _ _)⟩
+  · have hf₂ : f.2 ≠ 0 := fun h =>
+      hf (Prod.ext ((isZero_zero (ArrowDerived k)).eq_of_src _ _) h)
+    obtain ⟨e, he⟩ := arrowLineObject_successor_factor k z f.2 hf₂ g.2
+    exact ⟨(0, e), Prod.ext ((isZero_zero (ArrowDerived k)).eq_of_src _ _) he⟩
+
 end TwoLines
 
 section Transport
@@ -291,6 +337,46 @@ theorem witnessIndecomposable_iff (X : DerivedCategory (ModuleCat.{u} (OneArrow 
   · rintro ⟨⟨b, z⟩, ⟨e⟩, _⟩
     have h := witnessLineObject_indecomposable k b z
     exact ⟨fun hz => h.1 (hz.of_iso e.symm), fun A B t => h.2 A B (e.symm ≪≫ t)⟩
+
+theorem witnessLineObject_isIso_end (b : Bool) (z : ℤ)
+    (f : witnessLineObject k b z ⟶ witnessLineObject k b z) (hf : f ≠ 0) : IsIso f := by
+  let F := (productModuleDerivedEquivalence (OneArrow k)).functor
+  let g := F.preimage f
+  have hg : g ≠ 0 := fun h => hf (by
+    have hm : F.map g = 0 := h ▸ F.map_zero _ _
+    exact (F.map_preimage f).symm.trans hm)
+  have hi : IsIso g := by
+    apply (isIso_prod_iff _ _).mpr
+    cases b
+    · refine ⟨arrowLineObject_isIso_end k z g.1 (fun h => hg
+        (Prod.ext h ((isZero_zero (ArrowDerived k)).eq_of_src _ _))), ?_⟩
+      have hz : g.2 = 𝟙 (0 : ArrowDerived k) := (isZero_zero (ArrowDerived k)).eq_of_src _ _
+      rw [hz]
+      infer_instance
+    · refine ⟨?_, arrowLineObject_isIso_end k z g.2 (fun h => hg
+        (Prod.ext ((isZero_zero (ArrowDerived k)).eq_of_src _ _) h))⟩
+      have hz : g.1 = 𝟙 (0 : ArrowDerived k) := (isZero_zero (ArrowDerived k)).eq_of_src _ _
+      rw [hz]
+      infer_instance
+  have hm : IsIso (F.map g) := inferInstance
+  rw [show F.map g = f from F.map_preimage f] at hm
+  exact hm
+
+/-- The nonzero successor morphisms in the witness have the same
+factorization property under the product equivalence. -/
+theorem witnessLineObject_successor_factor (b : Bool) (z : ℤ)
+    (f : witnessLineObject k b z ⟶ witnessLineObject k b (z + 1)) (hf : f ≠ 0)
+    (g : witnessLineObject k b z ⟶ witnessLineObject k b (z + 1)) :
+    ∃ e : witnessLineObject k b z ⟶ witnessLineObject k b z, e ≫ f = g := by
+  let F := (productModuleDerivedEquivalence (OneArrow k)).functor
+  change F.obj (twoLineObject k b z) ⟶ F.obj (twoLineObject k b (z + 1)) at f g
+  have hf' : F.preimage f ≠ 0 := fun h => hf
+    ((F.map_preimage f).symm.trans (h ▸ F.map_zero _ _))
+  obtain ⟨e, he⟩ := twoLineObject_successor_factor k b z (F.preimage f) hf' (F.preimage g)
+  refine ⟨F.map e, ?_⟩
+  have h := F.congr_map he
+  rw [F.map_comp, F.map_preimage, F.map_preimage] at h
+  exact h
 
 end ProductRingGraph
 

@@ -135,6 +135,57 @@ theorem witness_shift_positions_of_cone_support (X : Dₐ) (hX : ¬IsZero X)
     (hs c (j - 1) (H (j - 1) (Or.inr (by omega))))
     (hs c j (H j (Or.inl rfl)))
 
+/-- The Hom exact sequence confines the cone to two possible standard
+sources. The successor factorization deals with the cokernel term,
+and invertibility of nonzero endomorphisms deals with the kernel term. -/
+theorem witness_cone_support_of_exact (b : Bool) (n : ℤ) (a : Bool × ℤ) (Z : Dₐ)
+    (f : witnessLineObject k b n ⟶ witnessLineObject k b (n + 1))
+    (g : witnessLineObject k b (n + 1) ⟶ Z)
+    (h : Z ⟶ witnessLineObject k a.1 a.2)
+    (s : witnessLineObject k a.1 a.2 ⟶ witnessLineObject k a.1 (a.2 + 1))
+    (hf : f ≠ 0) (hs : s ≠ 0) (hfg : f ≫ g = 0) (hhs : h ≫ s = 0)
+    (hex : ∀ c j (x : witnessLineObject k c j ⟶ Z), x ≫ h = 0 →
+      ∃ y : witnessLineObject k c j ⟶ witnessLineObject k b (n + 1), y ≫ g = x)
+    (c : Bool) (j : ℤ) (x : witnessLineObject k c j ⟶ Z) (hx : x ≠ 0) :
+    (c, j) = (b, n + 1) ∨ (c, j) = (a.1, a.2 - 1) := by
+  classical
+  by_cases hxh : x ≫ h = 0
+  · obtain ⟨y, hy⟩ := hex c j x hxh
+    have hy₀ : y ≠ 0 := by
+      intro hz
+      exact hx (hy.symm.trans (by rw [hz, zero_comp]))
+    obtain ⟨hc, hj | hj⟩ := (witnessLineObject_nonzeroHom_iff k c b j (n + 1)).mp ⟨y, hy₀⟩
+    · exact Or.inl (Prod.ext hc hj.symm)
+    · have hnj : j = n := by omega
+      subst c
+      subst j
+      obtain ⟨e, he⟩ := witnessLineObject_successor_factor k b n f hf y
+      exact (hx (by rw [← hy, ← he, Category.assoc, hfg, Limits.comp_zero])).elim
+  · obtain ⟨hc, hj | hj⟩ := (witnessLineObject_nonzeroHom_iff k c a.1 j a.2).mp ⟨x ≫ h, hxh⟩
+    · subst c
+      subst j
+      have := witnessLineObject_isIso_end k a.1 a.2 (x ≫ h) hxh
+      have hz : (x ≫ h) ≫ s = 0 := by rw [Category.assoc, hhs, Limits.comp_zero]
+      exact (hs ((cancel_epi (x ≫ h)).mp (hz.trans (Limits.comp_zero (f := x ≫ h)).symm))).elim
+    · exact Or.inr (Prod.ext hc (by omega))
+
+/-- The outgoing map of a successor cone is nonzero. Exactness at
+the successor would otherwise make its identity factor backwards. -/
+theorem witness_cone_nonzero_of_exact_at_second (b : Bool) (n : ℤ) (Z : Dₐ)
+    (f : witnessLineObject k b n ⟶ witnessLineObject k b (n + 1))
+    (g : witnessLineObject k b (n + 1) ⟶ Z)
+    (hex : g = 0 → ∃ t : witnessLineObject k b (n + 1) ⟶ witnessLineObject k b n,
+      t ≫ f = 𝟙 _) : ¬IsZero Z := by
+  intro hZ
+  obtain ⟨t, ht⟩ := hex (hZ.eq_of_tgt _ _)
+  have ht₀ : t = 0 := by
+    by_contra ht₀
+    have hc := (witnessLineObject_nonzeroHom_iff k b b (n + 1) n).mp ⟨t, ht₀⟩
+    rcases hc.2 with he | he <;> omega
+  apply (witnessLineObject_indecomposable k b (n + 1)).1
+  apply (IsZero.iff_id_eq_zero _).mpr
+  rw [← ht, ht₀, zero_comp]
+
 end Witness
 
 end MO314570

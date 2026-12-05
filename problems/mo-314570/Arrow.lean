@@ -1012,6 +1012,46 @@ noncomputable def arrowSource_target_ext_one_equiv :
     obtain ⟨g, hg⟩ := arrowSource_ext_one_from_target k _ x
     exact ⟨g, (hF g).trans hg⟩
 
+open scoped ModuleCat.Algebra in
+/-- Each of the two successor Hom spaces in degree zero is generated
+by the canonical nonzero arrow. -/
+theorem targetToIdentity_is_scalar (g : arrowTargetSimple k ⟶ arrowIdentity k) :
+    ∃ a : k, g = a • targetToIdentity k := by
+  obtain ⟨h, rfl⟩ := targetToIdentity_factor k g
+  obtain ⟨a, ha⟩ := standardArrowModule_end_scalar k 1 h
+  refine ⟨a, ?_⟩
+  change h = a • 𝟙 (arrowIdentity k) at ha
+  rw [ha, Linear.comp_smul, Category.comp_id]
+
+open scoped ModuleCat.Algebra in
+theorem identityToSource_is_scalar (g : arrowIdentity k ⟶ arrowSourceSimple k) :
+    ∃ a : k, g = a • identityToSource k := by
+  obtain ⟨s, t, hs, rfl⟩ := arrowModuleHom_exists g
+  refine ⟨s 1, ?_⟩
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  change k × k at x
+  change (t x.1, s x.2) = arrowAction (0 : k →ₗ[k] PUnit.{u+1})
+    (algebraMap k (OneArrow k) (s 1)) (0, x.2)
+  rw [arrowAction_scalar]
+  exact Prod.ext (Subsingleton.elim _ _) (by
+    simpa [smul_eq_mul, mul_comm] using s.map_smul x.2 (1 : k))
+
+open scoped ModuleCat.Algebra in
+open Abelian in
+theorem arrowSource_target_ext_one_is_scalar
+    (x : Ext (arrowSourceSimple k) (arrowTargetSimple k) 1) :
+    ∃ a : k, x = a • (arrowSimpleSequence_shortExact k).extClass := by
+  obtain ⟨g, hg⟩ := arrowSource_ext_one_from_target k _ x
+  obtain ⟨a, ha⟩ := standardArrowModule_end_scalar k 0 g
+  change g = a • 𝟙 (arrowTargetSimple k) at ha
+  refine ⟨a, hg.symm.trans ?_⟩
+  rw [ha]
+  let e : Ext (arrowSourceSimple k) (arrowTargetSimple k) 1 :=
+    (arrowSimpleSequence_shortExact k).extClass
+  exact (Ext.smul_eq_comp_mk₀ e a).symm
+
 open Abelian in
 theorem oneArrowExt_ge_two_eq_zero (M Y : ModuleCat.{u} (OneArrow k)) (n : ℕ)
     (x : Ext M Y (n + 2)) : x = 0 := by

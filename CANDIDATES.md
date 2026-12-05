@@ -500,9 +500,12 @@ checks that an ordinary autoequivalence permutes the lines and
 translates their labels. Every nonzero witness object has a standard
 line retract. The checked support argument therefore forces
 translation by one or three once cone exactness gives the two allowed
-positions. The remaining input is the Hom exactness calculation,
-including that a nonzero successor map generates its Hom group
-under precomposition by source endomorphisms.
+positions. The successor Hom groups are cyclic over the coefficient field, so
+any nonzero successor map generates under precomposition by source
+endomorphisms. Lean checks the cone Hom support bound from exactness
+at the cone and proves nonvanishing from exactness at the successor.
+The remaining step is to transport these exactness conditions from a
+distinguished triangle in the source derived category.
 
 ## Dropped leads
 
