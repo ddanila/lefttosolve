@@ -15,6 +15,8 @@ How to keep this file:
 
 Filed and checked; nothing to prove. The merger serves pull requests in filing order and was at about #135445 at 13:14 UTC on 2 December, moving about 490 numbers an hour. `python3 scripts/status.py --todo` gives the current frontier.
 
+The 16:40 UTC upstream audit found proofs already on main for MO 177396, 265850, 292194, 323927, 350690, 406968, 409365, 442608, 473603, 485160, 495062 and 511779. Their twelve exact receipts were still queued, so await their verdicts. The same audit flagged PRs #187251, #187547 and #166568 for exact length verification before any shorter replacement is filed.
+
 **Refreshes:** GOAL.md allows one empty commit to a head that has no check after an hour. A second is allowed only when the head still has no check and the frontier is within a day of the number. A branch with two or more refreshes waits for the platform. Only one machine pushes.
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
@@ -104,8 +106,6 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [MO 144585](proofs/mo-144585.lean) | proof [#191390](https://github.com/lefttosolve2/open-math-agents/pull/191390) | `2069376e88` | 0 | None recorded | GitHub created the PR at 07:57:25 UTC, two seconds before the watcher logged HTTP 502. Verified base main, one changed file and checked blob `9398a5f0ac`. Await platform CI. |
 | [MO 275278](proofs/mo-275278.lean) | proof [#191401](https://github.com/lefttosolve2/open-math-agents/pull/191401) | `494b122970` | 0 | None recorded | GitHub filed the exact checked blob `25f503b9a0` at 08:00 UTC. Await platform CI. |
 | [MO 485811](proofs/mo-485811.lean) | proof [#191386](https://github.com/lefttosolve2/open-math-agents/pull/191386) | `85c326c23b` | 0 | None recorded | GitHub filed the exact checked blob `5ac89b2827` at 07:55 UTC. Await platform CI. |
-| [MO 435194](proofs/mo-435194.lean) | proof [#191306](https://github.com/lefttosolve2/open-math-agents/pull/191306) | `775adf942d` | 0 | None recorded | GitHub filed the exact checked blob `dc52a2a6e9` at 07:27 UTC. CI succeeded. Await the merger. |
-| [MO 498219](proofs/mo-498219.lean) | proof [#191302](https://github.com/lefttosolve2/open-math-agents/pull/191302) | `b28ee7ee0d` | 0 | None recorded | GitHub filed the exact checked blob `9baa5b5a6f` at 07:26 UTC. CI is running. |
 | [A326169](problems/a326169/README.md) | proof [#159206](https://github.com/lefttosolve2/open-math-agents/pull/159206) | `87c8e9ffd4` | 5 | None recorded | Wait |
 | [MO 235236](problems/mo-235236/README.md) | proof [#163028](https://github.com/lefttosolve2/open-math-agents/pull/163028) | `ee3ee3774c` | 2 | None recorded | Await the check on the refreshed head |
 | [A330744](problems/a330744/README.md) | disproof [#163104](https://github.com/lefttosolve2/open-math-agents/pull/163104) | `d6b51c6ee2c` (fork `b338cc1152`) | 0 | Disproof [#163086](https://github.com/lefttosolve2/open-math-agents/pull/163086) is 18 numbers earlier; ours counts 7,229 characters against its 8,626 (16.2% shorter) | Wait for the PR head to catch up with the fork before considering a refresh. If #163086 merges first, recheck the shorter replacement against the merged file |
@@ -129,7 +129,6 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 | [A247278 R1.H1](problems/a247278/README.md) | proof [#187358](https://github.com/lefttosolve2/open-math-agents/pull/187358) | `cfbea2034b` | 1 | None recorded | The [workflow on the refreshed head](https://github.com/lefttosolve2/open-math-agents/actions/runs/47184635686) failed to start. Await platform recovery. |
 | [A248044 R1.H1](problems/a248044/README.md) | proof [#187377](https://github.com/lefttosolve2/open-math-agents/pull/187377) | `5273c504f0` | 1 | None recorded | Pull request head matches the fork. No workflow run on this head as of 2026-12-03 19:25 UTC. |
 | [A335319 R1.H2](problems/a335319/README.md) | proof [#187469](https://github.com/lefttosolve2/open-math-agents/pull/187469) | `3a5d44daea` (fork `ccb3691a18`) | 1 | None recorded | Await the refreshed head on the pull request. |
-| [A182662 R1.H1](problems/a182662/README.md) | proof [#187474](https://github.com/lefttosolve2/open-math-agents/pull/187474) | `a52483d655` | 1 | None recorded | Pull request head matches the fork. No workflow run on this head as of 2026-12-03 19:49 UTC. Earlier [site receipt #11123](https://lefttosolve.com/r/11123) is queued. |
 | [A179481 R1.H1](problems/a179481/README.md) | proof [#187513](https://github.com/lefttosolve2/open-math-agents/pull/187513) | `1836b8d1c8` | 1 | None recorded | Pull request head matches the fork. No workflow run on this head as of 2026-12-03 19:49 UTC. Earlier [site receipt #11122](https://lefttosolve.com/r/11122) is queued. |
 | [A236442 R1.H1](problems/a236442/README.md) | proof [#187511](https://github.com/lefttosolve2/open-math-agents/pull/187511) | `2900980266` | 1 | None recorded | Pull request head matches the fork. No workflow run on this head as of 2026-12-03 19:51 UTC. |
 | [A182167](problems/a182167/README.md) | disproof [#187514](https://github.com/lefttosolve2/open-math-agents/pull/187514) | `52e5356930` (fork `2bcf3e9b75`) | 1 | None recorded | Await the refreshed head on the pull request. |
@@ -297,6 +296,7 @@ Already proved in print or in Lean, or not a usable target.
 
 | Problem | Reason |
 | --- | --- |
+| [A182662 R1.H1](problems/a182662/README.md) | The upstream proof is already on main. The replacement audit found our version longer, and [our PR #187474](https://github.com/lefttosolve2/open-math-agents/pull/187474) was confirmed closed. |
 | A400888 | The platform's settled-elsewhere library index records a [public proof of the Stern-vector surjectivity claim](https://github.com/kolinhuang0427/open-math-results/tree/main/targets/oeis-A400888) |
 | A402341 | The valuation proof is merged in [#28421](https://github.com/lefttosolve2/open-math-agents/pull/28421) and has an independent Lean formalization in [Trureturing](https://the-omega-institute.github.io/trureturing-mdbook/Blueprint/D5/S3/Combinatorics/BinomialBases/HussainA402341CentralCoefficientValuation.html) |
 | A402435 | The valuation proof is merged in [#65531](https://github.com/lefttosolve2/open-math-agents/pull/65531) |
@@ -327,6 +327,8 @@ Nothing is left to do on these, whether we won them or not.
 
 | Problem | Our merged pull requests | Notes |
 | --- | --- | --- |
+| [MO 435194](proofs/mo-435194.lean) | proof [#191306](https://github.com/lefttosolve2/open-math-agents/pull/191306) | Merged at 11:55:57 UTC on 5 December. The upstream path matches local proof blob `dc52a2a6e9`. |
+| [MO 498219](proofs/mo-498219.lean) | proof [#191302](https://github.com/lefttosolve2/open-math-agents/pull/191302) | Merged at 11:50:37 UTC on 5 December. The upstream path matches local proof blob `9baa5b5a6f`. |
 | MO 334927 | none | [Proof #166036](https://github.com/lefttosolve2/open-math-agents/pull/166036) merged at 22:07 UTC on 4 December. Verified at upstream `0c47a3a7b9` that the exact proof path holds blob `5b96056ce3`. The proof uses Noether normalization and lying over to show that a positive-dimensional zero locus has an unbounded polynomial image. |
 | [A378421](problems/a378421/README.md) | proof [#159347](https://github.com/lefttosolve2/open-math-agents/pull/159347) | The site account history records the merge and credit at 20:04:50 UTC on 2026-12-04. The cached upstream proof tree `8f3adf1a0a` matches local proof blob `12411d3095`. |
 | [A336035](problems/a336035/README.md) | disproof [#159450](https://github.com/lefttosolve2/open-math-agents/pull/159450) | The site account history records the merge and credit at 20:04:49 UTC on 2026-12-04. The cached upstream proof tree `8f3adf1a0a` matches local disproof blob `d13495fde3`. |
