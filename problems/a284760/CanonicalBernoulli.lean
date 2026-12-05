@@ -222,6 +222,73 @@ theorem quartic_zero_iff_canonical_bernoulli_tests (transfer : BernoulliTotientT
     exact (bernoulli_num_dvd_iff_at_canonical_exponent transfer n p (a + 1) hp hp7
       (by omega) ⟨t, hfactor⟩ hn ho hclass).mpr hnum
 
+private theorem canonical_cube_moment_eq_zero_of_quartic_zero
+    (transfer : BernoulliTotientTransfer) (n p a : ℕ) [Fact p.Prime]
+    (hp7 : 7 ≤ p) (ha : 0 < a) (hpn : p ^ a ∣ n) (hn : 7 ≤ n) (ho : Odd n)
+    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    let e := (n - 3) % (p ^ (2 * a)).totient
+    rangeMoment (ZMod (p ^ (3 * a))) (p ^ a) e = 0 := by
+  let R := ZMod (p ^ (3 * a))
+  let e := (n - 3) % (p ^ (2 * a)).totient
+  have hp : p.Prime := Fact.out
+  have hpn' : p ∣ n := (dvd_pow_self p ha.ne').trans hpn
+  obtain ⟨htests, hnum⟩ := (quartic_zero_iff_bernoulli_num n hn ho).mp hd
+  obtain ⟨_, hclass, hpred⟩ := htests p hp hpn'
+  have hcast : (p : ℤ) ^ a ∣ (n : ℤ) := by
+    rw [← Nat.cast_pow]
+    exact Int.natCast_dvd_natCast.mpr hpn
+  have horig : p ^ (2 * a) ∣ (bernoulli (n - 3)).num.natAbs := by
+    apply Int.natCast_dvd.mp
+    rw [Nat.cast_pow, Nat.mul_comm 2 a, pow_mul]
+    exact (pow_dvd_pow_of_dvd hcast 2).trans hnum
+  have heNum : p ^ (2 * a) ∣ (bernoulli e).num.natAbs :=
+    (bernoulli_num_dvd_iff_at_canonical_exponent transfer n p a hp hp7 ha hpn hn ho hclass).mp horig
+  have cube : (p : ℤ) ^ (3 * a) ∣ rangeMoment ℤ (p ^ a) e := by
+    simpa only [← pow_mul, Nat.mul_comm a 3] using
+      (canonical_bernoulli_num_dvd_iff_cube_moment n p a hp7 ha hpn hn ho hclass hpred).mp heNum
+  rw [← Nat.cast_pow] at cube
+  have h := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr cube
+  change Int.castRingHom R _ = 0 at h
+  simpa only [rangeMoment, map_sum, map_pow, map_natCast] using h
+
+private theorem canonical_short_moment_conditions
+    (n p a : ℕ) [Fact p.Prime] (hp7 : 7 ≤ p) (ha : 2 ≤ a)
+    (hpn : p ^ a ∣ n) (hn : 7 ≤ n) (ho : Odd n)
+    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    let e := (n - 3) % (p ^ (2 * a)).totient
+    6 ≤ e ∧ Even e ∧ 4 ≤ e % (p - 1) ∧ ¬ p - 1 ∣ e - 4 := by
+  let m := (p ^ (2 * a)).totient
+  let e := (n - 3) % m
+  have hp : p.Prime := Fact.out
+  have hpn' : p ∣ n := (dvd_pow_self p (by omega : a ≠ 0)).trans hpn
+  have htests := ((quartic_zero_iff_bernoulli_num n hn ho).mp hd).1
+  obtain ⟨h5, hclass, _⟩ := htests p hp hpn'
+  obtain ⟨heRoom, he, _, _⟩ := canonical_exponent_conditions n p a hp hp7 (by omega) hpn hn ho hclass
+  change 2 * a < e at heRoom
+  have hemin : 6 ≤ e := by
+    obtain ⟨j, hj⟩ := he
+    change e = j + j at hj
+    omega
+  have hper : p - 1 ∣ m := by
+    dsimp [m]
+    rw [canonical_totient_factorization p a hp (by omega)]
+    exact (dvd_mul_left (p - 1) _).trans (dvd_mul_left _ _)
+  have heq : e ≡ n - 3 [MOD m] := Nat.mod_modEq _ _
+  have hsmall := heq.of_dvd hper
+  obtain ⟨hl, _, _, hlowNum, _⟩ := quartic_zero_bernoulli_combo_index n p hn ho h5 hpn' hd
+  change e % (p - 1) = (n - 3) % (p - 1) at hsmall
+  have hk : 4 ≤ e % (p - 1) := hsmall.symm ▸ hl
+  refine ⟨hemin, he, hk, ?_⟩
+  intro h
+  have hh := (Nat.modEq_zero_iff_dvd.mpr h).add_right 4
+  rw [Nat.sub_add_cancel (by omega : 4 ≤ e), zero_add] at hh
+  change e % (p - 1) = 4 % (p - 1) at hh
+  rw [Nat.mod_eq_of_lt (by omega : 4 < p - 1)] at hh
+  have hi : (n - 3) % (p - 1) = 4 := hsmall.symm.trans hh
+  change (p : ℤ) ∣ (bernoulli ((n - 3) % (p - 1))).num at hlowNum
+  rw [hi, show (bernoulli 4).num = -1 by decide +kernel] at hlowNum
+  exact hp.not_dvd_one (Int.natCast_dvd.mp hlowNum)
+
 /-- At every squared prime divisor, quartic vanishing forces the
 short sixth-power residue at the canonical exponent to vanish. -/
 theorem short_canonical_sixth_residue_eq_zero_of_quartic_zero
@@ -239,52 +306,13 @@ theorem short_canonical_sixth_residue_eq_zero_of_quartic_zero
   let m := (p ^ 4).totient
   let e := (n - 3) % m
   have hp : p.Prime := Fact.out
-  have hpn' : p ∣ n := (dvd_pow_self p (by decide : 2 ≠ 0)).trans hpn
-  obtain ⟨htests, hnum⟩ := (quartic_zero_iff_bernoulli_num n hn ho).mp hd
-  obtain ⟨h5, hclass, hpred₂⟩ := htests p hp hpn'
-  have hcast : (p : ℤ) ^ 2 ∣ (n : ℤ) := by
-    rw [← Nat.cast_pow]
-    exact Int.natCast_dvd_natCast.mpr hpn
-  have horig : p ^ 4 ∣ (bernoulli (n - 3)).num.natAbs := by
-    apply Int.natCast_dvd.mp
-    rw [Nat.cast_pow, show 4 = 2 * 2 by decide, pow_mul]
-    exact (pow_dvd_pow_of_dvd hcast 2).trans hnum
-  have heNum : p ^ 4 ∣ (bernoulli e).num.natAbs :=
-    (bernoulli_num_dvd_iff_at_canonical_exponent transfer n p 2 hp hp7 (by decide)
-      hpn hn ho hclass).mp horig
-  have cube : (p : ℤ) ^ 6 ∣ rangeMoment ℤ (p ^ 2) e := by
-    simpa only [← pow_mul] using
-      (canonical_bernoulli_num_dvd_iff_cube_moment n p 2 hp7 (by decide)
-        hpn hn ho hclass hpred₂).mp heNum
-  have hzero : rangeMoment R (p ^ 2) e = 0 := by
-    rw [← Nat.cast_pow] at cube
-    have h := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr cube
-    change Int.castRingHom R _ = 0 at h
-    simpa only [rangeMoment, map_sum, map_pow, map_natCast] using h
-  obtain ⟨heRoom, he, _, _⟩ := canonical_exponent_conditions n p 2 hp hp7 (by decide) hpn hn ho hclass
-  change 2 * 2 < e at heRoom
-  have hemin : 6 ≤ e := by
-    obtain ⟨j, hj⟩ := he
-    change e = j + j at hj
-    omega
+  have hzero : rangeMoment R (p ^ 2) e = 0 :=
+    canonical_cube_moment_eq_zero_of_quartic_zero transfer n p 2 hp7 (by decide) hpn hn ho hd
+  obtain ⟨hemin, he, hk, hep⟩ :=
+    canonical_short_moment_conditions n p 2 hp7 (by decide) hpn hn ho hd
   have hphi : m = p ^ 2 * (p ^ (2 - 1) * (p - 1)) :=
     canonical_totient_factorization p 2 hp (by decide)
-  have hper : p - 1 ∣ m := by rw [hphi]; exact (dvd_mul_left (p - 1) _).trans (dvd_mul_left _ _)
   have hmod : e ≡ n - 3 [MOD m] := Nat.mod_modEq _ _
-  have hsmall := hmod.of_dvd hper
-  obtain ⟨hl, _, _, hlowNum, _⟩ := quartic_zero_bernoulli_combo_index n p hn ho h5 hpn' hd
-  change e % (p - 1) = (n - 3) % (p - 1) at hsmall
-  have hk : 4 ≤ e % (p - 1) := hsmall.symm ▸ hl
-  have hep : ¬ p - 1 ∣ e - 4 := by
-    intro h
-    have hh := (Nat.modEq_zero_iff_dvd.mpr h).add_right 4
-    rw [Nat.sub_add_cancel (by omega : 4 ≤ e), zero_add] at hh
-    change e % (p - 1) = 4 % (p - 1) at hh
-    rw [Nat.mod_eq_of_lt (by omega : 4 < p - 1)] at hh
-    have heq : (n - 3) % (p - 1) = 4 := hsmall.symm.trans hh
-    change (p : ℤ) ∣ (bernoulli ((n - 3) % (p - 1))).num at hlowNum
-    rw [heq, show (bernoulli 4).num = -1 by decide +kernel] at hlowNum
-    exact hp.not_dvd_one (Int.natCast_dvd.mp hlowNum)
   have heDiv : p ^ 2 ∣ e + 3 := by
     have h := hmod.add_right 3
     rw [Nat.sub_add_cancel (by omega : 3 ≤ n)] at h
@@ -298,5 +326,26 @@ theorem short_canonical_sixth_residue_eq_zero_of_quartic_zero
   have hshort := square_prime_sixth_moment_short p e hp7 hemin he hep hk hc
   change _ = 0
   rw [← hshort, hzero, mul_zero]
+
+/-- At every cubed prime divisor, the canonical ninth-power test is
+a combination of one squared-block moment and one prime-block moment. -/
+theorem canonical_ninth_residue_eq_zero_of_quartic_zero
+    (transfer : BernoulliTotientTransfer) (n p : ℕ) [Fact p.Prime]
+    (hp7 : 7 ≤ p) (hpn : p ^ 3 ∣ n) (hn : 7 ≤ n) (ho : Odd n)
+    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    let R := ZMod (p ^ 9)
+    let e := (n - 3) % (p ^ 6).totient
+    (6 : R) * (p : R) * rangeMoment R (p ^ 2) e +
+      (e : R) * (↑(e - 1 : ℕ) : R) * (p : R) ^ 6 * ((p : R) ^ 2 - 1) *
+        rangeMoment R p (e - 2) = 0 := by
+  let R := ZMod (p ^ 9)
+  let e := (n - 3) % (p ^ 6).totient
+  have hzero : rangeMoment R (p ^ 3) e = 0 :=
+    canonical_cube_moment_eq_zero_of_quartic_zero transfer n p 3 hp7 (by decide) hpn hn ho hd
+  obtain ⟨hemin, he, _, hep⟩ :=
+    canonical_short_moment_conditions n p 3 hp7 (by decide) hpn hn ho hd
+  have h := cube_prime_moment_mod_ninth p e hp7 hemin he hep
+  change _ = 0
+  rw [← h, hzero, mul_zero]
 
 end OMA.A284760

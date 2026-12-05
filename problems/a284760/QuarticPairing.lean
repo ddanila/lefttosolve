@@ -763,50 +763,109 @@ theorem square_prime_cube_test_iff (p k : ℕ) (hk : 5 ≤ k) :
   simp only [map_rangeMoment, map_sum, map_mul, map_pow, map_natCast]
   rw [pow_two, rangeMoment_blocks_truncated p p k 6 (by omega) hz]
 
-private theorem odd_moment_scaled_at_prime_fifth (p k : ℕ) [Fact p.Prime]
-    (hp : 7 ≤ p) (hk : 5 ≤ k) (ho : Odd k) :
-    let R := ZMod (p ^ 5)
-    2 * (p : R) ^ 2 * rangeMoment R p k =
-      (k : R) * (p : R) ^ 3 * rangeMoment R p (k - 1) := by
-  let R := ZMod (p ^ 5)
-  let c : R := (p : R) ^ 2
+/-- For a block of length q = p^a with a ≥ 1, the lift to p*q
+has one correction term modulo p^(4a+1). -/
+theorem primePower_even_moment_lift_two_terms (p a k m : ℕ) [Fact p.Prime]
+    (hp : 7 ≤ p) (ha : 0 < a) (hk : 6 ≤ k) (he : Even k) (hm : m ≤ 4 * a + 1) :
+    let R := ZMod (p ^ m)
+    let q := p ^ a
+    (6 : R) * rangeMoment R (p ^ (a + 1)) k =
+      6 * (p : R) * rangeMoment R q k +
+        (k : R) * (↑(k - 1) : R) * (p : R) * (q : R) ^ 2 * ((p : R) ^ 2 - 1) *
+          rangeMoment R q (k - 2) := by
+  let R := ZMod (p ^ m)
+  let q := p ^ a
   have hp' : p.Prime := Fact.out
   have hpodd := hp'.odd_of_ne_two (by omega)
-  have hz : (p : R) ^ 5 = 0 := by
-    change (p : ZMod (p ^ 5)) ^ 5 = 0
-    rw [← Nat.cast_pow, ZMod.natCast_self]
-  have hprev : Even (k - 1) := by obtain ⟨j, hj⟩ := ho; exact ⟨j, by omega⟩
-  have hprev' : Odd (k - 2) := by obtain ⟨j, hj⟩ := ho; exact ⟨j - 1, by omega⟩
-  have hterm (x : R) :
-      c * x ^ k + c * ((p : R) - x) ^ k =
-        (k : R) * (p : R) ^ 3 * x ^ (k - 1) -
-          (k.choose 2 : R) * (p : R) ^ 4 * x ^ (k - 2) := by
-    have hc : c * (p : R) ^ 3 = 0 := by
-      change (p : R) ^ 2 * (p : R) ^ 3 = 0
-      rw [← pow_add, hz]
-    rw [sub_eq_add_neg, mul_add_pow_truncated _ _ c (l := 3) (by omega) hc]
-    simp only [sum_range_succ, range_zero, sum_empty, pow_zero, pow_one, Nat.sub_zero,
-      Nat.choose_zero_right, Nat.choose_one_right, Nat.cast_one, one_mul, mul_one, zero_add,
-      ho.neg_pow, hprev.neg_pow, hprev'.neg_pow]
-    dsimp [c]
-    ring
-  have hh := sum_congr (s₁ := Ico 1 p) rfl (fun i _ => hterm (i : R))
-  simp only [sum_add_distrib, sum_sub_distrib, ← mul_sum, sum_reflected] at hh
-  have hs : (p : R) ^ 4 * rangeMoment R p (k - 2) = 0 := by
-    obtain ⟨z, he⟩ := dvd_odd_rangeMoment p (k - 2) hp'.pos hpodd (by omega) hprev'
-    have hmap := congrArg (Int.castRingHom R) he
-    simp only [map_rangeMoment, map_mul, map_natCast] at hmap
-    rw [hmap]
-    linear_combination (z : R) * hz
-  change (2 : R) * (p : R) ^ 2 * rangeMoment R p k = _
-  rw [← powerSum_eq_rangeMoment hp'.pos (by omega : k ≠ 0),
-    ← powerSum_eq_rangeMoment hp'.pos (by omega : k - 1 ≠ 0)]
-  have he : (∑ i ∈ Ico 1 p, (i : R) ^ (k - 2)) = rangeMoment R p (k - 2) :=
-    powerSum_eq_rangeMoment hp'.pos (by omega)
-  rw [he] at hh
-  unfold powerSum
-  dsimp [c] at hh
-  linear_combination hh - (k.choose 2 : R) * hs
+  have hqodd : Odd q := hpodd.pow
+  have hqpos : 0 < q := pow_pos hp'.pos _
+  have hn (i : ℕ) (hi : m ≤ i) : (p : R) ^ i = 0 := by
+    rw [← Nat.cast_pow, ZMod.natCast_eq_zero_iff]
+    exact pow_dvd_pow p hi
+  have hq5 : (q : R) ^ 5 = 0 := by
+    change (↑(p ^ a) : R) ^ 5 = 0
+    rw [Nat.cast_pow, ← pow_mul]
+    exact hn _ (by omega)
+  have hzero : (p : R) * (q : R) ^ 4 = 0 := by
+    change (p : R) * (↑(p ^ a) : R) ^ 4 = 0
+    rw [Nat.cast_pow, ← pow_mul, ← pow_succ']
+    exact hn _ (by omega)
+  have hsmall (j : ℕ) (hj : 0 < j) (hj' : j ≤ 4) : (p : ℤ) ∣ rangeMoment ℤ p j :=
+    prime_dvd_rangeMoment p j hj.ne' (fun h => by have := Nat.le_of_dvd hj h; omega)
+  have cast_factor (s j b : ℕ) (hd : (s : ℤ) ^ b ∣ rangeMoment ℤ s j) :
+      ∃ z : R, rangeMoment R s j = (s : R) ^ b * z := by
+    obtain ⟨z, hz⟩ := hd
+    exact ⟨z, by simpa only [map_rangeMoment, map_mul, map_pow, map_natCast, Int.coe_castRingHom]
+      using congrArg (Int.castRingHom R) hz⟩
+  have ho₁ : Odd (k - 1) := by obtain ⟨j, hj⟩ := he; exact ⟨j - 1, by omega⟩
+  have ho₃ : Odd (k - 3) := by obtain ⟨j, hj⟩ := he; exact ⟨j - 2, by omega⟩
+  obtain ⟨w, hw⟩ := cast_factor q (k - 3) 1
+    (by simpa using dvd_odd_rangeMoment q (k - 3) hqpos hqodd (by omega) ho₃)
+  rw [pow_one] at hw
+  obtain ⟨u, hu⟩ := cast_factor p 3 2
+    (square_dvd_odd_rangeMoment p 3 hp'.pos hpodd (by decide) (by decide)
+      (hsmall 2 (by decide) (by decide)))
+  have h3 : (q : R) ^ 3 * rangeMoment R p 3 * rangeMoment R q (k - 3) = 0 := by
+    rw [hu, hw]
+    linear_combination ((p : R) * u * w) * hzero
+  obtain ⟨v, hv⟩ := cast_factor p 4 1 (by simpa using hsmall 4 (by decide) (by decide))
+  rw [pow_one] at hv
+  have h4 : (q : R) ^ 4 * rangeMoment R p 4 = 0 := by
+    rw [hv]
+    linear_combination v * hzero
+  have hpair : (2 : R) * ((p : R) * (q : R)) * rangeMoment R q (k - 1) =
+      (↑(k - 1) : R) * (p : R) * (q : R) ^ 2 * rangeMoment R q (k - 2) := by
+    let j := k - 1
+    let c : R := (p : R) * (q : R)
+    have hjodd : Odd j := ho₁
+    have hj₁ : j - 1 = k - 2 := by dsimp [j]; omega
+    have hj₂ : j - 2 = k - 3 := by dsimp [j]; omega
+    have hev : Even (j - 1) := by
+      rw [hj₁]
+      obtain ⟨x, hx⟩ := he
+      exact ⟨x - 1, by omega⟩
+    have hodd : Odd (j - 2) := by rwa [hj₂]
+    have hterm (x : R) :
+        c * x ^ j + c * ((q : R) - x) ^ j =
+          (j : R) * (p : R) * (q : R) ^ 2 * x ^ (j - 1) -
+            (j.choose 2 : R) * (p : R) * (q : R) ^ 3 * x ^ (j - 2) := by
+      have hc : c * (q : R) ^ 3 = 0 := by
+        dsimp [c]
+        linear_combination hzero
+      rw [sub_eq_add_neg, mul_add_pow_truncated _ _ c (l := 3) (by dsimp [j]; omega) hc]
+      simp only [sum_range_succ, range_zero, sum_empty, pow_zero, pow_one, Nat.sub_zero,
+        Nat.choose_zero_right, Nat.choose_one_right, Nat.cast_one, one_mul, mul_one, zero_add,
+        hjodd.neg_pow, hev.neg_pow, hodd.neg_pow]
+      dsimp [c]
+      ring
+    have hh := sum_congr (s₁ := Ico 1 q) rfl (fun i _ => hterm (i : R))
+    simp only [sum_add_distrib, sum_sub_distrib, ← mul_sum, sum_reflected] at hh
+    rw [hj₁, hj₂] at hh
+    have hsum (d : ℕ) (hd : d ≠ 0) : (∑ i ∈ Ico 1 q, (i : R) ^ d) = rangeMoment R q d :=
+      powerSum_eq_rangeMoment hqpos hd
+    rw [hsum j (by dsimp [j]; omega), hsum (k - 2) (by omega), hsum (k - 3) (by omega),
+      hw] at hh
+    dsimp [j, c] at hh
+    linear_combination hh - ((k - 1).choose 2 : R) * w * hzero
+  obtain ⟨z, hz⟩ := cast_factor p 1 1 (by simpa using hsmall 1 (by decide) (by decide))
+  rw [pow_one] at hz
+  have hchoose : (2 : R) * (k.choose 2 : R) = (k : R) * (↑(k - 1) : R) := by
+    have h := congrArg (Nat.castRingHom R) (Nat.choose_succ_right_eq k 1)
+    simp only [Nat.choose_one_right, map_mul] at h
+    change (k.choose 2 : R) * (↑(2 : ℕ) : R) = (k : R) * (↑(k - 1) : R) at h
+    simpa only [Nat.cast_ofNat, mul_comm] using h
+  have hbase : rangeMoment R p 0 = (p : R) := by simp [rangeMoment]
+  have hb := rangeMoment_blocks_truncated q p k 5 (by omega) hq5
+  simp only [sum_range_succ, range_zero, sum_empty, zero_add, Nat.choose_zero_right,
+    Nat.choose_one_right, Nat.cast_one, pow_zero, pow_one, Nat.sub_zero, hbase, one_mul] at hb
+  have hi := block_indices (R := R) p
+  rw [hz] at hb hi
+  change (6 : R) * rangeMoment R (p ^ (a + 1)) k = _
+  rw [pow_succ]
+  linear_combination 6 * hb + 3 * (k : R) * (z : R) * hpair +
+    3 * (q : R) ^ 2 * rangeMoment R p 2 * rangeMoment R q (k - 2) * hchoose +
+    (k : R) * (↑(k - 1) : R) * (q : R) ^ 2 * rangeMoment R q (k - 2) * hi +
+    6 * (k.choose 3 : R) * h3 + 6 * (k.choose 4 : R) * rangeMoment R q (k - 4) * h4
 
 /-- Above the squared prime block, the nonexceptional lift preserves its
 normalized residue modulo p⁵. -/
@@ -864,37 +923,13 @@ theorem square_prime_moment_mod_fifth (p k : ℕ) [Fact p.Prime]
         (k : R) * (↑(k - 1) : R) * (p : R) ^ 3 * ((p : R) ^ 2 - 1) *
           rangeMoment R p (k - 2) := by
   let R := ZMod (p ^ 5)
-  have hp' : p.Prime := Fact.out
-  have hpodd := hp'.odd_of_ne_two (by omega)
-  have hz : (p : R) ^ 5 = 0 := by
-    change (p : ZMod (p ^ 5)) ^ 5 = 0
-    rw [← Nat.cast_pow, ZMod.natCast_self]
-  have hsmall (j : ℕ) (hj : 0 < j) (hj' : j ≤ 4) : (p : ℤ) ∣ rangeMoment ℤ p j :=
-    prime_dvd_rangeMoment p j hj.ne' (fun h => by have := Nat.le_of_dvd hj h; omega)
-  have h3 : (p : R) ^ 3 * rangeMoment R p 3 = 0 := by
-    obtain ⟨z, hh⟩ := square_dvd_odd_rangeMoment p 3 hp'.pos hpodd (by decide)
-      (by decide) (hsmall 2 (by decide) (by decide))
-    have hm := congrArg (Int.castRingHom R) hh
-    simp only [map_rangeMoment, map_mul, map_pow, map_natCast] at hm
-    rw [hm]
-    linear_combination (z : R) * hz
-  have h4 : (p : R) ^ 4 * rangeMoment R p 4 = 0 := by
-    obtain ⟨z, hh⟩ := hsmall 4 (by decide) (by decide)
-    have hm := congrArg (Int.castRingHom R) hh
-    simp only [map_rangeMoment, map_mul, map_natCast] at hm
-    rw [hm]
-    linear_combination (z : R) * hz
-  obtain ⟨z, hh⟩ := hsmall 1 (by decide) (by decide)
-  have h1 := congrArg (Int.castRingHom R) hh
-  simp only [map_rangeMoment, map_mul, map_natCast] at h1
-  have hodd : Odd (k - 1) := by obtain ⟨j, hj⟩ := he; exact ⟨j - 1, by omega⟩
-  have hpair := odd_moment_scaled_at_prime_fifth p (k - 1) hp (by omega) hodd
-  change 2 * (p : R) ^ 2 * rangeMoment R p (k - 1) =
-    (↑(k - 1) : R) * (p : R) ^ 3 * rangeMoment R p (k - 1 - 1) at hpair
-  rw [show k - 1 - 1 = k - 2 by omega] at hpair
-  have hz6 : (p : R) ^ 6 = 0 := by rw [show 6 = 5 + 1 by decide, pow_succ, hz, zero_mul]
-  exact square_prime_moment_of_pairing p k hk hz6 hpair
-    (by rw [h3, zero_mul]) (by rw [h4, zero_mul]) (by rw [hz, zero_mul]) _ h1
+  have h := primePower_even_moment_lift_two_terms p 1 k 5 hp (by decide) hk he (by decide)
+  change (6 : R) * rangeMoment R (p ^ 2) k =
+    6 * (p : R) * rangeMoment R (p ^ 1) k +
+      (k : R) * (↑(k - 1) : R) * (p : R) * (↑(p ^ 1) : R) ^ 2 * ((p : R) ^ 2 - 1) *
+        rangeMoment R (p ^ 1) (k - 2) at h
+  simp only [pow_one] at h
+  linear_combination h
 
 /-- If the fourth predecessor is nonexceptional, the two-moment
 formula stays exact for the entire cube test at a squared prime. -/
@@ -977,6 +1012,32 @@ theorem square_prime_moment_mod_sixth (p k : ℕ) [Fact p.Prime]
     linear_combination hh - ((k - 1).choose 2 : R) * scaled_zero (k - 3) 4 2 hmid (by decide) +
       ((k - 1).choose 3 : R) * scaled_zero (k - 4) 5 1 (by simpa using hlow) (by decide)
   exact square_prime_moment_of_pairing p k hk (hnil 6 le_rfl) hpair h3 h4 h5 z (by simpa using hz)
+
+/-- At the cubed-prime precision, the lower correction can itself
+use a prime block when the fourth predecessor is nonexceptional. -/
+theorem cube_prime_moment_mod_ninth (p k : ℕ) [Fact p.Prime]
+    (hp : 7 ≤ p) (hk : 6 ≤ k) (he : Even k) (hpred : ¬ p - 1 ∣ k - 4) :
+    let R := ZMod (p ^ 9)
+    (6 : R) * rangeMoment R (p ^ 3) k =
+      6 * (p : R) * rangeMoment R (p ^ 2) k +
+        (k : R) * (↑(k - 1) : R) * (p : R) ^ 6 * ((p : R) ^ 2 - 1) *
+          rangeMoment R p (k - 2) := by
+  let R := ZMod (p ^ 9)
+  have hev : Even (k - 2) := by obtain ⟨j, hj⟩ := he; exact ⟨j - 1, by omega⟩
+  have hl := rangeMoment_primePow_step_sharp p 0 (k - 2) (by omega) (by omega) hev
+    (by rwa [show k - 2 - 2 = k - 4 by omega])
+  change (p : ℤ) ^ 4 ∣ rangeMoment ℤ (p ^ 2) (k - 2) -
+    (p : ℤ) * rangeMoment ℤ (p ^ 1) (k - 2) at hl
+  rw [pow_one] at hl
+  obtain ⟨z, hz⟩ := hl
+  have hcast := congrArg (Int.castRingHom R) hz
+  simp only [map_sub, map_mul, map_rangeMoment, map_pow, map_natCast, Int.coe_castRingHom] at hcast
+  have hnil : (p : R) ^ 9 = 0 := by rw [← Nat.cast_pow, ZMod.natCast_self]
+  have h := primePower_even_moment_lift_two_terms p 2 k 9 hp (by decide) hk he (by decide)
+  change (6 : R) * rangeMoment R (p ^ 3) k = _ at h ⊢
+  simp only [Nat.cast_pow] at h
+  linear_combination h + (k : R) * (↑(k - 1) : R) * (p : R) ^ 5 * ((p : R) ^ 2 - 1) *
+    hcast + (k : R) * (↑(k - 1) : R) * ((p : R) ^ 2 - 1) * (z : R) * hnil
 
 private theorem int_dvd_mul_of_coprime_iff (m c : ℕ) (x : ℤ)
     (hc : c.Coprime m) : (m : ℤ) ∣ (c : ℤ) * x ↔ (m : ℤ) ∣ x := by
