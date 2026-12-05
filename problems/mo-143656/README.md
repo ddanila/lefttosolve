@@ -4600,3 +4600,22 @@ whether the reservations can be chosen edge-disjoint.
 The small-port-budget test cannot settle this
 submodel, since any pair forbids eighteen original
 ports.
+
+In fact the separately reservable pairs admit a perfect
+matching on the eight outside vertices. Otherwise choose
+two unmatched vertices of a maximum pairing. They have
+no edge between them or to any other unmatched vertex.
+At each matched pair their combined neighbor count is
+at most two: any larger count gives them distinct
+endpoints, allowing a two-edge replacement for the
+matched pair. With at most three matched pairs, their
+combined degree is therefore at most six, contradicting
+the lower bound of eight. Thus all eight outside
+vertices can be paired so that every pair passes Hall
+on its own.
+The degree bound did not depend on the outside set's
+size. For any even number \(n\ge8\) in the same model,
+the combined degree of two unmatched vertices would
+be at least \(2(n-4)>n-2\), more than the maximum
+matching can account for. So the separately reservable
+pairs admit a perfect matching for all such \(n\).
