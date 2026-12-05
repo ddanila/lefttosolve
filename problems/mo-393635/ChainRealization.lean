@@ -65,4 +65,85 @@ noncomputable def chainRealizationMap (P : Type) [PartialOrder P] [Fintype P] :
     SSet.toTop.obj (chainSSet P) ⟶ TopCat.of (ChainSimplex P) :=
   (sSetTopAdj.homEquiv _ _).symm (chainSingularMap P)
 
+noncomputable def realizedChart {S : SSet} {m : SimplexCategoryᵒᵖ} (a : S.obj m) :
+    SimplexCategory.toTop.obj m.unop ⟶ SSet.toTop.obj S :=
+  SSet.toTopSimplex.inv.app _ ≫ SSet.toTop.map (SSet.yonedaEquiv.symm a)
+
+theorem chainRealizationMap_chart {P : Type} [PartialOrder P] [Fintype P]
+    {m : SimplexCategoryᵒᵖ} (a : (chainSSet P).obj m)
+    (w : stdSimplex ℝ (Fin (m.unop.len + 1))) :
+    chainRealizationMap P (realizedChart a (ULift.up w)) = chainChart a w := by
+  let F := chainRealizationMap P
+  have he : sSetTopAdj.homEquiv _ _ F = chainSingularMap P :=
+    (sSetTopAdj.homEquiv _ _).apply_symm_apply _
+  have h := congrArg (fun η : chainSSet P ⟶ TopCat.toSSet.obj (TopCat.of (ChainSimplex P)) =>
+    η.app m a) he
+  rw [Adjunction.homEquiv_unit] at h
+  have hdown := congrArg ULift.down h
+  change ((sSetTopAdj.unit.app (chainSSet P)).app m a).down ≫ F =
+    (((TopCat.of (ChainSimplex P)).toSSetObjEquiv m).symm (chainChart a)).down at hdown
+  rw [sSetTopAdj_unit_app_app_down] at hdown
+  exact ConcreteCategory.congr_hom hdown (ULift.up w)
+
+theorem exists_chainChart {P : Type} [PartialOrder P] [Fintype P]
+    (x : ChainSimplex P) : ∃ (m : ℕ) (f : Fin (m + 1) →o P)
+      (w : stdSimplex ℝ (Fin (m + 1))), Function.Injective f ∧ chainChart f w = x := by
+  classical
+  let A := {i : P // x.val i ≠ 0}
+  let : LinearOrder A := Relation.linearOrderOfSymmGen fun a b => x.property a b a.property b.property
+  have hn : Nonempty A := by
+    by_contra h
+    have hz (i : P) : x.val i = 0 := by
+      by_contra hi
+      exact h ⟨⟨i, hi⟩⟩
+    have hs : ∑ i : P, x.val i = 1 := x.val.property.2
+    simp [hz] at hs
+  let m := Fintype.card A - 1
+  have hm : Fintype.card A = m + 1 := by
+    have hp := Fintype.card_pos_iff.mpr hn
+    dsimp [m]
+    omega
+  let e := Fintype.orderIsoFinOfCardEq A hm
+  let f : Fin (m + 1) →o P := ⟨fun i => (e i).val, fun _ _ h => e.monotone h⟩
+  have hf : Function.Injective f := fun _ _ h => e.injective (Subtype.ext h)
+  let w : stdSimplex ℝ (Fin (m + 1)) := ⟨fun i => x.val (f i), fun i => x.val.property.1 (f i), by
+    change ∑ i, x.val (e i).val = 1
+    refine (e.toEquiv.sum_comp (fun i : A => x.val i.val)).trans ?_
+    rw [← Finset.sum_subtype (Finset.univ.filter (fun i : P => x.val i ≠ 0))
+      (fun i => by simp) (fun i : P => x.val i)]
+    rw [Finset.sum_filter]
+    refine Eq.trans (Finset.sum_congr rfl ?_) x.val.property.2
+    intro i _
+    change (if x.val i ≠ 0 then x.val i else 0) = x.val i
+    by_cases h : x.val i = 0 <;> simp [h]⟩
+  refine ⟨m, f, w, hf, ?_⟩
+  apply Subtype.ext
+  apply Subtype.ext
+  funext a
+  change stdSimplex.map f w a = x.val a
+  rw [stdSimplex.map_coe, FunOnFinite.linearMap_apply_apply]
+  by_cases ha : x.val a = 0
+  · rw [ha]
+    apply Finset.sum_eq_zero
+    intro i hi
+    have he : f i = a := by simpa using hi
+    change x.val (f i) = 0
+    rw [he, ha]
+  · let i := e.symm ⟨a, ha⟩
+    have he : f i = a := congrArg Subtype.val (e.apply_symm_apply ⟨a, ha⟩)
+    rw [Finset.sum_eq_single i]
+    · change x.val (f i) = x.val a
+      rw [he]
+    · intro j hj hji
+      have hja : f j = a := by simpa using hj
+      exact (hji (hf (hja.trans he.symm))).elim
+    · simp [he]
+
+theorem chainRealizationMap_surjective (P : Type) [PartialOrder P] [Fintype P] :
+    Function.Surjective (chainRealizationMap P) := by
+  intro x
+  obtain ⟨m, f, w, _, hx⟩ := exists_chainChart x
+  refine ⟨realizedChart (m := Opposite.op (SimplexCategory.mk m)) f (ULift.up w), ?_⟩
+  exact (chainRealizationMap_chart (m := Opposite.op (SimplexCategory.mk m)) f w).trans hx
+
 end AlgebraicSimplex

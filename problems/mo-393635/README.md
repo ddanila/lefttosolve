@@ -87,5 +87,7 @@ from the realization of the simplicial set of monotone strings in a finite
 poset to its chain-supported weights. On a simplex the map pushes weights
 forward along the vertex labels. The composition law for the standard
 simplex maps makes these charts natural. The realization map is their
-adjoint under Mathlib's realization–singular adjunction. Bijectivity
-and the inverse topology remain to be shown.
+adjoint under Mathlib's realization–singular adjunction. The map now checks on each standard-simplex chart and is surjective. A
+preimage is the chart indexed by the increasing enumeration of the nonzero
+support, with the original weights restricted to that enumeration.
+Injectivity and the inverse topology remain to be shown.
