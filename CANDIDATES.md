@@ -268,7 +268,7 @@ The prime screen already excludes 103. Direct modular summation at
 2,294,797 gave 6,982,234,076,896,944,965 modulo its cube for the
 required exponent 61,959,516. The residue at this larger prime has yet
 to be fully certified in Lean. The combined certificate for the
-first 491,520 summands passed, and Lean proves that the complete cube
+first 1,310,720 summands passed, and Lean proves that the complete cube
 exclusion at this prime would raise the global index floor to 26.
 
 The checked carry identity transports square divisibility in both
@@ -637,6 +637,12 @@ the 3302–3499 range and raises the verified exclusion to
 three prime factors counted with multiplicity below
 3511³ = 43,280,521,831. Generate its prerequisite with
 `python3 problems/a284760/generate_prime_range.py 3302 3499 OUTPUT --batch-size 2`.
+[PrimeBatch3709.lean](problems/a284760/PrimeBatch3709.lean) adds
+the 3500–3709 range. It raises the odd composite exclusion to
+3719² = 13,830,961 and the exclusion for inputs with at least three
+prime factors counted with multiplicity to 3719³ = 51,437,343,959.
+Generate its prerequisite with
+`python3 problems/a284760/generate_prime_range.py 3500 3709 OUTPUT --batch-size 1`.
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with
