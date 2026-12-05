@@ -1014,6 +1014,19 @@ the range with
 The packed Bernoulli certificates for 6173 and 6247 passed where
 the direct recurrences exceeded the memory cap. All five conclusions
 passed the axiom audit.
+[PrimeBatch6469.lean](problems/a284760/PrimeBatch6469.lean) certifies
+that every prime factor below 6473 must be 6263. The separate tests at
+6263 combine with this floor to exclude odd composites below
+6473² = 41,899,729. For three or more prime factors the lower
+bound is 6263·6473² = 262,418,002,727 when 6263 divides the input,
+and 6473³ = 271,216,945,817 otherwise. A composite quartic zero
+divisible by 6263 below the former bound would have a prime cofactor
+at least 6473 in the residue class 3289 modulo 6262.
+Reproduce the range with
+`generate_prime_range.py 6263 6469 OUTPUT --batch-size 1 --coverage-size 8 --exclude 6263 --exclude 6287 --exclude 6343 --exclude 6373 --exclude 6449`.
+The four exclusions other than 6263 use packed Bernoulli certificates
+at degree three below their respective primes. All four conclusions
+passed the axiom audit.
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with
