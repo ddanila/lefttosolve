@@ -2197,3 +2197,39 @@ The only deficiency-one instances still to treat have
 \(2\le |S|\le s+2\le11\). The lower bound holds because a
 core has four residual ports and at most three can be forbidden.
 The larger deficient set \(T\) may still be unbounded.
+
+The same slot count reduces the unresolved range to at most
+six cores. At each core in \(S\), count its residual ports to
+\(F\) and its reserved ports to \(N(T)\cup F\). If the sum
+of those two counts is at most one, the core permits a repair.
+For a core with no residual port into \(F\), this follows
+from the four-target argument above. Otherwise the core has
+one residual port into \(F\), both reserved labels are good,
+and there are three distinct eligible targets. If no target
+permits a repair, every one either has degree one in the
+residual graph on \(S\) or is forbidden to both reserved
+colors. Each costs at least two slots at \(N(S)\). In the
+second case those slots are taken by two distinct outside
+occurrences. Three such targets would cost at least six slots,
+exceeding \(s-4\). Thus if there is no repair, the counts
+total at least \(2|S|\). They total at most \(s+5\) by the
+bound on reserved incidences.
+
+When \(s\ge8\), there is also a repair onto a third-forbidden
+label. At most \(9-s\le1\) labels in \(F\) have an additional
+outside occurrence or are already used by either reserved
+matching. Each such event takes a slot from the maximum of
+nine core incidences into \(F\) available after counting the
+third outside triple. Choose two of the remaining labels.
+They are allowed and unused by both reserved colors. Together
+they have at least \(s-3\ge5\) residual incidences in \(S\),
+so they meet at least three distinct cores. If every reserved
+port at those cores went into \(N(T)\cup F\), there would be
+at least six such ports, exceeding five. Hence one of these
+cores can move a reserved color onto one of the two labels,
+freeing an eligible neighbor outside \(N(T)\) and deleting no
+eligible edge. That repairs the matching.
+
+In the remaining cases \(s\le7\), so \(2|S|\le s+5\le12\).
+Thus it suffices to treat smallest deficient sets on two to
+six cores which have four to seven residual forbidden ports.
