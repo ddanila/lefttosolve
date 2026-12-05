@@ -1,6 +1,10 @@
 import Prime6263Direct
 import PrimeBatch4493
 
+import DominantPrimePower
+-- Generate with generate_bernoulli_certificate.py 7433 6260 OUTPUT.
+import BernoulliMod7433_6260
+
 namespace OMA.A284760
 
 open Finset
@@ -147,5 +151,14 @@ theorem cofactor_power_lower_bound_of_quartic_zero_6263 (m a : ℕ) (hm : 1 < m)
   have hm' := hmin.trans (Nat.le_of_dvd (by omega : 0 < m) hpm)
   apply Nat.mul_le_mul_left
   exact (Nat.pow_le_pow_left hm' 7).trans (Nat.pow_le_pow_right (by omega) ha7)
+
+/-- The cofactor test alone allows the exponent class seven for base 7433.
+The Bernoulli numerator test at 7433 excludes every positive exponent. -/
+theorem not_quartic_zero_of_6263_mul_7433_pow (a : ℕ) (ha : 0 < a) :
+    ¬ (6263 * 7433 ^ a) ^ 4 ∣
+      ∑ i ∈ Ico 1 (6263 * 7433 ^ a), i ^ (6263 * 7433 ^ a - 2) := by
+  let : Fact (Nat.Prime 7433) := ⟨by norm_num⟩
+  exact not_quartic_zero_dominant_of_bernoulli_num_not_dvd 6263 7433 a (by decide)
+    (by decide) (by decide) ha BernoulliMod7433_6260.not_dvd
 
 end OMA.A284760

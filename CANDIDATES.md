@@ -352,6 +352,21 @@ For the first pair Lean also proved period 60. Evaluation of all
 60 residues returned only 7, matching the independent congruence
 calculation at 6263.
 
+[DominantPrimePower.lean](problems/a284760/DominantPrimePower.lean)
+combines the periodic cofactor test and the exact local moment at p
+into an equivalence for c·p^a with p > c ≥ 7 and a ≥ 1. The exponent
+c·p^a−3 is already below the local totient at p. A nonzero stabilized
+residue at precision v excludes every exponent at or above
+max(d, v−1), and the combined exact test handles the positive
+exponents below that threshold. The equivalence and the finite
+prefix and tail rule were checked with the landed Kummer proof.
+
+For c = 6263 and p = 7433 the independent packed certificate
+proved that 7433 does not divide the numerator of B_6260.
+[Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
+applies this to exclude every positive exponent, including those
+in the class that passes the test at 6263.
+
 The fixed-cofactor screen theorem packages this into a single
 obligation over prime divisors of the numerator of B_(c−3) above c.
 One nonzero short-form residue per such prime excludes all exponents

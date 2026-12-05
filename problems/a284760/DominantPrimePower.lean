@@ -1,0 +1,117 @@
+import CofactorExponentPeriod
+import RepeatedPrimeMoments
+
+namespace OMA.A284760
+
+open Finset
+
+/-- At c * p^a, the tests at primes of c use the periodic screen and the
+test at p uses its exact multiplicity a. Because c < p, the exponent
+n−3 already lies below the local totient at p. -/
+theorem quartic_zero_dominant_prime_power_iff
+    (transfer : BernoulliTotientTransfer) (c p a : ℕ)
+    (hc7 : 7 ≤ c) (hc : Odd c) (hp : p.Prime) (hcp : c < p) (ha : 0 < a) :
+    (c * p ^ a) ^ 4 ∣ (∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2)) ↔
+      cofactorExponentCheck c p a = true ∧
+        primePowerMoment p a (3 * a) (c * p ^ a - 3) = 0 := by
+  let n := c * p ^ a
+  have hn : 7 ≤ n := hc7.trans (Nat.le_mul_of_pos_right _ (pow_pos hp.pos _))
+  have ho : Odd n := hc.mul ((hp.odd_of_ne_two (by omega)).pow)
+  have hc0 : c ≠ 0 := by omega
+  have hn0 : n ≠ 0 := by omega
+  have hp7 : 7 ≤ p := by omega
+  have hpc : ¬ p ∣ c := fun h => (not_le_of_gt hcp) (Nat.le_of_dvd (by omega) h)
+  have hcop := (hp.coprime_iff_not_dvd.mpr hpc).symm.pow_right a
+  have hfacp : n.factorization p = a := by
+    rw [Nat.factorization_mul_apply_of_coprime hcop, Nat.factorization_eq_zero_of_not_dvd hpc,
+      Nat.factorization_pow_self hp, zero_add]
+  have hfac (q : ℕ) (hq : q.Prime) (hne : q ≠ p) :
+      n.factorization q = c.factorization q := by
+    have hh : ¬ q ∣ p ^ a := fun h =>
+      hne ((Nat.prime_dvd_prime_iff_eq hq hp).mp (hq.dvd_of_dvd_pow h))
+    rw [Nat.factorization_mul_apply_of_coprime hcop, Nat.factorization_eq_zero_of_not_dvd hh, add_zero]
+  have hpn : p ∣ n := dvd_mul_of_dvd_right (dvd_pow_self p ha.ne') c
+  have hmid : c - 1 < p ^ (a - 1) * (p - 1) := by
+    have hpos : 0 < p ^ (a - 1) := pow_pos hp.pos _
+    have hle := Nat.le_mul_of_pos_left (p - 1) hpos
+    omega
+  have hk : (n - 3) % (p ^ (2 * a)).totient = n - 3 := by
+    have he := canonical_exponent_eq_of_prime_power_mul p a c hp hp7 ha (by omega)
+    rw [Nat.mod_eq_of_lt hmid, Nat.sub_add_cancel (by omega : 1 ≤ c), Nat.mul_comm (p ^ a) c] at he
+    exact he
+  have hmod : n ≡ c [MOD p - 1] := by
+    have hbase : p ≡ 1 [MOD p - 1] :=
+      ((Nat.modEq_iff_dvd' (by omega : 1 ≤ p)).mpr (dvd_refl _)).symm
+    simpa only [one_pow, mul_one] using (hbase.pow a).mul_left c
+  have hnon (k : ℕ) (hk3 : 3 ≤ k) (hk5 : k ≤ 5) : ¬ p - 1 ∣ n - k := by
+    intro h
+    have hs := hmod.sub (by omega : k ≤ n) (by omega : k ≤ c) (Nat.ModEq.refl k)
+    have hd := Nat.modEq_zero_iff_dvd.mp (hs.symm.trans (Nat.modEq_zero_iff_dvd.mpr h))
+    have hle := Nat.le_of_dvd (by omega : 0 < c - k) hd
+    omega
+  let test (q b : ℕ) : Prop :=
+    7 ≤ q ∧ (¬ q - 1 ∣ n - 3) ∧ (¬ q - 1 ∣ n - 5) ∧
+      primePowerMoment q b (3 * b) ((n - 3) % (q ^ (2 * b)).totient) = 0
+  change n ^ 4 ∣ _ ↔ cofactorExponentCheck c p a = true ∧
+    primePowerMoment p a (3 * a) (n - 3) = 0
+  rw [← quarticPrimePowerCheck_eq_true_iff transfer n hn ho, quarticPrimePowerCheck,
+    cofactorExponentCheck_eq c p a hc7 hp.pos, cofactorPrimePowerCheck_eq_true_iff,
+    cofactorPrimePowerCheck_eq_true_iff]
+  change (∀ q ∈ n.primeFactors, test q (n.factorization q)) ↔
+    (∀ q ∈ c.primeFactors, test q (c.factorization q)) ∧ _
+  have hpTest : test p a ↔ primePowerMoment p a (3 * a) (n - 3) = 0 := by
+    dsimp only [test]
+    rw [hk]
+    simp [hp7, hnon 3 le_rfl (by decide), hnon 5 (by decide) le_rfl]
+  constructor
+  · intro h
+    refine ⟨?_, hpTest.mp ((congrArg (test p) hfacp).mp (h p (hp.mem_primeFactors hpn hn0)))⟩
+    intro q hq
+    obtain ⟨hqprime, hqd, _⟩ := Nat.mem_primeFactors.mp hq
+    have hne : q ≠ p := fun he => hpc (he ▸ hqd)
+    exact (congrArg (test q) (hfac q hqprime hne)).mp
+      (h q (hqprime.mem_primeFactors (dvd_mul_of_dvd_left hqd _) hn0))
+  · rintro ⟨hcTest, hpZero⟩ q hq
+    obtain ⟨hqprime, hqd, _⟩ := Nat.mem_primeFactors.mp hq
+    by_cases he : q = p
+    · subst q
+      exact (congrArg (test p) hfacp).mpr (hpTest.mpr hpZero)
+    · have hqc : q ∣ c := (hqprime.dvd_mul.mp hqd).resolve_right fun h =>
+        he ((Nat.prime_dvd_prime_iff_eq hqprime hp).mp (hqprime.dvd_of_dvd_pow h))
+      exact (congrArg (test q) (hfac q hqprime he)).mpr (hcTest q (hqprime.mem_primeFactors hqc hc0))
+
+/-- A nonzero stabilized residue excludes the exponent tail. The
+remaining positive exponents below that threshold are screened
+by the two exact local tests. -/
+theorem not_quartic_zero_dominant_of_tail_screen
+    (transfer : BernoulliTotientTransfer) (c p d v a : ℕ) [Fact p.Prime]
+    (hc7 : 7 ≤ c) (hc : Odd c) (hcp : c < p) (ha : 0 < a)
+    (hv : 2 ≤ v) (hvd : v ≤ 2 * d)
+    (htail : primePowerMoment p d (d + v) (p ^ (v - 1) * c - 3) ≠ 0)
+    (hsmall : ∀ i : Fin (max d (v - 1)), 0 < i.val →
+      cofactorExponentCheck c p i.val = false ∨
+        primePowerMoment p i.val (3 * i.val) (c * p ^ i.val - 3) ≠ 0) :
+    ¬ (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2) := by
+  by_cases hlt : a < max d (v - 1)
+  · intro hz
+    obtain ⟨hcTest, hpZero⟩ :=
+      (quartic_zero_dominant_prime_power_iff transfer c p a hc7 hc Fact.out hcp ha).mp hz
+    rcases hsmall ⟨a, hlt⟩ ha with h | h
+    · exact Bool.noConfusion (h.symm.trans hcTest)
+    · exact h hpZero
+  · rw [Nat.mul_comm c (p ^ a)]
+    exact not_quartic_zero_of_stabilized_primePowerMoment_at_precision transfer p d v a c c
+      (by omega) hv hvd (by omega) (by omega) hc (by omega) (by omega)
+      (Nat.ModEq.refl c) htail
+
+/-- At every exponent, the adjoining prime must divide the numerator
+at the fixed short Bernoulli index c−3. -/
+theorem not_quartic_zero_dominant_of_bernoulli_num_not_dvd
+    (c p a : ℕ) [Fact p.Prime] (hc7 : 7 ≤ c) (hc : Odd c) (hcp : c < p)
+    (ha : 0 < a) (hnum : ¬ (p : ℤ) ∣ (bernoulli (c - 3)).num) :
+    ¬ (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2) := by
+  intro hz
+  obtain ⟨_, _, _, hdiv, _⟩ := cofactor_prime_power_bernoulli_admissible c p a hc hc7 hcp ha.ne' hz
+  exact hnum hdiv
+
+end OMA.A284760
