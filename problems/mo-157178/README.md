@@ -278,3 +278,9 @@ nonzero vectors would lie in the kernel of the infinitesimal adjoint,
 contradicting injectivity. Lean also constructs a normalized basis for
 the invariant form by rescaling an orthogonal basis with the positive
 square roots of the diagonal entries.
+
+Lean verifies skew symmetry by differentiating invariance of the form
+along an invariant integral curve. It also checks that the Casimir is
+symmetric, independent of the normalized basis, and equivariant under
+the adjoint action. The matrix spectral step and the final comparison
+by Haar integration remain.

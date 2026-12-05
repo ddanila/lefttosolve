@@ -611,11 +611,14 @@ theorem infinitesimalAdjoint_injective [T2Space G] [CompleteSpace E]
       exact isDiscrete_iff_discreteTopology.mpr hdisc
   · exact (ht htop).elim
 
-theorem bilinForm_continuous [FiniteDimensional ℝ E] (B : LinearMap.BilinForm ℝ E) :
-    Continuous (fun p : E × E => B p.1 p.2) := by
+private noncomputable def continuousBilinForm [FiniteDimensional ℝ E]
+    (B : LinearMap.BilinForm ℝ E) : E →L[ℝ] E →L[ℝ] ℝ :=
   let L : (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] (E →L[ℝ] ℝ) := LinearMap.toContinuousLinearMap
-  let Q : E →L[ℝ] E →L[ℝ] ℝ := LinearMap.toContinuousLinearMap (L.toLinearMap.comp B)
-  exact Q.continuous₂
+  LinearMap.toContinuousLinearMap (L.toLinearMap.comp B)
+
+theorem bilinForm_continuous [FiniteDimensional ℝ E] (B : LinearMap.BilinForm ℝ E) :
+    Continuous (fun p : E × E => B p.1 p.2) :=
+  (continuousBilinForm B).continuous₂
 
 
 section HaarForm
@@ -940,5 +943,170 @@ theorem exists_normalized_basis [FiniteDimensional ℝ E]
     field_simp [hr i]
     exact (Real.sq_sqrt (hp' i).le).symm
   · rw [if_neg hij, hb hij, smul_zero, smul_zero]
+
+theorem infinitesimalAdjoint_skew [T2Space G] [CompleteSpace E] [FiniteDimensional ℝ E]
+    (C : LinearMap.BilinForm ℝ E)
+    (hC : ∀ (g : G) (x y : E),
+      C (adjointOperator (E := E) g x) (adjointOperator (E := E) g y) = C x y)
+    (X : GroupLieAlgebra 𝓘(ℝ, E) G) (x y : E) :
+    C (infinitesimalAdjoint (G := G) X x) y +
+      C x (infinitesimalAdjoint (G := G) X y) = 0 := by
+  obtain ⟨γ, h0, hγ⟩ := exists_invariantIntegralCurve X
+  let ρ := adjointOperator (E := E) (G := G)
+  let A : E →L[ℝ] (E →L[ℝ] E) := infinitesimalAdjoint (G := G)
+  let Q : E →L[ℝ] E →L[ℝ] ℝ := continuousBilinForm C
+  have hγ0 := invariantIntegralCurve_initial_derivative X h0 hγ
+  have hρ := (adjoint_smooth (E := E) (G := G)).mdifferentiable (by simp)
+  have hc := (hρ (γ 0)).hasMFDerivAt.comp 0 hγ0
+  have hcf : HasFDerivAt (ρ ∘ γ)
+      ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E →L[ℝ] E) ρ (γ 0)).comp
+        ((1 : ℝ →L[ℝ] ℝ).smulRight X)) 0 := hc.hasFDerivAt
+  have hρd : HasDerivAt (ρ ∘ γ) (A X) 0 := by
+    rw [hasDerivAt_iff_hasFDerivAt]
+    have hD : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E →L[ℝ] E) ρ (γ 0)).comp
+        ((1 : ℝ →L[ℝ] ℝ).smulRight X) = ContinuousLinearMap.toSpanSingleton ℝ (A X) := by
+      apply ContinuousLinearMap.ext
+      intro t
+      change mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E →L[ℝ] E) ρ (γ 0) (t • X) = t • A X
+      erw [h0, map_smul]
+      rfl
+    erw [hD] at hcf
+    exact hcf
+  have hd (v : E) : HasDerivAt (fun t => ρ (γ t) v) (A X v) 0 :=
+    (ContinuousLinearMap.apply ℝ E v).hasFDerivAt.comp_hasDerivAt 0 hρd
+  have hdx : HasDerivAt (fun t => Q (ρ (γ t) x)) (Q (A X x)) 0 :=
+    Q.hasFDerivAt.comp_hasDerivAt 0 (hd x)
+  have hh := hdx.clm_apply (hd y)
+  have heq : (fun t => Q (ρ (γ t) x) (ρ (γ t) y)) = fun _ => C x y :=
+    funext fun t => hC (γ t) x y
+  have h1 : ρ (γ 0) = ContinuousLinearMap.id ℝ E := h0 ▸ adjoint_one
+  erw [heq, h1] at hh
+  exact hh.unique (hasDerivAt_const 0 (C x y))
+
+noncomputable def adjointCasimir {G : Type*} [Group G] [TopologicalSpace G]
+    [ChartedSpace E G] [LieGroup 𝓘(ℝ, E) ∞ G] {ι : Type*} [Fintype ι] (b : ι → E) : E →L[ℝ] E :=
+  ∑ i, (infinitesimalAdjoint (G := G) (b i)).comp (infinitesimalAdjoint (G := G) (b i))
+
+theorem adjointCasimir_symmetric [T2Space G] [CompleteSpace E] [FiniteDimensional ℝ E]
+    (C : LinearMap.BilinForm ℝ E)
+    (hC : ∀ (g : G) (x y : E),
+      C (adjointOperator (E := E) g x) (adjointOperator (E := E) g y) = C x y)
+    {ι : Type*} [Fintype ι] (b : ι → E) (x y : E) :
+    C (adjointCasimir (G := G) b x) y = C x (adjointCasimir (G := G) b y) := by
+  classical
+  unfold adjointCasimir
+  simp only [sum_apply, ContinuousLinearMap.comp_apply, map_sum,
+    LinearMap.sum_apply]
+  apply Finset.sum_congr rfl
+  intro i _
+  let A : E →L[ℝ] E := infinitesimalAdjoint (G := G) (b i)
+  have h₁ := infinitesimalAdjoint_skew C hC (b i) (A x) y
+  have h₂ := infinitesimalAdjoint_skew C hC (b i) x (A y)
+  change C (A (A x)) y = C x (A (A y))
+  change C (A (A x)) y + C (A x) (A y) = 0 at h₁
+  change C (A x) (A y) + C x (A (A y)) = 0 at h₂
+  linarith
+
+omit [Group G] [TopologicalSpace G] [ChartedSpace E G] [LieGroup 𝓘(ℝ, E) ∞ G] in
+theorem normalized_basis_coeff {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (C : LinearMap.BilinForm ℝ E) (b : Module.Basis ι ℝ E)
+    (hb : ∀ i j, C (b i) (b j) = if i = j then 1 else 0) (i : ι) (x : E) :
+    C (b i) x = b.repr x i := by
+  conv_lhs => rw [← b.sum_repr x]
+  simp only [map_sum, map_smul, hb, smul_eq_mul, mul_ite, mul_one, mul_zero,
+    Finset.sum_ite_eq, Finset.mem_univ, if_true]
+
+omit [Group G] [TopologicalSpace G] [ChartedSpace E G] [LieGroup 𝓘(ℝ, E) ∞ G] in
+theorem normalized_basis_change_rows {ι κ : Type*} [Fintype ι] [Fintype κ]
+    [DecidableEq ι] [DecidableEq κ]
+    (C : LinearMap.BilinForm ℝ E) (hs : C.IsSymm)
+    (b : Module.Basis ι ℝ E) (c : Module.Basis κ ℝ E)
+    (hb : ∀ i j, C (b i) (b j) = if i = j then 1 else 0)
+    (hc : ∀ i j, C (c i) (c j) = if i = j then 1 else 0) (j k : ι) :
+    ∑ i, b.repr (c i) j * b.repr (c i) k = if j = k then 1 else 0 := by
+  have he (i : κ) : b.repr (c i) k = c.repr (b k) i := by
+    rw [← normalized_basis_coeff C b hb, ← normalized_basis_coeff C c hc, hs.eq]
+  calc
+    _ = ∑ i, c.repr (b k) i * b.repr (c i) j := by
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [he i, mul_comm]
+    _ = C (b j) (∑ i, c.repr (b k) i • c i) := by
+      simp only [normalized_basis_coeff C b hb, map_sum, map_smul, Finsupp.finsetSum_apply,
+        Finsupp.smul_apply, smul_eq_mul]
+    _ = _ := by rw [c.sum_repr, hb]
+
+theorem adjointCasimir_basis_independent {ι κ : Type*} [Fintype ι] [Fintype κ]
+    [DecidableEq ι] [DecidableEq κ]
+    (C : LinearMap.BilinForm ℝ E) (hs : C.IsSymm)
+    (b : Module.Basis ι ℝ E) (c : Module.Basis κ ℝ E)
+    (hb : ∀ i j, C (b i) (b j) = if i = j then 1 else 0)
+    (hc : ∀ i j, C (c i) (c j) = if i = j then 1 else 0) :
+    adjointCasimir (G := G) c = adjointCasimir (G := G) b := by
+  let A : E →L[ℝ] (E →L[ℝ] E) := infinitesimalAdjoint (G := G)
+  let q (j : ι) (i : κ) := b.repr (c i) j
+  have hexp (i : κ) (v : E) : A (c i) v = ∑ j, q j i • A (b j) v := by
+    conv_lhs => rw [← b.sum_repr (c i)]
+    simp only [map_sum, map_smul, sum_apply, smul_apply, q]
+  have hsq (i : κ) (x : E) :
+      A (c i) (A (c i) x) = ∑ j, ∑ k, (q j i * q k i) • A (b j) (A (b k) x) := by
+    conv_lhs => rw [hexp i (A (c i) x)]
+    simp_rw [hexp i x, map_sum, map_smul, Finset.smul_sum, smul_smul]
+  apply ContinuousLinearMap.ext
+  intro x
+  simp only [adjointCasimir, sum_apply, ContinuousLinearMap.comp_apply]
+  change (∑ i, A (c i) (A (c i) x)) = ∑ j, A (b j) (A (b j) x)
+  calc
+    _ = ∑ i, ∑ j, ∑ k, (q j i * q k i) • A (b j) (A (b k) x) := by
+      exact Finset.sum_congr rfl fun i _ => hsq i x
+    _ = ∑ j, ∑ k, ∑ i, (q j i * q k i) • A (b j) (A (b k) x) := by
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun j _ => Finset.sum_comm
+    _ = ∑ j, ∑ k, (if j = k then (1 : ℝ) else 0) • A (b j) (A (b k) x) := by
+      simp_rw [← Finset.sum_smul, q, normalized_basis_change_rows C hs b c hb hc]
+    _ = _ := by
+      simp only [ite_smul, one_smul, zero_smul, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+
+theorem adjointCasimir_equivariant {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (C : LinearMap.BilinForm ℝ E) (hs : C.IsSymm)
+    (hC : ∀ (g : G) (x y : E),
+      C (adjointOperator (E := E) g x) (adjointOperator (E := E) g y) = C x y)
+    (b : Module.Basis ι ℝ E) (hb : ∀ i j, C (b i) (b j) = if i = j then 1 else 0)
+    (g : G) (x : E) :
+    adjointCasimir (G := G) b (adjointOperator (E := E) g x) =
+      adjointOperator (E := E) g (adjointCasimir (G := G) b x) := by
+  let ρ := adjointOperator (E := E) (G := G)
+  have hleft (v : E) : ρ g⁻¹ (ρ g v) = v :=
+    congrArg (fun A : E →L[ℝ] E => A v) (adjoint_inverse_comp (E := E) g)
+  have hright (v : E) : ρ g (ρ g⁻¹ v) = v := by
+    have hh := congrArg (fun A : E →L[ℝ] E => A v) (adjoint_inverse_comp (E := E) g⁻¹)
+    change ρ g⁻¹⁻¹ (ρ g⁻¹ v) = v at hh
+    rwa [inv_inv] at hh
+  let e : E ≃ₗ[ℝ] E :=
+    { (ρ g).toLinearMap with
+      invFun := ρ g⁻¹
+      left_inv := hleft
+      right_inv := hright }
+  let c := b.map e
+  have hc (i j : ι) : C (c i) (c j) = if i = j then 1 else 0 := by
+    change C (ρ g (b i)) (ρ g (b j)) = _
+    rw [hC, hb]
+  have hcomm (u v : E) :
+      infinitesimalAdjoint (G := G) (ρ g u) (ρ g v) =
+        ρ g (infinitesimalAdjoint (G := G) u v) := by
+    have hh := congrArg (fun A : E →L[ℝ] E => A (ρ g v))
+      (infinitesimalAdjoint_conj g u)
+    change infinitesimalAdjoint (G := G) (ρ g u) (ρ g v) =
+      ρ g (infinitesimalAdjoint (G := G) u (ρ g⁻¹ (ρ g v))) at hh
+    rwa [hleft] at hh
+  have heq := adjointCasimir_basis_independent (G := G) C hs b c hb hc
+  conv_lhs => rw [← heq]
+  simp only [adjointCasimir, sum_apply, ContinuousLinearMap.comp_apply, map_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  change infinitesimalAdjoint (G := G) (ρ g (b i))
+      (infinitesimalAdjoint (G := G) (ρ g (b i)) (ρ g x)) =
+    ρ g (infinitesimalAdjoint (G := G) (b i) (infinitesimalAdjoint (G := G) (b i) x))
+  rw [hcomm, hcomm]
 
 end MO157178
