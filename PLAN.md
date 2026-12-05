@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 346482, the dilation proof now handles all homeomorphisms of the real line. Look for a higher-dimensional reduction using products of local maps or a formal source of the stable homeomorphism theorem. For MO 143656, extend the factor-and-transversal proof beyond ports with a single outside neighbor. Start by writing the auxiliary conflicts for a two-color factor palette when a port can meet two outside vertices, and identify when the maximum-degree-three bound still holds.
+- Offline action: For MO 346482, the dilation proof now handles all homeomorphisms of the real line. Look for a higher-dimensional reduction using products of local maps or a formal source of the stable homeomorphism theorem. For MO 143656, use the exact palette-component conflict graph to test when decomposition choices can keep the independent transversal feasible. Start by searching small outside graphs for instances where fixed palettes fail despite a known six-coloring.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-346482/SquareBridge.lean`, `problems/mo-346482/Dilation.lean`, `problems/mo-143656/README.md`

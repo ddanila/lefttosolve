@@ -1279,3 +1279,58 @@ decomposition and full coloring were independently checked
 on 500 regular stub-shuffled inputs with four through twelve
 outside labels. Of these, 118 had a \((2,2,2)\) core. The
 checks also covered a constructed input with three such cores.
+
+### Palette constraints with adjacent outside vertices
+
+Fix a decomposition of the port incidences into three factors
+and give each factor a separate two-color palette. First
+suppose each factor meets a layer-label vertex at most once.
+For a core's two ports in a factor, let \(P,Q\) be their
+respective sets of outside neighbors and let \(a,b\) be the
+palette colors. The pair can be colored exactly when neither
+\(P\) nor \(Q\) uses both \(a\) and \(b\), and the two sets do
+not both use the same palette color. This gives an exact
+independent-transversal formulation for the fixed decomposition:
+
+- For each outside edge, forbid assigning its endpoints the
+  same color.
+- Within either neighbor set, forbid assigning two vertices
+  the two different palette colors.
+- Between the sets, forbid assigning two vertices the same
+  palette color. If a single vertex belongs to both sets,
+  delete both palette choices for that vertex.
+
+Create one part of choices per outside vertex. The forbidden
+pairs are edges between choices, so an independent transversal
+is precisely an outside assignment that extends with these
+palettes. Multiple outside neighbors can increase degrees
+beyond three or shrink a part below six. The independent-case
+application of Haxell's degree bound therefore no longer
+follows automatically.
+
+There is also a version that allows four ports at a layer-label
+vertex. Split each degree-six core into two triples, and split
+each layer-label vertex of degree four into two vertices of
+degree at most three. A three-edge-coloring of the split
+bipartite graph partitions the incidences into three factors.
+After rejoining, each factor has degree two at each core
+and degree at most two at each layer-label vertex.
+
+The connected components of a factor now are paths and even
+cycles. Within each there are exactly two ways to alternate
+the palette on its edges. For each of those two ways, collect
+the outside color choices that forbid it. A choice lying in
+both collections is deleted. Otherwise add an auxiliary edge
+between each pair of choices, from different outside vertices,
+that forbids opposite ways. Together with the ordinary outside
+adjacency constraints, this is again an exact independent
+transversal test for extending through the fixed palettes.
+
+The pair test was checked against direct palette assignment
+for the tested decompositions of 100 completions with a
+four-vertex outside path and 100 with an outside triangle and
+an isolated vertex. All 200 obtained a palette certificate
+within ten decompositions. The component version was checked
+on 30 decompositions of the earlier outside 4-cycle example,
+which has degree-four layer-label vertices. Every tested
+decomposition admitted a palette certificate there.
