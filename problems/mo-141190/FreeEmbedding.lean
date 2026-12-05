@@ -1,6 +1,7 @@
 import Mathlib.GroupTheory.FreeGroup.Basic
 import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.GroupTheory.Perm.Basic
+import Mathlib.GroupTheory.OrderOfElement
 
 namespace OMA.MO141190
 
@@ -104,5 +105,66 @@ theorem rankEmbedding_second_mem_range (d : ℕ) :
     (FreeGroup.of (finSuccEquiv (d + 1) ((finSuccEquiv (d + 1)).symm (some 0)))) = _
   rw [Equiv.apply_symm_apply, FreeGroup.lift_apply_of]
   simp [rankWord]
+
+/-- Finite word exclusions cannot make restriction along the rank embedding
+locally surjective at the free marking. The first two conjugates of the
+second generator must have the same order in every ambient quotient. -/
+theorem exists_normal_not_comap_rankEmbedding (d : ℕ)
+    {Q : Type*} [Group Q] [Finite Q]
+    (f : FreeGroup (Fin (d + 3)) →* Q) :
+    ∃ (N : Subgroup (FreeGroup (Fin (d + 3)))), N.Normal ∧ N ≤ f.ker ∧
+      ∀ M : Subgroup (FreeGroup (Fin 2)), M.Normal →
+        M.comap (rankEmbedding (d + 1)) ≠ N := by
+  let e := finSuccEquiv (d + 2)
+  let i₀ : Fin (d + 2) := ⟨0, by omega⟩
+  let i₁ : Fin (d + 2) := ⟨1, by omega⟩
+  let x := FreeGroup.of (e.symm (some i₀))
+  let y := FreeGroup.of (e.symm (some i₁))
+  let a := FreeGroup.of (0 : Fin 2)
+  let b := FreeGroup.of (1 : Fin 2)
+  let g : FreeGroup (Fin (d + 3)) →* Multiplicative ℤ :=
+    FreeGroup.lift fun j => if e j = some i₁ then Multiplicative.ofAdd 1 else 1
+  let N := (f.prod g).ker
+  let m := Nat.card Q
+  have hm : 0 < m := Nat.card_pos
+  have hgx : g x = 1 := by
+    have hne : i₀ ≠ i₁ := by intro h; exact Nat.zero_ne_one (congrArg Fin.val h)
+    simp [g, x, hne]
+  have hgy : g y = Multiplicative.ofAdd 1 := by simp [g, y]
+  have hx : x ^ m ∈ N := by
+    change (f (x ^ m), g (x ^ m)) = (1, 1)
+    rw [map_pow, map_pow, hgx, one_pow, pow_card_eq_one']
+  have hy : y ^ m ∉ N := by
+    intro h
+    have hp : g (y ^ m) = 1 := congrArg Prod.snd
+      (show (f (y ^ m), g (y ^ m)) = (1, 1) from h)
+    rw [map_pow, hgy] at hp
+    have hz : (m : ℤ) = 0 := by
+      change ((m : ℕ) • (1 : ℤ)) = 0 at hp
+      simpa using hp
+    exact hm.ne' (by exact_mod_cast hz)
+  have ex : rankEmbedding (d + 1) x = b := by
+    change FreeGroup.lift (rankWord (d + 1)) (FreeGroup.of (e (e.symm (some i₀)))) = _
+    rw [Equiv.apply_symm_apply, FreeGroup.lift_apply_of]
+    simp [rankWord, i₀, b]
+  have ey : rankEmbedding (d + 1) y = a⁻¹ * b * a := by
+    change FreeGroup.lift (rankWord (d + 1)) (FreeGroup.of (e (e.symm (some i₁)))) = _
+    rw [Equiv.apply_symm_apply, FreeGroup.lift_apply_of]
+    simp [rankWord, i₁, a, b]
+  refine ⟨N, inferInstance, ?_, ?_⟩
+  · intro w hw
+    exact congrArg Prod.fst (show (f w, g w) = (1, 1) from hw)
+  · intro M hM hEq
+    have hxM : b ^ m ∈ M := by
+      have hh := hEq.symm ▸ hx
+      change rankEmbedding (d + 1) (x ^ m) ∈ M at hh
+      simpa only [map_pow, ex] using hh
+    have hyM : rankEmbedding (d + 1) (y ^ m) ∈ M := by
+      rw [map_pow, ey]
+      have heq : (a⁻¹ * b * a) ^ m = a⁻¹ * b ^ m * a := by
+        simpa using (map_pow (MulAut.conj a⁻¹) b m).symm
+      rw [heq]
+      simpa using hM.conj_mem (b ^ m) hxM a⁻¹
+    exact hy (hEq ▸ (show y ^ m ∈ M.comap (rankEmbedding (d + 1)) from hyM))
 
 end OMA.MO141190

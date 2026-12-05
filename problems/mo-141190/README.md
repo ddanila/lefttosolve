@@ -99,3 +99,21 @@ The signed queue returned [receipt 42741](https://lefttosolve.com/r/42741)
 at 14:50 UTC on 5 December. The live queued receipt matches the account,
 path, Git blob and SHA-256 digest. The independent H1 remains a separate
 prerequisite for resolving the root problem.
+
+## H1 and restriction along the rank embedding
+
+The rank embedding used for H2 cannot give H1 by restricting ambient
+normal subgroups to the embedded group. Two distinct generators of the
+higher-rank group are conjugate in the ambient rank-two group, so their
+images in every restricted quotient have equal orders.
+
+Lean checks that for any finite quotient of the higher-rank group,
+there is a normal subgroup inside its kernel that cannot arise by this
+restriction. Refine the chosen quotient using a homomorphism to the
+infinite cyclic group that kills the first of those generators and
+sends the second to a generator. Raising both to the order of the
+finite quotient puts the first power in the refined kernel and keeps
+the second out. The simultaneous separation result used for H2 supplies
+the initial finite quotient for any finite list of forbidden words.
+Thus the obstruction persists in every neighborhood of the free
+marking for rank at least three.
