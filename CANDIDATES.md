@@ -304,6 +304,21 @@ against the landed Kummer proof. Direct arithmetic matched 338
 squared blocks, 148 cubed blocks and 41 short expansions at
 canonical cubed-prime exponents.
 
+[PrimePowerMomentEvaluator.lean](problems/a284760/PrimePowerMomentEvaluator.lean)
+computes the same moments modulo p^m for arbitrary multiplicity.
+At each lift from p^a it keeps the binomial corrections through
+floor((m−1)/a) and caches the needed lower exponents. The evaluator's
+correctness holds for every exponent, including zero. For odd n ≥ 7,
+the exact factorization and canonical moments decide the original
+quartic divisibility test. Lean checked this equivalence with the
+landed Kummer proof using only the three standard axioms. The
+evaluation at p = 11, a = 4, m = 12 and k = 7567 returned
+2263415424479, matching a direct modular sum. At multiplicity ten
+and exponent 11^19−3, Lean execution matched a separate Python
+block recurrence. A small moment also replayed in the kernel.
+The larger direct kernel replay of the evaluator exceeded the
+checker's memory cap.
+
 The fixed-cofactor screen theorem packages this into a single
 obligation over prime divisors of the numerator of B_(c−3) above c.
 One nonzero short-form residue per such prime excludes all exponents
@@ -611,6 +626,12 @@ compatible with 6263 and 165 passed the middle-index filters.
 None passed the cube test. A separate direct recurrence agreed
 at 122501.
 
+The 125,001–130,000 extension tested another 425 primes and
+27,094,768 exponent classes. Of 199 square survivors, 189 were
+compatible with 6263 and 143 passed the middle-index filters.
+None passed the cube test. A separate direct recurrence agreed
+at 127507.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -621,10 +642,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 125003. With the cofactor scan through 2·10¹², the numerical
+screen is 130003. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-125003² = 15,625,750,009. The numerical bound for multiples of 6263 is
-6263·125003² = 97,864,072,306,367.
+130003² = 16,900,780,009. The numerical bound for multiples of 6263 is
+6263·130003² = 105,849,585,196,367.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
