@@ -468,6 +468,10 @@ def generate_non_tight_charge(triples):
 
 def verify_non_tight_charge(triples, certificate):
     names, degree, incidence, costs, thresholds, _ = non_tight_charge_table(triples)
+    verify_charge_weights(names, degree, incidence, costs, thresholds, certificate)
+
+
+def verify_charge_weights(names, degree, incidence, costs, thresholds, certificate):
     recorded_prices = {tuple(map(int, key.split(':'))): value
                        for key, value in certificate['prices'].items()}
     recorded_weights = {int(key): value for key, value in certificate['weights'].items()}
@@ -478,6 +482,24 @@ def verify_non_tight_charge(triples, certificate):
     prices = [recorded_prices.get(label, 0) for label in names]
     weights = [recorded_weights.get(i, 0) for i in range(len(thresholds))]
     validate_non_tight_charge(degree, incidence, costs, thresholds, prices, weights)
+
+
+
+def verify_root_charges(triples, certificates):
+    names, degree, incidence, costs, thresholds, _ = non_tight_charge_table(triples)
+    label_bits = {name: 1 << i for i, name in enumerate(sorted(names))}
+    masks = incidence @ np.array([label_bits[name] for name in names], dtype=np.int64)
+    root_index = {int(mask): i for i, mask in enumerate(masks) if mask & 1}
+    for key, certificate in certificates.items():
+        mask = int(key)
+        if str(mask) != key or mask not in root_index:
+            raise ValueError('invalid first-anchor core mask')
+        index = root_index[mask]
+        # The first core accounts for exact ports and a known contribution
+        # to each necessary failure inequality. Charge the remaining cores.
+        verify_charge_weights(names, degree-incidence[index], incidence, costs,
+                              thresholds-costs[index], certificate)
+    return len(certificates)
 
 
 def generate_non_tight_branches(triples, max_depth=3, max_calls=70, width=4,
@@ -743,6 +765,8 @@ def main():
                              help='write integer certificates as JSON on stdout')
     charge_mode.add_argument('--verify-quarter-obstructions', type=Path, metavar='JSON',
                              help='check quarter-bound counterprofiles and their stronger certificates')
+    charge_mode.add_argument('--verify-root-charges', type=Path, metavar='JSON',
+                             help='check integer charge certificates for first-anchor core types')
     charge_mode.add_argument('--verify-non-tight-charges', type=Path, metavar='JSON',
                              help='verify integer certificates from the given file')
     charge_mode.add_argument('--generate-non-tight-branches', action='store_true',
@@ -783,19 +807,20 @@ def main():
             and args.branch_calls > 0 and args.branch_width > 0):
         parser.error('branch depth must be 1..10 (1..32 with --branch-integral); calls and width must be positive')
     generating = args.generate_non_tight_charges or args.generate_non_tight_branches
-    if (generating or args.verify_non_tight_charges or args.verify_non_tight_branches
+    if (generating or args.verify_root_charges or args.verify_non_tight_charges or args.verify_non_tight_branches
             or args.verify_quarter_obstructions):
         if args.patterns or args.verify_exceptional or args.verify_charges:
             parser.error('non-tight charge modes use their own pattern stream')
         certificates = {}
-        source = args.verify_non_tight_charges or args.verify_non_tight_branches or args.verify_quarter_obstructions
+        source = (args.verify_root_charges or args.verify_non_tight_charges
+                  or args.verify_non_tight_branches or args.verify_quarter_obstructions)
         if source:
             if source.suffix == '.gz':
                 with gzip.open(source, 'rt', encoding='utf-8') as stream:
                     certificates = json.load(stream)
             else:
                 certificates = json.loads(source.read_text())
-        verified = leaves = 0
+        verified = leaves = roots = 0
         for line in sys.stdin:
             key = ' '.join(line.split())
             triples = list(zip(*(map(int, coordinate) for coordinate in key.split())))
@@ -812,7 +837,9 @@ def main():
             else:
                 certificate = certificates.pop(key, None)
                 if certificate is not None:
-                    if args.verify_non_tight_branches:
+                    if args.verify_root_charges:
+                        roots += verify_root_charges(triples, certificate)
+                    elif args.verify_non_tight_branches:
                         leaves += verify_non_tight_branches(triples, certificate)
                     elif args.verify_quarter_obstructions:
                         verify_quarter_obstruction(triples, certificate)
@@ -824,7 +851,9 @@ def main():
         else:
             if certificates:
                 parser.error('the stream did not contain every certificate pattern')
-            if args.verify_non_tight_branches:
+            if args.verify_root_charges:
+                print(f'Verified {roots} first-anchor root charges in {verified} patterns.')
+            elif args.verify_non_tight_branches:
                 print(f'Verified {verified} non-tight branch certificates with {leaves} leaves.')
             elif args.verify_quarter_obstructions:
                 print(f'Verified {verified} quarter-bound obstructions with stronger certificates.')

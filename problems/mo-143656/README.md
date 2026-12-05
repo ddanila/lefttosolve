@@ -6965,3 +6965,22 @@ classes the bounded memoized search did not verify. To replay them, feed
 the JSON keys as the pattern stream to `--verify-non-tight-charges`;
 the verifier checks the integer charge inequality on every core type.
 The combined coverage is **6,071 of 9,039** cost-two classes.
+
+The [cost-two failure branches](cost-two-branches.json) cover 16
+additional classes from a 24-class sample that neither bounded
+enumeration nor the initial charge pass verified. The exact branch
+verifier checked all 104 leaves. Replay this file with
+`--verify-non-tight-branches` and its JSON keys as the pattern stream.
+The combined cost-two coverage is **6,087 of 9,039** classes.
+
+For the last cost-three pattern, conditional charges certify
+27 of its 168 symmetry-reduced root types. Fix the chosen first core.
+It consumes an exact vector of marked ports and contributes a known
+amount to every necessary failure inequality. Subtract these amounts
+from the degree vector and failure thresholds before checking the
+ordinary integer charge inequalities on the remaining cores. These
+certificates therefore work for every completion of the fixed core.
+Feed `00112234 01012322 01102333` to
+`--verify-root-charges problems/mo-143656/cost-three-last-root-charges.json`
+to recheck the 27 first-core certificates. The other 141 root types
+still require coverage.
