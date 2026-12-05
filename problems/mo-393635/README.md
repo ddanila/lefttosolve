@@ -66,5 +66,7 @@ the relevant quotient topology.
 weights with min and max. The split preserves each vertex weight, has
 interval marginal weights (t) and (1-t), and its positive support is
 ordered in the product poset. The formulas telescope on consecutive
-intervals. Next turn these weights into a point of the realized prism and
-prove the comparison is natural.
+intervals. The weights define a checked continuous map into the standard simplex on
+vertex pairs. Each point has chain support in the product order. Next
+identify this chain-supported model with the realization and prove
+naturality under monotone vertex maps.

@@ -81,4 +81,87 @@ theorem split_support {w : ℕ → ℝ} (hw : ∀ i, 0 ≤ w i) {t : ℝ} {i j :
   separated (cumulativeWeight_mono hw (Nat.le_succ i)) (cumulativeWeight_mono hw h)
     (cumulativeWeight_mono hw (Nat.le_succ j))
 
+/-- Extend finite barycentric weights by zero for the cumulative sums. -/
+def extendWeights {n : ℕ} (w : Fin n → ℝ) (i : ℕ) : ℝ :=
+  if h : i < n then w ⟨i, h⟩ else 0
+
+def prismWeight {n : ℕ} (w : Fin n → ℝ) (t : ℝ) (v : Fin n × Fin 2) : ℝ :=
+  let a := cumulativeWeight (extendWeights w) v.1.val
+  let b := cumulativeWeight (extendWeights w) (v.1.val + 1)
+  if v.2 = 0 then lower t a b else upper t a b
+
+theorem extendWeights_nonneg {n : ℕ} {w : Fin n → ℝ}
+    (hw : ∀ i, 0 ≤ w i) (i : ℕ) : 0 ≤ extendWeights w i := by
+  unfold extendWeights
+  split
+  · exact hw _
+  · exact le_rfl
+
+theorem prismWeight_nonneg {n : ℕ} {w : Fin n → ℝ} (hw : ∀ i, 0 ≤ w i)
+    (t : ℝ) (v : Fin n × Fin 2) : 0 ≤ prismWeight w t v := by
+  have h := cumulativeWeight_mono (extendWeights_nonneg hw) (Nat.le_succ v.1.val)
+  unfold prismWeight
+  split
+  · exact lower_nonneg h
+  · exact upper_nonneg h
+
+theorem sum_prismWeight_row {n : ℕ} (w : Fin n → ℝ) (t : ℝ) (i : Fin n) :
+    ∑ j : Fin 2, prismWeight w t (i, j) = w i := by
+  rw [Fin.sum_univ_two]
+  simpa [prismWeight, extendWeights, i.isLt] using split_mass (extendWeights w) t i.val
+
+def prismWeights {n : ℕ} (x : stdSimplex ℝ (Fin n) × unitInterval) :
+    stdSimplex ℝ (Fin n × Fin 2) :=
+  ⟨prismWeight x.1.val x.2.val, fun v => prismWeight_nonneg x.1.property.1 _ v, by
+    rw [Fintype.sum_prod_type]
+    simp only [sum_prismWeight_row]
+    exact x.1.property.2⟩
+
+theorem continuous_prismWeights (n : ℕ) :
+    Continuous (prismWeights (n := n)) := by
+  apply Continuous.subtype_mk
+  apply continuous_pi
+  intro v
+  have hg (i : ℕ) :
+      Continuous (fun x : stdSimplex ℝ (Fin n) × unitInterval => extendWeights x.1.val i) := by
+    by_cases h : i < n
+    · simp only [extendWeights, dif_pos h]
+      exact
+        (continuous_apply (⟨i, h⟩ : Fin n)).comp (continuous_subtype_val.comp continuous_fst)
+    · simp [extendWeights, h, continuous_const]
+  have hc (i : ℕ) :
+      Continuous (fun x : stdSimplex ℝ (Fin n) × unitInterval =>
+        cumulativeWeight (extendWeights x.1.val) i) :=
+    continuous_finsetSum _ (fun j _ => hg j)
+  have ht : Continuous (fun x : stdSimplex ℝ (Fin n) × unitInterval => x.2.val) :=
+    continuous_subtype_val.comp continuous_snd
+  change Continuous (fun x : stdSimplex ℝ (Fin n) × unitInterval => prismWeight x.1.val x.2.val v)
+  by_cases hv : v.2 = 0
+  · simpa [prismWeight, hv, Function.comp_def] using
+      continuous_lower.comp (ht.prodMk ((hc v.1.val).prodMk (hc (v.1.val + 1))))
+  · simpa [prismWeight, hv, Function.comp_def] using
+      continuous_upper.comp (ht.prodMk ((hc v.1.val).prodMk (hc (v.1.val + 1))))
+
+theorem prismWeight_chain {n : ℕ} {w : Fin n → ℝ} (hw : ∀ i, 0 ≤ w i)
+    {t : ℝ} {a b : Fin n × Fin 2} (ha : prismWeight w t a ≠ 0) (hb : prismWeight w t b ≠ 0) :
+    a ≤ b ∨ b ≤ a := by
+  have ordered (a b : Fin n × Fin 2) (hab : a.1 ≤ b.1)
+      (ha : prismWeight w t a ≠ 0) (hb : prismWeight w t b ≠ 0) : a ≤ b ∨ b ≤ a := by
+    by_cases h : a.2 ≤ b.2
+    · exact Or.inl ⟨hab, h⟩
+    by_cases he : a.1 = b.1
+    · exact Or.inr ⟨he.ge, le_of_not_ge h⟩
+    have hlt : a.1.val < b.1.val := lt_of_le_of_ne hab (fun hv => he (Fin.ext hv))
+    have ha1 : a.2 ≠ 0 := by intro h0; exact h (h0 ▸ Fin.zero_le _)
+    have hb0 : b.2 = 0 := by
+      have hh : b.2.val < a.2.val := lt_of_not_ge h
+      exact Fin.ext (by omega)
+    have hs := split_support (extendWeights_nonneg hw) hlt (t := t)
+    rcases hs with hs | hs
+    · exact (ha (by simp [prismWeight, ha1, hs])).elim
+    · exact (hb (by simp [prismWeight, hb0, hs])).elim
+  rcases le_total a.1 b.1 with h | h
+  · exact ordered a b h ha hb
+  · exact (ordered b a h hb ha).symm
+
 end AlgebraicSimplex.Prism
