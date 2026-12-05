@@ -1241,32 +1241,38 @@ theorem quartic_zero_iff_primePower_tests (n : ℕ) (hn : 7 ≤ n) (ho : Odd n) 
   · rintro ⟨h3, hpower⟩
     exact quartic_zero_of_local_tests n hn ho (prime_tests_of_primePower_tests n hn ho h3 hpower) hpower
 
+/-- The nonzero residue terms are units modulo every power of the prime. -/
+private theorem prime_pow_test_mod_totient (p a k : ℕ) [Fact p.Prime] (hk : k ≠ 0) :
+    (p : ℤ) ^ a ∣ rangeMoment ℤ p k ↔
+      (p : ℤ) ^ a ∣ powerSum ℤ p (k % (p ^ a).totient) := by
+  let R := ZMod (p ^ a)
+  have hp : p.Prime := Fact.out
+  have he (i : ℕ) (hi : i ∈ Ico 1 p) :
+      (i : R) ^ k = (i : R) ^ (k % (p ^ a).totient) := by
+    have hndvd : ¬ p ∣ i := fun h =>
+      (not_lt_of_ge (Nat.le_of_dvd (mem_Ico.mp hi).1 h)) (mem_Ico.mp hi).2
+    have hcop : i.Coprime p := (hp.coprime_iff_not_dvd.mpr hndvd).symm
+    obtain ⟨u, hu⟩ : IsUnit (i : R) :=
+      (ZMod.isUnit_iff_coprime _ _).mpr (hcop.pow_right a)
+    have hpow := congrArg Units.val (ZMod.pow_totient u)
+    change (↑u : R) ^ (p ^ a).totient = 1 at hpow
+    rw [hu] at hpow
+    conv_lhs => rw [← Nat.mod_add_div k (p ^ a).totient, pow_add, pow_mul,
+      hpow, one_pow, mul_one]
+  rw [← powerSum_eq_rangeMoment hp.pos hk]
+  simp only [← Nat.cast_pow, ← ZMod.intCast_zmod_eq_zero_iff_dvd]
+  change Int.castRingHom R (powerSum ℤ p k) = 0 ↔
+    Int.castRingHom R (powerSum ℤ p (k % (p ^ a).totient)) = 0
+  simp only [powerSum, map_sum, map_pow, map_natCast]
+  rw [sum_congr rfl he]
+
 /-- The prime-cube test only needs the exponent modulo the totient
 of p³. The zero residue may be removed because the original exponent
 is positive. -/
 theorem prime_cube_test_mod_totient (p k : ℕ) [Fact p.Prime] (hk : k ≠ 0) :
     (p : ℤ) ^ 3 ∣ rangeMoment ℤ p k ↔
-      (p : ℤ) ^ 3 ∣ powerSum ℤ p (k % (p ^ 3).totient) := by
-  let R := ZMod (p ^ 3)
-  have hp : p.Prime := Fact.out
-  have he (i : ℕ) (hi : i ∈ Ico 1 p) :
-      (i : R) ^ k = (i : R) ^ (k % (p ^ 3).totient) := by
-    have hndvd : ¬ p ∣ i := fun h =>
-      (not_lt_of_ge (Nat.le_of_dvd (mem_Ico.mp hi).1 h)) (mem_Ico.mp hi).2
-    have hcop : i.Coprime p := (hp.coprime_iff_not_dvd.mpr hndvd).symm
-    obtain ⟨u, hu⟩ : IsUnit (i : R) :=
-      (ZMod.isUnit_iff_coprime _ _).mpr (hcop.pow_right 3)
-    have hpow := congrArg Units.val (ZMod.pow_totient u)
-    change (↑u : R) ^ (p ^ 3).totient = 1 at hpow
-    rw [hu] at hpow
-    conv_lhs => rw [← Nat.mod_add_div k (p ^ 3).totient, pow_add, pow_mul,
-      hpow, one_pow, mul_one]
-  rw [← powerSum_eq_rangeMoment hp.pos hk]
-  simp only [← Nat.cast_pow, ← ZMod.intCast_zmod_eq_zero_iff_dvd]
-  change Int.castRingHom R (powerSum ℤ p k) = 0 ↔
-    Int.castRingHom R (powerSum ℤ p (k % (p ^ 3).totient)) = 0
-  simp only [powerSum, map_sum, map_pow, map_natCast]
-  rw [sum_congr rfl he]
+      (p : ℤ) ^ 3 ∣ powerSum ℤ p (k % (p ^ 3).totient) :=
+  prime_pow_test_mod_totient p 3 k hk
 
 /-- For a squarefree divisor, the p factor of the alignment modulus
 is automatic. Only the residue modulo p−1 needs to be tested. -/
@@ -1460,5 +1466,43 @@ theorem prime_cube_moment_add_short_period_mul (p k j : ℕ) [Fact p.Prime]
         prime_square_dvd_moment_add_period p k (j * p) hp hk hkp hdiv hd
     rw [Nat.succ_mul, ← Nat.add_assoc]
     exact (prime_cube_moment_add_short_period p e hp (by dsimp [e]; omega) hep hepred he).trans ih
+
+/-- Once the square test passes, the cube test can use the least exponent
+representative modulo p(p−1), provided that representative is at least two. -/
+theorem prime_cube_test_mod_short_period (p k : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hr : 2 ≤ k % (p * (p - 1))) (hkp : ¬ p ∣ k)
+    (hdiv : ¬ p - 1 ∣ k) (hd : (p : ℤ) ^ 2 ∣ rangeMoment ℤ p k) :
+    (p : ℤ) ^ 3 ∣ rangeMoment ℤ p k ↔
+      (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (k % (p * (p - 1))) := by
+  let m := p * (p - 1)
+  let r := k % m
+  have hp' : Nat.Prime p := Fact.out
+  have hmk : r + k / m * m = k := by
+    simpa only [Nat.mul_comm (k / m) m] using Nat.mod_add_div k m
+  have hrp : ¬ p ∣ r := by
+    intro h
+    apply hkp
+    rw [← hmk]
+    exact Nat.dvd_add h (dvd_mul_of_dvd_right (dvd_mul_right p _) _)
+  have hrpred : ¬ p - 1 ∣ r := by
+    intro h
+    apply hdiv
+    rw [← hmk]
+    exact Nat.dvd_add h (dvd_mul_of_dvd_right (dvd_mul_left (p - 1) _) _)
+  have htot : (p ^ 2).totient = m := by
+    rw [show (2 : ℕ) = 1 + 1 by decide, Nat.totient_prime_pow_succ hp' 1, pow_one]
+  have hk : k ≠ 0 := by
+    intro h
+    simp [h] at hr
+  change 2 ≤ r at hr
+  have hds := (prime_pow_test_mod_totient p 2 k hk).mp hd
+  rw [htot, powerSum_eq_rangeMoment hp'.pos (show r ≠ 0 by omega)] at hds
+  have he := prime_cube_moment_add_short_period_mul p r (k / m) hp hr hrp hrpred hds
+  change rangeMoment (ZMod (p ^ 3)) p (r + k / m * m) = _ at he
+  rw [hmk] at he
+  simp only [← Nat.cast_pow, ← ZMod.intCast_zmod_eq_zero_iff_dvd]
+  change Int.castRingHom (ZMod (p ^ 3)) (rangeMoment ℤ p k) = 0 ↔
+    Int.castRingHom (ZMod (p ^ 3)) (rangeMoment ℤ p r) = 0
+  rw [map_rangeMoment, map_rangeMoment, he]
 
 end OMA.A284760

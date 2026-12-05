@@ -145,7 +145,10 @@ k ≥ 2 with p ∤ k and p−1 ∤ k, Lean checks that passing the prime-square
 test implies the same divisibility at every forward shift by p−1.
 Expanding a unit's p-th power modulo p³ then shows that the full moment
 residue modulo p³ stays constant under every forward shift by p(p−1).
-The short-period theorem uses only the three standard axioms.
+The totient formula for p² transfers the square test to the least
+representative modulo p(p−1). If that representative is at least two,
+Lean verifies the cube test is equivalent at the original and reduced
+exponents. The axiom audit passes with only the three standard axioms.
 
 The obstruction at 3 and the exact prime-power cube test now check.
 The stock checker accepted the [local-tests reduction](reductions/oeis-a284760.R2.H2.R1.H1.R1.lean)
