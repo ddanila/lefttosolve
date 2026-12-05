@@ -495,8 +495,14 @@ checks that an indecomposable in a product category is supported in
 exactly one factor. It transfers the classification to the witness
 and checks the full nonzero-morphism relation. A morphism can be
 nonzero exactly when both labels have the same block and the target
-position is the source position or its successor. The next step is
-to translate the transported shift and cone constraints to these labels.
+position is the source position or its successor. [TransportShift.lean](problems/mo-314570/TransportShift.lean)
+checks that an ordinary autoequivalence permutes the lines and
+translates their labels. Every nonzero witness object has a standard
+line retract. The checked support argument therefore forces
+translation by one or three once cone exactness gives the two allowed
+positions. The remaining input is the Hom exactness calculation,
+including that a nonzero successor map generates its Hom group
+under precomposition by source endomorphisms.
 
 ## Dropped leads
 

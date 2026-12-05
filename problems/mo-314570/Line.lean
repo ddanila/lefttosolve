@@ -5,6 +5,46 @@ namespace MO314570
 /-- The nonzero Hom relation on one line of indecomposable objects. -/
 def LineHom (a b : ℤ) : Prop := b = a ∨ b = a + 1
 
+/-- The nonzero Hom relation on two disjoint directed lines. -/
+def TwoLineHom (a b : Bool × ℤ) : Prop := a.1 = b.1 ∧ LineHom a.2 b.2
+
+/-- An injective map preserving the two-line graph acts by a permutation
+of the blocks and translates each block by a constant. -/
+theorem twoLineHom_preserving_translation (F : Bool × ℤ → Bool × ℤ)
+    (hF : Function.Injective F)
+    (hmap : ∀ a b, TwoLineHom a b → TwoLineHom (F a) (F b)) :
+    ∃ (π : Equiv.Perm Bool) (t : Bool → ℤ), ∀ b z, F (b, z) = (π b, z + t b) := by
+  have step (b : Bool) (z : ℤ) : F (b, z + 1) = ((F (b, z)).1, (F (b, z)).2 + 1) := by
+    obtain ⟨hb, hp | hp⟩ := hmap (b, z) (b, z + 1) ⟨rfl, Or.inr rfl⟩
+    · have h := hF (Prod.ext hb.symm hp)
+      have := congrArg Prod.snd h
+      dsimp at this
+      omega
+    · exact Prod.ext hb.symm hp
+  let π (b : Bool) := (F (b, 0)).1
+  let t (b : Bool) := (F (b, 0)).2
+  have h (b : Bool) (z : ℤ) : F (b, z) = (π b, z + t b) := by
+    induction z using Int.induction_on with
+    | zero => exact Prod.ext rfl (zero_add _).symm
+    | succ z hz =>
+      rw [step, hz]
+      exact Prod.ext rfl (by dsimp; omega)
+    | pred z hz =>
+      have hs := step b (-(z : ℤ) - 1)
+      have he : -(z : ℤ) - 1 + 1 = -(z : ℤ) := by omega
+      rw [he, hz] at hs
+      exact Prod.ext (congrArg Prod.fst hs).symm (by
+        have hn := congrArg Prod.snd hs
+        dsimp at hn
+        omega)
+  have hi : Function.Injective π := by
+    intro b c hc
+    have H := hF (show F (b, 0) = F (c, t b - t c) from by
+      rw [h, h]
+      exact Prod.ext hc (by dsimp; omega))
+    exact congrArg Prod.fst H
+  exact ⟨Equiv.ofBijective π ⟨hi, Finite.surjective_of_injective hi⟩, t, h⟩
+
 /-- A basic projective generator occupies two consecutive positions on a line
 whose shift translates by three positions. -/
 theorem generator_support_pair (S : Set ℤ)

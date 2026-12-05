@@ -523,18 +523,17 @@ noncomputable def derivedCohomologyIso [HasDerivedCategory C]
     DerivedCategory.Q.obj K ≅ DerivedCategory.Q.obj (zeroDifferentialComplex (fun n => K.homology n)) :=
   derivedCohomologyStalkIso K hres ≪≫ DerivedCategory.Q.mapIso (coproductStalkIso (fun n => K.homology n))
 
-/-- If every nonzero module has a nonzero standard summand, each
-indecomposable of the derived category is a stalk of a standard object. -/
-theorem derivedIndecomposable_isStalk [HasDerivedCategory C]
+/-- Split off a standard stalk from a nonzero object in the derived category. -/
+theorem derived_exists_stalk_summand [HasDerivedCategory C]
     [HasColimitsOfShape (Discrete ℤ) C]
     [PreservesFiniteLimits (colim : (Discrete ℤ ⥤ C) ⥤ C)]
     (hres : ∀ A : C, ∃ (P₀ P₁ : C) (i : P₁ ⟶ P₀) (p : P₀ ⟶ A) (h : i ≫ p = 0),
       Projective P₀ ∧ Projective P₁ ∧ (ShortComplex.mk i p h).ShortExact)
-    {I : Type*} (S : I → C) (hS : ∀ i, ¬IsZero (S i))
+    {I : Type*} (S : I → C)
     (hdecomp : ∀ A : C, ¬IsZero A → ∃ i T, Nonempty (A ≅ S i ⊞ T))
-    (X : DerivedCategory C) (hX : Indecomposable X) :
-    ∃ (n : ℤ) (i : I), Nonempty (X ≅ DerivedCategory.Q.obj
-      ((HomologicalComplex.single C (ComplexShape.up ℤ) n).obj (S i))) := by
+    (X : DerivedCategory C) (hX : ¬IsZero X) :
+    ∃ (n : ℤ) (i : I) (M : DerivedCategory C), Nonempty (X ≅ DerivedCategory.Q.obj
+      ((HomologicalComplex.single C (ComplexShape.up ℤ) n).obj (S i)) ⊞ M) := by
   classical
   let Q : CochainComplex C ℤ ⥤ DerivedCategory C := DerivedCategory.Q
   let K := Q.objPreimage X
@@ -547,7 +546,7 @@ theorem derivedIndecomposable_isStalk [HasDerivedCategory C]
       apply (IsZero.iff_id_eq_zero _).mpr
       ext n
       exact (IsZero.iff_id_eq_zero _).mp (h n)
-    exact hX.1 ((Q.map_isZero hz).of_iso e)
+    exact hX ((Q.map_isZero hz).of_iso e)
   obtain ⟨n, hn⟩ := hn
   obtain ⟨i, T, ⟨t⟩⟩ := hdecomp _ hn
   let L := (HomologicalComplex.single C (ComplexShape.up ℤ) n).obj (S i)
@@ -559,10 +558,26 @@ theorem derivedIndecomposable_isStalk [HasDerivedCategory C]
   let e' : X ≅ Q.obj L ⊞ Q.obj M :=
     e ≪≫ Q.mapIso (zeroDifferentialSplitStalk A n t) ≪≫
       biprod.uniqueUpToIso _ _ (isBinaryBilimitOfTotal b hb)
-  have hL : ¬IsZero (Q.obj L) := by
+  exact ⟨n, i, Q.obj M, ⟨e'⟩⟩
+
+/-- If every nonzero module has a nonzero standard summand, each
+indecomposable of the derived category is a stalk of a standard object. -/
+theorem derivedIndecomposable_isStalk [HasDerivedCategory C]
+    [HasColimitsOfShape (Discrete ℤ) C]
+    [PreservesFiniteLimits (colim : (Discrete ℤ ⥤ C) ⥤ C)]
+    (hres : ∀ A : C, ∃ (P₀ P₁ : C) (i : P₁ ⟶ P₀) (p : P₀ ⟶ A) (h : i ≫ p = 0),
+      Projective P₀ ∧ Projective P₁ ∧ (ShortComplex.mk i p h).ShortExact)
+    {I : Type*} (S : I → C) (hS : ∀ i, ¬IsZero (S i))
+    (hdecomp : ∀ A : C, ¬IsZero A → ∃ i T, Nonempty (A ≅ S i ⊞ T))
+    (X : DerivedCategory C) (hX : Indecomposable X) :
+    ∃ (n : ℤ) (i : I), Nonempty (X ≅ DerivedCategory.Q.obj
+      ((HomologicalComplex.single C (ComplexShape.up ℤ) n).obj (S i))) := by
+  obtain ⟨n, i, M, ⟨e'⟩⟩ := derived_exists_stalk_summand hres S hdecomp X hX.1
+  let L := (HomologicalComplex.single C (ComplexShape.up ℤ) n).obj (S i)
+  have hL : ¬IsZero (DerivedCategory.Q.obj L) := by
     intro hz
     let H := DerivedCategory.homologyFunctor C n
-    have eH : H.obj (Q.obj L) ≅ S i :=
+    have eH : H.obj (DerivedCategory.Q.obj L) ≅ S i :=
       (DerivedCategory.homologyFunctorFactors C n).app L ≪≫
         HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) n (S i)
     exact hS i ((H.map_isZero hz).of_iso eH.symm)
