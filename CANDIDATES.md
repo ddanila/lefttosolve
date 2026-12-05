@@ -362,6 +362,13 @@ For c = 23 and p = 11 the modulus is 506. Lean checked s = 1 and
 L = 22 and excluded every input 23·11^a with a ≥ 1 using only the
 cofactor checks and the landed Kummer proof.
 
+For prime p the earliest power cycle starts at b = v_p(M). After
+that prefix, the positive periods are exactly the L with
+p^L ≡ 1 modulo M/p^b, so φ(M/p^b) supplies a certified period.
+When p does not divide the cofactor, Lean computes b as the maximum
+of v_p(q−1) over prime divisors q of the cofactor. For c = 23 and
+p = 11 this gives b = 1 and φ(506/11) = 22.
+
 [DominantPrimePower.lean](problems/a284760/DominantPrimePower.lean)
 combines the periodic cofactor test and the exact local moment at p
 into an equivalence for c·p^a with p > c ≥ 7 and a ≥ 1. The exponent

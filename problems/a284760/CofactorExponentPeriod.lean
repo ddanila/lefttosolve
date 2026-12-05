@@ -2,6 +2,7 @@ import PrimePowerMomentEvaluator
 import Mathlib.NumberTheory.PowModTotient
 import Mathlib.Data.Nat.GCD.BigOperators
 import Mathlib.Data.Fintype.Pigeonhole
+import Mathlib.Algebra.GCDMonoid.FinsetLemmas
 
 namespace OMA.A284760
 
@@ -114,12 +115,31 @@ the cofactor test without constructing the full power p^a. -/
 def cofactorLocalModulus (c : ℕ) : ℕ :=
   c.primeFactors.lcm fun q => primePowerTotient q (2 * c.factorization q)
 
-private theorem cofactorLocalModulus_ne_zero (c : ℕ) : cofactorLocalModulus c ≠ 0 := by
-  apply Finset.lcm_ne_zero_iff.mpr
-  intro q hq
+private theorem cofactorLocalFactor_ne_zero {c q : ℕ} (hq : q ∈ c.primeFactors) :
+    primePowerTotient q (2 * c.factorization q) ≠ 0 := by
   have hprime := (Nat.mem_primeFactors.mp hq).1
   rw [primePowerTotient_eq _ _ hprime]
   exact (Nat.totient_pos.mpr (pow_pos hprime.pos _)).ne'
+
+private theorem cofactorLocalModulus_ne_zero (c : ℕ) : cofactorLocalModulus c ≠ 0 :=
+  Finset.lcm_ne_zero_iff.mpr fun _ hq => cofactorLocalFactor_ne_zero hq
+
+/-- For a prime outside the cofactor, the nonunit part comes only
+from the predecessor of a prime dividing the cofactor. -/
+theorem cofactorLocalModulus_factorization (c p : ℕ) (hp : p.Prime) (hpc : ¬ p ∣ c) :
+    (cofactorLocalModulus c).factorization p =
+      c.primeFactors.sup fun q => (q - 1).factorization p := by
+  rw [cofactorLocalModulus, Finset.factorization_lcm (fun _ hq => cofactorLocalFactor_ne_zero hq)]
+  apply Finset.sup_congr rfl
+  intro q hq
+  obtain ⟨hqprime, hqd, hc⟩ := Nat.mem_primeFactors.mp hq
+  have hv := hqprime.factorization_pos_of_dvd hc hqd
+  have hqnot : ¬ p ∣ q := fun h =>
+    hpc (((Nat.prime_dvd_prime_iff_eq hp hqprime).mp h).symm ▸ hqd)
+  have he : 2 * c.factorization q = (2 * c.factorization q - 1) + 1 := by omega
+  rw [primePowerTotient_eq _ _ hqprime, he, Nat.totient_prime_pow_succ hqprime,
+    Nat.factorization_mul (pow_ne_zero _ hqprime.ne_zero) (Nat.sub_ne_zero_of_lt hqprime.one_lt)]
+  simp [Nat.factorization_pow, Nat.factorization_eq_zero_of_not_dvd hqnot]
 
 def cofactorExponentCheck (c p a : ℕ) : Bool :=
   let M := cofactorLocalModulus c
@@ -196,6 +216,57 @@ theorem cofactorExponentCheck_cycle_exists (c p : ℕ) :
     refine ⟨j.val, i.val - j.val, by omega, by omega, ?_⟩
     rw [Nat.add_sub_of_le h.le]
     exact hmod
+
+/-- The first exponent of a power cycle modulo M is at least the
+multiplicity of p in M. The cycle length is governed by the
+part of M coprime to p. -/
+theorem cofactorPowerCycle_iff (c p start period : ℕ) (hp : p.Prime) (hperiod : 0 < period) :
+    let M := cofactorLocalModulus c
+    p ^ (start + period) ≡ p ^ start [MOD M] ↔
+      M.factorization p ≤ start ∧ p ^ period ≡ 1 [MOD ordCompl[p] M] := by
+  let M := cofactorLocalModulus c
+  let b := M.factorization p
+  let m := ordCompl[p] M
+  have hM : M ≠ 0 := cofactorLocalModulus_ne_zero c
+  have hsplit : p ^ b * m = M := Nat.ordProj_mul_ordCompl_eq_self M p
+  have hcop : p.Coprime m := Nat.coprime_ordCompl hp hM
+  change _ ≡ _ [MOD M] ↔ b ≤ start ∧ _ ≡ _ [MOD m]
+  rw [← hsplit, ← Nat.modEq_and_modEq_iff_modEq_mul (hcop.pow_left b)]
+  constructor
+  · rintro ⟨hb, hm⟩
+    have hle : p ^ start ≤ p ^ (start + period) := Nat.pow_le_pow_right hp.pos (by omega)
+    have hdiv := (Nat.modEq_iff_dvd' hle).mp hb.symm
+    rw [pow_add, ← Nat.mul_sub_one] at hdiv
+    have hup : p.Coprime (p ^ period - 1) := by
+      apply hp.coprime_iff_not_dvd.mpr
+      intro hd
+      have hpow : p ∣ p ^ period := dvd_pow_self p hperiod.ne'
+      have hone := Nat.dvd_sub hpow hd
+      rw [Nat.sub_sub_self (Nat.one_le_iff_ne_zero.mpr (pow_ne_zero _ hp.ne_zero))] at hone
+      exact hp.not_dvd_one hone
+    have hpow := (hup.pow_left b).dvd_of_dvd_mul_right hdiv
+    refine ⟨(Nat.pow_dvd_pow_iff_le_right hp.one_lt).mp hpow, ?_⟩
+    apply Nat.ModEq.cancel_left_of_coprime (hcop.pow_left start).symm
+    simpa only [pow_add, mul_one] using hm
+  · rintro ⟨hb, hm⟩
+    have hzero (a : ℕ) (ha : b ≤ a) : p ^ a ≡ 0 [MOD p ^ b] :=
+      Nat.modEq_zero_iff_dvd.mpr (pow_dvd_pow p ha)
+    refine ⟨(hzero (start + period) (by omega)).trans (hzero start hb).symm, ?_⟩
+    simpa only [pow_add, mul_one] using hm.mul_left (p ^ start)
+
+/-- Euler's theorem gives a concrete cycle starting at the least
+possible exponent for the power residues. -/
+theorem cofactorPowerCycle_totient (c p : ℕ) (hp : p.Prime) :
+    let M := cofactorLocalModulus c
+    let start := M.factorization p
+    let period := (ordCompl[p] M).totient
+    0 < period ∧ p ^ (start + period) ≡ p ^ start [MOD M] := by
+  let M := cofactorLocalModulus c
+  let period := (ordCompl[p] M).totient
+  have hM : M ≠ 0 := cofactorLocalModulus_ne_zero c
+  have hpos : 0 < period := Nat.totient_pos.mpr (Nat.ordCompl_pos p hM)
+  refine ⟨hpos, (cofactorPowerCycle_iff c p _ period hp hpos).mpr ⟨le_rfl, ?_⟩⟩
+  exact Nat.ModEq.pow_totient (Nat.coprime_ordCompl hp hM)
 
 /-- A certified shorter period can replace Euler's totient in the
 finite cofactor screen. -/
