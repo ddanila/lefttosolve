@@ -1,3 +1,6 @@
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.MeasureTheory.Function.LpSpace.Indicator
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.Analysis.Normed.Group.Bounded
 import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.Topology.ContinuousMap.Algebra
@@ -180,5 +183,135 @@ theorem eq_zero_on_real_homeomorphisms {V : Type*}
       _ = ((2 : ℝ)⁻¹ * 2) • f h := by rw [inv_mul_cancel₀ two_ne_zero]
       _ = (2 : ℝ)⁻¹ • ((2 : ℝ) • f h) := mul_smul _ _ _
       _ = 0 := by rw [hz, smul_zero]
+
+/-- Homeomorphisms in the compact-open closure of products of maps fixing open sets. -/
+def ApproximableByOpenFixed {E : Type*} [TopologicalSpace E] (h : E ≃ₜ E) : Prop :=
+  let : TopologicalSpace (E ≃ₜ E) := TopologicalSpace.induced asContinuousMap inferInstance
+  h ∈ closure {g | ∃ factors : List (E ≃ₜ E),
+    g = factors.foldr Homeomorph.trans (Homeomorph.refl E) ∧
+      ∀ a ∈ factors, ∃ U : Set E, IsOpen U ∧ U.Nonempty ∧ ∀ x ∈ U, a x = x}
+
+theorem eq_zero_of_open_fixed_approximation {E V : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [AddCommGroup V] [TopologicalSpace V] [T2Space V]
+    (f : (E ≃ₜ E) → V)
+    (hc : @Continuous _ _ (TopologicalSpace.induced asContinuousMap inferInstance) _ f)
+    (hf : ∀ a b, f (a.trans b) = f a + f b)
+    (h : E ≃ₜ E) (hh : ApproximableByOpenFixed h) : f h = 0 := by
+  let : TopologicalSpace (E ≃ₜ E) := TopologicalSpace.induced asContinuousMap inferInstance
+  apply closure_minimal ?_ (isClosed_eq hc continuous_const) hh
+  intro g hg
+  obtain ⟨factors, rfl, hfix⟩ := hg
+  exact eq_zero_of_open_fixed_factorization f hc hf factors hfix
+
+private abbrev Space (d : ℕ) := EuclideanSpace ℝ (Fin d)
+
+private def HasAdditiveQuotient (d : ℕ) (V : Type) [AddCommGroup V] [TopologicalSpace V] : Prop :=
+  ∃ f : (Space d ≃ₜ Space d) → V,
+    @Continuous _ _ (TopologicalSpace.induced asContinuousMap inferInstance) _ f ∧
+    Function.Surjective f ∧ ∀ h k, f (h.trans k) = f h + f k
+
+private theorem not_quotient_of_square_approximation {d : ℕ} {V : Type}
+    [AddCommGroup V] [Module ℝ V] [TopologicalSpace V] [T2Space V] [Nontrivial V]
+    (hs : ∀ h : Space d ≃ₜ Space d, ApproximableByOpenFixed (h.trans h)) :
+    ¬ HasAdditiveQuotient d V := by
+  rintro ⟨f, hc, hsurj, hf⟩
+  obtain ⟨v, hv⟩ := exists_ne (0 : V)
+  obtain ⟨h, rfl⟩ := hsurj v
+  have hz := eq_zero_of_open_fixed_approximation f hc hf _ (hs h)
+  rw [hf, ← two_smul ℝ] at hz
+  apply hv
+  calc
+    f h = (1 : ℝ) • f h := (one_smul ℝ _).symm
+    _ = ((2 : ℝ)⁻¹ * 2) • f h := by rw [inv_mul_cancel₀ two_ne_zero]
+    _ = (2 : ℝ)⁻¹ • ((2 : ℝ) • f h) := mul_smul _ _ _
+    _ = 0 := by rw [hz, smul_zero]
+
+theorem no_additive_quotient_dim_one {V : Type}
+    [AddCommGroup V] [Module ℝ V] [TopologicalSpace V] [T2Space V] [Nontrivial V] :
+    ¬ HasAdditiveQuotient 1 V := by
+  rintro ⟨f, hc, hsurj, hf⟩
+  let linear : Space 1 ≃ₗ[ℝ] ℝ :=
+    (WithLp.linearEquiv 2 ℝ ((i : Fin 1) → ℝ)).trans (LinearEquiv.funUnique (Fin 1) ℝ ℝ)
+  let e : ℝ ≃ₜ Space 1 := linear.toContinuousLinearEquiv.toHomeomorph.symm
+  let q (h : ℝ ≃ₜ ℝ) : Space 1 ≃ₜ Space 1 := (e.symm.trans h).trans e
+  have hq : Function.Surjective q := by
+    intro h
+    refine ⟨(e.trans h).trans e.symm, ?_⟩
+    ext x
+    simp [q]
+  have hcon :
+      @Continuous _ _ (TopologicalSpace.induced asContinuousMap inferInstance) _
+        (f ∘ q) := by
+    let : TopologicalSpace (ℝ ≃ₜ ℝ) := TopologicalSpace.induced asContinuousMap inferInstance
+    let : TopologicalSpace (Space 1 ≃ₜ Space 1) :=
+      TopologicalSpace.induced asContinuousMap inferInstance
+    have hqcont : Continuous q := by
+      apply continuous_induced_rng.2
+      change Continuous ((e.arrowCongr e) ∘ asContinuousMap (X := ℝ))
+      exact (e.arrowCongr e).continuous.comp continuous_induced_dom
+    exact hc.comp hqcont
+  have hadd (a b : ℝ ≃ₜ ℝ) : (f ∘ q) (a.trans b) = (f ∘ q) a + (f ∘ q) b := by
+    have hh : q (a.trans b) = (q a).trans (q b) := by
+      ext x
+      simp [q]
+    simp only [Function.comp_apply, hh, hf]
+  obtain ⟨v, hv⟩ := exists_ne (0 : V)
+  obtain ⟨h, rfl⟩ := hsurj v
+  obtain ⟨g, rfl⟩ := hq h
+  exact hv (eq_zero_on_real_homeomorphisms (f ∘ q) hcon hadd g)
+
+open MeasureTheory
+
+private theorem targets_of_no_quotient {d : ℕ} (hd : 0 < d)
+    (hno : ∀ (V : Type) [AddCommGroup V] [Module ℝ V] [TopologicalSpace V] [T2Space V]
+      [Nontrivial V], ¬ HasAdditiveQuotient d V) :
+    ¬ HasAdditiveQuotient d C(Space d, Space d) ∧
+    ∀ (p : ENNReal) (hp : 1 ≤ p), p < ⊤ →
+      letI : Fact (1 ≤ p) := ⟨hp⟩
+      ¬ HasAdditiveQuotient d (Lp (Space d) p (volume : Measure (Space d))) := by
+  let x : Space d := WithLp.toLp 2 (fun _ => 1)
+  have hx : x ≠ 0 := by
+    intro he
+    have hh := congrArg (fun y : Space d => y ⟨0, hd⟩) he
+    norm_num [x] at hh
+  constructor
+  · have : Nontrivial C(Space d, Space d) := by
+      refine nontrivial_of_ne (ContinuousMap.const _ x) 0 ?_
+      intro he
+      exact hx (congrArg (fun f : C(Space d, Space d) => f 0) he)
+    exact hno _
+  · intro p hp hpt
+    let : Fact (1 ≤ p) := ⟨hp⟩
+    let U : Set (Space d) := Metric.ball 0 1
+    have hU : volume U ≠ ⊤ := (measure_ball_lt_top (μ := volume)).ne
+    have hpos : 0 < volume U := Metric.measure_ball_pos volume 0 one_pos
+    let f : Lp (Space d) p (volume : Measure (Space d)) :=
+      indicatorConstLp p Metric.isOpen_ball.measurableSet hU x
+    have : Nontrivial (Lp (Space d) p (volume : Measure (Space d))) := by
+      refine nontrivial_of_ne f 0 ?_
+      apply norm_pos_iff.mp
+      rw [show f = indicatorConstLp p Metric.isOpen_ball.measurableSet hU x from rfl,
+        norm_indicatorConstLp (zero_lt_one.trans_le hp).ne' hpt.ne]
+      have hreal : 0 < volume.real U := ENNReal.toReal_pos hpos.ne' hU
+      exact mul_pos (norm_pos_iff.mpr hx) (Real.rpow_pos_of_pos hreal _)
+    exact hno _
+
+/-- The two quotient targets reduce to the same geometric approximation statement. -/
+theorem targets_of_square_approximation {d : ℕ} (hd : 0 < d)
+    (hs : ∀ h : Space d ≃ₜ Space d, ApproximableByOpenFixed (h.trans h)) :
+    ¬ HasAdditiveQuotient d C(Space d, Space d) ∧
+    ∀ (p : ENNReal) (hp : 1 ≤ p), p < ⊤ →
+      let : Fact (1 ≤ p) := ⟨hp⟩
+      ¬ HasAdditiveQuotient d (Lp (Space d) p (volume : Measure (Space d))) :=
+  targets_of_no_quotient hd (fun _ _ _ _ _ _ => not_quotient_of_square_approximation hs)
+
+/-- Both quotients in the platform statement are excluded in dimension one. -/
+theorem targets_dim_one :
+    ¬ HasAdditiveQuotient 1 C(Space 1, Space 1) ∧
+    ∀ (p : ENNReal) (hp : 1 ≤ p), p < ⊤ →
+      let : Fact (1 ≤ p) := ⟨hp⟩
+      ¬ HasAdditiveQuotient 1 (Lp (Space 1) p (volume : Measure (Space 1))) :=
+  targets_of_no_quotient one_pos (fun _ _ _ _ _ _ => no_additive_quotient_dim_one)
 
 end OMA.MO346482
