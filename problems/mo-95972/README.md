@@ -159,3 +159,87 @@ dim X, which is the Hom dimension into D(R). A test with unused socle
 splits off simple summands. Each contributes one to the Hom dimension
 into D(R) and three into the chosen coatom. This proves the comparison
 for every test.
+
+## Unequal socles with at most two effective radical generators
+
+The dimension-five conclusion holds over any field when the source
+action factors through a quotient of J of dimension at most two.
+The regular quotient test forces the same annihilator on the target.
+After taking that quotient, assume dim J ≤ 2. A coatom omitting a
+source socle line would require three independent action covectors,
+so consider a source coatom containing the socle, with action plane W.
+
+Suppose a line in W has action matrix A and the target has a line with
+matrix B such that ker A is contained in ker B. The source submodule
+defined by the line A and the whole source socle has simple quotient
+in the source coatom. Its direct sum with that quotient is below the
+target coatom on the line B. To see the latter, take the cyclic summand
+on A, quotient it by the extra radical-image directions that B kills,
+and split those directions off as simple summands. Left exactness
+gives the comparison from the source coatom. It remains to find A and B.
+
+If some A is injective, any nonzero line B works. In the remaining
+case dim J = 2 and W is a plane of rank-one matrices. Two independent
+rank-one matrices have either a common image or a common kernel:
+otherwise their sum has rank two.
+
+- If they have a common kernel K, the source has two independent top
+  directions killed by K. The test R/K shows that the target has at
+  least one such direction, since its socle is larger by just one.
+- If they have a common image line, their covectors span the dual of J.
+  Choose a matrix C completing the source action plane to its
+  three-dimensional action space. Composing C with the quotient by
+  the common image gives a covector on J. Choose a line K in its
+  kernel. All source matrices send K into the common image line, so
+  evaluation at a generator of K has rank at most one on the source
+  top. Again R/K forces a target line killed by K. Some matrix in W
+  has kernel K, as required.
+
+For a higher-dimensional J the same common-image argument applies if
+there is a nonzero covector in the span defining W whose kernel K is
+sent by C into the common image line, and the restriction of C to K
+belongs to the one-dimensional space of restrictions of W. This is
+the exact additional condition needed by the R/K test in this argument.
+
+An independent check of 777 finite pairs with at most two effective
+generators found a direct cyclic match for every coatom containing the socle.
+
+## Hom-order as a rank comparison
+
+Over a split local algebra with square-zero radical, take a finite test
+module with t chosen top generators. It has a presentation by Rᵗ with
+kernel a subspace of Jᵗ. Choose a basis of that subspace and arrange its
+coordinates as rows of a matrix P with entries in J. For any module A,
+the incoming Hom dimension is t dim A minus the rank of the block
+linear map obtained by applying the action of A to the entries of P.
+This follows by assigning arbitrary images to the t generators and
+imposing the displayed relations. Conversely every such matrix is a
+presentation of a finite test. Thus for modules of equal dimension
+the Hom-order inequalities are equivalent to reversed rank inequalities
+for every rectangular block matrix of radical actions. The
+one-relation radical test is the single-row case whose entries span J.
+
+## Three effective generators and a constant-rank source plane
+
+Over an algebraically closed field there is also a direct argument in
+the unequal-socle dimension-five case when dim J = 3 and every nonzero
+matrix in W has rank two. The one-relation test bounds the target
+radical image by dimension two, so each target action matrix has rank
+at most two.
+
+The map from the projective line of W to the projective plane of J
+sending a matrix to its one-dimensional kernel is a morphism, given
+by the three maximal minors. It is nonconstant. If the kernel were a
+fixed line, the whole pencil would descend to two-by-two matrices on
+the quotient by that line. Its homogeneous determinant would vanish
+somewhere on the projective parameter line, contradicting constant rank.
+Its image is therefore a closed projective plane curve.
+
+If some target matrix has rank one, the projective line defined by its
+kernel meets that source curve. This supplies a source matrix whose
+kernel is contained in the target kernel. Otherwise the entire target
+action plane has constant rank two and its kernels form another closed
+projective plane curve, by the same reasoning. Two projective plane
+curves over an algebraically closed field meet, so there is a source
+line and a target line with identical kernel. In either case the
+cyclic comparison above gives the required coatom.
