@@ -4747,3 +4747,45 @@ same instance can use \(\{0,3\}\) and \(\{1,2\}\) instead.
 Both have at most two forbidden ports per core, so
 the fractional split argument applies. The recorded
 layer counts and pair exposures were checked directly.
+
+### A split may leave a few neutral labels unsplit
+
+The strict split is stronger than needed for the two
+Hall tests. In either set, let \(E\) be the number of
+ports discarded as forbidden and let \(B\) be the number
+of neutral labels with all four ports in that set.
+If \(E+B\le2\), the set has a covering matching.
+Indeed \(q\) cores supply at least \(3q-E\) eligible
+incidences. If they had at most \(q-1\) neighbors,
+those neighbors could take at most \(3(q-1)+B\)
+incidences, a contradiction. Both sets can use
+this allowance independently.
+
+For fixed pair choices and core quotas, a minimum-total
+unsplit-label assignment is a min-cost flow. Each
+neutral degree-four label has four unit-capacity arcs to
+the sink with costs \(-1,0,0,1\). Adding one to the
+cost of each such label makes a load of zero or four
+cost one, and any intermediate load cost zero. Other
+labels need only zero-cost arcs. As a result, if the
+minimum total cost including those constants is at most
+\(2-\max(E_A,E_B)\), it certifies both Hall tests.
+The separate inequalities can also certify assignments
+with larger total cost when the unsplit labels are
+distributed between the sets.
+
+For the fourteen-core example above, the original
+pairs \(\{0,1\},\{2,3\}\) need no re-pairing when this
+relaxation is used. A minimum assignment has one
+unsplit label, with first-set loads \(0,2,2\) at the
+three occurrences of label 8 in the separate layers.
+The forbidden-port losses are both zero. The
+resulting matchings, written as layer-label pairs
+with layers numbered from zero, are
+`22 12 23 13 18 14 25 16 03 05 06 17 15 02`
+and
+`08 25 06 07 10 05 15 28 01 00 20 18 04 11`.
+Each covers all fourteen cores, avoids its own pair,
+and is edge-disjoint from the other. The strict-flow
+failure therefore records a limitation of that split
+criterion for the same pair choice.
