@@ -208,14 +208,13 @@ theorem not_quartic_zero_of_dvd_6263_and_37579 (n : ℕ)
     exact ex 31312 183197625 (by decide) (by decide) (by decide) (by decide)
       (by rw [hm]; exact ModularSum1412181241_31312_37579.residue) hj
 
-/-- An exponent-seven cofactor must be 1171 modulo 6262. Its first seven
-representatives above the prime floor all have an excluded prime divisor. -/
-theorem cofactor_power_lower_bound_57529_of_quartic_zero_6263 (m a : ℕ)
-    (hm : 1 < m) (ha : 2 ≤ a)
+/-- Every prime divisor of a power cofactor is at least 9001. -/
+theorem cofactor_power_minFac_ge_9001_of_quartic_zero_6263 (m a : ℕ)
+    (hm : 1 < m) (ha : 0 < a)
     (hn : 7 ≤ 6263 * m ^ a) (ho : Odd (6263 * m ^ a))
     (hz : (6263 * m ^ a) ^ 4 ∣
       ∑ i ∈ Ico 1 (6263 * m ^ a), i ^ (6263 * m ^ a - 2)) :
-    6263 * 57529 ^ 7 ≤ 6263 * m ^ a := by
+    9001 ≤ m.minFac := by
   have ha0 : a ≠ 0 := by omega
   have forbid (p : ℕ) (hp : p.Prime) (hlt : p < 9001) (hpm : p ∣ m) : False := by
     have hpow := dvd_pow_self m ha0
@@ -226,50 +225,83 @@ theorem cofactor_power_lower_bound_57529_of_quartic_zero_6263 (m a : ℕ)
       rw [pow_two]
       exact Nat.mul_dvd_mul_left _ (hpm.trans hpow)
     exact not_quartic_zero_of_6263_square_dvd _ hn ho hs hz
-  have hmlo : 9001 ≤ m := by
-    have hp := Nat.minFac_prime (by omega : m ≠ 1)
-    have hpm := Nat.minFac_dvd m
-    by_contra! h
-    exact forbid _ hp ((Nat.le_of_dvd (by omega) hpm).trans_lt h) hpm
+  by_contra! h
+  exact forbid _ (Nat.minFac_prime (by omega)) h (Nat.minFac_dvd m)
+
+/-- The exponent-seven branch fixes the base's residue. -/
+theorem cofactor_exponent_seven_residue_of_quartic_zero_6263 (m : ℕ)
+    (hn : 7 ≤ 6263 * m ^ 7) (ho : Odd (6263 * m ^ 7))
+    (hz : (6263 * m ^ 7) ^ 4 ∣
+      ∑ i ∈ Ico 1 (6263 * m ^ 7), i ^ (6263 * m ^ 7 - 2)) :
+    m % 6262 = 1171 := by
+  have hclass := quartic_zero_6263_class (6263 * m ^ 7) hn ho (dvd_mul_right _ _) hz
+  have hleft : 6263 * m ^ 7 ≡ m ^ 7 [MOD 6262] := by
+    simpa only [one_mul] using (show 6263 ≡ 1 [MOD 6262] by decide).mul_right (m ^ 7)
+  have hpow := hleft.symm.trans hclass
+  have hmod : m % 6262 = 1171 := by
+    have hres := cofactor_residue_of_quartic_zero_6263 m 7 (by decide) hn ho hz
+    have he : (m % 6262) ^ 7 % 6262 = 3289 := by
+      change m ^ 7 % 6262 = 3289 at hpow
+      rw [← Nat.pow_mod]
+      exact hpow
+    have htable : ∀ r ∈ ([445, 1067, 1171, 1655, 1779, 2181, 3175, 3289,
+        3365, 4109, 5291, 5385, 5397, 5415, 5697, 6129] : List ℕ),
+        r ^ 7 % 6262 = 3289 → r = 1171 := by decide +kernel
+    exact htable _ hres he
+  exact hmod
+
+/-- A bounded Bernoulli screen along the exponent-seven residue class
+raises the exclusion for every nontrivial perfect-power cofactor. -/
+theorem cofactor_power_lower_bound_of_6263_exponent_seven_screen (m a B : ℕ)
+    (hm : 1 < m) (ha : 2 ≤ a)
+    (hn : 7 ≤ 6263 * m ^ a) (ho : Odd (6263 * m ^ a))
+    (hz : (6263 * m ^ a) ^ 4 ∣
+      ∑ i ∈ Ico 1 (6263 * m ^ a), i ^ (6263 * m ^ a - 2))
+    (hB : B ≤ 9001 ^ 2) (hpowB : B ^ 7 ≤ 9001 ^ 11)
+    (hcert : ∀ q : ℕ, q.Prime → 9001 ≤ q → q < B → q % 6262 = 1171 →
+      ¬ (q : ℤ) ∣ (bernoulli 6260).num) :
+    6263 * B ^ 7 ≤ 6263 * m ^ a := by
+  have hmin := cofactor_power_minFac_ge_9001_of_quartic_zero_6263 m a hm (by omega) hn ho hz
+  have hmlo := hmin.trans (Nat.minFac_le (by omega : 0 < m))
   have ha7 := cofactor_exponent_ge_seven_of_quartic_zero_6263 m a ha hn ho hz
   apply Nat.mul_le_mul_left
   by_cases hseven : a = 7
   · subst a
-    have hclass := quartic_zero_6263_class (6263 * m ^ 7) hn ho (dvd_mul_right _ _) hz
-    have hleft : 6263 * m ^ 7 ≡ m ^ 7 [MOD 6262] := by
-      simpa only [one_mul] using (show 6263 ≡ 1 [MOD 6262] by decide).mul_right (m ^ 7)
-    have hpow := hleft.symm.trans hclass
-    have hmod : m % 6262 = 1171 := by
-      have hres := cofactor_residue_of_quartic_zero_6263 m 7 (by decide) hn ho hz
-      have he : (m % 6262) ^ 7 % 6262 = 3289 := by
-        change m ^ 7 % 6262 = 3289 at hpow
-        rw [← Nat.pow_mod]
-        exact hpow
-      have htable : ∀ r ∈ ([445, 1067, 1171, 1655, 1779, 2181, 3175, 3289,
-          3365, 4109, 5291, 5385, 5397, 5415, 5697, 6129] : List ℕ),
-          r ^ 7 % 6262 = 3289 → r = 1171 := by decide +kernel
-      exact htable _ hres he
-    have hmhi : 57529 ≤ m := by
-      by_contra! hlt
-      let k := m / 6262
-      have he : 1171 + 6262 * k = m := by
-        simpa [k, hmod] using Nat.mod_add_div m 6262
-      have hklo : 2 ≤ k := by omega
-      have hkhi : k ≤ 8 := by omega
-      interval_cases k
-      · exact forbid 3 (by decide) (by decide) (he ▸ (by decide : 3 ∣ 13695))
-      · exact forbid 7 (by decide) (by decide) (he ▸ (by decide : 7 ∣ 19957))
-      · exact forbid 157 (by norm_num) (by decide) (he ▸ (by decide : 157 ∣ 26219))
-      · exact forbid 3 (by decide) (by decide) (he ▸ (by decide : 3 ∣ 32481))
-      · exact forbid 17 (by decide) (by decide) (he ▸ (by decide : 17 ∣ 38743))
-      · exact forbid 5 (by decide) (by decide) (he ▸ (by decide : 5 ∣ 45005))
-      · exact forbid 3 (by decide) (by decide) (he ▸ (by decide : 3 ∣ 51267))
-    exact Nat.pow_le_pow_left hmhi _
+    apply Nat.pow_le_pow_left _ 7
+    by_contra! hlt
+    have hp : m.Prime := by
+      by_contra hnp
+      have hs := (Nat.pow_le_pow_left hmin 2).trans (Nat.minFac_sq_le_self (by omega) hnp)
+      exact (not_lt_of_ge hs) (hlt.trans_le hB)
+    let : Fact m.Prime := ⟨hp⟩
+    exact not_quartic_zero_dominant_of_bernoulli_num_not_dvd 6263 m 7
+      (by decide) (by decide) (by omega) (by decide)
+      (hcert m hp hmlo hlt (cofactor_exponent_seven_residue_of_quartic_zero_6263 m hn ho hz)) hz
   · have ha11 : 11 ≤ a := by
       have hc := cofactor_exponent_coprime_thirty_of_quartic_zero_6263 m a hn ho hz
       by_contra! h
       interval_cases a <;> first | exact hseven rfl | norm_num at hc
-    exact (by decide : 57529 ^ 7 ≤ 9001 ^ 11).trans
+    exact hpowB.trans
       ((Nat.pow_le_pow_left hmlo 11).trans (Nat.pow_le_pow_right (by omega) ha11))
+
+/-- The first seven exponent-seven bases above the prime floor are composite. -/
+theorem cofactor_power_lower_bound_57529_of_quartic_zero_6263 (m a : ℕ)
+    (hm : 1 < m) (ha : 2 ≤ a)
+    (hn : 7 ≤ 6263 * m ^ a) (ho : Odd (6263 * m ^ a))
+    (hz : (6263 * m ^ a) ^ 4 ∣
+      ∑ i ∈ Ico 1 (6263 * m ^ a), i ^ (6263 * m ^ a - 2)) :
+    6263 * 57529 ^ 7 ≤ 6263 * m ^ a := by
+  apply cofactor_power_lower_bound_of_6263_exponent_seven_screen m a 57529
+    hm ha hn ho hz (by decide) (by decide)
+  intro q hq hlo hhi hmod
+  let k := q / 6262
+  have he : 1171 + 6262 * k = q := by
+    simpa [k, hmod] using Nat.mod_add_div q 6262
+  have hklo : 2 ≤ k := by omega
+  have hkhi : k ≤ 8 := by omega
+  have hcomp : ¬ q.Prime := by
+    rw [← he]
+    interval_cases k <;> norm_num
+  exact (hcomp hq).elim
 
 end OMA.A284760

@@ -983,6 +983,12 @@ removed 65 rows before cube checks. No remaining row passed. A separate
 direct recurrence agreed at 222511, where both square and cube survivor
 counts were zero.
 
+The 225,001–230,000 extension tested 417 primes and 47,444,870
+exponent classes. Of 207 square survivors, 200 were compatible with
+6263 and 151 passed the middle-index filters. The verified gcd restriction
+removed 51 rows before cube checks. No remaining row passed. The direct
+recurrence at 227501 agreed on one square survivor and no cube survivors.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -993,10 +999,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 225023. With the cofactor scan through 2·10¹², the numerical
+screen is 230003. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-225023² = 50,635,350,529. The numerical bound for multiples of 6263 is
-6263·225023² = 317,129,200,363,127.
+230003² = 52,901,380,009. The numerical bound for multiples of 6263 is
+6263·230003² = 331,321,342,996,367.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -1011,6 +1017,10 @@ through 57528 each have an excluded prime divisor. Every other
 permitted exponent is at least eleven, so its lower bound 6263·9001¹¹
 already exceeds 6263·57529⁷. Lean verifies the resulting bound
 6263·57529⁷ = 13,061,413,732,545,520,045,201,128,796,411,830,767.
+The same Lean theorem takes a cutoff and a Bernoulli certificate for
+each prime in the exponent-seven residue class up to that cutoff.
+Below 9001², a composite base would have a prime divisor below 9001,
+so no Bernoulli check is needed for composite bases.
 
 When m is prime and exceeds 6263, the fixed-cofactor test also
 requires m to divide the numerator of B_6260. The independent
