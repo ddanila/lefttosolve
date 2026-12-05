@@ -275,6 +275,18 @@ class at 6263 and tested 15,051,039 admissible classes through 24,000.
 Of 1,337 square-test survivors, 1,278 classes at other primes passed
 compatibility with 6263. None of those passed its cube test.
 
+For a squared prime factor, Lean now verifies the exact test modulo
+p⁶ as a six-term binomial expansion in prime-length moments. For even
+k ≥ 6 and p ≥ 7, the first correction is
+`6 S_k(p²) ≡ 6p S_k(p) + k(k−1)p³(p²−1)S_(k−2)(p) (mod p⁵)`.
+Both the exact and shortened tests pass the axiom audit. Direct
+power sums reproduced the shortened formula in 144 cases. For the
+surviving 6263 class, imposing k ≡ −3 mod 6263² gives least
+representative 129011580838 modulo 6263²·6262. Its scaled residue
+modulo 6263⁵ is 4847·6263⁴, and two forward shifts by that modulus
+give the same result. A general proof that this shift preserves the
+correction is still needed for an exclusion at a squared 6263 factor.
+
 For a faster check of all exponent classes at a fixed p, take a primitive
 root g mod p and let ω = g^(2p) mod p². Enumerate x = g^i mod p for
 0 ≤ i < (p−1)/2 and pair x with p−x. The values x^(2p) and
