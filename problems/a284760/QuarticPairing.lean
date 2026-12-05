@@ -2065,22 +2065,30 @@ theorem prime_square_dvd_moment_iff_bernoulli_num (q k : ℕ) [Fact q.Prime]
     rw [he]
     exact v.map_add_lt h hqr
 
+/-- A prime larger than its odd cofactor must divide the numerator of
+the Bernoulli number indexed by the cofactor minus three. -/
+theorem cofactor_bernoulli_num_dvd_of_quartic_zero (c q : ℕ) (hc : Odd c) (hq : q.Prime)
+    (hcq : c < q) (h5 : 5 ≤ c)
+    (hd : (c * q) ^ 4 ∣ ∑ i ∈ Ico 1 (c * q), i ^ (c * q - 2)) :
+    (q : ℤ) ∣ (bernoulli (c - 3)).num := by
+  let : Fact q.Prime := ⟨hq⟩
+  have ho := hc.mul (hq.odd_of_ne_two (by omega))
+  have hn : 1 < c * q := by
+    have hh := Nat.mul_le_mul h5 (show 5 ≤ q by omega)
+    omega
+  have hcube := ((prime_obstructions_of_quartic_zero (c * q) hn ho hd).2
+    q hq (dvd_mul_left q c)).2
+  have hsq := (pow_dvd_pow (q : ℤ) (by decide : 2 ≤ 3)).trans hcube
+  exact (prime_square_dvd_moment_iff_bernoulli_num q (c - 3) (by omega) (by omega)).mp
+    ((semiprime_large_factor_square_test c q h5 hcq).mp hsq)
+
 /-- A semiprime with quartic vanishing has larger factor q dividing
 the numerator of the fixed Bernoulli number B_(p−3). -/
 theorem semiprime_bernoulli_num_dvd_of_quartic_zero (p q : ℕ) (hp : p.Prime) (hq : q.Prime)
     (hpq : p < q) (h5 : 5 ≤ p)
     (hd : (p * q) ^ 4 ∣ ∑ i ∈ Ico 1 (p * q), i ^ (p * q - 2)) :
-    (q : ℤ) ∣ (bernoulli (p - 3)).num := by
-  let : Fact q.Prime := ⟨hq⟩
-  have ho := (hp.odd_of_ne_two (by omega)).mul (hq.odd_of_ne_two (by omega))
-  have hn : 1 < p * q := by
-    have hh := Nat.mul_le_mul h5 (show 5 ≤ q by omega)
-    omega
-  have hcube := ((prime_obstructions_of_quartic_zero (p * q) hn ho hd).2
-    q hq (dvd_mul_left q p)).2
-  have hsq := (pow_dvd_pow (q : ℤ) (by decide : 2 ≤ 3)).trans hcube
-  exact (prime_square_dvd_moment_iff_bernoulli_num q (p - 3) (by omega) (by omega)).mp
-    ((semiprime_large_factor_square_test p q h5 hpq).mp hsq)
+    (q : ℤ) ∣ (bernoulli (p - 3)).num :=
+  cofactor_bernoulli_num_dvd_of_quartic_zero p q (hp.odd_of_ne_two (by omega)) hq hpq h5 hd
 
 private theorem bernoulli_even_ne_zero (j : ℕ) (hj : 0 < j) : bernoulli (2 * j) ≠ 0 := by
   intro hb
@@ -2114,19 +2122,54 @@ private theorem bernoulli_even_ne_zero (j : ℕ) (hj : 0 < j) : bernoulli (2 * j
   have hd := Rat.padicValuation_le_one_iff.mp hval
   norm_num at hd
 
+private theorem cofactor_bernoulli_num_natAbs_pos (c : ℕ) (hc : Odd c) (h5 : 5 ≤ c) :
+    0 < (bernoulli (c - 3)).num.natAbs := by
+  rw [Int.natAbs_pos, Rat.num_ne_zero]
+  obtain ⟨j, hj⟩ := hc
+  have he : c - 3 = 2 * (j - 1) := by omega
+  rw [he]
+  exact bernoulli_even_ne_zero (j - 1) (by omega)
+
 /-- For fixed smaller prime p, only finitely many larger primes can
 pass the quartic test. This bound is in terms of B_(p−3). -/
 theorem semiprime_larger_factor_le_bernoulli_num (p q : ℕ) (hp : p.Prime) (hq : q.Prime)
     (hpq : p < q) (h5 : 5 ≤ p)
     (hd : (p * q) ^ 4 ∣ ∑ i ∈ Ico 1 (p * q), i ^ (p * q - 2)) :
-    q ≤ (bernoulli (p - 3)).num.natAbs := by
-  have hnum := semiprime_bernoulli_num_dvd_of_quartic_zero p q hp hq hpq h5 hd
-  apply Nat.le_of_dvd _ (Int.natCast_dvd.mp hnum)
-  rw [Int.natAbs_pos, Rat.num_ne_zero]
-  obtain ⟨j, hj⟩ := hp.odd_of_ne_two (by omega)
-  have he : p - 3 = 2 * (j - 1) := by omega
-  rw [he]
-  exact bernoulli_even_ne_zero (j - 1) (by omega)
+    q ≤ (bernoulli (p - 3)).num.natAbs :=
+  Nat.le_of_dvd (cofactor_bernoulli_num_natAbs_pos p (hp.odd_of_ne_two (by omega)) h5)
+    (Int.natCast_dvd.mp (semiprime_bernoulli_num_dvd_of_quartic_zero p q hp hq hpq h5 hd))
+
+/-- A fixed odd cofactor gives an explicit finite candidate set:
+the primes through c and the prime factors of the Bernoulli numerator. -/
+theorem prime_mem_cofactor_candidates (c q : ℕ) (hc : Odd c) (hq : q.Prime) (h5 : 5 ≤ c)
+    (hd : (c * q) ^ 4 ∣ ∑ i ∈ Ico 1 (c * q), i ^ (c * q - 2)) :
+    q ∈ ((range (c + 1)).filter Nat.Prime ∪ (bernoulli (c - 3)).num.natAbs.primeFactors) := by
+  apply mem_union.mpr
+  by_cases h : q ≤ c
+  · exact Or.inl (mem_filter.mpr ⟨mem_range.mpr (by omega), hq⟩)
+  · have hnum := cofactor_bernoulli_num_dvd_of_quartic_zero c q hc hq (lt_of_not_ge h) h5 hd
+    exact Or.inr (hq.mem_primeFactors (Int.natCast_dvd.mp hnum)
+      (Nat.ne_of_gt (cofactor_bernoulli_num_natAbs_pos c hc h5)))
+
+/-- A fixed odd cofactor gives a finite bound on the adjoining prime. -/
+theorem prime_le_cofactor_bernoulli_bound (c q : ℕ) (hc : Odd c) (hq : q.Prime) (h5 : 5 ≤ c)
+    (hd : (c * q) ^ 4 ∣ ∑ i ∈ Ico 1 (c * q), i ^ (c * q - 2)) :
+    q ≤ max c (bernoulli (c - 3)).num.natAbs := by
+  by_cases h : q ≤ c
+  · exact h.trans (le_max_left _ _)
+  · have hnum := cofactor_bernoulli_num_dvd_of_quartic_zero c q hc hq (lt_of_not_ge h) h5 hd
+    exact (Nat.le_of_dvd (cofactor_bernoulli_num_natAbs_pos c hc h5)
+      (Int.natCast_dvd.mp hnum)).trans (le_max_right _ _)
+
+/-- Fixing the first two odd prime factors gives a finite bound on the
+third prime in the quartic test. -/
+theorem three_prime_largest_factor_le_bernoulli_bound (p q r : ℕ)
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (h3p : 3 ≤ p) (h3q : 3 ≤ q)
+    (hd : (p * q * r) ^ 4 ∣ ∑ i ∈ Ico 1 (p * q * r), i ^ (p * q * r - 2)) :
+    r ≤ max (p * q) (bernoulli (p * q - 3)).num.natAbs := by
+  apply prime_le_cofactor_bernoulli_bound (p * q) r
+    ((hp.odd_of_ne_two (by omega)).mul (hq.odd_of_ne_two (by omega))) hr _ hd
+  exact (by decide : 5 ≤ 3 * 3).trans (Nat.mul_le_mul h3p h3q)
 
 private theorem not_quartic_zero_of_cube_certificate (n p : ℕ) [Fact p.Prime]
     (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)

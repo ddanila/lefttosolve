@@ -206,6 +206,13 @@ B_(p−3). Lean also verifies that this numerator is nonzero and gives
 its absolute value as a finite upper bound on q. All these results use
 only the three standard axioms.
 
+The same argument now allows any fixed odd cofactor c ≥ 5.
+For n = c*q, the admissible primes q lie in the finite union of the
+primes through c and the prime factors of the numerator of B_(c−3).
+In particular, fixing the first two odd prime factors p and q bounds
+the third prime by the maximum of p*q and the absolute numerator of
+B_(p*q−3).
+
 For a semiprime n = 6263q with q > 6263 prime, the condition at 6263
 forces q ≡ 3289 mod 6262 in the numerical screen. At q the checked
 Bernoulli condition requires divisibility of the numerator of B_6260.
