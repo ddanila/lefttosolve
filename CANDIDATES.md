@@ -682,11 +682,11 @@ that its surviving cube class is empty.
 checks a packed inverse modulo the product of several candidate primes.
 Reducing that identity modulo each prime recovers the corresponding
 Bernoulli coefficient. One coprimality check rules out numerator
-divisibility at every prime in the group. Seventeen generated certificates checked 643 prime cofactors
+divisibility at every prime in the group. Eighteen generated certificates checked 707 prime cofactors
 at degree 6260. [Factor6263Batch.lean](problems/a284760/Factor6263Batch.lean)
 checks that these are all remaining primes in the class before
-35,734,261 and advances the formal multiple-of-6263 cutoff to
-6263·35,734,261 = 223,803,676,643. The larger certificates used separate data and
+39,046,859 and advances the formal multiple-of-6263 cutoff to
+6263·39,046,859 = 244,550,477,917. The larger certificates used separate data and
 replay modules, with every source below 512 KiB. The twenty-four-prime
 batch's whole product check exceeded the memory cap. All thirteen
 product windows of up to 512 digits passed separately and combined.
@@ -706,7 +706,7 @@ windows up to B², where an odd composite quartic zero divisible
 by 6263 must still have a prime cofactor. Lean replayed the latest
 window with B = 8209. This permits certificates as far as
 8209² = 67,387,681 in the cofactor while the currently checked
-window ends at 35,734,261.
+window ends at 39,046,859.
 
 
 The affine window certificate verifies both sides of cofactor coverage.
