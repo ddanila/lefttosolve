@@ -5099,3 +5099,50 @@ neutral subset has deficiency
 full six-label set certifies failure of the
 two-unit bound. This also realizes a certificate
 with one zero-exposure core.
+
+### A core-set formula for the relaxed pair score
+
+For any core set \(Q\), let \(c(Q)\) be the number of
+neutral degree-four labels whose four incident cores
+all lie in \(Q\). For a proposed pair \(P\) let
+\(t_P(Q)=\sum_{u\in Q}t_P(u)\). Its relaxed score
+has the equivalent formula
+\[
+E(P)+D(P)=\max_Q \bigl(t_P(Q)-3|Q|+c(Q)\bigr).
+\]
+In particular, the same core-set function \(c\)
+serves all of the pair choices.
+
+To prove the formula, add the excess to the earlier
+label-set maximum for \(D(P)\). At each core use
+\[
+(t-3)^+-\min((3-t)^+,e)=\max(t-3,-e).
+\]
+Choose \(Q\) to record the cores taking the first
+term of this maximum. The resulting objective over
+\(Q,W\) is
+\[
+t_P(Q)-3|Q|+|W|-\sum_{u\notin Q}e_u(W).
+\]
+For fixed \(Q\), each neutral label contributes
+one if it has no neighbor outside \(Q\), zero if
+it has one, and a negative amount otherwise.
+Maximizing over \(W\) therefore gives exactly
+\(c(Q)\) as the last term.
+
+This gives a second small failure certificate.
+Every completely internal neutral label uses
+four ports that are outside the pair's forbidden
+set, so \(4c(Q)\le6|Q|-t_P(Q)\). A score
+of at least three consequently implies
+\(t_P(Q)\ge2|Q|+4\). Since an independent
+pair has just eighteen forbidden incidences
+in all, a witness uses at most seven cores.
+One can also take a minimal witness. Each of
+its cores then satisfies \(t_P(u)+h_Q(u)\ge4\),
+where \(h_Q(u)\) counts its incident completely
+internal neutral labels: deleting that core
+would otherwise leave the score at least as
+large. The core and label formulas agreed
+in exhaustive checks of 300 small incidence
+instances.
