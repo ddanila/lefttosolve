@@ -64,9 +64,10 @@ bool verify(const std::vector<Forbidden>& candidates, const Mask* cores, unsigne
 
 // Permute layers, swap the four-cliques, and flip two layer bits
 // within either clique. All these operations preserve the triples.
-bool orbit_minimum(Mask profile) {
+Mask orbit_floor(Mask profile) {
     constexpr std::array<unsigned, 4> flips = {0, 3, 5, 6};
     std::array<unsigned, 3> coordinates = {0, 1, 2};
+    Mask best = profile;
     do {
         for (unsigned left : flips) {
             for (unsigned right : flips) {
@@ -82,13 +83,16 @@ bool orbit_minimum(Mask profile) {
                             image |= Mask{1} << (4*coordinates[d] + mapped);
                         }
                     }
-                    if (image < profile)
-                        return false;
+                    best = std::min(best, image);
                 }
             }
         }
     } while (std::next_permutation(coordinates.begin(), coordinates.end()));
-    return true;
+    return best;
+}
+
+bool orbit_minimum(Mask profile) {
+    return orbit_floor(profile) == profile;
 }
 
 bool check_five(const std::vector<Forbidden>& candidates,
@@ -240,6 +244,8 @@ bool extend_with_two(const Mask* core, unsigned remaining,
 bool repaired_six(const std::vector<Forbidden>& candidates, const std::vector<Mask>& profiles) {
     for (unsigned first = 0; first < 6; ++first) {
         for (unsigned second = first + 1; second < 6; ++second) {
+            if (count(profiles[first]) + count(profiles[second]) > 8)
+                continue;
             Mask reserved[4];
             unsigned n = 0;
             for (unsigned i = 0; i < 6; ++i)
@@ -308,10 +314,95 @@ bool check_disconnected(const std::vector<Forbidden>& candidates, const std::vec
     return true;
 }
 
+bool check_dense_six(const std::vector<Forbidden>& candidates,
+                     const std::vector<Mask>& three_ports,
+                     const std::vector<Mask>& four_or_more, bool one_three) {
+    std::vector<Mask> types;
+    std::array<bool, all_labels + 1> legal{};
+    for (Mask profile : four_or_more) {
+        if (count(profile) <= (one_three ? 5 : 4)) {
+            types.push_back(profile);
+            legal[profile] = true;
+        }
+    }
+
+    std::array<Mask, 6> chosen{};
+    std::uint64_t profiles = 0;
+    for (Mask root : one_three ? three_ports : types) {
+        if (!orbit_minimum(root))
+            continue;
+        chosen[0] = root;
+        std::vector<Mask> permitted;
+        for (Mask profile : types)
+            if (one_three || orbit_floor(profile) >= root)
+                permitted.push_back(profile);
+
+        auto finish = [&](Mask once, Mask twice, unsigned larger) {
+            Mask shared = all_labels & ~once;
+            Mask singles = once & ~twice;
+            // With one three-port core and no five-port core, one
+            // marked port belongs to a light core outside these six.
+            Mask external = one_three && !larger ? all_labels & ~twice : 0;
+            for (Mask seats = external;; seats &= seats - 1) {
+                Mask seat = first_port(seats);
+                Mask repeated = shared & ~seat;
+                Mask available = (singles & ~seat) | (shared & seat);
+                for (Mask subset = available;; subset = (subset - 1) & available) {
+                    Mask first = repeated | subset;
+                    Mask second = repeated | (available ^ subset);
+                    if (first >= chosen[3] && second >= first && legal[first] && legal[second]
+                            && larger + (count(first) == 5) + (count(second) == 5) <= 1) {
+                        chosen[4] = first;
+                        chosen[5] = second;
+                        ++profiles;
+                        if (!has_reservation(candidates, chosen.data(), 6)
+                                && !repaired_six(candidates, {chosen.begin(), chosen.end()})) {
+                            std::cerr << "No matching certificate for dense profiles";
+                            for (Mask profile : chosen)
+                                std::cerr << ' ' << profile;
+                            std::cerr << '\n';
+                            return false;
+                        }
+                    }
+                    if (!subset)
+                        break;
+                }
+                if (!seats)
+                    break;
+            }
+            return true;
+        };
+
+        // Choose a sorted prefix; once four profiles are fixed, solve
+        // the two final profiles from the exact remaining label counts.
+        auto visit = [&](auto&& recurse, unsigned depth, std::size_t start,
+                         Mask once, Mask twice, unsigned larger) -> bool {
+            if (depth == 4)
+                return finish(once, twice, larger);
+            for (std::size_t i = start; i < permitted.size(); ++i) {
+                Mask profile = permitted[i];
+                unsigned next_larger = larger + (count(profile) == 5);
+                if ((profile & twice) || next_larger > 1)
+                    continue;
+                chosen[depth] = profile;
+                if (!recurse(recurse, depth + 1, i, once | profile,
+                             twice | (once & profile), next_larger))
+                    return false;
+            }
+            return true;
+        };
+        if (!visit(visit, 1, 0, root, 0, 0))
+            return false;
+    }
+    std::cout << profiles << " dense six-core profiles with " << one_three << " three-port cores\n";
+    return true;
+}
+
 int main(int argc, char** argv) {
     bool disconnected = argc == 2 && std::string_view(argv[1]) == "--disconnected";
-    if (argc != 1 && !disconnected) {
-        std::cerr << "usage: check-two-clique-heavy-cores [--disconnected]\n";
+    bool dense = argc == 2 && std::string_view(argv[1]) == "--dense";
+    if (argc != 1 && !disconnected && !dense) {
+        std::cerr << "usage: check-two-clique-heavy-cores [--disconnected | --dense]\n";
         return 2;
     }
     std::vector<Forbidden> candidates;
@@ -340,6 +431,11 @@ int main(int argc, char** argv) {
             if (count(profile) == 4)
                 four_ports.push_back(profile);
         return check_disconnected(candidates, four_ports) ? 0 : 1;
+    }
+
+    if (dense) {
+        return check_dense_six(candidates, three_ports, four_or_more, false)
+            && check_dense_six(candidates, three_ports, four_or_more, true) ? 0 : 1;
     }
 
     std::uint64_t pairs = 0, triples = 0;

@@ -6294,3 +6294,41 @@ Add port \((1,1)\) at core 1 for the first color and
 \((3,0)\) at core 2 for the second. The pair of added
 ports meets the hypotheses of the two-port repair,
 so the same proof works for arbitrary unmarked incidences.
+
+#### Completing the six-heavy case
+
+With six heavy cores and at most one three-port core, the
+24 marked ports restrict the heavy counts to three lists.
+They are six fours; one three and five fours, leaving one
+marked port at a light core; or one three, four fours, and
+one five. The dense-profile enumeration handles these
+lists without choosing any unmarked incidences.
+
+The checker orders the core masks. For six fours, take the
+lexicographically least list under the outside symmetries.
+Its first mask is least in its orbit, and no other mask can
+have an orbit minimum below it: either possibility would
+give a smaller list after a relabeling and sorting. With
+a unique three-port core, only its own orbit is used to
+fix the first mask. With four cores chosen, the remaining
+two masks are enumerated directly. A label with two unused
+ports must appear in both masks, and a label with one
+unused port appears in exactly one. In the 23-port case
+the checker tries all choices of the port assigned to a
+light core before partitioning the remainder.
+
+For each resulting profile the checker tries two marked
+covering matchings on all six cores. It also tries reserving
+four cores and adding a marked port at each of the other
+two, available to opposite colors. In the latter check
+the two unreserved marked counts sum to at most eight.
+Their excess was therefore at most four, and the extra
+ports reduce it to at most two. All other cores have at
+most two marked ports, so the two-port repair extends
+the matching to every core.
+
+The `--dense` run verified 4,065,495 profiles with six
+four-port cores and 92,401,398 profiles with one three-port
+core. Combined with the six-heavy check that leaves two
+three-port cores, this covers every six-heavy completion
+of pattern 2. Seven or eight heavy cores remain possible.
