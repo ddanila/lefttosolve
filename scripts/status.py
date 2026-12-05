@@ -477,8 +477,13 @@ def unfiled_actions(text, pending_paths=(), site_retry=None, at=None):
                               'The watcher stopped during submission. Verify the fork branch and search for the PR before restarting')
                 elif retry_at and at < retry_at:
                     label = 'FILING DEFERRED'
-                    detail = (f'Its {kind} is checked. Next upstream check at {retry_at:%Y-%m-%d %H:%M} UTC. '
+                    detail = (f'Its {kind} is checked. Next check at {retry_at:%Y-%m-%d %H:%M} UTC. '
                               'Continue independent work while the check is deferred')
+                elif retry_at:
+                    label = 'CHECK FILING'
+                    detail = ('The scheduled check is due. Verify the dependency recorded in PLAN.md '
+                              'and update the row. If the check is unavailable, schedule the next check '
+                              'and continue independent work')
                 elif site_retry:
                     label = 'FILING DEFERRED'
                     detail = (f'Its {kind} is checked. Site POSTs can resume at {site_retry}. '
@@ -752,7 +757,7 @@ def collect():
     data['watchers'] = watcher_statuses(at)
     data['do_now'] = do_now(data['open'], health, {w['id'] for w in data['watchers'] if w['running']})
     local, data['deferred_filings'] = separate_deferred(plan_actions(at))
-    filing = [action for action in local if action.startswith('FILE NOW')]
+    filing = [action for action in local if action.startswith(('FILE NOW ', 'CHECK FILING '))]
     data['do_now'] = filing+data['do_now']+[action for action in local if action not in filing]
     return data
 

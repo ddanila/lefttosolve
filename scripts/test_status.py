@@ -321,7 +321,7 @@ class Unfiled(unittest.TestCase):
             self.assertIn(retry, deferred)
             self.assertNotIn('scripts/site_submit.py', deferred)
 
-    def test_dated_plan_handoff_defers_filing_until_due(self):
+    def test_dated_plan_handoff_schedules_a_check_even_during_post_cooldown(self):
         proof = sorted(status.ROOT.glob('proofs/*.lean'))[0].stem
         text = plan()+f'\n## Checked, not filed\n\n| `{proof}` | Next check at 2026-12-02 14:01 UTC. |\n'
         with patch.object(status, 'read_watcher', return_value=({}, False)):
@@ -330,8 +330,13 @@ class Unfiled(unittest.TestCase):
             self.assertIn('14:01 UTC', deferred)
             self.assertNotIn('scripts/site_submit.py', deferred)
             self.assertEqual(status.separate_deferred([deferred]), ([], [deferred]))
-            [due] = status.unfiled_actions(text, at=NOON + dt.timedelta(minutes=1))
-            self.assertTrue(due.startswith(f'FILE NOW {proof}'))
+            for cooldown in (None, '2026-12-02T14:10:00+00:00'):
+                with self.subTest(cooldown=cooldown):
+                    [due] = status.unfiled_actions(text, site_retry=cooldown,
+                                                   at=NOON + dt.timedelta(minutes=1))
+                    self.assertTrue(due.startswith(f'CHECK FILING {proof}'))
+                    self.assertNotIn('scripts/site_submit.py', due)
+                    self.assertEqual(status.separate_deferred([due]), ([due], []))
 
     def test_pending_site_attempt_replaces_filing_prompt_for_its_path(self):
         with TemporaryDirectory() as tmp:

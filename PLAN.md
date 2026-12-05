@@ -7,6 +7,7 @@ How to keep this file:
 - Each problem gets one row or one or two lines holding its current state only. Replace the old state; do not append to it. Proof history, earlier heads and checker timings go in the problem's own README.
 - Update the first three sections after every status change, and move a problem down when it is merged, parked or skipped.
 - When a filing or live scan is deferred, give its next check in UTC and leave one independent action under “In progress”. Include the local paths, the verified upstream revision when applicable, and the next command or proof step. Check that the inputs are present before handing off. If no proof is underway, use a local screening step based on verified inputs.
+- On a checked row, write `Next check at YYYY-MM-DD HH:MM UTC` and name the evidence due at that time, such as a landed reduction, a rival receipt state, or an exact PR lookup. Local status shows `CHECK FILING` when the check is due. Update the row with the observed result and either the next check or the verified filing state.
 - Pull request numbers refer to `lefttosolve2/open-math-agents` unless a link says otherwise.
 
 ## Waiting on the platform
@@ -181,6 +182,9 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 - Offline action: Show that the stalk of the regular module is orthogonal to its nonzero shifts and that its shifts detect nonzero objects. Transport both conditions and the finite basic-module decomposition to the witness, then apply the checked generator-support result to both blocks.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-314570/Arrow.lean`, `problems/mo-314570/Classification.lean`, `problems/mo-314570/DerivedSplit.lean`, `problems/mo-314570/Line.lean`, `problems/mo-314570/Product.lean`, `problems/mo-314570/TwoBlocks.lean`, `problems/mo-314570/TransportShift.lean`
+
+- Offline action: Screen MO 143656 locally. Run the finite k=4 checker using the README command, then compare its slice decomposition with the six-clique extension condition to identify which step still needs a uniform argument.
+- Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`, `problems/mo-143656/check-k4.cpp`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first action whose declared files are present. If none are ready, it reports missing inputs for the first action. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.
 
