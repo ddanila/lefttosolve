@@ -5146,3 +5146,94 @@ would otherwise leave the score at least as
 large. The core and label formulas agreed
 in exhaustive checks of 300 small incidence
 instances.
+
+### A density bound gives two usable pairs at low concentration
+
+Consider eight independent outside triples. Count a
+neutral degree-four port toward \(H\) if its core has
+three ports incident to one of the outside triples.
+Then \(H\le24\) suffices for six-colorability. In
+particular, the two-pair certificate works if no
+core has three ports incident to the same outside
+triple, even with arbitrarily many unused labels.
+
+If the graph of pairs of score at most two has no
+two disjoint edges, its edges form a star or triangle.
+In either case there is a set \(X\) of six outside
+vertices all of whose pairs have score at least
+three. Their fifteen pair scores sum to at least
+45.
+
+At a core, write \(s\) for its total exposure to \(X\)
+and \(n\) for its number of ports to neutral
+degree-four labels. We have \(s+n\le6\). For a
+pair of exposure \(t\) here, charge
+\((t-3)^+\) toward its excess and at most \(n/4\)
+toward its neutral deficiency when \(t\ge3\).
+This bounds the total score from above because
+all other cores have nonpositive contributions
+to any quota cut.
+
+When all exposures to individual vertices of
+\(X\) are at most two, let \(x,y\) count those
+having exposure two and one. The total charge
+at the core is at most
+\[
+\binom{x}{2}+\frac{n}{4}
+\left(\binom{x}{2}+xy\right)\le s/2.
+\]
+For \(x=0\) this is zero. For \(x=1\), use
+\(n\le4-y\) and \(y(4-y)/4\le1\). For
+\(x=2\), use \(0\le y\le2\) and
+\((2-y)(1+2y)/4\le3/4\). For \(x=3\),
+\(s=6\) and \(n=0\).
+
+If some vertex of \(X\) has exposure three
+and \(n>0\), it is the only such vertex, and
+all other exposures total at most two. The
+pair excess contributions sum to \(s-3\).
+At most five pairs contribute to neutral
+deficiency, namely the pairs containing the
+vertex of exposure three. The aggregate
+charge is at most \(s-3+5n/4\le s/2+3n/4\).
+With \(n=0\) the earlier excess bound by
+\(s/2\) applies directly. Summing over cores
+gives at most \(27+3H/4\). This is already
+less than 45 for \(H<24\).
+
+At \(H=24\), equality would require every
+term in the bound to be attained. Choose one
+neutral label at a core of exposure three to
+some \(i\in X\); such a core exists because
+the neutral charge is positive in equality.
+For every one of the five pairs containing
+\(i\), the label must be in a maximizing cut
+to collect its quarter unit at that core.
+Furthermore no other core can give negative
+slack in any of these cuts. Therefore each
+of the label's three other neighbors must
+have pair exposure at least two for all five
+pairs: exposure zero or one at a core with
+a cut incidence gives strictly negative slack.
+A neighbor cannot achieve this with exposure
+zero or one to \(i\) itself, since it would need
+at least one incidence from each of the five
+other vertices and also has the neutral port.
+Thus each neighbor has exposure at least two
+to \(i\). These three neighbors and the
+original core exhaust the nine ports into
+\(i\), with counts \(2,2,2,3\).
+
+At each of the three neighbors, at least one of
+the other five vertices is absent. Its pair
+with \(i\) has exposure two there. To avoid
+negative slack in that pair's cut, this
+neighbor must have four neutral incidences
+in the cut, since its quota is one. It
+therefore has exactly two exposed ports, both
+to \(i\), and four neutral ports. Its actual
+local charge over the fifteen pairs is zero,
+strictly below its local bound \(s/2=1\).
+This contradicts equality. Hence the graph
+of usable pairs has two disjoint edges also
+at \(H=24\), finishing the result.
