@@ -352,6 +352,16 @@ For the first pair Lean also proved period 60. Evaluation of all
 60 residues returned only 7, matching the independent congruence
 calculation at 6263.
 
+For primes that divide the cofactor's local modulus M, pure
+periodicity from exponent zero can fail. The cofactor check now
+accepts a prefix followed by a cycle. If powers at exponents s and
+s+L agree modulo M, all later cofactor checks reduce to that cycle.
+Lean proves that a repeat occurs with s+L ≤ M and checks how a
+certificate for the prefix and cycle excludes every positive exponent.
+For c = 23 and p = 11 the modulus is 506. Lean checked s = 1 and
+L = 22 and excluded every input 23·11^a with a ≥ 1 using only the
+cofactor checks and the landed Kummer proof.
+
 [DominantPrimePower.lean](problems/a284760/DominantPrimePower.lean)
 combines the periodic cofactor test and the exact local moment at p
 into an equivalence for c·p^a with p > c ≥ 7 and a ≥ 1. The exponent

@@ -1,6 +1,7 @@
 import PrimePowerMomentEvaluator
 import Mathlib.NumberTheory.PowModTotient
 import Mathlib.Data.Nat.GCD.BigOperators
+import Mathlib.Data.Fintype.Pigeonhole
 
 namespace OMA.A284760
 
@@ -113,6 +114,13 @@ the cofactor test without constructing the full power p^a. -/
 def cofactorLocalModulus (c : ℕ) : ℕ :=
   c.primeFactors.lcm fun q => primePowerTotient q (2 * c.factorization q)
 
+private theorem cofactorLocalModulus_ne_zero (c : ℕ) : cofactorLocalModulus c ≠ 0 := by
+  apply Finset.lcm_ne_zero_iff.mpr
+  intro q hq
+  have hprime := (Nat.mem_primeFactors.mp hq).1
+  rw [primePowerTotient_eq _ _ hprime]
+  exact (Nat.totient_pos.mpr (pow_pos hprime.pos _)).ne'
+
 def cofactorExponentCheck (c p a : ℕ) : Bool :=
   let M := cofactorLocalModulus c
   let r := (npowBinRec a (p : ZMod M)).val
@@ -122,12 +130,7 @@ theorem cofactorExponentCheck_eq (c p a : ℕ) (hc : 7 ≤ c) (hp : 0 < p) :
     cofactorExponentCheck c p a = cofactorPrimePowerCheck c (c * p ^ a) := by
   let M := cofactorLocalModulus c
   let r := (npowBinRec a (p : ZMod M)).val
-  have hM : M ≠ 0 := by
-    apply Finset.lcm_ne_zero_iff.mpr
-    intro q hq
-    have hprime := (Nat.mem_primeFactors.mp hq).1
-    rw [primePowerTotient_eq _ _ hprime]
-    exact (Nat.totient_pos.mpr (pow_pos hprime.pos _)).ne'
+  have hM : M ≠ 0 := cofactorLocalModulus_ne_zero c
   let : NeZero M := ⟨hM⟩
   have hr : r ≡ p ^ a [MOD M] := by
     apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
@@ -146,6 +149,53 @@ theorem cofactorExponentCheck_eq (c p a : ℕ) (hc : 7 ≤ c) (hp : 0 < p) :
     (primePowerTotient_eq _ _ (Nat.mem_primeFactors.mp hq).1) ▸
       Finset.dvd_lcm (f := fun s => primePowerTotient s (2 * c.factorization s)) hq
   exact hall.of_dvd hd
+
+/-- A repeated power residue bounds the cofactor test to a finite prefix
+and one cycle, even if p is not coprime to the local modulus. -/
+theorem cofactorExponentCheck_eq_of_repeated_power (c p start period a : ℕ)
+    (hstart : start ≤ a)
+    (hcycle : p ^ (start + period) ≡ p ^ start [MOD cofactorLocalModulus c]) :
+    cofactorExponentCheck c p a = cofactorExponentCheck c p (start + (a - start) % period) := by
+  let r := (a - start) % period
+  let k := (a - start) / period
+  have ha : start + (r + period * k) = a := by
+    rw [Nat.mod_add_div]
+    exact Nat.add_sub_of_le hstart
+  have hk (j : ℕ) : p ^ (start + period * j) ≡ p ^ start [MOD cofactorLocalModulus c] := by
+    induction j with
+    | zero => simpa only [Nat.mul_zero, Nat.add_zero] using Nat.ModEq.refl (p ^ start)
+    | succ j ih =>
+      rw [Nat.mul_succ, ← Nat.add_assoc, pow_add]
+      exact (ih.mul_right (p ^ period)).trans (by simpa only [pow_add] using hcycle)
+  have he : p ^ a ≡ p ^ (start + r) [MOD cofactorLocalModulus c] := by
+    have hh := (hk k).mul_right (p ^ r)
+    rw [← pow_add, ← pow_add, Nat.add_assoc, Nat.add_comm (period * k) r, ha] at hh
+    exact hh
+  have hm := (ZMod.natCast_eq_natCast_iff _ _ _).mpr he
+  rw [Nat.cast_pow, Nat.cast_pow] at hm
+  simp only [cofactorExponentCheck, npowBinRec_eq_pow]
+  rw [hm]
+
+/-- Every base has a repeated power residue among the first M + 1
+powers modulo the cofactor's local modulus M. -/
+theorem cofactorExponentCheck_cycle_exists (c p : ℕ) :
+    ∃ start period : ℕ, 0 < period ∧ start + period ≤ cofactorLocalModulus c ∧
+      p ^ (start + period) ≡ p ^ start [MOD cofactorLocalModulus c] := by
+  let M := cofactorLocalModulus c
+  have hM : 0 < M := Nat.pos_of_ne_zero (cofactorLocalModulus_ne_zero c)
+  let f (i : Fin (M + 1)) : Fin M := ⟨p ^ i.val % M, Nat.mod_lt _ hM⟩
+  obtain ⟨i, j, hne, hEq⟩ := Fintype.exists_ne_map_eq_of_card_lt f (by simp)
+  have hmod : p ^ i.val ≡ p ^ j.val [MOD M] := congrArg Fin.val hEq
+  have hval : i.val ≠ j.val := fun h => hne (Fin.ext h)
+  rcases lt_or_gt_of_ne hval with h | h
+  · have hj := j.isLt
+    refine ⟨i.val, j.val - i.val, by omega, by omega, ?_⟩
+    rw [Nat.add_sub_of_le h.le]
+    exact hmod.symm
+  · have hi := i.isLt
+    refine ⟨j.val, i.val - j.val, by omega, by omega, ?_⟩
+    rw [Nat.add_sub_of_le h.le]
+    exact hmod
 
 /-- A certified shorter period can replace Euler's totient in the
 finite cofactor screen. -/

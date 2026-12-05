@@ -107,6 +107,23 @@ theorem quartic_zero_dominant_prime_power_iff
   rw [hk]
   simp [hnon 3 le_rfl (by decide), hnon 5 (by decide) le_rfl]
 
+/-- Test the finite prefix and one cycle of the cofactor conditions.
+This also applies when the prime divides the local modulus. -/
+theorem not_quartic_zero_coprime_of_cofactor_cycle
+    (transfer : BernoulliTotientTransfer) (c p a start period : ℕ)
+    (hc7 : 7 ≤ c) (hc : Odd c) (hp : p.Prime) (hp7 : 7 ≤ p)
+    (hpc : ¬ p ∣ c) (ha : 0 < a) (hperiod : 0 < period)
+    (hcycle : p ^ (start + period) ≡ p ^ start [MOD cofactorLocalModulus c])
+    (hscreen : ∀ i : Fin (start + period), cofactorExponentCheck c p i.val = false) :
+    ¬ (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2) := by
+  intro hz
+  have htrue := ((quartic_zero_coprime_prime_power_iff transfer c p a hc7 hc hp hp7 hpc ha).mp hz).1
+  by_cases hlt : a < start
+  · exact Bool.noConfusion ((hscreen ⟨a, by omega⟩).symm.trans htrue)
+  · rw [cofactorExponentCheck_eq_of_repeated_power c p start period a (by omega) hcycle] at htrue
+    have hr := Nat.mod_lt (a - start) hperiod
+    exact Bool.noConfusion ((hscreen ⟨start + (a - start) % period, by omega⟩).symm.trans htrue)
+
 /-- A stabilized nonzero residue and finite prefix also exclude
 powers of a prime below its coprime cofactor. -/
 theorem not_quartic_zero_coprime_of_tail_screen
