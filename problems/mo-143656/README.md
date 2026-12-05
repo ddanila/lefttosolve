@@ -511,3 +511,48 @@ The swaps \((0,3),(1,4),(2,5)\) give successive deficiencies
 four. Exhaustive enumeration of the 36 initial swaps found 12
 with deficiency four, 16 with deficiency six, and 8 with
 deficiency eight.
+
+### The required deficiency increase is unbounded
+
+Let \(L\ge4\) be even. Build a cubic bipartite block from the
+\(L\)-by-\(L\) square torus. Replace every cell by a 4-cycle with
+vertices marked east, north, west and south in that order. Join
+facing marks in neighboring cells. Within a cell, use one color
+on east and west and the other on north and south. Reverse this
+assignment in cells of odd coordinate sum. This is a bipartition
+because every torus edge joins cells of opposite parity.
+
+Any vertex set \(U\) of size \(2L^2\) or \(2L^2+1\) in the block
+has at least \(L/4\) boundary edges. To see this, let \(t\) be the
+number of cells containing both vertices in \(U\) and vertices
+outside \(U\). These cells contribute at least \(2t\) boundary
+edges inside their 4-cycles. If \(t\ge L/8\), this proves the bound.
+Otherwise the set of full cells has size between \(L^2/4\) and
+\(3L^2/4\). It has at least \(L/2\) boundary edges on the torus.
+Indeed, each mixed row contributes at least two horizontal
+boundary edges. If fewer than \(L/4\) rows are mixed, there must
+be both a full row and an empty row, and every column contributes
+at least two vertical boundary edges. At most \(4t\) of the
+full-cell boundary edges meet mixed cells. Every remaining edge
+joins a full cell to an empty cell and gives a block boundary
+edge. The total is at least \(2t+L/2-4t\ge L/4\).
+
+Take two copies of the block. In each, remove an edge of one
+cell's 4-cycle, and join the copies by swapping the two right
+endpoints of these edges in the bipartition. Each block remains
+connected because its removed edge lies on a cycle. The joined
+graph is connected, cubic and bipartite. Start from the proper
+bipartition with one entire block reversed. Its only two
+monochromatic edges are the new cross edges.
+
+There are only two proper two-colorings of the joined graph.
+Relative to the starting assignment, either proper coloring
+reverses all vertices of one of the two blocks. During any swap
+sequence that reaches it, the set of changed vertices in that
+block first crosses half the block at size \(2L^2\) or
+\(2L^2+1\), because a swap changes the size by at most two.
+Every internal edge crossing that set is monochromatic at that
+step. The deleted edge can reduce the boundary count by at most
+one, so the total Hall deficiency at that step is at least
+\(L/4-1\). This gives an unbounded required increase from the
+initial deficiency of two, even though a feasible partition exists.

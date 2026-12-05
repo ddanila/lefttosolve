@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, quantify the deficiency increase necessary to repair balanced partitions by pairwise swaps. Start with two cubic bipartite blocks joined by a two-edge switch, and express the swap barrier in terms of edge expansion within each block.
+- Offline action: For MO 143656, look for a constructive repair that can change many outside labels at once. Start with the joined torus blocks and test whether a minimum cut after switching by the current partition identifies an improving balanced change.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`
