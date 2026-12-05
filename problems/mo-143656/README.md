@@ -6855,3 +6855,55 @@ classes, corresponding to 2,078 of the 2,080 enumeration
 records. The remaining representatives are
 `00112234 01012322 01102333` and
 `00112233 00121323 01233223`.
+
+The second-to-last cost-three representative,
+`00112233 00121323 01233223`, is now verified. Its
+search visited 4,161,595,567 nodes and closed
+4,124,900,244 prefixes with the rank bound. All 2,244
+residual profiles passed the stronger fractional
+checker with rational weights. This leaves only
+`00112234 01012322 01102333` from the 167 cost-three
+classes.
+
+For large searches the [enumerator](enumerate-quarter-obstructions.cpp)
+can divide the first anchor's type choices among
+`--shard INDEX COUNT`, using zero-based indices.
+Every root choice belongs to exactly one shard. The
+Python verifier runs them with `--profile-shards COUNT`
+and checks every shard's output before accepting the
+pattern. Trying the most recent successful candidate
+first shortens the search at many nearby nodes without
+changing which prefixes are certified.
+
+The search on `00112233 00121323 01233223` also finished.
+It visited 4,161,595,567 nodes and pruned 4,124,900,244
+prefixes. Each of its 2,244 residual core profiles
+passed the stronger fractional checker. Thus 166 of
+167 cost-three equivalence classes are verified. The
+only outstanding representative is
+`00112234 01012322 01102333`.
+
+#### Starting the cost-two worklist
+
+For shared cost two, the canonicalizer yields 9,039
+distinct classes. The same pruned enumeration applies
+without changing the loss budgets or matching argument.
+A first pass checked all 382 classes with at most
+twelve marked ports. A bounded pass over larger
+classes keeps only cases for which the enumerator
+finished within the 0.15-second enumeration limit
+and every residual profile passed the rational
+verifier. A timeout leaves the class open.
+
+The [cost-two worklist](cost-two-pruned-profiles.txt)
+contains 4,036 verified canonical representatives of
+the 9,039 classes. This includes all 382 classes with
+at most twelve marked ports. In the bounded pass on
+larger classes, only enumerations that finished within
+the per-pattern limit and had at most 400 residual
+profiles were retained for checking. All 501 residual
+profiles across the saved worklist passed the stronger
+rational verifier. These counts include any classes
+also covered by the earlier rank bound. Feed the
+worklist to `--verify-pruned-profiles` to replay it
+without the exploratory time or residual limits.

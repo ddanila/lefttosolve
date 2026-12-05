@@ -3,9 +3,11 @@
 // Output: the pattern, exceptional profile masks, and a TOTAL row.
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <cstdint>
 #include <iostream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 using Mask = std::uint32_t;
@@ -40,7 +42,7 @@ bool within_budgets(unsigned loss, int left = 0, int right = 0, int total = 0) {
         && int(loss >> (2*loss_bits)) + total <= 16;
 }
 
-bool enumerate(const Rows& rows) {
+bool enumerate(const Rows& rows, unsigned shard, unsigned shards) {
     std::array<std::array<unsigned, vertex_count>, 3> names{};
     std::array<std::vector<Mask>, 3> layers;
     unsigned next = 0;
@@ -131,6 +133,7 @@ bool enumerate(const Rows& rows) {
     std::uint64_t nodes = 0, bad = 0, pruned = 0;
     std::vector<unsigned> losses(candidates.size());
     std::vector<Mask> chosen;
+    std::array<std::size_t, 73> last_good{};
     auto visit = [&](auto&& recurse, Mask remaining_low, Mask remaining_high,
                      unsigned previous_anchor, std::size_t previous_type) -> void {
         ++nodes;
@@ -148,25 +151,37 @@ bool enumerate(const Rows& rows) {
         }
         // If a candidate can tolerate the worst residual rank bounds,
         // it works for every completion of this prefix.
-        for (std::size_t i = 0; i < candidates.size(); ++i) {
+        auto closes = [&](std::size_t i) {
             auto [first, second, shared] = candidates[i];
             unsigned loss = losses[i];
             if (!within_budgets(loss))
-                continue;
+                return false;
             int left = rank_bound(first, one, remaining_high, three);
             int right = rank_bound(second, one, remaining_high, three);
             if (!within_budgets(loss, left, right))
-                continue;
+                return false;
             int total = 4*(count(shared & remaining_low) + 2*count(shared & remaining_high))
                 + rank_bound(first & ~shared, one, remaining_high, three)
                 + rank_bound(second & ~shared, one, remaining_high, three);
-            if (within_budgets(loss, left, right, total)) {
+            return within_budgets(loss, left, right, total);
+        };
+        auto& preferred = last_good[chosen.size()];
+        if (!candidates.empty() && closes(preferred)) {
+            ++pruned;
+            return;
+        }
+        for (std::size_t i = 0; i < candidates.size(); ++i) {
+            if (i != preferred && closes(i)) {
+                preferred = i;
                 ++pruned;
                 return;
             }
         }
         unsigned anchor = __builtin_ctz(one);
+        unsigned position = 0;
         for (std::size_t i : anchored[anchor]) {
+            if (chosen.empty() && position++ % shards != shard)
+                continue;
             const auto& type = types[i];
             Mask marked = type.labels;
             if ((marked & one) != marked || (anchor == previous_anchor && i < previous_type))
@@ -188,7 +203,17 @@ bool enumerate(const Rows& rows) {
     return true;
 }
 
-int main() {
+int main(int argc, char** argv) {
+    unsigned shard = 0, shards = 1;
+    auto parse = [](std::string_view text, unsigned& result) {
+        auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), result);
+        return error == std::errc{} && end == text.data() + text.size();
+    };
+    if (argc != 1 && (argc != 4 || std::string_view(argv[1]) != "--shard"
+                     || !parse(argv[2], shard) || !parse(argv[3], shards) || shard >= shards)) {
+        std::cerr << "usage: enumerate-quarter-obstructions [--shard INDEX COUNT]\n";
+        return 2;
+    }
     Rows rows;
     while (std::cin >> rows[0]) {
         if (!(std::cin >> rows[1] >> rows[2]))
@@ -196,7 +221,7 @@ int main() {
         for (const auto& row : rows)
             if (row.size() != vertex_count || row.find_first_not_of("01234567") != std::string::npos)
                 return 2;
-        if (!enumerate(rows)) {
+        if (!enumerate(rows, shard, shards)) {
             std::cerr << "Invalid outside pattern\n";
             return 2;
         }

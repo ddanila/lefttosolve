@@ -6,6 +6,7 @@ solver is used for exploration; infeasibility output is not a proof certificate.
 """
 import argparse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
 from itertools import combinations, combinations_with_replacement, product
 import gzip
@@ -677,25 +678,41 @@ def verify_quarter_obstruction(triples, record):
     verify([frozenset(map(tuple, core)) for core in record])
 
 
-def verify_pruned_profiles(pattern, enumerator):
+def verify_pruned_profiles(pattern, enumerator, enumeration_timeout=None, max_exceptions=None,
+                           shards=1):
     triples = list(zip(*(map(int, coordinate) for coordinate in pattern.split())))
     names, verify = quarter_obstruction_checker(triples)
-    result = subprocess.run([str(enumerator.resolve())], input=pattern + '\n',
-                            capture_output=True, check=True, text=True)
-    lines = result.stdout.splitlines()
-    if len(lines) < 2 or lines[0] != pattern or not lines[-1].startswith('TOTAL '):
-        raise ValueError('enumerator returned an incomplete pattern')
-    nodes, exceptions, pruned = map(int, lines[-1].split()[1:])
-    if exceptions != len(lines) - 2 or not 0 <= exceptions + pruned <= nodes:
-        raise ValueError('invalid enumerator summary')
-    for line in lines[1:-1]:
-        masks = list(map(int, line.split()))
-        if not masks or any(not 0 < mask < 1 << len(names) for mask in masks):
-            raise ValueError('invalid profile mask')
-        profiles = [frozenset(label for i, label in enumerate(names) if mask & (1 << i))
-                    for mask in masks]
-        verify(profiles)
-    return nodes, exceptions, pruned
+
+    def enumerate_shard(shard):
+        command = [str(enumerator.resolve())]
+        if shards != 1:
+            command.extend(['--shard', str(shard), str(shards)])
+        return subprocess.run(command, input=pattern + '\n', capture_output=True, check=True,
+                              text=True, timeout=enumeration_timeout).stdout
+
+    def check_output(output):
+        lines = output.splitlines()
+        if len(lines) < 2 or lines[0] != pattern or not lines[-1].startswith('TOTAL '):
+            raise ValueError('enumerator returned an incomplete pattern')
+        nodes, exceptions, pruned = map(int, lines[-1].split()[1:])
+        if exceptions != len(lines) - 2 or not 0 <= exceptions + pruned <= nodes:
+            raise ValueError('invalid enumerator summary')
+        if max_exceptions is not None and exceptions > max_exceptions:
+            raise ValueError('residual profile count exceeds the search limit')
+        for line in lines[1:-1]:
+            masks = list(map(int, line.split()))
+            if not masks or any(not 0 < mask < 1 << len(names) for mask in masks):
+                raise ValueError('invalid profile mask')
+            profiles = [frozenset(label for i, label in enumerate(names) if mask & (1 << i))
+                        for mask in masks]
+            verify(profiles)
+        return nodes, exceptions, pruned
+
+    if shards == 1:
+        return check_output(enumerate_shard(0))
+    with ThreadPoolExecutor(max_workers=shards) as pool:
+        return tuple(map(sum, zip(*(check_output(output) for output in
+                                   pool.map(enumerate_shard, range(shards))))))
 
 
 def main():
@@ -707,6 +724,8 @@ def main():
                         help='check the cost-three example using asymmetric unmarked bounds')
     parser.add_argument('--verify-pruned-profiles', type=Path, metavar='EXECUTABLE',
                         help='run the exact obstruction enumerator and check every residual profile')
+    parser.add_argument('--profile-shards', type=int, default=1,
+                        help='parallel root shards for the pruned profile checker')
     parser.add_argument('--verify-small-port-patterns', action='store_true',
                         help='exhaustively verify a stream of patterns with at most sixteen marked ports')
     parser.add_argument('--verify-exceptional', action='store_true',
@@ -736,9 +755,12 @@ def main():
         verify_anchor_example()
         return
     if args.verify_pruned_profiles:
+        if args.profile_shards < 1:
+            parser.error('profile shard count must be positive')
         for line in sys.stdin:
             pattern = ' '.join(line.split())
-            print(pattern, verify_pruned_profiles(pattern, args.verify_pruned_profiles), flush=True)
+            print(pattern, verify_pruned_profiles(pattern, args.verify_pruned_profiles,
+                                                  shards=args.profile_shards), flush=True)
         return
     if args.verify_small_port_patterns:
         for line in sys.stdin:
