@@ -440,7 +440,14 @@ four off-diagonal Hom vanishings, the two nonzero Hom arrows,
 and the nonsplit extension `0→S₂→P₁→S₁→0`. It identifies
 `Ext¹(S₁,S₂)` with `End(S₂)` additively, checks the other
 Ext¹ vanishings using projectivity and the exact sequence, and
-proves that every Ext group of degree at least two vanishes.
+proves that every Ext group of degree at least two vanishes. [DerivedSplit.lean](problems/mo-314570/DerivedSplit.lean)
+checks the lift of each length-one presentation to a chain map into
+the original complex. It transports the cokernel along the
+degreewise two-term isomorphisms to prove the cohomology comparison
+is an isomorphism in the target degree. The two-term complex is
+exact in all other degrees because its first differential is monic.
+A projection to the cokernel stalk and assembly over the degrees
+remain to be checked.
 
 ## Dropped leads
 
