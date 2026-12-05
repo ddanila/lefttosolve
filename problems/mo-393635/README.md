@@ -80,3 +80,12 @@ mass through the cut equals the full lower total. In either case it is
 the smaller of the two totals. Lean now checks that pushforward by a monotone vertex map preserves chain
 support and both marginals, and therefore commutes with the split. The
 next step is to identify the chain-supported model with geometric realization.
+
+
+[ChainRealization.lean](ChainRealization.lean) checks the continuous map
+from the realization of the simplicial set of monotone strings in a finite
+poset to its chain-supported weights. On a simplex the map pushes weights
+forward along the vertex labels. The composition law for the standard
+simplex maps makes these charts natural. The realization map is their
+adjoint under Mathlib's realization–singular adjunction. Bijectivity
+and the inverse topology remain to be shown.
