@@ -146,7 +146,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-Nothing.
+**MO 323927 — Shorter adjoint-trace disproof.** Started: 2026-12-04 23:59 UTC. Box ends: 2026-12-05 03:00 UTC. Half-time answer: the checked six-variable action proves independence by evaluation at one and may replace the rival proof’s falling-power machinery. Next prove left-multiplication closure of the ordinary ordered span. [Notes](problems/mo-323927/README.md).
 
 Use this form for the one problem in progress:
 
