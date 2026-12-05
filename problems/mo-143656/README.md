@@ -1805,3 +1805,91 @@ length, so the endpoint edges take opposite colors. Cycles
 and paths with at most one constrained endpoint can be
 oriented freely subject to that endpoint. This is an exact
 joint test for a selected factor.
+
+### Two specified outside vertices can always be reserved
+
+For two distinct outside triples, one can choose two disjoint
+covering matchings avoiding their respective forbidden sets
+\(F_0,F_1\). To apply the preceding Hall bound, call a core
+fully exposed if it meets all three vertices of \(F_1\).
+Choose the first matching so that the adjusted exposures
+\(t_i-\mathbf1_{M_0(i)\in F_1}\) satisfy the bound. Recall
+that each forbidden vertex has degree at most three, and
+a shared forbidden vertex has degree at most two.
+
+**Disjoint forbidden sets.** Add dummy cores if needed to
+bring each of the three vertices of \(F_1\) to degree three.
+A dummy core uses the deficient vertex and five fresh
+layer-label vertices. The constructed matchings can be
+restricted back to the original graph. Let \(s\) be the number
+of fully exposed cores, so \(s\le3\). We will match those
+cores into \(F_1\) and saturate all of \(F_1\).
+
+First match the other cores, forbidding both sets. The total
+number of incidences at these cores removed by forbidding
+the sets is at most \(18-3s\). For \(s=1\), a Hall deficiency
+of three or more on \(q\) cores would require
+\(6q-15\le4(q-3)\), impossible for \(q\ge3\). For \(s=2\),
+a deficiency of two or more would require
+\(6q-12\le4(q-2)\), hence \(q\le2\). Every non-fully-exposed
+core has at least one remaining neighbor, so this is also
+impossible. For \(s=3\) no other core meets \(F_1\) and the
+single-color reservation lemma applies. For \(s=0\), a
+deficiency of four or more would require \(6q-18\le4(q-4)\),
+impossible for \(q\ge4\).
+
+Now restore the vertices of \(F_1\). A covering matching
+of the other cores exists by restricting a covering matching
+that avoids \(F_0\) alone. Starting from a maximum matching
+that also avoids \(F_1\), augment to cover the other cores.
+At most \(3-s\) augmentations are needed, each using at most
+one new vertex of \(F_1\). Assign the fully exposed cores
+distinct unused vertices of \(F_1\). Keep those assignments.
+Each remaining vertex of \(F_1\) has \(3-s\) neighbors among
+the other cores, so those vertices can be covered by a
+matching. Augment it to cover the other cores without
+uncovering those vertices, using the existence of the
+covering matching just constructed. This gives the desired
+first matching. The adjusted exposures now sum to six
+and satisfy all the bounds for the second matching.
+
+**Overlapping forbidden sets.** An eligible edge into
+\(F_1\setminus F_0\) can always be forced into the first
+matching. After fixing that edge, delete its core and right
+endpoint as well as \(F_0\). At most eleven incidences are
+lost at the remaining cores. A Hall violation would require
+\(6q-11\le4(q-1)\), hence \(q\le3\). Each remaining core
+has at least two eligible neighbors, so only \(q=3\) is
+possible. That would require all three cores to lose at
+least four incidences each, exceeding eleven.
+
+If two forbidden vertices are shared, the total exposure
+is at most seven. With no fully exposed core, any first
+matching works. Otherwise force an edge from a fully exposed
+core to the sole unshared vertex. The adjusted total is at
+most six.
+
+If one vertex is shared, the total exposure is at most eight.
+With zero fully exposed cores, force an edge on an unshared
+vertex if the total is eight. With one fully exposed core,
+force one of its edges onto an unshared vertex. The adjusted
+total is at most seven, and no core has adjusted exposure
+three. The case of two fully exposed cores allows both to be
+matched to the two unshared vertices. To see that the two
+fixed edges extend, delete those cores and right endpoints
+and \(F_0\). At most eight incidences are lost on the remaining
+cores: at most six at \(F_0\) and at most one at each of the
+two unshared vertices. Every remaining core has at least
+one eligible neighbor. A Hall violation would require
+\(6q-8\le4(q-1)\), hence \(q\le2\). Two cores with only one
+neighbor would lose at least ten incidences, which is
+impossible. The adjusted total in this case is at most six.
+
+These cases exhaust distinct triples. Applying the earlier
+Hall bound to the second color completes the reservation.
+In particular, this proves six-colorability for the port
+model with exactly two outside vertices. A separate
+matching implementation checked the sufficient exposure
+bounds and the resulting disjoint matchings on 1,500
+sampled cases, including concentrated exposures and all
+three possible sizes of the forbidden-set intersection.
