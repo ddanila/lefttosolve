@@ -1630,6 +1630,113 @@ theorem adjointCoefficient_gradient_energy_eq_zero {ι : Type*} [Fintype ι]
     exact (adjointCoefficient_regularized_energy μ b lam hb ℓ u v δ hδ).symm
   exact tendsto_nhds_unique hleft (hright.congr' he)
 
+open Filter in
+omit [Group G] [T2Space G] [MeasurableMul G] [Measure.IsMulRightInvariant μ] in
+private theorem crossGradient_eq_of_energy_eq_zero {ι : Type*} [Fintype ι]
+    [Measure.IsOpenPosMeasure μ] (s d : G → ℝ) (S D : ι → G → ℝ)
+    (hs : Continuous s) (hd : Continuous d)
+    (hS : ∀ i, Continuous (S i)) (hD : ∀ i, Continuous (D i))
+    (h : ∀ g, |d g| ≤ |s g|)
+    (hzero : ∫ g, ∑ i, (D i g - (d g / s g) * S i g) ^ 2 ∂μ = 0)
+    (i : ι) (g : G) : s g * D i g = d g * S i g := by
+  classical
+  let F (g : G) := ∑ j, (D j g - (d g / s g) * S j g) ^ 2
+  let B (g : G) := ∑ j, (|D j g| + |S j g|) ^ 2
+  have hb : Integrable B μ := (continuous_finsetSum _ fun j _ =>
+    (((hD j).abs.add (hS j).abs).pow 2)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hq : Measurable (fun g => d g / s g) := hd.measurable.div hs.measurable
+  have hF : Measurable F := Finset.measurable_sum _ fun j _ =>
+    ((hD j).measurable.sub (hq.mul (hS j).measurable)).pow_const 2
+  have hF₀ (x : G) : 0 ≤ F x := Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have hab (x : G) : |d x / s x| ≤ 1 := by
+    by_cases hz : s x = 0
+    · simp [hz]
+    rw [abs_div, div_le_iff₀ (abs_pos.mpr hz), one_mul]
+    exact h x
+  have hint : Integrable F μ := by
+    apply hb.mono' hF.aestronglyMeasurable
+    filter_upwards with x
+    rw [Real.norm_eq_abs, abs_of_nonneg (hF₀ x)]
+    apply Finset.sum_le_sum
+    intro j _
+    have hbound : |D j x - (d x / s x) * S j x| ≤ |D j x| + |S j x| := by
+      calc
+        _ ≤ |D j x| + |(d x / s x) * S j x| := abs_sub _ _
+        _ ≤ _ := by
+          rw [abs_mul]
+          linarith [mul_le_mul_of_nonneg_right (hab x) (abs_nonneg (S j x))]
+    simpa only [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) hbound 2
+  have haz : F =ᵐ[μ] 0 := (integral_eq_zero_iff_of_nonneg hF₀ hint).mp hzero
+  have hae : (fun x => s x * D i x) =ᵐ[μ] (fun x => d x * S i x) := by
+    filter_upwards [haz] with x hx
+    by_cases hz : s x = 0
+    · have hdx : d x = 0 := by simpa [hz] using h x
+      simp [hz, hdx]
+    · have hle : (D i x - (d x / s x) * S i x) ^ 2 ≤ F x :=
+        Finset.single_le_sum (fun j _ => sq_nonneg (D j x - (d x / s x) * S j x))
+          (Finset.mem_univ i)
+      change F x = 0 at hx
+      have he : D i x = (d x / s x) * S i x := by
+        nlinarith [sq_nonneg (D i x - (d x / s x) * S i x)]
+      rw [he]
+      field_simp [hz]
+  exact congrFun (Measure.eq_of_ae_eq hae (hs.mul (hD i)) (hd.mul (hS i))) g
+
+theorem adjointCoefficient_crossGradient_eq {ι : Type*} [Fintype ι]
+    [Measure.IsOpenPosMeasure μ] (b : ι → GroupLieAlgebra 𝓘(ℝ, E) G)
+    (lam : ℝ) (hb : ∀ v, adjointCasimir (E := E) (G := G) b v = lam • v)
+    (ℓ : E →L[ℝ] ℝ) (u v : E)
+    (h : ∀ g : G, |ℓ (adjointOperator (E := E) g v)| ≤ |ℓ (adjointOperator (E := E) g u)|)
+    (i : ι) (g : G) :
+    let s (g : G) := ℓ (adjointOperator (E := E) g u)
+    let d (g : G) := ℓ (adjointOperator (E := E) g v)
+    s g * invariantDerivative (b i) d g = d g * invariantDerivative (b i) s g := by
+  intro s d
+  have hs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ s := adjointCoefficient_smooth ℓ u
+  have hd : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ d := adjointCoefficient_smooth ℓ v
+  exact crossGradient_eq_of_energy_eq_zero μ s d _ _ hs.continuous hd.continuous
+    (fun j => invariantDerivative_continuous (b j) s hs)
+    (fun j => invariantDerivative_continuous (b j) d hd) h
+    (adjointCoefficient_gradient_energy_eq_zero μ b lam hb ℓ u v h) i g
+
+open Filter in
+omit [Group G] [LieGroup 𝓘(ℝ, E) ∞ G] [T2Space G] [CompactSpace G] [CompleteSpace E]
+    [MeasurableSpace G] [BorelSpace G] [MeasurableMul G] in
+private theorem eventually_eq_of_scalar_mfderiv_eq_zero [IsManifold 𝓘(ℝ, E) 1 G]
+    (f : G → ℝ) {U : Set G} (hU : IsOpen U)
+    (hf : MDifferentiableOn 𝓘(ℝ, E) 𝓘(ℝ, ℝ) f U)
+    (hz : ∀ x ∈ U, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, ℝ) f x = 0)
+    (a : G) (ha : a ∈ U) : ∀ᶠ x in nhds a, f x = f a := by
+  let I := 𝓘(ℝ, E)
+  let u := extChartAt I a
+  let z := u a
+  have hau : a ∈ u.source := mem_extChartAt_source a
+  have hzu : z ∈ u.target := u.map_source hau
+  have huz : u.symm z = a := u.left_inv hau
+  have hU' : u.target ∩ u.symm ⁻¹' U ∈ nhds z := by
+    refine inter_mem ((isOpen_extChartAt_target a).mem_nhds hzu) ?_
+    exact (continuousAt_extChartAt_symm'' hzu).preimage_mem_nhds (hU.mem_nhds (by rw [huz]; exact ha))
+  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp hU'
+  have hD (y : E) (hy : y ∈ Metric.ball z r) :
+      HasFDerivAt (f ∘ u.symm) (0 : E →L[ℝ] ℝ) y := by
+    have hu := (mdifferentiableWithinAt_extChartAt_symm (hball hy).1).mdifferentiableAt
+      (by simp [I] : Set.range I ∈ nhds y)
+    have hfy := (hf _ (hball hy).2).mdifferentiableAt (hU.mem_nhds (hball hy).2)
+    have h' := (hfy.hasMFDerivAt.comp y hu.hasMFDerivAt).hasFDerivAt
+    erw [hz _ (hball hy).2, ContinuousLinearMap.zero_comp] at h'
+    exact h'
+  have heq (y : E) (hy : y ∈ Metric.ball z r) : (f ∘ u.symm) y = (f ∘ u.symm) z :=
+    Metric.isOpen_ball.is_const_of_fderiv_eq_zero (convex_ball z r).isPreconnected
+      (fun x hx => (hD x hx).differentiableAt.differentiableWithinAt)
+      (fun x hx => (hD x hx).fderiv) hy (Metric.mem_ball_self hr)
+  have huBall : u ⁻¹' Metric.ball z r ∈ nhds a :=
+    (continuousAt_extChartAt (I := I) a).preimage_mem_nhds (Metric.ball_mem_nhds _ hr)
+  have huOpen : IsOpen u.source := by
+    simpa [u, extChartAt_source] using (chartAt E a).open_source
+  filter_upwards [huBall, huOpen.mem_nhds hau] with x hx hxs
+  simpa only [Function.comp_apply, u.left_inv hxs, huz] using heq (u x) hx
+
 end HaarDerivative
 
 end MO157178

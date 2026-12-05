@@ -301,5 +301,8 @@ identity above now pass Lean. For the left-hand limit, the quotient
 factor is bounded by one and tends to d/s, with value zero on the
 zero set of s. Lean checks the pointwise bounds and applies dominated
 convergence to both sides. The limiting squared-gradient integral is
-zero. Pointwise vanishing on the open set where s is nonzero still
-needs to be deduced from this identity.
+zero. Lean turns this into almost-everywhere vanishing and then
+multiplies through by s to obtain a continuous equality on the whole
+group. Positivity on nonempty open sets gives the pointwise identity.
+The quotient rule and the transported basis will give zero differential
+for d/s on the open set where s is nonzero.
