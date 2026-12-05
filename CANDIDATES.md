@@ -254,6 +254,11 @@ a ≥ 1. For a ≥ 2 the canonical fifth-power exponent is always
 p²c−3. A nonzero short-form residue at that exponent therefore
 excludes the entire repeated-power family for that pair (c, p).
 
+The fixed-cofactor screen theorem packages this into a single
+obligation over prime divisors of the numerator of B_(c−3) above c.
+One nonzero short-form residue per such prime excludes all exponents
+a ≥ 2 for that cofactor.
+
 The [composite Bernoulli reduction](reductions/oeis-a284760.R2.H2.R1.H1.R1.H2.R1.H2.R1.lean)
 splits the composite local-test hypothesis into squarefree and
 repeated-prime cases of this criterion. The stock checker accepted
@@ -510,6 +515,22 @@ screen rules out odd composite counterexamples below
 90001² = 8,100,180,001. The numerical bound for multiples of 6263 is
 6263·90001² = 50,731,427,346,263.
 
+[Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
+handles numbers of the form 6263·m^a. The surviving residue 3289 has
+order 30 modulo 31, so a must be coprime to 30. Modulo 6262 the base
+must generate the same order-60 subgroup as 3289, restricting m to
+sixteen residue classes. For m > 1 and a ≥ 2, the exponent is at
+least seven. The certified prime screen then yields the lower bound
+6263·4507^7 = 236,589,419,242,416,470,476,592,240,309.
+
+When m is prime and exceeds 6263, the fixed-cofactor test also
+requires m to divide the numerator of B_6260. The independent
+[numerical sieve](problems/a284760/screen_6263_power_cofactors.py)
+tested 21,961,304 primes in the sixteen classes through 10¹¹ and
+found no divisors. This excludes every positive exponent in that
+prime-base range. The sieve requires python-flint and verifies the
+Bernoulli numerator against its recorded SHA-256 digest.
+
 For a squared prime factor, Lean now verifies the exact test modulo
 p⁶ as a six-term binomial expansion in prime-length moments. For even
 k ≥ 6 and p ≥ 7, the first correction is
@@ -717,6 +738,12 @@ and odd inputs with at least three prime factors counted with multiplicity
 below 4327³ = 81,014,113,783. The general lower bound is 4327^m for m
 prime factors counted with multiplicity. Generate its prerequisite with
 `python3 problems/a284760/generate_prime_range.py 4100 4297 OUTPUT --batch-size 1`.
+[PrimeBatch4493.lean](problems/a284760/PrimeBatch4493.lean) adds
+the 4298–4493 range. It excludes odd composites below 4507² = 20,313,049
+and odd inputs with at least three prime factors counted with multiplicity
+below 4507³ = 91,550,911,843. The general lower bound is 4507^m for m
+prime factors counted with multiplicity. Generate its prerequisite with
+`python3 problems/a284760/generate_prime_range.py 4298 4493 OUTPUT --batch-size 1`.
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with

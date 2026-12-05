@@ -193,4 +193,33 @@ theorem cofactor_prime_power_fifth_exponent (c p a : ℕ) [Fact p.Prime]
   change _ = (p ^ 2 * c - 3) % (p ^ 2 * (p - 1)) at hsub
   simpa only [Nat.mod_eq_of_lt hbound] using hsub
 
+/-- To exclude every repeated prime power above one fixed cofactor,
+only primes dividing the numerator of B_(c−3) need a residue check. -/
+theorem not_quartic_zero_of_fixed_cofactor_short_fifth_screen
+    (c : ℕ) (hc : Odd c) (hc7 : 7 ≤ c)
+    (hcert : ∀ p : ℕ, p.Prime → c < p → (p : ℤ) ∣ (bernoulli (c - 3)).num →
+      let R := ZMod (p ^ 5)
+      let k := c - 3
+      let e : ℕ := p ^ 2 * c - 3
+      let j := c * (p + 1)
+      6 * shortPrimeMoment R p 1 4 k j +
+        (e : R) * (↑(e - 1 : ℕ) : R) * ((p : R) ^ 2 - 1) *
+          shortPrimeMoment R p 3 2 (k - 2) j ≠ 0)
+    (p a : ℕ) (hp : p.Prime) (hcp : c < p) (ha : 2 ≤ a) :
+    ¬ (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2) := by
+  let : Fact p.Prime := ⟨hp⟩
+  let n := c * p ^ a
+  intro hd
+  obtain ⟨hk, _, he, hnum, _⟩ :=
+    cofactor_prime_power_bernoulli_admissible c p a hc hc7 hcp (by omega) hd
+  have hn : 7 ≤ n :=
+    hc7.trans (Nat.le_mul_of_pos_right _ (pow_pos hp.pos _))
+  have ho : Odd n := hc.mul ((hp.odd_of_ne_two (by omega)).pow)
+  have hpn : p ^ 2 ∣ n := dvd_mul_of_dvd_right (pow_dvd_pow p ha) c
+  have hclass := cofactor_prime_power_fifth_exponent c p a hc7 hcp ha
+  have hkc : c - 3 + 3 = c := by omega
+  have hrs := hcert p hp hcp hnum
+  exact not_quartic_zero_of_short_fifth_residue n p (c - 3) hn ho (by omega) hpn hk he
+    (by simpa only [n, hkc] using hclass) (by simpa only [hkc] using hrs) hd
+
 end OMA.A284760
