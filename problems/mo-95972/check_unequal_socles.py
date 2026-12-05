@@ -94,6 +94,7 @@ def main():
     }
 
     surviving_pairs = certified_pairs = excluded_by_radical_test = 0
+    constant_rank_coatoms = 0
     for source in sources:
         source_profile = profile(source, 2, source_tests)
         source_coatoms = equal.coatoms(source)
@@ -106,6 +107,10 @@ def main():
                 continue
             surviving_pairs += 1
             for coatom in source_coatoms:
+                if all(equal.annihilator(matrix).bit_count() == 2 for matrix in coatom):
+                    constant_rank_coatoms += 1
+                    assert any(equal.annihilator(matrix) & ~kernel == 0
+                               for matrix in coatom for kernel in target_kernels[target])
                 assert any(hom_le(coatom_profiles[coatom], line_profiles[line]) for line in target)
             if all(any(a & ~b == 0 for a in source_kernels[coatom] for b in target_kernels[target])
                    for coatom in source_coatoms):
@@ -114,6 +119,7 @@ def main():
     print(f"{excluded_by_radical_test} additional exclusions by the three-generator radical test")
     print(f"{surviving_pairs} surviving pairs, {certified_pairs} certified by splits and cyclic comparisons")
     assert certified_pairs == surviving_pairs
+    print(f"{constant_rank_coatoms} constant-rank coatoms verified by direct cyclic matches")
 
 
 if __name__ == "__main__":

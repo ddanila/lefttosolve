@@ -310,3 +310,72 @@ adjunction on the coatom. The target Hom dimension is 8 − 2 = 6,
 since its K-annihilated submodule has dimension four and B has rank
 two on the two relation entries. This contradicts Hom-order and
 finishes the case.
+
+## Extending the Hom comparison and descending a chosen coatom
+
+The Hom-order hypothesis itself is preserved by arbitrary field
+extension for equal-dimensional modules over a finite-dimensional
+algebra. This uses the rank formulation for presentation matrices
+with entries in the full algebra. Applying such a matrix to the
+images of free generators imposes exactly the relations of the test
+module, whether or not the radical is square zero.
+
+For a finite extension L/k, replace each L-coefficient in a test
+matrix by its matrix of multiplication on the k-vector space L.
+After applying either module action, its rank over k is the degree
+of the extension times the original rank over L. A violated rank
+comparison over L would therefore give one over k. For arbitrary L,
+a violated comparison involves finitely many coefficients, some
+vanishing minors, and a specified nonzero minor. Put the coefficients
+in a finitely generated k-subalgebra of L and invert that nonzero minor.
+The residue field at any maximal ideal is finite over k by Zariski's
+lemma. Specialization preserves the indicated vanishing minors and the
+nonzero minor, giving a violation over a finite extension. This proves
+the base-change claim.
+
+Finding a common point of the two kernel curves does not by itself
+give a ground-field coatom. Over the reals, start with the pencil
+whose rows are (-t,s,0) and (0,-t,s), with kernel spanned by
+(s²,st,t²). For positive r, transform its domain coordinates by the
+invertible linear map sending (a,b,c) to (r(a−c),2rb,a+c).
+The kernel conic in the transformed coordinates is
+x² + y² = r²z². The pencils with r = 1 and r = 2 both have constant
+rank two. Their projective conics meet over the complex numbers and
+have no common real point. This example concerns the geometry of the
+pencils. Establishing Hom-order for a proposed module pair requires
+the separate presentation-rank comparisons.
+
+In the exhaustive F₂ screen, all 70,854 occurrences of source coatoms
+whose three nonzero matrices have rank two admit direct cyclic matches
+after the necessary Hom tests. So the lack of rational intersections
+for arbitrary pencils does not persist in that verified slice.
+
+There is exact descent if a suitable coatom exists over the rational
+function field k(t). Intersect it with the lattice in N over the discrete
+valuation ring k[t] localized at (t). The intersection is saturated,
+hence it and its quotient are free over that ring, with the original
+generic ranks. It is invariant under the algebra action. Reducing
+modulo t gives a submodule of the original dimension over k. In the
+split local case a coatom is exactly a codimension-one submodule, so
+the reduction is again a coatom. More generally, if the generic quotient
+is the extension of a split simple k-module, the reduction is that
+same simple module. Indeed the action factors through its annihilator,
+and the quotient has the same dimension as the simple module over the
+corresponding full matrix algebra.
+
+For every fixed test over k, the presentation matrix for maps into the
+specialized submodule is the reduction of its matrix on the lattice.
+Rank can only decrease in reduction, so the incoming Hom dimension can
+only increase. The source coatom has its original Hom dimensions after
+extension. Thus the Hom inequalities hold simultaneously for the
+reduced coatom. Iterating gives the same descent for a finite purely
+transcendental extension.
+
+A finite algebraic extension of degree n instead gives a weaker
+consequence by restricting scalars. In the split local case, the chosen
+coatom restricts to a submodule in n copies of the target, with quotient
+n copies of the simple and with Hom dimensions at least those of n copies
+of the source coatom. This follows from the Hom adjunction between
+extension and restriction of scalars. Choosing a single target coatom
+from that submodule remains a separate step.
+[Field extensions and module degenerations](https://arxiv.org/abs/1506.05832)

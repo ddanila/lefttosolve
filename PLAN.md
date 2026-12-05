@@ -175,7 +175,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-- Offline action: Screen MO 95972 from the cached statement. For MO 95972, test descent of the dimension-five unequal-socle proof from an algebraic closure. Identify when a matching line or split certificate can be chosen over the ground field. The algebraically closed case with up to three effective generators is proved in the notes.
+- Offline action: Screen MO 95972 from the cached statement. For MO 95972, compare the rational kernel-curve obstruction with the full presentation-rank tests. Hom-order extends to algebraic closures, and a coatom over a rational function field descends by specialization. A finite algebraic extension currently gives only a submodule of a direct power by restriction of scalars.
 - Offline inputs: `problems/mo-95972/README.md`, `problems/mo-95972/check_radical_square_zero.py`, `problems/mo-95972/check_unequal_socles.py`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first runnable action. If none are runnable, it reports missing inputs for the first action.
