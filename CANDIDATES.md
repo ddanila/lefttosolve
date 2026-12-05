@@ -348,6 +348,9 @@ and the closed prime-power totient formula without constructing p^a.
 The landed Kummer proof supplies the exact local tests. Lean and a
 direct computation agreed for c = 6263 and p = 7433 at exponents 7,
 3007 and 8, and for c = 49 and p = 67 at exponents 5 and 257.
+For the first pair Lean also proved period 60. Evaluation of all
+60 residues returned only 7, matching the independent congruence
+calculation at 6263.
 
 The fixed-cofactor screen theorem packages this into a single
 obligation over prime divisors of the numerator of B_(c−3) above c.
@@ -753,6 +756,12 @@ The 165,001–170,000 extension tested another 404 primes and
 compatible with 6263 and 136 passed the middle-index filters.
 None passed the cube test. A separate direct recurrence agreed
 at 167521.
+
+The 170,001–175,000 extension tested another 419 primes and
+36,133,036 exponent classes. Of 223 square survivors, 214 were
+compatible with 6263 and 160 passed the middle-index filters.
+None passed the cube test. A separate direct recurrence agreed
+at 172507.
 
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
