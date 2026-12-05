@@ -376,6 +376,16 @@ For c = 23 this reduces the modulus from 506 to 22. At p = 11 the
 cycle starts at exponent 1 with period 1, so two checked residues
 suffice to exclude the entire family.
 
+On the unaligned branch, Lean now lets the finite certificate
+skip any prefix or cycle representative whose power is 1 modulo
+the alignment modulus. Such a representative would make c aligned
+at the original exponent as well. This works even for primes
+dividing the alignment modulus. For c = 23 and p = 11, Lean
+excluded every positive exponent using only the cofactor test
+at exponent 1. The aligned representative at exponent 0
+required no cofactor test.
+
+
 [DominantPrimePower.lean](problems/a284760/DominantPrimePower.lean)
 combines the periodic cofactor test and the exact local moment at p
 into an equivalence for c·p^a with p > c ≥ 7 and a ≥ 1. The exponent
@@ -885,6 +895,14 @@ The verified gcd restriction removed 52 rows before the cube
 test, and none of the remaining rows passed. A separate direct
 recurrence agreed at 202519.
 
+The 205,001–210,000 extension tested another 426 primes and
+44,201,166 exponent classes. Of 207 square survivors, 202 were
+compatible with 6263 and 149 passed the middle-index filters.
+The verified gcd restriction removed 53 rows before the cube
+test, and none of the remaining rows passed. A separate direct
+recurrence agreed at 207509, with one square survivor and no
+cube survivor.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -895,10 +913,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 205019. With the cofactor scan through 2·10¹², the numerical
+screen is 210011. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-205019² = 42,032,790,361. The numerical bound for multiples of 6263 is
-6263·205019² = 263,251,366,030,943.
+210011² = 44,104,620,121. The numerical bound for multiples of 6263 is
+6263·210011² = 276,227,235,817,823.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has

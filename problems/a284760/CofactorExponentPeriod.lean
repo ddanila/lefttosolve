@@ -226,12 +226,10 @@ theorem cofactor_inputs_congruent_iff (c x y : ℕ) (hc : c ≠ 0) :
   rw [aligned_cofactor_iff c s hc (by omega), Nat.modEq_iff_dvd' hle]
   simp [s]
 
-/-- A cycle certified modulo the alignment modulus is enough for the
-cofactor tests. Cancellation of the cofactor can shorten the period. -/
-theorem cofactorExponentCheck_eq_of_repeated_aligned_power (c p start period a : ℕ)
-    (hc : 7 ≤ c) (hp : 0 < p) (hstart : start ≤ a)
-    (hcycle : p ^ (start + period) ≡ p ^ start [MOD alignedCofactorModulus c]) :
-    cofactorExponentCheck c p a = cofactorExponentCheck c p (start + (a - start) % period) := by
+theorem cofactorExponentCheck_eq_of_modEq_aligned_powers (c p a e : ℕ)
+    (hc : 7 ≤ c) (hp : 0 < p)
+    (hmod : p ^ a ≡ p ^ e [MOD alignedCofactorModulus c]) :
+    cofactorExponentCheck c p a = cofactorExponentCheck c p e := by
   rw [cofactorExponentCheck_eq c p a hc hp, cofactorExponentCheck_eq c p _ hc hp]
   apply cofactorPrimePowerCheck_eq_of_congruences c _ _ (by omega)
     (hc.trans (Nat.le_mul_of_pos_right _ (pow_pos hp _)))
@@ -239,7 +237,27 @@ theorem cofactorExponentCheck_eq_of_repeated_aligned_power (c p start period a :
   intro q hq
   obtain ⟨hqprime, hqd, _⟩ := Nat.mem_primeFactors.mp hq
   exact (cofactor_inputs_congruent_iff c _ _ (by omega)).mpr
-    (power_modEq_of_repeated_power _ p start period a hstart hcycle) q hqprime hqd
+    hmod q hqprime hqd
+
+/-- A cycle certified modulo the alignment modulus is enough for the
+cofactor tests. Cancellation of the cofactor can shorten the period. -/
+theorem cofactorExponentCheck_eq_of_repeated_aligned_power (c p start period a : ℕ)
+    (hc : 7 ≤ c) (hp : 0 < p) (hstart : start ≤ a)
+    (hcycle : p ^ (start + period) ≡ p ^ start [MOD alignedCofactorModulus c]) :
+    cofactorExponentCheck c p a = cofactorExponentCheck c p (start + (a - start) % period) := by
+  exact cofactorExponentCheck_eq_of_modEq_aligned_powers c p a _ hc hp
+    (power_modEq_of_repeated_power _ p start period a hstart hcycle)
+
+/-- The finite prefix and one cycle contain a representative for
+every exponent, with alignment also preserved by the congruence. -/
+theorem cofactor_aligned_power_cycle_representative (c p a start period : ℕ) (hp : 0 < period)
+    (hcycle : p ^ (start + period) ≡ p ^ start [MOD alignedCofactorModulus c]) :
+    ∃ i : Fin (start + period), p ^ a ≡ p ^ i.val [MOD alignedCofactorModulus c] := by
+  by_cases hlt : a < start
+  · exact ⟨⟨a, by omega⟩, Nat.ModEq.refl _⟩
+  · have hr := Nat.mod_lt (a - start) hp
+    exact ⟨⟨start + (a - start) % period, by omega⟩,
+      power_modEq_of_repeated_power _ p start period a (by omega) hcycle⟩
 
 /-- Every base has a repeated power residue among the first M + 1
 powers modulo the cofactor's local modulus M. -/

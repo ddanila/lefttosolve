@@ -146,6 +146,30 @@ theorem not_quartic_zero_coprime_of_aligned_cofactor_cycle
   not_quartic_zero_coprime_of_cofactor_cycle_eq transfer c p a start period hc7 hc hp hp7 hpc ha
     hperiod (fun h => cofactorExponentCheck_eq_of_repeated_aligned_power c p start period a hc7 hp.pos h hcycle) hscreen
 
+/-- On the branch with an unaligned cofactor, a finite cycle
+certificate can omit every exponent representative that aligns it. -/
+theorem not_quartic_zero_coprime_of_unaligned_cofactor_cycle
+    (transfer : BernoulliTotientTransfer) (c p a start period : ℕ)
+    (hc7 : 7 ≤ c) (hc : Odd c) (hp : p.Prime) (hp7 : 7 ≤ p)
+    (hpc : ¬ p ∣ c) (ha : 0 < a) (hperiod : 0 < period)
+    (hcycle : p ^ (start + period) ≡ p ^ start [MOD alignedCofactorModulus c])
+    (hno : ¬ ∀ q : ℕ, q.Prime → q ∣ c →
+      c * p ^ a ≡ c [MOD (q ^ (2 * c.factorization q)).totient])
+    (hscreen : ∀ i : Fin (start + period),
+      ¬ p ^ i.val ≡ 1 [MOD alignedCofactorModulus c] → cofactorExponentCheck c p i.val = false) :
+    ¬ (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2) := by
+  intro hz
+  obtain ⟨i, hi⟩ := cofactor_aligned_power_cycle_representative c p a start period hperiod hcycle
+  have hnot : ¬ p ^ i.val ≡ 1 [MOD alignedCofactorModulus c] := by
+    intro his
+    apply hno
+    intro q hq hqd
+    have hh := (cofactor_inputs_congruent_iff c (p ^ a) 1 (by omega)).mpr (hi.trans his) q hq hqd
+    simpa only [mul_one] using hh
+  have htrue := ((quartic_zero_coprime_prime_power_iff transfer c p a hc7 hc hp hp7 hpc ha).mp hz).1
+  rw [cofactorExponentCheck_eq_of_modEq_aligned_powers c p a i.val hc7 hp.pos hi] at htrue
+  exact Bool.noConfusion ((hscreen i hnot).symm.trans htrue)
+
 /-- A stabilized nonzero residue and finite prefix also exclude
 powers of a prime below its coprime cofactor. -/
 theorem not_quartic_zero_coprime_of_tail_screen
