@@ -90,11 +90,12 @@ simplex maps makes these charts natural. The realization map is their
 adjoint under Mathlib's realization–singular adjunction. The map now checks on each standard-simplex chart and is surjective. A
 preimage is the chart indexed by the increasing enumeration of the nonzero
 support, with the original weights restricted to that enumeration.
-Injectivity and the inverse topology remain to be shown.
+The inverse topology remains to be shown.
 
 
 The pointwise left Kan extension description now gives a checked cover
 of every realization point by standard-simplex charts. The chart maps
-satisfy the gluing identity for every simplex operator. This identity
-will be used first to remove zero weights, then to aggregate repeated
-vertex labels in a smaller chart.
+satisfy the gluing identity for every simplex operator. The injectivity proof uses this identity to remove zero weights and then
+aggregate repeated labels through the chart enumerating the image support.
+The map is now a continuous bijection. Compactness of the finite chart
+cover will yield the homeomorphism.

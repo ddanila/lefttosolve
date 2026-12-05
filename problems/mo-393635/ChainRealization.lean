@@ -29,6 +29,15 @@ theorem stdSimplex_map_nonzero {A P : Type} [Fintype A] [Fintype P]
   by_contra hw
   exact hn ⟨i, he, hw⟩
 
+theorem stdSimplex_map_nonzero_at {A P : Type} [Fintype A] [Fintype P]
+    (f : A → P) (w : stdSimplex ℝ A) {i : A} (h : w i ≠ 0) :
+    stdSimplex.map f w (f i) ≠ 0 := by
+  classical
+  have hp : 0 < w i := lt_of_le_of_ne (w.property.1 i) (Ne.symm h)
+  apply ne_of_gt
+  rw [stdSimplex.map_coe, FunOnFinite.linearMap_apply_apply]
+  exact hp.trans_le (Finset.single_le_sum (fun j _ => w.property.1 j) (by simp))
+
 noncomputable def chainChart {P : Type} [PartialOrder P] [Fintype P]
     {m : ℕ} (f : Fin m →o P) : C(stdSimplex ℝ (Fin m), ChainSimplex P) where
   toFun w := ⟨stdSimplex.map f w, by
@@ -87,7 +96,7 @@ theorem chainRealizationMap_chart {P : Type} [PartialOrder P] [Fintype P]
 
 theorem exists_chainChart {P : Type} [PartialOrder P] [Fintype P]
     (x : ChainSimplex P) : ∃ (m : ℕ) (f : Fin (m + 1) →o P)
-      (w : stdSimplex ℝ (Fin (m + 1))), Function.Injective f ∧ chainChart f w = x := by
+      (w : stdSimplex ℝ (Fin (m + 1))), Function.Injective f ∧ (∀ i, w i ≠ 0) ∧ chainChart f w = x := by
   classical
   let A := {i : P // x.val i ≠ 0}
   let : LinearOrder A := Relation.linearOrderOfSymmGen fun a b => x.property a b a.property b.property
@@ -116,7 +125,7 @@ theorem exists_chainChart {P : Type} [PartialOrder P] [Fintype P]
     intro i _
     change (if x.val i ≠ 0 then x.val i else 0) = x.val i
     by_cases h : x.val i = 0 <;> simp [h]⟩
-  refine ⟨m, f, w, hf, ?_⟩
+  refine ⟨m, f, w, hf, fun i => (e i).property, ?_⟩
   apply Subtype.ext
   apply Subtype.ext
   funext a
@@ -142,7 +151,7 @@ theorem exists_chainChart {P : Type} [PartialOrder P] [Fintype P]
 theorem chainRealizationMap_surjective (P : Type) [PartialOrder P] [Fintype P] :
     Function.Surjective (chainRealizationMap P) := by
   intro x
-  obtain ⟨m, f, w, _, hx⟩ := exists_chainChart x
+  obtain ⟨m, f, w, _, _, hx⟩ := exists_chainChart x
   refine ⟨realizedChart (m := Opposite.op (SimplexCategory.mk m)) f (ULift.up w), ?_⟩
   exact (chainRealizationMap_chart (m := Opposite.op (SimplexCategory.mk m)) f w).trans hx
 
@@ -173,5 +182,81 @@ theorem realizedChart_comp {S : SSet} {l m : SimplexCategory}
   unfold realizedChart
   simp only [he, Functor.map_comp]
   exact ConcreteCategory.congr_hom (SSet.toTopSimplex.inv.naturality_assoc f _).symm w
+
+theorem realizedChainChart_reduce {P : Type} [PartialOrder P] [Fintype P]
+    {m : ℕ} (a : (chainSSet P).obj (Opposite.op (SimplexCategory.mk m)))
+    (w : stdSimplex ℝ (Fin (m + 1))) :
+    ∃ (l : ℕ) (b : (chainSSet P).obj (Opposite.op (SimplexCategory.mk l)))
+      (v : stdSimplex ℝ (Fin (l + 1))), (∀ i, v i ≠ 0) ∧
+        realizedChart b (ULift.up v) = realizedChart a (ULift.up w) := by
+  let x : ChainSimplex (Fin (m + 1)) := ⟨w, fun i j _ _ => le_total i j⟩
+  obtain ⟨l, f, v, _, hv, he⟩ := exists_chainChart x
+  let u := SimplexCategory.mkHom f
+  refine ⟨l, (chainSSet P).map u.op a, v, hv, ?_⟩
+  refine (realizedChart_comp u a (ULift.up v)).trans ?_
+  have hw : stdSimplex.map f v = w := congrArg Subtype.val he
+  exact congrArg (fun z : stdSimplex ℝ (Fin (m + 1)) => realizedChart a (ULift.up z)) hw
+
+theorem realizedChainChart_eq_of_weights {P : Type} [PartialOrder P] [Fintype P]
+    {m n : ℕ} (a : Fin (m + 1) →o P) (b : Fin (n + 1) →o P)
+    (w : stdSimplex ℝ (Fin (m + 1))) (v : stdSimplex ℝ (Fin (n + 1)))
+    (hw : ∀ i, w i ≠ 0) (hb : Function.Injective b)
+    (he : chainChart a w = chainChart b v) :
+    realizedChart (m := Opposite.op (SimplexCategory.mk m)) (S := chainSSet P) a (ULift.up w) =
+      realizedChart (m := Opposite.op (SimplexCategory.mk n)) (S := chainSSet P) b (ULift.up v) := by
+  classical
+  have hmap : stdSimplex.map a w = stdSimplex.map b v := congrArg Subtype.val he
+  have hfactor (i : Fin (m + 1)) : ∃ j, b j = a i := by
+    have h := stdSimplex_map_nonzero_at a w (hw i)
+    rw [hmap] at h
+    obtain ⟨j, hj, _⟩ := stdSimplex_map_nonzero b v h
+    exact ⟨j, hj⟩
+  choose q hq using hfactor
+  let f : Fin (m + 1) →o Fin (n + 1) := ⟨q, by
+    intro i j hij
+    by_contra hn
+    have hlt : q j < q i := lt_of_not_ge hn
+    have hle : b (q j) ≤ b (q i) := b.monotone hlt.le
+    have har : b (q i) ≤ b (q j) := by
+      rw [hq, hq]
+      exact a.monotone hij
+    exact hlt.ne (hb (le_antisymm hle har))⟩
+  have hbf : b ∘ f = a := funext hq
+  have hpush : stdSimplex.map f w = v := by
+    have hs : stdSimplex.map b (stdSimplex.map f w) = stdSimplex.map b v := by
+      rw [stdSimplex.map_comp_apply, hbf, hmap]
+    let r := Function.invFun b
+    have hr : r ∘ b = id := funext (Function.leftInverse_invFun hb)
+    have hback (z : stdSimplex ℝ (Fin (n + 1))) :
+        stdSimplex.map r (stdSimplex.map b z) = z := by
+      rw [stdSimplex.map_comp_apply, hr, stdSimplex.map_id_apply]
+    have h := congrArg (stdSimplex.map r) hs
+    simpa only [hback] using h
+  let u := SimplexCategory.mkHom f
+  have ha : (chainSSet P).map u.op b = a := by
+    change b.comp f = a
+    exact OrderHom.ext _ _ (funext hq)
+  refine (congrArg (fun c : (chainSSet P).obj (Opposite.op (SimplexCategory.mk m)) =>
+      realizedChart c (ULift.up w)) ha.symm).trans ?_
+  refine (realizedChart_comp (S := chainSSet P) u b (ULift.up w)).trans ?_
+  exact congrArg (fun z : stdSimplex ℝ (Fin (n + 1)) => realizedChart (m := Opposite.op (SimplexCategory.mk n)) (S := chainSSet P) b (ULift.up z)) hpush
+
+theorem chainRealizationMap_injective (P : Type) [PartialOrder P] [Fintype P] :
+    Function.Injective (chainRealizationMap P) := by
+  intro x y he
+  obtain ⟨n, b, v, hb, _, hc⟩ := exists_chainChart (chainRealizationMap P x)
+  have canonical (z : SSet.toTop.obj (chainSSet P))
+      (hz : chainRealizationMap P z = chainRealizationMap P x) :
+      z = realizedChart (m := Opposite.op (SimplexCategory.mk n)) (S := chainSSet P) b (ULift.up v) := by
+    obtain ⟨m, a, w, h⟩ := realizedChart_cover z
+    obtain ⟨l, c, u, hu, heq⟩ := realizedChainChart_reduce (m := m.unop.len) a w.down
+    have hc' : chainChart c u = chainChart b v := calc
+      _ = chainRealizationMap P (realizedChart c (ULift.up u)) :=
+        (chainRealizationMap_chart c u).symm
+      _ = chainRealizationMap P z := congrArg (chainRealizationMap P) (heq.trans h)
+      _ = chainRealizationMap P x := hz
+      _ = _ := hc.symm
+    exact (heq.trans h).symm.trans (realizedChainChart_eq_of_weights c b u v hu hb hc')
+  exact (canonical x rfl).trans (canonical y he.symm).symm
 
 end AlgebraicSimplex
