@@ -4,6 +4,35 @@ The [cached statement](sources/statement.lean) is the upstream Git blob
 `71ccf955cf6fc0e1025b59562a6d7034c39e813a` screened at `f7d7a94f8a`.
 The original question is [on MathOverflow](https://mathoverflow.net/questions/129486/is-there-a-better-function-linear-or-even-a-projection).
 
+## Counterexample to the registered statement
+
+Take n = 2 and m = 4. Dranishnikov constructs a compact set Z ⊂ ℝ⁴
+of covering dimension two whose inclusion can be uniformly approximated,
+to any positive tolerance, by continuous maps Z → ℝ⁴ avoiding any fixed
+affine 2-plane. [On Chogoshvili’s conjecture, pp. 2159–2160](https://doi.org/10.1090/S0002-9939-97-04161-0)
+
+Let X = Z and f be the inclusion. The stable-value characterization of
+covering dimension gives a continuous u: Z → ℝ² with an essential value.
+Extend both coordinates by the Tietze extension theorem to obtain
+φ: ℝ⁴ → ℝ². Then φ ∘ f = u. The characterization uses uniform
+perturbations of u on Z, exactly as in the pinned statement.
+[Dimension characterization](https://research-repository.st-andrews.ac.uk/bitstream/handle/10023/3902/aasfm.2013.pdf%3Bsequence%3D1#page=5)
+
+For a surjective linear map L: ℝ⁴ → ℝ² and any proposed essential value y,
+the fiber L⁻¹(y) is an affine 2-plane. Given ε > 0, use Dranishnikov’s
+property to find a continuous g: Z → ℝ⁴ avoiding that plane and within
+ε/(1 + ‖L‖) of f. Then L ∘ g avoids y and is within ε of L ∘ f.
+For a linear map of rank less than two, arbitrarily small translations
+of its image into a parallel proper affine subspace avoid any prescribed
+y. Thus every L ∘ f has no essential value, giving all the hypotheses
+and the negation of the conclusion for the exact upstream claim.
+
+The candidate is archived under the published-result rule in GOAL.md.
+This argument is a literature disproof. A Lean disproof and platform
+landing remain outstanding. The restricted positive results below
+still apply and imply that this particular Z has positive
+3-dimensional Hausdorff measure.
+
 ## A sufficient condition in every target dimension
 
 Let K = f(X) be compact and suppose y is essential for φ ∘ f with
@@ -81,8 +110,3 @@ Choose a value in that ball outside the ψ-image of the skeleton.
 Its fiber on K lies in the interiors of the finitely many simplices
 that meet K. The separated affine fiber argument gives the required
 linear map on the original f.
-
-The remaining case includes compact images with positive
-(n + 1)-dimensional Hausdorff measure. In that case the slicing estimate
-can leave a skeleton image with interior, so the argument needs another
-way to move the essential fiber off the facets.
