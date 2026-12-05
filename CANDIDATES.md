@@ -346,6 +346,11 @@ exponent classes. Of 235 square-test survivors, 223 were compatible
 with 6263. None passed the cube test. The direct recurrence agreed
 at 70001, 72503 and 74959.
 
+The 75,001–80,000 extension checked another 444 primes and 17,206,831
+exponent classes. Of 237 rows surviving modulo p², 229 were compatible
+with 6263. None passed the cube test. Direct modular sums agreed
+at 75011, 77509 and 79999.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -356,11 +361,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 75011. With the cofactor scan through 2·10¹² these data rule
-out odd composite counterexamples below 75011² = 5,626,650,121. The
-Lean bound for multiples of 6263 independently covers that family
-through this numerical range. The numerical bound for that family is
-6263·75011² = 35,239,709,707,823.
+screen is 80021. With the cofactor scan through 2·10¹² these data rule
+out odd composite counterexamples below 80021² = 6,403,360,441. The
+numerical bound for multiples of 6263 is 6263·80021² =
+40,104,246,441,983.
 
 For a squared prime factor, Lean now verifies the exact test modulo
 p⁶ as a six-term binomial expansion in prime-length moments. For even
@@ -514,6 +518,26 @@ general prime-factor test to the Bernoulli verifier. Quartic vanishing
 forces the representative of n−3 modulo p−1 to be an even index between
 2 and p−3 with numerator divisible by p. This gives another way to
 produce the shortlist of exponents that need cube tests.
+
+[PrimeBatch2399.lean](problems/a284760/PrimeBatch2399.lean) checks 29
+further primes with the chirp method. The new
+[Bernoulli screen](problems/a284760/BernoulliPrimeScreen.lean) uses one
+verified Bernoulli vector per prime and checks cubes only at the
+positive even zero indices. [PrimeBatch2503.lean](problems/a284760/PrimeBatch2503.lean)
+certifies the 11 primes from 2411 through 2503 with this method.
+Together the batches exclude odd composites below 2521² = 6,355,441.
+Generate the chirp prerequisite with
+`python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
+and each Bernoulli prerequisite with
+`python3 problems/a284760/generate_bernoulli_certificate.py PRIME DEGREE OUTPUT --prime-screen`
+where DEGREE is PRIME−3.
+At p=10007 the complete Bernoulli certificate used about 3.8 GiB
+at peak, where the direct chirp recurrence was killed on memory.
+At p=20011 the Bernoulli vector has one candidate, index 8452.
+The combined cube check initially exceeded memory. Its cube residue
+5,923,310,269,832 and final exclusion instead passed using
+`--cube-block-size 2048`. The generator also supports `--block-size`
+to split the input digit checks and product scan.
 
 Direct modular sums at the shortlisted exponents verify the next digit. This independent method
 reproduced the sole survivor p = 6263 through 10,000 and checked the

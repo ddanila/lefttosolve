@@ -1,0 +1,79 @@
+import PackedBernoulliInput
+
+namespace OMA.A284760
+
+open Finset
+
+/-- Convert the Bernoulli index back to the admissible cube exponent. -/
+def bernoulliCubeExponent (p r : ℕ) : ℕ :=
+  p * ((r + 3) % (p - 1)) - 3
+
+/-- The only cube tests needed after a Bernoulli check are its positive even zero rows. -/
+def bernoulliCandidateRows (p base coefficients : ℕ) : List ℕ :=
+  (zeroDigitRows p base (p - 2) 0 coefficients).filter
+    (fun r => decide (2 ≤ r ∧ r % 2 = 0))
+
+def bernoulliCubeRowCheck (p r : ℕ) : Bool :=
+  decide ((∑ i ∈ range p, modularPower (p ^ 3) i (bernoulliCubeExponent p r)) % p ^ 3 ≠ 0)
+
+def bernoulliPrimeCheck (p base coefficients : ℕ) : Bool :=
+  (bernoulliCandidateRows p base coefficients).all (bernoulliCubeRowCheck p)
+
+private theorem cube_residue_zero_of_dvd (p k : ℕ)
+    (h : (p : ℤ) ^ 3 ∣ rangeMoment ℤ p k) :
+    (∑ i ∈ range p, modularPower (p ^ 3) i k) % p ^ 3 = 0 := by
+  let residue := (∑ i ∈ range p, modularPower (p ^ 3) i k) % p ^ 3
+  have he := scaled_moment_eq_of_modular_sum p 0 3 k residue rfl
+  change (p : ZMod (p ^ 3)) ^ 0 * _ = _ at he
+  simp only [pow_zero, one_mul] at he
+  rw [← Nat.cast_pow] at h
+  have hm := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr h
+  change Int.castRingHom (ZMod (p ^ 3)) _ = 0 at hm
+  simp only [rangeMoment, map_sum, map_pow, map_natCast] at hm
+  change rangeMoment (ZMod (p ^ 3)) p k = 0 at hm
+  rw [he, ZMod.natCast_eq_zero_iff, Nat.dvd_iff_mod_eq_zero] at hm
+  simpa only [residue, Nat.mod_mod] using hm
+
+/-- A checked Bernoulli vector and its cube shortlist exclude the prime factor. -/
+theorem not_quartic_zero_of_bernoulli_prime_check (n p base coefficients : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)
+    (hcoeff : ∀ i < p - 2,
+      ((coefficients / base ^ i % base : ℕ) : ZMod p) = bernoulliModCoeff p i)
+    (hcheck : bernoulliPrimeCheck p base coefficients = true) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  intro hd
+  let r := (n - 3) % (p - 1)
+  obtain ⟨hl, hh, heven, hnum⟩ := quartic_zero_bernoulli_index n p hn ho hp hpn hd
+  change 2 ≤ r at hl
+  change r ≤ p - 3 at hh
+  have hrlt : r < p - 2 := by omega
+  have hz : ((coefficients / base ^ r % base : ℕ) : ZMod p) = 0 :=
+    (hcoeff r hrlt).trans (bernoulliModCoeff_eq_zero_of_num_dvd p r hnum)
+  have hrow : r ∈ zeroDigitRows p base (p - 2) 0 coefficients := by
+    apply (mem_zeroDigitRows_iff _ _ _ _ _ _).mpr
+    exact ⟨Nat.zero_le _, by simpa using hrlt, by
+      simpa only [Nat.sub_zero] using
+        Nat.dvd_iff_mod_eq_zero.mp ((ZMod.natCast_eq_zero_iff _ _).mp hz)⟩
+  have hmem : r ∈ bernoulliCandidateRows p base coefficients := by
+    exact List.mem_filter.mpr ⟨hrow, decide_eq_true ⟨hl, Nat.even_iff.mp heven⟩⟩
+  have hnonzero := of_decide_eq_true (List.all_eq_true.mp hcheck r hmem)
+  obtain ⟨t, htodd, htmod, hc⟩ :=
+    admissible_prime_cube_class_of_quartic_zero n p hn ho hp hpn hd
+  have htlt := t.isLt
+  have hpodd := (Fact.out : p.Prime).odd_of_ne_two (by omega)
+  rw [Nat.odd_iff] at htodd hpodd
+  have htlt' : t.val < p - 1 := by omega
+  have hrmod : n - 3 ≡ r [MOD p - 1] := by
+    change r = r % (p - 1)
+    exact (Nat.mod_eq_of_lt (by omega : r < p - 1)).symm
+  have hnr := hrmod.add_right 3
+  rw [show n - 3 + 3 = n by omega] at hnr
+  have ht := htmod.symm.trans hnr
+  change t.val % (p - 1) = (r + 3) % (p - 1) at ht
+  rw [Nat.mod_eq_of_lt htlt'] at ht
+  have hk : p * t.val - 3 = bernoulliCubeExponent p r := by
+    unfold bernoulliCubeExponent
+    rw [ht]
+  exact hnonzero (cube_residue_zero_of_dvd p (bernoulliCubeExponent p r) (hk ▸ hc))
+
+end OMA.A284760

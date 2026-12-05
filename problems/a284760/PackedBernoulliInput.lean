@@ -84,23 +84,21 @@ theorem packedFactorialSteps_sound (q base count multiplier value : ℕ)
       rwa [Nat.div_div_eq_div_mul, Nat.div_div_eq_div_mul, ← pow_succ', ← pow_succ',
         show multiplier + 1 + i = multiplier + (i + 1) by omega] at he
 
-/-- Check a Bernoulli witness supplied as two already packed integers. -/
-theorem bernoulli_num_not_dvd_of_packed_inputs (q n base f g : ℕ) [Fact q.Prime]
+/-- Recover every coefficient from a witness supplied as two packed integers. -/
+theorem eq_bernoulliModCoeff_of_packed_inputs (q n base f g : ℕ) [Fact q.Prime]
     (hn : n + 1 < q) (hb : 0 < base) (hbase : (n + 1) * (q - 1) ^ 2 < base)
     (hflen : f < base ^ (n + 1)) (hglen : g < base ^ (n + 1))
     (hf : packedDigitsBounded q base (n + 1) f = true)
     (hg : packedDigitsBounded q base (n + 1) g = true)
-    (hfn : f / base ^ n % base % q ≠ 0) (hg0 : g % base % q = 1)
+    (hg0 : g % base % q = 1)
     (hsteps : packedFactorialSteps q base n 2 g = true)
     (hproduct : f * g % base % q = 1)
     (hzeros : zeroDigitRows q base n 1 (f * g / base) = List.range' 1 n) :
-    ¬ (q : ℤ) ∣ (bernoulli n).num := by
+    ∀ i : Fin (n + 1), packedBernoulliVector q base (n + 1) f i =
+      bernoulliModCoeff q i.val := by
   let a := packedBernoulliVector q base (n + 1) f
   let b := packedBernoulliVector q base (n + 1) g
-  apply bernoulli_num_not_dvd_of_packed_check q n base hn hbase a b
-  · intro hz
-    change ((f / base ^ n % base : ℕ) : ZMod q) = 0 at hz
-    exact hfn (Nat.dvd_iff_mod_eq_zero.mp ((ZMod.natCast_eq_zero_iff _ _).mp hz))
+  apply eq_bernoulliModCoeff_of_packed_check q n base hn hbase a b
   · have he := congrArg (fun x : ℕ => (x : ZMod q)) hg0
     simpa only [b, packedBernoulliVector, Fin.val_zero, pow_zero, Nat.div_one,
       ZMod.natCast_mod, Nat.cast_one] using he
@@ -113,5 +111,98 @@ theorem bernoulli_num_not_dvd_of_packed_inputs (q n base f g : ℕ) [Fact q.Prim
       packCoefficients_packedBernoulliVector q base (n + 1) g hb hglen
         (packedDigitsBounded_sound q base (n + 1) g hg)]
     simp [hproduct, hzeros]
+
+/-- Check a Bernoulli witness supplied as two already packed integers. -/
+theorem bernoulli_num_not_dvd_of_packed_inputs (q n base f g : ℕ) [Fact q.Prime]
+    (hn : n + 1 < q) (hb : 0 < base) (hbase : (n + 1) * (q - 1) ^ 2 < base)
+    (hflen : f < base ^ (n + 1)) (hglen : g < base ^ (n + 1))
+    (hf : packedDigitsBounded q base (n + 1) f = true)
+    (hg : packedDigitsBounded q base (n + 1) g = true)
+    (hfn : f / base ^ n % base % q ≠ 0) (hg0 : g % base % q = 1)
+    (hsteps : packedFactorialSteps q base n 2 g = true)
+    (hproduct : f * g % base % q = 1)
+    (hzeros : zeroDigitRows q base n 1 (f * g / base) = List.range' 1 n) :
+    ¬ (q : ℤ) ∣ (bernoulli n).num := by
+  intro hd
+  apply hfn
+  have he := eq_bernoulliModCoeff_of_packed_inputs q n base f g hn hb hbase hflen
+    hglen hf hg hg0 hsteps hproduct hzeros ⟨n, Nat.lt_succ_self _⟩
+  rw [bernoulliModCoeff_eq_zero_of_num_dvd q n hd] at he
+  change ((f / base ^ n % base : ℕ) : ZMod q) = 0 at he
+  exact Nat.dvd_iff_mod_eq_zero.mp ((ZMod.natCast_eq_zero_iff _ _).mp he)
+
+private theorem packedDigitsBounded_add (q base n m value : ℕ) :
+    packedDigitsBounded q base (n + m) value =
+      (packedDigitsBounded q base n value && packedDigitsBounded q base m (value / base ^ n)) := by
+  induction n generalizing value with
+  | zero => simp [packedDigitsBounded]
+  | succ n ih =>
+    rw [show n + 1 + m = n + m + 1 by omega]
+    simp only [packedDigitsBounded, ih, Nat.div_div_eq_div_mul, ← pow_succ', Bool.and_assoc]
+
+private theorem packedFactorialSteps_add (q base n m multiplier value : ℕ) :
+    packedFactorialSteps q base (n + m) multiplier value =
+      (packedFactorialSteps q base n multiplier value &&
+        packedFactorialSteps q base m (multiplier + n) (value / base ^ n)) := by
+  induction n generalizing multiplier value with
+  | zero => simp [packedFactorialSteps]
+  | succ n ih =>
+    rw [show n + 1 + m = n + m + 1 by omega]
+    simp only [packedFactorialSteps, ih, Nat.div_div_eq_div_mul, ← pow_succ', Bool.and_assoc,
+      show multiplier + 1 + n = multiplier + (n + 1) by omega]
+
+theorem packedDigitsBounded_mod_pow (q base count value : ℕ) :
+    packedDigitsBounded q base count (value % base ^ count) =
+      packedDigitsBounded q base count value := by
+  induction count generalizing value with
+  | zero => rfl
+  | succ n ih =>
+    simp only [packedDigitsBounded, pow_succ', Nat.mod_mul_right_div_self, ih]
+    rw [Nat.mod_mod_of_dvd _ (dvd_mul_right _ _)]
+
+theorem packedFactorialSteps_mod_pow (q base count multiplier value : ℕ) :
+    packedFactorialSteps q base count multiplier (value % base ^ (count + 1)) =
+      packedFactorialSteps q base count multiplier value := by
+  induction count generalizing multiplier value with
+  | zero => rfl
+  | succ n ih =>
+    simp only [packedFactorialSteps, pow_succ' base (n + 1), Nat.mod_mul_right_div_self, ih]
+    rw [Nat.mod_mod_of_dvd _ (dvd_pow_self _ (by omega : n + 1 ≠ 0)),
+      Nat.mod_mod_of_dvd _ (dvd_mul_right _ _)]
+
+
+theorem packedDigitsBounded_join (q base start n m value : ℕ)
+    (hl : packedDigitsBounded q base n (value / base ^ start) = true)
+    (hh : packedDigitsBounded q base m (value / base ^ (start + n)) = true) :
+    packedDigitsBounded q base (n + m) (value / base ^ start) = true := by
+  rw [packedDigitsBounded_add, Nat.div_div_eq_div_mul, ← pow_add, hl, hh]
+  rfl
+
+theorem packedFactorialSteps_join (q base start n m multiplier value : ℕ)
+    (hl : packedFactorialSteps q base n (multiplier + start) (value / base ^ start) = true)
+    (hh : packedFactorialSteps q base m (multiplier + (start + n))
+      (value / base ^ (start + n)) = true) :
+    packedFactorialSteps q base (n + m) (multiplier + start) (value / base ^ start) = true := by
+  rw [packedFactorialSteps_add, Nat.div_div_eq_div_mul, ← pow_add, Nat.add_assoc, hl, hh]
+  rfl
+
+theorem zeroDigitRows_mod_pow (q base count start packed : ℕ) :
+    zeroDigitRows q base count start (packed % base ^ count) =
+      zeroDigitRows q base count start packed := by
+  induction count generalizing start packed with
+  | zero => rfl
+  | succ n ih =>
+    simp only [zeroDigitRows, pow_succ', Nat.mod_mul_right_div_self, ih]
+    rw [Nat.mod_mod_of_dvd _ (dvd_mul_right _ _)]
+
+theorem zeroDigitRows_join (q base start n m index packed : ℕ)
+    (hl : zeroDigitRows q base n (index + start) (packed / base ^ start) =
+      List.range' (index + start) n)
+    (hh : zeroDigitRows q base m (index + (start + n)) (packed / base ^ (start + n)) =
+      List.range' (index + (start + n)) m) :
+    zeroDigitRows q base (n + m) (index + start) (packed / base ^ start) =
+      List.range' (index + start) (n + m) := by
+  rw [zeroDigitRows_add, Nat.div_div_eq_div_mul, ← pow_add, Nat.add_assoc index, hl, hh,
+    ← Nat.add_assoc index, List.range'_append_1]
 
 end OMA.A284760

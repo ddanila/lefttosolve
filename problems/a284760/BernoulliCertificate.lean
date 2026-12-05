@@ -122,19 +122,19 @@ theorem bernoulli_num_not_dvd_of_convolution (q n : ℕ) [Fact q.Prime] (hn : n 
 def inverseFactorialVector (q n : ℕ) [Fact q.Prime] : Fin (n + 1) → ZMod q :=
   fun i => ((i.val + 1).factorial : ZMod q)⁻¹
 
-/-- Verify a modular Bernoulli coefficient using the digits of one packed product. -/
-theorem bernoulli_num_not_dvd_of_packed_product (q n base : ℕ) [Fact q.Prime]
+/-- Recover all coefficients from the digits of a checked packed product. -/
+theorem eq_bernoulliModCoeff_of_packed_product (q n base : ℕ) [Fact q.Prime]
     (hn : n + 1 < q) (hbase : (n + 1) * (q - 1) ^ 2 < base)
-    (f : Fin (n + 1) → ZMod q) (hnonzero : f ⟨n, Nat.lt_succ_self _⟩ ≠ 0)
+    (f : Fin (n + 1) → ZMod q)
     (hproduct : ∀ j ≤ n,
       (packCoefficients q (n + 1) base f *
         packCoefficients q (n + 1) base (inverseFactorialVector q n) / base ^ j % base : ℕ) % q =
           if j = 0 then 1 else 0) :
-    ¬ (q : ℤ) ∣ (bernoulli n).num := by
+    ∀ i : Fin (n + 1), f i = bernoulliModCoeff q i.val := by
   let coeff (i : ℕ) : ZMod q := if h : i < n + 1 then f ⟨i, h⟩ else 0
-  apply bernoulli_num_not_dvd_of_convolution q n hn coeff
-  · simpa only [coeff, dif_pos (Nat.lt_succ_self _)] using hnonzero
-  · intro j hj
+  have hc : ∀ j ≤ n, (∑ i ∈ range (j + 1),
+      coeff i * ((j + 1 - i).factorial : ZMod q)⁻¹) = if j = 0 then 1 else 0 := by
+    intro j hj
     have hb : (j + 1) * (q - 1) ^ 2 < base :=
       (Nat.mul_le_mul_right _ (Nat.succ_le_succ hj)).trans_lt hbase
     have hd := packed_modular_product_coeff q (n + 1) (n + 1) base j f
@@ -157,6 +157,29 @@ theorem bernoulli_num_not_dvd_of_packed_product (q n base : ℕ) [Fact q.Prime]
       rw [show j - i + 1 = j + 1 - i by omega]
     rw [he] at hv
     by_cases h : j = 0 <;> simpa [h] using hv
+  intro i
+  have hi := eq_bernoulliModCoeff_of_convolution q n hn coeff hc i.val
+    (Nat.le_of_lt_succ i.isLt)
+  simpa only [coeff, dif_pos i.isLt] using hi
+
+theorem bernoulliModCoeff_eq_zero_of_num_dvd (q n : ℕ) [Fact q.Prime]
+    (hd : (q : ℤ) ∣ (bernoulli n).num) : bernoulliModCoeff q n = 0 := by
+  rw [bernoulliModCoeff, Rat.cast_def, (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hd,
+    zero_div, zero_div]
+
+/-- Verify a modular Bernoulli coefficient using the digits of one packed product. -/
+theorem bernoulli_num_not_dvd_of_packed_product (q n base : ℕ) [Fact q.Prime]
+    (hn : n + 1 < q) (hbase : (n + 1) * (q - 1) ^ 2 < base)
+    (f : Fin (n + 1) → ZMod q) (hnonzero : f ⟨n, Nat.lt_succ_self _⟩ ≠ 0)
+    (hproduct : ∀ j ≤ n,
+      (packCoefficients q (n + 1) base f *
+        packCoefficients q (n + 1) base (inverseFactorialVector q n) / base ^ j % base : ℕ) % q =
+          if j = 0 then 1 else 0) :
+    ¬ (q : ℤ) ∣ (bernoulli n).num := by
+  intro hd
+  apply hnonzero
+  rw [eq_bernoulliModCoeff_of_packed_product q n base hn hbase f hproduct,
+    bernoulliModCoeff_eq_zero_of_num_dvd q n hd]
 
 /-- The reciprocal factorials can be proposed as data and checked by
 multiplying each entry by its index plus one. -/
@@ -191,18 +214,18 @@ def bernoulliPackedCheck (q n base : ℕ) (f g : Fin (n + 1) → ZMod q) : Bool 
   (product % base % q == 1) &&
     (zeroDigitRows q base n 1 (product / base) == List.range' 1 n)
 
-theorem bernoulli_num_not_dvd_of_packed_check (q n base : ℕ) [Fact q.Prime]
+theorem eq_bernoulliModCoeff_of_packed_check (q n base : ℕ) [Fact q.Prime]
     (hn : n + 1 < q) (hbase : (n + 1) * (q - 1) ^ 2 < base)
-    (f g : Fin (n + 1) → ZMod q) (hnonzero : f ⟨n, Nat.lt_succ_self _⟩ ≠ 0)
+    (f g : Fin (n + 1) → ZMod q)
     (hzero : g 0 = 1)
     (hstep : ∀ i : Fin n, g i.succ * ((i.val + 2 : ℕ) : ZMod q) = g i.castSucc)
     (hcheck : bernoulliPackedCheck q n base f g = true) :
-    ¬ (q : ℤ) ∣ (bernoulli n).num := by
+    ∀ i : Fin (n + 1), f i = bernoulliModCoeff q i.val := by
   have hg := inverseFactorialVector_eq_of_steps q n hn g hzero hstep
   subst g
   simp only [bernoulliPackedCheck, Bool.and_eq_true, beq_iff_eq] at hcheck
   obtain ⟨h0, hs⟩ := hcheck
-  apply bernoulli_num_not_dvd_of_packed_product q n base hn hbase f hnonzero
+  apply eq_bernoulliModCoeff_of_packed_product q n base hn hbase f
   intro j hj
   by_cases h : j = 0
   · subst j
@@ -212,5 +235,17 @@ theorem bernoulli_num_not_dvd_of_packed_check (q n base : ℕ) [Fact q.Prime]
     simp only [if_neg h]
     simpa only [Nat.div_div_eq_div_mul, ← pow_succ', show j - 1 + 1 = j by omega]
       using hm.2.2
+
+theorem bernoulli_num_not_dvd_of_packed_check (q n base : ℕ) [Fact q.Prime]
+    (hn : n + 1 < q) (hbase : (n + 1) * (q - 1) ^ 2 < base)
+    (f g : Fin (n + 1) → ZMod q) (hnonzero : f ⟨n, Nat.lt_succ_self _⟩ ≠ 0)
+    (hzero : g 0 = 1)
+    (hstep : ∀ i : Fin n, g i.succ * ((i.val + 2 : ℕ) : ZMod q) = g i.castSucc)
+    (hcheck : bernoulliPackedCheck q n base f g = true) :
+    ¬ (q : ℤ) ∣ (bernoulli n).num := by
+  intro hd
+  apply hnonzero
+  rw [eq_bernoulliModCoeff_of_packed_check q n base hn hbase f g hzero hstep hcheck,
+    bernoulliModCoeff_eq_zero_of_num_dvd q n hd]
 
 end OMA.A284760
