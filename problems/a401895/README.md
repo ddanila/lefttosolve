@@ -15,7 +15,7 @@ PR search returned no H3 PR at screening.
 Run the exact finite search with:
 
 ```sh
-python3 problems/a401895/check_sixes.py 850
+python3 problems/a401895/check_sixes.py 1200
 ```
 
 The search imposes the product equation modulo each power of ten
@@ -27,7 +27,7 @@ from the other's digit using the inverse of 3 modulo 10. Its
 frontier sizes agreed with direct enumeration of all digit pairs
 through depth 11.
 
-All ten admissible factor lengths through 850 were checked without
-a counterexample. The prefix frontier grew to 18,752 states at
-depth 425. The prefix bounds alone give no uniform exclusion,
+All 16 admissible factor lengths through 1,200 were checked without
+a counterexample. The prefix frontier grew to 73,613 states at
+depth 600. The prefix bounds alone give no uniform exclusion,
 so H3 remains open.
