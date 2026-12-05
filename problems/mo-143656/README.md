@@ -6937,6 +6937,14 @@ first-anchor test reduces 605 root types to 168 for
 `00112234 01012322 01102333`. The usual shard indices still refer to the
 unfiltered choices. Use the same options for all shards.
 
+For local runs on this host, build with
+`c++ -O3 -march=native -std=c++17 problems/mo-143656/enumerate-quarter-obstructions.cpp -o /tmp/enumerate-quarter-obstructions`.
+The native build avoids library calls for population counts. It emitted
+byte-identical results on three completed cases, and took 3.05 and
+1.05 seconds on the larger two, compared with 5.68 and 2.11 seconds
+without `-march=native`. Use a generic build if the binary needs to
+run on a different CPU.
+
 On the 16-port example, the symmetry search emitted 5,613 exceptional
 profiles. An independent orbit comparison equated those to all 2,866
 orbits of the 9,642 exceptions from the unrestricted search. The
@@ -6947,4 +6955,13 @@ A third cost-two pass uses memoization with a 1.5-second enumeration
 limit and at most 3,000 residual profiles per class. At the first
 checkpoint it had finished 648 of its 3,470 attempts and certified
 323 more classes and 5,061 residual profiles. The saved worklist
-now covers **5,892 of 9,039** classes. The other attempts continue.
+covered 5,892 of 9,039 classes at that checkpoint. After 1,177
+attempts, it had certified 339 classes and 5,061
+residual profiles, bringing the enumeration worklist to 5,908 classes.
+
+The separate [charge certificates](cost-two-charges.json) cover 163
+classes outside that enumeration worklist. They were found among 594
+classes the bounded memoized search did not verify. To replay them, feed
+the JSON keys as the pattern stream to `--verify-non-tight-charges`;
+the verifier checks the integer charge inequality on every core type.
+The combined coverage is **6,071 of 9,039** cost-two classes.
