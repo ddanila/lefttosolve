@@ -3450,3 +3450,227 @@ bipartite parity. Thus the exchange frees column
 \(a\) at \(C\) without moving the dummy. Again
 permute columns to put the dummy at \(x\) and
 delete it. This completes the coloring when eight forbidden ports lie in the three-core set.
+
+### A three-port rotation completes the remaining forms
+
+Consider the three-residual-port terminal pattern
+\((1,1,1)\). Let \(S\) be a minimal deficient set.
+All three forbidden residual ports meet \(S\), and each
+of its \(|S|-1\) eligible right labels has all three
+residual neighbors in \(S\). Write \(P\) for those
+eligible labels.
+
+Suppose a core \(u\) of \(S\) has one residual forbidden
+port and two original forbidden ports in all. Write
+\(ux\) for the residual forbidden port and \(uy\) for
+its other forbidden port, reserved in color \(A\).
+At \(x\), at least one of the first three colors is
+allowed and unused because the fourth outside
+occurrence and the residual port leave only two
+slots to block them. Every available color must
+already be reserved at \(u\) into \(F\) in the terminal
+pattern. Thus \(A\) is available at \(x\). At \(y\)
+at least one first-three color \(B\) is available
+for the same degree reason: \(y\) also has one
+residual port and the fourth outside occurrence.
+Since \(A\) is used at \(y\), we have \(B\ne A\).
+The \(B\) reservation of \(u\) is a port \(uz\)
+outside \(F\). The rotation moves \(A\) from \(uy\) to
+\(ux\), moves \(B\) from \(uz\) to \(uy\), and frees
+\(uz\) for \(\alpha\). If \(z\) lies outside \(P\), the
+following exterior search makes \(\alpha\) available there.
+
+The label \(z\) cannot be either of the two eligible
+residual neighbors of \(u\), since the incidence to
+each is already residual. In a three-core set those
+are all of \(P\). In a four-core set a rotation can
+instead end at the unique label of \(P\) missing from
+that core's residual row. That case needs a different
+local recoloring below.
+
+Freeze the first-three reservations within \(S\),
+and all exterior reservations into \(P\cup F\).
+For \(|S|=3\) with six or seven original forbidden
+ports, at most three exterior reserved ports meet
+\(F\), and at most two meet \(P\), for a total of
+at most five frozen ports. For \(|S|=4\), at most
+one exterior reserved port meets \(F\) and at most
+three meet \(P\), for a total of at most four.
+The exterior residual graph is cubic on its core
+side and has maximum degree three on the other
+side, with no residual incidence at \(P\cup F\).
+
+If \(z\) has exterior residual degree three, start
+the exterior-only search to lower it to two, with
+all the indicated ports frozen. The root has at
+least two available colors and three exterior
+neighbors. At a failed search the \(m\) reached
+labels other than the root and frozen labels
+have three exterior residual ports each and
+just one exterior reserved port. They offer
+at least \(3m\) reserved ports into at most
+\(m+5\) slots, so \(m\le2\). If any such label
+is reached, its three distinct exterior neighbors
+offer nine ports, exceeding \(m+5\le7\).
+If none is reached, the root's three neighbors
+offer at least six ports into at most five frozen
+slots. Both are contradictions. Thus we can
+lower the degree of \(z\) to two.
+
+Choose the exterior covering matching for
+\(\alpha\) to avoid \(z\) and cover all exterior
+labels of degree three, then use the two free
+colors on the exterior residual graph. Apply the
+rotation within \(S\) and give \(uz\) color
+\(\alpha\). The other cores of \(S\) can be matched
+with \(\alpha\) to \(P\) by minimality of \(S\).
+Every label in \(P\) then has two remaining
+residual ports, and every forbidden label at
+most one. The two free colors complete the
+interior residual graph. At \(z\) there is no
+remaining interior residual port, so the interior
+and exterior colorings agree at the boundary.
+
+For three cores with six or seven original
+forbidden ports, some core has exactly two such
+ports and each core has one residual forbidden
+port. Its two eligible labels are all of \(P\),
+so the rotation completes every remaining
+three-core form.
+
+### The complete four-by-three boundary also gives a repair
+
+In the four-core form, suppose none of the sparse
+cores with a forbidden residual port can use the
+preceding rotation to free a port outside \(P\).
+At each such core a candidate rotation exists:
+its single forbidden reservation has the only
+available color for its forbidden residual port,
+and its reserved forbidden label has an available
+second color. Thus that second color must be on
+the missing incidence to \(P\), making that incidence
+an original port. If all three cores with forbidden
+residual ports are sparse, the original incidence
+graph from \(S\) to \(P\) is therefore complete. The
+following repair works whenever it is complete,
+including when one of those cores is full.
+
+Every core then has exactly three ports outside
+\(P\), consisting of original forbidden ports and
+at most one extra port outside \(F\cup P\). There is
+at least one such extra since the four cores have
+at least twelve ports outside \(P\) and at most
+nine into \(F\). Choose one, at label \(z\), and use
+the exterior-only search above to make \(\alpha\)
+available there. This search does not need the
+rotation at its interior endpoint; it only needs
+a port at \(S\) and frozen reservations at \(S\).
+All exterior residual incidences still avoid
+\(P\cup F\). Match and color the exterior as before.
+
+Give the chosen extra port color \(\alpha\) and
+keep the old reserved colors on the other extra
+ports and on the reserved ports into \(F\). At
+least two of the three original reserved colors
+occur among these kept incidences into \(F\),
+since there are at least five such incidences
+and each color can occur at most three times.
+If one of these colors is still missing among
+the kept ports, give it to a residual forbidden
+port where it is allowed and unused. Such a port
+exists: each forbidden label has one residual
+port, the color is unused by all kept ports at
+\(S\), and at most one of the three labels has
+another blocked incidence, counting the outside
+occurrences other than \(\alpha\) and the exterior
+core incidences. The missing color is also
+unused at each of the cores on its already
+colored ports. Give the other residual forbidden
+ports the two free colors, using both. They
+are at distinct labels and at distinct cores.
+
+Now each core needs exactly three colors at
+the complete boundary \(P\). Each of the six
+colors is already used at least once outside
+\(P\) within \(S\), so no color is needed by more
+than three cores. As in the three-core repair,
+form the bipartite graph of cores and their
+needed colors. A three-edge-coloring of this
+auxiliary graph assigns one matching to each
+label of \(P\). The complete boundary contains
+all four original ports at each such label,
+so no exterior conflict is possible. This
+completes the four-core form whenever its
+original incidence graph to \(P\) is complete.
+
+Consequently, a remaining four-core obstruction
+must have exactly one core with three original
+forbidden ports. That core has two eligible
+residual ports and its remaining nonforbidden
+reserved port must lie outside \(P\). The other
+three cores each have two original forbidden
+ports. The original boundary is complete
+four-by-three with one missing cell at the
+full forbidden core.
+
+### The last missing boundary cell
+
+In the last four-core case, each core has exactly one
+extra port outside \(F\cup P\). The full forbidden core
+has three forbidden ports and two ports to \(P\); each
+of the other three cores has two forbidden ports and
+all three ports to \(P\). Of the original ports at
+\(P\), nine are residual and the remaining two are
+reserved, one at each complete boundary label.
+
+Write \(p_0\) for the boundary label with one missing
+cell, at the full forbidden core. The three original
+ports at \(p_0\) in \(S\) are all residual. At most one
+color is blocked there by the exterior, and it cannot
+be \(\alpha\) because \(p_0\) was eligible for that color.
+It cannot be a free color either, since \(p_0\) has no
+exterior residual incidence. Call the blocked
+first-three color \(D\), or choose any first-three
+color if none is blocked.
+
+Each first-three color is originally reserved at all
+four cores and at most twice at \(P\). Thus each of
+them has at least two reserved incidences outside
+\(P\). Choose an extra port not reserved in color
+\(D\), if any; if all four extras use \(D\), choose
+any of them. Use the exterior search to free that
+extra label for \(\alpha\), and color the chosen port
+with \(\alpha\). Keep the first-three colors on all
+other ports outside \(P\) that already carry them.
+Each first-three color still appears at least once
+outside \(P\), and \(D\) appears at least twice.
+Use both free colors on the three forbidden residual
+ports, which have distinct cores and labels and no
+exterior residual conflict.
+
+In the auxiliary core-color graph for the colors
+still needed at \(P\), each core has degree three
+except the full forbidden core, which has degree
+two. Each color has degree at most three because
+it appears at least once outside \(P\), and \(D\)
+has degree at most two. Add a dummy edge at the
+degree-two core and use the same dummy-column
+exchange as for three cores with eight local
+forbidden ports. If the core does not need \(D\),
+the dummy can have endpoint \(D\). If it does,
+use a new dummy endpoint and exchange the dummy
+column with an unused column at \(D\). The alternating
+path cannot move the dummy edge by parity. Assign
+the dummy column to \(p_0\) and delete the dummy.
+This colors \(P\) without conflict at \(p_0\), and the
+other two boundary labels have no exterior ports.
+
+This resolves the final four-core form. Therefore
+in the regular core-and-outside model, **four
+outside triples can always be assigned distinct
+colors in a proper six-coloring**. Combined with the
+two-outside result and ordinary bipartite edge
+coloring for zero outside triples, this settles
+all instances of this model with at most four
+outside triples. It leaves the general MO question
+open.
