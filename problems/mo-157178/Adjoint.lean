@@ -1172,4 +1172,123 @@ theorem adjointCasimir_scalar [T2Space G] [CompleteSpace E] [FiniteDimensional �
     exact (hy (by simpa using hyU)).elim
   · exact ⟨lam, fun z => (hmem z).mp (htop ▸ (Submodule.mem_top : z ∈ (⊤ : Submodule ℝ E)))⟩
 
+noncomputable def invariantDerivative (X : GroupLieAlgebra 𝓘(ℝ, E) G)
+    (f : G → ℝ) (g : G) : ℝ :=
+  mfderiv 𝓘(ℝ, E) 𝓘(ℝ, ℝ) f g (mulInvariantVectorField X g)
+
+theorem invariantDerivative_continuous (X : GroupLieAlgebra 𝓘(ℝ, E) G)
+    (f : G → ℝ) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ f) :
+    Continuous (invariantDerivative X f) := by
+  let s (g : G) : TangentBundle 𝓘(ℝ, E) G := ⟨g, mulInvariantVectorField X g⟩
+  let F := tangentMap 𝓘(ℝ, E) 𝓘(ℝ, ℝ) f
+  let e := tangentBundleModelSpaceHomeomorph 𝓘(ℝ, ℝ)
+  have hc : Continuous (e ∘ F ∘ s) :=
+    e.continuous.comp ((hf.continuous_tangentMap (by simp)).comp
+      (invariantField_smooth_one X).continuous)
+  exact continuous_snd.comp hc
+
+omit [LieGroup 𝓘(ℝ, E) ∞ G] in
+private theorem invariantDerivative_along_curve
+    (X : GroupLieAlgebra 𝓘(ℝ, E) G) (f : G → ℝ)
+    (hf : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ, ℝ) f)
+    {γ : ℝ → G} (hγ : IsMIntegralCurve γ (mulInvariantVectorField X))
+    (t : ℝ) :
+    HasDerivAt (fun u => f (γ u)) (invariantDerivative X f (γ t)) t := by
+  have hc := (hf (γ t)).hasMFDerivAt.comp t (hγ t)
+  have hd : HasFDerivAt (fun u => f (γ u))
+      ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, ℝ) f (γ t)).comp
+        ((1 : ℝ →L[ℝ] ℝ).smulRight (mulInvariantVectorField X (γ t)))) t :=
+    hc.hasFDerivAt
+  rw [hasDerivAt_iff_hasFDerivAt]
+  have hs : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, ℝ) f (γ t)).comp
+      ((1 : ℝ →L[ℝ] ℝ).smulRight (mulInvariantVectorField X (γ t))) =
+      ContinuousLinearMap.toSpanSingleton ℝ (invariantDerivative X f (γ t)) := by
+    apply ContinuousLinearMap.ext
+    intro u
+    change mfderiv 𝓘(ℝ, E) 𝓘(ℝ, ℝ) f (γ t) (u • mulInvariantVectorField X (γ t)) =
+      u • invariantDerivative X f (γ t)
+    erw [map_smul]
+    rfl
+  erw [hs] at hd
+  exact hd
+
+section HaarDerivative
+
+open MeasureTheory
+
+variable [T2Space G] [CompactSpace G] [CompleteSpace E]
+variable [MeasurableSpace G] [BorelSpace G] [MeasurableMul G]
+variable (μ : Measure G) [IsFiniteMeasure μ] [Measure.IsMulRightInvariant μ]
+
+omit [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [MeasurableMul G] in
+theorem invariantDerivative_mul
+    (X : GroupLieAlgebra 𝓘(ℝ, E) G) (f h : G → ℝ)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ f)
+    (hh : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ h) (g : G) :
+    invariantDerivative X (fun x => f x * h x) g =
+      invariantDerivative X f g * h g + f g * invariantDerivative X h g := by
+  obtain ⟨γ, h0, hγ⟩ := exists_invariantIntegralCurve X
+  have hg : IsMIntegralCurve (fun u => g * γ u) (mulInvariantVectorField X) :=
+    isMIntegralCurve_iff_isMIntegralCurveOn.mpr
+      (integralCurveOn_left_translate X (hγ.isMIntegralCurveOn Set.univ) g)
+  have df := invariantDerivative_along_curve X f (hf.mdifferentiable (by simp)) hg 0
+  have dh := invariantDerivative_along_curve X h (hh.mdifferentiable (by simp)) hg 0
+  have dp := invariantDerivative_along_curve X (fun x => f x * h x)
+    (hf.mul hh |>.mdifferentiable (by simp)) hg 0
+  simpa [h0, add_comm] using dp.unique (df.mul dh)
+
+theorem integral_invariantDerivative_eq_zero
+    (X : GroupLieAlgebra 𝓘(ℝ, E) G) (f : G → ℝ)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ f) :
+    ∫ g : G, invariantDerivative X f g ∂μ = 0 := by
+  obtain ⟨γ, h0, hγ⟩ := exists_invariantIntegralCurve X
+  let F (t : ℝ) (g : G) := f (g * γ t)
+  let F' (t : ℝ) (g : G) := invariantDerivative X f (g * γ t)
+  have hF (t : ℝ) : Continuous (F t) :=
+    hf.continuous.comp (contMDiff_mul_right (I := 𝓘(ℝ, E)) (n := ∞) (a := γ t)).continuous
+  have hF' (t : ℝ) : Continuous (F' t) :=
+    (invariantDerivative_continuous X f hf).comp
+      (contMDiff_mul_right (I := 𝓘(ℝ, E)) (n := ∞) (a := γ t)).continuous
+  obtain ⟨B, hB⟩ := isCompact_univ.exists_bound_of_continuousOn
+    (invariantDerivative_continuous X f hf).continuousOn
+  have hD (g : G) (t : ℝ) : HasDerivAt (F · g) (F' t g) t := by
+    have hg : IsMIntegralCurve (fun u => g * γ u) (mulInvariantVectorField X) :=
+      isMIntegralCurve_iff_isMIntegralCurveOn.mpr
+        (integralCurveOn_left_translate X (hγ.isMIntegralCurveOn Set.univ) g)
+    exact invariantDerivative_along_curve X f (hf.mdifferentiable (by simp)) hg t
+  have h := (hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (F := F) (F' := F') (bound := fun _ => B) (μ := μ) (x₀ := 0)
+    Filter.univ_mem
+    (Filter.Eventually.of_forall fun t => (hF t).aestronglyMeasurable)
+    ((hF 0).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+    (hF' 0).aestronglyMeasurable
+    (Filter.Eventually.of_forall fun g t _ => hB (g * γ t) (Set.mem_univ _))
+    (integrable_const B)
+    (Filter.Eventually.of_forall fun g t _ => hD g t)).2
+  have hconst : (fun t => ∫ g : G, F t g ∂μ) = (fun _ => ∫ g : G, f g ∂μ) := by
+    funext t
+    exact integral_mul_right_eq_self f (γ t)
+  rw [hconst] at h
+  have hz := h.unique (hasDerivAt_const 0 (∫ g : G, f g ∂μ))
+  simpa [F', h0] using hz
+
+theorem integral_invariantDerivative_mul_eq_neg
+    (X : GroupLieAlgebra 𝓘(ℝ, E) G) (f h : G → ℝ)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ f)
+    (hh : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ h) :
+    (∫ g, invariantDerivative X f g * h g ∂μ) =
+      -(∫ g, f g * invariantDerivative X h g ∂μ) := by
+  have hi := integral_invariantDerivative_eq_zero μ X (fun x => f x * h x) (hf.mul hh)
+  simp_rw [invariantDerivative_mul X f h hf hh] at hi
+  have h₁ : Integrable (fun g => invariantDerivative X f g * h g) μ :=
+    ((invariantDerivative_continuous X f hf).mul hh.continuous).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have h₂ : Integrable (fun g => f g * invariantDerivative X h g) μ :=
+    (hf.continuous.mul (invariantDerivative_continuous X h hh)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  rw [integral_add h₁ h₂] at hi
+  exact eq_neg_of_add_eq_zero_left hi
+
+end HaarDerivative
+
 end MO157178

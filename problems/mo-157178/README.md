@@ -285,5 +285,11 @@ symmetric, independent of the normalized basis, and equivariant under
 the adjoint action. The matrix spectral step is also checked. The normalized basis gives
 a real symmetric matrix. If it is nonzero, a nonzero matrix eigenvector
 gives a nonzero invariant eigenspace. Irreducibility makes that
-eigenspace the entire model space, so the Casimir is scalar. The final
-comparison of the matrix coefficients by Haar integration remains.
+eigenspace the entire model space, so the Casimir is scalar. Lean verifies integration by parts for smooth real functions against
+finite right-invariant Haar measure. Right translation by the global
+integral curve preserves the integral. Compactness bounds the derivative
+uniformly, so dominated differentiation gives zero integral for the
+invariant derivative. Applying this to a product yields the formula
+with the sign reversed when the derivative moves to the other factor.
+The next step is to compute the matrix coefficient derivatives and
+apply the common Casimir eigenvalue in the comparison argument.
