@@ -341,6 +341,13 @@ polynomial coefficients modulo p². For digit k the base must exceed
 `(k+1)(p²−1)²`, so lower convolution coefficients cannot carry into
 that digit. A six-coefficient example reduced in the kernel and a
 10,000-entry executable sample agreed with direct convolution.
+[SquareScreen.lean](problems/a284760/SquareScreen.lean) connects the
+packed product to the prime square moment. The complete p=37 fixture
+with generator 2 has just row 16, verified by kernel reduction and
+the soundness theorem. Executable evaluation at p=6263 with generator
+5 gave rows 1643 and 2113 modulo p². Direct modular sums at those
+rows gave 0 and 48,207,732,701 modulo p³. The direct full-shortlist
+kernel attempt at 6263 was killed under the checker memory cap.
 Direct modular sums at the shortlisted exponents verify the next digit. This independent method
 reproduced the sole survivor p = 6263 through 10,000 and checked the
 mod-p² shortlist of 631 exponent classes. Extending to 15,000 checked

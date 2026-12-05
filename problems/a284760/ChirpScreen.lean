@@ -22,18 +22,36 @@ private theorem inv_pow_mul_pow_eq_one {R : Type*} [CommRing R] (u : Rˣ) (k : �
     (↑(u⁻¹) : R) ^ k * (u : R) ^ k = 1 := by
   rw [← mul_pow, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_pow]
 
+/-- The left coefficient vector is indexed in reverse exponent order. -/
+def chirpLeft {R : Type*} [CommRing R] (u : Rˣ) (m : ℕ) (w : ℕ → R) :
+    Fin m → R := fun i =>
+  w i.rev.val * (↑(u⁻¹) : R) ^ (i.rev.val.choose 2)
+
+def chirpRight {R : Type*} [CommRing R] (u : Rˣ) (m : ℕ) :
+    Fin (2 * m - 1) → R := fun i => (u : R) ^ (i.val.choose 2)
+
+theorem chirp_left_polynomial {R : Type*} [CommRing R] [DecidableEq R]
+    (u : Rˣ) (m : ℕ) (w : ℕ → R) :
+    ofFn m (chirpLeft u m w) = ∑ i ∈ range m, monomial (m - 1 - i)
+      (w i * (↑(u⁻¹) : R) ^ (i.choose 2)) := by
+  rw [ofFn_eq_sum_monomial, ← Fin.sum_univ_eq_sum_range]
+  calc
+    _ = ∑ i : Fin m, monomial i.rev.val (chirpLeft u m w i.rev) :=
+      (Equiv.sum_comp (Fin.revPerm : Fin m ≃ Fin m) (fun i => monomial i.val (chirpLeft u m w i))).symm
+    _ = _ := by simp [chirpLeft, Fin.val_rev, Nat.sub_sub, Nat.add_comm]
+
 /-- A row of the exponent transform is a coefficient of a single
 polynomial product, multiplied by an invertible factor. -/
 theorem chirp_transform_coeff {R : Type*} [CommRing R] [DecidableEq R]
     (u : Rˣ) (m j : ℕ) (hj : j < m) (w : ℕ → R) :
     let a : R[X] := ∑ i ∈ range m, monomial (m - 1 - i)
       (w i * (↑(u⁻¹) : R) ^ (i.choose 2))
-    let b : R[X] := ofFn (2 * m - 1) (fun i => (u : R) ^ (i.val.choose 2))
+    let b : R[X] := ofFn (2 * m - 1) (chirpRight u m)
     (∑ i ∈ range m, w i * (u : R) ^ (i * j)) =
       (↑(u⁻¹) : R) ^ (j.choose 2) * (a * b).coeff (m - 1 + j) := by
   let a : R[X] := ∑ i ∈ range m, monomial (m - 1 - i)
     (w i * (↑(u⁻¹) : R) ^ (i.choose 2))
-  let b : R[X] := ofFn (2 * m - 1) (fun i => (u : R) ^ (i.val.choose 2))
+  let b : R[X] := ofFn (2 * m - 1) (chirpRight u m)
   change _ = _ * (a * b).coeff (m - 1 + j)
   have hc : (a * b).coeff (m - 1 + j) =
       ∑ i ∈ range m, w i * (↑(u⁻¹) : R) ^ (i.choose 2) * (u : R) ^ ((i + j).choose 2) := by
@@ -161,7 +179,7 @@ theorem prime_chirp_coeff_eq_zero (p m j r g : ℕ) (hj : j < m)
     let w : ℕ → R := fun i => (x i : R) ^ r + ((p - x i : ℕ) : R) ^ r
     let a : R[X] := ∑ i ∈ range m, monomial (m - 1 - i)
       (w i * (↑(u⁻¹) : R) ^ (i.choose 2))
-    let b : R[X] := ofFn (2 * m - 1) (fun i => (u : R) ^ (i.val.choose 2))
+    let b : R[X] := ofFn (2 * m - 1) (chirpRight u m)
     (∑ i ∈ Ico 1 p, (i : R) ^ (r + 2 * p * j)) = 0 ↔
       (a * b).coeff (m - 1 + j) = 0 := by
   dsimp only
