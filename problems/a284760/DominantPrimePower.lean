@@ -501,4 +501,20 @@ theorem not_quartic_zero_of_cofactor_23 (transfer : BernoulliTotientTransfer)
   rcases hq with rfl | rfl <;>
     exact Or.inl ⟨0, 10, by decide, by decide +kernel, by decide +kernel⟩
 
+private theorem refined_candidates_25 : shortBernoulliPrimePowerCandidates 25 = {131, 593} := by
+  simp only [shortBernoulliPrimePowerCandidates, coprimePrimePowerCandidates,
+    dominantPrimeCandidates, ← bernoulliTableValue_eq]
+  decide +kernel
+
+theorem not_quartic_zero_of_cofactor_25 (transfer : BernoulliTotientTransfer)
+    (p a : ℕ) (hp : p.Prime) (hp7 : 7 ≤ p) (hpc : ¬ p ∣ 25) (ha : 0 < a) :
+    ¬ (25 * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (25 * p ^ a), i ^ (25 * p ^ a - 2) := by
+  apply not_quartic_zero_coprime_of_refined_cofactor_certificate transfer 25 p a
+    (by decide) (by decide) hp hp7 hpc ha
+  intro q hq
+  rw [refined_candidates_25] at hq
+  simp at hq
+  rcases hq with rfl | rfl <;>
+    exact Or.inl ⟨0, 4, by decide, by decide +kernel, by decide +kernel⟩
+
 end OMA.A284760

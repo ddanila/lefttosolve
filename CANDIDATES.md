@@ -484,7 +484,10 @@ numerator of B_(c−3). A certificate for the whole list may use either
 a periodic cofactor exclusion or an exact finite prefix and a nonzero
 stabilized tail for each prime. Lean checks the resulting exclusion theorem
 with the landed Kummer proof. The candidate lists evaluate to {691}
-for c = 15 and {283, 617} for c = 23.
+for c = 15 and {283, 617} for c = 23. At c = 25 the exact
+refined list is {131, 593}. Both candidates have a period-four
+cofactor certificate, so Lean excludes every positive adjoining
+prime-power exponent at c = 25.
 
 The fixed-cofactor screen theorem packages this into a single
 obligation over prime divisors of the numerator of B_(c−3) above c.
@@ -1432,6 +1435,16 @@ when 6263 divides the input and 682,169,197,627 otherwise. The
 shortlist selected fifteen packed checks, four in coprime mode.
 Direct checks at 8699 and 8783 hit the memory cap and passed as
 packed certificates. All remaining direct checks passed.
+
+[PrimeBatch8999.lean](problems/a284760/PrimeBatch8999.lean)
+extends the screen through 8999. The next possible prime divisor
+other than 6263 is 9001, excluding odd composites below
+9001² = 81,018,001. If 6263 divides an odd composite quartic zero
+below 6263·9001² = 507,415,740,263, its cofactor must be prime.
+Eleven primes used packed certificates from the shortlist, five in
+coprime mode. Direct checks at 8819 and 8963 hit the memory cap and
+passed as packed certificates. Lean checked the remaining direct
+certificates, coverage, and the combined bound.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
