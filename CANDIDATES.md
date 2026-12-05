@@ -1472,6 +1472,15 @@ coprime mode. Direct checks at 8819 and 8963 hit the memory cap and
 passed as packed certificates. Lean checked the remaining direct
 certificates, coverage, and the combined bound.
 
+[PrimeBatch9200.lean](problems/a284760/PrimeBatch9200.lean)
+extends the screen through 9200. The next possible prime divisor
+other than 6263 is 9203, excluding odd composites below
+9203² = 84,695,209. If 6263 divides an odd composite quartic zero
+below 6263·9203² = 530,446,093,967, the cofactor must be prime.
+All nine direct checks that hit the memory cap passed as packed
+certificates, six in coprime mode. Lean checked the remaining
+direct certificates, coverage, and the combined bound.
+
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
 this gcd is 1. The exceptional-prime floor gives a further filter
