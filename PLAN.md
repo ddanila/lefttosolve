@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 346482, the dilation proof now handles all homeomorphisms of the real line. Look for a higher-dimensional reduction using products of local maps or a formal source of the stable homeomorphism theorem. For MO 143656, the two-outside reservation lemma now holds in the port model. Investigate three reserved colors by keeping the same exposure counts after choosing two matchings and identifying which local crowding patterns remain.
+- Offline action: For MO 346482, the dilation proof now handles all homeomorphisms of the real line. Look for a higher-dimensional reduction using products of local maps or a formal source of the stable homeomorphism theorem. For MO 143656, the third-color Hall obstruction can be arbitrarily large after fixing two matchings. Joint matching is feasible in the constructed examples through q=104. Seek a uniform reassignment for this family by tracing the reserved ports around the cycle in layer 1.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-346482/SquareBridge.lean`, `problems/mo-346482/Dilation.lean`, `problems/mo-143656/README.md`, `problems/mo-143656/check-five-binary-repair.cpp`, `problems/mo-143656/check-three-exchange-witness.py`

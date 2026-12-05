@@ -1893,3 +1893,97 @@ matching implementation checked the sufficient exposure
 bounds and the resulting disjoint matchings on 1,500
 sampled cases, including concentrated exposures and all
 three possible sizes of the forbidden-set intersection.
+
+### The third matching can have an arbitrarily large smallest Hall obstruction
+
+After two covering matchings have been removed, let \(t_Q\)
+be the remaining number of incidences from a core set \(Q\)
+to the forbidden positions for the third color. Its
+eligible incidence count is \(4|Q|-t_Q\). In particular,
+if there are at most three forbidden incidences in the
+whole residual graph, Hall holds. With four forbidden
+incidences there need not be a bound on the size of the
+smallest deficient set.
+
+Here is a regular family attaining that limit. Let \(q\ge4\)
+be a multiple of four. Start with \(q\) cores called \(Q\).
+Create a connected four-regular bipartite graph on
+these cores and \(q\) temporary right vertices. In layer
+one, the two cores in group \(j\) both meet right vertices
+\(j,j+1\) modulo \(q/2\). In layers two and three, give each
+group of four consecutive cores one common right vertex per
+layer. Delete right vertex 0 of layer one. Its four former
+cores come in two pairs. The resulting graph will be
+exactly the eligible graph of \(Q\) for the third color.
+
+Use two dedicated outside labels per layer, denoted 0
+and 1 **only in the outside triples**, with triples
+\(110,111,000,001\) in that order. Reserve the first two
+colors for the first two triples. Replace the deleted
+incidences in one pair of former cores by outside label
+0 of layer one. In the other pair put the replacements
+at outside label 0 of layer two. All four replacement
+incidences are forbidden for the third color at triple
+\(000\).
+
+At each core of \(Q\) add the first two reserved incidences,
+normally in layers two and three. For the pair whose
+replacements were moved to layer two, move the usual
+layer-two reserved incidence to layer one. Each layer now
+has precisely two ports per core. In each pair of cores,
+assign the two reserved colors in opposite order to the
+two layers used. In each layer the two colors occur equally
+often. Pair their occurrences and use a separate new
+right label for each pair, so that each new label is used
+once by each reserved matching.
+
+There are now \(q/2+2,3q/4+1,3q/4+2\) right labels in the
+three layers, including the dedicated outside labels. Make
+each total \(q+3\) with fresh labels. There are \(q+4\) new
+labels in total and we add that many filler cores. Group
+these cores by layer, one core per fresh label of the
+layer. In each group put two reserved incidences at each
+core, using the corresponding fresh label for the first
+color and the next fresh label cyclically for the second.
+Every group has at least two labels. This covers all filler
+cores without reusing a right vertex of either matching
+on \(Q\).
+
+In each layer, the remaining degree deficits sum to twice
+the number of filler cores without a pair in that layer.
+List the labels with multiplicity equal to their deficits.
+Pair the first half of the sorted list with the second
+half. Every deficit is at most four, and each half has at
+least four entries, so no pair repeats a label. This
+completes the four-regular incidence counts, including
+the four outside triples.
+
+After removing the two reserved matchings, the third
+color is forbidden at the three outside label-0 positions.
+The filler cores lose only the two forbidden incidences
+in layer three, since the forbidden ports in the first
+two layers are all in \(Q\). Thus the filler cores satisfy
+Hall and have no eligible right vertex in common with
+\(Q\). On \(Q\), deleting one right vertex of a connected
+four-regular bipartite graph preserves Hall for every proper
+core subset: before deletion, equality in Hall's degree
+count would isolate that subset and its neighbors. The
+whole set \(Q\) has only \(q-1\) eligible neighbors.
+Hence the smallest deficient set has size exactly \(q\).
+
+The degree counts and selected matchings were checked for
+\(q=4,8,\ldots,104\), and the smallest deficient sizes were
+checked by exhaustive subset enumeration through \(q=12\).
+This obstruction concerns a fixed choice of the first two
+matchings. It leaves open whether a better joint choice
+can always reserve the third color.
+
+Joint matching is feasible in every constructed instance tested,
+\(q=4,8,\ldots,104\). The binary variables correspond to an
+eligible core-to-label incidence and one of the three colors, with
+eligibility determined by the corresponding outside triple. Require
+exactly one selected incidence per core and color, at most one per
+label and color, and at most one per incidence across colors. An
+integer solver found a solution for each size, and the selected
+incidences were checked directly against those constraints. This
+finite check leaves the general joint matching question open.
