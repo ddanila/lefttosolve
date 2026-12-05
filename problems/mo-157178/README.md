@@ -73,16 +73,45 @@ impossible. Since |a| ≤ 1, the equality gives h = cf with
 c = (1−a)/(1+a)>0. Then ℓ(Ad_g(v−cu))=0 for every g. By irreducibility,
 v=cu, and their two B-unit norms give c=1, contradicting distinctness.
 
-The continuation step can also be expressed purely in representation
-terms once the coefficients are analytic along one-parameter subgroups.
-If the coefficient of a vector z vanishes on an open neighborhood of
-g₀, for each Lie algebra direction Y the function
-t ↦ ℓ(Ad_g₀ exp(t ad(Y)) z) vanishes everywhere by the one-variable
-identity theorem. More generally, fix a finite list Y₁, …, Y_k. The
-coefficient along g₀ exp(t₁Y₁) ⋯ exp(t_kY_k) vanishes near the origin
-in ℝᵏ, so repeated one-variable continuation makes it vanish on all
-of ℝᵏ. Products of such exponentials generate the connected group.
+## Chart curves and local orbit spans
 
-This is a written proof route. Formalization still needs the averaged inner
-product and Casimir calculation, the Haar integration differentiation,
-and continuation for adjoint coefficients.
+There is a way to avoid a Lie group exponential map in the formalization.
+For each Lie algebra vector Y, choose a smooth curve c_Y through the
+identity with velocity Y by pulling back a straight line in a chart.
+Define D_Y F(g) by differentiating F(g c_Y(t)) at zero. The result
+depends only on Y. Let A_Y be the derivative of Ad at the identity
+in direction Y. The homomorphism rule for Ad gives
+`D_Y(ℓ(Ad_g z)) = ℓ(Ad_g A_Y z)`.
+Applying the same first-derivative formula twice gives the second
+derivative on coefficients. Right invariance of Haar gives the
+integration formula using the chart curve in place of exp(tY). No
+one-parameter subgroup property is used in those steps.
+
+The continuation step also admits a finite-dimensional argument.
+For an identity neighborhood U let W(U) be the real span of
+{Ad_u z : u ∈ U}. Among all sufficiently small open identity
+neighborhoods choose one U for which this span has minimum dimension.
+For any smaller open identity neighborhood U′ the inclusion
+W(U′) ⊆ W(U) is then equality. Choose open identity neighborhoods
+U′ ⊆ U and V with V U′ ⊆ U. For v ∈ V,
+Ad_v W(U) = Ad_v W(U′) ⊆ W(U). Invertibility and finite dimension
+give equality. Its stabilizer is consequently an open subgroup of
+the connected group, so all of G preserves W(U). If z≠0, adjoint
+irreducibility forces W(U) to be the entire Lie algebra. The same
+holds for the orbit span on any open patch g₀ U, by applying Ad_g₀.
+Thus a matrix coefficient that vanishes on an open patch must
+have z=0. Apply this directly to the local equation d = a s to
+obtain the contradiction above, without analytic continuation.
+
+## Pinned library audit
+
+Mathlib at `0df444a360eaa60ab8c11dca51a86af692955474` provides the
+tangent Lie algebra and invariant vector fields in
+`Geometry/Manifold/GroupLieAlgebra.lean`. It also provides
+`MeasureTheory.integral_mul_right_eq_self` and
+`hasDerivAt_integral_of_dominated_loc_of_deriv_le`. The latter can
+justify integration of D_Y using a uniform derivative bound on a
+compact parameter interval times G. An audit turned up no bundled
+adjoint-to-tangent derivative formula or Casimir theorem in the
+manifold Lie-group files. The adjoint homomorphism, the needed
+irreducibility argument, and the Casimir calculation remain Lean work.

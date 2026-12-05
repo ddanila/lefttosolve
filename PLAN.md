@@ -176,7 +176,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-- Offline action: Screen MO 157178 using the pinned statement and the Casimir proof. Check whether the pinned library can express the Casimir identity and global integration by parts on a compact Lie group. The smooth-test proof avoids Sobolev spaces and nodal-domain regularity.
+- Offline action: Screen MO 157178 using the pinned statement and the Casimir proof. Check whether adjoint irreducibility can be obtained from the tangent Lie algebra and manifold derivatives without integrating ideals. Use chart curves and the local orbit-span reduction already recorded.
 - Offline inputs: `problems/mo-157178/sources/statement.lean`, `problems/mo-157178/README.md`, `CANDIDATES.md`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first runnable action. If none are runnable, it reports missing inputs for the first action.
