@@ -3970,3 +3970,85 @@ six outside triples is six-colorable with all
 outside colors distinct whenever two of its
 outside triples share two coordinates. Use that
 pair for the last two colors.
+
+### Clearing a designated forbidden leaf for the fifth color
+
+After the four reservations have left residual degree at
+most one at the fifth color's three forbidden labels
+\(F\), we can clear any one specified label of \(F\).
+If it has a residual port, start the clearing search
+there, protecting the bound one at the other two labels.
+There are at least two available reserved colors at
+the start, and at least three at every other reached
+label after the planned vacating step.
+
+In a failed search let \(m\) count reached labels outside
+\(F\) and \(f\le2\) count reached labels in \(F\) other
+than the start. They have at most \(2m+2f+2\) reserved
+ports. The reached labels other than the start have
+\(2m+f\) residual ports and their incident cores offer
+at least three reserved ports each.
+
+If \(f=0\), and those \(2m\) ports meet more than \(m\)
+cores, the offers exceed \(2m+2\). If they meet exactly
+\(m\) cores, all those cores have both residual ports
+there. The start must meet a different core, offering
+at least two further ports. This is impossible for
+\(m>0\), and for \(m=0\) the start's available colors
+cannot lead back to a reserved port at the start.
+
+If \(f=1\), the offers number at least \(3(m+1)\),
+so \(m\le1\). There would then be at most three
+reached labels including the start. A core offering
+three colors at a reached residual incidence cannot
+send them to only the other two labels.
+
+If \(f=2\), the same bound gives \(m\le3\).
+For \(m=0\) the preceding incidence argument
+still applies. For \(m=1\) there are four reached
+labels. Every core meeting a residual port away
+from the start offers three colors, so each must
+meet just one of these four labels by a residual
+port. The four residual ports away from the start
+would therefore require twelve offers into at
+most eight slots. For \(m=2,3\), the ports away from
+the start must meet exactly \(m+1\) cores, or their
+offers exceed capacity. Those cores use both of
+their residual ports away from the start. The
+root core is additional and offers two more ports,
+making at least \(3(m+1)+2>2m+6\). This also fails.
+Thus the search clears the chosen label.
+
+### A short path is the only remaining fifth-color obstruction
+
+With at most two forbidden leaves, the fifth color is
+available on a covering matching unless both leaves
+are the endpoints of one residual path. Every other
+path and cycle admits the two-edge-coloring. On the
+exceptional path, omit an edge at any chosen core
+and color the two halves so the forbidden endpoints
+avoid the fifth color. Each half alternates, and one
+can choose which of the chosen core's two edges to
+omit so that the missing color there is the fifth.
+For example, orient the path from the first forbidden
+endpoint. Its first edge must receive the free color,
+so the edge entering each core would have that
+color along the alternating prefix. Omit the edge
+leaving the chosen core, leaving the free color at
+that core. The suffix is colored from the other
+endpoint. This gives a proper five-reservation and
+one-free-color partial coloring without a separate
+degree-balancing step.
+
+The distinct-blocker bound from the omitted-position
+argument applies to this partial coloring with the fifth
+specified triple as the only outside vertex of its color.
+Any further outside triples may still be uncolored.
+In particular, a core on the exceptional path that
+has at most one original port into the fifth forbidden
+set allows a repair after rotating its omitted port.
+There are at most nine original ports into that set.
+Hence an exceptional path with at least five cores
+always has a repair. Failure of these repairs leaves
+a path on at most four cores, each with at least two
+original forbidden ports.
