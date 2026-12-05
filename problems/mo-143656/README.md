@@ -1195,3 +1195,43 @@ all three reserved matchings were found in all 48 sampled
 cycles of lengths 3, 4, 6 and 8. The intact triangle forces
 three outside colors in every sample, so the certificates
 attain the minimum.
+
+### Six-colorability from a loop-free factor decomposition
+
+A single loop-free decomposition into three factors suffices
+for a six-coloring of the entire completion in the independent
+outside model. Give the factors the disjoint two-color palettes
+\(\{0,1\},\{2,3\},\{4,5\}\). Make an auxiliary graph with
+six vertices \((u,c)\) for each outside label \(u\), one for
+each possible color. For each pair \(uv\) in a factor and
+each color \(c\) in its palette, join \((u,c)\) to \((v,c)\).
+Each factor has degree three on the outside labels, so the
+auxiliary graph has maximum degree at most three after
+discarding parallel edges. Haxell's independent transversal
+theorem gives one choice per label, since each part has
+six vertices. [Haxell's theorem](https://doi.org/10.1017/S0963548301004758)
+
+At each core, the two outside labels of a factor's selected
+pair cannot both have the same color from that factor's
+palette. Therefore the two selected ports can take that
+palette bijectively and avoid their respective outside
+neighbors. The palettes are disjoint at the core. Each
+layer-label vertex meets exactly one edge per factor, so its
+three port colors are also distinct. This gives a six-coloring.
+
+A loop-free decomposition always exists if no core has
+private-label multiplicities \((2,2,2)\) across its six
+ports. Every label occurs at most three times in a core.
+Except for \((2,2,2)\), its multiplicity groups can be put
+in two groups of size three without splitting any label.
+Use those as the two core clones in the cubic bipartite
+graph and decompose into three perfect matchings. A factor
+takes one port from each clone at a core, so its two private
+labels are distinct.
+
+This proves six-colorability for the whole subclass
+without a search or a bound on its size. A computational
+check also constructed and verified full six-colorings
+from these decompositions for all 241 qualifying inputs
+in 300 stub-shuffled samples with six, eight or ten
+outside labels.
