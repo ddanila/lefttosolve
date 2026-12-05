@@ -72,6 +72,19 @@ homomorphism into SL₂ over a prime field is surjective if its image
 contains opposite transvections with nonzero coefficients. Integer
 powers generate all coefficients in each direction.
 
-Next, pass to the projective quotient and assemble the rank-two
-separating quotients, then extend the construction to higher ranks.
-The [candidate notes](../../CANDIDATES.md) record the matrix route.
+Lean checks that reduction followed by quotienting by the center gives
+a finite centerless simple quotient detecting the entire finite set of
+words. The selected prime exceeds 3, so 2 and its square minus 1 are
+nonzero. This gives perfectness of the special linear group and
+simplicity of the projective quotient. Applied to the two integer
+transvections, the construction establishes separation in rank two.
+
+For rank d+1, the remaining step is to embed the free group into the
+rank-two group on a and b using a^d and the conjugates a^(-i) b a^i for
+0 ≤ i < d. Use an action on pairs consisting of a state in Fin d and
+a word in the larger free group. The generator a advances the state
+and multiplies the word by the extra generator at wraparound. The
+generator b keeps the state and multiplies by the generator for that
+state. Starting at state zero, each proposed image acts by multiplying
+by the corresponding generator and returns to zero. The image
+contains b and a^d, as required for transvection surjectivity.
