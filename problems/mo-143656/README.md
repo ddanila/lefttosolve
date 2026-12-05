@@ -443,3 +443,36 @@ needs to test for a fixed partition.
 A construction check verified the layer counts and reserved edges
 for \(3\le k\le100\). For \(3\le k\le6\) it also enumerated
 all subsets of size at most \(k\) on both sides.
+
+### The alternating-chain obstruction takes one swap to repair
+
+In this model each side of a feasible partition must have the same
+number of outside labels. There are \(3k\) cores, and each label gives
+only three possible matching vertices, one per layer. Each side
+therefore needs at least \(k\) labels. A single label change cannot
+repair the alternating-chain partition above.
+
+Swapping \(a_0\) and \(b_0\) repairs it for every \(k\ge 3\).
+The table gives the two covering matchings. A pair in the table
+specifies the layer and the private label of the matching edge.
+The last first-layer pair of the \(G\) group contains
+\(a_{k-1}\) and \(b_{k-1}\). Indeed, the first \(k\) entries of
+the sorted list are the remaining \(a\) labels with one copy per
+label, and the second half starts with the extra \(a_{k-1}\)
+and ends with \(b_{k-1}\).
+
+| Core | Side receiving \(b_0\) | Side receiving \(a_0\) |
+| --- | --- | --- |
+| \(P_0\) | \((3,b_0)\) | \((1,a_0)\) |
+| \(P_i\), \(1\le i<k-1\) | \((1,a_i)\) | \((2,b_i)\) |
+| \(P_{k-1}\) | \((2,b_0)\) | \((3,b_{k-1})\) |
+| \(F_0\) | \((1,b_0)\) | \((3,a_0)\) |
+| \(F_i\), \(1\le i<k-1\) | \((3,a_i)\) | \((1,b_i)\) |
+| \(F_{k-1}\) | \((3,a_{k-1})\) | \((2,b_{k-1})\) |
+| \(G_0\) | \((2,a_1)\) | \((2,a_0)\) |
+| \(G_i\), \(1\le i<k-1\) | \((2,a_{i+1})\) | \((3,b_i)\) |
+| \(G_{k-1}\) | \((1,a_{k-1})\) | \((1,b_{k-1})\) |
+
+Each column uses every layer-label vertex on its side exactly once.
+Thus the size of the smallest Hall obstruction can grow without
+bound even when changing exactly two outside assignments suffices.

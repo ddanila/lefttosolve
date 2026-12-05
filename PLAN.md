@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, test whether the alternating-chain family with arbitrarily large minimum Hall obstructions for a fixed partition can be repaired by changing a bounded number of outside assignments. Start by counting the two matching deficiencies after single-label changes.
+- Offline action: For MO 143656, use the balanced-partition requirement to study pairwise swaps of outside labels. Start by exhaustively checking whether every repairable partition in the small noncubic models has a path of swaps that never increases the sum of the two maximum Hall deficiencies.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`
