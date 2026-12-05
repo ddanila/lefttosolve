@@ -6044,3 +6044,46 @@ Together with the charge certificates this settles 27 of
 the 28 tight outside patterns for arbitrary core incidence.
 The 72-pair pattern 2 and the general eight-outside case
 remain open.
+
+#### Marked reservations for the two-four-clique pattern
+
+In the direct matching argument, the required bound of six
+remaining marked ports can be raised to eight, with any
+number of reserved cores. The reserved matchings must use
+only marked ports, and each other core must still have at
+least two unmarked ports. For a three-core cut there are
+at least ten unmarked ports, and truncating each label
+degree to two retains at least two thirds, enough for
+demand six. For a cut of \(k\ge4\) cores the retained
+degree is at least \((6k-8)/2\ge2k\). Cuts of one or two
+cores still need no truncation. Thus, whenever the marked
+reservations exist, two covering matchings extend across
+the unmarked remainder.
+
+In pattern 2, the two outside four-cliques together leave
+24 marked ports. Three fully marked cores consume 18,
+leaving at most six outside those cores. Reserve any
+additional core with at least five marked ports, so every
+unreserved core has at least two unmarked ports. There is
+room for at most one such additional core.
+
+The checker enumerates all possibilities for the three
+fully marked cores. In each coordinate they give three
+unordered pairs of distinct labels, each label occurring
+at most twice. It uses global core renaming to order the
+first coordinate, and considers the other two in all
+orders. For each configuration it checks the reserved
+matchings with no additional core and with every possible
+additional core carrying five or six of the unused marked
+ports. The matchings use one marked port per reserved core
+in each color, with distinct label vertices in each color
+and distinct ports at each core. The two repeated pairs
+are chosen among all disjoint independent pairs.
+
+The [checker](check-two-clique-marked-component.py) verified all
+285,912 configurations with three reserved cores and all
+1,130,760 configurations with a fourth reserved core. This
+settles pattern 2 when at least three cores are fully marked,
+including all completions where marked and unmarked ports occur
+on disjoint sets of cores. Completions with fewer fully marked
+cores remain open.
