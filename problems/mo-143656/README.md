@@ -5258,9 +5258,8 @@ degree \(e\) contributes at most \(-e/4\), since
 \(\min(3,e)\ge e/2\). A single-neighbor core supplies
 a charge of one quarter per cut incidence if its
 outside neighbor belongs to \(P\) and minus three
-quarters otherwise. Its three ports into neutral
-labels are all in a single quota of three or zero,
-respectively.
+quarters otherwise. Its quota is zero in the first case and three
+in the second.
 
 If a neutral label has \(h\) single-neighbor cores,
 of which \(z\) belong to the pair's two outside
