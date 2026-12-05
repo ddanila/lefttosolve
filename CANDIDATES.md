@@ -508,8 +508,13 @@ Lean transports both exactness conditions from a distinguished
 triangle through the ordinary equivalence and concludes that the
 unit shift stays in its block and moves it by one or three. The
 integer shift by n translates by n times the corresponding amount.
-The remaining argument uses orthogonality and detection by the
-regular module to rule out unit translation and recover its support.
+[Generator.lean](problems/mo-314570/Generator.lean) checks that the
+regular stalk is orthogonal to its nonzero shifts and that its shifts
+detect every nonzero object. Transporting both conditions rules out
+translation by one. The basic-module decomposition has distinct line
+labels, so the support theorem gives exactly two adjacent summands in
+each of the two blocks. The remaining step is to compute their
+endomorphism ring and recover the coefficient algebra.
 
 ## Dropped leads
 
