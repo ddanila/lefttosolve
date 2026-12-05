@@ -1569,8 +1569,8 @@ theorem quartic_zero_iff_squarefree_reduced_prime_tests (n : ℕ)
 
 private theorem not_quartic_zero_of_cube_certificate (n p : ℕ) [Fact p.Prime]
     (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)
-    (hcert : ∀ r : Fin (p * (p - 1)), p ∣ 3 + r.val →
-      ¬ (p : ℤ) ^ 3 ∣ rangeMoment ℤ p r.val) :
+    (hcert : ∀ j : Fin p, Odd j.val →
+      ¬ (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (p * j.val - 3)) :
     ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
   intro hd
   let m := p * (p - 1)
@@ -1581,20 +1581,66 @@ private theorem not_quartic_zero_of_cube_certificate (n p : ℕ) [Fact p.Prime]
     have hm' : p ∣ m * ((n - 3) / m) := (dvd_mul_right p _).trans (dvd_mul_right m _)
     have h := Nat.dvd_sub hpn hm'
     rwa [show n - m * ((n - 3) / m) = 3 + r.val by omega] at h
+  obtain ⟨j, hj⟩ := hrp
+  have hpodd := (Fact.out : p.Prime).odd_of_ne_two (by omega)
+  have hm2 : 2 ∣ m := by
+    obtain ⟨k, hk⟩ := hpodd
+    exact dvd_mul_of_dvd_right ⟨k, by omega⟩ _
+  have hmr := Nat.dvd_mul_right m ((n - 3) / m)
+  have hje : Odd j := by
+    rw [Nat.odd_iff]
+    have htwo := Nat.dvd_iff_mod_eq_zero.mp (hm2.trans hmr)
+    have hmul := Nat.mul_mod p j 2
+    rw [Nat.odd_iff.mp hpodd, one_mul, Nat.mod_mod] at hmul
+    rw [Nat.odd_iff] at ho
+    omega
+  have hjlt : j < p := by
+    have hrlt := r.isLt
+    have hpp : m + p = p * p := by
+      have h := Nat.mul_succ p (p - 1)
+      rw [show (p - 1).succ = p by omega] at h
+      exact h.symm
+    apply Nat.lt_of_mul_lt_mul_left (a := p)
+    omega
+  have hrex : p * j - 3 = r.val := by rw [← hj]; omega
   have hc := ((prime_obstructions_of_quartic_zero n (by omega) ho hd).2 p Fact.out hpn).2
-  exact hcert r hrp ((prime_cube_test_mod_short_period_of_dvd n p hn hp hpn).mp hc)
+  exact hcert ⟨j, hjlt⟩ hje (by
+    simpa only [hrex] using (prime_cube_test_mod_short_period_of_dvd n p hn hp hpn).mp hc)
 
 set_option maxRecDepth 8192 in
-set_option maxHeartbeats 800000 in
-set_option exponentiation.threshold 930 in
-/-- The finite cube tests exclude every prime factor from 5 through 31. -/
+set_option maxHeartbeats 1500000 in
+set_option exponentiation.threshold 9409 in
+/-- The finite cube tests exclude every prime factor from 5 through 97. -/
 theorem not_quartic_zero_of_small_prime_dvd (n p : ℕ) [Fact p.Prime]
-    (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hp31 : p ≤ 31) (hpn : p ∣ n) :
+    (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hp97 : p ≤ 97) (hpn : p ∣ n) :
     ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
   apply not_quartic_zero_of_cube_certificate n p hn ho hp hpn
-  have hcert : ∀ q : Fin 32, q.val.Prime → 5 ≤ q.val →
-      ∀ r : Fin (q.val * (q.val - 1)), q.val ∣ 3 + r.val →
-        ¬ (q.val : ℤ) ^ 3 ∣ rangeMoment ℤ q.val r.val := by decide
+  have hcert : ∀ q : Fin 98, q.val.Prime → 5 ≤ q.val →
+      ∀ j : Fin q.val, Odd j.val →
+        ¬ (q.val : ℤ) ^ 3 ∣ rangeMoment ℤ q.val (q.val * j.val - 3) := by decide
   exact hcert ⟨p, by omega⟩ Fact.out hp
+
+/-- Odd composite inputs below 101² fail the quartic divisibility test. -/
+theorem not_quartic_zero_of_small_composite (n : ℕ) (hn : 7 ≤ n) (ho : Odd n)
+    (hcomp : ¬ n.Prime) (hbound : n < 101 ^ 2) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  intro hd
+  let p := n.minFac
+  have hp : p.Prime := Nat.minFac_prime (by omega : n ≠ 1)
+  have hpn : p ∣ n := Nat.minFac_dvd n
+  have h5 := ((prime_obstructions_of_quartic_zero n (by omega) ho hd).2 p hp hpn).1
+  have hsq : p ^ 2 ≤ n := Nat.minFac_sq_le_self (by omega) hcomp
+  have hlt : p < 101 := by
+    by_contra! h
+    exact (not_le_of_gt hbound) ((Nat.pow_le_pow_left h 2).trans hsq)
+  have h97 : p ≤ 97 := by
+    by_contra! h
+    have hh : p = 98 ∨ p = 99 ∨ p = 100 := by omega
+    rcases hh with hh | hh | hh
+    · exact (by decide : ¬ Nat.Prime 98) (hh ▸ hp)
+    · exact (by decide : ¬ Nat.Prime 99) (hh ▸ hp)
+    · exact (by decide : ¬ Nat.Prime 100) (hh ▸ hp)
+  let : Fact p.Prime := ⟨hp⟩
+  exact not_quartic_zero_of_small_prime_dvd n p hn ho h5 h97 hpn hd
 
 end OMA.A284760
