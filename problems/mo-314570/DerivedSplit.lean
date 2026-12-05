@@ -379,6 +379,70 @@ def zeroDifferentialComplex (A : ℤ → C) : CochainComplex C ℤ where
   shape _ _ _ := rfl
   d_comp_d' _ _ _ _ _ := by simp
 
+/-- The terms of a zero-differential complex are its cohomology. -/
+noncomputable def zeroDifferentialHomologyIso (A : ℤ → C) (n : ℤ) :
+    (zeroDifferentialComplex A).homology n ≅ A n := by
+  let K := zeroDifferentialComplex A
+  have h₁ : IsIso (K.iCycles n) := K.isIso_iCycles n _ rfl rfl
+  have h₂ : IsIso (K.homologyπ n) := K.isIso_homologyπ ((ComplexShape.up ℤ).prev n) n rfl rfl
+  let e : K.homology n ≅ K.X n := (asIso (K.homologyπ n)).symm ≪≫ asIso (K.iCycles n)
+  exact e
+
+/-- An isomorphism in each degree gives an isomorphism of graded complexes. -/
+noncomputable def zeroDifferentialCongr {A B : ℤ → C} (e : ∀ n, A n ≅ B n) :
+    zeroDifferentialComplex A ≅ zeroDifferentialComplex B :=
+  HomologicalComplex.Hom.isoOfComponents e (fun n m _ => by
+    change (e n).hom ≫ (0 : B n ⟶ B m) = (0 : A n ⟶ A m) ≫ (e m).hom
+    rw [Limits.comp_zero, Limits.zero_comp])
+
+/-- Binary biproducts of graded complexes are taken degreewise. -/
+noncomputable def zeroDifferentialBiprodIso (A B : ℤ → C) :
+    zeroDifferentialComplex (fun n => A n ⊞ B n) ≅
+      zeroDifferentialComplex A ⊞ zeroDifferentialComplex B := by
+  let T := zeroDifferentialComplex (fun n => A n ⊞ B n)
+  let a := zeroDifferentialComplex A
+  let b := zeroDifferentialComplex B
+  let p : T ⟶ a := { f := fun _ => biprod.fst, comm' := by intros; simp [T, a, zeroDifferentialComplex] }
+  let q : T ⟶ b := { f := fun _ => biprod.snd, comm' := by intros; simp [T, b, zeroDifferentialComplex] }
+  let i : a ⟶ T := { f := fun _ => biprod.inl, comm' := by intros; simp [T, a, zeroDifferentialComplex] }
+  let j : b ⟶ T := { f := fun _ => biprod.inr, comm' := by intros; simp [T, b, zeroDifferentialComplex] }
+  have hip : i ≫ p = 𝟙 a := by ext n; exact biprod.inl_fst
+  have hiq : i ≫ q = 0 := by ext n; exact biprod.inl_snd
+  have hjp : j ≫ p = 0 := by ext n; exact biprod.inr_fst
+  have hjq : j ≫ q = 𝟙 b := by ext n; exact biprod.inr_snd
+  refine ⟨biprod.lift p q, biprod.desc i j, ?_, ?_⟩
+  · rw [biprod.lift_desc]
+    ext n
+    exact biprod.total
+  · apply biprod.hom_ext <;> apply biprod.hom_ext'
+    · simp [hip, a]
+    · simp [hjp]
+    · simp [hiq]
+    · simp [hjq, b]
+
+/-- A direct summand in a single degree splits off as a stalk. -/
+noncomputable def zeroDifferentialSplitStalk (A : ℤ → C) (n : ℤ) {S T : C}
+    (e : A n ≅ S ⊞ T) :
+    zeroDifferentialComplex A ≅
+      (HomologicalComplex.single C (ComplexShape.up ℤ) n).obj S ⊞
+        zeroDifferentialComplex (fun m => if m = n then T else A m) := by
+  let c := ComplexShape.up ℤ
+  let L := (HomologicalComplex.single C c n).obj S
+  let B (m : ℤ) := if m = n then T else A m
+  have E (m : ℤ) : A m ≅ L.X m ⊞ B m := by
+    by_cases hm : m = n
+    · subst m
+      have hB : T = B n := (if_pos rfl).symm
+      exact e ≪≫ biprod.mapIso (HomologicalComplex.singleObjXSelf c n S).symm (eqToIso hB)
+    · have hB : A m = B m := (if_neg hm).symm
+      exact eqToIso hB ≪≫ isoZeroBiprod (HomologicalComplex.isZero_single_obj_X c n S m hm)
+  let eL : zeroDifferentialComplex (fun m => L.X m) ≅ L :=
+    HomologicalComplex.Hom.isoOfComponents (fun _ => Iso.refl _) (by
+      intro i j _
+      change 𝟙 (L.X i) ≫ L.d i j = (0 : L.X i ⟶ L.X j) ≫ 𝟙 (L.X j)
+      rw [Category.id_comp, Category.comp_id, HomologicalComplex.single_obj_d])
+  exact zeroDifferentialCongr E ≪≫ zeroDifferentialBiprodIso _ B ≪≫ biprod.mapIso eL (Iso.refl _)
+
 /-- At each degree only one stalk contributes to the coproduct. -/
 noncomputable def coproductStalkIso [HasColimitsOfShape (Discrete ℤ) C]
     (A : ℤ → C) :
@@ -458,5 +522,52 @@ noncomputable def derivedCohomologyIso [HasDerivedCategory C]
       Projective P₀ ∧ Projective P₁ ∧ (ShortComplex.mk i p h).ShortExact) :
     DerivedCategory.Q.obj K ≅ DerivedCategory.Q.obj (zeroDifferentialComplex (fun n => K.homology n)) :=
   derivedCohomologyStalkIso K hres ≪≫ DerivedCategory.Q.mapIso (coproductStalkIso (fun n => K.homology n))
+
+/-- If every nonzero module has a nonzero standard summand, each
+indecomposable of the derived category is a stalk of a standard object. -/
+theorem derivedIndecomposable_isStalk [HasDerivedCategory C]
+    [HasColimitsOfShape (Discrete ℤ) C]
+    [PreservesFiniteLimits (colim : (Discrete ℤ ⥤ C) ⥤ C)]
+    (hres : ∀ A : C, ∃ (P₀ P₁ : C) (i : P₁ ⟶ P₀) (p : P₀ ⟶ A) (h : i ≫ p = 0),
+      Projective P₀ ∧ Projective P₁ ∧ (ShortComplex.mk i p h).ShortExact)
+    {I : Type*} (S : I → C) (hS : ∀ i, ¬IsZero (S i))
+    (hdecomp : ∀ A : C, ¬IsZero A → ∃ i T, Nonempty (A ≅ S i ⊞ T))
+    (X : DerivedCategory C) (hX : Indecomposable X) :
+    ∃ (n : ℤ) (i : I), Nonempty (X ≅ DerivedCategory.Q.obj
+      ((HomologicalComplex.single C (ComplexShape.up ℤ) n).obj (S i))) := by
+  classical
+  let Q : CochainComplex C ℤ ⥤ DerivedCategory C := DerivedCategory.Q
+  let K := Q.objPreimage X
+  let A (n : ℤ) := K.homology n
+  let e : X ≅ Q.obj (zeroDifferentialComplex A) :=
+    (Q.objObjPreimageIso X).symm ≪≫ derivedCohomologyIso K hres
+  have hn : ∃ n, ¬IsZero (A n) := by
+    by_contra! h
+    have hz : IsZero (zeroDifferentialComplex A) := by
+      apply (IsZero.iff_id_eq_zero _).mpr
+      ext n
+      exact (IsZero.iff_id_eq_zero _).mp (h n)
+    exact hX.1 ((Q.map_isZero hz).of_iso e)
+  obtain ⟨n, hn⟩ := hn
+  obtain ⟨i, T, ⟨t⟩⟩ := hdecomp _ hn
+  let L := (HomologicalComplex.single C (ComplexShape.up ℤ) n).obj (S i)
+  let M := zeroDifferentialComplex (fun m => if m = n then T else A m)
+  let b := Q.mapBinaryBicone (BinaryBiproduct.bicone L M)
+  have hb : (Q.map (biprod.fst : L ⊞ M ⟶ L) ≫ Q.map biprod.inl) +
+      (Q.map (biprod.snd : L ⊞ M ⟶ M) ≫ Q.map biprod.inr) = 𝟙 (Q.obj (L ⊞ M)) := by
+    rw [← Q.map_comp, ← Q.map_comp, ← Q.map_add, biprod.total, Q.map_id]
+  let e' : X ≅ Q.obj L ⊞ Q.obj M :=
+    e ≪≫ Q.mapIso (zeroDifferentialSplitStalk A n t) ≪≫
+      biprod.uniqueUpToIso _ _ (isBinaryBilimitOfTotal b hb)
+  have hL : ¬IsZero (Q.obj L) := by
+    intro hz
+    let H := DerivedCategory.homologyFunctor C n
+    have eH : H.obj (Q.obj L) ≅ S i :=
+      (DerivedCategory.homologyFunctorFactors C n).app L ≪≫
+        HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) n (S i)
+    exact hS i ((H.map_isZero hz).of_iso eH.symm)
+  rcases hX.2 _ _ e' with h | h
+  · exact (hL h).elim
+  · exact ⟨n, i, ⟨e' ≪≫ (isoBiprodZero h).symm⟩⟩
 
 end MO314570

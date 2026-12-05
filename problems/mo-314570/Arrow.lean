@@ -730,6 +730,47 @@ theorem oneArrowModule_standardCoproduct (M : ModuleCat.{u} (OneArrow k)) :
     coprod.mapIso (Iso.refl _) (b ≪≫ coproductSumIso Y Z) ≪≫
     coproductSumIso X (sumFamily Y Z)⟩⟩
 
+open CategoryTheory.Limits in
+/-- A nonzero coproduct in an abelian category has a summand which
+splits off as a binary biproduct. -/
+theorem coproduct_hasSummand {C : Type u} [Category.{v} C] [Abelian C]
+    {I : Type*} (S : I → C) [HasCoproduct S] (h : ¬IsZero (∐ S)) :
+    ∃ i T, Nonempty ((∐ S) ≅ S i ⊞ T) := by
+  classical
+  have hI : Nonempty I := by
+    by_contra! hI
+    apply h
+    apply (IsZero.iff_id_eq_zero _).mpr
+    apply Sigma.hom_ext
+    exact fun i => (hI.false i).elim
+  obtain ⟨i⟩ := hI
+  let s := Sigma.ι S i
+  let p : (∐ S) ⟶ S i := Sigma.desc fun j => if e : j = i then eqToHom (congrArg S e) else 0
+  have hs : s ≫ p = 𝟙 (S i) := by
+    simp [s, p]
+  let K := ShortComplex.kernelSequence p
+  have hK : K.Exact := ShortComplex.kernelSequence_exact p
+  let E := ShortComplex.Splitting.ofExactOfSection K hK s hs (by dsimp [K]; infer_instance)
+  exact ⟨i, kernel p, ⟨E.isoBinaryBiproduct ≪≫ biprod.braiding _ _⟩⟩
+
+open CategoryTheory.Limits in
+/-- Every nonzero module has one of the three standard modules as a
+direct summand. -/
+theorem oneArrowModule_hasStandardSummand (M : ModuleCat.{u} (OneArrow k))
+    (hM : ¬IsZero M) :
+    ∃ T : ModuleCat.{u} (OneArrow k),
+      Nonempty (M ≅ arrowSourceSimple k ⊞ T) ∨
+      Nonempty (M ≅ arrowIdentity k ⊞ T) ∨
+      Nonempty (M ≅ arrowTargetSimple k ⊞ T) := by
+  obtain ⟨I, J, L, ⟨e⟩⟩ := oneArrowModule_standardCoproduct k M
+  obtain ⟨i, T, ⟨f⟩⟩ := coproduct_hasSummand _
+    (fun h => hM (h.of_iso e))
+  refine ⟨T, ?_⟩
+  rcases i with i | (j | l)
+  · exact Or.inl ⟨e ≪≫ f⟩
+  · exact Or.inr (Or.inl ⟨e ≪≫ f⟩)
+  · exact Or.inr (Or.inr ⟨e ≪≫ f⟩)
+
 def targetToIdentity : arrowTargetSimple k ⟶ arrowIdentity k :=
   arrowModuleHom _ _ 0 LinearMap.id (by simp)
 
@@ -745,6 +786,27 @@ theorem identityToSource_ne_zero : identityToSource k ≠ 0 := by
   intro h
   have he := ((arrowModuleHom_eq_zero_iff _ _ _).mp h).1
   exact one_ne_zero (LinearMap.congr_fun he (1 : k))
+
+open CategoryTheory.Limits in
+/-- The standard arrow modules in the order of the nonzero Hom arrows. -/
+def standardArrowModule (i : Fin 3) : ModuleCat.{u} (OneArrow k) :=
+  ![arrowTargetSimple k, arrowIdentity k, arrowSourceSimple k] i
+
+open CategoryTheory.Limits in
+theorem standardArrowModule_not_isZero (i : Fin 3) : ¬IsZero (standardArrowModule k i) := by
+  intro h
+  fin_cases i
+  · exact targetToIdentity_ne_zero k (h.eq_of_src _ _)
+  · exact targetToIdentity_ne_zero k (h.eq_of_tgt _ _)
+  · exact identityToSource_ne_zero k (h.eq_of_tgt _ _)
+
+open CategoryTheory.Limits in
+theorem standardArrowModule_exists_summand (M : ModuleCat.{u} (OneArrow k))
+    (hM : ¬IsZero M) : ∃ i T, Nonempty (M ≅ standardArrowModule k i ⊞ T) := by
+  obtain ⟨T, h | h | h⟩ := oneArrowModule_hasStandardSummand k M hM
+  · exact ⟨2, T, h⟩
+  · exact ⟨1, T, h⟩
+  · exact ⟨0, T, h⟩
 
 theorem targetToSource_eq_zero (g : arrowTargetSimple k ⟶ arrowSourceSimple k) : g = 0 := by
   obtain ⟨s, t, h, rfl⟩ := arrowModuleHom_exists g
