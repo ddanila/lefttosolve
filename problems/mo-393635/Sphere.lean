@@ -400,4 +400,200 @@ theorem joinedChart_natural {m l m' l' n : ℕ}
   · funext j
     simp [u]
 
+structure SortedLabels {m n : ℕ} (a : VertexTuple m n) where
+  len : ℕ
+  tuple : VertexTuple len n
+  increasing : StrictMono tuple.val
+  factor : Fin (m + 1) → Fin (len + 1)
+  factor_spec : tuple.val ∘ factor = a.val
+  occurs : ∀ i, ∃ j, a.val j = tuple.val i
+
+noncomputable def sortedLabels {m n : ℕ} (a : VertexTuple m n) : SortedLabels a := by
+  classical
+  let A := Set.range a.val
+  letI : Fintype A := Fintype.ofFinite A
+  have hn : Nonempty A := ⟨⟨a.val 0, ⟨0, rfl⟩⟩⟩
+  let l := Fintype.card A - 1
+  have hl : Fintype.card A = l + 1 := by
+    have := Fintype.card_pos_iff.mpr hn
+    dsimp [l]
+    omega
+  let e := Fintype.orderIsoFinOfCardEq A hl
+  let b : VertexTuple l n := ⟨fun i => (e i).val, by
+    obtain ⟨i, hi⟩ := a.property
+    refine ⟨i, fun j hj => ?_⟩
+    obtain ⟨k, hk⟩ := (e j).property
+    exact hi k (hk.trans hj)⟩
+  refine ⟨l, b, fun _ _ h => e.strictMono h, fun j => e.symm ⟨a.val j, ⟨j, rfl⟩⟩,
+    ?_, fun i => (e i).property⟩
+  funext j
+  exact congrArg Subtype.val (e.apply_symm_apply ⟨a.val j, ⟨j, rfl⟩⟩)
+
+theorem sortedLabels_share_missing {m n : ℕ} (a : VertexTuple m n) :
+    ∃ i, (∀ j, a.val j ≠ i) ∧ (∀ j, (sortedLabels a).tuple.val j ≠ i) := by
+  obtain ⟨i, hi⟩ := a.property
+  refine ⟨i, hi, fun j hj => ?_⟩
+  obtain ⟨k, hk⟩ := (sortedLabels a).occurs j
+  exact hi k (hk.trans hj)
+
+theorem sortedRefinement_exists {l m n : ℕ} (f : Fin (l + 1) → Fin (m + 1))
+    (a : VertexTuple m n) (i : Fin ((sortedLabels (VertexTuple.pullback f a)).len + 1)) :
+    ∃ j, (sortedLabels a).tuple.val j = (sortedLabels (VertexTuple.pullback f a)).tuple.val i := by
+  obtain ⟨k, hk⟩ := (sortedLabels (VertexTuple.pullback f a)).occurs i
+  exact ⟨(sortedLabels a).factor (f k),
+    (congr_fun (sortedLabels a).factor_spec (f k)).trans hk⟩
+
+noncomputable def sortedRefinement {l m n : ℕ} (f : Fin (l + 1) → Fin (m + 1)) (a : VertexTuple m n) :
+    Fin ((sortedLabels (VertexTuple.pullback f a)).len + 1) →o Fin ((sortedLabels a).len + 1) :=
+  ⟨fun i => Classical.choose (sortedRefinement_exists f a i), by
+    intro i j hij
+    apply (sortedLabels a).increasing.le_iff_le.mp
+    rw [Classical.choose_spec (sortedRefinement_exists f a i),
+      Classical.choose_spec (sortedRefinement_exists f a j)]
+    exact (sortedLabels (VertexTuple.pullback f a)).increasing.monotone hij⟩
+
+theorem sortedRefinement_spec {l m n : ℕ} (f : Fin (l + 1) → Fin (m + 1)) (a : VertexTuple m n) :
+    VertexTuple.pullback (sortedRefinement f a) (sortedLabels a).tuple =
+      (sortedLabels (VertexTuple.pullback f a)).tuple := by
+  classical
+  apply Subtype.ext
+  funext i
+  exact Classical.choose_spec (sortedRefinement_exists f a i)
+
+theorem sortedRefinement_factor {l m n : ℕ} (f : Fin (l + 1) → Fin (m + 1)) (a : VertexTuple m n) :
+    sortedRefinement f a ∘ (sortedLabels (VertexTuple.pullback f a)).factor =
+      (sortedLabels a).factor ∘ f := by
+  funext i
+  apply (sortedLabels a).increasing.injective
+  have h := congrArg (fun z : VertexTuple _ n => z.val
+    ((sortedLabels (VertexTuple.pullback f a)).factor i)) (sortedRefinement_spec f a)
+  exact h.trans ((congr_fun (sortedLabels (VertexTuple.pullback f a)).factor_spec i).trans
+    (congr_fun (sortedLabels a).factor_spec (f i)).symm)
+
+noncomputable def sortedChartHomotopy {m n : ℕ} (a : VertexTuple m n) :
+    C(stdSimplex ℝ (Fin (m + 1)) × unitInterval, SSet.toTop.obj (vertexSimplicialSet n)) :=
+  ⟨fun x => joinedChart a (sortedLabels a).tuple (sortedLabels_share_missing a)
+      (x.1, stdSimplex.map (sortedLabels a).factor x.1, x.2),
+    (joinedChart a (sortedLabels a).tuple (sortedLabels_share_missing a)).continuous.comp
+      (continuous_fst.prodMk (((stdSimplex.continuous_map (sortedLabels a).factor).comp
+        continuous_fst).prodMk continuous_snd))⟩
+
+theorem sortedChartHomotopy_natural {l m n : ℕ} (f : Fin (l + 1) →o Fin (m + 1))
+    (a : VertexTuple m n) (w : stdSimplex ℝ (Fin (l + 1))) (t : unitInterval) :
+    sortedChartHomotopy (VertexTuple.pullback f a) (w, t) =
+      sortedChartHomotopy a (stdSimplex.map f w, t) := by
+  let g := sortedRefinement f a
+  let b := sortedLabels a
+  let c := sortedLabels (VertexTuple.pullback f a)
+  have he : VertexTuple.pullback g b.tuple = c.tuple := sortedRefinement_spec f a
+  have hw : stdSimplex.map g (stdSimplex.map c.factor w) =
+      stdSimplex.map b.factor (stdSimplex.map f w) := by
+    rw [stdSimplex.map_comp_apply, stdSimplex.map_comp_apply]
+    exact congrArg (fun q => stdSimplex.map q w) (sortedRefinement_factor f a)
+  have h' : ∃ i, (∀ j, (VertexTuple.pullback f a).val j ≠ i) ∧
+      (∀ j, (VertexTuple.pullback g b.tuple).val j ≠ i) := by
+    rw [he]
+    exact sortedLabels_share_missing (VertexTuple.pullback f a)
+  have hn := joinedChart_natural f g a b.tuple (sortedLabels_share_missing a) h'
+    w (stdSimplex.map c.factor w) t
+  rw [hw] at hn
+  change joinedChart (VertexTuple.pullback f a) c.tuple _ (w, stdSimplex.map c.factor w, t) = _
+  have hh : joinedTuple (VertexTuple.pullback f a) (VertexTuple.pullback g b.tuple) h' =
+      joinedTuple (VertexTuple.pullback f a) c.tuple (sortedLabels_share_missing _) := by
+    apply Subtype.ext
+    exact congrArg (fun z : VertexTuple c.len n => Fin.append (VertexTuple.pullback f a).val z.val) he
+  change vertexChartPoint _ (joinedWeights (m := l + 1) (l := c.len + 1)
+    w (stdSimplex.map c.factor w) t) = _ at hn ⊢
+  rw [hh] at hn
+  exact hn
+
+noncomputable abbrev VertexRealization (n : ℕ) := SSet.toTop.obj (vertexSimplicialSet n)
+
+noncomputable def sortedChartSingularMap (n : ℕ) :
+    vertexSimplicialSet n ⟶ TopCat.toSSet.obj (TopCat.of C(unitInterval, VertexRealization n)) where
+  app m := ↾fun a => (TopCat.toSSetObjEquiv (TopCat.of C(unitInterval, VertexRealization n)) m).symm
+    (sortedChartHomotopy a).curry
+  naturality := by
+    intro l m f
+    ext : 2
+    funext a
+    let X := TopCat.of C(unitInterval, VertexRealization n)
+    change (X.toSSetObjEquiv m).symm (sortedChartHomotopy (VertexTuple.pullback f.unop.toOrderHom a)).curry =
+      (TopCat.toSSet.obj X).map f.unop.op ((X.toSSetObjEquiv l).symm (sortedChartHomotopy a).curry)
+    rw [TopCat.toSSetObjEquiv_symm_naturality]
+    congr 1
+    apply ContinuousMap.ext
+    intro w
+    apply ContinuousMap.ext
+    intro t
+    exact sortedChartHomotopy_natural f.unop.toOrderHom a w t
+
+noncomputable def sortedRealizationHomotopy (n : ℕ) :
+    C(VertexRealization n × unitInterval, VertexRealization n) :=
+  ((sSetTopAdj.homEquiv _ _).symm (sortedChartSingularMap n)).hom.uncurry
+
+theorem sortedRealizationHomotopy_chart {n : ℕ} {m : SimplexCategoryᵒᵖ}
+    (a : (vertexSimplicialSet n).obj m) (w : stdSimplex ℝ (Fin (m.unop.len + 1))) (t : unitInterval) :
+    sortedRealizationHomotopy n (realizedChart a (ULift.up w), t) = sortedChartHomotopy a (w, t) := by
+  let X := TopCat.of C(unitInterval, VertexRealization n)
+  let F := (sSetTopAdj.homEquiv _ _).symm (sortedChartSingularMap n)
+  have he : sSetTopAdj.homEquiv _ _ F = sortedChartSingularMap n :=
+    (sSetTopAdj.homEquiv _ _).apply_symm_apply _
+  have h := congrArg (fun η : vertexSimplicialSet n ⟶ TopCat.toSSet.obj X => η.app m a) he
+  rw [Adjunction.homEquiv_unit] at h
+  have hdown := congrArg ULift.down h
+  change ((sSetTopAdj.unit.app (vertexSimplicialSet n)).app m a).down ≫ F =
+    ((X.toSSetObjEquiv m).symm (sortedChartHomotopy a).curry).down at hdown
+  rw [sSetTopAdj_unit_app_app_down] at hdown
+  exact congrArg (fun g : C(unitInterval, VertexRealization n) => g t)
+    (ConcreteCategory.congr_hom hdown (ULift.up w))
+
+theorem sortedChartHomotopy_one {m n : ℕ} (a : VertexTuple m n)
+    (w : stdSimplex ℝ (Fin (m + 1))) :
+    sortedChartHomotopy a (w, 1) = boundarySection (boundaryChart a w) := by
+  let b := sortedLabels a
+  change joinedChart a b.tuple (sortedLabels_share_missing a) (w, stdSimplex.map b.factor w, 1) = _
+  rw [joinedChart_one]
+  have he : VertexTuple.pullback b.factor b.tuple = a := Subtype.ext b.factor_spec
+  have hw := boundaryChart_natural b.factor b.tuple w
+  rw [he] at hw
+  rw [hw, boundarySection_chart _ _ b.increasing.monotone]
+
+noncomputable def boundaryRealizationEquiv (n : ℕ) :
+    ContinuousMap.HomotopyEquiv (VertexRealization n) (SimplexBoundary n) where
+  toFun := (boundaryRealizationMap n).hom
+  invFun := ⟨boundarySection, continuous_boundarySection n⟩
+  left_inv := by
+    refine ⟨ContinuousMap.Homotopy.symm ?_⟩
+    refine { toContinuousMap := (sortedRealizationHomotopy n).comp
+                ⟨Prod.swap, continuous_snd.prodMk continuous_fst⟩
+             map_zero_left := ?_
+             map_one_left := ?_ }
+    · intro z
+      obtain ⟨m, a, w, rfl⟩ := realizedChart_cover z
+      change sortedRealizationHomotopy n (realizedChart a w, 0) = realizedChart a w
+      exact (sortedRealizationHomotopy_chart a w.down 0).trans
+        (joinedChart_zero a (sortedLabels a).tuple (sortedLabels_share_missing a) w.down _)
+    · intro z
+      obtain ⟨m, a, w, rfl⟩ := realizedChart_cover z
+      change sortedRealizationHomotopy n (realizedChart a w, 1) =
+        boundarySection (boundaryRealizationMap n (realizedChart a w))
+      calc
+        _ = sortedChartHomotopy a (w.down, 1) := sortedRealizationHomotopy_chart a w.down 1
+        _ = boundarySection (boundaryChart a w.down) := sortedChartHomotopy_one a w.down
+        _ = _ := congrArg boundarySection (boundaryRealizationMap_chart a w.down).symm
+  right_inv := by
+    have h : (boundaryRealizationMap n).hom.comp
+        ⟨boundarySection, continuous_boundarySection n⟩ = ContinuousMap.id (SimplexBoundary n) := by
+      apply ContinuousMap.ext
+      exact boundarySection_rightInverse
+    rw [h]
+
+noncomputable def algebraicBoundaryRealizationEquiv (n : ℕ) :
+    ContinuousMap.HomotopyEquiv
+      (SSet.toTop.obj (schemes.{0}.op ⋙ yoneda.obj (boundaryScheme.{0} n)))
+      (SimplexBoundary n) :=
+  (TopCat.homeoOfIso (SSet.toTop.mapIso (boundarySingularIso n))).toHomotopyEquiv.trans
+    ((vertexRealizationEquiv n).trans (boundaryRealizationEquiv n))
+
 end AlgebraicSimplex

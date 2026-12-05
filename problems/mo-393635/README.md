@@ -143,3 +143,16 @@ operators on either block. To globalize it, choose the increasing
 enumeration of each tuple's full label set. Precomposition gives an
 inclusion of these label sets and the second block's weights push forward
 compatibly with that inclusion.
+
+
+The increasing-label homotopy now descends to the full realization and
+gives a checked homotopy equivalence of the algebraic singular realization
+with the ordinary simplex boundary in universe zero. The exact upstream
+statement was fetched again and its blob verified. It asks for
+`Scheme.{u}` in arbitrary universe `u` and the unit sphere in
+`EuclideanSpace ℝ (Fin (n + 1))` for positive `n`. The two remaining
+comparisons are the boundary-to-sphere homeomorphism and compatibility
+of geometric realization with the universe lift. Mathlib's gauge
+rescaling theorem can identify the frontier of a bounded convex set
+with the unit sphere once the affine hyperplane is identified with
+Euclidean space and its interior is shown nonempty.
