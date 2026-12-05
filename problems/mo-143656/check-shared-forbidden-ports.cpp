@@ -7,6 +7,7 @@
 #include <map>
 #include <numeric>
 #include <queue>
+#include <string_view>
 #include <vector>
 
 constexpr int vertices = 8;
@@ -148,7 +149,12 @@ int minimum_shared_ports(const Partition& a, const Partition& b, const Partition
     return best;
 }
 
-int main() {
+int main(int argc, char** argv) {
+    bool print_tight = argc == 2 && std::string_view(argv[1]) == "--tight";
+    if (argc != 1 && !print_tight) {
+        std::cerr << "usage: check-shared-forbidden-ports [--tight]\n";
+        return 2;
+    }
     Labels labels{}, counts{};
     std::vector<Partition> partitions;
     enumerate_partitions(0, 0, labels, counts, partitions);
@@ -190,9 +196,19 @@ int main() {
                     return 1;
                 }
                 ++histogram[best];
+                if (print_tight && best == maximum) {
+                    for (const auto* partition : {&a, &b, &c}) {
+                        for (int label : partition->labels)
+                            std::cout << label;
+                        std::cout << ' ';
+                    }
+                    std::cout << '\n';
+                }
             }
         }
     }
+    if (print_tight)
+        return 0;
     std::cout << partitions.size() << " partitions; "
               << std::accumulate(histogram.begin(), histogram.end(), 0ULL) << " configurations\n";
     for (int best = 0; best <= maximum; ++best)

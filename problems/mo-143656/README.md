@@ -5838,3 +5838,25 @@ coordinate the sum of deviations of the unmarked ports from
 Thus the stronger test succeeds for every completion of the
 profile. It also succeeded on the second profile returned
 by the integer-program search.
+
+The [search script](search-tight-core-profiles.py) reproduces
+the quarter-bound model and tests returned profiles against
+the stronger sum bounds. To run it, compile the shared-port
+enumerator and pipe its `--tight` output into the script.
+A zero-based index selects a pattern, and `--time-limit`
+sets the seconds allowed per pattern. The stronger linear
+test bounds the four largest deviations of either sign in
+each coordinate, taking at most one per core. It uses a
+nonnegative threshold and one nonnegative slack per core.
+The threshold contributes four times its value, and each
+slack bounds the amount by which a port deviation exceeds
+the threshold at that core.
+
+The 72-pair pattern consists of two disjoint cliques of size
+four, on disjoint labels in all three coordinates. A
+90-second run of the full quarter-bound model timed out
+without a profile. Restricting to the 24 pair choices whose
+shared labels lie in one coordinate produced a profile
+defeating all 24. Exact interval evaluation on that profile
+found two passing choices among the other 48, so keeping
+only same-coordinate shared labels loses a valid certificate.
