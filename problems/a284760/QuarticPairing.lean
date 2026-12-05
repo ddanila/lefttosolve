@@ -1,7 +1,7 @@
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Ring.Parity
 import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Data.Nat.Squarefree
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.Ring
@@ -1102,5 +1102,192 @@ theorem primePower_cube_dvd_of_quartic_zero (n p a t : ℕ) [Fact p.Prime]
   have hres := (local_quartic_dvd_iff_upper_moment p a t (n - 2) (by omega) ht (by omega)
     hodd h24 htp hkp (by rwa [show n - 2 - 3 = n - 5 by omega])).mp hlocal
   rwa [show n - 2 - 1 = n - 3 by omega, Nat.cast_pow] at hres
+
+private theorem lower_nonexceptional_of_prime_square (n p : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (hp : 5 ≤ p) (hpn : p ∣ n)
+    (hc : (p : ℤ) ^ 2 ∣ rangeMoment ℤ p (n - 3)) :
+    ¬ p - 1 ∣ n - 5 := by
+  rintro ⟨j, hj⟩
+  have he : n - 3 = 2 + j * (p - 1) := by
+    rw [Nat.mul_comm j]
+    omega
+  have hpe : ¬ p ∣ 2 + j * (p - 1) := by
+    rw [← he]
+    intro h
+    have hh := Nat.dvd_sub hpn h
+    rw [show n - (n - 3) = 3 by omega] at hh
+    have := Nat.le_of_dvd (by decide : 0 < 3) hh
+    omega
+  apply prime_square_not_dvd_moment_exponent_two p j hp hpe
+  rw [← he]
+  exact hc
+
+/-- The simultaneous local tests suffice for quartic vanishing. -/
+theorem quartic_zero_of_local_tests (n : ℕ) (hn : 7 ≤ n) (ho : Odd n)
+    (hprime : ∀ p : ℕ, p.Prime → p ∣ n →
+      5 ≤ p ∧ (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (n - 3))
+    (hpower : ∀ p a t : ℕ, p.Prime → n = p ^ (a + 1) * t → 0 < t → t.Coprime p →
+      ((p : ℤ) ^ (a + 1)) ^ 3 ∣ rangeMoment ℤ (p ^ (a + 1)) (n - 3)) :
+    n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  apply (Nat.dvd_iff_prime_pow_dvd_dvd _ _).mpr
+  intro p k hp hpk
+  by_cases hk0 : k = 0
+  · simp [hk0]
+  have hpn : p ∣ n :=
+    hp.dvd_of_dvd_pow ((dvd_pow_self p hk0).trans hpk)
+  obtain ⟨hp5, hcube⟩ := hprime p hp hpn
+  have : Fact p.Prime := ⟨hp⟩
+  let a := n.factorization p - 1
+  let t := ordCompl[p] n
+  have ha : a + 1 = n.factorization p :=
+    Nat.sub_add_cancel (hp.factorization_pos_of_dvd (by omega) hpn)
+  have ht : 0 < t := Nat.ordCompl_pos p (by omega)
+  have htp : t.Coprime p := (Nat.coprime_ordCompl hp (by omega)).symm
+  have hfactor : n = p ^ (a + 1) * t := by
+    rw [ha]
+    exact (Nat.ordProj_mul_ordCompl_eq_self n p).symm
+  obtain ⟨h24, hkp⟩ := quartic_coprime_coefficients n p hn hp5 hpn
+  have hodd : Odd (n - 2) := by
+    obtain ⟨j, hj⟩ := ho
+    exact ⟨j - 1, by omega⟩
+  have he := lower_nonexceptional_of_prime_square n p hn hp5 hpn
+    ((pow_dvd_pow _ (by decide : 2 ≤ 3)).trans hcube)
+  have hlocal := (local_quartic_dvd_iff_upper_moment p a t (n - 2) (by omega) ht
+    (by omega) hodd h24 htp hkp (by rwa [show n - 2 - 3 = n - 5 by omega])).mpr
+    (by simpa only [Nat.cast_pow, show n - 2 - 1 = n - 3 by omega] using hpower p a t hp hfactor ht htp)
+  rw [← hfactor, ← pow_mul, ha] at hlocal
+  have hk : k ≤ n.factorization p * 4 := by
+    have hh := (hp.pow_dvd_iff_le_factorization (pow_ne_zero _ (by omega : n ≠ 0))).mp hpk
+    simpa [Nat.factorization_pow, Finsupp.smul_apply, nsmul_eq_mul, Nat.mul_comm] using hh
+  exact (pow_dvd_pow _ hk).trans hlocal
+
+/-- The extra prime-power tests are redundant for squarefree n. -/
+theorem quartic_zero_iff_squarefree_prime_tests (n : ℕ) (hn : 7 ≤ n) (ho : Odd n)
+    (hs : Squarefree n) :
+    n ^ 4 ∣ (∑ i ∈ Ico 1 n, i ^ (n - 2)) ↔
+      ∀ p : ℕ, p.Prime → p ∣ n →
+        5 ≤ p ∧ (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (n - 3) := by
+  constructor
+  · intro h
+    exact (prime_obstructions_of_quartic_zero n (by omega) ho h).2
+  · intro h
+    apply quartic_zero_of_local_tests n hn ho h
+    intro p a t hp hfactor _ _
+    have hpn : p ^ (a + 1) ∣ n := ⟨t, hfactor⟩
+    have hexp := (hp.pow_dvd_iff_le_factorization (by omega : n ≠ 0)).mp hpn
+    have hsq := (Nat.squarefree_iff_factorization_le_one (by omega : n ≠ 0)).mp hs p
+    have ha : a = 0 := by omega
+    subst a
+    simp only [Nat.zero_add, pow_one] at hpn ⊢
+    exact (h p hp hpn).2
+
+private theorem primeMoment_dvd_of_power_cube_dvd (p a k r : ℕ)
+    (hp : 0 < p) (hr : a + r ≤ (a + 1) * 3)
+    (hcongr : (p : ℤ) ^ (a + r) ∣
+      rangeMoment ℤ (p ^ (a + 1)) k - (p : ℤ) ^ a * rangeMoment ℤ p k)
+    (hd : ((p : ℤ) ^ (a + 1)) ^ 3 ∣ rangeMoment ℤ (p ^ (a + 1)) k) :
+    (p : ℤ) ^ r ∣ rangeMoment ℤ p k := by
+  rw [← pow_mul] at hd
+  have hh := dvd_sub ((pow_dvd_pow (p : ℤ) hr).trans hd) hcongr
+  rw [sub_sub_cancel, pow_add, mul_dvd_mul_iff_left (pow_ne_zero _ (by positivity : (p : ℤ) ≠ 0))]
+    at hh
+  exact hh
+
+/-- On odd numbers coprime to 3, the exact prime-power tests imply
+the small-prime cube tests. -/
+theorem prime_tests_of_primePower_tests (n : ℕ) (hn : 7 ≤ n) (ho : Odd n) (h3 : ¬ 3 ∣ n)
+    (hpower : ∀ p a t : ℕ, p.Prime → n = p ^ (a + 1) * t → 0 < t → t.Coprime p →
+      ((p : ℤ) ^ (a + 1)) ^ 3 ∣ rangeMoment ℤ (p ^ (a + 1)) (n - 3)) :
+    ∀ p : ℕ, p.Prime → p ∣ n → 5 ≤ p ∧ (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (n - 3) := by
+  intro p hprime hpn
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    obtain ⟨j, hj⟩ := ho
+    omega
+  have hp3 : p ≠ 3 := by rintro rfl; exact h3 hpn
+  have hp5 : 5 ≤ p := by
+    obtain ⟨j, hj⟩ := hprime.odd_of_ne_two hp2
+    have := hprime.two_le
+    omega
+  have hEven : Even (n - 3) := by
+    obtain ⟨j, hj⟩ := ho
+    exact ⟨j - 1, by omega⟩
+  let : Fact p.Prime := ⟨hprime⟩
+  obtain ⟨a, t, hfactor, ht, htp⟩ := exact_prime_factor_exists n p (by omega) hpn
+  have hd := hpower p a t hprime hfactor ht htp
+  have h2 := primeMoment_dvd_of_power_cube_dvd p a (n - 3) 2 (by omega) (by omega)
+    (rangeMoment_primePow_congr_two_digits p a (n - 3) hp5 (by omega) hEven) hd
+  have he := lower_nonexceptional_of_prime_square n p hn hp5 hpn h2
+  exact ⟨hp5, primeMoment_dvd_of_power_cube_dvd p a (n - 3) 3 (by omega) (by omega)
+    (rangeMoment_primePow_congr_sharp p a (n - 3) hp5 (by omega) hEven
+      (by rwa [show n - 3 - 2 = n - 5 by omega])) hd⟩
+
+/-- For odd n ≥ 7 the exact prime-power tests, together with the
+obstruction at 3, characterize quartic vanishing. -/
+theorem quartic_zero_iff_primePower_tests (n : ℕ) (hn : 7 ≤ n) (ho : Odd n) :
+    n ^ 4 ∣ (∑ i ∈ Ico 1 n, i ^ (n - 2)) ↔
+      (¬ 3 ∣ n) ∧
+        ∀ p a t : ℕ, p.Prime → n = p ^ (a + 1) * t → 0 < t → t.Coprime p →
+          ((p : ℤ) ^ (a + 1)) ^ 3 ∣ rangeMoment ℤ (p ^ (a + 1)) (n - 3) := by
+  constructor
+  · intro hd
+    obtain ⟨h3, hprime⟩ := prime_obstructions_of_quartic_zero n (by omega) ho hd
+    refine ⟨h3, ?_⟩
+    intro p a t hp hfactor ht htp
+    have : Fact p.Prime := ⟨hp⟩
+    have hpn : p ∣ n := ⟨p ^ a * t, by rw [hfactor, pow_succ', mul_assoc]⟩
+    exact primePower_cube_dvd_of_quartic_zero n p a t hn ho (hprime p hp hpn).1 ht hfactor htp hd
+  · rintro ⟨h3, hpower⟩
+    exact quartic_zero_of_local_tests n hn ho (prime_tests_of_primePower_tests n hn ho h3 hpower) hpower
+
+/-- The prime-cube test only needs the exponent modulo the totient
+of p³. The zero residue may be removed because the original exponent
+is positive. -/
+theorem prime_cube_test_mod_totient (p k : ℕ) [Fact p.Prime] (hk : k ≠ 0) :
+    (p : ℤ) ^ 3 ∣ rangeMoment ℤ p k ↔
+      (p : ℤ) ^ 3 ∣ powerSum ℤ p (k % (p ^ 3).totient) := by
+  let R := ZMod (p ^ 3)
+  have hp : p.Prime := Fact.out
+  have he (i : ℕ) (hi : i ∈ Ico 1 p) :
+      (i : R) ^ k = (i : R) ^ (k % (p ^ 3).totient) := by
+    have hndvd : ¬ p ∣ i := fun h =>
+      (not_lt_of_ge (Nat.le_of_dvd (mem_Ico.mp hi).1 h)) (mem_Ico.mp hi).2
+    have hcop : i.Coprime p := (hp.coprime_iff_not_dvd.mpr hndvd).symm
+    obtain ⟨u, hu⟩ : IsUnit (i : R) :=
+      (ZMod.isUnit_iff_coprime _ _).mpr (hcop.pow_right 3)
+    have hpow := congrArg Units.val (ZMod.pow_totient u)
+    change (↑u : R) ^ (p ^ 3).totient = 1 at hpow
+    rw [hu] at hpow
+    conv_lhs => rw [← Nat.mod_add_div k (p ^ 3).totient, pow_add, pow_mul,
+      hpow, one_pow, mul_one]
+  rw [← powerSum_eq_rangeMoment hp.pos hk]
+  simp only [← Nat.cast_pow, ← ZMod.intCast_zmod_eq_zero_iff_dvd]
+  change Int.castRingHom R (powerSum ℤ p k) = 0 ↔
+    Int.castRingHom R (powerSum ℤ p (k % (p ^ 3).totient)) = 0
+  simp only [powerSum, map_sum, map_pow, map_natCast]
+  rw [sum_congr rfl he]
+
+/-- For a squarefree divisor, the p factor of the alignment modulus
+is automatic. Only the residue modulo p−1 needs to be tested. -/
+theorem squarefree_alignment_iff (n d : ℕ) (hd : d ≠ 0)
+    (hs : Squarefree d) (hdn : d ∣ n) :
+    (∀ p : ℕ, p.Prime → p ∣ d →
+      n ≡ d [MOD (p ^ (2 * d.factorization p)).totient]) ↔
+    (∀ p : ℕ, p.Prime → p ∣ d → n ≡ d [MOD p - 1]) := by
+  have he (p : ℕ) (hp : p.Prime) (hpd : p ∣ d) :
+      (n ≡ d [MOD (p ^ (2 * d.factorization p)).totient]) ↔
+        n ≡ d [MOD p - 1] := by
+    have hpos := hp.factorization_pos_of_dvd hd hpd
+    have hle := (Nat.squarefree_iff_factorization_le_one hd).mp hs p
+    have hval : d.factorization p = 1 := by omega
+    rw [hval, mul_one, Nat.totient_prime_pow_succ hp 1, pow_one]
+    have hcop : p.Coprime (p - 1) :=
+      (Nat.coprime_self_sub_right hp.one_le).mpr (Nat.coprime_one_right p)
+    have hmod : n ≡ d [MOD p] :=
+      (Nat.modEq_zero_iff_dvd.mpr (hpd.trans hdn)).trans (Nat.modEq_zero_iff_dvd.mpr hpd).symm
+    rw [← Nat.modEq_and_modEq_iff_modEq_mul hcop]
+    exact and_iff_right hmod
+  exact forall_congr' (fun p => forall_congr' (fun hp =>
+    forall_congr' (fun hpd => he p hp hpd)))
 
 end OMA.A284760
