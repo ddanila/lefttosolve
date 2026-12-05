@@ -179,8 +179,8 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-- Offline action: Screen MO 143656 locally. Run the finite k=4 checker using the README command, then compare its slice decomposition with the six-clique extension condition to identify which step still needs a uniform argument.
-- Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`, `problems/mo-143656/check-k4.cpp`
+- Offline action: Screen new statements for a short proof route. Use CANDIDATES.md and the dropped-lead index to avoid repeating the latest screens. If the live scan is unavailable, test the six-clique port condition on an outside coloring using two colors by checking whether two disjoint matchings cover all six-cliques.
+- Offline inputs: `CANDIDATES.md`, `CANDIDATES-dropped.md`, `problems/mo-143656/README.md`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first action whose declared files are present. If none are ready, it reports missing inputs for the first action. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.
 

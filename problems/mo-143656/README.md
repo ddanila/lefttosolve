@@ -163,3 +163,46 @@ out a uniform appeal to the theorem that all six-colorings of a
 5-degenerate graph are Kempe equivalent. The theorem would also
 require an extendable coloring to be established independently.
 [Las Vergnas and Meyniel theorem as stated by Bonamy et al.](https://arxiv.org/abs/2112.02313)
+
+## Extending a monochromatic independent remainder
+
+Suppose the vertices outside the six-cliques form an independent set.
+Reserve color 0 for every outside vertex. The clique-port construction
+from [desk note 678768](https://lefttosolve.com/api/desk/board?problem=mo-143656)
+gives a bipartite graph. Its left vertices are the six-cliques, its right
+vertices are the private layer-label pairs, and its edges are the
+vertices inside six-cliques. A right vertex is clean when no outside
+vertex uses its layer-label pair.
+
+This fixed outside coloring extends exactly when the subgraph on clean
+right vertices has a matching covering every left vertex. In any
+extension, the color-0 edges form such a matching because every
+six-clique uses all six colors. Conversely, assign color 0 to a matching
+that covers every left vertex. The remaining graph has degree five
+on the left and at most four on the right, so König's line coloring
+theorem colors its edges with the five remaining colors. In particular,
+if every six-clique has at least four clean ports, then the matching
+exists. Every subset of left vertices has at least four clean
+incidences per vertex, and each right vertex accounts for at most four
+of those incidences, giving Hall's condition.
+
+The clean-port condition can fail even with two independent outside
+vertices. Start with `000`, `111`, and `222` as core triples. For each
+core triple, replace each of its three coordinates in turn by 3
+and then by 4, producing three six-cliques of six triples each.
+Append `333` and `444`. Every label occurs four times in each layer.
+Each private label meets an outside vertex, so no clean port exists.
+The two outside vertices require different colors in every
+six-coloring. In the stated generation order, a checked six-coloring
+is `1 0 2 4 3 5 | 2 3 1 0 5 4 | 3 2 4 5 1 0 | 0 1`.
+Exact search excluded a coloring assigning 0 to both outside vertices
+and independently checked the displayed coloring.
+
+On 2026-12-05, the pinned statement blob `1ff38dbe94` still matched and
+the root proof and R1 paths were absent at upstream `bee32f8a42`. The
+all-state search found only merged statement #82446, open R1 #113004
+and closed R2 #150969. Neither exact path had a pending site receipt.
+The local checker again passed all 5,866,014 four-label cases. The
+matching criterion covers a restricted outside coloring. The
+six-clique-free core and arbitrary outside recoloring still need
+uniform arguments. [Original question](https://mathoverflow.net/questions/143656/colouring-a-graph-whose-edge-set-is-a-special-union-of-cliques)
