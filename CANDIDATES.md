@@ -541,18 +541,21 @@ that its surviving cube class is empty.
 checks a packed inverse modulo the product of several candidate primes.
 Reducing that identity modulo each prime recovers the corresponding
 Bernoulli coefficient. One coprimality check rules out numerator
-divisibility at every prime in the group. Seven generated certificates checked fifty-one prime cofactors
+divisibility at every prime in the group. Eight generated certificates checked ninety-nine prime cofactors
 at degree 6260. [Factor6263Batch.lean](problems/a284760/Factor6263Batch.lean)
 checks that these are all remaining primes in the class before
-4,818,767 and advances the formal multiple-of-6263 cutoff to
-6263·4,818,767. The larger certificates used separate data and
+7,354,877 and advances the formal multiple-of-6263 cutoff to
+6263·7,354,877. The larger certificates used separate data and
 replay modules, with every source below 512 KiB. The twenty-four-prime
 batch's whole product check exceeded the memory cap. All thirteen
-product windows of up to 512 digits passed separately, and Lean
-checked their combination. Reproduce the certificates with
+product windows of up to 512 digits passed separately and combined.
+The forty-eight-prime batch also split its input checks into windows
+of up to 1024 digits and used divisor witnesses for its 405-index
+cofactor interval. Reproduce the certificates with
 `generate_batch_bernoulli_certificate.py 6260 OUTPUT/MODULE.lean PRIME ...`,
-using the prime lists and options in the import comments. The proof
-audits used the three standard axioms.
+using the prime lists and options in the import comments. When the
+affine window is supplied, the generator can infer its prime list.
+The proof audits used the three standard axioms.
 
 The affine window certificate verifies both sides of cofactor coverage.
 It checks each proposed proper divisor in the composite cases and checks
@@ -561,6 +564,14 @@ the 190 individual primality cases in the twenty-four-prime cofactor
 window. Generate it with `--affine-window 3289 6262 579 769`.
 The generator also supports `--input-window` for replaying the packed
 input checks in smaller windows.
+
+The optional `--cache-product` checks a proposed low product once,
+then reuses it across the product windows. In a separate replay of
+the twenty-four-prime certificate, one window took 2.99 seconds
+with a verified product tail and 8.43 seconds with direct
+multiplication. All the cached windows and the combined certificate
+also passed. The current generator's low-product variant passed
+a smaller end-to-end replay, including the affine coverage check.
 
 A segmented extension applied the same exact sieve to (10¹², 2·10¹²].
 It tested 11,900,242 primes in the required class, with no additional

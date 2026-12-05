@@ -6,7 +6,7 @@ from math import gcd, prod
 from pathlib import Path
 import re
 
-from flint import fmpz_mod_poly_ctx
+from flint import fmpz, fmpz_mod_poly_ctx
 
 from generate_bernoulli_certificate import lean_natural, pack
 from generate_prime_range import prime_factors
@@ -24,6 +24,8 @@ def main():
                         help='maximum input digits to replay per module (requires --split)')
     parser.add_argument('--product-window', type=int, default=0,
                         help='maximum number of product digits to replay per module (requires --split)')
+    parser.add_argument('--cache-product', action='store_true',
+                        help='check and reuse a proposed product tail (requires --product-window)')
     parser.add_argument('--affine-window', type=int, nargs=4,
                         metavar=('OFFSET', 'STEP', 'START', 'STOP'),
                         help='certify coverage of an indexed arithmetic progression, excluding STOP')
@@ -32,6 +34,8 @@ def main():
     windows = (options.input_window, options.product_window)
     if min(windows) < 0 or (any(windows) and not options.split):
         parser.error('require nonnegative window sizes and --split when using windows')
+    if options.cache_product and not options.product_window:
+        parser.error('--cache-product requires --product-window')
     if degree < 0:
         parser.error('require a nonnegative degree')
     if output.suffix != '.lean' or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*', output.stem):
@@ -202,11 +206,42 @@ theorem gFirst : g % base % M = 1 := by decide +kernel
 """)
 
     def emit_product_windows():
-        emit('ProductData', [f'{name}FData', f'{name}GData'], """def productTail : ℕ := f * g / base
-theorem first : f * g % base % M = 1 := by decide +kernel
-""")
-        imports, body = emit_windows('Product', 'zeros', 'productTail', degree,
+        imports = [f'{name}FData', f'{name}GData']
+        first = 'theorem first : f * g % base % M = 1 := by decide +kernel\n'
+        product = 'def productTail : ℕ := f * g / base\n'
+        if options.cache_product:
+            digit_bits = base.bit_length() - 1
+            packed_product = int(fmpz(f) * fmpz(g))
+            low_product = packed_product & ((1 << (digit_bits * (degree + 1))) - 1)
+            emit_data('productLow', low_product)
+            imports.append(f'{name}PRODUCTLOWData')
+            product = f"""private theorem productLow_spec :
+    (f * g) % base ^ {degree + 1} = productLow := by decide +kernel
+
+def productTail : ℕ := productLow / base
+
+theorem productTail_spec :
+    (f * g / base) % base ^ {degree} = productTail := by
+  rw [productTail, ← productLow_spec,
+    show base ^ {degree + 1} = base * base ^ {degree} from pow_succ' base {degree},
+    Nat.mod_mul_right_div_self]
+
+theorem first : f * g % base % M = 1 := by
+  have hdiv : base ∣ base ^ {degree + 1} := dvd_pow_self base (by decide)
+  rw [← Nat.mod_mod_of_dvd (f * g) hdiv, productLow_spec]
+  decide +kernel
+"""
+            first = ''
+        emit('ProductData', imports, product + first)
+        label = 'tailZeros' if options.cache_product else 'zeros'
+        imports, body = emit_windows('Product', label, 'productTail', degree,
                                      options.product_window, zeros, [f'{name}ProductData'])
+        if options.cache_product:
+            body += f"""
+theorem zeros : zeroDigitRows M base {degree} 1 (f * g / base) = List.range' 1 {degree} := by
+  rw [← zeroDigitRows_mod_pow, productTail_spec]
+  exact tailZeros
+"""
         emit('ProductCheck', imports, body)
 
     if options.split:

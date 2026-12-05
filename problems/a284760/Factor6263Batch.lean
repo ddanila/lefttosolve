@@ -17,6 +17,9 @@ import BatchCofactors3221957_3616463
 -- 3954611 4023493 4098637 4161257 4192567 4230139 4255187 4292759 4330331 4386689
 -- 4424261 4518191 4630907 4649693 4668479 4681003 4743623 4799981.
 import BatchCofactors3628987_4799981
+-- Generate at degree 6260 with --split --input-window 1024 --product-window 512
+-- and --affine-window 3289 6262 769 1174.
+import BatchCofactors4818767_7279733
 
 namespace OMA.A284760
 
@@ -148,5 +151,15 @@ theorem not_quartic_zero_of_composite_with_6263_lt_4818767_mul (n : ℕ)
   apply not_quartic_zero_of_6263_cofactor_window n 579 769 hn ho hcomp hp hbound (by decide)
     (not_quartic_zero_of_composite_with_6263_lt_3628987_mul n hn ho hcomp hp)
   exact BatchCofactors3628987_4799981.excludedInWindow
+
+/-- The shared certificate and affine coverage check exclude the next forty-eight
+prime cofactors in the surviving class. -/
+theorem not_quartic_zero_of_composite_with_6263_lt_7354877_mul (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
+    (hbound : n < 6263 * 7354877) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  apply not_quartic_zero_of_6263_cofactor_window n 769 1174 hn ho hcomp hp hbound (by decide)
+    (not_quartic_zero_of_composite_with_6263_lt_4818767_mul n hn ho hcomp hp)
+  exact BatchCofactors4818767_7279733.excludedInWindow
 
 end OMA.A284760
