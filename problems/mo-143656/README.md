@@ -4789,3 +4789,58 @@ Each covers all fourteen cores, avoids its own pair,
 and is edge-disjoint from the other. The strict-flow
 failure therefore records a limitation of that split
 criterion for the same pair choice.
+
+### The two relaxed cut bounds can be attained together
+
+For fixed pairs and neutral quotas, define
+\[
+D_A=\max_W\left(|W|-\sum_u\min\{q_A(u),e_u(W)\}\right),
+\]
+where \(W\) ranges over neutral degree-four labels,
+and define \(D_B\) using the other quota. Then the
+minimum number of degree-four labels absent from
+the first set is \(D_A\), and the corresponding minimum
+for the second set is \(D_B\). Moreover a single split
+attains both minima.
+
+For the first minimum, match degree-four labels to
+individual neutral ports, using at most \(q_A(u)\)
+ports at a core. A capacitated matching cut gives
+exactly \(D_A\) uncovered labels. Fill any remaining
+core quotas with unused neutral ports at that core.
+This preserves all labels already hit. The cut gives
+the converse, and the second minimum is symmetric.
+
+To see simultaneous attainment, choose a split
+minimizing the number of degree-four labels with
+first-set load zero, then minimizing the number with
+first-set load four. Suppose another split has fewer
+load-four labels. The difference of the first-set
+assignments decomposes into alternating paths and
+cycles: at each core pair the outgoing and incoming
+ports, and at each right label cancel equal numbers
+where possible. Each path transfers one unit from a
+label whose load must fall to a label whose load must
+rise, without changing any core quota.
+
+There are more labels that lose load-four status
+than labels that gain it. Each lost label supplies
+at least one such path. A path from one of them
+can create a new load-four label only by ending at a
+degree-four label with current load three. Each of
+those endpoints can receive just one unit and then
+has load four in the comparison split. Therefore
+some path from a lost label ends at an endpoint
+where it creates no new load-four label. Use just
+that path. Its source drops from four to three, so
+no new label becomes empty. This improves the
+secondary objective, proving simultaneous attainment.
+
+Consequently the relaxed split certificate is exact
+for these fixed assignments and quotas: it is
+feasible precisely if
+\(E_A+D_B\le2\) and \(E_B+D_A\le2\).
+The indices cross because a label absent from one
+set is unsplit in the other. Exhaustive assignment
+checks on 500 small neutral incidence graphs agreed
+with both cut bounds and their simultaneous attainment.
