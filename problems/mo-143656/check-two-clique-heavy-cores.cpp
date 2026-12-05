@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdint>
 #include <iostream>
+#include <string_view>
 #include <vector>
 
 using Mask = std::uint32_t;
@@ -215,7 +216,104 @@ bool check_six(const std::vector<Forbidden>& candidates,
     return true;
 }
 
-int main() {
+constexpr Mask all_labels = (Mask{1} << 12) - 1;
+
+bool extend_with_two(const Mask* core, unsigned remaining,
+                     Mask used_first, Mask used_second, Mask extra_first, Mask extra_second) {
+    if (!remaining)
+        return true;
+    for (Mask left = *core & ~used_first; left; left &= left - 1) {
+        Mask a = first_port(left);
+        if (!(extra_first & ~(used_first | a)))
+            continue;
+        for (Mask right = *core & ~(used_second | a); right; right &= right - 1) {
+            Mask b = first_port(right);
+            if ((extra_second & ~(used_second | b))
+                    && extend_with_two(core + 1, remaining - 1, used_first | a,
+                                       used_second | b, extra_first, extra_second))
+                return true;
+        }
+    }
+    return false;
+}
+
+bool repaired_six(const std::vector<Forbidden>& candidates, const std::vector<Mask>& profiles) {
+    for (unsigned first = 0; first < 6; ++first) {
+        for (unsigned second = first + 1; second < 6; ++second) {
+            Mask reserved[4];
+            unsigned n = 0;
+            for (unsigned i = 0; i < 6; ++i)
+                if (i != first && i != second)
+                    reserved[n++] = profiles[i];
+            for (const auto& pair : candidates) {
+                if (extend_with_two(reserved, 4, pair[0], pair[1], profiles[first], profiles[second])
+                        || extend_with_two(reserved, 4, pair[0], pair[1], profiles[second], profiles[first]))
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+
+std::vector<std::vector<Mask>> component_types(Mask labels, const std::vector<Mask>& four_ports) {
+    std::vector<Mask> types;
+    for (Mask profile : four_ports)
+        if (!(profile & ~labels))
+            types.push_back(profile);
+    std::vector<std::vector<Mask>> result;
+    std::vector<Mask> chosen;
+    auto visit = [&](auto&& recurse, std::size_t start, Mask once, Mask twice) -> void {
+        if (twice == labels) {
+            result.push_back(chosen);
+            return;
+        }
+        for (std::size_t i = start; i < types.size(); ++i) {
+            Mask profile = types[i];
+            if (profile & twice)
+                continue;
+            chosen.push_back(profile);
+            recurse(recurse, i, once | profile, twice | (once & profile));
+            chosen.pop_back();
+        }
+    };
+    visit(visit, 0, 0, 0);
+    return result;
+}
+
+bool check_disconnected(const std::vector<Forbidden>& candidates, const std::vector<Mask>& four_ports) {
+    std::uint64_t cases_two = 0, cases_three = 0;
+    for (Mask labels = 1; labels < all_labels; ++labels) {
+        int size = count(labels);
+        if ((size != 4 && size != 6) || !orbit_minimum(labels))
+            continue;
+        auto first = component_types(labels, four_ports);
+        auto second = component_types(all_labels ^ labels, four_ports);
+        for (const auto& a : first) {
+            for (const auto& b : second) {
+                auto selected = a;
+                selected.insert(selected.end(), b.begin(), b.end());
+                if (!(has_reservation(candidates, selected.data(), 6) || repaired_six(candidates, selected))) {
+                    std::cerr << "No matching certificate for disconnected profiles";
+                    for (Mask p : selected)
+                        std::cerr << ' ' << p;
+                    std::cerr << '\n';
+                    return false;
+                }
+                ++(size == 4 ? cases_two : cases_three);
+            }
+        }
+    }
+    std::cout << cases_two << " profiles with a two-core side, " << cases_three
+              << " profiles with two three-core sides\n";
+    return true;
+}
+
+int main(int argc, char** argv) {
+    bool disconnected = argc == 2 && std::string_view(argv[1]) == "--disconnected";
+    if (argc != 1 && !disconnected) {
+        std::cerr << "usage: check-two-clique-heavy-cores [--disconnected]\n";
+        return 2;
+    }
     std::vector<Forbidden> candidates;
     for (unsigned a = 0; a < 4; ++a)
         for (unsigned b = 4; b < 8; ++b)
@@ -234,6 +332,14 @@ int main() {
             four_or_more.push_back(profile);
         else
             three_ports.push_back(profile);
+    }
+
+    if (disconnected) {
+        std::vector<Mask> four_ports;
+        for (Mask profile : four_or_more)
+            if (count(profile) == 4)
+                four_ports.push_back(profile);
+        return check_disconnected(candidates, four_ports) ? 0 : 1;
     }
 
     std::uint64_t pairs = 0, triples = 0;

@@ -6228,3 +6228,69 @@ colors both permit a label, their orientations of its edge
 must point to different cores. This reduces compatibility
 for a fixed pair choice to constraints on cycle directions.
 It does not yet show that a compatible pair choice exists.
+
+#### Six four-port cores with a disconnected marked graph
+
+Consider six heavy cores carrying four marked ports each.
+Then the marked multigraph on the six cores is four-regular,
+with each of its 12 edges labeled by an outside label. If
+it is disconnected, either one component has two cores,
+or there are two components with three cores each. No
+component can have one core because a core cannot use
+both ports at a label. Thus it suffices to split the
+12 labels into supports of sizes 4 and 8 or 6 and 6.
+On each support, the checker enumerates sorted multisets
+of four-port core types, requiring each support label
+exactly twice and no other labels. Ordering the support
+up to the outside pattern's symmetries suffices. Incidence
+inside a side is allowed to be disconnected, so the search
+also includes the case of three two-core components.
+
+The `--disconnected` mode of the heavy-core checker
+verified 7,776 profiles for a two-core side and 2,052
+profiles for two three-core sides. On each profile it
+finds either two covering matchings on the marked graph,
+or two marked reservations on four cores and an extra
+port on each of the other two. The extra ports must be
+available to opposite colors after the reservations.
+The two-port repair then reduces the unreserved excess
+from four to two, even if the unmarked ports connect
+cores on different sides of the original partition.
+
+There are profiles in this case where even a single
+repeated color cannot cover the six heavy cores using
+only marked ports. One example is the following. Entries
+give the marked labels by coordinate, with the remaining
+slots unmarked.
+
+| Core | Coordinate 1 | Coordinate 2 | Coordinate 3 |
+| --- | --- | --- | --- |
+| 1 | 1 | 3 | 1, 2 |
+| 2 | 0, 2 | | 0, 3 |
+| 3 | 0 | 1, 2 | 0 |
+| 4 | 1, 3 | 0 | 1 |
+| 5 | 3 | 0, 3 | 2 |
+| 6 | 2 | 1, 2 | 3 |
+
+Number the outside triples in the order
+`000, 011, 101, 110, 222, 233, 323, 332`.
+A Hall-deficient subset of cores for each independent
+pair is shown below. For instance, for pair \((1,5)\)
+cores 2, 3 and 6 jointly have fewer than three permitted
+marked labels.
+
+| First outside triple | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- |
+| 1 | 236 | 2 | 236 | 5 |
+| 2 | 236 | 236 | 236 | 145 |
+| 3 | 145 | 145 | 4 | 1 |
+| 4 | 236 | 236 | 236 | 145 |
+
+Use outside pairs \((1,5)\) and \((2,8)\) for the repair.
+At cores 3 through 6 reserve coordinate-label ports
+\((2,1),(1,3),(2,3),(3,3)\) for the first color
+and \((2,2),(1,1),(2,0),(1,2)\) for the second.
+Add port \((1,1)\) at core 1 for the first color and
+\((3,0)\) at core 2 for the second. The pair of added
+ports meets the hypotheses of the two-port repair,
+so the same proof works for arbitrary unmarked incidences.
