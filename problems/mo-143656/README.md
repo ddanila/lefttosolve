@@ -4180,3 +4180,120 @@ There are at most nine. In those cases every
 available endpoint rotation to a label
 outside \(F\cup P\) gives a full fifth
 reservation.
+
+### The endpoint count removes the four-core fifth-color path
+
+Consider the partial coloring that omits an edge at an
+endpoint core \(u\) of the bad fifth-color path and gives
+the free color \(\gamma\) to the forbidden end edge at
+\(u\). Among the colored ports at \(F\) outside \(u\),
+\(\gamma\) occurs at most once: only the other forbidden
+endpoint can use it.
+
+If \(u\) has exactly two original ports into \(F\),
+the omitted-position count gives a complete repair.
+Otherwise, suppose every rotation and every subsequent
+two-color repair fails. At least four positions are
+attainable by rotations, and at most two of those
+positions can allow the missing fifth color: three
+would require nine blockers outside \(u\), where there
+are at most seven. Thus exactly four positions are
+attainable, two of them forbidden. The local palettes
+at these four positions are identical sets of size
+three. In fact their union, excluding the missing
+color which cannot be available, consists of the
+three colors assigned to the other reachable
+positions. Each individual palette has size at least
+three. The original forbidden position colored
+\(\gamma\) is one of the two reachable forbidden
+positions. Therefore the common palette contains
+\(\gamma\). The two eligible omissions would require
+two independent \(\gamma\) blockers outside \(u\),
+contradicting the bound of one.
+
+A four-core bad path cannot have three original
+forbidden ports at both endpoint cores and at least
+two at both interior cores, since there are at most
+nine in total. So every four-core path is repairable.
+
+### A three-core fifth-color path can also be repaired
+
+It remains on three cores to consider endpoints with
+three original forbidden ports and a middle core with
+two or three. Call the cores \(S\), and let \(p,q\) be
+the two internal residual labels. They have no exterior
+residual incidences. The residual path can match any
+two of its three cores to \(p,q\).
+
+Choose an extra nonforbidden port outside \(\{p,q\}\)
+at one of the cores, with label \(z\). Start with a
+proper two-coloring of the exterior residual graph.
+If it uses the fifth color at \(z\), omit that port
+at its exterior core. This makes the fifth color
+available at \(z\) for local recoloring. The exterior
+omission can later be repaired by the distinct-blocker
+argument: at most one original forbidden incidence
+lies outside \(S\), so the new omitted core has
+at most one. Preassign the fifth color on the chosen
+extra port and use \(p,q\) to cover the other two cores.
+
+If the middle core has three original forbidden
+ports, the entire set of nine lies in \(S\).
+The earlier three-core boundary recoloring applies
+with this fifth-color matching and the same frozen
+exterior, even if the exterior has the one omitted
+port. It gives the needed local completion.
+
+If the middle core has two original forbidden ports,
+the forbidden graph on \(S\) has one missing cell.
+At its label at most one other color \(C\) is blocked
+by a colored outside occurrence or a single exterior
+reserved port. If this color exists, it is one of
+the first four and has at most two reserved incidences
+into \(F\) within \(S\). If none is blocked, choose
+one of the first four colors with at most two such
+incidences, possible since there are only six reserved
+incidences at \(F\) within \(S\). At least one core has
+a \(C\) reservation outside \(F\).
+Retain one such reservation. It
+can lie at an extra label or at \(p,q\). In the
+latter case it is not one of the original residual
+ports, so it does not conflict with the matching on
+the path. In the former case choose the fifth-color
+extra at a different core, which exists because
+both endpoint cores have an extra. As before,
+prefer the extra at the middle core when it is
+available and does not displace the retained port.
+
+The nonforbidden local list-coloring argument for
+eight forbidden ports still applies, with two
+minor changes. First, \(p,q\) can have local degree
+two instead of three, so a label of original
+local degree \(d\) there has at least \(d+1\) colors
+after excluding the fifth. After its fifth-colored
+port is assigned, its remaining degree is \(d-1\).
+Second, if the retained \(C\) port lies at \(p\) or
+\(q\), do not precolor the remaining edges at that
+label. It has local degree three, and losing the
+retained color decreases both its list size and
+its remaining degree by one. In this case the
+retained port cannot be at the middle core because
+that core has residual ports at both labels.
+Precolor the weak private ports as before. At
+a label \(p,q\) that does not retain \(C\), a core
+with \(k\le2\) non-fifth precolorings has lists
+of size at least \(d+1-k\), which dominate
+both \(3-k\) and \(d-1\). At the label retaining
+\(C\) the bound is \(3-k\), which also dominates
+its remaining right degree one. The extra labels
+have exactly the earlier list bounds. This gives
+the nonforbidden coloring. The same dummy-column
+exchange at the missing forbidden cell completes
+the forbidden ports because one local core
+already uses \(C\) on a nonforbidden port.
+
+Thus the three-core repair either fills the
+fifth color outright or moves the omission to
+an exterior core where the blocker argument fills it.
+Only bad paths on one or two cores remain for
+the fifth specified color.
