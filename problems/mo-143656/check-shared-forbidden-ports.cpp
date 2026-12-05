@@ -18,6 +18,7 @@ using PairMask = std::uint32_t;
 
 struct Partition {
     Labels labels;
+    Labels degrees;
     std::vector<int> sizes;
     std::array<int, subset_count> shared_ports{};
     PairMask equal_pairs = 0;
@@ -40,6 +41,8 @@ int normalized_code(const Labels& labels) {
 Partition profile(const Labels& labels, const Labels& counts) {
     Partition partition{};
     partition.labels = labels;
+    for (int label = 0; label < vertices; ++label)
+        partition.degrees[label] = label_degree - counts[label];
     for (int count : counts)
         if (count)
             partition.sizes.push_back(count);
@@ -149,10 +152,61 @@ int minimum_shared_ports(const Partition& a, const Partition& b, const Partition
     return best;
 }
 
+// Align the port incidences of every selected label in degree-rank
+// order to majorize the selected incidence counts over cores.
+int worst_quarter_loss(const std::array<const Partition*, 3>& layers,
+                       int pair, int exclude = 0) {
+    std::array<int, label_degree - 1> ranks{};
+    for (const auto* layer : layers) {
+        unsigned names = 0;
+        unsigned other = 0;
+        for (int v = 0; v < vertices; ++v) {
+            if (pair & (1 << v))
+                names |= 1u << layer->labels[v];
+            if (exclude & (1 << v))
+                other |= 1u << layer->labels[v];
+        }
+        for (unsigned bits = names & ~other; bits; bits &= bits - 1) {
+            int degree = layer->degrees[__builtin_ctz(bits)];
+            for (int j = 0; j < degree; ++j)
+                ++ranks[j];
+        }
+    }
+    int result = 0;
+    for (int rank : ranks)
+        result += 3*std::max(0, rank - 2);
+    return result;
+}
+
+bool quarter_bound(const Partition& a, const Partition& b, const Partition& c,
+                   const std::vector<int>& pair_vertices) {
+    const auto layers = std::array{&a, &b, &c};
+    PairMask adjacent = a.equal_pairs | b.equal_pairs | c.equal_pairs;
+    std::vector<int> possible;
+    for (std::size_t i = 0; i < pair_vertices.size(); ++i)
+        if (!(adjacent & (PairMask{1} << i)) && worst_quarter_loss(layers, pair_vertices[i]) <= 8)
+            possible.push_back(pair_vertices[i]);
+    for (std::size_t i = 0; i < possible.size(); ++i) {
+        for (std::size_t j = i + 1; j < possible.size(); ++j) {
+            int first = possible[i];
+            int second = possible[j];
+            if (first & second)
+                continue;
+            int chosen = first | second;
+            int shared = a.shared_ports[chosen] + b.shared_ports[chosen] + c.shared_ports[chosen];
+            if (4*shared + worst_quarter_loss(layers, first, second)
+                    + worst_quarter_loss(layers, second, first) <= 16)
+                return true;
+        }
+    }
+    return false;
+}
+
 int main(int argc, char** argv) {
     bool print_tight = argc == 2 && std::string_view(argv[1]) == "--tight";
-    if (argc != 1 && !print_tight) {
-        std::cerr << "usage: check-shared-forbidden-ports [--tight]\n";
+    bool check_quarter = argc == 2 && std::string_view(argv[1]) == "--quarter-bound";
+    if (argc != 1 && !print_tight && !check_quarter) {
+        std::cerr << "usage: check-shared-forbidden-ports [--tight | --quarter-bound]\n";
         return 2;
     }
     Labels labels{}, counts{};
@@ -170,7 +224,7 @@ int main(int argc, char** argv) {
             pair_vertices.push_back((1 << u) | (1 << v));
 
     constexpr int maximum = 4;
-    std::array<unsigned long long, maximum + 1> histogram{};
+    std::array<unsigned long long, maximum + 1> histogram{}, quarter_certified{};
     // Permute layers to order their size signatures. Then permute vertices
     // to fix the first layer and quotient the second by its stabilizer.
     for (const auto& entry : first) {
@@ -196,6 +250,8 @@ int main(int argc, char** argv) {
                     return 1;
                 }
                 ++histogram[best];
+                if (check_quarter && quarter_bound(a, b, c, pair_vertices))
+                    ++quarter_certified[best];
                 if (print_tight && best == maximum) {
                     for (const auto* partition : {&a, &b, &c}) {
                         for (int label : partition->labels)
@@ -211,6 +267,12 @@ int main(int argc, char** argv) {
         return 0;
     std::cout << partitions.size() << " partitions; "
               << std::accumulate(histogram.begin(), histogram.end(), 0ULL) << " configurations\n";
-    for (int best = 0; best <= maximum; ++best)
-        std::cout << best << ' ' << histogram[best] << '\n';
+    if (check_quarter)
+        std::cout << "shared cost, patterns, quarter-bound certificates\n";
+    for (int best = 0; best <= maximum; ++best) {
+        std::cout << best << ' ' << histogram[best];
+        if (check_quarter)
+            std::cout << ' ' << quarter_certified[best];
+        std::cout << '\n';
+    }
 }

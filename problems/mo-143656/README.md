@@ -6387,3 +6387,70 @@ original integral flow then rounds the assignment. This
 is a sufficient test for the non-tight patterns without
 enumerating lost ports individually. Its universal
 feasibility remains to be determined.
+
+#### Exact quarter-bound loss formulas
+
+The fractional test above reduces to three integer sums.
+On a core let \(a,b,s\) count first-only, second-only, and
+shared forbidden ports; let \(n\) count unmarked ports.
+All other ports are free. The local minima of first loss,
+second loss, and their sum, each multiplied by four, are
+\[
+ \begin{aligned}
+ L &= [4(a+s-3)+n]_+,\\
+ R &= [4(b+s-3)+n]_+,\\
+ T &= 4s+[4(a-3)+n]_+ +[4(b-3)+n]_+ .
+ \end{aligned}
+\]
+Here \([z]_+=\max(0,z)\).
+
+Give every unmarked port its lower weight \(1/4\) before
+allocating the rest of the core's weight three. To minimize
+the first loss, prioritize second-only and free ports over
+shared and first-only ports. The first loss is then the
+shortfall of weight capacity outside its forbidden set,
+giving \(L\). The complementary argument gives \(R\).
+The sum of losses is \(b+s\) plus the first-only weight
+minus the second-only weight. Filling second-only ports
+first and first-only ports last simultaneously minimizes
+the first-only weight and maximizes the second-only
+weight, giving \(T\).
+
+Both loss extrema can be attained while minimizing their
+sum. In the preceding order, put the free ports before the
+shared ports to attain \(L\), and put shared before free
+to attain \(R\). Interpolation then gives the entire
+segment of first-loss values from \(L\) to \(T-R\), at
+total \(T\) in scaled units. The cores make independent
+choices, so the aggregate test is exactly
+\[
+  \sum L\le8,\qquad \sum R\le8,\qquad \sum T\le16.
+\]
+The formulas agreed with the original fractional program
+on all 210 local profiles and 500 sampled combinations.
+
+#### An incidence-independent certificate for non-tight patterns
+
+For any set of outside labels, let \(k_u\) be the number
+of their ports at core \(u\). Since \(n_u\le 6-k_u\), the
+sum of scaled costs \([4(k_u-3)+n_u]_+\) is bounded by
+\(3\sum_u[k_u-2]_+\). This upper bound can be computed
+without the core incidence. Align the ports of each label
+in the first \(d\) ranks, where \(d\) is its degree in the
+port graph. The resulting rank counts majorize the actual
+core counts: on any \(t\) cores one label contributes at
+most \(\min(t,d)\). The sum of positive parts at threshold
+two is the maximum over \(t\) of the sum of the \(t\)
+largest counts minus \(2t\). Hence the aligned ranks
+give an upper bound for the cost.
+
+Apply the rank bound to both forbidden sets to bound the
+single losses, and to both exclusive sets plus four times
+the shared cost to bound the total loss. A disjoint pair
+choice passing all three bounds certifies every core
+incidence of that outside pattern. Running the enumerator
+with `--quarter-bound` certifies 74,633 patterns of minimum
+shared cost zero, 24,417 of cost one, and 499 of cost two.
+The rank bound alone certifies no pattern of cost three
+or four. The previously proved tight cases use their
+separate certificates.
