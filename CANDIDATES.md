@@ -236,6 +236,15 @@ therefore needs k ≤ p−5 at every prime divisor.
 shows that an aligned proper divisor d with least prime p and cofactor
 s > 1 requires p^(v_p(d)−1)(p−1) to divide s−1.
 
+For an aligned divisor p*q with primes p < q, the two cofactor moduli
+are p−1 and (q−1)/gcd(q−1,p). If the cofactor s is below q, alignment
+forces p to divide q−1 and q ≤ p(s−1)+1. Thus for three distinct primes
+p < q < r with r > p*q, the only possible aligned proper divisors are p,
+q and p*q. [BernoulliTriples.lean](problems/a284760/BernoulliTriples.lean)
+uses this to give an exact finite criterion for fixed p and q. Screen
+the prime factors r of the numerator of B_(p*q−3) above p*q using the
+three Bernoulli tests and those three alignment conditions.
+
 [LowBernoulliIndices.lean](problems/a284760/LowBernoulliIndices.lean)
 proves that every prime divisor has reduced Bernoulli index at least 24.
 The checked rational recurrence gives the exact Bernoulli numerators

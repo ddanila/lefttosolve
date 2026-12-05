@@ -1,4 +1,4 @@
-import QuarticPairing
+import AlignmentBounds
 
 namespace OMA.A284760
 
@@ -57,5 +57,46 @@ theorem quartic_zero_three_distinct_primes_iff_bernoulli (p q r : ℕ)
         exact ⟨by omega, hcq.symm ▸ haq⟩
     · obtain rfl := (Nat.prime_dvd_prime_iff_eq ha hr).mp h
       exact ⟨by omega, hcr.symm ▸ har⟩
+
+/-- With the two smaller primes fixed and r > p*q, the unaligned
+three-prime counterexamples are exactly a finite Bernoulli search. -/
+theorem dominant_triple_counterexample_iff_bernoulli_candidates (p q : ℕ)
+    (hp : p.Prime) (hq : q.Prime) (hp5 : 5 ≤ p) (hpq : p < q) :
+    (∃ r : ℕ, r.Prime ∧ p * q < r ∧
+      (p * q * r) ^ 4 ∣ (∑ i ∈ Ico 1 (p * q * r), i ^ (p * q * r - 2)) ∧
+      ¬ ∃ d : ℕ, 1 < d ∧ d ∣ p * q * r ∧ d < p * q * r ∧
+        (∀ a : ℕ, a.Prime → a ∣ d →
+          p * q * r ≡ d [MOD (a ^ (2 * d.factorization a)).totient])) ↔
+    (∃ r ∈ (bernoulli (p * q - 3)).num.natAbs.primeFactors, p * q < r ∧
+      bernoulliCubeAdmissible p ((q * r - 3) % (p - 1)) ∧
+      bernoulliCubeAdmissible q ((p * r - 3) % (q - 1)) ∧
+      bernoulliCubeAdmissible r ((p * q - 3) % (r - 1)) ∧
+      ¬ (alignedCofactorModulus p ∣ q * r - 1 ∨ alignedCofactorModulus q ∣ p * r - 1 ∨
+        alignedCofactorModulus (p * q) ∣ r - 1)) := by
+  have hql : q ≤ p * q := by
+    simpa [Nat.mul_comm] using Nat.mul_le_mul_right q hp.one_le
+  constructor
+  · rintro ⟨r, hr, hprod, hd, hno⟩
+    have hqr := hql.trans_lt hprod
+    have ho := (hp.odd_of_ne_two (by omega)).mul (hq.odd_of_ne_two (by omega))
+    have h5 : 5 ≤ p * q :=
+      (by decide : 5 ≤ 5 * 5).trans (Nat.mul_le_mul hp5 (by omega))
+    have hm := prime_mem_cofactor_candidates (p * q) r ho hr h5 hd
+    have hm' : r ∈ (bernoulli (p * q - 3)).num.natAbs.primeFactors := by
+      rcases mem_union.mp hm with h | h
+      · have hb := mem_range.mp (mem_filter.mp h).1
+        omega
+      · exact h
+    obtain ⟨h₁, h₂, h₃⟩ :=
+      (quartic_zero_three_distinct_primes_iff_bernoulli p q r hp hq hr hp5 hpq hqr).mp hd
+    exact ⟨r, hm', hprod, h₁, h₂, h₃, fun h =>
+      hno ((three_prime_dominant_factor_alignment_iff p q r hp hq hr hpq hqr hprod).mpr h)⟩
+  · rintro ⟨r, hm, hprod, h₁, h₂, h₃, hno⟩
+    have hr := Nat.prime_of_mem_primeFactors hm
+    have hqr := hql.trans_lt hprod
+    exact ⟨r, hr, hprod,
+      (quartic_zero_three_distinct_primes_iff_bernoulli p q r hp hq hr hp5 hpq hqr).mpr
+        ⟨h₁, h₂, h₃⟩,
+      fun h => hno ((three_prime_dominant_factor_alignment_iff p q r hp hq hr hpq hqr hprod).mp h)⟩
 
 end OMA.A284760
