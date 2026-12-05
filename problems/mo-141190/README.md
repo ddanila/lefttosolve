@@ -20,8 +20,19 @@ The helper file compiled under Lean 4.33.1 with pinned Mathlib
 was reconstructed from the merged PR diff, blob
 `56a7af2faa6c50bf69ca6543b99c4762d1287db8`, and compiled locally.
 
-Next, use one detected relator and a finite simple quotient to show
-that the target band is clopen. Then build a local copy of each cylinder
-in a finite subdivision and repeat inside shrinking neighborhoods.
-The [candidate notes](../../CANDIDATES.md) record the explicit matrix
-route for the required finite simple quotients.
+For a fixed finite quotient, the multiplication table for chosen lifts
+and their conjugation relations give a finite normal generating set for
+the intersection of the kernel with the normal closure of a relator.
+The upper condition on the image band is tested by excluding one lift
+of a nonidentity quotient element. Together these give a checked
+clopen copy of each relator cylinder inside any prescribed
+finite-coordinate neighborhood detected by that quotient. The kernel
+intersection is injective on the whole collection of normal subgroups
+that surject to the same centerless simple quotient. A checked finite
+cover lemma selects finitely many relators that detect a compact set of
+markings away from the free marking.
+
+Next, use one quotient detecting the entire finite cover and the
+forbidden words to embed an arbitrary clopen set. Then repeat in
+shrinking neighborhoods. The [candidate notes](../../CANDIDATES.md)
+record the explicit matrix route for the required finite simple quotients.
