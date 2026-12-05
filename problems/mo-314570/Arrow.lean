@@ -297,6 +297,108 @@ theorem oneArrowModule_finsupp_split (M : ModuleCat.{max u v} (OneArrow k)) :
   change (bW.repr.symm x.2, bD.repr.symm 0) = (bW.repr.symm x.2, 0)
   rw [map_zero]
 
+section Coproduct
+
+open CategoryTheory CategoryTheory.Limits
+
+variable {ι : Type v} {S T : ι → Type v}
+  [∀ i, AddCommGroup (S i)] [∀ i, Module k (S i)]
+  [∀ i, AddCommGroup (T i)] [∀ i, Module k (T i)]
+
+/-- Forming an arrow module commutes with arbitrary direct sums of arrows. -/
+noncomputable def arrowModule_coproduct (f : ∀ i, S i →ₗ[k] T i) :
+    arrowModule (DFinsupp.mapRange.linearMap f) ≅ ∐ (fun i => arrowModule (f i)) := by
+  classical
+  let R := OneArrow k
+  let M (i : ι) := arrowModule (f i)
+  let N := arrowModule (DFinsupp.mapRange.linearMap f)
+  let join (w : Π₀ i, T i) (x : Π₀ i, S i) : Π₀ i, M i :=
+    DFinsupp.zipWith (fun _ a b => (a, b)) (fun _ => rfl) w x
+  let fst (x : Π₀ i, M i) : Π₀ i, T i :=
+    DFinsupp.mapRange (fun _ x => x.1) (fun _ => rfl) x
+  let snd (x : Π₀ i, M i) : Π₀ i, S i :=
+    DFinsupp.mapRange (fun _ x => x.2) (fun _ => rfl) x
+  have hj (w x i) : join w x i = (w i, x i) := rfl
+  have hfst (x i) : fst x i = (x i).1 := rfl
+  have hsnd (x i) : snd x i = (x i).2 := rfl
+  let e : N ≃ₗ[R] (Π₀ i, M i) :=
+    { toFun := fun x => join x.1 x.2
+      invFun := fun x => (fst x, snd x)
+      left_inv := by
+        intro x
+        apply Prod.ext <;> apply DFinsupp.ext <;> intro i
+        · exact congrArg Prod.fst (hj x.1 x.2 i)
+        · exact congrArg Prod.snd (hj x.1 x.2 i)
+      right_inv := by
+        intro x
+        apply DFinsupp.ext
+        intro i
+        exact (hj _ _ _).trans (Prod.ext (hfst x i) (hsnd x i))
+      map_add' := by
+        intro x y
+        apply DFinsupp.ext
+        intro i
+        exact (hj _ _ _).trans (rfl.trans (congrArg₂ (· + ·) (hj x.1 x.2 i) (hj y.1 y.2 i)).symm)
+      map_smul' := by
+        intro a x
+        apply DFinsupp.ext
+        intro i
+        rw [DFinsupp.smul_apply, hj, hj]
+        rfl }
+  exact e.toModuleIso ≪≫ (ModuleCat.coprodIsoDirectSum M).symm
+
+/-- The arrow on finitely supported coordinates is the coproduct of
+copies of the original arrow module. -/
+noncomputable def arrowModule_finsupp_coproduct (f : V →ₗ[k] W) :
+    arrowModule (Finsupp.mapRange.linearMap f : (ι →₀ V) →ₗ[k] (ι →₀ W)) ≅
+      ∐ (fun _ : ι => arrowModule f) := by
+  classical
+  refine arrowModuleCongr _ _
+    (finsuppLEquivDirectSum k V ι) (finsuppLEquivDirectSum k W ι) ?_ ≪≫
+      arrowModule_coproduct (fun _ : ι => f)
+  intro x
+  apply DFinsupp.ext
+  intro i
+  simp [finsuppLEquivDirectSum_apply]
+  rfl
+
+/-- The arrow in normal form is the finite product of its kernel,
+identity, and cokernel arrows. -/
+noncomputable def arrowModule_normalFormProduct
+    {U L H : Type v}
+    [AddCommGroup U] [Module k U] [AddCommGroup L] [Module k L]
+    [AddCommGroup H] [Module k H] :
+    arrowModule ((LinearMap.inl k L H).comp (LinearMap.snd k U L)) ≅
+      ModuleCat.of (OneArrow k)
+        (arrowModule (0 : U →ₗ[k] PUnit.{v+1}) ×
+          arrowModule (LinearMap.id : L →ₗ[k] L) ×
+          arrowModule (0 : PUnit.{v+1} →ₗ[k] H)) := by
+  let R := OneArrow k
+  let f := (LinearMap.inl k L H).comp (LinearMap.snd k U L)
+  let A := arrowModule (0 : U →ₗ[k] PUnit.{v+1})
+  let B := arrowModule (LinearMap.id : L →ₗ[k] L)
+  let D := arrowModule (0 : PUnit.{v+1} →ₗ[k] H)
+  let e : arrowModule f ≃ₗ[R] A × B × D :=
+    { toFun := fun x => ((PUnit.unit, x.2.1), (x.1.1, x.2.2), (x.1.2, PUnit.unit))
+      invFun := fun x => ((x.2.1.1, x.2.2.1), (x.1.2, x.2.1.2))
+      left_inv := fun _ => rfl
+      right_inv := by
+        rintro ⟨⟨⟨⟩, _⟩, ⟨_, _⟩, ⟨_, ⟨⟩⟩⟩
+        rfl
+      map_add' := fun _ _ => rfl
+      map_smul' := by
+        intro a x
+        change ((PUnit.unit, ((a : Matrix (Fin 2) (Fin 2) k) 1 1) • x.2.1),
+          (((a : Matrix (Fin 2) (Fin 2) k) 0 0) • x.1.1 +
+            ((a : Matrix (Fin 2) (Fin 2) k) 0 1) • x.2.2,
+            ((a : Matrix (Fin 2) (Fin 2) k) 1 1) • x.2.2),
+          (((a : Matrix (Fin 2) (Fin 2) k) 0 0) • x.1.2 +
+            ((a : Matrix (Fin 2) (Fin 2) k) 0 1) • (0 : H), PUnit.unit)) = _
+        rfl }
+  exact e.toModuleIso
+
+end Coproduct
+
 theorem arrowAction_scalar (f : V →ₗ[k] W) (c : k) (p : W × V) :
     arrowAction f (algebraMap k (OneArrow k) c) p = c • p := by
   apply Prod.ext <;> simp [arrowAction, Algebra.algebraMap_eq_smul_one]

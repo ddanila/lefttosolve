@@ -460,8 +460,11 @@ coproduct hypothesis is available for module categories. Lean identifies
 each term of the stalk coproduct with the corresponding cohomology
 object and checks that every differential vanishes. The arrow-module
 normal form also has checked finitely supported basis coordinates for
-the kernel, image, and cokernel. The coproduct identification with
-the three standard arrow modules remains to be formalized.
+the kernel, image, and cokernel. Lean identifies the normal form
+with the product of those three arrow modules and checks that
+coordinatewise direct sums of arrows induce coproducts of their
+modules. Applying this comparison to each factor and combining
+the three coproducts remains to be checked.
 
 ## Dropped leads
 
