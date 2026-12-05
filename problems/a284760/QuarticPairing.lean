@@ -1883,6 +1883,61 @@ theorem squarefree_alignment_of_common_residue (primes : Finset ℕ) (d n m : �
   exact ⟨fun h p hp hpd => (step p hp hpd).symm.trans (h p hp hpd),
     fun h p hp hpd => (step p hp hpd).trans (h p hp hpd)⟩
 
+/-- Two reduced exponent classes have a joint representative precisely
+when their residues agree modulo the gcd of their prime-cube periods. -/
+theorem prime_cube_classes_compatible_iff (p q a b : ℕ) (hp : 5 ≤ p) (hq : 5 ≤ q) :
+    (∃ e < (p * (p - 1)).lcm (q * (q - 1)),
+      e ≡ a [MOD p * (p - 1)] ∧ e ≡ b [MOD q * (q - 1)]) ↔
+      a ≡ b [MOD (p * (p - 1)).gcd (q * (q - 1))] := by
+  let m := p * (p - 1)
+  let n := q * (q - 1)
+  constructor
+  · rintro ⟨e, _, ha, hb⟩
+    exact (ha.of_dvd (Nat.gcd_dvd_left m n)).symm.trans (hb.of_dvd (Nat.gcd_dvd_right m n))
+  · intro h
+    let e := Nat.chineseRemainder' h
+    have hm : m ≠ 0 := Nat.mul_ne_zero (by omega) (by omega)
+    have hn : n ≠ 0 := Nat.mul_ne_zero (by omega) (by omega)
+    exact ⟨e.val, Nat.chineseRemainder'_lt_lcm h hm hn, e.property⟩
+
+/-- Two primes in an odd quartic-zero input must admit compatible
+surviving cube classes. This necessary condition also permits repeated factors. -/
+theorem compatible_prime_cube_classes_of_quartic_zero (n p q : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hp : p.Prime) (hq : q.Prime)
+    (hpn : p ∣ n) (hqn : q ∣ n)
+    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    ∃ a < p * (p - 1), ∃ b < q * (q - 1),
+      p ∣ 3 + a ∧ q ∣ 3 + b ∧
+      (p : ℤ) ^ 3 ∣ rangeMoment ℤ p a ∧ (q : ℤ) ^ 3 ∣ rangeMoment ℤ q b ∧
+      a ≡ b [MOD (p * (p - 1)).gcd (q * (q - 1))] := by
+  let e := n - 3
+  have ht := (prime_obstructions_of_quartic_zero n (by omega) ho hd).2
+  have test (r : ℕ) (hr : r.Prime) (hrn : r ∣ n) :
+      let m := r * (r - 1)
+      5 ≤ r ∧ e % m < m ∧ r ∣ 3 + e % m ∧ (r : ℤ) ^ 3 ∣ rangeMoment ℤ r (e % m) := by
+    let : Fact r.Prime := ⟨hr⟩
+    let m := r * (r - 1)
+    obtain ⟨h5, hc⟩ := ht r hr hrn
+    have hm : 0 < m := Nat.mul_pos hr.pos (by omega)
+    have hmul : r ∣ m * (e / m) := (dvd_mul_right r _).trans (dvd_mul_right m _)
+    have hsub := Nat.dvd_sub hrn hmul
+    have hmod := Nat.mod_add_div e m
+    have he : n - m * (e / m) = 3 + e % m := by dsimp [e] at *; omega
+    rw [he] at hsub
+    exact ⟨h5, Nat.mod_lt _ hm, hsub, (prime_cube_test_mod_short_period_of_dvd n r hn h5 hrn).mp hc⟩
+  let a := e % (p * (p - 1))
+  let b := e % (q * (q - 1))
+  obtain ⟨hp5, ha, had, hac⟩ := test p hp hpn
+  obtain ⟨hq5, hb, hbd, hbc⟩ := test q hq hqn
+  have ha' : e ≡ a [MOD p * (p - 1)] := by
+    change e % (p * (p - 1)) = a % (p * (p - 1))
+    rw [Nat.mod_eq_of_lt ha]
+  have hb' : e ≡ b [MOD q * (q - 1)] := by
+    change e % (q * (q - 1)) = b % (q * (q - 1))
+    rw [Nat.mod_eq_of_lt hb]
+  exact ⟨a, ha, b, hb, had, hbd, hac, hbc,
+    (ha'.of_dvd (Nat.gcd_dvd_left _ _)).symm.trans (hb'.of_dvd (Nat.gcd_dvd_right _ _))⟩
+
 /-- The semiprime counterexample test consists of one alignment check and
 one reduced cube test at each prime factor. -/
 theorem semiprime_counterexample_iff (p q : ℕ) (hp : p.Prime) (hq : q.Prime)

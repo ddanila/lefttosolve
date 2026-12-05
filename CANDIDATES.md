@@ -267,6 +267,14 @@ When p < q < r, the pair q*r cannot align because its condition at q
 would require q−1 to divide p−1. The axiom audit passes with only the
 three standard axioms.
 
+Lean verifies that two surviving prime exponent classes can be
+combined exactly when they agree modulo the gcd of the two periods.
+The condition is necessary for every quartic-zero input, including
+inputs with repeated prime factors. A numerical run fixed the cube
+class at 6263 and tested 15,051,039 admissible classes through 24,000.
+Of 1,337 square-test survivors, 1,278 classes at other primes passed
+compatibility with 6263. None of those passed its cube test.
+
 For a faster check of all exponent classes at a fixed p, take a primitive
 root g mod p and let ω = g^(2p) mod p². Enumerate x = g^i mod p for
 0 ≤ i < (p−1)/2 and pair x with p−x. The values x^(2p) and
