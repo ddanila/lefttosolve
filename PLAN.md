@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, look for a constructive repair that can change many outside labels at once. Start with the joined torus blocks and test whether a minimum cut after switching by the current partition identifies an improving balanced change.
+- Offline action: For MO 143656, look for an analogue of whole-component repairs when the three layer pairings differ. Start from the two covering matchings and examine which outside labels must move together to keep the matched layer-label incidences available.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`

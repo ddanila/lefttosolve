@@ -556,3 +556,35 @@ step. The deleted edge can reduce the boundary count by at most
 one, so the total Hall deficiency at that step is at least
 \(L/4-1\). This gives an unbounded required increase from the
 initial deficiency of two, even though a feasible partition exists.
+
+### Group repair by cuts in the cubic graph model
+
+For an initial partition, call an edge good if it is bichromatic
+and bad if it is monochromatic. Changing the side of every vertex
+in a set \(U\) toggles the status of exactly the edges crossing
+\(U\). The new total Hall deficiency equals the number of good
+edges crossing \(U\) plus the number of bad edges that do not
+cross \(U\).
+
+If there are \(d\) bad edges, enumerate the change decisions on
+their at most \(2d\) endpoints. In one such assignment the
+contribution of the bad edges is fixed. The remaining objective
+is an ordinary minimum cut on the graph of good edges, with the
+fixed changed and unchanged vertices pinned to opposite terminals.
+This computes the minimum total deficiency over all group changes
+using at most \(2^{2d}\) cuts. The computation permits either
+side to change size. A zero-deficiency result is automatically
+balanced because every edge of the cubic graph then crosses the
+new partition. For positive optimal deficiency the same argument
+does not ensure balance.
+
+In the joined torus construction, deleting the two bad edges
+leaves the two internally connected blocks. Changing one entire
+block crosses both bad edges and no good edges, so a group change
+repairs the partition in one step. More generally, a zero-cost
+change in the good-edge graph is a union of its connected
+components. Contracting those components and enforcing opposite
+change decisions across the bad edges gives precisely the
+zero-deficiency test. In the cubic graph model this is equivalent
+to testing bipartiteness, and works even when the initial
+assignment has many bad edges.
