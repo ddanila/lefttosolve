@@ -269,3 +269,12 @@ representation laws and the derivative formula on each vector of W.
 The normal closed kernel then gives a checked dichotomy under the
 registered simplicity hypothesis: the derivative is injective or the
 restriction acts trivially.
+
+Lean now proves adjoint irreducibility. Given a proper nonzero invariant
+subspace W, antisymmetry makes the infinitesimal cross terms between W
+and its invariant orthogonal complement vanish. The kernel dichotomy
+then makes the restricted action on the complement trivial. Its
+nonzero vectors would lie in the kernel of the infinitesimal adjoint,
+contradicting injectivity. Lean also constructs a normalized basis for
+the invariant form by rescaling an orthogonal basis with the positive
+square roots of the diagonal entries.

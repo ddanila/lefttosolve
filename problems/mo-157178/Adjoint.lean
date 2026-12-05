@@ -844,4 +844,101 @@ theorem adjointRestriction_derivative_apply (X : GroupLieAlgebra 𝓘(ℝ, E) G)
 
 end Restriction
 
+theorem adjoint_irreducible [T2Space G] [CompleteSpace E] [FiniteDimensional ℝ E]
+    (hs : OMA.S_mo_157178.IsSimpleLieGroup G)
+    (C : LinearMap.BilinForm ℝ E) (hCs : C.IsSymm) (hCp : ∀ x : E, x ≠ 0 → 0 < C x x)
+    (hC : ∀ (g : G) (x y : E),
+      C (adjointOperator (E := E) g x) (adjointOperator (E := E) g y) = C x y)
+    (W : Submodule ℝ E)
+    (hW : ∀ (g : G) (x : E), x ∈ W → adjointOperator (E := E) g x ∈ W) :
+    W = ⊥ ∨ W = ⊤ := by
+  by_contra! hproper
+  obtain ⟨x, hxW, hx⟩ := W.ne_bot_iff.mp hproper.1
+  let Z := C.orthogonal W
+  obtain ⟨hcompl, hZ⟩ := invariant_orthogonal_complement C hCs hCp hC W hW
+  have hZne : Z ≠ ⊥ := by
+    intro he
+    apply hproper.2
+    have hsup : W ⊔ Z = ⊤ := hcompl.sup_eq_top
+    simpa [he] using hsup
+  obtain ⟨y, hyZ, hy⟩ := Z.ne_bot_iff.mp hZne
+  let P : E →L[ℝ] W := LinearMap.toContinuousLinearMap (W.projectionOnto Z hcompl)
+  let Q : E →L[ℝ] Z := LinearMap.toContinuousLinearMap (Z.projectionOnto W hcompl.symm)
+  have hP (w : W) : P w = w := Submodule.projectionOnto_apply_left hcompl w
+  have hQ (z : Z) : Q z = z := Submodule.projectionOnto_apply_left hcompl.symm z
+  let A : E →L[ℝ] (E →L[ℝ] E) := infinitesimalAdjoint (G := G)
+  let D : E →L[ℝ] (Z →L[ℝ] Z) :=
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, Z →L[ℝ] Z) (adjointRestriction Q (G := G)) 1
+  have hDP (u w : E) (hw : w ∈ W) : A u w ∈ W := by
+    erw [← adjointRestriction_derivative_apply P hP hW u ⟨w, hw⟩]
+    exact Subtype.property _
+  have hDQ (u : E) (z : Z) : (D u z : E) = A u z :=
+    adjointRestriction_derivative_apply Q hQ hZ u z
+  have hcross (w z : E) (hw : w ∈ W) (hz : z ∈ Z) : A w z = 0 := by
+    have huZ : A w z ∈ Z := by
+      rw [← hDQ w ⟨z, hz⟩]
+      exact Subtype.property _
+    have huW : A w z ∈ W := by
+      erw [infinitesimalAdjoint_antisymm (G := G) w z]
+      exact W.neg_mem (hDP z w hw)
+    have hm : A w z ∈ W ⊓ Z := ⟨huW, huZ⟩
+    rwa [hcompl.inf_eq_bot, Submodule.mem_bot] at hm
+  obtain hi | htriv := adjointRestriction_derivative_injective_or_trivial Q hQ hZ hs
+  · have hDx : D x = 0 := by
+      apply ContinuousLinearMap.ext
+      intro z
+      apply Subtype.ext
+      change (D x z : E) = 0
+      rw [hDQ]
+      exact hcross x z hxW z.2
+    exact hx (hi (hDx.trans (map_zero D).symm))
+  · have hDzero : D = 0 := by
+      have heq : adjointRestriction Q (G := G) = fun _ => ContinuousLinearMap.id ℝ Z :=
+        funext htriv
+      change mfderiv 𝓘(ℝ, E) 𝓘(ℝ, Z →L[ℝ] Z) (adjointRestriction Q (G := G)) 1 = 0
+      erw [heq, mfderiv_const]
+    let K := (A y).toLinearMap.ker
+    have hWK : W ≤ K := by
+      intro w hw
+      apply LinearMap.mem_ker.mpr
+      change A y w = 0
+      erw [infinitesimalAdjoint_antisymm (G := G) y w, hcross w y hw hyZ, neg_zero]
+    have hZK : Z ≤ K := by
+      intro z hz
+      apply LinearMap.mem_ker.mpr
+      change A y z = 0
+      rw [← hDQ y ⟨z, hz⟩, hDzero]
+      rfl
+    have htop : (⊤ : Submodule ℝ E) ≤ K := hcompl.sup_eq_top ▸ sup_le hWK hZK
+    have hAy : A y = 0 := by
+      apply ContinuousLinearMap.ext
+      intro u
+      exact LinearMap.mem_ker.mp (htop (Submodule.mem_top : u ∈ (⊤ : Submodule ℝ E)))
+    exact hy (infinitesimalAdjoint_injective hs (hAy.trans (map_zero A).symm))
+
+omit [Group G] [TopologicalSpace G] [ChartedSpace E G] [LieGroup 𝓘(ℝ, E) ∞ G] in
+theorem exists_normalized_basis [FiniteDimensional ℝ E]
+    (C : LinearMap.BilinForm ℝ E) (hs : C.IsSymm) (hp : ∀ x : E, x ≠ 0 → 0 < C x x) :
+    ∃ b : Module.Basis (Fin (Module.finrank ℝ E)) ℝ E,
+      ∀ i j, C (b i) (b j) = if i = j then 1 else 0 := by
+  let _ : Invertible (2 : ℝ) := invertibleOfNonzero (by norm_num)
+  obtain ⟨b, hb⟩ := LinearMap.BilinForm.exists_orthogonal_basis (LinearMap.BilinForm.isSymm_iff.mp hs)
+  have hp' (i : Fin (Module.finrank ℝ E)) : 0 < C (b i) (b i) := hp (b i) (b.ne_zero i)
+  let r (i : Fin (Module.finrank ℝ E)) := Real.sqrt (C (b i) (b i))
+  have hr (i : Fin (Module.finrank ℝ E)) : r i ≠ 0 := (Real.sqrt_pos.2 (hp' i)).ne'
+  let u (i : Fin (Module.finrank ℝ E)) := Units.mk0 ((r i)⁻¹) (inv_ne_zero (hr i))
+  refine ⟨b.unitsSMul u, ?_⟩
+  intro i j
+  have hh (k : Fin (Module.finrank ℝ E)) : (b.unitsSMul u) k = (r k)⁻¹ • b k := by
+    rw [Module.Basis.unitsSMul_apply]
+    rfl
+  simp only [hh, map_smul, LinearMap.smul_apply]
+  by_cases hij : i = j
+  · subst j
+    rw [if_pos rfl]
+    change (r i)⁻¹ * ((r i)⁻¹ * C (b i) (b i)) = 1
+    field_simp [hr i]
+    exact (Real.sq_sqrt (hp' i).le).symm
+  · rw [if_neg hij, hb hij, smul_zero, smul_zero]
+
 end MO157178
