@@ -4844,3 +4844,46 @@ The indices cross because a label absent from one
 set is unsplit in the other. Exhaustive assignment
 checks on 500 small neutral incidence graphs agreed
 with both cut bounds and their simultaneous attainment.
+
+### The relaxed split test reduces to a graph of pairs
+
+For a fixed outside pair \(P\), write \(t_P(u)\) for
+its forbidden port count at core \(u\) and
+\(E(P)=\sum_u(t_P(u)-3)^+\). Let \(D(P)\) be the
+deficiency of the capacitated matching from neutral
+degree-four labels to cores with quota
+\((3-t_P(u))^+\). These labels have no outside
+occurrences, so their identities and incidences
+do not depend on which pairs are chosen.
+
+For two disjoint pairs \(A,B\), let \(a=t_A(u)\),
+\(b=t_B(u)\), and \(n=6-a-b\). In the prescribed
+split the first set has neutral quota
+\(q_A(u)=\min\{n,(3-b)^+\}\). The ports forbidden
+to \(B\) take up to three slots in the first set;
+if there are not enough neutral ports to fill the
+other slots, it takes precisely the unavoidable
+excess from the ports forbidden to \(A\). For a
+degree-four label subset \(W\), \(e_u(W)\le n\), so
+\[
+\min\{q_A(u),e_u(W)\}
+=\min\{(3-b)^+,e_u(W)\}.
+\]
+Thus \(D_A=D(B)\), independent of the other pair
+\(A\), and \(D_B=D(A)\). The two relaxed Hall budgets
+are exactly \(E(A)+D(A)\le2\) and
+\(E(B)+D(B)\le2\). The search therefore needs
+only one capacitated matching per candidate pair.
+The eight-outside case passes this certificate
+precisely when the graph of pairs of score
+\(E(P)+D(P)\le2\) contains two disjoint edges.
+
+In a finite screen, we independently shuffled the
+regular port slots in each layer, rejecting a layer
+pairing if a core received a repeated label. For
+each of 1, 2, 4, 8 and 16 unused private labels
+per layer, 200 instances with eight independent
+diagonal outside triples were checked. Every
+instance had two disjoint pairs of score zero,
+so even the strict split sufficed for some pair
+choice throughout this screen.
