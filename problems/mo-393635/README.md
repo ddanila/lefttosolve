@@ -42,5 +42,7 @@ simplex. This is the main formalization risk.
 under the 7 GiB cap. It defines the cosimplicial affine scheme and proves
 the sum-one relation, the coordinate pullback formula, identity and
 composition, and the zero-coordinate criterion for the boundary product.
-Next construct the quotient ring and transfer the coordinate criterion to
-scheme morphisms into its spectrum.
+The same module constructs the boundary quotient and uses full faithfulness
+of spectrum to identify maps into it with polynomial tuples that sum to one
+and omit a coordinate. Next verify naturality of this equivalence under
+precomposition by simplex operators.

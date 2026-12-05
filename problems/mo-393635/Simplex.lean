@@ -110,4 +110,102 @@ theorem boundary_iff {m k : ℕ} (coordinates : Fin k → CoordinateRing.{u} m) 
   rw [Finset.prod_eq_zero_iff]
   simp
 
+noncomputable def boundaryIdeal (n : ℕ) : Ideal (CoordinateRing.{u} n) :=
+  Ideal.span {∏ i : Fin (n + 1), barycentric n i}
+
+abbrev BoundaryRing (n : ℕ) := CoordinateRing.{u} n ⧸ boundaryIdeal n
+
+noncomputable def boundaryScheme (n : ℕ) : AlgebraicGeometry.Scheme.{u} :=
+  AlgebraicGeometry.Scheme.Spec.obj (Opposite.op (CommRingCat.of (BoundaryRing.{u} n)))
+
+noncomputable def boundaryCoordinate (n : ℕ) (i : Fin (n + 1)) : BoundaryRing.{u} n :=
+  Ideal.Quotient.mk (boundaryIdeal n) (barycentric n i)
+
+@[simp] theorem sum_boundaryCoordinate (n : ℕ) :
+    ∑ i, boundaryCoordinate n i = (1 : BoundaryRing.{u} n) := by
+  simp [boundaryCoordinate, ← map_sum]
+
+@[simp] theorem prod_boundaryCoordinate (n : ℕ) :
+    ∏ i, boundaryCoordinate n i = (0 : BoundaryRing.{u} n) := by
+  simp only [boundaryCoordinate]
+  rw [← map_prod, Ideal.Quotient.eq_zero_iff_mem]
+  exact Ideal.subset_span (Set.mem_singleton _)
+
+abbrev BoundaryTuple (m n : ℕ) :=
+  {a : Fin (n + 1) → CoordinateRing.{u} m // (∑ i, a i) = 1 ∧ ∃ i, a i = 0}
+
+noncomputable def tupleOfHom {m n : ℕ} (f : BoundaryRing.{u} n →+* CoordinateRing.{u} m) :
+    BoundaryTuple.{u} m n :=
+  ⟨fun i => f (boundaryCoordinate n i),
+   by rw [← map_sum, sum_boundaryCoordinate, map_one],
+   (boundary_iff _).mp (by rw [← map_prod, prod_boundaryCoordinate, map_zero])⟩
+
+noncomputable def evalCoordinates {m n : ℕ} (a : Fin (n + 1) → CoordinateRing.{u} m) :
+    CoordinateRing.{u} n →+* CoordinateRing.{u} m :=
+  MvPolynomial.eval₂Hom ((Int.castRingHom _).comp ULift.ringEquiv.toRingHom) (fun j => a j.succ)
+
+theorem evalCoordinates_barycentric {m n : ℕ} {a : Fin (n + 1) → CoordinateRing.{u} m}
+    (h : ∑ i, a i = 1) (i : Fin (n + 1)) :
+    evalCoordinates a (barycentric n i) = a i := by
+  refine Fin.cases ?_ (fun j => ?_) i
+  · rw [Fin.sum_univ_succ] at h
+    simp [barycentric, evalCoordinates]
+    exact sub_eq_of_eq_add h.symm
+  · simp [barycentric, evalCoordinates]
+
+noncomputable def homOfTuple {m n : ℕ} (a : BoundaryTuple.{u} m n) :
+    BoundaryRing.{u} n →+* CoordinateRing.{u} m :=
+  Ideal.Quotient.lift (boundaryIdeal n) (evalCoordinates a.val) <| by
+    change boundaryIdeal n ≤ RingHom.ker (evalCoordinates a.val)
+    rw [boundaryIdeal, Ideal.span_singleton_le_iff_mem, RingHom.mem_ker, map_prod]
+    simpa only [evalCoordinates_barycentric a.property.1] using
+      (boundary_iff a.val).mpr a.property.2
+
+@[simp] theorem homOfTuple_coordinate {m n : ℕ} (a : BoundaryTuple.{u} m n) (i : Fin (n + 1)) :
+    homOfTuple a (boundaryCoordinate n i) = a.val i := by
+  exact evalCoordinates_barycentric a.property.1 i
+
+theorem boundaryHom_ext {m n : ℕ} {f g : BoundaryRing.{u} n →+* CoordinateRing.{u} m}
+    (h : ∀ i, f (boundaryCoordinate n i) = g (boundaryCoordinate n i)) : f = g := by
+  let q := Ideal.Quotient.mk (boundaryIdeal.{u} n)
+  have heq : f.comp q = g.comp q := by
+    apply MvPolynomial.ringHom_ext
+    · intro r
+      change ((f.comp q).comp MvPolynomial.C) r = ((g.comp q).comp MvPolynomial.C) r
+      rw [show r = (r.down : ULift ℤ) from rfl, map_intCast, map_intCast]
+    · intro j
+      simpa [q, boundaryCoordinate, barycentric] using h j.succ
+  apply RingHom.ext
+  intro x
+  obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective x
+  exact DFunLike.congr_fun heq y
+
+noncomputable def boundaryHomEquiv (m n : ℕ) :
+    (BoundaryRing.{u} n →+* CoordinateRing.{u} m) ≃ BoundaryTuple.{u} m n where
+  toFun := tupleOfHom
+  invFun := homOfTuple
+  left_inv f := by
+    apply boundaryHom_ext
+    intro i
+    rw [homOfTuple_coordinate]
+    rfl
+  right_inv a := by
+    apply Subtype.ext
+    funext i
+    exact homOfTuple_coordinate a i
+
+noncomputable def boundarySchemeHomEquiv (m : SimplexCategory) (n : ℕ) :
+    (schemes.{u}.obj m ⟶ boundaryScheme.{u} n) ≃ BoundaryTuple.{u} m.len n := by
+  let source := CommRingCat.of (CoordinateRing.{u} m.len)
+  let target := CommRingCat.of (BoundaryRing.{u} n)
+  change (AlgebraicGeometry.Scheme.Spec.obj (Opposite.op source) ⟶
+    AlgebraicGeometry.Scheme.Spec.obj (Opposite.op target)) ≃ _
+  exact AlgebraicGeometry.Spec.fullyFaithful.homEquiv.symm.trans <|
+    (show (Opposite.op source ⟶ Opposite.op target) ≃
+        (BoundaryRing.{u} n →+* CoordinateRing.{u} m.len) from
+      { toFun := fun f => f.unop.hom
+        invFun := fun f => (CommRingCat.ofHom f).op
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl }).trans (boundaryHomEquiv m.len n)
+
 end AlgebraicSimplex

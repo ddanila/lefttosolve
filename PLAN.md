@@ -181,7 +181,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 - **MO 393635 — proving.** Started: 2026-12-05 08:00 UTC. Box ends: 2026-12-06 08:00 UTC. The pinned statement is on main, and the root proof and exact-path receipt were absent during screening. The affine simplex boundary gives the mathematical construction via its facet nerve. The realization comparison is the main Lean risk. [Notes](problems/mo-393635/README.md)
 
-- Offline action: Build the affine boundary as the spectrum of the quotient by the product of its barycentric coordinates. Use the checked cosimplicial affine simplex to identify maps into this target with the polynomial tuples that omit a coordinate.
+- Offline action: Show the checked boundary-scheme hom equivalence is natural under precomposition. Use this to transport the algebraic singular simplicial set to the polynomial tuples that omit a coordinate.
 - Offline inputs: `problems/mo-393635/README.md`, `problems/mo-393635/Simplex.lean`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first action whose declared files are present. If none are ready, it reports missing inputs for the first action. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.
