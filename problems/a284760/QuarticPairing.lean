@@ -1,6 +1,7 @@
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Ring.Parity
 import Mathlib.Data.Nat.Choose.Sum
+import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.Ring
@@ -934,5 +935,172 @@ theorem prime_cube_dvd_of_quartic_zero (n p a t : ℕ) [Fact p.Prime]
   have hs := prime_square_dvd_of_quartic_zero n p a t hn ho hp ht hfactor htp hd
   rw [he] at hs
   exact prime_square_not_dvd_moment_exponent_two p j hp hpe hs
+
+private theorem primePow_not_dvd_exceptional_moment (p a k : ℕ) [Fact p.Prime]
+    (hp : 3 ≤ p) (hk : 2 ≤ k) (hdiv : p - 1 ∣ k) :
+    ¬ (p : ℤ) ^ (a + 1) ∣ rangeMoment ℤ (p ^ (a + 1)) k := by
+  intro hh
+  have hs := dvd_sub hh (rangeMoment_primePow_congr p a k hp hk)
+  rw [sub_sub_cancel, pow_succ, mul_dvd_mul_iff_left (pow_ne_zero _ (by positivity : (p : ℤ) ≠ 0))]
+    at hs
+  have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr hs
+  change Int.castRingHom (ZMod p) (rangeMoment ℤ p k) = 0 at hz
+  rw [map_rangeMoment, rangeMoment_prime p k (by omega), if_pos hdiv, neg_eq_zero] at hz
+  exact one_ne_zero hz
+
+/-- A positive odd power sum with exceptional even exponent at one
+prime divisor fails divisibility already at the square of that factor. -/
+theorem not_local_square_dvd_of_exceptional (p a t k : ℕ) [Fact p.Prime]
+    (hp : 3 ≤ p) (ht : 0 < t) (hk : 3 ≤ k) (ho : Odd k)
+    (htp : t.Coprime p) (hkp : k.Coprime p) (he : p - 1 ∣ k - 1) :
+    ¬ (p ^ (a + 1)) ^ 2 ∣ ∑ i ∈ Ico 1 (p ^ (a + 1) * t), i ^ k := by
+  intro hd
+  let q := p ^ (a + 1)
+  let R := ZMod (q ^ 2)
+  have hq : 0 < q := pow_pos (by omega) _
+  have hn := Nat.mul_pos hq ht
+  have hzero : (q : R) ^ 2 = 0 := by
+    change (q : ZMod (q ^ 2)) ^ 2 = 0
+    rw [← Nat.cast_pow, ZMod.natCast_self]
+  have hnzero : (↑(q * t) : R) ^ 2 = 0 := by rw [Nat.cast_mul, mul_pow, hzero, zero_mul]
+  have hs := (ZMod.natCast_eq_zero_iff _ (q ^ 2)).mpr hd
+  push_cast at hs
+  change powerSum R (q * t) k = 0 at hs
+  rw [powerSum_eq_rangeMoment hn (by omega : k ≠ 0)] at hs
+  have hpair := odd_rangeMoment_linear (q * t) k hn hk ho hnzero
+  rw [hs, mul_zero, Nat.cast_mul] at hpair
+  have hu₁ : IsUnit (k : R) := (ZMod.isUnit_iff_coprime _ _).mpr ((hkp.pow_right _).pow_right _)
+  have hu₂ : IsUnit (t : R) := (ZMod.isUnit_iff_coprime _ _).mpr ((htp.pow_right _).pow_right _)
+  have hscaled : (q : R) * rangeMoment R (q * t) (k - 1) = 0 := by
+    have hh : ((k : R) * (t : R)) * ((q : R) * rangeMoment R (q * t) (k - 1)) = 0 := by
+      linear_combination -hpair
+    exact (hu₁.mul hu₂).mul_left_cancel (hh.trans (mul_zero _).symm)
+  have hblock := scaled_rangeMoment_blocks q t (k - 1) (q : R) (by omega)
+    (by rw [← pow_succ', pow_succ _ 3, pow_succ _ 2, hzero, zero_mul, zero_mul])
+  have hblock' : (q : R) * rangeMoment R (q * t) (k - 1) =
+      (t : R) * ((q : R) * rangeMoment R q (k - 1)) := by
+    linear_combination hblock +
+      (↑(k - 1) : R) * rangeMoment R t 1 * rangeMoment R q (k - 1 - 1) * hzero +
+      (↑((k - 1).choose 2) : R) * (q : R) * rangeMoment R t 2 *
+        rangeMoment R q (k - 1 - 2) * hzero
+  have hz := hu₂.mul_left_cancel ((hblock'.symm.trans hscaled).trans (mul_zero _).symm)
+  have hc : Int.castRingHom R ((q : ℤ) * rangeMoment ℤ q (k - 1)) = 0 := by
+    simpa only [map_mul, map_natCast, map_rangeMoment] using hz
+  have hdiv := (ZMod.intCast_zmod_eq_zero_iff_dvd _ (q ^ 2)).mp hc
+  rw [Nat.cast_pow, pow_succ' _ 1, pow_one, mul_dvd_mul_iff_left (by positivity : (q : ℤ) ≠ 0)] at hdiv
+  exact primePow_not_dvd_exceptional_moment p a (k - 1) hp (by omega) he hdiv
+
+private theorem exact_prime_factor_exists (n p : ℕ) [Fact p.Prime]
+    (hn : n ≠ 0) (hpn : p ∣ n) :
+    ∃ a t : ℕ, n = p ^ (a + 1) * t ∧ 0 < t ∧ t.Coprime p := by
+  let hprime : p.Prime := Fact.out
+  have ha := hprime.factorization_pos_of_dvd hn hpn
+  refine ⟨n.factorization p - 1, ordCompl[p] n, ?_,
+    Nat.ordCompl_pos p hn, (Nat.coprime_ordCompl hprime hn).symm⟩
+  rw [show n.factorization p - 1 + 1 = n.factorization p by omega]
+  exact (Nat.ordProj_mul_ordCompl_eq_self n p).symm
+
+/-- At each prime divisor, the class n−3 = 0 modulo p−1 obstructs
+quartic vanishing. In particular every odd multiple of 3 is excluded. -/
+theorem not_quartic_zero_of_exceptional_prime (n p : ℕ) [Fact p.Prime]
+    (hn : 5 ≤ n) (ho : Odd n) (hp : 3 ≤ p) (hpn : p ∣ n)
+    (he : p - 1 ∣ n - 3) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  intro hd
+  obtain ⟨a, t, hfactor, ht, htp⟩ := exact_prime_factor_exists n p (by omega) hpn
+  let q := p ^ (a + 1)
+  have hqn : q ∣ n := ⟨t, hfactor⟩
+  have hd' : q ^ 2 ∣ ∑ i ∈ Ico 1 (q * t), i ^ (n - 2) := by
+    rw [← hfactor]
+    exact (pow_dvd_pow_of_dvd_of_le hqn (by decide : 2 ≤ 4)).trans hd
+  have hodd : Odd (n - 2) := by
+    obtain ⟨j, hj⟩ := ho
+    exact ⟨j - 1, by omega⟩
+  have hkp : (n - 2).Coprime p := ((Fact.out : p.Prime).coprime_iff_not_dvd.mpr (by
+    intro hh
+    have hh' := Nat.dvd_sub hpn hh
+    rw [show n - (n - 2) = 2 by omega] at hh'
+    have := Nat.le_of_dvd (by decide : 0 < 2) hh'
+    omega)).symm
+  exact not_local_square_dvd_of_exceptional p a t (n - 2) hp ht (by omega) hodd htp hkp
+    (by rwa [show n - 2 - 1 = n - 3 by omega]) hd'
+
+/-- The arithmetic obstruction at 3, including the small endpoint n = 3. -/
+theorem three_not_dvd_of_quartic_zero (n : ℕ) (hn : 1 < n) (ho : Odd n)
+    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) : ¬ 3 ∣ n := by
+  intro h3
+  by_cases hn' : 5 ≤ n
+  · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+    have he : 3 - 1 ∣ n - 3 := by
+      obtain ⟨j, hj⟩ := ho
+      exact ⟨j - 1, by omega⟩
+    exact not_quartic_zero_of_exceptional_prime n 3 hn' ho (by decide) h3 he hd
+  · have hsmall : n = 3 := by
+      obtain ⟨j, hj⟩ := ho
+      omega
+    subst n
+    exact (by decide : ¬ 3 ^ 4 ∣ ∑ i ∈ Ico 1 3, i ^ (3 - 2)) hd
+
+/-- Every prime divisor of an odd quartic zero is at least five and
+its complete residue moment vanishes modulo its cube. -/
+theorem prime_obstructions_of_quartic_zero (n : ℕ) (hn : 1 < n) (ho : Odd n)
+    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    ¬ 3 ∣ n ∧ ∀ p : ℕ, p.Prime → p ∣ n →
+      5 ≤ p ∧ (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (n - 3) := by
+  refine ⟨three_not_dvd_of_quartic_zero n hn ho hd, ?_⟩
+  have hn' : 7 ≤ n := by
+    by_contra! h
+    obtain ⟨j, hj⟩ := ho
+    have hsmall : n = 3 ∨ n = 5 := by omega
+    rcases hsmall with rfl | rfl
+    · exact three_not_dvd_of_quartic_zero 3 (by decide) (by decide) hd (dvd_refl 3)
+    · exact (by decide : ¬ 5 ^ 4 ∣ ∑ i ∈ Ico 1 5, i ^ (5 - 2)) hd
+  intro p hprime hpn
+  have hp : 5 ≤ p := by
+    have h2 := hprime.two_le
+    by_contra! h
+    have hsmall : p = 2 ∨ p = 3 ∨ p = 4 := by omega
+    rcases hsmall with rfl | rfl | rfl
+    · obtain ⟨j, hj⟩ := ho
+      omega
+    · exact three_not_dvd_of_quartic_zero n hn ho hd hpn
+    · exact (by decide : ¬ Nat.Prime 4) hprime
+  let : Fact p.Prime := ⟨hprime⟩
+  obtain ⟨a, t, hfactor, ht, htp⟩ := exact_prime_factor_exists n p (by omega) hpn
+  exact ⟨hp, prime_cube_dvd_of_quartic_zero n p a t hn' ho hp ht hfactor htp hd⟩
+
+/-- The upper even moment must vanish modulo the cube of each
+exact prime-power factor. -/
+theorem primePower_cube_dvd_of_quartic_zero (n p a t : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (ht : 0 < t)
+    (hfactor : n = p ^ (a + 1) * t) (htp : t.Coprime p)
+    (hd : n ^ 4 ∣ (∑ i ∈ Ico 1 n, i ^ (n - 2))) :
+    ((p : ℤ) ^ (a + 1)) ^ 3 ∣ rangeMoment ℤ (p ^ (a + 1)) (n - 3) := by
+  let q := p ^ (a + 1)
+  have hqn : q ∣ n := ⟨t, hfactor⟩
+  have hpn : p ∣ n := (show p ∣ q by simp [q, pow_succ]).trans hqn
+  obtain ⟨h24, hkp⟩ := quartic_coprime_coefficients n p hn hp hpn
+  have hexp : ¬ p - 1 ∣ n - 5 := by
+    rintro ⟨j, hj⟩
+    have he : n - 3 = 2 + j * (p - 1) := by rw [Nat.mul_comm j]; omega
+    have hpe : ¬ p ∣ 2 + j * (p - 1) := by
+      rw [← he]
+      intro h
+      have hh := Nat.dvd_sub hpn h
+      rw [show n - (n - 3) = 3 by omega] at hh
+      have := Nat.le_of_dvd (by decide : 0 < 3) hh
+      omega
+    have hs := prime_square_dvd_of_quartic_zero n p a t hn ho hp ht hfactor htp hd
+    rw [he] at hs
+    exact prime_square_not_dvd_moment_exponent_two p j hp hpe hs
+  have hodd : Odd (n - 2) := by
+    obtain ⟨j, hj⟩ := ho
+    exact ⟨j - 1, by omega⟩
+  have hlocal : q ^ 4 ∣ (∑ i ∈ Ico 1 (q * t), i ^ (n - 2)) := by
+    rw [← hfactor]
+    exact (pow_dvd_pow_of_dvd hqn 4).trans hd
+  have hres := (local_quartic_dvd_iff_upper_moment p a t (n - 2) (by omega) ht (by omega)
+    hodd h24 htp hkp (by rwa [show n - 2 - 3 = n - 5 by omega])).mp hlocal
+  rwa [show n - 2 - 1 = n - 3 by omega, Nat.cast_pow] at hres
 
 end OMA.A284760

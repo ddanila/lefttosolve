@@ -140,6 +140,14 @@ class from the prime-cube test. The axiom audit allows only the
 standard three axioms. The separate H2 equivalence has
 [queued receipt 26818](https://lefttosolve.com/r/26818).
 
+The obstruction at 3 and the exact prime-power cube test now check.
+The stock checker accepted the [local-tests reduction](reductions/oeis-a284760.R2.H2.R1.H1.R1.lean)
+and its [analytic child](proofs/oeis-a284760.R2.H2.R1.H1.R1.H1.lean).
+The reduction is queued under [receipt 43126](https://lefttosolve.com/r/43126).
+The analytic child has been staged and awaits the exact reduction on
+upstream main. The unbounded child asks whether all local tests can
+hold in the absence of an aligned proper divisor.
+
 For a semiprime n = 6263q with q > 6263 prime, the condition at 6263
 forces q ≡ 3289 mod 6262. At q the exponent e = 6263q − 3 is congruent
 to 6260 mod q−1, and q divides neither exponent. Faulhaber's formula
