@@ -4695,3 +4695,55 @@ between one quarter and three quarters, so every
 neutral degree-four label satisfies both bounds.
 Integral flow then supplies a split, and the same
 two Hall arguments finish the coloring.
+
+### Exact cut test for the neutral-port split
+
+After assigning the restricted ports for a fixed choice
+of repeated pairs, let \(q_A(u),q_B(u)\) be the remaining
+neutral quotas at core \(u\). For a set \(W\) of neutral
+degree-four labels let \(e_u(W)\) count the ports from
+\(u\) to \(W\). The neutral split exists exactly when
+both inequalities
+\[
+|W|\le\sum_u\min\{q_A(u),e_u(W)\},\qquad
+|W|\le\sum_u\min\{q_B(u),e_u(W)\}
+\]
+hold for every \(W\).
+
+Indeed the bounded-flow cut conditions for a set of
+labels require their total lower bound to be no larger
+than what the cores can send there, and their total
+upper bound to be no smaller than what the cores
+must send there. These are sufficient by the circulation
+cut theorem, using the core quotas as fixed supplies
+and the neutral ports as unit arcs. Labels of degree at
+most three have lower bound zero and upper bound their
+degree. Including them cannot strengthen a lower cut.
+It cannot strengthen an upper cut either: the mandatory
+supply into a set can rise by at most the sum of the
+degrees of the added labels. Thus only degree-four
+labels are needed in the cuts. Their lower bound of
+one gives the first inequality. Their upper bound of
+three is equivalent to a lower bound of one for the
+complementary quota, giving the second inequality.
+
+The split can fail even with zero excess for both pairs.
+Take eight independent diagonal outside triples
+\(000,111,\ldots,777\), fourteen cores, and an unused
+private label 8 in each layer. Use these port pairs.
+
+| Layer | Pairs in core order |
+| --- | --- |
+| First | 84 85 86 87 02 57 70 63 13 05 61 24 14 23 |
+| Second | 23 23 24 35 08 48 57 61 06 41 08 78 75 16 |
+| Third | 24 35 23 23 17 67 54 78 61 18 80 58 06 04 |
+
+For \(A=\{0,1\}\) and \(B=\{2,3\}\), the first four
+cores each have three \(B\)-forbidden ports. Those occupy
+all their slots in the set for \(A\), so all four ports
+at the first-layer label 8 would join \(B\)'s set. The
+first cut inequality fails on that single label. The
+same instance can use \(\{0,3\}\) and \(\{1,2\}\) instead.
+Both have at most two forbidden ports per core, so
+the fractional split argument applies. The recorded
+layer counts and pair exposures were checked directly.
