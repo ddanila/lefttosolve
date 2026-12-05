@@ -655,6 +655,12 @@ compatible with 6263 and 191 passed the middle-index filters.
 None passed the cube test. A separate direct recurrence agreed
 at 132511, with one square survivor and no cube survivor.
 
+The 135,001–140,000 extension tested another 434 primes and
+29,828,133 exponent classes. Of 211 square survivors, 206 were
+compatible with 6263 and 154 passed the middle-index filters.
+None passed the cube test. A separate direct recurrence agreed
+at 137507.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -665,10 +671,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 135007. With the cofactor scan through 2·10¹², the numerical
+screen is 140009. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-135007² = 18,226,890,049. The numerical bound for multiples of 6263 is
-6263·135007² = 114,155,012,376,887.
+140009² = 19,602,520,081. The numerical bound for multiples of 6263 is
+6263·140009² = 122,770,583,267,303.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -971,6 +977,16 @@ Their replacement packed certificates passed using
 `generate_bernoulli_certificate.py PRIME DEGREE OUTPUT --prime-screen`
 with degree equal to prime minus three. The axiom audit passed for
 all five conclusions.
+[PrimeBatch6262.lean](problems/a284760/PrimeBatch6262.lean) adds
+the 6098–6262 range and verifies that every prime divisor of an odd
+quartic zero is at least 6263. It excludes odd composites below
+6263² = 39,225,169 and odd inputs with at least three prime factors
+counted with multiplicity below 6263³ = 245,667,233,447. Generate
+the range with
+`python3 problems/a284760/generate_prime_range.py 6098 6262 OUTPUT --batch-size 1 --exclude 6173 --exclude 6247`.
+The packed Bernoulli certificates for 6173 and 6247 passed where
+the direct recurrences exceeded the memory cap. All five conclusions
+passed the axiom audit.
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with
