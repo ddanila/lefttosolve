@@ -2273,3 +2273,25 @@ with five cores and \(s=4\).
 
 These are graph shapes before assigning layers, forbidden
 ports, or the two reserved colors.
+
+The dependency-free checker `check-third-hall-cores.py`
+enumerates the table and assigns layers. Each eligible label
+gets one of three layers. A row can have at most two eligible
+ports in a layer. Its remaining residual ports go to distinct
+third-forbidden labels in layers with space, and each
+third-forbidden label receives at most two such ports in
+\(S\). Identical eligible rows are ordered by their forbidden
+port lists to avoid counting core permutations within ties.
+Layer and eligible-label names are retained.
+
+| Cores | \(s=4\) | \(s=5\) | \(s=6\) |
+| --- | ---: | ---: | ---: |
+| 2 | 0 | 0 | 3 |
+| 3 | 0 | 0 | 6 |
+| 4 | 54 | 234 | 468 |
+| 5 | 0 | 32,256 | 56,268 |
+
+This gives 89,289 layered residual descriptions. The two
+reserved incidences per core must occupy the two slots still
+open after this enumeration. The choices of their endpoints
+and of the two reserved triples remain to be tested.
