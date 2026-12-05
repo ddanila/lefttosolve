@@ -1297,6 +1297,24 @@ theorem squarefree_alignment_iff (n d : ℕ) (hd : d ≠ 0)
   exact forall_congr' (fun p => forall_congr' (fun hp =>
     forall_congr' (fun hpd => he p hp hpd)))
 
+/-- A proper prime power always has an aligned divisor, namely its prime base. -/
+theorem prime_pow_has_aligned_base (p a : ℕ) (hp : p.Prime) (ha : 2 ≤ a) :
+    1 < p ∧ p ∣ p ^ a ∧ p < p ^ a ∧
+      (∀ q : ℕ, q.Prime → q ∣ p →
+        p ^ a ≡ p [MOD (q ^ (2 * p.factorization q)).totient]) := by
+  have hd : p ∣ p ^ a := dvd_pow_self p (by omega)
+  refine ⟨hp.one_lt, hd, ?_, ?_⟩
+  · have hs : p ^ 2 ≤ p ^ a := Nat.pow_le_pow_right hp.pos ha
+    nlinarith [hp.two_le]
+  apply (squarefree_alignment_iff (p ^ a) p hp.ne_zero hp.squarefree hd).mpr
+  intro q hq hqd
+  have he : q = p := (Nat.prime_dvd_prime_iff_eq hq hp).mp hqd
+  subst q
+  have hmod : p ≡ 1 [MOD p - 1] :=
+    (Nat.modEq_iff_dvd' hp.one_le).mpr (dvd_refl (p - 1)) |>.symm
+  have hpow : p ^ a ≡ 1 [MOD p - 1] := by simpa only [one_pow] using hmod.pow a
+  exact hpow.trans hmod.symm
+
 /-- Once a nonexceptional moment vanishes modulo p², every positive
 exponent in the same class modulo p−1 also vanishes modulo p². -/
 theorem prime_square_dvd_moment_add_period (p k j : ℕ) [Fact p.Prime]
@@ -1733,19 +1751,58 @@ theorem not_quartic_zero_of_small_prime_dvd (n p : ℕ) [Fact p.Prime]
         ¬ (q.val : ℤ) ^ 3 ∣ rangeMoment ℤ q.val (q.val * j.val - 3) := by decide
   exact hcert ⟨p, by omega⟩ Fact.out hp
 
+private def primeRowsCheck (p : ℕ) : Bool :=
+  checkPowerRows (p ^ 3) (initialPowerRow (p ^ 3) p (p - 3) (2 * p)) (p / 2)
+
 set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1500000 in
-/-- The modular recurrence also excludes the primes from 101 through 113. -/
-theorem not_quartic_zero_of_prime_dvd_up_to_113 (n p : ℕ) [Fact p.Prime]
-    (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hbound : p ≤ 113) (hpn : p ∣ n) :
+private theorem primeRowsCheck_98_113 :
+    ∀ q : Fin 114, q.val.Prime → 98 ≤ q.val → primeRowsCheck q.val = true := by
+  decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem primeRowsCheck_114_139 :
+    ∀ q : Fin 140, q.val.Prime → 114 ≤ q.val → primeRowsCheck q.val = true := by
+  decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem primeRowsCheck_140_157 :
+    ∀ q : Fin 158, q.val.Prime → 140 ≤ q.val → primeRowsCheck q.val = true := by
+  decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem primeRowsCheck_158_173 :
+    ∀ q : Fin 174, q.val.Prime → 158 ≤ q.val → primeRowsCheck q.val = true := by
+  decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem primeRowsCheck_174_191 :
+    ∀ q : Fin 192, q.val.Prime → 174 ≤ q.val → primeRowsCheck q.val = true := by
+  decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem primeRowsCheck_192_197 :
+    ∀ q : Fin 198, q.val.Prime → 192 ≤ q.val → primeRowsCheck q.val = true := by
+  decide +kernel
+
+/-- The modular recurrence extends the prime-factor exclusions through 197. -/
+theorem not_quartic_zero_of_prime_dvd_up_to_197 (n p : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hbound : p ≤ 197) (hpn : p ∣ n) :
     ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
   by_cases h97 : p ≤ 97
   · exact not_quartic_zero_of_small_prime_dvd n p hn ho hp h97 hpn
   apply not_quartic_zero_of_cube_certificate n p hn ho hp hpn
-  have hcert : ∀ q : Fin 114, q.val.Prime → 98 ≤ q.val →
-      checkPowerRows (q.val ^ 3) (initialPowerRow (q.val ^ 3) q.val (q.val - 3) (2 * q.val))
-        (q.val / 2) = true := by decide +kernel
-  have hrows := hcert ⟨p, by omega⟩ Fact.out (show 98 ≤ p by omega)
+  have hrows : primeRowsCheck p = true := by
+    by_cases h : p ≤ 113
+    · exact primeRowsCheck_98_113 ⟨p, by omega⟩ Fact.out (show 98 ≤ p by omega)
+    by_cases h : p ≤ 139
+    · exact primeRowsCheck_114_139 ⟨p, by omega⟩ Fact.out (show 114 ≤ p by omega)
+    by_cases h : p ≤ 157
+    · exact primeRowsCheck_140_157 ⟨p, by omega⟩ Fact.out (show 140 ≤ p by omega)
+    by_cases h : p ≤ 173
+    · exact primeRowsCheck_158_173 ⟨p, by omega⟩ Fact.out (show 158 ≤ p by omega)
+    by_cases h : p ≤ 191
+    · exact primeRowsCheck_174_191 ⟨p, by omega⟩ Fact.out (show 174 ≤ p by omega)
+    exact primeRowsCheck_192_197 ⟨p, by omega⟩ Fact.out (show 192 ≤ p by omega)
   intro j hj
   obtain ⟨k, hk⟩ := hj
   have hjlt := j.isLt
@@ -1755,9 +1812,9 @@ theorem not_quartic_zero_of_prime_dvd_up_to_113 (n p : ℕ) [Fact p.Prime]
   rw [hk]
   exact checkPrimeRows_sound p (p / 2) (by omega) hrows k (by omega)
 
-/-- Odd composite inputs below 127² fail the quartic divisibility test. -/
+/-- Odd composite inputs below 199² fail the quartic divisibility test. -/
 theorem not_quartic_zero_of_small_composite (n : ℕ) (hn : 7 ≤ n) (ho : Odd n)
-    (hcomp : ¬ n.Prime) (hbound : n < 127 ^ 2) :
+    (hcomp : ¬ n.Prime) (hbound : n < 199 ^ 2) :
     ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
   intro hd
   let p := n.minFac
@@ -1765,14 +1822,14 @@ theorem not_quartic_zero_of_small_composite (n : ℕ) (hn : 7 ≤ n) (ho : Odd n
   have hpn : p ∣ n := Nat.minFac_dvd n
   have h5 := ((prime_obstructions_of_quartic_zero n (by omega) ho hd).2 p hp hpn).1
   have hsq : p ^ 2 ≤ n := Nat.minFac_sq_le_self (by omega) hcomp
-  have hlt : p < 127 := by
+  have hlt : p < 199 := by
     by_contra! h
     exact (not_le_of_gt hbound) ((Nat.pow_le_pow_left h 2).trans hsq)
-  have hgap : ∀ q : Fin 127, 114 ≤ q.val → ¬ q.val.Prime := by decide
-  have h113 : p ≤ 113 := by
+  have h197 : p ≤ 197 := by
     by_contra! h
-    exact hgap ⟨p, hlt⟩ h hp
+    have hp198 : Nat.Prime 198 := (show p = 198 by omega) ▸ hp
+    exact (by decide : (198 : ℕ) ≠ 2) (hp198.even_iff.mp ⟨99, by decide⟩)
   let : Fact p.Prime := ⟨hp⟩
-  exact not_quartic_zero_of_prime_dvd_up_to_113 n p hn ho h5 h113 hpn hd
+  exact not_quartic_zero_of_prime_dvd_up_to_197 n p hn ho h5 h197 hpn hd
 
 end OMA.A284760

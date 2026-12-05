@@ -158,10 +158,10 @@ vanishing. The axiom audit passes with only the three standard axioms.
 A kernel-checked finite certificate now rules out all prime divisors
 from 5 through 97 for odd n ≥ 7, including nonsquarefree inputs.
 It tests only exponents p*j−3 where j is odd and 1 ≤ j < p.
-For the primes from 101 through 113, a verified recurrence advances
+For the primes from 101 through 197, a verified recurrence advances
 each base’s power by multiplying by i^(2p) modulo p³ between
 consecutive admissible exponents. The least-prime-factor bound then
-excludes every odd composite below 127². The axiom audit passes with
+excludes every odd composite below 199². The axiom audit passes with
 only the three standard axioms.
 
 The obstruction at 3 and the exact prime-power cube test now check.
@@ -178,6 +178,9 @@ characterize quartic vanishing. The separate prime-cube tests then
 follow. For squarefree n the prime-cube tests alone suffice, and
 alignment at a prime p dividing a proper divisor d reduces to
 n ≡ d mod p−1 because both sides are already zero modulo p.
+In particular, Lean checks that every proper power p^a with a ≥ 2
+has the aligned proper divisor p, so these inputs do not satisfy the
+unbounded child’s no-alignment premise.
 The prime-cube test can reduce the exponent modulo the totient of p³
 by summing over the nonzero residues.
 
