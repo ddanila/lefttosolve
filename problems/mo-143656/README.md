@@ -314,3 +314,84 @@ six-cliques, all four layer counts per label, and the coloring
 using the six lexicographic endpoint pairs as the core order. The
 palette construction was also verified on 970 proper outside
 colorings over 97 cubic graphs with 4 through 20 vertices.
+
+## Different port pairs in the three layers
+
+The edge gadget can also use different private pairs in its three
+layers. Use one outside triple per private label and require every
+private label to occur as a port three times in each layer. The
+outside triples are independent, and every port meets exactly one of
+them. For a fixed two-color outside assignment, the two eligibility
+lists are complementary. Covering matchings in the two lists are
+therefore automatically edge-disjoint. The remaining graph has maximum
+degree four, so the two Hall conditions together are exactly the
+extension test in this model.
+
+A sufficient condition is an outside partition with exactly three
+ports on each side at every six-clique. Partition the six colors
+into two palettes of size three and assign each outside vertex a
+color from the palette of the opposite side. The two port subgraphs
+have maximum degree three and are three-regular on the six-clique
+side. Edge-color them independently using their respective palettes.
+Every six-clique uses all six colors and no port uses the color of
+its outside neighbor. The argument allows a layer's pair to lie
+wholly on one side, provided the three layers balance in total.
+
+The exact partition test has one pair of inequalities for each subset
+\(Q\) of six-cliques. For a private label \(u\), let \(w_Q(u)\) count
+the layers in which \(u\) has an incident port in \(Q\). If
+\(b_u\in\{0,1\}\) records its side, the two Hall inequalities are
+\[
+|Q| \;\le\; \sum_u w_Q(u)b_u \;\le\;
+  \sum_u w_Q(u)-|Q|.
+\]
+For a fixed partition the inequalities can be checked by the two
+matchings. A failed matching yields a violated inequality from its
+alternating reachable set.
+
+Exact matching enumeration found a two-color outside assignment in
+all 40 sampled completions with differing layer pairings, 20 each
+with six and eight independent outside vertices. None of those inputs
+admitted a balanced partition under exhaustive testing. Integer programming
+independently gave verified full colorings with at most four outside
+colors on the same inputs. A separate check built 40 balanced
+completions with six through twelve outside vertices and verified
+the two-palette construction by successive matchings.
+
+The two Hall tests cannot always be met by any outside partition.
+Use nine core labels and six independent outside labels \(u_0,\ldots,u_5\).
+For each core, the following ordered pairs give the indices of its
+two replacement labels in the respective layers.
+
+| Layer | Replacement pairs in core order |
+| --- | --- |
+| First | 01, 02, 12, 51, 45, 30, 23, 34, 45 |
+| Second | 01, 02, 12, 54, 34, 42, 30, 51, 35 |
+| Third | 01, 02, 12, 53, 32, 40, 35, 45, 14 |
+
+The first three cores enforce all three pairwise inequalities among
+\(u_0,u_1,u_2\). The private-label incidences connect all nine
+gadgets. Each private label occurs in three core ports and one outside
+vertex in every layer. A verified
+six-coloring is
+`251043 | 425310 | 341205 | 405123 | 135042 | 514032 | 013254 | 204315 | 521340 | 021021`,
+listing each core's vertices by layer and in the written port-pair
+order, followed by the outside vertices in index order. Thus the
+minimum number of outside colors for this example is three.
+
+Checking subsets of at most three cliques does not suffice for the
+two-Hall test of a fixed outside partition. The following regular
+completion has twelve cores and eight independent outside labels.
+Each entry again gives the two private indices for its core and layer.
+
+| Layer | Replacement pairs in core order |
+| --- | --- |
+| First | 25, 51, 57, 60, 36, 23, 34, 14, 71, 70, 06, 42 |
+| Second | 16, 37, 23, 41, 47, 06, 53, 76, 52, 20, 04, 51 |
+| Third | 23, 07, 67, 46, 65, 41, 75, 15, 13, 40, 02, 32 |
+
+Put the outside indices (0,3,4,6) on one side and the rest on the
+other. Exhaustive checks found that every subset of at most three
+cores satisfies both Hall inequalities. Cores (0,7,8,11) have just
+three adjacent ports on the first side, namely private index 4 in
+the first layer, 6 in the second, and 3 in the third.
