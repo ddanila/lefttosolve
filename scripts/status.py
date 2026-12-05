@@ -409,18 +409,22 @@ def checked_rows(text):
     return [name for name, _ in checked_entries(text)]
 
 
+def filing_check_time(row):
+    retry = re.search(r'Next check at (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) UTC\b', row)
+    if retry:
+        try:
+            return dt.datetime.fromisoformat(retry[1]).replace(tzinfo=dt.timezone.utc)
+        except ValueError:
+            pass
+    return None
+
+
 def unfiled_actions(text, pending_paths=(), site_retry=None, at=None):
     """Actions for checked submissions awaiting a verified filing."""
     at = at or dt.datetime.now(dt.timezone.utc)
     actions = []
     for name, row in checked_entries(text):
-        retry = re.search(r'Next check at (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) UTC\b', row)
-        retry_at = None
-        if retry:
-            try:
-                retry_at = dt.datetime.fromisoformat(retry[1]).replace(tzinfo=dt.timezone.utc)
-            except ValueError:
-                pass
+        retry_at = filing_check_time(row)
         for kind, directory in (('proof', 'proofs'), ('reduction', 'reductions')):
             path = Path(directory) / f'{name}.lean'
             if path.as_posix() not in pending_paths and (ROOT / path).is_file():
@@ -443,7 +447,7 @@ def unfiled_actions(text, pending_paths=(), site_retry=None, at=None):
                               'The watcher stopped during submission. Verify the fork branch and search for the PR before restarting')
                 elif retry_at and at < retry_at:
                     label = 'FILING DEFERRED'
-                    detail = (f'Its {kind} is checked. Next upstream check at {retry[1]} UTC. '
+                    detail = (f'Its {kind} is checked. Next upstream check at {retry_at:%Y-%m-%d %H:%M} UTC. '
                               'Continue independent work while the check is deferred')
                 elif site_retry:
                     label = 'FILING DEFERRED'
@@ -501,9 +505,17 @@ def plan_actions(at):
     text = PLAN.read_text() if PLAN.exists() else ''
     attempts = pending_attempts()
     pending_paths = {path for _, record in attempts for path in record['blobs']}
-    site = [f'SITE {attempt}: verify @{record["handle"]} receipt for {path} (blob {blob}). '
-            f'With the submission ID, run site_submit.py --verify-attempt {attempt} SUBMISSION'
-            for attempt, record in attempts for path, blob in record['blobs'].items()]
+    retry_times = {name: filing_check_time(row) for name, row in checked_entries(text)}
+    site = []
+    for attempt, record in attempts:
+        for path, blob in record['blobs'].items():
+            retry_at = retry_times.get(Path(path).stem)
+            if retry_at and at < retry_at:
+                site.append(f'FILING DEFERRED SITE {attempt}: reconcile @{record["handle"]} receipt for '
+                            f'{path} (blob {blob}) at {retry_at:%Y-%m-%d %H:%M} UTC')
+            else:
+                site.append(f'SITE {attempt}: verify @{record["handle"]} receipt for {path} (blob {blob}). '
+                            f'With the submission ID, run site_submit.py --verify-attempt {attempt} SUBMISSION')
     return (site + unfiled_actions(text, pending_paths, site_post_cooldown(at), at=at)
             + staged_actions(text, pending_paths)
             + box_actions(text, at) + parked_actions(text) + unboxed_actions(text, recent_work()))

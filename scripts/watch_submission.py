@@ -24,6 +24,7 @@ Rules it follows (GOAL.md, LESSONS.md):
 """
 import argparse
 import datetime as dt
+from email.utils import parsedate_to_datetime
 import fcntl
 import hashlib
 import json
@@ -53,8 +54,17 @@ GITHUB_THROTTLE_SECONDS = 900
 
 def github_throttling(message):
     """Return a server-specified wait and whether the response indicates a throttle."""
-    headers = dict(re.findall(r'^([\w-]+):[ \t]*(\d+)[ \t]*\r?$', message.lower(), re.M))
+    headers = dict(re.findall(r'^([\w-]+):[ \t]*([0-9]+)[ \t]*\r?$', message.lower(), re.M))
     wait = int(headers.get('retry-after', 0))
+    retry_after = re.search(r'^retry-after:[ \t]*([^\r\n]+)', message, re.I | re.M)
+    if retry_after and not retry_after[1].strip().isdecimal():
+        try:
+            deadline = parsedate_to_datetime(retry_after[1].strip())
+            if deadline.tzinfo is None:
+                deadline = deadline.replace(tzinfo=dt.timezone.utc)
+            wait = max(wait, deadline.timestamp() - time.time())
+        except (ValueError, OverflowError):
+            pass
     if headers.get('x-ratelimit-remaining') == '0':
         wait = max(wait, int(headers.get('x-ratelimit-reset', 0)) - time.time())
     limited = bool(re.search(r'rate limit|abuse|HTTP(?:/\S+)? 429\b|too many pull requests|heavy server load',

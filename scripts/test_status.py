@@ -323,6 +323,16 @@ class Unfiled(unittest.TestCase):
                     status, 'pending_attempts', return_value=attempts), patch.object(
                     status, 'recent_work', return_value={}):
                 reconciliation, filing = status.plan_actions(NOON)
+                plan_path.write_text('## Checked, not filed\n\n'
+                                     '| `sample` | Next check at 2026-12-02 14:01 UTC. |\n'
+                                     '| `other` | x |\n')
+                immediate, deferred = status.separate_deferred(status.plan_actions(NOON))
+                self.assertEqual(immediate, [filing])
+                self.assertEqual(len(deferred), 1)
+                self.assertIn('reconcile @solver receipt for proofs/sample.lean', deferred[0])
+                self.assertIn('14:01 UTC', deferred[0])
+                self.assertEqual(status.plan_actions(NOON + dt.timedelta(minutes=1)),
+                                 [reconciliation, filing])
             self.assertIn('SITE attempt: verify @solver receipt for proofs/sample.lean', reconciliation)
             self.assertTrue(filing.startswith('FILE NOW other'))
 

@@ -1,5 +1,6 @@
 """No-network tests of the generic submission watcher's decisions."""
 import datetime as dt
+from email.utils import formatdate
 import json
 import subprocess
 import unittest
@@ -205,6 +206,21 @@ class SubmissionRecovery(unittest.TestCase):
         self.assertTrue(all('GET' in call.args[0] for call in watcher.run.call_args_list))
         self.assertTrue(log.read_text().startswith('prior run\n'))
         self.assertIn('Retry-After: 2400', log.read_text())
+
+    def test_gateway_retry_date_delays_reconciliation_and_shares_cooldown(self):
+        from watch_submission import GITHUB_THROTTLE, throttle_deadline
+        deadline = 1_002_400
+        found = json.dumps([dict(number=77, head=dict(sha='new'))])
+        watcher = self.creating([
+            (0, '[]'),
+            (1, f'HTTP/2 502\r\nRetry-After: {formatdate(deadline, usegmt=True)}\r\n\r\n'),
+            (0, found),
+        ])
+        self.assertEqual(watcher.create_pr('oma/proof', 'new', 'title', 'body.txt', attempts=1), 77)
+        self.sleep.assert_called_once_with(2400)
+        self.assertEqual(throttle_deadline(watcher.state.parent/GITHUB_THROTTLE), deadline)
+        methods = [args[args.index('--method') + 1] for (args,), _ in watcher.run.call_args_list]
+        self.assertEqual(methods, ['GET', 'POST', 'GET'])
 
     def test_throttle_during_early_reconciliation_sets_shared_cooldown(self):
         found = json.dumps([dict(number=77, head=dict(sha='new'))])
