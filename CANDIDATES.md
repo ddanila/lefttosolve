@@ -282,14 +282,13 @@ prerequisite with
 
 The same reduction isolates index 26 at prime 657,931 and index 28 at
 primes 9,349 and 362,903 after the small prime factors are excluded.
-The computed residues modulo the respective cubes are
-229,851,773,745,284,151, 353,635,778,846 and 20,402,745,161,402,280.
-Lean verifies that these three cube exclusions together with the
-index-24 exclusion suffice to raise the floor to 30. [BernoulliIndex26.lean](problems/a284760/BernoulliIndex26.lean)
-certifies the full residue at 657,931 and raises the global floor to 28.
-Generate its prerequisite with
-`generate_modular_sum.py 284800697849885491 19079996 657931 OUTPUT --block-size 4096 --blocks-per-module 1`.
-The two index-28 residues still need their combined exclusion proof.
+[BernoulliIndex26.lean](problems/a284760/BernoulliIndex26.lean) certifies
+the first residue and raises the global floor to 28.
+[BernoulliIndex28.lean](problems/a284760/BernoulliIndex28.lean) certifies
+the other two residues and raises the floor to 30. The verified cube
+residues are 229,851,773,745,284,151, 353,635,778,846 and
+20,402,745,161,402,280, respectively. Generate and compile the
+prerequisites listed in those modules before checking the wrappers.
 
 The checked carry identity transports square divisibility in both
 directions when the two exponents are nonzero modulo the prime.
