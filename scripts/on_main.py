@@ -24,6 +24,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 
 from status import queue_cooldown
 
@@ -41,23 +42,30 @@ def bounded_read(args, timeout=15):
     return result.stdout if result.returncode == 0 else None
 
 
-def gh_json(path):
-    data = bounded_read(['gh', 'api', path])
-    try:
-        return json.loads(data) if data is not None else None
-    except ValueError:
-        return None
+def gh_json(path, timeout=15, attempts=1, pause=10):
+    for attempt in range(attempts):
+        data = bounded_read(['gh', 'api', path], timeout)
+        try:
+            if data is not None:
+                return json.loads(data)
+        except ValueError:
+            pass
+        if attempt+1 < attempts:
+            time.sleep(pause)
+    return None
 
 
 def main_tree(folders=FOLDERS):
     """Read both folders at one verified upstream commit."""
-    head = gh_json(f'repos/{UPSTREAM}/git/ref/heads/main')
+    head = gh_json(f'repos/{UPSTREAM}/git/ref/heads/main', attempts=4)
     revision = head.get('object', {}).get('sha') if isinstance(head, dict) else None
     if not revision:
         return None
     tree = {}
     for folder in folders:
-        data = gh_json(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}')
+        # The proofs listing has over 40,000 entries and takes 10 to 40 seconds: on 2026-12-05 a 15-second single
+        # try deferred every audit for three hours. Four tries of 90 seconds still end within six minutes.
+        data = gh_json(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}', timeout=90, attempts=4)
         if not isinstance(data, dict) or data.get('truncated') or not isinstance(data.get('tree'), list):
             return None
         tree.update({f'{folder}/{item["path"]}': item['sha'] for item in data['tree']})
@@ -237,8 +245,12 @@ def main():
     if args.batch:
         # A site receipt has not held our place against a pull request (MO 292194, 2026-12-05), so receipted files
         # that main does not have yet also go out in one batch pull request.
-        free = [path for path, where in sorted(filed.items()) if 'receipt' in where and '#' not in where and path not in tree]
-        print(f'BATCH: {len(free)} receipted files are not on main and have no pull request of ours: '+' '.join(free))
+        record = ROOT/'BATCHED.md'
+        sent = set(re.findall(r'`((?:proofs|reductions)/[\w.\'-]+\.lean)`', record.read_text(encoding='utf-8'))) if record.is_file() else set()
+        free = [path for path, where in sorted(filed.items())
+                if 'receipt' in where and '#' not in where and path not in tree and path not in sent]
+        print(f'BATCH: {len(free)} receipted files are not on main and in no pull request or batch of ours. '
+              f'python3 scripts/send_batch.py shows which of them may go: '+' '.join(free))
     print(f'ON MAIN: compared {len(filed)} filed paths with upstream main; {len(lines)} need a change')
     sys.exit(3 if lines else 0)
 

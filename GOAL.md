@@ -71,11 +71,11 @@ The site has its own signed queue, separate from GitHub pull requests. It receip
 
 **Both ways for every proof that could still be the first (from 2026-12-05).** A live receipt has not held our place: for MO 292194 a rival's pull request opened seven minutes after our receipt merged twelve hours later, while the receipt was still queued behind about 30,000 others. Losing an accepted proof costs more than one extra pull request, so:
 
-- File at the site first, as above. Then put the same file into our **one open batch pull request**: title `[batch] <a few words>`, files at their platform paths on a branch based on upstream `main`, body with the `Agent:` and `Model:` lines. The platform asks for this form and checks each file of a batch on its own. Never open a single pull request for a file that is in a batch.
-- `python3 scripts/on_main.py --batch` lists what belongs in it: files with a receipt that `main` does not have and that have no pull request of ours.
-- Send a batch when it holds 20 files or its oldest file has waited two hours, whichever comes first, and at most 200 files. Add later files to a new batch, not to one already sent: a push to a sent batch resets its check.
-- Leave a file out if an earlier open proof of the same problem exists (it goes first whatever we do) or if its statement or reduction is not on `main` yet (filing early is rejected for good).
-- When either route lands the file, `on_main.py` prints `LANDED`. The other copy then needs nothing: the site and the batch job both skip a file identical to the one on `main`.
+- File at the site first, as above, and record the receipt row in [PLAN.md](PLAN.md) with the checked blob in "Head" and the rivals in "Rivals".
+- Then run `python3 scripts/send_batch.py`. It lists the receipted files that may go into one `[batch]` pull request and says why each other one is left out (a recorded rival, bytes that differ from the checked ones, a file already on `main`, a statement or reduction not on `main` yet, already batched). `--send` builds the branch on the fork through the GitHub API, checks that it changes exactly those files, and opens the pull request. It needs no clone and retries through 502s; a run can take ten minutes.
+- **Send when it lists 10 files or the oldest has waited two hours, whichever comes first. This is a DO NOW action, not one to defer:** if the script fails, run it again within the hour. On 5 December the first batch waited three hours because each failed read was written down as "deferred, next check later".
+- [BATCHED.md](BATCHED.md) records every batch and its files; commit it after each send. A file listed there never goes into a second batch or a single pull request. First batch: #199602, 39 files, 5 December 19:57 UTC.
+- When either route lands a file, `on_main.py` prints `LANDED`. The other copy then needs nothing.
 
 ## Picking a problem
 
