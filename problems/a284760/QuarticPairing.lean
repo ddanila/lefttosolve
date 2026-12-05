@@ -318,4 +318,313 @@ theorem rangeMoment_prime (p k : ℕ) [Fact p.Prime] (hk : k ≠ 0) :
     ← hmap, sum_map]
   simpa [e, ZMod.card] using FiniteField.sum_pow_units (ZMod p) k
 
+private theorem map_rangeMoment {R S : Type*} [CommRing R] [CommRing S]
+    (f : R →+* S) (n k : ℕ) : f (rangeMoment R n k) = rangeMoment S n k := by
+  simp [rangeMoment, map_sum]
+
+private theorem prime_dvd_rangeMoment (p k : ℕ) [Fact p.Prime] (hk : k ≠ 0)
+    (hdiv : ¬ p - 1 ∣ k) : (p : ℤ) ∣ rangeMoment ℤ p k := by
+  apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
+  change Int.castRingHom (ZMod p) (rangeMoment ℤ p k) = 0
+  rw [map_rangeMoment, rangeMoment_prime p k hk, if_neg hdiv]
+
+/-- One step in the lift from a complete residue block of length p^(a+1)
+to one of length p^(a+2), without restricting the parity of the exponent. -/
+theorem rangeMoment_primePow_step (p a k : ℕ) [Fact p.Prime]
+    (hp : 3 ≤ p) (hk : 2 ≤ k) :
+    (p : ℤ) ^ (a + 2) ∣
+      rangeMoment ℤ (p ^ (a + 2)) k - (p : ℤ) * rangeMoment ℤ (p ^ (a + 1)) k := by
+  let q := p ^ (a + 1)
+  let R := ZMod (p ^ (a + 2))
+  have hqprod : q * p = p ^ (a + 2) := (pow_succ p (a + 1)).symm
+  have hq2 : (q : R) ^ 2 = 0 := by
+    change (↑(p ^ (a + 1)) : ZMod (p ^ (a + 2))) ^ 2 = 0
+    rw [← Nat.cast_pow, ZMod.natCast_eq_zero_iff, ← pow_mul]
+    exact pow_dvd_pow p (by omega)
+  have hq3 : (q : R) ^ 3 = 0 := by rw [pow_succ _ 2, hq2, zero_mul]
+  have hlin : (p : ℤ) ∣ rangeMoment ℤ p 1 :=
+    prime_dvd_rangeMoment p 1 (by decide) (fun h => by
+      have hh := Nat.le_of_dvd Nat.zero_lt_one h
+      omega)
+  obtain ⟨z, hz⟩ := hlin
+  have hlinzero : (q : R) * rangeMoment R p 1 = 0 := by
+    have hc := congrArg (Int.castRingHom R) hz
+    simp only [map_rangeMoment, map_mul, map_natCast] at hc
+    rw [hc, ← mul_assoc, ← Nat.cast_mul, hqprod]
+    change (↑(p ^ (a + 2)) : ZMod (p ^ (a + 2))) * _ = 0
+    rw [ZMod.natCast_self, zero_mul]
+  have hstep := scaled_rangeMoment_blocks q p k (1 : R) hk (by simpa using hq3)
+  simp only [one_mul, hq2, mul_zero, zero_mul, add_zero, hqprod] at hstep
+  have hstep' : rangeMoment R (p ^ (a + 2)) k =
+      (p : R) * rangeMoment R (p ^ (a + 1)) k := by
+    change rangeMoment R (p ^ (a + 2)) k = (p : R) * rangeMoment R q k
+    linear_combination hstep + (k : R) * rangeMoment R q (k - 1) * hlinzero
+  rw [← Nat.cast_pow]
+  apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
+  change Int.castRingHom R _ = 0
+  simp only [map_sub, map_mul, map_rangeMoment, map_natCast, sub_eq_zero]
+  exact hstep'
+
+/-- A complete moment modulo a prime power is the prime moment times
+the number of lifts, at the same precision as that prime power. -/
+theorem rangeMoment_primePow_congr (p a k : ℕ) [Fact p.Prime]
+    (hp : 3 ≤ p) (hk : 2 ≤ k) :
+    (p : ℤ) ^ (a + 1) ∣
+      rangeMoment ℤ (p ^ (a + 1)) k - (p : ℤ) ^ a * rangeMoment ℤ p k := by
+  induction a with
+  | zero => simp
+  | succ a ih =>
+    have hstep := rangeMoment_primePow_step p a k hp hk
+    have hmul := mul_dvd_mul_left (p : ℤ) ih
+    rw [← pow_succ'] at hmul
+    convert dvd_add hstep hmul using 1 <;> first | rfl | rw [pow_succ']; ring
+
+/-- The nonexceptional moments vanish modulo the full prime power. -/
+theorem primePow_dvd_rangeMoment (p a k : ℕ) [Fact p.Prime]
+    (hp : 3 ≤ p) (hk : 2 ≤ k) (hdiv : ¬ p - 1 ∣ k) :
+    (p : ℤ) ^ (a + 1) ∣ rangeMoment ℤ (p ^ (a + 1)) k := by
+  have hbase := prime_dvd_rangeMoment p k (by omega) hdiv
+  have hmul := mul_dvd_mul_left ((p : ℤ) ^ a) hbase
+  rw [← pow_succ] at hmul
+  have hh := dvd_add (rangeMoment_primePow_congr p a k hp hk) hmul
+  rwa [sub_add_cancel] at hh
+
+/-- Away from the exceptional lower exponents, the local criterion
+requires only the upper even moment, at precision q^3 for q = p^(a+1). -/
+theorem local_quartic_dvd_iff_upper_moment (p a t k : ℕ) [Fact p.Prime]
+    (hp : 3 ≤ p) (ht : 0 < t) (hk : 5 ≤ k) (ho : Odd k)
+    (h24 : Nat.Coprime 24 p) (htp : t.Coprime p)
+    (hkp : (2 * k).Coprime p) (hexp : ¬ p - 1 ∣ k - 3) :
+    let q := p ^ (a + 1)
+    q ^ 4 ∣ (∑ i ∈ Ico 1 (q * t), i ^ k) ↔
+      (q : ℤ) ^ 3 ∣ rangeMoment ℤ q (k - 1) := by
+  let q := p ^ (a + 1)
+  change q ^ 4 ∣ _ ↔ _
+  have hq : 0 < q := pow_pos (by omega) _
+  rw [local_quartic_dvd_iff q t k hq ht hk ho (h24.pow_right _) (htp.pow_right _)]
+  have hd : (q : ℤ) ∣ rangeMoment ℤ q (k - 3) := by
+    simpa only [q, Nat.cast_pow] using
+      primePow_dvd_rangeMoment p a (k - 3) hp (by omega) hexp
+  have hc : (q : ℤ) ^ 3 ∣
+      (k.choose 3 : ℤ) * ((t : ℤ) ^ 2 - 2) * (q : ℤ) ^ 2 * rangeMoment ℤ q (k - 3) := by
+    obtain ⟨z, hz⟩ := hd
+    refine ⟨(k.choose 3 : ℤ) * ((t : ℤ) ^ 2 - 2) * z, ?_⟩
+    rw [hz]
+    ring
+  unfold localEvenBracket
+  rw [Int.dvd_add_left hc]
+  simp only [← Nat.cast_pow, ← ZMod.intCast_zmod_eq_zero_iff_dvd]
+  let R := ZMod (q ^ 3)
+  change Int.castRingHom R (2 * (k : ℤ) * rangeMoment ℤ q (k - 1)) = 0 ↔
+    Int.castRingHom R (rangeMoment ℤ q (k - 1)) = 0
+  simp only [map_mul, map_natCast, map_ofNat, map_rangeMoment]
+  have hu : IsUnit (↑(2 * k : ℕ) : R) :=
+    (ZMod.isUnit_iff_coprime _ _).mpr ((hkp.pow_right (a + 1)).pow_right 3)
+  rw [Nat.cast_mul, Nat.cast_ofNat] at hu
+  exact ⟨fun h => hu.mul_left_cancel (h.trans (mul_zero _).symm), fun h => by rw [h, mul_zero]⟩
+
+/-- The linear pairing formula for a positive odd exponent, in any
+coefficient ring where the square of the block length vanishes. -/
+theorem odd_rangeMoment_linear {R : Type*} [CommRing R] (q k : ℕ)
+    (hqpos : 0 < q) (hk : 3 ≤ k) (ho : Odd k) (hq : (q : R) ^ 2 = 0) :
+    2 * rangeMoment R q k = (k : R) * (q : R) * rangeMoment R q (k - 1) := by
+  obtain ⟨j, hj⟩ := ho
+  have he : Even (k - 1) := ⟨j, by omega⟩
+  have ho : Odd k := ⟨j, hj⟩
+  have hterm (x : R) : x ^ k + ((q : R) - x) ^ k =
+      (k : R) * (q : R) * x ^ (k - 1) := by
+    rw [sub_eq_add_neg, ← one_mul (((q : R) + -x) ^ k)]
+    rw [mul_add_pow_truncated _ _ 1 (l := 2) (by omega) (by simpa)]
+    simp only [sum_range_succ, range_zero, sum_empty, pow_zero, pow_one, Nat.sub_zero,
+      Nat.choose_zero_right, Nat.choose_one_right, Nat.cast_one, one_mul, mul_one, zero_add,
+      ho.neg_pow, he.neg_pow]
+    ring
+  rw [← powerSum_eq_rangeMoment hqpos (by omega : k ≠ 0),
+    ← powerSum_eq_rangeMoment hqpos (by omega : k - 1 ≠ 0)]
+  have hs := sum_congr (s₁ := Ico 1 q) rfl (fun i _ => hterm (i : R))
+  simp only [sum_add_distrib, ← mul_sum, sum_reflected] at hs
+  unfold powerSum
+  linear_combination hs
+
+/-- A nonexceptional lower even moment forces one additional factor
+of the block length in the odd moment. -/
+theorem square_dvd_odd_rangeMoment (q k : ℕ) (hq : 0 < q)
+    (hqodd : Odd q) (hk : 3 ≤ k) (hodd : Odd k)
+    (he : (q : ℤ) ∣ rangeMoment ℤ q (k - 1)) :
+    (q : ℤ) ^ 2 ∣ rangeMoment ℤ q k := by
+  let R := ZMod (q ^ 2)
+  have hz : (q : R) ^ 2 = 0 := by
+    change (q : ZMod (q ^ 2)) ^ 2 = 0
+    rw [← Nat.cast_pow, ZMod.natCast_eq_zero_iff]
+  obtain ⟨z, hz'⟩ := he
+  have heq := congrArg (Int.castRingHom R) hz'
+  simp only [map_rangeMoment, map_mul, map_natCast] at heq
+  have hpair := odd_rangeMoment_linear (R := R) q k hq hk hodd hz
+  have hmul : 2 * rangeMoment R q k = 0 := by
+    rw [hpair, heq]
+    linear_combination (k : R) * (z : R) * hz
+  have hu : IsUnit (2 : R) :=
+    (ZMod.isUnit_iff_coprime 2 _).mpr (hqodd.coprime_two_left.pow_right 2)
+  rw [← Nat.cast_pow]
+  apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
+  change Int.castRingHom R (rangeMoment ℤ q k) = 0
+  rw [map_rangeMoment]
+  exact hu.mul_left_cancel (hmul.trans (mul_zero _).symm)
+
+private theorem rangeMoment_blocks_cubic {R : Type*} [CommRing R] (q t k : ℕ)
+    (hk : 3 ≤ k) (hq : (q : R) ^ 4 = 0) :
+    rangeMoment R (q * t) k =
+      (t : R) * rangeMoment R q k +
+      (k : R) * (q : R) * rangeMoment R t 1 * rangeMoment R q (k - 1) +
+      (k.choose 2 : R) * (q : R) ^ 2 * rangeMoment R t 2 * rangeMoment R q (k - 2) +
+      (k.choose 3 : R) * (q : R) ^ 3 * rangeMoment R t 3 * rangeMoment R q (k - 3) := by
+  unfold rangeMoment
+  rw [sum_range_blocks]
+  have hterm (j i : ℕ) : (((j * q + i : ℕ) : R)) ^ k =
+      (i : R) ^ k + (k : R) * (q : R) * (j : R) * (i : R) ^ (k - 1) +
+        (k.choose 2 : R) * (q : R) ^ 2 * (j : R) ^ 2 * (i : R) ^ (k - 2) +
+        (k.choose 3 : R) * (q : R) ^ 3 * (j : R) ^ 3 * (i : R) ^ (k - 3) := by
+    have hz : ((j : R) * (q : R)) ^ 4 = 0 := by rw [mul_pow, hq, mul_zero]
+    rw [Nat.cast_add, Nat.cast_mul, ← one_mul (((j : R) * (q : R) + (i : R)) ^ k)]
+    rw [mul_add_pow_truncated _ _ 1 (l := 4) (by omega) (by simpa)]
+    simp only [sum_range_succ, range_zero, sum_empty, pow_zero, pow_one, Nat.sub_zero,
+      Nat.choose_zero_right, Nat.choose_one_right, Nat.cast_one, one_mul, mul_one, zero_add]
+    ring
+  simp only [hterm, sum_add_distrib, ← mul_sum, ← sum_mul, pow_one, sum_const,
+    card_range, nsmul_eq_mul]
+
+/-- The nonexceptional lower moment makes the lift of an even moment
+accurate to two extra p-adic digits. -/
+theorem rangeMoment_primePow_step_sharp (p a k : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hk : 4 ≤ k) (he : Even k) (hexp : ¬ p - 1 ∣ k - 2) :
+    (p : ℤ) ^ (a + 4) ∣
+      rangeMoment ℤ (p ^ (a + 2)) k - (p : ℤ) * rangeMoment ℤ (p ^ (a + 1)) k := by
+  let q := p ^ (a + 1)
+  let R := ZMod (p ^ (a + 4))
+  have hqprod : q * p = p ^ (a + 2) := (pow_succ p (a + 1)).symm
+  have hq : 0 < q := pow_pos (by omega) _
+  have hqodd : Odd q := ((Fact.out : p.Prime).odd_of_ne_two (by omega)).pow
+  have hq4 : (q : R) ^ 4 = 0 := by
+    change (↑(p ^ (a + 1)) : ZMod (p ^ (a + 4))) ^ 4 = 0
+    rw [← Nat.cast_pow, ZMod.natCast_eq_zero_iff, ← pow_mul]
+    exact pow_dvd_pow p (by omega)
+  have hlower : (q : ℤ) ∣ rangeMoment ℤ q (k - 2) := by
+    simpa only [q, Nat.cast_pow] using
+      primePow_dvd_rangeMoment p a (k - 2) (by omega) (by omega) hexp
+  have hodd : Odd (k - 1) := by
+    obtain ⟨j, hj⟩ := he
+    exact ⟨j - 1, by omega⟩
+  have hmid : (q : ℤ) ^ 2 ∣ rangeMoment ℤ q (k - 1) :=
+    square_dvd_odd_rangeMoment q (k - 1) hq hqodd (by omega) hodd
+      (by rwa [show k - 1 - 1 = k - 2 by omega])
+  have hind (i : ℕ) (hi : 0 < i) (hi' : i ≤ 3) : (p : ℤ) ∣ rangeMoment ℤ p i :=
+    prime_dvd_rangeMoment p i hi.ne' (fun h => by
+      have hh := Nat.le_of_dvd hi h
+      omega)
+  have hn : (↑(p ^ (a + 4)) : ℤ) ∣ (p : ℤ) * (q : ℤ) ^ 3 := by
+    simp only [q, Nat.cast_pow, ← pow_mul, ← pow_succ']
+    exact pow_dvd_pow (p : ℤ) (by omega)
+  have vanish (x : ℤ) (hx : (p : ℤ) * (q : ℤ) ^ 3 ∣ x) : Int.castRingHom R x = 0 :=
+    (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr (hn.trans hx)
+  have h1 := vanish ((k : ℤ) * (q : ℤ) * rangeMoment ℤ p 1 * rangeMoment ℤ q (k - 1)) (by
+    obtain ⟨u, hu⟩ := hind 1 (by decide) (by decide)
+    obtain ⟨v, hv⟩ := hmid
+    refine ⟨(k : ℤ) * u * v, ?_⟩
+    rw [hu, hv]
+    ring)
+  have h2 := vanish ((k.choose 2 : ℤ) * (q : ℤ) ^ 2 *
+      rangeMoment ℤ p 2 * rangeMoment ℤ q (k - 2)) (by
+    obtain ⟨u, hu⟩ := hind 2 (by decide) (by decide)
+    obtain ⟨v, hv⟩ := hlower
+    refine ⟨(k.choose 2 : ℤ) * u * v, ?_⟩
+    rw [hu, hv]
+    ring)
+  have h3 := vanish ((k.choose 3 : ℤ) * (q : ℤ) ^ 3 *
+      rangeMoment ℤ p 3 * rangeMoment ℤ q (k - 3)) (by
+    obtain ⟨u, hu⟩ := hind 3 (by decide) (by decide)
+    refine ⟨(k.choose 3 : ℤ) * u * rangeMoment ℤ q (k - 3), ?_⟩
+    rw [hu]
+    ring)
+  simp only [map_mul, map_pow, map_natCast, map_rangeMoment] at h1 h2 h3
+  have hstep := rangeMoment_blocks_cubic q p k (by omega) hq4
+  rw [h1, h2, h3, add_zero, add_zero, add_zero, hqprod] at hstep
+  rw [← Nat.cast_pow]
+  apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
+  change Int.castRingHom R _ = 0
+  simp only [map_sub, map_mul, map_rangeMoment, map_natCast, sub_eq_zero]
+  exact hstep
+
+theorem rangeMoment_primePow_congr_sharp (p a k : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hk : 4 ≤ k) (he : Even k) (hexp : ¬ p - 1 ∣ k - 2) :
+    (p : ℤ) ^ (a + 3) ∣
+      rangeMoment ℤ (p ^ (a + 1)) k - (p : ℤ) ^ a * rangeMoment ℤ p k := by
+  induction a with
+  | zero => simp
+  | succ a ih =>
+    have hstep := rangeMoment_primePow_step_sharp p a k hp hk he hexp
+    have hmul := mul_dvd_mul_left (p : ℤ) ih
+    rw [← pow_succ'] at hmul
+    convert dvd_add hstep hmul using 1 <;> first | rfl | rw [pow_succ']; ring
+
+/-- At every prime-power factor in the nonexceptional case, quartic
+divisibility forces the prime moment itself to vanish modulo p^3. -/
+theorem prime_cube_dvd_of_local_quartic (p a t k : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (ht : 0 < t) (hk : 5 ≤ k) (ho : Odd k)
+    (h24 : Nat.Coprime 24 p) (htp : t.Coprime p)
+    (hkp : (2 * k).Coprime p) (hexp : ¬ p - 1 ∣ k - 3)
+    (hd : (p ^ (a + 1)) ^ 4 ∣ (∑ i ∈ Ico 1 (p ^ (a + 1) * t), i ^ k)) :
+    (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (k - 1) := by
+  have hlocal := (local_quartic_dvd_iff_upper_moment p a t k (by omega) ht hk ho
+    h24 htp hkp hexp).mp hd
+  rw [Nat.cast_pow, ← pow_mul] at hlocal
+  have hprec : (p : ℤ) ^ (a + 3) ∣ rangeMoment ℤ (p ^ (a + 1)) (k - 1) :=
+    (pow_dvd_pow (p : ℤ) (by omega : a + 3 ≤ (a + 1) * 3)).trans hlocal
+  have he : Even (k - 1) := by
+    obtain ⟨j, hj⟩ := ho
+    exact ⟨j, by omega⟩
+  have hsharp := rangeMoment_primePow_congr_sharp p a (k - 1) hp (by omega) he
+    (by rwa [show k - 1 - 2 = k - 3 by omega])
+  have hmul := dvd_sub hprec hsharp
+  rw [sub_sub_cancel, pow_add, mul_dvd_mul_iff_left (pow_ne_zero _ (by positivity : (p : ℤ) ≠ 0))]
+    at hmul
+  exact hmul
+
+/-- A284760's original vanishing premise implies the prime-cube test
+at each exact prime-power factor with a nonexceptional lower exponent. -/
+theorem prime_cube_dvd_of_quartic_zero (n p a t : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (ht : 0 < t)
+    (hfactor : n = p ^ (a + 1) * t) (htp : t.Coprime p)
+    (hexp : ¬ p - 1 ∣ n - 5)
+    (hd : n ^ 4 ∣ (∑ i ∈ Ico 1 n, i ^ (n - 2))) :
+    (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (n - 3) := by
+  let q := p ^ (a + 1)
+  have hqn : q ∣ n := ⟨t, hfactor⟩
+  have hpq : p ∣ q := by simp [q, pow_succ]
+  have hpn : p ∣ n := hpq.trans hqn
+  have hprime : p.Prime := Fact.out
+  have hp2 : ¬ p ∣ 2 := fun h => by have := Nat.le_of_dvd (by decide : 0 < 2) h; omega
+  have hp3 : ¬ p ∣ 3 := fun h => by have := Nat.le_of_dvd (by decide : 0 < 3) h; omega
+  have h24 : Nat.Coprime 24 p := (hprime.coprime_iff_not_dvd.mpr (by
+    intro h
+    change p ∣ 2 ^ 3 * 3 at h
+    rcases hprime.dvd_mul.mp h with h | h
+    · exact hp2 (hprime.dvd_of_dvd_pow h)
+    · exact hp3 h)).symm
+  have hkp : (2 * (n - 2)).Coprime p := (hprime.coprime_iff_not_dvd.mpr (by
+    intro h
+    rcases hprime.dvd_mul.mp h with h | h
+    · exact hp2 h
+    · apply hp2
+      have hh := Nat.dvd_sub hpn h
+      rwa [show n - (n - 2) = 2 by omega] at hh)).symm
+  have hodd : Odd (n - 2) := by
+    obtain ⟨j, hj⟩ := ho
+    exact ⟨j - 1, by omega⟩
+  have hlocal : q ^ 4 ∣ (∑ i ∈ Ico 1 (q * t), i ^ (n - 2)) := by
+    rw [← hfactor]
+    exact (pow_dvd_pow_of_dvd hqn 4).trans hd
+  have hres := prime_cube_dvd_of_local_quartic p a t (n - 2) hp ht (by omega)
+    hodd h24 htp hkp (by rwa [show n - 2 - 3 = n - 5 by omega]) hlocal
+  rwa [show n - 2 - 1 = n - 3 by omega] at hres
+
 end OMA.A284760
