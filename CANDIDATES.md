@@ -335,6 +335,12 @@ identifies the pair index, and the odd modulus distinguishes the two
 signs. It also checks that the scan exponents cover the odd admissible
 classes modulo p(p−1), with class 1 wrapping to the final row, and
 that this period preserves the moment modulo p².
+[PackedProduct.lean](problems/a284760/PackedProduct.lean) certifies that
+one natural-number multiplication of packed residue vectors gives the
+polynomial coefficients modulo p². For digit k the base must exceed
+`(k+1)(p²−1)²`, so lower convolution coefficients cannot carry into
+that digit. A six-coefficient example reduced in the kernel and a
+10,000-entry executable sample agreed with direct convolution.
 Direct modular sums at the shortlisted exponents verify the next digit. This independent method
 reproduced the sole survivor p = 6263 through 10,000 and checked the
 mod-p² shortlist of 631 exponent classes. Extending to 15,000 checked
