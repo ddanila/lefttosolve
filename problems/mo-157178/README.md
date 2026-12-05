@@ -200,3 +200,12 @@ and `isMIntegralCurveAt_eventuallyEq_of_contMDiffAt_boundaryless`
 in `Geometry/Manifold/IntegralCurve/ExistUnique.lean`. The manifold
 chain rules, mixed commutator derivative, and Casimir calculation
 remain Lean work.
+
+## Checked Lean groundwork
+
+[Adjoint.lean](Adjoint.lean) checks the identity, multiplication and
+inverse composition laws for the exact registered `adjoint`. It
+imports the pinned statement compiled as `OMAStatements.S_mo_157178`,
+as in a checker workspace. The three proofs passed Lean 4.33.1 with
+the pinned Mathlib under `scripts/capped.sh`. Their axiom lists contain
+only `propext`, `Classical.choice` and `Quot.sound`.

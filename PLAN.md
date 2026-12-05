@@ -176,8 +176,10 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
+- MO 157178 — Started 2026-12-05 04:27 UTC. Time box ends 2026-12-06 04:27 UTC. The identity, multiplication and inverse laws passed Lean against the exact declaration. Next test smooth dependence using the identity chart. The Casimir and Haar steps have a written route.
+
 - Offline action: Screen MO 157178 using the pinned statement and the Casimir proof. Check whether the exact adjoint can be packaged as a smooth finite-dimensional representation using derivatives in the identity chart. The coordinate commutator formula and orthonormal Casimir expansion are recorded.
-- Offline inputs: `problems/mo-157178/sources/statement.lean`, `problems/mo-157178/README.md`, `CANDIDATES.md`
+- Offline inputs: `problems/mo-157178/sources/statement.lean`, `problems/mo-157178/README.md`, `problems/mo-157178/Adjoint.lean`, `CANDIDATES.md`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first runnable action. If none are runnable, it reports missing inputs for the first action.
 
