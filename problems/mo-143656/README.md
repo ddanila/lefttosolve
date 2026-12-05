@@ -5601,3 +5601,89 @@ for all 5,845 sampled completions. For each configuration, 35
 completions were generated at each admissible label count from
 four to nine per coordinate. This covers the sampled incidences;
 the arbitrary-incidence question remains open.
+
+#### Small cut witnesses when the shared cost is four
+
+For a fixed pair choice of shared cost four, put the ports of
+first-only labels on the second side and the ports of second-only
+labels on the first. Merge all shared labels into one residual
+vertex with four incident ports, retaining parallel incidences.
+The residual constraints on the first side are:
+
+- At a core with \(a\) ports already assigned to the second side
+  and \(b\) to the first, take exactly \(3-b\) residual ports.
+  Reject immediately if either \(a\) or \(b\) exceeds three.
+- At an unmarked degree-four label, take between one and three
+  ports. At the shared vertex, take exactly two.
+- Other labels impose no quota.
+
+There is an exact cut test using only subsets of the constrained
+vertices (the unmarked degree-four labels and the shared vertex).
+For either side, take any such subset \(X\). Its demand is
+\(|X|\) plus one if it includes the shared vertex. Write \(k_u\)
+for the number of residual ports from core \(u\) into \(X\), and
+\(r_u\) for the residual quota of that side at that core. The cut
+condition is that the demand is at most \(\sum_u\min(r_u,k_u)\).
+To see sufficiency, use a flow from cores to residual vertices,
+with exact core supplies \(r_u\) and an interval on each label
+output. A cut with a label subset \(X\) on the demand side gives
+the stated lower-quota inequality. Cuts for upper quotas give
+the same inequality for the complementary assignment, since its
+lower quota at a label is the degree minus the upper quota.
+Equivalently, for a lower-quota cut, each core can contribute
+at most its supply or its number of unit arcs into \(X\),
+whichever is smaller. An unconstrained vertex contributes no
+lower demand on either side, so deleting it from \(X\) can only
+make the test harder.
+
+The subset size that needs testing is bounded independently of
+the number of cores. On the first side, let
+\(D=\sum_u\max(0,b_u-a_u)\). Since \(k_u\le 6-a_u-b_u\),
+\[
+2\min(3-b_u,k_u)\ \ge\ k_u-\max(0,b_u-a_u).
+\]
+Every constrained vertex has exactly four residual ports, so
+the cut capacity is at least \(2|X|-D/2\). The cut is automatic
+if \(|X|\ge D/2\) without the shared vertex, and if
+\(|X|\ge 1+D/2\) with it. For the second side exchange \(a\)
+and \(b\). Each color uses six labels and shares at least two
+of them, because a shared label contributes at most two ports
+and the shared cost is four. Thus each side has at most twelve
+forced ports and \(D\le12\). It suffices to check sets of size
+at most five without the shared vertex, or at most six with it.
+This localizes failure of a fixed pair choice; choosing a pair
+for which all the cuts pass remains open.
+
+The test can be restricted further. Join two constrained vertices
+when they have residual ports at a common core. The cut demand
+and capacity add over the connected components of a chosen set,
+so a violation has a connected witness. It must touch a core
+with positive imbalance for the side being tested. Otherwise
+the same estimate gives twice the subset size, enough even
+with the extra shared demand. There are at most twelve such
+cores per side, and the graph on constrained vertices has
+maximum degree at most twenty. Consequently, for a fixed pair
+choice, all potential cut witnesses can be found by growing
+connected sets of at most six vertices from the constrained
+neighbors of those cores. The radius is bounded even when the
+unmarked incidence graph is arbitrarily large.
+
+One neighborhood works for all cost-four pair choices of a fixed
+outside pattern. Start at every core touching a label that occurs
+outside, and explore through degree-four labels and cores. There
+are at most 72 root cores, since each coordinate has at most
+\(4\cdot8-8=24\) ports at its outside labels. Any walk through
+the merged shared vertex can instead restart at a root core,
+since all its ports belong to outside labels. Therefore the
+connected witnesses above can be read from six rounds of adding
+incident degree-four labels and all their incident cores,
+together with the root cores' complete outside-label incidences.
+Core quotas use just the forced counts, which are already
+determined at the roots and vanish at all other cores. This
+gives a common bounded neighborhood for the simultaneous pair
+test on the 28 patterns of minimum shared cost four.
+
+On 11,960 cost-four pair choices from sampled regular completions
+of the 28 patterns, the bounded cut test agreed with the original
+flow in every case. The flow accepted 11,822 choices and rejected
+138.
