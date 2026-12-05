@@ -165,3 +165,25 @@ identifies the simplex with a compact convex region in that Euclidean
 space. Interior points satisfy all inequalities strictly, so the simplex
 boundary maps to the region's frontier. Gauge rescaling sends this frontier
 to the unit sphere. The arbitrary-universe comparison remains.
+
+
+[Universe.lean](Universe.lean) checks that the coefficient-ring comparison
+commutes with simplex operators and that the geometric realization
+commutes with degreewise lifting. The latter follows from the equivalence
+of simplex indexing categories and preservation of colimits by the
+topological universe lift. [Solution.lean](Solution.lean) composes the
+comparisons for the exact arbitrary-universe statement.
+
+The [single-file submission](../../proofs/mo-393635.lean) concatenates
+Simplex, Prism, ChainRealization, RealizedPrism, Sphere, BoundarySphere,
+Universe and Solution with local imports removed, uses the pinned
+statement import, and adds the platform's `OMA.solution` declaration.
+The unmodified upstream lint and checker accepted Git blob
+`5774a213f90323e4df3254a5f1af9dab6f2f0097` with SHA-256
+`eae5ccc5e7a6147ddc58a8afcffd1604473ae4c8e2baa80c8b440e0105e2626e`.
+The axiom audit reported propext, Classical.choice and Quot.sound.
+At upstream `124813dc976fc2c3767be7a02dccbcd3c0361f90` the statement
+and checker inputs matched and the proof path was absent. The refreshed
+competition reads showed only the original statement PR and no pending
+proof receipt. The submitted bytes match [receipt 36379](https://lefttosolve.com/r/36379),
+which is queued.
