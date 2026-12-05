@@ -205,4 +205,52 @@ theorem zeroDigitRows_join (q base start n m index packed : ℕ)
   rw [zeroDigitRows_add, Nat.div_div_eq_div_mul, ← pow_add, Nat.add_assoc index, hl, hh,
     ← Nat.add_assoc index, List.range'_append_1]
 
+/-- Join certificates with explicit endpoints so elaboration does not have
+to normalize a packed value while comparing the two window types. -/
+theorem packedDigitsBounded_join_at (q base start n m stop count value : ℕ)
+    (hs : start + n = stop) (hc : n + m = count)
+    (hl : packedDigitsBounded q base n (value / base ^ start) = true)
+    (hh : packedDigitsBounded q base m (value / base ^ stop) = true) :
+    packedDigitsBounded q base count (value / base ^ start) = true := by
+  subst stop
+  subst count
+  exact packedDigitsBounded_join q base start n m value hl hh
+
+theorem packedFactorialSteps_join_at (q base start n m stop count multiplier value : ℕ)
+    (hs : start + n = stop) (hc : n + m = count)
+    (hl : packedFactorialSteps q base n (multiplier + start) (value / base ^ start) = true)
+    (hh : packedFactorialSteps q base m (multiplier + stop) (value / base ^ stop) = true) :
+    packedFactorialSteps q base count (multiplier + start) (value / base ^ start) = true := by
+  subst stop
+  subst count
+  exact packedFactorialSteps_join q base start n m multiplier value hl hh
+
+theorem zeroDigitRows_join_at (q base start n m stop count index packed : ℕ)
+    (hs : start + n = stop) (hc : n + m = count)
+    (hl : zeroDigitRows q base n (index + start) (packed / base ^ start) =
+      List.range' (index + start) n)
+    (hh : zeroDigitRows q base m (index + stop) (packed / base ^ stop) =
+      List.range' (index + stop) m) :
+    zeroDigitRows q base count (index + start) (packed / base ^ start) =
+      List.range' (index + start) count := by
+  subst stop
+  subst count
+  exact zeroDigitRows_join q base start n m index packed hl hh
+
+
+theorem packedDigitsBounded_at_zero (q base count value : ℕ)
+    (h : packedDigitsBounded q base count (value / base ^ 0) = true) :
+    packedDigitsBounded q base count value = true := by
+  simpa only [pow_zero, Nat.div_one] using h
+
+theorem packedFactorialSteps_at_zero (q base count value : ℕ)
+    (h : packedFactorialSteps q base count (2 + 0) (value / base ^ 0) = true) :
+    packedFactorialSteps q base count 2 value = true := by
+  simpa only [pow_zero, Nat.div_one, Nat.add_zero] using h
+
+theorem zeroDigitRows_at_zero (q base count value : ℕ)
+    (h : zeroDigitRows q base count (1 + 0) (value / base ^ 0) = List.range' (1 + 0) count) :
+    zeroDigitRows q base count 1 value = List.range' 1 count := by
+  simpa only [pow_zero, Nat.div_one, Nat.add_zero] using h
+
 end OMA.A284760

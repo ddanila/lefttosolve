@@ -288,8 +288,8 @@ checks the candidate list and excludes odd composite multiples of
 `python3 problems/a284760/generate_bernoulli_certificate.py PRIME 6260 OUTPUT`
 with python-flint for each imported certificate and compile the
 printed modules in order. [Factor6263TwoMillion.lean](problems/a284760/Factor6263TwoMillion.lean)
-checks the next 29 prime cofactors using the same generator and
-extends the exclusion to 6263·2013391 = 12,609,867,833.
+checks the next 32 prime cofactors using the same generator and
+extends the exclusion to 6263·2107321 = 13,198,151,423.
 
 A segmented extension applied the same exact sieve to (10¹², 2·10¹²].
 It tested 11,900,242 primes in the required class, with no additional
@@ -355,7 +355,8 @@ at 75011, 77509 and 79999.
 
 The 80,001–85,000 extension checked another 440 primes and
 18,141,816 exponent classes. Of 227 square survivors, 224 were
-compatible with 6263. None passed the cube test.
+compatible with 6263. None passed the cube test. Direct modular sums
+agreed for 80021, 82507 and 84991.
 
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
@@ -546,7 +547,11 @@ At p=20011 the Bernoulli vector has one candidate, index 8452.
 The combined cube check initially exceeded memory. Its cube residue
 5,923,310,269,832 and final exclusion instead passed using
 `--cube-block-size 2048`. The generator also supports `--block-size`
-to split the input digit checks and product scan.
+to split the input digit checks and product scan. At p=40009, the
+complete degree-40006 prime-factor exclusion passed with
+`--block-size 4096 --cube-block-size 4096 --limb-bits 4096`. The peak
+per-module memory was about 3.1 GiB. Lean combined the verified
+blocks using their explicit endpoints and found no candidate index.
 
 Direct modular sums at the shortlisted exponents verify the next digit. This independent method
 reproduced the sole survivor p = 6263 through 10,000 and checked the

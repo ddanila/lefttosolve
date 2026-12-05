@@ -13,6 +13,31 @@ def bernoulliCandidateRows (p base coefficients : ℕ) : List ℕ :=
   (zeroDigitRows p base (p - 2) 0 coefficients).filter
     (fun r => decide (2 ≤ r ∧ r % 2 = 0))
 
+/-- Read just the digits of one candidate window. -/
+def bernoulliCandidateWindow (p base start count coefficients : ℕ) : List ℕ :=
+  (zeroDigitRows p base count start
+    (coefficients / base ^ start % base ^ count)).filter (fun r => decide (2 ≤ r ∧ r % 2 = 0))
+
+theorem bernoulliCandidateWindow_add (p base start n m coefficients : ℕ) :
+    bernoulliCandidateWindow p base start (n + m) coefficients =
+      bernoulliCandidateWindow p base start n coefficients ++
+        bernoulliCandidateWindow p base (start + n) m coefficients := by
+  simp only [bernoulliCandidateWindow, zeroDigitRows_mod_pow, zeroDigitRows_add,
+    Nat.div_div_eq_div_mul, ← pow_add, List.filter_append]
+
+theorem bernoulliCandidateWindow_join (p base start n m coefficients : ℕ)
+    (low high : List ℕ)
+    (hl : bernoulliCandidateWindow p base start n coefficients = low)
+    (hh : bernoulliCandidateWindow p base (start + n) m coefficients = high) :
+    bernoulliCandidateWindow p base start (n + m) coefficients = low ++ high := by
+  rw [bernoulliCandidateWindow_add, hl, hh]
+
+theorem bernoulliCandidateWindow_at_zero (p base coefficients : ℕ) :
+    bernoulliCandidateWindow p base 0 (p - 2) coefficients =
+      bernoulliCandidateRows p base coefficients := by
+  simp only [bernoulliCandidateWindow, bernoulliCandidateRows, pow_zero, Nat.div_one,
+    zeroDigitRows_mod_pow]
+
 def bernoulliCubeRowCheck (p r : ℕ) : Bool :=
   decide ((∑ i ∈ range p, modularPower (p ^ 3) i (bernoulliCubeExponent p r)) % p ^ 3 ≠ 0)
 
