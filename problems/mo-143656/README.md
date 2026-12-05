@@ -2233,3 +2233,43 @@ eligible edge. That repairs the matching.
 In the remaining cases \(s\le7\), so \(2|S|\le s+5\le12\).
 Thus it suffices to treat smallest deficient sets on two to
 six cores which have four to seven residual forbidden ports.
+
+### Local configurations after the slot count
+
+Every label in \(N(S)\) has at least two residual neighbors
+in \(S\). If a label had just one neighbor \(i\), deleting
+\(i\) from \(S\) would lose at least one label and preserve
+deficiency, contradicting minimality. Thus every eligible
+residual target at a core of \(S\) automatically has the
+second neighbor required by the swap criterion.
+
+If any forbidden label has three residual incidences in
+\(S\), its degree slots are full once the third outside
+occurrence is counted. Neither reserved color forbids it or
+uses it. The label meets three distinct cores in \(S\), so
+among their six reserved ports at least one lies outside
+\(N(T)\cup F\). Moving that color to the forbidden label
+repairs the third matching. Consequently each forbidden
+label has at most two residual incidences in the remaining
+cases. This gives \(s\le6\) and \(2|S|\le s+5\le11\), so
+\(|S|\le5\).
+
+Enumerating the residual bipartite graph on \(S\) and its
+\(|S|-1\) eligible labels gives the following counts. Right
+vertices remain numbered, and descriptions differing only
+by permutation of cores are counted once. Each row is a
+nonempty subset of the right vertices. For each sorted
+multiset of rows, impose right degree at most four, compute
+\(s=4|S|-|E|\), and test Hall on every proper core subset.
+The remaining bound \(2|S|\le s+5\) removes the 14 graphs
+with five cores and \(s=4\).
+
+| Cores | \(s=4\) | \(s=5\) | \(s=6\) |
+| --- | ---: | ---: | ---: |
+| 2 | 0 | 0 | 1 |
+| 3 | 0 | 0 | 1 |
+| 4 | 1 | 3 | 9 |
+| 5 | 0 | 80 | 272 |
+
+These are graph shapes before assigning layers, forbidden
+ports, or the two reserved colors.
