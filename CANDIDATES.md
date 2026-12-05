@@ -967,6 +967,13 @@ The verified gcd restriction removed 53 rows before the cube
 test, and none of the remaining rows passed. A separate direct
 recurrence agreed at 217517.
 
+The 220,001–225,000 extension tested 402 primes and 44,726,310
+exponent classes. Of 211 square survivors, 194 were compatible with
+6263 and 133 passed the middle-index filters. The verified gcd restriction
+removed 65 rows before cube checks. No remaining row passed. A separate
+direct recurrence agreed at 222511, where both square and cube survivor
+counts were zero.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -977,10 +984,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 220009. With the cofactor scan through 2·10¹², the numerical
+screen is 225023. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-220009² = 48,403,960,081. The numerical bound for multiples of 6263 is
-6263·220009² = 303,154,001,987,303.
+225023² = 50,635,350,529. The numerical bound for multiples of 6263 is
+6263·225023² = 317,129,200,363,127.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
