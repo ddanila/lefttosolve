@@ -4309,6 +4309,12 @@ theorem semiprime_larger_factor_le_bernoulli_num (p q : ℕ) (hp : p.Prime) (hq 
   Nat.le_of_dvd (cofactor_bernoulli_num_natAbs_pos p (hp.odd_of_ne_two (by omega)) h5)
     (Int.natCast_dvd.mp (semiprime_bernoulli_num_dvd_of_quartic_zero p q hp hq hpq h5 hd))
 
+/-- The fixed-cofactor Bernoulli numerator is nonzero at every odd
+cofactor c ≥ 5, so its prime factors cover every prime divisor. -/
+theorem cofactor_bernoulli_num_natAbs_ne_zero (c : ℕ) (hc : Odd c) (h5 : 5 ≤ c) :
+    (bernoulli (c - 3)).num.natAbs ≠ 0 :=
+  (cofactor_bernoulli_num_natAbs_pos c hc h5).ne'
+
 /-- A fixed odd cofactor gives an explicit finite candidate set:
 the primes through c and the prime factors of the Bernoulli numerator. -/
 theorem prime_mem_cofactor_candidates (c q : ℕ) (hc : Odd c) (hq : q.Prime) (h5 : 5 ≤ c)

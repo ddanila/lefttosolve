@@ -114,4 +114,41 @@ theorem not_quartic_zero_dominant_of_bernoulli_num_not_dvd
   obtain ⟨_, _, _, hdiv, _⟩ := cofactor_prime_power_bernoulli_admissible c p a hc hc7 hcp ha.ne' hz
   exact hnum hdiv
 
+/-- The possible dominant primes above c lie among the prime factors
+of one fixed Bernoulli numerator, for every positive exponent. -/
+def dominantPrimeCandidates (c : ℕ) : Finset ℕ :=
+  (bernoulli (c - 3)).num.natAbs.primeFactors.filter (c < ·)
+
+theorem mem_dominantPrimeCandidates_of_quartic_zero
+    (c p a : ℕ) (hc7 : 7 ≤ c) (hc : Odd c) (hp : p.Prime) (hcp : c < p)
+    (ha : 0 < a) (hz : (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2)) :
+    p ∈ dominantPrimeCandidates c := by
+  let : Fact p.Prime := ⟨hp⟩
+  obtain ⟨_, _, _, hdiv, _⟩ := cofactor_prime_power_bernoulli_admissible c p a hc hc7 hcp ha.ne' hz
+  exact mem_filter.mpr ⟨hp.mem_primeFactors (Int.natCast_dvd.mp hdiv)
+    (cofactor_bernoulli_num_natAbs_ne_zero c hc (by omega)), hcp⟩
+
+/-- For a fixed odd c, testing its finite list of candidate primes can
+exclude every family with a dominant prime power. Each candidate can
+be cleared by the periodic cofactor test or by a finite prefix and a
+stabilized tail. -/
+theorem not_quartic_zero_dominant_of_fixed_cofactor_certificate
+    (transfer : BernoulliTotientTransfer) (c p a : ℕ)
+    (hc7 : 7 ≤ c) (hc : Odd c) (hp : p.Prime) (hcp : c < p) (ha : 0 < a)
+    (hcert : ∀ q ∈ dominantPrimeCandidates c,
+      (∀ i : Fin (alignedCofactorModulus c).totient, cofactorExponentCheck c q i.val = false) ∨
+      ∃ d v : ℕ, 2 ≤ v ∧ v ≤ 2 * d ∧
+        primePowerMoment q d (d + v) (q ^ (v - 1) * c - 3) ≠ 0 ∧
+        ∀ i : Fin (max d (v - 1)), 0 < i.val →
+          cofactorExponentCheck c q i.val = false ∨
+            primePowerMoment q i.val (3 * i.val) (c * q ^ i.val - 3) ≠ 0) :
+    ¬ (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2) := by
+  intro hz
+  have hm := mem_dominantPrimeCandidates_of_quartic_zero c p a hc7 hc hp hcp ha hz
+  rcases hcert p hm with hcofactor | ⟨d, v, hv, hvd, htail, hsmall⟩
+  · exact not_quartic_zero_of_cofactor_exponent_screen transfer c p a hc7 hc hp hcp hcofactor hz
+  · let : Fact p.Prime := ⟨hp⟩
+    exact not_quartic_zero_dominant_of_tail_screen transfer c p d v a hc7 hc hcp ha hv hvd
+      htail hsmall hz
+
 end OMA.A284760

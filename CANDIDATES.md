@@ -369,6 +369,16 @@ proved that 7433 does not divide the numerator of B_6260.
 applies this to exclude every positive exponent, including those
 in the class that passes the test at 6263.
 
+For each fixed odd cofactor c ≥ 7,
+[DominantPrimePower.lean](problems/a284760/DominantPrimePower.lean)
+puts every possible dominant prime p > c in the same finite list for all
+positive exponents. The list consists of the prime divisors above c of the
+numerator of B_(c−3). A certificate for the whole list may use either
+a periodic cofactor exclusion or an exact finite prefix and a nonzero
+stabilized tail for each prime. Lean checks the resulting exclusion theorem
+with the landed Kummer proof. The candidate lists evaluate to {691}
+for c = 15 and {283, 617} for c = 23.
+
 The fixed-cofactor screen theorem packages this into a single
 obligation over prime divisors of the numerator of B_(c−3) above c.
 One nonzero short-form residue per such prime excludes all exponents
