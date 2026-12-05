@@ -158,6 +158,48 @@ def search(triples, time_limit):
     return len(profiles), len(pairs), result.message
 
 
+def charge_rows(profile, first, second):
+    lo, hi = shared_interval(profile, first, second)
+    shared = 4*len(profile & first & second)
+    return 9*(lo > hi), min(lo, shared), shared - max(0, hi)
+
+
+def verify_branch_charges(triples, tree):
+    counts = Counter((layer, label) for row in triples for layer, label in enumerate(row))
+    degree = {label: 4 - count for label, count in counts.items()}
+    choices = list(pair_choices(triples, degree))
+    profiles = core_profiles(degree)
+    contributions = [[charge_rows(profile, a, b) for a, b in choices] for profile in profiles]
+    base = [[max(row) for row in contribution] for contribution in contributions]
+
+    def verify(node, path):
+        if 'branches' in node:
+            pair = node['pair']
+            if pair not in range(len(choices)) or len(node['branches']) != 3:
+                raise ValueError('invalid failure branch')
+            return sum(verify(child, path + [(pair, reason)])
+                       for reason, child in enumerate(node['branches']))
+        prices = {tuple(map(int, key.split(':'))): Fraction(value)
+                  for key, value in node['prices'].items()}
+        multipliers = {int(i): Fraction(value) for i, value in node['multipliers'].items()}
+        if (not prices.keys() <= degree.keys()
+                or not multipliers.keys() <= set(range(len(choices) + len(path)))
+                or any(w < 0 for w in multipliers.values())):
+            raise ValueError('invalid leaf certificate')
+        constant = sum(degree[label]*price for label, price in prices.items())
+        if constant + 9*sum(multipliers.values()) <= 0:
+            raise ValueError('leaf certificate has no contradiction')
+        for profile, row, charges in zip(profiles, base, contributions):
+            coefficients = row + [charges[pair][reason] for pair, reason in path]
+            lhs = (sum(prices.get(label, 0) for label in profile)
+                   + sum(coefficients[i]*w for i, w in multipliers.items()))
+            if lhs > 0:
+                raise ValueError(f'leaf certificate fails on core profile {sorted(profile)}')
+        return 1
+
+    return verify(tree, [])
+
+
 def verify_charges(triples, certificate):
     counts = Counter((layer, label) for row in triples for layer, label in enumerate(row))
     degree = {label: 4 - count for label, count in counts.items()}
@@ -175,9 +217,7 @@ def verify_charges(triples, certificate):
         charge = 0
         for i, weight in weights.items():
             first, second = choices[i]
-            lo, hi = shared_interval(profile, first, second)
-            shared = 4*len(profile & first & second)
-            charge += weight*max(9*(lo > hi), min(lo, shared), shared - max(0, hi))
+            charge += weight*max(charge_rows(profile, first, second))
         if charge > sum(prices.get(label, 0) for label in profile):
             raise ValueError(f'charge certificate fails on core profile {sorted(profile)}')
     return total
@@ -190,21 +230,27 @@ def main():
     parser.add_argument('--verify-charges', action='store_true', help='check the saved rational certificates')
     args = parser.parse_args()
     certificates = {}
+    branch_certificates = {}
     if args.verify_charges:
         if args.patterns:
             parser.error('--verify-charges needs the complete tight-pattern stream')
         certificates = json.loads(Path(__file__).with_name('tight-profile-charges.json').read_text())
+        branch_certificates = json.loads(Path(__file__).with_name('tight-profile-branches.json').read_text())
     for i, line in enumerate(sys.stdin):
         if args.patterns and i not in args.patterns:
             continue
         triples = list(zip(*(map(int, coordinate) for coordinate in line.split())))
         if args.verify_charges:
-            certificate = certificates.pop(' '.join(line.split()), None)
+            key = ' '.join(line.split())
+            certificate = certificates.pop(key, None)
             if certificate is not None:
                 print(i, 'verified charge bound', verify_charges(triples, certificate))
+            tree = branch_certificates.pop(key, None)
+            if tree is not None:
+                print(i, 'verified failure branches with', verify_branch_charges(triples, tree), 'leaves')
         else:
             print(i, *search(triples, args.time_limit), flush=True)
-    if certificates:
+    if certificates or branch_certificates:
         parser.error('the tight-pattern stream did not contain every certificate pattern')
 
 

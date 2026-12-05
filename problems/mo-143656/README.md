@@ -5894,3 +5894,32 @@ Pipe the enumerator's complete tight-pattern stream into
 `search-tight-core-profiles.py --verify-charges` to verify all
 nine. The same charge relaxation did not produce a certificate
 for the 72-pair pattern.
+
+#### Exact case splits for another sixteen tight patterns
+
+For a fixed pair choice, keep the three charge components
+separate. If the quarter test fails, the sum of at least one
+component reaches nine. The sum of the per-core maximum also
+reaches nine and remains a valid constraint. Under the
+assumption that all pairs fail, branch on which of the three
+component sums reaches nine for a selected pair. Each branch
+can use that stronger inequality along with all maximum-charge
+bounds and the exact label port counts.
+
+At each leaf the certificate takes a nonnegative rational
+combination of the charge inequalities and an unrestricted
+rational combination of the label-count equalities. For
+each core type the resulting coefficient is nonpositive.
+The resulting right-hand side is positive, which contradicts
+the nonnegative multiplicities of the core types. The
+verifier checks all three children at every branch and all
+core coefficients at every leaf. It does not use a solver
+to check these certificates.
+
+The [branch certificates](tight-profile-branches.json)
+cover patterns 0, 1, 3 through 14, 26, and 27. Together
+with the nine price certificates, they prove that 25 of
+the 28 tight patterns always admit a full split. Patterns
+15 and 16 need a stronger criterion than quarter bounds
+on at least some profiles. Pattern 2 is the 72-pair case
+and remains open in this analysis.
