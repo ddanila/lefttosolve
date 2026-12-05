@@ -299,5 +299,7 @@ eigenvalue equation against every smooth test function. Both the
 regularized test derivative and the resulting integrated square
 identity above now pass Lean. For the left-hand limit, the quotient
 factor is bounded by one and tends to d/s, with value zero on the
-zero set of s. Compactness bounds the derivative terms, so dominated
-convergence can handle the left-hand side as well as the remainders.
+zero set of s. Lean checks the pointwise bounds and applies dominated
+convergence to both sides. The limiting squared-gradient integral is
+zero. Pointwise vanishing on the open set where s is nonzero still
+needs to be deduced from this identity.

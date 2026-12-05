@@ -1481,6 +1481,155 @@ theorem adjointCoefficient_regularized_energy {ι : Type*} [Fintype ι]
   rw [integral_add hAB hr, integral_sub ha hB, hA, hBt, ← mul_sub, heq,
     integral_add hLP hr, integral_const_mul]
 
+private theorem regularizedQuotient_bounds
+    (s d δ : ℝ) (h : |d| ≤ |s|) (hδ : 0 < δ) :
+    |d * s / (s ^ 2 + δ)| ≤ 1 ∧
+      0 ≤ δ * d ^ 2 / (s ^ 2 + δ) ∧ δ * d ^ 2 / (s ^ 2 + δ) ≤ δ ∧
+      0 ≤ δ * d ^ 2 / (s ^ 2 + δ) ^ 2 ∧ δ * d ^ 2 / (s ^ 2 + δ) ^ 2 ≤ 1 / 4 := by
+  have hp : 0 < s ^ 2 + δ := by positivity
+  have hsq : d ^ 2 ≤ s ^ 2 := by
+    simpa only [sq_abs] using pow_le_pow_left₀ (abs_nonneg d) h 2
+  refine ⟨?_, by positivity, ?_, by positivity, ?_⟩
+  · rw [abs_div, abs_of_pos hp, abs_mul, div_le_iff₀ hp]
+    have hm := mul_le_mul_of_nonneg_right h (abs_nonneg s)
+    rw [← pow_two, sq_abs] at hm
+    linarith
+  · apply (div_le_iff₀ hp).mpr
+    nlinarith [mul_le_mul_of_nonneg_left hsq hδ.le]
+  · apply (div_le_iff₀ (pow_pos hp 2)).mpr
+    nlinarith [sq_nonneg (s ^ 2 - δ), mul_le_mul_of_nonneg_left hsq hδ.le]
+
+open Filter in
+private theorem regularizedQuotient_limits (s d : ℝ) (h : |d| ≤ |s|) :
+    Tendsto (fun δ : ℝ => d * s / (s ^ 2 + δ)) (nhdsWithin 0 (Set.Ioi 0)) (nhds (d / s)) ∧
+      Tendsto (fun δ : ℝ => δ * d ^ 2 / (s ^ 2 + δ)) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) ∧
+      Tendsto (fun δ : ℝ => δ * d ^ 2 / (s ^ 2 + δ) ^ 2) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+  by_cases hs : s = 0
+  · have hd : d = 0 := by
+      rw [hs, abs_zero, abs_nonpos_iff] at h
+      exact h
+    simp [hs, hd]
+  · have hδ : Tendsto (fun δ : ℝ => δ) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) :=
+      nhdsWithin_le_nhds
+    have H : Tendsto (fun δ : ℝ => s ^ 2 + δ) (nhdsWithin 0 (Set.Ioi 0)) (nhds (s ^ 2)) := by
+      simpa only [add_zero] using tendsto_const_nhds.add hδ
+    have hnum : Tendsto (fun δ : ℝ => δ * d ^ 2) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+      simpa only [zero_mul] using hδ.mul_const (d ^ 2)
+    have hsq := pow_ne_zero 2 hs
+    have he : d * s / s ^ 2 = d / s := by
+      field_simp [hs]
+    refine ⟨?_, ?_, ?_⟩
+    · rw [← he]
+      change Tendsto ((fun _ : ℝ => d * s) / (fun δ => s ^ 2 + δ)) _ _
+      exact tendsto_const_nhds.div H hsq
+    · change Tendsto ((fun δ : ℝ => δ * d ^ 2) / (fun δ => s ^ 2 + δ)) _ _
+      simpa only [zero_div] using hnum.div H hsq
+    · change Tendsto ((fun δ : ℝ => δ * d ^ 2) / (fun δ => (s ^ 2 + δ) ^ 2)) _ _
+      simpa only [zero_div] using hnum.div (H.pow 2) (pow_ne_zero 2 hsq)
+
+open Filter in
+omit [Group G] [T2Space G] [MeasurableMul G] [Measure.IsMulRightInvariant μ] in
+private theorem integral_regularizedGradient_tendsto
+    {ι : Type*} [Fintype ι] (s d : G → ℝ) (S D : ι → G → ℝ)
+    (hs : Continuous s) (hd : Continuous d)
+    (hS : ∀ i, Continuous (S i)) (hD : ∀ i, Continuous (D i))
+    (h : ∀ g, |d g| ≤ |s g|) :
+    Tendsto (fun δ => ∫ g, ∑ i, (D i g - (d g * s g / (s g ^ 2 + δ)) * S i g) ^ 2 ∂μ)
+      (nhdsWithin 0 (Set.Ioi 0))
+      (nhds (∫ g, ∑ i, (D i g - (d g / s g) * S i g) ^ 2 ∂μ)) := by
+  apply tendsto_integral_filter_of_dominated_convergence
+    (fun g => ∑ i, (|D i g| + |S i g|) ^ 2)
+  · filter_upwards [self_mem_nhdsWithin] with δ (hδ : 0 < δ)
+    have hq : Continuous (fun g => d g * s g / (s g ^ 2 + δ)) :=
+      (hd.mul hs).div ((hs.pow 2).add continuous_const) (fun g => by positivity)
+    exact (continuous_finsetSum _ fun i _ =>
+      ((hD i).sub (hq.mul (hS i))).pow 2).aestronglyMeasurable
+  · filter_upwards [self_mem_nhdsWithin] with δ (hδ : 0 < δ)
+    filter_upwards with g
+    rw [Real.norm_eq_abs, abs_of_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _)]
+    apply Finset.sum_le_sum
+    intro i _
+    have hq := (regularizedQuotient_bounds (s g) (d g) δ (h g) hδ).1
+    have hh : |D i g - (d g * s g / (s g ^ 2 + δ)) * S i g| ≤ |D i g| + |S i g| := by
+      calc
+        _ ≤ |D i g| + |(d g * s g / (s g ^ 2 + δ)) * S i g| := abs_sub _ _
+        _ ≤ _ := by
+          rw [abs_mul]
+          linarith [mul_le_mul_of_nonneg_right hq (abs_nonneg (S i g))]
+    simpa only [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) hh 2
+  · exact (continuous_finsetSum _ fun i _ =>
+      (((hD i).abs.add (hS i).abs).pow 2)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)
+  · filter_upwards with g
+    have hq := (regularizedQuotient_limits (s g) (d g) (h g)).1
+    exact tendsto_finsetSum _ fun i _ =>
+      (tendsto_const_nhds.sub (hq.mul_const (S i g))).pow 2
+
+open Filter in
+omit [Group G] [T2Space G] [MeasurableMul G] [Measure.IsMulRightInvariant μ] in
+private theorem integral_regularizedRemainder_tendsto
+    (s d Q : G → ℝ) (lam : ℝ) (hs : Continuous s) (hd : Continuous d)
+    (hQ : Continuous Q) (hQ₀ : ∀ g, 0 ≤ Q g) (h : ∀ g, |d g| ≤ |s g|) :
+    Tendsto (fun δ => ∫ g, -lam * (δ * d g ^ 2 / (s g ^ 2 + δ)) +
+      (δ * d g ^ 2 / (s g ^ 2 + δ) ^ 2) * Q g ∂μ)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+  suffices Tendsto _ _ (nhds (∫ _ : G, (0 : ℝ) ∂μ)) by simpa only [integral_zero] using this
+  apply tendsto_integral_filter_of_dominated_convergence (fun g => |lam| + Q g / 4)
+  · filter_upwards [self_mem_nhdsWithin] with δ (hδ : 0 < δ)
+    have hden := (hs.pow 2).add (continuous_const (y := δ))
+    have hn (g : G) : s g ^ 2 + δ ≠ 0 := (by positivity : 0 < s g ^ 2 + δ).ne'
+    have hnum := (continuous_const (y := δ)).mul (hd.pow 2)
+    exact ((continuous_const.mul (hnum.div hden hn)).add
+      ((hnum.div (hden.pow 2) (fun g => pow_ne_zero 2 (hn g))).mul hQ)).aestronglyMeasurable
+  · have hsmall : ∀ᶠ δ : ℝ in nhdsWithin 0 (Set.Ioi 0), δ < 1 :=
+      nhdsWithin_le_nhds (Iio_mem_nhds zero_lt_one)
+    filter_upwards [self_mem_nhdsWithin, hsmall] with δ (hδ : 0 < δ) hδ₁
+    filter_upwards with g
+    obtain ⟨_, hp₀, hp, hr₀, hr⟩ := regularizedQuotient_bounds (s g) (d g) δ (h g) hδ
+    rw [Real.norm_eq_abs]
+    refine (abs_add_le ..).trans ?_
+    rw [abs_mul, abs_mul, abs_neg, abs_of_nonneg hp₀, abs_of_nonneg hr₀, abs_of_nonneg (hQ₀ g)]
+    have hb := mul_le_mul_of_nonneg_left (hp.trans hδ₁.le) (abs_nonneg lam)
+    have hc := mul_le_mul_of_nonneg_right hr (hQ₀ g)
+    linarith
+  · exact (continuous_const.add (hQ.div_const 4)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  · filter_upwards with g
+    obtain ⟨_, hp, hr⟩ := regularizedQuotient_limits (s g) (d g) (h g)
+    have hl := (hp.const_mul (-lam)).add (hr.mul_const (Q g))
+    convert hl using 1
+    simp
+
+open Filter in
+theorem adjointCoefficient_gradient_energy_eq_zero {ι : Type*} [Fintype ι]
+    (b : ι → GroupLieAlgebra 𝓘(ℝ, E) G)
+    (lam : ℝ) (hb : ∀ v, adjointCasimir (E := E) (G := G) b v = lam • v)
+    (ℓ : E →L[ℝ] ℝ) (u v : E)
+    (h : ∀ g : G, |ℓ (adjointOperator (E := E) g v)| ≤ |ℓ (adjointOperator (E := E) g u)|) :
+    let s (g : G) := ℓ (adjointOperator (E := E) g u)
+    let d (g : G) := ℓ (adjointOperator (E := E) g v)
+    ∫ g, ∑ i, (invariantDerivative (b i) d g -
+      (d g / s g) * invariantDerivative (b i) s g) ^ 2 ∂μ = 0 := by
+  intro s d
+  let S (i : ι) := invariantDerivative (b i) s
+  let D (i : ι) := invariantDerivative (b i) d
+  let Q (g : G) := ∑ i, S i g ^ 2
+  have hs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ s := adjointCoefficient_smooth ℓ u
+  have hd : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ d := adjointCoefficient_smooth ℓ v
+  have hS (i : ι) : Continuous (S i) := invariantDerivative_continuous (b i) s hs
+  have hD (i : ι) : Continuous (D i) := invariantDerivative_continuous (b i) d hd
+  have hQ : Continuous Q := continuous_finsetSum _ fun i _ => (hS i).pow 2
+  have hQ₀ (g : G) : 0 ≤ Q g := Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have hleft := integral_regularizedGradient_tendsto μ s d S D hs.continuous hd.continuous hS hD h
+  have hright := integral_regularizedRemainder_tendsto μ s d Q lam hs.continuous hd.continuous hQ hQ₀ h
+  have he :
+      (fun δ => ∫ g, -lam * (δ * d g ^ 2 / (s g ^ 2 + δ)) +
+        (δ * d g ^ 2 / (s g ^ 2 + δ) ^ 2) * Q g ∂μ) =ᶠ[nhdsWithin 0 (Set.Ioi 0)]
+      (fun δ => ∫ g, ∑ i, (D i g - (d g * s g / (s g ^ 2 + δ)) * S i g) ^ 2 ∂μ) := by
+    filter_upwards [self_mem_nhdsWithin] with δ (hδ : 0 < δ)
+    exact (adjointCoefficient_regularized_energy μ b lam hb ℓ u v δ hδ).symm
+  exact tendsto_nhds_unique hleft (hright.congr' he)
+
 end HaarDerivative
 
 end MO157178
