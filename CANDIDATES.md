@@ -1035,6 +1035,16 @@ Reproduce the range with
 The four exclusions other than 6263 use packed Bernoulli certificates
 at degree three below their respective primes. All four conclusions
 passed the axiom audit.
+[PrimeBatch6607.lean](problems/a284760/PrimeBatch6607.lean)
+extends the exceptional-prime screen through 6607. The next possible
+prime factor after 6263 is at least 6619. This excludes odd composites
+below 6619² = 43,811,161 and places the factor-count lower bounds for
+three factors at 6263·6619² = 274,389,301,343 with 6263, or
+6619³ = 289,986,074,659 without it. Below the former bound a composite
+quartic zero divisible by 6263 would have a prime cofactor in the
+class 3289 modulo 6262. Reproduce the range with
+`generate_prime_range.py 6470 6607 OUTPUT --batch-size 1 --coverage-size 8 --exclude 6569`.
+The separate packed certificate for 6569 uses degree 6566.
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with
