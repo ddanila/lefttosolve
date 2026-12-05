@@ -264,6 +264,24 @@ Reproduce the block certificate with
 `python3 problems/a284760/generate_modular_sum.py 2220577129 295131346 47123 OUTPUT`
 and compile the emitted modules in order.
 
+[Factor6263Next.lean](problems/a284760/Factor6263Next.lean) uses the
+proved reduction to exponent 6260 for cofactor 122267. Independently
+checked blocks give residue 5,252,345,786 modulo 122267², excluding
+odd composite multiples of 6263 below 6263·159839 = 1,001,071,657.
+Generate its prerequisite with
+`python3 problems/a284760/generate_modular_sum.py 14949219289 6260 122267 OUTPUT --block-size 4096`.
+
+[BernoulliCertificate.lean](problems/a284760/BernoulliCertificate.lean)
+verifies modulo q that the coefficients of the normalized Bernoulli
+series are determined by convolution with the reciprocal factorials.
+It checks the latter by their one-step recurrence and verifies the
+convolution using the digits of a packed product. A complete Lean
+fixture at q=11 and degree 4 passed the axiom audit. Numerical
+polynomial inversion at q=159839 and degree 6260 gave the normalized
+coefficient 45397, equivalent to B_6260 ≡ 33123 mod 159839. The direct
+square sum gave 5,294,347,197 = 159839·33123. The full packed witness
+for this cofactor still needs checking in Lean.
+
 A segmented extension applied the same exact sieve to (10¹², 2·10¹²].
 It tested 11,900,242 primes in the required class, with no additional
 numerator divisor. FLINT trial division using the first million primes
@@ -311,6 +329,11 @@ exponent classes. Of 194 square-test survivors, 181 were compatible
 with 6263. None passed the cube test. A direct recurrence agreed at
 60013, 62501 and 64969.
 
+The 65,001–70,000 extension checked another 442 primes and 14,899,482
+exponent classes. Of 232 rows surviving modulo p², 223 were
+compatible with 6263. None passed the cube test. A direct recurrence
+using widened products agreed at 65003, 67511 and 69991.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -321,10 +344,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 65003. With the cofactor scan through 2·10¹² these data rule
-out odd composite counterexamples below 65003² = 4,225,390,009. For
-inputs containing 6263 the numerical bound is 6263·65003² =
-26,463,617,626,367.
+screen is 70001. With the cofactor scan through 2·10¹² these data rule
+out odd composite counterexamples below 70001² = 4,900,140,001. For
+inputs containing 6263 the numerical bound is 6263·70001² =
+30,689,576,826,263.
 
 For a squared prime factor, Lean now verifies the exact test modulo
 p⁶ as a six-term binomial expansion in prime-length moments. For even
@@ -456,6 +479,11 @@ prerequisite with
 prime exclusion through 1609 and the composite bound to
 1613² = 2,601,769. Generate its prerequisite with
 `python3 problems/a284760/generate_prime_range.py 1410 1609 OUTPUT --batch-size 3`.
+
+[PrimeBatch1801.lean](problems/a284760/PrimeBatch1801.lean) extends the
+prime exclusion through 1801 and the composite bound to
+1811² = 3,279,721. Generate its prerequisite with
+`python3 problems/a284760/generate_prime_range.py 1610 1801 OUTPUT --batch-size 3`.
 
 Direct modular sums at the shortlisted exponents verify the next digit. This independent method
 reproduced the sole survivor p = 6263 through 10,000 and checked the

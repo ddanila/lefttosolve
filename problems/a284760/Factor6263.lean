@@ -21,22 +21,44 @@ private theorem cast_moment_eq_zero (p a k : ℕ)
   change Int.castRingHom (ZMod (p ^ a)) (rangeMoment ℤ p k) = 0 at hz
   simpa only [rangeMoment, map_sum, map_pow, map_natCast] using hz
 
+private theorem square_moment_not_dvd_of_residue (q k : ℕ)
+    (hres : (∑ i ∈ range q, modularPower (q ^ 2) i k) % q ^ 2 ≠ 0) :
+    ¬ (q : ℤ) ^ 2 ∣ rangeMoment ℤ q k := by
+  intro hd
+  let residue := (∑ i ∈ range q, modularPower (q ^ 2) i k) % q ^ 2
+  have hz := cast_moment_eq_zero q 2 k hd
+  have he := scaled_moment_eq_of_modular_sum q 0 2 k residue rfl
+  change (q : ZMod (q ^ 2)) ^ 0 * _ = _ at he
+  simp only [pow_zero, one_mul] at he
+  rw [he, ZMod.natCast_eq_zero_iff, Nat.dvd_iff_mod_eq_zero] at hz
+  exact hres (by simpa only [residue, Nat.mod_mod] using hz)
+
+private theorem square_moment_of_quartic_zero_at_cofactor (q : ℕ) (hq : q.Prime)
+    (hn : 7 ≤ 6263 * q) (ho : Odd (6263 * q))
+    (hd : (6263 * q) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * q), i ^ (6263 * q - 2)) :
+    (q : ℤ) ^ 2 ∣ rangeMoment ℤ q (6263 * q - 3) := by
+  have hc := ((prime_obstructions_of_quartic_zero _ (by omega) ho hd).2 q hq (dvd_mul_left _ _)).2
+  exact (pow_dvd_pow (q : ℤ) (by decide : 2 ≤ 3)).trans hc
+
 /-- A nonzero modular-square residue excludes quartic vanishing at a prime cofactor. -/
 theorem not_quartic_zero_of_6263_cofactor_residue (q : ℕ) (hq : q.Prime)
     (hn : 7 ≤ 6263 * q) (ho : Odd (6263 * q))
     (hres : (∑ i ∈ range q, modularPower (q ^ 2) i (6263 * q - 3)) % q ^ 2 ≠ 0) :
     ¬ (6263 * q) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * q), i ^ (6263 * q - 2) := by
   intro hd
-  let k := 6263 * q - 3
-  let residue := (∑ i ∈ range q, modularPower (q ^ 2) i k) % q ^ 2
-  have hc := ((prime_obstructions_of_quartic_zero _ (by omega) ho hd).2 q hq (dvd_mul_left _ _)).2
-  have hs := (pow_dvd_pow (q : ℤ) (by decide : 2 ≤ 3)).trans hc
-  have hz := cast_moment_eq_zero q 2 k hs
-  have he := scaled_moment_eq_of_modular_sum q 0 2 k residue rfl
-  change (q : ZMod (q ^ 2)) ^ 0 * _ = _ at he
-  simp only [pow_zero, one_mul] at he
-  rw [he, ZMod.natCast_eq_zero_iff, Nat.dvd_iff_mod_eq_zero] at hz
-  exact hres (by simpa only [residue, Nat.mod_mod] using hz)
+  exact square_moment_not_dvd_of_residue q (6263 * q - 3) hres
+    (square_moment_of_quartic_zero_at_cofactor q hq hn ho hd)
+
+/-- For a larger prime cofactor, the square test can use the fixed exponent 6260. -/
+theorem not_quartic_zero_of_6263_cofactor_reduced_residue (q : ℕ) (hq : q.Prime)
+    (hgt : 6263 < q) (hn : 7 ≤ 6263 * q) (ho : Odd (6263 * q))
+    (hres : (∑ i ∈ range q, modularPower (q ^ 2) i 6260) % q ^ 2 ≠ 0) :
+    ¬ (6263 * q) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * q), i ^ (6263 * q - 2) := by
+  intro hd
+  let : Fact q.Prime := ⟨hq⟩
+  have hs := square_moment_of_quartic_zero_at_cofactor q hq hn ho hd
+  have hr := (semiprime_large_factor_square_test 6263 q (by decide) hgt).mp hs
+  exact square_moment_not_dvd_of_residue q 6260 hres hr
 
 /-- Below the certified cutoff, a quartic-zero composite divisible by 6263
 must have a prime cofactor in the forced class. -/

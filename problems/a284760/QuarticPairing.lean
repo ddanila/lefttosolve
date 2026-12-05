@@ -2628,6 +2628,11 @@ private theorem bernoulli_valuation_le_one_of_lt (q i : ℕ) [Fact q.Prime]
     · rw [bernoulli_eq_zero_of_odd ho (by obtain ⟨j, hj⟩ := ho; omega)]
       simp
 
+/-- The Bernoulli number can be reduced modulo any prime beyond its index plus one. -/
+theorem bernoulli_den_not_dvd_of_lt (q i : ℕ) [Fact q.Prime] (hi : i + 1 < q) :
+    ¬ q ∣ (bernoulli i).den :=
+  Rat.padicValuation_le_one_iff.mp (bernoulli_valuation_le_one_of_lt q i hi)
+
 private theorem rat_valuation_lt_one_iff_num_dvd (q : ℕ) [Fact q.Prime] (x : ℚ)
     (hx : Rat.padicValuation q x ≤ 1) :
     Rat.padicValuation q x < 1 ↔ (q : ℤ) ∣ x.num := by
