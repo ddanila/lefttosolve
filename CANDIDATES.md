@@ -271,6 +271,14 @@ to be fully certified in Lean. The combined certificate for the
 first 1,310,720 summands passed, and Lean proves that the complete cube
 exclusion at this prime would raise the global index floor to 26.
 
+The same reduction isolates index 26 at prime 657,931 and index 28 at
+primes 9,349 and 362,903 after the small prime factors are excluded.
+The computed residues modulo the respective cubes are
+229,851,773,745,284,151, 353,635,778,846 and 20,402,745,161,402,280.
+Lean verifies that these three cube exclusions together with the
+index-24 exclusion suffice to raise the floor to 30. The numerical
+residues for indices 26 and 28 still need their complete certificates.
+
 The checked carry identity transports square divisibility in both
 directions when the two exponents are nonzero modulo the prime.
 At the larger prime q it identifies the square tests for p*q−3 and

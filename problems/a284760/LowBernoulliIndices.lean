@@ -10,14 +10,14 @@ open Finset
 
 private def smallBernoulli' (n : ℕ) : ℚ :=
   ([1, 1/2, 1/6, 0, -1/30, 0, 1/42, 0, -1/30, 0, 5/66, 0, -691/2730, 0, 7/6,
-    0, -3617/510, 0, 43867/798, 0, -174611/330, 0, 854513/138, 0, -236364091/2730] : List ℚ)[n]?.getD 0
+    0, -3617/510, 0, 43867/798, 0, -174611/330, 0, 854513/138, 0, -236364091/2730, 0, 8553103/6, 0, -23749461029/870] : List ℚ)[n]?.getD 0
 
 private theorem smallBernoulli'_recurrence :
-    ∀ n : Fin 25, smallBernoulli' n =
+    ∀ n : Fin 29, smallBernoulli' n =
       1 - ∑ j ∈ range n.val, (n.val.choose j : ℚ) / (n.val - j + 1) * smallBernoulli' j := by
   decide +kernel
 
-private theorem bernoulli'_eq_small (n : ℕ) (hn : n < 25) : bernoulli' n = smallBernoulli' n := by
+private theorem bernoulli'_eq_small (n : ℕ) (hn : n < 29) : bernoulli' n = smallBernoulli' n := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
     rw [bernoulli'_def n, smallBernoulli'_recurrence ⟨n, hn⟩]
@@ -27,7 +27,7 @@ private theorem bernoulli'_eq_small (n : ℕ) (hn : n < 25) : bernoulli' n = sma
     have hj' := mem_range.mp hj
     rw [ih j hj' (hj'.trans hn)]
 
-private theorem bernoulli_eq_small (n : ℕ) (hn : n < 25) (h1 : n ≠ 1) :
+private theorem bernoulli_eq_small (n : ℕ) (hn : n < 29) (h1 : n ≠ 1) :
     bernoulli n = smallBernoulli' n :=
   (bernoulli_eq_bernoulli'_of_ne_one h1).trans (bernoulli'_eq_small n hn)
 
@@ -112,6 +112,21 @@ theorem quartic_zero_bernoulli_index_ge_twenty_four (n p : ℕ) [Fact p.Prime]
         exact hno ((Nat.le_of_dvd (by decide) h).trans (by decide))
     · exact hno ((Nat.le_of_dvd (by decide) h).trans (by decide))
 
+private theorem not_quartic_zero_of_bernoulli_index_exclusions (n p k : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)
+    (hk : (n - 3) % (p - 1) = k)
+    (hexclude : ∀ q : ℕ, q.Prime → 3499 < q → q ∣ (bernoulli k).num.natAbs →
+      ¬ (q : ℤ) ^ 3 ∣ rangeMoment ℤ q (q * (k + 3) - 3)) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  intro hd
+  by_cases hsmall : p ≤ 3499
+  · exact not_quartic_zero_of_prime_dvd_up_to_3499 n p hn ho hp hsmall hpn hd
+  obtain ⟨hl, hu, he, hb, hcombo⟩ := quartic_zero_bernoulli_combo_index n p hn ho hp hpn hd
+  rw [hk] at hl hu he hb hcombo
+  have hs := (prime_square_dvd_moment_iff_bernoulli_num p k (by omega) (by omega)).mpr hb
+  have hc := (admissible_prime_cube_class_iff_bernoulli p k hp hl (by omega) he hs).mpr hcombo
+  exact hexclude p Fact.out (by omega) (Int.natCast_dvd.mp hb) hc
+
 /-- The only remaining cube certificate needed to exclude index 24
 is the one at the prime 2294797. -/
 theorem quartic_zero_bernoulli_index_ge_twenty_six_of_cube_exclusion
@@ -119,27 +134,66 @@ theorem quartic_zero_bernoulli_index_ge_twenty_six_of_cube_exclusion
     (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2))
     (hcert : ¬ (2294797 : ℤ) ^ 3 ∣ rangeMoment ℤ 2294797 61959516) :
     26 ≤ (n - 3) % (p - 1) := by
-  obtain ⟨hl, hu, he, hb, hcombo⟩ := quartic_zero_bernoulli_combo_index n p hn ho hp hpn hd
   have h24 := quartic_zero_bernoulli_index_ge_twenty_four n p hn ho hp hpn hd
-  generalize (n - 3) % (p - 1) = k at hl hu he hb hcombo h24 ⊢
+  obtain ⟨_, _, he, _⟩ := quartic_zero_bernoulli_combo_index n p hn ho hp hpn hd
   by_contra! h
-  have hk : k = 24 := by
+  have hk : (n - 3) % (p - 1) = 24 := by
     rw [Nat.even_iff] at he
     omega
-  have hnum : p ∣ (bernoulli k).num.natAbs := Int.natCast_dvd.mp hb
-  have hfac : p ∣ 103 * 2294797 := by
-    rwa [hk, show (bernoulli 24).num.natAbs = 103 * 2294797 by
-      rw [bernoulli_eq_small 24 (by decide) (by decide)]
-      decide +kernel] at hnum
-  have hp' : p.Prime := Fact.out
-  rcases hp'.dvd_mul.mp hfac with ha | ha
+  apply not_quartic_zero_of_bernoulli_index_exclusions n p 24 hn ho hp hpn hk _ hd
+  intro q hq hlarge hnum
+  rw [show (bernoulli 24).num.natAbs = 103 * 2294797 by
+    rw [bernoulli_eq_small 24 (by decide) (by decide)]
+    decide +kernel] at hnum
+  rcases hq.dvd_mul.mp hnum with ha | ha
   · have hsmall := Nat.le_of_dvd (by decide : 0 < 103) ha
-    exact not_quartic_zero_of_prime_dvd_up_to_3499 n p hn ho hp (by omega) hpn hd
-  · have hc := (Nat.prime_dvd_prime_iff_eq hp' (by norm_num : Nat.Prime 2294797)).mp ha
-    have hs := (prime_square_dvd_moment_iff_bernoulli_num p k (by omega) (by omega)).mpr hb
-    have hcub := (admissible_prime_cube_class_iff_bernoulli p k hp hl (by omega) he hs).mpr hcombo
-    change (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (p * (k + 3) - 3) at hcub
-    rw [hk, hc] at hcub
-    exact hcert hcub
+    omega
+  · have hc := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 2294797)).mp ha
+    rw [hc]
+    exact hcert
+
+/-- Four explicit cube certificates suffice to exclude indices 24, 26
+and 28 at every prime divisor of an odd quartic-zero input. -/
+theorem quartic_zero_bernoulli_index_ge_thirty_of_cube_exclusions
+    (n p : ℕ) [Fact p.Prime] (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)
+    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2))
+    (h24 : ¬ (2294797 : ℤ) ^ 3 ∣ rangeMoment ℤ 2294797 61959516)
+    (h26 : ¬ (657931 : ℤ) ^ 3 ∣ rangeMoment ℤ 657931 19079996)
+    (h28a : ¬ (9349 : ℤ) ^ 3 ∣ rangeMoment ℤ 9349 289816)
+    (h28b : ¬ (362903 : ℤ) ^ 3 ∣ rangeMoment ℤ 362903 11249990) :
+    30 ≤ (n - 3) % (p - 1) := by
+  have hl := quartic_zero_bernoulli_index_ge_twenty_six_of_cube_exclusion n p hn ho hp hpn hd h24
+  obtain ⟨_, _, he, _⟩ := quartic_zero_bernoulli_combo_index n p hn ho hp hpn hd
+  by_contra! h
+  have hk : (n - 3) % (p - 1) = 26 ∨ (n - 3) % (p - 1) = 28 := by
+    rw [Nat.even_iff] at he
+    omega
+  rcases hk with hk | hk
+  · apply not_quartic_zero_of_bernoulli_index_exclusions n p 26 hn ho hp hpn hk _ hd
+    intro q hq hlarge hnum
+    rw [show (bernoulli 26).num.natAbs = 13 * 657931 by
+      rw [bernoulli_eq_small 26 (by decide) (by decide)]
+      decide +kernel] at hnum
+    rcases hq.dvd_mul.mp hnum with ha | ha
+    · have hsmall := Nat.le_of_dvd (by decide : 0 < 13) ha
+      omega
+    · have hc := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 657931)).mp ha
+      rw [hc]
+      exact h26
+  · apply not_quartic_zero_of_bernoulli_index_exclusions n p 28 hn ho hp hpn hk _ hd
+    intro q hq hlarge hnum
+    rw [show (bernoulli 28).num.natAbs = 7 * 9349 * 362903 by
+      rw [bernoulli_eq_small 28 (by decide) (by decide)]
+      decide +kernel] at hnum
+    rcases hq.dvd_mul.mp hnum with ha | ha
+    · rcases hq.dvd_mul.mp ha with hb | hb
+      · have hsmall := Nat.le_of_dvd (by decide : 0 < 7) hb
+        omega
+      · have hc := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 9349)).mp hb
+        rw [hc]
+        exact h28a
+    · have hc := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 362903)).mp ha
+      rw [hc]
+      exact h28b
 
 end OMA.A284760
