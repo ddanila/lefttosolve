@@ -1737,6 +1737,257 @@ private theorem eventually_eq_of_scalar_mfderiv_eq_zero [IsManifold 𝓘(ℝ, E)
   filter_upwards [huBall, huOpen.mem_nhds hau] with x hx hxs
   simpa only [Function.comp_apply, u.left_inv hxs, huz] using heq (u x) hx
 
+omit [T2Space G] [CompactSpace G] [CompleteSpace E]
+    [MeasurableSpace G] [BorelSpace G] [MeasurableMul G] in
+private theorem eq_zero_of_vanish_transported_basis {ι : Type*}
+    (b : Module.Basis ι ℝ E) (g : G) (L : E →L[ℝ] ℝ)
+    (h : ∀ i, L (mulInvariantVectorField (I := 𝓘(ℝ, E)) (b i) g) = 0) : L = 0 := by
+  let T := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x : G => g * x) 1
+  let U := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x : G => g⁻¹ * x) g
+  have hz : (L.comp T).toLinearMap = 0 := by
+    apply b.ext
+    intro i
+    exact h i
+  have ht := (contMDiff_mul_left (I := 𝓘(ℝ, E)) (a := g) (n := ∞)).mdifferentiable
+    (by simp) (1 : G)
+  have hu := (contMDiff_mul_left (I := 𝓘(ℝ, E)) (a := g⁻¹) (n := ∞)).mdifferentiable
+    (by simp) g
+  have he : (fun x : G => g * (g⁻¹ * x)) = id := by
+    funext x
+    simp
+  ext x
+  have hc := mfderiv_comp_apply (f := fun z : G => g⁻¹ * z) (g := fun z => g * z)
+    (x := g) (by simpa using ht) hu x
+  change mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun z : G => g * (g⁻¹ * z)) g x =
+    (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun z : G => g * z) (g⁻¹ * g)) (U x) at hc
+  erw [he, mfderiv_id, inv_mul_cancel] at hc
+  change x = T (U x) at hc
+  change L x = 0
+  rw [hc]
+  exact LinearMap.congr_fun hz (U x)
+
+omit [T2Space G] [CompactSpace G] [CompleteSpace E]
+    [MeasurableSpace G] [BorelSpace G] [MeasurableMul G] in
+private theorem eventually_eq_of_crossGradient_eq {ι : Type*}
+    (b : Module.Basis ι ℝ E) (s d : G → ℝ)
+    (hs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ s)
+    (hd : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ d)
+    (h : ∀ i g, s g * invariantDerivative (b i) d g = d g * invariantDerivative (b i) s g)
+    (a : G) (ha : s a ≠ 0) :
+    ∀ᶠ g in 𝓝 a, d g = (d a / s a) * s g := by
+  let U := {x : G | s x ≠ 0}
+  let q (x : G) := d x / s x
+  have hU : IsOpen U := isOpen_ne_fun hs.continuous continuous_const
+  have hq : MDifferentiableOn 𝓘(ℝ, E) 𝓘(ℝ, ℝ) q U :=
+    (hd.contMDiffOn.div₀ hs.contMDiffOn fun _ hx => hx).mdifferentiableOn (by simp)
+  have hz (x : G) (hx : x ∈ U) : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, ℝ) q x = 0 := by
+    apply eq_zero_of_vanish_transported_basis b x
+    intro i
+    have H := ((hd.mdifferentiable (by simp) x).hasMFDerivAt.div
+      (hs.mdifferentiable (by simp) x).hasMFDerivAt hx).mfderiv
+    change mfderiv 𝓘(ℝ, E) 𝓘(ℝ, ℝ) q x = _ at H
+    erw [H]
+    change (1 / s x) * invariantDerivative (b i) d x -
+      (d x / s x ^ 2) * invariantDerivative (b i) s x = 0
+    have hnx : s x ≠ 0 := hx
+    field_simp [hnx]
+    nlinarith [h i x]
+  filter_upwards [eventually_eq_of_scalar_mfderiv_eq_zero q hU hq hz a ha, hU.mem_nhds ha] with x hx hxs
+  exact (div_eq_iff (show s x ≠ 0 from hxs)).mp hx
+
 end HaarDerivative
 
+private theorem adjoint_local_span [ConnectedSpace G] [FiniteDimensional ℝ E]
+    (hirr : ∀ W : Submodule ℝ E,
+      (∀ (g : G) (x : E), x ∈ W → adjointOperator (E := E) g x ∈ W) → W = ⊥ ∨ W = ⊤)
+    (z : E) (hz : z ≠ 0) (U : Set G) (hU : U ∈ 𝓝 (1 : G)) :
+    Submodule.span ℝ ((fun g => adjointOperator (E := E) g z) '' U) = ⊤ := by
+  let _ : IsTopologicalGroup G := topologicalGroup_of_lieGroup (I := 𝓘(ℝ, E)) ∞
+  let ρ := adjointOperator (E := E) (G := G)
+  have hρone (x : E) : ρ 1 x = x := by
+    change adjoint (E := E) (1 : G) x = x
+    rw [adjoint_one]
+    rfl
+  have hρmul (g k : G) (x : E) : ρ (g * k) x = ρ g (ρ k x) :=
+    congrArg (fun L : E →L[ℝ] E => L x) (adjoint_mul (E := E) g k)
+  let W (V : Set G) := Submodule.span ℝ ((fun g => ρ g z) '' V)
+  let P (n : ℕ) := ∃ V : Set G, V ∈ 𝓝 (1 : G) ∧ V ⊆ U ∧ Module.finrank ℝ (W V) = n
+  have hex : ∃ n, P n := ⟨_, U, hU, Set.Subset.rfl, rfl⟩
+  classical
+  obtain ⟨V, hV, hVU, hdim⟩ := Nat.find_spec hex
+  have hsmall (S : Set G) (hS : S ∈ 𝓝 (1 : G)) (hSV : S ⊆ V) : W S = W V :=
+    Submodule.eq_of_le_of_finrank_le (Submodule.span_mono (Set.image_mono hSV))
+      (hdim.symm ▸ (Nat.find_min' hex ⟨S, hS, hSV.trans hVU, rfl⟩))
+  have hm : (fun p : G × G => p.1 * p.2) ⁻¹' V ∈ 𝓝 ((1 : G), (1 : G)) :=
+    (continuous_mul.continuousAt).preimage_mem_nhds (by simpa using hV)
+  obtain ⟨A, B, hoA, hA, hoB, hB, hAB⟩ := mem_nhds_prod_iff'.mp hm
+  let S := B ∩ V
+  have hSV : W S = W V := hsmall S (Filter.inter_mem (hoB.mem_nhds hB) hV) Set.inter_subset_right
+  have stable (g : G) (hg : g ∈ A) (x : E) (hx : x ∈ W V) : ρ g x ∈ W V := by
+    rw [← hSV] at hx
+    refine Submodule.span_induction (fun y hy => ?_) (by simp) (fun x y _ _ hx hy => ?_)
+      (fun a x _ hx => ?_) hx
+    · obtain ⟨k, hk, rfl⟩ := hy
+      have hmem : g * k ∈ V := hAB (show (g, k) ∈ A ×ˢ B from ⟨hg, hk.1⟩)
+      change ρ g (ρ k z) ∈ W V
+      rw [← hρmul]
+      exact Submodule.subset_span ⟨g * k, hmem, rfl⟩
+    · rw [map_add]
+      exact (W V).add_mem hx hy
+    · rw [map_smul]
+      exact (W V).smul_mem _ hx
+  let K : Subgroup G :=
+    { carrier := {g | ∀ x, ρ g x ∈ W V ↔ x ∈ W V}
+      one_mem' := by intro x; rw [hρone]
+      mul_mem' := by
+        intro a b ha hb x
+        rw [hρmul]
+        exact (ha _).trans (hb _)
+      inv_mem' := by
+        intro g hg x
+        have h := (hg (ρ g⁻¹ x)).symm
+        have he : ρ g (ρ g⁻¹ x) = x := by
+          rw [← hρmul, mul_inv_cancel, hρone]
+        rw [he] at h
+        exact h }
+  have hK : (K : Set G) ∈ 𝓝 (1 : G) := by
+    have hAi : (fun g : G => g⁻¹) ⁻¹' A ∈ 𝓝 (1 : G) :=
+      continuous_inv.continuousAt.preimage_mem_nhds (by simpa using hoA.mem_nhds hA)
+    filter_upwards [hoA.mem_nhds hA, hAi] with g hg hgi
+    change ∀ x, ρ g x ∈ W V ↔ x ∈ W V
+    intro x
+    refine ⟨fun hx => ?_, stable g hg x⟩
+    have h := stable g⁻¹ hgi (ρ g x) hx
+    rwa [← hρmul, inv_mul_cancel, hρone] at h
+  have ho := K.isOpen_of_mem_nhds hK
+  have htop : (K : Set G) = Set.univ :=
+    (show IsClopen (K : Set G) from ⟨K.isClosed_of_isOpen ho, ho⟩).eq_univ ⟨1, K.one_mem⟩
+  have hW (g : G) (x : E) (hx : x ∈ W V) : ρ g x ∈ W V := by
+    have hg : g ∈ K := by
+      change g ∈ (K : Set G)
+      rw [htop]
+      exact Set.mem_univ g
+    exact (hg x).mpr hx
+  obtain he | he := hirr (W V) hW
+  · have hmem : ρ 1 z ∈ W V := Submodule.subset_span ⟨1, mem_of_mem_nhds hV, rfl⟩
+    rw [he] at hmem
+    exact (hz (by simpa [hρone] using hmem)).elim
+  · exact top_unique (he ▸ Submodule.span_mono (Set.image_mono hVU) : ⊤ ≤ W U)
+
+
+private theorem adjointCoefficient_eq_zero_of_eventually [ConnectedSpace G] [FiniteDimensional ℝ E]
+    (hirr : ∀ W : Submodule ℝ E,
+      (∀ (g : G) (x : E), x ∈ W → adjointOperator (E := E) g x ∈ W) → W = ⊥ ∨ W = ⊤)
+    (ℓ : E →L[ℝ] ℝ) (hℓ : ℓ ≠ 0) (z : E) (a : G)
+    (h : ∀ᶠ g in 𝓝 a, ℓ (adjointOperator (E := E) g z) = 0) : z = 0 := by
+  by_contra hz
+  let ρ := adjointOperator (E := E) (G := G)
+  let U := {g : G | ℓ (ρ (a * g) z) = 0}
+  have hleft := (contMDiff_mul_left (I := 𝓘(ℝ, E)) (a := a) (n := ∞)).continuous
+  have hU : U ∈ 𝓝 (1 : G) :=
+    (hleft.continuousAt (x := (1 : G))).preimage_mem_nhds
+      (show {g : G | ℓ (ρ g z) = 0} ∈ 𝓝 (a * 1) by
+        rw [mul_one]
+        exact h)
+  let L := ℓ.comp (ρ a)
+  have hzL : ∀ w ∈ Submodule.span ℝ ((fun k => ρ k z) '' U), L w = 0 := by
+    intro w hw
+    refine Submodule.span_induction (fun y hy => ?_) (map_zero L)
+      (fun x y _ _ hx hy => by rw [map_add, hx, hy, add_zero])
+      (fun c x _ hx => by rw [map_smul, hx, smul_zero]) hw
+    obtain ⟨k, hk, rfl⟩ := hy
+    change ℓ (ρ a (ρ k z)) = 0
+    rw [← show ρ (a * k) z = ρ a (ρ k z) from
+      congrArg (fun T : E →L[ℝ] E => T z) (adjoint_mul (E := E) a k)]
+    exact hk
+  have htop : Submodule.span ℝ ((fun k => ρ k z) '' U) = ⊤ :=
+    adjoint_local_span hirr z hz U hU
+  apply hℓ
+  ext w
+  have he := hzL (ρ a⁻¹ w) (htop ▸ Submodule.mem_top)
+  change ℓ (ρ a (ρ a⁻¹ w)) = 0 at he
+  rw [← show ρ (a * a⁻¹) w = ρ a (ρ a⁻¹ w) from
+    congrArg (fun T : E →L[ℝ] E => T w) (adjoint_mul (E := E) a a⁻¹), mul_inv_cancel] at he
+  change ℓ (adjoint (E := E) (1 : G) w) = 0 at he
+  erw [adjoint_one] at he
+  exact he
+
+
 end MO157178
+
+open scoped Manifold ContDiff Topology
+open MO157178 OMA.S_mo_157178
+
+open MeasureTheory in
+theorem OMA.solution : type_of% @OMA.S_mo_157178.main := by
+  intro E _ _ _ G _ _ _ _ _ _ hs
+  change ∀ B : LinearMap.BilinForm ℝ E, _
+  intro B hB u v huv H w hw
+  change E at u v w
+  change ∃ g : G, B (adjointOperator (E := E) g u) w *
+    B (adjointOperator (E := E) g v) w < 0
+  classical
+  let _ : ConnectedSpace G := hs.1
+  let _ : MeasurableSpace G := borel G
+  let _ : BorelSpace G := ⟨rfl⟩
+  let _ : IsTopologicalGroup G := topologicalGroup_of_lieGroup (I := 𝓘(ℝ, E)) ∞
+  let μ : Measure G := (Measure.haar (G := G)).inv
+  let ℓ : E →L[ℝ] ℝ := LinearMap.toContinuousLinearMap (B w)
+  have hℓ : ℓ ≠ 0 := by
+    intro he
+    have hz := congrArg (fun L : E →L[ℝ] ℝ => L w) he
+    exact (hB.2 w hw.1).ne' hz
+  obtain ⟨C, hCs, hCp, hC⟩ := exists_invariant_positive_form (G := G) B hB.1 hB.2
+  obtain ⟨b, hb⟩ := exists_normalized_basis C hCs hCp
+  obtain ⟨lam, hlam⟩ := adjointCasimir_scalar hs C hCs hCp hC b hb
+  have hirr := adjoint_irreducible hs C hCs hCp hC
+  have hsym (x y : E) : B x y = B y x := hB.1.eq x y
+  have hu : B u u = 1 := huv.2.1
+  have hv : B v v = 1 := huv.2.2
+  let ρ := adjointOperator (E := E) (G := G)
+  let s (g : G) := ℓ (ρ g (u + v))
+  let d (g : G) := ℓ (ρ g (u - v))
+  by_contra hn
+  have hprod (g : G) : 0 ≤ ℓ (ρ g u) * ℓ (ρ g v) := by
+    apply le_of_not_gt
+    intro hg
+    apply hn
+    refine ⟨g, ?_⟩
+    change B (ρ g u) w * B (ρ g v) w < 0
+    rw [hsym (ρ g u) w, hsym (ρ g v) w]
+    exact hg
+  have h (g : G) : |d g| ≤ |s g| := by
+    apply sq_le_sq.mp
+    dsimp only [s, d]
+    rw [map_sub, map_sub, map_add, map_add]
+    nlinarith [hprod g]
+  have hdiff : u - v ≠ 0 := sub_ne_zero.mpr huv.1
+  obtain ⟨a, ha⟩ : ∃ a : G, s a ≠ 0 := by
+    by_contra! hz
+    have hd0 (g : G) : d g = 0 := by simpa [hz g] using h g
+    apply hdiff
+    exact adjointCoefficient_eq_zero_of_eventually hirr ℓ hℓ (u - v) (1 : G)
+      (Filter.Eventually.of_forall hd0)
+  have hsmooth : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ s := adjointCoefficient_smooth ℓ _
+  have hdsmooth : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ d := adjointCoefficient_smooth ℓ _
+  have hgrad := adjointCoefficient_crossGradient_eq μ (fun i => b i) lam hlam ℓ (u + v) (u - v) h
+  have hlocal := eventually_eq_of_crossGradient_eq b s d hsmooth hdsmooth hgrad a ha
+  let k := d a / s a
+  have he : u - v - k • (u + v) = 0 := by
+    apply adjointCoefficient_eq_zero_of_eventually hirr ℓ hℓ _ a
+    filter_upwards [hlocal] with g hg
+    change ℓ (ρ g (u - v - k • (u + v))) = 0
+    rw [map_sub, map_sub, map_smul, map_smul]
+    exact sub_eq_zero.mpr hg
+  have hrel := sub_eq_zero.mp he
+  have hsum : u + v ≠ 0 := by
+    intro hz
+    apply ha
+    simp [s, hz]
+  have hbzero : B (u - v) (u + v) = 0 := by
+    rw [map_sub, LinearMap.sub_apply, map_add, map_add, hu, hv, hsym u v]
+    ring
+  rw [hrel, map_smul, LinearMap.smul_apply] at hbzero
+  change k * B (u + v) (u + v) = 0 at hbzero
+  have hk : k = 0 := (mul_eq_zero.mp hbzero).resolve_right (hB.2 _ hsum).ne'
+  exact hdiff (by simpa [hk] using hrel)

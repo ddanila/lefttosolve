@@ -203,7 +203,7 @@ remain Lean work.
 
 ## Checked Lean groundwork
 
-[Adjoint.lean](Adjoint.lean) checks the identity, multiplication and
+[mo-157178.lean](../../proofs/mo-157178.lean) checks the identity, multiplication and
 inverse composition laws for the exact registered `adjoint`. It
 imports the pinned statement compiled as `OMAStatements.S_mo_157178`,
 as in a checker workspace. The three proofs passed Lean 4.33.1 with
@@ -304,5 +304,15 @@ convergence to both sides. The limiting squared-gradient integral is
 zero. Lean turns this into almost-everywhere vanishing and then
 multiplies through by s to obtain a continuous equality on the whole
 group. Positivity on nonempty open sets gives the pointwise identity.
-The quotient rule and the transported basis will give zero differential
-for d/s on the open set where s is nonzero.
+The quotient rule and the transported basis give zero differential
+for d/s where s is nonzero. The chart argument makes the ratio locally
+constant. A minimum-dimension orbit span has an open stabilizer and
+is therefore invariant under the connected group. Irreducibility
+makes the span full for a nonzero vector. This turns the local
+coefficient identity into a vector identity, and equal unit norms
+contradict its proportionality unless the two vectors coincide.
+
+The official checker accepted Git blob `f1d49dffb78e102f259bfcdae84b924b1aada39f`
+with only `propext`, `Classical.choice`, and `Quot.sound`.
+The site queued the exact checked file on 5 December 2026 at 05:26 UTC.
+[Receipt 34678](https://lefttosolve.com/r/34678)
