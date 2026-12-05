@@ -16,12 +16,12 @@ def compose(socle_map, matrix):
     return image
 
 
-def target_representatives():
+def socle_three_representatives(rank):
     automorphisms = [
         (a, b, c) for a, b, c in product(range(1, 8), repeat=3)
         if a != b and c not in (a, b, a ^ b)
     ]
-    spaces = set(equal.subspaces(9, 2))
+    spaces = set(equal.subspaces(9, rank))
     while spaces:
         representative = min(spaces)
         yield representative
@@ -32,10 +32,11 @@ def target_representatives():
 
 
 def image_tests(test_spaces, target_socle_dim):
-    linear_maps = tuple(product(range(1 << target_socle_dim), repeat=2))
-    for top_dimension, space in test_spaces:
+    linear_maps = {size: tuple(product(range(1 << target_socle_dim), repeat=size))
+                   for size in (2, 3)}
+    for top_dimension, socle_dimension, space in test_spaces:
         images = Counter(equal.mask({compose(g, matrix) for matrix in space} - {0})
-                         for g in linear_maps)
+                         for g in linear_maps[socle_dimension])
         yield top_dimension, images
 
 
@@ -49,20 +50,33 @@ def profile(space, socle_dimension, tests):
     return result
 
 
+def radical_dimension(space):
+    image = {0}
+    for matrix in space:
+        for i in range(3):
+            column = sum(((matrix >> (3 * row + i)) & 1) << row for row in range(3))
+            image |= {value ^ column for value in image}
+    return len(image).bit_length() - 1
+
+
 def hom_le(source, target):
     return all(a <= b for a, b in zip(source, target))
 
 
 def main():
     test_spaces = [
-        (rank, space) for rank in (1, 2) for space in equal.subspaces(6, rank)
+        (rank, 2, space) for rank in (1, 2) for space in equal.subspaces(6, rank)
         if equal.canonical(space) == space
     ]
+    test_spaces.extend(
+        (rank, 3, space) for rank in (1, 2) for space in socle_three_representatives(rank)
+    )
     source_tests = tuple(image_tests(test_spaces, 2))
     target_tests = tuple(image_tests(test_spaces, 3))
     sources = equal.subspaces(6, 3)
-    targets = list(target_representatives())
+    targets = list(socle_three_representatives(2))
     target_profiles = [profile(space, 3, target_tests) for space in targets]
+    target_radicals = [radical_dimension(space) for space in targets]
     coatom_profiles = {space: profile(space, 2, source_tests) for space in equal.subspaces(6, 2)}
     line_profiles = {line: profile((line,), 3, target_tests) for space in targets for line in space}
 
@@ -79,12 +93,16 @@ def main():
         for space in targets
     }
 
-    surviving_pairs = certified_pairs = 0
+    surviving_pairs = certified_pairs = excluded_by_radical_test = 0
     for source in sources:
         source_profile = profile(source, 2, source_tests)
         source_coatoms = equal.coatoms(source)
-        for target, target_profile in zip(targets, target_profiles):
+        source_radical = radical_dimension(source)
+        for target, target_profile, target_radical in zip(targets, target_profiles, target_radicals):
             if not hom_le(source_profile, target_profile):
+                continue
+            if target_radical > source_radical:
+                excluded_by_radical_test += 1
                 continue
             surviving_pairs += 1
             for coatom in source_coatoms:
@@ -93,7 +111,9 @@ def main():
                    for coatom in source_coatoms):
                 certified_pairs += 1
     print(f"{len(sources)} sources, {len(targets)} target classes, {len(test_spaces)} tests")
+    print(f"{excluded_by_radical_test} additional exclusions by the three-generator radical test")
     print(f"{surviving_pairs} surviving pairs, {certified_pairs} certified by splits and cyclic comparisons")
+    assert certified_pairs == surviving_pairs
 
 
 if __name__ == "__main__":

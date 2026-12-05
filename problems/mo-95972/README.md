@@ -97,22 +97,65 @@ When the target has a three-dimensional socle and a two-dimensional
 quotient by its socle, the Hom profile must include the arbitrary maps
 from the test top to each target socle. The unequal-socle checker does
 that and compares all 1,395 source spaces with 386 target classes up to
-socle basis change. All 111,915 pairs surviving the 147 necessary tests
-have a target coatom passing those same tests for each source coatom
-containing the socle.
+socle basis change. The 147 tests with two-dimensional socles left
+111,915 pairs. Adding tests with three-dimensional socles brings the
+total to 548 tests and leaves 43,581 pairs.
 
-For 97,440 of the surviving pairs, a stronger certificate supplies the
-full incoming Hom inequalities for those coatoms. First apply the
-equal-socle split search to the source coatom. In a reachable module,
-choose a one-dimensional top subspace whose action annihilator is
-contained in the annihilator of a target line. The cyclic submodule and
-one additional simple summand then compare to the target coatom by
-splitting off the excess radical image. Left exactness across the
-simple quotient of the cyclic submodule proves the comparison back to
-the reachable module. The other 14,475 pairs only passed the finite
-tests. The check does not address source coatoms that omit a socle line
-in this unequal-socle case.
+One additional test detects the dimension of the module radical. Choose
+a basis j₁, j₂, j₃ of J and quotient the free module R³ by the single
+relation j₁e₁ + j₂e₂ + j₃e₃, where the eᵢ are the free generators.
+Maps into a module A correspond to triples satisfying one equation
+whose image is JA. The incoming Hom dimension is therefore
+3 dim A − dim JA. Hom-order for equal total dimensions forces
+dim JN ≤ dim JM. This test discards 9,540 additional pairs. All 34,041
+surviving pairs have split-and-cyclic certificates.
+
+For each source coatom containing the socle, first apply the equal-socle
+split search. In a reachable module, choose a one-dimensional top subspace
+whose action annihilator is contained in the annihilator of a target line.
+The cyclic submodule and one additional simple summand compare to the
+target coatom by splitting off the excess radical image. Left exactness
+across the simple quotient of the cyclic submodule proves the comparison
+back to the reachable module. These certificates establish the full
+incoming Hom inequalities.
 
 ```sh
 python3 problems/mo-95972/check_unequal_socles.py
 ```
+
+### Source coatoms omitting a socle line
+
+In the unequal-socle dimension-five case, suppose a source coatom omits
+a socle line. This part works over an arbitrary field. The action on
+the three-dimensional effective top takes values in a line. Its common
+kernel I in J has codimension three. Testing Hom-order against R/I shows
+that I annihilates the target as well, since it annihilates the entire
+source and the two dimensions are equal. We may replace R by R/I. Maps
+from any test into modules over the quotient factor through the quotient
+of that test by I times the test.
+
+With this replacement, dim J = 3 and the top identifies with the dual
+of J. The source is D(R) ⊕ k and the coatom is D(R), where D(R) is the
+linear dual of the regular module.
+
+For any j₁, j₂ in J that are not both zero, use a test module X given by
+the free module on u₁, u₂ modulo the relation j₁u₁ + j₂u₂. It has
+dimension seven and top dimension two. Its Hom dimension into the
+source is 7 + 2 = 9, by the dual-regular adjunction and the two free
+scalar maps from the top. For the target, write T for its two-dimensional
+action space. The incoming Hom dimension is 10 − dim(T(j₁) + T(j₂)),
+by calculating the image of the same relation. The Hom inequality forces
+this sum to have dimension at most one for every pair of radical
+vectors. Thus the whole target action lands in one socle line.
+
+Choose a target coatom given by any effective top line and the target
+socle. Its action is a covector β on J with values in one socle line.
+For a test with effective top U and socle equal to its radical, let L be
+the kernel of the action map from U tensor J to JX. Maps into the chosen
+coatom can have any socle component out of U. Their top component is a
+linear functional on U that annihilates the image of L under contraction
+with β. The total Hom dimension is thus at least 4 dim U − dim L =
+dim X, which is the Hom dimension into D(R). A test with unused socle
+splits off simple summands. Each contributes one to the Hom dimension
+into D(R) and three into the chosen coatom. This proves the comparison
+for every test.

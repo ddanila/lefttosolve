@@ -175,7 +175,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-- Offline action: Screen MO 95972 from the cached statement. For MO 95972, investigate dimension-five unequal-socle pairs left by the verified finite screen. Try finding a larger Hom test that eliminates the pairs without split-and-cyclic certificates, starting with tests having three-dimensional socles.
+- Offline action: Screen MO 95972 from the cached statement. For MO 95972, extend the dimension-five argument for unequal socles beyond the verified three-generator F₂ case. Use the regular quotient test to remove the common annihilator and the one-relation test to force the target radical to have dimension at most two.
 - Offline inputs: `problems/mo-95972/README.md`, `problems/mo-95972/check_radical_square_zero.py`, `problems/mo-95972/check_unequal_socles.py`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first runnable action. If none are runnable, it reports missing inputs for the first action.
