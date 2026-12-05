@@ -554,6 +554,14 @@ checked their combination. Reproduce the certificates with
 using the prime lists and options in the import comments. The proof
 audits used the three standard axioms.
 
+The affine window certificate verifies both sides of cofactor coverage.
+It checks each proposed proper divisor in the composite cases and checks
+divisibility by the shared modulus at the other entries. This replaces
+the 190 individual primality cases in the twenty-four-prime cofactor
+window. Generate it with `--affine-window 3289 6262 579 769`.
+The generator also supports `--input-window` for replaying the packed
+input checks in smaller windows.
+
 A segmented extension applied the same exact sieve to (10¹², 2·10¹²].
 It tested 11,900,242 primes in the required class, with no additional
 numerator divisor. FLINT trial division using the first million primes
@@ -703,6 +711,12 @@ The 150,001–155,000 extension tested another 424 primes and
 compatible with 6263 and 162 passed the middle-index filters.
 None passed the cube test. A separate direct recurrence agreed
 at 152501, with one square survivor and no cube survivor.
+
+The 155,001–160,000 extension tested another 411 primes and
+32,364,393 exponent classes. Of 211 square survivors, 204 were
+compatible with 6263 and 150 passed the middle-index filters.
+None passed the cube test. A separate direct recurrence agreed
+at 157513, with two square survivors and no cube survivor.
 
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
@@ -1053,6 +1067,16 @@ quartic zero divisible by 6263 would have a prime cofactor in the
 class 3289 modulo 6262. Reproduce the range with
 `generate_prime_range.py 6470 6607 OUTPUT --batch-size 1 --coverage-size 8 --exclude 6569`.
 The separate packed certificate for 6569 uses degree 6566.
+[PrimeBatch6793.lean](problems/a284760/PrimeBatch6793.lean)
+extends the screen through 6793. Every prime factor other than 6263
+must be at least 6803. This excludes odd composites below
+6803² = 46,280,809 and bounds inputs with three prime factors by
+6263·6803² = 289,856,706,767 with 6263 or 6803³ = 314,848,343,627
+without it. The cofactor of 6263 must already be prime below the
+former bound. Reproduce the range with
+`generate_prime_range.py 6608 6793 OUTPUT --batch-size 1 --coverage-size 8 --exclude 6619 --exclude 6659 --exclude 6763 --exclude 6779`.
+Check each omitted prime with its packed certificate at degree three
+below that prime.
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with

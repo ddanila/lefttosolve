@@ -19,12 +19,18 @@ def main():
     parser.add_argument('primes', type=int, nargs='+')
     parser.add_argument('--split', action='store_true',
                         help='emit separate data and replay modules in build order')
+    parser.add_argument('--input-window', type=int, default=0,
+                        help='maximum input digits to replay per module (requires --split)')
     parser.add_argument('--product-window', type=int, default=0,
                         help='maximum number of product digits to replay per module (requires --split)')
+    parser.add_argument('--affine-window', type=int, nargs=4,
+                        metavar=('OFFSET', 'STEP', 'START', 'STOP'),
+                        help='certify coverage of an indexed arithmetic progression, excluding STOP')
     options = parser.parse_args()
     degree, output, primes = options.degree, options.output, options.primes
-    if options.product_window < 0 or (options.product_window and not options.split):
-        parser.error('require a nonnegative product window and --split when using windows')
+    windows = (options.input_window, options.product_window)
+    if min(windows) < 0 or (any(windows) and not options.split):
+        parser.error('require nonnegative window sizes and --split when using windows')
     if degree < 0 or len(primes) < 2 or len(set(primes)) != len(primes):
         parser.error('require a nonnegative degree and at least two distinct primes')
     if any(p <= degree + 1 or prime_factors(p) != [p] for p in primes):
@@ -32,6 +38,40 @@ def main():
     if output.suffix != '.lean' or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*', output.stem):
         parser.error('output must be a Lean module with a simple identifier as its stem')
 
+    coverage = ''
+    if options.affine_window:
+        offset, step, start, stop = options.affine_window
+        if not (offset >= 0 and step > 0 and 0 <= start < stop and offset + step * start > degree + 1):
+            parser.error('require a nonempty increasing affine window above degree + 1')
+        factors = []
+        prime_set = set(primes)
+        for i in range(start, stop):
+            q = offset + step * i
+            if q in prime_set:
+                factors.append(0)
+            else:
+                d = prime_factors(q)[0]
+                if d == q:
+                    parser.error(f'prime {q} at index {i} is missing from the batch')
+                factors.append(d)
+        length = stop - start
+        coverage = f"""
+private def coverageFactors : List ℕ := {factors}
+private theorem coverageChecked :
+    affinePrimeWindowCheck M {offset} {step} {start} coverageFactors = true := by
+  decide +kernel
+
+theorem excludedInWindow (i : Fin {length})
+    (hp : ({offset} + {step} * ({start} + i.val)).Prime) :
+    ¬ (({offset} + {step} * ({start} + i.val) : ℕ) : ℤ) ∣ (bernoulli {degree}).num := by
+  let q := {offset} + {step} * ({start} + i.val)
+  let : Fact q.Prime := ⟨hp⟩
+  apply excluded q _ (by dsimp [q]; omega)
+  exact dvd_of_prime_of_affinePrimeWindowCheck M {offset} {step} {start} coverageFactors
+    coverageChecked ⟨i.val, i.isLt⟩ hp
+
+#print axioms excludedInWindow
+"""
     modulus = prod(primes)
     base = 1 << ((degree + 1) * (modulus - 1)**2).bit_length()
     invfactorials = []
@@ -110,45 +150,72 @@ theorem zeros : zeroDigitRows M base {degree} 1 (f * g / base) = List.range' 1 {
     basePositive baseBound fLength gLength fDigits gDigits gFirst steps first zeros topCoprime
 
 #print axioms excluded
+""" + coverage
+    def emit_windows(suffix, label, value, count, size, operation, imports):
+        blocks = [(start, min(size, count - start)) for start in range(0, count, size)]
+        modules = []
+        prefix, extra, result = operation
+        for start, width in blocks:
+            window = f'{suffix}Window{start}'
+            modules.append(f'{name}{window}')
+            emit(window, imports, f"""theorem {label}{start} :
+    {prefix} M base {width}{extra(start)} ({value} / base ^ {start}) =
+      {result(start, width)} := by
+  rw [← {prefix}_mod_pow]
+  decide +kernel
+""")
+        if not blocks:
+            return imports, f"""theorem {label} :
+    {prefix} M base 0{extra(0)} {value} = {result(0, 0)} := rfl
 """
+        start, total = blocks[-1]
+        proof = f'{label}{start}'
+        join_extra = extra(0)
+        for start, width in reversed(blocks[:-1]):
+            proof = (f'{prefix}_join_at M base {start} {width} {total} {start + width} '
+                     f'{width + total}{join_extra} {value} rfl rfl {label}{start} ({proof})')
+            total += width
+        return modules, f"""theorem {label} :
+    {prefix} M base {count}{extra(0)} {value} = {result(0, count)} :=
+  {prefix}_at_zero M base {count} {value} ({proof})
+"""
+
+    digits = ('packedDigitsBounded', lambda _start: '', lambda _start, _width: 'true')
+    steps = ('packedFactorialSteps', lambda start: f' {2 + start}', lambda _start, _width: 'true')
+    zeros = ('zeroDigitRows', lambda start: f' {1 + start}', lambda start, width: f"List.range' {1 + start} {width}")
+
+    def emit_input_windows():
+        f_imports, f_replay = emit_windows('FDigits', 'fDigits', 'f', degree + 1,
+                                          options.input_window, digits, [f'{name}FData'])
+        g_imports, g_replay = emit_windows('GDigits', 'gDigits', 'g', degree + 1,
+                                          options.input_window, digits, [f'{name}GData'])
+        step_imports, step_replay = emit_windows('Steps', 'steps', 'g', degree,
+                                                options.input_window, steps, [f'{name}GData'])
+        emit('FCheck', f_imports, f_replay + f"""theorem fLength : f < base ^ {degree + 1} := by decide +kernel
+theorem topCoprime : (f / base ^ {degree} % base).Coprime M := by decide +kernel
+""")
+        emit('GCheck', list(dict.fromkeys(g_imports + step_imports)), g_replay + step_replay + f"""theorem gLength :
+    g < base ^ {degree + 1} := by decide +kernel
+theorem gFirst : g % base % M = 1 := by decide +kernel
+""")
+
     def emit_product_windows():
         emit('ProductData', [f'{name}FData', f'{name}GData'], """def productTail : ℕ := f * g / base
 theorem first : f * g % base % M = 1 := by decide +kernel
 """)
-        blocks = [(start, min(options.product_window, degree - start))
-                  for start in range(0, degree, options.product_window)]
-        names = []
-        for start, count in blocks:
-            suffix = f'ProductWindow{start}'
-            names.append(f'{name}{suffix}')
-            emit(suffix, [f'{name}ProductData'], f"""theorem zeros{start} :
-    zeroDigitRows M base {count} {start + 1} (productTail / base ^ {start}) =
-      List.range' {start + 1} {count} := by
-  rw [← zeroDigitRows_mod_pow]
-  decide +kernel
-""")
-        if not blocks:
-            emit('ProductCheck', [f'{name}ProductData'], """theorem zeros :
-    zeroDigitRows M base 0 1 (f * g / base) = List.range' 1 0 := rfl
-""")
-            return
-        start, count = blocks[-1]
-        proof = f'zeros{start}'
-        for start, size in reversed(blocks[:-1]):
-            proof = (f'zeroDigitRows_join_at M base {start} {size} {count} {start + size} '
-                     f'{size + count} 1 productTail rfl rfl zeros{start} ({proof})')
-            count += size
-        emit('ProductCheck', names, f"""theorem zeros :
-    zeroDigitRows M base {degree} 1 (f * g / base) = List.range' 1 {degree} :=
-  zeroDigitRows_at_zero M base {degree} productTail ({proof})
-""")
+        imports, body = emit_windows('Product', 'zeros', 'productTail', degree,
+                                     options.product_window, zeros, [f'{name}ProductData'])
+        emit('ProductCheck', imports, body)
 
     if options.split:
         emit('Parameters', ['BatchBernoulliCertificate'], params)
         emit_data('f', f)
         emit_data('g', g)
-        emit('FCheck', [f'{name}FData'], f_check)
-        emit('GCheck', [f'{name}GData'], g_check)
+        if options.input_window:
+            emit_input_windows()
+        else:
+            emit('FCheck', [f'{name}FData'], f_check)
+            emit('GCheck', [f'{name}GData'], g_check)
         if options.product_window:
             emit_product_windows()
         else:
