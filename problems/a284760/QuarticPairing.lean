@@ -1,3 +1,4 @@
+import Mathlib.NumberTheory.Bernoulli
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Ring.Parity
 import Mathlib.Data.Nat.Choose.Sum
@@ -1806,6 +1807,179 @@ theorem semiprime_large_factor_square_test (p q : ℕ) [Fact q.Prime]
   dsimp only at h
   rw [he] at h
   exact ⟨h.2 hl, h.1 hs⟩
+
+private theorem bernoulli_valuation_le_one_of_lt (q i : ℕ) [Fact q.Prime]
+    (hi : i + 1 < q) : Rat.padicValuation q (bernoulli i) ≤ 1 := by
+  rcases Nat.even_or_odd i with he | ho
+  · obtain ⟨j, rfl⟩ := he
+    rw [← two_mul] at hi ⊢
+    let s := (range (2 * j + 2)).filter fun p => p.Prime ∧ (p - 1) ∣ 2 * j
+    let c := ∑ p ∈ s, (1 : ℚ) / p
+    have hc : ¬ q ∣ c.den := by
+      have hcop : (∏ p ∈ s, ((1 : ℚ) / p).den).Coprime q := by
+        refine Nat.Coprime.prod_left fun p hp => ?_
+        have hmem := mem_filter.mp hp
+        have hprime := hmem.2.1
+        have hlt : p < q := by
+          have := mem_range.mp hmem.1
+          omega
+        rw [show ((1 : ℚ) / p).den = p by simp [hprime.ne_zero]]
+        exact (Nat.coprime_primes hprime Fact.out).mpr (ne_of_lt hlt)
+      exact ((Fact.out : q.Prime).coprime_iff_not_dvd).mp
+        (Nat.Coprime.of_dvd_left (Rat.den_sum_dvd_prod_den _ _) hcop).symm
+    obtain ⟨z, hz⟩ := Bernoulli.vonStaudt_clausen j
+    change (z : ℚ) = bernoulli (2 * j) + c at hz
+    rw [show bernoulli (2 * j) = (z : ℚ) - c by linarith]
+    exact (Rat.padicValuation q).map_sub_le
+      (by rw [Rat.padicValuation_cast]; exact Int.padicValuation_le_one q z)
+      (Rat.padicValuation_le_one_iff.mpr hc)
+  · by_cases h : i = 1
+    · subst i
+      rw [Rat.padicValuation_le_one_iff, bernoulli_one]
+      norm_num
+      exact fun h => (not_le_of_gt hi) (Nat.le_of_dvd (by decide : 0 < 2) h)
+    · rw [bernoulli_eq_zero_of_odd ho (by obtain ⟨j, hj⟩ := ho; omega)]
+      simp
+
+private theorem rat_valuation_lt_one_iff_num_dvd (q : ℕ) [Fact q.Prime] (x : ℚ)
+    (hx : Rat.padicValuation q x ≤ 1) :
+    Rat.padicValuation q x < 1 ↔ (q : ℤ) ∣ x.num := by
+  have hd : ¬ (q : ℤ) ∣ (x.den : ℤ) := by
+    exact fun h => (Rat.padicValuation_le_one_iff.mp hx) (Int.natCast_dvd_natCast.mp h)
+  have he := Int.padicValuation_eq_one_iff.mpr hd
+  nth_rw 1 [← x.num_div_den]
+  rw [map_div₀, ← Int.cast_natCast, Rat.padicValuation_cast, Rat.padicValuation_cast,
+    he, div_one, Int.padicValuation_lt_one_iff]
+
+/-- For exponents below q−1, the complete square test at q is
+equivalent to divisibility of the Bernoulli numerator. -/
+theorem prime_square_dvd_moment_iff_bernoulli_num (q k : ℕ) [Fact q.Prime]
+    (hk : k ≠ 0) (hbound : k + 1 < q) :
+    (q : ℤ) ^ 2 ∣ rangeMoment ℤ q k ↔ (q : ℤ) ∣ (bernoulli k).num := by
+  let v := Rat.padicValuation q
+  let f (i : ℕ) : ℚ := bernoulli i * ((k + 1).choose i) * (q : ℚ) ^ (k - 1 - i) /
+    ((k + 1 : ℕ) : ℚ)
+  let r := ∑ i ∈ range k, f i
+  have hq : q.Prime := Fact.out
+  have hq0 : (q : ℚ) ≠ 0 := by exact_mod_cast hq.ne_zero
+  have hd0 : (((k + 1 : ℕ) : ℚ)) ≠ 0 := by positivity
+  have hcast : ((rangeMoment ℤ q k : ℤ) : ℚ) = (q : ℚ) * bernoulli k + (q : ℚ) ^ 2 * r := by
+    change Int.castRingHom ℚ (rangeMoment ℤ q k) = _
+    rw [map_rangeMoment, rangeMoment, sum_range_pow, sum_range_succ, mul_sum]
+    rw [Nat.choose_succ_self_right, show k + 1 - k = 1 by omega, pow_one]
+    have hlast : bernoulli k * (↑(k + 1) : ℚ) * q / (↑k + 1) = q * bernoulli k := by
+      push_cast
+      field_simp
+    rw [hlast, add_comm]
+    congr 1
+    apply sum_congr rfl
+    intro i hi
+    have hil := mem_range.mp hi
+    rw [show k + 1 - i = 2 + (k - 1 - i) by omega, pow_add]
+    dsimp [f]
+    rw [Nat.cast_add, Nat.cast_one]
+    ring
+  have hden : v (((k + 1 : ℕ) : ℚ)) = 1 := by
+    rw [← Int.cast_natCast, Rat.padicValuation_cast, Int.padicValuation_eq_one_iff,
+      Int.natCast_dvd_natCast]
+    exact fun h => (not_le_of_gt hbound) (Nat.le_of_dvd (by omega) h)
+  have hnat (i : ℕ) : v (i : ℚ) ≤ 1 := by
+    rw [← Int.cast_natCast]
+    exact Int.padicValuation_le_one q i
+  have hvq : v (q : ℚ) < 1 := by
+    rw [← Int.cast_natCast, Rat.padicValuation_cast, Int.padicValuation_lt_one_iff]
+  have hr : v r ≤ 1 := by
+    apply v.map_sum_le
+    intro i hi
+    have hi' := mem_range.mp hi
+    change v (f i) ≤ 1
+    simp only [f, map_div₀, map_mul, map_pow, hden, div_one]
+    exact mul_le_one' (mul_le_one' (bernoulli_valuation_le_one_of_lt q i (by omega)) (hnat _))
+      (pow_le_one₀ zero_le hvq.le)
+  have hqr : v ((q : ℚ) * r) < 1 := by
+    rw [map_mul]
+    exact lt_of_le_of_lt (mul_le_of_le_one_right zero_le hr) hvq
+  have hpk : ¬ q - 1 ∣ k := fun h =>
+    (by omega : ¬ q - 1 ≤ k) (Nat.le_of_dvd (Nat.pos_of_ne_zero hk) h)
+  obtain ⟨z, hz⟩ := prime_dvd_rangeMoment q k hk hpk
+  rw [hz, pow_two, mul_dvd_mul_iff_left (by exact_mod_cast hq.ne_zero : (q : ℤ) ≠ 0)]
+  have he : (z : ℚ) = bernoulli k + (q : ℚ) * r := by
+    rw [hz, Int.cast_mul, Int.cast_natCast] at hcast
+    apply mul_left_cancel₀ hq0
+    linear_combination hcast
+  rw [← Int.padicValuation_lt_one_iff, ← Rat.padicValuation_cast,
+    ← rat_valuation_lt_one_iff_num_dvd q _ (bernoulli_valuation_le_one_of_lt q k hbound)]
+  change v (z : ℚ) < 1 ↔ v (bernoulli k) < 1
+  constructor
+  · intro h
+    rw [show bernoulli k = (z : ℚ) - (q : ℚ) * r by linarith]
+    exact v.map_sub_lt h hqr
+  · intro h
+    rw [he]
+    exact v.map_add_lt h hqr
+
+/-- A semiprime with quartic vanishing has larger factor q dividing
+the numerator of the fixed Bernoulli number B_(p−3). -/
+theorem semiprime_bernoulli_num_dvd_of_quartic_zero (p q : ℕ) (hp : p.Prime) (hq : q.Prime)
+    (hpq : p < q) (h5 : 5 ≤ p)
+    (hd : (p * q) ^ 4 ∣ ∑ i ∈ Ico 1 (p * q), i ^ (p * q - 2)) :
+    (q : ℤ) ∣ (bernoulli (p - 3)).num := by
+  let : Fact q.Prime := ⟨hq⟩
+  have ho := (hp.odd_of_ne_two (by omega)).mul (hq.odd_of_ne_two (by omega))
+  have hn : 1 < p * q := by
+    have hh := Nat.mul_le_mul h5 (show 5 ≤ q by omega)
+    omega
+  have hcube := ((prime_obstructions_of_quartic_zero (p * q) hn ho hd).2
+    q hq (dvd_mul_left q p)).2
+  have hsq := (pow_dvd_pow (q : ℤ) (by decide : 2 ≤ 3)).trans hcube
+  exact (prime_square_dvd_moment_iff_bernoulli_num q (p - 3) (by omega) (by omega)).mp
+    ((semiprime_large_factor_square_test p q h5 hpq).mp hsq)
+
+private theorem bernoulli_even_ne_zero (j : ℕ) (hj : 0 < j) : bernoulli (2 * j) ≠ 0 := by
+  intro hb
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let s := (range (2 * j + 2)).filter fun p => p.Prime ∧ (p - 1) ∣ 2 * j
+  let r := ∑ p ∈ s.erase 2, (1 : ℚ) / p
+  have hm : 2 ∈ s := mem_filter.mpr ⟨mem_range.mpr (by omega), Nat.prime_two, one_dvd _⟩
+  have hr : Rat.padicValuation 2 r ≤ 1 := by
+    apply Rat.padicValuation_le_one_iff.mpr
+    have hc : (∏ p ∈ s.erase 2, ((1 : ℚ) / p).den).Coprime 2 := by
+      refine Nat.Coprime.prod_left fun p hp => ?_
+      have ⟨hne, hin⟩ := mem_erase.mp hp
+      have hprime := (mem_filter.mp hin).2.1
+      rw [show ((1 : ℚ) / p).den = p by simp [hprime.ne_zero]]
+      exact (Nat.coprime_primes hprime Nat.prime_two).mpr hne
+    exact (Nat.prime_two.coprime_iff_not_dvd).mp
+      (Nat.Coprime.of_dvd_left (Rat.den_sum_dvd_prod_den _ _) hc).symm
+  obtain ⟨z, hz⟩ := Bernoulli.vonStaudt_clausen j
+  change (z : ℚ) = bernoulli (2 * j) + ∑ p ∈ s, (1 : ℚ) / p at hz
+  rw [hb, zero_add, ← sum_erase_add _ _ hm] at hz
+  have he : (1 / 2 : ℚ) = (z : ℚ) - r := by
+    change (z : ℚ) = r + (1 : ℚ) / ↑(2 : ℕ) at hz
+    push_cast at hz
+    linarith
+  have hval : Rat.padicValuation 2 (1 / 2 : ℚ) ≤ 1 := by
+    rw [he]
+    have hvz : Rat.padicValuation 2 (z : ℚ) ≤ 1 := by
+      rw [Rat.padicValuation_cast]
+      exact Int.padicValuation_le_one 2 z
+    exact (Rat.padicValuation 2).map_sub_le hvz hr
+  have hd := Rat.padicValuation_le_one_iff.mp hval
+  norm_num at hd
+
+/-- For fixed smaller prime p, only finitely many larger primes can
+pass the quartic test. This bound is in terms of B_(p−3). -/
+theorem semiprime_larger_factor_le_bernoulli_num (p q : ℕ) (hp : p.Prime) (hq : q.Prime)
+    (hpq : p < q) (h5 : 5 ≤ p)
+    (hd : (p * q) ^ 4 ∣ ∑ i ∈ Ico 1 (p * q), i ^ (p * q - 2)) :
+    q ≤ (bernoulli (p - 3)).num.natAbs := by
+  have hnum := semiprime_bernoulli_num_dvd_of_quartic_zero p q hp hq hpq h5 hd
+  apply Nat.le_of_dvd _ (Int.natCast_dvd.mp hnum)
+  rw [Int.natAbs_pos, Rat.num_ne_zero]
+  obtain ⟨j, hj⟩ := hp.odd_of_ne_two (by omega)
+  have he : p - 3 = 2 * (j - 1) := by omega
+  rw [he]
+  exact bernoulli_even_ne_zero (j - 1) (by omega)
 
 private theorem not_quartic_zero_of_cube_certificate (n p : ℕ) [Fact p.Prime]
     (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)

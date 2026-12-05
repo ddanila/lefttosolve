@@ -198,13 +198,17 @@ exponent using Faulhaber’s formula. The same Lean development shows
 how a certificate for the surviving residues at p yields the
 corresponding cofactor classes modulo p−1.
 
+Using Faulhaber’s formula and von Staudt–Clausen, Lean now verifies
+that for each exponent k with 0 < k < q−1, the square test at q is
+equivalent to q dividing the numerator of B_k. For n = pq, p < q,
+quartic vanishing therefore forces q to divide the numerator of
+B_(p−3). Lean also verifies that this numerator is nonzero and gives
+its absolute value as a finite upper bound on q. All these results use
+only the three standard axioms.
+
 For a semiprime n = 6263q with q > 6263 prime, the condition at 6263
-forces q ≡ 3289 mod 6262. At q the exponent e = 6263q − 3 is congruent
-to 6260 mod q−1, and q divides neither exponent. Faulhaber's formula
-gives S_e(q)/q ≡ B_e mod q, with the denominator bounds supplied by
-von Staudt–Clausen. Kummer's congruence for B_e/e then gives the
-necessary condition that q divides the numerator of B_6260.
-[Kummer congruences and denominator theorem](https://dlmf.nist.gov/24.10)
+forces q ≡ 3289 mod 6262 in the numerical screen. At q the checked
+Bernoulli condition requires divisibility of the numerator of B_6260.
 
 FLINT 0.9.0 computed B_6260 exactly with denominator 330 and a
 negative numerator of 16,057 digits. The SHA-256 of its signed decimal form is
