@@ -1642,18 +1642,83 @@ private theorem cast_modularPower (m x k : ℕ) :
     (modularPower m x k : ZMod m) = (x : ZMod m) ^ k :=
   cast_modularPowerAux m x k (k + 1) (Nat.lt_succ_self k)
 
-private theorem cube_test_of_modular_sum (p k : ℕ)
-    (h : (∑ i ∈ range p, modularPower (p ^ 3) i k) % p ^ 3 ≠ 0) :
-    ¬ (p : ℤ) ^ 3 ∣ rangeMoment ℤ p k := by
-  intro hd
+private def advancePowerRow (m : ℕ) (row : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
+  row.map fun (value, multiplier) => (value * multiplier % m, multiplier)
+
+private def checkPowerRows (m : ℕ) (row : List (ℕ × ℕ)) : ℕ → Bool
+  | 0 => true
+  | count + 1 =>
+    (row.map Prod.fst).sum % m != 0 && checkPowerRows m (advancePowerRow m row) count
+
+private def castPowerRow (m : ℕ) (row : List (ℕ × ℕ)) : List (ZMod m × ZMod m) :=
+  row.map fun (value, multiplier) => (value, multiplier)
+
+private theorem cast_advancePowerRow (m : ℕ) (row : List (ℕ × ℕ)) :
+    castPowerRow m (advancePowerRow m row) =
+      (castPowerRow m row).map (fun (value, multiplier) => (value * multiplier, multiplier)) := by
+  induction row with
+  | nil => rfl
+  | cons pair row ih =>
+    obtain ⟨a, b⟩ := pair
+    simp [advancePowerRow, castPowerRow, ZMod.natCast_mod]
+
+private theorem cast_powerRow_sum (m : ℕ) (row : List (ℕ × ℕ)) :
+    ((row.map Prod.fst).sum : ZMod m) = ((castPowerRow m row).map Prod.fst).sum := by
+  induction row with
+  | nil => simp [castPowerRow]
+  | cons pair row ih => simp [castPowerRow, ih]
+
+private theorem rangeMoment_eq_list_sum (m p k : ℕ) :
+    rangeMoment (ZMod m) p k = ((List.range p).map (fun (i : ℕ) => (i : ZMod m) ^ k)).sum := by
+  induction p with
+  | zero => simp [rangeMoment]
+  | succ p ih => simp [rangeMoment, sum_range_succ, List.range_succ, ← ih]
+
+private theorem checkPowerRows_sound (m p e step count : ℕ) (row : List (ℕ × ℕ))
+    (hrow : castPowerRow m row =
+      (List.range p).map (fun (i : ℕ) => ((i : ZMod m) ^ e, (i : ZMod m) ^ step)))
+    (hcheck : checkPowerRows m row count = true) :
+    ∀ j < count, rangeMoment (ZMod m) p (e + j * step) ≠ 0 := by
+  induction count generalizing row e with
+  | zero => omega
+  | succ count ih =>
+    intro j hj
+    rw [checkPowerRows, Bool.and_eq_true] at hcheck
+    cases j with
+    | zero =>
+      simp only [Nat.zero_mul, Nat.add_zero]
+      intro hzero
+      have hsum : ((row.map Prod.fst).sum : ZMod m) = 0 := by
+        rw [cast_powerRow_sum, hrow, List.map_map]
+        exact (rangeMoment_eq_list_sum m p e).symm ▸ hzero
+      have hmod := Nat.mod_eq_zero_of_dvd ((ZMod.natCast_eq_zero_iff _ _).mp hsum)
+      simp [hmod] at hcheck
+    | succ j =>
+      have hnext : castPowerRow m (advancePowerRow m row) =
+          (List.range p).map (fun (i : ℕ) => ((i : ZMod m) ^ (e + step), (i : ZMod m) ^ step)) := by
+        rw [cast_advancePowerRow, hrow, List.map_map]
+        simp [Function.comp_def, pow_add]
+      simpa only [Nat.succ_mul, ← Nat.add_assoc, Nat.add_right_comm] using
+        ih (e + step) (advancePowerRow m row) hnext hcheck.2 j (by omega)
+
+private def initialPowerRow (m p e step : ℕ) : List (ℕ × ℕ) :=
+  (List.range p).map fun i => (modularPower m i e, modularPower m i step)
+
+private theorem checkPrimeRows_sound (p count : ℕ) (hp : 3 ≤ p)
+    (hcheck : checkPowerRows (p ^ 3) (initialPowerRow (p ^ 3) p (p - 3) (2 * p)) count = true) :
+    ∀ j < count, ¬ (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (p * (2 * j + 1) - 3) := by
+  intro j hj hd
+  have hv := checkPowerRows_sound (p ^ 3) p (p - 3) (2 * p) count _ (by
+    simp [initialPowerRow, castPowerRow, List.map_map, Function.comp_def, cast_modularPower]) hcheck j hj
+  have he : p * (2 * j + 1) - 3 = p - 3 + j * (2 * p) := by
+    rw [Nat.mul_add, Nat.mul_one, ← Nat.mul_assoc, Nat.mul_comm p 2, Nat.mul_comm (2 * p) j]
+    omega
+  rw [he] at hd
   have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ (p ^ 3)).mpr
     (by simpa only [Nat.cast_pow] using hd)
-  change Int.castRingHom (ZMod (p ^ 3)) (rangeMoment ℤ p k) = 0 at hz
+  change Int.castRingHom (ZMod (p ^ 3)) (rangeMoment ℤ p _) = 0 at hz
   rw [map_rangeMoment] at hz
-  let s := ∑ i ∈ range p, modularPower (p ^ 3) i k
-  have hs : (s : ZMod (p ^ 3)) = 0 := by
-    simpa only [s, Nat.cast_sum, cast_modularPower, rangeMoment] using hz
-  exact h (Nat.mod_eq_zero_of_dvd ((ZMod.natCast_eq_zero_iff _ _).mp hs))
+  exact hv hz
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1500000 in
@@ -1670,19 +1735,29 @@ theorem not_quartic_zero_of_small_prime_dvd (n p : ℕ) [Fact p.Prime]
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1500000 in
-theorem not_quartic_zero_of_101_dvd (n : ℕ) (hn : 7 ≤ n) (ho : Odd n) (hp : 101 ∣ n) :
+/-- The modular recurrence also excludes the primes from 101 through 113. -/
+theorem not_quartic_zero_of_prime_dvd_up_to_113 (n p : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hbound : p ≤ 113) (hpn : p ∣ n) :
     ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
-  let : Fact (Nat.Prime 101) := ⟨by decide⟩
-  apply not_quartic_zero_of_cube_certificate n 101 hn ho (by decide) hp
-  have hcert : ∀ j : Fin 101, Odd j.val →
-      (∑ i ∈ range 101, modularPower (101 ^ 3) i (101 * j.val - 3)) % 101 ^ 3 ≠ 0 :=
-    by decide +kernel
+  by_cases h97 : p ≤ 97
+  · exact not_quartic_zero_of_small_prime_dvd n p hn ho hp h97 hpn
+  apply not_quartic_zero_of_cube_certificate n p hn ho hp hpn
+  have hcert : ∀ q : Fin 114, q.val.Prime → 98 ≤ q.val →
+      checkPowerRows (q.val ^ 3) (initialPowerRow (q.val ^ 3) q.val (q.val - 3) (2 * q.val))
+        (q.val / 2) = true := by decide +kernel
+  have hrows := hcert ⟨p, by omega⟩ Fact.out (show 98 ≤ p by omega)
   intro j hj
-  exact cube_test_of_modular_sum 101 _ (hcert j hj)
+  obtain ⟨k, hk⟩ := hj
+  have hjlt := j.isLt
+  have hpodd := (Fact.out : p.Prime).odd_of_ne_two (by omega)
+  rw [Nat.odd_iff] at hpodd
+  change j.val = 2 * k + 1 at hk
+  rw [hk]
+  exact checkPrimeRows_sound p (p / 2) (by omega) hrows k (by omega)
 
-/-- Odd composite inputs below 103² fail the quartic divisibility test. -/
+/-- Odd composite inputs below 127² fail the quartic divisibility test. -/
 theorem not_quartic_zero_of_small_composite (n : ℕ) (hn : 7 ≤ n) (ho : Odd n)
-    (hcomp : ¬ n.Prime) (hbound : n < 103 ^ 2) :
+    (hcomp : ¬ n.Prime) (hbound : n < 127 ^ 2) :
     ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
   intro hd
   let p := n.minFac
@@ -1690,20 +1765,14 @@ theorem not_quartic_zero_of_small_composite (n : ℕ) (hn : 7 ≤ n) (ho : Odd n
   have hpn : p ∣ n := Nat.minFac_dvd n
   have h5 := ((prime_obstructions_of_quartic_zero n (by omega) ho hd).2 p hp hpn).1
   have hsq : p ^ 2 ≤ n := Nat.minFac_sq_le_self (by omega) hcomp
-  have hlt : p < 103 := by
+  have hlt : p < 127 := by
     by_contra! h
     exact (not_le_of_gt hbound) ((Nat.pow_le_pow_left h 2).trans hsq)
-  by_cases hp101 : p = 101
-  · exact not_quartic_zero_of_101_dvd n hn ho (hp101 ▸ hpn) hd
-  have h97 : p ≤ 97 := by
+  have hgap : ∀ q : Fin 127, 114 ≤ q.val → ¬ q.val.Prime := by decide
+  have h113 : p ≤ 113 := by
     by_contra! h
-    have hh : p = 98 ∨ p = 99 ∨ p = 100 ∨ p = 102 := by omega
-    rcases hh with hh | hh | hh | hh
-    · exact (by decide : ¬ Nat.Prime 98) (hh ▸ hp)
-    · exact (by decide : ¬ Nat.Prime 99) (hh ▸ hp)
-    · exact (by decide : ¬ Nat.Prime 100) (hh ▸ hp)
-    · exact (by decide : ¬ Nat.Prime 102) (hh ▸ hp)
+    exact hgap ⟨p, hlt⟩ h hp
   let : Fact p.Prime := ⟨hp⟩
-  exact not_quartic_zero_of_small_prime_dvd n p hn ho h5 h97 hpn hd
+  exact not_quartic_zero_of_prime_dvd_up_to_113 n p hn ho h5 h113 hpn hd
 
 end OMA.A284760
