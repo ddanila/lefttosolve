@@ -41,14 +41,22 @@ import BatchCofactors21776263_25326817
 -- Generate at degree 6260 with --split --input-window 1024 --product-window 512
 -- --cache-product --affine-window 3289 6262 4045 4575.
 import BatchCofactors25333079_28614367
+-- Generate at degree 6260 with --split --input-window 1024 --product-window 512
+-- --cache-product --affine-window 3289 6262 4575 5089.
+import BatchCofactors28651939_31776677
 
 namespace OMA.A284760
 
 open Finset
 
-private theorem not_quartic_zero_of_6263_cofactor_window (n lo hi : ℕ)
+/-- A checked cofactor window advances the exclusion up to the square
+of any certified floor for the other prime factors. -/
+theorem not_quartic_zero_of_6263_cofactor_window_of_prime_floor (n lo hi B : ℕ)
     (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
-    (hbound : n < 6263 * (3289 + 6262 * hi)) (hhi : 3289 + 6262 * hi ≤ 6263 ^ 2)
+    (hbound : n < 6263 * (3289 + 6262 * hi)) (hB : 6263 ≤ B)
+    (hhi : 3289 + 6262 * hi ≤ B ^ 2)
+    (hlarge : ∀ s : ℕ, s.Prime → s ∣ n → s ≠ 6263 →
+      n ^ 4 ∣ (∑ i ∈ Ico 1 n, i ^ (n - 2)) → B ≤ s)
     (hprev : n < 6263 * (3289 + 6262 * lo) →
       ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2))
     (hcert : ∀ i : Fin (hi - lo), let q := 3289 + 6262 * (lo + i.val)
@@ -57,11 +65,9 @@ private theorem not_quartic_zero_of_6263_cofactor_window (n lo hi : ℕ)
   by_cases hsmall : n < 6263 * (3289 + 6262 * lo)
   · exact hprev hsmall
   intro hz
-  have hlarge (s : ℕ) (hs : s.Prime) (hsn : s ∣ n) (_ : s ≠ 6263) : 6263 ≤ s :=
-    prime_dvd_ge_6263_of_quartic_zero n s hn ho hs hsn hz
   obtain ⟨q, hqprime, hqlo, _, heq, hqclass⟩ :=
-    quartic_zero_6263_has_prime_cofactor_of_exceptional_bound n 6263 hn ho hcomp hp
-      (hbound.trans_le (Nat.mul_le_mul_left 6263 hhi)) hlarge hz
+    quartic_zero_6263_has_prime_cofactor_of_exceptional_bound n B hn ho hcomp hp
+      (hbound.trans_le (Nat.mul_le_mul_left 6263 hhi)) (fun s hs hsn hne => hlarge s hs hsn hne hz) hz
   have hqgt : 6263 < q := by
     by_contra! h
     obtain rfl : q = 6263 := by omega
@@ -81,6 +87,18 @@ private theorem not_quartic_zero_of_6263_cofactor_window (n lo hi : ℕ)
   exact (hiEq ▸ hcert i (hiEq.symm ▸ hqprime))
     (cofactor_bernoulli_num_dvd_of_quartic_zero 6263 q (by decide) hqprime hqgt (by decide)
       (heq ▸ hz))
+
+private theorem not_quartic_zero_of_6263_cofactor_window (n lo hi : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
+    (hbound : n < 6263 * (3289 + 6262 * hi)) (hhi : 3289 + 6262 * hi ≤ 6263 ^ 2)
+    (hprev : n < 6263 * (3289 + 6262 * lo) →
+      ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2))
+    (hcert : ∀ i : Fin (hi - lo), let q := 3289 + 6262 * (lo + i.val)
+      q.Prime → ¬ (q : ℤ) ∣ (bernoulli 6260).num) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) :=
+  not_quartic_zero_of_6263_cofactor_window_of_prime_floor n lo hi 6263 hn ho hcomp hp
+    hbound le_rfl hhi (fun s hs hsn _ hz => prime_dvd_ge_6263_of_quartic_zero n s hn ho hs hsn hz)
+    hprev hcert
 
 /-- The first shared Bernoulli certificate advances the checked cofactor cutoff. -/
 theorem not_quartic_zero_of_composite_with_6263_lt_2539399_mul (n : ℕ)
@@ -245,5 +263,14 @@ theorem not_quartic_zero_of_composite_with_6263_lt_28651939_mul (n : ℕ)
   apply not_quartic_zero_of_6263_cofactor_window n 4045 4575 hn ho hcomp hp hbound (by decide)
     (not_quartic_zero_of_composite_with_6263_lt_25333079_mul n hn ho hcomp hp)
   exact BatchCofactors25333079_28614367.excludedInWindow
+
+/-- The cached-product certificate covers the next sixty-four prime cofactors. -/
+theorem not_quartic_zero_of_composite_with_6263_lt_31870607_mul (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
+    (hbound : n < 6263 * 31870607) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  apply not_quartic_zero_of_6263_cofactor_window n 4575 5089 hn ho hcomp hp hbound (by decide)
+    (not_quartic_zero_of_composite_with_6263_lt_28651939_mul n hn ho hcomp hp)
+  exact BatchCofactors28651939_31776677.excludedInWindow
 
 end OMA.A284760
