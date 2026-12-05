@@ -4547,3 +4547,56 @@ in total and at most two at any core:
 \(T_u\le7-d<3(4-d)\). In the eight-outside case,
 two selected repeated pairs can then be handled
 by a Hall test for just the other pair.
+
+### Bad pair reservations have maximum degree three in the diagonal model
+
+Consider the model with one independent diagonal outside
+triple per private label, so that each private layer-label
+vertex has degree three in the port graph. Each core
+port meets exactly one outside triple. Write \(a_i(u)\)
+for the number of ports of core \(u\) meeting outside
+vertex \(i\). These numbers are at most three, sum to
+six at each core, and sum to nine over the cores
+for each outside vertex.
+
+For a proposed repeated pair \(i,j\), define its
+excess at core \(u\) by
+\[
+e_{ij}(u)=\max(0,a_i(u)+a_j(u)-3).
+\]
+If this pair fails the single-color Hall test, some
+core subset \(Q\) has only \(|Q|-1\) or fewer eligible
+neighbors. Since the right degree is at most three,
+the number of forbidden incidences in \(Q\) is at
+least \(3|Q|+3\). Therefore
+\(\sum_u e_{ij}(u)\ge3\).
+
+For fixed \(i,u\), the contributions of all possible
+partners satisfy
+\[
+\sum_{j\ne i} e_{ij}(u)\le a_i(u).
+\]
+For \(a_i(u)=0\) the sum is zero. For \(a_i(u)=1\)
+only a partner with three ports contributes, and the
+other five ports allow at most one such partner.
+For \(a_i(u)=2\), the other four ports can contribute
+at most two, by one partner with three ports or
+two partners with two each. For \(a_i(u)=3\), the sum
+just counts the other three ports. Summing over
+cores gives a total partner excess at most nine.
+Thus any outside vertex has at most three partners
+with which it fails Hall. This bound is attained
+in the cubic edge-gadget construction, where each
+of its three neighbors gives a direct one-core
+obstruction.
+
+In particular, with eight diagonal outside triples,
+the graph of pairs that pass the separate Hall
+test has minimum degree at least four. It has two
+disjoint edges, so in this model it is always possible
+to choose the two repeated pairs so that each is
+individually reservable. The remaining issue is
+whether the reservations can be chosen edge-disjoint.
+The small-port-budget test cannot settle this
+submodel, since any pair forbids eighteen original
+ports.
