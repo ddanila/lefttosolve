@@ -2162,3 +2162,38 @@ outside \(N(T)\). Its reserved color allows at least one of the
 four distinct residual labels, since it forbids only three.
 That target has three other neighbors in \(S\), so the move
 satisfies the repair criterion.
+
+### A size bound for the remaining deficient sets
+
+The single-port repair also handles any deficiency-one instance
+whose minimal deficient set has at least twelve cores. Write
+\(s\) and \(t\) for the residual port counts from \(S\) and
+\(T\) to the third triple's forbidden set \(F\), so
+\(4\le s\le t\le9\). The degree slots at \(N(T)\) beyond the
+eligible incidences from \(T\) number at most \(t-4\).
+At most \(9-t\) additional incidences meet \(F\). Consequently
+at most five reserved incidences from \(T\) go to
+\(N(T)\cup F\). At most two cores have both reserved
+incidences there, and at most \(s\) cores in \(S\) have a
+residual forbidden port.
+
+If \(|S|\ge s+3\), choose a core outside both exceptional
+groups. At that core choose a reserved color whose old label
+lies outside \(N(T)\cup F\). It has four eligible residual
+ports. Among those ports, a bad target is either forbidden to
+the chosen reserved color or has degree one in the residual
+graph on \(S\). In the degree-four count for \(N(S)\), there
+are only \(s-4\le5\) slots beyond its residual incidences
+from \(S\). A degree-one target costs three slots, so at most
+one of the four targets has degree one. If all four targets
+are bad, the other three must be forbidden to the reserved
+color. Each of those three labels has at least one outside
+occurrence and therefore costs at least one more slot. This
+would cost at least six slots. Thus a permitted target has
+another neighbor in \(S\), and the preceding swap criterion
+repairs the matching.
+
+The only deficiency-one instances still to treat have
+\(2\le |S|\le s+2\le11\). The lower bound holds because a
+core has four residual ports and at most three can be forbidden.
+The larger deficient set \(T\) may still be unbounded.
