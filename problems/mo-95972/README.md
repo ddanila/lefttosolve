@@ -356,9 +356,8 @@ invertible linear map sending (a,b,c) to (r(a−c),2rb,a+c).
 The kernel conic in the transformed coordinates is
 x² + y² = r²z². The pencils with r = 1 and r = 2 both have constant
 rank two. Their projective conics meet over the complex numbers and
-have no common real point. This example concerns the geometry of the
-pencils. Establishing Hom-order for a proposed module pair requires
-the separate presentation-rank comparisons.
+have no common real point. The cubic and quartic tests above explain why these particular pencils
+cannot occur with the required Hom-order in the dimension-five case.
 
 In the exhaustive F₂ screen, all 70,854 occurrences of source coatoms
 whose three nonzero matrices have rank two admit direct cyclic matches
