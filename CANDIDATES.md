@@ -463,8 +463,13 @@ normal form also has checked finitely supported basis coordinates for
 the kernel, image, and cokernel. Lean identifies the normal form
 with the product of those three arrow modules and checks that
 coordinatewise direct sums of arrows induce coproducts of their
-modules. Applying this comparison to each factor and combining
-the three coproducts remains to be checked.
+modules. Applying the comparison to all three factors and combining
+their index sets gives the checked decomposition of every module as
+a coproduct of the three standard modules. To classify derived
+indecomposables, split off a single standard summand in a nonzero
+cohomology degree before localization. The binary biproduct then
+survives localization, so indecomposability forces the complement
+to vanish.
 
 ## Dropped leads
 

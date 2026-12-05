@@ -629,6 +629,107 @@ abbrev arrowIdentity : ModuleCat.{u} (OneArrow k) :=
 abbrev arrowSourceSimple : ModuleCat.{u} (OneArrow k) :=
   arrowModule (0 : k →ₗ[k] PUnit.{u+1})
 
+open CategoryTheory.Limits in
+/-- Each of the three coordinates of a module is a coproduct of copies
+of the corresponding standard module. -/
+theorem oneArrowModule_standardCoproductFactors (M : ModuleCat.{u} (OneArrow k)) :
+    ∃ (I J L : Type u), Nonempty (M ≅ ModuleCat.of (OneArrow k)
+      ((↑(∐ (fun _ : I => arrowSourceSimple k) : ModuleCat (OneArrow k))) ×
+        (↑(∐ (fun _ : J => arrowIdentity k) : ModuleCat (OneArrow k))) ×
+        (↑(∐ (fun _ : L => arrowTargetSimple k) : ModuleCat (OneArrow k))))) := by
+  classical
+  obtain ⟨I, J, L, ⟨h⟩⟩ := oneArrowModule_finsupp_split M
+  let eZero (X : Type u) : PUnit.{u+1} ≃ₗ[k] (X →₀ PUnit.{u+1}) :=
+    LinearEquiv.ofBijective 0 ⟨fun _ _ _ => Subsingleton.elim _ _, fun x => ⟨0, by ext⟩⟩
+  let eI : arrowModule (0 : (I →₀ k) →ₗ[k] PUnit.{u+1}) ≅
+      ∐ (fun _ : I => arrowSourceSimple k) :=
+    arrowModuleCongr _ _ (LinearEquiv.refl _ _) (eZero I)
+      (by intro x; ext) ≪≫
+      arrowModule_finsupp_coproduct (ι := I) (0 : k →ₗ[k] PUnit.{u+1})
+  let eJ : arrowModule (LinearMap.id : (J →₀ k) →ₗ[k] (J →₀ k)) ≅
+      ∐ (fun _ : J => arrowIdentity k) := by
+    simpa only [Finsupp.mapRange.linearMap_id] using
+      arrowModule_finsupp_coproduct (ι := J) (LinearMap.id : k →ₗ[k] k)
+  let eL : arrowModule (0 : PUnit.{u+1} →ₗ[k] (L →₀ k)) ≅
+      ∐ (fun _ : L => arrowTargetSimple k) :=
+    arrowModuleCongr _ _ (eZero L) (LinearEquiv.refl _ _)
+      (by intro x; ext i; rfl) ≪≫
+      arrowModule_finsupp_coproduct (ι := L) (0 : PUnit.{u+1} →ₗ[k] k)
+  exact ⟨I, J, L, ⟨h.symm ≪≫ arrowModule_normalFormProduct ≪≫
+    (eI.toLinearEquiv.prodCongr (eJ.toLinearEquiv.prodCongr eL.toLinearEquiv)).toModuleIso⟩⟩
+
+open CategoryTheory.Limits in
+/-- The concrete product of two modules is their binary coproduct. -/
+noncomputable def moduleProductIsoCoprod {R : Type u} [Ring R]
+    (X Y : ModuleCat.{v} R) : ModuleCat.of R (X × Y) ≅ X ⨿ Y := by
+  let l := ModuleCat.ofHom (LinearMap.inl R X Y)
+  let r := ModuleCat.ofHom (LinearMap.inr R X Y)
+  refine (colimit.isoColimitCocone ⟨BinaryCofan.mk l r, BinaryCofan.isColimitMk
+    (fun s => ModuleCat.ofHom (s.inl.hom.coprod s.inr.hom)) ?_ ?_ ?_⟩).symm
+  · intro s
+    apply ModuleCat.hom_ext
+    exact LinearMap.coprod_inl _ _
+  · intro s
+    apply ModuleCat.hom_ext
+    exact LinearMap.coprod_inr _ _
+  · intro s m hl hr
+    apply ModuleCat.hom_ext
+    apply LinearMap.prod_ext
+    · exact (congrArg ModuleCat.Hom.hom hl).trans (LinearMap.coprod_inl _ _).symm
+    · exact (congrArg ModuleCat.Hom.hom hr).trans (LinearMap.coprod_inr _ _).symm
+
+/-- Put two families on the two summands of their index type. -/
+abbrev sumFamily {I J A : Type*} (X : I → A) (Y : J → A) : I ⊕ J → A :=
+  @Sum.rec I J (fun _ => A) X Y
+
+open CategoryTheory.Limits in
+/-- A coproduct indexed by a sum is the binary coproduct of the two
+coproducts indexed by its summands. -/
+noncomputable def coproductSumIso {C : Type u} [Category.{v} C]
+    {I J : Type*} (X : I → C) (Y : J → C) [HasCoproduct X] [HasCoproduct Y]
+    [HasCoproduct (sumFamily X Y)] [HasBinaryCoproduct (∐ X) (∐ Y)] :
+    (∐ X) ⨿ (∐ Y) ≅ ∐ (sumFamily X Y) where
+  hom := coprod.desc
+    (Sigma.desc (fun i => Sigma.ι (sumFamily X Y) (Sum.inl i)))
+    (Sigma.desc (fun j => Sigma.ι (sumFamily X Y) (Sum.inr j)))
+  inv := Sigma.desc fun i => match i with
+    | .inl j => Sigma.ι X j ≫ coprod.inl
+    | .inr j => Sigma.ι Y j ≫ coprod.inr
+  hom_inv_id := by
+    apply coprod.hom_ext
+    · apply Sigma.hom_ext
+      intro i
+      simp only [Category.comp_id, coprod.inl_desc_assoc]
+      rw [← Category.assoc, Sigma.ι_desc, Sigma.ι_desc]
+    · apply Sigma.hom_ext
+      intro j
+      simp only [Category.comp_id, coprod.inr_desc_assoc]
+      rw [← Category.assoc, Sigma.ι_desc, Sigma.ι_desc]
+  inv_hom_id := by
+    apply Sigma.hom_ext
+    rintro (i | j)
+    · simp only [Category.comp_id, Sigma.ι_desc_assoc]
+      rw [Category.assoc, coprod.inl_desc, Sigma.ι_desc]
+    · simp only [Category.comp_id, Sigma.ι_desc_assoc]
+      rw [Category.assoc, coprod.inr_desc, Sigma.ι_desc]
+
+open CategoryTheory.Limits in
+/-- Every module over the one-arrow algebra is a single coproduct of
+copies of the three standard modules, with no bound on multiplicities. -/
+theorem oneArrowModule_standardCoproduct (M : ModuleCat.{u} (OneArrow k)) :
+    ∃ (I J L : Type u), Nonempty (M ≅ ∐ (sumFamily
+      (fun _ : I => arrowSourceSimple k) (sumFamily
+        (fun _ : J => arrowIdentity k) (fun _ : L => arrowTargetSimple k)))) := by
+  obtain ⟨I, J, L, ⟨h⟩⟩ := oneArrowModule_standardCoproductFactors k M
+  let X : I → ModuleCat (OneArrow k) := fun _ => arrowSourceSimple k
+  let Y : J → ModuleCat (OneArrow k) := fun _ => arrowIdentity k
+  let Z : L → ModuleCat (OneArrow k) := fun _ => arrowTargetSimple k
+  let b := moduleProductIsoCoprod (∐ Y) (∐ Z)
+  refine ⟨I, J, L, ⟨h ≪≫ moduleProductIsoCoprod (∐ X) (ModuleCat.of (OneArrow k)
+      (↑(∐ Y : ModuleCat (OneArrow k)) × ↑(∐ Z : ModuleCat (OneArrow k)))) ≪≫
+    coprod.mapIso (Iso.refl _) (b ≪≫ coproductSumIso Y Z) ≪≫
+    coproductSumIso X (sumFamily Y Z)⟩⟩
+
 def targetToIdentity : arrowTargetSimple k ⟶ arrowIdentity k :=
   arrowModuleHom _ _ 0 LinearMap.id (by simp)
 
