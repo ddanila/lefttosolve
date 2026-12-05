@@ -1542,3 +1542,39 @@ The full coloring `315042 | 034251 | 420513 | 021354`
 shows that recoloring the cores can make the same completion
 extend. Both witnesses were checked against the original
 triple adjacencies.
+
+### Two exchanges suffice in the three-core five-triple completions
+
+Take any of the three binary outside types of size five and
+add the isolated outside triple `222`. Use exactly three cores
+and the three private labels \(0,1,2\), distinct from the core
+labels. The [repair checker](check-five-binary-repair.cpp)
+enumerates all port-pair lists satisfying the layer counts,
+quotienting by simultaneous permutation of the cores. For each
+completion it enumerates all proper core colorings, fixing the
+first core's color order to remove global color renaming.
+An exhaustive list-coloring check determines which of those
+colorings extend to the six outside vertices.
+
+Join two core colorings if one comes from the other by swapping
+the colors on a connected component induced by two colors.
+The checker searches backwards from all extendible colorings.
+The following distances are exact in this exchange graph.
+
+| Five outside triples | Completions | Distance 0 | Distance 1 | Distance 2 |
+| --- | ---: | ---: | ---: | ---: |
+| `000,001,010,011,100` | 2 | 30,966 | 52,218 | 432 |
+| `000,001,010,100,111` | 5 | 106,412 | 185,936 | 4,536 |
+| `000,001,010,101,110` | 5 | 111,334 | 181,806 | 3,744 |
+
+All 677,384 normalized core colorings were reached. For an
+explicit distance-two case of the first type, take layer pairs
+`12,12,12` in the first layer and `02,12,12` in each of the
+other two. The core coloring
+`012345 | 103254 | 234501` has no outside extension and no
+single exchange leading to an extension. In the middle core,
+exchange 2 and 4 at its fourth and sixth vertices, then 2
+and 3 at its third and sixth vertices. Each exchanged pair
+is a whole two-color component at the time. This gives
+`012345 | 102453 | 234501`, which extends with outside colors
+`015332` in the order above followed by `222`.
