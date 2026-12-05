@@ -288,15 +288,21 @@ necessary ninth-power test at the canonical exponent modulo φ(p⁶)
 for every cubed prime divisor. The direct computation matched 88
 lift cases and 60 prime-block corrections.
 
-The remaining squared-block input to that calculation needs
-precision p⁸. A proposed formula for 30 times this moment uses the
-three prime-block moments at k, k−2 and k−4 with coefficients
-30p, 5k(k−1)p³(p²−1) and 2·choose(k,4)·p⁵(p²−1)(3p²−7).
-The hypothesis is p ≥ 11, even k ≥ 8, and both k−4 and k−6
-nonexceptional. This formula matched 338 direct computations.
-Substitution into the cubed-prime expression matched another 148
-direct computations modulo p⁹. These higher-precision square-block
-and three-prime-sum formulas still need Lean proofs.
+For p ≥ 11 and even k ≥ 8, Lean verifies the squared-block
+identity modulo p⁸ when k−6 is nonexceptional. The coefficients
+of the prime-block moments at k, k−2 and k−4 in 60 times the
+squared-block moment are 60p, 10k(k−1)p³(p²−1) and
+4·choose(k,4)·p⁵(p²−1)(3p²−7). Combining this with the ninth-power
+lift eliminates the squared block entirely. The cubed-block
+coefficients are 60p², 10k(k−1)p⁴(p⁴−1) and
+4·choose(k,4)·p⁶(p²−1)(3p²−7). The three short Fermat-period
+expansions take seven, five and three terms. The exceptional
+base indices four and six are excluded by their Bernoulli
+numerators, so the short test applies to every cubed prime
+divisor of a quartic zero. The canonical application was replayed
+against the landed Kummer proof. Direct arithmetic matched 338
+squared blocks, 148 cubed blocks and 41 short expansions at
+canonical cubed-prime exponents.
 
 The fixed-cofactor screen theorem packages this into a single
 obligation over prime divisors of the numerator of B_(c−3) above c.
@@ -599,6 +605,12 @@ compatible with 6263 and 154 passed the middle-index filters.
 None passed the cube test. A separate direct recurrence agreed
 at 117503.
 
+The 120,001–125,000 extension tested another 433 primes and
+26,517,330 exponent classes. Of 225 square survivors, 217 were
+compatible with 6263 and 165 passed the middle-index filters.
+None passed the cube test. A separate direct recurrence agreed
+at 122501.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -609,10 +621,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 120011. With the cofactor scan through 2·10¹², the numerical
+screen is 125003. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-120011² = 14,402,640,121. The numerical bound for multiples of 6263 is
-6263·120011² = 90,203,735,077,823.
+125003² = 15,625,750,009. The numerical bound for multiples of 6263 is
+6263·125003² = 97,864,072,306,367.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -900,6 +912,11 @@ the 5498–5693 range. It excludes odd composites below 5701² = 32,501,401
 and odd inputs with at least three prime factors counted with multiplicity
 below 5701³ = 185,290,487,101. Generate its prerequisite with
 `python3 problems/a284760/generate_prime_range.py 5498 5693 OUTPUT --batch-size 1`.
+[PrimeBatch5897.lean](problems/a284760/PrimeBatch5897.lean) adds
+the 5694–5897 range. It excludes odd composites below 5903² = 34,845,409
+and odd inputs with at least three prime factors counted with multiplicity
+below 5903³ = 205,692,449,327. Generate its prerequisite with
+`python3 problems/a284760/generate_prime_range.py 5694 5897 OUTPUT --batch-size 1`.
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with
