@@ -6011,3 +6011,36 @@ one and zero for pairs \((000,121)\) and \((022,110)\).
 Thus these profiles have a direct matching certificate
 whenever the six remaining marked ports are distributed
 with at most four on any one core.
+
+#### Exhaustive certificates for patterns 15 and 16
+
+The `--verify-exceptional` mode of the core-profile checker
+enumerates every multiset of marked core profiles for these
+two patterns. At each step take the least outside label with
+remaining ports. Some remaining core must contain it, so
+branch over all feasible core types containing that label.
+While the least label stays the same, take types in
+nondecreasing order. This removes permutations of cores
+without excluding a multiset. The recursion ends when it
+has used every marked port. Cores with no marked ports need
+not be represented.
+
+For each pattern the checker examines 297,118 multisets.
+Of these, 296,706 pass the quarter-bound interval test,
+396 pass the stronger unmarked-port sum test, and 16 pass
+the direct covering-matching criterion. The linear solver
+only supplies trial weights for the 396 profiles. The
+checker recovers rational weights and verifies the core
+and shared quotas, all forced-port values, and the sum of
+the four largest deviations of either sign at distinct
+cores. A failure to verify any weight stops the check.
+The direct cases verify the marked port counts and the
+two reserved ports and then use the unmarked flow argument
+above.
+
+Pipe the complete tight-pattern stream from the shared-port
+enumerator into `search-tight-core-profiles.py --verify-exceptional`.
+Together with the charge certificates this settles 27 of
+the 28 tight outside patterns for arbitrary core incidence.
+The 72-pair pattern 2 and the general eight-outside case
+remain open.

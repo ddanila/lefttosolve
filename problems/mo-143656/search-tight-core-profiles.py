@@ -21,14 +21,14 @@ def labels(triples, pair):
     return {(layer, label) for vertex in pair for layer, label in enumerate(triples[vertex])}
 
 
-def pair_choices(triples, degree):
+def pair_choices(triples, degree, shared_cost=4):
     independent = [(u, v) for u, v in combinations(range(8), 2)
                    if all(a != b for a, b in zip(triples[u], triples[v]))]
     for first, second in combinations(independent, 2):
         if set(first) & set(second):
             continue
         a, b = labels(triples, first), labels(triples, second)
-        if sum(degree[label] for label in a & b) == 4:
+        if shared_cost is None or sum(degree[label] for label in a & b) == shared_cost:
             yield a, b
 
 
@@ -102,7 +102,31 @@ def passes_unmarked_sums(profiles, first, second):
                     upper.append(sign/2)
     result = linprog(np.zeros(columns), A_ub=constraints, b_ub=upper,
                      A_eq=equal, b_eq=[3]*cores + [2], bounds=bounds)
-    return result.success
+    if not result.success:
+        return False
+
+    # The solver only proposes weights. Check the certificate independently.
+    weights = [Fraction(float(value)).limit_denominator(10000) for value in result.x[:len(ports)]]
+    if any(not 0 <= weight <= 1 for weight in weights):
+        raise ValueError('fractional witness has a port outside [0,1]')
+    if any(sum(weights[i:i + 6]) != 3 for i in range(0, len(ports), 6)):
+        raise ValueError('fractional witness has an incorrect core quota')
+    if sum(w for label, w in zip(ports, weights) if label in first & second) != 2:
+        raise ValueError('fractional witness has an incorrect shared quota')
+    if any((label in first - second and w != 0) or (label in second - first and w != 1)
+           for label, w in zip(ports, weights)):
+        raise ValueError('fractional witness puts weight on a forbidden port')
+    for layer in range(3):
+        for sign in (-1, 1):
+            maxima = []
+            for core in range(cores):
+                start = 6*core + 2*layer
+                deviations = [sign*(weights[i] - Fraction(1, 2))
+                              for i in range(start, start + 2) if ports[i] is None]
+                maxima.append(max([0] + deviations))
+            if sum(sorted(maxima, reverse=True)[:4]) > 1:
+                raise ValueError('fractional witness exceeds the unmarked-port sum bound')
+    return True
 
 
 def search(triples, time_limit):
@@ -223,12 +247,68 @@ def verify_charges(triples, certificate):
     return total
 
 
+def verify_exceptional_profiles(triples):
+    counts = Counter((layer, label) for row in triples for layer, label in enumerate(row))
+    degree = {label: 4 - count for label, count in counts.items()}
+    active = {label: count for label, count in sorted(degree.items()) if count}
+    profiles = core_profiles(degree)
+    pairs = list(pair_choices(triples, degree))
+    all_pairs = list(pair_choices(triples, degree, shared_cost=None))
+    charges = {profile: [charge_rows(profile, a, b) for a, b in pairs] for profile in profiles}
+    anchored = {label: [profile for profile in profiles if label in profile] for label in active}
+    order = {profile: i for i, profile in enumerate(profiles)}
+    totals = Counter()
+
+    def covering_matchings(chosen):
+        for core, profile in enumerate(chosen):
+            if len(profile) != 6:
+                continue
+            others = chosen[:core] + chosen[core + 1:]
+            if any(len(row) > 4 for row in others) or sum(map(len, others)) > 6:
+                continue
+            if any(a != b for first, second in all_pairs
+                   for a in profile - first for b in profile - second):
+                return True
+        return False
+
+    def visit(remaining, chosen, anchor=None, minimum=0):
+        label = next((v for v in active if remaining[v]), None)
+        if label is None:
+            totals['profiles'] += 1
+            by_pair = zip(*(charges[profile] for profile in chosen))
+            if any(max(map(sum, zip(*rows))) < 9 for rows in by_pair):
+                totals['quarter bound'] += 1
+            elif covering_matchings(chosen):
+                totals['direct matchings'] += 1
+            elif any(passes_unmarked_sums(chosen, a, b) for a, b in pairs):
+                totals['unmarked sums'] += 1
+            else:
+                raise ValueError(f'no certificate for core profile {chosen}')
+            return
+        for profile in anchored[label]:
+            index = order[profile]
+            if (label == anchor and index < minimum) or not all(remaining[v] for v in profile):
+                continue
+            for v in profile:
+                remaining[v] -= 1
+            visit(remaining, chosen + [profile], label, index)
+            for v in profile:
+                remaining[v] += 1
+
+    visit(active.copy(), [])
+    return dict(totals)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('patterns', type=int, nargs='*', help='zero-based indices, default all')
     parser.add_argument('--time-limit', type=float, default=10, help='seconds per pattern')
     parser.add_argument('--verify-charges', action='store_true', help='check the saved rational certificates')
+    parser.add_argument('--verify-exceptional', action='store_true',
+                        help='exhaustively verify tight patterns 15 and 16')
     args = parser.parse_args()
+    if args.verify_exceptional and (args.patterns or args.verify_charges):
+        parser.error('--verify-exceptional uses the complete tight-pattern stream')
     certificates = {}
     branch_certificates = {}
     if args.verify_charges:
@@ -236,11 +316,15 @@ def main():
             parser.error('--verify-charges needs the complete tight-pattern stream')
         certificates = json.loads(Path(__file__).with_name('tight-profile-charges.json').read_text())
         branch_certificates = json.loads(Path(__file__).with_name('tight-profile-branches.json').read_text())
+    exceptional = {15, 16} if args.verify_exceptional else set()
     for i, line in enumerate(sys.stdin):
-        if args.patterns and i not in args.patterns:
+        if (args.patterns and i not in args.patterns) or (args.verify_exceptional and i not in exceptional):
             continue
         triples = list(zip(*(map(int, coordinate) for coordinate in line.split())))
-        if args.verify_charges:
+        if args.verify_exceptional:
+            print(i, verify_exceptional_profiles(triples), flush=True)
+            exceptional.remove(i)
+        elif args.verify_charges:
             key = ' '.join(line.split())
             certificate = certificates.pop(key, None)
             if certificate is not None:
@@ -250,7 +334,7 @@ def main():
                 print(i, 'verified failure branches with', verify_branch_charges(triples, tree), 'leaves')
         else:
             print(i, *search(triples, args.time_limit), flush=True)
-    if certificates or branch_certificates:
+    if certificates or branch_certificates or exceptional:
         parser.error('the tight-pattern stream did not contain every certificate pattern')
 
 
