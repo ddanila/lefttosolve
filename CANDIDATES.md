@@ -1286,6 +1286,13 @@ A composite gcd without 6263 would require two factors at least
 7817. A gcd containing 6263 twice is already excluded, and a
 second distinct factor would reach 6263·7817.
 
+The numerical chirp screen can apply this restriction with
+`--gcd-filter` before computing cube sums. It reports how many
+square survivors the restriction removes and checks the prime
+bound at startup. Across primes 7 through 1200, it skipped 24 of
+90 cube checks, with zero cube survivors in both runs. The default
+run computes a cube sum for every square survivor.
+
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with

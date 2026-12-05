@@ -10,6 +10,19 @@ from generate_prime_range import prime_factors
 from screen_6263_power_cofactors import sieve_primes
 
 
+# Lean verifies shortBernoulliIndex_gcd_7817 in PrimeBatch7793.lean.
+EXCEPTIONAL_PRIME = 6263
+VERIFIED_PRIME_FLOOR = 7817
+GCD_FILTER_LIMIT = 2 * EXCEPTIONAL_PRIME * VERIFIED_PRIME_FLOOR
+
+
+def passes_verified_gcd_filter(prime, index):
+    common = gcd(index + 3, prime - 1)
+    return common in (1, EXCEPTIONAL_PRIME) or (
+        common >= VERIFIED_PRIME_FLOOR and prime_factors(common) == [common]
+    )
+
+
 def square_survivors(prime):
     """Use the chirp convolution to test all admissible classes modulo p²."""
     half = (prime - 1) // 2
@@ -60,10 +73,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('first', type=int)
     parser.add_argument('last', type=int)
+    parser.add_argument('--gcd-filter', action='store_true',
+                        help=f'skip cube checks using the verified gcd restriction through {GCD_FILTER_LIMIT}')
     args = parser.parse_args()
     if not 5 <= args.first <= args.last:
         parser.error('require 5 <= first <= last')
-    classes = shortlisted = compatible = middle = checked = hits = 0
+    if args.gcd_filter and args.last > GCD_FILTER_LIMIT:
+        parser.error(f'--gcd-filter requires last <= {GCD_FILTER_LIMIT}')
+    classes = shortlisted = compatible = middle = checked = hits = gcd_rejected = 0
     for prime in sieve_primes(args.last):
         if prime < args.first:
             continue
@@ -77,6 +94,9 @@ def main():
             gcd_match = gcd(index + 3, prime - 1) == gcd(6263, prime - 1)
             shared_match = (index + 3 - 3289) % gcd(prime - 1, 6262) == 0
             middle += match and gcd_match and shared_match
+            if args.gcd_filter and not passes_verified_gcd_filter(prime, index):
+                gcd_rejected += 1
+                continue
             if passes_cube_test(prime, exponent):
                 hits += 1
                 print('Survivor', prime, index, exponent, 'compatible', match, flush=True)
@@ -85,6 +105,8 @@ def main():
                   'compatible', compatible, 'middle', middle, 'hits', hits, flush=True)
     print('Interval', args.first, args.last, 'primes', checked, 'classes', classes,
           'shortlisted', shortlisted, 'compatible', compatible, 'middle', middle, 'hits', hits)
+    if args.gcd_filter:
+        print('Verified gcd filter rejected', gcd_rejected, 'square survivors before cube checks')
 
 
 if __name__ == '__main__':
