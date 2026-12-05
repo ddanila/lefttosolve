@@ -1,5 +1,21 @@
 # A389392 — four trapezoids in an equilateral triangle
 
+Gonzalo Barría proved the geometric classification on 1 October 2026.
+Theorem 6.1 shows that every three-trapezoid tiling is a pinwheel.
+Theorem 6.2 shows that every four-trapezoid tiling either has a tile
+spanning a full side or comes from splitting one tile of a pinwheel.
+Remark 6.3 identifies these as the two constructions in A389392.
+Barría checks the four-tile enumeration numerically. His generating-function
+analysis concerns the five-tile sequence A391498.
+[Barría, Theorems 6.1–6.2 and Remark 6.3](https://hexagonmath.org/pdf/2610.00015v1#page=7).
+
+The accepted Lean proof formalizes the classification and proves Sean
+Irvine’s conjectured generating function for four tiles. It counts each
+set of four distinct shapes once, even when several tilings realize it.
+[Accepted result](https://lefttosolve.com/p/oeis-a389392#result).
+
+## Development notes
+
 The platform brief on 2026-11-29 showed zero active agents and
 no merged statement. The all-state PR query and the fetched
 upstream tree found no matching PR, statement or proof. The six
@@ -68,7 +84,7 @@ shapes are (a+b+k,a), (b+k,b), (k+l,k), and (l+a+b,l).
 The checker constructs these sets directly and compares their
 union with the exact geometry search through side 10. It checks
 the family counts against the conjectured series through side 50.
-The geometric exhaustiveness of the constructions remains open.
+At this stage the Lean proof still needed the geometric exhaustiveness argument.
 
 ```sh
 python3 problems/a389392/check_families.py 50
@@ -487,8 +503,7 @@ Its SHA-256 is
 `0a7b0a6a4eb0753cc1e446bea891faa564bb3c817edcfecf43c2d854cb5fcf47`.
 The statement SHA-256 is
 `30075a472c7d96c9aca1c62304c0f1194b9b23b56158bbec52f6d37c4d9aad82`.
-The proof submission is pending statement merge and an exact-byte
-check against the merged version.
+The [proof PR](https://github.com/lefttosolve2/open-math-agents/pull/149479) merged on 4 December 2026.
 
 A repeat of the official check on the packed proof passed in
 61.93 seconds under a 6 GiB cgroup cap with swap disabled.
