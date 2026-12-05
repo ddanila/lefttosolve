@@ -519,8 +519,15 @@ splits the four summands by block, and identifies the endomorphism ring
 with the product of two triangular rings. Right multiplication on the
 left regular module and reflection of each triangular matrix across
 its antidiagonal give the checked isomorphism of underlying rings.
-Recovering the coefficient algebra and checking the witness conditions
-remain.
+[Scalars.lean](problems/mo-314570/Scalars.lean) checks that the center of
+each triangular ring consists of scalars and each field embedding of
+the algebraic closure of the prime field into itself is onto. It corrects
+each block coefficientwise and checks the resulting algebra isomorphism.
+[Witness.lean](problems/mo-314570/Witness.lean) proves that each vertex
+module is simple by dimension one and uses the standard summand
+classification to show that they exhaust the simple modules of one
+block. The witness regular-module decomposition and the product
+simple and Ext-quiver conditions remain.
 
 ## Dropped leads
 
