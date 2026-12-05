@@ -17,6 +17,7 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
 | --- | --- | --- | --- | --- | --- |
+| [A216496 R1.H2.R1.H1](proofs/oeis-a216496.R1.H2.R1.H1.lean) | [Site receipt 32962](https://lefttosolve.com/r/32962) | `493ef4eb25` (proof Git blob) | 0 | None recorded | The stock checker accepted the 12,841-character bounded certificate. All 462 primes from 558 through 4096 end a four-term progression of primes. Checking divisibility by the small primes avoids repeated evaluation of general primality tests. Upstream `89c5895805` matched all three prerequisite blobs and checker inputs, and the proof path was absent. The receipt matches the account, path and both hashes. Await verdict and landing. |
 | [A204844 R1.H2.R1.H1](proofs/oeis-a204844.R1.H2.R1.H1.lean) | [Site receipt 32911](https://lefttosolve.com/r/32911) | `baf35464f0` (proof Git blob) | 0 | None recorded | The stock checker accepted the 2,577-character certificate for the 668 integers in the interval. Each entry supplies a proper divisor of the integer or a rotation with a small proper divisor. Upstream `21b14776ab` matched all three prerequisite blobs and the checker inputs. The live receipt matches the account, exact path and both hashes. Await verdict and landing. |
 | [MO 119798](proofs/mo-119798.lean) | [Site receipt 32838](https://lefttosolve.com/r/32838) | `009886e132` (proof Git blob) | 0 | None recorded | The stock checker accepted the 5,604-character spectral bound. The Euler and cusp counts give at most `12g - 12` switches, and the Gram trace and integer characteristic polynomial bound the positive eigenvalues. At `5b24e0fee7` the exact statement blob was `a47cea9876`, checker inputs matched, and the raw proof path returned 404. The live receipt matches the account, exact path and both hashes. Await verdict and landing. |
 | [MO 38424](proofs/mo-38424.lean) | [Site receipt 32809](https://lefttosolve.com/r/32809) | `21fc327583` (proof Git blob) | 0 | None recorded | The stock checker accepted the 3,580-character proof. The two projections are logical, and preservation of the sum of the two one-sided singleton objects rules out both a common source and a common target. At `8effef38be` the exact statement blob was `358047b8fb`, checker inputs matched, and the raw proof path returned 404. The live receipt matches the account, exact path and both hashes. Await verdict and landing. |
@@ -165,7 +166,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-**Local screening for A216496 R1.H2.R1.H1.** At upstream `5b24e0fee7`, the reduction and statement are cached under `.git/goal-screen-new/screen-live/next6-red/` as `oeis-a216496.R1.H2.R1.lean` and `oeis-a216496-source.lean`. An exact sieve found a four-prime progression ending at each of the 462 primes from 558 through 4096. Check the Lean library for an efficient bounded certificate that verifies the gap witnesses without searching through all gaps in the kernel.
+Nothing.
 
 Use this form for the one problem in progress:
 
