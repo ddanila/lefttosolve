@@ -2163,96 +2163,54 @@ four distinct residual labels, since it forbids only three.
 That target has three other neighbors in \(S\), so the move
 satisfies the repair criterion.
 
-### A size bound for the remaining deficient sets
+### Bounding the remaining deficient sets
 
-The single-port repair also handles any deficiency-one instance
-whose minimal deficient set has at least twelve cores. Write
-\(s\) and \(t\) for the residual port counts from \(S\) and
-\(T\) to the third triple's forbidden set \(F\), so
-\(4\le s\le t\le9\). The degree slots at \(N(T)\) beyond the
-eligible incidences from \(T\) number at most \(t-4\).
-At most \(9-t\) additional incidences meet \(F\). Consequently
-at most five reserved incidences from \(T\) go to
-\(N(T)\cup F\). At most two cores have both reserved
-incidences there, and at most \(s\) cores in \(S\) have a
-residual forbidden port.
+Write \(s\) and \(t\) for the residual port counts from \(S\)
+and \(T\) to the third triple's forbidden set \(F\).
+The degree slots at \(N(T)\) beyond the eligible incidences
+from \(T\) number at most \(t-4\). At most \(9-t\)
+additional incidences meet \(F\), so at most five reserved
+incidences from \(T\) go to \(N(T)\cup F\). Call these
+reserved incidences bad.
 
-If \(|S|\ge s+3\), choose a core outside both exceptional
-groups. At that core choose a reserved color whose old label
-lies outside \(N(T)\cup F\). It has four eligible residual
-ports. Among those ports, a bad target is either forbidden to
-the chosen reserved color or has degree one in the residual
-graph on \(S\). In the degree-four count for \(N(S)\), there
-are only \(s-4\le5\) slots beyond its residual incidences
-from \(S\). A degree-one target costs three slots, so at most
-one of the four targets has degree one. If all four targets
-are bad, the other three must be forbidden to the reserved
-color. Each of those three labels has at least one outside
-occurrence and therefore costs at least one more slot. This
-would cost at least six slots. Thus a permitted target has
-another neighbor in \(S\), and the preceding swap criterion
-repairs the matching.
-
-The only deficiency-one instances still to treat have
-\(2\le |S|\le s+2\le11\). The lower bound holds because a
-core has four residual ports and at most three can be forbidden.
-The larger deficient set \(T\) may still be unbounded.
-
-The same slot count reduces the unresolved range to at most
-six cores. At each core in \(S\), count its residual ports to
-\(F\) and its reserved ports to \(N(T)\cup F\). If the sum
-of those two counts is at most one, the core permits a repair.
-For a core with no residual port into \(F\), this follows
-from the four-target argument above. Otherwise the core has
-one residual port into \(F\), both reserved labels are good,
-and there are three distinct eligible targets. If no target
-permits a repair, every one either has degree one in the
-residual graph on \(S\) or is forbidden to both reserved
-colors. Each costs at least two slots at \(N(S)\). In the
-second case those slots are taken by two distinct outside
-occurrences. Three such targets would cost at least six slots,
-exceeding \(s-4\). Thus if there is no repair, the counts
-total at least \(2|S|\). They total at most \(s+5\) by the
-bound on reserved incidences.
-
-When \(s\ge8\), there is also a repair onto a third-forbidden
-label. At most \(9-s\le1\) labels in \(F\) have an additional
-outside occurrence or are already used by either reserved
-matching. Each such event takes a slot from the maximum of
-nine core incidences into \(F\) available after counting the
-third outside triple. Choose two of the remaining labels.
-They are allowed and unused by both reserved colors. Together
-they have at least \(s-3\ge5\) residual incidences in \(S\),
-so they meet at least three distinct cores. If every reserved
-port at those cores went into \(N(T)\cup F\), there would be
-at least six such ports, exceeding five. Hence one of these
-cores can move a reserved color onto one of the two labels,
-freeing an eligible neighbor outside \(N(T)\) and deleting no
-eligible edge. That repairs the matching.
-
-In the remaining cases \(s\le7\), so \(2|S|\le s+5\le12\).
-Thus it suffices to treat smallest deficient sets on two to
-six cores which have four to seven residual forbidden ports.
-
-### Local configurations after the slot count
+If a forbidden label has three residual incidences in \(S\),
+its degree slots are full once the third outside occurrence
+is counted. Neither reserved color forbids it or uses it.
+Among the six reserved incidences at its three neighbors in
+\(S\), at least one is good. Moving that color to the forbidden
+label repairs the matching. Accordingly assume each forbidden
+label has at most two residual incidences in \(S\), so
+\(4\le s\le6\).
 
 Every label in \(N(S)\) has at least two residual neighbors
 in \(S\). If a label had just one neighbor \(i\), deleting
 \(i\) from \(S\) would lose at least one label and preserve
-deficiency, contradicting minimality. Thus every eligible
-residual target at a core of \(S\) automatically has the
-second neighbor required by the swap criterion.
+deficiency, contradicting minimality. Thus a good reserved
+incidence can move to any eligible residual target at its
+core provided the target is allowed and unused by that color.
+For each target that prevents the move, one of the
+\(s-4\) available slots at \(N(S)\) is used by an outside
+occurrence or an already reserved incidence of that color.
+If a target prevents both colors from moving, it costs two
+distinct slots, one for each color.
 
-If any forbidden label has three residual incidences in
-\(S\), its degree slots are full once the third outside
-occurrence is counted. Neither reserved color forbids it or
-uses it. The label meets three distinct cores in \(S\), so
-among their six reserved ports at least one lies outside
-\(N(T)\cup F\). Moving that color to the forbidden label
-repairs the third matching. Consequently each forbidden
-label has at most two residual incidences in the remaining
-cases. This gives \(s\le6\) and \(2|S|\le s+5\le11\), so
-\(|S|\le5\).
+Let \(r\) count residual forbidden ports and \(b\) count bad
+reserved ports at a core. If no move works, then
+\[
+(4-r)(2-b)\le s-4.
+\]
+The \(4-r\) eligible targets at the core are distinct, and
+each must prevent every good color from moving. For
+\(s\le6\), the inequality gives \(b=2\) when \(r\le1\)
+and \(b\ge1\) when \(r=2\). Hence \(r+b\ge2\) at every
+core and \(r+b\ge3\) at every exposed core. There are at least
+\(\lceil s/3\rceil\) exposed cores, so
+\(2|S|+\lceil s/3\rceil\le s+5\). This excludes five or
+more cores. For \(s=4\), every core has \(b=2\), giving
+\(|S|\le2\). For \(s=5\), cores with \(r\le2\) have
+\(b=2\), and those with \(r=3\) have \(b\ge1\). Thus
+\(\sum(r+b)\ge2|S|+s-\lfloor s/3\rfloor\), which
+excludes four cores when \(s=5\).
 
 Enumerating the residual bipartite graph on \(S\) and its
 \(|S|-1\) eligible labels gives the following counts. Right
@@ -2261,37 +2219,26 @@ by permutation of cores are counted once. Each row is a
 nonempty subset of the right vertices. For each sorted
 multiset of rows, impose right degree at most four, compute
 \(s=4|S|-|E|\), and test Hall on every proper core subset.
-The remaining bound \(2|S|\le s+5\) removes the 14 graphs
-with five cores and \(s=4\).
+Apply the per-core inequality above and keep
+a graph only if the resulting lower bounds on bad reserved
+incidences sum to at most five. The checker reports residual
+graphs and their layered descriptions before assigning the
+two reserved colors.
 
-| Cores | \(s=4\) | \(s=5\) | \(s=6\) |
-| --- | ---: | ---: | ---: |
-| 2 | 0 | 0 | 1 |
-| 3 | 0 | 0 | 1 |
-| 4 | 1 | 3 | 9 |
-| 5 | 0 | 80 | 272 |
+| Cores | Residual graphs | Layered descriptions |
+| --- | ---: | ---: |
+| 2 | 1 | 3 |
+| 3 | 1 | 6 |
+| 4 | 0 | 0 |
 
-These are graph shapes before assigning layers, forbidden
-ports, or the two reserved colors.
-
-The dependency-free checker `check-third-hall-cores.py`
-enumerates the table and assigns layers. Each eligible label
-gets one of three layers. A row can have at most two eligible
-ports in a layer. Its remaining residual ports go to distinct
-third-forbidden labels in layers with space, and each
-third-forbidden label receives at most two such ports in
-\(S\). Identical eligible rows are ordered by their forbidden
-port lists to avoid counting core permutations within ties.
-Layer and eligible-label names are retained.
-
-| Cores | \(s=4\) | \(s=5\) | \(s=6\) |
-| --- | ---: | ---: | ---: |
-| 2 | 0 | 0 | 3 |
-| 3 | 0 | 0 | 6 |
-| 4 | 54 | 234 | 468 |
-| 5 | 0 | 32,256 | 56,268 |
-
-This gives 89,289 layered residual descriptions. The two
-reserved incidences per core must occupy the two slots still
-open after this enumeration. The choices of their endpoints
-and of the two reserved triples remain to be tested.
+All surviving descriptions have \(s=6\). For four cores,
+each row has at most three eligible targets, so \(r\ge1\).
+The only exposure distributions are \((3,1,1,1)\) and
+\((2,2,1,1)\), both of which force at least six bad reserved
+incidences. For two or three cores, the surviving graph is
+respectively the complete bipartite graph with one or two
+labels. In the three-core graph, any good color at a core
+must be blocked at both eligible targets. Their two degree
+slots can block only one color this way, so all good
+incidences have the same color. The two endpoints for each
+core's reserved ports remain to be assigned.

@@ -9,6 +9,10 @@ def minimal_hall_graphs(size):
         exposure = 4 * size - sum(row.bit_count() for row in rows)
         if exposure not in (4, 5, 6) or 2 * size > exposure + 5:
             continue
+        # Each good color requires a distinct blocking slot at each target.
+        spare_slots = exposure - 4
+        if sum(2 - spare_slots // row.bit_count() for row in rows) > 5:
+            continue
         if any(sum(row >> label & 1 for row in rows) > 4 for label in range(size - 1)):
             continue
         for subset in range(1, (1 << size) - 1):
@@ -45,7 +49,7 @@ def layer_patterns(rows, layers):
 
 
 def main():
-    for size in range(2, 6):
+    for size in range(2, 5):
         graphs = Counter()
         layered = Counter()
         for exposure, rows in minimal_hall_graphs(size):
