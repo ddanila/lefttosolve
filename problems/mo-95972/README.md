@@ -499,11 +499,12 @@ Each has rank two over F₂. The relation map on the whole target coatom
 therefore has rank at least two. The source and target coatoms both
 have dimension four, so the test has strictly more Hom dimension into
 M₁ than into the target coatom. This refutes the exact statement.
-The pinned Lean toolchain checked the [module definitions](Modules.lean)
-and the [uniform rank inequality](Rank.lean). The latter uses two
-copies over F₂ to implement multiplication by α, so it avoids
-depending on a matrix base-change lemma. The full theorem still
-needs the presentation argument and the coatom witness in Lean.
+The [complete Lean disproof](../../proofs/mo-95972.lean) passed the
+official checker against statement blob `48768f8134` and uses only
+`propext`, `Classical.choice`, and `Quot.sound`. The rank argument uses
+two copies over F₂ to implement multiplication by α directly.
+The submission was verified against Git blob `e83dc2d85a` and its
+full SHA-256 digest. [Live receipt 33962](https://lefttosolve.com/r/33962)
 
 The independent checker exhausts the 65,536 two-by-two radical
 relation matrices and all 15 target submodule hyperplanes:
