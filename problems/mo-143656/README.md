@@ -2665,3 +2665,36 @@ a port colored \(\beta\). Applying this to at least
 three distinct choices of \(\beta\) requires at least
 six colored ports at \(F\), contradicting the bound
 of five. This colors the omitted port.
+
+### A common coordinate also gives a full six-coloring
+
+If the four outside triples all share one coordinate, the
+corresponding label has no core ports. Use any of the four
+as the fourth specified triple. Its forbidden set \(F\)
+then contains this empty label. The balanced path search
+cannot stop at four ports, since the terminal distribution
+\((2,1,1)\) uses every label. It cannot stop at three ports
+either. The only possible distribution with an empty label
+is \((2,1,0)\), and the terminal description for that
+distribution requires the label in the zero position to
+carry two reserved ports. Consequently the path search
+reaches at most two forbidden ports. Hall yields the fourth
+matching and balancing gives the six-coloring.
+
+More generally, if \(F\) has only six core ports in all,
+the search cannot stop at a terminal \((2,1,0)\) pattern.
+Such a pattern requires two residual ports at one label,
+one residual plus two reserved ports at another, and two
+reserved ports at the third. The four-port terminal pattern
+likewise requires nine core ports into \(F\). The only
+remaining local search failure when there are six core
+ports is the three-port \((1,1,1)\) pattern.
+
+The omitted-port argument also gives a test for a balanced
+partial coloring in the six-port case. If the omitted
+port is eligible for \(\alpha\), failure of all the
+two-color repairs forces exactly three colors to appear
+on the six ports into \(F\), each appearing twice at
+different labels. In particular, if the number of those
+ports colored with either of the two unreserved colors
+is odd in aggregate, the omitted port can be repaired.
