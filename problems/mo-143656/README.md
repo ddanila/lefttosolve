@@ -6691,3 +6691,55 @@ new whole-pattern certificates. A useful next test
 is whether they cover the exceptional profiles of
 a pattern after an exact search rules out the other
 profile types.
+
+#### Quotienting the remaining patterns by all relabelings
+
+The shared-port enumerator uses enough symmetry to avoid
+repeating many configurations, but its output still
+contains equivalent patterns. For example, it does not
+quotient the third coordinate by every simultaneous
+automorphism of the first two. The
+[canonicalizer](canonicalize-outside-patterns.cpp) also
+identifies those equivalent outputs.
+
+Choose as first coordinate any partition with minimum
+stabilizer size. This size is the product of the
+factorials of the block sizes and the factorials of
+the numbers of blocks of each size. Order its blocks
+by decreasing size. Enumerate permutations of blocks
+of the same size and permutations of vertices within
+each block. In each resulting vertex order rename
+labels by order of first appearance and put the
+other two coordinate rows in lexicographic order.
+Take the smallest result over all choices of first
+coordinate and all such orders. This set of eligible
+encodings is invariant under relabeling, and every
+encoding represents the original pattern. Thus equality
+of keys is equivalent to equality up to relabeling.
+
+| Minimum shared cost | Enumeration records | Equivalence classes |
+| --- | ---: | ---: |
+| 0 | 772,574 | 152,512 |
+| 1 | 343,176 | 83,354 |
+| 2 | 46,245 | 9,039 |
+| 3 | 2,080 | 167 |
+| 4 | 28 | 10 |
+
+Relabeling preserves the core-port hypotheses, all
+matching choices, and their conclusions. A verified
+certificate for one record therefore covers every
+record in its class. The
+[coverage tool](report-cost-three-coverage.py) takes the
+compiled canonicalizer and reads the complete
+`--shared-cost 3` stream. It counts classes represented
+in the separately verified certificate files and with
+`--pending` emits one outstanding record per class.
+
+The deferred case-split pass added 33 direct certificates.
+A deeper pass on just one representative per outstanding
+class added four more. The verifier checked the resulting
+1,649 branch certificates and their 12,553 leaves. With
+the unbranched certificates and relabeling, 137 of the
+167 cost-three classes are covered, corresponding to
+1,722 of the 2,080 enumeration records. There are 30
+remaining representatives to investigate.

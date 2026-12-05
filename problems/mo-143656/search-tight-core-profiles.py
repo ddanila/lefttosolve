@@ -464,7 +464,7 @@ def verify_non_tight_charge(triples, certificate):
 
 
 def generate_non_tight_branches(triples, max_depth=3, max_calls=70, width=4,
-                                with_matching=False):
+                                with_matching=False, allow_deferred=False):
     names, degree, incidence, costs, thresholds, components = non_tight_charge_table(
         triples, include_matching=with_matching
     )
@@ -508,16 +508,24 @@ def generate_non_tight_branches(triples, max_depth=3, max_calls=70, width=4,
             return None
         scores = (components @ result.x).max(axis=1)/thresholds[:choices]
         remaining = set(range(choices)) - {i for i, _ in path}
+        deferred = None
         for pair in sorted(remaining, key=lambda i: (scores[i], i))[:width]:
             paths = [path + [(pair, reason)] for reason in range(3)]
             children = [relax(child) for child in paths]
             if not any(result.status == 2 for result, _, _ in children):
+                if allow_deferred and deferred is None:
+                    deferred = (pair, paths, children)
                 continue
             certificates = [walk(child, *args) for child, args in zip(paths, children)]
             if all(certificate is not None for certificate in certificates):
                 return {'pair': pair, 'branches': certificates}
             if calls > max_calls:
                 break
+        if deferred is not None and calls <= max_calls:
+            pair, paths, children = deferred
+            certificates = [walk(child, *args) for child, args in zip(paths, children)]
+            if all(certificate is not None for certificate in certificates):
+                return {'pair': pair, 'branches': certificates}
         return None
 
     tree = walk([], *relax([]))
@@ -594,6 +602,8 @@ def main():
     parser.add_argument('--branch-width', type=int, default=4)
     parser.add_argument('--branch-with-matching', action='store_true',
                         help='include independent-triple and local matching bounds')
+    parser.add_argument('--branch-deferred', action='store_true',
+                        help='also explore a split when none of its children closes immediately')
     args = parser.parse_args()
     if args.verify_anchor_example:
         verify_anchor_example()
@@ -623,7 +633,7 @@ def main():
                 else:
                     certificate = generate_non_tight_branches(
                         triples, args.branch_depth, args.branch_calls, args.branch_width,
-                        args.branch_with_matching
+                        args.branch_with_matching, args.branch_deferred
                     )
                 if certificate is not None:
                     certificates[key] = certificate
