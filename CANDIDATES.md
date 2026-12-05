@@ -1021,6 +1021,10 @@ The same Lean theorem takes a cutoff and a Bernoulli certificate for
 each prime in the exponent-seven residue class up to that cutoff.
 Below 9001², a composite base would have a prime divisor below 9001,
 so no Bernoulli check is needed for composite bases.
+The packed certificate excludes the only three prime bases below
+157721 in this residue class above the prime floor, namely 57529,
+95101 and 101363. The resulting verified lower bound for all
+nontrivial perfect-power cofactors is 6263·157721⁷.
 
 When m is prime and exceeds 6263, the fixed-cofactor test also
 requires m to divide the numerator of B_6260. The independent

@@ -1,6 +1,9 @@
 import Prime6263Direct
 import PrimeBatch4493
 import PrimeBatch8999
+-- Generate at degree 6260 using 57529 95101 101363 with --split
+-- --input-window 1024 --product-window 512 --cache-product.
+import PowerCofactors57529_101363
 
 import DominantPrimePower
 -- Generate with generate_bernoulli_certificate.py 7433 6260 OUTPUT.
@@ -303,5 +306,31 @@ theorem cofactor_power_lower_bound_57529_of_quartic_zero_6263 (m a : ℕ)
     rw [← he]
     interval_cases k <;> norm_num
   exact (hcomp hq).elim
+
+private theorem exponentSevenPrimes_lt_157721 (q : ℕ) (hq : q.Prime)
+    (hlo : 9001 ≤ q) (hhi : q < 157721) (hmod : q % 6262 = 1171) :
+    q = 57529 ∨ q = 95101 ∨ q = 101363 := by
+  let k := q / 6262
+  have he : 1171 + 6262 * k = q := by
+    simpa [k, hmod] using Nat.mod_add_div q 6262
+  have hklo : 2 ≤ k := by omega
+  have hkhi : k ≤ 24 := by omega
+  rw [← he] at hq ⊢
+  interval_cases k <;> first | (norm_num; done) | norm_num at hq
+
+/-- The packed Bernoulli certificate excludes the three remaining bases below 157721. -/
+theorem cofactor_power_lower_bound_157721_of_quartic_zero_6263 (m a : ℕ)
+    (hm : 1 < m) (ha : 2 ≤ a)
+    (hn : 7 ≤ 6263 * m ^ a) (ho : Odd (6263 * m ^ a))
+    (hz : (6263 * m ^ a) ^ 4 ∣
+      ∑ i ∈ Ico 1 (6263 * m ^ a), i ^ (6263 * m ^ a - 2)) :
+    6263 * 157721 ^ 7 ≤ 6263 * m ^ a := by
+  apply cofactor_power_lower_bound_of_6263_exponent_seven_screen m a 157721
+    hm ha hn ho hz (by decide) (by decide)
+  intro q hq hlo hhi hmod
+  let : Fact q.Prime := ⟨hq⟩
+  apply PowerCofactors57529_101363.excluded q _ (by omega)
+  rcases exponentSevenPrimes_lt_157721 q hq hlo hhi hmod with rfl | rfl | rfl <;>
+    decide +kernel
 
 end OMA.A284760
