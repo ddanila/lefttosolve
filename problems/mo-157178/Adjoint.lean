@@ -2,7 +2,7 @@ import OMAStatements.S_mo_157178
 
 namespace MO157178
 
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Topology
 open OMA.S_mo_157178 (adjoint)
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -342,5 +342,111 @@ theorem infinitesimalAdjoint_antisymm [T2Space G] [CompleteSpace E]
   erw [hadd, add_apply, map_add, map_add,
     infinitesimalAdjoint_self, infinitesimalAdjoint_self, zero_add, add_zero] at h
   exact eq_neg_of_add_eq_zero_left h
+
+theorem representation_derivative_injective [T2Space G] [CompleteSpace E]
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (ρ : G → F →L[ℝ] F) (hρ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, F →L[ℝ] F) ∞ ρ)
+    (hmul : ∀ g h : G, ρ (g * h) = (ρ g).comp (ρ h))
+    (hkernel : ∀ᶠ g in 𝓝 (1 : G), ρ g = ρ 1 → g = 1) :
+    Function.Injective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, F →L[ℝ] F) ρ (1 : G)) := by
+  apply (injective_iff_map_eq_zero _).2
+  intro X hX
+  obtain ⟨γ, h0, hγ⟩ := exists_invariantIntegralCurve X
+  let η := ρ ∘ γ
+  have hγ0 := invariantIntegralCurve_initial_derivative X h0 hγ
+  have hq := (hρ.mdifferentiable (by simp) (γ 0)).hasMFDerivAt.comp 0 hγ0
+  have hq' : HasFDerivAt η
+      ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, F →L[ℝ] F) ρ (γ 0)).comp
+        ((1 : ℝ →L[ℝ] ℝ).smulRight X)) 0 := hq.hasFDerivAt
+  have hη0 : HasFDerivAt η (0 : ℝ →L[ℝ] (F →L[ℝ] F)) 0 := by
+    have hz : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, F →L[ℝ] F) ρ (γ 0)).comp
+        ((1 : ℝ →L[ℝ] ℝ).smulRight X) = 0 := by
+      apply ContinuousLinearMap.ext
+      intro u
+      change mfderiv 𝓘(ℝ, E) 𝓘(ℝ, F →L[ℝ] F) ρ (γ 0) (u • X) = 0
+      erw [h0, map_smul, hX, smul_zero]
+    erw [hz] at hq'
+    exact hq'
+  have hηd (t : ℝ) : HasFDerivAt η (0 : ℝ →L[ℝ] (F →L[ℝ] F)) t := by
+    let L := ContinuousLinearMap.compL ℝ F F F (η t)
+    have hshift : HasDerivAt (fun u : ℝ => u - t) 1 t :=
+      (hasDerivAt_id t).sub_const t
+    have ht0 : HasFDerivAt η (0 : ℝ →L[ℝ] (F →L[ℝ] F)) ((fun u : ℝ => u - t) t) := by simpa using hη0
+    have hs := ht0.comp (f := fun u : ℝ => u - t) t hshift.hasFDerivAt
+    have ht := L.hasFDerivAt.comp t hs
+    have heq : L ∘ (η ∘ (fun u => u - t)) = η := by
+      funext u
+      change (ρ (γ t)).comp (ρ (γ (u - t))) = ρ (γ u)
+      rw [← hmul, ← invariantIntegralCurve_add X h0 hγ]
+      congr 2
+      ring
+    rw [heq, ContinuousLinearMap.zero_comp, ContinuousLinearMap.comp_zero] at ht
+    exact ht
+  have hη (t : ℝ) : η t = ρ 1 := by
+    have he := is_const_of_fderiv_eq_zero (fun t => (hηd t).differentiableAt)
+      (fun t => (hηd t).fderiv) t 0
+    simpa [η, h0] using he
+  have hnear : γ =ᶠ[𝓝 (0 : ℝ)] (fun _ => (1 : G)) := by
+    have hc : ContinuousAt γ 0 := hγ.continuous.continuousAt
+    have hk : ∀ᶠ g in 𝓝 (γ 0), ρ g = ρ 1 → g = 1 := by simpa [h0] using hkernel
+    filter_upwards [hc.eventually hk] with t ht
+    exact ht (hη t)
+  have he := hnear.mfderiv_eq (I := 𝓘(ℝ, ℝ)) (I' := 𝓘(ℝ, E))
+  erw [hγ0.mfderiv, mfderiv_const] at he
+  have hp := congrArg (fun A : ℝ →L[ℝ] E => A 1) he
+  change (1 : ℝ) • (X : E) = 0 at hp
+  simpa using hp
+
+theorem representation_derivative_injective_of_discrete [T2Space G] [CompleteSpace E]
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (ρ : G → F →L[ℝ] F) (hρ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, F →L[ℝ] F) ∞ ρ)
+    (hmul : ∀ g h : G, ρ (g * h) = (ρ g).comp (ρ h))
+    (hkernel : IsDiscrete {g : G | ρ g = ρ 1}) :
+    Function.Injective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, F →L[ℝ] F) ρ (1 : G)) := by
+  apply representation_derivative_injective ρ hρ hmul
+  have hn := hkernel.nhdsWithin (1 : G) rfl
+  apply eventually_nhdsWithin_iff.mp
+  change ∀ᶠ g in 𝓝[{g : G | ρ g = ρ 1}] (1 : G), g = 1
+  rw [hn]
+  simp
+
+private theorem hom_map_invariantField (φ : G →* G)
+    (hφ : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ, E) φ)
+    (X : GroupLieAlgebra 𝓘(ℝ, E) G) (g : G) :
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ g (mulInvariantVectorField X g) =
+      mulInvariantVectorField (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ 1 X) (φ g) := by
+  have heq : φ ∘ (fun k : G => g * k) = (fun k : G => φ g * k) ∘ φ := by
+    funext k
+    exact map_mul φ g k
+  have hg (a : G) := (contMDiff_mul_left (I := 𝓘(ℝ, E)) (n := ∞) (a := a)).mdifferentiable
+    (by simp) (1 : G)
+  have hl := mfderiv_comp_apply_of_eq (f := fun k : G => g * k) (g := φ)
+    (x := (1 : G)) (y := g) (hφ g) (hg g) (mul_one g) X
+  have hr := mfderiv_comp_apply_of_eq (f := φ) (g := fun k : G => φ g * k)
+    (x := (1 : G)) (y := (1 : G)) (hg (φ g)) (hφ 1) (map_one φ) X
+  unfold mulInvariantVectorField
+  exact hl.symm.trans ((congrArg (fun f : G → G => mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) f 1 X) heq).trans hr)
+
+theorem hom_fixes_invariantIntegralCurve [T2Space G]
+    (φ : G →* G) (hφ : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ, E) φ)
+    (X : GroupLieAlgebra 𝓘(ℝ, E) G)
+    (hX : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ 1 X = X)
+    {γ : ℝ → G} (h0 : γ 0 = 1) (hγ : IsMIntegralCurve γ (mulInvariantVectorField X)) :
+    φ ∘ γ = γ := by
+  have hcurve : IsMIntegralCurve (φ ∘ γ) (mulInvariantVectorField X) := by
+    intro t
+    have hc := (hφ (γ t)).hasMFDerivAt.comp t (hγ t)
+    have hd : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ (γ t)).comp
+        ((1 : ℝ →L[ℝ] ℝ).smulRight (mulInvariantVectorField X (γ t))) =
+        (1 : ℝ →L[ℝ] ℝ).smulRight (mulInvariantVectorField X (φ (γ t))) := by
+      apply ContinuousLinearMap.ext
+      intro u
+      change mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ (γ t) (u • mulInvariantVectorField X (γ t)) =
+        u • mulInvariantVectorField X (φ (γ t))
+      erw [map_smul, hom_map_invariantField φ hφ, hX]
+    erw [hd] at hc
+    exact hc
+  exact isMIntegralCurve_Ioo_eq_of_contMDiff_boundaryless (t₀ := 0)
+    (invariantField_smooth_one X) hcurve hγ (by simp [h0])
 
 end MO157178

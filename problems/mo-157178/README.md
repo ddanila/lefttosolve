@@ -235,3 +235,12 @@ its initial vector X. Differentiating once more gives A_X X=0, and
 polarization gives A_X Y=−A_Y X. This avoids comparing Hessians in
 coordinates. The registered finite-dimensional real model is complete,
 as required by the integral-curve existence theorem.
+
+Lean now also checks that a smooth operator-valued representation with
+a discrete identity fiber has injective differential at the identity.
+If its differential kills X, the representation is constant along the
+invariant curve with initial vector X. Discreteness forces that curve
+to be constant near zero, hence X=0. A separate checked lemma shows that
+a smooth group endomorphism fixes any invariant curve whose initial
+vector its differential fixes. The neighborhood argument with a tangent
+basis of such curves is still needed to identify the adjoint kernel.
