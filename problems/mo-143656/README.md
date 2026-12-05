@@ -3754,3 +3754,68 @@ Hall deficiency \(d\) for that color has at least
 labels, each of degree at most two. Therefore
 \(2d\le3\) and \(d\le1\). This holds for any five
 specified distinct outside triples in the model.
+
+### Simultaneous degree bounds for the last two colors
+
+With six specified outside triples, reserve the first four
+colors. Let \(U\) be the union of the labels forbidden to
+the last two colors. The first four reservations can be
+adjusted so every label of \(U\) has residual degree at
+most one, and all other labels still have residual
+degree at most two.
+
+Use the same search as for the fifth color, protecting
+the bound of one at every previously reduced label of
+\(U\). Every such label has an outside occurrence from
+one of the last two triples, so at least three reserved
+colors remain available at each stage as before. In a
+failed search, let \(m\) count reached protected labels
+outside \(U\) and \(f\le5\) those in \(U\) other than the
+start. The earlier capacity calculation gives
+\[
+3(m+1+\lceil f/2\rceil)\le2m+2f+1.
+\]
+With \(0\le f\le5\), this is possible only for
+\(m=0,f=4\), and then it is equality.
+
+In this equality case, the start has two residual
+ports and one reserved port, and each of the four
+other reached labels has one residual port and two
+reserved ports. The six residual ports meet exactly
+three cores, with two ports per core. Each of those
+cores offers exactly three of its four reserved
+colors, and all nine reserved ports at the reached
+labels must be offered.
+
+Write \(C\) for the reserved color at the start. At
+its two distinct residual neighbors, the three
+available colors from the start exclude \(C\).
+The other residual port of each of those two cores
+ends at a different reached label, since each
+has residual degree one. The three colors offered
+from each of these labels must also exclude
+\(C\); otherwise the corresponding core would
+offer four colors. The reserved port left in
+place at each such label after the planned
+vacating step therefore has color \(C\).
+Together with the start, there are at least
+three reserved \(C\) ports in the reached set.
+But the two start neighbors do not offer \(C\),
+and the third core can offer at most one such
+port. This contradicts that all nine reserved
+ports are offered. The search thus always
+reduces the starting label.
+
+The remaining graph has core degree two and
+maximum right degree two. Each component is
+a cycle or a path whose endpoints are labels.
+The last two outside colors extend over this
+graph exactly when a label forbidden to both
+has degree zero, and no path has two endpoints
+forbidden to the same one of the two colors.
+Cycles have no forbidden labels. Paths have
+even length, so their two end edges must have
+opposite colors. In particular, if the two
+forbidden sets are disjoint, at most two paths
+obstruct the final coloring for any result of
+this degree-reduction procedure.
