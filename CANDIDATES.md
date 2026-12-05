@@ -279,8 +279,15 @@ convolution using the digits of a packed product. A complete Lean
 fixture at q=11 and degree 4 passed the axiom audit. Numerical
 polynomial inversion at q=159839 and degree 6260 gave the normalized
 coefficient 45397, equivalent to B_6260 ≡ 33123 mod 159839. The direct
-square sum gave 5,294,347,197 = 159839·33123. The full packed witness
-for this cofactor still needs checking in Lean.
+square sum gave 5,294,347,197 = 159839·33123. [PackedBernoulliInput.lean](problems/a284760/PackedBernoulliInput.lean)
+verifies the input digits and factorial steps directly from two packed
+naturals. The complete certificate at 159839 and the next 18 prime
+cofactors passed in Lean. [Factor6263Million.lean](problems/a284760/Factor6263Million.lean)
+checks the candidate list and excludes odd composite multiples of
+6263 below 6263·1005209 = 6,295,623,967. To reproduce it, run
+`python3 problems/a284760/generate_bernoulli_certificate.py PRIME 6260 OUTPUT`
+with python-flint for each imported certificate and compile the
+printed modules in order.
 
 A segmented extension applied the same exact sieve to (10¹², 2·10¹²].
 It tested 11,900,242 primes in the required class, with no additional
@@ -334,6 +341,11 @@ exponent classes. Of 232 rows surviving modulo p², 223 were
 compatible with 6263. None passed the cube test. A direct recurrence
 using widened products agreed at 65003, 67511 and 69991.
 
+The 70,001–75,000 extension checked another 458 primes and 16,591,613
+exponent classes. Of 235 square-test survivors, 223 were compatible
+with 6263. None passed the cube test. The direct recurrence agreed
+at 70001, 72503 and 74959.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -344,10 +356,11 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 70001. With the cofactor scan through 2·10¹² these data rule
-out odd composite counterexamples below 70001² = 4,900,140,001. For
-inputs containing 6263 the numerical bound is 6263·70001² =
-30,689,576,826,263.
+screen is 75011. With the cofactor scan through 2·10¹² these data rule
+out odd composite counterexamples below 75011² = 5,626,650,121. The
+Lean bound for multiples of 6263 independently covers that family
+through this numerical range. The numerical bound for that family is
+6263·75011² = 35,239,709,707,823.
 
 For a squared prime factor, Lean now verifies the exact test modulo
 p⁶ as a six-term binomial expansion in prime-length moments. For even
@@ -484,6 +497,23 @@ prime exclusion through 1609 and the composite bound to
 prime exclusion through 1801 and the composite bound to
 1811² = 3,279,721. Generate its prerequisite with
 `python3 problems/a284760/generate_prime_range.py 1610 1801 OUTPUT --batch-size 3`.
+
+[PrimeBatch2003.lean](problems/a284760/PrimeBatch2003.lean) extends the
+prime exclusion through 2003 and the composite bound to
+2011² = 4,044,121. Generate its prerequisite with
+`python3 problems/a284760/generate_prime_range.py 1802 2003 OUTPUT --batch-size 3`.
+
+[PrimeBatch2203.lean](problems/a284760/PrimeBatch2203.lean) adds 24
+primes and excludes odd composites below 2207² = 4,870,849.
+Generate its prerequisite with
+`python3 problems/a284760/generate_prime_range.py 2004 2203 OUTPUT --batch-size 2`.
+
+The theorem `quartic_zero_bernoulli_index` in
+[QuarticPairing.lean](problems/a284760/QuarticPairing.lean) connects the
+general prime-factor test to the Bernoulli verifier. Quartic vanishing
+forces the representative of n−3 modulo p−1 to be an even index between
+2 and p−3 with numerator divisible by p. This gives another way to
+produce the shortlist of exponents that need cube tests.
 
 Direct modular sums at the shortlisted exponents verify the next digit. This independent method
 reproduced the sole survivor p = 6263 through 10,000 and checked the

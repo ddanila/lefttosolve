@@ -2795,6 +2795,54 @@ theorem prime_cube_dvd_moment_iff_bernoulli_num (q k : ℕ) [Fact q.Prime]
     rw [he]
     exact v.map_add_lt h hqr
 
+/-- Quartic vanishing at a prime divisor forces an irregular Bernoulli index.
+The index is the residue of n−3 between 2 and p−3. -/
+theorem quartic_zero_bernoulli_index (n p : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)
+    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    let r := (n - 3) % (p - 1)
+    2 ≤ r ∧ r ≤ p - 3 ∧ Even r ∧ (p : ℤ) ∣ (bernoulli r).num := by
+  let r := (n - 3) % (p - 1)
+  let j := (n - 3) / (p - 1)
+  have he : n - 3 = r + j * (p - 1) := by
+    simpa only [r, j, Nat.mul_comm j] using (Nat.mod_add_div (n - 3) (p - 1)).symm
+  have hrlt : r < p - 1 := Nat.mod_lt _ (by omega)
+  have hrpos : 0 < r := by
+    refine Nat.pos_of_ne_zero ?_
+    intro h
+    exact not_quartic_zero_of_exceptional_prime n p (by omega) ho (by omega) hpn
+      (Nat.dvd_iff_mod_eq_zero.mpr h) hd
+  have hpodd := (Fact.out : p.Prime).odd_of_ne_two (by omega)
+  have hperiod : 2 ∣ p - 1 := by
+    obtain ⟨k, hk⟩ := hpodd
+    exact ⟨k, by omega⟩
+  have hen : Even (n - 3) := by
+    obtain ⟨k, hk⟩ := ho
+    exact ⟨k - 1, by omega⟩
+  have hre : Even r := by
+    rw [Nat.even_iff] at hen ⊢
+    have hmul := Nat.dvd_iff_mod_eq_zero.mp (dvd_mul_of_dvd_right hperiod j)
+    rw [he, Nat.add_mod, hmul, add_zero, Nat.mod_mod] at hen
+    exact hen
+  have hr2 : 2 ≤ r := by rw [Nat.even_iff] at hre; omega
+  have hrbound : r ≤ p - 3 := by
+    rw [Nat.even_iff] at hre
+    rw [Nat.odd_iff] at hpodd
+    omega
+  have hpe : ¬ p ∣ n - 3 := by
+    intro h
+    have hh := Nat.dvd_sub hpn h
+    rw [show n - (n - 3) = 3 by omega] at hh
+    exact (not_le_of_gt (by omega : 3 < p)) (Nat.le_of_dvd (by decide) hh)
+  have hnr : ¬ p - 1 ∣ r := fun h =>
+    (not_le_of_gt hrlt) (Nat.le_of_dvd hrpos h)
+  have hc := ((prime_obstructions_of_quartic_zero n (by omega) ho hd).2 p Fact.out hpn).2
+  have hs := (pow_dvd_pow (p : ℤ) (by decide : 2 ≤ 3)).trans hc
+  rw [he] at hpe hs
+  have hr := (prime_square_dvd_moment_add_period_iff_aux p r j hp hr2 hnr).2 hpe hs
+  exact ⟨hr2, hrbound, hre, (prime_square_dvd_moment_iff_bernoulli_num p r (by omega)
+    (by omega)).mp hr⟩
+
 /-- For a prime input, quartic vanishing is exactly square divisibility
 of the numerator of B_(p−3). -/
 theorem quartic_zero_prime_iff_bernoulli_num (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) :
