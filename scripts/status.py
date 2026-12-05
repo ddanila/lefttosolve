@@ -278,7 +278,7 @@ def section(text, title):
 
 def offline_work(text):
     """Report the next independent task and check its declared local inputs."""
-    body = section(text, 'In progress')
+    body = section(text, 'In progress') + '\n' + section(text, 'Offline fallback')
     first = None
     for entry in re.split(r'(?=^- Offline action: )', body, flags=re.M):
         action = re.match(r'^- Offline action: (.+)$', entry, re.M)

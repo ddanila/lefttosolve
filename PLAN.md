@@ -344,3 +344,8 @@ Nothing is left to do on these, whether we won them or not.
 | [A273611](problems/a273611/README.md) — Rule 809 | proof [#46825](https://github.com/lefttosolve2/open-math-agents/pull/46825) | Merged 2026-11-29 at 00:52 UTC. The exact merged proof is archived here. |
 | [A299898](problems/a299898/README.md) | statement [#78391](https://github.com/lefttosolve2/open-math-agents/pull/78391), proof [#101223](https://github.com/lefttosolve2/open-math-agents/pull/101223) | Proof merged at 11:00:31 UTC on 2026-11-30. The proof on main matches the locally checked bytes. |
 | [A125054](problems/a125054/README.md) | statement [#68637](https://github.com/lefttosolve2/open-math-agents/pull/68637), shorter proof [#81205](https://github.com/lefttosolve2/open-math-agents/pull/81205) | The 21,570-character replacement merged at 10:32 UTC on 2026-11-30, shortening #80978 by about 26%. |
+
+## Offline fallback
+
+- Offline action: For MO 143656, test the six-clique port condition on an outside coloring using two colors by checking whether two disjoint matchings cover all six-cliques.
+- Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`

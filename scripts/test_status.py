@@ -46,6 +46,18 @@ class OfflineWorkTests(unittest.TestCase):
             self.assertEqual(status.offline_work(text)['action'], 'Read the pinned reduction.')
 
 
+    def test_standing_fallback_survives_replacing_the_active_entry(self):
+        active = "- Offline action: Check the active proof.\n- Offline inputs: `proof.lean`"
+        fallback = "\n## Offline fallback\n\n- Offline action: Screen cached leads.\n- Offline inputs: `leads.md`\n"
+        with TemporaryDirectory() as directory, patch.object(status, 'ROOT', Path(directory)):
+            root = Path(directory)
+            (root / 'leads.md').touch()
+            self.assertEqual(status.offline_work(plan(active) + fallback)['action'], 'Screen cached leads.')
+            self.assertEqual(status.offline_work(plan() + fallback)['action'], 'Screen cached leads.')
+            (root / 'proof.lean').touch()
+            self.assertEqual(status.offline_work(plan(active) + fallback)['action'], 'Check the active proof.')
+
+
 class QueueScan(unittest.TestCase):
     def test_timed_out_read_leaves_budget_for_other_queries(self):
         responses = [TimeoutExpired('gh', 10), CompletedProcess([], 0, '[]', '')]
