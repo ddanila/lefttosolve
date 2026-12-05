@@ -4995,3 +4995,50 @@ neutral degree-four labels meet only those
 zero-quota cores, giving \(D=3\) and \(E=0\).
 Thus the relaxed two-unit certificate cannot
 hold for every choice of repeated pair.
+
+### A failed relaxed pair test has a bounded local certificate
+
+For a fixed independent pair let \(t(u)\) be its
+forbidden exposure and \(E=\sum_u(t(u)-3)^+\).
+For a neutral cut \(W\), write \(e=e_u(W)\).
+The local bound
+\[
+2\min((3-t(u))^+,e)
+\ge e-t(u)+2(t(u)-3)^+
+\]
+follows from \(0\le e\le6-t(u)\). For
+\(t(u)\le3\), if the minimum is \(e\) the
+bound is immediate, and otherwise it reduces
+to \(e\le6-t(u)\). For \(t(u)>3\) the
+right side is \(e+t(u)-6\le0\).
+
+Let \(d(W)\) be the quota deficiency of the
+cut. Sum only over cores meeting \(W\);
+their neutral incidences total \(4|W|\).
+The nonnegative charges
+\(t(u)-2(t(u)-3)^+\) total \(18-2E\)
+over all cores. Hence
+\[
+d(W)\le 9-E-|W|.
+\]
+If \(E\le2\) and the score test fails, take
+an inclusion-minimal cut of deficiency at
+least \(3-E\). It has at most six labels.
+
+There is also a localization bound independent
+of the number of unused private labels. Each
+connected component of that cut, in the incidence
+graph of its labels and their neighboring cores,
+has positive deficiency. Components with
+nonpositive deficiency could be dropped
+without hurting the certificate. Every positive
+component meets a core with nonzero forbidden
+exposure, since with zero exposure throughout
+the same count gives deficiency at most minus
+its number of labels. It follows that every
+label of the certificate is at distance at most
+eleven in the neutral incidence graph from
+one of the at most eighteen exposed cores.
+Thus an arbitrarily large neutral portion of
+a completion can be discarded when searching
+for a failing certificate for a given pair.
