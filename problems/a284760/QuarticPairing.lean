@@ -1371,16 +1371,47 @@ theorem semiprime_aligned_divisor_iff (p q : ℕ) (hp : p.Prime) (hq : q.Prime) 
     refine ⟨p, hp.one_lt, dvd_mul_right p q, ?_, (prime_mul_alignment_at_left p q hp).mpr h⟩
     simpa only [mul_one] using Nat.mul_lt_mul_of_pos_left hq.one_lt hp.pos
 
-/-- Once a nonexceptional moment vanishes modulo p², every positive
-exponent in the same class modulo p−1 also vanishes modulo p². -/
-theorem prime_square_dvd_moment_add_period (p k j : ℕ) [Fact p.Prime]
-    (hp : 5 ≤ p) (hk : 2 ≤ k) (hkp : ¬ p ∣ k) (hdiv : ¬ p - 1 ∣ k)
-    (hd : (p : ℤ) ^ 2 ∣ rangeMoment ℤ p k) :
-    (p : ℤ) ^ 2 ∣ rangeMoment ℤ p (k + j * (p - 1)) := by
-  classical
+private theorem prime_square_dvd_moment_of_dvd_carry (p g k : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hk : 2 ≤ k) (hgp : ¬ p ∣ g) (hgpow : (g : ZMod p) ^ k ≠ 1)
+    (hc : (p : ℤ) ∣ carryMoment ℤ p g (k - 1)) :
+    (p : ℤ) ^ 2 ∣ rangeMoment ℤ p k := by
   let R := ZMod (p ^ 2)
-  let e := k + j * (p - 1)
   have hprime : p.Prime := Fact.out
+  have hgpos : 0 < g := Nat.pos_of_ne_zero (fun h => hgp (h ▸ dvd_zero p))
+  have hge : 1 ≤ g ^ k := Nat.one_le_of_lt (pow_pos hgpos _)
+  have hgdvd : ¬ p ∣ g ^ k - 1 := by
+    intro h
+    have hh := (ZMod.natCast_eq_zero_iff (g ^ k - 1) p).mpr h
+    rw [Nat.cast_sub hge, Nat.cast_pow, Nat.cast_one, sub_eq_zero] at hh
+    exact hgpow hh
+  have hgunit : IsUnit ((g : R) ^ k - 1) := by
+    have hh := (ZMod.isUnit_natCast_iff_not_dvd_pow hprime (by decide : 0 < 2)).mpr hgdvd
+    rwa [Nat.cast_sub hge, Nat.cast_pow, Nat.cast_one] at hh
+  obtain ⟨z, hz⟩ := hc
+  have hzero : (p : R) ^ 2 = 0 := by
+    change (p : ZMod (p ^ 2)) ^ 2 = 0
+    rw [← Nat.cast_pow, ZMod.natCast_self]
+  have hcz := congrArg (Int.castRingHom R) hz
+  simp only [map_carryMoment, map_mul, map_natCast] at hcz
+  have hcarry : (p : R) * carryMoment R p g (k - 1) = 0 := by
+    rw [hcz]
+    linear_combination (z : R) * hzero
+  have hm := multiplier_moment p g k (by omega) (hprime.coprime_iff_not_dvd.mpr hgp) (by omega) hzero
+  have hmul : ((g : R) ^ k - 1) * rangeMoment R p k = 0 := by
+    linear_combination -hm + (k : R) * (g : R) ^ (k - 1) * hcarry
+  have hvanish := hgunit.mul_left_cancel (hmul.trans (mul_zero _).symm)
+  rw [← Nat.cast_pow]
+  apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
+  change Int.castRingHom R (rangeMoment ℤ p k) = 0
+  rwa [map_rangeMoment]
+
+private theorem prime_square_dvd_moment_add_period_iff_aux (p k j : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hk : 2 ≤ k) (hdiv : ¬ p - 1 ∣ k) :
+    let e := k + j * (p - 1)
+    (¬ p ∣ k → (p : ℤ) ^ 2 ∣ rangeMoment ℤ p k → (p : ℤ) ^ 2 ∣ rangeMoment ℤ p e) ∧
+    (¬ p ∣ e → (p : ℤ) ^ 2 ∣ rangeMoment ℤ p e → (p : ℤ) ^ 2 ∣ rangeMoment ℤ p k) := by
+  classical
+  let e := k + j * (p - 1)
   obtain ⟨u, hu⟩ : ∃ u : (ZMod p)ˣ, u ^ k ≠ 1 := by
     by_contra! h
     apply hdiv
@@ -1392,48 +1423,39 @@ theorem prime_square_dvd_moment_add_period (p k j : ℕ) [Fact p.Prime]
     have hh := (ZMod.natCast_eq_zero_iff g p).mpr h
     rw [hg] at hh
     exact Units.ne_zero u hh
-  have hgpos : 0 < g := Nat.pos_of_ne_zero (fun h => hgp (h ▸ dvd_zero p))
-  have hgpow : (g : ZMod p) ^ e ≠ 1 := by
+  have hgk : (g : ZMod p) ^ k ≠ 1 := by
     rw [hg]
-    change (↑u : ZMod p) ^ (k + j * (p - 1)) ≠ 1
-    rw [pow_add, pow_mul', ZMod.pow_card_sub_one_eq_one (Units.ne_zero u), one_pow, mul_one]
     intro h
     apply hu
     apply Units.ext
     simpa using h
-  have hge : 1 ≤ g ^ e := Nat.one_le_of_lt (pow_pos hgpos _)
-  have hgdvd : ¬ p ∣ g ^ e - 1 := by
-    intro h
-    have hh := (ZMod.natCast_eq_zero_iff (g ^ e - 1) p).mpr h
-    rw [Nat.cast_sub hge, Nat.cast_pow, Nat.cast_one, sub_eq_zero] at hh
-    exact hgpow hh
-  have hgunit : IsUnit ((g : R) ^ e - 1) := by
-    have hh := (ZMod.isUnit_natCast_iff_not_dvd_pow hprime (by decide : 0 < 2)).mpr hgdvd
-    rwa [Nat.cast_sub hge, Nat.cast_pow, Nat.cast_one] at hh
-  have hc := prime_dvd_carry_of_square_dvd_moment p g k hp (by omega) hkp hgp hd
-  have hcmod := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr hc
-  change Int.castRingHom (ZMod p) (carryMoment ℤ p g (k - 1)) = 0 at hcmod
-  rw [map_carryMoment, ← carryMoment_add_period p g (k - 1) j (by omega),
-    show k - 1 + j * (p - 1) = e - 1 by dsimp [e]; omega,
-    ← map_carryMoment (Int.castRingHom (ZMod p))] at hcmod
-  obtain ⟨z, hz⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp hcmod
-  have hzero : (p : R) ^ 2 = 0 := by
-    change (p : ZMod (p ^ 2)) ^ 2 = 0
-    rw [← Nat.cast_pow, ZMod.natCast_self]
-  have hcz := congrArg (Int.castRingHom R) hz
-  simp only [map_carryMoment, map_mul, map_natCast] at hcz
-  have hcarry : (p : R) * carryMoment R p g (e - 1) = 0 := by
-    rw [hcz]
-    linear_combination (z : R) * hzero
-  have hm := multiplier_moment p g e (by omega) (hprime.coprime_iff_not_dvd.mpr hgp)
-    (by dsimp [e]; omega) hzero
-  have hmul : ((g : R) ^ e - 1) * rangeMoment R p e = 0 := by
-    linear_combination -hm + (e : R) * (g : R) ^ (e - 1) * hcarry
-  have hvanish := hgunit.mul_left_cancel (hmul.trans (mul_zero _).symm)
-  rw [← Nat.cast_pow]
-  apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
-  change Int.castRingHom R (rangeMoment ℤ p e) = 0
-  rwa [map_rangeMoment]
+  have hge : (g : ZMod p) ^ e ≠ 1 := by
+    rw [hg]
+    change (↑u : ZMod p) ^ (k + j * (p - 1)) ≠ 1
+    rw [pow_add, pow_mul', ZMod.pow_card_sub_one_eq_one (Units.ne_zero u), one_pow, mul_one]
+    exact hg ▸ hgk
+  have hcarry : (p : ℤ) ∣ carryMoment ℤ p g (k - 1) ↔
+      (p : ℤ) ∣ carryMoment ℤ p g (e - 1) := by
+    simp only [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+    change Int.castRingHom (ZMod p) (carryMoment ℤ p g (k - 1)) = 0 ↔
+      Int.castRingHom (ZMod p) (carryMoment ℤ p g (e - 1)) = 0
+    rw [map_carryMoment, map_carryMoment, ← carryMoment_add_period p g (k - 1) j (by omega),
+      show k - 1 + j * (p - 1) = e - 1 by dsimp [e]; omega]
+  constructor
+  · intro hkp hd
+    exact prime_square_dvd_moment_of_dvd_carry p g e (by omega) (by dsimp [e]; omega) hgp hge
+      (hcarry.mp (prime_dvd_carry_of_square_dvd_moment p g k hp (by omega) hkp hgp hd))
+  · intro hep hd
+    exact prime_square_dvd_moment_of_dvd_carry p g k hp hk hgp hgk
+      (hcarry.mpr (prime_dvd_carry_of_square_dvd_moment p g e hp (by dsimp [e]; omega) hep hgp hd))
+
+/-- Once a nonexceptional moment vanishes modulo p², every positive
+exponent in the same class modulo p−1 also vanishes modulo p². -/
+theorem prime_square_dvd_moment_add_period (p k j : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hk : 2 ≤ k) (hkp : ¬ p ∣ k) (hdiv : ¬ p - 1 ∣ k)
+    (hd : (p : ℤ) ^ 2 ∣ rangeMoment ℤ p k) :
+    (p : ℤ) ^ 2 ∣ rangeMoment ℤ p (k + j * (p - 1)) :=
+  (prime_square_dvd_moment_add_period_iff_aux p k j hp hk hdiv).1 hkp hd
 
 private theorem scaled_moment_zero_of_square_dvd (p k : ℕ)
     (hd : (p : ℤ) ^ 2 ∣ rangeMoment ℤ p k) :
@@ -1710,6 +1732,80 @@ theorem semiprime_counterexample_iff (p q : ℕ) (hp : p.Prime) (hq : q.Prime)
     · have he := (Nat.prime_dvd_prime_iff_eq hr hq).mp h
       subst r
       exact ⟨by omega, by rwa [hright]⟩
+
+/-- A certificate for the surviving exponent residues at p immediately
+restricts the cofactor modulo p−1. -/
+theorem semiprime_cofactor_class_of_cube_screen (p q : ℕ) (hp : 5 ≤ p) (hq : 1 ≤ q)
+    (survivors : Finset ℕ)
+    (hscreen : ∀ s < p - 1, (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (p * (s + 1) - 3) →
+      s + 1 ∈ survivors)
+    (hvanish : (p : ℤ) ^ 3 ∣ rangeMoment ℤ p ((p * q - 3) % (p * (p - 1)))) :
+    ∃ c ∈ survivors, q ≡ c [MOD p - 1] := by
+  let m := p - 1
+  let s := (q - 1) % m
+  have hs : s < m := Nat.mod_lt _ (by dsimp [m]; omega)
+  rw [semiprime_reduced_exponent_left p q hp hq] at hvanish
+  refine ⟨s + 1, hscreen s hs hvanish, ?_⟩
+  have hres : q - 1 ≡ s [MOD m] := by
+    change (q - 1) % m = s % m
+    rw [Nat.mod_eq_of_lt hs]
+  simpa only [Nat.sub_add_cancel hq] using hres.add_right 1
+
+/-- At the larger prime q, the moment exponent reduces to p−3 modulo q−1. -/
+theorem semiprime_cube_exponent_mod_pred (p q : ℕ) (hp : 5 ≤ p) (hpq : p < q) :
+    p * q - 3 ≡ p - 3 [MOD q - 1] := by
+  have hq : q ≡ 1 [MOD q - 1] :=
+    ((Nat.modEq_iff_dvd' (by omega : 1 ≤ q)).mpr (dvd_refl (q - 1))).symm
+  have hh : p * q ≡ p [MOD q - 1] := by simpa only [mul_one] using hq.mul_left p
+  have hle : p ≤ p * q := by
+    simpa only [mul_one] using Nat.mul_le_mul_left p (show 1 ≤ q by omega)
+  have he : p * q = p * q - 3 + 3 := by omega
+  have hf : p = p - 3 + 3 := by omega
+  apply Nat.ModEq.add_right_cancel' 3
+  rwa [← he, ← hf]
+
+/-- Neither exponent at q is a multiple of q or q−1 in the distinct
+semiprime case. These are the nonexceptional indices for the cofactor test. -/
+theorem semiprime_cube_exponents_nonexceptional (p q : ℕ) (hp : 5 ≤ p) (hpq : p < q) :
+    (¬ q ∣ p * q - 3) ∧ (¬ q ∣ p - 3) ∧ (¬ q - 1 ∣ p * q - 3) ∧ (¬ q - 1 ∣ p - 3) := by
+  have h3 : 3 ≤ p * q := by
+    have h := Nat.mul_le_mul_left p (show 1 ≤ q by omega)
+    rw [mul_one] at h
+    omega
+  have hqdiv : ¬ q ∣ p * q - 3 := by
+    intro hd
+    have hh := Nat.dvd_sub (dvd_mul_left q p) hd
+    rw [show p * q - (p * q - 3) = 3 by omega] at hh
+    have := Nat.le_of_dvd (by decide : 0 < 3) hh
+    omega
+  have hsmall : ¬ q - 1 ∣ p - 3 := by
+    intro h
+    have := Nat.le_of_dvd (by omega : 0 < p - 3) h
+    omega
+  refine ⟨hqdiv, ?_, ?_, hsmall⟩
+  · intro h
+    have := Nat.le_of_dvd (by omega : 0 < p - 3) h
+    omega
+  · intro h
+    exact hsmall (Nat.modEq_zero_iff_dvd.mp
+      ((semiprime_cube_exponent_mod_pred p q hp hpq).symm.trans (Nat.modEq_zero_iff_dvd.mpr h)))
+
+/-- The larger prime's square test can be checked at the fixed small
+exponent p−3, by transport of the carry sum. -/
+theorem semiprime_large_factor_square_test (p q : ℕ) [Fact q.Prime]
+    (hp : 5 ≤ p) (hpq : p < q) :
+    (q : ℤ) ^ 2 ∣ rangeMoment ℤ q (p * q - 3) ↔
+      (q : ℤ) ^ 2 ∣ rangeMoment ℤ q (p - 3) := by
+  obtain ⟨hl, hs, _, hpred⟩ := semiprime_cube_exponents_nonexceptional p q hp hpq
+  have he : p - 3 + p * (q - 1) = p * q - 3 := by
+    have hle : p ≤ p * q := by
+      simpa only [mul_one] using Nat.mul_le_mul_left p (show 1 ≤ q by omega)
+    rw [Nat.mul_sub_left_distrib, mul_one]
+    omega
+  have h := prime_square_dvd_moment_add_period_iff_aux q (p - 3) p (by omega) (by omega) hpred
+  dsimp only at h
+  rw [he] at h
+  exact ⟨h.2 hl, h.1 hs⟩
 
 private theorem not_quartic_zero_of_cube_certificate (n p : ℕ) [Fact p.Prime]
     (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)

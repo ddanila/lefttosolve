@@ -190,6 +190,14 @@ standard axioms.
 The prime-cube test can reduce the exponent modulo the totient of p³
 by summing over the nonzero residues.
 
+The checked carry identity transports square divisibility in both
+directions when the two exponents are nonzero modulo the prime.
+At the larger prime q it identifies the square tests for p*q−3 and
+p−3 directly. Thus the Bernoulli screen can work with the fixed small
+exponent using Faulhaber’s formula. The same Lean development shows
+how a certificate for the surviving residues at p yields the
+corresponding cofactor classes modulo p−1.
+
 For a semiprime n = 6263q with q > 6263 prime, the condition at 6263
 forces q ≡ 3289 mod 6262. At q the exponent e = 6263q − 3 is congruent
 to 6260 mod q−1, and q divides neither exponent. Faulhaber's formula
