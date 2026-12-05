@@ -82,9 +82,21 @@ class QueueScan(unittest.TestCase):
     def test_gateway_failure_does_not_count_as_explicit_throttling(self):
         responses = [CompletedProcess([], 1, '', 'HTTP 502'), CompletedProcess([], 0, '[]', '')]
         with patch.object(status, 'SCAN_THROTTLED', Event()), patch.object(
-                status.subprocess, 'run', side_effect=responses):
-            self.assertIsNone(status.gh('api', 'first', attempts=1))
+                status.subprocess, 'run', side_effect=responses) as run:
+            self.assertIsNone(status.gh('api', 'first'))
+            self.assertEqual(run.call_count, 1)
             self.assertEqual(status.gh('api', 'second'), [])
+
+    def test_unreachable_frontier_defers_full_scan_even_with_readable_open_prs(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            partial = {'platform': {'reachable': False}, 'open_reachable': True, 'open': []}
+            with patch.multiple(status, SCAN_COOLDOWN=root/'throttled', SCAN_LOCK=root/'scan.lock',
+                                SCAN_FAILURE=root/'failed'), patch.object(
+                    status, 'run_collector', return_value=(partial, None)) as run:
+                self.assertEqual(status.bounded_collect(1), (partial, None))
+                self.assertIn('incomplete live scan', status.bounded_collect(1)[1])
+                run.assert_called_once()
 
     def test_throttle_persists_across_scans_until_cooldown_expires(self):
         with TemporaryDirectory() as directory:

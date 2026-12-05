@@ -68,11 +68,14 @@ def gh(*args, attempts=3):
             except json.JSONDecodeError:
                 pass
         else:
-            wait, limited = github_throttling(p.stdout + '\n' + p.stderr)
+            message = p.stdout + '\n' + p.stderr
+            wait, limited = github_throttling(message)
             if limited or wait:
                 SCAN_THROTTLED.set()
                 if RECORD_SCAN_THROTTLE:
                     record_throttle(SCAN_COOLDOWN, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
+                return None
+            if re.search(r'HTTP(?:/\S+)? 50[0234]\b|Bad Gateway', message, re.I):
                 return None
         if attempt + 1 < attempts:
             time.sleep(3*(attempt+1))
@@ -914,7 +917,8 @@ def show_site_receipts(data):
 
 def incomplete_queue(data):
     """Whether the live PR details leave actions unverified."""
-    return (data.get('queue_throttled') or not data['open_reachable'] or data.get('open_unreadable')
+    return (data.get('queue_throttled') or data.get('platform', {}).get('reachable') is False
+            or not data['open_reachable'] or data.get('open_unreadable')
             or any(pr.get('head_warning') or pr.get('rivals_unreadable') for pr in data['open']))
 
 
