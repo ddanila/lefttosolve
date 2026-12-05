@@ -1334,3 +1334,43 @@ within ten decompositions. The component version was checked
 on 30 decompositions of the earlier outside 4-cycle example,
 which has degree-four layer-label vertices. Every tested
 decomposition admitted a palette certificate there.
+
+### A fixed palette decomposition can fail
+
+Use six cores and the same outside 4-cycle
+`666, 777, 667, 776`, labeled \(u_0,\ldots,u_3\) in that
+order. Use these port pairs.
+
+| Layer | Replacement pairs in core order |
+| --- | --- |
+| First | 79, 68, 89, 89, 78, 69 |
+| Second | 78, 78, 89, 89, 69, 69 |
+| Third | 89, 89, 79, 68, 79, 68 |
+
+The following fixed decomposition uses the layer-label notation.
+Each factor has degree two at each core and degree at most two
+at each layer-label vertex.
+
+| Factor palette | Selected incidence pairs in core order |
+| --- | --- |
+| \(\{0,1\}\) | `19 28 / 16 38 / 29 39 / 18 36 / 17 18 / 29 38` |
+| \(\{2,3\}\) | `17 27 / 18 39 / 28 37 / 19 38 / 29 39 / 16 26` |
+| \(\{4,5\}\) | `38 39 / 27 28 / 18 19 / 28 29 / 26 37 / 19 36` |
+
+The exact component tests leave the lists
+\(\{0,1,4,5\},\{0,1,4,5\},\{0,1\},\{4,5\}\) for the four
+outside vertices. Swapping the two names within either
+palette preserves the constraints, so assume \(u_2\) has
+color 0 and \(u_3\) has color 4. Both are adjacent to
+\(u_0\), leaving it only colors 1 and 5. The first factor
+forbids simultaneously assigning \(u_0\) color 1 and
+\(u_2\) color 0. The third factor forbids simultaneously
+assigning \(u_0\) color 5 and \(u_3\) color 4. Thus there
+is no extension through these fixed palettes, even though
+every outside vertex has a nonempty list.
+
+A full six-coloring of the completion, in the usual core,
+layer and increasing-label order followed by the outside
+vertices, is
+`153024 | 542310 | 304152 | 145230 | 201543 | 132054 | 0034`.
+The original triple adjacencies independently verify it.
