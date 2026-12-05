@@ -6942,3 +6942,9 @@ profiles. An independent orbit comparison equated those to all 2,866
 orbits of the 9,642 exceptions from the unrestricted search. The
 two-shard Python verifier also accepted all 83 residual profiles on
 `00112233 00121323 01022012` with memoization and symmetry enabled.
+
+A third cost-two pass uses memoization with a 1.5-second enumeration
+limit and at most 3,000 residual profiles per class. At the first
+checkpoint it had finished 648 of its 3,470 attempts and certified
+323 more classes and 5,061 residual profiles. The saved worklist
+now covers **5,892 of 9,039** classes. The other attempts continue.
