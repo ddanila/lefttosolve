@@ -1005,6 +1005,12 @@ must generate the same order-60 subgroup as 3289, restricting m to
 sixteen residue classes. For m > 1 and a ≥ 2, the exponent is at
 least seven. The certified prime screen then yields the lower bound
 6263·4507^7 = 236,589,419,242,416,470,476,592,240,309.
+The prime floor of 9001 raises this bound. For exponent seven, the
+base must be 1171 modulo 6262. Its seven representatives from 9001
+through 57528 each have an excluded prime divisor. Every other
+permitted exponent is at least eleven, so its lower bound 6263·9001¹¹
+already exceeds 6263·57529⁷. Lean verifies the resulting bound
+6263·57529⁷ = 13,061,413,732,545,520,045,201,128,796,411,830,767.
 
 When m is prime and exceeds 6263, the fixed-cofactor test also
 requires m to divide the numerator of B_6260. The independent
