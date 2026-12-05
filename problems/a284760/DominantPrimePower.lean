@@ -1,6 +1,7 @@
 import CofactorExponentPeriod
 import RepeatedPrimeMoments
 import AlignmentBounds
+import BernoulliTable
 
 namespace OMA.A284760
 
@@ -481,5 +482,23 @@ theorem not_quartic_zero_coprime_of_fixed_cofactor_certificate
     ¬ (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2) :=
   not_quartic_zero_coprime_of_refined_cofactor_certificate transfer c p a hc7 hc hp hp7 hpc ha
     (fun q hq => hcert q (mem_filter.mp hq).1)
+
+private theorem refined_candidates_23 : shortBernoulliPrimePowerCandidates 23 = {283, 617} := by
+  simp only [shortBernoulliPrimePowerCandidates, coprimePrimePowerCandidates,
+    dominantPrimeCandidates, ← bernoulliTableValue_eq]
+  decide +kernel
+
+/-- All adjoining prime powers at the fixed cofactor 23 are excluded
+by the two remaining Bernoulli candidates and their cofactor cycles. -/
+theorem not_quartic_zero_of_cofactor_23 (transfer : BernoulliTotientTransfer)
+    (p a : ℕ) (hp : p.Prime) (hp7 : 7 ≤ p) (hpc : ¬ p ∣ 23) (ha : 0 < a) :
+    ¬ (23 * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (23 * p ^ a), i ^ (23 * p ^ a - 2) := by
+  apply not_quartic_zero_coprime_of_refined_cofactor_certificate transfer 23 p a
+    (by decide) (by decide) hp hp7 hpc ha
+  intro q hq
+  rw [refined_candidates_23] at hq
+  simp at hq
+  rcases hq with rfl | rfl <;>
+    exact Or.inl ⟨0, 10, by decide, by decide +kernel, by decide +kernel⟩
 
 end OMA.A284760

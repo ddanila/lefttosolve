@@ -461,6 +461,15 @@ This leaves {691} for c = 15 and {283, 617} for c = 23. The kernel
 checked that the list is empty for c = 13, which excludes every
 adjoining prime p ≥ 7 coprime to 13 without cycle or tail checks.
 
+[BernoulliTable.lean](problems/a284760/BernoulliTable.lean)
+verifies a bottom-up evaluator that reuses the earlier Bernoulli
+entries. The checked table made the full c = 23 candidate search
+fit in the kernel after direct recurrence replay hit the memory cap.
+Lean verified that the refined list is {283, 617} and certified the
+cofactor cycles at both primes. This excludes every positive exponent
+at every adjoining prime p ≥ 7 coprime to 23, without an unaligned
+hypothesis. The computed B_100 also agreed with FLINT.
+
 For c = 6263 and p = 7433 the independent packed certificate
 proved that 7433 does not divide the numerator of B_6260.
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
