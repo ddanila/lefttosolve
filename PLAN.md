@@ -175,7 +175,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-- Offline action: Screen MO 95972 from the cached statement. Use the finite split certificates for MO 95972 to characterize the two-generator comparison for two-dimensional socle over a general field. In the verified F₂ slice, each surviving pair admits a target coatom by split extensions.
+- Offline action: Screen MO 95972 from the cached statement. For MO 95972, test dimension-five pairs where the target socle has dimension three and the source socle has dimension two. Enumerate two-dimensional target action spaces in the nine-dimensional matrix space over F₂ up to a change of socle basis. Look for an analogue of the arbitrary-field coatom proof for equal socles.
 - Offline inputs: `problems/mo-95972/README.md`, `problems/mo-95972/check_radical_square_zero.py`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first runnable action. If none are runnable, it reports missing inputs for the first action.
