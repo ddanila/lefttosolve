@@ -264,12 +264,13 @@ and `generate_modular_sum.py 84413868595363 921204 43867 OUTPUT`, compiling
 the printed modules in order.
 
 At index 24, the numerator 236,364,091 factors as 103·2,294,797.
-The prime screen already excludes 103. Direct modular summation at
-2,294,797 gave 6,982,234,076,896,944,965 modulo its cube for the
-required exponent 61,959,516. The residue at this larger prime has yet
-to be fully certified in Lean. The combined certificate for the
-first 1,310,720 summands passed, and Lean proves that the complete cube
-exclusion at this prime would raise the global index floor to 26.
+The prime screen excludes 103.
+[BernoulliIndex24.lean](problems/a284760/BernoulliIndex24.lean)
+certifies the full residue 6,982,234,076,896,944,965 modulo the larger
+prime's cube at the required exponent 61,959,516. The full sum and
+axiom audit pass, so the global index floor is 26. Generate the
+prerequisite with
+`generate_modular_sum.py 12084615040490599573 61959516 2294797 OUTPUT --block-size 4096 --blocks-per-module 1`.
 
 The same reduction isolates index 26 at prime 657,931 and index 28 at
 primes 9,349 and 362,903 after the small prime factors are excluded.
