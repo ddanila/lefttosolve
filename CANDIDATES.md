@@ -526,8 +526,15 @@ each block coefficientwise and checks the resulting algebra isomorphism.
 [Witness.lean](problems/mo-314570/Witness.lean) proves that each vertex
 module is simple by dimension one and uses the standard summand
 classification to show that they exhaust the simple modules of one
-block. The witness regular-module decomposition and the product
-simple and Ext-quiver conditions remain.
+block. The module equivalence gives the four distinct simple modules
+of the product. The two matrix columns of each block give the four
+distinct indecomposable summands of the witness regular module.
+[WitnessExt.lean](problems/mo-314570/WitnessExt.lean) checks that the
+coordinate inclusions preserve projectivity and short exact
+sequences, so there is no Ext¹ edge out of a target vertex. All maps
+from target vertices to source vertices vanish. The remaining Ext¹
+vanishing between source vertices requires the projective-resolution
+computation for the `Ext` functor in the platform statement.
 
 ## Dropped leads
 
