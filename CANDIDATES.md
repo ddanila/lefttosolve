@@ -239,6 +239,15 @@ Faulhaber remainder then gives the numerator condition at this
 p-dependent index. Direct modular sums and exact Bernoulli arithmetic
 agreed in 62 tests through p = 37.
 
+[RepeatedPrimeMoments.lean](problems/a284760/RepeatedPrimeMoments.lean)
+rewrites the same fifth-power test using two truncated Fermat-period
+expansions. With c = (k+3)(p+1), the upper sum keeps terms of degrees
+0–3 in i^(p−1)−1 and uses base exponent k. The lower sum keeps degrees
+0–1 and uses k−2. Both run over i = 1 through p−1. A nonzero combined
+residue excludes the repeated prime in that class. Independent
+arithmetic matched 97 direct block sums and the existing 6263
+certificate, whose scaled residue is 4847·6263⁴ modulo 6263⁵.
+
 The [composite Bernoulli reduction](reductions/oeis-a284760.R2.H2.R1.H1.R1.H2.R1.H2.R1.lean)
 splits the composite local-test hypothesis into squarefree and
 repeated-prime cases of this criterion. The stock checker accepted
@@ -691,6 +700,12 @@ below 4111³ = 69,477,219,631. In general, an odd quartic-zero input
 with m prime factors counted with multiplicity must be at least 4111^m.
 Generate its prerequisite with
 `python3 problems/a284760/generate_prime_range.py 3908 4099 OUTPUT --batch-size 1`.
+[PrimeBatch4297.lean](problems/a284760/PrimeBatch4297.lean) adds
+the 4100–4297 range. It excludes odd composites below 4327² = 18,722,929
+and odd inputs with at least three prime factors counted with multiplicity
+below 4327³ = 81,014,113,783. The general lower bound is 4327^m for m
+prime factors counted with multiplicity. Generate its prerequisite with
+`python3 problems/a284760/generate_prime_range.py 4100 4297 OUTPUT --batch-size 1`.
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with
