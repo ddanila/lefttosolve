@@ -1130,3 +1130,33 @@ the first block's six cores before the second block's six.
 An independent exhaustive test of the 35 balanced partitions
 up to swapping sides confirmed the eight two-color cases.
 The remaining 192 joins require exactly three outside colors.
+
+### Multi-block joins with forced inequalities in the matching search
+
+For a fixed palette of three outside colors, put one binary
+variable on each label-color assignment and on each port-color
+assignment for a reserved color. Each outside label and each
+core-color pair must be assigned once. A port can take at
+most one reserved color. For each layer-label vertex and
+reserved color, the sum of its port assignments and its
+outside label assignment is at most one. These constraints
+are equivalent to three disjoint covering matchings with
+the required outside exclusions.
+
+If a core uses only two outside labels over all its ports,
+the outside colors of those labels must differ. Otherwise
+that core has no port eligible for their common color. Adding
+these inequalities directly to the search gives it the
+constraints from all intact K4 cores before it assigns any
+port colors.
+
+The screen tested 108 connected joins on three, four and six
+K4 blocks, twelve for each combination of block count and
+path, cycle or complete joining graph. Each edge of the
+joining graph specifies a cross-block exchange of two ports
+in a common layer. The screen chose the layers and ports
+by a fixed-seed shuffle, never reusing an exchanged port.
+Every completion admitted three reserved covering matchings.
+All returned assignments were checked against the exact
+integer constraints, and the residual degree bound gives
+full six-color extensions with at most three outside colors.

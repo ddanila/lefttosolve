@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, use the three-reserved-matching model to test joins of three or more K4 blocks with exchanges at different cores. Start by making the intact-edge constraints explicit so the search can distinguish genuine four-color obstructions from slow solver runs.
+- Offline action: For MO 143656, target structured joins where every block has two touched cores and the intact edges leave only two choices for the repeated outside color. Use that restriction to derive the remaining inter-block constraints before searching for further coloring obstructions.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`
