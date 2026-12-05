@@ -2578,6 +2578,70 @@ theorem semiprime_cube_exponents_nonexceptional (p q : ℕ) (hp : 5 ≤ p) (hpq 
     exact hsmall (Nat.modEq_zero_iff_dvd.mp
       ((semiprime_cube_exponent_mod_pred p q hp hpq).symm.trans (Nat.modEq_zero_iff_dvd.mpr h)))
 
+/-- Modulo q³, the moments along a Fermat-period progression are
+quadratic in the progression index, in the binomial basis. -/
+theorem prime_cube_moment_period (q k c : ℕ) [Fact q.Prime] (hc : 2 ≤ c) :
+    let R := ZMod (q ^ 3)
+    let s (e : ℕ) : R := ∑ i ∈ Ico 1 q, (i : R) ^ e
+    s (k + c * (q - 1)) = s k + (c : R) * (s (k + (q - 1)) - s k) +
+      (c.choose 2 : R) * (s (k + 2 * (q - 1)) - 2 * s (k + (q - 1)) + s k) := by
+  let R := ZMod (q ^ 3)
+  change (∑ i ∈ Ico 1 q, (i : R) ^ (k + c * (q - 1))) = _
+  dsimp only
+  simp only [mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
+  apply sum_congr rfl
+  intro i hi
+  have hne : (i : ZMod q) ≠ 0 := by
+    intro h
+    exact (not_le_of_gt (mem_Ico.mp hi).2)
+      (Nat.le_of_dvd (mem_Ico.mp hi).1 ((ZMod.natCast_eq_zero_iff _ _).mp h))
+  have hpd : (q : ℤ) ∣ (i : ℤ) ^ (q - 1) - 1 := by
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
+    change Int.castRingHom (ZMod q) _ = 0
+    simp only [map_sub, map_pow, map_one, map_natCast, sub_eq_zero]
+    exact ZMod.pow_card_sub_one_eq_one hne
+  obtain ⟨z, hz⟩ := hpd
+  let d := (i : R) ^ (q - 1) - 1
+  have hv := congrArg (Int.castRingHom R) hz
+  simp only [map_sub, map_pow, map_one, map_mul, map_natCast] at hv
+  have hp0 : (q : R) ^ 3 = 0 := by
+    rw [← Nat.cast_pow, ZMod.natCast_self]
+  have hd3 : d ^ 3 = 0 := by
+    change ((i : R) ^ (q - 1) - 1) ^ 3 = 0
+    rw [hv, mul_pow, hp0, zero_mul]
+  have hd : (i : R) ^ (q - 1) = d + 1 := by dsimp [d]; ring
+  rw [pow_add, pow_mul', hd]
+  rw [mul_add_pow_truncated d 1 ((i : R) ^ k) (l := 3) (by omega) (by rw [hd3, mul_zero])]
+  simp only [sum_range_succ, range_zero, sum_empty, pow_zero, pow_one, one_pow,
+    Nat.choose_zero_right, Nat.choose_one_right, Nat.cast_one, mul_one, zero_add]
+  rw [show (i : R) ^ (k + (q - 1)) = (i : R) ^ k * (d + 1) by rw [pow_add, hd],
+    show (i : R) ^ (k + 2 * (q - 1)) = (i : R) ^ k * (d + 1) ^ 2 by
+      rw [pow_add, pow_mul', hd]]
+  ring
+
+/-- The cube test at a prime q of a product c*q is equivalent to
+testing an integer combination of three moments with smaller exponents. -/
+theorem cofactor_cube_test_three_moments (c q : ℕ) [Fact q.Prime] (hc : 5 ≤ c) :
+    let k := c - 3
+    let s (e : ℕ) := ∑ i ∈ Ico 1 q, (i : ℤ) ^ e
+    (q : ℤ) ^ 3 ∣ s (c * q - 3) ↔
+      (q : ℤ) ^ 3 ∣ s k + (c : ℤ) * (s (k + (q - 1)) - s k) +
+        (c.choose 2 : ℤ) * (s (k + 2 * (q - 1)) - 2 * s (k + (q - 1)) + s k) := by
+  have hq : 1 ≤ q := (Fact.out : q.Prime).one_le
+  have hle : c ≤ c * q := by
+    simpa using Nat.mul_le_mul_left c hq
+  have he : c - 3 + c * (q - 1) = c * q - 3 := by
+    rw [Nat.mul_sub_left_distrib, mul_one]
+    omega
+  dsimp only
+  simp only [← Nat.cast_pow, ← ZMod.intCast_zmod_eq_zero_iff_dvd]
+  change (Int.castRingHom (ZMod (q ^ 3))) _ = 0 ↔
+    (Int.castRingHom (ZMod (q ^ 3))) _ = 0
+  simp only [map_add, map_sub, map_mul, map_sum, map_pow, map_natCast, Nat.cast_pow, map_ofNat]
+  have h := prime_cube_moment_period q (c - 3) c (by omega)
+  dsimp only at h
+  rw [← he, h]
+
 /-- The larger prime's square test can be checked at the fixed small
 exponent p−3, by transport of the carry sum. -/
 theorem semiprime_large_factor_square_test (p q : ℕ) [Fact q.Prime]

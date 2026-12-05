@@ -193,6 +193,16 @@ standard axioms.
 The prime-cube test can reduce the exponent modulo the totient of p³
 by summing over the nonzero residues.
 
+Lean also checks that the prime-cube moment along a Fermat-period
+progression is quadratic in its progression index. For a product c*q
+with q prime and c ≥ 5, use the three moments at c−3, c−3+(q−1) and
+c−3+2(q−1), with binomial weights from c. The identity applies to
+composite cofactors as well. A separate computation at the 631 irregular
+pairs for primes through 10,000 found that the progression index k
+is always a root for initial exponent k. The quartic condition instead
+requires index k+3 modulo q. Only (6263, 3286) passed that test.
+The automatic root at k is currently numerical evidence.
+
 The checked carry identity transports square divisibility in both
 directions when the two exponents are nonzero modulo the prime.
 At the larger prime q it identifies the square tests for p*q−3 and
