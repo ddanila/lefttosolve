@@ -881,3 +881,31 @@ selects the two incidences prescribed at its endpoints. This
 uses every layer-label vertex exactly once. Its multigraph is
 the original graph, so its cost is exactly the number of
 monochromatic edges in either partition.
+
+### Three reserved colors from a decomposition into factors
+
+Decompose the incidence graph into three factors, one for each
+outside color. Each factor supplies two incidences per core and
+uses every layer-label vertex exactly once. For color \(c\),
+require that no selected pair in its factor has both labels
+colored \(c\). In the cubic multigraph of that factor, this says
+the labels assigned color \(c\) must form an independent set,
+with a loop excluding its label from that class.
+
+The condition suffices for a full extension. At every core
+choose an incidence whose outside label avoids \(c\) from the
+factor for \(c\). These edges are a covering matching because
+the factor uses each layer-label vertex only once. The three
+matchings are disjoint because their factors are disjoint.
+After assigning the three reserved colors the residual graph
+has degree three on the core side and at most three on the
+layer-label side. Its edges take the other three colors by
+bipartite edge coloring.
+
+For one chosen decomposition per sample, exhaustive assignment
+of three available colors to all outside labels found a
+certificate in 64 of 100 completions on six labels, 68 of 100
+on eight, and 81 of 100 on ten. Each successful assignment was
+checked against the three matchings. A failed decomposition
+leaves open other decompositions and other ways to obtain the
+three matchings.
