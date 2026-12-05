@@ -253,4 +253,106 @@ theorem standardPrismMap_endpoint (n : ℕ) (k : Fin 2) (w : stdSimplex ℝ (Fin
     intro i _
     simp [Prod.ext_iff, Ne.symm hk]
 
+noncomputable def prismChart {S : SSet} {m : SimplexCategoryᵒᵖ} (a : S.obj m) :
+    C(stdSimplex ℝ (Fin (m.unop.len + 1)) × unitInterval, SSet.toTop.obj (S ⊗ Δ[1])) :=
+  (SSet.toTop.map (SSet.yonedaEquiv.symm a ▷ Δ[1])).hom.comp (standardPrismMap m.unop)
+
+theorem prismChart_natural {S : SSet} {l m : SimplexCategoryᵒᵖ} (f : l ⟶ m)
+    (a : S.obj l) (w : stdSimplex ℝ (Fin (m.unop.len + 1))) (t : unitInterval) :
+    prismChart (S.map f a) (w, t) = prismChart a (stdSimplex.map f.unop.toOrderHom w, t) := by
+  have he : SSet.yonedaEquiv.symm (S.map f a) =
+      SSet.stdSimplex.map f.unop ≫ SSet.yonedaEquiv.symm a :=
+    (SSet.yonedaEquiv_symm_naturality_left f.unop a).symm
+  unfold prismChart
+  simp only [ContinuousMap.comp_apply, he, MonoidalCategory.comp_whiskerRight, Functor.map_comp,
+    TopCat.hom_comp, ContinuousMap.comp_apply]
+  exact congrArg (fun z => SSet.toTop.map (SSet.yonedaEquiv.symm a ▷ Δ[1]) z)
+    (standardPrismMap_natural f.unop w t)
+
+noncomputable def prismPathSingularMap (S : SSet) :
+    S ⟶ TopCat.toSSet.obj (TopCat.of C(unitInterval, SSet.toTop.obj (S ⊗ Δ[1]))) where
+  app m := ↾fun a => (TopCat.toSSetObjEquiv _ m).symm (prismChart a).curry
+  naturality := by
+    intro l m f
+    ext : 2
+    funext a
+    let X := TopCat.of C(unitInterval, SSet.toTop.obj (S ⊗ Δ[1]))
+    change (TopCat.toSSetObjEquiv X m).symm (prismChart (S.map f a)).curry =
+      (TopCat.toSSet.obj X).map f.unop.op ((TopCat.toSSetObjEquiv X l).symm (prismChart a).curry)
+    rw [TopCat.toSSetObjEquiv_symm_naturality]
+    congr 1
+    apply ContinuousMap.ext
+    intro w
+    apply ContinuousMap.ext
+    intro t
+    exact prismChart_natural f a w t
+
+noncomputable def realizationPrism (S : SSet) :
+    C((SSet.toTop.obj S) × unitInterval, SSet.toTop.obj (S ⊗ Δ[1])) :=
+  ((sSetTopAdj.homEquiv _ _).symm (prismPathSingularMap S)).hom.uncurry
+
+theorem realizationPrism_chart {S : SSet} {m : SimplexCategoryᵒᵖ} (a : S.obj m)
+    (w : stdSimplex ℝ (Fin (m.unop.len + 1))) (t : unitInterval) :
+    realizationPrism S (realizedChart a (ULift.up w), t) = prismChart a (w, t) := by
+  let F := (sSetTopAdj.homEquiv _ _).symm (prismPathSingularMap S)
+  have he : sSetTopAdj.homEquiv _ _ F = prismPathSingularMap S :=
+    (sSetTopAdj.homEquiv _ _).apply_symm_apply _
+  have h := congrArg (fun η : S ⟶ TopCat.toSSet.obj
+    (TopCat.of C(unitInterval, SSet.toTop.obj (S ⊗ Δ[1]))) => η.app m a) he
+  rw [Adjunction.homEquiv_unit] at h
+  have hdown := congrArg ULift.down h
+  change ((sSetTopAdj.unit.app S).app m a).down ≫ F =
+    ((TopCat.toSSetObjEquiv _ m).symm (prismChart a).curry).down at hdown
+  rw [sSetTopAdj_unit_app_app_down] at hdown
+  exact congrArg (fun g : C(unitInterval, SSet.toTop.obj (S ⊗ Δ[1])) => g t)
+    (ConcreteCategory.congr_hom hdown (ULift.up w))
+
+noncomputable def prismEndpoint (S : SSet) (k : Fin 2) : S ⟶ S ⊗ Δ[1] :=
+  if k = 0 then SSet.ι₀ else SSet.ι₁
+
+def prismEndpointTime (k : Fin 2) : unitInterval :=
+  ⟨k.val, Nat.cast_nonneg _, by exact_mod_cast Nat.le_of_lt_succ k.isLt⟩
+
+theorem prismEndpoint_natural {S T : SSet} (g : S ⟶ T) (k : Fin 2) :
+    prismEndpoint S k ≫ g ▷ Δ[1] = g ≫ prismEndpoint T k := by
+  by_cases hk : k = 0 <;> simp [prismEndpoint, hk]
+
+theorem realizationPrism_endpoint (S : SSet) (k : Fin 2) (z : SSet.toTop.obj S) :
+    realizationPrism S (z, prismEndpointTime k) = SSet.toTop.map (prismEndpoint S k) z := by
+  obtain ⟨m, a, w, rfl⟩ := realizedChart_cover z
+  have he := realizationPrism_chart a w.down (prismEndpointTime k)
+  change realizationPrism S (realizedChart a w, prismEndpointTime k) = _ at he
+  rw [he]
+  have h := standardPrismMap_endpoint m.unop.len k w.down
+  change standardPrismMap m.unop (w.down, prismEndpointTime k) =
+    SSet.toTop.map (prismEndpoint (SSet.stdSimplex.obj m.unop) k)
+      (SSet.toTopSimplex.inv.app m.unop w) at h
+  unfold prismChart realizedChart
+  simp only [ContinuousMap.comp_apply]
+  erw [h]
+  have hn := ConcreteCategory.congr_hom (congrArg (fun g => SSet.toTop.map g)
+    (prismEndpoint_natural (SSet.yonedaEquiv.symm a) k)) (SSet.toTopSimplex.inv.app m.unop w)
+  simpa only [Functor.map_comp, TopCat.comp_app] using hn
+
+noncomputable def realizeHomotopy {S T : SSet} {f g : S ⟶ T} (H : SSet.Homotopy f g) :
+    ContinuousMap.Homotopy (SSet.toTop.map f).hom (SSet.toTop.map g).hom where
+  toContinuousMap := (SSet.toTop.map H.h).hom.comp
+    ((realizationPrism S).comp ⟨Prod.swap, continuous_snd.prodMk continuous_fst⟩)
+  map_zero_left z := by
+    change SSet.toTop.map H.h (realizationPrism S (z, 0)) = SSet.toTop.map f z
+    have ht : prismEndpointTime 0 = 0 := by
+      apply Subtype.ext
+      norm_num [prismEndpointTime]
+    rw [← ht, realizationPrism_endpoint]
+    erw [← TopCat.comp_app, ← SSet.toTop.map_comp]
+    exact ConcreteCategory.congr_hom (congrArg (fun f => SSet.toTop.map f) H.h₀) z
+  map_one_left z := by
+    change SSet.toTop.map H.h (realizationPrism S (z, 1)) = SSet.toTop.map g z
+    have ht : prismEndpointTime 1 = 1 := by
+      apply Subtype.ext
+      norm_num [prismEndpointTime]
+    rw [← ht, realizationPrism_endpoint]
+    erw [← TopCat.comp_app, ← SSet.toTop.map_comp]
+    exact ConcreteCategory.congr_hom (congrArg (fun f => SSet.toTop.map f) H.h₁) z
+
 end AlgebraicSimplex

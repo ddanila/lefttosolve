@@ -114,5 +114,13 @@ from naturality of chain coordinates and preservation of the weight split
 under monotone pushforward. Both endpoint inclusion laws now check. For the extension over the
 realization colimit, curry the prism maps on charts into the compact-open
 space of paths. Use the realization–singular adjunction to descend the
-curried maps, then uncurry using local compactness of the interval. The
-chart cover suffices to check the endpoints of the resulting homotopy.
+curried maps, then uncurry using local compactness of the interval. The chart cover checks the endpoints of the resulting homotopy. This
+construction is now verified in Lean, and [Sphere.lean](Sphere.lean)
+uses it to obtain a homotopy equivalence of the tuple realization with
+the vertex-tuple realization. The sphere comparison remains. Aggregate
+weights on equal labels to map to the ordinary boundary simplex. The
+section uses the increasing enumeration of positive support. On a
+chart, homotope by appending an increasing list of its labels, scaling
+the original weights by `1 - t` and the appended aggregate weights by
+`t`. Under a simplex operator, zero weights and repeated labels are
+removed by chart gluing. The omitted label stays absent throughout.
