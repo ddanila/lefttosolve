@@ -628,3 +628,37 @@ core and one decomposition into three factors. At least one of
 the three factors was bipartite in 25, 17 and 6 cases, respectively.
 The outcomes depend on the chosen decomposition. A failed
 decomposition leaves open whether another factor is bipartite.
+
+### Finding the best factor for a fixed partition
+
+For a fixed balanced partition, a factor can be chosen to minimize
+its number of monochromatic edges by integral minimum-cost flow.
+Give each layer-label vertex one unit of supply and each core a
+demand of two. Route a unit from a layer-label vertex only to a
+core incident to it, entering through the channels for its side
+of the partition. Give each side at each core two channels of
+capacity one, with costs zero and one, respectively. If the two
+units come from opposite sides, both can take a free channel. If
+they come from the same side, one pays. Thus the optimum cost is
+exactly the minimum number of monochromatic edges over factors.
+In the residual network a negative-cost cycle gives an improving
+change without violating the incidence counts. Absence of such a
+cycle certifies optimality for that partition.
+
+The optimum is at least twice the larger of the two maximum Hall
+deficiencies. Indeed, a balanced partition contributes equally
+many incidences from each side. In any factor this forces the
+counts of monochromatic cores on the two sides to be equal, and
+the number of cores with no representative from a given side
+is at least that side's Hall deficiency.
+
+The bound was attained in 1,000 sampled balanced partitions on
+six through twelve outside labels. It can be strict. Take two
+disjoint copies of the alternating-chain construction above at
+\(k=3\), with the sides interchanged in the second copy. The
+maximum Hall deficiencies add over components, yielding one on
+each side. Each component has a balanced partition of its own,
+so any factor contributes at least two monochromatic edges
+within each copy. The flow computation attains two in each
+copy, giving optimum four for the union. Separate Hall
+deficiencies can therefore understate the best factor cost.

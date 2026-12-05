@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, use alternating cycles to change a factor while preserving its incidence counts. Compare local reduction of odd-cycle obstructions with exact two-color feasibility on small completions.
+- Offline action: For MO 143656, test alternating minimization between the optimal factor for a fixed partition and a best balanced partition for that factor. Use the fixed-partition flow and exhaustive partitions on small instances to locate feasible cases where these two steps can stall.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`
