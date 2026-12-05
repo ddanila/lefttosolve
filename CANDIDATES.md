@@ -250,7 +250,9 @@ At index 24, the numerator 236,364,091 factors as 103·2,294,797.
 The prime screen already excludes 103. Direct modular summation at
 2,294,797 gave 6,982,234,076,896,944,965 modulo its cube for the
 required exponent 61,959,516. The residue at this larger prime has yet
-to be certified in Lean.
+to be fully certified in Lean. The combined certificate for the
+first 491,520 summands passed, and Lean proves that the complete cube
+exclusion at this prime would raise the global index floor to 26.
 
 The checked carry identity transports square divisibility in both
 directions when the two exponents are nonzero modulo the prime.
@@ -284,6 +286,11 @@ vanishing. Independent computations of both power sums and the
 Bernoulli numerator agreed for all 165 primes from 7 through 997.
 The Bernoulli numerator residues modulo p² are 177457848 at p = 16843
 and 2855120268731 at p = 2124679. Both are nonzero multiples of p.
+
+[Prime16843.lean](problems/a284760/Prime16843.lean) certifies the cube
+residue 2,208,784,249,114 at exponent 16,840 modulo 16,843³, so this
+prime input fails quartic divisibility. Generate its prerequisite with
+`generate_modular_sum.py 4778134229107 16840 16843 OUTPUT`.
 The first was also checked by constructing the exact Bernoulli number.
 
 The stock checker accepted the

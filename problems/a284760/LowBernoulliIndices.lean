@@ -8,35 +8,16 @@ namespace OMA.A284760
 
 open Finset
 
-private theorem not_cube_of_nonzero_sum (p k x : ℕ)
-    (hs : (∑ i ∈ range p, modularPower (p ^ 3) i k) % p ^ 3 = x)
-    (hx : (x : ZMod (p ^ 3)) ≠ 0) : ¬ (p : ℤ) ^ 3 ∣ rangeMoment ℤ p k := by
-  intro hd
-  have hm := scaled_moment_eq_of_modular_sum p 0 3 k x hs
-  change (p : ZMod (p ^ 3)) ^ 0 * _ = _ at hm
-  simp only [pow_zero, one_mul] at hm
-  have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd (rangeMoment ℤ p k) (p ^ 3)).mpr
-    (by simpa only [Nat.cast_pow] using hd)
-  change Int.castRingHom (ZMod (p ^ 3)) _ = 0 at hz
-  simp only [rangeMoment, map_sum, map_pow, map_natCast] at hz
-  change rangeMoment (ZMod (p ^ 3)) p k = 0 at hz
-  exact hx (hm.symm.trans hz)
-
-private theorem residue_ne_zero (x m : ℕ) (hx : 0 < x) (hlt : x < m) :
-    (x : ZMod m) ≠ 0 := by
-  intro h
-  exact (not_le_of_gt hlt) (Nat.le_of_dvd hx ((ZMod.natCast_eq_zero_iff x m).mp h))
-
 private def smallBernoulli' (n : ℕ) : ℚ :=
   ([1, 1/2, 1/6, 0, -1/30, 0, 1/42, 0, -1/30, 0, 5/66, 0, -691/2730, 0, 7/6,
-    0, -3617/510, 0, 43867/798, 0, -174611/330, 0, 854513/138] : List ℚ)[n]?.getD 0
+    0, -3617/510, 0, 43867/798, 0, -174611/330, 0, 854513/138, 0, -236364091/2730] : List ℚ)[n]?.getD 0
 
 private theorem smallBernoulli'_recurrence :
-    ∀ n : Fin 23, smallBernoulli' n =
+    ∀ n : Fin 25, smallBernoulli' n =
       1 - ∑ j ∈ range n.val, (n.val.choose j : ℚ) / (n.val - j + 1) * smallBernoulli' j := by
   decide +kernel
 
-private theorem bernoulli'_eq_small (n : ℕ) (hn : n < 23) : bernoulli' n = smallBernoulli' n := by
+private theorem bernoulli'_eq_small (n : ℕ) (hn : n < 25) : bernoulli' n = smallBernoulli' n := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
     rw [bernoulli'_def n, smallBernoulli'_recurrence ⟨n, hn⟩]
@@ -46,7 +27,7 @@ private theorem bernoulli'_eq_small (n : ℕ) (hn : n < 23) : bernoulli' n = sma
     have hj' := mem_range.mp hj
     rw [ih j hj' (hj'.trans hn)]
 
-private theorem bernoulli_eq_small (n : ℕ) (hn : n < 23) (h1 : n ≠ 1) :
+private theorem bernoulli_eq_small (n : ℕ) (hn : n < 25) (h1 : n ≠ 1) :
     bernoulli n = smallBernoulli' n :=
   (bernoulli_eq_bernoulli'_of_ne_one h1).trans (bernoulli'_eq_small n hn)
 
@@ -103,9 +84,8 @@ theorem quartic_zero_bernoulli_index_ge_twenty_four (n p : ℕ) [Fact p.Prime]
     rw [h16, hc] at hcube
     have hm : (∑ i ∈ range 3617, modularPower (3617 ^ 3) i 68720) % 3617 ^ 3 = 10623143468 := by
       simpa only [show (3617 : ℕ) ^ 3 = 47320086113 by decide] using ModularSum47320086113_68720_3617.residue
-    have hx := residue_ne_zero 10623143468 (3617 ^ 3) (by decide) (by decide)
     have hc' : (3617 : ℤ) ^ 3 ∣ rangeMoment ℤ 3617 68720 := hcube
-    exact not_cube_of_nonzero_sum 3617 68720 10623143468 hm hx hc'
+    exact cube_not_dvd_rangeMoment_of_modular_sum 3617 68720 10623143468 hm (by decide) (by decide) hc'
   · have hdvd : p ∣ 43867 := by
       rwa [h18, show (bernoulli 18).num.natAbs = 43867 by
         rw [bernoulli_eq_small 18 (by decide) (by decide)]
@@ -114,9 +94,8 @@ theorem quartic_zero_bernoulli_index_ge_twenty_four (n p : ℕ) [Fact p.Prime]
     rw [h18, hc] at hcube
     have hm : (∑ i ∈ range 43867, modularPower (43867 ^ 3) i 921204) % 43867 ^ 3 = 51969939798823 := by
       simpa only [show (43867 : ℕ) ^ 3 = 84413868595363 by decide] using ModularSum84413868595363_921204_43867.residue
-    have hx := residue_ne_zero 51969939798823 (43867 ^ 3) (by decide) (by decide)
     have hc' : (43867 : ℤ) ^ 3 ∣ rangeMoment ℤ 43867 921204 := hcube
-    exact not_cube_of_nonzero_sum 43867 921204 51969939798823 hm hx hc'
+    exact cube_not_dvd_rangeMoment_of_modular_sum 43867 921204 51969939798823 hm (by decide) (by decide) hc'
   · have hdvd : p ∣ 283 * 617 := by
       rwa [h20, show (bernoulli 20).num.natAbs = 283 * 617 by
         rw [bernoulli_eq_small 20 (by decide) (by decide)]
@@ -132,5 +111,35 @@ theorem quartic_zero_bernoulli_index_ge_twenty_four (n p : ℕ) [Fact p.Prime]
     · rcases hp'.dvd_mul.mp h with h | h <;>
         exact hno ((Nat.le_of_dvd (by decide) h).trans (by decide))
     · exact hno ((Nat.le_of_dvd (by decide) h).trans (by decide))
+
+/-- The only remaining cube certificate needed to exclude index 24
+is the one at the prime 2294797. -/
+theorem quartic_zero_bernoulli_index_ge_twenty_six_of_cube_exclusion
+    (n p : ℕ) [Fact p.Prime] (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)
+    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2))
+    (hcert : ¬ (2294797 : ℤ) ^ 3 ∣ rangeMoment ℤ 2294797 61959516) :
+    26 ≤ (n - 3) % (p - 1) := by
+  obtain ⟨hl, hu, he, hb, hcombo⟩ := quartic_zero_bernoulli_combo_index n p hn ho hp hpn hd
+  have h24 := quartic_zero_bernoulli_index_ge_twenty_four n p hn ho hp hpn hd
+  generalize (n - 3) % (p - 1) = k at hl hu he hb hcombo h24 ⊢
+  by_contra! h
+  have hk : k = 24 := by
+    rw [Nat.even_iff] at he
+    omega
+  have hnum : p ∣ (bernoulli k).num.natAbs := Int.natCast_dvd.mp hb
+  have hfac : p ∣ 103 * 2294797 := by
+    rwa [hk, show (bernoulli 24).num.natAbs = 103 * 2294797 by
+      rw [bernoulli_eq_small 24 (by decide) (by decide)]
+      decide +kernel] at hnum
+  have hp' : p.Prime := Fact.out
+  rcases hp'.dvd_mul.mp hfac with ha | ha
+  · have hsmall := Nat.le_of_dvd (by decide : 0 < 103) ha
+    exact not_quartic_zero_of_prime_dvd_up_to_3499 n p hn ho hp (by omega) hpn hd
+  · have hc := (Nat.prime_dvd_prime_iff_eq hp' (by norm_num : Nat.Prime 2294797)).mp ha
+    have hs := (prime_square_dvd_moment_iff_bernoulli_num p k (by omega) (by omega)).mpr hb
+    have hcub := (admissible_prime_cube_class_iff_bernoulli p k hp hl (by omega) he hs).mpr hcombo
+    change (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (p * (k + 3) - 3) at hcub
+    rw [hk, hc] at hcub
+    exact hcert hcub
 
 end OMA.A284760
