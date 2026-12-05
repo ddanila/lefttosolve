@@ -1,5 +1,6 @@
 import CofactorExponentPeriod
 import RepeatedPrimeMoments
+import AlignmentBounds
 
 namespace OMA.A284760
 
@@ -214,6 +215,34 @@ theorem not_quartic_zero_coprime_of_checked_unaligned_cycle
     have hcheck := hscreen i
     rw [Bool.or_eq_true, cofactorHasAlignedDivisor_eq_true_iff c p i.val hc0 hp.pos] at hcheck
     simpa only [Bool.not_eq_true_eq_eq_false] using hcheck.resolve_left hi
+
+/-- For large exponents, the executable check tests all proper
+alignment possibilities using only divisors of c * p. -/
+theorem has_aligned_proper_divisor_iff_large_power_check (c p a : ℕ)
+    (hc : 0 < c) (hp : p.Prime) (hpc : ¬ p ∣ c) (ha : 2 ≤ a)
+    (hlarge : c ≤ p ^ (a - 1)) :
+    cofactorHasAlignedDivisor (c * p) p (a - 1) = true ↔
+      ∃ d : ℕ, 1 < d ∧ d ∣ c * p ^ a ∧ d < c * p ^ a ∧
+        ∀ q : ℕ, q.Prime → q ∣ d → c * p ^ a ≡ d [MOD (q ^ (2 * d.factorization q)).totient] := by
+  have hn : c * p * p ^ (a - 1) = c * p ^ a := by
+    rw [mul_assoc, ← pow_succ', Nat.sub_add_cancel (by omega : 1 ≤ a)]
+  rw [cofactorHasAlignedDivisor_eq_true_iff _ _ _ (mul_ne_zero hc.ne' hp.ne_zero) hp.pos, hn]
+  constructor
+  · rintro ⟨d, hd, hdc, h⟩
+    have hlt : c * p < c * p ^ a := Nat.mul_lt_mul_of_pos_left
+      (by simpa only [pow_one] using Nat.pow_lt_pow_right hp.one_lt (by omega : 1 < a)) hc
+    exact ⟨d, hd, hn ▸ hdc.trans (dvd_mul_right _ _),
+      (Nat.le_of_dvd (mul_pos hc hp.pos) hdc).trans_lt hlt, h⟩
+  · rintro ⟨d, hd, ⟨s, hs⟩, hlt, h⟩
+    have hs1 : 1 < s := by
+      by_contra! hs1
+      have hh := Nat.mul_le_mul_left d hs1
+      rw [mul_one, ← hs] at hh
+      omega
+    rw [hs] at h
+    have halign := (aligned_cofactor_iff d s (by omega) (by omega)).mp h
+    exact ⟨d, hd, aligned_divisor_dvd_cofactor_mul_prime_of_large_power c p a d s
+      hc hp hpc hs1 hs.symm hlarge halign, hs.symm ▸ h⟩
 
 /-- A stabilized nonzero residue and finite prefix also exclude
 powers of a prime below its coprime cofactor. -/

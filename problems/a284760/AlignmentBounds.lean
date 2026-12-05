@@ -30,6 +30,81 @@ theorem aligned_cofactor_minFac_lower_bound (d s : ℕ) (hd : 1 < d) (hs : 1 < s
     (aligned_cofactor_minFac_dvd d s hd (by omega) halign)
   omega
 
+/-- The p-power in an alignment condition cannot cancel against
+the predecessor factor. -/
+theorem aligned_cofactor_prime_pow_dvd (d s p : ℕ) (hd : d ≠ 0) (hs : 1 ≤ s)
+    (hp : p.Prime) (hpd : p ∣ d) (halign : alignedCofactorModulus d ∣ s - 1) :
+    p ^ (d.factorization p - 1) ∣ s - 1 := by
+  have ha := (aligned_cofactor_iff d s hd hs).mpr halign p hp hpd
+  have h := (prime_cofactor_alignment_iff d s p hd hs hp hpd).mp ha
+  rw [Nat.mul_div_assoc _ (Nat.gcd_dvd_left (p - 1) d)] at h
+  exact (dvd_mul_right _ _).trans h
+
+/-- An aligned divisor containing p² must use all copies of p.
+Its proper complementary factor belongs to c and is larger than p^(a−1). -/
+theorem aligned_divisor_repeated_prime_bound (c p a d s : ℕ)
+    (hc : 0 < c) (hp : p.Prime) (hpc : ¬ p ∣ c) (hs : 1 < s)
+    (hds : d * s = c * p ^ a) (hpd : p ^ 2 ∣ d)
+    (halign : alignedCofactorModulus d ∣ s - 1) :
+    d.factorization p = a ∧ s ∣ c ∧ p ^ (a - 1) < s := by
+  have hd : d ≠ 0 := fun hz =>
+    (mul_ne_zero hc.ne' (pow_ne_zero _ hp.ne_zero))
+      (by simpa only [hz, zero_mul] using hds.symm)
+  have hsb := (hp.pow_dvd_iff_le_factorization hd).mp hpd
+  have hpower := aligned_cofactor_prime_pow_dvd d s p hd (by omega) hp
+    ((dvd_pow_self p (by decide : 2 ≠ 0)).trans hpd) halign
+  have hpred : p ∣ s - 1 := (dvd_pow_self p (by omega)).trans hpower
+  have hps : ¬ p ∣ s := by
+    intro h
+    have hone := Nat.dvd_sub h hpred
+    rw [Nat.sub_sub_self (by omega : 1 ≤ s)] at hone
+    exact hp.not_dvd_one hone
+  have hfac := congrArg (fun n : ℕ => n.factorization p) hds
+  rw [Nat.factorization_mul hd (by omega : s ≠ 0),
+    Nat.factorization_mul hc.ne' (pow_ne_zero _ hp.ne_zero), Finsupp.add_apply, Finsupp.add_apply,
+    Nat.factorization_eq_zero_of_not_dvd hps, Nat.factorization_eq_zero_of_not_dvd hpc,
+    Nat.factorization_pow_self hp, add_zero, zero_add] at hfac
+  have hsc : s ∣ c :=
+    ((hp.coprime_iff_not_dvd.mpr hps).symm.pow_right a).dvd_of_dvd_mul_right
+      (hds ▸ dvd_mul_left s d)
+  rw [hfac] at hpower
+  exact ⟨hfac, hsc, (Nat.le_of_dvd (by omega) hpower).trans_lt (by omega)⟩
+
+/-- Once p^(a−1) reaches c, every aligned proper divisor has
+at most one copy of p. -/
+theorem aligned_divisor_prime_multiplicity_le_one_of_large_power (c p a d s : ℕ)
+    (hc : 0 < c) (hp : p.Prime) (hpc : ¬ p ∣ c) (hs : 1 < s)
+    (hds : d * s = c * p ^ a) (hlarge : c ≤ p ^ (a - 1))
+    (halign : alignedCofactorModulus d ∣ s - 1) : ¬ p ^ 2 ∣ d := by
+  intro hpd
+  obtain ⟨_, hsc, hlt⟩ := aligned_divisor_repeated_prime_bound c p a d s hc hp hpc hs hds hpd halign
+  exact (not_lt_of_ge ((Nat.le_of_dvd hc hsc).trans hlarge)) hlt
+
+/-- For sufficiently large a, every aligned proper divisor of
+c * p^a is already a divisor of c * p. -/
+theorem aligned_divisor_dvd_cofactor_mul_prime_of_large_power (c p a d s : ℕ)
+    (hc : 0 < c) (hp : p.Prime) (hpc : ¬ p ∣ c) (hs : 1 < s)
+    (hds : d * s = c * p ^ a) (hlarge : c ≤ p ^ (a - 1))
+    (halign : alignedCofactorModulus d ∣ s - 1) : d ∣ c * p := by
+  have hn : c * p ^ a ≠ 0 := mul_ne_zero hc.ne' (pow_ne_zero _ hp.ne_zero)
+  have hd : d ≠ 0 := fun hz => hn (by simpa only [hz, zero_mul] using hds.symm)
+  have hle := (Nat.factorization_le_iff_dvd hd hn).mpr (hds ▸ dvd_mul_right d s)
+  have hnot := aligned_divisor_prime_multiplicity_le_one_of_large_power c p a d s
+    hc hp hpc hs hds hlarge halign
+  apply (Nat.factorization_le_iff_dvd hd (mul_ne_zero hc.ne' hp.ne_zero)).mp
+  intro q
+  rw [Nat.factorization_mul hc.ne' hp.ne_zero, Finsupp.add_apply]
+  by_cases hqp : q = p
+  · subst q
+    have hlt : d.factorization p < 2 := lt_of_not_ge (fun h => hnot ((hp.pow_dvd_iff_le_factorization hd).mpr h))
+    rw [hp.factorization_self]
+    omega
+  · have hh := hle q
+    rw [Nat.factorization_mul hc.ne' (pow_ne_zero _ hp.ne_zero), Finsupp.add_apply,
+      Nat.factorization_pow, hp.factorization] at hh
+    rw [hp.factorization]
+    simpa [hqp, Ne.symm hqp] using hh
+
 /-- An aligned two-prime divisor has an explicit divisibility test
 at each of its prime factors. -/
 theorem aligned_two_prime_cofactor_iff (p q s : ℕ) (hp : p.Prime) (hq : q.Prime)

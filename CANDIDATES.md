@@ -402,6 +402,15 @@ divisor or failing cofactor moments. Lean checked all four rows
 for c = 77 and p = 17 with this combined test.
 
 
+For n = c·p^a with p coprime to c, an aligned proper divisor
+containing p² must use all a copies of p, and its complementary
+factor s divides c and satisfies p^(a−1) < s. Therefore once
+p^(a−1) ≥ c and a ≥ 2, every aligned proper divisor divides c·p.
+Lean verifies an exact Boolean check on that fixed set, with
+exponent a−1 and cofactor c·p. For n = 77·17^6 the kernel
+checks that the set contains no aligned proper divisor.
+
+
 [DominantPrimePower.lean](problems/a284760/DominantPrimePower.lean)
 combines the periodic cofactor test and the exact local moment at p
 into an equivalence for c·p^a with p > c ≥ 7 and a ≥ 1. The exponent
