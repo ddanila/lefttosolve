@@ -1836,6 +1836,53 @@ theorem semiprime_reduced_exponent_left (p q : ℕ) (hp : 5 ≤ p) (hq : 1 ≤ q
   change (p * q - 3) % (p * m) = p * r - 3
   rw [he, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
 
+/-- A common period for the reduced prime-cube tests on a chosen set of primes. -/
+def primeCubePeriod (primes : Finset ℕ) : ℕ :=
+  primes.lcm fun p => p * (p - 1)
+
+/-- The reduced prime-cube tests depend on one residue modulo the common period. -/
+theorem prime_cube_tests_reduce_to_common_residue (primes : Finset ℕ) (e : ℕ) :
+    (∀ p ∈ primes, 5 ≤ p ∧ (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (e % (p * (p - 1)))) ↔
+      (∀ p ∈ primes, 5 ≤ p ∧ (p : ℤ) ^ 3 ∣
+        rangeMoment ℤ p ((e % primeCubePeriod primes) % (p * (p - 1)))) := by
+  apply forall_congr'
+  intro p
+  apply forall_congr'
+  intro hp
+  have hd : p * (p - 1) ∣ primeCubePeriod primes := Finset.dvd_lcm hp
+  rw [Nat.mod_mod_of_dvd e hd]
+
+/-- At squarefree inputs the common-residue screen is exact. -/
+theorem quartic_zero_iff_squarefree_common_residue (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hs : Squarefree n) :
+    n ^ 4 ∣ (∑ i ∈ Ico 1 n, i ^ (n - 2)) ↔
+      ∀ p ∈ n.primeFactors, 5 ≤ p ∧ (p : ℤ) ^ 3 ∣
+        rangeMoment ℤ p (((n - 3) % primeCubePeriod n.primeFactors) % (p * (p - 1))) := by
+  rw [quartic_zero_iff_squarefree_reduced_prime_tests n hn ho hs,
+    ← prime_cube_tests_reduce_to_common_residue n.primeFactors (n - 3)]
+  simp only [Nat.mem_primeFactors_of_ne_zero (show n ≠ 0 by omega), and_imp]
+
+/-- Alignment at a fixed squarefree divisor also depends on the same
+common residue when its prime factors belong to the chosen set. -/
+theorem squarefree_alignment_of_common_residue (primes : Finset ℕ) (d n m : ℕ)
+    (hd : d ≠ 0) (hs : Squarefree d) (hsub : d.primeFactors ⊆ primes)
+    (hnm : n ≡ m [MOD primeCubePeriod primes]) :
+    (∀ p : ℕ, p.Prime → p ∣ d →
+      n ≡ d [MOD (p ^ (2 * d.factorization p)).totient]) ↔
+    (∀ p : ℕ, p.Prime → p ∣ d →
+      m ≡ d [MOD (p ^ (2 * d.factorization p)).totient]) := by
+  have step (p : ℕ) (hp : p.Prime) (hpd : p ∣ d) :
+      n ≡ m [MOD (p ^ (2 * d.factorization p)).totient] := by
+    have hpos := hp.factorization_pos_of_dvd hd hpd
+    have hle := (Nat.squarefree_iff_factorization_le_one hd).mp hs p
+    have hval : d.factorization p = 1 := by omega
+    rw [hval, mul_one, Nat.totient_prime_pow_succ hp 1, pow_one]
+    have hperiod : p * (p - 1) ∣ primeCubePeriod primes :=
+      Finset.dvd_lcm (hsub (hp.mem_primeFactors hpd hd))
+    exact hnm.of_dvd hperiod
+  exact ⟨fun h p hp hpd => (step p hp hpd).symm.trans (h p hp hpd),
+    fun h p hp hpd => (step p hp hpd).trans (h p hp hpd)⟩
+
 /-- The semiprime counterexample test consists of one alignment check and
 one reduced cube test at each prime factor. -/
 theorem semiprime_counterexample_iff (p q : ℕ) (hp : p.Prime) (hq : q.Prime)

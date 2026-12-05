@@ -153,7 +153,10 @@ forces the representative to be at least two, since p divides three
 plus the representative. For squarefree odd n ≥ 7, Lean now checks
 that the reduced cube tests, together with the exclusion of prime
 factors below five, are necessary and sufficient for quartic
-vanishing. The axiom audit passes with only the three standard axioms.
+vanishing. Lean also verifies that all these reduced tests can use a
+single residue modulo the lcm of the periods p(p−1). Alignment for
+squarefree divisors supported on those primes depends on the same
+common modulus. The axiom audit passes with only the three standard axioms.
 
 A kernel-checked finite certificate now rules out all prime divisors
 from 5 through 97 for odd n ≥ 7, including nonsquarefree inputs.

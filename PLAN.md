@@ -187,7 +187,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 - **A284760 R2.H2.R1.H1 — rule out simultaneous local vanishing.** Started: 2026-12-05 15:09 UTC. Box ends: 2026-12-06 15:09 UTC. The reduction and analytic child passed the stock checker. Lean checks the converse to the local tests and their squarefree specialization. The unbounded child still needs a proof for odd numbers with no aligned proper divisor. [Lean](problems/a284760/QuarticPairing.lean) · [Screen](CANDIDATES.md#bernoulli-cofactor-screen-for-a284760).
 
-- Offline action: Combine the reduced cube tests at a fixed set of prime divisors into a single residue-class screen modulo the lcm of p(p−1). Use it to compare admissible classes with the aligned-divisor criterion.
+- Offline action: Use the common-residue screen to derive a compatibility test for pairs of surviving prime classes modulo the gcd of their periods. Check the compatibility condition on the numerical prime shortlist before running more full sums.
 - Offline inputs: `problems/a284760/QuarticPairing.lean`, `reductions/oeis-a284760.R2.H2.R1.H1.R1.lean`, `CANDIDATES.md`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first action whose declared files are present. If none are ready, it reports missing inputs for the first action. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.
