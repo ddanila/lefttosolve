@@ -219,3 +219,9 @@ Lean also checks the derivative at the identity, its covariance under
 conjugation, and its left-translate formula. Both formula proofs use
 the representation law and the manifold chain rule. Their axiom
 lists contain only `propext`, `Classical.choice` and `Quot.sound`.
+
+Lean checks multiplication and inversion at the identity and both partial
+derivatives of the commutator on the identity axes. For the commutator
+`C(g,h)=g*h*g⁻¹*h⁻¹`, these are `Ad_g X − X` in the second variable
+at h=1 and `X − Ad_h X` in the first at g=1. Comparing their mixed
+derivatives in fixed coordinates remains the next formal step.

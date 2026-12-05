@@ -136,4 +136,71 @@ theorem adjoint_derivative_left_translate (g : G) (X : TangentSpace 𝓘(ℝ, E)
   erw [hr, hL.hasMFDerivAt.mfderiv]
   rfl
 
+theorem derivative_mul_at_identity (X Y : E) :
+    mfderiv (𝓘(ℝ, E).prod 𝓘(ℝ, E)) 𝓘(ℝ, E)
+      (fun p : G × G => p.1 * p.2) (1, 1) (X, Y) = X + Y := by
+  have hm := (contMDiff_mul (I := 𝓘(ℝ, E)) (n := ∞) (G := G)).mdifferentiable
+    (by simp) ((1 : G), (1 : G))
+  have hl : (fun z : G => z * 1) = id := by funext z; simp
+  have hr : (fun z : G => 1 * z) = id := by funext z; simp
+  have h := mfderiv_prod_eq_add_apply (v := ((X, Y) : E × E)) hm
+  erw [hl, hr, mfderiv_id] at h
+  exact h
+
+private theorem derivative_product_at_identity {f h : G → G}
+    (hf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) f 1)
+    (hh : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) h 1)
+    (hf1 : f 1 = 1) (hh1 : h 1 = 1) (X : E) :
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x => f x * h x) 1 X =
+      @Add.add E _ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) f 1 X)
+        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) h 1 X) := by
+  let m (p : G × G) := p.1 * p.2
+  let p (x : G) := (f x, h x)
+  have hp : p 1 = ((1 : G), (1 : G)) := by simp [p, hf1, hh1]
+  have hm := (contMDiff_mul (I := 𝓘(ℝ, E)) (n := ∞) (G := G)).mdifferentiable
+    (by simp) ((1 : G), (1 : G))
+  change mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (m ∘ p) 1 X = _
+  have hcomp := mfderiv_comp_apply_of_eq (f := p) (g := m) (x := (1 : G))
+    hm (hf.prodMk hh) hp X
+  erw [hcomp]
+  erw [mfderiv_prodMk hf hh]
+  exact derivative_mul_at_identity (G := G) _ _
+
+theorem derivative_inv_at_identity (X : E) :
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun h : G => h⁻¹) 1 X = -X := by
+  have hi := (contMDiff_inv (I := 𝓘(ℝ, E)) ∞ (G := G)).mdifferentiable (by simp) (1 : G)
+  have h := derivative_product_at_identity (f := id) (h := fun h : G => h⁻¹)
+    mdifferentiableAt_id hi rfl (by simp) X
+  have hconst : (fun h : G => id h * h⁻¹) = fun _ => 1 := by funext h; simp
+  erw [hconst, mfderiv_const, mfderiv_id] at h
+  change (0 : E) = X + _ at h
+  exact eq_neg_of_add_eq_zero_right h.symm
+
+theorem derivative_commutator_second (g : G) (X : E) :
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun h : G => g * h * g⁻¹ * h⁻¹) 1 X =
+      adjointOperator (E := E) g X - X := by
+  have hc := (conjugation_smooth (E := E) g).mdifferentiable (by simp) 1
+  have hi := (contMDiff_inv (I := 𝓘(ℝ, E)) ∞ (G := G)).mdifferentiable (by simp) (1 : G)
+  have hp := derivative_product_at_identity hc hi (by simp) (by simp) X
+  erw [hp, derivative_inv_at_identity]
+  exact (sub_eq_add_neg _ _).symm
+
+theorem derivative_commutator_first (g : G) (X : E) :
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun h : G => h * g * h⁻¹ * g⁻¹) 1 X =
+      X - adjointOperator (E := E) g X := by
+  let c (h : G) := g * h * g⁻¹ * h⁻¹
+  have hc : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ c :=
+    (conjugation_smooth (E := E) g).mul (contMDiff_inv (I := 𝓘(ℝ, E)) ∞)
+  have hc1 : c 1 = (1 : G) := by simp [c]
+  have hi := (contMDiff_inv (I := 𝓘(ℝ, E)) ∞ (G := G)).mdifferentiable (by simp) (1 : G)
+  have heq : (fun h : G => h * g * h⁻¹ * g⁻¹) = Inv.inv ∘ c := by
+    funext h
+    simp [c, mul_assoc]
+  have hd := mfderiv_comp_apply_of_eq (f := c) (g := Inv.inv) (x := (1 : G)) (y := (1 : G))
+    hi (hc.mdifferentiable (by simp) 1) hc1 X
+  erw [heq, hd, derivative_inv_at_identity]
+  change -(mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun h : G => g * h * g⁻¹ * h⁻¹) 1 X : E) = _
+  erw [derivative_commutator_second]
+  exact neg_sub _ _
+
 end MO157178

@@ -176,9 +176,9 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-- MO 157178 — Started 2026-12-05 04:27 UTC. Time box ends 2026-12-06 04:27 UTC. The identity, multiplication and inverse laws passed Lean against the exact declaration. Smooth dependence also passed Lean using the parameterized manifold derivative. Derivative covariance under conjugation and the left-translate derivative passed Lean. Next formalize the chart commutator calculation. The Casimir and Haar steps have a written route.
+- MO 157178 — Started 2026-12-05 04:27 UTC. Time box ends 2026-12-06 04:27 UTC. The identity, multiplication and inverse laws passed Lean against the exact declaration. Smooth dependence also passed Lean using the parameterized manifold derivative. Derivative covariance under conjugation and the left-translate derivative passed Lean. Multiplication and inversion at the identity and both commutator partials on the axes passed Lean. Next compare the mixed derivatives in one chart. The Casimir and Haar steps have a written route.
 
-- Offline action: Screen MO 157178 using the pinned statement and the Casimir proof. Formalize the coordinate identity for the mixed derivative of conjugation. The smooth adjoint and its covariance and left-translate formulas already pass Lean.
+- Offline action: Screen MO 157178 using the pinned statement and the Casimir proof. Move the checked commutator partial derivatives into a fixed product chart around the identity. Apply second-derivative symmetry to obtain antisymmetry of the infinitesimal adjoint.
 - Offline inputs: `problems/mo-157178/sources/statement.lean`, `problems/mo-157178/README.md`, `problems/mo-157178/Adjoint.lean`, `CANDIDATES.md`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first runnable action. If none are runnable, it reports missing inputs for the first action.
