@@ -319,6 +319,16 @@ block recurrence. A small moment also replayed in the kernel.
 The larger direct kernel replay of the evaluator exceeded the
 checker's memory cap.
 
+For odd t in cofactor class r modulo p−1, the precision-2d test
+stabilizes for every n = p^a·t with a ≥ 2d−1. If 1 ≤ r ≤ p−1, Lean
+shows that the same p^d-block moment at exponent p^(2d−1)r−3 must
+vanish modulo p^(3d) for every such input. One nonzero residue
+excludes the entire tail of multiplicities in that class. The
+theorem was checked with the landed Kummer proof. At d = 2,
+Lean execution and an independent Python recurrence agreed at
+(p, r) = (11, 7), (37, 35) and (6263, 3289). The last residue was
+2,341,267,203,305,803,152,553 modulo 6263^6.
+
 The fixed-cofactor screen theorem packages this into a single
 obligation over prime divisors of the numerator of B_(c−3) above c.
 One nonzero short-form residue per such prime excludes all exponents
@@ -632,6 +642,12 @@ compatible with 6263 and 143 passed the middle-index filters.
 None passed the cube test. A separate direct recurrence agreed
 at 127507.
 
+The 130,001–135,000 extension tested another 417 primes and
+27,619,379 exponent classes. Of 252 square survivors, 244 were
+compatible with 6263 and 191 passed the middle-index filters.
+None passed the cube test. A separate direct recurrence agreed
+at 132511, with one square survivor and no cube survivor.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -642,10 +658,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 130003. With the cofactor scan through 2·10¹², the numerical
+screen is 135007. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-130003² = 16,900,780,009. The numerical bound for multiples of 6263 is
-6263·130003² = 105,849,585,196,367.
+135007² = 18,226,890,049. The numerical bound for multiples of 6263 is
+6263·135007² = 114,155,012,376,887.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -938,6 +954,16 @@ the 5694–5897 range. It excludes odd composites below 5903² = 34,845,409
 and odd inputs with at least three prime factors counted with multiplicity
 below 5903³ = 205,692,449,327. Generate its prerequisite with
 `python3 problems/a284760/generate_prime_range.py 5694 5897 OUTPUT --batch-size 1`.
+[PrimeBatch6097.lean](problems/a284760/PrimeBatch6097.lean) adds
+the 5898–6097 range. It excludes odd composites below 6101² = 37,222,201
+and inputs with at least three prime factors counted with multiplicity
+below 6101³ = 227,092,648,301. Generate the range with
+`python3 problems/a284760/generate_prime_range.py 5898 6097 OUTPUT --batch-size 1 --exclude 5903 --exclude 5939`.
+The direct recurrences at 5903 and 5939 exceeded the memory cap.
+Their replacement packed certificates passed using
+`generate_bernoulli_certificate.py PRIME DEGREE OUTPUT --prime-screen`
+with degree equal to prime minus three. The axiom audit passed for
+all five conclusions.
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with

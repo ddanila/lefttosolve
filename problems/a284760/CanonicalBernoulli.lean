@@ -251,6 +251,50 @@ private theorem canonical_cube_moment_eq_zero_of_quartic_zero
   change Int.castRingHom R _ = 0 at h
   simpa only [rangeMoment, map_sum, map_pow, map_natCast] using h
 
+/-- The precision-`2 * d` Bernoulli test stabilizes along a fixed
+cofactor residue class once the prime exponent reaches `2 * d - 1`. -/
+theorem stabilized_canonical_cube_moment_eq_zero_of_quartic_zero
+    (transfer : BernoulliTotientTransfer) (p d a t r : ℕ) [Fact p.Prime]
+    (hp7 : 7 ≤ p) (hd : 0 < d) (ha : 2 * d - 1 ≤ a) (ht : Odd t)
+    (hr₀ : 0 < r) (hr₁ : r ≤ p - 1) (htr : t ≡ r [MOD p - 1])
+    (hz : (p ^ a * t) ^ 4 ∣ ∑ i ∈ Ico 1 (p ^ a * t), i ^ (p ^ a * t - 2)) :
+    let k := p ^ (2 * d - 1) * r - 3
+    rangeMoment (ZMod (p ^ (3 * d))) (p ^ d) k = 0 := by
+  let b := 2 * d - 1
+  let n := p ^ a * t
+  let n₀ := p ^ b * r
+  let m := (p ^ (2 * d)).totient
+  have hp : p.Prime := Fact.out
+  have hb : 0 < b := by dsimp [b]; omega
+  have hbase : 7 ≤ p ^ b :=
+    hp7.trans (Nat.le_of_dvd (pow_pos hp.pos _) (dvd_pow_self p hb.ne'))
+  have hn₀ : 7 ≤ n₀ := hbase.trans (Nat.le_mul_of_pos_right _ hr₀)
+  have hn : 7 ≤ n :=
+    (hbase.trans (Nat.pow_le_pow_right hp.pos ha)).trans (Nat.le_mul_of_pos_right _ ht.pos)
+  have ho : Odd n := ((hp.odd_of_ne_two (by omega)).pow).mul ht
+  have hpd : p ^ d ∣ n := dvd_mul_of_dvd_left (pow_dvd_pow p (by omega : d ≤ a)) t
+  have hm : m = p ^ b * (p - 1) := by
+    change (p ^ (2 * d)).totient = _
+    conv_lhs => rw [show 2 * d = b + 1 by dsimp [b]; omega, Nat.totient_prime_pow_succ hp]
+  have hpmod : p ≡ 1 [MOD p - 1] :=
+    ((Nat.modEq_iff_dvd' (by omega : 1 ≤ p)).mpr (dvd_refl _)).symm
+  have hpow : p ^ (a - b) ≡ 1 [MOD p - 1] := by simpa using hpmod.pow (a - b)
+  have hmod : n ≡ n₀ [MOD m] := by
+    rw [hm]
+    have h := (hpow.mul_left' (p ^ b)).mul_right t
+    rw [mul_one, ← pow_add, show b + (a - b) = a by omega] at h
+    exact h.trans (htr.mul_left' (p ^ b))
+  have hindex : n - 3 ≡ n₀ - 3 [MOD m] :=
+    hmod.sub (by omega) (by omega) (Nat.ModEq.refl 3)
+  have hlt : n₀ - 3 < m := by
+    have hh : n₀ ≤ m := hm.symm ▸ Nat.mul_le_mul_left (p ^ b) hr₁
+    omega
+  change (n - 3) % m = (n₀ - 3) % m at hindex
+  rw [Nat.mod_eq_of_lt hlt] at hindex
+  change rangeMoment (ZMod (p ^ (3 * d))) (p ^ d) (n₀ - 3) = 0
+  rw [← hindex]
+  exact canonical_cube_moment_eq_zero_of_quartic_zero transfer n p d hp7 hd hpd hn ho hz
+
 private theorem canonical_short_moment_conditions
     (n p a : ℕ) [Fact p.Prime] (hp7 : 7 ≤ p) (ha : 2 ≤ a)
     (hpn : p ^ a ∣ n) (hn : 7 ≤ n) (ho : Odd n)

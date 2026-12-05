@@ -137,6 +137,20 @@ theorem primePowerMoment_eq (p a m k : ℕ) :
       rangeMoment (ZMod (p ^ m)) (p ^ (a + 1)) k
     simpa only [Nat.sub_zero] using primePowerMomentWindow_eq p m k base hbase a 1 0 (by decide)
 
+/-- One nonzero modular residue excludes the full tail of prime
+exponents in a fixed cofactor residue class. -/
+theorem not_quartic_zero_of_stabilized_primePowerMoment
+    (transfer : BernoulliTotientTransfer) (p d a t r : ℕ) [Fact p.Prime]
+    (hp7 : 7 ≤ p) (hd : 0 < d) (ha : 2 * d - 1 ≤ a) (ht : Odd t)
+    (hr₀ : 0 < r) (hr₁ : r ≤ p - 1) (htr : t ≡ r [MOD p - 1])
+    (hres : primePowerMoment p d (3 * d) (p ^ (2 * d - 1) * r - 3) ≠ 0) :
+    ¬ (p ^ a * t) ^ 4 ∣ ∑ i ∈ Ico 1 (p ^ a * t), i ^ (p ^ a * t - 2) := by
+  intro hz
+  apply hres
+  rw [primePowerMoment_eq]
+  exact stabilized_canonical_cube_moment_eq_zero_of_quartic_zero
+    transfer p d a t r hp7 hd ha ht hr₀ hr₁ htr hz
+
 private theorem canonical_num_iff_evaluated_moment (n p a : ℕ) [Fact p.Prime]
     (hp7 : 7 ≤ p) (ha : 0 < a) (hdiv : p ^ a ∣ n) (hn : 7 ≤ n) (ho : Odd n)
     (hclass : ¬ p - 1 ∣ n - 3) (hpred : ¬ p - 1 ∣ n - 5) :
