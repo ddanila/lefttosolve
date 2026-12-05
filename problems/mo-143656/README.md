@@ -3147,3 +3147,45 @@ permuting the cores and labels, those deletions have
 core multiplicities \((1,1,1,0)\) or \((2,1,0,0)\).
 These are the last two residual forms, before assigning
 layers and the reserved colors.
+
+### Layer assignments for the remaining forms
+
+The four-core form with eligible degrees \((3,3,2,1)\)
+is impossible. The core of eligible degree one has two
+residual forbidden ports at different labels. Each label
+has at least one free reserved color, and both must offer
+the same single color, say \(C\), since the core has at
+most one original forbidden port left to reserve. It
+reserves \(C\) at the third label. This core therefore has
+three original forbidden ports, and the other three cores
+have at least two each, totaling nine. All labels of \(F\)
+have degree three and there is no shared outside coordinate
+there. The two labels offering \(C\) must both use the
+other two reserved colors \(A,B\). The third label uses
+\(C\) and one of \(A,B\), say \(B\); it offers \(A\) at its
+residual neighbor, the core of eligible degree two.
+That core must reserve \(A\) at one of the first two
+labels. The four remaining reserved ports at \(F\) belong
+to the two cores of eligible degree three. Three of
+the four have color \(B\), which cannot occur twice at a
+core. This is a contradiction.
+
+The checker `check-fourth-hall-layers.py` reproduces this
+exclusion and enumerates the other layered descriptions.
+It assigns layers to eligible labels, assigns residual
+and original forbidden incidences, and checks at most
+two ports per layer per core. It then tests the color
+conditions within the forbidden labels, allowing reserved
+incidences outside the deficient set. It quotients the
+surviving descriptions by relabeling cores, eligible
+labels and layers. It does not impose any boundary
+conditions at eligible labels beyond the original
+residual graph.
+
+| Cores and residual form | Eight original ports at \(F\) | Nine original ports at \(F\) |
+| --- | ---: | ---: |
+| Three cores, \((2,1,1)\) | 0 | 3 |
+| Three cores, \((2,1,0)\) | 6 | 6 |
+| Three cores, \((1,1,1)\) | 12 | 12 |
+| Four cores, eligible degrees \((3,2,2,2)\) | 14 | 28 |
+| Four cores, eligible degrees \((3,3,2,1)\) | 0 | 0 |
