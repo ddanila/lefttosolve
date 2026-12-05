@@ -1025,6 +1025,10 @@ The packed certificate excludes the only three prime bases below
 157721 in this residue class above the prime floor, namely 57529,
 95101 and 101363. The resulting verified lower bound for all
 nontrivial perfect-power cofactors is 6263·157721⁷.
+The next packed certificate covers all 42 prime bases in the
+exponent-seven residue class from 9001 to 1636383. Lean verifies the
+overall lower bound 6263·1636384⁷. The base cutoff is the largest
+integer whose seventh power is at most 9001¹¹.
 
 When m is prime and exceeds 6263, the fixed-cofactor test also
 requires m to divide the numerator of B_6260. The independent
