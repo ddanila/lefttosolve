@@ -1212,6 +1212,64 @@ private theorem invariantDerivative_along_curve
   erw [hs] at hd
   exact hd
 
+theorem adjointCoefficient_smooth (ℓ : E →L[ℝ] ℝ) (v : E) :
+    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ (fun g : G => ℓ (adjointOperator (E := E) g v)) := by
+  let L := ℓ.comp (ContinuousLinearMap.apply ℝ E v)
+  exact L.contDiff.contMDiff.comp adjoint_smooth
+
+theorem invariantDerivative_adjointCoefficient
+    (X : GroupLieAlgebra 𝓘(ℝ, E) G) (ℓ : E →L[ℝ] ℝ) (v : E) (g : G) :
+    invariantDerivative X (fun h => ℓ (adjointOperator (E := E) h v)) g =
+      ℓ (adjointOperator (E := E) g (infinitesimalAdjoint (G := G) X v)) := by
+  let ρ := adjointOperator (E := E) (G := G)
+  let L := ℓ.comp (ContinuousLinearMap.apply ℝ E v)
+  let τ (h : G) := g * h
+  have ht := (contMDiff_mul_left (I := 𝓘(ℝ, E)) (a := g) (n := ∞)).mdifferentiable
+    (by simp) (1 : G)
+  have hc := (adjointCoefficient_smooth (G := G) ℓ v).mdifferentiable (by simp) g
+  have hρ := (adjoint_smooth (E := E) (G := G)).mdifferentiable (by simp) (τ 1)
+  have hL : HasFDerivAt L L (ρ (τ 1)) := L.hasFDerivAt
+  have h₁ := mfderiv_comp_apply (f := τ) (g := fun h => ℓ (ρ h v)) (x := (1 : G))
+    (by simpa [τ] using hc) ht X
+  have h₂ := mfderiv_comp_apply (f := ρ ∘ τ) (g := L) (x := (1 : G))
+    hL.hasMFDerivAt.mdifferentiableAt (hρ.comp (1 : G) ht) X
+  have h₃ := adjoint_derivative_left_translate g X
+  change mfderiv 𝓘(ℝ, E) 𝓘(ℝ, ℝ) (L ∘ ρ ∘ τ) 1 X = _ at h₁
+  erw [h₂, hL.hasMFDerivAt.mfderiv, h₃] at h₁
+  have ht1 : τ 1 = g := mul_one g
+  erw [ht1] at h₁
+  exact h₁.symm
+
+theorem adjointCoefficient_casimir {ι : Type*} [Fintype ι] (b : ι → GroupLieAlgebra 𝓘(ℝ, E) G)
+    (ℓ : E →L[ℝ] ℝ) (v : E) (g : G) :
+    (∑ i, invariantDerivative (b i)
+      (invariantDerivative (b i) (fun h => ℓ (adjointOperator (E := E) h v))) g) =
+      ℓ (adjointOperator (E := E) g (adjointCasimir (E := E) (G := G) b v)) := by
+  let A := infinitesimalAdjoint (E := E) (G := G)
+  have hd (i : ι) :
+      invariantDerivative (b i) (fun h => ℓ (adjointOperator (E := E) h v)) =
+        fun h => ℓ (adjointOperator (E := E) h (A (b i) v)) :=
+    funext (invariantDerivative_adjointCoefficient (b i) ℓ v)
+  calc
+    _ = ∑ i, ℓ (adjointOperator (E := E) g (A (b i) (A (b i) v))) := by
+      apply Finset.sum_congr rfl
+      intro i _
+      erw [hd i, invariantDerivative_adjointCoefficient]
+    _ = _ := by
+      let c : ι → E := b
+      change (∑ i, ℓ (adjointOperator (E := E) g (A (c i) (A (c i) v)))) =
+        ℓ (adjointOperator (E := E) g (adjointCasimir (E := E) (G := G) c v))
+      simp [adjointCasimir, A, map_sum]
+
+theorem adjointCoefficient_eigenvalue {ι : Type*} [Fintype ι] (b : ι → GroupLieAlgebra 𝓘(ℝ, E) G)
+    (lam : ℝ) (hb : ∀ v, adjointCasimir (E := E) (G := G) b v = lam • v)
+    (ℓ : E →L[ℝ] ℝ) (v : E) (g : G) :
+    (∑ i, invariantDerivative (b i)
+      (invariantDerivative (b i) (fun h => ℓ (adjointOperator (E := E) h v))) g) =
+      lam * ℓ (adjointOperator (E := E) g v) := by
+  rw [adjointCoefficient_casimir, hb, map_smul, map_smul]
+  rfl
+
 section HaarDerivative
 
 open MeasureTheory
@@ -1288,6 +1346,50 @@ theorem integral_invariantDerivative_mul_eq_neg
       (HasCompactSupport.of_compactSpace _)
   rw [integral_add h₁ h₂] at hi
   exact eq_neg_of_add_eq_zero_left hi
+
+theorem integral_adjointCoefficient_eigenvalue {ι : Type*} [Fintype ι]
+    (b : ι → GroupLieAlgebra 𝓘(ℝ, E) G)
+    (lam : ℝ) (hb : ∀ v, adjointCasimir (E := E) (G := G) b v = lam • v)
+    (ℓ : E →L[ℝ] ℝ) (v : E) (h : G → ℝ)
+    (hh : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ h) :
+    (∫ g, ∑ i, invariantDerivative (b i) (fun x => ℓ (adjointOperator (E := E) x v)) g *
+      invariantDerivative (b i) h g ∂μ) =
+      -lam * (∫ g, ℓ (adjointOperator (E := E) g v) * h g ∂μ) := by
+  let f (g : G) := ℓ (adjointOperator (E := E) g v)
+  have hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ f := adjointCoefficient_smooth ℓ v
+  have hd (i : ι) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ (invariantDerivative (b i) f) := by
+    have he := funext (invariantDerivative_adjointCoefficient (b i) ℓ v)
+    change ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞
+      (invariantDerivative (b i) (fun g => ℓ (adjointOperator (E := E) g v)))
+    rw [he]
+    exact adjointCoefficient_smooth ℓ _
+  have int1 (i : ι) : Integrable
+      (fun g => invariantDerivative (b i) f g * invariantDerivative (b i) h g) μ :=
+    ((invariantDerivative_continuous (b i) f hf).mul
+      (invariantDerivative_continuous (b i) h hh)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)
+  have int2 (i : ι) : Integrable
+      (fun g => invariantDerivative (b i) (invariantDerivative (b i) f) g * h g) μ :=
+    ((invariantDerivative_continuous (b i) _ (hd i)).mul
+      hh.continuous).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  change (∫ g, ∑ i, invariantDerivative (b i) f g * invariantDerivative (b i) h g ∂μ) =
+    -lam * (∫ g, f g * h g ∂μ)
+  calc
+    _ = ∑ i, ∫ g, invariantDerivative (b i) f g * invariantDerivative (b i) h g ∂μ :=
+      integral_finsetSum _ (fun i _ => int1 i)
+    _ = -(∑ i, ∫ g, invariantDerivative (b i) (invariantDerivative (b i) f) g * h g ∂μ) := by
+      rw [← Finset.sum_neg_distrib]
+      apply Finset.sum_congr rfl
+      intro i _
+      have hi := integral_invariantDerivative_mul_eq_neg μ (b i) (invariantDerivative (b i) f) h
+        (hd i) hh
+      rw [hi, neg_neg]
+    _ = -(∫ g, ∑ i, invariantDerivative (b i) (invariantDerivative (b i) f) g * h g ∂μ) := by
+      rw [integral_finsetSum _ (fun i _ => int2 i)]
+    _ = _ := by
+      have he (g : G) : (∑ i, invariantDerivative (b i) (invariantDerivative (b i) f) g) =
+          lam * f g := adjointCoefficient_eigenvalue b lam hb ℓ v g
+      simp_rw [← Finset.sum_mul, he, mul_assoc, integral_const_mul, neg_mul]
 
 end HaarDerivative
 
