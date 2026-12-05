@@ -1275,6 +1275,56 @@ theorem prime_cube_test_mod_totient (p k : ℕ) [Fact p.Prime] (hk : k ≠ 0) :
       (p : ℤ) ^ 3 ∣ powerSum ℤ p (k % (p ^ 3).totient) :=
   prime_pow_test_mod_totient p 3 k hk
 
+/-- An alignment condition for a divisor of d*s can be checked on the
+cofactor s by cancelling d and dividing the modulus by its gcd with d. -/
+theorem cofactor_alignment_iff (d s m : ℕ) (hs : 1 ≤ s) (hm : 0 < m) :
+    (d * s ≡ d [MOD m]) ↔ m / m.gcd d ∣ s - 1 := by
+  let g := m.gcd d
+  constructor
+  · intro h
+    have hc : s ≡ 1 [MOD m / g] := by
+      apply Nat.ModEq.cancel_left_div_gcd hm
+      simpa only [mul_one] using h
+    exact (Nat.modEq_iff_dvd' hs).mp hc.symm
+  · intro h
+    have hc : s ≡ 1 [MOD m / g] := ((Nat.modEq_iff_dvd' hs).mpr h).symm
+    have hg := hc.mul_left' g
+    rw [mul_one, mul_comm g, Nat.div_mul_cancel (Nat.gcd_dvd_left m d)] at hg
+    have hd := hg.mul_left (d / g)
+    rw [← mul_assoc, Nat.div_mul_cancel (Nat.gcd_dvd_right m d)] at hd
+    exact hd
+
+/-- The factorization exponent at p isolates the power of p in the
+cofactor modulus for every positive divisor d. -/
+theorem prime_cofactor_alignment_iff (d s p : ℕ) (hd : d ≠ 0) (hs : 1 ≤ s)
+    (hp : p.Prime) (hpd : p ∣ d) :
+    (d * s ≡ d [MOD (p ^ (2 * d.factorization p)).totient]) ↔
+      p ^ (d.factorization p - 1) * (p - 1) / (p - 1).gcd d ∣ s - 1 := by
+  let b := d.factorization p
+  let t := d / p ^ b
+  let g := p ^ b
+  let M := p ^ (b - 1) * (p - 1)
+  have hb : 0 < b := hp.factorization_pos_of_dvd hd hpd
+  have hd' : g * t = d := Nat.mul_div_cancel' (Nat.ordProj_dvd d p)
+  have hcop := Nat.coprime_ordCompl hp hd
+  change p.Coprime t at hcop
+  have hpred : (p - 1).Coprime p :=
+    ((Nat.coprime_self_sub_right hp.one_le).mpr (Nat.coprime_one_right p)).symm
+  have hgM : (p ^ (2 * b)).totient = g * M := by
+    rw [show 2 * b = (b + (b - 1)) + 1 by omega, Nat.totient_prime_pow_succ hp,
+      pow_add, mul_assoc]
+  have hgm : M.gcd t = (p - 1).gcd d := by
+    rw [Nat.gcd_comm M t]
+    change t.gcd (p ^ (b - 1) * (p - 1)) = (p - 1).gcd d
+    rw [Nat.gcd_mul_right_right_of_gcd_eq_one (hcop.symm.pow_right _), ← hd']
+    change t.gcd (p - 1) = (p - 1).gcd (p ^ b * t)
+    rw [Nat.gcd_mul_right_right_of_gcd_eq_one (hpred.pow_right _), Nat.gcd_comm]
+  change d * s ≡ d [MOD (p ^ (2 * b)).totient] ↔ M / (p - 1).gcd d ∣ s - 1
+  rw [hgM, ← hd', mul_assoc, Nat.ModEq.mul_left_cancel_iff' (pow_ne_zero b hp.ne_zero),
+    cofactor_alignment_iff t s M hs (Nat.mul_pos (pow_pos hp.pos _) (Nat.sub_pos_of_lt hp.one_lt)),
+    hgm]
+  rw [hd']
+
 /-- For a squarefree divisor, the p factor of the alignment modulus
 is automatic. Only the residue modulo p−1 needs to be tested. -/
 theorem squarefree_alignment_iff (n d : ℕ) (hd : d ≠ 0)

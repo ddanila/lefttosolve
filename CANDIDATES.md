@@ -221,6 +221,20 @@ one million independently counted 21 prime cofactors and found none.
 The bound at the first prime already excludes the smaller possible
 cofactors.
 
+A segmented extension applied the same exact sieve to (10¹², 2·10¹²].
+It tested 11,900,242 primes in the required class, with no additional
+numerator divisor. FLINT trial division using the first million primes
+extracted 37, 313 and 40819, each once. Independent trial division
+verified their primality and multiplicity. None satisfies both
+q > 6263 and q ≡ 3289 mod 6262. A smooth-factor search with a 36-bit
+target returned the same factors. The remaining 53,310-bit integer
+failed FLINT’s probable-prime test and still needs factoring.
+
+For a positive divisor d and cofactor s, Lean now verifies the general
+alignment modulus at each p dividing d. Writing b for the exponent of
+p in d, the modulus on s−1 is p^(b−1)(p−1)/gcd(d,p−1). This also
+covers divisors with repeated prime factors.
+
 For a faster check of all exponent classes at a fixed p, take a primitive
 root g mod p and let ω = g^(2p) mod p². Enumerate x = g^i mod p for
 0 ≤ i < (p−1)/2 and pair x with p−x. The values x^(2p) and
