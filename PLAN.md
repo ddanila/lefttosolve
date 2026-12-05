@@ -181,7 +181,10 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 - Offline action: Screen MO 157178 using the pinned statement and the Casimir proof. Use right translations along the checked global integral curves and dominated differentiation to prove the invariant-field Haar integration by parts formula.
 - Offline inputs: `problems/mo-157178/sources/statement.lean`, `problems/mo-157178/README.md`, `problems/mo-157178/Adjoint.lean`, `CANDIDATES.md`
 
-List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first runnable action. If none are runnable, it reports missing inputs for the first action.
+- Offline action: Continue screening MO 143656. Use the checked six-clique completions to test whether a coloring of the remaining triples can always extend across the clique. Start by deriving each clique vertex's list of available colors from the triples that share one of its labels.
+- Offline inputs: `problems/mo-143656/README.md`, `problems/mo-143656/check-k4.cpp`
+
+List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first action whose declared files are present. If none are ready, it reports missing inputs for the first action. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.
 
 Use this form for the one problem in progress:
 

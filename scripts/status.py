@@ -2,6 +2,7 @@
 """One-command status: our open pull requests, rivals, watchers and platform health.
 
   python3 scripts/status.py            # human-readable
+  python3 scripts/status.py --local-only  # immediate local actions, cooldowns and watcher ownership
   python3 scripts/status.py --todo     # only the DO NOW list; exit status 3 when it is not empty
   python3 scripts/status.py --json     # the same data for scripts
   python3 scripts/status.py --site-receipts  # pending site receipts for checked files
@@ -924,6 +925,20 @@ def queue_cooldown():
     return None
 
 
+def local_snapshot(at, actions, deferred, work):
+    return dict(do_now=actions, deferred_filings=deferred, offline_work=work,
+                watchers=watcher_statuses(at), queue_cooldown=queue_cooldown(),
+                site_post_retry_utc=site_post_cooldown(at))
+
+
+def show_cooldowns(data, skip_queue=None):
+    cooldown = data['queue_cooldown']
+    if cooldown and cooldown != skip_queue:
+        print(f'PR QUEUE: scan {cooldown}.')
+    if data['site_post_retry_utc']:
+        print(f"SITE: POST deferred until {data['site_post_retry_utc']}.")
+
+
 def bounded_collect(seconds):
     """Run at most one live queue scan per checkout and honor recent throttling."""
     SCAN_LOCK.parent.mkdir(exist_ok=True)
@@ -1005,38 +1020,38 @@ if __name__ == '__main__':
         for action in actions + deferred:
             print(f'LOCAL CHECK: {action}', flush=True)
     work = offline_work(PLAN.read_text() if PLAN.exists() else '')
+    if not options.json:
+        show_offline_work(work)
+        sys.stdout.flush()
     if options.local_only:
-        cooldown = queue_cooldown()
-        site_retry = site_post_cooldown(at)
-        watchers = watcher_statuses(at)
+        local = local_snapshot(at, actions, deferred, work)
         if options.json:
-            print(json.dumps(dict(do_now=actions, watchers=watchers, queue_cooldown=cooldown, deferred_filings=deferred,
-                                  site_post_retry_utc=site_retry, offline_work=work), indent=2))
+            print(json.dumps(local, indent=2))
         else:
             if not actions:
                 print('LOCAL CHECK: no immediate actions')
-            if cooldown:
-                print(f'PR QUEUE: scan {cooldown}.')
-            if site_retry:
-                print(f'SITE: POST deferred until {site_retry}.')
-            show_background(watchers)
-            show_offline_work(work)
+            show_cooldowns(local)
+            show_background(local['watchers'])
         sys.exit(3 if actions else 0)
 
     result, queue_error = bounded_collect(options.queue_timeout)
     if result is None:
-        watchers = watcher_statuses(at)
+        local = local_snapshot(at, actions, deferred, work)
+        local.update(open_reachable=False, queue_timed_out=queue_error == 'timed out', queue_error=queue_error)
         if options.json:
-            print(json.dumps(dict(open_reachable=False, queue_timed_out=queue_error == 'timed out',
-                                  queue_error=queue_error, do_now=actions, deferred_filings=deferred,
-                                  watchers=watchers, offline_work=work), indent=2))
+            print(json.dumps(local, indent=2))
         else:
-            print(f'PR QUEUE: scan {queue_error}. Use the local plan and retry the queue check later.')
-            show_background(watchers)
-            show_offline_work(work)
+            print(f'PR QUEUE: scan {queue_error}.')
+            show_cooldowns(local, skip_queue=queue_error)
+            show_background(local['watchers'])
         sys.exit(3 if actions else 2)
 
-    print(json.dumps(result, indent=2)) if options.json else show(result, options.todo)
+    result.update(offline_work=work, queue_cooldown=queue_cooldown(), site_post_retry_utc=site_post_cooldown(at))
+    if options.json:
+        print(json.dumps(result, indent=2))
+    else:
+        show_cooldowns(result)
+        show(result, options.todo)
     if result.get('do_now'):
         sys.exit(3)
     if incomplete_queue(result):
