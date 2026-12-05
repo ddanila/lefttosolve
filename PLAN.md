@@ -171,8 +171,10 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-- Offline action: Study the square case of the 3-edge-coloring reduction. Run `rg -A13 '^def H1' .git/goal-screen-new/screen-live/next7-red/opg-3-edge-coloring-conjecture.R1.H2.R1.lean`. A constant circulation shift succeeded on 72 of 122 signed square-flow patterns satisfying the local conservation bounds. Modulo four, the six alternating patterns are the only obstruction to a constant shift. Compare the recoloring in Luo–Hao–Zhang, Theorem 4.1, and isolate the lifting step back to bounded integer flows. Recheck upstream and the exact site path before filing.
-- Offline inputs: `.git/goal-screen-new/screen-live/next7-red/opg-3-edge-coloring-conjecture.R1.H2.R1.lean`, `.git/goal-screen-new/screen-live/next7-proofs.json`
+**3-edge-coloring square case — formalizing the removable-edge construction.** Started: 2026-12-05 02:26 UTC. Box ends: 2026-12-05 04:26 UTC. [Notes](problems/opg-3-edge-coloring/README.md).
+
+- Offline action: Connect the verified circulation lemmas to the degree-two support graphs. Use Mathlib’s `SimpleGraph.IsCycles.exists_cycle_toSubgraph_verts_eq_connectedComponentSupp` to choose one closed trail per nonisolated component. Then transfer the trails back to the original edge indices and sum their disjoint circulations.
+- Offline inputs: `problems/opg-3-edge-coloring/SquareFlow.lean`, `problems/opg-3-edge-coloring/README.md`, `.git/goal-screen-new/screen-live/next7-red/opg-3-edge-coloring-conjecture.R1.H2.R1.lean`
 
 Use an `Offline action:` bullet for a command or concrete proof step and an `Offline inputs:` bullet with each required file in backticks. Use paths relative to this checkout. `status.py --local-only` lists the action when the files are present and names missing inputs on another checkout.
 
@@ -185,7 +187,6 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 ### Candidates with active work
 
 - **A401895, repeated second block.** An independent decimal prefix search used the product interval and the reversed suffix congruence at each depth. It found no completion for the first branch at the nine admissible widths from 363 through 957, or for the second branch at the eight admissible widths through 891. The second branch exceeded the 10,000-state cap before testing the next width. Both frontiers retain surviving prefixes, so these checks leave the unbounded leaves open.
-- **3-edge-coloring R1.H2.R1.H1.** At pinned main `bb111c1c3d` the exact proof path was absent, and the site lookup found no pending receipt at 02:20 UTC. Luo, Hao and Zhang's Theorem 4.1 gives a removable edge for 3-edge-colorable cubic graphs of girth at most seven. Its graph recoloring proof gives a route for the square leaf after bridging the integer-flow formulation. [Removable edges and stability of 4-flow](https://www.sciencedirect.com/science/article/pii/S0012365X26002578)
 
 - **Strong colorability, connected degree two.** Verified statement blob `5a4f419511`. For paths and cycles on 5 through 10 vertices, enumerated all partitions with block size at most four and checked four-colorability after completing each block to a clique. All 245,540 graph-partition cases were colorable. To settle H1 uniformly it suffices to handle cycles, since a path on at least five vertices embeds in its spanning cycle. [Cycles plus K4s](https://www.sciencedirect.com/science/article/pii/S0012365X25003048)
 
