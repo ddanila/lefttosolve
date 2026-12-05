@@ -2565,3 +2565,51 @@ the induced bipartite graph on such a set and its
 neighborhood. A minimal deficient set therefore gives a
 connected component, since a component of a disconnected
 deficient set would already be deficient.
+
+### Two-color exchanges that break the terminal patterns
+
+In the terminal four-port pattern, use the labels and cores
+\(x,y,z,u,v,w\) above. Write \(A,B\) for the two colors
+reserved at \(y,z\) and \(C\) for the color reserved at \(x\).
+In the union of the \(A\) and \(C\) reserved matchings, the
+component beginning at \(x\) is an alternating path. Its
+other endpoint is a label incident only to \(A\) in that
+union, since every core has one incident port of each color.
+The path can exchange colors if its other endpoint allows
+\(C\), since \(x\) allows \(A\) and each internal label
+already allows both colors. The identical test applies to
+the \(B,C\) union.
+
+Any such legal exchange unlocks the forbidden-port search.
+Indeed \(y,z\) are both endpoints in the two-color union,
+and the path from \(x\) can contain at most one of them.
+If the path contains \(u\) or \(v\), it contains that core's
+port of the exchanged color at \(y\) or \(z\). Thus at
+least one of \(u,v\) is untouched. Its \(C\) port lies
+outside \(F\), while \(C\) is now free at \(x\). The
+search can start at \(x\) and follow that port. It either
+terminates immediately or reaches a protected degree-four
+label. A failed search at \(t=4\) reaches no protected
+degree-four labels, so the search succeeds. The number of
+residual forbidden ports drops to three. Consequently,
+failure of both two-color exchanges requires both of their
+other endpoints to be labels forbidden to \(C\).
+
+There is a related exchange in the three-port \((2,1,0)\)
+pattern when the degree-two residual label \(x\) blocks
+\(C\) by an outside occurrence. Let \(y\) be the
+degree-one residual label, and use the same names
+\(A,B\) for the colors reserved there. In the \(A,C\)
+union start at \(y\), which has only the \(A\) port.
+Its first core uses \(C\) outside \(F\). The other
+endpoint of the path has only a \(C\) port. If this
+endpoint allows \(A\), exchange the colors. The first
+core now has \(A\) outside \(F\), and \(A\) is still
+free at \(x\), which had neither color in the union.
+The forbidden-port search from \(x\) succeeds by the
+three-port localization result. This reduces \(t\) to
+two and guarantees the fourth matching. The \(B,C\)
+union gives the same test with the other neighbor of
+\(y\). Thus failure of both tests in this subcase
+requires an endpoint forbidden to \(A\) and one
+forbidden to \(B\), respectively.
