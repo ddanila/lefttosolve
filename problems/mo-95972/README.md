@@ -90,3 +90,29 @@ of (e_2) span the target socle. The target therefore contains the
 two-plane of direction (r) obtained by splitting the source along its
 rank-one submodule. This proves the claimed coatom comparison in every
 case of the stated slice.
+
+## Finite screen with a larger target socle
+
+When the target has a three-dimensional socle and a two-dimensional
+quotient by its socle, the Hom profile must include the arbitrary maps
+from the test top to each target socle. The unequal-socle checker does
+that and compares all 1,395 source spaces with 386 target classes up to
+socle basis change. All 111,915 pairs surviving the 147 necessary tests
+have a target coatom passing those same tests for each source coatom
+containing the socle.
+
+For 97,440 of the surviving pairs, a stronger certificate supplies the
+full incoming Hom inequalities for those coatoms. First apply the
+equal-socle split search to the source coatom. In a reachable module,
+choose a one-dimensional top subspace whose action annihilator is
+contained in the annihilator of a target line. The cyclic submodule and
+one additional simple summand then compare to the target coatom by
+splitting off the excess radical image. Left exactness across the
+simple quotient of the cyclic submodule proves the comparison back to
+the reachable module. The other 14,475 pairs only passed the finite
+tests. The check does not address source coatoms that omit a socle line
+in this unequal-socle case.
+
+```sh
+python3 problems/mo-95972/check_unequal_socles.py
+```
