@@ -722,9 +722,10 @@ The cofactor window theorem also accepts a certified lower bound B
 for every prime factor other than 6263. The same proof then covers
 windows up to B², where an odd composite quartic zero divisible
 by 6263 must still have a prime cofactor. Lean replayed the latest
-window with B = 9203. This permits certificates as far as
-9203² = 84,695,209 in the cofactor while the currently checked
-window ends at 48,947,081.
+window with B = 9203, giving a cofactor cutoff of 84,695,209.
+The three-prime product bound raises the applicable cutoff to
+100,270,433. The latest checked window ends at 48,947,081 and uses
+the theorem that takes the prime-cofactor conclusion directly.
 
 
 The affine window certificate verifies both sides of cofactor coverage.
