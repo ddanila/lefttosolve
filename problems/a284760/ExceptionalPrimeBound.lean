@@ -25,6 +25,43 @@ theorem shortBernoulliIndex_coprime_of_minFac (n : ℕ) (hn : 3 ≤ n) :
   have hhi := Nat.le_of_dvd (by omega : 0 < n.minFac - 1) hqp
   omega
 
+/-- If p−1 is twice a multiple of a divisor q of an odd quartic
+zero, the short index at p is one of b odd multiples of q minus three. -/
+theorem quartic_zero_bernoulli_index_of_even_step_pred (n p q b : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hp : p.Prime) (hq : 7 ≤ q) (hb : 0 < b)
+    (hstep : p - 1 = q * (2 * b)) (hqn : q ∣ n) (hpn : p ∣ n)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    ∃ j : Fin b, (p : ℤ) ∣ (bernoulli (q * (2 * j.val + 1) - 3)).num := by
+  obtain ⟨t, ht⟩ := hqn
+  have htodd : Odd t := (Nat.odd_mul.mp (ht ▸ ho)).2
+  let r := t % (2 * b)
+  have hrlt : r < 2 * b := Nat.mod_lt _ (by omega)
+  have hrodd : r % 2 = 1 := by
+    change (t % (2 * b)) % 2 = 1
+    rw [Nat.mod_mod_of_dvd t (dvd_mul_right 2 b)]
+    exact Nat.odd_iff.mp htodd
+  let j : Fin b := ⟨r / 2, by omega⟩
+  have hj : 2 * j.val + 1 = r := by dsimp [j]; omega
+  have hrpos : 1 ≤ r := by omega
+  have hqr : 3 ≤ q * r := (show 3 ≤ q by omega).trans
+    (Nat.le_mul_of_pos_right _ (by omega))
+  have hrl : q * r < p - 1 := by
+    rw [hstep]
+    exact Nat.mul_lt_mul_of_pos_left hrlt (by omega)
+  have hnmod : n ≡ q * r [MOD p - 1] := by
+    rw [ht, hstep]
+    exact (Nat.mod_modEq t (2 * b)).symm.mul_left' q
+  have hidx := hnmod.sub (by omega : 3 ≤ n) hqr (Nat.ModEq.refl 3)
+  change (n - 3) % (p - 1) = (q * r - 3) % (p - 1) at hidx
+  rw [Nat.mod_eq_of_lt (by omega : q * r - 3 < p - 1)] at hidx
+  have hp5 : 5 ≤ p := by
+    have h := Nat.le_mul_of_pos_right q (by omega : 0 < 2 * b)
+    omega
+  let : Fact p.Prime := ⟨hp⟩
+  refine ⟨j, ?_⟩
+  rw [hj, ← hidx]
+  exact (quartic_zero_bernoulli_index n p hn ho hp5 hpn hz).2.2.2
+
 private theorem eq_one_or_prime_of_small_divisor (d B : ℕ) (hd : 0 < d)
     (hbound : d < B ^ 2) (hlarge : ∀ q : ℕ, q.Prime → q ∣ d → B ≤ q) :
     d = 1 ∨ d.Prime := by

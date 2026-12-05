@@ -1286,6 +1286,15 @@ A composite gcd without 6263 would require two factors at least
 7817. A gcd containing 6263 twice is already excluded, and a
 second distinct factor would reach 6263·7817.
 
+A divisor q ≥ 7 of an odd quartic zero also restricts the index
+at every prime divisor p with p−1 = 2bq. Lean proves that p must
+divide a Bernoulli numerator at one of the b indices
+q(2j+1)−3 for 0 ≤ j < b. In particular, if 6263 and 12527 both
+divide the input, the only index at 12527 is 6260. A separate
+packed certificate verifies that 12527 does not divide the
+numerator of B_6260. This rules out the pair at every multiplicity,
+with arbitrary additional factors.
+
 The numerical chirp screen can apply this restriction with
 `--gcd-filter` before computing cube sums. It reports how many
 square survivors the restriction removes and checks the prime

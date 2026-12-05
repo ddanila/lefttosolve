@@ -4,6 +4,9 @@ import PrimeBatch4493
 import DominantPrimePower
 -- Generate with generate_bernoulli_certificate.py 7433 6260 OUTPUT.
 import BernoulliMod7433_6260
+import ExceptionalPrimeBound
+-- Generate with generate_bernoulli_certificate.py 12527 6260 OUTPUT.
+import BernoulliMod12527_6260
 
 namespace OMA.A284760
 
@@ -160,5 +163,16 @@ theorem not_quartic_zero_of_6263_mul_7433_pow (a : ℕ) (ha : 0 < a) :
   let : Fact (Nat.Prime 7433) := ⟨by norm_num⟩
   exact not_quartic_zero_dominant_of_bernoulli_num_not_dvd 6263 7433 a (by decide)
     (by decide) (by decide) ha BernoulliMod7433_6260.not_dvd
+
+/-- Two linked primes cannot both divide an odd quartic zero. -/
+theorem not_quartic_zero_of_dvd_6263_and_12527 (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (h6263 : 6263 ∣ n) (h12527 : 12527 ∣ n) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  intro hz
+  obtain ⟨j, hj⟩ := quartic_zero_bernoulli_index_of_even_step_pred n 12527 6263 1
+    hn ho (by norm_num) (by decide) (by decide) (by decide) h6263 h12527 hz
+  have hj0 : j.val = 0 := by have := j.isLt; omega
+  rw [hj0] at hj
+  exact BernoulliMod12527_6260.not_dvd hj
 
 end OMA.A284760
