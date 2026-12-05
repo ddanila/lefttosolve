@@ -277,6 +277,37 @@ theorem not_quartic_zero_coprime_of_large_unaligned_cycle
   exact hno ((has_aligned_proper_divisor_iff_large_power_check c p a
     (by omega) hp hpc ha hlarge).mp hh)
 
+/-- The finite initial exponents and one certified cycle cover
+all positive exponents on the branch with no aligned proper divisor. -/
+theorem not_quartic_zero_coprime_of_unaligned_prefix_and_cycle
+    (transfer : BernoulliTotientTransfer) (c p a cutoff start period : ℕ)
+    (hc7 : 7 ≤ c) (hc : Odd c) (hp : p.Prime) (hp7 : 7 ≤ p)
+    (hpc : ¬ p ∣ c) (ha : 0 < a) (hcutoff : 2 ≤ cutoff)
+    (hlarge : c ≤ p ^ (cutoff - 1)) (hstart : start ≤ cutoff - 1) (hperiod : 0 < period)
+    (hcycle : p ^ (start + period) ≡ p ^ start
+      [MOD (alignedCofactorModulus c).lcm (alignedCofactorModulus (c * p))])
+    (hno : ¬ ∃ d : ℕ, 1 < d ∧ d ∣ c * p ^ a ∧ d < c * p ^ a ∧
+      ∀ q : ℕ, q.Prime → q ∣ d → c * p ^ a ≡ d [MOD (q ^ (2 * d.factorization q)).totient])
+    (hprefix : ∀ i : Fin cutoff, 0 < i.val →
+      quarticPrimePowerCheck (c * p ^ i.val) = false ∨
+      ∃ d : ℕ, 1 < d ∧ d ∣ c * p ^ i.val ∧ d < c * p ^ i.val ∧
+        ∀ q : ℕ, q.Prime → q ∣ d → c * p ^ i.val ≡ d [MOD (q ^ (2 * d.factorization q)).totient])
+    (hscreen : ∀ i : Fin period,
+      (cofactorHasAlignedDivisor (c * p) p (start + i.val) ||
+        !cofactorExponentCheck c p (start + i.val + 1)) = true) :
+    ¬ (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2) := by
+  by_cases hlt : a < cutoff
+  · intro hz
+    rcases hprefix ⟨a, hlt⟩ ha with h | h
+    · have hn := hc7.trans (Nat.le_mul_of_pos_right c (pow_pos hp.pos a))
+      have ho : Odd (c * p ^ a) := hc.mul ((hp.odd_of_ne_two (by omega)).pow)
+      have ht := (quarticPrimePowerCheck_eq_true_iff transfer _ hn ho).mpr hz
+      exact Bool.noConfusion (h.symm.trans ht)
+    · exact hno h
+  · exact not_quartic_zero_coprime_of_large_unaligned_cycle transfer c p a start period
+      hc7 hc hp hp7 hpc (by omega) (hlarge.trans (Nat.pow_le_pow_right hp.pos (by omega)))
+      (by omega) hperiod hcycle hno hscreen
+
 /-- A stabilized nonzero residue and finite prefix also exclude
 powers of a prime below its coprime cofactor. -/
 theorem not_quartic_zero_coprime_of_tail_screen
