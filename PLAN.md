@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, test whether the explicit positive-cost fixed point can escape through equal-cost factors or partitions. Start by enumerating the optimal factors for its starting partition and checking which balanced partitions improve each one.
+- Offline action: For MO 143656, test whether equal-cost factor exchanges always connect a partition to a factor that can improve under repartitioning. Start with the graph on balanced partitions joined when they share a factor optimal at both, using joint minimum-cost flow for the two fixed assignments.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`

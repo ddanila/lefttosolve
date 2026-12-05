@@ -706,3 +706,25 @@ Minimum-cost flow and exhaustive enumeration of the ten balanced
 partitions up to swapping sides confirmed the two optima. The
 example concerns strict improvement. Finding a path through
 equal-cost factors or partitions remains a separate question.
+
+### Two equal-cost incidence exchanges escape the fixed point
+
+In the preceding example, exchange incidences `15` and `34`
+between cores 1 and 8. Then exchange `12` and `10` between
+cores 2 and 6. Every exchanged incidence is available at its
+new core, and each exchange is a four-edge alternating cycle
+in the incidence graph. The labels in the first exchange both
+belong to the complement of \(\{0,2,3\}\), and those in the
+second both belong to \(\{0,2,3\}\). The cost stays two
+throughout. The resulting factor in core order is
+`21 23 | 34 35 | 31 10 | 11 20 | 13 32 | 30 24 | 25 12 | 14 33 | 15 22`.
+It has cost zero for the partition with side \(\{0,3,5\}\).
+
+Enumerating factors by choosing two unused incidences at each
+core gives 100,701 factors. For the starting side, 10,463 have
+the minimum cost two, and 550 of these have cost zero for
+another balanced partition. Every such factor differs from the
+original by at least four replaced incidences. The two
+exchanges attain that minimum. Enumerating all ten balanced
+partitions up to swapping sides also confirmed that the
+original factor has no other best partition.
