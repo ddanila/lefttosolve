@@ -206,3 +206,69 @@ The local checker again passed all 5,866,014 four-label cases. The
 matching criterion covers a restricted outside coloring. The
 six-clique-free core and arbitrary outside recoloring still need
 uniform arguments. [Original question](https://mathoverflow.net/questions/143656/colouring-a-graph-whose-edge-set-is-a-special-union-of-cliques)
+
+## Two reserved colors
+
+Fix a proper coloring of the outside graph using colors 0 and 1. In
+the bipartite graph joining six-cliques to their private layer-label
+pairs, delete from the eligibility list for color (c) each edge whose
+right endpoint meets an outside vertex of color (c). The coloring
+extends if and only if there are two edge-disjoint matchings, one in
+each eligibility list, that both cover every left vertex. Necessity
+follows by restricting the two color classes. For sufficiency, color
+the two matchings first. The remaining graph has degree four on the
+left and degree at most four on the right, so König's line coloring
+theorem gives the four remaining color classes.
+
+Separate Hall tests can both pass while the pair of disjoint matchings
+does not exist. Use ten labels, six cores ((i,i,i)) for (0 le i < 6),
+and the following pairs of replacement labels, in core order. For each
+core replace one coordinate at a time by either label in its pair.
+
+| Layer | Replacement pairs |
+| --- | --- |
+| First | 67, 67, 89, 89, 89, 89 |
+| Second | 67, 67, 89, 89, 89, 89 |
+| Third | 68, 69, 78, 79, 89, 89 |
+
+Append the outside triples `666, 777, 667, 776`. Every label occurs four
+times in each layer. The outside graph is a 4-cycle with its two color
+classes forced, up to swapping colors. Labels 6 and 7 are therefore
+forbidden for both reserved colors in every layer. In core order, the
+ports `(third,8), (third,9), (first,8), (first,9), (second,8), (second,9)`
+give a covering matching for either reserved color separately. The
+first clique has just one eligible edge for either color, at
+`(third,8)`, so the matchings cannot be disjoint.
+
+The counterexample rules out starting with a minimum coloring of the
+outside graph in all cases. It admits a full six-coloring. With
+vertices listed by core, then layer, then increasing replacement label,
+and the outside triples in the order above, the verified colors are
+`012345 | 450123 | 305412 | 254301 | 431502 | 543210 | 1230`.
+An independent exact adjacency check verified the coloring and found
+exactly the six displayed six-cliques.
+
+For (r) reserved colors, the exact port test also requires the unused
+right degree to be at most (6-r). This is automatic for (rle2).
+For (r=3), every degree-four right vertex must lose an edge to a
+reserved matching. Both proper three-color assignments of the displayed
+outside 4-cycle, up to color renaming, extend by this criterion.
+
+A second example in the same family forces all four outside vertices to
+take different colors. Keep the outside triples and change the three
+rows of port pairs to
+
+| Layer | Replacement pairs |
+| --- | --- |
+| First | 67, 89, 67, 89, 89, 89 |
+| Second | 67, 89, 67, 89, 89, 89 |
+| Third | 68, 69, 78, 89, 79, 89 |
+
+A repeated color would have to be on one of the two opposite pairs of
+the outside 4-cycle. Either pair forbids that color at labels 6 and 7
+in every layer. The first and third cliques then each need their
+unique eligible edge at the same port `(third,8)`, which is impossible
+in a matching. The full six-coloring
+`012345 | 105423 | 534102 | 054312 | 432015 | 543201 | 1230`
+was checked directly. Exact search verified both examples against the
+port criterion, and verified that each graph has exactly six six-cliques.
