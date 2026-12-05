@@ -181,4 +181,76 @@ theorem standardPrismMap_natural {l m : SimplexCategory} (f : l ⟶ m)
   rw [standardPrismCoordinates_natural, standardPrismCoordinates_map, standardPrismCoordinates_map]
   exact prismWeights_push f w (unitInterval.symm t)
 
+noncomputable def standardPrismEndpoint (n : SimplexCategory) (k : Fin 2) :
+    SSet.stdSimplex.obj n ⟶ SSet.stdSimplex.obj n ⊗ Δ[1] :=
+  if k = 0 then SSet.ι₀ else SSet.ι₁
+
+def prismEndpointVertices (n : SimplexCategory) (k : Fin 2) :
+    Fin (n.len + 1) →o (Fin (n.len + 1) × Fin 2) :=
+  ⟨fun i => (i, k), fun _ _ h => ⟨h, le_rfl⟩⟩
+
+theorem standardPrismEndpoint_chart (n : ℕ) (k : Fin 2) :
+    (SSet.yonedaEquiv ((standardPrismEndpoint (SimplexCategory.mk n) k) ≫
+      (prismChainIso (SimplexCategory.mk n)).hom)) =
+      prismEndpointVertices (SimplexCategory.mk n) k := by
+  change prismChainEquiv (SimplexCategory.mk n) _
+    ((standardPrismEndpoint (SimplexCategory.mk n) k).app _
+      (SSet.stdSimplex.objEquiv.symm (𝟙 (SimplexCategory.mk n)))) = _
+  apply OrderHom.ext
+  funext i
+  fin_cases k
+  · change ((SSet.stdSimplex.objEquiv ((SSet.ι₀.app _ _).1)).toOrderHom i,
+      (SSet.stdSimplex.objEquiv ((SSet.ι₀.app _ _).2)).toOrderHom i) = (i, 0)
+    rfl
+  · change ((SSet.stdSimplex.objEquiv ((SSet.ι₁.app _ _).1)).toOrderHom i,
+      (SSet.stdSimplex.objEquiv ((SSet.ι₁.app _ _).2)).toOrderHom i) = (i, 1)
+    rfl
+
+theorem standardPrismMap_endpoint (n : ℕ) (k : Fin 2) (w : stdSimplex ℝ (Fin (n + 1))) :
+    standardPrismMap (SimplexCategory.mk n) (w, ⟨k.val, by exact ⟨Nat.cast_nonneg _, by exact_mod_cast Nat.le_of_lt_succ k.isLt⟩⟩) =
+      SSet.toTop.map (standardPrismEndpoint (SimplexCategory.mk n) k)
+        (SSet.toTopSimplex.inv.app (SimplexCategory.mk n) (ULift.up w)) := by
+  apply standardPrismCoordinates_injective
+  apply Subtype.ext
+  rw [standardPrismCoordinates_map]
+  let g := standardPrismEndpoint (SimplexCategory.mk n) k ≫
+    (prismChainIso (SimplexCategory.mk n)).hom
+  have he : realizedChart (SSet.yonedaEquiv g) (ULift.up w) =
+      SSet.toTop.map g (SSet.toTopSimplex.inv.app (SimplexCategory.mk n) (ULift.up w)) := by
+    simp [realizedChart, Function.comp_def]
+  have h := chainRealizationMap_chart (SSet.yonedaEquiv g) w
+  rw [he] at h
+  have hc : (standardPrismCoordinates (SimplexCategory.mk n)
+      (SSet.toTop.map (standardPrismEndpoint (SimplexCategory.mk n) k)
+        (SSet.toTopSimplex.inv.app (SimplexCategory.mk n) (ULift.up w)))).val =
+        stdSimplex.map (prismEndpointVertices (SimplexCategory.mk n) k) w := by
+    have hh := congrArg Subtype.val h
+    change _ = (chainChart (SSet.yonedaEquiv g) w).val at hh
+    erw [standardPrismEndpoint_chart n k] at hh
+    unfold standardPrismCoordinates
+    simp only [g, Functor.map_comp, TopCat.comp_app] at hh
+    exact hh
+  rw [hc]
+  apply Subtype.ext
+  funext p
+  change Prism.prismWeight w.val (1 - (k.val : ℝ)) p =
+    stdSimplex.map (prismEndpointVertices (SimplexCategory.mk n) k) w p
+  rw [prismWeights_endpoint w k p.1 p.2, stdSimplex.map_coe, FunOnFinite.linearMap_apply_apply,
+    Finset.sum_filter]
+  classical
+  change (if p.2 = k then w p.1 else 0) =
+    ∑ i : Fin (n + 1), if (i, k) = p then w i else 0
+  by_cases hk : p.2 = k
+  · symm
+    rw [if_pos hk, Finset.sum_eq_single p.1]
+    · simp [Prod.ext_iff, hk]
+    · intro i _ hi
+      simp [Prod.ext_iff, hi]
+    · simp
+  · rw [if_neg hk]
+    symm
+    apply Finset.sum_eq_zero
+    intro i _
+    simp [Prod.ext_iff, Ne.symm hk]
+
 end AlgebraicSimplex

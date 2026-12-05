@@ -111,5 +111,8 @@ vertices. To check the module locally, compile ChainRealization.lean and
 Prism.lean as MO393635.ChainRealization and MO393635.Prism on LEAN_PATH.
 The comparison now commutes with every simplex operator. This follows
 from naturality of chain coordinates and preservation of the weight split
-under monotone pushforward. The endpoint inclusion laws remain to be
-checked before extending over the realization colimit.
+under monotone pushforward. Both endpoint inclusion laws now check. For the extension over the
+realization colimit, curry the prism maps on charts into the compact-open
+space of paths. Use the realization–singular adjunction to descend the
+curried maps, then uncurry using local compactness of the interval. The
+chart cover suffices to check the endpoints of the resulting homotopy.
