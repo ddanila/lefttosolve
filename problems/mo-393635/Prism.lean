@@ -212,4 +212,124 @@ theorem ordered_split_unique {lo hi lo' hi' : ℕ → ℝ} {n i : ℕ} (hin : i 
     simp only [hrow]
   exact ⟨heq, by linarith [hrow i]⟩
 
+noncomputable def pushWeights {m n : ℕ} (f : Fin m → Fin n) (w : Fin m → ℝ)
+    (i : Fin n) : ℝ :=
+  ∑ j : Fin m, if f j = i then w j else 0
+
+theorem pushWeights_nonneg {m n : ℕ} (f : Fin m → Fin n) {w : Fin m → ℝ}
+    (hw : ∀ i, 0 ≤ w i) (i : Fin n) : 0 ≤ pushWeights f w i := by
+  apply Finset.sum_nonneg
+  intro j _
+  split <;> simp [hw j]
+
+@[simp] theorem sum_pushWeights {m n : ℕ} (f : Fin m → Fin n) (w : Fin m → ℝ) :
+    ∑ i, pushWeights f w i = ∑ j, w j := by
+  unfold pushWeights
+  rw [Finset.sum_comm]
+  simp
+
+theorem pushWeights_add {m n : ℕ} (f : Fin m → Fin n) (lo hi : Fin m → ℝ) (i : Fin n) :
+    pushWeights f lo i + pushWeights f hi i = pushWeights f (fun j => lo j + hi j) i := by
+  unfold pushWeights
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro j _
+  split <;> simp_all
+
+theorem pushWeights_nonzero {m n : ℕ} (f : Fin m → Fin n) (w : Fin m → ℝ) {i : Fin n}
+    (h : pushWeights f w i ≠ 0) : ∃ j, f j = i ∧ w j ≠ 0 := by
+  by_contra hn
+  apply h
+  apply Finset.sum_eq_zero
+  intro j _
+  by_cases hj : f j = i
+  · have hw : w j = 0 := by
+      by_contra hw
+      exact hn ⟨j, hj, hw⟩
+    simp [hj, hw]
+  · simp [hj]
+
+theorem pushWeights_ordered {m n : ℕ} {f : Fin m → Fin n} (hf : Monotone f)
+    {lo hi : Fin m → ℝ} (h : ∀ i j, i < j → hi i = 0 ∨ lo j = 0)
+    {i j : Fin n} (hij : i < j) : pushWeights f hi i = 0 ∨ pushWeights f lo j = 0 := by
+  by_contra hn
+  push Not at hn
+  obtain ⟨a, ha, ha0⟩ := pushWeights_nonzero f hi hn.1
+  obtain ⟨b, hb, hb0⟩ := pushWeights_nonzero f lo hn.2
+  have hab : a < b := by
+    by_contra hc
+    have hh := hf (le_of_not_gt hc)
+    rw [ha, hb] at hh
+    exact (not_le_of_gt hij) hh
+  exact (h a b hab).elim ha0 hb0
+
+@[simp] theorem cumulativeWeight_extendWeights {n : ℕ} (w : Fin n → ℝ) :
+    cumulativeWeight (extendWeights w) n = ∑ j, w j := by
+  have h := Fin.sum_univ_eq_sum_range (extendWeights w) n
+  simpa [cumulativeWeight, extendWeights] using h.symm
+
+theorem finite_ordered_split_unique {n : ℕ} {lo hi lo' hi' : Fin n → ℝ}
+    (hlo : ∀ j, 0 ≤ lo j) (hhi : ∀ j, 0 ≤ hi j)
+    (hlo' : ∀ j, 0 ≤ lo' j) (hhi' : ∀ j, 0 ≤ hi' j)
+    (horder : ∀ j k, j < k → hi j = 0 ∨ lo k = 0)
+    (horder' : ∀ j k, j < k → hi' j = 0 ∨ lo' k = 0)
+    (hrow : ∀ j, lo j + hi j = lo' j + hi' j)
+    (htotal : ∑ j, lo j = ∑ j, lo' j) (i : Fin n) :
+    lo i = lo' i ∧ hi i = hi' i := by
+  have extend_order (a b : Fin n → ℝ) (h : ∀ j k, j < k → b j = 0 ∨ a k = 0)
+      (j k : ℕ) (hjk : j < k) : extendWeights b j = 0 ∨ extendWeights a k = 0 := by
+    by_cases hk : k < n
+    · have hj := hjk.trans hk
+      simpa [extendWeights, hj, hk] using h ⟨j, hj⟩ ⟨k, hk⟩ hjk
+    · exact Or.inr (by simp [extendWeights, hk])
+  have hrow' (j : ℕ) : extendWeights lo j + extendWeights hi j =
+      extendWeights lo' j + extendWeights hi' j := by
+    by_cases hj : j < n
+    · simpa [extendWeights, hj] using hrow ⟨j, hj⟩
+    · simp [extendWeights, hj]
+  simpa [extendWeights, i.isLt] using
+    ordered_split_unique i.isLt (extendWeights_nonneg hlo) (extendWeights_nonneg hhi)
+      (extendWeights_nonneg hlo') (extendWeights_nonneg hhi')
+      (extend_order lo hi horder) (extend_order lo' hi' horder')
+      hrow' (by simpa using htotal)
+
+theorem sum_prismWeight_lower {n : ℕ} {w : Fin n → ℝ} (hw : ∑ j, w j = 1)
+    (t : unitInterval) : ∑ j, prismWeight w t.val (j, 0) = t.val := by
+  have h := (split_marginals (n := n) (w := extendWeights w)
+    (by simpa using hw) t.property.1 t.property.2).1
+  rw [← Fin.sum_univ_eq_sum_range] at h
+  simpa [prismWeight] using h
+
+theorem prismWeight_ordered {n : ℕ} {w : Fin n → ℝ} {t : ℝ} (hw : ∀ i, 0 ≤ w i)
+    (i j : Fin n) (hij : i < j) : prismWeight w t (i, 1) = 0 ∨ prismWeight w t (j, 0) = 0 := by
+  simpa [prismWeight] using split_support (extendWeights_nonneg hw) hij (t := t)
+
+theorem pushWeights_prismWeight {m n : ℕ} {f : Fin m → Fin n} (hf : Monotone f)
+    (w : stdSimplex ℝ (Fin m)) (t : unitInterval) (i : Fin n) (j : Fin 2) :
+    pushWeights f (fun k => prismWeight w.val t.val (k, j)) i =
+      prismWeight (pushWeights f w.val) t.val (i, j) := by
+  let lo := fun k => prismWeight w.val t.val (k, (0 : Fin 2))
+  let hi := fun k => prismWeight w.val t.val (k, (1 : Fin 2))
+  have hrow (k : Fin n) : pushWeights f lo k + pushWeights f hi k =
+      prismWeight (pushWeights f w.val) t.val (k, 0) +
+        prismWeight (pushWeights f w.val) t.val (k, 1) := by
+    rw [pushWeights_add]
+    have hsum {d : ℕ} (a : Fin d → ℝ) (r : Fin d) :
+        prismWeight a t.val (r, 0) + prismWeight a t.val (r, 1) = a r := by
+      simpa only [Fin.sum_univ_two] using sum_prismWeight_row a t.val r
+    simp [lo, hi, hsum]
+  have h := finite_ordered_split_unique
+    (pushWeights_nonneg f (fun k => prismWeight_nonneg w.property.1 _ (k, 0)))
+    (pushWeights_nonneg f (fun k => prismWeight_nonneg w.property.1 _ (k, 1)))
+    (fun k => prismWeight_nonneg (pushWeights_nonneg f w.property.1) _ (k, 0))
+    (fun k => prismWeight_nonneg (pushWeights_nonneg f w.property.1) _ (k, 1))
+    (fun _ _ h => pushWeights_ordered hf (prismWeight_ordered w.property.1) h)
+    (prismWeight_ordered (pushWeights_nonneg f w.property.1))
+    hrow (by
+      rw [sum_pushWeights, sum_prismWeight_lower w.property.2,
+        sum_prismWeight_lower (by simpa using w.property.2)]) i
+  fin_cases j
+  · exact h.1
+  · exact h.2
+
 end AlgebraicSimplex.Prism

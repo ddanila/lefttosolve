@@ -77,5 +77,6 @@ column total. At each cut, if every earlier upper weight vanishes, the
 lower mass through the cut equals the full mass through it. Otherwise
 ordered support forces every later lower weight to vanish, so the lower
 mass through the cut equals the full lower total. In either case it is
-the smaller of the two totals. This checked uniqueness permits a
-naturality proof via preservation of marginals and chain support.
+the smaller of the two totals. Lean now checks that pushforward by a monotone vertex map preserves chain
+support and both marginals, and therefore commutes with the split. The
+next step is to identify the chain-supported model with geometric realization.
