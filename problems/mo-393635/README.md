@@ -61,3 +61,10 @@ simplex operator, consecutive weights in each fiber aggregate compatibly
 with this split. This gives a route to extend the prism map over the
 realization colimit. The product with the compact interval must preserve
 the relevant quotient topology.
+
+[Prism.lean](Prism.lean) checks the continuous split by clipping cumulative
+weights with min and max. The split preserves each vertex weight, has
+interval marginal weights (t) and (1-t), and its positive support is
+ordered in the product poset. The formulas telescope on consecutive
+intervals. Next turn these weights into a point of the realized prism and
+prove the comparison is natural.
