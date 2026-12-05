@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, test whether equal-cost factor exchanges always connect a partition to a factor that can improve under repartitioning. Start with the graph on balanced partitions joined when they share a factor optimal at both, using joint minimum-cost flow for the two fixed assignments.
+- Offline action: For MO 143656, test whether equal-cost factor exchanges always connect a partition to a factor that can improve under repartitioning. Start with the graph on balanced partitions joined when they share a factor optimal at both, using exact factor enumeration for small instances.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`
