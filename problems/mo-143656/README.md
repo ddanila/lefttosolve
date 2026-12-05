@@ -2698,3 +2698,61 @@ on the six ports into \(F\), each appearing twice at
 different labels. In particular, if the number of those
 ports colored with either of the two unreserved colors
 is odd in aggregate, the omitted port can be repaired.
+
+### The six-port case also has a full six-coloring
+
+Suppose the fourth triple's forbidden set \(F\) has exactly
+six core ports in all. After the path reductions, the only
+possible failure has one residual port at each label of
+\(F\) and a fourth matching missing one core. We can
+partially balance the four matchings while keeping those
+three residual degrees equal to one. We also keep one
+eligible port at the unmatched core unreserved, to use
+as the omitted port. Such a port exists because a terminal
+three-port configuration meets at least two cores.
+
+Modify the balancing search so it ignores the omitted
+port and treats every label of \(F\) as protected. A reached
+label of \(F\) must be vacated and reoccupied, so its
+residual degree stays one. After vacating the recorded
+incidence there, at least two of the four reserved colors
+are available, since its two residual ports leave at most
+two slots for blocking incidences or outside occurrences.
+At all other labels the previous bound of three available
+colors applies. The unmatched core may lack one of those
+choices, and all other cores have every reserved color.
+
+If a search fails, let \(m\) be the number of reached labels
+outside \(F\), including the start, and \(f\) the number
+inside \(F\). The labels outside \(F\) account for at
+least \(2m\) searchable residual ports, even after ignoring
+the omitted port. Each core has at most two searchable
+residual ports. Write \(A\) for the cores meeting these
+ports, so \(|A|\ge m\). The start alone has at least two
+distinct searchable neighbors. The reached labels outside
+\(F\) have at most \(2m-1\) reserved ports, and the reached
+labels in \(F\) have at most three in total. Every offered
+reserved port must go to one of the reached labels.
+
+If \(|A|\ge m+1\), those cores offer at least \(3m+2\)
+reserved ports into a set with at most \(2m+2\), which
+is impossible. Otherwise \(|A|=m\ge2\), and all cores in
+\(A\) have both searchable residual ports outside \(F\).
+If \(f=0\), their at least \(3m-1\) reserved ports already
+exceed \(2m-1\). If \(f>0\), at least one core outside
+\(A\) is reached through the residual port of a label of
+\(F\). Counting that core gives at least \(3m+1\) offered
+reserved ports, allowing for the single missing color
+across the entire set of cores. This again exceeds
+\(2m+2\). Thus a balancing path always exists.
+
+After balancing, color the two-color residual graph with
+the omitted port removed. The three residual ports into
+\(F\) are all colored with the two free colors because the
+omitted port lies outside \(F\). The total of three is odd.
+The omitted-port argument therefore yields a legal
+two-color exchange and completes the six-coloring.
+
+Together with the higher-overlap bound, this proves a
+full six-coloring when some outside triple shares at
+least three coordinate occurrences with the other three.
