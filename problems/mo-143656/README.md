@@ -4405,3 +4405,76 @@ six outside triples and gives a shorter proof for
 the cases with at most four. The unrestricted
 MathOverflow question and the repeated-color matching
 problem for larger outside sets remain open.
+
+### The exact repeated-color choices for eight outside triples
+
+With eight outside triples, a full six-coloring exists
+exactly when either of these reservations is possible.
+
+- One independent triple of outside vertices has a
+  covering matching avoiding the labels of all three.
+- Two disjoint independent pairs have disjoint covering
+  matchings, each avoiding its own pair's labels.
+
+For sufficiency, give the selected class or classes
+distinct repeated colors and give all remaining outside
+vertices distinct singleton colors. Apply the repeated-color
+reduction. For necessity, start from any full coloring
+and examine its outside color classes. If there are
+fewer than six classes, refine the partition to six by
+peeling off singletons. Each class that remains repeated
+is a subset of a distinct original repeated class.
+Its original covering matching is still eligible. There
+are only two size distributions with six classes and
+eight vertices, giving exactly the alternatives above.
+Thus using fewer than six outside colors yields no
+additional possibilities beyond these two reservation
+tests.
+
+The second alternative is always feasible at the level
+of the outside graph alone: there are always two disjoint
+nonadjacent pairs among eight outside triples. To see
+this, first classify its large cliques. If no pair in a
+clique shares two labels, take any triple in the clique
+and group the others by the coordinate at which they
+meet it. Two different groups can meet only in the
+remaining coordinate. Within each group those remaining
+labels are distinct, so if two groups are present each
+has size at most one. A single group has size at most
+three by the degree bound. Thus this case has clique
+size at most four.
+
+If two triples share labels \(a,b\), every member of
+the clique uses at least one of those labels. With at
+least two triples using both, each label's degree bound
+gives clique size at most six. For size six there must
+be precisely two triples using both, two using only
+\(a\), and two using only \(b\). The latter two groups
+must share a third-layer label \(c\) in order that
+every cross pair intersect. Labels \(a,b,c\) are
+saturated, each with four outside occurrences. The
+six triples have two at each of the pairs
+\(\{a,b\},\{a,c\},\{b,c\}\). The unsaturated label on
+each triple is distinct from the unsaturated labels
+of the others, with labels in different layers treated
+as different vertices.
+
+Now if there are no two disjoint nonadjacent pairs,
+the complement graph has matching number at most one.
+Its edges must form a star or a triangle, possibly
+with isolated vertices. A star would leave a clique of
+at least seven, which is impossible. A triangle leaves
+a clique of six by choosing one of its vertices and
+the five isolated vertices. More generally, whenever
+a clique of six exists, the two outside vertices off
+the clique cannot use its saturated labels. Each meets
+at most three clique vertices through their distinct
+unsaturated labels. Each therefore has at least three
+nonneighbors in the clique, and we can pair them with
+two different such vertices. This contradicts the
+absence of two disjoint nonadjacent pairs. In a
+six-clique case the resulting reservation lists for
+the repeated pairs each forbid only the three labels
+of one off-clique triple and at most one additional
+label of positive core degree, since the two other
+labels of its clique partner are saturated.
