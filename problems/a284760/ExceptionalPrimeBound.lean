@@ -27,11 +27,12 @@ theorem shortBernoulliIndex_coprime_of_minFac (n : ℕ) (hn : 3 ≤ n) :
 
 /-- If p−1 is twice a multiple of a divisor q of an odd quartic
 zero, the short index at p is one of b odd multiples of q minus three. -/
-theorem quartic_zero_bernoulli_index_of_even_step_pred (n p q b : ℕ)
+theorem quartic_zero_bernoulli_index_and_class_of_even_step_pred (n p q b : ℕ)
     (hn : 7 ≤ n) (ho : Odd n) (hp : p.Prime) (hq : 7 ≤ q) (hb : 0 < b)
     (hstep : p - 1 = q * (2 * b)) (hqn : q ∣ n) (hpn : p ∣ n)
     (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
-    ∃ j : Fin b, (p : ℤ) ∣ (bernoulli (q * (2 * j.val + 1) - 3)).num := by
+    ∃ j : Fin b, n ≡ q * (2 * j.val + 1) [MOD p - 1] ∧
+      (p : ℤ) ∣ (bernoulli (q * (2 * j.val + 1) - 3)).num := by
   obtain ⟨t, ht⟩ := hqn
   have htodd : Odd t := (Nat.odd_mul.mp (ht ▸ ho)).2
   let r := t % (2 * b)
@@ -58,9 +59,71 @@ theorem quartic_zero_bernoulli_index_of_even_step_pred (n p q b : ℕ)
     have h := Nat.le_mul_of_pos_right q (by omega : 0 < 2 * b)
     omega
   let : Fact p.Prime := ⟨hp⟩
-  refine ⟨j, ?_⟩
+  refine ⟨j, hj.symm ▸ hnmod, ?_⟩
   rw [hj, ← hidx]
   exact (quartic_zero_bernoulli_index n p hn ho hp5 hpn hz).2.2.2
+
+theorem quartic_zero_bernoulli_index_of_even_step_pred (n p q b : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hp : p.Prime) (hq : 7 ≤ q) (hb : 0 < b)
+    (hstep : p - 1 = q * (2 * b)) (hqn : q ∣ n) (hpn : p ∣ n)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    ∃ j : Fin b, (p : ℤ) ∣ (bernoulli (q * (2 * j.val + 1) - 3)).num := by
+  obtain ⟨j, _, hj⟩ :=
+    quartic_zero_bernoulli_index_and_class_of_even_step_pred n p q b
+      hn ho hp hq hb hstep hqn hpn hz
+  exact ⟨j, hj⟩
+
+/-- The link to 6263 restricts the allowed Bernoulli indices to one
+progression modulo gcd(b, 3131). -/
+theorem quartic_zero_bernoulli_index_of_6263_link (n p b : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hp : p.Prime) (hb : 0 < b)
+    (hstep : p - 1 = 6263 * (2 * b)) (h6263 : 6263 ∣ n) (hpn : p ∣ n)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    ∃ j : Fin b, j.val ≡ 1644 [MOD b.gcd 3131] ∧
+      (p : ℤ) ∣ (bernoulli (6263 * (2 * j.val + 1) - 3)).num := by
+  obtain ⟨j, hj, hnum⟩ :=
+    quartic_zero_bernoulli_index_and_class_of_even_step_pred n p 6263 b
+      hn ho hp (by decide) hb hstep h6263 hpn hz
+  let d := b.gcd 3131
+  have hd6262 : 2 * d ∣ 6262 :=
+    Nat.mul_dvd_mul_left 2 (Nat.gcd_dvd_right b 3131)
+  have hdpred : 2 * d ∣ p - 1 := by
+    rw [hstep]
+    exact (Nat.mul_dvd_mul_left 2 (Nat.gcd_dvd_left b 3131)).trans (dvd_mul_left _ _)
+  have hq : 6263 ≡ 1 [MOD 2 * d] := (by decide : 6263 ≡ 1 [MOD 6262]).of_dvd hd6262
+  have hclass := (quartic_zero_6263_class n hn ho h6263 hz).of_dvd hd6262
+  have hr : 2 * j.val + 1 ≡ 3289 [MOD 2 * d] := by
+    have hh := hq.mul_right (2 * j.val + 1)
+    rw [one_mul] at hh
+    exact hh.symm.trans ((hj.of_dvd hdpred).symm.trans hclass)
+  have hr' : 2 * j.val + 1 ≡ 2 * 1644 + 1 [MOD 2 * d] := hr
+  exact ⟨j, Nat.ModEq.mul_left_cancel' (by decide)
+    (Nat.ModEq.add_right_cancel' 1 hr'), hnum⟩
+
+/-- The shared residue reduces the linked-prime certificate to
+b / gcd(b, 3131) Bernoulli indices. -/
+theorem quartic_zero_bernoulli_index_of_6263_link_progression (n p b : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hp : p.Prime) (hb : 0 < b)
+    (hstep : p - 1 = 6263 * (2 * b)) (h6263 : 6263 ∣ n) (hpn : p ∣ n)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    let d := b.gcd 3131
+    ∃ i : Fin (b / d),
+      (p : ℤ) ∣ (bernoulli (6263 * (2 * (1644 % d + d * i.val) + 1) - 3)).num := by
+  obtain ⟨j, hj, hnum⟩ :=
+    quartic_zero_bernoulli_index_of_6263_link n p b hn ho hp hb hstep h6263 hpn hz
+  let d := b.gcd 3131
+  have hdvd : d ∣ b := Nat.gcd_dvd_left _ _
+  have hd : 0 < d := Nat.gcd_pos_of_pos_left 3131 hb
+  have hi : j.val / d < b / d := by
+    apply (Nat.div_lt_iff_lt_mul hd).mpr
+    rw [Nat.div_mul_cancel hdvd]
+    exact j.isLt
+  have hjEq : 1644 % d + d * (j.val / d) = j.val := by
+    change j.val % d = 1644 % d at hj
+    rw [← hj, Nat.mod_add_div]
+  refine ⟨⟨j.val / d, hi⟩, ?_⟩
+  change (p : ℤ) ∣ (bernoulli (6263 * (2 * (1644 % d + d * (j.val / d)) + 1) - 3)).num
+  rwa [hjEq]
 
 private theorem eq_one_or_prime_of_small_divisor (d B : ℕ) (hd : 0 < d)
     (hbound : d < B ^ 2) (hlarge : ∀ q : ℕ, q.Prime → q ∣ d → B ≤ q) :

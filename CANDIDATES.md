@@ -1299,6 +1299,17 @@ stopped after its packed replacement passed. The import comments give
 the range exclusions and flags for reproducing all eleven replacements.
 The 7901 replacement uses the checked coprime shortlist.
 
+[PrimeBatch8191.lean](problems/a284760/PrimeBatch8191.lean)
+extends the screen through 8191. Every prime factor other than 6263
+must be at least 8209, excluding odd composites below 8209² = 67,387,681.
+For at least three prime factors the lower bounds are 422,049,046,103
+when 6263 divides the input and 553,185,473,329 otherwise. The
+numerical shortlist selected eleven primes for packed certificates.
+It did not supply any proof data to the remaining direct checks.
+The import comments give the reproducing commands and coprime flags.
+At 8039 both the default and split packed versions passed, while the
+direct recurrence hit its memory cap.
+
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
 this gcd is 1. The exceptional-prime floor gives a further filter
@@ -1324,6 +1335,15 @@ prime-square residues 239904336, 743425357 and 183197625
 modulo 37579² in modular-sum blocks, then uses their nonvanishing
 to rule out the pair at every multiplicity. The three sums also
 agree with an independent Python modular exponentiation.
+
+For p−1 = 2b·6263, the verified survivor class modulo 6262
+further requires j ≡ 1644 modulo gcd(b,3131). Lean packages the
+remaining indices as a progression with exactly b/gcd(b,3131)
+entries. At p = 2,718,143 this cuts 217 indices to seven. Direct
+integer modular sums at those seven indices were all nonzero
+modulo p², and an independent Python sum agreed at index 18786.
+The progression rule is kernel-checked. The seven residues have
+been checked numerically.
 
 The numerical chirp screen can apply this restriction with
 `--gcd-filter` before computing cube sums. It reports how many
