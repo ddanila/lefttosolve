@@ -1,6 +1,8 @@
 import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 import Mathlib.GroupTheory.CoprodI
 import Mathlib.GroupTheory.FreeGroup.CyclicallyReduced
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.Data.Nat.Prime.Infinite
 
 namespace OMA.MO141190
 
@@ -16,6 +18,16 @@ def transvectionFromInt {R : Type*} [CommRing R] {i j : Fin 2}
   map_mul' m n := by
     change transvection hij (((Multiplicative.toAdd m + Multiplicative.toAdd n : ℤ) : R) * c) = _
     rw [Int.cast_add, add_mul, transvection_add]
+
+theorem transvection_zpow {R : Type*} [CommRing R] {i j : Fin 2}
+    (hij : i ≠ j) (c : R) (n : ℤ) :
+    transvection hij c ^ n = transvection hij ((n : R) * c) := by
+  let g := transvectionFromInt hij c
+  have hg : g (Multiplicative.ofAdd 1) = transvection hij c := by
+    simp [g, transvectionFromInt]
+  rw [← hg, ← map_zpow]
+  change transvection hij (((n • (1 : ℤ) : ℤ) : R) * c) = _
+  simp
 
 private theorem abs_lt_abs_add_twice_mul {x y n : ℤ} (hxy : |x| < |y|) (hn : n ≠ 0) :
     |y| < |x + (n * 2) * y| := by
@@ -96,16 +108,7 @@ theorem injective_integer_transvection_lift :
       rintro rfl
       apply hn
       simp [FreeGroup.freeGroupUnitEquivInt]
-    have hpow : integerTransvection i ^ n =
-        transvectionFromInt (ne_other i) (2 : ℤ) (Multiplicative.ofAdd n) := by
-      let g := transvectionFromInt (ne_other i) (2 : ℤ)
-      have hg : g (Multiplicative.ofAdd 1) = integerTransvection i := by
-        simp [g, transvectionFromInt, integerTransvection]
-      rw [← hg, ← map_zpow]
-      congr 1
-      change Multiplicative.ofAdd (n • (1 : ℤ)) = Multiplicative.ofAdd n
-      simp
-    rw [hpow]
+    rw [integerTransvection, transvection_zpow]
     rintro _ ⟨v, hv, rfl⟩
     change |v (other j)| < |v j| at hv
     have hv' : |v i| < |v (other i)| := by
@@ -130,5 +133,91 @@ theorem integer_transvection_lift_not_mem_center {w : FreeGroup (Fin 2)} (hw : w
     rw [← hscalar, ← map_pow, hr₂, map_one]
   have hw₂ : w ^ 2 = 1 := injective_integer_transvection_lift (by simpa only [map_pow, map_one])
   exact hw ((pow_eq_one_iff_left (by decide : (2 : ℕ) ≠ 0)).mp hw₂)
+
+private theorem mem_center_iff_entries {R : Type*} [CommRing R]
+    (M : SpecialLinearGroup (Fin 2) R) :
+    M ∈ Subgroup.center (SpecialLinearGroup (Fin 2) R) ↔
+      M 0 1 = 0 ∧ M 1 0 = 0 ∧ M 0 0 = M 1 1 := by
+  constructor
+  · intro hm
+    obtain ⟨r, _, hr⟩ := SpecialLinearGroup.mem_center_iff.mp hm
+    rw [← hr]
+    simp [Matrix.scalar_apply]
+  · rintro ⟨h01, h10, hdiag⟩
+    have heq : Matrix.scalar (Fin 2) (M 0 0) = M.1 := by
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply, h01, h10, hdiag]
+    have hdet := M.2
+    rw [← heq] at hdet
+    exact SpecialLinearGroup.mem_center_iff.mpr ⟨M 0 0, by simpa using hdet, heq⟩
+
+private def nonscalarBound (M : SpecialLinearGroup (Fin 2) ℤ) : ℕ :=
+  max (M 0 1).natAbs (max (M 1 0).natAbs (M 0 0 - M 1 1).natAbs)
+
+private theorem eq_zero_of_zmod_cast_eq_zero {a : ℤ} {p : ℕ}
+    (hbound : a.natAbs < p) (hcast : (a : ZMod p) = 0) : a = 0 := by
+  have hdvd := (ZMod.intCast_zmod_eq_zero_iff_dvd a p).mp hcast
+  by_contra ha
+  have hnat : p ∣ a.natAbs := by
+    simpa using Int.natAbs_dvd_natAbs.mpr hdvd
+  exact (not_le_of_gt hbound) (Nat.le_of_dvd (Int.natAbs_pos.mpr ha) hnat)
+
+/-- The same large prime preserves every nonscalar matrix in a finite set. -/
+theorem exists_prime_preserving_noncentral
+    (S : Finset (SpecialLinearGroup (Fin 2) ℤ))
+    (hS : ∀ M ∈ S, M ∉ Subgroup.center (SpecialLinearGroup (Fin 2) ℤ))
+    (N : ℕ) :
+    ∃ p : ℕ, N < p ∧ p.Prime ∧ ∀ M ∈ S,
+      SpecialLinearGroup.map (Int.castRingHom (ZMod p)) M ∉
+        Subgroup.center (SpecialLinearGroup (Fin 2) (ZMod p)) := by
+  obtain ⟨p, hp, hprime⟩ := Nat.exists_infinite_primes (max N (S.sup nonscalarBound) + 1)
+  have hmax : max N (S.sup nonscalarBound) < p := hp
+  refine ⟨p, (le_max_left _ _).trans_lt hmax, hprime, ?_⟩
+  intro M hM hcentral
+  have hb : nonscalarBound M < p :=
+    (Finset.le_sup hM).trans_lt ((le_max_right _ _).trans_lt hmax)
+  obtain ⟨h01, h10, hd⟩ := (mem_center_iff_entries _).mp hcentral
+  have h01' : (M 0 1 : ZMod p) = 0 := h01
+  have h10' : (M 1 0 : ZMod p) = 0 := h10
+  have hd' : ((M 0 0 - M 1 1 : ℤ) : ZMod p) = 0 := by
+    rw [Int.cast_sub, sub_eq_zero]
+    exact hd
+  apply hS M hM
+  apply (mem_center_iff_entries _).mpr
+  exact ⟨eq_zero_of_zmod_cast_eq_zero ((le_max_left _ _).trans_lt hb) h01',
+    eq_zero_of_zmod_cast_eq_zero ((le_max_left _ _).trans (le_max_right _ _) |>.trans_lt hb) h10',
+    sub_eq_zero.mp (eq_zero_of_zmod_cast_eq_zero
+      ((le_max_right _ _).trans (le_max_right _ _) |>.trans_lt hb) hd')⟩
+
+theorem map_transvection {R S : Type*} [CommRing R] [CommRing S]
+    (f : R →+* S) {i j : Fin 2} (hij : i ≠ j) (c : R) :
+    SpecialLinearGroup.map f (transvection hij c) = transvection hij (f c) := by
+  apply Subtype.ext
+  change f.mapMatrix (transvection hij c).1 = (transvection hij (f c)).1
+  rw [transvection_coe, transvection_coe, map_add, map_one]
+  exact congrArg (fun M => 1 + M) (Matrix.map_single i j c f)
+
+/-- Over a prime field, two opposite transvections with nonzero
+coefficients generate the whole special linear group. -/
+theorem surjective_of_opposite_transvections {G : Type*} [Group G]
+    {p : ℕ} [Fact p.Prime] (f : G →* SpecialLinearGroup (Fin 2) (ZMod p))
+    {a b : ZMod p} (ha : a ≠ 0) (hb : b ≠ 0)
+    (hupper : transvection (by decide : (0 : Fin 2) ≠ 1) a ∈ f.range)
+    (hlower : transvection (by decide : (1 : Fin 2) ≠ 0) b ∈ f.range) :
+    Function.Surjective f := by
+  have hall {i j : Fin 2} (hij : i ≠ j) (a c : ZMod p) (ha : a ≠ 0)
+      (hm : transvection hij a ∈ f.range) : transvection hij c ∈ f.range := by
+    obtain ⟨n, hn⟩ := ZMod.intCast_surjective (c / a)
+    have hpow := f.range.zpow_mem hm n
+    rw [transvection_zpow, hn, div_mul_cancel₀ _ ha] at hpow
+    exact hpow
+  intro M
+  apply Matrix.SL2.transvection_induction (fun A => A ∈ f.range) _ (fun _ _ => f.range.mul_mem) M
+  intro i j hij c
+  fin_cases i <;> fin_cases j
+  · exact (hij rfl).elim
+  · exact hall hij a c ha hupper
+  · exact hall hij b c hb hlower
+  · exact (hij rfl).elim
 
 end OMA.MO141190

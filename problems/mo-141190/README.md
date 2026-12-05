@@ -64,7 +64,14 @@ then gives injectivity. A scalar determinant-one matrix in dimension
 two squares to the identity, so torsion-freeness shows that every
 nonidentity word has a nonscalar image.
 
-Next, preserve a nonzero entry or diagonal difference modulo a large
-prime, then establish surjectivity and extend the construction to
-larger ranks. The [candidate notes](../../CANDIDATES.md) record the
-matrix route for the required finite simple quotients.
+Lean checks that a single sufficiently large prime preserves
+nonscalarity on a finite set of matrices. The prime exceeds the
+absolute values of all off-diagonal entries and diagonal differences,
+so reduction cannot erase a nonzero one. Lean also checks that a
+homomorphism into SL₂ over a prime field is surjective if its image
+contains opposite transvections with nonzero coefficients. Integer
+powers generate all coefficients in each direction.
+
+Next, pass to the projective quotient and assemble the rank-two
+separating quotients, then extend the construction to higher ranks.
+The [candidate notes](../../CANDIDATES.md) record the matrix route.
