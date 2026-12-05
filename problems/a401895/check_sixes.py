@@ -5,7 +5,10 @@ import argparse
 
 def search(max_length: int) -> None:
     # Orient the pair so the first factor ends in 7 and starts in 8.
-    frontier = [(7, 8, 7, 8)]
+    # For depth d, scale = 10**d. Track the leading-product gap
+    # 6*scale**2 - 9*high_a*high_b and the exact trailing quotient
+    # (9*low_a*low_b + 6) // scale alongside the four prefixes.
+    frontier = [(7, 8, 7, 8, 96, 51)]
     scale = 10
     checked = 0
     for depth in range(1, max_length // 2 + 1):
@@ -14,7 +17,7 @@ def search(max_length: int) -> None:
                 continue
             checked += 1
             target = 6 * (10 ** (2 * length) - 1) // 9
-            for high_reverse, high_number, low_number, low_reverse in frontier:
+            for high_reverse, high_number, low_number, low_reverse, _, _ in frontier:
                 if length % 2 == 0:
                     number = high_number * scale + low_number
                     reverse = high_reverse * scale + low_reverse
@@ -35,21 +38,21 @@ def search(max_length: int) -> None:
         # is uniquely determined. The coefficients of the two new low
         # digits are 9*8 = 2 and 9*7 = 3 modulo 10.
         next_scale = 10 * scale
-        scaled_target = 6 * next_scale**2
         extended = []
-        for high_a, high_b, low_a, low_b in frontier:
-            remainder = (9 * low_a * low_b + 6) // scale % 10
+        for high_a, high_b, low_a, low_b, gap, quotient in frontier:
+            remainder = quotient % 10
             for digit_a in range(10):
                 digit_b = -7 * (remainder + 2 * digit_a) % 10
                 higher_a = 10 * high_a + digit_a
                 higher_b = 10 * high_b + digit_b
-                if (
-                    9 * higher_a * higher_b < scaled_target
-                    < 9 * (higher_a + 1) * (higher_b + 1) + 6
-                ):
-                    extended.append(
-                        (higher_a, higher_b, low_a + scale * digit_a, low_b + scale * digit_b)
-                    )
+                next_gap = 100 * gap - 90 * (high_a * digit_b + high_b * digit_a)
+                next_gap -= 9 * digit_a * digit_b
+                if 0 < next_gap < 9 * (higher_a + higher_b + 1) + 6:
+                    next_quotient = (
+                        quotient + 9 * (low_a * digit_b + low_b * digit_a + scale * digit_a * digit_b)
+                    ) // 10
+                    extended.append((higher_a, higher_b, low_a + scale * digit_a,
+                                     low_b + scale * digit_b, next_gap, next_quotient))
         frontier = extended
         scale = next_scale
     print(f"no counterexample through length {max_length} ({checked} admissible lengths)")
