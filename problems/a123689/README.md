@@ -14,11 +14,20 @@ Lean checks lattice-symmetry invariance and normalization to the fundamental tri
 
 Lean checks that the dyadic subdivision covers the fundamental triangle, including the two supplementary origin triangles. The theorem `certify_sound` follows a center into a child of each subdivided cell and uses the vertex rule once a cell passes. The theorem `minimum_of_checked` connects the lower check and upper witness to `sInf`.
 
-The lower checker now intersects one vertical interval per lattice row. Integer square roots propose endpoints, and Lean checks both endpoints against every vertex. The checked theorem `row_between` gives every intermediate lattice point. The proof sums the lengths of disjoint rows and compares that total with the number covered throughout the cell. The compiled evaluator returns true for all twenty lower bounds.
+The lower checker uses one vertical interval per lattice row. The emitter computes candidate endpoints with integer square roots, and Lean checks both endpoints against every vertex. The checked theorem `row_between` gives every intermediate lattice point. The proof sums the lengths of disjoint rows and compares that total with the number covered throughout the cell.
 
-`python3 problems/a123689/check.py --lean` emits the single-file platform proof. The generator expands the subdivision into separate leaf checks and joins their proofs without retesting internal cells. The kernel accepted the complete diameter-28 minimum with this split. It also checked the exact statement assembly given the lower check for all diameters. The full stock-checker run was terminated under the cap, so the generated proof has not been filed.
+`python3 problems/a123689/check.py --lean` emits the single-file platform proof. The generator expands the subdivision into separate leaf checks and joins their proofs without retesting internal cells. The complete file was terminated under the cap, including with Lean limited to two worker threads.
 
-Next generate the proposed interval endpoints in Python. Use their existing Lean endpoint and disjointness checks so the kernel need not evaluate the square-root search. Check the resulting single file with the stock checker before filing. A reduction into smaller groups remains an option if the direct proof still exceeds the cap.
+The stock checker accepted [R1](../../reductions/oeis-a123689.R1.lean), which combines four conjunctions of five consecutive diameter results. The exact reduction, Git blob `e55ab9a9cb53679c441ad867ca5ab9383858eb0e`, was filed against statement blob `dbfc72d4eb3d5039215811e01e9b4a609fd290c9`. [Receipt 32407](https://lefttosolve.com/r/32407) matches its path and SHA-256 `f774ec4fe43f1d102e7059c88e1076a8a56706412bc769443772ee6d7ba32f41`. The reduction must land before the four step proofs can be filed.
+
+All four step files passed the stock checker with the exact staged reduction and the 7 GiB cap. Lean ran with `-j 2` for the step checks. File the four steps after confirming that the reduction has landed and still has the checked bytes.
+
+| Step | Diameters | Accepted Git blob |
+| --- | --- | --- |
+| [H1](../../proofs/oeis-a123689.R1.H1.lean) | 21–25 | `1ccf01143194c5beea1025d7b477970b2dfae94a` |
+| [H2](../../proofs/oeis-a123689.R1.H2.lean) | 26–30 | `f805ca831e8aabe74c3c0fa237f116cdaee96868` |
+| [H3](../../proofs/oeis-a123689.R1.H3.lean) | 31–35 | `1c11e0438420f26a2ef1888e114b1a6e2cd9f946` |
+| [H4](../../proofs/oeis-a123689.R1.H4.lean) | 36–40 | `4c8348bc2f70e887497934f426e42b7983ccd2cd` |
 
 The checked dependency workspace uses Lean 4.33.1 and Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. On this host, recheck from the repository root with:
 

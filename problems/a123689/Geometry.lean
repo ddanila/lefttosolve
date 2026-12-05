@@ -395,193 +395,169 @@ theorem in_near_hull (c : ℝ × ℝ) (hx : 0 ≤ c.1) (hxy : c.1 ≤ c.2)
     norm_num [rationalCenter,scale] at hm ⊢
     exact hm
 
-/-- Find a candidate vertical interval using the integer square root of the remaining radius. -/
-def verticalInterval (n q : ℕ) (x : ℤ) (u : ℤ × ℤ) : ℤ × ℤ :=
-  let rem := ((n : ℤ)*q/2)^2 - ((q : ℤ)*x-u.1)^2
-  if rem < 0 then (1,0) else
-    let reach := Int.sqrt rem
-    (-((reach-u.2)/q), (u.2+reach)/q)
+private def proposedRow (n : ℕ) (rows : Array (ℤ × ℤ)) (x : ℤ) : ℤ × ℤ :=
+  rows[(x+(n/2 : ℕ)).toNat]?.getD (1,0)
 
-private def proposedRow (n q : ℕ) (vertices : List (ℤ × ℤ)) (x : ℤ) : ℤ × ℤ :=
+private def rowEndpointsOK (n q : ℕ) (vertices : List (ℤ × ℤ))
+    (rows : Array (ℤ × ℤ)) (x : ℤ) : Bool :=
   let m : ℤ := (n/2 : ℕ)
-  let bounds := vertices.foldl (fun (lo,hi) u =>
-    let (a,b) := verticalInterval n q x u
-    (max lo a, min hi b)) (-m, m+1)
-  (max (-m) bounds.1, min (m+1) bounds.2)
+  let bounds := proposedRow n rows x
+  decide (-m ≤ bounds.1 ∧ bounds.2 ≤ m+1) &&
+    vertices.all (fun u =>
+      decide (scaledCovered n q u (x,bounds.1)) && decide (scaledCovered n q u (x,bounds.2)))
 
-private def rowEndpointsOK (n q : ℕ) (vertices : List (ℤ × ℤ)) (x : ℤ) : Bool :=
-  let bounds := proposedRow n q vertices x
-  vertices.all (fun u =>
-    decide (scaledCovered n q u (x,bounds.1)) && decide (scaledCovered n q u (x,bounds.2)))
+/-- Only intervals with verified endpoints in the counting window contribute. -/
+def checkedRow (n q : ℕ) (vertices : List (ℤ × ℤ)) (rows : Array (ℤ × ℤ)) (x : ℤ) : ℤ × ℤ :=
+  if rowEndpointsOK n q vertices rows x = true then proposedRow n rows x else (1,0)
 
-/-- The square-root search only proposes an interval. The checker verifies both endpoints. -/
-def checkedRow (n q : ℕ) (vertices : List (ℤ × ℤ)) (x : ℤ) : ℤ × ℤ :=
-  if rowEndpointsOK n q vertices x = true then proposedRow n q vertices x else (1,0)
-
-private noncomputable def pointsInRow (n q : ℕ) (vertices : List (ℤ × ℤ)) (x : ℤ) :
+private noncomputable def pointsInRow (n q : ℕ) (vertices : List (ℤ × ℤ)) (rows : Array (ℤ × ℤ)) (x : ℤ) :
     Finset (ℤ × ℤ) :=
-  let (lo,hi) := checkedRow n q vertices x
+  let (lo,hi) := checkedRow n q vertices rows x
   ({x} : Finset ℤ).product (Finset.Icc lo hi)
 
 open scoped BigOperators in
-def rowTotal (n q : ℕ) (vertices : List (ℤ × ℤ)) : ℕ :=
+def rowTotal (n q : ℕ) (vertices : List (ℤ × ℤ)) (rows : Array (ℤ × ℤ)) : ℕ :=
   ∑ x ∈ axisWindow n,
-    let (lo,hi) := checkedRow n q vertices x
+    let (lo,hi) := checkedRow n q vertices rows x
     (hi+1-lo).toNat
 
-private theorem row_subset (n q : ℕ) (vertices : List (ℤ × ℤ)) (x : ℤ)
+private theorem row_subset (n q : ℕ) (vertices : List (ℤ × ℤ)) (rows : Array (ℤ × ℤ)) (x : ℤ)
     (hx : x ∈ axisWindow n) :
-    pointsInRow n q vertices x ⊆ vertexPoints n q vertices := by
+    pointsInRow n q vertices rows x ⊆ vertexPoints n q vertices := by
   intro p hp
   rcases p with ⟨a,y⟩
   rw [pointsInRow] at hp
   have ha := Finset.mem_product.mp hp
   have he : a = x := Finset.mem_singleton.mp ha.1
   subst a
-  have hb : (checkedRow n q vertices x).1 ≤ y ∧
-      y ≤ (checkedRow n q vertices x).2 := Finset.mem_Icc.mp ha.2
-  by_cases h : rowEndpointsOK n q vertices x = true
-  · have hb' : (proposedRow n q vertices x).1 ≤ y ∧
-        y ≤ (proposedRow n q vertices x).2 := by simpa only [checkedRow, if_pos h] using hb
+  have hb : (checkedRow n q vertices rows x).1 ≤ y ∧
+      y ≤ (checkedRow n q vertices rows x).2 := Finset.mem_Icc.mp ha.2
+  by_cases h : rowEndpointsOK n q vertices rows x = true
+  · have hb' : (proposedRow n rows x).1 ≤ y ∧
+        y ≤ (proposedRow n rows x).2 := by simpa only [checkedRow, if_pos h] using hb
+    have hvalid := h
+    simp only [rowEndpointsOK, Bool.and_eq_true] at hvalid
+    have hwindow := of_decide_eq_true hvalid.1
     apply Finset.mem_filter.mpr
     refine ⟨Finset.mem_product.mpr ⟨hx, (mem_axisWindow n y).mpr ?_⟩, ?_⟩
-    · exact ⟨(le_max_left _ _).trans hb'.1, hb'.2.trans (min_le_left _ _)⟩
+    · exact ⟨hwindow.1.trans hb'.1, hb'.2.trans hwindow.2⟩
     · apply List.all_eq_true.mpr
       intro u hu
-      unfold rowEndpointsOK at h
-      have hh := List.all_eq_true.mp h u hu
+      have hh := List.all_eq_true.mp hvalid.2 u hu
       simp only [Bool.and_eq_true, decide_eq_true_eq] at hh
       exact decide_eq_true (row_between n q u x _ y _ hb'.1 hb'.2 hh.1 hh.2)
   · have hh : (1 : ℤ) ≤ y ∧ y ≤ 0 := by
       simpa only [checkedRow, if_neg h] using hb
     omega
 
-theorem rowTotal_le_vertexPoints (n q : ℕ) (vertices : List (ℤ × ℤ)) :
-    rowTotal n q vertices ≤ (vertexPoints n q vertices).card := by
+theorem rowTotal_le_vertexPoints (n q : ℕ) (vertices : List (ℤ × ℤ)) (rows : Array (ℤ × ℤ)) :
+    rowTotal n q vertices rows ≤ (vertexPoints n q vertices).card := by
   classical
-  have hd : ((axisWindow n : Finset ℤ) : Set ℤ).PairwiseDisjoint (pointsInRow n q vertices) := by
+  have hd : ((axisWindow n : Finset ℤ) : Set ℤ).PairwiseDisjoint (pointsInRow n q vertices rows) := by
     intro x hx y hy hxy
     apply Finset.disjoint_left.mpr
     intro p hp hq
     have hp' : p.1 = x := Finset.mem_singleton.mp (Finset.mem_product.mp hp).1
     have hq' : p.1 = y := Finset.mem_singleton.mp (Finset.mem_product.mp hq).1
     exact hxy (hp'.symm.trans hq')
-  have hs : (axisWindow n).biUnion (pointsInRow n q vertices) ⊆ vertexPoints n q vertices := by
+  have hs : (axisWindow n).biUnion (pointsInRow n q vertices rows) ⊆ vertexPoints n q vertices := by
     intro p hp
     obtain ⟨x,hx,hp'⟩ := Finset.mem_biUnion.mp hp
-    exact row_subset n q vertices x hx hp'
+    exact row_subset n q vertices rows x hx hp'
   have hc := Finset.card_le_card hs
   rw [Finset.card_biUnion hd] at hc
   simpa [pointsInRow, rowTotal, Finset.card_product, Int.card_Icc] using hc
 
-def nearGood (n target : ℕ) : Bool :=
-  decide (target ≤ rowTotal n scale nearLeft) &&
-  decide (target ≤ rowTotal n scale nearRight)
 
-def acceptCell (n target : ℕ) (near : Bool) (x y w : ℕ) : Bool :=
-  (decide (y < x) || (decide (y+w ≤ 512) && near)) ||
-    decide (target ≤ rowTotal n scale (cellVertices x y w))
+def CellBound (n target k x y : ℕ) : Prop :=
+  ∀ c : ℝ × ℝ, (x = y ∨ x+2^k ≤ y) →
+    axis x ≤ c.1 → c.1 ≤ axis (x+2^k) →
+    axis y ≤ c.2 → c.2 ≤ axis (y+2^k) →
+    0 ≤ c.1 → c.1 ≤ c.2 → c.2 ≤ 1/2 →
+    target ≤ count ((n : ℝ)/2) c
 
-def children (x y w : ℕ) : List (ℕ × ℕ) :=
+theorem outside_leaf {n target k x y : ℕ} (h : y < x) : CellBound n target k x y := by
+  intro c hgap
+  have he : x ≤ y := hgap.elim le_of_eq (fun h => le_trans (Nat.le_add_right _ _) h)
+  omega
+
+theorem near_leaf {n target k x y : ℕ} (left right : Array (ℤ × ℤ))
+    (hs : y+2^k ≤ 512)
+    (hL : target ≤ rowTotal n scale nearLeft left)
+    (hR : target ≤ rowTotal n scale nearRight right) :
+    CellBound n target k x y := by
+  intro c _ _ _ _ hY hx0 hxy hy0
+  rcases in_near_hull c hx0 hxy (hY.trans (axis_mono hs)) with hl | hr
+  · exact hL.trans ((rowTotal_le_vertexPoints _ _ _ _).trans
+      (vertexPoints_le_count n scale (by decide) _ c hx0 hxy hy0 hl))
+  · exact hR.trans ((rowTotal_le_vertexPoints _ _ _ _).trans
+      (vertexPoints_le_count n scale (by decide) _ c hx0 hxy hy0 hr))
+
+theorem ordinary_leaf {n target k x y : ℕ} (rows : Array (ℤ × ℤ))
+    (h : target ≤ rowTotal n scale (cellVertices x y (2^k)) rows) :
+    CellBound n target k x y := by
+  intro c _ hx hX hy hY hx0 hxy hy0
+  exact h.trans ((rowTotal_le_vertexPoints _ _ _ _).trans
+    (vertexPoints_le_count n scale (by decide) _ c hx0 hxy hy0
+      (in_cell_hull x y _ (by positivity) c hx hX hy hY hxy)))
+
+private def children (x y w : ℕ) : List (ℕ × ℕ) :=
   [(x,y), (x+w,y), (x,y+w), (x+w,y+w)]
 
-def certify (n target : ℕ) (near : Bool) : ℕ → ℕ → ℕ → Bool
-  | 0, x, y => acceptCell n target near x y 1
-  | k+1, x, y =>
-      acceptCell n target near x y (2^(k+1)) ||
-        (children x y (2^k)).all (fun (a,b) => certify n target near k a b)
+theorem join_children {n target k x y : ℕ}
+    (h00 : CellBound n target k x y)
+    (h10 : CellBound n target k (x+2^k) y)
+    (h01 : CellBound n target k x (y+2^k))
+    (h11 : CellBound n target k (x+2^k) (y+2^k)) :
+    CellBound n target (k+1) x y := by
+  intro c hgap hx hX hy hY hx0 hxy hy0
+  let w := 2^k
+  have hw : 0 < w := by dsimp [w]; positivity
+  let X := if c.1 ≤ axis (x+w) then x else x+w
+  let Y := if c.2 ≤ axis (y+w) then y else y+w
+  have twice : 2^(k+1) = w+w := by simp [w,pow_succ,Nat.mul_two]
+  have halves (s : ℕ) (t : ℝ) (hl : axis s ≤ t) (hu : t ≤ axis (s+2^(k+1))) :
+      let a := if t ≤ axis (s+w) then s else s+w
+      axis a ≤ t ∧ t ≤ axis (a+w) := by
+    dsimp
+    rw [twice, ← add_assoc] at hu
+    split_ifs with h
+    · exact ⟨hl, h⟩
+    · exact ⟨le_of_not_ge h, hu⟩
+  have hg : X = Y ∨ X+w ≤ Y := by
+    rcases hgap with rfl | hg
+    · by_cases h₁ : c.1 ≤ axis (x+w)
+      · by_cases h₂ : c.2 ≤ axis (x+w)
+        · simp [X,Y,h₁,h₂]
+        · simp [X,Y,h₁,h₂]
+      · have h₂ : ¬ c.2 ≤ axis (x+w) := fun h₂ => h₁ (hxy.trans h₂)
+        simp [X,Y,h₁,h₂]
+    · rw [twice, ← add_assoc] at hg
+      by_cases h₁ : c.1 ≤ axis (x+w) <;> by_cases h₂ : c.2 ≤ axis (y+w) <;>
+        simp only [X,Y,h₁,h₂,if_true,if_false] <;> omega
+  have hm : (X,Y) ∈ children x y w := by
+    by_cases h₁ : c.1 ≤ axis (x+w) <;> by_cases h₂ : c.2 ≤ axis (y+w) <;>
+      simp [X,Y,h₁,h₂,children]
+  have hnext : ∀ p ∈ children x y w, CellBound n target k p.1 p.2 := by
+    intro p hp
+    simp [children] at hp
+    rcases hp with rfl | rfl | rfl | rfl
+    · exact h00
+    · exact h10
+    · exact h01
+    · exact h11
+  exact hnext (X,Y) hm c hg (halves x c.1 hx hX).1 (halves x c.1 hx hX).2
+    (halves y c.2 hy hY).1 (halves y c.2 hy hY).2 hx0 hxy hy0
 
-theorem accept_leaf {n target : ℕ} {near : Bool} {k x y : ℕ}
-    (h : acceptCell n target near x y (2^k) = true) :
-    certify n target near k x y = true := by
-  cases k with
-  | zero => exact h
-  | succ k =>
-    rw [certify,Bool.or_eq_true]
-    exact Or.inl h
-
-theorem accept_children {n target : ℕ} {near : Bool} {k x y : ℕ}
-    (h00 : certify n target near k x y = true)
-    (h10 : certify n target near k (x+2^k) y = true)
-    (h01 : certify n target near k x (y+2^k) = true)
-    (h11 : certify n target near k (x+2^k) (y+2^k) = true) :
-    certify n target near (k+1) x y = true := by
-  rw [certify,Bool.or_eq_true]
-  exact Or.inr (by simp [children,h00,h10,h01,h11])
-
-private theorem acceptCell_sound (n target : ℕ) (x y w : ℕ) (hw : 0 < w) (c : ℝ × ℝ)
-    (horder : x ≤ y) (hx : axis x ≤ c.1) (hX : c.1 ≤ axis (x+w))
-    (hy : axis y ≤ c.2) (hY : c.2 ≤ axis (y+w))
-    (hx0 : 0 ≤ c.1) (hxy : c.1 ≤ c.2) (hy0 : c.2 ≤ 1/2)
-    (h : acceptCell n target (nearGood n target) x y w = true) :
-    target ≤ count ((n : ℝ)/2) c := by
-  simp only [acceptCell, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
-  rcases h with (hlt | ⟨hs,hn⟩) | hb
-  · omega
-  · have hg := in_near_hull c hx0 hxy (hY.trans (axis_mono hs))
-    simp only [nearGood, Bool.and_eq_true, decide_eq_true_eq] at hn
-    rcases hg with hL | hR
-    · exact hn.1.trans ((rowTotal_le_vertexPoints _ _ _).trans (vertexPoints_le_count n scale (by decide) _ c hx0 hxy hy0 hL))
-    · exact hn.2.trans ((rowTotal_le_vertexPoints _ _ _).trans (vertexPoints_le_count n scale (by decide) _ c hx0 hxy hy0 hR))
-  · exact hb.trans ((rowTotal_le_vertexPoints _ _ _).trans (vertexPoints_le_count n scale (by decide) _ c hx0 hxy hy0
-      (in_cell_hull x y w hw c hx hX hy hY hxy)))
-
-theorem certify_sound (n target k x y : ℕ) (c : ℝ × ℝ)
-    (hgap : x = y ∨ x+2^k ≤ y)
-    (hx : axis x ≤ c.1) (hX : c.1 ≤ axis (x+2^k))
-    (hy : axis y ≤ c.2) (hY : c.2 ≤ axis (y+2^k))
-    (hx0 : 0 ≤ c.1) (hxy : c.1 ≤ c.2) (hy0 : c.2 ≤ 1/2)
-    (h : certify n target (nearGood n target) k x y = true) :
-    target ≤ count ((n : ℝ)/2) c := by
-  induction k generalizing x y with
-  | zero =>
-    exact acceptCell_sound n target x y 1 (by decide) c (by omega) hx hX hy hY hx0 hxy hy0 h
-  | succ k ih =>
-    have hwSucc : 0 < (2 : ℕ)^(k+1) := by positivity
-    have horder : x ≤ y := hgap.elim le_of_eq (fun h => le_trans (Nat.le_add_right _ _) h)
-    rw [certify, Bool.or_eq_true] at h
-    rcases h with ha | hs
-    · exact acceptCell_sound n target x y (2^(k+1)) hwSucc c horder
-        hx hX hy hY hx0 hxy hy0 ha
-    · let w := 2^k
-      have hw : 0 < w := by dsimp [w]; positivity
-      let X := if c.1 ≤ axis (x+w) then x else x+w
-      let Y := if c.2 ≤ axis (y+w) then y else y+w
-      have twice : 2^(k+1) = w+w := by simp [w,pow_succ,Nat.mul_two]
-      have halves (s : ℕ) (t : ℝ) (hl : axis s ≤ t) (hu : t ≤ axis (s+2^(k+1))) :
-          let a := if t ≤ axis (s+w) then s else s+w
-          axis a ≤ t ∧ t ≤ axis (a+w) := by
-        dsimp
-        rw [twice, ← add_assoc] at hu
-        split_ifs with h
-        · exact ⟨hl, h⟩
-        · exact ⟨le_of_not_ge h, hu⟩
-      have hg : X = Y ∨ X+w ≤ Y := by
-        rcases hgap with rfl | hg
-        · by_cases h₁ : c.1 ≤ axis (x+w)
-          · by_cases h₂ : c.2 ≤ axis (x+w)
-            · simp [X,Y,h₁,h₂]
-            · simp [X,Y,h₁,h₂]
-          · have h₂ : ¬ c.2 ≤ axis (x+w) := fun h₂ => h₁ (hxy.trans h₂)
-            simp [X,Y,h₁,h₂]
-        · rw [twice, ← add_assoc] at hg
-          by_cases h₁ : c.1 ≤ axis (x+w) <;> by_cases h₂ : c.2 ≤ axis (y+w) <;>
-            simp only [X,Y,h₁,h₂,if_true,if_false] <;> omega
-      have hm : (X,Y) ∈ children x y w := by
-        by_cases h₁ : c.1 ≤ axis (x+w) <;> by_cases h₂ : c.2 ≤ axis (y+w) <;>
-          simp [X,Y,h₁,h₂,children]
-      have hnext := List.all_eq_true.mp hs (X,Y) hm
-      exact ih X Y hg (halves x c.1 hx hX).1 (halves x c.1 hx hX).2
-        (halves y c.2 hy hY).1 (halves y c.2 hy hY).2 hnext
 
 theorem lower_of_checked (n target : ℕ)
-    (h : certify n target (nearGood n target) 15 0 0 = true) (c : ℝ × ℝ) :
+    (h : CellBound n target 15 0 0) (c : ℝ × ℝ) :
     target ≤ count ((n : ℝ)/2) c := by
   obtain ⟨x,y,hx,hxy,hy,he⟩ := normalize_center ((n : ℝ)/2) c
   rw [he]
   have hz : axis 0 = 0 := by simp [axis]
   have hhalf : axis (0+2^15) = 1/2 := by norm_num [axis,scale]
-  apply certify_sound n target 15 0 0 (x,y) (Or.inl rfl)
+  apply h (x,y) (Or.inl rfl)
   · simpa only [hz] using hx
   · simpa only [hhalf] using hxy.trans hy
   · simpa only [hz] using hx.trans hxy
@@ -589,10 +565,9 @@ theorem lower_of_checked (n target : ℕ)
   · exact hx
   · exact hxy
   · exact hy
-  · exact h
 
 theorem minimum_of_checked (n target : ℕ)
-    (h : certify n target (nearGood n target) 15 0 0 = true)
+    (h : CellBound n target 15 0 0)
     (hc : ∃ c, count ((n : ℝ)/2) c = target) :
     sInf (range (count ((n : ℝ)/2))) = target := by
   refine le_antisymm (csInf_le' hc) ?_
