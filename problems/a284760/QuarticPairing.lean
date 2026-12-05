@@ -1998,11 +1998,12 @@ private theorem rat_valuation_lt_one_iff_num_dvd (q : ℕ) [Fact q.Prime] (x : �
   rw [map_div₀, ← Int.cast_natCast, Rat.padicValuation_cast, Rat.padicValuation_cast,
     he, div_one, Int.padicValuation_lt_one_iff]
 
-/-- For exponents below q−1, the complete square test at q is
-equivalent to divisibility of the Bernoulli numerator. -/
-theorem prime_square_dvd_moment_iff_bernoulli_num (q k : ℕ) [Fact q.Prime]
+private theorem bernoulli_moment_decomp (q k : ℕ) [Fact q.Prime]
     (hk : k ≠ 0) (hbound : k + 1 < q) :
-    (q : ℤ) ^ 2 ∣ rangeMoment ℤ q k ↔ (q : ℤ) ∣ (bernoulli k).num := by
+    ∃ (z : ℤ) (r : ℚ), rangeMoment ℤ q k = (q : ℤ) * z ∧
+      (z : ℚ) = bernoulli k + (q : ℚ) * r ∧
+      Rat.padicValuation q r ≤ 1 ∧
+      (bernoulli (k - 1) = 0 → Rat.padicValuation q r < 1) := by
   let v := Rat.padicValuation q
   let f (i : ℕ) : ℚ := bernoulli i * ((k + 1).choose i) * (q : ℚ) ^ (k - 1 - i) /
     ((k + 1 : ℕ) : ℚ)
@@ -2043,17 +2044,41 @@ theorem prime_square_dvd_moment_iff_bernoulli_num (q k : ℕ) [Fact q.Prime]
     simp only [f, map_div₀, map_mul, map_pow, hden, div_one]
     exact mul_le_one' (mul_le_one' (bernoulli_valuation_le_one_of_lt q i (by omega)) (hnat _))
       (pow_le_one₀ zero_le hvq.le)
-  have hqr : v ((q : ℚ) * r) < 1 := by
-    rw [map_mul]
-    exact lt_of_le_of_lt (mul_le_of_le_one_right zero_le hr) hvq
   have hpk : ¬ q - 1 ∣ k := fun h =>
     (by omega : ¬ q - 1 ≤ k) (Nat.le_of_dvd (Nat.pos_of_ne_zero hk) h)
   obtain ⟨z, hz⟩ := prime_dvd_rangeMoment q k hk hpk
-  rw [hz, pow_two, mul_dvd_mul_iff_left (by exact_mod_cast hq.ne_zero : (q : ℤ) ≠ 0)]
   have he : (z : ℚ) = bernoulli k + (q : ℚ) * r := by
     rw [hz, Int.cast_mul, Int.cast_natCast] at hcast
     apply mul_left_cancel₀ hq0
     linear_combination hcast
+  refine ⟨z, r, hz, he, hr, ?_⟩
+  intro hb
+  apply v.map_sum_lt (by simp)
+  intro i hi
+  have hi' := mem_range.mp hi
+  change v (f i) < 1
+  by_cases h : i = k - 1
+  · simp [f, h, hb]
+  · simp only [f, map_div₀, map_mul, map_pow, hden, div_one]
+    have hcoef := mul_le_one' (bernoulli_valuation_le_one_of_lt q i (by omega))
+      (hnat ((k + 1).choose i))
+    have hpow := pow_lt_one₀ zero_le hvq (by omega : k - 1 - i ≠ 0)
+    exact lt_of_le_of_lt (mul_le_of_le_one_left zero_le hcoef) hpow
+
+/-- For exponents below q−1, the complete square test at q is
+equivalent to divisibility of the Bernoulli numerator. -/
+theorem prime_square_dvd_moment_iff_bernoulli_num (q k : ℕ) [Fact q.Prime]
+    (hk : k ≠ 0) (hbound : k + 1 < q) :
+    (q : ℤ) ^ 2 ∣ rangeMoment ℤ q k ↔ (q : ℤ) ∣ (bernoulli k).num := by
+  let v := Rat.padicValuation q
+  obtain ⟨z, r, hz, he, hr, _⟩ := bernoulli_moment_decomp q k hk hbound
+  have hq : q.Prime := Fact.out
+  have hvq : v (q : ℚ) < 1 := by
+    rw [← Int.cast_natCast, Rat.padicValuation_cast, Int.padicValuation_lt_one_iff]
+  have hqr : v ((q : ℚ) * r) < 1 := by
+    rw [map_mul]
+    exact lt_of_le_of_lt (mul_le_of_le_one_right zero_le hr) hvq
+  rw [hz, pow_two, mul_dvd_mul_iff_left (by exact_mod_cast hq.ne_zero : (q : ℤ) ≠ 0)]
   rw [← Int.padicValuation_lt_one_iff, ← Rat.padicValuation_cast,
     ← rat_valuation_lt_one_iff_num_dvd q _ (bernoulli_valuation_le_one_of_lt q k hbound)]
   change v (z : ℚ) < 1 ↔ v (bernoulli k) < 1
@@ -2064,6 +2089,85 @@ theorem prime_square_dvd_moment_iff_bernoulli_num (q k : ℕ) [Fact q.Prime]
   · intro h
     rw [he]
     exact v.map_add_lt h hqr
+
+private theorem int_valuation_lt_prime_iff_square_dvd (q : ℕ) [Fact q.Prime] (z : ℤ) :
+    Rat.padicValuation q (z : ℚ) < Rat.padicValuation q (q : ℚ) ↔ (q : ℤ) ^ 2 ∣ z := by
+  let v := Rat.padicValuation q
+  have hq : q.Prime := Fact.out
+  have hq0 : (q : ℚ) ≠ 0 := by exact_mod_cast hq.ne_zero
+  have hvq : 0 < v (q : ℚ) := by
+    rw [zero_lt_iff, ne_eq, Valuation.zero_iff]
+    exact hq0
+  by_cases hd : (q : ℤ) ∣ z
+  · obtain ⟨t, rfl⟩ := hd
+    rw [Int.cast_mul, Int.cast_natCast, map_mul, mul_lt_iff_lt_one_right hvq,
+      Rat.padicValuation_cast, Int.padicValuation_lt_one_iff, pow_two,
+      mul_dvd_mul_iff_left (by exact_mod_cast hq.ne_zero : (q : ℤ) ≠ 0)]
+  · have hn := Int.padicValuation_eq_one_iff.mpr hd
+    rw [Rat.padicValuation_cast, hn, ← Int.cast_natCast, Rat.padicValuation_cast]
+    exact iff_of_false (not_lt_of_ge (Int.padicValuation_le_one q _))
+      (fun h => hd ((dvd_pow_self _ (by decide : (2 : ℕ) ≠ 0)).trans h))
+
+private theorem rat_valuation_lt_prime_iff_square_dvd_num (q : ℕ) [Fact q.Prime] (x : ℚ)
+    (hx : Rat.padicValuation q x ≤ 1) :
+    Rat.padicValuation q x < Rat.padicValuation q (q : ℚ) ↔ (q : ℤ) ^ 2 ∣ x.num := by
+  have hd : ¬ (q : ℤ) ∣ (x.den : ℤ) := by
+    exact fun h => (Rat.padicValuation_le_one_iff.mp hx) (Int.natCast_dvd_natCast.mp h)
+  have he : Rat.padicValuation q (x.den : ℚ) = 1 := by
+    rw [← Int.cast_natCast, Rat.padicValuation_cast, Int.padicValuation_eq_one_iff]
+    exact hd
+  nth_rw 1 [← x.num_div_den]
+  rw [map_div₀, he, div_one, int_valuation_lt_prime_iff_square_dvd]
+
+/-- At even exponents below q−1, the cube test sees exactly two digits
+of the Bernoulli numerator. -/
+theorem prime_cube_dvd_moment_iff_bernoulli_num (q k : ℕ) [Fact q.Prime]
+    (hk : 4 ≤ k) (heven : Even k) (hbound : k + 1 < q) :
+    (q : ℤ) ^ 3 ∣ rangeMoment ℤ q k ↔ (q : ℤ) ^ 2 ∣ (bernoulli k).num := by
+  let v := Rat.padicValuation q
+  have hq : q.Prime := Fact.out
+  have hq0 : (q : ℚ) ≠ 0 := by exact_mod_cast hq.ne_zero
+  have hvq : 0 < v (q : ℚ) := by
+    rw [zero_lt_iff, ne_eq, Valuation.zero_iff]
+    exact hq0
+  obtain ⟨z, r, hz, he, _, htail⟩ := bernoulli_moment_decomp q k (by omega) hbound
+  have hodd : Odd (k - 1) := by
+    obtain ⟨j, hj⟩ := heven
+    exact ⟨j - 1, by omega⟩
+  have hr := htail (bernoulli_eq_zero_of_odd hodd (by omega))
+  have hqr : v ((q : ℚ) * r) < v (q : ℚ) := by
+    rw [map_mul, mul_lt_iff_lt_one_right hvq]
+    exact hr
+  rw [hz, pow_succ', mul_dvd_mul_iff_left (by exact_mod_cast hq.ne_zero : (q : ℤ) ≠ 0),
+    ← int_valuation_lt_prime_iff_square_dvd,
+    ← rat_valuation_lt_prime_iff_square_dvd_num q _ (bernoulli_valuation_le_one_of_lt q k hbound)]
+  change v (z : ℚ) < v (q : ℚ) ↔ v (bernoulli k) < v (q : ℚ)
+  constructor
+  · intro h
+    rw [show bernoulli k = (z : ℚ) - (q : ℚ) * r by linarith]
+    exact v.map_sub_lt h hqr
+  · intro h
+    rw [he]
+    exact v.map_add_lt h hqr
+
+/-- For a prime input, quartic vanishing is exactly square divisibility
+of the numerator of B_(p−3). -/
+theorem quartic_zero_prime_iff_bernoulli_num (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) :
+    p ^ 4 ∣ (∑ i ∈ Ico 1 p, i ^ (p - 2)) ↔ (p : ℤ) ^ 2 ∣ (bernoulli (p - 3)).num := by
+  let : Fact p.Prime := ⟨hp⟩
+  have ho := hp.odd_of_ne_two (by omega)
+  have he : Even (p - 3) := by
+    obtain ⟨j, hj⟩ := ho
+    exact ⟨j - 1, by omega⟩
+  have hc := prime_cube_dvd_moment_iff_bernoulli_num p (p - 3) (by omega) he (by omega)
+  rw [quartic_zero_iff_squarefree_prime_tests p h7 ho hp.squarefree, ← hc]
+  constructor
+  · intro h
+    exact (h p hp (dvd_refl p)).2
+  · intro h q hq hqd
+    have e := (Nat.prime_dvd_prime_iff_eq hq hp).mp hqd
+    subst q
+    exact ⟨by omega, h⟩
 
 /-- A prime larger than its odd cofactor must divide the numerator of
 the Bernoulli number indexed by the cofactor minus three. -/

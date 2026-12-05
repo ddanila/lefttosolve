@@ -213,6 +213,17 @@ In particular, fixing the first two odd prime factors p and q bounds
 the third prime by the maximum of p*q and the absolute numerator of
 B_(p*q−3).
 
+For even k ≥ 4 with k+1 < p, Lean also verifies that the p³ test
+for the k-th moment is equivalent to p² dividing the numerator of B_k.
+Faulhaber’s term containing B_(k−1) vanishes, and the remaining terms
+after the leading p*B_k have valuation at least three. At a prime
+input p ≥ 7 this gives an exact Bernoulli criterion for quartic
+vanishing. Independent computations of both power sums and the
+Bernoulli numerator agreed for all 165 primes from 7 through 997.
+The Bernoulli numerator residues modulo p² are 177457848 at p = 16843
+and 2855120268731 at p = 2124679. Both are nonzero multiples of p.
+The first was also checked by constructing the exact Bernoulli number.
+
 For a semiprime n = 6263q with q > 6263 prime, the condition at 6263
 forces q ≡ 3289 mod 6262 in the numerical screen. At q the checked
 Bernoulli condition requires divisibility of the numerator of B_6260.

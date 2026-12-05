@@ -186,7 +186,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 - **A284760 R2.H2.R1.H1 — rule out simultaneous local vanishing.** Started: 2026-12-05 15:09 UTC. Box ends: 2026-12-06 15:09 UTC. The reduction and analytic child passed the stock checker. Lean checks the converse to the local tests and their squarefree specialization. The unbounded child still needs a proof for odd numbers with no aligned proper divisor. [Lean](problems/a284760/QuarticPairing.lean) · [Screen](CANDIDATES.md#bernoulli-cofactor-screen-for-a284760).
 
-- Offline action: Refine Faulhaber’s fixed-exponent square criterion to a cube criterion for even k ≥ 4. Use the vanishing of B_(k−1) to connect the prime-input quartic test to square divisibility of the Bernoulli numerator.
+- Offline action: Prepare a stock-checked split of the unbounded leaf into prime and composite inputs. For the prime child, use the checked equivalence with square divisibility of the numerator of B_(p−3).
 - Offline inputs: `problems/a284760/QuarticPairing.lean`, `reductions/oeis-a284760.R2.H2.R1.H1.R1.lean`, `CANDIDATES.md`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first action whose declared files are present. If none are ready, it reports missing inputs for the first action. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.
