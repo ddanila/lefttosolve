@@ -675,6 +675,13 @@ the 3710–3907 range. It raises the odd composite exclusion to
 with m prime factors counted with multiplicity must be at least
 3911^m. Generate its prerequisite with
 `python3 problems/a284760/generate_prime_range.py 3710 3907 OUTPUT --batch-size 1`.
+[PrimeBatch4099.lean](problems/a284760/PrimeBatch4099.lean) adds
+the 3908–4099 range. It excludes odd composites below 4111² = 16,900,321
+and inputs with at least three prime factors counted with multiplicity
+below 4111³ = 69,477,219,631. In general, an odd quartic-zero input
+with m prime factors counted with multiplicity must be at least 4111^m.
+Generate its prerequisite with
+`python3 problems/a284760/generate_prime_range.py 3908 4099 OUTPUT --batch-size 1`.
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with
