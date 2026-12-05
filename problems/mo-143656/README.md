@@ -6138,3 +6138,32 @@ three otherwise. With at most two heavy cores, reserve
 both if necessary; two three-port cores can always be
 left unreserved. In each case the unreserved excess
 \(\sum_u\max(0,m_u-2)\) is at most two.
+
+The same criterion covers exactly five heavy cores. If at least
+four of them have four or more marked ports, reserve four and
+leave the core of smallest marked count. That count is at most
+four because there are only 24 marked ports. The stronger
+four-core check allows every reserved type of size at least four.
+It verified 149,718,929 configurations after using symmetry.
+The first profile in the sorted four-core list can be taken
+to be the least member of its orbit: otherwise a relabeling
+would make the whole list lexicographically smaller. The
+relabellings used are coordinate permutations, clique swaps,
+and flips in exactly two coordinates within either clique.
+Each preserves the outside triples and the covering criterion.
+
+If exactly three heavy cores have four or more marked ports,
+reserve those three and leave the two three-port cores. If
+at most two heavy cores have four or more marked ports,
+search for a three-core reservation that includes all of
+them. The checker orders the larger profiles first, then
+the three-port profiles, respecting the two-port capacity
+of each label. It stops exploring a partial list as soon
+as it contains a valid three-core reservation including
+all the larger profiles. Such a reservation would work in
+every five-core extension of that list: the two leftover
+profiles would both have three ports. The exhaustive
+search reached no five-core list with all eligible
+reservations failing, for zero, one, or two larger profiles.
+Thus the unreserved excess bound applies in every case
+with five heavy cores.

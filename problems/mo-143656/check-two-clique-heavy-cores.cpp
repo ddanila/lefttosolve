@@ -1,5 +1,6 @@
 // Marked-only reservations for the two disjoint outside four-cliques.
 // Build with c++ -std=c++17 -O2 check-two-clique-heavy-cores.cpp.
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <iostream>
@@ -43,15 +44,94 @@ bool extend(const Mask* core, unsigned remaining, Mask used_first, Mask used_sec
     return false;
 }
 
-bool verify(const std::vector<Forbidden>& candidates, const Mask* cores, unsigned size) {
+bool has_reservation(const std::vector<Forbidden>& candidates, const Mask* cores, unsigned size) {
     for (const auto& pair : candidates)
         if (extend(cores, size, pair[0], pair[1]))
             return true;
+    return false;
+}
+
+bool verify(const std::vector<Forbidden>& candidates, const Mask* cores, unsigned size) {
+    if (has_reservation(candidates, cores, size))
+        return true;
     std::cerr << "No marked reservation for profiles";
     for (unsigned i = 0; i < size; ++i)
         std::cerr << ' ' << cores[i];
     std::cerr << '\n';
     return false;
+}
+
+// Permute layers, swap the four-cliques, and flip two layer bits
+// within either clique. All these operations preserve the triples.
+bool orbit_minimum(Mask profile) {
+    constexpr std::array<unsigned, 4> flips = {0, 3, 5, 6};
+    std::array<unsigned, 3> coordinates = {0, 1, 2};
+    do {
+        for (unsigned left : flips) {
+            for (unsigned right : flips) {
+                for (unsigned swap = 0; swap < 2; ++swap) {
+                    Mask image = 0;
+                    for (unsigned d = 0; d < 3; ++d) {
+                        for (unsigned label = 0; label < 4; ++label) {
+                            if (!(profile & (Mask{1} << (4*d + label))))
+                                continue;
+                            unsigned side = label/2;
+                            unsigned flip = ((side ? right : left) >> d) & 1;
+                            unsigned mapped = 2*(side ^ swap) + ((label%2) ^ flip);
+                            image |= Mask{1} << (4*coordinates[d] + mapped);
+                        }
+                    }
+                    if (image < profile)
+                        return false;
+                }
+            }
+        }
+    } while (std::next_permutation(coordinates.begin(), coordinates.end()));
+    return true;
+}
+
+bool check_five(const std::vector<Forbidden>& candidates,
+                const std::vector<Mask>& three_ports, const std::vector<Mask>& four_or_more,
+                unsigned larger_cores) {
+    std::array<Mask, 5> chosen{};
+    std::uint64_t nodes = 0;
+    auto visit = [&](auto&& recurse, unsigned depth, std::size_t start, Mask once, Mask twice) -> bool {
+        ++nodes;
+        if (depth == chosen.size()) {
+            std::cerr << "No three-core reservation for five profiles";
+            for (Mask profile : chosen)
+                std::cerr << ' ' << profile;
+            std::cerr << '\n';
+            return false;
+        }
+        const auto& types = depth < larger_cores ? four_or_more : three_ports;
+        for (std::size_t i = start; i < types.size(); ++i) {
+            Mask profile = types[i];
+            if (profile & twice)
+                continue;
+            bool reserved = false;
+            for (unsigned a = 0; a < depth && !reserved; ++a) {
+                for (unsigned b = a + 1; b < depth && !reserved; ++b) {
+                    unsigned larger = (a < larger_cores) + (b < larger_cores) + (depth < larger_cores);
+                    if (larger != larger_cores)
+                        continue;
+                    const Mask cores[] = {chosen[a], chosen[b], profile};
+                    reserved = has_reservation(candidates, cores, 3);
+                }
+            }
+            if (reserved)
+                continue;
+            chosen[depth] = profile;
+            std::size_t next = depth + 1 == larger_cores ? 0 : i;
+            if (!recurse(recurse, depth + 1, next, once | profile, twice | (once & profile)))
+                return false;
+        }
+        return true;
+    };
+    if (!visit(visit, 0, 0, 0, 0))
+        return false;
+    std::cout << "Five cores with " << larger_cores << " larger types: " << nodes << " search nodes\n";
+    return true;
 }
 
 int main() {
@@ -63,7 +143,7 @@ int main() {
                     if (b != d)
                         candidates.push_back({forbidden(a, b), forbidden(c, d)});
 
-    std::vector<Mask> heavy, four_or_more, five_or_more;
+    std::vector<Mask> heavy, three_ports, four_or_more;
     for (Mask profile = 1; profile < (Mask{1} << 12); ++profile) {
         if (count(profile) < 3 || count(profile & 15) > 2
                 || count((profile >> 4) & 15) > 2 || count(profile >> 8) > 2)
@@ -71,8 +151,8 @@ int main() {
         heavy.push_back(profile);
         if (count(profile) >= 4)
             four_or_more.push_back(profile);
-        if (count(profile) >= 5)
-            five_or_more.push_back(profile);
+        else
+            three_ports.push_back(profile);
     }
 
     std::uint64_t pairs = 0, triples = 0;
@@ -102,16 +182,18 @@ int main() {
         }
     }
     std::uint64_t quadruples = 0;
-    for (std::size_t i = 0; i < five_or_more.size(); ++i) {
-        for (std::size_t j = i; j < five_or_more.size(); ++j) {
-            Mask a = five_or_more[i], b = five_or_more[j];
-            for (std::size_t k = j; k < five_or_more.size(); ++k) {
-                Mask c = five_or_more[k];
+    for (std::size_t i = 0; i < four_or_more.size(); ++i) {
+        if (!orbit_minimum(four_or_more[i]))
+            continue;
+        for (std::size_t j = i; j < four_or_more.size(); ++j) {
+            Mask a = four_or_more[i], b = four_or_more[j];
+            for (std::size_t k = j; k < four_or_more.size(); ++k) {
+                Mask c = four_or_more[k];
                 if (a & b & c)
                     continue;
                 Mask saturated = (a & b) | (a & c) | (b & c);
-                for (std::size_t l = k; l < five_or_more.size(); ++l) {
-                    Mask d = five_or_more[l];
+                for (std::size_t l = k; l < four_or_more.size(); ++l) {
+                    Mask d = four_or_more[l];
                     if (d & saturated)
                         continue;
                     const Mask cores[] = {a, b, c, d};
@@ -123,5 +205,8 @@ int main() {
         }
     }
     std::cout << heavy.size() << " single profiles, " << pairs << " pairs, "
-              << triples << " triples, " << quadruples << " quadruples\n";
+              << triples << " triples, " << quadruples << " symmetry-reduced quadruples\n";
+    for (unsigned larger = 0; larger <= 2; ++larger)
+        if (!check_five(candidates, three_ports, four_or_more, larger))
+            return 1;
 }
