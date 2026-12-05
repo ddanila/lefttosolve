@@ -132,3 +132,34 @@ colors. Color 4 is now unused. A singleton exchange recolors
 `1, 0, 4, 3, 2, 5`. The two-step repair illustrates why a general
 argument using maximum deficiency would have to account for
 moves at equal deficiency.
+
+## Complete four-label repair screen
+
+For each layer, the outside triples have label counts `(3,3,4)`
+on labels 1, 2, and 3. Slice by the first coordinate and choose
+three, three, and four distinct cells of the 3-by-3 grid,
+respectively. Sorting the first two slices leaves 4,116 completions.
+Permuting layers and swapping labels 1 and 2 independently in each
+layer leaves 211 types. The full labeled count is 8,190 because
+42 completions are fixed by the first-layer swap.
+
+Enumerate outside six-colorings up to color renaming and compute
+all two-color component exchanges. Run reverse breadth-first
+search from the Hall-feasible colorings, moving only to a coloring
+of at least the current deficiency. All 42,793 outside colorings
+across the 211 types are reached, with maximum shortest
+nonincreasing repair length three. All outside colorings of
+40 sampled five-label completions also pass, with the same maximum
+length. The first three completed six-label samples also pass,
+covering 459,502 outside colorings. For the samples, independently shuffle the outside degree
+stubs in each layer with seed 143656 and skip repeated triples and
+duplicate completions.
+
+The outside graphs of the 211 four-label types have degeneracy
+four, five, and six in 93, 111, and seven cases, respectively.
+For instance `111, 122, 133, 212, 221, 233, 313, 323, 331, 332`
+have outside degrees `6, 6, 7, 6, 6, 7, 7, 7, 7, 7`. This rules
+out a uniform appeal to the theorem that all six-colorings of a
+5-degenerate graph are Kempe equivalent. The theorem would also
+require an extendable coloring to be established independently.
+[Las Vergnas and Meyniel theorem as stated by Bonamy et al.](https://arxiv.org/abs/2112.02313)
