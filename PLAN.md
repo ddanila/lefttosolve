@@ -176,7 +176,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-- Offline action: Screen MO 157178 using the pinned statement and the Casimir proof. Check whether the mixed commutator derivative needed for adjoint irreducibility follows from existing Mathlib manifold chain rules. Local integral-curve existence and uniqueness cover the discrete-kernel reduction.
+- Offline action: Screen MO 157178 using the pinned statement and the Casimir proof. Check whether the exact adjoint can be packaged as a smooth finite-dimensional representation using derivatives in the identity chart. The coordinate commutator formula and orthonormal Casimir expansion are recorded.
 - Offline inputs: `problems/mo-157178/sources/statement.lean`, `problems/mo-157178/README.md`, `CANDIDATES.md`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first runnable action. If none are runnable, it reports missing inputs for the first action.

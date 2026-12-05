@@ -148,6 +148,42 @@ representation, again contradicting discreteness of the kernel.
 This proves adjoint irreducibility without constructing closed
 subgroups from Lie ideals.
 
+## Coordinate formula for the commutator derivative and Casimir
+
+One can calculate A without a separate identification of the tangent
+Lie bracket. Use identity-centered chart coordinates, with local
+multiplication M(a,b) and inversion j(a). Then M(a,0)=a and M(0,b)=b,
+and dj(0)=−id by differentiating M(a,j(a))=0. Let
+B(X,Y) = d²M(0,0)((X,0),(0,Y)). The pure second derivatives of M
+vanish along the two coordinate axes, and symmetry gives the other
+mixed derivative by swapping arguments.
+
+The local conjugation map is C(a,b)=M(M(a,b),j(a)). At b=0 its
+derivative in b is
+`D₁M(a,j(a)) ∘ D₂M(a,0)`.
+Both factors are the identity at a=0. Differentiating the first factor
+in direction X and applying it to Y gives −B(Y,X): its only
+contributing direction in the second variable of M is dj(0)X=−X.
+Differentiating the second factor gives B(X,Y). Hence the exact
+adjoint derivative is A_X Y = B(X,Y)−B(Y,X). The existing
+`ContDiffAt.isSymmSndFDerivAt` supplies the needed second-derivative
+symmetry on the coordinate product. The formulas use only ordinary
+Fréchet derivatives after moving to the identity chart.
+
+For the Casimir, the adjoint homomorphism rule and differentiating
+conjugation give `Ad_g A_X Ad_g⁻¹ = A_(Ad_g X)`. The invariant
+bilinear form gives skew symmetry of A_X by differentiating
+`⟨Ad_g u, Ad_g v⟩ = ⟨u,v⟩` at the identity. Consequently
+`T = Σᵢ A_(eᵢ)^2` is symmetric. It is basis-independent: for another
+orthonormal basis f_i, write f_i=Σ_j q_{ji}e_j and expand the square.
+The coefficient of A_(e_j) A_(e_k) is Σ_i q_{ji}q_{ki}, which is
+1 if j=k and 0 otherwise. No commutation of the operators is needed
+for this expansion. Since Ad_g sends an orthonormal basis to an
+orthonormal basis, the covariance formula gives Ad_g T Ad_g⁻¹=T.
+Every eigenspace is now invariant, and the real spectral theorem
+and irreducibility make T a scalar. Pinned Mathlib supplies
+`LinearMap.IsSymmetric.eigenvectorBasis` for the spectral step.
+
 ## Pinned library audit
 
 Mathlib at `0df444a360eaa60ab8c11dca51a86af692955474` provides the
