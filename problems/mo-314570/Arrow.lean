@@ -493,4 +493,205 @@ theorem oneArrowModule_projective_resolution (M : ModuleCat.{v} (OneArrow k)) :
 
 end Resolution
 
+section StandardModules
+
+open CategoryTheory
+
+variable (k : Type u) [Field k]
+
+abbrev arrowTargetSimple : ModuleCat.{u} (OneArrow k) := zeroSource k k
+
+abbrev arrowIdentity : ModuleCat.{u} (OneArrow k) :=
+  arrowModule (LinearMap.id : k →ₗ[k] k)
+
+abbrev arrowSourceSimple : ModuleCat.{u} (OneArrow k) :=
+  arrowModule (0 : k →ₗ[k] PUnit.{u+1})
+
+def targetToIdentity : arrowTargetSimple k ⟶ arrowIdentity k :=
+  arrowModuleHom _ _ 0 LinearMap.id (by simp)
+
+def identityToSource : arrowIdentity k ⟶ arrowSourceSimple k :=
+  arrowModuleHom _ _ LinearMap.id 0 (by simp)
+
+theorem targetToIdentity_ne_zero : targetToIdentity k ≠ 0 := by
+  intro h
+  have he := ((arrowModuleHom_eq_zero_iff _ _ _).mp h).2
+  exact one_ne_zero (LinearMap.congr_fun he (1 : k))
+
+theorem identityToSource_ne_zero : identityToSource k ≠ 0 := by
+  intro h
+  have he := ((arrowModuleHom_eq_zero_iff _ _ _).mp h).1
+  exact one_ne_zero (LinearMap.congr_fun he (1 : k))
+
+theorem targetToSource_eq_zero (g : arrowTargetSimple k ⟶ arrowSourceSimple k) : g = 0 := by
+  obtain ⟨s, t, h, rfl⟩ := arrowModuleHom_exists g
+  exact (arrowModuleHom_eq_zero_iff s t h).mpr ⟨Subsingleton.elim _ _, Subsingleton.elim _ _⟩
+
+theorem sourceToTarget_eq_zero (g : arrowSourceSimple k ⟶ arrowTargetSimple k) : g = 0 := by
+  obtain ⟨s, t, h, rfl⟩ := arrowModuleHom_exists g
+  exact (arrowModuleHom_eq_zero_iff s t h).mpr ⟨Subsingleton.elim _ _, Subsingleton.elim _ _⟩
+
+theorem identityToTarget_eq_zero (g : arrowIdentity k ⟶ arrowTargetSimple k) : g = 0 := by
+  obtain ⟨s, t, h, rfl⟩ := arrowModuleHom_exists g
+  refine (arrowModuleHom_eq_zero_iff s t h).mpr ⟨Subsingleton.elim _ _, ?_⟩
+  apply LinearMap.ext
+  exact h
+
+theorem sourceToIdentity_eq_zero (g : arrowSourceSimple k ⟶ arrowIdentity k) : g = 0 := by
+  obtain ⟨s, t, h, rfl⟩ := arrowModuleHom_exists g
+  refine (arrowModuleHom_eq_zero_iff s t h).mpr ⟨?_, Subsingleton.elim _ _⟩
+  apply LinearMap.ext
+  intro x
+  have ht : t = 0 := Subsingleton.elim _ _
+  simpa [ht] using (h x).symm
+
+def arrowSimpleSequence : ShortComplex (ModuleCat (OneArrow k)) :=
+  ShortComplex.mk (targetToIdentity k) (identityToSource k) (targetToSource_eq_zero k _)
+
+theorem arrowSimpleSequence_shortExact : (arrowSimpleSequence k).ShortExact := by
+  refine ShortComplex.ShortExact.mk' ?_ ?_ ?_
+  · apply (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact (arrowSimpleSequence k)).mpr
+    intro x
+    change (0, x.2) = (0, 0) ↔ ∃ z : k × PUnit.{u+1}, (z.1, 0) = x
+    constructor
+    · intro he
+      exact ⟨(x.1, PUnit.unit), Prod.ext rfl (congrArg Prod.snd he).symm⟩
+    · rintro ⟨z, rfl⟩
+      rfl
+  · apply (ModuleCat.mono_iff_injective _).mpr
+    intro x y he
+    change (x.1, (0 : k)) = (y.1, 0) at he
+    have hxy : (x.1 : k) = y.1 := congrArg (fun z : k × k => z.1) he
+    exact Prod.ext hxy (Subsingleton.elim _ _)
+  · apply (ModuleCat.epi_iff_surjective _).mpr
+    intro x
+    refine ⟨(0, x.2), ?_⟩
+    change ((0 : PUnit.{u+1}), x.2) = x
+    exact Prod.ext (Subsingleton.elim _ _) rfl
+
+theorem arrowTargetSimple_projective : Projective (arrowTargetSimple k) :=
+  arrowModule_projective_of_injective _ (fun _ _ _ => Subsingleton.elim _ _)
+
+theorem arrowIdentity_projective : Projective (arrowIdentity k) :=
+  arrowModule_projective_of_injective _ Function.injective_id
+
+theorem targetToIdentity_factor (g : arrowTargetSimple k ⟶ arrowIdentity k) :
+    ∃ h : arrowIdentity k ⟶ arrowIdentity k, targetToIdentity k ≫ h = g := by
+  obtain ⟨s, t, hs, rfl⟩ := arrowModuleHom_exists g
+  have hzero : s = 0 := Subsingleton.elim _ _
+  subst s
+  refine ⟨arrowModuleHom _ _ t t (by simp), ?_⟩
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  change (t x.1, t 0) = (t x.1, 0)
+  rw [map_zero]
+
+open Abelian in
+theorem arrowSimple_extClass_ne_zero :
+    (arrowSimpleSequence_shortExact k).extClass ≠ 0 := by
+  intro hz
+  let S := arrowSimpleSequence k
+  let hs := arrowSimpleSequence_shortExact k
+  have he : hs.extClass.comp (Ext.mk₀ (𝟙 S.X₁)) (add_zero 1) = 0 := by
+    change (arrowSimpleSequence_shortExact k).extClass.comp _ _ = 0
+    rw [hz, Ext.zero_comp]
+  obtain ⟨e, heq⟩ := Ext.contravariant_sequence_exact₁ hs S.X₁
+    (Ext.mk₀ (𝟙 S.X₁)) (add_zero 1) he
+  let g := Ext.addEquiv₀ e
+  have hg : g = 0 := identityToTarget_eq_zero k g
+  have hE : e = 0 := by
+    apply Ext.addEquiv₀.injective
+    rw [map_zero]
+    exact hg
+  rw [hE, Ext.comp_zero] at heq
+  have hid : 𝟙 S.X₁ = 0 := Ext.mk₀_bijective _ _ |>.1 (by simpa using heq.symm)
+  apply targetToIdentity_ne_zero k
+  change S.f = 0
+  rw [← Category.id_comp S.f, hid]
+  simp
+
+open Abelian in
+theorem arrowSource_ext_one_from_target
+    (Y : ModuleCat.{u} (OneArrow k)) (x : Ext (arrowSourceSimple k) Y 1) :
+    ∃ g : arrowTargetSimple k ⟶ Y,
+      (arrowSimpleSequence_shortExact k).extClass.comp (Ext.mk₀ g) (add_zero 1) = x := by
+  let S := arrowSimpleSequence k
+  let hs : S.ShortExact := arrowSimpleSequence_shortExact k
+  change ∃ g : S.X₁ ⟶ Y, hs.extClass.comp (Ext.mk₀ g) (add_zero 1) = x
+  have : Projective S.X₂ := arrowIdentity_projective k
+  have he : (Ext.mk₀ S.g).comp (show Ext S.X₃ Y 1 from x) (zero_add 1) = 0 :=
+    Ext.eq_zero_of_projective _
+  obtain ⟨e, heq⟩ := Ext.contravariant_sequence_exact₃ (S := S) hs Y
+    (show Ext S.X₃ Y 1 from x) he (n₀ := 0) (add_zero 1)
+  refine ⟨Ext.addEquiv₀ e, ?_⟩
+  rw [Ext.mk₀_addEquiv₀_apply]
+  exact heq
+
+open Abelian in
+theorem arrowSource_ext_one_self_zero (x : Ext (arrowSourceSimple k) (arrowSourceSimple k) 1) :
+    x = 0 := by
+  obtain ⟨g, hg⟩ := arrowSource_ext_one_from_target k _ x
+  erw [targetToSource_eq_zero k g, Ext.mk₀_zero, Ext.comp_zero] at hg
+  exact hg.symm
+
+open Abelian in
+theorem arrowSource_ext_one_identity_zero (x : Ext (arrowSourceSimple k) (arrowIdentity k) 1) :
+    x = 0 := by
+  obtain ⟨g, hg⟩ := arrowSource_ext_one_from_target k _ x
+  obtain ⟨h, rfl⟩ := targetToIdentity_factor k g
+  have he := (arrowSimpleSequence_shortExact k).extClass_comp
+  change (arrowSimpleSequence_shortExact k).extClass.comp (Ext.mk₀ (targetToIdentity k)) _ = 0 at he
+  erw [← Ext.mk₀_comp_mk₀, ← Ext.comp_assoc_of_second_deg_zero, he, Ext.zero_comp] at hg
+  exact hg.symm
+
+open Abelian in
+/-- The extension from the source simple to the target simple is
+parametrized by endomorphisms of the target simple. -/
+noncomputable def arrowSource_target_ext_one_equiv :
+    (arrowTargetSimple k ⟶ arrowTargetSimple k) ≃+
+      Ext (arrowSourceSimple k) (arrowTargetSimple k) 1 := by
+  let S := arrowSimpleSequence k
+  let hs : S.ShortExact := arrowSimpleSequence_shortExact k
+  let F : (S.X₁ ⟶ S.X₁) →+ Ext S.X₃ S.X₁ 1 :=
+    (hs.extClass.precomp S.X₁ (add_zero 1)).comp Ext.addEquiv₀.symm.toAddMonoidHom
+  have hF (g : S.X₁ ⟶ S.X₁) : F g = hs.extClass.comp (Ext.mk₀ g) (add_zero 1) := rfl
+  change (S.X₁ ⟶ S.X₁) ≃+ Ext S.X₃ S.X₁ 1
+  apply AddEquiv.ofBijective F
+  constructor
+  · intro g g' he
+    have hz : F (g - g') = 0 := by rw [map_sub, he, sub_self]
+    rw [hF] at hz
+    obtain ⟨e, heq⟩ := Ext.contravariant_sequence_exact₁ hs S.X₁
+      (Ext.mk₀ (g - g')) (add_zero 1) hz
+    have hzero : (Ext.addEquiv₀ e : S.X₂ ⟶ S.X₁) = 0 :=
+      identityToTarget_eq_zero k (Ext.addEquiv₀ e)
+    have hE : e = 0 := by
+      apply Ext.addEquiv₀.injective
+      rw [map_zero]
+      exact hzero
+    rw [hE, Ext.comp_zero] at heq
+    apply sub_eq_zero.mp
+    apply (Ext.mk₀_bijective S.X₁ S.X₁).1
+    rw [Ext.mk₀_zero]
+    exact heq.symm
+  · intro x
+    obtain ⟨g, hg⟩ := arrowSource_ext_one_from_target k _ x
+    exact ⟨g, (hF g).trans hg⟩
+
+open Abelian in
+theorem oneArrowExt_ge_two_eq_zero (M Y : ModuleCat.{u} (OneArrow k)) (n : ℕ)
+    (x : Ext M Y (n + 2)) : x = 0 := by
+  obtain ⟨P₀, P₁, i, p, hz, h₀, h₁, hs⟩ := oneArrowModule_projective_resolution M
+  let S := ShortComplex.mk i p hz
+  have hS : S.ShortExact := hs
+  have : Projective S.X₂ := h₀
+  have : Projective S.X₁ := h₁
+  have he : (Ext.mk₀ S.g).comp x (zero_add (n + 2)) = 0 := Ext.eq_zero_of_projective _
+  obtain ⟨y, hy⟩ := Ext.contravariant_sequence_exact₃ hS Y x he (n₀ := n + 1) (by omega)
+  rw [Ext.eq_zero_of_projective y, Ext.comp_zero] at hy
+  exact hy.symm
+
+end StandardModules
+
 end MO314570

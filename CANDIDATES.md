@@ -435,7 +435,12 @@ coordinate maps through a surjective square and correct the target
 lift on the source's image using a linear left inverse. The resulting
 square still lifts the original morphism. The checked short exact
 sequence therefore gives a length-one projective resolution of
-every module over the one-arrow algebra.
+every module over the one-arrow algebra. Lean now checks the
+four off-diagonal Hom vanishings, the two nonzero Hom arrows,
+and the nonsplit extension `0→S₂→P₁→S₁→0`. It identifies
+`Ext¹(S₁,S₂)` with `End(S₂)` additively, checks the other
+Ext¹ vanishings using projectivity and the exact sequence, and
+proves that every Ext group of degree at least two vanishes.
 
 ## Dropped leads
 
