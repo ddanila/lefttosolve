@@ -1,4 +1,4 @@
-import Mathlib
+import OMAStatements.S_mo_323927
 
 /-!
 The bracket and derivation-based action are adapted from @Aryan-Poonacha, PR #175633.
@@ -485,5 +485,237 @@ private theorem degreeH_of_translate (p : V) (hp : translateH p = p) :
       degreeOf_rename_of_injective e.injective] at hd
   exact hd
 
+private theorem ordered_expansion (z : U) :
+    z = ∑ d ∈ (evaluateAtOne z).support, coeff d (evaluateAtOne z) • ordered d := by
+  apply evaluateAtOne_injective
+  let p := evaluateAtOne z
+  change p = evaluateAtOne (∑ d ∈ p.support, coeff d p • ordered d)
+  rw [map_sum]
+  conv_lhs => rw [p.as_sum]
+  apply Finset.sum_congr rfl
+  intro d hd
+  rw [map_smul]
+  change monomial d (coeff d p) = coeff d p • rho (ordered d) 1
+  rw [ordered_monomial, smul_monomial, smul_eq_mul, mul_one]
+
+private theorem h_exponent_zero (z : U) (hz : Commute (us 3) z)
+    (d : Fin 6 →₀ ℕ) (hd : d ∈ (evaluateAtOne z).support) : d 5 = 0 := by
+  have he := degreeH_of_translate _ (translate_of_commute z hz)
+  rw [degreeOf_eq_sup] at he
+  exact Nat.eq_zero_of_le_zero ((Finset.le_sup (f := fun d : Fin 6 →₀ ℕ => d 5) hd).trans_eq he)
+
+private theorem ordered_on_preceding (d : Fin 6 →₀ ℕ) (hd : d 5 = 0) :
+    rho (ordered d) (X 2) =
+      X 2 * evaluateAtOne (ordered d) + X 3 * pderiv 4 (evaluateAtOne (ordered d)) := by
+  have he : evaluateAtOne (ordered d) =
+      X 0 ^ d 0 * (X 1 ^ d 1 * (X 2 ^ d 2 * (X 3 ^ d 3 * (X 4 ^ d 4 * X 5 ^ d 5)))) :=
+    ordered_evaluation _ _ _ _ _ _
+  rw [he]
+  simp only [ordered, hd, pow_zero, mul_one, mul_us_pow]
+  cases h : d 4 with
+  | zero =>
+    simp [Derivation.leibniz, Derivation.leibniz_pow, Fin.ext_iff]
+    ring
+  | succ n =>
+    rw [x_on_preceding]
+    simp [Derivation.leibniz, Derivation.leibniz_pow, Fin.ext_iff, Nat.cast_succ]
+    ring
+
+private theorem on_preceding (z : U) (hz : Commute (us 3) z) :
+    rho z (X 2) = X 2 * evaluateAtOne z + X 3 * pderiv 4 (evaluateAtOne z) := by
+  rw [ordered_expansion z]
+  simp only [map_sum, map_smul, Derivation.map_smul, LinearMap.sum_apply,
+    LinearMap.smul_apply, mul_sum, ← Finset.sum_add_distrib, mul_smul_comm, ← smul_add]
+  exact Finset.sum_congr rfl (fun d hd =>
+    congrArg (fun v : V => coeff d (evaluateAtOne z) • v)
+      (ordered_on_preceding d (h_exponent_zero z hz d hd)))
+
+private theorem x_deriv_zero (z : U) (hz : Commute (us 3) z) (hw : Commute (us 2) z) :
+    pderiv 4 (evaluateAtOne z) = 0 := by
+  have h := congrArg (fun t : U => rho t 1) hw.eq
+  simp only [map_mul, Module.End.mul_apply, rho_v] at h
+  change X 2 * evaluateAtOne z = rho z (X 2 * 1) at h
+  rw [mul_one, on_preceding z hz] at h
+  exact (mul_eq_zero.mp (add_left_cancel (h.symm.trans (add_zero _).symm))).resolve_left (X_ne_zero 3)
+
+private theorem x_exponent_zero (z : U) (hz : Commute (us 3) z) (hw : Commute (us 2) z)
+    (d : Fin 6 →₀ ℕ) (hd : d ∈ (evaluateAtOne z).support) : d 4 = 0 := by
+  by_contra hn
+  let e := d - Finsupp.single (4 : Fin 6) 1
+  have he : e + Finsupp.single 4 1 = d :=
+    tsub_add_cancel_of_le (Finsupp.single_le_iff.mpr (Nat.one_le_iff_ne_zero.mpr hn))
+  have hc := congrArg (coeff e) (x_deriv_zero z hz hw)
+  rw [coeff_pderiv, coeff_zero, he] at hc
+  exact ((mul_ne_zero (mem_support_iff.mp hd)) (by exact_mod_cast Nat.succ_ne_zero (e 4))) hc
+
+private theorem base_of_commutes (z : U) (hz : Commute (us 3) z) (hw : Commute (us 2) z) :
+    z ∈ base := by
+  rw [ordered_expansion z]
+  apply base.sum_mem
+  intro d hd
+  apply base.smul_mem
+  simp only [ordered, h_exponent_zero z hz d hd, x_exponent_zero z hz hw d hd, pow_zero, mul_one]
+  exact base.mul_mem (base.pow_mem (vmem 0) _) (base.mul_mem (base.pow_mem (vmem 1) _)
+    (base.mul_mem (base.pow_mem (vmem 2) _) (base.pow_mem (vmem 3) _)))
+
+private theorem trace_ad (x : L) : LinearMap.trace ℂ L (LieAlgebra.ad ℂ L x) = 87*x 0 := by
+  rw [LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ (Fin 6))]
+  simp [Matrix.trace, Fin.sum_univ_succ, LieAlgebra.ad_apply,
+    show (fun y : L => ⁅x,y⁆) = br x from rfl, br]
+  ring
+
+private theorem rho_base (z : U) (hz : z ∈ base) :
+    rho z = Algebra.lmul ℂ V (evaluateAtOne z) := by
+  obtain ⟨p, rfl⟩ := base_poly hz
+  have he : rho.comp poly = (Algebra.lmul ℂ V).comp (rename (Fin.castLE (by decide : 4 ≤ 6))) :=
+    MvPolynomial.algHom_ext (fun i => by simp [poly_X, rho_v])
+  have hh := DFunLike.congr_fun he p
+  change rho (poly p) = Algebra.lmul ℂ V _ at hh
+  have hp := congrArg (fun t : E => t 1) hh
+  change evaluateAtOne (poly p) = _ * 1 at hp
+  rw [mul_one] at hp
+  rw [hp]
+  exact hh
+
+private theorem eigen_conditions (z : U) (h : ∀ a : L,
+    UniversalEnvelopingAlgebra.ι ℂ a*z - z*UniversalEnvelopingAlgebra.ι ℂ a =
+      LinearMap.trace ℂ L (LieAlgebra.ad ℂ L a) • z) :
+    Commute (us 3) z ∧ Commute (us 2) z ∧
+      ht (evaluateAtOne z) = (87 : ℂ) • evaluateAtOne z ∧ shift (evaluateAtOne z) = 0 := by
+  have rel (i : Fin 6) : gen i*z - z*gen i = (87*basisVec i 0) • z := by
+    simpa only [gen, trace_ad] using h (basisVec i)
+  have hc (i : Fin 4) : Commute (us i) z := by
+    apply sub_eq_zero.mp
+    have hh := rel (vi i)
+    fin_cases i <;> simpa [vi, us, basisVec, Pi.single_apply, Fin.ext_iff] using hh
+  refine ⟨hc 3, hc 2, ?_, ?_⟩
+  · have hh := congrArg (fun t : U => rho t 1) (rel 0)
+    simp only [map_sub, map_mul, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
+      Module.End.mul_apply, rho_t, rho_base z (base_of_commutes z (hc 3) (hc 2))] at hh
+    simpa [basisVec, Algebra.lmul, mul_comm, add_sub_cancel_right] using hh
+  · have hh := congrArg (fun t : U => rho t 1) (rel 1)
+    simp only [map_sub, map_mul, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
+      Module.End.mul_apply, rho_n, rho_base z (base_of_commutes z (hc 3) (hc 2))] at hh
+    simpa [basisVec, Pi.single_apply, Fin.ext_iff, Algebra.lmul, mul_comm, add_sub_cancel_right] using hh
+
+private abbrev Exp := Fin 6 →₀ ℕ
+private def mon (a b c d : ℕ) : Exp := Finsupp.equivFunOnFinite.symm ![a,b,c,d,0,0]
+private theorem m0 (a b c d : ℕ) : mon a b c d 0 = a := rfl
+private theorem m1 (a b c d : ℕ) : mon a b c d 1 = b := rfl
+private theorem m2 (a b c d : ℕ) : mon a b c d 2 = c := rfl
+private theorem m3 (a b c d : ℕ) : mon a b c d 3 = d := rfl
+private theorem exp_eta (m : Exp) (h₄ : m 4 = 0) (h₅ : m 5 = 0) : mon (m 0) (m 1) (m 2) (m 3) = m := by
+  ext i; fin_cases i <;> first | rfl | exact h₄.symm | exact h₅.symm
+
+private theorem shift_formula (p : V) :
+    shift p = X 1*pderiv 0 p + X 2*pderiv 1 p + X 3*pderiv 2 p := by
+  have e : shift = (X 1 : V) • (pderiv 0 : Derivation ℂ V V) + (X 2 : V) • (pderiv 1 : Derivation ℂ V V) + (X 3 : V) • (pderiv 2 : Derivation ℂ V V) := by
+    apply derivation_ext
+    intro i
+    fin_cases i <;> simp [shift,nextV,Fin.ext_iff]
+  exact congrArg (fun d : Derivation ℂ V V => d p) e
+
+private theorem weight_formula (p : V) :
+    ht p = (20:ℂ) • (X 0*pderiv 0 p) + (21:ℂ) • (X 1*pderiv 1 p) +
+      (22:ℂ) • (X 2*pderiv 2 p) + (23:ℂ) • (X 3*pderiv 3 p) + X 4*pderiv 4 p := by
+  have e : ht = (20:ℂ) • ((X 0 : V) • (pderiv 0 : Derivation ℂ V V)) + (21:ℂ) • ((X 1 : V) • (pderiv 1 : Derivation ℂ V V)) +
+      (22:ℂ) • ((X 2 : V) • (pderiv 2 : Derivation ℂ V V)) + (23:ℂ) • ((X 3 : V) • (pderiv 3 : Derivation ℂ V V)) +
+      (X 4 : V) • (pderiv 4 : Derivation ℂ V V) := by
+    apply derivation_ext
+    intro i
+    fin_cases i <;> norm_num [ht,weight,Pi.single_apply,Fin.ext_iff]
+  exact congrArg (fun d : Derivation ℂ V V => d p) e
+
+private theorem euler_coeff (p : V) (m : Exp) (i : Fin 6) :
+    coeff m (X i*pderiv i p) = (m i:ℂ)*coeff m p := by
+  classical
+  induction p using MvPolynomial.induction_on' with
+  | add p q hp hq => simp only [map_add,mul_add,coeff_add,hp,hq]
+  | monomial d r =>
+    rw [X_mul_pderiv_monomial,coeff_smul]
+    by_cases h : d=m
+    · subst d; simp [nsmul_eq_mul]
+    · simp [coeff_monomial,h]
+
+private theorem possible (p : V) (he : ht p = (87:ℂ) • p) {m : Exp} (hc : coeff m p ≠ 0)
+    (h₄ : m 4 = 0) (h₅ : m 5 = 0) :
+    m = mon 0 1 3 0 ∨ m = mon 0 2 1 1 ∨ m = mon 1 0 2 1 ∨ m = mon 1 1 0 2 := by
+  have hh := congrArg (coeff m) he
+  rw [weight_formula] at hh
+  simp only [coeff_add,coeff_smul,euler_coeff,smul_eq_mul,h₄,Nat.cast_zero,zero_mul,add_zero] at hh
+  have wz : (20*(m 0:ℂ)+21*(m 1:ℂ)+22*(m 2:ℂ)+23*(m 3:ℂ)-87)*coeff m p=0 := by
+    linear_combination hh
+  have h := (mul_eq_zero.mp wz).resolve_right hc
+  have hn : 20*m 0 + 21*m 1 + 22*m 2 + 23*m 3 = 87 := by
+    exact_mod_cast sub_eq_zero.mp h
+  have ht : m 0+m 1+m 2+m 3=4 := by omega
+  have hm : (m 0=0 ∧ m 1=1 ∧ m 2=3 ∧ m 3=0) ∨ (m 0=0 ∧ m 1=2 ∧ m 2=1 ∧ m 3=1) ∨
+      (m 0=1 ∧ m 1=0 ∧ m 2=2 ∧ m 3=1) ∨ (m 0=1 ∧ m 1=1 ∧ m 2=0 ∧ m 3=2) := by omega
+  have exponentsEq (a b c d : ℕ) (h : m 0 = a ∧ m 1 = b ∧ m 2 = c ∧ m 3 = d) : m = mon a b c d :=
+    (exp_eta m h₄ h₅).symm.trans (by rw [h.1, h.2.1, h.2.2.1, h.2.2.2])
+  rcases hm with h|h|h|h
+  · exact Or.inl (exponentsEq _ _ _ _ h)
+  · exact Or.inr (Or.inl (exponentsEq _ _ _ _ h))
+  · exact Or.inr (Or.inr (Or.inl (exponentsEq _ _ _ _ h)))
+  · exact Or.inr (Or.inr (Or.inr (exponentsEq _ _ _ _ h)))
+
+private theorem tr0 (a b c d : ℕ) :
+    mon a b c d - Finsupp.single (1:Fin 6) 1 + Finsupp.single 0 1 =
+      mon (a+1) (b-1) c d := by
+  ext j
+  fin_cases j <;> simp only [Finsupp.add_apply,Finsupp.tsub_apply,Finsupp.single_apply] <;> norm_num [Fin.ext_iff] <;> rfl
+
+private theorem tr1 (a b c d : ℕ) :
+    mon a b c d - Finsupp.single (2:Fin 6) 1 + Finsupp.single 1 1 =
+      mon a (b+1) (c-1) d := by
+  ext j
+  fin_cases j <;> simp only [Finsupp.add_apply,Finsupp.tsub_apply,Finsupp.single_apply] <;> norm_num [Fin.ext_iff] <;> rfl
+
+private theorem tr2 (a b c d : ℕ) :
+    mon a b c d - Finsupp.single (3:Fin 6) 1 + Finsupp.single 2 1 =
+      mon a b (c+1) (d-1) := by
+  ext j
+  fin_cases j <;> simp only [Finsupp.add_apply,Finsupp.tsub_apply,Finsupp.single_apply] <;> norm_num [Fin.ext_iff] <;> rfl
+
+private theorem no_eigen (p : V) (he : ht p = (87:ℂ) • p) (hd : shift p = 0)
+    (hx : ∀ d ∈ p.support, d 4 = 0) (hh : ∀ d ∈ p.support, d 5 = 0) : p=0 := by
+  classical
+  have row (a b c d : ℕ) := congrArg (coeff (mon a b c d)) hd
+  simp only [shift_formula,coeff_add,coeff_X_mul',Finsupp.mem_support_iff,coeff_pderiv,
+    tr0,tr1,tr2,m0,m1,m2,m3,coeff_zero,Finsupp.tsub_apply,Finsupp.single_apply] at row
+  have h1 := row 0 0 4 0
+  have h2 := row 0 1 2 1
+  have h3 := row 0 2 0 2
+  have h4 := row 1 0 1 2
+  norm_num [Fin.ext_iff] at h1 h2 h3 h4
+  apply MvPolynomial.ext
+  intro m
+  rw [coeff_zero]
+  by_contra h
+  have hm := mem_support_iff.mpr h
+  rcases possible p he h (hx m hm) (hh m hm) with rfl|rfl|rfl|rfl <;> apply h
+  · exact h1
+  · linear_combination (2*h2-6*h1+h3-h4)/5
+  · linear_combination (h2-3*h1-2*h3+2*h4)/5
+  · linear_combination (4*h3-2*h2+6*h1+h4)/5
+
+
+
+private theorem finish_e (z : U) (h : ∀ a : L,
+    UniversalEnvelopingAlgebra.ι ℂ a*z - z*UniversalEnvelopingAlgebra.ι ℂ a =
+      LinearMap.trace ℂ L (LieAlgebra.ad ℂ L a) • z) : z = 0 := by
+  obtain ⟨h₃, h₂, he, hd⟩ := eigen_conditions z h
+  apply evaluateAtOne_injective
+  rw [map_zero]
+  exact no_eigen _ he hd (x_exponent_zero z h₃ h₂) (h_exponent_zero z h₃)
+
+
 end
 end MO323927.DirectModel
+
+open MO323927.DirectModel
+
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_323927.main) := by
+  intro h
+  obtain ⟨z, hz, he⟩ := h L
+  exact hz (finish_e z he)

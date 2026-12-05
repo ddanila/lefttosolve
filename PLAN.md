@@ -146,7 +146,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-**MO 323927 — Shorter adjoint-trace disproof.** Started: 2026-12-04 23:59 UTC. Box ends: 2026-12-05 03:00 UTC. Half-time answer: the last-generator commutator forces h-degree zero in the evaluated polynomial. Next transfer the zero-degree result to membership in the subalgebra generated without h and apply the preceding-variable test. [Notes](problems/mo-323927/README.md).
+**MO 323927 — Find a qualifying shorter adjoint-trace disproof.** Started: 2026-12-04 23:59 UTC. Box ends: 2026-12-05 03:00 UTC. Half-time answer: the stock checker accepted the complete six-variable disproof at 23,819 characters, above the 16,520 cutoff. Next test a shorter four-variable proof that combines the three coefficient-shift identities and reuses Mathlib’s tensor-algebra generation lemma. [Notes](problems/mo-323927/README.md).
 
 Use this form for the one problem in progress:
 
