@@ -19,8 +19,12 @@ def main():
     parser.add_argument('primes', type=int, nargs='+')
     parser.add_argument('--split', action='store_true',
                         help='emit separate data and replay modules in build order')
+    parser.add_argument('--product-window', type=int, default=0,
+                        help='maximum number of product digits to replay per module (requires --split)')
     options = parser.parse_args()
     degree, output, primes = options.degree, options.output, options.primes
+    if options.product_window < 0 or (options.product_window and not options.split):
+        parser.error('require a nonnegative product window and --split when using windows')
     if degree < 0 or len(primes) < 2 or len(set(primes)) != len(primes):
         parser.error('require a nonnegative degree and at least two distinct primes')
     if any(p <= degree + 1 or prime_factors(p) != [p] for p in primes):
@@ -107,13 +111,48 @@ theorem zeros : zeroDigitRows M base {degree} 1 (f * g / base) = List.range' 1 {
 
 #print axioms excluded
 """
+    def emit_product_windows():
+        emit('ProductData', [f'{name}FData', f'{name}GData'], """def productTail : ℕ := f * g / base
+theorem first : f * g % base % M = 1 := by decide +kernel
+""")
+        blocks = [(start, min(options.product_window, degree - start))
+                  for start in range(0, degree, options.product_window)]
+        names = []
+        for start, count in blocks:
+            suffix = f'ProductWindow{start}'
+            names.append(f'{name}{suffix}')
+            emit(suffix, [f'{name}ProductData'], f"""theorem zeros{start} :
+    zeroDigitRows M base {count} {start + 1} (productTail / base ^ {start}) =
+      List.range' {start + 1} {count} := by
+  rw [← zeroDigitRows_mod_pow]
+  decide +kernel
+""")
+        if not blocks:
+            emit('ProductCheck', [f'{name}ProductData'], """theorem zeros :
+    zeroDigitRows M base 0 1 (f * g / base) = List.range' 1 0 := rfl
+""")
+            return
+        start, count = blocks[-1]
+        proof = f'zeros{start}'
+        for start, size in reversed(blocks[:-1]):
+            proof = (f'zeroDigitRows_join_at M base {start} {size} {count} {start + size} '
+                     f'{size + count} 1 productTail rfl rfl zeros{start} ({proof})')
+            count += size
+        emit('ProductCheck', names, f"""theorem zeros :
+    zeroDigitRows M base {degree} 1 (f * g / base) = List.range' 1 {degree} :=
+  zeroDigitRows_at_zero M base {degree} productTail ({proof})
+""")
+
     if options.split:
         emit('Parameters', ['BatchBernoulliCertificate'], params)
         emit_data('f', f)
         emit_data('g', g)
         emit('FCheck', [f'{name}FData'], f_check)
         emit('GCheck', [f'{name}GData'], g_check)
-        emit('ProductCheck', [f'{name}FData', f'{name}GData'], product_check)
+        if options.product_window:
+            emit_product_windows()
+        else:
+            emit('ProductCheck', [f'{name}FData', f'{name}GData'], product_check)
         emit('', [f'{name}FCheck', f'{name}GCheck', f'{name}ProductCheck'], excluded)
     else:
         body = (params, data_def('f', f), data_def('g', g), f_check, g_check, product_check, excluded)

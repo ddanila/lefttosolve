@@ -541,16 +541,18 @@ that its surviving cube class is empty.
 checks a packed inverse modulo the product of several candidate primes.
 Reducing that identity modulo each prime recovers the corresponding
 Bernoulli coefficient. One coprimality check rules out numerator
-divisibility at every prime in the group. Six generated certificates checked twenty-seven prime cofactors
+divisibility at every prime in the group. Seven generated certificates checked fifty-one prime cofactors
 at degree 6260. [Factor6263Batch.lean](problems/a284760/Factor6263Batch.lean)
 checks that these are all remaining primes in the class before
-3,628,987 and advances the formal multiple-of-6263 cutoff to
-6263·3,628,987. The six- and twelve-prime certificates used separate
-data and replay modules, with every source below 512 KiB. Reproduce
-the certificates with
+4,818,767 and advances the formal multiple-of-6263 cutoff to
+6263·4,818,767. The larger certificates used separate data and
+replay modules, with every source below 512 KiB. The twenty-four-prime
+batch's whole product check exceeded the memory cap. All thirteen
+product windows of up to 512 digits passed separately, and Lean
+checked their combination. Reproduce the certificates with
 `generate_batch_bernoulli_certificate.py 6260 OUTPUT/MODULE.lean PRIME ...`,
-using the prime lists in the import comments and `--split` for batches
-of six or more. The proof audits used the three standard axioms.
+using the prime lists and options in the import comments. The proof
+audits used the three standard axioms.
 
 A segmented extension applied the same exact sieve to (10¹², 2·10¹²].
 It tested 11,900,242 primes in the required class, with no additional
@@ -696,6 +698,12 @@ compatible with 6263 and 156 passed the middle-index filters.
 None passed the cube test. A separate direct recurrence agreed
 at 147503, with one square survivor and no cube survivor.
 
+The 150,001–155,000 extension tested another 424 primes and
+32,322,299 exponent classes. Of 211 square survivors, 205 were
+compatible with 6263 and 162 passed the middle-index filters.
+None passed the cube test. A separate direct recurrence agreed
+at 152501, with one square survivor and no cube survivor.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -706,10 +714,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 150001. With the cofactor scan through 2·10¹², the numerical
+screen is 155003. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-150001² = 22,500,300,001. The numerical bound for multiples of 6263 is
-6263·150001² = 140,919,378,906,263.
+155003² = 24,025,930,009. The numerical bound for multiples of 6263 is
+6263·155003² = 150,474,399,646,367.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
