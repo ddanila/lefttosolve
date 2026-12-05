@@ -248,6 +248,14 @@ one million independently counted 21 prime cofactors and found none.
 The bound at the first prime already excludes the smaller possible
 cofactors.
 
+[Factor6263.lean](problems/a284760/Factor6263.lean) checks that the
+first admissible prime cofactor, 9551, gives residue 7,870,024
+modulo 9551². It proves that an odd composite divisible by 6263 and
+below 6263·47123 = 295,131,349 fails the quartic test. A composite
+cofactor in this range would have a prime divisor below the verified
+prime bound, so the proof also covers inputs with more than two prime
+factors.
+
 A segmented extension applied the same exact sieve to (10¹², 2·10¹²].
 It tested 11,900,242 primes in the required class, with no additional
 numerator divisor. FLINT trial division using the first million primes
@@ -285,6 +293,11 @@ exponent classes. Of 459 square-test survivors, 445 were compatible
 with 6263. None passed the cube test. A separate direct recurrence
 agreed on both survivor counts at 40009, 45007 and 49991.
 
+The 50,001–60,000 extension checked another 924 primes and 25,417,253
+exponent classes. Of 430 rows surviving modulo p², 414 were
+compatible with 6263. None passed the cube test. A direct recurrence
+matched the survivor counts at 50021, 55001 and 59981.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -295,10 +308,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 50021. With the cofactor scan through 2·10¹² these data rule
-out odd composite counterexamples below 50021² = 2,502,100,441. For
-inputs containing 6263 the numerical bound is 6263·50021² =
-15,670,655,061,983.
+screen is 60013. With the cofactor scan through 2·10¹² these data rule
+out odd composite counterexamples below 60013² = 3,601,560,169. For
+inputs containing 6263 the numerical bound is 6263·60013² =
+22,556,571,338,447.
 
 For a squared prime factor, Lean now verifies the exact test modulo
 p⁶ as a six-term binomial expansion in prime-length moments. For even
@@ -406,6 +419,25 @@ verifies a recurrence for the triangular powers and generator powers.
 check the entire 6263 square shortlist in one Lean process, with peak
 memory about 5.7 GiB. Balanced packing and digit extraction alone
 exceeded the memory limit at that prime.
+
+The prime-range generator now uses the verified recurrence by default.
+At p=4001 the complete seed check took about 25 seconds and 5.6 GiB,
+compared with 41 seconds and 8.9 GiB for direct powers. A direct
+recurrence check at p=10007 was killed on memory, so split certificates
+remain necessary for larger primes.
+[PrimeBatch1201.lean](problems/a284760/PrimeBatch1201.lean) certifies
+28 further primes. All ten square-test survivors among 15,385 rows
+failed the cube test. This excludes every odd composite below
+1213² = 1,471,369. Generate the prerequisite with
+`python3 problems/a284760/generate_prime_range.py 1010 1201 OUTPUT --batch-size 3`.
+
+[PrimeBatch1409.lean](problems/a284760/PrimeBatch1409.lean) adds 26
+further primes and raises the certified composite bound to
+1423² = 2,024,929. All seed checks passed separately. The generator
+also checks the coverage in 32-number intervals after the single
+coverage check exceeded memory at this range. Generate the
+prerequisite with
+`python3 problems/a284760/generate_prime_range.py 1202 1409 OUTPUT --batch-size 3`.
 
 Direct modular sums at the shortlisted exponents verify the next digit. This independent method
 reproduced the sole survivor p = 6263 through 10,000 and checked the

@@ -1,5 +1,5 @@
 import QuarticPairing
-import SquareScreen
+import TriangleRecurrence
 
 namespace OMA.A284760
 
@@ -106,9 +106,12 @@ theorem not_quartic_zero_of_prime_shortlist (n p m g : ℕ) [Fact p.Prime]
   rw [hz, ZMod.natCast_eq_zero_iff, Nat.dvd_iff_mod_eq_zero] at hm
   exact hrows j hj (by simpa only [residue, Nat.mod_mod] using hm)
 
-def primeShortlistCheck (p m g : ℕ) (hg : g.Coprime (p ^ 2)) : Bool :=
-  (primeSquareRows p m g hg).all fun j =>
+private def checkCubeRows (p : ℕ) (rows : List ℕ) : Bool :=
+  rows.all fun j =>
     decide ((∑ i ∈ range p, modularPower (p ^ 3) i (primeCubeExponent p j)) % p ^ 3 ≠ 0)
+
+def primeShortlistCheck (p m g : ℕ) (hg : g.Coprime (p ^ 2)) : Bool :=
+  checkCubeRows p (primeSquareRows p m g hg)
 
 theorem not_quartic_zero_of_prime_shortlist_check (n p m g : ℕ) [Fact p.Prime]
     (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)
@@ -125,19 +128,30 @@ structure PrimeShortlistSeed where
   generator : ℕ
   factors : List ℕ
 
-def PrimeShortlistSeed.check (s : PrimeShortlistSeed) : Bool :=
+private def PrimeShortlistSeed.checkWith (s : PrimeShortlistSeed)
+    (rows : (p m g : ℕ) → g.Coprime (p ^ 2) → List ℕ) : Bool :=
   if hg : s.generator.Coprime (s.p ^ 2) then
     decide (5 ≤ s.p ∧ 2 * (s.p / 2) + 1 = s.p ∧ s.factors.prod = s.p - 1 ∧
       npowBinRec (s.p - 1) (s.generator : ZMod s.p) = 1) &&
       s.factors.all (fun r => decide (r.Prime ∧
         npowBinRec ((s.p - 1) / r) (s.generator : ZMod s.p) ≠ 1)) &&
-      primeShortlistCheck s.p (s.p / 2) s.generator hg
+      checkCubeRows s.p (rows s.p (s.p / 2) s.generator hg)
   else false
+
+def PrimeShortlistSeed.check (s : PrimeShortlistSeed) : Bool :=
+  s.checkWith primeSquareRows
+
+def PrimeShortlistSeed.checkRecurrence (s : PrimeShortlistSeed) : Bool :=
+  s.checkWith recurrenceSquareRows
+
+theorem PrimeShortlistSeed.checkRecurrence_eq (s : PrimeShortlistSeed) :
+    s.checkRecurrence = s.check := by
+  simp only [checkRecurrence, check, checkWith, recurrenceSquareRows_eq]
 
 theorem PrimeShortlistSeed.sound (s : PrimeShortlistSeed) (n : ℕ) [Fact s.p.Prime]
     (hs : s.check = true) (hn : 7 ≤ n) (ho : Odd n) (hpn : s.p ∣ n) :
     ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
-  unfold check at hs
+  unfold check checkWith at hs
   split at hs
   · rename_i hg
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hs
@@ -153,5 +167,15 @@ theorem not_quartic_zero_of_checked_seeds (n p : ℕ) [Fact p.Prime]
     ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
   obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hp
   exact s.sound n (List.all_eq_true.mp hcheck s hs) hn ho hpn
+
+theorem not_quartic_zero_of_checked_recurrence_seeds (n p : ℕ) [Fact p.Prime]
+    (seeds : List PrimeShortlistSeed) (hcheck : seeds.all PrimeShortlistSeed.checkRecurrence = true)
+    (hp : p ∈ seeds.map PrimeShortlistSeed.p) (hn : 7 ≤ n) (ho : Odd n) (hpn : p ∣ n) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  apply not_quartic_zero_of_checked_seeds n p seeds _ hp hn ho hpn
+  apply List.all_eq_true.mpr
+  intro s hs
+  rw [← s.checkRecurrence_eq]
+  exact List.all_eq_true.mp hcheck s hs
 
 end OMA.A284760

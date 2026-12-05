@@ -41,12 +41,17 @@ def main():
     parser.add_argument('last', type=int)
     parser.add_argument('output', type=Path)
     parser.add_argument('--batch-size', type=int, default=5)
+    parser.add_argument('--direct-powers', action='store_true',
+                        help='use the original square checker instead of its verified recurrence')
     args = parser.parse_args()
     if not (5 <= args.first <= args.last and args.batch_size > 0):
         parser.error('require 5 <= first <= last and a positive batch size')
     args.output.mkdir(parents=True, exist_ok=True)
     name = f'PrimeRange{args.first}_{args.last}'
     seeds = list(prime_seeds(args.first, args.last))
+    checker = 'check' if args.direct_powers else 'checkRecurrence'
+    soundness = ('not_quartic_zero_of_checked_seeds' if args.direct_powers
+                 else 'not_quartic_zero_of_checked_recurrence_seeds')
 
     def emit(module, imports, body):
         path = args.output / f'{module}.lean'
@@ -67,28 +72,66 @@ def main():
         emit(module, ['PrimeShortlist'], f'''def {part} : List PrimeShortlistSeed := [
 {entries}]
 
-theorem {part}_checked : {part}.all PrimeShortlistSeed.check = true := by
+theorem {part}_checked : {part}.all PrimeShortlistSeed.{checker} = true := by
   decide +kernel
 ''')
         parts.append(part)
 
     joined = ' ++ '.join(parts) or '[]'
-    checks = ', '.join(part + '_checked' for part in parts)
-    check_proof = f'simp only [seeds, List.all_append, {checks}, Bool.true_and]' if parts else 'rfl'
-    emit(name, [f'{name}_{part}' for part in parts] or ['PrimeShortlist'], f'''def seeds : List PrimeShortlistSeed := {joined}
+    proof = f'{parts[0]}_checked' if parts else 'rfl'
+    for part in parts[1:]:
+        proof = f'append_checked _ _ ({proof}) {part}_checked'
 
-private theorem checked : seeds.all PrimeShortlistSeed.check = true := by
-  {check_proof}
+    checks_module = f'{name}_Checks'
+    emit(checks_module, [f'{name}_{part}' for part in parts] or ['PrimeShortlist'],
+         f'''def seeds : List PrimeShortlistSeed := {joined}
 
-private theorem covers : ∀ p : Fin {args.last + 1}, {args.first} ≤ p.val → p.val.Prime →
-    p.val ∈ seeds.map PrimeShortlistSeed.p := by
+private theorem append_checked (xs ys : List PrimeShortlistSeed)
+    (hx : xs.all PrimeShortlistSeed.{checker} = true)
+    (hy : ys.all PrimeShortlistSeed.{checker} = true) :
+    (xs ++ ys).all PrimeShortlistSeed.{checker} = true := by
+  simp only [List.all_append, hx, hy, Bool.true_and]
+
+theorem checked : seeds.all PrimeShortlistSeed.{checker} = true :=
+  {proof}
+''')
+
+    coverage_modules = []
+    coverage_cases = []
+    coverage_size = 32
+    for first in range(args.first, args.last + 1, coverage_size):
+        last = min(first + coverage_size - 1, args.last)
+        module = f'{name}_Coverage{first}'
+        emit(module, [checks_module], f'''private theorem covers_or : ∀ i : Fin {last - first + 1},
+    {first} + i.val ∈ seeds.map PrimeShortlistSeed.p ∨ ¬ ({first} + i.val).Prime := by
   decide +kernel
 
-theorem excluded (n p : ℕ) [Fact p.Prime] (hn : 7 ≤ n) (ho : Odd n)
-    (hfirst : {args.first} ≤ p) (hlast : p ≤ {args.last}) (hpn : p ∣ n) :
-    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) :=
-  not_quartic_zero_of_checked_seeds n p seeds checked
-    (covers ⟨p, Nat.lt_succ_of_le hlast⟩ hfirst Fact.out) hn ho hpn
+theorem covered{first} (p : ℕ) (hfirst : {first} ≤ p) (hlast : p ≤ {last})
+    (hp : p.Prime) : p ∈ seeds.map PrimeShortlistSeed.p := by
+  have he : {first} + (p - {first}) = p := Nat.add_sub_of_le hfirst
+  have hi : p - {first} < {last - first + 1} := by omega
+  have hc := covers_or ⟨p - {first}, hi⟩
+  change {first} + (p - {first}) ∈ seeds.map PrimeShortlistSeed.p ∨
+    ¬ ({first} + (p - {first})).Prime at hc
+  rw [he] at hc
+  exact hc.resolve_right (fun hn => hn hp)
+''')
+        coverage_modules.append(module)
+        lower = 'hfirst' if first == args.first else '(by omega)'
+        if last == args.last:
+            coverage_cases.append(f'    exact covered{first} p {lower} hlast Fact.out')
+        else:
+            coverage_cases.append(f'    by_cases h{last} : p ≤ {last}')
+            coverage_cases.append(f'    · exact covered{first} p {lower} h{last} Fact.out')
+
+    cases = '\n'.join(coverage_cases)
+    emit(name, coverage_modules, f'''theorem excluded (n p : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hfirst : {args.first} ≤ p)
+    (hlast : p ≤ {args.last}) (hpn : p ∣ n) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  have hc : p ∈ seeds.map PrimeShortlistSeed.p := by
+{cases}
+  exact {soundness} n p seeds checked hc hn ho hpn
 
 #print axioms excluded
 ''')
