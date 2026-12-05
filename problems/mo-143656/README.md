@@ -55,3 +55,52 @@ A proof by clique removal still needs a way to select or change the
 outside coloring. GitHub lists reduction #113004 as open and reduction
 #150969 as closed. The exact proof path had no pending site receipt
 as of 05:27 UTC on 5 December 2026.
+
+## Six-clique structure and two-color exchanges
+
+A finite enumeration classifies the six-clique itself independently
+of the number of labels in the full graph. Relabel a chosen vertex
+to `000` and use labels 0 through 5 in each coordinate, since six
+triples use at most six labels per coordinate. Of the 216 possible
+triples, 90 distinct from `000` meet it. Enumerate increasing
+five-element selections from those 90, extending a partial
+selection only with a triple that meets every chosen triple and
+keeps every label count at most four. Each of the 6,000 surviving
+cliques has multiplicities `4,1,1` in each coordinate.
+
+Call the three labels of multiplicity four the core labels. Every
+pair in the clique meets at a core label because the other labels
+occur once in that layer. A triple that uses only one core label
+would force the other five triples to use that same label, so
+each triple uses at least two. There are exactly twelve core-label
+incidences, so each uses exactly two. Each layer has two triples
+missing its core label. Independent relabeling therefore gives the
+displayed clique. An outside triple can meet at most three of its
+vertices, since the core labels are saturated and each noncore
+label meets only one clique vertex. In particular there is no
+seven-clique.
+
+A two-color exchange swaps the colors on one connected component
+induced by a pair of colors in the outside graph. Build the graph
+of all proper outside colorings up to color renaming with these
+exchanges as edges. Starting from the Hall-feasible colorings,
+breadth-first search gives the following shortest repair lengths.
+
+| Completion | 0 exchanges | 1 exchange | 2 exchanges | 3 exchanges |
+| --- | ---: | ---: | ---: | ---: |
+| k=3 | 1 | 3 | 3 | 1 |
+| k=4 | 27 | 45 | 36 | 7 |
+
+For the explicit k=4 obstruction above, vertex `122` is alone in
+its component on colors 1 and 5. Recolor it to 5. The six clique
+vertices in the displayed order can then take `5, 0, 3, 2, 1, 4`.
+
+A separate bounded screen sampled 200 outside colorings for each of
+k=5, 6, 7, and 8. It shuffled the degree stubs independently by layer,
+discarded duplicate triples and failed random greedy colorings, then
+tested Hall's condition before and after each exchange. The four
+samples had 48, 32, 42, and 34 initial obstructions respectively.
+Every sampled obstruction admitted a one-exchange repair. The
+samples cover neither all completions nor all their outside colorings.
+A proof still needs a repair or coloring argument for arbitrary
+completions.
