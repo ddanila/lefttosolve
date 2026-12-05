@@ -1160,3 +1160,38 @@ Every completion admitted three reserved covering matchings.
 All returned assignments were checked against the exact
 integer constraints, and the residual degree bound gives
 full six-color extensions with at most three outside colors.
+
+### Cyclic joins at intersecting cores
+
+In each K4 block, touch only cores 01 and 02. Exchange a port
+of core 01 in block \(j\) with a port of core 02 in block
+\(j+1\), using the same layer for both ports of each exchange.
+The layer and pair position may vary independently at each
+join. The intact cores 12, 13 and 23 force labels 1, 2 and
+3 to use distinct outside colors. Core 03 then forces 0
+to repeat the color of either 1 or 2 if only three are used.
+
+Either repeat choice makes exactly one touched core require
+its exchanged port to carry the repeated color. Its five
+untouched ports all forbid that color. The outside label
+at the other end of the exchanged port must therefore
+differ in color from the repeated pair. These specific
+inequality constraints can always be met on their own,
+regardless of the repeat choice in each block. Draw one
+directed arrow from each block to the block donating the
+relevant port label. It prohibits one equality between
+two particular local color classes at the ends. In every
+induced multigraph the number of arrows is at most the
+number of vertices, so it has a vertex of degree at most
+two, counting mutual arrows twice. Delete such vertices
+and assign local permutations of the three colors in reverse
+order. Each imposed inequality forbids two of the six
+permutations, leaving a choice after both restrictions.
+
+The resulting outside assignment handles those forced
+inequalities. Completing the reserved matchings remains
+an additional constraint. Exact integer certificates for
+all three reserved matchings were found in all 48 sampled
+cycles of lengths 3, 4, 6 and 8. The intact triangle forces
+three outside colors in every sample, so the certificates
+attain the minimum.

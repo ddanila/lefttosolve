@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, target structured joins where every block has two touched cores and the intact edges leave only two choices for the repeated outside color. Use that restriction to derive the remaining inter-block constraints before searching for further coloring obstructions.
-- Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`
+- Offline action: For MO 346482, try a route using continuity and dilation conjugation. Start by formalizing that any additive map vanishes on a homeomorphism fixing an open ball pointwise, then identify the remaining stable-homeomorphism input. For MO 143656, the next option is to turn the forced color choices in cyclic joins into three explicit covering matchings.
+- Offline inputs: `CANDIDATES.md`, `problems/mo-346482/SquareBridge.lean`, `problems/mo-143656/README.md`
