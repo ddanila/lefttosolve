@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, test the four-color factor certificate on completions where three outside colors fail. Start with the K4 gadgets and vary the three layer pairings while preserving the forced pairwise inequalities.
+- Offline action: For MO 143656, look for connected differing-layer completions requiring four outside colors. Start from the exact K4 switch examples and test two switches or interfaces that preserve a four-color obstruction without keeping an isolated identical-pairing K4 block.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`

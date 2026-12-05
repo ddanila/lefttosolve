@@ -933,3 +933,35 @@ every layer-label vertex exactly once, so every such vertex
 loses at least one edge. The residual incidence graph therefore
 has maximum degree two on both sides and takes the last two
 colors.
+
+### A single layer switch removes the K4 four-color obstruction
+
+Start from six cores in order `01, 02, 03, 12, 13, 23`, with
+that list used in all three layers. Exchange one replacement
+label between two distinct pairs in the third layer, preserving
+distinct entries in each pair and changing the pair list.
+Every such switch admits a full coloring with three outside
+colors. Up to renaming the four labels and the corresponding
+cores, the switch uses either intersecting or disjoint pairs:
+
+| Third-layer pairs | Core colors in core order | Outside colors |
+| --- | --- | --- |
+| 02, 01, 03, 12, 13, 23 | `201543 / 154320 / 405213 / 130245 / 453012 / 234510` | `0201` |
+| 12, 02, 03, 12, 13, 03 | `135240 / 324015 / 201534 / 204513 / 531420 / 312045` | `0012` |
+
+For intersecting pairs the only nontrivial legal switch exchanges
+the two noncommon labels. For disjoint pairs, interchanging
+endpoints within either initial pair maps every choice of
+exchanged labels to the displayed case. In the intersecting
+case the unmodified cores for 12, 13 and 23 still force three
+outside colors. In the disjoint case the four unmodified cores
+force the sides to be \(\{0,1\}\) and its complement. That
+partition extends. The two covering matchings, in core order
+with the layer-label notation above, are
+`11,10,20,31,21,30` and `32,22,33,12,23,13`.
+
+An integer-programming screen verified full colorings for all
+24 nontrivial labeled switches. It also checked the unswitched
+completion, whose identical pairs force four outside colors.
+The four-color factor certificate succeeded on all 25 inputs,
+including the unswitched one.
