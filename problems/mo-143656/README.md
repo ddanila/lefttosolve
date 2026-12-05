@@ -4619,3 +4619,79 @@ the combined degree of two unmatched vertices would
 be at least \(2(n-4)>n-2\), more than the maximum
 matching can account for. So the separately reservable
 pairs admit a perfect matching for all such \(n\).
+
+### The eight-outside diagonal model is six-colorable
+
+For the diagonal model, use the graph of outside pairs
+whose total excess \(\sum_u e_{ij}(u)\) is at most two.
+The degree proof above applied to this graph itself:
+each vertex has at most three partners of excess at
+least three. Choose two disjoint pairs \(A,B\) of
+excess at most two.
+
+At each core split its six ports into two sets of
+three, one for each repeated color. To form the
+set for \(A\), take ports forbidden to \(B\) first,
+then ports forbidden to neither, and finally ports
+forbidden to \(A\) if needed. The other three go to
+\(B\). The forbidden sets are disjoint because these
+outside triples are independent. If the original
+counts forbidden to \(A,B\) are \(a,b\), the numbers
+of forbidden ports in the resulting sets are
+exactly \(\max(0,a-3)\) and \(\max(0,b-3)\),
+respectively. In particular each set of three
+ports per core loses at most two ports in total
+when its own forbidden ports are removed.
+
+Any set of \(q\) cores has at least \(3q-2\)
+eligible incidences in either split graph. Since
+its right degrees are at most three, it has at
+least \(q\) neighbors. Hall gives a covering
+matching in each split graph, and the matchings
+are edge-disjoint by construction. Reserve the
+two colors and extend the four singleton colors.
+This proves the result for all eight-outside
+diagonal instances, including the version with
+different port pairs in the three layers.
+
+On the displayed twelve-core instance where the
+fixed two-side Hall partition fails, the split
+uses pairs \(\{0,1\}\) and \(\{2,3\}\).
+A checked full coloring, in the same port order,
+is
+`213504 | 523410 | 210453 | 235140 | 034125 | 324015 | 341520 | 502341 | 214530 | 023154 | 102354 | 102435`
+with outside colors `00112345`. The construction
+and extension algorithm also gave verified proper
+colorings on 200 shuffled twelve-core completions.
+
+### Splitting ports when some private labels have no outside occurrence
+
+When the outside triples are independent but some
+private labels do not occur outside, the same excess
+bound still chooses two disjoint pairs of excess at
+most two. The per-core counts used in its proof now
+sum to at most six, which only helps. A label of port
+degree four is neutral to both pairs. To use the
+same Hall proof it suffices to split these four
+ports between the two sets, with at least one in
+each, while retaining the per-core excess limits.
+
+This prescribed split can be checked by a bipartite
+flow. First send each restricted port to the set
+that permits it, up to three ports in that set, and
+put any excess into the set that forbids it. Each core then needs a specified
+number of its neutral ports for the first set.
+For each neutral degree-four label impose lower and
+upper bounds of one and three on its number of ports
+in that set. Other neutral labels need no additional
+bound. A feasible integral flow is exactly a split
+with those assignments.
+
+For example, feasibility is automatic if every
+core has \(a,b\le2\). Assign each neutral port at a
+core the fractional weight \((3-b)/(6-a-b)\) in
+the first set. This meets the core's quota and lies
+between one quarter and three quarters, so every
+neutral degree-four label satisfies both bounds.
+Integral flow then supplies a split, and the same
+two Hall arguments finish the coloring.
