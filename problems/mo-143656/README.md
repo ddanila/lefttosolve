@@ -6955,8 +6955,8 @@ A third cost-two pass uses memoization with a 1.5-second enumeration
 limit and at most 3,000 residual profiles per class. At the first
 checkpoint it had finished 648 of its 3,470 attempts and certified
 323 more classes and 5,061 residual profiles. The saved worklist
-covered 5,892 of 9,039 classes at that checkpoint. After 2,943
-attempts, it had certified 555 classes and 5,061
+covered 5,892 of 9,039 classes at that checkpoint. After 3,187
+attempts, it had certified 559 classes and 5,061
 residual profiles. The enumeration worklist now holds 6,122 classes
 after excluding classes already covered by separate certificates.
 
@@ -7005,17 +7005,18 @@ completed shard through the Python verifier, add
 `--profile-shards 128 --profile-shard-index INDEX` to that command.
 
 With `--shard INDEX 128` and the verified charge omissions, shards
-4, 14, 15, 16, 17, 18, 20, 21, 23, 24, 25, 26, 27, 28, 29, 39, 44, 45,
-46, 47, 49, 50, 51, 53, 54, 55, 57, 59, 61, 62, 63, 64, 66, 67, 68, 69,
-70, 71, 73, 74, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89,
-95, 96, 97, 98, 100, 101, 102, 103, 105, 106, 107, 108, 112, 113, 114,
-115, 117, 119, 120 completed with no residual profiles.
-They certify 94 additional root types. Together with the 27 charge
-certificates, this covers **121 of 168** symmetry-reduced root types for
+4, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 39, 44,
+45, 46, 47, 49, 50, 51, 52, 53, 54, 55, 57, 59, 61, 62, 63, 64, 65, 66,
+67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84,
+85, 86, 87, 88, 89, 95, 96, 97, 98, 100, 101, 102, 103, 105, 106, 107,
+108, 112, 113, 114, 115, 117, 119, 120 completed with no residual
+profiles.
+They certify 107 additional root types. Together with the 27 charge
+certificates, this covers **134 of 168** symmetry-reduced root types for
 the last cost-three pattern.
 
-Two individually isolated root types also completed after the larger
-shards containing them timed out. These are indices 262 and 297 with
-`--profile-shards 605 --profile-shard-index INDEX` and symmetry enabled.
-Both returned zero residual profiles. The combined coverage is
-**123 of 168** symmetry-reduced root types.
+Some root types also completed after the larger shards containing them
+timed out. With `--profile-shards 605 --profile-shard-index INDEX` and
+symmetry enabled, indices 41, 43, 92, 93, 188, 261, 262, 263, 297, 298, 316, 602, 603
+returned zero residual profiles. The combined coverage is
+**147 of 168** symmetry-reduced root types.
