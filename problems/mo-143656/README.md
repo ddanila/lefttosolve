@@ -5042,3 +5042,60 @@ one of the at most eighteen exposed cores.
 Thus an arbitrarily large neutral portion of
 a completion can be discarded when searching
 for a failing certificate for a given pair.
+
+### A common bound on the neutral labels needed for all pairs
+
+A minimal certificate for a pair of excess \(E\le2\)
+contains at most one core of zero forbidden exposure
+among its neighbors. To see this, choose a minimal
+set \(W\) of neutral labels with deficiency at least
+\(3-E\). At any core meeting \(W\), its incidence
+count \(e_u(W)\) exceeds its quota. Otherwise removing
+one of its incident labels from \(W\) loses at least
+one unit of supply and therefore does not decrease
+deficiency, contradicting minimality. At a core with
+zero exposure, this means \(e_u(W)\ge4\), and its
+contribution to deficiency is at most
+\(6/4-3=-3/2\).
+
+The positive contributions are all from cores with
+zero quota. Such a core has exposure \(t\ge3\) and
+contributes at most \((6-t)/4\). Their total is
+at most \((18-2E)/4\) by the earlier charge bound.
+Two cores with zero exposure would therefore leave
+deficiency at most \((18-2E)/4-3<3-E\) for
+\(E\in\{0,1,2\}\). This is impossible.
+
+Each label in a minimal certificate consequently
+has at least three neighbors among the pair's
+exposed cores. For one pair, those cores have at
+most \(6\cdot18-18=90\) other ports in total, so
+at most thirty neutral labels can occur in any
+certificate. With eight independent outside
+triples, the union of all their exposed cores has
+at most \(6\cdot72-72=360\) other ports. Every
+certificate for every pair uses only labels with
+at least three neighbors in this union. There are
+at most 120 such labels, irrespective of how
+many unused private labels the instance has.
+Thus all twenty-eight relaxed scores can be
+tested against the same bounded label set, for
+the purpose of deciding whether each is at most
+two. Pairs with larger excess already fail.
+
+The six-label certificate bound is sharp. In the
+eight-outside diagonal model add unused private
+labels 8 and 9 and take these sixteen port pairs
+in each layer:
+`80 80 80 91 91 91 89 25 25 25 36 36 36 47 47 47`.
+For the pair \(\{0,1\}\), the first six cores
+have exposure three and the seventh has exposure
+zero. All six neutral degree-four labels have
+their three other neighbors among the first
+six cores and their only positive-quota neighbor
+at the seventh. That core has quota three, so a
+neutral subset has deficiency
+\(\max(0,|W|-3)\). Excess is zero, and only the
+full six-label set certifies failure of the
+two-unit bound. This also realizes a certificate
+with one zero-exposure core.
