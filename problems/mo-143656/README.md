@@ -6955,9 +6955,10 @@ A third cost-two pass uses memoization with a 1.5-second enumeration
 limit and at most 3,000 residual profiles per class. At the first
 checkpoint it had finished 648 of its 3,470 attempts and certified
 323 more classes and 5,061 residual profiles. The saved worklist
-covered 5,892 of 9,039 classes at that checkpoint. After 2,339
-attempts, it had certified 553 classes and 5,061
-residual profiles, bringing the enumeration worklist to 6,122 classes.
+covered 5,892 of 9,039 classes at that checkpoint. After 2,679
+attempts, it had certified 555 classes and 5,061
+residual profiles. The enumeration worklist now holds 6,122 classes
+after excluding classes already covered by separate certificates.
 
 The separate [charge certificates](cost-two-charges.json) cover 1,106
 classes outside the enumeration worklist. The first charge pass supplied
@@ -6999,12 +7000,16 @@ printf '%s\n' '00112234 01012322 01102333' |
 The Python driver checks every supplied certificate before it asks the
 enumerator to omit those root masks. Root omissions leave shard numbering
 unchanged. The enumerator's counts cover the remaining search, and its
-exceptional profiles still go through the rational verifier.
+exceptional profiles still go through the rational verifier. To replay one
+completed shard through the Python verifier, add
+`--profile-shards 128 --profile-shard-index INDEX` to that command.
 
 With `--shard INDEX 128` and the verified charge omissions, shards
-4, 14, 16, 18, 24, 28, 29, 39, 44, 45, 46, 47, 49, 51, 55, 57, 59, 64,
-68, 69, 74, 76, 79, 83, 84, 85, 89, 96, 97, 98, 101, 102, 103, 106, 107,
-108, 119, 120 completed with no residual profiles.
-They certify 38 additional root types. Together with the 27 charge
-certificates, this covers **65 of 168** symmetry-reduced root types for
+4, 14, 16, 18, 20, 21, 23, 24, 25, 26, 28, 29, 39, 44, 45, 46, 47, 49,
+51, 53, 54, 55, 57, 59, 61, 63, 64, 67, 68, 69, 70, 73, 74, 76, 78, 79,
+80, 82, 83, 84, 85, 87, 89, 95, 96, 97, 98, 100, 101, 102, 103, 105,
+106, 107, 108, 112, 113, 114, 115, 117, 119, 120 completed with no
+residual profiles.
+They certify 70 additional root types. Together with the 27 charge
+certificates, this covers **97 of 168** symmetry-reduced root types for
 the last cost-three pattern.
