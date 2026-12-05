@@ -54,6 +54,9 @@ import BatchCofactors35734261_39021811
 -- Generate with --split --input-window 1024 --product-window 512 --cache-product
 -- and --affine-window 3289 6262 6235 6720.
 import BatchCofactors39046859_42046357
+-- Generate with --split --input-window 1024 --product-window 512 --cache-product
+-- and --affine-window 3289 6262 6720 7297.
+import BatchCofactors42083929_45678317
 
 namespace OMA.A284760
 
@@ -310,6 +313,19 @@ theorem not_quartic_zero_of_composite_with_6263_lt_42083929_mul (n : ℕ)
     hn ho hcomp hp hbound (by decide) (by decide) _
     (not_quartic_zero_of_composite_with_6263_lt_39046859_mul n hn ho hcomp hp)
     BatchCofactors39046859_42046357.excludedInWindow
+  intro q hq hqn hne hz
+  by_contra! h
+  exact hne (eq_6263_of_prime_dvd_lt_9001_of_quartic_zero n q hn ho hq h hqn hz)
+
+/-- The next cofactor window applies under the certified prime floor of 9001. -/
+theorem not_quartic_zero_of_composite_with_6263_lt_45697103_mul (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
+    (hbound : n < 6263 * 45697103) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  apply not_quartic_zero_of_6263_cofactor_window_of_prime_floor n 6720 7297 9001
+    hn ho hcomp hp hbound (by decide) (by decide) _
+    (not_quartic_zero_of_composite_with_6263_lt_42083929_mul n hn ho hcomp hp)
+    BatchCofactors42083929_45678317.excludedInWindow
   intro q hq hqn hne hz
   by_contra! h
   exact hne (eq_6263_of_prime_dvd_lt_9001_of_quartic_zero n q hn ho hq h hqn hz)
