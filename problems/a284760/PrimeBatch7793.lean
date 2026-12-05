@@ -73,4 +73,27 @@ theorem shortBernoulliIndex_gcd_7817 (n p : ℕ) (hn : 7 ≤ n) (ho : Odd n) (hp
   by_contra! h
   exact hne (eq_6263_of_prime_dvd_lt_7817_of_quartic_zero n q hn ho hq h hqn hz)
 
+/-- A tested prime through twice the least possible factor has a
+predecessor coprime to every odd quartic zero. -/
+theorem quartic_zero_coprime_pred_lt_12527 (n p : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hp : p.Prime) (hlt : p < 12527)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) : n.Coprime (p - 1) := by
+  apply Nat.coprime_of_dvd
+  intro q hq hqn hqp
+  have hql : 6263 ≤ q := by
+    by_cases he : q = 6263
+    · omega
+    · by_contra! h
+      exact he (eq_6263_of_prime_dvd_lt_7817_of_quartic_zero n q hn ho hq (by omega) hqn hz)
+  have hp2 := hp.two_le
+  have hqodd := ho.coprime_two_left.coprime_dvd_right hqn
+  by_cases he : p = 2
+  · subst p
+    exact hq.not_dvd_one hqp
+  have heven : 2 ∣ p - 1 := by
+    obtain ⟨k, hk⟩ := hp.odd_of_ne_two he
+    exact ⟨k, by omega⟩
+  have hh := Nat.le_of_dvd (by omega : 0 < p - 1) (hqodd.mul_dvd_of_dvd_of_dvd heven hqp)
+  omega
+
 end OMA.A284760

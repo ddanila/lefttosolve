@@ -59,12 +59,21 @@ private theorem cube_residue_zero_of_dvd (p k : ℕ)
   rw [he, ZMod.natCast_eq_zero_iff, Nat.dvd_iff_mod_eq_zero] at hm
   simpa only [residue, Nat.mod_mod] using hm
 
-/-- A checked Bernoulli vector and its cube shortlist exclude the prime factor. -/
-theorem not_quartic_zero_of_bernoulli_prime_check (n p base coefficients : ℕ) [Fact p.Prime]
+/-- The coprime branch needs only the zero rows whose reduced
+index plus three is coprime to p−1. -/
+def bernoulliPrimeCoprimeRows (p base coefficients : ℕ) : List ℕ :=
+  (bernoulliCandidateRows p base coefficients).filter
+    (fun r => decide ((r + 3).Coprime (p - 1)))
+
+def bernoulliPrimeCoprimeCheck (p base coefficients : ℕ) : Bool :=
+  (bernoulliPrimeCoprimeRows p base coefficients).all (bernoulliCubeRowCheck p)
+
+private theorem not_quartic_zero_of_bernoulli_prime_rows (n p base coefficients : ℕ) [Fact p.Prime]
     (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)
     (hcoeff : ∀ i < p - 2,
       ((coefficients / base ^ i % base : ℕ) : ZMod p) = bernoulliModCoeff p i)
-    (hcheck : bernoulliPrimeCheck p base coefficients = true) :
+    (hcheck : ∀ r ∈ bernoulliCandidateRows p base coefficients, n ≡ r + 3 [MOD p - 1] →
+      bernoulliCubeRowCheck p r = true) :
     ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
   intro hd
   let r := (n - 3) % (p - 1)
@@ -81,7 +90,6 @@ theorem not_quartic_zero_of_bernoulli_prime_check (n p base coefficients : ℕ) 
         Nat.dvd_iff_mod_eq_zero.mp ((ZMod.natCast_eq_zero_iff _ _).mp hz)⟩
   have hmem : r ∈ bernoulliCandidateRows p base coefficients := by
     exact List.mem_filter.mpr ⟨hrow, decide_eq_true ⟨hl, Nat.even_iff.mp heven⟩⟩
-  have hnonzero := of_decide_eq_true (List.all_eq_true.mp hcheck r hmem)
   obtain ⟨t, htodd, htmod, hc⟩ :=
     admissible_prime_cube_class_of_quartic_zero n p hn ho hp hpn hd
   have htlt := t.isLt
@@ -99,6 +107,31 @@ theorem not_quartic_zero_of_bernoulli_prime_check (n p base coefficients : ℕ) 
   have hk : p * t.val - 3 = bernoulliCubeExponent p r := by
     unfold bernoulliCubeExponent
     rw [ht]
+  have hnonzero := of_decide_eq_true (hcheck r hmem hnr)
   exact hnonzero (cube_residue_zero_of_dvd p (bernoulliCubeExponent p r) (hk ▸ hc))
+
+/-- A checked Bernoulli vector and its cube shortlist exclude the prime factor. -/
+theorem not_quartic_zero_of_bernoulli_prime_check (n p base coefficients : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)
+    (hcoeff : ∀ i < p - 2,
+      ((coefficients / base ^ i % base : ℕ) : ZMod p) = bernoulliModCoeff p i)
+    (hcheck : bernoulliPrimeCheck p base coefficients = true) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) :=
+  not_quartic_zero_of_bernoulli_prime_rows n p base coefficients hn ho hp hpn hcoeff
+    (fun r hr _ => List.all_eq_true.mp hcheck r hr)
+
+/-- A coprime predecessor lets the Bernoulli certificate omit cube
+checks at every nonunit cofactor residue. -/
+theorem not_quartic_zero_of_bernoulli_prime_coprime_check
+    (n p base coefficients : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n) (hcop : n.Coprime (p - 1))
+    (hcoeff : ∀ i < p - 2,
+      ((coefficients / base ^ i % base : ℕ) : ZMod p) = bernoulliModCoeff p i)
+    (hcheck : bernoulliPrimeCoprimeCheck p base coefficients = true) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  apply not_quartic_zero_of_bernoulli_prime_rows n p base coefficients hn ho hp hpn hcoeff
+  intro r hr hrmod
+  have hc : (r + 3).Coprime (p - 1) := hrmod.gcd_eq.symm.trans hcop
+  exact List.all_eq_true.mp hcheck r (List.mem_filter.mpr ⟨hr, decide_eq_true hc⟩)
 
 end OMA.A284760

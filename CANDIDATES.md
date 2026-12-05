@@ -1293,6 +1293,16 @@ bound at startup. Across primes 7 through 1200, it skipped 24 of
 90 cube checks, with zero cube survivors in both runs. The default
 run computes a cube sum for every square survivor.
 
+The packed Bernoulli generator also accepts `--coprime-rows`
+with `--prime-screen`. Lean checks the full list of zero rows,
+then checks cube sums only where the index plus three is coprime
+to p−1. The certificate requires n coprime to p−1. The verified
+prime floor supplies this for every tested prime below 12527.
+For p = 7901 the checked list [2472, 4286] shrinks to [4286],
+and the final exclusion passes using the prime floor. At p = 103
+the same option removes the only cube row, and the default
+certificate with that row also passes.
+
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with

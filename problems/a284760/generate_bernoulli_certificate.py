@@ -8,6 +8,7 @@ and compile the printed Lean modules in order.
 import argparse
 import subprocess
 import sys
+from math import gcd
 from pathlib import Path
 
 from flint import nmod_poly
@@ -45,6 +46,8 @@ def main():
                         help='write large packed values as lists of limbs of this bit length')
     parser.add_argument('--prime-screen', action='store_true',
                         help='certify prime-factor exclusion from the whole vector')
+    parser.add_argument('--coprime-rows', action='store_true',
+                        help='certify prime-factor exclusion assuming n is coprime to prime minus one')
     args = parser.parse_args()
     q, n = args.prime, args.degree
     if min(args.block_size, args.cube_block_size, args.limb_bits) < 0:
@@ -53,8 +56,10 @@ def main():
         parser.error('require 0 <= degree and degree + 1 < prime')
     if args.prime_screen and (q < 5 or n != q - 3):
         parser.error('the prime screen requires degree equal to prime minus three')
+    if args.coprime_rows and not args.prime_screen:
+        parser.error('--coprime-rows requires --prime-screen')
     args.output.mkdir(parents=True, exist_ok=True)
-    name = f'BernoulliMod{q}_{n}'
+    name = f'BernoulliMod{q}_{n}'+('Coprime' if args.coprime_rows else '')
     base = 1 << ((n + 1) * (q - 1)**2).bit_length()
     invfactorials = []
     factorial = 1
@@ -195,6 +200,20 @@ def g : ℕ := {lean_natural(g, args.limb_bits)}
     bernoulliCandidateRows {q} {base} f = {rows} := by
   {row_proof}
 ''')
+        check_name, rows_theorem = 'bernoulliPrimeCheck', 'screenedRows'
+        exclusion, extra_hypothesis, extra_argument = 'not_quartic_zero_of_bernoulli_prime_check', '', ''
+        if args.coprime_rows:
+            rows = [r for r in rows if gcd(r + 3, q - 1) == 1]
+            row_declarations.append(f'''theorem coprimeRows :
+    bernoulliPrimeCoprimeRows {q} {base} f = {rows} := by
+  unfold bernoulliPrimeCoprimeRows
+  rw [screenedRows]
+  decide +kernel
+''')
+            check_name, rows_theorem = 'bernoulliPrimeCoprimeCheck', 'coprimeRows'
+            exclusion = 'not_quartic_zero_of_bernoulli_prime_coprime_check'
+            extra_hypothesis = f' (hcop : n.Coprime ({q} - 1))'
+            extra_argument = ' hcop'
         screen = emit('ScreenedRows', row_imports, '\n'.join(row_declarations))
         row_modules = []
         for r in rows:
@@ -225,26 +244,26 @@ def g : ℕ := {lean_natural(g, args.limb_bits)}
         if rows:
             cases = ' | '.join(['rfl'] * len(rows))
             proofs = ''.join(f'  · exact cubeRow{r}\n' for r in rows)
-            check = f'''  unfold bernoulliPrimeCheck
-  rw [screenedRows]
+            check = f'''  unfold {check_name}
+  rw [{rows_theorem}]
   apply List.all_eq_true.mpr
   intro r hr
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with {cases}
 {proofs}'''
         else:
-            check = '  simp [bernoulliPrimeCheck, screenedRows]\n'
+            check = f'  simp [{check_name}, {rows_theorem}]\n'
         screen = emit('Screen', [screen, *row_modules], f'''theorem cubeCheck :
-    bernoulliPrimeCheck {q} {base} f = true := by
+    {check_name} {q} {base} f = true := by
 {check}''')
         emit('', [fcheck, gcheck, steps, product, screen, 'Mathlib.Tactic.NormNum.Prime'],
-             f'''theorem excluded (n : ℕ) (hn : 7 ≤ n) (ho : Odd n) (hpn : {q} ∣ n) :
+             f'''theorem excluded (n : ℕ) (hn : 7 ≤ n) (ho : Odd n) (hpn : {q} ∣ n){extra_hypothesis} :
     ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
   let : Fact (Nat.Prime {q}) := ⟨by norm_num⟩
   have he := eq_bernoulliModCoeff_of_packed_inputs {q} {n} {base} f g
     (by decide) (by decide) (by decide) fLength gLength fDigits gDigits gFirst
     factorialSteps productFirst productZeros
-  apply not_quartic_zero_of_bernoulli_prime_check n {q} {base} f hn ho (by decide) hpn _ cubeCheck
+  apply {exclusion} n {q} {base} f hn ho (by decide) hpn{extra_argument} _ cubeCheck
   intro i hi
   exact he ⟨i, hi⟩
 
