@@ -233,7 +233,12 @@ failed FLINT’s probable-prime test and still needs factoring.
 For a positive divisor d and cofactor s, Lean now verifies the general
 alignment modulus at each p dividing d. Writing b for the exponent of
 p in d, the modulus on s−1 is p^(b−1)(p−1)/gcd(d,p−1). This also
-covers divisors with repeated prime factors.
+covers divisors with repeated prime factors. Taking the lcm over the prime
+factors of d gives a single divisor of s−1. For a product of three
+primes, Lean checks the six possible proper divisor and cofactor pairs.
+When p < q < r, the pair q*r cannot align because its condition at q
+would require q−1 to divide p−1. The axiom audit passes with only the
+three standard axioms.
 
 For a faster check of all exponent classes at a fixed p, take a primitive
 root g mod p and let ω = g^(2p) mod p². Enumerate x = g^i mod p for

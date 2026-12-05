@@ -1325,6 +1325,20 @@ theorem prime_cofactor_alignment_iff (d s p : ℕ) (hd : d ≠ 0) (hs : 1 ≤ s)
     hgm]
   rw [hd']
 
+/-- The modulus on the cofactor for all alignment conditions at a divisor d. -/
+def alignedCofactorModulus (d : ℕ) : ℕ :=
+  d.primeFactors.lcm fun p =>
+    p ^ (d.factorization p - 1) * (p - 1) / (p - 1).gcd d
+
+theorem aligned_cofactor_iff (d s : ℕ) (hd : d ≠ 0) (hs : 1 ≤ s) :
+    (∀ p : ℕ, p.Prime → p ∣ d →
+      d * s ≡ d [MOD (p ^ (2 * d.factorization p)).totient]) ↔
+      alignedCofactorModulus d ∣ s - 1 := by
+  simp only [alignedCofactorModulus, Finset.lcm_dvd_iff, Nat.mem_primeFactors_of_ne_zero hd]
+  exact forall_congr' fun p => ⟨
+    fun h hp => (prime_cofactor_alignment_iff d s p hd hs hp.1 hp.2).mp (h hp.1 hp.2),
+    fun h hp hpd => (prime_cofactor_alignment_iff d s p hd hs hp hpd).mpr (h ⟨hp, hpd⟩)⟩
+
 /-- For a squarefree divisor, the p factor of the alignment modulus
 is automatic. Only the residue modulo p−1 needs to be tested. -/
 theorem squarefree_alignment_iff (n d : ℕ) (hd : d ≠ 0)
@@ -1421,6 +1435,89 @@ theorem semiprime_aligned_divisor_iff (p q : ℕ) (hp : p.Prime) (hq : q.Prime) 
   · intro h
     refine ⟨p, hp.one_lt, dvd_mul_right p q, ?_, (prime_mul_alignment_at_left p q hp).mpr h⟩
     simpa only [mul_one] using Nat.mul_lt_mul_of_pos_left hq.one_lt hp.pos
+
+private theorem proper_divisor_of_three_prime_mul (p q r d : ℕ)
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
+    (hd1 : 1 < d) (hd : d ∣ p * q * r) (hlt : d < p * q * r) :
+    d = p ∨ d = q ∨ d = r ∨ d = p * q ∨ d = p * r ∨ d = q * r := by
+  obtain ⟨a, c, ha, hc, hac⟩ := Nat.dvd_mul.mp hd
+  obtain ⟨u, v, hu, hv, huv⟩ := Nat.dvd_mul.mp ha
+  have he : u * v * c = d := by rw [huv, hac]
+  rcases (Nat.dvd_prime hp).mp hu with rfl | rfl <;>
+    rcases (Nat.dvd_prime hq).mp hv with rfl | rfl <;>
+    rcases (Nat.dvd_prime hr).mp hc with rfl | rfl <;>
+    (try simp only [one_mul, mul_one] at he) <;> omega
+
+/-- For a product of three primes, six explicit cofactor tests detect
+the existence of an aligned proper divisor. -/
+theorem three_prime_aligned_divisor_iff (p q r : ℕ)
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) :
+    (∃ d : ℕ, 1 < d ∧ d ∣ p * q * r ∧ d < p * q * r ∧
+      (∀ a : ℕ, a.Prime → a ∣ d →
+        p * q * r ≡ d [MOD (a ^ (2 * d.factorization a)).totient])) ↔
+      alignedCofactorModulus p ∣ q * r - 1 ∨ alignedCofactorModulus q ∣ p * r - 1 ∨
+      alignedCofactorModulus r ∣ p * q - 1 ∨ alignedCofactorModulus (p * q) ∣ r - 1 ∨
+      alignedCofactorModulus (p * r) ∣ q - 1 ∨ alignedCofactorModulus (q * r) ∣ p - 1 := by
+  have hpq := one_lt_mul'' hp.one_lt hq.one_lt
+  have hpr := one_lt_mul'' hp.one_lt hr.one_lt
+  have hqr := one_lt_mul'' hq.one_lt hr.one_lt
+  constructor
+  · rintro ⟨d, hd1, hd, hlt, halign⟩
+    have test (c : ℕ) (hc : 1 ≤ c) (he : p * q * r = d * c) :
+        alignedCofactorModulus d ∣ c - 1 :=
+      (aligned_cofactor_iff d c (by omega) hc).mp (he ▸ halign)
+    rcases proper_divisor_of_three_prime_mul p q r d hp hq hr hd1 hd hlt with
+      he | he | he | he | he | he <;> subst d
+    · exact Or.inl (test _ hqr.le (by ac_rfl))
+    · exact Or.inr (Or.inl (test _ hpr.le (by ac_rfl)))
+    · exact Or.inr (Or.inr (Or.inl (test _ hpq.le (by ac_rfl))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl (test _ hr.one_le rfl))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (test _ hq.one_le (by ac_rfl))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (test _ hp.one_le (by ac_rfl))))))
+  · intro h
+    have witness (d c : ℕ) (hd : 1 < d) (hc : 1 < c) (he : p * q * r = d * c)
+        (ht : alignedCofactorModulus d ∣ c - 1) :
+        ∃ d : ℕ, 1 < d ∧ d ∣ p * q * r ∧ d < p * q * r ∧
+          (∀ a : ℕ, a.Prime → a ∣ d →
+            p * q * r ≡ d [MOD (a ^ (2 * d.factorization a)).totient]) := by
+      rw [he]
+      refine ⟨d, hd, dvd_mul_right d c, ?_, (aligned_cofactor_iff d c (by omega) hc.le).mpr ht⟩
+      simpa only [mul_one] using Nat.mul_lt_mul_of_pos_left hc (by omega : 0 < d)
+    rcases h with h | h | h | h | h | h
+    · exact witness p _ hp.one_lt hqr (by ac_rfl) h
+    · exact witness q _ hq.one_lt hpr (by ac_rfl) h
+    · exact witness r _ hr.one_lt hpq (by ac_rfl) h
+    · exact witness (p * q) _ hpq hr.one_lt rfl h
+    · exact witness (p * r) _ hpr hq.one_lt (by ac_rfl) h
+    · exact witness (q * r) _ hqr hp.one_lt (by ac_rfl) h
+
+/-- The two largest distinct prime factors cannot form an aligned
+divisor of a three-prime product. -/
+theorem three_prime_top_pair_not_aligned (p q r : ℕ)
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hpq : p < q) (hqr : q < r) :
+    ¬ alignedCofactorModulus (q * r) ∣ p - 1 := by
+  intro h
+  have hd : q * r ≠ 0 := mul_ne_zero hq.ne_zero hr.ne_zero
+  have hqr_cop : q.Coprime r := (hq.coprime_iff_not_dvd).mpr fun hrd =>
+    (ne_of_lt hqr) ((Nat.prime_dvd_prime_iff_eq hq hr).mp hrd)
+  have hs : Squarefree (q * r) := (Nat.squarefree_mul hqr_cop).mpr ⟨hq.squarefree, hr.squarefree⟩
+  have hqd : q ∣ q * r := dvd_mul_right q r
+  have ha := (aligned_cofactor_iff (q * r) p hd hp.one_le).mpr h q hq hqd
+  have hc := (prime_cofactor_alignment_iff (q * r) p q hd hp.one_le hq hqd).mp ha
+  have hval : (q * r).factorization q = 1 := by
+    have hpos := hq.factorization_pos_of_dvd hd hqd
+    have hle := (Nat.squarefree_iff_factorization_le_one hd).mp hs q
+    omega
+  have hqc : (q - 1).Coprime q :=
+    ((Nat.coprime_self_sub_right hq.one_le).mpr (Nat.coprime_one_right q)).symm
+  have hrc : (q - 1).Coprime r := ((hr.coprime_iff_not_dvd).mpr fun hrd => by
+    have hl := Nat.le_of_dvd (Nat.sub_pos_of_lt hq.one_lt) hrd
+    omega).symm
+  have hg : (q - 1).gcd (q * r) = 1 := hqc.mul_right hrc
+  simp only [hval, Nat.sub_self, pow_zero, one_mul, hg, Nat.div_one] at hc
+  have hle := Nat.le_of_dvd (Nat.sub_pos_of_lt hp.one_lt) hc
+  have hp1 := hp.one_lt
+  omega
 
 private theorem prime_square_dvd_moment_of_dvd_carry (p g k : ℕ) [Fact p.Prime]
     (hp : 5 ≤ p) (hk : 2 ≤ k) (hgp : ¬ p ∣ g) (hgpow : (g : ZMod p) ^ k ≠ 1)
