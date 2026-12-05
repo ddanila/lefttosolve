@@ -1,0 +1,200 @@
+// Exhaust the three coordinate partitions of eight distinct outside triples.
+// Build with c++ -std=c++17 -O2 check-shared-forbidden-ports.cpp.
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <iostream>
+#include <map>
+#include <numeric>
+#include <queue>
+#include <vector>
+
+constexpr int vertices = 8;
+constexpr int label_degree = 4;
+constexpr int subset_count = 1 << vertices;
+using Labels = std::array<int, vertices>;
+using PairMask = std::uint32_t;
+
+struct Partition {
+    Labels labels;
+    std::vector<int> sizes;
+    std::array<int, subset_count> shared_ports{};
+    PairMask equal_pairs = 0;
+};
+
+// Encode a partition in order of first appearance, removing label names.
+int normalized_code(const Labels& labels) {
+    Labels renaming;
+    renaming.fill(-1);
+    int next = 0;
+    int code = 0;
+    for (int label : labels) {
+        if (renaming[label] < 0)
+            renaming[label] = next++;
+        code = code * vertices + renaming[label];
+    }
+    return code;
+}
+
+Partition profile(const Labels& labels, const Labels& counts) {
+    Partition partition{};
+    partition.labels = labels;
+    for (int count : counts)
+        if (count)
+            partition.sizes.push_back(count);
+    std::sort(partition.sizes.rbegin(), partition.sizes.rend());
+    int pair = 0;
+    for (int u = 0; u < vertices; ++u)
+        for (int v = u + 1; v < vertices; ++v, ++pair)
+            if (labels[u] == labels[v])
+                partition.equal_pairs |= PairMask{1} << pair;
+    for (int mask = 0; mask < subset_count; ++mask) {
+        if (__builtin_popcount(mask) != 4)
+            continue;
+        Labels selected{};
+        for (int v = 0; v < vertices; ++v)
+            if (mask & (1 << v))
+                ++selected[labels[v]];
+        for (int label = 0; label < vertices; ++label)
+            if (selected[label] == 2)
+                partition.shared_ports[mask] += label_degree - counts[label];
+    }
+    return partition;
+}
+
+void enumerate_partitions(int vertex, int next, Labels& labels, Labels& counts,
+                          std::vector<Partition>& partitions) {
+    if (vertex == vertices) {
+        partitions.push_back(profile(labels, counts));
+        return;
+    }
+    for (int label = 0; label <= next; ++label) {
+        if (counts[label] == label_degree)
+            continue;
+        labels[vertex] = label;
+        ++counts[label];
+        enumerate_partitions(vertex + 1, std::max(next, label + 1), labels, counts, partitions);
+        --counts[label];
+    }
+}
+
+Labels identity() {
+    Labels permutation{};
+    std::iota(permutation.begin(), permutation.end(), 0);
+    return permutation;
+}
+
+std::vector<Labels> stabilizer_generators(const Partition& partition) {
+    std::vector<std::vector<int>> blocks(partition.sizes.size());
+    for (int v = 0; v < vertices; ++v)
+        blocks[partition.labels[v]].push_back(v);
+    std::vector<Labels> generators;
+    for (const auto& block : blocks) {
+        for (std::size_t k = 1; k < block.size(); ++k) {
+            auto permutation = identity();
+            std::swap(permutation[block.front()], permutation[block[k]]);
+            generators.push_back(permutation);
+        }
+    }
+    for (std::size_t i = 0; i < blocks.size(); ++i) {
+        for (std::size_t j = i + 1; j < blocks.size(); ++j) {
+            if (blocks[i].size() != blocks[j].size())
+                continue;
+            auto permutation = identity();
+            for (std::size_t k = 0; k < blocks[i].size(); ++k)
+                std::swap(permutation[blocks[i][k]], permutation[blocks[j][k]]);
+            generators.push_back(permutation);
+        }
+    }
+    return generators;
+}
+
+void mark_orbit(std::size_t start, const std::vector<Labels>& generators,
+                const std::vector<Partition>& partitions,
+                const std::map<int, std::size_t>& index, std::vector<bool>& seen) {
+    std::queue<std::size_t> queue;
+    queue.push(start);
+    seen[start] = true;
+    while (!queue.empty()) {
+        auto current = queue.front();
+        queue.pop();
+        for (const auto& permutation : generators) {
+            Labels relabeled{};
+            for (int v = 0; v < vertices; ++v)
+                relabeled[v] = partitions[current].labels[permutation[v]];
+            auto image = index.at(normalized_code(relabeled));
+            if (!seen[image]) {
+                seen[image] = true;
+                queue.push(image);
+            }
+        }
+    }
+}
+
+int minimum_shared_ports(const Partition& a, const Partition& b, const Partition& c,
+                         const std::vector<int>& pair_vertices, int maximum) {
+    PairMask adjacent = a.equal_pairs | b.equal_pairs | c.equal_pairs;
+    int best = maximum + 1;
+    for (std::size_t i = 0; i < pair_vertices.size() && best; ++i) {
+        if (adjacent & (PairMask{1} << i))
+            continue;
+        for (std::size_t j = i + 1; j < pair_vertices.size() && best; ++j) {
+            if ((adjacent & (PairMask{1} << j)) || (pair_vertices[i] & pair_vertices[j]))
+                continue;
+            int mask = pair_vertices[i] | pair_vertices[j];
+            best = std::min(best, a.shared_ports[mask] + b.shared_ports[mask] + c.shared_ports[mask]);
+        }
+    }
+    return best;
+}
+
+int main() {
+    Labels labels{}, counts{};
+    std::vector<Partition> partitions;
+    enumerate_partitions(0, 0, labels, counts, partitions);
+    std::map<int, std::size_t> index;
+    std::map<std::vector<int>, std::size_t> first;
+    for (std::size_t i = 0; i < partitions.size(); ++i) {
+        index.emplace(normalized_code(partitions[i].labels), i);
+        first.emplace(partitions[i].sizes, i);
+    }
+    std::vector<int> pair_vertices;
+    for (int u = 0; u < vertices; ++u)
+        for (int v = u + 1; v < vertices; ++v)
+            pair_vertices.push_back((1 << u) | (1 << v));
+
+    constexpr int maximum = 4;
+    std::array<unsigned long long, maximum + 1> histogram{};
+    // Permute layers to order their size signatures. Then permute vertices
+    // to fix the first layer and quotient the second by its stabilizer.
+    for (const auto& entry : first) {
+        const auto& a = partitions[entry.second];
+        auto generators = stabilizer_generators(a);
+        std::vector<bool> seen(partitions.size());
+        for (std::size_t j = 0; j < partitions.size(); ++j) {
+            const auto& b = partitions[j];
+            if (b.sizes < a.sizes || seen[j])
+                continue;
+            mark_orbit(j, generators, partitions, index, seen);
+            for (const auto& c : partitions) {
+                if (c.sizes < b.sizes || (a.equal_pairs & b.equal_pairs & c.equal_pairs))
+                    continue;
+                int best = minimum_shared_ports(a, b, c, pair_vertices, maximum);
+                if (best > maximum) {
+                    std::cerr << "No pair choice with at most " << maximum << " shared ports\n";
+                    for (const auto* partition : {&a, &b, &c}) {
+                        for (int label : partition->labels)
+                            std::cerr << label;
+                        std::cerr << '\n';
+                    }
+                    return 1;
+                }
+                ++histogram[best];
+            }
+        }
+    }
+    std::cout << partitions.size() << " partitions; "
+              << std::accumulate(histogram.begin(), histogram.end(), 0ULL) << " configurations\n";
+    for (int best = 0; best <= maximum; ++best)
+        std::cout << best << ' ' << histogram[best] << '\n';
+}

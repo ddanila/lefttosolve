@@ -182,8 +182,8 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 - **MO 143656 — extend the core-model theorem to intersecting outside triples.** Started: 2026-12-05 11:51 UTC. Box ends: 2026-12-06 11:51 UTC. Half-time answer: the general Lean route is unverified. First settle the eight-outside reservation step, then assess a checker-sized reduction. The site had no pending root receipt at 11:51 UTC. [Notes](problems/mo-143656/README.md).
 
-- Offline action: For MO 143656, look for a failure of the bounded-flow split on eight intersecting outside triples or a counting argument that guarantees a feasible pair choice.
-- Offline inputs: `problems/mo-143656/README.md`
+- Offline action: For MO 143656, use the proved shared-port bound to target the two collector budgets in the eight-outside split. Start with the 28 enumerated configurations whose best shared cost is four.
+- Offline inputs: `problems/mo-143656/README.md`, `problems/mo-143656/check-shared-forbidden-ports.cpp`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first action whose declared files are present. If none are ready, it reports missing inputs for the first action. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.
 
