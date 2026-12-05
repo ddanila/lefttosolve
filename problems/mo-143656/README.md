@@ -6499,3 +6499,26 @@ verification. Adding the triple charges to the linear
 program did not increase that count on this run. The
 remaining patterns require stronger charges or branching
 on the individual failure modes.
+
+For more cost-three patterns, the checker now branches on
+the three separate pair-failure inequalities. Under the
+assumption that every pair fails, the sum of the maximal
+charge reaches the threshold for each pair. A branch
+chooses a pair and adds one of its three individual
+failure inequalities. At a leaf, nonnegative multipliers
+on these inequalities and unrestricted multipliers on
+the label-count equations give nonpositive coefficients
+on every possible core type and a positive lower bound.
+This is an integer contradiction. All three branches
+must be verified whenever a pair is selected.
+
+The additional certificates cover 286 cost-three
+patterns, disjoint from the 62 certified without branches.
+The verifier checked all 1,970 leaves. Pipe the
+`--shared-cost 3` stream into
+`search-tight-core-profiles.py --verify-non-tight-branches cost-three-branches.json`.
+The corresponding `--generate-non-tight-branches` mode
+proposes exact certificates from the same pattern format.
+The current search limits the tree depth, so remaining
+patterns are not classified by its failure to find a
+certificate.
