@@ -223,5 +223,15 @@ lists contain only `propext`, `Classical.choice` and `Quot.sound`.
 Lean checks multiplication and inversion at the identity and both partial
 derivatives of the commutator on the identity axes. For the commutator
 `C(g,h)=g*h*g⁻¹*h⁻¹`, these are `Ad_g X − X` in the second variable
-at h=1 and `X − Ad_h X` in the first at g=1. Comparing their mixed
-derivatives in fixed coordinates remains the next formal step.
+at h=1 and `X − Ad_h X` in the first at g=1. The mixed-derivative comparison is an alternative to the integral-curve proof below.
+
+Lean checks antisymmetry by a route through global integral curves.
+Left translation extends one local solution to every starting point
+with the same lifetime. Mathlib's uniform-time theorem then provides
+a global solution through the identity. Uniqueness gives its addition
+law, so conjugation by any point of the curve fixes the curve. Taking
+the derivative at zero shows that the adjoint along the curve fixes
+its initial vector X. Differentiating once more gives A_X X=0, and
+polarization gives A_X Y=−A_Y X. This avoids comparing Hessians in
+coordinates. The registered finite-dimensional real model is complete,
+as required by the integral-curve existence theorem.

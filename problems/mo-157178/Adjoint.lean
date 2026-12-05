@@ -203,4 +203,144 @@ theorem derivative_commutator_first (g : G) (X : E) :
   erw [derivative_commutator_second]
   exact neg_sub _ _
 
+private theorem left_translate_invariantField (X : GroupLieAlgebra 𝓘(ℝ, E) G)
+    (g h : G) :
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun k : G => g * k) h
+        (mulInvariantVectorField X h) = mulInvariantVectorField X (g * h) := by
+  have heq : (fun k : G => (g * h) * k) =
+      (fun k : G => g * k) ∘ (fun k : G => h * k) := by
+    funext k
+    simp [mul_assoc]
+  have hg := (contMDiff_mul_left (I := 𝓘(ℝ, E)) (n := ∞) (a := g)).mdifferentiable
+    (by simp) h
+  have hh := (contMDiff_mul_left (I := 𝓘(ℝ, E)) (n := ∞) (a := h)).mdifferentiable
+    (by simp) 1
+  unfold mulInvariantVectorField
+  rw [heq]
+  exact (mfderiv_comp_apply_of_eq (x := (1 : G)) (y := h) hg hh (mul_one h) X).symm
+
+theorem integralCurveOn_left_translate (X : GroupLieAlgebra 𝓘(ℝ, E) G)
+    {γ : ℝ → G} {s : Set ℝ} (hγ : IsMIntegralCurveOn γ (mulInvariantVectorField X) s)
+    (g : G) :
+    IsMIntegralCurveOn (fun t => g * γ t) (mulInvariantVectorField X) s := by
+  intro t ht
+  have hg := (contMDiff_mul_left (I := 𝓘(ℝ, E)) (n := ∞) (a := g)).mdifferentiable
+    (by simp) (γ t)
+  have hc := hg.hasMFDerivAt.comp_hasMFDerivWithinAt t (hγ t ht)
+  have hd : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun k : G => g * k) (γ t)).comp
+      ((1 : ℝ →L[ℝ] ℝ).smulRight (mulInvariantVectorField X (γ t))) =
+      (1 : ℝ →L[ℝ] ℝ).smulRight (mulInvariantVectorField X (g * γ t)) := by
+    apply ContinuousLinearMap.ext
+    intro u
+    change mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun k : G => g * k) (γ t)
+      (u • mulInvariantVectorField X (γ t)) = u • mulInvariantVectorField X (g * γ t)
+    rw [map_smul, left_translate_invariantField]
+  erw [hd] at hc
+  exact hc
+
+private theorem invariantField_smooth_one (X : GroupLieAlgebra 𝓘(ℝ, E) G) :
+    ContMDiff 𝓘(ℝ, E) (𝓘(ℝ, E).prod 𝓘(ℝ, E)) 1
+      (fun x : G => (⟨x, mulInvariantVectorField X x⟩ : TangentBundle 𝓘(ℝ, E) G)) := by
+  let _ : LieGroup 𝓘(ℝ, E) (minSmoothness ℝ 3) G :=
+    LieGroup.of_le (n := ∞) (by
+      simp only [minSmoothness_of_isRCLikeNormedField]
+      exact WithTop.coe_le_coe.mpr (show (3 : ℕ∞) ≤ ⊤ from le_top))
+  exact (contMDiff_mulInvariantVectorField X).of_le (by simp)
+
+theorem exists_invariantIntegralCurve [T2Space G] [CompleteSpace E]
+    (X : GroupLieAlgebra 𝓘(ℝ, E) G) :
+    ∃ γ : ℝ → G, γ 0 = 1 ∧ IsMIntegralCurve γ (mulInvariantVectorField X) := by
+  have hv := invariantField_smooth_one X
+  obtain ⟨γ, h0, hγ⟩ := exists_isMIntegralCurveAt_of_contMDiffAt_boundaryless
+    (t₀ := 0) (x₀ := (1 : G)) (v := mulInvariantVectorField X) hv.contMDiffAt
+  obtain ⟨ε, hε, hball⟩ := isMIntegralCurveAt_iff'.mp hγ
+  have hI : IsMIntegralCurveOn γ (mulInvariantVectorField X) (Set.Ioo (-ε) ε) := by
+    simpa [Real.ball_eq_Ioo] using hball
+  apply exists_isMIntegralCurve_of_isMIntegralCurveOn hv hε _ (1 : G)
+  intro x
+  exact ⟨fun t => x * γ t, by simp [h0], integralCurveOn_left_translate X hI x⟩
+
+theorem invariantIntegralCurve_add [T2Space G] (X : GroupLieAlgebra 𝓘(ℝ, E) G)
+    {γ : ℝ → G} (h0 : γ 0 = 1) (hγ : IsMIntegralCurve γ (mulInvariantVectorField X))
+    (s t : ℝ) :
+    γ (s + t) = γ s * γ t := by
+  have hleft : IsMIntegralCurve (fun u => γ s * γ u) (mulInvariantVectorField X) :=
+    isMIntegralCurve_iff_isMIntegralCurveOn.mpr
+      (integralCurveOn_left_translate X (hγ.isMIntegralCurveOn Set.univ) (γ s))
+  have heq := isMIntegralCurve_Ioo_eq_of_contMDiff_boundaryless (t₀ := 0)
+    (invariantField_smooth_one X) (hγ.comp_add s) hleft (by simp [h0])
+  simpa only [Function.comp_apply, add_comm t s] using congrFun heq t
+
+omit [LieGroup 𝓘(ℝ, E) ∞ G] in
+private theorem invariantIntegralCurve_initial_derivative
+    (X : GroupLieAlgebra 𝓘(ℝ, E) G)
+    {γ : ℝ → G} (h0 : γ 0 = 1) (hγ : IsMIntegralCurve γ (mulInvariantVectorField X)) :
+    HasMFDerivAt 𝓘(ℝ, ℝ) 𝓘(ℝ, E) γ 0 ((1 : ℝ →L[ℝ] ℝ).smulRight X) := by
+  have h := hγ 0
+  have hv : mulInvariantVectorField X (γ 0) = X := by
+    erw [h0]
+    unfold mulInvariantVectorField
+    have hfun : (fun k : G => 1 * k) = id := by funext k; simp
+    erw [hfun, mfderiv_id]
+    rfl
+  erw [hv] at h
+  exact h
+
+theorem invariantIntegralCurve_adjoint_fixed [T2Space G]
+    (X : GroupLieAlgebra 𝓘(ℝ, E) G)
+    {γ : ℝ → G} (h0 : γ 0 = 1) (hγ : IsMIntegralCurve γ (mulInvariantVectorField X)) (t : ℝ) :
+    adjointOperator (E := E) (γ t) X = X := by
+  let c (g : G) := γ t * g * (γ t)⁻¹
+  have heq : c ∘ γ = γ := by
+    funext u
+    have hu : γ t * γ u = γ u * γ t := by
+      rw [← invariantIntegralCurve_add X h0 hγ, ← invariantIntegralCurve_add X h0 hγ,
+        add_comm t u]
+    change γ t * γ u * (γ t)⁻¹ = γ u
+    rw [hu, mul_assoc, mul_inv_cancel, mul_one]
+  have hX := invariantIntegralCurve_initial_derivative X h0 hγ
+  have hdc := (conjugation_smooth (E := E) (γ t)).mdifferentiable (by simp) (1 : G)
+  have hd := mfderiv_comp_apply_of_eq (f := γ) (g := c) (x := (0 : ℝ)) (y := (1 : G))
+    hdc hX.mdifferentiableAt h0 (1 : ℝ)
+  erw [heq, hX.mfderiv] at hd
+  have hone : ((1 : ℝ →L[ℝ] ℝ).smulRight X) 1 = X := by
+    change (1 : ℝ) • X = X
+    exact one_smul ℝ X
+  erw [hone] at hd
+  exact hd.symm
+
+theorem infinitesimalAdjoint_self [T2Space G] [CompleteSpace E]
+    (X : GroupLieAlgebra 𝓘(ℝ, E) G) :
+    infinitesimalAdjoint (G := G) X X = 0 := by
+  obtain ⟨γ, h0, hγ⟩ := exists_invariantIntegralCurve X
+  let ρ := adjointOperator (E := E) (G := G)
+  let L : (E →L[ℝ] E) →L[ℝ] E := ContinuousLinearMap.apply ℝ E X
+  have heq : L ∘ (ρ ∘ γ) = fun _ => X := by
+    funext t
+    exact invariantIntegralCurve_adjoint_fixed X h0 hγ t
+  have hX := invariantIntegralCurve_initial_derivative X h0 hγ
+  have hρ := (adjoint_smooth (E := E) (G := G)).mdifferentiable (by simp)
+  have hL : HasFDerivAt L L (ρ (γ 0)) := L.hasFDerivAt
+  have hchain := hL.hasMFDerivAt.comp 0
+    ((hρ (γ 0)).hasMFDerivAt.comp 0 hX)
+  have hzero := hchain.mfderiv
+  erw [heq, mfderiv_const] at hzero
+  have happly := congrArg (fun A : ℝ →L[ℝ] E => A 1) hzero
+  have hone : ((1 : ℝ →L[ℝ] ℝ).smulRight X) 1 = X := by
+    change (1 : ℝ) • X = X
+    exact one_smul ℝ X
+  change (0 : E) = L (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E →L[ℝ] E) ρ (γ 0)
+    (((1 : ℝ →L[ℝ] ℝ).smulRight X) 1)) at happly
+  erw [hone, h0] at happly
+  exact happly.symm
+
+theorem infinitesimalAdjoint_antisymm [T2Space G] [CompleteSpace E]
+    (X Y : GroupLieAlgebra 𝓘(ℝ, E) G) :
+    infinitesimalAdjoint (G := G) X Y = -infinitesimalAdjoint (G := G) Y X := by
+  have h := infinitesimalAdjoint_self (G := G) (X + Y)
+  have hadd := map_add (infinitesimalAdjoint (G := G)) X Y
+  erw [hadd, add_apply, map_add, map_add,
+    infinitesimalAdjoint_self, infinitesimalAdjoint_self, zero_add, add_zero] at h
+  exact eq_neg_of_add_eq_zero_left h
+
 end MO157178
