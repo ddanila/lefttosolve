@@ -909,3 +909,27 @@ on eight, and 81 of 100 on ten. Each successful assignment was
 checked against the three matchings. A failed decomposition
 leaves open other decompositions and other ways to obtain the
 three matchings.
+
+Retrying the 87 failed samples with new random splits of their
+cores found a three-factor certificate for every sample. The
+largest number of additional decompositions tried before success
+was seven. An independent integer program for full six-coloring
+also found a coloring with at most three outside colors in
+all 87 cases, and the witnesses were checked against every graph
+edge. This comparison concerns the sampled completions. The
+identical-pairing construction based on \(K_4\) still requires
+four outside colors.
+
+The factor certificate can also reserve four colors. Assign two
+reserved colors to the first factor and one to each of the
+other two. In the first factor require that neither of its two
+designated colors occurs at both labels of any selected pair.
+The pair can then be assigned those two colors bijectively
+while avoiding the outside colors. In each other factor choose
+one incidence as before, requiring that the designated color
+does not occur at both labels of a pair. This chooses a covering
+matching for each of the four colors. The first factor uses
+every layer-label vertex exactly once, so every such vertex
+loses at least one edge. The residual incidence graph therefore
+has maximum degree two on both sides and takes the last two
+colors.

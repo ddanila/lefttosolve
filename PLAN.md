@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, test the three-factor certificate with alternate decompositions on the samples whose first decomposition failed. Compare against direct search for three disjoint covering matchings to isolate any loss from the factor constraint.
+- Offline action: For MO 143656, test the four-color factor certificate on completions where three outside colors fail. Start with the K4 gadgets and vary the three layer pairings while preserving the forced pairwise inequalities.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`
