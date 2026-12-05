@@ -584,18 +584,18 @@ that its surviving cube class is empty.
 checks a packed inverse modulo the product of several candidate primes.
 Reducing that identity modulo each prime recovers the corresponding
 Bernoulli coefficient. One coprimality check rules out numerator
-divisibility at every prime in the group. Eleven generated certificates checked 259 prime cofactors
+divisibility at every prime in the group. Twelve generated certificates checked 323 prime cofactors
 at degree 6260. [Factor6263Batch.lean](problems/a284760/Factor6263Batch.lean)
 checks that these are all remaining primes in the class before
-15,188,639 and advances the formal multiple-of-6263 cutoff to
-6263·15,188,639. The larger certificates used separate data and
+18,676,573 and advances the formal multiple-of-6263 cutoff to
+6263·18,676,573 = 116,971,376,699. The larger certificates used separate data and
 replay modules, with every source below 512 KiB. The twenty-four-prime
 batch's whole product check exceeded the memory cap. All thirteen
 product windows of up to 512 digits passed separately and combined.
 The three forty-eight-prime batches also split their input checks into
 windows of up to 1024 digits and used divisor witnesses for their
-405-, 342- and 405-index cofactor intervals. The sixty-four-prime
-batch checked a 504-index interval with the same window sizes
+405-, 342- and 405-index cofactor intervals. The two sixty-four-prime
+batches checked 504- and 557-index intervals with the same window sizes
 and a verified cached product. Reproduce the certificates with
 `generate_batch_bernoulli_certificate.py 6260 OUTPUT/MODULE.lean PRIME ...`,
 using the prime lists and options in the import comments. When the
