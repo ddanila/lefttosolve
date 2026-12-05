@@ -739,4 +739,109 @@ theorem invariant_orthogonal_complement [FiniteDimensional ℝ E]
       _ = C (adjointOperator (E := E) g⁻¹ w) x := hinv g _ _
       _ = 0 := (LinearMap.BilinForm.mem_orthogonal_iff.mp hx) _ (hW g⁻¹ w hw)
 
+section Restriction
+
+variable {W : Submodule ℝ E} (P : E →L[ℝ] W)
+
+private noncomputable def restrictOperator : (E →L[ℝ] E) →L[ℝ] (W →L[ℝ] W) :=
+  (ContinuousLinearMap.compL ℝ W E W P).comp
+    ((ContinuousLinearMap.compL ℝ W E E).flip W.subtypeL)
+
+noncomputable def adjointRestriction (g : G) : W →L[ℝ] W :=
+  restrictOperator P (adjointOperator (E := E) g)
+
+theorem adjointRestriction_smooth :
+    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, W →L[ℝ] W) ∞ (adjointRestriction P (G := G)) := by
+  let T : (E →L[ℝ] E) →L[ℝ] (W →L[ℝ] W) := restrictOperator P
+  have hd : ContDiff ℝ ∞ (T : (E →L[ℝ] E) → (W →L[ℝ] W)) :=
+    ContinuousLinearMap.contDiff (𝕜 := ℝ) (E := E →L[ℝ] E) (F := W →L[ℝ] W) T
+  exact hd.contMDiff.comp (adjoint_smooth (E := E) (G := G))
+
+variable (hP : ∀ w : W, P w = w)
+variable (hW : ∀ (g : G) (x : E), x ∈ W → adjointOperator (E := E) g x ∈ W)
+
+include hP hW in
+theorem adjointRestriction_apply (g : G) (w : W) :
+    (adjointRestriction P g w : E) = adjointOperator (E := E) g w := by
+  let v : W := ⟨adjointOperator (E := E) g w, hW g w w.2⟩
+  exact congrArg Subtype.val (hP v)
+
+include hP hW in
+theorem adjointRestriction_mul (g k : G) :
+    adjointRestriction P (g * k) = (adjointRestriction P g).comp (adjointRestriction P k) := by
+  apply ContinuousLinearMap.ext
+  intro w
+  apply Subtype.ext
+  change (adjointRestriction P (g * k) w : E) =
+    (adjointRestriction P g (adjointRestriction P k w) : E)
+  rw [adjointRestriction_apply P hP hW, adjointRestriction_apply P hP hW,
+    adjointRestriction_apply P hP hW]
+  exact congrArg (fun A : E →L[ℝ] E => A w) (adjoint_mul (E := E) g k)
+
+include hP hW in
+theorem adjointRestriction_one :
+    adjointRestriction P (1 : G) = ContinuousLinearMap.id ℝ W := by
+  apply ContinuousLinearMap.ext
+  intro w
+  apply Subtype.ext
+  change (adjointRestriction P (1 : G) w : E) = w
+  rw [adjointRestriction_apply P hP hW]
+  exact congrArg (fun A : E →L[ℝ] E => A w) (adjoint_one (E := E) (G := G))
+
+include hP hW in
+theorem adjointRestriction_derivative_injective_or_trivial [T2Space G] [CompleteSpace E]
+    (hs : OMA.S_mo_157178.IsSimpleLieGroup G) :
+    Function.Injective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, W →L[ℝ] W)
+      (adjointRestriction P (G := G)) (1 : G)) ∨
+      ∀ g : G, adjointRestriction P g = ContinuousLinearMap.id ℝ W := by
+  let ρ : G →* (W →L[ℝ] W) :=
+    { toFun := adjointRestriction P
+      map_one' := adjointRestriction_one P hP hW
+      map_mul' := adjointRestriction_mul P hP hW }
+  have hc : IsClosed (ρ.ker : Set G) :=
+    isClosed_eq (adjointRestriction_smooth P).continuous continuous_const
+  obtain hdisc | htop := hs.2.2 ρ.ker ⟨inferInstance, hc⟩
+  · left
+    apply representation_derivative_injective_of_discrete (adjointRestriction P)
+      (adjointRestriction_smooth P) (adjointRestriction_mul P hP hW)
+    have heq : {g : G | adjointRestriction P g = adjointRestriction P (1 : G)} =
+        (ρ.ker : Set G) := by
+      ext g
+      change adjointRestriction P g = adjointRestriction P (1 : G) ↔ ρ g = 1
+      rw [adjointRestriction_one P hP hW]
+      rfl
+    rw [heq]
+    exact isDiscrete_iff_discreteTopology.mpr hdisc
+  · right
+    intro g
+    have hg : g ∈ ρ.ker := htop ▸ Subgroup.mem_top g
+    exact MonoidHom.mem_ker.mp hg
+
+include hP hW in
+theorem adjointRestriction_derivative_apply (X : GroupLieAlgebra 𝓘(ℝ, E) G) (w : W) :
+    let D : W →L[ℝ] W :=
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, W →L[ℝ] W) (adjointRestriction P (G := G)) 1 X
+    (D w : E) = infinitesimalAdjoint (G := G) X w := by
+  let r := adjointRestriction P (G := G)
+  let a := adjointOperator (E := E) (G := G)
+  let L : (W →L[ℝ] W) →L[ℝ] E :=
+    W.subtypeL.comp (ContinuousLinearMap.apply ℝ W w)
+  let M : (E →L[ℝ] E) →L[ℝ] E := ContinuousLinearMap.apply ℝ E (w : E)
+  have heq : L ∘ r = M ∘ a := by
+    funext g
+    exact adjointRestriction_apply P hP hW g w
+  have hL : HasFDerivAt L L (r 1) := L.hasFDerivAt
+  have hM : HasFDerivAt M M (a 1) := M.hasFDerivAt
+  have hleft := mfderiv_comp_apply (f := r) (g := L) (x := (1 : G))
+    hL.hasMFDerivAt.mdifferentiableAt ((adjointRestriction_smooth P).mdifferentiable (by simp) 1) X
+  have hright := mfderiv_comp_apply (f := a) (g := M) (x := (1 : G))
+    hM.hasMFDerivAt.mdifferentiableAt ((adjoint_smooth (E := E) (G := G)).mdifferentiable (by simp) 1) X
+  erw [hL.hasMFDerivAt.mfderiv] at hleft
+  erw [hM.hasMFDerivAt.mfderiv] at hright
+  erw [heq] at hleft
+  exact hleft.symm.trans hright
+
+
+end Restriction
+
 end MO157178

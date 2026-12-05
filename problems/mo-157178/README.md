@@ -261,3 +261,11 @@ the orthogonal complement for this form is an invariant complement
 of each invariant subspace. This uses the finite-dimensional
 bilinear-form orthogonality theorems with the original model-space
 norm still available.
+
+For an invariant W, Lean checks that the restricted adjoint is smooth
+by writing it as inclusion into the ambient space, the exact adjoint,
+and a fixed continuous linear projection back to W. Lean verifies the
+representation laws and the derivative formula on each vector of W.
+The normal closed kernel then gives a checked dichotomy under the
+registered simplicity hypothesis: the derivative is injective or the
+restriction acts trivially.
