@@ -1,10 +1,48 @@
 """No-network tests of the comparison with upstream main."""
 import subprocess
 import unittest
+from unittest.mock import patch
 
 import on_main
 
 OURS = b'theorem x : True := trivial\n'
+
+
+class AuditReads(unittest.TestCase):
+    def test_reads_both_folders_from_one_commit(self):
+        with patch.object(on_main, 'gh_json', side_effect=[
+            {'object': {'sha': 'pinned'}},
+            {'tree': [{'path': 'a.lean', 'sha': 'blob'}]},
+            {'tree': []},
+        ]) as read:
+            self.assertEqual(on_main.main_tree(), {'proofs/a.lean': 'blob'})
+        self.assertEqual([call.args[0].rsplit('/', 1)[-1] for call in read.call_args_list],
+                         ['main', 'pinned:proofs', 'pinned:reductions'])
+
+    def test_incomplete_tree_leaves_audit_unknown(self):
+        with patch.object(on_main, 'gh_json', side_effect=[
+            {'object': {'sha': 'pinned'}}, {'tree': []}, {'truncated': True, 'tree': []},
+        ]):
+            self.assertIsNone(on_main.main_tree())
+
+    def test_timeout_returns_without_retrying(self):
+        with patch.object(on_main.subprocess, 'run', side_effect=subprocess.TimeoutExpired('gh', 15)) as run:
+            self.assertIsNone(on_main.gh_json('path'))
+        run.assert_called_once()
+
+    def test_snapshot_disables_lazy_fetch(self):
+        with patch.object(on_main, 'bounded_read',
+                          return_value=b'100644 blob abcd\tproofs/a.lean\0') as read:
+            self.assertEqual(on_main.snapshot_tree('clone', 'revision', ['proofs']),
+                             {'proofs/a.lean': 'abcd'})
+        read.assert_called_once_with(['git', '--no-lazy-fetch', '-C', 'clone', 'ls-tree',
+                                      '-rz', 'revision', '--', 'proofs'])
+
+    def test_missing_pr_inventory_is_unknown(self):
+        with patch.object(on_main, 'gh_json', return_value={'login': 'owner'}), patch.object(
+            on_main, 'bounded_read', side_effect=[b'{"submissions":[]}', None]
+        ):
+            self.assertIsNone(on_main.our_pull_requests())
 
 
 class Counting(unittest.TestCase):
