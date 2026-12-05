@@ -1499,3 +1499,46 @@ passed the palette test. An independent exhaustive check
 also considered all 203 equality patterns of the six
 marked colors up to renaming and verified extension for
 every pattern.
+
+### Other binary boundary types
+
+For a fixed binary outside set, the boundary at a layer-label
+vertex consists of \(4-s\) core ports, where \(s\) is the
+number of outside triples there. The colors within that
+boundary group are distinct. Their only effect on the outside
+is to remove those colors from the lists of its \(s\) vertices.
+
+The [boundary checker](check-binary-boundary.py) enumerates
+these color patterns up to renaming and uses a list-coloring
+search on the outside graph. The cube automorphisms generated
+by permuting the layers and flipping the two labels give
+three types each for six and five outside triples. All six
+vertex types extend every boundary pattern. For the six
+vertex types with missing pairs at Hamming distances 1, 2
+and 3 the pattern counts are respectively 114, 151 and 203.
+All five patterns for seven outside triples also extend.
+These are local extension checks, so they apply even if a
+binary set of odd size is only one part of the outside graph.
+
+For five triples, there are boundary colorings with no
+extension in every symmetry type. In the type
+`000,001,010,011,100`, the allowed lists can be
+\[
+\{1,2,3,5\},\ \{1,2,3\},\ \{1,2,5\},\ \{1,2\},\ \{3,5\}.
+\]
+All five vertices must receive different colors: the only
+nonadjacent pair is `011,100`, and its lists are disjoint.
+The union contains only four colors.
+
+The obstruction occurs for an actual regular completion.
+Use three cores and three private labels, numbered locally
+from 0. Put the five binary triples above and `222` outside,
+with the private labels understood to be distinct from all
+core labels. In core order the replacement pairs are
+`12,12,12` in layer one, `12,02,12` in layer two and
+`02,12,12` in layer three. The proper core coloring
+`013245 | 120543 | 230154` produces the lists above.
+The full coloring `315042 | 034251 | 420513 | 021354`
+shows that recoloring the cores can make the same completion
+extend. Both witnesses were checked against the original
+triple adjacencies.
