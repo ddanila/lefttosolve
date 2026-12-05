@@ -119,4 +119,39 @@ theorem not_quartic_zero_of_prime_shortlist_check (n p m g : ℕ) [Fact p.Prime]
   intro j hj
   exact of_decide_eq_true (List.all_eq_true.mp hcheck j hj)
 
+/-- Data sufficient to check a prime's complete square and cube shortlist. -/
+structure PrimeShortlistSeed where
+  p : ℕ
+  generator : ℕ
+  factors : List ℕ
+
+def PrimeShortlistSeed.check (s : PrimeShortlistSeed) : Bool :=
+  if hg : s.generator.Coprime (s.p ^ 2) then
+    decide (5 ≤ s.p ∧ 2 * (s.p / 2) + 1 = s.p ∧ s.factors.prod = s.p - 1 ∧
+      npowBinRec (s.p - 1) (s.generator : ZMod s.p) = 1) &&
+      s.factors.all (fun r => decide (r.Prime ∧
+        npowBinRec ((s.p - 1) / r) (s.generator : ZMod s.p) ≠ 1)) &&
+      primeShortlistCheck s.p (s.p / 2) s.generator hg
+  else false
+
+theorem PrimeShortlistSeed.sound (s : PrimeShortlistSeed) (n : ℕ) [Fact s.p.Prime]
+    (hs : s.check = true) (hn : 7 ≤ n) (ho : Odd n) (hpn : s.p ∣ n) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  unfold check at hs
+  split at hs
+  · rename_i hg
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at hs
+    obtain ⟨⟨⟨hp, hcard, hprod, hpow⟩, hcheck⟩, hrows⟩ := hs
+    exact not_quartic_zero_of_prime_shortlist_check n s.p (s.p / 2) s.generator
+      hn ho hp hpn hcard (primeShortlist_orderOf s.p s.generator s.factors
+        (by omega) hprod hpow hcheck) hg hrows
+  · simp at hs
+
+theorem not_quartic_zero_of_checked_seeds (n p : ℕ) [Fact p.Prime]
+    (seeds : List PrimeShortlistSeed) (hcheck : seeds.all PrimeShortlistSeed.check = true)
+    (hp : p ∈ seeds.map PrimeShortlistSeed.p) (hn : 7 ≤ n) (ho : Odd n) (hpn : p ∣ n) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hp
+  exact s.sound n (List.all_eq_true.mp hcheck s hs) hn ho hpn
+
 end OMA.A284760

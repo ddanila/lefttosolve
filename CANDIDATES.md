@@ -368,6 +368,21 @@ exponent before the cube test so the wrapped class 1 is covered.
 prime from 199 through 257, including the nonempty square shortlists
 at 233 and 257. This extends the prime-factor exclusion through 257
 and excludes odd composite inputs below 263² = 69,169 in Lean.
+The generated [prime-range certificates](problems/a284760/generate_prime_range.py)
+checked another 43 primes through 521 in nine Lean modules. An
+independent direct run counted 8,344 square tests and 23 rows requiring
+a cube test, all of which failed modulo p³.
+[PrimeBatch521.lean](problems/a284760/PrimeBatch521.lean) combines the
+ranges and excludes odd composites below 523² = 273,529. Its
+generated prerequisite comes from running
+`python3 problems/a284760/generate_prime_range.py 258 521 OUTPUT`
+and compiling the printed sources in order.
+Single-prime direct kernel checks at 509, 1009, 2003, 3001 and 4001
+passed in the local environment. Peak memory at 3001 was about 6.2 GiB
+and at 4001 about 8.9 GiB, above the 7 GiB checker budget. These are
+individual samples, so use the split operand method for checks near
+the budget.
+
 Direct modular sums at the shortlisted exponents verify the next digit. This independent method
 reproduced the sole survivor p = 6263 through 10,000 and checked the
 mod-p² shortlist of 631 exponent classes. Extending to 15,000 checked
