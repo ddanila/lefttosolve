@@ -252,4 +252,89 @@ theorem square_prime_sixth_moment_short (p e : ℕ) [Fact p.Prime]
   linear_combination h + 6 * hu +
     (e : R) * (↑(e - 1 : ℕ) : R) * ((p : R) ^ 2 - 1) * hd
 
+/-- The cubed-prime test at ninth-power precision uses only three
+moments on the prime block. -/
+theorem cube_prime_moment_mod_ninth_prime_blocks (p e : ℕ) [Fact p.Prime]
+    (hp : 11 ≤ p) (hmin : 8 ≤ e) (he : Even e)
+    (hpred₄ : ¬ p - 1 ∣ e - 4) (hpred₆ : ¬ p - 1 ∣ e - 6) :
+    let R := ZMod (p ^ 9)
+    (60 : R) * rangeMoment R (p ^ 3) e =
+      60 * (p : R) ^ 2 * rangeMoment R p e +
+        10 * (e : R) * (↑(e - 1) : R) * (p : R) ^ 4 * ((p : R) ^ 4 - 1) *
+          rangeMoment R p (e - 2) +
+        4 * (e.choose 4 : R) * (p : R) ^ 6 * ((p : R) ^ 2 - 1) *
+          (3 * (p : R) ^ 2 - 7) * rangeMoment R p (e - 4) := by
+  let R := ZMod (p ^ 9)
+  let z : ℤ := 60 * rangeMoment ℤ (p ^ 2) e -
+    (60 * (p : ℤ) * rangeMoment ℤ p e +
+      10 * (e : ℤ) * (↑(e - 1) : ℤ) * (p : ℤ) ^ 3 * ((p : ℤ) ^ 2 - 1) *
+        rangeMoment ℤ p (e - 2) +
+      4 * (e.choose 4 : ℤ) * (p : ℤ) ^ 5 * ((p : ℤ) ^ 2 - 1) *
+        (3 * (p : ℤ) ^ 2 - 7) * rangeMoment ℤ p (e - 4))
+  have hz : (p : ℤ) ^ 8 ∣ z := by
+    rw [← Nat.cast_pow]
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
+    change Int.castRingHom (ZMod (p ^ 8)) z = 0
+    simpa only [z, map_sub, map_pow, map_mul, map_natCast, map_add, map_one, map_ofNat,
+      rangeMoment, map_sum, sub_eq_zero] using
+      square_prime_moment_mod_eighth p e hp hmin he hpred₆
+  have hpz : (p : ℤ) ^ 9 ∣ (p : ℤ) * z := by
+    rw [show 9 = 8 + 1 by decide, pow_succ']
+    exact mul_dvd_mul_left _ hz
+  rw [← Nat.cast_pow] at hpz
+  have hpcast := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hpz
+  change Int.castRingHom R ((p : ℤ) * z) = 0 at hpcast
+  have hscaled :
+      (p : R) * (60 * rangeMoment R (p ^ 2) e -
+        (60 * (p : R) * rangeMoment R p e +
+          10 * (e : R) * (↑(e - 1) : R) * (p : R) ^ 3 * ((p : R) ^ 2 - 1) *
+            rangeMoment R p (e - 2) +
+          4 * (e.choose 4 : R) * (p : R) ^ 5 * ((p : R) ^ 2 - 1) *
+            (3 * (p : R) ^ 2 - 7) * rangeMoment R p (e - 4))) = 0 := by
+    simpa only [z, map_sub, map_pow, map_mul, map_natCast, map_add, map_one, map_ofNat,
+      rangeMoment, map_sum] using hpcast
+  have h9 := cube_prime_moment_mod_ninth p e (by omega) (by omega) he hpred₄
+  change (6 : R) * rangeMoment R (p ^ 3) e = _ at h9
+  change (60 : R) * rangeMoment R (p ^ 3) e = _
+  linear_combination 10 * h9 + hscaled
+
+
+/-- Expand the three prime moments in the cubed-prime test using
+only the reduced base exponents and the Fermat period. -/
+theorem cube_prime_ninth_moment_short (p e : ℕ) [Fact p.Prime]
+    (hp : 11 ≤ p) (hmin : 8 ≤ e) (he : Even e)
+    (hpred₄ : ¬ p - 1 ∣ e - 4) (hpred₆ : ¬ p - 1 ∣ e - 6)
+    (hk : 8 ≤ e % (p - 1)) (hc : 6 ≤ e / (p - 1)) :
+    let R := ZMod (p ^ 9)
+    let k := e % (p - 1)
+    let c := e / (p - 1)
+    (60 : R) * rangeMoment R (p ^ 3) e =
+      60 * shortPrimeMoment R p 2 7 k c +
+        10 * (e : R) * (↑(e - 1) : R) * ((p : R) ^ 4 - 1) *
+          shortPrimeMoment R p 4 5 (k - 2) c +
+        4 * (e.choose 4 : R) * ((p : R) ^ 2 - 1) * (3 * (p : R) ^ 2 - 7) *
+          shortPrimeMoment R p 6 3 (k - 4) c := by
+  let R := ZMod (p ^ 9)
+  let k := e % (p - 1)
+  let c := e / (p - 1)
+  change 8 ≤ k at hk
+  change 6 ≤ c at hc
+  have heq : k + c * (p - 1) = e := by
+    simpa only [k, c, Nat.mul_comm c (p - 1)] using Nat.mod_add_div e (p - 1)
+  have hu := scaled_prime_moment_short_period p 2 7 k c (by omega) (by omega)
+  have hm := scaled_prime_moment_short_period p 4 5 (k - 2) c (by omega) (by omega)
+  have hl := scaled_prime_moment_short_period p 6 3 (k - 4) c (by omega) (by omega)
+  change (p : R) ^ 2 * rangeMoment R p (k + c * (p - 1)) = _ at hu
+  change (p : R) ^ 4 * rangeMoment R p (k - 2 + c * (p - 1)) = _ at hm
+  change (p : R) ^ 6 * rangeMoment R p (k - 4 + c * (p - 1)) = _ at hl
+  rw [heq] at hu
+  rw [show k - 2 + c * (p - 1) = e - 2 by omega] at hm
+  rw [show k - 4 + c * (p - 1) = e - 4 by omega] at hl
+  have h := cube_prime_moment_mod_ninth_prime_blocks p e hp hmin he hpred₄ hpred₆
+  change (60 : R) * rangeMoment R (p ^ 3) e = _ at h ⊢
+  linear_combination h + 60 * hu +
+    10 * (e : R) * (↑(e - 1) : R) * ((p : R) ^ 4 - 1) * hm +
+    4 * (e.choose 4 : R) * ((p : R) ^ 2 - 1) * (3 * (p : R) ^ 2 - 7) * hl
+
+
 end OMA.A284760

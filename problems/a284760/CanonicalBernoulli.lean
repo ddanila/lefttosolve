@@ -348,4 +348,75 @@ theorem canonical_ninth_residue_eq_zero_of_quartic_zero
   change _ = 0
   rw [← h, hzero, mul_zero]
 
+/-- At every cubed prime divisor, the canonical ninth-power residue
+can be computed using only three short prime-block sums. -/
+theorem short_canonical_ninth_residue_eq_zero_of_quartic_zero
+    (transfer : BernoulliTotientTransfer) (n p : ℕ) [Fact p.Prime]
+    (hpn : p ^ 3 ∣ n) (hn : 7 ≤ n) (ho : Odd n)
+    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    let R := ZMod (p ^ 9)
+    let e := (n - 3) % (p ^ 6).totient
+    let k := e % (p - 1)
+    let c := e / (p - 1)
+    60 * shortPrimeMoment R p 2 7 k c +
+      10 * (e : R) * (↑(e - 1) : R) * ((p : R) ^ 4 - 1) *
+        shortPrimeMoment R p 4 5 (k - 2) c +
+      4 * (e.choose 4 : R) * ((p : R) ^ 2 - 1) * (3 * (p : R) ^ 2 - 7) *
+        shortPrimeMoment R p 6 3 (k - 4) c = 0 := by
+  let R := ZMod (p ^ 9)
+  let m := (p ^ 6).totient
+  let e := (n - 3) % m
+  let j := (n - 3) % (p - 1)
+  have hp : p.Prime := Fact.out
+  have hpn' : p ∣ n := (dvd_pow_self p (by decide : 3 ≠ 0)).trans hpn
+  have h5 := ((prime_obstructions_of_quartic_zero n (by omega) ho hd).2 p hp hpn').1
+  obtain ⟨hl, hu, hEven, hnum, _⟩ := quartic_zero_bernoulli_combo_index n p hn ho h5 hpn' hd
+  change 4 ≤ j at hl
+  change j ≤ p - 3 at hu
+  change Even j at hEven
+  change (p : ℤ) ∣ (bernoulli j).num at hnum
+  have hj : 8 ≤ j := by
+    by_contra! h
+    obtain ⟨u, hu⟩ := hEven
+    have hc : j = 4 ∨ j = 6 := by omega
+    rcases hc with h4 | h6
+    · rw [h4, show (bernoulli 4).num = -1 by decide +kernel] at hnum
+      exact hp.not_dvd_one (Int.natCast_dvd.mp hnum)
+    · rw [h6, show (bernoulli 6).num = 1 by decide +kernel] at hnum
+      exact hp.not_dvd_one (Int.natCast_dvd.mp hnum)
+  have hp11 : 11 ≤ p := by omega
+  have hzero : rangeMoment R (p ^ 3) e = 0 :=
+    canonical_cube_moment_eq_zero_of_quartic_zero transfer n p 3 (by omega) (by decide) hpn hn ho hd
+  obtain ⟨_, he, _, hep₄⟩ :=
+    canonical_short_moment_conditions n p 3 (by omega) (by decide) hpn hn ho hd
+  have hphi : m = p ^ 3 * (p ^ (3 - 1) * (p - 1)) :=
+    canonical_totient_factorization p 3 hp (by decide)
+  have hper : p - 1 ∣ m := by rw [hphi]; exact (dvd_mul_left (p - 1) _).trans (dvd_mul_left _ _)
+  have hmod : e ≡ n - 3 [MOD m] := Nat.mod_modEq _ _
+  have hsmall := hmod.of_dvd hper
+  change e % (p - 1) = j at hsmall
+  have hk : 8 ≤ e % (p - 1) := hsmall.symm ▸ hj
+  have hemin : 8 ≤ e := hk.trans (Nat.mod_le _ _)
+  have hep₆ : ¬ p - 1 ∣ e - 6 := by
+    intro h
+    have hh := (Nat.modEq_zero_iff_dvd.mpr h).add_right 6
+    rw [Nat.sub_add_cancel (by omega : 6 ≤ e), zero_add] at hh
+    change e % (p - 1) = 6 % (p - 1) at hh
+    rw [Nat.mod_eq_of_lt (by omega : 6 < p - 1)] at hh
+    omega
+  have heDiv : p ^ 3 ∣ e + 3 := by
+    have h := hmod.add_right 3
+    rw [Nat.sub_add_cancel (by omega : 3 ≤ n)] at h
+    apply Nat.modEq_zero_iff_dvd.mp
+    exact (h.of_dvd (by rw [hphi]; exact dvd_mul_right _ _)).trans (Nat.modEq_zero_iff_dvd.mpr hpn)
+  have hc : 6 ≤ e / (p - 1) := by
+    apply (Nat.le_div_iff_mul_le (by omega : 0 < p - 1)).mpr
+    have hle := Nat.le_of_dvd (by omega : 0 < e + 3) heDiv
+    have hsq : 11 * p ≤ p ^ 2 := by rw [pow_two]; exact Nat.mul_le_mul_right p hp11
+    have hcub := Nat.pow_le_pow_right hp.pos (by decide : 2 ≤ 3)
+    omega
+  have hshort := cube_prime_ninth_moment_short p e hp11 hemin he hep₄ hep₆ hk hc
+  change _ = 0
+  rw [← hshort, hzero, mul_zero]
+
 end OMA.A284760
