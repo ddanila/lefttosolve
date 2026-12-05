@@ -4125,3 +4125,58 @@ supplied from outside the path. Consequently
 cores occur in pairs on cycles, \(k=1\). Thus
 the extreme case is a one-core forbidden path
 and two two-core cycles.
+
+### Transferring the fifth-color omission to an exterior core
+
+Let \(S\) be the cores on the exceptional residual path,
+with forbidden endpoints \(x,y\) and internal labels
+\(P\). At the endpoint core \(u\) of \(x\), choose a
+reserved color \(B\) allowed and unused at \(x\). Suppose
+its old port \(uz\) has label \(z\) outside \(F\cup P\).
+Moving \(B\) to \(ux\) frees \(uz\) for the fifth color
+\(\alpha\). There is no other residual port from \(S\)
+at \(z\), since the entire residual component of \(S\)
+is the exceptional path.
+
+If \(z\) is outside the exterior residual graph or
+belongs to one of its paths, choose an exterior
+covering matching for \(\alpha\) that avoids \(z\).
+This is possible on a path by matching away from
+\(z\) along both halves. Every other exterior
+component can be matched on its core side. Within
+\(S\), use the matching omitting \(u\) and then
+give it \(uz\). This reserves \(\alpha\) at every
+core, and the five-reservation balancing theorem
+handles the unreserved ports.
+
+If \(z\) lies on an exterior cycle, either incident
+core \(w\) can be chosen to use \(\alpha\) at \(z\)
+in the exterior two-coloring. Color the original
+exceptional path with its omission at \(u\), so
+\(ux\) has the sole free color and the other
+residual port of \(u\) is omitted. After moving
+\(B\) to \(ux\), give the free color to that other
+port and assign \(\alpha\) to \(uz\), omitting the
+former \(\alpha\) edge at \(w\). This is proper:
+the old omitted label has no free-colored edge
+because its only other path incidence uses
+\(\alpha\), or it is the forbidden end label of
+a one-core path. At \(z\) the two \(\alpha\) ports
+have simply been exchanged. Thus the original
+omission has moved to \(w\).
+
+If either exterior neighbor of \(z\) has at most
+one original port into \(F\), choose that core
+as \(w\). The distinct-blocker bound over rotated
+omissions completes the fifth reservation.
+Hence a failed repair of this type requires
+an exterior cycle label with two neighbors
+each having at least two original forbidden
+ports. If the exceptional path has at least
+three cores and all its cores already have
+two original forbidden ports, this would
+require at least ten such ports in total.
+There are at most nine. In those cases every
+available endpoint rotation to a label
+outside \(F\cup P\) gives a full fifth
+reservation.
