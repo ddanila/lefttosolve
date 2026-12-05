@@ -175,7 +175,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-- Offline action: Screen MO 95972 from the cached statement. For a split local algebra with radical square zero, try extending the simple-top argument to a source with two-dimensional top. Use the socle test to identify which coatom kernels need comparison against nonsimple test modules.
+- Offline action: Screen MO 95972 from the cached statement. For a split local algebra with radical square zero and three-dimensional source top, test whether comparisons from two-generator quotients can give a coherent target coatom. The one- and two-dimensional cases are recorded in CANDIDATES.md.
 - Offline inputs: `.git/goal-screen-new/new-mo-95972.lean`, `CANDIDATES.md`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first runnable action. If none are runnable, it reports missing inputs for the first action.
