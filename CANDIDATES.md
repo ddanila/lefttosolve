@@ -158,8 +158,10 @@ vanishing. The axiom audit passes with only the three standard axioms.
 A kernel-checked finite certificate now rules out all prime divisors
 from 5 through 97 for odd n ≥ 7, including nonsquarefree inputs.
 It tests only exponents p*j−3 where j is odd and 1 ≤ j < p.
-The least-prime-factor bound then excludes every odd composite below
-101². Both results use only the three standard axioms.
+A verified binary modular power routine supplies the separate
+certificate at 101. The least-prime-factor bound then excludes every
+odd composite below 103². The axiom audit passes with only the three
+standard axioms.
 
 The obstruction at 3 and the exact prime-power cube test now check.
 The stock checker accepted the [local-tests reduction](reductions/oeis-a284760.R2.H2.R1.H1.R1.lean)

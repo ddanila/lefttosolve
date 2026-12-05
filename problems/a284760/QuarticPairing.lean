@@ -1607,6 +1607,54 @@ private theorem not_quartic_zero_of_cube_certificate (n p : ℕ) [Fact p.Prime]
   exact hcert ⟨j, hjlt⟩ hje (by
     simpa only [hrex] using (prime_cube_test_mod_short_period_of_dvd n p hn hp hpn).mp hc)
 
+private def modularPowerAux (m x k : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | fuel + 1 =>
+    if k = 0 then 1 % m else
+      let y := modularPowerAux m x (k / 2) fuel
+      (y ^ 2 * (if k % 2 = 0 then 1 else x)) % m
+
+private def modularPower (m x k : ℕ) : ℕ :=
+  modularPowerAux m x k (k + 1)
+
+private theorem cast_modularPowerAux (m x k fuel : ℕ) (hbound : k < fuel) :
+    (modularPowerAux m x k fuel : ZMod m) = (x : ZMod m) ^ k := by
+  induction fuel generalizing k with
+  | zero => omega
+  | succ fuel ih =>
+    rw [modularPowerAux]
+    split
+    · rename_i h
+      rw [h, pow_zero, ZMod.natCast_mod, Nat.cast_one]
+    · rename_i h
+      have hrec := ih (k / 2) (by omega)
+      simp only [ZMod.natCast_mod, Nat.cast_mul, Nat.cast_pow, hrec]
+      have he : k = k / 2 + k / 2 + k % 2 := by omega
+      conv_rhs => rw [he, pow_add, pow_add, ← pow_two]
+      congr 1
+      split
+      · rename_i h0
+        rw [h0, pow_zero, Nat.cast_one]
+      · rename_i h0
+        rw [show k % 2 = 1 by omega, pow_one]
+
+private theorem cast_modularPower (m x k : ℕ) :
+    (modularPower m x k : ZMod m) = (x : ZMod m) ^ k :=
+  cast_modularPowerAux m x k (k + 1) (Nat.lt_succ_self k)
+
+private theorem cube_test_of_modular_sum (p k : ℕ)
+    (h : (∑ i ∈ range p, modularPower (p ^ 3) i k) % p ^ 3 ≠ 0) :
+    ¬ (p : ℤ) ^ 3 ∣ rangeMoment ℤ p k := by
+  intro hd
+  have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ (p ^ 3)).mpr
+    (by simpa only [Nat.cast_pow] using hd)
+  change Int.castRingHom (ZMod (p ^ 3)) (rangeMoment ℤ p k) = 0 at hz
+  rw [map_rangeMoment] at hz
+  let s := ∑ i ∈ range p, modularPower (p ^ 3) i k
+  have hs : (s : ZMod (p ^ 3)) = 0 := by
+    simpa only [s, Nat.cast_sum, cast_modularPower, rangeMoment] using hz
+  exact h (Nat.mod_eq_zero_of_dvd ((ZMod.natCast_eq_zero_iff _ _).mp hs))
+
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1500000 in
 set_option exponentiation.threshold 9409 in
@@ -1620,9 +1668,21 @@ theorem not_quartic_zero_of_small_prime_dvd (n p : ℕ) [Fact p.Prime]
         ¬ (q.val : ℤ) ^ 3 ∣ rangeMoment ℤ q.val (q.val * j.val - 3) := by decide
   exact hcert ⟨p, by omega⟩ Fact.out hp
 
-/-- Odd composite inputs below 101² fail the quartic divisibility test. -/
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1500000 in
+theorem not_quartic_zero_of_101_dvd (n : ℕ) (hn : 7 ≤ n) (ho : Odd n) (hp : 101 ∣ n) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  let : Fact (Nat.Prime 101) := ⟨by decide⟩
+  apply not_quartic_zero_of_cube_certificate n 101 hn ho (by decide) hp
+  have hcert : ∀ j : Fin 101, Odd j.val →
+      (∑ i ∈ range 101, modularPower (101 ^ 3) i (101 * j.val - 3)) % 101 ^ 3 ≠ 0 :=
+    by decide +kernel
+  intro j hj
+  exact cube_test_of_modular_sum 101 _ (hcert j hj)
+
+/-- Odd composite inputs below 103² fail the quartic divisibility test. -/
 theorem not_quartic_zero_of_small_composite (n : ℕ) (hn : 7 ≤ n) (ho : Odd n)
-    (hcomp : ¬ n.Prime) (hbound : n < 101 ^ 2) :
+    (hcomp : ¬ n.Prime) (hbound : n < 103 ^ 2) :
     ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
   intro hd
   let p := n.minFac
@@ -1630,16 +1690,19 @@ theorem not_quartic_zero_of_small_composite (n : ℕ) (hn : 7 ≤ n) (ho : Odd n
   have hpn : p ∣ n := Nat.minFac_dvd n
   have h5 := ((prime_obstructions_of_quartic_zero n (by omega) ho hd).2 p hp hpn).1
   have hsq : p ^ 2 ≤ n := Nat.minFac_sq_le_self (by omega) hcomp
-  have hlt : p < 101 := by
+  have hlt : p < 103 := by
     by_contra! h
     exact (not_le_of_gt hbound) ((Nat.pow_le_pow_left h 2).trans hsq)
+  by_cases hp101 : p = 101
+  · exact not_quartic_zero_of_101_dvd n hn ho (hp101 ▸ hpn) hd
   have h97 : p ≤ 97 := by
     by_contra! h
-    have hh : p = 98 ∨ p = 99 ∨ p = 100 := by omega
-    rcases hh with hh | hh | hh
+    have hh : p = 98 ∨ p = 99 ∨ p = 100 ∨ p = 102 := by omega
+    rcases hh with hh | hh | hh | hh
     · exact (by decide : ¬ Nat.Prime 98) (hh ▸ hp)
     · exact (by decide : ¬ Nat.Prime 99) (hh ▸ hp)
     · exact (by decide : ¬ Nat.Prime 100) (hh ▸ hp)
+    · exact (by decide : ¬ Nat.Prime 102) (hh ▸ hp)
   let : Fact p.Prime := ⟨hp⟩
   exact not_quartic_zero_of_small_prime_dvd n p hn ho h5 h97 hpn hd
 
