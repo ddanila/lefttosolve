@@ -3674,3 +3674,83 @@ coloring for zero outside triples, this settles
 all instances of this model with at most four
 outside triples. It leaves the general MO question
 open.
+
+### Four specified reservations in a larger outside set
+
+The four-outside theorem also reserves any four specified
+outside colors in a larger regular core model. Temporarily
+remove all other outside triples. If there are \(n\) private
+labels per layer and \(m\) cores, the deficit of degree
+slots across the private labels in each layer is
+\(D=4n-2m-4\), which is the same even number in all layers.
+Add \(k\) dummy cores, choosing \(k\ge4\) large enough
+that \(2k-D\) is nonnegative and divisible by four.
+Add \((2k-D)/4\) fresh private labels in each layer,
+each with four available slots. Together with the old
+deficits there are exactly \(2k\) slots in each layer.
+
+In each layer order the slots by label, split the list
+in half, and assign corresponding entries of its two
+halves to each dummy core. Every label has at most
+four slots and the halves have length at least four,
+so a core never repeats a label in a layer. Thus the
+completed regular model has just the four specified
+outside triples. Apply the four-outside theorem and
+discard the dummy cores. The four covering matchings
+remain legal for their specified triples, and their
+residual graph on the original ports has maximum
+degree two.
+
+### A fifth specified reservation can miss at most one core
+
+Let \(F\) be the three labels of a fifth distinct outside
+triple. Start with the four reservations and residual
+degree bound above. We can keep the bound and reduce
+every label in \(F\) to residual degree at most one.
+
+Start the alternating search at a label in \(F\) of
+residual degree two. Follow an unreserved port to a
+core, then a reserved port of a color allowed and
+unused at the starting label. As before, pass through
+a reached label by vacating its selected port if
+removing that port would exceed its residual bound.
+The bound is two outside \(F\) and one at labels of
+\(F\) already brought down to one. A label outside
+\(F\) after vacating has at least three residual
+ports, leaving at most one degree slot to block
+a color. At a protected label inside \(F\) after
+vacating, there are two residual ports and the
+fifth outside occurrence, again leaving at most
+one degree slot to block a color among the four
+reserved colors. The starting label also has
+two residual ports and that outside occurrence.
+Thus in every case at least three of the four
+colors are available for the next step.
+
+Suppose no endpoint can be vacated without
+exceeding a bound. Let \(m\) count reached
+protected labels outside \(F\), and \(f\le2\)
+those inside it, excluding the start. Together
+with the start, there are \(2m+f+2\) residual
+ports into the reached labels. They meet at
+least \(m+1+\lceil f/2\rceil\) cores, each offering
+at least three reserved ports. The reached
+labels can receive at most \(2m+2f+1\) reserved
+ports, since each protected label has at most
+two and the start has at most one. For each
+\(0\le f\le2\),
+\[
+3(m+1+\lceil f/2\rceil)>2m+2f+1.
+\]
+This contradiction gives a successful path.
+Its exchanges keep the enforced bounds and
+reduce the root's residual degree to one.
+Repeat for each of the three labels.
+
+At most three residual ports are then forbidden
+for the fifth color. A set of \(q\) cores with
+Hall deficiency \(d\) for that color has at least
+\(2q-3\) eligible incidences into at most \(q-d\)
+labels, each of degree at most two. Therefore
+\(2d\le3\) and \(d\le1\). This holds for any five
+specified distinct outside triples in the model.
