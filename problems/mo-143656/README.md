@@ -3037,3 +3037,62 @@ resulting coloring
 `035124 | 513042 | 512340 | 245310 | 431205 | 102453`.
 This witness concerns an omitted port that initially
 forbids its missing core color.
+
+### Counting blockers over all omitted positions
+
+Fix the colors outside the omitted core \(u\) of a
+partial coloring, and let \(\alpha\) be its missing color,
+assigned to one specified outside triple. Let \(F\) be the
+forbidden labels for that color. Consider every position
+that the omission can reach by rotations within \(u\),
+without changing its missing color. Suppose \(k\) of these
+positions are eligible for \(\alpha\). If none of these
+positions admits a completion by a two-color exchange,
+there are at least \(3k\) colored core ports at \(F\) that
+are not incident to \(u\).
+
+For each eligible position, put the omission there and
+write \(v\) for its label. If \(v\) has no \(\alpha\)
+port, the omission can be filled immediately. Otherwise
+at least three other colors are allowed and unused at
+\(v\). For each such color \(\beta\), the blocking
+\(\alpha,\beta\) path from \(v\) ends at a label in \(F\)
+with a \(\beta\) port. This path does not use \(u\):
+it would have to end there with color \(\beta\), making
+an even path from a right vertex to a core. Thus the
+blocking path depends only on the fixed coloring
+outside \(u\). For any fixed \(\beta\), distinct eligible
+omitted positions have distinct \(\alpha\)-only right
+endpoints in that fixed two-color graph. Two such
+endpoints cannot belong to one path, since the edge
+colors at right endpoints of a path are opposite.
+Their blocking \(\beta\) ports at \(F\) are therefore
+distinct. Ports for different \(\beta\) are distinct
+as well, proving the bound.
+
+At least four omitted positions are attainable unless
+the core can be completed directly. A core with at most
+one port into \(F\) therefore has at least three eligible
+positions. If it has one port into \(F\), at most eight
+core ports there lie outside \(u\), contradicting the
+bound of nine blockers. If it has none, there are at
+least four eligible positions and at most nine ports
+outside \(u\), contradicting the bound of twelve.
+
+Apply this to a minimal deficient set \(S\) of the
+fourth-color residual graph. We can choose any core
+of \(S\) to be the one the fourth matching misses.
+Indeed the maximum matching covers all other cores
+and uses all of \(N(S)\) within \(S\). Every proper
+subset of \(S\) satisfies Hall, so replace its internal
+matching with one on \(S\) minus the chosen core,
+keeping the rest fixed. If a core of \(S\) has at most
+one original port into \(F\), choose it, partially
+balance and use the preceding repair. Thus the
+four-outside-triple six-coloring is proved unless
+the minimal deficient set has two to four cores and
+each has at least two original ports into \(F\).
+The upper bound follows from the total of at most
+nine original ports into \(F\). The lower bound
+holds in the terminal patterns because no single
+core has all three residual ports into \(F\).
