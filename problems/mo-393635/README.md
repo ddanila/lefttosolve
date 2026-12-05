@@ -50,5 +50,14 @@ index tuples. It evaluates along the map from the zero-simplex, which makes
 its compatibility with all operators follow from composition of pullbacks.
 The affine section is natural, selection recovers the labels, and the
 polynomial interpolation to the affine representative preserves a zero
-coordinate, commutes with pullbacks, and has the claimed endpoints. Next
-package the interpolation using the simplicial interval.
+coordinate, commutes with pullbacks, and has the claimed endpoints. The interpolation now gives a checked Mathlib simplicial homotopy.
+
+For the geometric realization comparison, a prism over an ordered simplex
+can be subdivided by splitting its consecutive barycentric weights at the
+interval parameter. The resulting simplex has vertex pairs with second
+coordinates zero before the cut and one after it. Zero weights permit
+adjacent prism pieces to agree on their common face. Under any monotone
+simplex operator, consecutive weights in each fiber aggregate compatibly
+with this split. This gives a route to extend the prism map over the
+realization colimit. The product with the compact interval must preserve
+the relevant quotient topology.

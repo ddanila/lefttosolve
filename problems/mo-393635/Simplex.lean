@@ -422,4 +422,49 @@ theorem interpolate_natural {l m n : ℕ} (f : Fin (l + 1) → Fin (m + 1))
   simp only [interpolate, selectVertices_natural, affineTuple_natural]
   simp [BoundaryTuple.pullback]
 
+open scoped MonoidalCategory Simplicial
+
+noncomputable def intervalParameter {m : SimplexCategoryᵒᵖ} (e : (Δ[1] : SSet).obj m) :
+    CoordinateRing m.unop.len :=
+  fiberCoordinate (SSet.stdSimplex.objEquiv e).toOrderHom 1
+
+noncomputable def interpolationMap (n : ℕ) :
+    tupleSimplicialSet.{0} n ⊗ Δ[1] ⟶ tupleSimplicialSet.{0} n where
+  app _ := ↾fun pair => interpolate (intervalParameter pair.2) pair.1
+  naturality := by
+    intro l m f
+    ext : 2
+    funext a
+    change interpolate (fiberCoordinate
+      ((SSet.stdSimplex.objEquiv a.2).toOrderHom ∘ f.unop.toOrderHom) 1)
+      (BoundaryTuple.pullback f.unop.toOrderHom a.1) =
+      BoundaryTuple.pullback f.unop.toOrderHom (interpolate (intervalParameter a.2) a.1)
+    rw [← pullback_fiberCoordinate]
+    exact interpolate_natural _ _ _
+
+noncomputable def interpolationHomotopy (n : ℕ) :
+    SSet.Homotopy (𝟙 (tupleSimplicialSet.{0} n)) (vertexSelection n ≫ affineSection n) where
+  h := interpolationMap n
+  h₀ := by
+    apply NatTrans.ext
+    funext m
+    ext : 2
+    funext a
+    change interpolate (fiberCoordinate (fun _ : Fin (m.unop.len + 1) => (0 : Fin 2)) 1) a = a
+    simpa [fiberCoordinate] using interpolate_zero a
+  h₁ := by
+    apply NatTrans.ext
+    funext m
+    ext : 2
+    funext a
+    change interpolate (fiberCoordinate (fun _ : Fin (m.unop.len + 1) => (1 : Fin 2)) 1) a =
+      affineTuple (selectVertices a)
+    simpa [fiberCoordinate] using interpolate_one a
+  rel := by
+    apply NatTrans.ext
+    funext m
+    ext : 2
+    funext a
+    exact a.1.property.elim
+
 end AlgebraicSimplex
