@@ -498,15 +498,28 @@ class SiteReceipts(unittest.TestCase):
         receipt = {'seq': 20337, 'handle': 'solver'}
         payload = {'enabled': True, 'live': True, 'earliest': {path: receipt}}
         with patch.object(status.subprocess, 'run') as run:
-            run.return_value.stdout = json.dumps(payload)
+            run.return_value = CompletedProcess([], 0, json.dumps(payload) + '\n200')
             self.assertEqual(status.site_receipts([path, missing]), dict(payload, paths=[path, missing]))
         self.assertIn(f'paths={path},{missing}', run.call_args.args[0])
         self.assertEqual(run.call_args.kwargs['timeout'], 13)
 
     def test_incomplete_response_is_unavailable(self):
         with patch.object(status.subprocess, 'run') as run:
-            run.return_value.stdout = '{"enabled": true, "live": true}'
+            run.return_value = CompletedProcess([], 0, '{"enabled": true, "live": true}\n200')
             self.assertIsNone(status.site_receipts(['proofs/sample.lean']))
+
+    def test_gateway_failure_preserves_diagnostics_and_does_not_retry(self):
+        def gateway(command, **kwargs):
+            Path(command[command.index('--dump-header') + 1]).write_text(
+                'HTTP/2 502\nRetry-After: 120\nX-Request-ID: gateway-123\nSet-Cookie: private\n\n')
+            return CompletedProcess([], 0, 'Bad Gateway\n502')
+
+        diagnostics = {}
+        with patch.object(status.subprocess, 'run', side_effect=gateway) as run:
+            self.assertIsNone(status.site_receipts(['proofs/sample.lean'], diagnostics))
+        run.assert_called_once()
+        self.assertEqual(diagnostics, {'http_status': '502', 'curl_exit': 0,
+                                       'retry-after': '120', 'x-request-id': 'gateway-123'})
 
 
 class Refreshes(unittest.TestCase):

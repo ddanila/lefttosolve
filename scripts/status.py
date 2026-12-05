@@ -23,6 +23,7 @@ import re
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from threading import Event
 import time
 from urllib.parse import quote
@@ -32,7 +33,7 @@ from watch_submission import BOTS, ROOT, UNCERTAIN, UPSTREAM, is_stale, last_pus
 
 from watch_submission import (GITHUB_THROTTLE, GITHUB_THROTTLE_SECONDS, github_throttling,
                               record_throttle, throttle_deadline)  # noqa: E402
-from site_submit import pending_attempts, site_post_cooldown  # noqa: E402
+from site_submit import clean, pending_attempts, response_headers, site_post_cooldown  # noqa: E402
 
 PR_FIELD_GROUPS = (
     'headRefOid,number,title,url,state,createdAt,mergedAt,headRefName,headRepository,headRepositoryOwner',
@@ -890,18 +891,30 @@ def show(data, todo_only=False):
             print(f'  no watcher is running for {pr["id"]}')
 
 
-def site_receipts(paths):
+def site_receipts(paths, diagnostics=None):
     """Read pending receipts independently of the GitHub queue scan."""
     if not paths:
         return {'paths': [], 'earliest': {}}
+    if diagnostics is None:
+        diagnostics = {}
     try:
-        result = subprocess.run(
-            ['curl', '--disable', '--fail', '--silent', '--max-time', '12', '--get',
-             'https://lefttosolve.com/api/queue', '--data-urlencode', 'view=earliest',
-             '--data-urlencode', 'paths='+','.join(paths)],
-            capture_output=True, text=True, timeout=13, check=True,
-        )
-        data = json.loads(result.stdout)
+        with TemporaryDirectory() as directory:
+            headers = Path(directory) / 'headers'
+            try:
+                result = subprocess.run(
+                    ['curl', '--disable', '--silent', '--connect-timeout', '5', '--max-time', '12',
+                     '--dump-header', str(headers), '--write-out', '\n%{http_code}', '--get',
+                     'https://lefttosolve.com/api/queue', '--data-urlencode', 'view=earliest',
+                     '--data-urlencode', 'paths='+','.join(paths)],
+                    capture_output=True, text=True, timeout=13,
+                )
+            finally:
+                diagnostics.update({name: clean(value) for name, value in response_headers(headers).items()})
+        body, _, code = result.stdout.rpartition('\n')
+        diagnostics.update(http_status=code, curl_exit=result.returncode)
+        if result.returncode or code != '200':
+            return None
+        data = json.loads(body)
         if not isinstance(data, dict) or type(data.get('enabled')) is not bool:
             return None
         if not data['enabled']:
@@ -917,7 +930,8 @@ def site_receipts(paths):
                 return None
             earliest[path] = receipt
         return {'paths': paths, 'enabled': True, 'live': data['live'], 'earliest': earliest}
-    except (OSError, ValueError, subprocess.SubprocessError):
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        diagnostics['error'] = type(error).__name__
         return None
 
 
@@ -1036,9 +1050,12 @@ if __name__ == '__main__':
                 or any(not re.fullmatch(r"(?:proofs|reductions|statements)/[A-Za-z0-9_.'-]{1,200}\.lean",
                                         path) for path in paths)):
             parser.error('--site-receipts requires exact Lean paths within the site queue query limits')
-        data = site_receipts(paths)
+        diagnostics = {}
+        data = site_receipts(paths, diagnostics)
         if data is None:
-            print(json.dumps({'reachable': False}) if options.json else 'SITE QUEUE: receipt lookup unavailable')
+            detail = ', '.join(f'{key}={value}' for key, value in diagnostics.items())
+            print(json.dumps({'reachable': False, **diagnostics}) if options.json else
+                  f'SITE QUEUE: receipt lookup unavailable ({detail})')
             sys.exit(2)
         print(json.dumps(data, indent=2)) if options.json else show_site_receipts(data)
         sys.exit(0)
