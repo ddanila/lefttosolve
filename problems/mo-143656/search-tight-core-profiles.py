@@ -70,20 +70,30 @@ def passes_unmarked_sums(profiles, first, second):
             marked = sorted(label for label in profile if label[0] == layer)
             ports.extend(marked + [None]*(2 - len(marked)))
     columns = len(ports) + 6*(1 + cores)
-    equal = np.zeros((cores + 1, columns))
+    shared = first & second
+    tight = sum(label in shared for label in ports) == 4
+    equal = np.zeros((cores + int(tight), columns))
     bounds = [(0, None)]*columns
     for i, label in enumerate(ports):
         equal[i//6, i] = 1
-        equal[cores, i] = label in first & second
-        if label in first - second:
+        if tight:
+            equal[cores, i] = label in shared
+        if tight and label in first - second:
             bounds[i] = (0, 0)
-        elif label in second - first:
+        elif tight and label in second - first:
             bounds[i] = (1, 1)
         else:
             bounds[i] = (0, 1)
 
     constraints = []
     upper = []
+    if not tight:
+        loss_first = np.zeros(columns)
+        loss_second = np.zeros(columns)
+        loss_first[:len(ports)] = [label in first for label in ports]
+        loss_second[:len(ports)] = [-int(label in second) for label in ports]
+        constraints.extend([loss_first, loss_second])
+        upper.extend([2, 2 - sum(label in second for label in ports)])
     for layer in range(3):
         for direction, sign in enumerate((1, -1)):
             offset = len(ports) + (2*layer + direction)*(1 + cores)
@@ -102,7 +112,7 @@ def passes_unmarked_sums(profiles, first, second):
                     constraints.append(row)
                     upper.append(sign/2)
     result = linprog(np.zeros(columns), A_ub=constraints, b_ub=upper,
-                     A_eq=equal, b_eq=[3]*cores + [2], bounds=bounds)
+                     A_eq=equal, b_eq=[3]*cores + ([2] if tight else []), bounds=bounds)
     if not result.success:
         return False
 
@@ -112,11 +122,9 @@ def passes_unmarked_sums(profiles, first, second):
         raise ValueError('fractional witness has a port outside [0,1]')
     if any(sum(weights[i:i + 6]) != 3 for i in range(0, len(ports), 6)):
         raise ValueError('fractional witness has an incorrect core quota')
-    if sum(w for label, w in zip(ports, weights) if label in first & second) != 2:
-        raise ValueError('fractional witness has an incorrect shared quota')
-    if any((label in first - second and w != 0) or (label in second - first and w != 1)
-           for label, w in zip(ports, weights)):
-        raise ValueError('fractional witness puts weight on a forbidden port')
+    if (sum(w for label, w in zip(ports, weights) if label in first) > 2
+            or sum(1 - w for label, w in zip(ports, weights) if label in second) > 2):
+        raise ValueError('fractional witness exceeds a forbidden-port budget')
     for layer in range(3):
         for sign in (-1, 1):
             maxima = []
@@ -300,11 +308,12 @@ def verify_exceptional_profiles(triples):
     return dict(totals)
 
 
-def non_tight_charge_table(triples, include_triples=True):
+def non_tight_charge_table(triples, include_matching=True):
     counts = Counter((layer, label) for row in triples for layer, label in enumerate(row))
     degree = {label: 4 - count for label, count in counts.items()}
     active = {label: count for label, count in degree.items() if count}
     indices = {label: i for i, label in enumerate(active)}
+    degrees = list(active.values())
     profiles = core_profiles(degree)
     incidence = np.zeros((len(profiles), len(active)), dtype=np.int64)
     for i, profile in enumerate(profiles):
@@ -316,6 +325,7 @@ def non_tight_charge_table(triples, include_triples=True):
         return incidence[:, [indices[label] for label in names if label in indices]].sum(axis=1)
 
     charges, thresholds, components = [], [], []
+    local_matching_failures = []
     for first, second in pair_choices(triples, degree, shared_cost=None):
         shared = sum(degree[label] for label in first & second)
         if shared > 4:
@@ -331,15 +341,28 @@ def non_tight_charge_table(triples, include_triples=True):
         charges.append(rows.max(axis=0))
         components.append(rows)
         thresholds.append(9*slack)
+        if include_matching:
+            allowed = [indices[v] for v in active.keys() - (first | second)]
+            capacities = np.array([min(6, 12 // degrees[i]) for i in allowed],
+                                  dtype=np.int64)
+            score = 3*unmarked + incidence[:, allowed] @ capacities
+            local_matching_failures.append((score < 12).astype(np.int64))
     # A Hall-deficient k-core set has at most 4(k-1) allowed
     # ports, so its sum of positive forbidden excesses is at least four.
-    if include_triples:
+    if include_matching:
         for group in combinations(range(len(triples)), 3):
             if all(len({triples[i][layer] for i in group}) == 3 for layer in range(3)):
-                blocked = port_counts(labels(triples, group))
+                forbidden = labels(triples, group)
+                blocked = port_counts(forbidden)
                 charges.append(np.maximum(0, blocked - 2))
                 thresholds.append(4)
-    return (list(active), np.array(list(active.values())), incidence,
+                allowed = [indices[v] for v in active.keys() - forbidden]
+                capacities = np.array([12 // degrees[i] for i in allowed], dtype=np.int64)
+                score = 3*unmarked + incidence[:, allowed] @ capacities
+                local_matching_failures.append((score < 12).astype(np.int64))
+    charges.extend(local_matching_failures)
+    thresholds.extend([1]*len(local_matching_failures))
+    return (list(active), np.array(degrees), incidence,
             np.array(charges).T, np.array(thresholds), np.array(components))
 
 
@@ -392,11 +415,13 @@ def verify_non_tight_charge(triples, certificate):
     validate_non_tight_charge(degree, incidence, costs, thresholds, prices, weights)
 
 
-def generate_non_tight_branches(triples):
+def generate_non_tight_branches(triples, max_depth=3, max_calls=70, width=4,
+                                with_matching=False):
     names, degree, incidence, costs, thresholds, components = non_tight_charge_table(
-        triples, include_triples=False
+        triples, include_matching=with_matching
     )
-    profiles, choices = costs.shape
+    profiles = len(incidence)
+    choices = len(components)
     calls = 0
 
     def relax(path):
@@ -431,11 +456,11 @@ def generate_non_tight_branches(triples):
     def walk(path, result, matrix, target):
         if result.status == 2:
             return exact_leaf(matrix, target)
-        if not result.success or len(path) >= 3 or calls > 70:
+        if not result.success or len(path) >= max_depth or calls > max_calls:
             return None
-        scores = (components @ result.x).max(axis=1)/thresholds
+        scores = (components @ result.x).max(axis=1)/thresholds[:choices]
         remaining = set(range(choices)) - {i for i, _ in path}
-        for pair in sorted(remaining, key=lambda i: (scores[i], i))[:4]:
+        for pair in sorted(remaining, key=lambda i: (scores[i], i))[:width]:
             paths = [path + [(pair, reason)] for reason in range(3)]
             children = [relax(child) for child in paths]
             if not any(result.status == 2 for result, _, _ in children):
@@ -443,26 +468,32 @@ def generate_non_tight_branches(triples):
             certificates = [walk(child, *args) for child, args in zip(paths, children)]
             if all(certificate is not None for certificate in certificates):
                 return {'pair': pair, 'branches': certificates}
-            if calls > 70:
+            if calls > max_calls:
                 break
         return None
 
     tree = walk([], *relax([]))
     if tree is not None:
+        if with_matching:
+            tree = {'matching': tree}
         verify_non_tight_branches(triples, tree)
     return tree
 
 
 def verify_non_tight_branches(triples, tree):
+    with_matching = 'matching' in tree
+    if with_matching:
+        tree = tree['matching']
     names, degree, incidence, costs, thresholds, components = non_tight_charge_table(
-        triples, include_triples=False
+        triples, include_matching=with_matching
     )
-    choices = len(thresholds)
+    choices = len(components)
+    base_rows = len(thresholds)
 
     def verify(node, path):
         if 'branches' in node:
             pair = node['pair']
-            if len(path) >= 3 or pair not in range(choices) or len(node['branches']) != 3:
+            if len(path) >= 10 or pair not in range(choices) or len(node['branches']) != 3:
                 raise ValueError('invalid non-tight failure branch')
             return sum(verify(child, path + [(pair, reason)])
                        for reason, child in enumerate(node['branches']))
@@ -470,19 +501,19 @@ def verify_non_tight_branches(triples, tree):
                            for key, value in node['prices'].items()}
         recorded_weights = {int(key): value for key, value in node['weights'].items()}
         if (not recorded_prices.keys() <= set(names)
-                or not recorded_weights.keys() <= set(range(choices + len(path)))
+                or not recorded_weights.keys() <= set(range(base_rows + len(path)))
                 or any(type(value) is not int or abs(value) > 10**12
                        for value in (*recorded_prices.values(), *recorded_weights.values()))
                 or any(value < 0 for value in recorded_weights.values())):
             raise ValueError('invalid non-tight branch certificate')
-        # At most 378 base rows and three branch rows, with
+        # At most 868 base rows and ten branch rows, with
         # integer row coefficients below 300, fit in int64.
         prices = np.array([recorded_prices.get(label, 0) for label in names], dtype=np.int64)
-        weights = np.array([recorded_weights.get(i, 0) for i in range(choices + len(path))],
+        weights = np.array([recorded_weights.get(i, 0) for i in range(base_rows + len(path))],
                            dtype=np.int64)
-        proof = incidence @ prices + costs @ weights[:choices]
-        lower = prices @ degree + weights[:choices] @ thresholds
-        for offset, (pair, reason) in enumerate(path, choices):
+        proof = incidence @ prices + costs @ weights[:base_rows]
+        lower = prices @ degree + weights[:base_rows] @ thresholds
+        for offset, (pair, reason) in enumerate(path, base_rows):
             proof += components[pair, reason] * weights[offset]
             lower += thresholds[pair] * weights[offset]
         if lower <= 0 or np.any(proof > 0):
@@ -508,7 +539,15 @@ def main():
                              help='search for integer failure branches and write JSON')
     charge_mode.add_argument('--verify-non-tight-branches', type=Path, metavar='JSON',
                              help='verify integer failure branches from the given file')
+    parser.add_argument('--branch-depth', type=int, default=3)
+    parser.add_argument('--branch-calls', type=int, default=70)
+    parser.add_argument('--branch-width', type=int, default=4)
+    parser.add_argument('--branch-with-matching', action='store_true',
+                        help='include independent-triple and local matching bounds')
     args = parser.parse_args()
+    if args.generate_non_tight_branches and not (
+            1 <= args.branch_depth <= 10 and args.branch_calls > 0 and args.branch_width > 0):
+        parser.error('branch depth must be 1..10, and calls and width must be positive')
     generating = args.generate_non_tight_charges or args.generate_non_tight_branches
     if generating or args.verify_non_tight_charges or args.verify_non_tight_branches:
         if args.patterns or args.verify_exceptional or args.verify_charges:
@@ -526,9 +565,13 @@ def main():
             key = ' '.join(line.split())
             triples = list(zip(*(map(int, coordinate) for coordinate in key.split())))
             if generating:
-                generate = (generate_non_tight_charge if args.generate_non_tight_charges
-                            else generate_non_tight_branches)
-                certificate = generate(triples)
+                if args.generate_non_tight_charges:
+                    certificate = generate_non_tight_charge(triples)
+                else:
+                    certificate = generate_non_tight_branches(
+                        triples, args.branch_depth, args.branch_calls, args.branch_width,
+                        args.branch_with_matching
+                    )
                 if certificate is not None:
                     certificates[key] = certificate
             else:

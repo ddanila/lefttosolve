@@ -6572,3 +6572,71 @@ the repeated color choice to the core incidence within
 the covering-matching approach. This says nothing about
 whether two colors can always be chosen after the
 incidences are known.
+
+#### Local matching bounds in the failure tree
+
+The first full cost-three pass produced 1,563 branch
+certificates and 62 unbranched certificates, with 17
+patterns in both sets. Thus it covered 1,608 distinct
+patterns, leaving 472; those are counts of the union,
+not sums of certificate counts. The deeper branch pass
+started from the deduplicated set.
+
+An additional failure inequality can use only ports
+allowed by both repeated colors. Give an allowed port
+at a label of degree \(d\) an upper capacity
+\(\min(1,2/d)\). If the capacity sum at each core is at
+least two, choose fractional edge weights summing to
+two at each core. The weights at any label then sum
+to at most two. Integral bipartite flow gives a subgraph
+of degree two at each core and degree at most two at
+labels. Its two alternating colors give the disjoint
+matchings. This test needs only marked incidences:
+an unmarked port can use the lower capacity \(1/2\),
+which is valid for any completion.
+
+Likewise, for one independent outside triple, an allowed
+port at a marked label of degree \(d\) can be given
+capacity \(1/d\), with capacity \(1/4\) on unmarked
+ports. If each core has capacity at least one, an
+integral covering matching exists. Failure of either
+local test requires at least one core below its local
+capacity threshold. This gives another additive
+zero-or-one charge with failure threshold one. These
+rows, and the independent triple's Hall excess row,
+can be included in the branch verifier. The generator's
+`--branch-with-matching` switch uses those rows.
+
+The deeper failure trees added 53 patterns and the
+pass with local matching rows added 13 more. After
+removing the 17 duplicate records, the archive has
+1,612 branch certificates with 10,552 verified leaves.
+Together with the 62 unbranched certificates this
+covers 1,674 distinct cost-three patterns and leaves
+406 uncertified.
+
+#### A cost-three profile outside the quarter bounds
+
+The outside triples \(\{000,001,111,122,212,230,321,332\}\)
+have minimum shared cost three. Consider the following
+core profile. An asterisk is an unmarked port.
+
+| Core | Coordinate 1 | Coordinate 2 | Coordinate 3 | Doubled weights |
+| --- | --- | --- | --- | --- |
+| 1 | \(0,*\) | \(0,*\) | \(*,*\) | \(0,2,0,2,1,1\) |
+| 2 | \(0,*\) | \(0,*\) | \(*,*\) | \(0,1,0,2,2,1\) |
+| 3 | \(1,2\) | \(1,2\) | \(0,*\) | \(0,2,0,2,2,0\) |
+| 4 | \(1,3\) | \(2,3\) | \(0,*\) | \(0,0,2,2,2,0\) |
+| 5 | \(2,3\) | \(1,3\) | \(1,2\) | \(2,0,0,2,0,2\) |
+
+All 26 pair choices of shared cost at most four fail
+the quarter-bound loss test on these profiles. However,
+the displayed rational weights satisfy the stronger
+unmarked-port sum test for pairs \((000,111)\) and
+\((122,230)\). They give each core weight three and
+lose two per color. In each coordinate the sum of
+deviations from \(1/2\), using at most one unmarked
+port per core, lies in \([-1,1]\). This certifies the
+profile for any completion of its unmarked ports.
+The checker can now use these stronger sum bounds
+with either a tight or a non-tight shared quota.
