@@ -6955,7 +6955,7 @@ A third cost-two pass uses memoization with a 1.5-second enumeration
 limit and at most 3,000 residual profiles per class. At the first
 checkpoint it had finished 648 of its 3,470 attempts and certified
 323 more classes and 5,061 residual profiles. The saved worklist
-covered 5,892 of 9,039 classes at that checkpoint. After 3,411
+covered 5,892 of 9,039 classes at that checkpoint. After 3,470
 attempts, it had certified 559 classes and 5,061
 residual profiles. The enumeration worklist now holds 6,122 classes
 after excluding classes already covered by separate certificates.
@@ -6984,8 +6984,11 @@ ordinary integer charge inequalities on the remaining cores. These
 certificates therefore work for every completion of the fixed core.
 Feed `00112234 01012322 01102333` to
 `--verify-root-charges problems/mo-143656/cost-three-last-root-charges.json`
-to recheck the 27 first-core certificates. The other 141 root types
-still require coverage.
+to recheck the first-core certificates. One more case, root mask 5,
+has a conditional failure-branch certificate in the same file.
+Each branch subtracts the fixed core's contribution to its particular
+failure inequality before checking its integer contradiction. The
+file now certifies 28 root types.
 
 To combine the verified root charges with the residual exact search, run
 
@@ -7011,15 +7014,15 @@ With `--shard INDEX 128` and the verified charge omissions, shards
 85, 86, 87, 88, 89, 95, 96, 97, 98, 100, 101, 102, 103, 105, 106, 107,
 108, 112, 113, 114, 115, 117, 119, 120 completed with no residual
 profiles.
-They certify 107 additional root types. Together with the 27 charge
-certificates, this covers **134 of 168** symmetry-reduced root types for
+They certify 107 additional root types. Together with the 28 first-core
+certificates, this covers **135 of 168** symmetry-reduced root types for
 the last cost-three pattern.
 
 Some root types also completed after the larger shards containing them
 timed out. With `--profile-shards 605 --profile-shard-index INDEX` and
-symmetry enabled, indices 6, 41, 42, 43, 91, 92, 93, 188, 261, 262, 263, 297, 298, 316, 602, 603
+symmetry enabled, indices 6, 7, 8, 41, 42, 43, 60, 91, 92, 93, 188, 261, 262, 263, 297, 298, 316, 602, 603
 returned zero residual profiles. The combined coverage is
-**150 of 168** symmetry-reduced root types.
+**154 of 168** symmetry-reduced root types.
 
 For a slow first-core shard, add `--profile-second-shard INDEX COUNT`.
 This partitions the next anchored core by its position in the ordered

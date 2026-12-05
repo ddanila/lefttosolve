@@ -485,15 +485,22 @@ def verify_charge_weights(names, degree, incidence, costs, thresholds, certifica
 
 
 
-def verify_root_charges(triples, certificates):
-    names, degree, incidence, costs, thresholds, _ = non_tight_charge_table(triples)
+def first_core_indices(names, incidence):
     label_bits = {name: 1 << i for i, name in enumerate(sorted(names))}
     masks = incidence @ np.array([label_bits[name] for name in names], dtype=np.int64)
-    root_index = {int(mask): i for i, mask in enumerate(masks) if mask & 1}
+    return {int(mask): i for i, mask in enumerate(masks) if mask & 1}
+
+
+def verify_root_charges(triples, certificates):
+    names, degree, incidence, costs, thresholds, _ = non_tight_charge_table(triples)
+    root_index = first_core_indices(names, incidence)
     for key, certificate in certificates.items():
         mask = int(key)
         if str(mask) != key or mask not in root_index:
             raise ValueError('invalid first-anchor core mask')
+        if 'branch' in certificate:
+            verify_non_tight_branches(triples, certificate['branch'], fixed_mask=mask)
+            continue
         index = root_index[mask]
         # The first core accounts for exact ports and a known contribution
         # to each necessary failure inequality. Charge the remaining cores.
@@ -612,7 +619,7 @@ def generate_non_tight_branches(triples, max_depth=3, max_calls=70, width=4,
     return tree
 
 
-def verify_non_tight_branches(triples, tree):
+def verify_non_tight_branches(triples, tree, fixed_mask=None):
     integral = 'integer' in tree
     with_matching = 'matching' in tree or integral
     if with_matching:
@@ -620,6 +627,16 @@ def verify_non_tight_branches(triples, tree):
     names, degree, incidence, costs, thresholds, components = non_tight_charge_table(
         triples, include_matching=with_matching
     )
+    pair_thresholds = np.repeat(thresholds[:len(components), None], 3, axis=1)
+    if fixed_mask is not None:
+        indices = first_core_indices(names, incidence)
+        if fixed_mask not in indices:
+            raise ValueError('invalid first-anchor core mask')
+        fixed_index = indices[fixed_mask]
+        degree = degree - incidence[fixed_index]
+        thresholds = thresholds - costs[fixed_index]
+        if len(components):
+            pair_thresholds = pair_thresholds - components[:, :, fixed_index]
     choices = len(components)
     base_rows = len(thresholds)
 
@@ -660,7 +677,7 @@ def verify_non_tight_branches(triples, tree):
             weight = weights[offset]
             if kind == 'pair':
                 proof += components[index, value]*weight
-                lower += thresholds[index]*weight
+                lower += pair_thresholds[index, value]*weight
             else:
                 sign = 1 if kind == 'min' else -1
                 proof[index] += sign*weight
