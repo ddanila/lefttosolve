@@ -1,3 +1,10 @@
+import ModularSumBlocks
+-- Generate the next three certificates with generate_modular_sum.py
+-- using the modulus, index and prime in each module name and
+-- --block-size 1024 --blocks-per-module 4.
+import ModularSum89624089_740_9467
+import ModularSum93334921_6770_9661
+import ModularSum98148649_872_9907
 import PrimeBatch9200
 import BernoulliTriples
 import Prime6263Direct
@@ -175,46 +182,64 @@ private theorem eq_partnerAbove9203 (q r : ℕ) (hlo : 9203 ≤ r) (hhi : r < 15
   omega
 
 private def smallPairDivisors : List ℕ :=
-  [0, 2, 5, 2, 3, 2, 0, 2, 61, 2, 3, 2, 5, 2, 13, 2, 3, 2, 0, 2, 23, 2, 3, 2, 3, 2, 11, 2, 3, 2, 7,
-   2, 5, 2, 3, 2, 0, 2, 0, 2, 3, 2, 5, 2, 7, 2, 3, 2, 11, 2, 19, 2, 3, 2, 0, 2, 47, 2, 3, 2, 59, 2,
-   5, 2, 3, 2, 13, 2, 73, 2, 3, 2, 5, 2, 0, 2, 3, 2, 0, 2, 0, 2, 3, 2, 37, 2, 7, 2, 3, 2, 0, 2, 5,
-   2, 3, 2, 17, 2, 71, 2, 3, 2, 5, 2, 41, 2, 3, 2, 0, 2, 67, 2, 3, 2, 7, 2, 0, 2, 3, 2, 0, 2, 5, 2,
-   3, 2, 19, 2, 7, 2, 3, 2, 5, 2, 0, 2, 3, 2, 0, 2, 0, 2, 3, 2, 13, 2, 0, 2, 3, 2, 47, 2, 5, 2, 3,
-   2, 7, 2, 11, 2, 3, 2, 5, 2, 17, 2, 3, 2, 0, 2, 7, 2, 3, 2, 0, 2, 83, 2, 3, 2, 11, 2, 5, 2, 3, 2,
-   41, 2, 0, 2, 3, 2, 5, 2, 0, 2, 3, 2, 7, 2, 0, 2, 3, 2, 23, 2, 97, 2, 3, 2, 0, 2, 5, 2, 3, 2, 0,
-   2, 0, 2, 3, 2, 5, 2, 11, 2, 3, 2, 0, 2, 0, 2, 3, 2, 0, 2, 0, 2, 3, 2, 7, 2, 5, 2, 3, 2, 11, 2,
-   13, 2, 3, 2, 5, 2, 7, 2, 3, 2, 0, 2, 0, 2, 3, 2, 0, 2, 17, 2, 3, 2, 0, 2, 5, 2, 3, 2, 0, 2, 19,
-   2, 3, 2, 5, 2, 53, 2, 3, 2, 0, 2, 11, 2, 3, 2, 0, 2, 7, 2, 3, 2, 13, 2, 5, 2, 3, 2, 37, 2, 0, 2,
-   3, 2, 5, 2, 31, 2, 3, 2, 7, 2, 89, 2, 3, 2, 7, 2, 13, 2, 3, 2, 0, 2, 5, 2, 3, 2, 0, 2, 7, 2, 3,
-   2, 5, 2, 0, 2, 3, 2, 0, 2, 41, 2, 3, 2, 19]
+  [0, 5, 3, 0, 61, 3, 5, 13, 3, 3, 23, 3, 3, 11, 3, 7, 5, 3, 0, 0, 3, 5, 7, 3, 11, 19, 3, 0, 47, 3,
+   59, 5, 3, 13, 73, 3, 5, 0, 3, 0, 0, 3, 37, 7, 3, 5, 5, 3, 17, 71, 3, 5, 41, 3, 0, 67, 3, 7, 0, 3,
+   0, 5, 3, 19, 7, 3, 5, 0, 3, 0, 13, 3, 13, 3, 3, 47, 5, 3, 7, 11, 3, 5, 17, 3, 0, 7, 3, 0, 83, 3,
+   11, 5, 3, 41, 0, 3, 5, 0, 3, 7, 3, 3, 23, 97, 3, 0, 5, 3, 0, 0, 3, 5, 11, 3, 0, 0, 3, 0, 0, 3, 7,
+   5, 3, 11, 13, 3, 5, 7, 3, 0, 0, 3, 0, 17, 3, 0, 5, 3, 0, 19, 3, 5, 53, 3, 0, 11, 3, 0, 7, 3, 13,
+   5, 3, 37, 0, 3, 5, 31, 3, 7, 89, 3, 7, 13, 3, 0, 5, 3, 3, 7, 3, 5, 0, 3, 0, 41, 3, 19, 11, 3, 73,
+   5, 3, 7, 17, 3, 5, 61, 3, 11, 7, 3, 0, 43, 3, 53, 5, 3, 29, 0, 3, 5, 13, 3, 7, 0, 3, 59, 0, 3, 0,
+   5, 3, 0, 0, 3, 5, 23, 3, 31, 0, 3, 11, 0, 3, 7, 5, 3, 13, 0, 3, 5, 7, 3, 19, 17, 3, 0, 0, 3, 23,
+   5, 3, 0, 11, 3, 5, 0, 3, 89, 31, 3, 17, 7, 3, 11, 5, 3, 0, 0, 3, 5, 71, 3, 37, 0, 3, 7, 0, 3, 13,
+   5, 3, 0, 7, 3, 5, 11, 3, 43, 13, 3, 0, 0, 3, 29, 5, 3, 7, 0, 3, 5, 0, 3, 0, 7, 3, 97, 41, 3, 0,
+   5, 3, 17, 0, 3, 5, 0, 3, 7, 11, 3, 31, 0, 3, 0, 5, 3, 0, 13, 3, 5, 43, 3, 0, 59, 3, 0, 0, 3, 7,
+   5, 3, 71, 0, 3, 5, 7, 3, 41, 0, 3, 0, 11, 3, 13, 5, 3, 19, 0, 3, 5, 0, 3, 11, 23, 3, 47, 7, 3, 0,
+   5, 3, 0, 0, 3, 5, 19, 3, 0, 61, 3, 7, 0, 3, 37, 5, 3, 23, 7, 3, 5, 0, 3, 13, 0, 3, 11, 17, 3, 67,
+   5, 3, 7, 97, 3, 5, 13, 3, 73, 7, 3, 0, 0, 3, 17]
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 private theorem small_pair_divisor_check :
-    ∀ i : Fin 355, let q := 9203 + i.val
+    ∀ i : Fin 406, let q := 9203 + 2 * i.val
       let d := smallPairDivisors[i.val]?.getD 0
       let r := partnerAbove9203 q
-      (1 < d ∧ d < q ∧ d ∣ q) ∨ (1 < d ∧ d < r ∧ d ∣ r) ∨ 91347083 ≤ q * r := by
+      (1 < d ∧ d < q ∧ d ∣ q) ∨ (1 < d ∧ d < r ∧ d ∣ r) ∨ r < q ∨
+      100270433 ≤ q * r ∨ q = 9467 ∨ q = 9661 ∨ q = 9907 := by
   decide +kernel
 
-private theorem no_small_prime_pair (i : Fin 355) :
-    let q := 9203 + i.val
-    q.Prime → (partnerAbove9203 q).Prime → 91347083 ≤ q * partnerAbove9203 q := by
-  dsimp only
-  intro hq hr
-  rcases small_pair_divisor_check i with h | h | h
-  · rcases (Nat.dvd_prime hq).mp h.2.2 with he | he <;> omega
-  · rcases (Nat.dvd_prime hr).mp h.2.2 with he | he <;> omega
-  · exact h
+private theorem not_bernoulli_num_dvd_of_pair_sum
+    (p k residue : ℕ) [Fact p.Prime] (hk : k ≠ 0) (hkl : k + 1 < p)
+    (hpos : 0 < residue) (hlt : residue < p ^ 2)
+    (hs : (∑ i ∈ range p, modularPower (p ^ 2) i k) % p ^ 2 = residue) :
+    ¬ (p : ℤ) ∣ (bernoulli k).num := fun hd =>
+  pow_not_dvd_rangeMoment_of_modular_sum p 2 k residue hs hpos hlt
+    ((prime_square_dvd_moment_iff_bernoulli_num p k hk hkl).mpr hd)
 
+private theorem not_quartic_zero_three_primes_of_middle_sum
+    (q r k residue : ℕ) (hq : q.Prime) (hr : r.Prime) (hlo : 6263 < q) (hqr : q < r)
+    (hk : k = (6263 * r - 3) % (q - 1)) (hk0 : k ≠ 0) (hkl : k + 1 < q)
+    (hpos : 0 < residue) (hlt : residue < q ^ 2)
+    (hs : (∑ i ∈ range q, modularPower (q ^ 2) i k) % q ^ 2 = residue) :
+    ¬ (6263 * (q * r)) ^ 4 ∣
+      ∑ i ∈ Ico 1 (6263 * (q * r)), i ^ (6263 * (q * r) - 2) := by
+  intro hz
+  let : Fact q.Prime := ⟨hq⟩
+  have hc := (quartic_zero_three_primes_at_6263_iff q r hq hr hlo hqr).mp
+    (by simpa only [Nat.mul_assoc] using hz)
+  have hmid := hc.2.1
+  rw [← hk] at hmid
+  exact not_bernoulli_num_dvd_of_pair_sum q k residue hk0 hkl hpos hlt hs hmid.2.2.2.1
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
 /-- The survivor class at 6263 sharpens the product bound for two
 additional prime factors, including equal factors. -/
-theorem quartic_zero_three_prime_product_ge_91347083 (q r : ℕ)
+theorem quartic_zero_three_prime_product_ge_100270433 (q r : ℕ)
     (hq : q.Prime) (hr : r.Prime) (hqr : q ≤ r) (hqne : q ≠ 6263) (hrne : r ≠ 6263)
     (hn : 7 ≤ 6263 * (q * r)) (ho : Odd (6263 * (q * r)))
     (hz : (6263 * (q * r)) ^ 4 ∣
       ∑ i ∈ Ico 1 (6263 * (q * r)), i ^ (6263 * (q * r) - 2)) :
-    91347083 ≤ q * r := by
+    100270433 ≤ q * r := by
   have hfloor (p : ℕ) (hp : p.Prime) (hpn : p ∣ 6263 * (q * r)) (hne : p ≠ 6263) :
       9203 ≤ p := by
     by_contra! h
@@ -222,23 +247,61 @@ theorem quartic_zero_three_prime_product_ge_91347083 (q r : ℕ)
   have hqlo := hfloor q hq (dvd_mul_of_dvd_right (dvd_mul_right q r) 6263) hqne
   have hrlo := hfloor r hr (dvd_mul_of_dvd_right (dvd_mul_left r q) 6263) hrne
   by_contra! h
-  have hqhi : q < 9558 := by
+  have hqhi : q < 10014 := by
     by_contra! hqhi
-    have := (by decide : 91347083 ≤ 9558 * 9558).trans
+    have := (by decide : 100270433 ≤ 10014 * 10014).trans
       (Nat.mul_le_mul hqhi (hqhi.trans hqr))
     omega
   have hrhi : r < 15465 := by
     by_contra! hrhi
-    have := (by decide : 91347083 ≤ 9203 * 15465).trans (Nat.mul_le_mul hqlo hrhi)
+    have := (by decide : 100270433 ≤ 9203 * 15465).trans (Nat.mul_le_mul hqlo hrhi)
     omega
   have hc := quartic_zero_6263_class (6263 * (q * r)) hn ho (dvd_mul_right _ _) hz
   have hleft : 6263 * (q * r) ≡ q * r [MOD 6262] := by
     simpa only [one_mul] using (show 6263 ≡ 1 [MOD 6262] by decide).mul_right (q * r)
   have he := eq_partnerAbove9203 q r hrlo hrhi (hleft.symm.trans hc)
-  let i : Fin 355 := ⟨q - 9203, by omega⟩
-  have hi : 9203 + i.val = q := by dsimp [i]; omega
-  have hscreen := no_small_prime_pair i
-  simp only [hi] at hscreen
-  exact (not_lt_of_ge (hscreen hq (he ▸ hr))) (he ▸ h)
+  obtain ⟨t, ht⟩ := hq.odd_of_ne_two (by omega)
+  let i : Fin 406 := ⟨(q - 9203) / 2, by omega⟩
+  have hi : 9203 + 2 * i.val = q := by dsimp [i]; omega
+  have hscreen := small_pair_divisor_check i
+  simp only [hi, ← he] at hscreen
+  rcases hscreen with hdiv | hdiv | horder | hprod | rfl | rfl | rfl
+  · rcases (Nat.dvd_prime hq).mp hdiv.2.2 with he | he <;> omega
+  · rcases (Nat.dvd_prime hr).mp hdiv.2.2 with he | he <;> omega
+  · omega
+  · omega
+  · have hr' : r = 9649 := he.trans (by decide +kernel)
+    rw [hr'] at hr hz
+    have hs : (∑ i ∈ range 9467, modularPower (9467 ^ 2) i 740) % 9467 ^ 2 = 48480507 := by
+      rw [show (9467 : ℕ) ^ 2 = 89624089 by decide]
+      exact ModularSum89624089_740_9467.residue
+    exact not_quartic_zero_three_primes_of_middle_sum 9467 9649 740 48480507
+      hq hr (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+      hs hz
+  · have hr' : r = 9931 := he.trans (by decide +kernel)
+    rw [hr'] at hr hz
+    have hs : (∑ i ∈ range 9661, modularPower (9661 ^ 2) i 6770) % 9661 ^ 2 = 37146545 := by
+      rw [show (9661 : ℕ) ^ 2 = 93334921 by decide]
+      exact ModularSum93334921_6770_9661.residue
+    exact not_quartic_zero_three_primes_of_middle_sum 9661 9931 6770 37146545
+      hq hr (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+      hs hz
+  · have hr' : r = 10039 := he.trans (by decide +kernel)
+    rw [hr'] at hr hz
+    have hs : (∑ i ∈ range 9907, modularPower (9907 ^ 2) i 872) % 9907 ^ 2 = 14820872 := by
+      rw [show (9907 : ℕ) ^ 2 = 98148649 by decide]
+      exact ModularSum98148649_872_9907.residue
+    exact not_quartic_zero_three_primes_of_middle_sum 9907 10039 872 14820872
+      hq hr (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+      hs hz
+
+theorem quartic_zero_three_prime_product_ge_91347083 (q r : ℕ)
+    (hq : q.Prime) (hr : r.Prime) (hqr : q ≤ r) (hqne : q ≠ 6263) (hrne : r ≠ 6263)
+    (hn : 7 ≤ 6263 * (q * r)) (ho : Odd (6263 * (q * r)))
+    (hz : (6263 * (q * r)) ^ 4 ∣
+      ∑ i ∈ Ico 1 (6263 * (q * r)), i ^ (6263 * (q * r) - 2)) :
+    91347083 ≤ q * r := by
+  exact (by decide : 91347083 ≤ 100270433).trans
+    (quartic_zero_three_prime_product_ge_100270433 q r hq hr hqr hqne hrne hn ho hz)
 
 end OMA.A284760

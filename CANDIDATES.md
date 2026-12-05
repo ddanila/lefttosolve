@@ -989,6 +989,12 @@ exponent classes. Of 207 square survivors, 200 were compatible with
 removed 51 rows before cube checks. No remaining row passed. The direct
 recurrence at 227501 agreed on one square survivor and no cube survivors.
 
+The 230,001–235,000 extension tested 396 primes and 46,034,697
+exponent classes. Of 189 square survivors, 174 were compatible with
+6263 and 128 passed the middle-index filters. The verified gcd restriction
+removed 50 rows before cube checks. No remaining row passed. The direct
+recurrence at 232513 agreed on one square survivor and no cube survivors.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -999,10 +1005,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 230003. With the cofactor scan through 2·10¹², the numerical
+screen is 235003. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-230003² = 52,901,380,009. The numerical bound for multiples of 6263 is
-6263·230003² = 331,321,342,996,367.
+235003² = 55,226,410,009. The numerical bound for multiples of 6263 is
+6263·235003² = 345,883,005,886,367.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -1492,6 +1498,11 @@ For each possible smaller prime in the bounded window, the survivor
 class fixes the only possible partner modulo 6262. A table of proper
 divisor witnesses rules out pairs below the new floor. Direct kernel
 primality replay reached the memory cap, while the divisor check passed.
+At the next cutoff, the divisor table leaves exactly the ordered pairs
+(9467, 9649), (9661, 9931) and (9907, 10039). Checked modular sums
+at their smaller primes rule out the required Bernoulli numerator
+divisibility. This raises the verified product floor to 100,270,433,
+or 627,993,721,879 for the full input.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
