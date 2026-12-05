@@ -252,3 +252,12 @@ makes it closed, so connectedness makes it the whole group.
 Applying this to conjugation identifies the adjoint kernel with the
 center. Under the registered simplicity hypothesis its center is
 discrete, and Lean now checks injectivity of the infinitesimal adjoint.
+
+The invariant positive form is checked in Lean. Average the input
+bilinear form against inverse Haar measure, which is finite on the
+compact group and invariant under right multiplication. The averaged
+form remains symmetric and positive definite. Lean also checks that
+the orthogonal complement for this form is an invariant complement
+of each invariant subspace. This uses the finite-dimensional
+bilinear-form orthogonality theorems with the original model-space
+norm still available.

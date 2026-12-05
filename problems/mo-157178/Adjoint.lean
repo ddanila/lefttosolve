@@ -611,4 +611,132 @@ theorem infinitesimalAdjoint_injective [T2Space G] [CompleteSpace E]
       exact isDiscrete_iff_discreteTopology.mpr hdisc
   · exact (ht htop).elim
 
+theorem bilinForm_continuous [FiniteDimensional ℝ E] (B : LinearMap.BilinForm ℝ E) :
+    Continuous (fun p : E × E => B p.1 p.2) := by
+  let L : (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] (E →L[ℝ] ℝ) := LinearMap.toContinuousLinearMap
+  let Q : E →L[ℝ] E →L[ℝ] ℝ := LinearMap.toContinuousLinearMap (L.toLinearMap.comp B)
+  exact Q.continuous₂
+
+
+section HaarForm
+
+open MeasureTheory
+
+variable [MeasurableSpace G] [BorelSpace G] [CompactSpace G]
+variable (μ : Measure G) [IsFiniteMeasure μ]
+variable (B : LinearMap.BilinForm ℝ E)
+variable (hB : Continuous (fun p : E × E => B p.1 p.2))
+
+include hB
+
+omit [MeasurableSpace G] [BorelSpace G] [CompactSpace G] in
+private theorem adjointForm_continuous (x y : E) :
+    Continuous (fun g : G => B (adjointOperator (E := E) g x) (adjointOperator (E := E) g y)) := by
+  have ha (v : E) : Continuous (fun g : G => adjointOperator (E := E) g v) :=
+    (ContinuousLinearMap.apply ℝ E v).continuous.comp adjoint_smooth.continuous
+  exact hB.comp ((ha x).prodMk (ha y))
+
+private theorem adjointForm_integrable (x y : E) :
+    Integrable (fun g : G => B (adjointOperator (E := E) g x) (adjointOperator (E := E) g y)) μ :=
+  (adjointForm_continuous B hB x y).integrable_of_hasCompactSupport
+    (HasCompactSupport.of_compactSpace _)
+
+noncomputable def averageAdjointForm : LinearMap.BilinForm ℝ E :=
+  LinearMap.mk₂ ℝ
+    (fun x y => ∫ g : G, B (adjointOperator (E := E) g x) (adjointOperator (E := E) g y) ∂μ)
+    (by
+      intro x₁ x₂ y
+      simp only [map_add, LinearMap.add_apply]
+      exact integral_add (adjointForm_integrable μ B hB x₁ y) (adjointForm_integrable μ B hB x₂ y))
+    (by intro a x y; simp only [map_smul, LinearMap.smul_apply, integral_smul])
+    (by
+      intro x y₁ y₂
+      simp only [map_add]
+      exact integral_add (adjointForm_integrable μ B hB x y₁) (adjointForm_integrable μ B hB x y₂))
+    (by intro a x y; simp only [map_smul, integral_smul])
+
+theorem averageAdjointForm_invariant [MeasurableMul G] [Measure.IsMulRightInvariant μ] (k : G) (x y : E) :
+    averageAdjointForm μ B hB (adjointOperator (E := E) k x) (adjointOperator (E := E) k y) =
+      averageAdjointForm μ B hB x y := by
+  have hmul (g : G) (v : E) : adjointOperator (E := E) g (adjointOperator (E := E) k v) =
+      adjointOperator (E := E) (g * k) v :=
+    (congrArg (fun A : E →L[ℝ] E => A v) (adjoint_mul (E := E) g k)).symm
+  simp only [averageAdjointForm, LinearMap.mk₂_apply, hmul]
+  exact integral_mul_right_eq_self (fun g : G =>
+    B (adjointOperator (E := E) g x) (adjointOperator (E := E) g y)) k
+
+theorem averageAdjointForm_symm (hs : B.IsSymm) :
+    (averageAdjointForm μ B hB).IsSymm := by
+  constructor
+  intro x y
+  simp only [averageAdjointForm, LinearMap.mk₂_apply]
+  apply integral_congr_ae
+  exact Filter.Eventually.of_forall (fun g => hs.eq _ _)
+
+theorem averageAdjointForm_pos [Measure.IsOpenPosMeasure μ]
+    (hp : ∀ x : E, x ≠ 0 → 0 < B x x) (x : E) (hx : x ≠ 0) :
+    0 < averageAdjointForm μ B hB x x := by
+  change 0 < ∫ g : G, B (adjointOperator (E := E) g x) (adjointOperator (E := E) g x) ∂μ
+  have hg (g : G) : adjointOperator (E := E) g x ≠ 0 := by
+    intro he
+    have hh := congrArg (fun A : E →L[ℝ] E => A x) (adjoint_inverse_comp (E := E) g)
+    change adjointOperator (E := E) g⁻¹ (adjointOperator (E := E) g x) = x at hh
+    rw [he, map_zero] at hh
+    exact hx hh.symm
+  exact integral_pos_of_integrable_nonneg_nonzero (x := (1 : G))
+    (adjointForm_continuous B hB x x) (adjointForm_integrable μ B hB x x)
+    (fun g => (hp _ (hg g)).le) (hp _ (hg 1)).ne'
+
+end HaarForm
+
+theorem exists_invariant_positive_form [T2Space G] [CompactSpace G] [FiniteDimensional ℝ E]
+    (B : LinearMap.BilinForm ℝ E) (hs : B.IsSymm) (hp : ∀ x : E, x ≠ 0 → 0 < B x x) :
+    ∃ C : LinearMap.BilinForm ℝ E, C.IsSymm ∧ (∀ x : E, x ≠ 0 → 0 < C x x) ∧
+      ∀ (g : G) (x y : E),
+        C (adjointOperator (E := E) g x) (adjointOperator (E := E) g y) = C x y := by
+  let _ : MeasurableSpace G := borel G
+  let _ : BorelSpace G := ⟨rfl⟩
+  let _ : IsTopologicalGroup G := topologicalGroup_of_lieGroup (I := 𝓘(ℝ, E)) ∞
+  let μ : MeasureTheory.Measure G := (MeasureTheory.Measure.haar (G := G)).inv
+  exact ⟨averageAdjointForm μ B (bilinForm_continuous B),
+    averageAdjointForm_symm μ B (bilinForm_continuous B) hs,
+    averageAdjointForm_pos μ B (bilinForm_continuous B) hp,
+    averageAdjointForm_invariant μ B (bilinForm_continuous B)⟩
+
+theorem invariant_orthogonal_complement [FiniteDimensional ℝ E]
+    (C : LinearMap.BilinForm ℝ E) (hs : C.IsSymm) (hp : ∀ x : E, x ≠ 0 → 0 < C x x)
+    (hinv : ∀ (g : G) (x y : E),
+      C (adjointOperator (E := E) g x) (adjointOperator (E := E) g y) = C x y)
+    (W : Submodule ℝ E)
+    (hW : ∀ (g : G) (x : E), x ∈ W → adjointOperator (E := E) g x ∈ W) :
+    IsCompl W (C.orthogonal W) ∧
+      ∀ (g : G) (x : E), x ∈ C.orthogonal W →
+        adjointOperator (E := E) g x ∈ C.orthogonal W := by
+  constructor
+  · apply C.isCompl_orthogonal_of_restrict_nondegenerate hs.isRefl
+    constructor
+    · intro x hx
+      apply Subtype.ext
+      by_contra hn
+      exact (hp (x : E) hn).ne' (hx x)
+    · intro x hx
+      apply Subtype.ext
+      by_contra hn
+      exact (hp (x : E) hn).ne' (hx x)
+  · intro g x hx
+    apply LinearMap.BilinForm.mem_orthogonal_iff.mpr
+    intro w hw
+    have hback : adjointOperator (E := E) g
+        (adjointOperator (E := E) g⁻¹ w) = w := by
+      have hh := congrArg (fun A : E →L[ℝ] E => A w) (adjoint_inverse_comp (E := E) g⁻¹)
+      change adjointOperator (E := E) g⁻¹⁻¹ (adjointOperator (E := E) g⁻¹ w) = w at hh
+      rw [inv_inv] at hh
+      exact hh
+    calc
+      C w (adjointOperator (E := E) g x) =
+          C (adjointOperator (E := E) g (adjointOperator (E := E) g⁻¹ w))
+            (adjointOperator (E := E) g x) := by rw [hback]
+      _ = C (adjointOperator (E := E) g⁻¹ w) x := hinv g _ _
+      _ = 0 := (LinearMap.BilinForm.mem_orthogonal_iff.mp hx) _ (hW g⁻¹ w hw)
+
 end MO157178
