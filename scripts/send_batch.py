@@ -20,10 +20,11 @@ A file goes into the batch only when all of this holds:
   - its statement or reduction is on upstream main (a proof filed before that is rejected for good);
   - it is not in a batch we sent before (.oma/batches.tsv, and BATCHED.md in the repository).
 
-Exit status: 0 sent, or nothing to send; 1 a read or write failed, nothing half-done is left as a pull request.
+Exit status: 0 sent, or nothing to send; 1 a read or write failed. A failed create can still have opened a pull request.
 """
 import argparse
 import datetime as dt
+import fcntl
 import hashlib
 import json
 from pathlib import Path
@@ -34,20 +35,28 @@ import tempfile
 import time
 
 import on_main
+from watch_submission import (GITHUB_THROTTLE, GITHUB_THROTTLE_SECONDS, github_throttling,
+                              record_throttle, throttle_deadline)
 
 ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM = on_main.UPSTREAM
 RECORD = ROOT/'BATCHED.md'       # tracked, so the other machine sees what was sent
+PENDING = ROOT/'.oma/batch-pending.json'
+THROTTLE = ROOT/'.oma/watch'/GITHUB_THROTTLE
 MAX_FILES = 200
 
 
 def api(path, body=None, method=None, attempts=5, pause=12, timeout=120):
     """(parsed answer, error text). Reads and content-addressed writes are safe to repeat."""
-    args = ['gh', 'api', path]
+    args = ['gh', 'api', '--include', path]
     if method:
         args += ['--method', method]
     problem = ''
     for attempt in range(attempts):
+        deadline = throttle_deadline(THROTTLE)
+        if deadline > time.time():
+            until = dt.datetime.fromtimestamp(deadline, dt.timezone.utc)
+            return None, f'GitHub cooldown until {until:%Y-%m-%d %H:%M:%S UTC}'
         try:
             if body is None:
                 result = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
@@ -59,17 +68,29 @@ def api(path, body=None, method=None, attempts=5, pause=12, timeout=120):
         except subprocess.TimeoutExpired:
             result, problem = None, 'timeout'
         if result is not None:
+            headers, _, payload = result.stdout.partition('\n\n')
+            if not headers.startswith('HTTP/'):
+                headers, payload = '', result.stdout
             if result.returncode == 0:
                 try:
-                    return json.loads(result.stdout), ''
+                    return json.loads(payload), ''
                 except ValueError:
                     problem = 'unreadable answer'
             else:
-                problem = (result.stderr or result.stdout).strip()[:200]
-                if 'HTTP 422' in problem or 'HTTP 404' in problem or 'HTTP 403' in problem:
-                    return None, problem          # not a load problem: repeating will not help
+                problem = (result.stderr or payload).strip()[:200]
+                if headers:
+                    status = headers.splitlines()[0].split()[1]
+                    fields = re.findall(r'^(?:retry-after|x-ratelimit-remaining|x-ratelimit-reset|x-github-request-id):[^\n]*',
+                                        headers, re.I | re.M)
+                    problem = '\n'.join([f'HTTP {status} {problem}', *fields])
+                wait, limited = github_throttling(problem)
+                if wait > 0 or limited:
+                    record_throttle(THROTTLE, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
+                    return None, problem
+                if re.search(r'HTTP (403|404|422|429)\b', problem):
+                    return None, problem
         if attempt+1 < attempts:
-            time.sleep(pause)
+            time.sleep(min(60, pause * 2**attempt))
     return None, problem
 
 
@@ -140,47 +161,145 @@ def choose(plan_rows, tree, statements, sent, read=lambda path: (ROOT/path).read
     return take, left
 
 
-def statements_on_main(revision, needed):
-    """The needed statement paths that exist on main at this commit, or None when it could not be read."""
-    data, _ = api(f'repos/{UPSTREAM}/git/trees/{revision}:statements', attempts=3, pause=10)
-    if isinstance(data, dict) and not data.get('truncated'):
-        names = {f'statements/{item["path"]}' for item in data['tree']}
-        return {path for path in needed if path in names}
-    found = set()                       # the listing is large and sometimes times out: ask for each file instead
+def paths_on_main(revision, folder, needed):
+    """Report exact paths present and paths whose state could not be verified."""
+    data, _ = api(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}', attempts=1, timeout=15)
+    if isinstance(data, dict) and not data.get('truncated') and isinstance(data.get('tree'), list):
+        names = {f'{folder}/{item["path"]}' for item in data['tree']}
+        return needed & names, set()
+    found, unknown = set(), set()
     for path in sorted(needed):
-        answer, problem = api(f'repos/{UPSTREAM}/contents/{path}?ref={revision}', attempts=3, pause=6, timeout=40)
-        if answer:
+        answer, problem = api(f'repos/{UPSTREAM}/contents/{path}?ref={revision}', attempts=1, timeout=10)
+        if isinstance(answer, dict) and answer.get('path') == path and answer.get('type') == 'file':
             found.add(path)
         elif 'HTTP 404' not in problem:
-            return None
-        time.sleep(0.5)
-    return found
+            unknown.add(path)
+        if re.search(r'HTTP (403|429|50[0234])\b', problem) or problem == 'timeout' or problem.startswith('GitHub cooldown'):
+            # Leave the remaining reads to the next pass when this endpoint is unhealthy.
+            print(f'send_batch: upstream read paused at {path} ({problem})', file=sys.stderr)
+            return found, unknown | {other for other in needed if other > path}
+    return found, unknown
+
+
+def lookup_batch(head, commit):
+    """An empty list is the only result that permits another create."""
+    found, problem = api(f'repos/{UPSTREAM}/pulls?head={head}&state=all', attempts=1, timeout=15)
+    if found == []:
+        return None, ''
+    if isinstance(found, list):
+        for pr in found:
+            if (pr.get('base', {}).get('ref') == 'main'
+                    and pr.get('head', {}).get('label') == head
+                    and pr.get('head', {}).get('sha') == commit
+                    and isinstance(pr.get('number'), int)):
+                return pr['number'], ''
+    return None, problem or 'unexpected PR lookup response'
+
+
+def record_batch(pending, number):
+    stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+    previous = RECORD.read_text(encoding='utf-8') if RECORD.exists() else ''
+    if not previous:
+        previous = ('# Batch pull requests we sent\n\nWritten by `scripts/send_batch.py`. A path listed here is '
+                    'never put into a second batch.\n')
+    if not re.search(rf'^## #{number}(?:,|\s*$)', previous, re.M):
+        branch = pending['head'].split(':', 1)[1]
+        entry = (f'\n## #{number}, {stamp}, branch `{branch}`, commit `{pending["commit"][:12]}` '
+                 f'on upstream `{pending["revision"][:12]}`\n\n'
+                 + ''.join(f'- `{path}`\n' for path in pending['paths']))
+        with tempfile.NamedTemporaryFile('w', dir=RECORD.parent, encoding='utf-8', delete=False) as record:
+            record.write(previous + entry)
+        Path(record.name).replace(RECORD)
+    PENDING.unlink()
+    print(f'send_batch: verified https://github.com/{UPSTREAM}/pull/{number}. Commit BATCHED.md '
+          'and note the number in PLAN.md')
+
+
+def show_pending(pending):
+    print(f'send_batch: pending {pending["head"]} at {pending["commit"]}')
+    for path in pending['paths']:
+        print(f'  PENDING {path}')
+
+
+def open_batch(pending):
+    head = pending['head']
+    number, problem = lookup_batch(head, pending['commit'])
+    if number is None and not problem:
+        opened, problem = api(f'repos/{UPSTREAM}/pulls',
+                              dict(title=pending['title'], head=head, base='main', body=pending['body']),
+                              'POST', attempts=1, timeout=30)
+        if isinstance(opened, dict) and isinstance(opened.get('number'), int):
+            number = opened['number']
+        elif not re.search(r'HTTP (403|429)\b', problem):
+            number, lookup_problem = lookup_batch(head, pending['commit'])
+            problem = lookup_problem or problem or 'unconfirmed create'
+    if number is None:
+        show_pending(pending)
+        sys.exit(f'send_batch: PR outcome unverified ({problem}). Run --reconcile before another send.')
+    record_batch(pending, number)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--send', action='store_true', help='open the pull request (default: only show the plan)')
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument('--send', action='store_true', help='open the pull request (default: only show the plan)')
+    action.add_argument('--status', action='store_true', help='show the local pending batch without network access')
+    action.add_argument('--reconcile', action='store_true', help='look up the pending batch by exact head without creating a PR')
     parser.add_argument('--agent', default='codex')
     parser.add_argument('--model', default='gpt-6')
     options = parser.parse_args()
 
+    pending = None
+    if PENDING.exists():
+        pending = json.loads(PENDING.read_text(encoding='utf-8'))
+        show_pending(pending)
+        if options.reconcile or options.send:
+            number, problem = lookup_batch(pending['head'], pending['commit'])
+            if number is not None:
+                record_batch(pending, number)
+                return
+            if problem or options.reconcile:
+                sys.exit(f'send_batch: {problem or "no matching PR visible yet"}. Pending batch preserved.')
+        elif options.status:
+            return
+        else:
+            sys.exit('send_batch: run --reconcile before preparing another batch')
+    if options.status or options.reconcile:
+        print('send_batch: no local pending batch')
+        return
+
     user, problem = api('user')
-    head, problem2 = api(f'repos/{UPSTREAM}/git/ref/heads/main')
-    if not user or not head:
-        sys.exit(f'send_batch: GitHub did not answer ({problem or problem2}). Nothing sent; run it again')
+    if not user:
+        sys.exit(f'send_batch: GitHub identity unavailable ({problem}). Nothing sent')
+    head, problem = api(f'repos/{UPSTREAM}/git/ref/heads/main')
+    if not head:
+        sys.exit(f'send_batch: GitHub main unavailable ({problem}). Nothing sent')
     handle, revision = user['login'], head['object']['sha']
     plan_rows = rows((ROOT/'PLAN.md').read_text(encoding='utf-8'))
-    tree = {}
-    for folder in on_main.FOLDERS:
-        data, problem = api(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}', attempts=4)
-        if not isinstance(data, dict) or data.get('truncated'):
-            sys.exit(f'send_batch: could not read {folder}/ on main ({problem}). Nothing sent; run it again')
-        tree.update({f'{folder}/{item["path"]}': item['sha'] for item in data['tree']})
-    wanted = {need for path, *_ in plan_rows if (need := prerequisite(path)).startswith('statements/')}
-    statements = statements_on_main(revision, wanted)
-    if statements is None:
-        sys.exit('send_batch: could not read the statements on main. Nothing sent; run it again')
-    take, left = choose(plan_rows, tree, statements, already_batched())
+    needed = {item for path, *_ in plan_rows for item in (path, prerequisite(path))}
+    present, unknown = set(), set()
+    for folder in ('proofs', 'reductions', 'statements'):
+        paths = {path for path in needed if path.startswith(folder+'/')}
+        if paths:
+            found, unresolved = paths_on_main(revision, folder, paths)
+            present.update(found)
+            unknown.update(unresolved)
+    eligible = [row for row in plan_rows if row[0] not in unknown and prerequisite(row[0]) not in unknown]
+    take, left = choose(eligible, present, present, already_batched())
+    left.extend((path, 'exact upstream path or prerequisite could not be verified')
+                for path, *_ in plan_rows if path in unknown or prerequisite(path) in unknown)
+    if pending:
+        if not pending['head'].startswith(handle+':'):
+            sys.exit('send_batch: the pending batch belongs to another GitHub account')
+        if any(path not in take or on_main.blob_id(take[path]) != blob for path, blob in pending['blobs'].items()):
+            sys.exit('send_batch: pending paths or blobs no longer match current eligibility. Review the saved batch.')
+        branch = pending['head'].split(':', 1)[1]
+        fork = f'{handle}/{UPSTREAM.split("/")[-1]}'
+        ref, problem = api(f'repos/{fork}/git/ref/heads/{branch}', attempts=1, timeout=15)
+        if not ref or ref.get('object', {}).get('sha') != pending['commit']:
+            sys.exit(f'send_batch: could not verify the saved fork head ({problem or "commit differs"})')
+        open_batch(pending)
+        return
     take = dict(sorted(take.items())[:MAX_FILES])
 
     for path, reason in left:
@@ -212,10 +331,19 @@ def main():
     # Creating the branch answered 422 "Reference update failed" and then 500 on 2026-12-05, and worked a minute
     # later. Look whether it exists before each new try.
     for attempt in range(8):
-        existing, _ = api(f'repos/{fork}/git/ref/heads/{branch}', attempts=1)
-        if existing and existing['object']['sha'] == new['sha']:
+        existing, problem = api(f'repos/{fork}/git/ref/heads/{branch}', attempts=1, timeout=15)
+        if existing:
+            if existing['object']['sha'] == new['sha']:
+                break
+            sys.exit(f'send_batch: fork branch {branch} already points to another commit')
+        if 'HTTP 404' not in problem:
+            sys.exit(f'send_batch: could not verify fork branch {branch} ({problem})')
+        created, problem = api(f'repos/{fork}/git/refs', dict(ref=f'refs/heads/{branch}', sha=new['sha']),
+                               'POST', attempts=1, timeout=30)
+        if created and created.get('object', {}).get('sha') == new['sha']:
             break
-        _, problem = api(f'repos/{fork}/git/refs', dict(ref=f'refs/heads/{branch}', sha=new['sha']), 'POST', attempts=1)
+        if re.search(r'HTTP (403|429)\b', problem):
+            sys.exit(f'send_batch: branch creation deferred ({problem})')
         time.sleep(30)
     else:
         sys.exit(f'send_batch: the branch was not created ({problem}). Nothing sent; run it again')
@@ -224,33 +352,20 @@ def main():
     if names != set(take) or compared.get('ahead_by') != 1 or compared.get('behind_by') != 0:
         sys.exit(f'send_batch: the branch {branch} does not change exactly the chosen files ({problem or "diff differs"}). '
                  'No pull request was opened; delete the branch and run it again')
-    number = None
-    for attempt in range(12):          # creation can answer 502 after the pull request was made: look before retrying
-        found, _ = api(f'repos/{UPSTREAM}/pulls?head={handle}:{branch}&state=all', attempts=2)
-        if found:
-            number = found[0]['number']
-            break
-        opened, problem = api(f'repos/{UPSTREAM}/pulls', dict(title=title, head=f'{handle}:{branch}', base='main', body=body),
-                              'POST', attempts=1)
-        if opened:
-            number = opened['number']
-            break
-        print(f'  pull request not created yet ({problem[:120]}); waiting a minute')
-        time.sleep(60)
-    stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
-    where = f'#{number}' if number else f'NO PULL REQUEST YET, branch {branch}'
-    with RECORD.open('a', encoding='utf-8') as record:
-        if record.tell() == 0:
-            record.write('# Batch pull requests we sent\n\nWritten by `scripts/send_batch.py`. A path listed here is '
-                         'never put into a second batch.\n')
-        record.write(f'\n## {where}, {stamp}, branch `{branch}`, commit `{new["sha"][:12]}` on upstream `{revision[:12]}`\n\n'
-                     + ''.join(f'- `{path}`\n' for path in take))
-    if not number:
-        sys.exit(f'send_batch: the branch {branch} is on the fork but the pull request was not created. Open it by hand '
-                 f'with the title "{title}"; the files are recorded in BATCHED.md')
-    print(f'send_batch: opened https://github.com/{UPSTREAM}/pull/{number} with {len(take)} files. Commit BATCHED.md '
-          'and note the number in PLAN.md')
+    head = f'{handle}:{branch}'
+    pending = dict(head=head, commit=new['sha'], revision=revision, paths=list(take), title=title, body=body,
+                   blobs={path: on_main.blob_id(data) for path, data in take.items()})
+    with tempfile.NamedTemporaryFile('w', dir=PENDING.parent, encoding='utf-8', delete=False) as journal:
+        json.dump(pending, journal)
+    Path(journal.name).replace(PENDING)
+    open_batch(pending)
 
 
 if __name__ == '__main__':
-    main()
+    PENDING.parent.mkdir(exist_ok=True)
+    with PENDING.with_suffix('.lock').open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            sys.exit('send_batch: another batch command is active in this checkout')
+        main()

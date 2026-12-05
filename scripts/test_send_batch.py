@@ -1,5 +1,7 @@
 """No-network tests of the batch chooser."""
+from subprocess import CompletedProcess
 import unittest
+from unittest.mock import patch
 
 import on_main
 import send_batch
@@ -61,6 +63,53 @@ class Choosing(unittest.TestCase):
         import hashlib
         head = f'`{hashlib.sha256(PROOF).hexdigest()[:16]}` (proof SHA-256)'
         self.assertEqual(self.choose([row('proofs/mo-1.lean', head=head)])[0], ['proofs/mo-1.lean'])
+
+
+class Recovery(unittest.TestCase):
+    def test_api_captures_response_headers_and_uses_shared_cooldown(self):
+        result = CompletedProcess([], 1, 'HTTP/2.0 429 Too Many Requests\nRetry-After: 1800\n'
+                                  'X-GitHub-Request-Id: request-1\n\n{}', 'gh: throttled')
+        with patch.object(send_batch, 'throttle_deadline', return_value=0):
+            with patch.object(send_batch, 'record_throttle') as cooldown:
+                with patch.object(send_batch.subprocess, 'run', return_value=result) as run:
+                    answer, problem = send_batch.api('user')
+        self.assertIsNone(answer)
+        self.assertIn('X-GitHub-Request-Id: request-1', problem)
+        cooldown.assert_called_once_with(send_batch.THROTTLE, 1800)
+        run.assert_called_once()
+
+
+    def test_failed_head_read_prevents_create(self):
+        pending = {'head': 'user:batch', 'commit': 'abc', 'paths': []}
+        with patch.object(send_batch, 'api', return_value=(None, 'HTTP 502')) as api:
+            with self.assertRaisesRegex(SystemExit, 'outcome unverified'):
+                send_batch.open_batch(pending)
+        self.assertEqual(api.call_count, 1)
+        self.assertIn('state=all', api.call_args.args[0])
+
+    def test_create_502_reconciles_exact_head(self):
+        pending = {'head': 'user:batch', 'commit': 'abc', 'paths': [], 'title': 'batch', 'body': ''}
+        wrong = {'number': 8, 'head': {'label': 'user:batch', 'sha': 'wrong'}, 'base': {'ref': 'main'}}
+        match = {**wrong, 'number': 9, 'head': {'label': 'user:batch', 'sha': 'abc'}}
+        with patch.object(send_batch, 'api', side_effect=[([], ''), (None, 'HTTP 502'), ([wrong, match], '')]):
+            with patch.object(send_batch, 'record_batch') as record:
+                send_batch.open_batch(pending)
+        record.assert_called_once_with(pending, 9)
+
+    def test_rate_limit_stops_reconciliation_until_next_run(self):
+        pending = {'head': 'user:batch', 'commit': 'abc', 'paths': [], 'title': 'batch', 'body': ''}
+        with patch.object(send_batch, 'api', side_effect=[([], ''), (None, 'HTTP 429 retry-after: 120')]) as api:
+            with self.assertRaisesRegex(SystemExit, 'retry-after: 120'):
+                send_batch.open_batch(pending)
+        self.assertEqual(api.call_count, 2)
+
+    def test_exact_fallback_preserves_known_paths_if_throttled(self):
+        a, b, c = ('proofs/'+name+'.lean' for name in ('a', 'b', 'c'))
+        with patch.object(send_batch, 'api', side_effect=[
+            (None, 'HTTP 502'), ({'path': a, 'type': 'file'}, ''), (None, 'HTTP 429')
+        ]) as api:
+            self.assertEqual(send_batch.paths_on_main('abc', 'proofs', {a, b, c}), ({a}, {b, c}))
+        self.assertTrue(api.call_args.args[0].endswith(f'{b}?ref=abc'))
 
 
 if __name__ == '__main__':
