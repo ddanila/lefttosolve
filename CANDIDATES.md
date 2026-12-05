@@ -386,6 +386,15 @@ at exponent 1. The aligned representative at exponent 0
 required no cofactor test.
 
 
+The cycle also preserves alignment at every divisor of c. A
+certificate on the branch with no aligned divisor inside c can
+therefore skip any representative that aligns one of its divisors.
+For c = 77 and p = 17, the cycle has four representatives.
+Exponent 0 aligns 77, and exponents 1 and 3 align 7. Lean checked
+the cofactor test only at exponent 2 and excluded all inputs
+77·17^a on this branch.
+
+
 [DominantPrimePower.lean](problems/a284760/DominantPrimePower.lean)
 combines the periodic cofactor test and the exact local moment at p
 into an equivalence for c·p^a with p > c ≥ 7 and a ≥ 1. The exponent

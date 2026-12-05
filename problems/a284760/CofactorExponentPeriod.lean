@@ -226,6 +226,28 @@ theorem cofactor_inputs_congruent_iff (c x y : ℕ) (hc : c ≠ 0) :
   rw [aligned_cofactor_iff c s hc (by omega), Nat.modEq_iff_dvd' hle]
   simp [s]
 
+/-- A congruence that preserves the local tests of c also
+preserves alignment of every divisor of c. -/
+theorem cofactor_aligned_divisor_iff_of_modEq_aligned_powers (c p a e d : ℕ)
+    (hc : c ≠ 0) (hd : d ∣ c)
+    (hmod : p ^ a ≡ p ^ e [MOD alignedCofactorModulus c]) :
+    (∀ q : ℕ, q.Prime → q ∣ d →
+      c * p ^ a ≡ d [MOD (q ^ (2 * d.factorization q)).totient]) ↔
+    (∀ q : ℕ, q.Prime → q ∣ d →
+      c * p ^ e ≡ d [MOD (q ^ (2 * d.factorization q)).totient]) := by
+  have hd0 : d ≠ 0 := by
+    rintro rfl
+    obtain ⟨k, hk⟩ := hd
+    exact hc (by simpa using hk)
+  have hfac := (Nat.factorization_le_iff_dvd hd0 hc).mpr hd
+  have he (q : ℕ) (hq : q.Prime) (hqd : q ∣ d) :
+      c * p ^ a ≡ c * p ^ e [MOD (q ^ (2 * d.factorization q)).totient] := by
+    have hle : d.factorization q ≤ c.factorization q := hfac q
+    exact ((cofactor_inputs_congruent_iff c _ _ hc).mpr hmod q hq (hqd.trans hd)).of_dvd
+      (Nat.totient_dvd_of_dvd (pow_dvd_pow q (by omega)))
+  exact ⟨fun h q hq hqd => (he q hq hqd).symm.trans (h q hq hqd),
+    fun h q hq hqd => (he q hq hqd).trans (h q hq hqd)⟩
+
 theorem cofactorExponentCheck_eq_of_modEq_aligned_powers (c p a e : ℕ)
     (hc : 7 ≤ c) (hp : 0 < p)
     (hmod : p ^ a ≡ p ^ e [MOD alignedCofactorModulus c]) :
