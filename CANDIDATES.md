@@ -513,8 +513,14 @@ regular stalk is orthogonal to its nonzero shifts and that its shifts
 detect every nonzero object. Transporting both conditions rules out
 translation by one. The basic-module decomposition has distinct line
 labels, so the support theorem gives exactly two adjacent summands in
-each of the two blocks. The remaining step is to compute their
-endomorphism ring and recover the coefficient algebra.
+each of the two blocks. [Endomorphisms.lean](problems/mo-314570/Endomorphisms.lean)
+checks the triangular matrix multiplication on each adjacent pair,
+splits the four summands by block, and identifies the endomorphism ring
+with the product of two triangular rings. Right multiplication on the
+left regular module and reflection of each triangular matrix across
+its antidiagonal give the checked isomorphism of underlying rings.
+Recovering the coefficient algebra and checking the witness conditions
+remain.
 
 ## Dropped leads
 
