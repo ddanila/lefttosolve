@@ -2285,3 +2285,54 @@ slot is already taken by the first color. Applying the same
 argument to that other color requires two further reserved
 incidences into \(F\), again exceeding three. This rules
 out deficiency one and proves the three-matching theorem.
+
+### Reserved matchings can cover all degree-four labels
+
+Given \(r\ge2\) disjoint covering matchings, each avoiding its
+own forbidden label set, they can be adjusted so that every
+degree-four private layer-label vertex occurs in a reserved
+matching. Here \(r\le6\), and the forbidden sets consist of
+labels used by outside triples. A degree-four label has all
+four occurrences among the ports, so every reserved color
+allows it.
+
+To prove this, choose a legal collection of \(r\) matchings
+minimizing the number of degree-four labels untouched by the
+collection. Suppose \(x\) is such a label. From any reached
+degree-four label \(y\), follow an unreserved incidence to a
+core, and then follow any of that core's reserved incidences
+to a label \(z\). If \(z\) is degree four and used by exactly
+one reserved color, add it to the reachable set. Otherwise,
+this step can terminate a repair. In that case take a simple
+path of labels starting at \(x\) and ending with the terminating
+step. In order along the path, move the reserved color at
+each step's core from its old incidence at \(z\) to the
+unreserved incidence at \(y\). Each destination has just
+been vacated or was untouched initially. The original
+unreserved incidences on the path remain available until
+used, since their label endpoints are distinct. The path
+covers \(x\), keeps every intermediate degree-four label
+covered, and does not uncover a degree-four label at the
+end. This contradicts minimality.
+
+If there is no terminating step, let \(X\) be the reachable
+labels and write \(m=|X|\). There are exactly \(m-1\)
+reserved ports into \(X\), one at each label other than
+\(x\), and \(3m+1\) unreserved ports. Each core has at
+most \(6-r\le4\) unreserved ports. Every core with an
+unreserved port to \(X\) has all of its \(r\) reserved ports
+into \(X\), by the absence of a terminating step.
+There are therefore at most \((m-1)/r\) such cores, which
+account for at most \((6-r)(m-1)/r\le2(m-1)\) unreserved
+ports to \(X\). This contradicts the count \(3m+1\).
+
+In particular, after choosing three reserved matchings,
+we can leave a residual graph of maximum degree three on
+both sides. The residual graph has a proper three-edge-coloring.
+If a fourth outside triple now forbids three labels to one
+of those remaining colors, a fourth covering matching is
+still an additional constraint. For a core subset with
+\(u\) residual ports at its forbidden labels, its eligible
+edge count is \(3|Q|-u\), so its Hall deficiency is at most
+\(\lfloor u/3\rfloor\). The maximum shortfall after balancing
+is therefore at most three cores.
