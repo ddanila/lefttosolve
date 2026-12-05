@@ -366,6 +366,54 @@ def non_tight_charge_table(triples, include_matching=True):
             np.array(charges).T, np.array(thresholds), np.array(components))
 
 
+def anchored_loss_totals(profiles, first, second, degree, lower_anchor=None, upper_anchor=None):
+    """Exact minimum losses with independent anchored lower bounds on both sides."""
+    def bound(profile, anchor):
+        if anchor is None:
+            return 3
+        near, far = {1: (0, 4), 2: (0, 6), 3: (2, 6)}[degree[anchor]]
+        return near if anchor in profile else far
+
+    left = right = total = 0
+    for profile in profiles:
+        a = len(profile & (first - second))
+        b = len(profile & (second - first))
+        shared = len(profile & first & second)
+        unmarked = 6 - len(profile)
+        lower = unmarked*bound(profile, lower_anchor)
+        upper = unmarked*bound(profile, upper_anchor)
+        left += max(0, 12*(a + shared - 3) + upper)
+        right += max(0, 12*(b + shared - 3) + lower)
+        total += 12*shared + max(0, 12*(a - 3) + upper) + max(0, 12*(b - 3) + lower)
+    return left, right, total
+
+
+def verify_anchor_example():
+    triples = [tuple(map(int, row)) for row in '000 001 111 122 212 230 321 332'.split()]
+    counts = Counter((layer, label) for row in triples for layer, label in enumerate(row))
+    degree = {label: 4 - count for label, count in counts.items()}
+    rows = [('0', '0', ''), ('0', '0', ''), ('12', '12', '0'),
+            ('13', '23', '0'), ('23', '13', '12')]
+    profiles = [{(layer, int(label)) for layer, labels in enumerate(row) for label in labels}
+                for row in rows]
+    if Counter(label for profile in profiles for label in profile) != {
+            label: d for label, d in degree.items() if d}:
+        raise ValueError('example has incorrect outside port counts')
+    if not all(profile in core_profiles(degree) for profile in profiles):
+        raise ValueError('example includes an invalid core type')
+    choices = [(a, b) for a, b in pair_choices(triples, degree, shared_cost=None)
+               if sum(degree[label] for label in a & b) <= 4]
+    limits = (24, 24, 48)
+    if any(all(loss <= limit for loss, limit in zip(anchored_loss_totals(profiles, a, b, degree), limits))
+           for a, b in choices):
+        raise ValueError('example has a quarter-bound certificate')
+    first = labels(triples, (0, 2))
+    second = labels(triples, (3, 5))
+    losses = anchored_loss_totals(profiles, first, second, degree, lower_anchor=(2, 0))
+    if (first, second) not in choices or any(loss > limit for loss, limit in zip(losses, limits)):
+        raise ValueError('anchored certificate failed')
+    print(f'Quarter bounds fail for {len(choices)} pair choices; anchored minima are {losses} in twelfths.')
+
 def validate_non_tight_charge(degree, incidence, charges, thresholds, prices, weights):
     # The certificate has at most 434 choice weights, all bounded by 10^9.
     # This keeps the integer matrix products well below int64 overflow.
@@ -528,6 +576,8 @@ def main():
     parser.add_argument('patterns', type=int, nargs='*', help='zero-based indices, default all')
     parser.add_argument('--time-limit', type=float, default=10, help='seconds per pattern')
     parser.add_argument('--verify-charges', action='store_true', help='check the saved rational certificates')
+    parser.add_argument('--verify-anchor-example', action='store_true',
+                        help='check the cost-three example using asymmetric unmarked bounds')
     parser.add_argument('--verify-exceptional', action='store_true',
                         help='exhaustively verify tight patterns 15 and 16')
     charge_mode = parser.add_mutually_exclusive_group()
@@ -545,6 +595,9 @@ def main():
     parser.add_argument('--branch-with-matching', action='store_true',
                         help='include independent-triple and local matching bounds')
     args = parser.parse_args()
+    if args.verify_anchor_example:
+        verify_anchor_example()
+        return
     if args.generate_non_tight_branches and not (
             1 <= args.branch_depth <= 10 and args.branch_calls > 0 and args.branch_width > 0):
         parser.error('branch depth must be 1..10, and calls and width must be positive')

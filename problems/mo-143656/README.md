@@ -6640,3 +6640,54 @@ port per core, lies in \([-1,1]\). This certifies the
 profile for any completion of its unmarked ports.
 The checker can now use these stronger sum bounds
 with either a tight or a non-tight shared quota.
+
+#### Anchoring a one-sided unmarked-port bound
+
+The quarter bounds can be relaxed at a few known cores
+while keeping an additive integer test. Pick a marked
+label of port degree \(d\) as an anchor. A degree-four
+unmarked label can meet at most \(d\) cores incident to
+this anchor, since each core meets each label at most
+once. Give the first-side weight of an unmarked port
+lower bound \(r\) on anchor cores and \(t\) elsewhere,
+where \(r\le t\) and \(dr+(4-d)t=1\). Then its total at
+every unmarked label is at least one, independent of
+the unmarked incidence. For \(d=1,2,3\) one can take
+\[
+  (r,t)=(0,1/3),\ (0,1/2),\ (1/6,1/2)
+\]
+respectively. The complementary weight can use a
+different anchor, or retain its uniform quarter bound.
+Each lower bound is at most one half, so they define a
+nonempty interval on every port. This does not require
+the two anchor sets to be disjoint.
+
+Let \(\ell\) and \(u\) be the sums of the unmarked
+lower bounds on the two sides at one core. In the
+quarter-bound formulas, replace \(n/4\) by \(u\) in
+the first-loss and first-only terms, and by \(\ell\)
+in their second-side counterparts. The same two greedy
+orders attain the loss extrema at minimum total loss,
+so three additive bounds still suffice. Here they
+are evaluated in twelfths.
+
+For the cost-three example above, anchor the
+first-side lower bound at label zero in coordinate
+three. It has two ports, at cores 3 and 4. Leave the
+complementary lower bounds uniform at \(1/4\). For the
+pairs \((000,111)\) and \((122,230)\), the summed
+minima in twelfths are \(3,24,48\), within the budgets
+\(24,24,48\). Thus a single one-sided anchor already
+certifies this profile even though its uniform-quarter
+test fails for every pair choice. The
+`--verify-anchor-example` mode checks both statements
+with integer arithmetic. The asymmetric loss formula
+also agreed with linear programming on 1,680 local
+profiles and 500 sampled combinations.
+
+The bounded searches which only added anchor choices
+to the existing charge and branch tests produced no
+new whole-pattern certificates. A useful next test
+is whether they cover the exceptional profiles of
+a pattern after an exact search rules out the other
+profile types.
