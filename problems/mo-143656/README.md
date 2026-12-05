@@ -5237,3 +5237,91 @@ strictly below its local bound \(s/2=1\).
 This contradicts equality. Hence the graph
 of usable pairs has two disjoint edges also
 at \(H=24\), finishing the result.
+
+### The all-or-three exposure model is six-colorable
+
+Suppose there are eight independent outside triples
+and every core meets each outside triple in either
+zero or three ports. This includes both cores whose
+ports all meet two outside vertices and cores whose
+other three ports go to unused labels. Arbitrarily
+many cores with no outside exposure are allowed.
+
+As before it suffices to rule out six outside vertices
+\(X\) whose fifteen pair scores are all at least three.
+Call a core with exactly one outside neighbor a
+single-neighbor core, and one with no outside neighbor
+a pure core. For a fixed pair \(P\), the cores with
+neutral ports are either pure or single-neighbor.
+In the neutral deficiency bound, a pure core of cut
+degree \(e\) contributes at most \(-e/4\), since
+\(\min(3,e)\ge e/2\). A single-neighbor core supplies
+a charge of one quarter per cut incidence if its
+outside neighbor belongs to \(P\) and minus three
+quarters otherwise. Its three ports into neutral
+labels are all in a single quota of three or zero,
+respectively.
+
+If a neutral label has \(h\) single-neighbor cores,
+of which \(z\) belong to the pair's two outside
+vertices, its charge is at most \(z-h/2-1\).
+This is positive only if all three or four of its
+single-neighbor cores belong to the chosen pair.
+The positive charge is one half for \(h=3\) and
+one for \(h=4\).
+
+Let \(H_X\) count the neutral ports of single-neighbor
+cores belonging to \(X\). Let \(M_X\) count labels
+with three such neighbors all belonging to the
+same vertex of \(X\), and one pure neighbor.
+Each of these labels can charge one half to
+five pairs. Every other positively charged label
+requires two distinct outside vertices, so it
+can charge just one pair, and at most one quarter
+per participating neutral port. A label cannot
+have four neighbors belonging to only one outside
+vertex because that would require twelve
+incidences to it. Thus the sum of neutral
+deficiencies is at most
+\[
+\frac{H_X-3M_X}{4}+\frac52 M_X.
+\]
+
+Let \(C_X\) count cores with two outside neighbors
+both in \(X\). Each of these contributes three
+units of excess to exactly one pair, and none of
+the other cores contributes excess. Also
+\(H_X+6C_X\le54\), since these counts use distinct
+incidences to the six vertices in \(X\). The
+total pair score is therefore at most
+\[
+3C_X+\frac{H_X-3M_X}{4}+\frac52 M_X
+\le 27-\frac{H_X}{4}+\frac74 M_X
+\le 27+M_X\le45.
+\]
+Here \(H_X\ge3M_X\), and each outside vertex
+can account for at most three of the labels in
+\(M_X\).
+
+Equality would require \(M_X=18\) and \(H_X=54\).
+Thus every neutral port of a single-neighbor
+core belonging to \(X\) is at one of the
+three labels counted in \(M_X\) for that outside
+vertex. Take one such label belonging to
+\(i\in X\), and let \(u\) be its pure neighbor.
+For each pair \(\{i,j\}\) in \(X\), equality
+requires including this label in a maximum
+deficiency cut to collect its positive charge.
+Equality at \(u\) requires all six of its
+ports to meet that cut, since
+\(\min(3,e)> e/2\) for \(1\le e\le5\).
+Any label without a neighbor belonging to
+\(i\) or \(j\) has strictly negative charge
+and cannot be in an equality cut. Therefore
+all six labels at \(u\) must be among the
+three labels of \(i\) and the three of \(j\).
+Doing this for two different \(j\) forces all
+six to be among the three of \(i\), impossible.
+The score sum is strictly less than 45, so
+two disjoint pairs pass the relaxed test and
+the extension lemma completes the coloring.
