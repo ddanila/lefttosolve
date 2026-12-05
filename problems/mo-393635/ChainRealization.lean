@@ -299,4 +299,34 @@ noncomputable def chainRealizationHomeomorph (P : Type) [PartialOrder P] [Fintyp
       (chainRealizationMap P).hom.continuous
       (fun s hs => (hs.isCompact.image (chainRealizationMap P).hom.continuous).isClosed)
 
+theorem realizedChart_postcomp {S T : SSet} (g : S ⟶ T) {m : SimplexCategoryᵒᵖ}
+    (a : S.obj m) (w : SimplexCategory.toTop.obj m.unop) :
+    realizedChart (g.app m a) w = SSet.toTop.map g (realizedChart a w) := by
+  have he : SSet.yonedaEquiv.symm (g.app m a) = SSet.yonedaEquiv.symm a ≫ g :=
+    (SSet.yonedaEquiv_symm_comp a g).symm
+  simp [realizedChart, he, Functor.map_comp]
+
+def chainMap {P Q : Type} [Preorder P] [Preorder Q] (f : P →o Q) :
+    chainSSet P ⟶ chainSSet Q where
+  app _ := ↾fun a => f.comp a
+  naturality := by
+    intro l m g
+    ext : 2
+    funext a
+    rfl
+
+set_option maxHeartbeats 800000 in
+theorem chainRealizationMap_map {P Q : Type} [PartialOrder P] [PartialOrder Q]
+    [Fintype P] [Fintype Q] (f : P →o Q) (z : SSet.toTop.obj (chainSSet P)) :
+    (chainRealizationMap Q (SSet.toTop.map (chainMap f) z)).val =
+      stdSimplex.map f (chainRealizationMap P z).val := by
+  obtain ⟨m, a, w, rfl⟩ := realizedChart_cover z
+  have hp := realizedChart_postcomp (chainMap f) a w
+  have hq := chainRealizationMap_chart ((chainMap f).app m a) w.down
+  have hs := chainRealizationMap_chart a w.down
+  change (chainRealizationMap Q (SSet.toTop.map (chainMap f) (realizedChart a w))).val =
+    stdSimplex.map f (chainRealizationMap P (realizedChart a w)).val
+  erw [← hp, hq, hs]
+  exact (stdSimplex.map_comp_apply (show Fin (m.unop.len + 1) →o P from a) f w.down).symm
+
 end AlgebraicSimplex

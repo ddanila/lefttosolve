@@ -109,4 +109,7 @@ from the ordinary prism to the realized simplicial prism. Its weights
 at each endpoint are supported on the corresponding copy of the input
 vertices. To check the module locally, compile ChainRealization.lean and
 Prism.lean as MO393635.ChainRealization and MO393635.Prism on LEAN_PATH.
-The comparison map itself still needs its naturality and endpoint laws.
+The comparison now commutes with every simplex operator. This follows
+from naturality of chain coordinates and preservation of the weight split
+under monotone pushforward. The endpoint inclusion laws remain to be
+checked before extending over the realization colimit.

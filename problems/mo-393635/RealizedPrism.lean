@@ -83,4 +83,102 @@ theorem prismWeights_endpoint {n : ℕ} (w : stdSimplex ℝ (Fin n)) (k : Fin 2)
       max_eq_left (hab.trans hb₁), max_eq_left hb₁, min_eq_left ha₀,
       min_eq_left (ha₀.trans hab), max_eq_right ha₀, max_eq_right (ha₀.trans hab), hw]
 
+def prismVertexMap {l m : SimplexCategory} (f : l ⟶ m) :
+    (Fin (l.len + 1) × Fin 2) →o (Fin (m.len + 1) × Fin 2) :=
+  ⟨fun p => (f.toOrderHom p.1, p.2), fun _ _ h => ⟨f.toOrderHom.monotone h.1, h.2⟩⟩
+
+theorem prismChainIso_natural {l m : SimplexCategory} (f : l ⟶ m) :
+    (SSet.stdSimplex.map f ▷ Δ[1]) ≫ (prismChainIso m).hom =
+      (prismChainIso l).hom ≫ chainMap (prismVertexMap f) := by
+  apply NatTrans.ext
+  funext k
+  ext : 2
+  funext x
+  change prismChainEquiv m k (((SSet.stdSimplex.map f).app k x.1), x.2) =
+    (prismVertexMap f).comp (prismChainEquiv l k x)
+  obtain ⟨a, ha⟩ := SSet.stdSimplex.objEquiv.symm.surjective x.1
+  rw [← ha, ← SSet.stdSimplex.objEquiv_symm_comp]
+  apply OrderHom.ext
+  funext i
+  change ((SSet.stdSimplex.objEquiv.{0} (SSet.stdSimplex.objEquiv.{0}.symm (a ≫ f))).toOrderHom i,
+    (SSet.stdSimplex.objEquiv x.2).toOrderHom i) =
+    (f.toOrderHom ((SSet.stdSimplex.objEquiv x.1).toOrderHom i),
+      (SSet.stdSimplex.objEquiv x.2).toOrderHom i)
+  rw [← ha, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  rfl
+
+noncomputable def standardPrismCoordinates (n : SimplexCategory) :
+    SSet.toTop.obj (SSet.stdSimplex.obj n ⊗ Δ[1]) → ChainSimplex (Fin (n.len + 1) × Fin 2) :=
+  fun x => chainRealizationMap _ (SSet.toTop.map (prismChainIso n).hom x)
+
+theorem standardPrismCoordinates_injective (n : SimplexCategory) :
+    Function.Injective (standardPrismCoordinates n) := by
+  intro x y h
+  have he := chainRealizationMap_injective _ h
+  have h' := congrArg (fun w => SSet.toTop.map (prismChainIso n).inv w) he
+  simpa [← TopCat.comp_app, ← Functor.map_comp] using h'
+
+theorem standardPrismCoordinates_map (n : SimplexCategory)
+    (x : stdSimplex ℝ (Fin (n.len + 1)) × unitInterval) :
+    (standardPrismCoordinates n (standardPrismMap n x)).val =
+      Prism.prismWeights (x.1, unitInterval.symm x.2) := by
+  change (chainRealizationHomeomorph _ (SSet.toTop.map (prismChainIso n).hom
+    (SSet.toTop.map (prismChainIso n).inv
+      ((chainRealizationHomeomorph _).symm _)))).val = _
+  rw [← TopCat.comp_app, ← Functor.map_comp, Iso.inv_hom_id]
+  erw [SSet.toTop.map_id]
+  exact
+    congrArg Subtype.val ((chainRealizationHomeomorph _).apply_symm_apply
+      ⟨Prism.prismWeights (x.1, unitInterval.symm x.2),
+        fun _ _ => Prism.prismWeight_chain x.1.property.1⟩)
+
+theorem prismWeights_push {l m : SimplexCategory} (f : l ⟶ m)
+    (w : stdSimplex ℝ (Fin (l.len + 1))) (t : unitInterval) :
+    stdSimplex.map (prismVertexMap f) (Prism.prismWeights (w, t)) =
+      Prism.prismWeights (stdSimplex.map f.toOrderHom w, t) := by
+  classical
+  have hmap : (stdSimplex.map f.toOrderHom w).val = Prism.pushWeights f.toOrderHom w.val := by
+    funext i
+    change stdSimplex.map f.toOrderHom w i = _
+    rw [stdSimplex.map_coe, FunOnFinite.linearMap_apply_apply, Finset.sum_filter]
+    rfl
+  apply Subtype.ext
+  funext p
+  change stdSimplex.map (prismVertexMap f) (Prism.prismWeights (w, t)) p =
+    Prism.prismWeight (stdSimplex.map f.toOrderHom w).val t.val p
+  rw [hmap]
+  rw [stdSimplex.map_coe, FunOnFinite.linearMap_apply_apply, Finset.sum_filter,
+    Fintype.sum_prod_type]
+  have hrow (i : Fin (l.len + 1)) :
+      (∑ j : Fin 2, if prismVertexMap f (i, j) = p then Prism.prismWeight w.val t.val (i, j) else 0) =
+        if f.toOrderHom i = p.1 then Prism.prismWeight w.val t.val (i, p.2) else 0 := by
+    change (∑ j : Fin 2, if (f.toOrderHom i, j) = p then
+      Prism.prismWeight w.val t.val (i, j) else 0) = _
+    simp only [Prod.ext_iff]
+    by_cases h : f.toOrderHom i = p.1 <;> simp [h]
+  change (∑ i, ∑ j : Fin 2, if prismVertexMap f (i, j) = p then
+    Prism.prismWeight w.val t.val (i, j) else 0) = _
+  simp only [hrow]
+  exact Prism.pushWeights_prismWeight f.toOrderHom.monotone w t p.1 p.2
+
+theorem standardPrismCoordinates_natural {l m : SimplexCategory} (f : l ⟶ m)
+    (z : SSet.toTop.obj (SSet.stdSimplex.obj l ⊗ Δ[1])) :
+    (standardPrismCoordinates m (SSet.toTop.map (SSet.stdSimplex.map f ▷ Δ[1]) z)).val =
+      stdSimplex.map (prismVertexMap f) (standardPrismCoordinates l z).val := by
+  unfold standardPrismCoordinates
+  have h := ConcreteCategory.congr_hom
+    (congrArg (fun g => SSet.toTop.map g) (prismChainIso_natural f)) z
+  simp only [Functor.map_comp, TopCat.comp_app] at h
+  erw [h]
+  exact chainRealizationMap_map (prismVertexMap f) (SSet.toTop.map (prismChainIso l).hom z)
+
+theorem standardPrismMap_natural {l m : SimplexCategory} (f : l ⟶ m)
+    (w : stdSimplex ℝ (Fin (l.len + 1))) (t : unitInterval) :
+    SSet.toTop.map (SSet.stdSimplex.map f ▷ Δ[1]) (standardPrismMap l (w, t)) =
+      standardPrismMap m (stdSimplex.map f.toOrderHom w, t) := by
+  apply standardPrismCoordinates_injective m
+  apply Subtype.ext
+  rw [standardPrismCoordinates_natural, standardPrismCoordinates_map, standardPrismCoordinates_map]
+  exact prismWeights_push f w (unitInterval.symm t)
+
 end AlgebraicSimplex
