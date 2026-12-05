@@ -3,6 +3,7 @@ import Mathlib.GroupTheory.CoprodI
 import Mathlib.GroupTheory.FreeGroup.CyclicallyReduced
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.Nat.Prime.Infinite
+import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 namespace OMA.MO141190
 
@@ -12,7 +13,7 @@ open Matrix.SpecialLinearGroup
 /-- Integer multiples of a parameter give the corresponding powers of a
 transvection. -/
 def transvectionFromInt {R : Type*} [CommRing R] {i j : Fin 2}
-    (hij : i ≠ j) (c : R) : Multiplicative ℤ →* SpecialLinearGroup (Fin 2) R where
+    (hij : i ≠ j) (c : R) : Multiplicative ℤ →* Matrix.SpecialLinearGroup (Fin 2) R where
   toFun n := transvection hij ((Multiplicative.toAdd n : ℤ) * c)
   map_one' := by simp
   map_mul' m n := by
@@ -44,7 +45,7 @@ private theorem smul_transvection_coord {R : Type*} [CommRing R] {i j : Fin 2}
     (hij : i ≠ j) (c : R) (v : Fin 2 → R) :
     (transvection hij c • v) i = v i + c * v j ∧
       (transvection hij c • v) j = v j := by
-  simp [SpecialLinearGroup.smul_def, transvection_coe, add_mulVec, single_mulVec_eq, hij.symm]
+  simp [Matrix.SpecialLinearGroup.smul_def, transvection_coe, add_mulVec, single_mulVec_eq, hij.symm]
 
 /-- Every nonzero integer power sends vectors dominated by the source
 coordinate into the cone dominated by the target coordinate. -/
@@ -67,7 +68,7 @@ private theorem ne_other (i : Fin 2) : i ≠ other i := by
   fin_cases i <;> decide
 
 /-- The upper and lower integer transvections with parameter 2. -/
-def integerTransvection (i : Fin 2) : SpecialLinearGroup (Fin 2) ℤ :=
+def integerTransvection (i : Fin 2) : Matrix.SpecialLinearGroup (Fin 2) ℤ :=
   transvection (ne_other i) 2
 
 open Cardinal
@@ -76,7 +77,7 @@ open scoped Function Pointwise
 /-- The two integer transvections freely generate their subgroup. -/
 theorem injective_integer_transvection_lift :
     Function.Injective (FreeGroup.lift integerTransvection) := by
-  let f (i : Fin 2) : FreeGroup Unit →* SpecialLinearGroup (Fin 2) ℤ :=
+  let f (i : Fin 2) : FreeGroup Unit →* Matrix.SpecialLinearGroup (Fin 2) ℤ :=
     FreeGroup.lift fun _ => integerTransvection i
   have heq : FreeGroup.lift integerTransvection =
       (Monoid.CoprodI.lift f).comp freeGroupEquivCoprodI.toMonoidHom := by
@@ -123,9 +124,9 @@ theorem injective_integer_transvection_lift :
 
 /-- A nonidentity word in the free pair gives a nonscalar matrix. -/
 theorem integer_transvection_lift_not_mem_center {w : FreeGroup (Fin 2)} (hw : w ≠ 1) :
-    FreeGroup.lift integerTransvection w ∉ Subgroup.center (SpecialLinearGroup (Fin 2) ℤ) := by
+    FreeGroup.lift integerTransvection w ∉ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) ℤ) := by
   intro hc
-  obtain ⟨r, hr, hscalar⟩ := SpecialLinearGroup.mem_center_iff.mp hc
+  obtain ⟨r, hr, hscalar⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hc
   have hr₂ : r ^ 2 = 1 := by simpa using hr
   have hsq : (FreeGroup.lift integerTransvection w) ^ 2 = 1 := by
     apply Subtype.ext
@@ -135,12 +136,12 @@ theorem integer_transvection_lift_not_mem_center {w : FreeGroup (Fin 2)} (hw : w
   exact hw ((pow_eq_one_iff_left (by decide : (2 : ℕ) ≠ 0)).mp hw₂)
 
 private theorem mem_center_iff_entries {R : Type*} [CommRing R]
-    (M : SpecialLinearGroup (Fin 2) R) :
-    M ∈ Subgroup.center (SpecialLinearGroup (Fin 2) R) ↔
+    (M : Matrix.SpecialLinearGroup (Fin 2) R) :
+    M ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) R) ↔
       M 0 1 = 0 ∧ M 1 0 = 0 ∧ M 0 0 = M 1 1 := by
   constructor
   · intro hm
-    obtain ⟨r, _, hr⟩ := SpecialLinearGroup.mem_center_iff.mp hm
+    obtain ⟨r, _, hr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hm
     rw [← hr]
     simp [Matrix.scalar_apply]
   · rintro ⟨h01, h10, hdiag⟩
@@ -149,9 +150,9 @@ private theorem mem_center_iff_entries {R : Type*} [CommRing R]
       fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply, h01, h10, hdiag]
     have hdet := M.2
     rw [← heq] at hdet
-    exact SpecialLinearGroup.mem_center_iff.mpr ⟨M 0 0, by simpa using hdet, heq⟩
+    exact Matrix.SpecialLinearGroup.mem_center_iff.mpr ⟨M 0 0, by simpa using hdet, heq⟩
 
-private def nonscalarBound (M : SpecialLinearGroup (Fin 2) ℤ) : ℕ :=
+private def nonscalarBound (M : Matrix.SpecialLinearGroup (Fin 2) ℤ) : ℕ :=
   max (M 0 1).natAbs (max (M 1 0).natAbs (M 0 0 - M 1 1).natAbs)
 
 private theorem eq_zero_of_zmod_cast_eq_zero {a : ℤ} {p : ℕ}
@@ -164,12 +165,12 @@ private theorem eq_zero_of_zmod_cast_eq_zero {a : ℤ} {p : ℕ}
 
 /-- The same large prime preserves every nonscalar matrix in a finite set. -/
 theorem exists_prime_preserving_noncentral
-    (S : Finset (SpecialLinearGroup (Fin 2) ℤ))
-    (hS : ∀ M ∈ S, M ∉ Subgroup.center (SpecialLinearGroup (Fin 2) ℤ))
+    (S : Finset (Matrix.SpecialLinearGroup (Fin 2) ℤ))
+    (hS : ∀ M ∈ S, M ∉ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) ℤ))
     (N : ℕ) :
     ∃ p : ℕ, N < p ∧ p.Prime ∧ ∀ M ∈ S,
-      SpecialLinearGroup.map (Int.castRingHom (ZMod p)) M ∉
-        Subgroup.center (SpecialLinearGroup (Fin 2) (ZMod p)) := by
+      Matrix.SpecialLinearGroup.map (Int.castRingHom (ZMod p)) M ∉
+        Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod p)) := by
   obtain ⟨p, hp, hprime⟩ := Nat.exists_infinite_primes (max N (S.sup nonscalarBound) + 1)
   have hmax : max N (S.sup nonscalarBound) < p := hp
   refine ⟨p, (le_max_left _ _).trans_lt hmax, hprime, ?_⟩
@@ -191,7 +192,7 @@ theorem exists_prime_preserving_noncentral
 
 theorem map_transvection {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) {i j : Fin 2} (hij : i ≠ j) (c : R) :
-    SpecialLinearGroup.map f (transvection hij c) = transvection hij (f c) := by
+    Matrix.SpecialLinearGroup.map f (transvection hij c) = transvection hij (f c) := by
   apply Subtype.ext
   change f.mapMatrix (transvection hij c).1 = (transvection hij (f c)).1
   rw [transvection_coe, transvection_coe, map_add, map_one]
@@ -200,7 +201,7 @@ theorem map_transvection {R S : Type*} [CommRing R] [CommRing S]
 /-- Over a prime field, two opposite transvections with nonzero
 coefficients generate the whole special linear group. -/
 theorem surjective_of_opposite_transvections {G : Type*} [Group G]
-    {p : ℕ} [Fact p.Prime] (f : G →* SpecialLinearGroup (Fin 2) (ZMod p))
+    {p : ℕ} [Fact p.Prime] (f : G →* Matrix.SpecialLinearGroup (Fin 2) (ZMod p))
     {a b : ZMod p} (ha : a ≠ 0) (hb : b ≠ 0)
     (hupper : transvection (by decide : (0 : Fin 2) ≠ 1) a ∈ f.range)
     (hlower : transvection (by decide : (1 : Fin 2) ≠ 0) b ∈ f.range) :
@@ -219,5 +220,75 @@ theorem surjective_of_opposite_transvections {G : Type*} [Group G]
   · exact hall hij a c ha hupper
   · exact hall hij b c hb hlower
   · exact (hij rfl).elim
+
+/-- Finite words detected by an integer representation survive in a
+finite centerless simple quotient if the image contains opposite
+transvections of nonzero integer coefficients. -/
+theorem exists_separating_projective_quotient {G : Type} [Group G]
+    (g : G →* Matrix.SpecialLinearGroup (Fin 2) ℤ) (W : Finset G)
+    (hW : ∀ w ∈ W, g w ∉ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) ℤ))
+    {a b : ℤ} (ha : a ≠ 0) (hb : b ≠ 0)
+    (hupper : transvection (by decide : (0 : Fin 2) ≠ 1) a ∈ g.range)
+    (hlower : transvection (by decide : (1 : Fin 2) ≠ 0) b ∈ g.range) :
+    ∃ (Q : Type) (_ : Group Q) (_ : Finite Q) (_ : IsSimpleGroup Q)
+      (f : G →* Q),
+      Subgroup.center Q = ⊥ ∧ Function.Surjective f ∧ ∀ w ∈ W, f w ≠ 1 := by
+  classical
+  obtain ⟨p, hp, hprime, hpreserve⟩ :=
+    exists_prime_preserving_noncentral (W.image g)
+      (fun _ hm => by
+        obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hm
+        exact hW w hw) (max 3 (max a.natAbs b.natAbs))
+  have : Fact p.Prime := ⟨hprime⟩
+  let SL := Matrix.SpecialLinearGroup (Fin 2) (ZMod p)
+  let reduce : Matrix.SpecialLinearGroup (Fin 2) ℤ →* SL :=
+    Matrix.SpecialLinearGroup.map (Int.castRingHom (ZMod p))
+  let centre := Subgroup.center SL
+  let Q := Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod p)
+  let f := (QuotientGroup.mk' centre).comp (reduce.comp g)
+  have ha' : (a : ZMod p) ≠ 0 := fun h =>
+    ha (eq_zero_of_zmod_cast_eq_zero (by omega) h)
+  have hb' : (b : ZMod p) ≠ 0 := fun h =>
+    hb (eq_zero_of_zmod_cast_eq_zero (by omega) h)
+  have h2 : (2 : ZMod p) ≠ 0 := fun h =>
+    (by decide : (2 : ℤ) ≠ 0) (eq_zero_of_zmod_cast_eq_zero (a := 2) (p := p) (by change 2 < p; omega) (by exact_mod_cast h))
+  have h3 : (3 : ZMod p) ≠ 0 := fun h =>
+    (by decide : (3 : ℤ) ≠ 0) (eq_zero_of_zmod_cast_eq_zero (a := 3) (p := p) (by change 3 < p; omega) (by exact_mod_cast h))
+  have h2sq : (2 : ZMod p) ^ 2 ≠ 1 := by
+    intro heq
+    apply h3
+    linear_combination heq
+  let : Group.IsPerfect SL := ⟨Matrix.SL2.commutator_eq_top h2 h2sq⟩
+  let : IsSimpleGroup Q := Matrix.ProjectiveSpecialLinearGroup.rank_two_simple' ⟨2, h2, h2sq⟩
+  refine ⟨Q, inferInstance, inferInstance, inferInstance, f,
+    Group.IsPerfect.center_quotient_center_eq_bot SL, ?_, ?_⟩
+  · apply (QuotientGroup.mk'_surjective centre).comp
+    apply surjective_of_opposite_transvections (reduce.comp g) ha' hb'
+    · obtain ⟨u, hu⟩ := hupper
+      refine ⟨u, ?_⟩
+      change reduce (g u) = _
+      rw [hu]
+      exact map_transvection (Int.castRingHom (ZMod p)) _ _
+    · obtain ⟨u, hu⟩ := hlower
+      refine ⟨u, ?_⟩
+      change reduce (g u) = _
+      rw [hu]
+      exact map_transvection (Int.castRingHom (ZMod p)) _ _
+  · intro w hw heq
+    have hc : reduce (g w) ∈ centre := (QuotientGroup.eq_one_iff (reduce (g w))).mp heq
+    exact hpreserve (g w) (Finset.mem_image_of_mem g hw) hc
+
+/-- Rank two has the required simultaneous separation by finite
+centerless simple quotients. -/
+theorem exists_rank_two_separating_quotient (W : Finset (FreeGroup (Fin 2)))
+    (hW : ∀ w ∈ W, w ≠ 1) :
+    ∃ (Q : Type) (_ : Group Q) (_ : Finite Q) (_ : IsSimpleGroup Q)
+      (f : FreeGroup (Fin 2) →* Q),
+      Subgroup.center Q = ⊥ ∧ Function.Surjective f ∧ ∀ w ∈ W, f w ≠ 1 := by
+  apply exists_separating_projective_quotient (FreeGroup.lift integerTransvection) W
+    (fun w hw => integer_transvection_lift_not_mem_center (hW w hw))
+    (a := 2) (b := 2) (by decide) (by decide)
+  · exact ⟨FreeGroup.of 0, by rw [FreeGroup.lift_apply_of]; rfl⟩
+  · exact ⟨FreeGroup.of 1, by rw [FreeGroup.lift_apply_of]; rfl⟩
 
 end OMA.MO141190
