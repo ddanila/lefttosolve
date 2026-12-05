@@ -4494,3 +4494,56 @@ six reduce to the two-outside case and are
 six-colorable. More generally one can repeatedly
 absorb outside six-cliques until the outside
 graph has none.
+
+### A port-budget test for extending a repeated color
+
+The extension lemma can also be used for some repeated
+colors. For a missing color \(\alpha\) at a core \(u\),
+let \(F\) be all its forbidden labels, let \(d\) count
+the ports of \(u\) into \(F\), and let \(T_u\) count all
+core ports into the labels of \(F\) **not** incident
+to \(u\). If
+\[
+d\le3 \qquad \text{and} \qquad T_u<3(4-d),
+\]
+then the partial coloring can be extended at \(u\) by
+the same rotation and exchange argument, even if
+\(\alpha\) is used by several outside triples.
+
+Use the earlier notation \(r\) for the number of reached
+positions and \(f\) for their number in \(F\). If the
+omission cannot be repaired, its \(r-f\) eligible
+positions require at least \(3(r-f)\) distinct blockers.
+The labels of \(F\) outside the neighborhood of \(u\)
+contribute at most \(T_u\) blockers. Each forbidden
+label incident to \(u\) but not reached contributes
+at most two, since it already has a port of \(u\)
+and an outside occurrence. Each reached forbidden
+label contributes at most \(r-4\), because its palette
+contains at least three of the \(r-1\) reachable colors.
+The difference between the demanded and available
+ports is at least
+\[
+\begin{aligned}
+3(r-f)-\bigl(T_u+2(d-f)+(r-4)f\bigr)
+&=3r-T_u-2d-(r-3)f\\
+&\ge 3(4-d)-T_u+(r-4)(3-d)>0.
+\end{aligned}
+\]
+Thus a repair exists. This also subsumes the
+singly used color lemma, since for a single
+outside triple \(T_u\le3(3-d)\).
+
+If this test holds at every core for a repeated
+color, that color can be left unreserved at the
+start. Reserve the other repeated colors for
+which the test fails, and extend using the
+test and the singly used color lemma. Both
+steps preserve coverage for colors already
+reserved at every core. For example, a repeated
+pair needs no initial reservation if its
+forbidden labels have at most seven core ports
+in total and at most two at any core:
+\(T_u\le7-d<3(4-d)\). In the eight-outside case,
+two selected repeated pairs can then be handled
+by a Hall test for just the other pair.
