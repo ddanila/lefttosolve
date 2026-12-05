@@ -32,10 +32,10 @@ theorem npowBinRec_eq_pow {M : Type*} [Monoid M] (n : ℕ) (x : M) :
 /-- The left coefficient vector is indexed in reverse exponent order. -/
 def chirpLeft {R : Type*} [CommRing R] (u : Rˣ) (m : ℕ) (w : ℕ → R) :
     Fin m → R := fun i =>
-  w i.rev.val * npowBinRec (i.rev.val.choose 2) (↑(u⁻¹) : R)
+  w i.rev.val * npowBinRec (i.rev.val * (i.rev.val - 1) / 2) (↑(u⁻¹) : R)
 
 def chirpRight {R : Type*} [CommRing R] (u : Rˣ) (m : ℕ) :
-    Fin (2 * m - 1) → R := fun i => npowBinRec (i.val.choose 2) (u : R)
+    Fin (2 * m - 1) → R := fun i => npowBinRec (i.val * (i.val - 1) / 2) (u : R)
 
 theorem chirp_left_polynomial {R : Type*} [CommRing R] [DecidableEq R]
     (u : Rˣ) (m : ℕ) (w : ℕ → R) :
@@ -45,7 +45,7 @@ theorem chirp_left_polynomial {R : Type*} [CommRing R] [DecidableEq R]
   calc
     _ = ∑ i : Fin m, monomial i.rev.val (chirpLeft u m w i.rev) :=
       (Equiv.sum_comp (Fin.revPerm : Fin m ≃ Fin m) (fun i => monomial i.val (chirpLeft u m w i))).symm
-    _ = _ := by simp [chirpLeft, npowBinRec_eq_pow, Fin.val_rev, Nat.sub_sub, Nat.add_comm]
+    _ = _ := by simp [chirpLeft, npowBinRec_eq_pow, Nat.choose_two_right, Fin.val_rev, Nat.sub_sub, Nat.add_comm]
 
 /-- A row of the exponent transform is a coefficient of a single
 polynomial product, multiplied by an invertible factor. -/
@@ -72,7 +72,8 @@ theorem chirp_transform_coeff {R : Type*} [CommRing R] [DecidableEq R]
     rw [show b.coeff (i + j) = (u : R) ^ ((i + j).choose 2) by
       have h : i + j < 2 * m - 1 := by omega
       unfold b
-      simpa only [chirpRight, npowBinRec_eq_pow] using ofFn_coeff_eq_val_of_lt (chirpRight u m) h]
+      rw [ofFn_coeff_eq_val_of_lt _ h]
+      simp [chirpRight, npowBinRec_eq_pow, Nat.choose_two_right]]
   rw [hc, mul_sum]
   apply sum_congr rfl
   intro i _

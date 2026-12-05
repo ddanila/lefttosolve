@@ -70,6 +70,35 @@ The caller computes the packed product once and reads any bounded digit. -/
 def packCoefficients (q n base : ℕ) (f : Fin n → ZMod q) : ℕ :=
   Nat.ofDigits base (List.ofFn fun i => (f i).val)
 
+/-- Two separately computed coefficient blocks combine by a base shift. -/
+theorem packCoefficients_split (q n m base : ℕ) (f : Fin (n + m) → ZMod q) :
+    packCoefficients q (n + m) base f =
+      packCoefficients q n base (fun i => f (Fin.castAdd m i)) +
+        base ^ n * packCoefficients q m base (fun i => f (Fin.natAdd n i)) := by
+  have hf : (fun i : Fin (n + m) => (f i).val) =
+      Fin.append (fun i => (f (Fin.castAdd m i)).val)
+        (fun i => (f (Fin.natAdd n i)).val) := by
+    funext i
+    refine Fin.addCases ?_ ?_ i
+    · intro j
+      rw [Fin.append_left]
+    · intro j
+      rw [Fin.append_right]
+  unfold packCoefficients
+  rw [hf, List.ofFn_fin_append, Nat.ofDigits_append, List.length_ofFn]
+
+
+/-- Pack a window of a coefficient sequence, starting at an absolute index. -/
+def packCoefficientWindow (q base : ℕ) (f : ℕ → ZMod q) (start n : ℕ) : ℕ :=
+  packCoefficients q n base (fun i => f (start + i.val))
+
+theorem packCoefficientWindow_add (q base : ℕ) (f : ℕ → ZMod q) (start n m : ℕ) :
+    packCoefficientWindow q base f start (n + m) =
+      packCoefficientWindow q base f start n +
+        base ^ n * packCoefficientWindow q base f (start + n) m := by
+  simp [packCoefficientWindow, packCoefficients_split, Nat.add_assoc]
+
+
 theorem packed_modular_product_coeff (q n m base k : ℕ) [NeZero q]
     (a : Fin n → ZMod q) (b : Fin m → ZMod q)
     (hbase : (k + 1) * (q - 1) ^ 2 < base) :

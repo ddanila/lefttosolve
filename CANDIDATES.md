@@ -351,7 +351,12 @@ kernel attempt at 6263 was killed under the checker memory cap.
 Sequential digit extraction with explicit binary powering reproduced the
 same shortlist and retained the kernel-verified p=37 fixture. Lean also
 verifies that adjacent digit scans concatenate after shifting the second
-block by the appropriate power of the base.
+block by the appropriate power of the base. The first 64 entries of
+each packed operand passed independent kernel checks. Checking all
+generated operand blocks in one Lean process exceeded the available
+memory. [Cube6263.lean](problems/a284760/Cube6263.lean) certifies the
+two cube residues from the shortlist, so class 4229 fails the cube
+test and class 3289 passes.
 Direct modular sums at the shortlisted exponents verify the next digit. This independent method
 reproduced the sole survivor p = 6263 through 10,000 and checked the
 mod-p² shortlist of 631 exponent classes. Extending to 15,000 checked
