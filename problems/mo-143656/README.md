@@ -3189,3 +3189,81 @@ residual graph.
 | Three cores, \((1,1,1)\) | 12 | 12 |
 | Four cores, eligible degrees \((3,2,2,2)\) | 14 | 28 |
 | Four cores, eligible degrees \((3,3,2,1)\) | 0 | 0 |
+
+### Recoloring a three-core deficient set with all nine forbidden ports
+
+Suppose \(S\) consists of three cores and contains all
+three original ports at each label of \(F\). The ports
+into \(F\) form a complete bipartite graph on three cores
+and three labels. Freeze a proper exterior coloring and
+keep the four outside colors distinct. A full recoloring
+of \(S\) exists exactly when its ports outside \(F\) that
+allow \(\alpha\) under the frozen coloring have a matching
+covering the three cores.
+
+Necessity follows because each core must use \(\alpha\).
+For sufficiency, use that matching for \(\alpha\). The
+other ports outside \(F\) have degree two at the cores.
+A label with \(d\) incidences in \(S\) had at least
+\(d+2\) colors allowed under the frozen coloring, since
+there are at most \(4-d\) exterior incidences or outside
+occurrences. After excluding \(\alpha\), labels with
+\(d\ge2\) still allow at least three colors. Color these
+edges by [Galvin's bipartite list-edge-coloring theorem](https://kostochk.web.illinois.edu/math581/galvin.pdf),
+since the local right degrees are at most three. Add
+the remaining edges at labels with \(d=1\) greedily,
+using lists of size at least two against at most one
+other non-\(\alpha\) edge at each core.
+
+Every core now has three unused colors, all different
+from \(\alpha\). Make an auxiliary bipartite graph
+between the cores and their unused colors. It has
+maximum degree three, so a proper three-edge-coloring
+partitions those incidences into three matchings. Assign
+one matching to each forbidden label. This colors all
+ports at \(F\) with the required unused colors, and no
+exterior core ports meet those labels.
+
+In the terminal forms with these hypotheses, write
+\(p,q\) for the two eligible residual labels. A maximum
+fourth matching uses them inside \(S\), so they both
+allow \(\alpha\) against the exterior coloring. Two
+cores see both labels, and the third sees at least
+one. Hence if any additional label \(z\) of a port of
+\(S\) outside \(F\) allows \(\alpha\), match its core to
+\(z\) and the other two to \(p,q\), and apply the local
+recoloring. This is also a necessary condition when the
+exterior stays fixed, since three cores need distinct
+labels for \(\alpha\).
+
+The exterior residual graph after the first three
+reservations can sometimes provide such a \(z\). Its
+cores have degree three, since all forbidden residual
+ports are at \(S\), and its right degrees are at most
+three. For three forbidden residual ports, \(p,q\) have
+no exterior residual incidences. Thus any additional
+\(z\) with exterior residual degree at most two can
+be avoided by an exterior covering matching, by Hall's
+degree count. For four forbidden residual ports, \(p,q\)
+have at most one exterior residual incidence in total.
+In that case exterior residual degree at most one at
+\(z\) suffices for the same count after deleting
+\(p,q,z\).
+
+In either case arrange the exterior matching to cover
+every exterior right label of degree three. To do so,
+start an alternating search from any uncovered label of
+degree three, moving along unselected ports to cores
+and selected ports back to labels. If it can release a
+label of degree at most two, exchange along that path.
+Otherwise \(m\) reached labels have only \(m-1\)
+selected ports and \(2m+1\) unselected ports. Every
+core reached by an unselected port sends its selected
+port into the reached set, and can supply only two
+unselected ports. This gives at most \(2(m-1)\), a
+contradiction. The exchange avoids \(p,q,z\) because
+their exterior residual degrees are below three and
+they were already absent from the matching. The exterior
+then uses \(\alpha\) on this matching and the two free
+colors on its residual graph of maximum degree two.
+The local recoloring completes the three-core set.
