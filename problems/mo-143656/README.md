@@ -3267,3 +3267,84 @@ they were already absent from the matching. The exterior
 then uses \(\alpha\) on this matching and the two free
 colors on its residual graph of maximum degree two.
 The local recoloring completes the three-core set.
+
+### The saturated three-core forms can always be recolored
+
+Keep all first-three reserved incidences at \(S\) fixed.
+Also freeze any exterior reserved ports at \(p,q\), so
+their exterior residual degrees do not change. There
+are at most three such frozen ports, since \(S\) has at
+least five ports at \(p,q\). Choose a label \(z\) outside
+\(F\cup\{p,q\}\) with a port at \(S\). Such a label
+exists because each core has three ports outside \(F\).
+
+We can lower exterior residual degree at \(z\) from
+three to two. In the exterior, start an alternating
+search from \(z\), using colors allowed and unused there.
+For a root of exterior residual degree \(k\), at most
+\(4-k\) other incidences can block colors, so for
+\(k=3\) at least two of the three colors are available.
+Follow a residual incidence to an exterior core and
+then its reserved incidence of an available color. An
+endpoint can be vacated if it is outside \(\{p,q,z\}\)
+and its exterior residual degree is below three.
+Otherwise pass through a reached label of exterior
+residual degree three by vacating its unique reserved
+port. Such a reached label has four exterior ports,
+so all three reserved colors are allowed there after
+vacating that port.
+
+For a failed search, let \(m\) be the number of reached
+labels other than \(p,q,z\). Each has three exterior
+residual ports, and each incident core would offer
+all three of its reserved ports. These ports can
+only end at the \(m\) reached labels, at the at most
+three frozen ports, or at the root, which has at most
+one exterior reserved port if \(k\ge2\) because it has
+a port at \(S\). The \(3m\) residual ports meet at least
+\(m\) cores, giving \(3m\le m+4\). If \(m>0\), even
+one of its labels meets three distinct exterior cores,
+which offer nine reserved ports into at most six slots
+since \(m\le2\). Hence \(m=0\). For a degree-three root,
+its three exterior neighbors offer at least six ports,
+none of which is at the root because the candidate
+colors are unused there. This exceeds the three frozen
+ports. The successful search reduces the root's
+exterior residual degree to two. In fact one can
+prescribe either available color for the initial step:
+its three candidate ports could all be blocked at
+\(p,q\) only if a single color were used three times
+on those two labels, which is impossible.
+
+For three forbidden residual ports, this already suffices
+for the exterior covering and local recoloring just
+proved. It also suffices for four forbidden residual
+ports if \(p,q\) have no exterior residual incidences.
+Otherwise their combined exterior residual degree is
+one, and we seek a label \(z\) of exterior residual
+degree at most one. For a degree-two root, the same
+failed-search proof gives \(m=0\). The root has at
+least one available color, and both of its exterior
+residual neighbors offer a port of that color. Failure
+requires that color to be reserved at both \(p,q\) by
+exterior cores. There can be at most one such color:
+in this case \(p,q\) have at most two frozen ports in
+total.
+
+If there is no such common frozen color, any extra
+label works after the two searches. If there is a
+common frozen color \(C\), choose an extra label with
+an original \(C\) reservation in \(S\). This exists
+because the terminal four-port pattern reserves each
+color at each of the three cores, and uses every
+one of the colors at most twice at \(F\). No such
+reservation at \(S\) can use \(p\) or \(q\) because
+\(C\) is reserved there in the exterior. At the
+chosen extra label, \(C\) remains unavailable as
+long as the reservations at \(S\) are fixed. Any
+degree-two root color therefore differs from the
+only possible frozen common color. Its search
+succeeds and reduces exterior residual degree to
+one. The exterior matching and the local recoloring
+complete the six-coloring in every saturated
+three-core form.
