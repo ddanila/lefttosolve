@@ -176,8 +176,8 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-- Offline action: Screen MO 428515. Test whether a finite positive-equation cover forces an identity in a group with a finite-index subgroup whose conjugacy classes are all finite.
-- Offline inputs: `problems/mo-428515/sources/statement.lean`, `CANDIDATES.md`
+- Offline action: Screen MO 428515. Test the finite-cover argument for a finite-index FC subgroup with unbounded commutator exponent. Start with a restricted direct sum of dihedral groups and a finite group acting on the factors.
+- Offline inputs: `problems/mo-428515/sources/statement.lean`, `problems/mo-428515/README.md`, `CANDIDATES.md`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first runnable action. If none are runnable, it reports missing inputs for the first action.
 
