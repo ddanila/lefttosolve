@@ -32,7 +32,7 @@ def prime_seeds(first, last):
         divisors = sorted(set(factors))
         generator = next(g for g in range(2, p)
                          if all(pow(g, (p - 1) // q, p) != 1 for q in divisors))
-        yield f'  ⟨{p}, {generator}, {factors}⟩'
+        yield p, f'  ⟨{p}, {generator}, {factors}⟩'
 
 
 def main():
@@ -43,9 +43,17 @@ def main():
     parser.add_argument('--batch-size', type=int, default=5)
     parser.add_argument('--direct-powers', action='store_true',
                         help='use the original square checker instead of its verified recurrence')
+    parser.add_argument('--exclude', type=int, action='append', default=[],
+                        help='leave this prime to a separate certificate')
     args = parser.parse_args()
     if not (5 <= args.first <= args.last and args.batch_size > 0):
         parser.error('require 5 <= first <= last and a positive batch size')
+    excluded = set(args.exclude)
+    if any(not args.first <= p <= args.last or prime_factors(p) != [p] for p in excluded):
+        parser.error('each excluded value must be prime and in the interval')
+    excluded_list = '[' + ', '.join(map(str, sorted(excluded))) + ']'
+    exclude_hypothesis = f' (hskip : p ∉ {excluded_list})' if excluded else ''
+    exclude_argument = ' hskip' if excluded else ''
     args.output.mkdir(parents=True, exist_ok=True)
     name = f'PrimeRange{args.first}_{args.last}'
     seeds = list(prime_seeds(args.first, args.last))
@@ -68,7 +76,8 @@ def main():
     for offset in range(0, len(seeds), args.batch_size):
         part = f'part{offset // args.batch_size}'
         module = f'{name}_{part}'
-        entries = ',\n'.join(seeds[offset:offset + args.batch_size])
+        entries = ',\n'.join(seed for prime, seed in seeds[offset:offset + args.batch_size]
+                             if prime not in excluded)
         emit(module, ['PrimeShortlist'], f'''def {part} : List PrimeShortlistSeed := [
 {entries}]
 
@@ -102,32 +111,35 @@ theorem checked : seeds.all PrimeShortlistSeed.{checker} = true :=
     for first in range(args.first, args.last + 1, coverage_size):
         last = min(first + coverage_size - 1, args.last)
         module = f'{name}_Coverage{first}'
+        cover_exclusion = f' ∨ {first} + i.val ∈ {excluded_list}' if excluded else ''
+        proof_exclusion = f' ∨ {first} + (p - {first}) ∈ {excluded_list}' if excluded else ''
+        resolve = ('fun h => h.elim (fun hnp => hnp hp) hskip' if excluded else 'fun hn => hn hp')
         emit(module, [checks_module], f'''private theorem covers_or : ∀ i : Fin {last - first + 1},
-    {first} + i.val ∈ seeds.map PrimeShortlistSeed.p ∨ ¬ ({first} + i.val).Prime := by
+    {first} + i.val ∈ seeds.map PrimeShortlistSeed.p ∨ ¬ ({first} + i.val).Prime{cover_exclusion} := by
   decide +kernel
 
 theorem covered{first} (p : ℕ) (hfirst : {first} ≤ p) (hlast : p ≤ {last})
-    (hp : p.Prime) : p ∈ seeds.map PrimeShortlistSeed.p := by
+    (hp : p.Prime){exclude_hypothesis} : p ∈ seeds.map PrimeShortlistSeed.p := by
   have he : {first} + (p - {first}) = p := Nat.add_sub_of_le hfirst
   have hi : p - {first} < {last - first + 1} := by omega
   have hc := covers_or ⟨p - {first}, hi⟩
   change {first} + (p - {first}) ∈ seeds.map PrimeShortlistSeed.p ∨
-    ¬ ({first} + (p - {first})).Prime at hc
+    ¬ ({first} + (p - {first})).Prime{proof_exclusion} at hc
   rw [he] at hc
-  exact hc.resolve_right (fun hn => hn hp)
+  exact hc.resolve_right ({resolve})
 ''')
         coverage_modules.append(module)
         lower = 'hfirst' if first == args.first else '(by omega)'
         if last == args.last:
-            coverage_cases.append(f'    exact covered{first} p {lower} hlast Fact.out')
+            coverage_cases.append(f'    exact covered{first} p {lower} hlast Fact.out{exclude_argument}')
         else:
             coverage_cases.append(f'    by_cases h{last} : p ≤ {last}')
-            coverage_cases.append(f'    · exact covered{first} p {lower} h{last} Fact.out')
+            coverage_cases.append(f'    · exact covered{first} p {lower} h{last} Fact.out{exclude_argument}')
 
     cases = '\n'.join(coverage_cases)
     emit(name, coverage_modules, f'''theorem excluded (n p : ℕ) [Fact p.Prime]
     (hn : 7 ≤ n) (ho : Odd n) (hfirst : {args.first} ≤ p)
-    (hlast : p ≤ {args.last}) (hpn : p ∣ n) :
+    (hlast : p ≤ {args.last}){exclude_hypothesis} (hpn : p ∣ n) :
     ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
   have hc : p ∈ seeds.map PrimeShortlistSeed.p := by
 {cases}

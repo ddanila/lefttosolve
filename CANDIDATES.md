@@ -259,6 +259,25 @@ obligation over prime divisors of the numerator of B_(c−3) above c.
 One nonzero short-form residue per such prime excludes all exponents
 a ≥ 2 for that cofactor.
 
+[AlignedQuarticTransfer.lean](problems/a284760/AlignedQuarticTransfer.lean)
+shows that a squarefree aligned divisor at least seven inherits
+quartic vanishing even when the original input has repeated factors.
+A minimal quartic zero therefore has no aligned proper squarefree divisor.
+
+[Factor6263Aligned.lean](problems/a284760/Factor6263Aligned.lean)
+applies this to aligned pairs 6263·q, which require q ≡ 3289 modulo
+6262, q dividing the numerator of B_6260 and q ≥ 2,508,089 by the
+certified cofactor bound. In the three-prime branch 6263·q·r, with
+6263 < q < r, if 6263·r is aligned then
+r = 6263t+1 and q is 3131t+1 or 6262t+1, where t ≡ 3288 modulo 6262.
+Lean checks this equivalence on the quartic-zero branch and checks
+composite witnesses for the first 42 parameter rows in both families,
+so r ≥ 1,667,786,797. The
+[numerical sieve](problems/a284760/screen_6263_aligned_pairs.py)
+found 139,035 and 65,705 prime pairs in the two respective families
+through r = 10¹⁵. None of their larger primes divides the numerator of
+B_6260.
+
 The [composite Bernoulli reduction](reductions/oeis-a284760.R2.H2.R1.H1.R1.H2.R1.H2.R1.lean)
 splits the composite local-test hypothesis into squarefree and
 repeated-prime cases of this criterion. The stock checker accepted
@@ -512,6 +531,12 @@ direct recurrence agreed at 97501. Reproduce the interval with
 `python3 problems/a284760/screen_prime_chirp.py 95001 100000`
 using python-flint.
 
+The 100,001–105,000 extension tested another 432 primes and
+22,142,612 exponent classes. Of 206 square survivors, 195 were
+compatible with 6263 and 155 passed the middle-index filters.
+None passed the cube test. A separate direct recurrence agreed
+at 102503.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -522,10 +547,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 100003. With the cofactor scan through 2·10¹², the numerical
+screen is 105019. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-100003² = 10,000,600,009. The numerical bound for multiples of 6263 is
-6263·100003² = 62,633,757,856,367.
+105019² = 11,028,990,361. The numerical bound for multiples of 6263 is
+6263·105019² = 69,074,566,630,943.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -790,6 +815,14 @@ and odd inputs with at least three prime factors counted with multiplicity
 below 4903³ = 117,865,222,327. The general lower bound is 4903^m for m
 prime factors counted with multiplicity. Generate its prerequisite with
 `python3 problems/a284760/generate_prime_range.py 4692 4889 OUTPUT --batch-size 1`.
+[PrimeBatch5099.lean](problems/a284760/PrimeBatch5099.lean) adds
+the 4890–5099 range. It excludes odd composites below 5101² = 26,020,201
+and odd inputs with at least three prime factors counted with multiplicity
+below 5101³ = 132,729,045,301. Generate the range with
+`python3 problems/a284760/generate_prime_range.py 4890 5099 OUTPUT --batch-size 1 --exclude 4951`.
+The direct recurrence at 4951 exceeded the checker memory cap.
+Generate its successful replacement certificate with
+`python3 problems/a284760/generate_bernoulli_certificate.py 4951 4948 OUTPUT --prime-screen`.
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with
