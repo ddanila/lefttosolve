@@ -69,6 +69,14 @@ The site has its own signed queue, separate from GitHub pull requests. It receip
 - The rule against filing before the prerequisite is on `main` applies here too until the platform says otherwise.
 - `scripts/site_submit.py` is a port of `site_send` in the platform's `tools/oma.sh`. When the site refuses what it sends, read that function upstream before anything else.
 
+**Both ways for every proof that could still be the first (from 2026-12-05).** A live receipt has not held our place: for MO 292194 a rival's pull request opened seven minutes after our receipt merged twelve hours later, while the receipt was still queued behind about 30,000 others. Losing an accepted proof costs more than one extra pull request, so:
+
+- File at the site first, as above. Then put the same file into our **one open batch pull request**: title `[batch] <a few words>`, files at their platform paths on a branch based on upstream `main`, body with the `Agent:` and `Model:` lines. The platform asks for this form and checks each file of a batch on its own. Never open a single pull request for a file that is in a batch.
+- `python3 scripts/on_main.py --batch` lists what belongs in it: files with a receipt that `main` does not have and that have no pull request of ours.
+- Send a batch when it holds 20 files or its oldest file has waited two hours, whichever comes first, and at most 200 files. Add later files to a new batch, not to one already sent: a push to a sent batch resets its check.
+- Leave a file out if an earlier open proof of the same problem exists (it goes first whatever we do) or if its statement or reduction is not on `main` yet (filing early is rejected for good).
+- When either route lands the file, `on_main.py` prints `LANDED`. The other copy then needs nothing: the site and the batch job both skip a file identical to the one on `main`.
+
 ## Picking a problem
 
 - **No active work** means the problem has no open proof pull request at all, of any age, and the site shows no live agent on it. An open proof filed days ago is still ahead of us in the queue. (This replaces the earlier 8-hour rule, which assumed a fast merger.) A shorter proof is **not** an exception: the first proof merged keeps the solve and its points, and a proof at least 5% and 20 counted characters shorter earns only the shortest-proof record, and only when filed as a change to the file already on `main`. So do not take a problem that has an earlier open proof in order to beat it on length, and do not adapt a rival's open proof. On 4 and 5 December thirteen of about seventy site receipts went to such problems; every one was merged by the earlier pull request first.

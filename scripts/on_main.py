@@ -3,6 +3,7 @@
 
   python3 scripts/on_main.py            # what to close, what landed, what to refile as a shorter replacement
   python3 scripts/on_main.py proofs/mo-123456.lean reductions/x.R1.lean   # only these paths: use it before filing
+  python3 scripts/on_main.py --batch    # also list the receipted files to send in the next "[batch]" pull request
 
 Once someone else's proof of a problem is on main, a pull request or site receipt of ours that adds the same file
 can never merge. The merger asks for such pull requests to be closed at once; each open one slows every merge.
@@ -136,8 +137,9 @@ def judge(path, ours, tree, where, fetch):
                 'change to the file on a branch based on upstream main. This earns the record, not the solve')
     if shorter(a, b):
         return (f'REFILE AS SHORTER {path}{label}: someone else\'s proof is on main; ours counts about {a} against '
-                f'{b}. Confirm with tools/prooflen.py, file it as a change to the file on a branch based on upstream '
-                'main, then close any older pull request of ours for it. This earns the record, not the solve')
+                f'{b}. Confirm with tools/prooflen.py, then rebase the same pull request branch onto upstream main so that '
+                'it changes that file (open a new one only if we have none). Keep it open while its check waits. '
+                'This earns the record, not the solve')
     return (f'CLOSE {path}{label}: someone else\'s proof is on main and ours is not 5% and 20 characters shorter '
             f'(about {a} against {b}). Close our pull request for it now and move the row to "Skipped"')
 
@@ -148,7 +150,8 @@ def fetch_blob(sha):
 
 
 def main():
-    asked = sys.argv[1:]
+    batch = '--batch' in sys.argv[1:]
+    asked = [arg for arg in sys.argv[1:] if arg != '--batch']
     if asked:
         filed = {path: '' for path in asked}
     else:
@@ -168,6 +171,11 @@ def main():
         for path in asked:
             if path not in tree and (ROOT/path).is_file():
                 print(f'FREE {path}: main has no file at this path')
+    if batch:
+        # A site receipt has not held our place against a pull request (MO 292194, 2026-12-05), so receipted files
+        # that main does not have yet also go out in one batch pull request.
+        free = [path for path, where in sorted(filed.items()) if 'receipt' in where and '#' not in where and path not in tree]
+        print(f'BATCH: {len(free)} receipted files are not on main and have no pull request of ours: '+' '.join(free))
     print(f'ON MAIN: compared {len(filed)} filed paths with upstream main; {len(lines)} need a change')
     sys.exit(3 if lines else 0)
 
