@@ -6332,3 +6332,58 @@ four-port cores and 92,401,398 profiles with one three-port
 core. Combined with the six-heavy check that leaves two
 three-port cores, this covers every six-heavy completion
 of pattern 2. Seven or eight heavy cores remain possible.
+
+#### Seven and eight heavy cores
+
+Eight heavy cores must each have three marked ports. With
+seven heavy cores, the excess over three per core is at
+most three, so at most three cores have a larger type.
+In either case reserve a subset of all but two heavy
+cores, containing all larger types. If marked covering
+matchings exist on this subset, both remaining cores have
+three marked ports and their unreserved excess is two.
+
+If the marked-only reservation fails, remove two three-port
+cores from the subset and seek marked covering matchings
+on its other cores. Each removed core supplies one extra
+marked port, available to opposite colors after those
+reservations. The four unreserved heavy cores now carry
+three marked ports each, and the two-port repair reduces
+their excess from four to two. The other unreserved cores
+have at most two marked ports.
+
+The `--sparse N K` mode groups profiles by their marked
+count, with the \(K\) larger types first, and checks
+\(K=0,1,2,3\) for seven cores and \(K=0\) for eight.
+It enumerates the masks in sorted order within each group
+and respects the two-port label capacities and the 24-port
+total. It skips any prefix whose relabeled and sorted
+image is lexicographically earlier: a full list in
+the same orbit would then also have an earlier image.
+A prefix with one of the reservations above is sufficient
+for every completion of that prefix, since the omitted
+heavy cores must all be three-port types.
+
+All five searches closed without an uncovered profile. The
+seven-core searches visited 215,614, 2,903,424, 7,603,376,
+and 2,621,460 nodes respectively. The eight-core search
+visited 3,211,857 nodes. These counts include partial lists
+where a certificate pruned all completions. Together with
+the checks for at most six heavy cores, this proves the
+two-clique pattern for arbitrary core incidence. All 28
+patterns of minimum shared cost four are now covered.
+
+For the non-tight outside patterns, one core-profile test
+can use the slack in both loss budgets directly. Give each
+unmarked port weight in \([1/4,3/4]\), as above, and let
+\(x_e\in[0,1]\) be the first-side weight of a marked port.
+Require total weight three at each core, weight at most
+two on ports forbidden to the first color, and complementary
+weight at most two on ports forbidden to the second color.
+An assignment based on the marked incidences alone extends
+to any occurrence pattern of the unmarked labels: their
+degree-four quotas follow from the port bounds. The
+original integral flow then rounds the assignment. This
+is a sufficient test for the non-tight patterns without
+enumerating lost ports individually. Its universal
+feasibility remains to be determined.

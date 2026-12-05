@@ -64,30 +64,42 @@ bool verify(const std::vector<Forbidden>& candidates, const Mask* cores, unsigne
 
 // Permute layers, swap the four-cliques, and flip two layer bits
 // within either clique. All these operations preserve the triples.
-Mask orbit_floor(Mask profile) {
-    constexpr std::array<unsigned, 4> flips = {0, 3, 5, 6};
-    std::array<unsigned, 3> coordinates = {0, 1, 2};
-    Mask best = profile;
-    do {
-        for (unsigned left : flips) {
-            for (unsigned right : flips) {
-                for (unsigned swap = 0; swap < 2; ++swap) {
-                    Mask image = 0;
-                    for (unsigned d = 0; d < 3; ++d) {
-                        for (unsigned label = 0; label < 4; ++label) {
-                            if (!(profile & (Mask{1} << (4*d + label))))
-                                continue;
-                            unsigned side = label/2;
-                            unsigned flip = ((side ? right : left) >> d) & 1;
-                            unsigned mapped = 2*(side ^ swap) + ((label%2) ^ flip);
-                            image |= Mask{1} << (4*coordinates[d] + mapped);
+const std::vector<std::array<Mask, 12>>& automorphisms() {
+    static const auto maps = [] {
+        constexpr std::array<unsigned, 4> flips = {0, 3, 5, 6};
+        std::array<unsigned, 3> coordinates = {0, 1, 2};
+        std::vector<std::array<Mask, 12>> result;
+        do {
+            for (unsigned left : flips) {
+                for (unsigned right : flips) {
+                    for (unsigned swap = 0; swap < 2; ++swap) {
+                        std::array<Mask, 12> map{};
+                        for (unsigned d = 0; d < 3; ++d) {
+                            for (unsigned label = 0; label < 4; ++label) {
+                                unsigned side = label/2;
+                                unsigned flip = ((side ? right : left) >> d) & 1;
+                                unsigned mapped = 2*(side ^ swap) + ((label%2) ^ flip);
+                                map[4*d + label] = Mask{1} << (4*coordinates[d] + mapped);
+                            }
                         }
+                        result.push_back(map);
                     }
-                    best = std::min(best, image);
                 }
             }
-        }
-    } while (std::next_permutation(coordinates.begin(), coordinates.end()));
+        } while (std::next_permutation(coordinates.begin(), coordinates.end()));
+        return result;
+    }();
+    return maps;
+}
+
+Mask orbit_floor(Mask profile) {
+    Mask best = profile;
+    for (const auto& map : automorphisms()) {
+        Mask image = 0;
+        for (Mask bits = profile; bits; bits &= bits - 1)
+            image |= map[__builtin_ctz(bits)];
+        best = std::min(best, image);
+    }
     return best;
 }
 
@@ -398,11 +410,157 @@ bool check_dense_six(const std::vector<Forbidden>& candidates,
     return true;
 }
 
+bool repaired_sparse(const std::vector<Forbidden>& candidates, const Mask* profiles, unsigned n) {
+    for (unsigned a = 0; a < n; ++a) {
+        for (unsigned b = a + 1; b < n; ++b) {
+            if (count(profiles[a]) != 3 || count(profiles[b]) != 3)
+                continue;
+            Mask reserved[4];
+            unsigned size = 0;
+            for (unsigned j = 0; j < n; ++j)
+                if (j != a && j != b)
+                    reserved[size++] = profiles[j];
+            for (const auto& pair : candidates) {
+                if (extend_with_two(reserved, size, pair[0], pair[1], profiles[a], profiles[b])
+                        || extend_with_two(reserved, size, pair[0], pair[1], profiles[b], profiles[a]))
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool check_sparse(const std::vector<Forbidden>& candidates, const std::vector<Mask>& heavy,
+                  unsigned cores, unsigned larger) {
+    const auto& group = automorphisms();
+    std::vector<std::array<Mask, 4096>> image(group.size());
+    std::array<Mask, 4096> floor{};
+    for (Mask profile : heavy) {
+        floor[profile] = profile;
+        for (unsigned g = 0; g < group.size(); ++g) {
+            for (Mask bits = profile; bits; bits &= bits - 1)
+                image[g][profile] |= group[g][__builtin_ctz(bits)];
+            floor[profile] = std::min(floor[profile], image[g][profile]);
+        }
+    }
+
+    std::vector<Mask> small, big;
+    unsigned allowed_excess = 24 - 3*cores;
+    for (Mask profile : heavy) {
+        auto excess = unsigned(count(profile) - 3);
+        if (!excess)
+            small.push_back(profile);
+        else if (larger && excess + larger - 1 <= allowed_excess)
+            big.push_back(profile);
+    }
+    const auto& roots = larger ? big : small;
+    std::array<Mask, 8> chosen{};
+    std::uint64_t nodes = 0;
+    for (Mask root : roots) {
+        if (floor[root] != root)
+            continue;
+        chosen[0] = root;
+        std::array<std::vector<unsigned>, 4096> hits;
+        for (unsigned g = 0; g < group.size(); ++g)
+            for (Mask profile : roots)
+                if (image[g][profile] == root)
+                    hits[profile].push_back(g);
+
+        auto canonical = [&](unsigned depth) {
+            constexpr Mask after = Mask{1} << 13;
+            constexpr Mask small_group = Mask{1} << 12;
+            std::array<Mask, 8> original;
+            original.fill(after);
+            for (unsigned j = 0; j < depth; ++j)
+                original[j] = chosen[j] | (j >= larger ? small_group : 0);
+            auto earlier = [&](unsigned g) {
+                std::array<Mask, 8> transformed;
+                transformed.fill(after);
+                for (unsigned j = 0; j < depth; ++j)
+                    transformed[j] = image[g][chosen[j]] | (j >= larger ? small_group : 0);
+                std::sort(transformed.begin(), transformed.end());
+                return transformed < original;
+            };
+            // The orbit floor already rules out a smaller first mask.
+            // Only images with some mask equal to the first can improve
+            // the rest of the prefix.
+            for (unsigned j = 0; j < depth && (j < larger || !larger); ++j)
+                for (unsigned g : hits[chosen[j]])
+                    if (earlier(g))
+                        return false;
+            return true;
+        };
+
+        auto visit = [&](auto&& recurse, unsigned depth, std::size_t start,
+                         Mask once, Mask twice, unsigned excess) -> bool {
+            ++nodes;
+            if (depth == cores) {
+                std::cerr << "No sparse matching certificate for profiles";
+                for (unsigned i = 0; i < depth; ++i)
+                    std::cerr << ' ' << chosen[i];
+                std::cerr << '\n';
+                return false;
+            }
+            const auto& types = depth < larger ? big : small;
+            for (std::size_t j = start; j < types.size(); ++j) {
+                Mask profile = types[j];
+                if ((profile & twice) || ((!larger || depth < larger) && floor[profile] < root))
+                    continue;
+                unsigned next_excess = excess + count(profile) - 3;
+                unsigned required = depth < larger ? larger - depth - 1 : 0;
+                if (next_excess + required > allowed_excess)
+                    continue;
+                chosen[depth] = profile;
+                if (!canonical(depth + 1))
+                    continue;
+
+                // Only try subsets containing the newly appended type;
+                // any earlier certificate already pruned the branch.
+                bool good = false;
+                auto offer = [&](unsigned omit_a, unsigned omit_b) {
+                    Mask reserved[8];
+                    unsigned size = 0;
+                    for (unsigned i = 0; i <= depth; ++i)
+                        if (i != omit_a && i != omit_b)
+                            reserved[size++] = chosen[i];
+                    return has_reservation(candidates, reserved, size)
+                        || repaired_sparse(candidates, reserved, size);
+                };
+                if (depth + 1 == cores - 2)
+                    good = offer(cores, cores);
+                if (depth + 1 == cores - 1)
+                    for (unsigned a = larger; a < depth && !good; ++a)
+                        good = offer(a, cores);
+                if (depth + 1 == cores)
+                    for (unsigned a = larger; a < depth && !good; ++a)
+                        for (unsigned b = a + 1; b < depth && !good; ++b)
+                            good = offer(a, b);
+                if (good)
+                    continue;
+
+                std::size_t next = depth + 1 == larger ? 0 : j;
+                if (!recurse(recurse, depth + 1, next, once | profile,
+                             twice | (once & profile), next_excess))
+                    return false;
+            }
+            return true;
+        };
+        auto start = larger == 1 ? 0 : std::size_t(std::lower_bound(roots.begin(), roots.end(), root)
+                                                  - roots.begin());
+        if (!visit(visit, 1, start, root, 0, count(root) - 3))
+            return false;
+    }
+    std::cout << cores << " heavy cores, " << larger << " larger types: "
+              << nodes << " search nodes\n";
+    return true;
+}
+
 int main(int argc, char** argv) {
     bool disconnected = argc == 2 && std::string_view(argv[1]) == "--disconnected";
     bool dense = argc == 2 && std::string_view(argv[1]) == "--dense";
-    if (argc != 1 && !disconnected && !dense) {
-        std::cerr << "usage: check-two-clique-heavy-cores [--disconnected | --dense]\n";
+    bool sparse = argc == 4 && std::string_view(argv[1]) == "--sparse";
+    if (argc != 1 && !disconnected && !dense && !sparse) {
+        std::cerr << "usage: check-two-clique-heavy-cores [--disconnected | --dense | --sparse N K]\n";
         return 2;
     }
     std::vector<Forbidden> candidates;
@@ -436,6 +594,16 @@ int main(int argc, char** argv) {
     if (dense) {
         return check_dense_six(candidates, three_ports, four_or_more, false)
             && check_dense_six(candidates, three_ports, four_or_more, true) ? 0 : 1;
+    }
+
+    if (sparse) {
+        std::string_view n = argv[2], k = argv[3];
+        if ((n != "7" && n != "8") || k.size() != 1
+                || k[0] < '0' || k[0] > (n == "7" ? '3' : '0')) {
+            std::cerr << "expected N=7 with K=0..3, or N=8 with K=0\n";
+            return 2;
+        }
+        return check_sparse(candidates, heavy, n[0]-'0', k[0]-'0') ? 0 : 1;
     }
 
     std::uint64_t pairs = 0, triples = 0;
