@@ -6,7 +6,10 @@ solver is used for exploration; infeasibility output is not a proof certificate.
 """
 import argparse
 from collections import Counter
+from fractions import Fraction
 from itertools import combinations, combinations_with_replacement, product
+import json
+from pathlib import Path
 import sys
 
 import numpy as np
@@ -155,16 +158,54 @@ def search(triples, time_limit):
     return len(profiles), len(pairs), result.message
 
 
+def verify_charges(triples, certificate):
+    counts = Counter((layer, label) for row in triples for layer, label in enumerate(row))
+    degree = {label: 4 - count for label, count in counts.items()}
+    choices = list(pair_choices(triples, degree))
+    weights = {int(i): Fraction(value) for i, value in certificate['weights'].items()}
+    prices = {tuple(map(int, key.split(':'))): Fraction(value)
+              for key, value in certificate['prices'].items()}
+    if not (weights.keys() <= set(range(len(choices))) and min(weights.values()) >= 0
+            and sum(weights.values()) == 1 and prices.keys() <= degree.keys()):
+        raise ValueError('invalid charge certificate')
+    total = sum(degree[label]*price for label, price in prices.items())
+    if total >= 9:
+        raise ValueError(f'charge bound {total} does not prove a passing pair')
+    for profile in core_profiles(degree):
+        charge = 0
+        for i, weight in weights.items():
+            first, second = choices[i]
+            lo, hi = shared_interval(profile, first, second)
+            shared = 4*len(profile & first & second)
+            charge += weight*max(9*(lo > hi), min(lo, shared), shared - max(0, hi))
+        if charge > sum(prices.get(label, 0) for label in profile):
+            raise ValueError(f'charge certificate fails on core profile {sorted(profile)}')
+    return total
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('patterns', type=int, nargs='*', help='zero-based indices, default all')
     parser.add_argument('--time-limit', type=float, default=10, help='seconds per pattern')
+    parser.add_argument('--verify-charges', action='store_true', help='check the saved rational certificates')
     args = parser.parse_args()
+    certificates = {}
+    if args.verify_charges:
+        if args.patterns:
+            parser.error('--verify-charges needs the complete tight-pattern stream')
+        certificates = json.loads(Path(__file__).with_name('tight-profile-charges.json').read_text())
     for i, line in enumerate(sys.stdin):
         if args.patterns and i not in args.patterns:
             continue
         triples = list(zip(*(map(int, coordinate) for coordinate in line.split())))
-        print(i, *search(triples, args.time_limit), flush=True)
+        if args.verify_charges:
+            certificate = certificates.pop(' '.join(line.split()), None)
+            if certificate is not None:
+                print(i, 'verified charge bound', verify_charges(triples, certificate))
+        else:
+            print(i, *search(triples, args.time_limit), flush=True)
+    if certificates:
+        parser.error('the tight-pattern stream did not contain every certificate pattern')
 
 
 if __name__ == '__main__':

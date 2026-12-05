@@ -5860,3 +5860,37 @@ shared labels lie in one coordinate produced a profile
 defeating all 24. Exact interval evaluation on that profile
 found two passing choices among the other 48, so keeping
 only same-coordinate shared labels loses a valid certificate.
+
+#### Exact charge certificates for nine tight patterns
+
+Scale each core interval by four and write it as \([l,u]\);
+let \(s\) be the number of shared ports at that core. Charge
+a candidate pair at this core the maximum of three amounts:
+nine if the interval is empty (zero otherwise), the lower
+endpoint capped at \(4s\), and \(4s-\max(0,u)\).
+If the quarter test fails, the total charge is at least
+nine. An empty interval already supplies nine. Otherwise
+the capped endpoints equal the original endpoints, and the
+failure is either that the summed lower endpoint reaches
+nine or that the summed upper endpoint is at most seven.
+In the latter case the summed shared capacity is sixteen,
+so the third amount sums to at least nine.
+
+Take nonnegative weights on the pair choices summing to
+one. To prove some pair succeeds it suffices to find prices
+on the outside labels such that at every possible core
+type the sum of its prices covers the weighted charge, and
+the sum of each price times its port count is below nine.
+If every pair failed, their weighted total charge across
+all cores would be at least nine. The price bound
+contradicts this independently of how the ports are
+grouped into cores.
+
+The [saved rational certificates](tight-profile-charges.json)
+give a total price of six for each of the zero-based patterns
+17 through 25. The verifier checks the weights and inequalities
+for every possible core type with exact rational arithmetic.
+Pipe the enumerator's complete tight-pattern stream into
+`search-tight-core-profiles.py --verify-charges` to verify all
+nine. The same charge relaxation did not produce a certificate
+for the 72-pair pattern.
