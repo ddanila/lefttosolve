@@ -363,6 +363,13 @@ prefix and tail rule were checked with the landed Kummer proof.
 A complete kernel example at c = 7 and p = 11 used precision three
 to exclude every positive exponent, checking exponent one separately.
 
+The exact split and the finite prefix and tail rule also work when
+p is smaller than its coprime odd cofactor c. In that case the prefix
+uses the least exponent modulo φ(p^(2a)), and the tail uses the positive
+representative of c modulo p−1. For c = 49 and p = 11, Lean checked
+the residue 517 modulo 11³ at d = 1 and v = 2. The tail starts at
+a = 1, so it excludes every positive exponent without any prefix cases.
+
 For c = 6263 and p = 7433 the independent packed certificate
 proved that 7433 does not divide the numerator of B_6260.
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
