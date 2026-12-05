@@ -259,4 +259,44 @@ theorem chainRealizationMap_injective (P : Type) [PartialOrder P] [Fintype P] :
     exact (heq.trans h).symm.trans (realizedChainChart_eq_of_weights c b u v hu hb hc')
   exact (canonical x rfl).trans (canonical y he.symm).symm
 
+theorem chainRealization_compact (P : Type) [PartialOrder P] [Fintype P] :
+    CompactSpace (SSet.toTop.obj (chainSSet P)) := by
+  let I := Σ n : Fin (Fintype.card P), Fin (n.val + 1) →o P
+  let : Finite I := by
+    change Finite (Σ n : Fin (Fintype.card P), Fin (n.val + 1) →o P)
+    let (n : Fin (Fintype.card P)) : Finite (Fin (n.val + 1) →o P) :=
+      Finite.of_injective _ DFunLike.coe_injective
+    infer_instance
+  let chart (i : I) (w : stdSimplex ℝ (Fin (i.1.val + 1))) :
+      SSet.toTop.obj (chainSSet P) :=
+    realizedChart (m := Opposite.op (SimplexCategory.mk i.1.val)) (S := chainSSet P) i.2 (ULift.up w)
+  have hc : IsCompact (⋃ i : I, Set.range (chart i)) := by
+    apply isCompact_iUnion
+    intro i
+    have hcont : Continuous (chart i) :=
+      (realizedChart (m := Opposite.op (SimplexCategory.mk i.1.val))
+        (S := chainSSet P) i.2).hom.continuous.comp Homeomorph.ulift.symm.continuous
+    have hc' : CompactSpace (stdSimplex ℝ (Fin (i.1.val + 1))) :=
+      isCompact_iff_compactSpace.mp (isCompact_stdSimplex ℝ _)
+    exact @isCompact_range _ _ _ _ hc' (chart i) hcont
+  have he : (⋃ i : I, Set.range (chart i)) = Set.univ := by
+    apply Set.eq_univ_of_forall
+    intro x
+    obtain ⟨n, f, w, hf, _, hw⟩ := exists_chainChart (chainRealizationMap P x)
+    have hn : n < Fintype.card P := by
+      have hh := Fintype.card_le_of_injective f hf
+      simpa using hh
+    refine Set.mem_iUnion.mpr ⟨⟨⟨n, hn⟩, f⟩, w, ?_⟩
+    apply chainRealizationMap_injective P
+    exact (chainRealizationMap_chart (m := Opposite.op (SimplexCategory.mk n)) f w).trans hw
+  exact ⟨he ▸ hc⟩
+
+noncomputable def chainRealizationHomeomorph (P : Type) [PartialOrder P] [Fintype P] :
+    (SSet.toTop.obj (chainSSet P)) ≃ₜ ChainSimplex P := by
+  letI := chainRealization_compact P
+  exact (Equiv.ofBijective (chainRealizationMap P)
+    ⟨chainRealizationMap_injective P, chainRealizationMap_surjective P⟩).toHomeomorphOfContinuousClosed
+      (chainRealizationMap P).hom.continuous
+      (fun s hs => (hs.isCompact.image (chainRealizationMap P).hom.continuous).isClosed)
+
 end AlgebraicSimplex
