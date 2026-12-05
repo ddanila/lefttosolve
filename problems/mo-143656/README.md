@@ -2775,57 +2775,33 @@ three ports at \(F\), so at most one free color appears
 twice there. At most two colors in total can then serve
 as double blockers.
 
-One way to preserve these counts is to use the protected
-balancing search with the extra rule that a label of
-\(F\) must be refilled with exactly the reserved color
-vacated there. Keep the omitted eligible port fixed.
-If the search fails, let \(m\) and \(f\) count the reached
-labels outside and inside \(F\) respectively, and let
-\(A\) count the cores meeting searchable residual ports
-at the reached labels outside \(F\). The earlier count
-gives \(A\ge m\), and the starting label has at least two
-distinct searchable neighbors. The reached labels outside
-\(F\) can take at most \(2m-1\) reserved ports, and the
-ones inside can take at most \(\min(2f,4)\).
+For the balance search, measure the residual degree after
+excluding the omitted eligible port. It stays uncolored
+and is not followed in the search. Use bound two at labels
+outside \(F\), and protect the residual degree and reserved
+colors at each label of \(F\). The earlier path procedure
+works with these bounds. At a reached label outside \(F\)
+at least three reserved colors are available, even if the
+omitted port meets that label, since it consumes a degree
+slot without blocking a color.
 
-If \(A\ge m+1\), the offered ports number at least
-\(3m+2\). This exceeds the available slots for \(m\ge2\).
-For \(m=1\), the only possible equality has two neighbors
-at the starting label. The omitted port must be incident
-there, since the starting label had at least three residual
-ports before ignoring it. Its other two neighbors each
-have all four reserved colors and offer three ports each,
-exceeding the five available slots. Hence a failed search
-has \(A=m\ge2\). All the cores counted in \(A\) then have
-two searchable residual ports to labels outside \(F\),
-so the \(f\) residual ports at the reached labels in \(F\)
-meet at least \(\lceil f/2\rceil\) other cores. Each of the
-latter cores offers at least one matching port of the
-recorded color, except for the single missing color which
-is subtracted once across all cores. Counting gives
-\[
-m+\lceil f/2\rceil\le\min(2f,4).
-\]
-Thus failure can involve only \((m,f)=(2,2),(3,2),(2,3)\).
-The omitted port must meet the starting label, since
-there are exactly \(2m\) searchable residual ports into
-the reached labels outside \(F\). This isolates the
-obstructions to preserving the color counts during balance.
+If a search fails, let \(m\) count the reached labels
+outside \(F\). They have at least \(2m+1\) searchable
+residual ports because the start is overloaded in that
+degree count. Each core has at most two searchable residual
+ports, so these labels meet at least \(m+1\) cores. Since
+the start itself has at least three distinct neighbors,
+there are at least \(\max(m+1,3)\) such cores. Every one
+offers at least three reserved ports, except for the one
+core missing a reserved color, which may offer two. The
+reached labels outside \(F\) have at most \(2m-1\)
+reserved ports, and the reached labels in \(F\) have at
+most four. For \(m\ge2\) the demand \(3m+2\) exceeds
+\(2m+3\), and for \(m=1\) the three neighbors offer at
+least eight ports into at most five slots. Hence balancing
+always succeeds with the required color counts.
 
 ### The seven-port case has a full six-coloring
-
-In the \((1,1,1)\) case choose the omitted eligible port
-at the uncovered core of a maximum fourth matching.
-Its label must already be used by that matching because
-otherwise the port could be added immediately. Its
-residual degree after taking the fourth matching is
-therefore at most two: the three-matchings balance left
-at most three there. The color-preserving balancing
-moves never raise a label above its residual bound, so
-the omitted port's label cannot be an overloaded starting
-label throughout the balancing process. This contradicts
-the necessary condition for a failed search proved above
-and completes the \((1,1,1)\) case.
 
 A terminal \((2,1,0)\) pattern requires at least eight core
 ports into \(F\). The two residual neighbors of the first
@@ -2843,3 +2819,56 @@ distinct whenever some outside triple shares at least two
 coordinate occurrences with the other three. Only eight
 and nine core ports at the fourth triple still need analysis
 when the fourth triple is chosen to maximize overlap.
+
+### The eight-port balance preserves the three residual incidences
+
+If \(F\) has eight core ports, the four-residual-port
+terminal pattern is impossible. When the search stops
+at three, keep their exact residual degrees and preserve
+the color of every reserved port at \(F\) during subsequent
+balancing. As in the seven-port argument, measure the
+residual degrees outside \(F\) after excluding the
+omitted eligible port.
+
+If a balance search fails, its reached labels outside
+\(F\) can take at most \(2m-1\) reserved ports, and those
+inside can take at most five. The cores reached from
+outside \(F\) offer at least \(3\max(m+1,3)-1\)
+reserved ports. This rules out \(m=1\) and \(m\ge3\).
+If \(m=2\), equality forces three reached cores offering
+eight ports, and the five reserved ports into \(F\) must
+all belong to reached labels. In either terminal
+distribution this includes every label with a positive
+residual degree in \(F\): for \((1,1,1)\) all three labels
+have reserved ports since two labels can carry at most
+four; for \((2,1,0)\) each of the three labels has a
+reserved port or the label of degree two has no reserved
+port. In that last subcase the two labels with reserved
+ports have only one residual port in total. The following
+argument therefore gives unconditional balance for
+\((1,1,1)\), and for \((2,1,0)\) when all three labels
+have reserved ports.
+
+In those cases the three cores already meet at least
+five searchable residual ports outside \(F\), and cannot
+also meet all three residual ports in \(F\), since each
+has at most two searchable residual ports. A new core
+reached from \(F\) offers one further reserved port,
+even when we require the exact vacated color. The missing
+color has already been counted in the eight offered by
+the three original cores. This contradicts equality
+and finishes the balance for these cases.
+
+After such a balance, in distribution \((2,1,0)\) the
+label of residual degree two uses both free colors. The
+color used at the degree-one forbidden label consequently
+occurs twice at \(F\), and the other free color occurs
+once. If there is no colored residual port at the omitted
+port's right label, the latter color is available there.
+If there is such an edge and its path differs from the
+path of the degree-one forbidden label, give it the same
+color as the singleton forbidden port. The free color
+occurring only once at \(F\) is then available for the
+omitted-port exchange. If the two labels lie on the same
+path, the path's even length forces opposite edge colors.
+That case requires another repair.
