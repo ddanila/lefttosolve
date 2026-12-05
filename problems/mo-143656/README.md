@@ -5687,3 +5687,70 @@ On 11,960 cost-four pair choices from sampled regular completions
 of the 28 patterns, the bounded cut test agreed with the original
 flow in every case. The flow accepted 11,822 choices and rejected
 138.
+
+#### A bounded neighborhood for every candidate pair choice
+
+The same localization applies with shared cost \(S\le4\), by
+enumerating where the unused loss budget is spent. Fix the
+first-side shared quota \(m\), with \(m\le2\) and \(S-m\le2\).
+For each side designate a set of exclusive forbidden ports
+that are allowed to go to that side. Place those precisely
+on that side and force all other exclusive ports to their
+preferred sides. Charge one unit per designated port.
+Also designate a set of unmarked degree-four labels whose
+split constraint may be dropped, charging one unit each.
+There are at most \(4-S\) designations in total. Each designated label is charged to the side where it may be
+unsplit. If
+designated for the first side, its first-side interval is
+\([1,4]\); if designated for the second, it is \([0,3]\).
+The unchanged endpoint rules out an uncharged unsplit label
+on the other side. There is no need to designate a label twice.
+Every feasible split determines designations from its actual
+losses, and a feasible assignment for the selected intervals
+spends at most the allocated budgets.
+
+After these choices the same two lower-quota cut tests apply.
+Each side tests a collection of unmarked degree-four labels
+with lower demand one, and possibly the merged shared vertex
+with demand \(q\), where \(q=m\) or \(q=S-m\). A zero-demand
+vertex can be left out. Let \(t\) be the number of unmarked
+labels in the collection, and \(s\) indicate whether it contains
+the shared vertex. The cut capacity bound is
+\[
+  \sum_u\min(r_u,k_u)\ \ge\ 2t+sS/2-D/2,
+\]
+against demand \(t+sq\). Let \(h\) be the number of shared
+labels, including those with no ports. On a given side there
+are at most \(3(6-h)\) nominal forced ports because there
+are at most \(6-h\) exclusive labels for the other color.
+At most \(2-q\) designated ports can move onto that side.
+Hence \(D\le3(6-h)+2-q\le20\). Without the shared vertex,
+a failing cut has \(t<D/2\le10\). With the shared vertex,
+\(h\ge1\) and \(q\le S\), so a failure requires
+\[
+  t<D/2+q-S/2\le 10-3h/2+(q-S)/2\le 8.5.
+\]
+There are at most nine vertices in either case.
+
+As before, capacity and demand add over connected components.
+A connected witness missing the shared vertex must meet an
+imbalanced core, since otherwise its capacity is at least
+twice its demand. A witness containing the shared vertex
+already meets a root when \(S>0\). All forced assignments,
+including designated exclusive ports, occur at the roots.
+Consequently all violating connected sets lie within nine
+rounds of exploration from the roots, using unmarked
+degree-four labels and cores. The merged shared vertex
+can be traversed by restarting at another root. Only labels
+in this same neighborhood need be considered for designation:
+restoring a dropped endpoint outside it could create a violation
+only if a bounded connected witness reached that label, which
+is impossible. Thus a single bounded neighborhood determines
+whether any pair choice satisfies the full split test for any
+eight-outside pattern. This gives a finite local search space
+for a simultaneous obstruction, while leaving its feasibility
+open.
+
+The designation and bounded-cut test agreed with the original
+flow on 1,539 sampled pair choices of shared cost at most four,
+including both feasible and infeasible choices at every cost.
