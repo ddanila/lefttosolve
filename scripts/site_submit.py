@@ -116,7 +116,8 @@ def outcome(answer, paths):
 
 
 def curl(*args, timeout=130):
-    return subprocess.run(['curl', '--silent', '--show-error', *args], capture_output=True, text=True, timeout=timeout)
+    # A user curlrc could enable POST retries or override the request deadline.
+    return subprocess.run(['curl', '--disable', '--silent', '--show-error', *args], capture_output=True, text=True, timeout=timeout)
 
 
 def response_headers(path):

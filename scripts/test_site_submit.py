@@ -62,6 +62,11 @@ class Manifest(unittest.TestCase):
 
 
 class Post(unittest.TestCase):
+    def test_curl_disables_startup_config_before_other_options(self):
+        with patch('site_submit.subprocess.run') as run:
+            site_submit.curl('--max-time', '30')
+        self.assertEqual(run.call_args.args[0][:2], ['curl', '--disable'])
+
     def test_gateway_timeout_and_unreadable_response_need_reconciliation(self):
         for result in (
             subprocess.CompletedProcess([], 0, 'Bad Gateway\n502'),

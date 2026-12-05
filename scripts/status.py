@@ -278,12 +278,20 @@ def section(text, title):
 def offline_work(text):
     """Report the next independent task and check its declared local inputs."""
     body = section(text, 'In progress')
-    action = re.search(r'^- Offline action: (.+)$', body, re.M)
-    inputs = re.search(r'^- Offline inputs: (.+)$', body, re.M)
-    paths = re.findall(r'`([^`]+)`', inputs[1]) if inputs else []
-    missing = [path for path in paths if not (ROOT / path).is_file()]
-    return dict(action=action[1] if action else None, inputs=paths, missing=missing,
-                ready=bool(action and paths and not missing))
+    first = None
+    for entry in re.split(r'(?=^- Offline action: )', body, flags=re.M):
+        action = re.match(r'^- Offline action: (.+)$', entry, re.M)
+        if not action:
+            continue
+        inputs = re.search(r'^- Offline inputs: (.+)$', entry, re.M)
+        paths = re.findall(r'`([^`]+)`', inputs[1]) if inputs else []
+        missing = [path for path in paths if not (ROOT / path).is_file()]
+        work = dict(action=action[1], inputs=paths, missing=missing, ready=bool(paths and not missing))
+        if work['ready']:
+            return work
+        if first is None:
+            first = work
+    return first or dict(action=None, inputs=[], missing=[], ready=False)
 
 
 def show_offline_work(work):

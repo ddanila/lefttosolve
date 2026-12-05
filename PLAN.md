@@ -177,7 +177,10 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 - Offline action: Screen MO 254047 using the cached statement. The normals defining a salient cone should span the dual, since a common kernel vector would give a line in the cone. Adding an integer multiple of their sum should then translate any lattice covector into the dual monoid. Check whether Mathlib’s flatness criterion and monomial coefficients give the required common predecessor. Recheck exact upstream and competition before filing.
 - Offline inputs: `.git/goal-screen-new/screen-live/next10-inputs/mo-254047.lean`, `.git/goal-screen-new/screen-live/next10-proofs.json`
 
-Use an `Offline action:` bullet for a command or concrete proof step and an `Offline inputs:` bullet with each required file in backticks. Use paths relative to this checkout. `status.py --local-only` lists the action when the files are present and names missing inputs on another checkout.
+- Offline action: Extend the A401895 H3 finite search from its verified bound of 1,200 to 1,254 with `bash scripts/capped.sh python3 problems/a401895/check_sixes.py 1254` after checking the cap and available resources. Record the finite result and any frontier growth.
+- Offline inputs: `problems/a401895/check_sixes.py`, `problems/a401895/README.md`, `scripts/capped.sh`
+
+List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first runnable action. If none are runnable, it reports missing inputs for the first action.
 
 Use this form for the one problem in progress:
 

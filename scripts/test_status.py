@@ -34,6 +34,18 @@ class OfflineWorkTests(unittest.TestCase):
                 action='Read the pinned reduction.', inputs=['cache.lean'], missing=[], ready=True))
         self.assertFalse(status.offline_work(plan())['ready'])
 
+    def test_selects_first_ready_action_without_borrowing_another_actions_inputs(self):
+        text = plan("- Offline action: Unspecified inputs.\n"
+                    "- Offline action: Read the pinned reduction.\n- Offline inputs: `cache.lean`\n"
+                    "- Offline action: Run the local check.\n- Offline inputs: `check.py`")
+        with TemporaryDirectory() as directory, patch.object(status, 'ROOT', Path(directory)):
+            (Path(directory) / 'check.py').touch()
+            self.assertEqual(status.offline_work(text), dict(
+                action='Run the local check.', inputs=['check.py'], missing=[], ready=True))
+            (Path(directory) / 'cache.lean').touch()
+            self.assertEqual(status.offline_work(text)['action'], 'Read the pinned reduction.')
+
+
 class QueueScan(unittest.TestCase):
     def test_timed_out_read_leaves_budget_for_other_queries(self):
         responses = [TimeoutExpired('gh', 10), CompletedProcess([], 0, '[]', '')]
