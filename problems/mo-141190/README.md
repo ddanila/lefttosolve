@@ -32,7 +32,16 @@ that surject to the same centerless simple quotient. A checked finite
 cover lemma selects finitely many relators that detect a compact set of
 markings away from the free marking.
 
-Next, use one quotient detecting the entire finite cover and the
-forbidden words to embed an arbitrary clopen set. Then repeat in
-shrinking neighborhoods. The [candidate notes](../../CANDIDATES.md)
-record the explicit matrix route for the required finite simple quotients.
+Lean now checks that one quotient detecting the entire cover and the
+forbidden words gives a clopen copy of the whole set. Every marking in
+the copy contains a nonidentity word. Take any detecting relator in
+the original marking and raise it to the order of the finite quotient.
+This puts it in the kernel, and torsion-freeness keeps it nonidentity.
+A checked neighborhood lemma reduces any neighborhood of the free
+marking to finitely many forbidden words. Together these yield one
+clopen copy inside any such neighborhood, conditional on the existence
+of simultaneously detecting finite centerless simple quotients.
+
+Next, repeat the construction in shrinking clopen neighborhoods. The
+[candidate notes](../../CANDIDATES.md) record the explicit matrix route
+for the required finite simple quotients.

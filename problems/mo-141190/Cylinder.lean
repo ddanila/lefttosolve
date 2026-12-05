@@ -1,8 +1,10 @@
-import OMAStatements.S_mo_141190
+import OMAReductions.R_mo_141190_R1
 import Mathlib.GroupTheory.Subgroup.Center
 import Mathlib.GroupTheory.Subgroup.Simple
 import Mathlib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.GroupTheory.FinitelyPresentedGroup
+import Mathlib.GroupTheory.FreeGroup.CyclicallyReduced
+import Mathlib.GroupTheory.OrderOfElement
 
 /-! A normal subgroup of a direct product that leaves a nontrivial element of a
 centerless simple factor alive comes entirely from the other factor. -/
@@ -357,6 +359,22 @@ noncomputable def cylinderAboveHomeomorphKernelBand
       (continuous_mem_coordinate (x * (r : FreeGroup (Fin k))⁻¹)).comp continuous_subtype_val
 
 
+private theorem surjective_on_normal_of_detects
+    {F Q : Type*} [Group F] [Group Q] [IsSimpleGroup Q] (f : F →* Q)
+    (hf : Function.Surjective f) (R : Subgroup F) [R.Normal] {r : F}
+    (hrR : r ∈ R) (hr : f r ≠ 1) : Function.Surjective (fun t : R => f t) := by
+  have htop : R.map f = ⊤ := by
+    rcases (Subgroup.Normal.map (inferInstance : R.Normal) f hf).eq_bot_or_eq_top with h | h
+    · exfalso
+      apply hr
+      have hfr : f r ∈ R.map f := Subgroup.mem_map_of_mem f hrR
+      rwa [h, Subgroup.mem_bot] at hfr
+    · exact h
+  intro q
+  have hq : q ∈ R.map f := by rw [htop]; exact Subgroup.mem_top q
+  obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hq
+  exact ⟨⟨x, hx⟩, rfl⟩
+
 /-- A finite simple quotient detecting a relator places its cylinder in any
 neighborhood described by words that the quotient also detects. -/
 theorem exists_clopen_copy_of_relator_cylinder
@@ -366,22 +384,12 @@ theorem exists_clopen_copy_of_relator_cylinder
     (W : Set (FreeGroup (Fin k))) (hW : ∀ w ∈ W, f w ≠ 1) :
     ∃ D : Set (MarkedGroups k), IsClopen D ∧
       D = kernelIntersection f '' {P : MarkedGroups k | r ∈ P.1} ∧
-      Nonempty ({P : MarkedGroups k | r ∈ P.1} ≃ₜ D) ∧
+      (∃ e : {P : MarkedGroups k | r ∈ P.1} ≃ₜ D,
+        ∀ P, (e P).1 = kernelIntersection f P.1) ∧
       ∀ J ∈ D, ∀ w ∈ W, w ∉ J.1 := by
   let R := Subgroup.normalClosure ({r} : Set (FreeGroup (Fin k)))
   have hrR : r ∈ R := Subgroup.subset_normalClosure (by simp)
-  have htop : R.map f = ⊤ := by
-    rcases (Subgroup.Normal.map (inferInstance : R.Normal) f hf).eq_bot_or_eq_top with h | h
-    · exfalso
-      apply hr
-      have hfr : f r ∈ R.map f := Subgroup.mem_map_of_mem f hrR
-      rwa [h, Subgroup.mem_bot] at hfr
-    · exact h
-  have hR : Function.Surjective (fun t : R => f t) := by
-    intro q
-    have hq : q ∈ R.map f := by rw [htop]; exact Subgroup.mem_top q
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hq
-    exact ⟨⟨x, hx⟩, rfl⟩
+  have hR := surjective_on_normal_of_detects f hf R hrR hr
   let D : Set (MarkedGroups k) := {J | R ⊓ f.ker ≤ J.1 ∧ J.1 ≤ f.ker}
   have hfinite := normalClosure_singleton_inf_ker_finitelyNormallyGenerated
     FreeGroup.of (FreeGroup.closure_range_of (Fin k)) f r hR
@@ -401,7 +409,7 @@ theorem exists_clopen_copy_of_relator_cylinder
     · rintro ⟨P, hP, rfl⟩
       exact (e ⟨P, hP⟩).2
   · rw [hrel]
-    exact ⟨e⟩
+    exact ⟨e, fun _ => rfl⟩
   · intro J hJ w hw hwJ
     exact hW w hw (hJ.2 hwJ)
 
@@ -434,5 +442,146 @@ theorem exists_finite_relators_cover
   · intro P hP
     obtain ⟨w, hw, hwP⟩ := mem_iUnion₂.mp (hs hP)
     exact ⟨w.1, Finset.mem_image_of_mem _ hw, hwP⟩
+
+
+def freeMark (k : ℕ) : MarkedGroups k := ⟨⊥, inferInstance⟩
+
+private theorem kernelIntersection_ne_freeMark {k : ℕ} {Q : Type*}
+    [Group Q] [Finite Q] (f : FreeGroup (Fin k) →* Q) (P : MarkedGroups k)
+    {r : FreeGroup (Fin k)} (hr : r ∈ P.1) (hr₁ : r ≠ 1) :
+    kernelIntersection f P ≠ freeMark k := by
+  intro heq
+  have hpow : r ^ Nat.card Q ∈ (kernelIntersection f P).1 := by
+    refine ⟨P.1.pow_mem hr _, ?_⟩
+    change f (r ^ Nat.card Q) = 1
+    rw [map_pow, pow_card_eq_one']
+  rw [heq] at hpow
+  exact hr₁ ((pow_eq_one_iff_left Nat.card_pos.ne').mp (Subgroup.mem_bot.mp hpow))
+
+/-- One finite simple quotient can copy an entire clopen set. Local
+cylinders give openness, and normality gives global injectivity. -/
+theorem exists_clopen_copy_of_finite_relator_cover
+    {k : ℕ} {Q : Type*} [Group Q] [Finite Q] [IsSimpleGroup Q]
+    (hcenter : Subgroup.center Q = ⊥) (f : FreeGroup (Fin k) →* Q)
+    (hf : Function.Surjective f) (A : Set (MarkedGroups k)) (hA : IsClopen A)
+    (T : Finset (FreeGroup (Fin k))) (hT : ∀ r ∈ T, f r ≠ 1)
+    (hcover : ∀ P ∈ A, ∃ r ∈ T, r ∈ P.1)
+    (W : Set (FreeGroup (Fin k))) (hW : ∀ w ∈ W, f w ≠ 1) :
+    ∃ D : Set (MarkedGroups k), IsClopen D ∧ Nonempty (A ≃ₜ D) ∧ freeMark k ∉ D ∧
+      ∀ J ∈ D, ∀ w ∈ W, w ∉ J.1 := by
+  let : T2Space (MarkedGroups k) := markedGroups_t2 k
+  let : CompactSpace (MarkedGroups k) := markedGroups_compact k
+  let g := kernelIntersection f
+  have hg : Continuous g := continuous_kernelIntersection f
+  have hgA : InjOn g A := by
+    apply (injOn_kernelIntersection_of_surjective hcenter f).mono
+    intro P hP
+    obtain ⟨r, hrT, hrP⟩ := hcover P hP
+    let : P.1.Normal := P.2
+    exact surjective_on_normal_of_detects f hf P.1 hrP (hT r hrT)
+  have hopen (r : FreeGroup (Fin k)) (hr : r ∈ T) :
+      IsOpen (g '' (A ∩ {P | r ∈ P.1})) := by
+    obtain ⟨D, hD, _, ⟨e, he⟩, _⟩ :=
+      exists_clopen_copy_of_relator_cylinder hcenter f hf r (hT r hr) W hW
+    let C : Set (MarkedGroups k) := {P | r ∈ P.1}
+    have hmap : IsOpenMap (fun P : C => (e P).1) :=
+      hD.isOpen.isOpenMap_subtype_val.comp e.isOpenMap
+    have himage : g '' (A ∩ C) = (fun P : C => (e P).1) '' (Subtype.val ⁻¹' A) := by
+      ext J
+      constructor
+      · rintro ⟨P, ⟨hPA, hPC⟩, rfl⟩
+        exact ⟨⟨P, hPC⟩, hPA, he ⟨P, hPC⟩⟩
+      · rintro ⟨P, hPA, rfl⟩
+        exact ⟨P.1, ⟨hPA, P.2⟩, (he P).symm⟩
+    rw [himage]
+    exact hmap _ (hA.isOpen.preimage continuous_subtype_val)
+  have hunion : g '' A = ⋃ r ∈ T, g '' (A ∩ {P | r ∈ P.1}) := by
+    ext J
+    constructor
+    · rintro ⟨P, hP, rfl⟩
+      obtain ⟨r, hr, hrP⟩ := hcover P hP
+      exact mem_iUnion₂.mpr ⟨r, hr, ⟨P, ⟨hP, hrP⟩, rfl⟩⟩
+    · intro hJ
+      obtain ⟨r, _, P, hP, hPJ⟩ := mem_iUnion₂.mp hJ
+      exact ⟨P, hP.1, hPJ⟩
+  have hD : IsClopen (g '' A) :=
+    ⟨(hA.isClosed.isCompact.image hg).isClosed, hunion.symm ▸ isOpen_biUnion hopen⟩
+  let : CompactSpace A := isCompact_iff_compactSpace.mp hA.isClosed.isCompact
+  let e : A ≃ g '' A := Equiv.Set.imageOfInjOn g A hgA
+  have he : Continuous e := (hg.comp continuous_subtype_val).subtype_mk _
+  refine ⟨g '' A, hD, ⟨he.homeoOfEquivCompactToT2⟩, ?_, ?_⟩
+  · rintro ⟨P, hP, hPJ⟩
+    obtain ⟨r, hrT, hrP⟩ := hcover P hP
+    exact kernelIntersection_ne_freeMark f P hrP (fun heq => hT r hrT (by simp [heq])) hPJ
+  · rintro J ⟨P, _, rfl⟩ w hw hwJ
+    exact hW w hw (show w ∈ f.ker from hwJ.2)
+
+
+open Filter
+
+/-- At the free marking every neighborhood contains a neighborhood specified
+by finitely many nonidentity words that are forbidden to vanish. -/
+theorem exists_finite_forbidden_words_of_nhds
+    {k : ℕ} {B : Set (MarkedGroups k)} (hB : B ∈ 𝓝 (freeMark k)) :
+    ∃ W : Finset (FreeGroup (Fin k)), (∀ w ∈ W, w ≠ 1) ∧
+      {J : MarkedGroups k | ∀ w ∈ W, w ∉ J.1} ⊆ B := by
+  classical
+  let : DiscreteTopology Prop := ⟨rfl⟩
+  let p := freeMark k
+  let S (w : FreeGroup (Fin k)) := {J : MarkedGroups k | (w ∈ J.1) = (w ∈ p.1)}
+  change B ∈ @nhds _ (⨅ w : FreeGroup (Fin k),
+    TopologicalSpace.induced (fun J : MarkedGroups k => w ∈ J.1) ⊥) p at hB
+  have heq : B ∈ ⨅ w, Filter.principal (S w) := by
+    simp_rw [nhds_iInf, nhds_induced, nhds_discrete] at hB
+    simp_rw [← Filter.principal_singleton, Filter.comap_principal] at hB
+    simpa [S, Set.preimage] using hB
+  obtain ⟨T, hT, hsub⟩ := (hasBasis_iInf_principal_finite S).mem_iff.mp heq
+  let W := hT.toFinset.erase 1
+  refine ⟨W, fun w hw => (Finset.mem_erase.mp hw).1, ?_⟩
+  intro J hJ
+  apply hsub
+  apply mem_iInter₂.mpr
+  intro w hw
+  change (w ∈ J.1) = (w ∈ (⊥ : Subgroup (FreeGroup (Fin k))))
+  by_cases hw₁ : w = 1
+  · subst w
+    simp
+  · have hwW : w ∈ W := Finset.mem_erase.mpr ⟨hw₁, hT.mem_toFinset.mpr hw⟩
+    exact propext (iff_of_false (hJ w hwW) (by simpa using hw₁))
+
+/-- Finite centerless simple quotients can simultaneously detect each word
+of any finite set of nonidentity words. -/
+def HasSeparatingSimpleQuotients (k : ℕ) : Prop :=
+  ∀ W : Finset (FreeGroup (Fin k)), (∀ w ∈ W, w ≠ 1) →
+    ∃ (Q : Type) (_ : Group Q) (_ : Finite Q) (_ : IsSimpleGroup Q)
+      (f : FreeGroup (Fin k) →* Q),
+      Subgroup.center Q = ⊥ ∧ Function.Surjective f ∧ ∀ w ∈ W, f w ≠ 1
+
+/-- A single copy can be placed inside any neighborhood of the free marking,
+and the copy itself avoids that marking. -/
+theorem exists_clopen_copy_inside_free_neighborhood
+    {k : ℕ} (hquotients : HasSeparatingSimpleQuotients k)
+    {A B : Set (MarkedGroups k)} (hA : IsClopen A) (hfree : freeMark k ∉ A)
+    (hB : B ∈ 𝓝 (freeMark k)) :
+    ∃ D : Set (MarkedGroups k),
+      IsClopen D ∧ Nonempty (A ≃ₜ D) ∧ freeMark k ∉ D ∧ D ⊆ B := by
+  classical
+  let : CompactSpace (MarkedGroups k) := markedGroups_compact k
+  obtain ⟨T, hT, hcover⟩ := exists_finite_relators_cover A hA.isClosed.isCompact (by
+    intro P hP heq
+    have hmark : P = freeMark k := Subtype.ext heq
+    exact hfree (hmark ▸ hP))
+  obtain ⟨W, hW, hsub⟩ := exists_finite_forbidden_words_of_nhds hB
+  obtain ⟨Q, hQ, hfinite, hsimple, f, hcenter, hf, hdetect⟩ :=
+    hquotients (T ∪ W) (by
+      intro w hw
+      rcases Finset.mem_union.mp hw with hw | hw
+      · exact hT w hw
+      · exact hW w hw)
+  obtain ⟨D, hD, he, hp, havoid⟩ :=
+    exists_clopen_copy_of_finite_relator_cover hcenter f hf A hA T
+      (fun r hr => hdetect r (Finset.mem_union_left W hr)) hcover (↑W)
+      (fun w hw => hdetect w (Finset.mem_union_right T hw))
+  exact ⟨D, hD, he, hp, fun J hJ => hsub (havoid J hJ)⟩
 
 end OMA.MO141190
