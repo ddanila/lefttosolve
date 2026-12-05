@@ -48,4 +48,7 @@ and omit a coordinate. The equivalence is natural under precomposition by
 simplex operators, giving a checked isomorphism of simplicial sets. The module also checks the vertex-selection map to the simplicial set of
 index tuples. It evaluates along the map from the zero-simplex, which makes
 its compatibility with all operators follow from composition of pullbacks.
-Next construct its affine section.
+The affine section is natural, selection recovers the labels, and the
+polynomial interpolation to the affine representative preserves a zero
+coordinate, commutes with pullbacks, and has the claimed endpoints. Next
+package the interpolation using the simplicial interval.

@@ -331,4 +331,95 @@ noncomputable def vertexSelection (n : ℕ) :
     funext a
     exact selectVertices_natural f.unop.toOrderHom a
 
+noncomputable def affineTuple {m n : ℕ} (v : VertexTuple m n) : BoundaryTuple.{u} m n :=
+  ⟨fiberCoordinate v.val, sum_fiberCoordinate v.val, by
+    obtain ⟨i, hi⟩ := v.property
+    exact ⟨i, by simp [fiberCoordinate, hi]⟩⟩
+
+theorem affineTuple_natural {l m n : ℕ} (f : Fin (l + 1) → Fin (m + 1))
+    (v : VertexTuple m n) :
+    affineTuple.{u} (VertexTuple.pullback f v) = BoundaryTuple.pullback f (affineTuple v) := by
+  apply Subtype.ext
+  funext i
+  exact (pullback_fiberCoordinate f v.val i).symm
+
+@[simp] theorem vertexEval_affineTuple {m n : ℕ} (v : VertexTuple m n)
+    (j : Fin (m + 1)) (i : Fin (n + 1)) :
+    vertexEval j ((affineTuple.{u} v).val i) = if v.val j = i then 1 else 0 := by
+  change pullback (fun _ : Fin (0 + 1) => j) (fiberCoordinate v.val i) = _
+  rw [pullback_fiberCoordinate]
+  have h : barycentric 0 (0 : Fin (0 + 1)) = (1 : CoordinateRing.{u} 0) := by
+    simpa using sum_barycentric.{u} 0
+  simp [fiberCoordinate, h]
+
+theorem selectVertices_affineTuple {m n : ℕ} (v : VertexTuple m n) :
+    selectVertices (affineTuple.{u} v) = v := by
+  classical
+  apply Subtype.ext
+  funext j
+  have hm := Finset.min'_mem (nonzeroIndices (affineTuple.{u} v) j) (nonzeroIndices_nonempty _ _)
+  have he (i : Fin (n + 1)) :
+      i ∈ nonzeroIndices (affineTuple.{u} v) j ↔ i = v.val j := by
+    by_cases h : v.val j = i <;> simp [nonzeroIndices, h, eq_comm]
+  exact (he _).mp hm
+
+noncomputable def affineSection (n : ℕ) :
+    vertexSimplicialSet n ⟶ tupleSimplicialSet.{0} n where
+  app _ := ↾affineTuple
+  naturality := by
+    intro _ _ f
+    ext : 2
+    funext a
+    exact affineTuple_natural f.unop.toOrderHom a
+
+@[simp] theorem affineSection_vertexSelection (n : ℕ) :
+    affineSection n ≫ vertexSelection n = 𝟙 _ := by
+  apply NatTrans.ext
+  funext m
+  ext : 2
+  funext v
+  exact selectVertices_affineTuple v
+
+theorem selectVertices_avoids_zero {m n : ℕ} (a : BoundaryTuple.{u} m n)
+    (i : Fin (n + 1)) (hi : a.val i = 0) (j : Fin (m + 1)) :
+    (selectVertices a).val j ≠ i := by
+  classical
+  intro hj
+  change (nonzeroIndices a j).min' (nonzeroIndices_nonempty a j) = i at hj
+  have hm := Finset.min'_mem (nonzeroIndices a j) (nonzeroIndices_nonempty a j)
+  rw [hj] at hm
+  simp [nonzeroIndices, hi] at hm
+
+noncomputable def interpolate {m n : ℕ} (p : CoordinateRing.{u} m)
+    (a : BoundaryTuple.{u} m n) : BoundaryTuple.{u} m n :=
+  ⟨fun i => (1 - p) * a.val i + p * (affineTuple (selectVertices a)).val i, by
+    simp only [Finset.sum_add_distrib, ← Finset.mul_sum, a.property.1,
+      (affineTuple (selectVertices a)).property.1, mul_one, sub_add_cancel], by
+    obtain ⟨i, hi⟩ := a.property.2
+    have hz : (affineTuple.{u} (selectVertices a)).val i = 0 := by
+      change fiberCoordinate (selectVertices a).val i = 0
+      simp [fiberCoordinate, selectVertices_avoids_zero a i hi]
+    exact ⟨i, by simp [hi, hz]⟩⟩
+
+@[simp] theorem interpolate_zero {m n : ℕ} (a : BoundaryTuple.{u} m n) :
+    interpolate 0 a = a := by
+  apply Subtype.ext
+  funext i
+  simp [interpolate]
+
+@[simp] theorem interpolate_one {m n : ℕ} (a : BoundaryTuple.{u} m n) :
+    interpolate 1 a = affineTuple (selectVertices a) := by
+  apply Subtype.ext
+  funext i
+  simp [interpolate]
+
+theorem interpolate_natural {l m n : ℕ} (f : Fin (l + 1) → Fin (m + 1))
+    (p : CoordinateRing.{u} m) (a : BoundaryTuple.{u} m n) :
+    interpolate (pullback f p) (BoundaryTuple.pullback f a) =
+      BoundaryTuple.pullback f (interpolate p a) := by
+  apply Subtype.ext
+  funext i
+  simp only [interpolate, selectVertices_natural, affineTuple_natural]
+  simp [BoundaryTuple.pullback]
+
 end AlgebraicSimplex
