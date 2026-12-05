@@ -437,3 +437,77 @@ comparison applies there.
 Thus a remaining unequal-socle dimension-five case must have a
 source coatom whose two action matrices together use four
 independent radical covectors.
+
+## Disproof of the full statement over F₂
+
+Let k = F₂, and let R = k ⊕ J with four radical generators j₁,j₂,j₃,j₄
+and J² = 0. Take the five-dimensional modules M and N below. In each
+array an entry jᵢ stands for the covector extracting that radical
+coordinate. Action on the socle is zero. The arrays give the action
+from the chosen top to the socle.
+
+```text
+M:  j₁  j₃  j₂+j₃       N:  j₂+j₃  j₁+j₂+j₄
+    j₂  j₄  0               0      0
+                            0      0
+```
+
+The source coatom M₁ retains the first two top directions and the
+whole source socle. Its quotient is the one-dimensional simple.
+
+For any finite test module, take a presentation with generators lifting
+a basis of its top and with relations in J times the free module. Its
+relation matrix is a quadruple of rectangular matrices P₁,P₂,P₃,P₄.
+With D = P₂ + P₃, the relation maps on M and N have the ranks of
+the following block maps, respectively.
+
+```text
+[P₁  P₃  D]          [D  P₁+P₂+P₄]
+[P₂  P₄  0]
+```
+
+Over F₄ take α with α² + α + 1 = 0. Project the two source outputs
+by `(u,v) ↦ u + αv`. On inputs of the form
+`(y, α²y, x + α²y)`, the projected source output is
+`D x + (P₁+P₂+P₄) y`. In fact the coefficient of P₃ cancels
+and the coefficient of P₂ is α + α² = 1. This factors the target
+relation map through the source relation map after field extension.
+Rank does not change under extension, so the required rank comparison
+follows. As the two modules have the same dimension, the presentation
+criterion gives M ≤hom N.
+
+The single test with two generators and relation matrix below proves
+that no target coatom works.
+
+```text
+[j₁  j₃]
+[j₂  j₄]
+```
+
+On M₁ the relation map has rank one. On any coatom of N, choose a
+vector whose image in the top of N is nonzero. Such a vector exists
+since the coatom has dimension four and the socle has dimension three.
+Restrict both test-generator images to its span. The induced two-by-two
+matrix of action coefficients has one of the following three pairs
+of rows, according to which nonzero top vector was chosen.
+
+```text
+(0,1), (1,0)       (1,0), (1,1)       (1,1), (0,1)
+```
+
+Each has rank two over F₂. The relation map on the whole target coatom
+therefore has rank at least two. The source and target coatoms both
+have dimension four, so the test has strictly more Hom dimension into
+M₁ than into the target coatom. This refutes the exact statement.
+The pinned Lean toolchain checked the [module definitions](Modules.lean)
+and the [uniform rank inequality](Rank.lean). The latter uses two
+copies over F₂ to implement multiplication by α, so it avoids
+depending on a matrix base-change lemma. The full theorem still
+needs the presentation argument and the coatom witness in Lean.
+
+The independent checker exhausts the 65,536 two-by-two radical
+relation matrices and all 15 target submodule hyperplanes:
+
+```sh
+python3 problems/mo-95972/check_disproof.py
+```
