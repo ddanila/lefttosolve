@@ -2330,6 +2330,50 @@ theorem not_quartic_zero_of_square_prime_fifth_residue (n p t : ℕ) [Fact p.Pri
     ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) :=
   not_quartic_zero_of_prime_power_fifth_residue n p 0 t hn ho hp ht hfactor htp hmin he hres
 
+/-- A bounded composite with only one allowed small prime factor, and
+without a repeat of that prime, must be a semiprime. -/
+theorem semiprime_of_unique_small_factor (n bound p : ℕ) (hn : 1 < n) (hc : ¬ n.Prime)
+    (hbound : n < (bound + 1) ^ 2)
+    (honly : ∀ q : ℕ, q.Prime → q ∣ n → q ≤ bound → q = p)
+    (hnorepeat : ¬ p ^ 2 ∣ n) :
+    ∃ q : ℕ, q.Prime ∧ bound < q ∧ n = p * q := by
+  let d := n.minFac
+  have hd : d.Prime := Nat.minFac_prime (by omega : n ≠ 1)
+  have hdn : d ∣ n := Nat.minFac_dvd n
+  have hdsq : d ^ 2 ≤ n := Nat.minFac_sq_le_self (by omega) hc
+  have hdb : d ≤ bound := by
+    by_contra! h
+    exact (not_le_of_gt hbound) ((Nat.pow_le_pow_left (by omega : bound + 1 ≤ d) 2).trans hdsq)
+  have hdp := honly d hd hdn hdb
+  have hp : p.Prime := hdp ▸ hd
+  have hpn : p ∣ n := hdp ▸ hdn
+  obtain ⟨q, hq⟩ := hpn
+  have hq1 : 1 < q := by
+    by_contra! h
+    have hh : q = 0 ∨ q = 1 := by omega
+    rcases hh with hh | hh
+    · simp [hh] at hq
+      omega
+    · rw [hh, mul_one] at hq
+      exact hc (hq.symm ▸ hp)
+  have hqn : q ∣ n := hq ▸ dvd_mul_left q p
+  have hqbound : q ≤ n := Nat.le_of_dvd (by omega) hqn
+  have hlarge (r : ℕ) (hr : r.Prime) (hrq : r ∣ q) : bound < r := by
+    by_contra! h
+    have hre := honly r hr (hrq.trans hqn) h
+    rw [hre] at hrq
+    apply hnorepeat
+    rw [hq, pow_two]
+    exact Nat.mul_dvd_mul_left p hrq
+  have hprime : q.Prime := by
+    by_contra h
+    have hmin : q.minFac.Prime := Nat.minFac_prime (by omega)
+    have hlt := hlarge q.minFac hmin (Nat.minFac_dvd q)
+    have hsq := Nat.minFac_sq_le_self (by omega : 0 < q) h
+    exact (not_le_of_gt hbound)
+      (((Nat.pow_le_pow_left (by omega : bound + 1 ≤ q.minFac) 2).trans hsq).trans hqbound)
+  exact ⟨q, hprime, hlarge q hprime (dvd_refl q), hq⟩
+
 /-- A common period for the reduced prime-cube tests on a chosen set of primes. -/
 def primeCubePeriod (primes : Finset ℕ) : ℕ :=
   primes.lcm fun p => p * (p - 1)

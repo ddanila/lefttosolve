@@ -275,6 +275,20 @@ class at 6263 and tested 15,051,039 admissible classes through 24,000.
 Of 1,337 square-test survivors, 1,278 classes at other primes passed
 compatibility with 6263. None of those passed its cube test.
 
+The segmented extension from 24,001 through 40,000 tested 1,535
+primes and 24,532,191 exponent classes. Of 799 square-test survivors,
+764 agreed with the 6263 class on the gcd of their periods. None of
+the 799 passed the cube test. A separate direct recurrence agreed at
+6263, 24001, 31973 and 39953. These extended bounds are numerical.
+
+Lean verifies the finite-screen inference that a composite
+n < (B+1)² with only one allowed prime factor p ≤ B and p² ∤ n
+must be p*q with q prime and q > B. Here the next prime after the
+screen is 40009. The cofactor scan through 2·10¹² then rules out odd
+composite counterexamples below 40009² = 1,600,720,081. For inputs
+containing 6263, the same data rule out odd composite counterexamples
+below 6263·40009² = 10,025,309,867,303.
+
 For a squared prime factor, Lean now verifies the exact test modulo
 p⁶ as a six-term binomial expansion in prime-length moments. For even
 k ≥ 6 and p ≥ 7, the first correction is
