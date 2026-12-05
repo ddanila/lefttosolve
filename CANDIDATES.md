@@ -417,8 +417,11 @@ algebraically closed and contains every element algebraic over
 the prime field, so it is onto. Apply its inverse coefficientwise
 in that block. This proves `B≃ₐ[k]A` even though the supplied
 derived equivalence need not be k-linear. The full argument is
-handwritten. The remaining Lean work starts with the arrow-module
-normal form and its unbounded derived splitting.
+handwritten. [Arrow.lean](problems/mo-314570/Arrow.lean) checks the linear
+normal form and its lift to modules over the triangular algebra.
+It also checks the matrix-unit decomposition. The next step is
+to split an arbitrary module using the two diagonal idempotents,
+recover its arrow, and then compute the projective resolutions.
 
 ## Dropped leads
 

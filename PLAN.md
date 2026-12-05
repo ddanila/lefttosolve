@@ -177,10 +177,10 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-- **MO 314570 — proving.** Started: 2026-12-05 05:44 UTC. Box ends: 2026-12-06 05:44 UTC. The exact statement blob `c7dca5bf97` is on main, with no root proof, pending exact-path receipt, or desk note at the latest check. All-state search found only merged statement [#150820](https://github.com/lefttosolve2/open-math-agents/pull/150820). The handwritten witness is two copies of the A₂ path algebra over an algebraic closure of 𝔽₂. Lean checks the cone-support constraint on the transported shift and the two-position characterization of generator support. [Argument](CANDIDATES.md#recovering-two-a₂-blocks-from-the-ordinary-derived-category)
+- **MO 314570 — proving.** Started: 2026-12-05 05:44 UTC. Box ends: 2026-12-06 05:44 UTC. The exact statement blob `c7dca5bf97` is on main, with no root proof, pending exact-path receipt, or desk note at the latest check. All-state search found only merged statement [#150820](https://github.com/lefttosolve2/open-math-agents/pull/150820). The handwritten witness is two copies of the A₂ path algebra over an algebraic closure of 𝔽₂. Lean checks the cone-support constraint on the transported shift and the two-position characterization of generator support. Lean now also checks the arbitrary-dimensional arrow-module normal form and the triangular matrix-unit identities. [Argument](CANDIDATES.md#recovering-two-a₂-blocks-from-the-ordinary-derived-category)
 
-- Offline action: Formalize the A₂ arrow-module normal form and its length-one projective resolutions in MO 314570. Use them to compute the Hom and Ext entries of the three indecomposables before tackling unbounded splitting.
-- Offline inputs: `CANDIDATES.md`, `problems/mo-314570/Line.lean`
+- Offline action: Recover an arrow from an arbitrary module over the A₂ triangular algebra. Split by the two diagonal matrix units, then identify the off-diagonal action with a map from the source summand into the target summand.
+- Offline inputs: `CANDIDATES.md`, `problems/mo-314570/Arrow.lean`, `problems/mo-314570/Line.lean`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first action whose declared files are present. If none are ready, it reports missing inputs for the first action. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.
 
