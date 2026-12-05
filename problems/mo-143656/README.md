@@ -997,3 +997,40 @@ The outgoing port then has exactly the color expected by
 the receiving block. The internal checks are unaffected
 by the permutation. Full colorings from this construction
 were verified for cycle lengths 2 through 40.
+
+### Independent routings in all three layers
+
+The cyclic construction admits a broader template. In each
+layer \(d\), route the label-0 port of core 01 in each block
+to the label 0 of another block according to a permutation
+\(\pi_d\) of the blocks. Fixed points are allowed in layers
+two and three. If \(\pi_1\) has no fixed points, the completion
+needs exactly three outside colors, regardless of the other
+two permutations. The five unmodified cores in every block
+still require at least three.
+
+Properly color the cycles of \(\pi_1\) with three colors.
+Use this coloring of the blocks to permute the first three
+colors of the following template. In the block at \(j\), send
+template color 0 to the color of \(j\), and template color 1
+to the color of \(\pi_1^{-1}(j)\). Send template color 2 to
+the remaining outside color, leaving colors 3, 4 and 5 fixed.
+
+`053241 | 541032 | 204153 | 124350 | 341520 | 012345`
+
+The outside colors before permutation are `0012`. The three
+outgoing ports at core 01 have template colors 0, 3 and 4,
+respectively. The first-layer incoming port must take a
+different color from the local label-0 outside vertex and
+the two retained ports there, whose colors are 0, 5 and 2.
+It arrives with template color 1. In layer two the corresponding
+local colors are 0, 1 and 4, leaving room for the incoming
+color 3. In layer three they are 0, 3 and 5, leaving room
+for incoming color 4. These checks hold also for a fixed point
+of \(\pi_2\) or \(\pi_3\), where the outgoing and incoming
+port are the same edge.
+
+Full colorings from the three-layer template were verified
+on 48 routed completions with 2 through 25 blocks and varied
+permutations in layers two and three. A separate two-layer
+template was verified on 240 instances over the same sizes.

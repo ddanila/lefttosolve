@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, test joining K4 blocks via different layer ports. Start by rotating the label-0 port of core 01 independently in two layers and determine which constraints on block colors replace the single-layer cycle condition.
+- Offline action: For MO 143656, look for a connected obstruction to three outside colors when every routing permutation has fixed points. Start with blocks that choose their outgoing low-color port in different layers, and test which local incoming and outgoing color patterns can be combined.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`
