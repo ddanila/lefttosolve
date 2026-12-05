@@ -1485,6 +1485,14 @@ All nine direct checks that hit the memory cap passed as packed
 certificates, six in coprime mode. Lean checked the remaining
 direct certificates, coverage, and the combined bound.
 
+For an input 6263·q·r with q and r prime and both distinct from 6263,
+[Factor6263Triples.lean](problems/a284760/Factor6263Triples.lean)
+raises the verified product floor from 9203² to 91,347,083.
+For each possible smaller prime in the bounded window, the survivor
+class fixes the only possible partner modulo 6262. A table of proper
+divisor witnesses rules out pairs below the new floor. Direct kernel
+primality replay reached the memory cap, while the divisor check passed.
+
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
 this gcd is 1. The exceptional-prime floor gives a further filter

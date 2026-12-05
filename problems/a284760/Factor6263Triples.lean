@@ -1,3 +1,4 @@
+import PrimeBatch9200
 import BernoulliTriples
 import Prime6263Direct
 
@@ -149,5 +150,95 @@ theorem three_primes_at_6263_iff_filtered_candidates (q : ℕ)
       · exact (mem_filter.mp hl).2
       · exact Nat.prime_of_mem_primeFactors hl
     exact ⟨r, hr, hqr, (quartic_zero_three_primes_at_6263_iff q r hq hr hpq hqr).mpr ⟨hc, hqk, hrk⟩⟩
+
+private def partnerAbove9203 (q : ℕ) : ℕ :=
+  9203 + ((3289 * (q : ZMod 6262)⁻¹ - 9203 : ZMod 6262).val)
+
+private theorem eq_partnerAbove9203 (q r : ℕ) (hlo : 9203 ≤ r) (hhi : r < 15465)
+    (hclass : q * r ≡ 3289 [MOD 6262]) : r = partnerAbove9203 q := by
+  have hprod : (q * r).Coprime 6262 := hclass.gcd_eq.trans (by decide)
+  have hcop := hprod.of_dvd_left (dvd_mul_right q r)
+  have he := (ZMod.natCast_eq_natCast_iff _ _ 6262).mpr hclass
+  rw [Nat.cast_mul] at he
+  have hu := ZMod.coe_mul_inv_eq_one q hcop
+  have hr : (r : ZMod 6262) = 3289 * (q : ZMod 6262)⁻¹ := by
+    calc
+      (r : ZMod 6262) = ((q : ZMod 6262) * r) * (q : ZMod 6262)⁻¹ := by
+        rw [mul_comm (q : ZMod 6262) (r : ZMod 6262), mul_assoc, hu, mul_one]
+      _ = _ := by rw [he]; rfl
+  have hdiff : ((r - 9203 : ℕ) : ZMod 6262) = 3289 * (q : ZMod 6262)⁻¹ - 9203 := by
+    rw [Nat.cast_sub hlo, hr]
+    norm_num
+  have hv := congrArg ZMod.val hdiff
+  rw [ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)] at hv
+  unfold partnerAbove9203
+  omega
+
+private def smallPairDivisors : List ℕ :=
+  [0, 2, 5, 2, 3, 2, 0, 2, 61, 2, 3, 2, 5, 2, 13, 2, 3, 2, 0, 2, 23, 2, 3, 2, 3, 2, 11, 2, 3, 2, 7,
+   2, 5, 2, 3, 2, 0, 2, 0, 2, 3, 2, 5, 2, 7, 2, 3, 2, 11, 2, 19, 2, 3, 2, 0, 2, 47, 2, 3, 2, 59, 2,
+   5, 2, 3, 2, 13, 2, 73, 2, 3, 2, 5, 2, 0, 2, 3, 2, 0, 2, 0, 2, 3, 2, 37, 2, 7, 2, 3, 2, 0, 2, 5,
+   2, 3, 2, 17, 2, 71, 2, 3, 2, 5, 2, 41, 2, 3, 2, 0, 2, 67, 2, 3, 2, 7, 2, 0, 2, 3, 2, 0, 2, 5, 2,
+   3, 2, 19, 2, 7, 2, 3, 2, 5, 2, 0, 2, 3, 2, 0, 2, 0, 2, 3, 2, 13, 2, 0, 2, 3, 2, 47, 2, 5, 2, 3,
+   2, 7, 2, 11, 2, 3, 2, 5, 2, 17, 2, 3, 2, 0, 2, 7, 2, 3, 2, 0, 2, 83, 2, 3, 2, 11, 2, 5, 2, 3, 2,
+   41, 2, 0, 2, 3, 2, 5, 2, 0, 2, 3, 2, 7, 2, 0, 2, 3, 2, 23, 2, 97, 2, 3, 2, 0, 2, 5, 2, 3, 2, 0,
+   2, 0, 2, 3, 2, 5, 2, 11, 2, 3, 2, 0, 2, 0, 2, 3, 2, 0, 2, 0, 2, 3, 2, 7, 2, 5, 2, 3, 2, 11, 2,
+   13, 2, 3, 2, 5, 2, 7, 2, 3, 2, 0, 2, 0, 2, 3, 2, 0, 2, 17, 2, 3, 2, 0, 2, 5, 2, 3, 2, 0, 2, 19,
+   2, 3, 2, 5, 2, 53, 2, 3, 2, 0, 2, 11, 2, 3, 2, 0, 2, 7, 2, 3, 2, 13, 2, 5, 2, 3, 2, 37, 2, 0, 2,
+   3, 2, 5, 2, 31, 2, 3, 2, 7, 2, 89, 2, 3, 2, 7, 2, 13, 2, 3, 2, 0, 2, 5, 2, 3, 2, 0, 2, 7, 2, 3,
+   2, 5, 2, 0, 2, 3, 2, 0, 2, 41, 2, 3, 2, 19]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem small_pair_divisor_check :
+    ∀ i : Fin 355, let q := 9203 + i.val
+      let d := smallPairDivisors[i.val]?.getD 0
+      let r := partnerAbove9203 q
+      (1 < d ∧ d < q ∧ d ∣ q) ∨ (1 < d ∧ d < r ∧ d ∣ r) ∨ 91347083 ≤ q * r := by
+  decide +kernel
+
+private theorem no_small_prime_pair (i : Fin 355) :
+    let q := 9203 + i.val
+    q.Prime → (partnerAbove9203 q).Prime → 91347083 ≤ q * partnerAbove9203 q := by
+  dsimp only
+  intro hq hr
+  rcases small_pair_divisor_check i with h | h | h
+  · rcases (Nat.dvd_prime hq).mp h.2.2 with he | he <;> omega
+  · rcases (Nat.dvd_prime hr).mp h.2.2 with he | he <;> omega
+  · exact h
+
+/-- The survivor class at 6263 sharpens the product bound for two
+additional prime factors, including equal factors. -/
+theorem quartic_zero_three_prime_product_ge_91347083 (q r : ℕ)
+    (hq : q.Prime) (hr : r.Prime) (hqr : q ≤ r) (hqne : q ≠ 6263) (hrne : r ≠ 6263)
+    (hn : 7 ≤ 6263 * (q * r)) (ho : Odd (6263 * (q * r)))
+    (hz : (6263 * (q * r)) ^ 4 ∣
+      ∑ i ∈ Ico 1 (6263 * (q * r)), i ^ (6263 * (q * r) - 2)) :
+    91347083 ≤ q * r := by
+  have hfloor (p : ℕ) (hp : p.Prime) (hpn : p ∣ 6263 * (q * r)) (hne : p ≠ 6263) :
+      9203 ≤ p := by
+    by_contra! h
+    exact hne (eq_6263_of_prime_dvd_lt_9203_of_quartic_zero _ p hn ho hp h hpn hz)
+  have hqlo := hfloor q hq (dvd_mul_of_dvd_right (dvd_mul_right q r) 6263) hqne
+  have hrlo := hfloor r hr (dvd_mul_of_dvd_right (dvd_mul_left r q) 6263) hrne
+  by_contra! h
+  have hqhi : q < 9558 := by
+    by_contra! hqhi
+    have := (by decide : 91347083 ≤ 9558 * 9558).trans
+      (Nat.mul_le_mul hqhi (hqhi.trans hqr))
+    omega
+  have hrhi : r < 15465 := by
+    by_contra! hrhi
+    have := (by decide : 91347083 ≤ 9203 * 15465).trans (Nat.mul_le_mul hqlo hrhi)
+    omega
+  have hc := quartic_zero_6263_class (6263 * (q * r)) hn ho (dvd_mul_right _ _) hz
+  have hleft : 6263 * (q * r) ≡ q * r [MOD 6262] := by
+    simpa only [one_mul] using (show 6263 ≡ 1 [MOD 6262] by decide).mul_right (q * r)
+  have he := eq_partnerAbove9203 q r hrlo hrhi (hleft.symm.trans hc)
+  let i : Fin 355 := ⟨q - 9203, by omega⟩
+  have hi : 9203 + i.val = q := by dsimp [i]; omega
+  have hscreen := no_small_prime_pair i
+  simp only [hi] at hscreen
+  exact (not_lt_of_ge (hscreen hq (he ▸ hr))) (he ▸ h)
 
 end OMA.A284760
