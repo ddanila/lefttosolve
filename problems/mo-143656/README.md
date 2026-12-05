@@ -22,3 +22,36 @@ These are finite computational checks. The Lean statement still needs an argumen
 The triples `001, 002, 010, 020, 100, 200` form a six-clique. For k=3, add all binary triples on labels 1 and 2 except `111` and `222`. For k=4, add all `(a,b,1+((a+b−2) mod 3))` with a and b in `{1,2,3}`, and add `333`. Each construction gives degree four at every label and contains the six-clique. Disjoint copies of the k=2 and k=3 configurations can extend the k=3 construction by any number of labels at least two. Thus for every k≥3 there is a configuration requiring at least six colors.
 
 Upstream `66e79ddb62` held statement blob `1ff38dbe94` and no root proof. The exact proof path had no pending site receipt.
+
+## Limits of extending a coloring across the six-clique
+
+For the displayed clique, the label 0 in each layer occurs four times
+inside the clique. An outside triple can therefore meet a clique
+vertex only in that vertex's nonzero coordinate. Each clique vertex
+has exactly three outside neighbors, so every list of available colors
+has at least three entries. Hall's condition holds automatically for
+subsets of size at most three. Larger subsets can still fail.
+
+In the k=3 completion, every pair of outside vertices that can share a
+color consists of complementary binary triples. Such a pair forbids
+its common color at every clique vertex. Hence an outside coloring
+extends only when all six outside triples have different colors.
+Enumerating assignments up to color renaming gives eight proper
+outside colorings. Exactly one extends. With colors 0 through 5
+assigned in order to `112, 121, 122, 211, 212, 221`, the clique
+`001, 002, 010, 020, 100, 200` can take `0, 1, 5, 3, 4, 2`.
+
+In the k=4 completion, 27 of 115 proper outside colorings extend up
+to color renaming. Using all six colors is insufficient. Assign
+`0, 1, 2, 2, 0, 1, 1, 3, 4, 5` respectively to
+`111, 122, 133, 212, 223, 231, 313, 321, 332, 333`.
+The five clique vertices `001, 010, 020, 100, 200` have only the four
+colors `2, 3, 4, 5` in the union of their lists. The count was obtained
+by enumerating valid outside colorings in first-use order and testing
+each against all 720 assignments of distinct colors to the clique.
+
+These examples rule out extending every fixed outside coloring.
+A proof by clique removal still needs a way to select or change the
+outside coloring. GitHub lists reduction #113004 as open and reduction
+#150969 as closed. The exact proof path had no pending site receipt
+as of 05:27 UTC on 5 December 2026.
