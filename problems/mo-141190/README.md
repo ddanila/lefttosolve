@@ -42,6 +42,15 @@ marking to finitely many forbidden words. Together these yield one
 clopen copy inside any such neighborhood, conditional on the existence
 of simultaneously detecting finite centerless simple quotients.
 
-Next, repeat the construction in shrinking clopen neighborhoods. The
+An enumeration of the free group now gives a checked decreasing
+sequence of clopen neighborhoods whose intersection is the free
+marking. Lean also checks that the remainder after removing the free
+marking and any family of copies subordinate to that sequence is open.
+At any point of the remainder, one neighborhood in the sequence
+excludes the point and contains the entire tail of the family. The
+finite prefix can then be removed by clopenness.
+
+Next, choose each copy inside its neighborhood minus all earlier
+copies and package the partition in the subtype. The
 [candidate notes](../../CANDIDATES.md) record the explicit matrix route
 for the required finite simple quotients.

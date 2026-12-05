@@ -584,4 +584,88 @@ theorem exists_clopen_copy_inside_free_neighborhood
       (fun w hw => hdetect w (Finset.mem_union_right T hw))
   exact ⟨D, hD, he, hp, fun J hJ => hsub (havoid J hJ)⟩
 
+/-- Starting with a clopen neighborhood, successively remove every
+marking that kills a nonidentity word. -/
+theorem exists_shrinking_clopen_neighborhoods
+    {k : ℕ} {B : Set (MarkedGroups k)} (hB : IsClopen B) (hp : freeMark k ∈ B) :
+    ∃ V : ℕ → Set (MarkedGroups k), V 0 = B ∧ Antitone V ∧
+      (∀ n, IsClopen (V n)) ∧ (⋂ n, V n) = {freeMark k} := by
+  classical
+  obtain ⟨words, hall⟩ := exists_surjective_nat (FreeGroup (Fin k))
+  let C (n : ℕ) : Set (MarkedGroups k) := {P | words n ≠ 1 → words n ∉ P.1}
+  have hC (n : ℕ) : IsClopen (C n) := by
+    by_cases hw : words n = 1
+    · have heq : C n = univ := by ext P; simp [C, hw]
+      rw [heq]
+      exact isClopen_univ
+    · let : DiscreteTopology Prop := ⟨rfl⟩
+      have hc : IsClopen {P : MarkedGroups k | words n ∈ P.1} := by
+        simpa [Set.preimage] using
+          (isClopen_discrete ({True} : Set Prop)).preimage (continuous_mem_coordinate (words n))
+      have heq : C n = {P : MarkedGroups k | words n ∈ P.1}ᶜ := by
+        ext P
+        change (words n ≠ 1 → words n ∉ P.1) ↔ words n ∉ P.1
+        exact ⟨fun h => h hw, fun h _ => h⟩
+      rw [heq]
+      exact hc.compl
+  let V : ℕ → Set (MarkedGroups k) := Nat.rec B (fun n U => U ∩ C n)
+  have hmono : Antitone V := antitone_nat_of_succ_le fun _ => inter_subset_left
+  have hc : ∀ n, IsClopen (V n) := by
+    intro n
+    induction n with
+    | zero => exact hB
+    | succ n ih => exact ih.inter (hC n)
+  have hmem : ∀ n, freeMark k ∈ V n := by
+    intro n
+    induction n with
+    | zero => exact hp
+    | succ n ih => exact ⟨ih, fun hw => hw ∘ Subgroup.mem_bot.mp⟩
+  refine ⟨V, rfl, hmono, hc, ?_⟩
+  ext P
+  simp only [mem_iInter, mem_singleton_iff]
+  constructor
+  · intro hP
+    apply Subtype.ext
+    apply le_antisymm _ bot_le
+    intro w hw
+    obtain ⟨n, rfl⟩ := hall w
+    have hnext : P ∈ V n ∩ C n := hP (n + 1)
+    exact Subgroup.mem_bot.mpr (not_not.mp (fun h => hnext.2 h hw))
+  · rintro rfl
+    exact hmem
+
+/-- Away from the common point of the shrinking neighborhoods, one can
+avoid the entire tail of the copies and then remove only a finite prefix. -/
+theorem isOpen_remainder_of_shrinking_copies {X : Type*} [TopologicalSpace X]
+    {p : X} {B : Set X} (hB : IsOpen B) {V D : ℕ → Set X}
+    (hmono : Antitone V) (hV : ∀ n, IsClopen (V n))
+    (hpoint : (⋂ n, V n) = {p}) (hD : ∀ n, IsClopen (D n))
+    (hsub : ∀ n, D n ⊆ V n) :
+    IsOpen (B \ ({p} ∪ ⋃ n, D n)) := by
+  classical
+  rw [isOpen_iff_forall_mem_open]
+  intro x hx
+  have hp : x ≠ p := fun h => hx.2 (Or.inl (mem_singleton_iff.mpr h))
+  have hnot : ¬ ∀ n, x ∈ V n := by
+    intro h
+    exact hp (mem_singleton_iff.mp (hpoint ▸ mem_iInter.mpr h))
+  obtain ⟨n, hn⟩ := not_forall.mp hnot
+  let U := ⋃ i ∈ Finset.range n, D i
+  have hU : IsClopen U := isClopen_biUnion_finset (fun i _ => hD i)
+  refine ⟨(B \ V n) \ U, ?_, (hB.sdiff (hV n).isClosed).sdiff hU.isClosed, ?_⟩
+  · intro y hy
+    refine ⟨hy.1.1, ?_⟩
+    rintro (hyp | hyD)
+    · apply hy.1.2
+      have hpin : p ∈ ⋂ n, V n := hpoint.symm ▸ mem_singleton p
+      exact (mem_singleton_iff.mp hyp).symm ▸ mem_iInter.mp hpin n
+    · obtain ⟨i, hi⟩ := mem_iUnion.mp hyD
+      by_cases hlt : i < n
+      · exact hy.2 (mem_iUnion₂.mpr ⟨i, Finset.mem_range.mpr hlt, hi⟩)
+      · exact hy.1.2 (hmono (Nat.le_of_not_gt hlt) (hsub i hi))
+  · refine ⟨⟨hx.1, hn⟩, ?_⟩
+    intro hxU
+    obtain ⟨i, _, hi⟩ := mem_iUnion₂.mp hxU
+    exact hx.2 (Or.inr (mem_iUnion.mpr ⟨i, hi⟩))
+
 end OMA.MO141190
