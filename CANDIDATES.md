@@ -324,7 +324,13 @@ root g mod p and let ω = g^(2p) mod p². Enumerate x = g^i mod p for
 x^(3(p−1)) + (p−x)^(3(p−1)), the first residue test is a finite
 Fourier transform with kernel ω^(ij). The identity
 ij = T(i+j) − T(i) − T(j), where T(i)=i(i−1)/2, converts it to a
-single polynomial product over ZMod(p²). Direct modular sums at the
+single polynomial product over ZMod(p²). Lean now verifies that the
+full nonzero-residue moment vanishes precisely when the corresponding
+coefficient vanishes, given the certified generator residues and
+injectivity of the paired enumeration. The proof lifts the generator
+congruence from mod p to mod p² after raising to an exponent divisible
+by p, and uses the size of the residue interval to obtain coverage.
+Direct modular sums at the
 shortlisted exponents verify the next digit. This independent method
 reproduced the sole survivor p = 6263 through 10,000 and checked the
 mod-p² shortlist of 631 exponent classes. Extending to 15,000 checked
