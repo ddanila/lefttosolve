@@ -40,18 +40,14 @@ recoloring and the final signed conservation and bounds at every square
 in the accepted samples. Of 4,437 squares, 3,159 already had three
 colors, 343 required a component swap and 935 used a chord.
 
-[SquareFlow.lean](SquareFlow.lean) checks the finite signed residue
-calculation and the lift from a pair of conservative mod-two edge
-assignments to the required bounded integer flow. It identifies the
-finite degree-two support components, takes a closed trail in each,
-and sums their signed unit circulations. It also checks the cubic
-incidence count and the outward sum at each vertex.
+The [complete proof](../../proofs/opg-3-edge-coloring-conjecture.R1.H2.R1.H1.lean)
+passed the official checker. The initial coloring orients the odd
+support with a unit circulation, then compares each edge's direction
+with its residue-one direction modulo four. At a vertex the two
+residue-one directions both enter or both leave, whereas the unit
+circulation has one entering and one leaving. The comparison gives
+the two different odd-edge colors.
 
-The initial coloring can use this orientation machinery directly.
-Orient the odd support with a unit circulation, then compare each
-edge's unit-flow direction with its residue-one direction modulo four.
-At a vertex the two residue-one directions both enter or both leave,
-whereas the unit circulation has one entering and one leaving. The
-comparison therefore gives the two different odd-edge colors. The
-initial coloring, square recoloring, and final target theorem still
-need to be assembled in Lean.
+The platform recorded the exact checked file as
+[receipt 33398](https://lefttosolve.com/r/33398). The triangle-free
+girth-at-least-five sibling remains a separate proof obligation.
