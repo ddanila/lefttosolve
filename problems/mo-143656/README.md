@@ -2336,3 +2336,63 @@ still an additional constraint. For a core subset with
 edge count is \(3|Q|-u\), so its Hall deficiency is at most
 \(\lfloor u/3\rfloor\). The maximum shortfall after balancing
 is therefore at most three cores.
+
+### The fourth color can be brought within one core
+
+Let \(F\) be the fourth specified triple's three labels. Start
+with three reserved matchings balanced as above. We can
+adjust them further to leave at most five residual ports
+at \(F\), while keeping the residual maximum degree three.
+The fourth matching then has deficiency at most one.
+
+First reduce every label in \(F\) to residual degree at most
+two. If a label has residual degree three, it has no
+reserved incidence. The only outside triple using it is the
+fourth, so all three reserved colors allow it. Start the
+alternating-path search there. In this search a destination
+at the far end of a reserved incidence is protected if
+removing that incidence would raise a degree-four label
+above residual degree three, or raise a label of \(F\)
+already at or below residual degree two above that bound.
+The protected labels are degree-four labels with one
+reserved incidence and degree-three labels of \(F\) with
+one reserved incidence. Both types allow all three colors.
+Thus a protected label can be vacated and reoccupied by
+the next step of the path.
+
+If a search reaches no unprotected endpoint, its reached
+set of \(m\) labels has \(m-1\) reserved ports and at least
+\(2(m-1)+3\) residual ports. Every core with one of those
+residual ports has all three reserved ports in the set. It
+can contribute at most three residual ports, so the set
+could have at most \(m-1\) residual ports, a contradiction.
+Execute the path to the unprotected endpoint. The starting
+label loses one residual incidence, and every previously
+enforced bound survives. Repeating leaves at most six
+residual ports to \(F\).
+
+If six remain, choose one of the three labels as the start
+again, with the same protection rule for the other labels.
+The start has residual degree two. If it has degree three
+in the original port graph it has one reserved incidence
+and no other outside occurrence. If it has original degree
+two it has no reserved incidence and at most one outside
+occurrence besides the fourth. In either case at least two
+reserved colors can occupy the start without a collision.
+Use only these colors for the first step, and do not use
+the start as the endpoint to be vacated. Later reached
+labels are protected and allow all three colors after
+vacating their unique reserved incidence.
+
+Suppose this search has no valid endpoint. There are at most
+\(m\) reserved ports into its reached set of \(m\) labels.
+The \(m-1\) reached protected labels account for at least
+\(2(m-1)\) residual ports. Every core incident to one of
+these ports must have all three reserved ports into the
+reached set, so \(3\lceil 2(m-1)/3\rceil\le m\). This is
+impossible for \(m\ge2\). If \(m=1\), already at the first
+step a neighbor of the start offers two candidate reserved
+ports, and at most one goes to the start itself. Thus there
+is a valid endpoint in this case as well. Executing the
+path leaves five residual ports at \(F\) and preserves
+the maximum degree bound.
