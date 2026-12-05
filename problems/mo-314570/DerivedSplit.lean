@@ -264,6 +264,130 @@ theorem coproductComplexMap_quasiIsoAt_retaining [DecidableEq I]
     · exact (quasiIsoAt_iff_exactAt (F j.as) n (hD j.as hj)).mpr (hD j.as hj)
   exact HomologicalComplex.quasiIsoAt_map_of_preservesHomology _ _ n
 
+variable [HasColimitsOfShape (Discrete I) C]
+
+/-- The coproduct of the terms of a family, with the induced differential. -/
+noncomputable def coproductComplex (D : I → CochainComplex C ℤ) :
+    CochainComplex C ℤ :=
+  (colim.mapHomologicalComplex (ComplexShape.up ℤ)).obj (diagramComplex D)
+
+/-- The inclusion of one summand into the coproduct complex. -/
+noncomputable def coproductComplexι (D : I → CochainComplex C ℤ) (i : I) :
+    D i ⟶ coproductComplex D where
+  f n := colimit.ι ((diagramComplex D).X n) (Discrete.mk i)
+  comm' n m _ := by
+    change colimit.ι ((diagramComplex D).X n) (Discrete.mk i) ≫
+        colim.map ((diagramComplex D).d n m) =
+      (D i).d n m ≫ colimit.ι ((diagramComplex D).X m) (Discrete.mk i)
+    rw [colimit.ι_map]
+    rfl
+
+/-- Descend a family of chain maps out of the coproduct complex. -/
+noncomputable def coproductComplexDesc (D : I → CochainComplex C ℤ)
+    {K : CochainComplex C ℤ} (F : ∀ i, D i ⟶ K) :
+    coproductComplex D ⟶ K where
+  f n := colimit.desc ((diagramComplex D).X n) (Cofan.mk (K.X n) (fun i => (F i).f n))
+  comm' n m h := by
+    apply colimit.hom_ext
+    intro j
+    let s (l : ℤ) : Cocone ((diagramComplex D).X l) :=
+      Cofan.mk (K.X l) (fun i => (F i).f l)
+    change colimit.ι ((diagramComplex D).X n) j ≫ colimit.desc _ (s n) ≫ K.d n m =
+      colimit.ι ((diagramComplex D).X n) j ≫ colim.map ((diagramComplex D).d n m) ≫
+        colimit.desc _ (s m)
+    rw [colimit.ι_desc_assoc, colimit.ι_map_assoc, colimit.ι_desc]
+    exact (F j.as).comm' n m h
+
+@[simp]
+theorem coproductComplexι_desc (D : I → CochainComplex C ℤ)
+    {K : CochainComplex C ℤ} (F : ∀ i, D i ⟶ K) (i : I) :
+    coproductComplexι D i ≫ coproductComplexDesc D F = F i := by
+  ext n
+  exact colimit.ι_desc _ (Discrete.mk i)
+
+/-- If all other summands are exact at a degree, inclusion of the
+distinguished summand gives an isomorphism there on homology. -/
+theorem coproductComplexι_quasiIsoAt [PreservesFiniteLimits (colim : (Discrete I ⥤ C) ⥤ C)]
+    (D : I → CochainComplex C ℤ) (i : I) (n : ℤ)
+    (hD : ∀ j, j ≠ i → (D j).ExactAt n) :
+    QuasiIsoAt (coproductComplexι D i) n := by
+  classical
+  let ι := coproductComplexι D i
+  let P (j : I) : D j ⟶ D i := if h : j = i then eqToHom (congrArg D h) else 0
+  let π := coproductComplexDesc D P
+  have hιπ : ι ≫ π = 𝟙 (D i) := by
+    rw [coproductComplexι_desc]
+    simp [P]
+  let F (j : I) : D j ⟶ D j := if j = i then 𝟙 (D j) else 0
+  let e : coproductComplex D ⟶ coproductComplex D :=
+    (colim.mapHomologicalComplex (ComplexShape.up ℤ)).map (diagramComplexMap F)
+  have he : π ≫ ι = e := by
+    ext m
+    apply colimit.hom_ext
+    intro j
+    let s : Cocone ((diagramComplex D).X m) := Cofan.mk ((D i).X m) (fun k => (P k).f m)
+    change colimit.ι ((diagramComplex D).X m) j ≫ colimit.desc _ s ≫ ι.f m =
+      colimit.ι ((diagramComplex D).X m) j ≫ colim.map ((diagramComplexMap F).f m)
+    rw [colimit.ι_desc_assoc, colimit.ι_map]
+    change (P j.as).f m ≫ ι.f m =
+      (F j.as).f m ≫ colimit.ι ((diagramComplex D).X m) j
+    obtain ⟨j⟩ := j
+    by_cases hj : j = i
+    · subst j
+      simp [P, F, ι, coproductComplexι]; rfl
+    · simp [P, F, hj];
+        exact (Limits.zero_comp (f := (coproductComplexι D j).f m)).symm
+  have hq : QuasiIsoAt e n := coproductComplexMap_quasiIsoAt_retaining D i n hD
+  have hiso := (quasiIsoAt_iff_isIso_homologyMap e n).mp hq
+  have hmono : Mono (HomologicalComplex.homologyMap ι n) := by
+    apply mono_of_mono_fac (h := 𝟙 ((D i).homology n))
+    rw [← HomologicalComplex.homologyMap_comp, hιπ]
+    simp
+  have hepi : Epi (HomologicalComplex.homologyMap ι n) := by
+    apply epi_of_epi_fac (f := HomologicalComplex.homologyMap π n)
+      (h := HomologicalComplex.homologyMap e n)
+    rw [← HomologicalComplex.homologyMap_comp, he]
+  exact (quasiIsoAt_iff_isIso_homologyMap ι n).mpr (isIso_of_mono_of_epi _)
+
 end Families
+
+/-- An unbounded cochain complex has a quasi-isomorphism zigzag to the
+coproduct of its cohomology stalks when objects have length-one projective
+resolutions and coproducts are exact. -/
+theorem cohomologyStalkZigzag [HasColimitsOfShape (Discrete ℤ) C]
+    [PreservesFiniteLimits (colim : (Discrete ℤ ⥤ C) ⥤ C)]
+    (K : CochainComplex C ℤ)
+    (hres : ∀ A : C, ∃ (P₀ P₁ : C) (i : P₁ ⟶ P₀) (p : P₀ ⟶ A) (h : i ≫ p = 0),
+      Projective P₀ ∧ Projective P₁ ∧ (ShortComplex.mk i p h).ShortExact) :
+    ∃ (L : CochainComplex C ℤ) (F : L ⟶ K)
+      (G : L ⟶ coproductComplex
+        (fun n => (HomologicalComplex.single C (ComplexShape.up ℤ) n).obj (K.homology n))),
+      QuasiIso F ∧ QuasiIso G := by
+  obtain ⟨D, G, F, hG, hF, hExact⟩ := degreewiseCohomologyComparison K hres
+  refine ⟨coproductComplex D, coproductComplexDesc D F, _, ?_,
+    coproductComplexMap_quasiIso G hG⟩
+  apply (quasiIso_iff _).mpr
+  intro n
+  have := coproductComplexι_quasiIsoAt D n n (fun j hj => hExact j n (Ne.symm hj))
+  apply (quasiIsoAt_iff_comp_left (coproductComplexι D n) _ n).mp
+  simpa only [coproductComplexι_desc] using hF n
+
+/-- Localizing the two legs of the zigzag gives a splitting in the
+unbounded derived category. -/
+noncomputable def derivedCohomologyStalkIso [HasDerivedCategory C]
+    [HasColimitsOfShape (Discrete ℤ) C]
+    [PreservesFiniteLimits (colim : (Discrete ℤ ⥤ C) ⥤ C)]
+    (K : CochainComplex C ℤ)
+    (hres : ∀ A : C, ∃ (P₀ P₁ : C) (i : P₁ ⟶ P₀) (p : P₀ ⟶ A) (h : i ≫ p = 0),
+      Projective P₀ ∧ Projective P₁ ∧ (ShortComplex.mk i p h).ShortExact) :
+    DerivedCategory.Q.obj K ≅ DerivedCategory.Q.obj (coproductComplex
+      (fun n => (HomologicalComplex.single C (ComplexShape.up ℤ) n).obj (K.homology n))) := by
+  let L := (cohomologyStalkZigzag K hres).choose
+  let F : L ⟶ K := (cohomologyStalkZigzag K hres).choose_spec.choose
+  let G := (cohomologyStalkZigzag K hres).choose_spec.choose_spec.choose
+  have h := (cohomologyStalkZigzag K hres).choose_spec.choose_spec.choose_spec
+  have : IsIso (DerivedCategory.Q.map F) := (DerivedCategory.isIso_Q_map_iff_quasiIso C F).mpr h.1
+  have : IsIso (DerivedCategory.Q.map G) := (DerivedCategory.isIso_Q_map_iff_quasiIso C G).mpr h.2
+  exact (asIso (DerivedCategory.Q.map F)).symm ≪≫ asIso (DerivedCategory.Q.map G)
 
 end MO314570
