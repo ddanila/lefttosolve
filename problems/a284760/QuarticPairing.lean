@@ -2853,7 +2853,7 @@ private def modularPowerAux (m x k : ℕ) : ℕ → ℕ
       let y := modularPowerAux m x (k / 2) fuel
       (y ^ 2 * (if k % 2 = 0 then 1 else x)) % m
 
-private def modularPower (m x k : ℕ) : ℕ :=
+def modularPower (m x k : ℕ) : ℕ :=
   modularPowerAux m x k (k + 1)
 
 private theorem cast_modularPowerAux (m x k fuel : ℕ) (hbound : k < fuel) :
@@ -2880,6 +2880,29 @@ private theorem cast_modularPowerAux (m x k fuel : ℕ) (hbound : k < fuel) :
 private theorem cast_modularPower (m x k : ℕ) :
     (modularPower m x k : ZMod m) = (x : ZMod m) ^ k :=
   cast_modularPowerAux m x k (k + 1) (Nat.lt_succ_self k)
+
+theorem scaled_moment_eq_of_modular_sum (p a b k x : ℕ)
+    (h : (∑ i ∈ range p, modularPower (p ^ b) i k) % p ^ b = x) :
+    let R := ZMod (p ^ (a + b))
+    (p : R) ^ a * rangeMoment R p k = (p : R) ^ a * (x : R) := by
+  let R := ZMod (p ^ (a + b))
+  have hs : (x : ZMod (p ^ b)) = rangeMoment (ZMod (p ^ b)) p k := by
+    rw [← h, ZMod.natCast_mod, Nat.cast_sum]
+    simp only [cast_modularPower, rangeMoment]
+  have hd : (p : ℤ) ^ b ∣ rangeMoment ℤ p k - (x : ℤ) := by
+    rw [← Nat.cast_pow]
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
+    change Int.castRingHom (ZMod (p ^ b)) _ = 0
+    rw [map_sub, map_rangeMoment, map_natCast, hs, sub_self]
+  obtain ⟨z, hz⟩ := hd
+  have hh := congrArg (Int.castRingHom R) hz
+  simp only [map_sub, map_rangeMoment, map_mul, map_pow, map_natCast] at hh
+  have hp0 : (p : R) ^ (a + b) = 0 := by
+    change (p : ZMod (p ^ (a + b))) ^ (a + b) = 0
+    rw [← Nat.cast_pow, ZMod.natCast_self]
+  change (p : R) ^ a * rangeMoment R p k = (p : R) ^ a * (x : R)
+  rw [pow_add] at hp0
+  linear_combination (p : R) ^ a * hh + (z : R) * hp0
 
 private def advancePowerRow (m : ℕ) (row : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
   row.map fun (value, multiplier) => (value * multiplier % m, multiplier)

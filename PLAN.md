@@ -17,6 +17,8 @@ Filed and checked; nothing to prove. The merger serves pull requests in filing o
 
 The 16:40 UTC upstream audit found proofs already on main for MO 177396, 265850, 292194, 323927, 350690, 406968, 409365, 442608, 473603, 485160, 495062 and 511779. Their twelve exact receipts were still queued, so await their verdicts. The same audit flagged PRs #187251, #187547 and #166568 for exact length verification before any shorter replacement is filed.
 
+The 16:49 UTC batch audit listed 62 paths, including two reductions. In the first twelve proofs screened, the exact-path site view still showed our receipts. The GitHub search found two competing proof PRs for MO 254047. Several other competition reads and both pinned subtree reads failed with HTTP 502 or a canceled HTTP stream. The pinned statement and missing proof at MO 157178 were verified independently. Continue checking the eligible batch before filing.
+
 **Refreshes:** GOAL.md allows one empty commit to a head that has no check after an hour. A second is allowed only when the head still has no check and the frontier is within a day of the number. A branch with two or more refreshes waits for the platform. Only one machine pushes.
 
 | Problem | Pull request | Head | Refreshes | Rivals | Next action |
@@ -186,7 +188,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 - **A284760 R2.H2.R1.H1 — rule out simultaneous local vanishing.** Started: 2026-12-05 15:09 UTC. Box ends: 2026-12-06 15:09 UTC. The reduction and analytic child passed the stock checker. Lean checks the converse to the local tests and their squarefree specialization. The unbounded child still needs a proof for odd numbers with no aligned proper divisor. [Lean](problems/a284760/QuarticPairing.lean) · [Screen](CANDIDATES.md#bernoulli-cofactor-screen-for-a284760).
 
-- Offline action: Connect the two kernel-evaluated modular sums at the repeated 6263 representative to the checked fifth-power correction. State the exclusion conditional on n ≡ 3289 mod 6262 and 6263² exactly dividing n.
+- Offline action: Lift the fifth-power obstruction from block length p² to higher prime powers in the nonexceptional lower-exponent class. In particular, test whether the checked 6263 exclusion extends from exact valuation two to every higher valuation.
 - Offline inputs: `problems/a284760/QuarticPairing.lean`, `reductions/oeis-a284760.R2.H2.R1.H1.R1.lean`, `CANDIDATES.md`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first action whose declared files are present. If none are ready, it reports missing inputs for the first action. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.

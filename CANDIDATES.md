@@ -287,8 +287,12 @@ modulo 6263⁵ is 4847·6263⁴, and two forward shifts by that modulus
 give the same result. Lean now verifies the period p²(p−1) for the scaled correction when
 the prime square test passes, and it verifies the reduction to the
 least representative. The two modular sums at the 6263 representative
-were separately evaluated by the Lean kernel. Their connection to the
-exact squared-factor exclusion is the remaining proof step.
+were evaluated by the Lean kernel in
+[Squared6263.lean](problems/a284760/Squared6263.lean). It checks that
+quartic divisibility is impossible when 6263² exactly divides n and
+n ≡ 3289 mod 6262. Its axiom audit passes with only the three standard
+axioms. Compile QuarticPairing.lean to QuarticPairing.olean on
+LEAN_PATH before checking the separate certificate file.
 
 For a faster check of all exponent classes at a fixed p, take a primitive
 root g mod p and let ω = g^(2p) mod p². Enumerate x = g^i mod p for
