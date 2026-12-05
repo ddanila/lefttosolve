@@ -224,6 +224,12 @@ The Bernoulli numerator residues modulo p² are 177457848 at p = 16843
 and 2855120268731 at p = 2124679. Both are nonzero multiples of p.
 The first was also checked by constructing the exact Bernoulli number.
 
+The stock checker accepted the
+[prime/composite split](reductions/oeis-a284760.R2.H2.R1.H1.R1.H2.R1.lean).
+Its prime child asks for nondivisibility of the Bernoulli numerator by
+p². Its composite child retains the original no-alignment premise and
+local tests. The split awaits landing of the parent under receipt 43126.
+
 For a semiprime n = 6263q with q > 6263 prime, the condition at 6263
 forces q ≡ 3289 mod 6262 in the numerical screen. At q the checked
 Bernoulli condition requires divisibility of the numerator of B_6260.
