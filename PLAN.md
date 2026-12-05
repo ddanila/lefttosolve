@@ -182,9 +182,9 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-- **A284760 R2.H2.R1.H1 — localize quartic nondivisibility at prime powers.** Started: 2026-12-05 15:09 UTC. Box ends: 2026-12-06 15:09 UTC. Lean checks the nonexceptional prime-power lift and the resulting necessary congruence modulo p³ at every exact prime-power factor with p ≥ 5 and p−1 ∤ n−5. The unbounded exclusion still needs a route. [Screen](CANDIDATES.md#bernoulli-cofactor-screen-for-a284760).
+- **A284760 R2.H2.R1.H1 — localize quartic nondivisibility at prime powers.** Started: 2026-12-05 15:09 UTC. Box ends: 2026-12-06 15:09 UTC. Lean checks the necessary congruence modulo p³ at every exact prime-power factor with p ≥ 5. The two-digit lift and the doubling permutation exclude the one exceptional exponent class. The unbounded exclusion still needs a route. [Screen](CANDIDATES.md#bernoulli-cofactor-screen-for-a284760).
 
-- Offline action: Prove the two-digit prime residue test without the nonexceptional hypothesis, then compare exponent classes modulo p−1 to rule out the exceptional class n−3 ≡ 2.
+- Offline action: Use linear odd pairing modulo the square of the exact 3-power factor and the prime-field value −1 of the even moment at p = 3 to exclude multiples of 3.
 - Offline inputs: `problems/a284760/QuarticPairing.lean`, `CANDIDATES.md`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first action whose declared files are present. If none are ready, it reports missing inputs for the first action. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.

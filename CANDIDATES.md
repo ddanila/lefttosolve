@@ -129,12 +129,15 @@ of two moments of length q is divisible by q³. The complete residue
 sum over a prime field also checks. The local criterion and the
 prime-field identity depend only on `propext`, `Classical.choice`
 and `Quot.sound`.
-Lean now also checks the two-extra-digit lift for even moments when
-the lower exponent is nonexceptional. In the exact A284760 premise,
-for p ≥ 5 exactly dividing n at any positive exponent, the quartic
-vanishing forces S_(n−3)(p) to vanish modulo p³ provided
-p−1 does not divide n−5. The axiom audit allows only the standard
-three axioms. The separate H2 equivalence has
+Lean checks a necessary congruence for the exact A284760 premise:
+at every prime divisor p ≥ 5, S_(n−3)(p) must vanish modulo p³.
+For the exceptional class n−3 ≡ 2 mod p−1, the weaker lift first
+forces vanishing modulo p². Doubling the complete residue system
+expresses this moment in terms of a carry sum. Reducing the carry
+sum to exponent one forces the second moment to vanish modulo p²,
+contradicting the exact sum of squares. This removes the exceptional
+class from the prime-cube test. The axiom audit allows only the
+standard three axioms. The separate H2 equivalence has
 [queued receipt 26818](https://lefttosolve.com/r/26818).
 
 For a semiprime n = 6263q with q > 6263 prime, the condition at 6263
