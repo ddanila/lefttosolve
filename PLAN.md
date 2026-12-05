@@ -181,7 +181,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 - **MO 393635 — proving.** Started: 2026-12-05 08:00 UTC. Box ends: 2026-12-06 08:00 UTC. The pinned statement is on main, and the root proof and exact-path receipt were absent during screening. The affine simplex boundary gives the mathematical construction via its facet nerve. The realization comparison is the main Lean risk. [Notes](problems/mo-393635/README.md)
 
-- Offline action: Construct the map from the vertex-tuple realization to the ordinary boundary simplex by aggregating weights of equal labels. Build its section on charts with increasing labels and use the explicit concatenation homotopy to compare their composite with the identity.
+- Offline action: Build the continuous section of the checked boundary realization map. Use the increasing-label chart for each closed coordinate face and check that the maps agree on overlaps by dropping zero weights.
 - Offline inputs: `problems/mo-393635/README.md`, `problems/mo-393635/Simplex.lean`, `problems/mo-393635/Prism.lean`, `problems/mo-393635/ChainRealization.lean`, `problems/mo-393635/RealizedPrism.lean`, `problems/mo-393635/Sphere.lean`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first action whose declared files are present. If none are ready, it reports missing inputs for the first action. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.

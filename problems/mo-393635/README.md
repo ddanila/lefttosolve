@@ -124,3 +124,11 @@ chart, homotope by appending an increasing list of its labels, scaling
 the original weights by `1 - t` and the appended aggregate weights by
 `t`. Under a simplex operator, zero weights and repeated labels are
 removed by chart gluing. The omitted label stays absent throughout.
+
+
+The aggregation map to the ordinary boundary simplex now checks on all
+realization charts. It is continuous by adjunction and surjective by
+enumerating the nonzero support in increasing order. That enumeration
+omits any coordinate that vanishes on the target point. The next step
+is to show the section is continuous by gluing its restrictions to the
+finitely many closed coordinate faces.
