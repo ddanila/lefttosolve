@@ -1,7 +1,9 @@
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Polynomial.OfFn
 import Mathlib.Data.Nat.Choose.Vandermonde
-import Mathlib.Data.ZMod.Basic
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.GroupTheory.OrderOfElement
+import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.NumberTheory.Multiplicity
 import Mathlib.Tactic.Ring
 
@@ -177,5 +179,101 @@ theorem prime_chirp_coeff_eq_zero (p m j r g : ℕ) (hj : j < m)
   rw [← sum_paired_residues p m hcard x hx hinj (fun i => (i : R) ^ (r + 2 * p * j)),
     hsum, chirp_transform_coeff u m j hj w]
   exact ((u⁻¹ ^ (j.choose 2)).isUnit).mul_right_eq_zero
+
+/-- Powers of a generator up to half its order represent the pairs {x,p-x}. -/
+theorem prime_chirp_generator (p m g : ℕ) [Fact p.Prime] (hm : 0 < m)
+    (hcard : 2 * m + 1 = p) (horder : orderOf (g : ZMod p) = p - 1) :
+    let x : ℕ → ℕ := fun i => ((g : ZMod p) ^ i).val
+    g.Coprime (p ^ 2) ∧ (∀ i < m, 0 < x i ∧ x i < p) ∧
+      (∀ i < m, (x i : ℤ) ≡ (g : ℤ) ^ i [ZMOD (p : ℤ)]) ∧
+      Function.Injective (fun a : Fin m × Bool =>
+        if a.2 then x a.1.val else p - x a.1.val) := by
+  let x : ℕ → ℕ := fun i => ((g : ZMod p) ^ i).val
+  have hg : (g : ZMod p) ≠ 0 := by
+    intro hz
+    rw [hz, orderOf_zero] at horder
+    omega
+  have hx (i : ℕ) : 0 < x i ∧ x i < p :=
+    ⟨Nat.pos_of_ne_zero (fun hz => (pow_ne_zero i hg) ((ZMod.val_eq_zero _).mp hz)),
+      ZMod.val_lt _⟩
+  have hcast (i : ℕ) : (x i : ZMod p) = (g : ZMod p) ^ i := ZMod.natCast_zmod_val _
+  have hreflect (i : ℕ) : ((p - x i : ℕ) : ZMod p) = -((g : ZMod p) ^ i) := by
+    rw [Nat.cast_sub (hx i).2.le, ZMod.natCast_self, zero_sub, hcast]
+  have hcop := ((Fact.out : p.Prime).coprime_iff_not_dvd.mpr
+    (fun hd => hg ((ZMod.natCast_eq_zero_iff g p).mpr hd))).symm.pow_right 2
+  have hsquare : orderOf ((g : ZMod p) ^ 2) = m := by
+    have hlen : p - 1 = 2 * m := by omega
+    rw [orderOf_pow_of_dvd (by decide : 2 ≠ 0) (by rw [horder, hlen]; exact dvd_mul_right _ _),
+      horder, hlen, Nat.mul_div_cancel_left _ (by decide : 0 < 2)]
+  refine ⟨hcop, fun i _ => hx i, fun i _ => ?_, ?_⟩
+  · apply (ZMod.intCast_eq_intCast_iff _ _ _).mp
+    push_cast
+    exact hcast i
+  · let y (a : Fin m × Bool) : ℕ := if a.2 then x a.1.val else p - x a.1.val
+    change Function.Injective y
+    have hy (a : Fin m × Bool) : (y a : ZMod p) ^ 2 = ((g : ZMod p) ^ 2) ^ a.1.val := by
+      cases hb : a.2 <;> simp [y, hb, hcast, hreflect, pow_right_comm]
+    rintro ⟨a, s⟩ ⟨b, t⟩ hab
+    have hpow := congrArg (fun n : ℕ => (n : ZMod p) ^ 2) hab
+    rw [hy, hy] at hpow
+    have hab' : a = b := by
+      apply Fin.ext
+      apply pow_injOn_Iio_orderOf (x := (g : ZMod p) ^ 2) _ _ hpow
+      · exact show a.val < orderOf ((g : ZMod p) ^ 2) by rw [hsquare]; exact a.isLt
+      · exact show b.val < orderOf ((g : ZMod p) ^ 2) by rw [hsquare]; exact b.isLt
+    subst b
+    cases s <;> cases t <;> simp [y] at hab ⊢
+    all_goals have := hx a.val; omega
+
+/-- The scan starts at class 3. Its final row wraps to class 1. -/
+theorem admissible_class_has_chirp_exponent (p m t : ℕ) (hm : 0 < m)
+    (hcard : 2 * m + 1 = p) (ht : t < p) (hodd : Odd t) :
+    ∃ j < m, p * t - 3 ≡ 3 * (p - 1) + 2 * p * j [MOD p * (p - 1)] := by
+  obtain ⟨a, ha⟩ := hodd
+  cases a with
+  | zero =>
+    have ht1 : t = 1 := by omega
+    refine ⟨m - 1, by omega, ?_⟩
+    rw [ht1, mul_one, show 3 * (p - 1) + 2 * p * (m - 1) =
+      (p - 3) + p * (p - 1) by
+        have hmul := Nat.mul_sub_left_distrib (2 * p) m 1
+        have hcard' : p - 1 = 2 * m := by omega
+        rw [hmul, hcard', show 2 * p * m = p * (2 * m) by ring, mul_one]
+        have hle : 2 * p ≤ p * (2 * m) := by
+          calc
+            2 * p = p * 2 := by ring
+            _ ≤ p * (2 * m) := Nat.mul_le_mul_left _ (by omega)
+        omega]
+    exact (Nat.modEq_iff_dvd' (Nat.le_add_right _ _)).mpr (by simp)
+  | succ a =>
+    refine ⟨a, by omega, ?_⟩
+    have ht' : t = 2 * a + 3 := by omega
+    have heq : p * t - 3 = 3 * (p - 1) + 2 * p * a := by
+      rw [ht', Nat.mul_add, show p * (2 * a) = 2 * p * a by ring]
+      omega
+    rw [heq]
+
+/-- Replacing an admissible exponent with its scan row preserves the square test. -/
+theorem prime_square_moment_eq_of_modEq (p k l : ℕ) [Fact p.Prime]
+    (h : k ≡ l [MOD p * (p - 1)]) :
+    (∑ i ∈ Ico 1 p, (i : ZMod (p ^ 2)) ^ k) =
+      ∑ i ∈ Ico 1 p, (i : ZMod (p ^ 2)) ^ l := by
+  let R := ZMod (p ^ 2)
+  have hp : p.Prime := Fact.out
+  have htot : (p ^ 2).totient = p * (p - 1) := by
+    rw [show (2 : ℕ) = 1 + 1 by decide, Nat.totient_prime_pow_succ hp 1, pow_one]
+  rw [← htot] at h
+  apply sum_congr rfl
+  intro i hi
+  obtain ⟨hl, hu⟩ := mem_Ico.mp hi
+  have hcop : i.Coprime p := (hp.coprime_iff_not_dvd.mpr (fun hd =>
+    (not_lt_of_ge (Nat.le_of_dvd (by omega) hd)) hu)).symm
+  let u : Rˣ := ZMod.unitOfCoprime i (hcop.pow_right 2)
+  have hpow (n : ℕ) : (i : R) ^ n = (i : R) ^ (n % (p ^ 2).totient) := by
+    have hu := congrArg Units.val (ZMod.pow_totient u)
+    simp only [u, Units.val_pow_eq_pow_val, ZMod.coe_unitOfCoprime, Units.val_one] at hu
+    conv_lhs => rw [← Nat.mod_add_div n (p ^ 2).totient, pow_add, pow_mul,
+      hu, one_pow, mul_one]
+  rw [hpow k, hpow l, h]
 
 end OMA.A284760
