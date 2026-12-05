@@ -280,6 +280,11 @@ primes and 24,532,191 exponent classes. Of 799 square-test survivors,
 764 agreed with the 6263 class on the gcd of their periods. None of
 the 799 passed the cube test. A separate direct recurrence agreed at
 6263, 24001, 31973 and 39953. These extended bounds are numerical.
+The 40,001–50,000 extension tested another 930 primes and 20,920,856
+exponent classes. Of 459 square-test survivors, 445 were compatible
+with 6263. None passed the cube test. A separate direct recurrence
+agreed on both survivor counts at 40009, 45007 and 49991.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -290,10 +295,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 40009. The cofactor scan through 2·10¹² then rules out odd
-composite counterexamples below 40009² = 1,600,720,081. For inputs
-containing 6263, the same data rule out odd composite counterexamples
-below 6263·40009² = 10,025,309,867,303.
+screen is 50021. With the cofactor scan through 2·10¹² these data rule
+out odd composite counterexamples below 50021² = 2,502,100,441. For
+inputs containing 6263 the numerical bound is 6263·50021² =
+15,670,655,061,983.
 
 For a squared prime factor, Lean now verifies the exact test modulo
 p⁶ as a six-term binomial expansion in prime-length moments. For even
@@ -382,6 +387,25 @@ passed in the local environment. Peak memory at 3001 was about 6.2 GiB
 and at 4001 about 8.9 GiB, above the 7 GiB checker budget. These are
 individual samples, so use the split operand method for checks near
 the budget.
+
+The next batch checked 41 more primes through 797. An independent
+direct run checked 13,484 rows and found 34 square-test survivors, all
+of which failed the cube test.
+[PrimeBatch797.lean](problems/a284760/PrimeBatch797.lean) certifies the
+prime-factor exclusion through 797 and the odd composite exclusion
+below 809² = 654,481. Generate its prerequisite with
+`python3 problems/a284760/generate_prime_range.py 522 797 OUTPUT --batch-size 3`.
+The following batch certified 30 more primes and extends the
+exclusion through 1009 and the composite bound to 1013² = 1,026,169.
+Generate the prerequisite for [PrimeBatch1009.lean](problems/a284760/PrimeBatch1009.lean)
+with `python3 problems/a284760/generate_prime_range.py 798 1009 OUTPUT --batch-size 2`.
+
+[TriangleRecurrence.lean](problems/a284760/TriangleRecurrence.lean)
+verifies a recurrence for the triangular powers and generator powers.
+[Prime6263Direct.lean](problems/a284760/Prime6263Direct.lean) uses it to
+check the entire 6263 square shortlist in one Lean process, with peak
+memory about 5.7 GiB. Balanced packing and digit extraction alone
+exceeded the memory limit at that prime.
 
 Direct modular sums at the shortlisted exponents verify the next digit. This independent method
 reproduced the sole survivor p = 6263 through 10,000 and checked the
