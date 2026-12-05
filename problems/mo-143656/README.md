@@ -1089,3 +1089,44 @@ four-color obstruction. The template was checked by verifying
 full colorings on 105 sampled mixed-routing completions
 where every permutation has a fixed point and no block is
 fixed by all three.
+
+### Joining two K4 blocks through two different cores
+
+Take two K4 blocks, with local core names
+`01, 02, 03, 12, 13, 23`. In layer one, exchange the label-0
+ports of their two core-01 cliques. Then exchange one port
+from each block again in a common layer, using a core other
+than 01 in each block. There are ten possible ports per block
+for the second exchange. The second layer and third layer
+choices are equivalent by symmetry, so it suffices to check
+200 joins.
+
+Every join in this screen extends with at most three outside
+colors. For each join an integer program selected three
+disjoint covering matchings and an outside assignment. The
+integral solutions were checked directly against the incidence
+counts and outside exclusions. The remaining maximum
+port degree is three, so the reserved matchings certify
+extension by bipartite edge coloring.
+
+Exactly eight joins admit two outside colors, four for each
+layer choice. Necessity follows because the four untouched
+cores in each block force their corresponding K4 edges to
+cross the outside partition. The two changed pairs in a
+block must be disjoint, or the untouched edges contain a
+triangle. Thus the second exchange must be at core 23 of
+both blocks. For sufficiency, swap the local names 2 and 3
+independently in each block so the exchanged ports both have
+local label 2. Number the second block's labels 4 through 7
+and take the side \(\{0,1,6,7\}\). The following covering
+matchings use the same layer-label notation as above, listing
+the first block's six cores before the second block's six.
+
+| Layer of second exchange | First side | Second side |
+| --- | --- | --- |
+| First | `11 20 30 31 21 16 10 36 37 26 27 17` | `14 32 33 22 23 13 35 34 24 25 15 12` |
+| Second | `11 20 30 31 21 26 10 36 37 16 27 17` | `14 32 33 12 23 13 35 34 24 25 15 22` |
+
+An independent exhaustive test of the 35 balanced partitions
+up to swapping sides confirmed the eight two-color cases.
+The remaining 192 joins require exactly three outside colors.

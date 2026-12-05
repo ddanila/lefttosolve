@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, test other ways of connecting K4 blocks beyond routing ports at a single core per block. Start by moving ports from two different cores and determine whether the remaining identical pairs and the new port constraints can force four outside colors.
+- Offline action: For MO 143656, use the three-reserved-matching model to test joins of three or more K4 blocks with exchanges at different cores. Start by making the intact-edge constraints explicit so the search can distinguish genuine four-color obstructions from slow solver runs.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`
