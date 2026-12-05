@@ -70,3 +70,12 @@ intervals. The weights define a checked continuous map into the standard simplex
 vertex pairs. Each point has chain support in the product order. Next
 identify this chain-supported model with the realization and prove
 naturality under monotone vertex maps.
+
+
+The split is also uniquely determined by the row marginals and the lower
+column total. At each cut, if every earlier upper weight vanishes, the
+lower mass through the cut equals the full mass through it. Otherwise
+ordered support forces every later lower weight to vanish, so the lower
+mass through the cut equals the full lower total. In either case it is
+the smaller of the two totals. This checked uniqueness permits a
+naturality proof via preservation of marginals and chain support.

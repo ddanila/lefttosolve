@@ -164,4 +164,52 @@ theorem prismWeight_chain {n : ℕ} {w : Fin n → ℝ} (hw : ∀ i, 0 ≤ w i)
   · exact ordered a b h ha hb
   · exact (ordered b a h hb ha).symm
 
+/-- Ordered support forces the lower cumulative weights to be clipped at their total. -/
+theorem cumulative_lower_eq_min {lo hi : ℕ → ℝ} {k n : ℕ} (hkn : k ≤ n)
+    (hlo : ∀ i, 0 ≤ lo i) (hhi : ∀ i, 0 ≤ hi i)
+    (horder : ∀ i j, i < j → hi i = 0 ∨ lo j = 0) :
+    cumulativeWeight lo k =
+      min (cumulativeWeight lo n) (cumulativeWeight (fun i => lo i + hi i) k) := by
+  have hn := cumulativeWeight_mono hlo hkn
+  have hk : cumulativeWeight lo k ≤ cumulativeWeight (fun i => lo i + hi i) k :=
+    Finset.sum_le_sum (fun i _ => le_add_of_nonneg_right (hhi i))
+  by_cases h : ∀ i < k, hi i = 0
+  · have eq : cumulativeWeight (fun i => lo i + hi i) k = cumulativeWeight lo k := by
+      apply Finset.sum_congr rfl
+      intro i hi'
+      simp [h i (Finset.mem_range.mp hi')]
+    rw [eq, min_eq_right hn]
+  · push Not at h
+    obtain ⟨i, hik, hi0⟩ := h
+    have eq : cumulativeWeight lo n = cumulativeWeight lo k :=
+      (Finset.sum_subset (Finset.range_mono hkn) (fun j _ hjk =>
+        (horder i j (hik.trans_le (Nat.le_of_not_gt (fun h => hjk (Finset.mem_range.mpr h))))).resolve_left hi0)).symm
+    rw [eq, min_eq_left hk]
+
+theorem lower_eq_of_ordered_support {lo hi : ℕ → ℝ} {n i : ℕ} (hin : i < n)
+    (hlo : ∀ j, 0 ≤ lo j) (hhi : ∀ j, 0 ≤ hi j)
+    (horder : ∀ j k, j < k → hi j = 0 ∨ lo k = 0) :
+    lo i = lower (cumulativeWeight lo n)
+      (cumulativeWeight (fun j => lo j + hi j) i)
+      (cumulativeWeight (fun j => lo j + hi j) (i + 1)) := by
+  unfold lower
+  rw [← cumulative_lower_eq_min (Nat.succ_le_of_lt hin) hlo hhi horder,
+    ← cumulative_lower_eq_min hin.le hlo hhi horder]
+  simp [cumulativeWeight, Finset.sum_range_succ]
+
+/-- Two ordered splits of the same row weights with the same lower total agree. -/
+theorem ordered_split_unique {lo hi lo' hi' : ℕ → ℝ} {n i : ℕ} (hin : i < n)
+    (hlo : ∀ j, 0 ≤ lo j) (hhi : ∀ j, 0 ≤ hi j)
+    (hlo' : ∀ j, 0 ≤ lo' j) (hhi' : ∀ j, 0 ≤ hi' j)
+    (horder : ∀ j k, j < k → hi j = 0 ∨ lo k = 0)
+    (horder' : ∀ j k, j < k → hi' j = 0 ∨ lo' k = 0)
+    (hrow : ∀ j, lo j + hi j = lo' j + hi' j)
+    (htotal : cumulativeWeight lo n = cumulativeWeight lo' n) :
+    lo i = lo' i ∧ hi i = hi' i := by
+  have heq : lo i = lo' i := by
+    rw [lower_eq_of_ordered_support hin hlo hhi horder,
+      lower_eq_of_ordered_support hin hlo' hhi' horder', htotal]
+    simp only [hrow]
+  exact ⟨heq, by linarith [hrow i]⟩
+
 end AlgebraicSimplex.Prism
