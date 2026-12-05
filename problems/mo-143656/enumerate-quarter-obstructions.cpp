@@ -213,12 +213,13 @@ bool enumerate(const Rows& rows, unsigned shard, unsigned shards, unsigned secon
     }
 
     std::vector<bool> root_representative(types.size(), true);
+    std::vector<LabelMap> symmetries;
     if (symmetry && (low | high)) {
         unsigned anchor = __builtin_ctz(low | high);
-        auto maps = root_maps(rows, names, anchor);
+        symmetries = root_maps(rows, names, anchor);
         for (std::size_t i : anchored[anchor]) {
             Mask labels = types[i].labels;
-            for (const auto& map : maps) {
+            for (const auto& map : symmetries) {
                 Mask image = 0;
                 for (Mask bits = labels; bits; bits &= bits - 1)
                     image |= map[__builtin_ctz(bits)];
@@ -282,7 +283,9 @@ bool enumerate(const Rows& rows, unsigned shard, unsigned shards, unsigned secon
         }
         unsigned anchor = __builtin_ctz(one);
         // At depth one this shard may cover only some of the continuations.
-        bool cacheable = memoize && !chosen.empty() && (second_shards == 1 || chosen.size() > 1);
+        bool quotient_second = symmetry && chosen.size() == 1 && chosen.front() == first_anchor;
+        bool cacheable = memoize && !chosen.empty() && !quotient_second
+            && (second_shards == 1 || chosen.size() > 1);
         SearchState state;
         if (cacheable) {
             state = {remaining_low, remaining_high, anchor == previous_anchor ? previous_type : 0, losses};
@@ -308,6 +311,25 @@ bool enumerate(const Rows& rows, unsigned shard, unsigned shards, unsigned secon
             Mask marked = type.labels;
             if ((marked & one) != marked || (anchor == previous_anchor && i < previous_type))
                 continue;
+            // The singleton first core is the smallest possible root choice.
+            // Maps fixing the current anchor preserve its branch and can
+            // minimize the next core without changing the first choice.
+            if (quotient_second) {
+                bool minimum = true;
+                for (const auto& map : symmetries) {
+                    if (map[anchor] != (Mask{1} << anchor))
+                        continue;
+                    Mask image = 0;
+                    for (Mask bits = marked; bits; bits &= bits - 1)
+                        image |= map[__builtin_ctz(bits)];
+                    if (image < marked) {
+                        minimum = false;
+                        break;
+                    }
+                }
+                if (!minimum)
+                    continue;
+            }
             for (std::size_t j = 0; j < losses.size(); ++j)
                 losses[j] += type.losses[j];
             chosen.push_back(marked);

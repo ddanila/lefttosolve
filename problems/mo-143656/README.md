@@ -6984,11 +6984,11 @@ ordinary integer charge inequalities on the remaining cores. These
 certificates therefore work for every completion of the fixed core.
 Feed `00112234 01012322 01102333` to
 `--verify-root-charges problems/mo-143656/cost-three-last-root-charges.json`
-to recheck the first-core certificates. One more case, root mask 5,
-has a conditional failure-branch certificate in the same file.
+to recheck the first-core certificates. Root masks 5, 33, 259
+have conditional failure-branch certificates in the same file.
 Each branch subtracts the fixed core's contribution to its particular
 failure inequality before checking its integer contradiction. The
-file now certifies 28 root types.
+file now certifies 30 root types.
 
 To combine the verified root charges with the residual exact search, run
 
@@ -7014,15 +7014,15 @@ With `--shard INDEX 128` and the verified charge omissions, shards
 85, 86, 87, 88, 89, 95, 96, 97, 98, 100, 101, 102, 103, 105, 106, 107,
 108, 112, 113, 114, 115, 117, 119, 120 completed with no residual
 profiles.
-They certify 107 additional root types. Together with the 28 first-core
-certificates, this covers **135 of 168** symmetry-reduced root types for
+They certify 107 additional root types. Together with the 30 first-core
+certificates, this covers **137 of 168** symmetry-reduced root types for
 the last cost-three pattern.
 
 Some root types also completed after the larger shards containing them
 timed out. With `--profile-shards 605 --profile-shard-index INDEX` and
-symmetry enabled, indices 6, 7, 8, 41, 42, 43, 60, 91, 92, 93, 188, 261, 262, 263, 297, 298, 316, 602, 603
+symmetry enabled, indices 6, 7, 8, 41, 42, 43, 60, 90, 91, 92, 93, 188, 261, 262, 263, 297, 298, 316, 602, 603
 returned zero residual profiles. The combined coverage is
-**154 of 168** symmetry-reduced root types.
+**157 of 168** symmetry-reduced root types.
 
 For a slow first-core shard, add `--profile-second-shard INDEX COUNT`.
 This partitions the next anchored core by its position in the ordered
@@ -7033,3 +7033,14 @@ On the 16-port example, three second shards reproduced the exact
 multiset of 9,642 unrestricted exceptions. The Python verifier also
 checked a selected second shard containing all 83 exceptions of
 `00112233 00121323 01022012`.
+
+
+When the first core is the singleton first anchor, the symmetry search
+also minimizes the second core under maps fixing its anchor. These
+maps fix the chosen singleton, which is already the smallest possible
+first-core type. Thus they preserve the first-core branch. The second
+core of the lexicographically least image of any completion must be
+minimal under those maps. Shard assignment still uses the original
+type positions. On shard 0 of 64 of the 16-port example, the extra
+symmetry reduced the visited nodes from 17,818 to 9,600 and preserved
+all 351 emitted exceptions.
