@@ -1315,6 +1315,62 @@ theorem prime_pow_has_aligned_base (p a : ℕ) (hp : p.Prime) (ha : 2 ≤ a) :
   have hpow : p ^ a ≡ 1 [MOD p - 1] := by simpa only [one_pow] using hmod.pow a
   exact hpow.trans hmod.symm
 
+private theorem proper_divisor_eq_left_of_prime_mul (p q d : ℕ) (hp : 0 < p)
+    (hq : q.Prime) (hd : d ∣ p * q) (hlt : d < p * q) (hpd : p ∣ d) : d = p := by
+  obtain ⟨k, rfl⟩ := hpd
+  have hk : k ∣ q := (Nat.dvd_of_mul_dvd_mul_left hp hd)
+  rcases hq.eq_one_or_self_of_dvd k hk with h | h
+  · rw [h, mul_one]
+  · rw [h] at hlt
+    omega
+
+private theorem proper_divisor_of_prime_mul (p q d : ℕ) (hp : p.Prime) (hq : q.Prime)
+    (hd1 : 1 < d) (hd : d ∣ p * q) (hlt : d < p * q) : d = p ∨ d = q := by
+  have hf : d.minFac.Prime := Nat.minFac_prime (by omega)
+  rcases hf.dvd_mul.mp ((Nat.minFac_dvd d).trans hd) with h | h
+  · have hh := (Nat.prime_dvd_prime_iff_eq hf hp).mp h
+    exact Or.inl (proper_divisor_eq_left_of_prime_mul p q d hp.pos hq hd hlt (hh ▸ Nat.minFac_dvd d))
+  · have hh := (Nat.prime_dvd_prime_iff_eq hf hq).mp h
+    rw [mul_comm] at hd hlt
+    exact Or.inr (proper_divisor_eq_left_of_prime_mul q p d hq.pos hp hd hlt (hh ▸ Nat.minFac_dvd d))
+
+private theorem prime_mul_alignment_at_left (p q : ℕ) (hp : p.Prime) :
+    (∀ r : ℕ, r.Prime → r ∣ p →
+      p * q ≡ p [MOD (r ^ (2 * p.factorization r)).totient]) ↔
+      q ≡ 1 [MOD p - 1] := by
+  rw [squarefree_alignment_iff (p * q) p hp.ne_zero hp.squarefree (dvd_mul_right p q)]
+  constructor
+  · intro h
+    have hc : (p - 1).Coprime p :=
+      ((Nat.coprime_self_sub_right hp.one_le).mpr (Nat.coprime_one_right p)).symm
+    exact Nat.ModEq.cancel_left_of_coprime hc (by simpa only [mul_one] using h p hp (dvd_refl p))
+  · intro h r hr hrd
+    have he := (Nat.prime_dvd_prime_iff_eq hr hp).mp hrd
+    subst r
+    simpa only [mul_one] using h.mul_left p
+
+/-- A semiprime with distinct factors p < q has an aligned proper divisor
+exactly when the larger prime is one modulo p−1. -/
+theorem semiprime_aligned_divisor_iff (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hpq : p < q) :
+    (∃ d : ℕ, 1 < d ∧ d ∣ p * q ∧ d < p * q ∧
+      (∀ r : ℕ, r.Prime → r ∣ d →
+         p * q ≡ d [MOD (r ^ (2 * d.factorization r)).totient])) ↔
+      q ≡ 1 [MOD p - 1] := by
+  constructor
+  · rintro ⟨d, hd1, hd, hlt, halign⟩
+    rcases proper_divisor_of_prime_mul p q d hp hq hd1 hd hlt with he | he
+    · subst d
+      exact (prime_mul_alignment_at_left p q hp).mp halign
+    · subst d
+      rw [mul_comm] at halign
+      have h := (prime_mul_alignment_at_left q p hq).mp halign
+      have hh := (Nat.modEq_iff_dvd' hp.one_le).mp h.symm
+      have := Nat.le_of_dvd (Nat.sub_pos_of_lt hp.one_lt) hh
+      omega
+  · intro h
+    refine ⟨p, hp.one_lt, dvd_mul_right p q, ?_, (prime_mul_alignment_at_left p q hp).mpr h⟩
+    simpa only [mul_one] using Nat.mul_lt_mul_of_pos_left hq.one_lt hp.pos
+
 /-- Once a nonexceptional moment vanishes modulo p², every positive
 exponent in the same class modulo p−1 also vanishes modulo p². -/
 theorem prime_square_dvd_moment_add_period (p k j : ℕ) [Fact p.Prime]
@@ -1584,6 +1640,76 @@ theorem quartic_zero_iff_squarefree_reduced_prime_tests (n : ℕ)
   apply forall_congr'
   intro hpn
   exact and_congr_right (fun h5 => prime_cube_test_mod_short_period_of_dvd n p hn h5 hpn)
+
+/-- The smaller prime's reduced exponent depends only on the cofactor
+modulo p−1, represented in the interval [1, p−1]. -/
+theorem semiprime_reduced_exponent_left (p q : ℕ) (hp : 5 ≤ p) (hq : 1 ≤ q) :
+    (p * q - 3) % (p * (p - 1)) = p * ((q - 1) % (p - 1) + 1) - 3 := by
+  let m := p - 1
+  let r := (q - 1) % m + 1
+  let t := (q - 1) / m
+  have hr0 : 1 ≤ r := by dsimp [r]; omega
+  have hrle : r ≤ m := Nat.succ_le_of_lt (Nat.mod_lt _ (by dsimp [m]; omega))
+  have hq' : q = r + m * t := by
+    have hh := Nat.mod_add_div (q - 1) m
+    dsimp [r, t]
+    omega
+  have hpr : p ≤ p * r := by simpa only [mul_one] using Nat.mul_le_mul_left p hr0
+  have hmul : p * q = p * r + (p * m) * t := by
+    calc
+      p * q = p * (r + m * t) := congrArg (p * ·) hq'
+      _ = p * r + (p * m) * t := by rw [Nat.mul_add, Nat.mul_assoc]
+  have he : p * q - 3 = p * r - 3 + (p * m) * t := by omega
+  have hlt : p * r - 3 < p * m := by
+    have hh := Nat.mul_le_mul_left p hrle
+    omega
+  change (p * q - 3) % (p * m) = p * r - 3
+  rw [he, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
+
+/-- The semiprime counterexample test consists of one alignment check and
+one reduced cube test at each prime factor. -/
+theorem semiprime_counterexample_iff (p q : ℕ) (hp : p.Prime) (hq : q.Prime)
+    (hpq : p < q) (h5 : 5 ≤ p) :
+    ((∀ d : ℕ, 1 < d → d ∣ p * q → d < p * q →
+      ¬ ∀ r : ℕ, r.Prime → r ∣ d →
+        p * q ≡ d [MOD (r ^ (2 * d.factorization r)).totient]) ∧
+      (p * q) ^ 4 ∣ ∑ i ∈ Ico 1 (p * q), i ^ (p * q - 2)) ↔
+    (¬ q ≡ 1 [MOD p - 1]) ∧
+      (p : ℤ) ^ 3 ∣ rangeMoment ℤ p (p * ((q - 1) % (p - 1) + 1) - 3) ∧
+      (q : ℤ) ^ 3 ∣ rangeMoment ℤ q (p * q - 3) := by
+  have hc : p.Coprime q := (hp.coprime_iff_not_dvd).mpr fun h =>
+    (ne_of_lt hpq) ((Nat.prime_dvd_prime_iff_eq hp hq).mp h)
+  have hs := (Nat.squarefree_mul hc).mpr ⟨hp.squarefree, hq.squarefree⟩
+  have ho := (hp.odd_of_ne_two (by omega)).mul (hq.odd_of_ne_two (by omega))
+  have hn : 7 ≤ p * q := by
+    have hh := Nat.mul_le_mul h5 (show 5 ≤ q by omega)
+    omega
+  have halign :
+      (∀ d : ℕ, 1 < d → d ∣ p * q → d < p * q →
+        ¬ ∀ r : ℕ, r.Prime → r ∣ d →
+          p * q ≡ d [MOD (r ^ (2 * d.factorization r)).totient]) ↔
+        ¬ q ≡ 1 [MOD p - 1] := by
+    rw [← semiprime_aligned_divisor_iff p q hp hq hpq]
+    simp only [not_exists, not_and]
+  have hright : (p * q - 3) % (q * (q - 1)) = p * q - 3 := by
+    have hh := Nat.mul_le_mul_left q (show p ≤ q - 1 by omega)
+    rw [mul_comm q p] at hh
+    exact Nat.mod_eq_of_lt (by omega)
+  rw [halign, quartic_zero_iff_squarefree_reduced_prime_tests _ hn ho hs]
+  apply and_congr_right
+  intro _
+  constructor
+  · intro h
+    exact ⟨by simpa only [semiprime_reduced_exponent_left p q h5 hq.one_le] using
+      (h p hp (dvd_mul_right p q)).2, by simpa only [hright] using (h q hq (dvd_mul_left q p)).2⟩
+  · rintro ⟨hleft, hqcube⟩ r hr hrd
+    rcases hr.dvd_mul.mp hrd with h | h
+    · have he := (Nat.prime_dvd_prime_iff_eq hr hp).mp h
+      subst r
+      exact ⟨h5, by rwa [semiprime_reduced_exponent_left p q h5 hq.one_le]⟩
+    · have he := (Nat.prime_dvd_prime_iff_eq hr hq).mp h
+      subst r
+      exact ⟨by omega, by rwa [hright]⟩
 
 private theorem not_quartic_zero_of_cube_certificate (n p : ℕ) [Fact p.Prime]
     (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)

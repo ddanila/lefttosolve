@@ -181,6 +181,12 @@ n ≡ d mod p−1 because both sides are already zero modulo p.
 In particular, Lean checks that every proper power p^a with a ≥ 2
 has the aligned proper divisor p, so these inputs do not satisfy the
 unbounded child’s no-alignment premise.
+For distinct primes p < q, Lean verifies that an aligned proper divisor
+exists exactly when q ≡ 1 mod p−1. With p ≥ 5, a semiprime counterexample
+is equivalent to failure of that congruence and vanishing of the two
+prime-cube sums. Their exponents are p*(((q−1) mod (p−1))+1)−3
+at p and p*q−3 at q. The axiom audit passes with only the three
+standard axioms.
 The prime-cube test can reduce the exponent modulo the totient of p³
 by summing over the nonzero residues.
 
