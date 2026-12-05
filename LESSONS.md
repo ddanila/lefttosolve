@@ -538,7 +538,7 @@ Evidence: PLAN.md at `69a0ce9d..` on 2026-12-03; upstream pull requests #186323,
 
 ## Submission outage runbook
 
-Start with `python3 scripts/status.py --local-only`. Leave each uncertain write with its recorded owner and use the exact-path site lookup or watcher reconciliation when due. Keep an executable local proof or screening step in PLAN.md for the next continuation. See the [goal's recovery rules](GOAL.md#the-loop).
+Start with `python3 scripts/status.py --local-only`. Leave each uncertain write with its recorded owner and use the exact-path site lookup or watcher reconciliation when due. Keep an executable local proof or screening step in PLAN.md for the next continuation. The OFFLINE WORK line checks that its listed files exist. Cached upstream snapshots support local screening. Refresh the exact prerequisite, checker inputs and competing filings before sending. See the [goal's recovery rules](GOAL.md#the-loop).
 
 The GitHub queue scan has a 10-second limit per `gh` read inside its overall deadline. A timed-out read yields to the remaining checks. The account-history command `python3 scripts/site_submit.py --status --handle ddanila` uses a 12-second HTTP deadline and exits unsuccessfully on transport errors, unexpected account data, or malformed history. Leave the pending attempt in place when that read fails. Even a readable empty pending list needs corroboration before clearing an uncertain write. Pass `--handle ddanila` or set `LEFTTOSOLVE_HANDLE=ddanila` for site status and signed submissions to skip the GitHub identity lookup. An explicit `--handle` takes precedence.
 

@@ -275,6 +275,27 @@ def section(text, title):
     return match.group(1) if match else ''
 
 
+def offline_work(text):
+    """Report the next independent task and check its declared local inputs."""
+    body = section(text, 'In progress')
+    action = re.search(r'^- Offline action: (.+)$', body, re.M)
+    inputs = re.search(r'^- Offline inputs: (.+)$', body, re.M)
+    paths = re.findall(r'`([^`]+)`', inputs[1]) if inputs else []
+    missing = [path for path in paths if not (ROOT / path).is_file()]
+    return dict(action=action[1] if action else None, inputs=paths, missing=missing,
+                ready=bool(action and paths and not missing))
+
+
+def show_offline_work(work):
+    if work['ready']:
+        print(f"OFFLINE WORK: {work['action']}")
+    elif work['missing']:
+        print('OFFLINE WORK: restore missing inputs: ' + ', '.join(work['missing']))
+    else:
+        print('OFFLINE WORK: record an independent action and its local inputs in PLAN.md')
+
+
+
 def stamp(pattern, entry):
     match = re.search(pattern+r':\s*'+STAMP, entry)
     return dt.datetime.strptime(match.group(1), '%Y-%m-%d %H:%M').replace(tzinfo=dt.timezone.utc) if match else None
@@ -975,13 +996,14 @@ if __name__ == '__main__':
     if not options.json:
         for action in actions + deferred:
             print(f'LOCAL CHECK: {action}', flush=True)
+    work = offline_work(PLAN.read_text() if PLAN.exists() else '')
     if options.local_only:
         cooldown = queue_cooldown()
         site_retry = site_post_cooldown(at)
         watchers = watcher_statuses(at)
         if options.json:
             print(json.dumps(dict(do_now=actions, watchers=watchers, queue_cooldown=cooldown, deferred_filings=deferred,
-                                  site_post_retry_utc=site_retry), indent=2))
+                                  site_post_retry_utc=site_retry, offline_work=work), indent=2))
         else:
             if not actions:
                 print('LOCAL CHECK: no immediate actions')
@@ -990,6 +1012,7 @@ if __name__ == '__main__':
             if site_retry:
                 print(f'SITE: POST deferred until {site_retry}.')
             show_background(watchers)
+            show_offline_work(work)
         sys.exit(3 if actions else 0)
 
     result, queue_error = bounded_collect(options.queue_timeout)
@@ -998,10 +1021,11 @@ if __name__ == '__main__':
         if options.json:
             print(json.dumps(dict(open_reachable=False, queue_timed_out=queue_error == 'timed out',
                                   queue_error=queue_error, do_now=actions, deferred_filings=deferred,
-                                  watchers=watchers), indent=2))
+                                  watchers=watchers, offline_work=work), indent=2))
         else:
             print(f'PR QUEUE: scan {queue_error}. Use the local plan and retry the queue check later.')
             show_background(watchers)
+            show_offline_work(work)
         sys.exit(3 if actions else 2)
 
     print(json.dumps(result, indent=2)) if options.json else show(result, options.todo)

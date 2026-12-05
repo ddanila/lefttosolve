@@ -23,6 +23,17 @@ def plan(in_progress='Nothing.', parked=''):
             + '| --- | --- | --- |\n'+parked+'\n## Skipped\n\n| [A7](problems/a7/README.md) | x |\n')
 
 
+class OfflineWorkTests(unittest.TestCase):
+    def test_reports_readiness_and_missing_cache_without_network(self):
+        text = plan("- Offline action: Read the pinned reduction.\n- Offline inputs: `cache.lean`")
+        with TemporaryDirectory() as directory, patch.object(status, 'ROOT', Path(directory)):
+            self.assertEqual(status.offline_work(text)['missing'], ['cache.lean'])
+            self.assertFalse(status.offline_work(text)['ready'])
+            (Path(directory) / 'cache.lean').touch()
+            self.assertEqual(status.offline_work(text), dict(
+                action='Read the pinned reduction.', inputs=['cache.lean'], missing=[], ready=True))
+        self.assertFalse(status.offline_work(plan())['ready'])
+
 class QueueScan(unittest.TestCase):
     def test_timed_out_read_leaves_budget_for_other_queries(self):
         responses = [TimeoutExpired('gh', 10), CompletedProcess([], 0, '[]', '')]

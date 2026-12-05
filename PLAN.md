@@ -168,7 +168,10 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-Nothing.
+- Offline action: Screen the cached A268112 reduction for a tractable leaf. Run `sed -n '1,180p' .git/goal-screen-new/screen-live/next7-red/oeis-a268112.R1.lean`, then compare its H steps with the proof and reduction trees pinned at `bb111c1c3dcaebd3f8dc9819dd22c6f51ce28158`. Recheck current upstream and the exact site path before filing.
+- Offline inputs: `.git/goal-screen-new/screen-live/next7-red/oeis-a268112.R1.lean`, `.git/goal-screen-new/screen-live/next7-proofs.json`, `.git/goal-screen-new/screen-live/next7-reductions.json`
+
+Use an `Offline action:` bullet for a command or concrete proof step and an `Offline inputs:` bullet with each required file in backticks. Use paths relative to this checkout. `status.py --local-only` lists the action when the files are present and names missing inputs on another checkout.
 
 Use this form for the one problem in progress:
 
