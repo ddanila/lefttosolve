@@ -248,6 +248,44 @@ theorem cofactor_aligned_divisor_iff_of_modEq_aligned_powers (c p a e d : ℕ)
   exact ⟨fun h q hq hqd => (he q hq hqd).symm.trans (h q hq hqd),
     fun h q hq hqd => (he q hq hqd).trans (h q hq hqd)⟩
 
+/-- Test the nontrivial divisors of c for alignment without
+constructing the full power p^a. -/
+def cofactorHasAlignedDivisor (c p a : ℕ) : Bool :=
+  (List.range (c + 1)).any fun d =>
+    let M := alignedCofactorModulus d
+    decide (1 < d ∧ d ∣ c) && decide ((c / d : ℕ) * npowBinRec a (p : ZMod M) = 1)
+
+theorem cofactorHasAlignedDivisor_eq_true_iff (c p a : ℕ) (hc : c ≠ 0) (hp : 0 < p) :
+    cofactorHasAlignedDivisor c p a = true ↔
+      ∃ d : ℕ, 1 < d ∧ d ∣ c ∧
+        ∀ q : ℕ, q.Prime → q ∣ d → c * p ^ a ≡ d [MOD (q ^ (2 * d.factorization q)).totient] := by
+  unfold cofactorHasAlignedDivisor
+  rw [List.any_eq_true]
+  have hcheck (d : ℕ) (hd : 1 < d) (hdc : d ∣ c) :
+      ((c / d : ℕ) * npowBinRec a (p : ZMod (alignedCofactorModulus d)) = 1) ↔
+        ∀ q : ℕ, q.Prime → q ∣ d →
+          c * p ^ a ≡ d [MOD (q ^ (2 * d.factorization q)).totient] := by
+    let s := (c / d) * p ^ a
+    have hcpos : 0 < c := Nat.pos_of_ne_zero hc
+    have hs : 1 ≤ s := Nat.one_le_iff_ne_zero.mpr
+      (mul_ne_zero (Nat.div_pos (Nat.le_of_dvd hcpos hdc) (by omega)).ne' (pow_ne_zero _ hp.ne'))
+    have hds : d * s = c * p ^ a := by
+      rw [show d * s = (c / d * d) * p ^ a by dsimp [s]; ac_rfl,
+        Nat.div_mul_cancel hdc]
+    rw [npowBinRec_eq_pow, ← Nat.cast_pow, ← Nat.cast_mul, ← Nat.cast_one,
+      ZMod.natCast_eq_natCast_iff]
+    change s ≡ 1 [MOD alignedCofactorModulus d] ↔ _
+    rw [← hds, aligned_cofactor_iff d s (by omega) hs]
+    exact ⟨fun h => (Nat.modEq_iff_dvd' hs).mp h.symm,
+      fun h => ((Nat.modEq_iff_dvd' hs).mpr h).symm⟩
+  simp only [List.mem_range, Bool.and_eq_true, decide_eq_true_eq]
+  constructor
+  · rintro ⟨d, _, ⟨hd, hdc⟩, h⟩
+    exact ⟨d, hd, hdc, (hcheck d hd hdc).mp h⟩
+  · rintro ⟨d, hd, hdc, h⟩
+    exact ⟨d, Nat.lt_succ_of_le (Nat.le_of_dvd (Nat.pos_of_ne_zero hc) hdc),
+      ⟨hd, hdc⟩, (hcheck d hd hdc).mpr h⟩
+
 theorem cofactorExponentCheck_eq_of_modEq_aligned_powers (c p a e : ℕ)
     (hc : 7 ≤ c) (hp : 0 < p)
     (hmod : p ^ a ≡ p ^ e [MOD alignedCofactorModulus c]) :

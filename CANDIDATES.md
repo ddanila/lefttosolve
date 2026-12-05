@@ -395,6 +395,13 @@ the cofactor test only at exponent 2 and excluded all inputs
 77·17^a on this branch.
 
 
+The representative check is now executable. It tests divisors of c
+using modular exponentiation at their alignment moduli. A single
+Boolean certificate accepts each representative with an aligned
+divisor or failing cofactor moments. Lean checked all four rows
+for c = 77 and p = 17 with this combined test.
+
+
 [DominantPrimePower.lean](problems/a284760/DominantPrimePower.lean)
 combines the periodic cofactor test and the exact local moment at p
 into an equivalence for c·p^a with p > c ≥ 7 and a ≥ 1. The exponent
@@ -650,11 +657,11 @@ that its surviving cube class is empty.
 checks a packed inverse modulo the product of several candidate primes.
 Reducing that identity modulo each prime recovers the corresponding
 Bernoulli coefficient. One coprimality check rules out numerator
-divisibility at every prime in the group. Sixteen generated certificates checked 579 prime cofactors
+divisibility at every prime in the group. Seventeen generated certificates checked 643 prime cofactors
 at degree 6260. [Factor6263Batch.lean](problems/a284760/Factor6263Batch.lean)
 checks that these are all remaining primes in the class before
-31,870,607 and advances the formal multiple-of-6263 cutoff to
-6263·31,870,607 = 199,605,611,641. The larger certificates used separate data and
+35,734,261 and advances the formal multiple-of-6263 cutoff to
+6263·35,734,261 = 223,803,676,643. The larger certificates used separate data and
 replay modules, with every source below 512 KiB. The twenty-four-prime
 batch's whole product check exceeded the memory cap. All thirteen
 product windows of up to 512 digits passed separately and combined.
@@ -674,7 +681,7 @@ windows up to B², where an odd composite quartic zero divisible
 by 6263 must still have a prime cofactor. Lean replayed the latest
 window with B = 8209. This permits certificates as far as
 8209² = 67,387,681 in the cofactor while the currently checked
-window ends at 31,870,607.
+window ends at 35,734,261.
 
 
 The affine window certificate verifies both sides of cofactor coverage.
@@ -912,6 +919,13 @@ test, and none of the remaining rows passed. A separate direct
 recurrence agreed at 207509, with one square survivor and no
 cube survivor.
 
+The 210,001–215,000 extension tested another 406 primes and
+43,135,603 exponent classes. Of 190 square survivors, 182 were
+compatible with 6263 and 142 passed the middle-index filters.
+The verified gcd restriction removed 44 rows before the cube
+test, and none of the remaining rows passed. A separate direct
+recurrence agreed at 212501.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -922,10 +936,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 210011. With the cofactor scan through 2·10¹², the numerical
+screen is 215051. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-210011² = 44,104,620,121. The numerical bound for multiples of 6263 is
-6263·210011² = 276,227,235,817,823.
+215051² = 46,246,932,601. The numerical bound for multiples of 6263 is
+6263·215051² = 289,644,538,880,063.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -1353,6 +1367,14 @@ For at least three prime factors the lower bounds are 443,918,690,543
 when 6263 divides the input and 596,735,024,059 otherwise. Seven primes
 used packed checks, including the coprime mode at 8293 and 8317.
 The remaining direct checks and the coverage proof passed.
+
+[PrimeBatch8599.lean](problems/a284760/PrimeBatch8599.lean)
+extends the screen through 8599. Every prime factor other than 6263
+must be at least 8609, excluding odd composites below 8609² = 74,114,881.
+For at least three prime factors the lower bounds are 464,181,499,703
+when 6263 divides the input and 638,055,010,529 otherwise. Ten primes
+used packed checks, five of them in coprime mode. The remaining direct
+checks and the coverage proof passed.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,

@@ -194,6 +194,27 @@ theorem not_quartic_zero_coprime_of_no_aligned_divisor_cycle
   rw [cofactorExponentCheck_eq_of_modEq_aligned_powers c p a i.val hc7 hp.pos hi] at htrue
   exact Bool.noConfusion (hfalse.symm.trans htrue)
 
+/-- Check each representative by finding an aligned divisor or
+rejecting its cofactor moments. -/
+theorem not_quartic_zero_coprime_of_checked_unaligned_cycle
+    (transfer : BernoulliTotientTransfer) (c p a start period : ℕ)
+    (hc7 : 7 ≤ c) (hc : Odd c) (hp : p.Prime) (hp7 : 7 ≤ p)
+    (hpc : ¬ p ∣ c) (ha : 0 < a) (hperiod : 0 < period)
+    (hcycle : p ^ (start + period) ≡ p ^ start [MOD alignedCofactorModulus c])
+    (hno : cofactorHasAlignedDivisor c p a = false)
+    (hscreen : ∀ i : Fin (start + period),
+      (cofactorHasAlignedDivisor c p i.val || !cofactorExponentCheck c p i.val) = true) :
+    ¬ (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2) := by
+  have hc0 : c ≠ 0 := by omega
+  apply not_quartic_zero_coprime_of_no_aligned_divisor_cycle transfer c p a start period
+    hc7 hc hp hp7 hpc ha hperiod hcycle
+  · intro h
+    exact Bool.noConfusion (hno.symm.trans ((cofactorHasAlignedDivisor_eq_true_iff c p a hc0 hp.pos).mpr h))
+  · intro i hi
+    have hcheck := hscreen i
+    rw [Bool.or_eq_true, cofactorHasAlignedDivisor_eq_true_iff c p i.val hc0 hp.pos] at hcheck
+    simpa only [Bool.not_eq_true_eq_eq_false] using hcheck.resolve_left hi
+
 /-- A stabilized nonzero residue and finite prefix also exclude
 powers of a prime below its coprime cofactor. -/
 theorem not_quartic_zero_coprime_of_tail_screen

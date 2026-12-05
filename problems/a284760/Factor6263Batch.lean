@@ -44,6 +44,9 @@ import BatchCofactors25333079_28614367
 -- Generate at degree 6260 with --split --input-window 1024 --product-window 512
 -- --cache-product --affine-window 3289 6262 4575 5089.
 import BatchCofactors28651939_31776677
+-- Generate at degree 6260 with --split --input-window 1024 --product-window 512
+-- --cache-product --affine-window 3289 6262 5089 5706.
+import BatchCofactors31870607_35665379
 
 namespace OMA.A284760
 
@@ -272,5 +275,14 @@ theorem not_quartic_zero_of_composite_with_6263_lt_31870607_mul (n : ℕ)
   apply not_quartic_zero_of_6263_cofactor_window n 4575 5089 hn ho hcomp hp hbound (by decide)
     (not_quartic_zero_of_composite_with_6263_lt_28651939_mul n hn ho hcomp hp)
   exact BatchCofactors28651939_31776677.excludedInWindow
+
+/-- The cached-product certificate covers the next sixty-four prime cofactors. -/
+theorem not_quartic_zero_of_composite_with_6263_lt_35734261_mul (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
+    (hbound : n < 6263 * 35734261) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  apply not_quartic_zero_of_6263_cofactor_window n 5089 5706 hn ho hcomp hp hbound (by decide)
+    (not_quartic_zero_of_composite_with_6263_lt_31870607_mul n hn ho hcomp hp)
+  exact BatchCofactors31870607_35665379.excludedInWindow
 
 end OMA.A284760
