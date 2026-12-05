@@ -4052,3 +4052,76 @@ Hence an exceptional path with at least five cores
 always has a repair. Failure of these repairs leaves
 a path on at most four cores, each with at least two
 original forbidden ports.
+
+### A failed second leaf clearing has bounded reach
+
+After clearing one fifth-color forbidden label \(z\),
+protect its residual degree zero while trying to clear
+one of the remaining leaves \(x\). If the search fails,
+it must reach \(z\): without it the earlier clearing
+argument applies. The label \(z\) contributes at most
+three reserved ports and no residual port. Let \(m\) be
+the number of reached labels outside \(F\) and let
+\(f\) indicate whether the other forbidden leaf \(y\) was
+reached. There are \(2m+f\) residual ports at nonroot
+labels, each offering at least three colors at an
+incident core. The root offers at least two. The
+reached labels hold at most \(2m+2f+5\) reserved ports.
+
+If \(f=0\), the normal labels have \(2m\) residual ports.
+If they meet exactly \(m\) cores, the root must meet
+a different core, giving at least \(3m+2\) offers.
+Otherwise they already give at least \(3m+3\).
+Thus \(m\le3\). For \(m=0\) the two root offers
+cannot both go to the only other reached label
+\(z\). For \(m=1\) a normal neighbor has fewer than
+three reached labels available to reserve. For
+\(m=2\) all four normal residual incidences must be
+at different cores, since a core with two such
+incidences among four labels cannot offer three in
+the set. Their twelve offers exceed capacity. For
+\(m=3\) the six incidences fill the residual ports
+of exactly three cores. Each offers to all three
+other labels, including \(x\), but \(x\) has only
+two reserved slots. This excludes \(f=0\).
+
+For \(f=1\), the nonroot ports meet at least \(m+1\)
+cores, so \(3(m+1)\le2m+7\) and \(m\le4\).
+For \(m=0\) there are just three reached labels
+and a neighbor of \(y\) cannot offer three ports
+among the other two. For \(m=1\) the three nonroot
+residual incidences must be at distinct cores,
+since each core offers three and has at most
+four reached labels. Equality then requires
+two reservations at the normal label. Its two
+distinct residual neighbors leave just one
+possible reached core to supply them.
+
+Thus failure reaches both \(y,z\) and two to four
+normal labels. The case \(m=4\) has a specific
+residual structure. Equality forces all nine
+nonroot residual incidences onto five cores,
+with exactly three offers from each core.
+The root's port must be the tenth residual
+port at those same cores, since a new core
+would supply further offers. Each of the five
+cores has a single blocked reserved color across
+its incident reached labels. A normal label
+after vacating has one reservation left, so
+both its residual neighbors have the same
+blocked color. The residual components are
+therefore one path from \(x\) to \(y\) and some
+cycles, with a constant blocked color on each.
+
+For a cycle on \(l\) cores, its \(l\) normal
+labels each hold that blocked color, which
+must be offered by cores outside the cycle.
+Thus \(l\le5-l\), so each cycle has exactly
+two cores. If the path has \(k\) cores, the
+held blocked color at \(y\) and at its \(k-1\)
+normal labels gives \(k\) occurrences, each
+supplied from outside the path. Consequently
+\(k\le5-k\), so \(k\le2\). Since the remaining
+cores occur in pairs on cycles, \(k=1\). Thus
+the extreme case is a one-core forbidden path
+and two two-core cycles.
