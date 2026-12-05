@@ -1162,6 +1162,15 @@ are 6263·7211² = 325,666,737,023 when 6263 divides the input and
 and check the four packed replacements at degree three below their
 respective primes.
 
+[PrimeBatch7393.lean](problems/a284760/PrimeBatch7393.lean)
+extends the screen through 7393. Every prime factor other than 6263
+must be at least 7411. This excludes odd composites below
+7411² = 54,922,921. The lower bounds for at least three prime factors
+are 6263·7411² = 343,982,254,223 when 6263 divides the input and
+7411³ = 407,033,767,531 otherwise. Reproduce the range with
+`generate_prime_range.py 7208 7393 OUTPUT --batch-size 1 --coverage-size 64 --exclude 7213`
+and check the packed replacement for 7213 at degree 7210.
+
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with
