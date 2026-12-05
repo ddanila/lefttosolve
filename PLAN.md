@@ -179,7 +179,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 No active proof.
 
-- Offline action: Continue screening MO 143656. Use the unique six-clique pattern to analyze Hall-deficient sets of four, five, or six clique vertices. Test whether a two-color component exchange can reduce the deficiency when every exchange must respect all other outside adjacencies.
+- Offline action: Continue screening MO 143656. Check whether constant-deficiency exchanges can always reach an improving exchange in MO 143656. Use the recorded k=4 plateau to rule out progress measures based only on the unions for deficient sets.
 - Offline inputs: `problems/mo-143656/README.md`, `problems/mo-143656/check-k4.cpp`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first action whose declared files are present. If none are ready, it reports missing inputs for the first action. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.

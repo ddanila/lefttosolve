@@ -29,7 +29,7 @@ For the displayed clique, the label 0 in each layer occurs four times
 inside the clique. An outside triple can therefore meet a clique
 vertex only in that vertex's nonzero coordinate. Each clique vertex
 has exactly three outside neighbors, so every list of available colors
-has at least three entries. Hall's condition holds automatically for
+has exactly three entries because its three outside neighbors share a label and have distinct colors. Hall's condition holds automatically for
 subsets of size at most three. Larger subsets can still fail.
 
 In the k=3 completion, every pair of outside vertices that can share a
@@ -104,3 +104,31 @@ Every sampled obstruction admitted a one-exchange repair. The
 samples cover neither all completions nor all their outside colorings.
 A proof still needs a repair or coloring argument for arbitrary
 completions.
+
+## Hall deficiency can stay constant during a repair
+
+Write F(v) for the three forbidden colors at clique vertex v.
+For a set J of clique vertices, its Hall deficiency is
+`|J| - 6 + |⋂_{v∈J} F(v)|`. Thus four vertices are deficient
+only if they have the same forbidden triple, five are deficient
+when they share at least two forbidden colors, and all six are
+deficient when some color is forbidden everywhere.
+
+In the two small completions, every outside coloring reaches an
+extension along exchanges that never increase the maximum Hall
+deficiency. This was checked by reverse breadth-first search,
+allowing an edge from a coloring of deficiency d to one with
+deficiency at least d. However, 24 of the 115 colorings in the
+k=4 completion have deficiency one and no exchange that decreases
+it. This rules out strict decrease of maximum Hall deficiency at
+each step.
+
+For example, color `111, 122, 133, 212, 223, 231, 313, 321, 332, 333`
+by `0, 1, 2, 2, 0, 3, 4, 2, 5, 1`. Recolor `313` from 4 to 3
+by a singleton exchange. The maximum deficiency stays one, and
+the two deficient subsets retain the same unions of available
+colors. Color 4 is now unused. A singleton exchange recolors
+`133` from 2 to 4, and the clique in the displayed order can take
+`1, 0, 4, 3, 2, 5`. The two-step repair illustrates why a general
+argument using maximum deficiency would have to account for
+moves at equal deficiency.
