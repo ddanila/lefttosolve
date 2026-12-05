@@ -1706,3 +1706,41 @@ label groups whose union used all six colors. This targeted
 search verified two-exchange repairs for 647 realizable
 starts on three, five, seven and nine cores before finding
 the distance-three start on eleven cores.
+
+### Reserving a color away from three layer-label vertices
+
+Let \(F\) be a set of at most three forbidden layer-label
+vertices. There is a covering matching for a reserved color
+avoiding \(F\), except when \(F\) consists of three vertices
+on the degree-six side's opposite part of an isolated
+\(K_{4,6}\) component. In that case the four cores in the
+component have only three eligible neighbors.
+
+For the converse, suppose a set of \(q\) cores has fewer
+than \(q\) eligible neighbors. Every core still has at least
+three distinct neighbors, so \(q\ge4\). Each layer-label
+vertex has degree at most four, giving at most \(4(q-1)\)
+incidences to eligible neighbors and at most twelve to
+forbidden neighbors. Hence \(6q\le4(q-1)+12\), which forces
+\(q=4\) and equality. All four cores must then meet the same
+three forbidden and three eligible vertices. The six right
+vertices already have degree four and the four cores have
+degree six, so this is an isolated \(K_{4,6}\) component.
+
+In particular, one can always reserve a color for a specified
+outside vertex even with other outside vertices present.
+Its three layer-label vertices each have at most three
+ports and cannot be the forbidden triple in the exceptional
+component. Color the covering matching first and five-color
+the remaining bipartite incidence graph. This extends across
+the specified outside vertex. Additional outside vertices
+still have to be handled. The forbidden-triple criterion
+was checked on 7,990 instances, including 200 failures
+matching the exceptional case.
+
+A larger targeted repair screen imposed one of the boundary
+patterns requiring two individual replacements and an
+isolated boundary whose three groups use all six colors.
+On 11, 13, 15 and 19 cores it found 1,439 realizable initial
+colorings. Of these, 1,432 could be repaired in two exchanges
+and seven required three. None required four in this screen.
