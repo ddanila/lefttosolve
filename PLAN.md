@@ -182,6 +182,9 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 - **MO 143656 — extend the core-model theorem to intersecting outside triples.** Started: 2026-12-05 11:51 UTC. Box ends: 2026-12-06 11:51 UTC. Half-time answer: the general Lean route is unverified. First settle the eight-outside reservation step, then assess a checker-sized reduction. The site had no pending root receipt at 11:51 UTC. [Notes](problems/mo-143656/README.md).
 
+- Offline action: For MO 143656, look for a failure of the bounded-flow split on eight intersecting outside triples or a counting argument that guarantees a feasible pair choice.
+- Offline inputs: `problems/mo-143656/README.md`
+
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first action whose declared files are present. If none are ready, it reports missing inputs for the first action. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.
 
 Use this form for the one problem in progress:
@@ -347,5 +350,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 346482, the dilation proof now handles all homeomorphisms of the real line. Look for a higher-dimensional reduction using products of local maps or a formal source of the stable homeomorphism theorem. For MO 143656, the local neutral-label charge inequality settles all instances with eight independent outside triples. A bounded flow certifies pair choices even when both repeated colors forbid the same labels. It passed all 400 sampled intersecting completions. Look for an adversarial failure or a counting argument that guarantees a feasible pair choice.
-- Offline inputs: `CANDIDATES.md`, `problems/mo-346482/SquareBridge.lean`, `problems/mo-346482/Dilation.lean`, `problems/mo-143656/README.md`, `problems/mo-143656/check-five-binary-repair.cpp`, `problems/mo-143656/check-three-exchange-witness.py`, `problems/mo-143656/check-third-hall-cores.py`, `problems/mo-143656/check-fourth-hall-layers.py`, `problems/mo-143656/check-independent-pair-charges.cpp`
+- Offline action: For MO 346482, try a higher-dimensional reduction from the dilation proof using products of local maps or a formal source of the stable homeomorphism theorem.
+- Offline inputs: `problems/mo-346482/SquareBridge.lean`, `problems/mo-346482/Dilation.lean`

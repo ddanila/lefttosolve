@@ -150,8 +150,9 @@ def post(request):
                 return answer, ''
         detail = f'HTTP {code or "unknown"}, curl exit {result.returncode}'
         fields = response_headers(headers)
-        if code in ('429', '500', '502', '503', '504') or result.returncode == 28:
-            pause_site_posts(300 if code == '429' else 120, fields.get('retry-after', ''))
+        retry_after = fields.get('retry-after', '')
+        if retry_after or code in ('429', '500', '502', '503', '504') or result.returncode == 28:
+            pause_site_posts(300 if code == '429' else 120, retry_after)
         for name, value in fields.items():
             detail += f', {name}: {clean(value)}'
         return None, detail
@@ -449,8 +450,10 @@ def main():
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            print('SITE: another sender is running. Check its result before retrying.')
-            sys.exit(11)
+            retry_at = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=1)
+            deadline = site_post_cooldown(retry_at) or retry_at.isoformat(timespec='seconds')
+            print(f'SITE: another sender is running. POST deferred until {deadline}. This invocation sent nothing.')
+            sys.exit(12)
         sys.exit(send_body(nonce, handle, texts, body))
 
 

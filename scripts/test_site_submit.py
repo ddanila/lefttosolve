@@ -116,6 +116,39 @@ class Post(unittest.TestCase):
             self.assertNotIn('private', log)
             curl.assert_called_once()
 
+    def test_retry_after_on_other_failure_defers_posts(self):
+        def forbidden(*args, **kwargs):
+            headers = Path(args[args.index('--dump-header') + 1])
+            headers.write_text('HTTP/2 403 Forbidden\nRetry-After: 600\n\n')
+            return subprocess.CompletedProcess([], 0, 'Forbidden\n403')
+
+        with tempfile.TemporaryDirectory() as folder, patch('site_submit.PENDING', Path(folder)), \
+                patch('site_submit.curl', side_effect=forbidden):
+            answer, _ = site_submit.post(Path(folder)/'body.json')
+            self.assertIsNone(answer)
+            at = dt.datetime.now(dt.timezone.utc) + dt.timedelta(seconds=590)
+            self.assertIsNotNone(site_submit.site_post_cooldown(at))
+
+    def test_busy_sender_defers_without_recording_an_attempt(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            proof = root/'proofs/mo-1.lean'
+            proof.parent.mkdir()
+            proof.write_bytes(PROOF)
+            key = root/'key'
+            key.touch()
+            with patch('site_submit.ROOT', root), patch('site_submit.PENDING', root/'pending'), \
+                    patch('sys.argv', ['site_submit.py', '--handle', 'owner', '--key', str(key),
+                                       'proofs/mo-1.lean']), patch('site_submit.sign', return_value='signature'), \
+                    patch('site_submit.fcntl.flock', side_effect=BlockingIOError), \
+                    patch('site_submit.post') as post, patch('builtins.print') as output:
+                with self.assertRaises(SystemExit) as exit:
+                    site_submit.main()
+                self.assertEqual(exit.exception.code, 12)
+                self.assertIn('This invocation sent nothing', output.call_args.args[0])
+                self.assertEqual(site_submit.pending_attempts(), [])
+                post.assert_not_called()
+
     def test_site_cooldown_accepts_http_dates(self):
         with tempfile.TemporaryDirectory() as folder, patch('site_submit.PENDING', Path(folder)):
             site_submit.pause_site_posts(120, 'Thu, 01 Jan 2099 00:00:00 GMT')
