@@ -3348,3 +3348,104 @@ succeeds and reduces exterior residual degree to
 one. The exterior matching and the local recoloring
 complete the six-coloring in every saturated
 three-core form.
+
+### The eight-port terminal pattern `(2,1,0)` can be recolored
+
+In this pattern the three-core set contains all eight
+ports at \(F\). The two cores \(u,v\) incident to the
+degree-two residual forbidden label \(x\) have all
+three forbidden labels. The remaining core \(w\)
+contains the other two. Indeed the three residual
+ports and the five forced reserved ports into \(F\)
+use all eight slots. At \(x\) there are two outside
+occurrences, the fourth triple of color \(\alpha\) and
+one of the reserved colors \(C\). The other forbidden
+labels have just the fourth outside occurrence.
+Colors other than \(\alpha,C\) are available at \(x\).
+Each of \(u,v\) reserves \(C\) at its third nonforbidden
+port, outside the two eligible residual labels \(p,q\).
+Those two extra labels are distinct because both
+originally carry \(C\).
+
+Use the exterior-only search to make an extra label
+available to \(\alpha\). The search and exterior coloring
+apply here as well: all forbidden residual ports are
+in the three-core set, and \(p,q\) have no exterior
+residual incidences. Freeze all first-three reservations
+at the three cores during that process. Thus the original
+extra \(C\) port of either \(u\) or \(v\) can still use
+\(C\) against the new exterior coloring.
+
+Choose the local \(\alpha\) matching to use an extra
+label and both \(p,q\), preferring to give \(\alpha\) an
+extra port at \(w\) if one is available there. Otherwise
+use an extra at one of \(u,v\). Precolor the original
+extra \(C\) port at the other core, or at either of
+\(u,v\) if \(w\) uses an extra. Both \(\alpha\) and this
+\(C\) port can therefore be kept. We next color the
+rest of the nonforbidden ports.
+
+A local degree-one label can have a list of only
+two colors after excluding \(\alpha\) if it allowed
+\(\alpha\) originally. Call such an edge weak. At
+most one weak extra remains at \(w\), because if both
+of its extras qualified then the choice of matching
+used one for \(\alpha\). Each of \(u,v\) had only
+one extra to begin with. Precolor the remaining weak
+extras. Also precolor any remaining edge at the
+extra label where \(C\) was fixed. Such an edge
+can only be at \(w\), since the extra labels of
+\(u,v\) were distinct. Its list after excluding
+\(C,\alpha\) has size at least two by its original
+local degree two. If \(w\) has both kinds of
+precoloring, choose the colors distinct, possible
+from two lists of size at least two. All these
+precolored labels have no remaining edges.
+
+For the remaining edges, the lists satisfy the
+endpoint degree bound of the
+[Borodin–Kostochka–Woodall bipartite list-edge-coloring theorem](https://kostochk.web.illinois.edu/docs/old/jctb97bw.pdf).
+Indeed \(p,q\) had local degree three and initially
+at least four colors other than \(\alpha\), and have
+remaining degree two because both received
+\(\alpha\). At most two precolored non-\(\alpha\)
+edges at a core reduce such a list, each also
+reducing the remaining core degree. An extra
+that remains has at least three colors other
+than \(\alpha\) before the precoloring, since its
+local degree is at least two or it is not weak.
+Its remaining right degree is at most two and
+its core has at most one precoloring if an extra
+remains there. Its list therefore also meets the
+endpoint degree bound. Apply the theorem to
+color the remaining nonforbidden ports.
+
+It remains to color the forbidden ports with
+the unused colors at each core. The row sizes
+are three, three and two. The missing cell is
+at \(w,x\), and \(C\) is the only non-\(\alpha\)
+color blocked at \(x\). At most two rows require
+\(C\), since one of the full rows already uses
+\(C\) on a nonforbidden port.
+
+If \(w\) does not require \(C\), append a dummy
+occurrence of \(C\) to that row. In the auxiliary
+graph of rows and required colors, color the
+edges with three column colors by König's theorem.
+Permute columns so the dummy occurrence is at
+\(x\), then delete it. The result uses no \(C\) at
+\(x\). If \(w\) already requires \(C\), append a
+fresh dummy color instead and obtain the same
+three-column coloring. Let \(a\) be the column
+of the dummy edge. If \(C\) uses \(a\), take a
+column color \(b\) unused by \(C\), which exists
+because \(C\) has degree at most two. Exchange
+\(a,b\) on the component starting at \(C\) in the
+auxiliary graph. The dummy edge cannot belong
+to that component: otherwise the path would
+have two endpoints on the color side, both
+starting with column color \(a\), contradicting
+bipartite parity. Thus the exchange frees column
+\(a\) at \(C\) without moving the dummy. Again
+permute columns to put the dummy at \(x\) and
+delete it. This completes the eight-port form.
