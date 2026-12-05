@@ -1235,3 +1235,47 @@ check also constructed and verified full six-colorings
 from these decompositions for all 241 qualifying inputs
 in 300 stub-shuffled samples with six, eight or ten
 outside labels.
+
+### A flow gives loop-free factors for every independent-outside completion in this model
+
+The restriction on multiplicities in the previous construction
+can be removed. Suppose \(r\) factors remain to be extracted.
+The remaining incidence graph has degree \(2r\) at every core
+and degree at most \(r\) at every layer-label vertex. Group
+the remaining ports at a core by their outside neighbor.
+Each group has size at most \(r\). Initially these invariants
+hold for \(r=3\): an outside vertex has at most one label in
+each layer, and a core has distinct ports within each layer.
+For a port with no outside neighbor one may use a separate
+dummy label.
+
+To extract one factor, route a flow from a source to each
+layer-label vertex, then through the remaining incidence
+edges to the corresponding groups at the cores, and finally
+through the cores to a sink. The source-to-layer-label and
+group-to-core edges have capacity one. Give either of these
+edges lower bound one when its layer-label vertex or group
+has size or degree exactly \(r\). The incidence edges have
+capacity one, and each core-to-sink edge carries exactly
+two units.
+
+Sending \(1/r\) along every remaining incidence is feasible.
+It saturates the mandatory edges, respects the capacities
+and sends two units from each core. Integral flow with
+integer lower and upper bounds gives an integral selection.
+It takes two incidences per core, at most one per group and
+at most one per layer-label vertex. Removing it leaves the
+invariants for \(r-1\), because every group and vertex at
+the old maximum loses one. Iteration gives three factors,
+with different labels in every selected pair. The auxiliary
+graph and independent transversal argument from the preceding
+section give a six-coloring. Dummy labels impose extra
+constraints only and can be discarded after coloring.
+
+Thus the entire model with an independent outside set and
+at most one outside neighbor per port is six-colorable,
+including cores with multiplicities \((2,2,2)\). The flow
+decomposition and full coloring were independently checked
+on 500 regular stub-shuffled inputs with four through twelve
+outside labels. Of these, 118 had a \((2,2,2)\) core. The
+checks also covered a constructed input with three such cores.

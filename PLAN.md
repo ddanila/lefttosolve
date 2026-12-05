@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 346482, the dilation proof now handles all homeomorphisms of the real line. Look for a higher-dimensional reduction using products of local maps or a formal source of the stable homeomorphism theorem. For MO 143656, tackle the remaining `(2,2,2)` cores in the independent outside model. First test whether a loop-free factor decomposition exists even when the core cannot be split into two label-preserving triples.
+- Offline action: For MO 346482, the dilation proof now handles all homeomorphisms of the real line. Look for a higher-dimensional reduction using products of local maps or a formal source of the stable homeomorphism theorem. For MO 143656, extend the factor-and-transversal proof beyond ports with a single outside neighbor. Start by writing the auxiliary conflicts for a two-color factor palette when a port can meet two outside vertices, and identify when the maximum-degree-three bound still holds.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-346482/SquareBridge.lean`, `problems/mo-346482/Dilation.lean`, `problems/mo-143656/README.md`
