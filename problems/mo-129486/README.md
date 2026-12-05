@@ -38,3 +38,51 @@ set intersected with K has empty interior. The missing step for the
 general claim is finding suitable approximations with such a bending-set
 image. Ambient subdivision faces can have dimension at least n and their
 affine images can contain open sets in the target.
+
+## Compact images of Hausdorff dimension below n + 1
+
+The original conclusion holds if K = f(X) is compact and its
+(n + 1)-dimensional Hausdorff measure is zero. This includes every compact
+image of Hausdorff dimension strictly below n + 1.
+
+Fix a mesh size small enough that linear interpolation of φ at the
+vertices of any translate of the mesh approximates φ uniformly on K
+within ε/4. Use the triangulation obtained by dividing the ambient space
+into cubes and subdividing each cube by the order of its coordinates.
+Uniform continuity on a fixed compact neighborhood of K gives the bound,
+since each interpolated value is a convex combination of vertex values
+at distance at most the simplex diameter. Write ψ for the interpolant
+after choosing the translation.
+
+For any unit normal v, almost every parallel hyperplane
+{z : ⟨v,z⟩ = t} meets K in a set of zero n-dimensional Hausdorff measure.
+To see this directly, cover K for each j by balls of diameters d ≤ 2⁻ʲ
+with sum of dⁿ⁺¹ at most 2⁻ʲ. At level t the cost of the induced cover
+of the slice is at most the sum of dⁿ over balls whose projection
+interval contains t. The integral of that sum is at most 2⁻ʲ because
+each interval has length at most d. Summing over j gives a finite integral,
+so the costs tend to zero almost everywhere while the diameters tend
+to zero. This is the null-measure case of the
+[Eilenberg inequality](https://www.dml.cz/manakin/handle/10338.dmlcz/702476).
+
+Each facet of the untranslated triangulation lies in a fixed hyperplane.
+Under translation by a vector a, its height changes by ⟨v,a⟩. The
+translations producing an exceptional height form a Lebesgue null set
+by Fubini, and there are countably many facets. Choose a translation
+outside their union. Every facet then meets K in a set of zero
+n-dimensional Hausdorff measure. On each facet ψ is affine and hence
+Lipschitz. Thus the ψ-image of K intersected with the entire skeleton
+has zero n-dimensional Hausdorff measure and contains no open ball.
+
+Since ψ ∘ f lies within ε/4 of φ ∘ f, the ε/4 ball about y consists of
+essential values of ψ ∘ f. Indeed, any perturbation of ψ ∘ f within
+ε/2, translated by y minus the proposed value, is within ε of φ ∘ f.
+Choose a value in that ball outside the ψ-image of the skeleton.
+Its fiber on K lies in the interiors of the finitely many simplices
+that meet K. The separated affine fiber argument gives the required
+linear map on the original f.
+
+The remaining case includes compact images with positive
+(n + 1)-dimensional Hausdorff measure. In that case the slicing estimate
+can leave a skeleton image with interior, so the argument needs another
+way to move the essential fiber off the facets.

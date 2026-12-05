@@ -176,7 +176,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-- Offline action: Screen MO 129486 using the pinned statement and the separated-fiber lemma. Test whether a piecewise affine approximation on a compact image can keep the image of its bending set away from an essential value. Start with target dimension two.
+- Offline action: Screen MO 129486 using the pinned statement and the separated-fiber lemma. Test the positive Hausdorff-measure case, starting with target dimension two in ambient dimension three. Determine whether the essential-value fiber can be localized on a thinner closed part of the image while retaining stability on its preimage.
 - Offline inputs: `problems/mo-129486/sources/statement.lean`, `problems/mo-129486/README.md`, `CANDIDATES.md`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first runnable action. If none are runnable, it reports missing inputs for the first action.
