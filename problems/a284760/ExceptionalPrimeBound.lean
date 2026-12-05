@@ -5,6 +5,93 @@ namespace OMA.A284760
 
 open Finset
 
+/-- The short Bernoulli index retains all common divisors of the
+input and the predecessor of the tested prime. -/
+theorem shortBernoulliIndex_gcd (n p : ℕ) (hn : 3 ≤ n) :
+    (((n - 3) % (p - 1)) + 3).gcd (p - 1) = n.gcd (p - 1) := by
+  have h := (Nat.mod_modEq (n - 3) (p - 1)).add_right 3
+  rw [Nat.sub_add_cancel hn] at h
+  exact h.gcd_eq
+
+theorem shortBernoulliIndex_coprime_of_minFac (n : ℕ) (hn : 3 ≤ n) :
+    (((n - 3) % (n.minFac - 1)) + 3).Coprime (n.minFac - 1) := by
+  change _ = 1
+  rw [shortBernoulliIndex_gcd n _ hn]
+  apply Nat.coprime_of_dvd
+  intro q hq hqn hqp
+  have hp := Nat.minFac_prime (by omega : n ≠ 1)
+  have hp2 := hp.two_le
+  have hlo := Nat.minFac_le_of_dvd hq.two_le hqn
+  have hhi := Nat.le_of_dvd (by omega : 0 < n.minFac - 1) hqp
+  omega
+
+private theorem eq_one_or_prime_of_small_divisor (d B : ℕ) (hd : 0 < d)
+    (hbound : d < B ^ 2) (hlarge : ∀ q : ℕ, q.Prime → q ∣ d → B ≤ q) :
+    d = 1 ∨ d.Prime := by
+  by_cases h : d = 1
+  · exact Or.inl h
+  · right
+    by_contra hp
+    have hlo := hlarge d.minFac (Nat.minFac_prime h) (Nat.minFac_dvd d)
+    exact (not_le_of_gt hbound)
+      ((Nat.pow_le_pow_left hlo 2).trans (Nat.minFac_sq_le_self hd hp))
+
+/-- Up to 2·6263·B, an admissible index can share only 6263 or a single
+larger prime with the predecessor of the tested prime. -/
+theorem shortBernoulliIndex_gcd_of_small_prime_with_6263 (n p B : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hp : p.Prime) (hB : 6263 ≤ B) (hbound : p ≤ 2 * (6263 * B))
+    (hlarge : ∀ q : ℕ, q.Prime → q ∣ n → q ≠ 6263 → B ≤ q)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    let g := (((n - 3) % (p - 1)) + 3).gcd (p - 1)
+    g = 1 ∨ g = 6263 ∨ (g.Prime ∧ B ≤ g) := by
+  let g := n.gcd (p - 1)
+  have hgn : g ∣ n := Nat.gcd_dvd_left _ _
+  have hgpred : g ∣ p - 1 := Nat.gcd_dvd_right _ _
+  have hp2 := hp.two_le
+  have hgpos : 0 < g := Nat.pos_of_dvd_of_pos hgn (by omega)
+  rw [shortBernoulliIndex_gcd n p (by omega)]
+  change g = 1 ∨ g = 6263 ∨ (g.Prime ∧ B ≤ g)
+  by_cases hpne : p = 2
+  · subst p
+    exact Or.inl (Nat.gcd_one_right n)
+  have heven : 2 ∣ p - 1 := by
+    obtain ⟨k, hk⟩ := hp.odd_of_ne_two hpne
+    exact ⟨k, by omega⟩
+  have hcop := ho.coprime_two_left.coprime_dvd_right hgn
+  have htwog := Nat.le_of_dvd (by omega : 0 < p - 1) (hcop.mul_dvd_of_dvd_of_dvd heven hgpred)
+  have hgl : g < 6263 * B := by omega
+  by_cases h6263 : 6263 ∣ g
+  · right
+    left
+    have h6263n := h6263.trans hgn
+    have hclass := quartic_zero_6263_class n hn ho h6263n hz
+    have hsingle : ¬ 6263 ^ 2 ∣ n := fun h =>
+      not_quartic_zero_of_6263_square_dvd_in_class n hn ho h hclass hz
+    obtain ⟨t, ht⟩ := h6263
+    have htpos : 0 < t := by
+      by_contra! h
+      simp [show t = 0 by omega] at ht
+      omega
+    have htl : t < B := by
+      apply Nat.lt_of_mul_lt_mul_left (a := 6263)
+      simpa only [← ht] using hgl
+    have htone : t = 1 := by
+      by_contra h
+      have hprime := Nat.minFac_prime h
+      have hqt := Nat.minFac_dvd t
+      have hqg : t.minFac ∣ g := ht ▸ dvd_mul_of_dvd_right hqt 6263
+      have hne : t.minFac ≠ 6263 := by
+        intro he
+        have hpd : 6263 ∣ t := he ▸ hqt
+        exact hsingle ((show 6263 ^ 2 ∣ g by rw [ht, pow_two]; exact Nat.mul_dvd_mul_left _ hpd).trans hgn)
+      exact (not_le_of_gt htl) ((hlarge _ hprime (hqg.trans hgn) hne).trans (Nat.le_of_dvd htpos hqt))
+    simpa [htone] using ht
+  · rcases eq_one_or_prime_of_small_divisor g B hgpos
+      (hgl.trans_le (by rw [pow_two]; exact Nat.mul_le_mul_right _ hB))
+      (fun q hq hqd => hlarge q hq (hqd.trans hgn) fun he => h6263 (he ▸ hqd)) with he | hprime
+    · exact Or.inl he
+    · exact Or.inr (Or.inr ⟨hprime, hlarge _ hprime hgn fun he => h6263 (he ▸ dvd_refl g)⟩)
+
 private theorem pow_length_le_prod_of_lower_bound (B : ℕ) (xs : List ℕ)
     (h : ∀ p ∈ xs, B ≤ p) : B ^ xs.length ≤ xs.prod := by
   induction xs with

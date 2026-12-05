@@ -62,4 +62,15 @@ theorem quartic_zero_6263_has_prime_cofactor_lt_7817_sq (n : ℕ)
   by_contra! hlt
   exact hne (eq_6263_of_prime_dvd_lt_7817_of_quartic_zero n p hn ho hprime hlt hpn hz)
 
+theorem shortBernoulliIndex_gcd_7817 (n p : ℕ) (hn : 7 ≤ n) (ho : Odd n) (hp : p.Prime)
+    (hbound : p ≤ 2 * (6263 * 7817))
+    (hz : n ^ 4 ∣ ∑ i ∈ Finset.Ico 1 n, i ^ (n - 2)) :
+    let g := (((n - 3) % (p - 1)) + 3).gcd (p - 1)
+    g = 1 ∨ g = 6263 ∨ (g.Prime ∧ 7817 ≤ g) := by
+  apply shortBernoulliIndex_gcd_of_small_prime_with_6263 n p 7817 hn ho hp (by decide)
+    hbound _ hz
+  intro q hq hqn hne
+  by_contra! h
+  exact hne (eq_6263_of_prime_dvd_lt_7817_of_quartic_zero n q hn ho hq h hqn hz)
+
 end OMA.A284760

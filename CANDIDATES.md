@@ -1270,6 +1270,16 @@ the range with
 The five packed replacements passed at degree three below their
 respective primes after the direct checks hit the memory cap.
 
+For the short index k = (n−3) mod (p−1), Lean verifies
+gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
+this gcd is 1. The exceptional-prime floor gives a further filter
+at every prime p ≤ 97,915,742 for odd quartic zeros. The gcd must
+be 1, 6263, or one prime at least 7817. It divides the even
+predecessor p−1 and is odd, so it is smaller than 6263·7817.
+A composite gcd without 6263 would require two factors at least
+7817. A gcd containing 6263 twice is already excluded, and a
+second distinct factor would reach 6263·7817.
+
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with
