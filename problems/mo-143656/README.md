@@ -6999,3 +6999,9 @@ The Python driver checks every supplied certificate before it asks the
 enumerator to omit those root masks. Root omissions leave shard numbering
 unchanged. The enumerator's counts cover the remaining search, and its
 exceptional profiles still go through the rational verifier.
+
+With `--shard INDEX 128` and the verified charge omissions, shards
+16, 29, 44, 45, 46, 47, 49, 55, 59, 64, 69, 74, 79, 83, 84, 89, 96, 97, 101 completed with no residual profiles. They certify
+19 additional root types. Together with the 27 charge certificates,
+this covers **46 of 168** symmetry-reduced root types for the
+last cost-three pattern.
