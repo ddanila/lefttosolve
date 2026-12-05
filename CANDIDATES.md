@@ -532,9 +532,13 @@ distinct indecomposable summands of the witness regular module.
 [WitnessExt.lean](problems/mo-314570/WitnessExt.lean) checks that the
 coordinate inclusions preserve projectivity and short exact
 sequences, so there is no Ext¹ edge out of a target vertex. All maps
-from target vertices to source vertices vanish. The remaining Ext¹
-vanishing between source vertices requires the projective-resolution
-computation for the `Ext` functor in the platform statement.
+from target vertices to source vertices vanish. The two-term projective
+resolution computes the platform Ext¹ functor and gives zero between
+source vertices. Thus a nonzero Ext¹ edge goes from a source to a
+target, which excludes consecutive edges and cycles.
+[Solution.lean](problems/mo-314570/Solution.lean) assembles the exact
+platform theorem. Running `python3 problems/mo-314570/assemble.py`
+reproduces the [filed proof](proofs/mo-314570.lean).
 
 ## Dropped leads
 
