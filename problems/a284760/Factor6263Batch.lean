@@ -5,6 +5,8 @@ import BatchCofactors2508089_2520613
 -- Generate the next two batches at degree 6260 using the primes in their module names.
 import BatchCofactors2539399_2564447
 import BatchCofactors2658377_2695949
+-- Generate this batch at degree 6260 using 2752307 2802403 2877547.
+import BatchCofactors2752307_2877547
 
 namespace OMA.A284760
 
@@ -79,5 +81,21 @@ theorem not_quartic_zero_of_composite_with_6263_lt_2752307_mul (n : ℕ)
   have hq : 6261 < q := by dsimp [q]; omega
   exact hcover.elim (fun h => BatchCofactors2539399_2564447.excluded q h hq)
     (fun h => BatchCofactors2658377_2695949.excluded q h hq)
+
+/-- A three-prime certificate covers the next three possible cofactors. -/
+theorem not_quartic_zero_of_composite_with_6263_lt_2958953_mul (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
+    (hbound : n < 6263 * 2958953) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  apply not_quartic_zero_of_6263_cofactor_window n 439 472 hn ho hcomp hp hbound (by decide)
+    (not_quartic_zero_of_composite_with_6263_lt_2752307_mul n hn ho hcomp hp)
+  intro i
+  dsimp only
+  intro hprime
+  let q := 3289 + 6262 * (439 + i.val)
+  have hcover : q ∣ BatchCofactors2752307_2877547.M := by
+    fin_cases i <;> norm_num [q, BatchCofactors2752307_2877547.M] at *
+  let : Fact q.Prime := ⟨hprime⟩
+  exact BatchCofactors2752307_2877547.excluded q hcover (by dsimp [q]; omega)
 
 end OMA.A284760
