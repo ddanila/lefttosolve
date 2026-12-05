@@ -701,9 +701,13 @@ def verify_quarter_obstruction(triples, record):
 
 
 def verify_pruned_profiles(pattern, enumerator, enumeration_timeout=None, max_exceptions=None,
-                           shards=1, memoize=False, symmetry=False):
+                           shards=1, memoize=False, symmetry=False, root_charges=None):
     triples = list(zip(*(map(int, coordinate) for coordinate in pattern.split())))
     names, verify = quarter_obstruction_checker(triples)
+    certified_roots = []
+    if root_charges:
+        verify_root_charges(triples, root_charges)
+        certified_roots = sorted(root_charges, key=int)
 
     def enumerate_shard(shard):
         command = [str(enumerator.resolve())]
@@ -713,6 +717,8 @@ def verify_pruned_profiles(pattern, enumerator, enumeration_timeout=None, max_ex
             command.append('--memo')
         if symmetry:
             command.append('--symmetry')
+        for mask in certified_roots:
+            command.extend(['--covered-root', mask])
         return subprocess.run(command, input=pattern + '\n', capture_output=True, check=True,
                               text=True, timeout=enumeration_timeout).stdout
 
@@ -756,6 +762,8 @@ def main():
                         help='cache quarter-certified subtrees within each enumerator shard')
     parser.add_argument('--profile-symmetry', action='store_true',
                         help='search only orbit-minimal types at the first anchor')
+    parser.add_argument('--profile-root-charges', type=Path, metavar='JSON',
+                        help='verify and skip certified first-anchor core types during enumeration')
     parser.add_argument('--verify-small-port-patterns', action='store_true',
                         help='exhaustively verify a stream of patterns with at most sixteen marked ports')
     parser.add_argument('--verify-exceptional', action='store_true',
@@ -783,18 +791,24 @@ def main():
     parser.add_argument('--branch-deferred', action='store_true',
                         help='also explore a split when none of its children closes immediately')
     args = parser.parse_args()
+    if args.profile_root_charges and not args.verify_pruned_profiles:
+        parser.error('--profile-root-charges requires --verify-pruned-profiles')
     if args.verify_anchor_example:
         verify_anchor_example()
         return
     if args.verify_pruned_profiles:
         if args.profile_shards < 1:
             parser.error('profile shard count must be positive')
+        root_charges = json.loads(args.profile_root_charges.read_text()) if args.profile_root_charges else {}
         for line in sys.stdin:
             pattern = ' '.join(line.split())
             print(pattern, verify_pruned_profiles(pattern, args.verify_pruned_profiles,
                                                   shards=args.profile_shards,
                                                   memoize=args.profile_memo,
-                                                  symmetry=args.profile_symmetry), flush=True)
+                                                  symmetry=args.profile_symmetry,
+                                                  root_charges=root_charges.pop(pattern, None)), flush=True)
+        if root_charges:
+            parser.error('the stream did not contain every root-charge pattern')
         return
     if args.verify_small_port_patterns:
         for line in sys.stdin:

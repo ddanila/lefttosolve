@@ -115,7 +115,7 @@ std::vector<LabelMap> root_maps(const Rows& rows, const LabelNames& names, unsig
     return result;
 }
 
-bool enumerate(const Rows& rows, unsigned shard, unsigned shards, bool memoize, bool symmetry) {
+bool enumerate(const Rows& rows, unsigned shard, unsigned shards, bool memoize, bool symmetry, const std::unordered_set<Mask>& covered_roots) {
     LabelNames names{};
     std::array<std::vector<Mask>, 3> layers;
     unsigned next = 0;
@@ -203,6 +203,14 @@ bool enumerate(const Rows& rows, unsigned shard, unsigned shards, bool memoize, 
         for (Mask bits = types[i].labels; bits; bits &= bits - 1)
             anchored[__builtin_ctz(bits)].push_back(i);
 
+    Mask first_anchor = (low | high) & -(low | high);
+    for (Mask mask : covered_roots) {
+        auto type = std::lower_bound(types.begin(), types.end(), mask,
+                                     [](const CoreType& core, Mask labels) { return core.labels < labels; });
+        if (!(mask & first_anchor) || type == types.end() || type->labels != mask)
+            return false;
+    }
+
     std::vector<bool> root_representative(types.size(), true);
     if (symmetry && (low | high)) {
         unsigned anchor = __builtin_ctz(low | high);
@@ -287,7 +295,8 @@ bool enumerate(const Rows& rows, unsigned shard, unsigned shards, bool memoize, 
         auto previous_bad = bad;
         unsigned position = 0;
         for (std::size_t i : anchored[anchor]) {
-            if (chosen.empty() && (position++ % shards != shard || !root_representative[i]))
+            if (chosen.empty() && (position++ % shards != shard || !root_representative[i]
+                                   || covered_roots.count(types[i].labels)))
                 continue;
             const auto& type = types[i];
             Mask marked = type.labels;
@@ -323,6 +332,13 @@ int main(int argc, char** argv) {
         auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), result);
         return error == std::errc{} && end == text.data() + text.size();
     };
+    std::unordered_set<Mask> covered_roots;
+    while (argc > 2 && std::string_view(argv[argc-2]) == "--covered-root") {
+        Mask mask;
+        if (!parse(argv[argc-1], mask) || !covered_roots.insert(mask).second)
+            return 2;
+        argc -= 2;
+    }
     bool symmetry = argc > 1 && std::string_view(argv[argc-1]) == "--symmetry";
     if (symmetry)
         --argc;
@@ -331,17 +347,21 @@ int main(int argc, char** argv) {
         --argc;
     if (argc != 1 && (argc != 4 || std::string_view(argv[1]) != "--shard"
                      || !parse(argv[2], shard) || !parse(argv[3], shards) || shard >= shards)) {
-        std::cerr << "usage: enumerate-quarter-obstructions [--shard INDEX COUNT] [--memo] [--symmetry]\n";
+        std::cerr << "usage: enumerate-quarter-obstructions [--shard INDEX COUNT] [--memo] [--symmetry] [--covered-root MASK]...\n";
         return 2;
     }
     Rows rows;
+    bool first_pattern = true;
     while (std::cin >> rows[0]) {
+        if (!first_pattern && !covered_roots.empty())
+            return 2;
+        first_pattern = false;
         if (!(std::cin >> rows[1] >> rows[2]))
             return 2;
         for (const auto& row : rows)
             if (row.size() != vertex_count || row.find_first_not_of("01234567") != std::string::npos)
                 return 2;
-        if (!enumerate(rows, shard, shards, memoize, symmetry)) {
+        if (!enumerate(rows, shard, shards, memoize, symmetry, covered_roots)) {
             std::cerr << "Invalid outside pattern\n";
             return 2;
         }

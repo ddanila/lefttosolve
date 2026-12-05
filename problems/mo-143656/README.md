@@ -6984,3 +6984,18 @@ Feed `00112234 01012322 01102333` to
 `--verify-root-charges problems/mo-143656/cost-three-last-root-charges.json`
 to recheck the 27 first-core certificates. The other 141 root types
 still require coverage.
+
+To combine the verified root charges with the residual exact search, run
+
+```sh
+printf '%s\n' '00112234 01012322 01102333' |
+  python3 problems/mo-143656/search-tight-core-profiles.py \
+    --verify-pruned-profiles /tmp/enumerate-quarter-obstructions \
+    --profile-memo --profile-symmetry \
+    --profile-root-charges problems/mo-143656/cost-three-last-root-charges.json
+```
+
+The Python driver checks every supplied certificate before it asks the
+enumerator to omit those root masks. Root omissions leave shard numbering
+unchanged. The enumerator's counts cover the remaining search, and its
+exceptional profiles still go through the rational verifier.
