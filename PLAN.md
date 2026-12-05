@@ -182,6 +182,11 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
+- **A284760 R2.H2.R1.H1 — localize quartic nondivisibility at prime powers.** Started: 2026-12-05 15:09 UTC. Box ends: 2026-12-06 15:09 UTC. Lean checks the exact two-even-moment test at every divisor of n⁴ and the scaled residue-block expansion. The unbounded exclusion still needs a route. [Screen](CANDIDATES.md#bernoulli-cofactor-screen-for-a284760).
+
+- Offline action: Combine the scaled residue-block expansion with odd pairing and the sums of block indices and their squares to check the local test modulo the fourth power of a prime-power factor.
+- Offline inputs: `problems/a284760/QuarticPairing.lean`, `CANDIDATES.md`
+
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first action whose declared files are present. If none are ready, it reports missing inputs for the first action. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.
 
 Use this form for the one problem in progress:

@@ -120,6 +120,13 @@ The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-
 
 ## Bernoulli cofactor screen for A284760
 
+The exact H1 leaf requires quartic nondivisibility for odd n > 1
+with no aligned proper divisor. [QuarticPairing.lean](problems/a284760/QuarticPairing.lean)
+checks the two-even-moment test at any divisor of n⁴ and the quadratic
+expansion of a scaled power sum into residue blocks. Lean reports only
+`propext`, `Classical.choice` and `Quot.sound` for both results.
+The separate H2 equivalence has [queued receipt 26818](https://lefttosolve.com/r/26818).
+
 For a semiprime n = 6263q with q > 6263 prime, the condition at 6263
 forces q ≡ 3289 mod 6262. At q the exponent e = 6263q − 3 is congruent
 to 6260 mod q−1, and q divides neither exponent. Faulhaber's formula
