@@ -536,6 +536,10 @@ certifies the 11 primes from 2411 through 2503 with this method.
 2504–2707 chirp range and raises the verified exclusion for odd
 composites to 2711² = 7,349,521. Generate its prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2504 2707 OUTPUT --batch-size 2`.
+[PrimeBatch2903.lean](problems/a284760/PrimeBatch2903.lean) adds
+the 2708–2903 range and raises the verified exclusion to
+2909² = 8,462,281. Generate its prerequisite with
+`python3 problems/a284760/generate_prime_range.py 2708 2903 OUTPUT --batch-size 2`.
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with
