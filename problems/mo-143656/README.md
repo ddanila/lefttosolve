@@ -807,3 +807,40 @@ layer vertices of \(a\) in one matching and those of \(b\)
 in the other. The tests remain independent and polynomial in
 the number of cores. This gives an exact test of the stronger
 one-step repair for partitions one label swap apart.
+
+### A direct repair can require more than one label swap
+
+Consider this eight-label completion.
+
+| Layer | Replacement pairs in core order |
+| --- | --- |
+| First | 03, 13, 06, 45, 10, 25, 43, 17, 42, 62, 67, 57 |
+| Second | 67, 53, 46, 32, 51, 26, 31, 74, 50, 04, 02, 17 |
+| Third | 73, 53, 40, 41, 52, 21, 53, 06, 72, 06, 46, 71 |
+
+Take the starting side \(P=\{0,4,6,7\}\). Core 1 has all
+incidences outside \(P\), so the starting factor cost is at
+least two by balance. Exact matching tests found the following
+six feasible neighbors of this side. The second column gives
+the smallest cost at \(P\) of a factor of cost zero at that
+neighbor. It was computed by the common-core matching test.
+
+| Neighbor side | Minimum cost at \(P\) |
+| --- | --- |
+| \(\{0,1,4,7\}\) | 4 |
+| \(\{0,1,6,7\}\) | 4 |
+| \(\{0,4,5,7\}\) | 4 |
+| \(\{0,5,6,7\}\) | 4 |
+| \(\{1,4,6,7\}\) | 6 |
+| \(\{4,5,6,7\}\) | 4 |
+
+The factor below has cost two at \(P\) and zero at
+\(\{0,1,3,6\}\), which differs from \(P\) by two swaps.
+It also certifies that the starting minimum is two. The
+entries use the layer-label notation above.
+
+`27 33 | 13 25 | 24 30 | 34 31 | 10 35 | 15 26 | 14 23 | 11 17 | 20 32 | 16 12 | 22 36 | 21 37`
+
+Thus a single repartitioning step directly to a zero-cost
+factor under the starting ceiling is possible, but no
+destination one swap away has that property.

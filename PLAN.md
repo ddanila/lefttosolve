@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 143656, use the common-core matching test for neighboring partitions to find when a zero-cost factor can repair a positive-cost partition at its starting ceiling. Target structured completions with concentrated Hall obstructions as well as random samples.
+- Offline action: For MO 143656, test whether the minimum swap distance to a zero-cost destination sharing an optimal starting factor can grow. Start by combining copies of the verified two-swap example and check which constraints survive when components are joined.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-143656/README.md`
