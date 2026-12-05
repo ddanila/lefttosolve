@@ -179,7 +179,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 No active proof.
 
-- Offline action: Continue screening MO 143656. Screen MO 304010 using the recorded recurrence for the standard map. For period three, derive the common-sum equation for the three angles and check whether it yields an obstruction to a continuous family of period-three orbits.
+- Offline action: Continue screening MO 304010. Use the recorded period-three branch argument as a baseline for period four. Derive and analyze the coupled equations for the sums of opposite angle pairs.
 - Offline inputs: `CANDIDATES.md`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first action whose declared files are present. If none are ready, it reports missing inputs for the first action. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.

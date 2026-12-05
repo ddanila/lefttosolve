@@ -16,7 +16,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 | Problem | Claim | Known so far |
 | --- | --- | --- |
 | MO 143656 | Six-colorability of three layers of disjoint 4-cliques | Verified exact statement blob `1ff38dbe94` and no root proof at `66e79ddb62`. No pending exact-path site receipt. Exhaustive searches settle k≤4, including 5,866,014 configurations after symmetry reduction for k=4. Explicit six-clique completions show that six colors are necessary for some configuration at every k≥3. The finite six-clique classification leaves one label pattern. Fixed outside colorings can fail to extend even when all six colors are used, but every outside coloring of the two sharpness examples can be repaired in at most three two-color exchanges. Some k=4 colorings require a move at constant Hall deficiency. All 42,793 outside colorings of the 211 four-label types reach an extension in at most three exchanges without increasing deficiency. Seven types have outside degeneracy six, so the 5-degenerate connectivity theorem does not cover them. The unrestricted upper bound and the steps in open reduction #113004 remain unresolved. [Screen and reproducible check](problems/mo-143656/README.md) |
-| MO 304010 | Can a fixed least period occur infinitely often for the nonzero standard map? | Verified cached statement blob `73a93d9a89`. All-state PR search found only merged statement #139601, with no pending exact-path site receipt. For period dividing two, the starting momentum is −K sin(x)/2 + πj modulo 2π, where j is 0 or 1. Its angular coordinate satisfies K Fⱼ(x) ∈ 2πℤ with Fⱼ(x) = sin(x) + (−1)^j sin(x + K sin(x)/2). Only finitely many levels occur. For j=0 the derivatives at 0 and π are 2+K/2 and −2+K/2, so the analytic function is nonconstant. For j=1 its derivative at 0 is −K/2. Compactness and isolated zeros therefore give finiteness for every nonzero K for periods one and two. If 0 < abs(K) < 2, the only level is zero. Sum-to-product then gives two roots for j=0 and four for j=1 because x+K sin(x)/4 increases strictly. Two of the six points are fixed by the map, leaving exactly four points of least period two. Numerically checked the six points at six positive and negative K. Periods q ≥ 3 still need a construction or a uniform obstruction. [Question](https://mathoverflow.net/questions/304010/counting-orbits-of-the-standard-map) |
+| MO 304010 | Can a fixed least period occur infinitely often for the nonzero standard map? | Verified cached statement blob `73a93d9a89`. All-state PR search found only merged statement #139601, with no pending exact-path site receipt. For period dividing two, the starting momentum is −K sin(x)/2 + πj modulo 2π, where j is 0 or 1. Its angular coordinate satisfies K Fⱼ(x) ∈ 2πℤ with Fⱼ(x) = sin(x) + (−1)^j sin(x + K sin(x)/2). Only finitely many levels occur. For j=0 the derivatives at 0 and π are 2+K/2 and −2+K/2, so the analytic function is nonconstant. For j=1 its derivative at 0 is −K/2. Compactness and isolated zeros therefore give finiteness for every nonzero K for periods one and two. If 0 < abs(K) < 2, the only level is zero. Sum-to-product then gives two roots for j=0 and four for j=1 because x+K sin(x)/4 increases strictly. Two of the six points are fixed by the map, leaving exactly four points of least period two. Numerically checked the six points at six positive and negative K. The inverse-branch argument below also rules out infinitely many points of period three for every nonzero K. Periods q ≥ 4 remain open in this screen. [Period-three argument](#period-three-orbits-of-the-standard-map) [Question](https://mathoverflow.net/questions/304010/counting-orbits-of-the-standard-map) |
 | MO 338963 | Disjoint character degree sets for the first three rows of the family | At upstream `b5a8bf3a3d` the exact statement blob is `009e043eee` and there is no root proof. The exact site path has no pending receipt. All-state PR search found the merged statement, merged R1 and open R2. Exact rational arithmetic found no cross-row collision for every n from 8 through 599. The desk records checker-accepted reductions using prime-power cofactors, including the X2/X3 comparison for n−1 equal to twice a sufficiently large odd prime power. Cases outside those hypotheses still need a uniform argument. [Source](https://mathoverflow.net/questions/338963/are-these-two-combinatorially-defined-sets-of-integers-disjoint) · [Checked reduction source](https://github.com/romius/open-math-agents/commit/a4dc518bfe95286d9ee90a20d9d9c0ff1673518d) |
 | MO 117103 | Product of a discretely Lindelöf space with the unit interval | Exact statement blob `583dd9b312`, no root proof at `b5a8bf3a3d`, no exact-path receipt, and all-state PR search found only merged statement [#114384](https://github.com/lefttosolve2/open-math-agents/pull/114384). An existing kernel-checked reduction identifies the missing condition as Lindelöf closures of countable unions of discrete sets. Its countable-spread case is checked. The desk reports independent checker universes as a filing obstacle for the remaining conditional lemmas. The unconditional implication remains open. [Source discussion](https://mathoverflow.net/questions/117103/is-the-product-of-a-discretely-lindel%C3%B6f-space-with-0-1-discretely-lindel%C3%B6f) · [Checked reduction source](https://github.com/Oceanswave/open-math-agents/blob/545824d613081be0371c81a36d17e998ff2e22d6/research/mo-117103.lean) |
 | MO 245688 | Rational unit-circle ordinates closed under one sum and difference | The untruncated trees at upstream `b5a8bf3a3d` contain statement blob `24f089ccbb` and no proof path. The all-state title search found only [merged statement #126975](https://github.com/lefttosolve2/open-math-agents/pull/126975), and the exact site path had no pending receipt. Scale all four rational circle points by a common denominator d. Changing signs and swapping the original two ordinates reduces to integer legs a ≥ b > 0 with a+b ≤ d. Enumerating primitive Pythagorean triples and their multiples through d = 250,000 tested 1,394,291 pairs and found no witness. A least common denominator is odd, since primitive Pythagorean hypotenuses are odd. Every even leg for odd d is divisible by four. Thus a and b cannot both be odd, since one of a+b and a−b would be 2 modulo 4. A source comment identifies a surface of general type. The finite bound and parity restriction leave the unbounded question open. [Source discussion](https://mathoverflow.net/questions/245688/rational-points-on-the-unit-circle) |
@@ -107,6 +107,86 @@ The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-
 | MO 327367 | Weighted Ehrhart recurrence for DAG flows | Verified statement blob `843662860a`. The checked snapshot has no root proof, the site had no exact-path receipt, and all-state PR search found only statement #152120. The DAG orientation implies each edge flow is at most the sum of positive balances by considering the cut through its tail vertex. Thus the bounded-flow encoding loses no flows. The node-edge incidence matrix is totally unimodular, so the flow polytope has integral vertices. Triangulate it using its vertices and apply inclusion–exclusion to the cones over the top-dimensional simplices. Each intersection is either a simplicial cone over a common face or the origin. A cone with r rays has a fundamental-parallelepiped numerator of height strictly less than r, since the rays have height one and coefficients in [0,1). Its denominator is the product of `1−T X^weight(f)` over those rays. Clearing to the denominator over all N integral flows gives numerator degree at most N in T, including the origin terms. If the original polytope is empty, the positive dilations are empty and the generating function is 1. Expanding the denominator yields the required recurrence for k>N. The triangle has one integer parameter j from 0 to k and total flow k+j, giving the telescoping second clause. Exact enumeration verified 648 recurrence coefficients across all DAGs on three ordered vertices and balances in `{-1,0,1}³`. Formalization still needs the triangulation and cone-series machinery. [Source](https://mathoverflow.net/questions/327367) · [Lattice-point cone generating functions](https://fardila.com/Clase/AC/algmethods.pdf#page=90) The renewed all-state search found [open batch #192694](https://github.com/lefttosolve2/open-math-agents/pull/192694). The exact proof path has [pending receipt #21750](https://lefttosolve.com/r/21750) by @laurilehtinen. Defer while that filing is queued. |
 | MO 272537 | Counterexample to the merged preadditive statement | Use the full subcategory of `𝔽₂`-vector spaces on the zero space and a line. Each arrow is zero or an isomorphism, so kernels and cokernels remain in the subcategory and the coimage-to-image map is an isomorphism. The split epimorphism from the line to zero would have a pullback along itself only if the line had a product with itself. Testing cones from the line rules out both possible vertices: their hom sets have size one or two, but there are four cones. Exhaustive enumeration confirmed that every candidate projection pair misses a cone. For the additive category in the MathOverflow question, every pullback exists. Given `f : X → Y` and `g : Z → Y`, take the kernel of `[f, -g] : X ⊕ Z → Y`. Composing the kernel arrow with the biproduct projections gives the pullback cone. For any compatible pair of maps, its biproduct lift is killed by `[f, -g]` and factors uniquely through the kernel. Thus a source-faithful correction would add binary biproducts. The pinned Mathlib already provides the corrected result by composing `Preadditive.hasEqualizers_of_hasKernels` with `hasPullbacks_of_hasBinaryProducts_of_hasEqualizers`. The latter is also the route that Mathlib uses to give abelian categories pullbacks. The finite counterexample addresses the weaker Lean statement. The five settlement files had no ID match and the platform reported no live agent. All-state search found two merged PRs, including [statement #149178](https://github.com/lefttosolve2/open-math-agents/pull/149178) and [batch #174259](https://github.com/lefttosolve2/open-math-agents/pull/174259). The exact older upstream snapshot has statement blob `0f5a7fbb21` and no proof. On upstream snapshot `69b4dd6b2c`, raw GitHub returned 404 for the proof path and 429 for the statement path. The current statement bytes still need verification. [MathOverflow source](https://mathoverflow.net/questions/272537/are-semi-abelian-categories-in-the-sense-of-palamodov-regular) The later exact-path site check found pending receipt #20715 by @faddat. Defer our counterexample while that proof is queued. |
 | MO 320543 | Realize two finitistic dimensions by one basic indecomposable bimodule | Exact statement blob `7048e5cdf9`. The current definitions admit the zero algebra, which is basic via the empty coproduct and cannot have a nonzero bimodule. This exposes a boundary case in the formal statement. The nonzero-algebra question still needs a route. [MathOverflow source](https://mathoverflow.net/questions/320543/finitistic-dimension-via-a-bimodule) The renewed all-state search also found [open batch #192575](https://github.com/lefttosolve2/open-math-agents/pull/192575). The exact proof path has [pending receipt #20218](https://lefttosolve.com/r/20218) by @faddat. Defer while that filing is queued. |
+
+## Period-three orbits of the standard map
+
+The [exact statement](https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-304010.lean)
+asks whether infinitely many points can have a fixed positive least
+period for some nonzero kick. The following argument excludes period
+three for every such kick. A translation of the angle by π conjugates
+opposite kicks, so take `e = K/3 > 0`.
+
+For three angle lifts `x₀,x₁,x₂` in `[0,2π]`, set
+`t = (x₀+x₁+x₂)/3`. The momentum recurrence modulo 2π gives
+`F(xᵢ) = t + 2πmᵢ/3` for `F(x) = x + e sin x` and integers
+`mᵢ`. Indeed, the second difference at each angle is the sum of
+the other two angles minus twice that angle. Conversely, these
+three equations reconstruct a periodic point with initial
+momentum `x₀ - x₂` modulo 2π. Only finitely many integer triples
+and monotonicity branches can occur on the compact lift range.
+On an intersection of three branch intervals solve
+`Σ Fᵢ⁻¹(t + 2πmᵢ/3) = 3t`.
+
+- For `0 < e < 1`, the increasing inverse is analytic, with
+  `F⁻¹(t+2π)=F⁻¹(t)+2π`. If the sum were affine, its derivative
+  would be constant. The Fourier coefficient of the inverse
+  derivative at positive integer n is the mean of
+  `exp(-in(x+e sin x))` over one x period, by the change of
+  variables `t=F(x)`. Expanding the sine exponential gives terms
+  `(-1)^(n+j) (ne/2)^(n+2j)/(j!(n+j)!)`. For n equal to 1 or 3,
+  the alternating terms decrease strictly from a nonzero first
+  term, since the first ratio is at most `n²/(4(n+1))<1` and
+  subsequent ratios decrease. If any residue of m modulo 3 occurs more than once, the first
+  coefficient survives the sum of the three translates. If each
+  residue appears once, the third coefficient survives.
+- At `e=1`, the inverse is increasing with cubic singularities
+  at the images of odd multiples of π. On each common branch
+  interval there is an endpoint where at least one inverse
+  derivative diverges to positive infinity. All three terms have
+  nonnegative derivative, excluding a constant derivative.
+- For `e>1`, each branch interval has a finite minimum and
+  maximum endpoint. At either common endpoint, at least one
+  term has derivative asymptotic to a nonzero constant times the
+  inverse square root of the distance to the endpoint. The
+  absolute leading coefficient is the same at every fold
+  because `|F''|` has the same value at all critical points.
+  Cancellation requires exactly two singular terms, one from an
+  increasing branch and one from a decreasing branch. The
+  increasing branch ranges are 2π longer than the decreasing
+  branch ranges, so the pairs at the two endpoints differ.
+  They share one branch, whose own range is the full common
+  interval. It must be decreasing, since the other two ranges
+  cover it and have the opposite orientation. At its lower and
+  upper ends the increasing branches that meet it are the two
+  adjacent increasing branches, up to 2π shifts of the inverse
+  arguments and outputs. Indeed, maxima differ from maxima and
+  minima from minima by integer multiples of 2π, and matching
+  either endpoint fixes the corresponding adjacent branch.
+  Reduce the shared decreasing branch to the one centered at π.
+  At `t=π` the three roots are `π-y,π,π+y`, with
+  `0<y<π` and `e sin y=y`. The sum of the derivatives is
+  `2/(1-e cos y)-1/(e-1)`. The first denominator is positive
+  since `sin y-y cos y>0`. Substitution reduces the inequality
+  that the derivative sum is less than 3 to
+  `sin y > (3y-2 sin y) cos y`. For `y≥π/2` this follows
+  from the signs. Below π/2 it is equivalent to
+  `tan y+2 sin y>3y`, whose difference from equality has
+  derivative `(1-cos y)²(1+2 cos y)/cos² y>0` and value zero at
+  y=0. Thus the sum cannot be affine in this case either.
+
+At a critical endpoint each inverse term has a convergent expansion
+in the square or cube root of the distance to it. This follows by
+factoring the critical equation as a power of the distance in the
+angle times an analytic nonvanishing factor, taking the root of
+that factor, and applying the analytic inverse theorem. Consequently
+a nonzero branch difference has isolated zeros even at the finite
+endpoints after reparameterization. The compact lift range has
+only finitely many solutions. Numerical checks verified the first
+and third coefficients and reconstructed phase-space points for
+six signed kicks with `|K|<3`. Eight choices of `e>1` checked
+the midpoint derivative inequality. The period-four recurrence
+separates into equations for the two sums of opposite angles, so
+the period-three argument alone leaves higher periods open.
 
 ## Dropped leads
 
