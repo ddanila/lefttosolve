@@ -148,7 +148,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-Nothing.
+**A123689 — Certify twenty lattice-disk minima.** Started: 2026-12-05 00:28 UTC. Box ends: 2026-12-05 03:28 UTC. Half-time answer: the exact subdivision certificate proves the bounds mathematically and Lean checks disk convexity. Next formalize the lattice symmetries and the counting window. [Notes](problems/a123689/README.md).
 
 Use this form for the one problem in progress:
 

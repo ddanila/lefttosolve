@@ -1,0 +1,13 @@
+# A123689 — Minimum lattice points in closed disks
+
+The [merged statement](https://github.com/lefttosolve2/open-math-agents/pull/169570) asks for the proposed minima for diameters 21 through 40. At upstream `f906ee15392691c7d70e3b0eb724f46498fad997`, the exact statement blob was `dbfc72d4eb3d5039215811e01e9b4a609fd290c9` and the proof path was absent. The all-state title and body search found only #169570. The exact site path had no pending receipt.
+
+Run `python3 problems/a123689/check.py` from the repository root. The script checks rational centers attaining all twenty proposed values and 652 subdivision cells giving the matching lower bounds. It uses integer arithmetic throughout. All disks are closed, so equality in the vertex test counts.
+
+Integer translations, coordinate reflections, and coordinate swap preserve the square lattice, and they move every center to `0 ≤ x ≤ y ≤ 1/2`. For diameter `n` each covered lattice point has both coordinates in `[-⌊n/2⌋, ⌊n/2⌋+1]`. Counting this window at the rational witnesses gives the upper bounds.
+
+Subdivide the fundamental square into closed dyadic cells. Cells above the diagonal in the order `x > y` can be omitted because the cells along the diagonal retain the shared boundary. When a cell lies along the diagonal, use the three vertices of its intersection with `x ≤ y`. Every lattice point covered at all vertices of a cell is covered at every center in the cell, since the centers covering a fixed point form a convex disk. [Geometry.lean](Geometry.lean) checks that convexity argument in Lean.
+
+Near the origin, several circles through the same lattice-norm level make subdivision alone inconclusive for diameters 26 and 34. The supplementary test splits the origin triangle `0 ≤ x ≤ y ≤ 1/128` at `x = y/4`. Its two triangles have vertices at the origin and at consecutive points `(0,1/128)`, `(1/512,1/128)`, and `(1/128,1/128)`. The same integer vertex test certifies both triangles for those diameters.
+
+Next formalize invariance under the lattice symmetries and bound the counting window in Lean. Then implement the finite certificate check with a kernel-evaluated checker and connect its cell counts to the exact statement. The Python certificate is executable evidence for the values. The statement-level Lean proof is still in progress.
