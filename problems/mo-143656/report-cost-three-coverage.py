@@ -16,6 +16,7 @@ def main():
     patterns = [' '.join(line.split()) for line in sys.stdin if line.strip()]
     directory = Path(__file__).resolve().parent
     known = set(json.loads((directory/'cost-three-charges.json').read_text()))
+    known.update(' '.join(line.split()) for line in (directory/'cost-three-small-profiles.txt').read_text().splitlines())
     with gzip.open(directory/'cost-three-branches.json.gz', 'rt', encoding='utf-8') as stream:
         known.update(json.load(stream))
     unique = set(patterns)

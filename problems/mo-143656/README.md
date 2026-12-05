@@ -6743,3 +6743,57 @@ the unbranched certificates and relabeling, 137 of the
 167 cost-three classes are covered, corresponding to
 1,722 of the 2,080 enumeration records. There are 30
 remaining representatives to investigate.
+
+#### Integer splits and exhaustive small profiles
+
+The rational core-count relaxation can admit fractional
+profiles even after every pair-failure disjunction is
+satisfied. The verifier now also supports two-way
+branches on integer multiplicities. At such a node,
+one core type with multiplicity \(x\) is split into
+\(x\le k\) and \(x\ge k+1\). These add the signed
+unit inequalities \(-x\ge-k\) and \(x\ge k+1\).
+Every integral profile follows one of the children,
+and the same exact linear contradiction checks the leaves.
+The `--branch-integral` generator found three certificates
+among the four patterns for which the integer-program
+screen reported infeasibility. Numerical infeasibility
+alone adds no certificate.
+
+The [quarter-obstruction records](cost-three-quarter-obstructions.json)
+give 12 explicit marked multisets that fail the uniform
+quarter test for every pair choice. The
+`--verify-quarter-obstructions` mode checks their counts
+and all of those failures, then checks rational weights
+for a stronger unmarked-port certificate for each.
+These multisets can occur in actual regular completions.
+Add unmarked-only cores until the total core count is
+even and each layer has at least eight unmarked slots.
+The marked-port total in each layer is a multiple of
+four, so the unmarked slots there number \(4q\) for
+some \(q\ge2\). List them by core and label them cyclically
+using \(q\) fresh labels. Each new label gets four ports,
+and two unmarked slots of the same core get distinct
+labels. Thus the uniform obstruction is realizable,
+while the stronger certificate works for every
+completion of the recorded marked profile.
+
+Ten of the 30 outstanding classes had twelve marked
+ports. The [small-profile worklist](cost-three-small-profiles.txt)
+contains their representatives. Running the verifier
+with `--verify-small-port-patterns` on this worklist
+exhausted 297,118 core multisets per pattern. Of the
+2,971,180 multisets, 2,969,651 passed the quarter
+inequalities, 1,478 passed the stronger unmarked-port
+test, and 51 had direct marked reservations. One class
+also has an integer-branch certificate. Counting
+each class once, these results bring coverage to
+149 of 167 cost-three equivalence classes, with
+18 remaining.
+
+For the integer generator, use
+`--generate-non-tight-branches --branch-integral --branch-depth 32 --branch-calls 600`
+on selected representatives. The shared archive now has
+1,652 branch certificates and 13,010 verified leaves.
+The coverage count includes the small-profile worklist
+after its separate exhaustive check.
