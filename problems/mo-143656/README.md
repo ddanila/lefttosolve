@@ -1987,3 +1987,36 @@ label and color, and at most one per incidence across colors. An
 integer solver found a solution for each size, and the selected
 incidences were checked directly against those constraints. This
 finite check leaves the general joint matching question open.
+
+A single reassignment suffices throughout this family. At either
+core whose deleted layer-one edge was replaced by the layer-one
+outside label 0, move its reserved color from layer two to that
+replacement incidence. Both reserved colors allow the replacement,
+since their outside triples start with 1. No reserved matching
+used an outside label, so the new incidence creates no collision.
+The port freed in layer two goes to a reserved label that had no
+eligible third-color incidence in \(Q\), since both of its incidences
+there were reserved. The replacement port itself was forbidden to
+the third color. Thus proper subsets of \(Q\) keep their neighbors,
+and \(Q\) gains the one it lacked. A third matching on \(Q\) can
+use the newly freed port for this core and \(q-1\) old right vertices
+for the rest. In the filler graph, exclude that newly freed label.
+Every residual filler label has degree at most two. The fresh
+labels each have two reserved incidences, the labels used by the
+reserved colors in \(Q\) each have two incidences in \(Q\), and the
+outside labels each have two outside occurrences. The old eligible
+labels of \(Q\) have no filler incidences. The fillers lose at most
+four incidences in total, two to the excluded label and two to the
+third color's layer-three forbidden label. Therefore a filler set of
+size \(s\ge2\) has at least \((4s-4)/2\ge s\) neighbors. A singleton
+loses at most two incidences since its labels are distinct. Hall
+gives a filler matching disjoint from the matching on \(Q\).
+Direct checks verified this repair for \(q=4,8,\ldots,104\).
+
+More generally, suppose the residual graph has maximum Hall
+deficiency one and just one inclusion-minimal deficient core set
+\(S\). Move a reserved color at one core of \(S\) to a label unused
+by that color and forbidden to the third. If the freed label
+lies outside the residual neighborhood of every deficient set,
+this move repairs Hall. Every deficient set contains \(S\) and
+gains the freed neighbor, while no set loses a neighbor.
