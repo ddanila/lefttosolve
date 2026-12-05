@@ -3349,83 +3349,84 @@ one. The exterior matching and the local recoloring
 complete the six-coloring in every saturated
 three-core form.
 
-### The eight-port terminal pattern `(2,1,0)` can be recolored
+### Three cores with eight local forbidden ports can be recolored
 
-In this pattern the three-core set contains all eight
-ports at \(F\). The two cores \(u,v\) incident to the
-degree-two residual forbidden label \(x\) have all
-three forbidden labels. The remaining core \(w\)
-contains the other two. Indeed the three residual
-ports and the five forced reserved ports into \(F\)
-use all eight slots. At \(x\) there are two outside
-occurrences, the fourth triple of color \(\alpha\) and
-one of the reserved colors \(C\). The other forbidden
-labels have just the fourth outside occurrence.
-Colors other than \(\alpha,C\) are available at \(x\).
-Each of \(u,v\) reserves \(C\) at its third nonforbidden
-port, outside the two eligible residual labels \(p,q\).
-Those two extra labels are distinct because both
-originally carry \(C\).
+Suppose a three-core deficient set \(S\) has eight original
+ports into \(F\), regardless of whether \(F\) has eight or
+nine core ports in all. This includes the eight-port
+\((2,1,0)\) pattern. All three residual forbidden ports are
+in \(S\), and the eligible residual graph is complete on
+the three cores and two labels \(p,q\). The forbidden graph
+on \(S\) is complete except for one cell \(w,x\). At \(x\)
+there is one other blocked color \(C\) besides \(\alpha\),
+either from another outside triple or from one reserved
+exterior port. Freeze that exterior port if present.
+There are at most three frozen exterior ports in total
+when the reservations at \(p,q\) are also frozen.
 
-Use the exterior-only search to make an extra label
-available to \(\alpha\). The search and exterior coloring
-apply here as well: all forbidden residual ports are
-in the three-core set, and \(p,q\) have no exterior
-residual incidences. Freeze all first-three reservations
-at the three cores during that process. Thus the original
-extra \(C\) port of either \(u\) or \(v\) can still use
-\(C\) against the new exterior coloring.
+The exterior-only search still works with these frozen
+ports: the only change in its count is to include the
+possible frozen port at \(x\) alongside those at \(p,q\).
+All exterior cores have residual degree three, and
+\(p,q\) have no exterior residual incidences. Thus the
+search can make any chosen extra label outside
+\(F\cup\{p,q\}\) available to \(\alpha\), and the exterior
+can be colored as above.
 
-Choose the local \(\alpha\) matching to use an extra
-label and both \(p,q\), preferring to give \(\alpha\) an
-extra port at \(w\) if one is available there. Otherwise
-use an extra at one of \(u,v\). Precolor the original
-extra \(C\) port at the other core, or at either of
-\(u,v\) if \(w\) uses an extra. Both \(\alpha\) and this
-\(C\) port can therefore be kept. We next color the
-rest of the nonforbidden ports.
+At most two reserved incidences of color \(C\) lie in
+\(S\) at labels of \(F\), because \(C\) is blocked at
+\(x\). So at least one core has an original \(C\)
+reservation on an extra nonforbidden port. Retain one
+such reservation, at a label \(r\). Choose a different
+core and use the exterior search to free one of its
+extra labels for \(\alpha\). This is compatible with
+retaining \(C\), since the search keeps all reservations
+at \(S\) fixed and the exterior residual colors do not
+include \(C\). Choose the local \(\alpha\) matching to use
+an extra and both \(p,q\), keeping the retained \(C\) port.
+If the core \(w\) has an eligible extra other than the
+retained port, prefer using \(\alpha\) there.
 
-A local degree-one label can have a list of only
-two colors after excluding \(\alpha\) if it allowed
-\(\alpha\) originally. Call such an edge weak. At
-most one weak extra remains at \(w\), because if both
-of its extras qualified then the choice of matching
-used one for \(\alpha\). Each of \(u,v\) had only
-one extra to begin with. Precolor the remaining weak
-extras. Also precolor any remaining edge at the
-extra label where \(C\) was fixed. Such an edge
-can only be at \(w\), since the extra labels of
-\(u,v\) were distinct. Its list after excluding
-\(C,\alpha\) has size at least two by its original
-local degree two. If \(w\) has both kinds of
-precoloring, choose the colors distinct, possible
-from two lists of size at least two. All these
-precolored labels have no remaining edges.
+A local degree-one label can have a list of only two
+colors after excluding \(\alpha\) if it allowed
+\(\alpha\) originally. Call such an edge weak. There is
+at most one uncolored weak edge per core. The full
+forbidden rows have just one extra nonforbidden port.
+If both extras at \(w\) qualified and neither were the
+retained port, the \(\alpha\) matching would use one of
+them. After precoloring \(\alpha\) and the retained
+\(C\) port, precolor the remaining edges at label \(r\).
+If \(r\) has local degree \(d\ge2\), their lists have at
+least \(d\) colors after excluding \(\alpha,C\), enough
+to give them distinct colors. Next precolor the weak
+edges. Their lists have at least two colors and they
+must avoid at most the single non-\(\alpha\) color
+already precolored at their core. Their degree-one
+labels are distinct and have no other local edges.
 
-For the remaining edges, the lists satisfy the
-endpoint degree bound of the
+For the remaining edges use the
 [Borodin–Kostochka–Woodall bipartite list-edge-coloring theorem](https://kostochk.web.illinois.edu/docs/old/jctb97bw.pdf).
-Indeed \(p,q\) had local degree three and initially
-at least four colors other than \(\alpha\), and have
-remaining degree two because both received
-\(\alpha\). At most two precolored non-\(\alpha\)
-edges at a core reduce such a list, each also
-reducing the remaining core degree. An extra
-that remains has at least three colors other
-than \(\alpha\) before the precoloring, since its
-local degree is at least two or it is not weak.
-Its remaining right degree is at most two and
-its core has at most one precoloring if an extra
-remains there. Its list therefore also meets the
-endpoint degree bound. Apply the theorem to
-color the remaining nonforbidden ports.
+At \(p,q\) each list had at least four colors other
+than \(\alpha\), and the right degree is now two.
+At most two non-\(\alpha\) precolorings at the core
+reduce such a list, each also reducing the remaining
+core degree, originally at most three after assigning
+\(\alpha\). Any other label with remaining edges is
+outside the precolored labels, has right degree at
+most two, and offered at least three colors other
+than \(\alpha\) before the precoloring. Its core has
+at most one precoloring if an extra still remains,
+since any two precolorings must have occupied both
+extras at \(w\). Thus these lists also meet the maximum
+of the endpoint degrees. The theorem completes the
+nonforbidden ports.
 
 It remains to color the forbidden ports with
 the unused colors at each core. The row sizes
 are three, three and two. The missing cell is
 at \(w,x\), and \(C\) is the only non-\(\alpha\)
 color blocked at \(x\). At most two rows require
-\(C\), since one of the full rows already uses
+\(C\), since at least one row already uses
 \(C\) on a nonforbidden port.
 
 If \(w\) does not require \(C\), append a dummy
@@ -3448,4 +3449,4 @@ starting with column color \(a\), contradicting
 bipartite parity. Thus the exchange frees column
 \(a\) at \(C\) without moving the dummy. Again
 permute columns to put the dummy at \(x\) and
-delete it. This completes the eight-port form.
+delete it. This completes the coloring when eight forbidden ports lie in the three-core set.
