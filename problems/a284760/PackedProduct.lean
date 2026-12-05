@@ -101,4 +101,49 @@ theorem packed_modular_product_coeff (q n m base k : ℕ) [NeZero q]
   change cast ((p * r).coeff k) = _
   rw [← coeff_map, Polynomial.map_mul, hmap a, hmap b]
 
+/-- Record the positions of digits that are zero modulo q, consuming one digit
+at a time from the little-endian packed integer. -/
+def zeroDigitRows (q base : ℕ) : ℕ → ℕ → ℕ → List ℕ
+  | 0, _, _ => []
+  | count + 1, start, packed =>
+    let tail := zeroDigitRows q base count (start + 1) (packed / base)
+    if packed % base % q == 0 then start :: tail else tail
+
+theorem mem_zeroDigitRows_iff (q base count start packed j : ℕ) :
+    j ∈ zeroDigitRows q base count start packed ↔
+      start ≤ j ∧ j < start + count ∧ packed / base ^ (j - start) % base % q = 0 := by
+  induction count generalizing start packed with
+  | zero => simp [zeroDigitRows]; omega
+  | succ count ih =>
+    have htail :
+        j ∈ zeroDigitRows q base count (start + 1) (packed / base) ↔
+          start < j ∧ j < start + (count + 1) ∧
+            packed / base ^ (j - start) % base % q = 0 := by
+      rw [ih]
+      by_cases hj : start < j
+      · rw [Nat.div_div_eq_div_mul, ← pow_succ',
+          show j - (start + 1) + 1 = j - start by omega]
+        omega
+      · have : ¬ start + 1 ≤ j := by omega
+        simp [hj, this]
+    by_cases hj : j = start
+    · subst j
+      simp only [zeroDigitRows]
+      split <;> simp_all [Nat.div_one]
+    · simp only [zeroDigitRows]
+      split <;> simp only [List.mem_cons, hj, false_or, htail] <;> omega
+
+/-- Split a scan into independently checkable blocks. -/
+theorem zeroDigitRows_add (q base n m start packed : ℕ) :
+    zeroDigitRows q base (n + m) start packed =
+      zeroDigitRows q base n start packed ++
+        zeroDigitRows q base m (start + n) (packed / base ^ n) := by
+  induction n generalizing start packed with
+  | zero => simp [zeroDigitRows]
+  | succ n ih =>
+    rw [show n + 1 + m = n + m + 1 by omega]
+    simp only [zeroDigitRows, ih, Nat.div_div_eq_div_mul, ← pow_succ',
+      show start + 1 + n = start + (n + 1) by omega]
+    split <;> rfl
+
 end OMA.A284760

@@ -5,18 +5,24 @@ namespace OMA.A284760
 
 open Finset Polynomial
 
-/-- Return the row indices that pass the prime square filter. -/
-def primeSquareRows (p m g : ℕ) (hg : g.Coprime (p ^ 2)) : List ℕ :=
+def primeSquareBase (p m : ℕ) : ℕ := (2 * m) * (p ^ 2 - 1) ^ 2 + 1
+
+/-- Pack the coefficients beginning at the first square-test row. -/
+def primeSquarePacked (p m g : ℕ) (hg : g.Coprime (p ^ 2)) : ℕ :=
   let q := p ^ 2
-  let base := (2 * m) * (q - 1) ^ 2 + 1
-  let u := ZMod.unitOfCoprime g hg ^ (2 * p)
+  let base := primeSquareBase p m
+  let u := npowBinRec (2 * p) (ZMod.unitOfCoprime g hg)
   let r := 3 * (p - 1)
   let w : ℕ → ZMod q := fun i =>
-    let x := ((g : ZMod p) ^ i).val
-    (x : ZMod q) ^ r + ((p - x : ℕ) : ZMod q) ^ r
+    let x := (npowBinRec i (g : ZMod p)).val
+    npowBinRec r (x : ZMod q) + npowBinRec r ((p - x : ℕ) : ZMod q)
   let product := packCoefficients q m base (chirpLeft u m w) *
     packCoefficients q (2 * m - 1) base (chirpRight u m)
-  (List.range m).filter fun j => product / base ^ (m - 1 + j) % base % q == 0
+  product / npowBinRec (m - 1) base
+
+/-- Return the row indices that pass the prime square filter. -/
+def primeSquareRows (p m g : ℕ) (hg : g.Coprime (p ^ 2)) : List ℕ :=
+  zeroDigitRows (p ^ 2) (primeSquareBase p m) m 0 (primeSquarePacked p m g hg)
 
 /-- The executable shortlist agrees with the full moment modulo p². -/
 theorem mem_primeSquareRows_iff (p m j g : ℕ) [Fact p.Prime] (hj : j < m)
@@ -36,7 +42,8 @@ theorem mem_primeSquareRows_iff (p m j g : ℕ) [Fact p.Prime] (hj : j < m)
   have hc := prime_chirp_coeff_eq_zero p m j r g hj hg x hcard hx hinj hgen
   dsimp only at hc
   rw [← chirp_left_polynomial u m w] at hc
-  simp only [primeSquareRows, List.mem_filter, List.mem_range, hj, true_and, beq_iff_eq]
+  simp only [primeSquareRows, primeSquarePacked, npowBinRec_eq_pow, mem_zeroDigitRows_iff, Nat.zero_le, Nat.zero_add, hj,
+    true_and, Nat.sub_zero, Nat.div_div_eq_div_mul, ← pow_add]
   change ((packCoefficients q m base (chirpLeft u m w) *
       packCoefficients q (2 * m - 1) base (chirpRight u m) / base ^ (m - 1 + j) % base) % q = 0) ↔ _
   rw [← Nat.dvd_iff_mod_eq_zero, ← ZMod.natCast_eq_zero_iff,
