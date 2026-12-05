@@ -2242,3 +2242,46 @@ must be blocked at both eligible targets. Their two degree
 slots can block only one color this way, so all good
 incidences have the same color. The two endpoints for each
 core's reserved ports remain to be assigned.
+
+### Three specified outside vertices can always be reserved
+
+Among all pairs of disjoint covering matchings for the first
+two specified triples, minimize the third matching's deficiency.
+Among the minimizing pairs, maximize the number of their
+reserved incidences into the third triple's forbidden set \(F\).
+Such pairs exist by the two-matching theorem. A deficiency of
+two is impossible by the reassignment proved above.
+
+Suppose the minimum is one. The one-port repairs and slot
+bounds above leave only the two- and three-core cases, with
+exactly two residual incidences at each label of \(F\) in
+the minimal deficient set. At each of the three labels, the
+two residual incidences and the third outside occurrence
+leave at most one degree slot. There are therefore at most
+three reserved incidences into \(F\) in the entire graph.
+Also, at each label at least one of the first two colors
+allows that label and has no incidence already reserved
+there. Blocking a color requires either its distinct outside
+occurrence or an already reserved incidence of that color,
+and there is only one slot for both kinds of blockage.
+
+For each label choose such an allowed and unused color.
+At each of the two residual neighbors of the label in the
+deficient set, that color's old reserved port must already
+meet \(F\). Otherwise the color could move to the label:
+this would free an eligible incidence for the third color
+and delete none of its eligible incidences. The new pair
+would either improve deficiency or keep it and increase
+the number of reserved incidences into \(F\), contradicting
+the choice of pair.
+
+If both colors are chosen, they require at least two
+reserved incidences each into \(F\), exceeding the total
+of three. Thus the same color is chosen at all three labels.
+It occupies at least two of the three spare slots by the
+previous paragraph. At either of those occupied labels the
+other color must be allowed and unused, since the one spare
+slot is already taken by the first color. Applying the same
+argument to that other color requires two further reserved
+incidences into \(F\), again exceeding three. This rules
+out deficiency one and proves the three-matching theorem.
