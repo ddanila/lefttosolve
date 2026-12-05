@@ -525,21 +525,20 @@ private theorem rangeMoment_blocks_cubic {R : Type*} [CommRing R] (q t k : ℕ)
   simp only [hterm, sum_add_distrib, ← mul_sum, ← sum_mul, pow_one, sum_const,
     card_range, nsmul_eq_mul]
 
-/-- The nonexceptional lower moment makes the lift of an even moment
-accurate to two extra p-adic digits. -/
-theorem rangeMoment_primePow_step_sharp (p a k : ℕ) [Fact p.Prime]
-    (hp : 5 ≤ p) (hk : 4 ≤ k) (he : Even k) (hexp : ¬ p - 1 ∣ k - 2) :
-    (p : ℤ) ^ (a + 4) ∣
+private theorem rangeMoment_primePow_step_sharp_to (p a k m : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hk : 4 ≤ k) (he : Even k) (hexp : ¬ p - 1 ∣ k - 2)
+    (h4 : m ≤ (a + 1) * 4) (h3bound : m ≤ (a + 1) * 3 + 1) :
+    (p : ℤ) ^ m ∣
       rangeMoment ℤ (p ^ (a + 2)) k - (p : ℤ) * rangeMoment ℤ (p ^ (a + 1)) k := by
   let q := p ^ (a + 1)
-  let R := ZMod (p ^ (a + 4))
+  let R := ZMod (p ^ m)
   have hqprod : q * p = p ^ (a + 2) := (pow_succ p (a + 1)).symm
   have hq : 0 < q := pow_pos (by omega) _
   have hqodd : Odd q := ((Fact.out : p.Prime).odd_of_ne_two (by omega)).pow
   have hq4 : (q : R) ^ 4 = 0 := by
-    change (↑(p ^ (a + 1)) : ZMod (p ^ (a + 4))) ^ 4 = 0
+    change (↑(p ^ (a + 1)) : ZMod (p ^ m)) ^ 4 = 0
     rw [← Nat.cast_pow, ZMod.natCast_eq_zero_iff, ← pow_mul]
-    exact pow_dvd_pow p (by omega)
+    exact pow_dvd_pow p h4
   have hlower : (q : ℤ) ∣ rangeMoment ℤ q (k - 2) := by
     simpa only [q, Nat.cast_pow] using
       primePow_dvd_rangeMoment p a (k - 2) (by omega) (by omega) hexp
@@ -553,9 +552,9 @@ theorem rangeMoment_primePow_step_sharp (p a k : ℕ) [Fact p.Prime]
     prime_dvd_rangeMoment p i hi.ne' (fun h => by
       have hh := Nat.le_of_dvd hi h
       omega)
-  have hn : (↑(p ^ (a + 4)) : ℤ) ∣ (p : ℤ) * (q : ℤ) ^ 3 := by
+  have hn : (↑(p ^ m) : ℤ) ∣ (p : ℤ) * (q : ℤ) ^ 3 := by
     simp only [q, Nat.cast_pow, ← pow_mul, ← pow_succ']
-    exact pow_dvd_pow (p : ℤ) (by omega)
+    exact pow_dvd_pow (p : ℤ) h3bound
   have vanish (x : ℤ) (hx : (p : ℤ) * (q : ℤ) ^ 3 ∣ x) : Int.castRingHom R x = 0 :=
     (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr (hn.trans hx)
   have h1 := vanish ((k : ℤ) * (q : ℤ) * rangeMoment ℤ p 1 * rangeMoment ℤ q (k - 1)) (by
@@ -585,6 +584,14 @@ theorem rangeMoment_primePow_step_sharp (p a k : ℕ) [Fact p.Prime]
   change Int.castRingHom R _ = 0
   simp only [map_sub, map_mul, map_rangeMoment, map_natCast, sub_eq_zero]
   exact hstep
+
+/-- The nonexceptional lower moment makes the lift of an even moment
+accurate to two extra p-adic digits. -/
+theorem rangeMoment_primePow_step_sharp (p a k : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hk : 4 ≤ k) (he : Even k) (hexp : ¬ p - 1 ∣ k - 2) :
+    (p : ℤ) ^ (a + 4) ∣
+      rangeMoment ℤ (p ^ (a + 2)) k - (p : ℤ) * rangeMoment ℤ (p ^ (a + 1)) k :=
+  rangeMoment_primePow_step_sharp_to p a k (a + 4) hp hk he hexp (by omega) (by omega)
 
 theorem rangeMoment_primePow_congr_sharp (p a k : ℕ) [Fact p.Prime]
     (hp : 5 ≤ p) (hk : 4 ≤ k) (he : Even k) (hexp : ¬ p - 1 ∣ k - 2) :
@@ -800,6 +807,21 @@ private theorem odd_moment_scaled_at_prime_fifth (p k : ℕ) [Fact p.Prime]
   unfold powerSum
   dsimp [c] at hh
   linear_combination hh - (k.choose 2 : R) * hs
+
+/-- Above the squared prime block, the nonexceptional lift preserves its
+normalized residue modulo p⁵. -/
+theorem rangeMoment_primePow_congr_from_square (p a k : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hk : 4 ≤ k) (he : Even k) (hexp : ¬ p - 1 ∣ k - 2) :
+    (p : ℤ) ^ (a + 5) ∣
+      rangeMoment ℤ (p ^ (a + 2)) k - (p : ℤ) ^ a * rangeMoment ℤ (p ^ 2) k := by
+  induction a with
+  | zero => simp
+  | succ a ih =>
+    have hstep := rangeMoment_primePow_step_sharp_to p (a + 1) k (a + 6) hp hk he hexp
+      (by omega) (by omega)
+    have hmul := mul_dvd_mul_left (p : ℤ) ih
+    rw [← pow_succ'] at hmul
+    convert dvd_add hstep hmul using 1 <;> first | rfl | rw [pow_succ']; ring
 
 /-- The first correction beyond the prime-cube obstruction at a
 squared prime factor, expressed modulo p⁵. -/
@@ -2224,11 +2246,11 @@ theorem square_prime_moment_mod_fifth_at_residue (p k : ℕ) [Fact p.Prime]
   change (6 : ZMod (p ^ 5)) * rangeMoment (ZMod (p ^ 5)) (p ^ 2) (r + k / m * m) = _ at hh
   rwa [hmk] at hh
 
-/-- A nonzero fifth-power residue excludes an exact squared prime factor
-with the same exponent class. -/
-theorem not_quartic_zero_of_square_prime_fifth_residue (n p t : ℕ) [Fact p.Prime]
+/-- A nonzero fifth-power residue excludes every exact prime-power factor
+of exponent at least two with the same exponent class. -/
+theorem not_quartic_zero_of_prime_power_fifth_residue (n p a t : ℕ) [Fact p.Prime]
     (hn : 7 ≤ n) (ho : Odd n) (hp : 7 ≤ p) (ht : 0 < t)
-    (hfactor : n = p ^ 2 * t) (htp : t.Coprime p)
+    (hfactor : n = p ^ (a + 2) * t) (htp : t.Coprime p)
     (hmin : 6 ≤ (n - 3) % (p ^ 2 * (p - 1)))
     (he : Even ((n - 3) % (p ^ 2 * (p - 1))))
     (hres : (6 : ZMod (p ^ 5)) *
@@ -2236,7 +2258,7 @@ theorem not_quartic_zero_of_square_prime_fifth_residue (n p t : ℕ) [Fact p.Pri
     ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
   intro hd
   have hp' : p.Prime := Fact.out
-  have hpn : p ∣ n := hfactor ▸ dvd_mul_of_dvd_left (dvd_pow_self p (by decide : (2 : ℕ) ≠ 0)) t
+  have hpn : p ∣ n := hfactor ▸ dvd_mul_of_dvd_left (dvd_pow_self p (by omega : a + 2 ≠ 0)) t
   have hcube := ((prime_obstructions_of_quartic_zero n (by omega) ho hd).2 p hp' hpn).2
   have hs := (pow_dvd_pow (p : ℤ) (by decide : 2 ≤ 3)).trans hcube
   have hkp : ¬ p ∣ n - 3 := by
@@ -2253,17 +2275,60 @@ theorem not_quartic_zero_of_square_prime_fifth_residue (n p t : ℕ) [Fact p.Pri
     change Int.castRingHom (ZMod p) (rangeMoment ℤ p (n - 3)) = 0 at hz
     rw [map_rangeMoment, rangeMoment_prime p (n - 3) (by omega), if_pos h, neg_eq_zero] at hz
     exact one_ne_zero hz
-  have hx := primePower_cube_dvd_of_quartic_zero n p 1 t hn ho (by omega) ht hfactor htp hd
+  have hlower := lower_nonexceptional_of_prime_square n p hn (by omega) hpn hs
+  have heven : Even (n - 3) := by
+    obtain ⟨j, hj⟩ := ho
+    exact ⟨j - 1, by omega⟩
+  have hx := primePower_cube_dvd_of_quartic_zero n p (a + 1) t hn ho (by omega) ht hfactor htp hd
   rw [← pow_mul] at hx
-  have h5 := (pow_dvd_pow (p : ℤ) (by decide : 5 ≤ (1 + 1) * 3)).trans hx
-  rw [← Nat.cast_pow] at h5
-  have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ (p ^ 5)).mpr h5
+  have hbig := (pow_dvd_pow (p : ℤ) (by omega : a + 5 ≤ (a + 1 + 1) * 3)).trans hx
+  have hlift := rangeMoment_primePow_congr_from_square p a (n - 3) (by omega) (by omega) heven
+    (by rwa [show n - 3 - 2 = n - 5 by omega])
+  have hm := dvd_sub hbig hlift
+  change (p : ℤ) ^ (a + 5) ∣ rangeMoment ℤ (p ^ (a + 2)) (n - 3) -
+    (rangeMoment ℤ (p ^ (a + 2)) (n - 3) - (p : ℤ) ^ a * rangeMoment ℤ (p ^ 2) (n - 3)) at hm
+  rw [sub_sub_cancel, pow_add,
+    mul_dvd_mul_iff_left (pow_ne_zero _ (by exact_mod_cast hp'.ne_zero : (p : ℤ) ≠ 0))] at hm
+  rw [← Nat.cast_pow] at hm
+  have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ (p ^ 5)).mpr hm
   change Int.castRingHom (ZMod (p ^ 5)) (rangeMoment ℤ (p ^ 2) (n - 3)) = 0 at hz
   rw [map_rangeMoment] at hz
   have hshift := square_prime_moment_mod_fifth_at_residue p (n - 3) hp hmin he hkp hdiv hs
   dsimp only at hshift
   rw [hz, mul_zero] at hshift
   exact hres hshift.symm
+
+/-- The nonzero fifth-power correction excludes any input divisible
+by the square of the prime, even if its exact valuation is larger. -/
+theorem not_quartic_zero_of_prime_square_dvd_fifth_residue (n p : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hp : 7 ≤ p) (hpn : p ^ 2 ∣ n)
+    (hmin : 6 ≤ (n - 3) % (p ^ 2 * (p - 1)))
+    (he : Even ((n - 3) % (p ^ 2 * (p - 1))))
+    (hres : (6 : ZMod (p ^ 5)) *
+      rangeMoment (ZMod (p ^ 5)) (p ^ 2) ((n - 3) % (p ^ 2 * (p - 1))) ≠ 0) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  obtain ⟨a, t, hfactor, ht, htp⟩ :=
+    exact_prime_factor_exists n p (by omega) ((dvd_pow_self p (by decide : (2 : ℕ) ≠ 0)).trans hpn)
+  cases a with
+  | zero =>
+    have hnt : n = p * t := by simpa using hfactor
+    rw [hnt, pow_two] at hpn
+    have hp' : Nat.Prime p := Fact.out
+    have hd := Nat.dvd_of_mul_dvd_mul_left hp'.pos hpn
+    exact False.elim ((hp'.coprime_iff_not_dvd.mp htp.symm) hd)
+  | succ a =>
+    exact not_quartic_zero_of_prime_power_fifth_residue n p a t hn ho hp ht hfactor htp hmin he hres
+
+/-- The fifth-power correction also applies when the prime's exact valuation is two. -/
+theorem not_quartic_zero_of_square_prime_fifth_residue (n p t : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hp : 7 ≤ p) (ht : 0 < t)
+    (hfactor : n = p ^ 2 * t) (htp : t.Coprime p)
+    (hmin : 6 ≤ (n - 3) % (p ^ 2 * (p - 1)))
+    (he : Even ((n - 3) % (p ^ 2 * (p - 1))))
+    (hres : (6 : ZMod (p ^ 5)) *
+      rangeMoment (ZMod (p ^ 5)) (p ^ 2) ((n - 3) % (p ^ 2 * (p - 1))) ≠ 0) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) :=
+  not_quartic_zero_of_prime_power_fifth_residue n p 0 t hn ho hp ht hfactor htp hmin he hres
 
 /-- A common period for the reduced prime-cube tests on a chosen set of primes. -/
 def primeCubePeriod (primes : Finset ℕ) : ℕ :=

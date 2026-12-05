@@ -35,15 +35,14 @@ private theorem repeated_6263_residue_nonzero :
   rw [he]
   decide +kernel
 
-/-- An exact squared factor of 6263 cannot pass the quartic test in its
+/-- An input divisible by 6263² cannot pass the quartic test in the
 numerically surviving prime-cube class. -/
-theorem not_quartic_zero_of_exact_6263_square_in_class (n t : ℕ)
-    (hn : 7 ≤ n) (ho : Odd n) (ht : 0 < t)
-    (hfactor : n = 6263 ^ 2 * t) (htp : t.Coprime 6263) (hclass : n ≡ 3289 [MOD 6262]) :
+theorem not_quartic_zero_of_6263_square_dvd_in_class (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hfactor : 6263 ^ 2 ∣ n) (hclass : n ≡ 3289 [MOD 6262]) :
     ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
   let : Fact (Nat.Prime 6263) := ⟨by norm_num⟩
   have hleft : n ≡ 129011580841 [MOD 6263 ^ 2] := by
-    exact (Nat.modEq_zero_iff_dvd.mpr ⟨t, hfactor⟩).trans (by decide : 129011580841 ≡ 0 [MOD 6263 ^ 2]).symm
+    exact (Nat.modEq_zero_iff_dvd.mpr hfactor).trans (by decide : 129011580841 ≡ 0 [MOD 6263 ^ 2]).symm
   have hright : n ≡ 129011580841 [MOD 6262] := hclass.trans (by decide)
   have hall := (Nat.modEq_and_modEq_iff_modEq_mul (by decide : (6263 ^ 2).Coprime 6262)).mp
     ⟨hleft, hright⟩
@@ -51,7 +50,7 @@ theorem not_quartic_zero_of_exact_6263_square_in_class (n t : ℕ)
   have hres : (n - 3) % (6263 ^ 2 * (6263 - 1)) = 129011580838 := by
     change (n - 3) % (6263 ^ 2 * 6262) = 129011580838 % (6263 ^ 2 * 6262) at hsub
     simpa only [Nat.mod_eq_of_lt (by decide : 129011580838 < 6263 ^ 2 * 6262)] using hsub
-  apply not_quartic_zero_of_square_prime_fifth_residue n 6263 t hn ho (by decide) ht hfactor htp
+  apply not_quartic_zero_of_prime_square_dvd_fifth_residue n 6263 hn ho (by decide) hfactor
   · rw [hres]; decide
   · rw [hres]; decide
   · rw [hres]; exact repeated_6263_residue_nonzero

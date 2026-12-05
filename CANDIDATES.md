@@ -289,9 +289,12 @@ the prime square test passes, and it verifies the reduction to the
 least representative. The two modular sums at the 6263 representative
 were evaluated by the Lean kernel in
 [Squared6263.lean](problems/a284760/Squared6263.lean). It checks that
-quartic divisibility is impossible when 6263² exactly divides n and
-n ≡ 3289 mod 6262. Its axiom audit passes with only the three standard
-axioms. Compile QuarticPairing.lean to QuarticPairing.olean on
+quartic divisibility is impossible when 6263² divides n and
+n ≡ 3289 mod 6262, at any exact valuation of 6263. The normalized
+moment at each higher prime power agrees with the squared-block
+moment modulo p⁵ in the nonexceptional lower-exponent class. Direct
+modular sums reproduced that lift in 74 cases. Its axiom audit passes
+with only the three standard axioms. Compile QuarticPairing.lean to QuarticPairing.olean on
 LEAN_PATH before checking the separate certificate file.
 
 For a faster check of all exponent classes at a fixed p, take a primitive
