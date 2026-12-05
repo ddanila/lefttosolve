@@ -238,6 +238,12 @@ prerequisites, run `generate_modular_sum.py 47320086113 68720 3617 OUTPUT`
 and `generate_modular_sum.py 84413868595363 921204 43867 OUTPUT`, compiling
 the printed modules in order.
 
+At index 24, the numerator 236,364,091 factors as 103·2,294,797.
+The prime screen already excludes 103. Direct modular summation at
+2,294,797 gave 6,982,234,076,896,944,965 modulo its cube for the
+required exponent 61,959,516. The residue at this larger prime has yet
+to be certified in Lean.
+
 The checked carry identity transports square divisibility in both
 directions when the two exponents are nonzero modulo the prime.
 At the larger prime q it identifies the square tests for p*q−3 and
