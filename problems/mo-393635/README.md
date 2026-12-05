@@ -129,6 +129,8 @@ removed by chart gluing. The omitted label stays absent throughout.
 The aggregation map to the ordinary boundary simplex now checks on all
 realization charts. It is continuous by adjunction and surjective by
 enumerating the nonzero support in increasing order. That enumeration
-omits any coordinate that vanishes on the target point. The next step
-is to show the section is continuous by gluing its restrictions to the
-finitely many closed coordinate faces.
+omits any coordinate that vanishes on the target point. The increasing representatives now give a checked continuous section.
+Two increasing charts with the same aggregate weights agree after removing
+zero weights. Continuity follows from the finite cover by increasing
+charts, since on each compact chart the section is the realized chart map.
+The remaining comparison is the concatenation homotopy.

@@ -103,4 +103,133 @@ theorem boundaryRealizationMap_surjective (n : ℕ) :
   let a : (vertexSimplicialSet n).obj (Opposite.op (SimplexCategory.mk m)) := ⟨f, h⟩
   exact ⟨realizedChart a (ULift.up w), (boundaryRealizationMap_chart a w).trans he⟩
 
+noncomputable def vertexChartPoint {m n : ℕ} (a : VertexTuple m n)
+    (w : stdSimplex ℝ (Fin (m + 1))) : SSet.toTop.obj (vertexSimplicialSet n) :=
+  realizedChart (m := Opposite.op (SimplexCategory.mk m)) (S := vertexSimplicialSet n) a (ULift.up w)
+
+theorem vertexChartPoint_comp {l m n : ℕ} (f : Fin (l + 1) →o Fin (m + 1))
+    (a : VertexTuple m n) (w : stdSimplex ℝ (Fin (l + 1))) :
+    vertexChartPoint (VertexTuple.pullback f a) w = vertexChartPoint a (stdSimplex.map f w) :=
+  realizedChart_comp (S := vertexSimplicialSet n) (SimplexCategory.mkHom f) a (ULift.up w)
+
+theorem vertexChartPoint_reduce {m : ℕ}
+    (w : stdSimplex ℝ (Fin (m + 1))) :
+    ∃ (l : ℕ) (f : Fin (l + 1) →o Fin (m + 1)) (v : stdSimplex ℝ (Fin (l + 1))),
+      (∀ i, v i ≠ 0) ∧ stdSimplex.map f v = w := by
+  let x : ChainSimplex (Fin (m + 1)) := ⟨w, fun i j _ _ => le_total i j⟩
+  obtain ⟨l, f, v, _, hv, he⟩ := exists_chainChart x
+  exact ⟨l, f, v, hv, congrArg Subtype.val he⟩
+
+theorem vertexChartPoint_eq_of_weights {m l n : ℕ}
+    (a : VertexTuple m n) (b : VertexTuple l n)
+    (w : stdSimplex ℝ (Fin (m + 1))) (v : stdSimplex ℝ (Fin (l + 1)))
+    (ha : Monotone a.val) (hbM : Monotone b.val) (hb : Function.Injective b.val)
+    (hw : ∀ i, w i ≠ 0) (he : boundaryChart a w = boundaryChart b v) :
+    vertexChartPoint a w = vertexChartPoint b v := by
+  classical
+  have hmap : stdSimplex.map a.val w = stdSimplex.map b.val v := congrArg Subtype.val he
+  have hfactor (i : Fin (m + 1)) : ∃ j, b.val j = a.val i := by
+    have h := stdSimplex_map_nonzero_at a.val w (hw i)
+    rw [hmap] at h
+    obtain ⟨j, hj, _⟩ := stdSimplex_map_nonzero b.val v h
+    exact ⟨j, hj⟩
+  choose q hq using hfactor
+  let f : Fin (m + 1) →o Fin (l + 1) := ⟨q, by
+    intro i j hij
+    by_contra hn
+    have hlt : q j < q i := lt_of_not_ge hn
+    have hle : b.val (q j) ≤ b.val (q i) := hbM hlt.le
+    have har : b.val (q i) ≤ b.val (q j) := by
+      rw [hq, hq]
+      exact ha hij
+    exact hlt.ne (hb (le_antisymm hle har))⟩
+  have hbf : b.val ∘ f = a.val := funext hq
+  have hpush : stdSimplex.map f w = v := by
+    have hs : stdSimplex.map b.val (stdSimplex.map f w) = stdSimplex.map b.val v := by
+      rw [stdSimplex.map_comp_apply, hbf, hmap]
+    let r := Function.invFun b.val
+    have hr : r ∘ b.val = id := funext (Function.leftInverse_invFun hb)
+    have hback (z : stdSimplex ℝ (Fin (l + 1))) :
+        stdSimplex.map r (stdSimplex.map b.val z) = z := by
+      rw [stdSimplex.map_comp_apply, hr, stdSimplex.map_id_apply]
+    have h := congrArg (stdSimplex.map r) hs
+    simpa only [hback] using h
+  have hae : VertexTuple.pullback f b = a := Subtype.ext hbf
+  rw [← hae, vertexChartPoint_comp, hpush]
+
+theorem exists_increasing_boundaryRepresentative {n : ℕ} (x : SimplexBoundary n) :
+    ∃ z : SSet.toTop.obj (vertexSimplicialSet n),
+      ∃ (m : ℕ) (b : VertexTuple m n) (v : stdSimplex ℝ (Fin (m + 1))),
+        Monotone b.val ∧ Function.Injective b.val ∧ boundaryChart b v = x ∧ vertexChartPoint b v = z := by
+  obtain ⟨m, f, h, v, hf, _, he⟩ := exists_increasing_boundaryChart x
+  exact ⟨vertexChartPoint ⟨f, h⟩ v, m, ⟨f, h⟩, v, f.monotone, hf, he, rfl⟩
+
+noncomputable def boundarySection {n : ℕ} (x : SimplexBoundary n) :
+    SSet.toTop.obj (vertexSimplicialSet n) :=
+  Classical.choose (exists_increasing_boundaryRepresentative x)
+
+theorem boundarySection_chart {m n : ℕ} (a : VertexTuple m n)
+    (w : stdSimplex ℝ (Fin (m + 1))) (ha : Monotone a.val) :
+    boundarySection (boundaryChart a w) = vertexChartPoint a w := by
+  obtain ⟨l, b, v, hbM, hb, hv, he⟩ :=
+    Classical.choose_spec (exists_increasing_boundaryRepresentative (boundaryChart a w))
+  change vertexChartPoint b v = boundarySection (boundaryChart a w) at he
+  rw [← he]
+  obtain ⟨k, f, u, hu, hw⟩ := vertexChartPoint_reduce w
+  have hh : boundaryChart (VertexTuple.pullback f a) u = boundaryChart b v := by
+    rw [boundaryChart_natural, hw, hv]
+  have h := vertexChartPoint_eq_of_weights (VertexTuple.pullback f a) b u v
+    (ha.comp f.monotone) hbM hb hu hh
+  rw [vertexChartPoint_comp, hw] at h
+  exact h.symm
+
+theorem boundarySection_rightInverse {n : ℕ} :
+    Function.RightInverse (boundarySection (n := n)) (boundaryRealizationMap n) := by
+  intro x
+  obtain ⟨m, b, v, _, _, hv, he⟩ :=
+    Classical.choose_spec (exists_increasing_boundaryRepresentative x)
+  change vertexChartPoint b v = boundarySection x at he
+  rw [← he]
+  exact (boundaryRealizationMap_chart (m := Opposite.op (SimplexCategory.mk m)) b v).trans hv
+
+theorem continuous_vertexChartPoint {m n : ℕ} (a : VertexTuple m n) :
+    Continuous (vertexChartPoint a) :=
+  (realizedChart (m := Opposite.op (SimplexCategory.mk m))
+    (S := vertexSimplicialSet n) a).hom.continuous.comp Homeomorph.ulift.symm.continuous
+
+theorem continuous_boundarySection (n : ℕ) : Continuous (boundarySection (n := n)) := by
+  let I := Σ m : Fin (n + 1), {a : VertexTuple m.val n // Monotone a.val}
+  let : Finite I := by
+    change Finite (Σ m : Fin (n + 1), {a : VertexTuple m.val n // Monotone a.val})
+    infer_instance
+  rw [continuous_iff_isClosed]
+  intro s hs
+  let piece (i : I) := (boundaryChart i.2.val) '' (vertexChartPoint i.2.val ⁻¹' s)
+  have he : boundarySection ⁻¹' s = ⋃ i : I, piece i := by
+    ext x
+    constructor
+    · intro hx
+      obtain ⟨m, f, h, v, hf, _, hv⟩ := exists_increasing_boundaryChart x
+      have hm : m < n + 1 := by
+        have hcard := Fintype.card_le_of_injective f hf
+        simpa using hcard
+      let a : VertexTuple m n := ⟨f, h⟩
+      refine Set.mem_iUnion.mpr ⟨⟨⟨m, hm⟩, ⟨a, f.monotone⟩⟩, v, ?_, hv⟩
+      change vertexChartPoint a v ∈ s
+      rw [← boundarySection_chart a v f.monotone, hv]
+      exact hx
+    · intro hx
+      obtain ⟨i, v, hv, rfl⟩ := Set.mem_iUnion.mp hx
+      change boundarySection (boundaryChart i.2.val v) ∈ s
+      rw [boundarySection_chart _ _ i.2.property]
+      exact hv
+  rw [he]
+  apply IsCompact.isClosed
+  apply isCompact_iUnion
+  intro i
+  have hc : CompactSpace (stdSimplex ℝ (Fin (i.1.val + 1))) :=
+    isCompact_iff_compactSpace.mp (isCompact_stdSimplex ℝ _)
+  have hs' := hs.preimage (continuous_vertexChartPoint i.2.val)
+  exact (hs'.isCompact).image (boundaryChart i.2.val).continuous
+
 end AlgebraicSimplex
