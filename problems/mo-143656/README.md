@@ -2129,3 +2129,36 @@ can use the freed label at core 1, and its remaining cores still
 see all three cross labels. A direct matching check gave size 17
 before the move and size 18 afterward and confirmed that every
 legal move onto a third-forbidden label leaves the matching short.
+
+### Repair when the Hall count is tight
+
+Suppose the third graph has maximum deficiency one. Let
+\(S\) and \(T\) be the intersection and union of its deficient
+sets. A single move at \(i\in S\) suffices if it frees an eligible
+label \(v\notin N(T)\) and takes a residual port to a label
+\(w\) which also has another neighbor in \(S\).
+
+Every deficient set contains \(S\), so it gains \(v\) and keeps
+\(w\). Only a tight set \(U\) with \(|N(U)|=|U|\) could become
+deficient after losing \(w\). If it loses \(w\), it contains
+\(i\) and misses the other neighbor of \(w\) in \(S\).
+Thus \(S\cap U\) is a proper subset of the minimal deficient
+set \(S\), and its deficiency is at most zero. Supermodularity
+forces \(S\cup U\) to have deficiency one. Hence \(U\subseteq T\)
+and it gains \(v\), offsetting the lost neighbor.
+
+In particular, suppose \(T\) has exactly four residual ports
+to the third triple's forbidden labels. Then \(S\) also has
+exactly four, and degree counting shows that every label in
+\(N(S)\) has four eligible incidences in \(S\). Likewise the
+eligible incidences from \(T\) fill every slot at \(N(T)\).
+If \(|S|\ge7\), some core in \(S\) has no residual forbidden
+port and at least one eligible reserved port. Indeed at most
+four cores have residual forbidden ports, and at most two cores
+have both reserved ports forbidden, since at most five incidences
+to the forbidden labels remain after accounting for the four
+from \(S\). At the chosen core, the eligible reserved port goes
+outside \(N(T)\). Its reserved color allows at least one of the
+four distinct residual labels, since it forbids only three.
+That target has three other neighbors in \(S\), so the move
+satisfies the repair criterion.
