@@ -2613,3 +2613,55 @@ union gives the same test with the other neighbor of
 \(y\). Thus failure of both tests in this subcase
 requires an endpoint forbidden to \(A\) and one
 forbidden to \(B\), respectively.
+
+### Coloring the omitted port when the fourth triple has many shared labels
+
+In the four-outside-triple construction, suppose one outside
+triple shares at least four coordinate occurrences with the
+other three triples, counting each matching coordinate
+separately. Then a proper six-coloring exists with all four
+outside colors distinct. Choose that triple as the fourth,
+and call its color \(\alpha\) and its forbidden labels \(F\).
+There are at most five core ports incident to \(F\), since
+the fourth triple uses three of the twelve degree slots
+there and the other outside triples use at least four.
+
+Obtain the three balanced reserved matchings and run the
+forbidden-port search until it stops or the fourth matching
+is complete. If the fourth matching still misses a core,
+the terminal descriptions for \(t=3,4\) show that no core
+has three residual ports into \(F\). Choose an eligible
+residual port \(uv\) at the unmatched core \(u\) of a maximum
+fourth matching. Keep that port fixed during partial
+balancing. The balancing proof still works: do not use
+\(uv\) in the search, which leaves at least \(2m\) searchable
+residual incidences for \(m\) reached labels. They still
+meet at least \(m\) cores because only one core has residual
+degree three. Those cores offer at least \(3m-1\) reserved
+ports, exceeding \(2m-1\). After balancing, color the
+residual graph with the two free colors after leaving
+\(uv\) uncolored.
+
+If \(\alpha\) is unused at \(v\), color \(uv\) with it.
+Otherwise, there are at least three other colors \(\beta\)
+both allowed and unused at \(v\): at most three colors
+are occupied or forbidden because one of the four degree
+slots at \(v\) is the uncolored port. For each such
+\(\beta\), the \(\alpha,\beta\) components at \(u\) and
+\(v\) are distinct alternating paths. The path beginning
+at \(u\) starts with \(\beta\), and the one beginning
+at \(v\) starts with \(\alpha\). If they formed one
+path it would have even length and its endpoints would
+be on the same side of the bipartition.
+
+A legal exchange on either path supplies a common color
+for \(uv\). The start of each exchange is legal by the
+choice of \(\beta\) and \(v\). The far endpoint on the
+core side would also be legal. On the label side, the
+far endpoint of either path has a \(\beta\) port and
+would acquire \(\alpha\). Thus if both exchanges fail
+there must be two distinct labels of \(F\) each with
+a port colored \(\beta\). Applying this to at least
+three distinct choices of \(\beta\) requires at least
+six colored ports at \(F\), contradicting the bound
+of five. This colors the omitted port.
