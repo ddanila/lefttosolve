@@ -86,7 +86,10 @@ class Post(unittest.TestCase):
 
         def gateway(*args, **kwargs):
             headers = Path(args[args.index('--dump-header') + 1])
-            headers.write_text('HTTP/2 502 Bad Gateway\nRetry-After: 600\n\n')
+            headers.write_text('HTTP/1.1 200 Connection established\nX-Request-ID: proxy\n\n'
+                               'HTTP/2 502 Bad Gateway\nRetry-After: 600\n'
+                               'X-Request-ID: site-123\nX-RateLimit-Remaining: 4998\n'
+                               'Set-Cookie: private\n\n')
             return subprocess.CompletedProcess([], 0, 'Bad Gateway\n502')
 
         with tempfile.TemporaryDirectory() as folder, patch('site_submit.PENDING', Path(folder)), \
@@ -101,6 +104,11 @@ class Post(unittest.TestCase):
             self.assertEqual(site_submit.send_body('cd' * 16, 'owner', other, b'body'), 12)
             self.assertEqual(site_submit.send_body('ef' * 16, 'owner', {path: PROOF.decode()}, b'body'), 11)
             self.assertEqual([attempt for attempt, _ in site_submit.pending_attempts()], [nonce])
+            log = site_submit.LOG.read_text()
+            self.assertIn('x-request-id: site-123', log)
+            self.assertIn('x-ratelimit-remaining: 4998', log)
+            self.assertNotIn('proxy', log)
+            self.assertNotIn('private', log)
             curl.assert_called_once()
 
     def test_site_cooldown_accepts_http_dates(self):

@@ -50,8 +50,8 @@ MAX_BODY = 10_064_000
 TAKEN = ('identical_to_an_earlier_receipt', 'already_received')
 
 
-def clean(text):
-    return re.sub(r'[^\x20-\x7e]', '', text)[:100] or 'unknown'
+def clean(text, limit=100):
+    return re.sub(r'[^\x20-\x7e]', '', text)[:limit] or 'unknown'
 
 
 def blob_sha(data):
@@ -119,6 +119,16 @@ def curl(*args, timeout=130):
     return subprocess.run(['curl', '--silent', '--show-error', *args], capture_output=True, text=True, timeout=timeout)
 
 
+def response_headers(path):
+    """Keep only diagnostic fields from the final HTTP response."""
+    if not path.exists():
+        return {}
+    block = path.read_text(errors='replace').strip().split('\n\n')[-1]
+    allowed = {'retry-after', 'x-request-id', 'cf-ray', 'x-ratelimit-remaining', 'x-ratelimit-reset'}
+    pairs = (line.partition(':') for line in block.splitlines())
+    return {name.lower(): value.strip() for name, sep, value in pairs if sep and name.lower() in allowed}
+
+
 def post(request):
     """Return a usable response or the reason the write needs reconciliation."""
     headers = request.with_name('headers')
@@ -138,13 +148,11 @@ def post(request):
                             for key, fields in (('receipts', {'path', 'seq'}), ('rejected', {'path'})))):
                 return answer, ''
         detail = f'HTTP {code or "unknown"}, curl exit {result.returncode}'
+        fields = response_headers(headers)
         if code in ('429', '500', '502', '503', '504') or result.returncode == 28:
-            block = headers.read_text(errors='replace').strip().split('\n\n')[-1] if headers.exists() else ''
-            match = re.search(r'^Retry-After:[ \t]*(.+)$', block, re.I | re.M)
-            retry_after = match[1].strip() if match else ''
-            pause_site_posts(300 if code == '429' else 120, retry_after)
-            if retry_after:
-                detail += f', Retry-After: {clean(retry_after)}'
+            pause_site_posts(300 if code == '429' else 120, fields.get('retry-after', ''))
+        for name, value in fields.items():
+            detail += f', {name}: {clean(value)}'
         return None, detail
     except subprocess.TimeoutExpired as problem:
         pause_site_posts(120)
@@ -184,7 +192,7 @@ def log_uncertain(handle, texts, detail):
     with LOG.open('a', encoding='utf-8') as log:
         for path, content in texts.items():
             sha = blob_sha(content.encode('utf-8'))
-            log.write(f'{int(time.time())}\t\t{path}\tuncertain\t{handle} {sha} {clean(detail)}\n')
+            log.write(f'{int(time.time())}\t\t{path}\tuncertain\t{handle} {sha} {clean(detail, limit=700)}\n')
             print(f'  UNCERTAIN {path} {sha} ({handle})')
 
 
