@@ -470,8 +470,12 @@ checks that every indecomposable in the one-arrow derived category
 is a standard stalk. It splits off a standard summand in a nonzero
 cohomology degree before localization. The binary biproduct survives
 localization, and indecomposability forces the complement to vanish.
-The converse and the distinction between standard stalks still need
-to be checked.
+The commuting-square description also gives the three scalar
+endomorphism rings. The fully faithful stalk embedding preserves
+these rings, so each standard stalk is indecomposable. Cohomology
+distinguishes the stalk degrees, and the module Hom vanishings
+distinguish the three labels in a fixed degree. Lean checks the
+resulting parametrization by degree and standard module label.
 
 ## Dropped leads
 

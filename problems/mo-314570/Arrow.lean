@@ -808,6 +808,54 @@ theorem standardArrowModule_exists_summand (M : ModuleCat.{u} (OneArrow k))
   · exact ⟨1, T, h⟩
   · exact ⟨0, T, h⟩
 
+open scoped ModuleCat.Algebra in
+/-- Each standard arrow module has only scalar endomorphisms. -/
+theorem standardArrowModule_end_scalar (i : Fin 3) (g : End (standardArrowModule k i)) :
+    ∃ a : k, g = algebraMap k (End (standardArrowModule k i)) a := by
+  have he (f : k →ₗ[k] k) (x : k) : f x = f 1 * x := by
+    simpa [smul_eq_mul, mul_comm] using f.map_smul x (1 : k)
+  fin_cases i
+  · obtain ⟨s, t, h, rfl⟩ := arrowModuleHom_exists g
+    refine ⟨t 1, ?_⟩
+    rw [Algebra.algebraMap_eq_smul_one]
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    change k × PUnit.{u+1} at x
+    change (t x.1, s x.2) = arrowAction _ (algebraMap k (OneArrow k) (t 1)) x
+    rw [arrowAction_scalar]
+    exact Prod.ext (he t x.1) (Subsingleton.elim _ _)
+  · obtain ⟨s, t, h, rfl⟩ := arrowModuleHom_exists g
+    refine ⟨t 1, ?_⟩
+    rw [Algebra.algebraMap_eq_smul_one]
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    change k × k at x
+    change (t x.1, s x.2) = arrowAction _ (algebraMap k (OneArrow k) (t 1)) x
+    rw [arrowAction_scalar]
+    exact Prod.ext (he t x.1) ((h x.2).symm.trans (he t x.2))
+  · obtain ⟨s, t, h, rfl⟩ := arrowModuleHom_exists g
+    refine ⟨s 1, ?_⟩
+    rw [Algebra.algebraMap_eq_smul_one]
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    change PUnit.{u+1} × k at x
+    change (t x.1, s x.2) = arrowAction _ (algebraMap k (OneArrow k) (s 1)) x
+    rw [arrowAction_scalar]
+    exact Prod.ext (Subsingleton.elim _ _) (he s x.2)
+
+open scoped ModuleCat.Algebra in
+/-- The endomorphism ring of each standard module is the coefficient field. -/
+noncomputable def standardArrowModule_endRingEquiv (i : Fin 3) :
+    k ≃+* End (standardArrowModule k i) := by
+  letI : Nontrivial (End (standardArrowModule k i)) :=
+    ⟨⟨1, 0, fun h => standardArrowModule_not_isZero k i
+      ((Limits.IsZero.iff_id_eq_zero _).mpr h)⟩⟩
+  exact RingEquiv.ofBijective (algebraMap k _) ⟨(algebraMap k _).injective,
+    fun g => let ⟨a, ha⟩ := standardArrowModule_end_scalar k i g; ⟨a, ha.symm⟩⟩
+
 theorem targetToSource_eq_zero (g : arrowTargetSimple k ⟶ arrowSourceSimple k) : g = 0 := by
   obtain ⟨s, t, h, rfl⟩ := arrowModuleHom_exists g
   exact (arrowModuleHom_eq_zero_iff s t h).mpr ⟨Subsingleton.elim _ _, Subsingleton.elim _ _⟩
