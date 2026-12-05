@@ -156,3 +156,12 @@ of geometric realization with the universe lift. Mathlib's gauge
 rescaling theorem can identify the frontier of a bounded convex set
 with the unit sphere once the affine hyperplane is identified with
 Euclidean space and its interior is shown nonempty.
+
+
+[BoundarySphere.lean](BoundarySphere.lean) checks the required homeomorphism
+from the boundary of the topological `(n + 1)`-simplex to the unit sphere
+in `EuclideanSpace ℝ (Fin (n + 1))`. Deleting the first coordinate
+identifies the simplex with a compact convex region in that Euclidean
+space. Interior points satisfy all inequalities strictly, so the simplex
+boundary maps to the region's frontier. Gauge rescaling sends this frontier
+to the unit sphere. The arbitrary-universe comparison remains.
