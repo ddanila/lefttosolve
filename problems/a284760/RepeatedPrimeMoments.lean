@@ -145,12 +145,12 @@ private theorem cofactor_prime_power_mod_pred (c p a : ℕ) (hp : p.Prime) :
     ((Nat.modEq_iff_dvd' hp.one_le).mpr (dvd_refl _)).symm
   simpa only [one_pow, mul_one] using (hpmod.pow a).mul_left c
 
-/-- For every positive exponent a, a prime p above its odd cofactor c
-must pass the same two short Bernoulli tests for c * p^a. -/
-theorem cofactor_prime_power_bernoulli_admissible (c p a : ℕ) [Fact p.Prime]
-    (hc : Odd c) (hc7 : 7 ≤ c) (hcp : c < p) (ha : a ≠ 0)
+/-- The short Bernoulli index depends only on c modulo p−1,
+regardless of the exponent or the relative sizes of c and p. -/
+theorem cofactor_prime_power_reduced_bernoulli_admissible (c p a : ℕ) [Fact p.Prime]
+    (hc : Odd c) (hc7 : 7 ≤ c) (hp7 : 7 ≤ p) (ha : a ≠ 0)
     (hd : (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2)) :
-    bernoulliCubeAdmissible p (c - 3) := by
+    bernoulliCubeAdmissible p ((c - 3) % (p - 1)) := by
   let n := c * p ^ a
   have hp : p.Prime := Fact.out
   have hpow : 1 ≤ p ^ a := Nat.one_le_iff_ne_zero.mpr (pow_ne_zero _ hp.ne_zero)
@@ -160,11 +160,18 @@ theorem cofactor_prime_power_bernoulli_admissible (c p a : ℕ) [Fact p.Prime]
   have hdvd : p ∣ n := dvd_mul_of_dvd_right (dvd_pow_self p ha) c
   have hmod : n ≡ c [MOD p - 1] := cofactor_prime_power_mod_pred c p a hp
   have hsub := hmod.sub (by omega : 3 ≤ n) (by omega : 3 ≤ c) (Nat.ModEq.refl 3)
-  have hclass : (n - 3) % (p - 1) = c - 3 := by
-    change (n - 3) % (p - 1) = (c - 3) % (p - 1) at hsub
-    simpa only [Nat.mod_eq_of_lt (by omega : c - 3 < p - 1)] using hsub
-  rw [← hclass]
+  change (n - 3) % (p - 1) = (c - 3) % (p - 1) at hsub
+  rw [← hsub]
   exact quartic_zero_bernoulli_combo_index n p hn ho (by omega) hdvd hd
+
+/-- For every positive exponent a, a prime p above its odd cofactor c
+must pass the same two short Bernoulli tests for c * p^a. -/
+theorem cofactor_prime_power_bernoulli_admissible (c p a : ℕ) [Fact p.Prime]
+    (hc : Odd c) (hc7 : 7 ≤ c) (hcp : c < p) (ha : a ≠ 0)
+    (hd : (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2)) :
+    bernoulliCubeAdmissible p (c - 3) := by
+  have h := cofactor_prime_power_reduced_bernoulli_admissible c p a hc hc7 (by omega) ha hd
+  rwa [Nat.mod_eq_of_lt (by omega : c - 3 < p - 1)] at h
 
 /-- Above a fixed odd cofactor, every repeated power of p has the
 same fifth-power representative. This lets one residue exclude all

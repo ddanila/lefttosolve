@@ -252,25 +252,57 @@ theorem mem_coprimePrimePowerCandidates_of_quartic_zero
   · exact Or.inr (mem_dominantPrimeCandidates_of_quartic_zero c p a hc7 hc hp
       (by omega) ha hz)
 
+/-- Use the exponent-independent Bernoulli obstruction at each
+candidate. The short numerator test avoids the higher Bernoulli index
+needed for the cube condition. -/
+def shortBernoulliPrimePowerCandidates (c : ℕ) : Finset ℕ :=
+  (coprimePrimePowerCandidates c).filter fun p =>
+    let k := (c - 3) % (p - 1)
+    4 ≤ k ∧ (p : ℤ) ∣ (bernoulli k).num
+
+theorem mem_shortBernoulliPrimePowerCandidates_of_quartic_zero
+    (c p a : ℕ) (hc7 : 7 ≤ c) (hc : Odd c) (hp : p.Prime) (hp7 : 7 ≤ p)
+    (hpc : ¬ p ∣ c) (ha : 0 < a)
+    (hz : (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2)) :
+    p ∈ shortBernoulliPrimePowerCandidates c := by
+  let : Fact p.Prime := ⟨hp⟩
+  obtain ⟨hk, _, _, hnum, _⟩ :=
+    cofactor_prime_power_reduced_bernoulli_admissible c p a hc hc7 hp7 ha.ne' hz
+  exact mem_filter.mpr
+    ⟨mem_coprimePrimePowerCandidates_of_quartic_zero c p a hc7 hc hp hp7 hpc ha hz, hk, hnum⟩
+
+theorem not_quartic_zero_of_empty_shortBernoulliPrimePowerCandidates
+    (c p a : ℕ) (hc7 : 7 ≤ c) (hc : Odd c) (hp : p.Prime) (hp7 : 7 ≤ p)
+    (hpc : ¬ p ∣ c) (ha : 0 < a) (hempty : shortBernoulliPrimePowerCandidates c = ∅) :
+    ¬ (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2) := by
+  intro hz
+  have hm := mem_shortBernoulliPrimePowerCandidates_of_quartic_zero c p a hc7 hc hp hp7 hpc ha hz
+  rw [hempty] at hm
+  exact notMem_empty p hm
+
+/-- A fixed pair can be certified by the cofactor cycle or by the
+exact prefix and a stabilized nonzero residue at the adjoining prime. -/
+abbrev CoprimePrimePowerCertificate (c q : ℕ) : Prop :=
+  (∃ start period : ℕ, 0 < period ∧
+    q ^ (start + period) ≡ q ^ start [MOD alignedCofactorModulus c] ∧
+    ∀ i : Fin (start + period), cofactorExponentCheck c q i.val = false) ∨
+  ∃ d v r : ℕ, 0 < r ∧ r ≤ q - 1 ∧ c ≡ r [MOD q - 1] ∧ 2 ≤ v ∧ v ≤ 2 * d ∧
+    primePowerMoment q d (d + v) (q ^ (v - 1) * r - 3) ≠ 0 ∧
+    ∀ i : Fin (max d (v - 1)), 0 < i.val →
+      cofactorExponentCheck c q i.val = false ∨
+        primePowerMoment q i.val (3 * i.val)
+          ((c * q ^ i.val - 3) % (q ^ (2 * i.val)).totient) ≠ 0
+
 /-- Finite certificates can exclude every prime power adjoining a
 fixed odd cofactor, regardless of which factor is larger. -/
-theorem not_quartic_zero_coprime_of_fixed_cofactor_certificate
+theorem not_quartic_zero_coprime_of_refined_cofactor_certificate
     (transfer : BernoulliTotientTransfer) (c p a : ℕ)
     (hc7 : 7 ≤ c) (hc : Odd c) (hp : p.Prime) (hp7 : 7 ≤ p)
     (hpc : ¬ p ∣ c) (ha : 0 < a)
-    (hcert : ∀ q ∈ coprimePrimePowerCandidates c,
-      (∃ start period : ℕ, 0 < period ∧
-        q ^ (start + period) ≡ q ^ start [MOD alignedCofactorModulus c] ∧
-        ∀ i : Fin (start + period), cofactorExponentCheck c q i.val = false) ∨
-      ∃ d v r : ℕ, 0 < r ∧ r ≤ q - 1 ∧ c ≡ r [MOD q - 1] ∧ 2 ≤ v ∧ v ≤ 2 * d ∧
-        primePowerMoment q d (d + v) (q ^ (v - 1) * r - 3) ≠ 0 ∧
-        ∀ i : Fin (max d (v - 1)), 0 < i.val →
-          cofactorExponentCheck c q i.val = false ∨
-            primePowerMoment q i.val (3 * i.val)
-              ((c * q ^ i.val - 3) % (q ^ (2 * i.val)).totient) ≠ 0) :
+    (hcert : ∀ q ∈ shortBernoulliPrimePowerCandidates c, CoprimePrimePowerCertificate c q) :
     ¬ (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2) := by
   intro hz
-  have hm := mem_coprimePrimePowerCandidates_of_quartic_zero c p a hc7 hc hp hp7 hpc ha hz
+  have hm := mem_shortBernoulliPrimePowerCandidates_of_quartic_zero c p a hc7 hc hp hp7 hpc ha hz
   rcases hcert p hm with ⟨start, period, hperiod, hcycle, hscreen⟩ |
     ⟨d, v, r, hr₀, hr₁, hcr, hv, hvd, htail, hsmall⟩
   · exact not_quartic_zero_coprime_of_aligned_cofactor_cycle transfer c p a start period
@@ -278,5 +310,14 @@ theorem not_quartic_zero_coprime_of_fixed_cofactor_certificate
   · let : Fact p.Prime := ⟨hp⟩
     exact not_quartic_zero_coprime_of_tail_screen transfer c p d v a r hc7 hc hp7 hpc ha
       hr₀ hr₁ hcr hv hvd htail hsmall hz
+
+theorem not_quartic_zero_coprime_of_fixed_cofactor_certificate
+    (transfer : BernoulliTotientTransfer) (c p a : ℕ)
+    (hc7 : 7 ≤ c) (hc : Odd c) (hp : p.Prime) (hp7 : 7 ≤ p)
+    (hpc : ¬ p ∣ c) (ha : 0 < a)
+    (hcert : ∀ q ∈ coprimePrimePowerCandidates c, CoprimePrimePowerCertificate c q) :
+    ¬ (c * p ^ a) ^ 4 ∣ ∑ i ∈ Ico 1 (c * p ^ a), i ^ (c * p ^ a - 2) :=
+  not_quartic_zero_coprime_of_refined_cofactor_certificate transfer c p a hc7 hc hp hp7 hpc ha
+    (fun q hq => hcert q (mem_filter.mp hq).1)
 
 end OMA.A284760

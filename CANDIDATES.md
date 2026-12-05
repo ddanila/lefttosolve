@@ -402,6 +402,14 @@ tail. At c = 11 the candidate set is {7}. Lean checked its
 four cofactor residues and excluded the entire family using the
 landed Kummer proof.
 
+Before checking cycles or tails, the candidate list can also be
+filtered at every prime p by the short Bernoulli index
+k = (c−3) mod (p−1). Lean proves that k ≥ 4 and that p must divide
+the numerator of B_k for every positive exponent, even when p < c.
+This leaves {691} for c = 15 and {283, 617} for c = 23. The kernel
+checked that the list is empty for c = 13, which excludes every
+adjoining prime p ≥ 7 coprime to 13 without cycle or tail checks.
+
 For c = 6263 and p = 7433 the independent packed certificate
 proved that 7433 does not divide the numerator of B_6260.
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
