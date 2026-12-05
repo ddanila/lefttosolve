@@ -210,6 +210,18 @@ the cube test requires 2(k+1)S_k + k(k+3)Δ₁ ≡ 0 mod p³.
 This uses just the moments at k and k+(p−1). Direct cube sums
 agreed with this test at all 631 screened pairs.
 
+The general Faulhaber remainder bound now replaces each of those two
+moments by q times its Bernoulli number modulo q³. For an irregular
+index k at a prime q, the admissible cube class requires the numerator of
+`2(k+1) B_k + k(k+3)(B_(k+q−1) − B_k)` to be divisible by q².
+The condition applies at every prime divisor q of an odd quartic-zero
+input, with k = (n−3) mod (q−1). For a product c*q with odd c ≥ 7
+and c < q, the index is c−3 even when c is composite.
+Exact Bernoulli arithmetic matched the direct sums on all 631
+screened pairs. At the surviving pair (6263, 3286), the Bernoulli
+residues modulo 6263² are 20,072,915 and 32,955,906. Another
+136 direct checks matched across different exponent periods.
+
 The checked carry identity transports square divisibility in both
 directions when the two exponents are nonzero modulo the prime.
 At the larger prime q it identifies the square tests for p*q−3 and
