@@ -965,3 +965,35 @@ An integer-programming screen verified full colorings for all
 completion, whose identical pairs force four outside colors.
 The four-color factor certificate succeeded on all 25 inputs,
 including the unswitched one.
+
+### Cyclic connections of K4 blocks admit exactly three outside colors
+
+Take \(r\ge2\) copies of the six-core K4 construction. In the
+first layer at core 01 in each block, send its port labeled 0
+to label 0 of the next block, cyclically. This gives a connected
+completion and preserves all layer-label degrees. In each block
+the five untouched cores force the inequalities of \(K_4-01\).
+Thus at least three outside colors are needed. With three
+colors, labels 0 and 1 of each block must share a color. The
+five unchanged ports of core 01 then all forbid that color,
+so the outgoing port must take it. Consequently consecutive
+blocks must give their merged pair different colors.
+
+This cycle condition is sufficient. Choose any proper
+three-coloring of the block cycle (for two blocks use two
+different colors). In a block, use the following template in
+core order, with outside colors `0021`.
+
+`053412 | 542130 | 341025 | 302514 | 251430 | 104532`
+
+The outgoing port is the first entry of the first core and
+has color 0. The incoming port meets label 0 in layer one,
+where the two remaining local ports have colors 5 and 3
+and the outside label has color 0. It can therefore take
+color 1. Within each block, permute the first three colors
+so that template color 0 becomes the chosen block color
+and template color 1 becomes the preceding block's color.
+The outgoing port then has exactly the color expected by
+the receiving block. The internal checks are unaffected
+by the permutation. Full colorings from this construction
+were verified for cycle lengths 2 through 40.
