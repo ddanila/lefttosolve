@@ -1391,6 +1391,96 @@ theorem integral_adjointCoefficient_eigenvalue {ι : Type*} [Fintype ι]
           lam * f g := adjointCoefficient_eigenvalue b lam hb ℓ v g
       simp_rw [← Finset.sum_mul, he, mul_assoc, integral_const_mul, neg_mul]
 
+omit [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [MeasurableMul G] in
+theorem invariantDerivative_regularizedTest
+    (X : GroupLieAlgebra 𝓘(ℝ, E) G) (s d : G → ℝ)
+    (hs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ s)
+    (hd : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ d)
+    (δ : ℝ) (hδ : 0 < δ) (g : G) :
+    invariantDerivative X (fun x => d x ^ 2 * s x / (s x ^ 2 + δ)) g =
+      2 * (d g * s g / (s g ^ 2 + δ)) * invariantDerivative X d g +
+      (d g ^ 2 * (δ - s g ^ 2) / (s g ^ 2 + δ) ^ 2) * invariantDerivative X s g := by
+  have hn (x : G) : s x ^ 2 + δ ≠ 0 := (by positivity : 0 < s x ^ 2 + δ).ne'
+  have ht : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞
+      (fun x => d x ^ 2 * s x / (s x ^ 2 + δ)) :=
+    ((hd.pow 2).mul hs).div₀ ((hs.pow 2).add contMDiff_const) hn
+  obtain ⟨γ, h0, hγ⟩ := exists_invariantIntegralCurve X
+  have hg : IsMIntegralCurve (fun u => g * γ u) (mulInvariantVectorField X) :=
+    isMIntegralCurve_iff_isMIntegralCurveOn.mpr
+      (integralCurveOn_left_translate X (hγ.isMIntegralCurveOn Set.univ) g)
+  have ds := invariantDerivative_along_curve X s (hs.mdifferentiable (by simp)) hg 0
+  have dd := invariantDerivative_along_curve X d (hd.mdifferentiable (by simp)) hg 0
+  have dt := invariantDerivative_along_curve X _ (ht.mdifferentiable (by simp)) hg 0
+  have dq := ((dd.pow 2).mul ds).div ((ds.pow 2).add_const δ) (hn (g * γ 0))
+  rw [show g * γ 0 = g by simp [h0]] at *
+  convert dt.unique dq using 1
+  simp only [Pi.pow_apply, Pi.mul_apply, h0, mul_one]
+  field_simp [hn g]
+  ring
+
+theorem adjointCoefficient_regularized_energy {ι : Type*} [Fintype ι]
+    (b : ι → GroupLieAlgebra 𝓘(ℝ, E) G)
+    (lam : ℝ) (hb : ∀ v, adjointCasimir (E := E) (G := G) b v = lam • v)
+    (ℓ : E →L[ℝ] ℝ) (u v : E) (δ : ℝ) (hδ : 0 < δ) :
+    let s (g : G) := ℓ (adjointOperator (E := E) g u)
+    let d (g : G) := ℓ (adjointOperator (E := E) g v)
+    (∫ g, ∑ i, (invariantDerivative (b i) d g -
+      (d g * s g / (s g ^ 2 + δ)) * invariantDerivative (b i) s g) ^ 2 ∂μ) =
+      ∫ g, -lam * (δ * d g ^ 2 / (s g ^ 2 + δ)) +
+        (δ * d g ^ 2 / (s g ^ 2 + δ) ^ 2) * ∑ i, invariantDerivative (b i) s g ^ 2 ∂μ := by
+  intro s d
+  let t (g : G) := d g ^ 2 * s g / (s g ^ 2 + δ)
+  have hn (g : G) : s g ^ 2 + δ ≠ 0 := (by positivity : 0 < s g ^ 2 + δ).ne'
+  have hs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ s := adjointCoefficient_smooth ℓ u
+  have hd : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ d := adjointCoefficient_smooth ℓ v
+  have ht : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℝ) ∞ t :=
+    ((hd.pow 2).mul hs).div₀ ((hs.pow 2).add contMDiff_const) hn
+  have hi (f : G → ℝ) (hf : Continuous f) : Integrable f μ :=
+    hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  let A (g : G) := ∑ i, invariantDerivative (b i) d g ^ 2
+  let B (g : G) := ∑ i, invariantDerivative (b i) s g * invariantDerivative (b i) t g
+  let R (g : G) := (δ * d g ^ 2 / (s g ^ 2 + δ) ^ 2) * ∑ i, invariantDerivative (b i) s g ^ 2
+  have ha : Integrable A μ := hi A (continuous_finsetSum _ fun i _ =>
+    (invariantDerivative_continuous (b i) d hd).pow 2)
+  have hB : Integrable B μ := hi B (continuous_finsetSum _ fun i _ =>
+    (invariantDerivative_continuous (b i) s hs).mul (invariantDerivative_continuous (b i) t ht))
+  have hr : Integrable R μ := hi R ((((continuous_const.mul (hd.continuous.pow 2)).div
+    (((hs.continuous.pow 2).add continuous_const).pow 2) (fun g => pow_ne_zero 2 (hn g)))).mul
+      (continuous_finsetSum _ fun i _ => (invariantDerivative_continuous (b i) s hs).pow 2))
+  have he (g : G) : (∑ i, (invariantDerivative (b i) d g -
+      (d g * s g / (s g ^ 2 + δ)) * invariantDerivative (b i) s g) ^ 2) = A g - B g + R g := by
+    change _ = (∑ i, _) - (∑ i, _) + _ * (∑ i, _)
+    rw [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    change _ = _ - _ * invariantDerivative (b i) (fun g => d g ^ 2 * s g / (s g ^ 2 + δ)) g + _
+    rw [invariantDerivative_regularizedTest (b i) s d hs hd δ hδ]
+    field_simp [hn g]
+    ring
+  have hA : (∫ g, A g ∂μ) = -lam * (∫ g, d g * d g ∂μ) := by
+    simpa only [A, pow_two] using integral_adjointCoefficient_eigenvalue μ b lam hb ℓ v d hd
+  have hBt : (∫ g, B g ∂μ) = -lam * (∫ g, s g * t g ∂μ) :=
+    integral_adjointCoefficient_eigenvalue μ b lam hb ℓ u t ht
+  have hp (g : G) : d g * d g - s g * t g = δ * d g ^ 2 / (s g ^ 2 + δ) := by
+    dsimp [t]
+    field_simp [hn g]
+    ring
+  have hdd : Integrable (fun g => d g * d g) μ := hi _ (hd.continuous.mul hd.continuous)
+  have hst : Integrable (fun g => s g * t g) μ := hi _ (hs.continuous.mul ht.continuous)
+  simp_rw [he]
+  let P (g : G) := δ * d g ^ 2 / (s g ^ 2 + δ)
+  change (∫ g, (A g - B g) + R g ∂μ) = ∫ g, -lam * P g + R g ∂μ
+  have hpInt : Integrable P μ :=
+    (hdd.sub hst).congr (Filter.Eventually.of_forall hp)
+  have hAB : Integrable (fun g => A g - B g) μ := ha.sub hB
+  have hLP : Integrable (fun g => -lam * P g) μ := hpInt.const_mul (-lam)
+  have heq : (∫ g, d g * d g ∂μ) - (∫ g, s g * t g ∂μ) = ∫ g, P g ∂μ := by
+    calc
+      _ = ∫ g, d g * d g - s g * t g ∂μ := (integral_sub hdd hst).symm
+      _ = _ := integral_congr_ae (Filter.Eventually.of_forall hp)
+  rw [integral_add hAB hr, integral_sub ha hB, hA, hBt, ← mul_sub, heq,
+    integral_add hLP hr, integral_const_mul]
+
 end HaarDerivative
 
 end MO157178
