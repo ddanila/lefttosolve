@@ -1615,3 +1615,50 @@ exchange distance for an outside extension.
 All sampled colorings could still be repaired in at most
 two exchanges. These are sample counts, while the three-core
 screen above is exhaustive.
+
+### The boundary alone never requires a third exchange in this class
+
+Ignore internal alternating paths and allow any compatible
+pairing of endpoints at the boundary. An abstract move
+replaces a present color by an absent one at one group,
+with its other endpoint unmarked, or makes opposite
+replacements at two groups. Every real exchange projects
+to one of these moves or leaves the boundary unchanged.
+
+For a proposed proper coloring of the binary outside set,
+count an obstruction whenever a group contains a port color
+used on an outside vertex it meets. Each obstructing color
+must be removed from its group. Conversely each can be
+removed by one single-group replacement. The number of
+outside vertices in a group plus its port count is four,
+so there is always a replacement color among the six that
+neither appears on a port there nor colors one of those
+outside vertices. Minimizing this count over proper
+outside colorings gives the exact number of individual
+group replacements needed.
+
+The boundary checker with `--repair` gives the following
+counts up to renaming the six colors.
+
+| Five outside triples | 0 replacements | 1 replacement | 2 replacements |
+| --- | ---: | ---: | ---: |
+| `000,001,010,011,100` | 6,600 | 60 | 0 |
+| `000,001,010,100,111` | 9,828 | 896 | 16 |
+| `000,001,010,101,110` | 10,414 | 318 | 8 |
+
+An isolated outside vertex has three groups of three colors.
+Among six colors, some color occurs in at most one group,
+so at most one single-group replacement suffices for that
+vertex. Its groups are disjoint from the binary boundary.
+The only combined cases possibly needing more than two
+abstract moves have one of the 24 binary states requiring
+two replacements and an isolated vertex whose group union
+is all six colors. There are 500 such isolated states up
+to permuting its three groups. The checker exhausts these
+12,000 combined states. Each requires exactly two abstract
+moves, with one move transferring colors between two groups.
+
+Thus the boundary lists alone cannot force a third exchange
+in this class. Any larger lower bound for real exchanges
+must use restrictions on how the alternating paths join
+the layer-label vertices.
