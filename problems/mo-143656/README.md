@@ -2811,3 +2811,35 @@ The omitted port must meet the starting label, since
 there are exactly \(2m\) searchable residual ports into
 the reached labels outside \(F\). This isolates the
 obstructions to preserving the color counts during balance.
+
+### The seven-port case has a full six-coloring
+
+In the \((1,1,1)\) case choose the omitted eligible port
+at the uncovered core of a maximum fourth matching.
+Its label must already be used by that matching because
+otherwise the port could be added immediately. Its
+residual degree after taking the fourth matching is
+therefore at most two: the three-matchings balance left
+at most three there. The color-preserving balancing
+moves never raise a label above its residual bound, so
+the omitted port's label cannot be an overloaded starting
+label throughout the balancing process. This contradicts
+the necessary condition for a failed search proved above
+and completes the \((1,1,1)\) case.
+
+A terminal \((2,1,0)\) pattern requires at least eight core
+ports into \(F\). The two residual neighbors of the first
+label reserve four ports into the other two labels. The
+residual neighbor of the second label is a third core and
+must reserve an additional port into \(F\). Together with
+the three residual ports, this accounts for at least eight.
+The terminal \((2,1,1)\) pattern at four residual ports
+requires nine. Thus neither can stop the search when the
+fourth triple has seven core ports at its forbidden labels.
+
+Consequently, a core construction with exactly four outside
+triples is six-colorable with all four outside colors
+distinct whenever some outside triple shares at least two
+coordinate occurrences with the other three. Only eight
+and nine core ports at the fourth triple still need analysis
+when the fourth triple is chosen to maximize overlap.
