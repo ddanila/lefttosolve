@@ -22,6 +22,8 @@ env -u OMA_CHECK "$root/scripts/capped.sh" bash tools/check.sh proofs/mo-323927.
 python3 tools/prooflen.py proofs/mo-323927.lean
 ```
 
-## Filing limit
+## Filed disproof
 
-The direct route counts 23,819 characters. At the last verified cutoffs it exceeds both rival lengths and the 16,520-character target, so it remains a checked reference. The shorter route starts from the four-variable model in #175633, whose exact source is cached at `.git/goal-screen-new/screen-live/alt-323927-Aryan-Poonacha.lean`. Combine its three coefficient-shift identities using one index-parametrized lemma, then try `TensorAlgebra.adjoin_range_ι` and `AlgHom.map_adjoin` in place of its tensor-algebra induction. Measure the result with the same `prooflen.py` before rerunning the stock checker.
+The 23,819-character direct route remains a checked reference. The filed [four-variable proof](../../proofs/mo-323927.lean) adapts @Aryan-Poonacha’s counterexample in #175633. It writes the shift and Euler derivations as sums of weighted partial derivatives, combines the coefficient moves in one lemma, reuses tensor-algebra generation, and proves falling-power independence inside the faithfulness theorem. The stock checker accepted it with axioms `propext`, `Classical.choice`, and `Quot.sound`. The current platform length tool reported `shorter 16520 17390`.
+
+The exact proof blob `767d376912e45bd7e32183a274b87a0780487044` was filed against upstream `9abd43c7b8c677c5a8bc953f848efd6dfa4f2a66`. The checker, linter, audit, length tool, catalog and exact statement matched the checked inputs. The site [receipt 32020](https://lefttosolve.com/r/32020) is queued. Its exact path, Git blob and SHA-256 `c3828739700180f68a3afa1fc515e43c0633223cd0dcaeaf8993f1c22599ce2f` match the filed bytes.
