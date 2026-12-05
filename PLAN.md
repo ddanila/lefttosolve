@@ -176,7 +176,7 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-- Offline action: Screen MO 428515. Test whether a quadratic cover by noncommuting conjugations forces a normal subgroup on which the induced conjugations commute and where a second positive polynomial kills the remaining values.
+- Offline action: Screen MO 428515. Test whether a finite positive-equation cover forces bounded derived length on the orbit subgroups of a finite coefficient action. If that approach stalls, screen for a new small candidate.
 - Offline inputs: `problems/mo-428515/sources/statement.lean`, `problems/mo-428515/README.md`, `CANDIDATES.md`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first runnable action. If none are runnable, it reports missing inputs for the first action.
