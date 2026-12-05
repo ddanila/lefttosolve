@@ -1662,3 +1662,47 @@ Thus the boundary lists alone cannot force a third exchange
 in this class. Any larger lower bound for real exchanges
 must use restrictions on how the alternating paths join
 the layer-label vertices.
+
+### Eleven cores can force a third exchange
+
+For a fixed starting coloring, the abstract two-move bound
+does not lift to actual alternating paths. Use eleven cores,
+with private labels \(0,\ldots,6\) distinct from the core
+labels, and the following port pairs.
+
+| Layer | Replacement pairs in core order |
+| --- | --- |
+| First | 45, 24, 13, 46, 36, 03, 25, 45, 56, 23, 16 |
+| Second | 24, 36, 45, 45, 26, 26, 13, 01, 35, 45, 36 |
+| Third | 35, 34, 14, 01, 23, 35, 56, 56, 24, 26, 46 |
+
+The outside triples are `000,001,010,100,111,222`.
+Each layer-label occurs four times. Take the starting core
+coloring, in core, layer and increasing-label order,
+`534210 / 503241 / 035142 / 310245 / 150423 / 045123 / 042513 / 152340 / 102534 / 123045 / 134052`.
+
+The abstract model can replace 0 by 2 at first-layer label
+0, then transfer 0 and 2 between first-layer label 1 and
+third-layer label 2. In the actual graph, the [witness
+checker](check-three-exchange-witness.py) enumerates 83
+distinct core colorings at distance one and 4,067 at
+distance two. None extends. The following three actual
+exchanges give a full coloring. Port numbers are zero-based
+in the order above.
+
+| Colors | Component |
+| --- | --- |
+| 0 and 1 | 4, 5, 12, 15, 30, 33, 36, 40, 54, 57, 60, 63 |
+| 0 and 2 | 38, 40 |
+| 1 and 3 | 1, 5, 30, 35, 48, 52 |
+
+The final outside colors are `105323`. The checker verifies
+each component at its exchange step and checks the final
+coloring against the original triple adjacencies.
+
+To find the example, an integer program imposed one of the
+24 two-replacement binary boundary patterns and isolated
+label groups whose union used all six colors. This targeted
+search verified two-exchange repairs for 647 realizable
+starts on three, five, seven and nine cores before finding
+the distance-three start on eleven cores.

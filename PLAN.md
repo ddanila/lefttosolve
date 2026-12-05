@@ -347,5 +347,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 346482, the dilation proof now handles all homeomorphisms of the real line. Look for a higher-dimensional reduction using products of local maps or a formal source of the stable homeomorphism theorem. For MO 143656, the abstract boundary checker always repairs the five-triple plus isolated class within two moves. Next inspect the actual alternating endpoint pairings for the 24 binary patterns requiring two replacements, where the second endpoint matters.
-- Offline inputs: `CANDIDATES.md`, `problems/mo-346482/SquareBridge.lean`, `problems/mo-346482/Dilation.lean`, `problems/mo-143656/README.md`, `problems/mo-143656/check-five-binary-repair.cpp`
+- Offline action: For MO 346482, the dilation proof now handles all homeomorphisms of the real line. Look for a higher-dimensional reduction using products of local maps or a formal source of the stable homeomorphism theorem. For MO 143656, the eleven-core example disproves a uniform two-exchange bound. Look for an analytic repair criterion that can use exchanges with no immediate boundary effect, or a family forcing more than three exchanges while keeping the same six outside triples.
+- Offline inputs: `CANDIDATES.md`, `problems/mo-346482/SquareBridge.lean`, `problems/mo-346482/Dilation.lean`, `problems/mo-143656/README.md`, `problems/mo-143656/check-five-binary-repair.cpp`, `problems/mo-143656/check-three-exchange-witness.py`
