@@ -1,4 +1,5 @@
 import PackedBernoulliInput
+import PrimeWindowWitness
 
 namespace OMA.A284760
 
@@ -98,27 +99,13 @@ theorem bernoulli_num_not_dvd_of_batch_packed_inputs
 for each composite and zero for entries whose prime factors are tested
 by the shared modulus. -/
 def affinePrimeWindowCheck (M offset step start : ℕ) (factors : List ℕ) : Bool :=
-  (factors.zipIdx start).all fun (d, i) =>
-    let q := offset + step * i
-    if d = 0 then decide (q ∣ M) else decide (2 ≤ d ∧ d < q ∧ d ∣ q)
+  primeWindowCheck (fun i => offset + step * i) (fun q => decide (q ∣ M)) start factors
 
 theorem dvd_of_prime_of_affinePrimeWindowCheck
     (M offset step start : ℕ) (factors : List ℕ)
     (hcheck : affinePrimeWindowCheck M offset step start factors = true)
     (i : Fin factors.length) (hp : (offset + step * (start + i.val)).Prime) :
-    (offset + step * (start + i.val)) ∣ M := by
-  let d := factors[i.val]
-  let q := offset + step * (start + i.val)
-  have hi : i.val < (factors.zipIdx start).length := by simpa only [List.length_zipIdx] using i.isLt
-  have hm : (d, start + i.val) ∈ factors.zipIdx start := by
-    simpa only [List.getElem_zipIdx] using
-      (List.getElem_mem (l := factors.zipIdx start) (n := i.val) hi)
-  have hh := List.all_eq_true.mp hcheck (d, start + i.val) hm
-  change (if d = 0 then decide (q ∣ M) else decide (2 ≤ d ∧ d < q ∧ d ∣ q)) = true at hh
-  by_cases hd : d = 0
-  · simpa only [if_pos hd, decide_eq_true_eq] using hh
-  · have hproper : 2 ≤ d ∧ d < q ∧ d ∣ q := by
-      simpa only [if_neg hd, decide_eq_true_eq] using hh
-    exact False.elim ((Nat.ne_of_lt hproper.2.1) ((Nat.dvd_prime_two_le hp hproper.1).mp hproper.2.2))
+    (offset + step * (start + i.val)) ∣ M :=
+  of_decide_eq_true (accepted_of_prime_of_primeWindowCheck _ _ _ _ hcheck i hp)
 
 end OMA.A284760

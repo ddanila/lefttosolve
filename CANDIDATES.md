@@ -729,6 +729,12 @@ compatible with 6263 and 150 passed the middle-index filters.
 None passed the cube test. A separate direct recurrence agreed
 at 157513, with two square survivors and no cube survivor.
 
+The 160,001–165,000 extension tested another 410 primes and
+33,305,828 exponent classes. Of 226 square survivors, 216 were
+compatible with 6263 and 156 passed the middle-index filters.
+None passed the cube test. A separate direct recurrence agreed
+at 162517, with two square survivors and no cube survivor.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -1088,6 +1094,21 @@ former bound. Reproduce the range with
 `generate_prime_range.py 6608 6793 OUTPUT --batch-size 1 --coverage-size 8 --exclude 6619 --exclude 6659 --exclude 6763 --exclude 6779`.
 Check each omitted prime with its packed certificate at degree three
 below that prime.
+[PrimeBatch6997.lean](problems/a284760/PrimeBatch6997.lean)
+extends the screen through 6997. Every prime factor other than 6263
+must be at least 7001. This excludes odd composites below
+7001² = 49,014,001. For at least three prime factors the lower
+bounds are 6263·7001² = 306,974,688,263 with 6263 and
+7001³ = 343,147,021,001 without it.
+Reproduce the range with
+`generate_prime_range.py 6794 6997 OUTPUT --batch-size 1 --coverage-size 64 --exclude 6827 --exclude 6833`.
+The packed replacements use degrees 6824 and 6830. The earlier
+kernel coverage replay exceeded the cap at block size eight.
+[PrimeWindowWitness.lean](problems/a284760/PrimeWindowWitness.lean)
+checks a proposed proper divisor in each composite case and checks
+membership in the screened or separately certified list at every
+other entry. All four 64-entry coverage blocks passed under the cap
+with this checker, which also handles the shared Bernoulli windows.
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with

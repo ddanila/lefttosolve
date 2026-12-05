@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Propose generator certificates for a bounded prime range.
 
-Compile PrimeShortlist first and put the output directory on LEAN_PATH.
+Compile PrimeShortlist and PrimeWindowWitness first and put the output directory on LEAN_PATH.
 Compile the printed Lean sources in order. Lean checks the prime coverage,
-generator orders, and square-to-cube exclusions independently.
+generator orders, and square-to-cube exclusions independently. Composite
+coverage entries carry proper divisor witnesses.
 Regeneration preserves unchanged sources so verified parts can be reused
 with the same dependencies. Rebuild the aggregate modules after changing
 the excluded primes.
@@ -115,22 +116,29 @@ theorem checked : seeds.all PrimeShortlistSeed.{checker} = true :=
     for first in range(args.first, args.last + 1, coverage_size):
         last = min(first + coverage_size - 1, args.last)
         module = f'{name}_Coverage{first}'
-        cover_exclusion = f' ∨ {first} + i.val ∈ {excluded_list}' if excluded else ''
-        proof_exclusion = f' ∨ {first} + (p - {first}) ∈ {excluded_list}' if excluded else ''
-        resolve = ('fun h => h.elim (fun hnp => hnp hp) hskip' if excluded else 'fun hn => hn hp')
-        emit(module, [checks_module], f'''private theorem covers_or : ∀ i : Fin {last - first + 1},
-    {first} + i.val ∈ seeds.map PrimeShortlistSeed.p ∨ ¬ ({first} + i.val).Prime{cover_exclusion} := by
-  decide +kernel
+        witnesses = []
+        for value in range(first, last + 1):
+            divisor = prime_factors(value)[0]
+            witnesses.append(0 if divisor == value else divisor)
+        accepted_exclusion = f' ∨ p ∈ {excluded_list}' if excluded else ''
+        result = '(of_decide_eq_true hc).resolve_right hskip' if excluded else 'of_decide_eq_true hc'
+        emit(module, [checks_module, 'PrimeWindowWitness'],
+             f'''private def coverageFactors : List ℕ := {witnesses}
+private def coverageAccept (p : ℕ) : Bool :=
+  decide (p ∈ seeds.map PrimeShortlistSeed.p{accepted_exclusion})
+private theorem coverageChecked :
+    primeWindowCheck id coverageAccept {first} coverageFactors = true := by decide +kernel
 
 theorem covered{first} (p : ℕ) (hfirst : {first} ≤ p) (hlast : p ≤ {last})
     (hp : p.Prime){exclude_hypothesis} : p ∈ seeds.map PrimeShortlistSeed.p := by
   have he : {first} + (p - {first}) = p := Nat.add_sub_of_le hfirst
   have hi : p - {first} < {last - first + 1} := by omega
-  have hc := covers_or ⟨p - {first}, hi⟩
-  change {first} + (p - {first}) ∈ seeds.map PrimeShortlistSeed.p ∨
-    ¬ ({first} + (p - {first})).Prime{proof_exclusion} at hc
+  have hc := accepted_of_prime_of_primeWindowCheck id coverageAccept {first} coverageFactors
+    coverageChecked ⟨p - {first}, by simpa only [coverageFactors, List.length_cons, List.length_nil] using hi⟩
+    (he.symm ▸ hp)
+  change coverageAccept ({first} + (p - {first})) = true at hc
   rw [he] at hc
-  exact hc.resolve_right ({resolve})
+  exact {result}
 ''')
         coverage_modules.append(module)
         lower = 'hfirst' if first == args.first else '(by omega)'
