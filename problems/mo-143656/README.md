@@ -2449,3 +2449,68 @@ one outside occurrence. The two colors free at \(x\) are
 the two colors used at \(y,z\), with their assignments
 exchanged between \(u\) and \(v\). The remaining color is
 the one reserved at \(x\) by \(w\).
+
+### Four reserved matchings suffice for the residual degree bound
+
+For \(r=3,4,5\), suppose we have \(r\) disjoint covering
+matchings with the prescribed outside restrictions. Then we
+can leave a residual graph of maximum degree \(D=6-r\).
+In particular, once four specified outside colors can be
+reserved, balancing the remaining ports for two further
+colors is automatic. This statement also holds on the
+right side for \(r=4\) if the fourth matching misses just
+one core.
+
+Choose matchings minimizing the sum of residual-degree
+excesses above \(D\) on the right, and start a search at a
+label with residual degree above \(D\). The search follows
+a residual port to a core and then an eligible reserved
+port of that core to a label. At the start, consider only
+colors allowed there and not already used there. At later
+labels, consider the colors available after vacating the
+reserved port by which the label was first reached. An
+endpoint with residual degree below \(D\) absorbs one
+extra residual port. If no such endpoint is reached,
+add right labels to the search only on their first visit.
+Each newly reached label has residual degree at least
+\(D\), and the reserved port that would vacate it is
+recorded. Along a successful search path, make the moves
+in order from the start. Every intermediate label has an
+unchanged residual degree at the end, while the initial
+excess decreases. Distinct label endpoints ensure the
+recorded reserved incidences are still present at their
+respective steps.
+
+At every search vertex at least three reserved colors are
+available. Indeed a label has at most four occurrences
+in all. At the start at least \(D+1\) are residual, and at
+an intermediate label at least \(D+1\) would be residual
+after vacating the recorded port. The other at most
+\(3-D\) occurrences can block at most that many colors,
+through either outside restrictions or incidences still
+reserved. This leaves at least \(r-(3-D)=3\) colors.
+
+If there is no endpoint, the \(m\) reached labels have
+at least \(Dm+1\) residual ports and at most
+\((4-D)m-1\) reserved ports. For covering matchings they
+meet at least \(m+1\) distinct cores by residual degree
+\(D\) on the left. Each such core offers at least three
+reserved ports in the search, all of which must end at
+reached labels. The resulting lower bound \(3(m+1)\)
+exceeds \((4-D)m-1\). For four matchings with one missing
+incidence, the reached labels meet at least \(m\) cores
+because at most one core has residual degree \(D+1\).
+Only that core can offer two ports instead of three.
+The resulting lower bound \(3m-1\) still exceeds
+\((4-D)m-1=2m-1\). Both cases contradict failure of
+the search.
+
+Consequently, in a regular core construction with exactly
+four outside triples, assigning those triples distinct
+colors always gives a proper six-coloring of all but at
+most one vertex. Use the first three covering matchings
+and the partial fourth matching proved above, then apply
+the balancing argument. If a core lacks the fourth color,
+discard one of its three residual ports, corresponding to
+one original vertex. The remaining residual graph has
+maximum degree two and can use the two unreserved colors.
