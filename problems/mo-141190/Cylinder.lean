@@ -668,4 +668,93 @@ theorem isOpen_remainder_of_shrinking_copies {X : Type*} [TopologicalSpace X]
     obtain ⟨i, _, hi⟩ := mem_iUnion₂.mp hxU
     exact hx.2 (Or.inr (mem_iUnion.mpr ⟨i, hi⟩))
 
+/-- Each new copy can avoid the finitely many copies chosen earlier. -/
+theorem exists_disjoint_clopen_copies
+    {k : ℕ} (hquotients : HasSeparatingSimpleQuotients k)
+    {A : Set (MarkedGroups k)} (hA : IsClopen A) (hpA : freeMark k ∉ A)
+    (V : ℕ → Set (MarkedGroups k)) (hV : ∀ n, IsClopen (V n))
+    (hpV : ∀ n, freeMark k ∈ V n) :
+    ∃ D : ℕ → Set (MarkedGroups k),
+      (∀ n, IsClopen (D n) ∧ Nonempty (A ≃ₜ D n) ∧ freeMark k ∉ D n ∧ D n ⊆ V n) ∧
+        Pairwise (fun i j => Disjoint (D i) (D j)) := by
+  classical
+  let Copy := {D : Set (MarkedGroups k) // IsClopen D ∧ Nonempty (A ≃ₜ D) ∧ freeMark k ∉ D}
+  let earlier (n : ℕ) (f : ∀ i, i < n → Copy) : Set (MarkedGroups k) :=
+    ⋃ i : Fin n, (f i i.isLt).1
+  have hex (n : ℕ) (f : ∀ i, i < n → Copy) :
+      ∃ c : Copy, c.1 ⊆ V n \ earlier n f := by
+    have hc : IsClopen (earlier n f) := isClopen_iUnion_of_finite fun i => (f i i.isLt).2.1
+    have hp : freeMark k ∉ earlier n f := by
+      intro hm
+      obtain ⟨i, hi⟩ := mem_iUnion.mp hm
+      exact (f i i.isLt).2.2.2 hi
+    have hn := ((hV n).isOpen.sdiff hc.isClosed).mem_nhds ⟨hpV n, hp⟩
+    obtain ⟨D, hD, he, hpD, hsub⟩ :=
+      exists_clopen_copy_inside_free_neighborhood hquotients hA hpA hn
+    exact ⟨⟨D, hD, he, hpD⟩, hsub⟩
+  let step (n : ℕ) (f : ∀ i, i < n → Copy) : Copy := (hex n f).choose
+  let copies : ℕ → Copy := Nat.strongRec step
+  have hsub (n : ℕ) : (copies n).1 ⊆ V n \ earlier n (fun i _ => copies i) := by
+    have heq : copies n = step n (fun i _ => copies i) := by
+      unfold copies
+      rw [Nat.strongRec_eq]
+    rw [heq]
+    exact (hex n (fun i _ => copies i)).choose_spec
+  refine ⟨fun n => (copies n).1, fun n =>
+    ⟨(copies n).2.1, (copies n).2.2.1, (copies n).2.2.2, (hsub n).trans sdiff_subset⟩, ?_⟩
+  have hlt (i j : ℕ) (hij : i < j) : Disjoint (copies i).1 (copies j).1 := by
+    apply Set.disjoint_left.mpr
+    intro x hxi hxj
+    exact (hsub j hxj).2 (mem_iUnion.mpr ⟨⟨i, hij⟩, hxi⟩)
+  intro i j hij
+  rcases lt_or_gt_of_ne hij with h | h
+  · exact hlt i j h
+  · exact (hlt j i h).symm
+
+/-- The clopen absorption step follows from the separating quotient supply. -/
+theorem h2_of_separating_simple_quotients
+    (hsupply : ∀ k, 2 ≤ k → HasSeparatingSimpleQuotients k) :
+    OMA.R_mo_141190_R1.H2 := by
+  classical
+  intro k hk A B hA hB hpA hpB
+  change freeMark k ∉ A at hpA
+  change freeMark k ∈ B at hpB
+  obtain ⟨V, hzero, hmono, hV, hpoint⟩ := exists_shrinking_clopen_neighborhoods hB hpB
+  have hpV (n : ℕ) : freeMark k ∈ V n :=
+    mem_iInter.mp (hpoint.symm ▸ mem_singleton (freeMark k)) n
+  obtain ⟨D, hD, hpair⟩ := exists_disjoint_clopen_copies (hsupply k hk) hA hpA V hV hpV
+  let R := B \ ({freeMark k} ∪ ⋃ n, D n)
+  let copies (n : ℕ) : Set B := Subtype.val ⁻¹' D n
+  have hsub (n : ℕ) : D n ⊆ B :=
+    (hD n).2.2.2.trans (hzero ▸ hmono (Nat.zero_le n))
+  have hR : IsOpen R :=
+    isOpen_remainder_of_shrinking_copies hB.isOpen hmono hV hpoint
+      (fun n => (hD n).1) (fun n => (hD n).2.2.2)
+  refine ⟨Subtype.val ⁻¹' R, copies, hR.preimage continuous_subtype_val,
+    fun n => (hD n).1.isOpen.preimage continuous_subtype_val, ?_, ?_, ?_, ?_⟩
+  · intro n
+    exact Set.disjoint_left.mpr fun x hx hxD => hx.2 (Or.inr (mem_iUnion.mpr ⟨n, hxD⟩))
+  · intro i j hij
+    exact Set.disjoint_left.mpr fun x hi hj => Set.disjoint_left.mp (hpair hij) hi hj
+  · ext x
+    have heq : x = (⟨freeMark k, hpB⟩ : B) ↔ x.1 = freeMark k :=
+      ⟨congrArg Subtype.val, fun h => Subtype.ext h⟩
+    change x ∈ (Subtype.val ⁻¹' R ∪ ⋃ n, copies n) ↔ x ≠ ⟨freeMark k, hpB⟩
+    simp only [mem_union, mem_preimage, R, Set.mem_sdiff, mem_singleton_iff, mem_iUnion,
+      copies, x.2, true_and, ne_eq, heq]
+    have hnone : (∃ n, x.1 ∈ D n) → x.1 ≠ freeMark k := by
+      rintro ⟨n, hn⟩ he
+      exact (hD n).2.2.1 (he ▸ hn)
+    tauto
+  · intro n
+    obtain ⟨e⟩ := (hD n).2.1
+    let en : D n ≃ₜ copies n :=
+      { toFun := fun x => ⟨⟨x.1, hsub n x.2⟩, x.2⟩
+        invFun := fun x => ⟨x.1.1, x.2⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl
+        continuous_toFun := (continuous_subtype_val.subtype_mk _).subtype_mk _
+        continuous_invFun := (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _ }
+    exact ⟨e.trans en⟩
+
 end OMA.MO141190

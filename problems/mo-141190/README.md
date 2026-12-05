@@ -50,7 +50,12 @@ At any point of the remainder, one neighborhood in the sequence
 excludes the point and contains the entire tail of the family. The
 finite prefix can then be removed by clopenness.
 
-Next, choose each copy inside its neighborhood minus all earlier
-copies and package the partition in the subtype. The
-[candidate notes](../../CANDIDATES.md) record the explicit matrix route
+Strong recursion now chooses each new copy inside its neighborhood
+minus the finite union of earlier copies. Lean checks the resulting
+partition in the subtype of the original clopen neighborhood, including
+the homeomorphisms from the copied set. This proves the exact reduction
+H2 conditional on the separating quotient supply.
+
+Next, construct that supply, starting with the free pair of integer
+transvections. The [candidate notes](../../CANDIDATES.md) record the explicit matrix route
 for the required finite simple quotients.

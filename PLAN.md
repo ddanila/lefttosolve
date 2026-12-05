@@ -181,9 +181,9 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-- **MO 141190 R1.H2 — prove clopen absorption away from the free marking.** Started: 2026-12-05 14:22 UTC. Box ends: 2026-12-06 14:22 UTC. Lean checks one clopen copy inside any neighborhood of the free marking, assuming a supply of separating finite simple quotients. The copy avoids the free marking. Lean also checks the shrinking clopen sequence and openness of the remainder for copies placed in it. Still needed are the recursive choice of disjoint copies, the packaging in the subtype and the quotient supply. [Notes](problems/mo-141190/README.md).
+- **MO 141190 R1.H2 — prove clopen absorption away from the free marking.** Started: 2026-12-05 14:22 UTC. Box ends: 2026-12-06 14:22 UTC. Lean checks the exact H2 conditional on simultaneous detection by finite centerless simple quotients, including recursive disjoint copies and the open remainder. The quotient supply remains. [Notes](problems/mo-141190/README.md).
 
-- Offline action: Choose each clopen copy inside its shrinking neighborhood minus the finite union of earlier copies, then pass the copies and the open remainder to the subtype of the original neighborhood.
+- Offline action: Start the separating quotient construction by proving the integer upper and lower transvections with parameter 2 generate a free pair via their action on pairs of integer coordinates.
 - Offline inputs: `problems/mo-141190/Cylinder.lean`, `problems/mo-141190/README.md`, `.git/mo141190-stage/OMAStatements/S_mo_141190.lean`, `.git/mo141190-stage/OMAReductions/R_mo_141190_R1.lean`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first action whose declared files are present. If none are ready, it reports missing inputs for the first action. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.
