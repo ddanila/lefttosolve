@@ -1409,3 +1409,46 @@ the degrees at cores and at its interior vertices. It is
 valid if each receiving factor has spare degree at its
 endpoint. The exhibited single-core exchange is an open
 trail of two edges.
+
+### The number of single-core exchanges can grow without bound
+
+Take \(r\ge2\) copies of the displayed four-cycle obstruction
+with disjoint label sets. In every copy, redirect the
+first-layer port `19` of core 0 to the label 9 of the next
+copy, cyclically. This preserves the layer counts, and the
+resulting completion is connected. Keep every incidence in
+its original factor. The redirected port is in the first
+factor, where layer-one label 9 has degree one. That label
+has no outside neighbor in any copy.
+
+In any palette-compatible decomposition, at least one core
+in every copy must change its factor assignments. Suppose
+all the core assignments of one copy are unchanged. Restrict
+a compatible coloring to that copy and return its redirected
+port to the original label 9. There is no outside conflict
+at the restored label. There is no same-factor conflict
+either, because the port is the only one at that label in
+its factor inside the copy. Other factors use disjoint
+palettes. This recovers a coloring of the original failing
+decomposition, a contradiction. Since every core must keep
+two incidences per factor, a changed core has at least two
+changed assignments. In particular every single-core repair
+sequence takes at least \(r\) exchanges.
+
+The bound is attained. At core 0 in each copy transpose
+incidence `28` from the first factor with incidence `17`
+from the second. The same template works in all copies:
+`013245 | 135402 | 543120 | 135402 | 104253 | 352041 | 5402`.
+The redirected port keeps the same color in every copy, so
+replacing the local port at a receiving label by the incoming
+copy does not change the colors meeting that label. Both
+the minimum number of exchanges \(r\) and the minimum number
+of changed incidence assignments \(2r\) are therefore exact.
+The resulting full coloring and connectedness were checked
+for rings of 2, 3, 7 and 12 copies.
+
+For comparison, a screen of 5,000 shuffled six-core completions
+with a single outside 4-cycle and one decomposition per sample
+found 34 failing decompositions. Every one could be repaired
+with a single-core exchange. This finite screen leaves open
+whether a single outside 4-cycle can force a longer repair.
