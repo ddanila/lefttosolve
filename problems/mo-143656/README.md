@@ -6959,19 +6959,20 @@ covered 5,892 of 9,039 classes at that checkpoint. After 2,339
 attempts, it had certified 553 classes and 5,061
 residual profiles, bringing the enumeration worklist to 6,122 classes.
 
-The separate [charge certificates](cost-two-charges.json) cover 163
-classes outside that enumeration worklist. They were found among 594
-classes the bounded memoized search did not verify. To replay them, feed
-the JSON keys as the pattern stream to `--verify-non-tight-charges`;
-the verifier checks the integer charge inequality on every core type.
-The enumeration and charge certificates cover 6,285 of 9,039 cost-two classes.
+The separate [charge certificates](cost-two-charges.json) cover 1,106
+classes outside the enumeration worklist. The first charge pass supplied
+163 certificates in 594 attempts. The next 2,537 attempts yielded 1,138
+certificates, of which 943 covered classes still outside the saved
+worklist. To replay the saved certificates, feed the JSON keys to
+`--verify-non-tight-charges`. The verifier checks the integer charge
+inequality on every core type.
 
 The [cost-two failure branches](cost-two-branches.json) cover 16
 additional classes from a 24-class sample that neither bounded
 enumeration nor the initial charge pass verified. The exact branch
 verifier checked all 104 leaves. Replay this file with
 `--verify-non-tight-branches` and its JSON keys as the pattern stream.
-The combined cost-two coverage is **6,301 of 9,039** classes.
+The combined cost-two coverage is **7,244 of 9,039** classes.
 
 For the last cost-three pattern, conditional charges certify
 27 of its 168 symmetry-reduced root types. Fix the chosen first core.
