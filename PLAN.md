@@ -181,10 +181,10 @@ For a deferred filing, record the owner, the site attempt and exact path/blob or
 
 ## In progress
 
-- **MO 141190 R1.H2 — prove clopen absorption away from the free marking.** Started: 2026-12-05 14:22 UTC. Box ends: 2026-12-06 14:22 UTC. Lean checks the exact H2 conditional on simultaneous detection by finite centerless simple quotients, including recursive disjoint copies and the open remainder. The quotient supply remains. [Notes](problems/mo-141190/README.md).
+- **MO 141190 R1.H2 — prove clopen absorption away from the free marking.** Started: 2026-12-05 14:22 UTC. Box ends: 2026-12-06 14:22 UTC. Lean checks the exact H2 conditional on simultaneous detection by finite centerless simple quotients, including recursive disjoint copies and the open remainder. Lean also checks that the two integer transvections freely generate and that every nontrivial word maps to a nonscalar matrix. The higher-rank embeddings and finite simple quotients remain. [Notes](problems/mo-141190/README.md).
 
-- Offline action: Start the separating quotient construction by proving the integer upper and lower transvections with parameter 2 generate a free pair via their action on pairs of integer coordinates.
-- Offline inputs: `problems/mo-141190/Cylinder.lean`, `problems/mo-141190/README.md`, `.git/mo141190-stage/OMAStatements/S_mo_141190.lean`, `.git/mo141190-stage/OMAReductions/R_mo_141190_R1.lean`
+- Offline action: For a nonscalar integer matrix, find a nonzero off-diagonal entry or diagonal difference and use it to preserve nonscalarity modulo every sufficiently large prime.
+- Offline inputs: `problems/mo-141190/Transvections.lean`, `problems/mo-141190/Cylinder.lean`, `problems/mo-141190/README.md`, `.git/mo141190-stage/OMAStatements/S_mo_141190.lean`, `.git/mo141190-stage/OMAReductions/R_mo_141190_R1.lean`
 
 List offline actions in priority order, each followed by an `Offline inputs:` bullet with its required checkout-relative files in backticks. `status.py --local-only` shows the first action whose declared files are present. If none are ready, it reports missing inputs for the first action. A fallback can be a candidate screen using tracked inputs. Verify its live eligibility before making it the active proof.
 

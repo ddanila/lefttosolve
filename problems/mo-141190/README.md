@@ -56,6 +56,15 @@ partition in the subtype of the original clopen neighborhood, including
 the homeomorphisms from the copied set. This proves the exact reduction
 H2 conditional on the separating quotient supply.
 
-Next, construct that supply, starting with the free pair of integer
-transvections. The [candidate notes](../../CANDIDATES.md) record the explicit matrix route
-for the required finite simple quotients.
+[Transvections.lean](Transvections.lean) checks that the upper and lower
+integer transvections with parameter 2 freely generate a subgroup.
+A nonzero power of either sends the other coordinate's strict
+absolute-value cone into its own. The free-product ping-pong lemma
+then gives injectivity. A scalar determinant-one matrix in dimension
+two squares to the identity, so torsion-freeness shows that every
+nonidentity word has a nonscalar image.
+
+Next, preserve a nonzero entry or diagonal difference modulo a large
+prime, then establish surjectivity and extend the construction to
+larger ranks. The [candidate notes](../../CANDIDATES.md) record the
+matrix route for the required finite simple quotients.
