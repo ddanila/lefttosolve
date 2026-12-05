@@ -2937,3 +2937,58 @@ color. These are additional endpoint conditions beyond
 the free-color path pairing tests. With exactly three
 residual ports at \(F\), at least one free color always
 occurs at most once there, so this test always applies.
+
+### The double-blocking colors restrict the remaining cases
+
+Call a color a double blocker if it occurs at least twice
+at \(F\) on colored core ports. If the omitted-port
+exchanges all fail, every color available at the omitted
+right label \(v\) is a double blocker. At least three
+colors are available. In particular, if only two reserved
+colors can be double blockers and exactly one free color
+can be a double blocker, then that free color must be
+available at \(v\). Consequently at most one free-colored
+edge is present there, and if there is one it uses the
+other free color. This also handles states with two
+free-colored edges at \(v\), since neither free color
+would then be available.
+
+For eight core ports at \(F\) and three residual ports,
+the five reserved ports there have multiplicities
+\((3,1,1)\) or \((2,2,1)\). For the terminal
+\((1,1,1)\) degree distribution, every reserved color
+must appear by the earlier argument. For the terminal
+\((2,1,0)\) degree distribution, the two colors at the
+last two labels have two reserved ports each, and the
+third color has at least one. After the color-preserving
+balance, at most one free color is a double blocker.
+The \((3,1,1)\) multiplicities therefore guarantee a repair.
+With \((2,2,1)\) the only failure can be a boundary-path
+pairing described above. More precisely, the omitted
+label must carry the singleton free color, since if it
+carried no free color the singleton color would be
+available for a repair.
+
+For nine core ports and three residual ports, if the
+six reserved multiplicities are \((3,2,1)\), the same
+boundary-path restriction applies. The other possible
+multiplicities in the terminal \((1,1,1)\) case are
+\((2,2,2)\), since each reserved color occurs at least
+once and at most three times. In the terminal
+\((2,1,0)\) case the two doubly reserved colors at
+the last two labels cannot occur at the first,
+which already has both as available colors. The
+remaining color then occupies the third slot at the
+fully reserved label and the one reserved slot at the
+degree-two residual label. This gives \((2,2,2)\).
+
+For the terminal four-residual-port pattern, the
+reserved multiplicities are \((2,2,1)\). If the two
+singleton labels can be given the same free color,
+the free multiplicities become \((3,1)\). Failure
+then again requires the singleton free color at the
+omitted label, which forces the path-pairing obstruction.
+If the two singleton labels are endpoints of one path,
+their opposite colors instead give free multiplicities
+\((2,2)\), and the double-blocker count alone does
+not decide the repair.
