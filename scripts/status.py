@@ -20,6 +20,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 from threading import Event
@@ -281,31 +282,38 @@ def section(text, title):
 
 def offline_work(text, sections=('In progress', 'Offline fallback')):
     """Report the next independent task and check its declared local inputs."""
-    body = '\n'.join(section(text, title) for title in sections)
     first = None
-    for entry in re.split(r'(?=^- Offline action: )', body, flags=re.M):
-        action = re.match(r'^- Offline action: (.+)$', entry, re.M)
-        if not action:
-            continue
-        inputs = re.search(r'^- Offline inputs: (.+)$', entry, re.M)
-        paths = re.findall(r'`([^`]+)`', inputs[1]) if inputs else []
-        missing = [path for path in paths if not (ROOT / path).is_file()]
-        work = dict(action=action[1], inputs=paths, missing=missing, ready=bool(paths and not missing))
-        if work['ready']:
-            return work
-        if first is None:
-            first = work
-    return first or dict(action=None, inputs=[], missing=[], ready=False)
+    for title in sections:
+        for entry in re.split(r'(?=^- Offline action: )', section(text, title), flags=re.M):
+            action = re.match(r'^- Offline action: (.+)$', entry, re.M)
+            if not action:
+                continue
+            inputs = re.search(r'^- Offline inputs: (.+)$', entry, re.M)
+            tools = re.search(r'^- Offline tools: (.+)$', entry, re.M)
+            paths = re.findall(r'`([^`]+)`', inputs[1]) if inputs else []
+            commands = re.findall(r'`([^`]+)`', tools[1]) if tools else []
+            missing = [path for path in paths if not (ROOT / path).is_file()]
+            missing_tools = [command for command in commands if shutil.which(command) is None]
+            work = dict(action=action[1], inputs=paths, missing=missing,
+                        tools=commands, missing_tools=missing_tools,
+                        ready=bool(paths and not missing and not missing_tools))
+            if work['ready']:
+                return work
+            if first is None:
+                first = work
+    return first or dict(action=None, inputs=[], missing=[], tools=[], missing_tools=[], ready=False)
 
 
-def show_offline_work(work):
+def show_offline_work(work, label='OFFLINE WORK'):
     if work['ready']:
-        print(f"OFFLINE WORK: {work['action']}")
-    elif work['missing']:
-        print('OFFLINE WORK: restore missing inputs: ' + ', '.join(work['missing']))
-    else:
-        print('OFFLINE WORK: record an independent action and its local inputs in PLAN.md')
-
+        print(f"{label}: {work['action']}")
+        return
+    if work['missing']:
+        print(f'{label}: restore missing inputs: ' + ', '.join(work['missing']))
+    if work['missing_tools']:
+        print(f'{label}: missing executables: ' + ', '.join(work['missing_tools']))
+    if not work['inputs']:
+        print(f'{label}: record an independent action and its local inputs in PLAN.md')
 
 
 def stamp(pattern, entry):
@@ -1046,10 +1054,7 @@ if __name__ == '__main__':
     if not options.json:
         show_offline_work(work)
         if not fallback['ready']:
-            if fallback['missing']:
-                print('OFFLINE FALLBACK: missing local inputs: ' + ', '.join(fallback['missing']))
-            else:
-                print('OFFLINE FALLBACK: record an independent action and its local inputs in PLAN.md')
+            show_offline_work(fallback, 'OFFLINE FALLBACK')
         sys.stdout.flush()
     if options.local_only:
         local = local_snapshot(at, actions, deferred, work, fallback)

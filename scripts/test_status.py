@@ -31,7 +31,7 @@ class OfflineWorkTests(unittest.TestCase):
             self.assertFalse(status.offline_work(text)['ready'])
             (Path(directory) / 'cache.lean').touch()
             self.assertEqual(status.offline_work(text), dict(
-                action='Read the pinned reduction.', inputs=['cache.lean'], missing=[], ready=True))
+                action='Read the pinned reduction.', inputs=['cache.lean'], missing=[], tools=[], missing_tools=[], ready=True))
         self.assertFalse(status.offline_work(plan())['ready'])
 
     def test_standing_fallback_is_checked_even_when_active_action_is_ready(self):
@@ -50,7 +50,7 @@ class OfflineWorkTests(unittest.TestCase):
         with TemporaryDirectory() as directory, patch.object(status, 'ROOT', Path(directory)):
             (Path(directory) / 'check.py').touch()
             self.assertEqual(status.offline_work(text), dict(
-                action='Run the local check.', inputs=['check.py'], missing=[], ready=True))
+                action='Run the local check.', inputs=['check.py'], missing=[], tools=[], missing_tools=[], ready=True))
             (Path(directory) / 'cache.lean').touch()
             self.assertEqual(status.offline_work(text)['action'], 'Read the pinned reduction.')
 
@@ -65,6 +65,29 @@ class OfflineWorkTests(unittest.TestCase):
             self.assertEqual(status.offline_work(plan() + fallback)['action'], 'Screen cached leads.')
             (root / 'proof.lean').touch()
             self.assertEqual(status.offline_work(plan(active) + fallback)['action'], 'Check the active proof.')
+
+    def test_missing_tool_selects_fallback_and_explains_unavailable_action(self):
+        active = ('- Offline action: Check the active proof.\n- Offline inputs: `proof.lean`\n'
+                  '- Offline tools: `lean`')
+        fallback = '\n## Offline fallback\n\n- Offline action: Read the proof.\n- Offline inputs: `proof.lean`'
+        with (TemporaryDirectory() as directory, patch.object(status, 'ROOT', Path(directory)),
+              patch.object(status.shutil, 'which', return_value=None)):
+            (Path(directory) / 'proof.lean').touch()
+            text = plan(active) + fallback
+            self.assertEqual(status.offline_work(text)['action'], 'Read the proof.')
+            unavailable = status.offline_work(text, ('In progress',))
+            self.assertEqual(unavailable['missing_tools'], ['lean'])
+            self.assertFalse(unavailable['ready'])
+            with patch('builtins.print') as output:
+                status.show_offline_work(unavailable)
+            output.assert_called_once_with('OFFLINE WORK: missing executables: lean')
+
+    def test_sections_cannot_supply_each_others_inputs(self):
+        text = plan('- Offline action: Check the proof.')
+        text += '\n## Offline fallback\n\n- Offline inputs: `proof.lean`\n'
+        with TemporaryDirectory() as directory, patch.object(status, 'ROOT', Path(directory)):
+            (Path(directory) / 'proof.lean').touch()
+            self.assertFalse(status.offline_work(text)['ready'])
 
 
 class QueueScan(unittest.TestCase):
