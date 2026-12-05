@@ -1374,3 +1374,38 @@ layer and increasing-label order followed by the outside
 vertices, is
 `153024 | 542310 | 304152 | 145230 | 201543 | 132054 | 0034`.
 The original triple adjacencies independently verify it.
+
+### A two-incidence exchange repairs the fixed palette obstruction
+
+Keep the completion of the preceding example. At core 0,
+exchange the factor assignments of incidences `19` and
+`17`. The two affected rows of the decomposition at that
+core become `17 28` for palette \(\{0,1\}\) and `19 27`
+for palette \(\{2,3\}\). The degrees at cores are unchanged.
+At each endpoint layer-label vertex the receiving factor has
+room for the transferred incidence.
+
+The repaired decomposition permits eight named outside
+assignments. One explicit full coloring, in the same order
+as above, is
+`023145 | 134502 | 453120 | 134502 | 105243 | 342051 | 4502`.
+Its colors use the prescribed palette at every incidence,
+and an independent check verified every adjacency against
+the original triples.
+
+There are 50 valid ways in this decomposition to transpose
+the factors of two incidences at a single core while keeping
+layer-label degree at most two. Exact component tests found
+that 26 admit a full palette coloring. The exhibited repair
+changes the minimum possible number of incidence assignments.
+Changing just one would violate the requirement of two
+incidences per factor at its core.
+
+More generally, in the union of two factors, one can transfer
+incidences along an alternating trail. A closed alternating
+trail preserves the degrees of both factors at all vertices.
+An open trail with endpoints on the layer-label side preserves
+the degrees at cores and at its interior vertices. It is
+valid if each receiving factor has spare degree at its
+endpoint. The exhibited single-core exchange is an open
+trail of two edges.
