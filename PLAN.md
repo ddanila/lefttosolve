@@ -190,9 +190,9 @@ List offline actions in priority order, each followed by an `Offline inputs:` bu
 
 Use this form for the one problem in progress:
 
-> **A…… — one-line state.** Started: 2026-12-02 14:00 UTC. Box ends: 2026-12-03 14:00 UTC. Half-time answer: …. [Notes](problems/…/README.md).
+> **A…… — one-line state.** Started: 2026-12-02 14:00 UTC. Box ends: 2026-12-03 14:00 UTC. Half-time answer: yes or no, then why. [Notes](problems/…/README.md).
 
-Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.py --todo` reads them and lists an overrun box, a missing half-time answer (is there a route to a single file inside the checker limits?) and commits to a parked problem under DO NOW.
+Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.py --todo` reads them and lists an overrun box, a half-time answer that does not start with yes or no (is there a route to a single file inside the checker limits?) and commits to a parked problem under DO NOW.
 
 ### Candidates with active work
 

@@ -265,6 +265,19 @@ class TimeBox(unittest.TestCase):
             self.assertEqual(len(self.actions(BOX+tail)), 1, tail)
         self.assertEqual(self.actions(BOX+'Half-time answer: yes, two reduction steps that each fit.'), [])
 
+    def test_an_answer_that_is_neither_yes_nor_no_is_not_an_answer(self):
+        for tail in ('Half-time answer: the general Lean route is unverified. First settle one step.',
+                     'Half-time answer: yesterday it looked possible.', 'Half-time answer: to be assessed'):
+            self.assertTrue(self.actions(BOX+tail)[0].startswith('HALF-TIME ANSWER due'), tail)
+        early = dt.datetime(2026, 12, 2, 6, 0, tzinfo=UTC)
+        self.assertEqual(self.actions(BOX+'Half-time answer: the route is unverified.', early), [])
+
+    def test_a_no_means_park_at_once(self):
+        early = dt.datetime(2026, 12, 2, 6, 0, tzinfo=UTC)
+        for at in (early, NOON):
+            self.assertTrue(self.actions(BOX+'Half-time answer: No, the certificate does not fit.', at)[0]
+                            .startswith('PARK NOW A1'))
+
     def test_two_entries_are_one_too_many(self):
         two = '- '+BOX+'Half-time answer: yes.\n- '+BOX.replace('A1', 'A2')+'Half-time answer: yes.'
         self.assertIn('2 problems in progress', self.actions(two)[0])

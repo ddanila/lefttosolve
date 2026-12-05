@@ -328,13 +328,18 @@ def box_actions(text, at):
             actions.append(f'{name}: write "Started: YYYY-MM-DD HH:MM UTC" and "Box ends: YYYY-MM-DD HH:MM UTC" in its '
                            'PLAN.md entry before any more proof work')
             continue
-        answer = re.search(r'Half-time answer[^:]*:\s*(?![.…\[])\S', entry)
+        # The answer counts only when it starts with yes or no: "unverified" or "to be assessed" is not an answer.
+        answer = re.search(r'Half-time answer[^:]*:\s*(yes|no)\b', entry, re.I)
         if at > end:
             actions.append(f'TIME BOX OVER for {name} (it ended {age(end.isoformat(), at)} ago): write down the one '
                            'obstacle, move it to "Parked" in PLAN.md and stop work on it')
+        elif answer and answer.group(1).lower() == 'no':
+            actions.append(f'PARK NOW {name}: its half-time answer is no. Write down the one obstacle, move it to '
+                           '"Parked" in PLAN.md and stop work on it')
         elif at > start+(end-start)/2 and not answer:
-            actions.append(f'HALF-TIME ANSWER due for {name}: write in its PLAN.md entry whether there is a route to a '
-                           'single proof file inside the checker limits. If not, park it now')
+            actions.append(f'HALF-TIME ANSWER due for {name}: start the answer in its PLAN.md entry with "yes" or "no": '
+                           'is there a route to a single proof file inside the checker limits, with every step named? '
+                           'Unverified or not yet assessed means no. If no, park it now')
     return actions
 
 
