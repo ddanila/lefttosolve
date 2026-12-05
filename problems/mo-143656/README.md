@@ -2820,55 +2820,78 @@ coordinate occurrences with the other three. Only eight
 and nine core ports at the fourth triple still need analysis
 when the fourth triple is chosen to maximize overlap.
 
-### The eight-port balance preserves the three residual incidences
+### Balance preserves the forbidden ports in every terminal pattern
 
-If \(F\) has eight core ports, the four-residual-port
-terminal pattern is impossible. When the search stops
-at three, keep their exact residual degrees and preserve
-the color of every reserved port at \(F\) during subsequent
-balancing. As in the seven-port argument, measure the
-residual degrees outside \(F\) after excluding the
-omitted eligible port.
+The bound two on searchable residual degree outside \(F\)
+can be reached while preserving each reserved color and
+residual degree at \(F\) in any terminal three- or four-port
+pattern. As above, exclude the omitted eligible port from
+the degree count and protect every label of \(F\): it can
+be vacated and refilled only with its original color.
 
-If a balance search fails, its reached labels outside
-\(F\) can take at most \(2m-1\) reserved ports, and those
-inside can take at most five. The cores reached from
-outside \(F\) offer at least \(3\max(m+1,3)-1\)
-reserved ports. This rules out \(m=1\) and \(m\ge3\).
-If \(m=2\), equality forces three reached cores offering
-eight ports, and the five reserved ports into \(F\) must
-all belong to reached labels. In either terminal
-distribution this includes every label with a positive
-residual degree in \(F\): for \((1,1,1)\) all three labels
-have reserved ports since two labels can carry at most
-four; for \((2,1,0)\) each of the three labels has a
-reserved port or the label of degree two has no reserved
-port. In that last subcase the two labels with reserved
-ports have only one residual port in total. The following
-argument therefore gives unconditional balance for
-\((1,1,1)\), and for \((2,1,0)\) when all three labels
-have reserved ports.
+Suppose a search fails. Let \(m\) be the number of reached
+labels outside \(F\), \(E\) their searchable residual port
+count, and \(n\) the number of cores incident to these
+ports. Then \(E\ge2m+1\) and \(n\ge\max(m+1,3)\).
+Those cores offer at least \(3n-1\) reserved ports.
+There are at most \(2m-1\) reserved ports at the reached
+labels outside \(F\), and at most six at \(F\). The
+capacity bound immediately excludes \(m=1\) and \(m\ge4\).
 
-In those cases the three cores already meet at least
-five searchable residual ports outside \(F\), and cannot
-also meet all three residual ports in \(F\), since each
-has at most two searchable residual ports. A new core
-reached from \(F\) offers one further reserved port,
-even when we require the exact vacated color. The missing
-color has already been counted in the eight offered by
-the three original cores. This contradicts equality
-and finishes the balance for these cases.
+There is a stronger incidence bound when \(m=2,3\).
+Among the \(mn\) possible core-label pairs between these
+cores and the reached labels outside \(F\), \(E\) are
+occupied by residual incidences. The reserved ports
+offered by these cores can therefore include at most
+\(mn-E\) ports outside \(F\). At least
+\((3-m)n+E-1\) of their offered ports must end in \(F\).
+For \(m=2\) this number is at least seven, a contradiction.
 
-After such a balance, in distribution \((2,1,0)\) the
-label of residual degree two uses both free colors. The
-color used at the degree-one forbidden label consequently
-occurs twice at \(F\), and the other free color occurs
-once. If there is no colored residual port at the omitted
-port's right label, the latter color is available there.
-If there is such an edge and its path differs from the
-path of the degree-one forbidden label, give it the same
-color as the singleton forbidden port. The free color
-occurring only once at \(F\) is then available for the
-omitted-port exchange. If the two labels lie on the same
-path, the path's even length forces opposite edge colors.
-That case requires another repair.
+For \(m=3\) it is at least six. Equality is necessary:
+all six reserved ports at \(F\) are offered, and the
+total capacity bound forces \(n=4\) and exactly eleven
+offered ports. This is possible only with three residual
+ports in \(F\) and original degree three at each label
+there. As each label has at most two residual ports,
+each has a reserved port, so all three are reached.
+The four cores already meet at least seven searchable
+residual ports outside \(F\). They cannot meet all three
+remaining ports at \(F\), since each has at most two
+searchable residual ports. The new core reached from
+\(F\) supplies another offered port under the color
+protection rule. It has every reserved color, since the
+single missing color was already counted among the
+four cores. This contradicts the total capacity.
+Thus balancing succeeds.
+
+### Two-color path tests after the final balance
+
+After balancing, omit the chosen eligible port and use
+the two free colors on the residual graph. At its right
+label \(v\), at most one residual edge is colored. If a
+free color appears at most once at \(F\) and is unused
+at \(v\), the omitted-port exchange succeeds, since
+failure for that color requires two blockers at \(F\).
+This gives the following tests, using that paths between
+right endpoints have even length and opposite edge
+colors at their ends.
+
+- In distribution \((2,1,0)\), the degree-two label uses
+  both free colors. Color the edge at the degree-one
+  label and the edge at \(v\), if any, alike. This makes
+  the other color available and used only once at \(F\).
+  The choice is possible unless those two labels are
+  endpoints of the same path.
+- In distribution \((1,1,1)\), choose a color for the
+  edge at \(v\), if present, and for at least two of
+  the three edges at \(F\). The other color is then
+  available at \(v\) and used at most once at \(F\).
+  This choice is possible unless there is a path from
+  \(v\) to one forbidden label and another path between
+  the other two forbidden labels.
+- In distribution \((2,1,1)\), give the two singleton
+  edges at \(F\) and the edge at \(v\), if any, the same
+  color. The other color is available at \(v\) and
+  occurs only at the degree-two label of \(F\).
+  This choice is possible unless two of the specified
+  right labels are endpoints of the same path.
