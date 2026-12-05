@@ -5754,3 +5754,87 @@ open.
 The designation and bounded-cut test agreed with the original
 flow on 1,539 sampled pair choices of shared cost at most four,
 including both feasible and infeasible choices at every cost.
+
+#### A sufficient test using only outside-label incidences
+
+For a pair choice of shared cost four, assign each core's
+first-side port indicators fractionally. Force exclusive
+forbidden ports as before, and keep each port at an unmarked
+degree-four label between \(1/4\) and \(3/4\). Then every such
+label has total first-side weight between one and three,
+regardless of how its four ports are connected. If the
+assignment puts weight three at each core and weight two at
+the merged shared vertex, it is feasible for the original
+interval flow. Integrality of that flow gives an actual split.
+
+This sufficient test needs just the outside-label incidences
+at each core. Let \(b\) count its forced first-side ports,
+\(s\) its shared ports, \(f\) its free ports at outside labels,
+and \(n\) its ports at unmarked labels. The possible weight
+on shared ports is the interval
+\[
+  [\max(0,3-b-f-3n/4),\ \min(s,3-b-n/4)].
+\]
+If any interval is empty the test fails. Otherwise the core
+choices are independent and weight two is attainable exactly
+when it lies between the sums of lower and upper endpoints.
+Cores with no outside incidences have the singleton interval
+zero and can be omitted. This test certified a pair choice
+for all 5,845 sampled completions of the 28 tight patterns.
+
+For an exhaustive search, a core type records only the two
+labels per coordinate, replacing every unmarked label by the
+same symbol. Two incidences at the same outside label are
+forbidden in one coordinate at one core. The nonnegative
+integer multiplicities of these types must account for exactly
+\(4-d\) ports at each label of outside multiplicity \(d\).
+For each candidate pair, a simultaneous obstruction to the
+sufficient test requires one of three conditions: a type
+with an empty interval occurs, the summed lower endpoint
+exceeds two, or the summed upper endpoint is below two.
+Scaling endpoints by four gives integer constraints for
+all three alternatives. This formulation leaves out all
+constraints on completion by unmarked labels. If it has
+no solution for a pattern, every actual completion of
+that pattern passes the full split test.
+
+The initial integer-program search reported infeasibility for
+25 of the 28 patterns, found two abstract profiles that fail
+the quarter bounds for every pair, and timed out on the
+remaining pattern. The infeasibility results are solver output
+without independently checked certificates.
+
+A stronger sufficient test keeps the same forced and shared
+quotas but restricts sums instead of individual unmarked
+ports. Assign every unmarked port at a nonroot core weight
+\(1/2\). In each coordinate, choose any set of at most four
+unmarked ports at distinct root cores. Require that their
+sum, plus \(1/2\) per missing port out of four, is between one
+and three. This covers any unmarked label in a completion:
+its ports at root cores have distinct cores, and its other
+ports each have weight \(1/2\). The interval flow again rounds
+the fractional assignment.
+
+For example, the outside triples
+\(\{000,011,022,101,112,120,202,210\}\) admit the following
+abstract core profile, where \(*\) denotes an unmarked
+label. The weights in the last column are doubled and listed
+in port order. They are for repeated pairs \((000,112)\)
+and \((011,120)\).
+
+| Core | First coordinate | Second coordinate | Third coordinate | Doubled weights |
+| --- | --- | --- | --- | --- |
+| 1 | \(*,*\) | \(*,2\) | \(*,1\) | \(0,1,1,2,0,2\) |
+| 2 | \(*,0\) | \(*,*\) | \(*,1\) | \(1,0,0,2,1,2\) |
+| 3 | \(*,1\) | \(0,1\) | \(0,2\) | \(2,0,0,2,2,0\) |
+| 4 | \(*,2\) | \(*,*\) | \(*,*\) | \(2,0,0,2,2,0\) |
+| 5 | \(*,2\) | \(*,2\) | \(*,*\) | \(0,0,1,2,2,1\) |
+
+All six pair choices of shared cost four fail the quarter
+test on this profile. The displayed weights put three at
+each core and two in total on the shared ports. For each
+coordinate the sum of deviations of the unmarked ports from
+\(1/2\), using at most one per core, lies in \([-1,1]\).
+Thus the stronger test succeeds for every completion of the
+profile. It also succeeded on the second profile returned
+by the integer-program search.
