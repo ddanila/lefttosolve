@@ -449,4 +449,166 @@ theorem hom_fixes_invariantIntegralCurve [T2Space G]
   exact isMIntegralCurve_Ioo_eq_of_contMDiff_boundaryless (t₀ := 0)
     (invariantField_smooth_one X) hcurve hγ (by simp [h0])
 
+theorem derivative_hom_defect_eq_zero (φ : G →* G)
+    (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ φ)
+    (hφ₁ : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ 1 =
+      ContinuousLinearMap.id ℝ (TangentSpace 𝓘(ℝ, E) (1 : G))) (g : G) :
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x => φ x * x⁻¹) g = 0 := by
+  let d (x : G) := φ x * x⁻¹
+  have hd : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ, E) d :=
+    (hφ.mul (contMDiff_inv (I := 𝓘(ℝ, E)) ∞)).mdifferentiable (by simp)
+  have hi := (contMDiff_inv (I := 𝓘(ℝ, E)) ∞ (G := G)).mdifferentiable (by simp) (1 : G)
+  have hd₁ : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) d 1 = 0 := by
+    apply ContinuousLinearMap.ext
+    intro X
+    have hp := derivative_product_at_identity (hφ.mdifferentiable (by simp) 1) hi
+      (map_one φ) (by simp) X
+    change mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) d 1 X = 0
+    erw [hp, hφ₁, derivative_inv_at_identity]
+    exact add_neg_cancel (X : E)
+  let L (a x : G) := a * x
+  let R (x : G) := φ g * x * g⁻¹
+  have hL (a x : G) : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) (L a) x :=
+    (contMDiff_mul_left (I := 𝓘(ℝ, E)) (n := ∞) (a := a)).mdifferentiable (by simp) x
+  have hR : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ, E) R :=
+    ((contMDiff_mul_right (I := 𝓘(ℝ, E)) (n := ∞) (a := g⁻¹)).comp
+      (contMDiff_mul_left (I := 𝓘(ℝ, E)) (a := φ g))).mdifferentiable (by simp)
+  have heq : d = (R ∘ d) ∘ L g⁻¹ := by
+    funext x
+    simp [d, R, L, mul_assoc]
+  have hg : L g⁻¹ g = 1 := inv_mul_cancel g
+  have hRd : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (R ∘ d) 1 = 0 := by
+    rw [mfderiv_comp _ (hR (d 1)) (hd 1)]
+    erw [hd₁]
+    exact ContinuousLinearMap.comp_zero _
+  apply ContinuousLinearMap.ext
+  intro X
+  change mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) d g X = 0
+  erw [heq]
+  have hc := mfderiv_comp_apply_of_eq (f := L g⁻¹) (g := R ∘ d) (x := g)
+    (y := (1 : G)) (hR.comp hd 1) (hL g⁻¹ g) hg X
+  erw [hc, hRd]
+  rfl
+
+omit [Group G] [LieGroup 𝓘(ℝ, E) ∞ G] in
+theorem eventually_eq_of_mfderiv_eq_zero [IsManifold 𝓘(ℝ, E) 1 G]
+    (f : G → G) (hf : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ, E) f)
+    (hz : ∀ x, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) f x = 0) (a : G) :
+    ∀ᶠ x in 𝓝 a, f x = f a := by
+  let I := 𝓘(ℝ, E)
+  let u := extChartAt I a
+  let v := extChartAt I (f a)
+  let z := u a
+  let F : E → E := v ∘ f ∘ u.symm
+  have ha : a ∈ u.source := mem_extChartAt_source a
+  have hfa : f a ∈ v.source := mem_extChartAt_source (f a)
+  have hzU : z ∈ u.target := u.map_source ha
+  have huz : u.symm z = a := u.left_inv ha
+  have hcv : ContinuousAt (f ∘ u.symm) z :=
+    hf.continuous.continuousAt.comp (continuousAt_extChartAt_symm'' hzU)
+  have hsource : (f ∘ u.symm) z ∈ v.source := by simpa [Function.comp_def, huz] using hfa
+  have hU : u.target ∩ (f ∘ u.symm) ⁻¹' v.source ∈ 𝓝 z := by
+    refine Filter.inter_mem ((isOpen_extChartAt_target a).mem_nhds hzU) ?_
+    exact hcv.preimage_mem_nhds ((show IsOpen v.source by simpa [v, extChartAt_source] using (chartAt E (f a)).open_source).mem_nhds hsource)
+  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp hU
+  have hD (y : E) (hy : y ∈ Metric.ball z r) : HasFDerivAt F (0 : E →L[ℝ] E) y := by
+    have hu := (mdifferentiableWithinAt_extChartAt_symm (hball hy).1).mdifferentiableAt
+      (by simp [I] : Set.range I ∈ 𝓝 y)
+    have hv : MDifferentiableAt I I v (f (u.symm y)) :=
+      mdifferentiableAt_extChartAt (by simpa [v, extChartAt_source] using (hball hy).2)
+    have hcomp := hv.hasMFDerivAt.comp y
+      ((hf (u.symm y)).hasMFDerivAt.comp y hu.hasMFDerivAt)
+    have h' : HasFDerivAt F
+        ((mfderiv I I v (f (u.symm y))).comp
+          ((mfderiv I I f (u.symm y)).comp (mfderiv I I u.symm y))) y :=
+      hcomp.hasFDerivAt
+    erw [hz, ContinuousLinearMap.zero_comp, ContinuousLinearMap.comp_zero] at h'
+    exact h'
+  have heq (y : E) (hy : y ∈ Metric.ball z r) : F y = F z :=
+    Metric.isOpen_ball.is_const_of_fderiv_eq_zero (convex_ball z r).isPreconnected
+      (fun x hx => (hD x hx).differentiableAt.differentiableWithinAt)
+      (fun x hx => (hD x hx).fderiv) hy (Metric.mem_ball_self hr)
+  have huBall : u ⁻¹' Metric.ball z r ∈ 𝓝 a :=
+    (continuousAt_extChartAt a).preimage_mem_nhds (Metric.ball_mem_nhds _ hr)
+  have huOpen : IsOpen u.source := by simpa [u, extChartAt_source] using (chartAt E a).open_source
+  filter_upwards [huBall, huOpen.mem_nhds ha] with x hx hxs
+  have hh := heq (u x) hx
+  have hfx : f x ∈ v.source := by
+    have hm := (hball hx).2
+    simpa [Function.comp_def, u.left_inv hxs] using hm
+  apply v.injOn hfx hfa
+  simpa [F, Function.comp_def, u.left_inv hxs, huz] using hh
+
+theorem hom_eq_id_of_derivative_eq_id [ConnectedSpace G] (φ : G →* G)
+    (hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ φ)
+    (hφ₁ : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ 1 =
+      ContinuousLinearMap.id ℝ (TangentSpace 𝓘(ℝ, E) (1 : G))) :
+    φ = MonoidHom.id G := by
+  let d (x : G) := φ x * x⁻¹
+  have hd : MDifferentiable 𝓘(ℝ, E) 𝓘(ℝ, E) d :=
+    (hφ.mul (contMDiff_inv (I := 𝓘(ℝ, E)) ∞)).mdifferentiable (by simp)
+  have he := eventually_eq_of_mfderiv_eq_zero d hd
+    (derivative_hom_defect_eq_zero φ hφ hφ₁) (1 : G)
+  let K := φ.eqLocus (MonoidHom.id G)
+  have hK : (K : Set G) ∈ 𝓝 (1 : G) := by
+    filter_upwards [he] with g hg
+    change φ g = g
+    have hu : φ g * g⁻¹ = 1 := by simpa [d] using hg
+    exact (mul_inv_eq_one.mp hu)
+  let _ : IsTopologicalGroup G := topologicalGroup_of_lieGroup (I := 𝓘(ℝ, E)) ∞
+  have ho := K.isOpen_of_mem_nhds hK
+  have htop : (K : Set G) = Set.univ :=
+    (show IsClopen (K : Set G) from ⟨K.isClosed_of_isOpen ho, ho⟩).eq_univ ⟨1, K.one_mem⟩
+  ext g
+  have hm : g ∈ (K : Set G) := htop ▸ Set.mem_univ g
+  exact hm
+
+theorem adjoint_eq_id_iff_mem_center [ConnectedSpace G] (g : G) :
+    adjointOperator (E := E) g = ContinuousLinearMap.id ℝ E ↔ g ∈ Subgroup.center G := by
+  constructor
+  · intro hg
+    let φ := (MulAut.conj g).toMonoidHom
+    have hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ φ := conjugation_smooth (E := E) g
+    have hφ₁ : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ 1 =
+        ContinuousLinearMap.id ℝ (TangentSpace 𝓘(ℝ, E) (1 : G)) := hg
+    have h := hom_eq_id_of_derivative_eq_id φ hφ hφ₁
+    apply Subgroup.mem_center_iff.mpr
+    intro x
+    have hx : g * x * g⁻¹ = x := congrFun (congrArg (fun f : G →* G => (f : G → G)) h) x
+    exact ((mul_inv_eq_iff_eq_mul).mp hx).symm
+  · intro hg
+    have heq : (fun h : G => g * h * g⁻¹) = id := by
+      funext h
+      rw [← Subgroup.mem_center_iff.mp hg h, mul_assoc, mul_inv_cancel, mul_one]
+      rfl
+    unfold adjointOperator adjoint
+    erw [heq, mfderiv_id]
+    rfl
+
+theorem infinitesimalAdjoint_injective [T2Space G] [CompleteSpace E]
+    (hs : OMA.S_mo_157178.IsSimpleLieGroup G) :
+    Function.Injective (infinitesimalAdjoint (E := E) (G := G)) := by
+  let _ : ConnectedSpace G := hs.1
+  let ρ := adjointOperator (E := E) (G := G)
+  have heq : {g : G | ρ g = ρ 1} = (Subgroup.center G : Set G) := by
+    ext g
+    change ρ g = ρ 1 ↔ g ∈ Subgroup.center G
+    have h1 : ρ 1 = ContinuousLinearMap.id ℝ E := adjoint_one
+    rw [h1]
+    exact adjoint_eq_id_iff_mem_center g
+  have hc : IsClosed (Subgroup.center G : Set G) := by
+    rw [← heq]
+    exact isClosed_eq adjoint_smooth.continuous continuous_const
+  have ht : Subgroup.center G ≠ ⊤ := by
+    obtain ⟨x, y, hxy⟩ := hs.2.1
+    intro h
+    have hy : y ∈ Subgroup.center G := h ▸ Subgroup.mem_top y
+    exact hxy ((Subgroup.mem_center_iff.mp hy) x)
+  obtain hdisc | htop := hs.2.2 (Subgroup.center G) ⟨inferInstance, hc⟩
+  · apply representation_derivative_injective_of_discrete ρ adjoint_smooth
+    · exact adjoint_mul (E := E)
+    · rw [heq]
+      exact isDiscrete_iff_discreteTopology.mpr hdisc
+  · exact (ht htop).elim
+
 end MO157178
