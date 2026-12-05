@@ -222,6 +222,14 @@ screened pairs. At the surviving pair (6263, 3286), the Bernoulli
 residues modulo 6263² are 20,072,915 and 32,955,906. Another
 136 direct checks matched across different exponent periods.
 
+The prime-power calculation now gives an exact criterion for every odd
+n ≥ 7, including nonsquarefree inputs. Quartic vanishing holds exactly
+when every prime p dividing n is at least five, neither n−3 nor n−5 is
+divisible by p−1, and n² divides the numerator of B_(n−3). Lean proves
+this by identifying the cube test on p^a with p^(2a) divisibility of
+that numerator and combining the exact prime powers. Direct arithmetic
+matched the Faulhaber remainder and cube test in 1,044 prime-power checks.
+
 For odd squarefree n, Lean also proves the converse: the two Bernoulli
 divisibility tests at every prime divisor characterize quartic vanishing.
 For three distinct primes p < q < r, all at least five, the indices can
@@ -277,8 +285,11 @@ primes 9,349 and 362,903 after the small prime factors are excluded.
 The computed residues modulo the respective cubes are
 229,851,773,745,284,151, 353,635,778,846 and 20,402,745,161,402,280.
 Lean verifies that these three cube exclusions together with the
-index-24 exclusion suffice to raise the floor to 30. The numerical
-residues for indices 26 and 28 still need their complete certificates.
+index-24 exclusion suffice to raise the floor to 30. [BernoulliIndex26.lean](problems/a284760/BernoulliIndex26.lean)
+certifies the full residue at 657,931 and raises the global floor to 28.
+Generate its prerequisite with
+`generate_modular_sum.py 284800697849885491 19079996 657931 OUTPUT --block-size 4096 --blocks-per-module 1`.
+The two index-28 residues still need their combined exclusion proof.
 
 The checked carry identity transports square divisibility in both
 directions when the two exponents are nonzero modulo the prime.

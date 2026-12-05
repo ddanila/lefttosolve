@@ -152,6 +152,31 @@ theorem quartic_zero_bernoulli_index_ge_twenty_six_of_cube_exclusion
     rw [hc]
     exact hcert
 
+/-- Excluding the two candidate cubes for indices 24 and 26 raises
+the reduced Bernoulli index floor to 28. -/
+theorem quartic_zero_bernoulli_index_ge_twenty_eight_of_cube_exclusions
+    (n p : ℕ) [Fact p.Prime] (hn : 7 ≤ n) (ho : Odd n) (hp : 5 ≤ p) (hpn : p ∣ n)
+    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2))
+    (h24 : ¬ (2294797 : ℤ) ^ 3 ∣ rangeMoment ℤ 2294797 61959516)
+    (h26 : ¬ (657931 : ℤ) ^ 3 ∣ rangeMoment ℤ 657931 19079996) : 28 ≤ (n - 3) % (p - 1) := by
+  have hl := quartic_zero_bernoulli_index_ge_twenty_six_of_cube_exclusion n p hn ho hp hpn hd h24
+  obtain ⟨_, _, he, _⟩ := quartic_zero_bernoulli_combo_index n p hn ho hp hpn hd
+  by_contra! h
+  have hk : (n - 3) % (p - 1) = 26 := by
+    rw [Nat.even_iff] at he
+    omega
+  apply not_quartic_zero_of_bernoulli_index_exclusions n p 26 hn ho hp hpn hk _ hd
+  intro q hq hlarge hnum
+  rw [show (bernoulli 26).num.natAbs = 13 * 657931 by
+    rw [bernoulli_eq_small 26 (by decide) (by decide)]
+    decide +kernel] at hnum
+  rcases hq.dvd_mul.mp hnum with ha | ha
+  · have hsmall := Nat.le_of_dvd (by decide : 0 < 13) ha
+    omega
+  · have hc := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 657931)).mp ha
+    rw [hc]
+    exact h26
+
 /-- Four explicit cube certificates suffice to exclude indices 24, 26
 and 28 at every prime divisor of an odd quartic-zero input. -/
 theorem quartic_zero_bernoulli_index_ge_thirty_of_cube_exclusions
@@ -162,38 +187,25 @@ theorem quartic_zero_bernoulli_index_ge_thirty_of_cube_exclusions
     (h28a : ¬ (9349 : ℤ) ^ 3 ∣ rangeMoment ℤ 9349 289816)
     (h28b : ¬ (362903 : ℤ) ^ 3 ∣ rangeMoment ℤ 362903 11249990) :
     30 ≤ (n - 3) % (p - 1) := by
-  have hl := quartic_zero_bernoulli_index_ge_twenty_six_of_cube_exclusion n p hn ho hp hpn hd h24
+  have hl := quartic_zero_bernoulli_index_ge_twenty_eight_of_cube_exclusions n p hn ho hp hpn hd h24 h26
   obtain ⟨_, _, he, _⟩ := quartic_zero_bernoulli_combo_index n p hn ho hp hpn hd
   by_contra! h
-  have hk : (n - 3) % (p - 1) = 26 ∨ (n - 3) % (p - 1) = 28 := by
+  have hk : (n - 3) % (p - 1) = 28 := by
     rw [Nat.even_iff] at he
     omega
-  rcases hk with hk | hk
-  · apply not_quartic_zero_of_bernoulli_index_exclusions n p 26 hn ho hp hpn hk _ hd
-    intro q hq hlarge hnum
-    rw [show (bernoulli 26).num.natAbs = 13 * 657931 by
-      rw [bernoulli_eq_small 26 (by decide) (by decide)]
-      decide +kernel] at hnum
-    rcases hq.dvd_mul.mp hnum with ha | ha
-    · have hsmall := Nat.le_of_dvd (by decide : 0 < 13) ha
+  apply not_quartic_zero_of_bernoulli_index_exclusions n p 28 hn ho hp hpn hk _ hd
+  intro q hq hlarge hnum
+  rw [show (bernoulli 28).num.natAbs = 7 * 9349 * 362903 by
+    rw [bernoulli_eq_small 28 (by decide) (by decide)]
+    decide +kernel] at hnum
+  rcases hq.dvd_mul.mp hnum with ha | ha
+  · rcases hq.dvd_mul.mp ha with hb | hb
+    · have hsmall := Nat.le_of_dvd (by decide : 0 < 7) hb
       omega
-    · have hc := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 657931)).mp ha
+    · have hc := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 9349)).mp hb
       rw [hc]
-      exact h26
-  · apply not_quartic_zero_of_bernoulli_index_exclusions n p 28 hn ho hp hpn hk _ hd
-    intro q hq hlarge hnum
-    rw [show (bernoulli 28).num.natAbs = 7 * 9349 * 362903 by
-      rw [bernoulli_eq_small 28 (by decide) (by decide)]
-      decide +kernel] at hnum
-    rcases hq.dvd_mul.mp hnum with ha | ha
-    · rcases hq.dvd_mul.mp ha with hb | hb
-      · have hsmall := Nat.le_of_dvd (by decide : 0 < 7) hb
-        omega
-      · have hc := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 9349)).mp hb
-        rw [hc]
-        exact h28a
-    · have hc := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 362903)).mp ha
-      rw [hc]
-      exact h28b
-
+      exact h28a
+  · have hc := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 362903)).mp ha
+    rw [hc]
+    exact h28b
 end OMA.A284760
