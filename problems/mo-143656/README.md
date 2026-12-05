@@ -6167,3 +6167,64 @@ search reached no five-core list with all eligible
 reservations failing, for zero, one, or two larger profiles.
 Thus the unreserved excess bound applies in every case
 with five heavy cores.
+
+#### Six heavy cores with at least two three-port cores
+
+When there are six heavy cores, four of which have at least
+four marked ports, reserve those four and leave the two
+three-port cores. The four-core check above applies, and the
+unreserved excess is two.
+
+When there are at most three larger cores, the checker seeks a
+four-core subset containing all of them. A reservation on all
+four again leaves excess two. There is also a second way to
+use the subset. Reserve both matchings on three of its cores
+and leave the fourth, a three-port core, unreserved. The
+unreserved excess is now three. If the fourth core has a
+marked port that is admissible and unused by at least one of
+the reserved colors, add just that port to the unmarked flow
+graph. This restores excess two. If the resulting degree-two
+subgraph uses that port, swap the edge colors on its component
+as needed to give the port its available color. All other
+edges in the component are unmarked, so that swap creates
+no additional marked restrictions.
+
+The checker orders the larger profiles first, uses the
+minimum profile symmetry in the first group, and stops a
+branch as soon as four of its profiles give either
+certificate. It verified that every six-core profile in
+the zero through three larger groups has a certificate.
+For example, the profile masks \(273,290,530,545,1096,1096\)
+have no four-core reservation but pass the single-port
+repair check. Together these results settle six heavy
+cores whenever at least two of them carry three marked
+ports.
+
+The repair also extends to two marked ports if one can be
+assigned to each color, with each label available for its
+assigned color after the reservations. If the ports share
+a label, the two edges must have opposite colors. If their
+labels differ, each marked label is a degree-one vertex
+in the factor when used. If both are used in one component,
+the path between their labels has even length, so the end
+edges again have opposite colors. If they lie in separate
+components their colors can be chosen independently.
+This permits reducing the unreserved excess by two, using
+two ports at different cores, before applying the same
+flow bound.
+
+For the remaining six-heavy case in which every heavy core
+has four marked ports, all 24 marked ports are at those six
+cores. Regard each marked label as a multigraph edge joining
+its two distinct incident cores. For a fixed color pair,
+the six permitted labels are six edges. A marked covering
+matching for the color is equivalent to orienting these
+edges with indegree one at every core. This is possible
+exactly when each component of the permitted multigraph is
+unicyclic, counting a pair of parallel edges as a cycle.
+In that case orientations away from each cycle are forced
+off the cycle, and each cycle has two directions. When two
+colors both permit a label, their orientations of its edge
+must point to different cores. This reduces compatibility
+for a fixed pair choice to constraints on cycle directions.
+It does not yet show that a compatible pair choice exists.

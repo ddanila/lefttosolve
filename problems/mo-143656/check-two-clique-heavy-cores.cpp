@@ -134,6 +134,87 @@ bool check_five(const std::vector<Forbidden>& candidates,
     return true;
 }
 
+// Reserve both colors on three cores. On the fourth, it suffices to
+// find one marked port that either of those colors can use.
+bool extend_with_extra(const Mask* core, unsigned remaining,
+                       Mask used_first, Mask used_second, Mask extra) {
+    if (!remaining)
+        return bool(extra & ~(used_first & used_second));
+    for (Mask left = *core & ~used_first; left; left &= left - 1) {
+        Mask a = first_port(left);
+        for (Mask right = *core & ~(used_second | a); right; right &= right - 1) {
+            Mask b = first_port(right);
+            if (extend_with_extra(core + 1, remaining - 1,
+                                  used_first | a, used_second | b, extra))
+                return true;
+        }
+    }
+    return false;
+}
+
+bool repaired_four(const std::vector<Forbidden>& candidates, const Mask* four) {
+    for (unsigned omit = 0; omit < 4; ++omit) {
+        if (count(four[omit]) != 3)
+            continue;
+        Mask cores[3];
+        unsigned next = 0;
+        for (unsigned j = 0; j < 4; ++j)
+            if (j != omit)
+                cores[next++] = four[j];
+        for (const auto& pair : candidates)
+            if (extend_with_extra(cores, 3, pair[0], pair[1], four[omit]))
+                return true;
+    }
+    return false;
+}
+
+bool check_six(const std::vector<Forbidden>& candidates,
+                const std::vector<Mask>& three_ports, const std::vector<Mask>& four_or_more,
+                unsigned larger_cores) {
+    std::array<Mask, 6> chosen{};
+    std::uint64_t nodes = 0;
+    auto visit = [&](auto&& recurse, unsigned depth, std::size_t start, Mask once, Mask twice) -> bool {
+        ++nodes;
+        if (depth == chosen.size()) {
+            std::cerr << "No reservation or single-port repair for six profiles";
+            for (Mask profile : chosen)
+                std::cerr << ' ' << profile;
+            std::cerr << '\n';
+            return false;
+        }
+        const auto& types = depth < larger_cores ? four_or_more : three_ports;
+        for (std::size_t i = start; i < types.size(); ++i) {
+            Mask profile = types[i];
+            if ((depth == 0 && !orbit_minimum(profile)) || (profile & twice))
+                continue;
+            bool reserved = false;
+            for (unsigned a = 0; a < depth && !reserved; ++a) {
+                for (unsigned b = a + 1; b < depth && !reserved; ++b) {
+                    for (unsigned c = b + 1; c < depth && !reserved; ++c) {
+                        unsigned larger = (a < larger_cores) + (b < larger_cores)
+                            + (c < larger_cores) + (depth < larger_cores);
+                        if (larger != larger_cores)
+                            continue;
+                        const Mask cores[] = {chosen[a], chosen[b], chosen[c], profile};
+                        reserved = has_reservation(candidates, cores, 4) || repaired_four(candidates, cores);
+                    }
+                }
+            }
+            if (reserved)
+                continue;
+            chosen[depth] = profile;
+            std::size_t next = depth + 1 == larger_cores ? 0 : i;
+            if (!recurse(recurse, depth + 1, next, once | profile, twice | (once & profile)))
+                return false;
+        }
+        return true;
+    };
+    if (!visit(visit, 0, 0, 0, 0))
+        return false;
+    std::cout << "Six cores with " << larger_cores << " larger types: " << nodes << " search nodes\n";
+    return true;
+}
+
 int main() {
     std::vector<Forbidden> candidates;
     for (unsigned a = 0; a < 4; ++a)
@@ -208,5 +289,8 @@ int main() {
               << triples << " triples, " << quadruples << " symmetry-reduced quadruples\n";
     for (unsigned larger = 0; larger <= 2; ++larger)
         if (!check_five(candidates, three_ports, four_or_more, larger))
+            return 1;
+    for (unsigned larger = 0; larger <= 3; ++larger)
+        if (!check_six(candidates, three_ports, four_or_more, larger))
             return 1;
 }
