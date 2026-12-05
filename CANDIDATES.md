@@ -583,6 +583,12 @@ the 2904–3109 range and raises the verified exclusion to
 the 3110–3301 range and raises the verified exclusion to
 3307² = 10,936,249. Generate its prerequisite with
 `python3 problems/a284760/generate_prime_range.py 3110 3301 OUTPUT --batch-size 2`.
+[PrimeBatch3499.lean](problems/a284760/PrimeBatch3499.lean) adds
+the 3302–3499 range and raises the verified exclusion to
+3511² = 12,327,121. The same screen excludes inputs with at least
+three prime factors counted with multiplicity below
+3511³ = 43,280,521,831. Generate its prerequisite with
+`python3 problems/a284760/generate_prime_range.py 3302 3499 OUTPUT --batch-size 2`.
 Generate the chirp prerequisite with
 `python3 problems/a284760/generate_prime_range.py 2204 2399 OUTPUT --batch-size 2`
 and each Bernoulli prerequisite with
