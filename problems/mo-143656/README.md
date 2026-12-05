@@ -3819,3 +3819,80 @@ opposite colors. In particular, if the two
 forbidden sets are disjoint, at most two paths
 obstruct the final coloring for any result of
 this degree-reduction procedure.
+
+### A single shared forbidden label can be cleared
+
+Suppose the two unreserved outside triples share exactly
+one layer-label vertex \(x\). After reducing every label
+of their forbidden union to residual degree at most one,
+we can reduce \(x\) further to degree zero. If it has
+degree one, start the alternating search at its sole
+residual port. The two outside occurrences and one
+residual port at \(x\) leave at most one blocker among
+the four reserved colors. Every other reached label
+again offers at least three colors after vacating.
+
+In a failed search, let \(m\) be the number of reached
+protected labels outside the forbidden union and \(f\)
+the number inside it other than \(x\). Here \(f\le4\).
+The reached labels have \(2m+f+1\) residual ports and
+at most \(2m+2f+1\) reserved ports. Hence
+\[
+3(m+\lceil(f+1)/2\rceil)\le2m+2f+1.
+\]
+The only candidates are \((m,f)=(0,1),(0,3),(1,3),(0,4)\).
+
+If \(m=0\) and \(f=1\) or \(3\), the capacity bound
+forces every reached core to have both residual
+ports in the reached set. When \(f=1\), its single
+core has no place for its three offered reservations
+in the two reached labels. When \(f=3\), each of the
+two reached cores has at most two other labels to
+receive three offered reservations. Both fail.
+
+For \((m,f)=(1,3)\), equality forces three cores, each
+with two residual ports in the set and offering
+exactly three colors, and every reached reserved
+port is offered. Each reached label of residual
+degree one has exactly one unavailable active
+color when expanded. At the root this color is
+the color of its original reservation; at other
+labels it is the reservation left in place after
+vacating. The one degree-two label likewise leaves
+one reserved color in place, which must be the same
+unavailable color at its two residual neighbors.
+If one of those neighbors is the root core, the
+root and the degree-two label both hold that
+unavailable color, but only the third core can
+offer it. If neither is the root core, each of
+the two neighbors has another degree-one residual
+label. Both of those labels and the degree-two
+label hold their common unavailable color, which
+only the root core can offer. Both violate equality.
+
+For \((m,f)=(0,4)\), equality forces three cores
+offering three colors each. The four degree-one
+labels other than the root each have two reserved
+ports, and the root has one. Two cores have two
+residual ports in the set, while one has just one.
+The latter core must reserve at three of the four
+labels where it has no residual port. In fact it
+must omit the root: each of the two cores with
+two residual ports offers a reservation at all
+three remaining labels, and the root has only
+one reservation. In particular the root core has
+two residual ports.
+
+Explore all first steps before expanding any
+reached label. The root core offers one port at
+each of the three reached labels other than its
+two residual labels. The other core with two
+residual ports has both at these first-step labels.
+At each, the original port at the root core is
+the one to be vacated, so the reserved port left
+in place belongs to the third core. To offer only
+three colors at its two residual ports, the second
+core would have to see the same unavailable color
+at both labels. The two reserved ports of the
+third core cannot have that same color. This
+rules out the final equality case and clears \(x\).
