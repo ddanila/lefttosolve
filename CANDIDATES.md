@@ -863,6 +863,12 @@ compatible with 6263 and 145 passed the middle-index filters.
 None passed the cube test. A separate direct recurrence agreed
 at 192529.
 
+The 195,001–200,000 extension tested another 411 primes and
+40,584,361 exponent classes. Of 193 square survivors, 185 were
+compatible with 6263 and 140 passed the middle-index filters.
+None passed the cube test. A separate direct recurrence agreed
+at 197507, with two square survivors and no cube survivor.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -873,10 +879,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 195023. With the cofactor scan through 2·10¹², the numerical
+screen is 200003. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-195023² = 38,033,970,529. The numerical bound for multiples of 6263 is
-6263·195023² = 238,206,757,423,127.
+200003² = 40,001,200,009. The numerical bound for multiples of 6263 is
+6263·200003² = 250,527,515,656,367.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -1275,6 +1281,16 @@ the range with
 `generate_prime_range.py 7592 7793 OUTPUT --batch-size 1 --coverage-size 64 --exclude 7607 --exclude 7643 --exclude 7687 --exclude 7691 --exclude 7727`.
 The five packed replacements passed at degree three below their
 respective primes after the direct checks hit the memory cap.
+
+[PrimeBatch7993.lean](problems/a284760/PrimeBatch7993.lean)
+extends the screen through 7993. Every prime factor other than 6263
+must be at least 8009, excluding odd composites below 8009² = 64,144,081.
+For at least three prime factors the lower bounds are 401,734,379,303
+when 6263 divides the input and 513,729,944,729 otherwise.
+Ten direct checks hit the memory cap. The direct check at 7823 was
+stopped after its packed replacement passed. The import comments give
+the range exclusions and flags for reproducing all eleven replacements.
+The 7901 replacement uses the checked coprime shortlist.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
