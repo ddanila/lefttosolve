@@ -10,4 +10,15 @@ Subdivide the fundamental square into closed dyadic cells. Cells above the diago
 
 Near the origin, several circles through the same lattice-norm level make subdivision alone inconclusive for diameters 26 and 34. The supplementary test splits the origin triangle `0 ≤ x ≤ y ≤ 1/128` at `x = y/4`. Its two triangles have vertices at the origin and at consecutive points `(0,1/128)`, `(1/512,1/128)`, and `(1/128,1/128)`. The same integer vertex test certifies both triangles for those diameters.
 
-Next formalize invariance under the lattice symmetries and bound the counting window in Lean. Then implement the finite certificate check with a kernel-evaluated checker and connect its cell counts to the exact statement. The Python certificate is executable evidence for the values. The statement-level Lean proof is still in progress.
+Lean checks lattice-symmetry invariance and normalization to the fundamental triangle, the finite counting window, and equivalence of the real distance test with the scaled integer comparison. The kernel evaluates all twenty upper witness counts in `upperCases_checked`. The theorem `vertexPoints_le_count` turns a finite intersection count at a list of rational vertices into a lower bound for any center in their convex hull.
+
+Next prove the dyadic subdivision covers the fundamental triangle, including the two supplementary origin triangles. Check the accepted cells' integer lower bounds with the kernel and connect both directions to the statement's `sInf`. The statement-level Lean proof is still in progress.
+
+The checked dependency workspace uses Lean 4.33.1 and Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. On this host, recheck from the repository root with:
+
+```sh
+root=$PWD
+export PATH="$HOME/.cache/lefttosolve-lean/lean-4.33.1-linux/bin:$PATH"
+cd "$root/.git/goal-screen-new/mo-481653-fc"
+"$root/scripts/capped.sh" lake env lean -DautoImplicit=false -j 2 "$root/problems/a123689/Geometry.lean"
+```
