@@ -9092,3 +9092,45 @@ P has derived length at most d+2. This gives
 d+2 iterations of the positive cover operator
 on that section. It does not by itself give a
 quartic fibre gap for sections of unbounded class.
+
+### The derived squared displacement can have unbounded central depth
+
+Full quartic splitting does not put D∩P′ at bounded
+upper-central depth, even for metabelian powerful
+2-groups. Here D is the normal subgroup generated
+by the squared displacements. Let R=(ℤ/2^nℤ)[i]
+with i²=−1, let A be the additive group of R[z]/(z^m),
+and let T act on A by multiplication by 1+4z.
+Write H=⟨T⟩ and P=A⋊H. This is a powerful 2-group:
+its commutator subgroup is (T−1)A=4zA, which
+lies in the fourth powers of A.
+
+The substitution z↦−z/(1+4z) defines an
+R-linear involution B on A. It sends 1+4z to
+its inverse, so BTB⁻¹=T⁻¹. Put J=iB. Then
+J²=−1 and JTJ⁻¹=T⁻¹. The automorphism θ acting
+by J on A and inversion on H has order four.
+The H-component of its quartic norm on (v,T^t)
+is trivial. Its A-component is the linear norm
+of T^tJ applied to v, which is zero because
+(T^tJ)²=−1. Thus the full quartic identity holds.
+
+The square θ² is negation on A and the identity
+on H. The displacement subgroup is exactly 2A:
+displacements of translations give every element
+of 2A and θ² is trivial on P/2A. In particular
+P′=4zA lies in D. The element 4z in D∩P′ has
+order 2^(n−2). Its successive commutators with T,
+up to the commutator convention, are obtained
+by repeated application of T−1. After l such
+applications the result is 4^(l+1)z^(l+1).
+This is nonzero whenever m>l+1 and n>2(l+1).
+Therefore no fixed upper-central depth contains
+D∩P′ throughout the family, and that intersection
+also has unbounded exponent.
+
+The intersection is abelian in this example.
+Thus the obstruction distinguishes bounded
+derived length from the stronger exponent
+and upper-central hypotheses used in the
+near-full fibre arguments.
