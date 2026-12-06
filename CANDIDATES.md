@@ -623,6 +623,38 @@ at least b/16 lines at t=b(b+1)/2 for b=16k and k≥2,
 in both hull cases. The earlier capacity calculation
 only requires e≥16 for b=2e, so the completion applies.
 
+### A smaller completion and a limit on shared-center copies
+
+For k copies of the eight-core seed, write e=8k and
+choose b=⌈√2 e⌉+18 rather than 2e. The number n of
+new secants satisfies
+
+    n−choose(e,2) = choose(b,2)−e(e−1) > 8(b−1).
+
+Indeed b≥√2 e+18 gives the left side at least
+(35√2/2+1)e+153, while b≤√2 e+19 bounds the right
+side by 8√2 e+144. This margin also implies the
+minimum-degree condition for the compatibility cycle.
+Thus the same insertion proof gives k lines in either
+hull case with b=8√2 k+O(1). The coefficient of b in
+the lower bound improves from 1/16 to 1/(8√2)
+as k increases.
+
+A direct attempt to get quadratically many lines by
+sharing quadrangles through a pencil of homologies
+has a restriction. Suppose a family of copies of one
+fixed quadrangle is obtained by projective maps
+U↦U+Sℓ(U), with the same projective center S and
+varying linear forms ℓ, and the maps are invertible.
+All images of that vertex lie on the same line
+through S. More than four distinct copies of that
+vertex violate the no-five-collinear hypothesis.
+Even if vertex images are reused, each of the four
+original vertices has at most four distinct images,
+so this family contributes at most sixteen core
+points. The construction of many lines needs a
+different way of sharing core points across copies.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
