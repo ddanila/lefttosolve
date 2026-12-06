@@ -6584,3 +6584,50 @@ all marked characters, and its product
 subgroups alone attain the resulting bound.
 Thus a smallest weighted counterexample
 is directly indecomposable.
+
+### The exceptional two-factor orbit actions are excluded
+
+For a proper intransitive minimal normal
+subgroup \(N\) in a transitive action of
+squarefree degree, apply Theorem 2.10 of
+Dobson, Malnič, Marušič and Nowitz to the
+induced action on an \(N\)-orbit. Its induced
+group is simple, except for three cases
+where it is \(T\times T\). In those cases
+the two simple factors act with orbit sizes
+\(5,6\), \(7,15\), or \(203,30\), respectively.
+The proof of the theorem shows that the
+individual factor actions on those orbits
+are primitive. [Theorem 2.10 and proof](https://www.academia.edu/143959560/Minimal_normal_subgroups_of_transitive_permutation_groups_of_square_free_degree)
+
+Consider one of the exceptional cases, let
+\(L=H\cap N\), and quotient \(N\) by the
+kernel of its action on the chosen orbit
+through the base point. The kernel lies
+in \(L\), so overgroups of \(L\) and their
+normalizers in \(N\) can be checked in the
+induced group. There the two factor orbit
+sizes are coprime. The coprime-index
+direct-product argument shows that the
+induced stabilizer is the product of the
+two factor stabilizers, and any overgroup
+splits in the same way. Each factor
+stabilizer is maximal by primitivity and
+self-normalizing by simplicity of the
+factor. Each factor overgroup is therefore
+self-normalizing in its factor, including
+the full factor. Their products are
+self-normalizing in the induced group,
+and their inverse images are self-normalizing
+in \(N\).
+
+The product comparison for self-normalizing
+intersections now excludes these three cases
+from a smallest weighted counterexample.
+Thus every proper minimal normal subgroup
+in such a counterexample has simple induced
+action on each of its orbits, with a
+nonmaximal point stabilizer in that simple
+image. This leaves the simple imprimitive
+orbit case and the case where the ambient
+group itself is simple.
