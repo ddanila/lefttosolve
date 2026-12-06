@@ -14986,6 +14986,37 @@ in $\gamma_{d+1}(P)$. The map into the abelian
 target $A/\gamma_{d+1}(P)$ has vanishing
 $(d+1)$-fold differences, giving the conclusion.
 
+### Density trades against commutator exponent in powerful metabelian groups
+
+Let $P$ be a finite powerful metabelian 2-group
+with $P'$ of exponent dividing $2^e$. Suppose
+$j^4=1$ and the quartic passing fraction in
+$Pj$ exceeds $1-2^{-d}$ for $d\ge1$. The quotient
+$P/P'$ satisfies the full quartic law at this
+density, so the twisted fourth-power map takes
+values in the abelian subgroup $P'$. The filtered
+difference result puts its image in $\gamma_{d+1}(P)$.
+
+The powerful embedding of each lower central
+term gives $\gamma_{i+1}(P)\subseteq\gamma_i(P)^4$.
+From $\gamma_2(P)=P'$ onward these are subgroups
+of one abelian group, so iteration gives
+
+$$
+\gamma_{d+1}(P)\subseteq 2^{2d-2}P'.
+$$
+
+Consequently the entire shifted coset satisfies
+$s^{2^{2+\max(e-2d+2,\,0)}}=1$.
+For example, above three quarters the
+fourth-power defect loses at least two powers
+of two relative to the exponent of $P'$, and
+above seven eighths it loses at least four.
+This interpolates between the majority bound
+from $P'$ and full quartic vanishing at higher
+density, without any condition on the squared
+shifting action.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
