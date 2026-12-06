@@ -17687,3 +17687,79 @@ of exponent four can have unbounded
 derived length despite their full
 quartic law.
 [Burnside groups of exponent four](https://www.mathnet.ru/links/5818c7ba498a37c9156b147ba8f51da8/jsfu360.pdf)
+
+### Dense shifted quartics bound Fitting height
+
+Let $R$ be a finite soluble group
+normal in an ambient group, and
+suppose a coset of $R$ has a
+positive fourth-power-one density
+$\delta$. There is a passing
+representative $a$ for which the
+product of the fixed-point counts
+on the odd-order $\langle R,a\rangle$-chief
+factors inside $R$ is at most
+$1/\delta$. In particular the
+Fitting height of $R$ is bounded
+in terms of $\delta$.
+
+Use the same tree of extendable
+lifts as in the shifted cube
+argument. Sampling uniformly
+among the retained children at
+each step has expected product
+of the retained fractions equal
+to $\delta$. Choose one passing
+leaf whose product is at least
+$\delta$. On a chief factor $V$
+the retained fraction is at most
+the reciprocal of the image
+order of $I+\alpha+\alpha^2+\alpha^3$,
+where $\alpha$ is conjugation by
+the chosen representative.
+On an odd-order factor the
+image is exactly the fixed
+space, since division by four
+is possible. The product bound
+follows.
+
+Intersecting and projecting the
+chief series into any $a$-invariant
+elementary abelian odd-order section
+gives a filtration by subquotients
+of the same odd chief factors.
+Fixed points are exact for the
+coprime action on these modules, so
+the product bound gives at most
+$1/\delta$ fixed points on the
+section. If conjugation by $a$
+has order two or four, Khukhro's
+prime-power-order theorem bounds
+the Fitting height. If the
+action is trivial, the odd part
+of $|R|$ is at most $1/\delta$,
+so the core of a Sylow two-subgroup
+has bounded index, which gives
+the same conclusion.
+[Khukhro, Corollary 1.3](https://arxiv.org/abs/1501.02071)
+
+For a finite group with a cover by
+$r$ true shifted fourth-power
+equations, restrict the cover to
+its soluble radical and translate
+the variable separately in each
+equation. Some shifted coset of
+the radical has fourth-power-one
+density at least $1/r$. Thus its
+Fitting height is bounded, in
+addition to the earlier index
+bound. The compactness argument
+for locally finite groups then
+gives a bounded-index normal
+subgroup all of whose finite
+subgroups have bounded Fitting
+height. For general intervening
+coefficients the fibre operators
+need not be norms of one
+automorphism; this argument
+uses the shifted-power form.
