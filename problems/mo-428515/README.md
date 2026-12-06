@@ -24505,3 +24505,48 @@ therefore be computed using the union of those
 directions, with no rectangular assumption and
 no mod-two action information from outside that
 layer required for the two controlled sections.
+
+### Depth-one rank-one directions can be used along with the later layers
+
+The square of an element \(I+2X\) has depth-two
+coefficient \(\bar X+\bar X^2\). For a rank-one
+\(\bar X=x\phi\), this equals
+\((1+\phi(x))\bar X\). Thus a rank-one direction
+with \(\phi(x)=0\) persists to all later layers
+by squaring. A rank-one projection with
+\(\phi(x)=1\) disappears from this squaring
+argument and may need to be counted at depth
+one itself. The affine cover and rank-one
+extraction still apply at depth one, since
+products of two perturbations vanish modulo
+four.
+
+Assume \(P\ge3\). Take the image and common
+kernel pairs \((I_1,F_1^{(1)})\) and
+\((I_{P-1},F_{P-1}^{(1)})\) for the rank-one
+directions in the two layers. Put
+\[
+  I=I_1+I_{P-1},\qquad F=F_1^{(1)}\cap F_{P-1}^{(1)} .
+\]
+The mod-two action on \(I\) is a quotient of
+the action on the direct sum \(I_1\oplus I_{P-1}\),
+by the addition map. The quotient \(V/F\)
+embeds equivariantly into
+\(V/F_1^{(1)}\oplus V/F_{P-1}^{(1)}\)
+by the two quotient maps. On each direct
+sum the action image embeds into the product
+of its two section images. Consequently the
+individual derived-length bounds obtained
+from the two affine covers give the same
+bound on \(I\) and \(V/F\), even if the
+passing shifts selected at the two depths
+are different.
+
+As before the only additional action to
+bound is on \(F/(F\cap I)\). This now uses
+rank-one directions at all eligible depths.
+For example \(F\le I\) still suffices for
+bounded derived length of the full binary
+action. For \(P=2\) there is just the
+depth-one pair, and the same criterion
+uses that pair alone.
