@@ -14008,6 +14008,44 @@ section the two displacement conditions are
 equivalent, so the linear depth needs no extra
 action assumption.
 
+### Homocyclic quotients give a mixed-exponent bound from image containment
+
+Assume the same centrality of $J^2$ and passing
+fraction $\delta>1/2$, and write
+$c=\lfloor\log_2(1/(2\delta-1))\rfloor$.
+Suppose only the image-containment condition
+$(T-I)A\subseteq 4A$ for all actions $T$ of $P$.
+If the smallest cyclic exponent of $A$ is $a$,
+the quotient $A/2^a A$ is homocyclic. Both its
+image-containment and order-drop conditions hold,
+so the preceding linear-depth argument applied
+there gives $s^{m2^{c+3}}K\in 2^a A$.
+If $A$ has exponent spread $w$, a further factor
+of $2^w$ kills this image. Thus
+$s^{m2^{c+3+w}}\in K$ without the order-drop
+hypothesis on the original mixed-exponent layer.
+
+The same argument can be applied successively in
+the power subgroups of $A$. Image containment is
+preserved under restriction to $2^iA$ and under
+quotients. The original passing set still supplies
+the density on every induced action image, and its
+majority representative has zero norm on all
+sections. If the distinct exponents of $A$ are
+$a_1<\cdots<a_d$, cut the list into consecutive
+blocks as above. The block from $a_i$ to $a_j$
+costs a factor $2^{c+3+a_j-a_i}$. Cutting at a gap
+whenever it exceeds $c+3$ yields a total factor
+$2^E$, where
+
+$$
+E=c+3+\sum_{i=1}^{d-1}\min(c+3,a_{i+1}-a_i).
+$$
+
+This is bounded in terms of the number of distinct
+cyclic exponents and the majority margin, even
+when the largest cyclic exponent is unbounded.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
