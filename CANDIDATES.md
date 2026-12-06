@@ -5494,3 +5494,63 @@ verified the sharp scalar counts.
 The argument leaves mixed-index actions
 without the applicable normal Sylow
 hypotheses and the general conjecture open.
+
+### The degree of a nontrivial coprime action bounds each complement fiber
+
+Retain the normal Sylow \(p\) hypothesis and
+write \(d=\operatorname{ord}_q(p)\).
+For a nonempty \(q\)-divisible fiber over
+\(W=K\cap P\), let \(Q_0\) be a Sylow
+\(q\)-subgroup of one member containing the
+chosen Sylow \(q\)-subgroup \(U\) of \(H\).
+In \(N_G(W)/W\) put \(L=N_P(W)/W\) and
+identify \(U,Q_0\) with their images.
+All possible images of \(K\) are the
+\(L\)-conjugates of \(Q_0\) containing \(U\).
+A conjugating element \(l\in L\) gives
+such a conjugate exactly if \(l\) centralizes
+\(U\). To see this, project \(l^{-1}ul\)
+to the quotient by \(L\). The restriction
+of that projection to \(Q_0\) is injective,
+so if \(l^{-1}ul\in Q_0\) it equals \(u\).
+The same reasoning shows that the stabilizer
+of the conjugation action on \(Q_0\) is
+\(C_L(Q_0)\). Hence the fiber size is
+\[
+  [C_L(U):C_L(Q_0)] .
+\]
+
+Since \(U\unlhd Q_0\) has index \(q\),
+the quotient \(Q_0/U\) acts on \(C=C_L(U)\).
+Its fixed subgroup is \(C_L(Q_0)\).
+The orbit count gives
+\(|C|\equiv |C_L(Q_0)|\pmod q\).
+The fiber size is a power of \(p\), so
+it is \(p^{ed}\) for some \(e\ge0\).
+It is at most \(p^{k-j}\) when
+\([W:R]=p^j\), with \(R=H\cap P\).
+In particular, only \(j\le k-d\) can
+have any nonsingleton fibers.
+
+If \(d>k\), all the fibers are singletons
+and \(C_q\times C_p^k\) is a comparison
+group. The conjectured inequality also
+holds when \(d=k\). Indeed, a nonsingleton
+fiber in that case must have \(j=0\) and
+size \(p^k\). Then \(W=R\),
+\(N_P(R)=P\), and \(C_L(U)=P/R\).
+The subgroup \(R\) is normal in \(G\),
+since \(P\) and \(Q_0\) both normalize
+it and generate \(G\). The subgroup
+\(U\) is normal in \(Q_0\) and centralizes
+\(P/R\) in the quotient. Thus \(H/R=U\)
+is normal in \(G/R\), so \(H\) is normal
+in \(G\) and the quotient \(G/H\)
+is itself the comparison group.
+
+This gives the normal Sylow \(p\) result
+for \(d\ge k\), including cases with
+\(q<p^k\) and \(q\nmid p-1\).
+Exact enumeration checked the fiber
+sizes and the normality implication on
+109 intervals in five split groups.
