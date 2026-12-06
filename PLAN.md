@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the fiber argument extends beyond solvable quotients by finding a positive substitution that descends through a nonabelian section with only two surviving cubic equations.
+- Offline action: For MO 428515, test the A5 cubic fiber bound on direct powers with factor-permuting conjugations. Determine whether a few factors suffice to exclude a cover with at most three surviving tests.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

@@ -3065,3 +3065,62 @@ argument works with r surviving tests when every
 nontrivial section quotient has at least r+1
 elements, by choosing r+1 representatives for
 each proper kernel in the transversal count.
+
+## A nonabelian section that needs four projected cubics
+
+Suppose a normal section is isomorphic to A5 and
+the conjugations on it are induced by permutations
+in S5. On a coset of the section a normalized cubic
+becomes a test on z z^a z^c, with a,c in S5. This
+follows by collecting the three variable occurrences
+and applying the inverse of the first conjugation
+to the variable. In A5 the largest fiber has size 21.
+Every fiber of size greater than five is a translate
+of the cube-one set, and three such translates cover
+at most 48 elements. Hence three projected tests
+cannot cover the section: if any is small the total
+is at most 5 + 21 + 21 = 47, and otherwise the union
+bound is 48. A cover with at most three surviving
+tests on a quotient fiber therefore cannot have an
+A5 section of this kind immediately below it.
+
+Here is an exhaustive check. Permutations are stored
+as their images of 0 through 4, and composition
+applies the right factor first.
+
+```python
+from collections import defaultdict
+from itertools import combinations, permutations, product
+
+S = list(permutations(range(5)))
+A = [p for p in S if sum(p[i] > p[j] for i in range(5)
+                        for j in range(i + 1, 5)) % 2 == 0]
+
+def mul(p, q):
+    return tuple(p[i] for i in q)
+
+def inv(p):
+    return tuple(p.index(i) for i in range(5))
+
+index = {p: i for i, p in enumerate(A)}
+mult = [[index[mul(p, q)] for q in A] for p in A]
+actions = [[index[mul(inv(a), mul(x, a))] for x in A] for a in S]
+
+cube_one = [x for x in A if mul(mul(x, x), x) == A[0]]
+translates = {sum(1 << index[mul(x, y)] for y in cube_one) for x in A}
+assert len(cube_one) == 21 and len(translates) == 60
+
+large = set()
+for a, c in product(actions, repeat=2):
+    fibers = defaultdict(int)
+    for x in range(len(A)):
+        fibers[mult[mult[x][a[x]]][c[x]]] |= 1 << x
+    large.update(mask for mask in fibers.values() if mask.bit_count() > 5)
+assert large == translates
+assert max((a | b | c).bit_count() for a, b, c in combinations(large, 3)) == 48
+assert any((a | b | c | d).bit_count() == 60
+           for a, b, c, d in combinations(large, 4))
+```
+
+Four shifted cubics do cover A5 by the last check,
+so the exclusion at three surviving tests is sharp.
