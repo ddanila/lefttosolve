@@ -25074,3 +25074,43 @@ It also works for a noncommutative normalized algebra if
 \(G\cap\mathcal A^\times\) has bounded derived length by another
 argument. In particular it is enough to find an invertible
 early direction with pairwise commuting binary conjugates.
+
+### A commuting family with zero common kernel suffices
+
+Let \(\mathcal W\) be a conjugation-invariant span of directions
+from layers with \(P-k>q\) on the section. Assume the
+endomorphisms in \(\mathcal W\) commute pairwise, and let
+\(\mathcal A\) be their unital algebra. For a passing shifted
+element \(T\), the same selected \(D_B\) annihilates all of
+\(\mathcal W\). For each \(X\in\mathcal W\) this gives
+\[
+  C_X T^2=X,\qquad
+  C_X=T^2XT^{-2}+TXT^{-1}+X\in\mathcal A.
+\]
+If \(\mathcal W\) generates the unit ideal of \(\mathcal A\),
+write \(I=\sum_i A_iX_i\), with \(A_i\in\mathcal A\) and
+\(X_i\in\mathcal W\). Then \((\sum_i A_i C_{X_i})T^2=I\).
+Its left factor is invertible, so again \(T^2\in\mathcal A^\times\).
+The derived-length argument using the abelian normal subgroup
+\(G\cap\mathcal A^\times\) now applies even if \(\mathcal W\)
+itself contains no invertible element.
+
+For this commutative algebra the unit-ideal condition is
+equivalent to \(\bigcap_{X\in\mathcal W}\ker X=0\). One direction
+follows by applying the unit-ideal equation to a common kernel
+vector. Conversely, if the generated ideal is proper, decompose
+the finite commutative algebra into its local factors and choose
+one factor in which the image of the ideal lies in the maximal
+ideal \(\mathfrak m\). The corresponding factor \(V_0\) of the
+section is nonzero, since the algebra acts faithfully.
+The maximal ideal is nilpotent, so the last nonzero
+\(\mathfrak m^jV_0\) is annihilated by all of \(\mathcal W\).
+This gives a nonzero common kernel vector.
+
+The criterion also extracts a controlled invariant summand
+when the common kernel is nonzero. The algebra factors where
+the generated ideal is the unit ideal form a \(G\)-invariant
+set because \(\mathcal W\) is invariant. Restrict to the sum
+of their factor spaces and use the same equations there.
+On the complementary factors the directions lie in nilpotent
+maximal ideals, and this argument leaves their actions open.
