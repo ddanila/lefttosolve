@@ -13810,6 +13810,36 @@ $s^{8m}\in K$. On a homocyclic section the
 $J_2$ assumption is equivalent to displacement
 image containment in $4A$.
 
+### The squared-action lift can start on a power subgroup
+
+It suffices for $J^2$ to centralize the action of
+$P$ on $B=2^vA$. If the displacements on $B$ lower
+orders by two powers of two, apply the preceding
+proof there to $b=2^v(s^mK)$. The passing set on
+the original coset still gives the inversion
+density on the action image on $2B$, and the chosen
+majority representative has zero norm on $B$ by
+restriction. Thus $8b=0$ and $s^{m2^{v+3}}\in K$.
+
+Alternatively, suppose the displacements on $B$
+only have image contained in $4B$. The same
+inversion-density proof uses the order equality
+for $I+I_2$ in place of that for $I+J_2$.
+It gives
+
+$$
+4b=Fb+e,\qquad F=-(4I+2R_t)(R_t-R_s)|_B,\qquad 2e=0.
+$$
+
+Now $F(B)\subseteq 8B$, and multiplying the
+equation by two gives $4(2b)=F(2b)$. Apply the
+increasing-chain bound to the cyclic exponents of
+$B$. If their maximum chain weight is $W$, then
+$2b$ is killed by $2^{2+W}$. This yields
+$s^{m2^{v+3+W}}\in K$ on a mixed-exponent layer,
+even when displacements do not lower element orders
+by two. If $B$ is trivial, $s^{m2^v}\in K$ already.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
