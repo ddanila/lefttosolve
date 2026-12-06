@@ -1130,6 +1130,11 @@ d prime exponents then exceeds k, forcing an input of at least
 6263·10007^(k·d+1). The order-three case also covers odd multiples
 of three that are coprime to five.
 
+For a cofactor of the form 10211^a·10223^b, the surviving class
+modulo 6262 allows just three residue pairs for (a mod 60, b mod 150).
+They are (9, 10), (29, 110) and (49, 60). Lean checks the table and
+derives the input lower bound 6263·10211^9·10223^10.
+
 If the cofactor has an even number of prime factors counted with
 multiplicity, Lean proves that one is at least 10067. All primes in
 [10007, 10067) have negative Euler character modulo 101, and the

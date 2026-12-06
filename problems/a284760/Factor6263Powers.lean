@@ -610,4 +610,50 @@ theorem cofactor_lower_bound_of_even_factor_count_6263 (m : ℕ)
     _ = m.primeFactorsList.prod := List.prod_erase hq
     _ = m := Nat.prod_primeFactorsList (by omega)
 
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+/-- The survivor class has three exponent pairs on the two smallest
+possible cofactor primes. -/
+theorem cofactor_two_smallest_prime_exponents_6263 (a b : ℕ)
+    (hn : 7 ≤ 6263 * (10211 ^ a * 10223 ^ b))
+    (ho : Odd (6263 * (10211 ^ a * 10223 ^ b)))
+    (hz : (6263 * (10211 ^ a * 10223 ^ b)) ^ 4 ∣
+      ∑ i ∈ Ico 1 (6263 * (10211 ^ a * 10223 ^ b)),
+        i ^ (6263 * (10211 ^ a * 10223 ^ b) - 2)) :
+    (a % 60, b % 150) ∈ ([(9, 10), (29, 110), (49, 60)] : List (ℕ × ℕ)) := by
+  let m := 10211 ^ a * 10223 ^ b
+  have hc := quartic_zero_6263_class (6263 * m) hn ho (dvd_mul_right _ _) hz
+  have hm := (ZMod.natCast_eq_natCast_iff _ _ 6262).mpr hc
+  change ((↑(6263 * (10211 ^ a * 10223 ^ b) : ℕ) : ZMod 6262)) = (3289 : ℕ) at hm
+  push_cast at hm
+  rw [show (6263 : ZMod 6262) = 1 by decide +kernel, one_mul] at hm
+  have ha : (10211 : ZMod 6262) ^ (a % 60) = 10211 ^ a := by
+    conv_rhs => rw [← Nat.mod_add_div a 60, pow_add, pow_mul,
+      show (10211 : ZMod 6262) ^ 60 = 1 by decide +kernel, one_pow, mul_one]
+  have hb : (10223 : ZMod 6262) ^ (b % 150) = 10223 ^ b := by
+    conv_rhs => rw [← Nat.mod_add_div b 150, pow_add, pow_mul,
+      show (10223 : ZMod 6262) ^ 150 = 1 by decide +kernel, one_pow, mul_one]
+  have htable : ∀ i : Fin 60, ∀ j : Fin 150,
+      (10211 : ZMod 6262) ^ i.val * 10223 ^ j.val = 3289 →
+      (i.val, j.val) ∈ ([(9, 10), (29, 110), (49, 60)] : List (ℕ × ℕ)) := by
+    decide +kernel
+  exact htable ⟨a % 60, Nat.mod_lt _ (by decide)⟩ ⟨b % 150, Nat.mod_lt _ (by decide)⟩
+    (by simpa only [ha, hb] using hm)
+
+theorem cofactor_two_smallest_prime_lower_bound_6263 (a b : ℕ)
+    (hn : 7 ≤ 6263 * (10211 ^ a * 10223 ^ b))
+    (ho : Odd (6263 * (10211 ^ a * 10223 ^ b)))
+    (hz : (6263 * (10211 ^ a * 10223 ^ b)) ^ 4 ∣
+      ∑ i ∈ Ico 1 (6263 * (10211 ^ a * 10223 ^ b)),
+        i ^ (6263 * (10211 ^ a * 10223 ^ b) - 2)) :
+    6263 * (10211 ^ 9 * 10223 ^ 10) ≤ 6263 * (10211 ^ a * 10223 ^ b) := by
+  have hm := cofactor_two_smallest_prime_exponents_6263 a b hn ho hz
+  simp at hm
+  have ha := Nat.mod_le a 60
+  have hb := Nat.mod_le b 150
+  have hamin : 9 ≤ a := by omega
+  have hbmin : 10 ≤ b := by omega
+  exact Nat.mul_le_mul_left _ (Nat.mul_le_mul
+    (Nat.pow_le_pow_right (by decide) hamin) (Nat.pow_le_pow_right (by decide) hbmin))
+
 end OMA.A284760
