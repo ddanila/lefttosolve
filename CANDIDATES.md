@@ -1073,6 +1073,13 @@ removed 53 rows before cube checks. No remaining row passed.
 At 282559 the independent recurrence matched the exact square survivor
 5806870006, which failed the cube test.
 
+The 285,001–290,000 extension tested 381 primes and 54,777,737
+exponent classes. Of 207 square survivors, 200 were compatible with
+6263 and 144 passed the middle-index filters. The gcd restriction
+removed 58 rows before cube checks. No remaining row passed.
+At 287557 the independent recurrence matched the exact square survivor
+79122746332, which failed the cube test.
+
 The independent recurrence is tracked in
 [screen_prime_direct.cpp](problems/a284760/screen_prime_direct.cpp).
 Build it with `c++ -std=c++17 -O3 problems/a284760/screen_prime_direct.cpp -o /tmp/a284760-direct`,
@@ -1090,10 +1097,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 285007. With the cofactor scan through 2·10¹², the numerical
+screen is 290011. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-285007² = 81,228,990,049. The numerical bound for multiples of 6263 is
-6263·285007² = 508,737,164,676,887.
+290011² = 84,106,380,121. The numerical bound for multiples of 6263 is
+6263·290011² = 526,758,258,697,823.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -1930,10 +1937,11 @@ The gcd identity would force 3 to divide the input, which the
 quartic condition excludes. The reduced-index floor remains 30
 in general. The same Lucas certificates and the prime floor show
 that indices 30, 32, 34 and 38 require prime divisors 1001259881,
-305065927, 151628697551 and 154210205991661, respectively. Every odd composite
-quartic zero below 1,910,627,900,801 therefore has reduced indices
-at least 40. Its cofactor after removing the tested prime must
-be divisible by a prime of at least 6263.
+305065927, 151628697551 and 154210205991661, respectively.
+The cofactor is at least 6263 and congruent to k+3 modulo p−1.
+When k+3 is smaller than both 6263 and p−1, the cofactor must be
+at least p−1. This raises the input bound for the reduced-index
+floor of 40 to 305065927·305065926 = 93,065,219,511,303,402.
 
 A divisor q ≥ 7 of an odd quartic zero also restricts the index
 at every prime divisor p with p−1 = 2bq. Lean proves that p must

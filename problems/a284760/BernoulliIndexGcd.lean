@@ -182,15 +182,10 @@ theorem quartic_zero_prime_at_index_38 (n p : ℕ) [Fact p.Prime]
     omega
   · exact (Nat.prime_dvd_prime_iff_eq hp prime_154210205991661).mp h
 
-/-- The remaining indices below 40 require a divisor too large
-for an odd composite input below the stated bound. -/
-theorem quartic_zero_short_index_ge_40_below_6263_mul_305065927 (n p : ℕ)
-    [Fact p.Prime] (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime)
-    (hp5 : 5 ≤ p) (hpn : p ∣ n) (hbound : n < 6263 * 305065927)
-    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
-    40 ≤ (n - 3) % (p - 1) := by
-  have hp : p.Prime := Fact.out
-  obtain ⟨t, ht⟩ := hpn
+private theorem quartic_zero_cofactor_ge_6263 (n p t : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : p.Prime)
+    (ht : n = p * t) (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    6263 ≤ t := by
   have htpos : 0 < t := by
     by_contra! h
     simp [show t = 0 by omega] at ht
@@ -207,9 +202,21 @@ theorem quartic_zero_short_index_ge_40_below_6263_mul_305065927 (n p : ℕ)
     have he := eq_6263_of_prime_dvd_lt_10427_of_quartic_zero n t.minFac hn ho htprime
       (by omega) hq hz
     omega
+  exact htlo.trans (Nat.le_of_dvd htpos htd)
+
+/-- The remaining indices below 40 require a divisor too large
+for an odd composite input below the stated bound. -/
+theorem quartic_zero_short_index_ge_40_below_6263_mul_305065927 (n p : ℕ)
+    [Fact p.Prime] (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime)
+    (hp5 : 5 ≤ p) (hpn : p ∣ n) (hbound : n < 6263 * 305065927)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    40 ≤ (n - 3) % (p - 1) := by
+  have hp : p.Prime := Fact.out
+  obtain ⟨t, ht⟩ := hpn
+  have htlo := quartic_zero_cofactor_ge_6263 n p t hn ho hcomp hp ht hz
   have hlo : 6263 * p ≤ n := by
     rw [ht, mul_comm 6263 p]
-    exact Nat.mul_le_mul_left p (htlo.trans (Nat.le_of_dvd htpos htd))
+    exact Nat.mul_le_mul_left p htlo
   have hidx := quartic_zero_bernoulli_index_ge_thirty n p hn ho hp5 ⟨t, ht⟩ hz
   obtain ⟨_, _, he, _⟩ := quartic_zero_bernoulli_index n p hn ho hp5 ⟨t, ht⟩ hz
   have hrows := quartic_zero_primes_at_indices_30_32_34 n p hn ho hp5 ⟨t, ht⟩ hz
@@ -236,5 +243,65 @@ theorem quartic_zero_short_index_ge_34_below_6263_mul_305065927 (n p : ℕ)
     34 ≤ (n - 3) % (p - 1) :=
   (by decide : 34 ≤ 40).trans
     (quartic_zero_short_index_ge_40_below_6263_mul_305065927 n p hn ho hcomp hp5 hpn hbound hz)
+
+/-- The residue forces the cofactor to reach at least p−1 when
+the index plus three is smaller than every possible cofactor. -/
+theorem quartic_zero_ge_prime_mul_pred_of_short_index_lt (n p : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : p.Prime) (hpn : p ∣ n)
+    (hk : ((n - 3) % (p - 1)) + 3 < min 6263 (p - 1))
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    p * (p - 1) ≤ n := by
+  obtain ⟨t, ht⟩ := hpn
+  have htlo := quartic_zero_cofactor_ge_6263 n p t hn ho hcomp hp ht hz
+  have hk6263 := hk.trans_le (min_le_left _ _)
+  have hkpred := hk.trans_le (min_le_right _ _)
+  have hpone : p ≡ 1 [MOD p - 1] := by
+    simpa only [Nat.sub_add_cancel hp.one_le, Nat.zero_add] using
+      ((Nat.modEq_zero_iff_dvd.mpr (dvd_refl (p - 1))).add_right 1)
+  have hnt : n ≡ t [MOD p - 1] := by
+    rw [ht]
+    simpa only [one_mul] using hpone.mul_right t
+  have hkn : ((n - 3) % (p - 1)) + 3 ≡ n [MOD p - 1] := by
+    simpa only [Nat.sub_add_cancel (by omega : 3 ≤ n)] using
+      (Nat.mod_modEq (n - 3) (p - 1)).add_right 3
+  have htlarge : p - 1 ≤ t := by
+    by_contra! h
+    have hh := hkn.trans hnt
+    change (((n - 3) % (p - 1)) + 3) % (p - 1) = t % (p - 1) at hh
+    rw [Nat.mod_eq_of_lt hkpred, Nat.mod_eq_of_lt h] at hh
+    omega
+  rw [ht]
+  exact Nat.mul_le_mul_left p htlarge
+
+/-- The first four surviving indices also give a much larger bound
+through the least positive cofactor in their residue class. -/
+theorem quartic_zero_short_index_ge_40_below_305065927_mul_pred (n p : ℕ)
+    [Fact p.Prime] (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime)
+    (hp5 : 5 ≤ p) (hpn : p ∣ n) (hbound : n < 305065927 * 305065926)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    40 ≤ (n - 3) % (p - 1) := by
+  have hp : p.Prime := Fact.out
+  have hidx := quartic_zero_bernoulli_index_ge_thirty n p hn ho hp5 hpn hz
+  obtain ⟨_, _, he, _⟩ := quartic_zero_bernoulli_index n p hn ho hp5 hpn hz
+  have hrows := quartic_zero_primes_at_indices_30_32_34 n p hn ho hp5 hpn hz
+  by_contra! h
+  have hk : (n - 3) % (p - 1) = 30 ∨ (n - 3) % (p - 1) = 32 ∨
+      (n - 3) % (p - 1) = 34 ∨ (n - 3) % (p - 1) = 36 ∨ (n - 3) % (p - 1) = 38 := by
+    rw [Nat.even_iff] at he
+    omega
+  have hlarge : 305065927 ≤ p := by
+    rcases hk with hk | hk | hk | hk | hk
+    · have hq := hrows.1 hk
+      omega
+    · have hq := hrows.2.1 hk
+      omega
+    · have hq := hrows.2.2 hk
+      omega
+    · exact ((quartic_zero_short_index_ne_36_and_42 n p hn ho hp5 hpn hz).1 hk).elim
+    · have hq := quartic_zero_prime_at_index_38 n p hn ho hp5 hpn hk hz
+      omega
+  have hnmin := quartic_zero_ge_prime_mul_pred_of_short_index_lt n p hn ho hcomp hp hpn
+    (lt_min (by omega) (by omega)) hz
+  exact (not_le_of_gt hbound) ((Nat.mul_le_mul hlarge (by omega : 305065926 ≤ p - 1)).trans hnmin)
 
 end OMA.A284760
