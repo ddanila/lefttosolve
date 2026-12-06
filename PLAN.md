@@ -373,7 +373,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether evaluating the early zero-derivative layers on action-fixed vectors and covectors closes the residual section after combining these spaces with the rank-one images and common kernels. The early-layer criterion also works when there are no rank-one directions.
+- Offline action: For MO 428515, test the early zero-derivative layers for large evaluation images or for subspace expansion. Full alternating matrix spaces now give a shifted square bound even in the absence of rank-one directions. Determine whether the commutator and squaring structure of actual layers supplies such a space on the residual section.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`, `problems/mo-428515/check_four_generator_cubic.cpp`
 
 - Offline action: For MO 242299, screen nonsolvable squarefree-degree actions with a nonmaximal stabilizer in a minimal normal subgroup. The weighted comparison now settles every solvable action at squarefree index, and the normalizer argument removes maximal orbit stabilizers in a minimal counterexample.\n- Offline inputs: `CANDIDATES.md`\n\n- Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

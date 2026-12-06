@@ -24656,3 +24656,59 @@ the remaining section is only
 If \(F\cap M\le I+E\), the three-section
 filtration gives the derived-length bound
 for the whole binary action.
+
+### Early layers with large evaluations need no rank-one generators
+
+Let an early layer \(W\) satisfy the zero-derivative
+condition for the selected shift. For every
+\(v\in\ker B\),
+\[
+   \{Xv:X\in W\}\ \le\ \ker B^2 .
+\]
+This follows from \(D_B(X)v=B^2Xv\).
+Consequently if every nonzero vector has an
+evaluation image of codimension at most \(c\),
+then the selected shift has square displacement
+rank at most \(c\). It suffices to find one such
+vector in \(\ker B\) for each selected shift.
+The same reasoning applies to induced maps on
+any invariant section preserved by \(W\).
+There is a second test on larger input spaces:
+multiplying the derivative identity by \(B^2\)
+on the left gives \(B^2XB^2=0\). Thus for
+\(J=\operatorname{im}B^2\) one has
+\(\sum_{X\in W}X(J)\le\ker B^2\).
+A layer for which this sum has dimension
+greater than \(\dim V-\dim J\) for every
+subspace \(J\) of dimension above \(c\)
+also forces square rank at most \(c\).
+
+For example fix a basis of \(V\) and consider
+the space \(\mathcal A\) of symmetric binary
+matrices with zero diagonal. For every nonzero
+\(v\), \(\mathcal A v=v^\perp\) for the standard
+coordinate pairing. Inclusion follows from
+\(v^{\mathsf T}Xv=0\). For the reverse inclusion
+take \(y\in v^\perp\) and any \(u\) with
+\(u^{\mathsf T}v=1\). Then
+\(X=yu^{\mathsf T}+uy^{\mathsf T}\) belongs to
+\(\mathcal A\) and sends \(v\) to \(y\).
+If \(W\) contains a subspace of codimension
+at most \(c\) in \(\mathcal A\), its nonzero
+evaluation images have codimension at most
+\(c+1\) in \(V\), giving the corresponding
+square-rank bound. If \(W\) contains all of
+\(\mathcal A\) and \(\dim V\ge4\), the bound
+improves to square displacement zero.
+Indeed \(B^3=0\) implies \(\dim\ker B\ge2\)
+in these dimensions. Two independent kernel
+vectors give distinct hyperplanes whose sum
+is \(V\), all annihilated by \(B^2\).
+
+The alternating matrix space in this test
+has unbounded codimension in the full
+endomorphism space and contains no nonzero
+rank-one matrices. It gives a separate
+criterion for applying the same derived-length
+argument whenever such a space is found in
+an early congruence layer.
