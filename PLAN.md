@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, look for a structural reason that the only large cubic fibers in both A5 and GL3(F2) are cube-one translates. Compare the coefficient pairs that attain the maximum.
+- Offline action: For MO 428515, bound the fibers of y²h y = k when both h and k are noncentral. Test whether pairs of solutions force a centralizer constraint in A5 or GL3(F2).
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

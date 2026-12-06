@@ -3291,3 +3291,57 @@ for a, b, c in combinations(translates - {anchor}, 3):
 
 Thus at least six cubic tests are required to cover
 the section under the specified actions.
+
+## The coefficient pairs producing the large fibers
+
+In both enumerations the large fiber occurs precisely
+for the test
+
+    x x^a x^(a²) = a³
+
+with a in the section itself. This is equivalent to
+(xa^(-1))³ = 1, which explains the translates.
+For A5 the bound for all other tests is five; for
+GL₃(F2) it is nine. Thus the exhaustive checks
+rule out large fibers for independently twisted
+cubics outside this specific shifted-power form,
+even when both coefficient actions are inner.
+
+To reproduce the classification, use the actions
+and multiplication table from either certificate.
+In A5, p(a) is the position of A[a] in S, using a
+lookup for the permutations of S. In GL₃(F2),
+p(a) = 2*a because the two actions for a were
+listed consecutively with the inner one first.
+Set cutoff to five or nine, respectively.
+
+```python
+from collections import Counter
+
+expected = {(p(a), p(mult[a][a]), mult[mult[a][a]][a])
+            for a in range(len(mult))}
+actual = set()
+for i, j in product(range(len(actions)), repeat=2):
+    alpha, beta = actions[i], actions[j]
+    sizes = Counter(mult[mult[x][alpha[x]]][beta[x]]
+                    for x in range(len(mult)))
+    actual.update((i, j, target) for target, size in sizes.items()
+                  if size > cutoff)
+assert actual == expected
+```
+
+For inner actions there is also a simple reduction
+toward a structural bound. Set y = x a^(-1). The
+equation x x^a x^c = b becomes
+
+    y² h y = k,   h = a² c^(-1),   k = b c^(-1) a^(-1).
+
+When k is central, the equation gives h = k y^(-3),
+so all solutions lie in the centralizer of h. A
+noncentral h then gives a centralizer-size bound.
+When h is central the equation is a cube-root test
+for k h^(-1); its solutions centralize that target.
+This handles the case with a central transformed
+coefficient or target. It leaves the case where
+both are noncentral and does not by itself give
+the sharp enumeration cutoffs.
