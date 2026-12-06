@@ -22,20 +22,18 @@ A file gets a pull request only when all of this holds:
   - SINGLES.md does not list it, and the site and GitHub show no open pull request of ours for it.
 
 It needs no clone. Every step looks for its own result before trying again, because GitHub answers 422, 500 and 502
-for writes that worked. Exit status: 0 done or nothing to do; 1 a read failed before anything was sent.
+for writes that worked. Exit status: 0 done or nothing to do; 1 a read or write needs follow-up.
 """
 import argparse
 import datetime as dt
-import json
 from pathlib import Path
 import re
-import subprocess
 import sys
-import tempfile
 import time
 
 import on_main
-from send_batch import checked, prerequisite, rows
+from send_batch import api as request_once, checked, prerequisite, rows
+from status import queue_cooldown
 
 ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM = on_main.UPSTREAM
@@ -44,29 +42,15 @@ RECORD = ROOT/'SINGLES.md'
 
 
 def api(path, body=None, method=None, attempts=5, pause=12, timeout=150):
-    """(parsed answer, error text), retried: a slow answer here is normal and not a reason to give up."""
-    args = ['gh', 'api', path]+(['--method', method] if method else [])
-    problem = ''
+    """Retry reads briefly. Let the caller reconcile writes and honor shared cooldowns."""
+    if method and method != 'GET':
+        return request_once(path, body, method, timeout=timeout)
     for attempt in range(attempts):
-        try:
-            if body is None:
-                result = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
-            else:
-                with tempfile.NamedTemporaryFile('w', suffix='.json', encoding='utf-8') as request:
-                    json.dump(body, request)
-                    request.flush()
-                    result = subprocess.run(args+['--input', request.name], capture_output=True, text=True, timeout=timeout)
-            if result.returncode == 0:
-                try:
-                    return json.loads(result.stdout), ''
-                except ValueError:
-                    problem = 'unreadable answer'
-            else:
-                problem = (result.stderr or result.stdout).strip()[:200]
-                if 'HTTP 404' in problem:
-                    return None, problem
-        except subprocess.TimeoutExpired:
-            problem = 'timeout'
+        answer, problem = request_once(path, body, method, timeout=timeout)
+        if answer is not None or 'HTTP 404' in problem:
+            return answer, problem
+        if cooldown := queue_cooldown(include_scan_failure=False):
+            return None, f'{problem} ({cooldown})'
         if attempt+1 < attempts:
             time.sleep(pause)
     return None, problem
@@ -127,17 +111,25 @@ def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
     new, problem = api(f'repos/{fork}/git/commits', dict(message=ident, tree=made['sha'], parents=[revision]), 'POST')
     if not new:
         return None, f'commit: {problem}'
-    for attempt in range(6):
-        existing, _ = api(f'repos/{fork}/git/ref/heads/{branch}', attempts=1)
-        if existing and existing['object']['sha'] == new['sha']:
+    ref = f'repos/{fork}/git/ref/heads/{branch}'
+    for attempt in range(7):
+        existing, problem = api(ref, attempts=1)
+        if isinstance(existing, dict) and existing.get('object', {}).get('sha') == new['sha']:
             break
-        if existing:                       # an older try at this file: move the branch to the new commit
-            api(f'repos/{fork}/git/refs/heads/{branch}', dict(sha=new['sha'], force=True), 'PATCH', attempts=1)
+        if attempt == 6 or not (isinstance(existing, dict) and existing.get('object', {}).get('sha')
+                                 or 'HTTP 404' in problem):
+            return None, f'branch ref unverified ({problem or "unexpected ref"})'
+        if existing:
+            _, problem = api(f'repos/{fork}/git/refs/heads/{branch}',
+                             dict(sha=new['sha'], force=True), 'PATCH', attempts=1)
         else:
-            api(f'repos/{fork}/git/refs', dict(ref=f'refs/heads/{branch}', sha=new['sha']), 'POST', attempts=1)
-        time.sleep(10)
-    else:
-        return None, 'the branch was not created'
+            _, problem = api(f'repos/{fork}/git/refs',
+                             dict(ref=f'refs/heads/{branch}', sha=new['sha']), 'POST', attempts=1)
+        if cooldown := queue_cooldown(include_scan_failure=False):
+            return None, f'branch write needs reconciliation ({problem or "ref update"}; {cooldown})'
+        if problem:
+            print(f'  WAIT {path}: branch write unverified ({problem}). Checking the ref again.', flush=True)
+            time.sleep(10)
     # The commit's own file list is the check. The compare endpoint answered 500 three times for a 110 KB file
     # (MO 393635, 2026-12-06), which left a verified branch without a pull request.
     shown, problem = api(f'repos/{fork}/commits/{new["sha"]}', attempts=5, pause=10)
@@ -150,6 +142,8 @@ def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
         found, problem = api(lookup, attempts=2)
         if not isinstance(found, list):
             problem = f'PR lookup unavailable ({problem or "unexpected response"})'
+            if cooldown := queue_cooldown(include_scan_failure=False):
+                return None, f'{problem}; {cooldown}'
             print(f'  WAIT {path}: {problem}. Checking again in 45 seconds.', flush=True)
             time.sleep(45)
             continue
@@ -158,6 +152,8 @@ def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
         opened, problem = api(f'repos/{UPSTREAM}/pulls', request, 'POST', attempts=1)
         if opened:
             return opened['number'], ''
+        if cooldown := queue_cooldown(include_scan_failure=False):
+            return None, f'PR creation needs reconciliation ({problem}; {cooldown})'
         print(f'  WAIT {path}: PR creation unverified ({problem}). Checking again in 45 seconds.', flush=True)
         time.sleep(45)
     found, lookup_problem = api(lookup, attempts=2)
@@ -177,6 +173,8 @@ def main():
     parser.add_argument('--model', default='gpt-6')
     options = parser.parse_args()
 
+    if cooldown := queue_cooldown(include_scan_failure=False):
+        sys.exit(f'send_singles: {cooldown}. Continue offline work')
     user, problem = api('user')
     head, problem2 = api(f'repos/{UPSTREAM}/git/ref/heads/main')
     if not user or not head:
@@ -238,8 +236,9 @@ def main():
             print(f'  FAILED {path}: {note}', flush=True)
         time.sleep(20)
     print(f'send_singles: opened {done}, failed {failed}. Commit SINGLES.md and put the numbers into PLAN.md; run it '
-          'again for the failed ones')
+          'again for the failed ones when due')
+    return int(bool(failed))
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

@@ -50,6 +50,29 @@ class Filing(unittest.TestCase):
             self.assertEqual(self.file(), (None, 'PR lookup unavailable (HTTP 502)'))
         api.assert_called_once()
 
+    def test_unavailable_ref_lookup_does_not_create_or_move_a_branch(self):
+        responses = [([], ''), ({'sha': 'tree'}, ''), ({'sha': 'head'}, ''), (None, 'HTTP 502')]
+        with patch.object(send_singles, 'api', side_effect=responses) as api:
+            self.assertEqual(self.file(), (None, 'branch ref unverified (HTTP 502)'))
+        self.assertEqual(api.call_count, 4)
+        self.assertIn('/git/ref/heads/', api.call_args.args[0])
+
+    def test_read_yields_to_shared_cooldown_without_sleep_or_another_request(self):
+        with (patch.object(send_singles, 'request_once', return_value=(None, 'HTTP 502')) as request,
+              patch.object(send_singles, 'queue_cooldown', return_value='deferred until 13:00 UTC'),
+              patch.object(send_singles.time, 'sleep') as sleep):
+            answer, problem = send_singles.api('read')
+        self.assertIsNone(answer)
+        self.assertIn('HTTP 502', problem)
+        self.assertIn('13:00 UTC', problem)
+        request.assert_called_once()
+        sleep.assert_not_called()
+
+    def test_write_transport_leaves_retries_to_the_reconciler(self):
+        with patch.object(send_singles, 'request_once', return_value=(None, 'HTTP 502')) as request:
+            self.assertEqual(send_singles.api('write', {}, 'POST'), (None, 'HTTP 502'))
+        request.assert_called_once()
+
     def test_create_retries_wait_for_a_readable_lookup_and_can_recover_closed_pr(self):
         seen = {'files': [{'filename': 'proofs/mo-1.lean', 'status': 'added',
                            'sha': on_main.blob_id(PROOF)}], 'parents': [{'sha': 'base'}]}
