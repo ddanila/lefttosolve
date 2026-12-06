@@ -17858,30 +17858,30 @@ polynomial.
 
 ### The norm on the Frattini layers of the 2-primary sections
 
-Let (P) be a Sylow two-subgroup of a Fitting layer of (R).
-Write (P_0=P) and (P_{j+1}=\Phi(P_j)). These terms are
-characteristic in (P), so their preimages can be inserted in the
+Let $P$ be a Sylow two-subgroup of a Fitting layer of $R$.
+Write $P_0=P$ and $P_{j+1}=\Phi(P_j)$. These terms are
+characteristic in $P$, so their preimages can be inserted in the
 normal series used for the passing-leaf count. Keep each elementary
-abelian layer (V_j=P_j/P_{j+1}) intact in that count, and refine the
+abelian layer $V_j=P_j/P_{j+1}$ intact in that count, and refine the
 odd Sylow factors into odd chief factors. This selects one passing
-representative (a) for the entire series, across all Fitting layers.
+representative $a$ for the entire series, across all Fitting layers.
 
-On (V_j) write (D_j=\alpha_j-I), where (\alpha_j) is conjugation
-by (a). Over the field of two elements, (D_j^4=0) and the quartic
-norm is (D_j^3). At the leaf corresponding to (a), a retained
-child represented by (av) has fourth power trivial modulo the lower
-term, so (D_j^3v=0). The retained fraction is at most
-(2^{-\operatorname{rank}D_j^3}). This uses the entire Frattini layer
+On $V_j$ write $D_j=\alpha_j-I$, where $\alpha_j$ is conjugation
+by $a$. Over the field of two elements, $D_j^4=0$ and the quartic
+norm is $D_j^3$. At the leaf corresponding to $a$, a retained
+child represented by $av$ has fourth power trivial modulo the lower
+term, so $D_j^3v=0$. The retained fraction is at most
+$2^{-\operatorname{rank}D_j^3}$. This uses the entire Frattini layer
 at once and therefore detects Jordan blocks that a chief refinement
 could split. The same product estimate then gives
-[
+$$
   2^{\sum_j \operatorname{rank}D_j^3}
-  \prod_{W\text{ odd chief}} |C_W(a)| \le 1/\delta,
-]
+  \prod_{W\text{ odd chief}} |C_W$a$| \le 1/\delta,
+$$
 where the sum includes the Frattini layers of every Sylow two-section
-and (\delta) is the passing density. In particular at most
-(\lfloor\log_2 r\rfloor) layers can contain a length-four block when
-(\delta\ge 1/r). The estimate leaves the number of smaller blocks
+and $\delta$ is the passing density. In particular at most
+$\lfloor\log_2 r\rfloor$ layers can contain a length-four block when
+$\delta\ge 1/r$. The estimate leaves the number of smaller blocks
 unrestricted. The next step is to determine whether the ubiquitous
-identity (D_j^3=0) on the other layers can give a descent uniform in
+identity $D_j^3=0$ on the other layers can give a descent uniform in
 Frattini depth.
