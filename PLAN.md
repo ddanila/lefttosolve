@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the small quartic norms force a dense cluster of pairwise-close shifted squares on the critical center. A bounded mean rank difference already implies descent even when individual square displacements have unbounded rank.
+- Offline action: For MO 428515, test control of shifted squares modulo a bounded-derived-length normal subgroup. The UT3 family over characteristic-two fields rules out a dense bounded-rank cluster even with one exact shift, but its square values are central.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

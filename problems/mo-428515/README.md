@@ -20474,3 +20474,43 @@ and let \(a\) act diagonally on them. In the coset
 \(a\langle a^2\rangle\) both squares equal \(a^2\),
 whose displacement rank is \(m\). The pairwise criterion
 applies uniformly in \(m\).
+
+### One exact shift can have uniformly dispersed square values
+
+Let \(q=2^n\) and take the upper unitriangular group
+\(H=\mathrm{UT}_3(\mathbb F_q)\) on \(V=\mathbb F_q^3\)
+viewed over \(\mathbb F_2\). An element with upper entries
+\(x,y,z\) in positions \(12,23,13\), respectively, has
+square \(I+xyE_{13}\). Its displacement has cube zero,
+and the action is faithful. Thus the exact linear cover
+holds with one shift, the identity.
+
+For a prescribed square value \(I+cE_{13}\), the number of
+elements realizing it is \(q(q-1)\) if \(c\ne0\) and
+\(q(2q-1)\) if \(c=0\). The free third coordinate accounts
+for the factor \(q\). In any subset of density at least
+\(\delta\) in \(H\), the largest square-value mass is
+at most \(2/(\delta q)\). The same holds for any choice
+of shift in \(H\) applied to a dense subset, since left
+translation is a bijection. Two distinct squares differ by a
+nonzero scalar times \(E_{13}\), of rank \(n\) over
+\(\mathbb F_2\). For two independent uniform elements of the
+subset the probability of equal squares is at most the
+largest square-value mass. Thus the mean pairwise rank
+difference is at least \(n(1-2/(\delta q))\), unbounded at
+every fixed density.
+
+This phenomenon occurs on a characteristic critical center
+as well. Apply the exact-cover construction above with
+\(G=H\) and \(m>3n\). The group \(P=V^m\rtimes H\)
+has exponent dividing four and the one-shift cover, and
+\(A=V^m\) is characteristic and critical in \(P\).
+The action image on \(A\) is still \(H\), and the previous
+rank difference is multiplied by \(m\).
+
+Hence a dense bounded-rank cluster of shifted squares cannot
+be deduced from the quartic cover alone, even for one shift.
+Here all square values lie in an abelian central subgroup
+of the action image. The example leaves open whether the
+variation of shifted squares can be controlled after
+factoring out a subgroup of bounded derived length.
