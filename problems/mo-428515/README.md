@@ -13966,6 +13966,48 @@ $W$ is the chain weight on $B$ if $B$ is nontrivial.
 The class-two proof keeps the smaller value $d=c$
 in its setting.
 
+### Both displacement bounds give the linear depth in every class
+
+Suppose every action displacement belongs to both
+$I_2$ and $J_2$. For two actions $T,S$, let
+$D=T-S$ and let $2^e$ be the exponent of $D(A)$.
+Then
+
+$$
+T^2-S^2=2D+D(T-I)+(S-I)D.
+$$
+
+The image of $D(T-I)$ lies in $4D(A)$ because
+$(T-I)A\subseteq 4A$. The image of $(S-I)D$
+is killed by $2^{\max(e-2,0)}$ by the order-drop
+condition. Thus the image of $T^2-S^2$ has
+exponent exactly $2^{\max(e-1,0)}$: for $e\ge2$,
+choose an input where $D$ attains its maximum
+order, and the two error terms have smaller order
+than $2D$ there. For $e\le1$, all terms vanish.
+Both displacement hypotheses survive squaring, so
+if $T^{2^c}=S^{2^c}$, the image of $T-S$ has
+exponent dividing $2^c$.
+
+Now let $Q$ be the action image on $2A$ in the
+preceding majority argument. Every conjugacy class
+has size at most $2^c$. For each $T\in Q$, the
+orbit of any element under conjugation by $T$ has
+power-of-two size at most $2^c$, so $T^{2^c}$ is
+central. Therefore $T$ and any conjugate $STS^{-1}$
+have equal $2^c$-th powers. The difference bound
+implies their difference kills $2^c(2A)$, hence the
+action on $2^{c+1}A$ is abelian.
+
+With $J^2$ centralizing the action on $A$, this
+gives the power factor $2^{c+3}$ in every action
+class, using the same $c$ from the density margin.
+It bypasses the estimate on the order of the
+derived subgroup. In particular, on a homocyclic
+section the two displacement conditions are
+equivalent, so the linear depth needs no extra
+action assumption.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
