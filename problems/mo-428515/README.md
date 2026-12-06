@@ -24883,3 +24883,43 @@ nilpotent forward shift on a basis, and its transpose have scalar
 common centralizer. Any common commuting endomorphism preserves
 the transpose's one-dimensional kernel, which is spanned by a
 cyclic vector for the forward shift.
+
+### A lattice change preserves the total depth around a cycle
+
+Consider diagonal changes of the preceding module construction on
+a block decomposition \(A=\bigoplus_u A_u\). Use integers
+\(0\le w_u\le h<P\), with minimum zero and maximum \(h\), and assume
+that the lattice \(M=\bigoplus_u 2^{w_u}A_u\) is invariant.
+Then \(M/2^{P-h}M\) is free of the original rank over
+\(\mathbb Z/2^{P-h}\), and every old passing shift still passes by
+restriction and quotient. Its \(u,v\) action block is the old block
+multiplied by \(2^{w_v-w_u}\). A division here is well defined
+modulo \(2^{P-h}\): the invariance condition gives the divisibility
+and at most \(h\) bits have been divided out.
+
+For a fixed old group element \(U\), let \(d_{uv}\) be the
+2-adic valuation of the \(u,v\) block of \(U-I\), taking the
+minimum over all its entries and taking a zero block to have
+infinite valuation. In the new module, a nonzero leading block
+has depth \(d_{uv}+w_v-w_u\), provided this is less than \(P-h\).
+In particular, to expose a single off-diagonal direction at
+\(v\to u\) at depth \(j\ge1\), one needs
+\[
+  d_{uv}+w_v-w_u=j,\qquad
+  d_{ab}+w_b-w_a\ge j+1\quad\text{for all }(a,b)\ne(u,v).
+\]
+These conditions are sufficient too when \(j<P-h\). They apply
+to the actual old elements one wants to use as lifts.
+
+For any collection of chosen old blocks along a directed cycle,
+the shifts \(w_v-w_u\) telescope. Thus the sum of their depths
+is unchanged as long as all of them survive. In particular
+the sum for two opposite blocks is unchanged, even if they
+come from different lifts. To use the derivative criterion in the
+new module, that sum must be less than \(P-h-q\). Consequently
+a diagonal lattice change can expose opposite maps that were
+hidden behind other leading coefficients, but cannot make
+a previously too-deep pair qualify by moving the two maps to
+different depths. The useful search here is for old block
+coefficients that already have a small sum and can be isolated
+at compatible weights.
