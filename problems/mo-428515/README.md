@@ -8701,3 +8701,62 @@ and its constant target gives the gap 1/(4⁴+1),
 independently of n and also for signed factors.
 Thus failure of separation here leaves a uniform
 quartic fibre gap by a different argument.
+
+### No rank-free density gap for arbitrary powerful endomorphism quartics
+
+For every m≥2 there is a finite powerful 2-group P
+and a product of four endomorphisms of P whose
+identity fibre has density exactly 1−2^(−m) and
+is proper. The endomorphisms here need not be
+automorphisms, so this is a limitation of that
+broader approach, with conjugation twists still
+to be treated separately.
+
+Put L=2^m−2 and n=2(L+2)+1. In a free module over
+ℤ/2^nℤ with basis e₀,…,e_L,e_* let X send e_i to
+e_(i+1) for i<L, killing e_L and e_*. Let S
+send e_L to e_* and kill the other basis vectors.
+In the affine group let a have linear part T=1+4X
+and zero translation, and let s have linear part
+1+4S and zero translation. Let B be translation
+by 4e₀, and put b=a⁻¹B. Homogeneous-coordinate
+matrices place all these elements in
+G=1+4M_(L+3)(ℤ/2^nℤ), which is powerful by the
+same fourth-power and lifting argument as for
+the two-by-two matrix family.
+
+For t≥0, F(t)=a^t b^t is translation by
+
+    v(t)=4 Σ_(j=0)^(t−1) T^j e₀.
+
+Indeed F(t+1)=a F(t) a⁻¹ B. The e_L coefficient
+of v(t) is 4^(L+1) binom(t,L+1), by the binomial
+expansion of T^j and summing consecutive binomial
+coefficients. The quartic word in powers
+
+    a^t b^t (s b⁻¹ s⁻¹)^t (s a⁻¹ s⁻¹)^t
+
+is F(t)(sF(t)s⁻¹)⁻¹. It is translation by
+−4^(L+2) binom(t,L+1)e_*. This is nonzero
+exactly when binom(t,2^m−1) is odd. Over 𝔽₂,
+the factorization of (1+z)^t by the binary
+digits of t shows this occurs precisely for
+t≡−1 modulo 2^m.
+
+Finally set P=C_(2^n) × G, a powerful group.
+Each of the four factors is an endomorphism of
+P, obtained by projecting onto C_(2^n), then
+taking powers of its specified element of G
+and including back into P. The powers are
+well-defined because squaring an element of
+1+2^jM with j≥2 increases the congruence depth
+by at least one, so every element of G is killed
+by the exponent 2^n. The cyclic coordinate is
+uniform, and gives exactly the claimed density.
+
+This example also gives arbitrarily sparse
+exceptional sets on the cyclic progressions
+of a quartic product of powers in a powerful
+target. Arguments that complete such
+progressions by density alone need additional
+constraints on the four factors.
