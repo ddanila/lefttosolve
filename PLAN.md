@@ -370,7 +370,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, bounded Lie class gives intrinsic addition and a rescaled bracket on deep powers. Power quotients give a uniform bound of fifteen for all finite integral BCH presentations. The mixed-exponent obstruction can survive one derived step in powerful groups, but the cyclic action quotient excludes high quartic density when the coefficient preserves the base. Test whether a noncyclic action quotient can retain the obstruction under a full quartic action.
+- Offline action: For MO 428515, finite integral BCH presentations give derived length at most fifteen. Powerful semidirect examples retain the mixed-order obstruction in powered derived subgroups. The determinant test also excludes dense quartics for direct products with noncyclic action when the additive base is preserved. Test a determinant-one action with paired inverse operators and verify whether a coefficient can make its full quartic norm vanish.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For MO 243741, audit which joint dimension equations eliminate every rank-four tuple in the finite search. Look for an elimination argument that does not bound the individual dimensions.
