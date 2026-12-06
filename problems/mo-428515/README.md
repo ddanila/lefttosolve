@@ -5869,3 +5869,38 @@ as n grows. Thus bounded displacement and bounded derived
 exponent both fail even within powerful groups at every fixed
 power depth. The entire family has class two and so still
 satisfies a uniform derived-length bound.
+
+## Exact derived-length bound for uniform pro-2 lifts
+
+Let U be a uniform pro-2 group with a continuous automorphism α
+of order dividing four satisfying the full quartic splitting
+identity. Write L = log(U) for its powerful integral Lie lattice
+under Lazard correspondence and V = ℚ₂ ⊗ L. The group operation
+on L is given by the convergent Baker–Campbell–Hausdorff series.
+[The Lazard correspondence for uniform groups](https://doi.org/10.1017/S0013091524000634)
+
+For X in L, apply the splitting identity to exp(tX) for t in
+ℤ₂ and differentiate the logarithm of the norm at t = 0.
+The linear term is (1 + α + α² + α³)X, so this operator vanishes
+on V. In particular its fixed space is zero since the operator
+acts as multiplication by four there. Over ℚ₂(i) the eigenspaces
+give a ℤ/4 grading with zero component in grade zero. Kreknin's
+theorem gives derived length bounded by an absolute k.
+[Kreknin's graded Lie ring theorem](https://www.cambridge.org/core/books/abs/pautomorphisms-of-finite-pgroups/regular-automorphisms-of-lie-rings/66CAA916BAC6024512E78C980BCE3D28)
+
+To transfer the bound, let V_j be the j-th derived ideal of V.
+Each ideal is a closed subspace. If X and Y in L lie in V_j,
+the logarithm of [exp X,exp Y] lies in V_(j+1): its convergent
+commutator series consists of brackets with at least two
+entries in V_j. The lattice intersections with these ideals
+also define subgroups by the product series. Inductively the
+j-th group derived subgroup lies in exp(L ∩ V_j). Thus U has
+derived length at most k, and so does every finite quotient of U.
+
+This establishes bounded descent for a finite covered section
+if its quartic action is induced from a full splitting action
+on a uniform pro-2 lift. A lift of the underlying group alone
+does not give the needed norm identity upstairs. A quantitative
+analogue would start with a norm that vanishes only modulo an
+open subgroup and bound how far down the same commutator
+calculation forces the derived word to vanish.
