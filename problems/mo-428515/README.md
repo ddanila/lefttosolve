@@ -14900,6 +14900,45 @@ The gap-weighted bound on $B$ can be used
 in place of $4^{d-1}$. When $B=0$ the
 factor $2^{k-1}$ already kills the norm.
 
+### A common squared action bounds the norm images
+
+Let $B=2^vA$ and suppose all shifted actions
+have the same square $C$ on $B$. For a strict
+majority of passing quartics, choose a passing
+representative $t$ with zero norm, and put
+$L=R_t(I+C)$ on $B$. Every shifted action on
+$B$ is $TR_t$ for an action $T$ of $P$. Its
+norm is
+
+$$
+N(TR_t)=(I+TR_t)(I+C)=(T-I)L.
+$$
+
+Let $c=\lfloor\log_2(1/(2\delta-1))\rfloor$,
+where $\delta$ is the passing fraction. For
+any $b\in B$, the actions with $(T-I)Lb$
+zero modulo $B[2^c]$ form the stabilizer
+of $Lb$ in that quotient. If the stabilizer
+is proper, at least half the shifted coset
+has a norm value of order at least
+$2^{c+1}$. On each such right coset of $H$,
+the passing fraction is at most $2^{-(c+1)}$.
+This would give $\delta\le1/2+2^{-(c+2)}$,
+contrary to the choice of $c$. Hence every
+norm on $B$ has image killed by $2^c$.
+On $A$ the corresponding bound is $2^{v+c}$.
+
+In particular, when $J^2$ centralizes the
+action on $A$ and the displacements belong to
+$I_2$ or $J_2$, a passing fraction above $3/4$
+makes all squared actions agree on $2A$ by the
+inversion-gap argument. Then $v=1$ and $c=0$,
+so all norm images on $A$ are killed by two.
+This yields the eighth-power law in the split
+model with a quartic shifted complement,
+even for a nonabelian action image of unbounded
+exponent and a mixed-exponent kernel.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
