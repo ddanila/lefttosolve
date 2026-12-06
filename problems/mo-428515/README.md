@@ -7767,3 +7767,58 @@ finite logarithm modules, a uniform extra power depth
 and a uniform bounded-torsion quotient cannot restore
 intrinsic congruence. The example is metabelian and
 does not preclude a direct derived-length bound.
+
+### Homocyclic envelopes recover strong congruence at bounded exponent spread
+
+Let Λ be a finite abelian 2-group with cyclic summand
+orders 2^(e_i), and put e=max e_i. Embed Λ into the
+homocyclic module E=(ℤ/2^eℤ)^d by sending its i-th
+generator to 2^(e−e_i) times the i-th basis vector.
+An endomorphism F of Λ that lowers the order of every
+element by two powers has a lift divisible by four
+in End(E). Indeed its coefficient f_(i,j) from the
+j-th summand to the i-th has valuation at least
+max(0,e_i−e_j+2) when nonzero, because the image order
+is at most 2^max(e_j−2,0). The ambient coefficient
+2^(e_j−e_i) f_(i,j) is therefore integral and
+divisible by four. Thus any order-lowering displacement
+T−1 lifts to a strong congruence automorphism of E.
+
+An arbitrary automorphism of Λ also has an invertible
+ambient lift. The same coefficient calculation without
+the two-power gain gives an integral endomorphism.
+Lifting its inverse as well, their products fix Λ
+pointwise. Any endomorphism vanishing on Λ has its
+j-th column divisible by 2^(e_j), so the products
+are the identity modulo two. Hence both lifts are
+invertible in the ambient finite matrix ring.
+
+Now suppose the modules Λ_n have uniformly bounded
+exponent spread, meaning that all nontrivial cyclic
+summands in coordinate n have exponents between
+e_n−b and e_n for a fixed b. The product of the
+embeddings into E_n becomes an isomorphism after
+rationalization: their cokernels are killed by 2^b.
+Consequently any choices of lifts induce the same
+operator action on the rationalized product. In
+particular, the lifted J has order dividing four
+there and the full norm identity on Λ survives on
+the rationalized envelope. This recovers a strong
+congruence representation in characteristic zero
+without needing an intrinsic division by four on
+Λ_n or an exact quartic identity on each envelope.
+
+One can also recover the self-centralizer argument
+in this bounded-spread case. Use the group of all
+strong lifts restricting to H_n and a lift of J.
+The generated ambient group is a 2-group: it maps
+onto the finite 2-group generated on Λ_n, and the
+kernel fixes Λ_n pointwise and is contained in the
+kernel of reduction modulo two. The finite maximal
+abelian normal subgroup and centralizer argument
+then works on the ambient modules. Since the
+rationalized envelope equals the original product
+module, it gives a self-centralizing invariant
+abelian normal subgroup in the same torsion-free
+quotient. The argument does not handle logarithm
+modules whose cyclic exponents have unbounded spread.

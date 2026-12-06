@@ -368,5 +368,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test a direct bound for quartic actions on finite logarithm modules using the order filtration and the splitting identity. Even genuine logarithm modules can fail intrinsic congruence after any prescribed additional powers and bounded-torsion quotient, so that repair cannot support an induction.
+- Offline action: For MO 428515, test whether the bounded-spread strong-congruence envelope argument can be used on exponent bands of the finite logarithm modules. Order-lowering operators lift strongly on homocyclic envelopes, and the rationalized action is unchanged when the spread of cyclic exponents is bounded.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
