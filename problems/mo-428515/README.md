@@ -1265,3 +1265,33 @@ cover forces exponent dividing the p-part of r!, regardless
 of the conjugators or the size of the locally finite group.
 The dihedral family shows that the same exponent conclusion
 fails at p = 2.
+
+## Joining two inverters with a finite-order product
+
+Suppose two automorphisms α and β have product of finite
+order m on an invariant subgroup containing the D-th powers,
+and each D-th power z is inverted by α or β. Take the positive
+word consisting, in order, of the images of z under
+the automorphisms
+1, α, αβ, αβα, ..., (αβ)^(m-1), (αβ)^(m-1)α.
+Composition of automorphisms is read from right to left.
+
+If α inverts z, every even-positioned automorphism in this
+zero-based list is followed by its right translate by α.
+Their values on z are inverse pairs, so the product is 1.
+If β inverts z, every odd-positioned automorphism is followed
+by its right translate by β, counting cyclically. The last
+one is followed by 1 because (αβ)^m fixes z. The interior
+pairs cancel, leaving the two endpoints, which also cancel.
+This argument uses no commutativity between α and β.
+
+For two ordinary quadratic covering equations, take D = 2
+from the repeated-power reduction and use the two inverting
+conjugations it supplies. When their product has finite order
+as an automorphism on the power subgroup, the displayed word
+with z = x² is a global positive identity of degree 4m.
+This applies in particular to two quadratic equations in
+any locally finite group, including locally finite 2-groups.
+The construction handles the two options via two alternating
+pairings; it does not supply simultaneous cancellation for
+three or more inverting conjugators.
