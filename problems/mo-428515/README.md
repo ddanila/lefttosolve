@@ -13169,3 +13169,44 @@ so it vanishes. This gives a global positive
 eighth-power equation on the coset at density
 above 3/4. The fourth-power fibre itself is
 still only known to be full above 7/8.
+
+### The coset power law lifts through any finite central series
+
+Let Pj be a shifted quartic coset with j⁴=1
+and write w(x)=(xj)^4. Suppose the identity
+fibre of w has density greater than one half.
+For any θ-invariant central series
+1=Z₀≤Z₁≤⋯≤Z_l of normal subgroups of P, with
+Z_i/Z_(i−1) central in P/Z_(i−1), one has
+
+    w(Z_i) ⊆ Z_(i−1).
+
+Indeed fix z∈Z_i and intersect the passing
+set with its right translate by z⁻¹ to find
+x with both w(x)=1 and w(xz)=1. In the
+quotient by Z_(i−1), the four conjugates
+of z are central. Collecting these factors
+in the quartic product gives
+w(xz)=w(x)w(z) there, so w(z) is trivial
+in the quotient.
+
+Now assume the coset in P/Z_l has exponent
+dividing m, where m is a multiple of four.
+For s=xj start from s^m∈Z_l. Whenever
+s^a∈Z_i, conjugation by x is trivial on its
+image in Z_i/Z_(i−1). Conjugation by s
+fixes its own power, hence θ=Ad(j)|_P fixes
+that image too. The image of w(s^a) is
+therefore the fourth power s^(4a) in the
+layer. By the contraction above,
+s^(4a)∈Z_(i−1). Descending the series
+proves the full coset law s^(m·4^l)=1.
+
+In particular, for powerful P and density
+above 3/4, if θ² is inner on P/Z_l(P), the
+inner-square eighth-power result applies
+there. The whole original coset then
+satisfies (xj)^(8·4^l)=1. This bound is
+independent of the orders of the central
+layers and uses the same density threshold
+for every fixed central depth.
