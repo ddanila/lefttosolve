@@ -630,3 +630,47 @@ composition gives an identity on B. In particular, an ordinary
 counterexample to MO 428515 would force a relative
 counterexample on a nontrivial S with no nontrivial image in C.
 The remaining action is conjugation by the ambient group on S.
+
+## From a relative cover to an ordinary cover
+
+Let A be a group of automorphisms of S containing Inn(S). Suppose
+S has a finite cover by positive equations relative to A, with
+no relative positive identity. The cover descends to S/Z(S)
+with its induced action of A. If that quotient admitted a
+relative positive identity, lifting the constants into S would
+give a positive polynomial taking all of S into Z(S). On Z(S),
+the original cover restricts to a finite relative cover.
+The abelian case gives a relative positive polynomial that
+vanishes on Z(S). Composing these two polynomials would give
+the forbidden relative identity on S. Thus the quotient cover
+also has no relative identity. This uses the cover on the center
+and allows centers of arbitrary exponent.
+
+Identify S/Z(S) with Inn(S) inside A. The induced action is
+conjugation by A because for α in A and s in S one has
+α inn(s) α^(-1) = inn(α(s)). The equations on Inn(S)
+are consequently ordinary positive equations with coefficients
+in A, restricted to Inn(S). Any ordinary positive identity on
+A would restrict there to an identity relative to A. To see
+this even when its coefficients lie outside Inn(S), normalize
+by its value at 1. Its left side then becomes a nonempty
+product of conjugates by elements of A.
+
+If A/Inn(S) has bounded exponent e, precompose the finite cover
+of Inn(S) with x ↦ x^e on A. This yields a finite ordinary
+positive cover on A and A has no ordinary positive identity,
+so A is an ordinary counterexample. More generally the same
+argument works whenever A/Inn(S) has an ordinary positive
+identity. Lift that polynomial and multiply by the inverse of its value
+at 1 to obtain a positive polynomial
+mapping A into Inn(S), then precompose the finite cover with it.
+
+For the stable term of an ambient counterexample, take A to
+be the image of the ambient conjugation action on that term.
+It already contains the inner automorphisms. If its outer
+image is finite or of bounded exponent, the resulting ordinary
+counterexample A is a bounded-exponent extension of the
+quotient of the stable term by its center. The relative reduction
+still applies when the outer image has no global positive
+identity, but this construction then supplies no covering
+polynomial on A.
