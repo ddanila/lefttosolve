@@ -24447,3 +24447,61 @@ directions would require additional checks.
 Any extension to rank-two generators in real
 covers must use more than the rank of the
 one-layer derivative.
+
+### Rank-one directions can be pooled across layers without rectangularity
+
+For one eligible binary layer \(W_k\), let \(R_k\)
+be the span of all rank-one matrices in \(W_k\).
+Set
+\[
+  I_k=\sum_{X\in R_k}\operatorname{im}X,\qquad
+  F_k^{(1)}=\bigcap_{X\in R_k}\ker X .
+\]
+These subspaces are invariant under the mod-two
+action by conjugation. No condition that
+\(I_k\le F_k^{(1)}\) is needed.
+
+Indeed, the one-layer affine cover gives
+\(B^3=0\) and \(\dim D_B(R_k)\le q\) for the
+same passing shift. The rank-one extraction
+argument applies to \(D_B\) on
+\(\operatorname{End}(V)\) directly. For a
+generator \(x\phi\), evaluating its derivative
+at a vector with \(\phi(v)=1\) and
+\(\phi B(v)=\phi B^2(v)=0\) extracts \(B^2x\).
+The dual evaluation extracts \(\phi B^2\).
+A basis of \(D_B(R_k)\) taken from at most
+\(q\) generator derivatives has total row
+and column dimensions at most \(3q\).
+Thus the square rank is at most \(3q\)
+on \(I_k\) and on \(V/F_k^{(1)}\).
+For the latter bound, use that the span of
+the generator rows is exactly
+\((F_k^{(1)})^\perp\).
+
+It follows that the action on the product of
+these two sections has bounded derived length
+in a finite 2-group image. Put \(F=F_k^{(1)}\)
+and \(I=I_k\). An element acting trivially on
+\(I\), \(V/F\), and \(F/(F\cap I)\) is
+trivial on the successive sections of
+\[
+   0\ \le\ F\cap I\ \le\ F\ \le\ V .
+\]
+The three-section filtration gives an additional
+derived-length bound of two for this common
+kernel. Thus a bound on the action on
+\(F/(F\cap I)\) suffices for the whole module.
+For instance this applies immediately when
+\(F\le I\).
+
+For depths at least two the layers \(W_k\) are
+nested by squaring. The rank-one directions
+seen at any of these depths persist in the
+last eligible layer, where all of them can be
+used together for the same selected shift.
+The unexplained section \(F/(F\cap I)\) can
+therefore be computed using the union of those
+directions, with no rectangular assumption and
+no mod-two action information from outside that
+layer required for the two controlled sections.
