@@ -11563,3 +11563,243 @@ and 16 and 64 in
 \(\operatorname{Sp}_6(4)\).
 These agree with the two
 coinvariant formulas.
+
+### The extra binary symplectic coordinate
+
+In the binary rank-\(n\) symplectic group,
+\(n\ge3\), suppose the coefficient of the
+extra coordinate
+\(X_{n-1,n-1}+X_{n-1,n}\) is nonzero.
+Then the squarefree comparison holds.
+The functional is not a single simple-root
+coordinate kernel, so Bruhat length one
+excludes a second extending Sylow. We show
+every deficient intersection \(D\) preserves
+the standard isotropic subspace of
+dimension \(n-2\). In the maximal invariant
+flag of \(D\), let \(J\) be the Levi nodes
+and \(R\) the radical. Suppose for a
+contradiction that \(n-2\in J\).
+
+If either tail node \(n-1,n\) is omitted,
+the radical contains the long root group
+\(X_{2e_{n-1}}\). Its nonidentity element
+has nonzero functional by the extra
+coordinate, hence \(R\not\le V\).
+The Levi image of \(V\) is full,
+and the general linear factor at
+\(n-2\) can be isolated in the Levi
+image of \(D\) by the full Sylow
+argument, including the \(S_3\) case
+in size two. Its reflection switches
+\(e_{n-2}\) and \(e_{n-1}\), sending
+the long root group above to
+\(X_{2e_{n-2}}\), whose functional
+is zero. Both roots belong to
+\(R\). The radical part of any lift
+of the reflection preserves the
+index-two subgroup \(V\cap R=D\cap R\),
+so the reflection itself would
+preserve this subgroup. That is
+impossible.
+
+Otherwise the Levi contains all
+three tail nodes, so its symplectic
+factor has rank at least three.
+Both roots detected by the extra
+coordinate now belong to that
+factor. First suppose \(R\le V\).
+If the projection to the symplectic
+factor were deficient, binary
+parabolic containment there would
+supply an invariant isotropic
+space refining the flag. Thus the
+projection is full by the
+full-Sylow lemma and maximality
+of the flag. The factor itself
+is isolated in the Levi image:
+the root group \(X_{2e_{n-2}}\)
+lies in \(V\) and is supported
+only in this factor, which is
+simple. The image of \(V\) is
+a Sylow of the Levi image and
+must then intersect this normal
+factor in a full Sylow. This
+contradicts the detected long
+root \(2e_{n-1}\).
+
+If instead \(R\not\le V\), the
+projection of \(V\) is full in
+the Levi, and isolates the
+symplectic factor and all
+special linear factors as before.
+The only detected radical
+coordinates are supported
+omitted simple nodes, since
+the two extra roots are both
+internal. Each such omitted
+node has no neighbor in
+\(J\): otherwise the reflection
+test sends it to a nonsimple
+root still carrying its
+omitted-node coefficient,
+which is necessarily killed
+by the functional. Thus the
+detected radical coordinates
+are additive and invariant
+under the derived Levi, and
+vanish on \(D''\) as in the
+odd nonprime-field argument.
+The Levi image of \(D''\)
+contains the full symplectic
+factor and all perfect linear
+factors. In particular its
+Sylow, the image of
+\(V\cap D''\), contains a full
+unipotent Sylow in the
+isolated symplectic factor.
+Choose a preimage there of
+the element at \(2e_{n-1}\)
+with identity in the other
+Levi factors. Its supported
+radical coordinates vanish.
+Its functional is therefore
+nonzero, a contradiction.
+
+So \(n-2\notin J\) in every
+case. The normalizer of
+\(V\) normalizes its unique
+extending Sylow and the
+standard maximal parabolic at
+dimension \(n-2\), since
+symplectic automorphisms in
+these ranks preserve types.
+Frattini puts all deficient
+overgroups in this flag
+normalizer. All full-Sylow
+overgroups contain
+\(\langle H,U\rangle\).
+The two usual branches
+complete the comparison
+for every functional using
+the extra coordinate.
+
+### The remaining binary symplectic functionals
+
+Assume the extra-coordinate coefficient
+is zero. All nonsimple roots are then
+killed by the functional, so the usual
+reflection argument applies even at the
+last edge of the diagram. The only new
+Levi issue is the rank-two symplectic
+factor \(\operatorname{Sp}_4(2)\cong S_6\).
+The [exact GAP check](problems/mo-242299/check_binary_c2_levi.g)
+enumerates all proper overgroups of its
+three index-two Sylow subgroups that
+kill the extra coordinate. All preserve
+a proper isotropic space. In particular
+a full-Sylow projection with no invariant
+isotropic space must be the full \(S_6\),
+and a deficient one with the extra
+coordinate zero is impossible.
+The check also verifies that the long
+root \(2e_{n-1}\), which detects the
+extra coordinate, is odd in this \(S_6\).
+
+If \(R\not\le V\), the projection of
+\(V\) is full and the rank-two
+symplectic factor, when present,
+is isolated by the full Sylow it
+contains: the normal closure in
+\(S_6\) of that Sylow is all of
+\(S_6\). The isolated factors in
+other ranks are treated as above.
+The second-derived-subgroup argument
+makes the functional vanish on
+full unipotent Sylows in all the
+perfect isolated factors. When
+there is an \(S_6\) factor it makes
+the functional vanish on a Sylow
+of its second derived subgroup,
+which is \(A_6\). The only possible
+remaining functional on that
+factor's full unipotent Sylow is
+a multiple of sign. Since the
+functional kills the long root
+detecting the extra coordinate,
+that multiple is zero. As in
+binary type A, size-two linear
+factors project trivially from
+the second derived subgroup,
+so support there is allowed.
+
+If \(R\le V\), a deficient block
+must contain all support and
+can only have rank one, by the
+containment results and the
+rank-two check. In a block with
+full projection of rank at least
+two, isolate the derived factor
+using a nonsimple root. For the
+\(S_6\) block use the nontrivial
+commutator subgroup of its Sylow,
+which is contained in the
+projected \(V\), is in \(A_6\), and
+generates \(A_6\) normally.
+The image of \(V\) must intersect
+that isolated normal \(A_6\) in
+a full Sylow. Again the
+functional there can only be
+a multiple of sign and that
+multiple is zero. Hence the
+support is confined to rank-one
+Levi components.
+
+In every case all diagram
+neighbors of supported nodes
+are omitted. For mixed support
+the extending Sylow is unique
+and the usual two branches
+apply. For a single supported
+node \(s\), the deficient flag
+normalizer is the lower branch,
+and the upper count from
+binary type A works in type C
+as well. The extending Sylows
+are the three chambers of
+the rank-one panel, and agree
+in every other dimension.
+With \(F\) the invariant
+dimensions of \(L\) outside
+\(s\), there are at most
+\((1+y)2^{|F|}\) proper or
+improper full-Sylow
+intersections for each
+quotient subgroup, where
+\(y\in\{0,1,3\}\) is the
+number of panel spaces fixed
+by \(L\). The flag index at
+any first dimension \(k\in F\)
+already contributes two
+distinct primes: its formula
+is the Gaussian binomial
+\({n\brack k}_2\) times
+\(\prod_{j=n-k+1}^n(2^j+1)\).
+For \(k\ge2\) the product
+has two factors greater than
+one; for \(k=1\) the index
+is \((2^n-1)(2^n+1)\).
+Squarefreeness makes these
+factors coprime. The other
+flag dimensions contribute
+a prime each, and
+\([P_F:L]\) contributes the
+prime 2 and also 3 when
+\(y=3\). This is exactly the
+bound needed for the
+half-cost quotient comparison
+in binary type A. It completes
+the binary symplectic cover
+and hence the squarefree
+symplectic comparison in
+all characteristics.
