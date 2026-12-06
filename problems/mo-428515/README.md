@@ -16733,3 +16733,66 @@ and the uniform exponent bound applies
 there. This is a quantitative refinement
 of the earlier qualitative exclusion of
 solvable groups.
+
+### A dense quartic fibre has only boundedly many split socle coordinates
+
+Let $S$ be a product of nonabelian finite
+simple groups. Fix four automorphisms of
+$S$, and suppose a fibre of their pointwise
+product has density at least $\delta>0$.
+Call an output coordinate split if its
+four inputs come from more than one simple
+factor. Then the orders of the split
+factors, and the number of split coordinates,
+are bounded solely in terms of $\delta$.
+
+In a split row, choose an input factor
+that appears at most twice. Holding all
+the other inputs fixed reduces the row
+equation to a fibre in that one factor
+$L$. For one occurrence there is only
+one solution. For two occurrences, the
+intervening fixed values are absorbed
+into a target and an inner conjugation,
+giving $\alpha(x)\beta(x)=b$ for
+isomorphisms from $L$ to the output
+factor. If the fibre is nonempty,
+translate by one solution. The equation
+becomes a product of two automorphisms
+of $L$ equal to one, so its transformed
+solutions are the elements inverted by
+one automorphism of $L$. Bors's inversion
+bound gives fraction at most
+$|L|^{-\eta}$ for an absolute $\eta>0$,
+since the solvable radical of $L$ is
+trivial. The one-occurrence bound also
+has this form after decreasing $\eta$.
+[Bors, Theorem 1.1.3(1)](https://arxiv.org/abs/1601.04311)
+
+Thus any split row in a fibre of density
+$\delta$ uses factors of order at most
+$\delta^{-1/\eta}$. To count the rows,
+select split rows greedily with disjoint
+sets of all their input coordinates.
+Each row uses at most four input
+coordinates, and each input coordinate
+occurs in at most four rows, since
+each automorphism permutes the factors.
+Each selection removes at most sixteen
+rows. The selected equations use disjoint
+random inputs and each has probability
+at most $60^{-\eta}$, so there are at
+most $\log(1/\delta)/(\eta\log60)$ of them.
+This bounds the total number of split
+rows as claimed.
+
+A row with four occurrences from one
+input factor uses up that input under
+all four automorphisms. Its input
+therefore appears nowhere else. These
+rows give mutually independent
+single-factor quartic fibres, independent
+also of the subsystem of split rows.
+Consequently the remaining obstruction
+to a uniform socle bound is the
+single-factor quartic fibre estimate.
