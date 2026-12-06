@@ -9134,3 +9134,57 @@ Thus the obstruction distinguishes bounded
 derived length from the stronger exponent
 and upper-central hypotheses used in the
 near-full fibre arguments.
+
+### A density dichotomy along a uniform pro-2 lift
+
+Let U be a uniform pro-2 group and θ an automorphism
+of order dividing four. Write L=log(U) and let
+ρ_n be the identity-fibre density of the quartic
+norm in U/U^(2^n). Then exactly one of the following
+holds:
+
+- θ has no fixed vectors on ℚ₂⊗L. The norm is
+  identically one on U and every ρ_n is one.
+- θ has a nonzero fixed vector on ℚ₂⊗L. The
+  numbers ρ_n decrease to zero.
+
+For the first case consider the analytic map
+u↦uθ(u)⁻¹ in logarithmic coordinates. Its derivative
+at the identity is 1−θ, which is invertible over
+ℚ₂. The inverse function theorem gives an open
+neighborhood of the identity in its image.
+Every element uθ(u)⁻¹ has trivial quartic norm
+by telescoping. For any X in L, the logarithm of
+the norm of exp(tX) is a convergent power series
+on ℤ₂, by the uniform BCH denominator estimate
+above. It vanishes for all sufficiently small t,
+so by the one-variable identity theorem it is
+zero at t=1 as well. This gives the full norm
+on U, and the direct graded Lie calculation
+above then bounds the derived length by four.
+[p-Adic inverse function theorem](https://www.math.uni-bonn.de/people/huybrech/Magni.pdf#page=11)
+[Strassmann's theorem](https://www.math.utoronto.ca/~ila/ANTBook.pdf#page=135)
+
+In the second case a nonzero fixed X can be scaled
+into L. The norm of exp(X) is exp(4X), nontrivial.
+At least one coordinate of the logarithm of the
+norm is therefore a nonzero restricted power
+series on the full lattice. Its zero set has
+measure zero. To see the multivariable assertion,
+expand in the last variable and pick one nonzero
+coefficient series in the other variables. By
+induction that coefficient is nonzero off a null
+set; there the one-variable series has finitely
+many zeros by Strassmann. Apply Fubini. Additive
+Haar measure on L agrees with the pushforward of
+Haar measure on U because the logarithm identifies
+power-subgroup cosets with cosets of 2^n L.
+Finally ρ_n is the Haar measure of a nested
+sequence of clopen tests whose intersection is
+the exact norm fibre, so it decreases to zero.
+
+Thus positive density bounded away from zero at
+arbitrarily deep quotients of one fixed lift is
+enough for full splitting and bounded descent
+on all its quotients. The argument supplies no
+uniform depth threshold across varying lifts.
