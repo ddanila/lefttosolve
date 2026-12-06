@@ -24973,3 +24973,43 @@ even sum of block projections in the kernel of the same
 each edge are mixed. For an odd number of vertices, the
 additional single-block correction remains necessary for
 this argument.
+
+### A nonzero scalar suffices when the action normalizes its field
+
+Let \(T=I+B\) on the section for a passing shifted element,
+so \(B^3=0\) and \(T^4=I\) in characteristic two. Let \(\mathcal A\)
+be a unital commutative reduced subalgebra of the binary
+endomorphism algebra normalized by \(T\). For \(X\in\mathcal A\),
+expanding the derivative in terms of \(T\) gives
+\[
+  D_B(X)=
+  \bigl(T^2XT^{-2}+TXT^{-1}+X\bigr)T^2+X.
+\]
+Write \(C=T^2XT^{-2}+TXT^{-1}+X\in\mathcal A\). If the selected
+derivative annihilates an invertible \(X\in\mathcal A\), then
+\(CT^2=X\). In particular \(C\) is invertible, and its inverse
+belongs to \(\mathcal A\) since it has finite order in the binary
+general linear group. Hence \(T^2=C^{-1}X\in\mathcal A\).
+Reducedness and \((T^2-I)^2=0\) give \(T^2=I\), or \(B^2=0\).
+
+More generally, \(\mathcal A\) is a product of finite fields.
+If \(X\) is singular, let \(e\in\mathcal A\) be its support
+idempotent, equal to one on the factors where \(X\) is nonzero.
+The equality \(CT^2=X\) implies \(\operatorname{im} C=\operatorname{im}X\).
+Thus \(C\) has support \(e\) too, since the nonzero factor
+idempotents have nonzero images in the section. Now
+\(\ker C=\ker X=(1-e)V\), so \(T^2\) preserves this kernel.
+As \(T^2\) normalizes \(\mathcal A\), it permutes the
+primitive-factor subspaces, and therefore also preserves \(eV\).
+On \(eV\), the same invertible calculation gives \(T^2=I\).
+Consequently \(\operatorname{rank} B^2\le\dim (1-e)V\).
+
+Apply this to a two-block section with a common scalar field
+\(K\) normalized by the binary action. The mixed commutator
+of two \(K\)-independent pairs at eligible depths is
+multiplication by \(a=AD+BC\ne0\) on the entire section.
+The scalar-field algebra is reduced, so this one commutator
+suffices for \(B^2=0\). There is no need to have all scalar
+multiples of either pair in its layer. This also applies if
+the passing element is semilinear and has a nontrivial
+automorphism on \(K\).
