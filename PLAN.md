@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, use the exact cube-one density in coprime cosets to analyze the alternating 3 and prime-to-three layers of a finite solvable quotient. Test whether density controls how many layers can have nontrivial fixed points.
+- Offline action: For MO 428515, use the single cube-one representative selected by the lifting tree to analyze the 3-primary Fitting layers. Its modular norm images have a bounded total product, so test whether actual lifting counts give stronger constraints than the Jordan-block ranks.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

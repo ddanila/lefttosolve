@@ -5208,3 +5208,93 @@ bounded amount to derived length for
 solvable preimages. Sections divisible
 by three are not covered by this argument.
 [The prime-order fixed-point theorem and its finite-group reductions](https://eprints.maths.manchester.ac.uk/1893/1/eart072.pdf)
+
+## Chief-factor counting bounds Fitting height for shifted covers
+
+Let a coset of a normal solvable subgroup R in a
+finite group have cube-one density δ>0. Choose
+a cube-one element in the coset and refine R
+by a chief series inside the group generated
+by R and this element. We will choose a
+possibly different cube-one representative a
+of the same coset using the following count.
+
+Consider the tree of lifts through the series,
+retaining only nodes that extend to an actual
+cube-one element. Choose uniformly among
+the retained children at each level, starting
+from the chosen coset of R. For each leaf,
+the product of the retained fractions along
+its path is the probability of that leaf
+under unconditioned uniform sampling divided
+by its probability under this tree sampling.
+Averaging these products over the tree
+sampling gives exactly δ. Some representative
+a therefore has product at least δ.
+
+On a layer V along this path, use the image
+of a as a cube-one lift. All potential
+cube-one children are its translates by
+the kernel of I+α+α² on V, where α is
+conjugation by a. The retained fraction
+is at most the reciprocal of the size of
+the norm image. On a prime-to-three layer
+the latter size is |C_V(a)|, since the
+norm divided by three is projection to
+the fixed space. We conclude that for
+this single a, the product of |C_V(a)|
+over all prime-to-three chief factors
+is at most 1/δ. On the 3-layers the same
+product bound also counts the images
+of the modular norm operators, even
+though it does not count fixed points.
+
+Any a-invariant elementary abelian
+prime-to-three section of R inherits
+a filtration by subquotients of these
+chief factors. Use intersections with
+the numerator subgroup of the section
+and project modulo its denominator.
+Fixed-point counts on each inherited
+piece are at most those on the original
+chief factor, since the action is
+coprime and fixed points are exact on
+abelian modules. Their product bounds
+the fixed-point count on the section
+by 1/δ. Thus if conjugation by a has
+order three on R, Khukhro's theorem
+on noncoprime automorphisms bounds
+the Fitting height of R in terms of δ.
+If the action is trivial, |R|_{3′}≤1/δ,
+and the core of a Sylow 3-subgroup has
+index bounded by floor(1/δ)!, which
+also bounds the Fitting height.
+[Khukhro, Corollary 1.3](https://arxiv.org/abs/1501.02071)
+
+For a finite group covered by r true
+shifted cube equations, first use the
+bounded normal closure reduction for a
+dense target. The resulting quotient has
+cube-one density at least 1/r. A coset
+of its solvable radical has at least that
+density, so the argument bounds the
+radical's Fitting height. Pulling back
+across the bounded normal closure also
+bounds the original soluble radical's
+Fitting height. This reduces the
+unbounded derived-length issue to its
+nilpotent layers.
+
+In fact the chief series can be chosen
+to refine the Fitting series and the
+Sylow factors of each of its layers.
+On a prime-to-three Sylow factor, the
+fixed-point count of this same a is
+the product of the counts on the
+chosen chief factors, by coprime
+lifting. It is at most r. The
+prime-order fixed-point theorem then
+bounds the derived lengths of those
+Sylow factors. Only the 3-primary
+factors of the finitely many nilpotent
+layers still require a bound.
