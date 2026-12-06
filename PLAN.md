@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, investigate which finite powerful 2-groups with a quartic action admit an order-dividing-four uniform lift with a Lie ideal kernel. Bounded descent holds for such lifts at unequal depths. Test whether a finite nilpotent Lie presentation gives a lift for additional sections.
+- Offline action: For MO 428515, test whether a characteristic power subgroup of a general powerful finite 2-group admits a finite Lie presentation with group law BCH for four times the Lie bracket and with the quartic action preserving that bracket. Such presentations now give the required uniform lifts and derived bound.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
