@@ -9624,3 +9624,63 @@ This identifies where the general presentation
 question remains: the higher-class terms must
 be controlled without assuming additivity on
 the power subgroup or a bound on the Lie class.
+
+### No bounded-depth two-generator word for BCH addition
+
+There is no fixed power depth at which addition
+in all finite BCH sections can be expressed by a
+group word in two chosen roots. More strongly,
+for each q=2^s there is a finite BCH section and
+two elements u,v for which the additive sum of
+u^q and v^q lies outside ⟨u,v⟩.
+
+Use two noncommuting variables X,Y and consider
+
+    F=exp(q(log(1+X)+log(1+Y))).
+
+The coefficients of X^j Y form the one-variable
+series
+
+    G(X) = ((1+X)^q−1)/log(1+X).
+
+Indeed a term with just one Y in the last position
+has one factor qY at the end of the exponential
+product, with all preceding factors coming from
+q log(1+X). The resulting series is
+q Σ_(k≥0) (q log(1+X))^k/(k+1)!.
+
+Some coefficient of G is not 2-adically integral.
+Otherwise it would converge throughout |X|₂<1.
+Choose a primitive 2-power root of unity ζ of
+order larger than q. The point X=ζ−1 lies in
+that disk and log ζ=0, whereas ζ^q−1≠0. The
+identity G(X)log(1+X)=(1+X)^q−1, which holds
+as a power series at zero, would then give a
+contradiction by evaluation at ζ−1.
+
+Let X^jY be a monomial of length d witnessing
+the nonintegral coefficient. Use the associative
+augmentation ideal I of the free algebra on
+X,Y truncated above degree d, with coefficients
+in ℤ/2^(2d)ℤ, and its commutator Lie bracket b.
+In the BCH law for 4b choose coordinates u,v
+given by log(1+4X)/4 and log(1+4Y)/4. These
+are integral, and the matrix-free exponential
+realization sends u,v to 1+4X,1+4Y. Every word
+in these generators has its degree-d
+coefficients divisible by 4^d, hence zero
+in the chosen reduction. But the additive
+sum q(u+v) has exponential obtained by
+substituting 4X,4Y in F. Its X^jY coefficient
+is 4^d times the nonintegral coefficient and
+is nonzero in the reduction. The exponential
+realization here is used as a homomorphism
+from the BCH section to 1+4I; it need not
+be injective for the obstruction.
+
+This rules out a fixed-depth formula using
+only products, inverses and powers of two
+chosen roots, such as the class-two square
+formula. It leaves open a canonical
+additive structure using auxiliary elements
+or intrinsic subgroup data.
