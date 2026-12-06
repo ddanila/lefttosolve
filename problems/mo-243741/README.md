@@ -605,3 +605,23 @@ after this filter, including at the newly checked
 values 39, 40, 43 and 44. The longer sweep timed
 out while checking 47, so that value remains open.
 The lower bound for a single dual pair is now 47.
+
+The quadratic filter now applies the necessary
+congruences before factoring the middle-degree
+polynomial. The actual gcd g divides q and satisfies
+34g²≥15q−34 by δ≥2 and D≥17. For every candidate g
+in that finite divisor list, the dimensions must
+satisfy w_i d_i≡c_i modulo g, where w_i is their
+multiplicity and c_i their coefficient in the
+character relation. The verifier applies the
+smallest-degree congruence before factorization and
+checks the other two against the same divisor.
+
+The pruned run completed the checks through q=60
+for all possible residues 0 and 3 modulo four.
+At q=48 the dimensions (1,2,3,3,23) survived the
+quadratic filter, but there was no compatible
+coefficient tensor with the two degree-three elements
+as the dual pair. Every other newly checked codegree
+had no dimension tuple after the filter. The lower
+bound for a single dual pair is therefore q≥63.

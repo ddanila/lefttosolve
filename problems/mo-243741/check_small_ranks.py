@@ -153,7 +153,7 @@ def report_dual_pair(dimensions, repeated):
     print(f'Dimensions={(1, *dimensions)} total={total} tensors={count}')
 
 
-def three_term_candidates(terms):
+def three_term_candidates(terms, possible_gcds=()):
     """Bound the smallest degree and enumerate divisors for the middle degree."""
     (u, ws), (v, wm), (w, wl) = terms
     gcd_bound = prod(coefficient**2 + weight for coefficient, weight in terms)
@@ -161,16 +161,23 @@ def three_term_candidates(terms):
     max_subtotal = w*w * (1 + ws*least_limit**2) + wl*(1 + abs(u)*least_limit)**2
     primes = primes_through(isqrt(max_subtotal))
     for least in range(2, least_limit + 1):
+        matching_gcds = [g for g in possible_gcds if (ws*least - u) % g == 0]
+        if possible_gcds and not matching_gcds:
+            continue
         subtotal = w*w * (1 + ws*least**2) + wl*(1 + u*least)**2
         for middle in divisors(subtotal, primes):
             if middle <= least:
                 continue
             largest, remainder = divmod(-1 - u*least - v*middle, w)
-            if not remainder and largest > middle:
-                yield (least, middle, largest), (ws, wm, wl)
+            if remainder or largest <= middle:
+                continue
+            if possible_gcds and not any((wm*middle - v) % g == (wl*largest - w) % g == 0
+                                         for g in matching_gcds):
+                continue
+            yield (least, middle, largest), (ws, wm, wl)
 
 
-def two_term_candidates(terms):
+def two_term_candidates(terms, possible_gcds=()):
     """Bound the smaller member of the divisor pair z, B/z."""
     (u, wx), (v, wy), (_, wz) = terms
     left_bound = v*v + wy
@@ -195,8 +202,12 @@ def two_term_candidates(terms):
                 if subtotal % small:
                     continue
                 z = subtotal // small if complementary else small
-                if z >= 2 and len({x, y, z}) == 3:
-                    yield (x, y, z), (wx, wy, wz)
+                if z < 2 or len({x, y, z}) != 3:
+                    continue
+                if possible_gcds and not any((wx*x - u) % g == (wy*y - v) % g == wz*z % g == 0
+                                             for g in possible_gcds):
+                    continue
+                yield (x, y, z), (wx, wy, wz)
 
 
 def quadratic_codegrees_possible(values, terms, total, codegree):
@@ -223,6 +234,10 @@ def quadratic_codegrees_possible(values, terms, total, codegree):
 def check_codegree(codegree, quadratic_filter=False):
     """Exhaust the character orthogonality and dimension constraints at an exact codegree."""
     candidates = set()
+    possible_gcds = ()
+    if quadratic_filter:
+        possible_gcds = tuple(g for g in divisors(codegree, primes_through(isqrt(codegree)))
+                              if 34*g*g >= 15*codegree - 34)
     for repeated_value in range(isqrt(codegree) + 1):
         twice_square_sum = codegree - repeated_value**2 - 2
         if twice_square_sum < 0 or twice_square_sum % 2:
@@ -249,7 +264,7 @@ def check_codegree(codegree, quadratic_filter=False):
                     orders = set(permutations(terms))
                     generate = three_term_candidates
                 for ordered in orders:
-                    for values, weights in generate(ordered):
+                    for values, weights in generate(ordered, possible_gcds):
                         total = 1 + sum(weight*value**2 for value, weight in zip(values, weights))
                         if any(total % value for value in values):
                             continue
