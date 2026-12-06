@@ -25114,3 +25114,50 @@ set because \(\mathcal W\) is invariant. Restrict to the sum
 of their factor spaces and use the same equations there.
 On the complementary factors the directions lie in nilpotent
 maximal ideals, and this argument leaves their actions open.
+
+### Products of commuting directions control image and quotient actions
+
+Keep the invariant commuting family \(\mathcal W\) and its
+normalized commutative algebra \(\mathcal A\), allowing a nonzero
+common kernel. Write \(R=T^2\) for the square of a passing
+element whose selected derivative annihilates \(\mathcal W\).
+The equation \(C_XT^2=X\) gives \(XR=C_X\in\mathcal A\) for
+every \(X\in\mathcal W\), since \(R^2=I\). Reversing the
+order of multiplication in the same derivative calculation
+also gives \(RX\in\mathcal A\).
+
+For another square \(S\) of this kind and \(X,Y\in\mathcal W\),
+the element \(XR\) commutes with \(Y\), so
+\(XRY=YXR=XYR\). Similarly \(YSX=XYS\).
+Since \(XR\) and \(YS\) commute, comparison of their two
+products gives
+\[
+  XY(RS-SR)=0 .
+\]
+Applying the same argument to the transposed spaces and
+operators gives \((RS-SR)XY=0\) as well. Define
+\[
+  F_2=\bigcap_{X,Y\in\mathcal W}\ker(XY),\qquad
+  I_2=\sum_{X,Y\in\mathcal W}\operatorname{im}(XY).
+\]
+Both are invariant. The squares \(R,S\) commute on \(V/F_2\)
+and on \(I_2\). On each section their images therefore
+generate an abelian subgroup. Take all \(T\in G\) with
+\((T-I)^3=0\) and derivative vanishing on \(\mathcal W\);
+this set is conjugation invariant, so the two abelian
+subgroups of the section images are normal. Modulo those
+subgroups the fixed shifts give covers by elements with
+square one. The dense-involution bound gives a bound in
+terms of \(r\) on the derived lengths of the two section
+actions, with one extra step for the abelian subgroup.
+
+The remaining action is on \(F_2/(F_2\cap I_2)\). In
+particular, \(F_2\le I_2\) gives a bound on the whole
+section by the same three-section filtration used for
+rank-one directions. This condition permits commuting
+nilpotent directions: if a single \(X\in\mathcal W\)
+satisfies \(\ker X^2\le\operatorname{im} X^2\), then
+\(F_2\le\ker X^2\le\operatorname{im} X^2\le I_2\).
+A nilpotent \(X\) whose Jordan blocks all have size at least
+four is one example of that inclusion, even when \(X\)
+has no invertible part.
