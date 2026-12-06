@@ -6882,3 +6882,48 @@ The missing step is residual torsion-free nilpotency or
 another reason for solubility of this torsion-free quotient.
 Coordinate nilpotency alone does not establish that
 residual property after killing all bounded-order tuples.
+
+### A faithful characteristic-zero module for the torsion-free quotient
+
+For the product H* and its bounded-order subgroup B, put
+V = ℚ ⊗ (∏ A_n). The product action has kernel exactly B.
+An element of B has displacement images of uniformly
+bounded order by the power-displacement identity, so acts
+trivially after tensoring. Conversely, if the coordinate
+operator orders are unbounded, choose in each coordinate
+a vector for which the displacement has the full exponent
+of that displacement image. These exponents equal the
+operator orders, again by the power-displacement identity.
+The tuple of displacements then has infinite order, so its
+class in V is nonzero. Thus H*/B acts faithfully on V.
+
+The coordinate operators J give an operator J on V with
+J⁴=1. The stronger norm relation 1+TJ+(TJ)²+(TJ)³=0
+survives for every T in H*/B, since it holds on each
+coordinate module. Over ℚ(i) this means each TJ is
+semisimple with eigenvalues among −1,i,−i, even
+when V has infinite dimension. In particular J itself has
+no fixed vectors. This representation preserves more than
+the abstract fixed-point-free automorphism of H*/B.
+
+For a finite-dimensional subquotient invariant under H*/B
+and J, let G be the Zariski closure of the image of H*/B
+over an algebraic closure of ℚ. The quartic identity holds
+on G as it is polynomial. Differentiating the group norm
+at the identity gives θ-norm zero on Lie(G), where θ is
+conjugation by J. Thus the Lie algebra has a ℤ/4 grading
+with zero grade zero and has absolutely bounded derived
+length by Kreknin. The same bound holds on G⁰ because
+in characteristic zero the connected derived groups have
+the corresponding derived Lie algebras.
+[Borel, Linear Algebraic Groups, commutators and Lie algebras](https://www.math.utah.edu/~ptrapa/math-library/borel/%20Borel-Linear-Algebraic-Groups-1991.pdf#page=82)
+
+If such subquotients with connected closure separate the
+operators, their common derived-length bound transfers to
+H*/B. In particular the closure is connected on any
+finite-dimensional subquotient where every image element
+is unipotent: the powers of a unipotent element are
+Zariski-dense in its one-parameter subgroup, by the
+polynomial exponential of its nilpotent logarithm.
+The general product module does not yet supply a
+separating family of subquotients with these properties.

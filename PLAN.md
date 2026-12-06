@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the torsion-free quotient of a product of quartic congruence images is residually torsion-free nilpotent, or soluble by another argument. Solubility of all such quotients is equivalent to an absolute finite derived-length bound here, using the bounded class of the restriction kernels.
+- Offline action: For MO 428515, investigate separation of the characteristic-zero product module by finite-dimensional invariant subquotients with connected action closure. The representation retains the full quartic operator polynomial, and each connected closure already has an absolute derived-length bound.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
