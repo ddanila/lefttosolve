@@ -5840,3 +5840,32 @@ is a square subgroup of a powerful group, the preceding argument
 makes U/N metabelian. Thus U has derived length at most j+2.
 For a normal covered section with these hypotheses, squaring
 followed by j+2 iterations of Q gives descent across the section.
+
+### Unbounded displacement in nonabelian powerful square subgroups
+
+For n ≥ 6, put R = (ℤ/2^nℤ)[i] with i² = −1 and let
+B(v,w) be the determinant of two vectors in R². On R² × R use
+the multiplication
+
+    (v,z)(w,u) = (v+w, z+u+4B(v,w)).
+
+Bilinearity gives associativity, and alternation gives inverse
+(−v,−z) and powers (kv,kz). Commutators are central and have
+values (0,8B(v,w)), which are fourth powers. Thus this finite
+2-group P is powerful. The map α(v,z) = (iv,−z) is an
+automorphism because B(iv,iw) = −B(v,w). It has exact order four.
+In the four-term norm, the vector coordinates are v, iv, −v,
+and −iv, with zero sum. All pair determinants vanish since
+the vectors are multiples of v, and the central coordinates
+also sum to zero. This proves the full splitting identity.
+
+We have P² = (2R)² × 2R. For x = (2e₁,0) in P², the
+displacement x⁻¹α²(x) = (−4e₁,0) has order 2^(n−2).
+The commutator of (2e₁,0) and (2e₂,0) is (0,32), of
+order 2^(n−5). Both orders grow without bound. At any fixed
+power depth the same calculation with 2 replaced by 2^s
+gives unbounded displacement and unbounded commutator order
+as n grows. Thus bounded displacement and bounded derived
+exponent both fail even within powerful groups at every fixed
+power depth. The entire family has class two and so still
+satisfies a uniform derived-length bound.

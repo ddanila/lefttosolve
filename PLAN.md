@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether an exact order-four splitting action on a powerful finite 2-group has a power subgroup of bounded derived length. If the action is involutory on the square subgroup, that subgroup is metabelian by the involution-generated subgroup bound. Analyze what remains when the square of the action is still nontrivial there.
+- Offline action: For MO 428515, test whether an exact order-four splitting action on a powerful finite 2-group gives bounded derived length on a power subgroup. The determinant examples rule out bounds on displacement and derived exponent there. Try to exploit the commutator weight gain on the filtration by powers, which has stronger commutator estimates for powerful groups.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
