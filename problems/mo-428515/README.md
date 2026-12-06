@@ -14651,6 +14651,47 @@ $(I+J^2)C+[C,P]$ inside the abelian subgroup $A$.
 An exponent bound $2^b$ for this sum gives
 $s^{2^{b+2}}=1$ throughout $Pj$.
 
+### Quotient inversion replaces the elementary quotient hypothesis
+
+The squared-action defect argument only needs
+$x\theta(x)\in A$ for every $x\in P$. Equivalently,
+the shift acts by inversion on $P/A$, which can
+be an abelian group of arbitrary exponent. Write
+$u(x)=x\theta(x)$, now without treating $x^2$ and
+$x^{-1}\theta(x)$ as separate elements of $A$.
+With the same commutator convention, collection
+gives in additive notation on $A$
+
+$$
+u(xg)-u(x)=u(g)+T_{\theta(g)^{-1}}[g,\theta(x)].
+$$
+
+The commutator map in the second term is
+a crossed homomorphism in $x$ and takes
+values in $\gamma_2(P)\le A$. Its first
+difference takes values in $\gamma_2(P)$,
+and each subsequent difference moves down one
+lower-central level, by the same displacement
+calculation as above. Thus the $r$-fold
+differences of $u$ take values in $\gamma_r(P)$
+for $r\ge2$. The fourth power is $(I+J^2)u(x)$
+when $j^4=1$. At density above $1-2^{-d}$,
+every shifted fourth power therefore belongs to
+$(I+J^2)\gamma_{d+1}(P)$.
+
+The earlier fixed-space decomposition also
+extends to arbitrary abelian $P/A$. Replace
+the fixed subgroup by the inversion kernel
+$\ker(I+\bar\theta)$ on that quotient, where
+$\bar\theta$ is the induced action. Its
+preimage $B$ is normal in $\langle P,j\rangle$,
+and on $B/A$ every shifted representative
+acts by inversion. If $[P:B]=r$ and the
+passing fraction exceeds $1-2^{-d}/r$, apply
+the preceding argument on each $Bt$. As
+before the common defect target is
+$(I+J^2)\gamma_{d+1}(B)+[\gamma_{d+1}(B),P]$.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
