@@ -13115,3 +13115,57 @@ It follows that the defect also lies in
 [D,P] has exponent at most two. Under this
 additional condition, the full coset already
 satisfies (xj)^8=1 at density above 3/4.
+
+### The powerful basis removes the eighth-power obstruction
+
+Under the inner-square hypotheses alone, density
+above 3/4 in fact forces (xj)^8=1 throughout the
+coset. No extra fixed-point condition on [D,P]
+is needed.
+
+The key basis consequence for a finite powerful
+2-group P is
+
+    u² ∈ P⁴  ⇒  u ∈ Ω₁(P) P².
+
+Choose a powerful basis a_i, so P is the ordered
+product of the cyclic subgroups ⟨a_i⟩ with unique
+coordinates. The fourth powers a_i⁴ generate P⁴
+and form an ordered cyclic product there. Uniqueness
+in P makes the size of that product exactly the
+product of the orders of the a_i⁴. Since P/P⁴
+is abelian, its cyclic coordinate factors therefore
+have orders exactly min(4,order(a_i)). An element
+whose square is trivial in this quotient has even
+coordinates on the factors of order four. Its
+remaining coordinates come from basis elements of
+order two in P. This proves the claimed inclusion.
+[Analytic Pro-p Groups, Theorem 2.7, Corollary 2.8 and Exercise 2.9](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/ddsms.pdf#page=56)
+
+In the inner-square argument put p=xθ(x).
+The full projected quartic on P/D gives p²∈D,
+and D⊆P⁴. Thus p is a product of involutions
+and squares. The group P has class at most three
+and γ₃(P) has exponent at most two, as established
+above. Triple commutators are central and
+trilinear on the abelianization. Therefore
+a square in either outside slot of [p,y,p]
+contributes trivially.
+
+For involutions a,b, the element [a,y] has
+order at most two by the powerful commutator
+order bound. It also belongs to P′⊆P², so it
+is v² for some v of order at most four.
+Fernández-Alcober's bound for commutators of
+powers, with i=1 and j=1, makes [v²,b]=1.
+Thus [a,y,b]=1 for every pair of involutions.
+Trilinearity then gives [p,y,p]=1.
+[Fernández-Alcober, Theorem 1(i) and (ii)](https://arxiv.org/pdf/1108.0521)
+
+The exact eighth-power defect found above
+was [p^y,p], with p^y=y p y⁻¹. It is the
+corresponding triple commutator up to inversion,
+so it vanishes. This gives a global positive
+eighth-power equation on the coset at density
+above 3/4. The fourth-power fibre itself is
+still only known to be full above 7/8.
