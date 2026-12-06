@@ -372,7 +372,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, compute the image of the internal pairing on E0″ after imposing the centralizer relations and the quadratic relations from the exponent-four law. The mixed pairing with the split module vanishes.
+- Offline action: For MO 428515, compute the image of the internal pairing on E0″ after imposing the centralizer relations and the quadratic relations from the exponent-four law. The mixed pairing with the split module vanishes. Centralizers of the fourteen basis elements already reduce the internal upper bound from 15 to 2.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

@@ -23176,6 +23176,37 @@ can be added to the relations on \(\Lambda^2 A\).
 This relation also applies before imposing
 square-subgroup coinvariance.
 
+The basis-element tests already leave at most two
+independent values of the internal pairing. For
+each of the fourteen basis elements \(t\) of
+\(E_0''\), enumerate the 1024 projected elements
+of \(G_0^2\). The choice of representatives
+is arbitrary since \(K_0\le E_0^2\); use the
+original Schreier representatives. When \(t\) is
+a translation, retain exactly the projected
+elements that fix it. For the lift \(s\) of \(z\),
+correct a representative by solving a binary
+system with matrix \(z-1\) on \(K_0\). Retain a
+representative in each nonempty centralizer
+fiber and use the kernel of that system for
+the translations in its centralizer.
+
+Test squares of those representatives and
+their commutators with the centralizer's
+translation basis. Also test pairwise
+commutators among the first 24 representatives
+in the projected subgroup enumeration.
+Keep only results in \(A\). The projected enumeration
+uses breadth-first multiplication by the normal
+closure of the six projected square and commutator
+generators, in generation order. Reducing the
+resulting wedges in the square coinvariants
+gives a relation space of rank 39. Adjoining
+the internal wedges raises this rank to 41.
+This gives an upper bound of two on the
+internal pairing, since further centralizer
+relations can still lower the rank.
+
 ### The exponent-four law gives quadratic relations
 
 For the preimage of \(A\) in \(F\), define
