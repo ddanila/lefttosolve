@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 346482, compare the ball-extension criterion in CANDIDATES.md with `targets_of_square_approximation` in Dilation.lean. Draft the local reduction from agreement on finitely many compact sets to membership in `openFixedProducts`, using a fixed ball in the exterior of the larger ball. Record any missing compact-open basis lemma. This source audit can run with a text reader while the network and checker are unavailable.
+- Offline action: For MO 346482, compare the ball-extension criterion in CANDIDATES.md with `targets_of_square_approximation` in Dilation.lean. Draft the local reduction from agreement on finitely many compact sets to the singleton-factor witness required by `ApproximableByOpenFixed`, using a fixed ball in the exterior of the larger ball. Record any missing compact-open basis lemma. This source audit can run with a text reader while the network and checker are unavailable.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-346482/Dilation.lean`
