@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 93008, audit where the common-triangle cap rigidity in CANDIDATES.md uses straight cuts. Test whether a convex curved replacement of one cut can enlarge the overlap of its removed cap with both adjacent caps at fixed removed area.
+- Offline action: For MO 93008, apply the one-cut example in CANDIDATES.md cyclically to all three cuts. Compute the common pair and triple areas by splitting each absolute-value constraint into two halfplanes. Test whether the equal-pair curved family satisfies the same bound as the straight-cut family.
 - Offline inputs: `CANDIDATES.md`
