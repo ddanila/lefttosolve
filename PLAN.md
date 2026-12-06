@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether a two-sided identity from a cubic progression can force bounded class or exponent in its two-generator defect subgroup. The extra-power homogenization is uniform once that class is bounded.
+- Offline action: For MO 428515, test whether the unique-fiber argument extends from abelianization to small nilpotent quotients. The remaining small cubic covers of 3-groups have abelianization of exponent dividing three.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

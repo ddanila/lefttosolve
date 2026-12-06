@@ -2438,3 +2438,38 @@ These groups are metabelian and satisfy the
 two-sided relation (na)³ = a³. This does not show
 that the extra relations of a full cubic cover can
 hold with such defects.
+
+## Unique covering equations on abelian quotient fibers
+
+Consider an ordinary positive cover of G by r equations
+of one common positive degree d, allowing arbitrary
+intervening coefficients and targets. Let A be the
+abelianization of G. After normalizing each equation,
+its projection to A has the form x^d = b_i. The nonempty
+projected solution sets are cosets of A[d], and these
+cosets cover A. In particular q = [A : A[d]] is finite
+and at most r.
+
+If one coset is represented by exactly one projected
+equation, then every element of its full preimage in G
+satisfies that equation. Indeed every such element is
+covered, and the abelianization rules out all other
+equations. The preimage is a coset of a normal subgroup
+of index q. Substituting a representative times x^(q!)
+gives a global positive identity. In particular this
+works whenever q > r/2, by counting how many covering
+equations can project to the same coset. Empty projected
+fibers and repeated equations cannot defeat this count.
+
+This gives a necessary condition for a common-degree
+counterexample: every coset of A[d] must occur at least
+twice among its projected equations. Hence
+[A : A[d]] ≤ floor(r/2). For example, an ordinary cover by
+at most five cubic equations on a 3-group gives a global
+positive identity whenever the abelianization contains
+an element of order greater than three. In that case
+q is a power of three and is at least three. This
+conclusion includes independently twisted cubic words
+and requires no information about their progression
+defects. The quotient argument does not handle
+abelianization of exponent dividing three.
