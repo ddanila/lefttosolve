@@ -10986,3 +10986,40 @@ A^(5)⊆A^(4). We obtain dl(P)≤5 for every finite
 integral BCH group with shifted quartic density
 above 7/8, with arbitrary additive orders and
 arbitrary original coefficient actions.
+
+### The possible fourth derived subgroup is confined to a shorter band
+
+With M(e)=2⌈2√e⌉+28, the mixed-order bracket depth
+f(e) can exceed 30 only for 31≤e≤113. In fact e≤30
+is immediate, and the exact calculation for the
+remaining finite range is
+
+```python
+from math import isqrt
+
+def depth(e):
+    m = 2 * (isqrt(4 * e - 1) + 1) + 28
+    return max(0, min(e, m) - max(0, e - m))
+
+bad = [e for e in range(31, 128) if depth(e) > 30]
+assert min(bad) == 31 and max(bad) == 113
+```
+
+For e≥128 the decreasing bound 8√e+60−e is already
+below 30. Thus if no summand has order depth from
+31 through 113, then 2^30 annihilates A^(4), and the
+simultaneous commutator-power formula gives P^[4]=1.
+The same conclusion holds when just one summand,
+counted with multiplicity, lies in that interval.
+As before, its self-pair gives zero by alternation,
+and any pair with smaller depth at most 30 or larger
+depth at least 114 is killed by 2^30.
+
+Without this restriction P^[4] is contained in the
+BCH subgroup on 2^30 A^(4), with exponent dividing
+2^30 because 2^60 A^(4)=0. The mixed-commutator estimate
+shows that P^[4] centralizes P^(2^28), and that it lies
+in the fifteenth upper-central term of P. Indeed
+28+30+2=60, and fifteen commutations with P add
+thirty to the starting depth. The bound is uniform
+even when the exponent of P is arbitrarily large.
