@@ -14397,6 +14397,49 @@ with a quartic law on the shifted complement,
 the original shifted coset satisfies the full
 quartic law for $e\ge4$.
 
+### The remaining small exponents also give full quartics
+
+For $e=3$, the matrices $E_T=(I-T)/2$ still
+give commuting idempotents modulo two. The norm
+vanishes modulo four everywhere by its affine
+dependence on the displacement modulo four and
+the density above $3/4$. Choose a majority
+representative for $J$ as before. Comparing
+$N((I-2E_T)J)$ and $N(J)$ modulo four, dividing
+the difference by two, and reducing modulo two
+gives the identity
+
+$$
+\sum_{i=1}^{3}\sum_{k=1}^{i} J^{i-k} E_T J^k=0.
+$$
+
+Take a vector $v$ in a simultaneous character
+space and follow its orbit under $J$ modulo two.
+The coefficient of $J^i v$ in this sum is the
+sum of the $E_T$-eigenvalues at the first $i$
+spaces visited after leaving the starting space.
+On an orbit of length four, the term at $Jv$
+is isolated, and some $T$ has eigenvalue one
+there. On an orbit of length two, the term at
+$J^2v$ is isolated, and its coefficient is
+one for a $T$ distinguishing the two characters.
+Both possibilities contradict the identity.
+
+Thus $J$ fixes each space, commutes with
+$E_T$ modulo two, and commutes with $T$ modulo
+four. That is precisely the commutation modulo
+$2^{e-1}$ used in the full-norm argument above.
+Since every norm image is already killed by two,
+that argument proves full vanishing for $e=3$
+as well. For $e=2$, affine dependence modulo
+four is affine dependence on the full module,
+so the density argument alone gives full
+vanishing. For $e=1$ all $P$-actions are
+trivial and all norms agree. Thus the split
+quartic law above $3/4$ holds for every
+homocyclic exponent under the elementary
+abelian action hypotheses.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
