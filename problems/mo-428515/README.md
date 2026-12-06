@@ -6122,3 +6122,56 @@ of a full quartic powerful section need not have such
 a presentation. At power depth s the same inputs give
 a drop of s where the commutator is nontrivial, so this
 family does not disprove the criterion at depth two.
+
+### The semidirect examples acquire a presentation at depth two
+
+For the semidirect example above and 0 ≤ s < a, write
+P_s = P^(2^s). Its base is 2^s A and its cyclic factor is
+⟨t^(2^s)⟩. Indeed the 2^s-th power of (v,t^j) has base
+coordinate (1+T^j+⋯+T^((2^s−1)j))v, divisible by 2^s.
+To see the divisibility on either diagonal entry q,
+factor the scalar sum as the product of 1+q^(2^r) for
+0 ≤ r < s. Each factor is even since q is odd. Powers of
+the base and cyclic elements separately supply both
+factors of P_s.
+
+In coordinates scaled by 2^s, lift P_s to the semidirect
+product of ℤ₂² and ℤ₂ in which u acts by
+diag(5^(2^s u),5^(−2^s u)). Its Lie lattice L_s has
+bracket determined by the abelian base and
+
+    [u,v] = u B_s v,     B_s = 2^s log(5) diag(1,−1),
+
+where u denotes a cyclic coordinate and v a base vector.
+For example embed in affine block matrices. In the
+matrix exponential the vector coordinate is multiplied by
+Σ_(r≥0) (uB_s)^r/(r+1)!, an integral matrix congruent
+to the identity modulo two. Hence exponential preserves
+the base congruence lattices for each cyclic coordinate.
+The automorphism (v,u) ↦ (Jv,−u) lifts and preserves the
+bracket by JB_sJ⁻¹ = −B_s. The kernel defining P_s has
+logarithmic lattice
+
+    M_s = 2^(a+2−s)ℤ₂² ⊕ 2^(a−s)ℤ₂.
+
+For the bracket b = [ , ]/4 on L_s, the only additional
+ideal check is the action of a cyclic kernel element on
+an unrestricted base vector. Its base value is divisible
+by 2^a, since v₂(log(5)) = 2. This lies in the base
+kernel precisely when s ≥ 2. The base kernel itself is
+stable under all cyclic coordinates. Thus for s ≥ 2
+the quotient of L_s by M_s carries b and P_s has the
+BCH law for 4b, with its given quartic action preserving
+b. For s ≥ a the subgroup is abelian, since the cyclic
+factor has disappeared.
+
+At s = 1 the earlier commutator-order obstruction rules
+out every presentation of the required form. At s = 0
+the same generators t and e₁ give a commutator of order
+2^a, equal to the order of t, so the obstruction also
+applies. This family therefore has a sharp threshold
+at s = 2. The calculation identifies the relevant
+condition on the lift: the logarithmic kernel must
+absorb brackets divided by four, including those from
+cyclic relations whose exponent is smaller than the
+base exponent.
