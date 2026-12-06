@@ -2017,10 +2017,12 @@ Lean rules out index 60 at this cutoff and reduces index 58 to the
 single cube test at 186707. Its checked residue is
 5986736331523411 modulo 186707³, giving a reduced-index floor of 62.
 [Index 58 certificate](problems/a284760/BernoulliIndex58.lean)
-The numerical screen also found one square class each at index 62
-for 266689 and index 68 for 123143. The direct cube residues are
-5871916755845760 and 1060811502499795, respectively. Lean certificate
-replay for these sums is in progress.
+At the same cutoff, Lean rules out indices 64 and 66 and reduces
+indices 62 and 68 to cube tests at 266689 and 123143, respectively.
+The numerical screen found one square class at each of these primes.
+Their direct cube residues are 5871916755845760 and 1060811502499795.
+The Lean replay of those two sums is in progress. The verified
+reduction would then give a reduced-index floor of 70.
 
 A divisor q ≥ 7 of an odd quartic zero also restricts the index
 at every prime divisor p with p−1 = 2bq. Lean proves that p must
