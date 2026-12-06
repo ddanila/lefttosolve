@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, use the exclusion of the explicit Engel families to return to the general locally finite p-group case. Test whether a finite positive cover forces a bound on orders of products of a conjugator and its conjugates.
+- Offline action: For MO 428515, test whether the normalized-cyclic estimate extends to abelian subgroups of bounded rank invariant under the finite group of coefficient conjugators.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
