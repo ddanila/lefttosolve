@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test the presentation criterion on deep characteristic power subgroups. Noncentral involutions rule out the requisite BCH presentation on some full powerful quartic sections. Inspect which additional restrictions on commutator orders follow from a presentation and whether they persist at arbitrarily large power depths.
+- Offline action: For MO 428515, test the presentation criterion from fourth powers onward. A full quartic powerful semidirect example violates the required two-power drop in commutator orders on its square subgroup. The example meets that order restriction at depth two, so the remaining obstruction would have to survive deeper powering.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

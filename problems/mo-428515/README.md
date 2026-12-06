@@ -6076,3 +6076,49 @@ passing to powers or replace the presentation requirement.
 In this example even the square subgroup is abelian,
 so the obstruction at depth zero leaves the power-subgroup
 approach open.
+
+### The presentation can also fail on the square subgroup
+
+A BCH presentation for 4b imposes a stronger restriction
+than centrality of involutions. If X has group order 2^h,
+then every commutator with X has order at most 2^max(h−2,0).
+In the logarithm of the commutator, all nested brackets are
+mixed, and their coefficients in b are divisible by four.
+For degree two the coefficient is ±4. For degrees m ≥ 3
+other than four, the previous estimate m−1−v₂(m) ≥ 2
+gives the claim. In degree four, expand the associative
+logarithm of exp(X)exp(Y)exp(−X)exp(−Y). The logarithm
+argument minus one starts in degree two, so the log
+correction in degree four has only a denominator 2.
+In the product of exponentials, mixed words in degree
+four have factorial denominators with valuation at most
+two: the largest possibilities come from partitions
+3+1 and 2+2. The Dynkin–Specht–Wever map costs another
+two powers of two, and the factor 4³ leaves at least two
+powers of two in every coefficient. Since each mixed
+bracket is killed by 2^h, the resulting log is killed
+by 2^max(h−2,0). Powers in BCH coordinates are additive
+multiples, giving the group order bound.
+
+For an exact quartic counterexample to this restriction
+on squares, let a ≥ 3 and A = (ℤ/2^(a+2)ℤ)². Let t of
+order 2^a act on A by T = diag(5,5⁻¹). The valuation of
+5^(2^r)−1 is r+2, by repeated squaring, so this action
+has the stated order. The semidirect product P is
+powerful since (T−1)A ⊆ 4A ⊆ P⁴. Put
+J(u,v) = (−v,u) and define α(v,t^j) = (Jv,t^(−j)).
+The relation JTJ⁻¹ = T⁻¹ makes α an automorphism,
+and J² = −1 gives exact order four. The four factors
+in the splitting norm have exponents j, −j, j, −j
+on t and their vector sum after multiplication is
+
+    v + T^j Jv − v − T^j Jv = 0.
+
+In P² take X = t² and Y = 2e₁. The order of X is 2^(a−1)
+while [X,Y] has order 2^(a−2), since 5²−1 has valuation
+three. This violates the two-power drop required by a
+BCH presentation for 4b. Thus even the square subgroup
+of a full quartic powerful section need not have such
+a presentation. At power depth s the same inputs give
+a drop of s where the commutator is nontrivial, so this
+family does not disprove the criterion at depth two.
