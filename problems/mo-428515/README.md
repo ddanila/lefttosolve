@@ -23175,3 +23175,31 @@ or a commutator in this centralizer, \(a\wedge t\)
 can be added to the relations on \(\Lambda^2 A\).
 This relation also applies before imposing
 square-subgroup coinvariance.
+
+### The exponent-four law gives quadratic relations
+
+For the preimage of \(A\) in \(F\), define
+\(q(a)=\hat a^2\in M\). This is independent of
+the lift because \(A\) centralizes the elementary
+abelian kernel. The commutator pairing \(b\)
+on \(A\) is its polarization:
+\(q(a+c)=q(a)+q(c)+b(a,c)\).
+The cubic condition in characteristic two implies
+exponent dividing four. In particular, if \(x^2=a\)
+in \(E_0\) with \(a\in A\), a lift of \(a\) is
+\(\hat x^2\) and its square is trivial. Thus
+\(q\) vanishes on all base squares in \(A\),
+including squares of elements outside \(E_0^2\).
+
+For each projected element of \(G_0\) whose square
+is \(1\) or \(z\), the squares of its lifts form an
+affine coset with direction \((x-1)K_0\). Intersect
+this coset with \(A\). For any resulting affine
+space \(a+L\), the conditions \(q(a)=q(a+\ell)=0\)
+for basis elements \(\ell\) of \(L\), together
+with \(b(\ell,\ell')=0\) for basis pairs, generate
+the conditions on every point of the affine space.
+Use these linear relations on the formal basis
+values of \(q\) and the exterior coordinates of
+\(b\), together with square-subgroup invariance
+and conjugation by the three generators.
