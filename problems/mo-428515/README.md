@@ -2162,3 +2162,40 @@ power of each x, at least one of the first-prefix
 automorphisms to commute with that power's value.
 This disjunction does not give a single global
 polynomial for arbitrary coefficient pairs.
+
+## Arbitrary twisted cubics in an action of order two or three
+
+The progression argument gives two untwisted commutation
+relations, even for an arbitrary target. Write a covering
+equation as A(x) B(x) C(x) = b for automorphisms A,B,C.
+For a same-color progression with initial input g = x^j
+and step z = x^t, normalize by its value at g. The
+first two factors at step z are A(z) and
+A(g)B(z)A(g)^(-1). The degree-three calculation shows
+that these commute. Since A(g) commutes with A(z),
+it follows that A(z) commutes with B(z).
+Rotate the equation to the equivalent equation
+B(x) C(x) b^(-1) A(x) b = b.
+The very same progression is monochromatic for this
+equation, so B(z) commutes with C(z) as well.
+If b is central, a second rotation gives commutation
+of C(z) with A(z). In the general case that rotation
+only gives commutation with b^(-1) A(z) b.
+
+Now suppose the automorphisms in all the cubic
+equations lie in a common cyclic action of order two
+or three. Set D = 3M!, where M is a three-term
+van der Waerden bound for the number of equations.
+For any input x choose a monochromatic progression.
+If its equation has three identical automorphisms,
+the progression gives z³ = 1, hence x^D = 1. Otherwise
+some adjacent pair of the three automorphisms differs.
+By the preceding argument, two distinct orbit values
+of z commute. In an action of order two or three that
+forces the entire orbit to commute, by translating the
+pair by powers of a generator. Therefore the orbit of
+x^D is abelian for every x. The uniform orbit polynomial
+from the cover kills each such abelian orbit subgroup.
+Composing it with x ↦ x^D yields a global positive
+identity. This allows independently chosen twists and
+arbitrary targets without any local finiteness hypothesis.

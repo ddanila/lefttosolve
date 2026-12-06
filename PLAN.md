@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, use the monochromatic-progression commutation relation for independently twisted cubics. Test whether a longer progression also removes the variable-dependent conjugation from the second prefix, and whether several cyclic actions can be joined.
+- Offline action: For MO 428515, study twisted cubics with larger finite coefficient actions. Use the two fixed adjacent commutation relations from monochromatic progressions and test whether they force a uniformly solvable orbit subgroup or a usable smaller action.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
