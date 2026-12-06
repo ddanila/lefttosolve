@@ -18137,3 +18137,17 @@ bounds the derived length of \(F/T(F)\) by \(d(r)\), since this
 quotient is solvable. Thus \(F^{(d(r)+k)}\le T(F)^{(k)}\),
 whereas \(T(F)^{(k)}\le F^{(k)}\). The monomial result
 directly controls the derived length of \(F\) in its range.
+
+The monomial hypothesis cannot be replaced in the norm-image
+argument by requiring only that an action have order four even
+after reduction modulo two. For example let \(A\) be the kernel
+of the coordinate sum on \((\mathbb Z/2^n\mathbb Z)^4\), and
+let \(\alpha\) cyclically permute the ambient coordinates.
+The subgroup \(A\) is free of rank three over
+\(\mathbb Z/2^n\mathbb Z\). The quartic norm on it is zero,
+because the ambient norm places the coordinate sum in each
+of the four positions. Nevertheless \(\alpha^2\) moves
+\(e_1-e_2\) even in \(A/2A\), so the reduced action has exact
+order four. It has a length-three block there. Thus for
+general abelian sections a norm bound does not by itself
+count the elements whose reduced action is involutory.
