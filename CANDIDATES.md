@@ -1060,6 +1060,9 @@ If there are two distinct primes, the character at 101 forces
 one multiplicity to be odd, hence at least three. The second
 multiplicity is at least two. A single prime factor is covered by
 the stronger perfect-power bound.
+The odd-multiplicity factor detected at 101 itself must be at least
+9613. The only prime in [9601, 9613) is 9601, whose fiftieth power
+modulo 101 is one. This strengthens the bound to 6263·9613³·9601².
 
 When m is prime and exceeds 6263, the fixed-cofactor test also
 requires m to divide the numerator of B_6260. The independent
@@ -1590,9 +1593,10 @@ A further six verified pairs raise the certified product floor to
 183,191,837 and the full-input cutoff to 1,147,330,475,131.
 Ten more checked pairs raise those bounds to 188,182,651 and
 1,178,587,943,213, respectively.
+The next six raise them to 192,810,269 and 1,207,570,714,747.
 The rest of the wider interval is still being checked.
 [Wider pair screen](problems/a284760/Factor6263PairScreen206179581.lean)
-· [Latest checked interval](problems/a284760/Factor6263PairCertificates188182651.lean)
+· [Latest checked interval](problems/a284760/Factor6263PairCertificates192810269.lean)
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
