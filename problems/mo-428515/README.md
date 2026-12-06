@@ -24413,3 +24413,37 @@ the fixed-space side is now \(F_k/S_L\).
 In the example just above, the quotient and
 column bounds apply despite the unbounded
 pooled evaluation deficits.
+
+### Rank two already defeats the derivative-only extension
+
+The conclusion for rank-one generators cannot
+be deduced for rank-two generators from just
+\(B^3=0\) and a bound on \(\dim D_B(L)\),
+even when the total image and row spaces are
+full. On a three-dimensional binary block let
+\(N\) be the nilpotent shift with ones immediately
+above the diagonal. Take \(B_S=B_Q=N\).
+For \(X=\operatorname{diag}(x_1,x_2,x_3)\),
+\[
+   N^2X+NXN+XN^2=(x_1+x_2+x_3)N^2 .
+\]
+In particular the two rank-two matrices
+\(X_1=\operatorname{diag}(0,1,1)\) and
+\(X_2=\operatorname{diag}(1,1,0)\) lie in the
+derivative kernel. Their ranges span the
+three-dimensional block and their row spaces
+span its full dual. On \(m\) separate pairs
+of such blocks take \(L\) spanned by the
+copies of \(X_1,X_2\) supported on the
+individual pairs. Its derivative image is
+zero and its total column and row spaces
+are full, while each square displacement has
+rank \(m\).
+
+This example is a linear-algebra obstruction
+to the derivative step. A construction of
+a higher-precision cubic cover realizing these
+directions would require additional checks.
+Any extension to rank-two generators in real
+covers must use more than the rank of the
+one-layer derivative.
