@@ -20610,3 +20610,54 @@ commutators vanish in this family. The construction
 therefore rules out obtaining the descent criterion
 with \(d=1\) from exact cubic nilpotence alone and
 leaves the iterated condition with \(d\ge2\) open.
+
+### Exact one-shift covers allow square commutators of every depth
+
+Let \(E\) be elementary abelian of rank \(d+1\), with
+independent generators \(e_0,\ldots,e_d\), and put
+\(R=\mathbb F_2[E]\). Use the affine action of
+\(K=R^+\rtimes E\) on \(R\oplus\mathbb F_2\):
+\[
+  (r,e)(x,c)=(ex+cr,c).
+\]
+This action is faithful. Its displacement \(D\) satisfies
+\(D^2(x,c)=(c(e-1)r,0)\) and \(D^3=0\), because
+\((e-1)^2=0\). Thus every element passes the exact
+one-shift condition.
+
+The square of \((1,e_0)\), with \(1\) the unit of \(R\),
+is translation by \(e_0-1\). Commuting a translation by
+\(u\) with \((0,e_i)\) gives translation by \((e_i-1)u\),
+since \(e_i\) is its own inverse. The iterated square
+commutator with \((0,e_1),\ldots,(0,e_d)\) is therefore
+translation by
+\[
+  (e_d-1)\cdots(e_0-1).
+\]
+This is nonzero: its expansion contains every distinct
+element of \(E\) exactly once. Its displacement on the
+affine module has rank one.
+
+Fix \(d\) and take independent direct powers \(K^m\) on
+the direct sums of their affine modules. For uniform \(t\),
+the number of coordinates in which \(t=(1,e_0)\) is
+binomial with mean \(m/|K|\). By Chebyshev's inequality,
+the probability that fewer than \(m/(2|K|)\) coordinates
+are of this form tends to zero as \(m\) grows. The same
+holds after restriction to any subset of density at
+least \(\delta>0\), since the exceptional probability
+increases by at most \(1/\delta\). On each such coordinate,
+independent uniform commutator inputs \(h_1,\ldots,h_d\)
+have probability at least \(|K|^{-d}\) of giving the
+displayed witness. Consequently the expected rank
+on the entire module grows without bound for every
+fixed density and fixed depth \(d\). Translation by a
+shift inside \(K^m\) leaves the density argument unchanged.
+
+This rules out a bound on iterated square-commutator
+rank at any fixed depth, even under the exact one-shift
+hypothesis. The group is metabelian, and all its square
+commutators are translations in its abelian normal
+subgroup. These examples therefore still allow control
+through a normal subgroup of bounded derived length,
+even when control by an upper central term fails.
