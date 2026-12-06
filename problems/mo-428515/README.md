@@ -10330,3 +10330,28 @@ BCH presentation of G^(2^s) by the earlier commutator-order
 test. The example is metabelian, so the obstruction still
 needs to be tested inside a powered derived subgroup
 under the full quartic hypothesis.
+
+### A restriction on extending the signed-swap construction
+
+Consider an extension with an invariant abelian normal subgroup A
+and quotient H=G/A. Let α be the automorphism induced by the
+quartic coefficient, and let ρ:H→Aut(A) be the conjugation
+representation. It is well-defined because A is abelian. Write T
+for α on A and β for α on H. Equivariance gives
+
+    ρ(β²(h)) = T² ρ(h) T⁻².
+
+Suppose the quotient H uses the previous signed-swap construction.
+Then H′ lies in its additive base and β² acts by inversion on H′.
+If T² commutes with ρ(H′), as it does when T² is scalar on A, the
+display gives ρ(h) = ρ(h)⁻¹ for every h∈H′. Thus the image of
+(G′)² in H′ acts trivially on A. The subgroup (G′)² has abelian
+image in H′, so all of its commutators lie in A and are central
+in (G′)². Hence (G′)² has class at most two. The class-two
+construction above gives an integral BCH presentation on
+((G′)²)⁴. For every s≥3, this subgroup contains (G′)^(2^s),
+since the fourth root of each generating 2^s-th power is itself
+a square in G′. The ambient integral BCH commutator-order bound
+therefore holds on (G′)^(2^s). A construction retaining the
+original obstruction must use a noncommuting T² action on
+ρ(H′), or change the quotient construction.
