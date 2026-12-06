@@ -11239,3 +11239,28 @@ its self-brackets vanish and the exponent bound is
 two. This recovers the case of a quotient generated
 by plus and minus eigenspaces, for which the direct
 pair calculation also gives exponent two.
+
+### A bounded defect from an involution costs only its exponent
+
+Keep the intrinsic commutator form B:V×V→D and the
+full quartic coefficient action T. Suppose the image
+of T²−1 on V is killed by 2^k. Pass to the additive
+torsion quotients
+
+    V₀=V/V[2^k],    D₀=D/D[2^k].
+
+The form descends to these quotients: changing either
+input by an element killed by 2^k changes the output
+by an element killed by 2^k, by bilinearity. Its image
+still generates D₀. On V₀ the coefficient squares to
+the identity. The projected norm and polarization
+identities remain valid for the descended form, so
+the involution calculation gives 4D₀=0. Consequently
+2^(k+2)D=0.
+
+If the image of 1+T on V₀ is cyclic, the same
+calculation gives 2D₀=0, improving the bound to
+2^(k+1). This works by quotienting out the torsion
+defect in both inputs at once. It does not require
+scaling the two inputs separately, which would
+give the weaker bound 2^(2k+2).
