@@ -7134,3 +7134,40 @@ for the covered proper intervals and
 the cyclic comparison for the top.
 The small fields \(p=7,11\) are left
 to a separate finite check.
+
+### Exact comparison in the small PSL2 fields
+
+The [GAP check](problems/mo-242299/check_small_psl2.g)
+enumerates every conjugacy class of stabilizers
+of squarefree index, then the actual intermediate
+subgroups in each interval. For \(q=4,7,9,11,25\)
+it verifies the ambient comparison in every
+squarefree-index interval. The cyclic group
+of order the index suffices except that
+the code uses \(S_3\times C_7\) at index
+42 for \(q=7\), and
+\((C_{11}\rtimes C_5)\times C_6\) at index
+330 for \(q=11\). These comparisons have
+at least 12 and 56 subgroups, respectively,
+by counting product subgroups.
+The nontrivial action of \(C_5\) exists
+since \(5\mid 10\); its eleven complements
+are the conjugates of any one complement by
+\(C_{11}\). The field \(q=5\) is covered
+by the isomorphism with \(\operatorname{PSL}_2(4)\).
+
+The same enumeration tests the self-normalizing
+intersection criterion and the normalizer cover
+bound for active factors in proper minimal
+normal subgroups. The normalizer indices in
+the simple group give lower bounds for the
+corresponding indices in the ambient group
+after lifting and taking normalizers.
+All the cases for \(q=9,25\) pass one of
+these tests. The cases left in this calculation
+are one stabilizer class of index 30 for
+\(q=4\), three of index 42 for \(q=7\),
+and four for \(q=11\) with indices
+\(110,110,165,330\). Their simple
+ambient intervals are included in the
+verified counts above.
