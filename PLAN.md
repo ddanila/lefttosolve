@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, focus on the all-degrees-divisible-by-p case. Test whether normalized words become uniformly contracting on a suitable characteristic filtration and whether a cover bounds the number of iterations needed.
+- Offline action: For MO 428515, investigate the normal closure of the finite coefficient subgroup in the locally finite p-group case. Find conditions under which its relative lower p-central series separates points or its stable term admits a positive polynomial.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
