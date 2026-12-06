@@ -10242,3 +10242,109 @@ enumerated all 130 planes. Among the 13 index-three
 subgroups of the upper unitriangular group, 12 fixed
 one plane and the middle coordinate kernel fixed
 four, as predicted.
+
+### The even-characteristic \(\operatorname{PSL}_4\) case
+
+Let \(q=2^f\ge4\), and let \(V,L,U\) be in the
+deficiency case. The same maximal-subgroup tables
+give the bound \(q^4<q^6/2\) for the defining
+part of every nonparabolic maximal subgroup.
+The bounded class-\(\mathcal S\) exceptions do
+not occur at these \(q\). Since \(q>2\), \(V\)
+determines \(U\). Every maximal parabolic containing
+\(V\) thus contains \(U\) and is standard.
+The indices of the three maximal parabolics,
+numbered by the dimension of their invariant space, are
+\[
+ n_1=n_3=(q+1)(q^2+1),\qquad
+ n_2=(q^2+1)(q^2+q+1).
+\]
+Each has at least two distinct prime factors
+because its two displayed factors are coprime
+when \(q\) is even. But \([T:B]\) is divisible by
+\((q+1)^2\), so \(L\) is in at most two of the
+three standard maximal parabolics.
+
+If the set of maximal parabolics containing \(L\)
+is a singleton or includes the plane parabolic,
+then any automorphism induced by \(K\ge H\) on
+\(D=K\cap T<T\) fixes each maximal parabolic
+containing \(D\): that set is a nonempty subset of
+the set for \(L\), and type 2 is always fixed.
+Indeed the induced permutation of building types
+is a diagram automorphism of \(A_3\), so it can
+only exchange types 1 and 3.
+[Graph automorphisms on Grassmannians](https://projecteuclid.org/journals/illinois-journal-of-mathematics/volume-28/issue-1/The-lattice-of-groups-containing-PSLnq-and-acting-on-Grassmannians/10.1215/ijm/1256046150.pdf#page=1)
+Thus each deficient
+\(D\) gives \(K\le N_G(P_i)\) for one of at most two
+parabolics \(P_i\). Use only branches that contain
+\(H\). Their costs are at most \(1/4\) apiece since
+\([G:N_G(P_i)]\) is divisible by \(n_i\).
+Every full-Sylow intersection gives an overgroup
+above \(\langle H,U\rangle\), of cost at most
+\(1/2\), with the full-Sylow comparison and
+all marks retained.
+
+The remaining case is that \(L\) stabilizes the
+standard line and hyperplane, with no invariant
+plane. For a deficient \(D\ge L\) properly inside
+\(T\), call its set of containing maximal
+parabolics its set of types. Both singleton sets
+\(\{1\}\) and \(\{3\}\) cannot occur among these
+\(D\). To see this, write the functional defining
+\(V\) on the three simple coordinates as
+\(\lambda_1+\lambda_2+\lambda_3\).
+If \(D\) has only type 1, then \(\lambda_1=0\).
+Otherwise \(D\cap R=V\cap R\) is a hyperplane
+in the radical \(R\) of \(P_1\), and the projected
+subgroup in the \(\operatorname{GL}_3(q)\) Levi has
+a full Sylow. Its projective image cannot fix a
+line or plane, since that would give \(D\) an
+additional invariant space above the fixed line.
+By the full-Sylow Tits lemma it contains
+\(\operatorname{PSL}_3(q)\): a proper intersection
+with that simple group has a canonical proper
+parabolic closure, which the projective image
+normalizes. Perfection then gives
+\(\operatorname{SL}_3(q)\) in the Levi image, and its
+natural or dual action on \(R\) is transitive on
+nonzero vectors. This contradicts the invariant
+proper nonzero subgroup \(D\cap R\).
+Dually a sole type 3 forces \(\lambda_3=0\).
+
+If both singleton sets occurred, only
+\(\lambda_2\) would be nonzero. Consider the
+supposed type-1-only subgroup again. Now it
+contains the radical of \(P_1\) and maps to a
+deficient subgroup of the Levi, with the
+functional supported on its first simple node.
+The projective Levi intersection with
+\(\operatorname{PSL}_3(q)\) has the same Sylow
+deficiency, since the diagonal quotient and
+scalar kernel have odd order. The rank-two
+calculation above places this intersection in the
+unique parabolic whose radical is contained in
+its Sylow subgroup \(V\) projected to the Levi.
+In the three-dimensional quotient this is the
+line parabolic, corresponding to the global
+standard plane. This intersection therefore fixes
+a quotient line, and it fixes only one since its
+Sylow subgroup does. The projective Levi image
+normalizes the intersection and fixes that
+quotient line as well. This gives a second type,
+a contradiction.
+
+Thus when the set for \(L\) is \(\{1,3\}\), at
+most one singleton type needs its own normalizer
+branch. Every deficient \(D\) having both types
+gives \(K\) in the stabilizer of the unordered pair
+of parabolics. Its intersection with \(T\) is
+\(P_1\cap P_3\), of index
+\((q+1)(q^2+1)(q^2+q+1)\). The pair stabilizer
+costs at most \(1/8\) because these factors are
+pairwise coprime and each exceeds one. Together
+with the possible singleton branch and the
+full-Sylow branch the total cost is at most
+\(1/8+1/4+1/2\). This completes the cover.
+The group \(\operatorname{PSL}_4(2)\cong A_8\)
+was covered by the alternating comparison.
