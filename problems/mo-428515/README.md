@@ -12269,3 +12269,102 @@ are divisible by two. Thus E_T is invertible on a
 finite 2-primary module, and the actual displacement
 has the same image as its logarithm. This proves
 the uniform bound for the actual outer actions.
+
+### Central outer commutators give a uniform mixed exponent of 256
+
+The same split grading and endomorphism divisibility
+hypotheses give a rank-free bound when each outer action
+image has class at most two. The quartic norm is still
+assumed full on the outer group. In this case the
+mixed pairing images have exponent at most 256.
+
+Let R,S be action matrices on one module, let
+Z=RSR⁻¹S⁻¹, and put A=log R, B=log S, C=log Z.
+For conjugation Q=Ad R on the endomorphism ring,
+Q is congruent to the identity modulo four in
+its endomorphism ring. Its logarithm is ad A:
+factor Q into left multiplication by R and right
+multiplication by R⁻¹, whose divided differences
+commute exactly. As RSR⁻¹=ZS and Z is central,
+the commuting product identity gives
+2(Q−1)B=2C. Also (Q−1)C=0. Hence
+(Q−1)²(2B)=0. In the logarithm of Q acting on
+2B, terms of index j≥3 have coefficients
+4^j/j divisible by sixteen and vanish. The
+j=2 term may require doubling, so
+
+    4[A,B] = 4 log Z.
+
+In particular 4[A,B] commutes with every action
+logarithm, because C does and logarithms of
+commuting actions commute exactly.
+
+For products use the class-two logarithm formula
+after multiplying by sixteen:
+
+    16 log(RS) = 16(A+B)+8[A,B].
+
+Here is a justification of the denominators in
+this identity. Write A=4D and B=4E. The degree-j
+coefficients of log(exp(4D) exp(4E)) have
+valuation at least j+1. In a term of the
+logarithm of order k, at least k exponential
+factors supply positive degree. The factorial
+denominators have valuation at most j−k and
+the denominator k costs at most k−1. For
+j≥3, multiplying by sixteen thus makes each
+coefficient divisible by 256. The centrality of
+4[A,B] says that 256[D,E] commutes with D and E.
+Consequently words with those coefficients can
+be collected using a central symbol for [D,E].
+The collection uses the integral reordering
+rule ED=DE−[D,E]. Over the rationals the
+class-two exponential identity makes every
+collected term of degree at least three vanish,
+and the collected monomials in D,E and their
+central commutator are independent in the
+universal class-two enveloping algebra. Thus
+the same cancellations hold with the integral
+coefficients divisible by 256. The linear and
+quadratic terms give the displayed identity.
+
+This formula iterates over any list of actions
+with correction eight times the sum of their
+pairwise logarithmic commutators. Indeed
+the group commutator of a product with a new
+factor is the product of the corresponding
+central commutators. The identity
+4[A,B]=4 log Z and additivity of twice the
+logarithm on commuting actions therefore give
+additivity of eight times the cross term.
+
+Now take the four coefficient conjugates R_i
+of an outer action. Both their ordered product
+and the ordered product of their squares are
+the identity, by applying the quartic equation
+to the element and to its square. Class-two
+collection in the square of the ordered
+product shows that the product of their
+pairwise central commutators is the identity.
+Twice the sum of the logarithms of those
+commutators is therefore zero. By the
+commutator identity the eightfold sum of
+the logarithmic cross terms vanishes.
+The product formula now gives 16 Σ_i log R_i=0,
+so 64 kills the grade-zero component of
+each individual logarithm.
+
+For any pair A,B, project 4[A,B]=4 log Z
+to total grade zero and multiply up to the
+factor 64. This kills the total grade-zero
+component of their commutator. Apply the
+same identity to the coefficient conjugates
+of A and use the inverse-phase extraction
+to kill each opposite-grade commutator by
+256. The homogeneous derivation laws hold
+exactly and the grade-zero module elements
+are killed by four. Thus the mixed-pairing
+calculation applies with annihilator 256.
+The actual displacement and its logarithm
+have the same image, giving the group-action
+claim.
