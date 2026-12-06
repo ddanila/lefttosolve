@@ -13264,6 +13264,36 @@ quotient fibres have equal size. Thus the original group
 has a positive equation of degree $8\cdot4^d$, independent
 of the sizes of the derived layers.
 
+### A single abelian layer can have unbounded coset exponent
+
+The central-series conclusion about a literal power of
+every coset element requires more than the hypotheses of
+the solvable lift. Let $n\ge 3$, set
+$A=(\mathbb Z/2^n\mathbb Z)^2$, and let $P=A\rtimes C_4$,
+with generator $c$ of $C_4$ acting on $A$ by the rotation
+$R(u,v)=(-v,u)$. Adjoin an independent central element
+$j$ of order four. The image of $Pj$ modulo the abelian
+normal subgroup $A$ satisfies the quartic law.
+
+For $a\in A$ and $0\le i<4$, in additive notation on $A$
+we have
+
+$$
+(a c^i j)^4=(I+R^i+R^{2i}+R^{3i})a.
+$$
+
+For $i=1,2,3$ the endomorphism is zero, using $R^2=-I$.
+For $i=0$ it is multiplication by four, whose kernel has
+size 16. The passing fraction is therefore
+$3/4+4/2^{2n}$, strictly above three quarters for every
+$n$. Yet $a j$ has order $2^n$ whenever $a$ does.
+Consequently no uniform coset exponent follows from the
+quartic quotient law and a single abelian layer at
+density above three quarters. The positive equation of
+degree 16 from the solvable lift still applies. These
+groups are outside the powerful 2-group setting since
+the commutator with $c$ need not lie in $P^4\subseteq 4A$.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
