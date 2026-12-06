@@ -154,6 +154,52 @@ of lines by choose(2 choose(e,2)+e(b−e),2). This uses
 relative genericity and gives a count in terms of mixed
 and all-exceptional secants.
 
+### A four-point line needs two all-exceptional secants
+
+Under relative algebraic independence as above, call an
+outside point movable if both of its chosen witnessing
+secants contain a good core endpoint. There cannot be
+three distinct movable points P,Q,R on a core-disjoint
+line. To see this, suppose their collinearity determinant
+vanishes. It is then an identity in the good coordinates.
+
+If a good endpoint in the support of R belongs to
+neither support of P,Q, vary it freely while fixing the
+other points. If it belongs to exactly one support,
+slide it along its paired secant in that support.
+In both cases P,Q stay fixed. The other secant of R is
+fixed and differs from PQ, so collinearity would force
+R to stay fixed. Free variation cannot do that. Sliding
+could do so only if the moving secant of R coincided
+with the fixed secant used for the slide, which contains
+P or Q and therefore cannot contain R on the core-disjoint
+line. Thus every good endpoint of R occurs in both
+other supports. By symmetry the sets of good endpoints
+are identical for the three points.
+
+Each movable support has at least two good endpoints.
+If there are at least three, the three supports
+together use at most three exceptional labels, and the
+relative projective-frame argument above applies. If
+there are exactly two, call them U,V. Each outside point
+then has the form Pᵢ = UAᵢ ∩ VBᵢ with Aᵢ,Bᵢ exceptional.
+The Aᵢ are pairwise distinct and so are the Bᵢ, since
+a repeated witnessing secant would be the line through
+two of the Pᵢ. Fix V generic and move U to a generic
+point on VA₁. Then P₁=V, while P₂ and P₃ are distinct
+from V on different lines through it. The defining
+intersections remain well defined. In particular Aᵢ≠Bᵢ
+within a support and V is off every line through two
+exceptional points. These three points are not
+collinear, contradicting the polynomial identity.
+
+Every core-disjoint four-point line consequently contains
+two outside points each having an all-exceptional witness
+secant. The secant capacity bounds the number of such
+outside points by 2 choose(e,2). Counting their pairs gives
+at most choose(2 choose(e,2),2) four-point lines, independent
+of the number of good core points.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
