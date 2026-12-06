@@ -1619,31 +1619,22 @@ private theorem comparison_padding {G : Type} [Group G] [Finite G] (H : Subgroup
     rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at hb
     exact (Nat.mul_le_mul_right _ hsub).trans hb
 
-/-- The nonnormal-intersection branch lifts a comparison from one of two
-smaller intervals. This step only needs the prime relative index in the layer. -/
-theorem lift_prime_layer_nonnormal_intersection {G : Type} [Group G] [Finite G]
-    (H N : Subgroup G) [N.Normal] {p : ℕ} (hp : p.Prime) (hi : H.relIndex N = p)
-    (hnon : ¬ (H ⊓ N).Normal)
-    (upper : ComparisonAt (H.map (QuotientGroup.mk' N)))
-    (lower : ComparisonAt (H.subgroupOf (Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)))) :
-    ComparisonAt H := by
+open Classical in
+/-- The two branches preserve relative rank, with the layer prime restored
+on the quotient branch. -/
+theorem prime_layer_interval_embedding {G : Type*} [Group G]
+    (H N : Subgroup G) [N.Normal] {p : ℕ} (hp : p.Prime) (hi : H.relIndex N = p) :
+    let T := Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)
+    let Q := H.map (QuotientGroup.mk' N)
+    ∃ f : {K : Subgroup G // H ≤ K} →
+        {J : Subgroup (G ⧸ N) // Q ≤ J} ⊕ {L : Subgroup T // H.subgroupOf T ≤ L},
+      Function.Injective f ∧ ∀ K,
+        Sum.elim (fun J : {J : Subgroup (G ⧸ N) // Q ≤ J} => p * Q.relIndex J.val)
+          (fun L : {L : Subgroup T // H.subgroupOf T ≤ L} => (H.subgroupOf T).relIndex L.val)
+          (f K) = H.relIndex K.val := by
   classical
   let T := Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)
   let Q := H.map (QuotientGroup.mk' N)
-  have hT : T ≠ ⊤ := fun he => hnon (Subgroup.normalizer_eq_top_iff.mp he)
-  have hHT : H ≤ T := by
-    apply Subgroup.le_normalizer_iff.mpr
-    intro h hh k hk
-    exact ⟨H.mul_mem (H.mul_mem hh hk.1) (H.inv_mem hh),
-      (inferInstance : N.Normal).conj_mem k hk.2 h⟩
-  have hTmul : (H.subgroupOf T).index * T.index = H.index := Subgroup.relIndex_mul_index hHT
-  have hQmul : Q.index * p = H.index := by
-    rw [← hi, ← relIndex_sup_normal H N]
-    have hmap : Q.index = (H ⊔ N).index := by
-      rw [Subgroup.index_map, QuotientGroup.ker_mk',
-        MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective N), Subgroup.index_top, mul_one]
-    rw [hmap, mul_comm]
-    exact Subgroup.relIndex_mul_index le_sup_left
   let f (K : {K : Subgroup G // H ≤ K}) :
       {J : Subgroup (G ⧸ N) // Q ≤ J} ⊕ {L : Subgroup T // H.subgroupOf T ≤ L} :=
     if N ≤ K.val then Sum.inl ⟨K.val.map (QuotientGroup.mk' N), Subgroup.map_mono K.property⟩
@@ -1664,6 +1655,127 @@ theorem lift_prime_layer_nonnormal_intersection {G : Type} [Group G] [Finite G]
       have hk : K.val ≤ T := hkT
       have hl : L.val ≤ T := hlT
       exact (inf_of_le_left hk).symm.trans (he.trans (inf_of_le_left hl))
+  refine ⟨f, hf, ?_⟩
+  intro K
+  by_cases hK : N ≤ K.val
+  · simp only [f, if_pos hK, Sum.elim_inl]
+    have h := quotient_relIndex_mul N K.property
+    rw [hi, Subgroup.relIndex_eq_one.mpr hK, mul_one, mul_comm] at h
+    exact h
+  · simp only [f, if_neg hK, Sum.elim_inr]
+    have hkT : K.val ≤ T :=
+      (prime_layer_overgroup_dichotomy H N hp hi K.val K.property).resolve_left hK
+    exact Subgroup.relIndex_subgroupOf hkT
+
+open Classical in
+/-- Bound an arbitrary nonnegative weighted interval by the quotient
+and normalizer sums, restoring the layer prime in the quotient ranks. -/
+theorem prime_layer_weighted_interval_le {G : Type*} [Group G]
+    (H N : Subgroup G) [N.Normal] {p : ℕ} (hp : p.Prime) (hi : H.relIndex N = p)
+    [Fintype {K : Subgroup G // H ≤ K}]
+    [Fintype {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J}]
+    [Fintype {L : Subgroup (Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)) //
+      H.subgroupOf (Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)) ≤ L}]
+    (w : ℕ → ℕ) :
+    let T := Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)
+    let Q := H.map (QuotientGroup.mk' N)
+    (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) ≤
+      (∑ J : {J : Subgroup (G ⧸ N) // Q ≤ J}, w (p * Q.relIndex J.val)) +
+        ∑ L : {L : Subgroup T // H.subgroupOf T ≤ L}, w ((H.subgroupOf T).relIndex L.val) := by
+  classical
+  let T := Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)
+  let Q := H.map (QuotientGroup.mk' N)
+  let g : {J : Subgroup (G ⧸ N) // Q ≤ J} ⊕ {L : Subgroup T // H.subgroupOf T ≤ L} → ℕ :=
+    Sum.elim (fun J => w (p * Q.relIndex J.val)) (fun L => w ((H.subgroupOf T).relIndex L.val))
+  obtain ⟨f, hf, hr⟩ := prime_layer_interval_embedding H N hp hi
+  change _ ≤ (∑ J, g (Sum.inl J)) + ∑ L, g (Sum.inr L)
+  rw [← Fintype.sum_sum_type]
+  calc
+    (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) = ∑ K, g (f K) := by
+      apply Finset.sum_congr rfl
+      intro K _
+      rw [← hr K]
+      cases f K <;> rfl
+    _ = ∑ S ∈ Finset.univ.image f, g S := (Finset.sum_image hf.injOn).symm
+    _ ≤ ∑ S, g S := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+
+open Classical in
+/-- Padding a comparison by a nontrivial group doubles its weighted sum
+whenever the weight cannot decrease on adjoining the padding order. -/
+theorem weighted_product_padding {Q A : Type*} [Group Q] [Group A]
+    [Fintype (Subgroup Q)] [Fintype (Subgroup (Q × A))]
+    (hA : 1 < Nat.card A) (w : ℕ → ℕ)
+    (hw : ∀ r : ℕ, w r ≤ w (r * Nat.card A)) :
+    (∑ J : Subgroup Q, w (Nat.card J)) * 2 ≤
+      ∑ K : Subgroup (Q × A), w (Nat.card K) := by
+  classical
+  have hb : (⊥ : Subgroup A) ≠ ⊤ := by
+    intro he
+    have hc := congrArg (fun S : Subgroup A => Nat.card S) he
+    rw [Subgroup.card_bot, Subgroup.card_top] at hc
+    omega
+  let f (z : Subgroup Q × Bool) : Subgroup (Q × A) :=
+    z.1.prod (if z.2 then ⊤ else ⊥)
+  have hf : Function.Injective f := by
+    rintro ⟨S, b⟩ ⟨T, c⟩ he
+    have hpair := subgroup_product_injective (a₁ := (S, if b then (⊤ : Subgroup A) else ⊥))
+      (a₂ := (T, if c then (⊤ : Subgroup A) else ⊥)) he
+    have hs : S = T := congrArg Prod.fst hpair
+    apply Prod.ext hs
+    have hbc := congrArg Prod.snd hpair
+    cases b <;> cases c <;> simp_all
+  let g (K : Subgroup (Q × A)) := w (Nat.card K)
+  calc
+    (∑ J : Subgroup Q, w (Nat.card J)) * 2 = ∑ z : Subgroup Q × Bool, w (Nat.card z.1) := by
+      rw [Fintype.sum_prod_type]
+      simp only [Fintype.sum_bool, ← Finset.sum_add_distrib, Nat.mul_two]
+    _ ≤ ∑ z, g (f z) := by
+      apply Finset.sum_le_sum
+      rintro ⟨J, b⟩ _
+      change w (Nat.card J) ≤ w (Nat.card (J.prod (if b then ⊤ else ⊥ : Subgroup A)))
+      rw [Nat.card_congr (Subgroup.prodEquiv _ _).toEquiv, Nat.card_prod]
+      cases b
+      · simp
+      · simpa only [Bool.true_eq, if_true, Subgroup.card_top] using hw (Nat.card J)
+    _ = ∑ K ∈ Finset.univ.image f, g K := (Finset.sum_image hf.injOn).symm
+    _ ≤ ∑ K, g K := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+
+private theorem prime_layer_branch_indices {G : Type} [Group G] [Finite G]
+    (H N : Subgroup G) [N.Normal] {p : ℕ} (hi : H.relIndex N = p) (hnon : ¬ (H ⊓ N).Normal) :
+    let T := Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)
+    T ≠ ⊤ ∧ (H.subgroupOf T).index * T.index = H.index ∧
+      (H.map (QuotientGroup.mk' N)).index * p = H.index := by
+  let T := Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)
+  let Q := H.map (QuotientGroup.mk' N)
+  have hT : T ≠ ⊤ := fun he => hnon (Subgroup.normalizer_eq_top_iff.mp he)
+  have hHT : H ≤ T := by
+    apply Subgroup.le_normalizer_iff.mpr
+    intro h hh k hk
+    exact ⟨H.mul_mem (H.mul_mem hh hk.1) (H.inv_mem hh),
+      (inferInstance : N.Normal).conj_mem k hk.2 h⟩
+  have hTmul : (H.subgroupOf T).index * T.index = H.index := Subgroup.relIndex_mul_index hHT
+  have hQmul : Q.index * p = H.index := by
+    rw [← hi, ← relIndex_sup_normal H N]
+    have hmap : Q.index = (H ⊔ N).index := by
+      rw [Subgroup.index_map, QuotientGroup.ker_mk',
+        MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective N), Subgroup.index_top, mul_one]
+    rw [hmap, mul_comm]
+    exact Subgroup.relIndex_mul_index le_sup_left
+  exact ⟨hT, hTmul, hQmul⟩
+
+/-- The nonnormal-intersection branch lifts a comparison from one of two
+smaller intervals. This step only needs the prime relative index in the layer. -/
+theorem lift_prime_layer_nonnormal_intersection {G : Type} [Group G] [Finite G]
+    (H N : Subgroup G) [N.Normal] {p : ℕ} (hp : p.Prime) (hi : H.relIndex N = p)
+    (hnon : ¬ (H ⊓ N).Normal)
+    (upper : ComparisonAt (H.map (QuotientGroup.mk' N)))
+    (lower : ComparisonAt (H.subgroupOf (Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)))) :
+    ComparisonAt H := by
+  classical
+  let T := Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)
+  let Q := H.map (QuotientGroup.mk' N)
+  have ⟨hT, hTmul, hQmul⟩ := prime_layer_branch_indices H N hi hnon
+  obtain ⟨f, hf, _⟩ := prime_layer_interval_embedding H N hp hi
   have hcount : IntervalCount H ≤ IntervalCount Q + IntervalCount (H.subgroupOf T) := by
     have hh := Nat.card_le_card_of_injective f hf
     rwa [Nat.card_sum] at hh
@@ -1674,6 +1786,73 @@ theorem lift_prime_layer_nonnormal_intersection {G : Type} [Group G] [Finite G]
       (T.one_lt_index_of_ne_top hT) lower
     exact ⟨Γ, hΓ, hsize.trans hTmul, le_trans (by omega) hb⟩
 
+
+open Classical in
+/-- The nonnormal-intersection branch for a divisibility-monotone weight
+that ignores the layer prime. The comparison can use either smaller interval. -/
+theorem lift_weighted_prime_layer_nonnormal_intersection {G : Type} [Group G] [Finite G]
+    (H N : Subgroup G) [N.Normal] {p : ℕ} (hp : p.Prime) (hi : H.relIndex N = p)
+    (hnon : ¬ (H ⊓ N).Normal)
+    [Fintype {K : Subgroup G // H ≤ K}]
+    [Fintype {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J}]
+    [Fintype {L : Subgroup (Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)) //
+      H.subgroupOf (Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)) ≤ L}]
+    (w : ℕ → ℕ) (hw : ∀ ⦃m n⦄, m ∣ n → w m ≤ w n) (hpw : ∀ m, w (p * m) = w m)
+    (P : ∀ (Γ : Type) [Group Γ], Prop)
+    (upper : ∃ (Γ : Type) (_ : Group Γ) (_ : Fintype (Subgroup Γ)),
+      Nat.card Γ = (H.map (QuotientGroup.mk' N)).index ∧
+        P (Γ × Multiplicative (ZMod p)) ∧
+        (∑ J : {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J},
+          w ((H.map (QuotientGroup.mk' N)).relIndex J.val)) ≤
+          ∑ J : Subgroup Γ, w (Nat.card J))
+    (lower :
+      let T := Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)
+      ∃ (Γ : Type) (_ : Group Γ) (_ : Fintype (Subgroup Γ)),
+        Nat.card Γ = (H.subgroupOf T).index ∧
+          P (Γ × Multiplicative (ZMod T.index)) ∧
+          (∑ L : {L : Subgroup T // H.subgroupOf T ≤ L}, w ((H.subgroupOf T).relIndex L.val)) ≤
+            ∑ J : Subgroup Γ, w (Nat.card J)) :
+    ∃ (Γ : Type) (_ : Group Γ) (_ : Fintype (Subgroup Γ)),
+      Nat.card Γ = H.index ∧ P Γ ∧
+        (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) ≤
+          ∑ J : Subgroup Γ, w (Nat.card J) := by
+  classical
+  let T := Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)
+  let Q := H.map (QuotientGroup.mk' N)
+  have ⟨hT, hTmul, hQmul⟩ := prime_layer_branch_indices H N hi hnon
+  have hb := prime_layer_weighted_interval_le H N hp hi w
+  simp only [hpw] at hb
+  let upperSum := ∑ J : {J : Subgroup (G ⧸ N) // Q ≤ J}, w (Q.relIndex J.val)
+  let lowerSum := ∑ L : {L : Subgroup T // H.subgroupOf T ≤ L}, w ((H.subgroupOf T).relIndex L.val)
+  have hpad {Γ : Type} [Group Γ] [Fintype (Subgroup Γ)] [Finite Γ]
+      {m : ℕ} (hm : 1 < m) (hsize : Nat.card Γ * m = H.index)
+      (hgood : P (Γ × Multiplicative (ZMod m)))
+      (hcount : (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) ≤
+        (∑ J : Subgroup Γ, w (Nat.card J)) * 2) :
+      ∃ (Γ' : Type) (_ : Group Γ') (_ : Fintype (Subgroup Γ')),
+        Nat.card Γ' = H.index ∧ P Γ' ∧
+          (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) ≤
+            ∑ J : Subgroup Γ', w (Nat.card J) := by
+    let : NeZero m := ⟨by omega⟩
+    let A := Multiplicative (ZMod m)
+    have hcard : Nat.card A = m :=
+      (Nat.card_eq_fintype_card (α := ZMod m)).trans (ZMod.card m)
+    let : Fintype (Subgroup (Γ × A)) := Fintype.ofFinite _
+    refine ⟨Γ × A, inferInstance, inferInstance, ?_, hgood, hcount.trans ?_⟩
+    · rw [Nat.card_prod, hcard, hsize]
+    · exact weighted_product_padding (hcard.symm ▸ hm) w (fun r => hw (dvd_mul_right r _))
+  by_cases hu : lowerSum ≤ upperSum
+  · obtain ⟨Γ, _, _, hsize, hgood, hcount⟩ := upper
+    let : Finite Γ := Nat.finite_of_card_ne_zero (hsize.symm ▸ Q.index_ne_zero_of_finite)
+    apply hpad hp.one_lt (hsize.symm ▸ hQmul) hgood
+    exact hb.trans ((Nat.add_le_add (show upperSum ≤ _ from hcount) (hu.trans hcount)).trans_eq
+      (Nat.mul_two _).symm)
+  · obtain ⟨Γ, _, _, hsize, hgood, hcount⟩ := lower
+    let : Finite Γ := Nat.finite_of_card_ne_zero
+      (hsize.symm ▸ (H.subgroupOf T).index_ne_zero_of_finite)
+    apply hpad (T.one_lt_index_of_ne_top hT) (hsize.symm ▸ hTmul) hgood
+    exact hb.trans ((Nat.add_le_add ((le_of_not_ge hu).trans hcount) (show lowerSum ≤ _ from hcount)).trans_eq
+      (Nat.mul_two _).symm)
 
 /-- In a squarefree-index interval, an avoided normal \(p\)-group layer
 has prime index over the bottom intersection. -/

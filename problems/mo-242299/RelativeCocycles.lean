@@ -2200,4 +2200,55 @@ theorem lift_squarefree_prime_layer {E G : Type} [Group E] [Group G] [Finite E] 
       fun _ hr χ hχ hB => prime_characters_transport_noncentral S B hp hcard hc hnc π hπ
         hret hr χ hχ hB, hcount⟩
 
+/-- A prime character restricts surjectively to a subgroup unless its prime
+is supplied by the index of that subgroup. -/
+theorem prime_character_restrict_or_dvd_index {G : Type*} [Group G]
+    (T : Subgroup G) {r : ℕ} (hr : r.Prime)
+    (χ : G →* Multiplicative (ZMod r)) (hχ : Function.Surjective χ) :
+    Function.Surjective (χ.comp T.subtype) ∨ r ∣ T.index := by
+  let : NeZero r := ⟨hr.ne_zero⟩
+  let ψ := χ.comp T.subtype
+  have hc : Nat.card (Multiplicative (ZMod r)) = r :=
+    (Nat.card_eq_fintype_card (α := ZMod r)).trans (ZMod.card r)
+  have hd := Subgroup.card_dvd_of_le (show ψ.range ≤ ⊤ from le_top)
+  rw [Subgroup.card_top, hc] at hd
+  rcases (Nat.dvd_prime hr).mp hd with h1 | h2
+  · have hb := Subgroup.card_eq_one.mp h1
+    have hk : T ≤ χ.ker := by
+      intro t ht
+      have hh : χ t ∈ ψ.range := ⟨⟨t, ht⟩, rfl⟩
+      rw [hb] at hh
+      exact Subgroup.mem_bot.mp hh
+    have hi := Subgroup.index_dvd_of_le hk
+    right
+    rwa [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hχ, Subgroup.card_top, hc] at hi
+  · have ht : ψ.range = ⊤ := Subgroup.eq_of_le_of_card_ge le_top
+      (by rw [Subgroup.card_top, hc, h2])
+    exact Or.inl (MonoidHom.range_eq_top.mp ht)
+
+/-- If a minimal normal layer meets the bottom in a nonnormal subgroup,
+its prime cannot be marked when it is coprime to the quotient index. -/
+theorem prime_character_impossible_of_nonnormal_intersection {G : Type*} [Group G]
+    (H N : Subgroup G) [N.Normal]
+    (hmin : ∀ M : Subgroup G, M.Normal → M ≤ N → M = ⊥ ∨ M = N)
+    (hnon : ¬ (H ⊓ N).Normal)
+    {p : ℕ} (hp : p.Prime) (hc : ¬ p ∣ (H.map (QuotientGroup.mk' N)).index)
+    (χ : G →* Multiplicative (ZMod p)) (hχ : Function.Surjective χ)
+    (hH : ∀ h ∈ H, χ h = 1) : False := by
+  let : NeZero p := ⟨hp.ne_zero⟩
+  have hb : H ≤ χ.ker := fun h hh => hH h hh
+  rcases hmin (χ.ker ⊓ N) inferInstance inf_le_right with hker | hker
+  · have he : H ⊓ N = ⊥ :=
+      le_antisymm ((inf_le_inf_right N hb).trans hker.le) bot_le
+    exact hnon (he.symm ▸ (inferInstance : (⊥ : Subgroup G).Normal))
+  · have hn : N ≤ χ.ker := hker.symm.le.trans inf_le_left
+    have hi := Subgroup.index_dvd_of_le (sup_le hb hn)
+    have hcard : Nat.card (Multiplicative (ZMod p)) = p :=
+      (Nat.card_eq_fintype_card (α := ZMod p)).trans (ZMod.card p)
+    have hquot : (H.map (QuotientGroup.mk' N)).index = (H ⊔ N).index := by
+      rw [Subgroup.index_map, QuotientGroup.ker_mk',
+        MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective N), Subgroup.index_top, mul_one]
+    rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hχ, Subgroup.card_top, hcard, ← hquot] at hi
+    exact hc hi
+
 end LeftToSolve.MO242299
