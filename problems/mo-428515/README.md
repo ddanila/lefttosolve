@@ -3345,3 +3345,80 @@ This handles the case with a central transformed
 coefficient or target. It leaves the case where
 both are noncentral and does not by itself give
 the sharp enumeration cutoffs.
+
+## A trace bound for inner cubic fibers in SL₂
+
+In SL₂(F_q), the reduction to y² h y = k gives a
+uniform bound of 4q when h is nonscalar. Put
+t = tr(y), s = tr(yh), u = ts and D = det(uI-h).
+Cayley–Hamilton gives y² = ty-I and
+yhy = sy-h^(-1), so the equation implies
+
+    (uI-h)y = k + t h^(-1).
+
+For nonsingular uI-h, multiply by its adjugate
+and take the trace after multiplying by h.
+Writing H = tr(h), K = tr(k) and R = tr(hk),
+the resulting equality is
+
+    D s = u R - K + t(2u-H).
+
+Here adj(uI-h) = (u-H)I+h, and h² = Hh-I
+gives the simplification in the k term.
+For u ≠ 0, multiply by t and use ts = u.
+The resulting quadratic in t has nonzero
+constant term -Du, so there are at most two
+choices of t for each u. Each determines y
+by the invertible matrix equation.
+
+For u = 0, the choice t = 0 gives at most one
+solution. If t ≠ 0, then s = 0 and the trace
+equation gives 0 = -K-tH. This determines t
+unless K = H = 0. In that exceptional case
+y = -h^(-1)k-t h^(-2), and
+tr(h^(-2)) = H²-2 = -2. Taking the trace of y
+again gives a linear equation for t with
+nonzero coefficient, also in characteristic
+two. Thus nonsingular values contribute at
+most 2q solutions altogether.
+
+If uI-h is singular, it has rank one because
+h is nonscalar, and there are at most two
+choices of u. Choose a nonzero left null row
+v. The equation requires v k+t v h^(-1) = 0.
+Since v h^(-1) is nonzero, this fixes t.
+The affine solution space in 2-by-2 matrices
+then has dimension two if nonempty, and its
+direction consists of the matrices whose
+columns lie in ker(uI-h). Trace is nonzero
+as a functional on that direction: for a
+nonzero kernel column n, the traces of the
+matrices n w are w n as w varies over rows.
+Hence the trace condition leaves at most q
+matrices for each singular u. Combining the
+two cases gives the bound 4q.
+
+For scalar h the equation is a cube-root
+equation. For a nonscalar target all roots
+lie in its matrix centralizer, a space of
+dimension two: choose a column v for which
+v and its image under the target are
+independent, and a commuting matrix is
+determined by its value at v. For a scalar
+target, Cayley–Hamilton gives
+y³ = (t²-1)y-tI. A nonscalar root must
+therefore have one specified trace.
+For any trace there are at most q²+q
+determinant-one matrices: for each first
+diagonal entry the other is determined,
+and the product of off-diagonal entries is
+fixed. That product is zero for at most
+two first diagonal entries. Including at
+most two scalar roots gives q²+q+2.
+
+Thus for even q ≥ 8, five ordinary cubic
+equations cannot cover SL₂(F_q), since five
+times max(4q, q²+q+2) is less than q(q²-1).
+This applies to a section on which the
+coefficient actions are inner. Field
+automorphisms are outside this calculation.
