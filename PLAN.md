@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 93008, test whether the square-root inequality can be reduced to the areas of boundary caps of a common triangle. Use the cyclic-tilt proof in CANDIDATES.md to identify which identities require affine halfplane cuts and whether a convex-hull argument can replace them for general sets.
+- Offline action: For MO 93008, test the first variation when the trapezoids move their outer edges independently. On each original side, compute the pair-only variation using the minimum of the two displacement profiles on that pair's shared interval. Compare the resulting bound with the common-boundary first variation in CANDIDATES.md.
 - Offline inputs: `CANDIDATES.md`
