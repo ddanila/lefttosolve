@@ -1,0 +1,26 @@
+# Single pull requests opened for receipted files
+
+Written by `scripts/send_singles.py`. A path listed here never gets a second pull request.
+
+- `proofs/OeisA91591.conjecture.R1.H2.R1.H3.lean` #207261, 2026-12-06 11:00 UTC, receipt 32980
+- `proofs/mo-116433.lean` #207278, 2026-12-06 11:02 UTC, receipt 29208
+- `proofs/mo-132289.lean` #207292, 2026-12-06 11:03 UTC, receipt 28374
+- `proofs/mo-157178.lean` #207307, 2026-12-06 11:04 UTC, receipt 34678
+- `proofs/mo-278928.lean` #207350, 2026-12-06 11:08 UTC, receipt 25676
+- `proofs/mo-314570.lean` #207355, 2026-12-06 11:09 UTC, receipt 35885
+- `proofs/mo-314793.lean` #207359, 2026-12-06 11:10 UTC, receipt 28346
+- `proofs/mo-339464.lean` #207407, 2026-12-06 11:13 UTC, receipt 27686
+- `proofs/mo-373344.lean` #207424, 2026-12-06 11:15 UTC, receipt 32627
+- `proofs/mo-477448.lean` #207461, 2026-12-06 11:21 UTC, receipt 27270
+- `proofs/mo-492230.lean` #207542, 2026-12-06 11:31 UTC, receipt 24857
+- `proofs/mo-495690.lean` #207573, 2026-12-06 11:36 UTC, receipt 25981
+- `proofs/mo-498158.lean` #207582, 2026-12-06 11:38 UTC, receipt 27072
+- `proofs/mo-512692.R1.H1.lean` #207596, 2026-12-06 11:40 UTC, receipt 33008
+- `proofs/mo-98887.lean` #207614, 2026-12-06 11:41 UTC, receipt 25136
+- `proofs/oeis-a204844.R1.H2.R1.H1.lean` #207629, 2026-12-06 11:42 UTC, receipt 32911
+- `proofs/oeis-a216496.R1.H2.R1.H1.lean` #207648, 2026-12-06 11:43 UTC, receipt 32962
+- `proofs/opg-3-edge-coloring-conjecture.R1.H2.R1.H1.lean` #207670, 2026-12-06 11:45 UTC, receipt 33398
+- `proofs/wp-1-3-2-3-conjecture.R2.H1.lean` #207684, 2026-12-06 11:46 UTC, receipt 33105
+- `reductions/oeis-a123689.R1.lean` #207693, 2026-12-06 11:47 UTC, receipt 32407
+- `reductions/oeis-a284760.R2.H2.R1.H1.R1.lean` #207709, 2026-12-06 11:48 UTC, receipt 43126
+- `proofs/mo-393635.lean` #207764, 2026-12-06 11:53 UTC, receipt 36379

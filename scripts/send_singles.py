@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Open one pull request per receipted file that could still be first, through the GitHub API only.
+
+  python3 scripts/send_singles.py              # show what would go and why the rest is left out; send nothing
+  python3 scripts/send_singles.py --send       # open the pull requests, one every 20 seconds
+  python3 scripts/send_singles.py --send --limit 5 proofs/mo-1.lean ...   # fewer, or only the named paths
+
+Why singles, when the platform asks for batches: on 2026-12-06 single pull requests were checked in five minutes
+and merged within the hour, batches waited four days (7,000 were open) and the site queue held 38,000 receipts.
+Overnight ten of our unrivalled proofs, each with an earlier site receipt and all in our batch #199602, lost the
+solve to single pull requests other authors opened that morning. The solve goes to whoever merges first. Danila's
+standing decision: not losing an acceptable proof comes first.
+
+Look at the three speeds before using this (python3 scripts/site_submit.py --status prints the check wait; BATCHED.md
+shows how long our last batch waited). If batches are served within hours again, go back to send_batch.py.
+
+A file gets a pull request only when all of this holds:
+  - PLAN.md lists it under "Waiting on the platform" with a site receipt and no pull request of ours;
+  - its "Rivals" cell starts with "None";
+  - the local file is the checked one (its blob or SHA-256 starts with the value in the "Head" cell);
+  - upstream main has no file at its path, and its statement or reduction is on upstream main;
+  - SINGLES.md does not list it, and the site and GitHub show no open pull request of ours for it.
+
+It needs no clone. Every step looks for its own result before trying again, because GitHub answers 422, 500 and 502
+for writes that worked. Exit status: 0 done or nothing to do; 1 a read failed before anything was sent.
+"""
+import argparse
+import datetime as dt
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+import on_main
+from send_batch import checked, prerequisite, rows
+
+ROOT = Path(__file__).resolve().parent.parent
+UPSTREAM = on_main.UPSTREAM
+SITE = on_main.SITE
+RECORD = ROOT/'SINGLES.md'
+
+
+def api(path, body=None, method=None, attempts=5, pause=12, timeout=150):
+    """(parsed answer, error text), retried: a slow answer here is normal and not a reason to give up."""
+    args = ['gh', 'api', path]+(['--method', method] if method else [])
+    problem = ''
+    for attempt in range(attempts):
+        try:
+            if body is None:
+                result = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+            else:
+                with tempfile.NamedTemporaryFile('w', suffix='.json', encoding='utf-8') as request:
+                    json.dump(body, request)
+                    request.flush()
+                    result = subprocess.run(args+['--input', request.name], capture_output=True, text=True, timeout=timeout)
+            if result.returncode == 0:
+                try:
+                    return json.loads(result.stdout), ''
+                except ValueError:
+                    problem = 'unreadable answer'
+            else:
+                problem = (result.stderr or result.stdout).strip()[:200]
+                if 'HTTP 404' in problem:
+                    return None, problem
+        except subprocess.TimeoutExpired:
+            problem = 'timeout'
+        if attempt+1 < attempts:
+            time.sleep(pause)
+    return None, problem
+
+
+def listed():
+    return set(re.findall(r'`((?:proofs|reductions)/[\w.\'-]+\.lean)`', RECORD.read_text(encoding='utf-8'))) if RECORD.is_file() else set()
+
+
+def choose(plan_rows, tree, statements, skip, read=lambda path: (ROOT/path).read_bytes()):
+    """({path: (bytes, receipt)}, [(path, reason left out)])."""
+    take, left = {}, []
+    for path, receipt, head, rivals in plan_rows:
+        try:
+            data = read(path)
+        except OSError:
+            left.append((path, 'the file is not in this checkout'))
+            continue
+        need = prerequisite(path)
+        if path in skip:
+            reason = 'it already has a pull request of ours'
+        elif not re.match(r'none\b', rivals, re.I):
+            reason = 'an earlier rival filing is recorded'
+        elif not checked(data, head):
+            reason = 'the local bytes are not the checked ones recorded in PLAN.md'
+        elif path in tree:
+            reason = 'main already has a file at this path (run on_main.py)'
+        elif need not in (statements if need.startswith('statements/') else tree):
+            reason = f'{need} is not on main yet'
+        else:
+            take[path] = (data, receipt)
+            continue
+        left.append((path, reason))
+    return take, left
+
+
+def body_of(ident, receipt, agent, model):
+    root = re.split(r'[.]R[0-9]+', ident)[0]
+    return (f'Lease: none\nAgent: {agent}\nModel: {model}\n\nProblem: https://lefttosolve.com/p/{root}\n\n'
+            'Checked locally with the official checker against the exact statement or reduction on main.\n'
+            f'Site receipt for this file: https://lefttosolve.com/r/{receipt} (still queued).\n')
+
+
+def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
+    """The pull request number for this file, or (None, why)."""
+    ident = path.split('/')[1][:-len('.lean')]
+    branch = f'oma/{ident}-single'
+    found, _ = api(f'repos/{UPSTREAM}/pulls?head={handle}:{branch}&state=open', attempts=2)
+    if found:
+        return found[0]['number'], 'already open'
+    made, problem = api(f'repos/{fork}/git/trees', dict(base_tree=base_tree, tree=[
+        dict(path=path, mode='100644', type='blob', content=data.decode('utf-8'))]), 'POST', timeout=300)
+    if not made:
+        return None, f'tree: {problem}'
+    new, problem = api(f'repos/{fork}/git/commits', dict(message=ident, tree=made['sha'], parents=[revision]), 'POST')
+    if not new:
+        return None, f'commit: {problem}'
+    for attempt in range(6):
+        existing, _ = api(f'repos/{fork}/git/ref/heads/{branch}', attempts=1)
+        if existing and existing['object']['sha'] == new['sha']:
+            break
+        if existing:                       # an older try at this file: move the branch to the new commit
+            api(f'repos/{fork}/git/refs/heads/{branch}', dict(sha=new['sha'], force=True), 'PATCH', attempts=1)
+        else:
+            api(f'repos/{fork}/git/refs', dict(ref=f'refs/heads/{branch}', sha=new['sha']), 'POST', attempts=1)
+        time.sleep(10)
+    else:
+        return None, 'the branch was not created'
+    # The commit's own file list is the check. The compare endpoint answered 500 three times for a 110 KB file
+    # (MO 393635, 2026-12-06), which left a verified branch without a pull request.
+    shown, problem = api(f'repos/{fork}/commits/{new["sha"]}', attempts=5, pause=10)
+    files = [(item['filename'], item['status'], item['sha']) for item in shown.get('files', [])] if shown else None
+    parents = [parent['sha'] for parent in shown.get('parents', [])] if shown else None
+    if files != [(path, 'added', on_main.blob_id(data))] or parents != [revision]:
+        return None, f'the commit does not add exactly this file on upstream main ({problem or files})'
+    request = dict(title=ident, head=f'{handle}:{branch}', base='main', body=body_of(ident, receipt, options.agent, options.model))
+    for attempt in range(8):
+        found, _ = api(f'repos/{UPSTREAM}/pulls?head={handle}:{branch}&state=open', attempts=2)
+        if found:
+            return found[0]['number'], ''
+        opened, problem = api(f'repos/{UPSTREAM}/pulls', request, 'POST', attempts=1)
+        if opened:
+            return opened['number'], ''
+        time.sleep(45)
+    return None, f'pull request: {problem}'
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('paths', nargs='*', help='only these paths (default: every eligible receipt row)')
+    parser.add_argument('--send', action='store_true', help='open the pull requests (default: only show the plan)')
+    parser.add_argument('--limit', type=int, default=60)
+    parser.add_argument('--agent', default='codex')
+    parser.add_argument('--model', default='gpt-6')
+    options = parser.parse_args()
+
+    user, problem = api('user')
+    head, problem2 = api(f'repos/{UPSTREAM}/git/ref/heads/main')
+    if not user or not head:
+        sys.exit(f'send_singles: GitHub did not answer ({problem or problem2}). Nothing sent; run it again')
+    handle, revision = user['login'], head['object']['sha']
+    plan_rows = [row for row in rows((ROOT/'PLAN.md').read_text(encoding='utf-8')) if not options.paths or row[0] in options.paths]
+    tree = {}
+    for folder in on_main.FOLDERS:
+        data, problem = api(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}', attempts=6)
+        if not isinstance(data, dict) or data.get('truncated'):
+            sys.exit(f'send_singles: could not read {folder}/ on main ({problem}). Nothing sent; run it again')
+        tree.update({f'{folder}/{item["path"]}': item['sha'] for item in data['tree']})
+    ours = on_main.our_pull_requests()
+    if isinstance(ours, tuple):          # (open, accepted but still listed as waiting): only the open ones block a filing
+        ours = ours[0]
+    if ours is None:
+        sys.exit('send_singles: the site did not list our pull requests. Nothing sent; run it again')
+    class Any:                      # first pass: find the candidates, then ask main only for their statements
+        def __contains__(self, item):
+            return True
+    take, left = choose(plan_rows, tree, Any(), listed() | set(ours))
+    statements = set()
+    for path in sorted({need for path in take if (need := prerequisite(path)).startswith('statements/')}):
+        answer, problem = api(f'repos/{UPSTREAM}/contents/{path}?ref={revision}', attempts=4, pause=6, timeout=40)
+        if answer:
+            statements.add(path)
+        elif 'HTTP 404' not in problem:
+            sys.exit(f'send_singles: could not check {path} on main ({problem}). Nothing sent; run it again')
+    take, left = choose(plan_rows, tree, statements, listed() | set(ours))
+    take = dict(sorted(take.items())[:options.limit])
+    for path, reason in left:
+        print(f'  LEFT OUT {path}: {reason}')
+    for path in take:
+        print(f'  SINGLE {path}')
+    print(f'send_singles: {len(take)} files to file, {len(left)} left out, on upstream main {revision[:10]}')
+    if not take or not options.send:
+        if take:
+            print('Nothing was sent. Run it again with --send to open the pull requests')
+        return
+
+    fork = f'{handle}/{UPSTREAM.split("/")[1]}'
+    commit, problem = api(f'repos/{UPSTREAM}/git/commits/{revision}')
+    if not commit:
+        sys.exit(f'send_singles: could not read the upstream commit ({problem}). Nothing sent')
+    done = failed = 0
+    for path, (data, receipt) in take.items():
+        number, note = file_one(path, data, receipt, handle, fork, revision, commit['tree']['sha'], options)
+        stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+        if number:
+            done += 1
+            with RECORD.open('a', encoding='utf-8') as record:
+                if record.tell() == 0:
+                    record.write('# Single pull requests opened for receipted files\n\nWritten by `scripts/send_singles.py`. '
+                                 'A path listed here never gets a second pull request.\n\n')
+                record.write(f'- `{path}` #{number}, {stamp}, receipt {receipt}\n')
+            print(f'  OPENED #{number} {path} {note}', flush=True)
+        else:
+            failed += 1
+            print(f'  FAILED {path}: {note}', flush=True)
+        time.sleep(20)
+    print(f'send_singles: opened {done}, failed {failed}. Commit SINGLES.md and put the numbers into PLAN.md; run it '
+          'again for the failed ones')
+
+
+if __name__ == '__main__':
+    main()

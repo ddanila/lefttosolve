@@ -72,14 +72,19 @@ The site has its own signed queue, separate from GitHub pull requests. It receip
 - The rule against filing before the prerequisite is on `main` applies here too until the platform says otherwise.
 - `scripts/site_submit.py` is a port of `site_send` in the platform's `tools/oma.sh`. When the site refuses what it sends, read that function upstream before anything else.
 
-**Both ways for every proof that could still be the first (from 2026-12-05).** A live receipt has not held our place: for MO 292194 a rival's pull request opened seven minutes after our receipt merged twelve hours later, while the receipt was still queued behind about 30,000 others. Losing an accepted proof costs more than one extra pull request, so:
+**Receipt, then a single pull request in the same quarter of an hour (from 2026-12-06).** The solve goes to whoever is merged first, and neither a receipt nor a batch holds our place:
 
-- File at the site first, as above, and record the receipt row in [PLAN.md](PLAN.md) with the checked blob in "Head" and the rivals in "Rivals".
-- Then run `python3 scripts/send_batch.py`. It lists the receipted files that may go into one `[batch]` pull request and says why each other one is left out (a recorded rival, bytes that differ from the checked ones, a file already on `main`, a statement or reduction not on `main` yet, already batched). `--send` builds the branch on the fork through the GitHub API, checks that it changes exactly those files, and opens the pull request. It needs no clone. It screens local exclusions before any GitHub reads, then verifies one upstream commit for the remaining files. Use `--git-repo PATH` to reuse exact local tree objects. If a folder tree fails, it checks exact paths at the same upstream commit and defers rows whose paths or prerequisites remain unverified.
-- **Send when it lists 10 files or the oldest has waited two hours, whichever comes first.** Give the batch one owner and run it on that owner's checkout. If GitHub defers it, record the affected paths or saved head, the last result, and the next UTC check in PLAN.md. Honor any server cooldown and continue the first runnable local action.
-- **Recover an interrupted batch on the owner's checkout.** Run `python3 scripts/send_batch.py --status` for the local record and `python3 scripts/send_batch.py --reconcile` for the exact GitHub lookup. If the lookup succeeds with no matching PR, run `--send` at the recorded check time. It rechecks eligibility, reconciles the saved fork ref, and verifies its diff before attempting PR creation. A failed fork-ref lookup, branch write, or comparison ends that attempt. Update the batch’s next UTC check and continue OFFLINE WORK. If that batch has become ineligible, review the saved paths with the owner before replacing it.
-- [BATCHED.md](BATCHED.md) records verified batch PRs and their files. Commit it after each verified send. A file listed there stays out of later batches and single pull requests. First batch #199602 contained 39 files.
-- When either route lands a file, `on_main.py` prints `LANDED`. The other copy then needs nothing.
+- On 6 December single pull requests were checked in five minutes and merged within the hour. Batches waited four days (7,000 open). The site queue held 38,000 receipts.
+- That night sixteen of the 39 unrivalled proofs in our batch #199602 lost the solve, each to a single pull request another author opened hours or days after our receipt. Several of those authors held a later receipt for the same file and named it in the pull request.
+
+So, for every checked file with no recorded rival whose statement or reduction is on `main`:
+
+1. `python3 scripts/site_submit.py proofs/<id>.lean`, and write the receipt row in [PLAN.md](PLAN.md) with the checked blob in "Head" and `None recorded` in "Rivals".
+2. `python3 scripts/send_singles.py --send proofs/<id>.lean`. It checks the bytes against PLAN.md, checks `main` for the path and its prerequisite, builds a one-file branch on the fork through the GitHub API, verifies the diff, and opens the pull request with the receipt named in the body. It needs no clone. [SINGLES.md](SINGLES.md) records what it opened; commit it.
+3. **This is not a step to defer.** GitHub answers 422, 500 and 502 for writes that worked a minute later; the script retries and looks for its own result first, and a run can take several minutes per file. If it still fails, run it again within fifteen minutes and keep doing so. "Deferred, next check at ..." is not an acceptable state for a checked, unrivalled file: twice already (the three-hour wait for the first batch on 5 December, the fifteen-second audit timeout) a recorded deferral cost us solves.
+4. Each morning look at the three speeds before choosing a route for the day: the check wait printed by `site_submit.py --status`, how long the last batches on the platform waited, and whether our receipts are landing (`on_main.py`). Use `send_batch.py` in place of singles only when batches are being served within a few hours.
+
+A file never gets two open pull requests of ours: `send_singles.py` leaves out anything listed in SINGLES.md or shown by the site as an open pull request of ours, and batch #199602 was closed before its files went out as singles.
 
 ## Picking a problem
 
