@@ -7867,3 +7867,84 @@ subgroups of the partition stabilizers.
 Together with the small \(\operatorname{PSL}_2\)
 checks for \(A_5\), all alternating degrees
 through eight are covered.
+
+### The remaining natural imprimitive alternating stabilizers are maximal
+
+For \(b=2\) or \(3\), the partition
+index \(I(a,b)\) is a multiple of
+\(\binom{2a}{a}\) divided by \(2\) or \(6\),
+respectively. Indeed the numerators
+before those divisions are
+\(\binom{2a}{a}\) and
+\(\binom{3a}{a}\binom{2a}{a}\).
+Granville and Ramaré's Theorem 1*
+gives a squared prime of size at least
+\(\sqrt{a/5}>20\) dividing
+\(\binom{2a}{a}\) for \(a\ge2082\).
+It survives either division.
+[Granville and Ramaré, Theorem 1*](https://dms.umontreal.ca/~andrew/PDF/ramare.pdf#page=2)
+
+Below the cutoff the
+[exact valuation check](problems/mo-242299/check_block_indices.py)
+leaves only \(a=2,3,4,6,9,10,12,36\)
+for \(b=2\) and \(a=2\) for \(b=3\).
+Degrees through eight are already
+covered, as is the four-block matching.
+Each remaining \(a\) has two nonzero
+binary digits, so \(I(a,2)\) is even.
+
+Let \(W<A_{2a}\) be the stabilizer
+of the two blocks and let \(B\) be
+its subgroup fixing both blocks
+setwise. Thus
+\(B=(S_a\times S_a)\cap A_{2a}\)
+and \(W/B=C_2\).
+A transitive \(H_1\le W\) surjects
+onto \(W/B\). With \(H_0=H_1\cap B\),
+one has \([W:H_1]=[B:H_0]\).
+This index is odd and squarefree,
+since \([A_{2a}:W]=I(a,2)\) is
+even. The projections of \(H_0\)
+in the two \(S_a\) factors have
+the same index \(j\), as a block
+exchange from \(H_1\) conjugates
+them. Then \(j^2\) divides
+\([S_a\times S_a:H_0]=2[B:H_0]\),
+which is squarefree. Therefore
+\(j=1\) and both projections are
+surjective.
+
+The direct-product subgroup
+correspondence now gives
+\([S_a\times S_a:H_0]=|Q|\) for a
+common quotient \(Q\) of the two
+symmetric groups. For \(a\ge6\)
+their only quotients are \(1,C_2,S_a\),
+from the simplicity of \(A_a\)
+and its trivial centralizer in \(S_a\).
+The index is even and squarefree,
+so \(Q=C_2\). Thus \([B:H_0]=1\)
+and \(H_1=W\).
+
+Finally \(W\) is maximal. An
+overgroup with an element moving
+the partition contains \(A_S\) and
+\(A_{gS}\) for an old block \(S\)
+and a mixed image \(gS\). Choose
+the old block with intersection at
+least two, so their alternating
+groups generate the alternating
+group on the union. That union
+contains the whole old block and
+at least one point of the other
+one. Conjugate using the alternating
+group on the other block to obtain
+a union with at least two such
+points, then apply the same
+two-point intersection argument to
+join the full other block. The
+overgroup is \(A_{2a}\).
+This settles the natural transitive
+imprimitive stabilizers both in
+ambient alternating groups and on
+proper minimal-normal orbits.
