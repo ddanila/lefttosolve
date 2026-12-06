@@ -8180,6 +8180,12 @@ part is central. Thus L^(2) is abelian and
 L^(3)=0. This rules out derived length four
 for any fixed-point-free quartic grading.
 
+The rational certificate search above can therefore use δ₃
+on eight products of three operators, with 24 cubic
+displacement generators. A certified integer of valuation s
+gives the bound 4+⌈(s+7)/2⌉ for the generated action.
+The interpolation below retains the earlier depth-four
+parameters and remains a valid explicit bound.
 
 ### A numerical bound by finite-degree interpolation
 
