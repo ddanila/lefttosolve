@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test the collision argument in odd characteristic. Determine whether the trace comparison still forces a common kernel line when unipotent factors are no longer involutions.
+- Offline action: For MO 428515, sharpen the projective collision count in the small odd fields q=7,9,11. Compare lifts giving opposite target signs and use the exact scalar cube-root counts in the inner case.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

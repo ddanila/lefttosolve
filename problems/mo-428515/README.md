@@ -3558,3 +3558,55 @@ The equal-exponent case still uses the inner
 bound. Combining the estimates excludes
 a cover by five cubics for every even
 q≥8 with the stated inner and field actions.
+
+## The collision argument in odd characteristic
+
+For q = p^f with p odd, replace the parameters
+2^e_i by p^e_i. The factors still satisfy
+T_i(t)T_i(s) = T_i(t+s), but their inverses
+are T_i(-t). If products agree at t and s,
+rearrangement yields
+
+    T_1(t-s) = T_2(s) T_3(s-t) T_2(-t).
+
+Cyclically moving the last factor to the
+front and taking traces gives
+
+    2 = 2 + (s-t)^(p^e_2 + p^e_3) tr(N_2 N_3).
+
+For distinct inputs this forces the second
+and third kernel lines to coincide. Apply
+the same argument to the reversed inverse
+products, whose nilpotent matrices are the
+negatives of the original ones, to get
+coincidence of the first and second lines.
+The count of exceptional cosets is still
+at most a 1/(q+1) fraction.
+
+When the field exponents are unequal, on a
+coset with a collision the resulting
+linearized polynomial is nonconstant since
+some exponent occurs exactly once. Shift
+the exponents to leave the last unused
+cyclic gap before exponent zero. Every
+exponent is at most f-1, so at most q/p
+inputs on any exceptional coset can pass
+the equation. Consequently the fiber
+fraction in SL₂(F_q) is at most
+
+    (q + q/p) / (q(q+1)) = (1 + 1/p)/(q+1).
+
+Inner and field automorphisms descend to the
+projective quotient. A test there lifts to
+the union of the two opposite target fibers
+in SL₂, so its fraction is at most
+2(1 + 1/p)/(q+1). For odd q ≥ 13 this
+is less than 1/5. For equal field exponents,
+use the inner bound instead, doubled as
+a fraction for the projective quotient.
+The resulting bound is
+2 max(4q, q²+q+2)/(q(q²-1)), also below
+1/5 for q ≥ 13. Thus five tests cannot
+cover these PSL₂ sections under the stated
+actions. This leaves small odd fields where
+doubling the SL₂ bound is too coarse.
