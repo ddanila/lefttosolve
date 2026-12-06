@@ -1554,4 +1554,144 @@ theorem lift_coprime_central_prime {G : Type} [Group G] [Finite G]
     rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at hg
     exact hcount.trans ((Nat.mul_le_mul_right _ hΓsub).trans hg)
 
+
+/-- For a normal layer of prime index over its bottom intersection, every
+overgroup either contains the layer or normalizes the bottom intersection. -/
+theorem prime_layer_overgroup_dichotomy {G : Type*} [Group G]
+    (H N : Subgroup G) [N.Normal] {p : ℕ} (hp : p.Prime)
+    (hi : H.relIndex N = p) :
+    ∀ K : Subgroup G, H ≤ K → N ≤ K ∨ K ≤ Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G) := by
+  intro K hHK
+  have hd := Subgroup.relIndex_dvd_of_le_left (L := N) hHK
+  rw [hi] at hd
+  rcases (Nat.dvd_prime hp).mp hd with h1 | h2
+  · exact Or.inl (Subgroup.relIndex_eq_one.mp h1)
+  · have hm := Subgroup.relIndex_inf_mul_relIndex H K N
+    rw [inf_of_le_left hHK, h2, hi] at hm
+    have hr : H.relIndex (K ⊓ N) = 1 := by
+      apply Nat.eq_of_mul_eq_mul_right hp.pos
+      simpa using hm
+    have he : K ⊓ N = H ⊓ N :=
+      le_antisymm (le_inf (Subgroup.relIndex_eq_one.mp hr) inf_le_right)
+        (inf_le_inf_right N hHK)
+    apply Or.inr
+    rw [← he, Subgroup.le_normalizer_iff]
+    intro k hk g hg
+    exact ⟨K.mul_mem (K.mul_mem hk hg.1) (K.inv_mem hk),
+      (inferInstance : N.Normal).conj_mem g hg.2 k⟩
+
+private noncomputable abbrev IntervalCount {G : Type*} [Group G] (H : Subgroup G) :=
+  Nat.card {K : Subgroup G // H ≤ K}
+
+private def ComparisonAt {G : Type} [Group G] (H : Subgroup G) : Prop :=
+  ∃ (Γ : Type) (_ : Group Γ), Nat.card Γ = H.index ∧ IntervalCount H ≤ Nat.card (Subgroup Γ)
+
+private theorem comparison_padding {G : Type} [Group G] [Finite G] (H : Subgroup G)
+    (m : ℕ) (hm : 1 < m) (h : ComparisonAt H) :
+    ∃ (Γ : Type) (_ : Group Γ),
+      Nat.card Γ = H.index * m ∧ IntervalCount H * 2 ≤ Nat.card (Subgroup Γ) := by
+  classical
+  obtain ⟨Γ, hΓ, hcard, hsub⟩ := h
+  let : Finite Γ := Nat.finite_of_card_ne_zero (hcard.symm ▸ H.index_ne_zero_of_finite)
+  let : NeZero m := ⟨by omega⟩
+  let A := Multiplicative (ZMod m)
+  have hA : Nat.card A = m := by
+    change Nat.card (ZMod m) = m
+    rw [Nat.card_eq_fintype_card, ZMod.card]
+  have hbot : (⊥ : Subgroup A) ≠ ⊤ := by
+    intro he
+    have hc := congrArg (fun S : Subgroup A => Nat.card S) he
+    rw [Subgroup.card_bot, Subgroup.card_top, hA] at hc
+    omega
+  let f (z : Subgroup Γ × Bool) : Subgroup (Γ × A) :=
+    z.1.prod (if z.2 then ⊤ else ⊥)
+  have hf : Function.Injective f := by
+    rintro ⟨S, b⟩ ⟨T, c⟩ he
+    have hpair := subgroup_product_injective (a₁ := (S, if b then (⊤ : Subgroup A) else ⊥))
+      (a₂ := (T, if c then (⊤ : Subgroup A) else ⊥)) he
+    have hs : S = T := congrArg Prod.fst hpair
+    apply Prod.ext hs
+    have hb := congrArg Prod.snd hpair
+    cases b <;> cases c <;> simp_all
+  refine ⟨Γ × A, inferInstance, ?_, ?_⟩
+  · rw [Nat.card_prod, hcard, hA]
+  · have hb := Nat.card_le_card_of_injective f hf
+    rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at hb
+    exact (Nat.mul_le_mul_right _ hsub).trans hb
+
+/-- The nonnormal-intersection branch lifts a comparison from one of two
+smaller intervals. This step only needs the prime relative index in the layer. -/
+theorem lift_prime_layer_nonnormal_intersection {G : Type} [Group G] [Finite G]
+    (H N : Subgroup G) [N.Normal] {p : ℕ} (hp : p.Prime) (hi : H.relIndex N = p)
+    (hnon : ¬ (H ⊓ N).Normal)
+    (upper : ComparisonAt (H.map (QuotientGroup.mk' N)))
+    (lower : ComparisonAt (H.subgroupOf (Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)))) :
+    ComparisonAt H := by
+  classical
+  let T := Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)
+  let Q := H.map (QuotientGroup.mk' N)
+  have hT : T ≠ ⊤ := fun he => hnon (Subgroup.normalizer_eq_top_iff.mp he)
+  have hHT : H ≤ T := by
+    apply Subgroup.le_normalizer_iff.mpr
+    intro h hh k hk
+    exact ⟨H.mul_mem (H.mul_mem hh hk.1) (H.inv_mem hh),
+      (inferInstance : N.Normal).conj_mem k hk.2 h⟩
+  have hTmul : (H.subgroupOf T).index * T.index = H.index := Subgroup.relIndex_mul_index hHT
+  have hQmul : Q.index * p = H.index := by
+    rw [← hi, ← relIndex_sup_normal H N]
+    have hmap : Q.index = (H ⊔ N).index := by
+      rw [Subgroup.index_map, QuotientGroup.ker_mk',
+        MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective N), Subgroup.index_top, mul_one]
+    rw [hmap, mul_comm]
+    exact Subgroup.relIndex_mul_index le_sup_left
+  let f (K : {K : Subgroup G // H ≤ K}) :
+      {J : Subgroup (G ⧸ N) // Q ≤ J} ⊕ {L : Subgroup T // H.subgroupOf T ≤ L} :=
+    if N ≤ K.val then Sum.inl ⟨K.val.map (QuotientGroup.mk' N), Subgroup.map_mono K.property⟩
+    else Sum.inr ⟨K.val.subgroupOf T, Subgroup.subgroupOf_mono T K.property⟩
+  have hf : Function.Injective f := by
+    intro K L he
+    by_cases hK : N ≤ K.val <;> by_cases hL : N ≤ L.val
+    · simp [f, hK, hL] at he
+      have hh := congrArg (Subgroup.comap (QuotientGroup.mk' N)) he
+      apply Subtype.ext
+      simpa [sup_eq_right.mpr hK, sup_eq_right.mpr hL] using hh
+    · simp [f, hK, hL] at he
+    · simp [f, hK, hL] at he
+    · simp [f, hK, hL] at he
+      have hkT := (prime_layer_overgroup_dichotomy H N hp hi K.val K.property).resolve_left hK
+      have hlT := (prime_layer_overgroup_dichotomy H N hp hi L.val L.property).resolve_left hL
+      apply Subtype.ext
+      have hk : K.val ≤ T := hkT
+      have hl : L.val ≤ T := hlT
+      exact (inf_of_le_left hk).symm.trans (he.trans (inf_of_le_left hl))
+  have hcount : IntervalCount H ≤ IntervalCount Q + IntervalCount (H.subgroupOf T) := by
+    have hh := Nat.card_le_card_of_injective f hf
+    rwa [Nat.card_sum] at hh
+  by_cases hu : IntervalCount (H.subgroupOf T) ≤ IntervalCount Q
+  · obtain ⟨Γ, hΓ, hsize, hb⟩ := comparison_padding Q p hp.one_lt upper
+    exact ⟨Γ, hΓ, hsize.trans hQmul, le_trans (by omega) hb⟩
+  · obtain ⟨Γ, hΓ, hsize, hb⟩ := comparison_padding (H.subgroupOf T) T.index
+      (T.one_lt_index_of_ne_top hT) lower
+    exact ⟨Γ, hΓ, hsize.trans hTmul, le_trans (by omega) hb⟩
+
+
+/-- In a squarefree-index interval, an avoided normal \(p\)-group layer
+has prime index over the bottom intersection. -/
+theorem squarefree_layer_relIndex {G : Type*} [Group G] [Finite G]
+    (H N : Subgroup G) [N.Normal] {p a : ℕ} (hp : p.Prime)
+    (hN : Nat.card N = p ^ a) (hs : Squarefree H.index) (havoid : ¬ N ≤ H) :
+    H.relIndex N = p := by
+  have hd := Subgroup.relIndex_dvd_card H N
+  rw [hN] at hd
+  obtain ⟨k, _, hk⟩ := (Nat.dvd_prime_pow hp).mp hd
+  have hdiv : H.relIndex N ∣ H.index := by
+    rw [← relIndex_sup_normal H N]
+    exact Subgroup.relIndex_dvd_index_of_le le_sup_left
+  have hsq := Squarefree.squarefree_of_dvd hdiv hs
+  have hk0 : k ≠ 0 := by
+    intro he
+    exact havoid (Subgroup.relIndex_eq_one.mp (by simpa [he] using hk))
+  rw [hk, Nat.squarefree_pow_iff hp.ne_one hk0] at hsq
+  simpa [hsq.2] using hk
+
 end LeftToSolve.MO242299
