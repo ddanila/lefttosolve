@@ -20058,3 +20058,93 @@ Thus the number of these blocks cannot be bounded
 even by choosing an economical cover or choosing
 a different dense test. The group is metabelian,
 consistent with the bounded-rank-block theorem.
+
+### Exterior-square descent does not require large exponents
+
+In the common-shift argument on abelian sections, the
+image of the quartic norm has order at most \(r\)
+before reduction. Its rank on any elementary abelian
+subquotient is therefore at most
+\(\ell=\lfloor\log_2r\rfloor\), even when it does not
+vanish. This suffices for an exterior-square argument.
+
+More precisely, suppose \(P\lhd F\) is normal
+and \(B\le P\) is normal in \(F\). Let \(V\) be a
+characteristic-two module for \(F/B\), and assume
+a quotient of \(\Lambda^2 V\) with kernel dimension
+at most \(b\) occurs on one of the abelian normal
+sections inside \(B\) centralized by \(B\).
+Then the image \(H\) of \(P\) on \(V\) has either
+a normal solvable subgroup of uniformly bounded index
+and derived length, or uniformly bounded exponent.
+The bounds depend only on \(r,b\).
+The same statement holds if the tensor square replaces
+the exterior square.
+
+For each \(h\in H\), choose a lift \(g\in P\) and a
+shift that passes densely on \(Bg\). Its chosen
+shifted action \(U\) on \(V\) has fourth power one.
+On the stated section the norm rank is at most \(\ell\),
+so on the full exterior or tensor square it is at
+most \(\ell+b\). If \(U\) has a block of size four,
+that block is the regular module of the cyclic
+group of order four. Its tensor with any module of
+dimension \(j\) is a direct sum of \(j\) regular
+modules: on the cyclic basis, the change
+\(e_i\otimes v\mapsto e_i\otimes U^{-i}v\)
+removes the action on the second factor.
+The norm on this tensor therefore has rank \(j\).
+In the exterior square, crossing a fixed size-four
+block with all the other blocks gives total norm
+rank at least \(\dim V-4\). In the tensor square
+it gives at least \(\dim V\), including the self pair.
+Hence any selected action with a size-four block
+has rank of \(U-I\) at most \(\ell+b+4\).
+
+If there is no size-four block but there is a size-three
+block, the exterior-square calculation above gives
+rank of \(U-I\) at most \(\ell+b+2\). The same
+bound applies in the tensor case, which includes
+all cross-block summands used in the exterior bound.
+Thus every selected action is an involution or one,
+or has rank of \(U-I\) at most \(\ell+b+4\).
+
+Choose one shift \(s\) selected for at least \(1/r\)
+of \(H\). In its coset either at least \(1/(2r)\)
+of the elements are involutions, or this fraction
+has the rank bound. In the first case choose one
+involution \(a\) there. Writing each other such
+element as \(ua\) shows that conjugation by \(a\)
+inverts at least \(1/(2r)\) of \(H\). Bors bounds
+the index and derived length of the radical of \(H\).
+In the second case choose one bounded-rank element
+\(a\) in the coset and multiply by \(a^{-1}\) on
+the right. This gives a density at least \(1/(2r)\)
+of elements of \(H\) with displacement rank at
+most \(2(\ell+b+4)\), by subadditivity of rank.
+The earlier bounded-rank diameter argument gives
+a subgroup of bounded index and bounded exponent,
+and a factorial power through that index gives a
+uniform exponent bound for \(H\).
+[Bors, Theorem 1.1.3(1)](https://arxiv.org/abs/1601.04311)
+
+In particular, for a class-two normal 2-subgroup \(B\)
+that is self-centralizing in \(F\), the almost-free
+commutator application extends to any exponents of
+the two homocyclic sections \(B/Z(B)\) and \(Z(B)\).
+Take \(P=F\), \(V=(B/Z(B))/2(B/Z(B))\), and use
+the commutator pairing onto its image in \(Z(B)/2Z(B)\).
+A bounded kernel gives the conclusion above for the
+ambient image of \(F\) on \(V\). If the cokernel of
+the pairing is bounded as well, the
+kernel of the action on \(V\) fixes its commutator
+image pointwise and has only a bounded-dimensional
+remaining quotient on the center. The diagonal
+quotient there has bounded order and the subgroup
+fixing it is abelian. Finally, the mixed-abelian
+congruence bound controls reduction on both
+homocyclic sections, and central automorphisms
+of \(B\) are abelian modulo its centralizer.
+A common bounded power and the appropriate
+iterates of \(Q\) therefore give the same descent
+as before without the lower bound on the exponents.
