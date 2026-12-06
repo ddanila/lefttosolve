@@ -13736,3 +13736,216 @@ more primary actions than in the original interval, which only increases
 the complement factors. Among undetected overgroups all these actions are
 trivial. The two Gaussian counts and the corresponding primary bounds give
 the comparison in each relative order.
+
+### Scalar layers sharing marked primes with a squarefree quotient
+
+Let \(N\triangleleft G\) be abelian and suppose that
+\(m=[G:HN]\) is squarefree. After split replacement and
+grading, suppose the action on each elementary primary
+component is scalar. This holds in particular for an
+action by power automorphisms on the original abelian
+layer. Suppose also that each prime dividing both
+\(|N|\) and \(m\) is marked in the quotient interval:
+there is a nontrivial map \(G/N\to C_r\) vanishing on
+\(HN/N\) for each such prime \(r\). Then the total
+comparison holds, without the coprimality assumption
+of the preceding scalar argument.
+
+Indeed, every subspace of a scalar component is
+invariant, so the bottom intersection in the
+graded layer can be divided out. Write the new
+interval as \([Y,V\rtimes X]\), with the stabilizer
+\(Y\le X\) and primary components \(V_r\).
+Fix \(J\ge Y\) and a component quotient \(A=V_r/D_r\)
+where the intersection with the layer is \(D_r\).
+Let \(\chi\) be the scalar character on \(V_r\).
+When \(r\nmid[J:Y]\), relative cocycles are
+principal by averaging over the cosets of \(Y\).
+When \(r\mid[J:Y]\), take
+\(J_1=J\cap\ker\psi_r\) for a marked character
+\(\psi_r:X\to C_r\). Then \(Y\le J_1\),
+\([J:J_1]=r\) and \([J_1:Y]\) is prime to \(r\).
+For uniform notation put \(J_1=J\) in the first
+case.
+
+If \(\chi(J)\ne1\), then \(\chi(J_1)=\chi(J)\),
+since the scalar group has order prime to \(r\).
+Restrict a relative cocycle to \(J_1\) and subtract
+the principal cocycle supplied by averaging there.
+Its parameter is fixed by \(Y\), so the remaining
+cocycle still vanishes on \(Y\). It now vanishes
+on \(J_1\), and normality of \(J_1\) forces its
+values to be fixed by \(J_1\). This fixed space is
+zero. Thus all relative cocycles are principal,
+and there are \(|A|\) when \(\chi(Y)=1\), and one
+when \(\chi(Y)\ne1\). If \(\chi(J)=1\), the
+relative cocycles are homomorphisms and vanish
+on \(J_1\) by the same averaging. Their number is
+\(|A|\) when \(r\mid[J:Y]\) and one otherwise.
+
+Consequently, for a component on which \(Y\)
+acts trivially, the complement factor is \(|A|\)
+exactly when either \(r\mid[J:Y]\) or \(J\) detects
+one of the primes of the scalar image.
+All these detection primes are marked by
+hypothesis or by the scalar character. If \(Y\)
+acts nontrivially the component contributes
+one complement, and a central component
+suffices for the comparison. Sum the
+fiber counts over all subspaces \(D_r\)
+and multiply over the primary components.
+The resulting function of the marked set is
+inclusion-monotone.
+
+Use the weighted squarefree comparison in
+the quotient and equip its comparison group
+with the scalar actions defined by its
+retained characters as before. In a quotient
+subgroup the extra factor from the prime
+\(r\) is now detected by the retained
+\(r\)-character. The same normal-kernel
+averaging calculation applies in this
+comparison group, including the case in
+which the subgroup order is divisible by
+\(r\). Thus the split product realizes at
+least the required weight for each
+quotient subgroup. Its order is the full
+index \([G:H]\).
+
+Two capped GAP checks used the sign action of \(S_5\)
+on \(C_3^2\) with an additional cyclic factor of
+order three in the acting group. For the stabilizer
+\(A_4\) in \(S_5\), the marked comparison matched
+144 overgroups at index 270. For the stabilizer
+\(S_4\), which acts nontrivially on the layer, the
+central comparison bounded 24 by 56 at index 135.
+
+### The norm kernel for a shared marked prime
+
+The repeated-prime calculation gives an exact fiber
+formula even with a nonscalar action in characteristic
+\(r\). Let \(A\) be an elementary abelian
+\(r\)-module for \(J\), let \(Y\le J\), and suppose
+that the \(r\)-part of \([J:Y]\) is at most \(r\).
+If \(r\mid[J:Y]\), assume a normal subgroup
+\(J_1\ge Y\) of index \(r\) in \(J\) is given.
+If \(r\nmid[J:Y]\), put \(J_1=J\).
+
+Restriction of a relative cocycle to \(J_1\)
+is principal by averaging over \(J_1/Y\)
+as a coset set. All such principal cocycles
+are restrictions of principal cocycles on
+\(J\), with parameter in \(A^Y\), so the image
+of restriction has size \(|A^Y|/|A^{J_1}|\).
+Its kernel is the inflated cocycle group
+from \(J/J_1\) on \(A^{J_1}\). If the quotient
+has order \(r\) and a generator acts by
+\(\tau\), that cocycle group has size
+\[
+  \left|\ker(1+\tau+\cdots+\tau^{r-1})\right|
+     =\left|\ker((\tau-1)^{r-1})\right|.
+\]
+A cocycle is determined by its value on
+the generator, with this norm equation
+as the only relation. When \(J_1=J\) the
+kernel has size one. This proves in
+particular the uniform bound \(|A^Y|\),
+even for a nontrivial unipotent action
+of the quotient.
+
+As a consequence the previous squarefree
+quotient result also applies to an
+elementary primary layer on which the
+action image is an \(r\)-group, provided
+\(r\) is marked when shared. For
+\(r\nmid[J:Y]\), the images of \(Y\)
+and \(J\) in the \(r\)-group are equal;
+the relative principal cocycle is
+then zero. For \(r\mid[J:Y]\) the
+norm bound is at most \(|A|\), which
+the central comparison layer achieves
+because the quotient comparison
+retains the \(r\)-character. Allowing
+all intersections as subspaces
+only increases the comparison
+count. For example, GAP gave
+two full-quotient complements
+in the sign-transvection action
+of \(S_5\) on \(C_2^2\) over its
+point-fixing \(A_4\), agreeing
+with the norm kernel. The 20 overgroups at index 40 are bounded by the 32
+subgroups of the central comparison of that order.
+
+### Scalar replacement of abelian action images
+
+One can also allow nonscalar actions
+in the squarefree quotient case.
+After split replacement and grading,
+suppose the action image on each
+primary component \(V_r\) is abelian.
+The normal \(r\)-part of such
+an action image is trivial on
+simple modules in characteristic
+\(r\): its fixed space is nonzero
+for an \(r\)-group and is invariant
+under the whole action image.
+Thus the graded action is coprime.
+
+Decompose each \(V_r\) into its
+\(Y\)-fixed part and its nontrivial
+\(Y\)-isotypic part. Both are
+\(X\)-invariant because the action
+image is abelian. Every attainable
+intersection \(D_r\), and also the
+bottom intersection \(L_r\),
+decomposes accordingly. The
+nontrivial part has no relative
+cocycle contribution, by the
+bound \(|A^Y|\) on its quotient
+by the corresponding piece of
+\(D_r\). Compare it with a
+central vector space of the
+same dimension as that part
+modulo its bottom intersection.
+
+The action on the fixed part
+has abelian image of order
+dividing the squarefree
+\([X:Y]\), so this image
+is cyclic. Assume that its
+order divides \(r-1\).
+It can then be realized by a
+faithful scalar character on a
+comparison vector space of
+dimension
+\(\dim(V_r^Y)-\dim(L_r\cap V_r^Y)\).
+If the original action of
+\(J\) on the fixed component
+is nontrivial, bound its
+relative cocycles by \(|A|\);
+the scalar replacement
+achieves this bound.
+If the action is trivial,
+the exact fiber is one or
+\(|A|\) according as
+\(r\) is absent or present
+in \([J:Y]\). Again the
+scalar comparison has the
+same count. Discarding
+invariance restrictions
+on the intersections
+can only increase the
+subspace counts in the
+comparison. This reduces
+the calculation to the
+marked scalar weights
+already proved, including
+the shared marked primes.
+GAP checked the nonscalar
+sign action that inverts
+only one direction of
+\(C_3^2\); with the same
+two quotient stabilizers
+it bounded 104 by 144
+at index 270, and 24
+by 56 at index 135.
