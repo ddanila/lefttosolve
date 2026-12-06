@@ -816,6 +816,42 @@ criterion is independent of the common-cap argument,
 which cuts two witness segments rather than enclosing
 one of them.
 
+### Repeated core labels cost only O(b³) four-point lines
+
+For each core vertex A, let X_A be the set of outside
+points incident to any secant through A. There are at
+most b−1 such secants, and each supplies at most two
+outside points. Thus |X_A|≤2(b−1). If a line contains
+two distinct outside points whose witnessing supports
+share A, that line is determined by a pair in X_A.
+Summing gives at most
+
+    Σ_(A∈B) choose(|X_A|,2) = O(b³)
+
+such lines. This counts overlap in any permissible choice
+of witnesses, since X_A uses all the secants through A.
+Consequently under b²≤Ct, the core-disjoint four-point
+lines that can reuse any core label form an O(t^(3/2))
+exception. On every remaining line, any two of its
+outside points have disjoint witnessing supports.
+Each of the four outside points may be witnessed by
+two distinct secants with disjoint endpoints, so the
+remaining lines require sixteen distinct core labels.
+
+One can also discard outside points with more than
+two witnessing secants when the core is near saturation.
+The total excess number of their incidences over two
+per point is at most the slack b(b+1)−2t, by the
+secant capacity identity. Thus the number of four-point
+lines containing such a point is
+O((b(b+1)−2t)t). If b²≤(2+ε)t this is O(εt²+bt).
+In particular when ε=o(1), the asymptotic count may
+be restricted to four-point lines on which each
+outside point has exactly two witnessing secants and
+the four supports have sixteen distinct labels.
+This restriction does not assume convex position or
+generic coordinates.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
