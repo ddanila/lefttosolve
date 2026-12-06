@@ -20196,3 +20196,37 @@ the commutator pairing has zero radical, so \(W\) is the center.
 The pairing is injective and has cokernel of dimension \(\dim V\),
 while the squares span \(W\). Thus the relaxed diagonal criterion
 includes groups with arbitrarily large commutator cokernel.
+
+### Critical subgroups need not satisfy the square-span criterion
+
+Let \(P=Q_8^m\times E\), where \(E\) is elementary abelian
+of rank \(e\), and take \(F=P\). Every element has fourth
+power one, so one shift suffices. Every characteristic
+self-centralizing subgroup \(C\) of \(P\) is all of \(P\).
+First \(Z(P)\le C\) because \(Z(P)\) centralizes \(C\).
+Also the image of \(C\) in each quaternion factor modulo
+its center is nonzero. Otherwise that whole quaternion
+factor would centralize \(C\), contradicting
+\(C_P(C)\le C\).
+
+Write \(V=P/Z(P)=\bigoplus_i V_i\) with \(\dim V_i=2\).
+A cyclic permutation of the three quaternion units gives
+an order-three automorphism acting on \(V_i\) without
+nonzero fixed vectors and fixing all other summands.
+Apply that automorphism minus the identity to an element
+of \(C/Z(P)\) whose \(i\)-th projection is nonzero.
+The result is a nonzero vector supported entirely in
+\(V_i\) and belongs to \(C/Z(P)\) by characteristicity.
+Its orbit spans \(V_i\). Doing this for every factor
+gives \(C/Z(P)=V\), hence \(C=P\).
+
+The commutator pairing is onto the \(m\)-dimensional
+quaternion center, with kernel dimension
+\(\binom{2m}{2}-m\). The span of squares equals that same
+quaternion center and has codimension \(e\) in \(Z(P)\).
+Thus neither bound follows even for one shift and even
+with freedom to choose the characteristic critical
+subgroup. Here the conjugation action on the center
+is trivial. A criterion for the general case needs to
+account for how the ambient group acts on the parts of
+the center missed by commutators and squares.

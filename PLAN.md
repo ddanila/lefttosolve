@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the quadratic square-span criterion for class-two groups follows from the critical-subgroup structure. The criterion now allows an unbounded commutator cokernel when the squares control the remaining center.
+- Offline action: For MO 428515, study the critical-center action on the quotient by the square span and on the socle modulo commutators. Quaternion products show that the dimensions of these uncontrolled pieces, and the commutator kernel, can be unbounded even for one shift.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
