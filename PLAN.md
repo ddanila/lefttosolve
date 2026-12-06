@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the bounded descent for finite power quotients of uniform pro-2 groups extends to unequal invariant power depths. The graded Lie and BCH argument handles a common depth when the splitting action lifts with order dividing four.
+- Offline action: For MO 428515, investigate which finite powerful 2-groups with a quartic action admit an order-dividing-four uniform lift with a Lie ideal kernel. Bounded descent holds for such lifts at unequal depths. Test whether a finite nilpotent Lie presentation gives a lift for additional sections.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
