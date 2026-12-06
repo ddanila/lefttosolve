@@ -1,5 +1,5 @@
-"""Check the range below Granville and Ramaré's central-binomial bound."""
-from math import isqrt
+"""Check block valuations and finite prime budgets for the alternating cases."""
+from math import comb, factorial, isqrt
 
 
 def factorial_valuation(n, prime):
@@ -26,6 +26,22 @@ def block_sizes_without_repeated_odd_primes(blocks, maximum, max_twos):
     ]
 
 
+def check_mixed_orbit_prime_budget():
+    bell = [1]
+    for size in range(24):
+        bell.append(sum(comb(size, j) * bell[j] for j in range(size + 1)))
+
+    for large_orbits in range(3, 15):
+        if bell[large_orbits + 9] > 2 ** (11 * (large_orbits - 1) + 1):
+            raise SystemExit(f"Insufficient prime budget for {large_orbits} large orbits")
+
+    for complement in range(2, 256):
+        least_term = max(74, complement + 1)
+        exponent = complement - complement.bit_count()
+        if least_term ** exponent <= factorial(complement):
+            raise SystemExit(f"Insufficient prime budget for complement {complement}")
+
+
 if __name__ == "__main__":
     expected = {
         1: {2: [2, 3, 4, 6, 9, 10, 12, 36], 3: [2]},
@@ -39,3 +55,5 @@ if __name__ == "__main__":
         if actual != expected_sizes:
             raise SystemExit(f"Unexpected block sizes for v2 <= {max_twos}: {actual}")
         print(max_twos, actual)
+    check_mixed_orbit_prime_budget()
+    print("Verified the finite mixed-orbit prime budgets.")

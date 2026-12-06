@@ -8717,3 +8717,98 @@ is then solvable. It also proves the same statement with
 up to four small orbits of arbitrary total size whenever
 the indicated smaller symmetric-group intervals satisfy
 the cyclic bound.
+
+### Complements through degree nine
+
+The [small symmetric interval check](problems/mo-242299/check_small_symmetric.g)
+enumerates one bottom subgroup per conjugacy class in each of
+\(S_5,S_6,S_7,S_8,S_9\). It selects the squarefree-index cases and
+counts all intermediate subgroups of each representative, including
+both endpoints just once. The numbers of checked classes are
+\(10,13,32,13,2\), respectively. Every count is at most the subgroup
+count of the cyclic group of the same index. For degrees through
+four the solvable comparison already applies.
+
+Suppose the small complement \(C\) has size \(k\le9\). Its
+\(s\) natural orbit sizes have multinomial dividing
+\([S_C:P_C]\), so their binary digit sums give
+\[
+  s\le \sum_{U\text{ a small orbit}}s_2(|U|)\le s_2(k)+1\le4 .
+\]
+When there are at least two large orbits, the mixed-orbit Bell
+bound therefore applies, and the computation covers all its
+smaller intervals. For one large orbit use the dominant-orbit
+formula. If \(5\le k\le9\), distribute \(k!\) among the numerator
+terms for \(\binom mk\) as before. At most two terms can be
+cancelled completely, since each is at least \(74\) and
+\(9!<74^3\). The nontrivial residual factors are pairwise coprime
+by squarefreeness, so there are at least \(k-2\ge s_2(k)+1\ge s\)
+distinct primes. This is the prime requirement in the dominant
+comparison. Together these arguments prove the cyclic bound for
+every number of large orbits when their combined complement has
+at most nine points.
+
+### The mixed-orbit prime requirement is automatic
+
+The total small complement has bounded size even when \(m\)
+is unbounded. Its orbit multinomial divides \(b\), hence
+addition of those orbit sizes has at most one binary carry.
+Each size is at most \(72\) and uses only the seven bit
+positions from \(1\) through \(64\). All but possibly one
+position occur at most once, and the exceptional position
+at most three times. Thus the number of small orbits is
+\(s\le9\), and their combined size satisfies
+\(k\le127+2\cdot64=255\).
+
+Use the mixed-orbit reduction, with \(M_*\) the multinomial
+of the large sizes and the single size \(k\). For \(t\ge3\),
+the factorization with \(t-1\) large-orbit binomials and
+one final binomial gives at least \(11(t-1)+1\) primes.
+The Bell recurrence verifies \(B_{t+9}\le 2^{11(t-1)+1}\)
+for \(3\le t\le14\). For \(t\ge15\), the carry estimate
+on the \(t+1\) sizes gives
+\[
+  \omega(M_*)\ge \frac{2^{t-3}}{t-2}
+     >\frac{(t+9)^2}{2}\ge\log_2 B_{t+9}.
+\]
+The middle inequality holds at \(t=15\) and persists
+because the ratio of successive left sides is at least
+\(26/14\), whereas the ratio for the quadratic is at most
+\((25/24)^2\).
+
+For \(t=2\), the exact number of configurations is
+\(3^s+2^s\): the large orbits are either separate or
+merged. The first large-orbit binomial supplies at least
+\(11\) primes, so after the final binomial the cyclic
+count exceeds the configuration count for \(s\le6\).
+For \(s\ge7\), removing at most two small orbits gives
+disjoint binary supports, hence \(k\ge2^{s-2}-1\ge31\).
+The final binomial has smaller parameter at least \(31\)
+and supplies at least six primes, by
+\(31/\log_2(62)>5\). Thus the cyclic count is at least
+\(2^{17}>3^9+2^9\).
+
+For \(t=1\), the requirement is \(s\) distinct primes in
+\(\binom{d+k}{k}\), where \(d>72\) is the large size.
+If \(k>d\), the prime estimate gives at least \(11\).
+If \(1<k\le d\), use \(s\le s_2(k)+1\) and distribute the
+denominator \(k!\) among the numerator terms. The finite
+integer inequalities
+\[
+   \max(74,k+1)^{\,k-s_2(k)}>k! \qquad (2\le k\le255)
+\]
+show that at most \(k-s_2(k)-1\) terms can disappear
+entirely, giving at least \(s_2(k)+1\) pairwise coprime
+nontrivial residual factors. These inequalities are
+checked by a direct loop through the indicated integers.
+For \(k=1\) the binomial supplies the one required prime.
+The count reduction uses only the specified orbit of
+size greater than \(72\); dominance was needed for the
+earlier normalizer assertion, and is not required for
+this count.
+
+Hence for every squarefree-index alternating stabilizer
+with at least one large orbit, the cyclic bound follows
+from the bounds for its residual symmetric intervals
+in degree at most \(255\), with no separate prime-count
+hypothesis.
