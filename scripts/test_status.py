@@ -143,6 +143,30 @@ class QueueScan(unittest.TestCase):
             self.assertEqual(run.call_count, 1)
             self.assertEqual(status.gh('api', 'second'), [])
 
+    def test_gateway_failure_stops_broad_scan_without_sharing_throttle(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            gateway = CompletedProcess([], 1, '', 'gh: Bad Gateway (HTTP 502)')
+            with patch.multiple(status, SCAN_THROTTLED=Event(), SCAN_GATEWAY_FAILURE=Event(),
+                                LIVE_COLLECTOR=True, SCAN_COOLDOWN=root/'throttled',
+                                SCAN_LOCK=root/'scan.lock', SCAN_FAILURE=root/'failed'):
+                def collect(_seconds):
+                    with patch.object(status.subprocess, 'run', return_value=gateway) as run:
+                        self.assertIsNone(status.gh('api', 'first'))
+                        self.assertIsNone(status.gh('api', 'second'))
+                        run.assert_called_once()
+                    return {'open_reachable': True, 'open': [],
+                            'queue_gateway_failure': status.SCAN_GATEWAY_FAILURE.is_set()}, None
+
+                with patch.object(status, 'run_collector', side_effect=collect) as run:
+                    result, error = status.bounded_collect(1)
+                    self.assertIsNone(error)
+                    self.assertTrue(status.incomplete_queue(result))
+                    self.assertIn('incomplete live scan', status.bounded_collect(1)[1])
+                    run.assert_called_once()
+                self.assertFalse(status.SCAN_THROTTLED.is_set())
+                self.assertIsNone(status.queue_cooldown(include_scan_failure=False))
+
     def test_unreachable_frontier_defers_full_scan_even_with_readable_open_prs(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -159,7 +183,7 @@ class QueueScan(unittest.TestCase):
             cooldown = Path(directory)/'throttled'
             lock = Path(directory)/'scan.lock'
             with patch.multiple(status, SCAN_THROTTLED=Event(), SCAN_COOLDOWN=cooldown,
-                                SCAN_LOCK=lock, RECORD_SCAN_THROTTLE=True), patch.object(
+                                SCAN_LOCK=lock, LIVE_COLLECTOR=True), patch.object(
                     status.subprocess, 'run', return_value=CompletedProcess([], 1, '', 'HTTP 429')):
                 self.assertIsNone(status.gh('api', 'first'))
             with patch.multiple(status, SCAN_COOLDOWN=cooldown, SCAN_LOCK=lock,

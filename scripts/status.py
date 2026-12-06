@@ -45,6 +45,7 @@ PR_FIELDS = ','.join(dict.fromkeys(','.join(PR_FIELD_GROUPS).split(',')))
 
 
 SCAN_THROTTLED = Event()
+SCAN_GATEWAY_FAILURE = Event()
 SCAN_COOLDOWN = ROOT/'.oma/watch'/GITHUB_THROTTLE
 SCAN_FAILURE = ROOT/'.oma/status-scan-failed'
 SCAN_FAILURE_SECONDS = 120
@@ -52,14 +53,16 @@ SCAN_REQUEST_TIMEOUT_SECONDS = 10
 SITE_RECEIPT_COOLDOWN = ROOT/'.oma/site-receipts-retry'
 SITE_RECEIPT_LOCK = ROOT/'.oma/site-receipts.lock'
 SCAN_LOCK = ROOT/'.oma/status-scan.lock'
-RECORD_SCAN_THROTTLE = False
+LIVE_COLLECTOR = False
 REQUEST_UNAVAILABLE = object()
 
 
 def gh(*args, attempts=3, unavailable=None):
     """Parse gh JSON. Allow callers to distinguish outages from other errors."""
     for attempt in range(attempts):
-        if SCAN_THROTTLED.is_set() or (RECORD_SCAN_THROTTLE and throttle_deadline(SCAN_COOLDOWN) > time.time()):
+        if SCAN_GATEWAY_FAILURE.is_set():
+            return unavailable
+        if SCAN_THROTTLED.is_set() or (LIVE_COLLECTOR and throttle_deadline(SCAN_COOLDOWN) > time.time()):
             SCAN_THROTTLED.set()
             return unavailable
         try:
@@ -77,10 +80,12 @@ def gh(*args, attempts=3, unavailable=None):
             wait, limited = github_throttling(message)
             if limited or wait:
                 SCAN_THROTTLED.set()
-                if RECORD_SCAN_THROTTLE:
+                if LIVE_COLLECTOR:
                     record_throttle(SCAN_COOLDOWN, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
                 return unavailable
             if re.search(r'HTTP(?:/\S+)? 50[0234]\b|Bad Gateway', message, re.I):
+                if LIVE_COLLECTOR:
+                    SCAN_GATEWAY_FAILURE.set()
                 return unavailable
         if attempt + 1 < attempts:
             time.sleep(3*(attempt+1))
@@ -235,7 +240,7 @@ def fork_heads(prs):
     verified = {}
     missing = []
     for repository, refs in groups.items():
-        if SCAN_THROTTLED.is_set():
+        if SCAN_THROTTLED.is_set() or SCAN_GATEWAY_FAILURE.is_set():
             break
         try:
             result = subprocess.run(
@@ -826,6 +831,7 @@ def collect():
                                if (at-parse_time(p['mergedAt'])).total_seconds() < 86400]
 
     data['queue_throttled'] = SCAN_THROTTLED.is_set()
+    data['queue_gateway_failure'] = SCAN_GATEWAY_FAILURE.is_set()
     data['watchers'] = watcher_statuses(at)
     data['do_now'] = do_now(data['open'], health, {w['id'] for w in data['watchers'] if w['running']})
     local, data['deferred_filings'] = separate_deferred(plan_actions(at))
@@ -1040,7 +1046,8 @@ def show_site_receipts(data):
 
 def incomplete_queue(data):
     """Whether the live PR details leave actions unverified."""
-    return (data.get('queue_throttled') or data.get('platform', {}).get('reachable') is False
+    return (data.get('queue_throttled') or data.get('queue_gateway_failure')
+            or data.get('platform', {}).get('reachable') is False
             or not data['open_reachable'] or data.get('open_unreadable')
             or any(pr.get('head_warning') or pr.get('rivals_unreadable') for pr in data['open']))
 
@@ -1137,7 +1144,7 @@ if __name__ == '__main__':
     if options.queue_timeout < 1:
         parser.error('--queue-timeout must be positive')
     if options.collect_queue:
-        RECORD_SCAN_THROTTLE = True
+        LIVE_COLLECTOR = True
         print(json.dumps(collect()))
         sys.exit(0)
 
@@ -1210,6 +1217,8 @@ if __name__ == '__main__':
     if options.json:
         print(json.dumps(result, indent=2))
     else:
+        if result.get('queue_gateway_failure'):
+            print('PR QUEUE: stopped live scan after a GitHub gateway or server error.')
         show_cooldowns(result)
         show(result, options.todo)
     if result.get('do_now'):
