@@ -9499,3 +9499,66 @@ normalizer has index divisible by five. The normalizer-cover
 inequality is then bounded by \(1/4+1/2<1\).
 Thus the odd-index alternating orbit factors satisfy
 the weighted minimal-normal comparison as well.
+
+### Even-index alternating orbit factors also have unique fibers
+
+For any \(D\le A_m\) of squarefree index, the primes of
+\([N_{A_m}(D):D]\) are at most \(2,3\). To see this,
+put \(B=\prod_i S_{a_i}\) for its individual orbit
+stabilizer in \(S_m\), \(P_i\) for its projections, and
+\(W=\prod_i P_i\). The normalizer may permute equal-sized
+orbits, but the squarefree multinomial allows at most
+one repeated size and at most three copies of that size.
+Two disjoint pairs, including four equal sizes, would
+give two factors of two. This part of the normalizer
+quotient therefore introduces no prime outside \(2,3\).
+
+The part of the normalizer fixing all orbits individually
+lies in \(\prod_i N_{S_{a_i}}(P_i)\). Its index over
+\(D\) divides
+\[
+  \left(\prod_i [N_{S_{a_i}}(P_i):P_i]\right)[W:D].
+\]
+Write \(i_i=[S_{a_i}:P_i]\). Since
+\([B:D]=(\prod_i i_i)[W:D]\), if Goursat's correspondence
+splits off the \(i\)-th projection with a common quotient
+of order \(q\), then \(i_iq\) divides \([S_m:D]\).
+The same is true at each step of the recursive splitting:
+the common quotient orders multiply to \([W:D]\).
+The small projection check through degree eight
+verifies two facts under the admissible valuations
+(odd-squarefree and \(2\)-valuation at most two):
+the normalizer index of \(P_i\) has primes only \(2,3\),
+and a quotient of order \(q\) with \(i_iq\) admissible
+also has primes only \(2,3\). The product condition
+is needed. For example, a dihedral projection of
+index \(12\) in \(S_5\) has a quotient of order \(10\),
+but their product cannot divide \([S_m:D]\).
+
+For projection degrees at least nine, the possibilities
+are the symmetric or alternating group or a subgroup
+of index at most two in the specified wreath stabilizer.
+The wreath projection preserves a unique two-block
+system by its supported alternating factors, so its
+normalizer quotient has order at most two. The two
+supported simple alternating groups must vanish in
+any admissible common quotient: a nontrivial image of
+either is injective and contributes \(3^2\).
+The remaining wreath quotient is a 2-group.
+The same reasoning for the single alternating factor
+handles the full symmetric and alternating projections.
+This proves the claimed support for the normalizer index.
+
+Now let the alternating orbit index \(d=[A_m:L]\) be
+even and squarefree. For each intermediate \(D\), the
+normalizer quotient has order \(1,2,3\) or \(6\), since
+its order divides \(d\) and its primes are at most
+\(2,3\). Its automorphism group adds at most the prime
+two: this is immediate for the cyclic cases, and
+\(\operatorname{Aut}(S_3)\cong S_3\) for the other
+order-six group. Hence every prime of the kernel and
+its automorphism action divides \(d\), and the
+unique-fiber criterion applies. Combined with the
+odd-index argument, this clears the alternating simple
+orbit factors in the weighted squarefree minimal-normal
+comparison.
