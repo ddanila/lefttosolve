@@ -850,4 +850,543 @@ theorem lift_marked_split_scalar {G Q : Type} [Group G] [Finite G] [Group Q] [Fi
       scalar_split_marked_interval_card (⊥ : Subgroup Q) τ hp hF hbottom hsQ hiQ, hτ]
     simpa only [scalarWeight, Subgroup.relIndex_bot_left] using weight_le
 
+
+private def linearizeZModAutomorphism (p : ℕ) (e : MulAut (Multiplicative (ZMod p))) :
+    ZMod p ≃ₗ[ZMod p] ZMod p := by
+  let a : ZMod p ≃+ ZMod p :=
+    { toEquiv := e.toEquiv
+      map_add' := fun x y => e.map_mul x y }
+  exact { a with map_smul' := ZMod.map_smul a.toAddMonoidHom }
+
+/-- Conjugation on an additive prime cyclic kernel is a scalar action. -/
+def linearizeZModAction {G : Type*} [Group G] (p : ℕ)
+    (φ : G →* MulAut (Multiplicative (ZMod p))) : G →* ZMod p ≃ₗ[ZMod p] ZMod p where
+  toFun g := linearizeZModAutomorphism p (φ g)
+  map_one' := by
+    ext x
+    change (φ 1) (Multiplicative.ofAdd x) = Multiplicative.ofAdd x
+    rw [map_one]
+    rfl
+  map_mul' g h := by
+    ext x
+    change (φ (g * h)) (Multiplicative.ofAdd x) = (φ g) ((φ h) (Multiplicative.ofAdd x))
+    rw [map_mul, MulAut.mul_apply]
+
+private theorem linearActionMulAut_linearizeZModAction {G : Type*} [Group G] (p : ℕ) [Fact p.Prime]
+    (φ : G →* MulAut (Multiplicative (ZMod p))) :
+    linearActionMulAut (linearizeZModAction p φ) = φ := by
+  ext g v
+  rfl
+
+private abbrev ExtensionOvergroups {N E G : Type*} [Group N] [Group E] [Group G]
+    (S : GroupExtension N E G) (s : S.Splitting) (H : Subgroup G) :=
+  {K : Subgroup E // Function.Surjective (S.rightHom.comp K.subtype) ∧ ∀ h ∈ H, s h ∈ K}
+
+/-- A homomorphic section identifies the full projection subgroups in an
+arbitrary extension with those in its associated linear semidirect product. -/
+noncomputable def extensionOvergroupsEquivSplit {E G : Type*} [Group E] [Group G]
+    {p : ℕ} [Fact p.Prime] (S : GroupExtension (Multiplicative (ZMod p)) E G)
+    (s : S.Splitting) (H : Subgroup G) :
+    ExtensionOvergroups S s H ≃ FullProjection H (linearizeZModAction p s.conjAct) := by
+  classical
+  let ρ := linearizeZModAction p s.conjAct
+  let D := Multiplicative (ZMod p) ⋊[linearActionMulAut ρ] G
+  have hex : ∃ e : (SemidirectProduct.toGroupExtension (linearActionMulAut ρ)).Equiv S,
+      ∀ g, e (SemidirectProduct.inr g) = s g := by
+    change ∃ e : (SemidirectProduct.toGroupExtension
+      (linearActionMulAut (linearizeZModAction p s.conjAct))).Equiv S,
+      ∀ g, e (SemidirectProduct.inr g) = s g
+    rw [linearActionMulAut_linearizeZModAction]
+    refine ⟨s.semidirectProductToGroupExtensionEquiv, fun g => ?_⟩
+    change S.inl 1 * s g = s g
+    rw [map_one, one_mul]
+  let e := Classical.choose hex
+  have he := Classical.choose_spec hex
+  have hright (x : D) : S.rightHom (e x) = x.right := e.rightHom_map x
+  have he_symm (x : E) : e (e.symm x) = x := e.toMulEquiv.apply_symm_apply x
+  let f (K : ExtensionOvergroups S s H) : FullProjection H ρ :=
+    ⟨K.val.comap e.toMulEquiv.toMonoidHom, by
+      constructor
+      · intro g
+        obtain ⟨x, hx⟩ := K.property.1 g
+        exact ⟨⟨e.symm x.val, by
+          change e (e.symm x.val) ∈ K.val
+          rw [he_symm]
+          exact x.property⟩, by
+          change (e.symm x.val).right = g
+          rw [← hright, he_symm]
+          exact hx⟩
+      · intro h hh
+        change e (SemidirectProduct.inr h) ∈ K.val
+        exact (he h).symm ▸ K.property.2 h hh⟩
+  let g (K : FullProjection H ρ) : ExtensionOvergroups S s H :=
+    ⟨K.val.map e.toMulEquiv.toMonoidHom, by
+      constructor
+      · intro x
+        obtain ⟨y, hy⟩ := K.property.1 x
+        exact ⟨⟨e y.val, ⟨y.val, y.property, rfl⟩⟩, by
+          change S.rightHom (e y.val) = x
+          rw [hright]
+          exact hy⟩
+      · intro h hh
+        exact ⟨SemidirectProduct.inr h, K.property.2 h hh, he h⟩⟩
+  exact ⟨f, g, fun _ => Subtype.ext (Subgroup.map_comap_eq_self
+      (by rw [MonoidHom.range_eq_top.mpr e.surjective]; exact le_top)),
+    fun _ => Subtype.ext (Subgroup.comap_map_eq_self_of_injective e.injective _)⟩
+
+
+/-- The extension obtained by restricting the quotient to a subgroup. -/
+def restrictExtension {N E G : Type*} [Group N] [Group E] [Group G]
+    (S : GroupExtension N E G) (J : Subgroup G) :
+    GroupExtension N (J.comap S.rightHom) J where
+  inl := S.inl.codRestrict _ (fun n => by
+    change S.rightHom (S.inl n) ∈ J
+    rw [S.rightHom_inl]
+    exact J.one_mem)
+  rightHom := (S.rightHom.comp (J.comap S.rightHom).subtype).codRestrict J
+    (fun e => e.property)
+  inl_injective := fun _ _ he => S.inl_injective (congrArg Subtype.val he)
+  range_inl_eq_ker_rightHom := by
+    ext x
+    constructor
+    · rintro ⟨n, rfl⟩
+      apply Subtype.ext
+      exact S.rightHom_inl n
+    · intro hx
+      have hx' : x.val ∈ S.rightHom.ker := congrArg Subtype.val hx
+      rw [← S.range_inl_eq_ker_rightHom] at hx'
+      obtain ⟨n, hn⟩ := hx'
+      exact ⟨n, Subtype.ext hn⟩
+  rightHom_surjective := by
+    intro x
+    obtain ⟨y, hy⟩ := S.rightHom_surjective x.val
+    exact ⟨⟨y, by change S.rightHom y ∈ J; rw [hy]; exact x.property⟩, Subtype.ext hy⟩
+
+private abbrev ExtensionFiber {N E G : Type*} [Group N] [Group E] [Group G]
+    (S : GroupExtension N E G) (B : Subgroup E) (J : Subgroup G) :=
+  {K : Subgroup E // B ≤ K ∧ K.map S.rightHom = J}
+
+private theorem extensionFiber_le_preimage {N E G : Type*} [Group N] [Group E] [Group G]
+    {S : GroupExtension N E G} {B : Subgroup E} {J : Subgroup G}
+    (K : ExtensionFiber S B J) : K.val ≤ J.comap S.rightHom :=
+  Subgroup.map_le_iff_le_comap.mp K.property.2.le
+
+private theorem extensionFiber_projection_surj {N E G : Type*} [Group N] [Group E] [Group G]
+    {S : GroupExtension N E G} {B : Subgroup E} {J : Subgroup G}
+    (K : ExtensionFiber S B J) :
+    Function.Surjective ((restrictExtension S J).rightHom.comp
+      (K.val.subgroupOf (J.comap S.rightHom)).subtype) := by
+  intro j
+  have hj : j.val ∈ K.val.map S.rightHom := (congrArg (fun L : Subgroup G => j.val ∈ L)
+    K.property.2).mpr j.property
+  obtain ⟨g, hg, he⟩ := hj
+  exact ⟨⟨⟨g, extensionFiber_le_preimage K hg⟩, hg⟩, Subtype.ext he⟩
+
+private theorem extensionFiber_projection_inj {N E G : Type*} [Group N] [Group E] [Group G]
+    {S : GroupExtension N E G} {B : Subgroup E} {J : Subgroup G}
+    (K : ExtensionFiber S B J) (hd : Disjoint K.val S.rightHom.ker) :
+    Function.Injective ((restrictExtension S J).rightHom.comp
+      (K.val.subgroupOf (J.comap S.rightHom)).subtype) := by
+  intro x y he
+  apply Subtype.ext
+  apply Subtype.ext
+  have hxy : S.rightHom x.val.val = S.rightHom y.val.val := congrArg Subtype.val he
+  have hker : x.val.val * y.val.val⁻¹ ∈ S.rightHom.ker := by
+    change S.rightHom (x.val.val * y.val.val⁻¹) = 1
+    rw [map_mul, map_inv, hxy, mul_inv_cancel]
+  exact mul_inv_eq_one.mp
+    (Subgroup.disjoint_def.mp hd (K.val.mul_mem x.property (K.val.inv_mem y.property)) hker)
+
+/-- A reference complement in a quotient fiber supplies a splitting of the
+extension restricted to that quotient subgroup. -/
+noncomputable def extensionFiberSplitting {N E G : Type*} [Group N] [Group E] [Group G]
+    {S : GroupExtension N E G} {B : Subgroup E} {J : Subgroup G}
+    (K : ExtensionFiber S B J) (hd : Disjoint K.val S.rightHom.ker) :
+    (restrictExtension S J).Splitting := by
+  let L := K.val.subgroupOf (J.comap S.rightHom)
+  let e : L ≃* J := MulEquiv.ofBijective ((restrictExtension S J).rightHom.comp L.subtype)
+    ⟨extensionFiber_projection_inj K hd, extensionFiber_projection_surj K⟩
+  exact ⟨L.subtype.comp e.symm.toMonoidHom, e.apply_symm_apply⟩
+
+private theorem extensionFiberSplitting_mem {N E G : Type*} [Group N] [Group E] [Group G]
+    {S : GroupExtension N E G} {B : Subgroup E} {J : Subgroup G}
+    (K : ExtensionFiber S B J) (hd : Disjoint K.val S.rightHom.ker) (j : J) :
+    ((extensionFiberSplitting K hd j : J.comap S.rightHom) : E) ∈ K.val :=
+  ((MulEquiv.ofBijective
+    ((restrictExtension S J).rightHom.comp (K.val.subgroupOf (J.comap S.rightHom)).subtype)
+    ⟨extensionFiber_projection_inj K hd, extensionFiber_projection_surj K⟩).symm j).property
+
+private theorem extensionFiberSplitting_unique {N E G : Type*} [Group N] [Group E] [Group G]
+    {S : GroupExtension N E G} {B : Subgroup E} {J : Subgroup G}
+    (K : ExtensionFiber S B J) (hd : Disjoint K.val S.rightHom.ker)
+    {x : E} (hx : x ∈ K.val) {j : J} (hj : S.rightHom x = j.val) :
+    ((extensionFiberSplitting K hd j : J.comap S.rightHom) : E) = x := by
+  let y : K.val.subgroupOf (J.comap S.rightHom) := ⟨⟨x, extensionFiber_le_preimage K hx⟩, hx⟩
+  let z : K.val.subgroupOf (J.comap S.rightHom) :=
+    ⟨extensionFiberSplitting K hd j, extensionFiberSplitting_mem K hd j⟩
+  have hz : ((restrictExtension S J).rightHom.comp
+      (K.val.subgroupOf (J.comap S.rightHom)).subtype) z =
+      ((restrictExtension S J).rightHom.comp
+      (K.val.subgroupOf (J.comap S.rightHom)).subtype) y := by
+    change (restrictExtension S J).rightHom (extensionFiberSplitting K hd j) =
+      (restrictExtension S J).rightHom y.val
+    rw [GroupExtension.Splitting.rightHom_splitting]
+    exact (Subtype.ext hj).symm
+  have he := (extensionFiber_projection_inj K hd) hz
+  exact congrArg (fun w : K.val.subgroupOf (J.comap S.rightHom) => w.val.val) he
+
+
+/-- The subgroups in a quotient fiber with a reference complement are
+the full-projection overgroups for the restricted extension. -/
+noncomputable def extensionFiberEquivOvergroups {N E G : Type*}
+    [Group N] [Group E] [Group G] {S : GroupExtension N E G} {B : Subgroup E}
+    {J : Subgroup G} (C : ExtensionFiber S B J) (hd : Disjoint C.val S.rightHom.ker) :
+    ExtensionFiber S B J ≃ ExtensionOvergroups
+      (restrictExtension S J) (extensionFiberSplitting C hd)
+      ((B.map S.rightHom).subgroupOf J) := by
+  let L := J.comap S.rightHom
+  let R := restrictExtension S J
+  let s := extensionFiberSplitting C hd
+  let H := (B.map S.rightHom).subgroupOf J
+  let f (K : ExtensionFiber S B J) : ExtensionOvergroups R s H :=
+    ⟨K.val.subgroupOf L, extensionFiber_projection_surj K, by
+      intro h hh
+      obtain ⟨b, hb, he⟩ := hh
+      have hsb := extensionFiberSplitting_unique C hd (C.property.1 hb) he
+      change ((s h : L) : E) ∈ K.val
+      rw [hsb]
+      exact K.property.1 hb⟩
+  let g (K : ExtensionOvergroups R s H) : ExtensionFiber S B J :=
+    ⟨K.val.map L.subtype, by
+      constructor
+      · intro b hb
+        let j : J := ⟨S.rightHom b, extensionFiber_le_preimage C (C.property.1 hb)⟩
+        have hj : j ∈ H := ⟨b, hb, rfl⟩
+        exact ⟨s j, K.property.2 j hj, extensionFiberSplitting_unique C hd (C.property.1 hb) rfl⟩
+      · apply le_antisymm
+        · rintro j ⟨x, ⟨y, _, rfl⟩, rfl⟩
+          exact y.property
+        · intro j hj
+          obtain ⟨y, hy⟩ := K.property.1 (⟨j, hj⟩ : J)
+          exact ⟨y.val.val, ⟨y.val, y.property, rfl⟩, congrArg Subtype.val hy⟩⟩
+  refine ⟨f, g, ?_, ?_⟩
+  · intro K
+    exact Subtype.ext (Subgroup.map_subgroupOf_eq_of_le (extensionFiber_le_preimage K))
+  · intro K
+    exact Subtype.ext (Subgroup.comap_map_eq_self_of_injective Subtype.coe_injective _)
+
+/-- Conjugation on an abelian kernel descends to the whole quotient, even
+when the original extension has no global splitting. -/
+noncomputable def quotientConjAction {N E G : Type*} [CommGroup N] [Group E] [Group G]
+    (S : GroupExtension N E G) : G →* MulAut N :=
+  S.rightHom.liftOfSurjective S.rightHom_surjective
+    ⟨S.conjAct, by
+      intro x hx
+      rw [← S.range_inl_eq_ker_rightHom] at hx
+      obtain ⟨n, rfl⟩ := hx
+      apply MonoidHom.mem_ker.mpr
+      ext z
+      apply S.inl_injective
+      rw [S.inl_conjAct_comm, MulAut.one_apply, ← map_inv, ← map_mul, ← map_mul]
+      rw [mul_comm n z, mul_inv_cancel_right]⟩
+
+private theorem quotientConjAction_apply {N E G : Type*} [CommGroup N] [Group E] [Group G]
+    (S : GroupExtension N E G) (x : E) :
+    quotientConjAction S (S.rightHom x) = S.conjAct x := by
+  simp [quotientConjAction]
+
+/-- The action read from a local splitting is the restriction of the
+canonical action of the original quotient on its abelian kernel. -/
+theorem restrictExtension_splitting_conjAct {N E G : Type*}
+    [CommGroup N] [Group E] [Group G] (S : GroupExtension N E G) (J : Subgroup G)
+    (s : (restrictExtension S J).Splitting) :
+    s.conjAct = (quotientConjAction S).comp J.subtype := by
+  ext j n
+  apply S.inl_injective
+  have hl := congrArg Subtype.val
+    ((restrictExtension S J).inl_conjAct_comm (e := s j) (n := n))
+  have hr : S.rightHom (s j).val = j.val :=
+    congrArg Subtype.val (s.rightHom_splitting j)
+  change S.inl ((restrictExtension S J).conjAct (s j) n) =
+    S.inl (quotientConjAction S j.val n)
+  rw [← hr, quotientConjAction_apply, S.inl_conjAct_comm]
+  exact hl
+
+
+private theorem ext_fiber_card_le_one_without_complement {N E G : Type*}
+    [Group N] [Group E] [Group G] {S : GroupExtension N E G}
+    {B : Subgroup E} {J : Subgroup G} {p : ℕ} (hp : p.Prime)
+    (hpN : Nat.card S.rightHom.ker = p)
+    (h : ¬ ∃ C : ExtensionFiber S B J, Disjoint C.val S.rightHom.ker) :
+    Nat.card (ExtensionFiber S B J) ≤ 1 := by
+  let : Finite S.rightHom.ker := Nat.finite_of_card_ne_zero (hpN.symm ▸ hp.ne_zero)
+  have hk (K : ExtensionFiber S B J) : S.rightHom.ker ≤ K.val := by
+    have hd := Subgroup.card_dvd_of_le (show K.val ⊓ S.rightHom.ker ≤ S.rightHom.ker from inf_le_right)
+    rw [hpN] at hd
+    obtain ho | he := (Nat.dvd_prime hp).mp hd
+    · exact (h ⟨K, disjoint_iff.mpr (Subgroup.card_eq_one.mp ho)⟩).elim
+    · have hEq : K.val ⊓ S.rightHom.ker = S.rightHom.ker :=
+        Subgroup.eq_of_le_of_card_ge inf_le_right (hpN.trans he.symm).le
+      exact hEq.symm.le.trans inf_le_left
+  let f : ExtensionFiber S B J → Unit := fun _ => ()
+  have hf : Function.Injective f := by
+    intro K L _
+    have he := congrArg (Subgroup.comap S.rightHom) (K.property.2.trans L.property.2.symm)
+    apply Subtype.ext
+    simpa [Subgroup.comap_map_eq, sup_eq_left.mpr (hk K), sup_eq_left.mpr (hk L)] using he
+  simpa using Nat.card_le_card_of_injective f hf
+
+open Classical in
+/-- In a prime cyclic extension, a nonsplit fiber has at most one subgroup.
+A fiber with a complement has the same count as the split scalar model. -/
+theorem arbitrary_scalar_fiber_bound {E G : Type*} [Group E] [Group G] [Finite G]
+    {p : ℕ} [Fact p.Prime] (S : GroupExtension (Multiplicative (ZMod p)) E G)
+    (B : Subgroup E) (J : Subgroup G) (hBJ : B.map S.rightHom ≤ J)
+    (hi : ((B.map S.rightHom).relIndex J : ZMod p) ≠ 0) :
+    Nat.card (ExtensionFiber S B J) ≤
+      if (∀ b ∈ B.map S.rightHom, quotientConjAction S b = 1) ∧
+        (∃ j ∈ J, quotientConjAction S j ≠ 1) then p + 1 else 2 := by
+  classical
+  have hp : p.Prime := Fact.out
+  have hcard : Nat.card (ZMod p) = p := by rw [Nat.card_eq_fintype_card, ZMod.card]
+  by_cases h : ∃ C : ExtensionFiber S B J, Disjoint C.val S.rightHom.ker
+  · obtain ⟨C, hd⟩ := h
+    let s := extensionFiberSplitting C hd
+    let R := restrictExtension S J
+    let H := (B.map S.rightHom).subgroupOf J
+    rw [Nat.card_congr (extensionFiberEquivOvergroups C hd),
+      Nat.card_congr (extensionOvergroupsEquivSplit R s H),
+      scalar_full_projection_card H (linearizeZModAction p s.conjAct) hp hcard hi]
+    have hact (g : J) : linearizeZModAction p s.conjAct g = 1 ↔ quotientConjAction S g.val = 1 := by
+      have h := DFunLike.congr_fun (restrictExtension_splitting_conjAct S J s) g
+      change s.conjAct g = quotientConjAction S g.val at h
+      constructor
+      · intro he
+        have h' := DFunLike.congr_fun (linearActionMulAut_linearizeZModAction p s.conjAct) g
+        change linearActionMulAut (linearizeZModAction p s.conjAct) g = s.conjAct g at h'
+        calc
+          _ = s.conjAct g := h.symm
+          _ = linearActionMulAut (linearizeZModAction p s.conjAct) g := h'.symm
+          _ = 1 := by
+            ext x
+            change (linearizeZModAction p s.conjAct g) (Multiplicative.toAdd x) =
+              Multiplicative.toAdd x
+            rw [he]
+            rfl
+      · intro he
+        change linearizeZModAutomorphism p (s.conjAct g) = 1
+        rw [h, he]
+        ext x
+        rfl
+    have hb : (∀ h ∈ H, linearizeZModAction p s.conjAct h = 1) ↔
+        (∀ b ∈ B.map S.rightHom, quotientConjAction S b = 1) := by
+      constructor
+      · intro h b hb
+        exact (hact ⟨b, hBJ hb⟩).mp (h ⟨b, hBJ hb⟩ hb)
+      · intro h b hb
+        exact (hact b).mpr (h b.val hb)
+    have hJ : (∃ j : J, linearizeZModAction p s.conjAct j ≠ 1) ↔
+        (∃ j ∈ J, quotientConjAction S j ≠ 1) := by
+      constructor
+      · rintro ⟨j, hj⟩
+        exact ⟨j.val, j.property, fun he => hj ((hact j).mpr he)⟩
+      · rintro ⟨j, hj, hj'⟩
+        exact ⟨⟨j, hj⟩, fun he => hj' ((hact ⟨j, hj⟩).mp he)⟩
+    have iff := and_congr hb hJ
+    by_cases h' : (∀ b ∈ B.map S.rightHom, quotientConjAction S b = 1) ∧
+        (∃ j ∈ J, quotientConjAction S j ≠ 1)
+    · rw [if_pos h', if_pos (iff.mpr h')]
+    · rw [if_neg h', if_neg (fun h => h' (iff.mp h))]
+  · have hker : Nat.card S.rightHom.ker = p := by
+      rw [← S.range_inl_eq_ker_rightHom]
+      exact (Nat.card_congr (MonoidHom.ofInjective S.inl_injective).toEquiv).symm.trans hcard
+    have he := ext_fiber_card_le_one_without_complement hp hker h
+    exact he.trans (by split <;> omega)
+
+
+/-- The subgroup interval of an arbitrary prime cyclic extension is bounded
+by the split extension with the same quotient action and canonical bottom. -/
+theorem arbitrary_scalar_interval_le_split {E G : Type*} [Group E] [Group G]
+    [Finite E] [Finite G] {p : ℕ} [Fact p.Prime]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G) (B : Subgroup E)
+    [Fintype {J : Subgroup G // B.map S.rightHom ≤ J}]
+    (hi : ∀ J : Subgroup G, B.map S.rightHom ≤ J →
+      ((B.map S.rightHom).relIndex J : ZMod p) ≠ 0) :
+    Nat.card {K : Subgroup E // B ≤ K} ≤
+      Nat.card {K : Subgroup (Multiplicative (ZMod p) ⋊[
+          linearActionMulAut (linearizeZModAction p (quotientConjAction S))] G) //
+        ∀ h ∈ B.map S.rightHom, SemidirectProduct.inr h ∈ K} := by
+  classical
+  have hp : p.Prime := Fact.out
+  have hcard : Nat.card (ZMod p) = p := by rw [Nat.card_eq_fintype_card, ZMod.card]
+  let H := B.map S.rightHom
+  let ρ := linearizeZModAction p (quotientConjAction S)
+  let f (K : {K : Subgroup E // B ≤ K}) : {J : Subgroup G // H ≤ J} :=
+    ⟨K.val.map S.rightHom, Subgroup.map_mono K.property⟩
+  have hfiber (J : {J : Subgroup G // H ≤ J}) :
+      Nat.card {K // f K = J} = Nat.card (ExtensionFiber S B J.val) := by
+    let e : {K // f K = J} ≃ ExtensionFiber S B J.val :=
+      { toFun := fun K => ⟨K.val.val, K.val.property, congrArg (fun j => j.val) K.property⟩
+        invFun := fun K => ⟨⟨K.val, K.property.1⟩, Subtype.ext K.property.2⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl }
+    exact Nat.card_congr e
+  rw [← Nat.card_congr (Equiv.sigmaFiberEquiv f), Nat.card_sigma,
+    scalar_split_interval_card H ρ hp hcard hi]
+  apply Finset.sum_le_sum
+  intro J _
+  rw [hfiber]
+  have hact (g : G) : ρ g = 1 ↔ quotientConjAction S g = 1 := by
+    constructor
+    · intro he
+      have h := DFunLike.congr_fun
+        (linearActionMulAut_linearizeZModAction p (quotientConjAction S)) g
+      change linearActionMulAut ρ g = quotientConjAction S g at h
+      rw [← h]
+      ext x
+      change (ρ g) (Multiplicative.toAdd x) = Multiplicative.toAdd x
+      rw [he]
+      rfl
+    · intro he
+      change linearizeZModAutomorphism p (quotientConjAction S g) = 1
+      rw [he]
+      ext x
+      rfl
+  have hb : (∀ b ∈ H, ρ b = 1) ↔ (∀ b ∈ H, quotientConjAction S b = 1) :=
+    forall₂_congr fun b _ => hact b
+  have hj : (∃ j ∈ J.val, ρ j ≠ 1) ↔ (∃ j ∈ J.val, quotientConjAction S j ≠ 1) := by
+    constructor
+    · rintro ⟨j, hj, hne⟩
+      exact ⟨j, hj, fun he => hne ((hact j).mpr he)⟩
+    · rintro ⟨j, hj, hne⟩
+      exact ⟨j, hj, fun he => hne ((hact j).mp he)⟩
+  have he := arbitrary_scalar_fiber_bound S B J.val J.property (hi J.val J.property)
+  by_cases h : (∀ b ∈ H, ρ b = 1) ∧ (∃ j ∈ J.val, ρ j ≠ 1)
+  · rw [if_pos h]
+    rw [if_pos ((and_congr hb hj).mp h)] at he
+    exact he
+  · rw [if_neg h]
+    rw [if_neg (fun h' => h ((and_congr hb hj).mpr h'))] at he
+    exact he
+
+
+/-- A bottom disjoint from the kernel has index equal to the quotient
+bottom index times the kernel order. -/
+theorem extension_disjoint_bottom_index {N E G : Type*} [Group N] [Group E] [Group G]
+    [Finite E] (S : GroupExtension N E G) (B : Subgroup E)
+    (hd : Disjoint B S.rightHom.ker) :
+    B.index = (B.map S.rightHom).index * Nat.card N := by
+  let Q := B.map S.rightHom
+  let q := S.rightHom.subgroupMap B
+  have hq : Function.Injective q := by
+    intro x y he
+    apply Subtype.ext
+    have hxy : S.rightHom x.val = S.rightHom y.val := congrArg Subtype.val he
+    have hk : x.val * y.val⁻¹ ∈ S.rightHom.ker := by
+      change S.rightHom (x.val * y.val⁻¹) = 1
+      rw [map_mul, map_inv, hxy, mul_inv_cancel]
+    exact mul_inv_eq_one.mp
+      (Subgroup.disjoint_def.mp hd (B.mul_mem x.property (B.inv_mem y.property)) hk)
+  have hc : Nat.card B = Nat.card Q :=
+    Nat.card_congr (Equiv.ofBijective q ⟨hq, S.rightHom.subgroupMap_surjective B⟩)
+  have hk : Nat.card S.rightHom.ker = Nat.card N := by
+    rw [← S.range_inl_eq_ker_rightHom]
+    exact (Nat.card_congr (MonoidHom.ofInjective S.inl_injective).toEquiv).symm
+  have he := S.rightHom.ker.index_mul_card
+  rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr S.rightHom_surjective,
+    Subgroup.card_top, hk] at he
+  apply Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := B))
+  calc
+    Nat.card B * B.index = Nat.card E := B.card_mul_index
+    _ = Nat.card G * Nat.card N := he.symm
+    _ = Nat.card B * (Q.index * Nat.card N) := by rw [← Q.card_mul_index, ← hc, mul_assoc]
+
+/-- Lift a marked squarefree comparison through any prime cyclic extension,
+using its canonical quotient action and a bottom disjoint from the kernel. -/
+theorem lift_marked_scalar_extension {E G Q : Type} [Group E] [Finite E]
+    [Group G] [Finite G] [Group Q] [Finite Q] {p : ℕ} [Fact p.Prime]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G) (B : Subgroup E)
+    [Fintype {J : Subgroup G // B.map S.rightHom ≤ J}]
+    [Fintype {J : Subgroup Q // (⊥ : Subgroup Q) ≤ J}]
+    (hd : Disjoint B S.rightHom.ker) (hs : Squarefree (B.map S.rightHom).index)
+    (hc : ¬ p ∣ (B.map S.rightHom).index)
+    (hH : ∀ h ∈ B.map S.rightHom, quotientConjAction S h = 1)
+    (hq : Nat.card Q = (B.map S.rightHom).index)
+    (ψ : ∀ s : (Nat.card (linearizeZModAction p (quotientConjAction S)).range).primeFactors,
+      Q →* Multiplicative (ZMod s.val))
+    (hψ : ∀ s, Function.Surjective (ψ s))
+    (weight_le :
+      (∑ J : {J : Subgroup G // B.map S.rightHom ≤ J},
+        scalarWeight p (Nat.card (linearizeZModAction p (quotientConjAction S)).range)
+          ((B.map S.rightHom).relIndex J.val)) ≤
+      ∑ J : {J : Subgroup Q // (⊥ : Subgroup Q) ≤ J},
+        scalarWeight p (Nat.card (linearizeZModAction p (quotientConjAction S)).range)
+          (Nat.card J.val)) :
+    ∃ (Δ : Type) (_ : Group Δ), Nat.card Δ = B.index ∧
+      Nat.card {K : Subgroup E // B ≤ K} ≤ Nat.card (Subgroup Δ) := by
+  let H := B.map S.rightHom
+  let ρ := linearizeZModAction p (quotientConjAction S)
+  have hbot : ∀ h ∈ H, ρ h = 1 := by
+    intro h hh
+    change linearizeZModAutomorphism p (quotientConjAction S h) = 1
+    rw [hH h hh]
+    ext x
+    rfl
+  have hi (J : Subgroup G) (hJ : H ≤ J) : (H.relIndex J : ZMod p) ≠ 0 := by
+    intro he
+    exact hc (((CharP.cast_eq_zero_iff (ZMod p) p _).mp he).trans
+      (Subgroup.relIndex_dvd_index_of_le hJ))
+  obtain ⟨Δ, hΔ, hsize, hsub⟩ := lift_marked_split_scalar H ρ hbot hs hc hq ψ hψ weight_le
+  have hindex := extension_disjoint_bottom_index S B hd
+  change B.index = H.index * Nat.card (ZMod p) at hindex
+  rw [Nat.card_eq_fintype_card, ZMod.card] at hindex
+  exact ⟨Δ, hΔ, hsize.trans hindex.symm,
+    (arbitrary_scalar_interval_le_split S B hi).trans hsub⟩
+
+
+/-- The extension of a quotient by a normal subgroup of prime order,
+with the kernel identified with the additive prime field. -/
+noncomputable def primeCyclicQuotientExtension {E : Type*} [Group E]
+    (N : Subgroup E) [N.Normal] {p : ℕ} (hp : p.Prime) (hN : Nat.card N = p) :
+    GroupExtension (Multiplicative (ZMod p)) E (E ⧸ N) := by
+  let : Fact p.Prime := ⟨hp⟩
+  let e : Multiplicative (ZMod p) ≃* N :=
+    (ZMod.ringEquivCongr hN.symm).toAddEquiv.toMultiplicative.trans
+      (zmodCyclicMulEquiv (isCyclic_of_prime_card hN))
+  exact
+    { inl := N.subtype.comp e.toMonoidHom
+      rightHom := QuotientGroup.mk' N
+      inl_injective := Subtype.coe_injective.comp e.injective
+      range_inl_eq_ker_rightHom := by
+        rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr e.surjective,
+          ← MonoidHom.range_eq_map, Subgroup.range_subtype, QuotientGroup.ker_mk']
+      rightHom_surjective := QuotientGroup.mk'_surjective N }
+
+/-- With squarefree total index, an avoided normal prime-order layer is
+disjoint from the bottom and coprime to the quotient index. -/
+theorem squarefree_primeCyclicQuotient {E : Type*} [Group E] [Finite E]
+    (B N : Subgroup E) [N.Normal] {p : ℕ} (hp : p.Prime) (hN : Nat.card N = p)
+    (hs : Squarefree B.index) (havoid : ¬ N ≤ B) :
+    Disjoint B N ∧ Squarefree (B.map (QuotientGroup.mk' N)).index ∧
+      ¬ p ∣ (B.map (QuotientGroup.mk' N)).index := by
+  have hd : Disjoint B N := by
+    have h := Subgroup.card_dvd_of_le (show B ⊓ N ≤ N from inf_le_right)
+    rw [hN] at h
+    obtain ho | he := (Nat.dvd_prime hp).mp h
+    · exact disjoint_iff.mpr (Subgroup.card_eq_one.mp ho)
+    · have hEq : B ⊓ N = N := Subgroup.eq_of_le_of_card_ge inf_le_right (hN.trans he.symm).le
+      exact False.elim (havoid (hEq.symm.le.trans inf_le_left))
+  let S := primeCyclicQuotientExtension N hp hN
+  let : Fact p.Prime := ⟨hp⟩
+  have hker : S.rightHom.ker = N := QuotientGroup.ker_mk' N
+  have hi := extension_disjoint_bottom_index S B (hker.symm ▸ hd)
+  change B.index = (B.map (QuotientGroup.mk' N)).index * Nat.card (ZMod p) at hi
+  rw [Nat.card_eq_fintype_card, ZMod.card] at hi
+  have hdvd : (B.map (QuotientGroup.mk' N)).index ∣ B.index := by
+    rw [hi]
+    exact dvd_mul_right _ _
+  refine ⟨hd, Squarefree.squarefree_of_dvd hdvd hs, fun h => ?_⟩
+  have h2 : p * p ∣ B.index := hi ▸ Nat.mul_dvd_mul_right h p
+  exact hp.ne_one (Nat.isUnit_iff.mp (hs p h2))
+
 end LeftToSolve.MO242299
