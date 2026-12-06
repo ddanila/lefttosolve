@@ -2849,4 +2849,100 @@ theorem scalar_weighted_interval_le_prime_part_rank_weight {E G : Type*}
   · rw [if_neg ha]
     split <;> first | exact (Fact.out : p.Prime).pos | exact le_rfl
 
+private def trivial_scalar_cocycles_equiv_hom {G : Type*} [Group G]
+    {p : ℕ} [Fact p.Prime] :
+    RelativeCocycles (⊥ : Subgroup G) (1 : G →* ZMod p ≃ₗ[ZMod p] ZMod p) ≃
+      (G →* Multiplicative (ZMod p)) where
+  toFun c :=
+    { toFun := fun g => Multiplicative.ofAdd (c.val g)
+      map_one' := c.property.2 1 (Subgroup.one_mem _)
+      map_mul' := c.property.1 }
+  invFun f :=
+    ⟨fun g => Multiplicative.toAdd (f g), f.map_mul, fun h hh => by
+      change Multiplicative.toAdd (f h) = 0
+      rw [Subgroup.mem_bot.mp hh, map_one]
+      rfl⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+/-- In a split central prime layer with trivial bottom, every quotient fiber
+has one full-kernel subgroup and one complement for each prime character. -/
+theorem central_split_fiber_card_of_bot {E G : Type*}
+    [Group E] [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+    (R : GroupExtension (Multiplicative (ZMod p)) E G)
+    (s : R.Splitting) (ha : quotientConjAction R = 1) (J : Subgroup G) :
+    Nat.card (ExtensionFiber R ⊥ J) = Nat.card (J →* Multiplicative (ZMod p)) + 1 := by
+  let L : ExtensionFiber R ⊥ J :=
+    ⟨J.map s.toMonoidHom, bot_le, by
+      rw [Subgroup.map_map]
+      change J.map (R.rightHom.comp (s : G →* E)) = J
+      rw [s.rightHom_comp_splitting, Subgroup.map_id]⟩
+  have hL : Disjoint L.val R.rightHom.ker := by
+    refine Subgroup.disjoint_def.mpr ?_
+    rintro x ⟨y, _, rfl⟩ hx
+    have hy : y = 1 := (s.rightHom_splitting y).symm.trans hx
+    rw [hy, map_one]
+  let r := extensionFiberSplitting L hL
+  let H := ((⊥ : Subgroup E).map R.rightHom).subgroupOf J
+  have hH : H = ⊥ := by simp [H]
+  have hρ : linearizeZModAction p r.conjAct = 1 := by
+    ext j x
+    have he : r.conjAct j = 1 := by
+      change (extensionFiberSplitting L hL).conjAct j = 1
+      rw [restrictExtension_splitting_conjAct, ha]
+      rfl
+    have hl := (linearizeZModAction_eq_one r.conjAct j).mpr he
+    rw [hl]
+    rfl
+  rw [Nat.card_congr (extensionFiberEquivOvergroups L hL),
+    Nat.card_congr (extensionOvergroupsEquivSplit (restrictExtension R J) r H),
+    scalar_full_projection_card_add_one, hH, hρ,
+    Nat.card_congr trivial_scalar_cocycles_equiv_hom]
+
+open Classical in
+/-- The weighted subgroup count of a direct product with a cyclic group of
+prime order is an exact sum with character counts as the complement factors. -/
+theorem prime_cyclic_product_weighted_subgroup_sum {Q : Type*} [Group Q] [Finite Q]
+    {p : ℕ} [Fact p.Prime] [Fintype (Subgroup Q)]
+    [Fintype (Subgroup (Multiplicative (ZMod p) × Q))] (w : ℕ → ℕ) :
+    (∑ K : Subgroup (Multiplicative (ZMod p) × Q), w (Nat.card K)) =
+      ∑ J : Subgroup Q, (w (p * Nat.card J) + Nat.card (J →* Multiplicative (ZMod p)) * w (Nat.card J)) := by
+  classical
+  let Δ := Multiplicative (ZMod p) × Q
+  let R : GroupExtension (Multiplicative (ZMod p)) Δ Q :=
+    { inl := MonoidHom.inl _ _
+      rightHom := MonoidHom.snd _ _
+      inl_injective := fun _ _ h => congrArg Prod.fst h
+      range_inl_eq_ker_rightHom := by
+        ext x
+        constructor
+        · rintro ⟨y, rfl⟩
+          rfl
+        · intro hx
+          exact ⟨x.1, Prod.ext rfl (show x.2 = 1 from hx).symm⟩
+      rightHom_surjective := fun q => ⟨(1, q), rfl⟩ }
+  let s : R.Splitting := ⟨MonoidHom.inr _ _, fun _ => rfl⟩
+  have ha : quotientConjAction R = 1 := by
+    apply (quotientConjAction_eq_one_iff_central R).mpr
+    intro x hx
+    apply Subgroup.mem_center_iff.mpr
+    intro y
+    have he : x.2 = 1 := hx
+    exact Prod.ext (mul_comm y.1 x.1) (by change y.2 * x.2 = x.2 * y.2; rw [he, one_mul, mul_one])
+  let : Fintype {K : Subgroup Δ // (⊥ : Subgroup Δ) ≤ K} := Fintype.ofFinite _
+  let : Fintype {J : Subgroup Q // (⊥ : Subgroup Δ).map R.rightHom ≤ J} := Fintype.ofFinite _
+  have hex := scalar_weighted_interval_sum R (⊥ : Subgroup Δ) disjoint_bot_left w
+  simp only [central_split_fiber_card_of_bot R s ha, Nat.add_sub_cancel] at hex
+  let eΔ : Subgroup Δ ≃ {K : Subgroup Δ // (⊥ : Subgroup Δ) ≤ K} :=
+    (Equiv.subtypeUnivEquiv fun _ => bot_le).symm
+  let eQ : Subgroup Q ≃ {J : Subgroup Q // (⊥ : Subgroup Δ).map R.rightHom ≤ J} :=
+    (Equiv.subtypeUnivEquiv fun _ => by rw [Subgroup.map_bot]; exact bot_le).symm
+  rw [← Equiv.sum_comp eΔ, ← Equiv.sum_comp eQ] at hex
+  have eΔ_val (K : Subgroup Δ) : (eΔ K).val = K := rfl
+  have eQ_val (J : Subgroup Q) : (eQ J).val = J := rfl
+  have eQ_card (J : Subgroup Q) : Nat.card ((eQ J).val →* Multiplicative (ZMod p)) =
+      Nat.card (J →* Multiplicative (ZMod p)) := rfl
+  simpa only [Function.comp_apply, eΔ_val, eQ_val, eQ_card, Subgroup.map_bot,
+    Subgroup.relIndex_bot_left] using hex
+
 end LeftToSolve.MO242299
