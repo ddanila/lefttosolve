@@ -57,7 +57,7 @@ Not screened yet. Each needs the six screens before it can move up. The notes sa
 | MO 214693 R1 | Algebraic closedness of the rational trinomial field | Verified root blob `124e46f073` and reduction blob `73c9e6c68f`. The all-state search returned only the merged statement and reduction. No matching settlement entry or pending site receipt for the root or either hypothesis. The reduction separates containment in single trinomial-factor splitting fields for certain Galois groups from prime radical closure. A finite check for H2 gives a mixed example beyond taking products of the given generators. If `c³ = 2` and `z² = 1 + c`, then `z⁸ − 2z⁶ = (1+c)³(c−1) = 3`, so both square roots of `1+c` satisfy a rational trinomial. Reducing the first eight powers modulo `X⁶ − 3X⁴ + 3X² − 3` found this relation. The general radical step must handle arbitrary sums, and no route to the full claim is established. The known real-root obstruction to dividing a single rational trinomial does not by itself obstruct membership in a compositum. [Merged reduction #127110](https://github.com/lefttosolve2/open-math-agents/pull/127110) · [Source question](https://mathoverflow.net/questions/214693/expressing-every-algebraic-number-using-roots-of-trinomials) · [Trinomial factor obstruction](https://mathoverflow.net/questions/214625/is-every-polynomial-a-factor-of-a-trinomial) |
 | MO 428945 | Finite sphere packings of contact degree 11 with variable radii and 6, 7, 8 with unit radii | Verified statement blob `427d4760f6`. The source asks these as open cases and gives regular degree 12 via stereographic projection. An all-state PR search on 4 December found two closed and two merged entries, with no open result. The changed-file lookups failed, so the closed submissions still need inspection. No upstream proof in the checked snapshot, no matching settlement entry and no pending receipt at the exact proof path. For a face-centered cubic packing, the 12 contact offsets form six opposite pairs. A generic linear functional has a unique maximum on any finite subset, and at that point at most one offset per pair can lead to another site. Hence this lattice cannot supply degree 7 or 8. Exact peeling in integer boxes of radii 2, 4, 8 and 12 on the even-coordinate-sum lattice found empty 7- and 8-cores and 6-cores of sizes 0, 297, 2341 and 7649. Those are minimum-degree counts. A binary feasibility model on the radius-four 6-core also returned infeasible for exact degree six. Closed PR #153352 adds only the statement. In the variable-radius case, deleting vertices from the 600-cell contact graph cannot give degree eleven. Exact arithmetic in `ℤ[φ]` confirmed that the graph has 120 vertices, is connected and 12-regular, and each vertex link is connected. If a deleted vertex has a deleted neighbor, every adjacent vertex in its link must be deleted too, since a retained vertex loses exactly one neighbor. Connectivity of links and then of the whole graph would delete every vertex. Thus the deleted vertices must be independent, and their disjoint closed neighborhoods would partition the graph into sets of size 13, which does not divide 120. This gives a direct proof of the previously reported integer-programming obstruction. [600-cell coordinates](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/5827571B0ECA1DDE8CEE519712BE295A/S0008414X00046629a.pdf/regular-polytopes-and-harmonic-polynomials.pdf#page=5) · [Prior deletion search](https://mathoverflow.net/questions/425366/deleting-vertices-of-a-regular-graph-to-obtain-a-regular-graph) [Source](https://mathoverflow.net/questions/428945/regular-graphs-of-tangent-spheres) |
 | MO 362145 | Local distribution and uniform tails for gcds of polynomial values in an integer box | The statement from merged #155667 matches Git blob `63e572a9fa0fae267617b6820293d79145947763`. The current proof tree has no root proof, the all-state PR search found only the statement, and no exact-path receipt or settlement registry match was found. There is a uniform prime-power congruence bound using only interpolation. If F has degree r and leading coefficient of p-adic valuation v, and e>v, put `k=ceil((e−v)/r)`. If there were r+1 roots modulo p^e in distinct classes modulo p^k, choose representatives x₀,…,xᵣ. Every denominator in the Lagrange formula `lead(F)=Σ_i F(x_i)/∏_(j≠i)(x_i−x_j)` has valuation at most r(k−1). Every summand would have valuation at least `e−r(k−1)>v`, a contradiction. Thus at most r residue classes modulo p^k suffice, uniformly in the lower coefficients. Exact modular enumeration verified 800 prime-power tests with varying degrees and leading coefficients. For large primes p away from the fixed leading coefficients, at most r classes per variable occur. Sum the product estimate over threshold Y<p≤X using `Σ_(p>Y) p^(−2)`. For p>X, each nonzero polynomial value in the box has O(1) such prime factors because its absolute value is O(X^r). Each such prime allows only O(r) choices for the other coordinate. Zero values in the first coordinate account for only O(X) pairs. This gives a uniform large-prime tail. Combining it with the interpolation estimate at each fixed prime up to Y gives tightness uniformly for the varying specializations, since their leading coefficient is fixed. For the fixed-polynomial exact gcd distribution use the Chinese remainder theorem on finitely many prime-power conditions, then remove the large-prime truncation. This argument also works without coprimality of the two fixed polynomials because they are evaluated at independent coordinates. The pinned library has `Lagrange.leadingCoeff_eq_sum`. @wzwzwz9394 posted a current proof plan on the same route, so leave the formalization with that contributor. [Desk board](https://lefttosolve.com/api/desk/board?problem=mo-362145) |
-| MO 242299 | Compare a finite subgroup interval with a group of the same order as its index | Exact statement blob `629ecda98e65`. The filing search found merged statement #78313 and open reductions or batches, with no pending exact root receipt. The desk reports checked restriction to a transitive subgroup and an exhaustive tables-of-marks search with no counterexample. For prime-power index `[G:H]=p^k`, choose a Sylow subgroup P of G containing a Sylow subgroup of H. Counting products gives G=PH. Restrict overgroups by intersection with P, an injection since each K satisfies `K=(K∩P)H` and preserves `[K:H]`. In a p-group P the number of overgroups of index `[K:H]=p^r` is bounded by the Gaussian binomial `[k r]_p`. Induct on the group order with a central subgroup Z of order p. If Z≤H, quotient out Z directly. Otherwise overgroups containing Z contribute at most `[k−1 r−1]_p`, after passing to P/Z and HZ/Z. Each remaining K maps to KZ/Z of relative index `p^r` above HZ/Z. If the fiber is nonempty, fix a complement K₀ containing H. Its preimage splits as `Z × K₀`, so all other complements containing H are graphs of homomorphisms `K₀ → Z` vanishing on H. These factor through an elementary abelian quotient of order at most `[K₀:H]=p^r`, so the fiber has size at most `p^r`. Gaussian binomial recursion gives the desired bound and the elementary abelian comparison group. The result also applies whenever a nilpotent subgroup is transitive on G/H, by restriction and the coprime Sylow-product decomposition of subgroups. Exhaustive subgroup enumeration checked the rank bounds for 55 prime-power intervals in S₃, S₄, and the dihedral groups of orders 8 and 16, counting the trivial interval once per tested prime. For index pq with distinct primes, a prime-degree action and an incidence Gram-matrix bound prove the comparison. More general mixed-index actions remain open. [Two-prime index proof](#indices-with-two-distinct-prime-factors-in-mo-242299). [Source](https://mathoverflow.net/questions/242299/is-there-an-interval-of-finite-groups-at-index-n-with-strictly-more-elements-t) · [Desk reductions](https://lefttosolve.com/api/desk/board?problem=mo-242299) |
+| MO 242299 | Compare a finite subgroup interval with a group of the same order as its index | Exact statement blob `629ecda98e65`. The filing search found merged statement #78313 and open reductions or batches, with no pending exact root receipt. The desk reports checked restriction to a transitive subgroup and an exhaustive tables-of-marks search with no counterexample. For prime-power index `[G:H]=p^k`, choose a Sylow subgroup P of G containing a Sylow subgroup of H. Counting products gives G=PH. Restrict overgroups by intersection with P, an injection since each K satisfies `K=(K∩P)H` and preserves `[K:H]`. In a p-group P the number of overgroups of index `[K:H]=p^r` is bounded by the Gaussian binomial `[k r]_p`. Induct on the group order with a central subgroup Z of order p. If Z≤H, quotient out Z directly. Otherwise overgroups containing Z contribute at most `[k−1 r−1]_p`, after passing to P/Z and HZ/Z. Each remaining K maps to KZ/Z of relative index `p^r` above HZ/Z. If the fiber is nonempty, fix a complement K₀ containing H. Its preimage splits as `Z × K₀`, so all other complements containing H are graphs of homomorphisms `K₀ → Z` vanishing on H. These factor through an elementary abelian quotient of order at most `[K₀:H]=p^r`, so the fiber has size at most `p^r`. Gaussian binomial recursion gives the desired bound and the elementary abelian comparison group. The result also applies whenever a nilpotent subgroup is transitive on G/H, by restriction and the coprime Sylow-product decomposition of subgroups. Exhaustive subgroup enumeration checked the rank bounds for 55 prime-power intervals in S₃, S₄, and the dihedral groups of orders 8 and 16, counting the trivial interval once per tested prime. For index pq with distinct primes, a prime-degree action and an incidence Gram-matrix bound prove the comparison. The comparison also holds for solvable groups at nilpotent-number indices and at every squarefree index. More general mixed-index actions remain open. [Two-prime index proof](#indices-with-two-distinct-prime-factors-in-mo-242299). [Source](https://mathoverflow.net/questions/242299/is-there-an-interval-of-finite-groups-at-index-n-with-strictly-more-elements-t) · [Desk reductions](https://lefttosolve.com/api/desk/board?problem=mo-242299) |
 | MO 484349 | Density of primes whose recursively defined polynomial has full symmetric Galois group | Verified statement blob `7fdcf84526ce`. All-state search found only merged statement #87295, the site had no exact-path receipt, and the desk has no active team. The exceptional primes include every prime `p=a²+1` with even a>2, extending the Fermat examples. Write the defining polynomial as `1+g(X)²`, with g obtained from the factorization of a and degree m≥2. The roots are partitioned by whether g evaluates to i or −i. Each part has at most m roots, and whenever the full degree 2m is realized by distinct roots both parts have size m. Galois automorphisms preserve the unordered partition, so the Galois group has order at most `2(m!)² < (2m)!`; with repeated roots its order is already less than `(2m)!`. More generally, if `p−1=a^e`, the value partition is indexed by the roots of `Y^e+1`. Exact trial division found 111 primes of the square-plus-one form with 2≤a≤1000, hence 110 certified exceptions in that range irrespective of whether further exceptions occur. This family is too sparse to resolve the density question. The available irreducibility theory does not control the Galois groups on a density-one set. [Source discussion](https://mathoverflow.net/questions/484349/are-most-prime-numbers-symmetric) · [Pratt-polynomial Galois theory](https://www.orges-leka.de/galois_pratt_theory.pdf) |
 | MO 491880 | Do all Markov-kernel tests force a set to be Borel? | The verified statement blob is `bde567676e51`. All-state search found only merged statement #130547, with no pending exact-path receipt or settlement registry match. The desk notes a conditional graph counterexample under CH. For countable vertical sections the kernel condition is equivalent to testing Borel graphs. Indeed, the atom mass function `(x,y) ↦ κ(x,{y})` is Borel by using fixed neighborhoods of radius 1/n and continuity from above. Its positive set has countable sections, so Lusin–Novikov enumerates the atoms by partial Borel functions. Make their graphs disjoint and sum the measurable atom masses at the enumerated points belonging to the tested set. Countable vertical sections carry no diffuse mass. Conversely Borel graph tests follow from Dirac kernels. Under CH one can strengthen the desk construction to a graph that also fails Lebesgue measurability in the unit square. At each countable stage of the recursion, meet the next positive-measure compact set in the square at an unused x with a positive-measure vertical section. Such x form a positive-measure set by Fubini, and only countably many x have been used. Choose y in that section avoiding the countably many Borel functions processed so far. Also assign the next enumerated x when needed, with the same exclusions, to make the graph total. Coincidences with each Borel function are countable, so every kernel test passes. The graph meets every positive-measure compact set, giving outer measure one in the square. Its inner measure is zero by Fubini on measurable subsets, since each section is a singleton. This settles both questions conditionally. The platform statement has no CH assumption, so a ZFC route remains open. [Desk construction](https://lefttosolve.com/api/desk/board?problem=mo-491880) · [Borel enumeration of kernel atoms](https://mathoverflow.net/questions/448485/atoms-for-markov-kernels) |
 | MO 285146 | Cover a Noetherian ring by a finite product of Noetherian domains | Exact statement blob `d44244670ba5` is present and the proof path was absent at upstream snapshot `4be862cead`. All-state search found only merged statement #118135 and the site had no exact-path receipt. A contributor already checked the equivalence with covering each connected Noetherian ring by a single domain. The cardinality obstruction for the disconnected product of a finite field and a field larger than continuum cannot extend by connecting its components. More generally, if R is connected and Noetherian and one residue field has size at most an infinite κ with κ^ℵ₀=κ, then abs(R) ≤ κ. The graph of minimal primes, joined when their closed subsets meet, is connected because the finitely many irreducible components cover the connected spectrum. A component containing the given residue point has at most κ elements: for the corresponding domain, the Krull intersection theorem injects it into the countable product of its quotients by powers of the maximal ideal at the point, and the successive layers are finitely generated over the residue field. A closed point shared with any adjacent component has residue size at most κ, so propagate the same bound along the graph. The reduced ring embeds in the finite product of the component rings. The nilradical is nilpotent, and its successive layers are finite modules over the reduced ring, giving the bound for R itself. The pinned library has the Krull intersection theorem, and the five settlement registries had no ID match. This excludes the cardinality argument as a source of a connected counterexample. Constructing a domain cover or finding a different obstruction remains open. [Checked connected-case reduction](https://lefttosolve.com/api/desk/board?problem=mo-285146) · [Cardinality argument for a disconnected product](https://mathoverflow.net/questions/162030/is-every-noetherian-commutative-ring-a-quotient-of-a-noetherian-domain) |
@@ -5960,3 +5960,311 @@ intervals in three split groups with
 nonabelian Sylow \(p\)-subgroups.
 In 18 of them \(M\) strictly contained
 the original stabilizer's \(p\)-part.
+
+## Solvable groups at nilpotent-number indices in MO 242299
+
+Write \(n=[G:H]=\prod_r r^{k_r}\). Suppose \(G\)
+is solvable and, for any distinct primes \(r,s\)
+in \(n\), no \(r^i-1\) for \(1\le i\le k_r\)
+is divisible by \(s\). This is the arithmetic
+criterion for \(n\) to be a nilpotent number.
+The subgroup interval is bounded order by
+order by the subgroup lattice of
+\(\prod_r C_r^{k_r}\).
+[Nilpotent-number criterion](https://www2.math.ou.edu/~shankar/papers/nil2.pdf)
+
+Take a minimal normal subgroup \(N\) of
+the solvable group. It is elementary abelian
+of prime type \(r\). Set \([N:N\cap H]=r^a\)
+and use induction on \(G/N\) with stabilizer
+\(HN/N\), whose index is \(n/r^a\).
+If \(a=0\) the intervals are isomorphic.
+Otherwise prescribe \(J=NK/N\) and
+\(L=K\cap N\) for an overgroup \(K\).
+The subgroup \(L\) is normal in \(D=NK\),
+since \(N\) is abelian and \(K\) normalizes
+\(L\). For a nonempty fiber choose a
+complement \(X=K_0/L\) to \(N/L\) in
+\(D/L\). Other complements in the fiber
+are graphs of crossed homomorphisms
+\(X\to N/L\) zero on \(HL/L\).
+Write this latter subgroup as \(Y\), and
+write \([L:N\cap H]=r^b\),
+\(v_r([X:Y])=j\).
+
+Choose a Sylow \(r\)-subgroup \(R\) of \(X\)
+containing a Sylow \(r\)-subgroup of \(Y\).
+A crossed homomorphism in the fiber is
+determined by its restriction to \(R\).
+Indeed the difference of two agreeing
+restrictions vanishes on \(Z=\langle R,Y\rangle\),
+whose index in \(X\) is prime to \(r\).
+Averaging it over the right cosets \(xZ\)
+gives the formula \(f(x)=v-xv\), where \(v\)
+is fixed by \(Z\). The action images of
+\(X\) and \(Z\) on \(N/L\) coincide:
+their index divides \([X:Z]\) and the
+order of \(\mathrm{GL}_{a-b}(\mathbb F_r)\),
+and these two integers are coprime by
+the arithmetic hypothesis. Thus \(v\)
+is fixed by \(X\) and the difference
+vanishes. A crossed homomorphism on \(R\)
+zero on \(R\cap Y\) is determined by at
+most \(j\) generator values, since
+\([R:R\cap Y]=r^j\).
+There are at most \(r^{j(a-b)}\) lifts
+for each prescribed \(J,L\).
+
+The number of possible \(L\) at level \(b\)
+is \({a\brack b}_r\). If the desired relative
+order has \(r\)-valuation \(t\), the inductive
+\(r\)-factor for \(J\) is
+\({k_r-a\brack t-b}_r\), and \(j=t-b\).
+Summing the fiber bounds gives
+\[
+  \sum_b {a\brack b}_r {k_r-a\brack t-b}_r
+           r^{(t-b)(a-b)}
+   ={k_r\brack t}_r .
+\]
+This is the vector-space count by
+intersection with a fixed \(a\)-dimensional
+space and projection to its quotient.
+All other prime factors are unchanged.
+Exact enumeration checked 36 intervals
+at indices 15 and 45, and the convolution
+was tested for four primes through
+dimension eight. The theorem includes
+cyclic-number indices, where each relative
+order occurs at most once.
+
+## Squarefree indices with independent prime actions in MO 242299
+
+Let \(n\) be squarefree and draw an arrow
+\(s\to r\) when \(s,r\mid n\) are distinct
+primes and \(s\mid r-1\). Suppose there is
+no directed path of length two. Put targets
+in \(A\) and sources in \(B\), placing
+isolated primes in either set.
+For any solvable \(G\) and \([G:H]=n\),
+use the comparison group
+\[
+  \left(\prod_{r\in A} C_r\right)
+     \rtimes \left(\prod_{s\in B} C_s\right),
+\]
+where a source acts nontrivially on just
+the target factors to which it has arrows.
+These scalar actions commute.
+
+To prove the bound, take an elementary
+abelian minimal normal subgroup \(N\)
+of prime type \(r\). If \(N\le H\), quotient
+it out. Otherwise \([N:N\cap H]=r\).
+Overgroups containing \(N\) correspond
+to the quotient interval. Overgroups
+not containing it have fixed intersection
+\(L=N\cap H\). For a nonempty fiber the
+crossed homomorphisms into \(N/L=C_r\)
+vanishing on \(HL/L\) can be averaged
+over the relative cosets, whose number
+\(m\mid n/r\) is prime to \(r\).
+As above they are principal. There is
+at most one unless some prime of \(m\)
+divides \(r-1\), and at most \(r\)
+in that event.
+
+The comparison group has an explicit
+subgroup count at each order. Choose the
+target primes in the base intersection
+and the source primes in the projected
+subgroup. Above these choices the
+subgroups are the complements in the
+remaining cyclic base. The number of
+complements is the product of those
+remaining target primes on which the
+chosen source subgroup acts nontrivially.
+This follows by averaging the cocycles
+over the source subgroup.
+Apply induction to the comparison
+group with \(r\) omitted, retaining
+the inherited partition of primes.
+If \(r\in A\), keeping \(r\) in the
+relative order gives the quotient
+count and omitting it gives exactly
+the factor \(r\) when an arrow enters
+\(r\) from a prime of \(m\).
+If \(r\in B\), no prime of \(m\)
+divides \(r-1\), so both original fibers
+are bounded by the quotient count.
+Adding \(r\) to the source subset of
+the comparison can only increase
+the complement count. Thus in both
+cases the order-by-order bound holds.
+
+## All squarefree indices in solvable groups in MO 242299
+
+The total subgroup-interval comparison holds for
+every solvable \(G\) when \([G:H]=n\) is
+squarefree. The induction needs a weighted version.
+Mark a prime \(s\) if \(G\) has a nontrivial
+homomorphism to \(C_s\) vanishing on \(H\).
+For each nonnegative, inclusion-monotone function
+\(w\) on subsets of the marked primes, there is
+a comparison group of order \(n\), keeping a
+nontrivial \(C_s\)-character for every marked
+prime, such that
+\[
+  \sum_{K\ge H}w(\{s\text{ marked}:s\mid[K:H]\})
+  \ \le\
+  \sum_{J\le\Gamma}w(\{s\text{ marked}:s\mid |J|\}).
+\]
+The comparison group can depend on \(w\).
+In a group of squarefree order a nontrivial
+\(C_s\)-character detects every subgroup of
+order divisible by \(s\), since its kernel
+has order prime to \(s\).
+
+Induct on \(|G|\), taking an elementary abelian
+minimal normal subgroup \(N\) of prime type
+\(r\). If \(N\le H\), quotient by \(N\);
+otherwise \(L=N\cap H\) has index \(r\)
+in \(N\). All marked characters for \(s\ne r\)
+factor through \(G/N\). If \(r\) is marked,
+its character is nontrivial on \(N\), since
+\([G:HN]\) is prime to \(r\).
+Minimal normality makes it injective on
+\(N\), so \(N\) then has order \(r\) and
+is central in \(G\).
+
+If \(L\) is not normal in \(G\), then \(r\)
+is unmarked and \(T=N_G(L)\) is a proper
+subgroup containing \(HN\).
+Every overgroup containing \(N\) contributes
+to the quotient interval over \(HN/N\), with
+unchanged weight because \(r\) is unmarked.
+Every overgroup not containing \(N\) has
+intersection \(L\) with \(N\) and lies in \(T\).
+Write \(U\) for the weighted sum on the quotient
+interval and \(D\) for the weighted sum on
+\([H,T]\), so the desired sum is at most \(U+D\).
+There are two comparison groups of order \(n\):
+
+- Take the inductive comparison for the quotient
+  and multiply by \(C_r\). Its sum is at least
+  \(2U\), since adding the \(r\)-factor does not
+  change the weight.
+- Take the inductive comparison for \([H,T]\)
+  and multiply by the cyclic group of order
+  \(n/[T:H]\). Its sum is at least \(2D\):
+  the added factor has at least two subgroups,
+  and adding prime divisors cannot decrease
+  the weight. Any globally marked prime
+  dividing \([T:H]\) remains marked in \(T\),
+  since \([G:T]\) is prime to it. The inductive
+  weight on \(T\) uses only these globally
+  marked primes; any extra marks in \(T\)
+  are ignored. The other global marks are
+  kept by the added cyclic factor.
+
+Choose the comparison with the larger sum.
+Both retain all global marks.
+
+If \(L\) is normal and nontrivial, quotient out
+\(L\), preserving the interval and the marks.
+The remaining case is a normal \(N=C_r\) with
+\(N\cap H=1\). Overgroups containing \(N\)
+correspond to the quotient interval. Other
+overgroups over the same quotient subgroup
+are complements. Their crossed homomorphisms
+into \(C_r\) vanish on the projected stabilizer.
+The relative index in the quotient is prime
+to \(r\), so averaging gives only principal
+cocycles, as in the nilpotent-number proof.
+
+If \(r\) is marked, \(N\) is central, and
+the complement fibers have size at most one.
+Use the quotient comparison times \(C_r\),
+with inductive weight
+\(w'(S)=w(S)+w(S\cup\{r\})\).
+If \(r\) is unmarked and \(H\) acts
+nontrivially on \(N\), the complement fibers
+also have size at most one, since a principal
+cocycle vanishing on \(H\) must come from an
+\(H\)-fixed vector. Use the same direct
+product with inductive weight \(2w\).
+
+Finally suppose \(r\) is unmarked and \(H\)
+acts trivially on \(N\). Conjugation yields a
+character \(\chi:G/N\to\operatorname{Aut}(N)\)
+trivial on \(HN/N\). Every prime divisor of
+its image is marked in the quotient, by
+projecting the cyclic image onto that prime
+component. Let \(B\) be that set of primes.
+For an overgroup in the quotient with
+marked prime set \(S\), the complement
+fiber has size at most \(c(S)\), where
+\(c(S)=r\) if \(S\cap B\ne\varnothing\)
+and \(c(S)=1\) otherwise.
+Use induction with the monotone weight
+\(w'(S)=(1+c(S))w(S)\).
+On the comparison group's \(C_r\)-factor
+let the quotient comparison act by the
+product of its marked characters at primes
+in \(B\), embedded in the cyclic
+automorphism group of \(C_r\).
+For each subgroup of the quotient
+comparison this action then gives exactly
+\(c(S)\) complements and one overgroup
+containing \(C_r\).
+The resulting semidirect product realizes
+the needed weighted comparison, retaining
+all the global marked characters.
+
+The constant weight \(w=1\) proves the
+interval comparison for all solvable
+groups at squarefree index, including
+indices with several successive prime
+actions. This argument bounds the total;
+it does not assert one comparison group
+that dominates at each relative order.
+The marked prime-layer construction was
+tested on 120 intervals in supersolvable
+groups. The nonnormal-intersection case
+was also tested on the six index-105
+intervals over the lines in
+\((C_5^2\rtimes C_3)\times C_7\)
+and the two eigenlines at index 42 in
+\(C_7^2\rtimes S_3\). Each of the latter
+has seven distinct overgroups of relative
+order three, testing a complement fiber
+that is not a singleton.
+
+The normalizer argument gives a reduction
+for the nonsolvable squarefree case.
+A smallest counterexample to the weighted
+claim can be taken with \(H\) core-free.
+Every minimal normal subgroup \(N\) must
+then be nonabelian, since the elementary
+abelian proof uses induction on smaller
+groups and never needs solvability elsewhere
+in the step. As \(N\) is perfect, all prime
+divisors of \([N:N\cap H]\) are unmarked:
+the characters factor through \(G/N\),
+and squarefreeness removes these primes from
+the quotient index. If \(H\cap N\) were
+maximal in \(N\), every overgroup either
+would contain \(N\) or would normalize
+\(H\cap N\). In the latter branch the
+normalizer is proper, since a nonabelian
+minimal normal subgroup cannot have a
+normal maximal subgroup of \(G\). The
+same two-comparison argument applies,
+using the cyclic factor of order
+\([N:N\cap H]\) for the upper branch.
+
+Thus any unresolved minimal case has a
+nonabelian minimal normal subgroup with
+a nonmaximal orbit stabilizer. The
+classification of minimal normal subgroups
+in squarefree-degree actions is a route
+for screening that case.
+[Minimal normal subgroups in squarefree degree](https://repozitorij.upr.si/IzpisGradiva.php?id=7719&lang=eng)
