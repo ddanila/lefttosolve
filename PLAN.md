@@ -370,5 +370,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, bounded Lie class gives intrinsic addition and a rescaled bracket on deep powers. Test whether the quartic density bound can control the loss of depth by passing to a characteristic quotient before recovering the Lie operations.
+- Offline action: For MO 428515, bounded Lie class gives intrinsic addition and a rescaled bracket on deep powers. The class-independent congruence recovers both operations on a growing characteristic section. Test whether the overlapping section bounds force a uniform bound on the full derived series.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

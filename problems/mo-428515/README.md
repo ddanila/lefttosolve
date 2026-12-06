@@ -9870,3 +9870,52 @@ by a good representative of that coset gives an action
 preserving this intrinsic Lie structure, so the direct
 finite BCH bound applies there. The loss of depth still
 depends on c.
+
+### Intrinsic Lie operations modulo a growing power depth
+
+There is a class-independent congruence version of the
+class-two words. Let P be the finite integral BCH group
+for 4b on A, with b arbitrary. For r≥0 work modulo the
+characteristic subgroup P^(2^(3r+2)), whose additive set
+is 2^(3r+2)A. On 2^r A the resulting multiplication is
+
+    X*Y = X+Y+2b(X,Y)  mod 2^(3r+2)A.
+
+Indeed a homogeneous term of degree m≥3 contains a
+factor 2^(mr) by multilinearity. Its coefficient in the
+rescaled BCH law is divisible by four by the coefficient
+estimate above, including the explicit degree-four term.
+The remaining correction 2b is central on 2^r A in this
+quotient, since bracketing it again in the correction
+gives a factor 2^(3r+2).
+
+Choose x,y in P^(2^r) with squares a,b₀ in P^(2^(r+1)).
+The following intrinsic expressions recover both Lie
+operations on the squares modulo the same characteristic
+subgroup:
+
+    log(a b₀ [x,y]^(-2)) = log(a)+log(b₀),
+    log([x,y]) = b(log(a),log(b₀)).
+
+For the first identity the correction in multiplying the
+squares is 8b(log x,log y), canceled by the inverse square
+of the commutator. For the second, the log of the
+commutator is 4b(log x,log y) by the central correction
+law. In both formulas the result depends only on the
+squares in the quotient. Consequently every automorphism
+of P preserves addition and the *rescaled* bracket on
+
+    2^(r+1)A / 2^(3r+2)A,
+
+with no nilpotency bound on b. This Lie section has
+additive exponent dividing 2^(2r+1). A dense quartic fibre
+passes to a dense fibre on a coset of the corresponding
+characteristic group section. After translating by a
+good representative, the direct finite BCH argument
+bounds the derived length of the section by six.
+
+The resulting estimates concern sections with finite
+upper and lower endpoints in the power filtration. A
+bound for all these sections alone does not give a
+uniform bound for the full power subgroup: the upper
+endpoint grows only when the lower endpoint grows too.
