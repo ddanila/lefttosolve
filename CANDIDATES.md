@@ -964,14 +964,14 @@ remain in their original strict order. The regions
 between successive boundaries in that strip are
 convex trapezoidal regions, including the bottom
 and top regions when there is no corresponding
-boundary line. Any remaining line meeting the
-interior of a region must have its original rank
-between the ranks of the two boundaries expanded
-by 2k on each side. Indeed at a regular slice
-where it meets the interior, the relevant rank
-comparisons can each have changed by at most 2k.
-Thus O(k) remaining lines meet the region, even
-after counting the previously discarded lines.
+boundary line. Every remaining line meeting
+the interior of a region either passes between its
+boundaries at the reference slice or crosses one
+of those boundaries elsewhere in the strip. There
+are at most 2k lines of the first kind and at most
+k per boundary of the second kind. For the extreme
+regions use the corresponding one-sided inequality.
+The previously discarded lines add only O(k).
 Clipping each region to the enclosing rectangle
 preserves the conflict bound and leaves a polygon
 of bounded complexity.
