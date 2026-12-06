@@ -25280,3 +25280,44 @@ argument, even if \(F_j\not\le I_j\) holds in every single
 module. This allows different invariant lattice cuts to
 expose complementary directions rather than requiring a
 single lattice to expose all of them at once.
+
+### A lifted subquotient keeps the full precision
+
+Suppose \(S\le F\le V=A/2A\) are invariant and the flag lifts
+to invariant submodules \(A_S\le A_F\le A\), with each
+inclusion split as a map of \(\mathbb Z/2^P\)-modules.
+No invariant complement is required. Then \(A_F/A_S\) is
+free at precision \(P\), reduces to \(F/S\), and inherits
+the same shifted zero-norm cover. The congruence kernels to
+use for that lifted section are
+\[
+  \{g:\ (g-1)A_F\subseteq A_S+2^k A_F\},
+\]
+taken modulo the kernel of the section action. They can be
+larger than the images of the congruence kernels of \(A\):
+a group element can contribute a leading direction on the
+lifted section even when it acts nontrivially at lower depth
+elsewhere. Thus the vanishing of every old early direction
+on \(F/S\) does not imply their vanishing after the lifted
+section is used as the integral module in its own right.
+The same reasoning applies to a free subquotient obtained
+after truncation to any smaller precision.
+
+A practical sufficient condition for a lifted binary summand
+is that its binary equivariant projector \(e\) lie in the
+image of reduction from the integral commutant. If \(E_0\)
+in that commutant reduces to \(e\), iterate
+\[
+  E_{j+1}=3E_j^2-2E_j^3.
+\]
+The polynomial \(f(t)=3t^2-2t^3\) satisfies \(f(t)\equiv t\)
+modulo \(t^2-t\), and \(f(t)^2-f(t)\) is divisible by
+\((t^2-t)^2\) in \(\mathbb Z[t]\). Hence each step keeps
+the binary projector and doubles the precision of the
+idempotent equation. The resulting exact projector \(E\)
+commutes with the action and yields the required invariant
+free summand \(\operatorname{im} E\). The commutant-lift
+test is linear before this correction: solve \(E_0g=gE_0\)
+for action generators with \(E_0\bmod2=e\). To work at
+smaller precision, solve those equations in the truncated
+module and perform the same correction there.
