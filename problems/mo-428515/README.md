@@ -10107,3 +10107,53 @@ for MO 428515 is to obtain a finite integral BCH
 presentation at bounded power depth for general
 powerful 2-groups of interest, or to replace that
 presentation by an intrinsic equivalent argument.
+
+### A fourth-power presentation for every class-two 2-group
+
+The depth-two presentation holds in all finite 2-groups
+of class at most two, with no powerfulness assumption.
+Let F be the free class-two pro-2 group on a finite
+generating list for P, and let K be the kernel of the
+surjection F→P. Use class-two rational logarithmic
+coordinates with generator logs X_i and central basis
+Z_ij=[X_i,X_j] for i<j. In the ambient rational BCH
+group, F is the compact set of ordered generator powers
+followed by central powers, with all exponents in ℤ₂.
+The class-two product collects this set into itself,
+and the ordered form also gives the map onto P.
+
+For an ordered element of F with generator exponents
+a_i and central exponents z_ij, its logarithm is
+
+    Σ a_i X_i + Σ (z_ij + a_i a_j/2) Z_ij.
+
+Therefore the fourth-power subgroup of F is exp(L),
+where L is spanned over ℤ₂ by 4X_i and 2Z_ij. In one
+direction the log of every fourth power lies in L and
+L is BCH-closed. In the other direction F⁴ contains
+exp(4X_i), exp(4Z_ij), and exp(2Z_ij): compare the
+fourth power of exp(X_i)exp(X_j) to the ordered product
+exp(4X_i)exp(4X_j). Their central coordinates differ
+by 6Z_ij, and 4 and 6 generate 2ℤ₂. Ordered products
+of these elements give all of exp(L).
+
+Equip L with b=[ , ]/4, which is an integral central
+bracket on this lattice. If U∈log(K∩F⁴) and V∈L,
+the group commutator of exp(U) with an element of F
+whose generator exponents are those of V divided by
+four has logarithm b(U,V). Normality of K and
+b(U,V)∈L show b(U,V)∈log(K∩F⁴). Consequently
+M=log(K∩F⁴) is also additive: the BCH product of
+two elements of M has the correction 2b(U,V), which
+is central and can be subtracted by multiplying by
+its inverse in K∩F⁴. Inverses and powers give the
+remaining additive subgroup properties, and closure
+gives the ℤ₂-module property. Thus M is a b-ideal,
+and L/M gives the integral BCH presentation of P⁴.
+
+The descending-kernel argument uses division of the
+noncentral generator coordinates of V by four; this
+need not divide its central coordinates. This works
+because the latter disappear in a class-two bracket.
+The same shortcut gives no control over intermediate
+commutator coordinates in higher class.
