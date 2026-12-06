@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, analyze the remaining nonvarying hyperplanes. Use centralization of the hyperplane direction by the associated commutator to test whether a nonzero quadratic discrepancy can equal its indicator.
+- Offline action: For MO 428515, use full coverage rather than discrepancy support alone. In the matrix example with a realizable nonvarying indicator, evaluate all three projected truth sets on the abelianization and test which additional identities the cover would require.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
