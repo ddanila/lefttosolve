@@ -368,5 +368,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the abelian normal subgroup algebra action modulo its nilradical can remove the dependence on class from the PI bound. The derived action on each such reduced algebra is trivial, with no bound on module dimensions.
+- Offline action: For MO 428515, test whether the torsion-free product quotient for strong congruence actions is locally soluble. Prime quotients now remove the nilpotency-class dependence for the derived-length bound once local solubility is known. In particular every second-derived element of a locally soluble operator group is unipotent.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
