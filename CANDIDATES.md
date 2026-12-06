@@ -1655,6 +1655,14 @@ with packed certificates. The import comments record all eleven
 packed primes. The combined range, factor-count, cofactor and gcd
 theorems all passed the axiom audit.
 
+[PrimeBatch10400.lean](problems/a284760/PrimeBatch10400.lean)
+extends the screen through 10,400. The next possible prime divisor
+other than 6263 is 10427, and the formal odd composite exclusion
+reaches 10427² = 108,722,329. All direct checks passed, and the four
+Bernoulli shortlist primes used packed certificates. All seven
+range, factor-count, cofactor and gcd theorem audits used the
+three standard axioms.
+
 For an input 6263·q·r with q and r prime and both distinct from 6263,
 [Factor6263Triples.lean](problems/a284760/Factor6263Triples.lean)
 raises the verified product floor from 9203² to 91,347,083.
@@ -1855,11 +1863,11 @@ Generate the interval with
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
 this gcd is 1. The exceptional-prime floor gives a further filter
-at every prime p ≤ 127,902,986 for odd quartic zeros. The gcd must
-be 1, 6263, or one prime at least 10211. It divides the even
-predecessor p−1 and is odd, so it is smaller than 6263·10211.
-The extended bound is p ≤ 208,529,042. In that range, the gcd
-may also be 6263 times a prime at least 10211. At any p, the gcd
+at every prime p ≤ 130,608,602 for odd quartic zeros. The gcd must
+be 1, 6263, or one prime at least 10427. It divides the even
+predecessor p−1 and is odd, so it is smaller than 6263·10427.
+The extended bound is p ≤ 217,444,658. In that range, the gcd
+may also be 6263 times a prime at least 10427. At any p, the gcd
 inherits the prime floor and cannot be divisible by 6263².
 The script now checks those factor restrictions directly at every
 tested prime. Earlier numerical runs used scope-limited gcd filters
