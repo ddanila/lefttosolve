@@ -1666,6 +1666,46 @@ fraction of the core labels in any dense clean family.
 The coordinates of the other core labels remain
 unconstrained by this argument.
 
+### Certificate overlaps give a smaller common sample
+
+For a fixed rich point P, use all the eight-label
+certificates, one per clean line through P. There are
+Θ(b²) certificates. As above, any one core label occurs
+in O(b) of them. A fixed five-label set, however, occurs
+in only O(1) certificates. At least three of those
+labels must belong to one of the two outside supports
+in such a certificate. Two of those three label a
+chosen secant of that point. Among the ten pairs of
+the five labels, each secant can supply at most two
+outside points. Each resulting point other than P
+determines at most one clean line through P. This
+bounds the number of certificates containing the set.
+
+Split the lines through P into two halves of size Θ(b²)
+and sample core labels independently at rate p. In
+either half let X count the sampled certificates.
+Its mean μ is Θ(b²p⁸). In the sum Δ of joint
+probabilities over ordered pairs of intersecting
+certificates, there are O(b³) pairs with overlap
+between one and four labels and O(b²) with overlap
+at least five. The union sizes in these two groups
+are at least twelve and eight, respectively. Therefore
+
+    Δ = O(b³p¹² + b²p⁸).
+
+The Janson bound exp(−μ²/(2(μ+Δ))) on Pr(X=0)
+is at most exp(−Ω(min(b²p⁸,bp⁴))). Taking
+p=(K log b/b)^(1/4) makes the exponent larger than
+any fixed multiple of log b when K is sufficiently
+large. [Janson inequality, equation (8.1)](https://ocw.mit.edu/courses/18-226-probabilistic-methods-in-combinatorics-fall-2022/mit18_226_f22_lec_full.pdf#page=126)
+
+The same union bound now recovers two distinct lines
+through every rich point, and the companion sampling
+still works since bp grows faster than log b. This
+improves the determining-set size, and hence the
+coordinate dimension bound after pruning below, to
+O(b^(3/4)(log b)^(1/4)).
+
 ### A dense subconfiguration has sublinear coordinate dimension
 
 The last limitation can be removed after passing to a dense
@@ -1698,7 +1738,7 @@ family, and every retained core label has κb or more
 distinct witness secants through its outside points.
 Run the common sampling argument inside the retained
 core. It gives a sample of size
-O(b^(7/8)(log b)^(1/8)) that recovers every retained
+O(b^(3/4)(log b)^(1/4)) that recovers every retained
 outside point and every retained core point. There are
 Ω(t) retained outside points by the pair bound, and
 Ω(b) retained core labels because they supply their
