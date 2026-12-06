@@ -14504,6 +14504,45 @@ yields the same full quartic conclusion at
 the density threshold for that nilpotency
 class.
 
+### A shift fixing the displacement subgroup gives full quartics
+
+Let $A$ be abelian and normal in $\langle P,j\rangle$,
+let $P/A$ be elementary abelian, and assume $j^4=1$.
+Suppose conjugation by $j$ is trivial on $P/A$,
+$D=[A,P]$ has exponent at most two, and conjugation
+by $j^2$ is trivial on $D$. Then a quartic passing
+fraction above $3/4$ gives the full quartic law.
+No powerfulness or splitting is needed.
+
+Write $\theta=\operatorname{Ad}(j)|_P$ and $J=\theta|_A$.
+For each $x\in P$ the element $x\theta(x)$ belongs
+to $A$, since $\theta$ fixes the quotient and the
+quotient has exponent two. In additive notation
+on $A$ the fourth power is
+
+$$
+(xj)^4=(I+J^2)\bigl(x\theta(x)\bigr).
+$$
+
+The map $I+J^2$ kills $D$, so it factors as a
+homomorphism from $A/D$ to $A$. In $P/D$ the
+subgroup $A/D$ is central and the quotient by it
+is elementary abelian. Write
+$f(x)=x^{-1}\theta(x)\in A$. Modulo $D$, $f$ is
+a homomorphism because its values are central.
+Also the square map $x\mapsto x^2\bmod D$ takes
+values in $A/D$ and has vanishing third right
+differences: the first difference is the sum of
+the fixed square and a commutator homomorphism,
+by class-two collection. Therefore
+$x\theta(x)=x^2f(x)$ modulo $D$ has the same
+degree bound. Composing with the factored map
+$I+J^2$ gives vanishing third differences of
+the original fourth-power map into $A$.
+A nonzero map of degree at most two has support
+at least one quarter by the difference argument
+above. The strict density forces the map to vanish.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
