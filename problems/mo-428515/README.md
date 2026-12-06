@@ -20323,3 +20323,57 @@ length. [Bors, Theorem 1.1.3(1)](https://arxiv.org/abs/1601.04311)
 
 This uses a full tensor-product section with exact vanishing.
 A general critical center need not carry such a section.
+
+### A dense displacement rank ball bounds derived length for 2-groups
+
+Let \(K\) be a finite 2-group acting faithfully on a finite-dimensional
+space \(V\) in characteristic two. Suppose every \(g\in K\) has
+\(\operatorname{rank}(g-I)\le b\). Take a complete invariant flag
+of \(K\) on \(V\), which exists because every nonzero module for a
+finite 2-group in characteristic two has a fixed vector.
+
+Starting at the bottom of the flag, take the shortest successive
+interval on whose subquotient \(K\) acts nontrivially. Restart
+at its upper endpoint and repeat, leaving a final interval with
+trivial action. For each of the \(q\) nontrivial intervals, a
+uniform random \(g\in K\) acts nontrivially with probability at
+least \(1/2\), because the action kernel is proper. For any one
+\(g\), the rank of \(g-I\) is at least the sum of its ranks on
+these disjoint intervals: in a basis adapted to the flag the
+matrix is block triangular, and independent columns from each
+diagonal block stay independent by projecting to the highest
+block first. Taking expectations gives \(q\le 2b\).
+
+Each shortest nontrivial interval splits into two intervals with
+trivial action. The part before its last step is trivial by
+minimality, and the last step has dimension one. Including the
+final trivial interval, the result is a flag of length at most
+\(4b+1\) whose successive quotients are fixed pointwise by \(K\).
+The displacement of every \(g\) lowers that flag by one step.
+The commutator filtration of the flag-lowering endomorphism
+algebra gives nilpotency class at most \(4b\).
+
+Now suppose only a fraction \(\delta>0\) of \(K\) has displacement
+rank at most \(b\). The rank ball \(S\) is inverse-closed and
+contains the identity. Its generated subgroup has index at most
+\(1/\delta\) in \(K\), and every element of that subgroup is a
+product of at most \(\lceil 3/\delta\rceil\) elements of \(S\).
+Indeed, along a longest shortest path from the identity in its
+Cayley graph, the translates of \(S\) centered every third step
+are disjoint. Counting them bounds the length of the path.
+Rank subadditivity now gives a uniform rank bound throughout
+\(\langle S\rangle\). The flag argument bounds its nilpotency
+class. The subgroup is normal because rank is invariant under
+conjugation, so the quotient of bounded order gives a bound for
+the derived length of \(K\) in terms of \(b,\delta\).
+
+This strengthens the earlier exterior-square and tensor-square
+descent on normal 2-group images. Their bounded-rank branch
+now bounds derived length as well as exponent. The inversion
+branch already bounds derived length for a 2-group. Thus the
+full derived-length conclusion holds for such images with a
+bounded-dimensional kernel in the exterior or tensor section
+and with bounded-rank quartic norm there. In the class-two
+application it can be used on the image of the normal 2-subgroup
+itself, while the rest of the ambient action still follows the
+earlier two-branch statement.
