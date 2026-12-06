@@ -47,4 +47,23 @@ if symmetricCases <> [[5, 3, 6], [6, 2, 6], [7, 5, 30], [8, 3, 30]] then
   Error("unexpected list of squarefree primitive symmetric stabilizers: ", symmetricCases);
 fi;
 Print("Primitive symmetric stabilizers of squarefree index greater than two have degree at most eight.\n");
+
+projectionCases := [];
+for degree in [5..41] do
+  for id in [1..NrPrimitiveGroups(degree)] do
+    group := PrimitiveGroup(degree, id);
+    index := Factorial(degree)/Size(group);
+    primes := FactorsInt(index);
+    oddPrimes := Filtered(primes, prime -> prime <> 2);
+    if index > 2 and Number(primes, prime -> prime = 2) <= 2 and
+        Length(oddPrimes) = Length(Set(oddPrimes)) then
+      Add(projectionCases, [degree, id, index]);
+    fi;
+  od;
+od;
+if projectionCases <> [[5, 2, 12], [5, 3, 6], [6, 1, 12], [6, 2, 6],
+    [7, 5, 30], [8, 3, 30]] then
+  Error("unexpected list of primitive alternating-orbit projections: ", projectionCases);
+fi;
+Print("All primitive alternating-orbit exceptions have degree at most eight.\n");
 QUIT;

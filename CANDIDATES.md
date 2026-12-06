@@ -9160,3 +9160,199 @@ proves the cyclic comparison in an alternating group
 whenever the bottom subgroup has at least one natural
 orbit of size greater than \(72\), by the mixed
 alternating reduction and its corrected weights.
+
+### Alternating-orbit projections above degree eight
+
+Let \(H\le A_m\) have squarefree index. The index of any
+natural orbit projection in its symmetric group has
+\(2\)-valuation at most two and odd part squarefree,
+since it divides \([S_m:H]\). If the orbit projection
+is primitive, the
+[expanded primitive check](problems/mo-242299/check_primitive_alternating.g)
+shows that in degrees \(9\) through \(41\) it contains
+the alternating group. The primitive order estimate
+extends this to all higher degrees.
+
+An imprimitive projection of degree at least nine must
+therefore use a two-block system with block size
+\(a\in\{6,9,10,12,36\}\). Its partition index \(I(a,2)\)
+is even and divides \([A_m:H]\): impose the system in
+the symmetric orbit stabilizer, which still contains an
+odd transposition. This also shows that at most one
+natural orbit can have such a projection, since the
+partition indices from different orbits multiply when
+both systems are imposed.
+
+In fact the exceptional orbit projection contains the
+full alternating groups on each of its two blocks.
+Inside its wreath stabilizer \(W=S_a\wr S_2\), the
+projection has squarefree residual index: the local
+index divides \([S_m:H]\) and its even factor
+\(I(a,2)\) already uses one factor of two. On the two blocks
+the base intersection has conjugate projections, as
+the transitive projection swaps the blocks. The square
+of their common index divides the residual index, so
+both base projections are onto \(S_a\). The common
+quotient determining the base intersection must have
+squarefree order, and the only such quotients of
+\(S_a\), for the listed \(a\), are \(1\) and \(C_2\).
+Consequently the residual index is indeed at most two
+and both supported alternating groups are present in
+the orbit projection.
+
+### A large wreath projection cannot be created by merging orbits
+
+Let \(D\ge H\), and suppose a natural orbit \(X\) of
+\(D\) of size at least nine has an imprimitive wreath
+projection. The preceding classification gives two
+blocks of equal size \(a\) with even partition index.
+If \(H\) fixes both blocks, impose invariance of \(X\)
+and of the two individual blocks in \(S_m\). The
+stabilizer contains an odd transposition, so its
+index divides \([A_m:H]\), but that index is a
+multiple of \(2I(a,2)\) and is divisible by four.
+Thus \(H\) must exchange the blocks.
+
+If \(X\) contains two or more natural \(H\)-orbits,
+each of them meets both blocks because \(H\) exchanges
+the blocks and preserves the original orbits. The
+base intersection of the projection of \(H\) to \(X\)
+therefore has an intransitive projection on each block.
+The two projections have the same index \(j>1\), again
+by block exchange, so \(j^2\) divides the index of the
+projection of \(H\) inside \(W\). The latter index
+has no squared prime divisor: its product with the
+even partition index divides \([S_m:H]\), whose odd
+part is squarefree and whose \(2\)-valuation is at
+most two. This contradiction shows that \(X\) was
+already a single natural orbit of \(H\).
+
+### The mixed alternating count also works above degree eight
+
+Call the natural orbits of size at least nine large, and
+let \(C\) be the small complement. Start with the symmetric
+stabilizer of the large orbits separately and \(C\)
+setwise. If \(H\) has an exceptional wreath projection,
+impose its two-block system as well, and let \(B\) denote
+the subgroup that fixes those two blocks individually.
+With no exceptional wreath projection, let \(B\) simply
+be the stabilizer with no extra conditions. Write \(H_0=H
+\cap B\) and let \(N\) be the product of the alternating
+groups of the large orbits, replacing the exceptional
+orbit by its two separate block factors if necessary.
+
+Then \(N\le H_0\). In fact on each separate large
+coordinate the projection of \(H_0\) contains the
+alternating group: for the wreath blocks this is the
+base-projection calculation, and elsewhere restricting
+to \(H_0\) costs at most an index two and cannot remove
+a perfect alternating subgroup. Intersect the projected
+group on the large coordinates with \(N\). This is
+subdirect, since its commutator projections contain the
+alternating factors. The diagonal obstruction is excluded
+by \(3^2\), as \([S_m:H_0]\) has squarefree odd part.
+To lift back to \(H_0\), its intersection with the
+normal subgroup \(N\times S_C\) of \(B\) projects onto
+\(N\). A nontrivial common quotient with its projection
+on \(C\) would have order divisible by \(3^2\), since it
+is a nontrivial quotient of the product of the simple
+alternating factors. That order divides the index of
+this intersection in \(N\times S_C\), hence divides
+\([B:H_0]\) by normality. This is impossible.
+
+If there is no exceptional orbit, the preceding mixed
+alternating reduction works with this lower cutoff.
+In any overgroup the large components have full
+alternating factors, since a wreath projection can
+only occur on an original wreath orbit. The quotient
+after removing those factors and preserving the large
+components is \(C_2^{u-1}\times S_R\), where \(u\)
+counts the components and \(R\subseteq C\) is the
+unassigned union. There is at most one sign defect,
+just as before.
+
+If there is an exceptional orbit, let \(D_0\) denote
+the original orbit stabilizer with the wreath system
+imposed, before intersecting with \(A_m\). The quotient
+of \(D_0\cap A_m\) by \(N\) maps onto \(S_C\): an odd
+permutation on \(C\) can be balanced inside a large
+orbit or a wreath block. The kernel \(E_0\) is a
+2-group consisting of large sign coordinates and,
+on the exceptional orbit, the possible block exchange.
+The image of \(H\) contains \(E_0\), because the
+partition index \(I(a,2)\) is even and the index of
+\(H\) in \(D_0\cap A_m\) is therefore odd. It follows
+that \([A_m:H]=M_* I(a,2)b\), where \(M_*\) is the
+multinomial of the original large sizes and \(|C|\)
+and \(b=[S_C:P_C]\).
+
+For each coarsening and assignment of small orbits,
+there is one interval \([P_R,S_R]\), or two if the
+wreath orbit stays unmerged and may either retain its
+partition or gain its full alternating factor.
+Indeed, in each choice the supported alternating
+factors are present by the independence argument.
+The kernel of projection onto \(S_R\) in the resulting
+quotient is generated by the pure large signs and,
+if the wreath partition is retained, the wreath
+block exchange with the required sign balance.
+These are images of \(E_0\): choose their representatives
+fixing \(C\), put each new sign on an original large
+orbit in the corresponding component, and use the
+original wreath orbit for its exchange. Thus there
+is no additional sign defect. The optional second
+interval is paid for by \(\tau(I(a,2))\ge2\).
+
+The weighted symmetric prime-budget argument now
+applies without change: it uses the same configurations,
+the same omitted-small-orbit factors in \(b\), and only
+assumes the original large sizes are at least nine.
+The sign or wreath multiplier is paid from the
+corresponding factor of \([A_m:H]\). The two residual
+index-six exceptions are already included in the
+weighted bounds. This proves the cyclic comparison
+for alternating intervals with any natural orbit of
+size at least nine. If no small orbits are present,
+the same count uses just the Bell-number bound on the
+large sizes; the sign or wreath multiplier supplies
+the possible factor of two.
+
+### The remaining alternating intervals
+
+With all natural orbits of size at most eight, the same
+integer check starts at degree nine. Besides the five
+symmetric rows from degree eleven onward, it gives just
+the sizes \(6,4\) in degree ten, with multinomial \(210\).
+There are no such partitions in degree nine. In the new
+degree-ten row the index within the orbit stabilizer is
+one, since no prime of that stabilizer remains available.
+The only transitive squarefree-index subgroup of \(A_{10}\)
+is \(A_{10}\), by the primitive and imprimitive
+classifications above. The interval therefore has two
+elements.
+
+For each of the four two-orbit rows in degrees eleven
+and fourteen, repeat the symmetric count using the
+individual orbit stabilizer intersected with \(A_m\).
+The residual index divides the same product of available
+primes, and a transitive overgroup can only be \(A_m\).
+Thus the same cyclic bound applies. For the sizes
+\(6,4,1\), the subgroup is the full even orbit stabilizer.
+The \(6,4\) merge gives \(A_{10}\) fixing the point.
+For \(6,1\) the projection in \(S_7\) contains the
+point stabilizer \(S_6\), since its sign can be balanced
+on the untouched orbit of size four. Transitivity then
+forces \(S_7\); the projection kernel already contains
+\(A_4\) and must equal it by parity. Likewise for \(4,1\)
+the projection is \(S_5\) and the kernel is \(A_6\).
+Hence these two merges give the full even stabilizers
+of their coarsenings. The top merge gives \(A_{11}\).
+There are five overgroups in total, covered by the cyclic
+count for the index \(2310\).
+
+Together with the exact small alternating checks and
+the mixed-orbit argument, this settles the cyclic
+comparison for every squarefree-index interval in
+an alternating group. A general squarefree comparison
+for other simple families, and the original question
+at unrestricted mixed indices, remain open.

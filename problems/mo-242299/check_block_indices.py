@@ -101,7 +101,7 @@ def check_remaining_symmetric_partitions():
     primes = [p for p in range(2, 32)
               if all(p % divisor for divisor in range(2, isqrt(p) + 1))]
     actual = []
-    for degree in range(11, 32):
+    for degree in range(9, 32):
         for sizes in small_orbit_partitions(degree, 8):
             exponent = [
                 factorial_valuation(degree, p)
@@ -114,6 +114,7 @@ def check_remaining_symmetric_partitions():
                               if value == 0 and p <= max(sizes))
             actual.append((sizes, available))
     expected = [
+        ((6, 4), ()),
         ((8, 3), (2, 7)),
         ((7, 4), (7,)),
         ((6, 5), (5,)),
