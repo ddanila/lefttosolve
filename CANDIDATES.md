@@ -1716,6 +1716,38 @@ restriction on the possible dense patterns, including
 patterns realized over the rationals, where the pointwise
 transcendence-degree bound alone gives no information.
 
+### The reconstruction gives a full-rank incidence subsystem
+
+The determining-set result also has an infinitesimal form.
+Keep two affine coordinate variables for every retained
+point and fix the sampled core coordinates. A collinearity
+equation is the determinant of the three homogeneous
+coordinate vectors. With two fixed and distinct points
+it is a linear equation for the coordinates of the third.
+
+Order the unsampled points in three stages:
+
+1. Recover outside points whose two witness secants have
+   all endpoints sampled, using their two witness incidences.
+2. Recover the remaining outside points, using one
+   collinearity equation from each of the two identified
+   clean lines. The two other points on each line were
+   recovered at the first stage.
+3. Recover each unsampled core label using its two chosen
+   secants through the sampled partners and the recovered
+   outside points.
+
+In this order each pair of equations depends only on the
+point being recovered and earlier coordinates. Its two
+rows in the two coordinates of that point are the normals
+to two distinct lines meeting at the point, hence linearly
+independent. The square Jacobian in the unsampled
+coordinates is block lower triangular with invertible
+two-by-two diagonal blocks. Thus no nonzero infinitesimal
+motion of the retained configuration fixes the sample.
+This certificate uses only original collinearities,
+without introducing variables for any reconstructed lines.
+
 ### A matching of witnessing secants retains a constant fraction
 
 After discarding the O(b³) lines with repeated core labels,
