@@ -22194,3 +22194,48 @@ derived length \(d\) is possible exactly when
 \(k=3\) and \(r=36\), so \(B_0\) has dimension
 at most \(3924\) before the norm relations.
 The nonsplit test itself has yet to be computed.
+
+### Schreier reduction makes the nonsplit test computational
+
+The universal off-diagonal problem can be evaluated
+without enumerating the universal lift group. Let
+\(C=R\otimes R^{\mathrm{op}}\) and use the square-zero
+bimodule \(C^k\) in a triangular algebra with both
+diagonal entries in \(R\). Lift \(g_i\) with normalized
+off-diagonal coefficient \(e_i\), the \(i\)-th basis
+generator of the free bimodule. A normalized pair
+\((g,t)\) denotes the block with off-diagonal \(tg\),
+so multiplication is
+\[
+  (g,t)(h,u)=(gh,t+gug^{-1}).
+\]
+Any system of lifted block generators is an image
+of this system by assigning their normalized maps
+to the \(e_i\). The free presentation of the previous
+argument can therefore be replaced by this concrete
+triangular algebra.
+
+Choose one lift \(t_g\) per base element by a
+breadth-first traversal of its Cayley graph.
+The additive kernel before imposing norms is the
+span \(K\) of the Schreier defects
+\(t_g+ge_i g^{-1}+t_{gg_i}\) of its directed edges.
+The whole off-diagonal fibre over \(g\) is
+\(t_g+K\). For each conjugacy class representative
+\(g\) impose the cubic block equation on \(t_g\)
+and homogeneously on a basis of \(K\); then close
+the relations under the bimodule actions of \(R\).
+The fibre condition is linear in its off-diagonal
+input, and conjugating a lifted element transports
+its cubic norm to the conjugate fibre. Thus these
+constraints enforce the norms on every lift.
+
+For the order-8192 base, the Schreier span before
+imposing norms has dimension \(751\) in the
+\(3888\)-dimensional free bimodule, and there are
+\(188\) base conjugacy classes. The cubic relations
+generate a submodule of rank \(2565\). Modulo it
+the Schreier kernel has rank \(29\) and the ambient
+triangular algebra has dimension \(36+3888-2565=1359\).
+This gives a universal cubic lift group of order
+\(8192\cdot 2^{29}\) without listing its elements.
