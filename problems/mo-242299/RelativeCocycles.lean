@@ -1763,6 +1763,22 @@ theorem split_scalar_marked_weighted_interval_sum {E G : Type*} [Group E] [Group
   exact Finset.sum_congr rfl fun J _ =>
     scalar_quotient_marked_weight_eq S H J.val J.property hH hs w
 
+private theorem semidirect_quotientConjAction {N Q : Type*} [CommGroup N] [Group Q]
+    (φ : Q →* MulAut N) :
+    quotientConjAction (SemidirectProduct.toGroupExtension φ) = φ := by
+  let R := SemidirectProduct.toGroupExtension φ
+  let s := SemidirectProduct.inr_splitting φ
+  ext q n
+  change quotientConjAction R q n = φ q n
+  have h := quotientConjAction_apply R (s q)
+  rw [s.rightHom_splitting] at h
+  apply R.inl_injective
+  rw [h, R.inl_conjAct_comm]
+  change SemidirectProduct.inr q * SemidirectProduct.inl n * (SemidirectProduct.inr q)⁻¹ =
+    SemidirectProduct.inl (φ q n)
+  rw [← map_inv]
+  exact (SemidirectProduct.inl_aut q n).symm
+
 open Classical in
 /-- A marked comparison for the transformed rank weight lifts through a
 possibly nonsplit prime cyclic extension. -/
@@ -1800,17 +1816,7 @@ theorem lift_marked_scalar_rank_weight {E G Q : Type} [Group E] [Group G] [Group
   let Δ := Multiplicative (ZMod p) ⋊[φ] Q
   let R := SemidirectProduct.toGroupExtension φ
   let s := SemidirectProduct.inr_splitting φ
-  have ha : quotientConjAction R = φ := by
-    ext q n
-    change quotientConjAction R q n = φ q n
-    have h := quotientConjAction_apply R (s q)
-    rw [s.rightHom_splitting] at h
-    apply R.inl_injective
-    rw [h, R.inl_conjAct_comm]
-    change SemidirectProduct.inr q * SemidirectProduct.inl n * (SemidirectProduct.inr q)⁻¹ =
-      SemidirectProduct.inl (φ q n)
-    rw [← map_inv]
-    exact (SemidirectProduct.inl_aut q n).symm
+  have ha := semidirect_quotientConjAction φ
   have hlin : linearizeZModAction p (quotientConjAction R) = τ := by
     rw [ha]
     ext q x
@@ -1846,5 +1852,151 @@ theorem lift_marked_scalar_rank_weight {E G Q : Type} [Group E] [Group G] [Group
     rw [hsize, Nat.card_congr SemidirectProduct.equivProd, Nat.card_prod, hq, mul_comm]
   · exact ((arbitrary_scalar_marked_weighted_interval_le S B hd hH hs hc w).trans weight_le).trans_eq
       hcount.symm
+
+/-- The quotient acts trivially exactly when the kernel is central. -/
+theorem quotientConjAction_eq_one_iff_central {N E G : Type*}
+    [CommGroup N] [Group E] [Group G] (S : GroupExtension N E G) :
+    quotientConjAction S = 1 ↔ S.rightHom.ker ≤ Subgroup.center E := by
+  rw [← S.range_inl_eq_ker_rightHom]
+  constructor
+  · intro h x hx
+    obtain ⟨n, rfl⟩ := hx
+    apply Subgroup.mem_center_iff.mpr
+    intro g
+    have hg : S.conjAct g = 1 := by rw [← quotientConjAction_apply, h]; rfl
+    have he := S.inl_conjAct_comm (e := g) (n := n)
+    rw [hg, MulAut.one_apply] at he
+    calc
+      g * S.inl n = (g * S.inl n * g⁻¹) * g := by simp [mul_assoc]
+      _ = S.inl n * g := congrArg (· * g) he.symm
+  · intro h
+    ext q n
+    obtain ⟨g, rfl⟩ := S.rightHom_surjective q
+    change quotientConjAction S (S.rightHom g) n = n
+    apply S.inl_injective
+    rw [quotientConjAction_apply, S.inl_conjAct_comm]
+    have hg := Subgroup.mem_center_iff.mp (h ⟨n, rfl⟩) g
+    rw [hg, mul_inv_cancel_right]
+
+open Classical in
+/-- Central and bottom-nontrivial scalar actions both admit the same
+product comparison for arbitrary nonnegative rank weights. -/
+theorem lift_scalar_rank_weight_product {E G Q : Type} [Group E] [Group G] [Group Q]
+    [Finite E] [Finite G] [Finite Q] {p : ℕ} [Fact p.Prime]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G) (B : Subgroup E)
+    [Fintype {K : Subgroup E // B ≤ K}]
+    [Fintype {J : Subgroup G // B.map S.rightHom ≤ J}]
+    [Fintype (Subgroup Q)]
+    (hd : Disjoint B S.rightHom.ker)
+    (htriv : quotientConjAction S = 1 ∨ ∃ b ∈ B.map S.rightHom, quotientConjAction S b ≠ 1)
+    (hc : ¬ p ∣ (B.map S.rightHom).index) (hq : Nat.card Q = (B.map S.rightHom).index)
+    (w : ℕ → ℕ)
+    (weight_le :
+      (∑ J : {J : Subgroup G // B.map S.rightHom ≤ J},
+        (w (p * (B.map S.rightHom).relIndex J.val) + w ((B.map S.rightHom).relIndex J.val))) ≤
+      ∑ J : Subgroup Q, (w (p * Nat.card J) + w (Nat.card J))) :
+    ∃ _ : Fintype (Subgroup (Multiplicative (ZMod p) × Q)),
+      Nat.card (Multiplicative (ZMod p) × Q) = B.index ∧
+        (∑ K : {K : Subgroup E // B ≤ K}, w (B.relIndex K.val)) ≤
+          ∑ K : Subgroup (Multiplicative (ZMod p) × Q), w (Nat.card K) := by
+  classical
+  let H := B.map S.rightHom
+  have hi (J : Subgroup G) (hJ : H ≤ J) : (H.relIndex J : ZMod p) ≠ 0 := by
+    intro he
+    exact hc (((CharP.cast_eq_zero_iff (ZMod p) p _).mp he).trans
+      (Subgroup.relIndex_dvd_index_of_le hJ))
+  have hupper := arbitrary_scalar_weighted_interval_le S B hd hi w
+  have hoff (J : Subgroup G) : ¬ ((∀ b ∈ H, quotientConjAction S b = 1) ∧
+      (∃ j ∈ J, quotientConjAction S j ≠ 1)) := by
+    rintro ⟨hb, j, _, hj⟩
+    rcases htriv with ht | ⟨b, hbH, hbne⟩
+    · exact hj (by rw [ht]; rfl)
+    · exact hbne (hb b hbH)
+  have hupper' := hupper.trans_eq
+    (Finset.sum_congr rfl fun J _ => by rw [if_neg (hoff J.val), one_mul])
+  let φ : Q →* MulAut (Multiplicative (ZMod p)) := 1
+  let Δ := Multiplicative (ZMod p) ⋊[φ] Q
+  let R := SemidirectProduct.toGroupExtension φ
+  let s := SemidirectProduct.inr_splitting φ
+  let eqProd : Δ ≃* Multiplicative (ZMod p) × Q := SemidirectProduct.mulEquivProd
+  let : Finite Δ := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let : Fintype (Subgroup Δ) := Fintype.ofFinite _
+  let : Fintype {K : Subgroup Δ // (⊥ : Subgroup Δ) ≤ K} := Fintype.ofFinite _
+  let : Fintype {J : Subgroup Q // (⊥ : Subgroup Δ).map R.rightHom ≤ J} := Fintype.ofFinite _
+  let : Fintype (Subgroup (Multiplicative (ZMod p) × Q)) := Fintype.ofFinite _
+  have hiQ (J : Subgroup Q) (_ : (⊥ : Subgroup Δ).map R.rightHom ≤ J) :
+      (((⊥ : Subgroup Δ).map R.rightHom).relIndex J : ZMod p) ≠ 0 := by
+    rw [Subgroup.map_bot]
+    intro he
+    apply hc
+    rw [← hq, ← Subgroup.index_bot]
+    exact ((CharP.cast_eq_zero_iff (ZMod p) p _).mp he).trans
+      (Subgroup.relIndex_dvd_index_of_le bot_le)
+  have hex := split_scalar_weighted_interval_sum R (⊥ : Subgroup Δ) disjoint_bot_left s
+    (fun b hb => by rw [Subgroup.mem_bot.mp hb, map_one]; exact map_one s) hiQ w
+  have ha : quotientConjAction R = 1 := semidirect_quotientConjAction φ
+  simp only [ha, MonoidHom.one_apply, ne_self_iff_false, and_false, exists_false,
+    if_false, one_mul] at hex
+  let eΔ : Subgroup Δ ≃ {K : Subgroup Δ // (⊥ : Subgroup Δ) ≤ K} :=
+    (Equiv.subtypeUnivEquiv fun _ => bot_le).symm
+  let eQ : Subgroup Q ≃ {J : Subgroup Q // (⊥ : Subgroup Δ).map R.rightHom ≤ J} :=
+    (Equiv.subtypeUnivEquiv fun _ => by rw [Subgroup.map_bot]; exact bot_le).symm
+  rw [← Equiv.sum_comp eΔ, ← Equiv.sum_comp eQ] at hex
+  have eΔ_val (K : Subgroup Δ) : (eΔ K).val = K := rfl
+  have eQ_val (J : Subgroup Q) : (eQ J).val = J := rfl
+  have hcount :
+      (∑ K : Subgroup Δ, w (Nat.card K)) =
+        ∑ J : Subgroup Q, (w (p * Nat.card J) + w (Nat.card J)) := by
+    simpa only [Function.comp_apply, eΔ_val, eQ_val, Subgroup.map_bot,
+      Subgroup.relIndex_bot_left] using hex
+  let e := eqProd.mapSubgroup.toEquiv
+  have he (K : Subgroup Δ) : Nat.card (e K) = Nat.card K := by
+    change Nat.card (K.map eqProd.toMonoidHom) = Nat.card K
+    exact Nat.card_congr (K.equivMapOfInjective eqProd.toMonoidHom eqProd.injective).symm
+  have hprod :
+      (∑ K : Subgroup Δ, w (Nat.card K)) =
+        ∑ K : Subgroup (Multiplicative (ZMod p) × Q), w (Nat.card K) := by
+    simpa only [Function.comp_apply, he] using
+      (Equiv.sum_comp e fun K => w (Nat.card K))
+  refine ⟨inferInstance, ?_, ((hupper'.trans weight_le).trans_eq hcount.symm).trans_eq hprod⟩
+  rw [extension_disjoint_bottom_index S B hd, Nat.card_prod, hq, mul_comm]
+
+/-- A prime character of order different from the kernel order descends to
+the quotient and remains surjective and trivial on the image of the bottom. -/
+theorem prime_character_descends {N E G : Type*} [Group N] [Group E] [Group G]
+    (S : GroupExtension N E G) (B : Subgroup E) {p s : ℕ} (hp : p.Prime) (hs : s.Prime)
+    (hN : Nat.card N = p) (hsp : s ≠ p)
+    (χ : E →* Multiplicative (ZMod s)) (hχ : Function.Surjective χ)
+    (hB : ∀ b ∈ B, χ b = 1) :
+    ∃ ψ : G →* Multiplicative (ZMod s), Function.Surjective ψ ∧
+      (∀ b ∈ B.map S.rightHom, ψ b = 1) ∧ ψ.comp S.rightHom = χ := by
+  let : NeZero s := ⟨hs.ne_zero⟩
+  have hk : S.rightHom.ker ≤ χ.ker := by
+    intro x hx
+    rw [← S.range_inl_eq_ker_rightHom] at hx
+    obtain ⟨n, rfl⟩ := hx
+    apply MonoidHom.mem_ker.mpr
+    apply orderOf_eq_one_iff.mp
+    have hdiv := (orderOf_map_dvd (χ.comp S.inl) n).trans (orderOf_dvd_natCard n)
+    rw [hN] at hdiv
+    have hcard : Nat.card (Multiplicative (ZMod s)) = s :=
+      (Nat.card_eq_fintype_card (α := ZMod s)).trans (ZMod.card s)
+    have hdiv' := orderOf_dvd_natCard (χ (S.inl n))
+    rw [hcard] at hdiv'
+    rcases (Nat.dvd_prime hs).mp hdiv' with h | h
+    · exact h
+    · change orderOf (χ (S.inl n)) ∣ p at hdiv
+      rw [h] at hdiv
+      rcases (Nat.dvd_prime hp).mp hdiv with h | h
+      · exact (hs.ne_one h).elim
+      · exact (hsp h).elim
+  let ψ := S.rightHom.liftOfSurjective S.rightHom_surjective ⟨χ, hk⟩
+  have hψ (x : E) : ψ (S.rightHom x) = χ x := by simp [ψ]
+  refine ⟨ψ, ?_, ?_, MonoidHom.ext hψ⟩
+  · intro y
+    obtain ⟨x, rfl⟩ := hχ y
+    exact ⟨S.rightHom x, hψ x⟩
+  · rintro b ⟨x, hx, rfl⟩
+    exact (hψ x).trans (hB x hx)
 
 end LeftToSolve.MO242299
