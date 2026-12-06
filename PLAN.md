@@ -368,5 +368,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, apply the uniform derived-length bound for full quartic operator actions with weak power-image congruence (or dual order lowering) to powerful group sections. Use the finite certificate for bounded derived length of the operator action to test which powerful group sections detect the derived terms. The passage from near-full quartic fibres to full actions remains open.
+- Offline action: For MO 428515, apply the uniform derived-length bound for full quartic operator actions with weak power-image congruence (or dual order lowering) to powerful group sections. Test which powerful sections are generated or separated by bounded-rank invariant abelian subgroups, where the new fibre gap applies. For other sections, test how the full-action bound can help detect derived terms.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
