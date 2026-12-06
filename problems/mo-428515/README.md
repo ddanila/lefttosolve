@@ -21297,8 +21297,7 @@ remain, giving
 On right multiplication by \(h^{-1}x\), the first
 term vanishes and the second becomes \(u h u h u\).
 
-There is also a mixed version for commuting choices
-of \(h\). For any \(h\), the norm identity gives
+For any \(h\), the norm identity also gives
 \(h^{-1}=1+h+h^2\), and applying the sandwich identity
 to \(h^{-1}\), \(h\), and \(h^2\) gives
 \[
@@ -21311,3 +21310,33 @@ product of the displacements of \(g^2\) and its
 \(h\)-conjugate to an expression involving \(h^2\).
 It does not establish that the normal closure of a
 square is abelian.
+
+### A rank-one square has elementary abelian normal closure
+
+Let \(u=g^2-1\) have rank one in a faithful cubic action
+and put \(W=\operatorname{im}u\). For any \(h\) in the group,
+the endomorphism \(u h|_W\) has square zero by the sandwich
+identity \(u h u h u=0\) and surjectivity of \(u\) onto \(W\).
+On a one-dimensional space this implies \(u h|_W=0\).
+Equivalently \(u h u=0\) for every \(h\).
+
+It follows that any product of two conjugates of \(u\)
+vanishes: after removing the outer conjugating factors,
+the product is one of the sandwiches \(u h u\). The
+span of these conjugates is a square-zero algebra, and
+its additive group is identified with a subgroup of
+the acting linear group by \(v\mapsto 1+v\).
+Consequently the normal closure of \(g^2=1+u\) is
+elementary abelian. More explicitly, on the span of
+the translates of \(W\), all these displacements
+vanish, and they take the whole space into that span.
+
+When \(\operatorname{rank}u>1\), the same compression
+\(u h|_W\) still has square zero and hence rank at most
+\(\lfloor \dim W/2\rfloor\). In particular
+\(\operatorname{rank}(u h u)\le
+\lfloor \operatorname{rank}(u)/2\rfloor\) for every \(h\).
+This gives a rank decrease for pairwise products
+of conjugate square displacements, but a further
+argument would be needed to iterate it through
+arbitrary products.
