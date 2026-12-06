@@ -4482,6 +4482,11 @@ private theorem cast_modularPower (m x k : ℕ) :
     (modularPower m x k : ZMod m) = (x : ZMod m) ^ k :=
   cast_modularPowerAux m x k (k + 1) (Nat.lt_succ_self k)
 
+/-- The binary modular evaluator agrees with exponentiation in ZMod. -/
+theorem modularPower_cast (m x k : ℕ) :
+    (modularPower m x k : ZMod m) = (x : ZMod m) ^ k :=
+  cast_modularPower m x k
+
 theorem scaled_moment_eq_of_modular_sum (p a b k x : ℕ)
     (h : (∑ i ∈ range p, modularPower (p ^ b) i k) % p ^ b = x) :
     let R := ZMod (p ^ (a + b))
