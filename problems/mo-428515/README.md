@@ -13867,6 +13867,31 @@ trivially on $2B$. The majority representative
 still comes from the original coset, so both
 conditions use the same passing set.
 
+### Bounded action commutators give a usable layer depth
+
+Let $G$ be the image of $P$ on $A$, and let $J$
+normalize $G$ with $J^4=I$. Suppose the displacements
+of $G$ belong to $J_2$ or all belong to $I_2$.
+Assume the derived subgroup $G'$ has exponent
+dividing $2^c$ and each commutator $[J^2,T]$ for
+$T\in G$ has order dividing $2^b$. The order
+equality for displacements shows that $G'$
+acts trivially on $2^cA$. Each $[J^2,T]$ lies in
+$G$ by normalization, so it acts trivially on
+$2^bA$ by the same equality.
+
+Set $v=\max(0,b,c-1)$ and $B=2^vA$.
+Then $J^2$ centralizes the action on $B$, and
+the image on $2B$ is abelian. The displacements
+retain their $J_2$ or $I_2$ property on $B$.
+The preceding majority argument therefore gives
+$s^{m2^{v+3}}\in K$ in the order-lowering case,
+or $s^{m2^{v+3+W}}\in K$ in the image-containment
+case, with $W$ the chain weight on $B$.
+This trades exact commutation on $A$ for bounds
+on the relevant action commutators, without a
+bound on the exponent of $G$ itself.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
