@@ -14043,3 +14043,72 @@ GAP verified the decreasing-weight branch for an irreducible
 bottom. The central model bounded 50 by 64 at index 280,
 and 12 by 20 at index 140 when the bottom meets the layer in
 a line.
+
+### Composite cyclic images on irreducible layers
+
+Suppose \(V\) is irreducible for the cyclic action image
+\(C_d\). Identify \(V\) with the additive group of a finite
+field of characteristic \(r\), with the action given by
+multiplication. For every nontrivial subgroup of the
+image, the quotients by invariant subspaces have zero
+fixed space. If the subgroup has order \(e\), its
+invariant subspaces are exactly the linear subspaces over
+the subfield of cardinality \(r^{\operatorname{ord}_e(r)}\).
+
+In characteristic two a central layer always suffices for
+this irreducible cyclic action. Assume the quotient index
+is squarefree, and if it is even assume it has the global
+2-character trivial on \(Y\) used above. When \(Y\) acts
+nontrivially, the relative fibers have size one by the
+normal-kernel bound \(\lvert(V/D)^Y\rvert\). The same
+bound follows from coprime averaging if the index is odd.
+When \(Y\) acts trivially and \(J\) has nontrivial action,
+a fixed invariant intersection \(D\) contributes at most
+\(\lvert V/D\rvert\), again by that bound. Index this many
+choices by the additive cosets of \(D\). The zero coset
+goes to \(D\), and a nonzero coset \(x+D\) goes to
+\(D+\mathbb F_2x\). Every image contains the bottom
+intersection \(L\). The images of zero cosets are subfield
+subspaces. The others have binary dimension congruent to
+one modulo the subfield degree \(f\), where \(f>1\).
+In an image \(W\) of the second kind, \(D\) is the
+unique subfield subspace of codimension one over
+\(\mathbb F_2\): any two such subspaces would have
+intersection of binary codimension at most two in \(W\),
+whereas the dimensions of both and of their intersection
+are multiples of \(f\). Once \(D\) is recovered, \(W/D\)
+has exactly one nonzero element, which recovers the coset.
+Thus the active total is bounded by the number of binary
+subspaces of \(V/L\).
+
+For inactive \(J\) the relative count per intersection is
+one if \([J:Y]\) is odd, and \(\lvert V/D\rvert\) if it is
+even. The central comparison realizes exactly these two
+inactive weights, with the global character detecting the
+even index. They form an inclusion-monotone upper weight
+for the whole interval. This also establishes the
+comparison in odd quotient index without any character
+other than those already used for the squarefree theorem.
+For example, the characteristic-two layer \(\mathbb F_{16}\)
+with image \(C_{15}\) has 67 inactive contributions at
+\(L=0\). Its exact coprime active counts for image orders
+3, 5 and 15 are 37, 17 and 17 by the subfield Gaussian
+counts.
+
+In any characteristic, suppose the quotient index is
+coprime to \(r\), \(Y\) acts trivially and \(L=0\).
+Let \(a\) be the inactive total, and call a prime of \(d\)
+eligible if its prime-order restriction has total greater
+than \(a\). For any nontrivial acting subgroup its total
+is bounded by that of each of its prime-order restrictions:
+invariance under the larger subgroup is more restrictive,
+and the fixed-free complement count at every retained
+intersection is identical. If the eligible primes all
+have the same subfield degree \(f\), their product divides
+\(r^f-1\). Retain only their characters and realize their
+combined image by scalar multiplication on \(V\) over
+\(\mathbb F_{r^f}\). Every nontrivial detection then has
+the same active weight, greater than \(a\). A subgroup
+detecting no eligible prime has original weight at most
+\(a\), so the new monotone weight dominates throughout.
+If there are no eligible primes, take the central layer.
