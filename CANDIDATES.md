@@ -13160,3 +13160,115 @@ squarefree subgroups. The remaining
 calculation must still handle proper
 refinements inside those maximal
 subgroups and their extension fibers.
+
+### The sporadic intervals and the squarefree conclusion
+
+The [exact interval verifier](problems/mo-242299/check_sporadic_squarefree_intervals.g)
+starts with each surviving sporadic group
+and descends through maximal-subgroup
+classes, discarding a branch as soon
+as the index in the original group
+is nonsquarefree. It identifies
+repeated classes by conjugacy in
+the original permutation group.
+This is exhaustive since every
+proper subgroup lies in a chain
+of maximal inclusions, and the
+index at each earlier step divides
+the final index. The resulting
+class counts for \(M_{11},M_{12},
+M_{22},M_{23},M_{24},J_1\) are
+10, 2, 15, 39, 20 and 13.
+
+For a fixed bottom subgroup \(L\)
+in the simple group \(T\), the
+verifier enumerates all actual
+proper intersections \(D\) in
+\([L,T]\), including \(L\).
+For each one it computes the
+normalizer quotient
+\(A=N_T(D)/D\).
+The affine-order criterion gives
+a fiber of size at most one
+whenever the primes dividing
+\(|A||\operatorname{Aut}(A)|\)
+all divide \([T:L]\).
+Otherwise one may use the
+upper bound \(|A|\) even for a
+nonabelian kernel. Indeed \(|A|\)
+divides the squarefree
+\([T:L]\), so \(A\) is solvable.
+Take its last nontrivial
+derived subgroup, an abelian
+characteristic subgroup \(B\).
+The relative complements
+project to relative complements
+modulo \(B\). For a prescribed
+one in that quotient, the lifts
+are relative complements for
+the abelian kernel \(B\) and
+the same quotient pair
+\(J_0\le J\). Their number is
+at most \(|B|\) by the
+averaging argument, since
+\([J:J_0]\) is coprime to
+\(|A|\). Induction on the
+kernel order gives at
+most \(|A/B|\) projected
+complements and hence at
+most \(|A|\) total.
+[Squarefree-order groups are solvable](https://www.uaemath.com/uploaded/123682/1309527404.pdf#page=48)
+
+The sum of these bounds,
+plus one for the full
+intersection \(T\), is a
+uniform bound per quotient
+overgroup. The cyclic
+group of order \([T:L]\)
+has at least this many
+subgroups in every case
+except index 21945 in
+\(J_1\). There the bound
+is 40, and
+\((C_7\rtimes C_3)\times C_{5\cdot11\cdot19}\)
+has 80 subgroups already
+among the product
+subgroups: there are
+ten subgroups in the
+nontrivial group of
+order 21 and eight in
+the cyclic factor.
+All primes used in
+these factors are
+unmarked, so multiplying
+the smaller quotient
+comparison by the
+chosen group preserves
+the marked weights.
+This clears the
+remaining sporadic
+cases for simple
+ambient groups and
+active minimal-normal
+factors alike.
+
+Together with the
+minimal-normal reduction
+and the alternating,
+Lie-type and solvable
+comparisons, this gives
+the squarefree-index
+weighted comparison on
+paper. In particular
+the constant weight
+gives the original
+interval inequality
+at every squarefree
+index. The proof uses
+classification and finite
+subgroup computations.
+The arbitrary-index
+question and a
+checker-accepted Lean
+formalization are
+still open.
