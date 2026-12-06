@@ -13931,6 +13931,41 @@ factor is $2^{c+3}$ in the order-lowering case and
 $2^{c+3+W}$ in the image-containment case, where $W$
 is the chain weight on $B$ if $B$ is nontrivial.
 
+### The majority margin gives a lift in every action class
+
+The class-two restriction can be dropped, at the cost
+of a larger exponent bound. Let an automorphism
+$\theta$ of any finite 2-group $Q$ invert a fraction
+$\delta>1/2$. For each $x\in Q$, a fraction at least
+$2\delta-1$ of $y$ have both $y$ and $xy$ inverted.
+For every such $y$, the equality
+$\theta(x)y^{-1}=y^{-1}x^{-1}$ gives
+$\theta(x)=y^{-1}x^{-1}y$. The set of solutions
+to the latter equation is one coset of the
+centralizer of $x$. Thus each conjugacy class
+has size at most $1/(2\delta-1)$.
+
+Put $c=\lfloor\log_2(1/(2\delta-1))\rfloor$.
+Vaughan-Lee's bound for a finite 2-group with
+conjugacy classes of size at most $2^c$ gives
+$|Q'|\le 2^{c(c+1)/2}$, so the same number bounds
+the exponent of $Q'$. [Vaughan-Lee's bound, stated in Skutin's introduction](https://arxiv.org/pdf/1804.01745#page=1)
+
+As before, when $J^2$ centralizes the action on
+$A$ and the displacements belong to $I_2$ or
+$J_2$, a passing shifted element yields an
+inverted action on $2A$. Apply the conjugacy
+bound to that action image, with $\delta$ at
+least the original passing fraction. Its
+commutators act trivially on $2^{d+1}A$ for
+$d=c(c+1)/2$ by the displacement order equality.
+Thus the majority lift on $B=2^dA$ gives the
+factor $2^{d+3}$ in the order-lowering case and
+$2^{d+3+W}$ in the image-containment case, where
+$W$ is the chain weight on $B$ if $B$ is nontrivial.
+The class-two proof keeps the smaller value $d=c$
+in its setting.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
