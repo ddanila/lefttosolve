@@ -11775,3 +11775,33 @@ To escape this argument with a coupled operator,
 at least one of the two displacement maps must
 have a nonzero second iterate, or the assumptions
 on the source grades must change.
+
+### A common homogeneous shift does not need square-zero shears
+
+Suppose a coupled outer displacement F,G has the same
+nonzero grade h in both inputs, meaning that each
+raises the relevant coefficient grade by h modulo
+four. Keep the assumption that the additive quartic
+norm is full on both input modules and on the
+pairing module. In particular every grade-zero
+element in any of the three modules is killed by four.
+
+For target grades 2 and 1, the only way to have both
+source grades nonzero is h=3, with source grades
+3 and 2. Indeed h=1 gives a grade-zero second
+source and h=2 gives a grade-zero first source.
+In the remaining case G²w has grade zero, and so
+does q=b(v,Gw). For the action S of the same outer
+element on the pairing module, equivariance gives
+
+    (S−1)q = b(Fv,Gw) + b(v,G²w) + b(Fv,G²w).
+
+The left side is killed by four since q is. The
+last two terms are also killed by four since G²w
+is. Hence 4b(Fv,Gw)=0 without assuming either
+displacement is square-zero. Exchanging the
+primitive grades gives the same conclusion for
+target grades 2 and 3. A coupled homogeneous model
+with nonzero source grades must therefore have
+different shifts on its two input modules to
+produce a mixed commutator of unbounded order.
