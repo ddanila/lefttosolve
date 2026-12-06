@@ -108,3 +108,40 @@ The one exceptional prefix is a=b=c=2, with
 2≤d≤4. Here D=13+d². The even choices violate
 divisibility by two and d=3 violates divisibility
 by three. Thus D<abcd in every admissible case.
+
+## Bounded pairwise gcds imply a rank-five dimension bound
+
+Write the ordered nonunit dimensions as a≤b≤c≤d, all
+at least two. Set Δ=abcd/lcm(a,b,c,d). The total D is
+divisible by the lcm, so D/(abcd)≥1/Δ. Simplicity
+gives c≤d≤ac. Over this interval, the ratio
+
+    D/(abcd) = (d + (1+a²+b²+c²)/d)/(abc)
+
+is convex in d. At d=c its value is at most
+(4+1/c²)/(ab)≤17/(8b). At d=ac it is at most
+(1+(3+1/c²)/a²)/b≤29/(16b). Consequently
+
+    b ≤ 17Δ/8.
+
+For each prime, order its four valuations in these
+dimensions as u₁≤u₂≤u₃≤u₄. Its valuation in Δ is
+u₁+u₂+u₃, while its valuation in the product of the
+six pairwise gcds is 3u₁+2u₂+u₃. Thus Δ divides that
+product. If all pairwise gcds are at most g, then
+a≤b≤17g⁶/8. The generation bounds d_i≤a^i now give
+a finite absolute dimension bound for each fixed g.
+An unbounded family in rank five would therefore
+require unbounded shared factors.
+
+A complementary rank-four restriction comes from
+the product of a basis element with its dual. If
+g=gcd(a,b)>1 for a≤b≤c, reduction of D modulo g
+gives c²≡−1 modulo g. In either dual product for a
+or b, the coefficient of c is therefore congruent
+to c modulo g, since the unit contributes one and
+the other nonunit terms are divisible by g. This
+coefficient is positive, so c≤a²−1. More precisely,
+if r is the least positive residue of c modulo g,
+then cr≤a²−1. The same coefficient restriction
+applies after permuting the dimension roles.
