@@ -11847,3 +11847,54 @@ on each input module. A general outer action may
 have displacements with several nonzero grade
 components, so the extraction here does not settle
 the general powerful-group question.
+
+### A graded outer Lie algebra rules out mixed pairings after two displacements
+
+There is a Lie version of the mixed-channel obstruction
+that allows general inhomogeneous outer actions. Work
+over a characteristic-zero field containing i, with
+grades modulo four. Let an outer Lie algebra g act on
+the graded modules V, W and C and preserve their
+pairing b in the derivation sense. Assume the
+coefficient grading respects the actions, that
+g_0=V_0=W_0=C_0=0, and that b is graded. These zero
+conditions are necessary for the torsion-free Lie
+model with a full additive quartic norm. The claim is
+
+    b((gV)_2,(gW)_1)=b((gV)_2,(gW)_3)=0.
+
+For the first equality take homogeneous v,w and
+X∈g_h, Y∈g_k with Xv in grade 2 and Yw in grade 1.
+The only source grades are a∈{1,3} for v and
+b∈{2,3} for w, since g_0=0. Write
+
+    z=b(v,w),  p=b(Xv,w),  q=b(v,Yw),  c=b(Xv,Yw).
+
+If a=3, then q has grade zero. Apply X to q and use
+equivariance to obtain c+b(v,XYw)=0. Here XYw has
+grade 1+h=0, since h=3, so c=0. If a=1 and b=2,
+then p has grade zero. Apply Y to p to get
+c+b(YXv,w)=0. Now h=1 and k=3, so [Y,X] belongs
+to g_0 and vanishes. Also Yv has grade zero.
+Thus YXv=XYv=0, and again c=0.
+
+For a=1 and b=3, one has h=1 and k=2. Both z
+and Xw are zero by their grades. Apply X to z
+and get p=0, then apply Y to p. This again gives
+c+b(YXv,w)=0, and YXv has grade zero. Replacing
+i by its inverse proves the second equality.
+
+The spans gV and gW are invariant under g. In a
+finite-dimensional 2-adic Lie representation with
+convergent exponentials, the displacement exp(X)−1
+maps into gV or gW respectively, by the power
+series and closedness of the finite-dimensional
+subspaces. The mixed pairing therefore vanishes
+for these exponential displacements in the
+torsion-free graded model. The bracket relation
+[g_3,g_1]=0 is what eliminates the source grades
+1 and 2 even when the individual outer
+displacements are inhomogeneous. An integral
+version still needs uniform control of the
+denominators in recovering the outer Lie
+operators and of the grade-zero torsion.
