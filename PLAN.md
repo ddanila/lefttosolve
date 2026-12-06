@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 93008, test the first variation when the trapezoids move their outer edges independently. On each original side, compute the pair-only variation using the minimum of the two displacement profiles on that pair's shared interval. Compare the resulting bound with the common-boundary first variation in CANDIDATES.md.
+- Offline action: For MO 93008, model the first-order equality directions as a common triangle with three independently moving inner cut lines. Reduce the six affine cut parameters by imposing equal single and pairwise areas near the untilted triangle, then look for a second-order direction that lowers the triple area relative to the proposed bound.
 - Offline inputs: `CANDIDATES.md`
