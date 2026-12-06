@@ -9987,32 +9987,36 @@ actual subgroup with additive set B=2^(2r)A. A good
 representative of a dense coset preserves these
 operations. Use the Lie-ring conclusion of the
 direct finite BCH proof, before taking its group
-quotient: the image σ(D) contains 64B and has fourth
+quotient: the image σ(D) contains 64B and has third
 Lie derived subring zero. Hence
 
-    0 = (64B)^(4) = 2^(32r+96) A^(4),
+    0 = (64B)^(3) = 2^(16r+48) A^(3),
 
 where the superscripts on Lie subrings denote derived
 steps for b. The equality uses bilinearity at every
-bracket, with sixteen inputs in a fourth derived word.
+bracket, with eight inputs in a third derived word.
 
-Put M=32r+96. If e−h≥M, the kernel of multiplication
+Put M=16r+48. If e−h≥M, the kernel of multiplication
 by 2^M on each cyclic summand lies in 2^(e−h−M)A.
 Consequently
 
-    A^(5) ⊆ 2^(2(e−h−M))A.
+    A^(4) ⊆ 2^(2(e−h−M))A.
 
 If e≥2(h+M), the right side is zero. The integral BCH
 product descends through Lie ideals and is abelian on
 a Lie-abelian quotient. Induction therefore gives
-group derived length at most five in this case.
+group derived length at most four in this case.
 
-In the homocyclic case h=0, e≥8192 suffices for the
-inequality, using r≤√e+1. For smaller e the elementary
-commutator estimate [P_a,P_b]≤P_(a+b+2) puts the d-th
-group derived subgroup in P_(2(2^d−1)). Taking d=13
-covers every e<8192. Thus the homocyclic family has
-a uniform bound of thirteen, with five for e≥8192.
+In the homocyclic case h=0, e≥1280 suffices for the
+inequality, using r≤√e+1. A uniform bound of eight
+holds at every exponent. For e≤510 the elementary
+commutator estimate [P_a,P_b]≤P_(a+b+2) puts the eighth
+group derived subgroup in P_510=1. For e>510, the third
+derived subgroup is in P_(e−M). Three applications of
+the same estimate put the sixth derived subgroup in
+P_(8(e−M)+14). This is trivial because 7e≥8M−14:
+using M≤16√e+64, the lower bound 7e−128√e−498
+is positive at e=510 and increasing thereafter.
 For fixed h the same argument gives a finite bound by
 using the elementary estimate on the finitely many e
 below the inequality threshold. With arbitrary spread
@@ -10042,26 +10046,26 @@ K_(e_i)-coset in Pj and translate by a good representative.
 Projection to the factor then preserves or increases
 the passing density, since every passing element projects
 to a passing element and all projection fibres are equal.
-The homocyclic result gives dl(P)≤13t by extension. On
+The homocyclic result gives dl(P)≤8t by extension. On
 an individual factor the contribution can be improved
-to five for a gap of at least 8192, or to the elementary
+to four for a gap of at least 1280, or to the elementary
 commutator-depth bound for a small gap.
 
 There is also a torsion-based recurrence without a bound
-on t. With e the exponent depth, put M=32⌈√e⌉+96.
+on t. With e the exponent depth, put M=16⌈√e⌉+48.
 The deep-section Lie derived-word estimate gives
-A^(4)⊆A[2^M] whether or not the cyclic orders have bounded
-spread. It follows that P^(4) in the *derived-series*
+A^(3)⊆A[2^M] whether or not the cyclic orders have bounded
+spread. It follows that P^(3) in the *derived-series*
 notation is contained in K_M, by passing to the BCH
 quotient by that Lie ideal. A dense K_M-coset gives
 the same hypothesis on K_M, with exponent depth at
 most M. Thus the worst-case derived length F(e) in
 the finite integral BCH family satisfies
-F(e)≤4+F(M) when M<e. This recovers the doubly logarithmic
-order of growth through the torsion filtration, with four
+F(e)≤3+F(M) when M<e. This recovers the doubly logarithmic
+order of growth through the torsion filtration, with three
 derived steps per iteration. A uniform bound for
 unrestricted exponents would need a stronger restriction
-on what remains in K_M after these four steps.
+on what remains in K_M after these three steps.
 
 ### A uniform bound for all finite integral BCH presentations
 
