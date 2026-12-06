@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 245688, analyze the slice in which one ordinate is twice the other. The three distinct radicands are 1-b², 1-4b² and 1-9b². For the elliptic quotient and known torsion subgroup in CANDIDATES.md, verify whether a rank computation or a 2-descent can certify that the subgroup accounts for all rational points.
+- Offline action: For MO 245688, compare the square classes of x+L/i², x+L/j² and x+L/k² on the elliptic quotients in CANDIDATES.md. Derive which torsion coset modulo twice the group a lift must lie in, to see whether the positive-rank slopes can be narrowed without scanning rational points by height.
 - Offline inputs: `CANDIDATES.md`
