@@ -11639,3 +11639,36 @@ coefficient square is inversion, so this realizes
 the primitive bracket mechanism inside a derived
 subgroup. It does not realize the exponent-eight
 remainder there, or reach derived length four.
+
+### A restriction on the inverted cyclic extension for mixed brackets
+
+In a cyclic extension of a split bilinear group, let D
+be the operator of t on an abelian input module V,
+and assume (D−1)V⊆4V as in the powerful construction.
+Suppose the quartic coefficient inverts t and acts
+by the scalar −1 on V. Compatibility forces D²=1 on
+this module: conjugating D by the scalar leaves it
+fixed, while inverting t gives D⁻¹. Thus the
+displacements from t in V have exponent at most
+two. Indeed, writing F=D−1 gives 2F+F²=0 and
+F²V⊆4FV. It follows that 2FV⊆4FV, and finiteness
+gives 2FV=0.
+
+More generally if D^(2^a)=1 for a≥1 and FV⊆4V,
+then 2^a FV=0. The binomial expansion gives
+
+    2^a F = −Σ_(j=2)^(2^a) binom(2^a,j) F^j.
+
+Here F^jV⊆4^(j−1)FV and
+v₂(binom(2^a,j))≥a−v₂(j), by the identity relating
+it to binom(2^a−1,j−1). Every term on the right
+therefore maps into 2^(a+1)FV. Iterate as before.
+
+In particular, an inverted cyclic extension with a
+scalar minus-one action on one input cannot use its
+outer displacements to generate high-order mixed
+brackets in the first derived subgroup. The pairing
+with that input is killed by two there. This is a
+restriction on the extension mechanism, while the
+split class-two mixed examples still give unbounded
+orders before taking a derived subgroup.
