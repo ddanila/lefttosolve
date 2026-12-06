@@ -489,12 +489,13 @@ def filing_check_time(row):
     return None
 
 
-def unfiled_actions(text, pending_paths=(), site_retry=None, at=None):
+def unfiled_actions(text, pending_paths=(), site_retry=None, at=None, *, receipt_retry=None):
     """Actions for checked submissions awaiting a verified filing."""
     at = at or dt.datetime.now(dt.timezone.utc)
     actions = []
     for name, row in checked_entries(text):
         retry_at = filing_check_time(row)
+        receipt_check = 'Next check via site receipts.' in row
         for kind, directory in (('proof', 'proofs'), ('reduction', 'reductions')):
             path = Path(directory) / f'{name}.lean'
             if path.as_posix() not in pending_paths and (ROOT / path).is_file():
@@ -521,13 +522,19 @@ def unfiled_actions(text, pending_paths=(), site_retry=None, at=None):
                     if retry_at and at < retry_at:
                         label = 'FILING DEFERRED'
                         detail += f'. Next check at {retry_at:%Y-%m-%d %H:%M} UTC. Continue independent work'
+                elif (retry_at and receipt_check and receipt_retry
+                      and (receipt_retry_at := dt.datetime.fromisoformat(receipt_retry)) > max(at, retry_at)):
+                    label = 'FILING DEFERRED'
+                    detail = (f'Its {kind} is checked. Next receipt check at '
+                              f'{receipt_retry_at:%Y-%m-%d %H:%M:%S} UTC after the site receipt cooldown')
                 elif retry_at and at < retry_at:
                     label = 'FILING DEFERRED'
                     detail = (f'Its {kind} is checked. Next check at {retry_at:%Y-%m-%d %H:%M} UTC. '
                               'Continue independent work while the check is deferred')
                 elif retry_at:
                     label = 'CHECK FILING'
-                    detail = ('The scheduled check is due. Verify the dependency recorded in PLAN.md '
+                    subject = 'receipt check' if receipt_check else 'check'
+                    detail = (f'The scheduled {subject} is due. Verify the dependency recorded in PLAN.md '
                               'and update the row. If the check is unavailable, schedule the next check '
                               'and continue independent work')
                 elif site_retry:
@@ -601,7 +608,8 @@ def plan_actions(at):
                 site.append(f'SITE {attempt}: verify @{record["handle"]} receipt for {path} (blob {blob}). '
                             f'Run site_submit.py --verify-receipt {attempt} NUMBER or '
                             f'site_submit.py --verify-attempt {attempt} SUBMISSION')
-    return (site + unfiled_actions(text, pending_paths, site_post_cooldown(at), at=at)
+    return (site + unfiled_actions(text, pending_paths, site_post_cooldown(at), at=at,
+                                   receipt_retry=site_receipt_cooldown())
             + staged_actions(text, pending_paths)
             + box_actions(text, at) + parked_actions(text) + unboxed_actions(text, recent_work()))
 

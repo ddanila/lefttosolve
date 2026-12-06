@@ -435,6 +435,23 @@ class Unfiled(unittest.TestCase):
                     self.assertNotIn('scripts/site_submit.py', due)
                     self.assertEqual(status.separate_deferred([due]), ([due], []))
 
+    def test_receipt_cooldown_delays_only_checks_that_require_receipts(self):
+        proof = sorted(status.ROOT.glob('proofs/*.lean'))[0].stem
+        row = f'| `{proof}` | Next check at 2026-12-02 14:01 UTC.'
+        text = plan()+'\n## Checked, not filed\n\n'+row
+        receipt_text = text + ' Next check via site receipts. |\n'
+        cutoff = '2026-12-02T14:10:30+00:00'
+        due_at = NOON + dt.timedelta(minutes=1)
+        with patch.object(status, 'read_watcher', return_value=({}, False)):
+            [deferred] = status.unfiled_actions(receipt_text, at=due_at, receipt_retry=cutoff)
+            self.assertTrue(deferred.startswith(f'FILING DEFERRED {proof}'))
+            self.assertIn('14:10:30 UTC', deferred)
+            [independent] = status.unfiled_actions(text+' |\n', at=due_at, receipt_retry=cutoff)
+            self.assertTrue(independent.startswith(f'CHECK FILING {proof}'))
+            [due] = status.unfiled_actions(receipt_text, at=dt.datetime.fromisoformat(cutoff),
+                                           receipt_retry=cutoff)
+            self.assertTrue(due.startswith(f'CHECK FILING {proof}'))
+
     def test_pending_site_attempt_replaces_filing_prompt_for_its_path(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
