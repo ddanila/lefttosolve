@@ -51,6 +51,7 @@ class ExactPathPreflight(unittest.TestCase):
         ]
         rows = [(proof, '31000', HEAD, 'None recorded')]
         with (patch('sys.argv', ['send_singles.py', proof]),
+              patch.object(send_singles, 'queue_cooldown', return_value=None),
               patch.object(send_singles, 'rows', return_value=rows),
               patch.object(send_singles, 'api', side_effect=answers) as api,
               patch.object(send_singles, 'listed', return_value=set()),
