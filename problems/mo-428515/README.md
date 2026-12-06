@@ -13238,12 +13238,23 @@ the fibres of $H\to H/K$ have equal size, more than half
 of $H/K$ lies in its kernel. The kernel is therefore
 the whole group, so $(ht)^4\in K$ for every $h\in H$.
 
-Use the original passing set at each layer
-$H=N^{(i)}$, $K=N^{(i+1)}$, choosing a representative
-$t_i$ for that layer. Start with $u_0(x)=(xj)^m\in N$
-and set $u_{i+1}(x)=(u_i(x)t_i)^4$. Then $u_i(x)\in N^{(i)}$
+One passing representative works for all the layers.
+Choose a coset of $N$ with a passing majority and then
+refine it by right cosets of $N'$. At least one of the
+smaller cosets still has a passing majority. Repeat
+down the derived series to a singleton $\{t\}$.
+For every $i$, the right coset $N^{(i)}t$ has a passing
+majority by construction. Thus the same map
+$W_t(h)=(ht)^4$ sends $N^{(i)}$ into $N^{(i+1)}$ for
+every $i$.
+
+Since $Pt=Pj$, start with $u_0(x)=(xt)^m\in N$ and
+set $u_{i+1}(x)=W_t(u_i(x))$. Then $u_i(x)\in N^{(i)}$
 for all $x\in P$, and $u_d(x)=1$ is the asserted equation.
-Each step multiplies the degree by four.
+Each step multiplies the degree by four, and the
+expanded equation uses only the single coefficient $t$.
+In particular, when the quotient has the full quartic
+law, the equation is $W_t^{\circ(d+1)}(x)=1$.
 
 In particular, for a powerful 2-group $P$, with $j^4=1$
 and density above $3/4$, if the square of the action of $j$ is inner on
@@ -13251,8 +13262,7 @@ $P/N$, the quotient has the eighth-power law above.
 The density bound survives projection because the
 quotient fibres have equal size. Thus the original group
 has a positive equation of degree $8\cdot4^d$, independent
-of the sizes of the derived layers. The equation may use
-different coefficients at different layers.
+of the sizes of the derived layers.
 
 ### A shifted fibre of exactly three quarters needs the eighth power
 
