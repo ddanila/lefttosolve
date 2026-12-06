@@ -61,23 +61,67 @@ def check_mixed_symmetric_prime_budget():
 
     for large_orbits in range(1, 15):
         for complement in range(1, 32):
-            small_orbits = min(complement, 6, complement.bit_count() + 1)
+            max_small_orbits = min(complement, 6, complement.bit_count() + 1)
             cancelled = 0
             while (9 * large_orbits + 1) ** (cancelled + 1) <= factorial(complement):
                 cancelled += 1
             final_primes = max(complement - cancelled, 3 if complement >= 9 else 1)
             if large_orbits == 1 and complement == 31:
                 final_primes = max(final_primes, 4)
-            scaled_weight = sum(
-                count * ((parts + 2) ** small_orbits + parts ** small_orbits)
-                for parts, count in enumerate(partitions[large_orbits])
-            )
             primes_bound = 3 * (large_orbits - 1) + final_primes
-            if 2 ** (primes_bound + small_orbits) < scaled_weight:
-                raise SystemExit(
-                    f"Insufficient weighted budget for {large_orbits} large orbits "
-                    f"and complement {complement}"
+
+            for small_orbits in range(1, max_small_orbits + 1):
+                scaled_weight = sum(
+                    count * ((parts + 2) ** small_orbits + parts ** small_orbits)
+                    for parts, count in enumerate(partitions[large_orbits])
                 )
+                limit = 2 ** (primes_bound + small_orbits)
+                if complement >= 3:
+                    if large_orbits == 1:
+                        scaled_weight += 2 ** (small_orbits - 1 - max(small_orbits - 3, 0))
+                    else:
+                        scaled_weight *= 3
+                        limit *= 2
+                if limit < scaled_weight:
+                    raise SystemExit(
+                        f"Insufficient weighted budget for {large_orbits} large orbits "
+                        f"and complement {complement} with {small_orbits} small orbits"
+                    )
+
+
+def small_orbit_partitions(total, maximum):
+    if total == 0:
+        yield ()
+    for size in range(min(total, maximum), 0, -1):
+        for rest in small_orbit_partitions(total - size, size):
+            yield (size, *rest)
+
+
+def check_remaining_symmetric_partitions():
+    primes = [p for p in range(2, 32)
+              if all(p % divisor for divisor in range(2, isqrt(p) + 1))]
+    actual = []
+    for degree in range(11, 32):
+        for sizes in small_orbit_partitions(degree, 8):
+            exponent = [
+                factorial_valuation(degree, p)
+                - sum(factorial_valuation(size, p) for size in sizes)
+                for p in primes
+            ]
+            if any(value > 1 for value in exponent):
+                continue
+            available = tuple(p for p, value in zip(primes, exponent)
+                              if value == 0 and p <= max(sizes))
+            actual.append((sizes, available))
+    expected = [
+        ((8, 3), (2, 7)),
+        ((7, 4), (7,)),
+        ((6, 5), (5,)),
+        ((6, 4, 1), ()),
+        ((8, 6), (2, 5)),
+    ]
+    if actual != expected:
+        raise SystemExit(f"Unexpected remaining symmetric orbit partitions: {actual}")
 
 
 if __name__ == "__main__":
@@ -95,4 +139,5 @@ if __name__ == "__main__":
         print(max_twos, actual)
     check_mixed_orbit_prime_budget()
     check_mixed_symmetric_prime_budget()
-    print("Verified the finite mixed-orbit prime budgets.")
+    check_remaining_symmetric_partitions()
+    print("Verified the finite mixed-orbit prime budgets and remaining orbit partitions.")

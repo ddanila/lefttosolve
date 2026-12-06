@@ -8549,12 +8549,9 @@ are greater than one. They multiply to the squarefree
 binomial coefficient and hence are pairwise coprime.
 This supplies at least \(k\ge t\) distinct primes.
 
-In particular the cyclic bound holds for every dominant
-orbit with \(k\le4\). Here each \(S_R\) is solvable and
-the smaller squarefree intervals have the cyclic bound by
-the solvable-action result. The factorial inequality holds
-since the orbit has \(d>72\). This allows arbitrary
-complementary actions of these degrees.
+For complements of size at most four, the two exceptional
+small symmetric intervals need the weighted correction below.
+The factorial inequality holds since the orbit has \(d>72\).
 
 ### The cyclic comparison when all natural orbits are large
 
@@ -8710,13 +8707,11 @@ The strict inequality holds at \(t=15\), and the ratio
 of successive left sides is at least \(26/14\), whereas
 that of the quadratic is at most \((20/19)^2\).
 
-In particular, this proves the cyclic comparison when
-there are arbitrarily many large orbits and their combined
-complement has at most four points, since every \(S_R\)
-is then solvable. It also proves the same statement with
-up to four small orbits of arbitrary total size whenever
-the indicated smaller symmetric-group intervals satisfy
-the cyclic bound.
+This proves the cyclic comparison with up to four small
+orbits of arbitrary total size whenever the indicated smaller
+symmetric-group intervals satisfy the cyclic bound. The
+weighted correction below treats the two exceptions in degree
+at most four.
 
 ### Complements through degree ten
 
@@ -8726,8 +8721,9 @@ enumerates one bottom subgroup per conjugacy class in each of
 counts all intermediate subgroups of each representative, including
 both endpoints just once. The numbers of checked classes are
 \(10,13,32,13,2,4\), respectively. Every count is at most the subgroup
-count of the cyclic group of the same index. For degrees through
-four the solvable comparison already applies.
+count of the cyclic group of the same index. In degrees
+through four there are two exceptions, handled by the weighted
+correction below.
 
 Suppose the small complement \(C\) has size \(k\le10\). Its
 \(s\) natural orbit sizes have multinomial dividing
@@ -8850,11 +8846,11 @@ primitive order bound excludes squarefree index for
 [primitive-group check](problems/mo-242299/check_primitive_alternating.g)
 enumerates degrees \(5\) through \(41\) and finds no
 squarefree-index primitive subgroup of index greater
-than two above degree eight. All smaller symmetric
-intervals meet the cyclic bound by the exact small
-check or solvability. This proves the cyclic bound
-for every transitive squarefree-index stabilizer in
-a symmetric group.
+than two above degree eight. The exact small check
+leaves one exception among transitive stabilizers:
+the normal Klein four subgroup of \(S_4\), of index
+six and with six overgroups. All other transitive
+symmetric intervals have the cyclic bound.
 
 In particular, a complement interval in the mixed
 alternating reduction can now be left unchecked only
@@ -9047,10 +9043,120 @@ sizes gives \(2^{t-3}/(t-2)>(t+6)^2/2\) distinct primes.
 This follows at \(t=15\) and by comparing successive
 ratios, as above.
 
-It follows that the cyclic comparison for all symmetric
-groups of arbitrary degree reduces to that comparison
-in degree at most \(31\). Moreover, since the argument
-already covers any number of large orbits when \(k\le10\),
-any remaining small residual interval must be intransitive,
-of degree \(11\) to \(31\), with all natural orbits at most
-eight.
+Thus, after handling the two small exceptions by the
+weighted correction below, it suffices to check degrees
+through \(31\) with all natural orbits of size at most
+eight. The mixed argument then applies directly to the
+remaining symmetric intervals in arbitrary degree.
+
+### The two low-degree exceptions and their weights
+
+The exact symmetric check in degrees \(1\) through \(4\)
+gives two exceptions to comparison with a cyclic group:
+\([1,S_3]\) and \([V_4,S_4]\) for the normal Klein four
+subgroup. Both have index six and six interval elements.
+They satisfy the original comparison using \(S_3\) of
+order six. The solvable squarefree-index theorem does
+not in general give the smaller cyclic subgroup count.
+
+In a small complement \(C\) of squarefree index \(b\),
+at most one union \(R\) of its natural orbits can have
+one of these exceptional projected intervals. For
+\([1,S_3]\) it must consist of three singleton orbits.
+Four singleton orbits are impossible by squarefreeness
+of the orbit multinomial. For \([V_4,S_4]\) it must be
+one original transitive orbit whose projection index
+is six. There cannot be two such projection indices
+because their product divides \(b\). Nor can both kinds
+occur: the three singleton orbits give an even factor
+of the orbit multinomial, and the index-six projection
+would give a second factor of two.
+
+In the mixed symmetric estimate with \(t\ge2\), multiply
+the weighted bound by \(3/2\), since that is the largest
+excess ratio of these two intervals. The finite checker
+verifies the enlarged bound for \(t\le14\); for \(t\ge15\)
+the displayed logarithmic prime bound exceeds
+\(\log_2 B_{t+6}+1\), by the same comparison of ratios.
+When \(t=1\), only the configuration for the single
+exceptional \(R\) needs an extra \(1/2\) of its normal
+weight. Such an \(R\) contains at most three small orbits,
+so the added normalized weight is at most
+\(2^{-1-\max(s-3,0)}\). The finite checker uses precisely
+this upper bound for \(t=1\).
+
+The mixed alternating estimate can retain its original
+prime budget. For \(s\ge2\), the same omitted-orbit
+weighting and the uniform factor \(3/2\) give, per
+partition into \(u\) large parts,
+\[
+  \frac32\bigl((1+u/2)^s+(u/2)^s\bigr)\ \le\ (u+1)^s .
+\]
+For \(s=2\) this follows by expansion using \(u\ge1\),
+and dividing by \((u+1)^s\) shows the ratio decreases
+with \(s\). The right side was the unweighted number
+of configurations. For \(s=1\) the only possible
+exception is the \(S_4\) interval, and \(b=6\). The
+unassigned term has six elements and the \(u\) assigned
+terms each have one. Since \(6+u\le4(u+1)\), the original
+budget still works. Any common parity or wreath factor
+in the preceding counts multiplies both bounds in the
+same way.
+
+### The remaining symmetric intervals have five orbit partitions
+
+The [integer check](problems/mo-242299/check_block_indices.py)
+enumerates all partitions of each degree \(11\) through
+\(31\) with parts at most eight, keeping those with
+squarefree multinomial. It gives the following list.
+In the last column \(D\) is the individual orbit stabilizer,
+a product of symmetric groups. Those primes are exactly
+the primes of \(|D|\) available in the residual squarefree
+index \([D:H]\), because the others already divide the
+multinomial.
+
+| Sizes | Multinomial | Available primes |
+| --- | ---: | --- |
+| \(8,3\) | \(165\) | \(2,7\) |
+| \(7,4\) | \(330\) | \(7\) |
+| \(6,5\) | \(462\) | \(5\) |
+| \(6,4,1\) | \(2310\) | none |
+| \(8,6\) | \(3003\) | \(2,5\) |
+
+In each two-orbit row, every overgroup either lies in
+\(D\) or is transitive. In degrees \(11,14\), the only
+transitive squarefree-index subgroups are \(A_m,S_m\)
+by the transitive classification above. The previous
+two-prime comparison bounds the interval in \(D\) by
+at most ten elements when its index is composite,
+since the only possibilities are \(10,14\).
+The two transitive possibilities give at most twelve
+in total, whereas the cyclic count is at least
+\(2^3\cdot 2^2=32\). If the index in \(D\) is one or a
+prime, the total is at most four, while the multinomial
+alone supplies at least eight cyclic subgroups.
+
+For the other row the bottom is exactly \(S_6\times
+S_4\times S_1\). There is one overgroup for each of the
+five coarsenings. For a merge of sizes \(6,4\) or \(6,1\),
+the transitive projection of degree ten or seven
+contains an odd permutation, so the transitive
+classification forces the full symmetric projection.
+For a merge of \(4,1\) the projection contains a point
+stabilizer \(S_4\) in \(S_5\), and transitivity forces
+order divisible by \(5\cdot24\), so it is \(S_5\).
+In each pair merge the untouched factor is already
+present independently, giving exactly the full product.
+For the top merge the degree is eleven and the group
+contains an odd permutation, so it is \(S_{11}\).
+The five overgroups fit the cyclic count.
+
+Together with the weighted reduction, this proves the
+cyclic comparison for squarefree-index intervals in all
+symmetric groups except the two explicit index-six
+exceptions. The original comparison therefore holds
+for every squarefree-index symmetric interval. It also
+proves the cyclic comparison in an alternating group
+whenever the bottom subgroup has at least one natural
+orbit of size greater than \(72\), by the mixed
+alternating reduction and its corrected weights.
