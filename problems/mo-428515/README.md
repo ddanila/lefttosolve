@@ -18270,3 +18270,93 @@ acting quotient is needed. The actions of these successful
 shifts admit individual fixed-point-free lifts. Turning
 that cosetwise information into a uniform bound on the
 derived terms of the acting quotient is still required.
+
+### The bound extends from permuted cyclic coordinates to permuted rank-two blocks
+
+Let \(F\) be a finite 2-group with a normal homocyclic abelian
+subgroup \(A\) of exponent \(2^n\). Assume \(P=F/A\) acts
+faithfully on \(A\) and permutes a fixed direct-sum decomposition
+of \(A\) into free \(\mathbb Z/2^n\mathbb Z\)-modules of rank one
+or two. The action within each block can be an arbitrary
+invertible matrix. No common characteristic-zero lift is needed.
+
+For a coset \(Ag\) that has a passing fourth power, choose the
+initial lift \(U\) of the action \(p\) of \(g\) to have the same
+block permutation. Since \(p^4=1\), the block permutation has
+order dividing four, so \(U^4-I\) is block diagonal. The cyclic
+lift \(V\) from the preceding argument has the same block
+permutation and has order dividing four. If \(V\) has a fixed
+vector, the passing fraction in the coset is at most \(2^{4-n}\).
+
+Otherwise \(V\) cannot permute four blocks in a cycle. On such
+a cycle the sum of the four successive images of any nonzero
+vector supported on one block would be a nonzero fixed vector.
+For each two-cycle, \(V^2\) must act as \(-I\) on both blocks.
+Indeed, a \(V^2\)-fixed vector on one block would give a
+\(V\)-fixed vector by adding its translate on the other block.
+The involution \(V^2\) is diagonalizable over \(\mathbb Q_2\),
+so absence of its \(+1\) eigenspace forces \(-I\).
+On a fixed block of rank at most two, the only possibilities
+for a fixed-point-free action of order dividing four are
+\(-I\) or, in rank two, a matrix with minimal polynomial
+\(X^2+1\). This polynomial is irreducible over \(\mathbb Q_2\).
+Thus \(V^2\) is scalar on every block.
+
+Reduce the original action modulo \(2^{n-2}\), and then
+quotient its image by the subgroup of block scalars, intersected
+with that image. This is a normal abelian subgroup because
+block permutations merely permute the scalars. Call the resulting
+quotient \(H\). The action of every \(p\) that admits a fixed-point-free
+lift as above has square one in \(H\). Projection preserves the
+uniform distribution, so the involution density in \(H\) is at
+least \(\delta-2^{4-n}\), where \(\delta\) is the passing
+density in \(F\). If the cover uses \(r\) shifts and
+\(2^{n-4}\ge2r\), this is at least \(1/(2r)\).
+
+Bors bounds the derived length of the 2-group \(H\).
+The kernel of the reduction from the faithful action of \(P\)
+modulo \(2^n\) to its action modulo \(2^{n-2}\) is abelian,
+since matrices congruent to \(I\) modulo \(2^{n-2}\) commute
+modulo \(2^n\) when \(n\ge4\). Adding this kernel, the block
+scalars and \(A\) costs at most three derived steps. Thus \(F\)
+has uniformly bounded derived length in this case, and the
+cover operator yields uniform positive descent. The rank-three
+augmentation example explains the rank restriction in the
+scalar-square step: it mixes \(-1\) with the roots of \(X^2+1\).
+[Bors, Theorem 1.1.3(1)](https://arxiv.org/abs/1601.04311)
+
+For comparison, rounding to whole abelian cosets at an exponent
+depending on \(r\) follows directly from fibre sizes and does
+not need a lift. On each coset of any normal abelian \(A\), some
+test hits at least \(1/r\) of the inputs, so its affine linear
+part has image of order at most \(r\). All its values satisfy
+the same equation modulo \(A[r!]\). The cyclic lift supplies
+the sharper exponent four for sufficiently large homocyclic
+sections and, crucially here, identifies fixed-point-free
+actions on the successful cosets.
+
+The same bound works with a fixed invariant filtration of length
+\(h\) whose successive quotients are free and have such permuted
+rank-one or rank-two blocks. Choose a basis adapted to the
+filtration and lift the action in block upper triangular form
+with the specified permutations on the diagonal layers. The
+cyclic correction preserves this form. A fixed vector on any
+rational layer would imply one on the whole space, since
+averaging over the cyclic group is a projector onto fixed
+points and makes taking fixed points exact. Therefore a
+fixed-point-free lift has scalar square on every block of
+every layer after reduction.
+
+Map the reduced action to the product of its layer actions
+modulo block scalars. A passing element from a coset with a
+fixed-point-free lift maps to an involution in this product
+simultaneously on every layer. The same density bound applies
+to the image. Besides the previous abelian kernels, the
+kernel now has a subgroup acting trivially on every layer.
+These matrices are unitriangular in the chosen filtration.
+A commutator of matrices strictly above the diagonal by at
+least \(a\) and \(b\) steps is strictly above it by at least
+\(a+b\) steps. Thus that subgroup has derived length at most
+\(\lceil\log_2 h\rceil\). This gives a uniform bound when \(h\)
+is bounded, allowing nonsplit extensions between the free
+layers.
