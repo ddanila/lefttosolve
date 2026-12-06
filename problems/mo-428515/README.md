@@ -19333,3 +19333,53 @@ Thus selected squares act by rank at most one away
 from the identity on \(V\). Controlling a cover with
 these transvection squares is a weaker remaining case
 than the general cubic displacement problem.
+
+### The exterior-square case also gives uniform descent
+
+Under the exterior-square hypotheses, every matrix in the
+cubic fibre is either an involution (including the identity)
+or has rank at most two away from the identity. Indeed,
+in the order-four case the only nontrivial Jordan block
+is the single block of size three. The cubic fibre has
+density at least \(1/r\), because \(r\) of its translates
+cover \(H\).
+
+If involutions have density at least \(1/(2r)\), Bors's
+theorem applies as in the tensor-square case. Otherwise
+the set
+\(S=\{h\in H:\operatorname{rank}(h-I)\le2\}\)
+has density at least \(1/(2r)\). It is symmetric and
+contains the identity. Let \(G=\langle S\rangle\), of
+index at most \(2r\) in \(H\). Along a geodesic in the
+Cayley graph of \(G\) with generators \(S\), the translates
+of \(S\) based at every third vertex are disjoint:
+an intersection would give distance at most two.
+Thus each element of \(G\) is a product of at most
+\(6r\) members of \(S\), since \(|G|/|S|\le2r\).
+The inequality
+\[
+  \operatorname{rank}(xy-I)
+  \le \operatorname{rank}(x-I)+\operatorname{rank}(y-I)
+\]
+bounds the rank displacement of every \(g\in G\) by \(12r\).
+
+For each such \(g\), let \(W=(g-I)V\), an invariant subspace
+of dimension at most \(12r\). Set \(m=|\mathrm{GL}_{12r}(\mathbb F_2)|\).
+The order of \(g|_W\) divides \(m\), since a matrix on \(W\)
+embeds in this general linear group by adding identity
+coordinates. Hence \(g^m-I\) maps into \(W\) and vanishes
+on \(W\), so its square is zero. In characteristic two
+this gives \(g^{2m}=I\). Finally a \((2r)!\)-th power in
+\(H\) lands in \(G\) by the coset action, so \(H\) has
+exponent dividing \(2m(2r)!\).
+
+In either case there is a uniform positive descent in \(F\)
+under the same faithfulness assumption as for the tensor
+square. In the exponent case the bounded power enters the
+congruence kernel's preimage, and a bounded iterate of \(Q\)
+kills it. In the involution case a factorial power enters
+the preimage of the bounded-derived-length radical. One
+can take a common multiple of the two proposed powers and
+the larger number of iterates, uniformly over the finite
+groups in question.
+[Bors, Theorem 1.1.3(1)](https://arxiv.org/abs/1601.04311)
