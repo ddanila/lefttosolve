@@ -24249,3 +24249,58 @@ codimension in the rectangle is unbounded.
 This is a criterion on the layer of a given
 covered action; the linear-algebra example
 illustrates the size of the family it requires.
+
+### Low-rank generators let evaluations be pooled over a kernel
+
+Keep the rectangular space
+\(L=W_k\cap\operatorname{Hom}(Q,S)\).
+Suppose \(L\) is spanned by matrices of rank at
+most \(b\). For a passing shift selected by the
+affine cover, let \(B_S,B_Q\) be its section
+displacements. Define the aggregate evaluation
+spaces
+\[
+  E_S=\sum_{X\in L} X(\ker B_Q),\qquad
+  E_Q=\sum_{X\in L}\{\lambda X:\lambda B_S=0\}.
+\]
+Then the square displacement ranks are bounded by
+\[
+  \operatorname{rank} B_S^2
+  \le bq+\operatorname{codim}_S E_S,\qquad
+  \operatorname{rank} B_Q^2
+  \le bq+\operatorname{codim}_{Q^*} E_Q.
+\]
+Thus the criterion can combine evaluations on
+arbitrarily many vectors if the rectangular
+layer has generators of uniformly bounded rank.
+
+In fact the image of the linear map
+\(X\mapsto D_B(X)|_{\ker B_Q}\) has dimension
+at most \(q\). On that kernel,
+\(D_B(X)|_{\ker B_Q}=B_S^2X|_{\ker B_Q}\).
+A basis of this image can be chosen from the
+images of at most \(q\) of the stipulated
+generators of \(L\). Each basis map has matrix
+rank at most \(b\), so the sum of their
+ranges has dimension at most \(bq\). This
+sum is exactly \(B_S^2 E_S\). The dual proof
+uses the linear map sending \(X\) to
+\(\lambda\mapsto\lambda D_B(X)\) on the space
+of \(\lambda\) with \(\lambda B_S=0\). Its
+values are \(\lambda X B_Q^2\), and the sum
+of their ranges is \(E_Q B_Q^2\).
+A bound on the two aggregate codimensions
+for the selected shifts therefore gives
+the same two-section derived-length conclusion
+as the preceding rectangle criterion.
+
+The relevant aggregate spaces can also be
+tested from a single fixed space of the section
+group. For example, if the simultaneous fixed
+space in \(Q\) has evaluations spanning \(S\)
+up to codimension \(c\), it lies in every
+\(\ker B_Q\) and gives the first bound uniformly.
+Likewise the simultaneous fixed space in
+\(S^*\) gives a sufficient test for the dual
+bound. This turns the uniform test into two
+computations independent of the passing shift.
