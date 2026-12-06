@@ -6318,3 +6318,51 @@ the isolation hypothesis excludes the primes in
 preserves the separate elementary abelian
 \(B\)-factors. This closes the induction and
 proves the comparison at constant weight one.
+
+### A normalizer cover can remove a nonmaximal orbit stabilizer
+
+In the squarefree weighted comparison, let
+\(G\) be a smallest counterexample, let \(N\)
+be a nonabelian minimal normal subgroup, and
+write \(L=H\cap N\), \(d=[N:L]\).
+Assume \(1<L<N\). Each \(K\ge H\) not
+containing \(N\) lies in \(N_G(K\cap N)\).
+Since \(K\cap N\) is nontrivial and proper in
+\(N\), this normalizer is proper in \(G\).
+Take the inclusion-maximal distinct normalizers
+arising from such \(K\) and denote the family
+by \(\mathcal T\). All contain \(H\).
+Writing \(\omega\) for the number of distinct
+prime divisors, the following inequality would
+exclude \(G\) as a smallest counterexample:
+\[
+  2^{-\omega(d)}
+  +\sum_{T\in\mathcal T}2^{-\omega([G:T])}
+  \le 1 .
+\]
+
+Indeed the weighted interval is covered by
+the overgroups containing \(N\) and the
+intervals \([H,T]\). For the first part,
+take the inductive quotient comparison and
+multiply by the cyclic group of order \(d\).
+All primes dividing \(d\) are unmarked,
+so this comparison contributes at least
+\(2^{\omega(d)}\) times the weight of the
+first part. For each \(T\), use the inductive
+comparison for \([H,T]\) and multiply by the
+cyclic group of order \([G:T]\).
+The marked primes dividing \([T:H]\) remain
+marked on \(T\), and the rest are supplied
+by the cyclic factor. Monotonicity then
+gives at least \(2^{\omega([G:T])}\)
+times the weight of \([H,T]\), by counting
+the direct-product subgroups alone. The maximum
+of the comparison weights therefore bounds the
+covered interval by the displayed inequality.
+For example, if d has two prime divisors,
+three normalizers of index divisible by two
+or more primes each meet the criterion.
+The criterion only requires a cover by such normalizers, so a
+subfamily covering the same overgroups also
+suffices.
