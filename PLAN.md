@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 245688, derive the analogous uniform torsion-lifting test for pair quotients in CANDIDATES.md. Classify when rational 4-torsion can occur on Y²=X(X-i²)(X-j²) and test the associated square-coordinate points against the real interval and the remaining radicands.
+- Offline action: For MO 245688, compare the curves for the two pairs of multipliers (m,n) and (m+n,m-n). Their squared roots are related by a sum-and-difference change. Test whether a 2-isogeny or a quadratic twist relates their ranks or square-class images, using the pair quotient formula in CANDIDATES.md.
 - Offline inputs: `CANDIDATES.md`
