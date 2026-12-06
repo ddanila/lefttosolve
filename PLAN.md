@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, focus on the remaining locally finite p-group case. Test whether finite p-group restrictions and the p-adic valuations of the covering degrees yield a uniform polynomial on the directed union.
+- Offline action: For MO 428515, focus on the all-degrees-divisible-by-p case. Test whether normalized words become uniformly contracting on a suitable characteristic filtration and whether a cover bounds the number of iterations needed.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
