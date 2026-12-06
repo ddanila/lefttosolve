@@ -1856,6 +1856,57 @@ retained pattern with algebraic relations among all
 possible determining samples need not satisfy the
 independence hypothesis used in this construction.
 
+### A robust determining sample must satisfy local algebraic relations
+
+For a dense clean family, first prune to the retained
+configuration above. Sample at rate p=b^(−1/8), and let
+L=floor(b^(1/3)). For any one rich point and any forbidden
+set of at most L core labels, deleting the certificates
+that meet the forbidden set costs O(Lb) of its Θ(b²)
+certificates. The overlap bounds still hold for the
+remaining certificates. With this choice of p, the
+Janson exponent is Ω(b^(1/2)). A union bound over the
+O(b²) points and at most (b+1)^L forbidden sets gives
+one sample of size O(b^(7/8)) that supplies a certificate
+for every such avoidance request. The companion sampling
+for reconstructing the core labels still applies.
+
+Choose two sampled certificates per outside point in
+sequence. Forbid any label used in at least
+M=ceil(64t/L) previously chosen certificates, and forbid
+the eight labels of the first certificate when choosing
+the second for the same point. There are at most 16t
+previous label occurrences, so the forbidden set has
+size below L for large b. The two certificates at each
+point have disjoint supports, and each sampled label
+appears in at most M of the chosen certificates.
+
+Only O(tM)=o(t²) pairs of reconstructed outside points
+share a sampled label. Each such pair occurs on at most
+one counted line. Also discard the at most 2t lines
+chosen as reconstruction lines anywhere. Thus Θ(t²)
+clean lines remain, with disjoint reconstruction supports
+at all four points. On any one of these lines, the
+determinant for three of the recovered
+points is a nonzero polynomial in at most 48 sampled
+labels that vanishes at the given configuration. To see
+nonvanishing, vary one sampled endpoint in one certificate
+of the first point, keeping the other sampled points
+fixed. The associated remote point moves along its other
+witness secant, which differs from the remote clean line.
+The remote clean line therefore pivots about its second
+remote point, which is off the other reconstruction line.
+Their intersection moves along that other reconstruction
+line, off the counted line through the two fixed recovered
+points. This makes the determinant nonzero at a nearby
+specialization. Each sampled label
+belongs to the reconstruction supports of at most M
+points and consequently to O(Mt) line constraints. Greedy
+selection now gives Ω(L) vanishing nonzero determinant
+polynomials on pairwise disjoint sets of sampled labels.
+The result identifies explicit local algebraic dependencies
+in a sublinear determining sample of any dense family.
+
 ### A matching of witnessing secants retains a constant fraction
 
 After discarding the O(b³) lines with repeated core labels,
