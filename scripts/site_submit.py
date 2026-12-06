@@ -169,9 +169,7 @@ def post(request):
         return None, str(problem)
 
 
-def pause_site_posts(seconds, retry_after='', reset=''):
-    """Persist the delay under the sender lock. Readers see a complete deadline."""
-    now = dt.datetime.now(dt.timezone.utc)
+def retry_deadline(now, seconds, retry_after='', reset=''):
     deadline = now + dt.timedelta(seconds=seconds)
     try:
         requested = (now + dt.timedelta(seconds=int(retry_after)) if retry_after.isascii()
@@ -186,6 +184,12 @@ def pause_site_posts(seconds, retry_after='', reset=''):
             deadline = max(deadline, dt.datetime.fromtimestamp(int(reset), dt.timezone.utc))
         except (ValueError, OverflowError, OSError):
             pass
+    return deadline
+
+
+def pause_site_posts(seconds, retry_after='', reset=''):
+    """Persist the delay under the sender lock. Readers see a complete deadline."""
+    deadline = retry_deadline(dt.datetime.now(dt.timezone.utc), seconds, retry_after, reset)
     temporary = PENDING/'retry-after.tmp'
     temporary.write_text(deadline.isoformat(timespec='seconds'))
     temporary.replace(PENDING/'retry-after')

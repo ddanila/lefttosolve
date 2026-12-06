@@ -515,9 +515,20 @@ class SiteReceipts(unittest.TestCase):
             return CompletedProcess([], 0, 'Bad Gateway\n502')
 
         diagnostics = {}
-        with patch.object(status.subprocess, 'run', side_effect=gateway) as run:
-            self.assertIsNone(status.site_receipts(['proofs/sample.lean'], diagnostics))
-        run.assert_called_once()
+        with TemporaryDirectory() as directory:
+            cooldown = Path(directory) / 'receipt-retry'
+            with patch.object(status, 'SITE_RECEIPT_COOLDOWN', cooldown), \
+                    patch.object(status.subprocess, 'run', side_effect=gateway) as run:
+                self.assertIsNone(status.site_receipts(['proofs/sample.lean'], diagnostics))
+                retry_at = diagnostics.pop('next_retry_utc')
+                deferred = {}
+                self.assertIsNone(status.site_receipts(['proofs/another.lean'], deferred))
+                self.assertEqual(deferred, {'deferred': True, 'next_retry_utc': retry_at})
+                run.assert_called_once()
+                self.assertGreater(dt.datetime.fromisoformat(retry_at) - dt.datetime.now(dt.timezone.utc),
+                                   dt.timedelta(seconds=110))
+                os.utime(cooldown, (1, 1))
+                self.assertIsNone(status.site_receipt_cooldown())
         self.assertEqual(diagnostics, {'http_status': '502', 'curl_exit': 0,
                                        'retry-after': '120', 'x-request-id': 'gateway-123'})
 

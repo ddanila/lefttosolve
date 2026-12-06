@@ -33,7 +33,7 @@ from watch_submission import BOTS, ROOT, UNCERTAIN, UPSTREAM, is_stale, last_pus
 
 from watch_submission import (GITHUB_THROTTLE, GITHUB_THROTTLE_SECONDS, github_throttling,
                               record_throttle, throttle_deadline)  # noqa: E402
-from site_submit import clean, pending_attempts, response_headers, site_post_cooldown  # noqa: E402
+from site_submit import clean, pending_attempts, response_headers, retry_deadline, site_post_cooldown  # noqa: E402
 
 PR_FIELD_GROUPS = (
     'headRefOid,number,title,url,state,createdAt,mergedAt,headRefName,headRepository,headRepositoryOwner',
@@ -49,6 +49,7 @@ SCAN_COOLDOWN = ROOT/'.oma/watch'/GITHUB_THROTTLE
 SCAN_FAILURE = ROOT/'.oma/status-scan-failed'
 SCAN_FAILURE_SECONDS = 120
 SCAN_REQUEST_TIMEOUT_SECONDS = 10
+SITE_RECEIPT_COOLDOWN = ROOT/'.oma/site-receipts-retry'
 SCAN_LOCK = ROOT/'.oma/status-scan.lock'
 RECORD_SCAN_THROTTLE = False
 
@@ -891,12 +892,36 @@ def show(data, todo_only=False):
             print(f'  no watcher is running for {pr["id"]}')
 
 
+def site_receipt_cooldown():
+    deadline = throttle_deadline(SITE_RECEIPT_COOLDOWN)
+    if deadline > time.time():
+        return dt.datetime.fromtimestamp(deadline, dt.timezone.utc).isoformat()
+
+
+def defer_site_receipts(diagnostics):
+    code = diagnostics.get('http_status')
+    exhausted = diagnostics.get('x-ratelimit-remaining') == '0'
+    retry_after = diagnostics.get('retry-after', '')
+    if not (retry_after or exhausted or code in ('429', '500', '502', '503', '504')
+            or diagnostics.get('curl_exit') or diagnostics.get('error') == 'TimeoutExpired'):
+        return
+    now = dt.datetime.now(dt.timezone.utc)
+    reset = diagnostics.get('x-ratelimit-reset', '') if exhausted else ''
+    delay = 300 if code == '429' or exhausted else 120
+    deadline = retry_deadline(now, delay, retry_after, reset)
+    record_throttle(SITE_RECEIPT_COOLDOWN, (deadline - now).total_seconds())
+    diagnostics['next_retry_utc'] = site_receipt_cooldown()
+
+
 def site_receipts(paths, diagnostics=None):
     """Read pending receipts independently of the GitHub queue scan."""
     if not paths:
         return {'paths': [], 'earliest': {}}
     if diagnostics is None:
         diagnostics = {}
+    if retry := site_receipt_cooldown():
+        diagnostics.update(deferred=True, next_retry_utc=retry)
+        return None
     try:
         with TemporaryDirectory() as directory:
             headers = Path(directory) / 'headers'
@@ -913,6 +938,7 @@ def site_receipts(paths, diagnostics=None):
         body, _, code = result.stdout.rpartition('\n')
         diagnostics.update(http_status=code, curl_exit=result.returncode)
         if result.returncode or code != '200':
+            defer_site_receipts(diagnostics)
             return None
         data = json.loads(body)
         if not isinstance(data, dict) or type(data.get('enabled')) is not bool:
@@ -932,6 +958,7 @@ def site_receipts(paths, diagnostics=None):
         return {'paths': paths, 'enabled': True, 'live': data['live'], 'earliest': earliest}
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         diagnostics['error'] = type(error).__name__
+        defer_site_receipts(diagnostics)
         return None
 
 
@@ -971,13 +998,16 @@ def queue_cooldown():
 def local_snapshot(at, actions, deferred, work, fallback):
     return dict(do_now=actions, deferred_filings=deferred, offline_work=work, offline_fallback=fallback,
                 watchers=watcher_statuses(at), queue_cooldown=queue_cooldown(),
-                site_post_retry_utc=site_post_cooldown(at))
+                site_post_retry_utc=site_post_cooldown(at),
+                site_receipt_retry_utc=site_receipt_cooldown())
 
 
 def show_cooldowns(data, skip_queue=None):
     cooldown = data['queue_cooldown']
     if cooldown and cooldown != skip_queue:
         print(f'PR QUEUE: scan {cooldown}.')
+    if data.get('site_receipt_retry_utc'):
+        print(f"SITE QUEUE: receipt reads deferred until {data['site_receipt_retry_utc']}.")
     if data['site_post_retry_utc']:
         print(f"SITE: POST deferred until {data['site_post_retry_utc']}.")
 
@@ -1096,7 +1126,8 @@ if __name__ == '__main__':
             show_background(local['watchers'])
         sys.exit(3 if actions else 2)
 
-    result.update(offline_work=work, offline_fallback=fallback, queue_cooldown=queue_cooldown(), site_post_retry_utc=site_post_cooldown(at))
+    result.update(offline_work=work, offline_fallback=fallback, queue_cooldown=queue_cooldown(), site_post_retry_utc=site_post_cooldown(at),
+                site_receipt_retry_utc=site_receipt_cooldown())
     if options.json:
         print(json.dumps(result, indent=2))
     else:
