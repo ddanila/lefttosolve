@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, inspect shifts with nontrivial action modulo two on large abelian sections. The congruence-kernel argument now handles arbitrary rank when the shifts act trivially modulo two, and a two-shift example shows the earlier invariant filtration cannot be inferred.
+- Offline action: For MO 428515, handle shifts with small quartic norm and persistent minus-one directions in their squared action. The bounded-inverse criterion controls the congruence kernel for the other shifts. Such directions occur already in the quarter-turn family and can require a different descent from the scalar argument.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
