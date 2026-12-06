@@ -911,6 +911,45 @@ farther endpoint on a shallower layer, or whose
 relevant points only admit short visible intervals
 in different layers.
 
+### Different convex layers on a line avoiding both hulls
+
+Let Vᵢ and Vⱼ be two nondegenerate convex layers,
+with nᵢ and nⱼ vertices. Use the same nearer-endpoint
+condition as above, and allow each point to see at
+most kᵢ or kⱼ vertices in its own layer. Take
+1≤kᵢ≤nᵢ and 1≤kⱼ≤nⱼ. Suppose the line of the two
+points misses both layer hulls. The oriented normal
+toward the line is common to both layers, since the
+layer hulls are nested. The supporting vertex in
+each layer belongs to the corresponding visible
+interval.
+
+Partition each layer into consecutive blocks of
+size kᵢ or kⱼ, with a possible shorter last block.
+For each oriented normal, use the support block
+and its two neighboring blocks on either side as
+a list. The list includes every visible interval
+of the stipulated size containing the supporting
+vertex. As the normal rotates, the support vertex
+advances cyclically. The support block changes at
+most once per block boundary, with an endpoint
+convention at directions normal to a supporting
+edge. Across both layers this gives
+O(nᵢ/kᵢ+nⱼ/kⱼ) pairs of lists for all directions.
+
+Each pair of lists supplies O(kᵢb) outside points
+from one layer and O(kⱼb) from the other, since
+only the nearer endpoint is constrained. Counting
+cross-pairs bounds the number of lines for these
+two layers by O(b²(nᵢkⱼ+nⱼkᵢ)). Sum this over
+layer pairs and add the same-layer estimate to
+obtain O(b³ Σⱼ kⱼ). In particular the disjoint-hull
+contribution stays subquadratic when the sum of
+the relevant visibility thresholds is o(b). This
+allows a bounded number of layers with sublinear
+thresholds and also allows an unbounded number
+whose thresholds sum to o(b).
+
 ### Repeated core labels cost only O(b³) four-point lines
 
 For each core vertex A, let X_A be the set of outside
