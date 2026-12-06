@@ -8627,3 +8627,93 @@ index. Thus permutations of equal-sized orbits contribute
 at most a factor of two. If the overgroup has a parity
 defect, its coarsened multinomial is odd and there are no
 equal sizes, leaving only the factor of two from parity.
+
+### Mixed large and small orbits reduce to complement intervals and one sign constraint
+
+Suppose \(H_1<A_m\) has squarefree index, with \(t\ge1\)
+natural orbits of size greater than \(72\) and \(s\) other
+orbits. Let \(C\) be the union of the latter, of size \(k>0\),
+and \(P_C\le S_C\) the projection of \(H_1\).
+Write
+\[
+  M_*=\frac{m!}{k!\prod_{i=1}^t a_i!},\qquad
+  b=[S_C:P_C].
+\]
+The stabilizer of the large orbits individually and of \(C\)
+setwise has index \(M_*\) in \(A_m\). Modulo the product of
+the large alternating factors, it is \(E_0\times S_C\)
+with \(E_0=C_2^{t-1}\), using one large sign coordinate
+to balance the sign on \(C\). If \(L_0\) is the image of
+\(H_1\) in this quotient, put
+\(\epsilon=[E_0:E_0\cap L_0]\). Then
+\([A_m:H_1]=M_*b\epsilon\) and \(\epsilon=1\) or \(2\).
+
+An overgroup determines a partition of the \(t\) large
+orbits and assigns each small orbit either to one part
+or to the leftover set \(R\). Every component containing
+a large orbit then has size greater than \(72\) and
+contributes its entire alternating factor. If there are
+\(u\) such components, the stabilizer of these components
+and of \(R\), modulo their alternating factors, is
+\(E\times S_R\) with \(E=C_2^{u-1}\). For this configuration
+the overgroups correspond exactly to subgroups containing
+the image \(L\) of \(H_1\) in this quotient. The projection
+of \(L\) to \(S_R\) is \(P_R\), the restriction of \(P_C\).
+Compression of the original large sign coordinates onto
+the merged components maps \(E_0\) onto \(E\). It sends
+\(E_0\cap L_0\) into \(E\cap L\), so
+\(\epsilon_R=[E:E\cap L]\) divides \(\epsilon\).
+
+If \(\epsilon_R=1\), the subgroups above \(L\) are
+in bijection with \([P_R,S_R]\). If \(\epsilon_R=2\),
+quotient by \(E\cap L\). The image of \(L\) in
+\(C_2\times S_R\) is a graph of a sign homomorphism on
+\(P_R\). For each \(Q\in[P_R,S_R]\), there is one overgroup
+containing the central \(C_2\), and there is an additional
+one precisely when that homomorphism extends to \(Q\).
+Such an extension is unique if it exists. In fact
+\([S_R:P_R]\) is odd, because \(2[S_R:P_R]\) is the
+index above the graph and divides the squarefree global
+index. Two distinct extensions would differ by a nonzero
+sign map trivial on \(P_R\), which would force
+\([Q:P_R]\) even. This gives an exact per-configuration
+description and the uniform bound
+\(\epsilon\,|[P_R,S_R]|\).
+
+Assume all the smaller intervals \([P_R,S_R]\) have the
+squarefree cyclic bound. Their indices divide \(b\), so
+the total count is at most \(\epsilon\,\tau(b)B_{t+s}\).
+Indeed each configuration gives a partition of the
+\(t+s\) original orbits, leaving the unassigned small
+orbits as singletons. This is an injection because one
+can read each attachment from the part containing a large
+orbit. Consequently \(\tau(M_*)\ge B_{t+s}\) suffices for
+the desired count.
+
+For \(t\ge2\) and \(s\le4\) this last inequality always
+holds. First group the \(t\) large orbits one at a time,
+then insert \(C\). Each of the \(t-1\) large-orbit
+binomial factors is squarefree and has smaller parameter
+at least \(73\), so the logarithmic prime estimate above
+gives at least \(11\) distinct prime factors
+(\(73/\log_2(146)>10\)). The last binomial supplies at
+least one, and the factors are pairwise coprime. The
+Bell recurrence verifies \(B_{t+4}\le2^{11(t-1)+1}\)
+for \(2\le t\le14\). For \(t\ge15\), apply the binary
+carry estimate to the \(t+1\) positive sizes
+\(a_1,\ldots,a_t,k\). It gives
+\[
+  \omega(M_*)\ge \frac{2^{t-3}}{t-2}
+    >\frac{(t+4)^2}{2}\ge\log_2 B_{t+4}.
+\]
+The strict inequality holds at \(t=15\), and the ratio
+of successive left sides is at least \(26/14\), whereas
+that of the quadratic is at most \((20/19)^2\).
+
+In particular, this proves the cyclic comparison when
+there are arbitrarily many large orbits and their combined
+complement has at most four points, since every \(S_R\)
+is then solvable. It also proves the same statement with
+up to four small orbits of arbitrary total size whenever
+the indicated smaller symmetric-group intervals satisfy
+the cyclic bound.
