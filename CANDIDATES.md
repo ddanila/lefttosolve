@@ -1038,6 +1038,38 @@ strengthens the necessary consequence of density to
 reuse in all four roles. A fixed box still leaves
 room for fresh unused points on every extracted line.
 
+### Quantitative size of the extracted grids
+
+For an r-part relation of fixed positive density d with
+each class of size at least n, the fiber argument gives
+a complete product with side length
+Ω((log n)^(1/(r−1))) for r≥2. At a stage with current
+density dᵢ, at least a dᵢ/2 fraction of the fibers in the
+last remaining class have size at least dᵢ/2 of that
+class. For a uniformly chosen m-subset of the class,
+the probability that it is contained in any such fiber
+is at least (dᵢ/4)^m provided m≤dᵢ n/4. The expected
+density of its common neighborhood is therefore at
+least (dᵢ/4)^(m+1), and some choice reaches that density.
+
+Put Lᵢ=log(4/dᵢ) and start from d₀=d. Each choice can
+be made with Lᵢ₊₁≤(m+1)Lᵢ+log 4≤(m+2)Lᵢ, and
+Lᵢ≤(m+2)^i log(4/d). Choose m so that
+(m+2)^(r−1) log(4/d)≤(log n)/2. All intermediate
+densities are at least 4/√n under this bound, so the
+condition on m holds for large n. After r−1 choices
+at least √n vertices remain in the final class, enough
+to take m of them.
+
+With the four endpoint classes this gives grids of
+side Ω((log b)^(1/3)) and Ω((log b)^(4/3))
+cross-connectors. With the eight endpoint classes the
+side grows as Ω((log b)^(1/7)), and every grid point
+lies on Ω((log b)^(2/7)) of the distinct extracted
+lines. These rates are still within the range of the
+generic saturation constructions, which use Θ(m⁴)
+core points to manufacture a pattern of side m.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
