@@ -15,6 +15,8 @@ How to keep this file:
 
 ## Waiting on the platform
 
+The 20:35 UTC broad scan saved the merger frontier near #211889, then timed out before verifying the open PR details. Its cooldown ends at 20:37:55 UTC. A targeted lookup verified that #215943 is running CI on its recorded head and the five recent A350400 and A381616 filings listed below remain open with successful checks. Next broad review at 20:40 UTC.
+
 At 08:04 UTC, a single exact-path receipt check confirmed that all 22 shorter proofs flagged by the 07:35 UTC audit remain queued. Our MO 334241 receipt #29097 was verified separately because the path view shows earlier rival receipt #28939. The lead audit compared 81 exact proof paths at upstream `5160db5086` and archived 15 landed leads.
 
 The 06:35 UTC broad queue retry timed out with a 90-second deadline. Its local cooldown ends at 06:38:47 UTC. The separate upstream audit compared 108 filed paths and identified three exact landings. The batch preview at upstream `4045b8df88` found zero eligible files. Each of the 20 paths flagged for possible batching has an earlier rival recorded.
@@ -148,7 +150,7 @@ The five site receipts 52811–52815 also have verified single pull requests. At
 | [A350400 H1 proof](proofs/oeis-a350400.R1.H1.R1.H1.lean) | proof [#215460](https://github.com/lefttosolve2/open-math-agents/pull/215460) | `708b718af0` | 0 | None recorded | Watcher filed the single proof. At 19:46 UTC verified the fork head and exact blob `f642b3b6a6`. No check was listed on the first observation. At 19:58 UTC the check succeeded on this exact head. Awaiting merger. |
 | [A350400 H2 proof](proofs/oeis-a350400.R1.H1.R1.H2.lean) | proof [#215454](https://github.com/lefttosolve2/open-math-agents/pull/215454) | `0358779c24` | 0 | None recorded | Watcher filed the single proof. At 19:46 UTC verified the fork head and exact blob `20b5c3ed59`. No check was listed on the first observation. At 19:58 UTC the check succeeded on this exact head. Awaiting merger. |
 
-| [A381616 first range](proofs/oeis-a381616.R1.H1.R1.H1.lean) | proof [#215943](https://github.com/lefttosolve2/open-math-agents/pull/215943) | `4821e7e97f` | 0 | None recorded | Watcher filed the checked first-range proof. At 20:31 UTC verified base main, the fork head, the sole changed path and exact blob `0704b2ca56`. Await platform CI. |
+| [A381616 first range](proofs/oeis-a381616.R1.H1.R1.H1.lean) | proof [#215943](https://github.com/lefttosolve2/open-math-agents/pull/215943) | `4821e7e97f` | 0 | None recorded | Watcher filed the checked first-range proof. At 20:31 UTC verified base main, the fork head, the sole changed path and exact blob `0704b2ca56`. At 20:35 UTC platform CI was running on that head. |
 
 Staged submissions whose watchers file them at the merge. `status.py --todo` lists missing watchers:
 
