@@ -1,6 +1,7 @@
 """Enumerate Frobenius-type fusion-rule tables with dimensions in a finite range."""
 from collections import Counter
 from itertools import combinations_with_replacement, permutations, product
+from math import isqrt
 import argparse
 
 
@@ -93,13 +94,42 @@ def tables(dimensions, dual):
         yield True, all(generates(generator) for generator in nonunits)
 
 
+def simple_dimension_tuples(least_dimension, nonunits):
+    """Use generation by a least-dimension element to bound each sorted dimension."""
+    def extend(prefix):
+        if len(prefix) == nonunits - 1:
+            subtotal = 1 + sum(value * value for value in prefix)
+            maximum = least_dimension ** nonunits
+            for divisor in range(1, isqrt(subtotal) + 1):
+                quotient, remainder = divmod(subtotal, divisor)
+                if remainder:
+                    continue
+                for candidate in {divisor, quotient}:
+                    if prefix[-1] <= candidate <= maximum:
+                        yield (*prefix, candidate)
+            return
+        maximum = least_dimension ** (len(prefix) + 1)
+        for dimension in range(prefix[-1], maximum + 1):
+            yield from extend((*prefix, dimension))
+
+    yield from extend((least_dimension,))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('maximum_dimension', type=int)
+    parser.add_argument('maximum_dimension', type=int, nargs='?')
+    parser.add_argument('--maximum-least-dimension', type=int)
     args = parser.parse_args()
+    if (args.maximum_dimension is None) == (args.maximum_least_dimension is None):
+        parser.error('specify either maximum_dimension or --maximum-least-dimension')
     for nonunits in range(2, 5):
         counts = dict(tuples=0, tensors=0, associative=0, simple=0)
-        for dimensions in combinations_with_replacement(range(2, args.maximum_dimension + 1), nonunits):
+        if args.maximum_dimension is not None:
+            tuples = combinations_with_replacement(range(2, args.maximum_dimension + 1), nonunits)
+        else:
+            tuples = (dimensions for least in range(2, args.maximum_least_dimension + 1)
+                      for dimensions in simple_dimension_tuples(least, nonunits))
+        for dimensions in tuples:
             total = 1 + sum(value * value for value in dimensions)
             if any(total % value for value in dimensions):
                 continue
