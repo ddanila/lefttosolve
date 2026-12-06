@@ -161,6 +161,7 @@ def post(request):
                                     for item in answer.get(key, []))
                             for key, fields in (('receipts', {'path', 'seq'}), ('rejected', {'path'})))):
                 return answer, detail
+            pause_site_posts(120)
         return None, detail
     except subprocess.TimeoutExpired as problem:
         pause_site_posts(120)
@@ -189,7 +190,10 @@ def retry_deadline(now, seconds, retry_after='', reset=''):
 
 def pause_site_posts(seconds, retry_after='', reset=''):
     """Persist the delay under the sender lock. Readers see a complete deadline."""
-    deadline = retry_deadline(dt.datetime.now(dt.timezone.utc), seconds, retry_after, reset)
+    now = dt.datetime.now(dt.timezone.utc)
+    deadline = retry_deadline(now, seconds, retry_after, reset)
+    if existing := site_post_cooldown(now):
+        deadline = max(deadline, dt.datetime.fromisoformat(existing))
     temporary = PENDING/'retry-after.tmp'
     temporary.write_text(deadline.isoformat(timespec='seconds'))
     temporary.replace(PENDING/'retry-after')
@@ -263,9 +267,12 @@ def send_body(nonce, handle, texts, body):
         rejected = answer.get('rejected', [])
         answered = [item['path'] for item in receipts + rejected]
         if (len(answered) != len(texts) or set(answered) != texts.keys()
-                or any(not item.get('reason') for item in rejected)):
+                or any(type(item['seq']) is not int or item['seq'] <= 0 for item in receipts)
+                or len({item['seq'] for item in receipts}) != len(receipts)
+                or any(not isinstance(item.get('reason'), str) or not item['reason'] for item in rejected)):
             answer = None
             detail = f'incomplete or inconsistent per-file response ({detail})'
+            pause_site_posts(120)
     if answer is None:
         print(f'site_submit: submission outcome uncertain ({detail}).')
         log_uncertain(handle, texts, detail)

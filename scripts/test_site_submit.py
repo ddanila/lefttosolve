@@ -76,7 +76,7 @@ class Post(unittest.TestCase):
             subprocess.TimeoutExpired('curl', 130),
         ):
             with self.subTest(result=result), patch('site_submit.curl') as curl, \
-                    patch('site_submit.pause_site_posts'):
+                    patch('site_submit.pause_site_posts') as pause:
                 if isinstance(result, Exception):
                     curl.side_effect = result
                 else:
@@ -85,6 +85,7 @@ class Post(unittest.TestCase):
                 self.assertIsNone(answer)
                 self.assertTrue(detail)
                 curl.assert_called_once()
+                pause.assert_called_once()
 
     def test_site_gateway_cooldown_defers_new_paths_and_preserves_uncertain_attempt(self):
         path = 'proofs/mo-1.lean'
@@ -224,6 +225,26 @@ class Post(unittest.TestCase):
                 self.assertEqual(site_submit.send_body('ab' * 16, 'owner', {path: PROOF.decode()}, b'body'), 0)
                 self.assertEqual(site_submit.pending_attempts(), [])
             self.assertIn(f's1\t{path}\ttaken\treceipt 42', log.read_text())
+
+    def test_invalid_or_duplicate_receipt_numbers_keep_attempt_pending(self):
+        first = 'proofs/mo-1.lean'
+        second = 'proofs/mo-2.lean'
+        texts = {first: PROOF.decode(), second: PROOF.decode()}
+        for value in (None, '42', True, 0, 42):
+            response = dict(ok=True, mode='live', submission='s1',
+                            receipts=[dict(path=first, seq=42), dict(path=second, seq=value)])
+            with self.subTest(value=value), tempfile.TemporaryDirectory() as folder, \
+                    patch('site_submit.PENDING', Path(folder)), \
+                    patch('site_submit.LOG', Path(folder)/'receipts.tsv'), \
+                    patch('site_submit.post', return_value=(response, 'HTTP 200')) as post, \
+                    patch('builtins.print') as report:
+                self.assertEqual(site_submit.send_body('ab' * 16, 'owner', texts, b'body'), 11)
+                self.assertEqual([attempt for attempt, _ in site_submit.pending_attempts()], ['ab' * 16])
+                self.assertIsNotNone(site_submit.site_post_cooldown(dt.datetime.now(dt.timezone.utc)))
+                other = {'proofs/mo-3.lean': PROOF.decode()}
+                self.assertEqual(site_submit.send_body('cd' * 16, 'owner', other, b'body'), 12)
+                self.assertFalse(any('TAKEN' in call.args[0] for call in report.call_args_list))
+                post.assert_called_once()
 
 
 class AccountStatus(unittest.TestCase):
