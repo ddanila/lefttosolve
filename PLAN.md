@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, bound or detect the derived length of the universal cubic quotients of free exponent-four groups. Binary elimination gives a faithful 15-dimensional cubic module for full UT4, and the general test reduces to membership of two-point indicators in the order-four cyclic coset span.
+- Offline action: For MO 428515, compute the degree-four part of the universal cubic ideal and compare it with primitive degree-four classes. The cubic kernel loses no group element visible through augmentation degree three.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

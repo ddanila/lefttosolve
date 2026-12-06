@@ -20679,9 +20679,8 @@ Conversely this is exactly the kernel on \(M_T\):
 necessity follows by applying \(1+g\) to \(1+I_T\)
 and sufficiency by the ideal property. Thus \(G/N_T\)
 is the largest quotient of \(G\) detected by such
-representations. In particular, if \(T\) is covered
-by the passing choices of a fixed shift list, one
-can test the corresponding cubic representation
+representations. In particular, if every \(g\) has \(s_i g\in T\) for some
+shift \(s_i\) from the fixed list, one can test the corresponding cubic representation
 constraint without guessing a module.
 
 For linear algebra, take the conjugacy closure of
@@ -20707,3 +20706,38 @@ shows that on some modules even the full exponent-four
 group in the earlier example can act cubically. The
 derived length of the universal quotients for the
 free exponent-four groups remains to be determined.
+
+### The universal cubic kernel starts in augmentation degree four
+
+Let \(J\) be the augmentation ideal of \(\mathbb F_2[G]\),
+and let \(I_T,N_T\) be as above. Since \(n_t=(t-1)^3\),
+we have \(I_T\subseteq J^3\). Its image in \(J^3/J^4\)
+is spanned by the cubes \(x_t^3\), where \(x_t\) is the
+degree-one class of \(t-1\). Indeed, multiplication
+on either side by an element of the group algebra acts
+on these degree-three generators modulo \(J^4\) by
+the scalar augmentation of that element.
+
+The group-algebra coproduct \(g\mapsto g\otimes g\)
+induces the graded coproduct for the augmentation
+filtration. Each \(x_t\) is primitive in degree one.
+The component of the coproduct of \(x_t^3\) in
+bidegree \((2,1)\) is \(x_t^2\otimes x_t\), by the
+binomial expansion in the tensor algebra. Multiplying
+the two tensor factors recovers \(x_t^3\). By linearity,
+the same composite is the identity on the span of
+these cubes. Thus that span has zero intersection
+with the primitive degree-three subspace.
+
+If \(1+g\in I_T\), the class of \(1+g\) in \(J^3/J^4\)
+is primitive, since the extra term in its coproduct
+is \((1+g)\otimes(1+g)\), of filtration degree at
+least six. It is also in the cube span, hence zero.
+Therefore
+\[
+  N_T\ \le\ \{g\in G:1+g\in J^4\}.
+\]
+In particular, the universal cubic quotient retains
+every element detected by the group algebra modulo
+\(J^4\). An obstruction to faithfulness must come from
+the fourth or a deeper dimension subgroup.
