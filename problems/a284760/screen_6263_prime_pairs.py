@@ -103,14 +103,32 @@ end OMA.A284760''')
     return '\n'.join(lines)
 
 
-def lean_interval(lower, upper, pairs):
-    """Emit the Lean wrapper for a further interval of the two-slot screen."""
-    rows = [(q, r, k, modulus, residue, (r - first_partner(9403, q)) // MODULUS)
+def lean_interval(floor, lower, upper, pairs):
+    """Emit the Lean wrapper for a further interval of a checked slot screen."""
+    rows = [(q, r, k, modulus, residue, (r - first_partner(floor, q)) // MODULUS)
             for q, r, k, modulus, residue in pairs if lower <= q * r]
-    lines = [f'import Factor6263PairCertificates{lower}',
-             f'-- Generate modular sums for products in [{lower}, {upper}) with',
-             f'-- screen_6263_prime_pairs.py 9403 {upper} and generate_modular_sum.py',
-             '-- using --block-size 1024 --blocks-per-module 4.']
+    lines = [f'import Factor6263PairCertificates{lower}']
+    if floor == 9403:
+        interval = f'primePairCandidatesBetween {lower} {upper}'
+        apply_bound = f'''
+  quartic_zero_three_prime_product_ge_of_slot_interval {lower} {upper} (by decide)
+    quartic_zero_three_prime_product_ge_{lower} candidatesExcluded q r hq hr hqr hqne hrne hn ho hz'''
+    else:
+        lines += ['import Factor6263PairScreen272543587', 'import PrimeBatch9600']
+        interval = f'pairCandidatesBetween 9601 {lower} {upper} primePairCandidates272543587'
+        apply_bound = f''' by
+  have hqlo : 9601 ≤ q := by
+    by_contra! h
+    exact hqne (eq_6263_of_prime_dvd_lt_9601_of_quartic_zero _ q hn ho hq h
+      (dvd_mul_of_dvd_right (dvd_mul_right q r) 6263) hz)
+  exact quartic_zero_three_prime_product_ge_of_covered_interval
+    9601 272543587 3454 3 {lower} {upper} primePairCandidates272543587
+    (by decide) (by decide) (by decide) (by decide) (by decide)
+    slotCoverage272543587 quartic_zero_three_prime_product_ge_{lower} candidatesExcluded
+    q r hq hr hqr hqne hrne hqlo hn ho hz'''
+    lines += [f'-- Generate modular sums for products in [{lower}, {upper}) with',
+              f'-- screen_6263_prime_pairs.py {floor} {upper} and generate_modular_sum.py',
+              '-- using --block-size 1024 --blocks-per-module 4.']
     lines.extend(f'import ModularSum{m}_{k}_{q}' for q, _, k, m, _, _ in rows)
     lines.append(f'''
 namespace OMA.A284760
@@ -119,13 +137,13 @@ open Finset
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 private theorem candidatesExcluded (q j : ℕ)
-    (hm : (q, j) ∈ primePairCandidatesBetween {lower} {upper}) :
-    let r := partnerAtLeast 9403 q + 6262 * j
+    (hm : (q, j) ∈ {interval}) :
+    let r := partnerAtLeast {floor} q + 6262 * j
     let n := 6263 * (q * r)
     q.Prime → r.Prime → ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
   dsimp only
   intro hq hr
-  have hc : primePairCandidatesBetween {lower} {upper} =''')
+  have hc : {interval} =''')
     candidates = [(q, j) for q, _, _, _, _, j in rows]
     lines.append(fill(str(candidates), width=100, initial_indent='      ',
                       subsequent_indent='       ') + ' := by decide +kernel')
@@ -133,7 +151,7 @@ private theorem candidatesExcluded (q j : ℕ)
     if rows:
         lines.append('  rcases hm with ' + ' | '.join(['⟨rfl, rfl⟩'] * len(rows)))
     for q, r, k, modulus, residue, j in rows:
-        lines.append(f'''  · have he : partnerAtLeast 9403 {q} + 6262 * {j} = {r} := by decide +kernel
+        lines.append(f'''  · have he : partnerAtLeast {floor} {q} + 6262 * {j} = {r} := by decide +kernel
     rw [he] at hr ⊢
     have hs : (∑ i ∈ range {q}, modularPower ({q} ^ 2) i {k}) % {q} ^ 2 = {residue} := by
       rw [show ({q} : ℕ) ^ 2 = {modulus} by decide]
@@ -147,9 +165,7 @@ theorem quartic_zero_three_prime_product_ge_{upper} (q r : ℕ)
     (hn : 7 ≤ 6263 * (q * r)) (ho : Odd (6263 * (q * r)))
     (hz : (6263 * (q * r)) ^ 4 ∣
       ∑ i ∈ Ico 1 (6263 * (q * r)), i ^ (6263 * (q * r) - 2)) :
-    {upper} ≤ q * r :=
-  quartic_zero_three_prime_product_ge_of_slot_interval {lower} {upper} (by decide)
-    quartic_zero_three_prime_product_ge_{lower} candidatesExcluded q r hq hr hqr hqne hrne hn ho hz
+    {upper} ≤ q * r :={apply_bound}
 
 /-- Below this bound a composite quartic zero divisible by 6263 has a prime cofactor. -/
 theorem quartic_zero_6263_has_prime_cofactor_lt_{upper} (n : ℕ)
@@ -194,17 +210,18 @@ def main():
             for row in slot_witnesses(floor, limit, slots):
                 print(*row, sep='\t')
             return
-    if args.lean_interval is not None and not (
-        floor == 9403 and 154862549 <= args.lean_interval < limit <= 206179581
-    ):
-        parser.error('--lean-interval requires floor 9403 and bounds in the checked two-slot grid')
+    if args.lean_interval is not None:
+        bounds = {9403: (154862549, 206179581), 9601: (206179581, 272543587)}
+        first, last = bounds.get(floor, (0, 0))
+        if not first <= args.lean_interval < limit <= last:
+            parser.error('--lean-interval requires bounds in a checked grid at floor 9403 or 9601')
     divisors, pairs = scan(floor, limit)
     if args.witnesses:
         print(divisors)
     elif args.lean_slot_screen is not None:
         print(lean_slot_screen(floor, limit, args.lean_slot_screen, pairs))
     elif args.lean_interval is not None:
-        print(lean_interval(args.lean_interval, limit, pairs))
+        print(lean_interval(floor, args.lean_interval, limit, pairs))
     else:
         for row in pairs:
             print(*row, sep='\t')
