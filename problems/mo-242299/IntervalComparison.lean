@@ -560,11 +560,11 @@ theorem relative_hom_card_bound {G A : Type*} [Group G] [Group A] [Finite G] [Fi
 
 /-- In a split central layer, a subgroup bijective over the quotient is the graph
 of a homomorphism, and containing the bottom makes the homomorphism relative. -/
-theorem split_complement_card_bound {G A : Type*} [Group G] [Group A] [Finite G] [Finite A]
-    {p n : ℕ} (hp : p.Prime) (B : Subgroup G) (hi : B.index = p ^ n) :
+private theorem split_complement_card_bound_of {G A : Type*} [Group G] [Group A] [Finite G] [Finite A]
+    (B : Subgroup G) (m : ℕ) (hb : Nat.card {f : G →* A // ∀ g ∈ B, f g = 1} ≤ m) :
     Nat.card {K : Subgroup (G × A) //
       Function.Bijective (Prod.fst ∘ K.subtype) ∧ ∀ g ∈ B, (g, 1) ∈ K} ≤
-      Nat.card A ^ n := by
+      m := by
   classical
   let Source := {K : Subgroup (G × A) //
     Function.Bijective (Prod.fst ∘ K.subtype) ∧ ∀ g ∈ B, (g, 1) ∈ K}
@@ -583,8 +583,16 @@ theorem split_complement_card_bound {G A : Type*} [Group G] [Group A] [Finite G]
     exact Subtype.ext ((hφ K).trans ((congrArg MonoidHom.graph hm).trans (hφ L).symm))
   let : Finite (G →* A) := Finite.of_injective (fun φ : G →* A => (φ : G → A))
     DFunLike.coe_injective
-  exact (Nat.card_le_card_of_injective f hf).trans (relative_hom_card_bound hp B hi)
+  exact (Nat.card_le_card_of_injective f hf).trans hb
 
+
+
+theorem split_complement_card_bound {G A : Type*} [Group G] [Group A] [Finite G] [Finite A]
+    {p n : ℕ} (hp : p.Prime) (B : Subgroup G) (hi : B.index = p ^ n) :
+    Nat.card {K : Subgroup (G × A) //
+      Function.Bijective (Prod.fst ∘ K.subtype) ∧ ∀ g ∈ B, (g, 1) ∈ K} ≤
+      Nat.card A ^ n :=
+  split_complement_card_bound_of B _ (relative_hom_card_bound hp B hi)
 
 private noncomputable def centralComplementEquiv {G : Type*} [Group G]
     {N C : Subgroup G} (hN : N ≤ Subgroup.center G) (hC : C.IsComplement' N) :
@@ -610,10 +618,11 @@ private theorem centralComplementEquiv_apply {G : Type*} [Group G]
 
 /-- A reference complement to a central subgroup makes every complement over
 the same bottom a graph in one common split model. -/
-theorem central_complement_card_bound {G : Type*} [Group G] [Finite G]
+private theorem central_complement_card_bound_of {G : Type*} [Group G] [Finite G]
     {N C B : Subgroup G} (hN : N ≤ Subgroup.center G) (hC : C.IsComplement' N)
-    {p n : ℕ} (hp : p.Prime) (hi : B.relIndex C = p ^ n) :
-    Nat.card {K : Subgroup G // K.IsComplement' N ∧ B ≤ K} ≤ Nat.card N ^ n := by
+    (m : ℕ)
+    (hb : Nat.card {f : C →* N // ∀ g ∈ B.subgroupOf C, f g = 1} ≤ m) :
+    Nat.card {K : Subgroup G // K.IsComplement' N ∧ B ≤ K} ≤ m := by
   classical
   let e := centralComplementEquiv hN hC
   have he (x : C × N) : e x = (x.1 : G) * (x.2 : G) :=
@@ -676,17 +685,28 @@ theorem central_complement_card_bound {G : Type*} [Group G] [Finite G]
       congrArg Subtype.val heq
     exact Subtype.ext (Subgroup.map_injective e.symm.injective hm)
   exact (Nat.card_le_card_of_injective f hf).trans
-    (split_complement_card_bound hp (B.subgroupOf C) hi)
+    (split_complement_card_bound_of (B.subgroupOf C) m hb)
 
+
+
+theorem central_complement_card_bound {G : Type*} [Group G] [Finite G]
+    {N C B : Subgroup G} (hN : N ≤ Subgroup.center G) (hC : C.IsComplement' N)
+    {p n : ℕ} (hp : p.Prime) (hi : B.relIndex C = p ^ n) :
+    Nat.card {K : Subgroup G // K.IsComplement' N ∧ B ≤ K} ≤ Nat.card N ^ n :=
+  central_complement_card_bound_of hN hC _ (relative_hom_card_bound hp (B.subgroupOf C) hi)
+
+universe u
 
 /-- The subgroups in a fixed central quotient fiber that avoid the kernel
 are bounded by the relative homomorphism count. -/
-theorem central_quotient_fiber_bound {G : Type*} [Group G] [Finite G]
+private theorem central_quotient_fiber_bound_of {G : Type u} [Group G] [Finite G]
     (H N : Subgroup G) [N.Normal] (hN : N ≤ Subgroup.center G)
-    (J : Subgroup (G ⧸ N)) {p n : ℕ} (hp : p.Prime)
-    (hi : (H.map (QuotientGroup.mk' N)).relIndex J = p ^ n) :
+    (J : Subgroup (G ⧸ N)) (m : ℕ)
+    (hb : ∀ (U A : Type u) [Group U] [Group A] [Finite U] [Finite A]
+      (B : Subgroup U), B.index = (H.map (QuotientGroup.mk' N)).relIndex J →
+      Nat.card A = Nat.card N → Nat.card {f : U →* A // ∀ g ∈ B, f g = 1} ≤ m) :
     Nat.card {K : Subgroup G //
-      H ≤ K ∧ K.map (QuotientGroup.mk' N) = J ∧ Disjoint K N} ≤ Nat.card N ^ n := by
+      H ≤ K ∧ K.map (QuotientGroup.mk' N) = J ∧ Disjoint K N} ≤ m := by
   classical
   let Source := {K : Subgroup G //
     H ≤ K ∧ K.map (QuotientGroup.mk' N) = J ∧ Disjoint K N}
@@ -721,10 +741,10 @@ theorem central_quotient_fiber_bound {G : Type*} [Group G] [Finite G]
       exact ⟨⟨k, leL K hk⟩, hk, ⟨z, hNL hz⟩, hz, Subtype.ext he⟩
   have hrank {K : Subgroup G} (hK : Disjoint K N) : K.relIndex N = Nat.card N := by
     rw [← Subgroup.inf_relIndex_right, disjoint_iff.mp hK, Subgroup.relIndex_bot_left]
-  have hCindex : (H.subgroupOf L).relIndex (C.val.subgroupOf L) = p ^ n := by
+  have hCindex : (H.subgroupOf L).relIndex (C.val.subgroupOf L) = (H.map (QuotientGroup.mk' N)).relIndex J := by
     rw [Subgroup.relIndex_subgroupOf (leL C)]
     have he := quotient_relIndex_mul N C.property.1
-    rw [C.property.2.1, hi, hrank C.property.2.2,
+    rw [C.property.2.1, hrank C.property.2.2,
       hrank (C.property.2.2.mono_left C.property.1)] at he
     exact (Nat.eq_of_mul_eq_mul_right Nat.card_pos he).symm
   let f (K : Source) : {K : Subgroup L //
@@ -737,19 +757,32 @@ theorem central_quotient_fiber_bound {G : Type*} [Group G] [Finite G]
     rw [Subgroup.map_subgroupOf_eq_of_le (leL K),
       Subgroup.map_subgroupOf_eq_of_le (leL M)] at hmap
     exact Subtype.ext hmap
-  have hbound := central_complement_card_bound hcenter (hcomp C) hp hCindex
   have hc : Nat.card (N.subgroupOf L) = Nat.card N :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNL).toEquiv
-  exact (Nat.card_le_card_of_injective f hf).trans (hc ▸ hbound)
+  exact (Nat.card_le_card_of_injective f hf).trans
+    (central_complement_card_bound_of hcenter (hcomp C) m (hb _ _ _ hCindex hc))
 
 
-/-- The full fiber of a central kernel of order \(p\) has at most \(1+p^n\)
-overgroups at projected relative index \(p^n\). -/
-theorem central_prime_quotient_fiber_bound {G : Type*} [Group G] [Finite G]
+
+
+theorem central_quotient_fiber_bound {G : Type u} [Group G] [Finite G]
     (H N : Subgroup G) [N.Normal] (hN : N ≤ Subgroup.center G)
-    (J : Subgroup (G ⧸ N)) {p n : ℕ} (hp : p.Prime) (hcard : Nat.card N = p)
+    (J : Subgroup (G ⧸ N)) {p n : ℕ} (hp : p.Prime)
     (hi : (H.map (QuotientGroup.mk' N)).relIndex J = p ^ n) :
-    Nat.card {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J} ≤ p ^ n + 1 := by
+    Nat.card {K : Subgroup G //
+      H ≤ K ∧ K.map (QuotientGroup.mk' N) = J ∧ Disjoint K N} ≤ Nat.card N ^ n := by
+  apply central_quotient_fiber_bound_of H N hN J
+  intro U A _ _ _ _ B hBi hA
+  rw [← hA]
+  exact relative_hom_card_bound hp B (hBi.trans hi)
+
+/-- Adding the lift containing a prime-order kernel increases the fiber bound by one. -/
+private theorem central_prime_quotient_fiber_bound_of {G : Type*} [Group G] [Finite G]
+    (H N : Subgroup G) [N.Normal]
+    (J : Subgroup (G ⧸ N)) {p : ℕ} (hp : p.Prime) (hcard : Nat.card N = p)
+    (m : ℕ) (hb : Nat.card {K : Subgroup G //
+      H ≤ K ∧ K.map (QuotientGroup.mk' N) = J ∧ Disjoint K N} ≤ m) :
+    Nat.card {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J} ≤ m + 1 := by
   classical
   let Source := {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J}
   let Avoiding := {K : Subgroup G //
@@ -776,12 +809,19 @@ theorem central_prime_quotient_fiber_bound {G : Type*} [Group G] [Finite G]
     · apply Subtype.ext
       simp [f, hK, hL] at he
       exact congrArg (fun K : Avoiding => K.val) he
-  have hb : Nat.card Avoiding ≤ p ^ n := by
-    simpa [hcard] using central_quotient_fiber_bound H N hN J hp hi
   have he := Nat.card_le_card_of_injective f hf
   rw [card_option_eq] at he
   exact he.trans (Nat.add_le_add_right hb 1)
 
+
+
+theorem central_prime_quotient_fiber_bound {G : Type*} [Group G] [Finite G]
+    (H N : Subgroup G) [N.Normal] (hN : N ≤ Subgroup.center G)
+    (J : Subgroup (G ⧸ N)) {p n : ℕ} (hp : p.Prime) (hcard : Nat.card N = p)
+    (hi : (H.map (QuotientGroup.mk' N)).relIndex J = p ^ n) :
+    Nat.card {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J} ≤ p ^ n + 1 :=
+  central_prime_quotient_fiber_bound_of H N J hp hcard _
+    (by simpa [hcard] using central_quotient_fiber_bound H N hN J hp hi)
 
 abbrev Subspaces (F V : Type*) [Semiring F] [AddCommMonoid V] [Module F V] (m : ℕ) :=
   {W : Submodule F V // Nat.card W = m}
@@ -1033,8 +1073,6 @@ private theorem rank_zero_le {G F V : Type*} [Group G] [Field F] [AddCommGroup V
   let z : Subspaces F V 1 := ⟨⊥, Nat.card_unique⟩
   exact Nat.card_le_card_of_injective (fun _ => z)
     (fun K L _ => Subtype.ext ((he K).trans (he L).symm))
-
-universe u
 
 /-- At each relative rank, an interval in a finite \(p\)-group is bounded by the
 subspaces of that rank in an elementary abelian group of order equal to the index. -/
@@ -1423,5 +1461,97 @@ theorem nilpotent_transitive_comparison {G : Type} [Group G] [Finite G]
     ∃ (Γ : Type) (_ : Group Γ), Nat.card Γ = H.index ∧
       Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup Γ) :=
   lift_comparison H P hPH (nilpotent_comparison (H.subgroupOf P))
+
+
+/-- Coprimality forces a homomorphism trivial on the bottom to be trivial. -/
+theorem relative_hom_eq_one_of_coprime {G A : Type*} [Group G] [Group A]
+    (B : Subgroup G) (h : B.index.Coprime (Nat.card A))
+    (f : G →* A) (hf : ∀ g ∈ B, f g = 1) : f = 1 := by
+  have hb : B ≤ f.ker := fun g hg => hf g hg
+  have hd := Subgroup.index_dvd_of_le hb
+  have hr : f.ker.index ∣ Nat.card A := by
+    rw [Subgroup.index_ker]
+    exact Subgroup.card_dvd_of_le (show f.range ≤ ⊤ from le_top) |>.trans
+      (Subgroup.card_top (G := A)).dvd
+  exact MonoidHom.ker_eq_top_iff.mp
+    (Subgroup.index_eq_one.mp (Nat.eq_one_of_dvd_coprimes h hd hr))
+
+/-- A coprime central quotient fiber has at most one lift that avoids the kernel. -/
+theorem central_quotient_fiber_coprime {G : Type u} [Group G] [Finite G]
+    (H N : Subgroup G) [N.Normal] (hN : N ≤ Subgroup.center G)
+    (J : Subgroup (G ⧸ N))
+    (hc : ((H.map (QuotientGroup.mk' N)).relIndex J).Coprime (Nat.card N)) :
+    Nat.card {K : Subgroup G //
+      H ≤ K ∧ K.map (QuotientGroup.mk' N) = J ∧ Disjoint K N} ≤ 1 := by
+  apply central_quotient_fiber_bound_of H N hN J
+  intro U A _ _ _ _ B hB hA
+  have hc' : B.index.Coprime (Nat.card A) := by simpa [hB, hA] using hc
+  let f : {f : U →* A // ∀ g ∈ B, f g = 1} → Unit := fun _ => ()
+  have hf : Function.Injective f := by
+    intro x y _
+    exact Subtype.ext ((relative_hom_eq_one_of_coprime B hc' x.val x.property).trans
+      (relative_hom_eq_one_of_coprime B hc' y.val y.property).symm)
+  simpa using Nat.card_le_card_of_injective f hf
+
+
+/-- Lift the comparison across a central prime layer coprime to the quotient index. -/
+theorem lift_coprime_central_prime {G : Type} [Group G] [Finite G]
+    (H N : Subgroup G) [N.Normal] (hN : N ≤ Subgroup.center G)
+    {p : ℕ} (hp : p.Prime) (hpN : Nat.card N = p) (havoid : ¬ N ≤ H)
+    (hc : (H.map (QuotientGroup.mk' N)).index.Coprime p)
+    (comparison : ∃ (Γ : Type) (_ : Group Γ),
+      Nat.card Γ = (H.map (QuotientGroup.mk' N)).index ∧
+        Nat.card {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J} ≤
+          Nat.card (Subgroup Γ)) :
+    ∃ (Γ : Type) (_ : Group Γ), Nat.card Γ = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup Γ) := by
+  classical
+  obtain ⟨Γ, hΓ, hΓcard, hΓsub⟩ := comparison
+  let Q := H.map (QuotientGroup.mk' N)
+  have he : Q.index * p = H.index := by
+    have h := (prime_quotient_relIndex hp N hpN
+      (show H ≤ ⊤ from le_top) havoid).1 (show N ≤ ⊤ from le_top)
+    rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N),
+      Subgroup.relIndex_top_right, Subgroup.relIndex_top_right] at h
+    exact h
+  let : Finite Γ := Nat.finite_of_card_ne_zero (hΓcard.symm ▸ Q.index_ne_zero_of_finite)
+  let f (K : {K : Subgroup G // H ≤ K}) : {J : Subgroup (G ⧸ N) // Q ≤ J} :=
+    ⟨K.val.map (QuotientGroup.mk' N), Subgroup.map_mono K.property⟩
+  have hf (J : {J : Subgroup (G ⧸ N) // Q ≤ J}) :
+      Nat.card {K // f K = J} ≤ 2 := by
+    let T := {K : Subgroup G // H ≤ K ∧ K.map (QuotientGroup.mk' N) = J.val}
+    let g (K : {K // f K = J}) : T :=
+      ⟨K.val.val, K.val.property, congrArg (fun J : {J : Subgroup (G ⧸ N) // Q ≤ J} => J.val)
+        K.property⟩
+    have hg : Function.Injective g := fun _ _ h =>
+      Subtype.ext (Subtype.ext (congrArg (fun x : T => x.val) h))
+    have hcJ : (Q.relIndex J.val).Coprime (Nat.card N) := by
+      rw [hpN]
+      exact hc.coprime_dvd_left (Subgroup.relIndex_dvd_index_of_le J.property)
+    exact (Nat.card_le_card_of_injective g hg).trans
+      (central_prime_quotient_fiber_bound_of H N J.val hp hpN 1
+        (central_quotient_fiber_coprime H N hN J.val hcJ))
+  have hcount := finite_fiber_card_bound f 2 hf
+  let P (x : Subgroup Γ × Bool) : Subgroup (Γ × N) :=
+    x.1.prod (if x.2 then ⊤ else ⊥)
+  have hbot : (⊥ : Subgroup N) ≠ ⊤ := by
+    intro h
+    have he := congrArg (fun L : Subgroup N => Nat.card L) h
+    rw [Subgroup.card_bot, Subgroup.card_top, hpN] at he
+    exact hp.ne_one he.symm
+  have hP : Function.Injective P := by
+    rintro ⟨S, b⟩ ⟨T, c⟩ heq
+    have hpairs := subgroup_product_injective (a₁ := (S, if b then (⊤ : Subgroup N) else ⊥))
+      (a₂ := (T, if c then (⊤ : Subgroup N) else ⊥)) heq
+    have hST : S = T := congrArg Prod.fst hpairs
+    apply Prod.ext hST
+    have h := congrArg Prod.snd hpairs
+    cases b <;> cases c <;> simp_all
+  refine ⟨Γ × N, inferInstance, ?_, ?_⟩
+  · rw [Nat.card_prod, hΓcard, hpN]
+    exact he
+  · have hg := Nat.card_le_card_of_injective P hP
+    rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at hg
+    exact hcount.trans ((Nat.mul_le_mul_right _ hΓsub).trans hg)
 
 end LeftToSolve.MO242299
