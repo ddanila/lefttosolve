@@ -41,10 +41,10 @@ SITE = on_main.SITE
 RECORD = ROOT/'SINGLES.md'
 
 
-def api(path, body=None, method=None, attempts=5, pause=12, timeout=150):
+def api(path, body=None, method=None, attempts=2, pause=2, timeout=15):
     """Retry reads briefly. Let the caller reconcile writes and honor shared cooldowns."""
     if method and method != 'GET':
-        return request_once(path, body, method, timeout=timeout)
+        return request_once(path, body, method, timeout=30)
     for attempt in range(attempts):
         answer, problem = request_once(path, body, method, timeout=timeout)
         if answer is not None or 'HTTP 404' in problem:
@@ -172,28 +172,44 @@ def main():
         sys.exit(f'send_singles: GitHub did not answer ({problem or problem2}). Nothing sent; run it again')
     handle, revision = user['login'], head['object']['sha']
     plan_rows = [row for row in rows((ROOT/'PLAN.md').read_text(encoding='utf-8')) if not options.paths or row[0] in options.paths]
-    tree = {}
-    for folder in on_main.FOLDERS:
-        data, problem = api(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}', attempts=6)
-        if not isinstance(data, dict) or data.get('truncated'):
-            sys.exit(f'send_singles: could not read {folder}/ on main ({problem}). Nothing sent; run it again')
-        tree.update({f'{folder}/{item["path"]}': item['sha'] for item in data['tree']})
-    ours = on_main.our_pull_requests()
+    if not plan_rows:
+        print('send_singles: no matching receipt rows')
+        return
+    tree, statements = {}, set()
+    if options.paths:
+        for path in sorted({path for path, *_ in plan_rows} | {prerequisite(row[0]) for row in plan_rows}):
+            answer, problem = api(f'repos/{UPSTREAM}/contents/{path}?ref={revision}')
+            if answer is None and re.match(r'^HTTP 404\b', problem):
+                continue
+            if not isinstance(answer, dict) or answer.get('path') != path or answer.get('type') != 'file':
+                sys.exit(f'send_singles: could not check {path} on main ({problem or "unexpected response"}). Nothing sent')
+            if path.startswith('statements/'):
+                statements.add(path)
+            else:
+                tree[path] = answer['sha']
+    else:
+        for folder in on_main.FOLDERS:
+            data, problem = api(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}')
+            if not isinstance(data, dict) or data.get('truncated'):
+                sys.exit(f'send_singles: could not read {folder}/ on main ({problem}). Nothing sent; retry with exact paths')
+            tree.update({f'{folder}/{item["path"]}': item['sha'] for item in data['tree']})
+    ours = on_main.our_pull_requests(handle=handle)
     if isinstance(ours, tuple):          # (open, accepted but still listed as waiting): only the open ones block a filing
         ours = ours[0]
     if ours is None:
         sys.exit('send_singles: the site did not list our pull requests. Nothing sent; run it again')
-    class Any:                      # first pass: find the candidates, then ask main only for their statements
-        def __contains__(self, item):
-            return True
-    take, left = choose(plan_rows, tree, Any(), listed() | set(ours))
-    statements = set()
-    for path in sorted({need for path in take if (need := prerequisite(path)).startswith('statements/')}):
-        answer, problem = api(f'repos/{UPSTREAM}/contents/{path}?ref={revision}', attempts=4, pause=6, timeout=40)
-        if answer:
-            statements.add(path)
-        elif 'HTTP 404' not in problem:
-            sys.exit(f'send_singles: could not check {path} on main ({problem}). Nothing sent; run it again')
+    if not options.paths:
+        class Any:                      # first pass: find the candidates, then ask main only for their statements
+            def __contains__(self, item):
+                return True
+        take, left = choose(plan_rows, tree, Any(), listed() | set(ours))
+        statements = set()
+        for path in sorted({need for path in take if (need := prerequisite(path)).startswith('statements/')}):
+            answer, problem = api(f'repos/{UPSTREAM}/contents/{path}?ref={revision}')
+            if answer:
+                statements.add(path)
+            elif 'HTTP 404' not in problem:
+                sys.exit(f'send_singles: could not check {path} on main ({problem}). Nothing sent; run it again')
     take, left = choose(plan_rows, tree, statements, listed() | set(ours))
     take = dict(sorted(take.items())[:options.limit])
     for path, reason in left:

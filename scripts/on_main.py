@@ -140,10 +140,11 @@ def shorter(ours, theirs):
     return theirs-ours >= 20 and ours <= theirs*0.95
 
 
-def our_pull_requests(waiting_numbers=()):
+def our_pull_requests(waiting_numbers=(), *, handle=None):
     """Return open PR paths and accepted PR paths still listed as waiting."""
-    user = gh_json('user')
-    handle = user.get('login') if isinstance(user, dict) else None
+    if handle is None:
+        user = gh_json('user')
+        handle = user.get('login') if isinstance(user, dict) else None
     if not handle:
         return None
     found, accepted = {}, {}

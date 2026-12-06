@@ -57,6 +57,14 @@ Use current platform rules when judging filing priority. The signed site queue c
 - **Only one machine pushes to a given pull request.** A second push cancels the check that is running. The machine that runs the watchers owns every push to the platform; any other checkout of this repository only reads the platform and pushes here.
 - **Results arrive days later.** Nothing merged today says nothing about today's work. Judge progress by what is filed and where it stands in the queue.
 
+## When the filing service fails
+
+1. Run `python3 scripts/status.py --local-only` for due checks and offline work. Keep each failing operation tied to its path and owner in PLAN.md.
+2. For a failed read, leave that evidence pending. Retry the smallest due read when its cooldown allows it. For an eligible receipted single, pass the exact proof or reduction path to `send_singles.py --send` to avoid full proof and reduction directory scans.
+3. For an uncertain write, reconcile the original receipt or fork branch and PR before retrying. Record the status, request ID, and next UTC check when available. Run the independent offline action during the wait.
+
+The [submission outage runbook](LESSONS.md#submission-outage-runbook) has the recovery commands.
+
 ## Two ways in: the site queue first, GitHub second
 
 The site has its own signed queue, separate from GitHub pull requests. It receipts each file first-come, the second it is received, and it does not need GitHub to answer. Rivals file there: on 4 December MO 299134 had two rival receipts, 31 and 1 minutes old, when our own proof passed the checker, and a GitHub search showed nothing.

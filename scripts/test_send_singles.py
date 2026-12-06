@@ -39,6 +39,44 @@ class Choosing(unittest.TestCase):
         self.assertTrue(body.startswith('Lease: none\nAgent: codex\nModel: gpt-6\n'))
 
 
+class ExactPathPreflight(unittest.TestCase):
+    def run_sender(self, proof_answer):
+        proof = 'proofs/mo-1.lean'
+        statement = 'statements/mo-1.lean'
+        answers = [
+            ({'login': 'owner'}, ''),
+            ({'object': {'sha': 'base'}}, ''),
+            proof_answer,
+            ({'path': statement, 'type': 'file', 'sha': 'statement'}, ''),
+        ]
+        rows = [(proof, '31000', HEAD, 'None recorded')]
+        with (patch('sys.argv', ['send_singles.py', proof]),
+              patch.object(send_singles, 'rows', return_value=rows),
+              patch.object(send_singles, 'api', side_effect=answers) as api,
+              patch.object(send_singles, 'listed', return_value=set()),
+              patch.object(on_main, 'our_pull_requests', return_value=({}, {})) as ours,
+              patch.object(send_singles.Path, 'read_bytes', return_value=PROOF),
+              patch('builtins.print') as output):
+            if proof_answer[1].startswith('HTTP 502'):
+                with self.assertRaisesRegex(SystemExit, 'HTTP 502.*Nothing sent'):
+                    send_singles.main()
+                self.assertEqual(api.call_count, 3)
+                ours.assert_not_called()
+            else:
+                send_singles.main()
+                self.assertEqual([call.args[0] for call in api.call_args_list[2:]],
+                                 [f'repos/{send_singles.UPSTREAM}/contents/{path}?ref=base'
+                                  for path in (proof, statement)])
+                ours.assert_called_once_with(handle='owner')
+                output.assert_any_call(f'  SINGLE {proof}')
+
+    def test_exact_preflight_checks_only_two_paths_at_the_same_commit(self):
+        self.run_sender((None, 'HTTP 404 Not Found'))
+
+    def test_gateway_failure_does_not_count_as_an_absent_proof(self):
+        self.run_sender((None, 'HTTP 502 Bad Gateway'))
+
+
 class Filing(unittest.TestCase):
     def file(self):
         return send_singles.file_one('proofs/mo-1.lean', PROOF, '31000', 'owner',
