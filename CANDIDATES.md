@@ -5757,3 +5757,141 @@ four and abelian Sylow groups of exponent four or nine.
 The first test run admitted an index divisible by
 (q^2); the corrected selection requires precisely one
 factor of (q), as in the theorem.
+
+### Central commutator layers can be replaced by elementary abelian factors
+
+The preceding comparison also bounds the weighted
+counts needed to lift through central subgroups.
+For an overgroup \(K\ge H\), let \(r(K,H)\) be
+the dimension of the homomorphisms \(K\to C_p\)
+vanishing on \(H\). At each relative order,
+weight \(K\) by \(p^{t r(K,H)}\) for any
+nonnegative integer \(t\). The comparison by
+\(\Gamma\) bounds these weighted counts, with
+\(r(J,1)\) used for its subgroups \(J\).
+
+For the \(q\)-free part, any such homomorphism
+is determined by its restriction to \(W=K\cap P\).
+In the fiber over \(J\le V\) with intersection
+\(D\le M\) of relative order \(p^\ell\), restriction
+to \(D\) gives at most \(\ell\) dimensions.
+The homomorphisms trivial on \(D\) have dimension
+at most \(g(J)\). The comparison graph has
+exactly \(\ell+g(J)\) dimensions, so the
+fiber count remains valid after weighting.
+
+For the \(q\)-divisible part, restriction to \(M\)
+gives at most \(a=\log_p[M:R]\) dimensions.
+The homomorphisms trivial on \(M\) come from
+the \(Q\)-invariant linear characters of \(W/M\):
+they kill the Sylow \(q\)-subgroup and their
+restrictions to \(W/M\) are invariant under it.
+By averaging, their dimension is the number
+of generators of \((W/M)^Q\).
+In the comparison subgroup over
+\((W/M)\oplus C_p^a\), all these fixed-factor
+characters still contribute, together with the
+\(a\) trivial coordinates. Hence the equal
+fiber sizes again give a weighted bound.
+
+Now let \(Z\) be a central subgroup of \(G\)
+of order \(p\). If \(Z\le H\), quotient by
+\(Z\) without changing the interval or the
+weights. Otherwise project to \(G/Z\) with
+stabilizer \(HZ/Z\). If \(K\) contains \(Z\),
+then its relative order is \(p\) times the
+relative order of its image. Restriction to
+\(Z\) gives
+\(r(K,H)\le r(K/Z,HZ/Z)+1\).
+If \(K\) does not contain \(Z\), its relative
+order and rank agree with those of its image
+\(KZ/Z\). In a nonempty fiber choose one
+complement containing \(H\). All others are
+graphs of homomorphisms into \(Z\) vanishing
+on the stabilizer, so the fiber has size
+\(p^{r(KZ/Z,HZ/Z)}\).
+
+Consequently the weighted bound lifts by
+multiplying the comparison group for the
+quotient by \(C_p\).
+For a subgroup \(J\) of the quotient
+comparison group, the product has one
+subgroup \(J\times C_p\) containing the new
+factor, with relative rank raised by one.
+Its \(p^{r(J,1)}\) graph complements preserve
+rank and order. These give exactly the two
+contributions bounding the original interval.
+
+In particular the comparison at index
+\(p^kq\) holds if the normal Sylow \(p\)-subgroup
+\(P\) has \([P,P]\) in the hypercenter of \(G\),
+the union of the upper central series.
+If the commutator subgroup is nontrivial,
+its normality and containment in the upper
+central series imply it meets the center
+nontrivially. Choose a central subgroup of
+order \(p\) there and quotient it out.
+Repeat until the Sylow \(p\)-subgroup is
+abelian, use the weighted comparison,
+and lift one central layer at a time.
+This covers, for example, normal
+class-two Sylow \(p\)-subgroups whose
+commutator subgroup is centralized by the
+Sylow \(q\)-subgroup.
+
+Exact subgroup enumeration checked the
+weighted counts for four intervals in two
+nonabelian split groups, using a quaternion
+group and a group of upper unitriangular
+matrices of order 27 as the Sylow subgroups.
+The tests included passing through a
+central subgroup already in the stabilizer.
+
+### A normal stabilizer projection allows general mixed indices
+
+The averaging comparison also works for
+a finite semidirect product \(G=P\rtimes Q\)
+with \(P\) an abelian \(p\)-group and \(|Q|\)
+coprime to \(p\), under a condition on
+the stabilizer. Suppose \(H=R\rtimes U\)
+with \(R\le P\) invariant under \(Q\)
+and \(U\unlhd Q\). Quotient out \(R\)
+and write \(V=P/R\), so the stabilizer
+is now \(U\). Decompose \(V\) by averaging
+over \(U\) into \(V^U\oplus V_1\).
+Use the comparison group
+\[
+  (V^U\oplus V_1)\rtimes(Q/U),
+\]
+with the induced action on \(V^U\)
+and trivial action on \(V_1\).
+Its order is \([G:H]\).
+
+For any overgroup of \(U\), let \(S\ge U\)
+be its projection in \(Q\) and \(W\le V\)
+its intersection with the base. The subgroup
+\(W\) is \(S\)-invariant, so the averaging
+decomposition preserves it, and \(W\)
+is invariant under the modified action
+of \(S/U\) in the comparison group.
+In \(V/W\) the overgroup is a graph
+of a cocycle on \(S\) that vanishes on \(U\).
+Averaging a cocycle over \(S\) shows it is
+of the form \(f(x)=v-xv\), and it vanishes
+on \(U\) exactly when \(v\) is \(U\)-fixed.
+Thus the fiber over \(W,S\) has size
+\[
+  |(V/W)^U|\,/\,|(V/W)^S|.
+\]
+For the comparison base and \(S/U\),
+the orbit of the complements under base
+conjugation has exactly this size:
+the modified action agrees on the
+\(U\)-fixed factor and is trivial
+on the other factor. Different pairs
+\(W,S\) give different pairs \(W,S/U\),
+and the comparison relative order is
+\(|W|[S:U]\).
+So the order-by-order bound holds here
+without a restriction on the prime
+factorization of the index of \(U\).
