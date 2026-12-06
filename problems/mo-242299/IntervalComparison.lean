@@ -1180,4 +1180,248 @@ theorem prime_power {p : ℕ} (hp : p.Prime) {G : Type} [Group G] [Finite G]
     rw [← Nat.card_congr (Equiv.ofBijective f hf), ← Nat.card_congr e]
     exact hc.trans (Nat.card_le_card_of_injective g hg)
 
+
+/-- Coprime indices exclude a common nontrivial Goursat quotient. -/
+theorem coprime_product_overgroup {G T : Type*} [Group G] [Group T]
+    (H : Subgroup G) (B : Subgroup T) (hc : H.index.Coprime B.index)
+    {K : Subgroup (G × T)} (hK : H.prod B ≤ K) :
+    ∃ (U : Subgroup G) (W : Subgroup T), H ≤ U ∧ B ≤ W ∧ K = U.prod W := by
+  obtain ⟨U, W, M, N, _, _, e, he⟩ := K.goursat
+  have hm : H ≤ M.map U.subtype := by
+    intro x hx
+    have hmem : (x, (1 : T)) ∈ K := hK ⟨hx, B.one_mem⟩
+    rw [he] at hmem
+    obtain ⟨⟨u, w⟩, huv, hw⟩ := hmem
+    have hw1 : w = 1 := Subtype.ext (congrArg Prod.snd hw)
+    have hgraph : e (QuotientGroup.mk' M u) = QuotientGroup.mk' N w := huv
+    have hu : QuotientGroup.mk' M u = 1 := e.injective (by simpa [hw1] using hgraph)
+    exact ⟨u, (QuotientGroup.eq_one_iff u).mp hu, congrArg Prod.fst hw⟩
+  have hn : B ≤ N.map W.subtype := by
+    intro y hy
+    have hmem : ((1 : G), y) ∈ K := hK ⟨H.one_mem, hy⟩
+    rw [he] at hmem
+    obtain ⟨⟨u, w⟩, huv, hu⟩ := hmem
+    have hu1 : u = 1 := Subtype.ext (congrArg Prod.fst hu)
+    have hgraph : e (QuotientGroup.mk' M u) = QuotientGroup.mk' N w := huv
+    have hw : QuotientGroup.mk' N w = 1 := by simpa [hu1] using hgraph.symm
+    exact ⟨w, (QuotientGroup.eq_one_iff w).mp hw, congrArg Prod.snd hu⟩
+  have hM : M.index ∣ H.index := by
+    have hd := Subgroup.index_dvd_of_le hm
+    rw [Subgroup.index_map_of_injective M U.subtype_injective, Subgroup.range_subtype] at hd
+    exact (dvd_mul_right _ _).trans hd
+  have hN : N.index ∣ B.index := by
+    have hd := Subgroup.index_dvd_of_le hn
+    rw [Subgroup.index_map_of_injective N W.subtype_injective, Subgroup.range_subtype] at hd
+    exact (dvd_mul_right _ _).trans hd
+  have hi : M.index = N.index := Nat.card_congr e.toEquiv
+  have hMtop : M = ⊤ := Subgroup.index_eq_one.mp
+    (Nat.eq_one_of_dvd_coprimes hc hM (hi.symm ▸ hN))
+  have hNtop : N = ⊤ := Subgroup.index_eq_one.mp
+    (hi.symm.trans (Subgroup.index_eq_one.mpr hMtop))
+  have hU : H ≤ U := hm.trans ((Subgroup.map_le_range _ _).trans_eq (Subgroup.range_subtype U))
+  have hW : B ≤ W := hn.trans ((Subgroup.map_le_range _ _).trans_eq (Subgroup.range_subtype W))
+  refine ⟨U, W, hU, hW, ?_⟩
+  rw [he]
+  ext x
+  constructor
+  · rintro ⟨⟨u, w⟩, _, rfl⟩
+    exact ⟨u.property, w.property⟩
+  · intro hx
+    let u : U := ⟨x.1, hx.1⟩
+    let w : W := ⟨x.2, hx.2⟩
+    have hu : QuotientGroup.mk' M u = 1 :=
+      (QuotientGroup.eq_one_iff u).mpr (hMtop ▸ Subgroup.mem_top u)
+    have hw : QuotientGroup.mk' N w = 1 :=
+      (QuotientGroup.eq_one_iff w).mpr (hNtop ▸ Subgroup.mem_top w)
+    exact ⟨(u, w), by change e (QuotientGroup.mk' M u) = QuotientGroup.mk' N w
+                      rw [hu, hw, map_one], rfl⟩
+
+
+private theorem subgroup_product_injective {G T : Type*} [Group G] [Group T] :
+    Function.Injective (fun z : Subgroup G × Subgroup T => z.1.prod z.2) := by
+  intro U W he
+  apply Prod.ext
+  · ext x
+    have hx := SetLike.ext_iff.mp he (x, (1 : T))
+    simpa [Subgroup.mem_prod] using hx
+  · ext y
+    have hy := SetLike.ext_iff.mp he ((1 : G), y)
+    simpa [Subgroup.mem_prod] using hy
+
+/-- An interval over a product with coprime indices is the product of the
+two factor intervals as a finite type. -/
+theorem coprime_product_interval_card {G T : Type*} [Group G] [Group T]
+    (H : Subgroup G) (B : Subgroup T) (hc : H.index.Coprime B.index) :
+    Nat.card {K : Subgroup (G × T) // H.prod B ≤ K} =
+      Nat.card {U : Subgroup G // H ≤ U} * Nat.card {W : Subgroup T // B ≤ W} := by
+  let f (z : {U : Subgroup G // H ≤ U} × {W : Subgroup T // B ≤ W}) :
+      {K : Subgroup (G × T) // H.prod B ≤ K} :=
+    ⟨z.1.val.prod z.2.val, fun _ hz => ⟨z.1.property hz.1, z.2.property hz.2⟩⟩
+  have hf : Function.Bijective f := by
+    constructor
+    · intro U W he
+      have hh := subgroup_product_injective
+        (a₁ := (U.1.val, U.2.val)) (a₂ := (W.1.val, W.2.val))
+        (congrArg (fun K : {K : Subgroup (G × T) // H.prod B ≤ K} => K.val) he)
+      exact Prod.ext (Subtype.ext (congrArg Prod.fst hh)) (Subtype.ext (congrArg Prod.snd hh))
+    · intro K
+      obtain ⟨U, W, hU, hW, he⟩ := coprime_product_overgroup H B hc K.property
+      exact ⟨(⟨U, hU⟩, ⟨W, hW⟩), Subtype.ext he.symm⟩
+  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod]
+
+/-- Comparison groups combine over a direct product when the two bottom
+indices are coprime. -/
+theorem coprime_product_comparison {G T : Type} [Group G] [Group T] [Finite G] [Finite T]
+    (H : Subgroup G) (B : Subgroup T) (hc : H.index.Coprime B.index)
+    (hH : ∃ (Γ : Type) (_ : Group Γ), Nat.card Γ = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup Γ))
+    (hB : ∃ (Δ : Type) (_ : Group Δ), Nat.card Δ = B.index ∧
+      Nat.card {K : Subgroup T // B ≤ K} ≤ Nat.card (Subgroup Δ)) :
+    ∃ (Γ : Type) (_ : Group Γ), Nat.card Γ = (H.prod B).index ∧
+      Nat.card {K : Subgroup (G × T) // H.prod B ≤ K} ≤ Nat.card (Subgroup Γ) := by
+  obtain ⟨Γ, hΓ, hΓcard, hΓsub⟩ := hH
+  obtain ⟨Δ, hΔ, hΔcard, hΔsub⟩ := hB
+  have hΓnz : Nat.card Γ ≠ 0 := hΓcard.symm ▸ H.index_ne_zero_of_finite
+  have hΔnz : Nat.card Δ ≠ 0 := hΔcard.symm ▸ B.index_ne_zero_of_finite
+  let : Finite Γ := Nat.finite_of_card_ne_zero hΓnz
+  let : Finite Δ := Nat.finite_of_card_ne_zero hΔnz
+  refine ⟨Γ × Δ, inferInstance, ?_, ?_⟩
+  · rw [Nat.card_prod, hΓcard, hΔcard, Subgroup.index_prod]
+  · rw [coprime_product_interval_card H B hc]
+    exact (Nat.mul_le_mul hΓsub hΔsub).trans (by
+      rw [← Nat.card_prod]
+      exact Nat.card_le_card_of_injective _ subgroup_product_injective)
+
+
+/-- Transfer a comparison through an isomorphism of the ambient groups. -/
+theorem lift_comparison_equiv {G T : Type} [Group G] [Group T] [Finite G] [Finite T]
+    (e : G ≃* T) (H : Subgroup G)
+    (comparison : ∃ (Γ : Type) (_ : Group Γ), Nat.card Γ = (H.map e.toMonoidHom).index ∧
+      Nat.card {K : Subgroup T // H.map e.toMonoidHom ≤ K} ≤ Nat.card (Subgroup Γ)) :
+    ∃ (Γ : Type) (_ : Group Γ), Nat.card Γ = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup Γ) := by
+  obtain ⟨Γ, hΓ, hcard, hsub⟩ := comparison
+  let f (K : {K : Subgroup G // H ≤ K}) :
+      {L : Subgroup T // H.map e.toMonoidHom ≤ L} :=
+    ⟨K.val.map e.toMonoidHom, Subgroup.map_mono K.property⟩
+  have hf : Function.Injective f := by
+    intro K L he
+    exact Subtype.ext (Subgroup.map_injective e.injective
+      (congrArg (fun J : {L : Subgroup T // H.map e.toMonoidHom ≤ L} => J.val) he))
+  exact ⟨Γ, hΓ, hcard.trans (Subgroup.index_map_equiv H e),
+    (Nat.card_le_card_of_injective f hf).trans hsub⟩
+
+/-- A direct product of finite groups of coprime prime-power orders has a
+comparison for every subgroup interval. -/
+theorem two_prime_power_factors {G T : Type} [Group G] [Group T] [Finite G] [Finite T]
+    {p q a b : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hG : Nat.card G = p ^ a) (hT : Nat.card T = q ^ b)
+    (hc : (Nat.card G).Coprime (Nat.card T)) (K : Subgroup (G × T)) :
+    ∃ (Γ : Type) (_ : Group Γ), Nat.card Γ = K.index ∧
+      Nat.card {L : Subgroup (G × T) // K ≤ L} ≤ Nat.card (Subgroup Γ) := by
+  have hbot : (⊥ : Subgroup G).prod (⊥ : Subgroup T) ≤ K := by simp
+  have hcop : (⊥ : Subgroup G).index.Coprime (⊥ : Subgroup T).index := by
+    simpa only [Subgroup.index_bot] using hc
+  obtain ⟨H, B, _, _, hK⟩ := coprime_product_overgroup ⊥ ⊥ hcop hbot
+  have hh := H.index_dvd_card
+  have hb := B.index_dvd_card
+  have hcop' := hc.coprime_dvd_left hh |>.coprime_dvd_right hb
+  rw [hG] at hh
+  rw [hT] at hb
+  obtain ⟨i, _, hi⟩ := (Nat.dvd_prime_pow hp).mp hh
+  obtain ⟨j, _, hj⟩ := (Nat.dvd_prime_pow hq).mp hb
+  rw [hK]
+  exact coprime_product_comparison H B hcop' (prime_power hp H hi) (prime_power hq B hj)
+
+
+private def HasIntervalComparison (G : Type) [Group G] : Prop :=
+  ∀ H : Subgroup G, ∃ (Γ : Type) (_ : Group Γ), Nat.card Γ = H.index ∧
+    Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup Γ)
+
+private theorem comparison_product {G T : Type} [Group G] [Group T] [Finite G] [Finite T]
+    (hc : (Nat.card G).Coprime (Nat.card T)) (hG : HasIntervalComparison G)
+    (hT : HasIntervalComparison T) : HasIntervalComparison (G × T) := by
+  intro K
+  have hbot : (⊥ : Subgroup G).prod (⊥ : Subgroup T) ≤ K := by simp
+  have hcop : (⊥ : Subgroup G).index.Coprime (⊥ : Subgroup T).index := by
+    simpa only [Subgroup.index_bot] using hc
+  obtain ⟨H, B, _, _, hK⟩ := coprime_product_overgroup ⊥ ⊥ hcop hbot
+  rw [hK]
+  exact coprime_product_comparison H B
+    ((hc.coprime_dvd_left H.index_dvd_card).coprime_dvd_right B.index_dvd_card) (hG H) (hT B)
+
+private theorem comparison_fin_product (n : ℕ) : ∀ (T : Fin n → Type)
+    [∀ i, Group (T i)] [∀ i, Finite (T i)],
+    Pairwise (fun i j => (Nat.card (T i)).Coprime (Nat.card (T j))) →
+    (∀ i, HasIntervalComparison (T i)) → HasIntervalComparison (∀ i, T i) := by
+  induction n with
+  | zero =>
+    intro T _ _ _ _ H
+    have htop : H = ⊤ := top_unique (fun g _ => by
+      have hg : g = 1 := funext (fun i => Fin.elim0 i)
+      exact hg.symm ▸ H.one_mem)
+    exact prime_power (p := 2) Nat.prime_two H (a := 0)
+      (by rw [htop, Subgroup.index_top, pow_zero])
+  | succ n ih =>
+    intro T _ _ hc hT H
+    let U (i : Fin n) := T i.succ
+    let e : (∀ i, T i) ≃* T 0 × (∀ i, U i) :=
+      { (Fin.consEquiv T).symm with map_mul' := fun _ _ => rfl }
+    have hU : Pairwise (fun i j => (Nat.card (U i)).Coprime (Nat.card (U j))) :=
+      fun i j he => hc (fun hs => he (Fin.succ_injective _ hs))
+    have hcop : (Nat.card (T 0)).Coprime (Nat.card (∀ i, U i)) := by
+      rw [Nat.card_pi]
+      exact Nat.coprime_prod_right_iff.mpr (fun i _ => hc (Fin.succ_ne_zero i).symm)
+    exact lift_comparison_equiv e H
+      (comparison_product hcop (hT 0) (ih U hU (fun i => hT i.succ)) (H.map e.toMonoidHom))
+
+private def reindexGroups {ι κ : Type*} (S : ι → Type*) [∀ i, Group (S i)]
+    (e : ι ≃ κ) : (∀ i, S i) ≃* (∀ j, S (e.symm j)) :=
+  { Equiv.piCongrLeft' S e with map_mul' := fun _ _ => rfl }
+
+/-- The subgroup comparison for all finite nilpotent ambient groups. -/
+theorem nilpotent_comparison {G : Type} [Group G] [Finite G] [Group.IsNilpotent G]
+    (H : Subgroup G) :
+    ∃ (Γ : Type) (_ : Group Γ), Nat.card Γ = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup Γ) := by
+  classical
+  let ι := ↑(Nat.card G).primeFactors
+  let P (p : ι) : Sylow p.val G := Classical.choice inferInstance
+  let S (p : ι) : Type := (P p : Subgroup G)
+  let e : (∀ p : ι, S p) ≃* G :=
+    (MulEquiv.piCongrRight (fun p : ι => by
+      let : Fact p.val.Prime := ⟨Nat.prime_of_mem_primeFactors p.property⟩
+      let : Unique (Sylow p.val G) := Sylow.unique_of_normal (P p) inferInstance
+      exact (MulEquiv.piUnique (fun Q : Sylow p.val G => (Q : Subgroup G))).symm)).trans
+      (Sylow.directProductOfNormal fun _ => inferInstance)
+  let τ := Fintype.equivFin ι
+  let T (i : Fin (Fintype.card ι)) : Type := S (τ.symm i)
+  let e' := e.symm.trans (reindexGroups S τ)
+  have hcop : Pairwise (fun i j => (Nat.card (T i)).Coprime (Nat.card (T j))) := by
+    intro i j hij
+    let : Fact (τ.symm i).val.Prime := ⟨Nat.prime_of_mem_primeFactors (τ.symm i).property⟩
+    let : Fact (τ.symm j).val.Prime := ⟨Nat.prime_of_mem_primeFactors (τ.symm j).property⟩
+    exact IsPGroup.coprime_card_of_ne _ _ (fun h => hij (τ.symm.injective (Subtype.ext h)))
+      _ _ (P (τ.symm i)).isPGroup' (P (τ.symm j)).isPGroup'
+  have hcomp (i : Fin (Fintype.card ι)) : HasIntervalComparison (T i) := by
+    intro B
+    let : Fact (τ.symm i).val.Prime := ⟨Nat.prime_of_mem_primeFactors (τ.symm i).property⟩
+    have hPG : IsPGroup (τ.symm i).val (T i) := (P (τ.symm i)).isPGroup'
+    obtain ⟨n, hn⟩ := hPG.exists_card_eq
+    have hd := B.index_dvd_card
+    rw [hn] at hd
+    have hp : (τ.symm i).val.Prime := Fact.out
+    obtain ⟨k, _, hk⟩ := (Nat.dvd_prime_pow hp).mp hd
+    exact prime_power hp B hk
+  exact lift_comparison_equiv e' H
+    (comparison_fin_product _ T hcop hcomp (H.map e'.toMonoidHom))
+
+/-- A nilpotent subgroup transitive on the bottom cosets gives a comparison. -/
+theorem nilpotent_transitive_comparison {G : Type} [Group G] [Finite G]
+    (H P : Subgroup G) [Group.IsNilpotent P]
+    (hPH : ∀ g : G, ∃ p ∈ P, ∃ h ∈ H, p * h = g) :
+    ∃ (Γ : Type) (_ : Group Γ), Nat.card Γ = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup Γ) :=
+  lift_comparison H P hPH (nilpotent_comparison (H.subgroupOf P))
+
 end LeftToSolve.MO242299
