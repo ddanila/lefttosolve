@@ -15655,3 +15655,92 @@ displacements, whereas $DK$ can transfer
 kernel values to strictly longer cyclic
 factors. This is the obstruction to using
 the same quadratic collection argument.
+
+### Paired involutions with image containment
+
+The paired-involution case gives the full
+quartic law under image containment for
+arbitrary mixed cyclic orders. Keep cyclic
+order-four coinvariants and density above
+$3/4$, and assume each action displacement
+has image in $4A$. For a generator lift $u$
+put $R=R_u$, $D=R-I$, and $S=R(JRJ^{-1})$
+as before. Suppose $S^2=I$.
+
+Write $L=S-I$. It has $L(A)\subseteq4A$.
+The identity $2L=-L^2$ gives $2L(A)\subseteq
+4L(A)$, so $2L(A)=0$ by finiteness. Since
+the $P$-actions on $A$ commute, $D$ and $L$
+commute. Hence $DL=LD=0$: $D(A)\subseteq4A$
+and $L$ kills $2A$.
+
+As before $W_k=I+(R^kJ)^2$ is constant on
+each parity. The difference between the two
+values is $LJ^2$ up to sign. The identity
+
+$$
+N_{k+2}-N_k=(R^2-I)(R^kJ)W_k
+$$
+
+holds without divisibility as endomorphisms.
+One parity has both norms zero, so
+$(R^2-I)W_k=0$ on that parity, using that
+$R^kJ$ commutes with $W_k$. The same
+vanishing holds on the other parity,
+because $R^2-I=(2I+D)D$ annihilates $L$.
+Thus the norms are two-periodic, which
+excludes a single exceptional residue.
+All fibres have a passing element and
+all norms are zero, so the quartic law
+holds on the entire shifted coset.
+
+In particular this covers $J^2$ centralizing
+the action image on $A$, including when
+$J$ permutes it by a nontrivial involution.
+For powerful metabelian $P$ and $A=P'$,
+powerful embedding supplies the required
+image containment irrespective of the cyclic
+orders of $A$.
+
+### Twisted conjugacy makes every exceptional norm involutory
+
+Under image containment alone the eighth-power
+bound in fact holds for arbitrary mixed cyclic
+orders when the coinvariants are cyclic of
+order four and the passing density exceeds
+$3/4$. The characteristic recurrence and
+the conjugation between representatives four
+indices apart give two expressions for the
+same norm.
+
+Use $S_i=\prod_{h<i}R_{\theta^h(u)}$ as
+before, and put $M=\prod_{i=0}^3 S_i$.
+If $k$ is in the exceptional class, the
+three intermediate norms vanish. The
+recurrence on $k$ through $k+4$ gives
+$N_{k+4}=-M N_k$. On the other hand, in
+$B=P/A$ define
+$\bar g=3\bar u+2\theta(\bar u)+\theta^2(\bar u)$.
+The quotient quartic law gives
+$(1-\theta)\bar g=4\bar u$. Thus conjugation
+by a lift $g$ carries the fibre of $u^k j$
+to the fibre of $u^{k+4}j$. The action of
+$g$ on $A$ is precisely
+$M=R_u^3 R_{\theta(u)}^2 R_{\theta^2(u)}$.
+Elements within an $A$-fibre induce the
+same action on $A$, so
+$N_{k+4}=M N_k M^{-1}$.
+
+Comparing the expressions yields
+$N_k M=-N_k$ and hence
+$2N_k=-N_k(M-I)$. Since $(M-I)A\subseteq4A$,
+we obtain $2N_k(A)\subseteq4N_k(A)$.
+This forces $2N_k(A)=0$ in a finite
+abelian 2-group. Thus the image of every
+norm is killed by two, and each fourth
+power lies in such an image because all
+fibres have passing elements. Every element
+of the shifted coset has eighth power one.
+This includes the powerful metabelian case
+with cyclic coinvariants without any
+restriction on the commutator exponent.
