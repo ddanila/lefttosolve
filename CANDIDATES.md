@@ -1595,6 +1595,10 @@ predecessor p−1 and is odd, so it is smaller than 6263·9601.
 A composite gcd without 6263 would require two factors at least
 9601. A gcd containing 6263 twice is already excluded, and a
 second distinct factor would reach 6263·9601.
+The extended bound is p ≤ 184,358,402. In that range, the gcd
+may also be 6263 times a prime at least 9601, but it still cannot
+contain two nonexceptional prime factors. At any p, the gcd
+inherits the prime floor and cannot be divisible by 6263².
 The numerical runs through 255,000 used the earlier verified floor
 7817. New runs use the stronger filter.
 

@@ -80,4 +80,16 @@ theorem shortBernoulliIndex_gcd_9601 (n p : ℕ) (hn : 7 ≤ n) (ho : Odd n) (hp
   by_contra! h
   exact hne (eq_6263_of_prime_dvd_lt_9601_of_quartic_zero n q hn ho hq h hqn hz)
 
+/-- The extended index filter tests primes through twice the square of 9601. -/
+theorem shortBernoulliIndex_gcd_twice_9601_sq (n p : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hp : p.Prime) (hbound : p ≤ 2 * 9601 ^ 2)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    let g := (((n - 3) % (p - 1)) + 3).gcd (p - 1)
+    g = 1 ∨ g = 6263 ∨ (g.Prime ∧ 9601 ≤ g) ∨
+      ∃ q, q.Prime ∧ 9601 ≤ q ∧ q ≠ 6263 ∧ g = 6263 * q := by
+  apply shortBernoulliIndex_gcd_of_prime_lt_twice_floor_sq n p 9601 hn ho hp hbound _ hz
+  intro q hq hqn hne
+  by_contra! h
+  exact hne (eq_6263_of_prime_dvd_lt_9601_of_quartic_zero n q hn ho hq h hqn hz)
+
 end OMA.A284760

@@ -192,6 +192,74 @@ theorem shortBernoulliIndex_gcd_of_small_prime_with_6263 (n p B : ℕ)
     · exact Or.inl he
     · exact Or.inr (Or.inr ⟨hprime, hlarge _ hprime hgn fun he => h6263 (he ▸ dvd_refl g)⟩)
 
+/-- The gcd of the reduced index plus three with the tested predecessor
+inherits the exceptional-prime restrictions at every tested prime. -/
+theorem shortBernoulliIndex_gcd_factor_restrictions (n p B : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n)
+    (hlarge : ∀ q : ℕ, q.Prime → q ∣ n → q ≠ 6263 → B ≤ q)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    let g := (((n - 3) % (p - 1)) + 3).gcd (p - 1)
+    (¬ 6263 ^ 2 ∣ g) ∧ (∀ q : ℕ, q.Prime → q ∣ g → q ≠ 6263 → B ≤ q) := by
+  rw [shortBernoulliIndex_gcd n p (by omega)]
+  have hgn : n.gcd (p - 1) ∣ n := Nat.gcd_dvd_left _ _
+  refine ⟨?_, fun q hq hqd hne => hlarge q hq (hqd.trans hgn) hne⟩
+  intro hd
+  have hs := hd.trans hgn
+  have h6263 := (dvd_pow_self 6263 (by decide : (2 : ℕ) ≠ 0)).trans hs
+  exact not_quartic_zero_of_6263_square_dvd_in_class n hn ho hs
+    (quartic_zero_6263_class n hn ho h6263 hz) hz
+
+/-- Below twice the square of the certified floor, the index gcd can
+contain at most one nonexceptional prime factor, counted with multiplicity. -/
+theorem shortBernoulliIndex_gcd_of_prime_lt_twice_floor_sq (n p B : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hp : p.Prime) (hbound : p ≤ 2 * B ^ 2)
+    (hlarge : ∀ q : ℕ, q.Prime → q ∣ n → q ≠ 6263 → B ≤ q)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    let g := (((n - 3) % (p - 1)) + 3).gcd (p - 1)
+    g = 1 ∨ g = 6263 ∨ (g.Prime ∧ B ≤ g) ∨
+      ∃ q, q.Prime ∧ B ≤ q ∧ q ≠ 6263 ∧ g = 6263 * q := by
+  have hrest := shortBernoulliIndex_gcd_factor_restrictions n p B hn ho hlarge hz
+  rw [shortBernoulliIndex_gcd n p (by omega)] at hrest ⊢
+  let g := n.gcd (p - 1)
+  have hgn : g ∣ n := Nat.gcd_dvd_left _ _
+  have hgpred : g ∣ p - 1 := Nat.gcd_dvd_right _ _
+  have hgpos : 0 < g := Nat.pos_of_dvd_of_pos hgn (by omega)
+  rcases hrest with ⟨hsingle, hfloor⟩
+  by_cases hp2 : p = 2
+  · subst p
+    exact Or.inl (Nat.gcd_one_right n)
+  have htwo : 2 ∣ p - 1 := by
+    obtain ⟨k, hk⟩ := hp.odd_of_ne_two hp2
+    exact ⟨k, by omega⟩
+  have hcop := ho.coprime_two_left.coprime_dvd_right hgn
+  have hle := Nat.le_of_dvd (by have := hp.two_le; omega : 0 < p - 1)
+    (hcop.mul_dvd_of_dvd_of_dvd htwo hgpred)
+  have hglt : g < B ^ 2 := by omega
+  by_cases hex : 6263 ∣ g
+  · obtain ⟨q, hq⟩ := hex
+    have hqpos : 0 < q := by
+      by_contra! h
+      simp [hq, show q = 0 by omega] at hgpos
+    have hqno : ¬ 6263 ∣ q := by
+      intro hd
+      apply hsingle
+      change 6263 ^ 2 ∣ g
+      rw [hq, pow_two]
+      exact Nat.mul_dvd_mul_left _ hd
+    have hqd : q ∣ g := hq ▸ dvd_mul_left q 6263
+    have hqlt : q < B ^ 2 := (Nat.le_of_dvd hgpos hqd).trans_lt hglt
+    have hqfloor (s : ℕ) (hs : s.Prime) (hsq : s ∣ q) : B ≤ s :=
+      hfloor s hs (hsq.trans hqd) fun he => hqno (he ▸ hsq)
+    rcases eq_one_or_prime_of_small_divisor q B hqpos hqlt hqfloor with h | h
+    · exact Or.inr (Or.inl (by simpa [h] using hq))
+    · exact Or.inr (Or.inr (Or.inr ⟨q, h, hqfloor q h (dvd_refl q),
+        fun he => hqno (he ▸ dvd_refl q), hq⟩))
+  · rcases eq_one_or_prime_of_small_divisor g B hgpos hglt
+      (fun q hq hqd => hfloor q hq hqd fun he => hex (he ▸ hqd)) with h | h
+    · exact Or.inl h
+    · exact Or.inr (Or.inr (Or.inl ⟨h, hfloor g h (dvd_refl g) fun he =>
+        hex (he ▸ dvd_refl g)⟩))
+
 private theorem pow_length_le_prod_of_lower_bound (B : ℕ) (xs : List ℕ)
     (h : ∀ p ∈ xs, B ≤ p) : B ^ xs.length ≤ xs.prod := by
   induction xs with

@@ -10,17 +10,19 @@ from generate_prime_range import prime_factors
 from screen_6263_power_cofactors import sieve_primes
 
 
-# Lean verifies shortBernoulliIndex_gcd_9601 in PrimeBatch9600.lean.
+# Lean verifies shortBernoulliIndex_gcd_twice_9601_sq in PrimeBatch9600.lean.
 EXCEPTIONAL_PRIME = 6263
 VERIFIED_PRIME_FLOOR = 9601
-GCD_FILTER_LIMIT = 2 * EXCEPTIONAL_PRIME * VERIFIED_PRIME_FLOOR
+GCD_FILTER_LIMIT = 2 * VERIFIED_PRIME_FLOOR ** 2
 
 
 def passes_verified_gcd_filter(prime, index):
     common = gcd(index + 3, prime - 1)
-    return common in (1, EXCEPTIONAL_PRIME) or (
-        common >= VERIFIED_PRIME_FLOOR and prime_factors(common) == [common]
-    )
+    if common in (1, EXCEPTIONAL_PRIME):
+        return True
+    if common % EXCEPTIONAL_PRIME == 0:
+        common //= EXCEPTIONAL_PRIME
+    return common >= VERIFIED_PRIME_FLOOR and prime_factors(common) == [common]
 
 
 def square_survivors(prime):
