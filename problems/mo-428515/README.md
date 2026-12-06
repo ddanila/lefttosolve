@@ -8184,13 +8184,13 @@ The rational certificate search above can therefore use δ₃
 on eight products of three operators, with 24 cubic
 displacement generators. A certified integer of valuation s
 gives the bound 4+⌈(s+7)/2⌉ for the generated action.
-The interpolation below retains the earlier depth-four
-parameters and remains a valid explicit bound.
+The interpolation below gives an explicit bound with
+the same depth-three word.
 
 ### A numerical bound by finite-degree interpolation
 
 A large explicit bound can be obtained without running
-the certificate search. Use the 48 operators g_i above
+the certificate search. Use the 24 operators g_i above
 on 128A, and put X_i=2(g_i−1)−(g_i−1)². Then X_i³=0 and
 
     E_i(t)=1+tX_i+t²X_i²/2
@@ -8200,10 +8200,10 @@ For integral t it equals g_i^(2t), including negative t.
 In the next argument the same formulas apply to the four
 θ-conjugates of each X_i.
 
-The depth-four word on triple products uses 3·4⁴=768
+The depth-three word on triple products uses 3·4³=192
 letters, so its value on E_i(t) and E_i(−t) has degree
-at most D=1536. Let Y be any bracket monomial of weight
-r≤D in the 192 conjugate logarithms. A group commutator
+at most D=384. Let Y be any bracket monomial of weight
+r≤D in the 96 conjugate logarithms. A group commutator
 word in the curves E_i(t) has leading displacement
 t^rY and uses at most 4^(r−1) letters. This follows by
 induction, as bracketing words of lengths a and b uses
@@ -8217,16 +8217,16 @@ of values. In particular N! kills the sum of the four
 θ-images of Y.
 
 For the rational step take the free associative algebra
-on 192 letters, truncated above degree D. Let θ cycle
+on 96 letters, truncated above degree D. Let θ cycle
 the four copies of each letter. Impose the cubes of the
 letters and the sums of θ-images of all bracket
 monomials of weights at most D. These are homogeneous
 integer relations. In the rational quotient the Lie
 algebra of the letters has zero fixed component and,
-after adjoining i, derived length at most four by the
+after adjoining i, derived length at most three by the
 grading argument. The positive-degree ideal is
 nilpotent, so exp and log there are finite, and the
-BCH argument makes the depth-four word on triples of
+BCH argument makes the depth-three word on triples of
 these exponentials identically one. Equivalently every
 coefficient of its displacement polynomial lies in
 the rational relation ideal.
@@ -8236,18 +8236,18 @@ membership. In the monomial basis the ideal is spanned
 over ℚ by columns consisting of the indicated relations
 multiplied on each side by single monomials, within the
 degree cutoff. Their ℓ¹ norms are at most 2^(D+1).
-The dimension is at most B=193^(D+1). Choose independent
+The dimension is at most B=97^(D+1). Choose independent
 columns spanning the ideal, and a square nonsingular
 minor of those columns. Its absolute determinant C
 is at most 2^((D+1)B) by Hadamard's inequality. By
 Cramer's rule, C times any integral vector in the
 rational ideal lies in the integral column span.
 
-Multiplying the formal word displacement by 2^768
+Multiplying the formal word displacement by 2^192
 clears the denominators of its coefficients, because
-each of its 768 factors has denominator at most two.
+each of its 192 factors has denominator at most two.
 After substituting t=1/2, another factor 2^D clears
-the evaluation. Thus 2^(768+D) times the evaluated
+the evaluation. Thus 2^(192+D) times the evaluated
 displacement is an integral vector in the rational
 ideal. Evaluate its multiple by C on the actual
 operators. Each cube vanishes and each norm-sum
@@ -8259,21 +8259,21 @@ so the entire displacement and all the certificates
 for it can be lifted degree by degree.
 
 On actual operators the scaled evaluation agrees with
-2^(768+D) times the displacement of the word on g_i.
+2^(192+D) times the displacement of the word on g_i.
 This is an integer calculation: 4E_i(1/2)=4g_i and
 4E_i(−1/2)=4g_i⁻¹ after expanding X_i, with the
 denominators interpreted by the displayed integral
-formulas. There are 768 factors, and 768+D is at
+formulas. There are 192 factors, and 192+D is at
 least twice this number. Consequently the word is
-killed on 128A by N! C 2^(768+D).
+killed on 128A by N! C 2^(192+D).
 
-Set S=N+(D+1)B+768+D. The 2-adic valuation of this
+Set S=N+(D+1)B+192+D. The 2-adic valuation of this
 annihilator is at most S. As in the preceding
-certificate, H^(5) acts trivially on 2^(S+7)A.
+certificate, H^(4) acts trivially on 2^(S+7)A.
 Its nilpotency class is at most ⌈(S+7)/2⌉, giving
 the numerical derived-length bound
 
-    5 + ⌈(S+7)/2⌉.
+    4 + ⌈(S+7)/2⌉.
 
 The bound applies to the full weak-congruence operator
 actions and their duals. It does not assert a bound for
@@ -9453,7 +9453,7 @@ on its nilpotency class, and use the integral BCH
 product for the bracket 4b to form P. Let θ preserve
 b and have order dividing four. If the quartic
 norm fibre has density greater than 7/8, then P
-has derived length at most six. No uniform cover
+has derived length at most five. No uniform cover
 of P or of the action is needed.
 
 The subgroup P³² is the additive set 32A because
@@ -9481,7 +9481,7 @@ image under σ, since the fixed module after
 extension is A^θ in each of the two scalar
 coordinates. Hence σ annihilates the graded
 ideal generated by that component, and the
-depth-four graded argument gives σ(D^(4))=0.
+depth-three graded argument gives σ(D^(3))=0.
 
 All the BCH calculations on D and its derived
 Lie subrings use bracket 4b. Their coefficients
@@ -9490,9 +9490,9 @@ degree, so they can be evaluated directly on
 these finite additive groups. Functoriality
 of the polynomial terms transfers the bound
 to the BCH image σ(D), which contains 64A.
-Thus P⁶⁴ has derived length at most four, and
+Thus P⁶⁴ has derived length at most three, and
 P/P⁶⁴ has class at most three, giving the
-claimed six. This proof allows torsion of
+claimed five. This proof allows torsion of
 different orders and does not apply Lazard's
 torsion-free correspondence to the finite
 section.
@@ -9515,7 +9515,7 @@ Choose a good representative j₀ of that coset.
 Its fourth power is one and its action on V
 still preserves b, by the equivariance hypothesis.
 The direct finite argument applies to Vj₀,
-giving derived length at most six for V.
+giving derived length at most five for V.
 For powerful P, the quotient by V has class
 at most ⌈s/2⌉, so this also bounds the
 derived length of P in terms of s alone.
@@ -9572,7 +9572,7 @@ has fourth power one. On 2A it preserves b by
 the argument above. The finite BCH descent
 result bounds the derived length of P² by six.
 Since P/P² is elementary abelian, P has
-derived length at most seven.
+derived length at most six.
 
 This reduces the equivariance requirement to
 additivity for the given presentation. It does
