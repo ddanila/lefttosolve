@@ -656,6 +656,13 @@ theorem prime_scalar_image_dvd_units {G : Type*} [Group G]
   rwa [Nat.card_eq_fintype_card (α := (ZMod p)ˣ), ZMod.card_units_eq_totient,
     Nat.totient_prime Fact.out] at hd
 
+/-- The image of a prime-field scalar action is cyclic. -/
+theorem prime_scalar_image_isCyclic {G : Type*} [Group G]
+    {p : ℕ} [Fact p.Prime] (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p) :
+    IsCyclic ρ.range :=
+  isCyclic_of_injective ((scalarUnit (ZMod p)).comp ρ.range.subtype)
+    ((scalarUnit_injective (ZMod p)).comp Subtype.coe_injective)
+
 /-- A scalar action trivial on the bottom detects an overgroup through
 the shared prime divisors of its image order and the relative index. -/
 theorem scalar_image_detects_relIndex {G F : Type*} [Group G] [Finite G] [Field F] [Finite F]
@@ -1824,7 +1831,8 @@ theorem split_scalar_marked_weighted_interval_sum {E G : Type*} [Group E] [Group
   exact Finset.sum_congr rfl fun J _ =>
     scalar_quotient_marked_weight_eq S H J.val J.property hH hs w
 
-private theorem semidirect_quotientConjAction {N Q : Type*} [CommGroup N] [Group Q]
+/-- The quotient conjugation action of a semidirect product is its defining action. -/
+theorem semidirect_quotientConjAction {N Q : Type*} [CommGroup N] [Group Q]
     (φ : Q →* MulAut N) :
     quotientConjAction (SemidirectProduct.toGroupExtension φ) = φ := by
   let R := SemidirectProduct.toGroupExtension φ

@@ -1189,57 +1189,70 @@ theorem prime_power_rank {p : ℕ} [Fact p.Prime] {G : Type*} [Group G] [Finite 
   exact (Nat.card_le_card_of_injective f hf).trans
     (pgroup_rank_comparison P.isPGroup' (H.subgroupOf P) ((restrict_index H P hPH).trans hi) k)
 
+open Classical in
+/-- Every prime-power interval embeds in an elementary abelian group
+with each relative index retained as the order of its image subgroup. -/
+theorem prime_power_interval_rank_embedding {p : ℕ} [Fact p.Prime] {G : Type*}
+    [Group G] [Finite G] (B : Subgroup G) {a : ℕ} (hi : B.index = p ^ a) :
+    ∃ e : {K : Subgroup G // B ≤ K} ↪ Subgroup (Multiplicative (Fin a → ZMod p)),
+      ∀ K, Nat.card (e K) = B.relIndex K.val := by
+  classical
+  let V := Fin a → ZMod p
+  let S (r : ℕ) := RelativeRank B r
+  let T (r : ℕ) := Subspaces (ZMod p) V r
+  have hc (r : ℕ) : Nat.card (S r) ≤ Nat.card (T r) := by
+    by_cases h : Nonempty (S r)
+    · let K := Classical.choice h
+      have hd := Subgroup.relIndex_dvd_index_of_le K.property.1
+      rw [K.property.2, hi] at hd
+      obtain ⟨k, _, rfl⟩ := (Nat.dvd_prime_pow (Fact.out : p.Prime)).mp hd
+      exact prime_power_rank B hi k
+    · let : IsEmpty (S r) := not_nonempty_iff.mp h
+      simp
+  have he (r : ℕ) : Nonempty (S r ↪ T r) := by
+    let : Fintype (S r) := Fintype.ofFinite _
+    let : Fintype (T r) := Fintype.ofFinite _
+    apply Function.Embedding.nonempty_of_card_le
+    simpa only [← Nat.card_eq_fintype_card] using hc r
+  let f (r : ℕ) := Classical.choice (he r)
+  let tag (K : {K : Subgroup G // B ≤ K}) : Sigma S :=
+    ⟨B.relIndex K.val, ⟨K.val, K.property, rfl⟩⟩
+  have htag : Function.Injective tag := by
+    intro K L he
+    exact Subtype.ext (congrArg (fun z : Sigma S => z.2.val) he)
+  let send (z : Sigma S) : Sigma T := ⟨z.1, f z.1 z.2⟩
+  have hsend : Function.Injective send := by
+    rintro ⟨r, K⟩ ⟨s, L⟩ he
+    have hrs : r = s := congrArg Sigma.fst he
+    subst s
+    exact congrArg (Sigma.mk r) ((f r).injective (Sigma.mk.inj_iff.mp he).2.eq)
+  let eraseTag (z : Sigma T) : Submodule (ZMod p) V := z.2.val
+  have herase : Function.Injective eraseTag := by
+    rintro ⟨r, K⟩ ⟨s, L⟩ he
+    have hKL : K.val = L.val := he
+    have hrs : r = s := K.property.symm.trans
+      ((congrArg (fun W : Submodule (ZMod p) V => Nat.card W) hKL).trans L.property)
+    subst s
+    exact congrArg (Sigma.mk r) (Subtype.ext hKL)
+  let q := eraseTag ∘ send ∘ tag
+  have hq (K : {K : Subgroup G // B ≤ K}) : Nat.card (q K) = B.relIndex K.val :=
+    (f (B.relIndex K.val) ⟨K.val, K.property, rfl⟩).property
+  have hqi : Function.Injective q := herase.comp (hsend.comp htag)
+  let e : Submodule (ZMod p) V ≃ Subgroup (Multiplicative V) :=
+    (AddSubgroup.toZModSubmodule p).symm.toEquiv.trans AddSubgroup.toSubgroup.toEquiv
+  exact ⟨⟨e ∘ q, e.injective.comp hqi⟩, hq⟩
+
 /-- The upstream subgroup comparison for every prime-power index. -/
 theorem prime_power {p : ℕ} (hp : p.Prime) {G : Type} [Group G] [Finite G]
     (H : Subgroup G) {a : ℕ} (hi : H.index = p ^ a) :
     ∃ (Γ : Type) (_ : Group Γ), Nat.card Γ = H.index ∧
       Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup Γ) := by
-  classical
   let : Fact p.Prime := ⟨hp⟩
-  let V := Fin a → ZMod p
-  let Full := {K : Subgroup G // H ≤ K}
-  let source (k : Fin (a + 1)) := RelativeRank H (p ^ (k : ℕ))
-  let target (k : Fin (a + 1)) := Subspaces (ZMod p) V (p ^ (k : ℕ))
-  let f (z : Sigma source) : Full := ⟨z.2.val, z.2.property.1⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨k, K⟩ ⟨l, L⟩ he
-      have hKL : K.val = L.val := congrArg (fun K : Full => K.val) he
-      have hkl : k = l := by
-        apply Fin.ext
-        apply Nat.pow_right_injective hp.one_lt
-        exact K.property.2.symm.trans ((congrArg (H.relIndex ·) hKL).trans L.property.2)
-      subst l
-      exact congrArg (Sigma.mk k) (Subtype.ext hKL)
-    · intro K
-      have hd := Subgroup.relIndex_dvd_index_of_le K.property
-      rw [hi] at hd
-      obtain ⟨k, hka, hk⟩ := (Nat.dvd_prime_pow hp).mp hd
-      exact ⟨⟨⟨k, Nat.lt_succ_of_le hka⟩, ⟨K.val, K.property, hk⟩⟩, rfl⟩
-  let g (z : Sigma target) : Submodule (ZMod p) V := z.2.val
-  have hg : Function.Injective g := by
-    rintro ⟨k, K⟩ ⟨l, L⟩ he
-    have hKL : K.val = L.val := he
-    have hkl : k = l := by
-      apply Fin.ext
-      apply Nat.pow_right_injective hp.one_lt
-      exact K.property.symm.trans ((congrArg (fun W : Submodule (ZMod p) V => Nat.card W) hKL).trans
-        L.property)
-    subst l
-    exact congrArg (Sigma.mk k) (Subtype.ext hKL)
-  have hc : Nat.card (Sigma source) ≤ Nat.card (Sigma target) := by
-    rw [Nat.card_sigma, Nat.card_sigma]
-    exact Finset.sum_le_sum (fun k _ => prime_power_rank H hi k.val)
-  let e : Submodule (ZMod p) V ≃ Subgroup (Multiplicative V) :=
-    (AddSubgroup.toZModSubmodule p).symm.toEquiv.trans AddSubgroup.toSubgroup.toEquiv
-  refine ⟨Multiplicative V, inferInstance, ?_, ?_⟩
-  · change Nat.card V = H.index
-    rw [hi]
-    simp [V, Nat.card_eq_fintype_card, ZMod.card]
-  · change Nat.card Full ≤ _
-    rw [← Nat.card_congr (Equiv.ofBijective f hf), ← Nat.card_congr e]
-    exact hc.trans (Nat.card_le_card_of_injective g hg)
-
+  obtain ⟨e, _⟩ := prime_power_interval_rank_embedding H hi
+  refine ⟨Multiplicative (Fin a → ZMod p), inferInstance, ?_, Nat.card_le_card_of_injective e e.injective⟩
+  change Nat.card (Fin a → ZMod p) = H.index
+  rw [hi]
+  simp [Nat.card_eq_fintype_card, ZMod.card]
 
 /-- Coprime indices exclude a common nontrivial Goursat quotient. -/
 theorem coprime_product_overgroup {G T : Type*} [Group G] [Group T]
