@@ -16245,3 +16245,201 @@ arbitrary cyclic orders in the commutator
 subgroup. Coinvariants of order below
 four were already covered by the
 twisted-conjugacy bound.
+
+### The class-two polarization for two generating shift orbits
+
+Let $P$ be finite powerful metabelian with
+$A=P'$ and $B=P/A$, and suppose the shifted
+quartic density exceeds $3/4$. The quotient
+$P/2A$ has class at most two because
+$[A,P]\subseteq4A$. Its passing density is
+at least the original density, so the
+class-two fibre gap gives the full quartic
+law on that quotient.
+
+Write $V=B/2B$, let $D=\theta-I$ on $V$,
+and let $\beta:\bigwedge^2V\to A/2A$
+be the surjective commutator map. Since
+the abelian quotient norm vanishes,
+$D^3=0$. Polarize the full law on $P/2A$
+by collecting the word on a product of
+two elements. The cross commutators are
+$\sum_{i<j}\beta(\theta^j x\wedge\theta^i y)$.
+Expanding the four powers of $I+D$
+therefore shows that $\beta$ kills
+
+$$
+x\wedge D^2y+Dx\wedge Dy+Dx\wedge D^2y
+  +D^2x\wedge y+D^2x\wedge D^2y
+$$
+
+for every $x,y$. Replacing $x$ by $D^2x$
+gives $\beta(D^2x\wedge D^2y)=0$.
+Replacing $x$ by $Dx$ then gives
+$\beta(Dx\wedge D^2y)=\beta(D^2x\wedge Dy)$.
+In particular $I+J+J^2+J^3$ is zero on
+$A/2A$, since its action on $x\wedge y$
+reduces to those last two wedge terms.
+
+When the coinvariants of $B$ are
+$C_2\times C_2$, the nilpotent operator
+$D$ on $V$ has two Jordan blocks of
+length at most three. The commutator
+module $A/2A$ is a quotient of
+
+$$
+J_2\oplus J_2\oplus J_3\oplus J_3,
+$$
+
+where $J_m$ denotes one unipotent block
+of length $m$ over $\mathbb F_2$.
+To compute the universal module, start
+with two length-three blocks with bases
+$e_0,e_1,e_2$ and $f_0,f_1,f_2$ and
+$De_i=e_{i+1}$, $Df_i=f_{i+1}$, with the
+last vector sent to zero. Shorter blocks
+are quotients. The same-orbit relations
+kill $e_1\wedge e_2$ and $f_1\wedge f_2$.
+Each same-orbit quotient is then a
+length-two block. For the cross quotient
+write $E_{ij}=e_i\wedge f_j$. The
+polarization kills exactly the span of
+
+$$
+E_{22},\quad E_{12}+E_{21},\quad
+E_{02}+E_{11}+E_{12}+E_{20}.
+$$
+
+Indeed applying the polarization to the
+basis pairs gives those three vectors
+and their sums. On this six-dimensional
+cross quotient, $J-I$ sends $E_{01}$ to
+$E_{20}$ and then to $E_{12}$. It sends
+$E_{00}$ first to
+$E_{10}+E_{01}+E_{02}+E_{20}+E_{12}$
+and then to $E_{02}+E_{20}$. These two
+chains are independent and span the
+cross quotient. This gives the two
+length-three blocks above.
+
+Thus the first commutator layer has a
+specific shift module forced by the
+quartic law. This uses only the
+class-two quotient; the exceptional
+norm, if one survives, takes values
+deeper in the original abelian layer.
+
+### Involutory paired actions give a uniform power law
+
+Let $A$ be an abelian normal subgroup of
+the finite 2-group $P$, invariant under a
+quartic shift $j$ with $j^4=1$ and $P/A$ abelian.
+Assume the $P$-action displacements send
+$A$ into $4A$, and that every paired action
+$R(JRJ^{-1})$ has square one, where $J$
+is the original shift action. This holds
+if $J^2$ centralizes the action image.
+At passing density above
+$3/4$ every shifted norm on $A$ is zero.
+In particular $(xj)^{16}=1$ for every
+$x\in P$. No bound on the cyclic orders
+of $A$ or on the number of coinvariants
+is needed.
+
+The abelian quotient has the full law
+by majority, so every shifted fourth
+power belongs to $A$. Fix an arbitrary
+representative in $Pj$ and write $J$ for
+its action on $A$. This action satisfies
+$J^4=I$ even if the representative has
+nontrivial fourth power, because $A$
+centralizes itself. The paired-action
+hypothesis still holds, since changing
+the representative multiplies $J$ by
+a $P$-action and the action image is
+abelian.
+
+For a $P$-action $R$ write $D_R=R-I$,
+$S_R=RJRJ^{-1}$ and $L_R=S_R-I$.
+Then $(RJ)^2=S_RJ^2$ and by
+hypothesis $S_R^2=I$. As above $L_R(A)\subseteq4A$
+and $2L_R=-L_R^2$ imply $2L_R(A)=0$.
+Every $D_T$ commutes with $L_R$ and
+$D_T(A)\subseteq4A$, so $D_T L_R=0$.
+Also $S_{RT}=S_RS_T$, and
+$L_RL_T=0$ gives $L_{RT}=L_R+L_T$.
+
+Let $N_R$ be the norm of $RJ$ on $A$,
+and let $U=J(I+J^2)$. Expanding
+$(I+RJ)(I+S_RJ^2)$ gives
+
+$$
+N_R=N_I+D_R U+(I+J)L_RJ^2.
+$$
+
+The omitted product is zero because
+$JL_RJ^{-1}$ is another paired
+displacement and is killed by $D_R$.
+For any two $P$-actions the formula
+therefore gives
+
+$$
+N_{RT}-N_R-N_T+N_I=D_RD_T U.
+$$
+
+More than half of the $P$-elements have
+zero norm at the chosen shift: any
+nonzero norm permits at most half
+passing in its fibre, while the
+original density exceeds $3/4$.
+A subset of a finite group of size
+greater than half contains elements
+$x,y,xy$ simultaneously. Fix $x$ in
+the subset and intersect it with its
+left translate by $x^{-1}$ to find $y$.
+Thus there are actions $R,T$ with
+$N_R=N_T=N_{RT}=0$.
+
+For these actions the rectangle identity
+gives $N_I=D_RD_T U$. Multiplying
+$N_R=0$ by $D_T$ gives
+$D_TD_R U=-D_T N_I$, since the term
+containing $L_R$ and its conjugate by
+$J$ is killed. Thus
+$T N_I=0$. As $T$ is invertible,
+$N_I=0$. The reference representative
+was arbitrary, so every norm vanishes.
+Its own fourth power belongs to $A$
+and is fixed by its action. The norm
+therefore kills four times that power,
+giving the sixteenth-power law.
+
+In particular, if the coinvariant
+group has order at most four, the
+quartic law itself is full. With
+zero norms each coinvariant class
+is either full or wholly failing,
+by twisted conjugacy. The latter
+would cost at least $1/4$ of the
+original coset. This covers the
+case $C_2\times C_2$ with a squared
+shift centralizing the action.
+
+More generally suppose all paired actions
+have order dividing $2^k$ for a fixed
+$k\ge1$. The displacement-order identity
+for automorphisms congruent to the identity
+on $A/4A$ shows that $(S_R-I)A$ is killed
+by $2^k$. On $2^{k-1}A$ the paired
+displacements are therefore killed by
+two and have square zero, so the paired
+actions there are involutory. Apply the
+same rectangle argument on $2^{k-1}A$:
+the original zero-norm representatives
+still give a strict majority of zero
+norms on this smaller invariant module.
+It follows that $2^{k-1}$ kills every
+norm image on $A$. Evaluating a norm at
+the representative's own fourth power
+now gives the uniform equation
+$s^{2^{k+3}}=1$ throughout the coset.
