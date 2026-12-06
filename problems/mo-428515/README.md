@@ -11181,3 +11181,34 @@ Descent through the injective scalar extension
 gives exponent at most sixteen for H′ in this
 case, with no bound needed on the orders in the
 individual eigenspaces.
+
+### The zero polarization entries can support unbounded commutator order
+
+The entries for pairs of equal primitive eigenvalues
+cannot in general be replaced by an exponent bound
+for class-two groups. For n≥3 let R=(ℤ/2^n)[i], take
+the additive group L=R²⊕R, and define the central
+alternating bracket by
+
+    b((v,c),(w,d)) = (0,det(v,w)).
+
+Give L its integral BCH law for 4b, which in this
+class-two case is addition plus 2b. The map
+θ(v,c)=(iv,−c) preserves b because det(iv,iw)=−det(v,w).
+It has exact order four. Along the orbit of any element
+the first coordinates are scalar multiples of the
+same vector, so all pairwise brackets of the orbit
+are zero. The sum of the four orbit elements is zero
+on R² and on the central R. Hence θ satisfies the
+full quartic norm on the whole group.
+
+The commutator subgroup is the central 4R, because the
+commutator log is 4b and every scalar occurs as a
+determinant. The group is powerful, since 4R is
+contained in the fourth-power subgroup. Its
+commutator exponent is 2^(n−2), with no uniform bound
+as n varies. Thus the fact that H=P^[3] is a
+class-two group with full quartic after a choice of
+coefficient does not by itself bound H′ independently
+of its lift. The bound for H′ above uses its embedding
+and derived depth in the original BCH group.
