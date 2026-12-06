@@ -10164,3 +10164,81 @@ were \(1,1,1,1,6,6\). The two subgroups contained in
 six Sylows each had normalizer index 156, as predicted
 for the two parabolic radicals. The central quotient has
 the same incidences since the center has order two.
+
+### The odd-characteristic \(\operatorname{PSL}_4\) case
+
+Let \(T=\operatorname{PSL}_4(q)\), with \(q=p^f\) odd,
+and retain \(L,V,U\) from the deficiency case above.
+The nonparabolic maximal subgroups have \(p\)-part at
+most \(q^4\), below \(|V|=q^6/p\). The largest listed
+class for this bound is the symplectic group, with
+\(p\)-part \(q^4\). The subfield and unitary groups
+have \(p\)-part at most \(q^3\), the imprimitive,
+extension-field and orthogonal groups at most \(q^2\),
+and the bounded exceptions at most \(p^2\) when
+present. Scalar factors and the listed diagonal
+extensions are prime to \(p\). See
+[Tables 8.8 and 8.9](https://ndl.ethernet.edu.et/bitstream/123456789/33955/1/125.pdf.pdf#page=397).
+The line and hyperplane parabolics each have index
+\((q+1)(q^2+1)\), divisible by four. Thus every
+proper \(D\) containing \(L\) lies in a plane parabolic,
+since \([T:D]\) divides the squarefree \([T:L]\).
+
+In the upper unitriangular matrices, \(U/[U,U]\)
+consists of the three superdiagonal coordinates.
+The Bruhat intersection argument gives a unique
+Sylow containing \(V\) unless \(f=1\) and \(V\)
+is the kernel of one simple coordinate. In the
+unique-Sylow case, every plane parabolic containing
+\(V\) contains \(U\), which fixes precisely one
+plane. For a prime-field coordinate kernel at
+node \(i\in\{1,2,3\}\), \(V=O_p(P_{\{i\}})\),
+where \(P_{\{i\}}\) is the standard parabolic with
+Levi node \(i\). Every Sylow containing \(V\) lies in
+\(N_T(V)=P_{\{i\}}\), as the index is \(p\).
+If \(i=1\) or \(3\), this parabolic lies in the
+standard plane parabolic. Every plane parabolic
+containing \(V\) contains one of those Sylows and
+must therefore be that same plane parabolic.
+
+For \(i=2\), pick a plane parabolic \(P\) containing
+\(L\), then a Sylow of \(P\) containing \(V\). We may
+use this as \(U\): all Sylows containing \(V\) are
+Sylows in \(P_{\{2\}}\) and conjugate there, so
+\(V\) is still the middle coordinate kernel in
+coordinates adapted to the new \(U\). Work with
+matrix lifts to \(\operatorname{SL}_4(p)\), which
+keep the same \(p\)-parts and indices. The radical
+\(R\) of \(P\) consists of the upper-right two-by-two
+block \(X\), additively. Here \(V\cap R\) is the
+kernel of \(X_{21}\), and \(V\) surjects onto a full
+Sylow of the block-diagonal Levi. Since \(L\) is
+deficient, \(L\cap R=V\cap R\). A block-diagonal
+pair \((A,B)\) from the image of \(L\) acts on \(R\)
+by \(X\mapsto AXB^{-1}\), preserving this kernel.
+Preservation of the kernel of the rank-one
+functional \(e_2^* X e_1\) implies that
+\(e_2^*A\) and \(B^{-1}e_1\) are proportional to
+\(e_2^*\) and \(e_1\), respectively. Thus both
+blocks are upper triangular and \(L\) is in a
+Borel, in particular in a line parabolic. This
+contradicts squarefreeness.
+
+In every remaining case there is a unique plane
+parabolic \(P\) containing \(V\). It is also the
+unique maximal overgroup of each proper
+\(D=K\cap T\): the nonparabolic and other parabolic
+types were excluded by the order and index
+bounds. Hence \(K\le N_G(P)\) whenever \(D<T\).
+This gives a lower branch of cost at most \(1/2\),
+and all other overgroups are above \(TH\), also of
+cost at most \(1/2\). The missing upper index
+uses only unmarked primes. The normalizer cover
+therefore clears odd-characteristic type \(A_3\) in
+the squarefree minimal-normal comparison.
+
+A capped GAP check in \(\operatorname{SL}_4(3)\)
+enumerated all 130 planes. Among the 13 index-three
+subgroups of the upper unitriangular group, 12 fixed
+one plane and the middle coordinate kernel fixed
+four, as predicted.
