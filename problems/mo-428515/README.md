@@ -9964,3 +9964,52 @@ equivariance assumption on the original BCH coordinates
 and works even with mixed additive exponents. A bound
 independent of e would still be needed for the
 unrestricted problem.
+
+### A uniform bound from additive orders of bounded spread
+
+The section proof gives an absolute bound when A is
+homocyclic, even though an automorphism of P need not
+preserve the chosen Lie operations on A. It also gives
+a bound for any fixed spread of the cyclic summand
+orders. Write the additive group as a direct sum of
+cyclic groups of orders 2^(e_i), with e=max e_i and
+e−h=min e_i. Omit trivial summands.
+
+Take r=⌈√e⌉ and c=r+1, so (c+1)r≥e. The power
+section argument now recovers addition and b on the
+actual subgroup with additive set B=2^(2r)A. A good
+representative of a dense coset preserves these
+operations. Use the Lie-ring conclusion of the
+direct finite BCH proof, before taking its group
+quotient: the image σ(D) contains 64B and has fourth
+Lie derived subring zero. Hence
+
+    0 = (64B)^(4) = 2^(32r+96) A^(4),
+
+where the superscripts on Lie subrings denote derived
+steps for b. The equality uses bilinearity at every
+bracket, with sixteen inputs in a fourth derived word.
+
+Put M=32r+96. If e−h≥M, the kernel of multiplication
+by 2^M on each cyclic summand lies in 2^(e−h−M)A.
+Consequently
+
+    A^(5) ⊆ 2^(2(e−h−M))A.
+
+If e≥2(h+M), the right side is zero. The integral BCH
+product descends through Lie ideals and is abelian on
+a Lie-abelian quotient. Induction therefore gives
+group derived length at most five in this case.
+
+In the homocyclic case h=0, e≥8192 suffices for the
+inequality, using r≤√e+1. For smaller e the elementary
+commutator estimate [P_a,P_b]≤P_(a+b+2) puts the d-th
+group derived subgroup in P_(2(2^d−1)). Taking d=13
+covers every e<8192. Thus the homocyclic family has
+a uniform bound of thirteen, with five for e≥8192.
+For fixed h the same argument gives a finite bound by
+using the elementary estimate on the finitely many e
+below the inequality threshold. With arbitrary spread
+the low-order direct summands can lie in the kernel
+without being deep powers, so the division step does
+not extend directly to that case.
