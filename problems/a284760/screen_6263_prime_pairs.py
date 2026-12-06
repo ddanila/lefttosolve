@@ -13,6 +13,7 @@ CHECKED_SLOT_GRIDS = {
     # floor: (first certified cutoff, grid limit, odd rows, slots, prime-floor module)
     9601: (206179581, 272543587, 3454, 3, 'PrimeBatch9600'),
     9803: (231258949, 341644353, 4341, 4, 'PrimeBatch9800'),
+    10211: (264397453, 423970931, 5190, 5, 'PrimeBatch10200'),
 }
 
 
@@ -220,7 +221,7 @@ def main():
         grid = CHECKED_SLOT_GRIDS.get(floor, (0, 0))
         first, last = (154862549, 206179581) if floor == 9403 else grid[:2]
         if not first <= args.lean_interval < limit <= last:
-            parser.error('--lean-interval requires bounds in a checked grid at floor 9403, 9601 or 9803')
+            parser.error('--lean-interval requires bounds in a checked grid at floor 9403, 9601, 9803 or 10211')
     divisors, pairs = scan(floor, limit)
     if args.witnesses:
         print(divisors)
