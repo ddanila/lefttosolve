@@ -1649,7 +1649,12 @@ Generate the interval proof with
 [Checked interval](problems/a284760/Factor6263PairCertificates209918053.lean)
 Seven further verified pairs raise the certified product floor to
 213,625,157 and the full-input cutoff to 1,337,934,358,291.
-[Latest checked interval](problems/a284760/Factor6263PairCertificates213625157.lean)
+[Checked interval](problems/a284760/Factor6263PairCertificates213625157.lean)
+Sixteen further verified pairs rule out composite cofactors below
+223,969,981, giving a full-input cutoff of 1,402,723,991,003.
+Generate this interval with
+`screen_6263_prime_pairs.py 9601 223969981 --lean-interval 213625157`.
+[Latest checked interval](problems/a284760/Factor6263PairCertificates223969981.lean)
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
