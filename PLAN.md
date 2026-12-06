@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether higher finite differences of the quartic norm on products of conjugation operators control the mixed block products. The linear part already controls equal-scalar blocks modulo doubled ideal depth, and fixed operators centralize the next fourth-power subgroup.
+- Offline action: For MO 428515, try polarizing the alternating-pair estimate to products of distinct odd components with even coefficients interposed. Opposite degrees now commute after a factor four modulo the next ideal depth, and a repeated alternating pair has a one-step gain in depth.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
