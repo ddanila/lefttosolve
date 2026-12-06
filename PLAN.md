@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test a different derived-length-three base or characterize its deepest translation kernel. In the order-8192 example the final cyclic derived term moves the full translation kernel but fixes the part lying in the second derived subgroup.
+- Offline action: For MO 428515, study cubic two-block extensions of derived-length-three bases with elementary abelian upper action. Every smallest exact cubic group of derived length four must have such a block realization, by taking the image of a central involution in its third derived subgroup.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

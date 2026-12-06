@@ -22354,3 +22354,51 @@ images \((\alpha_{z_i}-I)W\) and the pairwise
 commutators of chosen lifts of the \(z_i\),
 closed under the action of the lifts. For a
 cyclic final term the second source is absent.
+
+### A minimal cubic counterexample has an elementary abelian diagonal action
+
+Suppose a finite faithful cubic group of derived length at
+least four exists, and choose one of smallest order, denoted
+by \(H\). There is a nonidentity central involution
+\(c\in H'''\). Indeed \(H\) is a finite 2-group and
+every nontrivial normal subgroup meets its center
+nontrivially. Take an involution in that intersection.
+
+On the faithful cubic module \(V\), put
+\(U=\operatorname{im}(c-I)\). It is \(H\)-invariant,
+and \(c\) acts trivially on both \(U\) and \(V/U\),
+since \((c-I)^2=0\) and its image is \(U\).
+Thus the joint diagonal action on \(U,V/U\) has
+smaller order than \(H\). It is cubic, so by
+minimality its image \(G\) has derived length at
+most three. The kernel of the diagonal action is an
+additive group of upper-block maps and is abelian.
+It follows that \(G\) has derived length exactly
+three, \(H\) has derived length exactly four, and
+\(H\) is a cubic two-block extension of \(G\).
+
+There is an additional restriction on its upper
+diagonal action. For any \(h\in H\), the central
+involution \(c\) commutes with \(h\). Subtracting
+the two cubic norm identities for \(h\) and \(ch\)
+gives \((h^2-I)(c-I)=0\), so every square of \(H\)
+acts trivially on \(U\). Thus the action of \(G\)
+on \(U\) factors through \(G/G^2\), which is
+elementary abelian. Equivalently, \(c-I\) induces
+a surjective intertwiner \(V/U\to U\), and the
+block equation on this translation forces the
+square of each upper displacement to vanish.
+
+Consequently, a proof excluding derived length four
+in these minimal examples only needs to exclude
+cubic block extensions of derived-length-three
+bases with elementary abelian upper action. For
+the universal split test in this restricted class,
+the left algebra in the tensor construction may
+be taken as \(\mathbb F_2[G/G^2]\) and the right
+algebra as the universal cubic group algebra.
+For the nonsplit test, one may likewise use
+these two diagonal quotients when normalizing
+the lift defects. This reduces the algebra size
+without assuming a split extension or passing to
+a nonfaithful quotient of the proposed counterexample.
