@@ -21913,3 +21913,59 @@ and a nontrivial size-three block, the span of
 the identity map has trivial conjugation action,
 but its identity map fails the block equation
 because the displacement square is nonzero.
+
+### A restricted split cubic extension can increase derived length
+
+For the faithful 15-dimensional universal cubic module
+\(U\) of \(G=\mathrm{UT}_4(\mathbb F_2)\), take \(W=U\).
+The maximal allowed block module \(M\) has dimension
+\(58\). The first two successive commutator spaces
+\[
+  M_1=[M,G],\qquad M_2=[M_1,G']
+\]
+have dimensions \(46\) and \(1\), respectively.
+Since \(G''=1\), the split group \(M\rtimes G\) therefore
+has derived length exactly three. In contrast, the
+same test on the 3-dimensional natural and
+6-dimensional universal modules of
+\(\mathrm{UT}_3(\mathbb F_2)\) gives dimensions
+\((5,3,0)\) and \((12,7,0)\), respectively.
+
+Here is a finite witness for the increase. In the
+universal module use the quotient basis indexed by
+the nonpivot group coordinates in increasing order,
+with pivots taken at the highest occupied bit.
+Write each matrix row as a binary integer with
+the first basis index in the lowest bit.
+An allowed map \(f\) has rows
+\[
+ (18063,16906,11705,0,10972,2572,4618,6,7199,0,0,
+ 1706,586,799,0).
+\]
+Testing the quadratic block equation for all 64
+diagonal actions gives zero for every element.
+Let \(g\) and \(h\) have matrix indices \(1\) and
+\(22\) in the earlier upper-entry indexing,
+respectively. The latter is in \(G'\).
+Applying \(g\)-conjugation minus the identity to
+\(f\), and then \(h\)-conjugation minus the identity,
+gives the nonzero map whose rows \(1,5,6,8\)
+(counting from one) are \(32767\) and whose other
+rows are zero. The orbit span of this single
+map has dimension eleven, so it already gives a
+faithful cubic group of order \(64\cdot 2^{11}=2^{17}\)
+and derived length three.
+
+The dimensions can be reproduced by forming the
+\(64\) quadratic constraints on the \(225\)
+matrix entries and taking their common binary
+kernel. Take the linear span of all conjugation
+differences of a kernel basis under \(G\), then
+that of a basis of the result under the eight
+elements of \(G'\). These are the two commutator
+spaces because a split extension by an additive
+module has derived subgroup \([M,G]\rtimes G'\).
+The example proves that a restricted block
+extension can increase derived length. It does
+not yet give an extension from derived length
+three to four.
