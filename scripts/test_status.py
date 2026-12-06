@@ -496,6 +496,19 @@ class Unfiled(unittest.TestCase):
 
 
 class SiteReceipts(unittest.TestCase):
+    def setUp(self):
+        directory = Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(patch.multiple(status, SITE_RECEIPT_LOCK=directory / 'receipt.lock',
+                                         SITE_RECEIPT_COOLDOWN=directory / 'receipt-retry'))
+
+    def test_concurrent_lookup_defers_without_calling_curl(self):
+        with status.SITE_RECEIPT_LOCK.open('a') as lock, patch.object(status.subprocess, 'run') as run:
+            status.fcntl.flock(lock, status.fcntl.LOCK_EX | status.fcntl.LOCK_NB)
+            diagnostics = {}
+            self.assertIsNone(status.site_receipts(['proofs/sample.lean'], diagnostics))
+            self.assertEqual(diagnostics, {'deferred': True, 'reason': 'receipt lookup already running'})
+            run.assert_not_called()
+
     def test_reads_exact_paths_in_one_request(self):
         path = 'proofs/mo-271362.lean'
         missing = 'proofs/mo-474637.lean'

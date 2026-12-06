@@ -50,6 +50,7 @@ SCAN_FAILURE = ROOT/'.oma/status-scan-failed'
 SCAN_FAILURE_SECONDS = 120
 SCAN_REQUEST_TIMEOUT_SECONDS = 10
 SITE_RECEIPT_COOLDOWN = ROOT/'.oma/site-receipts-retry'
+SITE_RECEIPT_LOCK = ROOT/'.oma/site-receipts.lock'
 SCAN_LOCK = ROOT/'.oma/status-scan.lock'
 RECORD_SCAN_THROTTLE = False
 
@@ -919,6 +920,17 @@ def site_receipts(paths, diagnostics=None):
         return {'paths': [], 'earliest': {}}
     if diagnostics is None:
         diagnostics = {}
+    SITE_RECEIPT_LOCK.parent.mkdir(exist_ok=True)
+    with SITE_RECEIPT_LOCK.open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            diagnostics.update(deferred=True, reason='receipt lookup already running')
+            return None
+        return fetch_site_receipts(paths, diagnostics)
+
+
+def fetch_site_receipts(paths, diagnostics):
     if retry := site_receipt_cooldown():
         diagnostics.update(deferred=True, next_retry_utc=retry)
         return None
