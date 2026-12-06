@@ -14763,6 +14763,68 @@ nonsplit case it is $2^{E+4}$. The bound
 applies with the same majority of quartics and
 the same elementary abelian action hypothesis.
 
+### Divisible displacements give full norms on mixed exponents
+
+Let $A$ have arbitrary cyclic exponents and let the
+$P$-action on it be elementary abelian. Suppose
+$T-I\in2\operatorname{End}(A)$ for every action $T$,
+and keep passing density above $3/4$. Then all
+shifted quartic norms are zero on $A$.
+
+Choose $E_T$ with $T=I-2E_T$. The operators $E_T$
+induce well-defined commuting idempotents on
+$B=A/A[4]$: different choices differ by a map
+into $A[2]$, and the involution and commutation
+relations give idempotence and commutation after
+multiplying by four on $A$. Conjugation by $J$
+permutes the simultaneous character spaces on $B$.
+The reduced norms on $B$ rule out orbits of length
+four and orbits of length two whose summands
+have exponent at least four, by the same component
+argument as in the homocyclic case.
+
+It remains to rule out two-orbits of exponent-two
+summands. All norms vanish modulo $4A$: they are
+affine in the displacement in this quotient, so
+if some reduced norm were nonzero then at least
+half of the shifted coset would give a nonzero
+norm there, forcing density at most $3/4$.
+Subtracting the norm of $J$ from that of $TJ$
+modulo $4A$ shows
+
+$$
+2\sum_{i=1}^{3}\sum_{k=1}^{i} J^{i-k}E_TJ^k(A)
+\subseteq 4A.
+$$
+
+The sum without the factor two therefore induces
+zero on
+$V=B[2]/(B[2]\cap 2B)$. Indeed $2z\in4A$
+implies $z\in2A+A[2]$, and $V$ is the quotient of
+$A[8]$ by $A[4]+(2A\cap A[8])$.
+An exponent-two character summand of $B$ survives
+in $V$ because it is a direct summand. On a
+two-orbit in $V$, the component at $J^2v$ in the
+displayed sum is isolated and is nonzero for a
+$T$ distinguishing the two characters. Thus no
+such orbit remains. All $E_T$ commute with $J$
+on $B$, and hence all $T$ commute with $J$
+modulo $A[2]$.
+
+Choose $J$ from a passing majority coset so that
+$N(J)=0$ on $A$. The commutation modulo $A[2]$
+makes the zero-norm test on $A/A[2]$ a pointwise
+stabilizer condition, as in the homocyclic proof.
+The density therefore puts every norm image in
+$A[2]$. Finally every $T$ fixes $A[2]$, because
+$T-I$ is twice an endomorphism. The commutator
+operator $JT-TJ$ has image in $A[2]$ and kills
+$2A$. These are exactly the conditions for the
+full-norm formula above to be additive in $T$.
+The density forces this additive norm to vanish,
+which gives the full quartic law in the split
+model without a restriction on cyclic exponents.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
