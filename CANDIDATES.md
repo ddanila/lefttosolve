@@ -6963,3 +6963,78 @@ cover comparison. The prime-field case
 left by this argument concerns
 stabilizers all of whose elements have
 order at most five.
+
+### Prime-field exceptional stabilizers of types A4, S4 and A5
+
+Take \(T=\operatorname{PSL}_2(p)\), \(p\ge7\).
+The stabilizers of types \(S_4\) and \(A_5\)
+are maximal, so they are excluded both
+in the simple ambient interval and in
+the proper minimal-normal case. For
+\(H_1\simeq A_4\), the only proper
+overgroups strictly above \(H_1\) are
+of types \(S_4\) and \(A_5\), again by
+Dickson's list. A Borel cannot contain
+this \(p\)-free noncyclic group, and a
+dihedral group cannot contain \(A_4\).
+[Subgroup types and conjugacy classes, Lemmas 2.1–2.3](https://eprints.soton.ac.uk/508925/1/2411.02219v1.pdf#page=3)
+
+An \(S_4\) containing \(H_1\) normalizes it,
+and \(N_T(H_1)\) can only be \(H_1\) or
+that \(S_4\), since \(A_5\) does not normalize
+an \(A_4\). Thus there is at most one such
+\(S_4\). In each of the at most two
+\(T\)-conjugacy classes of \(A_5\)'s, the
+number containing \(H_1\) is either zero
+or \([N_T(H_1):H_1]\). Indeed, all \(A_4\)'s
+in an \(A_5\) are conjugate there, so
+\(N_T(H_1)\) is transitive on the relevant
+overgroups in each class and its stabilizer
+is \(H_1\). There are at most two such
+overgroups if \(H_1\) is self-normalizing
+and at most four otherwise.
+
+For simple ambient \(G=T\) and squarefree
+\([T:H_1]\), the cyclic group of the index
+already has enough subgroups. If \(H_1\)
+is self-normalizing, the interval has at
+most four elements, and a nontrivial
+intermediate subgroup implies at least
+two index primes. Otherwise there are at
+most three elements in the absence of an
+\(A_5\). If an \(A_5\) is present, the
+interval has at most seven elements.
+Since an \(S_4\) is also present, the
+\(2\)-part of \(|T|\) is at least eight.
+Squarefreeness at \(H_1\) then makes
+\([T:H_1]\) divisible by \(2,5,p\),
+so the cyclic comparison has at least
+eight subgroups.
+
+For a proper minimal normal \(N=C\times T\)
+with active factor \(T\), if \(H_1\)
+is self-normalizing then all possible
+intersections \(K\cap N\) are
+self-normalizing in \(N\). Otherwise
+write \(S_0=N_T(H_1)\simeq S_4\).
+Those intersections with active factor
+\(H_1\) or \(S_0\) put \(K\) in
+\(N_G(S_0)\), and those with active
+factor \(A_5\) put \(K\) in the normalizer
+of that \(A_5\). The normalizer indices
+in \(G\) are multiples of the active
+factor indices. If an \(A_5\) is present,
+each such index is \(p(p^2-1)/120\)
+in \(T\), with at least three distinct
+prime divisors: it is squarefree, divisible
+by \(2,p\), and \((p^2-1)/120\ne2\).
+Also \([T:S_0]=p(p^2-1)/48\) has at
+least two prime divisors, since the only
+prime-index possibility is \(p=7\),
+when no \(A_5\) is present. The normalizer
+cover costs at most \(4/8+1/4+1/4=1\),
+including the upper branch. With no \(A_5\),
+the sole normalizer and upper branch
+each cost at most one half. This removes
+these three stabilizer types in the
+prime-field case.
