@@ -10527,3 +10527,36 @@ The total bound remains five, but the power subgroup on which
 the depth-three conclusion holds now starts at 16A. In the
 mixed-order argument this gives the refined annihilator
 M(m)=16⌈√m⌉+32, using the same eight-input scaling.
+
+### Retaining the commutator powers gives a uniform bound of eight
+
+Write P^[d] for the group derived series and A^(d) for the
+Lie derived series with bracket b. The integral BCH law for
+4b gives the simultaneous inclusion
+
+    log(P^[d]) ⊆ 2^(2(2^d−1)) A^(d).
+
+To see this, let L be any Lie subring of A and take
+X,Y∈2^a L. Modulo 2^(2a+2)L′, the multiplication on
+2^a L is X+Y+2b(X,Y). Indeed every higher BCH term
+has an integral coefficient divisible by four in the
+rescaled bracket and all bracket monomials of degree at
+least two belong to L′. The correction is central in the
+quotient, and symmetric there because interchanging X,Y
+changes the sign while 4b(X,Y) vanishes. The quotient is
+therefore abelian. The modulus is a Lie ideal of 2^a L
+and hence defines a normal BCH subgroup. It follows that
+the commutator subgroup of the BCH group on 2^a L lies
+in the BCH group on 2^(2a+2)L′. Start with a=0, L=A and
+iterate the recurrence a↦2a+2 to obtain the inclusion.
+
+The earlier mixed-order calculation shows that A^(4) is
+killed by 2^510 under shifted quartic density above 7/8.
+Since A^(8)⊆A^(4), the displayed inclusion at d=8 makes
+P^[8] trivial: the factor supplied by the commutator
+powers is exactly 2^510. Thus every finite integral BCH
+group under the near-full quartic hypothesis has derived
+length at most eight, for arbitrary additive orders
+and without any equivariance assumption on the initial
+coordinates. This uses the powers contributed by the
+first four group derived steps as well as by later ones.
