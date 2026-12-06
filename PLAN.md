@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the product-closure argument can use arbitrary ambient automorphisms via a canonical family of bounded-exponent quotients instead of a given coordinate action.
+- Offline action: For MO 428515, test whether the relative lifting can extend to groups separated by quotients with finite normal series of varying length. Identify what local positive identity on a cylinder must supply when no single power annihilates its finite-coordinate image.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
