@@ -10102,11 +10102,11 @@ itself has derived length at most thirteen: each
 commutator on powers of depths a and b has depth
 at least a+b+2 for the integral product using 4b,
 and 2(2^13−1)≥8192. Adding the first five group
-derived steps proves the bound. The remaining gap
-for MO 428515 is to obtain a finite integral BCH
-presentation at bounded power depth for general
-powerful 2-groups of interest, or to replace that
-presentation by an intrinsic equivalent argument.
+derived steps proves the bound. The mixed-exponent examples above already exclude a
+universal presentation at bounded power depth, even
+under full quartic density. They are metabelian, so
+passing to a bounded derived step or using an intrinsic
+commutator estimate remains possible.
 
 ### A fourth-power presentation for every class-two 2-group
 
@@ -10157,3 +10157,25 @@ need not divide its central coordinates. This works
 because the latter disappear in a class-two bracket.
 The same shortcut gives no control over intermediate
 commutator coordinates in higher class.
+
+### Sharper exponent control on the fifth Lie derived subring
+
+The same component calculation improves the general
+finite BCH bound from eighteen to fifteen. With
+e_i≥e_j, the order depth of b(x_i,y_j) is bounded by
+
+    max(0, min(e_i,M(e_i)) − max(0,e_i−M(e_i))).
+
+Indeed the depth of y_j is at most min(e_j,M(e_j)),
+which is at most min(e_i,M(e_i)). The component x_i
+is divisible by 2^max(0,e_i−M(e_i)), and moving that
+power across the bracket subtracts the depth shown.
+
+If e_i≤2046, the display is at most 2046. If e_i>2046,
+then e_i>M(e_i) and the displayed depth is bounded by
+max(0,64√e_i+256−e_i), since M(e_i)≤32√e_i+128.
+The latter function before taking the maximum decreases
+for e_i≥2046 and is less than 2046 there. Thus A^(5)
+has exponent dividing 2^2046. The elementary commutator
+estimate gives derived length at most ten for its BCH
+group, since 2(2^10−1)=2046, and the total bound is fifteen.

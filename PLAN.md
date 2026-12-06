@@ -370,5 +370,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, bounded Lie class gives intrinsic addition and a rescaled bracket on deep powers. Power quotients give a uniform bound of eighteen for all finite integral BCH presentations. Test whether a general powerful 2-group admits such a presentation on a bounded-depth characteristic power subgroup.
+- Offline action: For MO 428515, bounded Lie class gives intrinsic addition and a rescaled bracket on deep powers. Power quotients give a uniform bound of fifteen for all finite integral BCH presentations. The mixed-exponent semidirect examples rule out universal presentations at fixed power depth. Test whether a bounded number of derived steps can remove the obstruction.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
