@@ -1113,7 +1113,10 @@ single prime power.
 If the cofactor has an even number of prime factors counted with
 multiplicity, Lean proves that one is at least 10067. All primes in
 [10007, 10067) have negative Euler character modulo 101, and the
-cofactor must have an odd number of negative factors.
+cofactor must have an odd number of negative factors. Consequently, if
+the even factor count is L, the input is at least
+6263·10067·10007^(L−1). Lean checks the bound by removing one
+large prime from the factor list and bounding the remaining product.
 
 When m is prime and exceeds 6263, the fixed-cofactor test also
 requires m to divide the numerator of B_6260. The independent

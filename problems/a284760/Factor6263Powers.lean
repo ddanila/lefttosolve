@@ -522,4 +522,24 @@ theorem cofactor_has_prime_ge_10067_of_even_factor_count_6263 (m : ℕ)
   rw [hfilter] at hodd
   exact (Nat.not_even_iff_odd.mpr hodd) he
 
+/-- The factor-count bound improves when that count is even. -/
+theorem cofactor_lower_bound_of_even_factor_count_6263 (m : ℕ)
+    (hn : 7 ≤ 6263 * m) (ho : Odd (6263 * m))
+    (hz : (6263 * m) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * m), i ^ (6263 * m - 2))
+    (he : Even m.primeFactorsList.length) :
+    6263 * (10067 * 10007 ^ (m.primeFactorsList.length - 1)) ≤ 6263 * m := by
+  obtain ⟨q, hq, hqlo⟩ := cofactor_has_prime_ge_10067_of_even_factor_count_6263 m hn ho hz he
+  have hpow : 10007 ^ ((m.primeFactorsList.erase q).length) ≤ (m.primeFactorsList.erase q).prod := by
+    refine List.pow_card_le_prod _ _ fun r hr => ?_
+    have hrmem := List.mem_of_mem_erase hr
+    exact cofactor_prime_divisor_ge_10007 m r hn ho (Nat.prime_of_mem_primeFactorsList hrmem)
+      (Nat.dvd_of_mem_primeFactorsList hrmem) hz
+  have hlen := List.length_erase_add_one hq
+  rw [show (m.primeFactorsList.erase q).length = m.primeFactorsList.length - 1 by omega] at hpow
+  apply Nat.mul_le_mul_left
+  calc
+    _ ≤ q * (m.primeFactorsList.erase q).prod := Nat.mul_le_mul hqlo hpow
+    _ = m.primeFactorsList.prod := List.prod_erase hq
+    _ = m := Nat.prod_primeFactorsList (by omega)
+
 end OMA.A284760
