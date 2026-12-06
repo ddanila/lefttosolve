@@ -870,6 +870,47 @@ such exterior points on opposite rays. The bound
 also leaves configurations with visible intervals of
 linear size when k is sublinear.
 
+### Visibility bounds for cores with interior points
+
+Write h for the number of core points that are not
+vertices of the full core hull. Secants with such an
+endpoint support O(hb) outside points by capacity.
+All four-point lines incident to these points contribute
+O(hbt). Every other outside point has its witnesses
+on hull-vertex secants, so the short-visible-arc proof
+applies with the extreme vertices as the polygon.
+The resulting bound for the same two exterior line
+classes is O(kb³+hbt). This is subquadratic when
+k=o(b) and h=o(b) under b²≤Ct.
+
+A related bound applies to each convex layer separately.
+Peel the extreme vertices repeatedly, and write Vⱼ for
+the vertex set of a nondegenerate layer with nⱼ
+vertices. Choose any witness secant for which its
+nearer endpoint lies in Vⱼ and its farther endpoint
+lies in the closed convex hull of Vⱼ. Then the nearer
+endpoint belongs to the visible interval in that
+layer by the tangent-cone argument. Its secant may
+end on a deeper layer. For a line disjoint from the
+layer hull, count pairs of exterior points that have
+such witnesses in the same layer and see at most k
+vertices there. For a line cutting the layer hull,
+the corresponding pair must lie on the same exterior
+ray. In both cases the two nearer endpoints are in
+one cyclic window of length at most 2k.
+
+For nⱼ≥k there are O(nⱼ/k) windows in the block
+cover. Each window supplies O(kb) points because the
+farther endpoint may be any core point. For nⱼ<k
+there is one window supplying O(nⱼb) points. Both
+cases yield O(k nⱼ b²) lines, so summing over layers
+costs O(kb³) with no bound on h. This applies when
+at least one of the layered pair conditions holds.
+It leaves configurations whose witnesses have their
+farther endpoint on a shallower layer, or whose
+relevant points only admit short visible intervals
+in different layers.
+
 ### Repeated core labels cost only O(b³) four-point lines
 
 For each core vertex A, let X_A be the set of outside
