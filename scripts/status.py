@@ -1147,9 +1147,6 @@ if __name__ == '__main__':
 
     at = dt.datetime.now(dt.timezone.utc)
     actions, deferred = separate_deferred(plan_actions(at))
-    if not options.json:
-        for action in actions + deferred:
-            print(f'LOCAL CHECK: {action}', flush=True)
     plan = PLAN.read_text() if PLAN.exists() else ''
     work = offline_work(plan)
     fallback = offline_work(plan, ('Offline fallback',))
@@ -1157,6 +1154,8 @@ if __name__ == '__main__':
         show_offline_work(work)
         if not fallback['ready']:
             show_offline_work(fallback, 'OFFLINE FALLBACK')
+        for action in actions + deferred:
+            print(f'LOCAL CHECK: {action}')
         sys.stdout.flush()
     if options.local_only:
         local = local_snapshot(at, actions, deferred, work, fallback)
