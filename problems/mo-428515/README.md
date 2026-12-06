@@ -5648,3 +5648,63 @@ sixteen. The rotation example shows
 that replacing the inversion action
 by an arbitrary order-four action
 invalidates this conclusion.
+
+## A uniform leading-commutator bound for full quartic cosets
+
+Suppose a finite nilpotent group P admits a splitting
+action α with α⁴=I, so x α(x) α²(x) α³(x)=1
+throughout P. On each lower central layer its
+additive norm I+α+α²+α³ is zero. Let L be the
+lower-central graded Lie ring of P and extend its
+scalars to Z[i]. The extension embeds L because
+Z[i] is free on 1,i over Z. On the extended ring
+write E_j for the additive eigenspace
+α(x)=i^j x, indexed modulo four. Their brackets
+respect addition of indices. They need not be
+a direct sum inside the extension.
+
+Instead form the external graded Lie ring of
+these eigenspaces, using the same bracket on
+homogeneous elements and putting its value in
+the component given by the index sum. Jacobi
+holds since every term of a homogeneous Jacobi
+relation belongs to that same component and
+is zero in the original ring. The sum map from
+the external ring to the extension is a Lie
+homomorphism. Its degree-zero component E₀
+is killed by 4, since the norm is zero and
+is multiplication by 4 there. Hence the
+subring obtained by multiplying the external
+ring by 4 has zero degree-zero component.
+Kreknin's graded Lie ring theorem bounds its
+derived length by an absolute k.
+[Kreknin's theorem for graded Lie rings](https://www.cambridge.org/core/books/abs/pautomorphisms-of-finite-pgroups/regular-automorphisms-of-lie-rings/66CAA916BAC6024512E78C980BCE3D28)
+
+For every x in the scalar extension,
+
+    4x = sum_j sum_(s=0)^3 i^(-js) α^s(x).
+
+The j-th inner sum belongs to E_j, by
+cyclically shifting s. Thus the image of
+the scaled external ring contains 16L.
+We obtain (16L)^(k)=0, or equivalently
+16^(2^k) L^(k)=0. This accommodates both
+the exponent-four case, where 16L is
+zero, and the large-exponent metabelian
+rotation examples.
+
+Equivalently, if x_i belongs to γ_(w_i)(P)
+for each of the 2^k inputs to the balanced
+derived word δ_k, then
+
+    δ_k(x_1^16,…,x_(2^k)^16) ∈ γ_(1+sum_i w_i)(P).
+
+Indeed the leading commutator in degree
+sum_i w_i is exactly the corresponding
+Lie bracket of the scaled images. This
+gives a uniform gain of one lower-central
+step, with no bound on the class of P.
+It controls leading commutators and does
+not supply a bounded number of steps to
+reach the identity in groups of growing
+class.

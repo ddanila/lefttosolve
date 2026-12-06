@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, look for a structural invariant of full fourth-power cosets allowing both exponent-four groups of large derived length and the rotation example with large derived exponent. Test whether a bounded iterate of taking derived groups and bounded powers annihilates both mechanisms uniformly.
+- Offline action: For MO 428515, test whether the uniform leading-commutator gain for full fourth-power cosets can be upgraded to a positive group law. Examine the filtration by powers rather than only the lower central filtration, since a weight gain alone leaves unbounded class.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
