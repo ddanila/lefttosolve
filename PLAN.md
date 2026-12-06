@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, determine whether the original left 3-Engel 2-group admits a finite-dimensional truncation for arbitrary subset indices, or whether another relative cover obstruction handles that case.
+- Offline action: For MO 428515, check whether the uniform matrix exponent argument extends to the later families of left 3-Engel groups, and whether their ambient groups admit a relative positive identity by a finite-dimensional filtration.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

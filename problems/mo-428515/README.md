@@ -972,3 +972,42 @@ The resulting output terms have precisely the same zero
 tests and equality pattern of indices. The argument here
 concerns the subgroup using finite generator indices.
 [Original 2-group construction](https://arxiv.org/pdf/1811.12074).
+
+### Uniform exponent for arbitrary subset indices in the 2-group
+
+The original 2-group has exponent dividing 16, even allowing
+arbitrary subset indices. This uses the Lie algebra multiplication
+in the construction, rather than a finite-dimensional quotient.
+Let R be the commutative algebra over the field of order 2
+with basis e_A for subsets A of the index set, including
+e_empty = 1. Multiply basis vectors by taking the union
+when the sets are disjoint, and set their product to zero
+otherwise. This is associative because the criterion for a
+nonzero iterated product is pairwise disjointness. Its
+augmentation ideal I is spanned by the nonempty indices.
+Every element of I squares to zero: each basis term squares
+to zero and all cross terms cancel in characteristic 2.
+
+Use the original four-dimensional Lie algebra V on x,u,v,w
+and extend scalars to R. The Lie algebra in the construction
+embeds as the subalgebra consisting of the line on x and
+the indexed copies of W, with z_A represented by z e_A.
+Its adjoint generators are restrictions of 4-by-4 matrices
+over R: 1 + ad(x) and 1 + e_A ad(z) for z in {u,v,w}.
+These are invertible, since each corresponding adjoint
+operator squares to zero. Modulo I all the indexed generators
+become the identity and the remaining generator is an
+involution. Hence the square of any product of these matrices
+has form 1 + N with all entries of N in I.
+
+In the characteristic polynomial of N, every coefficient
+other than the leading 1 belongs to I, by reducing modulo I.
+In particular those coefficients square to zero. Apply
+Cayley–Hamilton over the commutative ring R and square the
+result. All matrix terms in the polynomial commute, so
+N^8 = 0. Thus (1 + N)^8 = 1. Every matrix product has
+sixteenth power 1, and its restriction to the original
+Lie algebra does too. This excludes the full original
+2-group as an ordinary counterexample and bounds the
+exponent of every conjugator's normal closure there.
+[Original construction and Lie multiplication](https://arxiv.org/pdf/1811.12074).
