@@ -1109,6 +1109,14 @@ removed 44 rows before cube checks. No remaining row passed.
 At 307511 the independent recurrence matched the square survivor
 48509552736, which failed the cube test.
 
+The 310,001–315,000 extension tested 396 primes and 61,880,652
+exponent classes. Of 183 square survivors, 172 were compatible with
+6263 and 128 passed the middle-index filters. The gcd restriction
+at the then-verified floor of 10831 removed 45 rows before cube checks.
+No remaining row passed. At 312527 the independent recurrence
+matched the square survivors 26691368432 and 66043518164.
+Both failed the cube test.
+
 The independent recurrence is tracked in
 [screen_prime_direct.cpp](problems/a284760/screen_prime_direct.cpp).
 Build it with `c++ -std=c++17 -O3 problems/a284760/screen_prime_direct.cpp -o /tmp/a284760-direct`,
@@ -1126,10 +1134,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 310019. With the cofactor scan through 2·10¹², the numerical
+screen is 315011. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-310019² = 96,111,780,361. The numerical bound for multiples of 6263 is
-6263·310019² = 601,948,080,400,943.
+315011² = 99,231,930,121. The numerical bound for multiples of 6263 is
+6263·315011² = 621,489,578,347,823.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -2037,6 +2045,15 @@ adds four certificates and raises the full-input cutoff to
 The [interval through 496,517,269](problems/a284760/Factor6263PairCertificates496517269.lean)
 adds four certificates and raises the full-input cutoff to
 3,109,687,655,747.
+Four more certificates reach [499,472,933](problems/a284760/Factor6263PairCertificates499472933.lean).
+With the prime floor of 11003 the
+[eight-slot grid](problems/a284760/Factor6263PairScreen672272297.lean)
+covers products below 672,272,297 and lists 991 candidates.
+Generate it with `screen_6263_prime_pairs.py 11003 672272297 --lean-slot-screen 8`.
+The [first checked interval](problems/a284760/Factor6263PairCertificates511771501.lean)
+adds 37 modular sum certificates and raises the full-input cutoff
+to 3,205,224,910,763. Generate it with
+`screen_6263_prime_pairs.py 11003 511771501 --lean-interval 499472933`.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
