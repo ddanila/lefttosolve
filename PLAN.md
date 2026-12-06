@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, determine if diagonal automorphisms can be included in the uniform odd-field bound. The unipotent collision proof already handles these actions for unequal field exponents, leaving the equal-exponent trace calculation with arbitrary coefficient determinants.
+- Offline action: For MO 428515, use the projective rank-one bound on families of finite sections. Test whether a bound on the number of cubic equations forces all projective rank-one sections to come from a bounded list, including direct products with permuted factors.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

@@ -3721,3 +3721,62 @@ assert max(n for n in sizes if n < len(cube)) == (11 if q == 11 else 9)
 if q == 9:
     assert min(intersections) == 16
 ```
+
+## Diagonal actions in the uniform projective bound
+
+For conjugation by a,c in GL₂(F_q), the equal-field
+case still reduces to y² h y = k. Now y ranges
+over matrices of a fixed nonzero determinant
+rather than determinant one, and h may have
+arbitrary nonzero determinant. Choose scalars
+λ,μ in F_(q²) with λ² det(y) = μ² det(h) = 1.
+Set Y = λy, H = μh, K = λ³μk. Then
+Y² H Y = K and Y,H have determinant one.
+
+The earlier trace calculation bounds the number
+of nonsingular cases by 2q, even over F_(q²):
+tr(Y) takes values in λ F_q, while
+u = tr(Y)tr(YH) takes values in μ F_q since
+λ² is in F_q. There are only q possible u,
+and the same quadratic argument applies to
+each nonzero u. For singular uI-H, the
+consistency argument still fixes tr(Y).
+Dividing uI-H by μ gives a rank-one matrix
+over F_q. Dividing the right side of the
+matrix equation by λμ gives a matrix over F_q,
+since λ² and μ² are in F_q. Thus after scaling
+back the rank-one equation for y and its trace
+cut down to at most q possibilities over F_q,
+just as before. This gives 4q for nonscalar h.
+
+If h is scalar, the cube-root count can be
+done directly over F_q with y of fixed
+determinant δ. For a nonscalar target its
+centralizer is still two-dimensional. For
+a scalar target, the formula
+y³ = (tr(y)²-δ)y-δ tr(y)I
+fixes the trace of every nonscalar root.
+The determinant count for one trace again
+gives at most q²+q possibilities, plus at
+most two scalar roots. Thus the same uniform
+bound holds with diagonal conjugations.
+The unequal-field unipotent proof also
+allows them, because it only uses invertible
+conjugating matrices and transitivity of
+SL₂ on lines. Therefore the projective
+exclusion for odd q≥13 applies to inner,
+diagonal and field actions together.
+
+For q=7, the small-field certificate above
+with argument 7 independently gives fibers
+of at most nine points except for translates
+of the 57-point cube-one set. The anchored
+search used for GL₃(F2) gives the same
+four-translate maximum of 156 and excludes
+a cover by five translates. To reproduce it,
+use the q=7 certificate's `masks[one]` as
+the anchor and `set(masks)` as the translate
+family in that search. Thus the exclusion
+covers every odd prime power q≥7 with the
+stated actions, using the small certificates
+at q=7,9,11.
