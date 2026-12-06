@@ -1110,6 +1110,13 @@ at least k. The prime detected by the character at 101 is at least
 The separate prime-power bound still applies when the cofactor is a
 single prime power.
 
+The order-five component modulo 31 gives a complementary bound.
+The distinguished prime has base at least 10009 because 10007 has
+trivial order-five character. With d distinct cofactor primes and
+minimum multiplicity k, the input is at least
+6263·10007^(k(d−1))·10009^e, where e is the least integer at least k
+that is not divisible by five.
+
 If the cofactor has an even number of prime factors counted with
 multiplicity, Lean proves that one is at least 10067. All primes in
 [10007, 10067) have negative Euler character modulo 101, and the

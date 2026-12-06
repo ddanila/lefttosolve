@@ -467,6 +467,30 @@ theorem cofactor_lower_bound_of_all_prime_multiplicities_ge_two_6263 (m : ℕ)
   (by decide : 6263 * 9601 ^ 5 ≤ 6263 * (9613 ^ 3 * 9601 ^ 2)).trans
     (cofactor_lower_bound_of_all_prime_multiplicities_ge_two_6263_character m hn ho hz hmultiplicity)
 
+private theorem cofactor_lower_bound_with_distinguished_prime (m q B C k e : ℕ)
+    (hm0 : m ≠ 0) (hq : q ∈ m.primeFactors) (hqlo : C ≤ q)
+    (hexp : e ≤ m.factorization q)
+    (hmultiplicity : ∀ r ∈ m.primeFactors, k ≤ m.factorization r)
+    (hfloor : ∀ r ∈ m.primeFactors, B ≤ r) :
+    6263 * ((B ^ k) ^ (m.primeFactors.card - 1) * C ^ e) ≤ 6263 * m := by
+  have hqpow := (Nat.pow_le_pow_left hqlo _).trans
+    (Nat.pow_le_pow_right (Nat.prime_of_mem_primeFactors hq).pos hexp)
+  have hprod : (∏ r ∈ m.primeFactors.erase q, B ^ k) ≤
+      ∏ r ∈ m.primeFactors.erase q, r ^ m.factorization r := by
+    apply Finset.prod_le_prod'
+    intro r hr
+    have hrmem := (Finset.mem_erase.mp hr).2
+    have hrp := Nat.prime_of_mem_primeFactors hrmem
+    exact (Nat.pow_le_pow_left (hfloor r hrmem) k).trans
+      (Nat.pow_le_pow_right hrp.pos (hmultiplicity r hrmem))
+  rw [Finset.prod_const, Finset.card_erase_of_mem hq] at hprod
+  apply Nat.mul_le_mul_left
+  calc
+    _ ≤ (∏ r ∈ m.primeFactors.erase q, r ^ m.factorization r) * q ^ m.factorization q :=
+      Nat.mul_le_mul hprod hqpow
+    _ = ∏ r ∈ m.primeFactors, r ^ m.factorization r := Finset.prod_erase_mul _ _ hq
+    _ = m := (Nat.prod_primeFactors_pow_factorization hm0).symm
+
 /-- Each distinct cofactor prime contributes its minimum power.
 The nontrivial character at 101 forces one odd exponent at a prime
 of at least 9829. -/
@@ -485,23 +509,38 @@ theorem cofactor_lower_bound_of_distinct_prime_count_6263 (m k : ℕ)
   have hexp : k + (if 2 ∣ k then 1 else 0) ≤ m.factorization q := by
     have := hmultiplicity q hq
     split <;> omega
-  have hqpow := (Nat.pow_le_pow_left hqlo _).trans
-    (Nat.pow_le_pow_right (by omega : 0 < q) hexp)
-  have hprod : (∏ r ∈ m.primeFactors.erase q, (9803 : ℕ) ^ k) ≤
-      ∏ r ∈ m.primeFactors.erase q, r ^ m.factorization r := by
-    apply Finset.prod_le_prod'
-    intro r hr
-    have hrmem := (Finset.mem_erase.mp hr).2
-    obtain ⟨hrp, hrd, _⟩ := Nat.mem_primeFactors.mp hrmem
-    exact (Nat.pow_le_pow_left (cofactor_prime_divisor_ge_9803 m r hn ho hrp hrd hz) k).trans
-      (Nat.pow_le_pow_right hrp.pos (hmultiplicity r hrmem))
-  rw [Finset.prod_const, Finset.card_erase_of_mem hq] at hprod
-  apply Nat.mul_le_mul_left
-  calc
-    _ ≤ (∏ r ∈ m.primeFactors.erase q, r ^ m.factorization r) * q ^ m.factorization q :=
-      Nat.mul_le_mul hprod hqpow
-    _ = ∏ r ∈ m.primeFactors, r ^ m.factorization r := Finset.prod_erase_mul _ _ hq
-    _ = m := (Nat.prod_primeFactors_pow_factorization (by omega : m ≠ 0)).symm
+  apply cofactor_lower_bound_with_distinguished_prime m q 9803 9829 k _ (by omega)
+    hq hqlo hexp hmultiplicity
+  intro r hr
+  obtain ⟨hrp, hrd, _⟩ := Nat.mem_primeFactors.mp hr
+  exact cofactor_prime_divisor_ge_9803 m r hn ho hrp hrd hz
+
+/-- The order-five component at 31 supplies a second multiplicity
+bound. It is carried by a prime of at least 10009. -/
+theorem cofactor_lower_bound_of_fifth_character_6263 (m k : ℕ)
+    (hn : 7 ≤ 6263 * m) (ho : Odd (6263 * m))
+    (hz : (6263 * m) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * m), i ^ (6263 * m - 2))
+    (hmultiplicity : ∀ q ∈ m.primeFactors, k ≤ m.factorization q) :
+    6263 * ((10007 ^ k) ^ (m.primeFactors.card - 1) *
+      10009 ^ (k + if 5 ∣ k then 1 else 0)) ≤ 6263 * m := by
+  obtain ⟨q, hq, hnot5, hchar⟩ := (cofactor_has_order_component_factors m hn ho hz).2.1
+  obtain ⟨hqp, hqd, _⟩ := Nat.mem_primeFactors.mp hq
+  have hqlo : 10009 ≤ q := by
+    have := cofactor_prime_divisor_ge_10007 m q hn ho hqp hqd hz
+    by_contra! h
+    interval_cases q
+    · apply hchar
+      rw [mul_comm (m.factorization 10007) 6, pow_mul,
+        show ((10007 : ℕ) : ZMod 31) ^ 6 = 1 by decide +kernel, one_pow]
+    · norm_num at hqp
+  have hexp : k + (if 5 ∣ k then 1 else 0) ≤ m.factorization q := by
+    have := hmultiplicity q hq
+    split <;> omega
+  apply cofactor_lower_bound_with_distinguished_prime m q 10007 10009 k _ (by omega)
+    hq hqlo hexp hmultiplicity
+  intro r hr
+  obtain ⟨hrp, hrd, _⟩ := Nat.mem_primeFactors.mp hr
+  exact cofactor_prime_divisor_ge_10007 m r hn ho hrp hrd hz
 
 /-- A cofactor with an even number of prime factors counted with
 multiplicity must contain a prime at least 10067. -/
