@@ -7401,3 +7401,51 @@ bounded derived length by the connected-closure argument.
 Operators of infinite algebraic degree are still possible
 and are not covered by this argument.
 [Connected cyclic matrix groups](https://rendiconti.dmi.units.it/volumi/53/017.pdf)
+
+### Infinite algebraic degree in the diagonal strong-congruence family
+
+In the diagonal example with A_n = (ℤ/2^nℤ)² and
+T(u)=diag(u,u⁻¹), put C=ℚ₂ ⊗_(ℤ₂) ∏(ℤ/2^nℤ).
+For a tuple u from the congruence units, scalar u in C
+is algebraic over ℚ₂ exactly when it differs by a
+nilpotent element of C from a tuple taking only finitely
+many constant values in 1+4ℤ₂, reduced at each coordinate.
+
+For the forward direction let p be a nonzero polynomial
+annihilating u. Clear denominators and choose integral
+lifts u_n. Vanishing in C means v₂(p(u_n)) ≥ n−b for
+some fixed b. Factor p in a finite extension of ℚ₂.
+If its degree is d, then for every sufficiently large n
+some root α has v₂(u_n−α) ≥ (n−b−v₂(a))/d, where a is
+the leading coefficient. A root outside ℚ₂ has bounded
+possible proximity to ℚ₂ because ℚ₂ is complete and
+closed in that extension. Thus for large n the chosen
+root lies in ℚ₂, and the high proximity to u_n implies
+it lies in 1+4ℤ₂. Choose such a root in each coordinate.
+The d-th power of the resulting difference has bounded
+coordinate orders and hence vanishes in C. The converse
+follows by taking a product of the linear root factors
+for the finitely many constant values, raised to the
+nilpotency index of the difference. Since the operator
+T(u) has scalar u on its first summand and u⁻¹ on its
+second, it is algebraic exactly when scalar u is.
+
+There can be a large quotient by these algebraic
+operators even in this abelian example. Choose
+countably many tuples u_j so that every finite list of
+values from {1,5,9,13,…} occurs in their corresponding
+coordinates infinitely often as n grows. This is possible
+by scheduling the countably many finite prescriptions.
+For any nonzero finitely supported integer vector (m_j),
+the monomial ∏u_j^(m_j) then takes infinitely many
+distinct constant 2-adic values on infinite subsequences:
+fix all but one nonzero coordinate at 1 and vary the
+other through that list. A nonzero polynomial over ℚ₂
+cannot vanish on all those values, and evaluation at
+any nonroot gives unbounded coordinate orders along
+its subsequence. Hence no such monomial is algebraic.
+The quotient of the diagonal group by its algebraic
+subgroup contains a free abelian subgroup of countable
+rank. Thus neither generation by algebraic operators nor
+periodicity of their quotient can be assumed in the
+strong-congruence reduction.
