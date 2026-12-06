@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, extend the near-full coset argument to independent cubic conjugations. Test whether a high-density fiber of x α(x) β(x) imposes a law of bounded derived length when α and β are unrelated.
+- Offline action: For MO 428515, test whether the density-band method extends to higher positive degrees. Identify a near-full fiber consequence for a quartic with arbitrary intervening coefficients, where cycling the factors no longer gives three pair transformations.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

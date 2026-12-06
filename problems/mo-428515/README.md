@@ -5311,7 +5311,7 @@ Write ρ for its density.
 
 In the proof of the splitting automorphism
 theorem, applying the norm equation at
-g, h and h^(-1)g gives
+g, h, h^(-1) and h^(-1)g gives
 
     [g,h] = [α(g^(-1)), α²(h^(-1))].
 
@@ -5324,13 +5324,13 @@ h=y^(-1) gives the 2-Engel relation.
 [The calculation in Nagy and Valsecchi, Theorem 3.2](https://doi.org/10.1017/S0017089504001788)
 
 For independent uniform g,h, every one
-of the nine arguments where the norm
+of the twelve arguments where the norm
 equation was used is uniform in P.
 Thus the 2-Engel probability is at least
-1-9(1-ρ). In a finite solvable group
+1-12(1-ρ). In a finite solvable group
 that probability is at most 3/4 unless
 the 2-Engel law holds everywhere. Hence
-if ρ≥39/40, P is 2-Engel and has class
+if ρ≥49/50, P is 2-Engel and has class
 at most three. This reasoning also applies
 if α is trivial.
 [The solvable 2-Engel probability gap](https://arxiv.org/abs/1809.02997)
@@ -5354,12 +5354,12 @@ any child with positive density projects
 to a cube-one point modulo the level-j
 subgroup. Thus the projected cube-one
 density on this section coset is at
-least D_i/D_j. If D_j/D_i≤40/39, the
+least D_i/D_j. If D_j/D_i≤50/49, the
 section between those levels has class
 at most three by the threshold argument.
 Partition the sequence of levels into
 bands according to the integer part of
-log_(40/39)(D_i/δ). The levels in each
+log_(50/49)(D_i/δ). The levels in each
 band are consecutive and give a class-at-
 most-three section. A transition between
 bands is one chief factor, hence abelian.
@@ -5390,3 +5390,96 @@ degree, gives a positive identity in
 every F and hence in G. The reduction
 uses true shifted cubes. Independently
 twisted cubics are still open here.
+
+## The near-full argument for independently twisted cubics
+
+Let P be finite solvable, and let S be the
+identity fiber of x α(x) β(x) for two
+automorphisms α,β of P. Suppose its density
+ρ is at least 49/50. First the automorphisms
+commute. Whenever x and α(x) lie in S,
+
+    αβ(x) = (α(x) α²(x))^(-1) = βα(x).
+
+The equalizer of the two automorphisms αβ
+and βα is a subgroup. The displayed equality
+holds on at least a fraction 2ρ-1>1/2, so
+the subgroup is all of P.
+
+The pair calculation for an arbitrary
+normalized triple gives
+
+    [g,h] = [α(g^(-1)), β(h^(-1))]
+
+whenever g, h, h^(-1), and h^(-1)g all
+lie in S. For clarity, the conditions on
+h and its inverse imply h commutes with
+α(h), by equating the inverse of the
+equation at h with the equation at
+h^(-1). The equations at g and h^(-1)g
+give
+
+    [g,h] = α(g) β(h) α(g)^(-1) α(h) h.
+
+Since α(h)h = β(h)^(-1), this gives the
+pair identity. The same inverse condition
+on h is needed in the shifted-cube
+specialization above.
+
+Cycle the three factors to get two more
+normalized triples, with automorphism
+pairs (βα^(-1), α^(-1)) and
+(β^(-1), αβ^(-1)). Their identity fibers
+are α(S) and β(S), respectively.
+Apply the pair identity first for the
+original triple, then for these two
+triples, each time to the pair just
+obtained. The first coordinate action
+composes to the identity, and the second
+does too because α and β commute.
+There are three inversions in each
+coordinate. Thus the resulting equality
+is [g,h]=[g^(-1),h^(-1)]. Each of the
+twelve tested arguments is uniform for
+independently uniform g,h, since the
+transformed coordinate pairs remain
+independent and uniform. The 2-Engel
+probability is again at least
+1-12(1-ρ)>3/4, so P has class at most
+three by the solvable gap theorem.
+
+The density-band argument therefore
+applies to any dense ordinary cubic in
+a finite solvable normal subgroup.
+On a coset of a section between two
+levels, if the projected fiber is
+nonempty, translate its input by a
+solution and remove its target. The
+result is a normalized product with
+two possibly independent automorphisms
+of the section, induced by conjugation.
+Its density is at least the ratio of
+the two level maxima as before. Each
+band gives a class-at-most-three
+section, and each transition contributes
+one abelian chief factor.
+
+In a finite group covered by r ordinary
+cubics, restrict the cover to its
+solvable radical and pick a fiber of
+density at least 1/r there. Use a
+chief series inside the radical with
+all terms normal in the ambient group.
+The bands bound the derived length of
+the radical solely in terms of r.
+The earlier index bound applies to
+this same cover. Consequently for
+any locally finite group with a cover
+by r ordinary cubics, use the same
+input power and the same iterates of
+Q in each finite subgroup containing
+the coefficients and the input.
+This gives a single global positive
+identity for the entire locally
+finite group, even with independently
+chosen intervening coefficients.
