@@ -6737,3 +6737,60 @@ can be a smallest counterexample. In
 particular, the orbit case left for
 \(\operatorname{PSL}_2(\mathbb F_q)\) must
 have index divisible by \(p\).
+
+### All defining-characteristic exponents at least three in PSL2
+
+Write \(q=p^f\) with \(f\ge3\), and suppose
+that \(H_1< T=\operatorname{PSL}_2(q)\) has
+squarefree index divisible by \(p\).
+Then \(|H_1|_p=p^{f-1}\), where the subscript
+denotes the \(p\)-part. Every proper overgroup
+\(D_1\) likewise has \(p\)-part at least this
+large. Dickson's subgroup list forces every
+such \(D_1\) into a Borel subgroup. The
+dihedral \(p\)-part is at most \(2\) if
+\(p=2\), and trivial otherwise. The
+proper subfield groups have \(p\)-part at
+most \(p^{f/2}\). For odd \(p\), the three
+exceptional groups have \(p\)-part at most
+\(p\). For \(p=2\), \(S_4\) is excluded
+by its congruence condition, and the other
+two groups have \(2\)-part at most \(4\).
+This suffices for \(f\ge4\), and for
+\(q=8\) both \(A_4\) and \(A_5\) are
+excluded by the conditions in the list.
+[Dickson's list, Theorem A.1](https://annals.math.princeton.edu/wp-content/uploads/annals-v172-n2-p11-p.pdf#page=41)
+
+Choose a nontrivial \(p\)-subgroup of \(H_1\).
+It fixes a unique point on the projective
+line: it lies in a Sylow unipotent subgroup,
+whose nonidentity elements each have just
+one fixed point. Thus every proper \(D_1\)
+above \(H_1\) must lie in the same Borel
+\(B\). For simple ambient \(G=T\), the
+solvable comparison for \([H_1,B]\)
+multiplied by a cyclic group of order
+\([T:B]\) gives at least twice the lower
+count. This covers the full interval,
+which adds just the top element.
+
+For a proper minimal normal subgroup
+\(N=C\times T\) with simple induced orbit
+action, every proper \(D=K\cap N\) is
+\(C\times D_1\). Its unique nontrivial
+normal \(p\)-core is the Sylow \(p\)-subgroup
+of \(D_1\), contained in the full unipotent
+subgroup \(U\) of the common Borel \(B\).
+The full \(U\) is the unique Sylow \(p\)-subgroup
+of \(T\) containing that core, by the
+unique fixed point. Any \(K\) normalizing
+\(D\) also preserves \(T\), the unique
+simple factor of \(N\) not contained in
+\(D\). It follows that \(K\) normalizes
+the same full \(U\) for every proper
+intersection. The two-branch normalizer
+comparison therefore applies, as in the
+full-unipotent case. Combining the results,
+any remaining simple \(\operatorname{PSL}_2(p^f)\)
+image has \(f\le2\) and orbit index
+divisible by \(p\).
