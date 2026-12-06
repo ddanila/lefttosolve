@@ -23752,3 +23752,100 @@ rank. In particular it is enough for the
 leading coefficient \(\bar X\) to centralize
 the action modulo two, even if \(U\) fails
 to centralize the action at higher precision.
+
+### The cover bounds simultaneous centralizers in deep congruence layers
+
+Work in the action image modulo \(2^P\), with
+\(P=n-q\) as above, and let \(s_1,\ldots,s_r\)
+be the shifts. For any \(g\) in this image,
+let \(C_g\) be the common centralizer of
+\(gs_1,\ldots,gs_r\) among action elements
+congruent to \(I\) modulo four. If \(P\ge4\),
+then the image of \(C_g\) modulo \(2^{P-2}\)
+has order at most \(r\).
+
+Indeed the cover applies to each \(ug\) with
+\(u\in C_g\). For any passing shift \(s_i\),
+multiplying the zero norm by \(ugs_i-I\)
+gives \((ugs_i)^4=I\) modulo \(2^P\).
+The factors \(u\) and \(gs_i\) commute, so
+\(u^4=(gs_i)^{-4}\). Each shift thus permits
+at most one fourth-power value. Fourth powers
+separate the input residues modulo \(2^{P-2}\)
+in the subgroup congruent to \(I\) modulo
+four. In fact for such matrices \(U,V\),
+writing \(D=U-V\) gives
+\[
+  U^2-V^2=2D+(U-I)D+D(V-I).
+\]
+If \(D\) first appears at degree \(j\), the
+first term appears at degree \(j+1\) and the
+others at no earlier than \(j+2\). Apply this
+twice. This gives the separation even for
+pairs \(U,V\) that do not commute with each
+other.
+
+In particular, at every depth \(2\le k\le P-3\)
+the binary layer of actual simultaneous
+centralizing elements has dimension at most
+\(q\). This concerns directions that lift to
+commuting elements modulo \(2^P\), since a
+binary common fixed vector need not admit
+such a lift.
+
+### A stronger precision bound for invertible differences
+
+For central congruence elements \(U,V\equiv I\bmod4\)
+whose first nonzero difference coefficient is
+invertible modulo two, the zero norm improves the
+separation by one bit. Assume \(P\ge3\), and
+suppose both pass a shift \(T\). The norm difference
+factors as above. Its second factor reduces
+modulo four to
+\(T(I+2T+3T^2)\).
+This matrix is nonzero modulo four for a
+passing shift. Indeed \(T^4=I\bmod8\), since
+\((TU)^4=I\bmod8\) and \(U^4=I\bmod8\).
+If \(I+2T+3T^2\equiv0\bmod4\), then
+\(T^2\equiv I+2T\bmod4\). Squaring this last
+equation modulo eight gives
+\(T^4\equiv I+4(T+I)\bmod8\), so
+\(T\equiv I\bmod2\). But that implies
+\(T^2\equiv I\bmod4\), contradicting
+\(T^2\equiv I+2T\bmod4\).
+The bracket in the norm difference therefore
+has a nonzero entry modulo four. After dividing
+\(U-V\) by its leading power of two, multiplying
+by its invertible coefficient cannot increase
+the valuation. Thus if both pass, \(U,V\) agree
+modulo \(2^{P-1}\).
+
+A subgroup of central congruence elements whose
+distinct residues have invertible leading
+differences therefore has at most \(r\)
+residues modulo \(2^{P-1}\). For a central
+cyclic direction \(I+2^kX\), with \(k\ge2\)
+and \(\bar X\) invertible, this gives
+\(2^{P-1-k}\le r\) when \(P>k\).
+This also applies to scalar congruence directions.
+
+Two consequences separate the role of actual scalars
+from their binary leading coefficients. If the full
+binary layer \(W_k\) occurs for some \(k\ge2\), then
+squaring gives full layers at all greater depths.
+Successively correcting each coefficient shows that
+the action group contains the full congruence
+subgroup at depth \(k\), including all scalars
+congruent to \(1\bmod 2^k\). The scalar count just
+proved forces \(2^{P-1-k}\le r\) when \(P>k\),
+so a full layer cannot occur below depth
+\(P-1-q\).
+
+In contrast, a layer that merely contains the
+binary identity \(I\) supplies one element
+\(I+2^kX\) with \(\bar X=I\), without giving
+actual scalars. The preceding mod-two commutator
+test applies with \(c=b=0\). When \(k\ge2\)
+and \(2^{P-k}>r\), this alone forces a passing
+shift that is involutory modulo two for every
+action element.

@@ -372,7 +372,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, screen the remaining sparse congruence layers for rank-one variations or central elements whose leading displacement has bounded corank. One sufficiently long central cyclic subgroup now suffices without requiring scalar entries.
+- Offline action: For MO 428515, test whether the bounded simultaneous centralizers of the shifted tuple force a binary identity direction or another bounded-corank direction in the congruence layers. An early full layer is impossible, while even one early binary identity direction would give shifted involutions.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`, `problems/mo-428515/check_four_generator_cubic.cpp`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
