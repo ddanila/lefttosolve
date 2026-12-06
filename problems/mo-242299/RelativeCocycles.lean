@@ -1389,4 +1389,140 @@ theorem squarefree_primeCyclicQuotient {E : Type*} [Group E] [Finite E]
   have h2 : p * p ∣ B.index := hi ▸ Nat.mul_dvd_mul_right h p
   exact hp.ne_one (Nat.isUnit_iff.mp (hs p h2))
 
+/-- For a bottom disjoint from the kernel, relative rank is the quotient
+rank multiplied by the order of the overgroup's intersection with the kernel. -/
+theorem extension_relIndex_eq {E G : Type*} [Group E] [Group G] [Finite E]
+    (f : E →* G) (B K : Subgroup E) (hBK : B ≤ K) (hd : Disjoint B f.ker) :
+    B.relIndex K = Nat.card (K ⊓ f.ker : Subgroup E) * (B.map f).relIndex (K.map f) := by
+  have card_mul_rank (U V : Subgroup E) (h : U ≤ V) :
+      Nat.card U * U.relIndex V = Nat.card V := by
+    simpa only [Subgroup.relIndex_bot_left] using
+      (Subgroup.relIndex_mul_relIndex (⊥ : Subgroup E) U V bot_le h)
+  have card_eq (U : Subgroup E) :
+      Nat.card (U ⊓ f.ker : Subgroup E) * Nat.card (U.map f) = Nat.card U := by
+    rw [← Subgroup.relIndex_ker, ← Subgroup.inf_relIndex_left U f.ker]
+    exact card_mul_rank _ _ inf_le_left
+  have hB := card_eq B
+  rw [disjoint_iff.mp hd, Subgroup.card_bot, one_mul] at hB
+  have hm := Subgroup.relIndex_mul_relIndex (⊥ : Subgroup G) (B.map f) (K.map f)
+    bot_le (Subgroup.map_mono hBK)
+  rw [Subgroup.relIndex_bot_left, Subgroup.relIndex_bot_left, hB] at hm
+  apply Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := B))
+  calc
+    Nat.card B * B.relIndex K = Nat.card K := card_mul_rank B K hBK
+    _ = Nat.card (K ⊓ f.ker : Subgroup E) * Nat.card (K.map f) := (card_eq K).symm
+    _ = Nat.card B * (Nat.card (K ⊓ f.ker : Subgroup E) * (B.map f).relIndex (K.map f)) := by
+      rw [← hm]
+      ac_rfl
+
+open Classical in
+/-- Each quotient fiber contributes one full-kernel term. Its remaining terms
+have unchanged relative rank and are bounded by the split complement count. -/
+theorem arbitrary_scalar_weighted_fiber_le {E G : Type*} [Group E] [Group G]
+    [Finite E] [Finite G] {p : ℕ} [Fact p.Prime]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G) (B : Subgroup E) (J : Subgroup G)
+    [Fintype (ExtensionFiber S B J)]
+    (hBJ : B.map S.rightHom ≤ J) (hd : Disjoint B S.rightHom.ker)
+    (hi : ((B.map S.rightHom).relIndex J : ZMod p) ≠ 0) (w : ℕ → ℕ) :
+    (∑ K : ExtensionFiber S B J, w (B.relIndex K.val)) ≤
+      w (p * (B.map S.rightHom).relIndex J) +
+        (if (∀ b ∈ B.map S.rightHom, quotientConjAction S b = 1) ∧
+          (∃ j ∈ J, quotientConjAction S j ≠ 1) then p else 1) *
+          w ((B.map S.rightHom).relIndex J) := by
+  classical
+  have hp : p.Prime := Fact.out
+  have hcard : Nat.card S.rightHom.ker = p := by
+    rw [← S.range_inl_eq_ker_rightHom,
+      ← Nat.card_congr (MonoidHom.ofInjective S.inl_injective).toEquiv]
+    exact (Nat.card_eq_fintype_card (α := ZMod p)).trans (ZMod.card p)
+  let T : ExtensionFiber S B J :=
+    ⟨J.comap S.rightHom, Subgroup.map_le_iff_le_comap.mp hBJ,
+      Subgroup.map_comap_eq_self_of_surjective S.rightHom_surjective J⟩
+  have hTker : S.rightHom.ker ≤ T.val := by
+    intro x hx
+    change S.rightHom x = 1 at hx
+    change S.rightHom x ∈ J
+    simp [hx]
+  have hT : B.relIndex T.val = p * (B.map S.rightHom).relIndex J := by
+    rw [extension_relIndex_eq S.rightHom B T.val T.property.1 hd,
+      inf_eq_right.mpr hTker, hcard, T.property.2]
+  have hother (K : ExtensionFiber S B J) (hK : K ≠ T) :
+      B.relIndex K.val = (B.map S.rightHom).relIndex J := by
+    have hdiv := Subgroup.card_dvd_of_le
+      (show K.val ⊓ S.rightHom.ker ≤ S.rightHom.ker from inf_le_right)
+    rw [hcard] at hdiv
+    obtain ho | he := (Nat.dvd_prime hp).mp hdiv
+    · rw [extension_relIndex_eq S.rightHom B K.val K.property.1 hd, ho, one_mul, K.property.2]
+    · exfalso
+      apply hK
+      have hinf : K.val ⊓ S.rightHom.ker = S.rightHom.ker :=
+        Subgroup.eq_of_le_of_card_ge inf_le_right (hcard.trans he.symm).le
+      have hk : S.rightHom.ker ≤ K.val := hinf.symm.le.trans inf_le_left
+      apply Subtype.ext
+      change K.val = J.comap S.rightHom
+      exact (by rw [Subgroup.comap_map_eq, sup_eq_left.mpr hk] :
+        (K.val.map S.rightHom).comap S.rightHom = K.val).symm.trans
+          (congrArg (Subgroup.comap S.rightHom) K.property.2)
+  let n := if (∀ b ∈ B.map S.rightHom, quotientConjAction S b = 1) ∧
+      (∃ j ∈ J, quotientConjAction S j ≠ 1) then p else 1
+  have hc : Fintype.card (ExtensionFiber S B J) ≤ n + 1 := by
+    have h := arbitrary_scalar_fiber_bound S B J hBJ hi
+    rw [Nat.card_eq_fintype_card] at h
+    simpa [n, ite_add] using h
+  let others := (Finset.univ : Finset (ExtensionFiber S B J)).erase T
+  have ho : others.card ≤ n := by
+    have h := Finset.card_erase_add_one (Finset.mem_univ T)
+    change others.card + 1 = Fintype.card (ExtensionFiber S B J) at h
+    omega
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ T), hT, add_comm]
+  apply Nat.add_le_add_left
+  calc
+    (∑ K ∈ others, w (B.relIndex K.val)) =
+        ∑ _K ∈ others, w ((B.map S.rightHom).relIndex J) := by
+      apply Finset.sum_congr rfl
+      intro K hk
+      rw [hother K (Finset.mem_erase.mp hk).1]
+    _ ≤ n * w ((B.map S.rightHom).relIndex J) := by
+      rw [Finset.sum_const, nsmul_eq_mul]
+      exact Nat.mul_le_mul_right _ ho
+
+open Classical in
+/-- Transfer an arbitrary nonnegative rank weight to the quotient of a
+prime cyclic extension, allowing both split and nonsplit fibers. -/
+theorem arbitrary_scalar_weighted_interval_le {E G : Type*} [Group E] [Group G]
+    [Finite E] [Finite G] {p : ℕ} [Fact p.Prime]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G) (B : Subgroup E)
+    [Fintype {K : Subgroup E // B ≤ K}]
+    [Fintype {J : Subgroup G // B.map S.rightHom ≤ J}]
+    (hd : Disjoint B S.rightHom.ker)
+    (hi : ∀ J : Subgroup G, B.map S.rightHom ≤ J →
+      ((B.map S.rightHom).relIndex J : ZMod p) ≠ 0) (w : ℕ → ℕ) :
+    (∑ K : {K : Subgroup E // B ≤ K}, w (B.relIndex K.val)) ≤
+      ∑ J : {J : Subgroup G // B.map S.rightHom ≤ J},
+        (w (p * (B.map S.rightHom).relIndex J.val) +
+          (if (∀ b ∈ B.map S.rightHom, quotientConjAction S b = 1) ∧
+            (∃ j ∈ J.val, quotientConjAction S j ≠ 1) then p else 1) *
+            w ((B.map S.rightHom).relIndex J.val)) := by
+  classical
+  let H := B.map S.rightHom
+  let f (K : {K : Subgroup E // B ≤ K}) : {J : Subgroup G // H ≤ J} :=
+    ⟨K.val.map S.rightHom, Subgroup.map_mono K.property⟩
+  let e (J : {J : Subgroup G // H ≤ J}) : {K // f K = J} ≃ ExtensionFiber S B J.val :=
+    { toFun := fun K => ⟨K.val.val, K.val.property, congrArg (fun j => j.val) K.property⟩
+      invFun := fun K => ⟨⟨K.val, K.property.1⟩, Subtype.ext K.property.2⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  let g (K : {K : Subgroup E // B ≤ K}) := w (B.relIndex K.val)
+  let (J : {J : Subgroup G // H ≤ J}) : Fintype (ExtensionFiber S B J.val) :=
+    Fintype.ofFinite _
+  change (∑ K, g K) ≤ _
+  rw [← Equiv.sum_comp (Equiv.sigmaFiberEquiv f) g, Fintype.sum_sigma]
+  apply Finset.sum_le_sum
+  intro J _
+  let gJ (K : ExtensionFiber S B J.val) := w (B.relIndex K.val)
+  have he := Equiv.sum_comp (e J) gJ
+  change (∑ K : {K // f K = J}, gJ (e J K)) ≤ _
+  rw [he]
+  exact arbitrary_scalar_weighted_fiber_le S B J.val J.property hd (hi J.val J.property) w
+
 end LeftToSolve.MO242299
