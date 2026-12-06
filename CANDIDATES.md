@@ -6268,3 +6268,53 @@ classification of minimal normal subgroups
 in squarefree-degree actions is a route
 for screening that case.
 [Minimal normal subgroups in squarefree degree](https://repozitorij.upr.si/IzpisGradiva.php?id=7719&lang=eng)
+
+### Isolated prime powers can be added to the squarefree part
+
+The solvable-group proof also combines the two
+arithmetic families. Partition the primes of \(n\)
+into \(A\) and \(B\), where each prime in \(A\)
+has exponent one. For each distinct pair \(r,s\)
+with at least one member in \(B\), require
+\(s\nmid r^i-1\) for \(1\le i\le v_r(n)\).
+There is no restriction between primes in \(A\).
+Then a comparison group can be chosen as a group
+on the squarefree \(A\)-part times the product of
+elementary abelian factors on the \(B\)-part.
+
+In the weighted induction, mark only the primes
+in \(A\). Allow the weight to depend also on the
+tuple of relative valuations at primes in \(B\),
+and require monotonicity in these coordinates as
+well as in the marked set. Indices of smaller
+intervals inherit the partition even if a prime
+in \(B\) has exponent one there.
+
+For a minimal normal \(r\)-group with \(r\in B\),
+use the nilpotent-number fiber bound. With
+\(a=\log_r[N:N\cap H]\), the induction weight
+at a quotient overgroup of relative \(r\)-valuation
+\(j\) is the sum of the weights at valuations
+\(j+b\), multiplied by \({a\brack b}_r r^{j(a-b)}\).
+This weight is again monotone in all its inputs:
+the factors and the shifted weights both increase
+with \(j\). Multiplying the quotient comparison
+by \(C_r^a\) realizes these coefficients exactly
+by the subspace count at its elementary abelian
+\(r\)-factor. All other coordinates and marked
+characters are unchanged.
+
+For \(r\in A\), use the squarefree induction.
+In the comparison from a proper normalizer,
+multiply by the missing prime factors in \(A\)
+and the missing elementary abelian ranks in
+\(B\). The direct-product subgroups alone give
+the required doubling, since enlarging any
+relative valuation does not decrease the weight.
+In the normal prime-layer case any character
+acting on \(C_r\) uses only primes in \(A\):
+the isolation hypothesis excludes the primes in
+\(B\) from \(r-1\). So the semidirect step
+preserves the separate elementary abelian
+\(B\)-factors. This closes the induction and
+proves the comparison at constant weight one.
