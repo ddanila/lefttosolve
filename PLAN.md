@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether an essential cover of fixed degree can coexist with arbitrarily large orbit derived length. The dihedral family rules out centralizer index, exponent, and nilpotency class as uniform bounds.
+- Offline action: For MO 428515, focus on a quadratic cover in a locally finite 2-group. Test whether the bounded list of inverting conjugators can be combined without assuming its induced action is abelian.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
