@@ -13840,6 +13840,33 @@ $s^{m2^{v+3+W}}\in K$ on a mixed-exponent layer,
 even when displacements do not lower element orders
 by two. If $B$ is trivial, $s^{m2^v}\in K$ already.
 
+### An abelian action on the doubled layer only needs a majority
+
+In the preceding squared-action argument, suppose
+the image of $P$ on $2B$ is already abelian, where
+$B=2^vA$ and $J^2$ centralizes the action on $B$.
+Then the density hypothesis drops to a strict
+majority. Conjugation by $J$ gives an automorphism
+$\theta$ of the action image on $2B$. The map
+$T\mapsto T\theta(T)$ on that image is a
+homomorphism by commutativity. For each passing
+element it is one, by the displacement order
+equality on $B$ and $(T\theta(T))^2=I$ there.
+The kernel therefore has more than half the
+image and is the whole image. This supplies the
+same agreement of all shifted squared actions
+with $J^2$ on $2B$ as in the higher-density
+proof. The power bounds $2^{v+3}$ in the
+order-lowering case and $2^{v+3+W}$ in the
+image-containment case follow unchanged.
+
+Only the doubled layer needs the abelian action.
+Equivalently the commutator of any two actions of
+$P$ on $B$ may be nontrivial, provided it acts
+trivially on $2B$. The majority representative
+still comes from the original coset, so both
+conditions use the same passing set.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
