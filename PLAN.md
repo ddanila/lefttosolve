@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 221181, test whether the full-rank directional moment representation in CANDIDATES.md is stable under uniform perturbations of the entire finite-dimensional norm, beyond the Nakano form. In particular consider an approximately isometric copy of a finite ℓ_p space and a fixed-point argument on the positive coordinate weights.
+- Offline action: For MO 221181, apply the quadratic-tensor criterion in CANDIDATES.md to the square-grid directions. Find explicit tensor relations and test whether a small norm perturbation can obstruct all linear grid realizations while still permitting arbitrarily small distortion.
 - Offline inputs: `CANDIDATES.md`
