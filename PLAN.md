@@ -370,5 +370,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, bounded Lie class gives intrinsic addition and a rescaled bracket on deep powers. The deep-section Lie derived-word estimate gives a uniform bound when additive orders have bounded spread. Test whether splitting off the low-order torsion ideal can extend the estimate to mixed orders.
+- Offline action: For MO 428515, bounded Lie class gives intrinsic addition and a rescaled bracket on deep powers. Characteristic torsion layers handle any fixed number of additive orders. For arbitrary orders, test whether the fourth derived image in the low-order torsion ideal satisfies a stronger quartic constraint than the ambient group.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

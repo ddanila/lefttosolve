@@ -10013,3 +10013,46 @@ below the inequality threshold. With arbitrary spread
 the low-order direct summands can lie in the kernel
 without being deep powers, so the division step does
 not extend directly to that case.
+
+### Characteristic torsion layers with homocyclic factors
+
+The bounded-spread result also gives a uniform bound when
+the number of distinct cyclic summand orders is bounded,
+even if the gaps between those orders are arbitrarily
+large. Write the distinct exponents as 0=e₀<e₁<⋯<e_t.
+The additive torsion subgroup A[2^u] is a Lie ideal:
+2^u b(X,Y)=b(2^u X,Y). Its BCH group is characteristic
+in P, since the additive multiples 2^u X are the
+corresponding group powers. Write this subgroup as K_u.
+
+The factors K_(e_i)/K_(e_(i−1)) are homocyclic of additive
+exponent 2^(e_i−e_(i−1)). On a cyclic summand of A with
+exponent below e_i, the two torsion subgroups coincide.
+On every summand with exponent at least e_i, their
+orders are 2^e_i and 2^e_(i−1), respectively, giving the
+claimed factor. The factors retain the induced integral
+BCH product. To transfer density, first select a dense
+K_(e_i)-coset in Pj and translate by a good representative.
+Projection to the factor then preserves or increases
+the passing density, since every passing element projects
+to a passing element and all projection fibres are equal.
+The homocyclic result gives dl(P)≤13t by extension. On
+an individual factor the contribution can be improved
+to five for a gap of at least 8192, or to the elementary
+commutator-depth bound for a small gap.
+
+There is also a torsion-based recurrence without a bound
+on t. With e the exponent depth, put M=32⌈√e⌉+96.
+The deep-section Lie derived-word estimate gives
+A^(4)⊆A[2^M] whether or not the cyclic orders have bounded
+spread. It follows that P^(4) in the *derived-series*
+notation is contained in K_M, by passing to the BCH
+quotient by that Lie ideal. A dense K_M-coset gives
+the same hypothesis on K_M, with exponent depth at
+most M. Thus the worst-case derived length F(e) in
+the finite integral BCH family satisfies
+F(e)≤4+F(M) when M<e. This recovers the doubly logarithmic
+order of growth through the torsion filtration, with four
+derived steps per iteration. A uniform bound for
+unrestricted exponents would need a stronger restriction
+on what remains in K_M after these four steps.
