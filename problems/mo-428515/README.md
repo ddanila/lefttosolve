@@ -16114,3 +16114,134 @@ therefore span at most this element and
 its displacement by $XY$. Both have
 order at most two, and the displacement
 is central in $L$ because $(XY)^2=0$.
+
+### The residue-two class reduces the commutator rank to two
+
+With the same notation put $g=u_0u_1$ and
+$h=\theta(g)=u_1u_2$. Their coinvariant class
+is two, which is full. Also
+$\theta^2(g)=u_2u_3=g^{-1}$. Thus
+$(gj)^4=[g,h]=1$. Collecting that
+commutator gives the exact relation
+
+$$
+0=c+s(e+rd),\qquad e=-s^{-1}c-rd.
+$$
+
+It follows that $A$ is generated additively
+by $c,d=Jc$: these generate modulo two
+because the actions of $P$ are trivial
+there, and $A$ is a finite abelian
+2-group. In particular its rank in the
+actual-abelianization case is at most two.
+
+Substituting the relation for $e$ in the
+formula for $Jd$ gives
+$J^2c=-ws^{-1}c$. The endomorphism
+$L=I+J^2$ therefore sends $c$ into $4A$,
+and does so for $d$ as well because it
+commutes with $J$. The identity $J^4=I$
+gives $2L=L^2$. From $L(A)\subseteq4A$
+it follows that $2L(A)\subseteq4L(A)$,
+so $L(A)$ is killed by two. The remaining
+norm is $N=(I+J)L$.
+
+If the norm is nonzero, the two cyclic
+orders of $A$ must be distinct, since the
+homocyclic case is already full. Write
+them as $2^a<2^b$. If $a\le2$, then
+$L(A)$ lies in the long cyclic factor and
+is killed by two. The shift fixes the
+order-two subgroup of that factor: its
+projection to the short factor is zero
+and the long diagonal entry is odd.
+This would give $N=0$.
+
+For $a\ge3$, write $J$ as a matrix in
+a cyclic basis ordered short then long.
+Its diagonal entries are odd. Its
+upper-right entry is odd as well,
+because $c,Jc$ span $A/2A$ and the
+lower-left entry is even. The first
+diagonal entry of $I+J^2$ vanishes
+modulo four, since $L(A)\subseteq4A$.
+The square of the first diagonal entry
+of $J$ is one modulo four, so the
+product of the two off-diagonal entries
+is two modulo four. Thus the lower-left
+entry has binary valuation one. The
+order of its source cyclic factor
+requires divisibility by $2^{b-a}$,
+hence $b=a+1$.
+
+The $64A$ depth bound for the nonzero
+norm also requires $b\ge7$. Consequently
+an example in the actual-abelianization
+case must have
+$P'\cong C_{2^a}\oplus C_{2^{a+1}}$
+for $a\ge6$.
+
+### The full quartic law for cyclic coinvariants on the actual abelianization
+
+The remaining adjacent-order case is also
+full. Suppose otherwise, so by the preceding
+reduction $A=C_{2^a}\oplus C_{2^{a+1}}$ for
+$a\ge6$. Use the cyclic basis ordered short
+then long, and put $R=R_u$, $T_k=R^kJ$ and
+$L_k=I+T_k^2$.
+
+The $T_k$ act as $J$ on both $A/2A$ and
+$A[2]$. For the latter, a displacement with
+image in $4A$ kills order-two coordinates
+when the two cyclic exponents differ by only
+one. In the natural bases the shift acts
+by the upper transvection on $A/2A$ and the
+lower transvection on $A[2]$: its upper-right
+entry is odd and its lower-left entry has
+valuation one. Furthermore $T_k^2+I$
+has image in $4A$ because $J^2+I$ does and
+$T_k$ and $J$ agree modulo $4A$. As
+$T_k^4=I$, the identity $L_k^2=2L_k$
+again forces $2L_k(A)=0$. Thus $L_k$
+induces a linear map from $A/2A$ to
+$A[2]$, intertwining the two transvections
+because it commutes with $T_k$.
+
+The matrix of that map has the form
+$\begin{pmatrix}0&b_k\\ b_k&d_k\end{pmatrix}$
+over $\mathbb F_2$: equating its products
+with the two transvections gives the zero
+entry and the repeated one. The norm
+$N_k=(I+T_k)L_k$ is consequently zero exactly
+when $b_k=0$. The coefficient $b_k$ is zero
+exactly when the upper-right entry of $L_k$
+in the original cyclic basis is zero modulo
+$2^a$. On the homocyclic quotient
+$A/2^a A$ that entry equals the upper-right
+entry of $T_k$ times $\operatorname{tr}(T_k)$.
+The former is odd. Hence the exceptional
+norm is detected by the trace
+$f(k)=\operatorname{tr}(R^k J)$ on
+$A/2^a A$.
+
+Cayley–Hamilton for the two-by-two matrix
+$R$ on this quotient gives
+
+$$
+f(k+2)-\operatorname{tr}(R)f(k+1)
+       +\det(R) f(k)=0.
+$$
+
+The determinant of $R$ is a unit.
+The full classes at $k=1,2$ give
+$f(1)=f(2)=0$, so the recurrence forces
+$f(0)=0$ and hence $N_0=0$, a contradiction.
+
+Thus for finite powerful metabelian
+2-groups with cyclic shift coinvariants of
+$P/P'$, a quartic passing density above
+$3/4$ forces the full law. This allows
+arbitrary cyclic orders in the commutator
+subgroup. Coinvariants of order below
+four were already covered by the
+twisted-conjugacy bound.
