@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, investigate the pure cubic cover on locally finite 3-groups. Check whether a large twisted cubic fiber in finite 3-groups bounds derived length or yields a uniform polynomial by a different argument.
+- Offline action: For MO 428515, use the reduction of shifted cubic covers to finite translates of the cube-one set. Test whether such a cover forces a subgroup or coset on which cubing is identically 1, and keep independently twisted cubic equations as a separate case.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
