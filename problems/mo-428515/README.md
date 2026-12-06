@@ -23430,3 +23430,35 @@ its remainders gives image rank 14, already obtained
 from the norms of length at most four. The surviving
 classes require further identities or an exact cubic
 realization before they decide the four-generator case.
+
+### Short words suffice for an exact truncated cubic test
+
+In displacement degree at most \(d\), the norms of
+positive generator words of length at most \(d\)
+already generate the relations for all positive
+words. To see this, fix a word with \(n\) positions.
+For \(S\subseteq\{1,\ldots,n\}\), let \(N(S)\)
+be the norm of the subword on the positions in
+\(S\). Expand \(N(S)=1+g_S+g_S^2+g_S^3\)
+in the displacements. The binary sum of \(N(S)\)
+over \(S\subseteq T\) keeps exactly the terms
+using every position in \(T\). These terms
+vanish when \(|T|>d\), since each used position
+contributes a displacement in at least one of
+the copies of the word. Summing these differences
+over all \(T\) reconstructs the original norm.
+Thus each norm is a binary sum of norms of
+subwords of length at most \(d\). Within each
+length only cyclic rotation representatives need
+be used, since cyclically rotating a word conjugates
+it by a unit.
+
+Consequently, testing through length eight gives
+an exact cubic action in the degree-eight truncated
+quotient. The generated group of units is finite.
+Its inverse generators are positive powers, since
+each generator already has order dividing four.
+If an internal test bracket survives in degree
+eight of this particular quotient, it is the
+leading term of a nontrivial third derived
+commutator in an actual finite cubic group.
