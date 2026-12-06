@@ -9,6 +9,11 @@ from generate_prime_range import prime_factors
 
 MODULUS = 6262
 SURVIVOR = 3289
+CHECKED_SLOT_GRIDS = {
+    # floor: (first certified cutoff, grid limit, odd rows, slots, prime-floor module)
+    9601: (206179581, 272543587, 3454, 3, 'PrimeBatch9600'),
+    9803: (231258949, 341644353, 4341, 4, 'PrimeBatch9800'),
+}
 
 
 def first_partner(floor, q):
@@ -114,17 +119,18 @@ def lean_interval(floor, lower, upper, pairs):
   quartic_zero_three_prime_product_ge_of_slot_interval {lower} {upper} (by decide)
     quartic_zero_three_prime_product_ge_{lower} candidatesExcluded q r hq hr hqr hqne hrne hn ho hz'''
     else:
-        lines += ['import Factor6263PairScreen272543587', 'import PrimeBatch9600']
-        interval = f'pairCandidatesBetween 9601 {lower} {upper} primePairCandidates272543587'
+        _, grid_limit, row_count, slots, floor_module = CHECKED_SLOT_GRIDS[floor]
+        lines += [f'import Factor6263PairScreen{grid_limit}', f'import {floor_module}']
+        interval = f'pairCandidatesBetween {floor} {lower} {upper} primePairCandidates{grid_limit}'
         apply_bound = f''' by
-  have hqlo : 9601 ≤ q := by
+  have hqlo : {floor} ≤ q := by
     by_contra! h
-    exact hqne (eq_6263_of_prime_dvd_lt_9601_of_quartic_zero _ q hn ho hq h
+    exact hqne (eq_6263_of_prime_dvd_lt_{floor}_of_quartic_zero _ q hn ho hq h
       (dvd_mul_of_dvd_right (dvd_mul_right q r) 6263) hz)
   exact quartic_zero_three_prime_product_ge_of_covered_interval
-    9601 272543587 3454 3 {lower} {upper} primePairCandidates272543587
+    {floor} {grid_limit} {row_count} {slots} {lower} {upper} primePairCandidates{grid_limit}
     (by decide) (by decide) (by decide) (by decide) (by decide)
-    slotCoverage272543587 quartic_zero_three_prime_product_ge_{lower} candidatesExcluded
+    slotCoverage{grid_limit} quartic_zero_three_prime_product_ge_{lower} candidatesExcluded
     q r hq hr hqr hqne hrne hqlo hn ho hz'''
     lines += [f'-- Generate modular sums for products in [{lower}, {upper}) with',
               f'-- screen_6263_prime_pairs.py {floor} {upper} and generate_modular_sum.py',
@@ -193,7 +199,7 @@ def main():
     output.add_argument('--lean-slot-screen', type=int, metavar='SLOTS',
                         help='emit Lean divisor-coverage checks for a partner grid')
     output.add_argument('--lean-interval', type=int, metavar='LOWER',
-                        help='emit the two-slot Lean wrapper building on an earlier checked cutoff')
+                        help='emit a Lean wrapper building on an earlier checked cutoff')
     args = parser.parse_args()
     floor, limit = args.floor, args.limit
     if floor <= 101 or floor % 2 == 0:
@@ -211,10 +217,10 @@ def main():
                 print(*row, sep='\t')
             return
     if args.lean_interval is not None:
-        bounds = {9403: (154862549, 206179581), 9601: (206179581, 272543587)}
-        first, last = bounds.get(floor, (0, 0))
+        grid = CHECKED_SLOT_GRIDS.get(floor, (0, 0))
+        first, last = (154862549, 206179581) if floor == 9403 else grid[:2]
         if not first <= args.lean_interval < limit <= last:
-            parser.error('--lean-interval requires bounds in a checked grid at floor 9403 or 9601')
+            parser.error('--lean-interval requires bounds in a checked grid at floor 9403, 9601 or 9803')
     divisors, pairs = scan(floor, limit)
     if args.witnesses:
         print(divisors)
