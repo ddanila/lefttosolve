@@ -1,5 +1,6 @@
 import Factor6263Powers
--- Generate part 0 with generate_prime_range.py 10201 10211 OUTPUT --batch-size 1.
+-- Generate part 0 with generate_prime_range.py 10201 10400 OUTPUT --batch-size 1 --coverage-size 64.
+-- Exclude 10243, 10247, 10337 and 10343 when generating the range.
 import PrimeRange10201_10400_part0
 
 namespace OMA.A284760
