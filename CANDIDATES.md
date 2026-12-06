@@ -1498,6 +1498,12 @@ All nine direct checks that hit the memory cap passed as packed
 certificates, six in coprime mode. Lean checked the remaining
 direct certificates, coverage, and the combined bound.
 
+[PrimeBatch9400.lean](problems/a284760/PrimeBatch9400.lean)
+extends the screen through 9400. The next possible prime divisor
+other than 6263 is 9403, excluding odd composites below
+9403² = 88,416,409. The range used seven packed certificates,
+two in coprime mode, and all remaining direct checks passed.
+
 For an input 6263·q·r with q and r prime and both distinct from 6263,
 [Factor6263Triples.lean](problems/a284760/Factor6263Triples.lean)
 raises the verified product floor from 9203² to 91,347,083.
