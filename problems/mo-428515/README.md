@@ -14046,6 +14046,54 @@ This is bounded in terms of the number of distinct
 cyclic exponents and the majority margin, even
 when the largest cyclic exponent is unbounded.
 
+### Linearizing the norm removes the centrality assumption
+
+Let $\delta>1/2$ be the passing fraction, and assume
+only that the displacements of the $P$-action on
+$A=H/K$ belong to $J_2$. Put
+$c=\lfloor\log_2(1/(2\delta-1))\rfloor$. Then
+for every $s\in Pj$ with $s^m\in H$ one has
+$s^{m2^{c+2}}\in K$. The action $J$ need not
+centralize the action of $P$, and neither does $J^2$.
+
+Write $N(R)=I+R+R^2+R^3$. For $x\in P$, the
+action on $A$ of $xj$ is $(I+D_x)J$, with
+$D_x\in J_2$. The map $x\mapsto D_x\bmod J_3$
+is a homomorphism to the additive group of
+$J_2/J_3$, because multiplication of two
+displacements lands in $J_4\subseteq J_3$.
+Expanding the norm modulo $J_3$ leaves only the
+constant and linear terms in $D_x$, including
+when the actions do not commute. Thus the norm
+as a function of $x\in P$ is a fixed offset
+plus an additive homomorphism modulo $J_3$.
+
+Fix $s$ and put $h=s^mK$, of order $2^e$.
+We can assume $e\ge3$. Evaluate the norms on $h$
+modulo $A[2^{e-3}]$. The resulting function of
+$x\in P$ is still a fixed offset plus a
+homomorphism. It is constant on right cosets
+of $H$ in $Pj$, since $H$ acts trivially on
+$A$. At $s$ its value is the image of $4h$,
+which is nonzero. Therefore at least half of
+$Pj$ has a nonzero evaluated norm. On each
+such right coset, the action norm on $h$
+has order at least $2^{e-2}$. If the coset
+contains a passing representative, the
+projected passing set is its norm kernel;
+the original passing fraction there is at most
+$2^{-(e-2)}$. A coset without a passing point
+satisfies the same upper bound.
+
+Consequently $\delta\le 1/2+2^{1-e}$, forcing
+$e\le c+2$. In particular, above three quarters
+the lift costs a factor of four. For the
+image-containment condition $(T-I)A\subseteq 4A$,
+apply this result in the homocyclic quotients of
+successive power subgroups as above. The mixed
+bound given there holds with $c+2$ in place of
+$c+3$, again without any centrality assumption.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
