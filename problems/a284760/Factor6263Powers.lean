@@ -358,6 +358,69 @@ theorem cofactor_power_lower_bound_1636384_of_quartic_zero_6263 (m a : ℕ)
     omega
   exact hqi ▸ PowerCofactors57529_1623029.excludedInWindow i (hqi.symm ▸ hq)
 
+private theorem cofactor_prime_divisor_ge_9601 (m q : ℕ)
+    (hn : 7 ≤ 6263 * m) (ho : Odd (6263 * m)) (hq : q.Prime) (hqd : q ∣ m)
+    (hz : (6263 * m) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * m), i ^ (6263 * m - 2)) :
+    9601 ≤ q := by
+  have hclass := quartic_zero_6263_class (6263 * m) hn ho (dvd_mul_right _ _) hz
+  have hmno : ¬ 6263 ∣ m := by
+    intro hd
+    apply not_quartic_zero_of_6263_square_dvd_in_class (6263 * m) hn ho _ hclass hz
+    rw [pow_two]
+    exact Nat.mul_dvd_mul_left _ hd
+  by_contra! h
+  have he := eq_6263_of_prime_dvd_lt_9601_of_quartic_zero _ q hn ho hq h
+    (dvd_mul_of_dvd_right hqd 6263) hz
+  exact hmno (he ▸ hqd)
+
+/-- A prime-power factor carrying the nontrivial character at 101 has
+odd multiplicity, and the base is at least 9613. -/
+theorem cofactor_has_odd_character_prime_ge_9613 (m : ℕ)
+    (hn : 7 ≤ 6263 * m) (ho : Odd (6263 * m))
+    (hz : (6263 * m) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * m), i ^ (6263 * m - 2)) :
+    ∃ q ∈ m.primeFactors, 9613 ≤ q ∧ ¬ 2 ∣ m.factorization q ∧
+      (q : ZMod 101) ^ 50 ≠ 1 := by
+  obtain ⟨q, hq, hqodd, hqchar⟩ := (cofactor_has_order_component_factors m hn ho hz).2.2
+  obtain ⟨hqp, hqd, _⟩ := Nat.mem_primeFactors.mp hq
+  have hqchar' : (q : ZMod 101) ^ 50 ≠ 1 := by
+    intro he
+    apply hqchar
+    rw [mul_comm, pow_mul, he, one_pow]
+  refine ⟨q, hq, ?_, hqodd, hqchar'⟩
+  have hqlo := cofactor_prime_divisor_ge_9601 m q hn ho hqp hqd hz
+  by_contra! h
+  interval_cases q <;> first | exact hqchar' (by decide +kernel) | norm_num at hqp
+
+/-- A minimum multiplicity bounds all cofactors with at least two
+distinct prime factors. The character at 101 raises one exponent
+to the next odd value when the minimum is even. -/
+theorem cofactor_lower_bound_of_minimum_multiplicity_6263 (m k : ℕ)
+    (hn : 7 ≤ 6263 * m) (ho : Odd (6263 * m))
+    (hz : (6263 * m) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * m), i ^ (6263 * m - 2))
+    (htwo : 1 < m.primeFactors.card) (hmultiplicity : ∀ q ∈ m.primeFactors, k ≤ m.factorization q) :
+    6263 * (9613 ^ (k + if 2 ∣ k then 1 else 0) * 9601 ^ k) ≤ 6263 * m := by
+  have hm0 : m ≠ 0 := by omega
+  obtain ⟨q, hq, hqlo, hqodd, _⟩ := cofactor_has_odd_character_prime_ge_9613 m hn ho hz
+  have hother : ∃ r ∈ m.primeFactors, r ≠ q := by
+    by_contra! h
+    exact (not_le_of_gt htwo) (Finset.card_le_one.mpr fun r hr t ht =>
+      (h r hr).trans (h t ht).symm)
+  obtain ⟨r, hr, hne⟩ := hother
+  obtain ⟨hqp, _, _⟩ := Nat.mem_primeFactors.mp hq
+  obtain ⟨hrp, hrd, _⟩ := Nat.mem_primeFactors.mp hr
+  let e := k + if 2 ∣ k then 1 else 0
+  have he : e ≤ m.factorization q := by
+    have := hmultiplicity q hq
+    dsimp [e]
+    split <;> omega
+  have hqpow := (hqp.pow_dvd_iff_le_factorization hm0).mpr he
+  have hrpow := (hrp.pow_dvd_iff_le_factorization hm0).mpr (hmultiplicity r hr)
+  have hd := (Nat.coprime_pow_primes e k hqp hrp hne.symm).mul_dvd_of_dvd_of_dvd hqpow hrpow
+  apply Nat.mul_le_mul_left
+  exact (Nat.mul_le_mul (Nat.pow_le_pow_left hqlo e)
+    (Nat.pow_le_pow_left (cofactor_prime_divisor_ge_9601 m r hn ho hrp hrd hz) k)).trans
+    (Nat.le_of_dvd (by omega) hd)
+
 /-- A cofactor with no prime of multiplicity one has at least the
 size of five factors at the certified prime floor, with a larger
 floor for the odd-multiplicity factor detected at 101. -/
@@ -366,47 +429,16 @@ theorem cofactor_lower_bound_of_all_prime_multiplicities_ge_two_6263_character (
     (hz : (6263 * m) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * m), i ^ (6263 * m - 2))
     (hmultiplicity : ∀ q ∈ m.primeFactors, 2 ≤ m.factorization q) :
     6263 * (9613 ^ 3 * 9601 ^ 2) ≤ 6263 * m := by
-  have hm0 : m ≠ 0 := by omega
-  have hclass := quartic_zero_6263_class (6263 * m) hn ho (dvd_mul_right _ _) hz
-  have hmno : ¬ 6263 ∣ m := by
-    intro hd
-    apply not_quartic_zero_of_6263_square_dvd_in_class (6263 * m) hn ho _ hclass hz
-    rw [pow_two]
-    exact Nat.mul_dvd_mul_left _ hd
-  have hfloor (q : ℕ) (hq : q.Prime) (hqd : q ∣ m) : 9601 ≤ q := by
-    by_contra! h
-    have he := eq_6263_of_prime_dvd_lt_9601_of_quartic_zero _ q hn ho hq h
-      (dvd_mul_of_dvd_right hqd 6263) hz
-    exact hmno (he ▸ hqd)
-  obtain ⟨q, hq, hqodd, hqchar⟩ := (cofactor_has_order_component_factors m hn ho hz).2.2
-  have hq3 : 3 ≤ m.factorization q := by
-    have := hmultiplicity q hq
-    by_contra! h
-    exact hqodd (by rw [show m.factorization q = 2 by omega])
-  by_cases hother : ∃ r ∈ m.primeFactors, r ≠ q
-  · obtain ⟨r, hr, hne⟩ := hother
-    obtain ⟨hqp, hqd, _⟩ := Nat.mem_primeFactors.mp hq
-    obtain ⟨hrp, hrd, _⟩ := Nat.mem_primeFactors.mp hr
-    have hqpow := (hqp.pow_dvd_iff_le_factorization hm0).mpr hq3
-    have hrpow := (hrp.pow_dvd_iff_le_factorization hm0).mpr (hmultiplicity r hr)
-    have hd := (Nat.coprime_pow_primes 3 2 hqp hrp hne.symm).mul_dvd_of_dvd_of_dvd hqpow hrpow
-    have hqchar' : (q : ZMod 101) ^ 50 ≠ 1 := by
-      intro he
-      apply hqchar
-      rw [mul_comm, pow_mul, he, one_pow]
-    have hqlo : 9613 ≤ q := by
-      have hqfloor := hfloor q hqp hqd
-      by_contra! h
-      interval_cases q <;> first | exact hqchar' (by decide +kernel) | norm_num at hqp
-    apply Nat.mul_le_mul_left
-    exact (Nat.mul_le_mul (Nat.pow_le_pow_left hqlo 3)
-      (Nat.pow_le_pow_left (hfloor r hrp hrd) 2)).trans (Nat.le_of_dvd (by omega) hd)
-  · have hset : m.primeFactors = {q} := by
+  by_cases htwo : 1 < m.primeFactors.card
+  · simpa only [if_pos (show 2 ∣ (2 : ℕ) by decide)] using
+      cofactor_lower_bound_of_minimum_multiplicity_6263 m 2 hn ho hz htwo hmultiplicity
+  · obtain ⟨q, hq, _, _, _⟩ := cofactor_has_odd_character_prime_ge_9613 m hn ho hz
+    have hset : m.primeFactors = {q} := by
       ext r
       simp only [mem_singleton]
-      exact ⟨fun hr => by_contra fun he => hother ⟨r, hr, he⟩, fun he => he.symm ▸ hq⟩
+      exact ⟨fun hr => Finset.card_le_one.mp (by omega) r hr q hq, fun he => he.symm ▸ hq⟩
     have he : m = q ^ m.factorization q := by
-      conv_lhs => rw [Nat.prod_primeFactors_pow_factorization hm0]
+      conv_lhs => rw [Nat.prod_primeFactors_pow_factorization (by omega : m ≠ 0)]
       rw [hset, Finset.prod_singleton]
     have hlarge := cofactor_power_lower_bound_1636384_of_quartic_zero_6263
       q (m.factorization q) (Nat.prime_of_mem_primeFactors hq).one_lt (hmultiplicity q hq)

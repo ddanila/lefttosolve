@@ -1014,6 +1014,13 @@ exponent classes. Of 214 square survivors, 203 were compatible with
 removed 48 rows before cube checks. No remaining row passed. The direct
 recurrence at 247501 agreed that both survivor counts were zero.
 
+The 255,001–260,000 extension tested 399 primes and 51,366,677
+exponent classes. Of 160 square survivors, 152 were compatible with
+6263 and 118 passed the middle-index filters. The strengthened gcd
+restriction removed 37 rows before cube checks. No remaining row
+passed. At 257501 the independent recurrence and the convolution
+agreed on the exact square survivor 44303304548, which failed the cube test.
+
 The 250,001–255,000 extension tested 394 primes and 49,747,582
 exponent classes. Of 200 square survivors, 195 were compatible with
 6263 and 145 passed the middle-index filters. The verified gcd restriction
@@ -1037,10 +1044,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 255007. With the cofactor scan through 2·10¹², the numerical
+screen is 260003. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-255007² = 65,028,570,049. The numerical bound for multiples of 6263 is
-6263·255007² = 407,273,934,216,887.
+260003² = 67,601,560,009. The numerical bound for multiples of 6263 is
+6263·260003² = 423,388,570,336,367.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -1076,6 +1083,10 @@ the stronger perfect-power bound.
 The odd-multiplicity factor detected at 101 itself must be at least
 9613. The only prime in [9601, 9613) is 9601, whose fiftieth power
 modulo 101 is one. This strengthens the bound to 6263·9613³·9601².
+For a cofactor with at least two distinct primes, the same proof
+handles any lower bound k on all prime multiplicities. It uses
+9613 raised to the least odd exponent at least k, and 9601 raised
+to k, for the two distinct prime powers.
 
 When m is prime and exceeds 6263, the fixed-cofactor test also
 requires m to divide the numerator of B_6260. The independent
