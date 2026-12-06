@@ -5554,3 +5554,102 @@ for \(d\ge k\), including cases with
 Exact enumeration checked the fiber
 sizes and the normality implication on
 109 intervals in five split groups.
+
+### The normal Sylow \(p\) case also holds at \(k=d+1\)
+
+Assume \(d=\operatorname{ord}_q(p)\ge2\) and
+\([G:H]=p^{d+1}q\). If \(H\) is normal,
+use its quotient. If every \(q\)-divisible
+fiber is a singleton, use the direct product
+comparison. Otherwise, each nonsingleton
+fiber has size exactly \(p^d\), and occurs
+only at \(j=0\) or \(j=1\).
+
+First suppose such a fiber occurs at \(j=1\),
+over \(W\). The formula for the fiber forces
+\(N_P(W)=P\) and \(C_{P/W}(U)=P/W\).
+Hence \(W\) is normal in \(G\). The
+\(Q_0/U\) action on \(P/W\) has order \(q\)
+and is fixed-point-free away from the identity.
+An invariant nontrivial subgroup of \(P/W\)
+would have order \(1\bmod q\) by orbit
+counting. Since \(|P/W|=p^d\), it cannot
+be proper. The group \(P/W\) is therefore
+elementary abelian and irreducible: characteristic
+subgroups such as the commutator subgroup
+or the subgroup of \(p\)-th powers must
+be trivial.
+
+For any other \(q\)-divisible overgroup
+with \(p\)-part \(W'\), the image
+\(W'W/W\) is invariant under the action
+of some Sylow \(q\)-subgroup. These Sylow
+subgroups induce the same action up to
+identification on \(P/W\), because the
+conjugation by elements of \(P\) is trivial
+on this abelian quotient. Thus either
+\(W'\le W\), making \(W'=R\) or \(W\), or
+\(W'W=P\). In the latter case \(W'\)
+is \(P\) or has index \(p\) in \(P\).
+There is at most one such index-\(p\) choice.
+Indeed it is normal in \(P\) and is
+normalized by a Sylow \(q\)-subgroup,
+hence is normal in \(G\). Its quotient
+character \(P\to C_p\) is invariant under
+\(Q_0\), since \(q\nmid p-1\).
+Two such characters can be normalized to
+agree nontrivially on \(W/R\). Their
+difference would factor through \(P/W\)
+and be \(Q_0\)-invariant, hence zero
+by irreducibility and nontriviality.
+The \(q\)-divisible interval therefore has
+at most \(2p^d+2\) members.
+
+If no nonsingleton fiber occurs at \(j=1\),
+one occurs at \(j=0\), over \(R\).
+Put \(N=N_P(R)\).
+If \(N=P\), then \(C_{P/R}(U)\) has
+order at least \(p^d\). Its index cannot
+be \(p\): orbit counting for the \(q\)-group
+\(U\) would give \(p\equiv1\bmod q\).
+Thus \(U\) would centralize \(P/R\),
+making \(H\) normal. In the nonnormal
+case, \(N\) has index \(p\) and \(C_{N/R}(U)=N/R\).
+As above, \(N/R\) is elementary abelian
+and irreducible under \(Q_0/U\).
+The subgroup \(N\) is normal in \(G\),
+since it is normal of index \(p\) in
+\(P\) and \(Q_0\) normalizes \(R\).
+The action of \(Q_0\) on \(P/N\) is
+trivial. Thus conjugating a member of
+\(Q_0\) by a member of \(P\) changes
+it by a factor in \(N\). Every Sylow
+\(q\)-subgroup of \(G\) consequently
+normalizes \(R\) and has the same
+action on \(N/R\).
+For a \(p\)-part \(W'\) of a
+\(q\)-divisible overgroup, \(W'\cap N\)
+is then \(R\) or \(N\). If \(W'\not\le N\)
+and \(W'\cap N=R\), then \([W':R]=p\)
+and \(W'\) normalizes \(R\), contradicting
+\(W'\not\le N_P(R)\). The only possible
+\(p\)-parts are therefore \(R,N,P\),
+with at most \(p^d+2\) overgroups above them.
+
+In both cases the number of \(q\)-free
+overgroups is bounded by the subgroup
+count of \(C_p^{d+1}\).
+Use as comparison group
+\((C_p^d\times C_p)\rtimes C_q\)
+with irreducible nontrivial action
+on \(C_p^d\) and trivial action on
+the line. The four invariant subspaces
+are zero, the line, the irreducible
+summand, and the full space. The
+complement counts above them are
+\(p^d,p^d,1,1\), respectively.
+This gives \(2p^d+2\) \(q\)-divisible
+subgroups in addition to all subspaces.
+Exact enumeration checked six intervals
+at index \(24\) in four groups, including
+two with quaternion Sylow subgroups.
