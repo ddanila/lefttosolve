@@ -78,6 +78,44 @@ class ExactPathPreflight(unittest.TestCase):
         self.run_sender((None, 'HTTP 502 Bad Gateway'))
 
 
+    def test_exact_preflight_reuses_the_verified_local_tree_without_api_reads(self):
+        proof, statement = 'proofs/mo-1.lean', 'statements/mo-1.lean'
+        with (patch.object(on_main, 'snapshot_tree', return_value={statement: 's'}) as snapshot,
+              patch.object(send_singles, 'api') as api):
+            found, problem = send_singles.exact_main_paths(
+                [(proof, '31000', HEAD, 'None recorded')], 'a' * 40, 'checkout')
+        self.assertEqual((found, problem), ({statement: 's'}, ''))
+        snapshot.assert_called_once_with('checkout', 'a' * 40, [proof, statement])
+        api.assert_not_called()
+
+    def test_several_exact_paths_share_a_single_pinned_folder_read(self):
+        paths = [f'proofs/mo-1.R1.H{i}.lean' for i in range(1, 4)]
+        need = 'reductions/mo-1.R1.lean'
+        entries = [
+            {'path': 'mo-1.R1.H2.lean', 'type': 'blob', 'mode': '100644', 'sha': 'landed'},
+            {'path': 'irrelevant.lean', 'type': 'blob', 'mode': '100644', 'sha': 'other'},
+        ]
+        rows = [(path, '31000', HEAD, 'None recorded') for path in paths]
+        responses = [({'tree': entries, 'truncated': False}, ''),
+                     ({'path': need, 'type': 'file', 'sha': 'prerequisite'}, '')]
+        with patch.object(send_singles, 'api', side_effect=responses) as api:
+            found, problem = send_singles.exact_main_paths(rows, 'base', 'checkout')
+        self.assertEqual((found, problem), ({paths[1]: 'landed', need: 'prerequisite'}, ''))
+        self.assertEqual([call.args[0] for call in api.call_args_list], [
+            f'repos/{send_singles.UPSTREAM}/git/trees/base:proofs',
+            f'repos/{send_singles.UPSTREAM}/contents/{need}?ref=base',
+        ])
+
+    def test_throttled_folder_read_yields_without_individual_retries(self):
+        rows = [(f'proofs/mo-1.R1.H{i}.lean', '31000', HEAD, 'None recorded') for i in range(1, 4)]
+        with (patch.object(send_singles, 'api', return_value=(None, 'HTTP 429')) as api,
+              patch.object(send_singles, 'queue_cooldown', return_value='deferred until 17:45 UTC')):
+            found, problem = send_singles.exact_main_paths(rows, 'base', 'checkout')
+        self.assertIsNone(found)
+        self.assertIn('HTTP 429', problem)
+        api.assert_called_once()
+
+
 class Filing(unittest.TestCase):
     def file(self):
         return send_singles.file_one('proofs/mo-1.lean', PROOF, '31000', 'owner',

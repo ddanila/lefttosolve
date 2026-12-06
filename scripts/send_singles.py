@@ -21,7 +21,8 @@ A file gets a pull request only when all of this holds:
   - upstream main has no file at its path, and its statement or reduction is on upstream main;
   - SINGLES.md does not list it, and the site and GitHub show no open pull request of ours for it.
 
-It needs no clone. Every step looks for its own result before trying again, because GitHub answers 422, 500 and 502
+It can reuse a local copy of the verified main tree when available and needs no clone otherwise.
+Every step looks for its own result before trying again, because GitHub answers 422, 500 and 502
 for writes that worked. Exit status: 0 done or nothing to do; 1 a read or write needs follow-up.
 """
 import argparse
@@ -155,11 +156,49 @@ def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
     return None, f'PR creation needs reconciliation ({problem}; {detail})'
 
 
+def exact_main_paths(plan_rows, revision, git_repo):
+    """Check selected paths and prerequisites at the verified main commit."""
+    paths = sorted({row[0] for row in plan_rows} | {prerequisite(row[0]) for row in plan_rows})
+    if re.fullmatch(r'[0-9a-f]{40}', revision):
+        local = on_main.snapshot_tree(git_repo, revision, paths)
+        if local is not None:
+            return dict(local), ''
+
+    found = {}
+    for folder in sorted({path.split('/')[0] for path in paths}):
+        selected = {path for path in paths if path.startswith(folder + '/')}
+        if len(selected) >= 3:
+            answer, problem = api(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}', attempts=1, timeout=45)
+            entries = answer.get('tree') if isinstance(answer, dict) and answer.get('truncated') is False else None
+            if isinstance(entries, list) and all(isinstance(entry, dict) and 'path' in entry for entry in entries):
+                for entry in entries:
+                    path = f'{folder}/{entry["path"]}'
+                    if path not in selected:
+                        continue
+                    if (entry.get('type') != 'blob' or entry.get('mode') not in ('100644', '100755')
+                            or not entry.get('sha')):
+                        return None, f'unexpected entry for {path} on main'
+                    found[path] = entry['sha']
+                continue
+            if cooldown := queue_cooldown(include_scan_failure=False):
+                return None, f'could not check {folder}/ on main ({problem or cooldown})'
+        for path in sorted(selected):
+            answer, problem = api(f'repos/{UPSTREAM}/contents/{path}?ref={revision}')
+            if answer is None and re.match(r'^HTTP 404\b', problem):
+                continue
+            if not isinstance(answer, dict) or answer.get('path') != path or answer.get('type') != 'file':
+                return None, f'could not check {path} on main ({problem or "unexpected response"})'
+            found[path] = answer['sha']
+    return found, ''
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('paths', nargs='*', help='only these paths (default: every eligible receipt row)')
     parser.add_argument('--send', action='store_true', help='open the pull requests (default: only show the plan)')
     parser.add_argument('--limit', type=int, default=60)
+    parser.add_argument('--git-repo', type=Path, default=ROOT.parent/'open-math-agents',
+                        help='local checkout for reading the verified main tree without lazy fetching')
     parser.add_argument('--agent', default='codex')
     parser.add_argument('--model', default='gpt-6')
     options = parser.parse_args()
@@ -177,16 +216,10 @@ def main():
         return
     tree, statements = {}, set()
     if options.paths:
-        for path in sorted({path for path, *_ in plan_rows} | {prerequisite(row[0]) for row in plan_rows}):
-            answer, problem = api(f'repos/{UPSTREAM}/contents/{path}?ref={revision}')
-            if answer is None and re.match(r'^HTTP 404\b', problem):
-                continue
-            if not isinstance(answer, dict) or answer.get('path') != path or answer.get('type') != 'file':
-                sys.exit(f'send_singles: could not check {path} on main ({problem or "unexpected response"}). Nothing sent')
-            if path.startswith('statements/'):
-                statements.add(path)
-            else:
-                tree[path] = answer['sha']
+        tree, problem = exact_main_paths(plan_rows, revision, options.git_repo)
+        if tree is None:
+            sys.exit(f'send_singles: {problem}. Nothing sent')
+        statements = {path for path in tree if path.startswith('statements/')}
     else:
         for folder in on_main.FOLDERS:
             data, problem = api(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}')
