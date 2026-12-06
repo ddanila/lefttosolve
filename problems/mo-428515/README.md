@@ -10855,3 +10855,35 @@ exponent-2^47 quotient suffices for the seven-step test.
 The coefficient action on this quotient is a group
 automorphism; it can still fail to preserve the rescaled
 Lie bracket.
+
+### The quartic hypothesis on the small quotient alone is insufficient
+
+The reduction to Q=K/K[2^254] must retain information
+from its lift K. In fact there is an additive exponent-two
+Lie ring with full shifted quartic in the BCH group but
+with nonzero third Lie derived subring. Over the field
+with two elements take a basis u,v,w and put
+
+    b(u,v)=w,   b(v,w)=u,   b(w,u)=v.
+
+Extend by alternation and bilinearity. Jacobi for three
+different basis vectors has three zero summands, since
+each inner bracket is the remaining basis vector.
+With a repeated basis vector, the other two summands
+cancel. This Lie ring is perfect because its three
+basic brackets span it. Its BCH group for 4b is
+elementary abelian: the correction 2b and all higher
+integral coefficients vanish. Thus the identity
+automorphism satisfies the full quartic norm while
+the third Lie derived subring is the whole ring.
+
+Even requiring exact order four for the coefficient
+action would not suffice. Take the Lie direct sum with
+an abelian (ℤ/8)^2 and act on that summand by the signed
+swap (a,b)↦(−b,a), while fixing the perfect summand.
+The additive quartic norm is zero on both factors and
+the action has exact order four. A proof of the
+seven-step bound via Q must therefore use its origin
+as a deep torsion quotient of the near-full quartic
+group, or retain information about the image of
+P^[4] inside S.

@@ -370,7 +370,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, the depth-three quartic Lie grading and mixed-order argument bound derived length by eight in finite integral BCH groups without equivariance, retaining the powers contributed by every derived step. The signed-swap construction obstructs a uniform BCH presentation depth for general powerful groups even under a full quartic. Test whether the derived subgroup can supply a uniform substitute through group-level versions of the graded commutations.
+- Offline action: For MO 428515, finite integral BCH groups with near-full quartic have derived length at most eight. The seven-step test reduces to a torsion quotient of exponent at most 2^47, but a perfect exponent-two Lie ring shows that quartic density on that quotient alone cannot force Lie vanishing. Retain the lift or the image of the fourth group derived subgroup when testing the seven-step bound.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For MO 243741, audit which joint dimension equations eliminate every rank-four tuple in the finite search. Look for an elimination argument that does not bound the individual dimensions.
