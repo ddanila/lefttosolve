@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether a characteristic power subgroup of a general powerful finite 2-group admits a finite Lie presentation with group law BCH for four times the Lie bracket and with the quartic action preserving that bracket. Such presentations now give the required uniform lifts and derived bound.
+- Offline action: For MO 428515, test the presentation criterion on deep characteristic power subgroups. Noncentral involutions rule out the requisite BCH presentation on some full powerful quartic sections. Inspect which additional restrictions on commutator orders follow from a presentation and whether they persist at arbitrarily large power depths.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

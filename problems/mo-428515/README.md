@@ -6040,3 +6040,39 @@ The lifted action preserves b, and the original group
 law on the image of U^4 is BCH for 4b. The finite
 presentation and uniform lift thus give essentially the
 same criterion after passing to fourth powers.
+
+### Obstruction to a presentation on the whole powerful section
+
+In a BCH group for a bracket 4b on a finite ℤ₂-Lie ring,
+every involution is central. A group involution is an
+element X with 2X = 0. For the logarithm of its group
+commutator with Y, only mixed words in X,Y occur because
+the commutator becomes trivial on setting either to zero.
+Degree two is ±4b(X,Y), which vanishes. For m ≥ 3 the
+denominator estimate above gives a factor divisible by
+2 in every nested b-bracket, since m−1−v₂(m) ≥ 1.
+Each mixed bracket contains X and is killed by 2, so
+every term vanishes. This argument also applies when b
+is not nilpotent, by convergence.
+
+There is a powerful finite 2-group with a full splitting
+action of exact order four that violates this necessary
+condition. Start with the central product of the
+dihedral group of order eight and C₈, identifying the
+central dihedral involution with z⁴ for a generator z of
+C₈. Thus P has noncommuting involutions x,y, central z,
+and [x,y] = z⁴. Its derived group lies in P⁴, so P
+is powerful. Fixing x,y and inverting z defines an
+involutory automorphism β. For g = x^a y^b z^c, with
+a,b ∈ {0,1}, one has g β(g) = (x^a y^b)², an element
+of order at most two. Hence β satisfies the full norm
+of length four. Take the direct product with C₄² and
+act on that factor by the quarter-turn (u,v) ↦ (−v,u).
+This gives exact order four, with the full norm still
+trivial and x,y still noncentral involutions.
+
+Thus a proof via BCH presentations must account for
+passing to powers or replace the presentation requirement.
+In this example even the square subgroup is abelian,
+so the obstruction at depth zero leaves the power-subgroup
+approach open.
