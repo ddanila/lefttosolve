@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the commutator defect of a three-distinct-label progression can be removed after a uniform extra power or another positive substitution. The finite matrix example rules out homogenization at the progression step itself.
+- Offline action: For MO 428515, test whether a two-sided identity from a cubic progression can force bounded class or exponent in its two-generator defect subgroup. The extra-power homogenization is uniform once that class is bounded.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

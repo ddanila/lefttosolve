@@ -2389,3 +2389,41 @@ one cyclic action does not necessarily
 homogenize on the progression step. This
 example concerns a single progression, not
 a cover of the entire ambient group.
+
+## Bounding the cubic defect in a two-generator subgroup
+
+In the central-target progression calculation, write
+a for the image of x^j under the middle automorphism,
+w for the image of x^t under the last automorphism,
+and n for the normalized cubic value at x^t.
+We have n = w a w^(-1) a^(-1), and [a^t,w] = 1.
+Thus the defect is a commutator in J = <a,w> and
+a^t is central in J. In particular
+`(n a)^t = a^t`, by telescoping the conjugations
+of w, whether or not J is nilpotent. This is a
+two-sided positive equality in the original input
+and its automorphic images, though its right side
+still depends on the input.
+
+If J is nilpotent of class at most c, then
+n^(t^(c-1)) = 1. In each lower central factor
+of J of weight at least two, the simple commutators
+in the two generators generate, and any nontrivial
+one involves a. Replacing that occurrence by a^t
+makes the commutator trivial, so multilinearity
+gives exponent dividing t in each of those
+factors. Starting in the commutator subgroup,
+c-1 successive t-th powers therefore kill n.
+
+As the three images of z = x^t commute, taking
+a common multiple of the relevant t^(c-1) as an
+extra power of z kills the normalized cubic value.
+With a progression bound M and a uniform bound c
+on the classes of these particular two-generator
+subgroups, (M!)^c is one fixed input exponent
+that includes both the step t and its required
+extra power. Thus a central-target cubic cover
+under this two-generator bound can be homogenized
+on a fixed power of the input. The estimate
+does not impose a bound on the nilpotency class
+of the full coefficient orbit subgroup.
