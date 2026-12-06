@@ -11915,3 +11915,92 @@ the bound cost only one factor of M. In particular
 a graded Lie model with all the relevant grade-zero
 parts killed by four has mixed pairing exponent
 at most four on the two displacement spans.
+
+### Finite interpolation bounds mixed displacement order in split congruence models
+
+Let V,W,C be finite free graded modules over
+R=ℤ₂[i]/2ⁿ with n≥3, with grade zero absent, and
+let b be their graded equivariant pairing. Suppose
+an outer group K with a full quartic coefficient
+acts compatibly on all three modules by matrices
+congruent to the identity modulo four. Assume
+the coefficient on each module acts by i^a in
+grade a. Put d=n−2 and L=⌊log₂ d⌋. Then the two
+mixed pairings of projected displacement spans
+have exponent at most 2^(2L+4), uniformly in the
+ranks of the modules.
+
+Lift each representation matrix of each chosen
+element to a matrix in 1+4 Mat(ℤ₂[i]), and take
+its logarithm A. This is possible in homogeneous
+bases; no assumption that the lifts form a group
+is needed. The logarithm is divisible by four,
+and reduction modulo 2ⁿ of exp(tA) is the action
+of the t-th power for integral t. In a product of
+finitely many such exponentials, each involving
+a single variable t or s and allowing negative
+signs, a term of total degree j>0 is divisible by
+2^(j+1). Indeed the numerator has valuation at
+least 2j, and the denominator is a product of
+factorials of sum j with valuation at most j−1.
+Hence truncation at degree d preserves all
+integer evaluations modulo 2ⁿ.
+
+For a polynomial P of degree at most d, the
+derivative at zero is
+
+    P′(0) = Σ_(j=1)^d (−1)^(j−1) Δ^j P(0)/j,
+
+by the Newton basis. If the integer evaluations
+are zero modulo 2ⁿ, this derivative vanishes
+modulo 2^(n−L). For the mixed first derivative
+in two variables, use the Newton basis in each
+variable. This costs at most 2L powers of two.
+The same reasoning applies to matrices and
+pairings coordinatewise.
+
+Apply the one-variable test to the equivariance
+identity for integer powers of an outer element.
+Its derivative states that the three logarithm
+operators obey the pairing derivation identity
+modulo 2^(n−L). Projecting at the appropriate
+grade for homogeneous inputs gives the same
+identity for each homogeneous operator component.
+Apply the test also to the full quartic product
+of the powers of an outer element. Its derivative
+is the sum of the four coefficient conjugates of
+the logarithm. This sum is four times its grade-zero
+component, so that component vanishes modulo
+2^(n−L−2) when the exponent is positive.
+
+For two logarithms A and B use the quartic product
+of the group commutator word of the s-th and
+t-th powers of their elements. In a lift this
+commutator is exp(sA) exp(tB) exp(−sA) exp(−tB).
+It has no positive pure terms and its coefficient
+of st is [A,B]. Thus the mixed derivative of
+the quartic product is four times the grade-zero
+component of [A,B], and this component is zero
+modulo 2^(n−2L−2). Repeat with each of the four
+coefficient conjugates of A and multiply the
+four resulting identities by the inverse phase
+of a chosen grade h before summing. The result
+isolates four times [A_h,B_(-h)]. Hence this
+individual commutator vanishes modulo
+2^(n−2L−4) whenever that exponent is positive.
+
+Work now modulo 2^max(0,n−2L−4). All identities
+used in the graded Lie calculation are valid
+there: homogeneous logarithms obey the derivation
+identity, their grade-zero components vanish,
+and opposite-grade logarithms commute. Therefore
+the mixed pairings vanish for the projected
+logarithmic displacement spans. Actual group
+displacements are contained in those spans,
+since exp(A)−1=A E(A), where
+E(A)=Σ_(j≥0) A^j/(j+1)! is an integral matrix.
+This proves the claimed exponent bound in R.
+The argument controls the loss by logarithmic
+interpolation in the common exponent depth.
+It does not yet bound it independently of n or
+handle nonsplit input modules.
