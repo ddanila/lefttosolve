@@ -372,7 +372,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test when the sparse congruence layers forced by a shifted quartic cover contain a near-full rank-one family or enough actual scalar residues. Both conditions now give positive descent, so the remaining sparse case must avoid these sources of variation.
+- Offline action: For MO 428515, screen the remaining sparse congruence layers for rank-one variations or central elements whose leading displacement has bounded corank. One sufficiently long central cyclic subgroup now suffices without requiring scalar entries.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`, `problems/mo-428515/check_four_generator_cubic.cpp`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
