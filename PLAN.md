@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 484949, audit the locally separable case in CANDIDATES.md. Check whether each separable refinement member meets countably many others by testing membership of its countable dense subset in each nonempty open intersection. Check that the resulting graph components partition the space into clopen separable unions, then identify the exact separation property still needed in the unrestricted case.
+- Offline action: For MO 484949, test whether an open locally finite refinement of the small irrational-radius ball cover can be replaced by a clopen locally finite refinement with the same mesh. Trace where local finiteness is lost if each refinement member is covered separately by clopen balls. Use the partition criterion in CANDIDATES.md to identify the precise missing selection step.
 - Offline inputs: `CANDIDATES.md`
