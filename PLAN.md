@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test simultaneous free cancellation for all four reflections in the dihedral action of order eight. Rotations can be appended once the reflections are handled.
+- Offline action: For MO 428515, test whether the central-pair construction extends to all reflections in larger dihedral 2-group actions. Determine whether the normalization of the earlier list can be maintained when adjoining entire cosets of reflections.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

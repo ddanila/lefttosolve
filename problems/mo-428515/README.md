@@ -1373,3 +1373,34 @@ The preceding pair-normalizing construction applies.
 Repeated inverters need only be listed once. This leaves
 the full four-reflection list and triples in larger
 nonabelian actions as separate cases.
+
+## Joining a pair of inverters differing by a central involution
+
+Let P be a positive word in orbit values that already kills all
+inversion cases in a list L. Suppose q normalizes L under
+conjugation and c is a central involution of the marked action.
+Write P_q for the word obtained by right multiplying each
+automorphism label of P by q. Thus P_q(z) = P(q(z)).
+This also kills L, because if h in L inverts z then
+q h q^(-1) in L inverts q(z). The reversed word also kills L.
+
+Form W from P followed by the reverse of P_q. If q
+inverts z, then the second block evaluates to P(z)^(-1).
+If cq inverts z, then q(z) = c(z)^(-1). Centrality of c
+shows that the second block evaluates to c(P(z))^(-1).
+In this case W(z) = P(z)c(P(z))^(-1), which is inverted
+by c. Hence W(z)c(W(z)) kills the original list and both
+new inverters q and cq. The construction multiplies the
+degree of P by four.
+
+For the dihedral action of order eight, start with the
+two even-index reflections s and r²s and the alternating
+word P with labels 1, s, r², r²s. Take q = rs and c = r².
+Conjugation by q exchanges the two even-index reflections,
+and the two new cases are rs and r³s. This gives an explicit
+16-factor positive word for all four reflections. The exact
+free reductions were also checked by replacing every label
+r^j s by the inverse of r^(j-k) for each k = 0,1,2,3 in
+turn. By the normal-cyclic construction, rotations can
+then be appended, so every marked list in this dihedral
+action admits a simultaneous positive cancellation word.
