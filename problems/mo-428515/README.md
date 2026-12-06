@@ -6705,3 +6705,59 @@ This is a depth gain for an alternating pair of noncommuting
 odd components. A corresponding estimate for products of
 different opposite-degree pairs, with even coefficients
 interposed, is still needed for a bound on the whole ideal.
+
+### Three distinct odd components and one intervening even component
+
+Write W_r for the scalar span of displacements T−1 in
+D^r, after extending scalars to ℤ₂[i]. For X ∈ W_r and
+Y ∈ W_s of opposite degrees, the preceding polarization
+gives the mixed-depth estimate
+
+    4[X,Y] ∈ D^(r+s+min(r,s)).
+
+In fact the exact difference of the norms for TV, T and V
+cancels every term involving X alone or Y alone. All mixed
+terms beyond the displayed quadratic part have at least
+three entries, including at least one of each. This proves
+the estimate at unequal depths as well.
+
+Consider a product of three odd homogeneous operators in
+W_(r₁), W_(r₂), W_(r₃), and put w = r₁+r₂+r₃ and
+m = min(r₁,r₂,r₃). After multiplication by four we may
+swap any adjacent opposite degrees modulo D^(w+m).
+No factor accumulates from using several swaps, since
+each swap compares two words with the same factor four.
+If the three degrees are all equal, their applications
+pass through grade zero on every homogeneous input.
+Otherwise, on inputs of grade 1 put a degree-3 operator
+first in the order of application, and on grade 3 put a
+degree-1 operator first. On grade 2 put the two operators
+of the repeated degree first. Each ordering passes through
+grade zero. The order within each degree is preserved,
+so all the reorderings use only the permitted swaps.
+One more factor four kills the intermediate grade zero,
+and the Fourier formula supplies a final factor four
+for arbitrary inputs. Thus for every such triple,
+
+    64 X₁X₂X₃(A_S) ⊆ D^(w+m) A_S.
+
+The estimate extends to one interposed even homogeneous
+operator E₀ ∈ W_s, with total depth w+s and gain
+min(m,s), after replacing 64 by 256. To see this, move E₀
+to the right via the associative commutator identity.
+Each correction term replaces E₀ and one odd factor by
+their commutator, still of odd degree. For homogeneous
+U ∈ W_u and V ∈ W_v, the associative commutator is,
+modulo D^(u+v+min(u,v)), a linear combination of group
+commutator displacements in W_(u+v). This is because
+[T−1,S−1] is the leading displacement of a group
+commutator, up to convention. Applying the Fourier
+projector without dividing by four shows that four times
+[U,V] has a homogeneous representative in W_(u+v)
+modulo that error. After one common factor four the
+correction terms are therefore triples to which the
+odd estimate applies, and the reordered term is an
+odd triple followed by E₀. The remaining issue is to
+control arbitrary products in the action ideal without
+a scalar loss that grows with the number of interposed
+factors.
