@@ -13210,3 +13210,38 @@ satisfies (xj)^(8·4^l)=1. This bound is
 independent of the orders of the central
 layers and uses the same density threshold
 for every fixed central depth.
+
+### A shifted fibre of exactly three quarters needs the eighth power
+
+The strict density hypothesis cannot be replaced by
+a weak one if the goal is to make the original
+fourth-power fibre full. This already fails with
+a coefficient inducing exact order four and
+having an inner square.
+
+Take P=C₁₆⋊C₄ with generators a,c and c a c⁻¹=a¹³.
+Then P′=⟨a⁴⟩⊆P⁴ and P has class two. Adjoin an
+involution j₀ that inverts a and fixes c, which
+defines an automorphism since these actions
+respect the semidirect relation. Set j=cj₀.
+It has order four, and its squared action is
+conjugation by c², which acts nontrivially
+on a. Thus its action has exact order four.
+The cosets Pj and Pj₀ agree.
+
+On s=a^u c^v j₀, direct collection gives
+
+    s² = a^(u(1−13^v)) c^(2v),
+    s⁴ = a^(u(1−13^v)(1+13^(2v))) = a^(8uv).
+
+The exponent in the last expression is read
+modulo 16. The fourth power fails precisely
+when u and v are both odd, and every eighth
+power is one. Exact enumeration confirmed the
+48 passes and 16 failures among 64 elements
+of the shifted coset. This establishes
+sharpness at the endpoint in class two and
+shows that the eighth power may be necessary
+there. It leaves the interval (3/4,7/8] for
+an inner-square class-three fourth-power
+fibre unresolved.
