@@ -46,54 +46,47 @@ THROTTLE = ROOT/'.oma/watch'/GITHUB_THROTTLE
 MAX_FILES = 200
 
 
-def api(path, body=None, method=None, attempts=5, pause=12, timeout=120):
+def api(path, body=None, method=None, timeout=30):
     """Return a parsed answer or diagnostic. Yield on gateway errors and throttling."""
     args = ['gh', 'api', '--include', path]
     if method:
         args += ['--method', method]
-    problem = ''
-    for attempt in range(attempts):
-        deadline = throttle_deadline(THROTTLE)
-        if deadline > time.time():
-            until = dt.datetime.fromtimestamp(deadline, dt.timezone.utc)
-            return None, f'GitHub cooldown until {until:%Y-%m-%d %H:%M:%S UTC}'
-        try:
-            if body is None:
-                result = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
-            else:
-                with tempfile.NamedTemporaryFile('w', suffix='.json', encoding='utf-8') as request:
-                    json.dump(body, request)
-                    request.flush()
-                    result = subprocess.run(args+['--input', request.name], capture_output=True, text=True, timeout=timeout)
-        except subprocess.TimeoutExpired:
-            result, problem = None, 'timeout'
-        if result is not None:
-            headers, _, payload = result.stdout.partition('\n\n')
-            if not headers.startswith('HTTP/'):
-                headers, payload = '', result.stdout
-            if result.returncode == 0:
-                wait, limited = github_throttling(headers)
-                if wait > 0 or limited:
-                    record_throttle(THROTTLE, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
-                try:
-                    return json.loads(payload), ''
-                except ValueError:
-                    problem = 'unreadable answer'
-            else:
-                problem = (result.stderr or payload).strip()[:200]
-                if headers:
-                    status = headers.splitlines()[0].split()[1]
-                    fields = re.findall(r'^(?:retry-after|x-ratelimit-remaining|x-ratelimit-reset|x-github-request-id):[^\n]*',
-                                        headers, re.I | re.M)
-                    problem = '\n'.join([f'HTTP {status} {problem}', *fields])
-                wait, limited = github_throttling(problem)
-                if wait > 0 or limited:
-                    record_throttle(THROTTLE, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
-                    return None, problem
-                if re.search(r'HTTP(?:/\S+)? (403|404|422|429|50[0234])\b|Bad Gateway', problem, re.I):
-                    return None, problem
-        if attempt+1 < attempts:
-            time.sleep(min(60, pause * 2**attempt))
+    deadline = throttle_deadline(THROTTLE)
+    if deadline > time.time():
+        until = dt.datetime.fromtimestamp(deadline, dt.timezone.utc)
+        return None, f'GitHub cooldown until {until:%Y-%m-%d %H:%M:%S UTC}'
+    try:
+        if body is None:
+            result = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+        else:
+            with tempfile.NamedTemporaryFile('w', suffix='.json', encoding='utf-8') as request:
+                json.dump(body, request)
+                request.flush()
+                result = subprocess.run(args+['--input', request.name], capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        result, problem = None, 'timeout'
+    if result is not None:
+        headers, _, payload = result.stdout.partition('\n\n')
+        if not headers.startswith('HTTP/'):
+            headers, payload = '', result.stdout
+        if result.returncode == 0:
+            wait, limited = github_throttling(headers)
+            if wait > 0 or limited:
+                record_throttle(THROTTLE, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
+            try:
+                return json.loads(payload), ''
+            except ValueError:
+                problem = 'unreadable answer'
+        else:
+            problem = (result.stderr or payload).strip()[:200]
+            if headers:
+                status = headers.splitlines()[0].split()[1]
+                fields = re.findall(r'^(?:retry-after|x-ratelimit-remaining|x-ratelimit-reset|x-github-request-id):[^\n]*',
+                                    headers, re.I | re.M)
+                problem = '\n'.join([f'HTTP {status} {problem}', *fields])
+            wait, limited = github_throttling(problem)
+            if wait > 0 or limited:
+                record_throttle(THROTTLE, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
     return None, problem
 
 
@@ -183,13 +176,13 @@ def paths_on_main(revision, folder, needed, git_repo=None):
         local = on_main.snapshot_tree(git_repo, revision, (folder,))
         if local is not None:
             return needed & local.keys(), set()
-    data, _ = api(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}', attempts=1, timeout=15)
+    data, _ = api(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}', timeout=15)
     if isinstance(data, dict) and not data.get('truncated') and isinstance(data.get('tree'), list):
         names = {f'{folder}/{item["path"]}' for item in data['tree']}
         return needed & names, set()
     found, unknown = set(), set()
     for path in sorted(needed):
-        answer, problem = api(f'repos/{UPSTREAM}/contents/{path}?ref={revision}', attempts=1, timeout=10)
+        answer, problem = api(f'repos/{UPSTREAM}/contents/{path}?ref={revision}', timeout=10)
         if isinstance(answer, dict) and answer.get('path') == path and answer.get('type') == 'file':
             found.add(path)
         elif 'HTTP 404' not in problem:
@@ -203,7 +196,7 @@ def paths_on_main(revision, folder, needed, git_repo=None):
 
 def lookup_batch(head, commit):
     """An empty list is the only result that permits another create."""
-    found, problem = api(f'repos/{UPSTREAM}/pulls?head={head}&state=all', attempts=1, timeout=15)
+    found, problem = api(f'repos/{UPSTREAM}/pulls?head={head}&state=all', timeout=15)
     if found == []:
         return None, ''
     if isinstance(found, list):
@@ -241,13 +234,33 @@ def show_pending(pending):
         print(f'  PENDING {path}')
 
 
+def prepare_branch(pending):
+    handle, branch = pending['head'].split(':', 1)
+    fork = f'{handle}/{UPSTREAM.split("/")[-1]}'
+    commit = pending['commit']
+    ref, problem = api(f'repos/{fork}/git/ref/heads/{branch}', timeout=15)
+    if ref is None and re.match(r'HTTP(?:/\S+)? 404\b', problem):
+        ref, problem = api(f'repos/{fork}/git/refs',
+                           dict(ref=f'refs/heads/{branch}', sha=commit), 'POST')
+    if not ref or ref.get('object', {}).get('sha') != commit:
+        sys.exit(f'send_batch: fork branch {branch} unverified ({problem or "commit differs"}). '
+                 'Saved batch preserved for the next check.')
+    revision = pending['revision']
+    compared, problem = api(f'repos/{UPSTREAM}/compare/{revision}...{handle}:{branch}')
+    if not compared:
+        sys.exit(f'send_batch: could not read the diff for {branch} ({problem}). Saved batch preserved.')
+    names = {item['filename'] for item in compared.get('files', [])}
+    if names != set(pending['paths']) or compared.get('ahead_by') != 1 or compared.get('behind_by') != 0:
+        sys.exit(f'send_batch: branch {branch} differs from the saved batch. Review the saved head.')
+
+
 def open_batch(pending):
     head = pending['head']
     number, problem = lookup_batch(head, pending['commit'])
     if number is None and not problem:
         opened, problem = api(f'repos/{UPSTREAM}/pulls',
                               dict(title=pending['title'], head=head, base='main', body=pending['body']),
-                              'POST', attempts=1, timeout=30)
+                              'POST', timeout=30)
         if isinstance(opened, dict) and isinstance(opened.get('number'), int):
             number = opened['number']
         elif not re.search(r'HTTP (403|429)\b', problem):
@@ -321,11 +334,7 @@ def main():
             sys.exit('send_batch: the pending batch belongs to another GitHub account')
         if any(path not in take or on_main.blob_id(take[path]) != blob for path, blob in pending['blobs'].items()):
             sys.exit('send_batch: pending paths or blobs no longer match current eligibility. Review the saved batch.')
-        branch = pending['head'].split(':', 1)[1]
-        fork = f'{handle}/{UPSTREAM.split("/")[-1]}'
-        ref, problem = api(f'repos/{fork}/git/ref/heads/{branch}', attempts=1, timeout=15)
-        if not ref or ref.get('object', {}).get('sha') != pending['commit']:
-            sys.exit(f'send_batch: could not verify the saved fork head ({problem or "commit differs"})')
+        prepare_branch(pending)
         open_batch(pending)
         return
     take = dict(sorted(take.items())[:MAX_FILES])
@@ -345,7 +354,7 @@ def main():
     if not commit:
         sys.exit(f'send_batch: could not read the upstream commit ({problem}). Nothing sent')
     entries = [dict(path=path, mode='100644', type='blob', content=data.decode('utf-8')) for path, data in take.items()]
-    made, problem = api(f'repos/{fork}/git/trees', dict(base_tree=commit['tree']['sha'], tree=entries), 'POST', timeout=300)
+    made, problem = api(f'repos/{fork}/git/trees', dict(base_tree=commit['tree']['sha'], tree=entries), 'POST', timeout=55)
     if not made:
         sys.exit(f'send_batch: the fork did not build the tree ({problem}). Nothing sent. If it says the base tree is '
                  f'unknown, bring the fork up to date first: gh repo sync {fork}')
@@ -356,36 +365,13 @@ def main():
     if not new:
         sys.exit(f'send_batch: the fork did not make the commit ({problem}). Nothing sent')
     branch = 'batch-'+dt.datetime.now(dt.timezone.utc).strftime('%Y%m%d-%H%M')
-    # Creating the branch answered 422 "Reference update failed" and then 500 on 2026-12-05, and worked a minute
-    # later. Look whether it exists before each new try.
-    for attempt in range(8):
-        existing, problem = api(f'repos/{fork}/git/ref/heads/{branch}', attempts=1, timeout=15)
-        if existing:
-            if existing['object']['sha'] == new['sha']:
-                break
-            sys.exit(f'send_batch: fork branch {branch} already points to another commit')
-        if 'HTTP 404' not in problem:
-            sys.exit(f'send_batch: could not verify fork branch {branch} ({problem})')
-        created, problem = api(f'repos/{fork}/git/refs', dict(ref=f'refs/heads/{branch}', sha=new['sha']),
-                               'POST', attempts=1, timeout=30)
-        if created and created.get('object', {}).get('sha') == new['sha']:
-            break
-        if re.search(r'HTTP (403|429)\b', problem):
-            sys.exit(f'send_batch: branch creation deferred ({problem})')
-        time.sleep(30)
-    else:
-        sys.exit(f'send_batch: the branch was not created ({problem}). Nothing sent; run it again')
-    compared, problem = api(f'repos/{UPSTREAM}/compare/{revision}...{handle}:{branch}', attempts=6, pause=15)
-    names = {item['filename'] for item in compared.get('files', [])} if compared else None
-    if names != set(take) or compared.get('ahead_by') != 1 or compared.get('behind_by') != 0:
-        sys.exit(f'send_batch: the branch {branch} does not change exactly the chosen files ({problem or "diff differs"}). '
-                 'No pull request was opened; delete the branch and run it again')
     head = f'{handle}:{branch}'
     pending = dict(head=head, commit=new['sha'], revision=revision, paths=list(take), title=title, body=body,
                    blobs={path: on_main.blob_id(data) for path, data in take.items()})
     with tempfile.NamedTemporaryFile('w', dir=PENDING.parent, encoding='utf-8', delete=False) as journal:
         json.dump(pending, journal)
     Path(journal.name).replace(PENDING)
+    prepare_branch(pending)
     open_batch(pending)
 
 

@@ -1,6 +1,6 @@
 """No-network tests of the batch chooser."""
 from pathlib import Path
-from subprocess import CompletedProcess
+from subprocess import CompletedProcess, TimeoutExpired
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -93,6 +93,34 @@ class Recovery(unittest.TestCase):
         self.assertIn('X-GitHub-Request-Id: request-2', problem)
         cooldown.assert_not_called()
         run.assert_called_once()
+
+    def test_write_timeout_returns_without_retry(self):
+        with patch.object(send_batch, 'throttle_deadline', return_value=0), patch.object(
+            send_batch.subprocess, 'run', side_effect=TimeoutExpired('gh', 30)
+        ) as run:
+            self.assertEqual(send_batch.api('refs', {'sha': 'abc'}, 'POST'), (None, 'timeout'))
+        run.assert_called_once()
+
+    def test_failed_branch_write_is_recovered_by_reading_the_saved_head(self):
+        path = 'proofs/mo-1.lean'
+        pending = {'head': 'user:batch', 'commit': 'abc', 'revision': 'base', 'paths': [path]}
+        with patch.object(send_batch, 'api', side_effect=[
+            (None, 'HTTP 404'), (None, 'HTTP 502'),
+            ({'object': {'sha': 'abc'}}, ''),
+            ({'files': [{'filename': path}], 'ahead_by': 1, 'behind_by': 0}, ''),
+        ]) as api:
+            with self.assertRaisesRegex(SystemExit, 'Saved batch preserved'):
+                send_batch.prepare_branch(pending)
+            self.assertEqual(api.call_count, 2)
+            send_batch.prepare_branch(pending)
+        self.assertEqual([call.args[2] for call in api.call_args_list if len(call.args) > 2], ['POST'])
+
+    def test_unavailable_branch_read_prevents_write(self):
+        pending = {'head': 'user:batch', 'commit': 'abc'}
+        with patch.object(send_batch, 'api', return_value=(None, 'HTTP 502')) as api:
+            with self.assertRaisesRegex(SystemExit, 'Saved batch preserved'):
+                send_batch.prepare_branch(pending)
+        api.assert_called_once()
 
     def test_successful_response_can_exhaust_quota(self):
         result = CompletedProcess([], 0, 'HTTP/2 200 OK\nX-RateLimit-Remaining: 0\n'
