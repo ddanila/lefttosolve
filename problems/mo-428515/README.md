@@ -14728,6 +14728,41 @@ additive notation therefore gives $s^{4^{d+1}}=1$.
 Both bounds are independent of the gaps between
 the cyclic exponents.
 
+### Small exponent gaps reduce the norm-image bound
+
+The mixed-exponent argument admits a sharper bound
+when some consecutive gaps are small. Partition the
+cyclic exponents of $A$ into consecutive blocks as
+in the earlier power filtration. For a block
+$a_i,\ldots,a_j$ with spread $w=a_j-a_i$, write
+$V=2^{a_{i-1}}A$ and $U=2^{a_j}A$. The norm on
+$V/U$ vanishes after passing to its homocyclic
+quotient capped at the smallest exponent of the
+block. Consequently its image on $V/U$ has
+exponent dividing $2^w$. In other words,
+$2^wN(V)\subseteq U$.
+
+On the first block this directly sends any norm
+value $h=N(a)$ into the next subgroup on
+multiplying by $2^w$. For subsequent blocks use
+$N(h)=4h$, which holds for every multiple of a
+norm value because $N^2=4N$. Thus whenever the
+current multiple lies in $V$, multiplying it by
+$2^{w+2}$ puts it in $U$. Optimizing the cuts
+shows that the norm image is killed by
+
+$$
+2^E,\qquad
+E=\sum_{i=1}^{d-1}\min(2,a_{i+1}-a_i).
+$$
+
+A gap of size one therefore costs a factor of
+two rather than four. For the split case the
+coset power bound is $2^{E+2}$, and for the
+nonsplit case it is $2^{E+4}$. The bound
+applies with the same majority of quartics and
+the same elementary abelian action hypothesis.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
