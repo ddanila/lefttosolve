@@ -11985,3 +11985,307 @@ and flag analysis for the twisted
 relative root system. The binary
 unitary containment is also
 outside the argument above.
+
+### The unitary neighbor-flag cover for \(q\ge3\)
+
+Put \(m=\lfloor n/2\rfloor\) and use the standard
+maximal isotropic block of dimension \(m\)
+in \(\operatorname{SU}_n(q)\).
+In even dimension the defining Sylow
+is the antihermitian shear group
+extended by \(\operatorname{UT}_m(q^2)\).
+In the shear coinvariants every
+diagonal except the last vanishes:
+the elementary congruence with
+off-diagonal shear entries
+\(b,-\bar b\) gives all trace-zero
+parameters at any earlier diagonal,
+as in the transvection argument.
+A congruence of a nonzero trace-zero
+diagonal at \(j\) by \(I+aE_{ij}\),
+\(i<j\), then yields every
+off-diagonal shear at \((i,j)\),
+up to the already killed
+diagonal term. The last
+diagonal survives because
+upper unitriangular congruence
+preserves it. Thus the
+coordinates in \(U/[U,U]\)
+are the \(m-1\) superdiagonal
+entries over \(\mathbb F_{q^2}\)
+and the last diagonal
+over the trace-zero field
+line of size \(q\).
+
+In odd dimension the
+maximal-isotropic radical
+has antihermitian center
+and vector quotient
+\(\mathbb F_{q^2}^m\).
+In a Witt basis the
+commutator of two vector
+lifts with parameters
+\(z,w\) has central matrix
+\(zw^*-wz^*\), up to a
+common sign, where \(*\)
+denotes conjugate transpose.
+These generate the center:
+two coordinate directions
+give the arbitrary
+off-diagonal entries and
+one direction gives the
+trace-zero diagonal entries.
+The vector coinvariants
+under the upper unitriangular
+group are the last entry.
+In this case all \(m\)
+simple coordinates in
+the Sylow abelianization
+have size \(q^2\).
+The double of the terminal
+short root is central in
+its root group and is
+among the killed
+coordinates.
+
+The Bruhat intersection
+bound now gives a unique
+Sylow extending an
+index-\(p\) subgroup \(V\)
+unless \(n\) is even,
+\(q=p\), and the
+functional is supported
+only at the terminal
+simple node. Indeed
+the nonterminal length-one
+index is \(q^2\), and
+at the terminal node it
+is \(q\) in even dimension
+and \(q^3\) in odd
+dimension. The exceptional
+kernel is the radical of
+the terminal rank-one
+parabolic, so the extending
+Sylows are its \(p+1\)
+panel chambers, agreeing
+at all other dimensions.
+
+Take the maximal invariant
+isotropic flag of a proper
+deficient intersection
+\(D\) and let \(J\) be
+its Levi nodes. It is
+compatible with the
+unique extending Sylow
+or, in the panel case,
+with one of the panel
+Sylows extending \(V\).
+The Levi consists of general linear blocks
+over \(\mathbb F_{q^2}\) and a possible unitary
+tail, subject to the ambient determinant.
+A full-Sylow projection contains the
+derived group of the block by the full-Sylow
+lemma and maximality of the flag, using the
+intersection with the projective special
+linear or projective special unitary group.
+The determinant and scalar quotients are
+prime to the defining characteristic.
+The unitary containment proof above also
+applies to deficient projections in the
+full unitary group: the normal transvection
+subgroup has determinant one, and passing
+to full unitary groups changes no defining
+parts in the order bounds. In the
+terminal rank-one
+\(\operatorname{SU}_2(3)\)
+exception the ternary
+argument with \(A_4\)
+applies.
+
+When \(V\) misses part
+of the radical, its
+projected Sylow is full,
+so every block's
+derived factor can be
+isolated. The neighbor
+reflection sends any
+supported omitted simple
+root adjacent to \(J\)
+into a nonsimple
+positive root. For the
+nonreduced terminal
+root this statement holds
+on both the short root
+and its double; the
+target groups are killed
+by the functional.
+As in the symplectic
+argument, the index-\(p\)
+radical hyperplane
+obstructs that reflection.
+Once the supported omitted
+nodes have no Levi
+neighbors, their root
+coordinates define
+additive homomorphisms
+on \(D'\), by connectedness
+of relative root support
+and invariance under the
+derived Levi. They vanish
+on \(D''\), whose Sylow
+projects fully into all
+the perfect factors.
+Thus no supported node
+is internal to any
+perfect Levi component.
+The only nonperfect
+factor is the terminal
+\(\operatorname{SU}_2(3)\):
+the second derived subgroup of the
+full two-dimensional unitary block
+lies in \(\operatorname{SL}_2(3)'=Q_8\),
+since the determinant quotient is
+abelian. Its Sylow 3 contribution to
+\(D''\) is therefore trivial and does
+not interfere with that argument.
+Support within this
+rank-one component
+still has all its
+neighbors omitted.
+
+When the radical is
+contained in \(V\),
+a deficient projection
+requires all support to
+lie in its block.
+A block of rank at
+least two cannot have
+such a projection:
+use type-A containment
+over \(q^2\) in a
+linear block and the
+unitary containment
+above in the tail.
+Its invariant proper
+subspace or isotropic
+space would refine
+the flag. Conversely
+a full projection in
+rank at least two
+can be isolated by a
+nonsimple root group
+contained in \(V\).
+Then the functional
+cannot have support
+inside that factor.
+Consequently all
+support lies in
+isolated rank-one
+Levi nodes, each with
+its neighbors omitted.
+
+The standard flag at
+the union of the
+neighbor dimensions
+therefore gives the
+lower normalizer
+branch. In the unique
+Sylow case the upper
+branch is above
+\(\langle H,U\rangle\).
+For the terminal
+prime-field coordinate
+kernel use the panel
+upper cover from the
+odd symplectic proof.
+The terminal node has
+only one neighbor, so
+if there is a fixed
+panel space there
+are at most three
+upper branches, each
+costing at most
+\(1/8\) for \(p\ge5\).
+At \(p=3\) there
+is no fixed panel
+space, by the index
+factor four, and
+the single common
+upper branch applies.
+This completes the
+squarefree unitary
+comparison over every
+field parameter
+\(q\ge3\).
+
+### Parabolic containment over the binary unitary field
+
+For \(\operatorname{PSU}_n(2)\), \(n\ge5\),
+the same transvection and nondegenerate
+block argument makes the normal
+transvection subgroup of an irreducible
+overgroup irreducible. The smallest
+field is now either \(\mathbb F_2\)
+or \(\mathbb F_4\). The linear entries,
+the native-field symplectic entry,
+and the subfield symplectic entry
+are excluded as before. A native
+orthogonal entry, in even dimension
+\(n\ge6\), can also be excluded by
+bounding its normalizer. Its polar
+form is unique up to scaling by
+the scalar-centralizer argument,
+and an invariant quadratic form
+with that polar form is unique:
+the difference of two would be a
+square of an invariant linear
+functional, which is zero. Thus
+the normalizer preserves the
+quadratic form up to scalar.
+The multiplier group has odd
+order, so the 2-part is at most
+\(2^{n(n-2)/2+1}<2^{n(n-1)/2-1}=|V|\).
+
+For a monomial entry the diagonal
+\(3^{n-1}\) is the largest normal
+3-subgroup, since \(S_n\) has no
+normal 3-subgroup at \(n\ge5\).
+It is therefore normalized by
+the overgroup, which permutes
+its one-dimensional weight
+spaces. The corresponding
+monomial normalizer has 2-part
+at most \(2^{n-1}\).
+The symmetric entries over
+\(\mathbb F_2\) have even
+dimension \(n\ge6\), and the
+centralizer and automorphism
+bound gives 2-part at most
+\(2^{n+1}\). Both are below
+\(|V|\). The exceptional entry
+in dimension six over
+\(\mathbb F_4\) has the
+same automorphism bound
+\(2^{11}<2^{14}=|V|\) as
+above. The remaining entry
+is the full unitary group.
+The reducible case still
+gives an invariant isotropic
+space by the nondegenerate
+product bound. This proves
+binary parabolic containment
+in the claimed dimensions.
+The squarefree comparison
+for \(\operatorname{PSU}_4(2)
+\cong\operatorname{PSp}_4(3)\)
+is already included in the
+symplectic calculation.
+
+A capped GAP check gave Sylow
+abelianization orders 8, 16, 32
+and 64 in dimensions 4 through
+7 over field parameter 2, and
+27 and 81 in dimensions 4
+and 5 over field parameter 3.
+All agree with the matrix formula
+\(|U/[U,U]|=q^{n-1}\).
