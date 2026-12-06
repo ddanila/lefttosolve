@@ -25250,3 +25250,33 @@ length, using \([G:H]\le r\). This removes the need to take
 products of commuting directions to control the image and
 quotient. The remaining section is \(F/(F\cap I)\), and
 \(F\le I\) suffices for the bound on the whole action.
+
+### Controlled sections from different lattices can be combined
+
+Let \(R\) denote an invariant residual binary section of the
+abstract action group. Suppose several changes of the integral
+module each realize \(R\) as an isomorphic binary section,
+with the zero-norm cover preserved at the precision of that
+module. In the \(j\)-th realization choose its early direction
+span and transport its collective image \(I_j\) and common
+kernel \(F_j\) back to \(R\). These are invariant subspaces of
+the same binary action. The inversion argument gives a
+derived-length bound \(d(r)\) on \(I_j\) and \(R/F_j\) in
+each realization. Its proof uses the \(r\) shifts separately
+in each module, so neither the early depths nor the chosen
+passing elements have to agree between modules.
+
+Put \(I_*=\sum_j I_j\) and \(F_*=\bigcap_j F_j\).
+The action on \(I_*\) is a quotient of the action on the
+direct sum of the \(I_j\), via the addition map. The action
+on \(R/F_*\) embeds in the action on the product of the
+\(R/F_j\), using the diagonal map on \(R\). Only finitely
+many \(j\) are needed to obtain the sum and intersection
+since \(R\) is finite-dimensional. Both new section actions
+have the same bound \(d(r)\), independent of how many
+modules supplied them. Hence \(F_*\le I_*\) suffices for
+bounded derived length on \(R\) by the three-section
+argument, even if \(F_j\not\le I_j\) holds in every single
+module. This allows different invariant lattice cuts to
+expose complementary directions rather than requiring a
+single lattice to expose all of them at once.
