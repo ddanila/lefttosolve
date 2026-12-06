@@ -13682,6 +13682,47 @@ $2^{2+W}$. This sharpness concerns the linear
 relation on the abelian section, without requiring
 the endomorphism to arise from a shifted quartic.
 
+### Bounded action order bounds the displacement directly
+
+Let $T$ be an automorphism of a finite abelian
+2-group $A$ with $(T-I)A\subseteq 4A$. Put
+$U=T-I$ and $B=U(A)$. Then
+
+$$
+(T^2-I)A=(2U+U^2)A=2B.
+$$
+
+For the second equality, $U^2(A)\subseteq 4B$.
+Thus $C=(2U+U^2)A$ is contained in $2B$, and
+$2B=C+4B$. The finite 2-group $2B/C$ is its own
+double, so it is zero. Applying this argument
+successively to the powers of $T$ gives
+$(T^{2^k}-I)A=2^k B$. In particular the order
+of $T$ is exactly the exponent of $B$.
+
+Now suppose the action image of $P$ on the
+abelian section $A=H/K$ has exponent dividing
+$2^k$ and all its displacements lie in $4A$.
+At strict majority quartic density, again choose
+a passing representative $t$ with zero norm.
+For $s\in Pj$, $R_t-R_s=(R_tR_s^{-1}-I)R_s$.
+The first factor is the displacement of an
+action from $P$, so the image has exponent
+dividing $2^k$. For $h=s^mK$ with $s^m\in H$,
+the norm expansion gives
+
+$$
+4h=-(3I+2R_t+R_t^2)(R_t-R_s)h.
+$$
+
+The right side is killed by $2^k$. Thus
+$s^{m2^{k+2}}\in K$, without a restriction on
+the cyclic exponent spread or the square of the
+shifting action. For example, an action factoring
+through a cyclic group of order four costs at
+most a factor of sixteen under the displacement
+condition.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
