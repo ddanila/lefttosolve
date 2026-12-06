@@ -7163,10 +7163,10 @@ normal subgroups. The normalizer indices in
 the simple group give lower bounds for the
 corresponding indices in the ambient group
 after lifting and taking normalizers.
-The only remaining case in this finite check
-is one class of index \(165\) for \(q=11\).
-Its simple ambient interval is covered by
-the verified counts above.
+With the abelian fiber bound below, the
+finite check clears all the listed fields
+also for active factors in proper minimal
+normal subgroups.
 
 ### Small normalizer kernels can still give unique fibers
 
@@ -7214,3 +7214,44 @@ In the small-field enumeration this clears
 seven of the eight cases that remained
 after testing only self-normalizing
 intersections and the normalizer covers.
+
+### Averaging a relative complement clears the final small-field orbit case
+
+If \(A=N_N(D)/D\) in the preceding fiber
+argument is abelian, there are at most
+\(|A|\) relative complements even when
+the full affine group order is not coprime
+to \([J:J_0]\). In fact the affine action
+associated to any complement has an
+orbit of zero of size dividing \([J:J_0]\).
+That index is prime to \(|A|\) because
+\(|A|\) divides \([N:N\cap H]\) and
+\([G:H]\) is squarefree. The average
+of the orbit is defined in \(A\), by
+inverting the orbit size modulo the
+exponent of \(A\). Affine maps preserve
+this average and permute the orbit, so
+the average is a fixed point. Thus the
+complement is a conjugate of the reference
+complement by a translation from \(A\).
+There are at most \(|A|\) such conjugates.
+
+For the previously remaining index \(165\)
+class in \(\operatorname{PSL}_2(11)\),
+the local interval has eight elements,
+including its top. Only the bottom
+intersection has a nontrivial normalizer
+kernel, which is \(C_3\). Each quotient
+overgroup \(J\) therefore has at most
+\(7+3=10\) preimages, using the same
+bound also for the top intersection.
+The group \((C_{11}\rtimes C_5)\times C_3\)
+has order \(165\) and at least \(28\)
+subgroups, by counting direct-product
+subgroups. The marks all belong to
+the quotient index, so multiplying its
+weighted comparison by this group
+covers every fiber without changing
+the weights. This clears the final
+orbit case in the small-field check
+for \(q=4,7,9,11,25\).
