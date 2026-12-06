@@ -1788,6 +1788,38 @@ motion of the retained configuration fixes the sample.
 This certificate uses only original collinearities,
 without introducing variables for any reconstructed lines.
 
+### The determining coordinates have bounded-degree formulas
+
+The reconstruction has bounded algebraic degree even as
+the number of points grows. Use homogeneous vectors and
+the cross product both to join two points and to intersect
+two lines. Give each sampled vector degree one. A witness
+secant made from two sampled points has degree two, and
+an outside point recovered from two such secants has
+degree four. A clean line determined by two of these
+outside points has degree eight. Intersecting two such
+clean lines recovers a rich outside point with degree at
+most sixteen. Finally a rich outside point and a sampled
+partner determine a witness secant of degree at most
+seventeen, so an unsampled core label is represented by
+a vector of degree at most thirty-four.
+
+These are formulas of bounded arity as well. A rich
+outside point uses at most sixteen sampled labels, and
+an unsampled core point uses at most thirty-four.
+Substituting the formulas into the remaining incidence
+conditions gives polynomial equations in the sampled
+coordinates of degree at most 102, since each
+collinearity determinant has three vector arguments.
+The nonzero minors needed for distinctness and the
+nonzero affine-chart coordinates give open conditions.
+Thus each fixed retained pattern has a bounded-degree
+presentation with only the sampled coordinates as
+parameters. This describes the coordinates after a
+pattern is fixed. The number of possible patterns and
+the existence of realizations of these polynomial systems
+remain separate issues.
+
 ### A matching of witnessing secants retains a constant fraction
 
 After discarding the O(b³) lines with repeated core labels,
