@@ -496,4 +496,93 @@ theorem exists_central_prime_layer {G : Type*} [Group G] [Finite G] [Nontrivial 
   exact ⟨Subgroup.zpowers g, Subgroup.zpowers_le.mpr z.property,
     (Nat.card_zpowers g).trans hg⟩
 
+
+/-- An index-\(p^n\) subgroup needs at most \(n\) additional generators. -/
+theorem exists_relative_generators {G : Type*} [Group G] [Finite G]
+    {p n : ℕ} (hp : p.Prime) (B : Subgroup G) (hi : B.index = p ^ n) :
+    ∃ S : Finset G, S.card ≤ n ∧ B ⊔ Subgroup.closure (S : Set G) = ⊤ := by
+  classical
+  induction n using Nat.strong_induction_on generalizing B with
+  | h n ih =>
+    by_cases hB : B = ⊤
+    · exact ⟨∅, by simp, by simp [hB]⟩
+    have hex : ∃ g : G, g ∉ B := by
+      by_contra! h
+      exact hB (top_unique fun g _ => h g)
+    obtain ⟨g, hg⟩ := hex
+    let L := B ⊔ Subgroup.closure ({g} : Set G)
+    have hBL : B < L := by
+      refine lt_of_le_of_ne le_sup_left ?_
+      intro he
+      have hm : g ∈ L := (show Subgroup.closure ({g} : Set G) ≤ L from le_sup_right)
+        (Subgroup.subset_closure (Set.mem_singleton g))
+      exact hg ((congrArg (fun K : Subgroup G => g ∈ K) he).mpr hm)
+    have hdiv := Subgroup.index_dvd_of_le hBL.le
+    rw [hi] at hdiv
+    obtain ⟨k, hkn, hk⟩ := (Nat.dvd_prime_pow hp).mp hdiv
+    have hlt : k < n := by
+      have h := Subgroup.index_strictAnti hBL
+      rw [hk, hi] at h
+      exact lt_of_not_ge (fun hge => (not_lt_of_ge (Nat.pow_le_pow_right hp.pos hge)) h)
+    obtain ⟨S, hSc, hS⟩ := ih k hlt L hk
+    refine ⟨insert g S, (Finset.card_insert_le g S).trans (by omega), ?_⟩
+    rw [Finset.coe_insert, Set.insert_eq, Subgroup.closure_union, ← sup_assoc]
+    exact hS
+
+/-- Homomorphisms trivial on an index-\(p^n\) subgroup number at most \(|A|^n\). -/
+theorem relative_hom_card_bound {G A : Type*} [Group G] [Group A] [Finite G] [Finite A]
+    {p n : ℕ} (hp : p.Prime) (B : Subgroup G) (hi : B.index = p ^ n) :
+    Nat.card {f : G →* A // ∀ g ∈ B, f g = 1} ≤ Nat.card A ^ n := by
+  classical
+  obtain ⟨S, hSc, hS⟩ := exists_relative_generators hp B hi
+  let f (φ : {f : G →* A // ∀ g ∈ B, f g = 1}) (s : S) := φ.val s.val
+  have hf : Function.Injective f := by
+    intro φ ψ he
+    apply Subtype.ext
+    have hB : B ≤ φ.val.eqLocus ψ.val := by
+      intro g hg
+      exact (φ.property g hg).trans (ψ.property g hg).symm
+    have hcl : Subgroup.closure (S : Set G) ≤ φ.val.eqLocus ψ.val := by
+      rw [Subgroup.closure_le]
+      intro s hs
+      exact congrFun he (⟨s, hs⟩ : S)
+    apply MonoidHom.eq_of_eqOn_top
+    show (⊤ : Subgroup G) ≤ φ.val.eqLocus ψ.val
+    rw [← hS]
+    exact sup_le hB hcl
+  have he := Nat.card_le_card_of_injective f hf
+  let : Fintype A := Fintype.ofFinite _
+  have hcard : Nat.card (S → A) = Nat.card A ^ S.card := by
+    simp [Nat.card_eq_fintype_card]
+  rw [hcard] at he
+  exact he.trans (Nat.pow_le_pow_right Nat.card_pos hSc)
+
+
+/-- In a split central layer, a subgroup bijective over the quotient is the graph
+of a homomorphism, and containing the bottom makes the homomorphism relative. -/
+theorem split_complement_card_bound {G A : Type*} [Group G] [Group A] [Finite G] [Finite A]
+    {p n : ℕ} (hp : p.Prime) (B : Subgroup G) (hi : B.index = p ^ n) :
+    Nat.card {K : Subgroup (G × A) //
+      Function.Bijective (Prod.fst ∘ K.subtype) ∧ ∀ g ∈ B, (g, 1) ∈ K} ≤
+      Nat.card A ^ n := by
+  classical
+  let Source := {K : Subgroup (G × A) //
+    Function.Bijective (Prod.fst ∘ K.subtype) ∧ ∀ g ∈ B, (g, 1) ∈ K}
+  have graph (K : Source) : ∃ f : G →* A, K.val = f.graph :=
+    Subgroup.exists_eq_graph K.property.1
+  let φ (K : Source) := (graph K).choose
+  have hφ (K : Source) : K.val = (φ K).graph := (graph K).choose_spec
+  let f (K : Source) : {f : G →* A // ∀ g ∈ B, f g = 1} :=
+    ⟨φ K, fun g hg => by
+      have hm := K.property.2 g hg
+      rw [hφ K] at hm
+      exact MonoidHom.mem_graph.mp hm⟩
+  have hf : Function.Injective f := by
+    intro K L he
+    have hm : φ K = φ L := congrArg Subtype.val he
+    exact Subtype.ext ((hφ K).trans ((congrArg MonoidHom.graph hm).trans (hφ L).symm))
+  let : Finite (G →* A) := Finite.of_injective (fun φ : G →* A => (φ : G → A))
+    DFunLike.coe_injective
+  exact (Nat.card_le_card_of_injective f hf).trans (relative_hom_card_bound hp B hi)
+
 end LeftToSolve.MO242299

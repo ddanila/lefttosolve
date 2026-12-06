@@ -14482,3 +14482,5 @@ The same Lean file now proves that the restriction preserves every relative inde
 At prime-square index, Lean now verifies the disjoint nonbase-coset bound of at most p+1 strict intermediate subgroups. The comparison group is the additive plane over ZMod p. Its p+1 lines and its two endpoints give the required subgroup count.
 
 The Lean file also checks the quotient relative-index formula, the prime-kernel rank split, the existence of a central order-p subgroup in a nontrivial finite p-group, and transfer through a quotient whose kernel lies inside the bottom. These supply the quotient side of the prime-power induction. The bound on fibers avoiding the central layer remains to be formalized.
+
+Lean now also checks the complementary counting bound in a split central layer. An index-p^n subgroup needs at most n relative generators, so there are at most |A|^n homomorphisms into a finite group A trivial on the bottom. Subgroups of the direct product projecting bijectively and containing the bottom give distinct such graph homomorphisms. The remaining step is to transport an arbitrary nonempty central quotient fiber into this direct-product model.
