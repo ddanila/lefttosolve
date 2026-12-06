@@ -1110,6 +1110,11 @@ at least k. The prime detected by the character at 101 is at least
 The separate prime-power bound still applies when the cofactor is a
 single prime power.
 
+If the cofactor has an even number of prime factors counted with
+multiplicity, Lean proves that one is at least 10067. All primes in
+[10007, 10067) have negative Euler character modulo 101, and the
+cofactor must have an odd number of negative factors.
+
 When m is prime and exceeds 6263, the fixed-cofactor test also
 requires m to divide the numerator of B_6260. The independent
 [numerical sieve](problems/a284760/screen_6263_power_cofactors.py)
