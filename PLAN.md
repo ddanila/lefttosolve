@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether groups acting cubically can have derived length beyond three. The six-word functional proves that the second derived word survives even in the unit group of a cube-zero algebra, so the constrained UT5 collapse is not universal.
+- Offline action: For MO 428515, compare ordinary cubic group displacements with the full cube-zero identity on their algebra span. The commutator ideal of a cube-zero algebra has cube zero, giving the sharp derived-length bound three for its adjoint group.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
