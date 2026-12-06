@@ -1820,6 +1820,42 @@ pattern is fixed. The number of possible patterns and
 the existence of realizations of these polynomial systems
 remain separate issues.
 
+### Independent determining coordinates admit a polynomial-height model
+
+Suppose a retained pattern has a realization in which
+the affine coordinates of its determining sample are
+algebraically independent over the rationals. Substitute
+the bounded-degree homogeneous reconstruction formulas
+with sampled vectors in the chart (x,y,1). Every
+collinearity that holds in this realization is then a
+polynomial identity in the sample coordinates.
+
+For each triple that is noncollinear, keep its nonzero
+determinant as a polynomial to avoid. Also avoid zero
+final chart coordinates and the numerators of the
+differences of the two affine projections for each pair.
+There are O(b⁶) such polynomials, since the total
+number of points is O(b²), and each has degree at
+most 102. Their product is nonzero and has degree
+O(b⁶). A nonzero polynomial of total degree D cannot
+vanish on a product grid with more than D choices for
+each variable, by induction using the univariate root
+bound. Thus all sample coordinates can be chosen as
+integers of size O(b⁶) while keeping the full triple
+incidence pattern and distinct projections.
+
+The resulting homogeneous vectors have integer entries
+of size O(b²⁰⁴), since each cross-product formula has
+degree at most thirty-four and uniformly bounded
+coefficients. The construction preserves distinct
+points, the no-five-collinear condition, the chosen
+witnesses and core-disjointness of the retained lines.
+The signs of the determinants, and hence convex-hull
+membership and betweenness, can change. Also, a
+retained pattern with algebraic relations among all
+possible determining samples need not satisfy the
+independence hypothesis used in this construction.
+
 ### A matching of witnessing secants retains a constant fraction
 
 After discarding the O(b³) lines with repeated core labels,
