@@ -14692,6 +14692,42 @@ the preceding argument on each $Bt$. As
 before the common defect target is
 $(I+J^2)\gamma_{d+1}(B)+[\gamma_{d+1}(B),P]$.
 
+### Homocyclic factors bound the split norm on mixed exponents
+
+Let $A$ be abelian and suppose the $P$-action on it
+is elementary abelian with every displacement having
+image in $2A$. Keep the quartic passing fraction
+above $3/4$, and assume the shifted quotient modulo
+$A$ satisfies the quartic law. The latter holds
+automatically if $P/A$ is abelian, by the majority
+argument on the quotient.
+
+Let $a_1<\cdots<a_d$ be the distinct cyclic exponents
+of $A$, with $a_0=0$. Each section
+$2^{a_{i-1}}A/2^{a_i}A$ is homocyclic, and the
+displacement image condition passes to it. On a
+homocyclic section that condition gives divisibility
+by two in the endomorphism ring. The full norm
+vanishing theorem for elementary abelian actions
+therefore applies to each of these sections. It
+uses the original passing density, since each
+passing element also passes in the induced section.
+
+For any $s\in Pj$, its norm $N=N(R_s)$ consequently
+sends each power subgroup in this filtration into
+the next, giving $N^d=0$. Also $R_s^4=I$ on $A$,
+because $s^4\in A$ and $A$ is abelian. Hence
+$N^2=4N$, and the norm image is killed by
+$4^{d-1}$. In the split model where $j$ preserves
+the complement and the shifted complement
+satisfies the quartic law, $s^4$ is a norm
+value, so $s^{4^d}=1$ throughout the coset.
+For a nonsplit extension, $s^4\in A$ is fixed
+by $R_s$. The relation $N(s^4)=4s^4$ in
+additive notation therefore gives $s^{4^{d+1}}=1$.
+Both bounds are independent of the gaps between
+the cyclic exponents.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
