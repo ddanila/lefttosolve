@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 221181, examine the Nakano proof in CANDIDATES.md when the coordinate exponents converge to 2 through distinct values. Split the directional moments into the span of their quadratic terms and the complementary directions, and test whether the first exponent derivative supplies enough independent directions with positive weights.
+- Offline action: For MO 221181, test whether the full-rank directional moment representation in CANDIDATES.md is stable under uniform perturbations of the entire finite-dimensional norm, beyond the Nakano form. In particular consider an approximately isometric copy of a finite ℓ_p space and a fixed-point argument on the positive coordinate weights.
 - Offline inputs: `CANDIDATES.md`
