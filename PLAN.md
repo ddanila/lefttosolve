@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, check whether four constant cubics in the matrix quotient can double-cover its abelianization. Use the fixed-line formula to classify which choices of the isolated target points are compatible across the other two lines.
+- Offline action: For MO 428515, use the four explicit matrix-quotient cubics as a test case on central extensions. At each point covered exactly twice, determine whether the two lifted equations can cover the central fiber without either lifted equation being constant there.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

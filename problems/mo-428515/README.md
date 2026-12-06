@@ -2899,3 +2899,38 @@ only three tests. This excludes the three-constant
 case as well. For covers of at most four cubics,
 only the case where all four projections are
 constant true can avoid the identity in this quotient.
+
+## Four constant cubics can cover the matrix quotient twice
+
+The residual four-constant case really can defeat the
+unique-fiber argument. In the fixed-line formula,
+write f(l) = rl, since d belongs to N. Every r is
+available by setting d = C^(-r). Choose
+a = A^p B^q, c = a^(-1)d, and the target
+t^(2p²q+rp). The entire favored line l = p passes
+the test. For l ≠ p the unique passing point is
+
+    m = q + r/(l-p).
+
+Indeed subtracting the target from the fixed-line
+formula factors the difference as
+(l-p)(q(l-p) + r - (l-p)m) over F3.
+The two isolated points can therefore be specified
+independently by solving for q and r.
+
+For an explicit double cover take (p,q,r) equal
+to (0,0,0), (1,1,0), (2,2,0), and (0,0,1).
+Each of the first three tests covers the whole
+line l = p and the points m = p on the other
+two lines. On each line l, they cover every point,
+with only the point m = l covered just once.
+The fourth test covers the whole line l = 0 and
+the points m = l on the other two lines because
+1/l = l in F3 for l ≠ 0. Each point now passes
+at least twice, with (0,0) passing three times and
+all other points passing twice. All four equations
+have constant true class-two projections and proper
+solution sets in the matrix quotient. The example
+shows exactly where this quotient's unique-fiber
+argument stops. A lift to a group without a positive
+identity would require additional work.
