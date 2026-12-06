@@ -9188,3 +9188,45 @@ arbitrarily deep quotients of one fixed lift is
 enough for full splitting and bounded descent
 on all its quotients. The argument supplies no
 uniform depth threshold across varying lifts.
+
+### A uniform shallow threshold for exact uniform lifts
+
+The lift dichotomy has a rank-independent finite
+threshold in the near-full regime. Let θ have order
+dividing four on uniform U as above. If the quartic
+norm fibre exceeds 3/4 at any level U/U^(2^n)
+with n≥3, then the norm is already identically
+one on U. In particular every quotient of U has
+derived length at most four.
+
+To prove this, project the fibre to U/U⁸. That
+quotient has class at most two by the powerful
+commutator bounds. The projected norm is a product
+of homomorphisms on the quotient, so the class-two
+density gap makes it identically one. If the fixed
+space in ℚ₂⊗L were nonzero, its intersection
+with L would contain a primitive vector X:
+divide a fixed integral vector by its largest
+power of two in L, preserving fixedness because
+L is torsion-free. The norm on exp(X) is exp(4X),
+nontrivial modulo U⁸ since 4X∉8L. This is a
+contradiction. The fixed-free implication proved
+above now gives the exact norm throughout U.
+
+The same argument works for a lift whose action
+has order dividing 2^r, with the corresponding
+2^r-term norm. At level r+1 a primitive fixed
+vector has nontrivial norm, and U/U^(2^(r+1))
+has class at most c=⌈(r+1)/2⌉, since
+γ_(c+1)(U) lies in U^(4^c). Thus density above
+1−2^(−c) at any level at least r+1 forces the
+fixed space to be zero. The same inverse-function
+and analytic continuation argument gives the
+full norm on U. For the quartic case the depth
+three is necessary: the trivial action on
+ℤ₂ has full fourth-power fibre modulo four.
+
+This verifies a uniform shallow threshold for
+power quotients with the order-bounded action
+lift. Supplying such a lift for arbitrary
+finite powerful groups remains a separate issue.
