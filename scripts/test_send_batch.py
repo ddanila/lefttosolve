@@ -1,5 +1,7 @@
 """No-network tests of the batch chooser."""
+from pathlib import Path
 from subprocess import CompletedProcess
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -36,8 +38,9 @@ class Rows(unittest.TestCase):
 
 class Choosing(unittest.TestCase):
     def choose(self, rows, tree=(), statements=('statements/mo-1.lean',), sent=()):
-        take, left = send_batch.choose(rows, dict.fromkeys(tree, 'x'), set(statements), set(sent), read=lambda path: PROOF)
-        return sorted(take), dict(left)
+        candidates, left = send_batch.screen_local(rows, set(sent), lambda path: PROOF)
+        take, upstream_left = send_batch.choose_upstream(candidates, set(tree) | set(statements))
+        return sorted(take), dict(left + upstream_left)
 
     def test_a_free_checked_unrivalled_file_goes_in(self):
         self.assertEqual(self.choose([row('proofs/mo-1.lean')]), (['proofs/mo-1.lean'], {}))
@@ -102,6 +105,28 @@ class Recovery(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, 'retry-after: 120'):
                 send_batch.open_batch(pending)
         self.assertEqual(api.call_count, 2)
+
+    def test_local_rejections_skip_all_network_reads(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root/'PLAN.md').write_text('')
+            with patch.object(send_batch, 'ROOT', root), patch.object(
+                send_batch, 'PENDING', root/'pending.json'
+            ), patch.object(send_batch, 'RECORD', root/'BATCHED.md'), patch.object(
+                send_batch, 'screen_local', return_value=({}, [('proofs/a.lean', 'earlier rival')])
+            ), patch.object(send_batch.sys, 'argv', ['send_batch.py']), patch.object(send_batch, 'api') as api:
+                send_batch.main()
+        api.assert_not_called()
+
+    def test_pinned_local_tree_avoids_github_folder_read(self):
+        revision = 'a' * 40
+        requested = {'proofs/a.lean', 'proofs/b.lean'}
+        with patch.object(on_main, 'snapshot_tree', return_value={'proofs/a.lean': 'blob'}) as tree:
+            with patch.object(send_batch, 'api') as api:
+                self.assertEqual(send_batch.paths_on_main(revision, 'proofs', requested, 'clone'),
+                                 ({'proofs/a.lean'}, set()))
+        api.assert_not_called()
+        tree.assert_called_once_with('clone', revision, ('proofs',))
 
     def test_exact_fallback_preserves_known_paths_if_throttled(self):
         a, b, c = ('proofs/'+name+'.lean' for name in ('a', 'b', 'c'))

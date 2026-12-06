@@ -134,25 +134,38 @@ def already_batched():
     return set(re.findall(r'`((?:proofs|reductions)/[\w.\'-]+\.lean)`', RECORD.read_text(encoding='utf-8'))) if RECORD.is_file() else set()
 
 
-def choose(plan_rows, tree, statements, sent, read=lambda path: (ROOT/path).read_bytes()):
-    """(files to send {path: bytes}, [(path, reason left out)])."""
-    take, left = {}, []
+def screen_local(plan_rows, sent, read):
+    """Exclude paths whose checked bytes, competition or batch history rule them out locally."""
+    candidates, left = {}, []
     for path, receipt, head, rivals in plan_rows:
         try:
             data = read(path)
         except OSError:
             left.append((path, 'the file is not in this checkout'))
             continue
-        need = prerequisite(path)
         if path in sent:
             reason = 'already in an earlier batch'
         elif not re.match(r'none\b', rivals, re.I):
             reason = 'an earlier rival filing is recorded'
         elif not checked(data, head):
             reason = 'the local bytes are not the checked ones recorded in PLAN.md'
-        elif path in tree:
+        else:
+            candidates[path] = data
+            continue
+        left.append((path, reason))
+    return candidates, left
+
+
+def choose_upstream(candidates, present, unknown=()):
+    """Apply the exact prerequisite and proof-path checks to local candidates."""
+    take, left = {}, []
+    for path, data in candidates.items():
+        need = prerequisite(path)
+        if path in unknown or need in unknown:
+            reason = 'exact upstream path or prerequisite could not be verified'
+        elif path in present:
             reason = 'main already has a file at this path (run on_main.py)'
-        elif need not in (statements if need.startswith('statements/') else tree):
+        elif need not in present:
             reason = f'{need} is not on main yet'
         else:
             take[path] = data
@@ -161,8 +174,12 @@ def choose(plan_rows, tree, statements, sent, read=lambda path: (ROOT/path).read
     return take, left
 
 
-def paths_on_main(revision, folder, needed):
+def paths_on_main(revision, folder, needed, git_repo=None):
     """Report exact paths present and paths whose state could not be verified."""
+    if git_repo is not None and re.fullmatch(r'[0-9a-f]{40}', revision):
+        local = on_main.snapshot_tree(git_repo, revision, (folder,))
+        if local is not None:
+            return needed & local.keys(), set()
     data, _ = api(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}', attempts=1, timeout=15)
     if isinstance(data, dict) and not data.get('truncated') and isinstance(data.get('tree'), list):
         names = {f'{folder}/{item["path"]}' for item in data['tree']}
@@ -247,6 +264,8 @@ def main():
     action.add_argument('--reconcile', action='store_true', help='look up the pending batch by exact head without creating a PR')
     parser.add_argument('--agent', default='codex')
     parser.add_argument('--model', default='gpt-6')
+    parser.add_argument('--git-repo', type=Path, default=ROOT.parent/'open-math-agents',
+                        help='local checkout for reads of the verified upstream commit')
     options = parser.parse_args()
 
     pending = None
@@ -268,26 +287,32 @@ def main():
         print('send_batch: no local pending batch')
         return
 
-    user, problem = api('user')
-    if not user:
-        sys.exit(f'send_batch: GitHub identity unavailable ({problem}). Nothing sent')
+    plan_rows = rows((ROOT/'PLAN.md').read_text(encoding='utf-8'))
+    candidates, left = screen_local(plan_rows, already_batched(), lambda path: (ROOT/path).read_bytes())
+    if not candidates and not pending:
+        for path, reason in left:
+            print(f'  LEFT OUT {path}: {reason}')
+        print(f'send_batch: 0 files for the batch, {len(left)} left out by local checks')
+        return
     head, problem = api(f'repos/{UPSTREAM}/git/ref/heads/main')
     if not head:
         sys.exit(f'send_batch: GitHub main unavailable ({problem}). Nothing sent')
-    handle, revision = user['login'], head['object']['sha']
-    plan_rows = rows((ROOT/'PLAN.md').read_text(encoding='utf-8'))
-    needed = {item for path, *_ in plan_rows for item in (path, prerequisite(path))}
+    revision = head['object']['sha']
+    needed = {item for path in candidates for item in (path, prerequisite(path))}
     present, unknown = set(), set()
     for folder in ('proofs', 'reductions', 'statements'):
         paths = {path for path in needed if path.startswith(folder+'/')}
         if paths:
-            found, unresolved = paths_on_main(revision, folder, paths)
+            found, unresolved = paths_on_main(revision, folder, paths, options.git_repo)
             present.update(found)
             unknown.update(unresolved)
-    eligible = [row for row in plan_rows if row[0] not in unknown and prerequisite(row[0]) not in unknown]
-    take, left = choose(eligible, present, present, already_batched())
-    left.extend((path, 'exact upstream path or prerequisite could not be verified')
-                for path, *_ in plan_rows if path in unknown or prerequisite(path) in unknown)
+    take, upstream_left = choose_upstream(candidates, present, unknown)
+    left.extend(upstream_left)
+    if options.send and (pending or take):
+        user, problem = api('user')
+        if not user:
+            sys.exit(f'send_batch: GitHub identity unavailable ({problem}). Nothing sent')
+        handle = user['login']
     if pending:
         if not pending['head'].startswith(handle+':'):
             sys.exit('send_batch: the pending batch belongs to another GitHub account')
