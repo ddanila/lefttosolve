@@ -12195,3 +12195,164 @@ unmarked. This completes the unitary
 squarefree comparison in all fields,
 without requiring a separate binary
 Levi or panel count.
+
+### Squarefree exclusions in exceptional relative rank two
+
+The following observation reduces a rank-two
+calculation to parabolic containment. If
+\(V\) determines its extending Sylow \(U\)
+and all proper overgroups of \(V\) are
+parabolic-contained, every maximal
+parabolic containing \(L\) is one of
+the two standard ones associated with
+\(U\). Their intersection is the Borel.
+If the Borel index is nonsquarefree,
+at most one maximal parabolic contains
+\(L\). It is then the unique maximal
+overgroup of every proper
+\(D=K\cap T\): each such \(D\) contains
+\(L\) and is parabolic-contained.
+Its normalizer gives the lower branch,
+and the overgroups above \(TH\) give
+the other branch, both of cost at
+most \(1/2\).
+
+For \(G_2(q)\), this completes the
+bad-characteristic cases. In even
+\(q\ge4\), the nonparabolic maximal
+subgroups have 2-part at most
+\(2q^3\), including the subfield
+bound \(q_0^6\le q^3\) and the
+exceptional \(J_2\) at \(q=4\).
+This is below \(q^6/2\). In
+characteristic three the
+nonparabolic maximal subgroups
+have 3-part at most \(q^3\):
+the linear, unitary and subfield
+groups give this bound, the
+Ree subgroup has defining part
+\(q^3\) when present, and the
+remaining entries are smaller.
+This is below \(q^6/3\).
+The Borel index has the repeated
+factor \(q+1\), because each
+maximal parabolic has index
+\((q+1)(q^2+q+1)(q^2-q+1)\)
+and its Borel index is \(q+1\).
+When \(q>p\), uniqueness of the
+extending Sylow gives the preceding
+cover. When \(q=p=3\), both
+maximal parabolic indices are
+divisible by four, excluding even
+the deficient bottom subgroup.
+The small simple case
+\(G_2(2)'\cong\operatorname{PSU}_3(3)\)
+was covered before. Together with
+the good-characteristic argument
+this completes the family.
+[Cooperstein's even-characteristic table](https://ndl.ethernet.edu.et/bitstream/123456789/33955/1/125.pdf.pdf#page=409)
+[Kleidman's characteristic-three table](https://ndl.ethernet.edu.et/bitstream/123456789/33955/1/125.pdf.pdf#page=414)
+
+The same cover clears the large
+Ree groups \({}^2F_4(q)\), \(q\ge8\).
+The nonparabolic maximal subgroups
+have defining part at most
+\(2q^4\), from the symplectic
+group and the Suzuki wreath
+product; the proper subfield
+groups have \(q_0^{12}\le q^4\)
+since the field extension degree
+is odd and at least three. This
+is below \(q^{12}/2\).
+The two simple Bruhat parameters
+are \(q\) and \(q^2\), giving
+a unique extending Sylow.
+The Borel index
+\((q^6+1)(q^3+1)(q^2+1)(q+1)\)
+has a repeated factor \(q+1\).
+For the Tits group
+\({}^2F_4(2)'\) itself, neither
+of the two maximal subgroups
+with full defining 2-part has
+squarefree index (their indices
+are 1755 and 2925), and every
+other maximal subgroup has
+index divisible by four.
+Thus no proper subgroup has
+squarefree index there.
+[Malle's list for the large Ree groups](https://www.math.md/files/qrs/v32-n1/v32-n1-%28pp31-39%29.pdf#page=3)
+[ATLAS list for the Tits group](https://brauer.maths.qmul.ac.uk/Atlas/v3/exc/TF42/)
+
+For \({}^3D_4(q)\) the nonparabolic
+maximal subgroups have defining
+part at most \(q^6\), including
+the \(G_2\) group and subfields
+with \(q_0^{12}\le q^6\).
+This is below \(q^{12}/p\).
+The Borel index
+\((q^8+q^4+1)(q^3+1)(q+1)\)
+has a repeated \(q+1\), and the
+simple Bruhat parameters
+are \(q\) and \(q^3\).
+Thus the same cover works
+when \(q>p\), and over a
+prime field whenever \(V\)
+still determines its Sylow.
+
+In the remaining prime-field
+case, an index-\(p\) intersection
+of two Sylows can only have
+Bruhat length one at the
+node with parameter \(q=p\).
+Therefore \(V\) is the
+unipotent radical of the
+rank-one parabolic \(P\) at
+that node, and the Sylows
+extending it all lie in
+\(P=N_T(V)\). Any other
+maximal parabolic \(Q\)
+containing \(V\) shares
+with \(P\) a chamber whose
+Sylow extends \(V\). The
+radical of \(Q\) is not
+contained in \(V\), and the
+projection of \(V\) into
+its Levi is full. For a
+deficient overgroup inside
+\(Q\), its radical intersection
+therefore equals the original
+hyperplane of \(V\). If the
+Levi image leaves its Borel,
+it contains the rank-one
+derived group over
+\(\mathbb F_{q^3}\), so a
+lift of its simple reflection
+must stabilize that
+hyperplane. But the
+reflection takes the
+omitted simple root group
+into a nonsimple positive
+group in the same radical.
+The former is omitted from
+\(V\), and the latter lies
+in \(V=O_p(P)\). This is
+the same radical-hyperplane
+contradiction as in the
+rank-two reflection argument,
+with no assumption on
+the Sylow commutator
+subgroup. Thus such an
+overgroup inside \(Q\)
+lies in the chamber Borel,
+whose index is nonsquarefree.
+In particular \(L\le P\),
+and no other maximal
+parabolic can contain
+\(L\), since its intersection
+with \(P\) would be that
+Borel. All proper
+intersections therefore
+lead to the lower branch
+\(N_G(P)\), completing
+the triality case.
+[Kleidman's triality table](https://ndl.ethernet.edu.et/bitstream/123456789/33955/1/125.pdf.pdf#page=420)
