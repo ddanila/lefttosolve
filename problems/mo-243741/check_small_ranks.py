@@ -2,7 +2,7 @@
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations_with_replacement, permutations, product
-from math import isqrt, prod
+from math import gcd, isqrt, prod
 import argparse
 
 
@@ -199,7 +199,28 @@ def two_term_candidates(terms):
                     yield (x, y, z), (wx, wy, wz)
 
 
-def check_codegree(codegree):
+def quadratic_codegrees_possible(values, terms, total, codegree):
+    """Test the lattice-index condition for the two real quadratic codegrees."""
+    common = gcd(*(weight*value - coefficient
+                   for value, (coefficient, weight) in zip(values, terms)))
+    product, product_remainder = divmod(total*codegree, common**2)
+    trace, trace_remainder = divmod(total*codegree - codegree - 2*total, common**2)
+    if product_remainder or trace_remainder:
+        return False
+    denominator = codegree * (total - 2) - 2*total
+    if denominator <= 0:
+        return False
+    max_factor = 4*common**2 * total // denominator
+    for factor in range(2, max_factor + 1):
+        if isqrt(factor)**2 == factor or factor*product % 4 or factor*trace % 4:
+            continue
+        square = factor*trace**2 - 16*product
+        if square > 0 and isqrt(square)**2 == square:
+            return True
+    return False
+
+
+def check_codegree(codegree, quadratic_filter=False):
     """Exhaust the character orthogonality and dimension constraints at an exact codegree."""
     candidates = set()
     for repeated_value in range(isqrt(codegree) + 1):
@@ -222,18 +243,21 @@ def check_codegree(codegree):
                 if not min(coefficients) < 0 < max(coefficients):
                     continue
                 if 0 in coefficients:
-                    ordered = sorted(terms, key=lambda term: term[0] == 0)
-                    tuples = two_term_candidates(ordered)
+                    orders = [sorted(terms, key=lambda term: term[0] == 0)]
+                    generate = two_term_candidates
                 else:
-                    tuples = (candidate for ordered in set(permutations(terms))
-                              for candidate in three_term_candidates(ordered))
-                for values, weights in tuples:
-                    total = 1 + sum(weight*value**2 for value, weight in zip(values, weights))
-                    if any(total % value for value in values):
-                        continue
-                    dimensions = tuple(sorted(value for value, weight in zip(values, weights)
-                                              for _ in range(weight)))
-                    candidates.add((dimensions, values[weights.index(2)]))
+                    orders = set(permutations(terms))
+                    generate = three_term_candidates
+                for ordered in orders:
+                    for values, weights in generate(ordered):
+                        total = 1 + sum(weight*value**2 for value, weight in zip(values, weights))
+                        if any(total % value for value in values):
+                            continue
+                        if quadratic_filter and not quadratic_codegrees_possible(values, ordered, total, codegree):
+                            continue
+                        dimensions = tuple(sorted(value for value, weight in zip(values, weights)
+                                                  for _ in range(weight)))
+                        candidates.add((dimensions, values[weights.index(2)]))
     for dimensions, repeated in sorted(candidates):
         report_dual_pair(dimensions, repeated)
     print(f'Codegree {codegree}: {len(candidates)} dimension tuples')
@@ -263,14 +287,18 @@ def main():
     codegree.add_argument('--codegree-eight', action='store_const', const=8, dest='codegree')
     codegree.add_argument('--two-term-codegree', type=int, choices=(8, 11, 12), dest='codegree')
     codegree.add_argument('--codegree', type=int)
+    parser.add_argument('--quadratic-filter', action='store_true',
+                        help='require an irrational quadratic pair for the remaining real codegrees')
     args = parser.parse_args()
     if args.codegree is not None:
         if args.maximum_dimension is not None or args.maximum_least_dimension is not None or args.rational_codegrees:
             parser.error('an exact codegree check cannot be combined with a dimension scan')
         if args.codegree < 2:
             parser.error('the codegree must be at least two')
-        check_codegree(args.codegree)
+        check_codegree(args.codegree, args.quadratic_filter)
         return
+    if args.quadratic_filter:
+        parser.error('--quadratic-filter needs an exact codegree')
     if sum((args.maximum_dimension is not None, args.maximum_least_dimension is not None,
             args.rational_codegrees)) != 1:
         parser.error('specify a dimension bound or a codegree check')

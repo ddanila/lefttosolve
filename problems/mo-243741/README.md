@@ -568,3 +568,40 @@ Finally, if F is the larger of F₁,F₂ then
 nondecreasing for F≥2/w, so F₁F₂≤D²/(wD−1).
 Combining this upper bound with I≥1 yields the
 claimed inequality.
+
+## An exact discriminant test for the quadratic pair
+
+In the preceding notation, g² divides q+2D.
+Indeed subtract the real part R₀ of the complex row
+from the dimension row d. Since d and R₀ are
+orthogonal, the squared norm of the difference
+is D+q/2. Twice that squared norm is
+
+    (2a−t)² + 2(b−e)² + 2(c−f)² = q+2D.
+
+Therefore the quantities A=Dq/g² and
+B=(Dq−q−2D)/g² are integers. Put M=δI² in the
+lattice identity, with I the sublattice index.
+The norm and trace of the two irrational codegrees
+are then MA/4 and MB/4, respectively. These are
+integers. Their discriminant is M(MB²−16A)/16.
+Since the difference of the two codegrees is an
+integer multiple of √δ, the positive integer
+MB²−16A must be a perfect square. This follows
+by dividing the discriminant by M/16, since a
+rational square that is integral has an integral
+square root.
+
+The prior inequality gives the explicit bound
+M≤4g²/(q(1−2/D−2/q)). Thus the verifier can test
+every possible nonsquare factor M for a dimension
+and character row without taking numerical square
+roots or enumerating quadratic fields. The
+`--quadratic-filter` flag applies the necessary
+condition before testing fusion coefficients.
+
+The capped run through q=44 left no dimension rows
+after this filter, including at the newly checked
+values 39, 40, 43 and 44. The longer sweep timed
+out while checking 47, so that value remains open.
+The lower bound for a single dual pair is now 47.
