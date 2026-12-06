@@ -20230,3 +20230,49 @@ subgroup. Here the conjugation action on the center
 is trivial. A criterion for the general case needs to
 account for how the ambient group acts on the parts of
 the center missed by commutators and squares.
+
+### Exact linear quartic covers occur on critical centers
+
+Let \(V\) be an elementary abelian 2-group, let
+\(G\le\operatorname{GL}(V)\), and let \(H\lhd G\) be a
+2-subgroup. Use the diagonal action on \(A=V^m\) and form
+\(F=A\rtimes G\) and its normal 2-subgroup \(P=A\rtimes H\).
+Consider the following condition on \(r\) elements \(s_i\) of \(G\):
+for every \(g\in G\), some \(t=s_i g\) satisfies \(t^4=1\) and
+\((t-I)^3=0\) on \(V\). If the condition holds, the lifts \((0,s_i)\)
+give an \(r\)-shift quartic cover of \(F\) for every \(m\).
+
+Conversely, if \(2^m>r\) and \(F\) has such a cover, its shift
+projections \(s_i\) satisfy the condition. For fixed \(g\), a shift
+with projection \(s_i\) either has \(t^4\ne1\) and never passes,
+or has \(t^4=1\) and gives an affine equation on \(A\) whose linear
+part is invertible precomposition of the norm
+\(I+t+t^2+t^3=(t-I)^3\). This follows by expanding the fourth
+power of \((a_i,s_i)(a,g)\). If that norm has positive rank on
+\(V\), it has rank at least \(m\) on \(A\), so the shift passes
+on at most a \(2^{-m}\) fraction of the fibre over \(g\).
+The \(r\) shifts cannot cover that fibre without one zero norm
+and fourth-power-one projection. Thus the exact norm condition
+is forced, even when the shifts have nonzero translation parts.
+
+Choose \(m\) also so that \(2^m>|H|\). Then \(A\) is the
+unique abelian subgroup of \(P\) of largest order. Indeed,
+an abelian subgroup projecting nontrivially to \(H\) meets
+\(A\) inside the fixed space of some nonidentity \(h\) in
+its projection. The action on \(V\) is faithful, so this
+fixed space on \(A\) has index at least \(2^m\).
+The order of the subgroup is then at most
+\(|A|\,2^{-m}|H|<|A|\). The abelian subgroups projecting
+trivially all lie inside \(A\). Hence \(A\) is characteristic
+in \(P\). It is self-centralizing there by faithfulness,
+and the critical-subgroup conditions hold with \(C=A\).
+For this choice its square span and commutator subgroup
+are zero, and the action on the critical center has image
+exactly \(H\).
+
+In particular, any derived-length bound for the critical-center
+action must also bound \(H\) for these exact linear covers.
+Conversely, an unbounded-derived-length family of such \(H\)
+would obstruct that bound via the semidirect products just
+constructed. This gives a test for a proposed bound entirely
+in terms of matrices satisfying the cubic nilpotence condition.
