@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test a twice-covered quotient fiber with a nonabelian kernel. Determine when the two surviving cubics restricted to that coset have enough shared conjugations to apply the two-shift argument or the class-two projection bound.
+- Offline action: For MO 428515, analyze whether the twice-covered-fiber induction can work on an abelian 3-section of unbounded exponent. The missing step is a positive substitution into the kernel of a nonconstant test that has no nontrivial bounded-exponent quotient.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

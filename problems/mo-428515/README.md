@@ -2975,3 +2975,57 @@ the common image to have at most two elements, hence
 K has exponent dividing three. In that case each
 lifted test is constant along every fiber, and at
 least one holds throughout each fiber.
+
+## Twice-covered fibers with residually solvable kernels
+
+Let G/K have exponent dividing e, and suppose at most
+two equations can cover gK. Assume each derived
+section K^(j)/K^(j+1) is an abelian 3-group of
+bounded exponent t_j, with K^(0) = K. If G has
+no global positive identity, then both equations
+hold throughout gK modulo every K^(j).
+
+For the induction, take any coset hK^(j) inside
+gK, and project the two equations to G/K^(j+1).
+Their solution sets on the coset are empty or
+cosets of homomorphism kernels in the abelian
+section. The transversal count above implies
+that one test is true on the whole projected
+coset. If the second test fails at some point,
+choose a lift a of that point. All elements of
+G raised to
+
+    E_j = e · t_0 · t_1 · … · t_j
+
+belong to K^(j+1), by successive powering down
+the sections. Therefore a x^(E_j) always fails
+the second test. No other original equation can
+hold there, since the substituted value stays
+in gK. The first equation must hold on this
+substitution in G itself, a global positive
+identity. This proves that under the no-identity
+assumption both tests hold modulo K^(j+1) on
+every such coset. The same argument works if
+only one equation could cover gK, in which
+case substituting g x^e already suffices.
+
+If the derived series has trivial intersection,
+under the no-identity assumption both equations
+hold throughout gK in G, and g x^e supplies the
+identity after all. More generally, it suffices
+that K admit a separating family of subgroups L
+normal in G for which K/L is a solvable 3-group
+with bounded exponent on each derived section.
+Apply the induction modulo each L, using the
+original equations and the original cover to
+deduce the identity whenever a test fails.
+If no identity has arisen, the two words agree
+with their targets modulo every L and hence in G.
+In particular, a finitely generated residually
+finite 3-group kernel in the sense of separation
+by finite 3-group quotients has such a family:
+intersect all subgroups up to each given finite
+3-power index that are kernels of 3-group
+quotients. There are finitely many at each
+bound, their intersection is characteristic,
+and the resulting quotient is a finite 3-group.
