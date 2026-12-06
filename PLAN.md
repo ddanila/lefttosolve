@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 337981 R2, study collisions between powers of different primes. For n=p^e compute the p-adic valuation of the integer numerator (e+1) sigma_2(n)-sigma_1(n)^2. Compare the resulting reduced denominator with that for q^f, using the divisibility ordering already checked in CANDIDATES.md.
+- Offline action: For MO 337981 R2, extend the prime-power denominator audit to numbers A times a prime power, with the same coprime A on both sides. Derive the linear p-adic congruence using the first two divisor moments of A and isolate when a base prime can disappear from the reduced denominator.
 - Offline inputs: `CANDIDATES.md`
