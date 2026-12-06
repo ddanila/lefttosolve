@@ -700,18 +700,18 @@ that its surviving cube class is empty.
 checks a packed inverse modulo the product of several candidate primes.
 Reducing that identity modulo each prime recovers the corresponding
 Bernoulli coefficient. One coprimality check rules out numerator
-divisibility at every prime in the group. Twenty-five generated certificates checked 1,155 prime cofactors
+divisibility at every prime in the group. Twenty-six generated certificates checked 1,219 prime cofactors
 at degree 6260. [Factor6263Batch.lean](problems/a284760/Factor6263Batch.lean)
 checks that these are all remaining primes in the class before
-63,543,803 and advances the formal multiple-of-6263 cutoff to
-6263·63,543,803 = 397,974,838,189. The larger certificates used separate data and
+67,144,453 and advances the formal multiple-of-6263 cutoff to
+6263·67,144,453 = 420,525,709,139. The larger certificates used separate data and
 replay modules, with every source below 512 KiB. The twenty-four-prime
 batch's whole product check exceeded the memory cap. All thirteen
 product windows of up to 512 digits passed separately and combined.
 The three forty-eight-prime batches also split their input checks into
 windows of up to 1024 digits and used divisor witnesses for their
-405-, 342- and 405-index cofactor intervals. The thirteen sixty-four-prime
-batches checked 504-, 557-, 495-, 568-, 530-, 514-, 485-, 577-, 519-, 633-, 591-, 534- and 573-index intervals with the same window sizes
+405-, 342- and 405-index cofactor intervals. The fourteen sixty-four-prime
+batches checked 504-, 557-, 495-, 568-, 530-, 514-, 485-, 577-, 519-, 633-, 591-, 534-, 573- and 575-index intervals with the same window sizes
 and a verified cached product. Reproduce the certificates with
 `generate_batch_bernoulli_certificate.py 6260 OUTPUT/MODULE.lean PRIME ...`,
 using the prime lists and options in the import comments. When the
@@ -724,7 +724,7 @@ windows up to B², where an odd composite quartic zero divisible
 by 6263 must still have a prime cofactor. Lean replayed the latest
 window with B = 9203, giving a cofactor cutoff of 84,695,209.
 The three-prime product bound raises the applicable cutoff to
-206,179,581. The latest checked window ends at 63,543,803 and uses
+206,179,581. The latest checked window ends at 67,144,453 and uses
 the theorem that takes the prime-cofactor conclusion directly.
 
 
