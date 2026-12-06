@@ -29,9 +29,7 @@ A verified live receipt or proof PR recorded in [PLAN.md](PLAN.md) counts as pub
 
 Mark the overall goal complete only with current evidence that every problem on the site is resolved. Keep the goal active while any problem remains unresolved or the overall state still needs verification, subject to the blocked rule below.
 
-A gateway error defers the operation that failed. In the same continuation, take the next independent action from local status. Use the filing row to schedule the next live check and the offline work list to advance the goal.
-
-A cleared filing queue closes a filing milestone. Use site-wide resolution evidence for the overall completion decision. During an outage, leave the affected filings in PLAN.md with their owners and next UTC checks, then take the first runnable offline action in the same continuation.
+A gateway error defers the affected operation. Record its owner and next UTC check in PLAN.md, then run the first available OFFLINE WORK action in the same continuation. A cleared filing queue closes a filing milestone. The overall goal requires site-wide resolution evidence.
 
 Work in series: only one local proof implementation is in progress at a time. Waiting on a merge or a verdict does not count as in progress, so it never blocks picking the next problem.
 

@@ -1072,7 +1072,8 @@ def local_snapshot(at, actions, deferred, work, fallback):
                 watchers=watcher_statuses(at), queue_cooldown=queue_cooldown(),
                 saved_frontier=frontier,
                 site_post_retry_utc=site_post_cooldown(at),
-                site_receipt_retry_utc=site_receipt_cooldown())
+                site_receipt_retry_utc=site_receipt_cooldown(),
+                site_reconciliation_retry_utc=site_reconciliation_cooldown(at))
 
 
 def show_saved_frontier(data):
@@ -1087,6 +1088,8 @@ def show_cooldowns(data, skip_queue=None):
         print(f'PR QUEUE: scan {cooldown}.')
     if data.get('site_receipt_retry_utc'):
         print(f"SITE QUEUE: receipt reads deferred until {data['site_receipt_retry_utc']}.")
+    if data.get('site_reconciliation_retry_utc'):
+        print(f"SITE: reconciliation reads deferred until {data['site_reconciliation_retry_utc']}.")
     if data['site_post_retry_utc']:
         print(f"SITE: POST deferred until {data['site_post_retry_utc']}.")
 
@@ -1213,7 +1216,8 @@ if __name__ == '__main__':
         sys.exit(3 if actions else 2)
 
     result.update(offline_work=work, offline_fallback=fallback, queue_cooldown=queue_cooldown(), site_post_retry_utc=site_post_cooldown(at),
-                site_receipt_retry_utc=site_receipt_cooldown())
+                site_receipt_retry_utc=site_receipt_cooldown(),
+                site_reconciliation_retry_utc=site_reconciliation_cooldown(at))
     if options.json:
         print(json.dumps(result, indent=2))
     else:

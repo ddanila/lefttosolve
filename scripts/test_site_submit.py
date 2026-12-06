@@ -71,6 +71,7 @@ class Post(unittest.TestCase):
         for result in (
             subprocess.CompletedProcess([], 0, 'Bad Gateway\n502'),
             subprocess.CompletedProcess([], 28, '\n000'),
+            subprocess.CompletedProcess([], 7, '\n000'),
             subprocess.CompletedProcess([], 0, 'not json\n200'),
             subprocess.CompletedProcess([], 0, '{"ok": true}\n200'),
             subprocess.TimeoutExpired('curl', 130),
@@ -86,6 +87,22 @@ class Post(unittest.TestCase):
                 self.assertTrue(detail)
                 curl.assert_called_once()
                 pause.assert_called_once()
+
+    def test_post_timeout_preserves_received_retry_headers(self):
+        def timeout(*args, **kwargs):
+            Path(args[args.index('--dump-header') + 1]).write_text(
+                'HTTP/2 502\nRetry-After: 600\nX-Request-ID: partial-response\n\n')
+            raise subprocess.TimeoutExpired('curl', 32)
+
+        with tempfile.TemporaryDirectory() as folder, patch('site_submit.PENDING', Path(folder)), \
+                patch('site_submit.curl', side_effect=timeout) as curl:
+            answer, detail = site_submit.post(Path(folder)/'body.json')
+            self.assertIsNone(answer)
+            self.assertIn('x-request-id: partial-response', detail)
+            self.assertIn('curl exit 28', detail)
+            self.assertIsNotNone(site_submit.site_post_cooldown(
+                dt.datetime.now(dt.timezone.utc) + dt.timedelta(seconds=590)))
+            curl.assert_called_once()
 
     def test_site_gateway_cooldown_defers_new_paths_and_preserves_uncertain_attempt(self):
         path = 'proofs/mo-1.lean'
@@ -381,6 +398,17 @@ class VerifyAttempt(unittest.TestCase):
             output = ' '.join(call.args[0] for call in report.call_args_list)
             self.assertIn('x-request-id: read123', output)
             self.assertNotIn('private', output)
+            curl.assert_called_once()
+
+    def test_connection_failure_defers_reconciliation_only(self):
+        failure = subprocess.CompletedProcess([], 7, '\n000')
+        with tempfile.TemporaryDirectory() as folder, patch('site_submit.PENDING', Path(folder)), \
+                patch('site_submit.curl', return_value=failure) as curl, patch('builtins.print'):
+            self.assertIsNone(site_submit.reconciliation_json('https://lefttosolve.com/api/receipt/42'))
+            self.assertIsNone(site_submit.reconciliation_json('https://lefttosolve.com/api/receipt/42'))
+            now = dt.datetime.now(dt.timezone.utc)
+            self.assertIsNotNone(site_submit.site_reconciliation_cooldown(now))
+            self.assertIsNone(site_submit.site_post_cooldown(now))
             curl.assert_called_once()
 
     def test_valid_receipt_hint_honors_retry_before_followup_verification(self):

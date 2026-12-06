@@ -134,9 +134,12 @@ def post(request):
     """Return a usable response or the reason the write needs reconciliation."""
     headers = request.with_name('headers')
     try:
-        result = curl('--connect-timeout', '5', '--max-time', '30', '--dump-header', str(headers),
-                      '--write-out', '\n%{http_code}', '--header', 'Content-Type: application/json',
-                      '--data-binary', f'@{request}', f'{SITE}/api/submit', timeout=32)
+        try:
+            result = curl('--connect-timeout', '5', '--max-time', '30', '--dump-header', str(headers),
+                          '--write-out', '\n%{http_code}', '--header', 'Content-Type: application/json',
+                          '--data-binary', f'@{request}', f'{SITE}/api/submit', timeout=32)
+        except subprocess.TimeoutExpired:
+            result = subprocess.CompletedProcess([], 28, '')
         text, _, code = result.stdout.rpartition('\n')
         fields = response_headers(headers)
         detail = f'HTTP {code or "unknown"}, curl exit {result.returncode}'
@@ -146,7 +149,7 @@ def post(request):
         quota_exhausted = fields.get('x-ratelimit-remaining') == '0'
         reset = fields.get('x-ratelimit-reset', '') if quota_exhausted else ''
         if (retry_after or quota_exhausted or code in ('429', '500', '502', '503', '504')
-                or result.returncode == 28):
+                or result.returncode):
             pause_site_posts(300 if code == '429' or quota_exhausted else 120, retry_after, reset)
         if result.returncode == 0 and code == '200':
             try:
@@ -163,9 +166,6 @@ def post(request):
                 return answer, detail
             pause_site_posts(120)
         return None, detail
-    except subprocess.TimeoutExpired as problem:
-        pause_site_posts(120)
-        return None, str(problem)
     except (OSError, ValueError, subprocess.SubprocessError) as problem:
         return None, str(problem)
 
@@ -384,7 +384,7 @@ def reconciliation_json(url, *args):
         retry_after = fields.get('retry-after', '')
         exhausted = fields.get('x-ratelimit-remaining') == '0'
         if (retry_after or exhausted or code in ('429', '500', '502', '503', '504')
-                or result.returncode == 28 or (code == '200' and not isinstance(data, dict))):
+                or result.returncode or (code == '200' and not isinstance(data, dict))):
             reset = fields.get('x-ratelimit-reset', '') if exhausted else ''
             write_cooldown(cooldown, 300 if code == '429' or exhausted else 120, retry_after, reset)
         if not isinstance(data, dict):
