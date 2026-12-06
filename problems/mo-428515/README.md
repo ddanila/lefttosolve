@@ -200,3 +200,67 @@ trivial and x = 1 already serves. In particular, when every orbit
 generates an abelian subgroup, one application suffices with degree
 |Γ| · E. The general question still allows infinite actions and orbit
 subgroups of unbounded derived length.
+
+## Compact completions and maximally almost periodic groups
+
+The residual-finiteness factor in the normal-series argument can be replaced
+by maximal almost periodicity. This means finite-dimensional unitary
+representations separate the elements of the factor B. Form its compact
+completion K by taking the closure of the diagonal embedding into the
+product of the unitary images of all those representations. Automorphisms
+of B act continuously on K by permuting the representation coordinates.
+The normalized cover by products of automorphic images therefore extends
+to a finite closed cover of K.
+
+By Baire, one equation holds on a nonempty open subset. Choose an open
+cylinder inside it, of the form pi_0^(-1)(V), with pi_0 a finite-coordinate
+projection onto a compact Lie quotient K_0 and V contained in a single
+component C of K_0. For any further representation rho, consider the
+combined compact Lie image of K under pi_0, rho, and the compositions
+rho with all the automorphisms in that equation. The equation after
+applying rho is real analytic on this combined image. Every connected
+component lying over C maps onto C, since a surjection of compact Lie
+groups maps the identity component onto the identity component. Each such
+component meets the cylinder in a nonempty open subset, so the analytic
+equation holds on all of it. Varying rho shows that the original equation
+holds on all of pi_0^(-1)(C).
+
+That preimage is a coset of an open finite-index normal subgroup. A
+representative lies in B by density. The substitution by that
+representative times a power into the normal subgroup then gives the
+required positive polynomial on B, exactly as for profinite factors.
+This proves the claim for every compact Hausdorff group as well, using
+[Peter–Weyl separation](https://openmaths.org/courses/representations-of-compact-groups/reader/courses/representations-of-compact-groups/matrix-coefficients-and-the-peter-weyl-theorem.html).
+No finite orbit assumption on the coefficient automorphisms is used.
+
+## Closure under arbitrary direct products
+
+Say a group has the cover property if every finite cover by positive
+equations gives a global positive equation. Arbitrary direct products
+of groups with this property also have it.
+
+Suppose a product is covered by finitely many equations, indexed by I.
+Let B_i be the set of coordinates where equation i fails to be an identity.
+If one could match every i to a distinct coordinate in B_i, choosing one
+violating value at each matched coordinate would violate the whole cover.
+By Hall's theorem there is a nonempty subset J of equations for which
+the union C of their bad coordinates has size less than |J|. Choose J
+with maximum deficiency |J|-|C| among subsets with finite bad union.
+For any subset of the other equations, their bad coordinates outside C
+are at least as numerous as that subset, by maximality of the deficiency.
+Hall therefore matches all other equations to distinct bad coordinates
+outside C. Fix values there that violate those equations.
+
+The cover now restricts to the finite subproduct on C using only the
+equations indexed by J. All those equations are identities on the
+complementary subproduct. Each individual factor in C has a finite cover
+by projection, and therefore has a global positive equation by assumption.
+The finite subproduct on C has a global positive equation by composition:
+lift an equation on one factor to map into the kernel of that projection,
+and apply the polynomial for the remaining factors. The complementary
+subproduct has a global equation from any member of J. Composing once
+more gives a global equation on the full product. This argument uses
+the ability to project the coefficients to each direct factor. It
+does not establish closure under arbitrary extensions when the kernel
+only has the ordinary cover property and the restricted coefficients
+act by outside automorphisms.
