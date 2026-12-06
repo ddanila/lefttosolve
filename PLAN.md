@@ -372,7 +372,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test the pairings involving E0″ in the universal descendant T ⋊ E0. This single group suffices for affine lifts of every cubic two-block extension of the order-8192 base.
+- Offline action: For MO 428515, use the cubic affine identity on lifts of the universal nonsplit group E0 to test the remaining rank-15 internal pairing on E0″. The mixed pairing with the split module vanishes, so no additional module copies are needed.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
