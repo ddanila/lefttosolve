@@ -12170,13 +12170,11 @@ B(1+4D)=(1+4E)B, one has
 
 exactly. Apply this to the map from V⊗W induced
 by b, with tensor action T_V⊗T_W and output
-action T_C. The two tensor factors T_V⊗1 and
-1⊗T_W commute, so their logarithms add. This
-last identity follows from the formal
-two-variable logarithm identity after
-substitution of the commuting displacements,
-each divisible by four; all the substituted
-series are integral and converge. Therefore
+action T_C. For the two tensor factors T_V⊗1 and
+1⊗T_W the divided displacements D_V⊗1 and
+1⊗D_W commute exactly, so their logarithms
+add by the formal two-variable identity. All
+the substituted series are integral and converge. Therefore
 the pairing derivation identity holds at the
 full finite exponent without loss. In a split
 grading, projection on homogeneous inputs
@@ -12202,3 +12200,72 @@ as arbitrary scalar interpolation data.
 The full equivariance calculation avoids
 that loss by using an intertwining identity
 on all inputs.
+
+
+### Abelian outer actions give a uniform mixed exponent of eight
+
+Suppose the outer action images commute on each
+of V,W,C. They may arise from an abelian outer group
+or from an action factoring through its abelianization.
+Assume the quartic norm is full on the outer group,
+the coefficient modules have split gradings and full
+additive norms, and each outer displacement is
+divisible by four in its endomorphism ring. The mixed
+pairing images of projected displacement spans then
+have exponent at most eight, without freeness or a
+common order assumption on the modules.
+
+There is a small torsion distinction in using the
+logarithm of a product here. Write T=1+4D and
+U=1+4E. If T and U commute then 16[D,E]=0, but
+D and E need not commute. Expand the intrinsic
+logarithm of TU using the divided displacement
+D+E+4DE. Its difference from log T+log U has
+quadratic part 8[D,E]. Every word of total degree
+j≥3 in D,E has coefficient divisible by sixteen:
+it comes from degree j in 4D,4E with denominator
+an integer at most j. Those words can be freely
+reordered because 16[D,E]=0. Their coefficients
+then cancel by the commutative formal logarithm
+identity. It follows that
+
+    2 log(TU) = 2 log T + 2 log U.
+
+For each outer element, apply this identity to
+the four coefficient conjugates of its action.
+Their product is the identity by the full quartic
+hypothesis. The sum of their logarithms is four
+times the grade-zero component of the original
+logarithm. Thus eight kills the grade-zero action
+of every such logarithm.
+
+The undivided logarithms of two commuting action
+matrices commute exactly. In the expansion of
+their commutator, the product of the coefficients
+of each term contains sixteen, while
+16[D^j,E^k]=0 follows by telescoping. This applies
+also when one action is replaced by any coefficient
+conjugate. Project the four commutator identities
+onto total grade zero and sum with the inverse
+phase for a fixed degree h of the first logarithm.
+This isolates four times its commutator with the
+degree −h component of the second logarithm.
+Hence four kills every needed opposite-grade
+commutator.
+
+For the pairing, the homogeneous derivation laws
+are exact by logarithmic equivariance. The graded
+mixed-channel calculation only uses the degree-zero
+actions, degree-zero inputs and outputs, and the
+opposite-grade commutator. All are killed by eight,
+so the same calculation kills the mixed pairings
+of projected logarithmic displacement spans by
+eight. Finally log T = (T−1)E_T where
+
+    E_T = Σ_(j≥1) (−1)^(j−1) (4^(j−1)/j) D^(j−1).
+
+The j=1 term is the identity and all later terms
+are divisible by two. Thus E_T is invertible on a
+finite 2-primary module, and the actual displacement
+has the same image as its logarithm. This proves
+the uniform bound for the actual outer actions.
