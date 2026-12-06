@@ -10739,3 +10739,36 @@ fourth power one and acts on N by an additive operator
 T with I+T+T²+T³=0. The remaining obstruction at step
 seven therefore has bounded exponent, bounded
 conjugation depth, and a full additive quartic action.
+
+### A bounded-exponent, class-nine reduction for the seventh step
+
+Let P have finite integral BCH coordinates as above and
+shifted quartic density above 7/8. Set K=A[2^301] and let S
+be the BCH subgroup on 2^30 K. Both are characteristic as
+group subgroups: K is the set of elements killed by
+the 2^301-th power map, and S is its 2^30-th power subgroup.
+The mixed-order estimate and simultaneous group/Lie
+commutator estimate give
+
+    log(P^[4]) ⊆ 2^30 A^(4) ⊆ 2^30 K = log(S).
+
+Therefore P^[7]⊆S^[3]. By density averaging over S-cosets,
+there is a coset of S with passing density above 7/8.
+Using a passing representative makes its coefficient act
+on S with order dividing four and preserves that density.
+
+This section S has exponent dividing 2^271 and nilpotency
+class at most nine. In fact its lower central term γ_k lies
+in the BCH subgroup on 2^(32k−2)K. For k=1 this is the
+definition of S, and each commutation with S adds 32 to
+the depth by the integral mixed-commutator calculation.
+At k=10 the resulting depth is 318, beyond the exponent
+of K. Moreover S^[3] lies in γ₈(S), so it is abelian and
+lies in the second upper-central term of S.
+
+A sufficient next result for the uniform seven-step bound
+is therefore the vanishing of the third derived subgroup
+under the near-full quartic hypothesis on these class-nine
+sections of exponent at most 2^271. A general bound on
+the exponent or class of P is unnecessary for that
+reduction.
