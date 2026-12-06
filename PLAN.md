@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, look for a cubic diagonal base with a noncyclic final term that is not a direct product of cyclic-final-term bases. Those products cannot produce the cross-factor commutator pairing in an affine cubic lift.
+- Offline action: For MO 428515, test nonsplit affine extensions of the four-generator cubic base from the squarefree algebra. It is directly indecomposable and has a two-dimensional second derived subgroup detected by ordered-adjacency functionals.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
