@@ -16037,3 +16037,80 @@ example $j$ is a passing representative
 in that class. Thus the split example
 cannot retain its partial defect by
 taking a single orbit subgroup.
+
+### The adjacent trace is a commutator of opposite differences
+
+Continue with cyclic coinvariants on the actual
+abelianization and recenter at the exceptional
+class. Let $u_i=\theta^i(u)$ with
+$u_0u_1u_2u_3=1$, and put
+$c=[u_0,u_1]$, $d=[u_1,u_2]$, and
+$e=[u_0,u_2]$, with commutators written
+$[x,y]=xyx^{-1}y^{-1}$. On the abelian
+commutator subgroup put $r=R_{u_0}$,
+$s=R_{u_1}$, $t=R_{u_2}$ and
+$w=R_{u_3}=(rst)^{-1}$. Exact commutator
+collection gives
+
+$$
+Jc=d,\qquad Jd=w(e+rd),\qquad Je=w(c-rsd),\qquad
+J^3c=rw(c+se).
+$$
+
+For example $[x,yz]=[x,y]+R_y[x,z]$
+and $[x,y^{-1}]=-R_y^{-1}[x,y]$
+give the middle two identities after
+substituting $u_3=(u_0u_1u_2)^{-1}$.
+Applying $J$ to $Jd$ gives the last
+identity, with the two terms in $d$
+cancelling. Thus the exceptional trace
+on the additive generator $c$ is
+
+$$
+N(c)=(1+rw)(c+d)+w(1+rs)e.
+$$
+
+There is also a group-theoretic expression
+for this trace. Set $x=u_0u_2^{-1}$ and
+$g=u_0u_1$. Then $\theta^2(x)=x^{-1}$,
+so $(xj)^4=[x,\theta(x)]$. On the other
+hand $z=g\theta(g)^{-1}=a x$, where
+
+$$
+a=R_{u_0}[u_1,u_2^{-1}]=-rt^{-1}d.
+$$
+
+Since $zj$ is conjugate to $j$ it has
+fourth power one, and its norm is
+$N_x=R_g N R_g^{-1}$. Here $z$ and $x$
+give the same norm on the abelian layer.
+Both $N$ and $N_x$ annihilate $4A$,
+so precomposing either by an action of
+$P$ leaves it unchanged. The fibre
+formula gives
+
+$$
+[x,\theta(x)]=(xj)^4=-N_x(a)
+  =R_g N(d)=R_g N(c).
+$$
+
+Consequently a putative counterexample
+with cyclic coinvariants on the actual
+abelianization is detected by the single
+commutator $[u_0u_2^{-1},u_1u_3^{-1}]$.
+This commutator has order at most two,
+and its two inputs are both inverted
+by $\theta^2$.
+
+The subgroup $L=\langle x,\theta(x)\rangle$
+has class at most three and its commutator
+subgroup has order at most four. Indeed on
+the earlier action algebra of $W$, with
+$Y^2=0$ and $X^2=XY$, the two actions
+$R_0R_2^{-1}$ and $R_1R_3^{-1}$ both
+equal $I+XY$. The commutator $[x,\theta(x)]$
+belongs to $W$. Its conjugates under $L$
+therefore span at most this element and
+its displacement by $XY$. Both have
+order at most two, and the displacement
+is central in $L$ because $(XY)^2=0$.
