@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test restricted off-diagonal extensions against the cubic block equation. An unrestricted Hom block forces one diagonal action to be trivial and the full acting group to be metabelian.
+- Offline action: For MO 428515, compute maximal restricted block modules for candidate exact cubic actions and test whether a split extension increases derived length. The allowable module is the intersection of the explicit quadratic kernels over all acting elements.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

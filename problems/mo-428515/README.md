@@ -21854,3 +21854,62 @@ exact cubic actions. A construction using a
 proper invariant subspace of the off-diagonal maps
 would need to satisfy the displayed quadratic
 operator equation only on that subspace.
+
+### The maximal restricted block module is explicit
+
+Let \(U,W\) be cubic \(G\)-modules, and let \(X_g,Y_g\)
+denote the two displacements of \(g\). The largest
+space of allowed off-diagonal maps in a split cubic
+block extension is
+\[
+  M=\bigcap_{g\in G}\ker
+    \bigl(f\mapsto X_g^2 f+X_g fY_g+fY_g^2\bigr)
+    \ \subseteq\operatorname{Hom}(W,U).
+\]
+It is invariant under the action
+\(f\mapsto g_U f g_W^{-1}\), since conjugating a
+diagonal pair permutes the equations. Every smaller
+invariant subspace gives a split extension as well.
+To see that the block convention causes no change,
+multiplication on the right of \(f\) by \(g_W\)
+commutes with the equation for that \(g\), so the
+condition for the group element with off-diagonal
+block \(fg_W\) is exactly the one for \(f\).
+
+For a single \(g\), the equations split across pairs
+of its Jordan blocks. On a pair of sizes \(i,j\),
+identify the Hom space with
+\(\mathbb F_2[x,y]/(x^i,y^j)\) so that left and right
+displacements multiply by \(x\) and \(y\).
+The kernel is that of multiplication by
+\(x^2+xy+y^2\). For \(1\le i,j\le3\), its dimensions
+are
+\[
+ \begin{pmatrix}
+  1&2&2\\
+  2&3&4\\
+  2&4&6
+ \end{pmatrix}.
+\]
+For verification, send each basis monomial \(x^a y^b\)
+to the surviving terms with exponent pairs
+\((a+2,b),(a+1,b+1),(a,b+2)\) inside the rectangle.
+For sizes \((1,1),(1,2),(1,3),(2,2),(2,3),(3,3)\)
+the resulting ranks are \(0,0,1,1,2,3\), respectively.
+The full module \(M\) is the intersection of these
+single-element spaces in one common basis.
+
+The induced conjugation action on \(M\) is itself cubic.
+For one \(g\), write \(L(f)=X_gf\) and \(R(f)=fY_g\).
+The operators commute on the Hom space. The
+displacement of conjugation is
+\((L+R)(1+R)^{-1}\). If \(f\in M\), then
+\((L^2+LR+R^2)f=0\). Multiply by \(L\) and use
+\(L^3=0\) to give \((L^2R+LR^2)f=0\).
+Together with \(R^3=0\), this gives
+\((L+R)^3f=0\), proving the claim. The converse
+for an invariant map space fails: for \(U=W\)
+and a nontrivial size-three block, the span of
+the identity map has trivial conjugation action,
+but its identity map fails the block equation
+because the displacement square is nonzero.
