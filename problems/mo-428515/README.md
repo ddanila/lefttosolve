@@ -19788,3 +19788,137 @@ Thus the joint kernel of the two exponent-four actions
 has uniformly bounded derived length under a shifted
 quartic cover, independently of the exponents and
 ranks of \(A\).
+
+### Only the head and the socle of a mixed abelian module remain
+
+Let \(A\) be any finite abelian 2-group and \(G\le\operatorname{Aut}(A)\)
+have a bounded shifted-quartic cover. The joint kernel \(J\)
+of the actions on \(A/2A\) and \(A[2]\) has uniformly
+bounded derived length in terms of the number of shifts.
+
+Indeed, an element acting trivially on \(A/2A\) also fixes
+\(2A/4A\) pointwise, by multiplication by two. Its action
+on \(A/4A\) therefore lies in the abelian subgroup acting
+trivially on the subspace \(2A/4A\) and on its quotient.
+Here the differences from the identity are additive maps
+from that quotient to the subgroup, with pairwise zero
+products. Likewise an element fixing \(A[2]\) pointwise
+acts trivially on \(A[4]/A[2]\), by multiplication by
+two into \(A[2]\). Its action on \(A[4]\) belongs to an
+abelian subgroup for the same reason. Thus \(J\) has an
+abelian quotient by the joint kernel of the two
+exponent-four actions. The finite-ring theorem bounds
+the derived length of the latter kernel.
+
+For a powerful \(P\lhd F\), acting on a deep abelian
+power subgroup \(A=P_k\), the action of \(P\) on
+\(A/2A\) is already trivial by \([P,P_k]\le P_{k+2}\).
+It is therefore enough, to bound \(P/C_P(A)\), to
+bound the derived length of the action on \(A[2]\).
+The natural height filtration on \(A[2]\) is
+\[
+  W_j=A[2]\cap 2^j A.
+\]
+The inner action of \(P\) has
+\((g-I)W_j\subseteq W_{j+2}\): write
+\(w=2^j a\) in \(W_j\) and use \((g-I)a\in4A\).
+With a bounded number of distinct heights this already
+gives a bounded-derived-length action by the
+unitriangular commutator bound. It gives no such
+uniform bound when the heights are arbitrarily numerous.
+
+### The torsion action can have unbounded exponent in a two-shift cover
+
+Let \(A_0=\bigoplus_{j=1}^{d}\mathbb Z/2^{2j}\mathbb Z\)
+with generators \(e_j\), and let \(T(e_j)=4e_{j+1}\)
+for \(j<d\), \(T(e_d)=0\). This is an endomorphism,
+and \(U=I+T\) is invertible. Let \(B=A_0\oplus A_0\)
+and let \(c\) of order \(2^{2d}\) act by \(U\) and
+\(U^{-1}\) on the two summands. This action is
+well-defined: \((I+T)^{2^{2d}}=I\) by the binomial
+expansion, since \(T^i\) contributes a factor \(4^i\)
+in coordinates and
+\(v_2\binom{2^{2d}}{i}\ge 2d-v_2(i)\).
+Set \(P=B\rtimes\langle c\rangle\). It is powerful,
+because \([P,P]\le4B\le P^4\), and its exponent is
+\(2^{2d}\) by the power-basis property for
+powerful groups. It is also metabelian.
+
+Extend by \(s\) of order four, acting on \(B\) by
+\((u,v)\mapsto(-v,u)\) and inverting \(c\).
+These actions are compatible because that quarter
+turn interchanges the \(U,U^{-1}\) blocks by
+conjugation. In \(F=P\rtimes\langle s\rangle\),
+an element of either odd \(s\)-coset squares to
+an element of \(B s^2\). The action of \(s^2\)
+on \(B\) is inversion, so its fourth power is one.
+The fixed shifts \(1,s\) cover \(F\).
+
+Take the deep abelian subgroup \(A=P_d\).
+In its first copy of \(A_0\), for each \(j\) with
+\(2j-2\ge d\), the elements
+\(f_j=2^{2j-2}e_j\) lie in \(A[4]\) and have order
+four. We have \(T(f_j)=f_{j+1}\) with zero at the end.
+The doubles \(2f_j\) lie in \(A[2]\) and give a
+Jordan block for \(c\) of length
+\(d-\lceil(d+2)/2\rceil+1\). Its order is the least
+power of two at least that length. Thus the image
+of \(P\) on \(A[2]\) has unbounded exponent even for
+two shifted quartics. This action is cyclic in the
+example, so the example does not obstruct a bound
+on derived length. It rules out killing the torsion
+action by a single uniformly bounded ordinary power.
+
+### A characteristic abelian action controls every normal 2-section up to a bounded-derived kernel
+
+Let \(P\lhd F\) be any finite 2-group in a finite group
+with an \(r\)-shift quartic cover. Thompson's critical-subgroup
+theorem gives a characteristic \(C\le P\) with
+\[
+  C/Z(C)\text{ elementary abelian},\qquad
+  [P,C]\le Z(C),\qquad C_P(C)=Z(C).
+\]
+Put \(A=Z(C)\), which is normal in \(F\).
+Then \(C_P(A)\) has derived length at most two.
+In fact each of its elements induces on \(C\)
+an automorphism fixing \(A\) pointwise and acting
+trivially on \(C/A\). These automorphisms form
+an abelian group: the map \(cA\mapsto
+c^{-1}\alpha(c)\) is a homomorphism to \(A\),
+and composition adds these homomorphisms.
+The kernel of the action on \(C\) is \(A\)
+by the critical-subgroup theorem.
+[Thompson's critical-subgroup theorem, as stated by González-Sánchez and Weigel](https://arxiv.org/pdf/1210.1564#page=5)
+
+The image of \(F\) on \(A\) inherits the shifted-quartic
+cover. Its joint kernel on \(A/2A\) and \(A[2]\)
+has uniformly bounded derived length by the
+mixed-abelian-module result above. Consequently the
+kernel of the action of \(P\) on these two elementary
+abelian modules has uniformly bounded derived length
+as well, with just the two additional steps from
+\(C_P(A)\). Thus every normal 2-section can be
+reduced to the image of its action on the head and
+socle of the center of a critical subgroup. No
+powerfulness or homocyclicity assumption is needed
+for this reduction. The image is a normal 2-group
+in the corresponding action image of \(F\), which
+inherits the cover.
+
+There are two natural subspaces on which the image
+of \(P\) acts trivially. In \(A/2A\) this includes the
+image of \(C^2\): every \(c\in C\) is conjugated by
+\(P\) to \(cz\) for some \(z\in A\), and its square
+changes by \(z^2\). In \(A[2]\) it includes \(C'\),
+because all commutators of two elements of \(C\)
+are unchanged by multiplying the inputs by central
+elements. The containment \(C'\le A[2]\) follows
+from \(C^2\le A\) and the class-two commutator formula.
+If both subspaces have bounded codimension in their
+respective modules, the full action image of \(P\)
+on the two modules has bounded derived length.
+Indeed its image on the two small quotients is a
+2-group of bounded order, and the subgroup fixing
+each fixed subspace and its quotient is abelian.
+This yields uniform positive descent across \(P\)
+in the bounded-codimension case by the cover operator.

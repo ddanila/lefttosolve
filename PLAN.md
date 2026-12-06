@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, control the actions of powerful normal 2-sections on the order-four torsion of their deep abelian power subgroups. The finite-ring interpolation now bounds the joint kernel of the action on that torsion and the quotient modulo four for arbitrary mixed exponents.
+- Offline action: For MO 428515, use the characteristic-two head and socle actions on the center of a Thompson critical subgroup. The kernel now has bounded derived length for arbitrary normal 2-sections. The actions fix the images of critical squares and commutators respectively; test whether the cover controls the remaining quotients.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
