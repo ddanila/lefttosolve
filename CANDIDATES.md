@@ -6456,3 +6456,64 @@ transitive product of two or more distinct
 nonabelian minimal normal subgroups with
 pairwise coprime orbit degrees, even when
 their product equals the ambient group.
+
+### Two transitive direct factors can share orbit primes
+
+Suppose \(G=NH\) with \(N=N_1\times N_2\)
+a normal subgroup and both \(N_i\) nontrivial
+and perfect. The squarefree weighted comparison
+then follows by induction even when the orbit
+degrees of the two factors overlap.
+
+Put \(L=N\cap H\). In the direct product,
+write \(P_i\) for the projection of \(L\) to
+\(N_i\), and \(L_i=L\cap N_i\). The subgroup
+\(L\) is the fiber product of the surjections
+\(P_i\to Q_0\) for a common quotient
+\(Q_0\simeq P_i/L_i\). This is the direct-product
+subgroup correspondence obtained by equating
+the two coordinates modulo their individual
+kernels. Write \(e=|Q_0|\) and \(a_i=[N_i:P_i]\).
+Then \([G:H]=a_1a_2e\), so \(a_1,a_2,e\)
+are squarefree and pairwise coprime.
+
+For \(K\ge H\), apply the same correspondence to
+\(K\cap N\). Its projections are \(V_i\ge P_i\),
+and it identifies a quotient \(Q\) of each
+\(V_i\). The order of \(Q\) divides each
+\([N_i:K\cap N_i]\), hence divides
+\(\gcd([N_1:L_1],[N_2:L_2])=e\).
+The map from \(V_i\) to \(Q\) sends \(P_i\)
+onto \(Q\), since the index of its image
+divides \([V_i:P_i]\), which divides \(a_i\),
+and is coprime to \(e\). Because \(L\le K\cap N\),
+the two maps on \(P_i\) factor through the same
+surjection \(Q_0\to Q\). In particular \(Q\)
+can be identified with \(Q_0/D\) for its
+normal kernel \(D\).
+
+Fix \(V_1,V_2,D\). For each \(i\) the induced
+map \(P_i\to Q_0/D\) has at most one extension
+to \(V_i\). In fact if two extensions exist,
+their paired image in \((Q_0/D)^2\) contains
+the full diagonal because the restrictions
+coincide and are surjective. The index of
+the equalizer in \(V_i\) therefore divides
+\(|Q_0/D|\). It also divides \([V_i:P_i]\),
+so it is one. Hence \(K\cap N\) is determined
+by the two projections and \(D\), and it
+determines \(K=(K\cap N)H\).
+
+The interval thus has at most
+\(|[P_1,N_1]|\cdot |[P_2,N_2]|\) times the
+number of normal subgroups of \(Q_0\) elements.
+The marked set is empty by perfectness and
+transitivity. Take the unweighted inductive
+comparison groups of orders \(a_1,a_2\) and
+multiply by \(Q_0\). Their product has order
+\([G:H]\), and the direct-product subgroups
+alone meet the required bound. This excludes
+a transitive product of two distinct nonabelian
+minimal normal subgroups from a smallest
+squarefree counterexample, regardless of
+overlap in their orbit degrees.
