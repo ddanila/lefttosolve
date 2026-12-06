@@ -368,5 +368,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, apply the uniform derived-length bound for full quartic operator actions with weak power-image congruence (or dual order lowering) to powerful group sections. Test whether the three normal-generation quotients separating the modulus-256 matrix example extend to higher moduli or other powerful sections. For other sections, test how the full-action bound can help detect derived terms.
+- Offline action: For MO 428515, apply the uniform derived-length bound for full quartic operator actions with weak power-image congruence (or dual order lowering) to powerful group sections. Normal-generation quotients do not separate the matrix family at moduli 2^n with n≥11, but the bounded-rank operator argument still applies there. Test how to detect quartic fibres on powerful sections without a bounded-rank separating action.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
