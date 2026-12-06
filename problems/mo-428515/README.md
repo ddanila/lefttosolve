@@ -10772,3 +10772,55 @@ under the near-full quartic hypothesis on these class-nine
 sections of exponent at most 2^271. A general bound on
 the exponent or class of P is unnecessary for that
 reduction.
+
+### The class-nine section has an exact degree-eight test
+
+Continue with K=A[2^301] and S=exp(2^30 K). For eight
+inputs X_i∈2^30 K, consider the logarithm of the balanced
+third derived word on their exponentials. Its degree-eight
+term is the balanced Lie bracket with ordinary BCH
+bracket [X,Y]=4b(X,Y). The only possible degree-nine
+terms arise by replacing the degree-two log of one bottom
+commutator by its cubic term
+
+    (1/2)[X+Y,[X,Y]].
+
+Indeed a cubic correction at either higher level contributes
+degree at least ten, and all terms of degree ten or more
+vanish here. For the latter assertion, substitute the
+integral rescaled BCH series and inverses into the group
+word degree by degree. Every resulting term of degree
+m carries 2^(30m), with a further factor four for mixed
+commutator terms of degree at least ten. The factor four
+also follows by reducing the BCH law modulo 4K: the
+quadratic correction is symmetric there and higher
+coefficients are multiples of four, so the commutator
+series is identically zero modulo four as a formal word.
+Thus even degree ten is killed by 2^301.
+
+The cubic correction to a bottom pair can be produced
+by replacing its two inputs by
+
+    X + (1/2)[Y,X],    Y + (1/2)[X,Y]
+
+inside its ordinary bracket. The extra degree-four term
+from this replacement does not contribute to the final
+logarithm. Both new inputs still belong to 2^30 K,
+because the half-brackets are integral with bracket 4b.
+Conversely make both corrections with opposite signs in
+the inputs to the group word. Their degree-three terms
+cancel, and the degree-eight Lie word is recovered exactly.
+
+Consequently the set of third derived group-word
+logarithms is the set of degree-eight Lie-word values.
+Their logs add under multiplication, since they lie in
+2^254 K. As the word values generate the derived
+subgroups in both settings, this gives
+
+    log(S^[3]) = 2^254 K^(3).
+
+The remaining sufficient condition for seven steps is
+therefore the additive annihilation of K^(3) by 2^254
+in the characteristic torsion section. This identity
+does not require the quartic coefficient to preserve
+the Lie coordinates on S.
