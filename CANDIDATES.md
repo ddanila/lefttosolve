@@ -190,6 +190,51 @@ The exact site path had no pending receipt.
 [Sipacheva, Theorem 1.1 and Sections 2–3](https://arxiv.org/abs/math/0606146) ·
 [MO question](https://mathoverflow.net/questions/484949/is-every-mathbbq-metrizable-space-also-ultrametrizable)
 
+
+## Small gaps in distance sets suffice for an ultrametric
+
+For MO 484949, the separation argument extends beyond countable
+closed distance spectra. Let \(X\) be a metric space. Suppose
+that for each nonempty closed \(A\subseteq X\), the complement
+of the range of \(d(-,A)\) contains positive numbers arbitrarily
+close to zero. Then \(X\) has a compatible ultrametric. In
+particular it suffices that the closure of the original
+distance spectrum has gaps arbitrarily close to zero, even
+if that closure is uncountable: each value of \(d(-,A)\)
+is a limit of original distances.
+
+For disjoint nonempty closed \(A,B\), put \(u=d(-,A)\)
+and \(v=d(-,B)\). Choose decreasing positive numbers
+\(a_n\to0\) omitted by the range of \(u\) and
+\(b_n\to0\) omitted by the range of \(v\).
+Define \(f\) on the range of \(v\) by \(f(0)=0\),
+\(f(s)=a_0\) for \(s>b_0\), and
+\(f(s)=a_{n+1}\) for \(b_{n+1}<s<b_n\).
+This is continuous on that range: its positive pieces
+are clopen and their values tend to zero at zero.
+It is positive away from zero and all of its positive
+values are omitted by the range of \(u\). Thus
+\(u=f(v)\) is impossible: when \(v>0\) this follows
+from the choice of the \(a_n\), and when \(v=0\) the
+point is in \(B\) and \(u>0\).
+The set \(\{u<f(v)\}\) is therefore a clopen separator
+of \(A\) from \(B\). Empty closed sets are immediate.
+
+To obtain small-diameter partitions, take a locally finite
+open refinement of a cover by small balls and a closed
+shrinking that still covers. Separate each member of the
+shrinking from the complement of its open refinement
+member by a clopen set. This gives a locally finite clopen
+cover of the same mesh bound. Well-order it and subtract
+the union of earlier members from each set. Those unions
+are clopen by local finiteness, so the differences give
+an open partition. Refining these partitions cumulatively
+at mesh tending to zero gives the usual first-split
+ultrametric. The remaining rational-metric case can
+therefore be restricted to closed sets whose distance
+ranges are dense in some interval adjacent to zero.
+[MO question](https://mathoverflow.net/questions/484949/is-every-mathbbq-metrizable-space-also-ultrametrizable)
+
 ## Exceptional core points and relative genericity
 
 Let E be an exceptional subset of e of the b core points.
