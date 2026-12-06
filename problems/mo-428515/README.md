@@ -9046,3 +9046,49 @@ and the fourth-power fibre is full if its
 density exceeds 1−2^(−(l+2)). In particular
 central squared displacements need no order
 bound for the threshold 7/8 to suffice.
+
+### Inner squared actions and the derived part of their displacement
+
+The case where θ² is inner does not require the
+representative of that inner automorphism to have
+bounded order. Write θ²=Ad(y) with y in P.
+Since θ⁴=1, y² is central, and the image of y in
+P/Z(P) has order at most two. The commutator
+order bound for powerful 2-groups therefore makes
+every squared displacement in P/Z(P) have order
+at most two. If the original quartic fibre has
+density above 3/4, the quotient argument above
+gives class at most three for P/Z(P), hence
+class at most four for P. A density above 15/16
+then makes the original fibre full. More
+generally, if θ² is inner on P/Z_l(P), the same
+argument there gives class at most l+4 for P and
+a full fibre above 1−2^(−(l+4)).
+
+For a separate weakening of bounded displacement,
+let D be the normal θ-invariant subgroup generated
+by all x⁻¹θ²(x). The action is involutory on P/D.
+Thus density above 3/4 makes P/D have class at
+most two. In particular
+
+    γ₃(P) ≤ D ∩ P′.
+
+It is enough to bound this intersection rather than
+all of D. If D∩P′ has exponent dividing 2^e, then
+γ₃(P) has that exponent, and powerful embedding of
+the lower central terms gives class at most
+2+⌈e/2⌉ for P. The corresponding class gap makes
+the fibre full above 1−2^(−(2+⌈e/2⌉)).
+Likewise D∩P′≤Z_l(P) suffices for class at most
+l+2 and the same threshold with l+2 in the
+exponent. These hypotheses allow unbounded
+displacements in the abelianization.
+
+Even when D∩P′ has bounded derived length instead
+of bounded exponent or central depth, there is a
+descent result. The quotient P′/(D∩P′) is abelian,
+so if D∩P′ has derived length at most d, then
+P has derived length at most d+2. This gives
+d+2 iterations of the positive cover operator
+on that section. It does not by itself give a
+quartic fibre gap for sections of unbounded class.
