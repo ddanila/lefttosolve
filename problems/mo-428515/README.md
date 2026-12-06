@@ -8949,3 +8949,56 @@ and the sharp inner result completes the proof.
 These arguments allow two forms of outer action.
 An arbitrary action on the first few power layers
 can still escape both hypotheses.
+
+### Near-full shifted quartics with bounded squared action
+
+Let P be a finite powerful 2-group and j normalize P
+with j⁴=1. Suppose more than 3/4 of the coset Pj
+satisfies the fourth-power test. Write θ=Ad(j)|_P.
+If θ² is trivial, then P′ has exponent dividing
+four and the whole coset satisfies the eighth-power
+identity. More generally, suppose all displacements
+x⁻¹θ²(x) have order dividing 2^k, for k≥1.
+Then P′ has exponent dividing 2^(k+3).
+
+For the general argument let N=Ω_k(P), and use
+N=1 in the involutory case. The induced action
+on P/N is involutory. For every good x the quartic
+splitting product xθ(x)θ²(x)θ³(x) is one, so
+the image of xθ(x) is an involution or one in
+P/N. Set K/N=Ω₁(P/N). In P/K the induced action
+inverts more than 3/4 of the elements, by the
+equal sizes of the fibres of the quotient map.
+
+An automorphism inverting a set I of density
+greater than 3/4 in a finite group inverts the
+whole group. For each x in I, more than half of
+the y satisfy y and xy in I. For these y the
+automorphism identity forces xy=yx, so x has
+a centralizer of index less than two and is
+central. Then I lies in the center and is a
+subgroup, hence must be the whole group. In
+particular the group is abelian.
+
+Thus P/K is abelian and xθ(x) lies in K for
+every x. The omega bound for powerful 2-groups
+gives exponent at most four for K/N, and at most
+2^(k+1) for N in the bounded-displacement case.
+It follows that P′≤K has the asserted exponent.
+When θ is involutory, K itself has exponent at
+most four, and (xj)⁴=(xθ(x))² gives (xj)⁸=1.
+[Powerful 2-group omega bound, Corollary 2](https://arxiv.org/pdf/1108.0521)
+
+In particular, when j² belongs to P, the
+bounded-displacement hypothesis holds with k=1:
+j² has order at most two and the commutator
+order bound applies. Moreover j² lies in N, so
+(xj)²=xθ(x)j² lies in K for every x. In that case
+P′ has exponent dividing sixteen and the whole
+coset satisfies the thirty-second-power identity.
+For the density-band method the bound on P′
+already gives the needed descent across such a
+section by raising the positive cover operator
+to the corresponding bounded power. This leaves
+order-four actions with unbounded squared
+displacement outside the argument.
