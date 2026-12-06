@@ -1048,6 +1048,13 @@ removed 48 rows before cube checks. No remaining row passed.
 At 272659 the independent recurrence matched the exact two square
 survivors, 47434758886 and 49530961278. Both failed the cube test.
 
+The 275,001–280,000 extension tested 394 primes and 54,656,186
+exponent classes. Of 177 square survivors, 172 were compatible with
+6263 and 130 passed the middle-index filters. The gcd restriction
+removed 43 rows before cube checks. No remaining row passed.
+At 277513 the independent recurrence matched the exact square survivor
+7130696532, which failed the cube test.
+
 The independent recurrence is tracked in
 [screen_prime_direct.cpp](problems/a284760/screen_prime_direct.cpp).
 Build it with `c++ -std=c++17 -O3 problems/a284760/screen_prime_direct.cpp -o /tmp/a284760-direct`,
@@ -1065,10 +1072,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 275003. With the cofactor scan through 2·10¹², the numerical
+screen is 280001. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-275003² = 75,626,650,009. The numerical bound for multiples of 6263 is
-6263·275003² = 473,649,709,006,367.
+280001² = 78,400,560,001. The numerical bound for multiples of 6263 is
+6263·280001² = 491,022,707,286,263.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
