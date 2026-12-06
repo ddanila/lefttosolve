@@ -7647,3 +7647,81 @@ of the factor index by the inductive
 quotient comparison preserves all
 marked weights and excludes this
 alternating-group orbit case.
+
+### Allowing permutations of the small complementary set
+
+The preceding alternating-group comparison
+also applies when \(H_1<A_m\), \(m\ge8\),
+merely contains \(A_S\) for some \(S\)
+with \(|S|\ge m-3\).
+Apply the overgroup description first
+to \(H_1\) itself, replacing \(S\) by
+the union of its \(H_1\)-translates.
+Now \(H_1\) is the inverse image of
+a subgroup \(Q\le S_k\) in the setwise
+stabilizer of \(S\), where \(k=m-|S|\le3\).
+The case \(Q=1\) is the pointwise case
+already handled. For other \(Q\), an
+overgroup with large orbit \(X\supseteq S\)
+is possible only when \(X\setminus S\)
+is a union of \(Q\)-orbits, and its
+quotient on the remaining complement
+must contain the induced \(Q\)-action.
+
+For \(k=2\) the only nontrivial choice
+is \(Q=S_2\). Its complement is
+transitive, so it admits just the
+original subgroup and the full group.
+For \(k=3\) the counts are:
+- \(Q=C_2\): two overgroups with
+  \(X=S\), one when absorbing its
+  fixed point, one when absorbing its
+  two-point orbit, and the full group.
+- \(Q=C_3\): two overgroups with
+  \(X=S\), and the full group.
+- \(Q=S_3\): the original subgroup
+  and the full group.
+
+For \(k=3\), the actual index is
+\(m(m-1)(m-2)/|Q|\).
+In the \(C_2\) case this is squarefree
+only if the two outer factors are odd,
+since if they are even their product
+remains divisible by four after division
+by two. The middle even factor must
+then be divisible by 2 exactly once
+or twice. If it is divisible
+by 2 exactly once, its odd part is
+greater than one, giving three distinct
+odd primes in the index. If its
+\(2\)-part is four, the two odd outer
+factors supply two distinct odd primes
+and the index still has a factor two.
+Either way the cyclic comparison has
+at least eight subgroups. For \(C_3\),
+the only division is by three, so
+the outer factors must again be odd.
+The even middle factor is at least ten
+and has an odd prime divisor. Before
+division by three the product hence has
+at least four prime divisors, and
+after division it has at least three.
+For the maximal cases the cyclic
+comparison needs only two subgroups.
+
+All the overgroup normalizer kernels
+are trivial except for the original
+\(Q=C_3\) case, where the kernel is
+\(C_2\). This follows by taking the
+normalizer quotient of the induced
+subgroup in the symmetric group on
+the complement of the unique large
+orbit. In particular for \(Q=C_2\)
+absorbing its fixed point leaves the
+full \(S_2\) action on the remaining
+pair. When \(Q=C_3\) the index is
+even, so the unique-fiber argument
+also applies. Thus the same cyclic
+comparisons handle these active orbit
+factors in a proper minimal normal
+subgroup.
