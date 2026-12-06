@@ -1666,6 +1666,56 @@ fraction of the core labels in any dense clean family.
 The coordinates of the other core labels remain
 unconstrained by this argument.
 
+### A dense subconfiguration has sublinear coordinate dimension
+
+The last limitation can be removed after passing to a dense
+subconfiguration. Start with at least δt² clean lines, with
+the chosen supports fixed throughout. Repeatedly perform
+either deletion while it applies:
+
+- Delete all surviving lines through an outside point of
+  positive degree less than ηt.
+- Delete all surviving lines using a core label that
+  occurs on fewer than κb distinct chosen secants in the
+  surviving family, provided at least one secant uses it.
+
+The first rule deletes at most ηt² lines in total, since
+an outside point is processed at most once. The second
+deletes at most (2/3)κb²t lines. Each core label is
+processed at most once, and each incident secant supports
+at most two outside points, each on at most (t−1)/3 lines.
+Choose η and κ so that η+(2/3)κC<δ/2. Then at least
+δt²/2 lines survive. Keep their outside points and every
+core label used by their chosen supports. The carried
+witness secants remain intact. The four-point and
+disjoint-label conditions survive restriction. This
+deletion is applied to the clean incidence family and
+does not require the surviving lines to preserve a hull
+classification for the smaller core.
+
+Every retained outside point is now rich in the retained
+family, and every retained core label has κb or more
+distinct witness secants through its outside points.
+Run the common sampling argument inside the retained
+core. It gives a sample of size
+O(b^(7/8)(log b)^(1/8)) that recovers every retained
+outside point and every retained core point. There are
+Ω(t) retained outside points by the pair bound, and
+Ω(b) retained core labels because they supply their
+two secants per point. Thus the sample is sublinear
+also in the size of the retained core.
+
+For a fixed retained witness and line incidence pattern,
+the certificates and the sample can be fixed from the
+pattern alone. The reconstruction then gives rational
+formulas for every retained coordinate in the sampled
+coordinates, on realizations satisfying the same distinct
+point and secant conditions. The realization space has
+dimension at most twice the sample size. This supplies a
+restriction on the possible dense patterns, including
+patterns realized over the rationals, where the pointwise
+transcendence-degree bound alone gives no information.
+
 ### A matching of witnessing secants retains a constant fraction
 
 After discarding the O(b³) lines with repeated core labels,
