@@ -5234,11 +5234,8 @@ otherwise \(q-1\mid p-1\), which is impossible.
 
 For each partition, embed the sum-zero space on
 its \(q\) blocks isometrically into the sum-zero
-coset permutation representation, scaling each
-normalized indicator by \(1/\sqrt p\) when
-identifying the block basis with the coset
-indicators. Equivalently a block delta goes to
-its indicator divided by \(\sqrt p\).
+coset permutation representation by sending each
+block delta to its indicator divided by \(\sqrt p\).
 The block sum-zero representations are irreducible
 over \(\mathbb C\) by double transitivity. For
 two partitions the cross-Gram operator on the
@@ -5293,3 +5290,32 @@ The proof settles this index family on paper.
 The composite-index cases with more prime
 factors and the checker formalization remain
 open. [Root statement](https://github.com/lefttosolve2/open-math-agents/pull/78313) · [R1](https://github.com/lefttosolve2/open-math-agents/pull/114403) · [R2 batch](https://github.com/lefttosolve2/open-math-agents/pull/180486) · [Source question](https://mathoverflow.net/questions/242299/is-there-an-interval-of-finite-groups-at-index-n-with-strictly-more-elements-t)
+
+For a possible extension, let \([G:H]=mq\)
+with \(q\) prime and \(m<q\). If two overgroups
+have relative indices divisible by \(q\), so
+does their intersection. Otherwise their set
+product has size at least \(q^2|H|\), exceeding
+\(|G|\). Thus the \(q\)-divisible part of the
+interval is itself an interval above one least
+member, with index dividing \(m\).
+
+There is also a restriction on the \(q\)-free
+part. Let \(Q_H\) be a Sylow \(q\)-subgroup of
+\(H\). On the cosets \(K/H\) for any
+\(q\)-free overgroup \(K\), it acts trivially
+because \([K:H]<q\). The normalizer of \(Q_H\)
+acts transitively on the \(Q_H\)-fixed points in
+\(G/H\). Indeed, for a fixed \(gH\),
+\(g^{-1}Q_Hg\le H\), so some element of \(H\)
+conjugates it to \(Q_H\), and a representative
+of \(gH\) normalizes \(Q_H\). The same proof
+inside \(K\) shows that each such overgroup
+restricts injectively to the normalizer
+interval, preserving \([K:H]\).
+The fixed point count is a multiple of \(q\)
+by the \(Q_H\)-orbit count on \(G/H\). If a
+\(q\)-free overgroup of relative index \(m\)
+exists, the fixed point count is also a
+multiple of \(m\), hence equals \(mq\).
+In a faithful action this forces \(Q_H=1\).
