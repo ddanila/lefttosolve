@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, complete the derived-series calculation on the universal cubic lift group. The Schreier method reduced the cubic relation calculation to 188 fibres and found a translation kernel of rank 29.
+- Offline action: For MO 428515, look for a structural reason the cubic lift test vanishes at depth three, or a different derived-length-three base. Both split and nonsplit cubic block extensions of the order-8192 base were ruled out.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
