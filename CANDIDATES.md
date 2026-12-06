@@ -1560,9 +1560,19 @@ and all its secants support at most O(bt). Labels with at
 most one secant used in the clean family account for only
 O(bt) occurrences in total. If the family has Ω(t²) lines
 and b²≤Ct, the remaining occurrences total Ω(t²) and hence
-use Ω(b) distinct recoverable labels. These recovery
-formulas may depend on one another, so this alone gives
-no simultaneous elimination bound for all those labels.
+use Ω(b) distinct recoverable labels. For each of these
+labels fix one recovery formula, using at most 30 other
+labels from its two clean lines. On the recoverable labels,
+join a label to every other recoverable label its formula
+uses. Each induced subgraph has at most 30 times its order
+in edges, by counting the dependencies from their sources.
+It therefore has a vertex of degree at most 60, and the
+dependency graph has a 61-coloring. One color class has
+Ω(b) labels, and every formula in that class uses only
+core labels outside it. Thus the complement of an Ω(b)
+subset rationally generates the entire core. In particular,
+the transcendence degree over the rationals falls short of
+2b by Ω(b) whenever the clean family is dense.
 
 ### A matching of witnessing secants retains a constant fraction
 
