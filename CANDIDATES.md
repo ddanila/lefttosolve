@@ -8252,3 +8252,58 @@ the large block counts for both
 parity choices and uses the same
 unique-fiber argument for the
 proper minimal-normal case.
+
+### Every squarefree normalizer kernel has a finite fiber cap
+
+The abelian averaging bound extends to a
+solvable normalizer kernel \(A\). More
+generally suppose an extension with
+kernel \(A\) and quotient \(J\) has at
+least one complement containing a fixed
+subgroup lifting \(J_0\le J\), with
+\([J:J_0]\) coprime to \(|A|\).
+Then the number of such complements
+is at most \(|A|\).
+
+Induct on the derived length of \(A\).
+For a nonabelian solvable \(A\), let
+\(C\) be its last nontrivial derived
+subgroup. It is characteristic abelian,
+so quotienting the extension by \(C\)
+projects the desired complements to
+relative complements for \(A/C\),
+with the same \(J,J_0\).
+Induction bounds the number of images
+by \(|A/C|\).
+For any fixed image, restrict to its
+full preimage in the original extension.
+There the kernel is \(C\), and all
+the complements in the fiber contain
+the original fixed lift of \(J_0\).
+Abelian averaging bounds their number
+by \(|C|\). Multiplying gives the claim.
+
+In the squarefree interval problem,
+\(A=N_N(D)/D\) has squarefree order
+dividing the orbit index. In particular
+it is solvable: its Sylow subgroup
+for the smallest prime \(p\) has
+order \(p\), so its normalizer acts
+trivially on it because the automorphism
+order \(p-1\) is coprime to the group
+order. Burnside's normal complement
+theorem and induction on the order
+give solvability. [Normal complement theorem](https://dml.cz/bitstream/handle/10338.dmlcz/144433/CzechMathJ_65-2015-3_2.pdf#page=2)
+
+Thus each fixed quotient overgroup
+\(J\) has at most
+\(\sum_{L\le D\le N}[N_N(D):D]\)
+preimages. This sum can be reduced
+where the unique-fiber criterion
+applies, and the same induction
+allows layerwise use of the sharper
+bound. Any group of order \([N:L]\)
+with at least the resulting number
+of subgroups can be multiplied by
+the inductive quotient comparison,
+preserving all marked weights.
