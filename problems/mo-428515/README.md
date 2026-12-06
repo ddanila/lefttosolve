@@ -25373,3 +25373,54 @@ under \(J_0\), hence \(\lambda^2=-1\bmod4\), which is
 impossible. The example shows explicitly that vanishing
 of the early directions and preservation of the norm cover
 do not force the invariant subspace to lift.
+
+### The norm restricts which Jordan blocks can obstruct a lift
+
+Keep the block setup for a lift of \(S\) modulo \(2^j\).
+For a passing element \(T\), assume the norm vanishes modulo
+\(2^{j+1}\) and write
+\[
+ U=\bar a_T-I,\qquad V_1=\bar d_T-I,\qquad c=\bar c_T .
+\]
+The lower-left block of the norm, divided by \(2^j\) and
+reduced modulo two, is
+\[
+  V_1^2 c+V_1 cU+cU^2=0.
+\]
+Indeed, writing \(T=I+B\) over the integral ring, the norm
+is \(4I+6B+4B^2+B^3\). Only the cube contributes to this
+divided block modulo two, and a contributing product uses
+the lower-left block exactly once. The terms involving the
+upper-right block need two lower-left factors and vanish.
+The diagonal reductions give \(U^3=V_1^3=0\).
+
+Equivalently, the matrix with diagonal blocks \(U,V_1\),
+lower-left block \(c\), and upper-right block zero is a
+linear operator whose cube is zero. This encodes an extension
+of the source binary module by the quotient module over
+\(\mathbb F_2[t]/(t^3)\). Changing the graph by \(L\) changes
+\(c\) by \(V_1L-LU\), so the cyclic lift obstruction is
+exactly the failure of this extension to split.
+
+For a source Jordan block of length \(a\) and a quotient
+block of length \(b\), the obstruction space is
+\[
+  \ker(t^{3-a}:M_b\to M_b)\,/\,t^a M_b,\qquad
+  M_b=\mathbb F_2[t]/(t^b).
+\]
+To see this, lift a cyclic source generator to \(v\) and
+record \(t^a v\) in the quotient block. The norm condition
+forces \(t^{3-a}t^a v=0\). Changing the lift changes the
+record by \(t^a M_b\). Conversely, any record in the kernel
+defines an extension by taking lifts of the source chain
+and imposing that record as its last image. The record
+vanishes modulo \(t^a M_b\) exactly when the chain can be
+chosen to split the extension.
+
+The dimension is \(\min(b,3-a)-\max(b-a,0)\). It is zero
+if either block has length three, and one if both lengths
+are at most two. Thus for an individual passing element
+the lift obstruction is supported entirely on pairs of
+its shorter Jordan blocks. The linear equations for
+different passing elements still need a common graph
+correction; separate splittings do not give that correction.
