@@ -10450,3 +10450,37 @@ exactly 64C, obtained by evaluating 16 Hom(V,C) on 4V.
 It is nonzero for every n≥7 and central, so G has derived
 length exactly three. The full shifted quartic holds by the
 triangular norm calculation without an upper bound on n.
+
+### Derived length at most twelve for finite integral BCH groups
+
+The depth-three grading bound improves the uniform estimate even
+when the coefficient does not preserve the given coordinates.
+Apply the bounded-class recovery on every quotient with additive
+coordinates A/2^m A, using r=⌈√m⌉ and c=r+1. A good representative
+of a dense coset preserves the recovered operations on the subgroup
+with additive coordinates 2^(2r)(A/2^m A). The direct finite BCH
+argument puts its 64-fold additive multiples in the image of a Lie
+ring with zero third derived subring. The balanced third derived
+word is multilinear in its eight inputs by bilinearity at every
+bracket. Scaling those inputs gives
+
+    2^M(m) A^(3) ⊆ 2^m A,    M(m)=16⌈√m⌉+48.
+
+Apply this with m=e_i for every cyclic summand of A of order 2^e_i.
+Each component x_i of x∈A^(3) has order depth at most
+min(e_i,M(e_i)) and is divisible by 2^max(0,e_i−M(e_i)).
+For e_i≥e_j, move the latter power across b(x_i,y_j).
+Monotonicity then bounds the order depth of this bracket by
+
+    max(0,min(e_i,M(e_i))−max(0,e_i−M(e_i))).
+
+For e_i≤510 this is at most 510. For e_i>510 one has
+M(e_i)≤16√e_i+64<e_i, and the display is at most
+max(0,32√e_i+128−e_i), which is decreasing there until it
+reaches zero and is already below 510 at e_i=510.
+Thus A^(4) is killed by 2^510. Its BCH subgroup has
+derived length at most eight, because the depth of the
+d-th derived subgroup is at least 2(2^d−1), equal to
+510 at d=8. The fourth group derived subgroup lies
+in this BCH subgroup. Hence dl(P)≤12 for arbitrary
+mixed additive orders under the near-full quartic hypothesis.

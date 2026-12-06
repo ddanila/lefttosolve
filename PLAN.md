@@ -370,7 +370,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, finite integral BCH presentations give derived length at most fifteen. A signed swap of paired inverse actions gives a full shifted quartic while preserving the mixed-order obstruction in arbitrarily deep powers of a metabelian powerful group. Iterating the signed swap with scalar coefficient square forces the squared derived subgroup to have class at most two. The quartic norm excludes four-cycles of additive summands and forces scalar squares on swapped pairs. A triangular module realizes the full quartic with nonscalar square and derived length three, but its derived subgroup has class at most two. The fixed-point-free quartic Lie grading has derived length at most three by Jacobi. Check where this improves the finite descent bounds and whether the same commutations have a group-level form.
+- Offline action: For MO 428515, the depth-three quartic Lie grading and mixed-order argument bound derived length by twelve in finite integral BCH groups without equivariance. The signed-swap construction obstructs a uniform BCH presentation depth for general powerful groups even under a full quartic. Test whether the derived subgroup can supply a uniform substitute through group-level versions of the graded commutations.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For MO 243741, audit which joint dimension equations eliminate every rank-four tuple in the finite search. Look for an elimination argument that does not bound the individual dimensions.
