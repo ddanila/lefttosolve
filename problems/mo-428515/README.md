@@ -4666,3 +4666,54 @@ works for semilinear similitudes of the
 quadratic space. It excludes unbounded
 field sizes in this orthogonal family for
 a fixed-size cubic cover.
+
+## Split D4 triality via a fixed simple root
+
+For the split projective group of type D4,
+lift the inputs and the coefficient actions
+to the split spin group Spin8(F_q). The graph
+automorphisms act on the pinned Chevalley root
+groups by the diagram permutations. In particular
+the root group for the central simple root is
+preserved by the whole diagram symmetry group.
+Inner actions send it to conjugates, diagonal
+actions rescale its parameter, and field actions
+apply a Frobenius power. Thus for an action
+written as an inner action followed by diagonal,
+field and graph actions, its restriction to that
+one chosen root group is a conjugate of the same
+one-parameter root group with a reparametrization.
+This covers triality even in odd characteristic,
+where it need not act on the natural orthogonal
+matrix quotient itself.
+[Split D4 graph automorphisms on the simply connected cover](https://www.math.ualberta.ca/~chernous/ChernousovPublications/CEKT2_Feb20_2013.pdf)
+[Triality on Chevalley root elements](https://pure-oai.bham.ac.uk/ws/files/39346777/Goodwin_et_al_The_generic_character_table_Communications_in_Algebra_2017.pdf)
+
+After evaluating the actions on Spin8, send
+the matrix products to its natural orthogonal
+representation, whose image is Ω₈⁺(q).
+The chosen root elements have square-zero
+rank-two nilpotent parts, with totally
+singular image planes, in this representation.
+Hence the rank collision argument applies
+to the represented products. It does not
+require the whole representation to intertwine
+the graph action. In particular, the image of
+the third action on a uniform coset
+representative is uniform in Ω, since the
+action is bijective on Spin8 and the
+representation is onto Ω. The incidence
+count gives the same bound 1/q+4/(q-1)
+for the fraction passing any fixed lifted
+target. Lifting a projective target permits
+at most four central choices on Spin8,
+so the projective fraction is at most
+
+    4 (1/q + 4/(q-1)).
+
+Thus a bounded-size cover also bounds q in
+the split D4 family with triality. The
+argument uses uniform sampling in the split
+spin group and does not give the needed
+plane incidence estimate inside the twisted
+fixed-point group of type ³D4.

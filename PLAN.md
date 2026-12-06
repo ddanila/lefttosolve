@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the root-subgroup collision method extends to graph actions outside the natural matrix family. Start with triality in D4 and the action on a root fixed by the diagram symmetry.
+- Offline action: For MO 428515, investigate a relative Bruhat-cell substitute for the plane count in twisted triality and exceptional Lie types. Test whether a parabolic stabilizing a suitable root group makes most conjugators send it to an opposite rank-one subgroup.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
