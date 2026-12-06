@@ -1894,3 +1894,48 @@ T with empty intersection. Thus both T and its
 complement are syndetic in any non-exponent-three
 shifted cube example. A general route from these
 two properties to a cube-one coset is still lacking.
+
+## The stable-group cube-one result without a definable component
+
+The previous conclusion holds for every stable group G;
+its connected component need not itself be definable
+or of finite index. Work in a sufficiently saturated
+elementary extension M of G. In stable group theory
+H = M^0 is the intersection of the definable finite-index
+subgroups, is a normal type-definable subgroup, and
+is the left stabilizer of each generic type. The
+generic types are supported on the cosets of H.
+[Pillay, Stable groups II](https://academicweb.nd.edu/~apillay/pdf/preprints/godel-lecture.pdf#page=11).
+
+The finite cover transfers to M. The cube-one set T is
+definable, invariant under conjugation, and syndetic,
+so take a generic type containing T, supported on a
+coset of H. By saturation choose g in the intersection
+of that coset with T. For any finite family of elements
+h_i in H, the same type contains each h_i T and the
+coset Hg, by left invariance under H. Saturation
+therefore gives a point in their intersection within
+Hg. Right translating by g^(-1) shows that the
+splitting equation for inn(g) has a thick solution
+set in H. As g³ = 1, the largely splitting theorem
+applies on the abstract group H and gives Hg contained
+in T. This step does not use definability of H.
+[Makarenko–Khukhro, Theorem 1](https://www.mathnet.ru/eng/al31).
+
+Since H is the intersection of the definable finite-index
+subgroups and T is definable, compactness now finds
+finitely many such subgroups whose intersection V
+already satisfies Vg ⊆ T. If e = [M:V]!, then
+(x^e g)³ = 1 for every x in M. The assertion that
+there exists a parameter g for this identity is a
+first-order sentence for that fixed e. It transfers back
+to G by elementarity. Equivalently, one can transfer
+the defining formula of V and the finite-index bound
+along with the coset condition to obtain a cube-one
+coset in G itself.
+
+Thus a shifted cubic cover with cube-one targets in
+any stable group yields the requested global positive
+identity. This argument uses the order-three splitting
+theorem and gives no corresponding saturation step for
+arbitrary independently twisted cubics.
