@@ -19250,3 +19250,86 @@ full kernel of reduction modulo two has uniformly bounded
 derived length. For these matrix groups it remains to
 control the characteristic-two image when the dimension
 is unbounded.
+
+### The characteristic-two image is covered by cubic displacements
+
+Let \(A\) be a normal homocyclic abelian 2-subgroup of exponent
+\(2^n\) in \(F\), and suppose \(F\) has a shifted-quartic
+cover with \(r<2^n\) shifts. Write \(H\) for the action
+image on \(A/2A\). For any coset \(Ag\), some shift hits
+at least \(1/r\) of its elements. The quartic norm on
+the target coset is affine, so its linear part has image
+of order at most \(r\). If its reduction modulo two
+were nonzero, a unit entry would give at least \(2^n\)
+values in one output coordinate. Thus the chosen
+shifted action \(h\) modulo two satisfies
+\[
+  I+h+h^2+h^3=(h-I)^3=0.
+\]
+In particular the same \(r\) shifts give a cover of \(H\)
+by this cubic displacement condition, which is stronger
+than just fourth power one. The congruence-kernel theorem
+bounds the derived length of the kernel of reduction
+for the action modulo \(2^n\).
+
+The cubic condition is distinct from an involution fibre.
+For instance the rank-three augmentation module above
+has cubic displacement and exact order four. Grishkov,
+Oliveira and Sidki study groups satisfying the
+unshifted cubic condition everywhere in ring
+representations. Their ring-theoretic finite-rank
+results are for a fixed number of generators and do not
+directly give a bound for these covers in unbounded rank.
+[On groups with cubic polynomial conditions](https://arxiv.org/abs/1401.5114)
+
+### Tensor sections can turn cubic displacement into inversion
+
+Suppose \(H\) has a faithful characteristic-two module \(V\)
+and the tensor square \(V\otimes V\) occurs as a subquotient
+of \(A/2A\). Then every shifted element selected above is
+an involution or one in \(H\). To see this, such an
+element acts on \(V\) by an operator \(U\) with \(U^4=I\).
+If \(D=U-I\) has \(D^3\ne0\), use a fixed vector in
+one tensor factor and a vector with \(D^3v\ne0\) in
+the other. The quartic norm of \(U\otimes U\) on their
+tensor is nonzero. If \(D^3=0\) but \(D^2\ne0\), expand
+the four powers to get
+\[
+  I+U\otimes U+U^2\otimes U^2+U^3\otimes U^3
+  =D\otimes D^2+D^2\otimes D.
+\]
+On \(v\otimes v\) with \(D^2v\ne0\), the two terms
+are linearly independent simple tensors, so again the
+norm is nonzero. Both cases contradict cubic displacement
+on the tensor subquotient. Hence \(U^2=I\) and faithfulness
+gives \(h^2=1\). The same proof works with \(V\otimes V^*\):
+an order-four operator and its dual have the same Jordan
+block sizes, so the two factors supply the required vectors
+even when they are different modules.
+
+If the original action of \(F/A\) on \(A\) is faithful,
+the tensor hypothesis gives uniform positive descent.
+The \(r\) shifts cover \(H\) by shifted squares, so
+Bors bounds the index and derived length of the radical
+of \(H\). The kernel of reduction modulo two in the
+action of \(F/A\) has uniformly bounded derived length
+by the congruence-kernel theorem. The preimage of the
+radical in \(F\) has bounded index and bounded derived
+length, including the abelian layer \(A\). A factorial
+power and the required number of iterates of the cover
+operator \(Q\) give the identity.
+[Bors, Theorem 1.1.3(1)](https://arxiv.org/abs/1601.04311)
+
+If both \(V\) and its exterior square occur as subquotients
+instead, an order-four selected element can have only one
+size-three block and all remaining blocks of size one.
+Indeed a size-three block and any other nontrivial block
+contribute their tensor product as a summand of the
+exterior square. In the displayed tensor norm, use a
+vector of length three in the first block and a vector
+of length exactly two in the second. The term
+\(D^2v\otimes Dw\) survives while the other term vanishes.
+Thus selected squares act by rank at most one away
+from the identity on \(V\). Controlling a cover with
+these transvection squares is a weaker remaining case
+than the general cubic displacement problem.

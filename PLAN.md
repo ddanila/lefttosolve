@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, work on the characteristic-two image of a covered action on a large homocyclic abelian section. The congruence kernel now has uniformly bounded derived length by log interpolation. Cyclic lifting constrains a passing element in the image to Jordan blocks of size at most three; test whether this stronger cover bounds a derived term in the image.
+- Offline action: For MO 428515, control a characteristic-two group covered by cubic displacements. Tensor-square sections reduce this cover to involutions and give uniform descent. An exterior-square section forces passing squares to have rank at most one; test whether this intermediate condition controls a derived term without the tensor-square hypothesis.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
