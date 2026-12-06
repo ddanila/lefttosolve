@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 378052, inspect the dependent localization obstruction in CANDIDATES.md when the flat containing a circuit also lies on additional hyperplanes. Identify which part of the central arrangement forces a zero at a primitive root and whether it has a direct row or column certificate.
+- Offline action: For MO 378052, audit the visible-facet alternating sum in the direct Varchenko proof in CANDIDATES.md. Look for an elementary elimination proof of the compact convex polyhedral cover Euler sum that could replace a topological nerve theorem in Lean.
 - Offline inputs: `CANDIDATES.md`
