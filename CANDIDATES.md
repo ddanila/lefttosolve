@@ -8555,3 +8555,75 @@ the smaller squarefree intervals have the cyclic bound by
 the solvable-action result. The factorial inequality holds
 since the orbit has \(d>72\). This allows arbitrary
 complementary actions of these degrees.
+
+### The cyclic comparison when all natural orbits are large
+
+Assume every natural orbit of \(H_1<A_m\) has size greater
+than \(72\), with \([A_m:H_1]\) squarefree. Any overgroup
+\(D\) has orbits that coarsen those of \(H_1\) and thus also
+has full alternating factors on all its orbits. Consequently
+the parity-and-coarsening calculation applies to every
+coarsening, including ones whose component sizes coincide.
+The overgroup count is \(B_t\) for full parity, and
+\(B_t+B_iB_{t-i}\le B_t+B_{t-1}\) for the hyperplane case,
+with the notation above. The same assertion holds if the
+original orbit sizes are merely at least \(37\), provided
+\(H_1\) already contains the full alternating factors:
+any merged orbit then has size greater than \(72\), and
+any unmerged factor is inherited from \(H_1\).
+
+Write the \(t\) original sizes as \(a_1,\ldots,a_t\) and
+let \(M=m!/\prod_i a_i!\). Since \(M\) is squarefree,
+the binary valuation identity gives
+\[
+  \sum_i s_2(a_i)-s_2(m)=v_2(M)\le1 .
+\]
+This difference counts the total carries, with multiplicity,
+when all \(a_i\) are added in base two. Indeed if a column
+has raw sum \(r_j\), incoming carry \(c_j\), and output
+digit \(b_j\), then \(r_j+c_j=b_j+2c_{j+1}\). Summing
+over columns proves the claim. It follows that all but
+possibly one bit position occur in at most one \(a_i\),
+and that the exceptional position occurs at most three
+times. Removing at most two of the blocks therefore
+leaves sizes with disjoint binary supports, whose subset
+sums are distinct. In particular \(m\ge2^{t-2}-1\).
+
+For \(t\ge12\), there is a union of blocks with size
+\(2^{t-4}\le k\le m/2\). If a largest block has size at
+least \(m/2\), use its complement, which still contains
+at least \(t-3\) blocks with disjoint binary supports and
+therefore has size at least \(2^{t-3}-1\). Otherwise add
+blocks up to the first sum at least \(m/4\). The sum is
+at most \(3m/4\); choose that union or its complement to
+get an integer size of at least \(m/4\) and at most
+\(m/2\). The binomial coefficient for this union divides
+\(M\). As in the distinct-sum estimate,
+\[
+  \omega(M)\ge\log_m\binom{m}{k}
+    \ge\frac{k}{\log_2(2k)}
+    \ge\frac{2^{t-4}}{t-3}.
+\]
+For \(t=12\) this exceeds \(\log_2(B_{12}+B_{11})\).
+For \(t=13,14\) the bound exceeds \(1+t\log_2t\), using
+\(\log_2 13<19/5\) and \(\log_2 14<4\). For \(t\ge15\),
+\(2^{t-4}\ge t^3/2\) by induction, so the same inequality
+follows from \(\log_2 t\le t/2\).
+Thus the cyclic count is at least the overgroup count
+for \(t\ge12\). For \(2\le t\le11\), use the \(t-1\)
+composite binomial factors of \(M\) as in the
+parity-and-coarsening calculation, and
+\(B_t+B_{t-1}\le4^{t-1}\). The case \(t=1\) is immediate.
+There is no distinct-subset-sum hypothesis in this family.
+
+The normalizer quotient of each overgroup also has order
+at most two. The coarsened multinomial is squarefree and
+cannot have two disjoint pairs of equal sizes because that
+would give two factors of two. Three equal sizes are
+excluded by the three-block valuation check, since imposing
+the corresponding unordered block system gives a partition
+index \(I(a,3)\) with \(a\ge37\) dividing the squarefree
+index. Thus permutations of equal-sized orbits contribute
+at most a factor of two. If the overgroup has a parity
+defect, its coarsened multinomial is odd and there are no
+equal sizes, leaving only the factor of two from parity.
