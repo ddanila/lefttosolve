@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, compute the universal split-extension bimodule for a derived-length-three cubic group. Three additional pairs of diagonal modules failed to increase derived length, and the universal test can decide all split extensions of the fixed group.
+- Offline action: For MO 428515, test whether nonsplit cubic block extensions can increase derived length when the universal split test vanishes. All split cubic extensions of the order-8192 base stay at derived length three.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

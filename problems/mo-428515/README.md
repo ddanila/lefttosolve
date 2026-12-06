@@ -22084,3 +22084,46 @@ successive commutator dimensions:
 All three particular extensions therefore stay
 at derived length three. The universal bimodule
 test remains to be run for this group.
+
+### The universal test rules out an increase for the order-8192 base
+
+For the order-8192 cubic group above, the universal cubic
+group algebra \(R\) has dimension \(36\) over
+\(\mathbb F_2\). Its universal split-extension bimodule
+\(Q\) has dimension \(82\), and the conjugation span
+\(T\) of the universal map has dimension \(29\).
+The successive dimensions of
+\([T,G]\), \([[T,G],G']\), and
+\([[[T,G],G'],G'']\) are \(28,12,0\).
+Thus no split cubic block extension of this fixed
+group increases its derived length, regardless of
+the chosen cubic diagonal modules.
+
+The binary calculations can be reproduced with
+generator closure instead of enumerating all pairs
+of group elements. Enumerate the matrices from the
+three generators of the faithful 13-dimensional
+action in the previous construction. In the group
+basis the span of the norm vectors \(n_g\) initially
+has rank \(3648\). Close a row basis under left
+multiplication by the three generators. The resulting
+rank is \(8156\). The initial space was invariant
+under conjugation, so its left-ideal closure is also
+right-invariant and is the full cubic ideal.
+
+For \(Q\), take the tensor basis of the resulting
+36-dimensional quotient with its opposite. The
+relation vectors \(q_g\) initially span dimension
+\(429\). Close a row basis under left multiplication
+by each group generator in the first factor and by
+each opposite group generator in the second factor.
+The resulting rank is \(1214\) out of \(1296\).
+In the quotient, take the orbit span of the unit
+tensor under simultaneous conjugation using the
+three generators. Compute each commutator module
+by closing the differences by generators of the
+corresponding derived subgroup. The derived base
+orders in these steps are \(512,2,1\).
+This rules out one branch of the search. Nonsplit
+extensions and other derived-length-three base
+groups remain possible.
