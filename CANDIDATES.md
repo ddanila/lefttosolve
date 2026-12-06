@@ -781,6 +781,65 @@ they can use different auxiliary charts. For b²≤Ct
 this covers o(t²) lines when k=o(b), leaving the
 exterior lines with no such common shallow cap.
 
+### Bounded projection cuts reduce a subfamily to the interior case
+
+Fix a projection direction with distinct projected
+core coordinates and divide their order into
+consecutive blocks of k labels, with a possible
+short last block. Place a transverse line at
+each block boundary. Choose it off the finite
+set of core and outside points. A witness secant
+with both endpoints in one block belongs to a
+pool of O(kb) secants. By capacity, all four-point
+lines through any outside point with such a
+witness number O(kbt). The same estimate holds
+for endpoints in the same or neighboring blocks.
+
+For each remaining exterior point P choose its
+two witnesses and label P by the set of selected
+cut lines that cross either witness segment.
+The set is nonempty. If two exterior points
+P and Q of a counted line share a cut, put that
+cut at infinity. Each chosen extrapolated point
+then lies between the endpoints of its corresponding
+witness in the new chart. For example, write
+P=(1−s)A+sB with s outside [0,1] and let h be
+the affine functional vanishing on the cut. In
+the new chart the normalized weights are
+(1−s)h(A)/h(P) and s h(B)/h(P).
+Their sum is one and they have the same sign,
+since h(A) and h(B) have opposite signs. Thus
+both weights are positive. All incidences, the
+core size and the no-five-collinear condition
+are preserved. A rational choice of cut and
+chart yields rational transformed points, which
+can be scaled together to integer coordinates.
+
+For fixed k/b bounded away from zero there are
+only a bounded number of charts. If the interior
+case has a subquadratic bound, then so does the
+total number of exterior lines with a shared cut
+at this scale. This follows by applying the
+interior bound separately to each chart. If
+strict hull interior is demanded, the boundary
+points account for only O(bt) lines per chart
+by hull-edge secant capacity.
+
+In particular, given positive exterior line density,
+choose k as a sufficiently small fixed fraction
+of b so the O(kbt) loss is less than half that
+density. Any density left after using the
+interior bound must come from lines whose
+exterior points have disjoint sets of crossed
+cuts. Each witness spans a nonempty interval of
+cut indices, so the two witness intervals of one
+point cannot interleave with a witness interval
+of any other exterior point in the retained
+family. The same necessary condition can be
+imposed in any fixed finite list of projection
+directions, shrinking the chosen fraction k/b
+to absorb the combined exceptional counts.
+
 ### A witness wholly contained in a shallow cap is rare
 
 A different shallow configuration only needs one outside
