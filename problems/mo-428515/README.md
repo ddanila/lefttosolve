@@ -24608,3 +24608,51 @@ on the sum of their images and on the
 quotient by the intersection of their
 common kernels. For \(P=2\) the sole layer
 already gives this conclusion.
+
+### Early layers send fixed vectors to sections with shifted square zero
+
+Let \(U\) denote the mod-two action group and
+\(W=W_k\) for \(k\ge2\) with \(P-k>q\).
+Define the invariant subspaces
+\[
+  E=\sum_{X\in W}X(V^U),\qquad
+  E^*=\sum_{X\in W}(V^*)^U X\ \le V^*,
+  \qquad M=(E^*)^\perp .
+\]
+Here \(E^*\) denotes the specified subspace
+of the dual, and fixed covectors are those
+fixed by the contragredient action. Invariance
+of both spaces follows from conjugation
+invariance of \(W\).
+
+For each action element, take the shift
+from the total derivative-rank bound.
+Its displacement \(B\) satisfies \(D_B(W)=0\).
+For \(v\in V^U\) one has \(Bv=0\), hence
+\[
+   0=D_B(X)v=B^2Xv\qquad(X\in W).
+\]
+Thus \(B^2\) vanishes on \(E\).
+Dually \(\lambda B=0\) for
+\(\lambda\in(V^*)^U\), so
+\(0=\lambda D_B(X)=\lambda X B^2\).
+This gives square displacement zero on
+\(V/M\) for the very same shift.
+
+It follows from the dense-involution bound
+that both section actions have derived length
+bounded in terms of \(r\) for finite 2-group
+images. The test allows \(W\) to have no
+rank-one directions. These two sections
+can be combined with the rank-one sections
+by taking the sum of the controlled image
+spaces and the intersection of the controlled
+kernels. In particular with rank-one image
+\(I\) and common kernel \(F\) as above,
+the remaining section is only
+\[
+  (F\cap M)\big/\big((F\cap M)\cap(I+E)\big).
+\]
+If \(F\cap M\le I+E\), the three-section
+filtration gives the derived-length bound
+for the whole binary action.
