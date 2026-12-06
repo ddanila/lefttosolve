@@ -146,48 +146,48 @@ if r is the least positive residue of c modulo g,
 then cr≤a²−1. The same coefficient restriction
 applies after permuting the dimension roles.
 
-## Repeated odd dimensions in rank four
+## Two distinct nonunit dimensions each need multiplicity at least two
 
-Suppose the three nonunit dimensions are a,a,b with
-a odd and both values greater than one. Frobenius
-divisibility gives gcd(a,b)=1 since any common prime
-would divide D and also divide D−1. Also b divides
-2a²+1, so b is odd. It follows that ab divides D
-and the quotient is even. Put D/(ab)=2l. Then
+Suppose an integral Frobenius-type fusion ring has
+exactly two distinct nonunit dimensions a,b>1,
+occurring m,n times, respectively. Their gcd is one:
+a common prime would divide all nonunit dimensions
+and hence D−1, but Frobenius divisibility would
+also make that prime divide D.
 
-    2a²+b²+1 = 2lab.
+For any basis elements X,Y of degrees a,b,
+respectively, their product has no unit constituent.
+If u,v are the sums of coefficients at the two
+degrees, then au+bv=ab. Coprimality gives b∣u and
+a∣v, so every such product has all constituents at
+one degree. Call the resulting m by n array of
+choices the mixed-product array, using products
+XY in that order. Commutativity is unnecessary.
 
-The mutations a↦lb−a and b↦2la−b preserve the equation
-and positive integrality. The value l=1 is impossible
-by completing the square in b. For l≥2, while a,b>1,
-mutate the larger of a,b. The defining quadratic in
-that variable evaluated at the smaller s is
-(3−2l)s²+1<0, so the new entry is strictly smaller
-than s. Descent reaches a=1 or b=1. If a=1, then
-b divides 3 and b=1 or 3 both give l=2. If b=1,
-then a divides 1 after dividing the equation by two,
-so a=1 and again l=2.
+For each X, the dual product X*X has a degree-b
+constituent. Otherwise its dimension would be
+1 modulo a instead of zero. Frobenius reciprocity
+gives
 
-If a<b, the other b-root b′=4a−b satisfies 0<b′<a,
-and bb′=2a²+1. In the product of a basis element
-of dimension a with its dual, the coefficient of
-the basis element of dimension b is congruent to
-b modulo a, hence at least a−b′. This yields
+    ⟨X*X,Y⟩ = ⟨X,XY⟩,
 
-    a²−1 ≥ b(a−b′) = ab−2a²−1,
+so every row of the array contains a choice of a.
+For each Y, the dual product YY* has a degree-a
+constituent by the same dimension argument modulo b.
+Frobenius reciprocity gives
 
-which implies b≤3a. But b=4a−b′>3a. Thus the
-repeated odd dimension cannot be the smaller one.
+    ⟨X,YY*⟩ = ⟨XY,Y⟩,
 
-If b<a, the other a-root a′=2b−a satisfies
-aa′=(b²+1)/2 and 0<a′<b/2. The unique basis
-element of dimension b is self-dual. In its square,
-let v be the sum of the coefficients at the two
-basis elements of dimension a. Reducing the
-dimension equation modulo b gives av≡−1,
-so v≡2a≡−2a′ modulo b. The bound
-0≤v≤(b²−1)/a<b then gives v=b−2a′, which is odd.
-If the two basis elements of dimension a were
-dual to one another, their coefficients in the
-self-dual square would be equal, giving even v.
-Therefore both are self-dual in this remaining case.
+so each column contains a choice of b. Thus m,n
+are both at least two. In particular rank four
+cannot have repeated nonunit dimensions: three
+equal dimensions already violate Frobenius
+divisibility, and a repetition paired with a
+singleton violates the array constraint.
+
+In rank five with exactly two distinct nonunit
+dimensions, the multiplicities must be two and two.
+There are exactly two entries of each choice, so
+the choices alternate in the two-by-two array.
+This restricts the remaining associativity problem
+for this multiplicity pattern.
