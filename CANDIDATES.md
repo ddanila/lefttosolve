@@ -781,6 +781,41 @@ they can use different auxiliary charts. For b²≤Ct
 this covers o(t²) lines when k=o(b), leaving the
 exterior lines with no such common shallow cap.
 
+### A witness wholly contained in a shallow cap is rare
+
+A different shallow configuration only needs one outside
+point on the four-point line. Call a core secant short
+in this sense if its two core endpoints are contained
+in the same open half-plane containing at most k core
+points. The planar shallow-cutting lists cover all such
+label pairs. There are O(b/k) lists of size O(k), so
+there are O(bk) such unordered pairs and therefore
+O(bk) secants. For the covering argument it suffices to
+choose one witnessing half-plane per pair, so the query
+set is finite. The same side-preserving perturbation
+and duality as above apply.
+
+By capacity at most O(bk) outside points have a short
+witness secant. Each outside point lies on at most
+(t−1)/3 four-point lines, since every such line uses
+three other points and different lines through it
+have disjoint sets of other points. Hence the number
+of four-point lines containing even one such point is
+O(kbt), in either hull case. Under b²≤Ct this is
+o(t²) for k=o(b).
+
+For a strictly convex core, the condition includes
+every secant whose endpoints are within k−1 steps
+around the hull: the shorter closed arc can be
+enclosed in an open half-plane containing only its
+vertices by moving the chord between its endpoints
+slightly inward. Thus short hull chords can be
+removed regardless of whether the outside point
+lies on the chord or on its extension. This
+criterion is independent of the common-cap argument,
+which cuts two witness segments rather than enclosing
+one of them.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
