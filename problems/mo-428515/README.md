@@ -23482,3 +23482,29 @@ and the derived displacement degree doubles at
 each step. This gives derived length exactly four.
 It settles the cubic-action example in rank four
 while leaving the positive-cover question open.
+
+For an explicit witness, put \(g_i=1+X_i\).
+The checker finds
+\[
+  \bigl[\ [[g_1,g_2],[g_1,g_3]],\
+         [[g_1,g_2],[g_3,g_4]]\ \bigr]\ne 1.
+\]
+The two inner entries lie in the second derived
+subgroup. Its degree-eight displacement is
+nonzero by reduction against the full relation
+ideal. To reproduce the dimensions, rank, and
+witness, compile [check_four_generator_cubic.cpp](check_four_generator_cubic.cpp)
+with a C++20 compiler and run it.
+
+```sh
+c++ -std=c++20 -O3 problems/mo-428515/check_four_generator_cubic.cpp -o /tmp/check-four-generator-cubic
+/tmp/check-four-generator-cubic
+```
+
+The example rules out deriving a uniform
+derived-length bound of three from the
+characteristic-two cubic displacement condition
+alone. A bound of four or higher could still be
+sufficient for a positive-cover argument. The
+example itself satisfies the global equation
+\(x^4=1\).
