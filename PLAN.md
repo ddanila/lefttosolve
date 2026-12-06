@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test if a high power subgroup of a full quartic section has bounded derived length even when its fixed subgroup has unbounded rank. The cyclic wreath examples disprove the fixed-generator bound at every fixed power depth but are metabelian. Look for an argument that separates the large elementary abelian fixed part from longer derived chains.
+- Offline action: For MO 428515, test whether an exact order-four splitting action on a powerful finite 2-group has a power subgroup of bounded derived length. If the action is involutory on the square subgroup, that subgroup is metabelian by the involution-generated subgroup bound. Analyze what remains when the square of the action is still nontrivial there.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
