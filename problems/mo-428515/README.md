@@ -14543,6 +14543,40 @@ A nonzero map of degree at most two has support
 at least one quarter by the difference argument
 above. The strict density forces the map to vanish.
 
+### Only the third lower-central subgroup needs to be cancelled
+
+Keep $P/A$ elementary abelian and the shifting
+action trivial there. Write $C=\gamma_3(P)$.
+Then $C$ lies in $A$, since $P/A$ is abelian.
+The same full-quartic conclusion holds if
+$(I+J^2)C=0$, even if the displacement subgroup
+$[A,P]$ is larger or has unbounded exponent.
+This condition asks for inversion by $J^2$ on
+$C$ and includes the case where $C$ has exponent
+two and $J^2$ fixes it.
+
+Work in $P/C$, which has class at most two.
+The square map into $A/C$ still has vanishing
+third right differences. The displacement map
+$f(x)=x^{-1}\theta(x)\bmod C$ need no longer
+be a homomorphism, but
+
+$$
+f(xg)=T_{g^{-1}}f(x)+f(g)
+$$
+
+in additive notation, where $T_{g^{-1}}$ is
+conjugation by $g^{-1}$ on $A/C$. Every product
+of two action displacements on this section is
+zero: the first takes values in $[A,P]C/C$,
+which is central in $P/C$. Thus two right
+differences of $f$ are constant and the third
+vanishes. The map $x\mapsto x\theta(x)\bmod C$
+is again the sum of two maps of degree at most
+two. Since $I+J^2$ factors through $A/C$, the
+original fourth-power map has degree at most
+two. The density above $3/4$ makes it vanish.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
