@@ -14166,6 +14166,44 @@ sixteenth-power law above $3/4$, independently of
 the nilpotency class and with no condition on the
 square of the shifting action.
 
+### The linearized density bound for arbitrary shifted powers
+
+Let $A=H/K$ be an abelian $p$-group section normal in
+$\langle P,j\rangle$. Write $J_a$ for the endomorphisms
+that lower element orders by at least $a$ powers of $p$.
+For a positive integer $n$, set $\nu=v_p(n)$ and assume
+each $P$-action displacement lies in $J_a$ with
+$2a\ge\nu+1$. Let $\delta>1/p$ be the fraction of $s\in Pj$
+with $s^n=1$. Then for every $s^m\in H$,
+
+$$
+s^{m p^{\nu+c}}\in K,\qquad
+c=\left\lfloor\log_p\frac{1-1/p}{\delta-1/p}\right\rfloor.
+$$
+
+Indeed, reduce the norm $N_n(R)=I+R+\cdots+R^{n-1}$
+modulo $J_{\nu+1}$. Terms with two displacements vanish,
+and the displacement of a product is the sum of the
+displacements modulo the same ideal. Thus, for $R$
+ranging over the actions of $Pj$, the norm is a constant
+plus an additive homomorphism into the quotient ring.
+
+Fix $h=s^mK$ of order $p^e$, with $e>\nu$.
+Evaluate the reduced norm on $h$ modulo
+$A[p^{e-\nu-1}]$. At the action of $s$, the norm
+is $nh$, whose image is nonzero. Its zero fibre
+therefore has fraction at most $1/p$, since a nontrivial
+image of the homomorphism has order at least $p$.
+On the complementary fraction, at least $1-1/p$,
+the norm image has an element of order at least
+$p^{e-\nu}$. Every right coset of $H$ with that
+action has at most $p^{\nu-e}$ passing fraction, by
+translating by a passing representative if one exists.
+Averaging gives $\delta\le 1/p+(1-1/p)p^{\nu-e}$,
+hence $e\le \nu+c$. This includes the quartic result
+as $p=2$, $n=4$, $a=2$, and uses no centrality of
+the shifting action.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
