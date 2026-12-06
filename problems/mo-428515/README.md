@@ -11072,3 +11072,38 @@ However P^[4] now has exponent dividing 2^11,
 centralizes the 2^9-th power subgroup, and lies in
 the sixth upper-central term, by starting at
 2^30 A^(4) and using the new exponent cutoff 41.
+
+### The fourth group derived subgroup is a bilinear image
+
+Put V=A^(3) and L=[V,V]=A^(4). The fixed-ideal bound
+gives 2^41 L=0, and H=P^[3] has logarithms in 2^14 V.
+On 2^14 V the BCH product is exactly
+
+    X*Y = X+Y+2b(X,Y).
+
+Every bracket monomial of degree at least three has
+a factor 2^42 and lies in L, so the higher terms
+vanish. The quadratic correction is central in
+this subgroup by the same calculation. In particular
+H has class at most two and its commutator logarithms
+are exactly 4b(X,Y).
+
+Let W be the image of log(H) in 2^14 V/2^25 V.
+This image is an additive subgroup because the
+quadratic correction lies in 2^29 V. The rule
+(X,Y)↦4b(X,Y) defines an alternating bilinear map
+on W with values in 2^30 L. Changing a representative
+by an element of 2^25 V changes the value by a
+multiple of 2^(25+14+2)L, which is zero. Its image
+on the additive exterior square is exactly
+
+    log(P^[4]) = image(Λ²W → 2^30 L).
+
+Indeed the commutator values generate P^[4] and
+its multiplication is addition in these coordinates.
+Thus the remaining four-step question reduces to
+vanishing of a specific alternating form on an
+additive group of exponent dividing 2^11. In
+particular a cyclic W forces P^[4]=1, regardless of
+the number of cyclic summands of A in the exceptional
+exponent range.
