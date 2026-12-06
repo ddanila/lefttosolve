@@ -10887,3 +10887,47 @@ seven-step bound via Q must therefore use its origin
 as a deep torsion quotient of the near-full quartic
 group, or retain information about the image of
 P^[4] inside S.
+
+### A uniform seven-step bound via recovered Lie operations
+
+Work on the characteristic torsion subgroup with additive
+coordinates K=A[2^301]. Set J=K[2^202] and Q=K/J.
+Both correspond to characteristic group subgroups by
+the intrinsic power maps. Every group automorphism f of
+the BCH group on K induces a Lie automorphism of Q.
+
+To prove this, use the intrinsic class-two congruence
+formulas with r=100. Their modulus 2^(3r+2)K is zero,
+so f preserves addition and b on B=2^101 K. The identity
+f(2^101 X)=2^101 f(X) in BCH coordinates follows from
+preservation of group powers. Additivity on B therefore
+shows that f(X+Y)−f(X)−f(Y) is killed by 2^101, hence
+belongs to J. For the bracket, equivariance on B gives
+
+    2^202 f(b(X,Y))
+      = f(b(2^101 X,2^101 Y))
+      = b(2^101 f(X),2^101 f(Y))
+      = 2^202 b(f(X),f(Y)).
+
+The difference again belongs to J. Applying the same
+argument to the inverse confirms the induced Lie
+automorphism.
+
+Choose a dense coset of the BCH group on K in the
+original coefficient coset, and take a passing
+representative. Its conjugation action on K has order
+dividing four and induces the bracket-preserving action
+just proved on Q. The quartic passing density on the
+BCH group of Q is still above 7/8 by projection. The
+sixteenth-power equivariant result now gives
+(16Q)^(3)=0, or 2^32 Q^(3)=0 by eight-input scaling.
+Hence 2^32 K^(3)⊆J, and 2^234 K^(3)=0.
+
+In particular 2^254 K^(3)=0. The exact degree-eight
+criterion gives S^[3]=1 on S=exp(2^30 K), while
+P^[4]⊆S. Thus P^[7]=1 for every finite integral BCH
+group in the near-full quartic setting, including
+mixed additive orders and arbitrary original coefficient
+actions. This uses the lift by recovering the bracket
+on a larger quotient than the exponent-2^47 quotient
+needed for the exact word test.
