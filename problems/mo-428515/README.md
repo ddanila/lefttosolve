@@ -1670,3 +1670,49 @@ positive degrees. Use the quadratic subfamily to obtain
 the uniform finite-group bounds and the full cover to
 construct Q. The general problem still allows covers
 with no such quadratic density.
+
+## Localizing the degree-three case
+
+An ordinary cover of a locally finite 2-group by equations
+of degrees at most three gives a global positive identity.
+In an infinite such group, the linear and cubic equations
+have singleton fibers by the coprime-degree lemma. Remove
+those singletons by the one-translate construction. The
+remaining quadratic cover gives an identity by the
+finite inversion argument above. Finite groups already
+have bounded exponent. In a locally finite p-group for
+p > 3, all those equations are coprime-degree, so a group
+with an r-equation cover has at most r elements. For p = 3,
+the singleton removal reduces the infinite case to a
+cover by cubics alone.
+
+Consequently, for a torsion locally nilpotent group with
+an ordinary cover of degrees at most three, only the
+3-primary factor can obstruct a global identity. The
+primary factors inherit ordinary covers by projection.
+Apply the direct-product Hall argument to the restricted
+product, using the identity on the complement of the
+finite head and the individual identities on the head.
+In this argument a bounded collection of small factors
+cannot create a new obstruction. This reduction concerns
+ordinary covers on the torsion group and does not assume
+that arbitrary outside automorphisms of a torsion
+subgroup are inner on its primary factors.
+
+For an arbitrary cubic equation normalize it to
+P(x) = x α(x) β(x) = b. If g is one solution, write x = yg.
+Then P(yg)P(g)^(-1) =
+y (inn(g) α)(y) (inn(g α(g)) β)(y).
+Thus a cubic fiber is a translate of the set on which
+the product of three specified automorphic images is 1.
+For a true cube fiber the two automorphisms in this
+expression are successive powers of inn(g), but for
+independently chosen intervening coefficients they need
+not be powers of one automorphism. The finite theorem
+about an automorphism agreeing with cubing gives a
+solvable-radical index bound under a different hypothesis
+and does not give the needed derived-length bound.
+[Bors, finite groups with many inverted, squared or cubed elements](https://arxiv.org/pdf/1601.04311).
+The unresolved finite-group step here is to control the
+derived length from a large fiber of the twisted cubic
+product, in particular on finite 3-groups.
