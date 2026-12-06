@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, combine the Lie-type fiber bounds with the alternating and rank bounds to prove a uniform radical-index bound. Audit automorphism coverage and the passage from a simple-coordinate bound to the finite socle.
+- Offline action: For MO 428515, use the new radical-index bound to reduce the locally finite cubic case to a normal locally solvable subgroup. Seek a bounded derived length for its coefficient-orbit subgroups, starting with the dense shifted-cube case.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

@@ -5072,3 +5072,86 @@ Bruhat cells have fraction at most
 (|W|-1)/q. This gives a bound tending
 to zero also for the exceptional graph
 actions in split G₂.
+
+## Uniform radical index for finite cubic covers
+
+Combine the preceding bounds as follows. If F
+has an ordinary cover by r cubics, some
+normalized automorphic cubic has density at
+least 1/r. Bors's theorem then bounds the
+alternating degrees and classical Lie ranks
+of the composition factors. The exceptional
+ranks are bounded by their finite root-system
+list. There are finitely many sporadic groups
+and finitely many small exceptions to the
+usual Lie-type constructions.
+[Bors, Theorem 1.2.2](https://arxiv.org/abs/1608.00131)
+
+For the simple Lie-type families, the standard
+automorphism description decomposes the actions
+into inner-diagonal and field or diagram actions.
+The highest-root argument handles split groups
+with length-preserving diagram actions and
+the ordinary diagram twists. The paired-root
+argument handles the length-changing graph
+actions in split B₂, F₄ and G₂ in the
+exceptional characteristics. The Suzuki
+and two Ree estimates use their inner and
+field actions. Thus for each allowed rank
+the maximal cubic fiber fraction tends to
+zero as the field grows, uniformly over the
+coefficient actions.
+[Automorphism description, following GLS Theorem 2.5.12](https://londmathsoc.onlinelibrary.wiley.com/doi/10.1112/jlms.12935)
+
+Take the quotient F/R by its solvable radical
+and restrict its projected cover to its
+socle S. Fix a coordinate of S isomorphic
+to a simple factor L. In each equation, if
+the three output inputs all come from that
+same coordinate, use the maximal cubic fiber
+fraction on L. If the variables instead
+come from at least two coordinates, one
+occurs exactly once and the fraction is at
+most 1/|L|. In particular the cover forces
+the sum of the r selected coordinate
+fractions to be at least one. This bounds
+the field size of every Lie-type factor
+in S in terms of r. Only the factors of S
+are needed for this step, not every factor
+in an arbitrary composition series of F.
+
+There are now finitely many possible types
+of simple factors of S. By the nonconstant
+varied-map bound they have a common maximal
+coordinate fraction θ<1. Disjoint coordinate
+counting gives r θ^ceil(k/7) ≥ 1 when
+S has k factors. So S has bounded order,
+and its trivial centralizer in F/R gives
+an embedding of F/R into Aut(S). This
+bounds [F:R] in terms of r alone, with
+no field-size hypothesis.
+
+There is also a local consequence. If G
+is locally finite and admits such a cover,
+consider its finite subgroups containing
+all coefficients and targets. Each inherits
+the cover. Choose an ultrafilter on these
+subgroups containing every cofinal tail,
+and let K consist of elements that belong
+to the finite subgroups' radicals on a
+set in the ultrafilter. The subgroup and
+normality laws pass to K by intersecting
+finitely many such sets. If G/K had more
+cosets than the uniform index bound, take
+that many pairwise distinct representatives.
+Their differences would simultaneously
+avoid the finite radicals on an ultrafilter
+set, which contradicts the index bound.
+Each finite set in K is contained in some
+finite radical, so K is locally solvable.
+This gives a normal locally solvable
+subgroup of bounded index in G. The
+argument supplies no uniform derived-length
+bound for those finite radicals, which is
+still needed to conclude a positive law
+by the uniform-word method.
