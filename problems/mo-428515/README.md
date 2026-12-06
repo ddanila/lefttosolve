@@ -13589,6 +13589,41 @@ four. With bounded spread it gives a factor
 independent of rank, absolute exponent and the
 size of the action image.
 
+### Large gaps between cyclic exponents need only a factor of four
+
+Keep the relation $4h=Fh$ with $F(A)\subseteq 8A$.
+Write the distinct cyclic exponents of $A$ as
+$a_1<\cdots<a_d$, so that the cyclic orders are
+$2^{a_i}$. Cut this list into consecutive blocks,
+ending a block at $a_j$ by passing from the current
+power subgroup to $2^{a_j}A$. More precisely, the
+block from $a_i$ to $a_j$ corresponds to
+$2^{a_{i-1}}A/2^{a_j}A$, with $a_0=0$.
+Its cyclic summands have exponent spread at most
+$a_j-a_i$: summands of order larger than $2^{a_j}$
+are truncated at the upper endpoint of the block.
+
+The endomorphism $F$ preserves every power subgroup
+and sends it into eight times itself. The equation
+also holds after multiplying $h$ by any integer.
+Thus if a multiple of $h$ lies in $2^{a_{i-1}}A$,
+the preceding bound sends it into $2^{a_j}A$ on
+multiplying by $2^{2+a_j-a_i}$. Iterating across the
+blocks gives $2^E h=0$, with $E$ the sum of those
+block costs. A gap $a_{i+1}-a_i$ contributes its
+actual size if internal to a block and contributes
+two if used as a cut. Choosing the cheaper option
+at every gap gives
+
+$$
+E=2+\sum_{i=1}^{d-1}\min(2,a_{i+1}-a_i).
+$$
+
+In particular, $E\le 2d$, independently of the
+size of the gaps. The same relation therefore gives
+$s^{m2^E}\in K$ on this abelian layer, even when
+its exponent spread is arbitrarily large.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
