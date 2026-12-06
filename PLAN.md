@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether shifted square differences can be localized at boundedly many image heights in a common invariant flag. Such localization gives descent even with arbitrarily many square values.
+- Offline action: For MO 428515, bound the longest chain of invariant-flag transitions from shifted square differences. This replaces the image-height count, which is unbounded in the dispersed-square example even though its transitions form paths of length at most one.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
