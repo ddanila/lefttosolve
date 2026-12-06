@@ -625,3 +625,11 @@ coefficient tensor with the two degree-three elements
 as the dual pair. Every other newly checked codegree
 had no dimension tuple after the filter. The lower
 bound for a single dual pair is therefore q≥63.
+
+The next exact run checked q=63, 64, 67, and 68 with
+`--quadratic-filter`. Each completed with zero dimension
+tuples. These were all remaining values through 68 in the
+necessary residue classes 0 and 3 modulo four. Thus a
+rank-five counterexample with a single dual pair must now
+have q≥71. The argument still leaves arbitrarily large
+codegrees.
