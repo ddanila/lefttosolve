@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, the uniform mixed-pairing bound is now local to the coefficient orbits of two outer elements and survives a bounded-order lower-central tail. Test whether the full quartic identity bounds the order of that tail in these finite powerful action groups.
+- Offline action: For MO 428515, the full quartic identity allows unbounded lower-central action tails even on split rank-three modules. Test whether the mixed pairings annihilate those tails directly, using the exact logarithmic derivation identity.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

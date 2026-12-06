@@ -12682,3 +12682,72 @@ be approached by bounding the order of the
 high commutator actions in these small
 coefficient-stable orbit subgroups, without
 requiring an overall bound on their class.
+
+### The quartic norm does not bound the order of local lower-central tails
+
+The bounded-order orbit-tail condition cannot be
+deduced from the splitting identity and the
+congruence hypotheses alone. This already fails
+on split free modules of rank three with a
+nonzero equivariant pairing.
+
+Let R=ℤ₂[i]/2ⁿ and A=R². Write F for the operator
+interchanging its two coordinates and set
+
+    D=(1+2F)(1−2F)⁻¹,    T=diag(i,−i).
+
+Both denominators are invertible, and
+
+    D−1=4F(1−2F)⁻¹,    TDT⁻¹=D⁻¹.
+
+Let K=A⋊⟨t⟩ with t acting by D and having the
+order of D. This is a finite powerful 2-group:
+D is congruent to the identity modulo four,
+and all group commutators lie in 4A⊆K⁴.
+The coefficient α acts by T on A and inverts
+t. It has order four. In K⋊⟨x⟩, with x inducing
+α and x⁴=1, the square of every element of
+xK lies in Ax², since x inverts the quotient
+by A. Since x² inverts A, all these squares
+have order at most two. Hence the quartic
+norm is full on K.
+
+Use V=W=A⊕R with action
+
+    ρ(a,t^j) = [[D^j, 4a], [0, 1]].
+
+The coefficient operator diag(−T,−1)
+intertwines this action with α. Its grades
+are 3, 1 and 2, all nonzero, so its additive
+quartic norm is full. Every action is
+congruent to the identity modulo four
+in the endomorphism ring. For a nonzero
+pairing take C=Λ²V/Λ²A and let the pairing
+be wedge followed by projection. The
+submodule Λ²A is invariant under the outer
+action and coefficient. The quotient has
+grades 1 and 3, so its additive norm is
+full as well, and its actions are again
+congruent to the identity modulo four.
+
+Take the two outer elements t and a primitive
+coordinate vector a∈A. For any fixed c≥1 the
+commutator obtained by applying t to a
+successively c times lies in the (c+1)-st
+lower-central subgroup of their coefficient
+orbit subgroup. Its translation vector is
+
+    (D−1)^c a = 4^c (F(1−2F)⁻¹)^c a.
+
+The operator in parentheses is invertible.
+In ρ this translation acts by the upper-right
+entry 4(D−1)^c a, so its operator order is
+2^(n−2c−2) for n>2c+2. This goes to infinity
+at every fixed depth c. The affine
+representation has no displacement in its
+grade-two quotient, so the example does not
+make the mixed pairing large. It shows
+that bounded-order lower-central tails
+are too strong as a general route even in
+the split setting. The separate fixed-rank
+mixed-pairing bound still applies here.
