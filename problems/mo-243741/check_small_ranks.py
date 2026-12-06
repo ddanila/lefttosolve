@@ -172,28 +172,47 @@ def check_codegree_seven():
                     report_dual_pair(dimensions, values[repeated])
 
 
-def check_codegree_eight():
-    """Check the divisor pairs in which z or its complementary divisor is at most 48."""
+def check_two_term_codegree(codegree):
+    """Check all tuples from the two nonzero character coefficients at q=8,11,12."""
+    # The relation is u*x + v*y + 1 = 0. The repeated degree is x or z.
+    u, v, weights = {
+        8: (2, 1, (2, 1, 1)),
+        11: (1, 2, (2, 1, 1)),
+        12: (1, 2, (1, 1, 2)),
+    }[codegree]
+    wx, wy, wz = weights
+    left_bound = v*v + wy
+    gcd_bound = left_bound * (u*u + wx)
+    ratio_bound = 1 + 2*wx*v + 2*wy*u
+    small_limit = 2 * wz * gcd_bound * ratio_bound
     candidates = set()
-    for small in range(1, 49):
+    for small in range(1, small_limit + 1):
         for complementary in (False, True):
-            modulus = (small**2 + 2) * (2 if complementary else 1)
-            for repeated in divisors(modulus, primes_through(isqrt(modulus))):
-                if repeated < 2:
+            if complementary:
+                modulus = left_bound * (v*v*small**2 + wz*left_bound)
+            else:
+                modulus = v*v*wz*small**2 + left_bound
+            for x in divisors(modulus, primes_through(isqrt(modulus))):
+                if x < 2:
                     continue
                 for sign in (-1, 1):
-                    related = 2 * repeated + sign
-                    subtotal = 1 + 2 * repeated**2 + related**2
+                    y, remainder = divmod(u*x + sign, v)
+                    if remainder or y < 2:
+                        continue
+                    subtotal = 1 + wx*x**2 + wy*y**2
                     if subtotal % small:
                         continue
-                    other = subtotal // small if complementary else small
-                    if other < 2 or len({repeated, related, other}) < 3:
+                    z = subtotal // small if complementary else small
+                    if z < 2 or len({x, y, z}) < 3:
                         continue
-                    total = subtotal + other**2
-                    if total % repeated == 0 and total % related == 0:
-                        candidates.add((tuple(sorted((repeated, repeated, related, other))), repeated))
+                    total = subtotal + wz*z**2
+                    if total % x == 0 and total % y == 0:
+                        ordered = tuple(sorted((x,)*wx + (y,)*wy + (z,)*wz))
+                        repeated = x if wx == 2 else z
+                        candidates.add((ordered, repeated))
     for dimensions, repeated in sorted(candidates):
         report_dual_pair(dimensions, repeated)
+    print(f'Codegree {codegree}: {len(candidates)} dimension tuples')
 
 
 def main():
@@ -203,14 +222,15 @@ def main():
     codegree = parser.add_mutually_exclusive_group()
     codegree.add_argument('--codegree-seven', action='store_true')
     codegree.add_argument('--codegree-eight', action='store_true')
+    codegree.add_argument('--two-term-codegree', type=int, choices=(8, 11, 12))
     args = parser.parse_args()
-    if args.codegree_seven or args.codegree_eight:
+    if args.codegree_seven or args.codegree_eight or args.two_term_codegree:
         if args.maximum_dimension is not None or args.maximum_least_dimension is not None:
             parser.error('codegree checks take no dimension bound')
         if args.codegree_seven:
             check_codegree_seven()
         else:
-            check_codegree_eight()
+            check_two_term_codegree(args.two_term_codegree or 8)
         return
     if (args.maximum_dimension is None) == (args.maximum_least_dimension is None):
         parser.error('specify a dimension bound or a codegree check')

@@ -357,3 +357,47 @@ Frobenius divisibility. None has a coefficient
 tensor with the repeated dimension assigned to a
 dual pair. Together with the congruence q≡0,3
 modulo four, this raises the lower bound to q≥11.
+
+## Two-term character relations give finite dimension searches
+
+The complementary-divisor argument extends to any
+fixed relation ±ux±vy+1=0 with u,v>0. Let z be the
+third distinct dimension, and use weights w_x,w_y,w_z
+for their multiplicities. Set B=1+w_x x²+w_y y²,
+k=B/z, H=v²+w_y, and G=H(u²+w_x).
+The relation implies gcd(x,y)=1. Reducing the
+total dimension modulo gcd(x,z) and multiplying by
+v² shows that this gcd divides H. Similarly
+gcd(y,z) divides u²+w_x. Hence D≥xyz/G.
+
+Since D=z(k+w_z z), one gets z+k≥xy/(w_z G)
+and min(z,k)≤2w_z G B/(xy). The relation bounds
+x/y≤2v/u and y/x≤2u/v, because x,y≥2. Thus the
+search can use the integer bound
+2w_z G(1+2w_x v+2w_y u) for the smaller divisor.
+
+If z is the small divisor, reduction modulo x
+gives x∣v²w_z z²+H. If k is the small divisor,
+use v²B≡H and v²w_z z²≡−H modulo x, together with
+B=kz, to obtain x∣H(v²k²+w_z H). In either case
+factoring the bounded right-hand side gives x,
+and the character relation determines y.
+
+For q=11 the parity and sum-of-squares formulas
+force the dimension relation between the repeated
+degree x and a self-dual degree y of the form
+x=2y±1. The possibility |t|=3 with both other
+coefficients zero is excluded by orthogonality.
+For q=12 the only admissible coefficients have
+t=0 and the two self-dual coefficients of
+absolute values one and two. Thus x=2y±1
+holds between the self-dual degrees and z repeats.
+
+    scripts/capped.sh python3 problems/mo-243741/check_small_ranks.py --two-term-codegree 11
+    scripts/capped.sh python3 problems/mo-243741/check_small_ranks.py --two-term-codegree 12
+
+The verifier checked fifteen tuples for q=11 and
+seven for q=12, with zero compatible coefficient
+tensors in both cases. It reproduces the fourteen
+tuples at q=8. This raises the least possible
+codegree for a single dual pair to fifteen.
