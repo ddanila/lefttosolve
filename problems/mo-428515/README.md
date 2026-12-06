@@ -13294,6 +13294,45 @@ degree 16 from the solvable lift still applies. These
 groups are outside the powerful 2-group setting since
 the commutator with $c$ need not lie in $P^4\subseteq 4A$.
 
+### A small action on each abelian layer recovers a coset power
+
+Let $H/K$ be an abelian section normal in
+$\langle P,j\rangle$, with $H\le P$. Let $r$ be the
+order of the image of $P$ acting on $H/K$. If the
+quartic passing fraction in $Pj$ is greater than
+$1-1/(2r)$, every action realized by an element of
+$Pj$ has zero quartic norm on $H/K$.
+
+Indeed, partition $Pj$ by its induced action on $H/K$.
+There are $r$ classes of equal size, so each has a
+strict passing majority. The subgroup $H$ acts
+trivially on $H/K$, and hence each action class is a
+union of right cosets of $H$. Choose a majority coset
+in the class and a passing representative $t$ in it.
+The map $h\mapsto(ht)^4\bmod K$ on $H/K$ is the
+quartic norm of the common action in the class. Its
+kernel contains more than half of $H/K$, making the
+norm zero.
+
+Now let $s\in Pj$ and suppose $s^m\in H$. Its image
+in $H/K$ is fixed by the action of $s$, so the zero
+norm of this image is $4(s^mK)$ in additive notation.
+Thus $s^{4m}\in K$. For a series of abelian sections
+of length $d$, the same argument gives the literal
+coset power $s^{m4^d}=1$, provided the density exceeds
+$1-1/(2r_i)$ at each layer and $s^m$ starts in the
+top subgroup. The central-series case corresponds to
+$r_i=1$ throughout.
+
+The strict threshold is necessary already at $r=2$.
+Take $P=C_8\rtimes C_2$ with the inversion action,
+$H=C_8$, $K=1$, and an independent central $j$ of
+order four. All eight elements of the inversion
+class pass, and four of eight in the trivial action
+class pass. The density is $3/4$, while the norm in
+the trivial action class is multiplication by four
+on $C_8$, which is nonzero.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
