@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 337981 R2, compare the normalized divisor variance when a fixed prime exponent e increases to e+1 or e+2. Use the centered uniform exponent distribution in CANDIDATES.md. Check whether its absolute value is stochastically ordered and whether the variance term needs a separate estimate.
+- Offline action: For MO 337981 R2, study collisions between powers of different primes. For n=p^e compute the p-adic valuation of the integer numerator (e+1) sigma_2(n)-sigma_1(n)^2. Compare the resulting reduced denominator with that for q^f, using the divisibility ordering already checked in CANDIDATES.md.
 - Offline inputs: `CANDIDATES.md`
