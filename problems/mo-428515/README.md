@@ -8317,3 +8317,49 @@ control the remaining cosets. The argument is for the
 operator sum associated to an exact quartic splitting
 coset and does not require the operators in K to be
 unipotent.
+
+### A near-full quartic coset in an arbitrary metabelian extension
+
+Let P be finite, let j normalize P with j⁴=1, and
+suppose (pj)⁴=1 on more than 15/16 of P. If P has
+a j-invariant abelian normal subgroup A with P/A
+abelian, then (pj)¹⁶=1 for every p in P. This includes
+every metabelian P by taking A=P′, with no splitting
+assumption on the extension.
+
+Indeed the quartic norm on P/A is a homomorphism,
+since P/A is abelian. More than half the quotient
+passes the norm test, so every element does. For a
+fixed p, put s=pj and write S=Ad(s)|_A. In additive
+notation on A one has
+
+    (a s)⁴ = (1+S+S²+S³)a + s⁴,
+
+where s⁴ belongs to A by the quotient conclusion.
+If the linear operator in parentheses is nonzero,
+at most half of the a-fibre can solve the equation.
+Thus the fraction of p for which this operator is
+nonzero is at most twice the original exceptional
+fraction, strictly less than 1/8. The image of P
+acting on A is abelian because A itself acts
+trivially. Its elements have equal-size preimages
+in P. The abelian operator-coset gap therefore
+makes the operator sum zero for all p.
+
+Now s fixes s⁴ by conjugation. Applying the zero
+operator sum to s⁴ in A gives 4s⁴=0 in additive
+notation, so s¹⁶=1. In particular every quartic
+norm is already trivial modulo A[4]. This proof
+also works if the quotient is known separately to
+have the full quartic splitting identity and the
+action image has a θ-invariant abelian normal
+subgroup of index m, provided the exceptional
+fraction in P is less than 1/(16m).
+
+The statement for an actual coset can be normalized
+at any good representative j, so the order-four
+hypothesis on j is automatic there. The conclusion
+bounds the power on the entire coset. It leaves
+open the corresponding step for general untethered
+quartic equations and for unbounded-index nonabelian
+operator images.
