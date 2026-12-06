@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, study twisted cubics with larger finite coefficient actions. Use the two fixed adjacent commutation relations from monochromatic progressions and test whether they force a uniformly solvable orbit subgroup or a usable smaller action.
+- Offline action: For MO 428515, extend the central-product reduction when some cubic equations concentrate all three labels in a single factor. Test whether the concentrated equations can be treated by a smaller cyclic action while eliminating the singleton fibers from the other equations.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
