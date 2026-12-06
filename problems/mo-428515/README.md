@@ -13756,6 +13756,49 @@ gives $8h=0$. Thus $s^{8m}\in K$ for every
 such $s$, with no bound assumed on the action
 exponent, rank or cyclic exponent spread.
 
+### A central squared action also gives a factor-eight lift
+
+Let $J$ have order dividing four and suppose $J^2$
+centralizes the action image of $P$ on $A=H/K$.
+Assume the actions of $P$ have displacements both in
+$I_2$ (image contained in $4A$) and in $J_2$
+(lowering orders by at least two powers of two).
+Here the passing fraction is strictly above $3/4$.
+
+Let $\theta(T)=JTJ^{-1}$. For a passing element
+with action $TJ$, we have
+$(TJ)^4=(T\theta(T))^2=I$. By the displacement
+identity for $I+I_2$, the action $T\theta(T)$ is
+trivial on $2A$. Consequently the induced $\theta$
+inverts more than three quarters of the action
+image on $2A$. An automorphism inverting that
+fraction inverts the entire group. Indeed, for any
+inverted element $x$, more than half of all $y$
+have both $y$ and $xy$ inverted, so more than half
+commute with $x$. Its centralizer must be the whole
+group. The inverted elements therefore lie in the
+center, which has size greater than half the group.
+In an abelian group the inversion condition defines
+a subgroup, which is again the whole group.
+
+It follows that for every $s\in Pj$, $R_s^2$ agrees
+with $J^2$ on $2A$. For a majority representative
+$t$ with zero norm and $D=R_t-R_s$, the endomorphism
+$R_t^2D-DR_s^2$ has image killed by two, since $J^2$
+commutes with both actions. If $s^m\in H$ and
+$h=s^mK$, the norm identity becomes
+
+$$
+0=4h+(4I+2R_t)Dh+e,\qquad 2e=0.
+$$
+
+If $h$ has order $2^n$ with $n\ge4$, the second
+term is killed by $2^{n-3}$ because $D\in J_2$.
+The same is true of $e$, while $4h$ has order
+$2^{n-2}$. This is impossible. Hence $8h=0$ and
+$s^{8m}\in K$. The two displacement assumptions
+coincide when $A$ is homocyclic.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
