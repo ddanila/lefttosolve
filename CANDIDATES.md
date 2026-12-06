@@ -852,6 +852,43 @@ the four supports have sixteen distinct labels.
 This restriction does not assume convex position or
 generic coordinates.
 
+### A matching of witnessing secants retains a constant fraction
+
+After discarding the O(b³) lines with repeated core labels,
+one can thin the outside set so that no two retained points
+use the same chosen secant, at constant cost in the number
+of remaining four-point lines. Fix two witnesses for each
+outside point. Join two outside points in a conflict graph
+when their chosen witnesses share a secant. This graph has
+maximum degree at most two: each of the two secants of a
+point can supply at most one other outside point. The four
+outside points on a retained candidate line have no mutual
+conflict, because their chosen core labels are disjoint.
+
+Mark each outside point independently with probability one
+half. Keep a point precisely if it is marked and none of its
+conflict neighbors is marked. For any one of the clean
+four-point lines, all its outside points are kept if they
+are marked and all their external neighbors are unmarked.
+There are at most eight such neighbors, so this event has
+probability at least 2^−12. Linearity of expectation gives
+a thinning that keeps at least this fraction of all clean
+lines. Its chosen witness pairs form a matching on the
+graph of core secants. The core itself is kept, so the hull
+classification of every surviving line is unchanged.
+
+Near saturation, first discard lines through outside
+points with additional secants, as above. For those
+remaining outside points the two chosen witnesses are
+all their witnesses, so the matching property then
+holds for actual secant incidences as well. If the
+original count were a positive fraction of t², a constant
+fraction would survive and the retained point set would
+still have size Ω(t), since each four-point line consumes
+six point pairs. Hence an upper-bound proof can work
+with a matching of witnessing secants at the cost of
+a constant change in the core-size parameter.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
