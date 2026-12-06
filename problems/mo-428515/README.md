@@ -3124,3 +3124,44 @@ assert any((a | b | c | d).bit_count() == 60
 
 Four shifted cubics do cover A5 by the last check,
 so the exclusion at three surviving tests is sharp.
+
+## Factor permutations make cubic fibers small
+
+Consider a section that is a direct power of A5,
+with each conjugation permuting the factors and
+applying coordinate automorphisms induced by S5.
+For a normalized cubic z z^a z^c, call the test
+factor-preserving if both actions preserve each
+factor. Otherwise some output coordinate receives
+its three entries from at least two distinct input
+coordinates. One input coordinate occurs exactly
+once in this output. With all other inputs fixed,
+the output is a bijection of that remaining input:
+it is an automorphism followed by left and right
+multiplication by fixed elements. The fraction
+passing this one output condition is exactly 1/60.
+
+To count a family of tests together, fix a coordinate
+on which to test all factor-preserving equations.
+For each remaining equation choose an output as above
+and include its at most three input coordinates.
+Choose the finitely many selected input entries
+independently and uniformly in A5, and put the
+identity in all other coordinates. Every original
+solution must pass the selected output condition
+for its equation. This works also for an infinite
+direct power, since the finite sample consists of
+elements supported on the selected input coordinates.
+
+For up to three factor-preserving tests the union
+on the selected coordinate has size at most 48,
+by the single-factor analysis. For up to two, the
+simpler bound of 42 suffices, and for one it is 21.
+For each test that permutes factors, the additional
+fraction covered is at most 1/60. A cover with up
+to three tests is therefore impossible, and a
+cover with four tests requires that all four
+preserve every factor. For example, with three
+factor-preserving tests and one other, the total
+fraction is at most 49/60. No transitivity or
+bound on the number of factors is needed.

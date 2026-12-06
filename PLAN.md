@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test the A5 cubic fiber bound on direct powers with factor-permuting conjugations. Determine whether a few factors suffice to exclude a cover with at most three surviving tests.
+- Offline action: For MO 428515, classify the four factor-preserving test covers on an A5 direct power. Check whether covering the product forces all but one factor to have a tautological equation in at least one test.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
