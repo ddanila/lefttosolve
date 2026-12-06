@@ -82,4 +82,38 @@ theorem quartic_zero_6263_has_prime_cofactor_lt_10007_sq (n : ℕ)
   by_contra! hlt
   exact hne (eq_6263_of_prime_dvd_lt_10007_of_quartic_zero n p hn ho hprime hlt hpn hz)
 
+theorem shortBernoulliIndex_gcd_10007 (n p : ℕ) (hn : 7 ≤ n) (ho : Odd n) (hp : p.Prime)
+    (hbound : p ≤ 2 * (6263 * 10007))
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    let g := (((n - 3) % (p - 1)) + 3).gcd (p - 1)
+    g = 1 ∨ g = 6263 ∨ (g.Prime ∧ 10007 ≤ g) := by
+  apply shortBernoulliIndex_gcd_of_small_prime_with_6263 n p 10007 hn ho hp (by decide)
+    hbound _ hz
+  intro q hq hqn hne
+  by_contra! h
+  exact hne (eq_6263_of_prime_dvd_lt_10007_of_quartic_zero n q hn ho hq h hqn hz)
+
+/-- The extended index filter tests primes through twice the square of 10007. -/
+theorem shortBernoulliIndex_gcd_twice_10007_sq (n p : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hp : p.Prime) (hbound : p ≤ 2 * 10007 ^ 2)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    let g := (((n - 3) % (p - 1)) + 3).gcd (p - 1)
+    g = 1 ∨ g = 6263 ∨ (g.Prime ∧ 10007 ≤ g) ∨
+      ∃ q, q.Prime ∧ 10007 ≤ q ∧ q ≠ 6263 ∧ g = 6263 * q := by
+  apply shortBernoulliIndex_gcd_of_prime_lt_twice_floor_sq n p 10007 hn ho hp hbound _ hz
+  intro q hq hqn hne
+  by_contra! h
+  exact hne (eq_6263_of_prime_dvd_lt_10007_of_quartic_zero n q hn ho hq h hqn hz)
+
+/-- The factor restrictions for the reduced index gcd hold at every prime. -/
+theorem shortBernoulliIndex_gcd_factor_restrictions_10007 (n p : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    let g := (((n - 3) % (p - 1)) + 3).gcd (p - 1)
+    (¬ 6263 ^ 2 ∣ g) ∧ (∀ q : ℕ, q.Prime → q ∣ g → q ≠ 6263 → 10007 ≤ q) := by
+  apply shortBernoulliIndex_gcd_factor_restrictions n p 10007 hn ho _ hz
+  intro q hq hqn hne
+  by_contra! h
+  exact hne (eq_6263_of_prime_dvd_lt_10007_of_quartic_zero n q hn ho hq h hqn hz)
+
 end OMA.A284760

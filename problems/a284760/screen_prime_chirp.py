@@ -10,19 +10,16 @@ from generate_prime_range import prime_factors
 from screen_6263_power_cofactors import sieve_primes
 
 
-# Lean verifies shortBernoulliIndex_gcd_twice_9803_sq in PrimeBatch9800.lean.
+# Lean verifies shortBernoulliIndex_gcd_factor_restrictions_10007 in PrimeBatch10000.lean.
 EXCEPTIONAL_PRIME = 6263
-VERIFIED_PRIME_FLOOR = 9803
-GCD_FILTER_LIMIT = 2 * VERIFIED_PRIME_FLOOR ** 2
+VERIFIED_PRIME_FLOOR = 10007
 
 
 def passes_verified_gcd_filter(prime, index):
     common = gcd(index + 3, prime - 1)
-    if common in (1, EXCEPTIONAL_PRIME):
-        return True
     if common % EXCEPTIONAL_PRIME == 0:
         common //= EXCEPTIONAL_PRIME
-    return common >= VERIFIED_PRIME_FLOOR and prime_factors(common) == [common]
+    return all(q >= VERIFIED_PRIME_FLOOR for q in prime_factors(common))
 
 
 def square_survivors(prime):
@@ -76,12 +73,10 @@ def main():
     parser.add_argument('first', type=int)
     parser.add_argument('last', type=int)
     parser.add_argument('--gcd-filter', action='store_true',
-                        help=f'skip cube checks using the verified gcd restriction through {GCD_FILTER_LIMIT}')
+                        help='skip cube checks using the verified prime-factor restrictions on the index gcd')
     args = parser.parse_args()
     if not 5 <= args.first <= args.last:
         parser.error('require 5 <= first <= last')
-    if args.gcd_filter and args.last > GCD_FILTER_LIMIT:
-        parser.error(f'--gcd-filter requires last <= {GCD_FILTER_LIMIT}')
     classes = shortlisted = compatible = middle = checked = hits = gcd_rejected = 0
     for prime in sieve_primes(args.last):
         if prime < args.first:

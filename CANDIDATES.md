@@ -1717,19 +1717,15 @@ Generate the interval with
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
 this gcd is 1. The exceptional-prime floor gives a further filter
-at every prime p ≤ 122,792,378 for odd quartic zeros. The gcd must
-be 1, 6263, or one prime at least 9803. It divides the even
-predecessor p−1 and is odd, so it is smaller than 6263·9803.
-A composite gcd without 6263 would require two factors at least
-9803. A gcd containing 6263 twice is already excluded, and a
-second distinct factor would reach 6263·9803.
-The extended bound is p ≤ 192,197,618. In that range, the gcd
-may also be 6263 times a prime at least 9803, but it still cannot
-contain two nonexceptional prime factors. At any p, the gcd
+at every prime p ≤ 125,347,682 for odd quartic zeros. The gcd must
+be 1, 6263, or one prime at least 10007. It divides the even
+predecessor p−1 and is odd, so it is smaller than 6263·10007.
+The extended bound is p ≤ 200,280,098. In that range, the gcd
+may also be 6263 times a prime at least 10007. At any p, the gcd
 inherits the prime floor and cannot be divisible by 6263².
-The numerical runs through 255,000 used the earlier verified floor
-7817. Runs from 255,001 through the 265,001–270,000 interval used
-9601. Subsequent runs use the 9803 floor from PrimeBatch9800.lean.
+The script now checks those factor restrictions directly at every
+tested prime. Earlier numerical runs used scope-limited gcd filters
+at floors 7817 and 9601.
 
 A divisor q ≥ 7 of an odd quartic zero also restricts the index
 at every prime divisor p with p−1 = 2bq. Lean proves that p must
