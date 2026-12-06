@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 245688, compare the two rank-one reciprocal quotients for slope 42 described in CANDIDATES.md. A lift has the same square U on both curves and lies in twice both rational groups. Identify the additional square-class conditions and whether a shared-coordinate argument can eliminate nonzero lifts.
+- Offline action: For MO 245688, check the genus-two change of coordinates for slope 42 and derive the maps to its two rank-one elliptic quotients from the tracked equations in CANDIDATES.md. This gives a local audit if the quadratic Chabauty toolchain is unavailable.
 - Offline inputs: `CANDIDATES.md`
