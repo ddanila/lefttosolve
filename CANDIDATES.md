@@ -8389,3 +8389,82 @@ The normalizer kernels therefore
 satisfy the unique-fiber criterion
 also in the proper minimal-normal
 orbit comparison.
+
+### Large natural orbits contain their full alternating factors
+
+Let \(H_1<A_m\) have squarefree index.
+On each natural orbit of size \(d\), its
+projection \(P\le S_d\) has index dividing
+\([S_m:H_1]\), because the projection
+is taken from the product of the
+symmetric groups of all the orbits.
+Thus \([S_d:P]\) has no repeated odd
+prime and has \(2\)-valuation at most
+two. If \(d>1568\), then \(P\)
+contains \(A_d\).
+
+For the primitive case, the index is
+at most \(2\cdot4^d\), and the previous
+primitive order bound excludes
+\(P\not\ge A_d\) as soon as \(d\ge42\).
+For a transitive imprimitive \(P\), the
+partition index \(I(a,b)\) must meet
+the same valuation restrictions.
+The binary lower bound still gives
+\(b\le3\) for nonpowers of two, since
+\(b-s_2(b)\ge3\) for \(b\ge4\).
+The ternary argument for powers of
+two and \(b\ge3\) is unaffected and
+still leaves only \(a=2,b=3,4\).
+For \(b=2,3\) the odd-square exclusion
+from Granville and Ramaré applies
+unchanged. The expanded
+[valuation check](problems/mo-242299/check_block_indices.py)
+below that cutoff gives maximum degree
+\(1568=2\cdot784\).
+
+Moreover, \(H_1\) contains the direct
+product of the individual alternating
+factors on all of its natural orbits
+of size greater than \(1568\).
+To see this, project \(H_1\) to those
+large orbits, then intersect its image
+with the product of their alternating
+groups. The intersection is subdirect:
+the image of the commutator group
+already projects onto every alternating
+factor. A subdirect product of
+nonabelian simple groups is a product
+of diagonals on blocks of isomorphic
+factors, by the two-factor subgroup
+correspondence and induction.
+A nontrivial diagonal would make the
+index in the alternating product
+divisible by the order of its simple
+factor, in particular by \(3^2\).
+But that index divides the index of
+the original projection in the
+product of symmetric groups, a divisor
+of \([S_m:H_1]\). Thus the intersection
+is the full alternating product.
+
+Finally take the preimage in \(H_1\)
+of that alternating product. In
+its two projections, onto large
+orbits and onto the product of the
+small-orbit groups, no nontrivial
+common quotient is possible.
+Every simple factor of a nontrivial
+quotient on the large side is one
+of the \(A_d\)'s with \(d>1568\).
+On the small side the composition
+factors of a subgroup of a symmetric
+product have orders bounded by the
+largest factorial of a small degree,
+by induction on the coordinate
+projections and their kernels.
+That bound is strictly less than
+\(|A_d|\). The direct-product
+subgroup correspondence now gives
+the claimed alternating factors
+inside \(H_1\) itself.
