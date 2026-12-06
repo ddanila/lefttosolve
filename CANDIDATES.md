@@ -10567,3 +10567,83 @@ intersections are above \(\langle H,U\rangle\).
 The two comparison costs are at most \(1/2\)
 each, and the upper index over \(H\) is
 unmarked. This proves the claimed cover.
+
+### Prime fields with more than one supported node
+
+The preceding type-A cover extends to \(q=p\ge5\)
+when the functional defining \(V\) has at least
+two supported nodes. The Bruhat intersection
+bound gives a unique \(U\) in this case too:
+another extending Sylow could meet it in
+index \(p\) only at Weyl length one, when their
+intersection is the kernel of one simple
+coordinate. Use the same invariant flag of
+\(D\) and the notation \(P,R,A,S\) above.
+
+If \(R\not\le V\), the proof is unchanged except
+for the source of the isolated Levi factors.
+The actual Levi image of \(V\) is the full
+product of unipotent Sylows, and thus contains
+the individual simple root groups in each
+factor. The normal intersection argument
+isolates the special linear factors. The
+reflection and second-derived-subgroup
+arguments then make every supported node a
+boundary between singleton blocks.
+
+Suppose \(R\le V\). If any block projection
+is deficient, all support must lie in that
+block, so it has size at least three. In size
+at least four the transvection containment
+argument excludes irreducibility. In size
+three the prime-field \(\operatorname{PSL}_3\)
+parabolic containment applies, with unique
+extending Sylow because the support has two
+nodes. Intersecting with the projective special
+linear group gives the same contradiction to
+irreducibility as over a nonprime field.
+Thus all projections contain full Sylows and
+therefore their special linear groups.
+
+Every factor of size at least three is then
+isolated in \(A\): a full nonsimple root group
+supported in that block lies in \(V\), and its
+presence in the normal intersection with the
+embedded special linear factor suffices.
+If a supported internal node lay in such a
+block, the image of \(V\), which is a Sylow of
+\(A\) because \(R\le V\), would intersect the
+normal isolated factor in its full unipotent
+Sylow. This contradicts the nonzero functional
+on that node. Thus every supported node lies
+inside a block of size two. There is no need
+to isolate the size-two factors. The flags
+again contain dimensions \(s-1,s+1\) for
+all supported \(s\), and the same two branches
+complete the comparison.
+
+For a prime-field functional supported only at
+\(s\), the same block analysis still supplies the
+two bounding dimensions for each deficient
+intersection: choose an extending Sylow inside
+its invariant flag stabilizer and use the panel
+of the rank-one parabolic with Levi node \(s\).
+The panel Sylows share the two bounding
+dimensions and their common radical \(V\).
+In the case \(R\le V\) the block containing
+\(s\) is either deficient or has full projection.
+If it has size at least three, the former case
+is excluded by parabolic containment and the
+latter by isolation of its special linear
+factor. In size three the proper deficient intersection
+of the block projection with the projective special
+linear group lies in the radical parabolic by the
+prime-field calculation above. The radical fixes
+a unique invariant subspace of its own type, so
+the projective Levi image normalizing that
+intersection preserves this unique subspace.
+This again forces reducibility of the projection. Thus the
+lower normalizer branch exists for a prime-field
+coordinate kernel as well. The remaining
+difficulty is covering full-Sylow overgroups
+across the different chambers of the panel.
