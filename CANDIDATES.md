@@ -544,6 +544,46 @@ common scaling gives integer coordinates. Thus both
 hull versions admit exactly saturated integer
 configurations with a core-disjoint four-point line.
 
+### Saturated configurations with many core-disjoint lines
+
+For either hull case take k independently translated
+copies of its verified sixteen-core-point seed. Translation
+vectors can be chosen rationally in small open boxes
+while avoiding all mixed collinear triples. For a triple
+meeting multiple copies, a copy that contributes exactly
+one point can be translated freely while holding the
+other two fixed, so the determinant is a nonzero polynomial
+in the translations. Also avoid coincidences between
+copies. The finite nonvanishing conditions can therefore
+be met simultaneously. All old outside points still lie
+on exactly two secants, since any additional secant
+through such a point would give a mixed collinear triple.
+Distinct copies give distinct old four-point lines.
+
+For the interior variant the crossing segments still
+put each group of four points inside the enlarged core
+hull. For the exterior variant choose each translation
+so that its four outside points lie below y=0 while its
+core stays above it. This is possible in open boxes since
+each seed has positive minimum core height. Add the new
+good points above y=0 in that variant.
+
+Apply saturation completion with e=16k old core points
+and b=2e total core points. The cycle on the new secants
+exists since their number is n=(3e²−e)/2 and the
+compatibility minimum degree is at least n−1−2(b−1)≥n/2.
+At most choose(e,2) of its edges are needed for filling
+the old demands. For any one insertion, at most
+8(b−1) original edges are incompatible with its two
+attachments. Since n−choose(e,2)=e²>8(b−1) for
+e≥16, a compatible edge is always available. Thus the
+completion uses only a constant-factor increase in the
+core size. The rational perturbation and integer
+coordinate change preserve the k original lines and
+their hull classification. At saturation
+t=b(b+1)/2, this gives at least b/32=Ω(√t)
+core-disjoint four-point lines in either hull case.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
