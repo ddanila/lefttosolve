@@ -2731,3 +2731,57 @@ for which this sum is nonzero. For one hyperplane,
 only tangency to that hyperplane is needed. This is
 a test on triple commutators and does not require
 searching individual cosets for a discrepancy.
+
+## Removing hyperplane tests that vary along the derived subgroup
+
+Continue to assume N has exponent dividing three.
+For every cubic with coefficient product d_i, the
+homomorphism on a coset of N is L_i(z) = [z,d_i].
+This follows from the same collection formula
+z³[z,d_i], without assuming the projection is constant.
+Call a hyperplane test varying if this homomorphism
+is nontrivial.
+
+Suppose two cubic tests have constant true class-two
+projections and there are at most two other nonempty
+projected tests. Consider a coset of N outside the
+class-two fibers of all the nonvarying other tests.
+Only the two constant tests and at most two varying
+tests can cover it. If at most one constant test
+holds there, the sum of densities after projecting
+each varying image to a quotient of order three is
+at most 1 + 2/3. The abelian normal subgroup argument
+then gives a global positive identity. Therefore in
+the absence of such an identity both constant tests
+must hold on every such coset.
+
+In particular, their discrepancy is supported only
+on the nonvarying other fibers. If both other tests
+are varying, a nonzero discrepancy anywhere suffices.
+If one is varying and the other is a nonvarying
+hyperplane, the discrepancy must be a multiple of
+that single hyperplane indicator under the same-d
+hypothesis. This tightens the two-hyperplane
+constraint even if the fibers intersect.
+
+There is a commutator test for variation in a
+hyperplane case. Fix a constant class-two cubic with
+coefficient product d, so [N,d] = 1. For the other
+cubic put v = d_i d^(-1). Its class-two left side is
+[x,v] modulo T. For a hyperplane fiber the image of
+this map has order three. Choose b in N representing
+a generator and write [x,v] ≡ b^(l(x)) modulo T
+for a nonzero linear functional l on A. Jacobi gives
+in additive notation on T
+
+    [[x,y],v] = l(x)[b,y] + l(y)[x,b].
+
+Since commutators generate N, v centralizes N exactly
+when b commutes with all lifts of ker(l). For one
+direction take x in the kernel and y with l(y) = 1
+in the formula. For the converse write both x and y
+in A as multiples of a fixed vector with l = 1 plus
+kernel vectors. The two remaining terms cancel.
+The choice of lift is immaterial because N is
+abelian. This determines from the group relations
+which hyperplanes can support a discrepancy.

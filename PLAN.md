@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the radical constraints for two hyperplane fibers follow automatically from the group relations. Use that each nonconstant class-two test differs from a constant test by commutation against one fixed coefficient.
+- Offline action: For MO 428515, analyze the remaining nonvarying hyperplanes. Use centralization of the hyperplane direction by the associated commutator to test whether a nonzero quadratic discrepancy can equal its indicator.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
