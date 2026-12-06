@@ -13555,3 +13555,184 @@ order-three layers increased
 the interval size from 13 to
 34 and dominated at every
 relative order.
+
+### A prime-order action on an abelian layer
+
+Let \(N\triangleleft G\) be abelian of order prime to \(p\), and suppose
+\([G:HN]=p^k\). Take a Sylow \(P\) of \(G/N\) containing a Sylow of
+\(HN/N\). If the action image of \(P\) on \(N\) has order one or \(p\),
+the subgroup comparison holds order by order. The stabilizer \(HN\) need
+not be normal and \(H\cap N\) need not be invariant under all of \(G\).
+
+First split the abelian layer. In the split group, \(N\rtimes P\) is a
+transitive supplement to the stabilizer because \(P(HN/N)=G/N\).
+Restriction to a transitive supplement injects the interval and preserves
+relative orders. The split-composition replacement then reduces to
+\(V\rtimes P\) over \(L\rtimes R\), where \(R=P\cap(HN/N)\) and \(V\) is a
+direct product of elementary abelian \(r\)-groups for primes \(r\ne p\).
+Replacing a composition factor cannot enlarge the action image of \(P\).
+Write \(|V/L|=\prod_r r^{a_r}\), using the primary dimensions. If the
+action is trivial, the relative fibers are singletons and the Gaussian
+bounds for the primary subspace counts and \([R,P]\) give the elementary
+direct-product comparison.
+
+Suppose the image is
+\(C_p\), with action
+character \(\chi:P\to C_p\).
+For \(R\le J\le P\),
+a fiber over an invariant
+subgroup \(D\ge L\) of
+\(V\) consists of relative
+complements. All cocycles
+are principal by averaging
+over the \(p\)-group \(J\)
+on the coprime module
+\(V/D\). The fiber size
+is
+\[
+        [C_{V/D}(R):C_{V/D}(J)].
+\]
+If \(\chi(R)\ne1\) this
+is always one, since
+\(R\) and \(J\) have the
+same action image.
+Discarding the invariance
+restrictions then gives
+the same elementary
+direct-product comparison.
+
+If \(\chi(R)=1\), put \(L'=\sum_{x\in P}xL\), and let \(W=V/L'\). Form a
+module \(V^*\) by adjoining a trivial complement \(U^*\) to \(W\), with
+primary dimensions chosen to give \(|V^*|=|V/L|\). Give \(E=C_p^k\) its
+action via a surjection onto \(C_p\), and use the comparison group
+\(V^*\rtimes E\).
+
+For an overgroup \(J\le\ker\chi\) the action is trivial and all relative
+fibers are singletons. Their ranks are bounded by the Gaussian counts of
+subspaces inside \(V^*\). For a \(J\) with \(\chi(J)=C_p\), each invariant
+\(D\ge L\) contains \(L'\). Assign it the subgroup \((D/L')\oplus U^*\) of
+\(V^*\), of order \([D:L]\). Its quotient module is exactly \(V/D\),
+including the action of the image \(C_p\). Over any subgroup of \(E\)
+mapping onto \(C_p\), the corresponding fiber in the comparison group
+therefore has the same size.
+
+At each relative \(p\)-order \(p^j\), the undetected overgroups in
+\([R,P]\) are bounded by \({k-1\brack j}_p\) from the interval inside
+\(\ker\chi\). The detected overgroups are bounded by \({k\brack
+j}_p-{k-1\brack j}_p\) by the cyclic-character Gaussian bound above. Both
+bounds are attained by the respective classes of subgroups of \(E\) with
+its chosen character. Combining them with the primary-order fiber bounds
+proves the claim.
+
+Two capped GAP checks used an elementary layer of order 16 and a
+complement of order 27 with cyclic action of order three. The first had a
+nonnormal quotient stabilizer and a noninvariant line in the layer. All 37
+overgroups at index 72 were bounded order by order. In the second the
+relative stabilizer acted nontrivially on the layer, and the
+direct-product comparison bounded all six overgroups at index 36.
+
+### A squarefree quotient with a prime-order action
+
+The same construction gives a total-count result when \(N\) is abelian
+normal, \(m=[G:HN]\) is squarefree and coprime to \(|N|\), and the action
+of \(G/N\) on \(N\) has prime order or is trivial. The index \([G:H]\) may
+still contain repeated primes from \(N\).
+
+Split and grade the abelian layer as above, and write the resulting
+interval as \([L\rtimes Y,V\rtimes X]\). Let \(\chi:X\to C_p\) give the
+action when it is nontrivial. In a fiber over \(Y\le J\le X\) and \(D\ge
+L\) invariant under \(J\), relative cocycles are principal even if \(|J|\)
+is not coprime to \(|V|\). Average over the cosets of \(Y\) instead: a
+relative cocycle is constant on right cosets, and \([J:Y]\) is invertible
+on \(V/D\) by coprimality. Its fiber size is \([C_{V/D}(Y):C_{V/D}(J)]\).
+If \(\chi(Y)\ne1\) this is always one. The squarefree quotient comparison,
+times a central elementary primary group of order \([V:L]\), then
+suffices. The trivial action is handled identically.
+
+If \(\chi(Y)=1\), form \(L'\), \(W\), and \(V^*\) exactly as in the
+prime-power quotient argument. Denote by \(T_0\) the total number of
+subgroups of \(V^*\). Let \(T_1\) be the sum, over \(C_p\)-invariant
+\(D^*\le V^*\), of \([V^*/D^*:C_{V^*/D^*}(C_p)]\). The preceding
+construction bounds the total relative fiber over any quotient overgroup
+by \(T_0\) if its action is trivial and by \(T_1\) otherwise.
+
+If \(T_1\le T_0\), apply the unweighted squarefree quotient comparison,
+and multiply by the central factor \(V^*\). Otherwise mark the prime \(p\)
+by the character trivial on \(Y\), and use weight \(T_0\) when the
+subgroup misses this prime and weight \(T_1\) when it detects the prime.
+This weight is inclusion-monotone. The squarefree comparison retains a
+nontrivial \(C_p\)-character, and every subgroup of the comparison group
+detects it exactly when its order is divisible by \(p\). Use that
+character for the action on \(V^*\). The resulting semidirect product has
+precisely \(T_0\) or \(T_1\) subgroups over each quotient subgroup, since
+its order is coprime to \(|V^*|\). This proves the total comparison.
+
+Capped GAP counts checked both weight choices. For the sign action of
+\(S_5\) on \(C_3^2\) over a point-fixing \(A_4\), the comparison matched
+56 overgroups at index 90. For an irreducible \(C_5\) action on \(C_2^4\),
+with the quotient interval from \(C_5\times S_3\) over an involution in
+\(S_3\), the central product comparison bounded 168 by 268 at index 240.
+
+### Scalar actions with more than one marked prime
+
+In the same coprime squarefree quotient case, the assumption that the
+action image has prime order can be removed when the action is scalar on
+each elementary primary factor. This includes an abelian normal layer
+acted on by power automorphisms: after splitting and grading it, the
+action is scalar modulo each prime. Then every subspace of each primary
+component is invariant, so the intersection with the layer can be factored
+out. Write \(V_r\) for the resulting primary vector spaces.
+
+For each \(r\) such that \(Y\) acts trivially on \(V_r\), the scalar
+character \(\chi_r:X\to \mathbb F_r^\times\) has cyclic image of
+squarefree order dividing \([X:Y]\). Let \(B_r\) be its set of prime
+divisors. Each is marked in the quotient. For a quotient overgroup with
+marked prime set \(S\), the fiber contribution at \(D_r\le V_r\) is
+\([V_r:D_r]\) if \(S\cap B_r\) is nonempty and one otherwise, by the
+relative averaging formula. If \(Y\) acts nontrivially on \(V_r\), the
+relative complement factor is always one, and one can use a central
+primary factor in the comparison.
+
+Sum over each \(D_r\) and multiply the resulting functions over \(r\).
+This gives an inclusion-monotone weight on the marked sets. Apply the
+squarefree weighted comparison to the quotient. For each \(r\) use the
+retained prime characters at \(B_r\), embedded as the mutually coprime
+prime parts of the cyclic scalar group. These actions reproduce whether a
+subgroup detects \(B_r\), and all subspaces remain invariant. The
+semidirect product of \(\prod_r V_r\) with the quotient comparison
+therefore realizes the required fiber weight. No single prime-order action
+hypothesis is needed in this scalar case.
+
+An exact GAP example with the scalar image \(C_6\) on \(C_7^2\), using the
+quotient interval from \(S_5\times C_3\) over a point-fixing \(A_4\),
+matched all 656 overgroups at index 1470. Both 2 and 3 are used as marks
+in the comparison.
+
+### Prime-power quotient with a cyclic scalar image
+
+For the prime-power quotient \([G:HN]=p^k\), assume again that \(N\) is
+abelian of order prime to \(p\). Suppose the Sylow \(P\) of \(G/N\) used
+in the restriction has a cyclic action image and acts by power
+automorphisms on \(N\). The order-by-order comparison holds even if the
+image has order larger than \(p\).
+
+Split, restrict to \(P\), and grade the abelian layer as above. On the
+resulting primary vector spaces the action of \(P\) is scalar, so the
+bottom intersection can be factored out. For each primary space on which
+the relative stabilizer \(R\) acts nontrivially, the complement factor is
+always one. Make these spaces central in the comparison. The remaining
+action is by a cyclic character \(\chi\) of \(p\)-power order trivial on
+\(R\). If that character is trivial, use the elementary direct product.
+
+Otherwise bound all detected overgroups of relative order \(p^j\) by the
+cyclic-character Gaussian bound \({k\brack j}_p-{k-1\brack j}_p\). The
+undetected count is at most \({k-1\brack j}_p\) since the kernel interval
+has index at most \(p^{k-1}\). In the comparison let \(C_p^k\) act through
+one nontrivial \(C_p\) character, acting by order-\(p\) scalars on every
+primary space whose remaining action is nontrivial. Such scalars exist
+since the original characters had nontrivial \(p\)-power order. Use the
+same central spaces as above. Among detected overgroups this may activate
+more primary actions than in the original interval, which only increases
+the complement factors. Among undetected overgroups all these actions are
+trivial. The two Gaussian counts and the corresponding primary bounds give
+the comparison in each relative order.
