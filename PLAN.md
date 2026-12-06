@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, use the norm bound on large abelian sections to look for an invariant filtration supporting uniform descent. The faithful monomial case descends. Order-four actions on rank-three augmentation modules can have zero norm, so counting involutions via reduction modulo two alone cannot extend the proof.
+- Offline action: For MO 428515, try to apply the lifted monomial bound on invariant portions of large abelian sections when the full finite action is too large to lift from the available precision. The lifting correction costs precision determined by the order of the acting group; seek a replacement that uses the order-four elements or smaller acting quotients.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

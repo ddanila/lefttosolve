@@ -18151,3 +18151,74 @@ of the four positions. Nevertheless \(\alpha^2\) moves
 order four. It has a length-three block there. Thus for
 general abelian sections a norm bound does not by itself
 count the elements whose reduced action is involutory.
+
+### Characteristic-zero lifts extend the monomial argument
+
+Suppose \(F\) is a finite 2-group, \(A\) is a normal abelian
+subgroup isomorphic to \((\mathbb Z/2^n\mathbb Z)^l\), and the
+action of \(P=F/A\) on \(A\) is faithful. Assume first that the
+action lifts to a representation of \(P\) on a free
+\(\mathbb Z_2\)-lattice \(L\) of rank \(l\), where \(\mathbb Z_2\)
+denotes the 2-adic integers. The lift is faithful because its
+reduction on \(A\) is faithful. Over an algebraic closure of
+\(\mathbb Q_2\), each irreducible constituent is monomial,
+since finite 2-groups are supersolvable. In a combined
+monomial basis let \(H\) be the permutation image of \(P\).
+The kernel of \(P\to H\) is diagonal and abelian.
+[Monomial characters of supersolvable groups](https://www.cambridge.org/core/books/abs/groups-st-andrews-2013/certain-monomial-characters-and-their-normal-constituents/9231554BBC7E188D12986227F33933E4)
+
+For a coset \(Ag\) that can pass the quartic test, the image
+\(p\) of \(g\) in \(P\) satisfies \(p^4=1\). If its image in
+\(H\) does not square to one, a four-cycle in the monomial
+basis has scalar product one, since \(p^4=1\), and thus a
+fixed eigenvector. The fixed space over \(\mathbb Q_2\) is
+also nonzero, because extending the scalar field preserves
+the rank of \(p-I\). Choose a primitive fixed vector in
+\(L\) by scaling a nonzero fixed vector by a power of two.
+The quartic norm maps it to four times itself. Consequently
+the norm image in \(A\) has at least \(2^{n-2}\) elements
+when \(n\ge2\), and the passing fraction in this coset is
+at most \(2^{2-n}\). This estimate uses no comparison of
+the original lattice with the monomial basis.
+
+As before, a cover by \(r\) shifts gives density at least
+\(1/r\) of passing fourth powers in \(F\). If \(2^{n-2}\ge 2r\),
+the involution density in \(H\) is at least \(1/(2r)\).
+Bors bounds its derived length, since \(H\) is a 2-group.
+The extension from \(H\) to \(F\) costs at most two further
+derived steps, for the diagonal kernel and \(A\). Thus the
+cover operator gives uniform descent even when the action
+on \(A\) has no monomial basis over \(\mathbb Z/2^n\mathbb Z\).
+[Bors, Theorem 1.1.3(1)](https://arxiv.org/abs/1601.04311)
+
+One can omit a given lift when \(n\) is large compared to
+\(\log_2|P|\). More precisely, put \(v=\log_2|P|\) and
+assume \(n>2v\). Lift the matrices initially as invertible
+2-adic matrices \(A_g\) with multiplicative defect
+\(E(g,h)=A_g A_h A_{gh}^{-1}-I\) divisible by \(2^n\).
+If all current defects are divisible by \(2^a\), associativity
+gives
+\[
+E(g,h)+E(gh,k)-A_g E(h,k)A_g^{-1}-E(g,hk)\equiv0
+ \pmod{2^{2a}}.
+\]
+Set \(B(g)=|P|^{-1}\sum_k E(g,k)\), which is divisible by
+\(2^{a-v}\). Averaging the congruence over \(k\) gives
+\(E(g,h)\equiv B(g)+A_gB(h)A_g^{-1}-B(gh)\) modulo
+\(2^{2a-v}\). Replacing \(A_g\) by \((I-B(g))A_g\)
+therefore raises the defect divisibility to \(2^{2(a-v)}\),
+as can be seen by expanding the new product to first
+order in \(B\). Since \(a>2v\), iteration converges to
+a representation agreeing with the original action
+modulo \(2^{n-v}\).
+
+Apply the lift argument at precision \(n-v\), using the
+leading quotient of \(A\) of exponent \(2^{n-v}\). If
+\(2^{n-v-2}\ge 2r\), the permutation image still has
+uniformly bounded derived length. The resulting lift need
+not be faithful, but its kernel lies in the kernel of the
+action modulo \(2^{n-v}\). Inside the original faithful
+action, the latter kernel consists of matrices congruent
+to \(I\) modulo \(2^{n-v}\). These commute modulo \(2^n\),
+since \(2(n-v)\ge n\). Thus this adds at most one more
+abelian layer to the derived-length bound for \(F\).
