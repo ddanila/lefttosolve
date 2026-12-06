@@ -238,6 +238,47 @@ Counting pairs within the classes gives O(e³) lines of
 the single-good-endpoint type, while the all-exceptional
 type remains a fixed incidence problem on E.
 
+### A single good endpoint forces exceptional secant concurrence
+
+In the single-good-endpoint case, write
+Pᵢ(U)=UAᵢ ∩ Lᵢ. For every pair i,j, its carrier
+intersection Sᵢⱼ=Lᵢ∩Lⱼ must lie on AᵢAⱼ.
+Suppose otherwise, and relabel the pair as 1,2.
+Choose projective coordinates with A₁,A₂,S₁₂ the
+three coordinate points. Write L₁ as x+ly=0
+and L₂ as mx+y=0. Their distinctness gives lm≠1.
+For U=(x:y:z), the two intersections have
+representatives (−ly,y,z) and (x,−mx,z). The line
+joining them has dual coordinates
+
+    (z(y+mx), z(x+ly), (lm−1)xy).
+
+A linear change in the dual coordinates turns these
+into (xz,yz,xy). On any projective line avoiding
+the three coordinate vertices, the restricted
+quadratics xz,yz,xy are linearly independent: write
+z=αx+βy, with αβ≠0, and compare the coefficients
+of x²,y²,xy. Therefore the moving join cannot stay
+in a pencil when U moves along such a line.
+
+If Aₖ is not a coordinate point, choose a generic
+line through Aₖ that avoids the coordinate vertices.
+Then Pₖ(U) is constant as U varies along this line,
+so the collinearity identity forces the moving join
+into the pencil through that constant intersection.
+This is impossible by the independence just proved.
+The projection centers Aᵢ are four distinct points,
+so at least one Aₖ is outside the three coordinate
+vertices. This rules out the assumed pair.
+
+In particular Lᵢ,Lⱼ,AᵢAⱼ are three distinct
+all-exceptional secants concurrent away from E.
+Indeed Sᵢⱼ is neither Aᵢ nor Aⱼ by the disjoint
+supports, and no third exceptional point lies on
+AᵢAⱼ. If the exceptional secants have no such
+concurrence, the single-good-endpoint case is
+excluded entirely.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
