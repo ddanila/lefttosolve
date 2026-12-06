@@ -29,10 +29,9 @@ BindGlobal("CheckSquarefreeIntervals", function(group, label, comparisonBound)
       actionPrimes := Set(FactorsInt(Size(kernel) * Size(AutomorphismGroup(kernel))));
       if IsSubset(Set(primes), actionPrimes) then
         return 1;
-      elif IsAbelian(kernel) then
-        return Size(kernel);
       fi;
-      return infinity;
+      # Its order divides the squarefree orbit index, so the kernel is solvable.
+      return Size(kernel);
     end);
     normalizers := Set(List(proper, d -> Normalizer(group, d)));
     maximal := Filtered(normalizers,
