@@ -10604,3 +10604,35 @@ additive decomposition has no cyclic order of depth from
 255 through 513, then 2^254 kills A^(4). The simultaneous
 commutator-power and Lie-derived inclusion now gives
 P^[7]=1 in this case, since 2(2^7−1)=254.
+
+### The seven-step test only needs distinct summand pairs
+
+The previous bound used the larger depth e_i to bound both
+inputs. Retaining their actual depths gives, for e_i≥e_j,
+the more precise bound
+
+    max(0, min(e_i,M(e_i),e_j,M(e_j))
+             − max(0,e_i−M(e_i))).
+
+Use order depth at most e_j directly if e_j≤6. The
+subtracted term still comes from moving the guaranteed
+power of two in x_i across the bracket. A bracket between
+two components of the same cyclic summand is zero by
+bilinearity and alternation. Thus only pairs of *distinct*
+summands need to pass the depth-254 test. If every such
+pair passes, 2^254 kills A^(4), and P^[7]=1 follows as
+before, even if an individual summand fails the earlier
+one-exponent test.
+
+In particular, at most one summand, counted with
+multiplicity, can lie at a depth where f(e)>254 and
+still satisfy a simple sufficient condition: all other
+summands must have depth at most 254 or at least 514.
+Pairs across the lower range pass because the smaller
+input has order depth at most 254. Pairs reaching the
+upper range pass by the bound on their larger exponent.
+The exact exceptional depth set for the single-exponent
+test is [255,481] ∪ [485,497] ∪ [507,513], obtained by
+the finite square-root calculation above. The two-input
+formula can also be evaluated directly on decompositions
+with more than one summand in these intervals.
