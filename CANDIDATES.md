@@ -184,8 +184,9 @@ necessary uniform-base condition alone cannot prove
 ultrametrizability. The separate question is whether
 that specific variant admits a rational-valued metric.
 The renewed title search found only merged statement
-\#27452, and the exact site path had no pending
-receipt.
+\#27452. At upstream f1884185a3 the statement blob
+was still 0e498f48f5 and the root proof was absent.
+The exact site path had no pending receipt.
 [Sipacheva, Theorem 1.1 and Sections 2–3](https://arxiv.org/abs/math/0606146) ·
 [MO question](https://mathoverflow.net/questions/484949/is-every-mathbbq-metrizable-space-also-ultrametrizable)
 
