@@ -94,21 +94,49 @@ def tables(dimensions, dual):
         yield True, all(generates(generator) for generator in nonunits)
 
 
+def primes_through(limit):
+    sieve = bytearray(b'\1') * (limit + 1)
+    for value in range(2, isqrt(limit) + 1):
+        if sieve[value]:
+            for multiple in range(value * value, limit + 1, value):
+                sieve[multiple] = 0
+    return tuple(value for value in range(2, limit + 1) if sieve[value])
+
+
+def divisors(number, primes):
+    values = [1]
+    for prime in primes:
+        if prime * prime > number:
+            break
+        if number % prime:
+            continue
+        base = values.copy()
+        power = 1
+        while number % prime == 0:
+            number //= prime
+            power *= prime
+            values.extend(value * power for value in base)
+    if number > 1:
+        values.extend(value * number for value in values.copy())
+    return values
+
+
 def simple_dimension_tuples(least_dimension, nonunits):
-    """Use generation by a least-dimension element to bound each sorted dimension."""
+    """Use generation by a least-dimension element to bound consecutive dimensions."""
+    square_residues = {value * value % least_dimension for value in range(least_dimension)}
+    max_subtotal = 1 + sum(least_dimension ** (2 * i) for i in range(1, nonunits))
+    primes = primes_through(isqrt(max_subtotal))
+
     def extend(prefix):
+        maximum = least_dimension * prefix[-1]
         if len(prefix) == nonunits - 1:
             subtotal = 1 + sum(value * value for value in prefix)
-            maximum = least_dimension ** nonunits
-            for divisor in range(1, isqrt(subtotal) + 1):
-                quotient, remainder = divmod(subtotal, divisor)
-                if remainder:
-                    continue
-                for candidate in {divisor, quotient}:
-                    if prefix[-1] <= candidate <= maximum:
-                        yield (*prefix, candidate)
+            if (-subtotal) % least_dimension not in square_residues:
+                return
+            for candidate in divisors(subtotal, primes):
+                if prefix[-1] <= candidate <= maximum:
+                    yield (*prefix, candidate)
             return
-        maximum = least_dimension ** (len(prefix) + 1)
         for dimension in range(prefix[-1], maximum + 1):
             yield from extend((*prefix, dimension))
 
