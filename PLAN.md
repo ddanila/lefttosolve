@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, investigate simultaneous shift cancellation for nonabelian finite 2-groups K. A shift word for every such K would allow the coset recursion to handle all finite 2-actions.
+- Offline action: For MO 428515, test simultaneous shift cancellation on the smallest nonabelian groups, starting with the dihedral and quaternion groups of order eight. The wreath-product reduction gives an exact test of the general formal strategy.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

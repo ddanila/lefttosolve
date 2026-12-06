@@ -1485,3 +1485,46 @@ metabelian 2-group gives a global positive identity. The
 argument uses abelianness of K only for the shift word
 and the starting word on K. It does not yet produce the
 shift word for a nonabelian normal subgroup.
+
+## Shift cancellation and the wreath-product test
+
+For a finite group K, formulate the shift condition using
+positive letters P_b and M_b for b in K. The condition is a
+nonempty word that reduces to 1 after every substitution
+P_b ↦ X_b, M_b ↦ X_(bt)^(-1), where t ranges over K and
+the X_b freely generate a group. This condition is inherited
+by subgroups L of K. Choose representatives of the left
+cosets of L and replace each index b by its L-component
+in that choice of representatives. For t in L this
+replacement commutes with right multiplication by t, so
+the relabelled positive word still reduces to 1.
+
+There is also a converse reduction from the universal
+inverter problem. Form H = (K × K) ⋊ <s>, with s swapping
+the two coordinates. For a shift t in K let h_t = (t,t^(-1))s,
+an involution. Take a putative positive cancellation word
+in H-labelled orbit values for the list of all h_t.
+Relabel each (a,b) by P_a and each (a,b)s by M_a.
+Under the shift choice u, right multiplication by
+h_(u^(-1)) sends (a,b) to (au^(-1),bu)s, and sends
+(a,b)s to (au,bu^(-1)). Thus the shift substitution
+sends the values of any two H-labels differing by that
+right multiplication to inverse elements. In the free
+inversion model, the orbit-label variables are free
+except for those inverse-pair relations. So the
+relabelled word must cancel in every shift model.
+
+Conversely, if every finite 2-group has the shift
+condition, every finite 2-group H has a universal
+inverter word. Induct on its order and choose a normal
+subgroup K of index two. Start with the inductive word
+for all K inverters. Apply the block construction for
+the other coset, now using the shift word for this K.
+That construction needs only that conjugation preserve K,
+and no longer needs K abelian once the shift word is
+available. Together the two reductions show that solving
+the universal-word problem for all finite 2-actions is
+equivalent to solving simultaneous shift cancellation
+for all finite 2-groups. This equivalence concerns the
+formal inverse-pair model, and does not turn a failure of
+that model into a counterexample to MO 428515.
