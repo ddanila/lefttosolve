@@ -10488,3 +10488,42 @@ d-th derived subgroup is at least 2(2^d−1), equal to
 510 at d=8. The fourth group derived subgroup lies
 in this BCH subgroup. Hence dl(P)≤12 for arbitrary
 mixed additive orders under the near-full quartic hypothesis.
+
+### The equivariant argument reaches fourth powers of squares
+
+For the bracket-preserving finite BCH case with density above
+7/8, the earlier argument shows that 16A^θ=0. One can use
+this to reach 16A, in place of 64A, without requiring the
+entire grade-zero part of the external lattice to vanish
+under the sum map.
+
+After scalar extension to ℤ₂[i], let E be the external
+graded Lie ring as above and now put D=4E. For each grade
+separately, divide by the kernel of the sum map σ on that
+grade. The direct sum of those kernels is a graded ideal
+by equivariance and bilinearity. Denote the resulting
+graded ring by F, so the sum map still gives a Lie
+homomorphism from F to the extended finite Lie ring.
+
+Every bracket between elements of opposite grades in F
+is zero. Its image under σ is a multiple of 16 of a
+bracket of original opposite-grade elements. That original
+bracket is fixed by θ, hence killed by 16, and σ is
+injective on each individual grade of F. The same applies
+to a bracket of two grade-zero elements. Moreover F₀ is
+central: its brackets have image 16 times a bracket with
+an original fixed vector, and that multiple is zero by
+bilinearity and 16A^θ=0. Thus F/F₀ has a quartic grading
+with zero grade zero and has zero third derived subring.
+Since F′ has zero component in grade zero, F^(3)=0 in F
+itself.
+
+The Fourier projectors give σ(E)⊇4A after scalar extension,
+so σ(D)⊇16A and the BCH group on 16A has derived length at
+most three. Descent to the original scalars follows from
+their injection into the scalar extension. The quotient by
+16A has class at most two, by the commutator-depth estimate.
+The total bound remains five, but the power subgroup on which
+the depth-three conclusion holds now starts at 16A. In the
+mixed-order argument this gives the refined annihilator
+M(m)=16⌈√m⌉+32, using the same eight-input scaling.
