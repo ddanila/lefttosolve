@@ -158,10 +158,12 @@ theorem three_primes_at_6263_iff_filtered_candidates (q : ℕ)
       · exact Nat.prime_of_mem_primeFactors hl
     exact ⟨r, hr, hqr, (quartic_zero_three_primes_at_6263_iff q r hq hr hpq hqr).mpr ⟨hc, hqk, hrk⟩⟩
 
-private def partnerAbove9203 (q : ℕ) : ℕ :=
+/-- The unique representative of the partner's residue in [9203, 15465). -/
+def partnerAbove9203 (q : ℕ) : ℕ :=
   9203 + ((3289 * (q : ZMod 6262)⁻¹ - 9203 : ZMod 6262).val)
 
-private theorem eq_partnerAbove9203 (q r : ℕ) (hlo : 9203 ≤ r) (hhi : r < 15465)
+/-- A pair in the surviving class fixes its partner inside this interval. -/
+theorem eq_partnerAbove9203 (q r : ℕ) (hlo : 9203 ≤ r) (hhi : r < 15465)
     (hclass : q * r ≡ 3289 [MOD 6262]) : r = partnerAbove9203 q := by
   have hprod : (q * r).Coprime 6262 := hclass.gcd_eq.trans (by decide)
   have hcop := hprod.of_dvd_left (dvd_mul_right q r)

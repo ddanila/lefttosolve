@@ -996,6 +996,12 @@ exponent classes. Of 189 square survivors, 174 were compatible with
 removed 50 rows before cube checks. No remaining row passed. The direct
 recurrence at 232513 agreed on one square survivor and no cube survivors.
 
+The 235,001–240,000 extension tested 388 primes and 46,085,998
+exponent classes. Of 208 square survivors, 199 were compatible with
+6263 and 146 passed the middle-index filters. The verified gcd restriction
+removed 56 rows before cube checks. No remaining row passed. The direct
+recurrence at 237509 agreed on two square survivors and no cube survivors.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -1006,10 +1012,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 235003. With the cofactor scan through 2·10¹², the numerical
+screen is 240007. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-235003² = 55,226,410,009. The numerical bound for multiples of 6263 is
-6263·235003² = 345,883,005,886,367.
+240007² = 57,603,360,049. The numerical bound for multiples of 6263 is
+6263·240007² = 360,769,843,986,887.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -1514,6 +1520,12 @@ Omit `--witnesses` to print the three modular-sum inputs and their
 proposed residues. The generator requires an exclusive product bound
 that leaves at most one partner above the prime floor in each residue
 class. Lean verifies the generated evidence.
+For products below 142,324,395, the same screen covers 1,364 odd
+values of the smaller factor. Lean checks the divisor witnesses
+in windows of up to 64 and proves there are at most 33 candidates,
+each with a uniquely determined partner in the bounded interval.
+The Bernoulli checks for the additional pairs are separate.
+[Factor6263PairScreen.lean](problems/a284760/Factor6263PairScreen.lean)
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
