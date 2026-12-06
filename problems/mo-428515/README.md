@@ -9572,3 +9572,55 @@ This reduces the equivariance requirement to
 additivity for the given presentation. It does
 not assert that an arbitrary group automorphism
 of a finite BCH group is additive.
+
+### Additivity can fail on the whole finite BCH presentation
+
+There is a finite BCH group with a full quartic
+action of exact order four whose action is not
+additive in the given coordinates. Let
+A=(ℤ/4ℤ)^4 with coordinates (x,y,z,w), set
+b(e₁,e₂)=e₃, and take all other basic brackets
+zero. The integral BCH law for 4b is
+
+    u*v = u+v+2b(u,v).
+
+In this finite module 4b vanishes, but the
+integral rescaled BCH coefficient of b is two
+and can be nonzero. The coordinate change
+ψ(x,y,z,w)=(x,y,z+2xy,w) is an involution and
+sends the BCH law to ordinary addition:
+its cross term cancels the 2b correction.
+Conjugate the ordinary additive quarter-turn
+J(x,y,z,w)=(−z,−w,x,y) by ψ. The result
+f=ψ⁻¹Jψ is a group automorphism of exact
+order four with full quartic norm, as J²=−1
+on the additive group. However f(e₁)=e₃ and
+f(e₂)=e₄, whereas f(e₁+e₂)=2e₁+e₃+e₄.
+Thus it is not additive in A. The example is
+an obstruction for the specified presentation,
+since the abstract group also has an additive
+presentation using zero bracket.
+
+There is a canonical positive result on squares
+when b has class at most two. If X=u² and Y=v²
+are in the square subgroup, then additive sum
+in the BCH coordinates can be written entirely
+in group operations as
+
+    X+Y = (X*Y)*[u,v]⁻²,
+
+with [u,v]=uvu⁻¹v⁻¹. Indeed the log of this
+commutator is exactly 4b(u,v), while the
+BCH correction for 2u and 2v is 8b(u,v).
+These central corrections cancel. The formula
+is independent of the two square roots by
+bilinearity, or directly from its additive value.
+Hence every group automorphism preserves addition
+on 2A in this class-two case. The preceding
+additive-action argument then makes it preserve
+the chosen b on 4A.
+
+This identifies where the general presentation
+question remains: the higher-class terms must
+be controlled without assuming additivity on
+the power subgroup or a bound on the Lie class.
