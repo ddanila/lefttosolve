@@ -12482,7 +12482,9 @@ Lie commutator of length four in the action
 logarithms vanishes, first for left-nested
 commutators and then by Jacobi for all bracketings.
 These two identities were tested on 600
-class-three congruence samples.
+class-three congruence samples. The scaled product
+also had zero fourth differences in 160 exact
+class-three samples.
 
 For the quartic test choose logarithms A_i=4D_i
 of the four coefficient conjugates. All Lie
