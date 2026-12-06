@@ -368,5 +368,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the order-filtration replacement for intrinsic congruence suffices for the unique-roots and abelian-centralizer arguments. It now gives the exact power-displacement orders and bounded-order kernels on all the finite logarithm modules, despite explicit failure of intrinsic divisibility.
+- Offline action: For MO 428515, test which additional identities distinguish finite logarithm modules from arbitrary invariant submodules. A full quartic strong ambient action can have equal squares with unbounded difference on an invariant submodule, so the order-filtration condition alone cannot recover unique roots.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
