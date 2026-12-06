@@ -3267,3 +3267,27 @@ assert max((a | b | c).bit_count() for a, b, c in combinations(large, 3)) == 131
 assert max((a | b | c | d).bit_count()
            for a, b, c, d in combinations(large, 4)) == 156
 ```
+
+Five large fibers cannot cover either. Translate
+the first fiber to the cube-one set itself.
+For each choice of another three translates,
+pick the least indexed uncovered point. The fifth
+translate must contain that point and all the
+other uncovered points. Append these lines to the
+certificate to check that no such fifth translate
+exists. Repeated translates can be ignored because
+a four-translate union is already too small.
+
+```python
+full = (1 << len(group)) - 1
+anchor = sum(1 << x for x in cube_one)
+through = [[mask for mask in translates if mask & (1 << x)]
+           for x in range(len(group))]
+for a, b, c in combinations(translates - {anchor}, 3):
+    missing = full ^ (anchor | a | b | c)
+    first = (missing & -missing).bit_length() - 1
+    assert all(missing & ~candidate for candidate in through[first])
+```
+
+Thus at least six cubic tests are required to cover
+the section under the specified actions.
