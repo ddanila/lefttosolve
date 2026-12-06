@@ -10931,3 +10931,58 @@ mixed additive orders and arbitrary original coefficient
 actions. This uses the lift by recovering the bracket
 on a larger quotient than the exponent-2^47 quotient
 needed for the exact word test.
+
+### A uniform five-step bound from quotient-by-quotient recovery
+
+The torsion-quotient argument can be applied before the
+mixed-order calculation, separately on each power
+quotient. Write R=A/2^m A, for m≥7. Choose r and c+1
+as the two nearest integers to half of q=⌈2√m⌉, with
+c+1 the larger. Then (c+1)r≥m, and the bounded-class
+words recover the Lie operations on 2^d R, with
+d=r+c−1=q−2. In particular every automorphism of the
+BCH group on R preserves addition and b on 2^d R.
+
+As in the torsion-section proof, this yields a
+Lie automorphism on R/R[2^(2d)]: apply the deep
+operations to 2^d X and 2^d Y and use equivariance
+of the power maps, then read the equalities modulo
+the kernel of multiplication by 2^(2d). The
+near-full quartic hypothesis transfers to this
+quotient by projection. Its coefficient action is
+now bracket-preserving, so the sixteenth-power
+argument gives 2^32 times the third Lie derived
+subring zero there. This yields the estimate
+
+    2^M(m) A^(3) ⊆ 2^m A,    M(m)=2⌈2√m⌉+28.
+
+Unlike scaling all eight inputs into a deep power
+subgroup, quotient recovery loses only 2d in the
+annihilator depth. For a larger cyclic exponent e
+in a pair of components, the corresponding order
+bound for their bracket is still
+
+    f(e)=max(0,min(e,M(e))−max(0,e−M(e))).
+
+For e≤6 the order depth is at most six. For 7≤e<100,
+the exact maximum is 60, attained at e=60:
+
+```python
+from math import isqrt
+
+def depth(e):
+    m = 2 * (isqrt(4 * e - 1) + 1) + 28
+    return max(0, min(e, m) - max(0, e - m))
+
+assert max(map(depth, range(7, 100))) == depth(60) == 60
+```
+
+For e≥100, M(e)≤4√e+30<e. Thus
+f(e)≤max(0,8√e+60−e), which is at most 40 at e=100
+and decreases until zero. Therefore 2^60 annihilates
+A^(4). The simultaneous commutator-power inclusion
+puts log(P^[5]) in 2^62 A^(5), which is zero because
+A^(5)⊆A^(4). We obtain dl(P)≤5 for every finite
+integral BCH group with shifted quartic density
+above 7/8, with arbitrary additive orders and
+arbitrary original coefficient actions.

@@ -370,7 +370,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, finite integral BCH groups with near-full quartic have derived length at most seven. Intrinsic Lie operations deep in the torsion subgroup force equivariance on a larger quotient and annihilate the exact degree-eight word. Test whether a comparable torsion-quotient argument applies to finite powerful groups without an integral BCH presentation.
+- Offline action: For MO 428515, finite integral BCH groups with near-full quartic have derived length at most five. Recovering a bracket-preserving torsion quotient on each exponent section bounds the fourth Lie derived subring by exponent 2^60. Test whether a comparable torsion-quotient argument applies to finite powerful groups without an integral BCH presentation.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For MO 243741, audit which joint dimension equations eliminate every rank-four tuple in the finite search. Look for an elimination argument that does not bound the individual dimensions.
