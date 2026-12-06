@@ -10890,3 +10890,89 @@ panel spaces. Unlike the odd-prime case,
 a trivial projective image in the
 two-dimensional section is compatible
 with the squarefree factor \(6\).
+
+### The binary single-node upper comparison
+
+Let \(T=\operatorname{PSL}_n(2)\), \(n\ge5\),
+and let \(V\) be the kernel of the coordinate
+at node \(s\). The deficient branch is already
+covered by the normalizer of the flag at
+the bounding dimensions \(s-1,s+1\), omitting
+0 and \(n\). For the full-Sylow part we can
+count the possible intersections directly.
+
+The panel Sylows extending \(V\) have the
+same flag outside dimension \(s\), and the
+three choices at dimension \(s\) are the
+three lines of the two-dimensional section.
+Any \(V\)-invariant proper nonzero subspace is
+in one of those flags: its stabilizer has
+full defining Sylows, so it contains a
+Sylow extending \(V\). Let \(F\) be the set
+of invariant dimensions of \(L\) outside
+dimension \(s\), let \(m=|F|\), and let \(y\)
+be the number of dimension-\(s\) spaces
+fixed by \(L\). The last number is 0, 1
+or 3, since a subgroup of \(S_3\) fixing
+two points fixes the third. The flag at
+\(F\) contains the bounding dimensions
+and has stabilizer \(P_F\ge L\).
+
+In the binary group \(B=U\), so a full-Sylow
+intersection \(D<T\) is itself a parabolic
+by the full-Sylow lemma, with \(N_T(D)=D\).
+The same equality holds for \(D=T\).
+Thus \(D\) is determined by its invariant
+flag, and there are at most
+\((1+y)2^m\) choices including \(T\):
+a subset of \(F\), with either no space
+or one of the \(y\) spaces at dimension
+\(s\). For each choice of \(D\), an overgroup
+\(K\ge H\) is uniquely specified by its image
+in \(G/T\). Indeed \(K\le N_G(D)\), and
+\(N_G(D)/D\) injects into \(G/T\).
+Taking the inverse image of the specified
+quotient subgroup therefore recovers \(K\).
+
+Put \(t=[T:L]\). There are at least \(m+1\)
+distinct primes in \([T:P_F]\).
+At least one bounding dimension is between
+2 and \(n-2\) since \(n\ge5\).
+Start the flag chain with that dimension,
+say \(k\). The Gaussian binomial index of
+its stabilizer contains both
+\(\Phi_n(2)\) and \(\Phi_{n-1}(2)\): neither
+occurs in the denominator of the formula
+since \(k,n-k\le n-2\). Both values exceed
+one, and they are coprime here because the
+index is squarefree. Each of the remaining
+\(m-1\) dimensions contributes an additional
+prime along the strict flag chain, distinct
+by the same squarefreeness.
+The factor \([P_F:L]\) contributes the new
+prime 2 by Sylow deficiency. When \(y=3\),
+it also contributes the new prime 3,
+since \(P_F\) acts as \(S_3\) on the section
+and \(L\) fixes the three lines.
+Consequently
+\[
+ (1+y)2^m\le\tfrac12\,2^{\omega(t)}
+\]
+in all three cases.
+
+The smaller quotient interval
+\([HT/T,G/T]\) supplies a weighted
+comparison. For a fixed quotient subgroup
+the marked weight of each overgroup above
+it is the quotient weight, since the
+additional index \([D:L]\) divides \(t\)
+and all marked primes occur in the
+coprime quotient index. Multiply the
+quotient comparison by \(C_t\).
+Its weighted count is \(2^{\omega(t)}\)
+times the quotient comparison, so the
+full-Sylow portion costs at most \(1/2\).
+The deficient normalizer branch also costs
+at most \(1/2\). This completes the binary
+coordinate-kernel case and the
+squarefree type-A reduction.
