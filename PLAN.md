@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the bounded-class normal-closure argument can be replaced by a bound on commutator length for the conjugators. Audit whether finite Engel degree relative to the ambient p-group suffices.
+- Offline action: For MO 428515, check the normal-closure exponents in the explicit locally finite p-group left 3-Engel constructions. Determine whether any of them even pass the necessary unbounded-exponent condition for a covering conjugator.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
