@@ -9,6 +9,21 @@ OURS = b'theorem x : True := trivial\n'
 
 
 class AuditReads(unittest.TestCase):
+    def test_explicit_paths_without_local_files_report_pinned_presence(self):
+        asked = ['on_main.py', 'proofs/missing.lean', 'statements/present.lean']
+        with patch.object(on_main.sys, 'argv', asked), patch.object(
+            on_main, 'queue_cooldown', return_value=None
+        ), patch.object(
+            on_main, 'main_tree', return_value={'statements/present.lean': 'pinned-blob'}
+        ) as tree, patch('builtins.print') as output:
+            with self.assertRaises(SystemExit) as exit_status:
+                on_main.main()
+        self.assertEqual(exit_status.exception.code, 0)
+        self.assertEqual(tree.call_args.args[0], ['proofs', 'statements'])
+        lines = [call.args[0] for call in output.call_args_list]
+        self.assertIn('FREE proofs/missing.lean: main has no file at this path', lines)
+        self.assertIn('PRESENT statements/present.lean: upstream blob pinned-blob', lines)
+
     def test_reads_both_folders_from_one_commit(self):
         with patch.object(on_main, 'gh_json', side_effect=[
             {'object': {'sha': 'pinned'}},

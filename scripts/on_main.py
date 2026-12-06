@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM = 'lefttosolve2/open-math-agents'
 SITE = 'https://lefttosolve.com'
 FOLDERS = ('proofs', 'reductions')
+EXACT_FOLDERS = (*FOLDERS, 'statements')
 
 
 def bounded_read(args, timeout=15):
@@ -212,6 +213,18 @@ def fetch_blob(sha, git_repo=None):
     return base64.b64decode(data['content']) if isinstance(data, dict) and 'content' in data else None
 
 
+def describe_presence(path, tree, *, snapshot=False):
+    """Report pinned presence independently of whether a local file exists."""
+    prefix = 'SNAPSHOT ' if snapshot else ''
+    if path not in tree:
+        return f'{prefix}ABSENT {path}' if snapshot else f'FREE {path}: main has no file at this path'
+    local = ROOT/path
+    comparison = ''
+    if local.is_file():
+        comparison = ' (exact local blob)' if tree[path] == blob_id(local.read_bytes()) else ' (different local blob)'
+    return f'{prefix}PRESENT {path}: upstream blob {tree[path]}{comparison}'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--batch', action='store_true')
@@ -222,6 +235,10 @@ def main():
     args = parser.parse_args()
     if args.batch and args.paths:
         parser.error('--batch uses the waiting table and takes no paths')
+    for path in args.paths:
+        folder, _, filename = path.partition('/')
+        if folder not in EXACT_FOLDERS or not re.fullmatch(r"[\w.'-]+\.lean", filename):
+            parser.error(f'expected a single Lean path in proofs, reductions or statements: {path}')
     if args.snapshot and (args.batch or not re.fullmatch(r'[0-9a-f]{40}', args.snapshot)):
         parser.error('--snapshot requires a full commit SHA and cannot be combined with --batch')
     if not args.snapshot and (cooldown := queue_cooldown(include_scan_failure=not args.paths)):
@@ -230,7 +247,7 @@ def main():
     asked = args.paths
     requests = {}
     if asked:
-        filed = {path: '' for path in asked}
+        filed = {path: '' for path in asked if path.split('/')[0] in FOLDERS}
     else:
         filed = waiting_paths((ROOT/'PLAN.md').read_text(encoding='utf-8'))
         if not args.snapshot:
@@ -238,19 +255,16 @@ def main():
         for path, number in (requests or {}).items():
             filed[path] = ', '.join(part for part in (f'#{number}', filed.get(path, '')) if part)
     filed = {path: where for path, where in filed.items() if (ROOT/path).is_file()}
-    folders = sorted({path.split('/')[0] for path in filed} & set(FOLDERS))
+    folders = sorted({path.split('/')[0] for path in (asked or filed)} & set(EXACT_FOLDERS))
     if args.snapshot:
         tree = snapshot_tree(args.git_repo, args.snapshot, folders)
         if tree is None:
             print(f'SNAPSHOT: Git objects unavailable for {args.snapshot}')
             sys.exit(1)
         print(f'SNAPSHOT {args.snapshot}: historical evidence for local screening')
-        for path, where in sorted(filed.items()):
-            if path in tree:
-                exact = tree[path] == blob_id((ROOT/path).read_bytes())
-                print(f'SNAPSHOT PRESENT {path}: {"exact local blob" if exact else "different blob"}')
-            elif asked:
-                print(f'SNAPSHOT ABSENT {path}')
+        for path in sorted(asked or filed):
+            if asked or path in tree:
+                print(describe_presence(path, tree, snapshot=True))
         return
     tree = main_tree(folders, attempts=1 if asked else 4, git_repo=args.git_repo)
     if tree is None:
@@ -262,8 +276,8 @@ def main():
         print(line)
     if asked:
         for path in asked:
-            if path not in tree and (ROOT/path).is_file():
-                print(f'FREE {path}: main has no file at this path')
+            if path not in filed or path not in tree:
+                print(describe_presence(path, tree))
     if args.batch and requests is None:
         print('BATCH DEFERRED: existing pull request inventory unavailable. Record next UTC check')
         sys.exit(1)
@@ -276,7 +290,11 @@ def main():
                 if 'receipt' in where and '#' not in where and path not in tree and path not in sent]
         print(f'BATCH: {len(free)} receipted files are not on main and in no pull request or batch of ours. '
               f'python3 scripts/send_batch.py shows which of them may go: '+' '.join(free))
-    print(f'ON MAIN: compared {len(filed)} filed paths with upstream main; {len(lines)} need a change')
+    if asked:
+        print(f'ON MAIN: inspected {len(asked)} exact paths and compared {len(filed)} local files; '
+              f'{len(lines)} need a change')
+    else:
+        print(f'ON MAIN: compared {len(filed)} filed paths with upstream main; {len(lines)} need a change')
     sys.exit(3 if lines else 0)
 
 
