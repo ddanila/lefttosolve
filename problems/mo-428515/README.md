@@ -13421,6 +13421,40 @@ the original coset. The same majority hypothesis is
 used at every layer, and the bound is independent of
 the number of possible induced actions.
 
+### Commuting actions modulo eight also suffice
+
+The condition on the square of the action of $j$ can
+be replaced by commutation. Keep the abelian 2-group
+section $A=H/K$ and a strict majority of passing
+quartics. Suppose the action of $P$ lies in
+$I+4\operatorname{End}(A)$ and any two actions from
+$Pj$ commute modulo $8\operatorname{End}(A)$. This
+includes the case of an abelian action image, even
+when the square of the action of $j$ is nontrivial
+modulo $2\operatorname{End}(A)$.
+
+Choose the same majority representative $t$ as above,
+with zero quartic norm on $A$. For $s^m\in H$, put
+$h=s^mK$ and $U=R_t-R_s\in4\operatorname{End}(A)$.
+The endomorphisms $U$ and $R_s$ commute modulo
+$8\operatorname{End}(A)$. Binomial expansion in that
+quotient ring, followed by application to $h$ with
+$R_s h=h$, gives
+
+$$
+0=(I+R_t+R_t^2+R_t^3)h
+  =4h+(6U+4U^2+U^3)h+8E_0h
+$$
+
+for some endomorphism $E_0$. Each of $6U$, $4U^2$
+and $U^3$ is divisible by eight in the endomorphism
+ring. Thus $4h=8Eh$ for some endomorphism $E$,
+and invertibility of $I-2E$ again yields $s^{4m}\in K$.
+It is enough that the chosen majority representative's
+action commute modulo eight with all the others.
+The criterion can be mixed with the preceding ones
+on different layers of a single normal series.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
