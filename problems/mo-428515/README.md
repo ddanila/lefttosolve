@@ -14825,6 +14825,46 @@ The density forces this additive norm to vanish,
 which gives the full quartic law in the split
 model without a restriction on cyclic exponents.
 
+### A bounded-index divisible action gives full norms at higher density
+
+Let $G$ be the $P$-action on the abelian kernel $A$
+and $G_0=G\cap(I+2\operatorname{End}(A))$. This
+is a normal subgroup of $G$, invariant under the
+shifting action. Suppose $G_0$ is elementary abelian
+and $[G:G_0]=r$. If the quartic passing fraction
+exceeds $1-1/(4r)$, all shifted quartic norms on
+$A$ vanish. Indeed, the preimage $P_0$ of $G_0$ in
+$P$ contains $A$ and is normalized by $j$. Each of
+the $r$ right cosets of $P_0$ in $Pj$ has passing
+fraction above $3/4$. Choose a passing shift $t$
+in each, then apply the divisible-displacement
+theorem to $P_0t$ using $t$ in place of $j$.
+This proves norm vanishing on every coset.
+In the split setting the fourth powers are the
+norm values, so the full quartic law follows.
+
+The index has a bound depending only on cyclic
+multiplicities if every displacement has image
+in $2A$. Write the distinct cyclic exponents
+as $a_1<\cdots<a_d$ with multiplicities $r_i$.
+In a matrix entry from a cyclic summand of
+exponent $a_j$ to one of exponent $a_i$, an
+endomorphism coefficient is divisible by
+$2^{\max(a_i-a_j,0)}$. The image condition
+also makes it even. Membership in
+$2\operatorname{End}(A)$ requires one more
+factor of two beyond the first divisibility
+bound. The only possible obstructions are
+therefore entries from smaller to larger
+cyclic exponents, each contributing at most
+one binary choice modulo $2\operatorname{End}(A)$.
+The image of $G$ in the unit group of the
+quotient ring has size at most
+$2^{\sum_{i>j}r_i r_j}$, and its kernel is $G_0$.
+This bounds the required density independently
+of the magnitudes of the exponent gaps when
+the multiplicities are bounded.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
