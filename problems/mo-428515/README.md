@@ -24153,3 +24153,53 @@ off-diagonal contribution can meet the rank
 criterion, while the earlier example with
 passive blocks shows that a cover alone need
 not supply such a contribution.
+
+### Rectangular directions control both actions adjacent to the fixed space
+
+Let \(S\) be a proper nonzero invariant subspace of
+\(V=A/2A\), put \(Q=V/S\), and take an eligible
+layer \(W_k\) with \(1\le k<P\).
+View \(\operatorname{Hom}(Q,S)\) as endomorphisms
+of \(V\) by composing with \(V\to Q\) and \(S\to V\).
+Suppose \(W_k\cap\operatorname{Hom}(Q,S)\) has
+codimension at most \(c\) in
+\(\operatorname{Hom}(Q,S)\). Then for each
+action element there is a passing shift whose
+square displacements on both \(S\) and \(Q\)
+have rank at most \(q+c\), where
+\(q=\lfloor\log_2 r\rfloor\).
+
+Apply the one-layer affine cover to obtain a
+passing shift, write \(B=\overline{gs}-I\),
+and use \(\operatorname{rank}(D_B|_{W_k})\le q\).
+On rectangular maps the derivative is
+\[
+  D_B(X)= B_S^2X+B_S X B_Q+X B_Q^2 .
+\]
+This follows directly by factoring \(X\) through
+the two section maps, so it is independent of the
+off-diagonal block of \(B\). The rank of the
+displayed operator on all rectangular maps is at
+most \(q+c\). Since \(B^3=0\), there is a
+nonzero \(v\in\ker B_Q\). Evaluation at \(v\)
+on the derivative gives \(B_S^2 Xv\), and \(Xv\)
+ranges over all of \(S\). This proves the bound
+on \(S\). Similarly take a nonzero functional
+\(\lambda\) on \(S\) vanishing on \(\operatorname{im}B_S\).
+Applying it to the derivative gives
+\(\lambda X B_Q^2\), with \(\lambda X\) ranging
+over the dual of \(Q\), which proves the bound on
+\(Q\) for the very same shift.
+
+In a finite 2-group image the density argument
+bounds the derived lengths of the two section
+actions in terms of \(r,c\). The kernel of the
+map to their product is a subgroup of the
+additive group \(\operatorname{Hom}(Q,S)\), so
+the action on \(V\) has derived length at most
+one more than the maximum of the section bounds.
+In particular one can take \(S=F_k\) whenever it
+is proper and nonzero. This test can apply to
+layers made entirely of square-zero directions,
+and uses a single eligible layer without changing
+the module or losing a bit of precision.
