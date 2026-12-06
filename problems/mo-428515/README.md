@@ -22971,7 +22971,7 @@ basis of the eight-dimensional \(T_2\).
 The quotient has dimension \(68\) and all the
 tested wedges reduce to zero. Using only
 \(G_0'\) gives quotient dimension \(74\)
-and a two-dimensional wedge image, so
+and a one-dimensional wedge image, so
 the square-subgroup action is essential
 to this particular calculation.
 
@@ -23159,3 +23159,19 @@ existence question is now exactly the existence
 of a cubic affine lift of (E_0) with nonzero
 third derived subgroup. The rank 15 measures
 the space left by the square-invariance test.
+
+### Centralizers give a second test on the internal pairing
+
+Let \(F\to E_0\) be a cubic affine lift with
+kernel \(M\), and let \(t\in E_0''\).
+In the preimage of \(C_{E_0^2}(t)\), the commutator
+with a chosen lift of \(t\) takes values in \(M\).
+Every element of this preimage centralizes \(M\),
+so the commutator defines a homomorphism to \(M\)
+that is independent of the choices of lifts. It
+kills the squares and commutators of
+\(C_{E_0^2}(t)\). Thus if \(a\in A\) is a square
+or a commutator in this centralizer, \(a\wedge t\)
+can be added to the relations on \(\Lambda^2 A\).
+This relation also applies before imposing
+square-subgroup coinvariance.
