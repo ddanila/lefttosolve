@@ -8861,3 +8861,80 @@ alternating reduction can now be left unchecked only
 if its projected stabilizer is intransitive. A single
 small complementary orbit always gives the desired
 cyclic comparison, regardless of its size.
+
+### Intransitive symmetric stabilizers with no orbit below nine
+
+Let \(H\le S_m\) have squarefree index, with all \(t\) natural
+orbit sizes at least nine. If \(S_{a_i}\) is the symmetric
+group on the \(i\)-th orbit, write \(P_i\) for the corresponding
+projection. The transitive classification above shows that
+\(P_i\) is \(S_{a_i}\), \(A_{a_i}\), or one of the two-block
+wreath stabilizers of even index. Since the product of the
+projection indices divides \([S_m:H]\), at most one
+projection is proper.
+
+First suppose there is no wreath projection. The subgroup
+\(H\cap\prod_i A_{a_i}\) is subdirect in the alternating
+product: the commutator subgroup of \(H\) already projects
+onto every alternating factor. A proper subdirect subgroup
+would identify isomorphic simple factors along a diagonal,
+whose index in the alternating product is divisible by the
+order of a factor and hence by \(3^2\). That index divides
+\([S_m:H]\), so \(H\) contains \(\prod_i A_{a_i}\).
+Its sign image in \(C_2^t\) is either full or has codimension
+one.
+
+If there is a wreath projection \(W\), all other projections
+are full symmetric groups and the index of \(H\) in
+\(W\times\prod_{i\ne j} S_{a_i}\) is odd. Split off a symmetric
+coordinate using the direct-product subgroup correspondence.
+The common quotient governing its coupling to the remaining
+projection has odd order, and \(S_{a_i}\) has no nontrivial
+odd-order quotient. Thus the split is direct. Repeating for
+each such coordinate shows that \(H\) is exactly the product
+\(W\times\prod_{i\ne j}S_{a_i}\).
+
+Now let \(D\) be an overgroup. Its natural orbits form a
+coarsening of the original orbit partition. A merged orbit
+cannot have a wreath projection for \(D\). It would have
+two equal imprimitivity blocks with even partition index.
+The merged orbit contains at least one original orbit on
+which \(H\) contains the independently supported alternating
+factor. That factor fixes the two imprimitivity blocks
+setwise and is transitive on its original orbit, so the
+original orbit is wholly inside one of the two blocks.
+Since all of \(H\) preserves the original orbit, it cannot
+exchange the two blocks. Its projection on the merged
+orbit would then have index divisible by twice the even
+partition index, contradicting squarefreeness.
+
+In the case with no original wreath projection, each \(D\)
+therefore contains the alternating product on the coarsened
+orbits, again by the subdirect argument. The sign image of
+\(H\) compresses to a full space or a hyperplane according
+to the coarsening. So each coarsening gives one overgroup
+if the original sign image was full, and at most two
+otherwise. In the case with one original wreath projection,
+every other coarsened orbit contains an independently
+supported odd element of \(H\), so its projection is full
+symmetric. If the wreath orbit is merged it becomes full
+symmetric as well and the independently supported odd
+elements give the full coarsened sign image. If the wreath
+orbit is unmerged there are two choices there, its original
+maximal wreath group or the full symmetric group. For the
+former choice, odd-index splitting again excludes coupling
+to the other factors. Thus in this case there are
+\(B_t+B_{t-1}\) overgroups, the second term counting the
+coarsenings that leave the wreath orbit unmerged.
+
+Let \(M=m!/\prod_i a_i!\) be the original orbit multinomial.
+The composite-binomial and binary-carry estimates above
+give \(\tau(M)\ge B_t\); they use only the positivity of
+the sizes for the carry estimate and sizes at least three
+for the composite-binomial estimate. The full-sign case
+needs just \(B_t\). A sign defect supplies an additional
+factor of two in the index, coprime to \(M\), and the wreath
+case supplies its nontrivial partition index coprime to
+\(M\). Both give cyclic counts at least \(2B_t\).
+This proves the cyclic comparison when no natural orbit is
+smaller than nine.
