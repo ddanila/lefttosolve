@@ -1609,6 +1609,46 @@ the witness incidences force low enough multiplicity,
 or whether one can include frequently used companions
 in the sample at low cost.
 
+### A common sample determines a line through every rich outside point
+
+Call an outside point rich if it occurs on at least
+ηt clean four-point lines, for fixed η>0. Distinct clean
+lines through a fixed rich point P have disjoint sets of
+other outside points. A fixed core label Z occurs in the
+chosen supports of at most 2(b−1) outside points, by
+capacity on the secants through Z. For each line through
+P, choose two of its three other outside points and take
+their eight support labels as a certificate for the line.
+The clean condition keeps these labels outside the support
+of P. A fixed label occurs in at most 2(b−1) certificates
+for P, since the outside points never repeat. Greedy
+selection therefore gives at least ηt/(16(b−1)) disjoint
+certificates for P, which is Ω(b) when b²≤Ct.
+
+Now sample core labels independently at rate
+p=(K log b/b)^(1/8), with K sufficiently large in terms
+of C and η. Each certificate has probability p^8 of
+being sampled in full. For each rich P, the disjoint
+certificates make the probability of missing them all
+at most exp(−Ω(b)p^8). There are O(b²) outside points,
+so a union bound and the sample size estimate give
+one sample of size O(b^(7/8)(log b)^(1/8)) that
+determines a clean line through every rich point.
+Here the incidence pattern specifies which certificate
+to use, and its coordinates determine the line.
+
+In a family of at least δt² clean lines, taking
+η<δ/2 leaves at least δt²/2 lines all of whose points
+are rich. Indeed the total incidence count at points
+of smaller degree is at most ηt². For a retained point
+with support AB,DE, the sampled line and the coordinates
+of the three companions B,D,E suffice to recover AB,
+by intersecting the sampled line with DE first. Thus
+the only additional sampling task for a core target is
+to find two usable local companion triples on distinct
+secants through that target. The eight remote labels
+can all be handled by the same sublinear sample.
+
 ### A matching of witnessing secants retains a constant fraction
 
 After discarding the O(b³) lines with repeated core labels,
