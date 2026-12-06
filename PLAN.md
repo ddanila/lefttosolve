@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, use the characteristic-two head and socle actions on the center of a Thompson critical subgroup. The kernel now has bounded derived length for arbitrary normal 2-sections. The actions fix the images of critical squares and commutators respectively; test whether the cover controls the remaining quotients.
+- Offline action: For MO 428515, extend the permutation-support argument to critical-center actions without a bounded-rank block decomposition. The monomial and bounded-rank permuted-block cases now descend at every exponent. Repeated augmentation modules show that a dense shift can be forced to have arbitrarily many size-three Jordan blocks, so a uniform square-rank bound alone is unavailable.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
