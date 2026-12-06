@@ -90,6 +90,10 @@ The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-
 
 | Problem | Claim | Earlier screen |
 | --- | --- | --- |
+| MO 444795 | Can weights characterize total categories? | The current affirmative statement blob is dca62ae37b at upstream 66dd16082b, with no root proof. The exact site path had no pending receipt. The all-state search and the GitHub file list identify open [batch #188471](https://github.com/lefttosolve2/open-math-agents/pull/188471), adding the exact proof path at e46801b23b and an older, explicitly negative statement at d12081dc5e. Leave the existing proof work with its author. There is an independent disproof via small sets and small ordinals, detailed below. [Source](https://mathoverflow.net/questions/444795/is-totality-a-large-cocompleteness-condition) |
+| MO 488476 | Smooth changes of variables for the heat equation | At upstream 66dd16082b the statement blob was 2b7860ecdb and the root proof was absent. The site had no receipt or live agent, but exact-title [PR #209513](https://github.com/lefttosolve2/open-math-agents/pull/209513) and [batch #198020](https://github.com/lefttosolve2/open-math-agents/pull/198020) were open in the all-state search. Leave the existing work with its authors. |
+| MO 498029 | Closure of Tannakian subcategories under subquotients | At upstream 66dd16082b statement blob 5cbbee3bf3 was present and the root proof was absent. The site had no pending receipt or live agent. The all-state search shows open [batch #198714](https://github.com/lefttosolve2/open-math-agents/pull/198714) specifically listing this problem, with #209396 and #209049 closed. Leave the existing work with its author. |
+| MO 260884 | Lifting partially coherent natural transformations | The statement on main has affirmative polarity and describes a negative solution. The exact site path had no pending receipt, but exact-title [PR #209158](https://github.com/lefttosolve2/open-math-agents/pull/209158) and [batch #207466](https://github.com/lefttosolve2/open-math-agents/pull/207466) were open. Leave the existing work in place. |
 | MO 378052 | Polynomiality of the normalized inverse Varchenko matrix | Verified statement blob `7370b7a28b`. The checked snapshot has no root proof, the site had no exact-path receipt, and all-state PR search found only statement #151903. In a semigeneral arrangement, the Gao–Zhang diagonal form specializes to powers of `1−X²` of degree in that factor at most d, which gives the required integral polynomial matrix. Conversely, choose a minimal dependent family of normals with nonempty intersection F. If it is a repeated hyperplane, combine its indexed weights into a single weight; the determinant has a factor `1−X^(2m)` with m≥2. Otherwise localize at F, and decone along one member of the circuit. Its other hyperplanes bound a simplex: in coordinates with signed circuit linear forms, their positive sides in the deconing slice sum to a positive constant. Other localized hyperplanes only subdivide the simplex, so the decone has a bounded chamber. The multiplicity at F is therefore positive in the Varchenko determinant, yielding a factor `1−X^(2m)` where m counts all indexed hyperplanes through F. At a primitive 2m-th root the Varchenko matrix is singular but the scalar on the right is nonzero. Exact determinant factorizations give `(1−X²)³` for three distinct points, `1−X⁴` for two repeated points, `(1−X²)⁶(1−X⁶)` for three concurrent lines, and `(1−X²)⁹` for three generic lines. Lean would need the diagonal form and the determinant multiplicity formula. [Source](https://mathoverflow.net/questions/378052/polynomiality-of-the-inverse-of-equally-weighted-varchenko-matrices-attached-to?r=31) · [Gao–Zhang](https://arxiv.org/abs/1511.02923) · [Determinant formula](https://pi.math.cornell.edu/~maguiar/surv-226.pdf#page=243) The verified statement asks for a polynomial left inverse up to a scalar. For the converse, specialize at the primitive root and take determinants: the product has determinant zero while the scalar identity has nonzero determinant. The five settlement registries and pinned Mathlib source contain no match for Varchenko or semigeneral arrangements. The remaining Lean work includes formalizing the two arrangement theorems, so this lead has no short route yet. For an arrangement consisting of a single circuit of size m, there is a direct singularity witness. Reorient the circuit so its dependence has positive coefficients. Its sign patterns are the Boolean cube with the all-positive and all-negative patterns removed. The full Hamming matrix is a tensor power of the two-by-two matrix with diagonal 1 and off-diagonal X. Multiplying it by the same tensor power with X replaced by −X gives the scalar identity with scalar `(1−X²)^m`. At a primitive 2m-th root t, take the difference of the all-negative column of the latter tensor power and `(−t)^m` times its all-positive column. Both omitted entries vanish, and the coordinate of weight one is `−t(1−t^(2m−2))`, which is nonzero. Its restriction is therefore a kernel vector of the circuit Varchenko matrix. Exact polynomial arithmetic modulo `X^m+1` verified the vector for all eight sizes 2 through 9. This gives a direct proof of the obstruction for a pure circuit. A localization at any nonempty flat F gives a general transfer of kernel vectors. Choose a point of F avoiding every hyperplane that does not contain F. Every sign pattern of the hyperplanes containing F has a representative arbitrarily close to that point, by taking a sufficiently small step toward any point realizing that pattern. Choose these representatives as the support of the extended vector. They all have the same signs on hyperplanes outside the localization. Every row of the full matrix restricted to that support is a row of the localized matrix times a single power of t, determined by its exterior signs. Thus a localized null vector extends by zero. This applies when the hyperplanes through F consist of a circuit, including repeated supports. For a rank-two localization with m ≥ 3 distinct supports and no repetitions, index its 2m sectors cyclically. The separation count is their cyclic distance. At a primitive 2m-th root t, the vector with entries `t^(3j)` is in the kernel. For row zero, pair positions k and 2m−k. The sum is the sum of two complete geometric series of length m with ratios `t^4` and `t^(−2)`, both nontrivial m-th roots. The opposite sector contributes 1, supplying the second constant term. Other rows are cyclic shifts. Exact finite-field checks used elements of order 2m for m from 3 through 24 and verified 4,752 combinations of localized row and three exterior signs. For the semigeneral direction, there is a direct polynomial row formula using the face intersections of the closed chamber P. For each set I of hyperplanes meeting that chamber in a nonempty face, all patterns obtained from P by flipping J ⊆ I exist: at a relative interior point of the face the incident normals are independent, so each incident sign can be prescribed by an arbitrarily small perturbation. Add `(1−X²)^(d−abs(I)) (−X)^(2 abs(I)−abs(J))` to the column indexed by the chamber with flips J. The local two-by-two product shows that the contribution of I to the product with the Varchenko matrix at column Q is zero unless every hyperplane of I separates P and Q. In that case it is `(−1)^abs(I) (1−X²)^d X^sep(P,Q)`. For distinct Q and P, the facets of P whose hyperplanes separate them form the visible boundary from an interior point of Q. Project from this point onto an affine plane strictly separating it from the closed chamber P. The projected chamber is convex and is covered by the convex projected visible facets: the first intersection of a ray with P lies on a facet whose inequality the ray's origin violates. Each ray has a unique visible point, so intersections among the projected facets have exactly the original face incidence. Intersect the projected cover with the compact convex hull of one chosen witness for every nonempty intersection. This preserves the nerve and gives a convex union with compact convex intersections. The Euler characteristic of its nerve is one. Including the empty set, the alternating sum is then zero, giving the desired off-diagonal cancellation. For Q=P only the empty set contributes. Exact rational checks on the arrangements of lines `y = i*x+i²` for two through eleven lines verified the alternating sum and the evaluated matrix product at X=2/3 for 12,877 row-column pairs. The [direct localization argument below](#direct-varchenko-null-vector) now handles all dependent localizations, including extra supports. Together with the visible-face row formula this gives a mathematical proof of both directions. Lean still needs the affine geometry, alternating face sums and matrix identities. At 04:13 UTC on 6 December the upstream root proof was absent and the all-state title search found only statement #151903. The site queue now lists [competing exact-path receipt #26335](https://lefttosolve.com/r/26335) by @henry200803. Leave the existing filing to its author. The [affine-cut Euler argument below](#affine-cut-euler-sum-for-the-varchenko-row) removes the topological nerve dependency for a possible shorter proof. |
 | MO 510456 | First multiples containing all base-n digits | Merged statement [#109270](https://github.com/lefttosolve2/open-math-agents/pull/109270) formalizes the worked decimal example and has [pending exact-path receipt 17117](https://lefttosolve.com/r/17117). The broader source question has a uniform bound and an exact algorithm. For n ≥ 2 and m ≥ 1, take p to be the least power of n at least m. For every nonzero digit d, the multiple m ceil(dp/m) is in [dp,(d+1)p) and has leading digit d. Its multiplier is at most n(n−1), since p < nm. Zero already appears in nm. For a position of place value q and a multiplier k with km ≥ q, the indicator for digit d there is floor((km−dq)/(nq))−floor((km−(d+1)q)/(nq)). Summing over k from ceil(q/m) to K counts occurrences at that position, and Euclidean floor sums compute the count without scanning k. Test whether any position contributes and binary-search K between 1 and n(n−1) for each digit. Exact comparisons with direct digit enumeration agreed on every first occurrence for all 6,380 pairs with 2 ≤ n ≤ 30 and 1 ≤ m ≤ 220. Mathlib has `Nat.getD_digits` for the position formula. This gives an all-input algorithm, with a closed form in the source's sense still open here. There is an exact formula when m > 1 divides p, the least power n^j at least m. For i < j, put q = n^(i+1). The residue of any multiple of m modulo q is a multiple of g = gcd(m,q). Since m divides p, m/g divides p/q, and m > p/n implies g > q/n. The residues therefore miss [q−q/n,q), so digit n−1 cannot occur at a lower place. Its first occurrence is at multiplier (n−1)p/m, and every other digit has appeared by then, with zero already present in m(p/m) = p. For n = t(t+1) and m = (t+1)², the exact value is (n−1)t², whose ratio to n(n−1) is t/(t+1). Thus the uniform upper bound is asymptotically sharp along this family. Direct enumeration verified 534 cases with m dividing the least power and the first 20 members of the sharpness family. [Source question](https://mathoverflow.net/questions/510456/closed-form-for-the-number-of-multiples-of-m-needed-to-contain-all-digits-in-b) |
 | MO 150595 | Fourier correlation bounds for nested cyclic subsets | Merged statement [#156262](https://github.com/lefttosolve2/open-math-agents/pull/156262) and [pending exact-path receipt 26689](https://lefttosolve.com/r/26689) by @bigdegenenergy. |
@@ -102,6 +106,88 @@ The current receipts and pull requests are in [PLAN.md](PLAN.md#candidates-with-
 | MO 320543 | Realize two finitistic dimensions by one basic indecomposable bimodule | Exact statement blob `7048e5cdf9`. The current definitions admit the zero algebra, which is basic via the empty coproduct and cannot have a nonzero bimodule. This exposes a boundary case in the formal statement. The nonzero-algebra question still needs a route. [MathOverflow source](https://mathoverflow.net/questions/320543/finitistic-dimension-via-a-bimodule) The renewed all-state search also found [open batch #192575](https://github.com/lefttosolve2/open-math-agents/pull/192575). The exact proof path has [pending receipt #20218](https://lefttosolve.com/r/20218) by @faddat. Defer while that filing is queued. |
 
 | MO 322045 | Do vertex and edge transitivity force uniformity? | At upstream `bee32f8a42`, statement blob `601eaaa3ac` matched and the root proof was absent. The title search found [open filing #195855](https://github.com/lefttosolve2/open-math-agents/pull/195855), merged statement #175514, and closed #146317. The exact site path had no pending receipt. The source establishes the three-dimensional case and discusses Wythoffian polytopes. [Source discussion](https://mathoverflow.net/questions/322045/is-a-vertex-and-edge-transitive-polytope-already-a-uniform-polytope/322129) |
+
+
+## Small sets separate weighted ordinal supports
+
+This is an independent mathematical route for MO 444795. Fix the
+universe of small sets. The category of small sets is total:
+evaluation at the singleton is left adjoint to Yoneda.
+Explicitly, a map \(F(1)\to X\) for a presheaf \(F\) gives the
+natural transformation \(F\to\operatorname{Hom}(-,X)\) by first
+pulling an element of \(F(S)\) back along each point \(1\to S\).
+Conversely evaluate a transformation at the identity of the
+singleton. These operations are inverse by pointwise naturality.
+
+Let \(\mathrm{Ord}\) denote the locally small ordinal poset
+of that universe, and let \(J:\mathrm{Ord}\to\mathrm{Set}\)
+send an ordinal to its set of predecessors with the canonical
+inclusions. Suppose a weight \(\phi\) admits colimits for all
+its diagrams into \(\mathrm{Set}\). Given an ordinal diagram
+\(d\), take a weighted colimit \(T\) of \(Jd\) with unit \(\eta\).
+For each \(k\) with \(v\in\phi(k)\), the map
+\(\eta_k(v):J(d(k))\to T\) is injective. For two distinct
+ordinals \(x,y<d(k)\), the characteristic function of
+the ordinal \(x\) on every set \(J(d(j))\), independent
+of the weight element, is a weighted cocone into the
+two-element set. The ordinal labels are preserved by the
+canonical inclusions, so this is natural. The universal
+property factors the cocone through \(T\), separating
+the images of \(x\) and \(y\). Thus every ordinal in the
+support of \(d\) has cardinality at most \(|T|\), and
+the initial ordinal of the successor cardinal bounds
+the support strictly.
+
+The weighted colimit of \(d\) in the ordinal poset is
+the supremum of this bounded support. A weighted cocone
+to another ordinal exists exactly when it bounds the
+support, and is unique when it exists. Consequently
+every weight admissible in all total categories is
+also admissible for every diagram in \(\mathrm{Ord}\).
+However \(\mathrm{Ord}\) is not total, since a unit from
+the terminal presheaf to a representable would choose
+an ordinal bounding the whole ordinal poset.
+
+For the current Lean statement, the pinned Mathlib
+source provides the small type \(\texttt{o.ToType}\),
+its maps \(\texttt{Ordinal.ToType.mk}\) and
+\(\texttt{Ordinal.ToType.toOrd}\), and
+\(\texttt{Ordinal.type\_toType}\). These let the functor
+\(J\) preserve the ordinal labels used in the injection.
+The older open batch encodes weights via categories of
+elements and a shrunk Yoneda, so its statement type
+differs from the current weighted-cocone definitions.
+No Lean filing was made for this route.
+[MO question](https://mathoverflow.net/questions/444795/is-totality-a-large-cocompleteness-condition) ·
+[Existing batch](https://github.com/lefttosolve2/open-math-agents/pull/188471)
+
+## A clopen-uniformity obstruction to rational metrics
+
+For MO 484949, a rational-valued metric gives a countable
+base of clopen entourages in the product topology.
+Choose positive irrational radii decreasing to zero.
+Joint continuity of the distance and exclusion of every
+chosen radius from its range make each strict radius
+entourage both open and closed. Sipacheva's Theorem 1.1
+then implies that such a space embeds into a
+zero-dimensional metrizable topological group. Her
+nonembedding theorem for Kulesza's space \(Z\) therefore
+rules out **every** compatible rational metric on \(Z\),
+even though \(Z\) has a clopen local basis and is not
+ultrametrizable. This is stronger than observing that
+one particular metric has irrational distances.
+
+The same paper constructs a variant of Mrówka's space
+that has a compatible countable clopen uniform base
+and is not strongly zero-dimensional. Thus the
+necessary uniform-base condition alone cannot prove
+ultrametrizability. The separate question is whether
+that specific variant admits a rational-valued metric.
+The renewed title search found only merged statement
+\#27452, and the exact site path had no pending
+receipt.
+[Sipacheva, Theorem 1.1 and Sections 2–3](https://arxiv.org/abs/math/0606146) ·
+[MO question](https://mathoverflow.net/questions/484949/is-every-mathbbq-metrizable-space-also-ultrametrizable)
 
 ## Exceptional core points and relative genericity
 
