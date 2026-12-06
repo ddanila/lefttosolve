@@ -1,9 +1,8 @@
 # Run with GAP 4 and its standard permutation-group packages.
-BindGlobal("CheckSmallPSL2", function(q)
-  local group, cls, stabilizer, index, primes, proper, count, bound,
+BindGlobal("CheckSquarefreeIntervals", function(group, label, comparisonBound)
+  local cls, stabilizer, index, primes, proper, count, bound,
         normalizers, maximal, cost, fiberCaps, unresolved;
 
-  group := PSL(2, q);
   unresolved := [];
   for cls in ConjugacyClassesSubgroups(group) do
     stabilizer := Representative(cls);
@@ -16,16 +15,9 @@ BindGlobal("CheckSmallPSL2", function(q)
     proper := Concatenation([stabilizer],
         IntermediateSubgroups(group, stabilizer).subgroups);
     count := Length(proper) + 1;
-    bound := 2^Length(primes);
-    if q = 7 and index = 42 then
-      bound := 12;  # S3 times C7
-    elif q = 11 and index = 330 then
-      bound := 56;  # (C11 semidirect C5) times C6
-    elif q = 11 and index = 165 then
-      bound := 28;  # (C11 semidirect C5) times C3
-    fi;
+    bound := comparisonBound(index, 2^Length(primes));
     if count > bound then
-      Error("ambient comparison failed: ", [q, index, count, bound]);
+      Error("ambient comparison failed: ", [label, index, count, bound]);
     fi;
 
     fiberCaps := List(proper, function(d)
@@ -52,13 +44,33 @@ BindGlobal("CheckSmallPSL2", function(q)
     fi;
   od;
   Sort(unresolved);
-  Print("q=", q, ": all ambient intervals verified; unresolved orbit indices ",
+  Print(label, ": all ambient intervals verified; unresolved orbit indices ",
       Collected(unresolved), "\n");
   return unresolved;
 end);
 
-if List([4, 7, 9, 11, 25], CheckSmallPSL2) <>
-    [[], [], [], [], []] then
-  Error("unexpected unresolved orbit cases");
-fi;
+BindGlobal("CheckSmallPSL2Field", function(q)
+  if CheckSquarefreeIntervals(PSL(2, q), Concatenation("PSL2(", String(q), ")"),
+      function(index, cyclicBound)
+        if q = 7 and index = 42 then
+          return 12;  # S3 times C7
+        elif q = 11 and index = 330 then
+          return 56;  # (C11 semidirect C5) times C6
+        elif q = 11 and index = 165 then
+          return 28;  # (C11 semidirect C5) times C3
+        fi;
+        return cyclicBound;
+      end) <> [] then
+    Error("unexpected unresolved PSL2 orbit cases");
+  fi;
+end);
+for fieldSize in [4, 7, 9, 11, 25] do
+  CheckSmallPSL2Field(fieldSize);
+od;
+for degree in [6..8] do
+  if CheckSquarefreeIntervals(AlternatingGroup(degree),
+      Concatenation("A", String(degree)), {index, cyclicBound} -> cyclicBound) <> [] then
+    Error("unexpected unresolved alternating orbit cases");
+  fi;
+od;
 QUIT;

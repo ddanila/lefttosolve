@@ -7849,3 +7849,21 @@ as seen modulo eight. This bounds
 the smaller of the two binary
 exponents by two in the surviving
 three-block case.
+
+### All squarefree intervals in alternating degrees six through eight
+
+The [exact GAP check](problems/mo-242299/check_small_psl2.g)
+also enumerates the squarefree-index stabilizers
+in \(A_6,A_7,A_8\). In each simple ambient group
+the cyclic comparison of order the index
+suffices for every interval. For active factors
+in proper minimal normal subgroups, each class
+either has a sum of fiber caps no larger than
+the cyclic subgroup count, or meets the
+normalizer-cover inequality. In particular
+this clears the imprimitive matching cases
+\((a,b)=(2,3),(2,4)\), including proper
+subgroups of the partition stabilizers.
+Together with the small \(\operatorname{PSL}_2\)
+checks for \(A_5\), all alternating degrees
+through eight are covered.
