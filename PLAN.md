@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, use full coverage rather than discrepancy support alone. In the matrix example with a realizable nonvarying indicator, evaluate all three projected truth sets on the abelianization and test which additional identities the cover would require.
+- Offline action: For MO 428515, look for a general line-slope criterion extending the matrix calculation. The coefficient of the second line coordinate in a constant projected cubic is a square in the first, which limits the number of large intersections with its target fiber.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

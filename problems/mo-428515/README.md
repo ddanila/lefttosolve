@@ -2819,3 +2819,43 @@ that the three given equations form a cover. Any
 further exclusion of this discrepancy must use more
 than the nonvarying condition and the shape of the
 two cubic words.
+
+## Full coverage excludes the discrepancy in the matrix example
+
+In the same matrix group, write a point of A = Q/N
+as (l,m) in the basis given by the two generators.
+For any cubic with constant true class-two projection,
+write (p,q) for the coordinates of a and put d = ac.
+The commutator pairing modulo T is the determinant
+times C, so the coefficient product d has to lie in
+N: cubes lie in T and commutation by d modulo T has
+to vanish everywhere. Hence c has coordinates
+(-p,-q). The term [x,d] depends only on l, because
+N commutes with B. Also x³ = t^(-l²m), by cubing
+I plus its strictly upper triangular part. The
+collection formula therefore gives the exponent
+of t in P_(a,c)(x) as
+
+    -l²m + (lq - mp)l + (lq - mp)p + f(l),
+
+where f(l) is the exponent in [x,d]. Along a line
+with fixed l the coefficient of m is
+-(l² + lp + p²) = -(l-p)² in F3. Thus the cubic
+can take its target at two distinct points of such
+a line only when l = p.
+
+Suppose this group is a quotient of a group with
+a cubic cover in which exactly two projected tests
+are constant true modulo T, and at most one other
+projected test is nonempty. The other test has an
+affine class-two fiber of at most three points in A.
+Outside that fiber, a failure of either constant
+test isolates the other one on a whole coset of N,
+which gives a global identity upstairs. So in the
+absence of a global identity both tests must hold
+at all six or more points of the complement. That
+complement has at least two fixed-l lines containing
+two or more points each. This contradicts the
+single-line constraint for either cubic. Hence this
+class-three quotient forces a positive identity in
+the original group under these cover hypotheses.
