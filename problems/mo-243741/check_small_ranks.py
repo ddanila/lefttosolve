@@ -143,6 +143,15 @@ def simple_dimension_tuples(least_dimension, nonunits):
     yield from extend((least_dimension,))
 
 
+def report_dual_pair(dimensions, repeated):
+    first, second = [i for i, value in enumerate(dimensions) if value == repeated]
+    dual = list(range(4))
+    dual[first], dual[second] = second, first
+    count = sum(1 for _ in tables(dimensions, dual))
+    total = 1 + sum(value**2 for value in dimensions)
+    print(f'Dimensions={(1, *dimensions)} total={total} tensors={count}')
+
+
 def check_codegree_seven():
     """Check all tuples allowed by the single-pair codegree-seven bound."""
     for repeated in range(3):
@@ -160,27 +169,51 @@ def check_codegree_seven():
                         continue
                     dimensions = tuple(value for value, weight in zip(values, weights)
                                        for _ in range(weight))
-                    first, second = [i for i, value in enumerate(dimensions)
-                                     if value == values[repeated]]
-                    dual = list(range(4))
-                    dual[first], dual[second] = second, first
-                    count = sum(1 for _ in tables(dimensions, dual))
-                    print(f'Dimensions={(1, *dimensions)} total={total} tensors={count}')
+                    report_dual_pair(dimensions, values[repeated])
+
+
+def check_codegree_eight():
+    """Check the divisor pairs in which z or its complementary divisor is at most 48."""
+    candidates = set()
+    for small in range(1, 49):
+        for complementary in (False, True):
+            modulus = (small**2 + 2) * (2 if complementary else 1)
+            for repeated in divisors(modulus, primes_through(isqrt(modulus))):
+                if repeated < 2:
+                    continue
+                for sign in (-1, 1):
+                    related = 2 * repeated + sign
+                    subtotal = 1 + 2 * repeated**2 + related**2
+                    if subtotal % small:
+                        continue
+                    other = subtotal // small if complementary else small
+                    if other < 2 or len({repeated, related, other}) < 3:
+                        continue
+                    total = subtotal + other**2
+                    if total % repeated == 0 and total % related == 0:
+                        candidates.add((tuple(sorted((repeated, repeated, related, other))), repeated))
+    for dimensions, repeated in sorted(candidates):
+        report_dual_pair(dimensions, repeated)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('maximum_dimension', type=int, nargs='?')
     parser.add_argument('--maximum-least-dimension', type=int)
-    parser.add_argument('--codegree-seven', action='store_true')
+    codegree = parser.add_mutually_exclusive_group()
+    codegree.add_argument('--codegree-seven', action='store_true')
+    codegree.add_argument('--codegree-eight', action='store_true')
     args = parser.parse_args()
-    if args.codegree_seven:
+    if args.codegree_seven or args.codegree_eight:
         if args.maximum_dimension is not None or args.maximum_least_dimension is not None:
-            parser.error('--codegree-seven takes no dimension bound')
-        check_codegree_seven()
+            parser.error('codegree checks take no dimension bound')
+        if args.codegree_seven:
+            check_codegree_seven()
+        else:
+            check_codegree_eight()
         return
     if (args.maximum_dimension is None) == (args.maximum_least_dimension is None):
-        parser.error('specify a dimension bound or --codegree-seven')
+        parser.error('specify a dimension bound or a codegree check')
     for nonunits in range(2, 5):
         counts = dict(tuples=0, tensors=0, associative=0, simple=0)
         if args.maximum_dimension is not None:

@@ -327,3 +327,33 @@ The four nonunit tuples are (2,2,3,6), (2,2,6,9),
 tensor. Thus a nonpointed simple rank-five candidate
 with a non-self-dual pair must have codegree at least
 eight.
+
+## Codegree eight is impossible
+
+Write a for the repeated dimension, y=2a±1 for the
+related self-dual dimension, and z for the other.
+Set B=1+2a²+y² and k=B/z, an integer by Frobenius
+divisibility. The gcds of a,y and of a,z are at most
+one and two, respectively, since y≡±1 modulo a.
+The gcd of y,z divides B and y. Modulo y one has
+2B≡3 because 2a≡±1 modulo y, so this gcd is at most
+three. The lcm of a,y,z therefore divides D and is
+at least ayz/6. As D=z(z+k), it follows that
+
+    z+k ≥ ay/6,     zk=B,     min(z,k) ≤ 12B/(ay) ≤ 48.
+
+The last estimate follows from
+B/(ay)=2a/y+y/a+1/(ay)≤4 for a≥2 and y=2a±1.
+If z is the small divisor, a divides z²+2 by
+reducing D modulo a. If k is the small divisor,
+use kz=B≡2 modulo a and z²≡−2 modulo a to obtain
+a∣2(k²+2). Thus in either case the possible values
+of a are divisors of an explicitly bounded integer.
+
+    scripts/capped.sh python3 problems/mo-243741/check_small_ranks.py --codegree-eight
+
+The verifier found fourteen dimension tuples passing
+Frobenius divisibility. None has a coefficient
+tensor with the repeated dimension assigned to a
+dual pair. Together with the congruence q≡0,3
+modulo four, this raises the lower bound to q≥11.
