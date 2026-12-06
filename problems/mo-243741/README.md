@@ -450,3 +450,59 @@ The same capped run checked every q from 19 through
 with the preceding exclusions and congruence
 q≡0,3 modulo four, this gives q≥39 for a single
 dual pair. The argument does not bound q from above.
+
+## The rational-formal-codegree case satisfies the dimension bound
+
+In the commutative based ring, the character matrix
+has orthogonal rows. Normalizing the row of χ by
+the square root of its formal codegree fχ makes
+the matrix unitary. Each character sends the unit
+to one, so the squared norm of the unit column
+gives Σχ 1/fχ=1. Each fχ is an algebraic integer:
+it is the value of χ on the integral ring element
+Σ_b bb*. Hence rational formal codegrees are
+positive integers. The dimension character has
+formal codegree D. Every eigenvalue χ(b) of
+multiplication by b has absolute value at most
+dim(b), so D is the largest formal codegree.
+
+The reciprocal-sum enumeration uses a positive
+rational remainder R after the already chosen
+denominators. With k>1 denominators left and
+nondecreasing order, the next denominator is
+strictly greater than 1/R and at most k/R.
+The last denominator is forced to be exactly
+1/R. This exhausts the possible multisets.
+The largest possible totals for ranks three,
+four and five are 6, 42 and 1806, respectively.
+
+    scripts/capped.sh python3 problems/mo-243741/check_small_ranks.py --rational-codegrees
+
+The verifier enumerates the dimension tuples with
+total in the resulting lists. At ranks three,
+four and five there are 0, 1 and 11 nonpointed
+Frobenius-divisible tuples, respectively. Their
+only associative table is the simple rank-five
+one of total dimension 60. Rank two has no
+nonpointed Frobenius-type case since its only
+nonunit dimension d would divide d²+1. Pointed
+rings of rank at most five have total dimension
+at most five. Thus the rational-codegree case
+needs no additional assumption of divisibility
+of the total dimension by the codegrees.
+
+For a nonpointed rank-five counterexample with
+one non-self-dual pair, its other two characters
+besides the dimension character and the complex
+pair would therefore need irrational codegrees.
+In fact they must be quadratic conjugates.
+The rational idempotent −U²/q selects exactly
+the complex pair, and the dimension idempotent
+D⁻¹Σ_b dim(b)b is also rational. Their complement
+is a two-dimensional commutative rational
+semisimple algebra. If it splits over Q, both
+remaining characters have rational values and
+codegrees. Otherwise it is a quadratic field,
+whose two characters are conjugates. Its
+codegrees cannot both be rational by the
+exhaustion just proved.

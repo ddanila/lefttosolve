@@ -1,5 +1,6 @@
 """Enumerate Frobenius-type fusion-rule tables with dimensions in a finite range."""
 from collections import Counter
+from fractions import Fraction
 from itertools import combinations_with_replacement, permutations, product
 from math import isqrt, prod
 import argparse
@@ -238,10 +239,25 @@ def check_codegree(codegree):
     print(f'Codegree {codegree}: {len(candidates)} dimension tuples')
 
 
+def reciprocal_sums(remainder, length, minimum=1):
+    """Enumerate increasing integer denominators for an exact unit fraction sum."""
+    if length == 1:
+        final = 1 / remainder
+        if final.denominator == 1 and final >= minimum:
+            yield (int(final),)
+        return
+    lower = max(minimum, int(1 / remainder) + 1)
+    upper = int(length / remainder)
+    for denominator in range(lower, upper + 1):
+        for suffix in reciprocal_sums(remainder - Fraction(1, denominator), length - 1, denominator):
+            yield (denominator, *suffix)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('maximum_dimension', type=int, nargs='?')
     parser.add_argument('--maximum-least-dimension', type=int)
+    parser.add_argument('--rational-codegrees', action='store_true')
     codegree = parser.add_mutually_exclusive_group()
     codegree.add_argument('--codegree-seven', action='store_const', const=7, dest='codegree')
     codegree.add_argument('--codegree-eight', action='store_const', const=8, dest='codegree')
@@ -249,17 +265,24 @@ def main():
     codegree.add_argument('--codegree', type=int)
     args = parser.parse_args()
     if args.codegree is not None:
-        if args.maximum_dimension is not None or args.maximum_least_dimension is not None:
-            parser.error('codegree checks take no dimension bound')
+        if args.maximum_dimension is not None or args.maximum_least_dimension is not None or args.rational_codegrees:
+            parser.error('an exact codegree check cannot be combined with a dimension scan')
         if args.codegree < 2:
             parser.error('the codegree must be at least two')
         check_codegree(args.codegree)
         return
-    if (args.maximum_dimension is None) == (args.maximum_least_dimension is None):
+    if sum((args.maximum_dimension is not None, args.maximum_least_dimension is not None,
+            args.rational_codegrees)) != 1:
         parser.error('specify a dimension bound or a codegree check')
     for nonunits in range(2, 5):
         counts = dict(tuples=0, tensors=0, associative=0, simple=0)
-        if args.maximum_dimension is not None:
+        if args.rational_codegrees:
+            totals = {denominators[-1] for denominators in reciprocal_sums(Fraction(1), nonunits + 1)}
+            print(f'Rank {nonunits + 1}: {len(totals)} possible totals, maximum {max(totals)}')
+            tuples = (dimensions for dimensions in combinations_with_replacement(
+                range(2, isqrt(max(totals) - 1) + 1), nonunits)
+                if 1 + sum(value**2 for value in dimensions) in totals)
+        elif args.maximum_dimension is not None:
             tuples = combinations_with_replacement(range(2, args.maximum_dimension + 1), nonunits)
         else:
             tuples = (dimensions for least in range(2, args.maximum_least_dimension + 1)
