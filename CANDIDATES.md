@@ -1684,7 +1684,12 @@ square residues. The first interval checked with the new grid raises the
 formal cofactor cutoff to 234,058,063 and the full-input cutoff to
 1,465,905,648,569. Generate the interval with
 `screen_6263_prime_pairs.py 9803 234058063 --lean-interval 231258949`.
-[Latest checked interval](problems/a284760/Factor6263PairCertificates234058063.lean)
+[Checked interval](problems/a284760/Factor6263PairCertificates234058063.lean)
+The next checked interval raises the formal cofactor cutoff to
+235,297,939 and the full-input cutoff to 1,473,670,991,957.
+Generate the interval with
+`screen_6263_prime_pairs.py 9803 235297939 --lean-interval 234058063`.
+[Latest checked interval](problems/a284760/Factor6263PairCertificates235297939.lean)
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
