@@ -24838,3 +24838,48 @@ and for \(B^2=0\) in even total dimension. Only the two depths at
 the full pair must support arbitrary block maps. The other links
 can each use one map per direction. The residual section still
 needs a source of such early maps.
+
+### A small reverse space can suffice
+
+Use the connected inverse links as above, and identify the blocks
+of one link with a vector space \(U\). Assume its forward layer
+contains all maps, while the reverse directions contain the
+identity and a set \(\mathcal T\) of endomorphisms of \(U\).
+The reverse directions may have different depths, provided each
+depth plus the forward depth is less than \(P-q\). Bracketing
+the forward map \(X\) with the reverse map \(T\) gives
+\((XT,TX)\), and bracketing the forward map \(TX\) with the reverse
+identity gives \((TX,TX)\). Thus \(D_B\) annihilates all directions
+supported on the first block in the linear space
+\[
+  \mathcal L=\sum_{T\in\mathcal T}[\operatorname{End}(U),T].
+\]
+Under the nondegenerate pairing \((A,C)\mapsto\operatorname{tr}(AC)\),
+the orthogonal complement of \(\mathcal L\) is the common centralizer
+\(Z\) of \(\mathcal T\). Indeed, cyclicity of trace gives
+\(\operatorname{tr}([X,T]C)=\operatorname{tr}(X[T,C])\), so
+orthogonality for all \(X\) is equivalent to commuting with \(T\).
+
+Suppose there are vectors \(v_1,\ldots,v_k\) for which
+\(C\mapsto(Cv_1,\ldots,Cv_k)\) is injective on \(Z\). The trace
+functional on \(Z\) then extends to a functional on \(U^k\) of
+the form \(\sum_i f_i(Cv_i)\), with \(f_i\in U^*\).
+For \(E=\sum_i v_i f_i\) we have
+\(\operatorname{tr}(EC)=\operatorname{tr}(C)\) on \(Z\), hence
+\(I_U+E\in\mathcal L\) and \(\operatorname{rank}E\le k\).
+With an odd number of blocks, add this direction on the chosen
+block to the available \(I+P_u\) to obtain the whole-section
+direction \(I+E\), extending \(E\) by zero. Therefore
+\(\operatorname{rank}B^2\le3k\) on the section.
+
+A single cyclic reverse map \(T\), besides the reverse identity,
+suffices for \(k=1\). If \(v\) is cyclic for \(T\) and
+\(C\in Z\) vanishes on \(v\), then \(C\) vanishes on the entire
+cyclic basis. If the common centralizer is scalar, the argument
+also gives the exact even-dimensional vanishing from the full
+pair, because the trace of \(I_U C\) is then zero for all \(C\in Z\)
+when \(d\) is even. For example, the reverse identity, the
+nilpotent forward shift on a basis, and its transpose have scalar
+common centralizer. Any common commuting endomorphism preserves
+the transpose's one-dimensional kernel, which is spanned by a
+cyclic vector for the forward shift.
