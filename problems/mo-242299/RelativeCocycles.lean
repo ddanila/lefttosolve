@@ -326,19 +326,21 @@ noncomputable def splitFullProjectionEquiv {G F V : Type*} [Group G] [Field F]
     · exact ⟨some ⟨K.val, h, K.property.2⟩, rfl⟩
 
 
+private theorem scalar_apply_eq_mul {F : Type*} [Field F] (e : F ≃ₗ[F] F) (x : F) :
+    e x = x * e 1 := by
+  calc
+    e x = e (x • (1 : F)) := by simp
+    _ = x * e 1 := e.map_smul x 1
+
 private theorem scalar_fixed_eq_zero {F : Type*} [Field F] {e : F ≃ₗ[F] F}
     (hne : e ≠ 1) {v : F} (hv : e v = v) : v = 0 := by
-  have hw (x : F) : e x = x * e 1 := by
-    calc
-      e x = e (x • (1 : F)) := by simp
-      _ = x * e 1 := e.map_smul x 1
   by_contra hv0
   have h1 : e 1 = 1 := mul_left_cancel₀ hv0
-    ((hw v).symm.trans (hv.trans (mul_one v).symm))
+    ((scalar_apply_eq_mul e v).symm.trans (hv.trans (mul_one v).symm))
   apply hne
   ext x
   change e x = x
-  rw [hw, h1, mul_one]
+  rw [scalar_apply_eq_mul, h1, mul_one]
 
 open Classical in
 /-- At coprime relative index, the full fiber of a prime scalar layer has
@@ -380,5 +382,301 @@ theorem scalar_full_projection_card {G F : Type*} [Group G] [Finite G] [Field F]
       fun x y _ => Subtype.ext ((hz x).trans (hz y).symm),
       fun _ => ⟨⟨0, by simp⟩, rfl⟩⟩
     rw [Nat.card_congr e, Nat.card_unique]
+
+
+private def restrictSplit {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (ρ : G →* V ≃ₗ[F] V) (J : Subgroup G) :
+    (Multiplicative V ⋊[linearActionMulAut (ρ.comp J.subtype)] J) →*
+      (Multiplicative V ⋊[linearActionMulAut ρ] G) where
+  toFun x := ⟨x.left, x.right.val⟩
+  map_one' := rfl
+  map_mul' _ _ := rfl
+
+private theorem restrictSplit_injective {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (ρ : G →* V ≃ₗ[F] V) (J : Subgroup G) :
+    Function.Injective (restrictSplit ρ J) := by
+  intro x y he
+  have hl : x.left = y.left :=
+    congrArg (fun z : Multiplicative V ⋊[linearActionMulAut ρ] G => z.left) he
+  have hr : x.right.val = y.right.val :=
+    congrArg (fun z : Multiplicative V ⋊[linearActionMulAut ρ] G => z.right) he
+  exact SemidirectProduct.ext hl (Subtype.ext hr)
+
+private abbrev SplitFiber {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (H J : Subgroup G) (ρ : G →* V ≃ₗ[F] V) :=
+  {K : Subgroup (Multiplicative V ⋊[linearActionMulAut ρ] G) //
+    K.map SemidirectProduct.rightHom = J ∧ ∀ h ∈ H, SemidirectProduct.inr h ∈ K}
+
+/-- Restricting the semidirect product to the preimage of a quotient subgroup
+identifies its fiber with the subgroups having full projection there. -/
+noncomputable def splitFiberEquivFullProjection {G F V : Type*} [Group G] [Field F]
+    [AddCommGroup V] [Module F V] (H J : Subgroup G) (hHJ : H ≤ J)
+    (ρ : G →* V ≃ₗ[F] V) :
+    SplitFiber H J ρ ≃ FullProjection (H.subgroupOf J) (ρ.comp J.subtype) := by
+  let i := restrictSplit ρ J
+  let f (K : SplitFiber H J ρ) : FullProjection (H.subgroupOf J) (ρ.comp J.subtype) :=
+    ⟨K.val.comap i, by
+      constructor
+      · intro j
+        have hj : j.val ∈ K.val.map SemidirectProduct.rightHom := by
+          rw [K.property.1]
+          exact j.property
+        obtain ⟨x, hx, he⟩ := hj
+        have hx' : x.right = j.val := he
+        let z : Multiplicative V ⋊[linearActionMulAut (ρ.comp J.subtype)] J := ⟨x.left, j⟩
+        have hz : i z = x := SemidirectProduct.ext rfl hx'.symm
+        exact ⟨⟨z, (congrArg (fun y => y ∈ K.val) hz).mpr hx⟩, rfl⟩
+      · intro h hh
+        exact K.property.2 h.val hh⟩
+  let g (K : FullProjection (H.subgroupOf J) (ρ.comp J.subtype)) : SplitFiber H J ρ :=
+    ⟨K.val.map i, by
+      constructor
+      · apply le_antisymm
+        · intro x hx
+          obtain ⟨y, ⟨z, _, rfl⟩, rfl⟩ := hx
+          exact z.right.property
+        · intro x hx
+          obtain ⟨z, hz⟩ := K.property.1 (⟨x, hx⟩ : J)
+          exact ⟨i z.val, ⟨z.val, z.property, rfl⟩, congrArg Subtype.val hz⟩
+      · intro h hh
+        let j : J := ⟨h, hHJ hh⟩
+        exact ⟨SemidirectProduct.inr j, K.property.2 j hh, rfl⟩⟩
+  refine ⟨f, g, ?_, ?_⟩
+  · intro K
+    apply Subtype.ext
+    apply le_antisymm
+    · exact Subgroup.map_comap_le _ _
+    · intro x hx
+      have hright : x.right ∈ J := by
+        have hy : x.right ∈ K.val.map SemidirectProduct.rightHom := ⟨x, hx, rfl⟩
+        exact (congrArg (fun S : Subgroup G => x.right ∈ S) K.property.1).mp hy
+      exact ⟨⟨x.left, ⟨x.right, hright⟩⟩, hx,
+        SemidirectProduct.ext rfl rfl⟩
+  · intro K
+    apply Subtype.ext
+    exact Subgroup.comap_map_eq_self_of_injective (restrictSplit_injective ρ J) _
+
+open Classical in
+/-- The scalar count over each quotient subgroup, with the detected action
+described inside that subgroup. -/
+theorem scalar_split_fiber_card {G F : Type*} [Group G] [Finite G] [Field F] [Finite F]
+    (H J : Subgroup G) (hHJ : H ≤ J) (ρ : G →* F ≃ₗ[F] F)
+    {p : ℕ} (hp : p.Prime) (hF : Nat.card F = p) (hi : (H.relIndex J : F) ≠ 0) :
+    Nat.card (SplitFiber H J ρ) =
+      if (∀ h ∈ H, ρ h = 1) ∧ (∃ g ∈ J, ρ g ≠ 1) then p + 1 else 2 := by
+  classical
+  rw [Nat.card_congr (splitFiberEquivFullProjection H J hHJ ρ),
+    scalar_full_projection_card (H.subgroupOf J) (ρ.comp J.subtype) hp hF hi]
+  have hbot : (∀ h ∈ H.subgroupOf J, (ρ.comp J.subtype) h = 1) ↔
+      (∀ h ∈ H, ρ h = 1) := by
+    constructor
+    · intro h x hx
+      exact h (⟨x, hHJ hx⟩ : J) hx
+    · intro h x hx
+      exact h x.val hx
+  have htop : (∃ g : J, (ρ.comp J.subtype) g ≠ 1) ↔ (∃ g ∈ J, ρ g ≠ 1) := by
+    constructor
+    · rintro ⟨g, hg⟩
+      exact ⟨g.val, g.property, hg⟩
+    · rintro ⟨g, hg, heg⟩
+      exact ⟨⟨g, hg⟩, heg⟩
+  simp only [hbot, htop]
+
+
+open Classical in
+/-- The order-independent count in a split prime scalar extension is the
+sum of the exact fibers over the quotient interval. -/
+theorem scalar_split_interval_card {G F : Type*} [Group G] [Finite G] [Field F] [Finite F]
+    (H : Subgroup G) [Fintype {J : Subgroup G // H ≤ J}] (ρ : G →* F ≃ₗ[F] F)
+    {p : ℕ} (hp : p.Prime) (hF : Nat.card F = p)
+    (hi : ∀ J : Subgroup G, H ≤ J → (H.relIndex J : F) ≠ 0) :
+    Nat.card {K : Subgroup (Multiplicative F ⋊[linearActionMulAut ρ] G) //
+        ∀ h ∈ H, SemidirectProduct.inr h ∈ K} =
+      ∑ J : {J : Subgroup G // H ≤ J},
+        if (∀ h ∈ H, ρ h = 1) ∧ (∃ g ∈ J.val, ρ g ≠ 1) then p + 1 else 2 := by
+  classical
+  let E := Multiplicative F ⋊[linearActionMulAut ρ] G
+  let : Finite E := Finite.of_equiv (Multiplicative F × G) SemidirectProduct.equivProd.symm
+  let A := {K : Subgroup E // ∀ h ∈ H, SemidirectProduct.inr h ∈ K}
+  let B := {J : Subgroup G // H ≤ J}
+  let f (K : A) : B :=
+    ⟨K.val.map SemidirectProduct.rightHom, fun g hg =>
+      ⟨SemidirectProduct.inr g, K.property g hg, rfl⟩⟩
+  have hfiber (J : B) : Nat.card {K // f K = J} = Nat.card (SplitFiber H J.val ρ) := by
+    let e : {K // f K = J} ≃ SplitFiber H J.val ρ :=
+      { toFun := fun K => ⟨K.val.val, congrArg (fun j : B => j.val) K.property,
+          K.val.property⟩
+        invFun := fun K => ⟨⟨K.val, K.property.2⟩, Subtype.ext K.property.1⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl }
+    exact Nat.card_congr e
+  change Nat.card A = _
+  rw [← Nat.card_congr (Equiv.sigmaFiberEquiv f), Nat.card_sigma]
+  apply Finset.sum_congr rfl
+  intro J _
+  rw [hfiber, scalar_split_fiber_card H J.val J.property ρ hp hF (hi J.val J.property)]
+
+
+/-- A nontrivial prime-order character trivial on the bottom detects exactly
+the overgroups whose relative index contains that prime, if its square is absent. -/
+theorem character_detects_relIndex {G C : Type*} [Group G] [Group C] [Finite C]
+    {p : ℕ} (hp : p.Prime) (hC : Nat.card C = p)
+    (χ : G →* C) (hχ : Function.Surjective χ)
+    (H J : Subgroup G) (hHJ : H ≤ J) (hH : H ≤ χ.ker)
+    (hs : ¬ p ^ 2 ∣ H.index) :
+    (∃ j ∈ J, χ j ≠ 1) ↔ p ∣ H.relIndex J := by
+  classical
+  have hker : χ.ker.index = p := by
+    rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hχ, Subgroup.card_top, hC]
+  constructor
+  · rintro ⟨j, hj, hj'⟩
+    let ψ := χ.comp J.subtype
+    have hr : Nat.card ψ.range = p := by
+      have hd := Subgroup.card_dvd_of_le (show ψ.range ≤ ⊤ from le_top)
+      rw [Subgroup.card_top, hC] at hd
+      obtain h1 | h2 := (Nat.dvd_prime hp).mp hd
+      · have hb := Subgroup.card_eq_one.mp h1
+        have hx : χ j ∈ ψ.range := ⟨⟨j, hj⟩, rfl⟩
+        rw [hb] at hx
+        exact (hj' (Subgroup.mem_bot.mp hx)).elim
+      · exact h2
+    have hk : H.subgroupOf J ≤ ψ.ker := fun _ h => hH h
+    have hd := Subgroup.index_dvd_of_le hk
+    rwa [Subgroup.index_ker, hr] at hd
+  · intro hd
+    by_contra! h
+    have hjk : J ≤ χ.ker := fun j hj => h j hj
+    have he := Subgroup.relIndex_mul_relIndex H J χ.ker hHJ hjk
+    have hdiv : H.relIndex J ∣ H.relIndex χ.ker := dvd_of_mul_right_eq _ he
+    have hmul := Subgroup.relIndex_mul_index hH
+    rw [hker] at hmul
+    exact hs (by
+      rw [← hmul, pow_two]
+      exact Nat.mul_dvd_mul_right (hd.trans hdiv) p)
+
+
+/-- For a cyclic image trivial on the bottom, activity over a squarefree
+relative interval is exactly detection of a prime dividing the image order. -/
+theorem cyclic_image_detects_relIndex {G C : Type*} [Group G] [Group C] [Finite C]
+    (hcyc : IsCyclic C) (χ : G →* C) (hχ : Function.Surjective χ)
+    (H J : Subgroup G) (hHJ : H ≤ J) (hH : H ≤ χ.ker)
+    (hs : Squarefree H.index) :
+    (∃ j ∈ J, χ j ≠ 1) ↔
+      ∃ s : ℕ, s.Prime ∧ s ∣ Nat.card C ∧ s ∣ H.relIndex J := by
+  constructor
+  · rintro ⟨j, hj, hj'⟩
+    let ψ := χ.comp J.subtype
+    have hr : Nat.card ψ.range ≠ 1 := by
+      intro h1
+      have hb := Subgroup.card_eq_one.mp h1
+      have hx : χ j ∈ ψ.range := ⟨⟨j, hj⟩, rfl⟩
+      rw [hb] at hx
+      exact hj' (Subgroup.mem_bot.mp hx)
+    obtain ⟨s, hp, hd⟩ := Nat.exists_prime_and_dvd hr
+    have hC := Subgroup.card_dvd_of_le (show ψ.range ≤ ⊤ from le_top)
+    rw [Subgroup.card_top] at hC
+    have hHK : H.subgroupOf J ≤ ψ.ker := fun _ h => hH h
+    have hidx := Subgroup.index_dvd_of_le hHK
+    rw [Subgroup.index_ker] at hidx
+    exact ⟨s, hp, hd.trans hC, hd.trans hidx⟩
+  · rintro ⟨s, hp, hC, hJ⟩
+    let : Fact s.Prime := ⟨hp⟩
+    let e := (zmodCyclicMulEquiv hcyc).symm
+    let r : Multiplicative (ZMod (Nat.card C)) →* Multiplicative (ZMod s) :=
+      (ZMod.castHom hC (ZMod s)).toAddMonoidHom.toMultiplicative
+    have hr : Function.Surjective r := ZMod.castHom_surjective hC
+    let ψ : G →* Multiplicative (ZMod s) := r.comp (e.toMonoidHom.comp χ)
+    have hψ : Function.Surjective ψ := hr.comp (e.surjective.comp hχ)
+    have hb : H ≤ ψ.ker := by
+      intro h hh
+      have he : χ h = 1 := hH hh
+      change r (e (χ h)) = 1
+      rw [he, map_one, map_one]
+    have hcard : Nat.card (Multiplicative (ZMod s)) = s := by
+      change Nat.card (ZMod s) = s
+      rw [Nat.card_eq_fintype_card, ZMod.card]
+    have hsq : ¬ s ^ 2 ∣ H.index := by
+      intro he
+      exact hp.ne_one (Nat.isUnit_iff.mp (hs s (by simpa [pow_two] using he)))
+    obtain ⟨j, hj, hj'⟩ :=
+      (character_detects_relIndex hp hcard ψ hψ H J hHJ hb hsq).mpr hJ
+    exact ⟨j, hj, fun he => hj' (by change r (e (χ j)) = 1; rw [he, map_one, map_one])⟩
+
+
+private noncomputable def scalarUnit (F : Type*) [Field F] : (F ≃ₗ[F] F) →* Fˣ where
+  toFun e := Units.mk0 (e 1) fun h => one_ne_zero (e.injective (h.trans e.map_zero.symm))
+  map_one' := by
+    apply Units.ext
+    rfl
+  map_mul' e f := by
+    apply Units.ext
+    change e (f 1) = e 1 * f 1
+    rw [scalar_apply_eq_mul e (f 1), mul_comm]
+
+private theorem scalarUnit_injective (F : Type*) [Field F] : Function.Injective (scalarUnit F) := by
+  intro e f he
+  have h : e 1 = f 1 := congrArg (fun u : Fˣ => (u : F)) he
+  ext x
+  simp only [scalar_apply_eq_mul e x, scalar_apply_eq_mul f x, h]
+
+open Classical in
+/-- In the squarefree, bottom-trivial case the split count is a sum of
+weights depending only on the marked relative prime divisors. -/
+theorem scalar_split_marked_interval_card {G F : Type*} [Group G] [Finite G] [Field F] [Finite F]
+    (H : Subgroup G) [Fintype {J : Subgroup G // H ≤ J}] (ρ : G →* F ≃ₗ[F] F)
+    {p : ℕ} (hp : p.Prime) (hF : Nat.card F = p) (hH : ∀ h ∈ H, ρ h = 1)
+    (hs : Squarefree H.index)
+    (hi : ∀ J : Subgroup G, H ≤ J → (H.relIndex J : F) ≠ 0) :
+    Nat.card {K : Subgroup (Multiplicative F ⋊[linearActionMulAut ρ] G) //
+        ∀ h ∈ H, SemidirectProduct.inr h ∈ K} =
+      ∑ J : {J : Subgroup G // H ≤ J},
+        if (∃ s : ℕ, s.Prime ∧ s ∣ Nat.card ρ.range ∧ s ∣ H.relIndex J.val)
+        then p + 1 else 2 := by
+  classical
+  rw [scalar_split_interval_card H ρ hp hF hi]
+  let : Finite ρ.range := Finite.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
+  have hcyc : IsCyclic ρ.range :=
+    isCyclic_of_injective ((scalarUnit F).comp ρ.range.subtype)
+      ((scalarUnit_injective F).comp Subtype.coe_injective)
+  have hker : H ≤ ρ.rangeRestrict.ker := by
+    intro x hx
+    apply Subtype.ext
+    exact hH x hx
+  apply Finset.sum_congr rfl
+  intro J _
+  have he := cyclic_image_detects_relIndex hcyc ρ.rangeRestrict ρ.rangeRestrict_surjective
+    H J.val J.property hker hs
+  have hcond : (∃ g ∈ J.val, ρ g ≠ 1) ↔ (∃ g ∈ J.val, ρ.rangeRestrict g ≠ 1) := by
+    constructor
+    · rintro ⟨g, hg, hneq⟩
+      exact ⟨g, hg, fun h => hneq (congrArg Subtype.val h)⟩
+    · rintro ⟨g, hg, hneq⟩
+      exact ⟨g, hg, fun h => hneq (Subtype.ext h)⟩
+  have hcases := (and_iff_right hH).trans (hcond.trans he)
+  by_cases hx : ∃ s : ℕ, s.Prime ∧ s ∣ Nat.card ρ.range ∧ s ∣ H.relIndex J.val
+  · rw [if_pos hx, if_pos (hcases.mpr hx)]
+  · rw [if_neg hx, if_neg (fun h => hx (hcases.mp h))]
+
+
+/-- The canonical bottom in the split linear extension has the quotient index
+multiplied by the order of the module. -/
+theorem split_bottom_index {G F V : Type*} [Group G] [Finite G]
+    [Field F] [AddCommGroup V] [Module F V] [Finite V]
+    (H : Subgroup G) (ρ : G →* V ≃ₗ[F] V) :
+    (H.map (SemidirectProduct.inr : G →* Multiplicative V ⋊[linearActionMulAut ρ] G)).index =
+      H.index * Nat.card V := by
+  let E := Multiplicative V ⋊[linearActionMulAut ρ] G
+  let i : G →* E := SemidirectProduct.inr
+  have hc : Nat.card i.range = Nat.card G :=
+    (Nat.card_congr (Equiv.ofBijective i.rangeRestrict
+      ⟨fun _ _ h => SemidirectProduct.inr_injective (congrArg Subtype.val h),
+        i.rangeRestrict_surjective⟩)).symm
+  have he : Nat.card E = Nat.card V * Nat.card G :=
+    (Nat.card_congr SemidirectProduct.equivProd).trans (Nat.card_prod _ _)
+  have hidx := i.range.index_mul_card
+  rw [hc, he] at hidx
+  have h := Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := G)) hidx
+  exact (Subgroup.index_map_of_injective H SemidirectProduct.inr_injective).trans
+    (congrArg (H.index * ·) h)
 
 end LeftToSolve.MO242299
