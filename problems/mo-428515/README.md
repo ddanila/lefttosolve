@@ -14440,6 +14440,39 @@ quartic law above $3/4$ holds for every
 homocyclic exponent under the elementary
 abelian action hypotheses.
 
+### A nonsplit abelian extension has a bounded coset exponent
+
+Let $A$ be an abelian $j$-invariant normal subgroup
+of $P$, and suppose $P/A$ is abelian. Write $G$
+for the induced action of $P$ on $A$. Assume $G$
+has exponent dividing $2^k$ and its displacements
+belong to $I_2$ or all belong to $J_2$.
+Then the subgroup $D=[A,P]$ has exponent dividing
+$2^k$. Indeed it is the sum of the displacement
+images of actions from $G$, and each image has
+exponent dividing the action order by the order
+equality above.
+
+The quotient $P/D$ has class at most two, because
+$A/D$ is central and $P/A$ is abelian. The image
+of $Pj$ there has quartic passing fraction at
+least the original one, by equal quotient fibres.
+If the original fraction is above $3/4$, the
+class-two fibre gap gives the full quartic law in
+that quotient. Hence $s^4\in D$ for every $s\in Pj$,
+and
+
+$$
+s^{2^{k+2}}=1.
+$$
+
+For example, if the action is elementary abelian
+and $A$ is powerfully embedded, then $k=1$ and
+the coset satisfies the eighth-power law. This
+uses the abelian quotient and bounded displacement
+orders without a splitting or a homocyclic
+hypothesis on $A$.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
