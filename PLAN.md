@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the normalized-cyclic estimate extends to abelian subgroups of bounded rank invariant under the finite group of coefficient conjugators.
+- Offline action: For MO 428515, test whether the universal orbit polynomial admits a sharper recurrence on orbit subgroups of unbounded derived length. Look for an identity on the stable image of repeated application.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
