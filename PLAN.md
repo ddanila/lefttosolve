@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, analyze whether a cubic cover bounds the derived length of the coefficient-orbit subgroups inside finite nilpotent radicals. Start with the factors of order coprime to three and isolate how coefficient actions affect the injectivity argument.
+- Offline action: For MO 428515, test whether multiple cubic fibers can have high density on nilpotent radical factors when some layer maps I+α+β have large kernels. Use the fiber product bound and separate the coefficient actions of order prime to p.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
