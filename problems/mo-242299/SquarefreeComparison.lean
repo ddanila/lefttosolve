@@ -22,6 +22,30 @@ theorem rankWeightRespectsMarks_mul {G : Type*} [Group G] (H : Subgroup G)
   intro r hr hmark
   simpa only [hr.dvd_mul] using or_congr_right (hm r hr hmark)
 
+/-- The transferred scalar rank weight reads only the marks supporting
+the original weight and the prime characters of the scalar action. -/
+theorem scalarRankWeight_respects_marks {G F : Type*} [Group G] [Finite G]
+    [Field F] [Finite F] (H : Subgroup G) (ρ : G →* F ≃ₗ[F] F)
+    (hH : ∀ h ∈ H, ρ h = 1) (p : ℕ) {w : ℕ → ℕ}
+    (hw : RankWeightRespectsMarks H w) :
+    RankWeightRespectsMarks H (scalarRankWeight p (Nat.card ρ.range) w) := by
+  classical
+  intro m n hm
+  have hw₁ := hw m n hm
+  have hw₂ : w (p * m) = w (p * n) := rankWeightRespectsMarks_mul H hw p m n hm
+  have hcond : (∃ s : ℕ, s.Prime ∧ s ∣ Nat.card ρ.range ∧ s ∣ m) ↔
+      (∃ s : ℕ, s.Prime ∧ s ∣ Nat.card ρ.range ∧ s ∣ n) := by
+    constructor
+    · rintro ⟨s, hs, hd, hsm⟩
+      exact ⟨s, hs, hd, (hm s hs (prime_character_of_scalar_image H ρ hH hd)).mp hsm⟩
+    · rintro ⟨s, hs, hd, hsn⟩
+      exact ⟨s, hs, hd, (hm s hs (prime_character_of_scalar_image H ρ hH hd)).mpr hsn⟩
+  unfold scalarRankWeight
+  rw [hw₁, hw₂]
+  by_cases h : ∃ s : ℕ, s.Prime ∧ s ∣ Nat.card ρ.range ∧ s ∣ m
+  · rw [if_pos h, if_pos (hcond.mp h)]
+  · rw [if_neg h, if_neg (fun hn => h (hcond.mpr hn))]
+
 open Classical in
 /-- The comparison has the required order, retains prime characters, and
 dominates the weighted interval. -/
