@@ -20377,3 +20377,57 @@ and with bounded-rank quartic norm there. In the class-two
 application it can be used on the image of the normal 2-subgroup
 itself, while the rest of the ambient action still follows the
 earlier two-branch statement.
+
+### A dense coset with bounded square displacement gives derived-length descent
+
+Let \(H\) be a finite normal 2-subgroup of a linear group in
+characteristic two, acting on \(V\). Suppose a subset \(S\) of
+one coset of \(H\) has size at least \(\delta |H|\), and
+\[
+  t^4=1,\qquad \operatorname{rank}(t^2-I)\le b
+  \quad\text{for all }t\in S.
+\]
+Then the image of \(H\) on \(V\) has derived length bounded
+in terms of \(b,\delta\). We may work in the action image
+and replace the coset representative by any \(a\in S\).
+Since \(a^4=1\) and \(H\) is normal, \(\langle H,a\rangle\)
+is a finite 2-group. Take a complete flag invariant under it.
+
+Call an interval of the flag bad if at least half the elements
+of \(S\) have nonzero square displacement on its subquotient.
+Starting at the bottom, take the shortest bad interval and
+restart at its upper endpoint, leaving one final interval
+if no further bad interval exists. The sum of the ranks of
+\(t^2-I\) on these disjoint intervals is at most \(b\) for
+each \(t\), by block triangularity. Averaging over \(S\)
+therefore bounds the number of bad intervals by \(2b\).
+Each splits into two intervals that are good, meaning they
+are below the threshold: the interval with the last step
+removed is good by minimality, and the final one-dimensional
+step is fixed by the 2-group. Together with the leftover
+interval this gives a flag of length at most \(4b+1\)
+whose subquotients are all good.
+
+On a good subquotient, at least \((\delta/2)|H|\) elements
+of the original coset have square one in the action.
+Pick one such image \(u\). Multiplying these elements by
+\(u^{-1}\) in the image gives an inverted subset of the image
+of \(H\) under conjugation by \(u\). The quotient fibres in
+the original coset have equal size, so the inverted proportion
+of the image is at least \(\delta/2\). Bors's inversion theorem
+bounds the derived length of the image on each good
+subquotient. The kernel of the joint action on these
+subquotients is unitriangular for the shortened flag and has
+nilpotency class at most \(4b\). Combining the two bounds
+proves the claim. [Bors, Theorem 1.1.3(1)](https://arxiv.org/abs/1601.04311)
+
+For an elementary abelian critical-center section, the usual
+dense shift selection bounds the number of size-four blocks
+in a selected action: that number is its quartic norm rank.
+The square displacement rank is the number of size-three
+blocks plus twice the number of size-four blocks. Thus a
+fixed positive fraction of selected actions with bounded
+numbers of size-three blocks already suffices for descent.
+Only that fraction is needed, and those actions can have
+arbitrarily many size-two blocks. The remaining case requires
+control of size-three blocks or another argument to bypass them.

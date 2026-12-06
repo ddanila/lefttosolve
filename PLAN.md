@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, seek a rank-ball or inversion dichotomy directly on the critical center, without a tensor or exterior-square section. The invariant-flag bound now turns any dense bounded-rank branch on a 2-group into a derived-length bound.
+- Offline action: For MO 428515, look for a structural restriction on the size-three blocks of shifted actions on the critical center, or a replacement for their rank bound. A dense coset subset with bounded square displacement already yields derived-length descent without a tensor or exterior-square section.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
