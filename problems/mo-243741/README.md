@@ -189,5 +189,38 @@ In rank five with exactly two distinct nonunit
 dimensions, the multiplicities must be two and two.
 There are exactly two entries of each choice, so
 the choices alternate in the two-by-two array.
-This restricts the remaining associativity problem
-for this multiplicity pattern.
+Associativity rules this pattern out as follows.
+
+For the unique b-choice (X,Y) in a column, the
+column's required coefficient ⟨XY,Y⟩ is positive.
+Left multiplication by X has adjoint left
+multiplication by X*, so ⟨X*Y,Y⟩ is the same positive
+coefficient. The b-choice in the column is unique,
+giving X*=X. Both rows occur as such choices.
+Likewise, the unique a-choice in each row has
+⟨X,XY⟩ positive. Taking adjoints for right
+multiplication gives ⟨X,XY*⟩ positive, so Y*=Y.
+All basis elements are therefore self-dual and the
+ring is commutative.
+
+Label the degree-a basis elements X₁,X₂ and the
+degree-b ones Y₁,Y₂ so that the diagonal mixed
+products have degree-a constituents. Right
+multiplication by Yᵢ is symmetric. Its block on
+the degree-a space has only one nonzero column,
+so that column has support only on its diagonal.
+Consequently XᵢYᵢ=bXᵢ. The off-diagonal mixed
+products likewise satisfy XⱼYᵢ=aYᵢ for j≠i,
+using the symmetric left-multiplication block on
+the degree-b space. By reciprocity Yᵢ² contains
+aXⱼ with j≠i. Now
+
+    XᵢYᵢ² = (XᵢYᵢ)Yᵢ = b²Xᵢ.
+
+All coefficients are nonnegative, so the support
+of the product XᵢXⱼ on the left must lie in {Xᵢ}.
+Applying the same argument with i and j exchanged
+puts the support of the same product in {Xⱼ}.
+This is impossible because its dimension is a².
+Thus rank five needs at least three distinct
+nonunit dimensions.
