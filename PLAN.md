@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, analyze the constant true projections left by the class-two cubic density argument. Restrict the cover to a coset of the common kernel and track whether the surviving equations simplify on the next lower central layer.
+- Offline action: For MO 428515, compute the class-three homomorphisms on the derived subgroup for cubics with constant true class-two projections. Use their targets to test whether a single coset of the derived subgroup eliminates enough constant equations for the density argument.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

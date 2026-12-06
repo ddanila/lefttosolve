@@ -2528,3 +2528,47 @@ fiber. Thus at most five shifted cubics give a global
 positive identity whenever such a quotient Q has an
 element of order nine. This can apply even when the
 abelianization of G has exponent dividing three.
+
+## Restricting cubic tests to an abelian normal subgroup
+
+A related criterion applies when Q is a quotient of G
+with an abelian normal subgroup N and Q/N has finite
+exponent e. The index of N may be infinite. Fix any
+coset gN. On this coset the left side of each normalized
+equation has the form P_i(gz) = P_i(g)L_i(z) for z in N,
+where L_i maps N to N and is a homomorphism. To see
+this, replace each occurrence of the variable by gz
+and collect the copies of z on the right. Each is
+conjugated by a fixed element made from g and the word's
+coefficients. The resulting product of conjugation maps
+is a homomorphism because their images are in the
+abelian normal subgroup N. This step works for any
+positive degree and does not require the same degree in
+all equations.
+
+Ignore equations whose projected fibers on gN are
+empty. For each remaining equation choose a finite
+quotient of im(L_i) of size m_i and apply that quotient
+map to the equation for z. These necessary tests factor
+through N/K, where K is the intersection of their
+kernels in N. They have densities 1/m_i there. If their
+sum is less than two, some coset z_0 K passes exactly
+one test. The original corresponding equation holds on
+the full inverse image of gz_0 K in G. Writing
+n = [N:K], every element of Q raised to e n! lies in K.
+If h in G lifts gz_0, substituting h x^(e n!) therefore
+gives a global positive identity. This uses the
+bounded exponent of Q/N to produce the power
+substitution even when N has infinite index in Q.
+
+For the next lower central layer one can take
+Q = G/γ₄(G) and N = Q′. Here N is abelian, and e = 3
+when G has abelianization of exponent dividing three.
+In particular, on any one coset, five or fewer
+nonempty projected equations give an identity if each
+L_i has a nontrivial finite 3-group quotient and all
+the surviving tests use those quotients. The maps L_i
+can detect variation on that coset even if the whole
+equation projects to a constant true test modulo γ₃(G).
+The criterion leaves cases where several equations
+remain constant on the same coset.
