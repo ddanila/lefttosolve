@@ -12078,3 +12078,66 @@ controls either unbounded rank or unbounded
 exponent separately. This still leaves the
 case where both parameters grow, as well as
 modules without a split free presentation.
+
+### Bounded displacement nilpotence gives a rank-free uniform bound
+
+In the same split congruence models, assume that
+on V,W,C each outer action matrix M satisfies
+(M−1)^d=0 modulo 2^(n−e), for fixed d≥2 and
+0≤e<n. Then the mixed pairing of projected outer
+displacement spans is killed by
+
+    2^(e+4+2⌊log₂(8(d−1))⌋).
+
+This bound has no dependence on the ranks or n.
+For example d=2 and e=0 give exponent at most
+2^10, allowing all coefficient grades to occur
+in an individual square-zero displacement.
+
+To prove this, lift M to a matrix in 1+4 Mat as
+before, write N=M−1, and use the polynomial
+
+    P_M(t)=Σ_(0≤j<d) binom(t,j) N^j.
+
+For nonnegative integer t it agrees with M^t
+modulo 2^(n−e), by the binomial theorem and the
+hypothesis on N^d. Its coefficients are integral,
+since N is divisible by four. Inverse matrices
+satisfy the same hypothesis because their
+displacement is −N M⁻¹. The derivative
+P_M′(0) is the corresponding truncation of
+log M. The omitted term N^j/j for j≥d has
+valuation at least n−e+2(j−d)−v₂(j).
+This is at least n−e−⌊log₂ d⌋, since
+v₂(d+s)≤⌊log₂ d⌋+s for s≥0.
+
+In the integer-power derivation and quartic norm
+tests replace every factor by P_M. Their degrees
+are at most 2(d−1) and 4(d−1) respectively.
+For the quartic commutator test the degree in
+each variable is at most 8(d−1). All their
+integer evaluations still give the required
+identities modulo 2^(n−e). The Newton derivative
+estimate gives losses at most the floor binary
+logarithms of these degrees, summed for the
+mixed derivative. Replacing the derivatives
+P_M′(0) by the full logarithms loses at most
+⌊log₂ d⌋ relative to n−e, already within those
+budgets. In the mixed first derivative each
+term uses at most one first derivative in each
+variable, with all other factors evaluated at
+zero. Thus replacing both derivatives obeys
+the same estimate because both derivatives
+are integral.
+
+The two coefficient extractions cost four more
+powers of two in the commutator estimate. The
+graded mixed-pairing calculation then applies
+modulo 2^(n−e−4−2⌊log₂(8(d−1))⌋) when this
+is a positive depth. If the exponent in the
+claimed bound already exceeds n the assertion
+is automatic. Thus a counterexample to uniform
+mixed-order bounds in the split setting would
+have to escape bounded nilpotence of the
+outer displacement matrices even after
+discarding any fixed number of top bits.
