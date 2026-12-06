@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, investigate the remaining torsion case for hypercentral kernels. Test whether a finite positive cover forces a uniform power on central torsion or gives a polynomial compatible with the primary decomposition.
+- Offline action: For MO 428515, focus on the remaining locally finite p-group case. Test whether finite p-group restrictions and the p-adic valuations of the covering degrees yield a uniform polynomial on the directed union.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
