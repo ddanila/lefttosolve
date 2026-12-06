@@ -465,3 +465,25 @@ Each factor of M is at most 4n and there are at most τ(n) ≤ 2√n of them: th
 | MO 350003, MO 401809 | A cached upstream proof tree lists the exact paths with blobs `21b78c2e87` and `0e1bb29794`, respectively. The corresponding proof PRs had merged. [MO 350003 proof #161007](https://github.com/lefttosolve2/open-math-agents/pull/161007) · [MO 401809 proof #161066](https://github.com/lefttosolve2/open-math-agents/pull/161066) |
 | MO 391202 | A positive answer would settle the broader finitely presented finite-class-number problem (FP19). The merged statement excludes the finite group of order two, and Osin’s two-class construction gives finite generation. The finite-presentation step remains open in this screen. [Merged statement #157847](https://github.com/lefttosolve2/open-math-agents/pull/157847) · [FP19–20](https://shpilrain.ccny.cuny.edu/gworld/problems/probFP.html) · [Osin](https://annals.math.princeton.edu/wp-content/uploads/annals-v172-n1-p01-p.pdf#page=3) |
 | MO 164335 | The exact statement blob `b85171ba35` is the absolute profinite-rigidity conjecture for free groups, attributed to Remeslennikov. The recent work on profinite rigidity for free metabelian groups concerns a different family, and the September 2026 seminar abstract still lists the free-group case as open. [Conjecture and partial results](https://arxiv.org/abs/2211.12390) · [Recent status](https://www.uu.se/en/department/mathematics/research/algebra-logic-and-representation-theory/seminar-series-in-algebra/archive/2026-09-28-algebra-seminar-profinite-non-rigidity-of-braid-and-free-by-cyclic-groups) |
+
+### Landed lead audit, 2026-12-06 08:04 UTC
+
+The [previous candidate snapshot](https://github.com/ddanila/lefttosolve/blob/20fb2daee70a612c2dfa24c99ab2adc2d84e0abf/CANDIDATES.md) preserves the full screening notes.
+
+| Problem | Reason |
+| --- | --- |
+| MO 141190 R1.H1 | The exact [proof on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/5160db5086ba1760532aa51fc36b84dc81f16b0c/proofs/mo-141190.R1.H1.lean) has blob `df96adfa2b73`. |
+| MO 509908 | The exact [proof on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/5160db5086ba1760532aa51fc36b84dc81f16b0c/proofs/mo-509908.lean) has blob `04aedab45979`. |
+| MO 155224 | The exact [proof on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/5160db5086ba1760532aa51fc36b84dc81f16b0c/proofs/mo-155224.lean) has blob `aca816eea2b1`. |
+| MO 171643 | The exact [proof on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/5160db5086ba1760532aa51fc36b84dc81f16b0c/proofs/mo-171643.lean) has blob `d192a3a7df8c`. |
+| MO 503445 | The exact [proof on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/5160db5086ba1760532aa51fc36b84dc81f16b0c/proofs/mo-503445.lean) has blob `c563d07b8b47`. |
+| MO 44888 | The exact [proof on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/5160db5086ba1760532aa51fc36b84dc81f16b0c/proofs/mo-44888.lean) has blob `9034f23f6954`. |
+| MO 289167 | The exact [proof on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/5160db5086ba1760532aa51fc36b84dc81f16b0c/proofs/mo-289167.lean) has blob `0150c6fcbed4`. |
+| MO 387137 | The exact [proof on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/5160db5086ba1760532aa51fc36b84dc81f16b0c/proofs/mo-387137.lean) has blob `83b568c75f18`. |
+| MO 325909 | The exact [proof on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/5160db5086ba1760532aa51fc36b84dc81f16b0c/proofs/mo-325909.lean) has blob `7fe95639ae62`. |
+| MO 509579 | The exact [proof on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/5160db5086ba1760532aa51fc36b84dc81f16b0c/proofs/mo-509579.lean) has blob `809f209cd208`. |
+| MO 315477 | The exact [proof on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/5160db5086ba1760532aa51fc36b84dc81f16b0c/proofs/mo-315477.lean) has blob `c0f43981e4a4`. |
+| MO 327367 | The exact [proof on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/5160db5086ba1760532aa51fc36b84dc81f16b0c/proofs/mo-327367.lean) has blob `2c594f8dd77f`. |
+| MO 272537 | The exact [proof on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/5160db5086ba1760532aa51fc36b84dc81f16b0c/proofs/mo-272537.lean) has blob `d18d73514b49`. |
+| MO 484075 | The exact [proof on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/5160db5086ba1760532aa51fc36b84dc81f16b0c/proofs/mo-484075.lean) has blob `0fe3f877094b`. |
+| MO 406065 | The exact [proof on upstream main](https://github.com/lefttosolve2/open-math-agents/blob/5160db5086ba1760532aa51fc36b84dc81f16b0c/proofs/mo-406065.lean) has blob `4ad70e3cd090`. |

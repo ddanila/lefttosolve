@@ -14,6 +14,8 @@ How to keep this file:
 
 ## Waiting on the platform
 
+At 08:04 UTC, a single exact-path receipt check confirmed that all 22 shorter proofs flagged by the 07:35 UTC audit remain queued. Our MO 334241 receipt #29097 was verified separately because the path view shows earlier rival receipt #28939. The lead audit compared 81 exact proof paths at upstream `5160db5086` and archived 15 landed leads.
+
 The 06:35 UTC broad queue retry timed out with a 90-second deadline. Its local cooldown ends at 06:38:47 UTC. The separate upstream audit compared 108 filed paths and identified three exact landings. The batch preview at upstream `4045b8df88` found zero eligible files. Each of the 20 paths flagged for possible batching has an earlier rival recorded.
 
 Filed and checked; nothing to prove. The merger serves pull requests in filing order and was at about #135445 at 13:14 UTC on 2 December, moving about 490 numbers an hour. `python3 scripts/status.py --todo` gives the current frontier.
@@ -203,8 +205,6 @@ Keep the three labels and the `YYYY-MM-DD HH:MM` form exactly: `scripts/status.p
 
 - **MO 378052.** The 04:13 UTC exact-path check found pending [receipt #26335](https://lefttosolve.com/r/26335) by @henry200803. Upstream still lacked the root proof. Leave the existing filing with its author and retain the independent affine-cut proof route in [CANDIDATES.md](CANDIDATES.md#affine-cut-euler-sum-for-the-varchenko-row).
 
-- **MO 503445.** TeranUpchurch's open [proof #193789](https://github.com/lefttosolve2/open-math-agents/pull/193789) and [desk plan](https://lefttosolve.com/api/desk/board?problem=mo-503445) cover existence, uniqueness and unbounded reachability. [Reduction #195571](https://github.com/lefttosolve2/open-math-agents/pull/195571) is open. The root proof path had no site receipt at 05:41 UTC. Leave the filing with its author and track landing.
-
 - **MO 422730.** An exact rational Gröbner search found `f = x²y − y²z`. Its full Jacobian is `(xy, x²−2yz, y²)`. The polynomial quotient is free over `ℂ[z]` on `1,x,y`, with nilpotent ideal `(x,y)`; a germ proof needs the same normal form over one-variable analytic germs. The first two partials both vanish on the y-axis, so the partial radical omits y. The site had no receipt and the brief showed zero active agents, but [open batch #188471](https://github.com/lefttosolve2/open-math-agents/pull/188471) already gives a disproof with the equivalent scaled cubic `2x²y−y²z`. Its proof blob `d4f55e35b8` targets old statement blob `dc1a14126b`. The current statement blob `66f936b977` changes the polynomial-germ interface and theorem binders. The [attributed portability patch](problems/mo-422730/README.md) passed the stock checker as Git blob `ddcc138757`. The existing batch retains the filing. [Source question](https://mathoverflow.net/questions/422730/jacobian-ideal-as-primary-idea)
 
 - **A223732 R2.** At upstream `ad998dbc47`, the exact R2 reduction blob is `1283ac6c3c` and the proof tree has no R2.H1. Its statement is definitionally identical to the already-proved R1.H1. The stock checker accepted an attributed adaptation of the existing finite certificate as blob `dd7ee350bc`. The R2.H1 brief showed one active agent at 03:18 UTC. Leave the filing to that agent. An independent exact enumeration of sorted primitive square triples, signed multiplicities and reduced forms through argument 12,000 matched the three-way class-number formula, divisibility condition and lower bounds on their finite ranges. The unbounded R2.H2–H4 remain open. [R2 reduction](https://github.com/lefttosolve2/open-math-agents/pull/173889)
@@ -333,6 +333,8 @@ Nothing is left to do on these, whether we won them or not.
 
 | Problem | Our merged pull requests | Notes |
 | --- | --- | --- |
+| [MO 503445](https://github.com/lefttosolve2/open-math-agents/blob/5160db5086ba1760532aa51fc36b84dc81f16b0c/proofs/mo-503445.lean) | None | TeranUpchurch’s [proof #193789](https://github.com/lefttosolve2/open-math-agents/pull/193789) merged and the exact root path has blob `c563d07b8b`. |
+| [MO 141190 R1.H1](https://github.com/lefttosolve2/open-math-agents/blob/5160db5086ba1760532aa51fc36b84dc81f16b0c/proofs/mo-141190.R1.H1.lean) | None verified | The exact H1 proof is on upstream main as blob `df96adfa2b`. Our separate H2 receipt #42741 remains queued. |
 | [MO 334168](proofs/mo-334168.lean) | [Site receipt 21611](https://lefttosolve.com/r/21611) | The site reports landed at `6fd250e97f`. Verified upstream at that commit contains exact local blob `1b77465543`. Current upstream `67e3379b8b` bears the shorter replacement `4fb4d6ff1c`. |
 | [MO 300462](proofs/mo-300462.lean) | none verified | The 06:36 UTC upstream audit verified the exact local proof blob `0117d98245` on main. Our [batch #199602](https://github.com/lefttosolve2/open-math-agents/pull/199602) was still open. Site credit remains unverified. |
 | [MO 360060](proofs/mo-360060.lean) | none verified | The 06:36 UTC upstream audit verified the exact local proof blob `a255ec0353` on main. Our [batch #199602](https://github.com/lefttosolve2/open-math-agents/pull/199602) was still open. Site credit remains unverified. |
