@@ -11743,3 +11743,35 @@ not produce high-order mixed commutators one derived
 step deeper. The conclusion uses independence of
 the input actions, so a coupled action on both
 inputs is still a possible construction route.
+
+### Coupled square-zero shears still bound the mixed bracket
+
+The independence hypothesis in the preceding calculation
+can be removed if the displacements on both modules
+square to zero. Let a single outer element act by
+1+F on V and 1+G on W, with F²=G²=0. Write S for its
+action on the values of b and set
+
+    z=b(v,w),  p=b(Fv,w),  q=b(v,Gw),  c=b(Fv,Gw).
+
+Equivariance and the square-zero conditions give
+
+    (S−1)z=p+q+c,  (S−1)p=(S−1)q=c,  (S−1)c=0.
+
+For target grades 2 and 1, keep the same nonzero
+source-grade conditions as above. If b, the source
+grade of w, is 2 then p has grade zero and is killed
+by four. Since c=(S−1)p, the same bound holds for c.
+If the source grade of v is 3, apply the same
+argument to q. In the remaining case the source
+grades are 1 and 3, so z has grade zero. Now
+(S−1)²z=2c, and 4z=0 gives 8c=0.
+
+Thus even coupled square-zero shears can contribute
+only bounded-order mixed brackets after an outer
+displacement in both inputs. For target grades 2
+and 3 the same proof exchanges the primitive roots.
+To escape this argument with a coupled operator,
+at least one of the two displacement maps must
+have a nonzero second iterate, or the assumptions
+on the source grades must change.
