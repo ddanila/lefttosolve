@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether multiple cubic fibers can have high density on nilpotent radical factors when some layer maps I+α+β have large kernels. Use the fiber product bound and separate the coefficient actions of order prime to p.
+- Offline action: For MO 428515, use the layer fiber product bound at the finitely many exceptional radical primes. A dense cubic forces the sum of ranks of I+α+β over all layers to be small, so test whether those low-rank actions bound orbit derived length.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
