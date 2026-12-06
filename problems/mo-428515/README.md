@@ -4600,3 +4600,69 @@ It leaves even characteristic, where
 the factor of two in the trace vanishes,
 and actions outside that matrix family
 such as triality.
+
+## A rank collision test in even-characteristic orthogonal groups
+
+The orthogonal trace comparison can be replaced
+by a rank comparison, which works in both
+characteristics. On a unipotent coset, write
+the three factors as T_i(t) = I+f_i(t)N_i,
+where each f_i is a bijective additive map
+of the parameter field and N_i has rank two
+and square zero. Equality of the products at
+t ≠ s gives
+
+    T_1(t-s) = T_2(s) T_3(s-t) T_2(-t).
+
+The right side is conjugate to
+T_3(s-t)T_2(s-t), by cycling T_2(s)
+past the other factors. Its difference
+from the identity must therefore have
+rank two, the rank on the left side.
+
+Suppose the image planes U and W of N₂
+and N₃ have a nondegenerate pairing.
+Each is totally singular, so they are
+disjoint and the restrictions N₂|W
+and N₃|U are invertible maps to U and W
+respectively. On U⊕W the two unipotents
+are opposite block shears, with nonzero
+scalar parameters. Their product minus
+the identity is invertible there. Indeed
+if their upper and lower blocks are A
+and B, the product in lower-then-upper
+order minus the identity sends (u,w)
+to (Aw, Bu+BAw). Vanishing forces w=0
+and then u=0. Its rank is at least four,
+a contradiction. Thus collisions again
+force degeneracy of the plane pairing.
+
+For a nonsingular quadratic space of even
+dimension at least six in characteristic
+two, use the same operator
+N(x) = B(v,x)u-B(u,x)v on a totally
+singular plane ⟨u,v⟩. The transformations
+I+tN preserve the quadratic form, since
+Q(Nx)=0 and B(x,Nx)=0. They belong to Ω:
+their rank difference from identity is
+even, so their Dickson invariant is zero.
+[The Dickson invariant as rank parity](https://londmathsoc.onlinelibrary.wiley.com/doi/full/10.1112/blms.12748)
+[The corresponding finite orthogonal matrix group](https://magma.maths.usyd.edu.au/magma/handbook/text/805)
+
+The plane count above works in this
+characteristic too. In its b=0 step, the
+remaining nonsingular quadratic form is
+a nonzero degree-two polynomial, with at
+most 2q^(n-5) zeros by the polynomial
+root bound in several variables. The full
+isometry group is transitive on singular
+lines by Witt extension, and the
+index-two Dickson kernel increases the
+bound by at most two. Hence the fraction
+of possible collision cosets is at most
+4/(q-1), and the matrix-group fiber
+fraction is at most 1/q+4/(q-1). The bound
+works for semilinear similitudes of the
+quadratic space. It excludes unbounded
+field sizes in this orthogonal family for
+a fixed-size cubic cover.

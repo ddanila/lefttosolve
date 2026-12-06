@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test a replacement for the trace collision invariant in even-characteristic orthogonal sections. The rank-two product has zero trace there, so inspect its second characteristic coefficient or its action on the exterior square.
+- Offline action: For MO 428515, test whether the root-subgroup collision method extends to graph actions outside the natural matrix family. Start with triality in D4 and the action on a root fixed by the diagram symmetry.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
