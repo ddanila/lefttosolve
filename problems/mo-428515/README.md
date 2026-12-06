@@ -11212,3 +11212,30 @@ class-two group with full quartic after a choice of
 coefficient does not by itself bound H′ independently
 of its lift. The bound for H′ above uses its embedding
 and derived depth in the original BCH group.
+
+### An involution on the central quotient gives commutator exponent four
+
+In the intrinsic class-two calculation, suppose T²=1
+on V=H/Z(H). The full norm identity on H projects to
+2(1+T)=0 on V. Let X and Y denote applying T to the
+second and first argument of B, respectively. They
+commute as operators on bilinear forms. With X²=Y²=1,
+the polarization polynomial reduces to
+
+    1+3X+Y+XY = (1+X)(1+Y)+2X.
+
+Using 2X B=−2B yields the exact identity
+
+    2B(y,x)=B((1+T)y,(1+T)x).
+
+The image of 1+T is killed by two, so another doubling
+gives 4B=0. Thus the fourth derived subgroup has
+exponent at most four whenever the square of a passing
+coefficient acts trivially on the intrinsic central
+quotient of the third derived subgroup. The action
+on the third derived subgroup itself need only have
+order dividing four. If the image of 1+T is cyclic,
+its self-brackets vanish and the exponent bound is
+two. This recovers the case of a quotient generated
+by plus and minus eigenspaces, for which the direct
+pair calculation also gives exponent two.
