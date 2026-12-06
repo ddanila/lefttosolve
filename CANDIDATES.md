@@ -6794,3 +6794,97 @@ full-unipotent case. Combining the results,
 any remaining simple \(\operatorname{PSL}_2(p^f)\)
 image has \(f\le2\) and orbit index
 divisible by \(p\).
+
+### The quadratic PSL2 case for defining primes at least seven
+
+Take \(T=\operatorname{PSL}_2(p^2)\), \(p\ge7\),
+and a stabilizer \(H_1\) of squarefree index
+divisible by \(p\). Its \(p\)-part is \(p\).
+Dickson's list puts every proper overgroup
+inside a Borel subgroup or a subgroup of
+type \(\operatorname{PGL}_2(p)\), allowing
+the contained type \(\operatorname{PSL}_2(p)\).
+[Subgroup list and automorphisms, Appendix A](https://annals.math.princeton.edu/wp-content/uploads/annals-v172-n2-p11-p.pdf#page=41)
+
+Fix a Sylow \(p\)-subgroup \(P\) of \(H_1\)
+and use coordinates in which it translates
+by \(\mathbb F_p\) and fixes infinity.
+Any subfield subgroup of the listed types
+containing \(P\) preserves an \(\mathbb F_p\)-subline
+through infinity. Indeed its \(p+1\) Sylow
+\(p\)-subgroups have distinct fixed points,
+since different order-\(p\) groups at the
+same point would generate a group of
+order \(p^2\). The other \(p\) fixed points
+are one \(P\)-orbit, an affine coset
+\(x+\mathbb F_p\). The setwise stabilizer
+in the ambient projective group of this
+subline is a conjugate of
+\(\operatorname{PGL}_2(p)\): normalize the
+coset by translation and use the fact that
+a projective transformation is determined
+by its images on three different points.
+This full stabilizer \(M\) lies in \(T\),
+since every nonzero scalar in \(\mathbb F_p\)
+is a square in \(\mathbb F_{p^2}\).
+
+There is at most one such \(M\) containing
+\(H_1\). If \(H_1\) moves infinity, the
+image of infinity belongs to the affine
+coset and determines it. Otherwise
+\(H_1\) lies in the unique Borel \(B\) at
+infinity containing \(P\). If \(H_1\)
+lies in any \(M\), then \(H_1\le B\cap M\),
+of order \(p(p-1)\) and index \(p+1\) in
+\(M\). Squarefreeness forces
+\([B\cap M:H_1]\) odd. In particular
+\(H_1\) has even order and contains
+an affine involution \(z\mapsto -z+b\).
+On the cosets modulo \(\mathbb F_p\)
+this involution has exactly one fixed coset
+because \(p\) is odd. This determines
+the subline uniquely.
+
+In the simple ambient case the interval is
+covered by its top and at most two proper
+intervals, below \(B\) and \(M\) when present.
+Their indices in \(T\) are respectively
+\(p^2+1\) and \(p(p^2+1)/2\), each with
+at least two distinct prime divisors if
+it occurs in a squarefree interval.
+Inductively compare each proper interval
+and multiply by the cyclic group of the
+missing index to multiply its count by
+at least four. The cyclic group of order
+\([T:H_1]\) itself has at least four
+subgroups. The largest of the available
+comparison counts bounds the sum of the
+two lower counts and the top.
+
+For a proper minimal normal \(N=C\times T\)
+with active orbit factor \(T\), every proper
+intersection \(D=K\cap N\) is \(C\times D_1\);
+\(K\) preserves the active factor. If
+\(D_1\) fixes infinity it has a nontrivial
+normal \(p\)-core, which determines the
+unique full unipotent group of \(T\)
+containing it. Then \(K\) lies in the
+normalizer of that full unipotent group.
+If \(D_1\) moves infinity, its invariant
+subline is unique by the argument for
+\(H_1\). Automorphisms of \(T\) are
+projective semilinear and preserve the
+family of sublines. Thus \(K\) lies in
+\(N_G(M)\) in this branch. Each normalizer
+used contains \(H\). Their indices in \(G\)
+are divisible by the corresponding indices
+\(p^2+1\) or \(p(p^2+1)/2\) in \(T\);
+the subfield stabilizer is self-normalizing
+because its subline is unique. The
+overgroups containing \(N\) cost at most
+one quarter of the maximum comparison
+weight as well, since \([N:N\cap H]\)
+contains the index of a proper Borel or
+subfield stabilizer containing \(H_1\).
+The normalizer cover therefore excludes
+this case from a smallest counterexample.
