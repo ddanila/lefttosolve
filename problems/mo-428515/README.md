@@ -1985,3 +1985,46 @@ the Boolean combination defining U, assert the subgroup
 and finite-index conditions, and assert that the coset
 is cube-one. These assertions transfer back to almost
 all factors and give the contradiction.
+
+## Three cube-one translates can have unbounded half-graphs
+
+Let P be the nonabelian Heisenberg group over the field of
+order three, which has exponent three. Put
+N = direct sum of countably many copies of P³ and
+G = N ⋊ <s>, where s has order three and cyclically
+permutes the three entries in each copy. This is a
+locally finite 3-group. Since N has exponent three
+and index three, the three equations
+(x s^i)³ = 1 for i = 0,1,2 cover G: some x s^i
+belongs to N.
+
+The translate family of T = {x : x³ = 1} is nevertheless
+unstable. Use the cycle convention such that, for a
+coordinate z = (z_1,z_2,z_3), the first coordinate in
+the cube of z s is z_1 z_2 z_3. The other coordinates
+are cyclic rotations of the same product, so it
+suffices to test this first one. Take noncommuting
+u,v in P and put a = (u,1,u^(-1)) and
+b = (1,v,v^(-1)). The norm is 1 on a and b,
+and it is u v u^(-1) v^(-1) ≠ 1 on ab.
+These identities were also checked using the
+explicit Heisenberg multiplication over the field
+of order three.
+
+For any k choose elements x_i in N, with a in
+coordinates j < i among the first k coordinates
+and 1 elsewhere. Let y_j be the element whose base
+has b only in coordinate j and whose action label
+is s. Then (x_i y_j)³ = 1 exactly when i ≤ j.
+Indeed the cube test on every other coordinate
+uses a or 1, while coordinate j uses b or ab.
+The predicate written with the product in the
+opposite order has the same truth value since
+x_i y_j and y_j x_i are conjugate. These are
+half-graphs of every finite size. Truncating to
+the first k copies gives finite 3-groups with the
+same three translates and with half-graphs of
+size k. Thus a bound on the number of translates
+alone does not enforce local stability, even
+though the example already has a cube-one
+subgroup of index three.

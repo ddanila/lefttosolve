@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether a finite cube-one translate cover puts a bound on half-graphs in locally finite 3-groups. Local stability suffices for the coset conclusion, but direct sums without a finite translate cover can have unstable cube-one families.
+- Offline action: For MO 428515, return to the cube-one coset question without stability. Test whether a finite translate cover forces a subgroup of bounded derived length and finite index, as in the quadratic argument.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
