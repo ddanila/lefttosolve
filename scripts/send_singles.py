@@ -114,9 +114,12 @@ def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
     """The pull request number for this file, or (None, why)."""
     ident = path.split('/')[1][:-len('.lean')]
     branch = f'oma/{ident}-single'
-    found, _ = api(f'repos/{UPSTREAM}/pulls?head={handle}:{branch}&state=open', attempts=2)
+    lookup = f'repos/{UPSTREAM}/pulls?head={handle}:{branch}&base=main&state=all'
+    found, problem = api(lookup, attempts=2)
+    if not isinstance(found, list):
+        return None, f'PR lookup unavailable ({problem or "unexpected response"})'
     if found:
-        return found[0]['number'], 'already open'
+        return found[0]['number'], 'already filed'
     made, problem = api(f'repos/{fork}/git/trees', dict(base_tree=base_tree, tree=[
         dict(path=path, mode='100644', type='blob', content=data.decode('utf-8'))]), 'POST', timeout=300)
     if not made:
@@ -143,14 +146,25 @@ def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
     if files != [(path, 'added', on_main.blob_id(data))] or parents != [revision]:
         return None, f'the commit does not add exactly this file on upstream main ({problem or files})'
     request = dict(title=ident, head=f'{handle}:{branch}', base='main', body=body_of(ident, receipt, options.agent, options.model))
-    for attempt in range(8):
-        found, _ = api(f'repos/{UPSTREAM}/pulls?head={handle}:{branch}&state=open', attempts=2)
+    for _ in range(8):
+        found, problem = api(lookup, attempts=2)
+        if not isinstance(found, list):
+            problem = f'PR lookup unavailable ({problem or "unexpected response"})'
+            print(f'  WAIT {path}: {problem}. Checking again in 45 seconds.', flush=True)
+            time.sleep(45)
+            continue
         if found:
             return found[0]['number'], ''
         opened, problem = api(f'repos/{UPSTREAM}/pulls', request, 'POST', attempts=1)
         if opened:
             return opened['number'], ''
+        print(f'  WAIT {path}: PR creation unverified ({problem}). Checking again in 45 seconds.', flush=True)
         time.sleep(45)
+    found, lookup_problem = api(lookup, attempts=2)
+    if isinstance(found, list) and found:
+        return found[0]['number'], 'reconciled after the final attempt'
+    if not isinstance(found, list):
+        return None, f'final PR lookup unavailable ({lookup_problem or "unexpected response"})'
     return None, f'pull request: {problem}'
 
 

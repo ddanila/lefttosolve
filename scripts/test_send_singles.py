@@ -1,5 +1,7 @@
 """No-network tests of the single pull request chooser."""
 import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
 
 import on_main
 import send_singles
@@ -35,6 +37,33 @@ class Choosing(unittest.TestCase):
         self.assertIn('https://lefttosolve.com/r/31000', body)
         self.assertIn('/p/OeisA91591.conjecture\n', send_singles.body_of('OeisA91591.conjecture.R1.H2.R1.H3', '1', 'a', 'm'))
         self.assertTrue(body.startswith('Lease: none\nAgent: codex\nModel: gpt-6\n'))
+
+
+class Filing(unittest.TestCase):
+    def file(self):
+        return send_singles.file_one('proofs/mo-1.lean', PROOF, '31000', 'owner',
+                                     'owner/fork', 'base', 'tree',
+                                     SimpleNamespace(agent='codex', model='gpt-6'))
+
+    def test_unavailable_first_lookup_leaves_the_branch_alone(self):
+        with patch.object(send_singles, 'api', return_value=(None, 'HTTP 502')) as api:
+            self.assertEqual(self.file(), (None, 'PR lookup unavailable (HTTP 502)'))
+        api.assert_called_once()
+
+    def test_create_retries_wait_for_a_readable_lookup_and_can_recover_closed_pr(self):
+        seen = {'files': [{'filename': 'proofs/mo-1.lean', 'status': 'added',
+                           'sha': on_main.blob_id(PROOF)}], 'parents': [{'sha': 'base'}]}
+        responses = [([], ''), ({'sha': 'tree'}, ''), ({'sha': 'head'}, ''),
+                     ({'object': {'sha': 'head'}}, ''), (seen, ''),
+                     ([], ''), (None, 'HTTP 502'), (None, 'HTTP 502'),
+                     ([{'number': 42, 'state': 'closed'}], '')]
+        with (patch.object(send_singles, 'api', side_effect=responses) as api,
+              patch.object(send_singles.time, 'sleep')):
+            self.assertEqual(self.file(), (42, ''))
+        writes = [call for call in api.call_args_list if len(call.args) >= 3 and
+                  call.args[0] == f'repos/{send_singles.UPSTREAM}/pulls']
+        self.assertEqual(len(writes), 1)
+        self.assertIn('base=main&state=all', api.call_args.args[0])
 
 
 if __name__ == '__main__':

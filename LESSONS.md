@@ -549,6 +549,8 @@ For a batch, keep retries with one owner on one checkout. The sender saves the f
 
 After a failed read, retain the last verified observation and check again at the applicable deadline. After an ambiguous write, verify the exact receipt or PR before retrying or switching routes. For recurring failures, capture the route, UTC time, request ID and quota headers. The status report puts the first runnable offline action above filing checks.
 
+The single-file sender checks the exact fork branch and target base across all PR states before creating or retrying. An unavailable lookup pauses writes, and the sender checks once more after its final create attempt. The retry output distinguishes a failed lookup from an uncertain write.
+
 The queue scan stops querying a PR's detail fields when its combined request returns a gateway error, hits a transport deadline or signals a cooldown. The smaller field queries remain available for other combined-query failures. Treat missing PR details as unknown and let the next scheduled scan retry. A filing that needs attention sooner can use its exact lookup when the applicable cooldown permits it.
 
 Give the active proof and the independent fallback separate entries in PLAN.md, each with its own inputs. The local status picks the first runnable entry. Use tracked files for the fallback so it can run from a fresh checkout. Refresh the exact prerequisite, checker inputs and competing filings before sending. [Goal recovery rules](GOAL.md#the-loop)

@@ -25,3 +25,4 @@ Written by `scripts/send_singles.py`. A path listed here never gets a second pul
 - `reductions/oeis-a284760.R2.H2.R1.H1.R1.lean` #207709, 2026-12-06 11:48 UTC, receipt 43126
 - `proofs/mo-393635.lean` #207764, 2026-12-06 11:53 UTC, receipt 36379
 - `proofs/oeis-a284760.R2.H2.R1.H1.R1.H1.lean` #208150, 2026-12-06 12:22 UTC, receipt 50616
+- `reductions/oeis-a284760.R2.H2.R1.H1.R1.H2.R1.lean` #208177, 2026-12-06 12:25 UTC, receipt 50617
