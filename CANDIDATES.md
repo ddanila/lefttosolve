@@ -1024,6 +1024,8 @@ The independent recurrence is tracked in
 [screen_prime_direct.cpp](problems/a284760/screen_prime_direct.cpp).
 Build it with `c++ -std=c++17 -O3 problems/a284760/screen_prime_direct.cpp -o /tmp/a284760-direct`,
 then pass the sample prime to `scripts/capped.sh /tmp/a284760-direct PRIME`.
+Pass `--list-square` before the prime to compare the actual surviving
+exponents with the convolution output.
 
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
@@ -1634,6 +1636,9 @@ floor to 209,918,053 and the full-input cutoff to 1,314,716,765,939.
 Generate the interval proof with
 `screen_6263_prime_pairs.py 9601 209918053 --lean-interval 206179581`.
 [Checked interval](problems/a284760/Factor6263PairCertificates209918053.lean)
+Seven further verified pairs raise the certified product floor to
+213,625,157 and the full-input cutoff to 1,337,934,358,291.
+[Latest checked interval](problems/a284760/Factor6263PairCertificates213625157.lean)
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,

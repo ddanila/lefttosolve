@@ -40,7 +40,7 @@ bool is_supported_prime(Word candidate) {
     return true;
 }
 
-void screen(Word prime) {
+void screen(Word prime, bool list_square) {
     const Word square = prime * prime;
     const Word cube = square * prime;
     const Word period = prime * (prime - 1);
@@ -65,6 +65,9 @@ void screen(Word prime) {
 
         ++square_survivors;
         const Word exponent = prime * odd - 3;
+        if (list_square) {
+            std::cout << "Square " << prime << ' ' << exponent << '\n';
+        }
         sum = 0;
         for (Word x = 1; x < prime; ++x) {
             sum = (sum + power_mod(x, exponent, cube)) % cube;
@@ -80,11 +83,13 @@ void screen(Word prime) {
 }
 
 int main(int argc, char **argv) {
-    if (argc < 2) {
-        std::cerr << "usage: screen_prime_direct PRIME [PRIME ...]\n";
+    const bool list_square = argc > 1 && std::string_view(argv[1]) == "--list-square";
+    const int first = list_square ? 2 : 1;
+    if (argc <= first) {
+        std::cerr << "usage: screen_prime_direct [--list-square] PRIME [PRIME ...]\n";
         return 2;
     }
-    for (int i = 1; i < argc; ++i) {
+    for (int i = first; i < argc; ++i) {
         const std::string_view input(argv[i]);
         Word prime = 0;
         const auto parsed = std::from_chars(input.data(), input.data() + input.size(), prime);
@@ -93,6 +98,6 @@ int main(int argc, char **argv) {
             std::cerr << "expected an odd prime from 5 through " << max_prime << ": " << input << '\n';
             return 2;
         }
-        screen(prime);
+        screen(prime, list_square);
     }
 }
