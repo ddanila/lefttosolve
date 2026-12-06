@@ -928,6 +928,73 @@ Letting η tend to zero proves the exterior case
 from the interior case, including lines crossing
 the original core hull.
 
+### An elementary cutting certificate for formalizing the chart reduction
+
+The chart proof only needs the number of cutting
+triangles bounded in r, so an elementary sampling
+argument can replace the sharp cutting theorem.
+For any m dual lines, a vertical sweep has O(m²)
+critical x-coordinates where two nonparallel lines
+meet or a vertical line is present. In each open
+strip the vertical order is fixed, and the signs
+at a point are given by its position in that order.
+The critical vertical lines themselves also have
+O(m) sign vectors each, allowing zeros. Thus there
+are O(m³) sign vectors. A line crosses the interior
+of a nondegenerate triangle exactly when its signs
+at the three vertices include both a positive and
+a negative sign. Consequently the ranges of lines
+crossing triangles have O(m⁹) distinct traces on
+any m labels, including repeated sampled labels.
+
+Draw two independent samples of s core dual lines
+with replacement. Call a triangle range heavy if it
+contains at least b/r core lines. If the first sample
+misses a heavy range, choose one such range by a
+fixed ordering of the finitely many traces on the
+full core. Conditional on the first sample, the
+second sample hits this range at least s/(2r) times
+with probability at least one half for s≥8r, by the
+binomial variance bound. Equivalently pool the 2s
+draws and randomly assign s of their indices to each
+sample. For each trace with at least s/(2r) indices,
+the probability that all its indices go to the
+second sample is at most 2^(−s/(2r)). A union bound
+over O(s⁹) traces shows that the probability the first
+sample misses any heavy range is at most
+O(s⁹ 2^(−s/(2r))). For s a sufficiently large
+constant times r log(2r), this is less than one.
+
+Clip the arrangement of a successful sample to a
+rectangle containing all core dual intersections.
+Its convex cells can be triangulated with a number
+of triangles bounded in s. Their interiors miss the
+sample lines, so each triangle has fewer than b/r
+crossing core lines. The closure and boundary
+sampling arguments for charts apply as written.
+Only the qualitative implication H1 → H2 is
+needed, so the weaker dependence of the chart
+count on r is harmless for this formalization.
+
+The exact platform parent is
+`Erdos101.erdos_101.R3.H2.R3.H2.R2.H2.R4.H2.R3`,
+blob `723ada350d57ebfa526a7637b9efbbdfbb2f4a5d`.
+The 10:23 UTC exact audit found both H1 and H2
+proof paths absent from main and no pending site
+receipt on either. An all-state title query
+recovered the merged parent and neighboring
+branches, leaving exact batch competition
+unverified. The parent statements use finite
+sets in ℝ² and require a lower bound on
+two-point lines. The projective changes preserve
+that count and a final generic affine rotation
+restores distinct coordinate projections. The
+remaining formalization includes the sweep or an
+equivalent trace bound, finite sampling and
+projective coordinate transport. No Lean draft
+has been started.
+[Exact merged parent](https://github.com/lefttosolve2/open-math-agents/pull/156180)
+
 ### It suffices to bound balanced lines with two segment witnesses
 
 The chart lemma applies to extrapolated points whether
