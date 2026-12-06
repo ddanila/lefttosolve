@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the generalized-dihedral block recursion extends to finite 2-actions with an abelian normal subgroup and a non-inversion involution, or to a second index-two extension.
+- Offline action: For MO 428515, investigate simultaneous shift cancellation for nonabelian finite 2-groups K. A shift word for every such K would allow the coset recursion to handle all finite 2-actions.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

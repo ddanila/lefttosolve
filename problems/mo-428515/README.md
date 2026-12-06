@@ -1448,3 +1448,40 @@ quadratic cover whose inverters generate a finite generalized
 dihedral 2-action yields a global positive identity. The
 recursion was also checked by exact free reductions for
 cyclic A of orders 1, 2, 4, 8, and 16.
+
+## Joining inverters in every finite metabelian 2-action
+
+The generalized-dihedral word for an abelian 2-group K
+has an abstract shift property. For each t in K, interpreting
+its rotation labels b as Y_b and its reflection labels b s
+as Y_(b t)^(-1) makes it cancel, for arbitrary values Y_b
+in any group. This is just the inverse-pair interpretation
+of the reflection t^(-1)s.
+
+Now let H be a finite metabelian 2-group of marked
+automorphisms, with K an abelian normal subgroup and H/K
+abelian. Start with a positive word P that kills all
+inversion cases in K by the commuting case. Suppose P
+kills every inverter in a union L of K-cosets. To adjoin a
+new coset Kq, use a generalized-dihedral word for K as a
+list of blocks. Its rotation label b is interpreted as
+P(b(z)), and its reflection label b s as the reverse of
+P(bq(z)), using composition for these automorphism labels.
+
+For an inverter in L, every block is trivial, because
+conjugation by every element of H preserves each coset
+of K, and reversal preserves the cancellation. If instead
+h = u q inverts z, then q(z) = u^(-1)(z^(-1)).
+Writing Y_b = P(b(z)), the reverse block is precisely
+Y_(b u^(-1))^(-1). The shift property gives simultaneous
+cancellation for all u in K. Repeat for the finitely many
+cosets of K. No splitting or special action on K is needed,
+and choosing K = [H,H] gives the assertion for all finite
+metabelian 2-groups. The nonsplit quaternion action of
+order eight was checked by exact free reductions.
+
+Thus a quadratic cover whose inverter action is a finite
+metabelian 2-group gives a global positive identity. The
+argument uses abelianness of K only for the shift word
+and the starting word on K. It does not yet produce the
+shift word for a nonabelian normal subgroup.
