@@ -9631,3 +9631,76 @@ form the other branch. The two summands in the
 normalizer-cover inequality are each at most
 \(1/2\). This includes all Lie rank one cases with
 a full defining-characteristic Sylow subgroup.
+
+### A single Sylow normalizer handles the full-Sylow extension
+
+In the weighted squarefree reduction, suppose a proper
+nonabelian minimal normal subgroup \(N=T^t\) has simple
+induced action on an orbit. Let \(T_1\) be the active
+factor, so \(L=H\cap N\) contains all other factors.
+If \(t>1\), every proper intersection \(K\cap N<N\)
+contains all the other factors and fails to contain
+\(T_1\). Since \(K\) normalizes its intersection, it
+normalizes \(T_1\), the unique factor not contained
+there. Thus \(N_G(T_1)\) covers all the proper
+intersections in one branch. It is proper because
+\(G\) acts transitively on the factors of \(N\).
+The branch containing \(N\) and this normalizer
+branch each cost at most \(1/2\) in the normalizer
+cover. So only the case \(N=T\) needs further work
+when the induced orbit action is simple.
+
+Let \(N=T\triangleleft G\) be such a factor of Lie
+type, and suppose \(L=H\cap T\) contains a full
+defining-characteristic Sylow subgroup \(U\) of \(T\).
+Put \(M=N_G(U)\), \(H_0=H\cap M\), \(B=N_T(U)\),
+and \(P_0=LB\) as in the parabolic count. For each
+\(K\ge H\) put \(D=K\cap T\) and \(J=K\cap M\).
+The Frattini argument inside \(K\), using its normal
+subgroup \(D\), gives \(K=DJ\). Also
+\[
+  D\cap B=J\cap B .
+\]
+Thus \(D\) is determined by \(J\) and its parabolic
+closure \(P_D=DB\), by the parabolic count. Hence
+\(K\mapsto(P_D,J)\) injects the interval into the
+product of the standard parabolics above \(P_0\)
+and the interval \([H_0,M]\).
+
+In fact the two coordinates account exactly for the
+relative index. The formulas for \(K=DJ\),
+\(H=LH_0\), \(P_D=DB\), and \(P_0=LB\) give
+\[
+  [K:H]=[P_D:P_0]\,[J:H_0].
+\]
+Since \(G=TM\) by the Frattini argument on \(T\), this
+also gives \([G:H]=[T:P_0][M:H_0]\). A globally marked
+character vanishes on \(T\) by perfectness, is still
+nontrivial on \(M\), and vanishes on \(H_0\). Its prime
+divides \([M:H_0]\) and is prime to \([T:P_0]\) at
+squarefree index. Thus the marked weight of \(K\) is
+exactly that of \(J\).
+
+The smaller group \(M<G\) supplies the inductive
+weighted comparison for \([H_0,M]\), retaining all
+global marks. Multiply it by the cyclic group of
+order \([T:P_0]\). The latter has at least as many
+subgroups as the number of parabolic coordinates:
+the number is \(2^j\) for the relative-rank
+difference \(j\), and a chain of length \(j\)
+gives at least \(j\) distinct prime factors in the
+squarefree index. The product subgroups suffice for
+the weighted comparison. This clears the proper
+minimal-normal full-Sylow case in every rank,
+independently of the normalizer kernels \(P_D/D\).
+For an unweighted nonsquarefree interval the same
+injection still applies, using the elementary abelian
+coordinate product for the parabolic index as before,
+whenever the smaller interval in \(M\) has an unweighted
+comparison available.
+
+An independent GAP audit checked the index identity and
+injectivity for all \(18\) pairs above a defining Sylow
+subgroup in \(\operatorname{PGL}_2(7)\), and all \(54\)
+such pairs in \(\operatorname{PGL}_3(4)\), using the
+derived subgroup as \(T\) in each ambient group.
