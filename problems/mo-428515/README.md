@@ -25059,3 +25059,18 @@ commute, the algebra is commutative and its radical quotient
 is a product of fields. In that case the extra condition
 for this argument is a bound on its radical nilpotence index;
 no separately chosen scalar field is required.
+
+For the derived-length conclusion there is a shorter argument
+when the normalized algebra is commutative. Let \(G\) be the
+binary action group and take the fixed shifts in \(G\), as in
+the shifted quartic cover. For every \(g\in G\), some shift
+\(s\) gives \((gs)^2\in\mathcal A^\times\). The intersection
+\(H=G\cap\mathcal A^\times\) is a normal abelian subgroup of
+\(G\). The quotient \(G/H\) is covered by the same \(r\) shifts
+of elements with square one, so its derived length has the
+dense-involution bound and \(G\) costs at most one extra step.
+This version needs no bound on the radical nilpotence index.
+It also works for a noncommutative normalized algebra if
+\(G\cap\mathcal A^\times\) has bounded derived length by another
+argument. In particular it is enough to find an invertible
+early direction with pairwise commuting binary conjugates.
