@@ -224,3 +224,48 @@ puts the support of the same product in {Xⱼ}.
 This is impossible because its dimension is a².
 Thus rank five needs at least three distinct
 nonunit dimensions.
+
+## The complex character of a single dual pair
+
+Every rank-five fusion ring is commutative by
+[Palcoux et al., Proposition 8.2](https://arxiv.org/abs/2507.07023).
+For a nonpointed rank-five candidate the dimension
+restrictions above also imply that there is at most
+one non-self-dual pair. Suppose it is X,X*, and
+write E,F for the other two nonunit elements.
+Set U=X−X* and T=X+X*. The skew-adjoint part of
+the rational algebra is the line spanned by U.
+For integers e,f,t define
+
+    EU=eU,     FU=fU,     TU=tU.
+
+These scalars are integers because the coefficient
+of X in U is one, and multiplication by a
+self-dual element preserves the skew line.
+
+The coefficient-of-unit trace τ satisfies τ(U²)=−2.
+For any self-dual basis element Z, the coefficient
+of Z in U² is τ(ZU²). The coefficients of X and X*
+are equal, and their sum is τ(TU²). Applying these
+identities gives
+
+    U² = −2·1 − 2eE − 2fF − tT,
+    U³ = −qU,     q=t²+2(1+e²+f²)>0.
+
+Over the complex numbers the commutative fusion
+algebra is semisimple. Since U is nonzero, a
+character χ has χ(U)≠0. The relations force
+χ(E)=e, χ(F)=f, χ(T)=t and χ(U)=±i√q.
+Thus the two characters detecting U are complex
+conjugates, and their formal codegree is
+
+    Σ_Z |χ(Z)|² = 1+e²+f²+(t²+q)/2 = q.
+
+In particular it is an integer even without a
+Drinfeld assumption. Character orthogonality
+against the positive dimension row gives
+1+dim(E)e+dim(F)f+dim(X)t=0. Also the product
+χ(X)χ(X*)=(t²+q)/4 is a rational algebraic
+integer, so 1+e²+f²+t² is even. These are
+additional exact arithmetic conditions on the
+only possible non-self-dual dimension pattern.
