@@ -11467,3 +11467,51 @@ larger than the images of their polynomial
 projectors. A group realizing this algebraic
 obstruction would need to control those additional
 eigenvectors.
+
+### A class-two group realizes the exponent-eight remainder
+
+Use S=(ℤ/8)[i] and the polynomial quotient C from the
+preceding certificate. Put M=S[t]/(f(t)). On the set
+M×M×C define a group law by
+
+    (a,b,c)(a′,b′,c′) = (a+a′, b+b′, c+c′+a(X)b′(Y)).
+
+The displayed correction is bilinear, so this is a
+class-two central extension. Its commutator subgroup
+is all of C, since the cross products generate C.
+The coefficient acts by (a,b,c)↦(ta,tb,XYc).
+This preserves the group law and has fourth power
+one. Its quartic norm has linear sums f(t) and
+f(XY), both zero: the latter follows because
+f(X)f(Y)=f(XY)+P(X,Y)+P(Y,X). The central correction
+in the norm is a(X)b(Y) times the polarization sum,
+which vanishes in C. Thus the group has a full
+shifted quartic.
+
+In the intrinsic central quotient each copy of M
+is divided by the kernel of its inclusion into C
+as polynomials in X or Y. Indeed the radical on
+either side consists exactly of polynomials with
+zero image in C, as can be tested by pairing with 1.
+Compute the λ-eigenvectors in these quotients by
+testing (t−λ)v in that kernel. The accompanying
+checker enumerates the additive lifts using two
+three-coordinate halves over ℤ/8. It verifies
+that the earlier linear functional on C also
+kills all products of these lifted eigenvectors
+in the two allowed bracket families. By linearity
+it annihilates their whole span, while taking 1
+to 1 modulo eight.
+
+For the additional scalar extension in the definition
+of E, use the multiplication map from the extension
+back to the Gaussian modules already present in this
+example. It commutes with the coefficient and sends
+each extended eigenspace into the corresponding
+eigenspace tested by the checker. The functional
+composed with this map therefore kills E, and the
+class of 1 in the commutator remainder has order
+eight. This shows sharpness for the intrinsic
+class-two problem. It does not assert that this group
+occurs as the third derived subgroup of a powerful
+group with near-full quartic.
