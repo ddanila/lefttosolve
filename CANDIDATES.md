@@ -374,6 +374,66 @@ choose(|A|,2)/6 such lines. In particular the entire
 count and the incidence-capacity improvement now hold
 with arbitrary collinearities in the fixed set.
 
+### Three outside points suffice on any nonsecant line
+
+The same conclusion holds for three distinct outside points
+on a nonsecant line. The sliding argument gives a common set
+of good labels in all three supports. Four good labels give
+the three diagonal intersections of a complete quadrangle,
+which are noncollinear. Three good labels require the three
+different sides of the good triangle as witnessing secants.
+Normalize the triangle to the coordinate vertices. Each
+outside point is a coordinate projection of one exceptional
+point onto the opposite side. Apply an affine homothety to
+the exceptional points in this coordinate model so that
+they approach a common point with all coordinates nonzero.
+In the limit the three coordinate projections have
+determinant 2xyz≠0. Undoing the homothety on the good vertices
+instead gives a nonvanishing specialization with the original
+exceptional points fixed.
+
+With two good labels U,V, the earlier specialization handles
+three mixed intersections. The only other possibility has one
+point P₀=UV∩L for an all-exceptional secant L, and two points
+Pᵢ=UAᵢ∩VBᵢ. Fix V generic and move U onto VA₁. Then P₁=V
+and P₀ lies on VA₁ away from V. For P₂ to lie on that line,
+one must have B₂=A₁: otherwise its carrier VB₂ intersects
+VA₁ only at V, and P₂ is not V. Swapping the two indices
+also forces B₁=A₂. But the two mixed points are then two
+diagonal intersections of the complete quadrangle on
+U,V,A₁,A₂. Their join meets UV at the harmonic conjugate of
+UV∩A₁A₂ with respect to U,V. It cannot equal UV∩L for all
+U,V: fix the line UV and vary U along it while V stays fixed,
+so the harmonic conjugate moves and UV∩L stays fixed.
+For the harmonic formula, use coordinates ∞,0 for U,V
+on UV. If UV∩A₁A₂ has
+coordinate s, the mixed join meets UV at −s, as follows
+by taking the two mixed intersections in homogeneous
+coordinates. This also shows that the harmonic point
+varies nontrivially with U.
+
+With one good label use the moving-join calculation. If
+the first carrier intersection is on the join of its
+two centers, the invertible linear dual map admits at
+most two centers as already proved. Otherwise normalize
+the first two centers and the carrier intersection
+to the coordinate vertices. The quadratic calculation
+forces the third center to be the third coordinate
+vertex. Its projection onto its carrier is then
+(x,y,rx+sy) in homogeneous coordinates. Evaluating the
+moving line at this point gives a polynomial whose
+xyz coefficient is 2, using the dual coordinates
+(z(y+mx),z(x+ly),(lm−1)xy) above. This cannot vanish
+identically. Thus only the all-exceptional witnesses
+remain.
+
+In particular a nonsecant four-point line through one
+core point has three outside points determined by the
+exceptional core. The line itself is then fixed, so the
+core point on it must also be exceptional by relative
+independence. The reduction to E therefore applies to
+all four-point lines that are not secants.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
