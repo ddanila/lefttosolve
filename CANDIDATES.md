@@ -840,6 +840,94 @@ imposed in any fixed finite list of projection
 directions, shrinking the chosen fraction k/b
 to absorb the combined exceptional counts.
 
+### A bounded family of charts covers almost all witness pairs
+
+For every η>0 there is a family of O_η(1) lines such
+that, except for O(η b⁴) ordered quadruples of distinct
+core points (A,B,C,D), some line crosses both open
+segments AB and CD. The family depends on the core
+and can be chosen to avoid any prescribed finite set
+of primal points. This changes the exterior reduction
+from a condition on selected cuts to an implication
+from the full interior bound.
+
+Rotate to give the core distinct x-coordinates and
+dualize its points to nonparallel lines. A primal
+line crossing a segment has its dual point strictly
+between the endpoint dual lines. Take a planar
+1/r-cutting for the b dual lines, with r a constant
+at least 1/η. Clip to a bounding rectangle with all
+dual intersections strictly inside, and triangulate.
+There are O(r²) triangles and each has O(b/r+1)
+core lines meeting its closure. For the closure
+bound, lines touching only a vertex contribute at
+most four per vertex by no five collinear in the
+primal set. A line meeting the relative interior
+of a side either crosses the triangle interior or
+contains that side.
+[Planar cutting theorem](https://www.cs.princeton.edu/~chazelle/pubs/CuttingHyperplanes.pdf)
+
+For a fixed pair A,C, let v be the intersection of
+their dual lines. In each of the four open sign
+sectors at v, choose one triangle incident to v
+whose interior meets that sector arbitrarily close
+to v. If v is inside a triangle, the same triangle
+works four times. Exclude quadruples for which B
+or D meets the closure of any of the at most four
+chosen triangles. This excludes O(b⁴/r+b³)
+quadruples, by summing the O(b/r+1) choices over
+A,C and the unrestricted fourth label. For every
+other quadruple select the sector giving A and C
+the signs opposite to B and D at v. The resulting
+open sector meets the interior of its chosen
+triangle, and B and D keep their signs throughout
+that triangle. The sector is unbounded, so from an
+interior point in it one can follow a ray in the
+sector until it hits a triangle edge. There is
+therefore an open subinterval of some edge with
+both required signs. A hit at a vertex also gives
+a subinterval by openness.
+
+For each triangle edge, sort its distinct crossings
+with core dual lines, ignoring any line containing
+the edge. Group these crossings into consecutive
+blocks of at most k crossing positions. Choose
+samples between the blocks and in the two end gaps.
+If no sample lies in the required subinterval, use
+the entire interval on that edge where the two signs
+hold. Its endpoints must then be crossings of A
+and C on the same block. Each crossing position has
+multiplicity at most four. The number of ordered
+pairs A,C with crossings in a common block of one
+edge is O((b/r+1)k). Summing over the O(r²) edges
+and allowing any B,D excludes O(r²(b/r+1)k b²)
+quadruples. With r fixed and k proportional to
+ηb/r for large b, this is O(ηb⁴). There are
+O(r²(1+(b/r+1)/k)) samples, bounded in b. A sample
+at a triangle boundary can be moved slightly
+to avoid all primal point constraints while
+preserving every strict sign test it satisfies.
+The finitely many small values of b can instead
+use one transversal per quadruple.
+
+Apply this to core-disjoint four-point lines with
+two exterior points. Discard lines on which the
+two chosen witnesses share a core label, using
+the O(b³) repeated-label estimate below. Each
+remaining ordered quadruple determines at most
+four original lines by secant capacity, since each
+of its two secants contains at most two outside
+points. Almost all lines thus have two exterior
+points converted into hull points by one of the
+boundedly many projective charts. Rational charts
+and integer scaling work as above. If the interior
+bound is o(t²) uniformly for b²≤Ct, the same
+holds in each of the O_η(1) charts. The excluded
+lines cost O(ηb⁴+b³), which is O_C(ηt²)+o(t²).
+Letting η tend to zero proves the exterior case
+from the interior case, including lines crossing
+the original core hull.
+
 ### A witness wholly contained in a shallow cap is rare
 
 A different shallow configuration only needs one outside
