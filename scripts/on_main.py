@@ -24,7 +24,6 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-import time
 
 from status import SCAN_COOLDOWN, queue_cooldown
 from watch_submission import GITHUB_THROTTLE_SECONDS, github_throttling, record_throttle
@@ -44,37 +43,40 @@ def bounded_read(args, timeout=15):
     return result.stdout if result.returncode == 0 else None
 
 
-def gh_json(path, timeout=15, attempts=1, pause=10):
-    for attempt in range(attempts):
-        if queue_cooldown(include_scan_failure=False):
-            return None
+def gh_json(path, timeout=15):
+    if cooldown := queue_cooldown(include_scan_failure=False):
+        print(f'ON MAIN: {path} deferred ({cooldown})', file=sys.stderr)
+        return None
+    try:
+        result = subprocess.run(['gh', 'api', '--include', path], capture_output=True,
+                                text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        print(f'ON MAIN: {path} timed out after {timeout}s', file=sys.stderr)
+        return None
+    headers, _, body = result.stdout.partition('\n\n')
+    wait, limited = github_throttling(headers + '\n' + result.stderr +
+                                      ('' if result.returncode == 0 else '\n' + body))
+    if wait or limited:
+        record_throttle(SCAN_COOLDOWN, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
+    if result.returncode == 0:
         try:
-            result = subprocess.run(['gh', 'api', '--include', path], capture_output=True,
-                                    text=True, timeout=timeout)
-        except subprocess.TimeoutExpired:
-            result = None
-        if result is not None:
-            headers, _, body = result.stdout.partition('\n\n')
-            wait, limited = github_throttling(headers + '\n' + result.stderr +
-                                              ('' if result.returncode == 0 else '\n' + body))
-            if wait or limited:
-                record_throttle(SCAN_COOLDOWN, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
-            if result.returncode == 0:
-                try:
-                    return json.loads(body)
-                except ValueError:
-                    pass
-            if wait or limited or re.search(r'HTTP(?:/\S+)? 50[0234]\b|Bad Gateway',
-                                           headers + '\n' + result.stderr, re.I):
-                return None
-        if attempt+1 < attempts:
-            time.sleep(pause)
+            return json.loads(body)
+        except ValueError:
+            reason = 'unreadable JSON'
+    else:
+        reason = f'gh exit {result.returncode}'
+    fields = [line for line in headers.splitlines() if re.match(
+        r'^(?:HTTP/|retry-after:|x-ratelimit-(?:remaining|reset):|x-github-request-id:)',
+        line, re.I)]
+    if cooldown := queue_cooldown(include_scan_failure=False):
+        fields.append(cooldown)
+    print(f'ON MAIN: {path} ({", ".join([reason, *fields])})', file=sys.stderr)
     return None
 
 
-def main_tree(folders=FOLDERS, *, attempts=4, git_repo=None):
+def main_tree(folders=FOLDERS, *, git_repo=None):
     """Read both folders at one verified upstream commit."""
-    head = gh_json(f'repos/{UPSTREAM}/git/ref/heads/main', attempts=attempts)
+    head = gh_json(f'repos/{UPSTREAM}/git/ref/heads/main')
     revision = head.get('object', {}).get('sha') if isinstance(head, dict) else None
     if not revision:
         return None
@@ -84,9 +86,8 @@ def main_tree(folders=FOLDERS, *, attempts=4, git_repo=None):
             return local
     tree = {}
     for folder in folders:
-        # Large proof trees can take 40 seconds. A targeted audit allows one read per folder,
-        # while a full audit can retry timeouts and malformed responses.
-        data = gh_json(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}', timeout=90 if attempts > 1 else 45, attempts=attempts)
+        # Large proof trees can take 40 seconds. Leave retries to the filing schedule.
+        data = gh_json(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}', timeout=45)
         if not isinstance(data, dict) or data.get('truncated') or not isinstance(data.get('tree'), list):
             return None
         tree.update({f'{folder}/{item["path"]}': item['sha'] for item in data['tree']})
@@ -295,7 +296,7 @@ def main():
             if asked or path in tree:
                 print(describe_presence(path, tree, snapshot=True))
         return
-    tree = main_tree(folders, attempts=1 if asked else 4, git_repo=args.git_repo)
+    tree = main_tree(folders, git_repo=args.git_repo)
     if tree is None:
         print('ON MAIN DEFERRED: upstream main unavailable. Record next UTC check and continue offline work')
         sys.exit(1)

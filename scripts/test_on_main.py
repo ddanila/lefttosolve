@@ -76,11 +76,16 @@ class AuditReads(unittest.TestCase):
         run.assert_called_once()
 
     def test_gateway_with_retry_after_records_throttle_without_retrying(self):
-        result = subprocess.CompletedProcess([], 1, 'HTTP/2 502 Bad Gateway\nRetry-After: 1800\n\n', '')
+        result = subprocess.CompletedProcess([], 1, 'HTTP/2 502 Bad Gateway\nRetry-After: 1800\n'
+                                             'X-GitHub-Request-Id: ABCD\n\n', '')
         with patch.object(on_main, 'queue_cooldown', return_value=None), patch.object(
             on_main.subprocess, 'run', return_value=result
-        ) as run, patch.object(on_main, 'record_throttle') as record:
-            self.assertIsNone(on_main.gh_json('path', attempts=4))
+        ) as run, patch.object(on_main, 'record_throttle') as record, patch('sys.stderr') as output:
+            self.assertIsNone(on_main.gh_json('path'))
+        diagnostic = output.write.call_args_list[0].args[0]
+        self.assertIn('HTTP/2 502', diagnostic)
+        self.assertIn('X-GitHub-Request-Id: ABCD', diagnostic)
+        self.assertIn('Retry-After: 1800', diagnostic)
         run.assert_called_once()
         record.assert_called_once_with(on_main.SCAN_COOLDOWN, 1800)
 
