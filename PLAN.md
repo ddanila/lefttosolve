@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, study nonsplit cubic extensions of derived-length-three bases with elementary abelian upper action. Every smallest counterexample has this form, and the split case is excluded uniformly because the second derived subgroup centralizes its translation module.
+- Offline action: For MO 428515, test the commutator pairing for nonsplit cubic affine actions. A smallest cubic counterexample can be represented with a one-dimensional trivial upper block, imposing the row constraint f(g-I)^2=0 on every lift.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

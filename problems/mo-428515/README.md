@@ -22431,3 +22431,77 @@ above leaves only nonsplit two-block extensions
 of a derived-length-three base. This rules out the
 split route for the entire restricted class, without
 a calculation for each individual base.
+
+### A nonsplit counterexample needs a noncyclic final diagonal term
+
+The elementary-upper-action argument also applies
+to the translation kernel \(M\) of a nonsplit cubic
+block extension \(E\to G\). For any diagonal element
+\(g\), subtracting the cubic block equations of two
+lifts that differ by a translation gives the same
+homogeneous equation on the difference. Multiplying
+on the right by the inverse of the lower diagonal
+action puts the translation into its normalized
+coordinate. Thus for \(g\in G'\) every translation
+still satisfies \(f(g_W-I)^2=0\). It follows that
+\(G''\) centralizes all of \(M\), without a splitting
+assumption.
+
+Now suppose \(G\) has derived length three. The group
+\(E''\) maps onto the abelian group \(G''\).
+Its translation kernel \(M\cap E''\) is central in
+\(E''\), since the action of \(E''\) on translations
+comes from \(G''\). If \(G''\) is cyclic, a single
+lift generates \(E''\) together with this central
+kernel, so \(E''\) is abelian. Hence \(E'''=1\).
+
+In general the obstruction is an alternating
+commutator pairing
+\[
+  (G''/2G'')\times(G''/2G'')
+    \longrightarrow M\cap E'',
+\]
+obtained by taking commutators of lifts in \(E''\).
+It is well-defined because the kernel is central;
+it factors through the quotient by doubles because
+the translation kernel has exponent two. Its image
+generates \(E'''\). The pairing is equivariant
+under the ambient action by conjugation. Thus the
+minimal-counterexample reduction requires a
+noncyclic \(G''\) and a nonzero such pairing.
+This explains in particular why the order-8192
+base, whose final derived subgroup is cyclic,
+cannot give a minimum-order counterexample via
+the restricted upper action.
+
+### The upper block of a smallest counterexample can be one-dimensional
+
+In the minimum-order reduction, \(U=\operatorname{im}(c-I)\)
+is a nonzero module for a finite 2-group in
+characteristic two. Choose an invariant subspace
+\(U_0<U\) such that \(U/U_0\) has dimension one.
+Such a quotient exists by taking a fixed line in
+the dual module. Then \(c\) still acts nontrivially
+on \(V/U_0\), since the image of its displacement
+is \(U/U_0\). The image of \(H\) on this quotient
+therefore still has nontrivial third derived subgroup.
+It is cubic, and minimum order forces this action
+to be faithful.
+
+Replacing the original module by this quotient
+makes the upper diagonal block one-dimensional
+and trivial. In particular the left algebra for
+a universal nonsplit test can be taken to be
+\(\mathbb F_2\), with just one right regular
+factor per generator instead of a tensor of
+two diagonal algebras. The exact block constraint
+on a chosen lift \((g,f)\) now reads
+\[
+  f(g_W-I)^2=0.
+\]
+Thus for excluding minimal counterexamples it
+suffices to study cubic affine actions after
+duality, with this condition on every lifted
+element and the nonzero commutator pairing
+described above. The reduction does not require
+the block extension to split.
