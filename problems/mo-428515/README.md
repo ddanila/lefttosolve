@@ -23603,3 +23603,75 @@ of \(A/2A\). Squaring \(I+2^k X\) gives
 of depth at least two the last one,
 \(k=n-q-1\), gives the strongest codimension
 bound by this argument.
+
+### A small space of rank-one variations can bound shifted squares
+
+Keep the same congruence layer \(W\). Suppose
+there is a nonzero \(u\in V=A/2A\) and a
+subspace \(E\le V^*\) of codimension at most
+\(c\) such that \(u\otimes E\subseteq W\).
+No invariance of \(E\) or of the line
+\(\langle u\rangle\) is needed. For a selected
+shift write \(B=\bar T-I\); then \(B^3=0\) and
+\(\operatorname{rank}(D_B|_W)\le q\).
+
+Choose \(\ell\in V^*\) with
+\(\ell(u)=1\) and \(\ell(Bu)=\ell(B^2u)=0\).
+This is possible since \(u\notin\operatorname{span}
+\{Bu,B^2u\}\): a relation to the contrary
+would give \((I-aB-bB^2)u=0\), with the
+operator invertible by nilpotence. Now
+\[
+  \ell\circ D_B(u\otimes\phi)=\phi B^2
+  \qquad(\phi\in E).
+\]
+Consequently \(\operatorname{rank}B^2\le q+c\).
+The dual condition, that \(E'\otimes\phi\)
+lies in \(W\) for one nonzero \(\phi\) and a
+codimension-\(c\) subspace \(E'\le V\), gives
+the same bound by transposition.
+
+Every element of the mod-two action has a shifted
+choice with square displacement rank at most
+\(q+c\). Thus \(r\) translates of the set of
+elements with that square rank bound cover the image. In a finite 2-group image this set has
+density at least \(1/r\). The invariant-flag
+bound for dense bounded-square-rank sets gives
+a derived-length bound for the image. Together
+with the congruence-kernel bound it gives positive
+descent under the same faithfulness assumptions
+as above. This criterion applies even when the
+congruence layer has unbounded codimension in
+the full endomorphism space.
+
+### An actual scalar subgroup can force a shifted involution
+
+Suppose instead the action group contains a scalar
+subgroup \(Z\), with more than \(r\) distinct entries
+modulo \(2^{n-q}\). Set \(P=n-q\) and assume
+\(P\ge1\). On a coset \(gZ\) each shift \(s\)
+leads to matrices \(uT\), where \(T=gs\) and
+\(u\) is a scalar entry of \(Z\). For any two of
+these entries,
+\[
+ N(uT)-N(vT)
+ =(u-v)\bigl(T+(u+v)T^2+(u^2+uv+v^2)T^3\bigr).
+\]
+Scalar units \(u,v\) are odd. The parenthesized
+matrix reduces to \(\bar T+\bar T^3\).
+If \(\bar T^2\ne I\), this matrix has an odd
+entry since \(\bar T\) is invertible. Therefore
+two passing entries for this shift must agree
+modulo \(2^P\). Such a shift can cover at most
+one scalar residue. Since there are more than
+\(r\) residues, some passing shift has
+\(\bar T^2=I\).
+
+This holds for every \(g\), so the mod-two
+action image is covered by the \(r\) translates
+of its involutions and identity. The bounded
+derived radical from the inversion theorem,
+followed by the congruence-kernel argument,
+gives positive descent. This uses actual scalar
+elements at several congruence levels, rather
+than a dimension bound on any single layer.
