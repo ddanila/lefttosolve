@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, investigate separation of the characteristic-zero product module by finite-dimensional invariant subquotients with connected action closure. The representation retains the full quartic operator polynomial, and each connected closure already has an absolute derived-length bound.
+- Offline action: For MO 428515, look for a structural bound on the characteristic-zero operator group without relying on finite-dimensional subquotients of the product module. An abelian diagonal family has operators invisible on all such subquotients because their displacements lie in every power of the scalar nilradical.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

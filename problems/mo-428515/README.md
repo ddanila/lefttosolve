@@ -6927,3 +6927,57 @@ Zariski-dense in its one-parameter subgroup, by the
 polynomial exponential of its nilpotent logarithm.
 The general product module does not yet supply a
 separating family of subquotients with these properties.
+
+### Finite-dimensional subquotients need not separate the product action
+
+Take R_n = ℤ/2^nℤ and A_n = R_n² for n ≥ 3. Let H_n
+consist of the diagonal operators T(u)=diag(u,u⁻¹) for
+u ∈ 1+4R_n. Let J be the quarter-turn. Then J conjugates
+T(u) to its inverse, and (T(u)J)²=−1, so the full
+quartic operator norm holds. All these actions are abelian
+congruence actions. Put C = ℚ ⊗ (∏ R_n), so the
+characteristic-zero product module is C².
+
+The rational group algebra of the product action contains
+every scalar multiplication by an element of C. First
+the constant tuple T(5) gives the projection P onto the
+first coordinate by interpolation between 5 and 1/5.
+For any tuple u in ∏(1+4R_n), the operator
+
+    T(u)P + T(u)⁻¹(1−P)
+
+is scalar multiplication by u. Subtracting the identity
+from the scalar operator for u=1+4a and dividing by 4
+gives scalar multiplication by any a in ∏R_n, and
+rational linear combinations give all of C.
+
+Let x in C be represented by x_n=2^⌈n/2⌉. It is
+nonzero because its additive coordinate orders are
+unbounded. For every m≥1, it is a product of m
+nilpotent elements of C. In coordinate n, split the
+exponent ⌈n/2⌉ into m integer summands as evenly as
+possible, and take the corresponding powers of two.
+Each factor is nilpotent in C: some fixed power
+depending on m kills all sufficiently late coordinates,
+and finitely many remaining coordinates vanish under
+rationalization. Hence x lies in every power of the
+nilradical of C.
+
+On a finite-dimensional invariant subquotient of C²,
+even after scalar extension to any characteristic-zero
+field, the scalar operators from C act through a
+finite-dimensional commutative algebra over that field.
+Its nilradical is nilpotent. Therefore the scalar x
+acts as zero on every such subquotient. The operator
+T(1+x) is nontrivial on C² but acts trivially on every
+finite-dimensional invariant subquotient: its displacement
+is scalar x times the diagonal operator with entries
+1 and −(1+x)⁻¹, also in the group algebra.
+
+Thus finite-dimensional subquotients of this particular
+module cannot be expected to separate the operator
+group, even with arbitrary fields of coefficients.
+This obstruction concerns the module obtained by
+rationalizing the product. It does not exclude other
+representations of the quotient group, which in this
+example is abelian.
