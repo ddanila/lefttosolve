@@ -269,3 +269,25 @@ against the positive dimension row gives
 integer, so 1+e²+f²+t² is even. These are
 additional exact arithmetic conditions on the
 only possible non-self-dual dimension pattern.
+
+The codegree q is congruent to 0 or 3 modulo four.
+If t is even, the parity condition makes e²+f²
+odd, so q is divisible by four. If t is odd,
+e²+f² is even and q≡3 modulo four. In a nonpointed
+simple ring every nonunit dimension exceeds one.
+Then q=3 would give (|t|,e,f)=(1,0,0), and q=4
+would give t=0 with exactly one of e,f equal to
+±1. Either case forces a nonunit dimension to
+be one by orthogonality. Thus q≥7.
+
+For q=7, all three of |t|, |e| and |f| equal one.
+Writing the three distinct nonunit dimensions in
+increasing order, the largest must be the sum of
+the other two plus or minus one by orthogonality.
+For q=8, |t|=2 and exactly one of e,f is ±1,
+since three is not a sum of two integer squares.
+The corresponding self-dual dimension is twice
+dim(X) plus or minus one. These two smallest
+codegrees therefore permit targeted checks on
+dimension tuples without a search over possible
+character tables.
