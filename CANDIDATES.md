@@ -1133,7 +1133,10 @@ of three that are coprime to five.
 For a cofactor of the form 10211^a·10223^b, the surviving class
 modulo 6262 allows just three residue pairs for (a mod 60, b mod 150).
 They are (9, 10), (29, 110) and (49, 60). Lean checks the table and
-derives the input lower bound 6263·10211^9·10223^10.
+derives the input lower bound 6263·10211^9·10223^10. The exponent
+table forces 10211 to divide any input in this family. Its checked
+local recurrence excludes that prime, closing the entire
+two-prime family. [Lean exclusion](problems/a284760/Factor6263TwoSmallestExcluded.lean)
 
 If the cofactor has an even number of prime factors counted with
 multiplicity, Lean proves that one is at least 10067. All primes in
