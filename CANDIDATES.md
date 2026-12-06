@@ -2063,6 +2063,9 @@ adds three certificates and raises the full-input cutoff to
 The [interval through 516,455,477](problems/a284760/Factor6263PairCertificates516455477.lean)
 adds six certificates and raises the full-input cutoff to
 3,234,560,652,451.
+The [interval through 517,689,091](problems/a284760/Factor6263PairCertificates517689091.lean)
+adds five certificates and raises the full-input cutoff to
+3,242,286,776,933.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
@@ -2126,14 +2129,13 @@ Their nonvanishing gives a reduced-index floor of 70.
 [Index 62 and 68 certificates](problems/a284760/BernoulliIndex68.lean)
 At the same cutoff, Lean rules out indices 72 and 74 and reduces
 indices 70 and 76 to cube tests at 688531 and 58231, respectively.
-The residue at 58231 is 157504952818450 and has been checked in Lean.
-The direct residue at 688531 is 86347061050340618 and its Lean
-replay is in progress.
+The checked residues at 688531 and 58231 are 86347061050340618 and
+157504952818450, respectively, giving a reduced-index floor of 78.
+[Index 70 and 76 certificates](problems/a284760/BernoulliIndex76.lean)
 Lean rules out indices 78, 80 and 84 at the same cutoff. Index 82
-reduces to the cube test at 38189, whose nonzero residue
-12950589522480 already checks in Lean. Combining this step with
-the pending index 70 cube certificate will raise the reduced-index
-floor through 86.
+reduces to the cube test at 38189. Its checked nonzero residue
+12950589522480 gives a reduced-index floor of 86.
+[Index 82 certificate](problems/a284760/BernoulliIndex82.lean)
 For indices 88 and 94, the large candidate primes 2682679 and 2459153
 would each allow only two cofactors below the same cutoff. Lean
 checks that all four cofactors have forbidden small prime divisors.
