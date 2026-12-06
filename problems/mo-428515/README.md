@@ -5155,3 +5155,56 @@ argument supplies no uniform derived-length
 bound for those finite radicals, which is
 still needed to conclude a positive law
 by the uniform-word method.
+
+## The prime-to-three part of a dense shifted-cube case
+
+Let F be a finite group with a cover by r true
+shifted cube equations (xa_i)³=b_i. For at
+least one equation the fiber has density at
+least 1/r in F. Translation by a_i transfers
+this to the ordinary cube fiber at b_i.
+The dense-target bound applied with P=F
+bounds the order of its normal closure N
+in F in terms of r. Hence in F/N the
+cube-one set has density at least 1/r.
+This step needs no common outer action of
+the shifts, since it uses just one dense
+fiber on the whole finite group.
+
+Now let M be a normal solvable subgroup of
+F/N of order coprime to three. Some coset of
+M has cube-one density at least 1/r. If
+that coset is M itself, positivity forces
+|M|≤r because the only cube-one element in
+M is the identity. Otherwise choose a
+cube-one element a in the coset. Every
+cube-one element of Ma generates a Sylow
+3-subgroup of M⋊⟨a⟩. Sylow conjugacy shows
+that all are M-conjugate to a: after
+conjugating the subgroup, the correct
+generator is specified by its image in
+the quotient of order three. The relative
+cube-one density is therefore exactly
+1/|C_M(a)|. Consequently |C_M(a)|≤r.
+If a acts trivially, this already bounds
+|M|. Otherwise conjugation by a is an
+automorphism of order three with at most
+r fixed points.
+
+The finite-group prime-order automorphism
+theorem then gives a nilpotent subgroup
+of bounded index and class in M. Passing
+to its core and using solvability bounds
+the derived length of M in terms of r.
+The assertion also applies to a solvable
+normal section of order coprime to three
+in F/N: first project the dense cube-one
+set to the quotient by its lower term.
+In particular the soluble prime-to-three
+radical is uniformly controlled, even
+without a nilpotency assumption. A lift
+across the bounded-order N adds only a
+bounded amount to derived length for
+solvable preimages. Sections divisible
+by three are not covered by this argument.
+[The prime-order fixed-point theorem and its finite-group reductions](https://eprints.maths.manchester.ac.uk/1893/1/eart072.pdf)
