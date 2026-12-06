@@ -69,3 +69,42 @@ The argument leaves tuples with shared prime factors
 between nonunit dimensions. In particular it leaves
 the rank-five dimension-60 table, in which dimension
 three occurs twice.
+
+## The product of the dimensions cannot divide the total
+
+A stronger necessary condition in ranks four and five
+is that the product of the nonunit dimensions does not
+divide D. This allows shared factors in the hypotheses.
+For rank five one even has D strictly below that product.
+
+In rank four write 2≤a≤b≤c≤ab, using the generation
+bound for the last inequality. A convex quadratic in c
+attains its maximum over [b,ab] at an endpoint. For
+D−2abc the endpoint values are
+
+    a²+1−(2a−2)b²,     1+a²+b²−a²b².
+
+Both are negative for a,b≥2, so D/(abc)<2.
+If the ratio is an integer it is therefore 1. But
+the equation 1+a²+b²+c²=abc has no positive solution.
+If a=1 or 2, the terms in b,c alone already contribute
+at least abc. Otherwise mutate the largest entry as
+above, keeping k=1. The quadratic at b is negative
+when a≥4 or when a=3 and b≥4. The only other case,
+a=b=3, has discriminant 5 and no integral root.
+Thus the mutation would strictly decrease the sum
+until a forbidden case occurs. This excludes ratio 1.
+
+In rank five write 2≤a≤b≤c≤d≤ac. Apply the same
+convexity argument to D−abcd on the interval [c,ac].
+Its endpoint values are
+
+    1+a²+b²+(2−ab)c²,     1+a²+b²−(a²(b−1)−1)c².
+
+The second is negative since a²(b−1)−1≥3.
+The first is negative if ab≥5, and if a=b=2 it
+simplifies to 9−2c², which is negative for c≥3.
+The one exceptional prefix is a=b=c=2, with
+2≤d≤4. Here D=13+d². The even choices violate
+divisibility by two and d=3 violates divisibility
+by three. Thus D<abcd in every admissible case.
