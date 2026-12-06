@@ -15831,3 +15831,94 @@ This confines any exceptional norm to a
 layer with a short action filtration, even
 if the paired action is not involutory on
 the original abelian layer.
+
+### A mixed-order example attains density seven eighths
+
+Image containment by itself permits an exceptional
+class. The following finite powerful metabelian
+2-group has a shifted quartic passing density of
+exactly $7/8$, with an element of order eight in
+the shifted coset. Its abelian normal subgroup
+$A$ has $(R-I)A\subseteq4A$ for the actions of $P$,
+and the shift coinvariants of $P/A$ are cyclic of
+order four. Thus the general full-law threshold
+$7/8$ from twisted conjugacy is sharp under image
+containment.
+
+Work in the finite commutative ring
+$S=(\mathbb Z/128\mathbb Z)[x,y,z]/(x,y,z)^4$.
+Set $r_0=1+4x$, $r_1=1+4y$, $r_2=1+4z$,
+and $r_3=(r_0r_1r_2)^{-1}$. The automorphism
+$\sigma$ sending $x$ to $y$, $y$ to $z$ and
+$z$ to $(r_3-1)/4$ cycles the four $r_i$.
+The divided expression here is formed in
+integral formal power series before reducing
+modulo 128 and truncating. In the formal ring
+the product of the four $r_i$ is one, so
+cyclic substitution indeed has fourth power
+one. Put $\mathcal R=S[J;\sigma]/(J^4-1)$,
+where $Js=\sigma(s)J$.
+
+Let $\Gamma$ act on the additive group of
+$\mathcal R$ by left multiplication, generated
+by $r_0,r_1,r_2,J$. Its integral span consists
+of the span of $4^{a+b+c}x^a y^b z^c J^i$
+for $a+b+c\le3$ and $0\le i<4$.
+In one direction, each such monomial is a
+product of the differences $r_i-1$ and a
+power of $J$. In the other direction, the
+weighted polynomial span is preserved by
+$\sigma$, contains the $r_i$ and their
+geometric-series inverses, and is closed
+under multiplication.
+
+Use the linear functional $\ell$ on
+$\mathcal R$ given by the four coefficient
+rows in [the exact verifier](check_mixed_quartic.py).
+Let $H$ be the common kernel of the
+functionals $v\mapsto\ell(\gamma v)$ for
+$\gamma\in\Gamma$, and let $A=\mathcal R/H$
+additively. The kernel is stable under
+$\Gamma$. The verifier identifies classes
+in $A$ by their tuples of pairings with
+the 80 weighted basis multipliers above.
+For each $k=0,1,2,3$ it evaluates the norm
+of $r_0^kJ$ on all 80 additive basis
+elements of $\mathcal R$. The resulting
+pairing tuples have image orders $2,1,1,1$
+respectively: for $k=0$ the two tuples
+are zero and a nonzero tuple with entries
+zero or 64, and for the other three only
+the zero tuple occurs. This verifies the
+norm images directly, without relying on
+a normal-form algorithm for $H$.
+
+Take the additive group
+$B=(\mathbb Z/32\mathbb Z)[t]/(1+t+t^2+t^3)$
+and let $t^i$ act on $A$ as left
+multiplication by $r_i$. This is an action
+because the $r_i$ commute, their product is
+one and their orders divide 32, as checked
+by the verifier. On $P=A\rtimes B$, adjoin
+a shift of order four acting as $J$ on $A$
+and as multiplication by $t$ on $B$.
+The coinciding rotations of the actions
+make this an automorphism. The commutator
+subgroup of $P$ lies in $4A\subseteq P^4$,
+so $P$ is powerful, and $P$ is metabelian
+because both $A$ and $B$ are abelian.
+
+The shift coinvariants of $B$ are obtained
+by putting $t=1$, giving $C_4$. Each
+representative $kt^0$ of a coinvariant
+class gives a passing element in the
+split coset, since $1+t+t^2+t^3=0$ in
+$B$. Its passing fraction on the $A$-fibre
+is the reciprocal of the norm image
+order. Averaging over the four equally
+large classes gives $(1/2+1+1+1)/4=7/8$.
+The nonzero norm supplies a fourth power
+of order two and hence an element of order
+eight in the shifted coset. The cyclic
+coinvariant condition here concerns the
+quotient by $A$.
