@@ -889,6 +889,51 @@ six point pairs. Hence an upper-bound proof can work
 with a matching of witnessing secants at the cost of
 a constant change in the core-size parameter.
 
+### A dense family forces complete grids of witness pairs
+
+Assume a sequence of configurations has Ω(t²) core-disjoint
+four-point lines in one hull case with b²≤Ct. Remove repeated
+labels and thin to a matching of chosen secants as above.
+Order the four outside points on each counted line, the two
+witnesses at each point, and the endpoints within each witness.
+Give every core point an independent uniform color from
+sixteen colors. The line survives with the prescribed
+color in each ordered role with probability 16^−16,
+since its sixteen labels are distinct. Some coloring
+therefore retains Ω(b⁴) lines with disjoint role classes.
+
+For the first two outside roles, retain only the ordered
+endpoints of the first witness at each point. A pair of
+endpoints determines a unique retained outside point,
+because the chosen secants form a matching. Thus each
+surviving line maps injectively to a tuple in a product
+of four core color classes. The relation occupies a
+positive fraction of that product, with all four classes
+of size Ω(b).
+
+For every fixed m, such a dense relation contains a
+complete product of four m-element subsets for all
+sufficiently large b. To see this, count m-element
+subsets of the fourth class in each fiber over a triple
+of the other classes. A positive fraction of the triples
+have fibers of size Ω(b), and hence an averaging over
+the m-element subsets gives one whose common neighborhood
+is a dense relation on the other three classes. Repeat
+until one class remains, then take any m of its surviving
+elements.
+
+The first two factors of this box give m² distinct
+outside points P, and the last two give m² distinct Q.
+Every line joining an element of P to an element of Q
+contains one point in each of the two remaining outside
+roles. These m⁴ lines are distinct: a second P or Q on
+one of them would give at least five points. Moreover
+each of P and Q comes from a complete bipartite grid of
+core secants with distinct chosen outside points. Thus
+excluding these finite grids for one fixed m would
+suffice for the subquadratic bound. The present reduction
+does not bound how many points the two extra roles use.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
