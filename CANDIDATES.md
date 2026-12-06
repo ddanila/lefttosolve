@@ -7725,3 +7725,51 @@ also applies. Thus the same cyclic
 comparisons handle these active orbit
 factors in a proper minimal normal
 subgroup.
+
+### Primitive stabilizers in the natural alternating action
+
+A proper subgroup \(H_1<A_m\) of squarefree
+index which is primitive on the natural
+\(m\)-point set is maximal in \(A_m\).
+For \(m\ge42\) such a subgroup cannot
+exist. Indeed the squarefree index
+divides the primorial \(\prod_{p\le m}p\),
+which is at most \(4^m\).
+For this bound, when \(m=2k\) the primes
+in \((k,2k]\) divide \(\binom{2k}{k}\);
+when \(m=2k+1\) those in
+\((k+1,2k+1]\) divide \(\binom{2k+1}{k}\).
+Use induction, bounding the even binomial
+coefficient by \(2^{2k}\) and the odd
+one by \(2^{2k}\) as well, since the
+two equal central coefficients occur
+in the sum \(2^{2k+1}\).
+It follows that \(|H_1|\ge m!/(2\cdot4^m)\).
+But Praeger and Saxl's primitive order
+bound gives \(|H_1|\le4^m\) for a
+proper primitive subgroup not containing
+\(A_m\). This contradicts
+\(m!>2\cdot16^m\), verified at \(m=42\)
+and then increasing in ratio at each step.
+[Primitive order bound and attribution](https://www.renyi.hu/~maroti/primitive.pdf#page=1)
+
+For \(5\le m\le41\) the
+[GAP check](problems/mo-242299/check_primitive_alternating.g)
+enumerates the primitive groups in their
+natural degree, retains only proper
+subgroups of the alternating group,
+and tests the index. The resulting
+pairs \((m,[A_m:H_1])\) are
+\((5,6),(6,6),(7,15),(8,15)\).
+Every proper nontrivial divisor of
+the index is below \(m\).
+A proper subgroup of \(A_m\) cannot
+have index in \([2,m-1]\), since its
+coset action would embed the simple
+group \(A_m\) in a symmetric group
+of order at most \((m-1)!<|A_m|\).
+Thus every listed stabilizer is
+maximal. The ambient comparison is
+immediate and the proper minimal-normal
+orbit cases are excluded by the existing
+maximal-stabilizer argument.
