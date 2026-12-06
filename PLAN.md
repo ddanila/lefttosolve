@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, look for invariant filtrations of large abelian sections whose factors split into permuted modules of rank at most two. The cyclic-lift argument now handles bounded-length filtrations of this kind. The rank-three augmentation module is the first obstruction when the action has neither such a filtration nor a common lift.
+- Offline action: For MO 428515, look for invariant filtrations of large abelian sections whose factors split into permuted modules of rank at most two. The cyclic-lift argument now handles bounded-length filtrations of this kind. The rank-three augmentation module illustrates why an invariant refinement can be necessary for the scalar-square argument.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
