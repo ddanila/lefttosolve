@@ -9731,3 +9731,59 @@ derived length at most four in all the finite
 images. The index depends on the chosen group;
 the result makes no uniformity claim when the
 ambient group varies.
+
+### Equivariant finite BCH presentations for associative congruence sections
+
+Let R be a finite associative ring whose additive
+group is a 2-group, inside a unital ambient ring,
+and set P=1+4R. Suppose the coefficient normalizes
+the additive subring 4R by conjugation. Then a
+shifted quartic fibre of density greater than 7/8
+in Pj forces derived length at most seven for P.
+The coefficient need not normalize R itself.
+
+The fourth powers fill 1+16R. Indeed the formula
+for (1+4a)⁴ is 1+16(a+6a²+16a³+16a⁴), and the
+parenthesized map is onto R: it is the identity
+modulo 2R, and changing a by 2^k b changes the
+value by 2^k b modulo 2^(k+1)R. Induction over
+the finite power filtration proves surjectivity.
+
+On A=16R define the rescaled Lie bracket by
+
+    b(4u,4v)=4(uv−vu),      u,v in 4R.
+
+The definition is independent of the lifts,
+since ambiguity is killed by four. It satisfies
+Jacobi by computing the nested brackets on the
+chosen lifts in 4R, and the original commutator
+bracket of the associative ring on A equals 4b.
+Both the coefficient action and conjugation by
+elements of P preserve 4R as a ring, so both
+preserve this bracket on A.
+
+The exponential and logarithm on this section are
+the finite-ring series evaluated using a lift u:
+
+    exp(4u) = 1+Σ_(k≥1) (4^k/k!)u^k,
+    log(1+4u) = Σ_(k≥1) (−1)^(k+1)(4^k/k)u^k.
+
+Their coefficients are integral multiples of four,
+tend to zero 2-adically, and are insensitive to
+changing u by an element killed by four. The
+formal inverse and product identities apply after
+absorbing these denominators in the factors of
+four. Thus they identify 1+16R with the finite
+BCH group for 4b in the additive coordinates A.
+The same formulas commute with conjugations
+preserving 4R, even without an action on R.
+
+Choose a dense coset of P⁴ inside Pj and a good
+representative of it. Its action preserves b and
+has order dividing four, so the direct finite
+BCH theorem gives derived length at most six
+for P⁴. The commutators of P lie in 1+16R, so
+P/P⁴ is abelian and the bound for P is seven.
+The input here is an actual associative
+congruence group, not an arbitrary subgroup
+of one.
