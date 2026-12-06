@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 245688, check the genus-two change of coordinates for slope 42 and derive the maps to its two rank-one elliptic quotients from the tracked equations in CANDIDATES.md. This gives a local audit if the quadratic Chabauty toolchain is unavailable.
+- Offline action: For MO 245688, check the necessary 13-adic and 19-adic residue classes for slope 42 from the four individual squares in CANDIDATES.md. Audit which infinity discs are retained and how the different primes can constrain a later Mordell–Weil sieve.
 - Offline inputs: `CANDIDATES.md`
