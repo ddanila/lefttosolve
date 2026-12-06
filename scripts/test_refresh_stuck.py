@@ -1,5 +1,6 @@
 """No-network tests of the refresh decision."""
 import unittest
+from unittest.mock import patch
 
 import refresh_stuck
 
@@ -23,6 +24,38 @@ class Decide(unittest.TestCase):
     def test_a_rival_on_main_is_named(self):
         self.assertIn('SOMEONE ELSE', self.decide(main='b')[0])
         self.assertIn('our file', self.decide(main='a')[0])
+
+
+class Refresh(unittest.TestCase):
+    def test_gateway_after_update_reconciles_without_replaying(self):
+        before = ({'object': {'sha': 'old'}}, '')
+        after = ({'object': {'sha': 'new'}}, '')
+        with patch.object(refresh_stuck.singles, 'api', side_effect=[
+            before, ({'sha': 'new'}, ''), (None, 'HTTP 502'), after,
+        ]) as api:
+            self.assertEqual(refresh_stuck.refresh('me/repo', 'work', 'old', 'tree'),
+                             ('REFRESHED', True))
+        self.assertEqual([call.args[2] for call in api.call_args_list if len(call.args) > 2],
+                         ['POST', 'PATCH'])
+
+    def test_unavailable_ref_after_update_defers_without_replaying(self):
+        with patch.object(refresh_stuck.singles, 'api', side_effect=[
+            ({'object': {'sha': 'old'}}, ''), ({'sha': 'new'}, ''),
+            (None, 'HTTP 502'), (None, 'GitHub cooldown'),
+        ]) as api:
+            diagnostic, moved = refresh_stuck.refresh('me/repo', 'work', 'old', 'tree')
+        self.assertFalse(moved)
+        self.assertIn('HTTP 502', diagnostic)
+        self.assertIn('GitHub cooldown', diagnostic)
+        self.assertEqual(api.call_count, 4)
+
+    def test_fork_ahead_of_pr_defers_without_writing(self):
+        with patch.object(refresh_stuck.singles, 'api',
+                          return_value=({'object': {'sha': 'new'}}, '')) as api:
+            diagnostic, moved = refresh_stuck.refresh('me/repo', 'work', 'old', 'tree')
+        self.assertFalse(moved)
+        self.assertIn('waiting for PR head', diagnostic)
+        api.assert_called_once_with('repos/me/repo/git/ref/heads/work', attempts=1)
 
 
 if __name__ == '__main__':

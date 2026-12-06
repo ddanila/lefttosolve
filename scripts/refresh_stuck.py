@@ -13,12 +13,12 @@ For each open pull request: if it has a workflow run on its head, nothing is don
 file, it says so (run on_main.py). Otherwise it adds one empty commit, through the API, no clone needed. It adds a
 second one only when the first is over an hour old and also got no run, and never a third.
 
-Run it 15 minutes after opening pull requests and again an hour later. Exit status 0.
+Run it 15 minutes after opening pull requests and again an hour later.
+A deferred result needs a scheduled exact PR recheck.
 """
 import datetime as dt
 import re
 import sys
-import time
 
 import on_main
 import send_singles as singles
@@ -42,62 +42,89 @@ def decide(state, runs, on_main_blob, ours_blob, refreshes, last_age_minutes):
     return 'REFRESHED', True
 
 
+def refresh(fork, branch, head, tree):
+    """Update the branch once and check where it landed, even after an ambiguous reply."""
+    endpoint = f'repos/{fork}/git'
+    ref_path = f'{endpoint}/ref/heads/{branch}'
+    ref, problem = singles.api(ref_path, attempts=1)
+    if not ref or ref['object']['sha'] != head:
+        return f'deferred (fork head differs or is unreadable: {problem or "waiting for PR head"})', False
+
+    new, problem = singles.api(f'{endpoint}/commits',
+                               dict(message=MESSAGE, tree=tree, parents=[head]), 'POST')
+    if not new:
+        return f'deferred (commit creation: {problem})', False
+
+    _, write_problem = singles.api(f'{endpoint}/refs/heads/{branch}',
+                                  dict(sha=new['sha'], force=False), 'PATCH')
+    ref, read_problem = singles.api(ref_path, attempts=1)
+    if ref and ref['object']['sha'] == new['sha']:
+        return 'REFRESHED', True
+    diagnostic = ' | '.join(p for p in (write_problem, read_problem) if p)
+    return f'deferred (branch update unverified: {diagnostic or "ref differs"})', False
+
+
 def main():
     rows = re.findall(r'- `((?:proofs|reductions)/[^`]+)` #(\d+)', singles.RECORD.read_text(encoding='utf-8'))
     if sys.argv[1:]:
         rows = [row for row in rows if row[1] in sys.argv[1:]]
+    if not rows:
+        sys.exit("refresh_stuck: no matching pull requests in SINGLES.md")
     user, problem = singles.api('user')
     if not user:
-        sys.exit(f'refresh_stuck: GitHub did not answer ({problem}); run it again')
+        sys.exit(f'refresh_stuck: GitHub did not answer ({problem}); schedule an exact recheck')
     fork = f'{user["login"]}/{UP.split("/")[1]}'
     pushed = 0
     for path, number in rows:
-        pr, problem = singles.api(f'repos/{UP}/pulls/{number}', attempts=4, pause=6)
+        if cooldown := singles.queue_cooldown(include_scan_failure=False):
+            print(f'#{number} {path}: deferred ({cooldown})')
+            continue
+        pr, problem = singles.api(f'repos/{UP}/pulls/{number}', attempts=1)
         if not pr:
-            print(f'#{number} {path}: unreadable ({problem[:60]}); run it again')
+            print(f'#{number} {path}: unreadable ({problem}); schedule an exact recheck')
             continue
         state = 'open' if pr['state'] == 'open' else ('merged' if pr.get('merged') else 'closed')
         head, branch = pr['head']['sha'], pr['head']['ref']
         runs = main_blob = None
         refreshes, age = 0, 10**6
         if state == 'open':
-            answer, problem = singles.api(f'repos/{UP}/actions/runs?head_sha={head}', attempts=4, pause=6)
+            if (pr['head'].get('repo') or {}).get('full_name', '').lower() != fork.lower():
+                print(f'#{number} {path}: head is outside the authenticated fork')
+                continue
+            answer, problem = singles.api(f'repos/{UP}/actions/runs?head_sha={head}', attempts=1)
             if answer is None:
-                print(f'#{number} {path}: checks unreadable; run it again')
+                print(f'#{number} {path}: checks unreadable ({problem}); schedule an exact recheck')
                 continue
             runs = answer['total_count']
             if not runs:
-                there, problem = singles.api(f'repos/{UP}/contents/{path}?ref=main', attempts=3, pause=5, timeout=40)
+                there, problem = singles.api(f'repos/{UP}/contents/{path}?ref=main', attempts=1)
                 if not there and 'HTTP 404' not in problem:
-                    print(f'#{number} {path}: main unreadable; run it again')
+                    print(f'#{number} {path}: main unreadable ({problem}); schedule an exact recheck')
                     continue
                 main_blob = there['sha'] if there else None
-                commit, problem = singles.api(f'repos/{fork}/git/commits/{head}')
+                commit, problem = singles.api(f'repos/{fork}/git/commits/{head}', attempts=1)
                 if not commit:
-                    print(f'#{number} {path}: head unreadable; run it again')
+                    print(f'#{number} {path}: head unreadable ({problem}); schedule an exact recheck')
                     continue
                 cursor = commit
-                while cursor and cursor['message'] == MESSAGE and len(cursor['parents']) == 1:
+                while cursor['message'] == MESSAGE and len(cursor['parents']) == 1:
                     refreshes += 1
-                    cursor, _ = singles.api(f'repos/{fork}/git/commits/{cursor["parents"][0]["sha"]}')
+                    if refreshes == 2:
+                        break
+                    parent = cursor['parents'][0]['sha']
+                    cursor, problem = singles.api(f'repos/{fork}/git/commits/{parent}', attempts=1)
+                    if not cursor:
+                        break
+                if not cursor:
+                    print(f'#{number} {path}: history unreadable ({problem}); schedule an exact recheck')
+                    continue
                 if refreshes:
                     made = dt.datetime.fromisoformat(commit['committer']['date'].replace('Z', '+00:00'))
                     age = (dt.datetime.now(dt.timezone.utc)-made).total_seconds()/60
         word, push = decide(state, runs, main_blob, on_main.blob_id((singles.ROOT/path).read_bytes()), refreshes, age)
         if push:
-            new, problem = singles.api(f'repos/{fork}/git/commits',
-                                       dict(message=MESSAGE, tree=commit['tree']['sha'], parents=[head]), 'POST')
-            moved = False
-            for attempt in range(6 if new else 0):
-                singles.api(f'repos/{fork}/git/refs/heads/{branch}', dict(sha=new['sha'], force=False), 'PATCH', attempts=1)
-                ref, _ = singles.api(f'repos/{fork}/git/ref/heads/{branch}', attempts=2)
-                if ref and ref['object']['sha'] == new['sha']:
-                    moved = True
-                    break
-                time.sleep(15)
-            word = word if moved else f'refresh failed ({problem[:60]}); run it again'
+            word, moved = refresh(fork, branch, head, commit['tree']['sha'])
             pushed += moved
-            time.sleep(8)
         print(f'#{number} {path}: {word}', flush=True)
     print(f'refresh_stuck: looked at {len(rows)} pull requests, refreshed {pushed}')
 
