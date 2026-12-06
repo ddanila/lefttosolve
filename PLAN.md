@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, try to apply the lifted monomial bound on invariant portions of large abelian sections when the full finite action is too large to lift from the available precision. The lifting correction costs precision determined by the order of the acting group; seek a replacement that uses the order-four elements or smaller acting quotients.
+- Offline action: For MO 428515, use the cyclic-lift rounding lemma on homocyclic abelian sections. After killing the elements of order dividing four in the section, the same shifts work on whole cosets. Seek a uniform bound on a derived term of the acting quotient from the resulting individual fixed-point-free lifts.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

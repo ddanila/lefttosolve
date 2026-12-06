@@ -18222,3 +18222,51 @@ action, the latter kernel consists of matrices congruent
 to \(I\) modulo \(2^{n-v}\). These commute modulo \(2^n\),
 since \(2(n-v)\ge n\). Thus this adds at most one more
 abelian layer to the derived-length bound for \(F\).
+
+### Cyclic lifts round a quartic cover on abelian cosets
+
+Let \(A\) be a normal homocyclic abelian 2-subgroup of exponent
+\(2^n\) in a finite group \(F\), with \(n\ge4\). For any coset
+\(Ag\) containing an element with fourth power one, write
+\(\alpha\) for the action of \(g\) on \(A\). Since \(g^4\in A\),
+we have \(\alpha^4=I\). Lift \(\alpha\) to an invertible
+2-adic matrix \(U\) and put \(E=U^4-I\). The matrix
+\[
+V=U\sum_{k\ge0}\binom{-1/4}{k}E^k
+\]
+is integral, satisfies \(V^4=I\), and agrees with \(U\) modulo
+\(2^{n-2}\). In fact each summand with \(k\ge1\) is divisible
+by \(2^{nk-2k-v_2(k!)}\), since the numerator of the binomial
+coefficient is a product of odd integers before division by
+\(4^k k!\). These valuations tend to infinity and are at least
+\(n-2\). The usual formal binomial identity applies to the
+convergent series in \(E\), which commutes with \(U\).
+This construction only lifts one cyclic action at a time.
+
+If \(V\) fixes a nonzero vector over \(\mathbb Q_2\), take a
+primitive integral fixed vector. Its image under the quartic
+norm is four times itself. Modulo \(2^{n-2}\), this guarantees
+at least \(2^{n-4}\) elements in the norm image. The affine
+fourth-power map on \(Ag\) then has passing fraction at most
+\(2^{4-n}\). If \(V\) has no fixed vector, its quartic norm
+is zero by \((V-I)(I+V+V^2+V^3)=0\). The original norm
+image in \(A\) lies in \(A[4]=\{a\in A:a^4=1\}\). Because
+the affine map has some passing point in that coset, all its
+values lie in \(A[4]\). In particular all elements of the
+coset have sixteenth power one.
+
+Suppose \(F\) is covered by \(r\) shifts and \(2^{n-4}>r\).
+Restrict the cover to any coset of \(A\). Each shift maps it
+bijectively to another such coset. The shifts whose images
+have no passing point or have a lift with a fixed vector
+can cover at most \(r2^{4-n}<1\) of the input coset.
+Hence some shift sends the entire coset to a coset whose
+fourth powers lie in \(A[4]\).
+
+Equivalently, on \(F/A[4]\) the same shifts give a cover
+in which, for every coset of the image of \(A\), some one
+shift works on that whole coset. No bound on the size of the
+acting quotient is needed. The actions of these successful
+shifts admit individual fixed-point-free lifts. Turning
+that cosetwise information into a uniform bound on the
+derived terms of the acting quotient is still required.
