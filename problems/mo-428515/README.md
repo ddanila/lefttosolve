@@ -15744,3 +15744,20 @@ of the shifted coset has eighth power one.
 This includes the powerful metabelian case
 with cyclic coinvariants without any
 restriction on the commutator exponent.
+
+The same comparison applies to a shifted
+$n$-th power for even $n$ when $A$ is a finite
+abelian 2-group, $j^n=1$, the coinvariants
+$B/(1-\theta)B$ are cyclic of order exactly
+$n$, and the passing density exceeds $1-1/n$.
+Every coinvariant class then has a passing
+element and at most one has a nonzero norm.
+Use the $n$ prefix actions in the characteristic
+polynomial, and take
+$\bar g=\sum_{i=0}^{n-2}(n-1-i)\theta^i(\bar u)$.
+The quotient norm gives $(1-\theta)\bar g=n\bar u$,
+and the action of $g$ is the product of those
+prefix actions. The even degree of the recurrence
+again gives the minus sign between consecutive
+exceptional indices, so the same image-containment
+argument gives the full equation $s^{2n}=1$.
