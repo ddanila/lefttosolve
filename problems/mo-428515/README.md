@@ -11591,3 +11591,51 @@ enlargement changes neither the central quotient
 nor the form. It can change the power subgroups
 and does not preserve the position of the
 class-two group inside a larger derived series.
+
+### Primitive high-order commutators occur one derived step deeper
+
+For n≥7 put R=ℤ/2^n, let V=W=R², and define the
+cross pairing
+
+    b(v,w)=v₁w₂+v₂w₁.
+
+Take the central extension H on V×W×R with product
+correction 4b(v,w′). Let a cyclic group ⟨t⟩ act on
+both V and W by D=diag(5,5⁻¹) and trivially on the
+center, with t of the order of D. The pairing is
+D-invariant. Put G=H⋊⟨t⟩. On H define the coefficient
+by the signed swap J(v₁,v₂)=(−v₂,v₁) on both inputs,
+and negation on the center. This respects the
+product since b(Jv,Jw)=−b(v,w). Extend the coefficient
+by t↦t⁻¹, using JDJ⁻¹=D⁻¹.
+
+In the quartic norm on G the t-coordinates cancel.
+For a fixed t-coordinate k, the four H factors can
+be collected as successive powers of a coefficient
+action with input operator R₀=D^k J or its conjugate
+and central operator −1. In either convention
+R₀²=−1 and b(R₀v,R₀w)=−b(v,w). The linear sums
+vanish. The central correction is four times
+b(v,R₀w)−b(R₀v,w), obtained by summing the six
+ordered pairs from v,R₀v,−v,−R₀v and the analogous
+w list. This difference is zero: apply
+b(R₀v,R₀w)=−b(v,w) with w replaced by −R₀w.
+Thus the coefficient gives a full shifted quartic.
+
+The group is powerful. Commutators within H lie in
+central 4R, and commutators with t have input
+coordinates in 4V and 4W. Each of these three
+coordinate subgroups is contained in G⁴ by taking
+fourth powers on a single coordinate. Moreover G′
+contains 4V and 4W, because both entries of D−1
+have valuation two. It follows that G″ contains
+the central 64R, by evaluating 4b on those
+subgroups. The reverse inclusion holds since the
+inputs of G′ lie in 4V and 4W, so G″=64R and G
+has derived length exactly three. The commutators
+at this derived step have unbounded order as n
+increases. On the input coordinates of G′ the
+coefficient square is inversion, so this realizes
+the primitive bracket mechanism inside a derived
+subgroup. It does not realize the exponent-eight
+remainder there, or reach derived length four.
