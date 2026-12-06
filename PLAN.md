@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, extend the residual bounded-exponent conclusion from products of rank-one factors to finite quotients with a solvable radical below the product. Test whether the cover provides a uniform exponent for that radical or a common positive substitution into it.
+- Offline action: For MO 428515, analyze whether a cubic cover bounds the derived length of the coefficient-orbit subgroups inside finite nilpotent radicals. Start with the factors of order coprime to three and isolate how coefficient actions affect the injectivity argument.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

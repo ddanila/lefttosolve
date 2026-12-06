@@ -3833,3 +3833,43 @@ x^(((4r)³)!) = 1. Separation implies this
 same identity in G. The degree bound on the
 projected cover gives a common exponent even
 when the separating family itself is infinite.
+
+## Residual reduction with solvable radicals of bounded derived length
+
+Suppose G is separated by finite quotients F whose
+solvable radicals R_F have derived length at most l.
+Suppose also that each F/R_F is a product of the
+rank-one factors above. Projecting the r cubic
+equations to F/R_F bounds the order of every
+factor by (4r)³, so each quotient of a radical
+has exponent dividing E = ((4r)³)!.
+
+This need not give a common exponent for the
+radicals. Instead normalize the original cubic
+words to P_i(x) = b_i, and use the uniform
+polynomial Q from the solvable orbit argument:
+compose all the maps x ↦ P_i(x^(r!)) in one
+fixed order. In each finite quotient F the
+images of these same maps preserve every normal
+subgroup. For any normal U, restricting the
+cover to U and passing to U/U′ gives a cover
+by homomorphism fibers. At least one kernel
+has index at most r, so its corresponding map
+takes U into U′. All other maps preserve U′,
+and hence Q takes U into U′. In particular
+the same word works for every derived term
+of every R_F, without choosing an equation
+depending on F.
+
+Thus Q iterated l times on x^E is trivial
+in every F. Separation gives this one positive
+identity on G. The degree is
+E · (3r!)^(rl). The argument also allows
+unbounded overall radical derived length if,
+inside each radical, the subgroups generated
+by the coefficient-conjugation orbits of the
+values of x^E have uniformly bounded derived
+length. For this variant take U to be that
+invariant orbit subgroup and use its derived
+series in place of the radical's. The cover
+still projects on U/U′, and the same Q works.
