@@ -6828,3 +6828,57 @@ This formulation includes operators that first become
 fixed after passage to 2^j A. It still leaves the problem
 of deriving a bound on all of H_j from the behavior of
 these centralizers and bounded-order kernels.
+
+### A torsion-free reduction for the congruence action bound
+
+Consider any sequence H_n of finite quartic splitting
+congruence images of the kind above. Let H* be their
+direct product and B the subgroup of tuples whose
+coordinate orders are bounded by a single power of two
+depending on the tuple. This is a characteristic
+subgroup: its elements are precisely the torsion elements
+in H*, and the subgroup property follows from the
+coordinate groups Ω_i(H_n). The full splitting action
+descends to H*/B. The quotient is torsion-free, since
+if a power of a tuple has bounded coordinate orders,
+so does the tuple itself. In particular its induced
+quartic automorphism has no nonidentity fixed point:
+a fixed point would satisfy x⁴=1 by the norm.
+
+If every such torsion-free quotient is soluble, then the
+finite groups H_n in this class have absolutely bounded
+derived length. Otherwise take a sequence of unbounded
+derived length increasing to infinity. For every fixed
+k and b, sufficiently late groups in this sequence have
+some value of the balanced derived word δ_k of order
+greater than 2^b. Indeed, if all its values belong to
+Ω_b(H_n), then they generate H_n^(k) inside that
+characteristic subgroup, which has class at most ⌈b/2⌉.
+This would bound the derived length of H_n in terms of
+k,b. For a fixed k, choose a tuple of word inputs whose
+coordinate values have unbounded orders. Its δ_k value
+survives in H*/B. Thus H*/B is nonsoluble if the proposed
+finite bound fails. The converse follows by taking
+products and quotients of groups of uniformly bounded
+derived length.
+
+A sufficient structural property of H*/B would be
+residual torsion-free nilpotency. In that case, for any
+nonidentity element, start with a torsion-free nilpotent
+quotient detecting it and intersect the kernels over the
+four automorphism translates. The resulting equivariant
+quotient is still torsion-free nilpotent, since it is a
+subgroup of a finite product of those quotients. The
+norm again makes the induced automorphism fixed-point-free.
+If its order is four, Kovács's theorem gives a central
+second derived subgroup, and hence derived length at
+most three. If its order divides two, the norm and
+torsion-freeness force inversion, giving an abelian
+quotient. Residual detection would therefore give
+derived length at most three in H*/B itself.
+[Kovács, Groups with regular automorphisms of order four](https://archives.maths.anu.edu.au/people/Kovacs/K004.pdf)
+
+The missing step is residual torsion-free nilpotency or
+another reason for solubility of this torsion-free quotient.
+Coordinate nilpotency alone does not establish that
+residual property after killing all bounded-order tuples.

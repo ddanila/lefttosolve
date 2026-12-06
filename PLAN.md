@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, look for a structural bound on a quartic congruence image using its restriction kernels and squared-action centralizers. The kernel on 2^i A has nilpotency class at most the ceiling of i/2, and the centralizer of the squared action at every layer has abelian image at the next layer.
+- Offline action: For MO 428515, test whether the torsion-free quotient of a product of quartic congruence images is residually torsion-free nilpotent, or soluble by another argument. Solubility of all such quotients is equivalent to an absolute finite derived-length bound here, using the bounded class of the restriction kernels.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
