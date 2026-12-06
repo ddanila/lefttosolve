@@ -23234,3 +23234,10 @@ Use these linear relations on the formal basis
 values of \(q\) and the exterior coordinates of
 \(b\), together with square-subgroup invariance
 and conjugation by the three generators.
+
+After the square-subgroup wedge reduction, these
+quadratic constraints give a row space of rank
+89, including the basis values of \(q\). Adding
+the internal wedges raises the rank to 91.
+The exponent-four constraints alone therefore
+give an independent upper bound of two.
