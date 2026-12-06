@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether exact cubic nilpotence bounds the mean rank of iterated commutators of shifted squares with the normal 2-group. Such a bound would give descent and already handles the dispersed UT3 example.
+- Offline action: For MO 428515, test the second and higher square commutators under the exact cover. A constrained UT4 group rules out a bound for the mean first commutator rank at every fixed density, while its second square commutators vanish.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

@@ -20568,3 +20568,45 @@ action of \(H\). In the dispersed \(\mathrm{UT}_3\)
 example the rank hypothesis holds with \(b=0,d=1\)
 because its squares are central. The quartic condition
 alone has yet to yield this commutator rank bound.
+
+### One exact shift does not bound first square commutators
+
+In \(\mathrm{UT}_4(\mathbb F_2)\), write \(a,b,c\) for the
+entries on the first superdiagonal. Take the subgroup \(K\)
+defined by \(c=a+b\). It is a subgroup because the three
+entries add under multiplication. For an element \(t=I+D\)
+the only possible nonzero entry of \(D^3\) is \(abc\),
+which is zero under this relation over \(\mathbb F_2\).
+Thus the natural module has an exact one-shift cover.
+
+The entries of \(t^2-I\) in positions \(13,24\) are
+\(ab,bc\). For \(h\) with first superdiagonal
+\((a',b',c')\), the commutator \([t^2,h]\) has only
+an optional \(14\) entry above the diagonal, namely
+\(ab c'+bc a'\). For either of the two first
+superdiagonals giving \(b=1\), this is a nonzero
+linear functional of \((a',b')\). Hence for half
+of \(K\)'s elements \(t\), a uniform \(h\) gives
+commutator displacement of rank one with probability
+one half. For the other half it is always zero.
+
+Take \(K^m\) on the direct sum of \(m\) natural modules.
+This still has an exact one-shift cover. A uniform
+\(t\) has a binomial \((m,1/2)\) number of coordinates
+with \(b=1\). The proportion having fewer than \(m/4\)
+such coordinates is at most \(4/m\) by Chebyshev's
+inequality. In any subset of fixed density \(\delta>0\),
+at least \(1-4/(\delta m)\) of the elements therefore
+have at least \(m/4\) such coordinates. For each of
+those elements the mean commutator displacement rank
+over uniform \(h\) is at least \(m/8\), since ranks
+add on the direct sum. This proves an unbounded mean
+first square-commutator rank for every fixed density.
+Changing the shift inside \(K^m\) just translates
+the dense subset.
+
+The \(14\) subgroup is central, so second square
+commutators vanish in this family. The construction
+therefore rules out obtaining the descent criterion
+with \(d=1\) from exact cubic nilpotence alone and
+leaves the iterated condition with \(d\ge2\) open.
