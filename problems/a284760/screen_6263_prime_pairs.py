@@ -15,6 +15,7 @@ CHECKED_SLOT_GRIDS = {
     9803: (231258949, 341644353, 4341, 4, 'PrimeBatch9800'),
     10211: (264397453, 423970931, 5190, 5, 'PrimeBatch10200'),
     10427: (320022799, 500485573, 5973, 6, 'PrimeBatch10400'),
+    10831: (413182573, 592076615, 6751, 7, 'PrimeBatch10800'),
 }
 
 
@@ -222,7 +223,8 @@ def main():
         grid = CHECKED_SLOT_GRIDS.get(floor, (0, 0))
         first, last = (154862549, 206179581) if floor == 9403 else grid[:2]
         if not first <= args.lean_interval < limit <= last:
-            parser.error('--lean-interval requires bounds in a checked grid at floor 9403, 9601, 9803, 10211 or 10427')
+            floors = ', '.join(map(str, (9403, *CHECKED_SLOT_GRIDS)))
+            parser.error(f'--lean-interval requires bounds in a checked grid at one of these floors: {floors}')
     divisors, pairs = scan(floor, limit)
     if args.witnesses:
         print(divisors)
