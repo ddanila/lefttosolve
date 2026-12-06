@@ -13079,3 +13079,39 @@ The previous bound already placed s⁸ in D,
 where conjugation by y is inversion. We obtain
 (s⁸)²=1 and thus the global identity (xj)^16=1
 throughout the coset.
+
+### The eighth-power obstruction lies in the central squared displacement
+
+In the inner-square case at density above 3/4,
+the quotient Q=P/D has class at most two and
+its projected fourth-power fibre is already
+full by the class-two gap. Thus (xj)^4 belongs
+to D for every x∈P. As D has exponent at most
+four, this also gives a shorter proof of the
+global sixteenth-power identity.
+
+Put p=xθ(x), so s²=pj² for s=xj. The same
+quotient result gives p²∈D. Write p^y here
+for y p y⁻¹, so s⁴=p p^y. Since p^y differs
+from p by an element of D⊆P′, the commutator
+of p and p^y lies in the central group
+[D,P]. Also (p^y)²=(p²)⁻¹, because y inverts
+D. Consequently the eighth-power defect is
+exactly
+
+    s⁸ = [p^y,p]
+
+with commutator xyx⁻¹y⁻¹. In particular it lies
+in [D,P] rather than merely in D.
+
+The four-term conjugation norm on D in the
+previous argument is (1+φ)(1+φ²). The image
+of 1+φ² is in [D,P], where φ is just θ because
+this group is central in P. The central factor
+c from θ(y)=yc still cancels after four terms.
+It follows that the defect also lies in
+(1+θ)[D,P]. Hence if the coefficient fixes
+[D,P] pointwise, that image is zero because
+[D,P] has exponent at most two. Under this
+additional condition, the full coset already
+satisfies (xj)^8=1 at density above 3/4.
