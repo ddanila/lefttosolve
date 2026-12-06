@@ -371,5 +371,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 346482, read the dilation proof and the dimension-two bridge. Identify which step uses dimension two and write the corresponding higher-dimensional lemma before attempting a Lean port.
+- Offline action: For MO 346482, audit the geometric step behind square approximation. The line proof splits a normalized increasing map by gluing it to the identity across zero. In higher dimensions, outline how to approximate each square on a prescribed compact set by a product of homeomorphisms fixing nonempty open sets. Identify what extension theorem the construction needs. The square-commutator bridge is dimension-independent.
 - Offline inputs: `problems/mo-346482/SquareBridge.lean`, `problems/mo-346482/Dilation.lean`
