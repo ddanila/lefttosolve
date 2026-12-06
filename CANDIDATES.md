@@ -13973,7 +13973,7 @@ also works in this case. When \(L=V\), only the quotient
 interval contributes.
 
 For \(L=0\), the total fiber over a \(J\) missing the
-character is the number \(s_r\(d\)\) of all subspaces of
+character is the number \(s_r(d)\) of all subspaces of
 \(V\). Over a \(J\) detecting it, the only intersections
 are \(0,V\), with respectively \(r^d,1\) relative
 complements by averaging. This gives an inclusion-monotone
