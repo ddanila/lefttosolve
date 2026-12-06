@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the topology generated only by translates of the cube-one set has finitely many irreducible components under the finite translate-cover hypothesis. That suffices without full equational Noetherianity.
+- Offline action: For MO 428515, test the cube-one coset argument when the connected component is type-definable of possibly infinite index. Determine whether compactness lifts a largely splitting identity to a definable finite-index subgroup.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

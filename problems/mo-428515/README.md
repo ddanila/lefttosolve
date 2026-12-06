@@ -1851,3 +1851,46 @@ chain condition. The proof does not establish that
 an arbitrary locally finite group with a cube-one
 translate cover has this finiteness property.
 [Equational Noetherianity and group Zariski topology](https://web.stevens.edu/algebraic/alexeim/Publications/All_files_temp/algeom3_final_89.pdf).
+
+## Cube-one cosets in stable groups with a finite-index connected component
+
+Let G be a stable group with a definable connected
+component U of finite index, as holds in particular for
+groups of finite Morley rank. Suppose T = {x : x³ = 1}
+has finitely many right translates covering G.
+A definable subset is generic in a stable group if
+finitely many right translates cover, and a connected
+stable group has a unique generic type. In particular
+finite intersections of translates of a generic
+definable subset of U are nonempty.
+[Stable generic types and connected components](https://people.dm.unipi.it/berardu/Didattica/2009-10TM/Pillay-stable-groups.pdf).
+
+Restrict the finite translate cover to U. The generic
+type of U belongs to one of the translated sets, so
+T has a generic intersection with some coset aU,
+after identifying that coset with U by translation.
+Choose g of order dividing three in that intersection.
+Changing the representative from a to g preserves
+genericity. The automorphism induced by conjugation
+by g on U has order dividing three, and
+(yg)³ = 1 is its splitting equation
+y α(y) α²(y) = 1. Its solution set is generic in U
+and hence thick there. The largely splitting theorem
+of Makarenko and Khukhro makes the splitting equation
+hold on all of U. Thus Ug is wholly cube-one.
+Substitution of x^[G:U] into that coset gives a
+global positive identity. This uses stability of the
+group and the finite-index connected component,
+not local finiteness.
+[Makarenko–Khukhro, Theorem 1](https://www.mathnet.ru/eng/al31).
+
+For arbitrary groups one still gets a complementary
+constraint from the same theorem with the identity
+automorphism. Unless G has exponent dividing three,
+T is not thick. Finitely many translates of its
+complement cover G, by taking
+complements of a finite collection of translates of
+T with empty intersection. Thus both T and its
+complement are syndetic in any non-exponent-three
+shifted cube example. A general route from these
+two properties to a cube-one coset is still lacking.
