@@ -18058,3 +18058,37 @@ the obstruction is in the choice of the normal subgroup
 through which to descend. The derived-term criterion for
 \(T(F)\) can still handle both this family and the wreath
 and Burnside product.
+
+### The derived depth needed for the passing-square subgroup grows with the cover size
+
+For a finite involution-generated group \(G\), write
+\(W(G)=(G\times G)\rtimes\langle t\rangle\) with the coordinates
+swapped by \(t\). This group is again involution-generated. The
+first coordinate projection maps \(W(G)'\), which lies in the
+base, onto \(G\). Indeed the commutators with \(t\) include
+\((g,g^{-1})\) for each \(g\in G\). As surjections preserve
+derived subgroups, \(W(G)^{(d+1)}\) projects onto \(G^{(d)}\).
+
+If \(G\) has a shifted-square cover with \(r\) shifts \(b\),
+then \(W(G)\) has a shifted-square cover with \(2r^2\) shifts.
+Use the \(r^2\) coordinatewise shifts for the base and prepend
+\(t\) to each for the other coset. It also has a shifted-quartic
+cover with only \(2r\) shifts: for \(x=(g,h)t\) use the shift
+\((b,1)\). The resulting element is \((g,hb)t\), whose fourth
+power is one if \((ghb)^2=1\), because \(ghb\) and \(hbg\)
+are conjugate. For \(x\) in the base use \(t(b,1)\).
+Finally \(T(W(G))\) contains the diagonal copy of \(G\), by
+squaring \((u,1)t\) for each involution \(u\in G\).
+
+Start with \(G_0=D_n\) and set \(G_{k+1}=W(G_k)\). The
+square cover sizes satisfy \(r_0=2\) and \(r_{k+1}=2r_k^2\),
+so \(r_k=2^{2^{k+1}-1}\). The subgroup \(G_k^{(k+1)}\)
+has a quotient isomorphic to \(D_n'\), by composing the
+coordinate projections, and therefore has exponent at least
+\(2^{n-1}\). In \(W(G_k)\), which admits a quartic cover
+with \(2^{2^{k+1}}\) shifts, \(T(W(G_k))^{(k+1)}\) contains
+the diagonal copy of \(G_k^{(k+1)}\).
+For each \(k\) this exponent grows without bound as \(n\)
+increases. Thus any derived-depth bound in the criterion
+must depend on the number of shifts, even if the allowed
+exponent is itself permitted to depend on that number.
