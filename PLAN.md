@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, look for a descent that uses commutator relations beyond the almost-free class-two case. The common-shift argument now gives a quadratic lower bound on the kernel of the reduced commutator pairing at large exponent. The general characteristic-two cubic cover remains open when no suitable tensor or commutator section is available.
+- Offline action: For MO 428515, extend the congruence-kernel method to the mixed-exponent abelian power subgroups of general powerful normal 2-sections. Finite uniform sections and bounded numbers of power-rank plateaus now descend at arbitrary cover density, without action lifts.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
