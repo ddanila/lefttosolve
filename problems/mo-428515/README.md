@@ -22913,3 +22913,25 @@ So its derived subgroup has class at least
 three and the new obstruction does not rule
 out using it as a base. The surviving movement
 can guide the search for a smaller subquotient.
+
+The larger example can be reduced from translation
+dimension \(29\) to \(21\) while retaining the
+class-three derived subgroup. In the 82-dimensional
+bimodule use the functional of binary mask
+\(\mathtt{0x800000040000}\) in the preceding
+nonpivot coordinate order. Quotient by the joint
+kernel of its left and right translates. The
+dual span has dimension \(33\), and the dimensions
+of the images of \(T,T_1,T_2,[T_2,G_0']\) are
+\(21,20,8,1\). The resulting split cubic base
+has order \(2^{34}\). The unique nontrivial
+element of \(G_0''\) centralizes \(T_1\) by the
+same binary action test, so the one-dimensional
+\([T_2,G_0']\) is the entire commutator of the
+second and first derived subgroups of the split
+base. This line is fixed, making the derived
+subgroup class exactly three. The second derived
+subgroup itself is elementary abelian of rank
+nine. This candidate meets the class obstruction,
+although its order makes a full enumeration
+unattractive.
