@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, seek a smaller cubic module of derived length three to test for a further split extension. The maximal restricted block on the universal UT4 module raises the derived length from two to three.
+- Offline action: For MO 428515, test asymmetric or universal diagonal modules for a cubic split extension of derived length four. The order-8192 group now has a faithful 13-dimensional module, but using it on both diagonals leaves derived length three.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
