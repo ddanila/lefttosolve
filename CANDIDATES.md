@@ -6366,3 +6366,53 @@ or more primes each meet the criterion.
 The criterion only requires a cover by such normalizers, so a
 subfamily covering the same overgroups also
 suffices.
+
+### Self-normalizing intersections give a product comparison
+
+In a smallest counterexample to the weighted
+squarefree comparison, let \(N<G\) be a proper
+nonabelian minimal normal subgroup, and put
+\(L=H\cap N\). Suppose every proper subgroup
+\(D=K\cap N\) arising from \(K\ge H\) satisfies
+\(N_N(D)=D\). Then the map
+\[
+  K\longmapsto (D,KN/N)
+\]
+is injective. For \(D=N\) the quotient
+already determines \(K\). For proper \(D\),
+the subgroup \(K\) lies in \(N_G(D)\) and
+the restriction of \(G\to G/N\) to \(N_G(D)\)
+has kernel \(D\). As \(K\) contains the kernel,
+it is the full inverse image of \(KN/N\)
+under this restriction.
+
+All globally marked primes are prime to
+\([N:L]\), since \(N\) is perfect. For
+\(K\ge H\) its marked weight thus depends
+only on the relative index of \(KN/N\)
+over \(HN/N\), by the identity
+\[
+  [K:H]=[K\cap N:L]\,[KN:HN].
+\]
+The injection bounds the weighted sum by
+\(|[L,N]|\) times the weighted sum of the
+quotient interval. Induction on the two
+smaller groups supplies an unweighted
+comparison for \([L,N]\) and a weighted
+one for the quotient interval. Their
+direct product has order \([G:H]\),
+retains every globally marked character,
+and its product subgroups already contribute
+at least the required product of weights.
+Thus such an \(N\) cannot occur.
+
+There is a separate shortcut if a proper
+nonabelian minimal normal \(N\) is transitive
+on \(G/H\). Then \(G=NH\), every marked
+character vanishes, and \(K=(K\cap N)H\)
+for every \(K\ge H\). Intersecting with \(N\)
+injects the interval into \([L,N]\) with
+the same index \([N:L]=[G:H]\).
+Consequently a proper transitive \(N\) is
+also excluded by induction, independently
+of its normalizers.
