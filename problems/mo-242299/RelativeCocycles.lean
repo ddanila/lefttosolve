@@ -647,6 +647,15 @@ private theorem scalarUnit_injective (F : Type*) [Field F] : Function.Injective 
   ext x
   simp only [scalar_apply_eq_mul e x, scalar_apply_eq_mul f x, h]
 
+/-- The order of a prime-field scalar image divides the field's unit order. -/
+theorem prime_scalar_image_dvd_units {G : Type*} [Group G]
+    {p : ℕ} [Fact p.Prime] (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p) :
+    Nat.card ρ.range ∣ p - 1 := by
+  have hd := Subgroup.card_dvd_of_injective ((scalarUnit (ZMod p)).comp ρ.range.subtype)
+    ((scalarUnit_injective (ZMod p)).comp Subtype.coe_injective)
+  rwa [Nat.card_eq_fintype_card (α := (ZMod p)ˣ), ZMod.card_units_eq_totient,
+    Nat.totient_prime Fact.out] at hd
+
 /-- A scalar action trivial on the bottom detects an overgroup through
 the shared prime divisors of its image order and the relative index. -/
 theorem scalar_image_detects_relIndex {G F : Type*} [Group G] [Finite G] [Field F] [Finite F]
@@ -932,6 +941,13 @@ def linearizeZModAction {G : Type*} [Group G] (p : ℕ)
     ext x
     change (φ (g * h)) (Multiplicative.ofAdd x) = (φ g) ((φ h) (Multiplicative.ofAdd x))
     rw [map_mul, MulAut.mul_apply]
+
+theorem linearizeZModAction_apply_eq_one {G : Type*} [Group G] (p : ℕ)
+    (φ : G →* MulAut (Multiplicative (ZMod p))) {g : G} (hg : φ g = 1) :
+    linearizeZModAction p φ g = 1 := by
+  change linearizeZModAutomorphism p (φ g) = 1
+  rw [hg]
+  rfl
 
 private theorem linearActionMulAut_linearizeZModAction {G : Type*} [Group G] (p : ℕ) [Fact p.Prime]
     (φ : G →* MulAut (Multiplicative (ZMod p))) :
@@ -2816,6 +2832,22 @@ theorem scalarPrimePartRankWeight_mono_dvd {p d : ℕ} (hp : p.Prime) {w : ℕ �
   · obtain ⟨s, hs, hd, hm⟩ := ha
     rw [if_pos ⟨s, hs, hd, hm⟩, if_pos ⟨s, hs, hd, hm.trans hmn⟩]
   · rw [if_neg ha]
+    split <;> first | exact hp.pos | exact le_rfl
+
+/-- Increasing the image order under divisibility can only enlarge the
+rank-only repeated-prime weight. -/
+theorem scalarPrimePartRankWeight_mono_image {p d D : ℕ} (hp : p.Prime)
+    (hd : d ∣ D) (w : ℕ → ℕ) (r : ℕ) :
+    scalarPrimePartRankWeight p d w r ≤ scalarPrimePartRankWeight p D w r := by
+  classical
+  unfold scalarPrimePartRankWeight
+  apply Nat.add_le_add_left
+  apply Nat.mul_le_mul_right
+  apply Nat.mul_le_mul_right
+  by_cases h : ∃ s : ℕ, s.Prime ∧ s ∣ d ∧ s ∣ r
+  · obtain ⟨s, hs, hsD, hsr⟩ := h
+    rw [if_pos ⟨s, hs, hsD, hsr⟩, if_pos ⟨s, hs, hsD.trans hd, hsr⟩]
+  · rw [if_neg h]
     split <;> first | exact hp.pos | exact le_rfl
 
 open Classical in
