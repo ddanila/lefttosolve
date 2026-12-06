@@ -14793,7 +14793,7 @@ Subtracting the norm of $J$ from that of $TJ$
 modulo $4A$ shows
 
 $$
-2\sum_{i=1}^{3}\sum_{k=1}^{i} J^{i-k}E_TJ^k(A)
+2\left(\sum_{i=1}^{3}\sum_{k=1}^{i} J^{i-k}E_TJ^k\right)(A)
 \subseteq 4A.
 $$
 
