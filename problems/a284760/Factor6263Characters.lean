@@ -133,4 +133,64 @@ theorem cofactor_fifth_power_complement_of_quartic_zero_6263 (c m : ℕ)
     exact cofactor_complement_euler_test_of_quartic_zero_6263 c m 5 101 5
       (by decide) (by decide) (by decide) (by decide) hn ho hd
 
+/-- A nontrivial character of the cofactor must be carried by a
+prime-power factor whose multiplicity does not absorb the character. -/
+theorem cofactor_has_nontrivial_character_factor (m p d : ℕ) [Fact p.Prime]
+    (hp : p ∣ 6262) (hdp : d ∣ p - 1)
+    (htarget : (3289 : ZMod p) ^ ((p - 1) / d) ≠ 1)
+    (hn : 7 ≤ 6263 * m) (ho : Odd (6263 * m))
+    (hz : (6263 * m) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * m), i ^ (6263 * m - 2)) :
+    ∃ q ∈ m.primeFactors, ¬ d ∣ m.factorization q ∧
+      (q : ZMod p) ^ (m.factorization q * ((p - 1) / d)) ≠ 1 := by
+  let e := (p - 1) / d
+  have hm0 : m ≠ 0 := by omega
+  have hc := cofactor_class_6263 m hn ho hz
+  have hcast : (m : ZMod p) = (3289 : ZMod p) :=
+    (ZMod.natCast_eq_natCast_iff _ _ p).mpr (hc.of_dvd hp)
+  have hcop : m.Coprime 6262 := hc.gcd_eq.trans (by decide)
+  have hnonone : (m : ZMod p) ^ e ≠ 1 := by rwa [hcast]
+  have hfactor : ∃ q ∈ m.primeFactors, (q : ZMod p) ^ (m.factorization q * e) ≠ 1 := by
+    by_contra! h
+    apply hnonone
+    have hprod : (m : ZMod p) = ∏ q ∈ m.primeFactors, (q : ZMod p) ^ m.factorization q := by
+      simpa only [Nat.cast_prod, Nat.cast_pow] using
+        congrArg (fun x : ℕ => (x : ZMod p)) (Nat.prod_primeFactors_pow_factorization hm0)
+    rw [hprod, ← Finset.prod_pow]
+    simp only [← pow_mul]
+    exact Finset.prod_eq_one h
+  obtain ⟨q, hq, hchar⟩ := hfactor
+  refine ⟨q, hq, ?_, hchar⟩
+  rintro ⟨a, ha⟩
+  have hq0 : (q : ZMod p) ≠ 0 := by
+    intro hzero
+    have hpdq := (ZMod.natCast_eq_zero_iff _ _).mp hzero
+    have hpdm := hpdq.trans (Nat.mem_primeFactors.mp hq).2.1
+    have hg := Nat.dvd_gcd hpdm hp
+    rw [hcop.gcd_eq_one] at hg
+    exact (Fact.out : p.Prime).not_dvd_one hg
+  have he : d * e = p - 1 := Nat.mul_div_cancel' hdp
+  apply hchar
+  rw [ha, mul_comm d a, mul_assoc, he, mul_comm a, pow_mul,
+    ZMod.pow_card_sub_one_eq_one hq0, one_pow]
+
+/-- At least one prime-power factor carries each of the order-three,
+order-five and order-four components of the surviving cofactor class. -/
+theorem cofactor_has_order_component_factors (m : ℕ)
+    (hn : 7 ≤ 6263 * m) (ho : Odd (6263 * m))
+    (hz : (6263 * m) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * m), i ^ (6263 * m - 2)) :
+    (∃ q ∈ m.primeFactors, ¬ 3 ∣ m.factorization q ∧
+      (q : ZMod 31) ^ (m.factorization q * 10) ≠ 1) ∧
+    (∃ q ∈ m.primeFactors, ¬ 5 ∣ m.factorization q ∧
+      (q : ZMod 31) ^ (m.factorization q * 6) ≠ 1) ∧
+    (∃ q ∈ m.primeFactors, ¬ 2 ∣ m.factorization q ∧
+      (q : ZMod 101) ^ (m.factorization q * 50) ≠ 1) := by
+  let : Fact (Nat.Prime 31) := ⟨by decide⟩
+  let : Fact (Nat.Prime 101) := ⟨by decide⟩
+  exact ⟨cofactor_has_nontrivial_character_factor m 31 3 (by decide) (by decide)
+      (by decide +kernel) hn ho hz,
+    cofactor_has_nontrivial_character_factor m 31 5 (by decide) (by decide)
+      (by decide +kernel) hn ho hz,
+    cofactor_has_nontrivial_character_factor m 101 2 (by decide) (by decide)
+      (by decide +kernel) hn ho hz⟩
+
 end OMA.A284760

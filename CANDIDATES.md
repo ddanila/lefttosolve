@@ -1065,6 +1065,12 @@ then for p = 31 or 101 and d dividing both a and p−1,
 the residues of c and 3289 have the same ((p−1)/d)-th power modulo p.
 For a fifth-power block, Lean counts exactly 120 possible classes of
 the complementary factor c modulo 6262.
+For an arbitrary cofactor, Lean also verifies that each nontrivial
+power character of the survivor class must be carried by a
+prime-power factor. At 31 the tenth- and sixth-power tests require
+factors whose multiplicities are respectively indivisible by 3
+and 5. At 101 the fiftieth-power test requires a factor with odd
+multiplicity. These statements hold without a size bound.
 
 [Factor6263Triples.lean](problems/a284760/Factor6263Triples.lean)
 gives an exact screen for 6263·q·r with distinct primes 6263 < q < r.
