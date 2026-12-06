@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 221181, audit the square-grid rigidity argument in CANDIDATES.md. Check what happens when the target is a strictly convex direct sum of finite-dimensional blocks, and whether a linear grid isometry would force a single block to attain all its difference norms.
+- Offline action: For MO 221181, examine the Nakano proof in CANDIDATES.md when the coordinate exponents converge to 2 through distinct values. Split the directional moments into the span of their quadratic terms and the complementary directions, and test whether the first exponent derivative supplies enough independent directions with positive weights.
 - Offline inputs: `CANDIDATES.md`
