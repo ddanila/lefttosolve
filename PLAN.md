@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 337981 R2, test the Pell congruences in CANDIDATES.md for odd semiprime integer variances. Determine which congruence classes of k and V can still occur after imposing that both reconstructed roots are odd primes and that k is in the recorded cube-root range.
+- Offline action: For MO 245688, compare the square residues of d²-a², d²-b², d²-(a+b)² and d²-(a-b)² for odd d. Audit whether lifting the existing mod-4 argument to higher powers of 2 rules out any parity case beyond the known obstruction.
 - Offline inputs: `CANDIDATES.md`
