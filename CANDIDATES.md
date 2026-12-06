@@ -2057,6 +2057,9 @@ to 3,205,224,910,763. Generate it with
 The [interval through 514,119,751](problems/a284760/Factor6263PairCertificates514119751.lean)
 adds six certificates and raises the full-input cutoff to
 3,219,932,000,513.
+The [interval through 514,720,903](problems/a284760/Factor6263PairCertificates514720903.lean)
+adds three certificates and raises the full-input cutoff to
+3,223,697,015,489.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
@@ -2123,6 +2126,11 @@ indices 70 and 76 to cube tests at 688531 and 58231, respectively.
 The residue at 58231 is 157504952818450 and has been checked in Lean.
 The direct residue at 688531 is 86347061050340618 and its Lean
 replay is in progress.
+For indices 88 and 94, the large candidate primes 2682679 and 2459153
+would each allow only two cofactors below the same cutoff. Lean
+checks that all four cofactors have forbidden small prime divisors.
+This eliminates both local cases without evaluating their cube sums.
+[Cofactor certificate](problems/a284760/BernoulliIndexCofactor.lean)
 
 A divisor q ≥ 7 of an odd quartic zero also restricts the index
 at every prime divisor p with p−1 = 2bq. Lean proves that p must
