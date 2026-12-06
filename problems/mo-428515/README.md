@@ -22807,3 +22807,64 @@ a noncentral final term for this approach.
 A cubic group action whose displacement algebra
 does not satisfy the full cube identity remains
 a possible way to reach that case.
+
+### A cubic group of order \(2^{17}\) with noncentral second derived subgroup
+
+In the previously computed 82-dimensional universal
+bimodule \(Q\), write \(a,b,c\) for the three generators
+of the order-8192 base in their construction order:
+the two diagonal generators and then the translation.
+Restrict to \(K=\langle b,ca\rangle\). Its order is
+\(256\), its derived subgroup has order \(16\), and
+\(K''=1\). The conjugation span \(T_K\) of the universal
+map \(q\) under \(K\) has dimension \(15\), and the
+dimensions of \(T_K,[T_K,K],[[T_K,K],K']\) are
+\(15,14,5\). Commuting the last space with \(K\)
+gives a nonzero space of dimension one. In particular
+this split cubic group has a noncentral second
+derived subgroup.
+
+There is a smaller faithful realization of the example.
+In \(Q\), use the quotient coordinates indexed by
+nonpivot tensor coordinates in increasing order.
+The tensor coordinates are ordered by the first
+basis factor and then the second, each in increasing
+nonpivot order. Both binary eliminations use the
+highest occupied bit as pivot. Let \(\lambda\)
+be the sum of coordinate functionals \(54,58\),
+counting from zero. Quotient \(Q\) by the joint
+kernel of every left and right \(R\)-translate of
+\(\lambda\). This is a bimodule quotient. The
+span of those functionals has dimension \(18\).
+The respective dimensions of the images of
+\(T_K,[T_K,K],[[T_K,K],K']\) and its commutator
+with \(K\) are \(9,8,3,1\).
+
+For a block realization, on the lower diagonal
+use the span \(R_K\subseteq R\) of the elements
+of \(K\), acting by left multiplication. It has
+dimension \(16\) and the action is faithful
+because it contains the unit. On the upper
+diagonal use the submodule of the above
+bimodule quotient spanned by the images of
+\(K T_K R_K\). It has dimension \(17\).
+The nine-dimensional translation module
+embeds into the allowed maps between these
+diagonals by \(t\mapsto(w\mapsto tw)\), since
+evaluation at the lower unit recovers \(t\).
+Thus the resulting cubic group has order
+\(256\cdot2^9=2^{17}\) on a faithful module
+of dimension \(33\). Its second derived
+subgroup has rank three and is noncentral;
+its third derived subgroup is trivial because
+the base is metabelian and the translation
+term in the second derived subgroup is abelian.
+
+All dimensions here use the same generator
+closure in binary row spaces as the universal
+split test. The additional quotient uses the
+closure of \(\lambda\) under the duals of
+left and right multiplication by the original
+three generators. This is a new candidate
+base for the nonsplit affine test, now with
+both noncyclic and noncentral final term.
