@@ -304,4 +304,102 @@ theorem quartic_zero_short_index_ge_40_below_305065927_mul_pred (n p : ℕ)
     (lt_min (by omega) (by omega)) hz
   exact (not_le_of_gt hbound) ((Nat.mul_le_mul hlarge (by omega : 305065926 ≤ p - 1)).trans hnmin)
 
+set_option maxRecDepth 8192 in
+private theorem prime_137616929 : Nat.Prime 137616929 := by
+  apply prime_of_binary_lucas 137616929 3 [2, 2, 2, 2, 2, 67, 64187] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_19358878241 : Nat.Prime 19358878241 := by
+  apply prime_of_binary_lucas 19358878241 3 [2, 2, 2, 2, 2, 5, 13, 9307153] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_1897170067619 : Nat.Prime 1897170067619 := by
+  apply prime_of_binary_lucas 1897170067619 2 [2, 7, 7, 19358878241] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl <;> first | exact prime_19358878241 | norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_2947939 : Nat.Prime 2947939 := by
+  apply prime_of_binary_lucas 2947939 2 [2, 3, 7, 7, 37, 271] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_1798482437 : Nat.Prime 1798482437 := by
+  apply prime_of_binary_lucas 1798482437 2 [2, 2, 3371, 133379] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl <;> norm_num
+  · decide +kernel
+  · decide +kernel
+
+private theorem quartic_zero_prime_ge_2947939_at_indices_40_44 (n p : ℕ) [Fact p.Prime]
+    (hn : 7 ≤ n) (ho : Odd n) (hp5 : 5 ≤ p) (hpn : p ∣ n)
+    (hk : (n - 3) % (p - 1) = 40 ∨ (n - 3) % (p - 1) = 44)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) : 2947939 ≤ p := by
+  have hp : p.Prime := Fact.out
+  obtain ⟨_, _, _, hb⟩ := quartic_zero_bernoulli_index n p hn ho hp5 hpn hz
+  have small (s : ℕ) (hs : 0 < s) (hbound : s < 10427) (h6263 : ¬ 6263 ∣ s)
+      (hd : p ∣ s) : False := by
+    have hlt := (Nat.le_of_dvd hs hd).trans_lt hbound
+    exact h6263 ((eq_6263_of_prime_dvd_lt_10427_of_quartic_zero n p hn ho hp hlt hpn hz) ▸ hd)
+  rcases hk with hk | hk
+  · rw [hk, ← bernoulliTableValue_eq] at hb
+    have ha := Int.natCast_dvd.mp hb
+    rw [show (bernoulliTableValue 40).num.natAbs = 137616929 * 1897170067619 by decide +kernel] at ha
+    rcases hp.dvd_mul.mp ha with h | h
+    · rw [(Nat.prime_dvd_prime_iff_eq hp prime_137616929).mp h]
+      decide
+    · rw [(Nat.prime_dvd_prime_iff_eq hp prime_1897170067619).mp h]
+      decide
+  · rw [hk, ← bernoulliTableValue_eq] at hb
+    have ha := Int.natCast_dvd.mp hb
+    rw [show (bernoulliTableValue 44).num.natAbs = 649 * 8089 * (2947939 * 1798482437) by
+      decide +kernel] at ha
+    rcases hp.dvd_mul.mp ha with h | h
+    · exact (hp.dvd_mul.mp h).elim
+        (fun h => (small 649 (by decide) (by decide) (by decide) h).elim)
+        (fun h => (small 8089 (by decide) (by decide) (by decide) h).elim)
+    · rcases hp.dvd_mul.mp h with h | h
+      · rw [(Nat.prime_dvd_prime_iff_eq hp prime_2947939).mp h]
+      · rw [(Nat.prime_dvd_prime_iff_eq hp prime_1798482437).mp h]
+        decide
+
+/-- The two remaining indices below 46 force p to be large enough
+that its cofactor cannot fit below the stated input cutoff. -/
+theorem quartic_zero_short_index_ge_46_below_2947939_mul_pred (n p : ℕ)
+    [Fact p.Prime] (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime)
+    (hp5 : 5 ≤ p) (hpn : p ∣ n) (hbound : n < 2947939 * 2947938)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    46 ≤ (n - 3) % (p - 1) := by
+  have hp : p.Prime := Fact.out
+  have hidx := quartic_zero_short_index_ge_40_below_305065927_mul_pred n p hn ho hcomp hp5 hpn
+    (by omega) hz
+  obtain ⟨_, _, he, _⟩ := quartic_zero_bernoulli_index n p hn ho hp5 hpn hz
+  have h42 := (quartic_zero_short_index_ne_36_and_42 n p hn ho hp5 hpn hz).2
+  by_contra! h
+  have hk : (n - 3) % (p - 1) = 40 ∨ (n - 3) % (p - 1) = 44 := by
+    rw [Nat.even_iff] at he
+    omega
+  have hlarge := quartic_zero_prime_ge_2947939_at_indices_40_44 n p hn ho hp5 hpn hk hz
+  have hnmin := quartic_zero_ge_prime_mul_pred_of_short_index_lt n p hn ho hcomp hp hpn
+    (lt_min (by omega) (by omega)) hz
+  exact (not_le_of_gt hbound) ((Nat.mul_le_mul hlarge (by omega : 2947938 ≤ p - 1)).trans hnmin)
+
 end OMA.A284760

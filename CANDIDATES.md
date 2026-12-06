@@ -711,18 +711,18 @@ that its surviving cube class is empty.
 checks a packed inverse modulo the product of several candidate primes.
 Reducing that identity modulo each prime recovers the corresponding
 Bernoulli coefficient. One coprimality check rules out numerator
-divisibility at every prime in the group. Thirty generated certificates checked 1,475 prime cofactors
+divisibility at every prime in the group. Thirty-one generated certificates checked 1,539 prime cofactors
 at degree 6260. [Factor6263Batch.lean](problems/a284760/Factor6263Batch.lean)
 checks that these are all remaining primes in the class before
-81,390,503 and advances the formal multiple-of-6263 cutoff to
-6263·81,390,503 = 509,748,720,289. The larger certificates used separate data and
+85,636,139 and advances the formal multiple-of-6263 cutoff to
+6263·85,636,139 = 536,339,138,557. The larger certificates used separate data and
 replay modules, with every source below 512 KiB. The twenty-four-prime
 batch's whole product check exceeded the memory cap. All thirteen
 product windows of up to 512 digits passed separately and combined.
 The three forty-eight-prime batches also split their input checks into
 windows of up to 1024 digits and used divisor witnesses for their
-405-, 342- and 405-index cofactor intervals. The eighteen sixty-four-prime
-batches checked 504-, 557-, 495-, 568-, 530-, 514-, 485-, 577-, 519-, 633-, 591-, 534-, 573-, 575-, 574-, 594-, 554- and 553-index intervals with the same window sizes
+405-, 342- and 405-index cofactor intervals. The nineteen sixty-four-prime
+batches checked 504-, 557-, 495-, 568-, 530-, 514-, 485-, 577-, 519-, 633-, 591-, 534-, 573-, 575-, 574-, 594-, 554-, 553- and 678-index intervals with the same window sizes
 and a verified cached product. Reproduce the certificates with
 `generate_batch_bernoulli_certificate.py 6260 OUTPUT/MODULE.lean PRIME ...`,
 using the prime lists and options in the import comments. When the
@@ -735,7 +735,7 @@ windows up to B², where an odd composite quartic zero divisible
 by 6263 must still have a prime cofactor. Lean replayed the latest
 window with B = 9203, giving a cofactor cutoff of 84,695,209.
 The three-prime product bound raises the applicable cutoff to
-206,179,581. The latest checked window ends at 81,390,503 and uses
+206,179,581. The latest checked window ends at 85,636,139 and uses
 the theorem that takes the prime-cofactor conclusion directly.
 
 
@@ -1684,6 +1684,14 @@ Bernoulli shortlist primes used packed certificates. All seven
 range, factor-count, cofactor and gcd theorem audits used the
 three standard axioms.
 
+[PrimeBatch10600.lean](problems/a284760/PrimeBatch10600.lean)
+extends the screen through 10,600. The next possible prime divisor
+other than 6263 is 10601, and the formal odd composite exclusion
+reaches 10601² = 112,381,201. Ten Bernoulli shortlist primes and the
+failed direct replay at 10559 used packed certificates. All seven
+range, factor-count, cofactor and gcd theorem audits used the
+three standard axioms.
+
 For an input 6263·q·r with q and r prime and both distinct from 6263,
 [Factor6263Triples.lean](problems/a284760/Factor6263Triples.lean)
 raises the verified product floor from 9203² to 91,347,083.
@@ -1918,11 +1926,11 @@ Generate the interval with
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
 this gcd is 1. The exceptional-prime floor gives a further filter
-at every prime p ≤ 130,608,602 for odd quartic zeros. The gcd must
-be 1, 6263, or one prime at least 10427. It divides the even
-predecessor p−1 and is odd, so it is smaller than 6263·10427.
-The extended bound is p ≤ 217,444,658. In that range, the gcd
-may also be 6263 times a prime at least 10427. At any p, the gcd
+at every prime p ≤ 132,788,126 for odd quartic zeros. The gcd must
+be 1, 6263, or one prime at least 10601. It divides the even
+predecessor p−1 and is odd, so it is smaller than 6263·10601.
+The extended bound is p ≤ 224,762,402. In that range, the gcd
+may also be 6263 times a prime at least 10601. At any p, the gcd
 inherits the prime floor and cannot be divisible by 6263².
 The script now checks those factor restrictions directly at every
 tested prime. Earlier numerical runs used scope-limited gcd filters
@@ -1942,6 +1950,9 @@ The cofactor is at least 6263 and congruent to k+3 modulo p−1.
 When k+3 is smaller than both 6263 and p−1, the cofactor must be
 at least p−1. This raises the input bound for the reduced-index
 floor of 40 to 305065927·305065926 = 93,065,219,511,303,402.
+The numerator factors at indices 40 and 44 force p ≥ 2947939.
+Together with the exclusion at index 42, this gives a reduced-index
+floor of 46 below 2947939·2947938 = 8,690,341,399,782.
 
 A divisor q ≥ 7 of an odd quartic zero also restricts the index
 at every prime divisor p with p−1 = 2bq. Lean proves that p must
