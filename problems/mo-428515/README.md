@@ -8180,3 +8180,95 @@ For a certified integer C of valuation s this yields the
 finite bound 5+⌈(s+7)/2⌉. The rational argument proves
 that this fixed search terminates. The integral loss s
 has still to be determined.
+
+### A numerical bound by finite-degree interpolation
+
+A large explicit bound can be obtained without running
+the certificate search. Use the 48 operators g_i above
+on 128A, and put X_i=2(g_i−1)−(g_i−1)². Then X_i³=0 and
+
+    E_i(t)=1+tX_i+t²X_i²/2
+
+has integral operator coefficients, since X_i²=4(g_i−1)².
+For integral t it equals g_i^(2t), including negative t.
+In the next argument the same formulas apply to the four
+θ-conjugates of each X_i.
+
+The depth-four word on triple products uses 3·4⁴=768
+letters, so its value on E_i(t) and E_i(−t) has degree
+at most D=1536. Let Y be any bracket monomial of weight
+r≤D in the 192 conjugate logarithms. A group commutator
+word in the curves E_i(t) has leading displacement
+t^rY and uses at most 4^(r−1) letters. This follows by
+induction, as bracketing words of lengths a and b uses
+2(a+b) letters. Its quartic norm minus one has degree
+at most N=8·4^(D−1) and vanishes at every integer t.
+Newton interpolation at 0 through N implies that N!
+kills every monomial coefficient, over any additive
+coefficient group: each Newton denominator divides N!,
+and the forward differences are integral combinations
+of values. In particular N! kills the sum of the four
+θ-images of Y.
+
+For the rational step take the free associative algebra
+on 192 letters, truncated above degree D. Let θ cycle
+the four copies of each letter. Impose the cubes of the
+letters and the sums of θ-images of all bracket
+monomials of weights at most D. These are homogeneous
+integer relations. In the rational quotient the Lie
+algebra of the letters has zero fixed component and,
+after adjoining i, derived length at most four by the
+grading argument. The positive-degree ideal is
+nilpotent, so exp and log there are finite, and the
+BCH argument makes the depth-four word on triples of
+these exponentials identically one. Equivalently every
+coefficient of its displacement polynomial lies in
+the rational relation ideal.
+
+Here is an integer bound for clearing that ideal
+membership. In the monomial basis the ideal is spanned
+over ℚ by columns consisting of the indicated relations
+multiplied on each side by single monomials, within the
+degree cutoff. Their ℓ¹ norms are at most 2^(D+1).
+The dimension is at most B=193^(D+1). Choose independent
+columns spanning the ideal, and a square nonsingular
+minor of those columns. Its absolute determinant C
+is at most 2^((D+1)B) by Hadamard's inequality. By
+Cramer's rule, C times any integral vector in the
+rational ideal lies in the integral column span.
+
+Multiplying the formal word displacement by 2^768
+clears the denominators of its coefficients, because
+each of its 768 factors has denominator at most two.
+After substituting t=1/2, another factor 2^D clears
+the evaluation. Thus 2^(768+D) times the evaluated
+displacement is an integral vector in the rational
+ideal. Evaluate its multiple by C on the actual
+operators. Each cube vanishes and each norm-sum
+relation is killed by N!, including after left and
+right multiplication. The truncated multiplication
+introduces no error here: the coefficient of t^d in
+the formal displacement is homogeneous of degree d,
+so the entire displacement and all the certificates
+for it can be lifted degree by degree.
+
+On actual operators the scaled evaluation agrees with
+2^(768+D) times the displacement of the word on g_i.
+This is an integer calculation: 4E_i(1/2)=4g_i and
+4E_i(−1/2)=4g_i⁻¹ after expanding X_i, with the
+denominators interpreted by the displayed integral
+formulas. There are 768 factors, and 768+D is at
+least twice this number. Consequently the word is
+killed on 128A by N! C 2^(768+D).
+
+Set S=N+(D+1)B+768+D. The 2-adic valuation of this
+annihilator is at most S. As in the preceding
+certificate, H^(5) acts trivially on 2^(S+7)A.
+Its nilpotency class is at most ⌈(S+7)/2⌉, giving
+the numerical derived-length bound
+
+    5 + ⌈(S+7)/2⌉.
+
+The bound applies to the full weak-congruence operator
+actions and their duals. It does not assert a bound for
+an arbitrary group admitting a near-full quartic fibre.
