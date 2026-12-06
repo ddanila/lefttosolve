@@ -11803,3 +11803,185 @@ the binary symplectic cover
 and hence the squarefree
 symplectic comparison in
 all characteristics.
+
+### Parabolic containment for unitary groups with \(q\ge3\)
+
+Let \(T=\operatorname{PSU}_n(q)\), \(n\ge4\),
+\(q=p^f\ge3\), with natural module over
+\(\mathbb F_{q^2}\). Every proper overgroup
+of an index-\(p\) subgroup \(V\) of a
+defining Sylow \(U\) is parabolic-contained.
+Use full inverse images in the special
+unitary group, whose center has order
+prime to \(p\).
+
+The commutator subgroup of \(U\)
+contains a full unitary transvection
+group of order \(q\). In the maximal
+isotropic block of dimension at
+least two, use an antihermitian
+shear matrix \(X\) with just the
+entries \(X_{21}=b\),
+\(X_{12}=-\bar b\). Congruence by
+the elementary upper unitriangular
+matrix \(I+E_{12}\) changes this
+shear by the diagonal entry
+\(b-\bar b\) at position 1.
+Both operands belong to \(U\),
+and the trace-zero parameters
+\(b-\bar b\) give the full
+transvection group in that
+direction, also in characteristic
+two.
+
+Suppose an overgroup \(D\) of
+\(V\) acts irreducibly, and let
+\(N\triangleleft D\) be generated
+by all its transvections.
+As in the symplectic proof,
+restriction to \(N\) is
+semisimple, each isotypic
+component has multiplicity
+one because of rank one
+and transitivity, and the
+components are pairwise
+orthogonal and nondegenerate.
+Indeed a transvection direction
+is orthogonal to its fixed
+hyperplane, and its
+\(N\)-orbit spans its
+component. If there are
+\(t\ge2\) components of
+dimension \(d\), then \(n=td\)
+and the wreath-product bound
+on the defining part is
+\[
+ q^{td(d-1)/2}(t!)_p
+ \le q^{td(d-1)/2+t-1}
+ < q^{n(n-1)/2}/p.
+\]
+The strict inequality follows
+from \(t(t-1)d^2/2>t\) for
+\(td\ge4\), \(t\ge2\).
+This contradicts the Sylow
+size of \(V\), so \(N\) is
+irreducible. Its centralizer
+in the general linear group
+consists of scalars: an
+operator commuting with a
+transvection has an eigenvalue
+on its direction, and the
+eigenspace is \(N\)-invariant.
+
+Apply Kantor's list over the
+smallest subfield over which
+\(N\) is conjugate to a
+matrix group. That field
+contains \(\mathbb F_q\),
+since ratios of coefficients
+of the full transvection
+group are all of
+\(\mathbb F_q^*\); hence the
+field is either \(\mathbb F_q\)
+or \(\mathbb F_{q^2}\).
+The linear entry is impossible
+over either field: a special
+linear group on this natural
+module has transvections with
+the same direction and
+different axes, whereas an
+invariant hermitian form
+forces the axis to be the
+orthogonal hyperplane of
+the direction. The unitary
+entry over \(\mathbb F_q\)
+when \(q\) is square has
+transvection parameter
+groups of size only
+\(\sqrt q\) in each direction
+and axis, so is impossible.
+The symplectic entry over
+\(\mathbb F_{q^2}\) contains
+transvection groups of
+size \(q^2\), incompatible
+with the trace-zero
+restriction of the
+hermitian form. The
+orthogonal entries cannot
+contain a transvection group
+of order \(q>2\) in a fixed
+direction and axis, since
+a fixed even-characteristic
+quadratic form permits at
+most one nonidentity
+parameter. Monomial entries
+are excluded by the commuting
+transposition argument.
+The only exceptional
+entry possibly remaining
+has dimension six and
+smallest field four. Its
+2-part, even including the
+normalizer, is at most
+\(2^{7+3+1}\) by the same
+centralizer and automorphism
+bound used for symplectic
+containment. This is below
+\(4^{15}/2\) in the sole
+relevant case \(q=4\).
+
+It remains to exclude
+\(N=\operatorname{Sp}_n(q)\)
+in a subfield model. In
+that model the \(\mathbb F_q\)-span
+of \(N\) is the entire matrix
+algebra over \(\mathbb F_q\):
+the module over this subfield
+is irreducible, its
+endomorphism ring is
+\(\mathbb F_q\) by the
+centralizer argument, and
+the finite-dimensional
+density theorem gives the
+span. Since \(D\) normalizes
+this algebra, Skolem–Noether
+places \(D\) in the product
+of the scalars over
+\(\mathbb F_{q^2}\) and
+\(\operatorname{GL}_n(q)\).
+In the latter group the
+normalizer of \(N\) preserves
+its alternating form up to
+a scalar, since the invariant
+form is unique up to scaling
+by the same centralizer
+argument. Thus the defining
+part of the normalizer
+is at most \(q^{n^2/4}\),
+strictly below
+\(q^{n(n-1)/2}/p\) for even
+\(n\ge4\). It follows that
+\(N\) must be the full
+unitary group in its
+original field model.
+
+Finally a reducible
+overgroup preserving a
+nondegenerate proper subspace
+of dimension \(a\) would have
+defining part at most
+\(q^{n(n-1)/2-a(n-a)}\),
+too small. The radical of
+an invariant proper subspace
+is therefore nonzero,
+giving an invariant totally
+isotropic subspace and
+parabolic containment.
+[Kantor's list in Eberhard, Theorem 1.4](https://pureadmin.qub.ac.uk/ws/portalfiles/portal/591049454/Diameter_of_classical_groups_generated_by_transvections.pdf#page=5)
+
+The unitary squarefree comparison
+still requires the functional
+and flag analysis for the twisted
+relative root system. The binary
+unitary containment is also
+outside the argument above.
