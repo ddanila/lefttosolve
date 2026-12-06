@@ -1964,6 +1964,10 @@ and leaves only the cube test at 58741 for index 52. Its checked
 nonzero residue is 172708130819293 modulo 58741³, giving a
 reduced-index floor of 54.
 [Index 52 certificate](problems/a284760/BernoulliIndex52.lean)
+Index 54 has numerator primes 39409, 660183281 and
+1120412849144121779. The first would force 3 to divide the input.
+The other two exceed the cutoff once the cofactor residue is imposed.
+This raises the reduced-index floor to 56 at the same input bound.
 
 A divisor q ≥ 7 of an odd quartic zero also restricts the index
 at every prime divisor p with p−1 = 2bq. Lean proves that p must

@@ -25,4 +25,16 @@ theorem quartic_zero_short_index_ge_54_below_2947939_mul_pred (n p : ℕ)
   quartic_zero_short_index_ge_54_of_cube_exclusions n p hn ho hcomp hp5 hpn hbound
     not_cube_56039_index48 not_cube_58741_index52 hz
 
+theorem quartic_zero_short_index_ge_56_below_2947939_mul_pred (n p : ℕ)
+    [Fact p.Prime] (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime)
+    (hp5 : 5 ≤ p) (hpn : p ∣ n) (hbound : n < 2947939 * 2947938)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    56 ≤ (n - 3) % (p - 1) := by
+  have hlo := quartic_zero_short_index_ge_54_below_2947939_mul_pred n p hn ho hcomp hp5 hpn hbound hz
+  have hne := quartic_zero_short_index_ne_54_below_2947939_mul_pred n p hn ho hcomp hp5 hpn hbound hz
+  obtain ⟨_, _, he, _⟩ := quartic_zero_bernoulli_index n p hn ho hp5 hpn hz
+  change Even ((n - 3) % (p - 1)) at he
+  rw [Nat.even_iff] at he
+  omega
+
 end OMA.A284760
