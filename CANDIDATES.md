@@ -8489,3 +8489,64 @@ That bound is strictly less than
 subgroup correspondence now gives
 the claimed alternating factors
 inside \(H_1\) itself.
+
+### One dominant alternating orbit reduces the interval to complement actions
+
+Let the squarefree-index subgroup \(H_1<A_m\) have a natural
+orbit \(S\) of size \(d>72\), with complement \(C\) of size
+\(k<d\). Write \(P\le S_C\) for the projection of \(H_1\).
+The large-orbit result gives \(A_S\le H_1\). The stabilizer
+of \(S\) in \(A_m\), modulo \(A_S\), is \(S_C\): any
+permutation on \(C\) can be balanced by the corresponding
+sign on \(S\). Thus \(H_1\) is the inverse image of \(P\), and
+\[
+  [A_m:H_1]=\binom{m}{k}[S_C:P].
+\]
+
+For each union \(R\) of natural \(P\)-orbits in \(C\), let
+\(P_R\) be the projection to \(R\). There is an exact
+bijection between the overgroups of \(H_1\) whose orbit
+containing \(S\) is the complement of \(R\), and the
+overgroups of \(P_R\) in \(S_R\). Indeed, that orbit has
+size greater than \(72\), and each overgroup \(D\) has
+squarefree index as well. Hence \(D\) contains the full
+alternating group on the orbit. Modulo that alternating
+group, its stabilizer is \(S_R\), and the inclusion of
+\(H_1\) becomes the inclusion of \(P_R\). Conversely, the
+preimage of any overgroup of \(P_R\) has the prescribed
+orbit because it contains that alternating factor.
+For \(R=\varnothing\) the term is one, from \(D=A_m\).
+Thus the number in the interval is
+\[
+  \sum_{\substack{R\subseteq C\\R\ {\rm a\ union\ of}\ P\text{-orbits}}}
+      |[P_R,S_R]|.
+\]
+For \(D\) corresponding to \(Q\le S_R\), the normalizer
+quotient is \(N_{A_m}(D)/D\cong N_{S_R}(Q)/Q\). A normalizer
+preserves the unique largest \(D\)-orbit, since it is
+larger than the entire original complement. The quotient
+by its alternating factor then takes normalizers to
+normalizers of the corresponding subgroup of \(S_R\).
+
+In particular, suppose the squarefree cyclic bound holds
+in each smaller interval \([P_R,S_R]\). These indices all
+divide \(b=[S_C:P]\), by factoring through the stabilizer
+of \(R\) in \(S_C\) and projecting. If \(P\) has \(t\)
+natural orbits, the displayed sum is at most \(2^t\tau(b)\).
+It follows that the cyclic bound holds for \([H_1,A_m]\)
+whenever \(\binom{m}{k}\) has at least \(t\) distinct prime
+factors. For a transitive nonempty complement one prime
+already suffices, and the sum consists just of \(1+|[P,S_C]|\).
+
+For fixed \(k\ge1\) the prime requirement holds for every
+sufficiently large \(m\) with squarefree \(\binom{m}{k}\).
+In fact if
+\[
+  m-k+1>k!\prod_{p\le k}p,
+\]
+each numerator term \(m-k+1,\ldots,m\) contains a prime
+larger than \(k\). Otherwise that term would be composed
+of primes \(p\le k\), each with exponent at most
+\(v_p(k!)+1\) by squarefreeness, contradicting the size
+bound. No prime larger than \(k\) divides two of the
+terms, so there are at least \(k\ge t\) distinct primes.
