@@ -584,6 +584,45 @@ their hull classification. At saturation
 t=b(b+1)/2, this gives at least b/32=Ω(√t)
 core-disjoint four-point lines in either hull case.
 
+### A common eight-core seed for both hull cases
+
+In homogeneous coordinates take the four affine points
+(−5,−4), (−5,1), (6,−9), (8,6) and their translate by
+(1,2). As outside points take the four directions of the
+edges from either negative-x vertex to either positive-x
+vertex of the first quadrangle:
+
+    (11:−5:0), (13:10:0), (11:−10:0), (13:5:0).
+
+Each direction is witnessed by the corresponding edge
+in each translated quadrangle. Exact homogeneous cross
+products give 28 distinct secants, exactly two through
+each of these four directions, and maximum collinear
+multiplicity four in the twelve-point set.
+
+For the interior variant use the affine chart x=1.
+Both witnesses of each outside point have endpoints
+of opposite x signs before normalization, while the
+outside point has old z=0. In the new chart its
+point lies between the two normalized endpoints on
+each witness: the old z values of those endpoints
+have opposite signs and interpolate to zero there.
+The two segments cross at the outside point, putting
+it strictly inside their convex hull.
+
+For the exterior variant use the affine chart x+20z=1.
+The normalized core has positive old z-coordinate and
+all four outside points have old z-coordinate zero,
+so they are outside the core hull. In both charts the
+old line z=0 is the desired core-disjoint four-point
+line. All coordinates in the two charts are rational.
+
+Replacing the sixteen-core seeds by these eight-core
+seeds in the independent-copy construction gives
+at least b/16 lines at t=b(b+1)/2 for b=16k and k≥2,
+in both hull cases. The earlier capacity calculation
+only requires e≥16 for b=2e, so the completion applies.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
