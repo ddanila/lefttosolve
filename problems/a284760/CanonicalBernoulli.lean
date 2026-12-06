@@ -466,6 +466,60 @@ theorem short_canonical_sixth_residue_eq_zero_of_quartic_zero
   change _ = 0
   rw [← hshort, hzero, mul_zero]
 
+/-- Once a squared-prime test has a cubed divisor, its canonical
+exponent depends only on the input class modulo p−1. -/
+theorem square_canonical_exponent_of_cube_dvd (n p : ℕ) (hp : p.Prime)
+    (hp7 : 7 ≤ p) (hpn : p ^ 3 ∣ n) (hn : 7 ≤ n) :
+    (n - 3) % (p ^ 4).totient = p ^ 3 * (((n - 1) % (p - 1)) + 1) - 3 := by
+  let r := ((n - 1) % (p - 1)) + 1
+  let N := p ^ 3 * r
+  have hr₀ : 0 < r := by dsimp [r]; omega
+  have hr₁ : r ≤ p - 1 := by
+    have := Nat.mod_lt (n - 1) (by omega : 0 < p - 1)
+    dsimp [r]
+    omega
+  have hnr : r ≡ n [MOD p - 1] := by
+    simpa only [r, Nat.sub_add_cancel (by omega : 1 ≤ n)] using
+      (Nat.mod_modEq (n - 1) (p - 1)).add_right 1
+  have hpone : p ≡ 1 [MOD p - 1] := by
+    simpa only [Nat.sub_add_cancel (by omega : 1 ≤ p), Nat.zero_add] using
+      ((Nat.modEq_zero_iff_dvd.mpr (dvd_refl (p - 1))).add_right 1)
+  have hNn : N ≡ n [MOD p - 1] := by
+    have h := (hpone.pow 3).mul hnr
+    simpa only [N, one_pow, one_mul] using h
+  have hzero : N ≡ n [MOD p ^ 3] :=
+    (Nat.modEq_zero_iff_dvd.mpr (dvd_mul_right _ _)).trans (Nat.modEq_zero_iff_dvd.mpr hpn).symm
+  have hcop := ((Nat.coprime_self_sub_right hp.one_le).mpr (Nat.coprime_one_right p)).pow_left 3
+  have hmod := (Nat.modEq_and_modEq_iff_modEq_mul hcop).mp ⟨hzero, hNn⟩
+  have hlarge := (prime_power_has_index_room p 3 hp7 (by decide)).trans
+    (Nat.le_mul_of_pos_right (p ^ 3) hr₀)
+  have hsub := hmod.sub (by omega : 3 ≤ N) (by omega : 3 ≤ n) (Nat.ModEq.refl 3)
+  have hbound : N - 3 < p ^ 3 * (p - 1) := by
+    have := Nat.mul_le_mul_left (p ^ 3) hr₁
+    dsimp [N]
+    omega
+  change (N - 3) % (p ^ 3 * (p - 1)) = (n - 3) % (p ^ 3 * (p - 1)) at hsub
+  change (n - 3) % (p ^ 4).totient = N - 3
+  rw [show (p ^ 4).totient = p ^ 3 * (p - 1) from Nat.totient_prime_pow_succ hp 3]
+  exact (by simpa only [Nat.mod_eq_of_lt hbound] using hsub.symm)
+
+/-- At multiplicity at least three, the sixth-power residue uses
+two short sums at an exponent fixed by the input class. -/
+theorem stabilized_short_sixth_residue_eq_zero_of_quartic_zero
+    (transfer : BernoulliTotientTransfer) (n p : ℕ) [Fact p.Prime]
+    (hp7 : 7 ≤ p) (hpn : p ^ 3 ∣ n) (hn : 7 ≤ n) (ho : Odd n)
+    (hd : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    let R := ZMod (p ^ 6)
+    let e := p ^ 3 * (((n - 1) % (p - 1)) + 1) - 3
+    let k := e % (p - 1)
+    let c := e / (p - 1)
+    (6 : R) * shortPrimeMoment R p 1 5 k c +
+      (e : R) * (↑(e - 1 : ℕ) : R) * ((p : R) ^ 2 - 1) *
+        shortPrimeMoment R p 3 3 (k - 2) c = 0 := by
+  have hsq := (pow_dvd_pow p (by decide : 2 ≤ 3)).trans hpn
+  simpa only [square_canonical_exponent_of_cube_dvd n p Fact.out hp7 hpn hn] using
+    short_canonical_sixth_residue_eq_zero_of_quartic_zero transfer n p hp7 hsq hn ho hd
+
 /-- At every cubed prime divisor, the canonical ninth-power test is
 a combination of one squared-block moment and one prime-block moment. -/
 theorem canonical_ninth_residue_eq_zero_of_quartic_zero

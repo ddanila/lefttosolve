@@ -340,6 +340,13 @@ class (6263, 3289) yielded the nonzero residue
 2,341,267,203,305,803,152,553 modulo 6263^6 in both Lean and an
 independent block recurrence.
 
+For a cubed prime divisor, the canonical exponent modulo φ(p⁴)
+equals p³r−3 with r the positive representative of n modulo p−1.
+Lean substitutes this into the short sixth-power test. Two
+prime-block sums now suffice for this test on the entire
+multiplicity tail, using only the verified divisor p³ and the
+residue class of n. The vanishing implication uses the Kummer transfer.
+
 [CofactorExponentPeriod.lean](problems/a284760/CofactorExponentPeriod.lean)
 reduces the exact local tests at the primes of an odd cofactor c
 in c·p^a, for p > c ≥ 7, to one finite exponent period. The period
