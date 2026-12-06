@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, audit the Lie-type fiber bounds across all automorphism families, especially exceptional graph actions in small characteristic. Then combine the field-size and socle bounds to remove the bounded-field hypothesis from the residual reduction.
+- Offline action: For MO 428515, combine the Lie-type fiber bounds with the alternating and rank bounds to prove a uniform radical-index bound. Audit automorphism coverage and the passage from a simple-coordinate bound to the finite socle.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

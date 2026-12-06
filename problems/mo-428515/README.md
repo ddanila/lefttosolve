@@ -4974,3 +4974,101 @@ q and q². This gives fiber fraction
 at most 1/q+15/q. Both Ree estimates
 apply with inner and field actions
 and go to zero with q.
+
+## Exceptional graph actions on split groups
+
+The outstanding split actions that interchange root
+lengths occur in characteristic two for type B₂
+(or C₂) and F₄, and in characteristic three for
+G₂. Instead of the single highest root group,
+take X to be the product of the highest long and
+highest short root groups. This is the center of
+the positive unipotent group in these cases.
+Its two additive coordinates are either preserved
+or exchanged by the graph action, with scalars
+and Frobenius powers on the individual coordinates.
+The Borel normalizes X. On its largest Bruhat cell,
+the transported pair is conjugate to X and the
+corresponding opposite product, just as in the
+single-root argument.
+[Centers in characteristic two](https://www.math.univ-paris13.fr/~bobol/limz.pdf#page=48)
+[The G₂ center in characteristic three](https://doi.org/10.1016/j.jalgebra.2014.06.003)
+
+In the characteristic-two cases the two highest
+roots and their negatives lie in a subsystem of
+type B₂, with the highest long and highest short
+roots of that subsystem as the chosen positive
+pair. In the symplectic model of this rank-two
+subsystem the two products are opposite shears
+with symmetric 2-by-2 blocks of the form
+
+    A = [[a,b],[b,0]],   C = [[c,d],[d,0]].
+
+Indeed the highest long root gives the first
+diagonal entry and the highest short root the
+two off-diagonal entries. Two nonzero blocks
+of this form cannot have AC=0: a block with
+nonzero off-diagonal entry is invertible, and
+if both are purely diagonal their first
+entries have nonzero product. Thus opposite
+nontrivial elements cannot commute. Here the
+rank-two subgroup is the usual central image
+of the subsystem group, and its symplectic
+center has no nonidentity rational points in
+characteristic two. A collision, however,
+would force the product of the two opposite
+involutions to be an involution. Hence there
+are no collisions on the largest-cell cosets.
+This bounds the fiber fraction by
+1/q²+(|W|-1)/q, including the exceptional
+graph actions.
+
+For G₂ in characteristic three, write the
+two parameters as (u,v), short and long,
+respectively. In the seven-dimensional model
+the matrices of the positive product have
+the same entries as γ(a) used for the small
+Ree group, with a^t replaced by u and a by v.
+One way to verify the independent parameters
+is to use the Chevalley root matrices of
+Kemper, Lübeck and Magaard: their element
+x_S(0,0,v) is X_short(v^t) X_long(v) in
+the same basis. The entry polynomials of
+the independent product are of bounded
+degree. Equality on u=v^(3^m) for arbitrarily
+large m implies entrywise equality of the
+two bivariate polynomials, since the
+monomials substitute to distinct powers
+with degrees below 3^(2m+1) once m is large.
+[Chevalley matrices and Ree fixed-point coordinates](https://www.math.cit.tum.de/fileadmin/w00ccg/algebra/people/kemper/KLM.pdf)
+
+The trace difference for the product with
+an opposite element of parameters (u′,v′)
+is consequently vv′+(uu′)². A collision
+requires this expression to vanish. Fix a
+solution in the input coset and write
+(h,k) for the difference of the two
+F_q² inputs. There are at most 2q
+differences with a zero coordinate.
+For nonzero coordinates, the two opposite
+elements have parameters obtained by
+rescaling, taking Frobenius powers, and
+possibly swapping h,k. When both swaps
+agree, fixing h leaves an equation
+k^(p^i+p^j) = C or k^(2(p^i+p^j)) = C,
+where p=3 and C≠0. There are at most
+2(sqrt(q)+1) solutions as in the rank-one
+count. For different swaps one instead
+gets an exponent p^j-2p^i or its negative
+after separating the h terms. Its gcd
+with q-1 is at most 2sqrt(q)+1: divide
+out the invertible p-power, and use the
+shorter cyclic exponent gap, obtaining
+p^l-2 or 1-2p^l with l≤f/2.
+Hence a largest-cell coset has at most
+2q+2q(sqrt(q)+1) solutions for any target.
+Its size is q², and the exceptional
+Bruhat cells have fraction at most
+(|W|-1)/q. This gives a bound tending
+to zero also for the exceptional graph
+actions in split G₂.
