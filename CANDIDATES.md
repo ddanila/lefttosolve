@@ -14475,4 +14475,4 @@ at all nine relative orders.
 
 ### Lean-checked comparison reductions
 
-The standalone [IntervalComparison.lean](problems/mo-242299/IntervalComparison.lean) proves the normal-bottom case in the exact shape of the upstream existential target. It also proves that intersection with a subgroup transitive on the bottom cosets injects the subgroup interval and preserves the coset index, and combines these lemmas into a comparison-lifting theorem. The upstream statement inspected at blob \`629ecda98e65\` remains general. These are local reductions toward it.
+The standalone [IntervalComparison.lean](problems/mo-242299/IntervalComparison.lean) proves the normal-bottom case in the exact shape of the upstream existential target. It also proves that intersection with a subgroup transitive on the bottom cosets injects the subgroup interval and preserves the coset index, and combines these lemmas into a comparison-lifting theorem. The upstream statement inspected at blob `629ecda98e65` remains general. These are local reductions toward it.
