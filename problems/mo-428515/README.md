@@ -14615,6 +14615,42 @@ The argument uses $E_d$ as a subgroup of the
 abelian target, without needing it to be normal
 in the ambient group.
 
+### Fixed-quotient cosets handle a nontrivial quotient action
+
+Let $P/A$ be elementary abelian, with $A$ abelian
+and invariant under $j$. Allow the action of $j$
+on $P/A$ to be nontrivial. Let $B$ be the preimage
+in $P$ of its fixed subgroup on $P/A$, and put
+$r=[P:B]$. If the passing density exceeds
+$1-2^{-d}/r$, every right coset of $B$ in $Pj$
+has passing density above $1-2^{-d}$, since
+all $r$ cosets have the same size.
+
+Choose a passing representative $t$ in each.
+It normalizes $B$, has $t^4=1$, and acts trivially
+on $B/A$: the $P$-part of $t$ acts trivially on
+the whole abelian quotient $P/A$. The previous
+defect bound on $Bt$ therefore gives
+
+$$
+s^4\in (I+R_t^2)\gamma_{d+1}(B)
+\qquad (s\in Bt),
+$$
+
+where $R_t$ is the action of $t$ on $A$.
+
+There is a common target subgroup independent of
+the choice of representatives. Write
+$C=\gamma_{d+1}(B)\le A$. It is invariant under
+$P$ and $j$, because $B$ is normal in their
+generated group and $C$ is characteristic in $B$.
+Since $t^2j^{-2}\in P$, the operators $R_t^2$
+and $J^2$ agree on $C$ modulo $[C,P]$.
+Hence every shifted fourth power belongs to
+$(I+J^2)C+[C,P]$ inside the abelian subgroup $A$.
+An exponent bound $2^b$ for this sum gives
+$s^{2^{b+2}}=1$ throughout $Pj$.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
