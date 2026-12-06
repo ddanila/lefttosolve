@@ -15212,3 +15212,67 @@ already factors through $P/P'$ at density above
 $1-2^{-d}$. This applies to the actual defect
 value, even when the projected word only gives
 the trivial value on $P/P'$.
+
+### Twisted conjugacy sharpens the quartic gap when the coinvariants are small
+
+Let $P$ be finite, let $j^4=1$ normalize $P$, and let
+$A$ be a $j$-invariant abelian normal subgroup with
+$B=P/A$ abelian. Write $\theta=\operatorname{Ad}(j)$
+and $C=B/(1-\theta)B$. If the passing fraction in
+$Pj$ exceeds $1-1/(2|C|)$, then the whole coset
+satisfies the quartic law.
+
+For each $b\in B$ take a lift $x\in P$ and put
+$s=xj$. The fraction of passing elements in $As$
+is either zero or $1/|\operatorname{im}N_s|$,
+where $N_s=1+T_s+T_s^2+T_s^3$ on $A$ and
+$T_s=\operatorname{Ad}(s)|_A$. Indeed, the
+fourth powers are $N_s(a)s^4$ in multiplicative
+notation on the coset $As^4$. Thus every non-full
+fibre has passing fraction at most one half.
+
+Conjugation by $g\in P$ sends the $A$-coset
+labelled by $b$ bijectively to the one labelled
+by $b+(1-\theta)\bar g$, preserving the identity
+of the fourth power. Hence all the equal-sized
+fibres over a class in $C$ have the same passing
+fraction. Each non-full class contributes at least
+$1/(2|C|)$ to the exceptional fraction, proving
+the gap. The same calculation works for any
+shifted $n$-th power, with the $n$-term norm.
+
+For example, the bound is sharp at $|C|=2$ even
+for an ordinary fourth power. Take the dihedral
+group of order sixteen, let $A$ be its rotations,
+and let $j=1$. All eight reflections pass, while
+exactly four rotations pass. Thus the density is
+$3/4$ and the law is not full.
+
+At any density above one half the abelian quotient
+already satisfies the full quartic law, so
+$1+\theta+\theta^2+\theta^3=0$ on $B$ and $4C=0$.
+In particular, if $P$ is a 2-group and the
+coinvariants of $P/A$ modulo two have dimension
+$r$, then $|C|\le4^r$. The bound for $r=1$ is
+therefore at most $7/8$, regardless of the class
+or exponent of $P$ and without an inner-square
+assumption on the shifting action.
+
+There is also a factorization of the first
+potentially nonzero lower-central defect. In
+the metabelian case take $A=P'$, and assume a
+passing density above $1-2^{-d}$. The previous
+factorization makes the fourth-power defect
+in $\gamma_{d+1}(P)/\gamma_{d+2}(P)$ constant
+on each $A$-coset. Conjugation by $P$ acts
+trivially on that layer, so the defect factors
+through $C$, and is fixed by $\theta$ because
+each fourth power commutes with its base. In
+particular, if $|C|\le2^d$ the strict density
+forces that layer to vanish as well, even in
+the range where the full-fibre gap above does
+not apply.
+Under this size condition the iterated norm
+descent on commutator layers consequently starts
+one step deeper, giving
+$(xj)^{4^t}\in\gamma_{td+2}(P)$ for each $t\ge1$.
