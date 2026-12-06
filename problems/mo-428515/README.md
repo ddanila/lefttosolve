@@ -3029,3 +3029,39 @@ intersect all subgroups up to each given finite
 quotients. There are finitely many at each
 bound, their intersection is characteristic,
 and the resulting quotient is a finite 3-group.
+
+## Positive substitutions replace the exponent bounds
+
+The twice-covered-fiber induction needs no exponent
+bound on the abelian sections. At each finite stage
+construct a positive word S_j with constants whose
+values lie in K^(j). Start with S_0(x) = x^e. Given
+S_j, restrict the same two covering equations to
+gK^(j) and project to G/K^(j+1). The transversal
+count again supplies one equation W(y) = b that
+holds modulo K^(j+1) throughout that coset. Then
+
+    S_(j+1)(x) = W(g S_j(x)) b^(-1)
+
+is a positive word with values in K^(j+1). Its
+degree is positive, since each covering word and
+the preceding substitution have positive degree.
+
+For any a in gK, if one of the two equations fails
+at a modulo K^(j+1), it fails on all inputs
+a S_(j+1)(x). The original cover then forces the
+other equation on those inputs in G, producing a
+global positive identity. If this never happens,
+both equations hold throughout gK modulo every
+finite derived term. A trivial intersection again
+forces them to hold throughout gK in G. The same
+proof works for a separating family of normal
+quotients of K with solvable 3-group images, with
+no restrictions on their exponents. In fact the
+abelian sections need only have no quotients of
+order two: every proper kernel then still has
+index at least three. More generally the same
+argument works with r surviving tests when every
+nontrivial section quotient has at least r+1
+elements, by choosing r+1 representatives for
+each proper kernel in the transversal count.

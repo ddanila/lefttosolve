@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, analyze whether the twice-covered-fiber induction can work on an abelian 3-section of unbounded exponent. The missing step is a positive substitution into the kernel of a nonconstant test that has no nontrivial bounded-exponent quotient.
+- Offline action: For MO 428515, test whether the fiber argument extends beyond solvable quotients by finding a positive substitution that descends through a nonabelian section with only two surviving cubic equations.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
