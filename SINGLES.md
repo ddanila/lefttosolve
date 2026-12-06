@@ -28,3 +28,8 @@ Written by `scripts/send_singles.py`. A path listed here never gets a second pul
 - `reductions/oeis-a284760.R2.H2.R1.H1.R1.H2.R1.lean` #208177, 2026-12-06 12:25 UTC, receipt 50617
 
 Refreshed once at 17:20 UTC on 6 December (no workflow run after five hours): #207261 #207292 #207307 #207355 #207542 #207573 #207582 #207629 #207648 #207684 #207693 #207764 #208150 #208177. Lost while waiting: #207278 (MO 116433) and #207424 (MO 373344), someone else's proof is on main.
+- `proofs/oeis-a123689.R1.H1.lean` #214157, 2026-12-06 17:45 UTC, receipt 52811
+- `proofs/oeis-a123689.R1.H2.lean` #214161, 2026-12-06 17:45 UTC, receipt 52812
+- `proofs/oeis-a123689.R1.H3.lean` #214164, 2026-12-06 17:46 UTC, receipt 52813
+- `proofs/oeis-a123689.R1.H4.lean` #214172, 2026-12-06 17:47 UTC, receipt 52814
+- `reductions/oeis-a284760.R2.H2.R1.H1.R1.H2.R1.H2.R1.lean` #214178, 2026-12-06 17:47 UTC, receipt 52815
