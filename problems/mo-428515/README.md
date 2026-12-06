@@ -13045,3 +13045,37 @@ must be the identity. Thus γ₃(P) is
 elementary abelian, and (P′)² is central
 because [P′,P] is central of exponent
 dividing two.
+
+### The global inner-square coset power can be lowered to sixteen
+
+At the same density above 3/4, the coset Pj in fact
+has exponent dividing sixteen. Use the class-three
+conclusions above, in particular that D is abelian,
+θ² inverts D and [D,P] lies in the central elementary
+abelian subgroup γ₃(P).
+
+For s=xj let φ=Ad(s) on D and write β_p for inner
+conjugation by p∈P there. Then
+
+    φ² = −β_(xθ(x))
+
+in additive notation on D. Every β_p is an
+involution on D because its displacement has
+central image of exponent at most two. Hence
+φ⁴=1 and 1+φ² has image in [D,P]. It follows
+that the sum of the eight powers of φ is
+
+    1+φ+⋯+φ⁷ = 2(1+φ)(1+φ²) = 0 on D.
+
+Since θ commutes with Ad(y)=θ², write θ(y)=yc
+with c∈Z(P). Moreover θ²(y)=y, so θ(c)=c⁻¹.
+The displacement sys⁻¹y⁻¹ is a product of an
+element of D and c. In the corresponding
+displacement under s⁸ the D factors give the
+eight-term sum above, and the central factors
+cancel in inverse pairs, because conjugation
+by s on Z(P) is θ. Therefore s⁸ commutes with y.
+The previous bound already placed s⁸ in D,
+where conjugation by y is inversion. We obtain
+(s⁸)²=1 and thus the global identity (xj)^16=1
+throughout the coset.
