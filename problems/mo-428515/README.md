@@ -12141,3 +12141,64 @@ mixed-order bounds in the split setting would
 have to escape bounded nilpotence of the
 outer displacement matrices even after
 discarding any fixed number of top bits.
+
+### Logarithmic equivariance is exact on divisible endomorphisms
+
+The pairing derivation does not need interpolation
+when the action differences are divisible by four
+in the endomorphism rings. This includes the split
+free modules above, and also mixed-order modules
+if the endomorphisms themselves admit that division.
+Write an action T as 1+4D and define intrinsically
+
+    log T = Σ_(j≥1) (−1)^(j−1) (4^j/j) D^j.
+
+The coefficients are 2-adic integers divisible
+by four and tending to zero. If a different
+endomorphism D′ satisfies 4D′=4D, telescoping
+the difference of the powers gives
+4(D^j−D′^j)=0. Thus the series is independent
+of the chosen division.
+
+For an intertwining linear map B with
+B(1+4D)=(1+4E)B, one has
+4(BD−EB)=0. Telescoping again gives
+4(BD^j−E^j B)=0 for all j. Multiplication by
+4^j/j and summation prove
+
+    B log(1+4D) = log(1+4E) B
+
+exactly. Apply this to the map from V⊗W induced
+by b, with tensor action T_V⊗T_W and output
+action T_C. The two tensor factors T_V⊗1 and
+1⊗T_W commute, so their logarithms add. This
+last identity follows from the formal
+two-variable logarithm identity after
+substitution of the commuting displacements,
+each divisible by four; all the substituted
+series are integral and converge. Therefore
+the pairing derivation identity holds at the
+full finite exponent without loss. In a split
+grading, projection on homogeneous inputs
+gives every homogeneous derivation identity
+exactly as well.
+
+The logarithmic losses remaining in the
+finite congruence proof all come from the
+quartic relation and the opposite-grade
+commutator test. Scalar interpolation alone
+can genuinely lose an unbounded number of
+powers of two. Take k=2^s and a single
+nilpotent Jordan shift J of size k+1, and
+let M=1+4J. The corner entry of M^t is
+4^k binom(t,k), divisible by 2^(2k) for
+all nonnegative integers t. The corner
+entry of log M is (−1)^(k−1)4^k/k and
+has valuation 2k−s. This realizes the
+logarithmic loss at n=2k in a single
+near-identity matrix power. It is an
+obstruction to treating the quartic tests
+as arbitrary scalar interpolation data.
+The full equivariance calculation avoids
+that loss by using an intertwining identity
+on all inputs.
