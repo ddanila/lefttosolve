@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, finish the shifted-quartic case via the bounded-height solvable layers. The chief-factor count now bounds Fitting height for true shifted fourth powers. Test whether the 2-primary nilpotent layers admit a uniform positive identity, or whether the argument can pass through coarser normal sections.
+- Offline action: For MO 428515, work on the 2-primary Fitting sections left by the uniform odd-primary descent. Use the bound on the total number of length-four Jordan blocks across their Frattini layers. Test whether the intervening layers with vanishing quartic norm admit a positive polynomial independent of Frattini depth.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

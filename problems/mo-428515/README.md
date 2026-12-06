@@ -17763,3 +17763,125 @@ coefficients the fibre operators
 need not be norms of one
 automorphism; this argument
 uses the shifted-power form.
+
+### The odd-primary Fitting sections can be removed uniformly
+
+In a finite group $F$ covered by $r$
+true shifted fourth-power equations,
+let $R$ be its solvable radical.
+All odd Sylow factors of all Fitting
+layers of $R$ have derived length
+bounded solely by $r$.
+
+Choose a coset of $R$ with passing
+density at least $1/r$ and use the
+same passing representative $a$
+from the chief-factor count. Choose
+the chief series inside $R$ to
+refine its Fitting series and the
+Sylow factors of those nilpotent
+layers. All these factors are
+characteristic at the appropriate
+level and are invariant under $a$.
+For any odd Sylow factor $P$, the
+automorphism induced by $a$ has
+order dividing four. Its fixed-point
+count on $P$ is the product of those
+on the selected chief factors
+inside that section by coprime
+lifting, so it is at most $r$.
+
+If the induced automorphism has
+order four, the almost regular
+automorphism theorem gives a
+bounded-index subgroup with a
+normal series of two bounded-class
+nilpotent factors. As $P$ is
+solvable, the bounded index also
+bounds the derived length of the
+remaining finite quotient. Thus
+the derived length of $P$ is
+bounded in terms of $r$.
+[Makarenko–Khukhro, automorphisms of order four with few fixed points](https://geodesic.mathdoc.fr/item/AL_2006_45_5_a3/)
+
+If the action is an involution
+$\alpha$, the map
+$x\mapsto x^{-1}\alpha(x)$ has
+fibres of size $|C_P(\alpha)|$ and
+its image consists of inverted
+elements. Thus an automorphism
+inverts at least a fraction
+$1/r$ of $P$, and Bors's inversion
+theorem bounds its derived length.
+For trivial action $|P|\le r$
+already gives the bound.
+[Bors, Theorem 1.1.3(1)](https://arxiv.org/abs/1601.04311)
+
+This gives a positive-polynomial
+reduction to the 2-primary sections
+in the locally finite case. Use the
+fixed orbit polynomial $Q$ built
+from the full cover, which maps
+every invariant subgroup to its
+derived subgroup after projection
+to an invariant section. In each
+finite subgroup containing the
+coefficients, first use the uniformly
+bounded factorial power to enter
+its radical. Its Fitting height is
+uniformly bounded. In a Fitting
+layer, applying $Q$ a bounded
+number of times removes the entire
+odd Hall factor, because that
+factor is the direct product of
+the odd Sylow factors of bounded
+derived length. The resulting
+value belongs to the preimage
+of the Sylow two-subgroup of
+that layer.
+
+For example, if those remaining
+2-primary factors have uniformly
+bounded exponent, a single common
+power followed by the bounded
+iterate of $Q$ descends one full
+Fitting layer. Iterating through
+the height then gives an ordinary
+positive identity on the whole
+locally finite group, with
+coefficients chosen once from
+the cover. Without the exponent
+condition, the remaining task
+is to descend the 2-primary
+sections by a uniform positive
+polynomial.
+
+### The norm on the Frattini layers of the 2-primary sections
+
+Let (P) be a Sylow two-subgroup of a Fitting layer of (R).
+Write (P_0=P) and (P_{j+1}=\Phi(P_j)). These terms are
+characteristic in (P), so their preimages can be inserted in the
+normal series used for the passing-leaf count. Keep each elementary
+abelian layer (V_j=P_j/P_{j+1}) intact in that count, and refine the
+odd Sylow factors into odd chief factors. This selects one passing
+representative (a) for the entire series, across all Fitting layers.
+
+On (V_j) write (D_j=\alpha_j-I), where (\alpha_j) is conjugation
+by (a). Over the field of two elements, (D_j^4=0) and the quartic
+norm is (D_j^3). At the leaf corresponding to (a), a retained
+child represented by (av) has fourth power trivial modulo the lower
+term, so (D_j^3v=0). The retained fraction is at most
+(2^{-\operatorname{rank}D_j^3}). This uses the entire Frattini layer
+at once and therefore detects Jordan blocks that a chief refinement
+could split. The same product estimate then gives
+[
+  2^{\sum_j \operatorname{rank}D_j^3}
+  \prod_{W\text{ odd chief}} |C_W(a)| \le 1/\delta,
+]
+where the sum includes the Frattini layers of every Sylow two-section
+and (\delta) is the passing density. In particular at most
+(\lfloor\log_2 r\rfloor) layers can contain a length-four block when
+(\delta\ge 1/r). The estimate leaves the number of smaller blocks
+unrestricted. The next step is to determine whether the ubiquitous
+identity (D_j^3=0) on the other layers can give a descent uniform in
+Frattini depth.
