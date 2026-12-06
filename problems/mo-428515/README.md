@@ -20148,3 +20148,51 @@ of \(B\) are abelian modulo its centralizer.
 A common bounded power and the appropriate
 iterates of \(Q\) therefore give the same descent
 as before without the lower bound on the exponents.
+
+### The quadratic square map can control the rest of the center
+
+Suppose \(B\) is a normal class-two 2-subgroup and \(V=B/Z(B)\)
+is elementary abelian. Put \(W=Z(B)/2Z(B)\). The map
+\(q\colon V\to W\) taking a lift to its square modulo \(2Z(B)\)
+is well-defined because changing the lift by a central element changes
+its square by twice that element. Its polarization is the commutator
+map modulo \(2Z(B)\). Both maps commute with the ambient action.
+
+There is an equivariant linear map from the symmetric tensors
+\(D(V)=(V\otimes V)^{\mathrm{swap}}\) to \(W\) carrying
+\(v\otimes v\) to \(q(v)\). In a basis \(e_i\), send
+\(e_i\otimes e_i\) to \(q(e_i)\) and
+\(e_i\otimes e_j+e_j\otimes e_i\) to the polarized value at
+\((e_i,e_j)\). The quadratic expansion shows that this prescription
+works for every \(v\). The pure squares span \(D(V)\), since the
+off-diagonal basis vectors are sums of pure squares, so the
+prescription is basis-independent and equivariant. On the natural
+submodule \(\Lambda^2 V\hookrightarrow D(V)\) given by
+\(u\wedge v\mapsto u\otimes v+v\otimes u\), the map restricts
+to the commutator pairing.
+
+Under the self-centralizer hypothesis of the preceding argument,
+a bounded kernel on the commutator pairing and a bounded codimension
+of the **span of squares** in \(W\) suffice for the same diagonal
+descent. The bounded commutator kernel gives the conclusion for the
+action on \(V\). The kernel of that action fixes each \(q(v)\), hence
+the entire span of squares pointwise. Its action on the quotient of
+\(W\) by that span has bounded order. After taking the kernel of this
+quotient action, the remaining action on \(W\) is abelian: a
+difference from the identity maps the quotient into the span and
+vanishes on the span, so products of two such differences vanish.
+Reduction from \(Z(B)\) to \(W\) and passage through central
+automorphisms then use the same congruence and centralizer steps.
+
+This removes the bounded-cokernel requirement on the commutator
+pairing in the elementary-abelian quotient case. For instance, take
+the class-two group with independent central involutions \(z_i\) and
+\(z_{ij}\), generators \(x_i\) satisfying \(x_i^2=z_i\), and
+\([x_i,x_j]=z_{ij}\) for \(i<j\). It can be built on the set
+\(V\times W\) with multiplication given by a bilinear cocycle
+whose diagonal coefficients are \(z_i\) and whose strictly upper
+triangular coefficients are \(z_{ij}\). For \(\dim V\ge 2\)
+the commutator pairing has zero radical, so \(W\) is the center.
+The pairing is injective and has cokernel of dimension \(\dim V\),
+while the squares span \(W\). Thus the relaxed diagonal criterion
+includes groups with arbitrarily large commutator cokernel.

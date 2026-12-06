@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, find structural replacements for the exterior-square section in the critical-center action. The rank rather than vanishing of the affine norm now gives exterior-square descent at arbitrary exponents, including the almost-free class-two case.
+- Offline action: For MO 428515, test whether the quadratic square-span criterion for class-two groups follows from the critical-subgroup structure. The criterion now allows an unbounded commutator cokernel when the squares control the remaining center.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
