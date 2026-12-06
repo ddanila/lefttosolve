@@ -22505,3 +22505,56 @@ duality, with this condition on every lifted
 element and the nonzero commutator pairing
 described above. The reduction does not require
 the block extension to split.
+
+### Direct products of cyclic final terms do not produce the missing pairing
+
+Consider a cubic block extension \(E\to G\) with
+elementary abelian upper action and translation kernel
+\(M\). Suppose \(G=\prod_i G_i\), with each \(G_i\)
+of derived length at most three and each \(G_i''\)
+cyclic. Then \(E'''=1\), even if \(G''\) itself
+is not cyclic.
+
+Let \(E_i\) be the preimage of \(G_i\).
+For \(i\ne j\), the lower displacements of \(G_i'\)
+and \(G_j'\) have zero pairwise products. Indeed
+the roots from different factors commute, so any
+two square displacements from different factors
+multiply to zero. A displacement of an element
+of \(G_i^2\) expands into sums of nonempty
+products of square displacements, and likewise
+for \(G_j^2\). The factors commute across the
+two groups, so each product between those
+two sums vanishes. Use \(G_i'\le G_i^2\)
+and \(G_j'\le G_j^2\) to obtain the assertion.
+
+Fix \(i\ne j\) and put \(M_j=[M,E_j']\).
+This is invariant under \(E_iE_j\). The upper
+action of \(G_i'\) and \(G_j'\) is trivial,
+so their conjugation displacements on \(M\)
+are given by right multiplication by lower
+displacements, up to inversion. The preceding
+zero products give \([M_j,E_i']=1\).
+
+Modulo \(M_j\), conjugation by \(b\in E_j'\)
+is trivial on translations. For each fixed
+\(a\in E_i\), it sends \(a\) to \(a\) times
+a translation since the diagonal factors commute.
+The two conjugations by any \(b_1,b_2\in E_j'\)
+therefore commute on the coset \(aM\) modulo
+\(M_j\). This gives \([E_i,E_j'']\le M_j\).
+Now an element of \(E_j''\) conjugates each
+element of \(E_i'\) by multiplying it by an
+element of \(M_j\), which centralizes \(E_i'\).
+It fixes their commutators and hence centralizes
+\(E_i''\).
+
+Each \(E_i''\) is abelian by the cyclic-final-term
+argument and centralizes \(M\). Also
+\(E''\le (\prod_i E_i'')M\), since \(E'\)
+is contained in \((\prod_i E_i')M\) and all
+cross-factor commutators project trivially.
+Thus \(E''\) is abelian. Taking products of
+cyclic-final-term bases can make \(G''\)
+noncyclic, but cannot create the needed
+commutator pairing in an affine cubic lift.
