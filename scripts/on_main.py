@@ -12,8 +12,8 @@ The one way left is the shortest-proof rule: a proof at least 5% and 20 counted 
 main replaces it when it is filed as a change to that file on a branch based on upstream main. That earns the
 shortest-proof record only. The solve stays with whoever merged first.
 
-The full status scan asks GitHub about each pull request and often times out under load. This reads one directory
-listing per folder at the same commit, so it still works when the scan does not. Use a recorded commit with --snapshot during an outage.
+The full status scan asks GitHub about each pull request and often times out under load. This reads the relevant paths or directory
+listings at the same commit. Use a recorded commit with --snapshot during an outage.
 
 Exit status: 0 nothing to do; 3 there are lines to act on; 1 upstream main could not be read.
 """
@@ -24,6 +24,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from urllib.parse import quote
 
 from status import SCAN_COOLDOWN, queue_cooldown
 from watch_submission import GITHUB_THROTTLE_SECONDS, github_throttling, record_throttle
@@ -33,6 +34,7 @@ UPSTREAM = 'lefttosolve2/open-math-agents'
 SITE = 'https://lefttosolve.com'
 FOLDERS = ('proofs', 'reductions')
 EXACT_FOLDERS = (*FOLDERS, 'statements')
+NOT_FOUND = object()
 
 
 def bounded_read(args, timeout=15):
@@ -43,7 +45,7 @@ def bounded_read(args, timeout=15):
     return result.stdout if result.returncode == 0 else None
 
 
-def gh_json(path, timeout=15):
+def gh_json(path, timeout=15, *, allow_missing=False):
     if cooldown := queue_cooldown(include_scan_failure=False):
         print(f'ON MAIN: {path} deferred ({cooldown})', file=sys.stderr)
         return None
@@ -58,6 +60,8 @@ def gh_json(path, timeout=15):
                                       ('' if result.returncode == 0 else '\n' + body))
     if wait or limited:
         record_throttle(SCAN_COOLDOWN, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
+    if allow_missing and not (wait or limited) and re.match(r'^HTTP/\S+ 404\b', headers):
+        return NOT_FOUND
     if result.returncode == 0:
         try:
             return json.loads(body)
@@ -74,7 +78,7 @@ def gh_json(path, timeout=15):
     return None
 
 
-def main_tree(folders=FOLDERS, *, git_repo=None):
+def main_tree(folders=FOLDERS, *, git_repo=None, paths=()):
     """Read both folders at one verified upstream commit."""
     head = gh_json(f'repos/{UPSTREAM}/git/ref/heads/main')
     revision = head.get('object', {}).get('sha') if isinstance(head, dict) else None
@@ -86,6 +90,19 @@ def main_tree(folders=FOLDERS, *, git_repo=None):
             return local
     tree = {}
     for folder in folders:
+        exact = [path for path in paths if path.startswith(folder + '/')]
+        if len(exact) == 1:
+            path = exact[0]
+            data = gh_json(f'repos/{UPSTREAM}/contents/{quote(path)}?ref={revision}',
+                           allow_missing=True)
+            if data is NOT_FOUND:
+                continue
+            if (not isinstance(data, dict) or data.get('type') != 'file'
+                    or data.get('path') != path
+                    or not re.fullmatch(r'[0-9a-f]{40}', str(data.get('sha', '')))):
+                return None
+            tree[path] = data['sha']
+            continue
         # Large proof trees can take 40 seconds. Leave retries to the filing schedule.
         data = gh_json(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}', timeout=45)
         if not isinstance(data, dict) or data.get('truncated') or not isinstance(data.get('tree'), list):
@@ -297,7 +314,7 @@ def main():
             if asked or path in tree:
                 print(describe_presence(path, tree, snapshot=True))
         return
-    tree = main_tree(folders, git_repo=args.git_repo)
+    tree = main_tree(folders, git_repo=args.git_repo, paths=asked)
     if tree is None:
         print('ON MAIN DEFERRED: upstream main unavailable. Record next UTC check and continue offline work')
         sys.exit(1)

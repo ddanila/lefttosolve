@@ -54,6 +54,33 @@ class AuditReads(unittest.TestCase):
                                  {'proofs/a.lean': 'blob'})
         self.assertEqual(gh.call_count, 2)
 
+    def test_exact_audit_without_local_tree_uses_pinned_file_lookup(self):
+        pinned = '0' * 40
+        path = 'proofs/a.lean'
+        blob = '1' * 40
+        for response, expected in (
+            (on_main.NOT_FOUND, {}),
+            (None, None),
+            ({'type': 'file', 'path': 'proofs/other.lean', 'sha': blob}, None),
+            ({'type': 'file', 'path': path, 'sha': blob}, {path: blob}),
+        ):
+            with self.subTest(response=response), patch.object(
+                on_main, 'gh_json', side_effect=[{'object': {'sha': pinned}}, response]
+            ) as gh, patch.object(on_main, 'snapshot_tree', return_value=None):
+                self.assertEqual(on_main.main_tree(('proofs',), git_repo='clone', paths=[path]),
+                                 expected)
+                gh.assert_called_with(f'repos/{on_main.UPSTREAM}/contents/{path}?ref={pinned}',
+                                      allow_missing=True)
+
+    def test_exact_lookup_distinguishes_404_from_gateway_failure(self):
+        for status, expected in ((404, on_main.NOT_FOUND), (502, None)):
+            result = subprocess.CompletedProcess([], 1, f'HTTP/2 {status}\n\n', '')
+            with self.subTest(status=status), patch.object(
+                on_main, 'queue_cooldown', return_value=None
+            ), patch.object(on_main.subprocess, 'run', return_value=result) as run, patch('sys.stderr'):
+                self.assertIs(on_main.gh_json('path', allow_missing=True), expected)
+                run.assert_called_once()
+
     def test_a_pinned_blob_can_be_read_locally_without_lazy_fetch(self):
         sha = on_main.blob_id(OURS)
         with patch.object(on_main, 'bounded_read', return_value=OURS) as local:
