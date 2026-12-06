@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, return to the cube-one coset question without stability. Test whether a finite translate cover forces a subgroup of bounded derived length and finite index, as in the quadratic argument.
+- Offline action: For MO 428515, extend the opposite-norm argument for two cube-one translates to larger lists. Start with translates inside a cyclic or elementary abelian coefficient subgroup and check which norms can be forced simultaneously.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
