@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether an involution U = T J T J^(-1) from a full quartic action with (T−1)A inside 4A has uniformly bounded displacement order. The equation (U−1)^2 = −2(U−1) gives a bound at half the module's exponent depth. A uniform bound, or an example excluding one, would clarify whether this route can control derived action.
+- Offline action: For MO 428515, test whether the bounded module displacement argument can handle the case where J^2 does not centralize the conjugation image. For powerfully embedded abelian sections with a centralizing J^2, derived conjugations already centralize 2A with no exponent hypothesis.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

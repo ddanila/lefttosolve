@@ -6339,13 +6339,29 @@ abelian group, the image of P on 2A is abelian. Equivalently,
 P′ centralizes 2A. No splitting of the extension by A or
 commutation between T and J is required.
 
-Under the weaker hypothesis (T−1)A ⊆ 4A, let A have
-exponent 2^e with e ≥ 1 and set m = ⌈e/2⌉. For every
-U above, F = U−1 satisfies F(A) ⊆ 4A, so F^m(A)
-lies in 4^m A = 0. But U²=1 gives F²=−2F, whence
-2^(m−1)F=0. The induced action on 2^(m−1)A again has
-θ acting as inversion, and P′ centralizes this subgroup.
-This gives a direct bound in terms of the module exponent
-without endomorphism divisibility. A uniform power
-depth independent of e is still needed for this route
-to give uniform descent.
+### Uniform displacement using only image containment
+
+The exponent-dependent estimate can be replaced by a bound
+independent of A. If U²=1 and F = U−1 maps A into 4A,
+then for B = F(A) we have
+
+    2B = F²(A) ⊆ F(4A) = 4B.
+
+Thus 2B = 4B. Since B is a finite abelian 2-group,
+iteration gives 2B=0. This proves that U centralizes 2A
+without dividing F by four in End(A).
+
+The action conclusion also holds under a weaker hypothesis on J.
+It suffices that J² centralize the conjugation image of P on A.
+Indeed θ² then acts trivially on that image, and with
+U = Tθ(T) one has (TJ)² = UJ² and (TJ)⁴ = U².
+The full quartic norm gives U²=1. If all conjugations
+satisfy (T−1)A ⊆ 4A, their θ-images do too, and hence
+(U−1)A ⊆ 4A. The displacement bound above shows that
+θ acts by inversion on the image on 2A, which must be
+abelian. Equivalently [A,P′] has exponent dividing two.
+In particular this applies to a powerfully embedded
+abelian normal subgroup A, meaning [A,P] ≤ 4A here,
+whenever the square of the splitting action commutes
+with the induced action. The case where it does not
+commute remains outside this argument.
