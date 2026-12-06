@@ -1858,7 +1858,21 @@ The next checked interval raises the formal cofactor cutoff to
 320,022,799 and the full-input cutoff to 2,004,302,790,137.
 Generate the interval with
 `screen_6263_prime_pairs.py 10211 320022799 --lean-interval 313767061`.
-[Latest checked interval](problems/a284760/Factor6263PairCertificates320022799.lean)
+[Checked interval](problems/a284760/Factor6263PairCertificates320022799.lean)
+
+At the certified floor 10427, Lean checked a six-slot grid over
+5,973 odd smaller factors. Below the prior grid limit, the stronger
+floor removes 22 of 460 pairs. The enlarged grid covers products below
+500,485,573 and leaves 586 candidates. Generate it with
+`screen_6263_prime_pairs.py 10427 500485573 --lean-slot-screen 6`.
+Its source SHA-256 is
+`e2902a0d0421473c2060818c253f297aaae17be404642e2c7c3bacaef22dc0cc`.
+The 148 pairs beyond the five-slot grid have numerically nonzero
+square residues and are in Lean replay. The first checked interval
+raises the formal cofactor cutoff to 321,375,391 and the full-input
+cutoff to 2,012,774,073,833. Generate the interval with
+`screen_6263_prime_pairs.py 10427 321375391 --lean-interval 320022799`.
+[Latest checked interval](problems/a284760/Factor6263PairCertificates321375391.lean)
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
