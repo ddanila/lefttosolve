@@ -15088,3 +15088,69 @@ shows that the eighth power may be necessary
 there. It leaves the interval (3/4,7/8] for
 an inner-square class-three fourth-power
 fibre unresolved.
+
+### The norm on the defect subgroup improves the density bound
+
+Let $P$ be a finite metabelian 2-group, let $j^4=1$
+normalize $P$, and let $d\ge2$. Suppose the passing
+fraction of the shifted fourth-power word exceeds
+$1-2^{-d}$. Then
+
+$$
+(xj)^{16}\in\gamma_{2d+1}(P)\qquad(x\in P).
+$$
+
+Indeed the abelian quotient norm vanishes by majority,
+and the filtered difference argument above puts every
+defect in $A=\gamma_{d+1}(P)$. This is an abelian normal
+subgroup preserved by $\theta=\operatorname{Ad}(j)$.
+Write its group law additively. On the fibre $Axj$,
+the fourth powers have the form
+$N_x(a)+(xj)^4$, where $N_x=1+T_x+T_x^2+T_x^3$
+and $T_x=\operatorname{Ad}(xj)|_A$. Each nonzero $N_x$
+has a kernel of index at least two, so its fibre is at
+most half passing. The fraction of $x\in P$ with
+$N_x=0$ therefore exceeds $1-2^{-(d-1)}$.
+
+Let $F_i=[A,{}_iP]$, so that the action differences
+$R_u-1$, with $R_u=\operatorname{Ad}(u)|_A$, send
+$F_i$ into $F_{i+1}$. On $A$, the $R_u$ commute
+because $P'$ centralizes $A$. For each $k$,
+write $T_x^k=S_k(x)\theta^k$, where
+$S_k(x)=\prod_{i=0}^{k-1}R_{\theta^i(x)}$ is a
+homomorphism in $x$ by that commutativity. Each
+$S_k(u)-1$ also sends $F_i$ into $F_{i+1}$. The
+$d$-fold right difference of $S_k(x)\theta^k$ is
+therefore a product of $d$ such displacements, followed
+by the fixed filtration-preserving action $\theta^k$ and
+an action preserving the filtration. Its image lies
+in $F_d$. Consequently the map $x\mapsto N_x$ into
+$\operatorname{Hom}(A,A/F_d)$ has vanishing $d$-fold
+differences. The degree-$(d-1)$ support bound and the
+strict density force it to be identically zero.
+
+Now $w=(xj)^4\in A$ is fixed by $T_x$. Thus
+$4w=N_x(w)\in F_d=\gamma_{2d+1}(P)$, as claimed.
+If $P$ is powerful and $P'$ has exponent at most
+$2^e$, this gives exponent at most
+$2^{4+\max(e-4d+2,0)}$ on the shifted coset. One can
+take the smaller of this and the earlier bound
+$2^{2+\max(e-2d+2,0)}$.
+
+The same norm argument applies with $A$ replaced
+by any $\gamma_m(P)$ for $m\ge2$. The fibre bound
+uses only the kernel size when the norm is nonzero.
+It holds whether the fourth-power offset is inside
+or outside the subgroup. Thus induction starting
+with the filtered fourth-power bound gives
+
+$$
+(xj)^{4^t}\in\gamma_{td+1}(P)\qquad(t\ge1).
+$$
+
+For powerful $P$, minimizing
+$2t+\max(e-2td+2,0)$ over positive $t$ bounds the
+binary logarithm of the coset exponent. For example,
+when $e=10$ and the passing fraction exceeds $3/4$,
+the choices $t=1,2,3$ give respective exponent
+bounds $1024,256,64$.
