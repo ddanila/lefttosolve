@@ -2927,8 +2927,8 @@ with only the point m = l covered just once.
 The fourth test covers the whole line l = 0 and
 the points m = l on the other two lines because
 1/l = l in F3 for l ≠ 0. Each point now passes
-at least twice, with (0,0) passing three times and
-all other points passing twice. All four equations
+at least twice, with (0,1) and (0,2) passing three
+times and all other points passing twice. All four equations
 have constant true class-two projections and proper
 solution sets in the matrix quotient. The example
 shows exactly where this quotient's unique-fiber
