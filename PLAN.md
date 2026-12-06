@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 245688, compare the curves for the two pairs of multipliers (m,n) and (m+n,m-n). Their squared roots are related by a sum-and-difference change. Test whether a 2-isogeny or a quadratic twist relates their ranks or square-class images, using the pair quotient formula in CANDIDATES.md.
+- Offline action: For MO 245688, compare the square classes of the two opposite-eigenspace points on the same isogeny quotient in CANDIDATES.md. Eliminate the ordinate scale t from their x-coordinates and test whether the resulting relation imposes a useful additional descent condition beyond the individual pair ranks.
 - Offline inputs: `CANDIDATES.md`
