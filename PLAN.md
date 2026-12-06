@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the depth gain 512 I_r^3 A inside D^(4r) A for the unscaled action ring can be iterated for derived words. Arbitrary intervening group coefficients are controlled there. The obstacle is retaining the odd-ideal structure after a depth gain or when adjoining divisions by four.
+- Offline action: For MO 428515, look for a structural bound on a quartic congruence image using its restriction kernels and squared-action centralizers. The kernel on 2^i A has nilpotency class at most the ceiling of i/2, and the centralizer of the squared action at every layer has abelian image at the next layer.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
