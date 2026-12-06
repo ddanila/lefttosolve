@@ -1336,3 +1336,40 @@ abelian action, use the palindromic composition. These
 are uniform positive substitutions even when the
 original marked action is nonabelian and contains more
 than two inverting conjugators.
+
+## Inverters generating normal cyclic subgroups
+
+Let H be the marked group of automorphisms, and suppose an
+inverter γ generates a cyclic subgroup normal in H. If γ
+inverts z, then so does every H-conjugate of γ. In fact a
+conjugate is a generator power of γ; for even order that
+power is odd, and for odd order inversion by γ implies
+z = z^(-1). It follows that γ inverts every individual
+orbit value h(z), since h^(-1)γh inverts z.
+
+Suppose a positive word W in orbit values already kills
+the inversion cases for a list of other automorphisms.
+Its reverse also kills those cases: replace z by z^(-1),
+which is inverted by the same automorphisms, and invert
+the resulting word. Thus P = W followed by its reverse
+is a palindrome killing the same list. When γ inverts z,
+it inverts every factor of P, so γ(P(z)) = P(z)^(-1).
+The word P(z)γ(P(z)) kills the enlarged list. Repeating
+this construction allows any number of inverters generating
+normal cyclic subgroups to be appended to a solved list.
+In particular, at most two other inverters suffice when
+their product has finite order.
+
+This settles all triples in the dihedral action of order
+eight. Every rotation generates a normal cyclic subgroup.
+A triple containing a rotation can therefore start with
+the other two automorphisms and append the rotation. For
+three distinct reflections, write them r^i s, with r of
+order four. Two of their indices have the same parity,
+hence differ by two, and the third has opposite parity.
+Conjugation by the third interchanges the first two:
+it sends r^i s to r^(2j-i)s when the third index is j.
+The preceding pair-normalizing construction applies.
+Repeated inverters need only be listed once. This leaves
+the full four-reflection list and triples in larger
+nonabelian actions as separate cases.

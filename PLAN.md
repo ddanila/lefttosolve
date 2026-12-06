@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, examine arbitrary triples of inverters in a finite 2-group of automorphisms. Determine which triples reduce after quotienting a subgroup with commuting orbits, and test the remaining triples for simultaneous free cancellation.
+- Offline action: For MO 428515, test simultaneous free cancellation for all four reflections in the dihedral action of order eight. Rotations can be appended once the reflections are handled.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
