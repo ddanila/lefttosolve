@@ -368,5 +368,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, apply the uniform derived-length bound for full quartic operator actions with weak power-image congruence (or dual order lowering) to powerful group sections. Test whether a bounded number of such actions detects the derived terms, and identify what is needed to pass from near-full quartic fibres to full actions.
+- Offline action: For MO 428515, apply the uniform derived-length bound for full quartic operator actions with weak power-image congruence (or dual order lowering) to powerful group sections. Use the finite cubic displacement bound on 128A to test whether joint control of norm-two generators can detect derived terms in powerful sections. The passage from near-full quartic fibres to full actions remains open.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
