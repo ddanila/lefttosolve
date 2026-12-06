@@ -7451,3 +7451,117 @@ simple ambient intervals. For a
 proper active factor, multiply by
 the weighted quotient comparison
 as in the cyclic order-four case.
+
+### The involution stabilizer completes the PSL2 family
+
+Let \(H_1=\langle x\rangle\) have order two
+in \(T=\operatorname{PSL}_2(p)\), \(p\ge13\),
+with squarefree index \(n_0\).
+The \(2\)-part of \(|T|\) is four, so
+the torus of \(x\) has order
+\(m=(p\pm1)/2=2r\) with \(r\) odd.
+Put \(t=(p\mp1)/2\), the odd torus order.
+Then \(n_0=pmt\), and the centralizer
+of the involution is the dihedral torus
+normalizer of order \(2m\).
+Write \(R=\tau(r)\) and \(S=\tau(t)\).
+Here \(r,t\ge3\), so \(R,S\ge2\).
+[Subgroup types and conjugacy classes](https://eprints.soton.ac.uk/508925/1/2411.02219v1.pdf#page=3)
+[Involution centralizers, Appendix A](https://annals.math.princeton.edu/wp-content/uploads/annals-v172-n2-p11-p.pdf#page=41)
+
+For an active orbit factor, bound the
+fibers of the proper intersections as
+in the cyclic order-four case. The
+cyclic subgroups containing \(x\) are
+the subgroups of its own torus of orders
+\(2u\), \(u\mid r\). Their normalizer
+kernels are dihedral of order \(2r/u\),
+so each fiber has size at most \(r/u\),
+by reducing to a unique relative
+complement modulo the odd rotation
+kernel and then averaging. The
+dihedral overgroups in which \(x\)
+is a rotation have the same possible
+rotation orders \(2u\), and for each
+there are \(r/u\) such subgroups
+in the torus normalizer. They are
+self-normalizing for rotation order
+greater than two. The rotation-order-two
+case gives exactly \(r\) Klein-four
+overgroups containing \(x\), all
+contained in its centralizer. Their
+normalizer kernels have order at most
+three and their fibers are unique:
+both 2 and 3 divide \(n_0\), so the
+affine-order criterion applies.
+Together all these cyclic and dihedral
+rotation cases cost at most \(2\sigma(r)\).
+
+For reflection occurrences in dihedral
+subgroups of rotation order \(d>2\)
+dividing \(a=m\) or \(t\), there are
+exactly \(m\) overgroups for each \(d\).
+Indeed the torus of order \(a\) has
+\(|T|/(2a)\) conjugates, there are \(a/d\)
+such dihedral groups in each, and each
+gives \(d\) reflections. The rotation
+subgroup determines the torus, so this
+counts each incidence once. Divide by
+the size \(|T|/(2m)\) of the unique
+involution class. These fibers are
+unique since each normalizer kernel
+has order at most two and \(2\mid n_0\).
+Hence all reflection cases cost at
+most \(m(2R+S-3)\).
+
+There are no \(S_4\)'s because \(|T|_2=4\).
+The single class of \(A_4\)'s contributes
+at most \(r\) overgroups of \(x\), and
+each of the at most two classes of
+\(A_5\)'s contributes at most \(r\):
+double count the three involutions in
+each \(A_4\) and fifteen in each \(A_5\),
+using self-normalization and the same
+size of the involution class.
+Those fibers are unique.
+Finally, in the split case the two
+Borels at the eigenlines give at most
+\(2\sigma(r)\) in total, using their
+cyclic normalizer kernels as for \(C_4\).
+In the nonsplit case this term is absent.
+
+With the top included, the fiber bound is
+at most \(1+8rR+2rS-3r\) in the split
+case, using \(\sigma(r)\le rR\);
+in the nonsplit case it is at most
+\(1+6rR+2rS-3r\).
+In the split case
+\((C_p\rtimes C_m)\times C_t\)
+has order \(n_0\) and at least
+\(p(2R-1)S\) product subgroups.
+Since \(p=4r+1\), this exceeds the bound
+for \(R,S\ge2\).
+In the nonsplit case
+\((C_p\rtimes C_t)\times C_m\)
+has order \(n_0\) and at least
+\(2Rp(S-1)\) product subgroups,
+which exceeds the bound using \(p=4r-1\).
+In each case the indicated action is
+faithful since the complement order
+divides \(p-1\), and each of its
+nontrivial subgroups has \(p\)
+translation conjugates. The inequalities
+can be checked at \(R=S=2\), since the
+difference increases in each variable.
+
+These groups suffice both for the
+simple ambient intervals and, after
+multiplying by the inductive weighted
+quotient comparison, for the proper
+active-factor cases. Together with the
+small-field checks and the previous
+families, this excludes
+\(\operatorname{PSL}_2(q)\) as the ambient
+simple group or as an active simple
+minimal-normal orbit image in a
+smallest squarefree counterexample.
