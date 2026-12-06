@@ -21036,3 +21036,45 @@ from the group, including classes represented by
 deep commutators and powers. They do not yet give
 the corresponding identities on arbitrary products
 in the graded associative algebra.
+
+### Homogeneous adjoints in the graded displacement Lie algebra are 3-Engel
+
+Write \(F_i\) for the image of the \(i\)-th augmentation
+power in the displacement algebra and
+\(G_i=\{g:g-1\in F_i\}\). The images of \(G_i\) under
+\(g\mapsto g-1\bmod F_{i+1}\) form vector spaces over
+\(\mathbb F_2\): products add the classes. These spaces
+are closed in the associated graded algebra under Lie
+brackets and restricted squares, by the leading terms
+of group commutators and squares.
+
+For homogeneous group-induced classes \(X,Y\), the class
+\(X^2\) is represented by the displacement of \(g^2\) if
+\(X\) is represented by that of \(g\). Apply full cubic
+polarization to \(X,X^2,Y\). The terms \(X^3Y\) and
+\(YX^3\) each occur twice and cancel. The result is
+\[
+  XYX^2+X^2YX=0.
+\]
+Also \(X^3=0\) by the original cubic displacement law.
+It follows that
+\[
+  [Y,X,X,X]
+  =YX^3+XYX^2+X^2YX+X^3Y=0
+\]
+for the left-normed Lie bracket. Thus the adjoint
+operator of a homogeneous group-induced class has
+cube zero on the whole graded Lie algebra of
+group-induced classes, by linearity in \(Y\).
+
+In group filtration terms, this gives the extra step
+\[
+  [h,g,g,g]\in G_{b+3a+1}
+  \qquad (g\in G_a,\ h\in G_b).
+\]
+The usual filtration estimate only puts this
+commutator in \(G_{b+3a}\). The proof concerns
+homogeneous adjoints and one step of filtration
+gain. A uniform derived-length conclusion would
+require control of mixed adjoints or an argument
+that iterates the gain on suitable group words.
