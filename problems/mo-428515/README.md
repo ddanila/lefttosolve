@@ -13264,6 +13264,43 @@ quotient fibres have equal size. Thus the original group
 has a positive equation of degree $8\cdot4^d$, independent
 of the sizes of the derived layers.
 
+### Powerful nonabelian sections in the lifting series
+
+The same argument also works with a normal series
+$N=N_0\ge N_1\ge\cdots\ge N_\ell=1$ in the ambient
+group $\langle P,j\rangle$. Suppose the quartic passing
+fraction in $Pj$ is greater than $3/4$, and its image
+modulo $N$ has exponent dividing $m$. Allow the following
+types of section $H/K=N_i/N_{i+1}$:
+
+- An abelian section, with a degree-four descent.
+- A powerful 2-group section on which every element of
+  $Pj$ acts by an automorphism whose square is inner,
+  with a degree-eight descent.
+- A section of exponent dividing $e$, with a degree-$e$
+  descent by ordinary powering.
+
+The second condition is satisfied, for example, if the
+image of the ambient action in $\operatorname{Out}(H/K)$
+has exponent dividing two. Refine majority cosets as above
+using the threshold $3/4$ at every step. This gives one
+passing $t$ with passing fraction greater than $3/4$ in
+every $N_i t$. For a powerful section, pass to
+$\langle H,t\rangle/K$. The coset $(H/K)(tK)$ still has
+passing fraction greater than $3/4$ by equal fibre sizes,
+and $(tK)^4=1$. The inner-square theorem applies to this
+section and gives $(ht)^8\in K$ for all $h\in H$.
+For an abelian section, $(ht)^4\in K$ by the norm argument.
+For a bounded-exponent section, $h^e\in K$ directly.
+
+Starting with $(xt)^m$ and composing these descents gives
+a single positive equation on $P$. If there are $a$
+abelian sections and $b$ powerful sections, the degree
+is $m4^a8^b$ times the product of the chosen exponents
+of the bounded-exponent sections. This allows sections
+of unbounded exponent with nonabelian multiplication
+whenever their outer action has the stated square property.
+
 ### A shifted fibre of exactly three quarters needs the eighth power
 
 The strict density hypothesis cannot be replaced by
