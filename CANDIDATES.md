@@ -1080,6 +1080,13 @@ removed 58 rows before cube checks. No remaining row passed.
 At 287557 the independent recurrence matched the exact square survivor
 79122746332, which failed the cube test.
 
+The 290,001–295,000 extension tested 392 primes and 57,325,125
+exponent classes. Of 202 square survivors, 194 were compatible with
+6263 and 143 passed the middle-index filters. The gcd restriction
+removed 54 rows before cube checks. No remaining row passed.
+At 292517 the independent recurrence matched the exact square survivor
+14930360194, which failed the cube test.
+
 The independent recurrence is tracked in
 [screen_prime_direct.cpp](problems/a284760/screen_prime_direct.cpp).
 Build it with `c++ -std=c++17 -O3 problems/a284760/screen_prime_direct.cpp -o /tmp/a284760-direct`,
@@ -1097,10 +1104,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 290011. With the cofactor scan through 2·10¹², the numerical
+screen is 295007. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-290011² = 84,106,380,121. The numerical bound for multiples of 6263 is
-6263·290011² = 526,758,258,697,823.
+295007² = 87,029,130,049. The numerical bound for multiples of 6263 is
+6263·295007² = 545,063,441,496,887.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -1921,7 +1928,14 @@ The next checked interval raises the formal cofactor cutoff to
 335,057,861 and the full-input cutoff to 2,098,467,383,443.
 Generate the interval with
 `screen_6263_prime_pairs.py 10427 335057861 --lean-interval 328251067`.
-[Latest checked interval](problems/a284760/Factor6263PairCertificates335057861.lean)
+[Checked interval](problems/a284760/Factor6263PairCertificates335057861.lean)
+The next interval uses 105 modular sum certificates and the
+[six-slot grid](problems/a284760/Factor6263PairScreen500485573.lean)
+to raise the cofactor cutoff to 392,017,013. Below
+2,455,202,552,419, an odd composite quartic zero divisible by 6263
+must have a prime cofactor. Generate the
+[checked interval](problems/a284760/Factor6263PairCertificates392017013.lean)
+with `screen_6263_prime_pairs.py 10427 392017013 --lean-interval 335057861`.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
