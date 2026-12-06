@@ -2020,6 +2020,10 @@ The last interval raises the full-input cutoff to 3,012,777,739,021.
 Generate each interval with `screen_6263_prime_pairs.py 10831 UPPER --lean-interval LOWER`,
 using 421229243 as the first lower bound and each upper bound as
 the next lower bound.
+Two further checked intervals add nine certificates and move
+the cofactor cutoff through [487,856,923](problems/a284760/Factor6263PairCertificates487856923.lean)
+to [490,380,509](problems/a284760/Factor6263PairCertificates490380509.lean).
+The corresponding full-input cutoff is 3,071,253,127,867.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
