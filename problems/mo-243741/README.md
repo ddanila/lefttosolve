@@ -291,3 +291,39 @@ dim(X) plus or minus one. These two smallest
 codegrees therefore permit targeted checks on
 dimension tuples without a search over possible
 character tables.
+
+## Codegree seven is impossible
+
+Write the three distinct nonunit dimensions as s<m<L
+with multiplicities w_s,w_m,w_L, two of which are one
+and one of which is two. At codegree seven we have
+L=s+m±1. Modulo the gcd of any two distinct dimensions,
+the third dimension is therefore ±1. Since this gcd
+divides the total dimension, it divides one plus the
+multiplicity of that third dimension. It follows that
+smL/lcm(s,m,L)≤2·2·3=12, using the product of the
+three pairwise gcds as an upper bound.
+
+In particular smL≤12D. On the other hand
+D≤1+4L² and L≤2m+1≤5m/2, so
+
+    D/(smL) ≤ (4+1/L²)·(5/2)/s ≤ 85/(8s).
+
+It follows that s≤127. For each s, each multiplicity
+pattern and each sign ε, the middle dimension m must
+divide 1+w_s s²+w_L(s+ε)² by reducing D modulo m.
+This gives a finite exact search without any assumption
+about the maximum dimension.
+
+The command below leaves four dimension tuples after
+Frobenius divisibility. For each it fixes the repeated
+dimensions as the dual pair and exhausts the joint
+dimension equations and reciprocity constraints.
+
+    scripts/capped.sh python3 problems/mo-243741/check_small_ranks.py --codegree-seven
+
+The four nonunit tuples are (2,2,3,6), (2,2,6,9),
+(2,6,6,7), and (3,7,7,9). None admits a coefficient
+tensor. Thus a nonpointed simple rank-five candidate
+with a non-self-dual pair must have codegree at least
+eight.

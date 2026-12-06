@@ -143,13 +143,44 @@ def simple_dimension_tuples(least_dimension, nonunits):
     yield from extend((least_dimension,))
 
 
+def check_codegree_seven():
+    """Check all tuples allowed by the single-pair codegree-seven bound."""
+    for repeated in range(3):
+        weights = [1, 1, 1]
+        weights[repeated] = 2
+        for least in range(2, 128):
+            for sign in (-1, 1):
+                subtotal = 1 + weights[0] * least**2 + weights[2] * (least + sign)**2
+                for middle in divisors(subtotal, primes_through(isqrt(subtotal))):
+                    if middle <= least:
+                        continue
+                    values = (least, middle, least + middle + sign)
+                    total = 1 + sum(weight * value**2 for weight, value in zip(weights, values))
+                    if any(total % value for value in values):
+                        continue
+                    dimensions = tuple(value for value, weight in zip(values, weights)
+                                       for _ in range(weight))
+                    first, second = [i for i, value in enumerate(dimensions)
+                                     if value == values[repeated]]
+                    dual = list(range(4))
+                    dual[first], dual[second] = second, first
+                    count = sum(1 for _ in tables(dimensions, dual))
+                    print(f'Dimensions={(1, *dimensions)} total={total} tensors={count}')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('maximum_dimension', type=int, nargs='?')
     parser.add_argument('--maximum-least-dimension', type=int)
+    parser.add_argument('--codegree-seven', action='store_true')
     args = parser.parse_args()
+    if args.codegree_seven:
+        if args.maximum_dimension is not None or args.maximum_least_dimension is not None:
+            parser.error('--codegree-seven takes no dimension bound')
+        check_codegree_seven()
+        return
     if (args.maximum_dimension is None) == (args.maximum_least_dimension is None):
-        parser.error('specify either maximum_dimension or --maximum-least-dimension')
+        parser.error('specify a dimension bound or --codegree-seven')
     for nonunits in range(2, 5):
         counts = dict(tuples=0, tensors=0, associative=0, simple=0)
         if args.maximum_dimension is not None:
