@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 245688, compare the square classes of x+L/i², x+L/j² and x+L/k² on the elliptic quotients in CANDIDATES.md. Derive which torsion coset modulo twice the group a lift must lie in, to see whether the positive-rank slopes can be narrowed without scanning rational points by height.
+- Offline action: For MO 245688, compare the two rank-one reciprocal quotients for slope 42 described in CANDIDATES.md. A lift has the same square U on both curves and lies in twice both rational groups. Identify the additional square-class conditions and whether a shared-coordinate argument can eliminate nonzero lifts.
 - Offline inputs: `CANDIDATES.md`
