@@ -9684,3 +9684,50 @@ chosen roots, such as the class-two square
 formula. It leaves open a canonical
 additive structure using auxiliary elements
 or intrinsic subgroup data.
+
+### Positive-density shifted quartics in a fixed virtually uniform group
+
+Let P be a compact pro-2 group with an open uniform
+subgroup V that is normal in P and invariant under
+a given normalizing coefficient j. The coefficient
+may act with order greater than four; assume
+j⁴∈P so that the fourth powers of Pj lie in P.
+On each of the finitely many V-cosets in Pj, the
+fourth-power fibre is either full or has Haar
+measure zero. If any coset is full, V has derived
+length at most four.
+
+To see this, take a coset Vr. If r⁴∉V, the coset
+has no solutions, since r normalizes V. Otherwise
+the expression (vr)⁴ in V is the product of four
+conjugation twists of v followed by the constant
+r⁴. In uniform logarithmic coordinates the twists
+are linear and multiplication is given by the
+restricted BCH series. Thus the logarithm of the
+expression is a vector of restricted analytic
+functions on the full lattice. If a coordinate
+is nonzero as a function, its zero set has measure
+zero by the multivariable Strassmann argument
+above. Otherwise the entire coset is good.
+
+In a full coset select a representative r₀ with
+r₀⁴=1. Its conjugation action on V then has order
+dividing four and satisfies the full splitting
+identity there. The fixed-free Lie argument
+gives the derived-length bound for V. This does
+not require a finite-order lift of the action
+defined by the original coefficient j.
+
+For the finite quotients by V^(2^n), the densities
+of the shifted fourth-power fibres decrease to
+F/[P:V], where F counts the full V-cosets in Pj.
+This is continuity of Haar measure along the
+nested congruence tests; partial cosets contribute
+zero in the limit. In particular positive
+density bounded away from zero at arbitrarily
+deep levels of one fixed virtually uniform
+group yields a common soluble subgroup V of
+derived length at most four in all the finite
+images. The index depends on the chosen group;
+the result makes no uniformity claim when the
+ambient group varies.
