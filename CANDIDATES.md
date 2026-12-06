@@ -12356,3 +12356,546 @@ lead to the lower branch
 \(N_G(P)\), completing
 the triality case.
 [Kleidman's triality table](https://ndl.ethernet.edu.et/bitstream/123456789/33955/1/125.pdf.pdf#page=420)
+
+### Squarefree primitive degree and odd orthogonal groups
+
+The classification of primitive groups of
+squarefree degree gives a general
+containment substitute in this reduction.
+For a simple group of Lie rank at least
+three, every maximal subgroup of squarefree
+index is parabolic: the coset action is
+faithful, primitive, and of squarefree
+degree, so the Li–Seress classification
+applies. Consequently every proper
+subgroup of squarefree index, including
+each intersection \(D=K\cap T<T\), lies
+in a maximal parabolic. We only require
+this for groups of relative rank at
+least three, so both standard conventions
+for Lie rank suffice.
+[Li–Seress, The Primitive Permutation Groups of Squarefree Degree](https://doi.org/10.1112/S0024609303002145)
+
+For odd \(q\), this observation completes
+the orthogonal comparison. The polar-space
+formula for the index of the stabilizer
+of a totally singular \(k\)-space is
+the Gaussian binomial in the Witt rank
+times a product of \(k\) factors of the
+form \(q^j+1\). Each is even. For split
+even dimension at maximum Witt rank
+there are two generator families, so
+the index for one family uses \(k-1\)
+such factors (the omitted factor is
+\(q^0+1=2\)). In rank at least three
+each maximal parabolic other than
+the point stabilizer thus has index
+divisible by four. In type \(D\) we
+use this statement for the two
+generator types and the ordinary
+isotropic-space types; the
+codimension-one subspaces of
+generators do not give an additional
+maximal parabolic.
+[Polar-space subspace counts](https://link.springer.com/article/10.1007/s10623-024-01491-x)
+
+There is at most one singular point
+fixed by \(L\). If it fixed distinct
+orthogonal singular points, their
+span would be an invariant totally
+singular plane and would force the
+excluded factor four. Otherwise
+their span would be a nondegenerate
+hyperbolic plane. Its stabilizer
+has defining part at most that of
+the orthogonal complement, since
+the two-dimensional orthogonal
+factor has order prime to \(p\).
+In dimension \(2n+1\) this is
+\(q^{(n-1)^2}<q^{n^2}/p\), and in
+dimension \(2n\) it is
+\(q^{(n-1)(n-2)}<q^{n(n-1)}/p\).
+Neither can contain the near-Sylow
+\(V\) of \(L\). Thus every proper
+\(D\) has as its unique maximal
+overgroup the same point parabolic.
+The lower normalizer and upper
+\(TH\) branches each cost at most
+\(1/2\). The low-rank orthogonal
+isomorphisms reduce to the linear,
+unitary and symplectic families
+already covered.
+
+### Simply laced split types over nonprime fields
+
+The neighbor-flag argument also
+handles split types \(D_n,E_6,E_7,E_8\)
+when \(q=p^f\) with \(f>1\).
+The squarefree primitive-degree
+classification supplies parabolic
+containment. The Chevalley root
+commutators have leading coefficients
+\(\pm1\) in the simply laced root
+system, so descending height gives
+that the abelianization of \(U\)
+is the direct sum of its simple
+root coordinates in all
+characteristics. Also \(q>p\)
+gives a unique \(U\) extending
+\(V\).
+
+For a proper deficient \(D\) choose
+the minimal standard parabolic
+containing it, whose Levi nodes
+are \(J\) and radical is \(R\).
+Every containing parabolic is
+standard since it contains the
+unique extending Sylow. Project
+to each simple projective factor
+of the Levi. The projection
+cannot lie in a proper parabolic
+because its inverse image would
+give a smaller standard
+parabolic containing \(D\).
+The projection here allows the
+diagonal action of the Levi.
+Its intersection with the
+simple factor has squarefree
+index, by the index identity
+for a normal subgroup applied
+to the Levi projection. It also
+contains a defining Sylow
+or a subgroup of index \(p\)
+in one, since it contains
+the image of \(V\).
+
+A proper intersection of rank
+at least two is parabolic-contained
+by Li–Seress in rank at least
+three, and by the type-\(A_2\)
+near-Sylow calculation in
+rank two. If the intersection
+contains a full Sylow one
+can use the full-Sylow lemma
+in any rank. In each applicable
+proper case its containing
+parabolics all contain the
+same extending Sylow; the
+diagonal projective image
+normalizes the intersection
+and preserves types, so it
+preserves each such parabolic.
+This contradicts minimality
+of \(J\). A full projective
+factor lifts to the derived
+factor by perfection. It
+can be isolated in the
+Levi image of \(D\) because
+the image of \(V\) meets a
+root group in that single
+factor nontrivially:
+\(q/p>1\). The normal
+intersection with the
+embedded factor thus
+surjects modulo its center,
+and perfection gives the
+full factor.
+
+If \(R\not\le V\), all projected
+Sylows are full. The reflection
+argument excludes support on an
+omitted root adjacent to \(J\).
+The remaining supported omitted
+coordinates are invariant under
+the derived Levi by connectedness
+of root support as above.
+They define additive homomorphisms
+on \(D'\) and are zero on
+\(D''\), whose Sylow projects
+onto the full defining Sylow
+of each perfect Levi factor.
+Thus no supported node is
+inside \(J\). If \(R\le V\),
+some projection is deficient
+or \(D\) would have a full
+Sylow. The deficiency puts
+all support in one rank-one
+component, since rank at
+least two was excluded above.
+Therefore in either case every
+neighbor of every supported
+node is outside \(J\). The
+standard parabolic for those
+omitted neighbor dimensions
+is a proper common overgroup
+for every deficient \(D\).
+It is normalized by \(N_G(V)\),
+which preserves the unique
+Sylow and acts on the simple
+coordinates by field,
+diagonal and diagram maps.
+The lower normalizer branch
+and the upper branch above
+\(\langle H,U\rangle\) again
+complete the comparison.
+
+### Split exceptional groups via parabolic index factors
+
+For split type \(F_4,E_6,E_7,E_8\), use
+Li–Seress to restrict proper squarefree-index
+overgroups to maximal parabolics.
+For a Levi Weyl type \(J\), the index
+is the quotient of the Weyl Poincaré
+polynomials, evaluated at \(q\).
+A Weyl invariant degree \(d\) contributes
+\((q^d-1)/(q-1)\), so the multiplicity
+of \(\Phi_i(q)\), for \(i>1\), is the
+difference between the numbers of
+degrees divisible by \(i\).
+A repeated value rules out squarefree
+index independently of the field.
+[Weyl degrees and Poincaré polynomials](https://eprints.lse.ac.uk/79803/1/Wynn_Building%20exact%20confidence_2017.pdf#page=11)
+
+Deleting one diagram node at a time
+gives the following table. Each
+displayed subscript witnesses a
+repeated cyclotomic factor.
+
+| Type | Levi types ruled out by a repeated factor | Remaining Levi types |
+| --- | --- | --- |
+| \(F_4\) | \(A_2A_1\) (2) | \(B_3,C_3\) |
+| \(E_6\) | \(D_5\) (3), \(A_4A_1\) (3), \(A_2^2A_1\) (4) | \(A_5\) |
+| \(E_7\) | \(A_1A_5,E_6,A_1D_5,A_2A_4,A_6,A_2A_3A_1\) (all 2) | \(D_6\) |
+| \(E_8\) | \(E_7\) (4), all others (2) | None |
+
+For \(F_4\) and \(E_6\) the types
+remaining in the table are also
+excluded at odd \(q\), since their
+indices contain both \(\Phi_2(q)\)
+and \(\Phi_4(q)\), which are even.
+For \(E_7\), only the single node
+with Levi \(D_6\) remains at any
+field size. For \(E_6\) at even
+\(q\) the sole possible node is the
+one with Levi \(A_5\). In even
+\(F_4\), only the two end nodes
+can remain.
+
+There cannot be two maximal
+parabolics of the same allowed
+type containing \(L\) in any
+of these cases. If the
+extending Sylow is unique,
+standard parabolics already
+give uniqueness. Otherwise
+Bruhat length one forces
+\(q=p\) and \(V\) to be the
+radical of the rank-one
+parabolic \(P_{\{i\}}\) of
+some node \(i\). All extending
+Sylows are panel chambers
+and agree on all maximal
+types except \(i\). Two
+different type-\(i\) maximal
+parabolics containing \(V\)
+can be put in the form
+\(P_i\) and \(P_i^{n_i}\) by
+the rank-one group's action
+on ordered pairs of panel
+chambers, where \(n_i\)
+represents the simple
+reflection. Their
+intersection is contained
+in the standard maximal
+parabolic at every neighbor
+\(j\) of \(i\). Indeed, work
+with split algebraic
+parabolics sharing the
+standard torus before
+taking rational points
+and the central quotient.
+Their intersection is
+generated by the common
+torus and common root
+groups. A negative root
+\(-\beta\) allowed in
+\(P_i\) has \(\beta\)
+supported away from \(i\).
+If \(\beta\) uses \(j\),
+reflecting it at \(i\)
+introduces a positive
+coefficient of \(i\),
+so \(-\beta\) is absent
+from the common roots.
+This proves the asserted
+containment at \(j\).
+In each allowed case
+above, the neighbors of
+the allowed node have
+nonsquarefree indices.
+Thus \(L\) cannot belong
+to two such parabolics.
+[Intersection of parabolics sharing a torus](https://nzdr.ru/data/media/biblio/kolxoz/M/MA/MAr/Digne%20F.%2C%20Michel%20J.%20Representations%20of%20finite%20groups%20of%20Lie%20type%20%28CUP%29%28163s%29_MAr_.pdf#page=31)
+
+For \(E_6,E_7\), there is
+therefore at most one
+maximal parabolic above
+\(L\), and the usual lower
+normalizer and upper
+\(TH\) branches suffice.
+For \(F_4\), there are at
+most two, one of each
+end type. An overgroup
+with proper intersection
+\(D\) stabilizes its
+nonempty set of maximal
+overgroups in \(T\), so
+there are at most three
+lower branches: the
+two individual normalizers
+and the set stabilizer.
+The latter's intersection
+with \(T\) preserves types
+and is contained in an
+individual parabolic.
+Each end parabolic index
+has the factors
+\(\Phi_2,\Phi_3,\Phi_4,\Phi_6,\Phi_8,\Phi_{12}\)
+evaluated at \(q\); if
+squarefree it has at
+least six distinct primes.
+Thus the three lower
+costs are each at most
+\(1/64\), and the
+upper branch above
+\(TH\) costs at most
+\(1/2\). This completes
+all four split exceptional
+families in the squarefree
+reduction.
+
+### Binary split orthogonal groups
+
+For \(D_n(2)\), \(n\ge4\), the simply
+laced Levi argument extends to the
+binary field. The torus has trivial
+rational points, and the Levi factors
+have no diagonal extension. A
+projection to a rank-at-least-two
+factor containing a full Sylow
+or a near-Sylow must be full:
+in rank two use the
+\(\operatorname{PSL}_3(2)\)
+maximal subgroup list, and in
+higher ranks use Li–Seress on
+the squarefree projection
+index. Otherwise a proper
+parabolic of that factor
+would refine the minimal
+containing parabolic of \(D\).
+A rank-one projection with
+a full Sylow is likewise
+full by minimality.
+
+When \(R\not\le V\), the full
+projected Sylow isolates each
+derived factor, including
+the rank-one groups \(S_3\),
+where the Sylow conjugates
+generate the group. The
+reflection test forces any
+supported omitted node to
+have no Levi neighbors.
+The second-derived-subgroup
+argument excludes support
+inside the perfect factors,
+since the projection of
+\(D''\) onto each \(S_3\)
+factor is trivial. Inside
+a rank-one factor the
+support is allowed, but
+all its neighbors are
+already omitted. When
+\(R\le V\), a deficient
+projection must have rank
+one by the preceding
+parabolic containment.
+If the projections are
+all full, any factor of
+rank at least two is
+isolated using a
+nonsimple root group in
+\(V\) and therefore has
+zero support. In all
+cases the common
+neighbor parabolic
+exists. With mixed
+support the unique
+Sylow gives the same
+two branches as before.
+
+For a single-node
+coordinate kernel take
+its three panel Sylows.
+They share all neighbor
+vertices, so the common
+neighbor parabolic
+again gives the lower
+branch. The upper
+quotient count from
+binary type A applies
+because \(B=U\): full
+intersections are
+parabolics and each
+quotient subgroup
+allows at most
+\((1+y)2^{|F|}\) choices,
+where \(F\) is the
+set of common fixed
+types of \(L\) outside
+the varying panel
+type and \(y=0,1,3\)
+is the number of
+fixed panel chambers.
+The first dimension
+or type in the flag
+at \(F\) has an index
+with at least two
+nontrivial factors:
+for an ordinary
+isotropic-space
+stabilizer use the
+polar-space count,
+with \((2^n-1)(2^{n-1}+1)\)
+for a point, and
+for a generator
+type use
+\(\prod_{j=1}^{n-1}(2^j+1)\).
+These yield at least
+two primes because
+the index is
+squarefree. Each
+further flag step
+adds another prime,
+and \([P_F:L]\) contributes
+2 and, when all
+three panel chambers
+are fixed, also 3.
+Here the panel node
+is isolated in the
+Levi of \(P_F\),
+because all its
+neighbor types
+belong to \(F\),
+so \(P_F\) acts
+fully on the panel.
+This yields the
+same half-cost
+upper bound as in
+binary type A.
+The binary case
+completes split
+orthogonal type D
+over all fields.
+
+### Twisted exceptional type E6
+
+The four maximal parabolic types
+of \({}^2E_6(q)\) come from deleting
+one orbit of the reversal of
+the two length-two arms of the
+absolute \(E_6\) diagram.
+The semisimple Levi types are
+\({}^2D_4(q)\),
+\(A_1(q^2)A_2(q)\),
+\(A_2(q^2)A_1(q)\), and
+\({}^2A_5(q)\).
+In the first two cases the
+center torus factor has order
+\(q^2-1\), because its two
+characters are exchanged.
+In the last two it has
+order \(q-1\). These
+torus factors multiply
+the simply connected
+derived Levi orders
+in the order formula:
+one may work in the
+simply connected group,
+then cancel the full
+center in the index.
+[Twisted E6 diagram and parabolic conventions](https://academic.oup.com/imrn/article/2021/16/12054/5587718)
+
+The prime-to-defining-part
+numerator for the index is
+\[
+ (q^2-1)(q^5+1)(q^6-1)(q^8-1)(q^9+1)(q^{12}-1).
+\]
+It contains six factors
+of \(\Phi_2(q)\). The
+first three Levi denominators
+remove respectively four,
+three and three of them,
+so those indices are
+nonsquarefree. For
+\({}^2A_5(q)\) the
+index simplifies to
+\[
+ \frac{(q^8-1)(q^9+1)(q^{12}-1)}
+      {(q^3+1)(q^4-1)(q-1)} .
+\]
+It contains both
+\(\Phi_2(q)\) and
+\(\Phi_4(q)\), excluding
+odd \(q\). In even
+\(q\) this is the
+sole allowed type.
+
+By Li–Seress every
+proper squarefree-index
+overgroup is parabolic-contained.
+With a unique Sylow
+extending \(V\) there
+is only one allowed
+maximal parabolic
+containing \(L\).
+Otherwise the Bruhat
+length-one argument
+puts \(V\) in a
+rank-one panel at
+a simple orbit with
+parameter \(p\).
+Only if that panel
+varies the allowed
+type is there a
+possibility of two
+such parabolics.
+That type is the
+fixed end node whose
+deletion leaves
+\({}^2A_5(q)\); its
+neighbor is also
+fixed by the absolute
+diagram automorphism.
+Thus the common-root
+intersection argument
+for split exceptional
+types applies to
+these two fixed
+nodes in the absolute
+root system, and
+then to fixed points.
+Two allowed parabolics
+in this panel would
+give containment
+in the forbidden
+neighbor parabolic.
+Hence the allowed
+type determines a
+unique maximal
+overgroup of \(L\).
+The two normalizer
+and \(TH\) branches
+complete the
+squarefree comparison
+for twisted \(E_6\).
