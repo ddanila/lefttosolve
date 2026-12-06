@@ -31,5 +31,20 @@ if SquarefreePrimitiveStabilizers(5, 41) <>
     [[5, 2, 10, 6], [6, 1, 60, 6], [7, 5, 168, 15], [8, 3, 1344, 15]] then
   Error("unexpected list of squarefree primitive stabilizers");
 fi;
-Print("Four small primitive stabilizers verified; every one is maximal.\n");
+Print("Four small primitive alternating stabilizers verified; every one is maximal.\n");
+
+symmetricCases := [];
+for degree in [5..41] do
+  for id in [1..NrPrimitiveGroups(degree)] do
+    group := PrimitiveGroup(degree, id);
+    index := Factorial(degree)/Size(group);
+    if index > 2 and Length(Set(FactorsInt(index))) = Length(FactorsInt(index)) then
+      Add(symmetricCases, [degree, id, index]);
+    fi;
+  od;
+od;
+if symmetricCases <> [[5, 3, 6], [6, 2, 6], [7, 5, 30], [8, 3, 30]] then
+  Error("unexpected list of squarefree primitive symmetric stabilizers: ", symmetricCases);
+fi;
+Print("Primitive symmetric stabilizers of squarefree index greater than two have degree at most eight.\n");
 QUIT;

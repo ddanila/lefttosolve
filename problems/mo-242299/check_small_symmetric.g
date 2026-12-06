@@ -29,8 +29,8 @@ BindGlobal("CheckSquarefreeSymmetricIntervals", function(degree)
   return result;
 end);
 
-expected := [10, 13, 32, 13, 2];
-for degree in [5..9] do
+expected := [10, 13, 32, 13, 2, 4];
+for degree in [5..10] do
   result := CheckSquarefreeSymmetricIntervals(degree);
   if result.intervals <> expected[degree-4] then
     Error("unexpected number of squarefree bottom classes: ", result);

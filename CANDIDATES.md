@@ -8718,18 +8718,18 @@ up to four small orbits of arbitrary total size whenever
 the indicated smaller symmetric-group intervals satisfy
 the cyclic bound.
 
-### Complements through degree nine
+### Complements through degree ten
 
 The [small symmetric interval check](problems/mo-242299/check_small_symmetric.g)
 enumerates one bottom subgroup per conjugacy class in each of
-\(S_5,S_6,S_7,S_8,S_9\). It selects the squarefree-index cases and
+\(S_5,\ldots,S_{10}\). It selects the squarefree-index cases and
 counts all intermediate subgroups of each representative, including
 both endpoints just once. The numbers of checked classes are
-\(10,13,32,13,2\), respectively. Every count is at most the subgroup
+\(10,13,32,13,2,4\), respectively. Every count is at most the subgroup
 count of the cyclic group of the same index. For degrees through
 four the solvable comparison already applies.
 
-Suppose the small complement \(C\) has size \(k\le9\). Its
+Suppose the small complement \(C\) has size \(k\le10\). Its
 \(s\) natural orbit sizes have multinomial dividing
 \([S_C:P_C]\), so their binary digit sums give
 \[
@@ -8744,9 +8744,10 @@ cancelled completely, since each is at least \(74\) and
 \(9!<74^3\). The nontrivial residual factors are pairwise coprime
 by squarefreeness, so there are at least \(k-2\ge s_2(k)+1\ge s\)
 distinct primes. This is the prime requirement in the dominant
-comparison. Together these arguments prove the cyclic bound for
-every number of large orbits when their combined complement has
-at most nine points.
+comparison. If \(k=10\), at most three terms disappear since
+\(10!<74^4\), which still leaves enough primes. Together these
+arguments prove the cyclic bound for every number of large orbits
+when their combined complement has at most ten points.
 
 ### The mixed-orbit prime requirement is automatic
 
@@ -8812,3 +8813,51 @@ with at least one large orbit, the cyclic bound follows
 from the bounds for its residual symmetric intervals
 in degree at most \(255\), with no separate prime-count
 hypothesis.
+
+### Transitive squarefree-index stabilizers in symmetric groups
+
+Let \(P\le S_d\) be transitive and \([S_d:P]\) squarefree.
+Suppose first that \(P\) preserves a nontrivial block system.
+Its partition index divides \([S_d:P]\), so the binary and
+ternary bounds and the valuation check leave, in degrees
+greater than eight, only two blocks of size
+\(a\in\{6,9,10,12,36\}\). Their partition index \(I(a,2)\)
+is even. Let \(W=S_a\wr S_2\) be the partition stabilizer,
+\(B=S_a\times S_a\) its base and \(P_0=P\cap B\).
+Transitivity gives \([W:P]=[B:P_0]\), an odd squarefree
+integer. The projections of \(P_0\) in the two coordinates
+have the same index, since a block exchange in \(P\)
+conjugates one projection to the other. The square of
+that index divides \([B:P_0]\), so both projections
+are onto. The direct-product subgroup correspondence
+identifies \([B:P_0]\) with the order of a common quotient
+of \(S_a\). The only possible odd-order quotient is trivial
+for \(a\ge6\), hence \(P=W\).
+
+The group \(W\cap A_{2a}\) is maximal in \(A_{2a}\) by
+the alternating block-stabilizer argument above. If a
+proper overgroup of \(W\) in \(S_{2a}\) existed, its
+intersection with \(A_{2a}\) would strictly contain
+\(W\cap A_{2a}\), since both contain odd permutations.
+It would then contain \(A_{2a}\) and an odd permutation
+and equal \(S_{2a}\). Thus this interval has just two
+elements.
+
+For primitive \(P\) containing \(A_d\), the interval
+also has at most two elements. Otherwise the earlier
+primitive order bound excludes squarefree index for
+\(d\ge42\). The
+[primitive-group check](problems/mo-242299/check_primitive_alternating.g)
+enumerates degrees \(5\) through \(41\) and finds no
+squarefree-index primitive subgroup of index greater
+than two above degree eight. All smaller symmetric
+intervals meet the cyclic bound by the exact small
+check or solvability. This proves the cyclic bound
+for every transitive squarefree-index stabilizer in
+a symmetric group.
+
+In particular, a complement interval in the mixed
+alternating reduction can now be left unchecked only
+if its projected stabilizer is intransitive. A single
+small complementary orbit always gives the desired
+cyclic comparison, regardless of its size.
