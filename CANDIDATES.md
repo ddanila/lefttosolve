@@ -1522,6 +1522,13 @@ other than 6263 is 9403, excluding odd composites below
 9403² = 88,416,409. The range used seven packed certificates,
 two in coprime mode, and all remaining direct checks passed.
 
+[PrimeBatch9600.lean](problems/a284760/PrimeBatch9600.lean)
+extends the screen through 9600. The next possible prime divisor
+other than 6263 is 9601, excluding odd composites below
+9601² = 92,179,201. Nine primes used packed certificates from the
+shortlist, one in coprime mode. The direct check at 9587 hit the
+memory cap and passed as a packed certificate.
+
 For an input 6263·q·r with q and r prime and both distinct from 6263,
 [Factor6263Triples.lean](problems/a284760/Factor6263Triples.lean)
 raises the verified product floor from 9203² to 91,347,083.
@@ -1571,9 +1578,11 @@ A further 12 verified pairs raise the certified product floor to
 163,861,043. The next 12 bring it to 173,003,563 and the full-input
 cutoff to 1,083,521,315,069. Reproduce the latest Lean wrapper with
 `screen_6263_prime_pairs.py 9403 173003563 --lean-interval 163861043`.
+Six more verified pairs raise the certified product floor to
+178,226,071 and the full-input cutoff to 1,116,229,882,673.
 The rest of the wider interval is still being checked.
 [Wider pair screen](problems/a284760/Factor6263PairScreen206179581.lean)
-· [Latest checked interval](problems/a284760/Factor6263PairCertificates173003563.lean)
+· [Latest checked interval](problems/a284760/Factor6263PairCertificates178226071.lean)
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
