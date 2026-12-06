@@ -1750,6 +1750,13 @@ Seven Bernoulli shortlist primes and eight direct checks that hit the
 memory cap used packed certificates. All seven range, factor-count,
 cofactor and gcd theorem audits used the three standard axioms.
 
+[PrimeBatch11200.lean](problems/a284760/PrimeBatch11200.lean)
+extends the screen through 11,200 and checks the gap to 11213.
+The formal odd composite exclusion reaches 11213² = 125,731,369.
+Nine Bernoulli shortlist primes and six direct checks that hit the
+memory cap used packed certificates. All seven range, factor-count,
+cofactor and gcd theorem audits used the three standard axioms.
+
 For an input 6263·q·r with q and r prime and both distinct from 6263,
 [Factor6263Triples.lean](problems/a284760/Factor6263Triples.lean)
 raises the verified product floor from 9203² to 91,347,083.
@@ -2088,15 +2095,18 @@ adds seven certificates and raises the full-input cutoff to
 The [interval through 523,738,183](problems/a284760/Factor6263PairCertificates523738183.lean)
 adds two certificates and raises the full-input cutoff to
 3,280,172,240,129.
+The [interval through 524,301,763](problems/a284760/Factor6263PairCertificates524301763.lean)
+adds three certificates and raises the full-input cutoff to
+3,283,701,941,669.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
 this gcd is 1. The exceptional-prime floor gives a further filter
-at every prime p ≤ 137,823,578 for odd quartic zeros. The gcd must
-be 1, 6263, or one prime at least 11003. It divides the even
-predecessor p−1 and is odd, so it is smaller than 6263·11003.
-The extended bound is p ≤ 242,132,018. In that range, the gcd
-may also be 6263 times a prime at least 11003. At any p, the gcd
+at every prime p ≤ 140,454,038 for odd quartic zeros. The gcd must
+be 1, 6263, or one prime at least 11213. It divides the even
+predecessor p−1 and is odd, so it is smaller than 6263·11213.
+The extended bound is p ≤ 251,462,738. In that range, the gcd
+may also be 6263 times a prime at least 11213. At any p, the gcd
 inherits the prime floor and cannot be divisible by 6263².
 The script now checks those factor restrictions directly at every
 tested prime. Earlier numerical runs used scope-limited gcd filters
