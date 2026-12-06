@@ -816,6 +816,60 @@ criterion is independent of the common-cap argument,
 which cuts two witness segments rather than enclosing
 one of them.
 
+### Exterior points seeing short hull arcs
+
+Suppose the core is in strictly convex position. For
+an exterior point P, call a hull edge visible if P is
+strictly outside its supporting half-plane containing
+the hull. The endpoints of the visible edges form a
+consecutive interval of hull vertices. Every witness
+secant through P has its nearer endpoint in this
+interval. In fact P is beyond the nearer endpoint on
+the line through the two vertices. If P satisfied
+both incident edge inequalities at that endpoint,
+then the two opposite rays of this secant would both
+lie in its tangent cone, which has angle less than
+π. Thus at least one adjacent edge is visible.
+
+For a core-disjoint line L avoiding the hull, take a
+core vertex V on a parallel supporting line on the
+side toward L. The tangent cone at V is contained in
+the closed half-plane away from L. Every point on L
+therefore violates at least one of the two incident
+edge inequalities at V. In particular V belongs to
+each of their visible intervals. If two exterior
+points on L each see at most k vertices, the union
+of their intervals fits in a cyclic window of at
+most 2k vertices.
+
+For a core-disjoint line cutting the hull, consider
+either ray outside the intersection segment. The
+visible edge sets are nested as points move farther
+out along the ray. Each defining affine inequality
+is satisfied at the starting endpoint of the ray and
+can switch to violated at most once. Thus two points
+on the same ray that each see at most k vertices
+have their visible intervals in one window of size k.
+
+Partitioning the hull order into blocks of k, as in
+the shallow interior estimate, gives O(b/k) lists of
+O(k) vertices covering all windows of length at most
+2k. Each list supplies O(kb) outside points incident
+to secants through its vertices. Counting pairs in
+each list gives O(kb³) four-point lines in either of
+the following classes.
+
+- The line avoids the hull and has at least two
+  exterior points each seeing at most k vertices.
+- The line cuts the hull and has at least three
+  exterior points each seeing at most k vertices,
+  so two are on the same exterior ray.
+
+This leaves the cut-through-hull case with only two
+such exterior points on opposite rays. The bound
+also leaves configurations with visible intervals of
+linear size when k is sublinear.
+
 ### Repeated core labels cost only O(b³) four-point lines
 
 For each core vertex A, let X_A be the set of outside
