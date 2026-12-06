@@ -1053,7 +1053,7 @@ persist, with just four additional core points.
 This shows that a single visible edge alone does
 not simplify the separated exterior case.
 
-### A bounded collection of separating half-planes covers one exterior role
+### A bounded collection of separating half-planes captures exterior pairs
 
 Fix ε>0 and consider four-point lines disjoint
 from the core hull with at least two exterior
@@ -1089,16 +1089,47 @@ line, hence at most εt² counted lines have at
 least two exterior points outside the chosen
 half-planes.
 
-In particular any positive-density family of
-these lines has a positive-density subfamily
-with one exterior point in a fixed half-plane
-strictly separated from the core, after a small
-translation of the boundary for the finite set.
-For lines with all four points exterior, the
-cover captures at least three points on all
-but εt² lines. Those three need not belong to
-the same half-plane. The reduction does not
-cover lines that cross the core hull.
+For a line disjoint from the hull all four points
+are exterior. Outside the εt² exceptional lines,
+at least three of the four points belong to the
+cover. In particular at least one of the two
+middle points belongs to a chosen half-plane.
+An affine functional defining that half-plane
+is monotone or constant along the line. If it
+is positive at a middle point, it is positive
+at one of the two extreme points as well.
+Hence some chosen half-plane contains two
+points on the line. A positive-density family
+therefore has a positive-density subfamily
+with two points strictly separated from the
+whole core by a common fixed line. More
+quantitatively, from δt² lines use ε=δ/2.
+One of the at most 4/δ half-planes contains
+two points on at least δ²t²/8 lines. Move the
+boundary slightly outward to give strict
+separation on both sides for the finite set.
+
+There is also a case for lines cutting the hull.
+If three or more exterior points of a counted
+line lie on one ray beyond its hull intersection,
+their visible edge sets are nested. Every pair
+of these points has intersecting visible
+intervals. Thus at most εt² such lines have
+two uncovered points on the ray. On each other
+line a covered point can be chosen among the two
+nearest points on the ray. Its covering edge
+inequality is satisfied at the hull crossing
+and violated by this point, so all farther
+points on the ray violate it as well. The same
+pigeonhole bound gives two points in one fixed
+separating half-plane on a positive fraction
+of these lines.
+
+What remains outside this reduction is the
+cut-through-hull case with at most two outside
+points per ray. The reduction also does not
+require all four points of a retained line to
+lie in the selected half-plane.
 
 ### Repeated core labels cost only O(b³) four-point lines
 
