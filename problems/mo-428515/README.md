@@ -8144,9 +8144,9 @@ estimate on its size, and still assumes a full quartic
 norm. The same bound transfers to the order-lowering
 actions by duality.
 
-### A direct depth-four bound for the quartic Lie algebra
+### A direct depth-three bound for the quartic Lie algebra
 
-The Lie step in the finite certificate can use k=4
+The Lie step in the finite certificate can use k=3
 without a general Kreknin bound. Let L have a ℤ/4
 grading with L₀=0, and write A=L₁, B=L₂, C=L₃
 in this paragraph. Thus [A,C]=[B,B]=0. Define
@@ -8166,20 +8166,20 @@ Therefore [A,A'] and [C,C'] are contained in I.
 Now L^(1) has homogeneous parts A', P+Q and C'.
 Its second derived algebra has degree-two part in I:
 the only contributions in that degree are [A',A']
-and [C',C']. Its odd parts remain in A' and C'.
-For the third derived algebra the degree-two part
-is again in I, and the odd parts vanish because
-they come from bracketing with the central
-degree-two part of L^(2). Thus L^(3) lies in I and
-L^(4)=0.
+and [C',C']. Its odd parts are contained in
 
-In particular the rational finite-certificate search
-only needs the single word δ₄ on sixteen products of
-three operators, with 48 cubic displacement generators.
-For a certified integer C of valuation s this yields the
-finite bound 5+⌈(s+7)/2⌉. The rational argument proves
-that this fixed search terminates. The integral loss s
-has still to be determined.
+    A'' = [Q,C'],  C'' = [P,A'],
+
+because P commutes with C and Q commutes with A.
+In fact A'' commutes with all of A. For q in Q,
+c in C' and a in A, Jacobi expresses [[q,c],a]
+using [c,a] and [q,a], both zero. Likewise C''
+commutes with all of C. The two odd parts also
+commute with each other by degree, and the even
+part is central. Thus L^(2) is abelian and
+L^(3)=0. This rules out derived length four
+for any fixed-point-free quartic grading.
+
 
 ### A numerical bound by finite-degree interpolation
 
@@ -9161,7 +9161,7 @@ above. It vanishes for all sufficiently small t,
 so by the one-variable identity theorem it is
 zero at t=1 as well. This gives the full norm
 on U, and the direct graded Lie calculation
-above then bounds the derived length by four.
+above then bounds the derived length by three.
 [p-Adic inverse function theorem](https://www.math.uni-bonn.de/people/huybrech/Magni.pdf#page=11)
 [Strassmann's theorem](https://www.math.utoronto.ca/~ila/ANTBook.pdf#page=135)
 
