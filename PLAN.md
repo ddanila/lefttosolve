@@ -370,7 +370,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, finite integral BCH presentations give derived length at most fifteen. A signed swap of paired inverse actions gives a full shifted quartic while preserving the mixed-order obstruction in arbitrarily deep powers of a metabelian powerful group. Iterating the signed swap with scalar coefficient square forces the squared derived subgroup to have class at most two. Test a nonscalar coefficient square that conjugates the lifted derived action to its inverse.
+- Offline action: For MO 428515, finite integral BCH presentations give derived length at most fifteen. A signed swap of paired inverse actions gives a full shifted quartic while preserving the mixed-order obstruction in arbitrarily deep powers of a metabelian powerful group. Iterating the signed swap with scalar coefficient square forces the squared derived subgroup to have class at most two. The quartic norm excludes four-cycles of additive summands and forces scalar squares on swapped pairs. Test a coefficient that fixes an indecomposable additive summand and has nonscalar square there.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For MO 243741, audit which joint dimension equations eliminate every rank-four tuple in the finite search. Look for an elimination argument that does not bound the individual dimensions.

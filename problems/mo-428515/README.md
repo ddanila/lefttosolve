@@ -10355,3 +10355,35 @@ a square in G′. The ambient integral BCH commutator-order bound
 therefore holds on (G′)^(2^s). A construction retaining the
 original obstruction must use a noncommuting T² action on
 ρ(H′), or change the quotient construction.
+
+### Permuting summands cannot supply the needed nonscalar square
+
+Keep the extension and quotient hypotheses from the preceding
+section. Suppose A is a direct sum of nonzero subgroups that
+are individually invariant under ρ(H′) and permuted by T.
+The full shifted quartic on A requires the operator identity
+
+    I + T + T² + T³ = 0.
+
+Indeed, (xa)^4 is the sum of the four conjugates of a in A,
+and x⁴=1 follows from the case a=0. As T⁴=I, its orbits on
+the summands have lengths one, two or four.
+
+- A four-cycle is impossible. The projection of the displayed
+  operator onto the starting summand, restricted to that
+  summand, is the identity.
+- On a two-cycle the same projection is I+T², so T² is
+  inversion on both summands. Since ρ(H′) preserves each
+  summand and β² inverts H′, the equivariance identity
+  implies ρ(h)²=I there for every h∈H′.
+- On a fixed summand the projection gives only the original
+  norm identity. Reducing modulo 2 gives (T−I)³=0 on the
+  quotient by twice that summand, since
+  1+X+X²+X³=(X−1)³ over the two-element field.
+
+Thus the image of the squared derived subgroup acts trivially
+on the sum of all moved summands. If there are no fixed
+summands, the argument from the preceding section applies to
+the entire extension even when T permutes many pairs.
+A candidate with this decomposition must realize the needed
+noncommuting action inside a fixed summand.
