@@ -15468,3 +15468,114 @@ example concerns just the exceptional operator.
 The remaining issue is to fit it or an
 analogous operator into an action orbit with
 three vanishing norms.
+
+### The full quartic gap for cyclic coinvariants and divisible actions
+
+In the cyclic order-four setting, assume the
+$P$-action displacements on $A$ are divisible by
+four as endomorphisms. A passing density above
+$3/4$ forces the full quartic law, even with
+mixed cyclic orders and a paired action whose
+square is nontrivial. The proof compares
+fourth-power defects of arbitrary lifts.
+
+Enlarge each cyclic factor of $A$ by two
+binary digits to obtain $A^+$. Its quotient
+by $A^+[4]$ is $A$. The map
+$operatorname{End}(A^+)	ooperatorname{End}(A)$
+is surjective. A matrix entry from a cyclic
+factor of order $2^a$ to one of order $2^b$
+must be divisible by $2^{max(b-a,0)}$,
+which is the same condition before and after
+adding two digits to both factors. Invertible
+matrices lift to automorphisms because their
+lifts are invertible modulo two. Write $K$
+for the kernel in the endomorphism ring.
+It consists of the operators killed by four,
+so $K$ annihilates $4operatorname{End}(A^+)$
+on either side.
+
+Lift $R=R_u$ and $J$ to automorphisms
+$widehat R,widehat J$ of $A^+$, taking
+$widehat R-I$ divisible by four. Put
+$widehat R_i=widehat J^iwidehat Rwidehat J^{-i}$
+for $0le i<4$ and $widehat T_k=widehat R^kwidehat J$.
+The commutators of the $widehat R_i$ belong to
+$I+K$ because their reductions commute. They
+centralize the $widehat R_i$, which differ
+from $I$ by multiples of four. The product
+$U=widehat R_0widehat R_1widehat R_2widehat R_3$
+and $widehat J^4$ belong to $I+K$, by the
+quartic law on $B$ and the order of $J$.
+
+Collecting powers gives
+$prod_iwidehat R_i^k=U^k V^{inom{k}{2}}$
+for a fixed product $V$ of commutators in
+$I+K$. Here the order of the four factors
+is the same in both products; the case $k=2$
+fixes the sign convention for $V$. Both
+$U-I$ and $V-I$ are multiples of four as well,
+so each annihilates $K$ on either side.
+Multiplying the collected product by
+$widehat J^4$ shows that
+$E(k)=widehat T_k^4-I$ is an additive
+endomorphism-valued polynomial in $k$ of
+binomial degree at most two.
+
+Let $widehat N_k$ be the four-term norm of
+$widehat T_k$ and let $Q(X)=X^2+2X+3$.
+The scalar polynomial identity evaluated on
+$widehat T_k$ gives
+
+$$
+widehat N_k^2-4widehat N_k
+  =E(k)Q(widehat T_k)=E(k)Q(widehat J).
+$$
+
+The last equality holds because $E(k)in K$
+and $widehat T_k-widehat J$ is divisible
+by four. The third-difference argument above
+puts every reduced norm $N_k$ in
+$64operatorname{End}(A)$: on the exceptional
+class it is the signed third difference of
+the three zero norms and itself, and every
+term of the difference has three factors
+divisible by four. Lift this divisibility
+to write $widehat N_k=64H_k+Z_k$ with
+$Z_kin K$. The left side becomes
+
+$$
+4(16H_k-I)widehat N_k+Z_kwidehat N_k.
+$$
+
+The factor $16H_k-I$ is invertible.
+Moreover $Z_kwidehat N_k=Z_0widehat N_0$,
+since both $widehat N_k-widehat N_0$ and
+$Z_k-Z_0$ are divisible by four while each
+$Z_k$ belongs to $K$. Thus $N_k=0$ is
+equivalent to
+$E(k)Q(widehat J)-Z_0widehat N_0=0$:
+the latter says $4widehat N_k=0$, exactly
+the condition that $widehat N_k$ belongs to $K$.
+
+If one coinvariant residue is exceptional,
+the three consecutive indices after it have
+zero norm. The quadratic binomial polynomial
+$E(k)Q(widehat J)-Z_0widehat N_0$ has zero
+third difference. Its three consecutive zero
+values force the preceding value to be zero
+as well. Hence every norm vanishes. Each
+fibre has a passing element, so every fourth
+power is one.
+
+In particular, this proves the full law above
+$3/4$ for a powerful metabelian 2-group whose
+commutator subgroup is homocyclic and whose
+abelianization coinvariants under the shift
+are cyclic. Powerful embedding supplies
+endomorphism divisibility on a homocyclic
+commutator subgroup. Coinvariants of order
+one or two were already covered by the
+twisted-conjugacy bound. Order four is the
+largest possible cyclic order at majority
+density.
