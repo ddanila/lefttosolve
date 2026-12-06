@@ -14166,3 +14166,45 @@ shared marked \(r\), the modeled fiber is additionally
 increased to the scalar active count whenever \(r\) is
 detected. Thus the comparison weight is inclusion-monotone
 and can be realized using the retained characters.
+
+### Exact marked weights for supersolvable quotients
+
+The squarefree weighted comparison for a supersolvable
+ambient group \(X\) accepts every nonnegative weight on
+exact marked sets. Take a normal chief series with cyclic
+prime-order factors. For a minimal normal term \(N=C_s\),
+its intersection with the bottom \(Y\) is either \(N\) or
+trivial, so the nonnormal-intersection branch of the solvable
+proof never occurs. The remaining transformations of the
+weight are \(w(S)+w(S\cup\{s\})\), \(2w(S)\), and
+\((1+c(S))w(S)\), in the three cases described there. They
+preserve nonnegativity, which is enough for the fiber upper
+bounds. The quotient stays supersolvable and the comparison
+retains every mark. In particular, an exact marked set can
+be assigned a large weight even if a superset has smaller
+weight.
+
+This handles arbitrary cyclic coprime action images on an
+elementary layer \(V\) when the acting quotient \(X\) is
+supersolvable, \(Y\) acts trivially, and the bottom
+intersection \(L\) is invariant under \(X\). Assume as
+above that a shared characteristic \(r\) is globally
+marked. Factor out \(L\) and realize the same cyclic
+action in the comparison by multiplying the corresponding
+prime characters. The image is squarefree because its order
+divides \([X:Y]\). For each exact marked set the image of
+\(J\) is determined, so its possible invariant intersections
+\(D\) in \(V/L\) are also determined. In each resulting
+module \(A=(V/L)/D\), split off the \(J\)-fixed space.
+The moving part has all relative cocycles principal,
+by restricting to the kernel of the shared character and
+using that its action image is unchanged. The fixed part
+has \(|A^J|\) relative homomorphisms if \(r\) is detected
+and just one otherwise. Thus the exact count at \(D\) is
+\(|A|/|A^J|\) if \(r\) is absent and \(|A|\) if \(r\) is
+present. Both the invariant intersections and these counts
+are reproduced over each comparison subgroup with the same
+marked set. Summing the weights and multiplying the
+comparison order by \(|V/L|\) proves the total bound.
+The calculation also permits several such primary layers
+since their fiber counts multiply.
