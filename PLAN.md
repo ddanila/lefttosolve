@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 95337, compare the nonmonomial index-two subgroup in Dade’s construction with the new scalar-center condition in CANDIDATES.md. Identify which part of its abelianization survives the centers of the nonmonomial characters and where a different dihedral quotient could enter.
+- Offline action: For MO 95337, test the Klein-four support case in CANDIDATES.md using products of known monomial groups. Identify whether a central extension over a Klein-four quotient can remain monomial while all three index-two preimages have nonmonomial quotients.
 - Offline inputs: `CANDIDATES.md`
