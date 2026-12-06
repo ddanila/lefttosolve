@@ -1,6 +1,6 @@
 import Prime6263Direct
 import PrimeBatch4493
-import PrimeBatch10000
+import PrimeBatch10200
 import Factor6263Characters
 -- Generate at degree 6260 using 57529 95101 101363 with --split
 -- --input-window 1024 --product-window 512 --cache-product.
@@ -358,10 +358,10 @@ theorem cofactor_power_lower_bound_1636384_of_quartic_zero_6263 (m a : ℕ)
     omega
   exact hqi ▸ PowerCofactors57529_1623029.excludedInWindow i (hqi.symm ▸ hq)
 
-private theorem cofactor_prime_divisor_ge_10007 (m q : ℕ)
+private theorem cofactor_prime_divisor_ge_10211 (m q : ℕ)
     (hn : 7 ≤ 6263 * m) (ho : Odd (6263 * m)) (hq : q.Prime) (hqd : q ∣ m)
     (hz : (6263 * m) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * m), i ^ (6263 * m - 2)) :
-    10007 ≤ q := by
+    10211 ≤ q := by
   have hclass := quartic_zero_6263_class (6263 * m) hn ho (dvd_mul_right _ _) hz
   have hmno : ¬ 6263 ∣ m := by
     intro hd
@@ -369,9 +369,15 @@ private theorem cofactor_prime_divisor_ge_10007 (m q : ℕ)
     rw [pow_two]
     exact Nat.mul_dvd_mul_left _ hd
   by_contra! h
-  have he := eq_6263_of_prime_dvd_lt_10007_of_quartic_zero _ q hn ho hq h
+  have he := eq_6263_of_prime_dvd_lt_10211_of_quartic_zero _ q hn ho hq h
     (dvd_mul_of_dvd_right hqd 6263) hz
   exact hmno (he ▸ hqd)
+
+private theorem cofactor_prime_divisor_ge_10007 (m q : ℕ)
+    (hn : 7 ≤ 6263 * m) (ho : Odd (6263 * m)) (hq : q.Prime) (hqd : q ∣ m)
+    (hz : (6263 * m) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * m), i ^ (6263 * m - 2)) :
+    10007 ≤ q :=
+  (by decide : 10007 ≤ 10211).trans (cofactor_prime_divisor_ge_10211 m q hn ho hq hqd hz)
 
 private theorem cofactor_prime_divisor_ge_9803 (m q : ℕ)
     (hn : 7 ≤ 6263 * m) (ho : Odd (6263 * m)) (hq : q.Prime) (hqd : q ∣ m)
@@ -572,17 +578,17 @@ theorem cofactor_lower_bound_of_character_multiplicity_6263 (m k : ℕ)
     (by omega) hq (hfloor q hq) hexp hmultiplicity hfloor
 
 /-- A cofactor with an even number of prime factors counted with
-multiplicity must contain a prime at least 10067. -/
-theorem cofactor_has_prime_ge_10067_of_even_factor_count_6263 (m : ℕ)
+multiplicity must contain a prime at least 10223. -/
+theorem cofactor_has_prime_ge_10223_of_even_factor_count_6263 (m : ℕ)
     (hn : 7 ≤ 6263 * m) (ho : Odd (6263 * m))
     (hz : (6263 * m) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * m), i ^ (6263 * m - 2))
     (he : Even m.primeFactorsList.length) :
-    ∃ q ∈ m.primeFactorsList, 10067 ≤ q := by
+    ∃ q ∈ m.primeFactorsList, 10223 ≤ q := by
   by_contra! h
   have hall : ∀ q ∈ m.primeFactorsList, ((q : ZMod 101) ^ 50 == -1) = true := by
     intro q hq
     have hp := Nat.prime_of_mem_primeFactorsList hq
-    have hlo := cofactor_prime_divisor_ge_10007 m q hn ho hp (Nat.dvd_of_mem_primeFactorsList hq) hz
+    have hlo := cofactor_prime_divisor_ge_10211 m q hn ho hp (Nat.dvd_of_mem_primeFactorsList hq) hz
     have hhi := h q hq
     interval_cases q <;> first | decide +kernel | norm_num at hp
   have hfilter := List.filter_eq_self.mpr hall
@@ -591,16 +597,16 @@ theorem cofactor_has_prime_ge_10067_of_even_factor_count_6263 (m : ℕ)
   exact (Nat.not_even_iff_odd.mpr hodd) he
 
 /-- The factor-count bound improves when that count is even. -/
-theorem cofactor_lower_bound_of_even_factor_count_6263 (m : ℕ)
+theorem cofactor_lower_bound_10223_of_even_factor_count_6263 (m : ℕ)
     (hn : 7 ≤ 6263 * m) (ho : Odd (6263 * m))
     (hz : (6263 * m) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * m), i ^ (6263 * m - 2))
     (he : Even m.primeFactorsList.length) :
-    6263 * (10067 * 10007 ^ (m.primeFactorsList.length - 1)) ≤ 6263 * m := by
-  obtain ⟨q, hq, hqlo⟩ := cofactor_has_prime_ge_10067_of_even_factor_count_6263 m hn ho hz he
-  have hpow : 10007 ^ ((m.primeFactorsList.erase q).length) ≤ (m.primeFactorsList.erase q).prod := by
+    6263 * (10223 * 10211 ^ (m.primeFactorsList.length - 1)) ≤ 6263 * m := by
+  obtain ⟨q, hq, hqlo⟩ := cofactor_has_prime_ge_10223_of_even_factor_count_6263 m hn ho hz he
+  have hpow : 10211 ^ ((m.primeFactorsList.erase q).length) ≤ (m.primeFactorsList.erase q).prod := by
     refine List.pow_card_le_prod _ _ fun r hr => ?_
     have hrmem := List.mem_of_mem_erase hr
-    exact cofactor_prime_divisor_ge_10007 m r hn ho (Nat.prime_of_mem_primeFactorsList hrmem)
+    exact cofactor_prime_divisor_ge_10211 m r hn ho (Nat.prime_of_mem_primeFactorsList hrmem)
       (Nat.dvd_of_mem_primeFactorsList hrmem) hz
   have hlen := List.length_erase_add_one hq
   rw [show (m.primeFactorsList.erase q).length = m.primeFactorsList.length - 1 by omega] at hpow
@@ -609,6 +615,23 @@ theorem cofactor_lower_bound_of_even_factor_count_6263 (m : ℕ)
     _ ≤ q * (m.primeFactorsList.erase q).prod := Nat.mul_le_mul hqlo hpow
     _ = m.primeFactorsList.prod := List.prod_erase hq
     _ = m := Nat.prod_primeFactorsList (by omega)
+
+theorem cofactor_has_prime_ge_10067_of_even_factor_count_6263 (m : ℕ)
+    (hn : 7 ≤ 6263 * m) (ho : Odd (6263 * m))
+    (hz : (6263 * m) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * m), i ^ (6263 * m - 2))
+    (he : Even m.primeFactorsList.length) :
+    ∃ q ∈ m.primeFactorsList, 10067 ≤ q := by
+  obtain ⟨q, hq, hqlo⟩ := cofactor_has_prime_ge_10223_of_even_factor_count_6263 m hn ho hz he
+  exact ⟨q, hq, (by decide : 10067 ≤ 10223).trans hqlo⟩
+
+theorem cofactor_lower_bound_of_even_factor_count_6263 (m : ℕ)
+    (hn : 7 ≤ 6263 * m) (ho : Odd (6263 * m))
+    (hz : (6263 * m) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * m), i ^ (6263 * m - 2))
+    (he : Even m.primeFactorsList.length) :
+    6263 * (10067 * 10007 ^ (m.primeFactorsList.length - 1)) ≤ 6263 * m := by
+  refine (Nat.mul_le_mul_left 6263 (Nat.mul_le_mul (by decide : 10067 ≤ 10223)
+    (Nat.pow_le_pow_left (by decide : 10007 ≤ 10211) _))).trans ?_
+  exact cofactor_lower_bound_10223_of_even_factor_count_6263 m hn ho hz he
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 8192 in

@@ -1150,12 +1150,12 @@ local recurrence excludes that prime, closing the entire
 two-prime family. [Lean exclusion](problems/a284760/Factor6263TwoSmallestExcluded.lean)
 
 If the cofactor has an even number of prime factors counted with
-multiplicity, Lean proves that one is at least 10067. All primes in
-[10007, 10067) have negative Euler character modulo 101, and the
-cofactor must have an odd number of negative factors. Consequently, if
-the even factor count is L, the input is at least
-6263·10067·10007^(L−1). Lean checks the bound by removing one
-large prime from the factor list and bounding the remaining product.
+multiplicity, Lean proves that one is at least 10223. The only possible
+prime below 10223 is 10211, which has negative Euler character modulo
+101. The cofactor must have an odd number of negative factors. If the
+even factor count is L, the input is at least 6263·10223·10211^(L−1).
+Lean checks the bound by removing one large prime from the factor list
+and bounding the remaining product.
 
 When m is prime and exceeds 6263, the fixed-cofactor test also
 requires m to divide the numerator of B_6260. The independent
