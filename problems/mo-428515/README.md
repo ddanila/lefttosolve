@@ -23346,3 +23346,37 @@ algebra vanishes, nilpotence gives \(J^9=0\) for
 finite cubic groups, and the remaining pairing
 would vanish as well. The degree-eight test only
 establishes the inclusion in \(1+J^9\).
+
+### Degree nine vanishes and excludes the full two-block family
+
+Run the same checker with `--degree 9`. Keeping
+the degree-nine terms in each of the original
+cubic equations gives graded dimensions
+\(1,3,9,20,31,33,24,9,3,0\).
+Thus the degree-nine word space lies entirely
+in the two-sided relation ideal modulo words of
+degree ten. For any actual finite three-generator
+cubic group action, this gives \(J^9=J^{10}\).
+The group has exponent dividing four, hence is a
+finite 2-group, and \(J\) is an image of its
+nilpotent binary group-algebra augmentation ideal.
+It follows that \(J^9=0\). Combined with the
+degree-eight calculation this shows that every
+finite three-generator cubic group in
+characteristic two has derived length at most
+three.
+
+For an affine lift of \(E_0\), choose lifts of the
+three generators of \(E_0\). The subgroup they
+generate is cubic and surjects onto \(E_0\), so
+its second derived subgroup surjects onto
+\(E_0''\). This subgroup is metabelian by the
+three-generator bound. Because the affine kernel
+centralizes lifts of \(E_0''\), the internal
+commutator pairing is independent of these
+choices and is therefore zero in the full lift.
+The mixed and split pairings were already zero.
+The two-block family over \(G_0\) consequently
+admits no cubic affine lift with derived length
+four. The three-generator calculation does not
+decide the existence question for all ranks.

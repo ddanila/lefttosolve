@@ -101,3 +101,5 @@ if __name__ == '__main__':
     print('Degree-eight third derived words vanish:', third_vanishes)
     assert dimensions[:9] == [1, 3, 9, 20, 31, 33, 24, 9, 3]
     assert all(third_vanishes)
+    if args.degree == 9:
+        assert dimensions[9] == 0

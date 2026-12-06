@@ -372,7 +372,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test degree-nine vanishing for the universal three-generator cubic displacement algebra. The degree-eight computation forces the third derived subgroup into 1 + J⁹ and applies to chosen three-generator lifts of E0. The independent exact-centralizer test targets the remaining pairing with the lift of s.
+- Offline action: For MO 428515, test the four-generator degree-eight third derived brackets using the verified truncated displacement-algebra checker as a starting point. Three generators give derived length at most three, which excludes every two-block descendant of the order-8192 base from the affine search.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`, `problems/mo-428515/check_three_generator_cubic.py`
 - Offline tools: `python3`
 
