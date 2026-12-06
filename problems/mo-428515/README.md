@@ -9285,3 +9285,50 @@ most two, giving the bound of six for P.
 This gives bounded descent even when the norm
 in P has only a near-full fibre. It does not
 require that the norm become full on P or U.
+
+### Correcting an action lift whose fourth power is deep inner
+
+A uniform lift need not initially have order four.
+Suppose P=U/K with U uniform pro-2 and log(K) an
+open Lie ideal, and suppose an ambient coefficient
+j normalizing P has an action lift τ in Aut(U)
+preserving K. Assume
+
+    τ⁴ = Ad(g) for some g in U⁴.
+
+Then a fourth-power fibre of density above 7/8 on
+Pj still forces P to have derived length at most
+six.
+
+Indeed choose h in U with h⁴=g. Since τ commutes
+with τ⁴, τ(g) and g have the same conjugation
+action, so they agree modulo Z(U). The quotient
+U/Z(U) has unique fourth roots: the logarithm of
+the center is the center of the Lie lattice,
+which is saturated, and the quotient lattice is
+again powerful and torsion-free. Powers in its
+BCH group are additive multiples. Thus τ(h) and h
+agree modulo the center, and τ commutes with
+Ad(h). The corrected lift
+
+    θ = Ad(h⁻¹) τ
+
+preserves K and has θ⁴=1.
+
+On the finite section this changes the coset
+representative to j₀=h̄⁻¹j, which leaves the coset
+Pj unchanged. The good points are now the fibre
+of the θ-norm with target j₀⁻⁴. This target need
+not equal one in P. Nevertheless its projected
+fibre in U/(K U³²) has density above 7/8 and is
+therefore the whole quotient, by the class-three
+density gap. Evaluation at the identity shows
+the projected target is one. The unequal-depth
+argument uses only this projected full norm, so
+it gives derived length at most four for P⁶⁴
+and at most six for P.
+
+This permits a specified inner error in the
+fourth power of the lifted action. It still
+requires a lift on a uniform group with a
+logarithmic Lie ideal kernel.
