@@ -1922,7 +1922,13 @@ Bernoulli numerator has a single prime factor, certified by a
 Lucas test with kernel-checked binary modular powers. In both
 cases 3 divides k+3 and the predecessor of the numerator prime.
 The gcd identity would force 3 to divide the input, which the
-quartic condition excludes. The reduced-index floor remains 30.
+quartic condition excludes. The reduced-index floor remains 30
+in general. The same Lucas certificates and the prime floor show
+that indices 30, 32 and 34 require prime divisors 1001259881,
+305065927 and 151628697551, respectively. Every odd composite
+quartic zero below 1,910,627,900,801 therefore has reduced indices
+at least 34. Its cofactor after removing the tested prime must
+be divisible by a prime of at least 6263.
 
 A divisor q ≥ 7 of an odd quartic zero also restricts the index
 at every prime divisor p with p−1 = 2bq. Lean proves that p must
