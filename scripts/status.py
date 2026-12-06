@@ -110,18 +110,39 @@ HISTORY = ROOT/'.oma/status-frontier.jsonl'
 DEFAULT_RATE = 490.0
 
 
+def frontier_history():
+    """Read observations, tolerating a partial line from an interrupted scan."""
+    try:
+        lines = HISTORY.read_text(errors='replace').splitlines()
+    except OSError:
+        return []
+    points = []
+    for line in lines:
+        try:
+            point = json.loads(line)
+            at = parse_time(point['at'])
+            number = point['frontier']
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+        if at.tzinfo is not None and type(number) is int and number > 0:
+            points.append((at.astimezone(dt.timezone.utc), number))
+    return points
+
+
 def merge_rate(frontier, at):
     """Numbers the frontier advances per hour, from our own earlier observations when there are any."""
-    points = []
-    if HISTORY.exists():
-        points = [json.loads(line) for line in HISTORY.read_text().splitlines() if line.strip()]
+    points = frontier_history()
     HISTORY.parent.mkdir(exist_ok=True)
-    with HISTORY.open('a') as log:
-        log.write(json.dumps(dict(at=at.isoformat(), frontier=frontier))+'\n')
-    for point in points:  # oldest first; take the oldest one from the last 12 hours
-        hours = (at-parse_time(point['at'])).total_seconds()/3600
-        if 0.5 <= hours <= 12 and 0 < frontier-point['frontier'] < 5000*hours:
-            return (frontier-point['frontier'])/hours, f'measured over the last {hours:.1f} hours'
+    with HISTORY.open('ab+') as log:
+        if log.tell():
+            log.seek(-1, os.SEEK_END)
+            if log.read(1) != b'\n':
+                log.write(b'\n')
+        log.write((json.dumps(dict(at=at.isoformat(), frontier=frontier))+'\n').encode())
+    for observed_at, number in points:  # oldest first; take the oldest one from the last 12 hours
+        hours = (at-observed_at).total_seconds()/3600
+        if 0.5 <= hours <= 12 and 0 < frontier-number < 5000*hours:
+            return (frontier-number)/hours, f'measured over the last {hours:.1f} hours'
     return DEFAULT_RATE, 'measured on 2026-11-30'
 
 
@@ -690,24 +711,23 @@ def collect():
     merged = gh(*merge_list, '--search', f'merged:>={recent_since} sort:updated-desc')
     if merged == []:
         merged = gh(*merge_list, '--search', 'is:merged sort:updated-desc')
-    newest = gh('pr', 'list', '--repo', UPSTREAM, '--state', 'all', '--limit', '1', '--json', 'number')
-    if merged:
-        merged.sort(key=lambda m: m['mergedAt'], reverse=True)
-    runs = gh('run', 'list', '--repo', UPSTREAM, '--limit', '20', '--json', 'conclusion,status')
     health = dict(reachable=merged is not None)
     if merged:
+        merged.sort(key=lambda m: m['mergedAt'], reverse=True)
         health.update(last_merge=merged[0]['mergedAt'], last_merge_age=age(merged[0]['mergedAt'], at),
                       merging=(at-parse_time(merged[0]['mergedAt'])).total_seconds() < 1800)
-    if merged:
         front = frontier_of(merged)
         health.update(frontier=front['number'], frontier_filed_ago=age(front['createdAt'], at),
                       frontier_created=front['createdAt'])
         rate, source = merge_rate(front['number'], at)
         health.update(merge_rate=rate, merge_rate_source=source)
+    newest = gh('pr', 'list', '--repo', UPSTREAM, '--state', 'all', '--limit', '1', '--json', 'number')
+    if merged:
         lag_hours = (at-parse_time(front['createdAt'])).total_seconds()/3600
         if newest and lag_hours > 0:
             health['backlog'] = max(0, newest[0]['number']-front['number'])
             health['queue_lag_hours'] = round(lag_hours, 1)
+    runs = gh('run', 'list', '--repo', UPSTREAM, '--limit', '20', '--json', 'conclusion,status')
     if runs:
         done = [r['conclusion'] for r in runs if r.get('conclusion')]
         health['startup_failures_in_last_20_runs'] = done.count('startup_failure')
@@ -1016,10 +1036,19 @@ def queue_cooldown(*, include_scan_failure=True):
 
 
 def local_snapshot(at, actions, deferred, work, fallback):
+    point = max(frontier_history(), default=None, key=lambda observation: observation[0])
+    frontier = dict(at=point[0].isoformat(timespec='seconds'), number=point[1]) if point else None
     return dict(do_now=actions, deferred_filings=deferred, offline_work=work, offline_fallback=fallback,
                 watchers=watcher_statuses(at), queue_cooldown=queue_cooldown(),
+                saved_frontier=frontier,
                 site_post_retry_utc=site_post_cooldown(at),
                 site_receipt_retry_utc=site_receipt_cooldown())
+
+
+def show_saved_frontier(data):
+    point = data.get('saved_frontier')
+    if point:
+        print(f"PR QUEUE: saved merge frontier about #{point['number']} (observed {point['at']}).")
 
 
 def show_cooldowns(data, skip_queue=None):
@@ -1134,8 +1163,9 @@ if __name__ == '__main__':
         if options.json:
             print(json.dumps(local, indent=2))
         else:
-            if not actions:
+            if not actions and not work['ready']:
                 print('LOCAL CHECK: no immediate actions')
+            show_saved_frontier(local)
             show_cooldowns(local)
             show_background(local['watchers'])
         sys.exit(3 if actions else 0)
@@ -1148,6 +1178,7 @@ if __name__ == '__main__':
             print(json.dumps(local, indent=2))
         else:
             print(f'PR QUEUE: scan {queue_error}.')
+            show_saved_frontier(local)
             show_cooldowns(local, skip_queue=queue_error)
             show_background(local['watchers'])
         sys.exit(3 if actions else 2)

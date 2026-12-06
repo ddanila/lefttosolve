@@ -23,6 +23,30 @@ def plan(in_progress='Nothing.', parked=''):
             + '| --- | --- | --- |\n'+parked+'\n## Skipped\n\n| [A7](problems/a7/README.md) | x |\n')
 
 
+class FrontierHistoryTests(unittest.TestCase):
+    def test_frontier_survives_timeout_after_merge_lookup(self):
+        merged = [dict(number=123, mergedAt=NOON.isoformat(), createdAt=NOON.isoformat())]
+        with (TemporaryDirectory() as directory,
+              patch.object(status, 'HISTORY', Path(directory) / 'frontier.jsonl'),
+              patch.object(status, 'gh', side_effect=[merged, TimeoutExpired('gh', 1)]),
+              patch.object(status, 'watcher_statuses', return_value=[])):
+            with self.assertRaises(TimeoutExpired):
+                status.collect()
+            local = status.local_snapshot(NOON, [], [], {}, {})
+        self.assertEqual(local['saved_frontier']['number'], 123)
+        with patch('builtins.print') as output:
+            status.show_saved_frontier(local)
+        output.assert_called_once_with(
+            f"PR QUEUE: saved merge frontier about #123 (observed {local['saved_frontier']['at']}).")
+
+    def test_interrupted_history_line_does_not_hide_the_next_observation(self):
+        with TemporaryDirectory() as directory, patch.object(
+                status, 'HISTORY', Path(directory) / 'frontier.jsonl'):
+            status.HISTORY.write_text('{"at": "2026-12-02T13:00:00+00:00", "frontier": 100}\n{"at":')
+            self.assertEqual(status.merge_rate(123, NOON), (23, 'measured over the last 1.0 hours'))
+            self.assertEqual(status.frontier_history()[-1], (NOON, 123))
+
+
 class OfflineWorkTests(unittest.TestCase):
     def test_reports_readiness_and_missing_cache_without_network(self):
         text = plan("- Offline action: Read the pinned reduction.\n- Offline inputs: `cache.lean`")
