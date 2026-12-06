@@ -53,19 +53,20 @@ SITE_RECEIPT_COOLDOWN = ROOT/'.oma/site-receipts-retry'
 SITE_RECEIPT_LOCK = ROOT/'.oma/site-receipts.lock'
 SCAN_LOCK = ROOT/'.oma/status-scan.lock'
 RECORD_SCAN_THROTTLE = False
+REQUEST_UNAVAILABLE = object()
 
 
-def gh(*args, attempts=3):
-    """Parsed JSON from gh, or None when GitHub does not answer."""
+def gh(*args, attempts=3, unavailable=None):
+    """Parse gh JSON. Allow callers to distinguish outages from other errors."""
     for attempt in range(attempts):
         if SCAN_THROTTLED.is_set() or (RECORD_SCAN_THROTTLE and throttle_deadline(SCAN_COOLDOWN) > time.time()):
             SCAN_THROTTLED.set()
-            return None
+            return unavailable
         try:
             p = subprocess.run(['gh', *args], capture_output=True, text=True,
                                timeout=SCAN_REQUEST_TIMEOUT_SECONDS)
         except subprocess.TimeoutExpired:
-            return None
+            return unavailable
         if p.returncode == 0:
             try:
                 return json.loads(p.stdout)
@@ -78,9 +79,9 @@ def gh(*args, attempts=3):
                 SCAN_THROTTLED.set()
                 if RECORD_SCAN_THROTTLE:
                     record_throttle(SCAN_COOLDOWN, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
-                return None
+                return unavailable
             if re.search(r'HTTP(?:/\S+)? 50[0234]\b|Bad Gateway', message, re.I):
-                return None
+                return unavailable
         if attempt + 1 < attempts:
             time.sleep(3*(attempt+1))
     return None
@@ -88,7 +89,9 @@ def gh(*args, attempts=3):
 
 def read_pr(number):
     args = ('pr', 'view', str(number), '--repo', UPSTREAM, '--json')
-    details = gh(*args, PR_FIELDS, attempts=1)
+    details = gh(*args, PR_FIELDS, attempts=1, unavailable=REQUEST_UNAVAILABLE)
+    if details is REQUEST_UNAVAILABLE:
+        return None
     if isinstance(details, dict) and all(field in details for field in PR_FIELDS.split(',')):
         return details
 

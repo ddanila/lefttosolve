@@ -234,8 +234,15 @@ class QueueScan(unittest.TestCase):
 
 
 class ReadPullRequest(unittest.TestCase):
+    def test_gateway_failure_or_timeout_does_not_trigger_split_queries(self):
+        for response in (CompletedProcess([], 1, '', 'HTTP 502 Bad Gateway'), TimeoutExpired('gh', 10)):
+            with self.subTest(response=response), patch.object(status, 'SCAN_THROTTLED', Event()), patch.object(
+                    status.subprocess, 'run', side_effect=[response]) as run:
+                self.assertIsNone(status.read_pr(17))
+                run.assert_called_once()
+
     def fallback(self, bad_field=None, changed_head=False):
-        def query(*args, attempts):
+        def query(*args, attempts, unavailable=None):
             fields = args[-1]
             if fields == status.PR_FIELDS or bad_field in fields.split(','):
                 return None
