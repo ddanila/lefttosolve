@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, check the largest-cell proof on the remaining diagram-twisted families, then test the Suzuki and Ree cases where the twist can swap long and short absolute roots.
+- Offline action: For MO 428515, handle the two Ree families. Test opposite central root elements in the small Ree point action, and test whether a Suzuki rank-one Levi subgroup controls the corresponding collision in the large Ree group.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

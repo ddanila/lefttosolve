@@ -4819,3 +4819,70 @@ absolute highest root to its negative.
 Use 11/q for the exceptional fraction
 and the same root-pair collision bound.
 [Triality root groups and its relative Weyl group](https://pages.uoregon.edu/kantor/PAPERS/kantormagaard.pdf)
+
+## Ordinary diagram twists and Suzuki groups
+
+For an ordinary diagram twist (types ²A, ²D, ²E6
+and ³D4), use the same highest absolute root in the
+simply connected group. The pinned diagram
+permutation fixes both the highest root and its
+negative. The Frobenius with diagram twist acts
+on their parameters by q-th power, up to fixed
+scalar multipliers. The two multipliers are
+reciprocal by the root SL₂ relations. Rescaling
+the two root parameters by reciprocal scalars
+over the algebraic closure identifies the
+fixed points on the rank-one subgroup with the
+usual image of SL₂(F_q). In particular the
+trace collision test is unchanged.
+
+In the rational Bruhat decomposition the Weyl
+indices are the diagram-fixed Weyl elements.
+The absolute longest element is one of them
+and sends the highest root to its negative.
+Each rational cell has size |B(F_q)| times
+q raised to the absolute length of its Weyl
+index, by counting the rational points of
+its unipotent factor. The largest cell is
+therefore at least q times as large as any
+other. The bound from the split case carries
+over for the coefficient actions that are
+compositions of inner, diagonal, field and
+pinned diagram actions on the rational group.
+[Steinberg, Lectures on Chevalley Groups, Chapter 11](https://www.math.utah.edu/~ptrapa/math-library/steinberg/steinberg-yale-notes.pdf#page=176)
+
+The Suzuki case admits a different rank-one
+collision test. In Sz(q), q=2^(2m+1)>2,
+take X to be the center of the Sylow
+2-subgroup U in a point stabilizer B of
+the Suzuki–Tits ovoid. The subgroup X
+has order q and exponent two. Every
+nonidentity element of X fixes just the
+point fixed by U, since U is regular
+on the remaining q² points. Field
+automorphisms preserve the standard X.
+[The Suzuki root groups and field action](https://www.ma.huji.ac.il/~alexlub/PAPERS/Presentation%20of%20Finite%20Simple%20Groups%20A%20Quantitative%20Approach/Presentation%20of%20Finite%20Simple%20Groups%20A%20Quantitative%20Approach.pdf#page=29)
+[The ovoid action and its point stabilizer](https://ueaeprints.uea.ac.uk/id/eprint/18031/1/Regular_orbits_of_cyclic_subgroups_in_permutation_representations-2002.pdf#page=13)
+
+For inner and field coefficient actions,
+on each input coset gX the second and
+third transported subgroups are conjugates
+of X, with a uniform relative conjugator
+when g is uniform. Their fixed points
+are distinct except for the fraction
+|B|/|Sz(q)| = 1/(q²+1) of input cosets.
+Two nontrivial involutions with distinct
+unique fixed points cannot commute:
+each commuting permutation must preserve
+the unique fixed point of the other.
+Their product therefore cannot have
+order at most two. But a collision of
+two distinct inputs would give just
+such a product on the right of the
+three-factor rearrangement, conjugate
+to a nontrivial involution on the left.
+Consequently the fiber fraction is at
+most 1/q+1/(q²+1). This supplies the
+field bound for Suzuki sections without
+using an absolute root fixed by the
+exceptional twist.
