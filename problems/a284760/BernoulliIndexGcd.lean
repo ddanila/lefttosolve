@@ -3377,4 +3377,1160 @@ theorem quartic_zero_short_index_ge_96_of_cube_exclusions (n p : ℕ)
     · exact noLarge (by decide)
     · exact noLarge (by decide)
 
+set_option maxRecDepth 8192 in
+private theorem prime_5769721 : Nat.Prime 5769721 := by
+  apply prime_of_binary_lucas 5769721 7
+    [2, 2, 2, 3, 3, 5, 11, 31, 47] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_34618327 : Nat.Prime 34618327 := by
+  apply prime_of_binary_lucas 34618327 3
+    [2, 3, 5769721] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · exact prime_5769721
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_7823741903 : Nat.Prime 7823741903 := by
+  apply prime_of_binary_lucas 7823741903 5
+    [2, 113, 34618327] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · exact prime_34618327
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_8016191 : Nat.Prime 8016191 := by
+  apply prime_of_binary_lucas 8016191 7
+    [2, 5, 7, 13, 23, 383] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_480971461 : Nat.Prime 480971461 := by
+  apply prime_of_binary_lucas 480971461 22
+    [2, 2, 3, 5, 8016191] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_8016191
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_46173260257 : Nat.Prime 46173260257 := by
+  apply prime_of_binary_lucas 46173260257 5
+    [2, 2, 2, 2, 2, 3, 480971461] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · exact prime_480971461
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_4155593423131 : Nat.Prime 4155593423131 := by
+  apply prime_of_binary_lucas 4155593423131 10
+    [2, 3, 3, 5, 46173260257] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_46173260257
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_24081616433957 : Nat.Prime 24081616433957 := by
+  apply prime_of_binary_lucas 24081616433957 2
+    [2, 2, 19, 97, 251, 599, 21727] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_10017952436526113 : Nat.Prime 10017952436526113 := by
+  apply prime_of_binary_lucas 10017952436526113 3
+    [2, 2, 2, 2, 2, 13, 24081616433957] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · exact prime_24081616433957
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_3557783 : Nat.Prime 3557783 := by
+  apply prime_of_binary_lucas 3557783 5
+    [2, 577, 3083] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_7115567 : Nat.Prime 7115567 := by
+  apply prime_of_binary_lucas 7115567 5
+    [2, 3557783] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl
+    · norm_num
+    · exact prime_3557783
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_4226646799 : Nat.Prime 4226646799 := by
+  apply prime_of_binary_lucas 4226646799 3
+    [2, 3, 3, 3, 11, 7115567] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_7115567
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_96454277809515481 : Nat.Prime 96454277809515481 := by
+  apply prime_of_binary_lucas 96454277809515481 23
+    [2, 2, 2, 3, 5, 19, 10009, 4226646799] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_4226646799
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_100857587 : Nat.Prime 100857587 := by
+  apply prime_of_binary_lucas 100857587 2
+    [2, 19, 389, 6823] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_3882089 : Nat.Prime 3882089 := by
+  apply prime_of_binary_lucas 3882089 11
+    [2, 2, 2, 7, 181, 383] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_1141334167 : Nat.Prime 1141334167 := by
+  apply prime_of_binary_lucas 1141334167 5
+    [2, 3, 7, 7, 3882089] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_3882089
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_607109883452311 : Nat.Prime 607109883452311 := by
+  apply prime_of_binary_lucas 607109883452311 3
+    [2, 3, 5, 7, 17, 149, 1141334167] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_1141334167
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_6735480167773644873691271 : Nat.Prime 6735480167773644873691271 := by
+  apply prime_of_binary_lucas 6735480167773644873691271 11
+    [2, 5, 11, 100857587, 607109883452311] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_100857587
+    · exact prime_607109883452311
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_1671211 : Nat.Prime 1671211 := by
+  apply prime_of_binary_lucas 1671211 2
+    [2, 3, 3, 5, 31, 599] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_11035153 : Nat.Prime 11035153 := by
+  apply prime_of_binary_lucas 11035153 5
+    [2, 2, 2, 2, 3, 3, 197, 389] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_37960464301 : Nat.Prime 37960464301 := by
+  apply prime_of_binary_lucas 37960464301 6
+    [2, 2, 3, 5, 5, 11, 59, 241, 809] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_9215789693276607167 : Nat.Prime 9215789693276607167 := by
+  apply prime_of_binary_lucas 9215789693276607167 5
+    [2, 11, 11035153, 37960464301] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · exact prime_11035153
+    · exact prime_37960464301
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_294467 : Nat.Prime 294467 := by
+  apply prime_of_binary_lucas 294467 2
+    [2, 29, 5077] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_5905399 : Nat.Prime 5905399 := by
+  apply prime_of_binary_lucas 5905399 3
+    [2, 3, 157, 6269] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_868755057689 : Nat.Prime 868755057689 := by
+  apply prime_of_binary_lucas 868755057689 3
+    [2, 2, 2, 7, 37, 71, 5905399] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_5905399
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_1737510115379 : Nat.Prime 1737510115379 := by
+  apply prime_of_binary_lucas 1737510115379 2
+    [2, 868755057689] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl
+    · norm_num
+    · exact prime_868755057689
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_78535457215130801 : Nat.Prime 78535457215130801 := by
+  apply prime_of_binary_lucas 78535457215130801 3
+    [2, 2, 2, 2, 5, 5, 113, 1737510115379] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_1737510115379
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_49259637758132062049629 : Nat.Prime 49259637758132062049629 := by
+  apply prime_of_binary_lucas 49259637758132062049629 2
+    [2, 2, 3, 3, 7, 19, 131, 78535457215130801] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_78535457215130801
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_21612953250068572134196473087071 : Nat.Prime 21612953250068572134196473087071 := by
+  apply prime_of_binary_lucas 21612953250068572134196473087071 11
+    [2, 5, 149, 294467, 49259637758132062049629] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_294467
+    · exact prime_49259637758132062049629
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_9778263152874996218584617307180549616435599 : Nat.Prime 9778263152874996218584617307180549616435599 := by
+  apply prime_of_binary_lucas 9778263152874996218584617307180549616435599 3
+    [2, 3, 47, 197, 557, 14621, 21612953250068572134196473087071] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_21612953250068572134196473087071
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_28717943 : Nat.Prime 28717943 := by
+  apply prime_of_binary_lucas 28717943 5
+    [2, 11, 67, 19483] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_440465917 : Nat.Prime 440465917 := by
+  apply prime_of_binary_lucas 440465917 5
+    [2, 2, 3, 11, 23, 59, 2459] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_44998605923685461 : Nat.Prime 44998605923685461 := by
+  apply prime_of_binary_lucas 44998605923685461 2
+    [2, 2, 5, 83, 61543, 440465917] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_440465917
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_5473097641062963040181761 : Nat.Prime 5473097641062963040181761 := by
+  apply prime_of_binary_lucas 5473097641062963040181761 17
+    [2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 5, 5279, 44998605923685461] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_44998605923685461
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_65677171692755556482181133 : Nat.Prime 65677171692755556482181133 := by
+  apply prime_of_binary_lucas 65677171692755556482181133 5
+    [2, 2, 3, 5473097641062963040181761] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · exact prime_5473097641062963040181761
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_1617097799 : Nat.Prime 1617097799 := by
+  apply prime_of_binary_lucas 1617097799 7
+    [2, 83, 131, 74363] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_241291 : Nat.Prime 241291 := by
+  apply prime_of_binary_lucas 241291 2
+    [2, 3, 3, 5, 7, 383] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_2295259 : Nat.Prime 2295259 := by
+  apply prime_of_binary_lucas 2295259 3
+    [2, 3, 7, 7, 37, 211] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_133125023 : Nat.Prime 133125023 := by
+  apply prime_of_binary_lucas 133125023 5
+    [2, 29, 2295259] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · exact prime_2295259
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_107950365053387823672371 : Nat.Prime 107950365053387823672371 := by
+  apply prime_of_binary_lucas 107950365053387823672371 2
+    [2, 5, 7, 5309, 9043, 241291, 133125023] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_241291
+    · exact prime_133125023
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_23042751300238555664326843839908629 : Nat.Prime 23042751300238555664326843839908629 := by
+  apply prime_of_binary_lucas 23042751300238555664326843839908629 2
+    [2, 2, 3, 11, 1617097799, 107950365053387823672371] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_1617097799
+    · exact prime_107950365053387823672371
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_92171005200954222657307375359634517 : Nat.Prime 92171005200954222657307375359634517 := by
+  apply prime_of_binary_lucas 92171005200954222657307375359634517 2
+    [2, 2, 23042751300238555664326843839908629] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl
+    · norm_num
+    · exact prime_23042751300238555664326843839908629
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_5161576291253436468809213020139532953 : Nat.Prime 5161576291253436468809213020139532953 := by
+  apply prime_of_binary_lucas 5161576291253436468809213020139532953 5
+    [2, 2, 2, 7, 92171005200954222657307375359634517] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · exact prime_92171005200954222657307375359634517
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_503175397608024323584539371320514986481668897 : Nat.Prime 503175397608024323584539371320514986481668897 := by
+  apply prime_of_binary_lucas 503175397608024323584539371320514986481668897 10
+    [2, 2, 2, 2, 2, 3, 3, 31, 61, 179, 5161576291253436468809213020139532953] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_5161576291253436468809213020139532953
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_1783333 : Nat.Prime 1783333 := by
+  apply prime_of_binary_lucas 1783333 5
+    [2, 2, 3, 3, 49537] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_17833331 : Nat.Prime 17833331 := by
+  apply prime_of_binary_lucas 17833331 2
+    [2, 5, 1783333] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · exact prime_1783333
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_518217957797 : Nat.Prime 518217957797 := by
+  apply prime_of_binary_lucas 518217957797 2
+    [2, 2, 7, 11, 31, 71, 293, 2609] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_86023144558386407 : Nat.Prime 86023144558386407 := by
+  apply prime_of_binary_lucas 86023144558386407 5
+    [2, 7, 71, 167, 518217957797] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_518217957797
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_942749 : Nat.Prime 942749 := by
+  apply prime_of_binary_lucas 942749 2
+    [2, 2, 211, 1117] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_441146544881131 : Nat.Prime 441146544881131 := by
+  apply prime_of_binary_lucas 441146544881131 14
+    [2, 3, 3, 5, 11, 19, 24877, 942749] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_942749
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_57261703818660566063 : Nat.Prime 57261703818660566063 := by
+  apply prime_of_binary_lucas 57261703818660566063 5
+    [2, 64901, 441146544881131] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · exact prime_441146544881131
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_299116358909830276447443337 : Nat.Prime 299116358909830276447443337 := by
+  apply prime_of_binary_lucas 299116358909830276447443337 5
+    [2, 2, 2, 3, 3, 72551, 57261703818660566063] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_57261703818660566063
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_892841 : Nat.Prime 892841 := by
+  apply prime_of_binary_lucas 892841 3
+    [2, 2, 2, 5, 13, 17, 101] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_1785683 : Nat.Prime 1785683 := by
+  apply prime_of_binary_lucas 1785683 2
+    [2, 892841] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl
+    · norm_num
+    · exact prime_892841
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_18402757 : Nat.Prime 18402757 := by
+  apply prime_of_binary_lucas 18402757 5
+    [2, 2, 3, 47, 67, 487] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_4098711691 : Nat.Prime 4098711691 := by
+  apply prime_of_binary_lucas 4098711691 7
+    [2, 3, 3, 5, 887, 51343] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_8417841532399822926231891659 : Nat.Prime 8417841532399822926231891659 := by
+  apply prime_of_binary_lucas 8417841532399822926231891659 2
+    [2, 31249, 1785683, 18402757, 4098711691] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · exact prime_1785683
+    · exact prime_18402757
+    · exact prime_4098711691
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_1558313 : Nat.Prime 1558313 := by
+  apply prime_of_binary_lucas 1558313 3
+    [2, 2, 2, 7, 27827] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_776253902057299 : Nat.Prime 776253902057299 := by
+  apply prime_of_binary_lucas 776253902057299 2
+    [2, 3, 3, 7, 61, 64811, 1558313] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_1558313
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_6066239 : Nat.Prime 6066239 := by
+  apply prime_of_binary_lucas 6066239 7
+    [2, 139, 21821] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_12132479 : Nat.Prime 12132479 := by
+  apply prime_of_binary_lucas 12132479 7
+    [2, 6066239] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl
+    · norm_num
+    · exact prime_6066239
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_22784795563 : Nat.Prime 22784795563 := by
+  apply prime_of_binary_lucas 22784795563 2
+    [2, 3, 313, 12132479] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_12132479
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_820252640269 : Nat.Prime 820252640269 := by
+  apply prime_of_binary_lucas 820252640269 6
+    [2, 2, 3, 3, 22784795563] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · exact prime_22784795563
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_96789811551743 : Nat.Prime 96789811551743 := by
+  apply prime_of_binary_lucas 96789811551743 5
+    [2, 59, 820252640269] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · exact prime_820252640269
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_123049811187692325735193 : Nat.Prime 123049811187692325735193 := by
+  apply prime_of_binary_lucas 123049811187692325735193 5
+    [2, 2, 2, 3, 3, 23, 167, 4597, 96789811551743] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_96789811551743
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_6644689804135385589700423 : Nat.Prime 6644689804135385589700423 := by
+  apply prime_of_binary_lucas 6644689804135385589700423 5
+    [2, 3, 3, 3, 123049811187692325735193] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · exact prime_123049811187692325735193
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_4282231 : Nat.Prime 4282231 := by
+  apply prime_of_binary_lucas 4282231 3
+    [2, 3, 5, 349, 409] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_129977959 : Nat.Prime 129977959 := by
+  apply prime_of_binary_lucas 129977959 6
+    [2, 3, 11, 11, 179033] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_773117 : Nat.Prime 773117 := by
+  apply prime_of_binary_lucas 773117 2
+    [2, 2, 347, 557] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_4883397818206883 : Nat.Prime 4883397818206883 := by
+  apply prime_of_binary_lucas 4883397818206883 6
+    [2, 13, 4051, 59971, 773117] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_773117
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_29300386909241299 : Nat.Prime 29300386909241299 := by
+  apply prime_of_binary_lucas 29300386909241299 2
+    [2, 3, 4883397818206883] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · exact prime_4883397818206883
+  · decide +kernel
+  · decide +kernel
+
+set_option maxRecDepth 8192 in
+private theorem prime_128793216917398865130247740670691348156962769 : Nat.Prime 128793216917398865130247740670691348156962769 := by
+  apply prime_of_binary_lucas 128793216917398865130247740670691348156962769 3
+    [2, 2, 2, 2, 7, 29, 37, 761, 86353, 4282231, 129977959, 29300386909241299] (by decide)
+  · intro q hq
+    simp at hq
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · norm_num
+    · exact prime_4282231
+    · exact prime_129977959
+    · exact prime_29300386909241299
+  · decide +kernel
+  · decide +kernel
+
+set_option maxHeartbeats 1500000 in
+/-- Below the input cutoff, excluding indices 96 through 104 needs
+only the square test at the cofactor 1671311. -/
+theorem quartic_zero_short_index_ge_106_of_square_exclusion (n p : ℕ)
+    [Fact p.Prime] (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime)
+    (hp5 : 5 ≤ p) (hpn : p ∣ n) (hbound : n < 2947939 * 2947938)
+    (hlo : 96 ≤ (n - 3) % (p - 1))
+    (hres : ¬ (1671311 : ℤ) ^ 2 ∣ rangeMoment ℤ 1671311 1671208)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    106 ≤ (n - 3) % (p - 1) := by
+  have hp : p.Prime := Fact.out
+  obtain ⟨hl, hh, he, hb, hcombo⟩ := quartic_zero_bernoulli_combo_index n p hn ho hp5 hpn hz
+  change Even ((n - 3) % (p - 1)) at he
+  by_contra! h
+  have hk : (n - 3) % (p - 1) = 96 ∨ (n - 3) % (p - 1) = 98 ∨
+      (n - 3) % (p - 1) = 100 ∨
+      (n - 3) % (p - 1) = 102 ∨ (n - 3) % (p - 1) = 104 := by
+    rw [Nat.even_iff] at he
+    omega
+  have noLarge (hlarge : 2947939 ≤ p) : False := by
+    have hnmin := quartic_zero_ge_prime_mul_pred_of_short_index_lt n p hn ho hcomp hp hpn
+      (lt_min (by omega) (by omega)) hz
+    exact (not_le_of_gt hbound) ((Nat.mul_le_mul hlarge (by omega : 2947938 ≤ p - 1)).trans hnmin)
+  have noSmall (hsmall : p < 11003) (hne : p ≠ 6263) : False :=
+    hne (eq_6263_of_prime_dvd_lt_11003_of_quartic_zero n p hn ho hp hsmall hpn hz)
+  have candidates (k : ℕ) (ps : List ℕ)
+      (hprod : (bernoulliTableValue k).num.natAbs = ps.prod)
+      (hprimes : ∀ q ∈ ps, q.Prime) (hk : (n - 3) % (p - 1) = k) : p ∈ ps := by
+    rw [hk, ← bernoulliTableValue_eq] at hb
+    have ha := Int.natCast_dvd.mp hb
+    rw [hprod] at ha
+    exact mem_list_primes_of_dvd_prod (Nat.prime_iff.mp hp)
+      (fun q hq => Nat.prime_iff.mp (hprimes q hq)) ha
+  rcases hk with hk | hk | hk | hk | hk
+  · have hm := candidates 96 [7823741903, 4155593423131, 10017952436526113, 96454277809515481, 6735480167773644873691271] (by decide +kernel) (by
+        intro q hq
+        simp at hq
+        rcases hq with rfl | rfl | rfl | rfl | rfl
+        · exact prime_7823741903
+        · exact prime_4155593423131
+        · exact prime_10017952436526113
+        · exact prime_96454277809515481
+        · exact prime_6735480167773644873691271) hk
+    simp at hm
+    rcases hm with rfl | rfl | rfl | rfl | rfl
+    · exact noLarge (by decide)
+    · exact noLarge (by decide)
+    · exact noLarge (by decide)
+    · exact noLarge (by decide)
+    · exact noLarge (by decide)
+  · have hm := candidates 98 [7, 7, 2857, 3221, 1671211, 9215789693276607167, 9778263152874996218584617307180549616435599] (by decide +kernel) (by
+        intro q hq
+        simp at hq
+        rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+        · norm_num
+        · norm_num
+        · norm_num
+        · exact prime_1671211
+        · exact prime_9215789693276607167
+        · exact prime_9778263152874996218584617307180549616435599) hk
+    simp at hm
+    rcases hm with rfl | rfl | rfl | rfl | rfl | rfl
+    · exact noSmall (by decide) (by decide)
+    · exact noSmall (by decide) (by decide)
+    · exact noSmall (by decide) (by decide)
+    · exact quartic_zero_short_index_ne_98_at_1671211_of_square_test n hn ho hpn hbound hres hz hk
+    · exact noLarge (by decide)
+    · exact noLarge (by decide)
+  · have hm := candidates 100 [263, 379, 28717943, 65677171692755556482181133, 503175397608024323584539371320514986481668897] (by decide +kernel) (by
+        intro q hq
+        simp at hq
+        rcases hq with rfl | rfl | rfl | rfl | rfl
+        · norm_num
+        · norm_num
+        · exact prime_28717943
+        · exact prime_65677171692755556482181133
+        · exact prime_503175397608024323584539371320514986481668897) hk
+    simp at hm
+    rcases hm with rfl | rfl | rfl | rfl | rfl
+    · exact noSmall (by decide) (by decide)
+    · exact noSmall (by decide) (by decide)
+    · exact noLarge (by decide)
+    · exact noLarge (by decide)
+    · exact noLarge (by decide)
+  · have hm := candidates 102 [17, 59, 827, 17833331, 86023144558386407, 299116358909830276447443337, 8417841532399822926231891659] (by decide +kernel) (by
+        intro q hq
+        simp at hq
+        rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+        · norm_num
+        · norm_num
+        · norm_num
+        · exact prime_17833331
+        · exact prime_86023144558386407
+        · exact prime_299116358909830276447443337
+        · exact prime_8417841532399822926231891659) hk
+    simp at hm
+    rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact noSmall (by decide) (by decide)
+    · exact noSmall (by decide) (by decide)
+    · exact noSmall (by decide) (by decide)
+    · exact noLarge (by decide)
+    · exact noLarge (by decide)
+    · exact noLarge (by decide)
+    · exact noLarge (by decide)
+  · have hm := candidates 104 [13, 37, 776253902057299, 6644689804135385589700423, 128793216917398865130247740670691348156962769] (by decide +kernel) (by
+        intro q hq
+        simp at hq
+        rcases hq with rfl | rfl | rfl | rfl | rfl
+        · norm_num
+        · norm_num
+        · exact prime_776253902057299
+        · exact prime_6644689804135385589700423
+        · exact prime_128793216917398865130247740670691348156962769) hk
+    simp at hm
+    rcases hm with rfl | rfl | rfl | rfl | rfl
+    · exact noSmall (by decide) (by decide)
+    · exact noSmall (by decide) (by decide)
+    · exact noLarge (by decide)
+    · exact noLarge (by decide)
+    · exact noLarge (by decide)
+
 end OMA.A284760

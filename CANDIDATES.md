@@ -2199,6 +2199,10 @@ the other three by small prime divisors. The remaining input is
 at exponent 1671208.
 The direct residue is 2101770518538 modulo 2793280458721.
 Lean replay of that residue has started.
+The checked numerator factorizations also rule out indices 96, 100,
+102 and 104 at the same input cutoff. The square test at 1671311
+is the only remaining hypothesis in Lean's theorem raising the
+reduced-index floor from 96 to 106.
 
 A divisor q ≥ 7 of an odd quartic zero also restricts the index
 at every prime divisor p with p−1 = 2bq. Lean proves that p must
