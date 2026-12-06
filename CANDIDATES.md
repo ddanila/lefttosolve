@@ -934,6 +934,64 @@ excluding these finite grids for one fixed m would
 suffice for the subquadratic bound. The present reduction
 does not bound how many points the two extra roles use.
 
+### Every fixed witness grid occurs at saturation
+
+Fix m and choose four disjoint classes of m rational core
+points with no three collinear. Each pair from the first
+two classes defines a distinct carrier for a point of P.
+Use pairs from the last two classes as carriers for Q.
+Place one point on each carrier in succession, avoiding
+all other carriers and all existing pair lines except
+its own carrier. Hence among these points and the initial
+core, the only collinear triples lie on the designated
+carriers. The P–Q connectors are distinct and each
+contains exactly its two designated points.
+
+Place two more points on each connector in succession.
+Avoid the other connectors and all existing pair lines
+except the designated connector. Thus each connector
+gets its two extra points, with the extra points distinct
+across connectors. Append a fresh core endpoint pair on
+one new line through each P and Q point and on two new
+lines through each extra point. At each step choose the
+new line through its intended point avoiding every other
+existing point. Then choose its two endpoints avoiding
+every existing pair line. No collinear triples arise
+apart from the designated triples on witness secants
+and the triples on the four-point connectors. In
+particular, the core has no collinear triple, every
+outside point has exactly two core secants, and every
+connector misses the core. Fresh endpoints can be given
+their prescribed witness-role colors since each is used
+for just one outside point.
+
+For the interior construction, place each P or Q point
+in its original carrier segment. Put each extra point
+between the P and Q points of its connector. Choose the
+fresh endpoints on opposite sides of their intended
+point. Each outside point is then strictly inside
+the convex hull of its two crossing witness segments.
+For the exterior construction choose the initial core
+above y=0 with nonhorizontal carriers. Extrapolate P
+and Q below y=0 and put both extra points between them.
+Choose nonhorizontal fresh witness lines with both
+endpoints above y=0. All the choices impose open
+interval or ray constraints on the point selections,
+so the finite exclusions allow rational coordinates.
+
+The seed has e=4m+4m²+8m⁴ core points and 2m²+2m⁴
+outside points. Apply the saturation completion with
+b=2e, using new core points above y=0 in the exterior
+case. The earlier cycle and insertion bounds apply
+since e≥16. After rational perturbation and integer
+scaling the witness grids persist at t=b(b+1)/2.
+Thus the grid pattern extracted above occurs for every
+fixed m in both hull cases, even at exact saturation.
+The m⁴ exhibited connectors are of order √t in this
+construction. A stronger extraction needs information
+that this construction lacks, such as reuse of the
+third and fourth points across different connectors.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
