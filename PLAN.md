@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the presentation threshold at fourth powers in the scalar semidirect examples extends to other powerful groups. The explicit Lie lattice calculation reduces this family to divisibility of cyclic relations after dividing the bracket by four. Look for an obstruction from noncommuting coefficient operators or a lift for a larger class.
+- Offline action: For MO 428515, test whether the fourth-power presentation for split abelian groups with commuting actions extends when T−1 only has image in 4A, or when the abelian quotient extension is nonsplit. The finite-logarithm proof currently relies on endomorphism divisibility and a preserved complement.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
