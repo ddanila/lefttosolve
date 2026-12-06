@@ -1,4 +1,6 @@
 import Factor6263PairWindows
+import Factor6263PairCertificates
+import PrimeBatch9400
 -- Generate divisor rows with screen_6263_prime_pairs.py 9403 206179581 --slot-witnesses 2.
 
 namespace OMA.A284760
@@ -739,5 +741,45 @@ theorem pair_mem_candidates_below_206179581 (q r : ℕ)
   mem_pair_candidates_of_slot_coverage 9403 206179581 2478 2 q r
     primePairCandidates206179581 (by decide) (by decide) (by decide) (by decide)
     hq hr hlo hqr hbound hclass slotCoverage
+
+/-- Candidate slots above the already certified product floor and below a new cutoff. -/
+def primePairCandidatesBelow (limit : ℕ) : List (ℕ × ℕ) :=
+  primePairCandidates206179581.filter fun (q, j) =>
+    let product := q * (partnerAtLeast 9403 q + 6262 * j)
+    decide (142324395 ≤ product ∧ product < limit)
+
+/-- Moment certificates for a product interval extend the previous
+three-prime exclusion using the same two-slot coverage proof. -/
+theorem quartic_zero_three_prime_product_ge_of_slot_certificates (limit : ℕ)
+    (hlimit : limit ≤ 206179581)
+    (hcert : ∀ q j : ℕ, (q, j) ∈ primePairCandidatesBelow limit →
+      let r := partnerAtLeast 9403 q + 6262 * j
+      let n := 6263 * (q * r)
+      q.Prime → r.Prime → ¬ n ^ 4 ∣ ∑ i ∈ Finset.Ico 1 n, i ^ (n - 2))
+    (q r : ℕ) (hq : q.Prime) (hr : r.Prime) (hqr : q ≤ r)
+    (hqne : q ≠ 6263) (_hrne : r ≠ 6263)
+    (hn : 7 ≤ 6263 * (q * r)) (ho : Odd (6263 * (q * r)))
+    (hz : (6263 * (q * r)) ^ 4 ∣
+      ∑ i ∈ Finset.Ico 1 (6263 * (q * r)), i ^ (6263 * (q * r) - 2)) :
+    limit ≤ q * r := by
+  by_contra! hlt
+  have hlo := quartic_zero_three_prime_product_ge_142324395 q r hq hr hqr hqne _hrne hn ho hz
+  have hqlo : 9403 ≤ q := by
+    by_contra! h
+    exact hqne (eq_6263_of_prime_dvd_lt_9403_of_quartic_zero _ q hn ho hq h
+      (dvd_mul_of_dvd_right (dvd_mul_right q r) 6263) hz)
+  have hc := quartic_zero_6263_class (6263 * (q * r)) hn ho (dvd_mul_right _ _) hz
+  have hleft : 6263 * (q * r) ≡ q * r [MOD 6262] := by
+    simpa only [one_mul] using (show 6263 ≡ 1 [MOD 6262] by decide).mul_right (q * r)
+  obtain ⟨j, he, hj⟩ := pair_mem_candidates_below_206179581 q r hq hr hqlo hqr
+    (hlt.trans_le hlimit) (hleft.symm.trans hc)
+  have hm : (q, j.val) ∈ primePairCandidatesBelow limit := by
+    apply List.mem_filter.mpr
+    refine ⟨hj, ?_⟩
+    change decide (142324395 ≤ q * (partnerAtLeast 9403 q + 6262 * j.val) ∧
+      q * (partnerAtLeast 9403 q + 6262 * j.val) < limit) = true
+    rw [← he]
+    exact decide_eq_true ⟨hlo, hlt⟩
+  exact hcert q j.val hm hq (he ▸ hr) (he ▸ hz)
 
 end OMA.A284760

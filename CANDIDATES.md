@@ -1552,8 +1552,12 @@ occur. Lean verified coverage of both slots for all 2,478 odd
 smaller-factor values, leaving at most 117 pairs. Reproduce the
 divisor rows with `screen_6263_prime_pairs.py 9403 206179581 --slot-witnesses 2`.
 The numerical checks found nonzero square residues for all candidate
-pairs. The 85 certificates beyond the previous window are being checked.
+pairs. Lean verified the first 13 new pairs, raising the certified
+product floor to 154,862,549. Any odd composite quartic zero divisible
+by 6263 below 969,904,144,387 must therefore have a prime cofactor.
+The rest of the wider interval is still being checked.
 [Wider pair screen](problems/a284760/Factor6263PairScreen206179581.lean)
+· [Checked interval](problems/a284760/Factor6263PairCertificates154862549.lean)
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
