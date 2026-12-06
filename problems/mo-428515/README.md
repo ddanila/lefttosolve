@@ -2427,3 +2427,14 @@ under this two-generator bound can be homogenized
 on a fixed power of the input. The estimate
 does not impose a bound on the nilpotency class
 of the full coefficient orbit subgroup.
+
+The isolated defect relations alone do not allow
+replacing the nilpotency class bound by a derived
+length bound. In C_(3^m) wr C3 let w generate one
+base coordinate and let a cyclically permute the
+three coordinates. Then a³ = 1, all conjugates of
+w commute, and n = w a w^(-1) a^(-1) has order 3^m.
+These groups are metabelian and satisfy the
+two-sided relation (na)³ = a³. This does not show
+that the extra relations of a full cubic cover can
+hold with such defects.
