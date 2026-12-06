@@ -12004,3 +12004,77 @@ The argument controls the loss by logarithmic
 interpolation in the common exponent depth.
 It does not yet bound it independently of n or
 handle nonsplit input modules.
+
+### A rank bound makes the interpolation loss independent of exponent
+
+In the same split congruence models, assume V,W,C
+each have rank at most r, with r≥1. The mixed pairing
+exponent is at most 2^(4+16⌈log₂ r⌉), independent
+of the common exponent depth n. This follows by
+replacing polynomial truncation with the
+Cayley–Hamilton recurrence for tensor powers.
+
+Here is the one-variable estimate. Let M be a
+D-by-D integral matrix congruent to 1 modulo
+four, put N=M−1, and suppose an integral linear
+functional Φ satisfies Φ(M^t)=constant modulo 2ⁿ
+for all nonnegative integers t. Then a_k=Φ(N^k)
+is divisible by 2ⁿ for every k≥1 by the binomial
+finite difference. The coefficient of X^(D−j)
+in the characteristic polynomial of N is
+divisible by 4^j, since it is a sum of j-by-j
+principal minors. Applying Cayley–Hamilton to
+N^k for k>D and inducting from a_1 through a_D
+gives
+
+    a_k ∈ 2ⁿ 4^max(0,k−D) ℤ₂[i].
+
+In Φ(log M)=Σ_(k≥1)(−1)^(k−1)a_k/k this loses at
+most ⌊log₂ D⌋ powers of two. Indeed if k>D then
+v₂(k)≤⌊log₂ D⌋+(k−D), while the extra divisibility
+has depth 2(k−D). The same recurrence applies
+in each variable of a bilinear functional
+Φ(M_s^s,M_t^t). If the evaluations are constant
+modulo 2ⁿ, then all mixed differences with
+indices k,l≥1 are divisible by 2ⁿ. Applying
+the two recurrences adds the two extra depths,
+so Φ(log M_s,log M_t) loses at most
+⌊log₂ D_s⌋+⌊log₂ D_t⌋.
+
+An entry of a matrix word in integer powers is
+an integral linear contraction of the tensor
+product of the powered factors. Factors sharing
+one variable use the tensor product of their
+unpowered matrices as M. Negative powers in
+the word are represented by using inverse
+matrices as unpowered factors. Reordering
+tensor slots by variable only changes the
+contraction. Derivatives at zero computed
+from these tensor matrix logarithms agree
+with the same derivatives of the matrix
+word of exponentials, by differentiating
+at the identity.
+
+The derivation test above uses a direct sum of
+the action on C and the tensor action on V⊗W,
+of dimension at most r+r². The quartic norm
+test for a single outer element uses four
+factors, of tensor dimension at most r⁴.
+The quartic product of commutators uses eight
+factors of each variable, giving two tensor
+dimensions at most r⁸. Thus the mixed
+derivative in the commutator test loses
+at most 16⌈log₂ r⌉ powers of two. The two
+Fourier extractions lose another four.
+The one-variable derivation and grade-zero
+tests fit the same total bound, including
+r=1. The preceding mixed-channel proof
+therefore goes through with modulus
+2^max(0,n−4−16⌈log₂ r⌉).
+
+Taking the smaller of this rank-based bound
+and the polynomial interpolation bound
+controls either unbounded rank or unbounded
+exponent separately. This still leaves the
+case where both parameters grow, as well as
+modules without a split free presentation.
