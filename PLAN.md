@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test dense cube-one norms with nontrivial actions on fixed direct factors. Begin with abelian 3-groups and compare the norm image with the action on the subgroup of large powers.
+- Offline action: For MO 428515, test dense order-three norms on class-two 3-groups. Determine whether the exact commutator correction bounds a derived layer even when the action on large abelian powers is cyclotomic.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

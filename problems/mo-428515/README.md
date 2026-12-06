@@ -4163,3 +4163,37 @@ these actions, since a cover supplies a
 fiber of density at least 1/r. Nontrivial
 order-three actions on fixed factors are
 outside the fixed-factor estimate.
+
+## What a dense norm controls on an abelian 3-group
+
+Let A be a finite abelian 3-group, written additively,
+and let α³ = I. Every nonempty fiber of
+N = I+α+α² has density 1/|N(A)|. If a fiber has
+density at least 1/r, set t = floor(log_3 r).
+Then 3^t kills N(A). Two immediate consequences
+are bounds of 3^(t+1) on the exponents of both
+the fixed group A^α and the quotient A/(α-I)A.
+Indeed N is multiplication by 3 on fixed points
+and on the quotient where α becomes trivial.
+
+More precisely, B = 3^t A has N(B) = 0. On B,
+the identity (α-I)² = N - 3α becomes
+(α-I)² = -3α. In particular (α-I)² B = 3B.
+Thus the large powers are governed by a pure
+cyclotomic action. If α fixes 3^k A pointwise,
+then 3^(k+1)A lies in N(A), which bounds the
+exponent of A by 3^(k+t+1).
+
+There is no exponent bound from density alone.
+For A = (Z/3^n Z)² take α given on column vectors
+by the matrix with rows (0,-1) and (1,-1).
+It has order three and N is the zero map over
+the integers, hence also modulo 3^n. Its
+cube-one norm fiber is all of A although the
+exponents of A grow with n. The same example
+gives an entire cube-one coset in the
+semidirect product A ⋊ ⟨α⟩. Any general
+bound for dense modular norms must therefore
+allow unbounded exponent even for the abelian
+part. A bound on derived length or a positive
+identity with coefficients remains possible.
