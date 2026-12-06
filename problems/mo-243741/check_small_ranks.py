@@ -188,6 +188,10 @@ def two_term_candidates(terms, possible_gcds=()):
     primes = primes_through(isqrt(max_modulus))
     for small in range(1, small_limit + 1):
         for complementary in (False, True):
+            if not complementary and (small < 2 or (
+                possible_gcds and all(wz*small % g for g in possible_gcds)
+            )):
+                continue
             if complementary:
                 modulus = left_bound * (v*v*small**2 + wz*left_bound)
             else:
@@ -201,7 +205,10 @@ def two_term_candidates(terms, possible_gcds=()):
                 subtotal = 1 + wx*x**2 + wy*y**2
                 if subtotal % small:
                     continue
-                z = subtotal // small if complementary else small
+                other = subtotal // small
+                if other < small:
+                    continue
+                z = other if complementary else small
                 if z < 2 or len({x, y, z}) != 3:
                     continue
                 if possible_gcds and not any((wx*x - u) % g == (wy*y - v) % g == wz*z % g == 0

@@ -633,3 +633,18 @@ necessary residue classes 0 and 3 modulo four. Thus a
 rank-five counterexample with a single dual pair must now
 have q≥71. The argument still leaves arbitrarily large
 codegrees.
+
+The next exact run checked q=71, 72, 75 and 76.
+Only q=72 survived the dimension filter, with dimensions
+(1,3,3,4,35), total dimension 1260, and the degree-three
+dual pair. The coefficient search found no compatible
+tensor. The other three codegrees had no dimension
+tuples. The resulting lower bound is q≥79.
+
+The two-term search now discards the direct branch
+before factoring if the proposed zero-coefficient
+dimension cannot satisfy the gcd congruence. It also
+keeps only representations in which the trial divisor
+is the smaller member of the pair. Every solution
+still appears in the branch corresponding to its
+smaller divisor, and the two terms may coincide.
