@@ -18092,3 +18092,48 @@ For each \(k\) this exponent grows without bound as \(n\)
 increases. Thus any derived-depth bound in the criterion
 must depend on the number of shifts, even if the allowed
 exponent is itself permitted to depend on that number.
+
+### Large cyclic coordinates force a dense involution fibre in a monomial action
+
+Let \(F\) have a normal abelian subgroup
+\(A=(\mathbb Z/2^n\mathbb Z)^l\), with the conjugation action on
+\(A\) given by monomial matrices over \(\mathbb Z/2^n\mathbb Z\).
+Thus the action permutes the cyclic coordinates and multiplies
+each by a unit. Write \(H\) for the permutation image.
+If a fraction \(\delta\) of \(F\) has fourth power one, then
+\(H\) has a fraction at least \(\delta-2^{-n}\) of elements
+with square one.
+
+To prove this, fix a coset \(Ag\). If its image in \(F/A\)
+has order exceeding four or order not dividing four, its
+passing fraction is zero. Otherwise \(g^4\in A\), and the
+action \(\alpha\) of \(g\) on \(A\) satisfies \(\alpha^4=I\).
+The fourth-power map on the coset is affine with linear part
+\(I+\alpha+\alpha^2+\alpha^3\). If the coordinate permutation
+does not square to one, it must have a four-cycle. For an
+output coordinate on that cycle the four terms use distinct
+input coordinates with unit coefficients. Its projection
+therefore surjects onto \(\mathbb Z/2^n\mathbb Z\). The fibre
+over the required output has relative size at most \(2^{-n}\),
+including when the fibre is empty. Averaging over the cosets
+with noninvolutory permutation image proves the claimed bound.
+
+For a cover by \(r\) shifts, \(\delta\ge1/r\) because all
+the translated fibres have the same size. If \(2^n\ge2r\),
+Bors bounds the index and derived length of the radical of
+\(H\) in terms of \(r\). The diagonal kernel in the monomial
+image is abelian. If also \(C_F(A)=A\), the action is faithful
+on \(F/A\), so the kernel of \(F\to H\) has derived length
+at most two. The preimage of the radical of \(H\) then has
+bounded index and bounded derived length, uniformly even
+when the number of cyclic coordinates grows. This gives
+uniform positive descent using the cover operator \(Q\).
+[Bors, Theorem 1.1.3(1)](https://arxiv.org/abs/1601.04311)
+
+For finite 2-groups the proposed bounded-exponent derived-term
+criterion on \(T(F)\) is equivalent, up to changing the depth,
+to one on \(F\) itself. The earlier quadratic quotient argument
+bounds the derived length of \(F/T(F)\) by \(d(r)\), since this
+quotient is solvable. Thus \(F^{(d(r)+k)}\le T(F)^{(k)}\),
+whereas \(T(F)^{(k)}\le F^{(k)}\). The monomial result
+directly controls the derived length of \(F\) in its range.
