@@ -1004,6 +1004,55 @@ construction concerns the points carrying the
 witnesses, with no density claim for four-point
 lines through them.
 
+### A single visible entrance edge can carry quadratically many witnesses
+
+In the reversed-witness construction replace the three
+extra vertices by U=(2/5,1) and V=(2/5,−1). The A
+and B arc vertices are still exposed by their
+tangents. At A and B the new points satisfy the
+tangent inequalities strictly, and this persists in
+small arcs. The quadrilateral AUVB strictly contains
+C and D. The two edges joining the left arc clusters
+to U and V are close to the horizontal lines y=±1,
+and their inner half-planes contain (2,0) strictly.
+The remaining left edges are either close to the
+left arc tangents at A or B, or close to the vertical
+segment AB, so their inner half-planes contain
+(2,0) strictly as well. The edge UV is strictly
+visible from (2,0). By taking sufficiently small
+neighborhoods, every selected intersection sees
+only UV. Its rays along both witnesses hit the
+relative interior of UV first, since the base
+rays from (2,0) through C and D do so.
+
+The same generic perturbation and completion
+therefore give Ω(b²) distinct witness secants
+entering the hull through a single edge, with
+both core endpoints off that edge. Even a list
+consisting of one visible edge can supply Ω(t)
+outside points when the core has interior points.
+An extension of the earlier capacity proof needs
+control of the witness endpoints in addition to
+their hull entrance edges.
+
+More generally, suppose a finite selected set of
+outside points is strictly separated from the
+whole core by a line, and every selected point
+already has two witnesses. A sufficiently large
+rectangle with one side on the separator contains
+the entire core in its interior and makes that
+side the only edge visible from any selected
+outside point. Indeed the points can satisfy the
+other three side inequalities strictly. Add the
+four vertices as core points. Small generic
+perturbations of those vertices preserve the
+strict inequalities and avoid new collinear
+triples involving them. Consequently existing
+core-disjoint four-point lines and their witnesses
+persist, with just four additional core points.
+This shows that a single visible edge alone does
+not simplify the separated exterior case.
+
 ### Repeated core labels cost only O(b³) four-point lines
 
 For each core vertex A, let X_A be the set of outside
