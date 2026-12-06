@@ -506,3 +506,65 @@ codegrees. Otherwise it is a quadratic field,
 whose two characters are conjugates. Its
 codegrees cannot both be rational by the
 exhaustion just proved.
+
+## A lattice obstruction for the quadratic codegree pair
+
+Use the single-dual-pair notation, with a=dim(X),
+b=dim(E), and c=dim(F). Let F₁,F₂ be the two
+irrational real codegrees and let their character
+field be Q(√δ), with δ a squarefree positive integer
+greater than one. Set
+
+    g = gcd(2a−t, b−e, c−f),
+    w = 1−1/D−2/q = 1/F₁+1/F₂.
+
+Then g divides both D and q, and necessarily
+
+    4g² ≥ δq(1−2/D−2/q).
+
+In particular, with D≥17 and q≥39, one must have
+g≥5. This excludes every dimension and character
+row for which the three indicated differences
+have only a small common divisor.
+
+To see the lattice constraint, use the symmetric
+coordinate lattice on row vectors (x₀,x₁,x₁,x₂,x₃).
+Its Gram matrix in the four coordinates is
+diag(1,2,1,1). The two remaining character rows
+are orthogonal to the dimension row and the real
+part of the nonreal row. In the four coordinates
+these orthogonality functionals are
+
+    (1,2a,b,c),    (1,t,e,f).
+
+Their common integral kernel W is a rank-two
+lattice. The image of the two functionals on the
+ambient lattice has index g in ℤ², by subtracting
+the rows and using their common first entry one.
+The normal vectors for the functionals are
+orthogonal and have squared lengths D and q/2.
+The projection of the ambient lattice to their
+span thus has squared covolume g²/(Dq/2).
+Dividing the ambient Gram determinant two
+by this squared covolume gives det(W)=Dq/g².
+Also g∣D by the orthogonality equation
+1+at+be+cf=0, since the second functional reduces
+to the first modulo g. Substitution in the formula
+for q gives q≡2D modulo g.
+
+Let the two real character rows be R,S, conjugate
+over Q(√δ). Then R+S and (R−S)/√δ are both integral
+vectors in W: the coordinates of the rows are
+quadratic algebraic integers, whose trace and
+conjugate difference divided by √δ are integers.
+They span a sublattice of index I≥1. Orthogonality
+of R,S gives the squared covolume of that sublattice
+as 4F₁F₂/δ. Consequently
+
+    4F₁F₂/δ = I² Dq/g².
+
+Finally, if F is the larger of F₁,F₂ then
+2/w≤F≤D and F₁F₂=F²/(wF−1). This expression is
+nondecreasing for F≥2/w, so F₁F₂≤D²/(wD−1).
+Combining this upper bound with I≥1 yields the
+claimed inequality.
