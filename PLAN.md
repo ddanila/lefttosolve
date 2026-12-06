@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, look for a bounded-depth replacement for centrality of square commutators. Central square commutators annihilate the square ideal and force its cube to vanish for any normal class-three subgroup.
+- Offline action: For MO 428515, seek a replacement for bounded relative central depth in the square-ideal estimate. Each additional square-ideal factor now moves one step down the relative series of square commutators.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
