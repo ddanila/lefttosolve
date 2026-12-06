@@ -5483,3 +5483,71 @@ This gives a single global positive
 identity for the entire locally
 finite group, even with independently
 chosen intervening coefficients.
+
+## Mixed degrees and the limit of the radical-index method
+
+The cubic index bound needs just one dense ordinary
+cubic fiber of density δ, rather than a full cubic
+cover. Bors's degree-three automorphic fiber theorem
+still bounds alternating degrees and Lie ranks.
+Project the dense fiber to the radical-free quotient,
+where its density can only increase. In some coset
+of the socle its relative density is at least δ.
+Translate the input by a solution in that coset
+and remove the target. On the socle this is again
+an automorphic cubic, since the socle is normal.
+In the previous coordinate argument replace the
+cover condition by the single fiber lower bound δ.
+It still bounds all socle factor orders, and the
+disjoint-coordinate estimate bounds their number.
+So the radical index is bounded in terms of δ.
+The same averaging on radical cosets and the
+density-band argument bound its derived length.
+
+A dense ordinary quadratic also bounds both
+quantities, by the inversion theorem used above.
+A dense linear fiber bounds the size of the
+whole group since it contains a single input.
+It follows that any cover of a locally finite
+group by ordinary positive equations of degrees
+at most three gives a global positive identity,
+even with different degrees. More generally
+the same holds if the subfamily of degrees at
+most three covers a fixed positive fraction
+in every finite subgroup containing the
+coefficients. The orbit polynomial Q can
+still use the full cover, including all
+higher degrees.
+
+For a normalized quartic x α(x) β(x) γ(x),
+a first near-full calculation differs from
+the cubic one. If both x and x^(-1) pass
+the identity test, then with A=α(x),
+B=β(x) one has xAB=BAx. Equivalently
+B^(-1)(xA)B = x^(-1)(xA)x, so xA commutes
+with Bx^(-1). A fiber of density ρ thus
+forces this relation on at least 2ρ-1 of
+the inputs. This is a relative commutation
+relation involving two coefficient actions.
+It does not provide the two-variable Engel
+relation used in the cubic argument.
+
+An extension of the uniform radical-index
+bound to all positive degrees is impossible.
+For instance let F_n be the tuples in S5^n
+whose coordinates all have the same parity,
+and fix a tuple a of transpositions. The
+odd permutations of degree five have orders
+2, 4 or 6. Hence the two shifted degree-12
+tests x¹²=1 and (xa)¹²=1 cover F_n, by
+using the first on the odd coset and the
+second on the even coset. The solvable
+radical is trivial: its intersection with
+A5^n is trivial and hence it centralizes
+A5^n, which has trivial centralizer in F_n.
+The radical index grows with n. The cover
+does imply a positive identity, namely
+(x²a)¹²=1, since x² always has even parity.
+Thus a proof in arbitrary degrees will
+need another way to handle finite groups
+with large radical index.

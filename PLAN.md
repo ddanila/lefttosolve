@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the density-band method extends to higher positive degrees. Identify a near-full fiber consequence for a quartic with arbitrary intervening coefficients, where cycling the factors no longer gives three pair transformations.
+- Offline action: For MO 428515, work with the quartic reversal relation [xα(x), β(x)x^(-1)] = 1. Check what its conjugates and the cyclic rotations imply on the derived subgroup, and whether a high-density quartic fiber forces a bounded derived length.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
