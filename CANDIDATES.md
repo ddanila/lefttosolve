@@ -328,7 +328,11 @@ excludes the entire tail of multiplicities in that class. Taking
 d = ceil(v/2) gives the smallest block in this argument. At odd
 precision the modulus and starting exponent are both lower than
 in the precision-2d test on the same block. Lean checked the
-general result with the landed Kummer proof. Direct modular sums
+general result with the landed Kummer proof. The input form in
+[CanonicalBernoulli.lean](problems/a284760/CanonicalBernoulli.lean)
+takes only the divisibility hypothesis p^a ∣ n and computes the
+positive representative r as ((n−1) mod (p−1))+1. It uses
+p^a ≡ 1 modulo p−1 to recover the cofactor class. Direct modular sums
 agreed with Lean execution at v = 3 and v = 5, returning residues
 56,870 for (p, d, r) = (11, 2, 7) and 931,866,584,098 for
 (p, d, r) = (37, 3, 35). At v = 4, the known surviving cube

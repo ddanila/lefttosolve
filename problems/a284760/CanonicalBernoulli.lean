@@ -348,6 +348,34 @@ theorem stabilized_canonical_moment_eq_zero_of_quartic_zero
   change Int.castRingHom (ZMod (p ^ (d + v))) _ = 0 at h
   simpa only [rangeMoment, map_sum, map_pow, map_natCast] using h
 
+/-- The stabilized test can be written directly in terms of the
+input and any certified prime-power divisor. -/
+theorem stabilized_input_moment_eq_zero_of_quartic_zero
+    (transfer : BernoulliTotientTransfer) (n p d v a : ℕ) [Fact p.Prime]
+    (hp7 : 7 ≤ p) (hv : 2 ≤ v) (hvd : v ≤ 2 * d)
+    (hda : d ≤ a) (ha : v - 1 ≤ a) (hpn : p ^ a ∣ n) (ho : Odd n)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    let r := ((n - 1) % (p - 1)) + 1
+    let k := p ^ (v - 1) * r - 3
+    rangeMoment (ZMod (p ^ (d + v))) (p ^ d) k = 0 := by
+  let r := ((n - 1) % (p - 1)) + 1
+  obtain ⟨t, ht⟩ := hpn
+  have htodd : Odd t := by
+    have hh : Odd (p ^ a * t) := ht ▸ ho
+    exact (Nat.odd_mul.mp hh).2
+  have hnr : r ≡ n [MOD p - 1] := by
+    simpa only [r, Nat.sub_add_cancel ho.pos] using (Nat.mod_modEq (n - 1) (p - 1)).add_right 1
+  have hpone : p ≡ 1 [MOD p - 1] := by
+    simpa only [Nat.sub_add_cancel (by omega : 1 ≤ p), Nat.zero_add] using
+      ((Nat.modEq_zero_iff_dvd.mpr (dvd_refl (p - 1))).add_right 1)
+  have hnt : n ≡ t [MOD p - 1] := by
+    rw [ht]
+    simpa only [one_pow, one_mul] using (hpone.pow a).mul_right t
+  exact stabilized_canonical_moment_eq_zero_of_quartic_zero transfer p d v a t r hp7 hv hvd
+    hda ha htodd (by dsimp [r]; omega)
+    (by have := Nat.mod_lt (n - 1) (by omega : 0 < p - 1); dsimp [r]; omega)
+    (hnt.symm.trans hnr.symm) (ht ▸ hz)
+
 /-- At precision twice the block exponent, the test uses the cube modulus. -/
 theorem stabilized_canonical_cube_moment_eq_zero_of_quartic_zero
     (transfer : BernoulliTotientTransfer) (p d a t r : ℕ) [Fact p.Prime]
