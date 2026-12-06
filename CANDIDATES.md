@@ -1907,6 +1907,25 @@ polynomials on pairwise disjoint sets of sampled labels.
 The result identifies explicit local algebraic dependencies
 in a sublinear determining sample of any dense family.
 
+In fact each of these determinants eliminates one scalar
+sample coordinate rationally. The endpoint varied in the
+nonvanishing argument appears exactly once in the
+cross-product expression, since all six certificates for
+the three points have disjoint label sets. The determinant
+is therefore linear in that homogeneous endpoint vector.
+On the affine chart it has the form ax+by+c, with a,b,c
+polynomials in the other sample coordinates. At least
+one of a,b is nonzero at the given configuration, by the
+same movement argument with the other endpoints fixed.
+Solve for the corresponding coordinate. Since the selected
+determinants have disjoint supports, none of these formulas
+uses a coordinate eliminated by another. Hence the same
+retained configuration has a rational reconstruction from
+at most 2s−Ω(b^(1/3)) scalar parameters, where s is the
+size of this robust sample. Equivalently these selected
+determinants give independent Jacobian rows already in
+the sampled coordinates.
+
 ### A matching of witnessing secants retains a constant fraction
 
 After discarding the O(b³) lines with repeated core labels,
