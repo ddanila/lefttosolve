@@ -373,7 +373,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the large deficits in pooled evaluations can be confined to sections with a bounded action. An explicit two-shift family now rules out bounding both deficits from cover size and generator rank alone, although its own section actions are abelian.
+- Offline action: For MO 428515, test the residual action on the common fixed space modulo the total image of a rank-one-generated rectangular layer. The new derivative argument bounds the action on the image and the action modulo the common kernel without needing large pooled evaluations. Extend the argument to generators of bounded rank if possible.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`, `problems/mo-428515/check_four_generator_cubic.cpp`
 
 - Offline action: For MO 242299, screen nonsolvable squarefree-degree actions with a nonmaximal stabilizer in a minimal normal subgroup. The weighted comparison now settles every solvable action at squarefree index, and the normalizer argument removes maximal orbit stabilizers in a minimal counterexample.\n- Offline inputs: `CANDIDATES.md`\n\n- Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

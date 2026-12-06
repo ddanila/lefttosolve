@@ -24358,3 +24358,58 @@ for pooled evaluations solely from the cover
 size and the rank of the layer generators.
 The example's section actions themselves
 have derived length at most one.
+
+### Rank-one generators detect both squares without fixed-vector evaluations
+
+Keep the rectangular space \(L\le\operatorname{Hom}(Q,S)\)
+from one eligible layer, and assume it is spanned
+by rank-one matrices \(x_i\phi_i\), with \(x_i\in S\)
+and \(\phi_i\in Q^*\). Define the total column
+and row spaces
+\[
+  S_L=\sum_i\langle x_i\rangle,\qquad
+  Q_L^*=\sum_i\langle\phi_i\rangle .
+\]
+For the shift selected by the affine cover, the
+ranks of \(B_S^2\) on \(S_L\) and of right
+multiplication by \(B_Q^2\) on \(Q_L^*\) are at
+most \(3q\). In particular the full square
+ranks are at most \(3q\) plus the respective
+codimensions of these total spaces. There is
+no hypothesis on evaluations at the kernels
+of the shifted displacements.
+
+Indeed \(D_B(L)\) has dimension at most \(q\)
+and has a basis taken from the derivatives of
+the rank-one generators. Each such derivative
+is the sum of three rank-one maps. The total
+column and row spaces of \(D_B(L)\) therefore
+both have dimension at most \(3q\).
+For \(X=x\phi\) among the generators, the
+covector \(\phi\) does not belong to the span
+of \(\phi B_Q,\phi B_Q^2\) by nilpotence.
+There is thus a vector \(v\) with
+\(\phi(v)=1\) and \(\phi B_Q(v)=\phi B_Q^2(v)=0\).
+It gives \(D_B(X)v=B_S^2x\), placing that
+vector in the total column space. Dually choose
+\(\lambda\) with \(\lambda(x)=1\) and
+\(\lambda B_S(x)=\lambda B_S^2(x)=0\);
+then \(\lambda D_B(X)=\phi B_Q^2\) is in
+the total row space. Taking spans proves
+both bounds for the same shift.
+
+When \(S=F_k\) and \(L=W_k\) is entirely
+rectangular and rank-one generated, the total
+row space is automatically the full dual of
+\(V/F_k\): its annihilator is precisely the
+common kernel on the quotient, which is zero.
+Thus the quotient square bound always follows
+in this case. The total column space is
+invariant, since it is the sum of images of
+the conjugation-invariant layer. The same
+bound controls the section on that column
+space. Any remaining section to control on
+the fixed-space side is now \(F_k/S_L\).
+In the example just above, the quotient and
+column bounds apply despite the unbounded
+pooled evaluation deficits.
