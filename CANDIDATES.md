@@ -11398,3 +11398,168 @@ still needs control of the
 index-two functional on the
 unipotent group in bad
 characteristic.
+
+### The index-two symplectic functional in even characteristic
+
+Use the Sylow presentation
+\(U=\operatorname{Sym}_n(\mathbb F_q)\rtimes
+\operatorname{UT}_n(q)\), with action
+\(X\mapsto AXA^{\mathsf T}\).
+The symmetric-matrix summand in the
+abelianization is its coinvariant
+space. For \(i<j\), conjugation by
+\(I+aE_{ij}\) on \(bE_{jj}\) gives
+a difference
+\[
+ b\bigl(a(E_{ij}+E_{ji})+a^2E_{ii}\bigr).
+\]
+When \(q\ge4\), two distinct nonzero
+values of \(a\) show that the full
+off-diagonal symmetric coordinate and
+the full \(i\)-th diagonal coordinate
+vanish in the coinvariants. Only the
+last diagonal remains, since every
+upper unitriangular congruence
+preserves it. The abelianization
+of the unitriangular factor gives
+the usual superdiagonal coordinates.
+Thus in these even fields the
+abelianization again consists of
+exactly the simple-root groups.
+
+The proof of the odd nonprime-field
+symplectic cover now applies without
+change to the root and Levi steps.
+Parabolic containment was proved
+above. All rank-one derived Levi
+factors are perfect because \(q\ge4\).
+The reflection sends a supported
+omitted simple root with an adjacent
+Levi node to a nonsimple root, now
+known to vanish in the functional.
+The isolated omitted root coordinates
+are invariant under the derived
+Levi by connectedness of root support,
+independently of the characteristic.
+The \(R\le V\) step uses the type-A
+or symplectic containment results
+for deficient blocks of rank at
+least two. The latter is available
+over this same field. The Sylow
+extending \(V\) is unique as \(q>2\).
+The normalizer of \(V\) preserves
+the support and its diagram neighbor
+set, including the possible
+exceptional diagram exchange of
+the two simple roots in type
+\(C_2\). Hence the two comparison
+branches prove the squarefree
+symplectic reduction for every
+even \(q\ge4\).
+[The exceptional symplectic diagram exchange](https://seis.bristol.ac.uk/~tb13602/docs/fpr2.pdf#page=26)
+
+For \(q=2\) the symmetric coinvariants
+are different. With \(a=1\) the same
+relations identify each off-diagonal
+class \(S_{ij}=E_{ij}+E_{ji}\) with
+\(E_{ii}\) for \(i<j\). A congruence
+by \(I+E_{ij}\) on \(S_{jk}\), with
+three distinct indices, kills
+\(S_{ik}\) whenever \(i<j\).
+For \(i<n-1\) choose \(j>i\)
+different from \(k\); all pairs
+except \((n-1,n)\) are thereby
+killed. The surviving coordinates
+are \(X_{nn}\) and
+\(X_{n-1,n-1}+X_{n-1,n}\).
+Indeed both are invariant under
+elementary upper unitriangular
+congruences, including the sole
+congruence that changes the last
+two rows against one another.
+The second gives an additional
+coordinate beyond the simple ones.
+
+### Binary symplectic parabolic containment
+
+For \(T=\operatorname{Sp}_{2n}(2)\),
+\(n\ge3\), an index-two subgroup
+\(V\) of \(U\) still contains a
+transvection. For example its
+functional vanishes on the
+symmetric shear at \(E_{11}\)
+by the coinvariant calculation.
+For an irreducible overgroup
+\(D\), the normal transvection
+subgroup \(N\) again acts
+semisimply with nondegenerate
+isotypic components of
+multiplicity one, using the
+transvection and its conjugates
+as before. If there are
+\(t\ge2\) components of dimension
+\(2a\), then \(n=ta\) and
+\(D\) lies in the corresponding
+symplectic wreath product.
+Its 2-part is at most
+\(2^{ta^2+t-1}<2^{n^2-1}=|V|\)
+because \(n\ge3\). So \(N\) is
+irreducible.
+
+The Kantor list leaves the full
+symplectic group, the orthogonal
+groups, and the symmetric groups
+on \(2n+1\) or \(2n+2\) letters.
+The special linear group is
+excluded by the incompatible
+transvection axes as above.
+The centralizer of \(N\) in the
+symplectic group is trivial
+by the transvection-direction
+eigenvalue argument. If \(N\)
+is one of the symmetric groups,
+\(D\) embeds into its automorphism
+group, which is inner since
+there are at least seven letters.
+The 2-part is at most
+\(2^{2n+1}<|V|\).
+If \(N\) is orthogonal, the
+polar form of its quadratic
+form is the ambient alternating
+form: two nondegenerate invariant
+forms differ by an invertible
+operator commuting with \(N\),
+which is scalar by the same
+eigenvalue argument. Over
+\(\mathbb F_2\) two quadratic
+forms with that polar form
+differ by a linear functional.
+An \(N\)-invariant linear
+functional is zero by
+irreducibility. Hence \(D\)
+preserves the unique quadratic
+form and has 2-part at most
+\(2^{n(n-1)+1}<|V|\).
+The remaining irreducible case
+is the full group. A reducible
+\(D\) has an invariant isotropic
+space by the same nondegenerate
+product bound, proving containment.
+
+Thus the only unresolved
+symplectic comparison in this
+reduction is the binary
+normalizer cover, where the
+extra coordinate can occur
+in the defining functional.
+
+A capped GAP check computed the
+Sylow abelianization orders as
+8, 16 and 32 in \(\operatorname{Sp}_4(2)\),
+\(\operatorname{Sp}_6(2)\) and
+\(\operatorname{Sp}_8(2)\), respectively,
+and 16 and 64 in
+\(\operatorname{Sp}_4(4)\) and
+\(\operatorname{Sp}_6(4)\).
+These agree with the two
+coinvariant formulas.
