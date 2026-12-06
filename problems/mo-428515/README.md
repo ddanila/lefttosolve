@@ -17220,3 +17220,280 @@ The same scalar-polynomial
 test in $t$ bounds the fibre
 by its total degree divided by
 $q$, at most $2d q^{-1/d}$.
+
+### Ordinary diagram twists retain the adjoint estimate
+
+For the ordinary twisted types
+${}^2A$, ${}^2D$, ${}^2E_6$ and
+${}^3D_4$, the adjoint-line estimate
+$C_\Phi(d-1)/q+2d q^{-1/d}$ also holds.
+Here $q$ is the defining field
+and the type is fixed in the constant.
+The finitely many small exceptional
+isomorphisms can be absorbed in it.
+[Steinberg fixed points and automorphisms](https://paperzz.com/doc/7130367/on-finitely-generated-profinite-groups--ii)
+
+Let $K=\mathbb F_{q^r}$, with $r=2$ or
+$3$. The defining Steinberg map is a
+pinned diagram permutation followed
+by $q$-Frobenius. The highest root is
+long and fixed by the permutation.
+On its root parameter the diagram
+lift is multiplication by a sign.
+The fixed root subgroup thus contains
+the line $x_\alpha(\lambda t)$ for
+$t\in\mathbb F_q$ and a fixed nonzero
+$\lambda\in K$ satisfying the signed
+Frobenius equation. On the adjoint
+representation the quadratic coefficient
+is still nonzero and of rank one.
+The coefficient actions have the
+same inner-diagonal and length-preserving
+linear lifts as in the split case.
+Their field maps act on $K$, but their
+exponents on $t$ are taken modulo $f$
+for $q=p^f$, so the largest-gap degree
+bound is unchanged.
+
+For the pairing estimate, construct
+bounded-degree rational coordinates
+over $\mathbb F_q$ with dense image
+in the big cell of the simply
+connected cover. On either unipotent
+radical, take ordered split root
+coordinates in $K$, arranged by
+height. At each height the
+Steinberg map acts by a signed
+permutation and $q$-Frobenius, plus
+a polynomial in the lower-height
+coordinates. The latter term comes
+from collecting root factors, so
+its degree is bounded by the fixed
+root system. In $\mathbb F_q$-coordinates
+on $K$ the $q$-Frobenius is linear.
+
+Once the lower heights are fixed,
+the height-$h$ fixed-point equation
+has the form $(1-\tau_h)z=b$, with
+$\tau_h$ semilinear and $\tau_h^r=1$.
+The order-$r$ identity gives
+$(1+\tau_h+\cdots+\tau_h^{r-1})b=0$.
+Galois descent identifies the
+coordinate space with scalar
+extension of its fixed space.
+The additive trace is surjective
+onto that fixed space, by choosing
+a field element of trace one.
+Thus the trace kernel equals
+$\operatorname{im}(1-\tau_h)$,
+also when the characteristic
+divides $r$. A fixed linear
+section gives one solution,
+to which arbitrary fixed-space
+coordinates may be added.
+Iterating the heights yields
+polynomial coordinates of bounded
+degree. The order and trace
+identities hold in restriction
+of scalars over $\mathbb F_q$,
+so this parametrization remains
+surjective on the radical after
+base change to the algebraic
+closure.
+[Semilinear Galois descent](https://openmaths.org/courses/AG-LTF/support/NOE-HYP--NOE-HYP-06.html)
+
+On the torus of the simply
+connected cover, the defining map
+permutes the simple coroots and
+applies $q$-Frobenius to their
+coordinates. An orbit of length
+$s$ is parametrized by one element
+of $\mathbb F_{q^s}^\times$ and
+its conjugates. These parameters
+have at most three coordinates
+over $\mathbb F_q$ and their
+inverses have bounded-degree
+denominators given by field
+norms. Together the two radicals
+and torus give a dense rational
+parametrization of bounded degree.
+The polynomial estimate on the
+big cell bounds bad adjacent
+pairings by $O_\Phi(1/q)$ as in
+the split proof.
+
+### Suzuki and small Ree fibres via their natural lines
+
+For the Suzuki and small Ree groups,
+respectively, the density of every
+degree-$d$ automorphic positive fibre
+is at most
+
+$$
+\frac{d-1}{q^2+1}+3d q^{-1/(2d)},\qquad
+\frac{d-1}{q^3+1}+6d q^{-1/(2d)}.
+$$
+
+Their automorphisms are inner and
+field actions. Use the standard
+faithful natural matrices and
+sample $A X(t) B$ with uniform
+independent $A,B$ in the group.
+
+In the Suzuki group take the
+standard lower triangular $S(t,0)$,
+where $q=2^{2m+1}$ and $\vartheta=2^{m+1}$.
+Its extreme entry is $t^{2+\vartheta}$
+at position $(4,1)$. The other nonconstant
+entries use $t$, $t^\vartheta$ or
+$t^{1+\vartheta}$. After field
+exponents are inserted, jointly
+rotate the $2d$ residues $e_i$ and
+$e_i+m+1$ modulo the field degree.
+Writing $u_i,v_i$ for the resulting
+two powers of two, the leading
+degree is $2u_i+v_i$, uniquely
+at $(4,1)$, regardless of which
+power is larger. The largest-gap
+choice gives a total degree at most
+$3d q^{1-1/(2d)}$.
+[Suzuki natural matrices, Definition 4.2](https://webspace.maths.qmul.ac.uk/r.a.wilson/Aivazidis_Stefanos_PhD_280715.pdf#page=46)
+
+For each adjacent pairing, the
+column line is in the orbit of
+the fourth coordinate line.
+The uniform transformed $B$
+sends it to a uniform point of
+the Suzuki ovoid. The first
+coordinate is nonzero at all
+points except the fourth
+coordinate line: the other points
+are the first columns of $S(a,b)$
+up to scaling. Thus the adjacent
+pairing fails with probability
+$1/(q^2+1)$.
+[Suzuki ovoid](https://elib.uni-stuttgart.de/bitstream/11682/5125/1/Endversion.pdf#page=27)
+
+For the small Ree group use the
+upper triangular generator
+$\alpha(t)$ in the natural
+seven-dimensional model, where
+$q=3^{2m+1}$ and $\vartheta=3^m$.
+Its $(1,7)$ entry is
+$t^{4\vartheta+2}$, and every
+other entry has exponents
+componentwise no larger in
+$t,t^\vartheta$, with at least
+one strict inequality. Thus
+after rotating the $2d$ residues
+$e_i,e_i+m$, the leading degree is
+$2u_i+4v_i$, uniquely at $(1,7)$.
+The total is at most
+$6d q^{1-1/(2d)}$.
+[Bäärnhielm, natural matrices and projective orbit](https://arxiv.org/abs/1206.0411)
+
+Here the column is in the orbit
+of the first coordinate line and
+the pairing reads its seventh
+coordinate. Under the preserved
+antidiagonal bilinear form this
+column orbit corresponds to the
+row orbit consisting of the
+first rows of the unipotent
+subgroup and the seventh
+coordinate line. The first
+coordinate of the row is the
+seventh coordinate of the
+column. Hence exactly one of
+the $q^3+1$ projective points
+gives zero, yielding the stated
+pairing probability.
+
+In both families the leading
+product is rank one unless some
+adjacent pairing vanishes.
+It lies outside the invertible
+target line, so the scalar
+polynomial root bound applies
+as before.
+
+### The large Ree bound from the Suzuki exterior square
+
+The large Ree group also has a
+field-size bound. For degree $d$
+one obtains
+
+$$
+(d-1)\left(1-\frac{q^{10}}
+{(q+1)(q^3+1)(q^6+1)}\right)
+  +4d q^{-1/(2d)}.
+$$
+
+Use Wilson's natural $26$-dimensional
+representation and its fundamental
+Suzuki subgroup. The subgroup acts
+in four copies of the natural
+four-dimensional module and its
+six-dimensional exterior square.
+The four remaining basis vectors
+are fixed by the displayed Suzuki
+generators.
+[Wilson, Section 5](https://webspace.maths.qmul.ac.uk/r.a.wilson/pubs_files/ReeF4alg.pdf#page=8)
+
+Take the same Suzuki curve $S(t,0)$.
+Write $U=t$ and $V=t^\vartheta$,
+where $\vartheta=2^{m+1}$ for
+$q=2^{2m+1}$. On the natural blocks
+the dominant entry is $U^2V$.
+On the exterior square the minors
+have exponents componentwise
+bounded by $(2,2)$, with $U^2V^2$
+occurring only from the first two
+columns to the last two rows.
+Indeed that minor is
+$0\cdot UV+VU^2V$, using the third
+and fourth rows of the Suzuki
+matrix. Checking the other
+two-by-two minors gives strictly
+smaller degrees after any assignment
+of positive degrees to $U,V$.
+Thus the leading coefficient on
+the full module has rank one.
+As in the Suzuki proof, rotate
+the $2d$ field residues together,
+giving total degree at most
+$4d q^{1-1/(2d)}$.
+
+In the exterior square block the
+two extreme coordinate lines are
+the lines of $w_{-2},w_2$ in
+Wilson's notation. Indeed the
+first and last exterior pairs
+have torus weights $\beta^\vartheta$
+and $\beta^{-\vartheta}$, which
+identify these two coordinates
+in the displayed torus action.
+The corresponding row functional
+is pairing with the opposite
+coordinate under the invariant
+polar form. Both lines are
+generalized-octagon points:
+the displayed Weyl permutations
+move the line of $w_{-4}$ to
+them. Each point has $q^{10}$
+opposite points out of
+$(q+1)(q^3+1)(q^6+1)$ points,
+and opposition is exactly
+nonzero polar pairing.
+[Wilson, Sections 4, 6 and 7](https://webspace.maths.qmul.ac.uk/r.a.wilson/pubs_files/ReeF4alg.pdf)
+
+The random factor therefore makes
+each adjacent pairing nonzero with
+that proportion, because the
+automorphisms are inner and field
+actions and preserve the point
+orbit. As before the leading
+product has rank one on a good
+sample and the degree bounds the
+projective target test. This gives
+the stated estimate.
