@@ -11326,3 +11326,38 @@ Finally every 2v with v∈V is the sum of
 4D inside the sum of the three bracket subgroups
 just bounded. Hence 16D=0, with 4D=0 when the
 components already span V before doubling.
+
+### Mixed quartic commutators can have arbitrarily large order
+
+The pointwise-fixed condition on V₊ in the preceding
+criterion matters. For n≥3 write R=(ℤ/2^n)[i], and use
+the same class-two determinant Lie ring as above with
+additive group R²⊕R, but act by
+
+    θ((a,b),c)=((-a,ib),−ic).
+
+The determinant scales by −i, so θ is an automorphism
+of the Lie ring and the BCH group. Its linear quartic
+sum is zero on both inputs and the center. For
+v=(a,b), the only central correction to the group
+norm has the scalar coefficient
+
+    2 Σ_(0≤j<k≤3) ((−1)^j i^k − i^j (−1)^k)
+
+multiplying ab. Both sums are zero, by the mixed
+polarization entries or direct calculation. Hence the
+full quartic identity holds again. The commutator
+subgroup is central 4R, of exponent 2^(n−2).
+
+Here the intrinsic central quotient is obtained from
+R² by dividing each coordinate by its subgroup
+killed by four, since the commutator is four times
+the determinant. The second coordinate is a cyclic module with
+T²=−1, while the first has T²=1 and may contribute
+additional elements of order two to ker(T²+1).
+The high-order mixed
+brackets use the whole first coordinate, on which
+the coefficient is −1, and the primitive action
+on the second. Thus the mixed-pair channel is
+independent of the equal-primitive-eigenvalue
+channel.
