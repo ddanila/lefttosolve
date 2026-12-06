@@ -61,6 +61,9 @@ import BatchCofactors42083929_45678317
 -- Generate with --split --input-window 1024 --product-window 512 --cache-product
 -- and --affine-window 3289 6262 7297 7816 at degree 6260.
 import BatchCofactors45697103_48940819
+-- Generate with --split --input-window 1024 --product-window 512 --cache-product
+-- and --affine-window 3289 6262 7816 8449 at degree 6260.
+import BatchCofactors48947081_52829521
 
 namespace OMA.A284760
 
@@ -379,5 +382,15 @@ theorem not_quartic_zero_of_composite_with_6263_lt_48947081_mul (n : ℕ)
     hn ho hcomp hp hbound (by decide)
     (not_quartic_zero_of_composite_with_6263_lt_45697103_mul n hn ho hcomp hp)
     BatchCofactors45697103_48940819.excludedInWindow
+
+/-- The next cofactor window uses the three-prime product bound. -/
+theorem not_quartic_zero_of_composite_with_6263_lt_52910927_mul (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
+    (hbound : n < 6263 * 52910927) :
+    ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  exact not_quartic_zero_of_6263_cofactor_window_below_100270433 n 7816 8449
+    hn ho hcomp hp hbound (by decide)
+    (not_quartic_zero_of_composite_with_6263_lt_48947081_mul n hn ho hcomp hp)
+    BatchCofactors48947081_52829521.excludedInWindow
 
 end OMA.A284760
