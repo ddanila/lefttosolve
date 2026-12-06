@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the uniform leading-commutator gain for full fourth-power cosets can be upgraded to a positive group law. Examine the filtration by powers rather than only the lower central filtration, since a weight gain alone leaves unbounded class.
+- Offline action: For MO 428515, test whether the fixed subgroup on a characteristic power subgroup of a full quartic section can have arbitrarily many generators even when the original 2-group has a fixed number of generators. A uniform bound on those fixed points gives bounded positive descent. Start with finite 2-groups built as extensions of an elementary abelian module.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
