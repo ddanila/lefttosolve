@@ -7565,3 +7565,85 @@ families, this excludes
 simple group or as an active simple
 minimal-normal orbit image in a
 smallest squarefree counterexample.
+
+### Alternating groups with a pointwise small-set stabilizer
+
+Take \(T=A_m\) with \(m\ge8\), and let
+\(H_1=A_S\) act as the full alternating
+group on a subset \(S\) of size \(m-k\)
+and fix its complement pointwise.
+If the index is squarefree then
+\(k\le3\): any four consecutive factors
+in the index would contain a multiple
+of four. The case \(k=0\) is trivial.
+
+Every overgroup \(D\) of \(A_S\) is
+described by a subset \(X\supseteq S\)
+and a subgroup of \(S_{m-|X|}\).
+Indeed let \(X\) be the union of the
+\(D\)-translates of \(S\). These
+translates meet pairwise in at least
+two points, since \(m\ge2k+2\).
+Alternating groups on two sets meeting
+in two points generate the alternating
+group on their union: fix two common
+points \(a,b\), use the cycles
+\((a\, b\, x)\) for every other point,
+and conjugate to obtain the cycles
+\((b\, x\, y)\), which generate the
+full alternating group. Applying
+this to the translates gives
+\(A_X\le D\). Also \(D\) stabilizes
+\(X\) setwise by its construction,
+and that stabilizer modulo \(A_X\)
+is \(S_{m-|X|}\). Conversely, all
+inverse images of subgroups in this
+quotient give overgroups with that
+same \(X\), since \(A_X\) is
+transitive on \(X\).
+
+The numbers of overgroups for \(k=1,2,3\)
+are respectively \(2,5,16\).
+For \(k=3\), the contributions for
+complement sizes \(3,2,1,0\) are
+\(6,6,3,1\), by the subgroup counts
+in \(S_3,S_2,S_1,S_0\) and the
+choices of \(X\). The cyclic group
+of order the original index has
+enough subgroups in each case.
+For \(k=2\), the product \(m(m-1)\)
+includes an even composite factor
+and an odd factor greater than one,
+so it has at least three primes.
+For \(k=3\), squarefreeness forces
+the even factor to be the middle
+one, \(m-1\); otherwise one of the
+two even endpoints is divisible by
+four. This middle factor is again
+composite, and each odd endpoint
+supplies a new prime. Thus there are
+at least four primes, giving at
+least sixteen cyclic subgroups.
+
+For the proper minimal-normal case,
+the same interval counts can be used
+as fiber bounds. The set \(X\) is
+the unique largest orbit of \(D\)
+in the natural action, so
+\(N_T(D)/D\) is the corresponding
+normalizer quotient in \(S_{m-|X|}\).
+For complement size two it has
+order at most two, and for complement
+size at most one it is trivial.
+For complement size three those
+quotients are trivial, \(C_2\), or
+\(S_3\). Their orders and automorphism
+orders use only 2 and 3. The index
+contains 2 when \(k\ge2\) and both
+2 and 3 when \(k=3\), so the
+unique-fiber criterion applies.
+Multiplying the cyclic comparison
+of the factor index by the inductive
+quotient comparison preserves all
+marked weights and excludes this
+alternating-group orbit case.
