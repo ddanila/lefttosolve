@@ -13700,9 +13700,18 @@ successively to the powers of $T$ gives
 $(T^{2^k}-I)A=2^k B$. In particular the order
 of $T$ is exactly the exponent of $B$.
 
+The same order equality holds if $U$ belongs to
+$J_2$ instead. For each $a\in A$, put $b=Ua$.
+If $b$ has order at least four, $Ub$ has strictly
+smaller order than $2b$, hence $2b+Ub$ has exactly
+the order of $2b$. If $b$ has order at most two,
+both terms vanish. Thus squaring $T$ halves the
+displacement exponent, down to one. Since
+$2U+U^2\in J_2$, this argument iterates.
+
 Now suppose the action image of $P$ on the
 abelian section $A=H/K$ has exponent dividing
-$2^k$ and all its displacements lie in $4A$.
+$2^k$ and its displacements lie in $I_2$ or $J_2$.
 At strict majority quartic density, again choose
 a passing representative $t$ with zero norm.
 For $s\in Pj$, $R_t-R_s=(R_tR_s^{-1}-I)R_s$.
@@ -13727,8 +13736,8 @@ condition.
 
 Let the action $J$ of $j$ on the abelian section
 $A=H/K$ have order dividing four and centralize the
-action image of $P$. Suppose each action $T$ of
-$P$ satisfies $(T-I)A\subseteq 4A$. A strict
+action image of $P$. Suppose the displacements of
+the action of $P$ lie in $I_2$ or $J_2$. A strict
 majority of $Pj$ passes the quartic test. For a
 passing element $xj$ with induced action $TJ$,
 $(TJ)^4=I$ implies $T^4=I$. By the displacement
@@ -13739,8 +13748,10 @@ form a subgroup. Since their preimage contains
 more than half of $P$, all actions of $P$ have it.
 
 Products of two displacements now vanish: if
-$U=T-I$ and $V=S-I$, then $V(A)\subseteq 4A$
-and $U(4A)=0$. Hence $UV=VU=0$ and all
+$U=T-I$ and $V=S-I$, then in the $I_2$ case
+$V(A)\subseteq 4A$ and $U(4A)=0$. In the $J_2$
+case the image of $V$ has exponent at most four
+and $U$ kills every such element. Hence $UV=VU=0$ and all
 actions of $P$ commute. Together with the centrality
 of $J$, this makes the actions $R_s,R_t$ of any
 two elements of $Pj$ commute. For
@@ -13760,15 +13771,14 @@ exponent, rank or cyclic exponent spread.
 
 Let $J$ have order dividing four and suppose $J^2$
 centralizes the action image of $P$ on $A=H/K$.
-Assume the actions of $P$ have displacements both in
-$I_2$ (image contained in $4A$) and in $J_2$
-(lowering orders by at least two powers of two).
+Assume the actions of $P$ have displacements in
+$J_2$, lowering orders by at least two powers of two.
 Here the passing fraction is strictly above $3/4$.
 
 Let $\theta(T)=JTJ^{-1}$. For a passing element
 with action $TJ$, we have
 $(TJ)^4=(T\theta(T))^2=I$. By the displacement
-identity for $I+I_2$, the action $T\theta(T)$ is
+order equality for $I+J_2$, the action $T\theta(T)$ is
 trivial on $2A$. Consequently the induced $\theta$
 inverts more than three quarters of the action
 image on $2A$. An automorphism inverting that
@@ -13796,8 +13806,9 @@ If $h$ has order $2^n$ with $n\ge4$, the second
 term is killed by $2^{n-3}$ because $D\in J_2$.
 The same is true of $e$, while $4h$ has order
 $2^{n-2}$. This is impossible. Hence $8h=0$ and
-$s^{8m}\in K$. The two displacement assumptions
-coincide when $A$ is homocyclic.
+$s^{8m}\in K$. On a homocyclic section the
+$J_2$ assumption is equivalent to displacement
+image containment in $4A$.
 
 ### Powerful nonabelian sections in the lifting series
 
