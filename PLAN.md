@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test a derived-length bound in the exact linear cover model, where each group element has a shifted matrix with cubic nilpotent displacement. Amplifying the module realizes every such normal 2-subgroup action on a characteristic critical center.
+- Offline action: For MO 428515, test whether the exact tensor-factor bound survives a bounded-rank norm or a bounded-kernel quotient. Exact vanishing on a tensor of two faithful modules gives a derived-length bound by converting a dense shifted fibre to inversions.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

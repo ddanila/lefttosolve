@@ -20276,3 +20276,50 @@ Conversely, an unbounded-derived-length family of such \(H\)
 would obstruct that bound via the semidirect products just
 constructed. This gives a test for a proposed bound entirely
 in terms of matrices satisfying the cubic nilpotence condition.
+
+### Faithful tensor factors force a derived-length bound in the exact model
+
+Let \(G\) act on two nonzero characteristic-two modules \(U,W\).
+Let \(H\lhd G\) be a 2-subgroup. Suppose the same \(r\) shifts
+give the exact cubic-nilpotence condition on \(U\otimes W\):
+for every \(g\) there is a \(t=s_i g\) with \(t^4=1\) in \(G\)
+and \((t-I)^3=0\) on the tensor product. Write \(k_U,k_W\)
+for the orders of the kernels of \(H\) on \(U,W\), respectively.
+Then the derived length of the joint action of \(H\) on the
+two factors is bounded in terms of \(r,k_U,k_W\). In particular
+the bound depends only on \(r\) when both actions are faithful
+on \(H\).
+
+For a selected \(t\), a size-four block on either factor is
+impossible: its tensor with a nonzero cyclic module is a sum
+of regular modules for the cyclic group of order four, with
+nonzero norm. Suppose next that there is a size-three block
+on one factor and a nontrivial block on the other. Write \(X\)
+and \(Y\) for the displacement operators on the two blocks,
+extended to the tensor product. Then \(X^3=Y^3=0\) and
+\[
+  (X+Y+XY)^3=X^2Y+XY^2.
+\]
+On a tensor of the two generating vectors, the first term
+is nonzero if \(X\) is the displacement on the size-three
+block. The second is either zero or a different tensor basis
+vector. This contradicts zero norm. Thus every selected
+action is an involution on both factors, allowing order one,
+or is the identity on at least one factor.
+
+Choose one shift selected on at least \(|H|/r\) elements of \(H\).
+In its coset, identity on \(U\) can occur at most \(k_U\) times
+and identity on \(W\) at most \(k_W\) times, by taking differences
+in \(H\). If \(|H|>2r(k_U+k_W)\), at least
+\(|H|/(2r)\) elements of that coset have square one in the joint
+action. Pick one such image \(a\). Multiplying the other images
+by \(a^{-1}\) gives elements inverted by conjugation by \(a\).
+The fibres of the map from the coset to its joint action image
+all have the same size, so the resulting inverted proportion
+there is at least \(1/(2r)\). Bors's inversion bound for finite
+2-groups bounds the derived length of the joint action. In the
+remaining case \(|H|\le 2r(k_U+k_W)\), order alone bounds that
+length. [Bors, Theorem 1.1.3(1)](https://arxiv.org/abs/1601.04311)
+
+This uses a full tensor-product section with exact vanishing.
+A general critical center need not carry such a section.
