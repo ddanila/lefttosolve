@@ -14473,6 +14473,37 @@ uses the abelian quotient and bounded displacement
 orders without a splitting or a homocyclic
 hypothesis on $A$.
 
+### Powerful nonsplit extensions can satisfy the full quartic law
+
+In the preceding setting, assume also that $P$ is
+powerful. Since $[A,P]$ has exponent dividing
+$2^k$, every element of $2^k A$ is central in $P$.
+Therefore the sufficient condition
+$P^4\subseteq 2^k A$ places $P'\subseteq P^4$
+in the center. The class-two fibre gap applies
+directly to $P$. A passing fraction above $3/4$
+then gives the full quartic law even in the
+nonsplit extension.
+
+For example, the condition holds if the action on
+$A$ is elementary abelian, its displacements
+satisfy either of the preceding conditions, and
+$P/A$ is elementary abelian. Indeed $x^2\in A$
+and $x^4\in 2A$ for all $x\in P$, while every
+displacement on $A$ is killed by two. This
+works for mixed exponents and for arbitrary
+shifting action preserving $A$.
+
+More generally, if $P/A$ has exponent dividing
+$2^r$, then $P^{2^{r+k}}\subseteq 2^k A$ is
+central. Since the lower central terms of a
+powerful group satisfy
+$\gamma_i(P)\subseteq P^{4^{i-1}}$, this gives
+class at most $1+\lceil(r+k)/2\rceil$. It
+yields the same full quartic conclusion at
+the density threshold for that nilpotency
+class.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
