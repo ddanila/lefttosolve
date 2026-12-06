@@ -1027,6 +1027,9 @@ exponent classes. Of 200 square survivors, 195 were compatible with
 removed 51 rows before cube checks. No remaining row passed. The direct
 recurrence at 252509 agreed that both survivor counts were zero.
 
+At 262553 the independent recurrence and the convolution agreed on
+the square survivors 42853112998 and 66064898622. Both failed the cube test.
+
 The independent recurrence is tracked in
 [screen_prime_direct.cpp](problems/a284760/screen_prime_direct.cpp).
 Build it with `c++ -std=c++17 -O3 problems/a284760/screen_prime_direct.cpp -o /tmp/a284760-direct`,
@@ -1659,7 +1662,12 @@ Four more verified pairs raise the certified cofactor product floor to
 226,712,737 and the full-input cutoff to 1,419,901,871,831.
 Generate this interval with
 `screen_6263_prime_pairs.py 9601 226712737 --lean-interval 223969981`.
-[Latest checked interval](problems/a284760/Factor6263PairCertificates226712737.lean)
+[Checked interval](problems/a284760/Factor6263PairCertificates226712737.lean)
+Six more verified pairs raise the certified cofactor product floor to
+231,258,949 and the full-input cutoff to 1,448,374,797,587.
+Generate this interval with
+`screen_6263_prime_pairs.py 9601 231258949 --lean-interval 226712737`.
+[Latest checked interval](problems/a284760/Factor6263PairCertificates231258949.lean)
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
