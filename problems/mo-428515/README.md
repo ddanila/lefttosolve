@@ -13211,6 +13211,49 @@ independent of the orders of the central
 layers and uses the same density threshold
 for every fixed central depth.
 
+### A positive equation lifts through a solvable normal subgroup
+
+Let $P$ be finite, let $j$ normalize $P$, and suppose
+more than half of $Pj$ consists of elements with fourth
+power one. Let $N$ be a $j$-invariant normal subgroup of
+$P$ of derived length $d$. If the image of $Pj$ in
+$\langle P,j\rangle/N$ satisfies $s^m=1$, then $P$
+satisfies a positive equation of degree $m4^d$, where
+degree counts occurrences of the variable.
+
+To see this, take $j$-invariant normal subgroups $K\le H$
+of $P$ with $H/K$ abelian. Partition $Pj$ into right
+cosets of $H$. One coset has a passing fraction greater
+than one half. Choose a passing representative $t$ of
+that coset, so $t^4=1$. Conjugation by $t$ preserves
+$H$ and $K$. Modulo $K$, the map $h\mapsto (ht)^4$
+on $H$ induces the endomorphism
+
+$$
+1+\operatorname{Ad}(t)+\operatorname{Ad}(t)^2+\operatorname{Ad}(t)^3
+$$
+
+of the abelian group $H/K$, written additively. Since
+the fibres of $H\to H/K$ have equal size, more than half
+of $H/K$ lies in its kernel. The kernel is therefore
+the whole group, so $(ht)^4\in K$ for every $h\in H$.
+
+Use the original passing set at each layer
+$H=N^{(i)}$, $K=N^{(i+1)}$, choosing a representative
+$t_i$ for that layer. Start with $u_0(x)=(xj)^m\in N$
+and set $u_{i+1}(x)=(u_i(x)t_i)^4$. Then $u_i(x)\in N^{(i)}$
+for all $x\in P$, and $u_d(x)=1$ is the asserted equation.
+Each step multiplies the degree by four.
+
+In particular, for a powerful 2-group $P$, with $j^4=1$
+and density above $3/4$, if the square of the action of $j$ is inner on
+$P/N$, the quotient has the eighth-power law above.
+The density bound survives projection because the
+quotient fibres have equal size. Thus the original group
+has a positive equation of degree $8\cdot4^d$, independent
+of the sizes of the derived layers. The equation may use
+different coefficients at different layers.
+
 ### A shifted fibre of exactly three quarters needs the eighth power
 
 The strict density hypothesis cannot be replaced by
