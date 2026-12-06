@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, sharpen the projective collision count in the small odd fields q=7,9,11. Compare lifts giving opposite target signs and use the exact scalar cube-root counts in the inner case.
+- Offline action: For MO 428515, determine if diagonal automorphisms can be included in the uniform odd-field bound. The unipotent collision proof already handles these actions for unequal field exponents, leaving the equal-exponent trace calculation with arbitrary coefficient determinants.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

@@ -3610,3 +3610,114 @@ The resulting bound is
 cover these PSL₂ sections under the stated
 actions. This leaves small odd fields where
 doubling the SL₂ bound is too coarse.
+
+## Exact projective counts for q = 9 and q = 11
+
+Allow conjugation by PGL₂ as well as field
+Frobenius. The exhaustive certificate below
+finds maximum fibers of size 81 in PSL₂(F9)
+and 111 in PSL₂(F11). The latter group has
+660 elements, so five fibers cannot cover.
+In the former group, all 81-point fibers are
+translates of the cube-one set, and every
+other fiber has at most nine points. Four
+large fibers plus nine points cover at most
+333 of the 360 elements, so a five-test cover
+would need five distinct large fibers.
+
+Any two distinct large translates in PSL₂(F9)
+intersect in at least 16 points. If five covered
+the group, their 405 total incidences would
+give 45 excess incidences above one per point.
+A point of multiplicity m contributes
+m(m-1)/2 ≤ (5/2)(m-1) pair incidences. Thus
+there would be at most (5/2)·45 pair incidences,
+whereas the ten translate pairs contribute at
+least 160. This contradiction rules out five
+tests also in PSL₂(F9).
+
+The certificate takes q as its command-line
+argument. For q=9 it encodes F9 by a basis
+with a square root of -1. It enumerates the
+first action up to simultaneous conjugation
+by PGL₂ and leaves the second action
+unrestricted. Simultaneous conjugation sends
+fibers and cube-one translates to fibers and
+cube-one translates. The two counts therefore
+apply to all action pairs in the stated family.
+
+```python
+from collections import Counter
+from itertools import product
+from sys import argv
+
+q = int(argv[1])
+def add(a,b):
+    if q != 9:
+        return (a+b)%q
+    return (a+b)%3 + 3*((a//3+b//3)%3)
+def mul(a,b):
+    if q != 9:
+        return a*b%q
+    x,y=divmod(a,3)
+    z,w=divmod(b,3)
+    return (y*w-x*z)%3+3*((x*w+y*z)%3)
+
+plus=[[add(a,b) for b in range(q)] for a in range(q)]
+times=[[mul(a,b) for b in range(q)] for a in range(q)]
+neg=[row.index(0) for row in plus]
+inv=[0]+[row.index(1) for row in times[1:]]
+F=list(range(q)) if q!=9 else [times[times[a][a]][a] for a in range(q)]
+
+def normalize(a):
+    s=inv[next(x for x in a if x)]
+    return tuple(times[s][x] for x in a)
+def det(a):
+    w,x,y,z=a
+    return plus[times[w][z]][neg[times[x][y]]]
+def mm(a,b):
+    w,x,y,z=a
+    r,s,t,u=b
+    return normalize((plus[times[w][r]][times[x][t]], plus[times[w][s]][times[x][u]],
+                      plus[times[y][r]][times[z][t]], plus[times[y][s]][times[z][u]]))
+def mi(a):
+    w,x,y,z=a
+    return normalize((z,neg[x],neg[y],w))
+
+P=[a for a in product(range(q),repeat=4) if det(a) and normalize(a)==a]
+sq={times[a][a] for a in range(1,q)}
+G=[a for a in P if det(a) in sq]
+ix={a:i for i,a in enumerate(G)}
+one=ix[(1,0,0,1)]
+M=[[ix[mm(a,b)] for b in G] for a in G]
+cube=[i for i in range(len(G)) if M[M[i][i]][i]==one]
+masks=[sum(1<<M[a][x] for x in cube) for a in range(len(G))]
+intersections=Counter((masks[one]&mask).bit_count() for a,mask in enumerate(masks) if a!=one)
+print(q,len(G),len(cube), sorted(intersections.items()), flush=True)
+patterns=[(a,e) for a in P for e in range(2 if q==9 else 1)]
+def frob(a,e):
+    return tuple(F[x] for x in a) if e else a
+A={(a,e):[ix[mm(mm(a,frob(x,e)),mi(a))] for x in G] for a,e in patterns}
+remaining=set(patterns)
+representatives=[]
+while remaining:
+    a,e=min(remaining)
+    representatives.append((a,e))
+    remaining.difference_update((mm(mm(b,a),frob(mi(b),e)),e) for b in P)
+print('reps',len(representatives),flush=True)
+sizes=set()
+translate_set = set(masks)
+for key in representatives:
+    alpha=A[key]
+    first=[M[x][alpha[x]] for x in range(len(G))]
+    for beta in A.values():
+        hits=Counter(M[first[x]][beta[x]] for x in range(len(G)))
+        sizes.update(hits.values())
+        for target in (t for t, n in hits.items() if n > 11):
+            assert sum(1 << x for x in range(len(G))
+                       if M[first[x]][beta[x]] == target) in translate_set
+assert max(sizes) == len(cube)
+assert max(n for n in sizes if n < len(cube)) == (11 if q == 11 else 9)
+if q == 9:
+    assert min(intersections) == 16
+```
