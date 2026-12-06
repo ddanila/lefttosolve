@@ -82,6 +82,29 @@ class Recovery(unittest.TestCase):
         run.assert_called_once()
 
 
+    def test_gateway_error_yields_without_retrying_or_marking_throttle(self):
+        result = CompletedProcess([], 1, 'HTTP/2 502 Bad Gateway\nX-RateLimit-Remaining: 4999\n'
+                                  'X-GitHub-Request-Id: request-2\n\n{}', 'gh: Bad Gateway')
+        with patch.object(send_batch, 'throttle_deadline', return_value=0), patch.object(
+            send_batch, 'record_throttle'
+        ) as cooldown, patch.object(send_batch.subprocess, 'run', return_value=result) as run:
+            answer, problem = send_batch.api('user')
+        self.assertIsNone(answer)
+        self.assertIn('X-GitHub-Request-Id: request-2', problem)
+        cooldown.assert_not_called()
+        run.assert_called_once()
+
+    def test_successful_response_can_exhaust_quota(self):
+        result = CompletedProcess([], 0, 'HTTP/2 200 OK\nX-RateLimit-Remaining: 0\n'
+                                  'X-RateLimit-Reset: 2200\n\n{"login": "user"}', '')
+        with patch.object(send_batch.time, 'time', return_value=1000), patch.object(
+            send_batch, 'throttle_deadline', return_value=0
+        ), patch.object(send_batch, 'record_throttle') as cooldown, patch.object(
+            send_batch.subprocess, 'run', return_value=result
+        ):
+            self.assertEqual(send_batch.api('user'), ({'login': 'user'}, ''))
+        cooldown.assert_called_once_with(send_batch.THROTTLE, 1200)
+
     def test_failed_head_read_prevents_create(self):
         pending = {'head': 'user:batch', 'commit': 'abc', 'paths': []}
         with patch.object(send_batch, 'api', return_value=(None, 'HTTP 502')) as api:

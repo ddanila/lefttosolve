@@ -47,7 +47,7 @@ MAX_FILES = 200
 
 
 def api(path, body=None, method=None, attempts=5, pause=12, timeout=120):
-    """(parsed answer, error text). Reads and content-addressed writes are safe to repeat."""
+    """Return a parsed answer or diagnostic. Yield on gateway errors and throttling."""
     args = ['gh', 'api', '--include', path]
     if method:
         args += ['--method', method]
@@ -72,6 +72,9 @@ def api(path, body=None, method=None, attempts=5, pause=12, timeout=120):
             if not headers.startswith('HTTP/'):
                 headers, payload = '', result.stdout
             if result.returncode == 0:
+                wait, limited = github_throttling(headers)
+                if wait > 0 or limited:
+                    record_throttle(THROTTLE, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
                 try:
                     return json.loads(payload), ''
                 except ValueError:
@@ -87,7 +90,7 @@ def api(path, body=None, method=None, attempts=5, pause=12, timeout=120):
                 if wait > 0 or limited:
                     record_throttle(THROTTLE, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
                     return None, problem
-                if re.search(r'HTTP (403|404|422|429)\b', problem):
+                if re.search(r'HTTP(?:/\S+)? (403|404|422|429|50[0234])\b|Bad Gateway', problem, re.I):
                     return None, problem
         if attempt+1 < attempts:
             time.sleep(min(60, pause * 2**attempt))
