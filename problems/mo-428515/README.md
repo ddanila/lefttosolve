@@ -10421,3 +10421,26 @@ of v divided by 2^s, with minimum order one. This triangular
 model realizes the nonscalar action, but the shear-power
 calculation still leaves a commutator-order drop at large
 depth. It does not supply the desired deep derived obstruction.
+
+### The triangular family has examples of derived length three
+
+Write H=U⋊⟨t⟩ in the triangular construction. The derived
+subgroup is [A,H]⋊[U,t]. It lies in A⋊U, whose commutators
+lie in the central subgroup C, so G′ has class at most two.
+The class-two fourth-power lemma applies directly to G′.
+It gives an integral BCH presentation on (G′)⁴, and the
+commutator-order bound applies on every (G′)^(2^s) for s≥2
+by inclusion. This covers products of powered elements as
+well as the individual shear powers tested above.
+
+The derived subgroup need not be abelian. For n≥7 take
+B=C=ℤ/2^n, S=5 and U=4 Hom(V,C), with t of the order of S.
+Then [A,H]=4C⊕4V. The shear commutators generate 4C,
+and the two diagonal displacements generate 4V because
+5−1 and 5⁻¹−1 each have valuation two. For the same reason
+[U,t]=4U=16 Hom(V,C). Both commutator subgroups lie in
+G⁴, so G is powerful. The second derived subgroup is
+exactly 64C, obtained by evaluating 16 Hom(V,C) on 4V.
+It is nonzero for every n≥7 and central, so G has derived
+length exactly three. The full shifted quartic holds by the
+triangular norm calculation without an upper bound on n.
