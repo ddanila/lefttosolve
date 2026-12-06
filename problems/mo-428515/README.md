@@ -13496,6 +13496,32 @@ sending the first generator to the second and the
 second to zero belongs to $J_2$ but is not four
 times an endomorphism.
 
+### A shallow action quotient suffices for the density test
+
+The density argument for a bounded number of actions
+also works when only their images modulo $J_3$ are
+bounded. Let $r$ be the size of the image of $P$
+acting on $A$ modulo $J_3$. If the passing fraction
+exceeds $1-1/(2r)$, each of the $r$ classes of $Pj$
+by its induced action modulo $J_3$ has a passing
+majority. Each class is a union of right cosets of $H$
+because $H$ acts trivially on $H/K$. For each $s$,
+choose a majority coset in its class and a passing
+representative $t$ in it. The norm of $R_t$ is zero
+on $A$ and $R_t-R_s\in J_3$. For $s^m\in H$ the
+quartic norm of its image under $R_s$ is just four
+times that image. The two norms agree modulo $J_3$,
+so the order argument above yields $s^{4m}\in K$.
+
+In particular, suppose the action of $P$ lies in
+$I+J_1$. Squaring $I+V$ gives $I+2V+V^2$, which
+belongs to $I+J_2$ if $V\in J_1$. Squaring again
+puts the action in $I+J_3$. Thus $P^4$ acts trivially
+modulo $J_3$ and $r\le [P:P^4]$. The required
+density can therefore be controlled by the index of
+the fourth-power subgroup even when the full action
+image grows with the exponent of $A$.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
