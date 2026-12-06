@@ -596,11 +596,12 @@ theorem character_prime_dvd_relIndex_of_nontrivial {G C : Type*} [Group G] [Grou
   exact ⟨s, hp, hd.trans hC, hd.trans hidx⟩
 
 /-- For a cyclic image trivial on the bottom, activity over a squarefree
-relative interval is exactly detection of a prime dividing the image order. -/
-theorem cyclic_image_detects_relIndex {G C : Type*} [Group G] [Group C] [Finite C]
+relative interval is detected by a prime dividing the image order, provided
+no square of an image prime divides the bottom index. -/
+theorem cyclic_image_detects_relIndex_of_image_primes {G C : Type*} [Group G] [Group C] [Finite C]
     (hcyc : IsCyclic C) (χ : G →* C) (hχ : Function.Surjective χ)
     (H J : Subgroup G) (hHJ : H ≤ J) (hH : H ≤ χ.ker)
-    (hs : Squarefree H.index) :
+    (hs : ∀ s : ℕ, s.Prime → s ∣ Nat.card C → ¬ s ^ 2 ∣ H.index) :
     (∃ j ∈ J, χ j ≠ 1) ↔
       ∃ s : ℕ, s.Prime ∧ s ∣ Nat.card C ∧ s ∣ H.relIndex J := by
   constructor
@@ -612,13 +613,23 @@ theorem cyclic_image_detects_relIndex {G C : Type*} [Group G] [Group C] [Finite 
     have hcard : Nat.card (Multiplicative (ZMod s)) = s := by
       change Nat.card (ZMod s) = s
       rw [Nat.card_eq_fintype_card, ZMod.card]
-    have hsq : ¬ s ^ 2 ∣ H.index := by
-      intro he
-      exact hp.ne_one (Nat.isUnit_iff.mp (hs s (by simpa [pow_two] using he)))
+    have hsq := hs s hp hC
     obtain ⟨j, hj, hj'⟩ :=
       (character_detects_relIndex hp hcard ψ hψ H J hHJ hb hsq).mpr hJ
     exact ⟨j, hj, fun he => hj' (hψker (show j ∈ χ.ker from he))⟩
 
+
+/-- For a cyclic image trivial on the bottom, activity over a squarefree
+relative interval is exactly detection of a prime dividing the image order. -/
+theorem cyclic_image_detects_relIndex {G C : Type*} [Group G] [Group C] [Finite C]
+    (hcyc : IsCyclic C) (χ : G →* C) (hχ : Function.Surjective χ)
+    (H J : Subgroup G) (hHJ : H ≤ J) (hH : H ≤ χ.ker)
+    (hs : Squarefree H.index) :
+    (∃ j ∈ J, χ j ≠ 1) ↔
+      ∃ s : ℕ, s.Prime ∧ s ∣ Nat.card C ∧ s ∣ H.relIndex J := by
+  apply cyclic_image_detects_relIndex_of_image_primes hcyc χ hχ H J hHJ hH
+  intro s hp _ he
+  exact hp.ne_one (Nat.isUnit_iff.mp (hs s (by simpa [pow_two] using he)))
 
 private noncomputable def scalarUnit (F : Type*) [Field F] : (F ≃ₗ[F] F) →* Fˣ where
   toFun e := Units.mk0 (e 1) fun h => one_ne_zero (e.injective (h.trans e.map_zero.symm))
@@ -2865,13 +2876,14 @@ private def trivial_scalar_cocycles_equiv_hom {G : Type*} [Group G]
   left_inv _ := rfl
   right_inv _ := rfl
 
-/-- In a split central prime layer with trivial bottom, every quotient fiber
-has one full-kernel subgroup and one complement for each prime character. -/
-theorem central_split_fiber_card_of_bot {E G : Type*}
+/-- In a split prime layer with trivial bottom, every quotient fiber has one
+full-kernel subgroup and one complement for each relative cocycle. -/
+theorem split_scalar_fiber_card_of_bot {E G : Type*}
     [Group E] [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (R : GroupExtension (Multiplicative (ZMod p)) E G)
-    (s : R.Splitting) (ha : quotientConjAction R = 1) (J : Subgroup G) :
-    Nat.card (ExtensionFiber R ⊥ J) = Nat.card (J →* Multiplicative (ZMod p)) + 1 := by
+    (s : R.Splitting) (J : Subgroup G) :
+    Nat.card (ExtensionFiber R ⊥ J) = Nat.card (RelativeCocycles (⊥ : Subgroup J)
+      (linearizeZModAction p ((quotientConjAction R).comp J.subtype))) + 1 := by
   let L : ExtensionFiber R ⊥ J :=
     ⟨J.map s.toMonoidHom, bot_le, by
       rw [Subgroup.map_map]
@@ -2885,19 +2897,25 @@ theorem central_split_fiber_card_of_bot {E G : Type*}
   let r := extensionFiberSplitting L hL
   let H := ((⊥ : Subgroup E).map R.rightHom).subgroupOf J
   have hH : H = ⊥ := by simp [H]
-  have hρ : linearizeZModAction p r.conjAct = 1 := by
-    ext j x
-    have he : r.conjAct j = 1 := by
-      change (extensionFiberSplitting L hL).conjAct j = 1
-      rw [restrictExtension_splitting_conjAct, ha]
-      rfl
-    have hl := (linearizeZModAction_eq_one r.conjAct j).mpr he
-    rw [hl]
-    rfl
+  have hρ : r.conjAct = (quotientConjAction R).comp J.subtype :=
+    restrictExtension_splitting_conjAct R J r
   rw [Nat.card_congr (extensionFiberEquivOvergroups L hL),
     Nat.card_congr (extensionOvergroupsEquivSplit (restrictExtension R J) r H),
-    scalar_full_projection_card_add_one, hH, hρ,
-    Nat.card_congr trivial_scalar_cocycles_equiv_hom]
+    scalar_full_projection_card_add_one, hH, hρ]
+
+/-- In a split central prime layer with trivial bottom, every quotient fiber
+has one full-kernel subgroup and one complement for each prime character. -/
+theorem central_split_fiber_card_of_bot {E G : Type*}
+    [Group E] [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+    (R : GroupExtension (Multiplicative (ZMod p)) E G)
+    (s : R.Splitting) (ha : quotientConjAction R = 1) (J : Subgroup G) :
+    Nat.card (ExtensionFiber R ⊥ J) = Nat.card (J →* Multiplicative (ZMod p)) + 1 := by
+  have hρ : linearizeZModAction p ((quotientConjAction R).comp J.subtype) = 1 := by
+    ext j x
+    have he : ((quotientConjAction R).comp J.subtype) j = 1 := by rw [ha]; rfl
+    rw [(linearizeZModAction_eq_one _ j).mpr he]
+    rfl
+  rw [split_scalar_fiber_card_of_bot R s J, hρ, Nat.card_congr trivial_scalar_cocycles_equiv_hom]
 
 open Classical in
 /-- The weighted subgroup count of a direct product with a cyclic group of
@@ -3156,5 +3174,312 @@ theorem extension_splits_of_coprime {N E G : Type*} [Group N] [Group E] [Group G
     rw [map_mul, show S.rightHom k = 1 from hk, one_mul]
   let e := MulEquiv.ofBijective f ⟨hinj, hsurj⟩
   exact ⟨⟨L.subtype.comp e.symm.toMonoidHom, e.apply_symm_apply⟩⟩
+
+/-- A subgroup of a scalar semidirect product with prime-to-p acting group
+is itself a matched scalar semidirect product over its projected subgroup. -/
+theorem matched_scalar_subgroup_split {T V : Type*} [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (χ : T →* (ZMod p)ˣ) (hc : p.Coprime (Nat.card T)) :
+    let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    let π : D →* T := SemidirectProduct.rightHom
+    ∀ J : Subgroup D, ∃ W : Submodule (ZMod p) V,
+      let L := J.map π
+      let ε := χ.comp L.subtype
+      ∃ e : (Multiplicative W ⋊[linearActionMulAut (scalarActionOfUnits ε)] L) ≃* J,
+        ∀ x, π (e x).val = x.right.val := by
+  classical
+  let ρ := scalarActionOfUnits (V := V) χ
+  let D := Multiplicative V ⋊[linearActionMulAut ρ] T
+  let π : D →* T := SemidirectProduct.rightHom
+  let i : Multiplicative V →* D := SemidirectProduct.inl
+  dsimp only
+  intro J
+  let L := J.map π
+  let ε := χ.comp L.subtype
+  let U : AddSubgroup V := (J.comap i).toAddSubgroup
+  let W := AddSubgroup.toZModSubmodule p U
+  let k : Multiplicative W →* J :=
+    { toFun := fun w => ⟨i (Multiplicative.ofAdd (Multiplicative.toAdd w).val),
+        (Multiplicative.toAdd w).property⟩
+      map_one' := rfl
+      map_mul' := fun x y => Subtype.ext (i.map_mul
+        (Multiplicative.ofAdd (Multiplicative.toAdd x).val)
+        (Multiplicative.ofAdd (Multiplicative.toAdd y).val)) }
+  have hk : Function.Injective k := by
+    intro x y he
+    change Multiplicative.toAdd x = Multiplicative.toAdd y
+    apply Subtype.ext
+    have hh : i (Multiplicative.ofAdd (Multiplicative.toAdd x).val) =
+        i (Multiplicative.ofAdd (Multiplicative.toAdd y).val) := congrArg Subtype.val he
+    exact congrArg Multiplicative.toAdd (SemidirectProduct.inl_injective hh)
+  let q := π.subgroupMap J
+  have hrange : k.range = q.ker := by
+    ext x
+    constructor
+    · rintro ⟨w, rfl⟩
+      rfl
+    · intro hx
+      have hright : x.val.right = 1 := congrArg Subtype.val hx
+      have he : i x.val.left = x.val := SemidirectProduct.ext rfl hright.symm
+      have hmem : Multiplicative.toAdd x.val.left ∈ W := by
+        change i x.val.left ∈ J
+        exact he.symm ▸ x.property
+      exact ⟨Multiplicative.ofAdd ⟨Multiplicative.toAdd x.val.left, hmem⟩, Subtype.ext he⟩
+  let S : GroupExtension (Multiplicative W) J L :=
+    { inl := k
+      rightHom := q
+      inl_injective := hk
+      range_inl_eq_ker_rightHom := hrange
+      rightHom_surjective := π.subgroupMap_surjective J }
+  let : Fintype W := Fintype.ofFinite _
+  have hW : Nat.card (Multiplicative W) = p ^ Module.finrank (ZMod p) W := by
+    change Nat.card W = _
+    rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod p), ZMod.card]
+  have hL : Nat.card L ∣ Nat.card T := by
+    simpa only [Subgroup.card_top] using Subgroup.card_dvd_of_le (show L ≤ ⊤ from le_top)
+  have hc' : (Nat.card (Multiplicative W)).Coprime (Nat.card L) := by
+    rw [hW]
+    exact (hc.coprime_dvd_right hL).pow_left _
+  obtain ⟨s⟩ := extension_splits_of_coprime S hc'
+  let A := SemidirectProduct.toGroupExtension (linearActionMulAut ρ)
+  have hambient (x : D) : A.conjAct x = linearActionMulAut ρ x.right := by
+    have he := quotientConjAction_apply A x
+    change quotientConjAction (SemidirectProduct.toGroupExtension (linearActionMulAut ρ)) x.right =
+      A.conjAct x at he
+    rw [semidirect_quotientConjAction] at he
+    exact he.symm
+  have hright (l : L) : (s l).val.right = l.val :=
+    congrArg Subtype.val (s.rightHom_splitting l)
+  have ha : s.conjAct = linearActionMulAut (scalarActionOfUnits (V := W) ε) := by
+    apply MonoidHom.ext
+    intro l
+    apply MulEquiv.ext
+    intro w
+    change s.conjAct l w = linearActionMulAut (scalarActionOfUnits (V := W) ε) l w
+    apply S.inl_injective
+    apply Subtype.ext
+    have he := congrArg Subtype.val (S.inl_conjAct_comm (e := s l) (n := w))
+    let v : Multiplicative V := Multiplicative.ofAdd (Multiplicative.toAdd w).val
+    have hA := A.inl_conjAct_comm (e := (s l).val) (n := v)
+    rw [hambient, hright] at hA
+    change ((S.inl (s.conjAct l w)).val : D) =
+      SemidirectProduct.inl (linearActionMulAut ρ l.val v)
+    exact he.trans hA.symm
+  have hex : Nonempty
+      ((SemidirectProduct.toGroupExtension
+        (linearActionMulAut (scalarActionOfUnits (V := W) ε))).Equiv S) := by
+    rw [← ha]
+    exact ⟨s.semidirectProductToGroupExtensionEquiv⟩
+  obtain ⟨e⟩ := hex
+  refine ⟨W, e.toMulEquiv, fun x => ?_⟩
+  exact congrArg Subtype.val (e.rightHom_map x)
+
+private def relative_cocycles_equiv_mulEquiv_bot {A B F V : Type*}
+    [Group A] [Group B] [Field F] [AddCommGroup V] [Module F V]
+    (e : A ≃* B) (ρ : B →* V ≃ₗ[F] V) :
+    RelativeCocycles (⊥ : Subgroup B) ρ ≃
+      RelativeCocycles (⊥ : Subgroup A) (ρ.comp e.toMonoidHom) where
+  toFun c :=
+    ⟨fun x => c.val (e x), fun x y => by
+      change c.val (e (x * y)) = c.val (e x) + ρ (e x) (c.val (e y))
+      rw [map_mul, c.property.1], fun x hx => by
+        change c.val (e x) = 0
+        rw [Subgroup.mem_bot.mp hx, map_one]
+        exact c.property.2 1 (Subgroup.one_mem _)⟩
+  invFun d :=
+    ⟨fun y => d.val (e.symm y), fun x y => by
+      change d.val (e.symm (x * y)) = d.val (e.symm x) + ρ x (d.val (e.symm y))
+      rw [map_mul]
+      have h := d.property.1 (e.symm x) (e.symm y)
+      change d.val (e.symm x * e.symm y) =
+        d.val (e.symm x) + ρ (e (e.symm x)) (d.val (e.symm y)) at h
+      rw [e.apply_symm_apply] at h
+      exact h, fun y hy => by
+        change d.val (e.symm y) = 0
+        rw [Subgroup.mem_bot.mp hy, map_one]
+        exact d.property.2 1 (Subgroup.one_mem _)⟩
+  left_inv c := Subtype.ext (funext fun x => congrArg c.val (e.apply_symm_apply x))
+  right_inv d := Subtype.ext (funext fun x => congrArg d.val (e.symm_apply_apply x))
+
+open Classical in
+/-- Each subgroup of the matched scalar model attains the Sylow bound for
+cocycles, with the extra scalar parameter exactly when its action is nontrivial. -/
+theorem scalar_cocycles_card_unit_subgroup {T V : Type*} [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (χ : T →* (ZMod p)ˣ) (hc : p.Coprime (Nat.card T)) :
+    let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    let π : D →* T := SemidirectProduct.rightHom
+    ∀ J : Subgroup D,
+      Nat.card (RelativeCocycles (⊥ : Subgroup J)
+        ((scalarActionOfUnits (V := ZMod p) χ).comp (π.comp J.subtype))) =
+        p ^ (Nat.card J).factorization p * (if ∃ j : J, χ (π j.val) ≠ 1 then p else 1) := by
+  classical
+  let ρ := scalarActionOfUnits (V := V) χ
+  let D := Multiplicative V ⋊[linearActionMulAut ρ] T
+  let π : D →* T := SemidirectProduct.rightHom
+  dsimp only
+  intro J
+  let L := J.map π
+  let ε := χ.comp L.subtype
+  let σ := (scalarActionOfUnits (V := ZMod p) χ).comp (π.comp J.subtype)
+  obtain ⟨W, e, he⟩ := matched_scalar_subgroup_split χ hc J
+  let M := Multiplicative W ⋊[linearActionMulAut (scalarActionOfUnits ε)] L
+  let q : M →* L := SemidirectProduct.rightHom
+  have ha : σ.comp e.toMonoidHom = (scalarActionOfUnits (V := ZMod p) ε).comp q := by
+    ext x z
+    change (χ (π (e x).val) : ZMod p) * z = (χ x.right.val : ZMod p) * z
+    rw [he x]
+  have hL : Nat.card L ∣ Nat.card T := by
+    simpa only [Subgroup.card_top] using Subgroup.card_dvd_of_le (show L ≤ ⊤ from le_top)
+  have hcL : ¬ p ∣ Nat.card L :=
+    (Fact.out : p.Prime).coprime_iff_not_dvd.mp (hc.coprime_dvd_right hL)
+  have hec := Nat.card_congr (relative_cocycles_equiv_mulEquiv_bot e σ)
+  rw [ha] at hec
+  have hwcard : Nat.card W = p ^ (Nat.card J).factorization p := by
+    let : Fintype W := Fintype.ofFinite _
+    have hw : Nat.card W = p ^ Module.finrank (ZMod p) W := by
+      rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod p), ZMod.card]
+    have hj : Nat.card J = Nat.card W * Nat.card L :=
+      (Nat.card_congr e.symm.toEquiv).trans
+        ((Nat.card_congr SemidirectProduct.equivProd).trans (Nat.card_prod _ _))
+    rw [hj, Nat.factorization_mul (Nat.card_pos (α := W)).ne' (Nat.card_pos (α := L)).ne',
+      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hcL, add_zero, hw,
+      (Fact.out : p.Prime).factorization_pow, Finsupp.single_eq_same]
+  have hactive : (∃ l : L, ε l ≠ 1) ↔ (∃ j : J, χ (π j.val) ≠ 1) := by
+    constructor
+    · rintro ⟨l, hl⟩
+      obtain ⟨j, rfl⟩ := π.subgroupMap_surjective J l
+      exact ⟨j, hl⟩
+    · rintro ⟨j, hj⟩
+      exact ⟨π.subgroupMap J j, hj⟩
+  change Nat.card (RelativeCocycles (⊥ : Subgroup J) σ) = _
+  rw [hec, scalar_cocycles_card_unit_semidirect ε hcL, hwcard]
+  by_cases h : ∃ j : J, χ (π j.val) ≠ 1
+  · rw [if_pos h, if_pos (hactive.mpr h)]
+  · rw [if_neg h, if_neg (fun hl => h (hactive.mp hl))]
+
+open Classical in
+/-- Adding a line with the same unit character gives the exact weighted
+subgroup sum over the active matched scalar quotient model. -/
+theorem matched_scalar_model_weighted_sum {T V : Type*} [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (χ : T →* (ZMod p)ˣ) (hc : p.Coprime (Nat.card T)) (w : ℕ → ℕ) :
+    let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    let π : D →* T := SemidirectProduct.rightHom
+    let σ := (scalarActionOfUnits (V := ZMod p) χ).comp π
+    let E := Multiplicative (ZMod p) ⋊[linearActionMulAut σ] D
+    ∀ [Fintype (Subgroup D)] [Fintype (Subgroup E)],
+      (∑ K : Subgroup E, w (Nat.card K)) =
+        ∑ J : Subgroup D, (w (p * Nat.card J) +
+          ((if ∃ j : J, χ (π j.val) ≠ 1 then p else 1) * p ^ (Nat.card J).factorization p) *
+            w (Nat.card J)) := by
+  classical
+  let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+  let π : D →* T := SemidirectProduct.rightHom
+  let σ := (scalarActionOfUnits (V := ZMod p) χ).comp π
+  let φ := linearActionMulAut σ
+  let E := Multiplicative (ZMod p) ⋊[φ] D
+  dsimp only
+  intro _ _
+  let : Finite D := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let : Finite E := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let R := SemidirectProduct.toGroupExtension φ
+  let s := SemidirectProduct.inr_splitting φ
+  let : Fintype {K : Subgroup E // (⊥ : Subgroup E) ≤ K} := Fintype.ofFinite _
+  let : Fintype {J : Subgroup D // (⊥ : Subgroup E).map R.rightHom ≤ J} := Fintype.ofFinite _
+  have hex := scalar_weighted_interval_sum R (⊥ : Subgroup E) disjoint_bot_left w
+  have hcoc (J : Subgroup D) : Nat.card (ExtensionFiber R ⊥ J) =
+      (if ∃ j : J, χ (π j.val) ≠ 1 then p else 1) * p ^ (Nat.card J).factorization p + 1 := by
+    have ha : linearizeZModAction p ((quotientConjAction R).comp J.subtype) = σ.comp J.subtype := by
+      change linearizeZModAction p ((quotientConjAction (SemidirectProduct.toGroupExtension φ)).comp
+        J.subtype) = _
+      rw [semidirect_quotientConjAction]
+      ext j x
+      rfl
+    rw [split_scalar_fiber_card_of_bot R s J, ha]
+    rw [MonoidHom.comp_assoc, scalar_cocycles_card_unit_subgroup χ hc J, mul_comm]
+  simp only [hcoc, Nat.add_sub_cancel] at hex
+  let eE : Subgroup E ≃ {K : Subgroup E // (⊥ : Subgroup E) ≤ K} :=
+    (Equiv.subtypeUnivEquiv fun _ => bot_le).symm
+  let eD : Subgroup D ≃ {J : Subgroup D // (⊥ : Subgroup E).map R.rightHom ≤ J} :=
+    (Equiv.subtypeUnivEquiv fun _ => by rw [Subgroup.map_bot]; exact bot_le).symm
+  rw [← Equiv.sum_comp eE, ← Equiv.sum_comp eD] at hex
+  have eE_val (K : Subgroup E) : (eE K).val = K := rfl
+  have eD_val (J : Subgroup D) : (eD J).val = J := rfl
+  have eD_act (J : Subgroup D) : (∃ j : (eD J).val, χ (π j.val) ≠ 1) ↔
+      (∃ j : J, χ (π j.val) ≠ 1) := Iff.rfl
+  simpa only [Function.comp_apply, eE_val, eD_val, eD_act, Subgroup.map_bot,
+    Subgroup.relIndex_bot_left] using hex
+
+open Classical in
+/-- The active model realizes the rank-only upper weight when squares of
+the acting character's image primes are absent from the acting group order. -/
+theorem matched_scalar_model_rank_weight_sum {T V : Type*} [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (χ : T →* (ZMod p)ˣ) (hc : p.Coprime (Nat.card T))
+    (hs : ∀ r : ℕ, r.Prime → r ∣ Nat.card χ.range → ¬ r ^ 2 ∣ Nat.card T)
+    (w : ℕ → ℕ) :
+    let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    let π : D →* T := SemidirectProduct.rightHom
+    let σ := (scalarActionOfUnits (V := ZMod p) χ).comp π
+    let E := Multiplicative (ZMod p) ⋊[linearActionMulAut σ] D
+    ∀ [Fintype (Subgroup D)] [Fintype (Subgroup E)],
+      (∑ K : Subgroup E, w (Nat.card K)) =
+        ∑ J : Subgroup D, scalarPrimePartRankWeight p (Nat.card χ.range) w (Nat.card J) := by
+  classical
+  let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+  let π : D →* T := SemidirectProduct.rightHom
+  dsimp only
+  intro _ _
+  rw [matched_scalar_model_weighted_sum χ hc w]
+  apply Finset.sum_congr rfl
+  intro J _
+  let L := J.map π
+  obtain ⟨W, e, _⟩ := matched_scalar_subgroup_split χ hc J
+  let : Fintype W := Fintype.ofFinite _
+  have hcard : Nat.card J = p ^ Module.finrank (ZMod p) W * Nat.card L := by
+    rw [Nat.card_congr e.symm.toEquiv, Nat.card_congr SemidirectProduct.equivProd,
+      Nat.card_prod]
+    change Nat.card W * Nat.card L = _
+    rw [Nat.card_eq_fintype_card (α := W), Module.card_eq_pow_finrank (K := ZMod p), ZMod.card]
+  let : Finite χ.range := Finite.of_surjective χ.rangeRestrict χ.rangeRestrict_surjective
+  have hcyc : IsCyclic χ.range := isCyclic_of_injective χ.range.subtype Subtype.coe_injective
+  have hdetect := cyclic_image_detects_relIndex_of_image_primes hcyc χ.rangeRestrict
+    χ.rangeRestrict_surjective (⊥ : Subgroup T) L bot_le bot_le
+    (by simpa only [Subgroup.index_bot] using hs)
+  rw [Subgroup.relIndex_bot_left] at hdetect
+  have hunit : Nat.card (ZMod p)ˣ = p - 1 := by
+    rw [Nat.card_eq_fintype_card, ZMod.card_units_eq_totient, Nat.totient_prime (Fact.out : p.Prime)]
+  have himg := Subgroup.card_dvd_of_le (show χ.range ≤ ⊤ from le_top)
+  rw [Subgroup.card_top, hunit] at himg
+  have hpart (r : ℕ) (hr : r.Prime) (hd : r ∣ Nat.card χ.range) :
+      r ∣ Nat.card J ↔ r ∣ Nat.card L := by
+    have hp : p.Prime := Fact.out
+    have hne : r ≠ p := by
+      intro he
+      have hh := (he ▸ hd).trans himg
+      have hpos : 0 < p - 1 := Nat.sub_pos_of_lt hp.one_lt
+      exact (not_le_of_gt (Nat.sub_lt hp.pos Nat.one_pos)) (Nat.le_of_dvd hpos hh)
+    rw [hcard, hr.dvd_mul]
+    refine or_iff_right ?_
+    intro h
+    rcases (Nat.dvd_prime hp).mp (hr.dvd_of_dvd_pow h) with h | h
+    · exact hr.ne_one h
+    · exact hne h
+  have hact : (∃ j : J, χ (π j.val) ≠ 1) ↔ ∃ l ∈ L, χ.rangeRestrict l ≠ 1 := by
+    constructor
+    · rintro ⟨j, hj⟩
+      exact ⟨π j.val, ⟨j.val, j.property, rfl⟩, fun he => hj (congrArg Subtype.val he)⟩
+    · rintro ⟨l, ⟨j, hj, rfl⟩, hl⟩
+      exact ⟨⟨j, hj⟩, fun he => hl (Subtype.ext he)⟩
+  have hcond : (∃ j : J, χ (π j.val) ≠ 1) ↔
+      ∃ s : ℕ, s.Prime ∧ s ∣ Nat.card χ.range ∧ s ∣ Nat.card J := by
+    rw [hact, hdetect]
+    exact ⟨fun ⟨r, hr, hd, he⟩ => ⟨r, hr, hd, (hpart r hr hd).mpr he⟩,
+      fun ⟨r, hr, hd, he⟩ => ⟨r, hr, hd, (hpart r hr hd).mp he⟩⟩
+  unfold scalarPrimePartRankWeight
+  by_cases ha : ∃ j : J, χ (π j.val) ≠ 1
+  · rw [if_pos ha, if_pos (hcond.mp ha)]
+  · rw [if_neg ha, if_neg (fun he => ha (hcond.mpr he))]
 
 end LeftToSolve.MO242299

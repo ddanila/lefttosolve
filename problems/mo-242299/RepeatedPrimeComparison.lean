@@ -150,4 +150,70 @@ theorem lift_inactive_repeated_prime_layer {E G V T : Type*}
     (weighted_subgroup_sum_mulEquiv f w)
   exact Finset.sum_congr rfl fun J _ => by rw [if_neg (hoff J.val), one_mul]
 
+/-- Adding a line with the same unit character enlarges the elementary module
+in a matched scalar model. -/
+def scalar_semidirect_add_line_equiv {T V : Type*} [Group T]
+    [AddCommGroup V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V] (χ : T →* (ZMod p)ˣ) :
+    let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    let π : D →* T := SemidirectProduct.rightHom
+    let σ := (scalarActionOfUnits (V := ZMod p) χ).comp π
+    (Multiplicative (ZMod p) ⋊[linearActionMulAut σ] D) ≃*
+      (Multiplicative (ZMod p × V) ⋊[linearActionMulAut (scalarActionOfUnits χ)] T) :=
+  { toFun := fun x => ⟨Multiplicative.ofAdd
+      (Multiplicative.toAdd x.left, Multiplicative.toAdd x.right.left), x.right.right⟩
+    invFun := fun x => ⟨Multiplicative.ofAdd (Multiplicative.toAdd x.left).1,
+      ⟨Multiplicative.ofAdd (Multiplicative.toAdd x.left).2, x.right⟩⟩
+    left_inv := fun _ => rfl
+    right_inv := fun _ => rfl
+    map_mul' := fun _ _ => rfl }
+
+open Classical in
+/-- A marked comparison with a matched scalar quotient model lifts through
+an active repeated-prime layer, increasing its elementary abelian dimension. -/
+theorem lift_active_repeated_prime_layer {E G V T : Type*}
+    [Group E] [Group G] [Finite E] [Finite G] [AddCommGroup V] [Finite V]
+    [Group T] [Finite T] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G) (B : Subgroup E)
+    [Fintype {K : Subgroup E // B ≤ K}]
+    [Fintype {J : Subgroup G // B.map S.rightHom ≤ J}]
+    (hd : Disjoint B S.rightHom.ker) (hb : ∀ b ∈ B.map S.rightHom, quotientConjAction S b = 1)
+    (χ : T →* (ZMod p)ˣ) (hc : p.Coprime (Nat.card T))
+    (hs : ∀ r : ℕ, r.Prime → r ∣ Nat.card χ.range → ¬ r ^ 2 ∣ Nat.card T)
+    (horder : Nat.card (linearizeZModAction p (quotientConjAction S)).range = Nat.card χ.range)
+    (w : ℕ → ℕ) :
+    let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    let Δ := Multiplicative (ZMod p × V) ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    ∀ [Fintype (Subgroup D)], Nat.card D = (B.map S.rightHom).index →
+      ((∑ J : {J : Subgroup G // B.map S.rightHom ≤ J},
+          scalarPrimePartRankWeight p (Nat.card χ.range) w ((B.map S.rightHom).relIndex J.val)) ≤
+        ∑ J : Subgroup D, scalarPrimePartRankWeight p (Nat.card χ.range) w (Nat.card J)) →
+      ∃ _ : Fintype (Subgroup Δ), Nat.card Δ = B.index ∧
+        (∑ K : {K : Subgroup E // B ≤ K}, w (B.relIndex K.val)) ≤
+          ∑ K : Subgroup Δ, w (Nat.card K) := by
+  classical
+  let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+  let Δ := Multiplicative (ZMod p × V) ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+  let π : D →* T := SemidirectProduct.rightHom
+  let σ := (scalarActionOfUnits (V := ZMod p) χ).comp π
+  let P := Multiplicative (ZMod p) ⋊[linearActionMulAut σ] D
+  dsimp only
+  intro _ hq hweight
+  let : Finite D := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let : Finite Δ := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let : Finite P := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let : Fintype (Subgroup Δ) := Fintype.ofFinite _
+  let : Fintype (Subgroup P) := Fintype.ofFinite _
+  let f : P ≃* Δ := scalar_semidirect_add_line_equiv χ
+  have hsize : Nat.card P = B.index := by
+    rw [extension_disjoint_bottom_index S B hd, Nat.card_congr SemidirectProduct.equivProd,
+      Nat.card_prod, hq, mul_comm]
+  have hupper :
+      (∑ K : {K : Subgroup E // B ≤ K}, w (B.relIndex K.val)) ≤
+        ∑ J : {J : Subgroup G // B.map S.rightHom ≤ J},
+          scalarPrimePartRankWeight p (Nat.card χ.range) w ((B.map S.rightHom).relIndex J.val) := by
+    simpa only [if_pos hb, horder] using scalar_weighted_interval_le_prime_part_rank_weight S B hd w
+  refine ⟨inferInstance, (Nat.card_congr f.toEquiv).symm.trans hsize, ?_⟩
+  exact ((hupper.trans hweight).trans_eq (matched_scalar_model_rank_weight_sum χ hc hs w).symm).trans_eq
+    (weighted_subgroup_sum_mulEquiv f w)
+
 end LeftToSolve.MO242299
