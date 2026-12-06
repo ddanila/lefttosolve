@@ -13272,3 +13272,286 @@ question and a
 checker-accepted Lean
 formalization are
 still open.
+
+## Repeated primes in a normal elementary-abelian orbit product
+
+Let \(N\triangleleft G\) be elementary abelian
+of prime type \(p\). Assume \(HN\triangleleft G\),
+\(H\cap N=1\), and that \(N\) is completely
+reducible under conjugation by \(H\).
+Then there is a group of order \([G:H]\)
+whose subgroups dominate the interval
+order by order. No coprimality between
+\(|N|\) and \([G:HN]\) is needed.
+
+Write \(Q=G/HN\), \(X=G/N\), and
+\(Y=HN/N\triangleleft X\).
+The normality assumption makes the
+image of \(H\) in the action on
+\(N\) normal, since \(N\) centralizes
+itself. Write the module as
+\(N=N_0\oplus N_1\), where
+\(N_0=N^H\) is the trivial
+isotypic component and
+\(N_1=[H,N]\) is the sum of
+the nontrivial components.
+Both are \(G\)-invariant and
+the action on \(N_0\) descends
+to \(Q\). Use the comparison
+group
+\[
+                 (N_0\rtimes Q)\times N_1 .
+\]
+
+For an overgroup \(K\ge H\),
+let \(D=K\cap N\) and
+\(J=KN/N\). Then \(Y\le J\le X\),
+and \(D=D_0\oplus D_1\)
+according to the same isotypic
+decomposition because it is
+\(H\)-invariant. Also \(D_0\)
+is invariant under \(J/Y\):
+the action of the preimage
+of \(J\) is generated on \(N\)
+by the action of \(K\), since
+\(N\) acts trivially.
+
+For a nonempty fiber of
+\((D,J)\), choose one
+\(K_0/D\) as a complement in
+the preimage of \(J\) modulo
+\(D\). The other complements
+containing \(HD/D\) are
+relative cocycles
+\(f:J\to N/D\) vanishing on
+\(Y\). Since \(Y\triangleleft J\),
+every such cocycle has
+image fixed by \(Y\):
+\(f(yj)=y f(j)\), whereas
+\(yj=jy'\) for \(y'\in Y\)
+gives \(f(yj)=f(j)\).
+It also factors through
+\(J/Y\). Complete reducibility
+identifies the fixed subspace
+of \(N/D\) with \(N_0/D_0\),
+so the fiber has size
+\[
+              |Z^1(J/Y,N_0/D_0)|.
+\]
+For each corresponding graph
+in \((N_0/D_0)\rtimes(J/Y)\),
+its inverse image in
+\(N_0\rtimes(J/Y)\), times
+\(D_1\) in the second factor,
+is a subgroup of the
+comparison group. The
+subgroups from distinct
+graphs, quotient groups
+or decomposed intersections
+are distinct. Each has order
+\(|D|[J:Y]=[K:H]\).
+This proves the claimed
+order-by-order comparison.
+
+The complete-reducibility
+hypothesis holds automatically
+if \(N\) is an elementary
+abelian minimal normal
+subgroup. Indeed a simple
+\(H\)-submodule has
+\(G\)-conjugates that are
+again simple under \(H\),
+because its action image
+is normal. Their sum
+is semisimple and equals
+\(N\) by irreducibility
+under \(G\). In that case
+\(N_0\) is either 0 or
+\(N\), giving respectively
+a direct product or the
+semidirect comparison.
+If \(H\cap N\) is
+\(G\)-normal, it can first
+be factored out without
+changing the interval or
+the index.
+
+### Relative cocycles in a cyclic layer with a repeated prime
+
+Let a finite group \(J\)
+act on \(C_p\) by
+\(\chi:J\to\mathbb F_p^\times\),
+and let \(Y\le J\) be the
+relative stabilizer.
+Choose a Sylow \(P\) of
+\(J\) containing a Sylow
+of \(Y\), and put
+\(j=v_p([J:Y])\).
+For relative cocycles
+vanishing on \(Y\),
+restriction to \(P\)
+is a homomorphism
+vanishing on \(P\cap Y\),
+since \(P\) acts trivially.
+There are at most
+\(p^j\) such restrictions.
+
+The kernel of restriction
+consists exactly of
+the principal cocycles
+\(x\mapsto(1-\chi(x))a\)
+vanishing on \(Y\).
+Indeed such a kernel
+cocycle vanishes on
+\(Z=\langle P,Y\rangle\).
+Its values are constant
+on the cosets \(xZ\),
+and the number of these
+cosets is prime to \(p\).
+Averaging these values
+gives \(a\) and the displayed
+principal-cocycle formula.
+Thus the kernel has
+order \(p\) precisely when
+\(\chi(Y)=1\) and
+\(\chi(J)\ne1\); otherwise
+its order is one.
+In particular the relative
+complement fiber is
+at most \(p^{j+1}\)
+in the first case
+and \(p^j\) in the second.
+The extra factor is
+independent of how many
+times \(p\) divides the
+quotient index.
+
+### Split replacement for an abelian layer
+
+There is a reduction for arbitrary index
+even without normality of \(HN\). For any
+abelian normal subgroup \(N\triangleleft G\),
+put \(L=H\cap N\), \(X=G/N\), and
+\(Y=HN/N\). The conjugation action on
+\(N\) descends to \(X\), and \(L\)
+is \(Y\)-invariant. In the split group
+\(G'=N\rtimes X\) use the stabilizer
+\(H'=L\rtimes Y\).
+Then \([H',G']\) dominates \([H,G]\)
+order by order at the same index.
+
+For a prescribed intersection \(D\ge L\)
+in \(N\) and quotient \(J\ge Y\)
+in \(X\), an attainable pair forces
+\(D\) to be \(J\)-invariant. After
+dividing the preimage of \(J\)
+by \(D\), the desired subgroups
+are complements to \(N/D\)
+containing the image of \(H\).
+If the fiber is nonempty,
+a reference complement makes
+their number precisely the
+number of crossed homomorphisms
+\(J\to N/D\) zero on \(Y\).
+In the split group the standard
+complement gives this fiber
+for every \(J\)-invariant \(D\),
+and the same crossed homomorphism
+description applies. Both fibers
+have relative order
+\([D:L][J:Y]\). Thus split
+replacement removes the
+extension class as a possible
+obstruction for a single
+abelian layer. The remaining
+difficulty is to replace the
+quotient interval by a group
+of order its index while
+retaining enough relative
+cocycle fibers.
+
+### Removing semisimplicity from the normal orbit-product case
+
+The split replacement can be
+iterated inside its abelian
+kernel. In \(N\rtimes X\) let
+\(M\) be an \(X\)-invariant
+subgroup of \(N\). Replacing
+the extension across \(M\)
+by the split one yields
+\[
+ M\rtimes((N/M)\rtimes X)
+       \cong (M\oplus N/M)\rtimes X ,
+\]
+since \(N/M\) acts trivially
+on \(M\). The new stabilizer
+is
+\[
+ ((L\cap M)\oplus(L+M)/M)\rtimes Y .
+\]
+Thus a composition series
+of \(N\) as a finite abelian
+group with \(X\)-action can
+be split successively
+into its simple factors,
+each time preserving the
+index and dominating the
+interval order by order.
+The simple factors are
+elementary abelian, possibly
+for different primes.
+
+If \(HN\triangleleft G\)
+and \(H\cap N\triangleleft G\),
+first divide out \(H\cap N\).
+Then the stabilizer in
+the split replacement is
+\(Y\), and it remains \(Y\)
+at every layer split.
+Here \(Y\triangleleft X\),
+so each of the simple
+\(X\)-modules is completely
+reducible upon restriction
+to \(Y\), by the same
+sum-of-conjugates argument
+as above. Taking primary
+components and their
+trivial and nontrivial
+\(Y\)-isotypic parts now
+gives exactly the earlier
+normal orbit-product
+comparison, with no change
+to the proof of the
+relative cocycle fibers.
+Hence the order-by-order
+inequality holds whenever
+there is an **abelian**
+normal subgroup \(N\)
+with both \(HN\) and
+\(H\cap N\) normal in
+\(G\). Neither elementary
+abelianness nor a
+semisimplicity assumption
+on the original layer
+is required.
+
+Capped GAP enumeration checked
+the comparison order by order in
+six normal orbit-product examples
+at indices 9, 18, 27, 40 and 54.
+They include a nonsemisimple
+action on a two-dimensional
+elementary layer, a cyclic
+order-nine layer, and a
+nonsplit central extension.
+A split-layer example with a
+nonnormal intersection used
+\(S_3\times C_3\times C_9\)
+over the diagonal order-three
+subgroup in the first two
+factors. Replacing the cyclic
+order-nine factor by its split
+order-three layers increased
+the interval size from 13 to
+34 and dominated at every
+relative order.
