@@ -1053,6 +1053,53 @@ persist, with just four additional core points.
 This shows that a single visible edge alone does
 not simplify the separated exterior case.
 
+### A bounded collection of separating half-planes covers one exterior role
+
+Fix ε>0 and consider four-point lines disjoint
+from the core hull with at least two exterior
+points. Associate to each exterior point the
+cyclic interval of hull vertices belonging to
+its visible edges. The support-vertex argument
+above shows that two points on any counted
+line have intersecting intervals.
+
+Greedily choose a hull vertex belonging to more
+than εt of the remaining intervals and remove
+those intervals. There are at most 1/ε choices.
+Every removed point is in one of the two open
+exterior half-planes defined by the edges incident
+to its chosen vertex, since it sees at least one
+of those edges. Thus all removed points are
+covered by a union of at most 2/ε half-planes
+whose interiors each miss the core.
+
+Among the remaining intervals every hull vertex
+has depth at most εt. Any two intersecting cyclic
+intervals have the first vertex of at least one
+of them in the other, in a fixed orientation
+around the hull. Indeed, if the first vertex of
+the first interval lies outside the second, the
+first entrance into the second while traversing
+the first interval must occur at the first
+vertex of the second. Charge each intersecting
+pair to such a first vertex. At most εt pairs are
+charged to each interval, so there are at most
+εt² intersecting pairs. Two points determine a
+line, hence at most εt² counted lines have at
+least two exterior points outside the chosen
+half-planes.
+
+In particular any positive-density family of
+these lines has a positive-density subfamily
+with one exterior point in a fixed half-plane
+strictly separated from the core, after a small
+translation of the boundary for the finite set.
+For lines with all four points exterior, the
+cover captures at least three points on all
+but εt² lines. Those three need not belong to
+the same half-plane. The reduction does not
+cover lines that cross the core hull.
+
 ### Repeated core labels cost only O(b³) four-point lines
 
 For each core vertex A, let X_A be the set of outside
