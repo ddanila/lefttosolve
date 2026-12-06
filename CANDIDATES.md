@@ -14208,3 +14208,8 @@ marked set. Summing the weights and multiplying the
 comparison order by \(|V/L|\) proves the total bound.
 The calculation also permits several such primary layers
 since their fiber counts multiply.
+
+GAP checked \(\mathbb F_{16}\) with \(C_{15}\) action over
+\(D_{14}\times C_{15}\), with the bottom a reflection subgroup
+of \(D_{14}\). The comparison matched 276 overgroups at
+index 1680.
