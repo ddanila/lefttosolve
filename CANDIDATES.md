@@ -8538,15 +8538,20 @@ whenever \(\binom{m}{k}\) has at least \(t\) distinct prime
 factors. For a transitive nonempty complement one prime
 already suffices, and the sum consists just of \(1+|[P,S_C]|\).
 
-For fixed \(k\ge1\) the prime requirement holds for every
-sufficiently large \(m\) with squarefree \(\binom{m}{k}\).
-In fact if
-\[
-  m-k+1>k!\prod_{p\le k}p,
-\]
-each numerator term \(m-k+1,\ldots,m\) contains a prime
-larger than \(k\). Otherwise that term would be composed
-of primes \(p\le k\), each with exponent at most
-\(v_p(k!)+1\) by squarefreeness, contradicting the size
-bound. No prime larger than \(k\) divides two of the
-terms, so there are at least \(k\ge t\) distinct primes.
+For fixed \(k\ge1\) the prime requirement holds whenever
+\(m-k+1>k!\) and \(\binom{m}{k}\) is squarefree.
+Distribute the prime factors of \(k!\), with multiplicity,
+among the \(k\) numerator terms \(m-k+1,\ldots,m\),
+using divisors of each term. This is possible since their
+product is divisible by \(k!\). The divisor removed from
+any one term is at most \(k!\), so all \(k\) terms left
+are greater than one. They multiply to the squarefree
+binomial coefficient and hence are pairwise coprime.
+This supplies at least \(k\ge t\) distinct primes.
+
+In particular the cyclic bound holds for every dominant
+orbit with \(k\le4\). Here each \(S_R\) is solvable and
+the smaller squarefree intervals have the cyclic bound by
+the solvable-action result. The factorial inequality holds
+since the orbit has \(d>72\). This allows arbitrary
+complementary actions of these degrees.
