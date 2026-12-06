@@ -24203,3 +24203,49 @@ is proper and nonzero. This test can apply to
 layers made entirely of square-zero directions,
 and uses a single eligible layer without changing
 the module or losing a bit of precision.
+
+### Pointwise evaluations can replace a large rectangular layer
+
+With the same notation put
+\(L=W_k\cap\operatorname{Hom}(Q,S)\).
+It is sufficient that the following two
+evaluation images have codimension at most \(c\)
+for every nonzero \(v\in Q\) and nonzero
+\(\lambda\in S^*\):
+\[
+   Lv=\{Xv:X\in L\}\le S,\qquad
+   \lambda L=\{\lambda X:X\in L\}\le Q^* .
+\]
+The two bounds can also use different constants.
+Indeed choose the same passing shift as before,
+with \(\operatorname{rank}(D_B|_L)\le q\).
+Evaluating at any nonzero \(v\in\ker B_Q\)
+bounds the rank of \(B_S^2\) on \(Lv\) by \(q\),
+so its full rank is at most \(q+c\).
+Dually a nonzero \(\lambda\) vanishing on
+\(\operatorname{im}B_S\) bounds the full rank of
+\(B_Q^2\) by \(q+c\). This only uses the two
+selected evaluations for each shift. For
+example, to obtain the bound on \(S\) alone
+it suffices that every relevant \(\ker B_Q\)
+contain one nonzero vector with the first
+evaluation property.
+
+At \(c=0\) the two evaluation conditions are
+equivalent. A failure of either gives a pair
+of nonzero \(v,\lambda\) with \(\lambda Xv=0\)
+for all \(X\in L\), by annihilating the
+deficient evaluation image. The condition
+can hold with \(\dim L\) linear in the section
+dimensions: identify \(Q\) and \(S\) with
+\(\mathbb F_{2^d}\) and take all multiplication
+maps \(X_a:v\mapsto av\). For any nonzero \(v\),
+every value in \(S\) is attained. This family
+has dimension \(d\) while the rectangle has
+dimension \(d^2\). Thus a layer containing
+such a space between the two actions suffices
+for the derived-length step even if its
+codimension in the rectangle is unbounded.
+This is a criterion on the layer of a given
+covered action; the linear-algebra example
+illustrates the size of the family it requires.
