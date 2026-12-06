@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, use the reduction of shifted cubic covers to finite translates of the cube-one set. Test whether such a cover forces a subgroup or coset on which cubing is identically 1, and keep independently twisted cubic equations as a separate case.
+- Offline action: For MO 428515, test whether finite translates of the cube-one set force a cube-one coset of a finite-index subgroup. The Prüfer semidirect product rules out requiring the subgroup itself to have exponent three.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

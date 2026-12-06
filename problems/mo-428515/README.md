@@ -1764,3 +1764,43 @@ independently twisted cubic words the outputs need
 not commute with a single translated variable, so
 the same centralizer pruning has not been justified.
 [Makarenko–Khukhro, largely splitting automorphisms](https://www.mathnet.ru/eng/al31).
+
+## Cube-one translates need not contain a large subgroup
+
+A cover by two translates of the cube-one set need not
+give any finite-index subgroup of exponent dividing three.
+Let N be the direct product of two Prüfer 3-groups, written
+additively, and take G = N ⋊ <s> with s of order three
+acting by the integral matrix
+M = [[0,-1],[1,-1]]. This matrix satisfies
+1 + M + M² = 0 and M³ = 1. The group is locally finite:
+any finitely many elements lie in the semidirect product
+of <s> with the subgroup of N killed by 3^n for some n.
+
+Both nonidentity cosets of N consist of cube-one elements;
+the semidirect product cube in either such coset is
+given by the zero norm 1 + M + M². It follows that
+x³ = 1 and (xs)³ = 1 form a cover, and both are necessary
+because N has elements of order greater than three.
+The polynomial (x³s)³ = 1 is global since x³ belongs to N.
+Every finite-index subgroup of G contains N. Indeed its
+normal core gives a finite quotient of G, and the image
+of the divisible abelian group N in any finite group
+is trivial. Thus its cube-one set contains a coset of a
+finite-index subgroup but contains no finite-index
+subgroup. Its proportion of cube-one elements over the
+natural finite subgroups tends to 2/3, so a uniform
+fraction of roots below this value cannot alone bound
+exponent, even when two translates cover.
+
+A finite-index coset contained in the cube-one set would
+still suffice for the original task. If the subgroup
+has index d, replace x by x^(d!) to enter it, then
+multiply on the left by the coset representative and
+cube. The example shows that the distinction between
+a coset and the subgroup itself is necessary here.
+For comparison, Laffey's bound says that a finite 3-group
+with more than 7/9 of its elements cube-one has exponent
+dividing three, a density much stronger than the lower
+bound supplied by a two-translate cover.
+[Largeness and equational probability, Laffey's bound](https://ambp.centre-mersenne.org/item/10.5802/ambp.388.pdf).
