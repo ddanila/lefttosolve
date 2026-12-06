@@ -1528,6 +1528,42 @@ the four supports have sixteen distinct labels.
 This restriction does not assume convex position or
 generic coordinates.
 
+### Recovering a core label from independent witness lines
+
+On a clean four-point line, choose one of the four outside
+points P and one chosen secant AB through P. The other
+three outside points have supports disjoint from the support
+of P. From the coordinates of the core labels other than A,
+recover the four-point line using any two of those three
+points. Intersect that line with the second chosen secant
+of P to recover P. Thus the incidence data recover the
+entire line BP, which must contain A. All constructions
+use rational operations on homogeneous coordinates. By
+distinct coordinate projections of A and B, BP is neither
+horizontal nor vertical. Either coordinate of A therefore
+determines the other rationally over the remaining labels.
+
+If A occurs in clean lines with two distinct chosen
+partners B and D, the two recovered secants through A are
+distinct provided the core has no collinear triple.
+Intersecting them recovers both coordinates of A from
+the other labels alone. More generally the same conclusion
+holds whenever the two observed witness secants are distinct,
+even for a core with collinear triples.
+
+This two-secant recovery occurs for linearly many core
+labels in a dense family. For any one label A, each secant
+through A supports at most two outside points, and each
+such point belongs to at most (t−1)/3 four-point lines.
+Consequently one secant supports only O(t) occurrences of A,
+and all its secants support at most O(bt). Labels with at
+most one secant used in the clean family account for only
+O(bt) occurrences in total. If the family has Ω(t²) lines
+and b²≤Ct, the remaining occurrences total Ω(t²) and hence
+use Ω(b) distinct recoverable labels. These recovery
+formulas may depend on one another, so this alone gives
+no simultaneous elimination bound for all those labels.
+
 ### A matching of witnessing secants retains a constant fraction
 
 After discarding the O(b³) lines with repeated core labels,
