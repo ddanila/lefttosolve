@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, look for a structural characterization of shift words with repeated labels. The minimum-length search excludes both nonabelian groups of order eight at length 16, so any construction there must use at least two copies of each label.
+- Offline action: For MO 428515, investigate whether the nilpotent-depth shift words can be replaced by a single free cancellation word. Test for formal obstructions beyond lower-central quotients and look for a bounded-depth substitute that the quadratic cover itself forces.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

@@ -1574,3 +1574,52 @@ groups of order eight, and found no completion for
 either. Therefore their shift words, if they exist,
 have length at least 32. Failure at the minimum length
 does not exclude repeated labels at larger lengths.
+
+## Shift cancellation modulo every finite nilpotent depth
+
+For every finite group K and every c there is a nonempty
+positive shift word that works in every group nilpotent of
+class at most c. This statement does not require K abelian.
+Let F be the free group on X_b for b in K, and let φ_t
+be the shift evaluation. Inductively construct W with
+φ_t(W) in γ_d(F) for every t, starting at d = 1 with any
+single positive label. Work additively in
+L_d = γ_d(F)/γ_(d+1)(F). Products of the evaluated words
+there add their classes. The automorphism that inverts
+each free generator acts on L_d by (-1)^d, by
+multilinearity of weight-d commutators.
+
+If d is even, concatenate W with the reverse of W.
+Reversal of an evaluated word is the inverse of its
+image under generator inversion. Its class in L_d is
+therefore the negative of the class of W, for each t.
+This raises the depth by one.
+
+If d is odd, first concatenate all words obtained from W
+by right multiplying only the negative labels by u, one
+block for each u in K. Evaluating at t then sums the
+classes of φ_(ut)(W), so the resulting class is independent
+of t. Next concatenate all common right translations of
+this new word, one block for each v in K. Evaluating a
+common translation by v is the same as evaluating at
+v t v^(-1) and then permuting the free generators by
+X_b ↦ X_(bv). The resulting word V consequently has the
+same class for all t, and that class is invariant under
+all right translations of the free-generator indices.
+
+Exchange P_b and M_b in a copy of V. Evaluating the
+exchanged word at t is the same as evaluating V at
+t^(-1) and sending X_b to X_(bt)^(-1). The common
+class was right-translation invariant, and generator
+inversion negates it in odd degree d. Thus V followed
+by its exchanged copy has class zero for every shift
+and raises the depth by one. Every operation constructs
+a nonempty positive word. Iteration through d = c proves
+the bounded-class claim.
+
+This supplies a word for every fixed nilpotent depth,
+including for the two nonabelian groups of order eight.
+It does not produce a single word that lies in every
+lower central term at once. The repeated-label free
+cancellation question is therefore stronger than finding
+such a word in each nilpotent quotient separately.
