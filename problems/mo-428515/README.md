@@ -10489,7 +10489,7 @@ d-th derived subgroup is at least 2(2^d−1), equal to
 in this BCH subgroup. Hence dl(P)≤12 for arbitrary
 mixed additive orders under the near-full quartic hypothesis.
 
-### The equivariant argument reaches fourth powers of squares
+### The equivariant argument reaches sixteenth powers
 
 For the bracket-preserving finite BCH case with density above
 7/8, the earlier argument shows that 16A^θ=0. One can use
