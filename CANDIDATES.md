@@ -1819,7 +1819,12 @@ The next checked interval raises the formal cofactor cutoff to
 268,304,941 and the full-input cutoff to 1,680,393,845,483.
 Generate the interval with
 `screen_6263_prime_pairs.py 10211 268304941 --lean-interval 266244743`.
-[Latest checked interval](problems/a284760/Factor6263PairCertificates268304941.lean)
+[Checked interval](problems/a284760/Factor6263PairCertificates268304941.lean)
+The next interval combines 67 verified modular sums and raises the
+formal cofactor cutoff to 307,404,869. The full-input cutoff is
+1,925,276,694,547. Generate the interval with
+`screen_6263_prime_pairs.py 10211 307404869 --lean-interval 268304941`.
+[Latest checked interval](problems/a284760/Factor6263PairCertificates307404869.lean)
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
