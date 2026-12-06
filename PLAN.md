@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether exact cubic actions force a bounded-depth square series, or stronger estimates on its early terms. A derived-length bound already forces bounded class at the corresponding stage of the square series.
+- Offline action: For MO 428515, test restricted off-diagonal extensions against the cubic block equation. An unrestricted Hom block forces one diagonal action to be trivial and the full acting group to be metabelian.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

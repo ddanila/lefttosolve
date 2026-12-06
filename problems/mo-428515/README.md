@@ -21808,3 +21808,49 @@ and bounded derived length are equivalent as uniform
 properties of finite exponent-four families. A bound
 on the first square ideal under the exact cubic
 hypothesis would still need a separate argument.
+
+### A full off-diagonal block cannot build cubic groups of higher derived length
+
+Let \(G\) act on two nonzero finite-dimensional modules
+\(U,W\) in characteristic two. Form the block group with
+diagonal entries given by these actions and with every
+off-diagonal map \(f:W\to U\) allowed over each diagonal
+pair. Suppose every matrix of that block group has cubic
+displacement. Then one of the two diagonal actions is
+trivial, both have exponent at most two, and the block
+group is metabelian.
+
+For one fixed diagonal pair put \(X=g_U-I\) and
+\(Y=g_W-I\). Cubing the block displacement gives the
+condition
+\[
+  X^2 f+X fY+fY^2=0
+  \quad\text{for every }f:W\to U.
+\]
+Both \(X\) and \(Y\) are nilpotent. Evaluate on a
+nonzero vector in \(\ker Y\). The image of this vector
+under \(f\) can be arbitrary, so \(X^2=0\).
+Next use a rank-one map \(f=v\otimes\ell\) with
+nonzero \(v\in\ker X\) and arbitrary \(\ell\).
+This gives \(\ell Y^2=0\) for every \(\ell\), hence
+\(Y^2=0\). The remaining condition \(XfY=0\)
+for all \(f\) forces \(X=0\) or \(Y=0\).
+Indeed if both were nonzero, a nonzero vector in
+\(\operatorname{im}Y\) could be sent by \(f\) outside
+\(\ker X\).
+
+The two action kernels therefore cover \(G\).
+A group is not the union of two proper subgroups:
+the product of an element exclusive to each would
+belong to neither. Thus one action is trivial.
+On the other action every element squares to the
+identity, so the diagonal image is abelian.
+The off-diagonal kernel is additive abelian, giving
+derived length at most two.
+
+This rules out obtaining unbounded derived length
+by iterating unrestricted affine extensions of the
+exact cubic actions. A construction using a
+proper invariant subspace of the off-diagonal maps
+would need to satisfy the displayed quadratic
+operator equation only on that subspace.
