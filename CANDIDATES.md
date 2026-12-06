@@ -14213,3 +14213,39 @@ GAP checked \(\mathbb F_{16}\) with \(C_{15}\) action over
 \(D_{14}\times C_{15}\), with the bottom a reflection subgroup
 of \(D_{14}\). The comparison matched 276 overgroups at
 index 1680.
+
+### A shared unmarked prime can have nonprincipal relative cocycles
+
+For an arbitrary interval \(Y\le J\) and an elementary
+\(r\)-module \(A\), put \(P=\mathbb F_r[J/Y]\) and
+\(U=\ker(P\to\mathbb F_r)\), the permutation augmentation
+submodule. The relative cocycle group is naturally
+\(\operatorname{Hom}_{\mathbb F_r J}(U,A)\). Indeed,
+the universal relative cocycle is \(j\mapsto e_{jY}-e_Y\).
+Conversely, the vectors \(e_{jY}-e_Y\) for the nonbase
+cosets form a basis, and prescribing their images by
+a relative cocycle gives a well-defined linear map which
+is equivariant by the cocycle identity.
+
+This identifies an obstruction to removing the global
+character hypothesis from the fixed-space estimate.
+Take \(J=A_5\), \(Y=A_4\) the point stabilizer, and
+\(r=5\). In the five-point permutation module let
+\(C\) be the constant line inside \(U\), and set \(A=U/C\).
+The \(Y\)-fixed space of \(U\) is precisely \(C\):
+a fixed vector is constant on the other four points,
+and the augmentation condition makes its base coordinate
+equal to that value. Since \(5\nmid |Y|\), invariants are
+exact under this quotient, so \(A^Y=0\). Nevertheless
+the quotient map \(U\to A\) is nonzero and gives
+a nonzero relative cocycle. Its multiples give at least
+five complements. There is no 5-character on \(A_5\),
+which is perfect.
+
+GAP verified that the split group \(A\rtimes A_5\) over
+the point stabilizer has exactly five full-projection
+complements and eight overgroups in total, at index 625.
+This disproves the extension of the fiber bound
+\(\lvert A^Y\rvert\) to shared unmarked primes. The group
+of order 625 given by the four-dimensional elementary
+abelian group has ample room for the eight overgroups.
