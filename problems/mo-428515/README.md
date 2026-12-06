@@ -24923,3 +24923,53 @@ a previously too-deep pair qualify by moving the two maps to
 different depths. The useful search here is for old block
 coefficients that already have a small sum and can be isolated
 at compatible weights.
+
+For a split into exactly two blocks, a single diagonal lattice
+change can make at most one of two opposite directions newly
+isolated. In fact, if the relative weight is positive, the
+depth of one of the proposed blocks increases, the opposite
+depth decreases, and both diagonal depths stay put. Any block
+which was tied with or earlier than the deepened proposed block
+is therefore still earlier. A zero relative weight changes
+neither direction. This applies to isolation of the whole
+leading coefficient of each chosen lift. It leaves open
+cancellation of competing blocks by taking group products.
+
+### Mixed opposite directions can yield a diagonal pair directly
+
+Use a section decomposed into blocks, and identify two of them
+with a common space \(U\). Suppose a coefficient at depth \(i\)
+has off-diagonal entries \(A,B\) on this pair and no other
+off-diagonal entries. Suppose another at depth \(j\) has entries
+\(C,D\) there. Allow each coefficient a scalar multiple of the
+identity on the whole section. Removing these scalar parts
+does not affect the bracket, which on the chosen pair is
+\[
+  \operatorname{diag}(AD+CB,\ BC+DA)
+\]
+and is zero elsewhere. If the two diagonal blocks differ from
+the two identities by maps of total rank at most \(c\), this
+gives a diagonal-pair direction with error rank at most \(c\)
+at depth \(i+j\). It is annihilated by \(D_B\) whenever
+\(i+j<P-q\).
+
+For example, identify each of the two blocks with a finite
+extension \(K\) of \(\mathbb F_2\), and take the four maps
+to be multiplication by elements of \(K\). The two diagonal
+blocks are then multiplication by the same element
+\(AD+BC\). If the two pairs are independent over \(K\) and the
+first available space of coefficient pairs is closed under
+multiplication by elements of \(K\), rescale the first pair
+by \((AD+BC)^{-1}\). The bracket gives the exact identity
+pair. This uses closure of the available off-diagonal
+coefficients modulo the permitted scalar parts. It does not
+require any nonzero binary rank-one map, or either of the
+chosen coefficients to be supported on a single arrow.
+
+A connected graph of such exact pair directions gives every
+even sum of block projections in the kernel of the same
+\(D_B\). If it has an even number of vertices, this yields
+\(B^2=0\) on the section even when the directions producing
+each edge are mixed. For an odd number of vertices, the
+additional single-block correction remains necessary for
+this argument.
