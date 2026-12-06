@@ -13977,19 +13977,69 @@ character is the number \(s_r(d)\) of all subspaces of
 \(V\). Over a \(J\) detecting it, the only intersections
 are \(0,V\), with respectively \(r^d,1\) relative
 complements by averaging. This gives an inclusion-monotone
-weight whenever \(s_r\(d\)\le 1+r^d\). Use the weighted
+weight whenever \(s_r(d)\le 1+r^d\). Use the weighted
 squarefree comparison retaining the \(p\)-character and
 let its comparison group act on a copy of \(V\) via that
 character. Over each subgroup it realizes the corresponding
 weight exactly. This is a total-count comparison, since
 detection can remove intermediate layer dimensions.
 
-The inequality holds for \(d=2\), where \(s_r\(2\)=r+3\),
-and for \(d=3\) and \(r\ge3\), where \(s_r\(3\)=2r^2+2r+4\).
-It fails already at \(d=3,r=2\), where 16 exceeds 9,
-so monotonicity requires a different comparison there.
+The inequality holds for \(d=2\), where \(s_r(2)=r+3\),
+and for \(d=3\) and \(r\ge3\), where \(s_r(3)=2r^2+2r+4\).
+At \(d=3,r=2\), the inactive fiber has 16 and the active
+fiber has 9. A central layer realizes the larger fiber uniformly.
+The same central comparison handles any dimension for which the
+inactive fiber is larger.
 GAP checked the irreducible \(C_3\) action on \(C_2^2\)
 with quotient \(S_5\times C_3\) and bottom projecting to the
 point stabilizer \(S_4\). The comparison matched 20 at index
 60 with \(L=0\), and the central comparison bounded 6 by 8
 at index 30 with a line for \(L\).
+
+### Arbitrary prime-order actions on a coprime layer
+
+The total-count comparison extends to any elementary abelian
+layer \(V\) with action image \(C_p\) and squarefree quotient
+index coprime to \(r=\operatorname{char}V\). Continue to write
+\(L\) for the bottom intersection. If \(Y\) surjects onto the
+action image, every \(J\ge Y\) has the same action as \(Y\).
+For any attainable intersection \(D\), the relative cocycles
+are principal by averaging on the cosets of \(Y\) in \(J\).
+Their parameter must be fixed by \(Y\), hence by \(J\), so
+each relative cocycle is zero. The central layer of dimension
+\(\dim V-\dim L\) dominates.
+
+Otherwise \(Y\) acts trivially. A quotient subgroup \(J\)
+has either trivial or full action, so there are just two
+total fiber counts \(a\) and \(b\). The inactive count \(a\)
+is the number of subspaces of \(V/L\). For the active count,
+let \(M\) be the span of the \(C_p\)-orbit of \(L\). The
+\(J\)-invariant intersections \(D\ge L\) are exactly the
+\(C_p\)-invariant subspaces containing \(M\). For each, the
+number of relative principal cocycles is
+\(\lvert V/D\rvert/\lvert(V/D)^{C_p}\rvert\), independent of
+the choice of active \(J\). If \(a\ge b\), compare with a
+central vector space of dimension \(\dim V-\dim L\).
+
+If \(a<b\), the weight taking the values \(a,b\) is
+inclusion-monotone in the marked prime \(p\). Use the
+squarefree comparison retaining that character. For its
+layer, take the \(C_p\)-module \(V/M\) and add a trivial
+space of dimension \(\dim M-\dim L\). The inactive fiber
+has size \(a\), since the comparison layer has dimension
+\(\dim V-\dim L\). In the active fiber, the intersections
+containing the added space alone realize the original
+\(b\): they are exactly the subspaces descended from
+\(D\ge M\), and the quotient by each such intersection is
+the original module \(V/D\). Thus the comparison dominates
+for both values of the weight. The same proof allows
+several coprime primary layers with prime-order images,
+since their upper weights multiply and each required
+character can be retained in the squarefree comparison.
+
+GAP verified the decreasing-weight branch for an irreducible
+\(C_7\) action on \(C_2^3\), over the quotient
+\(S_5\times C_7\) with a point stabilizer \(S_4\) at the
+bottom. The central model bounded 50 by 64 at index 280,
+and 12 by 20 at index 140 when the bottom meets the layer in
+a line.
