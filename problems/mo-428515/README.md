@@ -23241,3 +23241,35 @@ quadratic constraints give a row space of rank
 the internal wedges raises the rank to 91.
 The exponent-four constraints alone therefore
 give an independent upper bound of two.
+
+The two bounds leave different spaces. Close the
+rank-39 centralizer relations for the fourteen basis
+elements under conjugation by the original three
+generators. This raises their rank to 40 in the
+wedge coinvariants. Combine them with the quadratic
+rows in the space that also includes the basis
+values of \(q\). In the combined quotient the
+internal wedge image has dimension one. In any
+cubic affine lift the image of the internal
+commutator pairing is therefore trivial or a
+one-dimensional \(\mathbb F_2\)-space. In the
+latter case it is fixed by all of \(E_0\), since
+the internal pairing is equivariant and its
+domain is preserved by conjugation.
+
+The quadratic test can also use both \(A\) and
+the full \(K_0\). The latter is elementary abelian
+and lies in \(E_0^2\), so the same lift square and
+polarization maps apply there. The two maps agree
+on \(K_c=A\cap K_0\). Choose a basis of \(K_c\),
+extend it to a basis of \(K_0\), and add \(s\)
+as the final coordinate. Keep all exterior
+coordinates within \(K_0\) and the coordinates
+between \(s\) and \(K_c\). These suffice for both
+polarizations. The action of \(E_0\) preserves
+the common space and each of the two domains.
+For projected elements squaring to the identity,
+impose the quadratic vanishing conditions on
+the full coset of squares in \(K_0\). For those
+squaring to \(z\), intersect the coset with \(A\)
+as before.
