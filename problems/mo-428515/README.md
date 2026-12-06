@@ -314,3 +314,53 @@ coset action of the full product. Thus H/K has exponent dividing d!,
 and the relative hypotheses above suffice. In a general subdirect
 product the quotient can have unbounded exponent and the independent
 coordinate subgroups can even be trivial, as in an infinite diagonal.
+
+## Normal factors with permuted coordinates
+
+The lifting argument applies to a normal factor B = H/N that is a
+full or restricted direct product of groups G_j, where each G_j
+is maximally almost periodic or has bounded exponent, and ambient
+conjugation permutes the embedded coordinate subgroups. The conjugation
+action may have infinite orbits. In the full product assume the action
+is given coordinatewise by the resulting isomorphisms and permutations.
+For the restricted product this follows from the fact that its
+coordinate subgroups generate it.
+
+Partition the coordinates into orbits under the ambient conjugation
+action. For an orbit O, take its full or restricted subproduct B_O,
+according to the type of B. The B_O are invariant under conjugation.
+Within O all the coordinate groups are isomorphic. Thus B_O either
+has bounded exponent, with the exponent of any of its coordinate
+groups, or is maximally almost periodic, since a coordinate projection
+followed by a unitary representation can separate any nonidentity
+tuple from the identity. Exponents may vary across the orbits.
+
+Restrict the original cover to H and project to B as in the
+normal-series argument. Each normalized equation splits into equations
+on the B_O. An arbitrary tuple of values on finitely many orbits can
+be realized in B by taking 1 on every other orbit. This also holds
+for a restricted product, since each chosen orbit value itself has
+finite support. Apply the two Hall matchings with orbits as the
+coordinates. They give a nonempty family J of equations which are
+identities off a finite set of orbits C and which cover the finite
+subproduct on C. For each orbit in C, its projected cover yields a
+relative positive polynomial by the maximally almost periodic
+argument or by taking an exponent power. In the first case the
+polynomial uses conjugators from the ambient group and constants
+from B_O. Embed those constants into B and lift to H. Normalize the
+lifted polynomial by its value at 1. Its value on the selected orbit
+is still 1, and it preserves all other orbit coordinates already
+equal to 1, since conjugation preserves the orbits and the normalized
+constant is 1. Apply these polynomials after x ↦ P_i(x)b_i^(-1) for any equation i
+in J. The resulting positive polynomial takes H
+into N.
+
+Consequently, a finite normal series may include factors of this
+form. In particular, for either the full-base or restricted-base
+wreath product with a maximally almost periodic or bounded-exponent
+base group and an acting group admitting such a finite normal series,
+the corresponding lifted series in the wreath product works whenever
+its factors have the required ambient action. For an acting group
+that is itself maximally almost periodic or of bounded exponent,
+the base and acting-group quotient alone give the two required
+factors.

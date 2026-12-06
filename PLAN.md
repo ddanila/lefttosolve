@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the independent-coordinate argument extends to finite block permutations in a wreath product. Audit whether the coefficient action has finite blocks and whether the induced block equations still yield a relative positive identity.
+- Offline action: For MO 428515, examine which extensions of the orbit argument survive when the base is an intermediate subgroup between the restricted and full direct products. Check whether a bounded-exponent quotient by the finite-support subgroup suffices.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
