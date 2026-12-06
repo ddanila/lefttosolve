@@ -22021,3 +22021,66 @@ subgroups have orders \(512,2,1\).
 This checks the full extension for these fixed
 diagonal modules, leaving other modules and nonsplit
 extensions open.
+
+### A universal bimodule tests all split cubic extensions of a fixed group
+
+Let \(R\) be the universal cubic group-algebra quotient
+for a finite exponent-four group \(G\). Put
+\(C=R\otimes R^{\mathrm{op}}\). With \(x_g=g-1\) in
+\(R\), write
+\[
+  q_g=x_g^2\otimes1+x_g\otimes x_g+1\otimes x_g^2.
+\]
+Let \(Q=C/\sum_g C q_g\), a cyclic left \(C\)-module
+or equivalently an \(R\)-bimodule, with generator \(q\)
+the class of \(1\). Take
+\(T=\operatorname{span}_{\mathbb F_2}\{gqg^{-1}:g\in G\}\).
+The diagonal conjugation by \(h\) permutes the
+relations \(q_g\), so every \(q_g\) kills all of \(T\).
+
+For every allowed map \(f:W\to U\) of cubic modules,
+there is a bimodule map from \(Q\) to
+\(\operatorname{Hom}(W,U)\) carrying \(q\) to \(f\).
+Left and right multiplication on Hom are given by
+the target and source actions, and the block equations
+are precisely \(q_g f=0\). Restricting the map to \(T\)
+gives the conjugation span of \(f\).
+Conversely, \(Q\) and \(R\) can be used as diagonal
+modules with their left \(R\)-actions. Each \(t\in T\)
+gives the off-diagonal map \(w\mapsto tw\), which is
+injective as a map from \(T\) into Hom by evaluation
+at \(w=1\). All block equations hold by construction.
+
+If \(G\) has a faithful cubic module, the left action
+on \(R\) is faithful. In that case the split group
+\(T\rtimes G\) is a faithful cubic group. For every other
+allowed translation module, each vector generates a
+conjugation module that is a quotient of \(T\). The
+successive module commutator spaces are sums of the
+corresponding spaces from these cyclic conjugation
+modules. Therefore one universal test decides whether
+*any* split cubic block extension of the fixed group
+can increase derived length. If \(G\) has derived
+length \(d\), take
+\(T_0=T\), \(T_{i+1}=[T_i,G^{(i)}]\).
+The increase is possible exactly when \(T_d\ne0\).
+The universal calculation can be larger than tests
+on two fixed modules, but it does not require guessing
+which modules to use.
+
+For the order-8192 group, let \(V\) be the reduced
+13-dimensional module and \(F\) the original
+30-dimensional block module. Using the same
+quadratic sampling method as before gives the
+following translation module dimensions and
+successive commutator dimensions:
+
+| Target module | Source module | Dimensions |
+| --- | --- | --- |
+| \(V\) | \(V^*\) | \(27,16,1,0\) |
+| \(V\) | \(F\) | \(53,33,3,0\) |
+| \(F\) | \(F\) | \(171,102,3,0\) |
+
+All three particular extensions therefore stay
+at derived length three. The universal bimodule
+test remains to be run for this group.
