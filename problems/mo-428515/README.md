@@ -1196,3 +1196,36 @@ the section exponent bounds grows along the family of
 orbit subgroups. The cover-derived polynomial Q from the
 earlier argument avoids dependence on the section exponents
 but still requires uniform control on the derived depth.
+
+## Dihedral obstruction to a uniform centralizer or class bound
+
+Put G_n = <r,s> with r of order 2^n, s of order 2, and
+srs = r^(-1), for n ≥ 2. The two fixed quadratic equations
+x² = 1 and (xs)² = 1 give an essential cover in every G_n.
+All reflections satisfy the first and all rotations satisfy
+the second. The rotation r and reflection rs witness that
+neither single equation covers. The normalized conjugators
+generate the fixed order-two group <s>.
+
+The centralizer of s consists of two rotations and two
+reflections, so its index is 2^(n-1). Moreover, take the
+input rs. Its conjugate by s is r^(-1)s, and the product
+of those two reflections is r². The orbit subgroup is
+dihedral with rotation subgroup <r²> and nilpotency class
+n-1. The normal closure of s in G_n is likewise
+<r²,s>, since conjugation by r gives r^(-2)s and the
+quotient by <r²,s> has order two. Thus the fixed cover
+does not bound the coefficient centralizer index, the
+exponents or nilpotency classes of orbit subgroups, or
+the exponent or nilpotency class of the coefficient's
+normal closure. In particular these bounds cannot be
+extracted just from the number and degrees of essential
+covering equations and the abstract marked coefficient group.
+
+Nevertheless every member satisfies the same positive
+identity (x²s)² = 1, since x² always belongs to the
+rotation subgroup. All orbit subgroups have derived
+length at most two, consistent with the earlier uniform
+orbit result. This family leaves open whether the cover
+bounds derived length or yields a uniform polynomial by
+some other means.

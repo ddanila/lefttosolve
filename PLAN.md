@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether an essential positive cover on finite p-groups imposes an upper bound on the index of the common coefficient centralizer, or supplies another uniform substitute for that bound.
+- Offline action: For MO 428515, test whether an essential cover of fixed degree can coexist with arbitrarily large orbit derived length. The dihedral family rules out centralizer index, exponent, and nilpotency class as uniform bounds.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
