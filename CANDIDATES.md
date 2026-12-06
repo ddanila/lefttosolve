@@ -989,6 +989,12 @@ depends only on η, which suffices for H1 → H2.
 This route only needs finite sorting, affine
 inequalities and elementary crossing counts.
 
+An exact-rational check used 36 seeded arrangements
+of 24, 36 and 60 lines and k∈{3,5,8,12}.
+It verified the boundary order and the conflict
+bound of 4k plus the number of discarded lines
+in all 42,575 regions across 144 sweeps.
+
 ### An elementary cutting certificate for formalizing the chart reduction
 
 The chart proof only needs the number of cutting
