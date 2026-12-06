@@ -1555,9 +1555,11 @@ The numerical checks found nonzero square residues for all candidate
 pairs. Lean verified the first 13 new pairs, raising the certified
 product floor to 154,862,549. Any odd composite quartic zero divisible
 by 6263 below 969,904,144,387 must therefore have a prime cofactor.
+A further 12 verified pairs raise the certified product floor to
+163,861,043 and the full-input cutoff to 1,026,261,712,309.
 The rest of the wider interval is still being checked.
 [Wider pair screen](problems/a284760/Factor6263PairScreen206179581.lean)
-· [Checked interval](problems/a284760/Factor6263PairCertificates154862549.lean)
+· [Checked intervals](problems/a284760/Factor6263PairCertificates163861043.lean)
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
