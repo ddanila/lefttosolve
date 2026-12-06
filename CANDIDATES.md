@@ -1002,6 +1002,12 @@ exponent classes. Of 208 square survivors, 199 were compatible with
 removed 56 rows before cube checks. No remaining row passed. The direct
 recurrence at 237509 agreed on two square survivors and no cube survivors.
 
+The 240,001–245,000 extension tested 412 primes and 49,956,097
+exponent classes. Of 189 square survivors, 182 were compatible with
+6263 and 140 passed the middle-index filters. The verified gcd restriction
+removed 43 rows before cube checks. No remaining row passed. The direct
+recurrence at 242509 agreed that both survivor counts were zero.
+
 [ChirpScreen.lean](problems/a284760/ChirpScreen.lean) verifies the
 generic identity that recovers each weighted exponent sum from one
 coefficient of a polynomial product and a unit factor.
@@ -1012,10 +1018,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 240007. With the cofactor scan through 2·10¹², the numerical
+screen is 245023. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-240007² = 57,603,360,049. The numerical bound for multiples of 6263 is
-6263·240007² = 360,769,843,986,887.
+245023² = 60,036,270,529. The numerical bound for multiples of 6263 is
+6263·245023² = 376,007,162,323,127.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -1542,9 +1548,12 @@ window theorem.
 The general partner theorem writes each partner as its first
 representative above the prime floor plus a multiple of 6262.
 At floor 9403 and product cutoff 206,179,581 only two translates can
-occur. The numerical screen found 117 pairs in that window and
-nonzero square residues for all of them. The 85 certificates beyond
-the previous window are being checked.
+occur. Lean verified coverage of both slots for all 2,478 odd
+smaller-factor values, leaving at most 117 pairs. Reproduce the
+divisor rows with `screen_6263_prime_pairs.py 9403 206179581 --slot-witnesses 2`.
+The numerical checks found nonzero square residues for all candidate
+pairs. The 85 certificates beyond the previous window are being checked.
+[Wider pair screen](problems/a284760/Factor6263PairScreen206179581.lean)
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
