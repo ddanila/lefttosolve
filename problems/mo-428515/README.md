@@ -24105,3 +24105,51 @@ work on this section by the module change,
 one needs eligible old off-diagonal directions
 whose induced diagonal coefficients come
 close to its identity.
+
+### The new direction can be the identity on the common fixed space
+
+The map from eligible off-diagonal directions to
+the new diagonal coefficients can be nonzero even
+for a two-shift cover. Work modulo \(2^P\) with
+\(2\le k<P-2\). Put \(u=1+2^k\), \(b=2^{k-1}\),
+\(D=\operatorname{diag}(u,u^{-1})\), and
+\(C=\operatorname{diag}(b,-u^{-2}b)\).
+On a sum of two two-dimensional blocks take
+\[
+  U=\begin{pmatrix}D&C\\0&D\end{pmatrix},\qquad
+  J=\operatorname{diag}(J_0,J_0),\qquad
+  J_0=\begin{pmatrix}0&-1\\1&0\end{pmatrix}.
+\]
+Conjugation by \(J_0\) swaps diagonal entries,
+giving \(J U J^{-1}=U^{-1}\), since
+\(J_0 C J_0^{-1}=-D^{-1}CD^{-1}\). Also
+\(J^2=-I\). Each element has the form \(U^aJ^j\),
+and the shifts \(I,J\) make \(j\) odd. The resulting
+square is \(-I\), so the cubic norm is zero.
+
+Since \(U\equiv I\bmod4\) on the diagonal blocks,
+an element of \(K_k\) has \(j=0\bmod4\).
+The old depth-\((k-1)\) coefficient of \(U\)
+has just the upper-right block \(I_2\), so
+\(K_k\) consists of the even powers of \(U\).
+The old depth-\(k\) coefficient of \(U^2\)
+again has just that upper-right block
+because \(D^2\equiv I\bmod 2^{k+1}\) and
+\(2DC\equiv 2^k I_2\bmod 2^{k+1}\).
+It spans \(W_k\), whose common kernel \(F_k\)
+is the first block.
+
+Under the change at \(F_k\), the upper-right
+block becomes \(2C\), so \(U'\) lies at depth \(k\).
+The leading coefficient of \(U'\) on the new
+quotient representing \(F_k\) is the identity:
+\((D-I)/2^k\equiv I_2\bmod2\). The old
+depth-\((k-1)\) coefficient therefore contributes
+a new identity direction exactly through the
+map above. Choosing \(P\ge k+3\) leaves more
+than two cyclic residues even after the
+precision loss. The example verifies that the
+off-diagonal contribution can meet the rank
+criterion, while the earlier example with
+passive blocks shows that a cover alone need
+not supply such a contribution.
