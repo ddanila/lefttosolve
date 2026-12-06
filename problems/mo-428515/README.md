@@ -8905,3 +8905,47 @@ powerful section where the coefficients only
 normalize that section, the induced twists can
 be outer. The class-two collection formula above
 then need not hold on the section.
+
+### Positive quartics that are inner modulo a central or deep subgroup
+
+Let P be a finite powerful 2-group and
+W(x)=φ₁(x)φ₂(x)φ₃(x)φ₄(x) for automorphisms of P.
+Suppose there is a central subgroup Z preserved by
+these automorphisms, with each φ_i inducing an inner
+automorphism on P/Z. A fibre of density greater than
+7/8 is the whole group. The resulting P has class
+at most three and P/Z has exponent dividing eight.
+
+Indeed the induced fibre in P/Z has at least the
+original density. Apply the positive inner theorem
+there to obtain P⁸≤Z. The powerful commutator
+bounds then give γ₃(P)≤P¹⁶≤Z, so γ₄(P)=1.
+Use the nilpotent section density argument above
+with class three. It applies to the product of the
+four automorphisms into P itself and makes the
+original fibre full. Since W(1)=1, its target was one.
+This includes outer central automorphisms and does
+not bound the exponent of the center.
+
+There is also an extension of the sharp 3/4 gap
+when each φ_i is inner modulo P⁸. Work first
+in Q=P/P¹⁶. It has class at most two and Q⁸ is
+central of exponent at most two. The induced
+automorphism φ_i on Q differs from conjugation by
+a lift c_i by a homomorphism η_i:Q→Q⁸. In fact
+η_i(x)=φ_i(x)(c_i x c_i⁻¹)⁻¹, and multiplying
+two inputs verifies multiplicativity by centrality.
+With c the product of the c_i and η the product
+of the η_i, the word on Q is x⁴[c,x]η(x).
+The same difference computation as in the
+inner case makes any fibre above 3/4 full and
+forces every [h,x]^6=1. Hence commutators have
+order at most two, and x⁴=[c,x]⁻¹η(x)⁻¹ has
+order at most two too. Thus Q has exponent
+dividing eight, so P⁸=P¹⁶=(P⁸)² forces P⁸=1.
+The original φ_i are consequently inner on P,
+and the sharp inner result completes the proof.
+
+These arguments allow two forms of outer action.
+An arbitrary action on the first few power layers
+can still escape both hypotheses.
