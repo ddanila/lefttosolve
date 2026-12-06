@@ -15276,3 +15276,79 @@ Under this size condition the iterated norm
 descent on commutator layers consequently starts
 one step deeper, giving
 $(xj)^{4^t}\in\gamma_{td+2}(P)$ for each $t\ge1$.
+
+### Cyclic coinvariants of order four confine the exceptional norm
+
+Keep the abelian normal subgroup $A$ and abelian
+quotient $B$ of the twisted-conjugacy argument.
+Suppose $C=B/(1-\theta)B$ is cyclic of order four
+and the quartic passing fraction exceeds $3/4$.
+Every coinvariant class contains a passing
+element, because a wholly failing class would
+cost $1/4$. The norm can be nonzero in at most
+one class, since each nonzero class costs at
+least $1/8$.
+
+Choose $u\in P$ mapping to a generator of $C$
+and let $N_k$ be the norm on $A$ of $u^k j$.
+Every fibre in the same class as $Au^k j$
+is conjugate to it, and vanishing of the norm
+is invariant under that conjugation. Write
+$J=\theta|_A$ and $N_k=\sum_{i=0}^3 S_i^k J^i$,
+where $S_i=\prod_{h=0}^{i-1}R_{\theta^h(u)}$.
+This uses the commutativity of the $P$-actions
+on $A$, which follows from $P/A$ abelian.
+If there is an exceptional class, take any
+$k$ in it. The next three norms vanish, so
+the third forward difference at $k$ equals
+$-N_k$. Its terms are
+$(S_i-1)^3 S_i^k J^i$, whose images are in
+$[A,{}_3P]$. Each fibre has a passing element,
+so its fourth powers lie in the image of its
+norm. We conclude that every fourth power
+in $Pj$ belongs to $[A,{}_3P]$. For $A=P'$
+this gives $\gamma_5(P)$ without a powerfulness
+assumption.
+
+There is an additional exponent bound when
+$R_x-1\in4\operatorname{End}(A)$ for every
+$x\in P$. This condition holds, for example,
+if $P$ is powerful and $A=P'$ is homocyclic,
+by powerful embedding. The commuting $S_i$
+give a linear recurrence on the norms, with
+characteristic polynomial $\prod_{i=0}^3(X-S_i)$:
+each term $S_i^k J^i$ satisfies the recurrence
+with its coefficients acting on the left.
+Apply the recurrence with indices $k-2$ through
+$k+2$. Only the central norm $N_k$ can be
+nonzero, so $e_2(S_0,S_1,S_2,S_3)N_k=0$.
+Here $e_2=6I+4E=2(3I+2E)$ for an endomorphism
+$E$. The factor $3I+2E$ is invertible on a
+finite abelian 2-group, by the finite geometric
+series after dividing by three. Thus the
+exceptional norm is killed by two, and every
+element of $Pj$ has eighth power one.
+
+Under the same divisibility condition the
+third difference also puts the norm image in
+$64A$. In particular the fourth-power law is
+full if the exponent of $A$ divides $64$.
+
+The quartic law is also full at this density
+if the action on $A$ factors through $C$.
+Indeed $R_u^4=I$. Put $D=R_u-I=4V$ and expand
+
+$$
+0=(I+D)^4-I=4D(I+6V+16V^2+16V^3).
+$$
+
+The last factor is invertible on a finite
+abelian 2-group, so $4D=0$. Each $S_i$
+is now a power of $R_u$, hence $S_i-I$ is
+a multiple of $D$ in the endomorphism ring.
+Since $D^2=4DV=0$, the third difference
+vanishes, proving the full law. The
+factorization through $C$ holds whenever
+$J$ centralizes the action image of $P$ on
+$A$, including when $\theta$ acts trivially
+on $P/A$.

@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, analyze the shifted norm on cyclic coinvariants of order four. A passing density above three quarters leaves at most one class with a nonzero norm. Test whether the powerful action identities exclude that single-class support.
+- Offline action: For MO 428515, test whether a nonzero norm supported on one cyclic coinvariant class of order four can occur when the shift permutes the action image. The recurrence confines it to the elements killed by two in 64 times the abelian layer. Search finite congruence models with nontrivial shift on the quotient and compare those constraints with the exact norm identities.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
