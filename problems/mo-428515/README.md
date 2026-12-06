@@ -24801,3 +24801,40 @@ how many edges a path across the network uses.
 This criterion still requires a basis with enough individual
 matrix-unit directions on the residual section. Irreducibility by
 itself does not supply these directions at the required depths.
+
+### A dense pair removes the block-size loss
+
+Suppose an invariant section splits as \(\bigoplus_u V_u\). An
+off-diagonal direction now acts by a single block map. If two
+vertices \(u,v\) are linked by opposite isomorphisms which are
+mutual inverses and whose depths sum to less than \(P-q\), their
+commutator is \(P_u+P_v\), where \(P_u\) projects onto \(V_u\).
+If the graph of these links is connected, the blocks have a common
+dimension \(d\), and the previous diagonal-pair argument applies to
+their projections. With an even number of blocks it gives
+\(D_B(I)=0\). With an odd number it gives \(D_B(I+P_u)=0\) for any
+chosen block \(u\). This last estimate alone has rank loss \(d\).
+
+Suppose one link \(u,v\) has all maps \(V_v\to V_u\) at its
+forward depth and all maps \(V_u\to V_v\) at its reverse depth,
+still with depth sum less than \(P-q\). Identify these two blocks
+by the link isomorphisms. For arbitrary endomorphisms \(X,Y\) of
+the common block, the two directions have commutator supported
+on \(u,v\) with diagonal blocks \((XY,YX)\). Taking the reverse
+direction to be the identity gives \((YX,YX)\). Adding shows that
+\(D_B\) annihilates \(([X,Y],0)\) on these blocks. The additive
+commutators span the trace-zero endomorphisms, since the elementary
+identities
+\([e_{ii},e_{ij}]=e_{ij}\) and
+\([e_{ij},e_{ji}]=e_{ii}+e_{jj}\) give all off-diagonal units and
+all even diagonals.
+
+In the odd-block case, add to \(I+P_u\) a trace-zero direction
+supported on \(V_u\). If \(d\) is even, use \(I_{V_u}\), giving
+\(D_B(I)=0\). If \(d\) is odd, use \(I_{V_u}+e_{11}\), giving
+\(D_B(I+e_{11})=0\). Thus a connected graph of inverse block maps
+with one full pair suffices for \(\operatorname{rank} B^2\le3\),
+and for \(B^2=0\) in even total dimension. Only the two depths at
+the full pair must support arbitrary block maps. The other links
+can each use one map per direction. The residual section still
+needs a source of such early maps.

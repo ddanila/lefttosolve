@@ -373,7 +373,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the residual section has an early basis of matrix-unit directions or a block version of the same criterion. Affordable directed round trips give diagonal pairs, and the number of odd connected components bounds the square rank.
+- Offline action: For MO 428515, examine whether early congruence directions on the residual section supply inverse maps along a connected block graph. One pair with full map spaces in both directions gives square rank at most three independently of block size, so check whether the module change can produce that pair or a trace-zero subspace on one block.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`, `problems/mo-428515/check_four_generator_cubic.cpp`
 
 - Offline action: For MO 242299, screen nonsolvable squarefree-degree actions with a nonmaximal stabilizer in a minimal normal subgroup. The weighted comparison now settles every solvable action at squarefree index, and the normalizer argument removes maximal orbit stabilizers in a minimal counterexample.\n- Offline inputs: `CANDIDATES.md`\n\n- Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
