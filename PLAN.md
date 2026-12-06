@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, use the augmentation filtration to control cubic group actions. The degree-one cube identity holds in the associated graded algebra, but the universal UT4 module has a nonzero cube in the displacement span.
+- Offline action: For MO 428515, apply weighted cubic polarization to high-degree group commutators in the graded displacement algebra. The full three-variable polarization holds for group-induced classes of arbitrary positive degrees, and the partial polarization separates when the repeated class has lower degree.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

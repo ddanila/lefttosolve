@@ -20987,3 +20987,52 @@ degree three. The example shows that the corresponding
 cube can have a nonzero higher-degree part. In particular
 one cannot apply the adjoint-group bound by simply
 asserting the cube identity on the displacement span.
+
+### Cubic displacement polarizes across different filtration degrees
+
+Let \(G\) be a cubic group in characteristic two, meaning
+\((g-1)^3=0\) in its representation for every \(g\in G\).
+Filter its displacement algebra by the images of the
+powers of the augmentation ideal. Suppose \(X,Y,Z\)
+are graded classes represented by individual group
+displacements \(g-1,h-1,k-1\) of positive filtration
+degrees \(a,b,c\). Then
+\[
+  XYZ+XZY+YXZ+YZX+ZXY+ZYX=0
+\]
+in degree \(a+b+c\), without an equality assumption on
+the degrees.
+
+For the proof, take the sum of the cubes of the
+displacements of all eight ordered subproducts of
+\(ghk\), including the empty product. Every cube is
+zero. Write \(g=1+x,h=1+y,k=1+z\) and expand before
+summing. A monomial missing one of \(x,y,z\)
+cancels by pairing the two choices for the missing
+factor. In the remaining terms, the part of lowest
+possible weighted degree \(a+b+c\) uses each symbol
+exactly once. Each of the three displacement factors
+in the cube must supply at least one symbol. Hence
+this part comes just from the six orders of the
+three linear terms. All remaining monomials have
+larger weighted degree.
+
+A two-variable variant gives
+\[
+  X^2Y+XYX+YX^2=0
+  \qquad\text{in degree }2a+b\text{ if }a<b.
+\]
+Use the cubes of \(gh,g,h,1\) after taking their
+displacements. Surviving monomials use both symbols.
+The lowest possible weight is \(2a+b\), and the
+three orders with two copies of \(x\) give its entire
+contribution. When \(a=b\), the same argument gives
+the sum of this expression and the one with \(X,Y\)
+interchanged, as expected from polarizing cubes over
+\(\mathbb F_2\).
+
+These identities hold on the graded classes coming
+from the group, including classes represented by
+deep commutators and powers. They do not yet give
+the corresponding identities on arbitrary products
+in the graded associative algebra.
