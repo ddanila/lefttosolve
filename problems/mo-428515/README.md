@@ -19383,3 +19383,146 @@ can take a common multiple of the two proposed powers and
 the larger number of iterates, uniformly over the finite
 groups in question.
 [Bors, Theorem 1.1.3(1)](https://arxiv.org/abs/1601.04311)
+
+### A bounded defect in the exterior-square section still suffices
+
+Let \(V\) and a quotient of \(\Lambda^2V\) with kernel
+dimension at most \(b\) occur as characteristic-two
+subquotients of the large abelian section. Assume \(V\)
+is faithful for the characteristic-two action being tested.
+For an element in the common cubic fibre on the two
+subquotients, let \(j_3,j_2\) be the numbers of size-three
+and size-two Jordan blocks on \(V\). On the full
+\(\Lambda^2V\) the quartic norm has rank
+\[
+  2\binom{j_3}{2}+j_3j_2=j_3(j_3-1+j_2).
+\]
+To see this, decompose the exterior square of the direct
+sum of Jordan blocks into the individual exterior squares
+and the tensor products of distinct blocks. The norm on
+a pair of size-three blocks is
+\(D\otimes D^2+D^2\otimes D\) and has image of dimension
+two. On a size-three and a size-two block it has rank one.
+All other terms have zero norm, including the exterior
+square of a single size-three block, which is its dual
+since its determinant is one.
+
+Since the norm vanishes on the quotient of
+\(\Lambda^2V\), its rank in the full exterior square
+is at most \(b\). For \(j_3\ge1\) this gives
+\[
+  \operatorname{rank}(h-I)|_V=2j_3+j_2\le b+2,
+\]
+because \(j_3(j_3-1+j_2)-(2j_3+j_2-2)
+=(j_3-1)(j_3-2+j_2)\ge0\). Thus the earlier
+density dichotomy applies with rank threshold \(b+2\):
+either involutions have density at least \(1/(2r)\),
+or the rank ball of radius \(b+2\) does. In the latter
+case the same geodesic argument gives a uniform exponent.
+The exterior-square descent is therefore stable under a
+bounded-dimensional kernel in that section.
+
+### Simultaneous affine fibres on class-two normal sections
+
+The same shift can be selected on several large abelian
+sections, even when they are not subquotients of a single
+abelian normal subgroup. Let \(B\lhd F\) act trivially on
+each abelian normal section \(A_i=N_i/M_i\) with
+\(M_i\le N_i\le B\). For a fixed coset \(Bg\), some
+one shift passes on at least \(1/r\) of its elements.
+For every \(i\), that test has at least this density on
+one coset of \(N_i\) inside \(Bg\), by averaging.
+Since \(B\) acts trivially on \(A_i\), the action of
+the shifted coset on all the \(A_i\) is the action of
+the same shifted element of \(F/B\). After projecting
+the chosen \(N_i\)-coset to \(F/M_i\), its passing
+fraction cannot decrease, by equal quotient fibres.
+A passing representative shows that the quartic norm
+on \(A_i\) is the affine linear part of this test.
+Consequently each norm image has order at most \(r\).
+
+Now take \(B\) nilpotent of class two, with
+\(A_1=B/Z(B)\) and \(A_2=Z(B)\) both homocyclic
+abelian 2-groups of exponents \(2^{n_1},2^{n_2}\).
+Set \(n=\min(n_1,n_2)\) and assume \(2^{n-4}>r\).
+There is an equivariant alternating commutator map
+\[
+  \beta:\Lambda^2(A_1/2A_1)\longrightarrow A_2/2A_2,
+\]
+induced by the commutator pairing. Apply simultaneous
+selection to these two sections. For the selected
+shifted action, its two matrices on \(A_i/2^n A_i\)
+have order dividing four and norm image of order
+at most \(r\). The cyclic lifts \(U_1,U_2\) therefore
+have no fixed vectors over \(\mathbb Q_2\): a fixed
+vector on either section would give at least \(2^{n-4}\)
+norm values. The lifts agree with the original actions
+modulo \(2^{n-2}\).
+
+Lift the matrix of the commutator map on the reduced
+sections to an integral matrix \(C\). Equivariance
+gives \(U_2C=C\Lambda^2 U_1\bmod2^{n-2}\).
+Averaging gives an exact intertwiner
+\[
+   \widetilde C=\tfrac14\sum_{t=0}^{3}
+   U_2^{-t} C(\Lambda^2 U_1)^t.
+\]
+It is integral and agrees with \(C\) modulo \(2^{n-4}\),
+since every summand agrees with \(C\) modulo \(2^{n-2}\).
+The map \(\widetilde C\) annihilates the fixed space of
+\(\Lambda^2 U_1\) over \(\mathbb Q_2\), as \(U_2\) has
+no fixed space. The intersection of that fixed space
+with the exterior-square lattice is saturated, and its
+rank is the dimension of that space. Its reduction
+modulo two therefore lies in the kernel of \(\beta\)
+with the same dimension.
+
+If \(u\) is the multiplicity of \(-1\) on \(U_1\)
+and \(v\) the multiplicity of each root of \(X^2+1\),
+the rank of \(A_1\) is \(d=u+2v\). The fixed space of
+the exterior square has dimension \(\binom u2+v^2\),
+by pairing eigenvalues with product one over a
+splitting field. Thus the commutator map satisfies
+\[
+  \dim\ker\beta\ \ge\ \binom u2+v^2
+  \ \ge\ d^2/6-d/2.
+\]
+The last inequality uses
+\((u+2v)^2\le 6(u^2/2+v^2)\).
+In particular, bounded kernel in the commutator map
+forces bounded rank of \(B/Z(B)\) in sufficiently
+large precision, a stronger constraint than merely a
+cubic displacement on the exterior module.
+
+For an injective \(\beta\), the bound in terms of \(u,v\)
+forces \(v=0\) and \(u\le1\). Thus a genuinely nonabelian
+class-two \(B\) with injective reduced commutator map and
+these high exponents cannot occur in a fixed-size
+shifted-quartic cover: rank at most one for \(B/Z(B)\)
+would make that quotient cyclic, forcing \(B\) abelian.
+
+More generally, suppose both the kernel and cokernel
+dimensions of \(\beta\) are bounded, and \(C_F(B)\le B\).
+Then \(F\) descends uniformly in this high-precision case.
+The bound above controls the rank of \(A_1\); the cokernel
+bound then controls the rank of \(A_2\). The joint action
+of \(F/B\) modulo two has bounded order. In each of the
+two integral matrix actions, the congruence-kernel
+theorem applies to its image, since a quotient of a
+shifted-quartic cover is again such a cover. The kernel
+of reduction in the joint image is a subgroup of the
+product of those two kernels and has uniformly bounded
+derived length.
+
+The remaining kernel in \(F/B\) acts trivially on both
+\(B/Z(B)\) and \(Z(B)\). Automorphisms of \(B\) with this
+property form an abelian group: for such an automorphism
+\(\phi\), the map \(bZ(B)\mapsto b^{-1}\phi(b)\) is a
+homomorphism into \(Z(B)\), and composition adds the
+homomorphisms. Hence the commutator subgroup of the
+preimage of this kernel lies in \(C_F(B)\le B\), and
+the kernel in \(F/B\) is abelian. Finally \(B\) itself
+has derived length at most two. A factorial power
+enters the preimage of the joint congruence kernel,
+and a bounded number of iterates of the cover operator
+then gives one.
