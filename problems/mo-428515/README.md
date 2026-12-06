@@ -12901,3 +12901,62 @@ also works, as established above. The
 instability is a genuine issue for a
 specified normal subgroup, and it does
 not force a large mixed pairing.
+
+### A graded filtration transfers bounds from the diagonal actions
+
+The nilpotency class of the whole outer action is
+irrelevant when its large coefficient grades can
+be located on separate layers. On each of V,W,C
+take an invariant graded filtration. Assume that
+each action admits an endomorphism division of
+its displacement by four that preserves the
+filtration. This is automatic for a split graded
+block decomposition with block upper-triangular
+actions: discard the lower blocks of any divided
+displacement, since four kills those blocks
+already. The condition also makes logarithms,
+their homogeneous components and their brackets
+preserve the filtration and descend to the
+associated graded.
+
+Suppose the associated graded actions each have
+class at most c on every layer. For each grade a
+of a module U, suppose there is a layer
+F_j/F_(j−1) such that both
+F_(j−1)∩U_a and U_a/(F_j∩U_a) are killed by an
+integer E. This places all but the bounded-order
+part of grade a in a chosen layer. No bound on
+the number of layers is needed. Put B_c equal to
+the bound from the fixed-class calculation.
+The mixed-pairing exponent for the original
+modules is at most E² B_c.
+
+Indeed the quartic and commutator tests used in
+the fixed-class calculation are operator
+identities on each filtered factor, independently
+of the pairing. Thus B_c times the grade-zero
+part of any action logarithm, and B_c times any
+opposite-grade logarithmic bracket, act as zero
+on every filtered factor. These multiplied
+operators preserve grade and lower the
+filtration. If Z is any such operator and
+u∈U_a, then Eu is in F_j by the upper torsion
+condition. Consequently EZu=Z(Eu) lies in
+F_(j−1)∩U_a and is killed by E. This bounds
+the actual operators on U by E²B_c.
+Apply the exact derivation identities and
+the mixed-channel calculation as before.
+
+If each grade is supported on just one layer,
+take E=1. In particular with commuting
+diagonal action images the sharper abelian
+operator test gives mixed exponent at most
+eight, even when the off-diagonal action has
+unbounded order or nilpotency class. The
+affine construction above is an example: its
+primitive grades lie in the translation
+submodule and its grade two lies in the
+one-dimensional quotient, while the
+diagonal actions commute. The filtration
+argument needs no assumption on the class
+or order of the off-diagonal action.
