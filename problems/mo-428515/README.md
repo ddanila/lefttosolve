@@ -10703,3 +10703,39 @@ B=2^124[V,V], so P^[7]=1 precisely when
 2^254[[V,V],[V,V]]=0. This criterion does not depend
 on the root choices, as the exact unscaled calculation
 uses only the logs in H.
+
+### The seventh derived subgroup has bounded conjugation depth
+
+Keep L=A^(4), with 2^301 L=0. It is an ideal of A, so
+2^u L is an ideal for every u. The integral BCH law gives
+
+    [exp(2^u L), exp(2^v A)] ⊆ exp(2^(u+v+2) L).
+
+For the quotient by the ideal on the right, the
+quadratic corrections in the two products agree after
+exchanging the inputs, and every higher mixed term
+vanishes because its coefficient is divisible by four
+and it has a factor from each input. This proves the
+inclusion without assuming that b is equivariant under
+the quartic coefficient.
+
+The logarithms of P^[7] lie in 2^254 L. Hence P^[7]
+centralizes the 2^45-th power subgroup, since
+254+45+2=301. Also every iterated commutator with an
+arbitrary element of P gains two powers of two in L.
+After 24 such commutators it vanishes. Thus P^[7]
+lies in the 24th term of the upper central series of P,
+regardless of the additive exponent of A itself.
+
+On N=P^[7] the group law in logarithmic coordinates
+is additive. The near-full fibre on Pj also yields a
+full N-coset: when restricted to a coset of the
+abelian normal subgroup N, the fourth-power test is
+either empty or a fibre of an additive norm operator.
+A proper nonempty fibre has density at most one half,
+and averaging gives a coset with density greater than
+one half. A passing representative of that coset has
+fourth power one and acts on N by an additive operator
+T with I+T+T²+T³=0. The remaining obstruction at step
+seven therefore has bounded exponent, bounded
+conjugation depth, and a full additive quartic action.
