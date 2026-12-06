@@ -12960,3 +12960,47 @@ one-dimensional quotient, while the
 diagonal actions commute. The filtration
 argument needs no assumption on the class
 or order of the off-diagonal action.
+
+### Inner squared actions have a full-fibre threshold of seven eighths
+
+For a finite powerful 2-group P with a shifted
+quartic coefficient inducing θ, assume θ² is inner.
+The class bound at density above 3/4 improves
+from four to three, so a fibre above 7/8 is
+already full. This does not require the element
+implementing θ² to have bounded order.
+
+Write θ²=Ad(y). Since θ⁴=1, y² is central.
+For a squared displacement z=x⁻¹θ²(x),
+the commutator-order theorem in P/Z(P) gives
+z²∈Z(P), because the image of y has order at
+most two. Also yzy⁻¹=z⁻¹, by the formula for
+z and centrality of y². It follows that
+z²=z⁻² and z⁴=1. Each such displacement
+belongs to P′⊆P⁴. Their normal closure D
+therefore lies in Ω₂(P²), since all their
+conjugates still have order at most four.
+Crucially Ω₂(P²) has exponent at most four.
+[Fernández-Alcober, Theorem 1(i) and (iv)](https://arxiv.org/pdf/1108.0521)
+
+In P/D the induced coefficient is involutory,
+and the projected fibre still has density
+above 3/4. The involutory inversion argument
+gives exponent at most four for (P/D)′.
+Since D has exponent at most four, P′ has
+exponent at most sixteen. Powerful embedding
+of the lower central terms gives exponent at
+most four for γ₃(P), and γ₄(P)=1. The
+class-three fibre gap gives the full identity
+at density above 7/8.
+
+The same improvement works when θ² acts
+trivially on the abelianization and its
+squared displacements are killed by 2^k
+for k≥1. Then D≤Ω_k(P²), and the bound on
+P′ is 2^(k+2), one binary power below the
+bound for unrestricted squared displacements.
+If θ² is inner on P/Z_l(P), the first argument
+applied in that quotient gives class at most
+l+3 in P and the full-fibre threshold
+1−2^(−(l+3)).
