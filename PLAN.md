@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, use the projective rank-one bound on families of finite sections. Test whether a bound on the number of cubic equations forces all projective rank-one sections to come from a bounded list, including direct products with permuted factors.
+- Offline action: For MO 428515, extend the residual bounded-exponent conclusion from products of rank-one factors to finite quotients with a solvable radical below the product. Test whether the cover provides a uniform exponent for that radical or a common positive substitution into it.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

@@ -3780,3 +3780,56 @@ family in that search. Thus the exclusion
 covers every odd prime power q≥7 with the
 stated actions, using the small certificates
 at q=7,9,11.
+
+## Bounded projective rank-one factors in a covered product
+
+For the rank-one families above, the single-factor
+fiber fractions have a common bound 7/20. This
+includes A5, the even groups with q≥8, and the
+odd projective groups with q≥7. For groups
+parametrized by q the same estimates also give
+the weaker numerical bound 4/q, which is useful
+because it tends to zero. Assign parameter 4
+to the separately enumerated A5.
+
+Suppose a normal section is a product of these
+factors, with coefficient actions permuting
+isomorphic factors and using the stated actions
+on each factor. On one chosen output coordinate
+of parameter q, a cubic test either uses the
+same input coordinate three times or has an
+input coordinate occurring exactly once. In
+the first case use the single-factor fiber
+bound; in the second case the condition has
+fraction exactly 1 over the order of the
+factor, by conditioning on the other inputs.
+Both bounds are at most 4/q and at most 7/20.
+As in the A5 argument, all these estimates can
+be made on finite samples of input coordinates.
+
+For r surviving cubic tests, a cover therefore
+requires q ≤ 4r on every factor. Also, from any
+k chosen output coordinates of each equation,
+at least ceil(k/7) have disjoint input sets.
+Using independence on those inputs gives the
+additional necessary condition
+
+    r (7/20)^ceil(k/7) ≥ 1.
+
+So the number of factors is at most
+7 floor(log_(20/7)(r)). These bounds apply
+also to a restricted direct sum. They exclude
+any finite cubic cover of an infinite product
+section of the stated form.
+
+In particular, suppose G is separated by
+quotients that are products of these factors,
+and G admits a cover by r ordinary cubic
+equations. The cover projects to each quotient,
+so every factor has order at most (4r)³,
+by the rank-one order formula and the bound
+on q. Each quotient therefore satisfies
+x^(((4r)³)!) = 1. Separation implies this
+same identity in G. The degree bound on the
+projected cover gives a common exponent even
+when the separating family itself is infinite.
