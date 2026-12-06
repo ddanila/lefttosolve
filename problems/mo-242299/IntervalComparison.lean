@@ -392,4 +392,108 @@ theorem prime_square {G : Type} [Group G] [Finite G] (H : Subgroup G) {p : ℕ}
     have hu : Nat.card Mid + 1 + 1 ≤ p + 3 := by omega
     exact hu.trans (plane_subgroup_lower p)
 
+
+private theorem relIndex_sup_normal {G : Type*} [Group G] (K N : Subgroup G) [N.Normal] :
+    K.relIndex (K ⊔ N) = K.relIndex N := by
+  rw [← Subgroup.relIndex_subgroupOf (H := K) (show N ≤ K ⊔ N from le_sup_right)]
+  symm
+  exact restrict_index (K.subgroupOf (K ⊔ N)) (N.subgroupOf (K ⊔ N)) (by
+    intro g
+    obtain ⟨n, hn, k, hk, he⟩ :=
+      Subgroup.mem_sup_of_normal_left.mp (show (g : G) ∈ N ⊔ K from sup_comm K N ▸ g.property)
+    exact ⟨⟨n, (show N ≤ K ⊔ N from le_sup_right) hn⟩, hn, ⟨k, (show K ≤ K ⊔ N from le_sup_left) hk⟩, hk, Subtype.ext he⟩)
+
+/-- Relative index in a quotient, with the two factors from the kernel made explicit. -/
+theorem quotient_relIndex_mul {G : Type*} [Group G] (N : Subgroup G) [N.Normal]
+    {H K : Subgroup G} (hHK : H ≤ K) :
+    (H.map (QuotientGroup.mk' N)).relIndex (K.map (QuotientGroup.mk' N)) * H.relIndex N =
+      H.relIndex K * K.relIndex N := by
+  rw [Subgroup.relIndex_map_map, QuotientGroup.ker_mk',
+    ← relIndex_sup_normal H N, ← relIndex_sup_normal K N]
+  calc
+    _ = H.relIndex (K ⊔ N) := by
+      rw [mul_comm]
+      exact Subgroup.relIndex_mul_relIndex H (H ⊔ N) (K ⊔ N) le_sup_left
+        (sup_le_sup_right hHK N)
+    _ = _ := (Subgroup.relIndex_mul_relIndex H K (K ⊔ N) hHK le_sup_left).symm
+
+open Classical in
+/-- A prime-order layer contributes either one or \(p\) to the kernel index. -/
+theorem prime_kernel_factor {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
+    (N K : Subgroup G) (hN : Nat.card N = p) :
+    K.relIndex N = if N ≤ K then 1 else p := by
+  classical
+  by_cases h : N ≤ K
+  · rw [if_pos h]
+    exact Subgroup.relIndex_eq_one.mpr h
+  · rw [if_neg h]
+    have hd := Subgroup.relIndex_dvd_card K N
+    rw [hN] at hd
+    exact ((Nat.dvd_prime hp).mp hd).resolve_left (fun h1 => h (Subgroup.relIndex_eq_one.mp h1))
+
+/-- At a prime kernel avoided by the bottom, the relative index drops by that prime
+exactly on overgroups containing the kernel. -/
+theorem prime_quotient_relIndex {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
+    (N : Subgroup G) [N.Normal] (hN : Nat.card N = p)
+    {H K : Subgroup G} (hHK : H ≤ K) (hH : ¬ N ≤ H) :
+    (N ≤ K →
+      (H.map (QuotientGroup.mk' N)).relIndex (K.map (QuotientGroup.mk' N)) * p =
+        H.relIndex K) ∧
+    (¬ N ≤ K →
+      (H.map (QuotientGroup.mk' N)).relIndex (K.map (QuotientGroup.mk' N)) =
+        H.relIndex K) := by
+  classical
+  have he := quotient_relIndex_mul N hHK
+  rw [prime_kernel_factor hp N H hN, if_neg hH, prime_kernel_factor hp N K hN] at he
+  constructor
+  · intro hK
+    simpa [if_pos hK] using he
+  · intro hK
+    rw [if_neg hK] at he
+    exact Nat.eq_of_mul_eq_mul_right hp.pos he
+
+/-- A normal subgroup contained in the bottom can be factored out of the comparison. -/
+theorem lift_quotient_comparison {G : Type} [Group G] [Finite G]
+    (H N : Subgroup G) [N.Normal] (hNH : N ≤ H)
+    (comparison : ∃ (Γ : Type) (_ : Group Γ),
+      Nat.card Γ = (H.map (QuotientGroup.mk' N)).index ∧
+        Nat.card {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J} ≤
+          Nat.card (Subgroup Γ)) :
+    ∃ (Γ : Type) (_ : Group Γ), Nat.card Γ = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup Γ) := by
+  obtain ⟨Γ, hΓ, hcard, hsub⟩ := comparison
+  have hi : (H.map (QuotientGroup.mk' N)).index = H.index := by
+    exact H.index_map_eq (QuotientGroup.mk'_surjective N)
+      (by simpa using hNH)
+  let f (K : {K : Subgroup G // H ≤ K}) :
+      {J : Subgroup (G ⧸ N) // H.map (QuotientGroup.mk' N) ≤ J} :=
+    ⟨K.val.map (QuotientGroup.mk' N), Subgroup.map_mono K.property⟩
+  have hf : Function.Injective f := by
+    intro K L he
+    have hm : K.val.map (QuotientGroup.mk' N) = L.val.map (QuotientGroup.mk' N) :=
+      congrArg Subtype.val he
+    have hc := congrArg (Subgroup.comap (QuotientGroup.mk' N)) hm
+    apply Subtype.ext
+    simpa [sup_eq_right.mpr (hNH.trans K.property), sup_eq_right.mpr (hNH.trans L.property)]
+      using hc
+  exact ⟨Γ, hΓ, hcard.trans hi, (Nat.card_le_card_of_injective f hf).trans hsub⟩
+
+
+/-- The nontrivial finite \(p\)-group reduction supplies a central layer of order \(p\). -/
+theorem exists_central_prime_layer {G : Type*} [Group G] [Finite G] [Nontrivial G]
+    {p : ℕ} [Fact p.Prime] (hG : IsPGroup p G) :
+    ∃ N : Subgroup G, N ≤ Subgroup.center G ∧ Nat.card N = p := by
+  let : Nontrivial (Subgroup.center G) := hG.center_nontrivial
+  have hc : IsPGroup p (Subgroup.center G) := hG.to_subgroup _
+  obtain ⟨n, hn, hcard⟩ := hc.nontrivial_iff_card.mp inferInstance
+  have hdvd : p ∣ Nat.card (Subgroup.center G) := by
+    rw [hcard]
+    exact dvd_pow_self p (Nat.ne_of_gt hn)
+  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' p hdvd
+  let g : G := z
+  have hg : orderOf g = p := by
+    exact (Subgroup.orderOf_coe z).trans hz
+  exact ⟨Subgroup.zpowers g, Subgroup.zpowers_le.mpr z.property,
+    (Nat.card_zpowers g).trans hg⟩
+
 end LeftToSolve.MO242299

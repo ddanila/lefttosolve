@@ -14480,3 +14480,5 @@ The standalone [IntervalComparison.lean](problems/mo-242299/IntervalComparison.l
 The same Lean file now proves that the restriction preserves every relative index, that coprime subgroup indices imply a factorization, and hence that a Sylow subgroup is transitive at prime-power index. It also proves the full upstream comparison at prime index using the cyclic group of that order.
 
 At prime-square index, Lean now verifies the disjoint nonbase-coset bound of at most p+1 strict intermediate subgroups. The comparison group is the additive plane over ZMod p. Its p+1 lines and its two endpoints give the required subgroup count.
+
+The Lean file also checks the quotient relative-index formula, the prime-kernel rank split, the existence of a central order-p subgroup in a nontrivial finite p-group, and transfer through a quotient whose kernel lies inside the bottom. These supply the quotient side of the prime-power induction. The bound on fibers avoiding the central layer remains to be formalized.
