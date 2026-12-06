@@ -14865,6 +14865,41 @@ This bounds the required density independently
 of the magnitudes of the exponent gaps when
 the multiplicities are bounded.
 
+### Bounded action exponent gives an elementary action on a power subgroup
+
+Suppose the $P$-action on $A$ has exponent dividing
+$2^k$, with $k\ge1$, and its displacements have
+image in $2A$. For any action $T=I+U$, the square
+has displacement $2U+U^2$, whose image lies in $4A$.
+Since $T^2$ has order dividing $2^{k-1}$, the
+displacement order equality for image containment
+in $4A$ shows that $T^2$ fixes $B=2^{k-1}A$.
+The action image on $B$ therefore has exponent
+at most two and is elementary abelian, even if
+the original action image is nonabelian.
+
+Now let the quartic passing fraction exceed
+$3/4$. If the original displacements belong to
+$2\operatorname{End}(A)$, their restrictions
+belong to $2\operatorname{End}(B)$. The full
+mixed-exponent norm theorem applies on $B$.
+It follows that each norm image on $A$ is
+killed by $2^{k-1}$, since the norm at $2^{k-1}a$
+is $2^{k-1}$ times its value at $a$.
+In the split model with a quartic shifted
+complement this yields the coset power
+$s^{2^{k+1}}=1$.
+
+If only the image condition in $2A$ is known,
+apply the homocyclic-factor bound on $B$ instead,
+assuming the shifted quotient modulo $A$ has
+the quartic law. With $d$ distinct cyclic
+exponents on nontrivial $B$, the norm image
+on $A$ is killed by $2^{k-1}4^{d-1}$.
+The gap-weighted bound on $B$ can be used
+in place of $4^{d-1}$. When $B=0$ the
+factor $2^{k-1}$ already kills the norm.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
