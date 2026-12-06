@@ -14410,3 +14410,65 @@ a reflection, a central binary line, and a ternary line
 inverted by \(P/\langle P_1^P\rangle\cong C_2\). The source
 had 22 overgroups and the comparison had 54 at index 24,
 with the bound checked at all eight relative orders.
+
+### Combining Sylow projections through a nilpotent transitive subgroup
+
+Suppose the quotient interval \(Y\le X\) in the split abelian
+layer model admits a nilpotent subgroup \(P\) with \(X=PY\).
+Restrict the whole split model to its transitive subgroup
+over \(P\). Put \(B=P\cap Y\), and write
+\(P=\prod_s P_s\), \(B=\prod_s B_s\) by Sylow factors.
+For each primary layer of characteristic \(r\), assume
+the fixed space of \(B_{r'}=\prod_{s\ne r}B_s\) is
+\(P\)-invariant and that its bottom intersection is invariant
+under \(P_{r'}=\prod_{s\ne r}P_s\). No assumption is needed
+on the action of \(P_r\) on this layer.
+
+For each \(s\) put \(T_s=\langle B_s^{P_s}\rangle\) and
+\(Q_s=P_s/T_s\). Replace the \(s\)-interval by the previous
+projection-preserving comparison \(E_s\times Q_s\).
+If \(R_s\ge B_s\) projects to \(I_s\le Q_s\), and
+\([R_s\cap T_s:B_s]=s^{j_s}\), then \(R_s\) is generated
+over \(B_s\) by at most \(j_s+d(I_s)\) elements. The first
+\(j_s\) generate the intersection over \(B_s\); the last
+\(d(I_s)\) lift generators of \(I_s\).
+Every comparison subgroup with that projection and
+intersection dimension \(j_s\) is isomorphic to
+\(C_s^{j_s}\times I_s\). Indeed its graph homomorphism
+into \(E_s\) modulo the intersection lifts along a linear
+splitting. Thus it has elementary Frattini rank
+\(j_s+d(I_s)\).
+
+Fix \(R=\prod_s R_s\) and an attainable intersection in a
+layer of characteristic \(r\), and let \(A\) be the quotient
+by that intersection. It splits into the \(B_{r'}\)-fixed
+and moving parts by the averaging idempotent, as do the
+bottom intersection and the layer. The moving parts have
+no relative cocycles: restriction to \(R_{r'}\) is principal
+with a \(B_{r'}\)-fixed parameter, and after subtracting that
+principal cocycle the values on \(R_r\) lie in \(A^{R_{r'}}\)
+by commutation. Both fixed spaces are zero on the moving
+part. Replace it with a central layer of the same dimension
+modulo its bottom intersection.
+
+On the fixed part, \(B_{r'}\) is trivial and hence the
+\(P_{r'}\)-action factors through \(\prod_{s\ne r}Q_s\).
+Retain this action after quotienting by the invariant bottom
+intersection, and give the comparison's \(r\)-factor trivial
+action. For \(F=A^{R_{r'}}\) on this part, the restriction
+to \(R_{r'}\) has \(|A|/|F|\) possibilities. Each remaining
+relative cocycle on \(R_r\) into \(F\) is determined by at
+most \(j_r+d(I_r)\) values, so the total is bounded by
+\((|A|/|F|)\,|F|^{j_r+d(I_r)}\). The comparison realizes
+this count at the corresponding intersection, by the
+preserved prime-to-\(r\) projection and the exact Frattini
+rank of its \(r\)-factor. Thus the product of the
+projection-preserving bounds gives one order-by-order
+comparison for the entire interval, including shared
+primes, without ambient characters.
+
+GAP verified a test with \(P=D_8\times C_3\) and \(B\)
+a reflection subgroup, acting on a ternary line by the
+order-two rotation character. The source had 20
+overgroups and the comparison 36 at index 36, with bounds
+at all nine relative orders.
