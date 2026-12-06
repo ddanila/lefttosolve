@@ -14094,6 +14094,33 @@ successive power subgroups as above. The mixed
 bound given there holds with $c+2$ in place of
 $c+3$, again without any centrality assumption.
 
+For the image-containment case there is a sharper
+direct bound. Reduce the norm modulo the ideal of
+endomorphisms with image in $8A+A[2^c]$. This is a
+two-sided ideal because $8A+A[2^c]$ is preserved
+by every endomorphism. The same linearization holds:
+now $D_x\in I_2$, and the terms with two
+displacements have image in $16A$. If the reduced
+norm is not identically zero, it is nonzero on
+at least half the shifted coset. For a right coset
+of $H$ with nonzero reduced norm, the norm image
+contains an element of order at least $2^{c+1}$,
+since it is not contained in $A[2^c]$. The
+passing fraction there is at most $2^{-(c+1)}$.
+This would give $\delta\le1/2+2^{-(c+2)}$, contrary
+to the definition of $c$. Therefore every norm
+has image in $8A+A[2^c]$.
+
+On $B=2^c A$, every norm $N(R_s)$ now has image in
+$8B$. For $h=s^mK$, the element $b=2^c h$ is
+fixed by $R_s$, so $4b=N(R_s)b$. The sharp
+linear-relation bound applies with the maximum
+chain weight $W$ of the cyclic exponents of $B$.
+It gives $s^{m2^{c+2+W}}\in K$, or a factor of
+$2^c$ when $B$ is trivial. This avoids multiplying
+separate lift factors for every block of
+cyclic exponents.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
