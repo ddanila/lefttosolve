@@ -11672,3 +11672,33 @@ with that input is killed by two there. This is a
 restriction on the extension mechanism, while the
 split class-two mixed examples still give unbounded
 orders before taking a derived subgroup.
+
+### The mixed restriction extends to noncyclic outer groups
+
+Let an outer group K act on an abelian input module V
+by ρ, with (ρ(k)−1)V⊆4V for all k. Suppose its
+coefficient automorphism α satisfies the full quartic
+norm on K. On V let T be the corresponding coefficient
+operator, so Tρ(k)T⁻¹=ρ(α(k)). If T commutes with the
+image of ρ, projecting the quartic equation from K
+gives ρ(k)^4=1, since the four images of the successive
+α-iterates are equal. The binomial displacement bound
+then gives 4(ρ(k)−1)V=0 for every k. This needs no
+commutativity assumption on K.
+
+More generally, suppose T has full additive quartic
+norm on V and T²=1 there. Then 2(T+1)V=0, so T is
+the scalar −1 on V/V[2]. This quotient is invariant
+under all the module automorphisms, and the previous
+argument applies to the induced action. Thus every
+outer displacement on V is killed by eight. The
+same conclusion holds on any outer-invariant input
+component where T²=1 and the full additive norm holds.
+
+Consequently, making the outer group noncyclic does
+not by itself produce high-order mixed brackets in
+the first derived subgroup of these split extensions.
+One needs an outer action that mixes the square-one
+and square-minus-one components, or a mechanism in
+which the high-order input is not supplied by an
+outer displacement on the square-one module.
