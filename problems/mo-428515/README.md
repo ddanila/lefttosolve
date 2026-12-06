@@ -23999,3 +23999,62 @@ series. The kernel has derived length at most
 to finding a uniformly short filtration with
 control on every section, including the common
 fixed space where the layer itself acts as zero.
+
+### Changing the module preserves the cover and isolates the induced directions
+
+Work over \(R=\mathbb Z/2^P\) on a free module \(A\)
+and let \(S\le A/2A\) be any action-invariant
+subspace. Its inverse image \(M\le A\) is invariant.
+The group therefore acts on
+\(A'=M/2^{P-1}M\), and the same shifts cover this
+action by zero cubic norms. With a basis adapted
+to \(S\), write \(A=A_1\oplus A_2\). Then
+\(M=A_1\oplus 2A_2\), so \(A'\) is free over
+\(\mathbb Z/2^{P-1}\) with the original rank.
+An action matrix transforms by the block rule
+\[
+  \begin{pmatrix}a&b\\ c&d\end{pmatrix}
+  \longmapsto
+  \begin{pmatrix}a&2b\\ c/2&d\end{pmatrix}
+  \pmod{2^{P-1}} .
+\]
+Invariance of \(S\) makes \(c\) even, so \(c/2\)
+is defined at the new precision. This is a
+restriction followed by a quotient, so every
+zero norm on \(A\) is zero on \(A'\) as well.
+
+Suppose \(2\le k<P-1\) and set \(S=F_k\), the
+common kernel of \(W_k\). For any element
+\(U=I+2^kX\) at depth \(k\), the blocks of \(X\)
+in the first column are even. The transformed
+element \(U'\) is still at least at depth \(k\),
+and its coefficient in that layer is
+\[
+   \begin{pmatrix}0&0\\ \overline{X_{21}/2}&\bar X_{22}\end{pmatrix}.
+\]
+Thus all the directions coming from the original
+depth-\(k\) subgroup send the new binary module
+into the second block. That block is invariant
+in the new mod-two action and its induced group
+action is the old action on \((A/2A)/F_k\).
+On the block itself the displayed directions
+act by exactly the old induced layer matrices.
+The quotient by the block carries the old
+action on \(F_k\).
+
+For a general invariant \(S\), if a binary
+coefficient in \(W_k\) has nonzero map
+\(S\to (A/2A)/S\), the transformation gives
+a nonzero direction at depth \(k-1\).
+Its coefficient has just the lower-left
+block and hence squares to zero. This uses
+the original action element and preserves
+the covering equations, at the cost of one
+bit of precision. The new action need not be
+faithful. This change of module moves the
+old quotient into an invariant subspace,
+but the directions inherited from \(W_k\)
+still vanish on the new quotient carrying
+the \(F_k\) action. Controlling that quotient
+requires information beyond these inherited
+directions.
