@@ -711,18 +711,18 @@ that its surviving cube class is empty.
 checks a packed inverse modulo the product of several candidate primes.
 Reducing that identity modulo each prime recovers the corresponding
 Bernoulli coefficient. One coprimality check rules out numerator
-divisibility at every prime in the group. Thirty-six generated certificates checked 1,859 prime cofactors
+divisibility at every prime in the group. Thirty-seven generated certificates checked 1,923 prime cofactors
 at degree 6260. [Factor6263Batch.lean](problems/a284760/Factor6263Batch.lean)
 checks that these are all remaining primes in the class before
-104,102,777 and advances the formal multiple-of-6263 cutoff to
-6263·104,102,777 = 651,995,692,351. The larger certificates used separate data and
+107,722,213 and advances the formal multiple-of-6263 cutoff to
+6263·107,722,213 = 674,664,220,019. The larger certificates used separate data and
 replay modules, with every source below 512 KiB. The twenty-four-prime
 batch's whole product check exceeded the memory cap. All thirteen
 product windows of up to 512 digits passed separately and combined.
 The three forty-eight-prime batches also split their input checks into
 windows of up to 1024 digits and used divisor witnesses for their
-405-, 342- and 405-index cofactor intervals. The twenty-four sixty-four-prime
-batches checked 504-, 557-, 495-, 568-, 530-, 514-, 485-, 577-, 519-, 633-, 591-, 534-, 573-, 575-, 574-, 594-, 554-, 553-, 678-, 552-, 563-, 670-, 585- and 579-index intervals with the same window sizes
+405-, 342- and 405-index cofactor intervals. The twenty-five sixty-four-prime
+batches checked 504-, 557-, 495-, 568-, 530-, 514-, 485-, 577-, 519-, 633-, 591-, 534-, 573-, 575-, 574-, 594-, 554-, 553-, 678-, 552-, 563-, 670-, 585-, 579- and 578-index intervals with the same window sizes
 and a verified cached product. Reproduce the certificates with
 `generate_batch_bernoulli_certificate.py 6260 OUTPUT/MODULE.lean PRIME ...`,
 using the prime lists and options in the import comments. When the
@@ -735,7 +735,7 @@ windows up to B², where an odd composite quartic zero divisible
 by 6263 must still have a prime cofactor. Lean replayed the latest
 window with B = 9203, giving a cofactor cutoff of 84,695,209.
 The three-prime product bound raises the applicable cutoff to
-206,179,581. The latest checked window ends at 104,102,777 and uses
+206,179,581. The latest checked window ends at 107,722,213 and uses
 the theorem that takes the prime-cofactor conclusion directly.
 
 
@@ -2082,6 +2082,9 @@ adds two certificates and raises the full-input cutoff to
 The [interval through 519,836,957](problems/a284760/Factor6263PairCertificates519836957.lean)
 adds four certificates and raises the full-input cutoff to
 3,255,738,861,691.
+The [interval through 522,730,001](problems/a284760/Factor6263PairCertificates522730001.lean)
+adds seven certificates and raises the full-input cutoff to
+3,273,857,996,263.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
@@ -2166,8 +2169,8 @@ reduced-index floor of 96 at the same input bound.
 At index 98, the candidate prime 1671211 permits four cofactors
 below the same cutoff. Lean leaves only 1671311 after excluding
 the other three by small prime divisors. The remaining input is
-2,793,113,327,621. Assuming primality of the larger factor, the
-checked reduction leaves a square test at exponent 1671208.
+2,793,113,327,621. Lean verifies the larger factor is prime, leaving a square test
+at exponent 1671208.
 The direct residue is 2101770518538 modulo 2793280458721.
 Lean replay of that residue has started.
 

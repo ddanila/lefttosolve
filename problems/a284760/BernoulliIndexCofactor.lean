@@ -98,16 +98,21 @@ theorem quartic_zero_eq_of_short_index_98_at_1671211 (n : ℕ)
   · exact (exclude 7 (by decide) (by decide) (by decide) (by rw [ht, h]; decide)).elim
   · exact (exclude 103 (by norm_num) (by decide) (by decide) (by rw [ht, h]; decide)).elim
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 800000 in
+private theorem prime_1671311 : Nat.Prime 1671311 := by
+  norm_num
+
 /-- For the remaining index 98 case, the larger prime supplies a
 square-moment obstruction at exponent 1671208. -/
 theorem quartic_zero_short_index_ne_98_at_1671211_of_square_test (n : ℕ)
-    [Fact (Nat.Prime 1671311)]
     (hn : 7 ≤ n) (ho : Odd n) (hpn : 1671211 ∣ n)
     (hbound : n < 2947939 * 2947938)
     (hres : ¬ (1671311 : ℤ) ^ 2 ∣ rangeMoment ℤ 1671311 1671208)
     (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
     (n - 3) % 1671210 ≠ 98 := by
   intro hk
+  let : Fact (Nat.Prime 1671311) := ⟨prime_1671311⟩
   have heq := quartic_zero_eq_of_short_index_98_at_1671211 n hn ho hpn hbound hz hk
   have hqn : 1671311 ∣ n := by rw [heq]; exact dvd_mul_left _ _
   have hc := ((prime_obstructions_of_quartic_zero n (by omega) ho hz).2
