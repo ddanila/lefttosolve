@@ -1939,3 +1939,49 @@ any stable group yields the requested global positive
 identity. This argument uses the order-three splitting
 theorem and gives no corresponding saturation step for
 arbitrary independently twisted cubics.
+
+## Local stability of the cube-one set suffices
+
+Let T be the cube-one set of an arbitrary group G. Assume
+only that the relation δ(x,y) given by yx in T is stable:
+for some k there are no sequences a_1,...,a_k and
+b_1,...,b_k for which δ(a_i,b_j) holds exactly when
+i ≤ j. Suppose finitely many translates of T cover G.
+The local stable group theorem of Conant, Pillay and Terry
+applies to the Boolean algebra of finite combinations of
+left translates of T. It supplies a finite-index subgroup
+U defined in that algebra, with a unique generic type
+on each of its left cosets. A generic set belongs to
+some generic type, where generic means syndetic.
+[Local stable group theorem, Fact 2.1 and Theorem 2.3](https://arxiv.org/pdf/1710.06309).
+
+The subgroup U is normal in this application. Indeed
+T is conjugacy-invariant, so conjugation preserves the
+Boolean algebra of its translates. The minimality of U
+among finite-index subgroups in that algebra implies
+that every conjugate of U equals U. Since T belongs
+to a generic type on some coset, choose a representative
+g in T on that coset. The unique generic type there
+is invariant under left translation by U, since those
+translations preserve the coset. For any finite family
+h_i in U, the same type therefore contains all the
+h_i T and the coset. Right translating by g^(-1), the
+set of y in U with (yg)³ = 1 is thick in U. The largely
+splitting theorem applies to inn(g), whose order
+divides three, and gives Ug ⊆ T.
+[Makarenko–Khukhro, Theorem 1](https://www.mathnet.ru/eng/al31).
+
+Hence global stability can be replaced by a single
+forbidden half-graph bound on the cube-one translate
+family. Compactness also gives a uniform bound on the
+index of some cube-one coset for fixed k and fixed
+number r of translates in the cover. Otherwise take an
+ultraproduct of groups with those bounds but with no
+cube-one coset of index at most the sequence index.
+The stability bound and the r-translate cover transfer.
+The fixed finite-index coset obtained by the argument
+is first-order expressible: quantify the parameters in
+the Boolean combination defining U, assert the subgroup
+and finite-index conditions, and assert that the coset
+is cube-one. These assertions transfer back to almost
+all factors and give the contradiction.

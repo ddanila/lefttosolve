@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether local stability of the translate family of the cube-one set suffices for the generic-coset argument, without assuming stability of the whole group.
+- Offline action: For MO 428515, test whether a finite cube-one translate cover puts a bound on half-graphs in locally finite 3-groups. Local stability suffices for the coset conclusion, but direct sums without a finite translate cover can have unstable cube-one families.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
