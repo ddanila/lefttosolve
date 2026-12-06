@@ -24550,3 +24550,61 @@ bounded derived length of the full binary
 action. For \(P=2\) there is just the
 depth-one pair, and the same criterion
 uses that pair alone.
+
+### One passing shift has a total derivative-rank budget across all layers
+
+Work modulo \(2^P\) and fix a coset \(gK_1\).
+For a shift \(s\) write \(B_s=\overline{gs}-I\)
+and \(a_{s,k}=\operatorname{rank}(D_{B_s}|_{W_k})\)
+for \(1\le k<P\).
+The fraction of elements in \(gK_1\) whose norm
+after this shift vanishes modulo \(2^P\) is at
+most
+\[
+  2^{-\sum_{k=1}^{P-1}a_{s,k}}.
+\]
+To see this, count successful prefixes through
+the cosets of \(K_k\) inside \(gK_1\).
+At each prefix whose norm vanishes modulo
+\(2^k\), its lifts modulo \(K_{k+1}\) are
+parametrized by \(W_k\). The condition at the
+next bit is affine with linear part
+\(D_{B_s}|_{W_k}\) up to invertible changes
+of coordinates. The binary displacement
+\(B_s\) is constant on the entire starting
+coset. Thus at most the fraction \(2^{-a_{s,k}}\)
+of lifts survives at each prefix, including
+the case of an inconsistent affine condition.
+Multiply these bounds over the layers.
+
+Since the \(r\) shifts cover the coset, some
+shift passes on at least \(1/r\) of it. For
+that same shift,
+\[
+   \sum_{k=1}^{P-1}a_{s,k}\ \le\ q
+    =\lfloor\log_2 r\rfloor .
+\]
+In particular, at depths \(k\ge2\) the ranks
+are nondecreasing by the nested layer spaces.
+For every \(k\ge2\) with \(P-k>q\) one has
+\(D_{B_s}(W_k)=0\), since a positive rank
+would spend at least one unit at each of the
+\(P-k\) remaining depths. This gives
+vanishing on the entire early layer with
+a single shift for every binary action
+element. A rank-one direction in such
+a layer then gives exact square vanishing
+on its image and on the dual line of its
+row, by the rank-one extraction.
+
+The budget also gives a joint bound for the
+depth-one and last-layer rank-one spaces.
+Each has derivative image with total row
+and column dimensions at most three times
+its own rank contribution. For \(P\ge3\)
+the two ranks sum to at most \(q\), so the
+same shift has square rank at most \(3q\)
+on the sum of their images and on the
+quotient by the intersection of their
+common kernels. For \(P=2\) the sole layer
+already gives this conclusion.
