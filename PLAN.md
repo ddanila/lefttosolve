@@ -373,7 +373,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, use the new bound that rank distance c from the binary identity to an early layer gives a passing shift of square displacement rank at most 3c. Test whether the covering equations bound that distance in a layer with more than r cyclic residues, using the layer filtration and the common centralizer estimate.
+- Offline action: For MO 428515, use the two-shift example with passive blocks to refine the rank-distance criterion. Test a filtration by the common fixed space of the binary congruence layers and the induced action on its subquotients, since the rank distance on the full module can grow arbitrarily even with a trivial simultaneous-centralizer image.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`, `problems/mo-428515/check_four_generator_cubic.cpp`
 
 - Offline action: For MO 242299, screen nonsolvable squarefree-degree actions with a nonmaximal stabilizer in a minimal normal subgroup. The weighted comparison now settles every solvable action at squarefree index, and the normalizer argument removes maximal orbit stabilizers in a minimal counterexample.\n- Offline inputs: `CANDIDATES.md`\n\n- Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
