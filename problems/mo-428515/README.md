@@ -12839,3 +12839,65 @@ hypothesis is compatible with unbounded
 orders at every fixed lower-central depth.
 Whether it follows from a useful intrinsic
 condition on general powerful actions is open.
+
+### A stable enlargement can replace the commutator logarithm span
+
+The stable-module proof does not require the
+stable module to be exactly L_N, or N itself
+to be abelian. It suffices that N is normal
+with abelian quotient and that the logarithms
+of N lie in a coefficient-invariant additive
+submodule M on each of V,W,C with both
+properties below.
+
+- For each outer action one can choose its
+  divided logarithm D_R so that [D_R,M]⊆M.
+- The grade-zero projection of M is killed
+  by a common positive integer E.
+
+The proof that log(ZS)−log S and [log R,log S]
+belong to the stable submodule uses only that
+log Z is in it. The Dynkin bracketing argument
+for the full quartic word likewise puts
+8 times the grade-zero operator in M.
+The opposite-grade commutator test costs
+four times E, and the grade-zero operator
+test costs eight times E. Thus the mixed
+pairing exponent divides 8E. This replaces
+the abelian norm calculation on L_N by a
+condition on any suitable larger module.
+
+For an example where the enlargement is
+needed for a particular choice of N, use
+the full affine powerful group above with
+two-dimensional A. Take as N the subgroup
+of translations on the submodule
+L=R e₁+4R e₂. It is coefficient-stable and
+normal, and contains K′=4A, hence has abelian
+quotient. The affine log image of N on V
+is precisely the translation matrices with
+columns in 4L. The divided logarithm of t
+has linear block uF with u an odd scalar:
+the expansion of log((1+2F)(1−2F)⁻¹)/4
+has first term F and every later term a
+multiple of 4F because F²=1. Its adjoint
+takes the translation with column 4e₁ to
+the translation with column 4u e₂, which
+does not belong to 4L for n≥4. Changing
+the divided logarithm by an endomorphism
+killed by four does not affect its adjoint
+on a translation divisible by four. Thus
+L_N itself fails the stability condition
+for every choice of division in this
+example. The same check applies on W.
+
+In contrast, the module M of all translation
+matrices is stable under the divided
+logarithms and has no grade-zero component,
+so the enlarged criterion applies with E=1.
+On C the translations act trivially.
+For this example the smaller choice N=K′
+also works, as established above. The
+instability is a genuine issue for a
+specified normal subgroup, and it does
+not force a large mixed pairing.
