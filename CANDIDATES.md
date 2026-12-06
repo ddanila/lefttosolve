@@ -1756,6 +1756,50 @@ restriction on the possible dense patterns, including
 patterns realized over the rationals, where the pointwise
 transcendence-degree bound alone gives no information.
 
+### Keeping a dense subfamily removes the logarithmic factor
+
+The simultaneous sample above pays a logarithmic factor
+to determine every rich point. To retain a dense subfamily,
+choose p=K b^(−1/4) for a sufficiently large constant K.
+For each fixed rich point, split its certificates into two
+halves as before. The overlap estimate makes the probability
+that either half supplies no sampled certificate arbitrarily
+small as K grows, uniformly in b and the point. In fact
+the variance in each half is at most μ+Δ, so the second
+moment bound already suffices without the exponential tail.
+
+Start with at least δt² clean lines and discard the lines
+meeting outside points of degree less than ηt, at cost
+at most ηt². If the failure probability at each remaining
+point is below ε, the expected number of failed points is
+at most εt. Markov's inequality gives a sample of size
+O(b^(3/4)) with at most 4εt failures, by applying the
+inequality to both failures and sample size. Deleting all
+lines through failed points costs at most 4εt²/3.
+Choose η and ε so this and the first deletion together
+cost less than δt²/4. The retained points are all
+reconstructible, even if some of their certificate
+lines are outside the retained subfamily.
+
+Now repeatedly discard all lines using a core label that
+has fewer than κb surviving witness secants, as in the
+earlier pruning. For small enough fixed κ this leaves
+at least δt²/2 lines. Every core label used by a surviving
+line has Ω(b) distinct companions on its chosen secants.
+A second sample of O(log b) core labels suffices to hit
+two distinct companion secants of every such target.
+Its coordinates, together with the already reconstructed
+outside points, recover all the retained core labels.
+
+The two samples together have size O(b^(3/4)). They
+may include core labels outside the supports of the
+retained family, so keep them as part of the core.
+This only retains original points and therefore preserves
+distinctness, the no-five-collinear condition, and
+disjointness of the counted lines from the core.
+The fixed retained pattern with its recorded certificates
+has coordinate dimension O(b^(3/4)).
+
 ### The reconstruction gives a full-rank incidence subsystem
 
 The determining-set result also has an infinitesimal form.
