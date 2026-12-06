@@ -21272,3 +21272,42 @@ number of abelian normal subgroups needed in the
 root criterion. In this example the whole square
 subgroup is central, and the original group has
 derived length two for \(n\ge2\).
+
+### A single square displacement satisfies an exact sandwich identity
+
+Let \(x=g-1\) and \(u=x^2=g^2-1\) for a cubic action,
+and let \(h\) be any group element. Then
+\[
+  u h u h u=0.
+\]
+To see this, the four powers of \(g\) are
+\(1,1+x,1+u,1+x+u\), using \(x^3=0\).
+For \(t=g^i h\), the norm \(1+t+t^2+t^3\)
+vanishes. Sum these equations over the four powers
+and write \(t=A+\epsilon B+\eta C\) with
+\(A=h,\ B=xh,\ C=uh\). The sum retains precisely
+the terms containing both \(B\) and \(C\).
+Multiplying on the left by \(u\) kills every term
+starting with \(B\) or \(C\), because \(ux=u^2=0\).
+Only the two cubic terms starting with \(A\)
+remain, giving
+\[
+  u h x h u h+u h u h x h=0.
+\]
+On right multiplication by \(h^{-1}x\), the first
+term vanishes and the second becomes \(u h u h u\).
+
+There is also a mixed version for commuting choices
+of \(h\). For any \(h\), the norm identity gives
+\(h^{-1}=1+h+h^2\), and applying the sandwich identity
+to \(h^{-1}\), \(h\), and \(h^2\) gives
+\[
+  u h u h^{-1}u=u h^2 u h u.
+\]
+Here the cross terms in the expansion for \(h^{-1}\)
+are equal, since both pure squares of the sandwich
+vanish. This reduces the first repeated alternating
+product of the displacements of \(g^2\) and its
+\(h\)-conjugate to an expression involving \(h^2\).
+It does not establish that the normal closure of a
+square is abelian.

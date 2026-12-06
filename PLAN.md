@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, seek control of the square subgroup independent of the number of abelian root subgroups. The almost-free class-two example requires quadratically many such subgroups while already having central squares.
+- Offline action: For MO 428515, use the exact square sandwich identity to test alternating products of a square displacement and its conjugates. A fixed square displacement u satisfies u h u h u = 0 for every group element h, without a rank or length assumption.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
