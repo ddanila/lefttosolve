@@ -11986,7 +11986,7 @@ relative root system. The binary
 unitary containment is also
 outside the argument above.
 
-### The unitary neighbor-flag cover for \(q\ge3\)
+### Sylow coordinates in unitary groups
 
 Put \(m=\lfloor n/2\rfloor\) and use the standard
 maximal isotropic block of dimension \(m\)
@@ -12070,154 +12070,6 @@ Sylows are its \(p+1\)
 panel chambers, agreeing
 at all other dimensions.
 
-Take the maximal invariant
-isotropic flag of a proper
-deficient intersection
-\(D\) and let \(J\) be
-its Levi nodes. It is
-compatible with the
-unique extending Sylow
-or, in the panel case,
-with one of the panel
-Sylows extending \(V\).
-The Levi consists of general linear blocks
-over \(\mathbb F_{q^2}\) and a possible unitary
-tail, subject to the ambient determinant.
-A full-Sylow projection contains the
-derived group of the block by the full-Sylow
-lemma and maximality of the flag, using the
-intersection with the projective special
-linear or projective special unitary group.
-The determinant and scalar quotients are
-prime to the defining characteristic.
-The unitary containment proof above also
-applies to deficient projections in the
-full unitary group: the normal transvection
-subgroup has determinant one, and passing
-to full unitary groups changes no defining
-parts in the order bounds. In the
-terminal rank-one
-\(\operatorname{SU}_2(3)\)
-exception the ternary
-argument with \(A_4\)
-applies.
-
-When \(V\) misses part
-of the radical, its
-projected Sylow is full,
-so every block's
-derived factor can be
-isolated. The neighbor
-reflection sends any
-supported omitted simple
-root adjacent to \(J\)
-into a nonsimple
-positive root. For the
-nonreduced terminal
-root this statement holds
-on both the short root
-and its double; the
-target groups are killed
-by the functional.
-As in the symplectic
-argument, the index-\(p\)
-radical hyperplane
-obstructs that reflection.
-Once the supported omitted
-nodes have no Levi
-neighbors, their root
-coordinates define
-additive homomorphisms
-on \(D'\), by connectedness
-of relative root support
-and invariance under the
-derived Levi. They vanish
-on \(D''\), whose Sylow
-projects fully into all
-the perfect factors.
-Thus no supported node
-is internal to any
-perfect Levi component.
-The only nonperfect
-factor is the terminal
-\(\operatorname{SU}_2(3)\):
-the second derived subgroup of the
-full two-dimensional unitary block
-lies in \(\operatorname{SL}_2(3)'=Q_8\),
-since the determinant quotient is
-abelian. Its Sylow 3 contribution to
-\(D''\) is therefore trivial and does
-not interfere with that argument.
-Support within this
-rank-one component
-still has all its
-neighbors omitted.
-
-When the radical is
-contained in \(V\),
-a deficient projection
-requires all support to
-lie in its block.
-A block of rank at
-least two cannot have
-such a projection:
-use type-A containment
-over \(q^2\) in a
-linear block and the
-unitary containment
-above in the tail.
-Its invariant proper
-subspace or isotropic
-space would refine
-the flag. Conversely
-a full projection in
-rank at least two
-can be isolated by a
-nonsimple root group
-contained in \(V\).
-Then the functional
-cannot have support
-inside that factor.
-Consequently all
-support lies in
-isolated rank-one
-Levi nodes, each with
-its neighbors omitted.
-
-The standard flag at
-the union of the
-neighbor dimensions
-therefore gives the
-lower normalizer
-branch. In the unique
-Sylow case the upper
-branch is above
-\(\langle H,U\rangle\).
-For the terminal
-prime-field coordinate
-kernel use the panel
-upper cover from the
-odd symplectic proof.
-The terminal node has
-only one neighbor, so
-if there is a fixed
-panel space there
-are at most three
-upper branches, each
-costing at most
-\(1/8\) for \(p\ge5\).
-At \(p=3\) there
-is no fixed panel
-space, by the index
-factor four, and
-the single common
-upper branch applies.
-This completes the
-squarefree unitary
-comparison over every
-field parameter
-\(q\ge3\).
-
 ### Parabolic containment over the binary unitary field
 
 For \(\operatorname{PSU}_n(2)\), \(n\ge5\),
@@ -12289,3 +12141,57 @@ and 64 in dimensions 4 through
 and 5 over field parameter 3.
 All agree with the matrix formula
 \(|U/[U,U]|=q^{n-1}\).
+
+
+### The squarefree unitary point-stabilizer cover
+
+Let \(T=\operatorname{PSU}_n(q)\), \(n\ge4\), with the
+binary rank-two case covered by
+\(\operatorname{PSU}_4(2)\cong\operatorname{PSp}_4(3)\).
+The containment results above apply to all other
+parameters. For \(m=\lfloor n/2\rfloor\), the index of
+the stabilizer of an isotropic \(k\)-space is
+\[
+ {m\brack k}_{q^2}
+ \prod_{j=0}^{k-1}\bigl(q^{2m-2j-1+2(n-2m)}+1\bigr).
+\]
+One way to obtain this formula is to count flags
+inside an isotropic \(k\)-space by choosing a point and
+passing to its perpendicular quotient; the even
+products give the Gaussian binomial. Equivalently
+it follows from the orders of the unitary group
+and the isotropic flag stabilizer. Every factor
+of the product is divisible by \(q+1\). Therefore
+the index is divisible by \((q+1)^2\) if \(k\ge2\).
+[Counting totally isotropic unitary subspaces](https://www.aimspress.com/article/id/69ddb1afba35de0d193b1ba2)
+
+It follows that every proper intersection
+\(D=K\cap T\) containing \(L=H\cap T\) lies in a
+point stabilizer: the nonparabolic maximal
+subgroups are excluded by containment, and
+the higher-dimensional parabolics have
+nonsquarefree index. Further, the point
+stabilizer containing \(V\) is unique.
+Any such stabilizer contains a full
+Sylow extending \(V\). If that Sylow is
+unique there is only one possible point,
+as the Sylow fixes only one isotropic
+point. In the exceptional terminal-node
+panel of even unitary degree over a
+prime field, all extending Sylows agree
+outside the terminal dimension \(m\ge2\).
+In particular they agree at the point.
+Thus in all cases every proper \(D\) is
+contained in the same point parabolic
+\(P\), which is its unique maximal
+overgroup. This also handles proper
+full-Sylow intersections directly.
+
+Every such \(K\) normalizes \(P\), and
+the other overgroups are above \(TH\).
+Both branches have cost at most
+\(1/2\), with the upper missing index
+unmarked. This completes the unitary
+squarefree comparison in all fields,
+without requiring a separate binary
+Levi or panel count.
