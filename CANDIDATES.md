@@ -1936,6 +1936,11 @@ to raise the cofactor cutoff to 392,017,013. Below
 must have a prime cofactor. Generate the
 [checked interval](problems/a284760/Factor6263PairCertificates392017013.lean)
 with `screen_6263_prime_pairs.py 10427 392017013 --lean-interval 335057861`.
+The [following interval](problems/a284760/Factor6263PairCertificates400808861.lean)
+adds 14 modular sum certificates and increases the cofactor cutoff to
+400,808,861 and the full-input cutoff to 2,510,265,896,443.
+Generate it with
+`screen_6263_prime_pairs.py 10427 400808861 --lean-interval 392017013`.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
