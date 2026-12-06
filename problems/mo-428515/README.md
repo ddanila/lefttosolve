@@ -13723,6 +13723,39 @@ through a cyclic group of order four costs at
 most a factor of sixteen under the displacement
 condition.
 
+### A central shifting action gives a factor-eight lift
+
+Let the action $J$ of $j$ on the abelian section
+$A=H/K$ have order dividing four and centralize the
+action image of $P$. Suppose each action $T$ of
+$P$ satisfies $(T-I)A\subseteq 4A$. A strict
+majority of $Pj$ passes the quartic test. For a
+passing element $xj$ with induced action $TJ$,
+$(TJ)^4=I$ implies $T^4=I$. By the displacement
+identity above, this is equivalent to
+$4(T-I)A=0$, or equivalently to $T$ acting
+trivially on $4A$. The actions with this property
+form a subgroup. Since their preimage contains
+more than half of $P$, all actions of $P$ have it.
+
+Products of two displacements now vanish: if
+$U=T-I$ and $V=S-I$, then $V(A)\subseteq 4A$
+and $U(4A)=0$. Hence $UV=VU=0$ and all
+actions of $P$ commute. Together with the centrality
+of $J$, this makes the actions $R_s,R_t$ of any
+two elements of $Pj$ commute. For
+$D=R_t-R_s=(R_tR_s^{-1}-I)R_s$ we have
+$D^2=0$ and $4D=0$.
+
+Choose as before a majority representative $t$
+whose action has zero norm, and put $h=s^mK$
+for any $s^m\in H$. Since $R_s h=h$ and $D$
+commutes with $R_s$, the quartic norm expansion
+simplifies to $0=4h+6Dh$. Multiplying by two
+gives $8h=0$. Thus $s^{8m}\in K$ for every
+such $s$, with no bound assumed on the action
+exponent, rank or cyclic exponent spread.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
