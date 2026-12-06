@@ -6888,3 +6888,78 @@ contains the index of a proper Borel or
 subfield stabilizer containing \(H_1\).
 The normalizer cover therefore excludes
 this case from a smallest counterexample.
+
+### Prime fields with a semisimple element of order greater than five
+
+Let \(T=\operatorname{PSL}_2(p)\) for prime
+\(p\ge7\), and let \(H_1<T\) have squarefree
+index divisible by \(p\). Suppose \(H_1\)
+contains an element \(x\) of order greater
+than five. As \(H_1\) is \(p\)-free, \(x\)
+is semisimple. The two eigenlines of \(x\)
+over \(\mathbb F_{p^2}\) determine a unique
+torus, and hence a unique dihedral torus
+normalizer which can contain \(x\) in
+its rotation subgroup.
+[Dickson's list, Appendix A](https://annals.math.princeton.edu/wp-content/uploads/annals-v172-n2-p11-p.pdf#page=41)
+
+By the list, a proper overgroup of \(H_1\)
+is contained either in that torus normalizer
+or in a Borel subgroup. The exceptional
+groups have no element of order greater than
+five, and there is no proper subfield.
+In the split case the only possible Borels
+are the stabilizers of the two eigenlines;
+in the nonsplit case there are none.
+Each Borel used has index \(p+1\), and
+the torus normalizer has index \(p(p\pm1)/2\).
+Whenever these groups contain \(H_1\)
+their indices are squarefree, and each
+has at least two distinct prime divisors.
+Also \([T:H_1]\) has at least two such
+divisors whether or not a Borel occurs.
+
+In simple ambient \(G=T\) there are at
+most three proper intervals in this
+cover, plus the single top element.
+Inductive comparison for each smaller
+group, multiplied by a cyclic group of
+its missing index, gives at least four
+times its lower count. The cyclic
+comparison of the full order has at
+least four subgroups and covers the top
+at the same factor. The largest of the
+comparison counts bounds the sum.
+
+In the proper minimal normal case write
+\(N=C\times T\) with active factor \(T\),
+as above. For each proper intersection
+\(D=K\cap N=C\times D_1\), the subgroup
+\(K\) preserves the active factor and
+normalizes \(D_1\). If \(p\mid |D_1|\),
+then \(D_1\) lies in a Borel and its
+unique Sylow \(p\)-subgroup determines
+that Borel, so \(K\) normalizes it.
+If \(D_1\) is \(p\)-free, it is cyclic
+or dihedral by the list, since a
+\(p\)-free Borel subgroup is cyclic.
+Its rotation subgroup is characteristic
+in the dihedral case, since it is
+cyclic and contains an element of
+order greater than five; in the cyclic
+case use \(D_1\) itself. The centralizer
+of this cyclic subgroup in \(T\) is the
+unique torus already specified by \(x\),
+so \(K\) normalizes that torus.
+These normalizers in \(G\) have indices
+divisible by the corresponding indices
+in \(T\): a Borel is self-normalizing,
+and the torus normalizer has the
+displayed index. With the upper branch
+of overgroups containing \(N\), this
+gives at most four terms each costing
+at most a quarter in the normalizer
+cover comparison. The prime-field case
+left by this argument concerns
+stabilizers all of whose elements have
+order at most five.
