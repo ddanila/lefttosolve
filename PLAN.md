@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test the unipotent-coset bound for small field degrees f from three through six. Use the actual cyclic gaps and the nilpotent matrix factors to look for sharper root counts.
+- Offline action: For MO 428515, test the collision argument in odd characteristic. Determine whether the trace comparison still forces a common kernel line when unipotent factors are no longer involutions.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

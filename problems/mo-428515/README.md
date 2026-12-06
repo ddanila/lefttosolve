@@ -3487,3 +3487,74 @@ inner trace bound, this excludes a cover by
 five cubics on SL₂(F_(2^f)) for every f ≥ 7
 with actions of this form, including mixed
 field and inner actions.
+
+## Collisions on unipotent cosets resolve the small field degrees
+
+For any two distinct parameters t and s on a
+unipotent coset, set T_i(t) = I + t^(2^e_i) N_i
+as above. In characteristic two these are
+involutions and T_i(t)T_i(s) = T_i(t+s).
+If the two three-factor products agree,
+rearrangement gives
+
+    T_1(t+s) = T_2(s) T_3(t+s) T_2(t).
+
+Take traces and cyclically combine the two
+factors with index 2. The trace of the left
+side is zero, so
+
+    (t+s)^(2^e_2 + 2^e_3) tr(N_2 N_3) = 0.
+
+The scalar is nonzero. Taking inverses of
+the original products and reversing the
+indices gives tr(N_1 N_2) = 0 as well.
+For nonzero square-zero matrices of size two,
+trace of the product is zero exactly when
+their kernel lines coincide. Indeed if n_i
+spans that line, then N_i maps a column v
+to c_i det(n_i,v)n_i with c_i nonzero,
+and the product trace is, up to sign,
+c_i c_j det(n_i,n_j)². Thus a collision
+forces all three kernel lines to coincide.
+
+Moreover the first two transported lines
+coincide on only a 1/(q+1) fraction of
+cosets. To see this, before moving constant
+factors to the left, write the product at
+g U(t) as
+
+    M_1 T'_1(t) M_2 T'_2(t) M_3 T'_3(t),
+
+where M_i is the image of g under action i
+and T'_i has kernel line L_i for its
+nilpotent part. After transport, the first
+two lines coincide exactly when M_2 L_2 = L_1.
+As g ranges uniformly, M_2 ranges uniformly
+over SL₂, which acts transitively on the
+q+1 lines. The condition is constant on
+g U, since action 2 sends U to a subgroup
+fixing L_2.
+
+On the other cosets every target has at most
+one preimage. On an exceptional coset where
+a collision occurs, all three nilpotent
+matrices are scalar multiples of one matrix
+and their pairwise products vanish. The
+condition on t is then a scalar linearized
+polynomial equation. For unequal exponents,
+this polynomial is nonconstant: at least
+one exponent occurs once with a nonzero
+coefficient. Shift the exponents by a
+common Frobenius as before. In degree f=3
+the largest resulting exponent is at most
+two, so there are at most four roots.
+Therefore at q=8 the overall fiber fraction
+is at most (8+4)/(8·9) = 1/6. For q≥16
+even the trivial bound of q roots on
+exceptional cosets gives an overall fraction
+at most 2/(q+1) < 1/5.
+
+The equal-exponent case still uses the inner
+bound. Combining the estimates excludes
+a cover by five cubics for every even
+q≥8 with the stated inner and field actions.
