@@ -22239,3 +22239,32 @@ the Schreier kernel has rank \(29\) and the ambient
 triangular algebra has dimension \(36+3888-2565=1359\).
 This gives a universal cubic lift group of order
 \(8192\cdot 2^{29}\) without listing its elements.
+
+### The graded trilinear relations alone leave the third derived word
+
+The degree-eight multilinear calculation with just
+\(T_3(X,Y,Z)=0\) on Lie inputs is complete. In the
+binary space with basis the \(8!=40320\) permutation
+words, generate the relation space by
+\[
+  p\,T_3(a,b,c)\,q
+\]
+where \(p,q\) are words, possibly empty, and \(a,b,c\)
+are right-normed Lie words. The five lists of letters
+partition the eight distinct letters; each Lie input
+is nonempty. Right-normed words suffice to span the
+multilinear Lie inputs, by the Jacobi identity.
+
+Enumerate a permutation and four cuts giving the
+five successive blocks \(p,a,b,c,q\). Retain one order
+for the three Lie blocks by requiring their initial
+letters to increase. Expand the Lie brackets as binary
+sums and \(T_3\) as the six orders of its three inputs.
+On binary elimination the relation space has rank
+\(38009\). The balanced third derived Lie word on
+the eight letters has nonzero remainder in this
+space. Thus the trilinear relations with Lie inputs
+alone do not prove this word vanishes. The calculation
+does not include other consequences of the filtered
+group identities, so it leaves open whether the word
+survives in an actual cubic action.
