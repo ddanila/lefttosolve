@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, study products of normal closures of different shifted squares. The invariant flag bounds the class of any single normal closure by displacement rank in every finite 2-group action, so the remaining issue is uniform control across different squares.
+- Offline action: For MO 428515, test whether shifted square differences can be localized at boundedly many image heights in a common invariant flag. Such localization gives descent even with arbitrarily many square values.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
