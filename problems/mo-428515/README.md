@@ -21078,3 +21078,50 @@ homogeneous adjoints and one step of filtration
 gain. A uniform derived-length conclusion would
 require control of mixed adjoints or an argument
 that iterates the gain on suitable group words.
+
+### Mixed adjoints are 3-Engel on the sufficiently deep graded tail
+
+Let \(L\) be the graded Lie algebra of group-induced
+classes in the preceding argument. For \(X,Y\in L\)
+put \(P(X,Y)=X^2Y+XYX+YX^2\) in the associated
+associative algebra. The full cubic polarization
+vanishes on all triples of elements of \(L\), by
+trilinearity and the homogeneous identity. The
+commutator derivation gives
+\[
+  [P(X,Y),Z]
+   =T_3(X,[X,Z],Y)+P(X,[Y,Z])
+   =P(X,[Y,Z])
+   \qquad(Z\in L).
+\]
+Here \(T_3\) denotes the sum of all six triple products.
+The first term comes from differentiating the two
+occurrences of \(X\) and vanishes because
+\([X,Z]\in L\).
+
+Write \(X=\sum_i X_i\) by homogeneous degree and let
+\(D\) and \(d\) be the greatest and least degrees
+present. Its cube expands as
+\[
+  X^3=\sum_{i,j,\ i\ne j}P(X_i,X_j),
+\]
+since all homogeneous cubes and all full
+polarizations of three different components are zero.
+For homogeneous \(Z\) of degree \(e>D-d\), the
+preceding derivation formula makes
+\([P(X_i,X_j),Z]\) equal to \(P(X_i,[X_j,Z])\).
+The second argument has degree \(j+e>i\).
+The unequal-degree partial polarization proved above
+therefore makes this term zero.
+
+The restricted square \(X^2\) belongs to \(L\), since
+it is the sum of the homogeneous squares and the
+pairwise Lie brackets. Full polarization on
+\(X,X^2,Z\) gives \(XZX^2+X^2ZX=0\), so
+\([Z,X,X,X]=[Z,X^3]\). Thus \((\operatorname{ad}X)^3\)
+vanishes on the sum of homogeneous components of
+degree \(>D-d\), even if \(X\) is inhomogeneous.
+In particular the mixed obstruction has bounded
+support in the input degree in terms of the spread
+of degrees of \(X\). This estimate does not give a
+uniform spread bound for arbitrary derived words.

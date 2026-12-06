@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the homogeneous 3-Engel law in the graded displacement Lie algebra extends to mixed adjoints or yields repeated filtration gains for derived words.
+- Offline action: For MO 428515, test whether the mixed 3-Engel law on the deep graded tail can be applied uniformly to balanced derived words. The input degree only needs to exceed the spread between the highest and lowest degrees of the adjoint element.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
