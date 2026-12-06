@@ -2009,14 +2009,14 @@ At index 56, Lean reduces the exclusion to local cube tests at
 and 1068869108642191, respectively. Their nonvanishing gives
 a reduced-index floor of 58 at the same input bound.
 [Index 56 certificate](problems/a284760/BernoulliIndex56.lean)
-The numerical screen also found one square class each at index 58
-for 186707, index 62 for 266689, and index 68 for 123143.
-The direct cube residues are 5986736331523411, 5871916755845760,
-and 1060811502499795, respectively. Lean certificate replay for
-these three sums has started.
-Lean also verifies that index 60 is impossible at this cutoff and
-that index 58 reduces to the single cube test at 186707. The index 58 cube certificate is in progress and would raise the
-reduced-index floor from 58 to 62.
+Lean rules out index 60 at this cutoff and reduces index 58 to the
+single cube test at 186707. Its checked residue is
+5986736331523411 modulo 186707³, giving a reduced-index floor of 62.
+[Index 58 certificate](problems/a284760/BernoulliIndex58.lean)
+The numerical screen also found one square class each at index 62
+for 266689 and index 68 for 123143. The direct cube residues are
+5871916755845760 and 1060811502499795, respectively. Lean certificate
+replay for these sums is in progress.
 
 A divisor q ≥ 7 of an odd quartic zero also restricts the index
 at every prime divisor p with p−1 = 2bq. Lean proves that p must
