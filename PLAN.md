@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, check the normal-closure exponents in the explicit locally finite p-group left 3-Engel constructions. Determine whether any of them even pass the necessary unbounded-exponent condition for a covering conjugator.
+- Offline action: For MO 428515, determine whether the original left 3-Engel 2-group admits a finite-dimensional truncation for arbitrary subset indices, or whether another relative cover obstruction handles that case.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
