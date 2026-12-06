@@ -1985,6 +1985,36 @@ theorem lift_scalar_rank_weight_product {E G Q : Type} [Group E] [Group G] [Grou
   refine ⟨inferInstance, ?_, ((hupper'.trans weight_le).trans_eq hcount.symm).trans_eq hprod⟩
   rw [extension_disjoint_bottom_index S B hd, Nat.card_prod, hq, mul_comm]
 
+/-- A prime character coprime to a kernel order descends to the quotient. -/
+theorem prime_character_descends_of_coprime {N E G : Type*} [Group N] [Group E] [Group G]
+    (S : GroupExtension N E G) (B : Subgroup E) {s : ℕ} (hs : s.Prime)
+    (hc : s.Coprime (Nat.card N))
+    (χ : E →* Multiplicative (ZMod s)) (hχ : Function.Surjective χ)
+    (hB : ∀ b ∈ B, χ b = 1) :
+    ∃ ψ : G →* Multiplicative (ZMod s), Function.Surjective ψ ∧
+      (∀ b ∈ B.map S.rightHom, ψ b = 1) ∧ ψ.comp S.rightHom = χ := by
+  let : NeZero s := ⟨hs.ne_zero⟩
+  have hcard : Nat.card (Multiplicative (ZMod s)) = s :=
+    (Nat.card_eq_fintype_card (α := ZMod s)).trans (ZMod.card s)
+  have hk : S.rightHom.ker ≤ χ.ker := by
+    intro x hx
+    rw [← S.range_inl_eq_ker_rightHom] at hx
+    obtain ⟨n, rfl⟩ := hx
+    apply MonoidHom.mem_ker.mpr
+    apply orderOf_eq_one_iff.mp
+    have hdiv := (orderOf_map_dvd (χ.comp S.inl) n).trans (orderOf_dvd_natCard n)
+    have hdiv' := orderOf_dvd_natCard (χ (S.inl n))
+    rw [hcard] at hdiv'
+    exact Nat.eq_one_of_dvd_coprimes hc hdiv' hdiv
+  let ψ := S.rightHom.liftOfSurjective S.rightHom_surjective ⟨χ, hk⟩
+  have hψ (x : E) : ψ (S.rightHom x) = χ x := by simp [ψ]
+  refine ⟨ψ, ?_, ?_, MonoidHom.ext hψ⟩
+  · intro y
+    obtain ⟨x, rfl⟩ := hχ y
+    exact ⟨S.rightHom x, hψ x⟩
+  · rintro b ⟨x, hx, rfl⟩
+    exact (hψ x).trans (hB x hx)
+
 /-- A prime character of order different from the kernel order descends to
 the quotient and remains surjective and trivial on the image of the bottom. -/
 theorem prime_character_descends {N E G : Type*} [Group N] [Group E] [Group G]
@@ -1994,34 +2024,8 @@ theorem prime_character_descends {N E G : Type*} [Group N] [Group E] [Group G]
     (hB : ∀ b ∈ B, χ b = 1) :
     ∃ ψ : G →* Multiplicative (ZMod s), Function.Surjective ψ ∧
       (∀ b ∈ B.map S.rightHom, ψ b = 1) ∧ ψ.comp S.rightHom = χ := by
-  let : NeZero s := ⟨hs.ne_zero⟩
-  have hk : S.rightHom.ker ≤ χ.ker := by
-    intro x hx
-    rw [← S.range_inl_eq_ker_rightHom] at hx
-    obtain ⟨n, rfl⟩ := hx
-    apply MonoidHom.mem_ker.mpr
-    apply orderOf_eq_one_iff.mp
-    have hdiv := (orderOf_map_dvd (χ.comp S.inl) n).trans (orderOf_dvd_natCard n)
-    rw [hN] at hdiv
-    have hcard : Nat.card (Multiplicative (ZMod s)) = s :=
-      (Nat.card_eq_fintype_card (α := ZMod s)).trans (ZMod.card s)
-    have hdiv' := orderOf_dvd_natCard (χ (S.inl n))
-    rw [hcard] at hdiv'
-    rcases (Nat.dvd_prime hs).mp hdiv' with h | h
-    · exact h
-    · change orderOf (χ (S.inl n)) ∣ p at hdiv
-      rw [h] at hdiv
-      rcases (Nat.dvd_prime hp).mp hdiv with h | h
-      · exact (hs.ne_one h).elim
-      · exact (hsp h).elim
-  let ψ := S.rightHom.liftOfSurjective S.rightHom_surjective ⟨χ, hk⟩
-  have hψ (x : E) : ψ (S.rightHom x) = χ x := by simp [ψ]
-  refine ⟨ψ, ?_, ?_, MonoidHom.ext hψ⟩
-  · intro y
-    obtain ⟨x, rfl⟩ := hχ y
-    exact ⟨S.rightHom x, hψ x⟩
-  · rintro b ⟨x, hx, rfl⟩
-    exact (hψ x).trans (hB x hx)
+  exact prime_character_descends_of_coprime S B hs
+    (hN.symm ▸ (Nat.coprime_primes hs hp).mpr hsp) χ hχ hB
 
 /-- If the layer prime is coprime to the quotient index, a surjective
 character of that prime order killing the bottom identifies the extension
@@ -2250,5 +2254,37 @@ theorem prime_character_impossible_of_nonnormal_intersection {G : Type*} [Group 
         MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective N), Subgroup.index_top, mul_one]
     rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hχ, Subgroup.card_top, hcard, ← hquot] at hi
     exact hc hi
+
+/-- The subgroup comparison padded by its index retains all ambient marks. -/
+theorem padded_subgroup_retains_prime_characters {G Q : Type*} [Group G] [Group Q]
+    (H T : Subgroup G)
+    (retain : RetainsPrimeCharacters (Q := Q) (H.subgroupOf T)) :
+    RetainsPrimeCharacters (Q := Q × Multiplicative (ZMod T.index)) H := by
+  intro r hr χ hχ hH
+  rcases prime_character_restrict_or_dvd_index T hr χ hχ with hsurj | hd
+  · obtain ⟨η, hη⟩ := retain r hr (χ.comp T.subtype) hsurj (fun t ht => hH t.val ht)
+    exact ⟨η.comp (MonoidHom.fst _ _), hη.comp (fun q => ⟨(q, 1), rfl⟩)⟩
+  · let η : Multiplicative (ZMod T.index) →* Multiplicative (ZMod r) :=
+      (ZMod.castHom hd (ZMod r)).toAddMonoidHom.toMultiplicative
+    have hη : Function.Surjective η := ZMod.castHom_surjective hd
+    exact ⟨η.comp (MonoidHom.snd _ _), hη.comp (fun x => ⟨(1, x), rfl⟩)⟩
+
+/-- The quotient comparison padded by the layer prime retains all ambient marks. -/
+theorem padded_pgroup_quotient_retains_prime_characters {E G Q N : Type*}
+    [Group E] [Group G] [Group Q] [Group N]
+    (S : GroupExtension N E G) (H : Subgroup E) {p a : ℕ} (hp : p.Prime)
+    (hN : Nat.card N = p ^ a)
+    (retain : RetainsPrimeCharacters (Q := Q) (H.map S.rightHom)) :
+    RetainsPrimeCharacters (Q := Q × Multiplicative (ZMod p)) H := by
+  intro r hr χ hχ hH
+  by_cases hrp : r = p
+  · subst r
+    exact ⟨MonoidHom.snd _ _, fun x => ⟨(1, x), rfl⟩⟩
+  · have hc : r.Coprime (Nat.card N) := by
+      rw [hN]
+      exact ((Nat.coprime_primes hr hp).mpr hrp).pow_right _
+    obtain ⟨ψ, hψ, hbot, _⟩ := prime_character_descends_of_coprime S H hr hc χ hχ hH
+    obtain ⟨η, hη⟩ := retain r hr ψ hψ hbot
+    exact ⟨η.comp (MonoidHom.fst _ _), hη.comp (fun q => ⟨(q, 1), rfl⟩)⟩
 
 end LeftToSolve.MO242299

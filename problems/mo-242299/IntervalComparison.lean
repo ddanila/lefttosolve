@@ -1740,7 +1740,7 @@ theorem weighted_product_padding {Q A : Type*} [Group Q] [Group A]
     _ = ∑ K ∈ Finset.univ.image f, g K := (Finset.sum_image hf.injOn).symm
     _ ≤ ∑ K, g K := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
 
-private theorem prime_layer_branch_indices {G : Type} [Group G] [Finite G]
+theorem prime_layer_branch_indices {G : Type} [Group G] [Finite G]
     (H N : Subgroup G) [N.Normal] {p : ℕ} (hi : H.relIndex N = p) (hnon : ¬ (H ⊓ N).Normal) :
     let T := Subgroup.normalizer ((H ⊓ N : Subgroup G) : Set G)
     T ≠ ⊤ ∧ (H.subgroupOf T).index * T.index = H.index ∧
