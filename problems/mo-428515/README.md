@@ -4508,3 +4508,95 @@ whose center in the covering matrix group
 has size at most two. This bounds the
 fields for the symplectic sections with
 the specified actions as well.
+
+## Unitary and odd-characteristic orthogonal incidences
+
+For SU_n(q), n≥3, take an isotropic line and
+its unipotent subgroup of rank-one transvections
+parametrized by F_q. The matrices have the form
+I+tN with N(v) proportional to ⟨u,v⟩u for a
+vector u on that line, using a Hermitian form
+linear in v. The nonzero scalar in N has field
+trace zero. Unitary similitudes and field actions
+preserve this family, allowing a Frobenius
+power and a fixed scalar on the parameter.
+The product trace of two such nilpotents
+vanishes exactly when their isotropic lines
+are orthogonal, since the two cross pairings
+are conjugates up to nonzero scalars.
+
+The special unitary group acts transitively
+on isotropic lines. Witt extension gives an
+isometry sending one line to another, and
+its determinant can be corrected by a
+unit-norm scaling on a nonsingular line in
+the complement of a hyperbolic plane through
+the target line. For fixed isotropic u,
+write a vector as a u+b w+z in that
+hyperbolic decomposition. If b≠0, each b
+and z admits exactly q values of a making
+the vector isotropic, by the field trace
+equation. There are (q²-1)q^(2n-3) such
+nonorthogonal vectors. If b=0 there are
+at most q^(2n-2) vectors. Thus the
+probability of orthogonality for a uniform
+isotropic line is at most q/(q²-1) < 2/q.
+The same trace collision count therefore
+bounds the SU_n fiber fraction by 3/q.
+Lifting a projective target adds at most
+n central choices, giving a bound 3n/q.
+
+For an odd-characteristic orthogonal space
+of dimension n≥5 and Witt index at least
+two, use a totally singular plane U with
+basis u,v. The operator
+
+    N(x) = B(v,x)u - B(u,x)v
+
+has rank two and square zero. Its
+one-parameter isometries I+tN belong to Ω:
+they have odd prime-power order and
+Ω has index two in SO.
+[Orthogonal matrix groups and the spinor norm](https://docs.gap-system.org/doc/ref/chap50_mj.html)
+
+For two such nilpotents on planes U and W,
+the product trace is, up to a nonzero
+scalar and sign, twice the determinant of
+the pairing matrix between their bases.
+In odd characteristic, its vanishing is
+equivalent to W containing a line in U^⊥.
+For uniform conjugation by SO, each of the
+q+1 lines of W is a uniform singular line.
+Indeed Witt extension gives transitivity,
+and a reflection in a nonsingular vector
+orthogonal to the target line corrects the
+determinant if necessary.
+
+To count singular lines in U^⊥, choose
+dual hyperbolic coordinates (a,b,z) with
+a,b in F_q² and z in a nondegenerate
+n-4 dimensional complement. Singularity
+is given by a·b + Q(z) = 0 after choosing
+the normalization of the quadratic form.
+There are (q²-1)q^(n-3) singular vectors
+with b≠0. With b=0, the condition Q(z)=0
+has at most 2q^(n-5) solutions, by solving
+in a diagonal coordinate with nonzero
+coefficient. The resulting number of
+vectors is at most 2q^(n-3). Thus any
+one of the lines lies in U^⊥ with
+probability at most 2/(q²-1). The union
+bound gives 2/(q-1) over SO, and at most
+4/(q-1) over the index-two subgroup Ω.
+
+The coset collision argument now gives
+a fiber bound 1/q + 4/(q-1) in Ω, and
+at most twice this in the projective
+matrix quotient. The argument applies
+to coefficient actions induced by
+semilinear similitudes, which preserve
+these rank-two one-parameter subgroups.
+It leaves even characteristic, where
+the factor of two in the trace vanishes,
+and actions outside that matrix family
+such as triality.

@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, extend the trace-incidence method to unitary and orthogonal sections. In the orthogonal case, test root subgroups with rank-two nilpotents and look for a count on totally singular planes.
+- Offline action: For MO 428515, test a replacement for the trace collision invariant in even-characteristic orthogonal sections. The rank-two product has zero trace there, so inspect its second characteristic coefficient or its action on the exterior square.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
