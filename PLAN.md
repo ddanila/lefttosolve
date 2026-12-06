@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 245688, compare the square classes of the two opposite-eigenspace points on the same isogeny quotient in CANDIDATES.md. Eliminate the ordinate scale t from their x-coordinates and test whether the resulting relation imposes a useful additional descent condition beyond the individual pair ranks.
+- Offline action: For MO 221181, audit the square-grid rigidity argument in CANDIDATES.md. Check what happens when the target is a strictly convex direct sum of finite-dimensional blocks, and whether a linear grid isometry would force a single block to attain all its difference norms.
 - Offline inputs: `CANDIDATES.md`
