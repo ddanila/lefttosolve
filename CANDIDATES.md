@@ -1628,6 +1628,14 @@ the direct recurrence replay did not finish. The import comments
 record the generation flags. All four theorem audits used the three
 standard axioms.
 
+[PrimeBatch10200.lean](problems/a284760/PrimeBatch10200.lean)
+extends the screen through 10,200. The next possible prime divisor
+other than 6263 is 10211, and the formal odd composite exclusion
+reaches 10211² = 104,264,521. Four direct checks were killed and succeeded
+with packed certificates. The import comments record all eleven
+packed primes. The combined range, factor-count, cofactor and gcd
+theorems all passed the axiom audit.
+
 For an input 6263·q·r with q and r prime and both distinct from 6263,
 [Factor6263Triples.lean](problems/a284760/Factor6263Triples.lean)
 raises the verified product floor from 9203² to 91,347,083.
@@ -1777,16 +1785,21 @@ The next checked interval raises the formal cofactor cutoff to
 262,825,691 and the full-input cutoff to 1,646,077,302,733.
 Generate the interval with
 `screen_6263_prime_pairs.py 9803 262825691 --lean-interval 259569451`.
-[Latest checked interval](problems/a284760/Factor6263PairCertificates262825691.lean)
+[Checked interval](problems/a284760/Factor6263PairCertificates262825691.lean)
+The next checked interval raises the formal cofactor cutoff to
+264,397,453 and the full-input cutoff to 1,655,921,248,139.
+Generate the interval with
+`screen_6263_prime_pairs.py 9803 264397453 --lean-interval 262825691`.
+[Latest checked interval](problems/a284760/Factor6263PairCertificates264397453.lean)
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
 this gcd is 1. The exceptional-prime floor gives a further filter
-at every prime p ≤ 125,347,682 for odd quartic zeros. The gcd must
-be 1, 6263, or one prime at least 10007. It divides the even
-predecessor p−1 and is odd, so it is smaller than 6263·10007.
-The extended bound is p ≤ 200,280,098. In that range, the gcd
-may also be 6263 times a prime at least 10007. At any p, the gcd
+at every prime p ≤ 127,902,986 for odd quartic zeros. The gcd must
+be 1, 6263, or one prime at least 10211. It divides the even
+predecessor p−1 and is odd, so it is smaller than 6263·10211.
+The extended bound is p ≤ 208,529,042. In that range, the gcd
+may also be 6263 times a prime at least 10211. At any p, the gcd
 inherits the prime floor and cannot be divisible by 6263².
 The script now checks those factor restrictions directly at every
 tested prime. Earlier numerical runs used scope-limited gcd filters

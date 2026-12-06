@@ -10,9 +10,9 @@ from generate_prime_range import prime_factors
 from screen_6263_power_cofactors import sieve_primes
 
 
-# Lean verifies shortBernoulliIndex_gcd_factor_restrictions_10007 in PrimeBatch10000.lean.
+# Lean verifies shortBernoulliIndex_gcd_factor_restrictions_10211 in PrimeBatch10200.lean.
 EXCEPTIONAL_PRIME = 6263
-VERIFIED_PRIME_FLOOR = 10007
+VERIFIED_PRIME_FLOOR = 10211
 
 
 def passes_verified_gcd_filter(prime, index):
