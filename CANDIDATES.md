@@ -1102,6 +1102,13 @@ checks. No remaining row passed. At 302507 the independent
 recurrence matched the square survivor 21059024802, which failed
 the cube test.
 
+The 305,001–310,000 extension tested 391 primes and 60,109,366
+exponent classes. Of 176 square survivors, 161 were compatible with
+6263 and 119 passed the middle-index filters. The gcd restriction
+removed 44 rows before cube checks. No remaining row passed.
+At 307511 the independent recurrence matched the square survivor
+48509552736, which failed the cube test.
+
 The independent recurrence is tracked in
 [screen_prime_direct.cpp](problems/a284760/screen_prime_direct.cpp).
 Build it with `c++ -std=c++17 -O3 problems/a284760/screen_prime_direct.cpp -o /tmp/a284760-direct`,
@@ -1119,10 +1126,10 @@ must be p*q with q prime and q > B. Lean now also derives the odd
 reduced exponent representative and combines a unique-survivor cube
 certificate, a repeated-factor exclusion and a Bernoulli cofactor
 screen into one composite exclusion theorem. Here the next prime after the
-screen is 305017. With the cofactor scan through 2·10¹², the numerical
+screen is 310019. With the cofactor scan through 2·10¹², the numerical
 screen rules out odd composite counterexamples below
-305017² = 93,035,370,289. The numerical bound for multiples of 6263 is
-6263·305017² = 582,680,524,120,007.
+310019² = 96,111,780,361. The numerical bound for multiples of 6263 is
+6263·310019² = 601,948,080,400,943.
 
 [Factor6263Powers.lean](problems/a284760/Factor6263Powers.lean)
 handles numbers of the form 6263·m^a. The surviving residue 3289 has
@@ -2066,11 +2073,11 @@ indices 62 and 68 to cube tests at 266689 and 123143, respectively.
 The checked cube residues are 5871916755845760 and 1060811502499795.
 Their nonvanishing gives a reduced-index floor of 70.
 [Index 62 and 68 certificates](problems/a284760/BernoulliIndex68.lean)
-Numerical numerator factorizations leave no prime at indices 72 and
-74 below the same cutoff after applying the cofactor and prime bounds.
-For indices 70 and 76 the remaining primes are 688531 and 58231.
-Their direct cube residues are 86347061050340618 and 157504952818450,
-respectively. Lean replay of these modular sums has started.
+At the same cutoff, Lean rules out indices 72 and 74 and reduces
+indices 70 and 76 to cube tests at 688531 and 58231, respectively.
+The residue at 58231 is 157504952818450 and has been checked in Lean.
+The direct residue at 688531 is 86347061050340618 and its Lean
+replay is in progress.
 
 A divisor q ≥ 7 of an odd quartic zero also restricts the index
 at every prime divisor p with p−1 = 2bq. Lean proves that p must
