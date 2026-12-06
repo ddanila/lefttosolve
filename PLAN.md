@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, finish the field-size bound for split groups with length-changing graph automorphisms in bad characteristic. Use a curve with one long and one short root element separated by a fixed group element, and test that the leading coefficient has rank one before and after the graph action.
+- Offline action: For MO 428515, address the locally solvable subgroup left by the uniform radical-index theorem for quartic covers. Look for an identity on each finite solvable layer with coefficients chosen uniformly from the cover. A bound on derived length alone cannot handle groups of exponent four.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

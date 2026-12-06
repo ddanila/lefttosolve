@@ -17497,3 +17497,193 @@ product has rank one on a good
 sample and the degree bounds the
 projective target test. This gives
 the stated estimate.
+
+### A two-root line handles length-changing graph automorphisms
+
+The remaining split cases are $B_2$ and
+$F_4$ in characteristic two and $G_2$
+in characteristic three. Their special
+isogeny $\sigma$ exchanges the two root
+lengths, sending a long-root parameter
+$t$ to $t$ and a short-root parameter
+$t$ to $t^p$. Its square is the prime
+Frobenius, so the additional graph part
+of a finite-group automorphism can
+be taken to be either $1$ or $\sigma$.
+[Special graph automorphisms](https://paperzz.com/doc/7130367/on-finitely-generated-profinite-groups--ii)
+[Algebraic special isogenies](https://people.clas.ufl.edu/sin/files/extensions-of-simple-modules-for-special-algebraic-groups.pdf)
+
+In the adjoint representation write
+$L_\alpha$ for the quadratic leading
+coefficient of a long root element.
+It has rank one, with column $e_\alpha$
+and row extracting the opposite-root
+coordinate. For a short root $\beta$
+write $H_\beta$ for its degree-$p$
+leading coefficient. The degrees
+are at most $p$: two roots in such
+a string are separated by at most
+$2\sqrt p$ short-root lengths, and
+$\lfloor2\sqrt p\rfloor=p$ here.
+Moreover $H_\beta$ takes some long
+root vector to a nonzero long root
+vector. In types $B_2,F_4$ use the
+short root $e_1$ and the string from
+$-e_1+e_2$ to $e_1+e_2$. In type
+$G_2$ use the string starting at
+the long simple root and adding
+the short simple root three times.
+In each case the negative step is
+absent, so the top Chevalley root
+coefficient is $\pm1$. The argument
+then transports to any short root
+by the Weyl group.
+
+Fix one long root $\alpha$ and one
+short root $\beta$. Use the curve
+
+$$
+X(t)=x_\alpha(t) g x_\beta(t)
+$$
+
+with a fixed element $g$ to be
+chosen. The leading coefficient
+before applying the graph action
+is $L_\alpha\rho(g)H_\beta$; after
+that action it is
+$H_{\alpha^*}\rho(\sigma(g))L_{\beta^*}$,
+where stars denote the exchanged
+roots and $\rho$ is the adjoint
+representation. Both coefficients
+have rank at most one.
+
+Choose $g$ so that the row of the
+first coefficient is nonzero on
+some long root vector, and the
+column of the second has a nonzero
+long-root component. Each condition
+can be enforced by one nonvanishing
+matrix coefficient. For the first,
+start with a long-root input whose
+image under $H_\beta$ is a long root
+vector, and choose a Weyl element
+moving that image to the line
+detected by $L_\alpha$. For the
+second, choose $\sigma(g)$ moving
+the long-root output of $L_{\beta^*}$
+to a long-root input on which
+$H_{\alpha^*}$ has a nonzero long
+output. This shows nonvanishing
+over the algebraic closure, since
+the special isogeny is surjective
+there. On a dense root chart the
+two conditions are nonzero Laurent
+polynomials of bounded degree:
+$\sigma$ acts on its root parameters
+by fixed powers $1$ or $p$. Their
+product is nonzero, so there is a
+choice of $g$ in the finite simple
+group for all sufficiently large $q$.
+Smaller fields can be absorbed in
+the bound.
+
+For each resulting leading
+coefficient, the column orbit spans
+all long root vectors and their
+group translates. For the first
+coefficient the column itself is a
+long root vector. For the second,
+a nonzero long component can be
+isolated in the linear span of the
+torus orbit, since the torus weight
+characters are distinct over the
+algebraic closure. Weyl conjugation
+then gives every long root vector.
+The row of either coefficient is
+nonzero on this orbit span. These
+properties are preserved by inner
+diagonal and field actions. Hence
+every adjacent matrix coefficient
+in the sampled curve $A X(t) B$
+is a nonzero regular function of
+the transformed random $B$, for
+each fixed $A$. The bounded-degree
+big-cell argument gives probability
+$O(1/q)$ of a zero pairing.
+
+For the parameter degrees, jointly
+rotate the residues of the field
+exponents and the shifted exponents
+introduced by $\sigma$. There are
+at most $2d$ residues, so the total
+leading degree is at most
+$(p+2)d q^{1-1/(2d)}$. Outside the
+bad pairings the leading product
+has rank one, outside the target
+line. As before the scalar root
+count gives a field-size bound
+tending to zero. This completes
+the field-size estimates in the
+length-changing split cases.
+
+### Uniform radical index for quartic covers
+
+Combining the field-size estimates now
+removes the restriction on the socle
+families in the radical-index argument.
+The classification gives alternating,
+sporadic, and Lie-type simple factors.
+Bors's rank theorem bounds alternating
+degrees and classical ranks for a
+dense automorphic fibre. The field
+estimates above bound the field sizes
+in all the Lie-type families, including
+the ordinary and exceptional twists
+and the split cases with length-changing
+graph actions. The degree-at-most-four
+nonconstancy result then bounds the
+number of simple socle factors by
+the disjoint coordinate count.
+Consequently every finite group
+with an ordinary positive fibre of
+degree at most four and density
+$\delta>0$ has solvable radical index
+bounded solely by $\delta$.
+
+In particular, a locally finite group
+$G$ with a cover by $r$ ordinary
+positive equations of degrees at most
+four has a normal locally solvable
+subgroup of index bounded in terms of
+$r$. For each finite subgroup $F$
+containing all the coefficients, the
+cover restricts to $F$, so one fibre
+there has density at least $1/r$.
+Let $I$ be the resulting uniform
+bound on $[F:\operatorname{Rad}(F)]$.
+
+To pass to $G$, consider the compact
+space $\{0,1\}^{G}$ of membership
+functions. Impose the closed
+conditions for a normal subgroup $N$,
+the index bound $[G:N]\le I$, and
+the requirement that $N\cap F_0$
+is solvable for each finite subgroup
+$F_0$ of $G$. The index condition
+can be expressed for each tuple of
+$I+1$ elements by requiring that
+some pair have quotient in $N$.
+Every finite set of these conditions
+is supported in a finite subgroup
+$F$ containing the coefficients.
+There it is satisfied by
+$\operatorname{Rad}(F)$, whose
+intersections with the specified
+finite subgroups are solvable.
+Compactness gives the desired $N$.
+A uniform derived-length bound is
+a separate issue: even finite groups
+of exponent four can have unbounded
+derived length despite their full
+quartic law.
+[Burnside groups of exponent four](https://www.mathnet.ru/links/5818c7ba498a37c9156b147ba8f51da8/jsfu360.pdf)
