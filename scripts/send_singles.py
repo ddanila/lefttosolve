@@ -138,30 +138,21 @@ def file_one(path, data, receipt, handle, fork, revision, base_tree, options):
     if files != [(path, 'added', on_main.blob_id(data))] or parents != [revision]:
         return None, f'the commit does not add exactly this file on upstream main ({problem or files})'
     request = dict(title=ident, head=f'{handle}:{branch}', base='main', body=body_of(ident, receipt, options.agent, options.model))
-    for _ in range(8):
-        found, problem = api(lookup, attempts=2)
-        if not isinstance(found, list):
-            problem = f'PR lookup unavailable ({problem or "unexpected response"})'
-            if cooldown := queue_cooldown(include_scan_failure=False):
-                return None, f'{problem}; {cooldown}'
-            print(f'  WAIT {path}: {problem}. Checking again in 45 seconds.', flush=True)
-            time.sleep(45)
-            continue
-        if found:
-            return found[0]['number'], ''
-        opened, problem = api(f'repos/{UPSTREAM}/pulls', request, 'POST', attempts=1)
-        if opened:
-            return opened['number'], ''
-        if cooldown := queue_cooldown(include_scan_failure=False):
-            return None, f'PR creation needs reconciliation ({problem}; {cooldown})'
-        print(f'  WAIT {path}: PR creation unverified ({problem}). Checking again in 45 seconds.', flush=True)
-        time.sleep(45)
-    found, lookup_problem = api(lookup, attempts=2)
-    if isinstance(found, list) and found:
-        return found[0]['number'], 'reconciled after the final attempt'
+    found, problem = api(lookup, attempts=1, timeout=30)
     if not isinstance(found, list):
-        return None, f'final PR lookup unavailable ({lookup_problem or "unexpected response"})'
-    return None, f'pull request: {problem}'
+        return None, f'PR lookup unavailable ({problem or "unexpected response"})'
+    if found:
+        return found[0]['number'], ''
+    opened, problem = api(f'repos/{UPSTREAM}/pulls', request, 'POST', timeout=30)
+    if opened:
+        return opened['number'], ''
+    if cooldown := queue_cooldown(include_scan_failure=False):
+        return None, f'PR creation needs reconciliation ({problem}; {cooldown})'
+    found, lookup_problem = api(lookup, attempts=1, timeout=30)
+    if isinstance(found, list) and found:
+        return found[0]['number'], 'reconciled after an uncertain create'
+    detail = lookup_problem or ('no matching PR yet' if isinstance(found, list) else 'unexpected response')
+    return None, f'PR creation needs reconciliation ({problem}; {detail})'
 
 
 def main():
@@ -220,7 +211,13 @@ def main():
     if not commit:
         sys.exit(f'send_singles: could not read the upstream commit ({problem}). Nothing sent')
     done = failed = 0
-    for path, (data, receipt) in take.items():
+    for index, (path, (data, receipt)) in enumerate(take.items()):
+        if index:
+            if cooldown := queue_cooldown(include_scan_failure=False):
+                print(f'  DEFERRED {len(take) - index} remaining files: {cooldown}', flush=True)
+                failed += len(take) - index
+                break
+            time.sleep(20)
         number, note = file_one(path, data, receipt, handle, fork, revision, commit['tree']['sha'], options)
         stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
         if number:
@@ -234,7 +231,6 @@ def main():
         else:
             failed += 1
             print(f'  FAILED {path}: {note}', flush=True)
-        time.sleep(20)
     print(f'send_singles: opened {done}, failed {failed}. Commit SINGLES.md and put the numbers into PLAN.md; run it '
           'again for the failed ones when due')
     return int(bool(failed))

@@ -73,20 +73,43 @@ class Filing(unittest.TestCase):
             self.assertEqual(send_singles.api('write', {}, 'POST'), (None, 'HTTP 502'))
         request.assert_called_once()
 
-    def test_create_retries_wait_for_a_readable_lookup_and_can_recover_closed_pr(self):
+    def test_uncertain_create_can_recover_closed_pr_without_sleep(self):
         seen = {'files': [{'filename': 'proofs/mo-1.lean', 'status': 'added',
                            'sha': on_main.blob_id(PROOF)}], 'parents': [{'sha': 'base'}]}
         responses = [([], ''), ({'sha': 'tree'}, ''), ({'sha': 'head'}, ''),
                      ({'object': {'sha': 'head'}}, ''), (seen, ''),
-                     ([], ''), (None, 'HTTP 502'), (None, 'HTTP 502'),
+                     ([], ''), (None, 'HTTP 502'),
                      ([{'number': 42, 'state': 'closed'}], '')]
         with (patch.object(send_singles, 'api', side_effect=responses) as api,
-              patch.object(send_singles.time, 'sleep')):
-            self.assertEqual(self.file(), (42, ''))
+              patch.object(send_singles.time, 'sleep') as sleep,
+              patch.object(send_singles, 'queue_cooldown', return_value=None)):
+            self.assertEqual(self.file(), (42, 'reconciled after an uncertain create'))
+        sleep.assert_not_called()
         writes = [call for call in api.call_args_list if len(call.args) >= 3 and
                   call.args[0] == f'repos/{send_singles.UPSTREAM}/pulls']
         self.assertEqual(len(writes), 1)
         self.assertIn('base=main&state=all', api.call_args.args[0])
+
+    def test_uncertain_create_yields_when_lookup_cannot_confirm_it(self):
+        seen = {'files': [{'filename': 'proofs/mo-1.lean', 'status': 'added',
+                           'sha': on_main.blob_id(PROOF)}], 'parents': [{'sha': 'base'}]}
+        for lookup, cooldown, detail in ((None, None, 'HTTP 502'),
+                                         ([], None, 'no matching PR yet'),
+                                         (None, 'deferred until 13:00 UTC', '13:00 UTC')):
+            responses = [([], ''), ({'sha': 'tree'}, ''), ({'sha': 'head'}, ''),
+                         ({'object': {'sha': 'head'}}, ''), (seen, ''),
+                         ([], ''), (None, 'HTTP 502')]
+            if cooldown is None:
+                responses.append((lookup, 'HTTP 502' if lookup is None else ''))
+            with (patch.object(send_singles, 'api', side_effect=responses) as api,
+                  patch.object(send_singles, 'queue_cooldown', return_value=cooldown),
+                  patch.object(send_singles.time, 'sleep') as sleep):
+                number, problem = self.file()
+            self.assertIsNone(number)
+            self.assertIn('PR creation needs reconciliation', problem)
+            self.assertIn(detail, problem)
+            self.assertEqual(api.call_count, len(responses))
+            sleep.assert_not_called()
 
 
 if __name__ == '__main__':
