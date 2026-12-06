@@ -1117,6 +1117,12 @@ minimum multiplicity k, the input is at least
 6263·10007^(k(d−1))·10009^e, where e is the least integer at least k
 that is not divisible by five.
 
+Combining the order-two, order-three and order-five tests gives a
+uniform bound when k is divisible by 2, 3 or 5. At least one of the
+d prime exponents then exceeds k, forcing an input of at least
+6263·10007^(k·d+1). The order-three case also covers odd multiples
+of three that are coprime to five.
+
 If the cofactor has an even number of prime factors counted with
 multiplicity, Lean proves that one is at least 10067. All primes in
 [10007, 10067) have negative Euler character modulo 101, and the

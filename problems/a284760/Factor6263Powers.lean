@@ -542,6 +542,35 @@ theorem cofactor_lower_bound_of_fifth_character_6263 (m k : ℕ)
   obtain ⟨hrp, hrd, _⟩ := Nat.mem_primeFactors.mp hr
   exact cofactor_prime_divisor_ge_10007 m r hn ho hrp hrd hz
 
+/-- If the minimum multiplicity is divisible by 2, 3 or 5, at
+least one cofactor prime exceeds that minimum. -/
+theorem cofactor_lower_bound_of_character_multiplicity_6263 (m k : ℕ)
+    (hn : 7 ≤ 6263 * m) (ho : Odd (6263 * m))
+    (hz : (6263 * m) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * m), i ^ (6263 * m - 2))
+    (hmultiplicity : ∀ q ∈ m.primeFactors, k ≤ m.factorization q)
+    (hk : 2 ∣ k ∨ 3 ∣ k ∨ 5 ∣ k) :
+    6263 * ((10007 ^ k) ^ (m.primeFactors.card - 1) * 10007 ^ (k + 1)) ≤ 6263 * m := by
+  obtain ⟨hthree, hfive, htwo⟩ := cofactor_has_order_component_factors m hn ho hz
+  have advance (d q : ℕ) (hq : q ∈ m.primeFactors)
+      (hd : d ∣ k) (hnq : ¬ d ∣ m.factorization q) : k + 1 ≤ m.factorization q := by
+    have := hmultiplicity q hq
+    by_contra! hle
+    exact hnq ((show k = m.factorization q by omega) ▸ hd)
+  have hwitness : ∃ q ∈ m.primeFactors, k + 1 ≤ m.factorization q := by
+    rcases hk with h | h | h
+    · obtain ⟨q, hq, hnq, _⟩ := htwo
+      exact ⟨q, hq, advance 2 q hq h hnq⟩
+    · obtain ⟨q, hq, hnq, _⟩ := hthree
+      exact ⟨q, hq, advance 3 q hq h hnq⟩
+    · obtain ⟨q, hq, hnq, _⟩ := hfive
+      exact ⟨q, hq, advance 5 q hq h hnq⟩
+  obtain ⟨q, hq, hexp⟩ := hwitness
+  have hfloor (r : ℕ) (hr : r ∈ m.primeFactors) : 10007 ≤ r := by
+    obtain ⟨hrp, hrd, _⟩ := Nat.mem_primeFactors.mp hr
+    exact cofactor_prime_divisor_ge_10007 m r hn ho hrp hrd hz
+  exact cofactor_lower_bound_with_distinguished_prime m q 10007 10007 k (k + 1)
+    (by omega) hq (hfloor q hq) hexp hmultiplicity hfloor
+
 /-- A cofactor with an even number of prime factors counted with
 multiplicity must contain a prime at least 10067. -/
 theorem cofactor_has_prime_ge_10067_of_even_factor_count_6263 (m : ℕ)
