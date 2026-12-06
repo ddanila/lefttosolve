@@ -2059,10 +2059,9 @@ single cube test at 186707. Its checked residue is
 [Index 58 certificate](problems/a284760/BernoulliIndex58.lean)
 At the same cutoff, Lean rules out indices 64 and 66 and reduces
 indices 62 and 68 to cube tests at 266689 and 123143, respectively.
-The numerical screen found one square class at each of these primes.
-Their direct cube residues are 5871916755845760 and 1060811502499795.
-The Lean replay of those two sums is in progress. The verified
-reduction would then give a reduced-index floor of 70.
+The checked cube residues are 5871916755845760 and 1060811502499795.
+Their nonvanishing gives a reduced-index floor of 70.
+[Index 62 and 68 certificates](problems/a284760/BernoulliIndex68.lean)
 Numerical numerator factorizations leave no prime at indices 72 and
 74 below the same cutoff after applying the cofactor and prime bounds.
 For indices 70 and 76 the remaining primes are 688531 and 58231.
