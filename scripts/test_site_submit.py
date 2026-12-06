@@ -313,12 +313,12 @@ class VerifyAttempt(unittest.TestCase):
                                (dict(seq=42, submission=submission), 0),
                                (dict(seq=43, submission=submission), 11),
                                (dict(seq=42, submission='../wrong'), 11)):
-            with self.subTest(data=data), patch('site_submit.curl') as curl, \
+            with self.subTest(data=data), tempfile.TemporaryDirectory() as folder, \
+                    patch('site_submit.PENDING', Path(folder)), \
+                    patch('site_submit.reconciliation_json', return_value=data) as lookup, \
                     patch('site_submit.verify_attempt', return_value=0) as verify, patch('builtins.print'):
-                curl.return_value = subprocess.CompletedProcess([], 0, json.dumps(data))
                 self.assertEqual(site_submit.verify_receipt(attempt, 42), expected)
-                curl.assert_called_once_with('--fail', '--max-time', '12', '--header', 'Accept: application/json',
-                                             f'{site_submit.SITE}/r/42', timeout=13)
+                lookup.assert_called_once_with(f'{site_submit.SITE}/r/42', '--header', 'Accept: application/json')
                 if expected == 0:
                     verify.assert_called_once_with(attempt, submission)
                 else:
@@ -347,18 +347,55 @@ class VerifyAttempt(unittest.TestCase):
                 (dict(data, state='shadow'), 11),
                 (None, 11),
             ):
-                with self.subTest(payload=payload), patch('site_submit.curl') as curl, patch('builtins.print'):
-                    curl.return_value = subprocess.CompletedProcess([], 0, json.dumps(payload))
+                with self.subTest(payload=payload), \
+                        patch('site_submit.reconciliation_json', return_value=payload) as lookup, patch('builtins.print'):
                     self.assertEqual(site_submit.verify_attempt(attempt, submission), expected)
-                    curl.assert_called_once_with('--fail', '--max-time', '12',
-                                                 f'{site_submit.SITE}/api/submissions/{submission}', timeout=13)
+                    lookup.assert_called_once_with(f'{site_submit.SITE}/api/submissions/{submission}')
                     self.assertEqual(record.read_bytes(), before)
             legacy = json.loads(before)
             del legacy['sha256']
             record.write_text(json.dumps(legacy))
-            with patch('site_submit.curl', return_value=subprocess.CompletedProcess([], 0, json.dumps(data))), \
+            with patch('site_submit.reconciliation_json', return_value=data), \
                     patch('builtins.print'):
                 self.assertEqual(site_submit.verify_attempt(attempt, submission), 0)
+
+    def test_gateway_defers_reconciliation_reads_and_keeps_attempt(self):
+        attempt, submission = 'ab' * 16, 'cd' * 12
+
+        def gateway(*args, **kwargs):
+            Path(args[args.index('--dump-header') + 1]).write_text(
+                'HTTP/2 502\nRetry-After: 600\nX-Request-ID: read123\nSet-Cookie: private\n\n')
+            return subprocess.CompletedProcess([], 0, 'Bad Gateway\n502')
+
+        with tempfile.TemporaryDirectory() as folder, patch('site_submit.PENDING', Path(folder)), \
+                patch('site_submit.curl', side_effect=gateway) as curl, patch('builtins.print') as report:
+            record = site_submit.write_pending(attempt, 'owner', {'proofs/mo-1.lean': PROOF.decode()})
+            before = record.read_bytes()
+            self.assertEqual(site_submit.verify_attempt(attempt, submission), 11)
+            self.assertEqual(site_submit.verify_receipt(attempt, 42), 11)
+            now = dt.datetime.now(dt.timezone.utc)
+            self.assertIsNotNone(site_submit.read_cooldown(Path(folder)/'read-retry-after',
+                                                          now + dt.timedelta(seconds=590)))
+            self.assertIsNone(site_submit.site_post_cooldown(now))
+            self.assertEqual(record.read_bytes(), before)
+            output = ' '.join(call.args[0] for call in report.call_args_list)
+            self.assertIn('x-request-id: read123', output)
+            self.assertNotIn('private', output)
+            curl.assert_called_once()
+
+    def test_valid_receipt_hint_honors_retry_before_followup_verification(self):
+        attempt, submission = 'ab' * 16, 'cd' * 12
+
+        def hint(*args, **kwargs):
+            Path(args[args.index('--dump-header') + 1]).write_text('HTTP/2 200\nRetry-After: 300\n\n')
+            return subprocess.CompletedProcess([], 0, json.dumps({'seq': 42, 'submission': submission}) + '\n200')
+
+        with tempfile.TemporaryDirectory() as folder, patch('site_submit.PENDING', Path(folder)), \
+                patch('site_submit.curl', side_effect=hint) as curl, patch('builtins.print') as report:
+            self.assertEqual(site_submit.verify_receipt(attempt, 42), 11)
+            self.assertIn(f'--verify-attempt {attempt} {submission}',
+                          ' '.join(call.args[0] for call in report.call_args_list))
+            curl.assert_called_once()
 
 
 if __name__ == '__main__':

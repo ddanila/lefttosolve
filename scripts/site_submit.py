@@ -190,18 +190,26 @@ def retry_deadline(now, seconds, retry_after='', reset=''):
 
 def pause_site_posts(seconds, retry_after='', reset=''):
     """Persist the delay under the sender lock. Readers see a complete deadline."""
+    write_cooldown(PENDING/'retry-after', seconds, retry_after, reset)
+
+
+def write_cooldown(path, seconds, retry_after='', reset=''):
     now = dt.datetime.now(dt.timezone.utc)
     deadline = retry_deadline(now, seconds, retry_after, reset)
-    if existing := site_post_cooldown(now):
+    if existing := read_cooldown(path, now):
         deadline = max(deadline, dt.datetime.fromisoformat(existing))
-    temporary = PENDING/'retry-after.tmp'
+    temporary = path.with_suffix('.tmp')
     temporary.write_text(deadline.isoformat(timespec='seconds'))
-    temporary.replace(PENDING/'retry-after')
+    temporary.replace(path)
 
 
 def site_post_cooldown(at):
+    return read_cooldown(PENDING/'retry-after', at)
+
+
+def read_cooldown(path, at):
     try:
-        deadline = dt.datetime.fromisoformat((PENDING/'retry-after').read_text())
+        deadline = dt.datetime.fromisoformat(path.read_text())
     except (FileNotFoundError, ValueError):
         return None
     if deadline.tzinfo is not None and deadline > at:
@@ -337,6 +345,53 @@ def status(handle):
     return 0
 
 
+def reconciliation_json(url, *args):
+    """Fetch one reconciliation record without retrying an unavailable read."""
+    cooldown = PENDING/'read-retry-after'
+    PENDING.mkdir(parents=True, exist_ok=True)
+    with (PENDING/'read.lock').open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print('SITE: another reconciliation lookup is running.')
+            return None
+        if retry := read_cooldown(cooldown, dt.datetime.now(dt.timezone.utc)):
+            print(f'SITE: reconciliation lookup deferred until {retry}.')
+            return None
+        with tempfile.TemporaryDirectory() as folder:
+            headers = Path(folder)/'headers'
+            try:
+                result = curl('--connect-timeout', '5', '--max-time', '12',
+                              '--dump-header', str(headers), '--write-out', '\n%{http_code}',
+                              *args, url, timeout=13)
+            except subprocess.TimeoutExpired:
+                result = subprocess.CompletedProcess([], 28, '')
+            except (OSError, subprocess.SubprocessError) as error:
+                print(f'SITE: reconciliation lookup unavailable ({type(error).__name__}).')
+                return None
+            body, _, code = result.stdout.rpartition('\n')
+            fields = response_headers(headers)
+        data = None
+        if result.returncode == 0 and code == '200':
+            try:
+                data = json.loads(body)
+            except ValueError:
+                pass
+        retry_after = fields.get('retry-after', '')
+        exhausted = fields.get('x-ratelimit-remaining') == '0'
+        if (retry_after or exhausted or code in ('429', '500', '502', '503', '504')
+                or result.returncode == 28 or (code == '200' and not isinstance(data, dict))):
+            reset = fields.get('x-ratelimit-reset', '') if exhausted else ''
+            write_cooldown(cooldown, 300 if code == '429' or exhausted else 120, retry_after, reset)
+        if not isinstance(data, dict):
+            detail = ', '.join(f'{name}: {clean(value)}' for name, value in fields.items())
+            print(f'SITE: reconciliation lookup unavailable (HTTP {code or "unknown"}, '
+                  f'curl exit {result.returncode}{", " + detail if detail else ""}).')
+        if retry := read_cooldown(cooldown, dt.datetime.now(dt.timezone.utc)):
+            print(f'SITE: next reconciliation lookup after {retry}.')
+        return data if isinstance(data, dict) else None
+
+
 def verify_attempt(attempt, submission):
     """Report exact receipts for the attempted write, without altering local state."""
     try:
@@ -344,11 +399,7 @@ def verify_attempt(attempt, submission):
     except (OSError, ValueError):
         print(f'SITE: no readable pending attempt {attempt}')
         return 1
-    try:
-        result = curl('--fail', '--max-time', '12', f'{SITE}/api/submissions/{submission}', timeout=13)
-        data = json.loads(result.stdout) if result.returncode == 0 else None
-    except (OSError, ValueError, subprocess.SubprocessError):
-        data = None
+    data = reconciliation_json(f'{SITE}/api/submissions/{submission}')
     handle = record['handle'].casefold()
     if (not isinstance(data, dict) or data.get('id') != submission
             or not isinstance(data.get('handle'), str) or data['handle'].casefold() != handle
@@ -381,12 +432,7 @@ def verify_attempt(attempt, submission):
 
 def verify_receipt(attempt, number):
     """Use a receipt as a hint, then verify the entire recorded attempt."""
-    try:
-        result = curl('--fail', '--max-time', '12', '--header', 'Accept: application/json',
-                      f'{SITE}/r/{number}', timeout=13)
-        data = json.loads(result.stdout) if result.returncode == 0 else None
-    except (OSError, ValueError, subprocess.SubprocessError):
-        data = None
+    data = reconciliation_json(f'{SITE}/r/{number}', '--header', 'Accept: application/json')
     submission = None
     if isinstance(data, dict) and type(data.get('seq')) is int and data['seq'] == number:
         submission = data.get('submission')
@@ -394,6 +440,10 @@ def verify_receipt(attempt, number):
              if isinstance(submission, str) else None)
     if match is None:
         print('SITE: receipt did not identify a submission. Keep the attempt pending.')
+        return 11
+    if read_cooldown(PENDING/'read-retry-after', dt.datetime.now(dt.timezone.utc)):
+        print(f'SITE: receipt {number} points to submission {match[1]}. '
+              f'Resume with --verify-attempt {attempt} {match[1]} when the lookup cooldown expires.')
         return 11
     return verify_attempt(attempt, match[1])
 
