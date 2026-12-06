@@ -13892,6 +13892,45 @@ This trades exact commutation on $A$ for bounds
 on the relevant action commutators, without a
 bound on the exponent of $G$ itself.
 
+### A majority bounds commutators of a class-two action image
+
+Let an automorphism $\theta$ invert a fraction
+$\delta>1/2$ of a finite class-two 2-group $Q$.
+On the abelianization, the inverted elements form
+a subgroup. Their density there is at least
+$\delta$, so $\theta$ acts by inversion on the
+entire abelianization. Hence $q(x)=x\theta(x)$
+lies in $Q'$ and is central. Collection gives
+
+$$
+q(xy)=q(x)q(y)(xyx^{-1}y^{-1}).
+$$
+
+For each fixed $x$, a fraction at least $2\delta-1$
+of the elements $y$ have both $y$ and $xy$ inverted.
+For these $y$, the commutator $xyx^{-1}y^{-1}$
+equals $q(x)^{-1}$. The commutator map in $y$ is a
+homomorphism into the center, so each nonempty fibre
+has relative size equal to the reciprocal of the
+image order. Its image therefore has order at most
+$1/(2\delta-1)$. Let $2^c$ be the largest power of
+two up to that bound. Every commutator has order
+dividing $2^c$. Since $Q'$ is abelian, its exponent
+also divides $2^c$.
+
+Apply this to the action image of $P$ on $2A$ when
+that image has class at most two and $J^2$ centralizes
+the action on $A$. With displacements in $J_2$ or
+$I_2$, a passing shifted element yields an inverted
+action on $2A$ as above. The action commutator bound
+now follows from the original majority margin:
+the commutators act trivially on $2^{c+1}A$ by the
+displacement order equality. The doubled layer of
+$B=2^c A$ thus has abelian action. The resulting power
+factor is $2^{c+3}$ in the order-lowering case and
+$2^{c+3+W}$ in the image-containment case, where $W$
+is the chain weight on $B$ if $B$ is nontrivial.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
