@@ -217,7 +217,8 @@ private theorem not_bernoulli_num_dvd_of_pair_sum
   pow_not_dvd_rangeMoment_of_modular_sum p 2 k residue hs hpos hlt
     ((prime_square_dvd_moment_iff_bernoulli_num p k hk hkl).mpr hd)
 
-private theorem not_quartic_zero_three_primes_of_middle_sum
+/-- A nonzero middle-prime square residue excludes the three-prime input. -/
+theorem not_quartic_zero_three_primes_of_middle_sum
     (q r k residue : ℕ) (hq : q.Prime) (hr : r.Prime) (hlo : 6263 < q) (hqr : q < r)
     (hk : k = (6263 * r - 3) % (q - 1)) (hk0 : k ≠ 0) (hkl : k + 1 < q)
     (hpos : 0 < residue) (hlt : residue < q ^ 2)
@@ -308,11 +309,14 @@ theorem quartic_zero_three_prime_product_ge_91347083 (q r : ℕ)
 
 /-- Below the three-prime product floor, a composite quartic zero
 divisible by 6263 must have a prime cofactor in the surviving class. -/
-theorem quartic_zero_6263_has_prime_cofactor_lt_100270433 (n : ℕ)
+theorem quartic_zero_6263_has_prime_cofactor_of_pair_bound (n B : ℕ)
     (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
-    (hbound : n < 6263 * 100270433)
+    (hbound : n < 6263 * B) (hB : B ≤ 9203 * 9203 ^ 2)
+    (hpair : ∀ q r : ℕ, q.Prime → r.Prime → q ≤ r → q ≠ 6263 → r ≠ 6263 →
+      let m := 6263 * (q * r)
+      7 ≤ m → Odd m → m ^ 4 ∣ (∑ i ∈ Ico 1 m, i ^ (m - 2)) → B ≤ q * r)
     (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
-    ∃ q, q.Prime ∧ 9203 ≤ q ∧ q < 100270433 ∧ n = 6263 * q ∧
+    ∃ q, q.Prime ∧ 9203 ≤ q ∧ q < B ∧ n = 6263 * q ∧
       q ≡ 3289 [MOD 6262] := by
   have hc := quartic_zero_6263_class n hn ho hp hz
   have hsingle : ¬ 6263 ^ 2 ∣ n := fun h =>
@@ -355,15 +359,26 @@ theorem quartic_zero_6263_has_prime_cofactor_lt_100270433 (n : ℕ)
       have hrlo := (Nat.pow_le_pow_left hrf 2).trans (Nat.minFac_sq_le_self (by omega) hnpr)
       have hprod := Nat.mul_le_mul (hfloor q hq hqs) hrlo
       rw [← hsr] at hprod
-      exact (not_lt_of_ge ((by decide : 100270433 ≤ 9203 * 9203 ^ 2).trans hprod)) hslt
+      exact (not_lt_of_ge (hB.trans hprod)) hslt
     have hqr : q ≤ r := Nat.minFac_le_of_dvd hrp.two_le hrs
     have hqne : q ≠ 6263 := fun he => hsno (he ▸ hqs)
     have hrne : r ≠ 6263 := fun he => hsno (he ▸ hrs)
     rw [hsr] at hn ho hz hslt
-    exact (not_lt_of_ge (quartic_zero_three_prime_product_ge_100270433 q r hq hrp
+    exact (not_lt_of_ge (hpair q r hq hrp
       hqr hqne hrne hn ho hz)) hslt
   have hleft : 6263 * s ≡ s [MOD 6262] := by
     simpa only [one_mul] using (show 6263 ≡ 1 [MOD 6262] by decide).mul_right s
   exact ⟨s, hsp, hfloor s hsp (dvd_refl s), hslt, rfl, hleft.symm.trans hc⟩
+
+/-- Below the three-prime product floor, a composite quartic zero
+divisible by 6263 must have a prime cofactor in the surviving class. -/
+theorem quartic_zero_6263_has_prime_cofactor_lt_100270433 (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
+    (hbound : n < 6263 * 100270433)
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    ∃ q, q.Prime ∧ 9203 ≤ q ∧ q < 100270433 ∧ n = 6263 * q ∧
+      q ≡ 3289 [MOD 6262] :=
+  quartic_zero_6263_has_prime_cofactor_of_pair_bound n 100270433 hn ho hcomp hp hbound
+    (by decide) quartic_zero_three_prime_product_ge_100270433 hz
 
 end OMA.A284760

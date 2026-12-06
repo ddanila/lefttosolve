@@ -339,4 +339,34 @@ theorem smaller_prime_mem_of_6263_pair_below_142324395 (q r : ℕ)
   obtain ⟨d, hd⟩ := hw
   exact candidate_of_pairWitness q d hq hr hqr hlt hd
 
+/-- Certificates at the smaller primes convert the finite pair screen
+into a lower bound for three-prime quartic zeros. -/
+theorem quartic_zero_three_prime_product_ge_142324395_of_candidates_excluded
+    (hcert : ∀ q ∈ primePairSmallerCandidates142324395,
+      let r := partnerAbove9203 q
+      let n := 6263 * (q * r)
+      q.Prime → r.Prime → ¬ n ^ 4 ∣ ∑ i ∈ Finset.Ico 1 n, i ^ (n - 2))
+    (q r : ℕ) (hq : q.Prime) (hr : r.Prime) (hqr : q ≤ r)
+    (hqne : q ≠ 6263) (_hrne : r ≠ 6263)
+    (hn : 7 ≤ 6263 * (q * r)) (ho : Odd (6263 * (q * r)))
+    (hz : (6263 * (q * r)) ^ 4 ∣
+      ∑ i ∈ Finset.Ico 1 (6263 * (q * r)), i ^ (6263 * (q * r) - 2)) :
+    142324395 ≤ q * r := by
+  by_contra! hlt
+  have hqlo : 9203 ≤ q := by
+    by_contra! h
+    exact hqne (eq_6263_of_prime_dvd_lt_9203_of_quartic_zero _ q hn ho hq h
+      (dvd_mul_of_dvd_right (dvd_mul_right q r) 6263) hz)
+  have hc := quartic_zero_6263_class (6263 * (q * r)) hn ho (dvd_mul_right _ _) hz
+  have hleft : 6263 * (q * r) ≡ q * r [MOD 6262] := by
+    simpa only [one_mul] using (show 6263 ≡ 1 [MOD 6262] by decide).mul_right (q * r)
+  have hmod := hleft.symm.trans hc
+  have hrhi : r < 15465 := by
+    by_contra! h
+    have := Nat.mul_le_mul hqlo h
+    omega
+  have he := eq_partnerAbove9203 q r (hqlo.trans hqr) hrhi hmod
+  have hqmem := smaller_prime_mem_of_6263_pair_below_142324395 q r hq hr hqlo hqr hlt hmod
+  exact hcert q hqmem hq (he ▸ hr) (he ▸ hz)
+
 end OMA.A284760

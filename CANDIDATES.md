@@ -1526,6 +1526,10 @@ in windows of up to 64 and proves there are at most 33 candidates,
 each with a uniquely determined partner in the bounded interval.
 The Bernoulli checks for the additional pairs are separate.
 [Factor6263PairScreen.lean](problems/a284760/Factor6263PairScreen.lean)
+The verified combination theorem turns certificates for those
+33 pairs into the product bound 142,324,395. A companion theorem
+then uses any certified pair bound up to the cube of 9203 to
+deduce that the cofactor must be prime below that bound.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
