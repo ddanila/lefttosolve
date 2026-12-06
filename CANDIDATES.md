@@ -8307,3 +8307,85 @@ with at least the resulting number
 of subgroups can be multiplied by
 the inductive quotient comparison,
 preserving all marked weights.
+
+### The distinct-size restriction can be removed for three orbit blocks
+
+Let \(H_1<A_m\) have three natural
+orbits of sizes \(a,b,c\ge3\), and
+contain the alternating product on
+those orbits. The squarefree comparison
+holds without a distinct-sum assumption.
+
+First, the largest size cannot be
+the sum of the other two. If \(c=a+b\),
+the multinomial part of the index
+contains
+\(\binom{2c}{c}\binom ca\).
+The central coefficient has
+\(2\)-valuation \(s_2(c)\). If that
+valuation is one, \(c\) is a power
+of two and every interior coefficient
+\(\binom ca\) is even, by
+\((1+X)^c=1+X^c\) over \(\mathbb F_2\).
+Thus the multinomial is divisible
+by four in either case.
+All three sizes cannot be equal
+either: the unordered three-block
+partition index would divide
+\([A_m:H_1]\), while the exact
+three-block check gives only block
+size two.
+
+The only new case is then \(a=b\ne c\).
+Let \(B\) preserve the three blocks
+individually and let \(W\) also allow
+interchanging the equal pair.
+Here \(W/B=C_2\), and \(B\) modulo
+the alternating product is \(C_2^2\).
+Since \(H_1\le B\le W\) and its
+index is squarefree, \([W:H_1]\)
+cannot be divisible by four. This
+forces \(H_1=B\).
+
+Apply the intersecting-support
+construction above to an overgroup
+\(D\). With no merge, the group can
+only be \(B\) or \(W\). For any
+pair merge, the two resulting
+component sizes are distinct,
+since one size was never the
+sum of the other two. The image
+of the full three-block parity
+space in the two-component parity
+space is full. Thus each pair merge
+gives exactly the full setwise
+stabilizer of the merged components,
+and there is one top group.
+The six resulting overgroups fit
+the cyclic comparison, since the
+multinomial still contributes at
+least four different prime divisors.
+
+The normalizer of \(B\) is \(W\),
+with kernel of order two. The
+pair-merge groups are maximal
+stabilizers of unequal sets and
+are self-normalizing. Finally
+\(W\) is self-normalizing:
+its two natural orbits are the
+union of the equal blocks and
+the third block, of different
+sizes. A normalizer must preserve
+them. The only possible overgroup
+of \(W\) preserving these orbits
+is the full pair-merge group.
+Its alternating group on the
+union does not normalize \(W\),
+since its intersection with \(W\)
+is a nontrivial proper two-block
+stabilizer, which cannot be normal
+in that simple alternating group.
+The normalizer kernels therefore
+satisfy the unique-fiber criterion
+also in the proper minimal-normal
+orbit comparison.
