@@ -16943,3 +16943,280 @@ hyperplane being tested, which does not
 affect this bound. The rank-one leading
 coefficient and the projective target-line
 step are then as in the linear case.
+
+### Rank-two orthogonal lines give the field-size bound
+
+Let $Q$ be a nondegenerate quadratic form
+in dimension $m\ge5$ over $\mathbb F_q$,
+with Witt index at least two, and suppose
+$P\Omega(Q)$ is simple. Consider coefficient
+actions which lift on $\Omega(Q)$ to
+conjugation by invertible matrices composed
+with field maps. Then a degree-$d$ automorphic
+positive fibre has density at most
+
+$$
+\min\bigl(1,\,16(d-1)/q+dq^{-1/d}\bigr).
+$$
+
+The stated lift hypothesis is the ordinary
+semilinear description for orthogonal
+groups outside triality, with the
+characteristic-two odd-dimensional case
+treated in the symplectic family.
+[Orthogonal automorphisms](https://cjhb.site/Files.php/Books/Book%20Series/GTM/GTM251.The.Finite.Simple.Groups%2C.Robert.A..Wilson.9781848009875.pdf#page=89)
+
+Take two hyperbolic pairs $e_1,f_1$ and
+$e_2,f_2$ and let $M f_1=e_2$,
+$M f_2=-e_1$, with $M$ zero on the
+other basis vectors. Then $I+tM$
+preserves $Q$, and $M$ has square zero
+and rank two. For $q>2$, conjugating
+by a diagonal isometry scaling $e_1$
+by $\lambda\ne1$ and $f_1$ by
+$\lambda^{-1}$ sends $M$ to $\lambda M$.
+Thus every $I+tM$ is an orthogonal
+commutator and belongs to $\Omega(Q)$.
+The small-field bound is automatic.
+The commutator subgroup $\Omega(Q)$
+has index at most four in the full
+isometry group.
+[Orthogonal commutator subgroups](https://www.math.wm.edu/~vinroot/SubOrthoReal.pdf#page=3)
+
+Sample independent uniform $A,B$ in
+$\Omega(Q)$ and evaluate at
+$A(I+tM)B$. Rotate the field exponents
+by a largest gap as in the linear
+case. The degree-$p^{e_i}$ leading
+coefficient of each transformed
+factor is rank two. Factor it as a
+full-rank two-column matrix times a
+full-rank two-row matrix. The product
+of leading coefficients has rank
+two if each adjacent two-by-two
+pairing is invertible.
+
+Fix $A$ and one such pairing. The
+pairing is singular only if some
+line in its fixed two-dimensional
+column space maps, under the
+Frobenius transform of $B$, into
+the kernel of the two-row matrix.
+The latter kernel has codimension
+two. Conjugating matrices are
+absorbed in the fixed column space
+and the kernel. Thus it suffices to
+bound the orbit probability for
+any fixed nonzero vector, whether
+singular or nonsingular.
+
+For any quadratic value $a$, the
+set of nonzero vectors of value $a$
+has size at least $(q-1)q^{m-2}$:
+use a hyperbolic pair, choose its
+first coordinate nonzero and the
+remaining $m-2$ coordinates freely,
+and solve uniquely for the second
+coordinate. Witt extension makes
+this set an orbit of the isometry
+group, so its orbit under $\Omega$
+has size at least a quarter as
+large. In a codimension-two
+subspace the equation $Q=a$ has
+at most $2q^{m-3}$ solutions by
+the degree-two polynomial bound.
+The restricted polynomial is
+nonzero if $a\ne0$ by its constant
+term, and if $a=0$ because a
+totally singular subspace cannot
+have dimension $m-2$ when $m\ge5$.
+This also applies to the
+Frobenius transform of $Q$.
+Taking the union over the $q+1$
+lines bounds the singular-pairing
+probability by
+$8(q+1)/(q(q-1))\le16/q$.
+
+On every sample with invertible
+adjacent pairings the leading
+coefficient has rank two and hence
+lies outside the projective target
+line, whose nonzero matrices
+have rank $m$. The scalar polynomial
+argument bounds the passing fraction
+in $t$ by $dq^{-1/d}$. Averaging over
+$A,B$ now gives the claimed estimate.
+
+### A radical-index bound when the socle factors are covered by the field estimates
+
+Suppose a finite group $G$ has a fibre
+of an ordinary positive word of degree
+at most four and density $\delta>0$.
+Let $H=G/\operatorname{Rad}(G)$ and
+$S=\operatorname{Soc}(H)$. Assume that
+each factor of $S$ belongs to the
+families covered by the linear,
+unitary, symplectic or orthogonal
+estimates above, or to a fixed finite
+list of simple groups. Then $|H|$
+is bounded in terms of $\delta$ and
+that finite list.
+
+Projecting to $H$ retains the fibre
+density lower bound. Restrict to a
+coset of $S$ where the relative
+density is at least $\delta$, and move
+the fixed coefficients to the right.
+This gives an automorphic fibre on
+$S$, with the same degree. In the
+split rows the one- or two-occurrence
+estimates bound the factor orders.
+In the single-factor rows the field
+bounds above apply. Bors's automorphic
+fibre theorem bounds the classical
+Lie ranks in terms of $\delta$ and
+the degree, now applied to the
+normalized original equation on $G$.
+Thus every factor of $S$ has order at
+most some common $M$.
+[Bors, Theorem 1.2.2](https://arxiv.org/abs/1608.00131)
+
+For degrees at most four, Bors's
+strong multiplicity theorem gives
+nonconstancy on every simple factor,
+including for each split variation
+of the word. An automorphic fibre
+is a coset-word fibre after moving
+the automorphisms to the right in
+the holomorph. Therefore no row is
+identically equal to its target.
+Its input set has at most four
+factors, each of order at most $M$,
+and its passing fraction is at
+most $1-M^{-4}$.
+[Bors, Proposition 6.1 and the definition of very strong multiplicity bounding](https://arxiv.org/abs/1703.00408)
+
+Select rows with disjoint input
+sets greedily as before. If there
+are $k$ factors, at least $k/16$
+independent rows can be selected,
+so $\delta\le(1-M^{-4})^{k/16}$.
+This bounds $k$ and therefore
+$|S|$. A radical-free finite group
+centralizes its socle trivially,
+so $H$ embeds in $\operatorname{Aut}(S)$
+and $|H|$ is bounded as claimed.
+In a cover of fixed size a fibre
+of density at least the reciprocal
+of that size always exists.
+
+### The adjoint line handles length-preserving graph actions
+
+For a fixed split root system $\Phi$,
+the field-size argument also works
+in the adjoint Chevalley representation.
+It gives a bound of the form
+
+$$
+C_\Phi(d-1)/q+2d q^{-1/d}
+$$
+
+for degree-$d$ automorphic positive
+fibres, provided the graph parts of
+the coefficient actions preserve
+root lengths. This includes the
+triality actions in split $D_4$.
+
+Choose a long root $\alpha$. On a
+Chevalley basis, the adjoint action
+of its root element $x_\alpha(t)$
+is polynomial of degree two. Its
+quadratic coefficient has rank one:
+it sends the $-\alpha$ root vector
+to minus the $\alpha$ root vector
+and vanishes on the other basis
+vectors. Indeed the integral root
+formula on the opposite root vector
+is $e_{-\alpha}+t h_\alpha-t^2e_\alpha$.
+On a different root vector a term
+of degree at least two would require
+roots at distance at least twice
+the length of $\alpha$, which is
+possible only for the antipodal
+pair. On the Cartan part the action
+is linear in $t$.
+[Integral adjoint root formulas](https://docs.magma-maths.org/LieTheory/ChevalleyGroups/cst-presentations.html)
+
+Sample $A x_\alpha(t) B$ with
+$A,B$ independent uniform in the
+finite simple group. Inner-diagonal
+and length-preserving graph actions
+lift to linear conjugations on the
+Chevalley Lie algebra, with field
+actions applied to entries. After
+rotating the field exponents, the
+leading degrees are $2p^{e_i}$,
+and the leading coefficients are
+rank one as in the linear case.
+
+For an adjacent pairing, conditional
+on $A$ the relevant column vector
+is a nonzero scalar multiple of a
+long-root vector moved by the
+connected algebraic group. The row
+functional before multiplication
+by the random $B$ is, up to fixed
+linear transformations, extraction
+of the opposite root coefficient.
+The coefficient as a regular
+function of $B$ is nonzero over
+the algebraic closure: the Weyl
+group is transitive on long roots,
+so the column can be moved to
+the root space detected by that
+functional. This argument also
+covers the diagonal factors, which
+normalize the root-vector orbit
+over the algebraic closure.
+
+The probability that such a
+nonzero matrix coefficient vanishes
+on uniform finite-group input is
+$O_\Phi(1/q)$ uniformly in the
+chosen row and column. For a direct
+proof use the standard root
+parametrization of the big cell,
+using positive and negative root
+coordinates in $\mathbb F_q$ and
+coroot torus coordinates in
+$\mathbb F_q^\times$. Its image
+lies in the group and is Zariski
+dense over the algebraic closure.
+The adjoint matrix entries in the
+parameters are Laurent polynomials
+of bounded degree depending only
+on $\Phi$. For every fixed finite
+group element $b$, evaluating the
+matrix coefficient on the
+parametrized product times $b$
+therefore gives a nonzero
+polynomial of bounded degree
+after clearing torus denominators.
+The polynomial zero bound on
+the parameter grid is $O_\Phi(1/q)$.
+Averaging over uniform $b$ gives
+the same bound on uniform group
+input, since multiplication by
+every parametrized product
+preserves the uniform distribution.
+[Bruhat and root coordinates](https://openmaths.org/courses/AG-LTF/support/the-field-with-one-element--counting-over-finite-fields-and-the-limit-q-1.html)
+
+A union bound now controls bad
+adjacent pairings. Outside them,
+the rank-one leading coefficient
+of the product is nonzero and
+lies outside the target line.
+The same scalar-polynomial
+test in $t$ bounds the fibre
+by its total degree divided by
+$q$, at most $2d q^{-1/d}$.

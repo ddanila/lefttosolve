@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, extend the transvection-line estimate to orthogonal simple factors using rank-two root elements. The field-size bound now holds for linear, unitary, and symplectic factors with the stated action types. Check the orthogonal pairing estimate and separate exceptional graph actions.
+- Offline action: For MO 428515, extend the adjoint-line estimate to ordinary twisted types. The split length-preserving case, including triality actions, now has a field-size bound. Check a fixed long-root line and bounded-degree rational coordinates over the defining field for the twisted groups.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
