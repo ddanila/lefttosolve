@@ -4448,3 +4448,63 @@ arbitrary bounded-field families. The
 argument still needs control of field sizes
 at bounded Lie rank and of derived length
 inside the radicals.
+
+## Transvection collisions in higher linear and symplectic rank
+
+Let P = SL_n(F_q), n≥2, and allow inner, diagonal,
+field and inverse-transpose actions. On a coset of
+U(t) = I+tE₁₂ each of the three variable images
+again contributes a factor T_i(t) = I+t^(p^e_i)N_i,
+where q=p^f and N_i has rank one and square zero.
+Move the constant matrices M_i, the images of the
+coset representative, to the left as before.
+Equality at two distinct inputs gives the same
+trace calculation, with 2 replaced by n:
+tr(N₂ N₃) must vanish. This follows by cycling
+one factor past the trace and using T_i(s)T_i(t)
+= T_i(s+t). The coefficient multiplying
+tr(N₂ N₃) is nonzero for distinct parameters.
+
+Before moving the constants write the corresponding
+nilpotents as N′₂,N′₃. The necessary condition is
+now tr(M₃^(-1) N′₂ M₃ N′₃) = 0. Write a rank-one
+matrix as a column times a row. The trace of the
+product vanishes exactly when the image line of
+one matrix lies in the kernel hyperplane of the
+other, in at least one of the two directions.
+For uniform coset representative g in P, M₃
+is uniform in P. Both its action on lines and its
+action on hyperplanes are transitive. Thus each
+incidence has probability (q^(n-1)-1)/(q^n-1)
+< 1/q. Their union has probability less than
+2/q. The trace condition is unchanged when g
+is replaced by g U(t), since the extra third
+matrix commutes with N′₃. Therefore fewer than
+2/q of the U-cosets can have a collision.
+
+On the other cosets at most one input per
+target passes the cubic test. The total fiber
+fraction is less than 3/q. A target in PSL_n
+has at most n central lifts to SL_n, so its
+fraction is less than 3n/q. In particular an
+r-equation cubic cover of a projective linear
+section with these actions requires q < 3nr.
+Together with the bounded-rank reduction,
+this bounds the field sizes for the linear
+family of simple sections.
+
+For Sp_(2n)(F_q) the same reasoning works
+with a symplectic transvection and actions
+given by symplectic similitudes and field
+automorphisms. A rank-one symplectic nilpotent
+has the form v ↦ c⟨u,v⟩u for the alternating
+form. The product trace vanishes exactly
+when the two image lines are orthogonal,
+so the exceptional fraction is now less
+than 1/q by transitivity on lines. The
+cubic fiber fraction is less than 2/q,
+and less than 4/q in the projective quotient
+whose center in the covering matrix group
+has size at most two. This bounds the
+fields for the symplectic sections with
+the specified actions as well.

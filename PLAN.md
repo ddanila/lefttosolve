@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test a higher-rank bounded-Lie-type family with unbounded field size. Start with inner and diagonal cubic maps on SL3 and look for a bound from restricting the equation to rank-one unipotent directions.
+- Offline action: For MO 428515, extend the trace-incidence method to unitary and orthogonal sections. In the orthogonal case, test root subgroups with rank-two nilpotents and look for a count on totally singular planes.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
