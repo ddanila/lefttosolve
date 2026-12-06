@@ -9919,3 +9919,48 @@ upper and lower endpoints in the power filtration. A
 bound for all these sections alone does not give a
 uniform bound for the full power subgroup: the upper
 endpoint grows only when the lower endpoint grows too.
+
+### A doubly logarithmic derived-length bound in the BCH family
+
+The bounded-class words and the power-section argument
+combine to give a stronger quantitative estimate. Let
+P have integral BCH coordinates (A,4b) as above, and
+write P_m for its characteristic subgroup of 2^m-th
+powers. If a shifted quartic fibre in Pj has density
+greater than 7/8, then for any integers r≥1 and c≥2,
+
+    dl(P_(r+c−1) / P_((c+1)r)) ≤ 6
+
+whenever the upper endpoint exceeds the lower endpoint.
+
+Indeed on 2^r A modulo 2^((c+1)r)A the rescaled Lie
+bracket b has class at most c. Every iterated bracket
+on c+1 entries carries a factor 2^((c+1)r), and every
+term of the integral BCH law of that degree or higher
+vanishes for the same reason. Apply the bounded-class
+words to this section. They recover its Lie operations
+on the subgroup of 2^(c−1)-th powers, namely the section
+in the display. For the fibre argument first pass to
+P/P_((c+1)r), where density cannot decrease. Average over
+the cosets of the displayed characteristic subgroup,
+then translate a dense coset by a good representative.
+That representative acts on the subgroup by an
+automorphism of the larger section P_r/P_((c+1)r); it
+therefore preserves the recovered operations. Apply
+the direct finite BCH bound to this action.
+
+Taking c=r+1, the section runs from depth 2r to depth
+r(r+2). Start at r₀=4 and set r_(i+1)=⌊r_i(r_i+2)/2⌋.
+Then P_(2r_i)/P_(2r_(i+1)) has derived length at most
+six, being a quotient of the displayed section.
+The inequality r_(i+1)≥r_i²/2 implies
+r_i≥2·2^(2^i). If the additive exponent is 2^e,
+P_e=1, and it takes O(log log e) sections to reach
+depth e. The initial quotient P/P₈ has class at most
+four, since each commutator adds at least two to the
+depth. Summing derived lengths along this characteristic
+series gives dl(P) ≤ 3+6k whenever 2r_k≥e. This uses no
+equivariance assumption on the original BCH coordinates
+and works even with mixed additive exponents. A bound
+independent of e would still be needed for the
+unrestricted problem.

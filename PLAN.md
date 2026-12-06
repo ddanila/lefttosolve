@@ -370,5 +370,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, bounded Lie class gives intrinsic addition and a rescaled bracket on deep powers. The class-independent congruence recovers both operations on a growing characteristic section. Test whether the overlapping section bounds force a uniform bound on the full derived series.
+- Offline action: For MO 428515, bounded Lie class gives intrinsic addition and a rescaled bracket on deep powers. Characteristic power sections give a doubly logarithmic derived-length bound in the additive exponent depth. Test whether one derived-word estimate can be propagated across the section endpoints without adding their derived lengths.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
