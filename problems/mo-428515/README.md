@@ -11898,3 +11898,20 @@ displacements are inhomogeneous. An integral
 version still needs uniform control of the
 denominators in recovering the outer Lie
 operators and of the grade-zero torsion.
+
+The same calculation works in a genuinely graded
+torsion module without dividing by the quartic order.
+If one integer M kills V_0, W_0 and C_0 and kills the
+action of g_0 on V and W, then M kills both mixed
+pairing images. If a source or a shift has grade zero,
+its contribution is already killed by M. In the
+remaining cases multiply the displayed derivation
+identities by M wherever a grade-zero term was
+discarded. For a=1 and b=3 the identity
+p=Xz−b(v,Xw) first gives Mp=0, and applying Y gives
+the desired bound directly. For a=1 and b=2 both
+XYv and [Y,X]v are killed by M, so the two uses of
+the bound cost only one factor of M. In particular
+a graded Lie model with all the relevant grade-zero
+parts killed by four has mixed pairing exponent
+at most four on the two displacement spans.
