@@ -12535,3 +12535,97 @@ Together with the grade-zero logarithm bound,
 the graded mixed-pairing proof gives 1024.
 No bound on the nilpotence index of any
 individual displacement matrix is needed.
+
+### A uniform bound for every fixed nilpotency class of the outer action
+
+The split graded displacement bound extends to any
+fixed class c of the outer action images. It also
+applies to mixed-order modules as long as their
+outer displacements are divisible by four in their
+endomorphism rings. The key is to bootstrap the
+interpolation loss by truncating word logarithms
+in the integral free nilpotent Lie ring.
+
+Put d=c+1≥2. Work in one action endomorphism
+ring of additive exponent dividing 2ⁿ. For any
+action R write A=log R and choose D with A=4D.
+For a word in integer powers of actions, use
+exp(±t_i A_i) as its formal factors. The degree-j
+coefficients of the word logarithm, expressed
+in the D_i, have depth at least j+1 as before.
+Taking finite powers or logarithms can be done
+intrinsically in the endomorphism ring using the
+divided operators. In particular all these
+formal series give the actual evaluations on
+nonnegative integers.
+
+To start, truncate at degree n−2 for n≥3.
+The log of a left-nested group commutator of
+length d vanishes at all integer tuples by the
+class assumption. Its coefficient of t_1⋯t_d
+is the corresponding length-d Lie commutator
+of the action logarithms. This follows by
+induction on the group commutator, since the
+lowest mixed term of a commutator is the
+bracket of the leading terms in its inputs.
+The Newton formula in d variables therefore
+gives an initial exponent depth
+q=d⌊log₂(n−2)⌋ annihilating the length-d Lie
+commutators. For n≤2 the action is trivial.
+
+Suppose such an annihilator 2^q is known.
+Every length-d Lie commutator of the D_i is
+then killed by 2^(q+2d). For degree j>c, a
+homogeneous piece of a word logarithm lies
+rationally in the associative ideal generated
+by the length-d Lie relations. After factoring
+out its coefficient depth, the same ideal
+membership holds integrally by the Hall and
+PBW saturation argument above. Thus every
+piece with j≥q+2d−1 vanishes upon evaluation:
+its coefficients contain the whole annihilator
+of the length-d relations. All word logarithms
+can now be truncated at degree
+
+    m=q+2d−2.
+
+Repeat the commutator interpolation at this
+degree. It replaces the known annihilator
+depth by d⌊log₂(q+2d−2)⌋. This replacement
+is strictly smaller whenever
+q>B_d=4d⌈log₂(4d)⌉. To see this, write x=q/d
+and l=⌈log₂(4d)⌉. At x=4l one has
+log₂(d(x+2))≤l−2+2l<4l, and
+x−log₂(d(x+2)) is increasing thereafter.
+Repeated replacement hence yields an
+annihilator depth at most B_d, independent
+of both n and the rank. It can be tightened
+further by applying the same replacement to
+B_d whenever it decreases.
+
+Finally, truncate every word logarithm at
+m=B_d+2d−2 and put L=⌊log₂ m⌋. The quartic
+word of the powers of one action has zero
+logarithm on all integers. Its derivative
+is four times the grade-zero operator, which
+is thus killed by 2^(L+2). The quartic word
+of the commutator of two actions in powers
+has mixed derivative four times the total
+grade-zero component of their logarithmic
+commutator. It is killed after another
+2L powers of two by the two-variable Newton
+estimate. Inverse-phase extraction using the
+coefficient conjugates of the first action
+adds a factor of four and gives 2^(2L+4)
+on each opposite-grade commutator. Exact
+logarithmic pairing equivariance and the
+graded calculation now give the same bound
+on the mixed pairing images of actual
+displacements.
+
+In particular the bounds in this family no
+longer need fixed rank, fixed additive order,
+or bounded nilpotence of individual operators.
+The estimate grows with the nilpotency class
+of the outer action image. The unrestricted
+class case still requires another argument.
