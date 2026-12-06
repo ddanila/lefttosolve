@@ -402,3 +402,52 @@ in B.
 More generally, any subdirect B whose projections onto finite
 sets of coordinates are surjective meets this density hypothesis,
 including groups that omit the finite-support subgroup.
+
+## Subgroups of products of bounded-exponent factors
+
+For bounded-exponent coordinate groups, a closure argument treats
+arbitrary dependencies between coordinates. First let B be countable
+and embedded in a product of discrete bounded-exponent groups.
+Suppose the automorphisms used in the normalized cover come from a
+countable group of coordinate permutations and isomorphisms preserving
+B. Choose a separating set of coordinates by choosing one detecting
+coordinate for each nonidentity element of B. Close the set under
+that countable group of permutations. The resulting countable set
+still gives an injective embedding of B and retains the action.
+
+In the resulting countable product, take the closure L of B.
+It is completely metrizable as a closed subspace of a countable
+product of complete discrete metric spaces. The normalized equations
+give a finite closed cover of L by continuity and density. Baire
+gives an equation that holds on an open cylinder relative to L. Pick
+a representative a from B in that cylinder and let F be the finite
+set of coordinates defining it. If e is a common multiple of the
+exponents on F, then for every x in B, the element ax^e agrees with a
+on F. Substitution in the equation gives a relative positive
+polynomial that is identically 1 on B, with no need for a common
+exponent across all coordinates.
+
+This also handles a countable B embedded in a mixed product as in
+the preceding section, even when B is nondense. Separate the
+coordinates into the maximally almost periodic groups and the rest.
+The action preserves both sets because maximal almost periodicity is
+invariant under isomorphism. The projection of B onto the first set
+is maximally almost periodic. Its kernel embeds in the product of
+the remaining bounded-exponent groups. The relative lifting
+argument on the projection, followed by the closure argument on
+the kernel, yields a relative positive polynomial on B. In both
+steps the relevant cover comes from the original cover by
+restriction and projection.
+
+For the global cover-to-identity conclusion, countability costs no
+generality. If an ambient group G with a finite normal series of
+these factors were a counterexample, take the countable witness
+subgroup constructed above and intersect the series with it. Each
+resulting factor embeds in the corresponding original factor, the
+induced ambient action is countable, and its coordinate
+permutations still act on the original product. Apply the previous
+two arguments at each stage of the intersected series. Composing
+gives a global positive identity on the witness subgroup, a
+contradiction. Thus the finite normal series criterion allows
+arbitrary subgroups of the mixed products with the specified
+coordinate action, without any density or subdirectness requirement.

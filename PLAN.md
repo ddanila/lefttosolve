@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, investigate nondense subdirect products with dependencies across orbits. Check whether regrouping coordinates via the finite projections, or extracting a normal kernel from those projections, yields a relative positive identity.
+- Offline action: For MO 428515, test whether the product-closure argument can use arbitrary ambient automorphisms via a canonical family of bounded-exponent quotients instead of a given coordinate action.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
