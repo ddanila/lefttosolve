@@ -992,6 +992,52 @@ construction. A stronger extraction needs information
 that this construction lacks, such as reuse of the
 third and fourth points across different connectors.
 
+### Density forces four witness grids with distinct cross-pair lines
+
+Use the sixteen colors and the surviving lines from the
+dense-family argument. Form a graph on the four outside
+roles by replacing each surviving line by the six edges
+on its four points. The resulting copies of K₄ are
+edge-disjoint because two points determine a line. The
+graph has Θ(b²) vertices after discarding isolated vertices
+and Ω(b⁴) edge-disjoint K₄ copies. Hence it has Ω(b⁸)
+copies of K₄ by the
+[graph removal lemma](https://annals.math.princeton.edu/2011/174-1/p17).
+Each copy has one point from each role.
+
+Discard a copy if three of its vertices lie on one
+line. Its edges are supported by surviving lines, so
+the collinear triple belongs to one of those lines.
+There are O(b⁴) such triples and at most O(b²) ways
+to extend each to a copy. Thus Ω(b⁸) copies remain.
+Map one such copy to the eight endpoint labels of the
+first witness of each point. The map is injective by
+the matching property, so the resulting eight-part
+relation is dense. The same iterated fiber argument
+gives a complete product of eight m-element sets for
+every fixed m and sufficiently large b.
+
+This gives four m-by-m witness grids. Every cross-role
+pair from the grids lies on a surviving four-point line,
+and every such line contains exactly two grid points.
+Indeed a third point from a different role would give
+a discarded triple in some tuple of the complete
+product. A third point from the same role as one of
+the pair is excluded by the one-point-per-role property
+of the surviving lines. The 6m⁴ cross-role pairs
+therefore give distinct lines, each grid point
+belonging to 3m² of them.
+
+The previous finite construction also extends to this
+pattern. Use eight initial core classes for the four
+grids, then place two fresh outside points on every
+cross-role connector and give them fresh witness
+endpoints of the two missing roles. The same finite
+avoidance and saturation arguments apply. This
+strengthens the necessary consequence of density to
+reuse in all four roles. A fixed box still leaves
+room for fresh unused points on every extracted line.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
