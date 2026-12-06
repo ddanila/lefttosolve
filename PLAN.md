@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, use the four explicit matrix-quotient cubics as a test case on central extensions. At each point covered exactly twice, determine whether the two lifted equations can cover the central fiber without either lifted equation being constant there.
+- Offline action: For MO 428515, test a twice-covered quotient fiber with a nonabelian kernel. Determine when the two surviving cubics restricted to that coset have enough shared conjugations to apply the two-shift argument or the class-two projection bound.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

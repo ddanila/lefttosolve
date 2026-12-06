@@ -2934,3 +2934,44 @@ solution sets in the matrix quotient. The example
 shows exactly where this quotient's unique-fiber
 argument stops. A lift to a group without a positive
 identity would require additional work.
+
+## Lifting a twice-covered fiber through an abelian 3-group
+
+Let K be an abelian normal 3-subgroup of G and Q = G/K
+have finite exponent e. Suppose a cover of G projects
+to a cover in which some point of Q passes at most two
+tests. On the full preimage gK of that point, each of
+the surviving equations either has an empty solution
+set or cuts out a coset of a kernel in K. This follows
+by collecting the variable z in the normalized word
+at gz, with no centrality assumption on K.
+
+Two proper such cosets cannot cover K. For a direct
+count, for each proper kernel choose a transversal
+of three distinct cosets. This is possible because
+a nontrivial quotient of an abelian 3-group has at
+least three elements, even if it has no finite
+quotients. Choose one element uniformly from each
+transversal and add the two independently sampled
+elements. By conditioning on the sample for the
+other kernel, the probability of hitting a specified
+coset of either kernel is at most 1/3. Their union
+has probability at most 2/3. Thus one of the original
+equations holds throughout gK. Substituting g x^e
+in that equation gives a global positive identity.
+
+In particular, for the four-cubic matrix example a
+lift of its actual cover to an extension by an
+abelian 3-group must have an equation holding on an
+entire quotient fiber. Any point covered twice in the
+example can be used, and one can take e = 9. This is
+stronger for these specific covers than existence
+from solvability, since it identifies where one of
+the lifted equations is constant and gives a specific
+input power. In the central case the result is even
+more rigid: on any fiber all cubic tests have the
+same homomorphism z ↦ z³. A twice-covered fiber forces
+the common image to have at most two elements, hence
+K has exponent dividing three. In that case each
+lifted test is constant along every fiber, and at
+least one holds throughout each fiber.
