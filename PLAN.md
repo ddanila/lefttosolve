@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test dense order-three norms on class-two 3-groups. Determine whether the exact commutator correction bounds a derived layer even when the action on large abelian powers is cyclotomic.
+- Offline action: For MO 428515, test whether the class-two polarization bound extends one step to class three. Use differences on central or derived-subgroup cosets to bound the new triple-commutator correction.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
