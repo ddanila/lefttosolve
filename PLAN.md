@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 221181, apply the quadratic-tensor criterion in CANDIDATES.md to the square-grid directions. Find explicit tensor relations and test whether a small norm perturbation can obstruct all linear grid realizations while still permitting arbitrarily small distortion.
+- Offline action: For MO 221181, test whether the finite-collection polynomial restriction argument in CANDIDATES.md extends to a norm defined by infinitely many homogeneous terms. Identify exactly where the compactness or dimension control would be needed, and look for a class of coefficients for which it can be supplied.
 - Offline inputs: `CANDIDATES.md`
