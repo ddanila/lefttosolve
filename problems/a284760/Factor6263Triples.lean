@@ -158,13 +158,15 @@ theorem three_primes_at_6263_iff_filtered_candidates (q : ℕ)
       · exact Nat.prime_of_mem_primeFactors hl
     exact ⟨r, hr, hqr, (quartic_zero_three_primes_at_6263_iff q r hq hr hpq hqr).mpr ⟨hc, hqk, hrk⟩⟩
 
-/-- The unique representative of the partner's residue in [9203, 15465). -/
-def partnerAbove9203 (q : ℕ) : ℕ :=
-  9203 + ((3289 * (q : ZMod 6262)⁻¹ - 9203 : ZMod 6262).val)
+/-- The first representative of the partner's residue at or above the floor. -/
+def partnerAtLeast (floor q : ℕ) : ℕ :=
+  floor + ((3289 * (q : ZMod 6262)⁻¹ - floor : ZMod 6262).val)
 
-/-- A pair in the surviving class fixes its partner inside this interval. -/
-theorem eq_partnerAbove9203 (q r : ℕ) (hlo : 9203 ≤ r) (hhi : r < 15465)
-    (hclass : q * r ≡ 3289 [MOD 6262]) : r = partnerAbove9203 q := by
+/-- The surviving class determines every possible partner above the floor
+as a translate of the first representative by a multiple of 6262. -/
+theorem eq_partnerAtLeast_add (floor q r : ℕ) (hlo : floor ≤ r)
+    (hclass : q * r ≡ 3289 [MOD 6262]) :
+    r = partnerAtLeast floor q + 6262 * ((r - floor) / 6262) := by
   have hprod : (q * r).Coprime 6262 := hclass.gcd_eq.trans (by decide)
   have hcop := hprod.of_dvd_left (dvd_mul_right q r)
   have he := (ZMod.natCast_eq_natCast_iff _ _ 6262).mpr hclass
@@ -175,13 +177,36 @@ theorem eq_partnerAbove9203 (q r : ℕ) (hlo : 9203 ≤ r) (hhi : r < 15465)
       (r : ZMod 6262) = ((q : ZMod 6262) * r) * (q : ZMod 6262)⁻¹ := by
         rw [mul_comm (q : ZMod 6262) (r : ZMod 6262), mul_assoc, hu, mul_one]
       _ = _ := by rw [he]; rfl
-  have hdiff : ((r - 9203 : ℕ) : ZMod 6262) = 3289 * (q : ZMod 6262)⁻¹ - 9203 := by
+  have hdiff : ((r - floor : ℕ) : ZMod 6262) = 3289 * (q : ZMod 6262)⁻¹ - floor := by
     rw [Nat.cast_sub hlo, hr]
-    norm_num
   have hv := congrArg ZMod.val hdiff
-  rw [ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)] at hv
-  unfold partnerAbove9203
+  rw [ZMod.val_natCast] at hv
+  unfold partnerAtLeast
+  have heq := Nat.mod_add_div (r - floor) 6262
   omega
+
+/-- A product bound limits the number of partners that need checking. -/
+theorem exists_partner_slot_of_mul_lt (floor q r slots : ℕ)
+    (hq : floor ≤ q) (hr : floor ≤ r)
+    (hlt : q * r < floor * (floor + 6262 * slots))
+    (hclass : q * r ≡ 3289 [MOD 6262]) :
+    ∃ i : Fin slots, r = partnerAtLeast floor q + 6262 * i.val := by
+  have hrhi : r < floor + 6262 * slots := by
+    by_contra! h
+    exact (not_lt_of_ge (Nat.mul_le_mul hq h)) hlt
+  refine ⟨⟨(r - floor) / 6262, by omega⟩, ?_⟩
+  exact eq_partnerAtLeast_add floor q r hr hclass
+
+/-- The unique representative of the partner's residue in [9203, 15465). -/
+def partnerAbove9203 (q : ℕ) : ℕ :=
+  partnerAtLeast 9203 q
+
+/-- A pair in the surviving class fixes its partner inside this interval. -/
+theorem eq_partnerAbove9203 (q r : ℕ) (hlo : 9203 ≤ r) (hhi : r < 15465)
+    (hclass : q * r ≡ 3289 [MOD 6262]) : r = partnerAbove9203 q := by
+  have he := eq_partnerAtLeast_add 9203 q r hlo hclass
+  rw [Nat.div_eq_of_lt (by omega : r - 9203 < 6262), mul_zero, add_zero] at he
+  exact he
 
 private def smallPairDivisors : List ℕ :=
   [0, 5, 3, 0, 61, 3, 5, 13, 3, 3, 23, 3, 3, 11, 3, 7, 5, 3, 0, 0, 3, 5, 7, 3, 11, 19, 3, 0, 47, 3,

@@ -1523,9 +1523,10 @@ rules that out.
 Reproduce the divisor table with
 `python3 problems/a284760/screen_6263_prime_pairs.py 9203 100270433 --witnesses`.
 Omit `--witnesses` to print the three modular-sum inputs and their
-proposed residues. The generator requires an exclusive product bound
-that leaves at most one partner above the prime floor in each residue
-class. Lean verifies the generated evidence.
+proposed residues. The divisor-list mode requires an exclusive product
+bound that leaves at most one partner above the prime floor. The
+modular-sum mode enumerates every partner in the surviving class
+below the bound. Lean verifies the generated evidence.
 For products below 142,324,395, the same screen covers 1,364 odd
 values of the smaller factor. Lean checks the divisor witnesses
 in windows of up to 64 and proves there are at most 33 candidates,
@@ -1538,6 +1539,12 @@ the surviving class. The same cutoff now applies to the cofactor
 window theorem.
 [Pair screen](problems/a284760/Factor6263PairScreen.lean) ·
 [Modular-sum certificates](problems/a284760/Factor6263PairCertificates.lean)
+The general partner theorem writes each partner as its first
+representative above the prime floor plus a multiple of 6262.
+At floor 9403 and product cutoff 206,179,581 only two translates can
+occur. The numerical screen found 117 pairs in that window and
+nonzero square residues for all of them. The 85 certificates beyond
+the previous window are being checked.
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
