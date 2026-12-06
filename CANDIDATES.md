@@ -5319,3 +5319,178 @@ by the \(Q_H\)-orbit count on \(G/H\). If a
 exists, the fixed point count is also a
 multiple of \(m\), hence equals \(mq\).
 In a faithful action this forces \(Q_H=1\).
+
+## Normal Sylow subgroup cases at index \(p^kq\) in MO 242299
+
+Let \(p,q\) be distinct primes, suppose \(|G|\)
+has no other prime factors, and let
+\([G:H]=p^kq\). If a Sylow \(q\)-subgroup of
+\(G\) is normal, the interval comparison holds
+for every \(k\). The maximal number of overgroups
+of any given relative order is bounded by the
+corresponding count in an explicit group of
+order \(p^kq\).
+
+### Counting overgroups detected by a cyclic character
+
+Write \(a(k,j)={k\brack j}_p\) for the Gaussian
+binomial and \(b(k,j)=a(k,j)-a(k-1,j)\) for
+\(k>0\). Let \(R\le P\) in a finite \(p\)-group,
+with \([P:R]=p^k\). For any homomorphism
+\(\chi:P\to C_{p^v}\) trivial on \(R\), the
+number of \(W\ge R\) with \([W:R]=p^j\) and
+\(\chi(W)\ne1\) is at most \(b(k,j)\).
+At \(k=0\) the count is zero. At \(k=1\) only the two endpoints can occur.
+
+Induct on \(|P|\) using a central subgroup \(Z\)
+of order \(p\). If \(Z\le R\), quotient it out.
+If \(Z\not\le R\) and \(\chi(Z)=1\), the two
+parts, according as \(W\) contains \(Z\) or
+not, are bounded by \(b(k-1,j-1)\) and
+\(p^j b(k-1,j)\). Overgroups not containing
+\(Z\) are counted by the fibers of \(W\mapsto
+WZ/Z\): after choosing a complement \(W_0\)
+in one fiber, other complements containing
+\(R\) are graphs of homomorphisms \(W_0\to Z\)
+trivial on \(R\). These bounds give exactly
+\(b(k,j)\) by the Gaussian recursion.
+
+If \(\chi(Z)\ne1\), the part containing \(Z\)
+is bounded by \(a(k-1,j-1)\). Each complement
+fiber contributes at most \(p^j-1\) detected
+overgroups for \(j>0\). If \(\chi(W_0)\le\chi(Z)\),
+one of the graphs cancels \(\chi|_{W_0}\), so
+at least one of the at most \(p^j\) graphs is
+undetected. If \(\chi(W_0)\not\le\chi(Z)\),
+the quotient of \(W_0\) by the normal closure
+of \(R\) maps onto a cyclic group of order at
+least \(p^2\). This quotient has order at most
+\(p^j\), and its elementary abelianization
+has rank at most \(j-1\). There are then
+at most \(p^{j-1}\le p^j-1\) graphs.
+The resulting bound is
+\[
+  a(k-1,j-1)+(p^j-1)a(k-1,j)=b(k,j).
+\]
+Here \(j=0\) is trivial, and a term with
+out-of-range relative index is zero.
+
+### Normal Sylow \(q\)
+
+Write \(G=QP\) with its normal Sylow
+\(q\)-subgroup \(Q\) and a Sylow \(p\)-subgroup
+\(P\) containing a Sylow \(p\)-subgroup \(R\)
+of \(H\). Put \(U=H\cap Q\), so \(H=UR\),
+\([P:R]=p^k\), and \([Q:U]=q\).
+In particular \(U\) is normal in \(Q\).
+
+Every overgroup whose relative index is
+divisible by \(q\) contains \(Q\). Those of
+relative index \(qp^j\) correspond to the
+overgroups of \(R\) in \(P\) of relative
+index \(p^j\), so there are at most \(a(k,j)\).
+
+Every overgroup of relative index \(p^j\)
+has intersection \(U\) with \(Q\), hence
+lies in \(N_G(U)=Q N_P(U)\).
+After quotienting by \(U\), its image is a
+complement to \(Q/U=C_q\) over an overgroup
+\(W\) of \(R\) in \(N_P(U)\) of relative
+index \(p^j\). Conjugation on \(Q/U\) gives
+a cyclic character \(\chi:N_P(U)\to
+\mathbb F_q^\times\). The complements over
+\(W\) are graphs of cocycles
+\(f(xy)=f(x)+\chi(x)f(y)\). Averaging \(f\)
+over \(W\) in \(\mathbb F_q\) shows
+\(f(x)=(1-\chi(x))s\) for some \(s\).
+There is one complement if \(\chi(W)=1\)
+and \(q\) otherwise. To contain the fixed
+image of \(R\), the cocycle must vanish on
+\(R\), so there is only one possible
+complement if \(\chi(R)\ne1\).
+
+Thus when \(p\nmid q-1\), compare with
+\(C_q\times C_p^k\). Otherwise the number
+at relative index \(p^j\) is bounded by
+\[
+  a(k,j)+(q-1)b(k,j).
+\]
+This follows from the marked count when
+\(\chi(R)=1\), and otherwise from the
+unmarked count. The inequalities remain
+valid if \([N_P(U):R]<p^k\), since the
+Gaussian counts and the counts outside one
+hyperplane increase with dimension.
+These same counts are attained in
+\(C_q\rtimes C_p^k\) with action image
+of order \(p\): the kernel is a hyperplane
+and a subspace outside it gives \(q\)
+complements of \(C_q\). The \(qp^j\) counts
+there are \(a(k,j)\). This proves the
+required order-by-order comparison.
+The case \(k=0\) is just prime index.
+
+### Normal Sylow \(p\) when \(q>p^k\)
+
+If instead \(P\) is normal and \(q>p^k\),
+fix a Sylow \(q\)-subgroup \(U\) of \(H\).
+For an overgroup \(K\) of relative index
+\(p^j\), one has \(K=(K\cap P)U\), so
+intersection with \(P\) is injective and
+bounds this part by \(a(k,j)\).
+The \(q\)-divisible part is the interval
+above one least overgroup, by the
+large-prime product argument. Its index
+is a \(p\)-power at most \(p^k\), so the
+total of that part is at most the number
+of subgroups of \(C_p^k\).
+The comparison group \(C_q\times C_p^k\)
+therefore suffices.
+
+When \(q\mid p-1\), the normal Sylow \(p\)
+case holds without the requirement \(q>p^k\).
+For a \(q\)-divisible overgroup \(K\), fix
+\(W=K\cap P\) of relative index \(p^j\) over
+\(R=H\cap P\). Since \(W\) is normal in
+\(K\), \(K/W\) is a Sylow \(q\)-subgroup
+of \(N_G(W)/W\). In a nonempty fiber,
+choose a Sylow \(q\)-subgroup \(Q_0\) of
+one such \(K\). Its image in \(G/P\) is
+all of \(G/P\), so
+\(N_G(W)=N_P(W)Q_0\).
+Sylow conjugacy then bounds the number
+of possibilities for \(K/W\) by
+\([N_P(W):W]\le p^{k-j}\).
+The \(qp^j\) count is therefore at most
+\(p^{k-j}a(k,j)\), while the \(p^j\) count
+is at most \(a(k,j)\) as before.
+Both counts are attained in
+\(C_p^k\rtimes C_q\) with a nontrivial
+scalar action. All subspaces are stable,
+and over a subspace of dimension \(j\)
+the nonidentity scalar has no nonzero
+fixed point in the quotient, so that
+there are \(p^{k-j}\) distinct
+conjugates of the cyclic complement.
+
+These normal Sylow results also apply
+to solvable \(G\) when the identified
+primes are not the only primes in \(|G|\).
+Choose a Hall \(\{p,q\}\)-subgroup of \(H\)
+and a Hall \(\{p,q\}\)-subgroup \(L\) of
+\(G\) containing it. Then
+\([L:L\cap H]=[G:H]\), and restriction to
+\(L\) injects the overgroup interval and
+preserves relative indices. The relevant
+normal Sylow subgroup stays normal in
+\(L\). [Hall subgroup containment theorem](https://londmathsoc.onlinelibrary.wiley.com/doi/10.1112/jlms.70392)
+
+Exact subgroup enumeration checked the
+marked bounds and 89 subgroup intervals
+in five split groups with normal Sylow \(q\).
+A second enumeration checked 19 intervals
+for four groups with normal Sylow \(p\) and
+verified the sharp scalar counts.
+The argument leaves mixed-index actions
+without the applicable normal Sylow
+hypotheses and the general conjecture open.
