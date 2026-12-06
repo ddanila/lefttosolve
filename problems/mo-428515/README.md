@@ -10824,3 +10824,34 @@ therefore the additive annihilation of K^(3) by 2^254
 in the characteristic torsion section. This identity
 does not require the quartic coefficient to preserve
 the Lie coordinates on S.
+
+### The exact Lie test factors through exponent 2^47
+
+Keep K=A[2^301] and let J=K[2^254]. The additive torsion
+subgroup J is a Lie ideal of K by bilinearity. Its BCH
+subgroup is characteristic in the BCH group on K, since
+it is the set of elements whose 2^254-th power is one.
+The Lie quotient Q=K/J has additive exponent dividing
+2^47. The multiplication map u↦2^254 u identifies its
+additive group with 2^254 K. Under this identification
+the exact degree-eight calculation becomes
+
+    log(S^[3]) ≅ (Q^(3), +).
+
+Indeed the image of K^(3) under projection is Q^(3),
+and multiplication by 2^254 has kernel exactly J.
+The degree-eight logs add on S^[3], so the isomorphism
+here is an isomorphism of additive groups.
+
+The BCH group on Q also satisfies the near-full quartic
+hypothesis with some coefficient of order dividing four.
+First select a dense K-coset in Pj and choose a passing
+representative, which normalizes K and its characteristic
+subgroup J. Then pass to the quotient by J. All projection
+fibres have the same size, and every passing element
+projects to a passing element, so density cannot decrease.
+Thus a third Lie derived ring calculation on an
+exponent-2^47 quotient suffices for the seven-step test.
+The coefficient action on this quotient is a group
+automorphism; it can still fail to preserve the rescaled
+Lie bracket.
