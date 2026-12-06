@@ -1574,6 +1574,41 @@ subset rationally generates the entire core. In particular,
 the transcendence degree over the rationals falls short of
 2b by Ω(b) whenever the clean family is dense.
 
+### A small sample suffices when recovery supports have large matchings
+
+Recovering one witness secant through a target label A
+requires only eleven other labels. Use the other three
+labels of its outside point and the eight labels of two
+more outside points on the same clean line. Fix at most
+one such certificate per distinct witness secant through
+A. A matching of certificates means their eleven-label
+sets are pairwise disjoint.
+
+Suppose a set of target labels each has a matching of
+size at least M, with M/log b tending to infinity. Sample
+each core label independently at rate p=(12 log b/M)^(1/11).
+For any target split its matching into two halves. Each
+half has at least floor(M/2) independent chances to place
+an entire certificate in the sample, each with probability
+p^11. The probability of missing either half is at most
+2 exp(−floor(M/2)p^11). A union bound over the b labels
+gives failure probability tending to zero. The sample has
+size at most 2pb with probability at least one half by
+Markov's inequality. Some sample of size o(b) therefore
+determines every target by intersecting the two recovered
+secants, one from each half of its matching.
+
+One sufficient condition for large matchings is a bound
+on the number of certificates for A that contain any
+one companion label. If there are N certificates and
+this multiplicity is at most D, greedily choosing a
+certificate removes at most 11D, so M≥N/(11D).
+Density gives many targets with N of order b. The
+remaining question for this sampling route is whether
+the witness incidences force low enough multiplicity,
+or whether one can include frequently used companions
+in the sample at low cost.
+
 ### A matching of witnessing secants retains a constant fraction
 
 After discarding the O(b³) lines with repeated core labels,
