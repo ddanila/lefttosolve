@@ -14939,6 +14939,53 @@ model with a quartic shifted complement,
 even for a nonabelian action image of unbounded
 exponent and a mixed-exponent kernel.
 
+### Twisted products in metabelian extensions have filtered differences
+
+Let $A$ be abelian and normal in $P$, with $P/A$
+abelian. Let $\alpha_1,\ldots,\alpha_n$ be
+automorphisms preserving $A$, and suppose
+$W(x)=\alpha_1(x)\cdots\alpha_n(x)$ takes values
+in $A$. For $d\ge1$, if $W=1$ on a fraction
+above $1-2^{-d}$, then $W(P)\subseteq\gamma_{d+1}(P)$.
+This applies to a shifted power with $j^n=1$
+as soon as the abelian quotient satisfies its
+full norm law, with no condition on the action
+on that quotient.
+
+For a right increment $g$, write $x_i=\alpha_i(x)$,
+$g_i=\alpha_i(g)$ and $X_i=x_{i+1}\cdots x_n$.
+Moving the fixed factors past the variable ones
+gives $W(x)^{-1}W(xg)=\prod_i g_i^{X_i}$, where
+$g^h=h^{-1}gh$. This is $W(g)$ times a product
+of the commutators $[g_i,X_i]$, each conjugated
+by fixed later factors from $g$. They all lie
+in the abelian subgroup $P'\le A$. Expanding
+$[g_i,X_i]$ in the same way, the first difference
+of $W$ is a constant plus a sum of terms
+consisting of a variable action operator for
+each later $x_j$ applied to a crossed
+commutator $[g_i,\alpha_k(x)]$.
+
+A right difference of a variable action operator
+inserts a displacement by a fixed element,
+which sends $\gamma_i(P)\cap A$ into
+$\gamma_{i+1}(P)\cap A$. A right difference of
+the crossed commutator is a fixed commutator
+plus such a displaced copy of the original
+commutator. Along any term, at most one
+difference can replace the commutator by a
+constant; every other difference inserts an
+order in the lower central filtration. More
+explicitly, this follows by expanding each
+perturbed product and subtracting the original
+product, so a new difference must change at
+least one of the still-variable factors.
+The crossed commutator starts in $\gamma_2(P)$,
+so after $d$ further differences all terms lie
+in $\gamma_{d+1}(P)$. The map into the abelian
+target $A/\gamma_{d+1}(P)$ has vanishing
+$(d+1)$-fold differences, giving the conclusion.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
