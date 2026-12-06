@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, extend the central-product reduction when some cubic equations concentrate all three labels in a single factor. Test whether the concentrated equations can be treated by a smaller cyclic action while eliminating the singleton fibers from the other equations.
+- Offline action: For MO 428515, test whether concentrated cubics with three distinct automorphisms from a cyclic action of order three can be homogenized from a progression on odd-torsion groups. This is the remaining label pattern in the elementary abelian order-nine action with complete split commutations.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
