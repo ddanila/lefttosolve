@@ -11145,3 +11145,39 @@ each generating commutator is zero. This supplies a
 conditional improvement over the exponent-2^11 bound
 using only the coefficient action on the intrinsic
 central quotient.
+
+### The quartic polarization on eigenspaces
+
+Extend the intrinsic commutator form B and its source
+H/Z(H) to ℤ₂[i]. For eigenvectors x̄,ȳ of T with
+eigenvalues λ,μ, respectively, polarization gives
+
+    (λ + (1+μ)λ² + (1+μ+μ²)λ³) B(ȳ,x̄)=0.
+
+The coefficient table, with μ indexing rows and λ
+indexing columns in the order 1, −1, i, −i, is
+
+    6       −2       −2−2i    −2+2i
+    2       −2        0        0
+    2+2i     0        0       −2−2i
+    2−2i     0       −2+2i     0
+
+Each nonzero entry divides four in ℤ₂[i]. In
+particular brackets of opposite nontrivial fourth
+roots, meaning λμ=1, are killed by four. The zero
+entries leave only pairs of nontrivial eigenvalues
+whose product is also nontrivial.
+
+For example, suppose T²=−1 on H/Z(H), and each of
+the two eigenspaces after scalar extension is
+cyclic as a ℤ₂[i]-module. Their self-brackets vanish
+by alternation. The operators T+i and T−i take
+values in the two eigenspaces, and their difference
+is 2i. Thus the sum of the eigenspaces contains
+twice the whole extended central quotient. The
+table gives four times B zero on that sum, so
+sixteen times B is zero on the whole quotient.
+Descent through the injective scalar extension
+gives exponent at most sixteen for H′ in this
+case, with no bound needed on the orders in the
+individual eigenspaces.
