@@ -8002,3 +8002,43 @@ proper overgroup is self-normalizing.
 Thus the unique-fiber argument also
 settles these stabilizers in a proper
 minimal-normal orbit.
+
+### One fixed point and one large natural orbit
+
+Let \(H_1<A_m\), \(m\ge10\), have precisely
+one fixed point and be transitive on the
+other \(m-1\) letters. If its index is
+squarefree, its index inside the point
+stabilizer \(A_{m-1}\) is also squarefree.
+By the primitive and imprimitive
+transitive-stabilizer results, either
+\(H_1=A_{m-1}\), or \(m-1=2a\) and
+\(H_1\) is the maximal two-block
+stabilizer inside \(A_{2a}\), with
+\(a\in\{6,9,10,12,36\}\).
+
+In the latter case \(m=2a+1\) is odd.
+Any overgroup that moves the fixed
+point is transitive on all \(m\) letters,
+since it contains the other orbit of
+\(H_1\). Its index is still squarefree.
+There is no proper naturally transitive
+subgroup of squarefree index in odd
+degree \(m\ge13\), by the preceding
+classification. Thus the entire
+interval is the chain
+\[
+  H_1 < A_{m-1} < A_m.
+\]
+The two proper terms are self-normalizing
+in \(A_m\): a normalizer fixes the
+unique fixed point, and the lower
+term is maximal in the simple point
+stabilizer. Hence both the ambient
+cyclic comparison and the orbit
+unique-fiber comparison apply. Testing
+the squarefree condition on the
+product \((2a+1)I(a,2)\) excludes
+just \(a=12\) from this list, since
+\(2a+1=25\) there; the other four
+products are squarefree.
