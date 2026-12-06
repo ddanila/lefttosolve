@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, analyze the norm 1+TJ+(TJ)^2+(TJ)^3 on abelian normal sections when J^2 is inversion and T does not commute with J. Squares of the commuting actions centralize the doubled module. Test whether the noncommuting part can be controlled on successive derived sections without a Lie lift.
+- Offline action: For MO 428515, test whether an involution U = T J T J^(-1) from a full quartic action with (T−1)A inside 4A has uniformly bounded displacement order. The equation (U−1)^2 = −2(U−1) gives a bound at half the module's exponent depth. A uniform bound, or an example excluding one, would clarify whether this route can control derived action.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

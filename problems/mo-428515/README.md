@@ -6316,3 +6316,36 @@ If the action on A commutes with J for all of P, then
 The general case still needs control on the conjugation
 operators that fail to commute with J. The mixed-exponent
 shift examples above have precisely that feature.
+
+### The action on a power of the abelian section is abelian
+
+Keep J² = −1 on A and let θ(T) = JTJ⁻¹ on the image
+of P acting on A. This is an automorphism of that image
+because A is α-invariant. For each conjugation operator T,
+the norm shows (TJ)⁴=1, and
+
+    (TJ)² = −T θ(T).
+
+In particular U = T θ(T) satisfies U²=1, even when T
+and J do not commute.
+
+First suppose every T belongs to 1+4End(A). Then U=1+4B
+for some endomorphism B and U²=1 gives 8B(1+2B)=0.
+The factor 1+2B is invertible, since 2B is nilpotent on
+a finite abelian 2-group. Thus 2(U−1)=0. On 2A the
+automorphism θ of the induced image therefore sends every
+T to T⁻¹. Since inversion is an automorphism only on an
+abelian group, the image of P on 2A is abelian. Equivalently,
+P′ centralizes 2A. No splitting of the extension by A or
+commutation between T and J is required.
+
+Under the weaker hypothesis (T−1)A ⊆ 4A, let A have
+exponent 2^e with e ≥ 1 and set m = ⌈e/2⌉. For every
+U above, F = U−1 satisfies F(A) ⊆ 4A, so F^m(A)
+lies in 4^m A = 0. But U²=1 gives F²=−2F, whence
+2^(m−1)F=0. The induced action on 2^(m−1)A again has
+θ acting as inversion, and P′ centralizes this subgroup.
+This gives a direct bound in terms of the module exponent
+without endomorphism divisibility. A uniform power
+depth independent of e is still needed for this route
+to give uniform descent.
