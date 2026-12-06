@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, seek a smaller cubic base with class-three derived subgroup, or exploit the split module structure to test the order-2^34 candidate without listing its elements. Its second derived subgroup has rank nine and moves under its first derived subgroup.
+- Offline action: For MO 428515, seek a cubic base whose final pairing survives square-subgroup coinvariants. The order-2^34 split base fails that test, so every cubic affine lift over it stays at derived length three.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

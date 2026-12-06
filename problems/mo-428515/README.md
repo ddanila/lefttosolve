@@ -22935,3 +22935,61 @@ subgroup itself is elementary abelian of rank
 nine. This candidate meets the class obstruction,
 although its order makes a full enumeration
 unattractive.
+
+### Square-subgroup coinvariants rule out affine lifts of the order-\(2^{34}\) base
+
+Write this base as \(G=T\rtimes G_0\), with
+\(T_1=[T,G_0]\) and \(T_2=[T_1,G_0']\).
+Its final derived subgroup is \(G''=T_2\times
+\langle z\rangle\), where \(z\) generates the
+cyclic group \(G_0''\). Let \(E\to G\) be any
+cubic affine lift with translation kernel \(M\).
+The action of \(G\) on \(M\) kills \(G^2\),
+as proved above.
+
+The preimage of \(T_1\) is a central extension
+by \(M\) because \(T_1\le G'\). Its commutator
+pairing therefore induces a \(G_0\)-equivariant map
+\[
+  \Lambda^2 T_1\longrightarrow M.
+\]
+It factors through the coinvariants under
+\(G_0^2\) since \(G_0^2\) acts trivially on \(M\).
+
+The image of \(\Lambda^2 T_2\) in these
+coinvariants is zero. To compute it, take the
+20-dimensional reduced \(T_1\) and its
+190 wedge coordinates. The square subgroup
+of \(G_0\) has order \(1024\); it is generated
+by the normal closure of the squares of the
+three given generators and their pairwise
+commutators. The nine generators obtained this
+way act on the wedge coordinates. Eliminate
+the relations \((g-I)\Lambda^2 T_1\) for
+those generators, then reduce the wedges of a
+basis of the eight-dimensional \(T_2\).
+The quotient has dimension \(68\) and all the
+tested wedges reduce to zero. Using only
+\(G_0'\) gives quotient dimension \(74\)
+and a two-dimensional wedge image, so
+the square-subgroup action is essential
+to this particular calculation.
+
+For the other part of the final pairing,
+\(z\) is central in \(G_0\) and centralizes
+\(T_1\). Its commutator with lifts of \(T_1\)
+defines a homomorphism \(T_1\to M\), since
+both diagonal terms are in \(G'\) and hence
+centralize \(M\) in the lift. The map is
+\(G_0\)-equivariant: changing the lift of
+\(z\) under conjugation by \(G_0\) only
+multiplies it by a translation, which
+commutes with the lifts of \(T_1\).
+Thus the map kills \([T_1,G_0']=T_2\).
+
+Both parts of the commutator pairing on
+\(T_2\times\langle z\rangle\) therefore
+vanish. The third derived subgroup of every
+cubic affine lift of this base is trivial.
+This avoids computing the cubic group
+algebra of the order-\(2^{34}\) group itself.
