@@ -11107,3 +11107,41 @@ additive group of exponent dividing 2^11. In
 particular a cyclic W forces P^[4]=1, regardless of
 the number of cyclic summands of A in the exceptional
 exponent range.
+
+### Intrinsic quartic constraints on the last commutator form
+
+Let H=P^[3] and D=H′. The previous class-two calculation
+puts D in the center of H and gives exponent at most
+2^11 for D. The class-two commutator form
+
+    B: H/Z(H) × H/Z(H) → D
+
+is intrinsic. It is alternating and additive in each
+argument, and H/Z(H) has exponent at most 2^11:
+commuting a 2^11-th power with any element raises its
+commutator to the 2^11-th power, hence gives the identity.
+Thus this smaller intrinsic form also has image generating
+D and tests its vanishing without reference to BCH logs.
+
+Average the original quartic fibre over H-cosets and
+choose a passing representative of a dense coset. Its
+conjugation θ has order dividing four on H, and its
+quartic norm is full on H by the class-two fibre gap.
+Write T for the induced action on H/Z(H). For x,y∈H,
+expand the full norm identity on xy and commute the
+four y factors past the later x factors. The swapped
+commutators are central. The separate norms of x and y
+vanish, leaving the polarization identity
+
+    Σ_(0≤i<j≤3) B(T^i ȳ,T^j x̄)=0.
+
+For example, if H/Z(H) is generated additively by
+elements on which T acts as either +1 or −1, then D
+has exponent at most two. Apply the display to a pair
+of these generators with signs μ and λ respectively.
+The integer sum of μ^i λ^j over i<j is 6 for two plus
+signs and is 2 or −2 in the other cases. Thus twice
+each generating commutator is zero. This supplies a
+conditional improvement over the exponent-2^11 bound
+using only the coefficient action on the intrinsic
+central quotient.
