@@ -1062,6 +1062,45 @@ projective coordinate transport. No Lean draft
 has been started.
 [Exact merged parent](https://github.com/lefttosolve2/open-math-agents/pull/156180)
 
+### Affine formulas for the projective transport
+
+The chart change can be formalized over ℝ² without
+needing a projective-space library. Translate the
+origin off the chosen cut and normalize its equation
+to h(p)=1+ℓ(p)=0 for a linear functional ℓ. Use
+F(p)=p/h(p) on the complement of the cut. For any
+image point q, 1−ℓ(q)=1/h(p), so the inverse is
+q ↦ q/(1−ℓ(q)). This proves injectivity directly.
+
+A source line with equation u(p)=c has transformed
+equation (u+cℓ)(q)=c: substituting F(p) gives the
+equivalence after multiplying by h(p). For every
+line containing a point of the configuration the
+new functional u+cℓ is nonzero. Otherwise either
+c is nonzero and the transformed equation has no
+solution, or c=0 and the original functional
+u would be zero. The same calculation with the
+inverse gives the inverse on lines containing
+configuration points. Thus intersections with
+the finite configuration correspond bijectively
+for every line, preserving the two-point count,
+the four-point count, the absence of five
+collinear points, and the witness hypotheses.
+In Lean, the segment claim then uses the two
+positive weights in the projection-cut argument
+and the convexity of the hull.
+
+Finally apply the invertible real linear map
+(x,y) ↦ (x+s y,y−s x), whose determinant is
+1+s². The finite set of nonzero pair differences
+forbids at most two values of s per pair for
+distinct coordinate projections. This restores
+the exact coordinate hypothesis of the platform
+statements and preserves the hull condition.
+The formal geometry can therefore stay in
+`Fin 2 → ℝ`, with affine line equations and
+finite cardinality transport.
+
 ### It suffices to bound balanced lines with two segment witnesses
 
 The chart lemma applies to extrapolated points whether
