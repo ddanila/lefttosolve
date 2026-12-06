@@ -8808,3 +8808,48 @@ length at which the uniform statement for
 arbitrary endomorphisms can fail. The construction
 still uses endomorphisms factoring through a
 cyclic quotient and leaves conjugation twists open.
+
+### A sparse signed quartic with inner twists on the whole group
+
+The corresponding density gap fails even for inner
+automorphisms when signs are allowed. Use the same
+construction of G₀, but take L=2^m−1 and
+n=2(L+2)+1. Denote by B translation by 4e₀, and
+let s have linear part 1+4S where S(e_L)=e_* and
+S kills the other basis vectors. Both B and s
+belong to G₀. Consider the group word
+
+    W(x) = [x,B] s[x,B]⁻¹s⁻¹
+         = x (B x B⁻¹)⁻¹ ((sB)x(sB)⁻¹) (sxs⁻¹)⁻¹,
+
+with [x,B]=xBx⁻¹B⁻¹. This is a product of four
+inner twists with signs +,−,+,− on all of G₀.
+
+For x uniform in G₀, its linear part has a uniform
+cyclic coordinate T^t modulo the row shears.
+The order of T is divisible by 2^(n−2) because the
+e₁ coordinate of T^t e₀ is 4t. In particular
+t is uniform modulo 2^m. The commutator [x,B]
+is translation by the linear action of x on 4e₀
+minus 4e₀. Its e_L coordinate is independent
+of both the row shear and the translation of x,
+and equals 4^(L+1) binom(t,L). Conjugating this
+translation by s adds 4 times that coordinate
+in the e_* direction. Thus W(x) is translation by
+
+    −4^(L+2) binom(t,L)e_*.
+
+Since L=2^m−1, precisely one residue of t modulo
+2^m gives a nonzero translation. Therefore the
+identity fibre on the whole powerful group
+again has density 1−2^(−m).
+
+The signs matter here. A positive quartic using
+inner twists projects to the fourth-power map
+in the abelianization. A fibre of density
+greater than one half would force that entire
+abelianization to have exponent dividing four.
+This G₀ has a cyclic quotient of order divisible
+by 2^(n−2), whereas the signed word projects to
+the identity. The construction therefore does
+not supply a counterexample for positive quartics.

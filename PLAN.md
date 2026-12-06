@@ -368,5 +368,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, apply the uniform derived-length bound for full quartic operator actions with weak power-image congruence (or dual order lowering) to powerful group sections. Normal-generation quotients do not separate the matrix family at moduli 2^n with n≥11, but the bounded-rank operator argument still applies there. The rank-free gap fails for arbitrary endomorphisms on powerful groups. For actual coefficient twists, test which constraints from conjugation and normal sections prevent the sparse binomial example.
+- Offline action: For MO 428515, apply the uniform derived-length bound for full quartic operator actions with weak power-image congruence (or dual order lowering) to powerful group sections. Normal-generation quotients do not separate the matrix family at moduli 2^n with n≥11, but the bounded-rank operator argument still applies there. The rank-free gap fails for arbitrary endomorphisms on powerful groups. The sparse example also works for signed inner twists. For positive quartics, test how the exponent-four constraint on the abelianization restricts sparse failures.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
