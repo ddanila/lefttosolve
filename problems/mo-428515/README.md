@@ -20948,3 +20948,42 @@ applies to a whole cube-zero algebra. A cubic group
 representation only imposes the cube identity on
 the displacements of its group elements, so a separate
 argument would be needed to obtain the same bound there.
+
+### The displacement span need not be cube-zero
+
+Let \(G=\mathrm{UT}_4(\mathbb F_2)\) on its faithful
+universal cubic module, and write \(g_{ij}=I+E_{ij}\).
+In its displacement algebra the element
+\[
+  u=(g_{12}-1)+(g_{23}-1)+(g_{34}-1)
+\]
+has nonzero cube. For a finite certificate, number matrices
+by the bit patterns of their six upper entries in row
+order, starting at bit zero. The representatives of \(u\)
+in the group basis have indices \(0,1,8,32\). Its cube has
+support
+\[
+  1,3,9,10,11,24,32,40,41,48,56,63.
+\]
+Use the functional of parity on the indices
+\[
+  4,5,6,7,18,19,20,21,26,27,30,31,
+  36,37,38,39,50,51,52,53,58,59,62,63.
+\]
+Each left coset of an order-four cyclic subgroup meets
+this set in even size, as checked by enumerating the
+\(64^2\) indexed pairs \((a,g)\) with \(g^2\ne1\) and testing
+the four positions \(a,ag,ag^2,ag^3\). The listed cube
+support meets it in odd size. Thus the functional
+annihilates the universal cubic ideal and detects \(u^3\).
+
+There is nonetheless a degree-one consequence. In the
+image of the augmentation filtration, every first graded
+class is represented by some \(g-1\). This follows because
+\(g\mapsto g-1\bmod J^2\) is additive on products and the
+individual displacements span over \(\mathbb F_2\).
+Consequently every degree-one class cubes to zero in
+degree three. The example shows that the corresponding
+cube can have a nonzero higher-degree part. In particular
+one cannot apply the adjoint-group bound by simply
+asserting the cube identity on the displacement span.
