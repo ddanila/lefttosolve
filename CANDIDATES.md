@@ -434,6 +434,74 @@ core point on it must also be exceptional by relative
 independence. The reduction to E therefore applies to
 all four-point lines that are not secants.
 
+### A fixed configuration can be embedded in a saturated core
+
+Start with e core points E, no three collinear, and a
+finite outside set A₀ in which every point lies on exactly
+two E-secants. Assume E∪A₀ has no five collinear points.
+One can add sufficiently many good core points and fill
+the new secant capacities so that the resulting total is
+t=b(b+1)/2. All old points and their incidences persist.
+
+Choose the good core coordinates algebraically independent
+over the fixed configuration. In making a new outside
+point, use the intersection of two secants with disjoint
+endpoints, with at least one secant containing a good
+point. This intersection lies off the core and on exactly
+those two secants. For the latter claim, a third secant
+distinct from these two would give a concurrence
+determinant. If it uses at most four exceptional labels
+together with the first two, the projective-frame argument
+keeps the generic-plane nonconcurrence determinant
+nonzero. A triple using five exceptional labels has two
+all-exceptional secants and one mixed secant. The fixed
+secants either meet at a core point, which cannot be the
+intersection of the two disjoint witnesses, or meet at a
+fixed noncore point avoided by the generic mixed secant.
+Thus each chosen pair gives a new distinct point and
+no such point coincides with A₀.
+
+It remains to assign pairs. Use a simple graph whose
+vertices are secants and whose edges represent outside
+points. Two vertices may be joined when their core
+endpoints are disjoint. Each new secant, meaning one with
+at least one good endpoint, must acquire degree two.
+Each old secant has demand zero, one, or two, according
+to how many points of A₀ it already contains. The number
+of demand-one old secants is even because the sum of the
+old degrees is 2|A₀|.
+
+Write n for the number of new secants. Each has at most
+2(b−1) forbidden neighbors among them. For large b with
+e fixed, the minimum degree of the compatibility graph
+is at least n/2, so Dirac's theorem gives a Hamiltonian
+cycle. Start with that cycle. For a demand-two old secant,
+replace one cycle edge by a path through the old secant.
+For a pair of demand-one old secants, replace a cycle
+edge by two edges from its endpoints to the respective
+old secants. Use a fresh edge of the original cycle for
+each operation. Each old secant forbids at most 2(b−1)
+new vertices and hence at most 4(b−1) original edges.
+There are O(e²) insertions and n grows quadratically in
+b, so enough fresh edges compatible with both requested
+attachments exist. No new edge joins two old secants.
+
+The resulting graph fills every secant to degree two,
+so its outside points number choose(b,2). All secants
+therefore contain precisely four points of the total
+set. Any nonsecant containing a new outside point
+contains at most two outside points by the
+relative-genericity reduction, and at most one core
+point. A nonsecant with three or more old outside
+points is fixed by the old configuration and contains
+no good core point. It cannot have five points by
+the initial hypothesis. Hence the completed
+configuration has no five collinear points, and
+any old core-disjoint four-point line survives.
+This shows that exact capacity saturation alone
+cannot exclude all core-disjoint four-point lines;
+their asymptotic count requires additional structure.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
