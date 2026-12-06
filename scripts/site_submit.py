@@ -207,6 +207,10 @@ def site_post_cooldown(at):
     return read_cooldown(PENDING/'retry-after', at)
 
 
+def site_reconciliation_cooldown(at):
+    return read_cooldown(PENDING/'read-retry-after', at)
+
+
 def read_cooldown(path, at):
     try:
         deadline = dt.datetime.fromisoformat(path.read_text())
@@ -355,7 +359,7 @@ def reconciliation_json(url, *args):
         except BlockingIOError:
             print('SITE: another reconciliation lookup is running.')
             return None
-        if retry := read_cooldown(cooldown, dt.datetime.now(dt.timezone.utc)):
+        if retry := site_reconciliation_cooldown(dt.datetime.now(dt.timezone.utc)):
             print(f'SITE: reconciliation lookup deferred until {retry}.')
             return None
         with tempfile.TemporaryDirectory() as folder:
@@ -387,7 +391,7 @@ def reconciliation_json(url, *args):
             detail = ', '.join(f'{name}: {clean(value)}' for name, value in fields.items())
             print(f'SITE: reconciliation lookup unavailable (HTTP {code or "unknown"}, '
                   f'curl exit {result.returncode}{", " + detail if detail else ""}).')
-        if retry := read_cooldown(cooldown, dt.datetime.now(dt.timezone.utc)):
+        if retry := site_reconciliation_cooldown(dt.datetime.now(dt.timezone.utc)):
             print(f'SITE: next reconciliation lookup after {retry}.')
         return data if isinstance(data, dict) else None
 
@@ -441,7 +445,7 @@ def verify_receipt(attempt, number):
     if match is None:
         print('SITE: receipt did not identify a submission. Keep the attempt pending.')
         return 11
-    if read_cooldown(PENDING/'read-retry-after', dt.datetime.now(dt.timezone.utc)):
+    if site_reconciliation_cooldown(dt.datetime.now(dt.timezone.utc)):
         print(f'SITE: receipt {number} points to submission {match[1]}. '
               f'Resume with --verify-attempt {attempt} {match[1]} when the lookup cooldown expires.')
         return 11

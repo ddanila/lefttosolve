@@ -422,7 +422,8 @@ class Unfiled(unittest.TestCase):
             attempts = [('attempt', {'handle': 'solver', 'blobs': {'proofs/sample.lean': 'abc'}})]
             with patch.multiple(status, ROOT=root, PLAN=plan_path), patch.object(
                     status, 'pending_attempts', return_value=attempts), patch.object(
-                    status, 'recent_work', return_value={}):
+                    status, 'recent_work', return_value={}), patch.object(
+                    status, 'site_reconciliation_cooldown', return_value=None):
                 reconciliation, filing = status.plan_actions(NOON)
                 plan_path.write_text('## Checked, not filed\n\n'
                                      '| `sample` | Next check at 2026-12-02 14:01 UTC. |\n'
@@ -431,9 +432,15 @@ class Unfiled(unittest.TestCase):
                 self.assertEqual(immediate, [filing])
                 self.assertEqual(len(deferred), 1)
                 self.assertIn('reconcile @solver receipt for proofs/sample.lean', deferred[0])
-                self.assertIn('14:01 UTC', deferred[0])
+                self.assertIn('14:01:00 UTC', deferred[0])
                 self.assertEqual(status.plan_actions(NOON + dt.timedelta(minutes=1)),
                                  [reconciliation, filing])
+                with patch.object(status, 'site_reconciliation_cooldown',
+                                  return_value='2026-12-02T14:02:30+00:00'):
+                    immediate, deferred = status.separate_deferred(status.plan_actions(NOON))
+                    self.assertEqual(immediate, [filing])
+                    self.assertEqual(len(deferred), 1)
+                    self.assertIn('14:02:30 UTC', deferred[0])
             self.assertIn('SITE attempt: verify @solver receipt for proofs/sample.lean', reconciliation)
             self.assertTrue(filing.startswith('FILE NOW other'))
 

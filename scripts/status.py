@@ -33,7 +33,7 @@ from watch_submission import BOTS, ROOT, UNCERTAIN, UPSTREAM, is_stale, last_pus
 
 from watch_submission import (GITHUB_THROTTLE, GITHUB_THROTTLE_SECONDS, github_throttling,
                               record_throttle, throttle_deadline)  # noqa: E402
-from site_submit import clean, pending_attempts, response_headers, retry_deadline, site_post_cooldown  # noqa: E402
+from site_submit import clean, pending_attempts, response_headers, retry_deadline, site_post_cooldown, site_reconciliation_cooldown  # noqa: E402
 
 PR_FIELD_GROUPS = (
     'headRefOid,number,title,url,state,createdAt,mergedAt,headRefName,headRepository,headRepositoryOwner',
@@ -567,12 +567,15 @@ def plan_actions(at):
     pending_paths = {path for _, record in attempts for path in record['blobs']}
     retry_times = {name: filing_check_time(row) for name, row in checked_entries(text)}
     site = []
+    cooldown = site_reconciliation_cooldown(at) if attempts else None
     for attempt, record in attempts:
         for path, blob in record['blobs'].items():
-            retry_at = retry_times.get(Path(path).stem)
+            retry_at = retry_times.get(Path(path).stem) or at
+            if cooldown:
+                retry_at = max(retry_at, dt.datetime.fromisoformat(cooldown))
             if retry_at and at < retry_at:
                 site.append(f'FILING DEFERRED SITE {attempt}: reconcile @{record["handle"]} receipt for '
-                            f'{path} (blob {blob}) at {retry_at:%Y-%m-%d %H:%M} UTC')
+                            f'{path} (blob {blob}) at {retry_at:%Y-%m-%d %H:%M:%S} UTC')
             else:
                 site.append(f'SITE {attempt}: verify @{record["handle"]} receipt for {path} (blob {blob}). '
                             f'Run site_submit.py --verify-receipt {attempt} NUMBER or '
