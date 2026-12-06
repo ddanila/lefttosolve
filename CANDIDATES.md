@@ -6416,3 +6416,43 @@ the same index \([N:L]=[G:H]\).
 Consequently a proper transitive \(N\) is
 also excluded by induction, independently
 of its normalizers.
+
+### A transitive direct product with coprime orbit degrees splits the comparison
+
+Suppose \(G=NH\) with \(N=N_1\times\cdots\times N_t\)
+a normal subgroup of \(G\), \(t\ge2\), and each
+\(N_i\) perfect. Write \(L_i=H\cap N_i\) and
+\(d_i=[N_i:L_i]\). If the \(d_i\) are pairwise
+coprime, such an interval cannot be a smallest
+counterexample to the weighted squarefree
+comparison.
+
+First, the index \([N:N\cap H]\) divides
+\(\prod_i d_i\) because \(N\cap H\) contains
+\(\prod_i L_i\). It is divisible by each \(d_i\)
+because \(N_i(N\cap H)\) is a subgroup of \(N\),
+with \([N_i(N\cap H):N\cap H]=d_i\).
+Pairwise coprimality gives equality and hence
+\(N\cap H=\prod_i L_i\). The same proof applies
+with any \(K\ge H\) in place of \(H\), since
+\([N_i:K\cap N_i]\) divides \(d_i\).
+Thus \(K\cap N=\prod_i(K\cap N_i)\).
+As \(K=(K\cap N)H\), the map
+\(K\mapsto(K\cap N_i)_i\) is injective into
+the product of the intervals \([L_i,N_i]\),
+and the original index is \(\prod_i d_i\).
+
+The marked set is empty: a marked character
+vanishes on \(N\) by perfectness, and vanishes
+on \(H\) by definition. Every \(N_i\) is smaller
+than \(G\) when the direct factors are nontrivial.
+The inductive unweighted comparisons for
+the factor intervals therefore give groups
+of orders \(d_i\) whose direct product has
+order \([G:H]\). Its direct-product subgroups
+alone number at least the size of the original
+interval. In particular this rules out a
+transitive product of two or more distinct
+nonabelian minimal normal subgroups with
+pairwise coprime orbit degrees, even when
+their product equals the ambient group.
