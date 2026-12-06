@@ -9917,3 +9917,115 @@ verified both branches for all \(114\) overgroup pairs of
 the \(15\) Sylow maximal subgroups at \(q=4\), and the
 prime-field radical argument for \(10\) eligible bottom
 subgroups at \(p=3\) and \(70\) at \(p=5\).
+
+### The other relative-rank-one families
+
+In a relative-rank-one simple group \(T\) with the
+defining split BN-pair, distinct Sylow \(p\)-subgroups
+intersect trivially. This is the rank-one Bruhat
+decomposition: conjugates outside the Borel reduce to
+the opposite unipotent subgroup, which intersects the
+original one trivially. Thus every nontrivial
+\(p\)-subgroup lies in a unique Sylow \(U\), whose
+normalizer is the corresponding Borel \(B\).
+
+Suppose all non-Borel maximal subgroups have \(p\)-part
+less than \(|U|/p\). If a squarefree-index stabilizer
+\(L\) misses a factor \(p\), its Sylow \(p\)-subgroup
+\(V\) has order \(|U|/p\). In the cases below \(V\ne1\),
+so every proper overgroup of \(L\) is contained in the
+same \(B\): it must be in a Borel, and the Sylow group
+containing \(V\) is unique. In a simple ambient group
+this gives the interval in \(B\) plus the top element,
+which the two-branch comparison covers. For an active
+normal simple factor \(T\), every proper intersection
+\(D=K\cap T\) lies in \(B\) and has a nontrivial normal
+Sylow \(p\)-subgroup \(D\cap U\). Any \(K\) normalizing
+\(D\) therefore normalizes the unique \(U\) containing
+\(D\cap U\). All proper intersections are covered by
+\(N_G(U)\); the overgroups containing \(T\) are the other
+branch. As before each branch costs at most one half.
+
+For the Suzuki groups \(T={}^2B_2(q)\), \(q=2^f\) with
+\(f\ge3\) odd, \(|U|=q^2\). The non-Borel torus normalizers
+have \(2\)-part at most four, and the subfield groups
+have \(2\)-part at most \(q^{2/3}\), because a proper
+maximal subfield has odd prime index in the field
+degree. Both are below \(q^2/2\). [Bray–Holt–Roney-Dougal,
+Theorem 7.3.3](https://ndl.ethernet.edu.et/bitstream/123456789/33955/1/125.pdf.pdf#page=382)
+
+For the small Ree groups \(T={}^2G_2(q)\), \(q=3^f\)
+with \(f\ge3\) odd, \(|U|=q^3\). The involution
+centralizer \(C_2\times\operatorname{PSL}_2(q)\)
+has \(3\)-part \(q\), the torus normalizers have
+\(3\)-part at most three, and a proper subfield
+group has \(3\)-part at most \(q\). These are below
+\(q^3/3\). The small derived case
+\({}^2G_2(3)'\cong\operatorname{PSL}_2(8)\) is
+already covered. [Small Ree maximal-subgroup list,
+Theorem 13](https://emis.de/ft/35381#page=9)
+
+For \(T=\operatorname{PSU}_3(q)\), \(q=p^f\ge3\), the
+defining Sylow order is \(q^3\). In the
+Mitchell–Hartley list the nonsingular point and
+conic stabilizers have defining \(p\)-part at most
+\(q\). Triangle stabilizers contribute at most \(p\),
+and proper subfield groups contribute at most
+\(q^{3/2}\); an additional factor of three in their
+normalizer is prime to the defining characteristic
+whenever it occurs. The exceptional groups of
+bounded order contribute at most \(p^3\).
+For \(f\ge2\) these bounds are below \(q^3/p\).
+For prime \(q=p\ge5\) there is no subfield case and
+the bounded-order exceptions have \(p\)-part at most
+\(p\), so the cutoff also holds. The exact GAP
+maximal-subgroup check in \(\operatorname{PSU}_3(3)\)
+and \(\operatorname{PSU}_3(4)\) found only the Borel
+class above the threshold, of index \(28\) and \(65\),
+respectively. [Montanucci–Zini, maximal subgroup lists](https://backend.orbit.dtu.dk/ws/portalfiles/portal/216803560/JACO_Montanucci_Zini.pdf#page=4)
+
+Together with the full-Sylow argument and the
+\(\operatorname{PSL}_2\) analysis, this clears the
+standard relative-rank-one simple families in the
+squarefree comparison.
+
+### A near-Sylow subgroup determines a unique chamber when the root parameters exceed \(p\)
+
+Let \(T\) have a defining split BN-pair, \(U\) the
+defining Sylow subgroup and \(B=N_T(U)\). For a
+simple reflection \(s\) write
+\(q_s=[B:B\cap B^{n_s}]\), the corresponding Bruhat
+parameter. If all \(q_s>p\), an index-\(p\) subgroup
+\(V<U\) lies in no other Sylow \(p\)-subgroup.
+Indeed, for \(g\notin B\) the Bruhat parameter of
+\(BgB\) is the product of the parameters along a
+nonempty reduced word. It is
+\([U:U\cap U^g]\), by the sharp Bruhat decomposition
+with \(B\) split as its unipotent and torus factors.
+Thus it is greater than \(p\), ruling out
+\(V\le U\cap U^g\). This applies in particular in
+untwisted type over nonprime fields, where the
+simple parameters are \(q\).
+[Sharp Bruhat decomposition](https://api.pageplace.de/preview/DT0400.9781139066426_A23866122/preview-9781139066426_A23866122.pdf#page=26)
+
+It follows that any parabolic containing \(V\) is
+standard with respect to \(B\): it contains a
+Sylow subgroup of \(T\) extending \(V\) by Sylow's
+theorem within that parabolic, hence contains \(U\)
+and its corresponding Borel. Also \(N_G(V)\le
+N_G(U)\) in any extension preserving \(T\).
+In the weighted squarefree reduction put \(M=N_G(U)\).
+For a deficient intersection \(D=K\cap T\), the
+Frattini argument on its Sylow subgroup \(V\)
+gives \(K=D(K\cap M)\). The same statement holds
+when \(D\) has a full Sylow subgroup, using the
+unique \(U\) extending \(V\). In the deficient case
+\(D\cap B=N_D(V)\): it preserves both \(D\)
+and \(U\), hence their intersection \(V\), and the
+reverse inclusion follows from uniqueness of \(U\).
+Thus the single normalizer transfer still applies
+to the quotient coordinate in all ranks. The
+remaining issue is counting the possibilities for
+\(D\) with the fixed intersection \(D\cap B\);
+the full-Sylow parabolic-closure argument does not
+by itself give that count for deficient intersections.
