@@ -10387,3 +10387,37 @@ summands, the argument from the preceding section applies to
 the entire extension even when T permutes many pairs.
 A candidate with this decomposition must realize the needed
 noncommuting action inside a fixed summand.
+
+### A nonscalar square from a triangular module
+
+There is a full-quartic model in which the square acts
+nonscalarly on one invariant module. Take finite abelian
+2-groups C and B, put V=B⊕B, and let S be an automorphism
+of B of 2-power order. On A=C⊕V let t act by
+diag(I,S,S⁻¹). Let a t-invariant subgroup U of Hom(V,C)
+act by the shears (c,v)↦(c+u(v),v), and form
+G=A⋊(U⋊⟨t⟩). On A use T=diag(−I,J), where
+J(v,w)=(−w,v). Take U also invariant under conjugation by T.
+The automorphism α of G acts by T on A, by that conjugation
+on U, and by inversion on t. These assignments respect
+the relations since T conjugates the operator for t to its
+inverse.
+
+Every element of the coefficient coset in the quotient by A
+has fourth power one. Indeed its square has trivial t-component
+and acts on U by the square of conjugation by T, which inverts
+every shear. The action R on A of any element of the coefficient
+coset is triangular. Its action on C is −I, and its action on
+A/C has square −I because J inverts diag(S,S⁻¹) by conjugation.
+Therefore R²+I maps into C, and (R+I)(R²+I)=0. In the split
+extension this is exactly the additional norm identity needed
+for the whole coset to have fourth power one.
+
+Here shear operators on A can fail to commute with T²:
+T² is I on C and −I on V, so it inverts the shears.
+However, any commutator of an element of A with a 2^s-th power
+of a shear is given by 2^s u(v). Its order is at most the order
+of v divided by 2^s, with minimum order one. This triangular
+model realizes the nonscalar action, but the shear-power
+calculation still leaves a commutator-order drop at large
+depth. It does not supply the desired deep derived obstruction.
