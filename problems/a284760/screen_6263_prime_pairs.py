@@ -56,6 +56,53 @@ def slot_witnesses(floor, limit, slots):
         yield (q, *witnesses)
 
 
+def lean_slot_screen(floor, limit, slots, pairs):
+    """Emit the divisor table and Lean coverage checks for a slot grid."""
+    rows = [list(row[1:]) for row in slot_witnesses(floor, limit, slots)]
+    candidates = [(q, (r - first_partner(floor, q)) // MODULUS) for q, r, *_ in pairs]
+    bound = f'primePairCandidates{limit}'
+    size = 64
+    lines = ['import Factor6263PairWindows', '', 'namespace OMA.A284760', '',
+             f'def {bound} : List (ℕ × ℕ) :=',
+             fill(str(candidates), 100, initial_indent='  ', subsequent_indent='   ')]
+    for start in range(0, len(rows), size):
+        block = rows[start:start + size]
+        lines.append(f'\nprivate def slotDivisors{start} : List (List ℕ) :=')
+        lines.append(fill(str(block), 100, initial_indent='  ', subsequent_indent='   '))
+        lines.append(f'''
+private theorem slotWindow{start} (i : Fin {len(block)}) (j : Fin {slots}) :
+    let ds := slotDivisors{start}[i.val]?.getD []
+    pairSlotCovered {floor} {limit} {bound}
+      ({floor} + 2 * ({start} + i.val)) j.val (ds[j.val]?.getD 0) := by
+  revert i j
+  decide +kernel''')
+    lines.append(f'''
+theorem slotCoverage{limit} (i : Fin {len(rows)}) (j : Fin {slots}) :
+    ∃ d, pairSlotCovered {floor} {limit} {bound}
+      ({floor} + 2 * i.val) j.val d := by
+  let k := i.val / {size}
+  have hk : i.val / {size} = k := rfl
+  have hki : i.val < {len(rows)} := i.isLt
+  have hkmax : k ≤ {(len(rows) - 1) // size} := by omega
+  interval_cases k''')
+    for start in range(0, len(rows), size):
+        count = min(size, len(rows) - start)
+        lines.append(f'''  · let t : Fin {count} := ⟨i.val % {size}, by omega⟩
+    have ht : {start} + t.val = i.val := by dsimp [t]; omega
+    exact ⟨_, ht ▸ slotWindow{start} t j⟩''')
+    lines.append(f'''
+theorem pair_mem_candidates_below_{limit} (q r : ℕ)
+    (hq : q.Prime) (hr : r.Prime) (hlo : {floor} ≤ q) (hqr : q ≤ r)
+    (hbound : q * r < {limit}) (hclass : q * r ≡ 3289 [MOD 6262]) :
+    ∃ j : Fin {slots}, r = partnerAtLeast {floor} q + 6262 * j.val ∧ (q, j.val) ∈ {bound} :=
+  mem_pair_candidates_of_slot_coverage {floor} {limit} {len(rows)} {slots} q r {bound}
+    (by decide) (by decide) (by decide) (by decide)
+    hq hr hlo hqr hbound hclass slotCoverage{limit}
+
+end OMA.A284760''')
+    return '\n'.join(lines)
+
+
 def lean_interval(lower, upper, pairs):
     """Emit the Lean wrapper for a further interval of the two-slot screen."""
     rows = [(q, r, k, modulus, residue, (r - first_partner(9403, q)) // MODULUS)
@@ -127,6 +174,8 @@ def main():
                         help='print the divisor list for a single partner slot')
     output.add_argument('--slot-witnesses', type=int, metavar='SLOTS',
                         help='print q and one divisor witness for each partner slot')
+    output.add_argument('--lean-slot-screen', type=int, metavar='SLOTS',
+                        help='emit Lean divisor-coverage checks for a partner grid')
     output.add_argument('--lean-interval', type=int, metavar='LOWER',
                         help='emit the two-slot Lean wrapper building on an earlier checked cutoff')
     args = parser.parse_args()
@@ -137,13 +186,14 @@ def main():
         parser.error('limit must exceed floor²')
     if args.witnesses and limit > floor * (floor + MODULUS):
         parser.error('--witnesses requires a bound forcing r < floor + 6262')
-    if args.slot_witnesses is not None:
-        slots = args.slot_witnesses
+    slots = args.slot_witnesses if args.slot_witnesses is not None else args.lean_slot_screen
+    if slots is not None:
         if slots < 1 or limit > floor * (floor + MODULUS * slots):
             parser.error('the requested slots must cover the entire product bound')
-        for row in slot_witnesses(floor, limit, slots):
-            print(*row, sep='\t')
-        return
+        if args.slot_witnesses is not None:
+            for row in slot_witnesses(floor, limit, slots):
+                print(*row, sep='\t')
+            return
     if args.lean_interval is not None and not (
         floor == 9403 and 154862549 <= args.lean_interval < limit <= 206179581
     ):
@@ -151,6 +201,8 @@ def main():
     divisors, pairs = scan(floor, limit)
     if args.witnesses:
         print(divisors)
+    elif args.lean_slot_screen is not None:
+        print(lean_slot_screen(floor, limit, args.lean_slot_screen, pairs))
     elif args.lean_interval is not None:
         print(lean_interval(args.lean_interval, limit, pairs))
     else:

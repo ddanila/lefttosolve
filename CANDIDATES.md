@@ -1614,6 +1614,16 @@ have a prime cofactor in the surviving class.
 [Wider pair screen](problems/a284760/Factor6263PairScreen206179581.lean)
 · [Final checked interval](problems/a284760/Factor6263PairCertificates206179581.lean)
 
+With the prime floor 9601, a product below 272,543,587 allows
+three partner slots. Lean checked coverage of all three slots at
+3,454 odd values of the smaller factor, leaving at most 218 pairs.
+Generate the checked module with
+`screen_6263_prime_pairs.py 9601 272543587 --lean-slot-screen 3`.
+The generated source has SHA-256
+`fa425a75a98cef090f6f7cc584958a419c4dd70cdf06766fedd3d31296116c67`.
+There are 113 additional pairs above the previous cutoff. Their
+numerical square residues are nonzero and the Lean certificates are running.
+
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
 this gcd is 1. The exceptional-prime floor gives a further filter

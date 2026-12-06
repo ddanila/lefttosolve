@@ -744,9 +744,7 @@ theorem pair_mem_candidates_below_206179581 (q r : ℕ)
 
 /-- Candidate slots in a half-open product interval. -/
 def primePairCandidatesBetween (lower limit : ℕ) : List (ℕ × ℕ) :=
-  primePairCandidates206179581.filter fun (q, j) =>
-    let product := q * (partnerAtLeast 9403 q + 6262 * j)
-    decide (lower ≤ product ∧ product < limit)
+  pairCandidatesBetween 9403 lower limit primePairCandidates206179581
 
 /-- Candidate slots between the first certified floor and a new cutoff. -/
 def primePairCandidatesBelow (limit : ℕ) : List (ℕ × ℕ) :=
@@ -769,25 +767,14 @@ theorem quartic_zero_three_prime_product_ge_of_slot_interval (lower limit : ℕ)
     (hz : (6263 * (q * r)) ^ 4 ∣
       ∑ i ∈ Finset.Ico 1 (6263 * (q * r)), i ^ (6263 * (q * r) - 2)) :
     limit ≤ q * r := by
-  by_contra! hlt
-  have hlo := hprev q r hq hr hqr hqne hrne hn ho hz
   have hqlo : 9403 ≤ q := by
     by_contra! h
     exact hqne (eq_6263_of_prime_dvd_lt_9403_of_quartic_zero _ q hn ho hq h
       (dvd_mul_of_dvd_right (dvd_mul_right q r) 6263) hz)
-  have hc := quartic_zero_6263_class (6263 * (q * r)) hn ho (dvd_mul_right _ _) hz
-  have hleft : 6263 * (q * r) ≡ q * r [MOD 6262] := by
-    simpa only [one_mul] using (show 6263 ≡ 1 [MOD 6262] by decide).mul_right (q * r)
-  obtain ⟨j, he, hj⟩ := pair_mem_candidates_below_206179581 q r hq hr hqlo hqr
-    (hlt.trans_le hlimit) (hleft.symm.trans hc)
-  have hm : (q, j.val) ∈ primePairCandidatesBetween lower limit := by
-    apply List.mem_filter.mpr
-    refine ⟨hj, ?_⟩
-    change decide (lower ≤ q * (partnerAtLeast 9403 q + 6262 * j.val) ∧
-      q * (partnerAtLeast 9403 q + 6262 * j.val) < limit) = true
-    rw [← he]
-    exact decide_eq_true ⟨hlo, hlt⟩
-  exact hcert q j.val hm hq (he ▸ hr) (he ▸ hz)
+  exact quartic_zero_three_prime_product_ge_of_covered_interval
+    9403 206179581 2478 2 lower limit primePairCandidates206179581
+    (by decide) (by decide) (by decide) (by decide) hlimit slotCoverage hprev hcert
+    q r hq hr hqr hqne hrne hqlo hn ho hz
 
 /-- Combine the first product floor and the next interval of certificates. -/
 theorem quartic_zero_three_prime_product_ge_of_slot_certificates (limit : ℕ)
