@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test nonsplit affine lifts of the order-2^17 cubic group with a noncentral rank-three second derived subgroup. The subgroup and bimodule reductions give a faithful 33-dimensional action for this new base.
+- Offline action: For MO 428515, find a smaller cubic base whose derived subgroup has class at least three. The order-2^17 candidate fails this test, but the larger universal split group has a one-dimensional commutator space witnessing the required class.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

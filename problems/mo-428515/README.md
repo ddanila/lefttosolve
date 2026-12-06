@@ -22868,3 +22868,48 @@ left and right multiplication by the original
 three generators. This is a new candidate
 base for the nonsplit affine test, now with
 both noncyclic and noncentral final term.
+
+### In a cubic affine lift the derived subgroup centralizes translations
+
+For a cubic extension with trivial upper block, the
+homogeneous equation on every translation row \(f\)
+is \(f(g-I)^2=0\) for **all** diagonal elements \(g\).
+Thus the translation kernel is centralized by the
+square subgroup of the diagonal group, and in
+particular by its derived subgroup. This holds
+without any splitting assumption, by subtracting
+the equations for two lifts as before.
+
+If \(E\to G\) is such a lift with kernel \(M\), then
+\(E'\) is a central extension of \(G'\) by
+\(M\cap E'\). If \(G'\) has class at most two,
+then \(E'\) has class at most three. In a group
+of class at most three the second derived subgroup
+is trivial, since the commutator of two elements
+of the second lower-central subgroup lies in
+the fourth. Hence \(E'''=(E')''=1\).
+Thus an affine base for a minimum-order
+derived-length-four candidate must have \(G'\)
+of class at least three. Noncentrality of \(G''\)
+in all of \(G\) alone is insufficient.
+
+This disposes of the order-\(2^{17}\) candidate
+above without needing its universal group
+algebra. In its notation \(G'=T_1\rtimes K'\)
+and \(G''=T_2\), with \(T_1,T_2\) taken in
+the reduced translation module. The binary
+action test on \(T_2\) gives
+\[
+  \dim[T_2,K]=1,\qquad \dim[T_2,K']=0.
+\]
+It follows that \(G''\) is noncentral in \(G\)
+but central in \(G'\), which has class two.
+
+For the larger universal split group
+\(T\rtimes G_0\) over the order-8192 base
+\(G_0\), the same commutator-space calculation
+instead gives \(\dim[T_2,G_0']=1\).
+So its derived subgroup has class at least
+three and the new obstruction does not rule
+out using it as a base. The surviving movement
+can guide the search for a smaller subquotient.
