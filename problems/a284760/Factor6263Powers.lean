@@ -1,6 +1,6 @@
 import Prime6263Direct
 import PrimeBatch4493
-import PrimeBatch9600
+import PrimeBatch9800
 import Factor6263Characters
 -- Generate at degree 6260 using 57529 95101 101363 with --split
 -- --input-window 1024 --product-window 512 --cache-product.
@@ -358,10 +358,10 @@ theorem cofactor_power_lower_bound_1636384_of_quartic_zero_6263 (m a : ℕ)
     omega
   exact hqi ▸ PowerCofactors57529_1623029.excludedInWindow i (hqi.symm ▸ hq)
 
-private theorem cofactor_prime_divisor_ge_9601 (m q : ℕ)
+private theorem cofactor_prime_divisor_ge_9803 (m q : ℕ)
     (hn : 7 ≤ 6263 * m) (ho : Odd (6263 * m)) (hq : q.Prime) (hqd : q ∣ m)
     (hz : (6263 * m) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * m), i ^ (6263 * m - 2)) :
-    9601 ≤ q := by
+    9803 ≤ q := by
   have hclass := quartic_zero_6263_class (6263 * m) hn ho (dvd_mul_right _ _) hz
   have hmno : ¬ 6263 ∣ m := by
     intro hd
@@ -369,9 +369,15 @@ private theorem cofactor_prime_divisor_ge_9601 (m q : ℕ)
     rw [pow_two]
     exact Nat.mul_dvd_mul_left _ hd
   by_contra! h
-  have he := eq_6263_of_prime_dvd_lt_9601_of_quartic_zero _ q hn ho hq h
+  have he := eq_6263_of_prime_dvd_lt_9803_of_quartic_zero _ q hn ho hq h
     (dvd_mul_of_dvd_right hqd 6263) hz
   exact hmno (he ▸ hqd)
+
+private theorem cofactor_prime_divisor_ge_9601 (m q : ℕ)
+    (hn : 7 ≤ 6263 * m) (ho : Odd (6263 * m)) (hq : q.Prime) (hqd : q ∣ m)
+    (hz : (6263 * m) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * m), i ^ (6263 * m - 2)) :
+    9601 ≤ q :=
+  (by decide : 9601 ≤ 9803).trans (cofactor_prime_divisor_ge_9803 m q hn ho hq hqd hz)
 
 /-- A prime-power factor carrying the nontrivial character at 101 has
 odd multiplicity, and the base is at least 9613. -/
@@ -454,5 +460,41 @@ theorem cofactor_lower_bound_of_all_prime_multiplicities_ge_two_6263 (m : ℕ)
     6263 * 9601 ^ 5 ≤ 6263 * m :=
   (by decide : 6263 * 9601 ^ 5 ≤ 6263 * (9613 ^ 3 * 9601 ^ 2)).trans
     (cofactor_lower_bound_of_all_prime_multiplicities_ge_two_6263_character m hn ho hz hmultiplicity)
+
+/-- Each distinct cofactor prime contributes its minimum power.
+The nontrivial character at 101 forces one odd exponent at a prime
+of at least 9829. -/
+theorem cofactor_lower_bound_of_distinct_prime_count_6263 (m k : ℕ)
+    (hn : 7 ≤ 6263 * m) (ho : Odd (6263 * m))
+    (hz : (6263 * m) ^ 4 ∣ ∑ i ∈ Ico 1 (6263 * m), i ^ (6263 * m - 2))
+    (hmultiplicity : ∀ q ∈ m.primeFactors, k ≤ m.factorization q) :
+    6263 * ((9803 ^ k) ^ (m.primeFactors.card - 1) *
+      9829 ^ (k + if 2 ∣ k then 1 else 0)) ≤ 6263 * m := by
+  obtain ⟨q, hq, _, hodd, hchar⟩ := cofactor_has_odd_character_prime_ge_9613 m hn ho hz
+  obtain ⟨hqp, hqd, _⟩ := Nat.mem_primeFactors.mp hq
+  have hqlo : 9829 ≤ q := by
+    have := cofactor_prime_divisor_ge_9803 m q hn ho hqp hqd hz
+    by_contra! h
+    interval_cases q <;> first | exact hchar (by decide +kernel) | norm_num at hqp
+  have hexp : k + (if 2 ∣ k then 1 else 0) ≤ m.factorization q := by
+    have := hmultiplicity q hq
+    split <;> omega
+  have hqpow := (Nat.pow_le_pow_left hqlo _).trans
+    (Nat.pow_le_pow_right (by omega : 0 < q) hexp)
+  have hprod : (∏ r ∈ m.primeFactors.erase q, (9803 : ℕ) ^ k) ≤
+      ∏ r ∈ m.primeFactors.erase q, r ^ m.factorization r := by
+    apply Finset.prod_le_prod'
+    intro r hr
+    have hrmem := (Finset.mem_erase.mp hr).2
+    obtain ⟨hrp, hrd, _⟩ := Nat.mem_primeFactors.mp hrmem
+    exact (Nat.pow_le_pow_left (cofactor_prime_divisor_ge_9803 m r hn ho hrp hrd hz) k).trans
+      (Nat.pow_le_pow_right hrp.pos (hmultiplicity r hrmem))
+  rw [Finset.prod_const, Finset.card_erase_of_mem hq] at hprod
+  apply Nat.mul_le_mul_left
+  calc
+    _ ≤ (∏ r ∈ m.primeFactors.erase q, r ^ m.factorization r) * q ^ m.factorization q :=
+      Nat.mul_le_mul hprod hqpow
+    _ = ∏ r ∈ m.primeFactors, r ^ m.factorization r := Finset.prod_erase_mul _ _ hq
+    _ = m := (Nat.prod_primeFactors_pow_factorization (by omega : m ≠ 0)).symm
 
 end OMA.A284760

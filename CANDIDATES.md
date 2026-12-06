@@ -1095,6 +1095,14 @@ handles any lower bound k on all prime multiplicities. It uses
 9613 raised to the least odd exponent at least k, and 9601 raised
 to k, for the two distinct prime powers.
 
+Lean now counts every distinct cofactor prime. If there are d distinct
+primes and all their multiplicities are at least k, the input is at
+least 6263·9803^(k(d−1))·9829^e, where e is the least odd integer
+at least k. The prime detected by the character at 101 is at least
+9829 because the primes 9803, 9811 and 9817 have trivial character.
+The separate prime-power bound still applies when the cofactor is a
+single prime power.
+
 When m is prime and exceeds 6263, the fixed-cofactor test also
 requires m to divide the numerator of B_6260. The independent
 [numerical sieve](problems/a284760/screen_6263_power_cofactors.py)
