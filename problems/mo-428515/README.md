@@ -23935,3 +23935,67 @@ the mod-two action still has order two.
 A rank argument would need to account for
 the subspace where the congruence directions
 act, or use other information from the cover.
+
+### Rank distance on invariant sections suffices for the mod-two action
+
+Let \(V=A/2A\) and let \(L\) be any action-invariant
+section of \(V\) on which all the matrices in \(W_k\)
+induce endomorphisms. Assume \(k\ge2\) and
+\(2^{P-k}>r\). If the rank distance from \(I_L\) to
+the image of \(W_k\) on \(L\) is at most \(c\), every
+element of the action on \(L\) has a passing shift
+whose square displacement on \(L\) has rank at
+most \(3c\).
+
+Choose \(X\in W_k\) inducing \(I_L+E\) with
+\(\operatorname{rank} E\le c\), and lift \(X\) to
+a congruence element \(U\) at depth \(k\).
+When \(c<\dim L\), this \(X\) is nonzero and \(U\)
+has more than \(r\) distinct cyclic residues.
+For each lift \(g\) of an action element on \(L\),
+the cover and pigeonhole principle give a shift
+\(s\) passing on two distinct residues in \(g\langle
+U\rangle\). Put \(B=\overline{gs}-I\).
+The first differing layer gives
+\(D_B(\bar s^{-1}X\bar s)=0\), as in the
+cyclic residue argument above. Since all maps
+in the equation preserve the section, it
+descends to \(L\). In the section this reads
+\(D_{B_L}(I_L+E_s)=0\), where \(E_s\) is a conjugate
+of \(E\). In particular
+\[
+  \operatorname{rank} B_L^2
+  =\operatorname{rank} D_{B_L}(E_s)\le 3c.
+\]
+If \(c\) is at least \(\dim L\), the rank bound
+holds for every shift without using the argument.
+
+Thus under the cyclic depth condition one can
+work entirely on the section. In particular,
+the common kernel \(F_k=\bigcap_{X\in W_k}\ker X\)
+is action invariant by conjugation and is
+annihilated by all \(X\in W_k\), so the conclusion
+applies on \(V/F_k\). For the two-shift example
+above, \(F_2\) is exactly the passive summand and
+\(I_{V/F_2}\) belongs to the induced layer.
+
+More generally, suppose an invariant filtration
+has length \(t\), and every successive section
+either has a known derived-length bound for its
+action or meets the cyclic depth and rank-distance
+criterion with uniform parameters. The shifts on
+different sections may be chosen separately.
+The density argument gives a derived-length
+bound for the action image on each qualifying
+section. The action on their product has derived
+length at most the maximum of the individual
+bounds. An element acting trivially on every
+section is unitriangular by blocks and is \(I+A\)
+with \(A\) lowering the filtration by one. Products
+of filtration-lowering maps add their depths,
+so commutators double the depth in the derived
+series. The kernel has derived length at most
+\(\lceil\log_2 t\rceil\). This reduces the problem
+to finding a uniformly short filtration with
+control on every section, including the common
+fixed space where the layer itself acts as zero.
