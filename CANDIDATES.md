@@ -1983,6 +1983,15 @@ Index 54 has numerator primes 39409, 660183281 and
 The other two exceed the cutoff once the cofactor residue is imposed.
 This raises the reduced-index floor to 56 at the same input bound.
 
+At index 56, Lean reduces the exclusion to local cube tests at
+113161 and 163979. Both direct modular sums are numerically nonzero.
+The corresponding Lean certificate replay is in progress.
+The numerical screen also found one square class each at index 58
+for 186707, index 62 for 266689, and index 68 for 123143.
+The direct cube residues are 5986736331523411, 5871916755845760,
+and 1060811502499795, respectively. Lean certificate replay for
+these three sums has started.
+
 A divisor q ≥ 7 of an odd quartic zero also restricts the index
 at every prime divisor p with p−1 = 2bq. Lean proves that p must
 divide a Bernoulli numerator at one of the b indices
