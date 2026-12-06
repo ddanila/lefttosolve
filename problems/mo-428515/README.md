@@ -548,3 +548,39 @@ a common bound. More generally, whenever the separating quotients
 and all their invariant subgroups have the relative property, the
 argument needs only individual invariance of their kernels under
 the automorphisms in the cover.
+
+## Separation by quotients with arbitrary finite series
+
+Let C be the class of subgroups of mixed products of maximally
+almost periodic and bounded-exponent groups. It is closed under
+subgroups and arbitrary products. For a group X let R(X) be the
+intersection of all normal subgroups with quotient in C. Then
+X/R(X) is in C, by its embedding in the product of those quotients.
+The subgroup R(X) is characteristic. Moreover, a homomorphism
+f from X to Y maps R(X) into R(Y), since the composite into
+Y/R(Y) has image in C. Write R^n(X) for n iterations of R.
+
+If X has a finite normal series of length n with factors in C,
+then R^n(X) = 1. In fact, R(X) lies in the first proper term
+because the quotient by that term is in C. Iterating this
+reasoning down the given series works by functoriality applied
+to the inclusions into each term. Conversely, when R^n(X) = 1,
+the iterated R series is characteristic with factors in C.
+This replaces a possibly noninvariant series by an invariant one.
+
+Suppose B is separated by homomorphisms to groups which admit
+such finite series, possibly of unbounded length. If a
+homomorphism detects x and its target has series length n,
+then x is outside R^n(B) by functoriality. Thus the R^n(B)
+have trivial intersection. For each n the quotient B/R^n(B)
+has a finite normal series with factors in C, obtained by
+projecting the first n terms. Its own iterated R series is
+therefore characteristic and reaches 1. The preceding
+invariant-quotient argument applies to the countable
+separating family of kernels R^n(B) and gives the relative
+cover property for arbitrary automorphisms of B.
+
+In particular, no orbit bound on the kernels of the original
+detecting homomorphisms is required. The characteristic family
+replaces those kernels even if the original family is not
+preserved as a set.

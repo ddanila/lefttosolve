@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, audit the invariant-quotient argument when the cover automorphisms permute the quotient kernels. Test whether finite orbits of kernels can replace individual invariance and isolate any obstruction for infinite orbits.
+- Offline action: For MO 428515, test whether the characteristic residual argument survives transfinite iteration. Handle successor and limit stages and check the subgroup inheritance needed at limits of uncountable cofinality.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
