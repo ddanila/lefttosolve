@@ -1,7 +1,7 @@
 """Enumerate Frobenius-type fusion-rule tables with dimensions in a finite range."""
 from collections import Counter
 from itertools import combinations_with_replacement, permutations, product
-from math import isqrt
+from math import isqrt, prod
 import argparse
 
 
@@ -152,64 +152,87 @@ def report_dual_pair(dimensions, repeated):
     print(f'Dimensions={(1, *dimensions)} total={total} tensors={count}')
 
 
-def check_codegree_seven():
-    """Check all tuples allowed by the single-pair codegree-seven bound."""
-    for repeated in range(3):
-        weights = [1, 1, 1]
-        weights[repeated] = 2
-        for least in range(2, 128):
-            for sign in (-1, 1):
-                subtotal = 1 + weights[0] * least**2 + weights[2] * (least + sign)**2
-                for middle in divisors(subtotal, primes_through(isqrt(subtotal))):
-                    if middle <= least:
-                        continue
-                    values = (least, middle, least + middle + sign)
-                    total = 1 + sum(weight * value**2 for weight, value in zip(weights, values))
-                    if any(total % value for value in values):
-                        continue
-                    dimensions = tuple(value for value, weight in zip(values, weights)
-                                       for _ in range(weight))
-                    report_dual_pair(dimensions, values[repeated])
+def three_term_candidates(terms):
+    """Bound the smallest degree and enumerate divisors for the middle degree."""
+    (u, ws), (v, wm), (w, wl) = terms
+    gcd_bound = prod(coefficient**2 + weight for coefficient, weight in terms)
+    least_limit = 5 * (abs(u) + abs(v) + 1) * gcd_bound // abs(w)
+    max_subtotal = w*w * (1 + ws*least_limit**2) + wl*(1 + abs(u)*least_limit)**2
+    primes = primes_through(isqrt(max_subtotal))
+    for least in range(2, least_limit + 1):
+        subtotal = w*w * (1 + ws*least**2) + wl*(1 + u*least)**2
+        for middle in divisors(subtotal, primes):
+            if middle <= least:
+                continue
+            largest, remainder = divmod(-1 - u*least - v*middle, w)
+            if not remainder and largest > middle:
+                yield (least, middle, largest), (ws, wm, wl)
 
 
-def check_two_term_codegree(codegree):
-    """Check all tuples from the two nonzero character coefficients at q=8,11,12."""
-    # The relation is u*x + v*y + 1 = 0. The repeated degree is x or z.
-    u, v, weights = {
-        8: (2, 1, (2, 1, 1)),
-        11: (1, 2, (2, 1, 1)),
-        12: (1, 2, (1, 1, 2)),
-    }[codegree]
-    wx, wy, wz = weights
+def two_term_candidates(terms):
+    """Bound the smaller member of the divisor pair z, B/z."""
+    (u, wx), (v, wy), (_, wz) = terms
     left_bound = v*v + wy
     gcd_bound = left_bound * (u*u + wx)
-    ratio_bound = 1 + 2*wx*v + 2*wy*u
+    ratio_bound = 1 + 2*wx*abs(v) + 2*wy*abs(u)
     small_limit = 2 * wz * gcd_bound * ratio_bound
-    candidates = set()
+    max_modulus = left_bound * (v*v*small_limit**2 + wz*left_bound)
+    primes = primes_through(isqrt(max_modulus))
     for small in range(1, small_limit + 1):
         for complementary in (False, True):
             if complementary:
                 modulus = left_bound * (v*v*small**2 + wz*left_bound)
             else:
                 modulus = v*v*wz*small**2 + left_bound
-            for x in divisors(modulus, primes_through(isqrt(modulus))):
+            for x in divisors(modulus, primes):
                 if x < 2:
                     continue
-                for sign in (-1, 1):
-                    y, remainder = divmod(u*x + sign, v)
-                    if remainder or y < 2:
+                y, remainder = divmod(-1 - u*x, v)
+                if remainder or y < 2:
+                    continue
+                subtotal = 1 + wx*x**2 + wy*y**2
+                if subtotal % small:
+                    continue
+                z = subtotal // small if complementary else small
+                if z >= 2 and len({x, y, z}) == 3:
+                    yield (x, y, z), (wx, wy, wz)
+
+
+def check_codegree(codegree):
+    """Exhaust the character orthogonality and dimension constraints at an exact codegree."""
+    candidates = set()
+    for repeated_value in range(isqrt(codegree) + 1):
+        twice_square_sum = codegree - repeated_value**2 - 2
+        if twice_square_sum < 0 or twice_square_sum % 2:
+            continue
+        square_sum = twice_square_sum // 2
+        if (1 + square_sum + repeated_value**2) % 2:
+            continue
+        for first_value in range(isqrt(square_sum) + 1):
+            second_square = square_sum - first_value**2
+            second_value = isqrt(second_square)
+            if second_value**2 != second_square or first_value > second_value:
+                continue
+            magnitudes = (repeated_value, first_value, second_value)
+            for signs in product(*[(-1, 1) if value else (1,) for value in magnitudes]):
+                terms = tuple((value * sign, weight)
+                              for value, sign, weight in zip(magnitudes, signs, (2, 1, 1)))
+                coefficients = [coefficient for coefficient, _ in terms]
+                if not min(coefficients) < 0 < max(coefficients):
+                    continue
+                if 0 in coefficients:
+                    ordered = sorted(terms, key=lambda term: term[0] == 0)
+                    tuples = two_term_candidates(ordered)
+                else:
+                    tuples = (candidate for ordered in set(permutations(terms))
+                              for candidate in three_term_candidates(ordered))
+                for values, weights in tuples:
+                    total = 1 + sum(weight*value**2 for value, weight in zip(values, weights))
+                    if any(total % value for value in values):
                         continue
-                    subtotal = 1 + wx*x**2 + wy*y**2
-                    if subtotal % small:
-                        continue
-                    z = subtotal // small if complementary else small
-                    if z < 2 or len({x, y, z}) < 3:
-                        continue
-                    total = subtotal + wz*z**2
-                    if total % x == 0 and total % y == 0:
-                        ordered = tuple(sorted((x,)*wx + (y,)*wy + (z,)*wz))
-                        repeated = x if wx == 2 else z
-                        candidates.add((ordered, repeated))
+                    dimensions = tuple(sorted(value for value, weight in zip(values, weights)
+                                              for _ in range(weight)))
+                    candidates.add((dimensions, values[weights.index(2)]))
     for dimensions, repeated in sorted(candidates):
         report_dual_pair(dimensions, repeated)
     print(f'Codegree {codegree}: {len(candidates)} dimension tuples')
@@ -220,17 +243,17 @@ def main():
     parser.add_argument('maximum_dimension', type=int, nargs='?')
     parser.add_argument('--maximum-least-dimension', type=int)
     codegree = parser.add_mutually_exclusive_group()
-    codegree.add_argument('--codegree-seven', action='store_true')
-    codegree.add_argument('--codegree-eight', action='store_true')
-    codegree.add_argument('--two-term-codegree', type=int, choices=(8, 11, 12))
+    codegree.add_argument('--codegree-seven', action='store_const', const=7, dest='codegree')
+    codegree.add_argument('--codegree-eight', action='store_const', const=8, dest='codegree')
+    codegree.add_argument('--two-term-codegree', type=int, choices=(8, 11, 12), dest='codegree')
+    codegree.add_argument('--codegree', type=int)
     args = parser.parse_args()
-    if args.codegree_seven or args.codegree_eight or args.two_term_codegree:
+    if args.codegree is not None:
         if args.maximum_dimension is not None or args.maximum_least_dimension is not None:
             parser.error('codegree checks take no dimension bound')
-        if args.codegree_seven:
-            check_codegree_seven()
-        else:
-            check_two_term_codegree(args.two_term_codegree or 8)
+        if args.codegree < 2:
+            parser.error('the codegree must be at least two')
+        check_codegree(args.codegree)
         return
     if (args.maximum_dimension is None) == (args.maximum_least_dimension is None):
         parser.error('specify a dimension bound or a codegree check')

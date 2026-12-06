@@ -401,3 +401,52 @@ seven for q=12, with zero compatible coefficient
 tensors in both cases. It reproduces the fourteen
 tuples at q=8. This raises the least possible
 codegree for a single dual pair to fifteen.
+
+## A finite exhaustive test at any specified codegree
+
+For fixed q, the formula q=t²+2(1+e²+f²) gives a
+finite list of integer character coefficients.
+A relation with only one nonzero coefficient cannot
+hold when all nonunit dimensions are at least two.
+Two nonzero coefficients are handled by the preceding
+divisor argument. With three nonzero coefficients,
+write them in order of increasing dimension as
+u,v,w and the corresponding dimensions as s<m<L.
+Let w_s,w_m,w_L be the respective multiplicities.
+
+The relation us+vm+wL+1=0 gives
+L≤(|u|+|v|+1)m/|w|. The GCD of two dimensions
+divides the square of the remaining coefficient
+plus the multiplicity of the remaining dimension.
+For instance modulo gcd(s,m), wL≡−1, and multiplying
+D by w² gives w²D≡w²+w_L. Thus the product of those
+three coefficient-square-plus-multiplicity terms,
+denoted G, bounds smL/lcm(s,m,L). As D≤5L²,
+
+    s ≤ 5G(|u|+|v|+1)/|w|.
+
+For each s in the resulting range, reduce w²D
+modulo m. The middle dimension divides
+
+    w²(1+w_s s²)+w_L(1+us)².
+
+After factoring that positive integer, the linear
+relation fixes L from each candidate m. This gives
+an exhaustive search for any given q, with no bound
+assumed on the total dimension. The verifier applies
+the parity condition before enumerating signs and
+multiplicities, and checks all coefficient tensors
+for each surviving dimension tuple.
+
+    scripts/capped.sh python3 problems/mo-243741/check_small_ranks.py --codegree 15
+    scripts/capped.sh python3 problems/mo-243741/check_small_ranks.py --codegree 16
+
+The checks at q=15 and q=16 returned one and thirteen
+Frobenius-divisible tuples, respectively. Neither
+returned any coefficient tensor.
+
+The same capped run checked every q from 19 through
+36 and again found no compatible tensor. Together
+with the preceding exclusions and congruence
+q≡0,3 modulo four, this gives q≥39 for a single
+dual pair. The argument does not bound q from above.
