@@ -2859,3 +2859,43 @@ two or more points each. This contradicts the
 single-line constraint for either cubic. Hence this
 class-three quotient forces a positive identity in
 the original group under these cover hypotheses.
+
+## Counting projected tests in the rank-two matrix quotient
+
+In that quotient, any class-two constant cubic can
+hold on at most five points of A. It holds on at
+most one point of each of the two lines l ≠ p and
+on at most all three points of the line l = p.
+Each nonconstant class-two test is possible on at
+most three points. Count class-two constant tests
+using their actual truth values in Q, which are
+constant on each N-coset. Count the other tests
+using only their projected fibers in Q/T. Without
+a global positive identity every point must be
+counted at least twice: a unique counted test would
+hold on the whole preimage of that point. With s
+constant tests and m other nonempty tests, this
+requires 5s + 3m ≥ 18. It excludes every cover of
+at most three equations and every cover of four
+equations with at most two constant projections.
+
+For three constant tests and one nonconstant test,
+if the latter varies on N, each point must pass
+at least two constant tests. Otherwise the density
+sum on its coset is at most 1 + 1/3 and gives an
+identity. But the constants together can contribute
+at most fifteen incidences. If the nonconstant test
+does not vary, its class-two fiber is a fixed-l
+line. Indeed the commutator generator b from the
+variation criterion is a nonzero power of C
+modulo T, and the centralizer of b on A is exactly
+the B-direction. Thus on the two other fixed-l
+lines the three constant tests must contribute at
+least six incidences per line. If k tests have that
+line as their favored line p, their contribution is
+at most 3 + 2k. Each of the two lines therefore
+needs at least two favored tests, impossible with
+only three tests. This excludes the three-constant
+case as well. For covers of at most four cubics,
+only the case where all four projections are
+constant true can avoid the identity in this quotient.
