@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 93008, apply the one-cut example in CANDIDATES.md cyclically to all three cuts. Compute the common pair and triple areas by splitting each absolute-value constraint into two halfplanes. Test whether the equal-pair curved family satisfies the same bound as the straight-cut family.
+- Offline action: For MO 337981 R2, compare the normalized divisor variance when a fixed prime exponent e increases to e+1 or e+2. Use the centered uniform exponent distribution in CANDIDATES.md. Check whether its absolute value is stochastically ordered and whether the variance term needs a separate estimate.
 - Offline inputs: `CANDIDATES.md`
