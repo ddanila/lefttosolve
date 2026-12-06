@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 484949, audit the countable-distance rationalization in CANDIDATES.md. Test the closed-set separation route for distance functions attaining their infima. For disjoint closed sets A and B, compare d(x,A) with an irrational multiple of d(x,B). Identify exactly where the rational-metric argument requires attainment and whether that condition can be weakened to a gap in the set of distance ratios.
+- Offline action: For MO 93008, audit the two endpoint lower bounds in CANDIDATES.md and derive the exact area inequality needed for the middle range. Express it in terms of the areas of the pairwise-only regions and the triple intersection, then check whether the triangle-cut construction explains a candidate equality condition.
 - Offline inputs: `CANDIDATES.md`
