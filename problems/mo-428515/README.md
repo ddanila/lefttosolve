@@ -20514,3 +20514,57 @@ Here all square values lie in an abelian central subgroup
 of the action image. The example leaves open whether the
 variation of shifted squares can be controlled after
 factoring out a subgroup of bounded derived length.
+
+### Square commutators can replace square differences
+
+Retain the dense coset \(S\) of fourth-power-one elements
+and the characteristic-two action above. Fix an integer
+\(d\ge1\). It suffices to bound the mean displacement rank of
+\[
+  [t^2,h_1,\ldots,h_d],
+\]
+where the commutator is left-normed, \(t\) is uniform in
+\(S\), and the \(h_i\) are independent and uniform in \(H\).
+The resulting derived-length bound for the image of \(H\)
+depends only on the rank bound, \(d\), and the density
+of \(S\).
+
+Indeed, pass to any invariant flag subquotient and write
+\(L\) for the image of \(H\) there. Write \(Z_j(L)\) for
+its upper central series, starting at \(Z_0(L)=1\).
+If \(t^2\) does not centralize \(L/Z_{d-1}(L)\), the
+probability of a nonidentity \(d\)-fold commutator is at
+least \(2^{-d}\). For the first draw, the elements \(h\)
+with \([t^2,h]\in Z_{d-1}(L)\) form the proper fixed
+subgroup in the quotient, so at least half the draws
+avoid it. A first commutator outside \(Z_{d-1}(L)\)
+has the same property for the remaining \(d-1\) draws,
+using the definition of the upper central series. This
+proves the probability bound by induction.
+
+Call a flag interval bad if its nonidentity commutator
+probability, averaged over all draws, is at least
+\(2^{-d-1}\). If the full mean rank is at most \(b\),
+block triangularity bounds the number of greedy bad
+intervals by \(2^{d+1}b\). As before, each splits into
+two good intervals, since the final one-dimensional step
+has trivial action. On each resulting good subquotient,
+more than half of \(S\) have square action centralizing
+\(L/Z_{d-1}(L)\). Their squares are in one coset of \(L\)
+in the ambient action image. The quotient of two such
+squares belongs to \(L\) and centralizes \(L/Z_{d-1}(L)\),
+so it lies in \(Z_d(L)\).
+
+Now pass to the ambient action quotient by \(Z_d(L)\),
+which is normal there by characteristicity. The selected
+squares all agree in this quotient. Taking differences
+against one selected element gives the same positive
+inverted proportion in \(L/Z_d(L)\) as in the
+square-fibre argument. Bors bounds its derived length,
+and \(Z_d(L)\) has nilpotency class at most \(d\).
+Finally the kernel on the bounded-length flag is
+unitriangular, giving the desired bound for the full
+action of \(H\). In the dispersed \(\mathrm{UT}_3\)
+example the rank hypothesis holds with \(b=0,d=1\)
+because its squares are central. The quartic condition
+alone has yet to yield this commutator rank bound.

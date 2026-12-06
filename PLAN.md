@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test control of shifted squares modulo a bounded-derived-length normal subgroup. The UT3 family over characteristic-two fields rules out a dense bounded-rank cluster even with one exact shift, but its square values are central.
+- Offline action: For MO 428515, test whether exact cubic nilpotence bounds the mean rank of iterated commutators of shifted squares with the normal 2-group. Such a bound would give descent and already handles the dispersed UT3 example.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
