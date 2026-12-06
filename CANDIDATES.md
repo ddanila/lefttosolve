@@ -7350,3 +7350,104 @@ by the inductive weighted quotient comparison;
 all marked primes belong to the quotient
 index, so the fiber factor supplies the
 required count at unchanged weight.
+
+### Klein-four stabilizers in prime fields
+
+Let \(H_1\simeq C_2^2\) in
+\(T=\operatorname{PSL}_2(p)\), \(p\ge13\),
+have squarefree index \(n_0\).
+The \(2\)-part of \(|T|\) is either four
+or eight. Write \(m=(p\pm1)/2\) for the
+even torus order and \(t=(p\mp1)/2\).
+Then \(m=2r\) or \(4r\) with \(r\) odd,
+and \(n_0=pmt/2\).
+There are no Borel overgroups, since
+a \(p\)-free subgroup of a Borel is cyclic.
+[Subgroup and conjugacy lists](https://eprints.soton.ac.uk/508925/1/2411.02219v1.pdf#page=3)
+
+For any dihedral overgroup strictly above
+\(H_1\), one of its three involutions
+lies in the rotation subgroup and identifies
+the torus. Given that involution and the
+rotation order \(d\), the overgroup is
+determined: adjoin any reflection from
+\(H_1\) to the unique order-\(d\) subgroup
+of the torus. Thus there are at most
+\(3\tau(r)\) such overgroups if \(m=2r\),
+or \(6\tau(r)\) if \(m=4r\).
+Their normalizer quotient has order
+at most two. It is trivial when
+\(m=2r\) because \(m/d\) is odd, and
+otherwise the relative fiber is unique
+since \(2\mid n_0\).
+
+The centralizer of \(H_1\) is itself:
+inside the dihedral centralizer of
+one involution, centralizing a commuting
+reflection cuts the group down to the
+four elements of \(H_1\).
+Thus the normalizer quotient embeds
+in \(S_3\). If \(m=2r\) it has odd
+order and the bottom fiber costs at
+most three by abelian averaging.
+In that case there are no \(S_4\)'s,
+at most one \(A_4\) (it must normalize
+\(H_1\)), and at most two \(A_5\)'s.
+The last count uses the at most two
+classes of \(A_5\)'s, each with a single
+class of Klein-four subgroups having
+normalizer \(A_4\) of order 12.
+The \(A_4\) fiber is unique because
+its normalizer is itself in this case.
+The \(A_5\)'s are self-normalizing.
+
+If \(m=4r\), both 2 and 3 divide \(n_0\),
+so even the bottom fiber is unique:
+the orders of subgroups of \(S_3\)
+and their automorphism groups have
+only those prime divisors. There
+are at most four \(A_4\) overgroups,
+by counting at most two from each
+of their two conjugacy classes, and
+at most four \(A_5\)'s by the same
+class count as before. Each \(S_4\)
+class supplies at most four overgroups:
+the two classes of Klein-four subgroups
+in \(S_4\) have normalizers of orders
+24 and 8, giving at most one and three
+overgroups respectively. This gives
+at most eight \(S_4\)'s.
+The \(S_4\) and \(A_5\) fibers are
+unique by self-normalization, and
+the \(A_4\) normalizer quotient has
+order at most two.
+
+Including the top, the fiber bounds
+are therefore \(7+3\tau(r)\) when
+\(m=2r\) and \(20+6\tau(r)\) when
+\(m=4r\). In the split case take
+\((C_p\rtimes C_{m/2})\times C_t\),
+with faithful action, and in the
+nonsplit case take
+\((C_p\rtimes C_t)\times C_{m/2}\).
+Both have order \(n_0\). For any
+nontrivial divisor of the faithful
+complement order there are \(p\)
+translation conjugates of the
+corresponding complement subgroup.
+In the split case this gives at least
+\(2p(\tau(r)-1)\) subgroups for
+\(m=2r\), since \(t>1\), or
+\(p(2\tau(r)-1)\) for \(m=4r\).
+In the nonsplit case it gives at
+least \(p\tau(r)\) or \(2p\tau(r)\),
+respectively. These counts exceed
+the stated fiber bounds for \(p\ge13\):
+when \(m=4r\) one has \(r\ge3\) and
+\(p\ge23\), and in both cases
+\(\tau(r)\ge2\).
+The same groups suffice for the
+simple ambient intervals. For a
+proper active factor, multiply by
+the weighted quotient comparison
+as in the cyclic order-four case.
