@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 93008, model the first-order equality directions as a common triangle with three independently moving inner cut lines. Reduce the six affine cut parameters by imposing equal single and pairwise areas near the untilted triangle, then look for a second-order direction that lowers the triple area relative to the proposed bound.
+- Offline action: For MO 93008, audit where the common-triangle cap rigidity in CANDIDATES.md uses straight cuts. Test whether a convex curved replacement of one cut can enlarge the overlap of its removed cap with both adjacent caps at fixed removed area.
 - Offline inputs: `CANDIDATES.md`
