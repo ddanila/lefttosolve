@@ -2291,4 +2291,343 @@ theorem padded_pgroup_quotient_retains_prime_characters {E G Q N : Type*}
     obtain ⟨η, hη⟩ := retain r hr ψ hψ hbot
     exact ⟨η.comp (MonoidHom.fst _ _), hη.comp (fun q => ⟨(q, 1), rfl⟩)⟩
 
+/-- Two fibers admitting complements have equal size when their quotient
+action and projected bottoms agree. No coprimality is required. -/
+theorem scalar_fiber_card_congr_of_complements {E E' G : Type*}
+    [Group E] [Group E'] [Group G] {p : ℕ} [Fact p.Prime]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G)
+    (R : GroupExtension (Multiplicative (ZMod p)) E' G)
+    (B : Subgroup E) (C : Subgroup E') (J : Subgroup G)
+    (hH : B.map S.rightHom = C.map R.rightHom)
+    (ha : quotientConjAction S = quotientConjAction R)
+    (K : ExtensionFiber S B J) (L : ExtensionFiber R C J)
+    (hK : Disjoint K.val S.rightHom.ker) (hL : Disjoint L.val R.rightHom.ker) :
+    Nat.card (ExtensionFiber S B J) = Nat.card (ExtensionFiber R C J) := by
+  let s := extensionFiberSplitting K hK
+  let r := extensionFiberSplitting L hL
+  have he : s.conjAct = r.conjAct := by
+    change (extensionFiberSplitting K hK).conjAct = (extensionFiberSplitting L hL).conjAct
+    rw [restrictExtension_splitting_conjAct, restrictExtension_splitting_conjAct, ha]
+  have hb : (B.map S.rightHom).subgroupOf J = (C.map R.rightHom).subgroupOf J :=
+    congrArg (fun H : Subgroup G => H.subgroupOf J) hH
+  calc
+    Nat.card (ExtensionFiber S B J) =
+        Nat.card (FullProjection ((B.map S.rightHom).subgroupOf J)
+          (linearizeZModAction p s.conjAct)) :=
+      (Nat.card_congr (extensionFiberEquivOvergroups K hK)).trans
+        (Nat.card_congr (extensionOvergroupsEquivSplit (restrictExtension S J) s _))
+    _ = Nat.card (FullProjection ((C.map R.rightHom).subgroupOf J)
+          (linearizeZModAction p r.conjAct)) := by rw [he, hb]
+    _ = Nat.card (ExtensionFiber R C J) :=
+      ((Nat.card_congr (extensionFiberEquivOvergroups L hL)).trans
+        (Nat.card_congr (extensionOvergroupsEquivSplit (restrictExtension R J) r _))).symm
+
+/-- A matching complement model bounds each prime-cyclic quotient fiber
+even when the layer prime divides its relative index. -/
+theorem scalar_fiber_card_le_of_complement_model {E E' G : Type*}
+    [Group E] [Group E'] [Group G] [Finite E'] {p : ℕ} [Fact p.Prime]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G)
+    (R : GroupExtension (Multiplicative (ZMod p)) E' G)
+    (B : Subgroup E) (C : Subgroup E') (J : Subgroup G)
+    (hH : B.map S.rightHom = C.map R.rightHom)
+    (ha : quotientConjAction S = quotientConjAction R)
+    (L : ExtensionFiber R C J) (hL : Disjoint L.val R.rightHom.ker) :
+    Nat.card (ExtensionFiber S B J) ≤ Nat.card (ExtensionFiber R C J) := by
+  classical
+  by_cases h : ∃ K : ExtensionFiber S B J, Disjoint K.val S.rightHom.ker
+  · obtain ⟨K, hK⟩ := h
+    exact (scalar_fiber_card_congr_of_complements S R B C J hH ha K L hK hL).le
+  · have hp : p.Prime := Fact.out
+    have hc : Nat.card S.rightHom.ker = p := by
+      rw [← S.range_inl_eq_ker_rightHom,
+        ← Nat.card_congr (MonoidHom.ofInjective S.inl_injective).toEquiv]
+      exact (Nat.card_eq_fintype_card (α := ZMod p)).trans (ZMod.card p)
+    let : Nonempty (ExtensionFiber R C J) := ⟨L⟩
+    exact (ext_fiber_card_le_one_without_complement hp hc h).trans (Nat.card_pos (α := ExtensionFiber R C J))
+
+open Classical in
+/-- Arbitrary nonnegative rank weights can be compared with a model
+whose section contains the bottom, even at repeated prime indices. -/
+theorem scalar_weighted_interval_le_of_split_model {E E' G : Type*}
+    [Group E] [Group E'] [Group G] [Finite E] [Finite E'] [Finite G] {p : ℕ} [Fact p.Prime]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G)
+    (R : GroupExtension (Multiplicative (ZMod p)) E' G)
+    (B : Subgroup E) (C : Subgroup E')
+    [Fintype {K : Subgroup E // B ≤ K}] [Fintype {L : Subgroup E' // C ≤ L}]
+    (hdB : Disjoint B S.rightHom.ker) (hdC : Disjoint C R.rightHom.ker)
+    (hH : B.map S.rightHom = C.map R.rightHom)
+    (ha : quotientConjAction S = quotientConjAction R)
+    (s : R.Splitting) (hC : ∀ c ∈ C, s (R.rightHom c) = c) (w : ℕ → ℕ) :
+    (∑ K : {K : Subgroup E // B ≤ K}, w (B.relIndex K.val)) ≤
+      ∑ L : {L : Subgroup E' // C ≤ L}, w (C.relIndex L.val) := by
+  classical
+  let H := B.map S.rightHom
+  let H' := C.map R.rightHom
+  have hHe : H = H' := hH
+  let : Fintype {J : Subgroup G // H ≤ J} := Fintype.ofFinite _
+  let : Fintype {J : Subgroup G // H' ≤ J} := Fintype.ofFinite _
+  let e : {J : Subgroup G // H ≤ J} ≃ {J : Subgroup G // H' ≤ J} :=
+    { toFun := fun J => ⟨J.val, hHe ▸ J.property⟩
+      invFun := fun J => ⟨J.val, hHe.symm ▸ J.property⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  rw [scalar_weighted_interval_sum S B hdB w, scalar_weighted_interval_sum R C hdC w,
+    ← Equiv.sum_comp e]
+  apply Finset.sum_le_sum
+  intro J _
+  have he : (e J).val = J.val := rfl
+  change w (p * H.relIndex J.val) + (Nat.card (ExtensionFiber S B J.val) - 1) * w (H.relIndex J.val) ≤
+    w (p * H'.relIndex (e J).val) + (Nat.card (ExtensionFiber R C (e J).val) - 1) *
+      w (H'.relIndex (e J).val)
+  rw [he, ← hHe]
+  apply Nat.add_le_add_left
+  apply Nat.mul_le_mul_right
+  apply Nat.sub_le_sub_right
+  let L : ExtensionFiber R C J.val :=
+    ⟨J.val.map s.toMonoidHom,
+      fun c hc => ⟨R.rightHom c, (e J).property ⟨c, hc, rfl⟩, hC c hc⟩,
+      by
+        rw [Subgroup.map_map]
+        change J.val.map (R.rightHom.comp (s : G →* E')) = J.val
+        rw [s.rightHom_comp_splitting, Subgroup.map_id]⟩
+  have hL : Disjoint L.val R.rightHom.ker := by
+    refine Subgroup.disjoint_def.mpr ?_
+    rintro x ⟨y, _, rfl⟩ hx
+    have hy : y = 1 := (s.rightHom_splitting y).symm.trans hx
+    rw [hy, map_one]
+  exact scalar_fiber_card_le_of_complement_model S R B C J.val hH ha L hL
+
+open Classical in
+/-- The canonical split model of an avoided prime cyclic layer dominates
+every nonnegative rank weight at the same bottom index. -/
+theorem scalar_split_replacement_rank_weight {E G : Type*}
+    [Group E] [Group G] [Finite E] [Finite G] {p : ℕ} [Fact p.Prime]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G) (B : Subgroup E)
+    [Fintype {K : Subgroup E // B ≤ K}]
+    (hd : Disjoint B S.rightHom.ker) (w : ℕ → ℕ) :
+    let φ := quotientConjAction S
+    let Δ := Multiplicative (ZMod p) ⋊[φ] G
+    let C := (B.map S.rightHom).map (SemidirectProduct.inr : G →* Δ)
+    ∃ _ : Fintype {L : Subgroup Δ // C ≤ L}, C.index = B.index ∧
+      (∑ K : {K : Subgroup E // B ≤ K}, w (B.relIndex K.val)) ≤
+        ∑ L : {L : Subgroup Δ // C ≤ L}, w (C.relIndex L.val) := by
+  classical
+  let H := B.map S.rightHom
+  let φ := quotientConjAction S
+  let Δ := Multiplicative (ZMod p) ⋊[φ] G
+  let C := H.map (SemidirectProduct.inr : G →* Δ)
+  let R := SemidirectProduct.toGroupExtension φ
+  let s := SemidirectProduct.inr_splitting φ
+  let : Finite Δ := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+  let : Fintype {L : Subgroup Δ // C ≤ L} := Fintype.ofFinite _
+  have hmap : C.map R.rightHom = H := by
+    change (H.map s.toMonoidHom).map R.rightHom = H
+    rw [Subgroup.map_map]
+    change H.map (R.rightHom.comp (s : G →* Δ)) = H
+    rw [s.rightHom_comp_splitting, Subgroup.map_id]
+  have hC : ∀ c ∈ C, s (R.rightHom c) = c := by
+    rintro c ⟨g, _, rfl⟩
+    change s (R.rightHom (s g)) = s g
+    rw [s.rightHom_splitting]
+  have hdC : Disjoint C R.rightHom.ker := by
+    apply Subgroup.disjoint_def.mpr
+    intro c hc hker
+    change R.rightHom c = 1 at hker
+    have hh := hC c hc
+    rw [hker, map_one] at hh
+    exact hh.symm
+  refine ⟨inferInstance, ?_, ?_⟩
+  · rw [extension_disjoint_bottom_index R C hdC, hmap, extension_disjoint_bottom_index S B hd]
+  · exact scalar_weighted_interval_le_of_split_model S R B C hd hdC hmap.symm
+      (semidirect_quotientConjAction φ).symm s hC w
+
+/-- If two relative cocycles agree on a subgroup of invertible index, their
+difference is principal with parameter fixed by the bottom. -/
+theorem relative_cocycle_sub_principal_of_agree {G F V : Type*}
+    [Group G] [Finite G] [Field F] [AddCommGroup V] [Module F V]
+    (H P : Subgroup G) (ρ : G →* V ≃ₗ[F] V) (hi : (P.index : F) ≠ 0)
+    (c d : RelativeCocycles H ρ) (he : ∀ g ∈ P, c.val g = d.val g) :
+    ∃ v : V, (∀ h ∈ H, ρ h v = v) ∧ ∀ g, c.val g - d.val g = v - ρ g v := by
+  let z (g : G) := c.val g - d.val g
+  have hz (x y : G) : z (x * y) = z x + ρ x (z y) := by
+    change c.val (x * y) - d.val (x * y) =
+      (c.val x - d.val x) + ρ x (c.val y - d.val y)
+    rw [c.property.1, d.property.1, map_sub]
+    abel
+  obtain ⟨v, _, h⟩ := relative_cocycle_principal P ρ hi z hz
+    (fun g hg => sub_eq_zero.mpr (he g hg))
+  refine ⟨v, ?_, h⟩
+  intro g hg
+  have hh := h g
+  change c.val g - d.val g = v - ρ g v at hh
+  rw [c.property.2 g hg, d.property.2 g hg, sub_self] at hh
+  exact (sub_eq_zero.mp hh.symm).symm
+
+open Classical in
+/-- Restricting scalar cocycles to a subgroup of invertible index costs at
+most one field parameter, and no parameter when the bottom acts nontrivially
+or the ambient action is trivial. -/
+theorem scalar_relative_cocycles_card_le_restrict {G F : Type*}
+    [Group G] [Finite G] [Field F] [Finite F]
+    (H P : Subgroup G) (ρ : G →* F ≃ₗ[F] F) (hi : (P.index : F) ≠ 0) :
+    Nat.card (RelativeCocycles H ρ) ≤
+      (if (∀ h ∈ H, ρ h = 1) ∧ (∃ g : G, ρ g ≠ 1) then Nat.card F else 1) *
+        Nat.card (RelativeCocycles (H.subgroupOf P) (ρ.comp P.subtype)) := by
+  classical
+  let restrict (c : RelativeCocycles H ρ) :
+      RelativeCocycles (H.subgroupOf P) (ρ.comp P.subtype) :=
+    ⟨fun g => c.val g.val, fun x y => c.property.1 x.val y.val,
+      fun h hh => c.property.2 h.val hh⟩
+  have hdiff (c d : RelativeCocycles H ρ) (he : restrict c = restrict d) :
+      ∃ v : F, (∀ h ∈ H, ρ h v = v) ∧ ∀ g, c.val g - d.val g = v - ρ g v :=
+    relative_cocycle_sub_principal_of_agree H P ρ hi c d
+      (fun g hg => congrArg (fun z => z.val ⟨g, hg⟩) he)
+  by_cases ha : (∀ h ∈ H, ρ h = 1) ∧ (∃ g : G, ρ g ≠ 1)
+  · rw [if_pos ha]
+    obtain ⟨g, hg⟩ := ha.2
+    let f (c : RelativeCocycles H ρ) := (c.val g, restrict c)
+    have hf : Function.Injective f := by
+      intro c d h
+      obtain ⟨v, _, hv⟩ := hdiff c d (congrArg Prod.snd h)
+      have he := hv g
+      rw [show c.val g = d.val g from congrArg Prod.fst h, sub_self] at he
+      have hzero := scalar_fixed_eq_zero hg (sub_eq_zero.mp he.symm).symm
+      apply Subtype.ext
+      funext x
+      exact sub_eq_zero.mp (by simpa [hzero] using hv x)
+    exact (Nat.card_le_card_of_injective f hf).trans_eq (Nat.card_prod _ _)
+  · rw [if_neg ha, one_mul]
+    apply Nat.card_le_card_of_injective restrict
+    intro c d h
+    obtain ⟨v, hb, hv⟩ := hdiff c d h
+    have hz (g : G) : v - ρ g v = 0 := by
+      by_cases he : ρ g = 1
+      · rw [he]
+        exact sub_self _
+      · have hb' : ¬ ∀ h ∈ H, ρ h = 1 := fun hh => ha ⟨hh, g, he⟩
+        push Not at hb'
+        obtain ⟨x, hx, hx'⟩ := hb'
+        rw [scalar_fixed_eq_zero hx' (hb x hx), map_zero, sub_self]
+    apply Subtype.ext
+    funext g
+    exact sub_eq_zero.mp ((hv g).trans (hz g))
+
+/-- Prime characters trivial on the bottom are linearly independent as
+complex-valued functions on its left cosets, so their count is at most the index. -/
+theorem relative_prime_character_card_le_index {G : Type*} [Group G] [Finite G]
+    (H : Subgroup G) {p : ℕ} [NeZero p] :
+    Nat.card {χ : G →* Multiplicative (ZMod p) // ∀ h ∈ H, χ h = 1} ≤ H.index := by
+  classical
+  let C := {χ : G →* Multiplicative (ZMod p) // ∀ h ∈ H, χ h = 1}
+  let : Finite (G →* Multiplicative (ZMod p)) :=
+    Finite.of_injective (fun χ : G →* Multiplicative (ZMod p) => (χ : G → Multiplicative (ZMod p)))
+      DFunLike.coe_injective
+  let : Fintype C := Fintype.ofFinite _
+  let : Fintype (G ⧸ H) := Fintype.ofFinite _
+  let e : Multiplicative (ZMod p) ≃* rootsOfUnity p ℂ :=
+    (ZMod.ringEquivCongr (Complex.card_rootsOfUnity p).symm).toAddEquiv.toMultiplicative.trans
+      (zmodCyclicMulEquiv (inferInstance : IsCyclic (rootsOfUnity p ℂ)))
+  let f : Multiplicative (ZMod p) →* ℂ := (Units.coeHom ℂ).comp
+    ((rootsOfUnity p ℂ).subtype.comp e.toMonoidHom)
+  have hf : Function.Injective f :=
+    Units.val_injective.comp (Subtype.coe_injective.comp e.injective)
+  let χc (χ : C) := f.comp χ.val
+  have hc : Function.Injective χc := by
+    intro χ ψ he
+    apply Subtype.ext
+    ext x
+    exact hf (DFunLike.congr_fun he x)
+  let onCosets (χ : C) : G ⧸ H → ℂ := Quotient.lift (χc χ) (by
+    intro x y he
+    change QuotientGroup.leftRel H x y at he
+    rw [QuotientGroup.leftRel_apply] at he
+    have hh := χ.property (x⁻¹ * y) he
+    have heq : χ.val x = χ.val y := by
+      calc
+        χ.val x = χ.val x * χ.val (x⁻¹ * y) := by rw [hh, mul_one]
+        _ = χ.val y := by rw [← map_mul, mul_inv_cancel_left]
+    exact congrArg f heq)
+  let pullback : (G ⧸ H → ℂ) →ₗ[ℂ] (G → ℂ) :=
+    { toFun := fun g x => g (QuotientGroup.mk x)
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
+  have hli : LinearIndependent ℂ onCosets := by
+    apply LinearIndependent.of_comp pullback
+    exact (linearIndependent_monoidHom G ℂ).comp χc hc
+  change Nat.card C ≤ Nat.card (G ⧸ H)
+  have h := hli.fintype_card_le_finrank
+  rw [Module.finrank_fintype_fun_eq_card] at h
+  simpa only [Nat.card_eq_fintype_card] using h
+
+open Classical in
+/-- If the restricting subgroup acts trivially, the repeated-prime
+cocycle bound is its relative index times at most one field parameter. -/
+theorem scalar_relative_cocycles_card_le_index_of_restrict_trivial {G : Type*}
+    [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+    (H P : Subgroup G) (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p)
+    (hi : (P.index : ZMod p) ≠ 0) (hP : ∀ g ∈ P, ρ g = 1) :
+    Nat.card (RelativeCocycles H ρ) ≤
+      (if (∀ h ∈ H, ρ h = 1) ∧ (∃ g : G, ρ g ≠ 1) then p else 1) *
+        (H.subgroupOf P).index := by
+  classical
+  let I := H.subgroupOf P
+  let τ := ρ.comp P.subtype
+  let : Finite (P →* Multiplicative (ZMod p)) :=
+    Finite.of_injective (fun χ : P →* Multiplicative (ZMod p) => (χ : P → Multiplicative (ZMod p)))
+      DFunLike.coe_injective
+  let f (c : RelativeCocycles I τ) :
+      {χ : P →* Multiplicative (ZMod p) // ∀ h ∈ I, χ h = 1} :=
+    ⟨{ toFun := fun x => Multiplicative.ofAdd (c.val x)
+       map_one' := by
+         change c.val 1 = 0
+         exact c.property.2 1 I.one_mem
+       map_mul' := fun x y => by
+         change c.val (x * y) = c.val x + c.val y
+         have h := c.property.1 x y
+         change c.val (x * y) = c.val x + ρ x.val (c.val y) at h
+         rw [hP x.val x.property] at h
+         exact h },
+      fun h hh => c.property.2 h hh⟩
+  have hf : Function.Injective f := by
+    intro c d h
+    apply Subtype.ext
+    funext x
+    exact congrArg (fun z => Multiplicative.toAdd (z.val x)) h
+  have hrestrict := (Nat.card_le_card_of_injective f hf).trans
+    (relative_prime_character_card_le_index (p := p) I)
+  have h := scalar_relative_cocycles_card_le_restrict H P ρ hi
+  rw [Nat.card_eq_fintype_card (α := ZMod p), ZMod.card] at h
+  exact h.trans (Nat.mul_le_mul_left _ hrestrict)
+
+open Classical in
+/-- A Sylow subgroup acts trivially on the scalar line. Restriction therefore
+bounds the relative cocycles by the Sylow relative index with at most a factor
+of the layer prime, including when that prime repeats in the quotient index. -/
+theorem scalar_relative_cocycles_card_le_sylow_index {G : Type*}
+    [Group G] [Finite G] {p : ℕ} [Fact p.Prime] (H : Subgroup G) (P : Sylow p G)
+    (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p) :
+    Nat.card (RelativeCocycles H ρ) ≤
+      (if (∀ h ∈ H, ρ h = 1) ∧ (∃ g : G, ρ g ≠ 1) then p else 1) *
+        (H.subgroupOf (P : Subgroup G)).index := by
+  classical
+  have hp : p.Prime := Fact.out
+  have hi : ((P : Subgroup G).index : ZMod p) ≠ 0 := by
+    intro he
+    exact P.not_dvd_index ((CharP.cast_eq_zero_iff (ZMod p) p _).mp he)
+  apply scalar_relative_cocycles_card_le_index_of_restrict_trivial H (P : Subgroup G) ρ hi
+  intro g hg
+  let ψ := (scalarUnit (ZMod p)).comp (ρ.comp (P : Subgroup G).subtype)
+  let x : (P : Subgroup G) := ⟨g, hg⟩
+  obtain ⟨k, hk⟩ := P.isPGroup'.exists_orderOf_dvd_pow x
+  have hd := (orderOf_map_dvd ψ x).trans hk
+  have hcard : Nat.card (ZMod p)ˣ = p - 1 := by
+    rw [Nat.card_eq_fintype_card, ZMod.card_units_eq_totient, Nat.totient_prime hp]
+  have hc : (p ^ k).Coprime (p - 1) :=
+    ((Nat.coprime_self_sub_right hp.one_lt.le).mpr (Nat.coprime_one_right p)).pow_left _
+  have hn := orderOf_dvd_natCard (ψ x)
+  rw [hcard] at hn
+  apply scalarUnit_injective (ZMod p)
+  rw [map_one]
+  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hc hd hn)
+
 end LeftToSolve.MO242299
