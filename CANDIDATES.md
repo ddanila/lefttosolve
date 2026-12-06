@@ -6631,3 +6631,51 @@ nonmaximal point stabilizer in that simple
 image. This leaves the simple imprimitive
 orbit case and the case where the ambient
 group itself is simple.
+
+### Stable transitive subgroups in a simple orbit image lift to the full action
+
+Let \(G\) be minimally transitive and let
+\(N=T_1\times\cdots\times T_t\) be a proper
+nonabelian minimal normal subgroup whose
+induced action on an orbit \(B\) is simple.
+Exactly one factor, say \(T_1\), maps
+isomorphically to this orbit image. Suppose
+\(A<T_1\) is transitive on \(B\), and its
+\(T_1\)-conjugacy class is preserved by the
+automorphisms induced by \(N_G(T_1)\).
+This is impossible.
+
+Indeed \(G\) permutes the factors transitively
+by minimal normality. Transport the class
+of \(A\) to each factor by a conjugation
+from \(G\). The normalizer assumption
+makes the transported class independent
+of the conjugation chosen. Take one
+representative \(A_i\) in each factor,
+with \(A_1=A\), and put \(R=\prod_i A_i\).
+Every \(G\)-conjugate of \(R\) is
+\(N\)-conjugate to it, by conjugating the
+factor subgroups independently. It follows
+that \(G=N N_G(R)\), so \(N_G(R)\)
+is transitive on the set of \(N\)-orbits.
+It contains \(R\), which is transitive
+on \(B\) because \(A_1\) is.
+Together these facts give transitivity
+of \(N_G(R)\) on the full point set.
+However \(R\) is a nontrivial proper
+subgroup of \(N\) and cannot be normal
+in \(G\); thus \(N_G(R)\) is proper,
+contrary to minimal transitivity.
+
+In particular any proper transitive
+subgroup whose conjugacy class is
+automorphism invariant suffices to
+exclude the orbit, as does a transitive
+normalizer of a nontrivial proper
+characteristic-conjugacy-stable subgroup
+if the normalizer is proper. Also, the
+induced action of \(G\) on the \(N\)-orbits
+must be minimally transitive: the inverse
+image of a proper transitive subgroup of
+that action would contain \(N\) and be
+transitive on the original points.
