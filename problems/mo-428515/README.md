@@ -18021,3 +18021,40 @@ the product is the product of the two \(T\) subgroups, as each
 individual generator embeds along its coordinate. A bound on the
 exponent of a fixed derived term is still possible for this family.
 After three derived steps only the exponent-four factor remains.
+
+### Two shifts need not give a dense set of squares centralizing a fixed power subgroup
+
+Let \(A_n=(\mathbb Z/2^n\mathbb Z)^3\), written additively, and
+let \(F_n=A_n\rtimes\langle j\rangle\) with \(j\) of order four.
+On the first coordinate \(j\) acts by \(-1\), and on the
+other two it acts by the quarter turn \((y,z)\mapsto(-z,y)\).
+Write this action as \(\alpha\). For \(i=1,3\) the norm
+\(I+\alpha^i+\alpha^{2i}+\alpha^{3i}\) is zero on \(A_n\).
+Hence every element of each odd \(j\)-coset has fourth power
+one. The two shifts \(1,j\) give a quartic cover, because right
+multiplication by \(j\) exchanges even and odd cosets.
+
+Fix a positive integer \(m\). The power subgroup \(F_n^m\)
+contains \(m A_n\). The square of any element of either odd
+coset induces \(\alpha^2\) by conjugation on \(A_n\), since its
+coset is \(A_n j^2\). This action negates the last two
+coordinates. For \(2^n\nmid 2m\), that square does not centralize
+\(m A_n\). Thus neither odd coset contributes a square to the
+centralizer criterion at this fixed \(m\).
+
+In either even coset, the first coordinate of the fourth power
+is four times the first coordinate of the input, since
+\(\alpha^2\) acts trivially on that coordinate. For \(n\ge2\),
+at most a fraction \(4/2^n\) of either even coset therefore
+passes. It follows that, for fixed \(m\), the proportion of all
+elements of \(F_n\) satisfying both \(x^4=1\) and
+\(x^2\in C_{F_n}(F_n^m)\) is at most \(2^{1-n}\) for all
+sufficiently large \(n\).
+
+The centralizer criterion is therefore sufficient but not
+forced by even a two-shift quartic cover. These examples are
+metabelian and already descend through two uses of \(Q\);
+the obstruction is in the choice of the normal subgroup
+through which to descend. The derived-term criterion for
+\(T(F)\) can still handle both this family and the wreath
+and Burnside product.
