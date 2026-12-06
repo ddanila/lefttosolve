@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, use the layer fiber product bound at the finitely many exceptional radical primes. A dense cubic forces the sum of ranks of I+α+β over all layers to be small, so test whether those low-rank actions bound orbit derived length.
+- Offline action: For MO 428515, test the order-three norm bound on the modular 3-factor. Fixed points need not lift through layers there, so look for a usable bound in terms of the rank of the norm operator or its Jordan blocks.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

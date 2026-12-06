@@ -3989,3 +3989,57 @@ even when the nilpotency classes vary.
 It leaves the exponents and orbit derived
 lengths at the finitely many remaining
 primes to be controlled separately.
+
+## Dense order-three norms bound the derived length
+
+Let P be a finite p-group with p≠3 and let α be
+an automorphism of order three. For the cubic norm
+N_α(x) = x α(x) α²(x), the linear map on each
+elementary abelian central layer V is
+I+α+α². Dividing by 3 gives projection onto
+C_V(α), since it acts as the identity on fixed
+vectors and its image consists of fixed vectors.
+Thus the fraction of P in any fiber is at most
+the reciprocal of the product of |C_V(α)|
+over the layers, by the layer fiber count.
+
+That product equals |C_P(α)|. To see the
+surjectivity on fixed points in a quotient
+U/W of the series, form U semidirect the
+cyclic group of order three, with generator
+a acting as α. If xW is fixed, then the
+conjugate of a by x belongs to W⟨a⟩.
+Its subgroup and ⟨a⟩ are Sylow 3-subgroups
+there and are conjugate by an element of W.
+Both generators have the same image in
+W⟨a⟩/W, so adjusting x by an element of W
+gives a representative that centralizes a.
+The kernel of the map on fixed points is
+C_W(α). Multiplication down the series
+proves the product formula.
+
+In particular, a norm fiber of density at
+least 1/r forces |C_P(α)|≤r. Khukhro's
+prime-order automorphism theorem for finite
+nilpotent groups gives a subgroup of bounded
+index and bounded nilpotency class in P, with
+bounds depending only on 3 and r. Passing to
+its core bounds the index by the factorial of
+the original index and preserves the class
+bound. The quotient by the core is a p-group
+of bounded order, so the derived length of P
+is bounded in terms of r alone. [Khukhro, introduction and references 10–11](https://eprints.maths.manchester.ac.uk/1893/1/eart072.pdf)
+
+This applies to a covered nilpotent radical
+when on every Sylow factor P of prime
+p≠3 each of the r cubic maps is either
+injective or an order-three norm. Some fiber
+on P has density at least 1/r. An injective
+one yields |P|≤r; a norm gives the derived
+length bound just proved. The direct product
+of the prime-to-three factors has the same
+uniform derived length bound, irrespective
+of how many such factors occur. Together
+with any separate uniform bound on the
+3-factor, the residual rank-one construction
+then gives one positive identity upstairs.
