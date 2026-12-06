@@ -2945,4 +2945,184 @@ theorem prime_cyclic_product_weighted_subgroup_sum {Q : Type*} [Group Q] [Finite
   simpa only [Function.comp_apply, eΔ_val, eQ_val, eQ_card, Subgroup.map_bot,
     Subgroup.relIndex_bot_left] using hex
 
+/-- If the quotient acts on the elementary module and the coefficient line
+by the same scalars, every linear form on the module extends to a cocycle.
+The remaining choice is a cocycle on the acting group. -/
+noncomputable def scalar_cocycles_equiv_matched_semidirect {T V : Type*} {p : ℕ} [Fact p.Prime]
+    [Group T] [AddCommGroup V] [Module (ZMod p) V]
+    (ρ : T →* V ≃ₗ[(ZMod p)] V) (τ : T →* (ZMod p) ≃ₗ[(ZMod p)] (ZMod p))
+    (hmatch : ∀ t v, ρ t v = (τ t 1) • v) :
+    let G := Multiplicative V ⋊[linearActionMulAut ρ] T
+    RelativeCocycles (⊥ : Subgroup G) (τ.comp SemidirectProduct.rightHom) ≃
+      (V →ₗ[(ZMod p)] (ZMod p)) × RelativeCocycles (⊥ : Subgroup T) τ := by
+  let G := Multiplicative V ⋊[linearActionMulAut ρ] T
+  let π := (SemidirectProduct.rightHom : G →* T)
+  let σ := τ.comp π
+  let i := (SemidirectProduct.inl : Multiplicative V →* G)
+  let j := (SemidirectProduct.inr : T →* G)
+  have hi (v : V) : σ (i (Multiplicative.ofAdd v)) = 1 := by
+    change τ 1 = 1
+    exact map_one τ
+  have hj (t : T) : σ (j t) = τ t := rfl
+  let left (c : RelativeCocycles (⊥ : Subgroup G) σ) : V →+ (ZMod p) :=
+    { toFun := fun v => c.val (i (Multiplicative.ofAdd v))
+      map_zero' := by
+        change c.val (i 1) = 0
+        rw [map_one]
+        exact c.property.2 1 (Subgroup.one_mem _)
+      map_add' := fun u v => by
+        change c.val (i (Multiplicative.ofAdd u * Multiplicative.ofAdd v)) = _
+        rw [map_mul, c.property.1, hi]
+        rfl }
+  let right (c : RelativeCocycles (⊥ : Subgroup G) σ) : RelativeCocycles (⊥ : Subgroup T) τ :=
+    ⟨fun t => c.val (j t), fun x y => by
+      change c.val (j (x * y)) = c.val (j x) + τ x (c.val (j y))
+      rw [map_mul, c.property.1, hj], fun h hh => by
+      rw [Subgroup.mem_bot.mp hh]
+      change c.val (j 1) = 0
+      rw [map_one]
+      exact c.property.2 1 (Subgroup.one_mem _)⟩
+  let assemble (L : V →ₗ[(ZMod p)] (ZMod p)) (b : RelativeCocycles (⊥ : Subgroup T) τ) :
+      RelativeCocycles (⊥ : Subgroup G) σ :=
+    ⟨fun g => L (Multiplicative.toAdd g.left) + b.val g.right, by
+      constructor
+      · intro x y
+        change L (Multiplicative.toAdd x.left + ρ x.right (Multiplicative.toAdd y.left)) +
+          b.val (x.right * y.right) =
+          L (Multiplicative.toAdd x.left) + b.val x.right +
+            τ x.right (L (Multiplicative.toAdd y.left) + b.val y.right)
+        rw [map_add, b.property.1, map_add, hmatch x.right, map_smul,
+          scalar_apply_eq_mul (τ x.right) (L (Multiplicative.toAdd y.left))]
+        simp only [smul_eq_mul]
+        ring
+      · intro g hg
+        rw [Subgroup.mem_bot.mp hg]
+        change L 0 + b.val 1 = 0
+        rw [map_zero, zero_add]
+        exact b.property.2 1 (Subgroup.one_mem _)⟩
+  refine
+    { toFun := fun c => ⟨(left c).toZModLinearMap p, right c⟩
+      invFun := fun z => assemble z.1 z.2
+      left_inv := ?_
+      right_inv := ?_ }
+  · intro c
+    apply Subtype.ext
+    funext g
+    change c.val (i g.left) + c.val (j g.right) = c.val g
+    have this := c.property.1 (i g.left) (j g.right)
+    change c.val (i g.left * j g.right) = c.val (i g.left) + σ (i g.left) (c.val (j g.right)) at this
+    have he : σ (i g.left) = 1 := hi (Multiplicative.toAdd g.left)
+    rw [he] at this
+    change c.val (i g.left * j g.right) = c.val (i g.left) + c.val (j g.right) at this
+    exact this.symm.trans (congrArg c.val (SemidirectProduct.inl_left_mul_inr_right g))
+  · rintro ⟨L, b⟩
+    apply Prod.ext
+    · ext v
+      change L v + b.val 1 = L v
+      rw [b.property.2 1 (Subgroup.one_mem _), add_zero]
+    · apply Subtype.ext
+      funext t
+      change L 0 + b.val t = b.val t
+      rw [map_zero, zero_add]
+
+/-- A finite elementary abelian module and its linear dual have the same size. -/
+theorem elementary_dual_card {V : Type*} [AddCommGroup V] [Finite V]
+    {p : ℕ} [Fact p.Prime] [Module (ZMod p) V] :
+    Nat.card (V →ₗ[ZMod p] ZMod p) = Nat.card V := by
+  classical
+  let D := Module.Dual (ZMod p) V
+  let : Finite D := Finite.of_injective (fun f : D => (f : V → ZMod p)) DFunLike.coe_injective
+  let : Fintype D := Fintype.ofFinite _
+  let : Fintype V := Fintype.ofFinite _
+  have hD : Fintype.card D = Fintype.card (ZMod p) ^ Module.finrank (ZMod p) D :=
+    Module.card_eq_pow_finrank
+  have hV : Fintype.card V = Fintype.card (ZMod p) ^ Module.finrank (ZMod p) V :=
+    Module.card_eq_pow_finrank
+  change Nat.card D = Nat.card V
+  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, hD, hV, Subspace.dual_finrank_eq]
+
+open Classical in
+/-- In a matched scalar semidirect product with prime-to-p acting group,
+the relative cocycle count attains the prime-part bound. -/
+theorem scalar_cocycles_card_matched_semidirect {T V : Type*} [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (ρ : T →* V ≃ₗ[ZMod p] V) (τ : T →* ZMod p ≃ₗ[ZMod p] ZMod p)
+    (hmatch : ∀ t v, ρ t v = (τ t 1) • v) (hc : ¬ p ∣ Nat.card T) :
+    let G := Multiplicative V ⋊[linearActionMulAut ρ] T
+    Nat.card (RelativeCocycles (⊥ : Subgroup G) (τ.comp SemidirectProduct.rightHom)) =
+      Nat.card V * (if ∃ t : T, τ t ≠ 1 then p else 1) := by
+  classical
+  let G := Multiplicative V ⋊[linearActionMulAut ρ] T
+  have hi : ((⊥ : Subgroup T).index : ZMod p) ≠ 0 := by
+    rw [Subgroup.index_bot]
+    intro he
+    exact hc ((CharP.cast_eq_zero_iff (ZMod p) p _).mp he)
+  have hp : p.Prime := Fact.out
+  have hcard : Nat.card (ZMod p) = p := (Nat.card_eq_fintype_card (α := ZMod p)).trans (ZMod.card p)
+  have hτ := scalar_full_projection_card (⊥ : Subgroup T) τ hp hcard hi
+  rw [scalar_full_projection_card_add_one] at hτ
+  have hbot : ∀ h ∈ (⊥ : Subgroup T), τ h = 1 := by
+    intro h hh
+    rw [Subgroup.mem_bot.mp hh, map_one]
+  have hcount : Nat.card (RelativeCocycles (⊥ : Subgroup T) τ) = if ∃ t : T, τ t ≠ 1 then p else 1 := by
+    by_cases h : ∃ t : T, τ t ≠ 1
+    · rw [if_pos ⟨hbot, h⟩] at hτ
+      rw [if_pos h]
+      omega
+    · rw [if_neg (fun he => h he.2)] at hτ
+      rw [if_neg h]
+      omega
+  change Nat.card (RelativeCocycles (⊥ : Subgroup G) (τ.comp SemidirectProduct.rightHom)) = _
+  rw [Nat.card_congr (scalar_cocycles_equiv_matched_semidirect ρ τ hmatch),
+    Nat.card_prod, elementary_dual_card, hcount]
+
+/-- A character into the field units acts by the same scalar on any vector space. -/
+def scalarActionOfUnits {T F V : Type*} [Group T] [Field F] [AddCommGroup V] [Module F V]
+    (χ : T →* Fˣ) : T →* V ≃ₗ[F] V where
+  toFun t := LinearEquiv.smulOfUnit (χ t)
+  map_one' := by
+    ext x
+    change ((χ 1 : Fˣ) : F) • x = x
+    rw [map_one, Units.val_one, one_smul]
+  map_mul' x y := by
+    ext v
+    change ((χ (x * y) : Fˣ) : F) • v = (χ x : F) • ((χ y : F) • v)
+    rw [map_mul, Units.val_mul, mul_smul]
+
+open Classical in
+/-- A unit character explicitly gives a matched scalar model with the
+predicted cocycle count. -/
+theorem scalar_cocycles_card_unit_semidirect {T V : Type*} [Group T] [Finite T]
+    [AddCommGroup V] [Finite V] {p : ℕ} [Fact p.Prime] [Module (ZMod p) V]
+    (χ : T →* (ZMod p)ˣ) (hc : ¬ p ∣ Nat.card T) :
+    let G := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] T
+    Nat.card (RelativeCocycles (⊥ : Subgroup G)
+      ((scalarActionOfUnits (V := ZMod p) χ).comp SemidirectProduct.rightHom)) =
+        Nat.card V * (if ∃ t : T, χ t ≠ 1 then p else 1) := by
+  classical
+  let ρ := scalarActionOfUnits (V := V) χ
+  let τ := scalarActionOfUnits (V := ZMod p) χ
+  have hmatch (t : T) (v : V) : ρ t v = (τ t 1) • v := by
+    change (χ t : ZMod p) • v = ((χ t : ZMod p) * 1) • v
+    rw [mul_one]
+  have h := scalar_cocycles_card_matched_semidirect ρ τ hmatch hc
+  change _ = Nat.card V * (if ∃ t : T, χ t ≠ 1 then p else 1)
+  rw [h]
+  have ha (t : T) : τ t = 1 ↔ χ t = 1 := by
+    constructor
+    · intro he
+      apply Units.ext
+      have hh := DFunLike.congr_fun he (1 : ZMod p)
+      change (χ t : ZMod p) * 1 = 1 at hh
+      simpa only [mul_one, Units.val_one] using hh
+    · intro he
+      ext x
+      change (χ t : ZMod p) * x = x
+      rw [he, Units.val_one, one_mul]
+  have hb : (∃ t : T, τ t ≠ 1) ↔ ∃ t : T, χ t ≠ 1 :=
+    exists_congr fun t => not_congr (ha t)
+  by_cases hχ : ∃ t : T, χ t ≠ 1
+  · rw [if_pos hχ, if_pos (hb.mpr hχ)]
+  · rw [if_neg hχ, if_neg (fun hτ => hχ (hb.mp hτ))]
+
 end LeftToSolve.MO242299

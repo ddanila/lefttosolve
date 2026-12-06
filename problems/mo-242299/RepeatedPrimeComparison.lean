@@ -16,15 +16,7 @@ theorem elementary_prime_character_card {V : Type*} [AddCommGroup V] [Finite V]
     MonoidHom.toAdditive
   let e : (Multiplicative V →* Multiplicative (ZMod p)) ≃ D :=
     e₀.trans (AddMonoidHom.toZModLinearMapEquiv p).toEquiv
-  let : Finite D := Finite.of_injective (fun f : D => (f : V → ZMod p)) DFunLike.coe_injective
-  let : Fintype D := Fintype.ofFinite _
-  let : Fintype V := Fintype.ofFinite _
-  have hD : Fintype.card D = Fintype.card (ZMod p) ^ Module.finrank (ZMod p) D :=
-    Module.card_eq_pow_finrank
-  have hV : Fintype.card V = Fintype.card (ZMod p) ^ Module.finrank (ZMod p) V :=
-    Module.card_eq_pow_finrank
-  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, hD, hV]
-  rw [Subspace.dual_finrank_eq]
+  exact (Nat.card_congr e).trans elementary_dual_card
 
 /-- A factor of order coprime to p contributes only the trivial character
 into the cyclic group of order p. -/
