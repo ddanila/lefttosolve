@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, look for a direct derived-length bound for high powers of full quartic powerful sections. The mixed-exponent shifts rule out uniform Lie ideal lifts at any prescribed power depth, even for metabelian groups. Seek an argument using the quartic identity on successive abelian normal sections that can retain unequal exponent depths.
+- Offline action: For MO 428515, analyze the norm 1+TJ+(TJ)^2+(TJ)^3 on abelian normal sections when J^2 is inversion and T does not commute with J. Squares of the commuting actions centralize the doubled module. Test whether the noncommuting part can be controlled on successive derived sections without a Lie lift.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
