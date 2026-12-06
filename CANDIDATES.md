@@ -7773,3 +7773,79 @@ maximal. The ambient comparison is
 immediate and the proper minimal-normal
 orbit cases are excluded by the existing
 maximal-stabilizer argument.
+
+### Squarefree-index restrictions on natural imprimitive stabilizers
+
+A transitive imprimitive \(H_1<A_m\)
+preserves \(b\ge2\) blocks of size \(a\ge2\),
+with \(m=ab\). The stabilizer of the
+partition in \(A_m\) has index
+\[
+  I(a,b)=\frac{(ab)!}{(a!)^b b!}.
+\]
+This is the same index as in \(S_m\)
+because the symmetric partition stabilizer
+contains an odd permutation.
+Squarefreeness of \([A_m:H_1]\) forces
+squarefreeness of \(I(a,b)\).
+
+For prime \(p\), write \(s_p(x)\) for
+the base-\(p\) digit sum. The factorial
+valuation formula gives
+\[
+ v_p(I(a,b))=
+ \frac{b(s_p(a)-1)+s_p(b)-s_p(ab)}{p-1}
+ \ \ge\
+ \frac{(s_p(a)-1)(b-s_p(b))}{p-1}.
+\]
+The inequality follows by expanding the
+product of the two digit expansions:
+carrying can only decrease the digit sum.
+
+At \(p=2\), if \(a\) is not a power of
+two, then \(b\le3\), since for \(b\ge4\)
+one has \(b-s_2(b)\ge3\).
+Also \(s_2(a)=2\), since already
+\(b-s_2(b)\ge1\) for \(b\ge2\).
+For \(b=2\) the exact valuation is
+\(s_2(a)-1\), so any surviving size
+is a power of two or a sum of two
+distinct powers of two.
+
+If \(a\) is a power of two and \(b\ge3\),
+use \(p=3\). One has \(s_3(a)\ge2\)
+and \(b-s_3(b)\ge4\) for \(b\ge6\),
+so \(b\le5\). For \(b=3,4,5\),
+the bound forces \(s_3(a)=2\).
+Writing \(a=3^u+3^v\) with \(u\ge v\)
+gives \(v=0\) since \(a\) is a power
+of two. Reducing \(3^u+1\) modulo
+eight gives \(a=2\) or \(4\).
+The six resulting partition indices
+are \(15,105,945\) for \(a=2\) and
+\(5775,2627625,2546168625\) for \(a=4\).
+Only \((a,b)=(2,3),(2,4)\) have
+squarefree partition index.
+
+It remains to consider \(b=3\) and
+\(s_2(a)=2\). The exact binary formula
+requires \(s_2(3a)=4\), so the two
+nonzero binary digits of \(a\) are
+not adjacent. The ternary formula
+for \(b=3\) gives \(v_3(I(a,3))=s_3(a)-1\),
+so \(s_3(a)\le2\). If \(a\) is odd,
+this means \(a=3^u=2^k+1\).
+For \(k\ge3\), reduction modulo eight
+makes \(u\) even, and factoring
+\(3^u-1\) as two powers of two
+differing by two gives \(a=9\).
+The only smaller possibility is \(a=3\).
+Neither works: \(I(3,3)=280\) and
+\(I(9,3)\) is divisible by \(5^2\).
+If \(a\) is even, it is a sum of
+two powers of three. Such a sum
+has \(2\)-valuation at most two,
+as seen modulo eight. This bounds
+the smaller of the two binary
+exponents by two in the surviving
+three-block case.
