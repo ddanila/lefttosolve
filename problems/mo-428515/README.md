@@ -22633,3 +22633,52 @@ This supplies an explicit base with the
 required noncyclic final term for the
 nonsplit affine test. The pairing in that
 test has not yet been computed.
+
+### The squarefree base has order \(2^{20}\) and a 26-dimensional action
+
+The squarefree construction admits a smaller faithful
+module. In each positive degree \(k\), quotient the
+algebra by the vectors \(v\) for which
+\(\phi_{12}(p v q)=\phi_{13}(p v q)=0\) for all word
+contexts \(p,q\) of total length \(4-k\), allowing
+either context to be empty. This is a graded
+two-sided ideal: multiplying a vector by a word
+simply adds that word to the appropriate context
+in the test. The two top-degree values are preserved.
+
+Binary elimination against these contexts reduces
+the unitization from dimension \(39\) to \(26\).
+One can check that the group action is still
+faithful without enumerating all elements. Use
+binary coordinates ordered by degree and maintain
+one group element for each leading coordinate
+in a collected basis. To reduce another group
+element, left-multiply by the inverse of the
+matching basis element until it is identity or
+has a new leading coordinate. Start with the four
+generators and close the list under squares and
+pairwise commutators. These operations increase
+leading depth, so collecting in increasing
+coordinate order gives unique binary normal
+forms when the list stabilizes. In both algebras
+the respective counts of basis elements with
+leading degrees \(1,2,3,4\) are \(4,6,8,2\).
+Thus the original group and its quotient action
+both have order \(2^{20}\). The derived subgroup
+orders from the same collection are \(2^{16},4,1\).
+
+Neither fixed module can yield derived length
+four in an affine cubic lift. In any one-dimensional
+trivial-upper-block extension using either module
+as the lower block, a product of displacement
+matrices has top-right block equal to the first
+row displacement followed by the remaining lower
+displacements. The lower algebra has fifth power
+zero, so every product of six displacements is
+zero in the full block algebra. The third derived
+subgroup has displacements of degree at least eight,
+so vanishes. This recognizes the obstruction for
+these diagonal modules before solving any lift
+relations. A different cubic representation of
+the same abstract base could have a deeper
+augmentation filtration and is not covered.
