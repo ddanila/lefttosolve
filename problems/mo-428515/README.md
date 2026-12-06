@@ -12751,3 +12751,91 @@ that bounded-order lower-central tails
 are too strong as a general route even in
 the split setting. The separate fixed-rank
 mixed-pairing bound still applies here.
+
+### A stable abelian commutator module gives a mixed exponent bound of 64
+
+There is a different sufficient condition that allows
+the tail orders to grow. Suppose the outer group has
+a coefficient-stable abelian normal subgroup N with
+abelian quotient. Keep the split grading, full norms
+and divisibility of action differences in the
+endomorphism rings. On each module let L_N be the
+additive ℤ₂[i]-span of the action logarithms of N.
+Assume that for each outer action R one can choose
+D_R with log R=4D_R and [D_R,L_N]⊆L_N.
+Then the mixed-pairing exponent is at most 64.
+
+First, if Z∈N and S is any action, the difference
+log(ZS)−log S belongs to L_N. Its linear term is
+log Z. Every higher homogeneous term is a Lie
+polynomial in the divided logarithms D_Z,D_S.
+As an associative polynomial of degree j its
+coefficient depth is at least j+1. The
+Dynkin–Specht–Wever operator rewrites it in
+left-nested brackets at cost v₂(j), leaving
+coefficients divisible by four. Any nonzero
+left-nested term begins with distinct inputs
+D_Z and D_S. Its first bracket multiplied by
+four lies in L_N because 4D_Z=log Z. Further
+brackets preserve L_N by hypothesis. This
+proves the assertion by summation.
+[Dynkin–Specht–Wever identity](https://reutenauer.math.uqam.ca/wp-content/uploads/2024/04/Reutenauer1986_Chapter_TheoremOfPoincare-Birkhoff-Wit.pdf#page=17)
+
+For arbitrary R,S put Z=RSR⁻¹S⁻¹, Q=Ad R
+and B=log S. The assertion gives
+(Q−1)B=log(ZS)−log S∈L_N. Also Q has a
+divided displacement preserving L_N, by
+writing Q=exp(ad log R) and factoring four
+out of this series using ad D_R. Hence
+log Q applied to B belongs to L_N: the
+j-th term is the divided displacement
+iterated j−1 times on (Q−1)B, with
+integral coefficient (−1)^(j−1)4^(j−1)/j.
+As log Q=ad log R this puts [log R,log S]
+in L_N exactly.
+
+In a product of any list of outer actions,
+every homogeneous logarithm term of degree
+j≥2 can now be put in L_N after multiplication
+by two. For this use the same coefficient
+estimate j+1−v₂(j) after Dynkin bracketing.
+Every left-nested bracket on the D_R has
+its first bracket in L_N after multiplying
+by sixteen, by the result just proved.
+The remaining adjoints preserve L_N.
+For j≥3 the coefficient depth is at least
+three, so the extra factor of two suffices.
+For j=2 the term is one half of a sum of
+[log R,log S], and doubling suffices there
+as well. Apply this to the full quartic
+product. Its logarithm is zero, so twice
+the sum of the four action logarithms
+belongs to L_N.
+
+The coefficient conjugates of elements of
+N commute. The abelian norm argument kills
+the grade-zero projection of L_N by eight.
+Twice the sum in the quartic test is eight
+times the grade-zero operator, so that
+operator is killed by 64. The commutator
+of two arbitrary action logarithms is in
+L_N, hence its grade-zero projection is
+killed by eight. The Fourier extraction
+gives 32 on the opposite-grade pieces.
+The graded pairing argument then gives
+the stated bound of 64.
+
+In the affine example above N=K′ acts
+as translations with entries in 16A on
+V and W. Their logarithms are exactly
+their translation matrices, so L_N is
+the full module of those entries. The
+divided logarithms can be chosen block
+upper triangular with bottom diagonal
+zero, and their adjoints preserve this
+translation module. On C the translations
+act trivially. Thus the extra stability
+hypothesis is compatible with unbounded
+orders at every fixed lower-central depth.
+Whether it follows from a useful intrinsic
+condition on general powerful actions is open.
