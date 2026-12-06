@@ -23380,3 +23380,53 @@ The two-block family over \(G_0\) consequently
 admits no cubic affine lift with derived length
 four. The three-generator calculation does not
 decide the existence question for all ranks.
+
+### Three-generator consequences in the four-generator calculation
+
+In the free degree-eight word space on four letters,
+form the six brackets of pairs of letters, the fifteen
+brackets of pairs of those, and their 105 pairwise
+brackets. These last words span the possible degree-eight
+third derived terms. Binary elimination in the free
+word space gives rank 105.
+
+Every three-dimensional subspace of the span of the
+letters supplies degree-eight relations. Choose any
+basis \(a,b,c\) of that subspace and use it in the
+three-generator test. Each basis vector is the linear
+part of the displacement of a product of the original
+four generators. The three-generator result therefore
+kills the corresponding three degree-eight third
+derived brackets. The resulting relation span for
+each subspace is independent of basis, since at each
+of the three steps it is the span of all pairwise
+brackets from the previous space.
+
+There are fifteen three-dimensional subspaces. To
+reproduce the rank, enumerate independent triples of
+nonzero binary masks on four bits, keeping one triple
+for each distinct seven-element span of nonzero masks.
+Expand the three nested brackets for each retained
+triple into words and eliminate over \(\mathbb F_2\).
+The resulting rows have rank 41. Their span lies
+inside the 105-dimensional space, so these consequences
+leave a degree-eight image of dimension 64 for
+further cubic relations to test.
+
+For a second bound, impose the expanded cubic norms
+for all positive words of lengths one through five
+in four generators, truncating displacement degree
+at eight. The elimination can be done by exact
+letter support. Specializing each unused generator
+to the identity and adding the resulting norms
+isolates each support component. Multiplication by
+a displacement letter moves such a component to
+the support obtained by adjoining that letter.
+The graded dimensions of the resulting quotient
+are \(1,4,16,50,114,181,206,165,116\). Among the
+105 named degree-eight brackets, 51 individually
+reduce to zero. Reducing the full list and eliminating
+its remainders gives image rank 14, already obtained
+from the norms of length at most four. The surviving
+classes require further identities or an exact cubic
+realization before they decide the four-generator case.

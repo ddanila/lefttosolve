@@ -372,7 +372,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test the four-generator degree-eight third derived brackets using the verified truncated displacement-algebra checker as a starting point. Three generators give derived length at most three, which excludes every two-block descendant of the order-8192 base from the affine search.
+- Offline action: For MO 428515, test the 14 surviving degree-eight third derived directions for four cubic generators. Combine the short-word norm relations with the three-generator substitutions before looking for an exact cubic realization.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`, `problems/mo-428515/check_three_generator_cubic.py`
 - Offline tools: `python3`
 
