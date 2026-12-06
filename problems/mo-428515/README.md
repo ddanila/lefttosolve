@@ -11515,3 +11515,48 @@ eight. This shows sharpness for the intrinsic
 class-two problem. It does not assert that this group
 occurs as the third derived subgroup of a powerful
 group with near-full quartic.
+
+### The sharp class-two example can be made powerful
+
+Let C be the commutator group of the exponent-eight
+example, and U its coefficient action. Its quartic
+additive norm is zero. Let L be the finite set of
+additive homomorphisms C→ℤ/8. For each ℓ∈L take a copy
+of the augmentation subgroup
+
+    J = {(z₀,z₁,z₂,z₃)∈(ℤ/32)^4 : Σ zⱼ=0}.
+
+On C*=∏_(ℓ∈L) J let U* act by cyclically shifting
+the four entries in each factor. Its norm is zero
+because all coordinate sums are zero. The map
+
+    ι(c)_(ℓ,j) = 4 ℓ(U^j c)  in ℤ/32
+
+lands in C*, is equivariant, and is injective.
+For injectivity, the homomorphisms into ℤ/8
+separate points of any finite abelian group of
+exponent dividing eight, by cyclic decomposition.
+Moreover ι(C)⊆4C*. In each factor, divide the entries
+by four modulo eight, then lift them modulo 32.
+Their sum is divisible by eight and can be made
+zero by adjusting one lift by a multiple of eight.
+
+Replace C by C* in the group law
+(a,b,c)(a′,b′,c′)=(a+a′,b+b′,c+c′+ι(a(X)b′(Y))).
+The same bilinear calculation proves associativity.
+The coefficient (a,b,c)↦(ta,tb,U*c) still gives a
+full shifted quartic, because the old polarized
+correction maps through ι, and the new center has
+zero quartic norm. The derived subgroup is precisely
+ι(C) and is contained in the fourth-power subgroup:
+its elements are fourth powers of elements of the
+central C*. Hence this is a finite powerful 2-group.
+
+The intrinsic central quotient is unchanged because
+ι is injective, and the commutator pairing is the old
+pairing followed by ι. Scalar extension preserves the
+injection. Thus the remainder after removing the two
+eigenvalue bracket families still has exponent eight.
+This realizes sharpness within powerful class-two
+groups. The construction does not place the example
+at a prescribed derived depth of a larger group.
