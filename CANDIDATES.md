@@ -9356,3 +9356,146 @@ comparison for every squarefree-index interval in
 an alternating group. A general squarefree comparison
 for other simple families, and the original question
 at unrestricted mixed indices, remain open.
+
+### Alternating normalizer fibers when no orbit is small
+
+Let \(L\le A_m\) have squarefree index, and suppose every
+natural orbit of \(L\) has size at least nine. For every
+\(D\in[L,A_m]\), we claim
+\[
+  [N_{A_m}(D):D]\le2 .
+\]
+In the absence of a wreath projection, \(D\) contains the
+product of the alternating groups on its own orbits.
+Let \(B\) preserve these orbits individually in \(A_m\).
+The sign quotient gives \([B:D]\le2\). The normalizer
+of \(D\) permutes its natural orbits, with the part fixing
+each orbit inside \(B\), so any additional factor comes
+from permuting equal-sized orbits. Two disjoint equal
+pairs would force the orbit multinomial to have two
+factors of two. Three equal sizes \(a\ge9\) are impossible:
+the partition stabilizer on those three orbits would
+give the nonsquarefree factor \(I(a,3)\), by the
+three-block check. Hence at most one pair can be
+permuted. If \([B:D]=2\), the multinomial is odd and
+there is no equal pair. In either case the normalizer
+quotient has order at most two.
+
+If \(D\) has an exceptional wreath projection, the even
+partition index forces the natural-orbit multinomial
+to be odd, so all its orbit sizes are distinct. The
+normalizer must preserve its two-block system on the
+exceptional orbit. In fact that system is unique:
+each supported \(A_a\) on an old block acts trivially
+on the two blocks of any other such system, and its
+transitivity forces the old block to be wholly in one
+new block. Thus the normalizer lies in the group that
+preserves the natural orbits and the wreath system.
+Intersected with \(A_m\), that stabilizer modulo the
+supported simple alternating factors is a 2-group
+because there is no small complement. The independence
+argument gives all those alternating factors inside
+\(D\), and the even partition index forces the residual
+index to be odd. Hence \(D\) is the restricted stabilizer
+itself and is self-normalizing.
+
+The same order-two bound holds for \(L\) whose natural
+orbits merely have size at least five, provided \(L\)
+already contains their alternating factors. Unmerged
+orbits keep their factors. A merged orbit has size at
+least ten, and cannot have a wreath projection by the
+no-new-wreath argument. Thus every overgroup is in the
+first case. The cyclic count for these configurations
+follows from the same weighted large-orbit comparison
+with no small complement, using the binary-carry and
+composite-binomial estimates.
+
+In either family a normalizer quotient of order two uses
+a prime dividing \([A_m:L]\), and its automorphism group
+is trivial. The unique-fiber criterion therefore gives
+one lift per quotient overgroup, and the cyclic
+comparison supplies the comparison group for the
+alternating orbit factor inside a proper minimal normal
+subgroup. This step uses the normalizer calculation in
+addition to the unweighted ambient count.
+
+### Odd-index alternating orbit factors have unique fibers
+
+Let \(D\le A_m\) have odd squarefree index, with \(m\ge5\).
+Its natural orbit multinomial is odd. Hence its orbit sizes
+are distinct: an equal pair would contribute an even
+central binomial factor. Put \(B=\prod_i S_{a_i}\) for the
+individual orbit stabilizer in \(S_m\), and let \(P_i\)
+be the projections of \(D\). The normalizer of \(D\)
+preserves each orbit. Also \([B:D]\) has 2-valuation one
+and squarefree odd part, and the product of the
+\([S_{a_i}:P_i]\) divides it.
+
+The [odd-index projection check](problems/mo-242299/check_odd_alternating_normalizers.g)
+shows that for degrees through eight a transitive
+odd-squarefree-index subgroup of a symmetric group is
+self-normalizing and its squarefree-order quotients
+are only \(1,C_2,S_3\). In higher degrees such a
+projection is the full symmetric group by the
+transitive classification, so the same claims hold.
+
+Suppose first every projection index is odd, and write
+\(W=\prod_i P_i\). Then \(N_{A_m}(D)\) lies in \(W\).
+In a subdirect subgroup of \(W\) of odd squarefree
+index there can be no coupling: when one factor is
+separated, the common quotient would have odd squarefree
+order, hence be trivial, so induction gives a direct
+product. For \(D\), the index \([W:D]\) has 2-valuation
+one instead. Separating one coordinate at a time,
+a trivial common quotient splits off that coordinate.
+The first nontrivial one is either \(C_2\) or \(S_3\).
+It uses the sole factor two, so the projection onto
+the remaining factors has odd squarefree index and
+is their full product by the preceding argument.
+If the common quotient is \(C_2\), the resulting
+subgroup has index two in \(W\) and is exactly
+\(W\cap A_m\). If it is \(S_3\), the normalizer of the
+fiber product inside \(W\) is the fiber product
+itself: the coordinates of a normalizing element
+must induce the same inner automorphism on the
+common quotient, and \(S_3\) has trivial center.
+In both cases \(N_{A_m}(D)=D\). If all couplings
+were trivial, \(D=W\) would contain an odd element
+from a nonsingleton orbit, which is impossible.
+
+If one projection index is even, it is the only one,
+and \([W:D]\) is odd. Split off each odd-index projection
+as above; any common quotient involving it would
+have odd squarefree order and hence be trivial.
+Thus \(D=W\). Every odd-index projection on a
+nonsingleton orbit contains odd permutations, so all
+orbits other than the one even-index projection
+must be singletons. There is at most one singleton.
+The normalizer quotient is now that of the transitive
+projection inside its alternating group. In degrees
+at least nine such an odd-squarefree-index transitive
+alternating projection is the full alternating
+group. In degrees through eight the same GAP check
+finds only one nontrivial normalizer quotient:
+\(V_4\triangleleft A_4\), with quotient \(C_3\).
+In ambient degree at least five this is \(V_4\) fixing
+one point of the natural \(A_5\) action.
+
+It follows that for an alternating simple orbit factor of
+odd squarefree index all the overgroup fibers are unique,
+unless its bottom stabilizer is that \(V_4\) in \(A_5\).
+Indeed an odd-index subgroup of this \(V_4\) equals \(V_4\).
+The exceptional interval has only \(V_4,A_4,A_5\):
+a proper overgroup other than \(A_4\) would have order
+\(20\), impossible in the simple \(A_5\), and the containing
+\(A_4\) is the stabilizer of the unique fixed point of \(V_4\).
+In the minimal-normal argument write \(N=C\times A_5\)
+with active factor \(A_5\). The two proper intersections
+\(C\times V_4\) and \(C\times A_4\) have the same normalizer
+in the ambient group: the second is the normalizer of the
+first inside \(N\), and the first is the derived subgroup
+of the second because \(C\) is perfect. The shared
+normalizer has index divisible by five. The normalizer-cover
+inequality is then bounded by \(1/4+1/2<1\).
+Thus the odd-index alternating orbit factors satisfy
+the weighted minimal-normal comparison as well.
