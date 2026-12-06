@@ -372,7 +372,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, collect the four-generator degree-eight calculation using positive word norms through length eight. The subword expansion proves that this cutoff tests every norm. A surviving third derived bracket would be a finite cubic example of derived length four.
+- Offline action: For MO 428515, extract an explicit surviving commutator and a reproducible certificate for the finite four-generator cubic action of derived length four. Then test which step of the positive-cover argument this example obstructs.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`, `problems/mo-428515/check_three_generator_cubic.py`
 - Offline tools: `python3`
 
