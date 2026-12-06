@@ -4717,3 +4717,105 @@ argument uses uniform sampling in the split
 spin group and does not give the needed
 plane incidence estimate inside the twisted
 fixed-point group of type ³D4.
+
+## The largest Bruhat cell gives opposite root groups
+
+There is a matrix-independent version of the
+collision bound for split Chevalley groups.
+Work first on the simply connected finite
+group G. Let X = X_θ be the highest-root
+subgroup for a split Borel B. The Borel
+normalizes X, since its torus scales X
+and no positive root can be added to θ
+to yield a root. The longest Weyl element
+w₀ takes θ to -θ. Consequently if h lies
+in B w₀ B, the pair X and X^h is conjugate
+to the pair of opposite root subgroups
+X_θ and X_(-θ). The split Bruhat cell
+sizes are |B| q^length(w). The complement
+of the largest cell therefore has fraction
+at most (|W|-1)/q.
+[Bruhat decomposition and the longest element](https://math.stanford.edu/~conrad/249BW16Page/handouts/bruhat.pdf)
+
+For a cubic test on a coset gX, allow
+coefficient actions built from inner,
+diagonal, field and pinned diagram actions.
+Each sends X to an inner conjugate of X,
+with a nonzero rescaling and Frobenius
+power on its parameter. Diagram actions
+preserve θ because it is the highest root.
+As in the matrix argument, move all constant
+factors to the left. The relative conjugator
+between the second and third resulting root
+groups is uniform when g is uniform: up to
+fixed factors it is the inverse of the
+third action on g. Replacing g by gX
+changes this conjugator by left
+multiplication by an element of X, so
+membership in the largest Bruhat cell
+is constant on each input coset.
+
+On an input coset in the largest-cell
+case, a collision at t ≠ s gives
+
+    T_1(t-s) = T_2(s) T_3(s-t) T_2(-t).
+
+The right side is conjugate to
+T_3(s-t)T_2(s-t). As T_1(t-s) is a
+p-element, the product of those two
+opposite-root elements must be a p-element.
+They are images of the upper and lower
+unipotent matrices with parameters
+a and b in the rank-one SL₂. Their
+product has trace 2+ab and a noncentral
+semisimple element of SL₂ cannot become
+a p-element upon passing through the
+central kernel of the root map. Thus
+2+ab must equal 2 or -2. Both parameters
+are nonzero for distinct t and s, so
+in characteristic two a collision is
+impossible. In odd characteristic the
+only possibility is ab=-4.
+
+Writing q=p^f, the odd-characteristic
+condition has the form
+(s-t)^(p^i+p^j) = C for a nonzero constant
+C on the chosen coset. The count of
+nonzero solutions is bounded by
+gcd(q-1, p^i+p^j) ≤ sqrt(q)+1. Indeed
+divide out the invertible p-power modulo
+q-1, then replace the exponent gap k
+by min(k,f-k), using multiplication by
+a p-power modulo q-1 if needed. Fixing
+one point of the fiber therefore bounds
+its size on the coset by sqrt(q)+2.
+Adding the exceptional Bruhat cells
+bounds the whole fiber fraction by
+
+    (|W|-1)/q + (sqrt(q)+2)/q.
+
+A central quotient multiplies this bound
+by at most its center kernel size, bounded
+for a fixed root system. Thus at fixed
+absolute rank no split simple family
+admits a cover with a fixed number of
+cubics over arbitrarily large fields.
+
+The same count applies to ³D₄(q) with
+the inner and field actions. Its highest
+absolute root is fixed by the diagram
+twist, so its root group has F_q
+parameters and has the usual opposite
+rank-one root subgroup. Its relative
+Bruhat decomposition has twelve cells,
+indexed by the Weyl group of type G₂.
+The largest cell is at least q times
+as large as each other cell: each
+relative simple reflection has weight
+q or q³, from the sizes of the relative
+root groups. The rational representative
+of the longest element sends the chosen
+absolute highest root to its negative.
+Use 11/q for the exceptional fraction
+and the same root-pair collision bound.
+[Triality root groups and its relative Weyl group](https://pages.uoregon.edu/kantor/PAPERS/kantormagaard.pdf)

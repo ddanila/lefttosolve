@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, investigate a relative Bruhat-cell substitute for the plane count in twisted triality and exceptional Lie types. Test whether a parabolic stabilizing a suitable root group makes most conjugators send it to an opposite rank-one subgroup.
+- Offline action: For MO 428515, check the largest-cell proof on the remaining diagram-twisted families, then test the Suzuki and Ree cases where the twist can swap long and short absolute roots.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
