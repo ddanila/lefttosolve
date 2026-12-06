@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 93008, audit the two endpoint lower bounds in CANDIDATES.md and derive the exact area inequality needed for the middle range. Express it in terms of the areas of the pairwise-only regions and the triple intersection, then check whether the triangle-cut construction explains a candidate equality condition.
+- Offline action: For MO 93008, derive the exact triple area for the cyclic tilted cuts in CANDIDATES.md when the intersection of their three halfplanes lies inside the original triangle. Compare the resulting determinant with the untilted equality and test whether the same calculation controls the single-only regions.
 - Offline inputs: `CANDIDATES.md`
