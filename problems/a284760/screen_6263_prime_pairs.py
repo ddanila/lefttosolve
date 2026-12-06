@@ -18,6 +18,8 @@ CHECKED_SLOT_GRIDS = {
     10831: (413182573, 592076615, 6751, 7, 'PrimeBatch10800'),
     11003: (499472933, 672272297, 7463, 8, 'PrimeBatch11000'),
 }
+PRIME_FLOOR_MODULES = {floor: grid[-1] for floor, grid in CHECKED_SLOT_GRIDS.items()}
+PRIME_FLOOR_MODULES[11213] = 'PrimeBatch11200'
 
 
 def first_partner(floor, q):
@@ -112,10 +114,11 @@ end OMA.A284760''')
     return '\n'.join(lines)
 
 
-def lean_interval(floor, lower, upper, pairs):
+def lean_interval(floor, lower, upper, pairs, stronger_floor=None):
     """Emit the Lean wrapper for a further interval of a checked slot screen."""
     rows = [(q, r, k, modulus, residue, (r - first_partner(floor, q)) // MODULUS)
             for q, r, k, modulus, residue in pairs if lower <= q * r]
+    exclusion_floor = stronger_floor or floor
     lines = [f'import Factor6263PairCertificates{lower}']
     if floor == 9403:
         interval = f'primePairCandidatesBetween {lower} {upper}'
@@ -124,12 +127,15 @@ def lean_interval(floor, lower, upper, pairs):
     quartic_zero_three_prime_product_ge_{lower} candidatesExcluded q r hq hr hqr hqne hrne hn ho hz'''
     else:
         _, grid_limit, row_count, slots, floor_module = CHECKED_SLOT_GRIDS[floor]
+        if stronger_floor is not None:
+            floor_module = PRIME_FLOOR_MODULES[stronger_floor]
         lines += [f'import Factor6263PairScreen{grid_limit}', f'import {floor_module}']
         interval = f'pairCandidatesBetween {floor} {lower} {upper} primePairCandidates{grid_limit}'
+        floor_bound = 'h' if stronger_floor is None else '(by omega)'
         apply_bound = f''' by
   have hqlo : {floor} ≤ q := by
     by_contra! h
-    exact hqne (eq_6263_of_prime_dvd_lt_{floor}_of_quartic_zero _ q hn ho hq h
+    exact hqne (eq_6263_of_prime_dvd_lt_{exclusion_floor}_of_quartic_zero _ q hn ho hq {floor_bound}
       (dvd_mul_of_dvd_right (dvd_mul_right q r) 6263) hz)
   exact quartic_zero_three_prime_product_ge_of_covered_interval
     {floor} {grid_limit} {row_count} {slots} {lower} {upper} primePairCandidates{grid_limit}
@@ -139,7 +145,8 @@ def lean_interval(floor, lower, upper, pairs):
     lines += [f'-- Generate modular sums for products in [{lower}, {upper}) with',
               f'-- screen_6263_prime_pairs.py {floor} {upper} and generate_modular_sum.py',
               '-- using --block-size 1024 --blocks-per-module 4.']
-    lines.extend(f'import ModularSum{m}_{k}_{q}' for q, _, k, m, _, _ in rows)
+    lines.extend(f'import ModularSum{m}_{k}_{q}' for q, _, k, m, _, _ in rows
+                 if q >= exclusion_floor)
     lines.append(f'''
 namespace OMA.A284760
 open Finset
@@ -161,6 +168,15 @@ private theorem candidatesExcluded (q j : ℕ)
     if rows:
         lines.append('  rcases hm with ' + ' | '.join(['⟨rfl, rfl⟩'] * len(rows)))
     for q, r, k, modulus, residue, j in rows:
+        if q < exclusion_floor:
+            lines.append(f'''  · have he : partnerAtLeast {floor} {q} + 6262 * {j} = {r} := by decide +kernel
+    rw [he]
+    intro hz
+    have hex := eq_6263_of_prime_dvd_lt_{exclusion_floor}_of_quartic_zero (6263 * ({q} * {r})) {q}
+      (by decide) ⟨{6263*q*r//2}, by decide⟩ hq (by decide)
+      (dvd_mul_of_dvd_right (dvd_mul_right {q} {r}) 6263) hz
+    exact (by decide : ({q} : ℕ) ≠ 6263) hex''')
+            continue
         lines.append(f'''  · have he : partnerAtLeast {floor} {q} + 6262 * {j} = {r} := by decide +kernel
     rw [he] at hr ⊢
     have hs : (∑ i ∈ range {q}, modularPower ({q} ^ 2) i {k}) % {q} ^ 2 = {residue} := by
@@ -204,6 +220,8 @@ def main():
                         help='emit Lean divisor-coverage checks for a partner grid')
     output.add_argument('--lean-interval', type=int, metavar='LOWER',
                         help='emit a Lean wrapper building on an earlier checked cutoff')
+    parser.add_argument('--prime-floor', type=int,
+                        help='use a newer verified prime floor with --lean-interval')
     args = parser.parse_args()
     floor, limit = args.floor, args.limit
     if floor <= 101 or floor % 2 == 0:
@@ -220,6 +238,11 @@ def main():
             for row in slot_witnesses(floor, limit, slots):
                 print(*row, sep='\t')
             return
+    if args.prime_floor is not None and (
+        args.lean_interval is None or floor not in CHECKED_SLOT_GRIDS
+        or args.prime_floor not in PRIME_FLOOR_MODULES or args.prime_floor <= floor
+    ):
+        parser.error('--prime-floor requires --lean-interval and a verified floor above the grid floor')
     if args.lean_interval is not None:
         grid = CHECKED_SLOT_GRIDS.get(floor, (0, 0))
         first, last = (154862549, 206179581) if floor == 9403 else grid[:2]
@@ -232,7 +255,7 @@ def main():
     elif args.lean_slot_screen is not None:
         print(lean_slot_screen(floor, limit, args.lean_slot_screen, pairs))
     elif args.lean_interval is not None:
-        print(lean_interval(floor, args.lean_interval, limit, pairs))
+        print(lean_interval(floor, args.lean_interval, limit, pairs, args.prime_floor))
     else:
         for row in pairs:
             print(*row, sep='\t')
