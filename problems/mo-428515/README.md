@@ -13455,6 +13455,47 @@ action commute modulo eight with all the others.
 The criterion can be mixed with the preceding ones
 on different layers of a single normal series.
 
+### The power lift only needs a drop in element orders
+
+On an abelian 2-group section $A$, write
+$A[2^e]=\{a:2^ea=0\}$. Let $J_k$ consist of the
+endomorphisms sending every $A[2^e]$ into
+$A[2^{\max(e-k,0)}]$. These are two-sided ideals
+because every endomorphism preserves all torsion layers.
+They satisfy $J_aJ_b\subseteq J_{a+b}$ and
+$2^k\operatorname{End}(A)\subseteq J_k$.
+
+At strict majority density, choose a passing
+representative $t$ whose action on $A$ has zero
+quartic norm. For each $s\in Pj$ put $U=R_t-R_s$.
+It suffices to have
+
+$$
+U\in J_2,\qquad R_t^2U-UR_s^2\in J_3.
+$$
+
+Indeed, for $s^m\in H$ write $h=s^mK$, so that
+$R_s h=h$. The norm expansion on $h$ gives
+$0=4h+(3I+2R_t+R_t^2)Uh$. Modulo the action of
+$J_3$ on $h$, the last summand is
+$3Uh+UR_s^2h=4Uh$, which is also the action of
+an endomorphism in $J_3$. Thus $4h\in J_3h$.
+If $h$ has order $2^e$ with $e\ge3$, the left side
+has order $2^{e-2}$ and every element of $J_3h$
+has order dividing $2^{e-3}$. This forces $4h=0$,
+giving $s^{4m}\in K$.
+
+The second condition follows if both squares are
+the identity modulo $J_1$, or if $R_t$ and $R_s$
+commute modulo $J_3$. In the latter case,
+$R_t^2U-UR_s^2$ agrees modulo $J_3$ with
+$U(R_t+R_s)U$, which lies in $J_4$. This formulation
+allows order-lowering maps that are not divisible
+by four. For example, on $C_8\oplus C_2$ the map
+sending the first generator to the second and the
+second to zero belongs to $J_2$ but is not four
+times an endomorphism.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
