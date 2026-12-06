@@ -6679,3 +6679,61 @@ must be minimally transitive: the inverse
 image of a proper transitive subgroup of
 that action would contain \(N\) and be
 transitive on the original points.
+
+### A full defining-characteristic subgroup settles the corresponding PSL2 case
+
+Let \(T=\operatorname{PSL}_2(\mathbb F_q)\) be
+simple, with defining characteristic \(p\),
+and let \(U\) be the upper unipotent subgroup.
+Write \(B\) for the stabilizer of infinity on
+the projective line. Every proper overgroup
+of \(U\) lies in \(B\). Indeed, an element
+outside \(B\) conjugates \(U\) to the full
+unipotent subgroup at a finite point.
+A translation from \(U\) takes that point
+to zero. The overgroup then contains the
+full upper and lower unipotent subgroups,
+which generate \(T\). The quotient \(B/U\)
+is cyclic, and \(U\) is the unique Sylow
+\(p\)-subgroup of every subgroup between
+\(U\) and \(B\). [Elementary matrix generation](https://imperialcollegelondon.github.io/FLT/docs/FLT/Slop/PGL2/FiniteSubgroups/PSLBasic.html)
+
+If \(U\le H<T\) and \([T:H]\) is squarefree,
+the interval has exactly
+\(\tau([B:H])+1\) elements, where \(\tau\)
+counts positive divisors. The extra element
+is \(T\); the others come from the cyclic
+quotient. The cyclic group of order \([T:H]\)
+has at least this many subgroups, since
+\([T:B]>1\) and this index is coprime to
+\([B:H]\). There are no marks for simple \(T\).
+
+The same structure excludes a proper minimal
+normal \(N\) in a smallest weighted counterexample
+when its induced action on an orbit is this \(T\)
+and the induced stabilizer contains \(U\).
+Write \(N=C\times T\), with \(C\) the
+kernel of the action on the chosen orbit
+and the displayed \(T\) the active simple
+factor. Then \(L=H\cap N\) contains \(C\),
+and every proper intersection \(D=K\cap N\)
+for \(K\ge H\) has the form \(C\times D_1\)
+with \(U\le D_1\le B\).
+The largest normal \(p\)-subgroup of \(D\)
+is precisely \(U\) in the active factor:
+\(C\) is a product of nonabelian simple
+groups, and \(U\) is the unique Sylow
+\(p\)-subgroup of \(D_1\).
+Thus \(U\) is characteristic in \(D\)
+and \(K\le N_G(U)\). This proper normalizer
+contains \(H\), since the same argument
+applies to \(D=L\). The normalizer cover
+now consists of this one subgroup and the
+overgroups containing \(N\). Each branch
+can be doubled by the smaller-group
+comparison, so neither the simple ambient
+case nor this proper minimal-normal case
+can be a smallest counterexample. In
+particular, the orbit case left for
+\(\operatorname{PSL}_2(\mathbb F_q)\) must
+have index divisible by \(p\).
