@@ -14357,6 +14357,46 @@ respectively, 3,072 and 12,288 ordered choices
 had at least three zero action norms. None
 had a norm image of exponent greater than two.
 
+### Exponent sixteen and higher give the full split quartic law
+
+Under the elementary abelian action hypotheses,
+assume $e\ge4$. The previous proof gives two
+facts on the original homocyclic module: all
+norm images lie in $A[2]$, and $J$ commutes
+with every action $T$ modulo $2^{e-1}$.
+Choose a majority representative in place of
+$j$, so that $N(J)=0$. This replacement
+multiplies $J$ by an action of $P$ and preserves
+the commutation modulo $2^{e-1}$.
+
+Write $C_T=JT-TJ$. Its image lies in $A[2]$
+and it kills $2A$. Every $T$ acts trivially
+on $A[2]$, by congruence to the identity modulo
+two and homocyclicity. Since $T^2=I$, expansion
+gives
+
+$$
+N(TJ)=(T-I)(J+J^3)+(I+J)C_TJ.
+$$
+
+The second term is additive under multiplication
+of $T$: in $C_{TS}=C_TS+TC_S$, the factors $S$
+and $T$ can be removed because $C_T$ kills $2A$
+and $T$ fixes $A[2]$. The first term is also
+additive. Its image lies in $A[2]$ because both
+the full norm and the second term do. Thus the
+cross term $(T-I)(S-I)(J+J^3)$ vanishes.
+
+The full norm is therefore a homomorphism
+from the action group to the additive
+endomorphisms. If nonzero, its kernel has
+index at least two, and the same coset count
+would bound the passing fraction by $3/4$.
+Hence every norm is zero. In the split model
+with a quartic law on the shifted complement,
+the original shifted coset satisfies the full
+quartic law for $e\ge4$.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
