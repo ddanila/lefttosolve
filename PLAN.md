@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the class-two PI argument can be iterated along the upper central series. The central odd eigenspaces generate an ideal with fifth power zero, giving a degree-48 identity in class two without the inversion hypothesis. The argument still uses invertibility of z+1 for central derived operators.
+- Offline action: For MO 428515, test whether the central-factor PI argument can use a bounded number of layers even for growing nilpotency class. Adjoining plus-one inverses lets the central-factor argument iterate, giving degree at most 8·6^(c−1) at class c, so the remaining issue is eliminating the class dependence.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
