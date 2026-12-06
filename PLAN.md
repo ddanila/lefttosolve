@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, investigate the normal closure of the finite coefficient subgroup in the locally finite p-group case. Find conditions under which its relative lower p-central series separates points or its stable term admits a positive polynomial.
+- Offline action: For MO 428515, test whether the bounded-class normal-closure argument can be replaced by a bound on commutator length for the conjugators. Audit whether finite Engel degree relative to the ambient p-group suffices.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
