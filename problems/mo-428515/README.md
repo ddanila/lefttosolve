@@ -3165,3 +3165,33 @@ preserve every factor. For example, with three
 factor-preserving tests and one other, the total
 fraction is at most 49/60. No transitivity or
 bound on the number of factors is needed.
+
+For a section with at least two factors there is a
+stronger bound for small covers. Test a
+factor-preserving equation on two different
+coordinates. Those conditions are independent and
+the common passing fraction is at most (21/60)².
+Equations that permute factors still have the
+stronger 1/60 bound. The sum for up to eight
+equations is at most 8(21/60)² = 49/50. Hence
+two or more factors already exclude covers of
+up to eight cubics.
+
+For a general finite cover of r cubics, choose k
+output coordinates of any particular test. Each
+condition depends on at most three input
+coordinates, and each input is used by at most
+three output conditions, since each occurrence
+is permuted bijectively. Greedily choose conditions
+with disjoint input sets. Each selected condition
+removes at most six others, so at least ceil(k/7)
+are selected. They are independent on uniform
+inputs and each passes with probability at most
+21/60. The sampled input coordinates can again
+be united across all tests. Consequently a cover
+requires r(21/60)^ceil(k/7) ≥ 1 for every k up
+to the number of factors. In particular no finite
+cubic cover is possible on an infinite direct
+power with actions of the stated form. The same
+count applies to the restricted direct sum,
+because the sample uses only finite supports.

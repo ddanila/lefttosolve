@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, classify the four factor-preserving test covers on an A5 direct power. Check whether covering the product forces all but one factor to have a tautological equation in at least one test.
+- Offline action: For MO 428515, test whether the fiber-count argument extends from A5 to other finite simple groups, using bounds on the largest fiber of an independently twisted cubic.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
