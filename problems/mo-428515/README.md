@@ -8143,3 +8143,40 @@ actions. This yields a certificate search, with no
 estimate on its size, and still assumes a full quartic
 norm. The same bound transfers to the order-lowering
 actions by duality.
+
+### A direct depth-four bound for the quartic Lie algebra
+
+The Lie step in the finite certificate can use k=4
+without a general Kreknin bound. Let L have a ℤ/4
+grading with L₀=0, and write A=L₁, B=L₂, C=L₃
+in this paragraph. Thus [A,C]=[B,B]=0. Define
+
+    P = [A,A],  Q = [C,C],  I = P ∩ Q,
+    A' = [B,C], C' = [B,A].
+
+Here brackets of subspaces denote their linear spans.
+Jacobi gives [P,C]=[Q,A]=0. Since P and Q also commute
+with B, their intersection I is central in L. For
+a in A, b in B and c in C, Jacobi gives
+
+    [[b,a],c] = −[a,[b,c]].
+
+The left side belongs to Q and the right side to P.
+Therefore [A,A'] and [C,C'] are contained in I.
+Now L^(1) has homogeneous parts A', P+Q and C'.
+Its second derived algebra has degree-two part in I:
+the only contributions in that degree are [A',A']
+and [C',C']. Its odd parts remain in A' and C'.
+For the third derived algebra the degree-two part
+is again in I, and the odd parts vanish because
+they come from bracketing with the central
+degree-two part of L^(2). Thus L^(3) lies in I and
+L^(4)=0.
+
+In particular the rational finite-certificate search
+only needs the single word δ₄ on sixteen products of
+three operators, with 48 cubic displacement generators.
+For a certified integer C of valuation s this yields the
+finite bound 5+⌈(s+7)/2⌉. The rational argument proves
+that this fixed search terminates. The integral loss s
+has still to be determined.
