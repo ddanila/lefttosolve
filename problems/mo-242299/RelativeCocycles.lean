@@ -679,4 +679,175 @@ theorem split_bottom_index {G F V : Type*} [Group G] [Finite G]
   exact (Subgroup.index_map_of_injective H SemidirectProduct.inr_injective).trans
     (congrArg (H.index * ·) h)
 
+
+/-- Prime characters with distinct prime orders combine into a surjection
+onto their product. -/
+theorem prime_character_product_surjective {G : Type*} [Group G] [Finite G]
+    (S : Finset ℕ) (hS : ∀ s ∈ S, s.Prime)
+    (ψ : ∀ s : S, G →* Multiplicative (ZMod s.val))
+    (hψ : ∀ s, Function.Surjective (ψ s)) :
+    Function.Surjective (MonoidHom.pi ψ) := by
+  classical
+  let T (s : S) := Multiplicative (ZMod s.val)
+  let : ∀ s : S, NeZero s.val := fun s => ⟨(hS _ s.property).ne_zero⟩
+  let : ∀ s : S, Finite (Multiplicative (ZMod s.val)) := fun s =>
+    inferInstanceAs (Finite (ZMod s.val))
+  let f : G →* ∀ s, T s := MonoidHom.pi ψ
+  let : Finite f.range := Finite.of_surjective f.rangeRestrict f.rangeRestrict_surjective
+  have hc : Pairwise (fun i j : S => i.val.Coprime j.val) :=
+    fun i j he => (Nat.coprime_primes (hS _ i.property) (hS _ j.property)).mpr
+      (fun hv => he (Subtype.ext hv))
+  have hd (s : S) : s.val ∣ Nat.card f.range := by
+    let proj : f.range →* T s := (Pi.evalMonoidHom T s).comp f.range.subtype
+    have hs : Function.Surjective proj := by
+      intro x
+      obtain ⟨g, hg⟩ := hψ s x
+      exact ⟨f.rangeRestrict g, hg⟩
+    have he := Subgroup.card_dvd_of_surjective proj hs
+    change Nat.card (ZMod s.val) ∣ Nat.card f.range at he
+    rwa [Nat.card_eq_fintype_card, ZMod.card] at he
+  have hcard : Nat.card (∀ s, T s) = ∏ s : S, s.val := by
+    rw [Nat.card_pi]
+    apply Finset.prod_congr rfl
+    intro s _
+    change Nat.card (ZMod s.val) = s.val
+    rw [Nat.card_eq_fintype_card, ZMod.card]
+  have hdiv : (∏ s : S, s.val) ∣ Nat.card f.range :=
+    Fintype.prod_dvd_of_isRelPrime (fun i j he => Nat.coprime_iff_isRelPrime.mp (hc he)) hd
+  have hle : Nat.card (∀ s, T s) ≤ Nat.card f.range := by
+    rw [hcard]
+    exact Nat.le_of_dvd Nat.card_pos hdiv
+  let : Finite (∀ s, T s) := inferInstanceAs (Finite (∀ s : S, Multiplicative (ZMod s.val)))
+  exact MonoidHom.range_eq_top.mp (Subgroup.eq_top_of_le_card _ hle)
+
+/-- Reconstruct a surjective action on a squarefree cyclic group from its
+prime characters. The action vanishes exactly when all components vanish. -/
+theorem combine_prime_characters {G C : Type*} [Group G] [Group C] [Finite G]
+    (hC : IsCyclic C) (hs : Squarefree (Nat.card C))
+    (ψ : ∀ s : (Nat.card C).primeFactors, G →* Multiplicative (ZMod s.val))
+    (hψ : ∀ s, Function.Surjective (ψ s)) :
+    ∃ χ : G →* C, Function.Surjective χ ∧
+      ∀ g, χ g = 1 ↔ ∀ s, ψ s g = 1 := by
+  classical
+  let d := Nat.card C
+  let S := d.primeFactors
+  let a (s : S) := s.val
+  have hprod : (∏ s : S, a s) = d := by
+    change (∏ s : S, s.val) = d
+    exact (Finset.prod_finset_coe (fun s : ℕ => s) S).trans
+      (Nat.prod_primeFactors_of_squarefree hs)
+  have hc : Pairwise (fun i j : S => (a i).Coprime (a j)) :=
+    fun i j he => (Nat.coprime_primes (Nat.prime_of_mem_primeFactors i.property)
+      (Nat.prime_of_mem_primeFactors j.property)).mpr (fun hv => he (Subtype.ext hv))
+  let er : ZMod d ≃+* (∀ s : S, ZMod (a s)) :=
+    (ZMod.ringEquivCongr hprod.symm).trans (ZMod.prodEquivPi a hc)
+  let e : Multiplicative (ZMod d) ≃* (∀ s : S, Multiplicative (ZMod (a s))) :=
+    { toEquiv := er.toEquiv
+      map_mul' := fun x y => er.map_add x y }
+  let E := (zmodCyclicMulEquiv hC).symm.trans e
+  let χ := E.symm.toMonoidHom.comp (MonoidHom.pi ψ)
+  have hc' : Function.Surjective χ :=
+    E.symm.surjective.comp (prime_character_product_surjective S
+      (fun _ hs => Nat.prime_of_mem_primeFactors hs) ψ hψ)
+  refine ⟨χ, hc', fun g => ?_⟩
+  constructor
+  · intro hg s
+    have he := congrArg E hg
+    have hpi : (MonoidHom.pi ψ) g = 1 := by simpa [χ] using he
+    exact congrFun hpi s
+  · intro hg
+    have hpi : (MonoidHom.pi ψ) g = 1 := funext hg
+    change E.symm ((MonoidHom.pi ψ) g) = 1
+    rw [hpi, map_one]
+
+
+/-- The subgroup-count weight for a scalar layer of order \(p\) and an
+action image of order \(d\), at relative quotient index \(m\). -/
+noncomputable def scalarWeight (p d m : ℕ) : ℕ :=
+  open Classical in
+  if ∃ s : ℕ, s.Prime ∧ s ∣ d ∧ s ∣ m then p + 1 else 2
+
+/-- Enlarging the marked relative prime set cannot lower the scalar weight. -/
+theorem scalarWeight_mono_dvd {p d m n : ℕ} (hp : p.Prime) (hmn : m ∣ n) :
+    scalarWeight p d m ≤ scalarWeight p d n := by
+  classical
+  unfold scalarWeight
+  by_cases hm : ∃ s : ℕ, s.Prime ∧ s ∣ d ∧ s ∣ m
+  · obtain ⟨s, hs, hd, hsm⟩ := hm
+    rw [if_pos ⟨s, hs, hd, hsm⟩, if_pos ⟨s, hs, hd, hsm.trans hmn⟩]
+  · rw [if_neg hm]
+    split <;> have := hp.one_lt <;> omega
+
+/-- A quotient comparison retaining the marked prime characters lifts
+through a coprime split scalar layer. -/
+theorem lift_marked_split_scalar {G Q : Type} [Group G] [Finite G] [Group Q] [Finite Q]
+    {p : ℕ} [Fact p.Prime] (H : Subgroup G) [Fintype {J : Subgroup G // H ≤ J}]
+    [Fintype {J : Subgroup Q // (⊥ : Subgroup Q) ≤ J}]
+    (ρ : G →* ZMod p ≃ₗ[ZMod p] ZMod p)
+    (hH : ∀ h ∈ H, ρ h = 1) (hs : Squarefree H.index) (hc : ¬ p ∣ H.index)
+    (hq : Nat.card Q = H.index)
+    (ψ : ∀ s : (Nat.card ρ.range).primeFactors, Q →* Multiplicative (ZMod s.val))
+    (hψ : ∀ s, Function.Surjective (ψ s))
+    (weight_le :
+      (∑ J : {J : Subgroup G // H ≤ J}, scalarWeight p (Nat.card ρ.range) (H.relIndex J.val)) ≤
+      ∑ J : {J : Subgroup Q // (⊥ : Subgroup Q) ≤ J},
+        scalarWeight p (Nat.card ρ.range) (Nat.card J.val)) :
+    ∃ (Δ : Type) (_ : Group Δ),
+      Nat.card Δ = H.index * p ∧
+        Nat.card {K : Subgroup (Multiplicative (ZMod p) ⋊[linearActionMulAut ρ] G) //
+            ∀ h ∈ H, SemidirectProduct.inr h ∈ K} ≤ Nat.card (Subgroup Δ) := by
+  classical
+  have hp : p.Prime := Fact.out
+  have hF : Nat.card (ZMod p) = p := by rw [Nat.card_eq_fintype_card, ZMod.card]
+  let : Finite ρ.range := Finite.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
+  have hcyc : IsCyclic ρ.range :=
+    isCyclic_of_injective ((scalarUnit (ZMod p)).comp ρ.range.subtype)
+      ((scalarUnit_injective (ZMod p)).comp Subtype.coe_injective)
+  have hk : H ≤ ρ.rangeRestrict.ker := by
+    intro x hx
+    apply Subtype.ext
+    exact hH x hx
+  have hd : Nat.card ρ.range ∣ H.index := by
+    have h := Subgroup.index_dvd_of_le hk
+    rwa [Subgroup.index_ker, MonoidHom.range_eq_top.mpr ρ.rangeRestrict_surjective,
+      Subgroup.card_top] at h
+  obtain ⟨χ, hχ, _⟩ := combine_prime_characters hcyc (Squarefree.squarefree_of_dvd hd hs) ψ hψ
+  let τ : Q →* ZMod p ≃ₗ[ZMod p] ZMod p := ρ.range.subtype.comp χ
+  have hτ : τ.range = ρ.range := by
+    apply le_antisymm
+    · rintro x ⟨q, rfl⟩
+      exact (χ q).property
+    · intro x hx
+      obtain ⟨q, hq⟩ := hχ ⟨x, hx⟩
+      exact ⟨q, congrArg Subtype.val hq⟩
+  have hi (J : Subgroup G) (hJ : H ≤ J) : (H.relIndex J : ZMod p) ≠ 0 := by
+    intro h
+    exact hc (((CharP.cast_eq_zero_iff (ZMod p) p _).mp h).trans
+      (Subgroup.relIndex_dvd_index_of_le hJ))
+  have hsQ : Squarefree (⊥ : Subgroup Q).index := by
+    simpa [Subgroup.index_bot, hq] using hs
+  have hiQ (J : Subgroup Q) (_ : (⊥ : Subgroup Q) ≤ J) :
+      ((⊥ : Subgroup Q).relIndex J : ZMod p) ≠ 0 := by
+    intro h
+    apply hc
+    rw [← hq, ← Subgroup.index_bot]
+    exact ((CharP.cast_eq_zero_iff (ZMod p) p _).mp h).trans
+      (Subgroup.relIndex_dvd_index_of_le bot_le)
+  have hbottom : ∀ q ∈ (⊥ : Subgroup Q), τ q = 1 := by
+    intro q hq
+    rw [Subgroup.mem_bot.mp hq, map_one]
+  let Δ := Multiplicative (ZMod p) ⋊[linearActionMulAut τ] Q
+  refine ⟨Δ, inferInstance, ?_, ?_⟩
+  · exact (Nat.card_congr SemidirectProduct.equivProd).trans
+      (by rw [Nat.card_prod, hq]; change Nat.card (ZMod p) * H.index = H.index * p
+          rw [hF, mul_comm])
+  · have e : {K : Subgroup Δ // ∀ h ∈ (⊥ : Subgroup Q), SemidirectProduct.inr h ∈ K} ≃
+        Subgroup Δ :=
+      Equiv.subtypeUnivEquiv (fun K h hh => by
+        rw [Subgroup.mem_bot.mp hh, map_one]
+        exact K.one_mem)
+    rw [← Nat.card_congr e, scalar_split_marked_interval_card H ρ hp hF hH hs hi,
+      scalar_split_marked_interval_card (⊥ : Subgroup Q) τ hp hF hbottom hsQ hiQ, hτ]
+    simpa only [scalarWeight, Subgroup.relIndex_bot_left] using weight_le
+
 end LeftToSolve.MO242299
