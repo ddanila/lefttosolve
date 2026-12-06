@@ -19613,3 +19613,178 @@ steps needed depends only on \(n/a\). This handles
 power series whose first constant-rank portion reaches
 a fixed proportion of the exponent depth, without
 requiring a uniform pro-2 lift.
+
+### Congruence descent in finite rings with additive torsion
+
+The congruence-kernel theorem extends to finite unital
+rings \(R\) whose additive groups are 2-groups, without
+assuming that the additive cyclic factors have equal
+exponents. More precisely, if a subgroup of \(R^\times\)
+is covered by \(r\) shifted quartics, and \(L\) is a
+subgroup of \(1+4R\) normalized by the shifts, then
+\(L\) has bounded derived length in terms of \(r\).
+
+Write \(R[2^v]\) for the two-sided ideal of elements
+killed additively by \(2^v\). In a ring of additive
+exponent \(2^n\), quotienting by this ideal lowers
+the exponent depth by \(v\), and successive such
+quotients add the losses. The proof first kills all
+third derived words in a quotient obtained by
+losing at most \(n-c(r)n\) bits, for \(n\) sufficiently
+large in terms of \(r\).
+
+The formal log and exponential are valid on \(1+4R\)
+and \(4R\). For instance, writing a displacement as
+\(4Y\) makes the coefficient \(4^k/k\) in its log
+integral with valuation at least two. Changing \(Y\)
+by a vector killed by four does not affect the result.
+The exponential works the same way, using \(4^k/k!\).
+The usual identities specialize from the integral
+series in the chosen scaled variables. Throughout,
+a rational coefficient of valuation \(-v\) applied to
+an expression already known to be zero only implies
+that the resulting integral term is killed by \(2^v\).
+This is the loss tracked by the ideals \(R[2^v]\).
+
+First do the density interpolation on cyclic powers.
+For a fixed \(X\in L\), one shift \(s\) succeeds for
+at least \(1/r\) of the integers \(0\le t<2^n\).
+The word \((X^t s)^4\) is the value of an integral
+linear map on \(M^t\) with \(M=X^{\otimes4}\)
+in the tensor ring over the scalar ring. This tensor
+ring also has depth at most \(n\), and \(M\in1+4R^{\otimes4}\).
+Choose the dense residue class and the interpolation nodes
+of the matrix proof, with its constants \(C,a=2C,D\).
+The degree-\(D\) truncation in the binomial polynomial
+agrees with the original function at integer arguments
+because the tail, in \(2^{(a+2)(D+1)}R\), is zero.
+Clear the Lagrange denominators at the chosen nodes:
+\(2^{CD}\) kills the error on the whole residue class.
+This follows from the interpolation identity on the
+formal polynomial coefficients, whose scalar denominators
+are cleared by that power. Quotient by \(R[2^{CD}]\);
+the whole residue class now passes exactly and the
+remaining exponent depth \(N=n-CD\) is at least \(n/2\).
+
+To extrapolate to all powers, use the \(2^a\)-th root
+series in \(Z=M^{2^a}-1\), just as for integral matrices.
+For any exponent \(t\), one can equally use
+\(Z=(M^t)^{2^a}-1\). Finite differences annihilate
+every positive-degree term before its scalar binomial
+coefficient is applied. The actual integral term at
+degree \(k\) is therefore killed by \(2^{(a+1)k}\).
+It is also in \(2^kR\), hence killed by \(2^{N-k}\).
+These assertions hold after the integral linear map
+and after multiplying by the fixed residue representative.
+The maximum of \(\min((a+1)k,N-k)\) is at most
+\(N(a+1)/(a+2)\). Quotienting by the corresponding
+annihilator ideal makes all powers pass, leaving
+precision at least \(N/(a+2)\) up to rounding.
+The losses are uniform in \(X\) and its selected shift,
+so use the same two ideals for all of them.
+
+With the remaining exponent depth denoted by \(p\),
+put \(j=\lfloor p/2\rfloor\). Substituting \(X^{2^j}\)
+in the exact projected norm equation gives
+\(2^jN_s(\log X)=0\) by the first-order expansion.
+The remainder vanishes because its depth is at least
+\(2j+3\). Quotient by the annihilator of \(2^j\).
+There each logarithm has one norm that vanishes.
+To extend to any additive sum of logs, use the same
+rescaling once more: a product of the corresponding
+\(2^{j'}\)-th powers has log equal to \(2^{j'}\) times
+the sum, with vanishing remainder, for \(j'\) half
+the current exponent depth rounded down. Kill the
+resulting \(2^{j'}\)-torsion. One norm now vanishes on
+at least \(1/r\) of the additive log span. Its kernel
+has index at most \(r\), so its image is killed by
+\(2^{\lfloor\log_2r\rfloor}\). Quotienting by this
+annihilator makes the selected norm zero throughout
+the log span.
+
+Let the current exponent depth be \(N\). To extend
+to Lie brackets, take the log of a bracket word
+curve \(W(t)\) as in the matrix proof. Its degree-\(m\)
+coefficient is in \(2^{m+1}R\); the proof by expanding
+the exponentials and logarithm works in the scaled
+variables just described. After substituting \(t=4u\)
+and truncating at \(D=\lfloor N/3\rfloor\), all the
+node values of the norm at \(u=0,\ldots,D\) vanish.
+Clearing denominators proves that the coefficient of
+the original norm at degree \(m\le D\) is killed by
+\(2^{D+2m}\). Its natural depth also kills it by
+\(2^{\max(N-m-1,0)}\), which applies to \(m>D\) as well.
+Hence every coefficient is killed by a power with
+exponent at most \(7N/9\), up to rounding. Quotient by
+that annihilator. The norm is now zero on the entire
+Lie ring generated by the logs, because each bracket
+monomial is the leading coefficient of its log curve.
+
+The same formal \(\mathbb Z/4\)-grading argument over
+the scalar extension by \(i\) gives \(4^9\) times the
+third derived Lie ring equal to zero. This argument
+does not divide by four. Kill the \(2^{18}\)-torsion.
+In the resulting ring the third derived Lie words
+are exactly zero. Finally the log of a third derived
+group word has, at degree \(m\), natural depth \(m+1\)
+and the formal Lie expression in that third derived
+Lie ring with denominator loss at most \(2(m-1)\).
+Clearing these denominators makes the coefficient
+zero, so its additive order divides both
+\(2^{2(m-1)}\) and \(2^{\max(N-m-1,0)}\), where \(N\) is the
+current exponent depth. The bound is at most \(2^{2N/3}\).
+Kill this torsion as well; the third derived group
+word is now one. All depth losses above leave a fixed
+positive proportion of the original depth for large
+enough \(n\). This proves the claimed bound in the
+annihilator quotient.
+
+Apply that result to the images of the covered group
+and of \(L\) in every ring \(R/2^jR\). For some
+\(\epsilon(r)>0\), the displacement \(g-1\) of every
+\(g\in L^{(3)}\) has, in this quotient, additive order
+at most \(2^{j-\lceil \epsilon j\rceil}\) whenever
+\(j\) exceeds a bound depending on \(r\). The bound
+holds throughout \(L^{(3)}\), since it holds on its
+word generators modulo a two-sided annihilator ideal.
+For smaller \(j\), one still has \(g-1\in4R\).
+
+Choose an additive cyclic decomposition of \(R\).
+On a component of length \(n_i\), take \(j=n_i\):
+the displacement on this component is divisible by
+\(2^{\lceil\epsilon n_i\rceil}\). Shrink \(\epsilon\)
+if needed to cover the shorter components using membership in $4R$. In a product of \(m\) such
+displacements, expand by additive components. A term
+from components of lengths \(n_1,\ldots,n_m\) carries
+at least \(2^{\epsilon\sum_i n_i}\) as a scalar
+factor. The product of the unscaled components has
+additive order at most \(2^{\min_i n_i}\), because
+each scalar annihilator can be applied on its own
+factor. Thus every such product is zero as soon as
+\(m\epsilon\ge1\). The additive span of the
+displacements \(g-1\) of \(L^{(3)}\) is a
+multiplicatively nilpotent subring of bounded index
+of nilpotence, by \((g-1)(h-1)=gh-g-h+1\).
+The group \(1+\) that subring has bounded nilpotency
+class by the usual commutator filtration by its
+powers. This supplies the remaining uniform derived
+steps and proves the finite-ring claim.
+
+For a mixed-exponent finite abelian 2-group \(A\), take
+\(R=\operatorname{End}(A)\). The subgroup \(1+4R\)
+consists exactly of automorphisms acting trivially on
+both \(A/4A\) and \(A[4]\). One direction follows
+immediately by writing the displacement as four times
+an endomorphism. For the converse, choose cyclic
+coordinates of orders \(2^{n_i}\). A matrix entry from
+coordinate \(j\) to \(i\) of a displacement is already
+divisible by \(2^{\max(n_i-n_j,0)}\) to define a
+homomorphism. Trivial action on \(A/4A\) imposes depth
+at least two; killing \(A[4]\) imposes depth at least
+\(n_i-n_j+2\) if \(n_j\ge2\), and makes the entry zero
+if \(n_j<2\). Together these are exactly the conditions
+for the entry to be four times an endomorphism entry.
+Thus the joint kernel of the two exponent-four actions
+has uniformly bounded derived length under a shifted
+quartic cover, independently of the exponents and
+ranks of \(A\).
