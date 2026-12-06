@@ -1609,7 +1609,7 @@ the witness incidences force low enough multiplicity,
 or whether one can include frequently used companions
 in the sample at low cost.
 
-### A common sample determines a line through every rich outside point
+### A common sample determines every rich outside point
 
 Call an outside point rich if it occurs on at least
 ηt clean four-point lines, for fixed η>0. Distinct clean
@@ -1628,26 +1628,43 @@ certificates for P, which is Ω(b) when b²≤Ct.
 Now sample core labels independently at rate
 p=(K log b/b)^(1/8), with K sufficiently large in terms
 of C and η. Each certificate has probability p^8 of
-being sampled in full. For each rich P, the disjoint
-certificates make the probability of missing them all
-at most exp(−Ω(b)p^8). There are O(b²) outside points,
+being sampled in full. Split each matching into two
+halves. The probability of missing either half is at
+most 2 exp(−Ω(b)p^8). There are O(b²) outside points,
 so a union bound and the sample size estimate give
 one sample of size O(b^(7/8)(log b)^(1/8)) that
-determines a clean line through every rich point.
-Here the incidence pattern specifies which certificate
-to use, and its coordinates determine the line.
+determines two distinct clean lines through every
+rich point. Their intersection recovers the point.
+The incidence pattern specifies the certificates, and
+the sampled coordinates suffice for the constructions.
 
 In a family of at least δt² clean lines, taking
 η<δ/2 leaves at least δt²/2 lines all of whose points
 are rich. Indeed the total incidence count at points
-of smaller degree is at most ηt². For a retained point
-with support AB,DE, the sampled line and the coordinates
-of the three companions B,D,E suffice to recover AB,
-by intersecting the sampled line with DE first. Thus
-the only additional sampling task for a core target is
-to find two usable local companion triples on distinct
-secants through that target. The eight remote labels
-can all be handled by the same sublinear sample.
+of smaller degree is at most ηt². Since each core label
+and each selected secant through it can account for only
+O(t) such occurrences, there are Ω(b) core labels that
+use Ω(b) distinct witness secants through rich points.
+This follows by discarding labels with fewer than κb
+distinct secants for a sufficiently small fixed κ, then
+using the O(bt) bound on occurrences per label.
+
+For each such target A choose one companion B on every
+one of its rich witness secants AB. The companions are
+distinct. Split them into two sets of size Ω(b).
+The same sample hits both sets for all targets with
+failure probability at most 2b exp(−Ω(b)p).
+The sampled point B and the already recovered rich
+outside point determine AB. Intersect the two secants
+to recover A. No independence between this event and
+the sampling of the remote certificates is needed,
+since a union bound suffices.
+
+Thus a single sublinear subset of the core rationally
+determines all rich outside points and a positive
+fraction of the core labels in any dense clean family.
+The coordinates of the other core labels remain
+unconstrained by this argument.
 
 ### A matching of witnessing secants retains a constant fraction
 
