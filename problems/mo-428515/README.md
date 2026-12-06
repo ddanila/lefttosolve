@@ -2625,3 +2625,56 @@ on the chosen coset. The sum of test densities there
 is at most s/3 + floor((5-s)/3), which is less
 than two for every s from one to five. The abelian
 normal subgroup criterion now yields the identity.
+
+## Separating the constant class-two tests on the abelianization
+
+Keep Q, N and T as above and suppose N has exponent
+dividing three. A cubic with a constant true class-two
+projection has L(z) = z^6 = 1 on N. Its value in Q
+therefore depends only on the class of x in A = Q/N
+and lies in T. If that equation is the only one that
+can hold on a coset of N, the cover forces it to hold
+on the entire inverse image of that coset in G. The
+substitution h x³, where h lifts a representative,
+already gives a global identity. No finiteness of A
+is required.
+
+In particular, suppose exactly two equations have
+constant true class-two projections and there are at
+most two other nonempty class-two projections. Let U
+be the complement in A of those other projected
+fibers. If there is no global positive identity,
+both constant tests must hold at every point in U.
+This forces a useful polynomial constraint when the
+two normalized words have the same product d of their
+conjugating coefficients. In fact, collecting in class
+three gives the exact formula
+
+    P_(a,c)(x) = x³ [x,ac] [[x,a],x] [[x,a],c]^(-1).
+
+Here x x^a x^c = x³ [x,a]^x [x,c],
+and [x,ac] = [x,c][x,a]^c. The factors in N
+commute, and the correcting triple commutators are
+central. For two words with ac = a′c′, the shared
+factor x³[x,d] cancels in their ratio. The remaining
+ratio, with the fixed targets divided out, is a
+T-valued polynomial of degree at most two on A by
+trilinearity of the triple commutator. Its quadratic
+term in additive notation is [[x,a-a′],x], with
+the entries interpreted in A. Thus it must vanish
+on U if the cover gives no global identity.
+
+For example, with just one other nonempty projected
+fiber, write that fiber as an affine subspace B of
+A. If B has codimension at least two, a degree-two
+polynomial vanishing off B vanishes everywhere. For
+each point of B, take a two-dimensional affine plane
+through it transverse to B and sum the polynomial
+over the nine points of the plane. The sum is zero
+in T, since every monomial of total degree at most
+two has sum zero over F3². All eight other points
+are outside B. The argument also works if B is
+empty, in which case every point was already tested.
+Hence in this case any discrepancy of the two
+target-adjusted cubic maps, even at a point of B,
+forces a global positive identity.
