@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the ideal of operator commutators with J^2 has a bounded power killed by a fixed power of two. This would give bounded nilpotent action of P′ on a fixed power of the abelian section when conjugation displacements are divisible by four in its endomorphism ring.
+- Offline action: For MO 428515, test whether the full quartic norm controls alternating products of odd operator components and noncommuting even coefficients. Central odd components already give 2^9 I^5 = 0 in the action ring. Look for an identity that moves an even coefficient past an odd component at bounded cost.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
