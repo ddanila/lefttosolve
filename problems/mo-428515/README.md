@@ -14250,6 +14250,65 @@ $a=1$ gives $d=2$. Above three quarters the
 factor is bounded in terms of the margin, and
 above seven eighths the factor is four.
 
+### Elementary abelian actions have a uniform norm bound at three quarters
+
+Suppose $A=H/K$ is homocyclic of exponent $2^e$.
+Let the action image of $P$ on $A$ be elementary
+abelian, with displacements in $2\operatorname{End}(A)$.
+Let $J$ have order dividing four and normalize
+this image. If the quartic passing fraction is
+above $3/4$, every shifted action norm has image
+of exponent at most four.
+
+For $e\ge4$ reduce the action to
+$B=A/2^{e-2}A$. For each action $T$, the matrix
+$E_T=(I-T)/2$ is well defined modulo $2^{e-2}$.
+The relations $T^2=I$ and $TS=ST$ on $A$ give
+$E_T^2=E_T$ and $E_TE_S=E_SE_T$ on $B$.
+Simultaneously split by these commuting
+idempotents. Every nonzero summand is free over
+$\mathbb Z/2^{e-2}\mathbb Z$. On each summand the
+operators $T=I-2E_T$ act by signs, yielding a
+character of the action image. The characters
+distinguish the simultaneous eigenspaces, and
+$J$ permutes them by conjugation. Its orbits have
+length one, two or four.
+
+On a four-orbit, the norm $N(TJ)$ cannot vanish:
+its four summands send a vector into four
+distinct character spaces, with one summand
+equal to the original vector. On a two-orbit,
+the norm vanishes only when $(TJ)^2=-I$
+on both spaces, by considering the two
+components of $(I+TJ)(I+(TJ)^2)$. The square
+is $J^2$ multiplied by the product of the
+two distinct characters of $T$, a nontrivial
+sign. At most half of the actions can satisfy
+the condition, since the nonzero spaces have
+exponent at least four. On a one-orbit, the
+norm depends only on the sign of that character.
+If it fails for a realized sign, it fails on
+at least half the action image.
+
+In all these failure cases the reduced norm is
+nonzero on at least half of $Pj$. In each right
+coset of $H$ with nonzero reduced norm, the
+quartic passing fraction is at most one half.
+This would give density at most $3/4$. Thus
+every norm is zero on $B$ and its image on $A$
+lies in $2^{e-2}A$. For $e=3$, all norms are
+the same modulo two because the $P$-actions
+are the identity there. At least one right
+coset has a passing majority and hence zero
+norm, giving the desired image bound in this
+case too. For $e\le2$ it holds by exponent.
+
+In the split model where $P=A\rtimes G$, $j$
+preserves the complement $G$, and the shifted
+coset of the complement satisfies the quartic
+law, this gives the sixteenth-power law:
+the fourth power is $N(TJ)a$ on the $A$-coordinate.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
