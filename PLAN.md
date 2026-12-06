@@ -368,5 +368,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the action on the unipotent logarithm space of the self-centralizing abelian subgroup is locally soluble. A derived-length bound there gives a bound for the full group with three additional steps. The norm holds on the logarithm space and the ambient conjugation representation is strongly congruent.
+- Offline action: For MO 428515, test whether the order-filtration replacement for intrinsic congruence suffices for the unique-roots and abelian-centralizer arguments. It now gives the exact power-displacement orders and bounded-order kernels on all the finite logarithm modules, despite explicit failure of intrinsic divisibility.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

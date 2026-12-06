@@ -7585,3 +7585,84 @@ rationalization of ∏Λ_n. This keeps the finite coordinate
 norm but still only gives strong congruence in the
 ambient endomorphism modules, since the division
 operators need not preserve Λ_n.
+
+### Strong congruence need not descend to the finite logarithm modules
+
+Let Λ be an invariant subgroup of a finite abelian
+2-group E, and let T−1 be divisible by four in End(E).
+Then (T−1) restricted to Λ is divisible by four in
+End(Λ) if its image lands in 4Λ. To see the sufficiency,
+split Λ into cyclic summands. For a generator of order
+2^a, the image can be written as four times a vector
+of order at most 2^a: its components have fourth roots
+because the image lies in 4Λ, and its own order is at
+most 2^max(a−2,0) because of ambient divisibility.
+For a=0,1 one takes the zero root, since the image
+vanishes. Taking these roots on the generators defines
+the required endomorphism. The missing condition is thus
+image containment in the intrinsic fourth multiples.
+
+The containment can fail even on a finite logarithm
+module of the self-centralizer construction. Let
+R=(ℤ/2^nℤ)[i] with n≥7 and let A=R³. On the first two
+coordinates take the translation lattice
+V=4R e₁ ⊕ 16R e₂, implemented as shears from the
+third coordinate. Let L consist of 1+aE_(2,1) with
+a ∈ 4R. It preserves V and generates with the
+translations a strong congruence 2-group H.
+In the ordered basis e₂,e₁,e₃ its matrices are upper
+triangular with all diagonal entries one. Set
+J=diag(i,−i,−1) in the original basis. It normalizes
+the translations and L, and TJ has the three diagonal
+entries i,−i,−1 in some order for any T in H.
+Cayley–Hamilton over the commutative ring R gives
+1+TJ+(TJ)²+(TJ)³=0, so conjugation by J is a full
+splitting action. It has exact order four on the
+translation shears.
+
+The centralizer of the translations is the translations
+together with those L whose a is killed by four.
+This is itself a normal abelian subgroup of the
+extension by J and is maximal among abelian subgroups
+containing the translations. The extra L elements
+have order at most four, so disappear in their
+logarithms restricted to 4A. The resulting finite
+logarithm module Λ identifies with the translation
+lattice 4R e₁ ⊕ 16R e₂ over the shortened coefficient
+ring ℤ/2^(n−2)ℤ[i]. Conjugation by 1+4E_(2,1)
+has displacement taking 4e₁ to 16e₂. This is
+primitive in the second summand of Λ and does not
+belong to 4Λ. Thus the finite-logarithm construction
+cannot be iterated simply by assuming the same strong
+congruence on its intrinsic additive module.
+
+### The order filtration still controls powers and bounded-order kernels
+
+On a finite abelian 2-group Λ, suppose each displacement
+F=T−1 lowers the order of every input by at least two
+powers of two, down to order one. Restrictions of strong
+ambient congruence operators satisfy this condition,
+whether or not their images lie in 4Λ.
+
+For an input x for which F(x) has order 2^b with b≥2,
+the two terms in (T²−1)x=2F(x)+F²(x) have orders
+2^(b−1) and at most 2^(b−2), respectively. Their sum
+therefore has order exactly 2^(b−1). If b≤1 both
+terms vanish. This proves pointwise that (T²−1)x and
+2(T−1)x have the same order. The new displacement
+still lowers orders by at least two powers, so the
+same proof iterates to all 2-powers of T.
+
+In particular the operators of order at most 2^i are
+exactly the kernel of restriction to 2^iΛ. Their
+displacements have images of exponent dividing 2^i,
+and products of at least ⌈i/2⌉+1 of these displacements
+are zero, since every further outer factor lowers
+the order by two powers. Their subgroup is therefore
+nilpotent of class at most ⌈i/2⌉, just as under intrinsic
+strong congruence. The bounded-order product reduction
+and its faithful characteristic-zero representation
+apply unchanged to these finite logarithm modules.
+This avoids assuming intrinsic congruence in those two
+steps, though the unique-roots and abelian-centralizer
+arguments still used ambient endomorphism divisibility.
