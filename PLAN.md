@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the central-pair construction extends to all reflections in larger dihedral 2-group actions. Determine whether the normalization of the earlier list can be maintained when adjoining entire cosets of reflections.
+- Offline action: For MO 428515, test whether the generalized-dihedral block recursion extends to finite 2-actions with an abelian normal subgroup and a non-inversion involution, or to a second index-two extension.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

@@ -1404,3 +1404,47 @@ r^j s by the inverse of r^(j-k) for each k = 0,1,2,3 in
 turn. By the normal-cyclic construction, rotations can
 then be appended, so every marked list in this dihedral
 action admits a simultaneous positive cancellation word.
+
+## Joining every inverter in finite generalized dihedral 2-actions
+
+Let A be any finite abelian 2-group and consider the marked
+action of A ⋊ <s>, where s has order two and acts on A by
+inversion. There is one positive word that kills every input
+inverted by a reflection a s. This holds even when distinct
+marked automorphisms act identically on the underlying group.
+We construct a word with degree 2^|A| by induction.
+
+For trivial A take the two labels 1,s. Otherwise choose a
+subgroup B of index two in A and a representative a of the
+other coset. By induction take a word P in labels from
+B ⋊ <s> that kills every B-reflection. Use the same smaller
+word as a list of blocks. For a rotation label b in that list,
+insert the block P(b(z)), explicitly right multiplying each
+label of P by b. For a reflection label b s in the smaller
+list, insert the reverse of the block P(b a s(z)). Both
+substitutions are positive products of labelled orbit values.
+
+If z is inverted by a reflection in B s, each block is
+trivial. Indeed b and b a s both normalize the set B s by
+conjugation: elements of A translate reflection indices by
+doubles, and conjugation by s negates the index. The reverse
+of a block is also trivial, by working on z^(-1), which
+has the same inverter.
+
+If z is inverted by h = b_0 a s, where b_0 belongs to B,
+put Y_b = P(b(z)). The rotation blocks are Y_b. Since
+a s = (-b_0) h in additive notation for A, the block for
+label b s evaluates to Y_(b-b_0)^(-1). These substitutions
+satisfy exactly the inverse-pair relations for the
+b_0 s reflection of the smaller generalized dihedral
+action. The inductive word cancels with these relations,
+so the entire substituted word is trivial. The length
+squares at each index-two step, giving the stated degree.
+
+Every rotation generates a normal cyclic subgroup in the
+marked generalized dihedral action. Append the rotations
+by the normal-cyclic inverter construction. Thus any
+quadratic cover whose inverters generate a finite generalized
+dihedral 2-action yields a global positive identity. The
+recursion was also checked by exact free reductions for
+cyclic A of orders 1, 2, 4, 8, and 16.
