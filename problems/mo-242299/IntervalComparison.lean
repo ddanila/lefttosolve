@@ -393,6 +393,28 @@ theorem prime_square {G : Type} [Group G] [Finite G] (H : Subgroup G) {p : ℕ}
     exact hu.trans (plane_subgroup_lower p)
 
 
+/-- A surjection whose kernel lies below the bottom preserves every weighted
+relative-index sum on the overgroup interval. -/
+theorem weighted_relIndex_sum_map_of_ker_le {G Q : Type*} [Group G] [Group Q]
+    (H : Subgroup G) (f : G →* Q) (hf : Function.Surjective f) (hk : f.ker ≤ H)
+    [Fintype {K : Subgroup G // H ≤ K}] [Fintype {J : Subgroup Q // H.map f ≤ J}]
+    (w : ℕ → ℕ) :
+    (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) =
+      ∑ J : {J : Subgroup Q // H.map f ≤ J}, w ((H.map f).relIndex J.val) := by
+  let e : {K : Subgroup G // H ≤ K} ≃ {J : Subgroup Q // H.map f ≤ J} :=
+    { toFun := fun K => ⟨K.val.map f, Subgroup.map_mono K.property⟩
+      invFun := fun J => ⟨J.val.comap f, Subgroup.map_le_iff_le_comap.mp J.property⟩
+      left_inv := fun K => Subtype.ext (by
+        change (K.val.map f).comap f = K.val
+        rw [Subgroup.comap_map_eq, sup_eq_left.mpr (hk.trans K.property)])
+      right_inv := fun J => Subtype.ext (Subgroup.map_comap_eq_self_of_surjective hf J.val) }
+  have hrank (K : {K : Subgroup G // H ≤ K}) :
+      (H.map f).relIndex (e K).val = H.relIndex K.val := by
+    change (H.map f).relIndex (K.val.map f) = _
+    rw [Subgroup.relIndex_map_map, sup_eq_left.mpr hk, sup_eq_left.mpr (hk.trans K.property)]
+  simpa only [Function.comp_apply, hrank] using
+    (Equiv.sum_comp e fun J => w ((H.map f).relIndex J.val))
+
 private theorem relIndex_sup_normal {G : Type*} [Group G] (K N : Subgroup G) [N.Normal] :
     K.relIndex (K ⊔ N) = K.relIndex N := by
   rw [← Subgroup.relIndex_subgroupOf (H := K) (show N ≤ K ⊔ N from le_sup_right)]

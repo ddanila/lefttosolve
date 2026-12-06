@@ -237,20 +237,8 @@ theorem lift_all_marked_quotient_of_le {G : Type} [Group G] (H N : Subgroup G) [
   obtain ⟨Q, _, _, hsize, hret, hcount⟩ := comparison w hw hBmark
   have hindex : B.index = H.index :=
     H.index_map_eq (QuotientGroup.mk'_surjective N) (hfk.symm ▸ hNH)
-  let e : {K : Subgroup G // H ≤ K} ≃ {J : Subgroup (G ⧸ N) // B ≤ J} :=
-    { toFun := fun K => ⟨K.val.map f, Subgroup.map_mono K.property⟩
-      invFun := fun J => ⟨J.val.comap f, Subgroup.map_le_iff_le_comap.mp J.property⟩
-      left_inv := fun K => Subtype.ext (by
-        change (K.val.map f).comap f = K.val
-        rw [Subgroup.comap_map_eq, hfk, sup_eq_left.mpr (hNH.trans K.property)])
-      right_inv := fun J => Subtype.ext
-        (Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective N) J.val) }
-  have hrank (K : {K : Subgroup G // H ≤ K}) : B.relIndex (e K).val = H.relIndex K.val := by
-    change (H.map f).relIndex (K.val.map f) = _
-    rw [Subgroup.relIndex_map_map, hfk, sup_eq_left.mpr hNH, sup_eq_left.mpr (hNH.trans K.property)]
-  have heq : (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) =
-      ∑ J : {J : Subgroup (G ⧸ N) // B ≤ J}, w (B.relIndex J.val) := by
-    simpa only [Function.comp_apply, hrank] using (Equiv.sum_comp e fun J => w (B.relIndex J.val))
+  have heq := weighted_relIndex_sum_map_of_ker_le H f (QuotientGroup.mk'_surjective N)
+    (hfk.symm ▸ hNH) w
   refine ⟨Q, inferInstance, inferInstance, hsize.trans hindex, ?_, heq.trans_le hcount⟩
   intro r hr χ hχ hχH
   obtain ⟨ψ, hψ, hψH⟩ := hdesc r χ hχ hχH

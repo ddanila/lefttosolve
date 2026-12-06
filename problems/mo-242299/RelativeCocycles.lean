@@ -942,13 +942,6 @@ def linearizeZModAction {G : Type*} [Group G] (p : ℕ)
     change (φ (g * h)) (Multiplicative.ofAdd x) = (φ g) ((φ h) (Multiplicative.ofAdd x))
     rw [map_mul, MulAut.mul_apply]
 
-theorem linearizeZModAction_apply_eq_one {G : Type*} [Group G] (p : ℕ)
-    (φ : G →* MulAut (Multiplicative (ZMod p))) {g : G} (hg : φ g = 1) :
-    linearizeZModAction p φ g = 1 := by
-  change linearizeZModAutomorphism p (φ g) = 1
-  rw [hg]
-  rfl
-
 private theorem linearActionMulAut_linearizeZModAction {G : Type*} [Group G] (p : ℕ) [Fact p.Prime]
     (φ : G →* MulAut (Multiplicative (ZMod p))) :
     linearActionMulAut (linearizeZModAction p φ) = φ := by
@@ -1464,6 +1457,17 @@ noncomputable def primeCyclicQuotientExtension {E : Type*} [Group E]
           ← MonoidHom.range_eq_map, Subgroup.range_subtype, QuotientGroup.ker_mk']
       rightHom_surjective := QuotientGroup.mk'_surjective N }
 
+/-- A prime-order subgroup outside the bottom intersects it trivially. -/
+theorem disjoint_avoided_prime_kernel {E : Type*} [Group E] [Finite E]
+    (B N : Subgroup E) {p : ℕ} (hp : p.Prime) (hN : Nat.card N = p)
+    (havoid : ¬ N ≤ B) : Disjoint B N := by
+  have h := Subgroup.card_dvd_of_le (show B ⊓ N ≤ N from inf_le_right)
+  rw [hN] at h
+  obtain ho | he := (Nat.dvd_prime hp).mp h
+  · exact disjoint_iff.mpr (Subgroup.card_eq_one.mp ho)
+  · have hEq : B ⊓ N = N := Subgroup.eq_of_le_of_card_ge inf_le_right (hN.trans he.symm).le
+    exact False.elim (havoid (hEq.symm.le.trans inf_le_left))
+
 /-- With squarefree total index, an avoided normal prime-order layer is
 disjoint from the bottom and coprime to the quotient index. -/
 theorem squarefree_primeCyclicQuotient {E : Type*} [Group E] [Finite E]
@@ -1471,13 +1475,7 @@ theorem squarefree_primeCyclicQuotient {E : Type*} [Group E] [Finite E]
     (hs : Squarefree B.index) (havoid : ¬ N ≤ B) :
     Disjoint B N ∧ Squarefree (B.map (QuotientGroup.mk' N)).index ∧
       ¬ p ∣ (B.map (QuotientGroup.mk' N)).index := by
-  have hd : Disjoint B N := by
-    have h := Subgroup.card_dvd_of_le (show B ⊓ N ≤ N from inf_le_right)
-    rw [hN] at h
-    obtain ho | he := (Nat.dvd_prime hp).mp h
-    · exact disjoint_iff.mpr (Subgroup.card_eq_one.mp ho)
-    · have hEq : B ⊓ N = N := Subgroup.eq_of_le_of_card_ge inf_le_right (hN.trans he.symm).le
-      exact False.elim (havoid (hEq.symm.le.trans inf_le_left))
+  have hd := disjoint_avoided_prime_kernel B N hp hN havoid
   let S := primeCyclicQuotientExtension N hp hN
   let : Fact p.Prime := ⟨hp⟩
   have hker : S.rightHom.ker = N := QuotientGroup.ker_mk' N

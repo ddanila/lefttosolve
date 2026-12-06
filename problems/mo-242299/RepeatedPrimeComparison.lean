@@ -347,7 +347,7 @@ theorem lift_repeated_prime_layer_prime_complement {E G V : Type*}
     · let ρ := linearizeZModAction p (quotientConjAction S)
       have hunit := prime_scalar_image_dvd_units ρ
       have hqdiv := prime_scalar_image_dvd_prime_complement (B.map S.rightHom) ρ
-        (fun b hbmem => linearizeZModAction_apply_eq_one p _ (hb b hbmem)) hi
+        (fun b hbmem => (linearized_quotientConjAction_eq_one S b).mpr (hb b hbmem)) hi
       rw [hχ]
       split_ifs with h
       · exact hqdiv
@@ -375,5 +375,109 @@ theorem prime_index_scalar_model_base {G V : Type*} [Group G]
       Nat.card_congr (Multiplicative.toAdd (α := ZMod q)), Nat.card_unique, one_mul,
       Nat.card_eq_fintype_card, ZMod.card]
   exact ⟨inferInstance, hcard, fun w => prime_index_weighted_comparison H (by rw [hi]; exact Fact.out) hcard w⟩
+
+/-- A quotient tower ending at index `q`. A kernel either lies in the
+current bottom or has order `p`. -/
+def HasRepeatedPrimeTower (p q : ℕ) {G : Type*} [Group G] :
+    ℕ → Subgroup G → Prop
+  | 0, H => H.index = q
+  | n + 1, H => ∃ (N : Subgroup G) (_ : N.Normal),
+      (N ≤ H ∨ Nat.card N = p) ∧
+        HasRepeatedPrimeTower p q n (H.map (QuotientGroup.mk' N))
+
+open Classical in
+/-- The same maximal character yields one group comparison for all weights
+along a tower whose avoided layers have order `p`. -/
+theorem repeated_prime_tower_scalar_comparison {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+    (hpq : p ≠ q) (χ : Multiplicative (ZMod q) →* (ZMod p)ˣ)
+    (hχ : Nat.card χ.range = if q ∣ p - 1 then q else 1)
+    {G : Type*} [Group G] [Finite G] (H : Subgroup G)
+    [Fintype {K : Subgroup G // H ≤ K}] (n : ℕ) (ht : HasRepeatedPrimeTower p q n H) :
+    (∃ a : ℕ, H.index = p ^ a * q) ∧
+    ∃ (V : Type) (_ : AddCommGroup V) (_ : Finite V) (_ : Module (ZMod p) V),
+      let D := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] Multiplicative (ZMod q)
+      ∃ _ : Fintype (Subgroup D), Nat.card D = H.index ∧
+        ∀ w : ℕ → ℕ, (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) ≤
+          ∑ J : Subgroup D, w (Nat.card J) := by
+  classical
+  induction n generalizing G with
+  | zero =>
+    have hq : H.index = q := ht
+    obtain ⟨i, hsize, hall⟩ := prime_index_scalar_model_base (V := PUnit) H hq χ
+    exact ⟨⟨0, by simpa using hq⟩, PUnit, inferInstance, inferInstance, inferInstance,
+      i, hsize, fun w => (hall w).le⟩
+  | succ n ih =>
+    obtain ⟨N, hnormal, hN, ht'⟩ := ht
+    let : N.Normal := hnormal
+    let f := QuotientGroup.mk' N
+    let B := H.map f
+    let iB : Fintype {J : Subgroup (G ⧸ N) // B ≤ J} := Fintype.ofFinite _
+    obtain ⟨⟨a, ha⟩, V, hV, hfin, hmod, i, hsize, hall⟩ := ih B ht'
+    by_cases hNH : N ≤ H
+    · have hker : f.ker ≤ H := (QuotientGroup.ker_mk' N).symm ▸ hNH
+      have hi := H.index_map_eq (QuotientGroup.mk'_surjective N) hker
+      exact ⟨⟨a, hi.symm.trans ha⟩, V, hV, hfin, hmod, i, hsize.trans hi,
+        fun w => (weighted_relIndex_sum_map_of_ker_le H f (QuotientGroup.mk'_surjective N)
+          hker w).trans_le (hall w)⟩
+    · have hp : p.Prime := Fact.out
+      have hcard := hN.resolve_left hNH
+      let S := primeCyclicQuotientExtension N hp hcard
+      let : Fintype {J : Subgroup (G ⧸ N) // H.map S.rightHom ≤ J} := iB
+      have hd : Disjoint H S.rightHom.ker := (QuotientGroup.ker_mk' N).symm ▸
+        disjoint_avoided_prime_kernel H N hp hcard hNH
+      have hi := extension_disjoint_bottom_index S H hd
+      change H.index = B.index * Nat.card (ZMod p) at hi
+      rw [ha, Nat.card_eq_fintype_card, ZMod.card] at hi
+      have hi' : H.index = p ^ (a + 1) * q := by
+        simpa [pow_succ, mul_assoc, mul_comm, mul_left_comm] using hi
+      let Δ := Multiplicative (ZMod p × V) ⋊[linearActionMulAut (scalarActionOfUnits χ)] Multiplicative (ZMod q)
+      let : Finite Δ := Finite.of_equiv _ SemidirectProduct.equivProd.symm
+      let iΔ : Fintype (Subgroup Δ) := Fintype.ofFinite _
+      have hLift (w : ℕ → ℕ) := lift_repeated_prime_layer_prime_complement
+        (V := V) S H hd ha hpq χ hχ w hsize
+        (hall (scalarPrimePartRankWeight p (Nat.card χ.range) w))
+      have hsizeΔ : Nat.card Δ = H.index := by
+        obtain ⟨_, hsizeΔ, _⟩ := hLift (fun _ => 0)
+        exact hsizeΔ
+      refine ⟨⟨a + 1, hi'⟩, ZMod p × V, inferInstance, inferInstance, inferInstance, iΔ, hsizeΔ, ?_⟩
+      intro w
+      obtain ⟨j, _, hj⟩ := hLift w
+      have hu : @Finset.univ (Subgroup Δ) j = @Finset.univ (Subgroup Δ) iΔ := by
+        ext K
+        simp
+      rwa [hu] at hj
+
+/-- For a repeated-prime tower, a single scalar semidirect product compares
+the sizes of all relative ranks, as well as the entire interval. -/
+theorem repeated_prime_tower_comparison {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+    (hpq : p ≠ q) {G : Type*} [Group G] [Finite G] (H : Subgroup G)
+    (n : ℕ) (ht : HasRepeatedPrimeTower p q n H) :
+    ∃ (Q : Type) (_ : Group Q), Nat.card Q = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup Q) ∧
+      ∀ m : ℕ, Nat.card (RelativeRank H m) ≤ Nat.card {J : Subgroup Q // Nat.card J = m} := by
+  classical
+  let : Fintype {K : Subgroup G // H ≤ K} := Fintype.ofFinite _
+  obtain ⟨χ, hχ⟩ := exists_prime_complement_character (p := p) (q := q)
+  obtain ⟨_, V, hV, hfin, hmod, i, hsize, hall⟩ :=
+    repeated_prime_tower_scalar_comparison hpq χ hχ H n ht
+  let Q := Multiplicative V ⋊[linearActionMulAut (scalarActionOfUnits χ)] Multiplicative (ZMod q)
+  refine ⟨Q, inferInstance, hsize, ?_, ?_⟩
+  · simpa only [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ, Nat.card_eq_fintype_card,
+      Nat.cast_id] using hall (fun _ => 1)
+  · intro m
+    let P (K : {K : Subgroup G // H ≤ K}) := H.relIndex K.val = m
+    let R (J : Subgroup Q) := Nat.card J = m
+    let : Fintype {K // P K} := Fintype.ofFinite _
+    let : Fintype {J : Subgroup Q // R J} := Fintype.ofFinite _
+    let e : RelativeRank H m ≃ {K // P K} :=
+      { toFun := fun K => ⟨⟨K.val, K.property.1⟩, K.property.2⟩
+        invFun := fun K => ⟨K.val.val, K.val.property, K.property⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl }
+    have h := hall (fun r => if r = m then 1 else 0)
+    change (∑ K, if P K then 1 else 0) ≤ ∑ J, if R J then 1 else 0 at h
+    rw [Finset.sum_boole, Finset.sum_boole, ← Fintype.card_subtype P, ← Fintype.card_subtype R,
+      ← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card] at h
+    exact (Nat.card_congr e).le.trans h
 
 end LeftToSolve.MO242299
