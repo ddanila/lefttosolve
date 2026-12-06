@@ -14121,6 +14121,51 @@ $2^c$ when $B$ is trivial. This avoids multiplying
 separate lift factors for every block of
 cyclic exponents.
 
+### Powerful lower central sections give a shorter coset descent
+
+Let $P$ be a finite powerful 2-group of nilpotency
+class $\ell$. Each lower central subgroup $\gamma_i$
+is powerfully embedded, so $[\gamma_i,P]\subseteq
+\gamma_i^4$. On any abelian quotient of $\gamma_i$,
+the displacements of the $P$-action therefore lie
+in four times the quotient. [Abdollahi and Traustason, powerful lower central subgroups](https://paperzz.com/doc/6973354/on-locally-finite-p-groups-satisfying-an-engel-condition)
+
+Use the coarser series
+
+$$
+P=\gamma_1\ge\gamma_2\ge\gamma_4\ge\gamma_8\ge\cdots.
+$$
+
+Each quotient $\gamma_i/\gamma_{2i}$ is abelian,
+since $[\gamma_i,\gamma_i]\subseteq\gamma_{2i}$,
+and is invariant under the shifting action. The
+first quotient $P/P'$ has the full quartic law at
+any strict majority density, because its quartic
+norm is an additive homomorphism after translation
+by a passing representative. Thus $s^4\in\gamma_2$
+for every $s\in Pj$. Apply the image-containment
+lift to each subsequent quotient. The density is
+always that of the original coset.
+
+For example, if all the subsequent quotients in
+this series are homocyclic and the passing fraction
+is above $3/4$, then
+$s^{4^{\lceil\log_2(\ell+1)\rceil}}=1$ throughout
+the coset. This exponent is polynomial in the
+nilpotency class. At any fixed majority margin, the
+initial factor is still four and the subsequent
+factors are at most $2^{c+2}$, with $c$ as above.
+For mixed-exponent quotients the corresponding
+chain-weight factors can be used instead.
+
+There is a separate useful two-layer case: if
+$P$ is metabelian and $P'$ is homocyclic, apply the
+lift directly from $P'$ to one, using powerful
+embedding of $P'$. This gives the coset
+sixteenth-power law above $3/4$, independently of
+the nilpotency class and with no condition on the
+square of the shifting action.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
