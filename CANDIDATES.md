@@ -6517,3 +6517,70 @@ a transitive product of two distinct nonabelian
 minimal normal subgroups from a smallest
 squarefree counterexample, regardless of
 overlap in their orbit degrees.
+
+### The direct-product comparison keeps all marked primes
+
+In fact any smallest counterexample to the
+weighted squarefree comparison is minimally
+transitive on \(G/H\). If a proper subgroup
+\(T\) is transitive, then \(G=TH\) as sets,
+\(K=(K\cap T)H\) for each \(K\ge H\), and
+\([K:H]=[K\cap T:H\cap T]\).
+The intersection map is injective.
+Every globally marked character remains
+nontrivial on \(T\), since it vanishes on \(H\)
+and \(TH=G\). Hence the inductive weighted
+comparison for \(T\) already bounds the
+original interval and retains every mark.
+
+For a direct product \(G=N_1\times N_2\) of
+nontrivial factors, use the projection and
+common-quotient notation \(P_i,V_i,Q_0,D,a_i,e\)
+from the preceding argument with \(N=G\).
+Its injection and coprimality conclusions
+do not need perfectness. For each triple in
+the injection, its relative index is
+\[
+  [K:H]=[V_1:P_1]\,[V_2:P_2]\,|D|
+\]
+by dividing the two fiber-product orders.
+Thus each marked prime contributes in exactly
+one of the three coordinates.
+
+To track a globally marked \(s\), restrict its
+character to the two factors, writing \(\chi_i\)
+for the restrictions in additive notation.
+Each \(\chi_i\) vanishes on \(L_i=H\cap N_i\).
+If \(s\mid a_i\), the restriction to the other
+factor is zero since \(s\) is prime to its
+index over \(L_j\). Therefore \(\chi_i\) is
+nonzero and vanishes on \(P_i\) because
+the original character vanishes on \(H\).
+This gives a mark on \([P_i,N_i]\).
+If \(s\mid e\), at least one \(\chi_i\) is
+nonzero. Its restriction to \(P_i\) is still
+nonzero because \(s\nmid [N_i:P_i]\), and
+vanishing on \(L_i\) gives a nonzero character
+of \(Q_0=P_i/L_i\). This supplies the remaining
+marks.
+
+Bound the original sum by summing \(w\) over
+the two projection intervals and all normal
+subgroups of \(Q_0\), using the union of
+the three sets of marked primes in the
+relative indices. For the first interval,
+sum over the other two coordinates to
+obtain a nonnegative monotone weight on its
+marked set. Apply the inductive comparison
+with that weight. Then do the same for the
+second interval, now summing over the first
+comparison group and the \(Q_0\) coordinate.
+This preserves the bound even for a weight
+that does not factor across coordinates.
+Finally use the direct product of the
+two comparison groups and \(Q_0\).
+The product has order \([G:H]\), retains
+all marked characters, and its product
+subgroups alone attain the resulting bound.
+Thus a smallest weighted counterexample
+is directly indecomposable.
