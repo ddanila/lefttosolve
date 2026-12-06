@@ -2473,3 +2473,58 @@ conclusion includes independently twisted cubic words
 and requires no information about their progression
 defects. The quotient argument does not handle
 abelianization of exponent dividing three.
+
+## Unique covering equations on class-two quotient fibers
+
+Let G have an ordinary cubic cover by r equations, and
+let Q be any quotient of nilpotency class at most two
+whose abelianization has exponent dividing three. Then
+x³ is in Q′ and is central. The relation [x³,y] = [x,y]³
+shows that Q′ has exponent dividing three. The class-two
+product formula for cubes now makes x ↦ x³ a homomorphism
+from Q to Q′.
+
+For a normalized cubic, the projected left side is a
+product of x and two conjugates of x. Each conjugate is
+x times a central commutator with a fixed coefficient.
+Each such commutator is itself a homomorphism in x.
+Consequently every projected left side is a homomorphism
+P_i from Q to Q′, even when the conjugating coefficients
+are independent.
+
+Discard projected equations with empty fibers. For each
+remaining equation choose an integer k_i no greater than
+the dimension of im(P_i) over F3. Choose a linear map
+from Q′ to F3^(k_i) whose restriction to im(P_i) is
+surjective, by extending a map from that subspace.
+Apply it to both sides of the projected equation. Each
+resulting test is necessary for the original equation,
+and the tests factor through one finite quotient of Q:
+the quotient by the intersection of the kernels of the
+composed homomorphisms. The fraction of its elements
+passing test i is exactly 3^(-k_i). The tests cover the
+quotient. If the sum of those fractions is less than
+two, some element passes exactly one test. Its full
+preimage in G satisfies the corresponding original
+equation, since all other equations are eliminated and
+the original equations cover G. Substituting a coset
+representative times x raised to the factorial of the
+finite quotient's order gives a global positive identity.
+
+In particular, at most five nonempty nonconstant
+projected equations suffice if there are no constant
+true projections. One constant true projection and at
+most two nonconstant projections also suffice. Higher
+image dimensions allow stronger bounds by taking larger
+k_i, including arbitrarily large finite k_i when an
+image is infinite dimensional.
+
+For shifted cubes (xa_i)³ = b_i the normalized projected
+left sides are all x³. Indeed (xa_i)³ = x³a_i³ in Q.
+The nonempty projected fibers therefore have a common
+kernel and cover Q. As in the abelian argument, an
+index greater than r/2 forces a uniquely represented
+fiber. Thus at most five shifted cubics give a global
+positive identity whenever such a quotient Q has an
+element of order nine. This can apply even when the
+abelianization of G has exponent dividing three.

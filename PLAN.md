@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the unique-fiber argument extends from abelianization to small nilpotent quotients. The remaining small cubic covers of 3-groups have abelianization of exponent dividing three.
+- Offline action: For MO 428515, analyze the constant true projections left by the class-two cubic density argument. Restrict the cover to a coset of the common kernel and track whether the surviving equations simplify on the next lower central layer.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
