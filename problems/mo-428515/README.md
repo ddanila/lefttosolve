@@ -11805,3 +11805,45 @@ target grades 2 and 3. A coupled homogeneous model
 with nonzero source grades must therefore have
 different shifts on its two input modules to
 produce a mixed commutator of unbounded order.
+
+### Coefficient conjugates separate different homogeneous shifts
+
+Continue with a coupled outer element acting as 1+F
+and 1+G, and suppose F and G have different nonzero
+grades h and k as operators. Its four coefficient
+conjugates act on the two modules as
+
+    1+i^(jh)F,    1+i^(jk)G,    0≤j≤3.
+
+Write S_j for their actions on the pairing module.
+For any inputs u,v, equivariance gives the exact
+expansion
+
+    (S_j−1)b(u,v) =
+      i^(jh)b(Fu,v) + i^(jk)b(u,Gv)
+      + i^(j(h+k))b(Fu,Gv).
+
+The three frequencies h,k,h+k are distinct modulo
+four, since h and k are different and nonzero.
+Thus multiplying by the inverse phase for any
+one frequency and summing over j isolates four
+times that pairing, without requiring division.
+
+For nonzero source grades and target grades 2 and
+1, one of z=b(v,w), p=b(Fv,w), q=b(v,Gw) is
+coefficient-fixed as in the independent-shear
+argument. If z is fixed then 4z=0. Apply the
+frequency h+k extraction to (S_j−1)z to obtain
+16b(Fv,Gw)=0. If p is fixed, use the same expansion
+with inputs Fv,w and isolate frequency k.
+If q is fixed, use v,Gw and isolate h. Each
+case gives the same bound. The proof for target
+grades 2 and 3 exchanges the primitive grades.
+
+Together with the common-shift case, this rules out
+unbounded order for these mixed brackets when a
+single coupled outer displacement acts homogeneously
+on each input module. A general outer action may
+have displacements with several nonzero grade
+components, so the extraction here does not settle
+the general powerful-group question.
