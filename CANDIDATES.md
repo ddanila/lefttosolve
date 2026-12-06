@@ -7255,3 +7255,98 @@ covers every fiber without changing
 the weights. This clears the final
 orbit case in the small-field check
 for \(q=4,7,9,11,25\).
+
+### Cyclic order-four stabilizers in prime fields
+
+Let \(H_1=C_4\) have squarefree index
+\(n_0\) in \(T=\operatorname{PSL}_2(p)\),
+\(p\ge7\), with \(p\mid n_0\).
+The torus containing \(H_1\) has order
+\(m=(p\pm1)/2=4r\) with \(r\) odd:
+the \(2\)-part of \(|T|\) is exactly eight
+by squarefreeness at \(H_1\).
+Set \(t=(p\mp1)/2\), so \(n_0=2prt\).
+Use the fiber comparison for an active
+factor in a proper minimal normal subgroup,
+with \(D_1\) the active intersection and
+\(A=N_T(D_1)/D_1\) its normalizer kernel.
+A fiber for the top intersection has size
+at most one. For each fixed quotient
+overgroup, bound the remaining fibers as
+follows. [Subgroup and conjugacy lists](https://eprints.soton.ac.uk/508925/1/2411.02219v1.pdf#page=3)
+
+- For cyclic \(D_1\) of order \(4u\)
+  with \(u\mid r\), the normalizer
+  quotient \(A\) is dihedral of order
+  \(2r/u\). First map the candidate
+  complements to the quotient by the
+  characteristic rotation group \(C_{r/u}\)
+  of \(A\). There is at most one
+  relative complement in the quotient,
+  since the kernel is \(C_2\) and
+  the relative index is odd. Over that
+  complement the abelian averaging
+  argument bounds the fiber by \(r/u\).
+  These cyclic intersections contribute
+  at most \(\sigma(r)\) in total, where
+  \(\sigma\) sums positive divisors.
+- For each \(u\mid r\), there are \(r/u\)
+  dihedral overgroups of order \(8u\)
+  in the unique dihedral torus normalizer.
+  They are self-normalizing because
+  their rotation index in the torus
+  is odd. These also contribute at
+  most \(\sigma(r)\).
+- In the split case the two eigenlines
+  of \(H_1\) can each give Borel
+  intersections containing a Sylow
+  \(p\)-subgroup. For each \(u\mid r\)
+  there is one overgroup of order \(4pu\)
+  per such Borel, from its cyclic
+  torus quotient. Its normalizer is
+  the Borel, with cyclic quotient
+  of order \(r/u\). This contributes
+  at most another \(2\sigma(r)\).
+  The nonsplit case has no such branch.
+- There are at most \(2r\) overgroups
+  of type \(S_4\), since there are at
+  most two classes and the count per
+  class is \([N_T(C_4):N_{S_4}(C_4)]=r\)
+  when nonzero. These are self-normalizing.
+  Neither \(A_4\) nor \(A_5\) contains \(C_4\).
+
+Thus the total fiber size is at most
+\(1+2r+4\sigma(r)\) in the split case
+and \(1+2r+2\sigma(r)\) otherwise.
+For the split case take the comparison
+\[
+  (C_p\rtimes C_{2r})\times C_t
+\]
+with faithful action, as \(2r\mid p-1\).
+For each nontrivial subgroup of the
+complement there are \(p\) distinct
+translation conjugates. This supplies
+at least \(p(2\tau(r)-1)\) subgroups,
+where \(\tau\) counts divisors and
+\(r\) is odd. With \(p=8r+1\) and
+\(\sigma(r)\le r\tau(r)\), this is
+at least the split fiber bound.
+In the nonsplit case take
+\[
+  (C_p\rtimes C_t)\times C_{2r},
+\]
+again with faithful action, since
+\(t=(p-1)/2\ge3\). A nontrivial
+complement alone supplies \(p\) conjugates,
+so the product gives at least
+\(2p\tau(r)\) subgroups. With \(p=8r-1\)
+this exceeds the nonsplit bound.
+
+Both groups have order \(n_0\).
+They also bound the simple ambient interval,
+whose count is at most the fiber bound.
+In the proper minimal-normal case multiply
+by the inductive weighted quotient comparison;
+all marked primes belong to the quotient
+index, so the fiber factor supplies the
+required count at unchanged weight.
