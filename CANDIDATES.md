@@ -1605,9 +1605,11 @@ A further six verified pairs raise the certified product floor to
 Ten more checked pairs raise those bounds to 188,182,651 and
 1,178,587,943,213, respectively.
 The next six raise them to 192,810,269 and 1,207,570,714,747.
+Ten further verified pairs raise the certified product floor to
+198,821,789 and the full-input cutoff to 1,245,220,864,507.
 The rest of the wider interval is still being checked.
 [Wider pair screen](problems/a284760/Factor6263PairScreen206179581.lean)
-· [Latest checked interval](problems/a284760/Factor6263PairCertificates192810269.lean)
+· [Latest checked interval](problems/a284760/Factor6263PairCertificates198821789.lean)
 
 For the short index k = (n−3) mod (p−1), Lean verifies
 gcd(k+3,p−1) = gcd(n,p−1). If p is the least prime divisor of n,
