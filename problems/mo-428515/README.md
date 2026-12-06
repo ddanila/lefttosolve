@@ -4251,3 +4251,61 @@ each individual element of P. Therefore
 throughout P. In contrast to the modular layer
 rank bound, this uses density in the exact fiber
 and controls the entire image of the cubic.
+
+## Dense cubic values over a bounded-exponent central quotient
+
+Let P be finite, let F(x) = x α(x) β(x) with
+automorphisms α and β, and suppose a fiber has
+density at least 1/r. Write Z = Z(P). For
+z in Z,
+
+    F(xz) = F(x) · z α(z) β(z).
+
+The restriction F|Z is a homomorphism, and
+in each coset of Z the fraction passing the
+original test is zero or 1/|F(Z)|. Averaging
+gives |F(Z)|≤r.
+
+If P/Z has exponent dividing m, consider
+H_x = ⟨x, α(x), β(x)⟩ for each x. Its quotient
+by H_x ∩ Z is three-generated with exponent
+dividing m, so its order is bounded in terms
+of m by the restricted Burnside theorem.
+In particular the center index of H_x
+is bounded. Schur's theorem now bounds
+|H_x′| uniformly in terms of m.
+[Restricted Burnside bounds](https://doi.org/10.1112/S0024609302001479)
+[Schur's theorem and Wiegold's bound](https://doi.org/10.1016/j.jalgebra.2018.02.023)
+
+In H_x/H_x′ we have F(x)^m = F(x^m), and
+x^m belongs to Z. Thus F(x)^(m r!) belongs
+to H_x′, since F(x^m) has order dividing r!.
+A factorial of the uniform Schur bound
+annihilates the remaining value. This bounds
+the orders of all F(x) in terms of m and r,
+even if P has unbounded exponent and
+unbounded nilpotency class.
+
+For nilpotent P of bounded class c, the
+same conclusion has an elementary bound:
+each layer γ_j(P)/γ_(j+1)(P) for j≥2 has
+exponent dividing m. Its simple commutator
+generators are multilinear modulo the next
+layer, and taking the first argument to its
+m-th power makes it central. Hence P′ has
+exponent dividing m^(c-1), and F(x) has
+order dividing m^c r!. This handles the
+class-three case with bounded P/Z exponent
+without needing an additive coordinate
+formula with denominators divisible by 3.
+
+There is a different direct extension for a
+class-three 3-group when γ₃(P) has bounded
+exponent s. Project the dense fiber to the
+class-two quotient by γ₃(P), where its density
+can only increase. The class-two result gives
+one bound T for the orders of its projected
+values, and hence F(x)^(Ts) = 1 in P. These
+two extensions leave the case where both the
+central quotient and the third commutator
+subgroup have unbounded exponent.

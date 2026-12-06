@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the class-two polarization bound extends one step to class three. Use differences on central or derived-subgroup cosets to bound the new triple-commutator correction.
+- Offline action: For MO 428515, examine class-three cubic values when both the central quotient and the third commutator subgroup have unbounded exponent. After projecting to class two and powering the cubic into the center, test whether its multiplicative differences still have bounded degree.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
