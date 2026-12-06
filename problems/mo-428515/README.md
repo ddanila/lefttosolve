@@ -21800,7 +21800,11 @@ is trivial for \(n>2c\). Each further squaring
 doubles the index of the dimension subgroup in
 which the resulting subgroup lies. Thus at most
 \(\lceil\log_2(2c_d+1)\rceil\) further squaring
-steps suffice. This controls the iterated square
-series from a derived-length bound. A converse
-or a bound on the first square ideal under the
-exact cubic hypothesis would need a separate argument.
+steps suffice. Conversely, every quotient
+\(S_i(G)/S_{i+1}(G)\) has exponent at most two and is
+abelian, so termination in \(k\) steps bounds derived
+length by \(k\). Thus bounded square-series depth
+and bounded derived length are equivalent as uniform
+properties of finite exponent-four families. A bound
+on the first square ideal under the exact cubic
+hypothesis would still need a separate argument.
