@@ -279,6 +279,53 @@ AᵢAⱼ. If the exceptional secants have no such
 concurrence, the single-good-endpoint case is
 excluded entirely.
 
+### The single-good-endpoint case is impossible
+
+The concurrence condition leads to a contradiction for four
+moving intersections. Choose any pair of centers as A₁=(1:0:0),
+A₂=(0:1:0). Their carriers meet on A₁A₂ away from the centers,
+so rescale the first two coordinates to place the intersection
+at (1:1:0). The distinct carriers have equations x−y+pz=0
+and x−y+qz=0 with p≠q. For U=(x:y:z), the two projected
+points are represented by (y−pz,y,z) and (x,x+qz,z).
+Their join, after cancelling a common factor z, has dual
+coordinates MU, where
+
+    M = [[−1,  1, −q],
+         [ 1, −1,  p],
+         [−p,  q, −pq]].
+
+This matrix is invertible, with determinant −(p−q)².
+For any other center A projecting onto a carrier L, take a
+generic line through A and let U vary along it. Its projection
+onto L is constant, and hence lies on all the lines MU for U
+in that pencil line. Taking U to A gives incidence with MA.
+Varying the pencil line gives infinitely many points of L,
+so L=MA as a dual line. This holds for the first two
+carriers directly as well.
+
+Write B(U,V)=(MU)·V. The point on L and MU must also lie
+on AU. This forces the determinant of their restrictions
+to span(A,U) to vanish:
+
+    B(A,A)B(U,U) = B(A,U)B(U,A).
+
+Now B(U,U)=−(x−y+pz)(x−y+qz), a product of two
+distinct linear forms. Since M is invertible, neither
+B(A,U) nor B(U,A) is identically zero for a projective
+center A. Thus B(A,A)≠0, and unique factorization
+forces B(A,U) to be proportional to one of the two
+factors. Invertibility of M allows only one projective
+A for each factor. There are at most two centers,
+contrary to the four distinct centers of the proposed
+line.
+
+Consequently, under relative algebraic independence and
+no three exceptional core points collinear, every
+core-disjoint four-point line uses only all-exceptional
+witnesses. The unrestricted incidence problem is already
+present on the exceptional core alone.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
