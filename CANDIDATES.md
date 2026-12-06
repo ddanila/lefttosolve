@@ -2157,6 +2157,19 @@ would each allow only two cofactors below the same cutoff. Lean
 checks that all four cofactors have forbidden small prime divisors.
 This eliminates both local cases without evaluating their cube sums.
 [Cofactor certificate](problems/a284760/BernoulliIndexCofactor.lean)
+Lean also rules out index 90. For indices 86 and 92, the checked
+cube residues at 21563 and 108023 are 2398743957071 and
+158044509756776, respectively. Together these exclusions give a
+reduced-index floor of 96 at the same input bound.
+[Index 86 and 92 certificates](problems/a284760/BernoulliIndex92.lean)
+
+At index 98, the candidate prime 1671211 permits four cofactors
+below the same cutoff. Lean leaves only 1671311 after excluding
+the other three by small prime divisors. The remaining input is
+2,793,113,327,621. Assuming primality of the larger factor, the
+checked reduction leaves a square test at exponent 1671208.
+The direct residue is 2101770518538 modulo 2793280458721.
+Lean replay of that residue has started.
 
 A divisor q ≥ 7 of an odd quartic zero also restricts the index
 at every prime divisor p with p−1 = 2bq. Lean proves that p must
