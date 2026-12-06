@@ -9384,3 +9384,58 @@ the fourth root preserves the unequal-depth
 kernel. It is automatic for a common-depth
 kernel, but is a separate condition for an
 arbitrary Lie ideal M.
+
+### Removing the relative congruence assumption on the kernel
+
+Suppose τ lifts an action of order dividing four
+on P=U/K, with U uniform and M=log(K) an open
+Lie ideal. Assume only (τ⁴−1)L⊆128L, with no
+relative congruence on M. A quartic fibre of
+density above 7/8 then forces derived length
+at most seven for P.
+
+Put C=τ⁴−1. On the image of U⁴ in P the finite
+Lie presentation above identifies the underlying
+additive module with 4L/(M∩4L). Since τ⁴ induces
+the identity on P, this gives 4CL⊆M. Together
+with CL⊆128L, it implies
+
+    C^j L ⊆ 128^(j−1)(M/4)    for j≥1,
+
+where the fractional lattice sits in ℚ₂⊗L. Thus
+F=log(τ⁴)/4 sends L into M/16 as well as into
+32L. The exponential series then shows
+(exp(tF)−1)L⊆M/16 for all t in ℤ₂: the j-th
+term maps into 32^(j−1)(M/16)/j!, contained in
+M/16. The same identity-theorem argument as
+before gives the order-dividing-four correction
+θ=τ exp(−F) on L, agreeing with τ modulo 32L.
+
+The correction need not preserve M. Instead set
+
+    M₊ = M+θ(M)+θ²(M)+θ³(M).
+
+This is a θ-invariant Lie ideal, and it lies in
+M/16 because τ preserves M and θ−τ maps L into
+M/16. In particular 16M₊⊆M. The projected norm
+modulo K U³² still agrees for the two actions,
+and the density bound makes it full there.
+For the fixed lattice L₀ of θ we therefore have
+4L₀⊆M+32L. Applying 1+θ+θ²+θ³ with the larger
+ideal M₊ gives
+
+    16L₀ ⊆ (M₊∩L₀)+32L₀.
+
+As before, iteration in the finite quotient
+forces 16L₀⊆M₊, so 256L₀⊆M. Using D=256E in
+the external graded Lie construction now puts
+the fourth derived lattice over M and covers
+1024L under the sum map. This bounds the derived
+length of P^1024 by four. Its quotient in P
+has class at most five, hence derived length
+at most three, which gives the claimed seven.
+
+The larger ideal is used only additively and
+in the fixed-lattice argument. No assertion
+that its exponential is an intermediate
+normal subgroup is needed.
