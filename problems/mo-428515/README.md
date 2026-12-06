@@ -1295,3 +1295,44 @@ any locally finite group, including locally finite 2-groups.
 The construction handles the two options via two alternating
 pairings; it does not supply simultaneous cancellation for
 three or more inverting conjugators.
+
+## Joining a third inverter and reducing the marked action
+
+The alternating-pair word W for α and β from the preceding
+section kills both inversion cases in either reading direction:
+reversing the list preserves both noncrossing pairings of
+inverse values. Thus its concatenation with its reversal is a
+palindromic positive polynomial P that kills both cases.
+
+Suppose a third inverter γ conjugates the unordered pair
+{α,β} to itself in the action on the power subgroup. Let
+P' be obtained from P by conjugating every automorphism
+label by γ. This remains a palindrome and also kills the
+two original inversion cases, because it is an alternating
+pair construction for the same pair in its possibly swapped
+order. Conjugation by γ exchanges P and P', since γ²
+centralizes both labels. When γ inverts z, it sends P(z) to
+P'(z)^(-1) and P'(z) to P(z)^(-1), by the palindrome
+property. Hence T(z) = P(z)P'(z) is inverted by γ and
+vanishes on the other two cases. The positive polynomial
+T(z)γ(T(z)) kills all three. No commutation of α and β is
+required; γ may exchange them. The case where γ centralizes
+them needs only the palindrome P followed by the shorter norm.
+
+A separate reduction applies when the marked action H is
+finite and has a normal subgroup C whose orbit elements
+commute pairwise for each input z under consideration.
+In a fixed order form N_C(z) = ∏_(c in C) c(z). It is
+fixed by C, because C permutes the factors of this commuting
+product. If h in H inverts z, then h inverts N_C(z):
+conjugation by h permutes C and h(z) = z^(-1), so the
+factors become inverses of the same commuting family.
+Consequently the remaining inversion cases act through
+H/C on the C-fixed subgroup. If the original inverter
+list maps to at most two elements of H/C, apply the
+one-inverter norm or the alternating-pair construction
+on that subgroup after N_C. If the image generates an
+abelian action, use the palindromic composition. These
+are uniform positive substitutions even when the
+original marked action is nonabelian and contains more
+than two inverting conjugators.

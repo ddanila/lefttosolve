@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, study quadratic covers with three or more inverting conjugators. Test whether the alternating-pair word for two inverters can be combined with a third via a central coefficient or a normal subgroup of the marked action.
+- Offline action: For MO 428515, examine arbitrary triples of inverters in a finite 2-group of automorphisms. Determine which triples reduce after quotienting a subgroup with commuting orbits, and test the remaining triples for simultaneous free cancellation.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
