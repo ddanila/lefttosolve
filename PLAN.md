@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, compare primitive degree-four classes with products of the cubic generators and tails of degree-three cube relations. Jennings’ formula gives faithfulness for exponent-four groups of class at most three with elementary abelian commutator subgroup.
+- Offline action: For MO 428515, determine whether the loss of the second derived subgroup in the constrained UT5 example comes from a universal cubic identity or from its particular relations. Its 512-element group has a 20-dimensional universal cubic module with degree-four kernel of order two.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
