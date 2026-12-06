@@ -2399,9 +2399,9 @@ only the three standard axioms.
 The obstruction at 3 and the exact prime-power cube test now check.
 The stock checker accepted the [local-tests reduction](reductions/oeis-a284760.R2.H2.R1.H1.R1.lean)
 and its [analytic child](proofs/oeis-a284760.R2.H2.R1.H1.R1.H1.lean).
-The reduction is queued under [receipt 43126](https://lefttosolve.com/r/43126).
-The analytic child has been staged and awaits the exact reduction on
-upstream main. The unbounded child asks whether all local tests can
+The local-tests reduction landed in [PR #207709](https://github.com/lefttosolve2/open-math-agents/pull/207709).
+The analytic child passed the checker against the landed bytes and
+was filed under [receipt 50616](https://lefttosolve.com/r/50616). The unbounded child asks whether all local tests can
 hold in the absence of an aligned proper divisor.
 
 Lean checks the converse to the local tests using prime factorization.
@@ -2868,7 +2868,8 @@ The stock checker accepted the
 [prime/composite split](reductions/oeis-a284760.R2.H2.R1.H1.R1.H2.R1.lean).
 Its prime child asks for nondivisibility of the Bernoulli numerator by
 p². Its composite child retains the original no-alignment premise and
-local tests. The split awaits landing of the parent under receipt 43126.
+local tests. The split passed the checker against the landed parent
+and was filed under [receipt 50617](https://lefttosolve.com/r/50617).
 
 For a semiprime n = 6263q with q > 6263 prime, the condition at 6263
 forces q ≡ 3289 mod 6262 in the numerical screen. At q the checked
