@@ -10179,3 +10179,50 @@ for e_i≥2046 and is less than 2046 there. Thus A^(5)
 has exponent dividing 2^2046. The elementary commutator
 estimate gives derived length at most ten for its BCH
 group, since 2(2^10−1)=2046, and the total bound is fifteen.
+
+### The mixed-order obstruction can survive a derived step
+
+For every s≥0 there is a finite powerful 2-group G
+whose derived subgroup, after taking 2^s-th powers,
+still violates the commutator-order condition for an
+integral BCH presentation. This example does not
+impose a shifted quartic density condition.
+
+Set m=2^(s+2), choose b>s, and let A have generators
+e_j of additive order 2^(b+2j) for 0≤j≤m+1. Use
+e_j=z^j as notation for the additive coordinates.
+Let F send e_j to 4e_(j+1) and the last generator to
+zero. Put S=1+F, and take t of the same order as S.
+On A define U by the substitution
+
+    z ↦ ((1+4z)^5−1)/4,
+
+truncating above degree m+1. In U(e_j), the coefficient
+at e_k for k>j is divisible by 4^(k−j), so the map
+respects the orders of the generators. Its diagonal
+coefficients are 5^j and U−1 maps A into 4A.
+In particular U is invertible and its order is a
+power of two, by the filtration of endomorphisms
+mapping A into successive powers of 2. Substitution
+gives USU⁻¹=S^5.
+
+Let a cyclic group of 2-power order act on A⋊⟨t⟩
+by U on A and t↦t^5, choosing its order to be that
+of the resulting automorphism. The two component
+actions have 2-power order, so this is possible.
+Write G for this iterated semidirect product.
+Commutators among the three generating factors lie
+in 4A or ⟨t⁴⟩, both in G⁴. Hence G is powerful.
+Its derived subgroup contains 4e₁=(S−1)e₀ and t⁴.
+
+Now take x=2^s·4e₁ and y=t^m in (G′)^(2^s).
+The displacement (S^m−1)x has e_(m+1) coordinate
+2^(s+2+2m), from the top binomial term alone.
+That coordinate has order 2^(b−s), the order of x.
+The displacement is killed by the order of x
+because S is additive. Thus a commutator of these
+two elements preserves the full order of x.
+This contradicts the two-power drop required by
+an integral BCH presentation. In this example G′
+lies in the metabelian subgroup A⋊⟨t⟩, so the
+construction deals with one derived step only.
