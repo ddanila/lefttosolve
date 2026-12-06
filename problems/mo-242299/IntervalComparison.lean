@@ -1005,4 +1005,179 @@ theorem relative_rank_quotient_le {G : Type*} [Group G] [Finite G]
   simpa [sup_eq_right.mpr (hNH.trans K.property.1), sup_eq_right.mpr (hNH.trans L.property.1)]
     using hc
 
+
+private theorem subspaces_le_of_equiv {F V W : Type*} [Field F]
+    [AddCommGroup V] [AddCommGroup W] [Module F V] [Module F W] [Finite W]
+    (e : V ≃ₗ[F] W) (m : ℕ) :
+    Nat.card (Subspaces F V m) ≤ Nat.card (Subspaces F W m) := by
+  let f (U : Subspaces F V m) : Subspaces F W m :=
+    ⟨U.val.map e.toLinearMap, by
+      have he := Nat.card_congr (LinearEquiv.ofInjective
+        (e.toLinearMap.comp U.val.subtype) (e.injective.comp Subtype.coe_injective)).toEquiv
+      rw [LinearMap.range_comp, Submodule.range_subtype] at he
+      exact he.symm.trans U.property⟩
+  apply Nat.card_le_card_of_injective f
+  intro U T he
+  apply Subtype.ext
+  exact (Submodule.orderIsoMapComap e).injective (congrArg (fun Z : Subspaces F W m => Z.val) he)
+
+private def splitCoordinates (F : Type*) [Field F] (a : ℕ) :
+    (Fin (a + 1) → F) ≃ₗ[F] (Fin a → F) × F :=
+  { Fin.succFunEquiv F a with map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
+
+private theorem rank_zero_le {G F V : Type*} [Group G] [Field F] [AddCommGroup V]
+    [Module F V] [Finite V] (H : Subgroup G) :
+    Nat.card (RelativeRank H 1) ≤ Nat.card (Subspaces F V 1) := by
+  have he (K : RelativeRank H 1) : K.val = H :=
+    le_antisymm (Subgroup.relIndex_eq_one.mp K.property.2) K.property.1
+  let z : Subspaces F V 1 := ⟨⊥, Nat.card_unique⟩
+  exact Nat.card_le_card_of_injective (fun _ => z)
+    (fun K L _ => Subtype.ext ((he K).trans (he L).symm))
+
+universe u
+
+/-- At each relative rank, an interval in a finite \(p\)-group is bounded by the
+subspaces of that rank in an elementary abelian group of order equal to the index. -/
+theorem pgroup_rank_comparison {p : ℕ} [Fact p.Prime] {G : Type u} [Group G]
+    [Finite G] (hG : IsPGroup p G) (H : Subgroup G) {a : ℕ} (hi : H.index = p ^ a)
+    (k : ℕ) :
+    Nat.card (RelativeRank H (p ^ k)) ≤
+      Nat.card (Subspaces (ZMod p) (Fin a → ZMod p) (p ^ k)) := by
+  have hp : p.Prime := Fact.out
+  suffices aux : ∀ s : ℕ, ∀ {U : Type u} [Group U] [Finite U],
+      Nat.card U = s → IsPGroup p U → ∀ (B : Subgroup U) (b : ℕ),
+      B.index = p ^ b → ∀ j : ℕ, Nat.card (RelativeRank B (p ^ j)) ≤
+        Nat.card (Subspaces (ZMod p) (Fin b → ZMod p) (p ^ j)) by
+    exact aux (Nat.card G) rfl hG H a hi k
+  intro s
+  induction s using Nat.strong_induction_on with
+  | h s ih =>
+    intro U _ _ hsize hU B b hB j
+    cases j with
+    | zero => simpa only [pow_zero] using (rank_zero_le (F := ZMod p) (V := Fin b → ZMod p) B)
+    | succ j =>
+      cases b with
+      | zero =>
+        have htop : B = ⊤ := Subgroup.index_eq_one.mp (by simpa using hB)
+        have hE : IsEmpty (RelativeRank B (p ^ (j + 1))) := ⟨fun K => by
+          have hKB : K.val ≤ B := le_top.trans htop.symm.le
+          have he := (Subgroup.relIndex_eq_one.mpr hKB).symm.trans K.property.2
+          exact (Nat.ne_of_lt (by
+            have hh := Nat.pow_lt_pow_right hp.one_lt (Nat.succ_pos j)
+            simpa using hh)) he⟩
+        let : IsEmpty (RelativeRank B (p ^ (j + 1))) := hE
+        simp
+      | succ b =>
+        have hBt : B ≠ ⊤ := by
+          intro h
+          have he := (Subgroup.index_eq_one.mpr h).symm.trans hB
+          exact (Nat.ne_of_lt (by
+            have hh := Nat.pow_lt_pow_right hp.one_lt (Nat.succ_pos b)
+            simpa using hh)) he
+        have hne : ∃ g : U, g ∉ B := by
+          by_contra! h
+          exact hBt (top_unique fun g _ => h g)
+        obtain ⟨g, hg⟩ := hne
+        let : Nontrivial U := ⟨⟨g, 1, fun h => hg (h.symm ▸ B.one_mem)⟩⟩
+        obtain ⟨N, hN, hpN⟩ := exists_central_prime_layer hU
+        let : N.Normal := ⟨fun x hx y => by
+          have hc := (Subgroup.mem_center_iff.mp (hN hx)) y
+          simpa [hc, mul_assoc] using hx⟩
+        have hsmall : Nat.card (U ⧸ N) < s := by
+          have he := N.card_mul_index
+          change Nat.card N * Nat.card (U ⧸ N) = Nat.card U at he
+          rw [hpN, hsize] at he
+          have hc : 0 < Nat.card (U ⧸ N) := Nat.card_pos
+          nlinarith [hp.one_lt]
+        let Q := B.map (QuotientGroup.mk' N)
+        have hrec (c : ℕ) (hQ : Q.index = p ^ c) (l : ℕ) :=
+          ih (Nat.card (U ⧸ N)) hsmall rfl (hU.to_quotient N) Q c hQ l
+        by_cases hNB : N ≤ B
+        · have hQ : Q.index = p ^ (b + 1) :=
+            (B.index_map_eq (QuotientGroup.mk'_surjective N) (by simpa using hNB)).trans hB
+          exact (relative_rank_quotient_le B N hNB _).trans (hrec _ hQ _)
+        · have hQ : Q.index = p ^ b := by
+            have he := (prime_quotient_relIndex hp N hpN
+              (show B ≤ ⊤ from le_top) hNB).1 (show N ≤ ⊤ from le_top)
+            rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N),
+              Subgroup.relIndex_top_right, Subgroup.relIndex_top_right, hB, pow_succ] at he
+            exact Nat.eq_of_mul_eq_mul_right hp.pos he
+          calc
+            _ ≤ _ := central_successor_rank_upper B N hN hNB hp hpN j
+            _ ≤ _ := Nat.add_le_add (Nat.mul_le_mul_right _ (hrec _ hQ (j + 1)))
+              (hrec _ hQ j)
+            _ ≤ _ := elementary_successor_rank_lower j (Fin b → ZMod p)
+            _ ≤ _ := subspaces_le_of_equiv (splitCoordinates (ZMod p) b).symm _
+
+
+/-- The order-by-order prime-power comparison for any finite ambient group. -/
+theorem prime_power_rank {p : ℕ} [Fact p.Prime] {G : Type*} [Group G] [Finite G]
+    (H : Subgroup G) {a : ℕ} (hi : H.index = p ^ a) (k : ℕ) :
+    Nat.card (RelativeRank H (p ^ k)) ≤
+      Nat.card (Subspaces (ZMod p) (Fin a → ZMod p) (p ^ k)) := by
+  let P : Sylow p G := Classical.choice inferInstance
+  have hPH := sylow_transitive H hi P
+  let f (K : RelativeRank H (p ^ k)) : RelativeRank (H.subgroupOf P) (p ^ k) :=
+    ⟨K.val.subgroupOf P, Subgroup.subgroupOf_mono _ K.property.1,
+      (restrict_relIndex K.property.1 hPH).trans K.property.2⟩
+  have hf : Function.Injective f := by
+    intro K L he
+    have hm := congrArg (fun J : RelativeRank (H.subgroupOf P) (p ^ k) => J.val) he
+    have hh := restrict_injective H P hPH
+      (a₁ := ⟨K.val, K.property.1⟩) (a₂ := ⟨L.val, L.property.1⟩) (Subtype.ext hm)
+    exact Subtype.ext (congrArg (fun J : {K : Subgroup G // H ≤ K} => J.val) hh)
+  exact (Nat.card_le_card_of_injective f hf).trans
+    (pgroup_rank_comparison P.isPGroup' (H.subgroupOf P) ((restrict_index H P hPH).trans hi) k)
+
+/-- The upstream subgroup comparison for every prime-power index. -/
+theorem prime_power {p : ℕ} (hp : p.Prime) {G : Type} [Group G] [Finite G]
+    (H : Subgroup G) {a : ℕ} (hi : H.index = p ^ a) :
+    ∃ (Γ : Type) (_ : Group Γ), Nat.card Γ = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup Γ) := by
+  classical
+  let : Fact p.Prime := ⟨hp⟩
+  let V := Fin a → ZMod p
+  let Full := {K : Subgroup G // H ≤ K}
+  let source (k : Fin (a + 1)) := RelativeRank H (p ^ (k : ℕ))
+  let target (k : Fin (a + 1)) := Subspaces (ZMod p) V (p ^ (k : ℕ))
+  let f (z : Sigma source) : Full := ⟨z.2.val, z.2.property.1⟩
+  have hf : Function.Bijective f := by
+    constructor
+    · rintro ⟨k, K⟩ ⟨l, L⟩ he
+      have hKL : K.val = L.val := congrArg (fun K : Full => K.val) he
+      have hkl : k = l := by
+        apply Fin.ext
+        apply Nat.pow_right_injective hp.one_lt
+        exact K.property.2.symm.trans ((congrArg (H.relIndex ·) hKL).trans L.property.2)
+      subst l
+      exact congrArg (Sigma.mk k) (Subtype.ext hKL)
+    · intro K
+      have hd := Subgroup.relIndex_dvd_index_of_le K.property
+      rw [hi] at hd
+      obtain ⟨k, hka, hk⟩ := (Nat.dvd_prime_pow hp).mp hd
+      exact ⟨⟨⟨k, Nat.lt_succ_of_le hka⟩, ⟨K.val, K.property, hk⟩⟩, rfl⟩
+  let g (z : Sigma target) : Submodule (ZMod p) V := z.2.val
+  have hg : Function.Injective g := by
+    rintro ⟨k, K⟩ ⟨l, L⟩ he
+    have hKL : K.val = L.val := he
+    have hkl : k = l := by
+      apply Fin.ext
+      apply Nat.pow_right_injective hp.one_lt
+      exact K.property.symm.trans ((congrArg (fun W : Submodule (ZMod p) V => Nat.card W) hKL).trans
+        L.property)
+    subst l
+    exact congrArg (Sigma.mk k) (Subtype.ext hKL)
+  have hc : Nat.card (Sigma source) ≤ Nat.card (Sigma target) := by
+    rw [Nat.card_sigma, Nat.card_sigma]
+    exact Finset.sum_le_sum (fun k _ => prime_power_rank H hi k.val)
+  let e : Submodule (ZMod p) V ≃ Subgroup (Multiplicative V) :=
+    (AddSubgroup.toZModSubmodule p).symm.toEquiv.trans AddSubgroup.toSubgroup.toEquiv
+  refine ⟨Multiplicative V, inferInstance, ?_, ?_⟩
+  · change Nat.card V = H.index
+    rw [hi]
+    simp [V, Nat.card_eq_fintype_card, ZMod.card]
+  · change Nat.card Full ≤ _
+    rw [← Nat.card_congr (Equiv.ofBijective f hf), ← Nat.card_congr e]
+    exact hc.trans (Nat.card_le_card_of_injective g hg)
+
 end LeftToSolve.MO242299
