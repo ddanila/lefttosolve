@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, extend the bounded-class result for the square subgroup of metabelian exponent-four groups to longer derived series. The conjugation action on the commutator subgroup modulo doubles is abelian and cubic, which controls products of square displacements there.
+- Offline action: For MO 428515, test whether exact cubic actions force a bounded-depth square series, or stronger estimates on its early terms. A derived-length bound already forces bounded class at the corresponding stage of the square series.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
