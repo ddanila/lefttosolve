@@ -20431,3 +20431,46 @@ numbers of size-three blocks already suffices for descent.
 Only that fraction is needed, and those actions can have
 arbitrarily many size-two blocks. The remaining case requires
 control of size-three blocks or another argument to bypass them.
+
+### The shifted squares may have large rank if they are close to each other
+
+The flag argument also works with a bound on the **mean
+pairwise rank difference** of the shifted squares. Retain the
+density and fourth-power hypotheses on \(S\) above and assume
+only
+\[
+  \mathbb E_{t,u\in S}\operatorname{rank}(t^2-u^2)\le b,
+\]
+where the two draws are independent and uniform. Then the
+derived length of the image of \(H\) is again bounded in terms
+of \(b,\delta\).
+
+Take the same complete flag, but call an interval bad if
+the square images of two independent elements of \(S\)
+differ on its subquotient with probability at least \(1/2\).
+Block triangularity bounds the sum of ranks on disjoint
+intervals by the full rank for each pair. The mean hypothesis
+therefore bounds the number of greedy bad intervals by \(2b\).
+Minimality splits each of them into two good intervals as
+before, giving at most \(4b+1\) good subquotients.
+
+On one good subquotient, let \(p_z\) be the proportion of
+\(S\) with square image \(z\). Its collision probability is
+\(\sum_z p_z^2>1/2\), so some square value has proportion
+greater than \(1/2\). Choose \(u\) in its fibre and write
+the other images in that fibre as \(hu\), with \(h\) in
+the image of \(H\). The equality \((hu)^2=u^2\) gives
+\(uhu^{-1}=h^{-1}\). Equal quotient fibres give inverted
+density at least \(\delta/2\), so inversion and the
+unitriangular kernel bounds apply as above.
+
+In particular, suppose the squares on a positive fraction
+of a shifted coset differ from one common operator by rank
+at most \(b\). Rank subadditivity gives a mean pairwise bound
+of \(2b\), even if the common operator has arbitrarily
+large displacement. For example, take \(m\) copies of the
+size-three characteristic-two Jordan block of order four
+and let \(a\) act diagonally on them. In the coset
+\(a\langle a^2\rangle\) both squares equal \(a^2\),
+whose displacement rank is \(m\). The pairwise criterion
+applies uniformly in \(m\).

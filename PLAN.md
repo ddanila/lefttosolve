@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, look for a structural restriction on the size-three blocks of shifted actions on the critical center, or a replacement for their rank bound. A dense coset subset with bounded square displacement already yields derived-length descent without a tensor or exterior-square section.
+- Offline action: For MO 428515, test whether the small quartic norms force a dense cluster of pairwise-close shifted squares on the critical center. A bounded mean rank difference already implies descent even when individual square displacements have unbounded rank.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
