@@ -619,6 +619,31 @@ private theorem scalarUnit_injective (F : Type*) [Field F] : Function.Injective 
   ext x
   simp only [scalar_apply_eq_mul e x, scalar_apply_eq_mul f x, h]
 
+/-- A scalar action trivial on the bottom detects an overgroup through
+the shared prime divisors of its image order and the relative index. -/
+theorem scalar_image_detects_relIndex {G F : Type*} [Group G] [Finite G] [Field F] [Finite F]
+    (H J : Subgroup G) (hHJ : H ≤ J) (ρ : G →* F ≃ₗ[F] F)
+    (hH : ∀ h ∈ H, ρ h = 1) (hs : Squarefree H.index) :
+    (∃ g ∈ J, ρ g ≠ 1) ↔
+      ∃ s : ℕ, s.Prime ∧ s ∣ Nat.card ρ.range ∧ s ∣ H.relIndex J := by
+  let : Finite ρ.range := Finite.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
+  have hcyc : IsCyclic ρ.range :=
+    isCyclic_of_injective ((scalarUnit F).comp ρ.range.subtype)
+      ((scalarUnit_injective F).comp Subtype.coe_injective)
+  have hker : H ≤ ρ.rangeRestrict.ker := by
+    intro x hx
+    apply Subtype.ext
+    exact hH x hx
+  have he := cyclic_image_detects_relIndex hcyc ρ.rangeRestrict ρ.rangeRestrict_surjective
+    H J hHJ hker hs
+  have hcond : (∃ g ∈ J, ρ g ≠ 1) ↔ (∃ g ∈ J, ρ.rangeRestrict g ≠ 1) := by
+    constructor
+    · rintro ⟨g, hg, hneq⟩
+      exact ⟨g, hg, fun h => hneq (congrArg Subtype.val h)⟩
+    · rintro ⟨g, hg, hneq⟩
+      exact ⟨g, hg, fun h => hneq (Subtype.ext h)⟩
+  exact hcond.trans he
+
 open Classical in
 /-- In the squarefree, bottom-trivial case the split count is a sum of
 weights depending only on the marked relative prime divisors. -/
@@ -634,25 +659,9 @@ theorem scalar_split_marked_interval_card {G F : Type*} [Group G] [Finite G] [Fi
         then p + 1 else 2 := by
   classical
   rw [scalar_split_interval_card H ρ hp hF hi]
-  let : Finite ρ.range := Finite.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
-  have hcyc : IsCyclic ρ.range :=
-    isCyclic_of_injective ((scalarUnit F).comp ρ.range.subtype)
-      ((scalarUnit_injective F).comp Subtype.coe_injective)
-  have hker : H ≤ ρ.rangeRestrict.ker := by
-    intro x hx
-    apply Subtype.ext
-    exact hH x hx
   apply Finset.sum_congr rfl
   intro J _
-  have he := cyclic_image_detects_relIndex hcyc ρ.rangeRestrict ρ.rangeRestrict_surjective
-    H J.val J.property hker hs
-  have hcond : (∃ g ∈ J.val, ρ g ≠ 1) ↔ (∃ g ∈ J.val, ρ.rangeRestrict g ≠ 1) := by
-    constructor
-    · rintro ⟨g, hg, hneq⟩
-      exact ⟨g, hg, fun h => hneq (congrArg Subtype.val h)⟩
-    · rintro ⟨g, hg, hneq⟩
-      exact ⟨g, hg, fun h => hneq (Subtype.ext h)⟩
-  have hcases := (and_iff_right hH).trans (hcond.trans he)
+  have hcases := (and_iff_right hH).trans (scalar_image_detects_relIndex H J.val J.property ρ hH hs)
   by_cases hx : ∃ s : ℕ, s.Prime ∧ s ∣ Nat.card ρ.range ∧ s ∣ H.relIndex J.val
   · rw [if_pos hx, if_pos (hcases.mpr hx)]
   · rw [if_neg hx, if_neg (fun h => hx (hcases.mp h))]
@@ -1204,6 +1213,26 @@ theorem arbitrary_scalar_fiber_bound {E G : Type*} [Group E] [Group G] [Finite G
     exact he.trans (by split <;> omega)
 
 
+private theorem linearized_quotientConjAction_eq_one {E G : Type*} [Group E] [Group G]
+    {p : ℕ} [Fact p.Prime] (S : GroupExtension (Multiplicative (ZMod p)) E G) (g : G) :
+    linearizeZModAction p (quotientConjAction S) g = 1 ↔ quotientConjAction S g = 1 := by
+  let ρ := linearizeZModAction p (quotientConjAction S)
+  constructor
+  · intro he
+    have h := DFunLike.congr_fun
+      (linearActionMulAut_linearizeZModAction p (quotientConjAction S)) g
+    change linearActionMulAut ρ g = quotientConjAction S g at h
+    rw [← h]
+    ext x
+    change (ρ g) (Multiplicative.toAdd x) = Multiplicative.toAdd x
+    rw [he]
+    rfl
+  · intro he
+    change linearizeZModAutomorphism p (quotientConjAction S g) = 1
+    rw [he]
+    ext x
+    rfl
+
 /-- The subgroup interval of an arbitrary prime cyclic extension is bounded
 by the split extension with the same quotient action and canonical bottom. -/
 theorem arbitrary_scalar_interval_le_split {E G : Type*} [Group E] [Group G]
@@ -1236,22 +1265,7 @@ theorem arbitrary_scalar_interval_le_split {E G : Type*} [Group E] [Group G]
   apply Finset.sum_le_sum
   intro J _
   rw [hfiber]
-  have hact (g : G) : ρ g = 1 ↔ quotientConjAction S g = 1 := by
-    constructor
-    · intro he
-      have h := DFunLike.congr_fun
-        (linearActionMulAut_linearizeZModAction p (quotientConjAction S)) g
-      change linearActionMulAut ρ g = quotientConjAction S g at h
-      rw [← h]
-      ext x
-      change (ρ g) (Multiplicative.toAdd x) = Multiplicative.toAdd x
-      rw [he]
-      rfl
-    · intro he
-      change linearizeZModAutomorphism p (quotientConjAction S g) = 1
-      rw [he]
-      ext x
-      rfl
+  have hact := linearized_quotientConjAction_eq_one S
   have hb : (∀ b ∈ H, ρ b = 1) ↔ (∀ b ∈ H, quotientConjAction S b = 1) :=
     forall₂_congr fun b _ => hact b
   have hj : (∃ j ∈ J.val, ρ j ≠ 1) ↔ (∃ j ∈ J.val, quotientConjAction S j ≠ 1) := by
@@ -1524,5 +1538,62 @@ theorem arbitrary_scalar_weighted_interval_le {E G : Type*} [Group E] [Group G]
   change (∑ K : {K // f K = J}, gJ (e J K)) ≤ _
   rw [he]
   exact arbitrary_scalar_weighted_fiber_le S B J.val J.property hd (hi J.val J.property) w
+
+/-- The rank weight induced by a prime scalar layer on its quotient. -/
+noncomputable def scalarRankWeight (p d : ℕ) (w : ℕ → ℕ) (r : ℕ) : ℕ :=
+  open Classical in
+  w (p * r) + (if ∃ s : ℕ, s.Prime ∧ s ∣ d ∧ s ∣ r then p else 1) * w r
+
+/-- Scalar rank transfer preserves monotonicity under divisibility. -/
+theorem scalarRankWeight_mono_dvd {p d : ℕ} (hp : p.Prime) {w : ℕ → ℕ}
+    (hw : ∀ ⦃m n⦄, m ∣ n → w m ≤ w n) {m n : ℕ} (hmn : m ∣ n) :
+    scalarRankWeight p d w m ≤ scalarRankWeight p d w n := by
+  classical
+  unfold scalarRankWeight
+  apply Nat.add_le_add (hw (Nat.mul_dvd_mul_left p hmn))
+  apply Nat.mul_le_mul _ (hw hmn)
+  by_cases hm : ∃ s : ℕ, s.Prime ∧ s ∣ d ∧ s ∣ m
+  · obtain ⟨s, hs, hd, hsm⟩ := hm
+    rw [if_pos ⟨s, hs, hd, hsm⟩, if_pos ⟨s, hs, hd, hsm.trans hmn⟩]
+  · rw [if_neg hm]
+    split <;> first | exact hp.pos | exact le_rfl
+
+open Classical in
+/-- In the squarefree bottom-trivial case the induced quotient weights depend
+only on rank, with the scalar image recorded by its marked primes. -/
+theorem arbitrary_scalar_marked_weighted_interval_le {E G : Type*} [Group E] [Group G]
+    [Finite E] [Finite G] {p : ℕ} [Fact p.Prime]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G) (B : Subgroup E)
+    [Fintype {K : Subgroup E // B ≤ K}]
+    [Fintype {J : Subgroup G // B.map S.rightHom ≤ J}]
+    (hd : Disjoint B S.rightHom.ker)
+    (hH : ∀ h ∈ B.map S.rightHom, quotientConjAction S h = 1)
+    (hs : Squarefree (B.map S.rightHom).index) (hc : ¬ p ∣ (B.map S.rightHom).index)
+    (w : ℕ → ℕ) :
+    (∑ K : {K : Subgroup E // B ≤ K}, w (B.relIndex K.val)) ≤
+      ∑ J : {J : Subgroup G // B.map S.rightHom ≤ J},
+        scalarRankWeight p (Nat.card (linearizeZModAction p (quotientConjAction S)).range)
+          w ((B.map S.rightHom).relIndex J.val) := by
+  classical
+  let H := B.map S.rightHom
+  let ρ := linearizeZModAction p (quotientConjAction S)
+  have hi (J : Subgroup G) (hJ : H ≤ J) : (H.relIndex J : ZMod p) ≠ 0 := by
+    intro he
+    exact hc (((CharP.cast_eq_zero_iff (ZMod p) p _).mp he).trans
+      (Subgroup.relIndex_dvd_index_of_le hJ))
+  refine (arbitrary_scalar_weighted_interval_le S B hd hi w).trans_eq ?_
+  have hact := linearized_quotientConjAction_eq_one S
+  have hb : ∀ b ∈ H, ρ b = 1 := fun b h => (hact b).mpr (hH b h)
+  apply Finset.sum_congr rfl
+  intro J _
+  have hj : (∃ j ∈ J.val, quotientConjAction S j ≠ 1) ↔ (∃ j ∈ J.val, ρ j ≠ 1) :=
+    exists_congr fun j => and_congr_right fun _ => not_congr (hact j).symm
+  have he := (and_iff_right hH).trans
+    (hj.trans (scalar_image_detects_relIndex H J.val J.property ρ hb hs))
+  unfold scalarRankWeight
+  by_cases h : (∀ b ∈ H, quotientConjAction S b = 1) ∧
+       (∃ j ∈ J.val, quotientConjAction S j ≠ 1)
+  · rw [if_pos h, if_pos (he.mp h)]
+  · rw [if_neg h, if_neg (fun hm => h (he.mpr hm))]
 
 end LeftToSolve.MO242299
