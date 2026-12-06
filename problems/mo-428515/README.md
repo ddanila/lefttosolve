@@ -364,3 +364,41 @@ its factors have the required ambient action. For an acting group
 that is itself maximally almost periodic or of bounded exponent,
 the base and acting-group quotient alone give the two required
 factors.
+
+## Dense intermediate bases
+
+The same relative lifting works when B = H/N is any subgroup dense
+in the full direct product with the product of the discrete coordinate
+topologies, provided the ambient action extends by the same coordinate
+permutations and isomorphisms. In particular, every invariant
+intermediate subgroup containing the restricted direct product is
+dense in this topology. The quotient of such a subgroup by the
+restricted product can have arbitrary exponent.
+
+After restricting the cover to B and normalizing, use the same
+conjugation orbits in the full product. The equations extend
+continuously to that product because each output coordinate depends
+on finitely many input coordinates. Their solution sets are closed,
+and their finite union contains B, so the union covers the full
+product. Apply the Hall argument there to obtain J and the finite
+set of orbits C. The identity of any equation i in J outside C
+holds on B as well, so P_i(x)b_i^(-1) maps B to elements supported
+on C.
+
+For each O in C, run the relative argument on the projection of B
+to O. It has a cover by projecting the original cover, and is
+invariant under the induced conjugations. This projected subgroup
+is maximally almost periodic when the coordinate groups in O are,
+and has bounded exponent when they have bounded exponent. In the
+first case any constants arising in the relative polynomial can
+be lifted to B by the definition of the image. Normalize the lift
+by its value at 1. Its value on O is still 1 and every orbit
+coordinate already equal to 1 remains so. Composing with these
+lifts kills the finite set C. This uses density to find C, and
+surjectivity onto each projected image to lift the constants.
+It does not require independent choices of entire orbit tuples
+in B.
+
+More generally, any subdirect B whose projections onto finite
+sets of coordinates are surjective meets this density hypothesis,
+including groups that omit the finite-support subgroup.

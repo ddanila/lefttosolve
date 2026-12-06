@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, examine which extensions of the orbit argument survive when the base is an intermediate subgroup between the restricted and full direct products. Check whether a bounded-exponent quotient by the finite-support subgroup suffices.
+- Offline action: For MO 428515, investigate nondense subdirect products with dependencies across orbits. Check whether regrouping coordinates via the finite projections, or extracting a normal kernel from those projections, yields a relative positive identity.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
