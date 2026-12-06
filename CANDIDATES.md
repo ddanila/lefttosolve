@@ -502,6 +502,48 @@ This shows that exact capacity saturation alone
 cannot exclude all core-disjoint four-point lines;
 their asymptotic count requires additional structure.
 
+### Saturated examples in both hull cases
+
+Take the four outside points P_j=(j,0), for j=0,1,2,3.
+The table gives two core endpoint pairs for the two
+witnessing secants of each P_j in each configuration.
+
+| j | Interior-hull configuration | Exterior-hull configuration |
+| --- | --- | --- |
+| 0 | ((−30,−10),(96,32)), ((−22,−28),(110,140)) | ((3,33),(18,198)), ((112,119),(256,272)) |
+| 1 | ((−34,−63),(56,99)), ((−44,−135),(86,255)) | ((26,65),(66,169)), ((127,126),(197,196)) |
+| 2 | ((−70,−40),(101,55)), ((−43,−40),(155,136)) | ((5,24),(14,96)), ((77,60),(242,192)) |
+| 3 | ((−82,−10),(207,24)), ((−101,−32),(172,52)) | ((59,44),(199,154)), ((71,44),(292,187)) |
+
+Exact integer cross products verify 120 distinct
+secants among the sixteen core points in each example.
+Each P_j belongs to exactly its two displayed secants.
+Checking all pairs of the twenty points gives maximum
+collinear multiplicity four. The horizontal four-point
+line misses the core. In the first example each P_j
+is strictly inside the hull, since it is in the
+interior of both crossing witness segments. In the
+second example every core point has positive second
+coordinate, so all four outside points are outside
+the hull.
+
+Apply the saturation completion to either configuration.
+For the exterior example choose the new good points
+in the open upper half-plane, which still permits
+relative algebraic independence. The horizontal
+line keeps all four points outside the hull. In the
+interior example enlarging the core preserves all four
+interior points. For any fixed completion, the
+finitely many required nonvanishing determinants
+remain nonzero under a sufficiently small rational
+perturbation of the new core points, with the new
+outside points recomputed as their designated secant
+intersections. A rational invertible linear change
+avoids repeated first or second coordinates, and a
+common scaling gives integer coordinates. Thus both
+hull versions admit exactly saturated integer
+configurations with a core-disjoint four-point line.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
