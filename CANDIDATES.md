@@ -742,6 +742,45 @@ shallow lines in the interior hull case number
 O(kb³+hbt) for arbitrary cores. Under b²≤Ct this is
 o(t²) if both k and h are o(b).
 
+### A common shallow cap controls extrapolated witnesses
+
+For an exterior outside point, its witnessing secants can
+meet the point by extrapolation past both endpoints. A
+different line may still cut their witness segments.
+Consider core-disjoint four-point lines that have two
+outside points P,Q with the following property: there
+is a core-disjoint line m with at most k core vertices
+on one side, and m crosses a chosen witness segment
+of P and a chosen witness segment of Q. The number of
+such four-point lines is O(kb³) for an arbitrary core.
+
+Use the same shallow-cutting label lists for m, with
+O(b/k) lists each of size O(k). The small side of m
+contains at least one endpoint from each of the two
+witness segments it crosses. Thus for the list covering
+that small side, P and Q both lie on secants incident
+to its O(k) labels. Capacity gives only O(kb) possible
+points for the list, and the pair P,Q determines
+the original four-point line. The proof does not
+require that the original line cut the core hull, or
+that P and Q lie on the two witness segments.
+
+There is also a projective interpretation for lines
+outside the hull. If the original line has all core
+vertices on one side and m misses its four points,
+choose the affine chart with m as the line at infinity.
+The core signs relative to the original line then
+change exactly on one side of m, so the original
+line becomes shallow with the same k. The two
+extrapolated intersections become segment
+intersections because their witnesses' endpoints
+straddle m, and the interior shallow-line reasoning
+applies in that chart. The label-list argument is
+needed to count all the original lines at once, since
+they can use different auxiliary charts. For b²≤Ct
+this covers o(t²) lines when k=o(b), leaving the
+exterior lines with no such common shallow cap.
+
 ## Generic conic cores
 
 On the parabola with algebraically independent parameters,
