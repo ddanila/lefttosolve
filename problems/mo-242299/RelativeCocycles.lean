@@ -1261,7 +1261,7 @@ theorem arbitrary_scalar_fiber_bound {E G : Type*} [Group E] [Group G] [Finite G
     exact he.trans (by split <;> omega)
 
 
-private theorem linearized_quotientConjAction_eq_one {E G : Type*} [Group E] [Group G]
+theorem linearized_quotientConjAction_eq_one {E G : Type*} [Group E] [Group G]
     {p : ℕ} [Fact p.Prime] (S : GroupExtension (Multiplicative (ZMod p)) E G) (g : G) :
     linearizeZModAction p (quotientConjAction S) g = 1 ↔ quotientConjAction S g = 1 := by
   let ρ := linearizeZModAction p (quotientConjAction S)
@@ -2142,7 +2142,17 @@ def RetainsPrimeCharacters {G Q : Type*} [Group G] [Group Q] (H : Subgroup G) : 
     ∃ η : Q →* Multiplicative (ZMod r), Function.Surjective η
 
 open Classical in
-/-- Lift a comparison for all divisibility-monotone rank weights through an
+/-- The comparison has the required order, retains prime characters, and
+dominates the weighted interval. -/
+def HasMarkedRankComparison {G : Type} [Group G] (H : Subgroup G)
+    [Fintype {K : Subgroup G // H ≤ K}] (w : ℕ → ℕ) : Prop :=
+  ∃ (Q : Type) (_ : Group Q) (_ : Fintype (Subgroup Q)),
+    Nat.card Q = H.index ∧ RetainsPrimeCharacters (Q := Q) H ∧
+      (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) ≤
+        ∑ J : Subgroup Q, w (Nat.card J)
+
+open Classical in
+/-- Lift the needed weighted quotient comparison through an
 avoided prime cyclic layer of a squarefree interval, retaining the characters
 needed by the next layer. -/
 theorem lift_squarefree_prime_layer {E G : Type} [Group E] [Group G] [Finite E] [Finite G]
@@ -2151,26 +2161,21 @@ theorem lift_squarefree_prime_layer {E G : Type} [Group E] [Group G] [Finite E] 
     [Fintype {J : Subgroup G // B.map S.rightHom ≤ J}]
     (hd : Disjoint B S.rightHom.ker)
     (hs : Squarefree (B.map S.rightHom).index) (hc : ¬ p ∣ (B.map S.rightHom).index)
-    (comparison : ∀ u : ℕ → ℕ, (∀ ⦃m n⦄, m ∣ n → u m ≤ u n) →
-      ∃ (Q : Type) (_ : Group Q) (_ : Fintype (Subgroup Q)),
-        Nat.card Q = (B.map S.rightHom).index ∧ RetainsPrimeCharacters (Q := Q) (B.map S.rightHom) ∧
-        (∑ J : {J : Subgroup G // B.map S.rightHom ≤ J}, u ((B.map S.rightHom).relIndex J.val)) ≤
-          ∑ J : Subgroup Q, u (Nat.card J))
-    (w : ℕ → ℕ) (hw : ∀ ⦃m n⦄, m ∣ n → w m ≤ w n) :
-    ∃ (Δ : Type) (_ : Group Δ) (_ : Fintype (Subgroup Δ)),
-      Nat.card Δ = B.index ∧ RetainsPrimeCharacters (Q := Δ) B ∧
-      (∑ K : {K : Subgroup E // B ≤ K}, w (B.relIndex K.val)) ≤
-        ∑ K : Subgroup Δ, w (Nat.card K) := by
+    (w : ℕ → ℕ)
+    (product : (quotientConjAction S = 1 ∨
+      ∃ b ∈ B.map S.rightHom, quotientConjAction S b ≠ 1) →
+      HasMarkedRankComparison (B.map S.rightHom) (fun r => w (p * r) + w r))
+    (scalar : (∀ b ∈ B.map S.rightHom, quotientConjAction S b = 1) →
+      HasMarkedRankComparison (B.map S.rightHom)
+        (scalarRankWeight p (Nat.card (linearizeZModAction p (quotientConjAction S)).range) w)) :
+    HasMarkedRankComparison B w := by
   classical
   have hp : p.Prime := Fact.out
   have hcard : Nat.card (Multiplicative (ZMod p)) = p :=
     (Nat.card_eq_fintype_card (α := ZMod p)).trans (ZMod.card p)
   let H := B.map S.rightHom
   by_cases hprod : quotientConjAction S = 1 ∨ ∃ b ∈ H, quotientConjAction S b ≠ 1
-  · let u (r : ℕ) := w (p * r) + w r
-    have hu : ∀ ⦃m n⦄, m ∣ n → u m ≤ u n := fun _ _ h =>
-      Nat.add_le_add (hw (Nat.mul_dvd_mul_left p h)) (hw h)
-    obtain ⟨Q, _, _, hq, hret, hwt⟩ := comparison u hu
+  · obtain ⟨Q, _, _, hq, hret, hwt⟩ := product hprod
     let : Finite Q := Nat.finite_of_card_ne_zero (hq.symm ▸ H.index_ne_zero_of_finite)
     obtain ⟨_, hsize, hcount⟩ := lift_scalar_rank_weight_product S B hd hprod hc hq w hwt
     refine ⟨Multiplicative (ZMod p) × Q, inferInstance, inferInstance, hsize, ?_, hcount⟩
@@ -2188,8 +2193,7 @@ theorem lift_squarefree_prime_layer {E G : Type} [Group E] [Group G] [Finite E] 
     have hnc : ¬ S.rightHom.ker ≤ Subgroup.center E :=
       fun h => hprod (Or.inl ((quotientConjAction_eq_one_iff_central S).mpr h))
     let ρ := linearizeZModAction p (quotientConjAction S)
-    let u := scalarRankWeight p (Nat.card ρ.range) w
-    obtain ⟨Q, _, _, hq, hret, hwt⟩ := comparison u (fun _ _ h => scalarRankWeight_mono_dvd hp hw h)
+    obtain ⟨Q, _, _, hq, hret, hwt⟩ := scalar hH
     let : Finite Q := Nat.finite_of_card_ne_zero (hq.symm ▸ H.index_ne_zero_of_finite)
     have hb : ∀ h ∈ H, ρ h = 1 := fun h hh => (linearized_quotientConjAction_eq_one S h).mpr (hH h hh)
     have hmarks (r : (Nat.card ρ.range).primeFactors) :

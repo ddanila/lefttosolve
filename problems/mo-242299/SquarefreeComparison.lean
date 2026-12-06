@@ -46,16 +46,6 @@ theorem scalarRankWeight_respects_marks {G F : Type*} [Group G] [Finite G]
   · rw [if_pos h, if_pos (hcond.mp h)]
   · rw [if_neg h, if_neg (fun hn => h (hcond.mpr hn))]
 
-open Classical in
-/-- The comparison has the required order, retains prime characters, and
-dominates the weighted interval. -/
-def HasMarkedRankComparison {G : Type} [Group G] (H : Subgroup G)
-    [Fintype {K : Subgroup G // H ≤ K}] (w : ℕ → ℕ) : Prop :=
-  ∃ (Q : Type) (_ : Group Q) (_ : Fintype (Subgroup Q)),
-    Nat.card Q = H.index ∧ RetainsPrimeCharacters (Q := Q) H ∧
-      (∑ K : {K : Subgroup G // H ≤ K}, w (H.relIndex K.val)) ≤
-        ∑ J : Subgroup Q, w (Nat.card J)
-
 private def quotientExtension {G : Type*} [Group G] (N : Subgroup G) [N.Normal] :
     GroupExtension N G (G ⧸ N) where
   inl := N.subtype
@@ -296,5 +286,208 @@ theorem all_marked_comparisons_normal {G : Type} [Group G] [Finite G]
     intro _
     exact all_marked_comparisons_bot
   exact h _ (QuotientGroup.map_mk'_self H)
+
+/-- The avoided prime cyclic layer lifts comparisons that need only be
+available for weights supported by the quotient marks. -/
+theorem lift_all_marked_avoided_prime_layer {E G : Type} [Group E] [Group G]
+    [Finite E] [Finite G] {p : ℕ} [Fact p.Prime]
+    (S : GroupExtension (Multiplicative (ZMod p)) E G) (B : Subgroup E)
+    [Fintype {K : Subgroup E // B ≤ K}]
+    [Fintype {J : Subgroup G // B.map S.rightHom ≤ J}]
+    (hd : Disjoint B S.rightHom.ker)
+    (hs : Squarefree (B.map S.rightHom).index) (hc : ¬ p ∣ (B.map S.rightHom).index)
+    (comparison : HasAllMarkedRankComparisons (B.map S.rightHom)) :
+    HasAllMarkedRankComparisons B := by
+  classical
+  intro w hw hmark
+  let H := B.map S.rightHom
+  have hp : p.Prime := Fact.out
+  have hcard : Nat.card (Multiplicative (ZMod p)) = p :=
+    (Nat.card_eq_fintype_card (α := ZMod p)).trans (ZMod.card p)
+  have transfer (r : ℕ) (hr : r.Prime) (hdvd : r ∣ H.index)
+      (hm : ∃ χ : E →* Multiplicative (ZMod r), Function.Surjective χ ∧ ∀ b ∈ B, χ b = 1) :
+      ∃ ψ : G →* Multiplicative (ZMod r), Function.Surjective ψ ∧ ∀ h ∈ H, ψ h = 1 := by
+    obtain ⟨χ, hχ, hB⟩ := hm
+    have hrp : r ≠ p := fun he => hc (he ▸ hdvd)
+    obtain ⟨ψ, hψ, hbot, _⟩ := prime_character_descends S B hp hr hcard hrp χ hχ hB
+    exact ⟨ψ, hψ, hbot⟩
+  have hweight := rankWeightRespectsMarks_gcd B H w hmark transfer
+  have hfull := rankWeightRespectsMarks_gcd B H (fun r => w (p * r))
+    (rankWeightRespectsMarks_mul B hmark p) transfer
+  have gcd_mono ⦃m n : ℕ⦄ (h : m ∣ n) : m.gcd H.index ∣ n.gcd H.index :=
+    Nat.dvd_gcd ((Nat.gcd_dvd_left _ _).trans h) (Nat.gcd_dvd_right _ _)
+  apply lift_squarefree_prime_layer S B hd hs hc w
+  · intro _
+    apply markedRankComparison_of_gcd H
+    apply comparison _ (fun _ _ h => Nat.add_le_add (hw (Nat.mul_dvd_mul_left p (gcd_mono h))) (hw (gcd_mono h)))
+    intro m n hm
+    exact congrArg₂ (· + ·) (hfull m n hm) (hweight m n hm)
+  · intro hH
+    let ρ := linearizeZModAction p (quotientConjAction S)
+    have hρ : ∀ h ∈ H, ρ h = 1 :=
+      fun h hh => (linearized_quotientConjAction_eq_one S h).mpr (hH h hh)
+    apply markedRankComparison_of_gcd H
+    apply comparison _ (fun _ _ h => scalarRankWeight_mono_dvd hp hw (gcd_mono h))
+    intro m n hm
+    have he := hweight m n hm
+    have hf := hfull m n hm
+    change w (m.gcd H.index) = w (n.gcd H.index) at he
+    change w (p * m.gcd H.index) = w (p * n.gcd H.index) at hf
+    have hg (r : ℕ) (hr : r.Prime) (hd : r ∣ Nat.card ρ.range) :
+        r ∣ m.gcd H.index ↔ r ∣ n.gcd H.index := by
+      have h := hm r hr (prime_character_of_scalar_image H ρ hρ hd)
+      exact ⟨fun hdiv => Nat.dvd_gcd (h.mp (hdiv.trans (Nat.gcd_dvd_left _ _)))
+        (hdiv.trans (Nat.gcd_dvd_right _ _)),
+        fun hdiv => Nat.dvd_gcd (h.mpr (hdiv.trans (Nat.gcd_dvd_left _ _)))
+          (hdiv.trans (Nat.gcd_dvd_right _ _))⟩
+    have hcond : (∃ r : ℕ, r.Prime ∧ r ∣ Nat.card ρ.range ∧ r ∣ m.gcd H.index) ↔
+        (∃ r : ℕ, r.Prime ∧ r ∣ Nat.card ρ.range ∧ r ∣ n.gcd H.index) :=
+      ⟨fun ⟨r, hr, hd, hm⟩ => ⟨r, hr, hd, (hg r hr hd).mp hm⟩,
+        fun ⟨r, hr, hd, hn⟩ => ⟨r, hr, hd, (hg r hr hd).mpr hn⟩⟩
+    change scalarRankWeight p (Nat.card ρ.range) w (m.gcd H.index) =
+      scalarRankWeight p (Nat.card ρ.range) w (n.gcd H.index)
+    unfold scalarRankWeight
+    rw [he, hf]
+    by_cases h : ∃ r : ℕ, r.Prime ∧ r ∣ Nat.card ρ.range ∧ r ∣ m.gcd H.index
+    · rw [if_pos h, if_pos (hcond.mp h)]
+    · rw [if_neg h, if_neg (fun hn => h (hcond.mpr hn))]
+
+/-- At squarefree index, an avoided normal subgroup of prime order falls
+under the marked prime-layer comparison. -/
+theorem lift_all_marked_normal_prime {E : Type} [Group E] [Finite E] (B N : Subgroup E)
+    [N.Normal] {p : ℕ} (hp : p.Prime) (hN : Nat.card N = p)
+    (hs : Squarefree B.index) (havoid : ¬ N ≤ B)
+    [Fintype {K : Subgroup E // B ≤ K}]
+    [Fintype {J : Subgroup (E ⧸ N) // B.map (QuotientGroup.mk' N) ≤ J}]
+    (comparison : HasAllMarkedRankComparisons (B.map (QuotientGroup.mk' N))) :
+    HasAllMarkedRankComparisons B := by
+  let : Fact p.Prime := ⟨hp⟩
+  let S := primeCyclicQuotientExtension N hp hN
+  obtain ⟨hd, hs', hc⟩ := squarefree_primeCyclicQuotient B N hp hN hs havoid
+  let : Fintype {J : Subgroup (E ⧸ N) // B.map S.rightHom ≤ J} := by
+    change Fintype {J : Subgroup (E ⧸ N) // B.map (QuotientGroup.mk' N) ≤ J}
+    infer_instance
+  have hk : S.rightHom.ker = N := QuotientGroup.ker_mk' N
+  exact lift_all_marked_avoided_prime_layer S B (hk.symm ▸ hd) hs' hc comparison
+
+/-- A nontrivial finite solvable group has a minimal normal layer of
+prime-power order. -/
+theorem exists_minimal_normal_prime_power (G : Type*) [Group G] [Finite G]
+    [Group.IsSolvable G] [Nontrivial G] :
+    ∃ (N : Subgroup G) (_ : N.Normal), N ≠ ⊥ ∧
+      (∀ M : Subgroup G, M.Normal → M ≤ N → M = ⊥ ∨ M = N) ∧
+      ∃ (p a : ℕ), p.Prime ∧ Nat.card N = p ^ a := by
+  classical
+  have hex : ∃ n : ℕ, ∃ N : Subgroup G, N.Normal ∧ N ≠ ⊥ ∧ Nat.card N = n :=
+    ⟨_, ⊤, inferInstance, top_ne_bot, rfl⟩
+  obtain ⟨N, hN, hn, hsize⟩ := Nat.find_spec hex
+  let : N.Normal := hN
+  have hmin (M : Subgroup G) (hm : M.Normal) (hMN : M ≤ N) : M = ⊥ ∨ M = N := by
+    by_cases h : M = ⊥
+    · exact Or.inl h
+    · exact Or.inr (Subgroup.eq_of_le_of_card_ge hMN
+        (hsize ▸ Nat.find_min' hex ⟨M, hm, h, rfl⟩))
+  have hcomm : IsMulCommutative N := by
+    apply Subgroup.commutator_self_eq_bot_iff.mp
+    have hc := Group.IsSolvable.commutator_lt_of_ne_bot hn
+    exact (hmin ⁅N, N⁆ inferInstance hc.le).resolve_right (ne_of_lt hc)
+  let : IsMulCommutative N := hcomm
+  have hcard : Nat.card N ≠ 1 := fun h => hn (Subgroup.card_eq_one.mp h)
+  obtain ⟨p, hp, hd⟩ := Nat.exists_prime_and_dvd hcard
+  let : Fact p.Prime := ⟨hp⟩
+  let P : Sylow p N := default
+  let M := (P : Subgroup N).map N.subtype
+  let : (P : Subgroup N).Characteristic := P.characteristic_of_normal inferInstance
+  have hMN : M ≤ N := by
+    rintro x ⟨y, _, rfl⟩
+    exact y.property
+  have hMcard : Nat.card M = Nat.card (P : Subgroup N) := by
+    exact (Nat.card_congr ((P : Subgroup N).equivMapOfInjective N.subtype N.subtype_injective)).symm
+  have hpP : p ∣ Nat.card (P : Subgroup N) := by
+    have h : p ∣ Nat.card (P : Subgroup N) * (P : Subgroup N).index :=
+      (P : Subgroup N).card_mul_index.symm ▸ hd
+    exact (hp.dvd_mul.mp h).resolve_right P.not_dvd_index
+  have hMe : M = N := by
+    refine (hmin M inferInstance hMN).resolve_left ?_
+    intro h
+    rw [← hMcard, h, Subgroup.card_bot] at hpP
+    exact hp.ne_one (Nat.dvd_one.mp hpP)
+  obtain ⟨a, ha⟩ := P.isPGroup'.exists_card_eq
+  exact ⟨N, hN, hn, hmin, p, a, hp, hMe ▸ hMcard.trans ha⟩
+
+/-- Every squarefree interval of a finite solvable group has a weighted
+comparison retaining its bottom-trivial prime characters. -/
+theorem all_marked_comparisons_solvable_squarefree {G : Type} [Group G] [Finite G]
+    [Group.IsSolvable G] (H : Subgroup G) [Fintype {K : Subgroup G // H ≤ K}]
+    (hs : Squarefree H.index) : HasAllMarkedRankComparisons H := by
+  classical
+  suffices hall : ∀ (n : ℕ) (E : Type) [Group E] [Finite E] [Group.IsSolvable E]
+      (B : Subgroup E) [Fintype {K : Subgroup E // B ≤ K}],
+      Nat.card E = n → Squarefree B.index → HasAllMarkedRankComparisons B from
+    hall (Nat.card G) G H rfl hs
+  intro n
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    intro E _ _ _ B _ hn hs
+    rcases subsingleton_or_nontrivial E with hsub | hnontriv
+    · have hB : B = ⊤ := top_unique fun g _ => by
+        rw [hsub.elim g 1]
+        exact B.one_mem
+      let : B.Normal := hB.symm ▸ (inferInstance : (⊤ : Subgroup E).Normal)
+      exact all_marked_comparisons_normal B
+    · let : Nontrivial E := hnontriv
+      obtain ⟨N, _, hN, hmin, p, a, hp, hsize⟩ := exists_minimal_normal_prime_power E
+      have qcomp (L : Subgroup E) [L.Normal] (hL : L ≠ ⊥)
+          [Fintype {J : Subgroup (E ⧸ L) // B.map (QuotientGroup.mk' L) ≤ J}] :
+          HasAllMarkedRankComparisons (B.map (QuotientGroup.mk' L)) := by
+        have hlt : Nat.card (E ⧸ L) < n := by
+          rw [← Subgroup.index_eq_card, ← hn, ← L.card_mul_index]
+          exact lt_mul_of_one_lt_left (Nat.pos_of_ne_zero L.index_ne_zero_of_finite)
+            ((Subgroup.one_lt_card_iff_ne_bot L).mpr hL)
+        exact ih (Nat.card (E ⧸ L)) hlt (E ⧸ L) _ rfl
+          (Squarefree.squarefree_of_dvd (B.index_map_dvd (QuotientGroup.mk'_surjective L)) hs)
+      let : Fintype {J : Subgroup (E ⧸ N) // B.map (QuotientGroup.mk' N) ≤ J} :=
+        Fintype.ofFinite _
+      by_cases hNB : N ≤ B
+      · exact lift_all_marked_quotient_of_le B N hNB (qcomp N hN)
+      · by_cases hBN : (B ⊓ N).Normal
+        · by_cases he : B ⊓ N = ⊥
+          · have hpN := squarefree_layer_relIndex B N hp hsize hs hNB
+            rw [← Subgroup.inf_relIndex_right B N, he, Subgroup.relIndex_bot_left] at hpN
+            exact lift_all_marked_normal_prime B N hp hpN hs hNB (qcomp N hN)
+          · let : (B ⊓ N).Normal := hBN
+            let : Fintype {J : Subgroup (E ⧸ (B ⊓ N : Subgroup E)) //
+                B.map (QuotientGroup.mk' (B ⊓ N)) ≤ J} := Fintype.ofFinite _
+            exact lift_all_marked_quotient_of_le B (B ⊓ N) inf_le_left (qcomp (B ⊓ N) he)
+        · let T := Subgroup.normalizer ((B ⊓ N : Subgroup E) : Set E)
+          let : Fintype {L : Subgroup T // B.subgroupOf T ≤ L} := Fintype.ofFinite _
+          have hT : T ≠ ⊤ := fun he => hBN (Subgroup.normalizer_eq_top_iff.mp he)
+          have hBT : B ≤ T := by
+            apply Subgroup.le_normalizer_iff.mpr
+            intro b hb x hx
+            exact ⟨B.mul_mem (B.mul_mem hb hx.1) (B.inv_mem hb),
+              (inferInstance : N.Normal).conj_mem x hx.2 b⟩
+          have hlt : Nat.card T < n := by
+            rw [← hn, ← T.card_mul_index]
+            exact lt_mul_of_one_lt_right Nat.card_pos (T.one_lt_index_of_ne_top hT)
+          exact lift_all_marked_nonnormal_intersection B N hp hsize hmin hs hBN (qcomp N hN)
+            (ih (Nat.card T) hlt T (B.subgroupOf T) rfl
+              (Squarefree.squarefree_of_dvd
+                (Subgroup.relIndex_dvd_index_of_le hBT) hs))
+
+/-- The subgroup-count comparison in MO 242299 holds for every squarefree
+index in a finite solvable group. -/
+theorem solvable_squarefree_interval_comparison {G : Type} [Group G] [Finite G]
+    [Group.IsSolvable G] (H : Subgroup G) (hs : Squarefree H.index) :
+    ∃ (Q : Type) (_ : Group Q), Nat.card Q = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup Q) := by
+  classical
+  let : Fintype {K : Subgroup G // H ≤ K} := Fintype.ofFinite _
+  obtain ⟨Q, _, _, hsize, _, hcount⟩ :=
+    all_marked_comparisons_solvable_squarefree H hs (fun _ => 1)
+      (fun _ _ _ => le_rfl) (fun _ _ _ => rfl)
+  refine ⟨Q, inferInstance, hsize, ?_⟩
+  simpa only [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ,
+    Nat.card_eq_fintype_card, Nat.cast_id] using hcount
 
 end LeftToSolve.MO242299
