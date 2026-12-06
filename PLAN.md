@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test the rectangle argument when the paired actions have unbounded order. Bounded paired order already gives a uniform shifted power at density above three quarters. Compute whether the terms involving the paired displacements can be controlled directly by the two generating shift orbits.
+- Offline action: For MO 428515, test whether the bounded-index shifted-power argument extends to quartic words with independently placed coefficients. Shifted fourth and eighth powers now have a uniform identity at every positive passing density in the powerful metabelian case. Identify an operator relation that can replace the norm-square identity for a general positive word.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

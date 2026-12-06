@@ -16443,3 +16443,202 @@ norm image on $A$. Evaluating a norm at
 the representative's own fourth power
 now gives the uniform equation
 $s^{2^{k+3}}=1$ throughout the coset.
+
+### A uniform sixteen-power law without a paired-order hypothesis
+
+Let $P$ be a finite 2-group and $A$ a
+shift-invariant abelian normal subgroup
+with $P/A$ abelian. Suppose the
+$P$-action displacements send $A$ into
+$4A$. A shifted quartic passing density
+above $3/4$ forces $s^{16}=1$ for every
+$s\in Pj$, with arbitrary cyclic orders
+of $A$ and arbitrary paired actions.
+In particular it holds for every finite
+powerful metabelian 2-group, by taking
+$A=P'$.
+
+Indeed the quartic law is full on $P/A$
+by majority. For $s=xj$, write
+$T_s=\operatorname{Ad}(s)|_A$ and
+$N_s=I+T_s+T_s^2+T_s^3$. Since $s^4$
+belongs to $A$, $T_s^4=I$. More than
+half of the representatives have
+$N_s=0$ on $A$: a nonzero norm permits
+at most half passing in its $A$-fibre,
+and the overall density exceeds $3/4$.
+
+Modulo $16A$, the map $x\mapsto N_{xj}$
+is a constant plus an additive
+homomorphism into
+$\operatorname{Hom}(A,A/16A)$.
+To see this, write $R_x=I+D_x$ for the
+$P$-action on $A$. Products containing
+two displacements land in $16A$,
+even with powers of the shift action
+between them. Thus the expansion of
+each $(R_xJ)^i$ has only constant and
+linear terms modulo $16A$, and
+$D_{xy}=D_x+D_y+D_xD_y$ reduces to
+$D_x+D_y$. The strict majority of zero
+norms forces the entire affine map
+to vanish, so $N_s(A)\subseteq16A$.
+
+The operator identity $N_s^2=4N_s$
+now gives
+$4N_s(A)=N_s(N_s(A))\subseteq16N_s(A)$.
+It follows by finiteness that
+$4N_s(A)=0$, so $N_s$ kills $4A$.
+On the other hand $P/[A,P]$ has class
+at most two. The projected passing
+density still exceeds $3/4$, so the
+class-two fibre gap puts $s^4$ in
+$[A,P]\subseteq4A$ for every $s$.
+Since $s$ fixes its own fourth power,
+$N_s(s^4)=4s^4$ in additive notation.
+The norm kills this input, giving
+$s^{16}=1$.
+
+The same argument gives a uniform bound
+at any strict majority. Let $\delta>1/2$
+be the passing fraction and choose
+an integer $c\ge0$ with
+$\delta>1/2+2^{-(c+2)}$. Reduce the
+affine norm map further modulo
+$16A+A[2^c]$. If it is nonzero at all,
+its support has density at least one
+half. Every point of that support has
+a norm value of order at least
+$2^{c+1}$, so its fibre passes at most
+a fraction $2^{-(c+1)}$. This contradicts
+the choice of $c$. Hence after quotienting
+by $A[2^c]$ every norm has image in
+sixteen times that quotient. The same
+operator identity shows that its image
+there is killed by four, so on $A$ the
+norm images are killed by $2^{c+2}$.
+Evaluating on the representative's
+own fourth power gives the global
+equation $s^{2^{c+6}}=1$ throughout the
+coset. The sharper exponent sixteen
+above $3/4$ uses the class-two quotient
+to place the fourth powers in $4A$.
+
+### Any positive quartic density gives a bounded-index shifted identity
+
+Let $P$ be a finite 2-group and $A$ an
+abelian normal subgroup with $P/A$
+abelian. Suppose the shift normalizes
+$P$ and $A$, and that the $P$-action
+displacements on $A$ have image in
+$4A$. A shifted quartic passing
+fraction $\delta>0$ gives an identity
+on $P$ with degree bounded in terms
+of $\delta$ alone and a coefficient
+in the original shifted coset.
+
+Recenter at a passing representative
+$j$, so that $j^4=1$. In the abelian
+quotient the passing cosets form the
+kernel of an additive norm. Let $P_0$
+be its preimage, of index $m$. Every
+original pass is in $P_0j$, where the
+relative density is $\delta_0=m\delta$.
+In particular $m\le1/\delta$, and for
+every $s\in P_0j$ one has $s^4\in A$
+and $T_s^4=I$ on $A$.
+
+Choose $c\ge0$ such that
+$\beta=2^{-(c+1)}\le\delta/2$, and reduce
+the norm map modulo $16A+A[2^c]$.
+As in the majority proof, this is a
+constant plus a homomorphism on $P_0$.
+Outside its zero fibre the norm image
+has an element of order at least
+$2^{c+1}$, so the passing fraction in
+each such $A$-fibre is at most $\beta$.
+Since $\delta_0>\beta$, the zero fibre
+is nonempty and contains an actual
+pass $t\in P_0j$. It is a coset of
+the kernel $H$ of that homomorphism,
+of index $q$ in $P_0$. Counting gives
+
+$$
+\delta_0\le \frac1q+\left(1-\frac1q\right)\beta,
+\qquad
+[P:H]=mq\le\frac{2}{\delta}.
+$$
+
+Every $s\in Ht$ has its reduced norm
+zero. On $A/A[2^c]$ the norm image
+lies in sixteen times the quotient.
+As before $N_s^2=4N_s$ forces that
+image to be killed by four there.
+Thus $2^{c+2}N_s=0$ on $A$. Applying
+it to $s^4$ gives $s^{2^{c+6}}=1$
+on the entire coset $Ht$.
+
+Finally take $M=[P:H]!$. The permutation
+action on the cosets of $H$ gives
+$x^M\in H$ for every $x\in P$.
+Substitution yields the positive identity
+
+$$
+(x^M t)^{2^{c+6}}=1\qquad(x\in P).
+$$
+
+For a cover of a finite powerful
+metabelian 2-group by $r$ shifted
+fourth-power tests, take $A=P'$ and
+choose a test of density at least
+$1/r$. Powerful embedding gives the
+image-containment hypothesis. The
+positive identity then has degree at
+most $(2r)!2^{c+6}$, with any $c\ge0$
+such that $2^c\ge r$. This is uniform
+over the covered finite groups; the
+coefficient $t$ may depend on the
+particular group and cover. If the
+original shifts lie in $P$, then so
+does $t$, and this is an ordinary
+positive identity in $P$.
+
+The same bounded-index argument covers a
+shifted $n$-th power whenever the action
+displacements have image in $2^a A$ and
+$m=v_2(n)<2a$. Normalize $j$ at a passing
+element and pass to the kernel of the
+abelian quotient's $n$-term norm just as
+above. The operator norm is affine modulo
+$2^{2a}A$, and its square is $n$ times the
+norm. With $c$ chosen as above, this gives
+an index at most $2/\delta$ and a coset
+on which the norm images, after
+quotienting by $A[2^c]$, lie in
+$2^{2a}$ times the quotient. In a finite
+abelian 2-group multiplication by the
+odd part of $n$ is invertible. Therefore
+$nN(A)=N^2(A)\subseteq2^{2a}N(A)$
+forces $2^m$ to kill the reduced norm
+image. The original norm image is
+killed by $2^{m+c}$. Its value at $s^n$
+is $n s^n$, so the coset law is
+$s^{n2^{2m+c}}=1$. The factorial
+substitution extends this to a
+positive identity on $P$ of bounded
+degree. In particular action image
+containment in $4A$ handles shifted
+eighth powers as well as fourth powers.
+
+The constants are uniform enough for
+arbitrary direct products of finite
+groups covered by at most $r$ such tests,
+with shifts internal to each factor
+and a common finite list of allowed
+test degrees. Choose a dense test in
+each factor and use a common multiple
+of the factorial and coset exponents
+in the factor identities. The tuple of
+the chosen coefficients is an element
+of the direct product and yields a
+single positive identity there.
