@@ -7156,18 +7156,61 @@ are the conjugates of any one complement by
 \(C_{11}\). The field \(q=5\) is covered
 by the isomorphism with \(\operatorname{PSL}_2(4)\).
 
-The same enumeration tests the self-normalizing
-intersection criterion and the normalizer cover
-bound for active factors in proper minimal
+The enumeration also tests the normalizer
+cover bound and the unique-fiber criterion
+below for active factors in proper minimal
 normal subgroups. The normalizer indices in
 the simple group give lower bounds for the
 corresponding indices in the ambient group
 after lifting and taking normalizers.
-All the cases for \(q=9,25\) pass one of
-these tests. The cases left in this calculation
-are one stabilizer class of index 30 for
-\(q=4\), three of index 42 for \(q=7\),
-and four for \(q=11\) with indices
-\(110,110,165,330\). Their simple
-ambient intervals are included in the
-verified counts above.
+The only remaining case in this finite check
+is one class of index \(165\) for \(q=11\).
+Its simple ambient interval is covered by
+the verified counts above.
+
+### Small normalizer kernels can still give unique fibers
+
+In the product comparison through
+\(K\mapsto(D,J)=(K\cap N,KN/N)\), fix
+an attainable pair with \(D<N\). In
+\(N_G(D)/D\), restrict the projection
+onto \(G/N\) to the inverse image of
+\(J\). Its kernel is \(A=N_N(D)/D\).
+Each subgroup \(K/D\) in the fiber is a
+complement to \(A\) and contains \(HD/D\).
+The latter projects isomorphically to
+\(J_0=HN/N\), since \(H\cap N\le D\).
+
+Take one complement as a reference and
+identify the extension with \(A\rtimes J\).
+A second complement defines a homomorphism
+from \(J\) to \(A\rtimes\operatorname{Aut}(A)\),
+using its graph and the reference action
+on \(A\). Let this image act on \(A\)
+by left multiplication followed by the
+automorphism. The stabilizer of the
+identity in \(J\) contains \(J_0\),
+since the two complements agree there.
+Its orbit size therefore divides both
+\([J:J_0]\) and
+\(|A|\,|\operatorname{Aut}(A)|\).
+If these integers are coprime, the
+orbit is a singleton. The graph component
+in \(A\) is then trivial and the two
+complements are equal.
+
+For squarefree \([G:H]\), a sufficient
+condition for injectivity for every
+pair is that the prime divisors of
+\(|A|\,|\operatorname{Aut}(A)|\)
+all divide \([N:N\cap H]\) for every
+proper intersection \(D\). The
+inductive weighted product argument then
+applies without change. The normalizer
+kernel is unchanged when passing to
+the active simple orbit image, since
+its action kernel lies in \(H\cap N\).
+In the small-field enumeration this clears
+seven of the eight cases that remained
+after testing only self-normalizing
+intersections and the normalizer covers.
