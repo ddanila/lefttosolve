@@ -950,6 +950,60 @@ allows a bounded number of layers with sublinear
 thresholds and also allows an unbounded number
 whose thresholds sum to o(b).
 
+### Reversed witness endpoints can occur at positive density
+
+There are saturated examples with Ω(t) exterior
+points whose nearer endpoints in both witnesses are
+on a deeper layer than the farther endpoints. Use
+four small neighborhoods of
+A=(−2,1), B=(−2,−1), C=(0,1/2), D=(0,−1/2).
+The lines AC and BD meet at (2,0), beyond C and D
+when approached from A and B. These strict
+properties hold throughout sufficiently small
+neighborhoods. Put m core vertices in each
+neighborhood. For A and B distribute them on
+small arcs of the circle centered at (−1,0) of
+radius √2. Add three more vertices at
+(0,1), (0,−1), (2/5,0). All A and B vertices
+are exposed by their respective tangent lines to
+the circle. The three extra vertices are exposed
+as well. The hull strictly contains C and D and
+lies in x<1. Place the C and D vertices on the
+circle centered at the origin with radius 1/2.
+Once the outer vertices are peeled, each C and D
+vertex is extreme. Both layer memberships are
+strict and persist under sufficiently small
+perturbations of this finite configuration.
+
+Perturb all core coordinates to be algebraically
+independent in those open neighborhoods. Pair
+the m² secants between the A and C classes
+bijectively with the m² secants between the B
+and D classes. The paired intersections are
+distinct and have exactly their two designated
+witnesses by generic nonconcurrence. Each lies
+outside the hull with its two nearer endpoints
+in the inner layer. There are no five collinear
+points by the generic-core incidence bound and
+the fact that each designated secant is used
+just once.
+
+Apply saturation completion with e=4m+3 and
+b=2e for m≥4. Choose all new core points
+strictly inside the inner hull to preserve
+the first two layers. The original points
+retain both witnesses, their endpoint order,
+and their exterior position. Rational
+perturbation followed by scaling gives integer
+coordinates with the same strict properties.
+At saturation t=b(b+1)/2 the m² preserved
+points have positive density. Hence a count
+based on discarding o(t) points cannot in
+general remove all such witness pairs. The
+construction concerns the points carrying the
+witnesses, with no density claim for four-point
+lines through them.
+
 ### Repeated core labels cost only O(b³) four-point lines
 
 For each core vertex A, let X_A be the set of outside
