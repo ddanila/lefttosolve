@@ -9332,3 +9332,55 @@ This permits a specified inner error in the
 fourth power of the lifted action. It still
 requires a lift on a uniform group with a
 logarithmic Lie ideal kernel.
+
+### Correcting a congruence error in the fourth power of a lift
+
+The lift correction also works for sufficiently deep
+fourth-power errors that are outer. Let U, L, K and M
+be as in the unequal-depth result. Suppose a lift τ
+preserves M and put A=τ⁴ as a linear automorphism
+of L. Assume
+
+    (A−1)L ⊆ 128L,     (A−1)M ⊆ 16M.
+
+Then there is an order-dividing-four lift θ on U
+preserving K and agreeing with τ modulo U³².
+Consequently a quartic norm fibre for τ on U/K of
+density above 7/8 still forces derived length at
+most six. Only equivalence on the shallow projection
+is needed here; the induced actions on U/K can differ.
+
+Define F=(log A)/4 by the convergent operator
+series. The displayed hypotheses give F(L)⊆32L
+and F(M)⊆4M. Indeed for A−1 sending a lattice
+into 2^a times itself, its k-th log term has
+valuation at least ak−v₂(k) there. Hence the
+matrix exponential R(t)=exp(tF) converges for
+all t in ℤ₂, as a restricted power series. It
+preserves L and M and is invertible, with
+inverse R(−t).
+
+To check that R(t) is a Lie automorphism, for
+fixed X,Y expand the difference
+[R(t)X,R(t)Y]−R(t)[X,Y] as a restricted power
+series in t. At t=4k for each nonnegative integer
+k, R(t)=A^k, so the difference is zero. Those
+parameters have an accumulation point in ℤ₂,
+and the one-variable identity theorem gives
+zero for every t. Thus R(t) also gives an
+automorphism of U preserving K. Since F commutes
+with τ, the corrected action θ=τR(−1) satisfies
+
+    θ⁴ = A R(−4) = 1.
+
+Moreover R(−1)−1 sends L into 32L. Thus the
+two quartic norms agree on U/(K U³²), and a
+fibre above 7/8 there is full by the class-three
+density gap. The unequal-depth proof applies
+to θ from precisely that shallow identity.
+
+The second congruence hypothesis ensures that
+the fourth root preserves the unequal-depth
+kernel. It is automatic for a common-depth
+kernel, but is a separate condition for an
+arbitrary Lie ideal M.
