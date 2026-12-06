@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the fiber-count argument extends from A5 to other finite simple groups, using bounds on the largest fiber of an independently twisted cubic.
+- Offline action: For MO 428515, compute whether five cube-one translates can cover GL3(F2), the only remaining five-cubic case for the enumerated actions. Prune by the uncovered points after four translates.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
