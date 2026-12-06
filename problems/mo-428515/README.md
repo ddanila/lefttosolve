@@ -11560,3 +11560,34 @@ eigenvalue bracket families still has exponent eight.
 This realizes sharpness within powerful class-two
 groups. The construction does not place the example
 at a prescribed derived depth of a larger group.
+
+### Central inflation transfers split class-two examples at any exponent
+
+The construction works uniformly for a split bilinear
+class-two group V×W×C over finite abelian 2-groups.
+Write its correction as b(v,w′) and suppose the
+coefficient acts separately on V, W and C, has order
+dividing four, and satisfies the full quartic norm.
+In particular its action U on C satisfies N(U)=0.
+
+If C has exponent dividing 2^e, take one augmentation
+subgroup of (ℤ/2^(e+2))⁴ per homomorphism
+ℓ:C→ℤ/2^e. The same orbit map
+c↦(4ℓ(U^j c)) embeds C equivariantly into the fourth
+multiples of the enlarged center, whose norm is zero.
+Composing b with this injection preserves the full
+quartic and makes the group powerful. It preserves
+the intrinsic central quotient and identifies the
+old commutator subgroup with the new one, with their
+full coefficient actions and pairings. Accordingly
+all eigenspace bracket quotients are preserved, not
+just the particular exponent-eight remainder.
+
+This gives a direct test for arguments using only
+the last class-two commutator form. A restriction
+deduced from powerfulness alone must already hold
+for these split bilinear examples, because the
+enlargement changes neither the central quotient
+nor the form. It can change the power subgroups
+and does not preserve the position of the
+class-two group inside a larger derived series.
