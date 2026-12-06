@@ -23508,3 +23508,98 @@ alone. A bound of four or higher could still be
 sufficient for a positive-cover argument. The
 example itself satisfies the global equation
 \(x^4=1\).
+
+### Higher precision gives a rank test on the congruence layer
+
+An individual cubic matrix over \(\mathbb F_2\)
+always has an integral lift with quartic norm zero.
+Its Jordan blocks have sizes one through three.
+For a block of size \(j\), take the integral
+companion matrix of \(t+1\), \(t^2+1\), or
+\((t+1)(t^2+1)\), respectively. Each polynomial
+divides \(1+t+t^2+t^3\), and its reduction modulo
+two is \((t+1)^j\). Conjugating the direct sum by an
+integral lift of the binary change of basis over
+\(\mathbb Z_2\) gives the specified matrix modulo
+two. Thus higher precision places no additional
+restriction on a single cubic matrix. The same
+passing shift across a coset of the action group
+does impose a constraint.
+
+Let \(G\le\mathrm{GL}(A)\) be the action on a
+homocyclic abelian group \(A=(\mathbb Z/2^n)^m\).
+Suppose \(r\) fixed shifts cover \(G\) by quartic
+norms divisible by \(2^{n-q}\), where
+\(q=\lfloor\log_2 r\rfloor\), as obtained above
+from the shifted quartic cover. For
+\(1\le k<n-q\), let \(K_k\) be the kernel of
+reduction modulo \(2^k\) in \(G\), and let
+\(W\subseteq\operatorname{End}(A/2A)\) be the
+image of \(K_k\) under \(u\mapsto (u-I)/2^k\bmod2\).
+This is an additive subspace because multiplication
+in that congruence layer adds the displacements.
+
+Fix \(g\in G\). As one varies \(gK_k\),
+each shift \(s\) tests the matrices congruent to
+\(T=gs\) modulo \(2^k\), with perturbations
+\(2^kTX\) for \(X\in W\). Conjugating by \(s\)
+permutes \(W\). A shift contributes no solutions
+unless \(N(T)\equiv0\bmod 2^k\), where
+\(N(T)=I+T+T^2+T^3\). Otherwise its condition
+modulo \(2^{k+1}\) is affine on \(W\).
+Put \(B=\bar T-I\) in characteristic two.
+The linear part, up to left multiplication
+by \(\bar T\), is
+\[
+  D_B(X)=B^2X+BXB+XB^2 .
+\]
+This follows by retaining one perturbation
+in each power of \(T\). Terms with two
+perturbations vanish modulo \(2^{k+1}\).
+Reduction of a passing norm modulo two also
+gives \(B^3=0\). The \(r\) affine solution
+sets cover \(W\), so for some passing shift
+\(\operatorname{rank}(D_B|_W)\le q\).
+
+If \(W\) has codimension at most \(c\) in the
+full endomorphism space, then
+\(\operatorname{rank}D_B\le c+q\).
+For \(b_j\) Jordan blocks of size \(j\) in \(B\),
+the Jordan-pair ranks computed above give
+\[
+  \operatorname{rank}D_B
+  =2b_1b_3+b_2^2+4b_2b_3+3b_3^2
+  \ \ge\ \tfrac34(b_2+2b_3)^2 .
+\]
+Thus some shift of every element of the mod-two
+action image has displacement rank at most
+\(\lfloor\sqrt{4(c+q)/3}\rfloor\).
+The bounded-rank diameter argument above now
+bounds the exponent of the mod-two action image
+in terms of \(c,r\) alone. In detail the low-rank
+set \(S\) has density at least \(1/r\), the subgroup
+it generates has index at most \(r\), and each
+element of that subgroup is a product of at most
+\(3r\) members of \(S\). Its displacement rank
+is uniformly bounded, hence so is its order
+by restriction to its displacement image.
+A factorial power enters that subgroup, giving
+an exponent bound for the whole image. With
+the bounded derived length of the congruence
+kernel this gives the same positive descent
+as in the exterior-square case.
+
+This criterion uses a single congruence layer of
+bounded codimension. Without such a hypothesis
+the derivative bound is only on \(W\), which
+can be much smaller than the full endomorphism
+space.
+
+For \(k\ge2\) the spaces \(W_k\) increase under
+the common identification with endomorphisms
+of \(A/2A\). Squaring \(I+2^k X\) gives
+\(I+2^{k+1}X\) modulo \(2^{k+2}\), since
+\(2k\ge k+2\). Thus among the eligible layers
+of depth at least two the last one,
+\(k=n-q-1\), gives the strongest codimension
+bound by this argument.

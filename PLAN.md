@@ -372,7 +372,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, compare the shifted quartic norm condition modulo higher powers of two with the verified characteristic-two example. Look for an additional constraint on the action that comes from the original cover and survives reduction modulo two.
+- Offline action: For MO 428515, test whether the bounded-codimension congruence-layer criterion can be weakened. The first derivative of the shifted quartic norm bounds displacement rank and gives positive descent when the congruence layer has bounded codimension. The unresolved case has sparse congruence layers.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`, `problems/mo-428515/check_four_generator_cubic.cpp`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
