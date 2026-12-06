@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 95337, test the Klein-four support case in CANDIDATES.md using products of known monomial groups. Identify whether a central extension over a Klein-four quotient can remain monomial while all three index-two preimages have nonmonomial quotients.
+- Offline action: For MO 378052, inspect the dependent localization obstruction in CANDIDATES.md when the flat containing a circuit also lies on additional hyperplanes. Identify which part of the central arrangement forces a zero at a primitive root and whether it has a direct row or column certificate.
 - Offline inputs: `CANDIDATES.md`
