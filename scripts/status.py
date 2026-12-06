@@ -983,11 +983,12 @@ def incomplete_queue(data):
             or any(pr.get('head_warning') or pr.get('rivals_unreadable') for pr in data['open']))
 
 
-def queue_cooldown():
-    """Report when a live scan may resume, without taking a lock or using the network."""
+def queue_cooldown(*, include_scan_failure=True):
+    """Report the applicable GitHub deadline without a lock or network read."""
     retry_at, reason = max(
         (throttle_deadline(SCAN_COOLDOWN), 'GitHub throttling'),
-        (throttle_deadline(SCAN_FAILURE) + SCAN_FAILURE_SECONDS, 'an unsuccessful or incomplete live scan'),
+        (throttle_deadline(SCAN_FAILURE) + SCAN_FAILURE_SECONDS if include_scan_failure else 0,
+         'an unsuccessful or incomplete live scan'),
     )
     if retry_at > time.time():
         until = dt.datetime.fromtimestamp(retry_at, dt.timezone.utc).isoformat(timespec='seconds')

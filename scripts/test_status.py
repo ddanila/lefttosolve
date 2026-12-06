@@ -167,6 +167,10 @@ class QueueScan(unittest.TestCase):
                     status, 'run_collector', side_effect=[(None, 'timed out'), ({'open_reachable': True, 'open': []}, None)]) as run:
                 self.assertEqual(status.bounded_collect(1), (None, 'timed out'))
                 self.assertIn('deferred after an unsuccessful or incomplete live scan until', status.bounded_collect(1)[1])
+                self.assertIsNone(status.queue_cooldown(include_scan_failure=False))
+                status.record_throttle(status.SCAN_COOLDOWN, 1800)
+                self.assertIn('GitHub throttling', status.queue_cooldown(include_scan_failure=False))
+                status.SCAN_COOLDOWN.unlink()
                 run.assert_called_once_with(1)
                 os.utime(failure, (0, 0))
                 self.assertEqual(status.bounded_collect(1), ({'open_reachable': True, 'open': []}, None))

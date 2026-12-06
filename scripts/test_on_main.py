@@ -26,9 +26,27 @@ class AuditReads(unittest.TestCase):
             self.assertIsNone(on_main.main_tree())
 
     def test_timeout_returns_without_retrying(self):
-        with patch.object(on_main.subprocess, 'run', side_effect=subprocess.TimeoutExpired('gh', 15)) as run:
+        with patch.object(on_main, 'queue_cooldown', return_value=None), patch.object(
+            on_main.subprocess, 'run', side_effect=subprocess.TimeoutExpired('gh', 15)
+        ) as run:
             self.assertIsNone(on_main.gh_json('path'))
         run.assert_called_once()
+
+    def test_gateway_with_retry_after_records_throttle_without_retrying(self):
+        result = subprocess.CompletedProcess([], 1, 'HTTP/2 502 Bad Gateway\nRetry-After: 1800\n\n', '')
+        with patch.object(on_main, 'queue_cooldown', return_value=None), patch.object(
+            on_main.subprocess, 'run', return_value=result
+        ) as run, patch.object(on_main, 'record_throttle') as record:
+            self.assertIsNone(on_main.gh_json('path', attempts=4))
+        run.assert_called_once()
+        record.assert_called_once_with(on_main.SCAN_COOLDOWN, 1800)
+
+    def test_success_parses_body_after_headers(self):
+        result = subprocess.CompletedProcess([], 0, 'HTTP/2 200 OK\n\n{"object": {"sha": "pinned"}}', '')
+        with patch.object(on_main, 'queue_cooldown', return_value=None), patch.object(
+            on_main.subprocess, 'run', return_value=result
+        ):
+            self.assertEqual(on_main.gh_json('path'), {'object': {'sha': 'pinned'}})
 
     def test_snapshot_disables_lazy_fetch(self):
         with patch.object(on_main, 'bounded_read',

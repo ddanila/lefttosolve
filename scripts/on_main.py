@@ -26,7 +26,8 @@ import subprocess
 import sys
 import time
 
-from status import queue_cooldown
+from status import SCAN_COOLDOWN, queue_cooldown
+from watch_submission import GITHUB_THROTTLE_SECONDS, github_throttling, record_throttle
 
 ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM = 'lefttosolve2/open-math-agents'
@@ -44,28 +45,43 @@ def bounded_read(args, timeout=15):
 
 def gh_json(path, timeout=15, attempts=1, pause=10):
     for attempt in range(attempts):
-        data = bounded_read(['gh', 'api', path], timeout)
+        if queue_cooldown(include_scan_failure=False):
+            return None
         try:
-            if data is not None:
-                return json.loads(data)
-        except ValueError:
-            pass
+            result = subprocess.run(['gh', 'api', '--include', path], capture_output=True,
+                                    text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            result = None
+        if result is not None:
+            headers, _, body = result.stdout.partition('\n\n')
+            wait, limited = github_throttling(headers + '\n' + result.stderr +
+                                              ('' if result.returncode == 0 else '\n' + body))
+            if wait or limited:
+                record_throttle(SCAN_COOLDOWN, max(wait, GITHUB_THROTTLE_SECONDS if limited else 0))
+            if result.returncode == 0:
+                try:
+                    return json.loads(body)
+                except ValueError:
+                    pass
+            if wait or limited or re.search(r'HTTP(?:/\S+)? 50[0234]\b|Bad Gateway',
+                                           headers + '\n' + result.stderr, re.I):
+                return None
         if attempt+1 < attempts:
             time.sleep(pause)
     return None
 
 
-def main_tree(folders=FOLDERS):
+def main_tree(folders=FOLDERS, *, attempts=4):
     """Read both folders at one verified upstream commit."""
-    head = gh_json(f'repos/{UPSTREAM}/git/ref/heads/main', attempts=4)
+    head = gh_json(f'repos/{UPSTREAM}/git/ref/heads/main', attempts=attempts)
     revision = head.get('object', {}).get('sha') if isinstance(head, dict) else None
     if not revision:
         return None
     tree = {}
     for folder in folders:
-        # The proofs listing has over 40,000 entries and takes 10 to 40 seconds: on 2026-12-05 a 15-second single
-        # try deferred every audit for three hours. Four tries of 90 seconds still end within six minutes.
-        data = gh_json(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}', timeout=90, attempts=4)
+        # Large proof trees can take 40 seconds. A targeted audit allows one read per folder,
+        # while a full audit can retry timeouts and malformed responses.
+        data = gh_json(f'repos/{UPSTREAM}/git/trees/{revision}:{folder}', timeout=90 if attempts > 1 else 45, attempts=attempts)
         if not isinstance(data, dict) or data.get('truncated') or not isinstance(data.get('tree'), list):
             return None
         tree.update({f'{folder}/{item["path"]}': item['sha'] for item in data['tree']})
@@ -199,7 +215,7 @@ def main():
         parser.error('--batch uses the waiting table and takes no paths')
     if args.snapshot and (args.batch or not re.fullmatch(r'[0-9a-f]{40}', args.snapshot)):
         parser.error('--snapshot requires a full commit SHA and cannot be combined with --batch')
-    if not args.snapshot and (cooldown := queue_cooldown()):
+    if not args.snapshot and (cooldown := queue_cooldown(include_scan_failure=not args.paths)):
         print(f'ON MAIN DEFERRED: {cooldown}. Continue offline work')
         sys.exit(1)
     asked = args.paths
@@ -227,7 +243,7 @@ def main():
             elif asked:
                 print(f'SNAPSHOT ABSENT {path}')
         return
-    tree = main_tree(folders)
+    tree = main_tree(folders, attempts=1 if asked else 4)
     if tree is None:
         print('ON MAIN DEFERRED: upstream main unavailable. Record next UTC check and continue offline work')
         sys.exit(1)
