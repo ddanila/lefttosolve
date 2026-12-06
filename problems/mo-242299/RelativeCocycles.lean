@@ -555,6 +555,24 @@ theorem character_detects_relIndex {G C : Type*} [Group G] [Group C] [Finite C]
       exact Nat.mul_dvd_mul_right (hd.trans hdiv) p)
 
 
+/-- A prime dividing a cyclic image order gives a surjective quotient
+character that kills the kernel of the original character. -/
+theorem prime_character_of_cyclic_image {G C : Type*} [Group G] [Group C] [Finite C]
+    (hcyc : IsCyclic C) (χ : G →* C) (hχ : Function.Surjective χ)
+    {s : ℕ} (hs : s ∣ Nat.card C) :
+    ∃ ψ : G →* Multiplicative (ZMod s), Function.Surjective ψ ∧ χ.ker ≤ ψ.ker := by
+  let e := (zmodCyclicMulEquiv hcyc).symm
+  let r : Multiplicative (ZMod (Nat.card C)) →* Multiplicative (ZMod s) :=
+    (ZMod.castHom hs (ZMod s)).toAddMonoidHom.toMultiplicative
+  have hr : Function.Surjective r := ZMod.castHom_surjective hs
+  let ψ : G →* Multiplicative (ZMod s) := r.comp (e.toMonoidHom.comp χ)
+  have hψ : Function.Surjective ψ := hr.comp (e.surjective.comp hχ)
+  refine ⟨ψ, hψ, ?_⟩
+  intro g hg
+  change r (e (χ g)) = 1
+  change χ g = 1 at hg
+  rw [hg, map_one, map_one]
+
 /-- For a cyclic image trivial on the bottom, activity over a squarefree
 relative interval is exactly detection of a prime dividing the image order. -/
 theorem cyclic_image_detects_relIndex {G C : Type*} [Group G] [Group C] [Finite C]
@@ -581,17 +599,8 @@ theorem cyclic_image_detects_relIndex {G C : Type*} [Group G] [Group C] [Finite 
     exact ⟨s, hp, hd.trans hC, hd.trans hidx⟩
   · rintro ⟨s, hp, hC, hJ⟩
     let : Fact s.Prime := ⟨hp⟩
-    let e := (zmodCyclicMulEquiv hcyc).symm
-    let r : Multiplicative (ZMod (Nat.card C)) →* Multiplicative (ZMod s) :=
-      (ZMod.castHom hC (ZMod s)).toAddMonoidHom.toMultiplicative
-    have hr : Function.Surjective r := ZMod.castHom_surjective hC
-    let ψ : G →* Multiplicative (ZMod s) := r.comp (e.toMonoidHom.comp χ)
-    have hψ : Function.Surjective ψ := hr.comp (e.surjective.comp hχ)
-    have hb : H ≤ ψ.ker := by
-      intro h hh
-      have he : χ h = 1 := hH hh
-      change r (e (χ h)) = 1
-      rw [he, map_one, map_one]
+    obtain ⟨ψ, hψ, hψker⟩ := prime_character_of_cyclic_image hcyc χ hχ hC
+    have hb : H ≤ ψ.ker := hH.trans hψker
     have hcard : Nat.card (Multiplicative (ZMod s)) = s := by
       change Nat.card (ZMod s) = s
       rw [Nat.card_eq_fintype_card, ZMod.card]
@@ -600,7 +609,7 @@ theorem cyclic_image_detects_relIndex {G C : Type*} [Group G] [Group C] [Finite 
       exact hp.ne_one (Nat.isUnit_iff.mp (hs s (by simpa [pow_two] using he)))
     obtain ⟨j, hj, hj'⟩ :=
       (character_detects_relIndex hp hcard ψ hψ H J hHJ hb hsq).mpr hJ
-    exact ⟨j, hj, fun he => hj' (by change r (e (χ j)) = 1; rw [he, map_one, map_one])⟩
+    exact ⟨j, hj, fun he => hj' (hψker (show j ∈ χ.ker from he))⟩
 
 
 private noncomputable def scalarUnit (F : Type*) [Field F] : (F ≃ₗ[F] F) →* Fˣ where
@@ -643,6 +652,20 @@ theorem scalar_image_detects_relIndex {G F : Type*} [Group G] [Finite G] [Field 
     · rintro ⟨g, hg, hneq⟩
       exact ⟨g, hg, fun h => hneq (Subtype.ext h)⟩
   exact hcond.trans he
+
+/-- The prime marks of a scalar action are realized by quotient characters
+that are trivial on the bottom. -/
+theorem prime_character_of_scalar_image {G F : Type*} [Group G] [Finite G]
+    [Field F] [Finite F] (H : Subgroup G) (ρ : G →* F ≃ₗ[F] F)
+    (hH : ∀ h ∈ H, ρ h = 1) {s : ℕ} (hs : s ∣ Nat.card ρ.range) :
+    ∃ ψ : G →* Multiplicative (ZMod s), Function.Surjective ψ ∧ ∀ h ∈ H, ψ h = 1 := by
+  let : Finite ρ.range := Finite.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
+  have hcyc : IsCyclic ρ.range :=
+    isCyclic_of_injective ((scalarUnit F).comp ρ.range.subtype)
+      ((scalarUnit_injective F).comp Subtype.coe_injective)
+  obtain ⟨ψ, hψ, hker⟩ := prime_character_of_cyclic_image hcyc ρ.rangeRestrict
+    ρ.rangeRestrict_surjective hs
+  exact ⟨ψ, hψ, fun h hh => hker (show h ∈ ρ.rangeRestrict.ker from Subtype.ext (hH h hh))⟩
 
 open Classical in
 /-- In the squarefree, bottom-trivial case the split count is a sum of
@@ -1805,7 +1828,8 @@ theorem lift_marked_scalar_rank_weight {E G Q : Type} [Group E] [Group G] [Group
     ∃ (Δ : Type) (_ : Group Δ) (_ : Fintype (Subgroup Δ)),
       Nat.card Δ = B.index ∧
         (∑ K : {K : Subgroup E // B ≤ K}, w (B.relIndex K.val)) ≤
-          ∑ K : Subgroup Δ, w (Nat.card K) := by
+          (∑ K : Subgroup Δ, w (Nat.card K)) ∧
+        ∃ π : Δ →* Q, Function.Surjective π := by
   classical
   let H := B.map S.rightHom
   let ρ := linearizeZModAction p (quotientConjAction S)
@@ -1847,7 +1871,7 @@ theorem lift_marked_scalar_rank_weight {E G Q : Type} [Group E] [Group G] [Group
     have eQ_val (J : Subgroup Q) : (eQ J).val = J := rfl
     simpa only [Function.comp_apply, eΔ_val, eQ_val, Subgroup.map_bot,
       Subgroup.relIndex_bot_left] using hex
-  refine ⟨Δ, inferInstance, inferInstance, ?_, ?_⟩
+  refine ⟨Δ, inferInstance, inferInstance, ?_, ?_, ⟨R.rightHom, R.rightHom_surjective⟩⟩
   · have hsize := extension_disjoint_bottom_index S B hd
     rw [hsize, Nat.card_congr SemidirectProduct.equivProd, Nat.card_prod, hq, mul_comm]
   · exact ((arbitrary_scalar_marked_weighted_interval_le S B hd hH hs hc w).trans weight_le).trans_eq
@@ -1998,5 +2022,182 @@ theorem prime_character_descends {N E G : Type*} [Group N] [Group E] [Group G]
     exact ⟨S.rightHom x, hψ x⟩
   · rintro b ⟨x, hx, rfl⟩
     exact (hψ x).trans (hB x hx)
+
+/-- If the layer prime is coprime to the quotient index, a surjective
+character of that prime order killing the bottom identifies the extension
+with a direct product and forces the kernel to be central. -/
+theorem prime_character_splits_extension {N E G : Type*}
+    [Group N] [Group E] [Group G] (S : GroupExtension N E G) (B : Subgroup E)
+    {p : ℕ} (hp : p.Prime) (hN : Nat.card N = p)
+    (hc : ¬ p ∣ (B.map S.rightHom).index)
+    (χ : E →* Multiplicative (ZMod p)) (hχ : Function.Surjective χ)
+    (hB : ∀ b ∈ B, χ b = 1) :
+    Function.Bijective (χ.prod S.rightHom) ∧ S.rightHom.ker ≤ Subgroup.center E := by
+  let : NeZero p := ⟨hp.ne_zero⟩
+  let : Finite N := Nat.finite_of_card_ne_zero (hN.symm ▸ hp.ne_zero)
+  let : Fintype N := Fintype.ofFinite N
+  let χN := χ.comp S.inl
+  have hcard : Nat.card (Multiplicative (ZMod p)) = p :=
+    (Nat.card_eq_fintype_card (α := ZMod p)).trans (ZMod.card p)
+  have hn : χN ≠ 1 := by
+    intro ht
+    have hk : S.rightHom.ker ≤ χ.ker := by
+      intro x hx
+      rw [← S.range_inl_eq_ker_rightHom] at hx
+      obtain ⟨n, rfl⟩ := hx
+      change χN n = 1
+      rw [ht, MonoidHom.one_apply]
+    let ψ := S.rightHom.liftOfSurjective S.rightHom_surjective ⟨χ, hk⟩
+    have he (x : E) : ψ (S.rightHom x) = χ x := by simp [ψ]
+    have hψ : Function.Surjective ψ := by
+      intro y
+      obtain ⟨x, rfl⟩ := hχ y
+      exact ⟨S.rightHom x, he x⟩
+    have hb : B.map S.rightHom ≤ ψ.ker := by
+      rintro b ⟨x, hx, rfl⟩
+      change ψ (S.rightHom x) = 1
+      exact (he x).trans (hB x hx)
+    have h := Subgroup.index_dvd_of_le hb
+    rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hψ, Subgroup.card_top, hcard] at h
+    exact hc h
+  have hinj : Function.Injective χN := by
+    have hk := Subgroup.card_dvd_of_le (show χN.ker ≤ (⊤ : Subgroup N) from le_top)
+    rw [Subgroup.card_top, hN] at hk
+    rcases (Nat.dvd_prime hp).mp hk with h | h
+    · exact χN.ker_eq_bot_iff.mp (Subgroup.card_eq_one.mp h)
+    · have htop : χN.ker = ⊤ := Subgroup.eq_of_le_of_card_ge le_top
+        (by rw [Subgroup.card_top, hN, h])
+      exact (hn (MonoidHom.ker_eq_top_iff.mp htop)).elim
+  have hsurj : Function.Surjective χN := by
+    apply ((Fintype.bijective_iff_injective_and_card χN).mpr ⟨hinj, ?_⟩).surjective
+    simpa only [Nat.card_eq_fintype_card] using hN.trans hcard.symm
+  constructor
+  · constructor
+    · apply (χ.prod S.rightHom).ker_eq_bot_iff.mp
+      apply le_antisymm _ bot_le
+      intro x hx
+      change (χ x, S.rightHom x) = (1, 1) at hx
+      have hR : x ∈ S.rightHom.ker := congrArg Prod.snd hx
+      rw [← S.range_inl_eq_ker_rightHom] at hR
+      obtain ⟨n, rfl⟩ := hR
+      have hχn : χN n = χN 1 := (congrArg Prod.fst hx).trans (map_one χN).symm
+      rw [hinj hχn, map_one]
+      exact Subgroup.one_mem _
+    · rintro ⟨a, q⟩
+      obtain ⟨x, rfl⟩ := S.rightHom_surjective q
+      obtain ⟨n, hn⟩ := hsurj (a * (χ x)⁻¹)
+      refine ⟨S.inl n * x, Prod.ext ?_ ?_⟩
+      · change χ (S.inl n * x) = a
+        rw [map_mul]
+        change χN n * χ x = a
+        rw [hn, mul_assoc, inv_mul_cancel, mul_one]
+      · change S.rightHom (S.inl n * x) = S.rightHom x
+        rw [map_mul, S.rightHom_inl, one_mul]
+  · intro x hx
+    rw [← S.range_inl_eq_ker_rightHom] at hx
+    obtain ⟨n, rfl⟩ := hx
+    apply Subgroup.mem_center_iff.mpr
+    intro g
+    have he : S.conjAct g n = n := by
+      apply hinj
+      change χ (S.inl (S.conjAct g n)) = χ (S.inl n)
+      rw [S.inl_conjAct_comm, map_mul, map_mul, map_inv, mul_comm (χ g), mul_inv_cancel_right]
+    have hh := S.inl_conjAct_comm (e := g) (n := n)
+    rw [he] at hh
+    calc
+      g * S.inl n = (g * S.inl n * g⁻¹) * g := by simp [mul_assoc]
+      _ = S.inl n * g := congrArg (· * g) hh.symm
+
+/-- A noncentral prime layer cannot support a bottom-trivial character of
+its own prime order. Every other prime character can be recovered in a
+comparison group projecting onto a quotient model retaining those characters. -/
+theorem prime_characters_transport_noncentral {N E G Q Δ : Type*}
+    [Group N] [Group E] [Group G] [Group Q] [Group Δ]
+    (S : GroupExtension N E G) (B : Subgroup E)
+    {p : ℕ} (hp : p.Prime) (hN : Nat.card N = p)
+    (hc : ¬ p ∣ (B.map S.rightHom).index) (hnc : ¬ S.rightHom.ker ≤ Subgroup.center E)
+    (π : Δ →* Q) (hπ : Function.Surjective π)
+    (retain : ∀ r : ℕ, r.Prime → ∀ ψ : G →* Multiplicative (ZMod r),
+      Function.Surjective ψ → (∀ b ∈ B.map S.rightHom, ψ b = 1) →
+      ∃ η : Q →* Multiplicative (ZMod r), Function.Surjective η)
+    {r : ℕ} (hr : r.Prime) (χ : E →* Multiplicative (ZMod r))
+    (hχ : Function.Surjective χ) (hB : ∀ b ∈ B, χ b = 1) :
+    ∃ η : Δ →* Multiplicative (ZMod r), Function.Surjective η := by
+  have hrp : r ≠ p := by
+    rintro rfl
+    exact hnc (prime_character_splits_extension S B hp hN hc χ hχ hB).2
+  obtain ⟨ψ, hψ, hbot, _⟩ := prime_character_descends S B hp hr hN hrp χ hχ hB
+  obtain ⟨η, hη⟩ := retain r hr ψ hψ hbot
+  exact ⟨η.comp π, hη.comp hπ⟩
+
+/-- A comparison group retains the bottom-trivial prime characters of an
+interval if it has a surjective character of each required prime order. -/
+def RetainsPrimeCharacters {G Q : Type*} [Group G] [Group Q] (H : Subgroup G) : Prop :=
+  ∀ r : ℕ, r.Prime → ∀ χ : G →* Multiplicative (ZMod r),
+    Function.Surjective χ → (∀ h ∈ H, χ h = 1) →
+    ∃ η : Q →* Multiplicative (ZMod r), Function.Surjective η
+
+open Classical in
+/-- Lift a comparison for all divisibility-monotone rank weights through an
+avoided prime cyclic layer of a squarefree interval, retaining the characters
+needed by the next layer. -/
+theorem lift_squarefree_prime_layer {E G : Type} [Group E] [Group G] [Finite E] [Finite G]
+    {p : ℕ} [Fact p.Prime] (S : GroupExtension (Multiplicative (ZMod p)) E G)
+    (B : Subgroup E) [Fintype {K : Subgroup E // B ≤ K}]
+    [Fintype {J : Subgroup G // B.map S.rightHom ≤ J}]
+    (hd : Disjoint B S.rightHom.ker)
+    (hs : Squarefree (B.map S.rightHom).index) (hc : ¬ p ∣ (B.map S.rightHom).index)
+    (comparison : ∀ u : ℕ → ℕ, (∀ ⦃m n⦄, m ∣ n → u m ≤ u n) →
+      ∃ (Q : Type) (_ : Group Q) (_ : Fintype (Subgroup Q)),
+        Nat.card Q = (B.map S.rightHom).index ∧ RetainsPrimeCharacters (Q := Q) (B.map S.rightHom) ∧
+        (∑ J : {J : Subgroup G // B.map S.rightHom ≤ J}, u ((B.map S.rightHom).relIndex J.val)) ≤
+          ∑ J : Subgroup Q, u (Nat.card J))
+    (w : ℕ → ℕ) (hw : ∀ ⦃m n⦄, m ∣ n → w m ≤ w n) :
+    ∃ (Δ : Type) (_ : Group Δ) (_ : Fintype (Subgroup Δ)),
+      Nat.card Δ = B.index ∧ RetainsPrimeCharacters (Q := Δ) B ∧
+      (∑ K : {K : Subgroup E // B ≤ K}, w (B.relIndex K.val)) ≤
+        ∑ K : Subgroup Δ, w (Nat.card K) := by
+  classical
+  have hp : p.Prime := Fact.out
+  have hcard : Nat.card (Multiplicative (ZMod p)) = p :=
+    (Nat.card_eq_fintype_card (α := ZMod p)).trans (ZMod.card p)
+  let H := B.map S.rightHom
+  by_cases hprod : quotientConjAction S = 1 ∨ ∃ b ∈ H, quotientConjAction S b ≠ 1
+  · let u (r : ℕ) := w (p * r) + w r
+    have hu : ∀ ⦃m n⦄, m ∣ n → u m ≤ u n := fun _ _ h =>
+      Nat.add_le_add (hw (Nat.mul_dvd_mul_left p h)) (hw h)
+    obtain ⟨Q, _, _, hq, hret, hwt⟩ := comparison u hu
+    let : Finite Q := Nat.finite_of_card_ne_zero (hq.symm ▸ H.index_ne_zero_of_finite)
+    obtain ⟨_, hsize, hcount⟩ := lift_scalar_rank_weight_product S B hd hprod hc hq w hwt
+    refine ⟨Multiplicative (ZMod p) × Q, inferInstance, inferInstance, hsize, ?_, hcount⟩
+    intro r hr χ hχ hB
+    by_cases hrp : r = p
+    · subst r
+      exact ⟨MonoidHom.fst _ _, fun a => ⟨(a, 1), rfl⟩⟩
+    · obtain ⟨ψ, hψ, hbot, _⟩ := prime_character_descends S B hp hr hcard hrp χ hχ hB
+      obtain ⟨η, hη⟩ := hret r hr ψ hψ hbot
+      exact ⟨η.comp (MonoidHom.snd _ _), hη.comp (fun q => ⟨(1, q), rfl⟩)⟩
+  · have hH : ∀ b ∈ H, quotientConjAction S b = 1 := by
+      intro b hb
+      by_contra hn
+      exact hprod (Or.inr ⟨b, hb, hn⟩)
+    have hnc : ¬ S.rightHom.ker ≤ Subgroup.center E :=
+      fun h => hprod (Or.inl ((quotientConjAction_eq_one_iff_central S).mpr h))
+    let ρ := linearizeZModAction p (quotientConjAction S)
+    let u := scalarRankWeight p (Nat.card ρ.range) w
+    obtain ⟨Q, _, _, hq, hret, hwt⟩ := comparison u (fun _ _ h => scalarRankWeight_mono_dvd hp hw h)
+    let : Finite Q := Nat.finite_of_card_ne_zero (hq.symm ▸ H.index_ne_zero_of_finite)
+    have hb : ∀ h ∈ H, ρ h = 1 := fun h hh => (linearized_quotientConjAction_eq_one S h).mpr (hH h hh)
+    have hmarks (r : (Nat.card ρ.range).primeFactors) :
+        ∃ ψ : Q →* Multiplicative (ZMod r.val), Function.Surjective ψ := by
+      have hr := Nat.mem_primeFactors.mp r.property
+      obtain ⟨χ, hχ, hχbot⟩ := prime_character_of_scalar_image H ρ hb hr.2.1
+      exact hret r.val hr.1 χ hχ hχbot
+    choose ψ hψ using hmarks
+    obtain ⟨Δ, _, _, hsize, hcount, π, hπ⟩ :=
+      lift_marked_scalar_rank_weight S B hd hH hs hc hq ψ hψ w hwt
+    exact ⟨Δ, inferInstance, inferInstance, hsize,
+      fun _ hr χ hχ hB => prime_characters_transport_noncentral S B hp hcard hc hnc π hπ
+        hret hr χ hχ hB, hcount⟩
 
 end LeftToSolve.MO242299
