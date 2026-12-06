@@ -3,6 +3,7 @@
 
 import argparse
 from math import isqrt
+from textwrap import fill
 
 from generate_prime_range import prime_factors
 
@@ -55,6 +56,68 @@ def slot_witnesses(floor, limit, slots):
         yield (q, *witnesses)
 
 
+def lean_interval(lower, upper, pairs):
+    """Emit the Lean wrapper for a further interval of the two-slot screen."""
+    rows = [(q, r, k, modulus, residue, (r - first_partner(9403, q)) // MODULUS)
+            for q, r, k, modulus, residue in pairs if lower <= q * r]
+    lines = [f'import Factor6263PairCertificates{lower}',
+             f'-- Generate modular sums for products in [{lower}, {upper}) with',
+             f'-- screen_6263_prime_pairs.py 9403 {upper} and generate_modular_sum.py',
+             '-- using --block-size 1024 --blocks-per-module 4.']
+    lines.extend(f'import ModularSum{m}_{k}_{q}' for q, _, k, m, _, _ in rows)
+    lines.append(f'''
+namespace OMA.A284760
+open Finset
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem candidatesExcluded (q j : ℕ)
+    (hm : (q, j) ∈ primePairCandidatesBetween {lower} {upper}) :
+    let r := partnerAtLeast 9403 q + 6262 * j
+    let n := 6263 * (q * r)
+    q.Prime → r.Prime → ¬ n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2) := by
+  dsimp only
+  intro hq hr
+  have hc : primePairCandidatesBetween {lower} {upper} =''')
+    candidates = [(q, j) for q, _, _, _, _, j in rows]
+    lines.append(fill(str(candidates), width=100, initial_indent='      ',
+                      subsequent_indent='       ') + ' := by decide +kernel')
+    lines.append('  rw [hc] at hm\n  simp at hm')
+    if rows:
+        lines.append('  rcases hm with ' + ' | '.join(['⟨rfl, rfl⟩'] * len(rows)))
+    for q, r, k, modulus, residue, j in rows:
+        lines.append(f'''  · have he : partnerAtLeast 9403 {q} + 6262 * {j} = {r} := by decide +kernel
+    rw [he] at hr ⊢
+    have hs : (∑ i ∈ range {q}, modularPower ({q} ^ 2) i {k}) % {q} ^ 2 = {residue} := by
+      rw [show ({q} : ℕ) ^ 2 = {modulus} by decide]
+      exact ModularSum{modulus}_{k}_{q}.residue
+    exact not_quartic_zero_three_primes_of_middle_sum {q} {r} {k} {residue}
+      hq hr (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hs''')
+    lines.append(f'''
+/-- The checked modular sums extend the three-prime product floor. -/
+theorem quartic_zero_three_prime_product_ge_{upper} (q r : ℕ)
+    (hq : q.Prime) (hr : r.Prime) (hqr : q ≤ r) (hqne : q ≠ 6263) (hrne : r ≠ 6263)
+    (hn : 7 ≤ 6263 * (q * r)) (ho : Odd (6263 * (q * r)))
+    (hz : (6263 * (q * r)) ^ 4 ∣
+      ∑ i ∈ Ico 1 (6263 * (q * r)), i ^ (6263 * (q * r) - 2)) :
+    {upper} ≤ q * r :=
+  quartic_zero_three_prime_product_ge_of_slot_interval {lower} {upper} (by decide)
+    quartic_zero_three_prime_product_ge_{lower} candidatesExcluded q r hq hr hqr hqne hrne hn ho hz
+
+/-- Below this bound a composite quartic zero divisible by 6263 has a prime cofactor. -/
+theorem quartic_zero_6263_has_prime_cofactor_lt_{upper} (n : ℕ)
+    (hn : 7 ≤ n) (ho : Odd n) (hcomp : ¬ n.Prime) (hp : 6263 ∣ n)
+    (hbound : n < 6263 * {upper})
+    (hz : n ^ 4 ∣ ∑ i ∈ Ico 1 n, i ^ (n - 2)) :
+    ∃ q, q.Prime ∧ 9203 ≤ q ∧ q < {upper} ∧ n = 6263 * q ∧
+      q ≡ 3289 [MOD 6262] :=
+  quartic_zero_6263_has_prime_cofactor_of_pair_bound n {upper} hn ho hcomp hp hbound
+    (by decide) quartic_zero_three_prime_product_ge_{upper} hz
+
+end OMA.A284760''')
+    return '\n'.join(lines)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('floor', type=int, help='certified odd floor for q and r')
@@ -64,6 +127,8 @@ def main():
                         help='print the divisor list for a single partner slot')
     output.add_argument('--slot-witnesses', type=int, metavar='SLOTS',
                         help='print q and one divisor witness for each partner slot')
+    output.add_argument('--lean-interval', type=int, metavar='LOWER',
+                        help='emit the two-slot Lean wrapper building on an earlier checked cutoff')
     args = parser.parse_args()
     floor, limit = args.floor, args.limit
     if floor <= 101 or floor % 2 == 0:
@@ -79,9 +144,15 @@ def main():
         for row in slot_witnesses(floor, limit, slots):
             print(*row, sep='\t')
         return
+    if args.lean_interval is not None and not (
+        floor == 9403 and 154862549 <= args.lean_interval < limit <= 206179581
+    ):
+        parser.error('--lean-interval requires floor 9403 and bounds in the checked two-slot grid')
     divisors, pairs = scan(floor, limit)
     if args.witnesses:
         print(divisors)
+    elif args.lean_interval is not None:
+        print(lean_interval(args.lean_interval, limit, pairs))
     else:
         for row in pairs:
             print(*row, sep='\t')
