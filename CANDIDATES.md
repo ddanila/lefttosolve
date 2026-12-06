@@ -13127,3 +13127,36 @@ maximal subgroup classes in
 indices 27, 36, 40, 40 and 45,
 matching the small-tail
 exclusion.
+
+### Sporadic squarefree-index screen
+
+The [CTblLib calculation](problems/mo-242299/check_sporadic_squarefree_maxima.g)
+compares the orders of all 26 sporadic
+simple groups with their catalogued maximal
+subgroups. The only groups with any
+squarefree maximal index are the five
+Mathieu groups and \(J_1\). Thus the other
+20 sporadic simple groups cannot occur with
+a proper squarefree-index bottom subgroup.
+The calculation uses CTblLib 1.3.11,
+whose release notes confirm that the
+Monster maximal subgroup tables are
+complete. [CTblLib release notes](https://docs.gap-system.org/pkg/ctbllib/doc/chap1.html)
+
+The surviving maximal indices, recording
+a repeated number for distinct classes, are:
+
+| Simple group | Squarefree maximal indices |
+| --- | --- |
+| \(M_{11}\) | 11, 55, 66, 165 |
+| \(M_{12}\) | 66, 66 |
+| \(M_{22}\) | 22, 77, 231, 330 |
+| \(M_{23}\) | 23, 253, 253, 506, 1771 |
+| \(M_{24}\) | 759, 1771, 3795 |
+| \(J_1\) | 266, 1045, 1463, 2926 |
+
+These indices bound where to look for
+squarefree subgroups. The remaining
+calculation must still handle proper
+refinements inside those maximal
+subgroups and their extension fibers.
