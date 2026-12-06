@@ -9002,3 +9002,47 @@ section by raising the positive cover operator
 to the corresponding bounded power. This leaves
 order-four actions with unbounded squared
 displacement outside the argument.
+
+### Full shifted quartic fibres from the bounded-exponent step
+
+The bounded-exponent argument also upgrades the
+original fourth-power test to a full identity at
+a uniform density. In a finite powerful 2-group P
+each lower central term is powerfully embedded,
+so [γ_i(P),P]≤γ_i(P)⁴. These terms are themselves
+powerful, and their fourth-power subgroup is the
+set of fourth powers. If P′ has exponent dividing
+2^e, successive lower central terms reduce the
+exponent bound by two binary powers each time.
+Hence P has class at most 1+⌈e/2⌉.
+[Abdollahi and Traustason, powerful lower central terms](https://paperzz.com/doc/6973354/on-locally-finite-p-groups-satisfying-an-engel-condition)
+
+In particular, for a shifted quartic (xj)⁴=1
+with θ=Ad(j)|_P involutory and density greater
+than 3/4, the preceding result gives exponent
+at most four for P′, so P has class at most
+two. The class-two fibre gap applies to the
+product of the four θ-twists and yields
+(xj)⁴=1 for every x. When j² lies in P instead,
+the preceding exponent bound on P′ is sixteen,
+so the class bound is three. A fibre above
+7/8 is then full in this case as well.
+
+More generally, if squared displacements have
+order at most 2^k with k≥1, the preceding bound
+e=k+3 gives class at most c=1+⌈(k+3)/2⌉ once
+the density exceeds 3/4. The class-c fibre
+gap therefore gives the full identity for
+density greater than 1−2^(−c).
+
+The bound can be imposed after quotienting by
+an invariant subgroup in the upper central
+series. If Z is θ-invariant, Z≤Z_l(P), and
+the action on P/Z is involutory, apply the
+first exponent argument on P/Z. Once the
+density exceeds 3/4 the quotient has class
+at most two. Hence P has class at most l+2,
+and the fourth-power fibre is full if its
+density exceeds 1−2^(−(l+2)). In particular
+central squared displacements need no order
+bound for the threshold 7/8 to suffice.
