@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 337981 R2, extend the prime-power denominator audit to numbers A times a prime power, with the same coprime A on both sides. Derive the linear p-adic congruence using the first two divisor moments of A and isolate when a base prime can disappear from the reduced denominator.
+- Offline action: For MO 337981 R2, test the denominator method on squarefree numbers. In the exact product form for the first two divisor moments, identify how primes can cancel from the reduced denominator and whether the largest prime divisor can be recovered when it exceeds all other prime factors by a fixed factor.
 - Offline inputs: `CANDIDATES.md`
