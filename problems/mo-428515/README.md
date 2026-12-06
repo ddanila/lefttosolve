@@ -23301,6 +23301,9 @@ the one internal value.
 
 ### A three-generator calculation moves the third derived subgroup into degree nine
 
+Run [check_three_generator_cubic.py](check_three_generator_cubic.py)
+with Python 3 to reproduce the elimination.
+
 In the algebra over \(\mathbb F_2\) of displacement
 words on three generators, truncate at degree eight.
 For every positive generator word \(g\) of length
