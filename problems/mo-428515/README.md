@@ -24712,3 +24712,52 @@ rank-one matrices. It gives a separate
 criterion for applying the same derived-length
 argument whenever such a space is found in
 an early congruence layer.
+
+### Early commutators can supply an identity direction
+
+For \(i,j\ge1\) and \(i+j<P\), the binary
+layers satisfy
+\[
+  [W_i,W_j]\ \subseteq\ W_{i+j},
+\]
+where the left side is the span of additive
+matrix commutators. Indeed, for lifts
+\(U=I+2^iX\) and \(V=I+2^jY\),
+\[
+  UVU^{-1}V^{-1}-I=(UV-VU)U^{-1}V^{-1}
+  \equiv 2^{i+j}(XY-YX)\pmod {2^{i+j+1}}.
+\]
+If \(P-i-j>q\), the cumulative budget shows
+that the selected shift annihilates this
+commutator space under \(D_B\). This allows
+identity directions at depth \(i+j\) to be
+tested from directions at earlier, different
+depths, without lifting the identity itself
+by hand.
+
+More generally, on an action-invariant section
+preserved by the directions used in the
+commutators, suppose an induced element of
+this span is \(I+E\) with
+\(\operatorname{rank}E\le c\). The derivative
+descends to the section and gives
+\[
+  B^2=D_B(I)=D_B(E),\qquad \operatorname{rank}B^2\le3c
+\]
+there. This works even when no original
+direction at depth \(i\) or \(j\) is
+close to the identity.
+
+For example, on a section \(S\oplus Q\) take
+opposite off-diagonal directions, one induced
+as \(X:Q\to S\) at depth \(i\), the other
+as \(Y:S\to Q\) at depth \(j\), with all
+other blocks zero. Their commutator induces
+\(\operatorname{diag}(XY,YX)\) in characteristic
+two. If \(X,Y\) are mutually inverse between
+the two summands, this gives the identity
+on the entire section. More generally the
+sum of the ranks of \(I_S-XY\) and \(I_Q-YX\)
+can be used as \(c\). The action need only
+preserve the section itself; it need not
+preserve the chosen two summands.
