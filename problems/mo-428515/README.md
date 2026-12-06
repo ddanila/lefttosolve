@@ -16642,3 +16642,94 @@ in the factor identities. The tuple of
 the chosen coefficients is an element
 of the direct product and yields a
 single positive identity there.
+
+### Ordinary positive covers bound exponent in powerful groups of bounded derived length
+
+Let $P$ be a finite powerful 2-group of
+derived length at most $d$. Suppose a fibre
+of an ordinary positive word of degree
+$n\ge1$, with coefficients in $P$, has
+density $\delta>0$. Put $B=P/P'$ and
+$m=\exp B$. Then
+
+$$
+m\le n/\delta,\qquad
+\exp P\mid m^{\,2^d-1}.
+$$
+
+In fact the word in $B$ has the form
+$x^n b$ for one constant $b$, since its
+coefficients lie in $P$. The projected
+fibre is contained in a coset of $B[n]$.
+As the projection has equal-sized fibres,
+$[B:B[n]]\le1/\delta$. The exponent of
+$B[n]$ divides $n$ and that of the quotient
+divides its order. Hence $m$ divides
+$n[B:B[n]]$.
+
+For the exponent lift, first suppose $P$
+is metabelian and put $A=P'$. Each
+conjugation action $R$ of $P$ on $A$
+has order dividing $m$, since $x^m\in A$
+for all $x\in P$ and $A$ is abelian.
+Powerful embedding gives
+$(R-I)A\subseteq4A$. Such an action has
+displacement image with exponent dividing
+its order. Indeed for $U=R-I$,
+$(R^2-I)A=(2U+U^2)A=2U(A)$:
+the inclusion into $2U(A)$ and the reverse
+inclusion modulo $4U(A)$ follow from
+$U^2(A)\subseteq4U(A)$, and finiteness
+gives equality. Iteration proves the
+claim for any power-of-two order.
+Thus $[A,P]$ has exponent dividing $m$,
+as it is generated in the abelian group
+$A$ by the displacement images.
+
+In $P/[A,P]$ the commutator subgroup is
+central and the abelianization still
+has exponent dividing $m$. Therefore
+each commutator in this quotient has
+order dividing $m$, by the class-two
+identity $[x^m,y]=[x,y]^m$. Hence
+$A/[A,P]$ has exponent dividing $m$,
+and $A$ has exponent dividing $m^2$.
+This proves the exponent lift for
+derived length two.
+
+For larger $d$, apply the metabelian
+bound in $P/P''$ to obtain
+$\exp(P'/P'')\mid m^2$. The derived
+subgroup $P'$ is itself powerful, by
+powerful embedding. Induction therefore
+gives $\exp P'\mid (m^2)^{2^{d-1}-1}$.
+Lifting through $P/P'$ adds one more
+factor of $m$, proving the formula.
+
+Consequently, a cover by $r$ ordinary
+positive equations of degrees at most
+$D$ implies $\exp P\le (rD)^{2^d-1}$.
+This follows by choosing a fibre with
+density at least $1/r$. The exponent
+bound gives a parameter-free positive
+identity and works for mixed degrees
+and independently placed coefficients.
+The same conclusion holds for a
+residually finite 2-group of derived
+length at most $d$ whose finite quotients
+are powerful 2-groups. The cover
+projects to every quotient and gives
+a uniform bound there, so all elements
+satisfy a common power identity by
+residual finiteness.
+
+The same bound also holds for a directed
+union of finite powerful 2-groups of
+derived length at most $d$. For any
+element, choose a finite stage containing
+it and all the coefficients of the
+cover. The cover restricts to that stage
+and the uniform exponent bound applies
+there. This is a quantitative refinement
+of the earlier qualitative exclusion of
+solvable groups.

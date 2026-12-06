@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the bounded-index shifted-power argument extends to quartic words with independently placed coefficients. Shifted fourth and eighth powers now have a uniform identity at every positive passing density in the powerful metabelian case. Identify an operator relation that can replace the norm-square identity for a general positive word.
+- Offline action: For MO 428515, examine quartic covers on a nonabelian socle. The bounded-derived-length powerful case now has a uniform exponent for ordinary words of every degree. For quartic equations on a product of simple factors, separate the 2+2 coordinate pattern into conditional quadratic fibres and identify what remains for four occurrences in one factor.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
