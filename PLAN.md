@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test what a dense cube-one coset forces in finite 3-groups. The dense-target reduction produces such a coset after quotienting by a bounded normal subgroup, but the layer ranks alone do not bound derived length.
+- Offline action: For MO 428515, test dense cube-one norms with nontrivial actions on fixed direct factors. Begin with abelian 3-groups and compare the norm image with the action on the subgroup of large powers.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

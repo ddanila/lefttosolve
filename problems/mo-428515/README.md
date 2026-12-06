@@ -4113,3 +4113,53 @@ union still has density at least 1/2, since
 quotient fibers have equal sizes. This
 reduction uses actual coverage to control
 targets where the layer ranks alone do not.
+
+## Exact density for a norm that permutes 3-group factors
+
+Let P be a finite direct product of 3-groups and
+let α be an action of order dividing three that
+permutes its direct factors. The norm equations
+separate across the orbits of that permutation.
+On a three-cycle with isomorphic factors H,
+choose identifications along α so that the action
+is a pure cycle. This is possible because the
+composition around the cycle is α³ = 1.
+For the cube-one equation, the three output
+conditions then reduce to xyz = 1 in H. The
+other two outputs are cyclic rotations of
+that product. Thus this orbit contributes
+exactly 1/|H| to the density. For an arbitrary
+fixed target, one output still fixes z uniquely
+given x and y, so the density contribution is
+at most 1/|H|. All these conditions on disjoint
+orbits are independent.
+
+Consequently any norm fiber of density δ
+forces the product of |H| over the moving
+orbits to be at most 1/δ. In particular the
+whole moving subproduct has order at most
+δ^(-3). This excludes a dense norm in a cyclic
+wreath section with a base factor of unbounded
+order, even in characteristic three where
+small ranks on central layers are inconclusive.
+
+If α is the identity on the fixed factors,
+a fixed factor with exponent greater than
+three contributes at most 7/9. For the
+identity target this is Laffey's bound for
+finite 3-groups. For a nonidentity target b,
+inversion pairs its fiber with the equally
+large disjoint fiber at b^(-1), so the bound
+there is at most 1/2. [Laffey, The number of solutions of x³ = 1 in a 3-group](https://doi.org/10.1007/BF01301629)
+
+Thus if at least one of r covering cubic
+norms has these permutation actions and has
+density at least 1/r, for that norm the moving
+subproduct has order at most r³, and at most
+floor(log_(9/7) r) fixed factors have exponent
+greater than three. In particular this
+conclusion applies when all r tests have
+these actions, since a cover supplies a
+fiber of density at least 1/r. Nontrivial
+order-three actions on fixed factors are
+outside the fixed-factor estimate.
