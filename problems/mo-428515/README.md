@@ -25161,3 +25161,60 @@ satisfies \(\ker X^2\le\operatorname{im} X^2\), then
 A nilpotent \(X\) whose Jordan blocks all have size at least
 four is one example of that inclusion, even when \(X\)
 has no invertible part.
+
+### The derivative yields a common inversion automorphism
+
+Let \(\mathcal W\) be any invariant span of early directions
+on a binary section, with no commutativity assumption.
+Let \(T\) be a passing shifted element with
+\((T-I)^3=0\) and \(D_{T-I}(\mathcal W)=0\).
+On \(\mathcal W\) write \(\alpha(X)=TXT^{-1}\).
+We have \(T^4=I\), and the expanded derivative shows
+\[
+  XT^2=(1+\alpha+\alpha^2)(X).
+\]
+In particular right multiplication by \(T^2\) preserves
+\(\mathcal W\). Its square is the identity. But the square
+of \(1+\alpha+\alpha^2\) in characteristic two is
+\(1+\alpha^2+\alpha^4=\alpha^2\). Hence \(\alpha^2=1\)
+on \(\mathcal W\), the displayed operator reduces to
+\(\alpha\), and
+\[
+  TX=XT^{-1}\qquad(X\in\mathcal W).
+\]
+Replacing \(T\) by its inverse in this last equality also
+gives \(XT=T^{-1}X\). In particular products \(XY\) of two
+directions commute with every such \(T\), whether or not
+\(X\) and \(Y\) commute with each other.
+
+Let \(\mathcal P\subseteq G\) be the set of all binary
+elements with cubic displacement zero and derivative
+annihilating \(\mathcal W\), and put \(H=\langle\mathcal P\rangle\).
+The set is invariant under conjugation by \(G\). The shift
+cover from the derivative budget gives
+\[
+  |\mathcal P|\ge |G|/r,\qquad [G:H]\le r.
+\]
+Assume the directions in \(\mathcal W\) have zero common
+kernel. Any word in the elements of \(\mathcal P\) that
+evaluates to the identity still evaluates to the identity
+when each generator is replaced by its inverse, keeping
+the order of the word. Indeed, call the latter value \(z\).
+The intertwining identity for each generator, extended
+multiplicatively, gives \(Xz=X\) for every \(X\in\mathcal W\).
+The zero common kernel gives \(z=I\). The same conclusion
+holds if the collective image of \(\mathcal W\) spans the
+section, by using \(zX=X\). Thus in either case sending each
+generator \(T\) to \(T^{-1}\) defines an automorphism
+\(\beta\) of \(H\) with \(\beta^2=1\).
+
+In the finite 2-group situation apply the dense-involution
+bound to \(H\rtimes\langle b\rangle\), where \(b\) has order
+two and acts by \(\beta\). Each \(Tb\) with \(T\in\mathcal P\)
+has square one, giving density at least \(1/(2r)\). This
+bounds the derived length of \(H\) in terms of \(r\).
+Since \(G/H\) has order at most \(r\), the same holds for
+\(G\). In particular one invertible early direction is
+enough without any assumption on its conjugates. More
+generally it suffices to find an invariant span with
+either zero common kernel or full collective image.
