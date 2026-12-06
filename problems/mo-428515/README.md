@@ -8272,3 +8272,48 @@ the numerical derived-length bound
 The bound applies to the full weak-congruence operator
 actions and their duals. It does not assert a bound for
 an arbitrary group admitting a near-full quartic fibre.
+
+### A uniform density gap on abelian operator cosets
+
+Let H be a finite operator group normalized by J, and
+let K be an abelian, normal, θ-invariant subgroup of H,
+where θ=Ad(J). No finiteness assumption on the underlying
+module is needed. Fix S=TJ for T in H. On the coset KS
+the operator norm has the form
+
+    1 + kS + (kS)² + (kS)³ = Σ_(j=0)^3 χ_j(k) S^j,
+
+where χ₀=1 and χ_j(k) is the product of the first j
+conjugates of k by S. Every χ_j is a homomorphism into
+the abelian group K, since S normalizes K. In particular
+all the character values commute, even though S need
+not commute with any of them.
+
+For any finite group K and commuting invertible
+operator-valued characters χ₁,…,χ_m of K, a function
+f(k)=Σ_j χ_j(k) C_j either vanishes identically or has
+support of density at least 2^(1−m). To see this,
+for each a use the difference
+
+    f(ka) − χ_m(a) f(k).
+
+It has at most m−1 terms of the same kind, since the
+character values commute, and its support has density
+at most twice the support density of f. If the latter
+is less than 2^(1−m), induction makes all these
+differences zero. Then f(k)=χ_m(k)f(1), so any nonzero
+value forces full support. The case m=1 follows from
+invertibility. This proof works in every characteristic
+and permits arbitrary operators C_j on the right.
+
+It follows that any KS with more than seven eighths of
+its operator norms zero has every norm zero. If the
+exceptional fraction in H is ε, the fraction of K-cosets
+that are not full is at most 8ε. In particular one
+obtains the full operator norm on H whenever ε is less
+than 1/(8[H:K]). This also gives full cosets in the
+unbounded-index case, where it leaves open how to
+control the remaining cosets. The argument is for the
+operator sum associated to an exact quartic splitting
+coset and does not require the operators in K to be
+unipotent.
