@@ -13952,45 +13952,44 @@ by 56 at index 135.
 
 ### Irreducible prime-order actions on a coprime layer
 
-Suppose the split elementary abelian layer (V=mathbb F_r^d)
-has an irreducible action with image of prime order (p
-e r).
-Write (X,Y) for the quotient group and bottom stabilizer,
-and (Lle V) for the bottom intersection.
-Assume ([X:Y]) is squarefree and coprime to (r).
-If (Y) acts nontrivially, it already has the full image.
-For every (Jge Y), averaging relative to (Y) gives
-one complement per attainable intersection, since (V/D)
+Suppose the split elementary abelian layer \(V=\mathbb F_r^d\)
+has an irreducible action with image of prime order \(p\ne r\).
+Write \(X,Y\) for the quotient group and bottom stabilizer,
+and \(L\le V\) for the bottom intersection.
+Assume \([X:Y]\) is squarefree and coprime to \(r\).
+If \(Y\) acts nontrivially, it already has the full image.
+For every \(J\ge Y\), averaging relative to \(Y\) gives
+one complement per attainable intersection, since \(V/D\)
 has zero fixed space unless it is zero. A central layer
-of dimension (d-dim L) therefore suffices.
+of dimension \(d-\dim L\) therefore suffices.
 
-Suppose (Y) acts trivially, so (p) is marked by the
-action character. If (0<L<V), a (J) detecting the
+Suppose \(Y\) acts trivially, so \(p\) is marked by the
+action character. If \(0<L<V\), a \(J\) detecting the
 character can have only the full layer as its intersection.
-For other (J), the possible intersections are all
-subspaces containing (L) and each fiber has size one
+For other \(J\), the possible intersections are all
+subspaces containing \(L\) and each fiber has size one
 by coprime averaging. Hence the same central comparison
-also works in this case. When (L=V), only the quotient
+also works in this case. When \(L=V\), only the quotient
 interval contributes.
 
-For (L=0), the total fiber over a (J) missing the
-character is the number (s_r(d)) of all subspaces of
-(V). Over a (J) detecting it, the only intersections
-are (0,V), with respectively (r^d,1) relative
+For \(L=0\), the total fiber over a \(J\) missing the
+character is the number \(s_r\(d\)\) of all subspaces of
+\(V\). Over a \(J\) detecting it, the only intersections
+are \(0,V\), with respectively \(r^d,1\) relative
 complements by averaging. This gives an inclusion-monotone
-weight whenever (s_r(d)le 1+r^d). Use the weighted
-squarefree comparison retaining the (p)-character and
-let its comparison group act on a copy of (V) via that
+weight whenever \(s_r\(d\)\le 1+r^d\). Use the weighted
+squarefree comparison retaining the \(p\)-character and
+let its comparison group act on a copy of \(V\) via that
 character. Over each subgroup it realizes the corresponding
 weight exactly. This is a total-count comparison, since
 detection can remove intermediate layer dimensions.
 
-The inequality holds for (d=2), where (s_r(2)=r+3),
-and for (d=3) and (rge3), where (s_r(3)=2r^2+2r+4).
-It fails already at (d=3,r=2), where 16 exceeds 9,
+The inequality holds for \(d=2\), where \(s_r\(2\)=r+3\),
+and for \(d=3\) and \(r\ge3\), where \(s_r\(3\)=2r^2+2r+4\).
+It fails already at \(d=3,r=2\), where 16 exceeds 9,
 so monotonicity requires a different comparison there.
-GAP checked the irreducible (C_3) action on (C_2^2)
-with quotient (S_5	imes C_3) and bottom projecting to the
-point stabilizer (S_4). The comparison matched 20 at index
-60 with (L=0), and the central comparison bounded 6 by 8
-at index 30 with a line for (L).
+GAP checked the irreducible \(C_3\) action on \(C_2^2\)
+with quotient \(S_5\times C_3\) and bottom projecting to the
+point stabilizer \(S_4\). The comparison matched 20 at index
+60 with \(L=0\), and the central comparison bounded 6 by 8
+at index 30 with a line for \(L\).
