@@ -14478,3 +14478,5 @@ at all nine relative orders.
 The standalone [IntervalComparison.lean](problems/mo-242299/IntervalComparison.lean) proves the normal-bottom case in the exact shape of the upstream existential target. It also proves that intersection with a subgroup transitive on the bottom cosets injects the subgroup interval and preserves the coset index, and combines these lemmas into a comparison-lifting theorem. The upstream statement inspected at blob `629ecda98e65` remains general. These are local reductions toward it.
 
 The same Lean file now proves that the restriction preserves every relative index, that coprime subgroup indices imply a factorization, and hence that a Sylow subgroup is transitive at prime-power index. It also proves the full upstream comparison at prime index using the cyclic group of that order.
+
+At prime-square index, Lean now verifies the disjoint nonbase-coset bound of at most p+1 strict intermediate subgroups. The comparison group is the additive plane over ZMod p. Its p+1 lines and its two endpoints give the required subgroup count.

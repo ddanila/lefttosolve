@@ -37,32 +37,37 @@ theorem restrict_injective {G : Type*} [Group G] (H P : Subgroup G)
     rw [← heq'] at hpl
     exact K.val.mul_mem hpl (K.property hh)
 
+private def cosetEmbedding {G : Type*} [Group G] (H K : Subgroup G) :
+    (K ⧸ H.subgroupOf K) ↪ G ⧸ H where
+  toFun := Quotient.map' (fun k : K => (k : G)) (by
+    intro x y h
+    rw [QuotientGroup.leftRel_apply] at h ⊢
+    exact h)
+  inj' := by
+    intro x y
+    refine Quotient.inductionOn₂ x y ?_
+    intro u v huv
+    have hr : QuotientGroup.leftRel H (u : G) (v : G) := Quotient.exact huv
+    apply Quotient.sound
+    change QuotientGroup.leftRel (H.subgroupOf K) u v
+    rw [QuotientGroup.leftRel_apply] at hr ⊢
+    exact hr
+
 /-- The transitive subgroup has the same coset index as the original interval. -/
 theorem restrict_index {G : Type*} [Group G] (H P : Subgroup G)
     (hPH : ∀ g : G, ∃ p ∈ P, ∃ h ∈ H, p * h = g) :
     (H.subgroupOf P).index = H.index := by
-  have rel (p q : P) :
-      QuotientGroup.leftRel (H.subgroupOf P) p q ↔
-        QuotientGroup.leftRel H (p : G) (q : G) := by
-    rw [QuotientGroup.leftRel_apply, QuotientGroup.leftRel_apply]
-    rfl
-  let f : P ⧸ H.subgroupOf P → G ⧸ H :=
-    Quotient.map' (fun p : P => (p : G)) (fun p q hp => (rel p q).mp hp)
-  have hf : Function.Bijective f := by
-    constructor
-    · intro a b
-      refine Quotient.inductionOn₂ a b ?_
-      intro p q hpq
-      exact Quotient.sound ((rel p q).mpr (Quotient.exact hpq))
-    · intro a
-      refine Quotient.inductionOn a ?_
-      intro g
-      obtain ⟨p, hp, h, hh, rfl⟩ := hPH g
-      refine ⟨QuotientGroup.mk (⟨p, hp⟩ : P), Quotient.sound ?_⟩
-      have hx : QuotientGroup.leftRel H p (p * h) := by
-        simpa [QuotientGroup.leftRel_apply] using hh
-      exact hx
-  exact Nat.card_congr (Equiv.ofBijective f hf)
+  let f := cosetEmbedding H P
+  have hf : Function.Surjective f := by
+    intro a
+    refine Quotient.inductionOn a ?_
+    intro g
+    obtain ⟨p, hp, h, hh, rfl⟩ := hPH g
+    refine ⟨QuotientGroup.mk (⟨p, hp⟩ : P), Quotient.sound ?_⟩
+    have hx : QuotientGroup.leftRel H p (p * h) := by
+      simpa [QuotientGroup.leftRel_apply] using hh
+    exact hx
+  exact Nat.card_congr (Equiv.ofBijective f ⟨f.injective, hf⟩)
 
 /-- Restriction to a transitive subgroup preserves each overgroup's relative index. -/
 theorem restrict_relIndex {G : Type*} [Group G] {H P K : Subgroup G} (hHK : H ≤ K)
@@ -97,21 +102,8 @@ theorem factor_of_coprime_index {G : Type*} [Group G] [Finite G] (H K : Subgroup
       ← Subgroup.relIndex_mul_index (show H ⊓ K ≤ H from inf_le_left)]
     exact dvd_mul_left _ _
   have hdiv : H.index ∣ H.relIndex K := coprime.dvd_of_dvd_mul_right hdvd
-  let f : K ⧸ H.subgroupOf K → G ⧸ H :=
-    Quotient.map' (fun k : K => (k : G)) (by
-      intro x y h
-      rw [QuotientGroup.leftRel_apply] at h ⊢
-      exact h)
-  have hinj : Function.Injective f := by
-    intro x y
-    refine Quotient.inductionOn₂ x y ?_
-    intro u v huv
-    have hr : QuotientGroup.leftRel H (u : G) (v : G) := Quotient.exact huv
-    apply Quotient.sound
-    change QuotientGroup.leftRel (H.subgroupOf K) u v
-    rw [QuotientGroup.leftRel_apply] at hr ⊢
-    exact hr
-  have hle : H.relIndex K ≤ H.index := Nat.card_le_card_of_injective f hinj
+  let f := cosetEmbedding H K
+  have hle : H.relIndex K ≤ H.index := Nat.card_le_card_of_injective f f.injective
   have hpos : 0 < H.relIndex K := Nat.card_pos
   have heq : H.relIndex K = H.index := le_antisymm hle (Nat.le_of_dvd hpos hdiv)
   let : Fintype (K ⧸ H.subgroupOf K) := Fintype.ofFinite _
@@ -119,7 +111,7 @@ theorem factor_of_coprime_index {G : Type*} [Group G] [Finite G] (H K : Subgroup
   have hcard : Fintype.card (K ⧸ H.subgroupOf K) = Fintype.card (G ⧸ H) := by
     change Nat.card (K ⧸ H.subgroupOf K) = Nat.card (G ⧸ H) at heq
     simpa only [Nat.card_eq_fintype_card] using heq
-  have hsurj := ((Fintype.bijective_iff_injective_and_card f).mpr ⟨hinj, hcard⟩).surjective
+  have hsurj := ((Fintype.bijective_iff_injective_and_card f).mpr ⟨f.injective, hcard⟩).surjective
   intro g
   obtain ⟨q, hq⟩ := hsurj (QuotientGroup.mk g)
   obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective q
@@ -177,5 +169,227 @@ theorem prime_index {G : Type} [Group G] [Finite G] (H : Subgroup G)
   refine ⟨Γ, inferInstance, ?_, Nat.card_le_card_of_injective f hf⟩
   change Nat.card (ZMod H.index) = H.index
   rw [Nat.card_eq_fintype_card, ZMod.card]
+
+
+private theorem card_ne_base {α : Type*} [Finite α] (a : α) :
+    Nat.card {x : α // x ≠ a} = Nat.card α - 1 := by
+  classical
+  let : Fintype α := Fintype.ofFinite _
+  let : Fintype {x : α // x ≠ a} := Fintype.ofFinite _
+  have he := Fintype.card_congr (Equiv.optionSubtypeNe a)
+  rw [Fintype.card_option] at he
+  simp only [Nat.card_eq_fintype_card]
+  omega
+
+/-- At index \(p^2\), there are at most \(p+1\) strict intermediate subgroups. -/
+theorem prime_square_middle_bound {G : Type*} [Group G] [Finite G] (H : Subgroup G)
+    {p : ℕ} (hp : p.Prime) (hi : H.index = p ^ 2) :
+    Nat.card {K : Subgroup G // H < K ∧ K < ⊤} ≤ p + 1 := by
+  classical
+  let Mid := {K : Subgroup G // H < K ∧ K < ⊤}
+  let Base (K : Subgroup G) : K ⧸ H.subgroupOf K := QuotientGroup.mk 1
+  let Cosets (K : Mid) := {x : K.val ⧸ H.subgroupOf K.val // x ≠ Base K.val}
+  let b : G ⧸ H := QuotientGroup.mk 1
+  have idx (K : Mid) : H.relIndex K.val = p := by
+    obtain ⟨i, hi2, hik⟩ :=
+      (Nat.dvd_prime_pow hp).mp (Subgroup.relIndex_dvd_index_of_le K.property.1.le |>.trans
+        (show H.index ∣ p ^ 2 by rw [hi]))
+    have h0 : i ≠ 0 := by
+      intro h
+      have hle : K.val ≤ H := Subgroup.relIndex_eq_one.mp (by simpa [h] using hik)
+      exact K.property.1.not_ge hle
+    have h2 : i ≠ 2 := by
+      intro h
+      have hm := Subgroup.relIndex_mul_index K.property.1.le
+      rw [hik, h, hi] at hm
+      have hk : K.val.index = 1 := by
+        apply Nat.eq_of_mul_eq_mul_left (pow_pos hp.pos 2)
+        simpa using hm
+      exact K.property.2.ne (Subgroup.index_eq_one.mp hk)
+    have h1 : i = 1 := by omega
+    simpa [h1] using hik
+  let f (z : Sigma Cosets) : {x : G ⧸ H // x ≠ b} :=
+    ⟨cosetEmbedding H z.1.val z.2.val, fun hz =>
+      z.2.property ((cosetEmbedding H z.1.val).injective hz)⟩
+  have hinj : Function.Injective f := by
+    rintro ⟨K, x, hx⟩ ⟨L, y, hy⟩ hxy
+    have hm : K.val = L.val := by
+      obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective x
+      obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective y
+      have he : cosetEmbedding H K.val (QuotientGroup.mk k) =
+          cosetEmbedding H L.val (QuotientGroup.mk l) := congrArg Subtype.val hxy
+      have hkl : QuotientGroup.leftRel H (k : G) (l : G) := Quotient.exact he
+      rw [QuotientGroup.leftRel_apply] at hkl
+      have hkin : (k : G) ∈ L.val := by
+        have hprod := L.val.mul_mem l.property (L.val.inv_mem (L.property.1.le hkl))
+        simpa using hprod
+      have hlt : H < K.val ⊓ L.val := by
+        refine lt_of_le_of_ne (le_inf K.property.1.le L.property.1.le) ?_
+        intro h
+        have hkH : (k : G) ∈ H := by
+          exact (congrArg (fun S : Subgroup G => (k : G) ∈ S) h).mpr ⟨k.property, hkin⟩
+        apply hx
+        have hr : QuotientGroup.leftRel (H.subgroupOf K.val) k 1 := by
+          rw [QuotientGroup.leftRel_apply]
+          change (k : G)⁻¹ * 1 ∈ H
+          simpa using H.inv_mem hkH
+        exact Quotient.sound hr
+      have eq_of_le (M : Mid) (hM : K.val ⊓ L.val ≤ M.val) :
+          K.val ⊓ L.val = M.val := by
+        have hm := Subgroup.relIndex_mul_relIndex H (K.val ⊓ L.val) M.val hlt.le hM
+        have hd := dvd_of_mul_right_eq _ hm
+        rw [idx M] at hd
+        obtain h | h := (Nat.dvd_prime hp).mp hd
+        · exact False.elim (hlt.not_ge (Subgroup.relIndex_eq_one.mp h))
+        · rw [h, idx M] at hm
+          have hr : (K.val ⊓ L.val).relIndex M.val = 1 := by
+            apply Nat.eq_of_mul_eq_mul_left hp.pos
+            simpa using hm
+          exact le_antisymm hM (Subgroup.relIndex_eq_one.mp hr)
+      exact (eq_of_le K inf_le_left).symm.trans (eq_of_le L inf_le_right)
+    have hKL : K = L := Subtype.ext hm
+    subst L
+    congr 1
+    exact Subtype.ext ((cosetEmbedding H K.val).injective (congrArg Subtype.val hxy))
+  have hcount (K : Mid) : Nat.card (Cosets K) = p - 1 := by
+    rw [card_ne_base (Base K.val)]
+    exact congrArg (· - 1) (idx K)
+  let : Fintype Mid := Fintype.ofFinite _
+  let : ∀ K : Mid, Fintype (Cosets K) := fun _ => Fintype.ofFinite _
+  have hs : Nat.card (Sigma Cosets) = Nat.card Mid * (p - 1) := by
+    simp only [Nat.card_eq_fintype_card] at hcount ⊢
+    simp [Fintype.card_sigma, hcount]
+  have h := Nat.card_le_card_of_injective f hinj
+  rw [hs, card_ne_base b] at h
+  change Nat.card Mid * (p - 1) ≤ H.index - 1 at h
+  rw [hi] at h
+  have hfactor : p ^ 2 - 1 = (p + 1) * (p - 1) := by
+    have hp1 := hp.one_lt
+    rw [Nat.mul_sub_left_distrib]
+    have hr : (p + 1) * p = p ^ 2 + p := by ring
+    rw [hr]
+    omega
+  rw [hfactor] at h
+  exact Nat.le_of_mul_le_mul_right h (Nat.sub_pos_of_lt hp.one_lt)
+
+
+private theorem card_option_eq {α : Type*} [Finite α] :
+    Nat.card (Option α) = Nat.card α + 1 := by
+  classical
+  let : Fintype α := Fintype.ofFinite _
+  simp [Nat.card_eq_fintype_card]
+
+private def addEndpoints {α β : Type*} (f : α ↪ β) (lo hi : β)
+    (hne : lo ≠ hi) (hlo : ∀ a, f a ≠ lo) (hhi : ∀ a, f a ≠ hi) :
+    Option (Option α) ↪ β where
+  toFun
+    | none => lo
+    | some none => hi
+    | some (some a) => f a
+  inj' := by
+    rintro (_ | (_ | a)) (_ | (_ | b)) h
+    · rfl
+    · exact (hne h).elim
+    · exact (hlo b h.symm).elim
+    · exact (hne h.symm).elim
+    · rfl
+    · exact (hhi b h.symm).elim
+    · exact (hlo a h).elim
+    · exact (hhi a h).elim
+    · exact congrArg (fun x => some (some x)) (f.injective h)
+
+private theorem plane_subgroup_lower (p : ℕ) [Fact p.Prime] :
+    p + 3 ≤ Nat.card (Subgroup (Multiplicative (ZMod p × ZMod p))) := by
+  let F := ZMod p
+  let slope (m : F) : F →+ F :=
+    { toFun := fun x => x * m
+      map_zero' := zero_mul _
+      map_add' := fun x y => add_mul x y m }
+  let vertical : AddSubgroup (F × F) := (AddMonoidHom.fst F F).ker
+  let line : Option F → AddSubgroup (F × F)
+    | none => vertical
+    | some m => (slope m).graph
+  have smem (m : F) : (1, m) ∈ line (some m) := by
+    change 1 * m = m
+    simp
+  have vmem : ((0, 1) : F × F) ∈ line none := rfl
+  have vnot (m : F) : ((1, m) : F × F) ∉ line none := by
+    change (1 : F) ≠ 0
+    exact one_ne_zero
+  have snot (m : F) : ((0, 1) : F × F) ∉ line (some m) := by
+    change ¬ (0 : F) * m = 1
+    simp
+  have linj : Function.Injective line := by
+    rintro (_ | a) (_ | b) h
+    · rfl
+    · exact (vnot b (h.symm ▸ smem b)).elim
+    · exact (vnot a (h ▸ smem a)).elim
+    · have hmem : (1, a) ∈ line (some b) := h ▸ smem a
+      change 1 * b = a at hmem
+      simpa using hmem.symm
+  have lbot (m : Option F) : line m ≠ ⊥ := by
+    intro h
+    cases m with
+    | none =>
+      have hm := vmem
+      rw [h, AddSubgroup.mem_bot] at hm
+      exact one_ne_zero (congrArg Prod.snd hm)
+    | some m =>
+      have hm := smem m
+      rw [h, AddSubgroup.mem_bot] at hm
+      exact one_ne_zero (congrArg Prod.fst hm)
+  have ltop (m : Option F) : line m ≠ ⊤ := by
+    intro h
+    cases m with
+    | none => exact vnot 0 (h.symm ▸ AddSubgroup.mem_top _)
+    | some m => exact snot m (h.symm ▸ AddSubgroup.mem_top _)
+  let e := addEndpoints (⟨line, linj⟩ : Option F ↪ AddSubgroup (F × F))
+    ⊥ ⊤ bot_ne_top lbot ltop
+  have hc := Nat.card_le_card_of_injective (AddSubgroup.toSubgroup ∘ e)
+    (AddSubgroup.toSubgroup.injective.comp e.injective)
+  rw [card_option_eq, card_option_eq, card_option_eq] at hc
+  change Nat.card (ZMod p) + 1 + 1 + 1 ≤ _ at hc
+  rw [Nat.card_eq_fintype_card, ZMod.card] at hc
+  simpa [Nat.add_assoc] using hc
+
+/-- The upstream comparison at the square of a prime. -/
+theorem prime_square {G : Type} [Group G] [Finite G] (H : Subgroup G) {p : ℕ}
+    (hp : p.Prime) (hi : H.index = p ^ 2) :
+    ∃ (Γ : Type) (_ : Group Γ), Nat.card Γ = H.index ∧
+      Nat.card {K : Subgroup G // H ≤ K} ≤ Nat.card (Subgroup Γ) := by
+  classical
+  let : Fact p.Prime := ⟨hp⟩
+  let Mid := {K : Subgroup G // H < K ∧ K < ⊤}
+  let Full := {K : Subgroup G // H ≤ K}
+  have hne : H ≠ ⊤ := by
+    intro he
+    rw [he, Subgroup.index_top] at hi
+    have := hp.one_lt
+    rw [pow_two] at hi
+    nlinarith
+  let f : Mid ↪ Full := ⟨fun K => ⟨K.val, K.property.1.le⟩,
+    fun _ _ he => Subtype.ext (congrArg (fun K : Full => K.val) he)⟩
+  let e := addEndpoints f ⟨H, le_rfl⟩ ⟨⊤, le_top⟩
+    (fun he => hne (congrArg Subtype.val he))
+    (fun K he => K.property.1.ne (congrArg Subtype.val he).symm)
+    (fun K he => K.property.2.ne (congrArg Subtype.val he))
+  have hs : Function.Surjective e := by
+    intro K
+    by_cases hK : K.val = H
+    · exact ⟨none, Subtype.ext hK.symm⟩
+    by_cases ht : K.val = ⊤
+    · exact ⟨some none, Subtype.ext ht.symm⟩
+    · exact ⟨some (some ⟨K.val, lt_of_le_of_ne K.property (fun he => hK he.symm),
+        lt_of_le_of_ne le_top ht⟩), rfl⟩
+  have hc := Nat.card_congr (Equiv.ofBijective e ⟨e.injective, hs⟩)
+  rw [card_option_eq, card_option_eq] at hc
+  refine ⟨Multiplicative (ZMod p × ZMod p), inferInstance, ?_, ?_⟩
+  · change Nat.card (ZMod p × ZMod p) = H.index
+    rw [Nat.card_prod, Nat.card_eq_fintype_card, ZMod.card, hi, pow_two]
+  · change Nat.card Full ≤ _
+    rw [← hc]
+    have hb : Nat.card Mid ≤ p + 1 := prime_square_middle_bound H hp hi
+    have hu : Nat.card Mid + 1 + 1 ≤ p + 3 := by omega
+    exact hu.trans (plane_subgroup_lower p)
 
 end LeftToSolve.MO242299
