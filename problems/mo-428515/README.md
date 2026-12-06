@@ -18791,3 +18791,238 @@ their average valuation. The open question for this
 approach is whether one can choose a basis or a subgroup
 of bounded index in which the cover rules out the
 obstructing cycles.
+
+### A basis-independent obstruction to forcing deep centralization
+
+The reweighting condition is not forced by a bounded shifted
+quartic cover, even after restricting the congruence kernel to
+bounded index. Put \(R=\mathbb Z/2^n\mathbb Z\) and take \(A=R^8\)
+as four rank-two blocks. Let \(K\) act diagonally, with matrix
+\(\operatorname{diag}(u_j,u_j^{-1})\) on block \(j\), where
+the \(u_j\in 1+4R\) are independent. Let \(a\) act by the
+quarter turn on every block, and let \(c\) cyclically permute
+the four blocks. These are commuting actions of order four
+normalizing \(K\), and \(\langle a,c\rangle\) intersects \(K\)
+trivially. Set
+\[
+  P=K\rtimes\langle a,c\rangle,\qquad F=A\rtimes P.
+\]
+Here \(K\) is the modulo-four kernel of the action of \(P\).
+Every element over the \(a\)-coset of \(F\) modulo
+\(A\rtimes K\) has fourth power one. On each block its action
+is \(\operatorname{diag}(u,u^{-1})J\), where \(J\) is the
+quarter turn, and the square of this block matrix is \(-I\).
+Its quartic norm is zero. The sixteen shifts \(h^{-1}a\)
+for \(h\in\langle a,c\rangle\) therefore cover \(F\).
+
+Consider any cover of \(F\) using at most \(r\) shifts,
+with \(r<2^n\). At least one shift must have odd \(c\)-component
+in the quotient by \(A\rtimes K\). Otherwise consider the
+input coset \(Ac\). Its image under each shift has an odd
+\(c\)-component, so its action permutes all four blocks
+in a cycle. On that image coset, one output block of the
+quartic norm is surjective, since the four summands use
+different input blocks with invertible coefficients. The
+passing fraction of the test is at most \(2^{-n}\)
+(and is zero if there is no passing element). The \(r\) tests
+cannot cover \(Ac\).
+
+Let \(s\) be such a shift. On \(K\), conjugation by \(s^2\)
+exchanges blocks zero and two. The even \(a\)-component
+acts trivially on \(K\), as does any \(K\)-component.
+Let \(L\le K\) have index at most \(B\). The element \(k\)
+acting by \(\operatorname{diag}(u,u^{-1})\) on block zero
+and trivially on the other blocks lies in \(L\) if
+\(u=5^{B!}\) modulo \(2^n\): it is the \(B!\)-th power of
+the corresponding element with \(u=5\). The commutator
+of \(k\) with \(s^2\) is diagonal and has \(u\) or \(u^{-1}\)
+as an eigenvalue. The 2-adic valuation of \(u-1\) is
+\[
+  2+v_2(B!).
+\]
+To see this, each squaring of a number congruent to one
+modulo four raises the valuation of its difference from
+one by exactly one, while an odd power preserves that
+valuation.
+
+Use this diagonal matrix as a 2-adic lift of the commutator.
+In any basis, on any reweighted lattice where the action
+is defined modulo \(2^p\) with the required precision loss
+accounted for, the commutator cannot be trivial modulo
+\(2^p\) for \(p>2+v_2(B!)\) and \(n>2+v_2(B!)\).
+If it were, the difference between the lifted commutator
+and \(I\), divided by \(2^p\), would be integral on that
+lattice. Its eigenvalue \((u-1)/2^p\) would then satisfy a
+monic polynomial with integral coefficients, contrary to its
+negative valuation. Changing the lift cannot affect the
+matrix modulo \(2^p\) after the stipulated loss of precision.
+
+Thus no choice of a bounded-size cover, bounded-index
+restriction of \(K\), basis, or reweighting can give the
+proportional centralization condition for these groups.
+The groups themselves have derived length at most three,
+because \(K\), \(P/K\) and \(A\) are abelian. The obstruction
+shows that bounded derived length of the displacement
+subgroup can be strictly more useful than depth or size
+bounds on the individual displacements.
+
+### Abelian square displacements suffice without a depth bound
+
+Let \(A\) be a normal homocyclic abelian 2-subgroup of exponent
+\(2^n\) in \(F\), with faithful action of \(P=F/A\), and assume
+a cover by \(r\) shifted quartics. Let \(L\) be a subgroup
+of the modulo-four kernel of \(P\), normalized by the shifts.
+Suppose \(D\le L\) is abelian, normal in the group generated
+by \(L\) and the shift actions, and contains
+\[
+  [L,s_i^2]\quad\text{and}\quad s_i^4
+\]
+for every shift action \(s_i\). Then the preimage of \(L\)
+in \(F\) has derived length bounded solely by \(r\).
+There is no depth or orbit bound on the elements of \(D\).
+
+Set \(E=\langle x\in L:x^2\in D\rangle\); this contains \(D\)
+and is invariant under \(L\) and the shifts. For matrices
+\(X,Y\equiv I\bmod4\), write \(Z=XY-YX\) and let \(T_X,T_Y\)
+be the linear maps on the matrix module given by
+\[
+ T_X(W)=W+\tfrac12\big((X-I)W+W(X-I)\big),
+ \qquad
+ T_Y(W)=W+\tfrac12\big((Y-I)W+W(Y-I)\big).
+\]
+Choose integral representatives to form the halves. Both
+maps are invertible modulo \(2^n\) because each is the
+identity modulo two. The identities
+\[
+ X^2Y-YX^2=2T_X(Z),\qquad
+ X^2Y^2-Y^2X^2=4T_YT_X(Z)
+\]
+follow by expanding the additive commutators.
+If \(X^2,Y^2\) commute, applying the two inverse maps
+gives \(4Z=0\). Thus every pair of generators of \(E\)
+commutes modulo \(2^{n-2}\), since their squares belong
+to the abelian group \(D\). The image of \(E\) modulo
+\(2^{n-2}\) is abelian. For \(n\ge4\) the last two
+congruence layers also form an abelian kernel.
+For \(n<4\) the whole modulo-four kernel is already
+abelian. Hence \(E\) has derived length at most two.
+
+For each \(k\in L\), some shift \(s\) gives \((ks)^4=1\)
+in \(P\), by lifting \(k\) to \(F\) and using the cover.
+Choose one shift that succeeds on at least \(1/r\) of
+\(L\). Modulo \(D\), conjugation by \(s\) is involutory
+on \(L/D\) and \(s^4=1\). Writing \(\alpha\) for the
+conjugation action, the quartic equation becomes
+\((k\alpha(k))^2=1\) modulo \(D\).
+Thus \(k\alpha(k)\in E\) for those \(k\). The induced
+action on \(L/E\) inverts at least \(1/r\) of its elements,
+since quotient fibres have equal sizes. Bors bounds
+the derived length of the 2-group \(L/E\).
+The bound for \(E\) and the abelian subgroup \(A\) then
+give the result. The preimage is invariant under the
+coefficients, so the cover operator gives uniform
+positive descent there.
+[Bors, Theorem 1.1.3(1)](https://arxiv.org/abs/1601.04311)
+
+In the diagonal four-block example, take \(L=D=K\).
+The square displacements are shallow and have large
+orbits, but lie in the abelian diagonal group. This
+criterion controls them using their subgroup structure.
+
+### Taking bounded power roots costs only bounded derived depth
+
+The abelian condition on \(D\) in the preceding criterion can be
+replaced by bounded derived length. The following interpolation
+argument works uniformly in the matrix rank.
+
+Let \(G\le I+4M_l(\mathbb Z/2^n\mathbb Z)\), let \(D\lhd G\)
+have derived length at most \(d\), and fix \(b\ge1\). Put
+\(E=\langle x\in G:x^{2^b}\in D\rangle\). Then
+\[
+  \operatorname{dl}(E)\ \le\ d+\lceil\log_2(b+2)\rceil .
+\]
+In fact, for any group word \(w\) that is a law on \(D\),
+and any tuple of these roots \(X_1,\ldots,X_s\), one has
+\(w(X_1,\ldots,X_s)=I\bmod 2^{\lceil n/(b+2)\rceil}\).
+
+To prove the word estimate, lift the \(X_i\) to invertible
+2-adic matrices congruent to \(I\) modulo four. For each
+variable let \(M_i\) be the tensor product of its copies
+\(X_i\) and \(X_i^{-1}\), one factor per occurrence in
+\(w\) with the appropriate sign. Multiplying the matrix
+factors in word order is an integral linear map \(\lambda\)
+on the tensor of their endomorphism spaces. Regrouping
+the factors by variable gives
+\[
+ w(X_1^{t_1},\ldots,X_s^{t_s})
+   =\lambda\bigl(M_1^{t_1}\otimes\cdots\otimes M_s^{t_s}\bigr).
+\]
+Each \(M_i\equiv I\bmod4\). Set \(Z_i=M_i^{2^b}-I\);
+successive squaring gives \(Z_i\equiv0\bmod 2^{b+2}\).
+For nonnegative integers \(m_i\), the word evaluated at
+\(t_i=2^b m_i\) is \(I\) modulo \(2^n\), since all inputs
+belong to \(D\). Applying finite differences in the \(m_i\)
+shows that
+\(\lambda(Z_1^{k_1}\otimes\cdots\otimes Z_s^{k_s})\)
+is divisible by \(2^n\) for each nonzero multi-index
+\((k_1,\ldots,k_s)\). It is also divisible by
+\(2^{(b+2)\sum_i k_i}\).
+
+Now substitute the binomial series
+\[
+ M_i=\sum_{k\ge0}\binom{1/2^b}{k}Z_i^k.
+\]
+It converges: for \(k\ge1\) the coefficient valuation
+is \(-bk-v_2(k!)\ge-(b+1)k+1\), while \(Z_i\) has depth
+at least \(b+2\). The series is the indicated root because
+it commutes with \(M_i\), is \(I\bmod4\), and has \(2^b\)-th
+power \(M_i^{2^b}\). A matrix congruent to \(I\bmod4\)
+has no nontrivial finite 2-power order over \(\mathbb Z_2\):
+each squaring increases the finite valuation of its
+difference from identity by exactly one.
+If \(q=\sum_i k_i>0\), the corresponding tensor term
+after applying \(\lambda\) has valuation at least
+\[
+ \max(n,(b+2)q)-(b+1)q\ \ge\ n/(b+2).
+\]
+The term with \(q=0\) is \(I\), proving the estimate.
+Using mixed differences before interpolation avoids any
+loss depending on the number of variables.
+
+Apply this to the derived word \(\delta_d\). The root
+set is conjugation invariant in \(E\). The commutator
+identities for products show inductively that all
+\(\delta_d\)-values on this set generate \(E^{(d)}\):
+at each step the previous set of values is again
+conjugation invariant. Hence \(E^{(d)}\) lies in the
+congruence subgroup of depth \(\lceil n/(b+2)\rceil\).
+Doubling commutator depth proves the derived-length
+bound.
+
+In the shifted-quartic criterion use \(b=1\): the subgroup
+generated by square roots of \(D\) has derived length
+at most \(d+2\). If the marked square displacements
+and fourth powers lie in a bounded-derived-length
+normal subgroup \(D\), the rest of the inversion argument
+is unchanged. Thus the loss of derived depth is uniform
+without any congruence-depth or conjugacy-class bound on
+the displacements.
+
+Only the displacements of the shift selected by the density
+argument are needed. For a shift \(s\) normalizing \(L\),
+the subgroup \(D=\langle k^{-1}s^2ks^{-2}:k\in L\rangle\)
+is normal in \(L\) and invariant under \(s\). Normality
+follows by expanding the displacement of \(xy\) as the
+conjugate by \(y\) of the displacement of \(x\), multiplied
+by the displacement of \(y\).
+
+If \(s\) succeeds for any \(k\in L\), then \(s^4\in L\):
+the image of \(ks\) in \(\langle L,s\rangle/L\) has fourth
+power one. Modulo \(D\), the element \(s^4\) centralizes
+\(L/D\). Thus adjoining \(s^4\) to \(D\) gives a normal,
+\(s\)-invariant subgroup of \(L\) of derived length at most
+one more than that of \(D\). Applying the root lemma to this
+enlarged subgroup removes the assumption that \(s^4\)
+was in \(D\) initially. In particular it suffices to bound,
+for each shift separately, the derived length of the
+subgroup generated by its square displacements.
