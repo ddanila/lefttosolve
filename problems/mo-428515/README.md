@@ -2111,3 +2111,54 @@ entries have nonzero sum, exactly one of x,xs,xs²
 is cube-one. The other two have order nine. This
 excludes simply applying the two-shift reasoning
 to the non-cube-one inputs of a three-shift cover.
+
+## Three cyclic shifts via a monochromatic progression
+
+Suppose G is covered by the equations (x a^i)³ = 1 for
+i = 0,1,2 and a³ = 1. This cover yields a global positive
+identity even when there is only one cube-one element in
+a coset of <a>. Choose M so that any three-coloring of
+1,...,M has a monochromatic three-term arithmetic
+progression, and set D = 3M!.
+[Finite van der Waerden theorem](https://faculty.sarkara.wwu.edu/VdW.pdf).
+
+For a fixed input x, color its powers by covering
+equations and choose a progression j,j+t,j+2t of the
+same color i. Put z = x^t and y = x^j a^i. Then
+y³ = (zy)³ = (z²y)³ = 1. With U = yzy^(-1) and
+V = y²zy^(-2), the last two equations give
+zUV = 1 and z²U²V² = 1. Substituting
+V = (zU)^(-1) gives z²U² = (zU)², so z and U
+commute. Since x^j commutes with z, it follows that z
+commutes with a^i z a^(-i).
+
+If i = 0 the progression implies z³ = 1, so x^D = 1.
+For i = 1 or 2, the commutation relation and a³ = 1
+imply all three conjugates of z under <a> commute.
+Thus in every case the orbit of w = x^D under <a>
+is pairwise commuting. Apply the original cover to w.
+If w³ = 1, its 3rd power is the identity. Otherwise
+one of the two nontrivial shifts has cube one.
+Both nontrivial norm words agree on w because its
+orbit elements commute. The norm on w³ equals the
+cube of the norm on w. Therefore in both cases
+`(x^(3D) a)³ = 1`
+is a global positive identity. This proves the
+three-shift case for the full order-three cyclic
+coefficient subgroup, with no local finiteness
+assumption on G.
+
+The progression calculation also gives a constraint
+for independently twisted cubic equations. Write an
+equation as P(x) = x α(x) β(x) = b. Normalize around
+g = x^j when a progression is covered by that equation.
+The shifted normalized left side at z^k is a product
+z^k U^k V^k, with
+U = (inn(g) α)(z) and V = (inn(g α(g)) β)(z).
+For k = 1,2 the product is 1. The same cancellation
+shows [z,U] = 1, hence [z,α(z)] = 1 since g is a power
+of x. Thus any finite cubic cover forces, on a fixed
+power of each x, at least one of the first-prefix
+automorphisms to commute with that power's value.
+This disjunction does not give a single global
+polynomial for arbitrary coefficient pairs.
