@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether more than half of the fourth-power passing fibres already give the same depth gain for the square of the norm, using the new iteration on metabelian commutator layers.
+- Offline action: For MO 428515, use the new abelian-layer factorization of dense twisted-word fibres to analyze the first potentially nonzero quartic defect on the abelianization. Compute its highest-degree differences and test whether the quartic cyclic symmetry removes them.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.

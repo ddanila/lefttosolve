@@ -15092,7 +15092,7 @@ fibre unresolved.
 ### The norm on the defect subgroup improves the density bound
 
 Let $P$ be a finite metabelian 2-group, let $j^4=1$
-normalize $P$, and let $d\ge2$. Suppose the passing
+normalize $P$, and let $d\ge1$. Suppose the passing
 fraction of the shifted fourth-power word exceeds
 $1-2^{-d}$. Then
 
@@ -15154,3 +15154,61 @@ binary logarithm of the coset exponent. For example,
 when $e=10$ and the passing fraction exceeds $3/4$,
 the choices $t=1,2,3$ give respective exponent
 bounds $1024,256,64$.
+
+### Dense twisted-word fibres are constant along abelian layers modulo commutators
+
+Let $P$ be any finite group, $A$ an abelian normal
+subgroup, and $\alpha_1,\ldots,\alpha_n$ endomorphisms
+of $P$ preserving $A$. Put $W(x)=\prod_i\alpha_i(x)$
+and $F_i=[A,{}_iP]$, starting with $F_0=A$.
+If a fibre of $W$ has density above $1-2^{-d}$ for
+$d\ge1$, then
+
+$$
+W(ax)W(x)^{-1}\in F_d\qquad(a\in A,\ x\in P).
+$$
+
+For fixed $x$, collect $W(ax)W(x)^{-1}$ in $A$.
+The resulting map of $a$ is the homomorphism
+
+$$
+L_x=\sum_{k=1}^n R_{\alpha_1(x)\cdots\alpha_{k-1}(x)}
+                       \alpha_k|_A,
+\qquad R_z=\operatorname{Ad}(z)|_A.
+$$
+
+On a coset where $L_x$ is nonzero, a prescribed
+word value occurs at most half the time, because
+each nonempty fibre of $L_x$ is a translate of
+its proper kernel. Thus $L_x=0$ on a fraction
+greater than $1-2^{-(d-1)}$ of $P$.
+
+Take right differences of the displayed formula
+for $L_x$, writing each prefix action as an
+ordered product of its individual conjugation
+operators. Replacing $x$ by $xu$ replaces
+$R_{\alpha_i(x)}$ by
+$R_{\alpha_i(x)}(1+(R_{\alpha_i(u)}-1))$.
+Subtracting the original expression inserts at
+least one new displacement into each surviving
+term. On iteration, the fixed inserted factors
+stay in place, while each difference inserts at
+least one more. All conjugations preserve the
+filtration and each displacement advances it
+by one. Thus $d$ differences annihilate
+$x\mapsto L_x$ as a map to
+$\operatorname{Hom}(A,A/F_d)$. The support bound
+forces this map to be identically zero at the
+stated density. Commutativity of the action
+image is unnecessary.
+
+In particular, if $[A,{}_dP]=1$ then the
+entire fibre is a union of $A$-cosets. Its density
+is the fraction of those cosets where the induced
+map $P/A	o P$ takes the prescribed value.
+For metabelian $P$ and $A=P'$, the fourth-power
+defect in $\gamma_{d+1}(P)/\gamma_{d+2}(P)$
+already factors through $P/P'$ at density above
+$1-2^{-d}$. This applies to the actual defect
+value, even when the projected word only gives
+the trivial value on $P/P'$.
