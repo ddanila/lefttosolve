@@ -14204,6 +14204,52 @@ hence $e\le \nu+c$. This includes the quartic result
 as $p=2$, $n=4$, $a=2$, and uses no centrality of
 the shifting action.
 
+### Higher differences handle shallower displacements
+
+Keep the shifted $n$-th power test on an abelian
+$p$-group section and assume the displacements
+belong to $J_a$ for any $a\ge1$. Let
+$d=\lfloor\nu/a\rfloor$ with $\nu=v_p(n)$.
+The reduced norm modulo $J_{\nu+1}$ now has
+vanishing $(d+1)$-fold right differences on $P$.
+Indeed, write each term as a product of the
+action $T_x$ of $x\in P$ and the fixed action
+$J$. Replacing $x$ by $xg$ replaces each $T_x$
+by $T_x(I+D_g)$. On subtracting the original
+term, every remaining term has at least one
+inserted displacement $D_g$. Iterating differences
+preserves the inserted factors and adds at least
+one each time. Any product with $d+1$ such
+factors belongs to $J_{\nu+1}$.
+
+On any finite group, a nonzero function into an
+additive group with vanishing $(d+1)$-fold right
+differences is nonzero on at least fraction
+$2^{-d}$ of its arguments. For $d=0$ it is
+constant. Otherwise either it is constant or
+some first difference is nonzero, with difference
+degree at most $d-1$. Its support lies in the
+union of the original support and a translate,
+which proves the bound by induction.
+
+For $h=s^mK$ of order $p^e$, $e>\nu$, apply this
+to the reduced norm evaluated on $h$ modulo
+$A[p^{e-\nu-1}]$. It is nonzero at $s$, and
+on its support each norm contains a value of
+order at least $p^{e-\nu}$. By the right-coset
+count the passing density satisfies
+
+$$
+\delta\le 1-2^{-d}+2^{-d}p^{\nu-e}.
+$$
+
+Thus a fixed density above $1-2^{-d}$ gives a
+uniform literal power lift even with these
+shallower order drops. In the quartic case,
+$a=1$ gives $d=2$. Above three quarters the
+factor is bounded in terms of the margin, and
+above seven eighths the factor is four.
+
 ### Powerful nonabelian sections in the lifting series
 
 The same argument also works with a normal series
