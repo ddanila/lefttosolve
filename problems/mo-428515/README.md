@@ -15579,3 +15579,79 @@ one or two were already covered by the
 twisted-conjugacy bound. Order four is the
 largest possible cyclic order at majority
 density.
+
+### A mixed-exponent power bound from image containment alone
+
+Keep cyclic order-four coinvariants and passing
+density above $3/4$, but assume only that each
+action displacement sends $A$ into $4A$.
+The earlier third difference puts every norm
+image in $64A$. If $2^a$ is the smallest cyclic
+order of $A$, then $A/2^a A$ is homocyclic.
+The induced action displacements on this
+quotient are divisible by four as endomorphisms.
+Project the passing set to $P/2^a A$; its
+density can only increase. The cyclic-coinvariant
+proof therefore kills the induced norms there. Hence the original
+norms have image in $B_0=2^{\max(a,6)}A$.
+
+Use the recurrence with characteristic polynomial
+$\prod_{i=0}^3(X-S_i)$. If one residue has
+nonzero norm, the two preceding and two
+following indices have zero norm. For every
+norm value $y\in B_0$ it follows that
+
+$$
+(6I+F)y=0,qquad F(B_0)\subseteq 4B_0,
+$$
+
+since each $S_i$ acts as the identity modulo
+four times $B_0$. Let $W$ be the maximum
+number of gaps of size at least two in a
+strictly increasing chain of cyclic exponents
+of $B_0$; a gap of size one contributes zero.
+Then $2^{1+W}y=0$. In particular, if $A$
+has only two distinct cyclic orders, either
+$B_0=0$ or $B_0$ is homocyclic. In this case
+every element of the shifted coset has eighth
+power one. In general its exponent divides
+$2^{3+W}$, since each fourth power belongs
+to a norm image.
+
+For the linear bound, lift $F$ to an integer
+matrix with entry in row $i$, column $j$
+divisible by $2^{\max(2,b_i-b_j)}$, where
+$b_i$ are the cyclic exponents of $B_0$.
+Then $F=2G$ in this matrix representation,
+with $G$ even. The equation for representatives
+of $y$ becomes $(3I+G)y=z$ where $z_i$ is
+divisible by $2^{b_i-1}$. Invert $3I+G$
+by its finite geometric sum modulo the
+largest cyclic order. An entry along a step
+$u=b_i-b_j$ contributes valuation at least
+$\max(1,u-1)=u-\min(u-1,1)$. Thus each
+term of the sum has valuation in coordinate
+$i$ at least $b_i-1$ minus the total weight
+of its chain of steps, with step weight
+$\min(u-1,1)$. Delete zero steps and combine
+opposite-sign steps, using
+$\min(u-1,1)+\min(v-1,1)\le\min(u+v-1,1)$
+when $uv<0$. These changes do not decrease
+weight. A decreasing chain has negative
+weight, and an increasing chain has weight
+at most $W$. This proves the claimed bound.
+
+The lift argument needs more care under
+image containment. For example take
+$A=C_2\oplus C_8$ and its two-digit lift
+$A^+=C_8\oplus C_{32}$. On $A^+$ let $D$
+send the first generator to four times the
+second one and the second to zero. It has
+image in $4A^+$. If $Z$ sends the first
+generator to twice itself and the second to
+zero, then $Z\in K$ but $DZ\ne0$.
+In general $KD=0$ for image-contained
+displacements, whereas $DK$ can transfer
+kernel values to strictly longer cyclic
+factors. This is the obstruction to using
+the same quadratic collection argument.

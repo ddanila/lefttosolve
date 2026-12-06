@@ -371,7 +371,7 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the quadratic lift argument extends from action displacements divisible by four as endomorphisms to image containment in four times a mixed-exponent layer. Identify exactly how the action on the two-digit lifting kernel changes.
+- Offline action: For MO 428515, test whether the one-sided action on the two-digit lifting kernel gives a cubic correction compatible with just one exceptional residue. The mixed-exponent recurrence already bounds fourth-power defects using the exponent gaps after the homocyclic quotient.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
 
 - Offline action: For Erdős 101, use the reduction to balanced lines with two segment witnesses. Test whether the two crossing core segments force additional restrictions on dense families after removing repeated core labels.
