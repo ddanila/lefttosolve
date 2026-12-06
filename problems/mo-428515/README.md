@@ -24058,3 +24058,50 @@ still vanish on the new quotient carrying
 the \(F_k\) action. Controlling that quotient
 requires information beyond these inherited
 directions.
+
+### Which old elements can add a direction after the module change
+
+Write \(K_j\) for the old depth-\(j\) group and
+\(\widetilde K_j\) for the preimage in the old
+group of the new depth-\(j\) group. Take
+\(S=F_k\) and \(2\le k<P-1\). There is a chain
+\[
+  \widetilde K_{k+1}\ \le\ K_k\
+  \le\ \widetilde K_k\ \le\ K_{k-1}.
+\]
+Indeed, the block rule gives the conditions for
+membership in \(\widetilde K_j\): modulo \(2^j\)
+the old diagonal blocks are identities, the
+upper-right block is divisible by \(2^{j-1}\),
+and the lower-left block is divisible by
+\(2^{j+1}\). At depth \(k\) the last condition
+holds for all elements of \(K_k\) because
+their binary coefficients kill \(F_k\).
+
+The part of the new binary layer inherited
+from \(K_k\) is \(K_k/\widetilde K_{k+1}\).
+Modulo that subspace, the new layer identifies
+with \(\widetilde K_k/K_k\). The latter embeds
+in \(W_{k-1}\) via the old leading coefficient,
+and its image consists of matrices supported
+in the upper-right block. In intrinsic terms
+these are maps \(V/F_k\to F_k\). The embedding
+need not be onto the intersection with that
+block space: a lift must also satisfy the
+extra lower-left divisibility condition.
+
+The action of the new layer on the section
+carrying \(F_k\) factors through this embedded
+subspace. Explicitly it sends an eligible old
+coefficient to \((a-I)/2^k\bmod 2\) for any
+lift in \(\widetilde K_k\) with that
+coefficient. The lift does not affect the
+answer because \(K_k\) induces zero on that
+section. In particular if \(W_{k-1}\) has
+no nonzero maps supported in the upper-right
+block then the entire new layer induces zero
+there. To make the rank-distance criterion
+work on this section by the module change,
+one needs eligible old off-diagonal directions
+whose induced diagonal coefficients come
+close to its identity.
