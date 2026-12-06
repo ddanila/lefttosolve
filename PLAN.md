@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the characteristic residual argument survives transfinite iteration. Handle successor and limit stages and check the subgroup inheritance needed at limits of uncountable cofinality.
+- Offline action: For MO 428515, investigate positive covers on the stable residual subgroup. Test whether a finite ambient conjugation action modulo inner automorphisms can turn a relative counterexample there into an ordinary counterexample.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

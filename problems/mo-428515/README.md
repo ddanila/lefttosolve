@@ -584,3 +584,49 @@ In particular, no orbit bound on the kernels of the original
 detecting homomorphisms is required. The characteristic family
 replaces those kernels even if the original family is not
 preserved as a set.
+
+## Transfinite residual series and the stable term
+
+Continue the series by setting R^0(B) = B, applying R at
+successor stages, and taking intersections at limit stages.
+Functoriality, hence characteristicity, holds at every stage
+by transfinite induction. In particular, if R^α(B) = 1,
+then R^α(D) = 1 for every subgroup D of B.
+
+For every ordinal α, if R^α(B) = 1 then B has the relative
+cover property for arbitrary automorphisms. At a successor
+α = β + 1, the quotient by R^β(B) has a residual series
+reaching 1 by β. To show this, project the original series
+through stage β.
+It is continuous up to β because the kernel R^β(B) is contained
+in every term through β. Its successive factors are the original
+C factors. Any continuous descending series with factors in C
+contains the corresponding iterated residual terms, by
+functoriality for inclusions at successors and by intersections
+at limits. This proves the claimed bound for the quotient.
+The residual subgroup R^β(B) belongs to C since its own
+residual is trivial. Lifting a positive polynomial from the
+quotient into the residual subgroup and composing with its
+relative polynomial proves the successor case.
+
+At a limit λ, the quotients by R^β(B), for β < λ, separate
+points. Each quotient has residual series reaching 1 by β
+by the same projected-series argument. So does every one of
+its subgroups by functoriality. The inductive hypothesis gives
+the relative cover property on each quotient and on the
+invariant subgroups needed by the countable-witness reduction.
+The invariant-quotient argument then gives the property on B.
+Even when λ has uncountable cofinality, the witness subgroup
+only requires countably many detecting quotient coordinates.
+
+The descending series eventually stabilizes, since strict
+drops remove distinct elements of B. If S is its stable term,
+then R(S) = S and B/S has a residual series reaching 1, again
+by projecting the series. Thus a relative cover of B always
+admits a positive polynomial with values in S. If a cover has
+no relative identity, its restriction to S must also have no
+relative identity under the restricted ambient action. Otherwise
+composition gives an identity on B. In particular, an ordinary
+counterexample to MO 428515 would force a relative
+counterexample on a nontrivial S with no nontrivial image in C.
+The remaining action is conjugation by the ambient group on S.
