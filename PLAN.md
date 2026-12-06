@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the central-difference identities can be applied successively along derived or central factors. They give a bounded-degree operator identity for class-two actions whose splitting automorphism inverts the derived subgroup and whose conjugations are divisible by four in End(A).
+- Offline action: For MO 428515, test whether the class-two PI argument can be iterated along the upper central series. The central odd eigenspaces generate an ideal with fifth power zero, giving a degree-48 identity in class two without the inversion hypothesis. The argument still uses invertibility of z+1 for central derived operators.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
