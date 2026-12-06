@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the bounded module displacement argument can handle the case where J^2 does not centralize the conjugation image. For powerfully embedded abelian sections with a centralizing J^2, derived conjugations already centralize 2A with no exponent hypothesis.
+- Offline action: For MO 428515, test whether the quartic norm forces a bounded invariant filtration of a powerfully embedded abelian section, with J^2 centralizing the induced action on each factor. The shear examples give unbounded cross-factor displacement when J^2 is noncentral, while the centralizing-action argument controls each factor.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

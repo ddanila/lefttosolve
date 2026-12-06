@@ -6365,3 +6365,36 @@ abelian normal subgroup A, meaning [A,P] ≤ 4A here,
 whenever the square of the splitting action commutes
 with the induced action. The case where it does not
 commute remains outside this argument.
+
+### The displacement bound fails when the squared action moves the operators
+
+Let R = ℤ/2^nℤ with n ≥ 3, A = R ⊕ R², and H = R²
+additively. For h ∈ H let T_h(x,v) = (x,v+4hx).
+These shears give a powerful group P = A ⋊ H since
+[A,H] ⊆ 4A. Let C be the quarter-turn of R² and set
+J(x,v) = (−x,Cv). Conjugation by J sends T_h to T_(−Ch),
+so there is an automorphism α of P acting by J on A
+and −C on H. It has exact order four.
+
+The norm of (0,h) is trivial since 1−C+C²−C³ = 0 on H.
+For (w,h) the additional base component of the norm is
+(1+S+S²+S³)w with S = T_h J. The operator 1+S maps A
+into the R² summand because S acts by −1 on A/R².
+On the R² summand S acts by C, whose square is −1.
+Thus (1+S²)(1+S)=0 and the full splitting identity
+holds on P.
+
+But θ(T_h)=T_(−Ch) and T_h θ(T_h)=T_(h−Ch). Taking
+h to be a basis vector, this shear has displacement
+of order 2^(n−2) on (1,0). Its displacement remains
+unbounded on every prescribed fixed power subgroup of
+A. Here J² acts as +1 on the first summand and −1 on
+the second. It sends T_h to T_(−h) by conjugation and
+does not centralize the conjugation image. Thus even
+divisibility by four in End(A) does not give a
+uniform bound on the same operator Tθ(T) after the
+centralizing hypothesis is removed. The conjugation
+image itself is abelian in this example. The large
+displacements occur between the two summands with
+different signs for J², suggesting control by a
+filtration of the module rather than by their orders.
