@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the trace bounds for SL2 extend to coefficient actions involving field automorphisms, or whether the sparse mixed-coordinate argument gives a useful substitute.
+- Offline action: For MO 428515, test the unipotent-coset bound for small field degrees f from three through six. Use the actual cyclic gaps and the nilpotent matrix factors to look for sharper root counts.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

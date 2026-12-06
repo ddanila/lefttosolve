@@ -3422,3 +3422,68 @@ times max(4q, q²+q+2) is less than q(q²-1).
 This applies to a section on which the
 coefficient actions are inner. Field
 automorphisms are outside this calculation.
+
+## Field-twisted cubics along unipotent cosets in SL₂
+
+Write q = 2^f, and allow each of the three
+actions on the variable to be a composition of
+an inner automorphism and a field Frobenius.
+Let e_1, e_2, e_3 be their Frobenius exponents
+modulo f. If they are equal, one common change
+of variable removes the field action and the
+inner trace bound applies.
+
+Otherwise partition the group into cosets of
+the upper unipotent subgroup, with input
+g U(t), where U(t) = I + t E₁₂ and t is in
+F_q. On any such coset the cubic left side,
+after moving its constant factors to the left,
+is a constant matrix times
+
+    (I + t^(2^e_1) N_1)
+    (I + t^(2^e_2) N_2)
+    (I + t^(2^e_3) N_3),
+
+where the N_i are fixed nonzero square-zero
+matrices. Each comes from a conjugate of
+E₁₂. Replacing t by a Frobenius power cyclically
+shifts the three exponents modulo f without
+changing the number of solutions. Shift them
+so the first distinct exponent after a largest
+cyclic gap is zero. Then the largest exponent
+is at most f minus that gap.
+
+In these coordinates the displayed product is
+a nonconstant polynomial matrix. If the lowest
+exponent occurs only once, its coefficient
+is a nonzero N_i. If it occurs twice, the
+coefficient is the sum of those two matrices.
+If that sum vanishes, the two factors coincide
+and are involutions at every t. They either
+cancel or conjugate the third factor, according
+to their positions. At any nonzero t the
+resulting product is then different from the
+identity, although it equals the identity at
+zero. This also proves nonconstancy in the
+cancellation case.
+
+Consequently any fixed target has at most
+D = sum_i 2^e_i preimages on the coset, using
+a nonconstant matrix entry for the root bound.
+If two exponents coincide, the largest cyclic
+gap is at least ceil(f/2), so for f ≥ 7 the
+fraction D/q is at most 3/16. If the three
+exponents are distinct, the gap is at least
+ceil(f/3), and they start at zero with the
+two highest exponents at least one apart.
+For f ≥ 7 this gives
+
+    D/q ≤ 1/q + (3/2) · 2^(-ceil(f/3))
+        ≤ 1/128 + 3/16 < 1/5.
+
+The same fractional bounds hold globally
+by summing over cosets. Combined with the
+inner trace bound, this excludes a cover by
+five cubics on SL₂(F_(2^f)) for every f ≥ 7
+with actions of this form, including mixed
+field and inner actions.
