@@ -366,5 +366,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test whether the fourth-power presentation for split abelian groups with commuting actions extends when T−1 only has image in 4A, or when the abelian quotient extension is nonsplit. The finite-logarithm proof currently relies on endomorphism divisibility and a preserved complement.
+- Offline action: For MO 428515, look for a direct derived-length bound for high powers of full quartic powerful sections. The mixed-exponent shifts rule out uniform Lie ideal lifts at any prescribed power depth, even for metabelian groups. Seek an argument using the quartic identity on successive abelian normal sections that can retain unequal exponent depths.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`

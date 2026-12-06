@@ -6234,3 +6234,46 @@ the factors acts on this presentation with its original
 order. The derivation is available even for mixed base
 exponents and commuting operators that cannot a priori be
 lifted to a common torsion-free diagonal action.
+
+### Mixed exponents obstruct the presentation at every prescribed depth
+
+Fix s ≥ 0, put m = 2^s, and choose b > s. Let A₀ be the
+direct sum with generators e_j of order 2^(b+2j), for
+0 ≤ j ≤ m. Define an endomorphism F by e_j ↦ 4e_(j+1)
+for j < m and e_m ↦ 0. This respects the orders and
+F(A₀) ⊆ 4A₀. It is nilpotent, so S = 1+F is an
+automorphism. Its order is a power of two: its cyclic
+group lies in 1 plus the nilpotent ring of polynomials
+in F with zero constant term, whose additive group
+has 2-power order.
+
+On A = A₀ ⊕ A₀ let T = diag(S,S⁻¹), and define
+P = A ⋊ ⟨t⟩ with t acting by T and having the same
+order as T. Each of S−1 and S⁻¹−1 maps A₀ into 4A₀.
+Therefore P′ = (T−1)A ⊆ 4A ⊆ P⁴, so P is powerful.
+The quarter-turn J(u,v) = (−v,u) satisfies JTJ⁻¹ = T⁻¹.
+As in the scalar example, α(v,t^j) = (Jv,t⁻ʲ) has
+exact order four and has trivial full norm: the four
+base terms in the product are v, T^jJv, −v, −T^jJv.
+
+In P^(2^s), take x = 2^s e₀ from the first copy and
+y = t^(2^s). The displacement (S^m−1)x has e_m
+coordinate 2^(s+2m), since the top binomial term is
+F^m and all lower terms land in earlier summands.
+That coordinate has order 2^(b−s), the exact order
+of x. Thus the group commutator with x has the
+same order as x. This violates the two-power drop
+required by any BCH presentation for 4b₀ with a
+finite Lie bracket b₀, irrespective of how the
+presentation represents the action.
+
+Consequently image containment (T−1)A ⊆ 4A cannot
+replace endomorphism divisibility, even by taking
+powers to any fixed additional depth. By constructing
+the chain for depth s+2, we also rule out a uniform
+lift with a Lie ideal kernel for the subgroup at
+depth s in that example. Such a lift would give the
+prohibited presentation at depth s+2 by the converse
+above. All these examples are metabelian. They rule
+out this route to a universal derived-length bound,
+while leaving the bound itself possible.
