@@ -1970,6 +1970,27 @@ size of this robust sample. Equivalently these selected
 determinants give independent Jacobian rows already in
 the sampled coordinates.
 
+The size of the robust sample and the number of eliminations
+can also be traded off. Let L tend to infinity with
+L log b=o(b), and sample at rate
+
+    p = (K L log b / b)^(1/4).
+
+Deleting certificates that touch any L forbidden labels
+still leaves Θ(b²) certificates per rich point, since
+L=o(b). The Janson exponent is Ω(K L log b), so a
+sufficiently large fixed K makes the union bound work
+over all rich points and all avoidance requests. The
+same load cap and disjointness argument then give
+Ω(L) independent eliminations on a sample of size
+O(b^(3/4)(L log b)^(1/4)). In particular, with sampling
+rate b^(−1/8), taking L to be a sufficiently small
+constant times b^(1/2)/log b strengthens the earlier
+b^(1/3) count without increasing the sample order.
+The low-load choice concerns occurrences of sampled
+labels in reconstruction formulas. It does not impose
+low degree on the original witness incidences.
+
 ### A matching of witnessing secants retains a constant fraction
 
 After discarding the O(b³) lines with repeated core labels,
