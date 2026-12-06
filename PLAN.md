@@ -364,5 +364,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 337981 R2, test the denominator method on squarefree numbers. In the exact product form for the first two divisor moments, identify how primes can cancel from the reduced denominator and whether the largest prime divisor can be recovered when it exceeds all other prime factors by a fixed factor.
+- Offline action: For MO 337981 R2, analyze the remaining odd semiprime pairs for which both prime factors cancel from the normalized-variance denominator. Use the mutual divisibility conditions in CANDIDATES.md to derive constraints on p+q and pq, then check whether an integer variance can determine the unordered pair.
 - Offline inputs: `CANDIDATES.md`
