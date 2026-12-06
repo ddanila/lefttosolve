@@ -368,5 +368,5 @@ Nothing is left to do on these, whether we won them or not.
 
 ## Offline fallback
 
-- Offline action: For MO 428515, test which additional identities distinguish finite logarithm modules from arbitrary invariant submodules. A full quartic strong ambient action can have equal squares with unbounded difference on an invariant submodule, so the order-filtration condition alone cannot recover unique roots.
+- Offline action: For MO 428515, test a direct bound for quartic actions on finite logarithm modules using the order filtration and the splitting identity. Even genuine logarithm modules can fail intrinsic congruence after any prescribed additional powers and bounded-torsion quotient, so that repair cannot support an induction.
 - Offline inputs: `CANDIDATES.md`, `problems/mo-428515/README.md`
